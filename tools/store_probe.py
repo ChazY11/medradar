@@ -32,6 +32,19 @@ from typing import Any, Callable
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 
+def _table_set(path: Path) -> set[str]:
+    """The tables a store holds - compared before and after a read to prove the read wrote nothing."""
+    try:
+        conn = sqlite3.connect(f"file:{path}?mode=ro", uri=True, timeout=30)
+        try:
+            return {row[0] for row in conn.execute(
+                "SELECT name FROM sqlite_master WHERE type='table'")}
+        finally:
+            conn.close()
+    except Exception:  # noqa: BLE001 - unreadable is reported by the caller
+        return set()
+
+
 def _build_store(path: Path) -> None:
     """The smallest store the probes need: one field, one code, one paper, one leader row."""
     conn = sqlite3.connect(path)
@@ -228,6 +241,7 @@ def probe() -> list[dict[str, Any]]:
             for name in READERS.get(table, ()):
                 fn = paths[name]
                 store = _Store(broken_path)
+                before_tables = _table_set(broken_path)
                 try:
                     value = fn(store)
                     raised = ""
@@ -235,8 +249,14 @@ def probe() -> list[dict[str, Any]]:
                     value, raised = None, type(error).__name__
                 finally:
                     store.conn.close()
+                # A read that creates a table is how a dropped table used to become "0 records": the page
+                # repaired it into an empty one. Rounds 151-152 removed that from eleven helpers; this checks it
+                # stays removed.
+                dirty = bool(_table_set(broken_path) - before_tables)
                 if raised:
                     verdict = "crash"
+                elif dirty:
+                    verdict = "dirty"
                 elif _mentions_gap(value):
                     verdict = "honest"
                 elif _looks_empty(value) and _looks_empty(good.get(name)):
@@ -246,7 +266,7 @@ def probe() -> list[dict[str, Any]]:
                 else:
                     verdict = "honest"
                 out.append({"table": table, "path": name, "verdict": verdict,
-                            "error": raised,
+                            "error": raised, "created_tables": sorted(_table_set(broken_path) - before_tables),
                             "before": _describe(good.get(name)),
                             "after": _describe(value)})
     return out
@@ -291,6 +311,8 @@ def main() -> int:
             # Only the page-level verdicts decide whether a reader is misled; the raw helpers are paired with a
             # status call, and their rows are kept so the pairing stays visible.
             "page_level_silent": [row["path"] for row in page_level if row["verdict"] == "silent"],
+            # A read that creates a table hides a dropped one behind "0 records".
+            "page_level_dirty": [row["path"] for row in page_level if row["verdict"] == "dirty"],
             "page_level_checked": len(page_level),
         }
         Path(args.summary).write_text(json.dumps(payload, ensure_ascii=False, indent=2),
@@ -307,7 +329,9 @@ def main() -> int:
     print(f"\n{silent.__len__()} silent of {len(rows)}", file=sys.stderr)
     # The exit code is about pages: a raw helper returning {} is documented behaviour, a page losing content and
     # saying nothing is the defect this tool exists to catch.
-    return 1 if any(row["verdict"] == "silent" for row in rows if row["path"].endswith("(page)")) else 0
+    bad = [row for row in rows
+           if row["path"].endswith("(page)") and row["verdict"] in ("silent", "dirty")]
+    return 1 if bad else 0
 
 
 if __name__ == "__main__":

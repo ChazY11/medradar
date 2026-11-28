@@ -160,7 +160,7 @@ mark "specialty stats" ok "$(grab '"specialties": [0-9]+' $WORK/step_specialty.l
 echo "[$(date -Is)] store probe"
 "$PY" "$REL/tools/store_probe.py" --summary "${MEDRADAR_RADAR_DIR:-/srv/medradar/data/radar}/store_probe.json" --history "${MEDRADAR_RADAR_DIR:-/srv/medradar/data/radar}/store_probe_history.jsonl" > $WORK/step_probe.log 2>&1 || true
 tail -1 $WORK/step_probe.log
-mark "store probe" ok "$(grep -o 'page_level_silent": \[[^]]*\]' "${MEDRADAR_RADAR_DIR:-/srv/medradar/data/radar}/store_probe.json" 2>/dev/null | head -1)"
+mark "store probe" ok "$(grep -o 'page_level_silent": \[[^]]*\]' "${MEDRADAR_RADAR_DIR:-/srv/medradar/data/radar}/store_probe.json" 2>/dev/null | head -1) · 写入 $(grep -o 'page_level_dirty": \[[^]]*\]' "${MEDRADAR_RADAR_DIR:-/srv/medradar/data/radar}/store_probe.json" 2>/dev/null | head -1)"
 
 echo "[$(date -Is)] done: $(ls "$OUT"/*.json 2>/dev/null | wc -l) records"
 # Coverage has to advance or the caveat on /sources becomes a standing apology: the failure

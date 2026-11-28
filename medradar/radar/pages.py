@@ -1359,7 +1359,15 @@ def _probe_block(report: Mapping[str, Any] | None) -> str:
     if not data.get("at"):
         return ""
     silent = list(data.get("page_level_silent") or [])
+    dirty = list(data.get("page_level_dirty") or [])
     checked = int(data.get("page_level_checked") or 0)
+    if dirty:
+        return ('<h2>页面静默降级自检</h2>'
+                '<div class="gap"><b>有读取路径在建表。</b>'
+                f'最近一次自检（{esc(str(data.get("at")))}）里，'
+                f'{n(len(dirty))} 条页面级路径在只读时创建了表：'
+                f'{esc("、".join(str(item) for item in dirty)[:180])}。'
+                '这会把"表被删了"悄悄修成"0 条"，所以算失败。</div>')
     if silent:
         return ('<h2>页面静默降级自检</h2>'
                 '<div class="gap"><b>有页面在数据读不出来时不会说明原因。</b>'

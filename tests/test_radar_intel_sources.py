@@ -7020,6 +7020,11 @@ def test_the_store_probe_says_whether_a_page_went_silent():
     assert "最近一次出现静默是 2026-11-27" in with_history
     assert "device:peers(page)" in with_history
 
+    dirty = _probe_block({"at": "2026-11-29T00:00:00Z", "page_level_checked": 4,
+                          "page_level_silent": [], "page_level_dirty": ["device:peers(page)"]})
+    assert "有读取路径在建表" in dirty
+    assert "device:peers(page)" in dirty
+
     clean_history = _probe_block({
         "at": "2026-11-29T00:00:00Z", "page_level_checked": 4, "page_level_silent": [],
         "history": [{"at": "2026-11-28T00:00:00Z", "page_level_silent": []},
@@ -7043,6 +7048,10 @@ def test_the_store_probe_says_whether_a_page_went_silent():
     rows = module.probe()
     page_level = [row for row in rows if row["path"].endswith("(page)")]
     assert page_level and all(row["verdict"] != "silent" for row in page_level)
+    # Rounds 151-152 removed DDL from eleven read helpers; the probe now fails if any page-level path creates
+    # a table while reading, which is how a dropped table used to become "0 records".
+    assert all(row["verdict"] != "dirty" for row in page_level)
+    assert all(not row.get("created_tables") for row in page_level)
     # Every table's page-level path is covered, not only the two that existed when the tool was written.
     covered = {row["table"] for row in page_level}
     assert {"field_trend", "code_leader", "paper_field", "store_stats"} <= covered
