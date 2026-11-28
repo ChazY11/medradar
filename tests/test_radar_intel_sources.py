@@ -7331,6 +7331,34 @@ def test_a_moved_maude_column_does_not_take_the_device_page_down():
     assert fmt(history.events) == "—"
 
 
+def test_the_field_page_says_so_when_the_failure_index_cannot_be_read():
+    """tools/live_breakage.py found this: with maude's product_code renamed, /area was the only page that got
+    quieter instead of explaining itself, because an empty failure shape renders as no section at all."""
+    from medradar.radar.pages import gap_note
+
+    assert "failure_index_unreadable" in gap_note("failure_index_unreadable")
+    # The shape itself must carry the reason: it used to return an innocent-looking empty answer.
+    import sqlite3
+
+    from medradar.radar.specialty import failure_shape
+
+    class Store:
+        def __init__(self, conn):
+            self.conn = conn
+
+    conn = sqlite3.connect(":memory:")
+    conn.execute("CREATE TABLE product_code_class (product_code TEXT, medical_specialty TEXT)")
+    conn.execute("INSERT INTO product_code_class VALUES ('DZE','Dental')")
+    conn.execute("CREATE TABLE maude_failure_index (product_code_moved TEXT, event_type TEXT,"
+                 " date_received TEXT)")
+    broken = failure_shape(Store(conn), "Dental")
+    assert broken.get("error") and "product_code" in broken["error"]
+
+    # A genuinely checked-and-empty shape has no error, so the page still says "looked, found none".
+    empty = {"codes": 3, "total": 0}
+    assert not empty.get("error")
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 

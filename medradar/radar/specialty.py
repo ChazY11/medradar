@@ -130,8 +130,11 @@ def failure_shape(reference, specialty: str, *, limit: int = 6) -> dict[str, Any
         total = int(reference.conn.execute(
             f"SELECT COUNT(*) FROM maude_failure_index WHERE product_code IN ({marks})",
             codes).fetchone()[0] or 0)
-    except Exception:  # noqa: BLE001 - no failure index yet is a stated gap
-        return {"codes": len(codes), "total": 0, "by_code": [], "by_event": {}, "names": {}}
+    except Exception as error:  # noqa: BLE001 - the reason is the payload
+        # An empty shape and an unreadable one used to look identical, so /area said "扫过的报告里一条也没有
+        # 匹配到" - a claim that we looked - about a table we could not open (tools/live_breakage.py).
+        return {"codes": len(codes), "total": 0, "by_code": [], "by_event": {}, "names": {},
+                "error": str(error) or type(error).__name__}
     # When the reports we hold were received. Measured on Dental: 12,428 reports spanning 2015-2026 with
     # 5,457 in 2026 alone, and DZE's 1,653 all inside 2026 - because the sweep walks the most recent
     # MAUDE files. The year shape is therefore ours, and a chart of it would read as "2026 got worse".

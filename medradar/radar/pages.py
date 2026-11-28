@@ -3147,6 +3147,11 @@ def area_page(*, specialty: str, summary: Mapping[str, Any] | None,
                 f'其中 {esc(top_key)} 年占 {share:.0f}%——'
                 '<b>因为我们的失效索引扫的是最近的报告文件</b>，所以近年偏多；'
                 '这不是该领域变得更危险了。</p>')
+    elif shape.get("error"):
+        failures_block = (
+            '<h2>这个领域报过哪些失效</h2>'
+            + gap_note("failure_index_unreadable",
+                       extra=f'<br><span class="muted small">{esc(str(shape.get("error"))[:80])}</span>'))
     elif int(shape.get("codes") or 0):
         # Checked and empty: say so, because an absent section reads as "not looked at".
         failures_block = (
@@ -4318,8 +4323,11 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
                         from .specialty import failure_shape
 
                         field_failures = failure_shape(store, resolved_name)
-                    except Exception:  # noqa: BLE001 - no failure index is a stated gap
-                        field_failures = {}
+                    except Exception as error:  # noqa: BLE001 - the reason is the payload
+                        # An empty shape renders as no section at all, which reads as "this field has no
+                        # reports". Measured with tools/live_breakage.py: renaming maude's product_code made
+                        # /area the only page that got quieter instead of explaining itself.
+                        field_failures = {"error": str(error) or type(error).__name__}
                     # The same measure /areas sorts by, computed once per field page (5 ms).
                     try:
                         from .paper_passes import field_coverage, recency_by_specialty
