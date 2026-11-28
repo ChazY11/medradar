@@ -143,6 +143,17 @@ def next_queries(reference, *, count: int = 2) -> list[tuple[str, str]]:
     return ranked[:count]
 
 
+def paper_field_status(reference) -> dict[str, Any]:
+    """Whether `paper_field` can be read at all - the same question the materialised tables answer."""
+    try:
+        reference.conn.execute(
+            "SELECT paper_id, specialty, added_at FROM paper_field LIMIT 1").fetchall()
+        return {"present": True, "readable": True, "error": ""}
+    except Exception as error:  # noqa: BLE001 - the reason is the payload
+        message = str(error) or type(error).__name__
+        return {"present": "no such table" not in message.lower(), "readable": False, "error": message}
+
+
 def by_specialty(reference) -> dict[str, dict[str, Any]]:
     """Field name -> what its literature lane holds now, plus what its last pass did.
 
@@ -153,6 +164,7 @@ def by_specialty(reference) -> dict[str, dict[str, Any]]:
     passes = {row["specialty"]: row for row in read_passes(reference)}
     linked: dict[str, int] = {}
     archived: dict[str, int] = {}
+    broken_error = ""
     try:
         for specialty, count in reference.conn.execute(
                 "SELECT specialty, COUNT(*) FROM paper_field GROUP BY specialty"):
@@ -165,12 +177,20 @@ def by_specialty(reference) -> dict[str, dict[str, Any]]:
                 " JOIN paper_meta m ON m.paper_id = f.paper_id GROUP BY f.specialty"):
             archived[str(specialty)] = int(count or 0)
     except Exception:  # noqa: BLE001 - no table yet
+        # The empty answer is legitimate when the table is absent; when it exists and cannot be read, the pages
+        # that print "N 篇" would show 0 with no explanation (tools/live_breakage.py, paper_field.specialty).
         linked, archived = {}, {}
+        state = paper_field_status(reference)
+        if state.get("present") and not state.get("readable"):
+            broken_error = str(state.get("error") or "paper_field_unreadable")
     for specialty, row in passes.items():
         # `papers` is the stable answer to "how many of this field's papers do we actually hold";
         # `matched` is what its query returned; `stored` stays the last pass's yield.
         row["papers"] = archived.get(specialty, 0)
         row["matched"] = linked.get(specialty, 0)
+    if broken_error:
+        # A reserved key (leading underscore), never a field name: readers that iterate skip it.
+        passes["_error"] = broken_error
     return passes
 
 

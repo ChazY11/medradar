@@ -7399,6 +7399,47 @@ def test_the_field_pages_columns_say_when_their_table_is_unreadable():
     assert "第 3" in _emerging_block(emerging, {"rank": 3, "of": 11})
 
 
+def test_a_broken_paper_field_says_so_on_the_front_page_and_on_areas():
+    """tools/live_breakage.py: with paper_field.specialty renamed, / went 12933 -> 10072 B and /areas
+    27136 -> 26251 B, both without a word - the "N 篇" columns simply read zero."""
+    import sqlite3
+
+    from medradar.radar.pages import areas_page, landing
+    from medradar.radar.paper_passes import by_specialty, paper_field_status
+
+    class Store:
+        def __init__(self, conn):
+            self.conn = conn
+
+    conn = sqlite3.connect(":memory:")
+    conn.execute("CREATE TABLE paper_pass (specialty TEXT, query TEXT, stored INT, matched INT, at TEXT)")
+    conn.execute("CREATE TABLE paper_field (paper_id TEXT, specialty_moved TEXT, added_at TEXT)")
+    conn.execute("CREATE TABLE paper_meta (paper_id TEXT, title TEXT, journal TEXT, published_at TEXT)")
+
+    status = paper_field_status(Store(conn))
+    assert status["present"] is True and status["readable"] is False
+    assert "specialty" in status["error"]
+
+    # The reserved key carries the reason and is not mistaken for a field.
+    held = by_specialty(Store(conn))
+    assert held.get("_error") and "specialty" in held["_error"]
+    assert not any(not str(key).startswith("_") for key in held)
+
+    front = landing(stats={"设备注册": 1}, examples=[], data={
+        "recent_papers": [], "fields_with_papers": 20, "fields_total": 20,
+        "literature_error": "no such column: specialty"})
+    assert "论文与领域的关联表读不出来" in front
+
+    items = [{"specialty": "Dental", "codes": 3, "devices": 10, "companies": 2,
+              "top_companies": [], "papers": 0}]
+    areas = areas_page(data={"available": True, "items": items,
+                             "literature_error": "no such column: specialty"})
+    assert "「已抓论文」这一列读不出来" in areas
+    assert "不是这些领域没有论文" in areas
+    # Healthy: no note, and the column is trusted again.
+    assert "读不出来" not in areas_page(data={"available": True, "items": items})
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 

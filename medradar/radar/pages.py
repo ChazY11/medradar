@@ -201,6 +201,8 @@ def _landing_literature(store: Any) -> dict[str, Any]:
         from .paper_passes import recent_publications
 
         held = by_specialty(store)
+        held_error = str(held.get("_error") or "")
+        held = {key: value for key, value in held.items() if not str(key).startswith("_")}
         # The strip shows eight; the answer to "how much more is there" is the same window /radar shows, so the
         # reader is sent to the page that has it rather than left to guess the strip is everything.
         window = recent_publications(store, days=14, per_field=1, max_fields=1)
@@ -211,9 +213,12 @@ def _landing_literature(store: Any) -> dict[str, Any]:
             "recent_total": int(window.get("total") or 0),
             "recent_days": int(window.get("days") or 14),
             "recent_until": str(window.get("until") or ""),
+            "literature_error": held_error,
         }
-    except Exception:  # noqa: BLE001 - no literature yet is a stated gap, not a failure
-        return {}
+    except Exception as error:  # noqa: BLE001 - the reason is the payload
+        # Returning {} made the strip vanish with no explanation; the page cannot tell "no literature"
+        # from "the table is unreadable" either (tools/live_breakage.py, paper_field.specialty).
+        return {"literature_error": str(error) or type(error).__name__}
 
 
 def _stored_counts(store: Any) -> dict[str, Any] | None:
@@ -261,6 +266,13 @@ def landing(*, stats: Mapping[str, Any], examples: Sequence[tuple[str, str]],
         for label, value in stats.items())
     # A card that could not be counted shows an em dash; say it once, under the row, instead of leaving the
     # reader to read "—" as "zero".
+    # Outside the "there are papers" branch on purpose: when the table is unreadable the strip disappears
+    # entirely, and a note inside it would disappear with it (measured: / went 12933 -> 10072 B).
+    literature_note = ""
+    if str(data.get("literature_error") or ""):
+        literature_note = ('<div class="gap"><b>论文与领域的关联表读不出来。</b>'
+                           f'原因是 {esc(str(data.get("literature_error"))[:70])}，'
+                           '所以下面「最近发表」这一块是空的——不是最近没有新论文。</div>')
     _blank = [label for label, value in stats.items() if value is None]
     counts_note = (f'<p class="small muted">上面 {len(_blank)} 项暂时读不出来（显示为 —）：'
                    f'{esc("、".join(_blank))}。这是"没读到"，不是"是 0"。</p>') if _blank else ""
@@ -285,6 +297,7 @@ def landing(*, stats: Mapping[str, Any], examples: Sequence[tuple[str, str]],
             # that has nothing to show.
             scope = (f'{fields_total} 个技术领域全部抓过；此后按"最久未跑优先"轮转刷新，'
                      f'<a href="/areas?sort=papers">按已抓论文数看各领域</a>。')
+
         elif fields_total:
             scope = (f'文献线已覆盖 {fields_held} / {fields_total} 个技术领域，'
                      f'<a href="/areas?sort=pending">还没抓的排在这里</a>。')
@@ -339,6 +352,7 @@ def landing(*, stats: Mapping[str, Any], examples: Sequence[tuple[str, str]],
 </div>
 <div class="grid">{cards}</div>
 {counts_note}
+{literature_note}
 {stamp}
 {recent_block}
 <h2>这个工具能回答什么</h2>
@@ -2772,6 +2786,7 @@ def areas_page(*, data: Mapping[str, Any]) -> str:
 
     largest = max((int(item.get("devices") or 0) for item in items), default=0) or 1
     literature = data.get("literature") or {}
+    literature_gap = str(data.get("literature_error") or "")
 
     def _paper_count(specialty: str) -> int:
         # The linked total, not the last run's yield: a re-run that finds everything cached reports
@@ -2792,6 +2807,9 @@ def areas_page(*, data: Mapping[str, Any]) -> str:
         for key, label in (("devices", "按设备数"), ("companies", "按公司数"),
                            ("papers", "按已抓论文"), ("recent", "按近 90 天占比"),
                            ("trend", "按上升幅度"), ("pending", "按未抓取优先")))
+    literature_note = (f'<div class="gap"><b>「已抓论文」这一列读不出来。</b>'
+                       f'论文与领域的关联表当前读不出来（{esc(literature_gap[:70])}），'
+                       '所以这一列是 0——不是这些领域没有论文。</div>') if literature_gap else ""
     order_note = {
         "devices": "按注册设备数排序：市场铺得最广的领域在前。",
         "companies": "按公司数排序：挤进来的厂商最多的领域在前。",
@@ -2886,6 +2904,7 @@ def areas_page(*, data: Mapping[str, Any]) -> str:
 <div class="gap"><b>这张表说明什么：</b>它数的是<b>注册了什么</b>——产品码来自厂商登记，
 不是论文、不是专利。一家公司在某领域设备多，说明它在那里铺得广，不说明它技术领先。
 「设备数」按注册条目计，同一台设备有多个产品码时会分别计入各领域，所以各行相加会大于总设备数。</div>
+{literature_note}
 <div class="card"><table>
 <thead><tr><th>技术领域</th><th>产品码</th><th>设备数</th><th>公司数</th><th>设备最多的公司</th>
 <th>文献抓取</th><th>近 90 天占比</th><th>上升最快的词</th><th>规模</th></tr></thead>
@@ -4233,9 +4252,13 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
                 try:
                     from .paper_passes import by_specialty
 
-                    data["literature"] = by_specialty(store)
+                    literature = by_specialty(store)
+                    data["literature_error"] = str(literature.get("_error") or "")
+                    data["literature"] = {key: value for key, value in literature.items()
+                                          if not str(key).startswith("_")}
                 except Exception:  # noqa: BLE001 - no paper_pass table yet
                     data["literature"] = {}
+                    data["literature_error"] = ""
             except Exception as error:  # noqa: BLE001 - an absent table is a gap, not a crash
                 # "还没有生成" is only true when the table is absent. Audit 14 broke the store by renaming a
                 # column: the table was there, the read failed, and this branch told the reader to run a tool
