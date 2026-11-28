@@ -161,7 +161,6 @@ def companies_in_specialty(reference, specialty: str, *, limit: int = LEADERS_KE
                            ) -> list[dict[str, Any]]:
     """The leaders of one specialty, in order, with how many devices each holds there."""
     try:
-        ensure_table(reference)
         rows = reference.conn.execute(
             "SELECT company_name, devices, rank FROM specialty_company "
             "WHERE specialty = ? ORDER BY rank LIMIT ?", (specialty, limit)).fetchall()
@@ -174,7 +173,6 @@ def companies_in_specialty(reference, specialty: str, *, limit: int = LEADERS_KE
 def one(reference, specialty: str) -> dict[str, Any] | None:
     """The summary row for one specialty."""
     try:
-        ensure_table(reference)
         row = reference.conn.execute(
             "SELECT specialty, codes, devices, companies, top_companies, updated_at "
             "FROM specialty_stats WHERE specialty = ?", (specialty,)).fetchone()
@@ -192,7 +190,6 @@ def one(reference, specialty: str) -> dict[str, Any] | None:
 
 def read(reference) -> dict[str, Any]:
     try:
-        ensure_table(reference)
         rows = reference.conn.execute(
             "SELECT specialty, codes, devices, companies, top_companies, updated_at "
             "FROM specialty_stats ORDER BY devices DESC").fetchall()

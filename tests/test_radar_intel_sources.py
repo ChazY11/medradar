@@ -7235,6 +7235,42 @@ def test_reading_the_counts_never_creates_the_table():
     assert landed["counts"].get("papers") is not None
 
 
+def test_reading_an_empty_store_creates_no_tables():
+    """Audit 16, continued: `ensure_table` ran DDL inside read helpers. A GET could then repair an accidentally
+    dropped table into an empty one, turning "the table is gone" into "0 records"."""
+    import sqlite3
+
+    from medradar.radar import paper_passes, patent_status, product_codes, specialty, store_stats
+
+    class Store:
+        def __init__(self, conn, path):
+            self.conn = conn
+            self.path = path
+
+    def tables(conn):
+        return {row[0] for row in conn.execute(
+            "SELECT name FROM sqlite_master WHERE type='table'")}
+
+    readers = [
+        ("paper_passes.by_specialty", lambda s: paper_passes.by_specialty(s)),
+        ("paper_passes.read_passes", lambda s: paper_passes.read_passes(s)),
+        ("paper_passes.recent_any", lambda s: paper_passes.recent_any(s, limit=3)),
+        ("patent_status.read", lambda s: patent_status.read(s)),
+        ("product_codes.table_present", lambda s: product_codes.table_present(s)),
+        ("product_codes.product_codes_summary", lambda s: product_codes.product_codes_summary(s)),
+        ("specialty.read", lambda s: specialty.read(s)),
+        ("store_stats.read", lambda s: store_stats.read(s)),
+    ]
+    for name, reader in readers:
+        conn = sqlite3.connect(":memory:")
+        store = Store(conn, None)
+        try:
+            reader(store)
+        except Exception:  # noqa: BLE001 - a reader may raise on an empty store; it may not write
+            pass
+        assert tables(conn) == set(), f"{name} created {tables(conn)} on a read"
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 

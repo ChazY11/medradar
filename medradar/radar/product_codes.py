@@ -55,7 +55,6 @@ def ensure_table(reference) -> None:
 
 def table_present(reference) -> bool:
     try:
-        ensure_table(reference)
         return bool(reference.conn.execute(
             "SELECT COUNT(*) FROM product_code_class").fetchone()[0])
     except Exception:  # noqa: BLE001 - an unbuilt table is an absent answer, not a crash
@@ -131,7 +130,6 @@ def codes_missing(reference, *, limit: int = 500) -> list[str]:
     """Register codes the classification table has not answered for yet, most common first."""
     known: set[str] = set()
     try:
-        ensure_table(reference)
         known = {str(row[0]) for row in reference.conn.execute(
             "SELECT product_code FROM product_code_class")}
     except Exception:  # noqa: BLE001
@@ -215,7 +213,6 @@ def codes_for_specialty(reference, specialty: str, *, limit: int = 40) -> dict[s
 
 def product_codes_summary(reference) -> dict[str, Any]:
     """What the table holds, by specialty, for the coverage page."""
-    ensure_table(reference)
     try:
         total = int(reference.conn.execute(
             "SELECT COUNT(*) FROM product_code_class").fetchone()[0])

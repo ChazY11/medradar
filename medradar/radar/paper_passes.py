@@ -91,7 +91,6 @@ def record_field(reference, specialty: str, paper_ids: Sequence[str],
 
 def papers_for(reference, specialty: str, *, limit: int = 5000) -> list[str]:
     try:
-        ensure_table(reference)
         rows = reference.conn.execute(
             "SELECT paper_id FROM paper_field WHERE specialty = ? LIMIT ?",
             (specialty, int(limit))).fetchall()
@@ -115,7 +114,6 @@ def record_pass(reference, specialty: str, query: str, stats: dict[str, Any],
 
 def read_passes(reference) -> list[dict[str, Any]]:
     try:
-        ensure_table(reference)
         rows = reference.conn.execute(
             "SELECT specialty, query_text, ran_at, candidates, stored, skipped"
             " FROM paper_pass ORDER BY ran_at DESC").fetchall()
@@ -156,7 +154,6 @@ def by_specialty(reference) -> dict[str, dict[str, Any]]:
     linked: dict[str, int] = {}
     archived: dict[str, int] = {}
     try:
-        ensure_table(reference)
         for specialty, count in reference.conn.execute(
                 "SELECT specialty, COUNT(*) FROM paper_field GROUP BY specialty"):
             linked[str(specialty)] = int(count or 0)
@@ -756,7 +753,6 @@ def recent_any(reference, *, limit: int = 8, today: str | None = None) -> list[d
 
     cutoff = str(today or utc_today())
     try:
-        ensure_table(reference)
         rows = reference.conn.execute(
             "SELECT m.paper_id, m.title, m.journal, m.published_at, f.specialty"
             " FROM paper_meta m JOIN paper_field f ON f.paper_id = m.paper_id"

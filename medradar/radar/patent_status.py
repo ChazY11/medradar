@@ -47,7 +47,6 @@ def record_attempt(reference, *, attempted: int, failed: int, detail: str = "",
 def read(reference) -> dict[str, Any]:
     """The last attempt, or an empty answer for a store that has never tried."""
     try:
-        ensure_table(reference)
         row = reference.conn.execute(
             "SELECT attempted_at, attempted, failed, detail FROM patent_fetch_state").fetchone()
     except Exception:  # noqa: BLE001 - no table yet is an answer
