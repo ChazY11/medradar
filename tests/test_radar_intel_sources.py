@@ -7196,6 +7196,45 @@ def test_a_company_card_shows_a_dash_not_a_zero_when_its_table_is_broken():
     assert out["counts_unreadable"][0]["sql"] == "maude_failure_index"
 
 
+def test_the_front_page_says_which_counts_it_could_not_read():
+    """Audit 15's first question, applied to the other catch-return-default site: `_counts` answered 0 for a
+    broken table, so the front page could print "失效记录 0" about 348,742 of them."""
+    from medradar.radar.pages import landing
+
+    clean = landing(stats={"设备注册": 100, "失效记录": 5}, examples=[])
+    assert "读不出来" not in clean
+
+    broken = landing(stats={"设备注册": 100, "失效记录": None, "专利": None}, examples=[])
+    assert "2 项暂时读不出来" in broken
+    assert "失效记录、专利" in broken
+    assert "没读到" in broken and "不是\"是 0\"" in broken
+    assert broken.count("<b>—</b>") == 2
+
+
+def test_reading_the_counts_never_creates_the_table():
+    """Audit 16: `read` ran DDL, so an accidentally dropped store_stats was repaired into an empty table by the
+    next page view - turning "the table is gone" into "0 records" with no trace."""
+    import sqlite3
+
+    from medradar.radar.store_stats import read, refresh
+
+    class Store:
+        def __init__(self, conn):
+            self.conn = conn
+
+    conn = sqlite3.connect(":memory:")
+    assert read(Store(conn))["available"] is False
+    # The read must not have created anything.
+    assert conn.execute(
+        "SELECT COUNT(*) FROM sqlite_master WHERE name='store_stats'").fetchone()[0] == 0
+
+    # The writer still creates and fills it.
+    refresh(Store(conn))
+    landed = read(Store(conn))
+    assert landed["available"] is True
+    assert landed["counts"].get("papers") is not None
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 

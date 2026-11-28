@@ -135,10 +135,12 @@ def peek(reference) -> dict[str, Any]:
 def read(reference) -> dict[str, Any]:
     """The stored counts and the moment they were taken, or an empty answer if never refreshed."""
     try:
-        ensure_table(reference)
+        # Deliberately no `ensure_table` here. A read endpoint must not run DDL: dropping this table by accident
+        # used to be repaired into an empty one by the next page view, so "/sources says 0" replaced "/sources
+        # says the table is gone" (audit 16). `refresh` creates it; a reader reports its absence.
         rows = reference.conn.execute(
             "SELECT key, value, updated_at FROM store_stats").fetchall()
-    except Exception:  # noqa: BLE001
+    except Exception:  # noqa: BLE001 - absent or unreadable, both "not materialised"
         return {"available": False, "counts": {}, "updated_at": None}
     counts: dict[str, int] = {}
     stamps: set[str] = set()

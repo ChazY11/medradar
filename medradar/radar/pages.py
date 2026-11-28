@@ -259,6 +259,11 @@ def landing(*, stats: Mapping[str, Any], examples: Sequence[tuple[str, str]],
     cards = "".join(
         f'<div class="stat"><b>{n(value)}</b><span>{esc(label)}</span></div>'
         for label, value in stats.items())
+    # A card that could not be counted shows an em dash; say it once, under the row, instead of leaving the
+    # reader to read "—" as "zero".
+    _blank = [label for label, value in stats.items() if value is None]
+    counts_note = (f'<p class="small muted">上面 {len(_blank)} 项暂时读不出来（显示为 —）：'
+                   f'{esc("、".join(_blank))}。这是"没读到"，不是"是 0"。</p>') if _blank else ""
     # A cached number is a claim about the past; say when it was taken.
     stamp = (f'<p class="small muted" style="margin:6px 0 0">库存计数更新于 {esc(counts_at)}，'
              f'不是每一次请求都重算。</p>' if counts_at else "")
@@ -333,6 +338,7 @@ def landing(*, stats: Mapping[str, Any], examples: Sequence[tuple[str, str]],
   <a href="/map">科技地图</a>。</p>
 </div>
 <div class="grid">{cards}</div>
+{counts_note}
 {stamp}
 {recent_block}
 <h2>这个工具能回答什么</h2>
@@ -3426,8 +3432,11 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
             try:
                 row = store.conn.execute(sql).fetchone()
                 out[key] = int(row[0]) if row and row[0] is not None else 0
-            except Exception:  # noqa: BLE001 - an absent table is a zero, reported by /sources
-                out[key] = 0
+            except Exception as error:  # noqa: BLE001 - the reason is the payload
+                # None, not 0: a broken table used to make the front page print "失效记录 0" about a corpus
+                # holding 348,742 of them. `n(None)` renders an em dash and the strip says why.
+                out[key] = None
+                out.setdefault("_unreadable", {})[key] = str(error) or type(error).__name__
         return out
 
     @router.get("/", response_class=HTMLResponse)
