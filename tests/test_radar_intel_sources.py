@@ -7280,6 +7280,57 @@ def test_reading_an_empty_store_creates_no_tables():
         assert tables(conn) == set(), f"{name} created {tables(conn)} on a read"
 
 
+def test_a_moved_maude_column_does_not_take_the_device_page_down():
+    """Audit 15's second question, run for real: renaming `maude_failure_index.product_code` made /device return
+    500 - the core page killed by an optional dataset."""
+    import sqlite3
+
+    from medradar.radar.failure_index import failures_for_brand, failures_for_model
+
+    class Store:
+        def __init__(self, conn):
+            self.conn = conn
+
+    conn = sqlite3.connect(":memory:")
+    conn.execute("CREATE TABLE maude_failure_index (product_code_moved TEXT, model_norm TEXT,"
+                 " brand_norm TEXT, event_type TEXT, date_received TEXT)")
+
+    model = failures_for_model(Store(conn), "X1209255", product_codes=["DZE"])
+    assert model["events"] is None                  # not 0: the table could not be read
+    assert model["method"] == "unavailable"
+    assert "product_code" in model["error"]
+
+    brand = failures_for_brand(Store(conn), "ACME", product_codes=["DZE"])
+    assert brand["events"] is None and brand["method"] == "unavailable"
+
+    # n() renders that as an em dash, so the card says "—" rather than "0".
+    from medradar.radar.pages import n
+
+    assert n(model["events"]) == "—"
+
+    # A healthy table still answers normally.
+    good = sqlite3.connect(":memory:")
+    good.execute("CREATE TABLE maude_failure_index (product_code TEXT, model_norm TEXT,"
+                 " brand_norm TEXT, event_type TEXT, date_received TEXT)")
+    good.execute("INSERT INTO maude_failure_index VALUES ('DZE','X1209255','acme','Malfunction','2026-01-01')")
+    healthy = failures_for_model(Store(good), "X1209255", product_codes=["DZE"])
+    assert healthy["events"] == 1 and healthy["method"] == "model_exact"
+
+    # And the dossier: the card must show the dash, not a zero.
+    from medradar.radar.device_view import DeviceRef, failure_history
+
+    ref = DeviceRef(device_key="k1", brand_name="Acme", version_or_model="X1209255",
+                    catalog_number="", di="", company_name="Acme", labeler_duns="1",
+                    product_codes=["DZE"], gmdn_name="", publish_date="", matched_by="k")
+    history = failure_history(Store(conn), ref)
+    assert history.method == "unavailable"
+    assert history.events is None
+    assert history.gap == "failure_index_unreadable"
+    from medradar.radar.pages import n as fmt
+
+    assert fmt(history.events) == "—"
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 

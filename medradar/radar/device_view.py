@@ -118,8 +118,9 @@ class DocumentSummary:
 class FailureHistory:
     """Failure counts for one device, with the strength of the claim spelled out."""
 
-    method: str = "none"                     # model_exact | brand_exact | none
-    events: int = 0
+    method: str = "none"                     # model_exact | brand_exact | unavailable | none
+    # None means the index could not be read - different from 0, which means it was read and held nothing.
+    events: int | None = 0
     by_type: dict[str, int] = field(default_factory=dict)
     matched_on: str | None = None
     gap: str | None = None
@@ -491,6 +492,10 @@ def failure_history(reference, ref: DeviceRef) -> FailureHistory:
         if not candidate:
             continue
         result = failures_for_model(reference, candidate, product_codes=ref.product_codes or None)
+        if result.get("method") == "unavailable":
+            # Measured 2026-11-29: this path raised and took /device down with it. Now it says so.
+            return FailureHistory(method="unavailable", events=None,
+                                  gap="failure_index_unreadable")
         if result["events"]:
             return FailureHistory(method="model_exact", events=result["events"],
                                   by_type=result["by_type"], matched_on=str(candidate))

@@ -67,6 +67,8 @@ GAP_TEXT: dict[str, str] = {
     # Same table, different state: it exists but its columns have moved. Telling the reader to run the build
     # tool would send them to a fix that does not apply - audit 14 broke a store by renaming a column and this
     # is the sentence the page printed.
+    "failure_index_unreadable": ("失效数据表存在但按页面的列读不出来（结构变了），"
+                                 "所以失效记录显示为「—」——这是\"读不到\"，不是\"没有\""),
     "papers_corpus_empty": ("论文语料目录里没有任何 paper_*.json——要么目录指错了，要么还没抓过；"
                             "这不是\"没有只有元数据的论文\""),
     "corpus_absent": "论文语料目录不在这台机器上（MEDRADAR_CORPUS_DIR 未指向已抓取的语料）",

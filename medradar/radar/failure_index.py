@@ -233,7 +233,6 @@ def build_failure_index(fetcher, reference, product_codes: Sequence[str], *,
 def failures_for_model(reference, model: str, *, product_codes: Sequence[str] | None = None
                        ) -> dict[str, Any]:
     """How often this exact model appears, split by event type."""
-    ensure_schema(reference)
     key = normalise_model(model)
     if not key:
         return {"model": None, "events": 0, "by_type": {}, "method": "none"}
@@ -243,8 +242,14 @@ def failures_for_model(reference, model: str, *, product_codes: Sequence[str] | 
         sql += " AND product_code IN (" + ",".join("?" * len(product_codes)) + ")"
         args.extend(str(code) for code in product_codes)
     sql += " GROUP BY event_type"
-    by_type = {str(row[0] or "unknown"): int(row[1])
-               for row in reference.conn.execute(sql, args)}
+    try:
+        by_type = {str(row[0] or "unknown"): int(row[1])
+                   for row in reference.conn.execute(sql, args)}
+    except Exception as error:  # noqa: BLE001 - a broken failure index must not take the device page down
+        # Measured 2026-11-29: renaming `product_code` made /device return 500 - the core page, killed by an
+        # optional dataset. The reader gets "—" and this reason instead.
+        return {"model": key, "events": None, "by_type": {}, "method": "unavailable",
+                "error": str(error) or type(error).__name__}
     return {"model": key, "events": sum(by_type.values()), "by_type": by_type,
             "method": "model_exact"}
 
@@ -252,7 +257,6 @@ def failures_for_model(reference, model: str, *, product_codes: Sequence[str] | 
 def failures_for_brand(reference, brand: str, *,
                        product_codes: Sequence[str] | None = None) -> dict[str, Any]:
     """A weaker claim, kept separate: the manufacturer's family, not this device."""
-    ensure_schema(reference)
     key = normalise_brand(brand)
     if not key:
         return {"brand": None, "events": 0, "by_type": {}, "method": "none"}
@@ -262,8 +266,12 @@ def failures_for_brand(reference, brand: str, *,
         sql += " AND product_code IN (" + ",".join("?" * len(product_codes)) + ")"
         args.extend(str(code) for code in product_codes)
     sql += " GROUP BY event_type"
-    by_type = {str(row[0] or "unknown"): int(row[1])
-               for row in reference.conn.execute(sql, args)}
+    try:
+        by_type = {str(row[0] or "unknown"): int(row[1])
+                   for row in reference.conn.execute(sql, args)}
+    except Exception as error:  # noqa: BLE001 - same rule as failures_for_model
+        return {"brand": key, "events": None, "by_type": {}, "method": "unavailable",
+                "error": str(error) or type(error).__name__}
     return {"brand": key, "events": sum(by_type.values()), "by_type": by_type,
             "method": "brand_exact", "weaker_than_model": True}
 

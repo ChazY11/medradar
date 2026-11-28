@@ -664,7 +664,8 @@ def device_dossier(timeline: Any, *, query: str, store: Any = None,
     summary_cards = "".join([
         card(len(timeline.clearances), "批文"),
         card(spec_count, "规格条目"),
-        card(getattr(failures, "total", 0), "失效记录", failure_note),
+        # `events` is None when the index could not be read; n(None) renders an em dash rather than a zero.
+        card(getattr(failures, "events", None), "失效记录", failure_note),
         card(getattr(trials, "trials", 0), "在研试验", trial_note),
         card(getattr(patents, "patents", 0), "专利", patent_note),
         card(getattr(papers, "papers", 0), "相关论文", paper_note),
