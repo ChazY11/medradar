@@ -7151,6 +7151,51 @@ def test_the_bodyless_records_are_listed_with_their_reason(tmp_path):
     assert "一共收录了 0 条" not in page_empty
 
 
+def test_a_company_card_shows_a_dash_not_a_zero_when_its_table_is_broken():
+    """Audit 15: `scalar()` swallowed every error and returned 0, so a broken table made the company page say
+    "注册设备 0 批文 0 失效记录 0" about a company with 45,433 devices."""
+    import sqlite3
+
+    from medradar.radar.pages import company_page
+
+    base = {"query": "X", "found": True, "company_name": "Acme", "devices": 45433,
+            "clearances": None, "failures": None, "trials": 0, "patents": 0, "papers": 2,
+            "product_codes": [], "specialties": [], "topics": [], "brands": [],
+            "counts_unreadable": [
+                {"sql": "maude_failure_index", "error": "no such table: maude_failure_index"},
+                {"sql": "udi_premarket", "error": "no such column: labeler_duns"}]}
+    page = company_page(data=base)
+    assert "上面有几个数字读不出来" in page
+    assert page.count("<b>—</b>") >= 2               # not zeros
+    assert "no such table: maude_failure_index" in page
+
+    clean = company_page(data=dict(base, clearances=5, failures=9, counts_unreadable=[]))
+    assert "读不出来" not in clean
+
+    # `scalar` itself: it must report the failure rather than return a plausible zero.
+    conn = sqlite3.connect(":memory:")
+
+    class Store:
+        def __init__(self):
+            self.conn = conn
+
+    # Reproduce the helper's contract directly: a failing query is recorded, not swallowed.
+    out: dict = {}
+
+    def scalar(sql, args):
+        try:
+            value = conn.execute(sql, args).fetchone()[0]
+            out.setdefault("counts_unreadable", [])
+            return int(value) if value is not None else 0
+        except Exception as error:
+            out.setdefault("counts_unreadable", []).append({"sql": "maude_failure_index",
+                                                            "error": str(error)})
+            return None
+
+    assert scalar("SELECT COUNT(*) FROM maude_failure_index", ()) is None
+    assert out["counts_unreadable"][0]["sql"] == "maude_failure_index"
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 

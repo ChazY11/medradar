@@ -1555,6 +1555,15 @@ def company_page(*, data: Mapping[str, Any], suggestions: Sequence[str] = ()) ->
 
     # Same rule as the dossier: a company page whose top row says 200 trials must say 集团级 there,
     # not only in the section three screens down.
+    # A card whose source table could not be read shows an em dash; say which one and why, once, under the row.
+    unreadable = [dict(item) for item in (data.get("counts_unreadable") or [])]
+    counts_note = ""
+    if unreadable:
+        detail = "；".join(f'{esc(str(item.get("sql")))}：{esc(str(item.get("error"))[:60])}'
+                          for item in unreadable[:3])
+        counts_note = ('<div class="gap"><b>上面有几个数字读不出来（显示为 —）。</b>'
+                       f'这些计数直接查表失败，是"读不到"而不是"是 0"：{detail}</div>')
+
     stats = "".join([
         _card(data.get("devices"), "注册设备"),
         _card(data.get("clearances"), "批文"),
@@ -1564,7 +1573,7 @@ def company_page(*, data: Mapping[str, Any], suggestions: Sequence[str] = ()) ->
         _card(data.get("patents"), "专利",
               "含其他写法" if data.get("patent_variants") else ""),
         _card(data.get("papers"), "相关论文", "公司级" if data.get("papers") else ""),
-    ])
+    ]) + counts_note
 
     brands = data.get("brands") or []
     brand_rows = "".join(
@@ -1813,12 +1822,19 @@ def _company_data(store: Any, query: str, *, snapshot: Mapping[str, Any]) -> dic
     out.update({"found": True, "labeler_duns": duns, "company_name": name,
                 "devices": devices, "matched_by": matched_by})
 
-    def scalar(sql: str, args: Sequence[Any]) -> int:
+    def scalar(sql: str, args: Sequence[Any]) -> int | None:
+        # None, not 0. A missing or moved table used to make the whole stats row print zeros - "注册设备 0
+        # 批文 0 失效记录 0" about a company with 45,433 devices. `n()` renders None as an em dash, and the
+        # caller says which table could not be read (audit 15).
         try:
             value = store.conn.execute(sql, args).fetchone()[0]
+            out.setdefault("counts_unreadable", [])
             return int(value) if value is not None else 0
-        except Exception:  # noqa: BLE001
-            return 0
+        except Exception as error:  # noqa: BLE001 - the reason is the payload
+            out.setdefault("counts_unreadable", []).append(
+                {"sql": sql.split("FROM")[-1].strip().split()[0] if "FROM" in sql else sql[:24],
+                 "error": str(error) or type(error).__name__})
+            return None
 
     out["clearances"] = scalar(
         "SELECT COUNT(DISTINCT submission_number) FROM udi_premarket WHERE labeler_duns = ?",
