@@ -194,10 +194,17 @@ def codes_for_specialty(reference, specialty: str, *, limit: int = 40) -> dict[s
     # Who is biggest in each code, from the table the night builds. A code's size and its leader are two
     # different answers: a big code can be split across many companies, a small one dominated by one.
     leaders: dict[str, Any] = {}
+    leader_gap = ""
     try:
-        from .code_leaders import leaders_for
+        from .code_leaders import leaders_for, status as leaders_status
 
         leaders = leaders_for(reference, [str(row[0]) for row in rows], limit=1)
+        if not leaders:
+            # A table that exists and cannot be read is not "no leaders"; the column went silently empty
+            # (tools/live_breakage.py, code_leader.company_name).
+            state = leaders_status(reference)
+            if state.get("present") and not state.get("readable"):
+                leader_gap = str(state.get("error") or "code_leader_unreadable")
     except Exception:  # noqa: BLE001 - no leader table, one column fewer
         leaders = {}
     items = [{"product_code": str(row[0]),
@@ -208,7 +215,7 @@ def codes_for_specialty(reference, specialty: str, *, limit: int = 40) -> dict[s
               "leader": (list(leaders.get(str(row[0])) or []) or [{}])[0]}
              for row in rows]
     items.sort(key=lambda item: (-(item["devices"] or 0), item["product_code"]))
-    return {"codes": items[:max(1, limit)], "total": len(items)}
+    return {"codes": items[:max(1, limit)], "total": len(items), "leader_gap": leader_gap}
 
 
 def product_codes_summary(reference) -> dict[str, Any]:

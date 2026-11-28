@@ -7359,6 +7359,46 @@ def test_the_field_page_says_so_when_the_failure_index_cannot_be_read():
     assert not empty.get("error")
 
 
+def test_the_field_pages_columns_say_when_their_table_is_unreadable():
+    """tools/live_breakage.py, run across six breakages: with code_leader.company_name or
+    field_trend.recent_total renamed, /area simply showed less - 40010 B and 42809 B against a 42962 B baseline.
+    Both are silent shrinkages of content the page normally explains."""
+    from medradar.radar.pages import _field_codes_block
+
+    codes = {"codes": [{"product_code": "DZE", "device_name": "n", "regulation_number": "r",
+                        "devices": 321}], "total": 1}
+    broken = _field_codes_block(codes, "Dental", {}, "devices", "no such column: company_name")
+    assert "读不出来" in broken
+    assert "不是每个码下没有公司" in broken
+    assert "读不出来" not in _field_codes_block(codes, "Dental")
+
+    # The trend line: a present-but-unreadable field_trend must not simply vanish.
+    from medradar.radar.paper_passes import field_trends_status
+    import sqlite3
+
+    class Store:
+        def __init__(self, conn):
+            self.conn = conn
+
+    conn = sqlite3.connect(":memory:")
+    conn.execute("CREATE TABLE field_trend (specialty TEXT, term TEXT)")
+    state = field_trends_status(Store(conn))
+    assert state["present"] is True and state["readable"] is False
+    assert "recent" in state["error"]
+
+    # The rank sentence must not vanish with the table.
+    from medradar.radar.pages import _emerging_block
+
+    emerging = {"terms": [{"term": "x", "recent": 17, "baseline": 1, "lift": 14.5,
+                           "papers": 17, "held": 62}],
+                "recent": 62, "baseline": 53, "recent_days": 90}
+    assert "排名读不出来" in _emerging_block(emerging, {}, "no such column: recent_total")
+    assert "排名读不出来" not in _emerging_block(emerging, {})
+    # The two honest states stay distinct from the failure.
+    assert "不参与排名" in _emerging_block(emerging, {"recent_total": 12, "min_total": 60})
+    assert "第 3" in _emerging_block(emerging, {"rank": 3, "of": 11})
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 

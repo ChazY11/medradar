@@ -496,16 +496,32 @@ def _field_topics_line(timeline: Any, store: Any = None) -> str:
     # What is rising in that field, from the table the night builds. A device page is where an engineer
     # stands when asking "what is moving in this area", and the answer lived one click away on the field page.
     trend = ""
+    rows: dict[str, Any] = {}
     try:
-        from .paper_passes import field_trends
+        from .paper_passes import field_trends, field_trends_status
 
-        entry = (field_trends(store) if store is not None else {}).get(specialty) or {}
+        rows = (field_trends(store) if store is not None else {}) or {}
+        entry = rows.get(specialty) or {}
     except Exception:  # noqa: BLE001 - no table, no line
         entry = {}
     if entry.get("term"):
         text = _trend_text({**dict(entry), "specialty": specialty})
         if text:
             trend = f'<p class="small">这个领域最近上升的词：{text}</p>'
+    elif not rows:
+        # An empty table and an unreadable one both produced no line, so a broken schema quietly removed the
+        # sentence (tools/live_breakage.py, field_trend.recent_total). Say which it is.
+        state = {}
+        try:
+            from .paper_passes import field_trends_status as _status
+
+            state = _status(store) if store is not None else {}
+        except Exception:  # noqa: BLE001 - no status, no line
+            state = {}
+        if state.get("present") and not state.get("readable"):
+            reason = esc(str(state.get("error") or "")[:70])
+            trend = (f'<p class="small muted">这个领域最近上升的词读不出来（{reason}）'
+                     '——不是没有上升的词。</p>')
     return (f'<p class="small" style="margin:10px 0 0">'
             f'<b>{esc(specialty)}</b> 这个领域的文献在谈什么'
             f'（<a href="/area?name={esc(specialty)}">看该领域</a>）'
@@ -1446,7 +1462,8 @@ def _leader_cell(leader: Mapping[str, Any] | None) -> str:
 
 def _field_codes_block(codes: Mapping[str, Any], specialty: str,
                        failures: Mapping[str, Any] | None = None,
-                       order: str = "devices") -> str:
+                       order: str = "devices",
+                       leader_gap: str = "") -> str:
     """Which product codes make up this field - the register's own structure, not our summary of it.
 
     The page printed "产品码 295" and nothing else. Codes are what a regulatory reader works in: they file,
@@ -1478,7 +1495,9 @@ def _field_codes_block(codes: Mapping[str, Any], specialty: str,
             if total > len(items) else f'，共 {n(total)} 个')
     return ('<h2>这个领域由哪些产品码组成</h2>'
             f'<p class="small">{tab("devices", "按设备数")} {tab("reports", "按失效报告数")}</p>'
-            f'<details><summary>展开 {esc(specialty)} 的产品码{more}</summary>'
+            + (f'<p class="small muted">「该码下注册最多」这一列读不出来（{esc(str(leader_gap)[:70])}）'
+               '——不是每个码下没有公司。</p>' if leader_gap else "")
+            + f'<details><summary>展开 {esc(specialty)} 的产品码{more}</summary>'
             '<p class="small muted">产品码来自 FDA 分类库。设备数与「该码下注册最多」都只统计'
             '<b>已关联 510(k) 批文</b>的注册条目（不是全部注册），两边口径相同——'
             '所以头名不会大于码下的总数。'
@@ -2936,7 +2955,8 @@ def _trend_stamp(trends: Mapping[str, Mapping[str, Any]],
     return "从未算过"
 
 
-def _emerging_block(emerging: Mapping[str, Any], rank: Mapping[str, Any] | None = None) -> str:
+def _emerging_block(emerging: Mapping[str, Any], rank: Mapping[str, Any] | None = None,
+                    rank_gap: str = "") -> str:
     """What this field's newest papers say more than its older ones did.
 
     A word frequency with two windows, not a model and not a judgement: the numbers are the share of recent
@@ -2980,6 +3000,9 @@ def _emerging_block(emerging: Mapping[str, Any], rank: Mapping[str, Any] | None 
         rank_note = (f'<p class="muted small">在全部 {n(info.get("of"))} 个够格领域里，'
                      f'这个领域的上升幅度排<b>第 {n(info.get("rank"))}</b>'
                      f'（<a href="/areas?sort=trend">看排序</a>）。</p>')
+    elif rank_gap:
+        rank_note = (f'<p class="muted small">这个领域的上升幅度排名读不出来（{esc(str(rank_gap)[:60])}）'
+                     '——不是它没有资格参与排名。</p>')
     elif info.get("recent_total"):
         rank_note = (f'<p class="muted small">这个领域近 90 天只有 {n(info.get("recent_total"))} 篇，'
                      f'少于参与排序所需的 {n(info.get("min_total"))} 篇，所以不参与排名——'
@@ -3097,14 +3120,16 @@ def area_page(*, specialty: str, summary: Mapping[str, Any] | None,
             f'数字是「出现在这 {n(len(field_papers))} 篇里的多少篇」，不是出现次数。{coverage_note}</p>'
             f'<div class="chips">{chips}</div>')
         topics_block += _emerging_block(data.get("field_emerging") or {},
-                                        data.get("field_rank") or {})
+                                        data.get("field_rank") or {},
+                                        str(data.get("field_rank_gap") or ""))
     else:
         topics_block = ('<h2>这个领域的文献在谈什么</h2>'
                         + gap_note("no_papers_for_this_specialty"))
     # Outside the literature branch: the codes are the register's structure, not a property of the papers.
     topics_block += _field_codes_block(data.get("field_codes") or {}, str(specialty or ""),
                                        data.get("field_failures") or {},
-                                       str(data.get("codes_order") or "devices"))
+                                       str(data.get("codes_order") or "devices"),
+                                       str(data.get("leader_gap") or ""))
     # What goes wrong in this field, from MAUDE. Counts of reports, not rates: MAUDE is voluntary, so a
     # popular code has more reports partly because it has more devices in use and more reporters.
     shape = data.get("field_failures") or {}
@@ -4296,6 +4321,7 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
                 field_recent: list[dict[str, Any]] = []
                 field_monthly: list[dict[str, Any]] = []
                 field_failures: dict[str, Any] = {}
+                field_rank_gap = ""
                 # Declared with the others, not inside the branch below. They were assigned only when the
                 # name resolved, so an unknown field raised NameError - a 500 for a typo, on a page every
                 # field page links to. Found by audit 10 asking /area for "dental", "dentistry" and
@@ -4340,8 +4366,17 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
                         field_emerging = emerging_terms_cached(store, resolved_name)
                         from .paper_passes import field_trends as read_trends, trend_rank
 
-                        field_rank = trend_rank(read_trends(store), resolved_name,
+                        trend_rows = read_trends(store)
+                        field_rank = trend_rank(trend_rows, resolved_name,
                                                 min_total=TREND_SMALL_WINDOW)
+                        if not trend_rows:
+                            # The rank sentence used to vanish with the table: 42809 B against a 42962 B
+                            # baseline, no explanation (tools/live_breakage.py, field_trend.recent_total).
+                            from .paper_passes import field_trends_status
+
+                            _state = field_trends_status(store)
+                            if _state.get("present") and not _state.get("readable"):
+                                field_rank_gap = str(_state.get("error") or "field_trend_unreadable")
                         from .product_codes import codes_for_specialty
 
                         field_codes = codes_for_specialty(store, resolved_name)
@@ -4359,7 +4394,9 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
                                    "field_recency": field_recency,
                                    "field_emerging": field_emerging,
                                    "field_rank": field_rank,
+                                   "field_rank_gap": field_rank_gap,
                                    "field_codes": field_codes,
+                                   "leader_gap": (field_codes or {}).get("leader_gap") or "",
                                    "codes_order": codes,
                                    "literature_coverage": literature_coverage,
                                    "resolved_from": resolved_from})
