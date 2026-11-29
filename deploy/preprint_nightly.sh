@@ -269,6 +269,18 @@ echo "[$(date -Is)] rising terms"
 tail -2 $WORK/step_rising.log
 mark "rising terms" ok "$(grab 'done: [0-9]+ rows' $WORK/step_rising.log)"
 
+# The units that make this product public and fresh lived only on this host until round 186. This compares every
+# live file against its copy in the release; a difference means the next rebuild from source would lose it.
+echo "[$(date -Is)] deploy drift"
+"$PY" "$REL/tools/deploy_drift.py" --root "$REL" > $WORK/step_drift.log 2>&1 || true
+tail -3 $WORK/step_drift.log
+DRIFT=$(grep -oE '[0-9]+ drifted' $WORK/step_drift.log | head -1)
+if [ "${DRIFT%% *}" = "0" ]; then
+  mark "deploy drift" ok "0 drifted"
+else
+  mark "deploy drift" warn "$DRIFT — 服务器上的文件与仓库不一致"
+fi
+
 echo "[$(date -Is)] code leaders"
 "$PY" "$REL/tools/code_leaders.py" --reference "${MEDRADAR_REFERENCE_DB:-/srv/medradar/reference_slim.db}" > $WORK/step_leaders.log 2>&1 || true
 tail -2 $WORK/step_leaders.log

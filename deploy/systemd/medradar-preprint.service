@@ -1,0 +1,19 @@
+[Unit]
+Description=MedRadar preprint full-text pass (slow, idempotent)
+After=network-online.target
+Wants=network-online.target
+Documentation=file:/srv/medradar/intel/preprint_nightly.sh
+
+[Service]
+Type=oneshot
+User=medradar
+Group=medradar
+Environment=HOME=/srv/medradar
+Environment=PYTHONUNBUFFERED=1
+Environment=MEDRADAR_REFERENCE_DB=/srv/medradar/reference_slim.db
+WorkingDirectory=/srv/medradar
+ExecStart=/bin/sh /srv/medradar/intel/preprint_nightly.sh
+TimeoutStartSec=3600
+Nice=10
+IOSchedulingClass=idle
+OOMPolicy=stop

@@ -8210,6 +8210,31 @@ def test_the_rising_block_prefers_the_materialised_top_terms_per_field():
     assert "gingival" in fallback and "17/62" in fallback
 
 
+def test_every_live_file_the_deployment_runs_exists_in_the_repo():
+    """Round 186: the reverse-tunnel unit and the nightly pass existed only on the server. Rebuilding from the repo
+    would have produced a site nobody could reach and nothing that runs at 04:20, and no test would have said so."""
+    from pathlib import Path as _Path
+
+    root = _Path(__file__).resolve().parents[1]
+    manifest = root / "tools" / "deploy_drift.py"
+    text = manifest.read_text(encoding="utf-8")
+
+    # The two that were missing, and the drop-ins that carry the runtime configuration.
+    for relative in ("deploy/systemd/medradar-public-tunnel.service",
+                     "deploy/systemd/medradar-preprint.service",
+                     "deploy/systemd/medradar-preprint.timer",
+                     "deploy/scripts/public_tunnel.sh",
+                     "deploy/systemd/medradar-radar-web.service.d/cwd.conf",
+                     "deploy/systemd/medradar-radar-web.service.d/intel.conf",
+                     "deploy/systemd/medradar-radar-web.service.d/quiet.conf"):
+        assert (root / relative).is_file(), relative
+        assert relative in text or relative.split("/")[-1] in text, relative
+
+    assert "ignore_missing_live" in text
+    # A live file the repo does not know about is the failure this tool exists for.
+    assert "live-missing" in text and "repo-missing" in text
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 

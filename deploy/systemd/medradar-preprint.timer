@@ -1,0 +1,11 @@
+[Unit]
+Description=Daily preprint pass for MedRadar
+
+[Timer]
+OnCalendar=*-*-* 04:20:00
+RandomizedDelaySec=900
+Persistent=true
+Unit=medradar-preprint.service
+
+[Install]
+WantedBy=timers.target

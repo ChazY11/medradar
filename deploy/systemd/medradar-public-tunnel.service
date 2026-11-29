@@ -1,0 +1,22 @@
+[Unit]
+Description=MedRadar public HTTPS via localhost.run reverse tunnel
+After=network-online.target medradar-radar-web.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=root
+# A reconnect storm is worse than a slow reconnect. Measured 2026-11-28: RestartSec=2 produced 17 restarts
+# in a few minutes during a relay outage and localhost.run began refusing connections ("ssh: connect to
+# host localhost.run port 22: Connection refused"), which reads like the tunnel is broken when it is us
+# retrying too hard. Five seconds, doubling to a minute.
+Restart=always
+RestartSec=5
+RestartSteps=4
+RestartMaxDelaySec=60
+# One outage must not leave the unit permanently stopped.
+StartLimitIntervalSec=0
+ExecStart=/bin/sh /srv/medradar/intel/public_tunnel.sh
+
+[Install]
+WantedBy=multi-user.target
