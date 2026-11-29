@@ -8174,6 +8174,36 @@ def test_the_rising_block_ranks_with_the_same_threshold_as_the_field_page():
     assert trend_rank(trends, "Thin")["of"] == 1          # only one field was eligible
 
 
+def test_the_rising_block_prefers_the_materialised_top_terms_per_field():
+    """Round 184: `field_trend` holds one term per field; /area shows eight. The block now reads
+    `field_rising` (top 5 per field, built by tools/rising_terms.py) and shows up to three."""
+    from medradar.radar.pages import _rising_terms_block
+
+    rising = {
+        "Dental": [{"term": "gingival", "recent": 17, "baseline": 1, "lift": 14.5,
+                    "recent_total": 62, "baseline_total": 53},
+                   {"term": "mandible", "recent": 17, "baseline": 1, "lift": 14.5,
+                    "recent_total": 62, "baseline_total": 53},
+                   {"term": "implantology", "recent": 12, "baseline": 1, "lift": 9.1,
+                    "recent_total": 62, "baseline_total": 53},
+                   {"term": "fourth", "recent": 3, "baseline": 0, "lift": 7.0,
+                    "recent_total": 62, "baseline_total": 53}],
+        "Thin": [{"term": "x", "recent": 1, "baseline": 0, "lift": 9.0,
+                  "recent_total": 12, "baseline_total": 40}],
+    }
+    block = _rising_terms_block({}, rising=rising)
+    assert "gingival" in block and "mandible" in block and "implantology" in block
+    assert "fourth" not in block                      # three per field, not all five
+    assert "17/62" in block and "1/53" in block       # both counts stay
+    assert "样本不足 60 篇" in block and "Thin" in block
+
+    # With no materialised table the one-term view still renders, so the block never disappears.
+    trends = {"Dental": {"term": "gingival", "recent": 17, "baseline": 1, "lift": 14.5,
+                         "recent_total": 62, "baseline_total": 53}}
+    fallback = _rising_terms_block(trends)
+    assert "gingival" in fallback and "17/62" in fallback
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 

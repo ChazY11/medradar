@@ -529,6 +529,68 @@ def store_field_trends(reference, *, limit: int = 1, at: str | None = None) -> d
         "computed_at": stamp}
 
 
+#: The top few rising terms per field, not just the first one.
+#:
+#: `field_trend` keeps one row per field because that is what the sort and the rank need. An engineer reading the
+#: cross-field list wants more than one word per field, and computing it live costs 1 s per field (measured
+#: 2026-11-29) - so the set is materialised here and the page reads it.
+RISING_SCHEMA = """
+CREATE TABLE IF NOT EXISTS field_rising (
+    specialty      TEXT NOT NULL,
+    term           TEXT NOT NULL,
+    recent         INTEGER NOT NULL DEFAULT 0,
+    baseline       INTEGER NOT NULL DEFAULT 0,
+    lift           REAL NOT NULL DEFAULT 0,
+    recent_total   INTEGER NOT NULL DEFAULT 0,
+    baseline_total INTEGER NOT NULL DEFAULT 0,
+    computed_at    TEXT NOT NULL,
+    PRIMARY KEY (specialty, term)
+);
+"""
+
+
+def store_field_rising(reference, specialty: str, terms: Sequence[Mapping[str, Any]],
+                       *, recent_total: int, baseline_total: int, limit: int = 5,
+                       at: str | None = None) -> int:
+    """Replace one field's rising terms. Returns how many rows were written."""
+    reference.conn.executescript(RISING_SCHEMA)
+    from .records import utc_now_iso
+
+    stamp = at or utc_now_iso()
+    reference.conn.execute("DELETE FROM field_rising WHERE specialty = ?", (specialty,))
+    written = 0
+    for item in terms[:limit]:
+        term = str(item.get("term") or "").strip()
+        if not term:
+            continue
+        reference.conn.execute(
+            "INSERT OR REPLACE INTO field_rising"
+            " (specialty, term, recent, baseline, lift, recent_total, baseline_total, computed_at)"
+            " VALUES (?,?,?,?,?,?,?,?)",
+            (specialty, term, int(item.get("recent") or 0), int(item.get("baseline") or 0),
+             float(item.get("lift") or 0), int(recent_total or 0), int(baseline_total or 0), stamp))
+        written += 1
+    reference.conn.commit()
+    return written
+
+
+def field_rising(reference) -> dict[str, list[dict[str, Any]]]:
+    """The materialised rising-term lists, field -> terms. Empty when never built."""
+    try:
+        rows = reference.conn.execute(
+            "SELECT specialty, term, recent, baseline, lift, recent_total, baseline_total, computed_at"
+            " FROM field_rising ORDER BY specialty, lift DESC").fetchall()
+    except Exception:  # noqa: BLE001 - not built yet is a state, not a crash
+        return {}
+    out: dict[str, list[dict[str, Any]]] = {}
+    for row in rows:
+        out.setdefault(str(row[0]), []).append(
+            {"term": str(row[1] or ""), "recent": int(row[2] or 0), "baseline": int(row[3] or 0),
+             "lift": float(row[4] or 0), "recent_total": int(row[5] or 0),
+             "baseline_total": int(row[6] or 0), "computed_at": str(row[7] or "")})
+    return out
+
+
 def field_trends(reference) -> dict[str, dict[str, Any]]:
     """The materialised trend table, or an empty dict when it has never been built."""
     try:

@@ -516,15 +516,55 @@ def _maude_coverage_line(store: Any) -> str:
     return _coverage_sentence(state)
 
 
-def _rising_terms_block(trends: Mapping[str, Mapping[str, Any]], *, trends_gap: str = "") -> str:
+def _rising_terms_block(trends: Mapping[str, Mapping[str, Any]], *, trends_gap: str = "",
+                        rising: Mapping[str, Sequence[Mapping[str, Any]]] | None = None) -> str:
     """One line per field that has both a rising term and enough sample to talk about it.
 
     The field table can be sorted by rise, but that answers "which field" - an engineer scanning for a direction
     wants the words themselves, across fields, with the sample size beside each so a thin one is visible as thin.
     """
-    if not trends:
+    if not trends and not rising:
+        # Only when neither source has anything: the materialised top-5 table can answer even if `field_trend`
+        # is missing, and returning here first made the richer branch dead code.
         return ('<p class="small muted">上升词表还没有生成，所以这里没有一句话——不是这些领域没有在变。</p>'
                 if trends_gap else "")
+    # Preferred source: the materialised top-5-per-field table. Each row then carries up to three words, which is
+    # what the field page shows; `field_trend` alone can only offer one per field.
+    if rising:
+        rich = []
+        for specialty, items in rising.items():
+            usable = [item for item in items if str(item.get("term") or "").strip()]
+            if not usable:
+                continue
+            total = int(usable[0].get("recent_total") or 0)
+            rich.append((specialty, usable, total))
+        ranked_rich = [entry for entry in rich if entry[2] >= RISING_MIN_RECENT]
+        thin_rich = [entry for entry in rich if entry[2] < RISING_MIN_RECENT]
+        ranked_rich.sort(key=lambda entry: -max(float(item.get("lift") or 0) for item in entry[1]))
+        if ranked_rich:
+            items_html = []
+            for specialty, usable, total in ranked_rich[:6]:
+                words = "；".join(
+                    f'<b>{esc(str(item.get("term")))}</b> '
+                    f'<span class="muted small">{n(item.get("recent"))}/{n(item.get("recent_total"))} 篇 · '
+                    f'之前一年 {n(item.get("baseline"))}/{n(item.get("baseline_total"))} · '
+                    f'涨 {float(item.get("lift") or 0):.1f} 倍</span>'
+                    for item in usable[:3])
+                items_html.append(
+                    f'<li><a href="/area?name={quote(specialty)}">{esc(specialty)}</a> {words}</li>')
+            thin_line = ""
+            if thin_rich:
+                thin_rich.sort(key=lambda entry: -entry[2])
+                names = "、".join(f"{esc(entry[0])}（近 90 天 {n(entry[2])} 篇）"
+                                  for entry in thin_rich[:6])
+                thin_line = (f'<p class="small muted">样本不足 {RISING_MIN_RECENT} 篇、不参与排名的领域：'
+                             f'{names}——样本小的时候涨幅容易被一两篇论文拉高。</p>')
+            return ('<div class="card"><h4>最近在长什么</h4>'
+                    '<p class="small muted">每个领域最多三个上升词，口径与领域页同一份表：'
+                    '<b>近 90 天</b>对比<b>之前一年</b>的词频占比。涨幅是<b>词频变化</b>，不是价值判断——'
+                    '两个绝对数都写在每一条后面。</p><ul class="small" style="margin:6px 0 0 18px">'
+                    + "".join(items_html) + "</ul>" + thin_line + "</div>")
+
     rows = []
     for specialty, entry in trends.items():
         term = str(entry.get("term") or "").strip()
@@ -3158,6 +3198,7 @@ def areas_page(*, data: Mapping[str, Any]) -> str:
     """
     items = data.get("items") or []
     trends = data.get("trends") or {}
+    rising_terms = data.get("rising_terms") or {}
     if not items:
         return layout(
             title="技术领域 · MedRadar",
@@ -3203,7 +3244,7 @@ def areas_page(*, data: Mapping[str, Any]) -> str:
         "pending": "还没被文献线抓到过的领域排在最前，再按设备数——这是待办队列，不是阅读顺序。",
     }.get(order, "")
 
-    rising_block = _rising_terms_block(trends, trends_gap="")
+    rising_block = _rising_terms_block(trends, trends_gap="", rising=rising_terms)
 
     def _recent_cell(specialty: str) -> str:
         entry = recency.get(specialty) or {}
@@ -4796,6 +4837,15 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
                                        else str(state.get("error") or type(error).__name__))}
             finally:
                 store.close()
+            # The top few rising terms per field, materialised by tools/rising_terms.py. Absent means the block
+            # falls back to the one-term field_trend rather than claiming there is nothing to show.
+            try:
+                from .paper_passes import field_rising
+
+                data["rising_terms"] = field_rising(store) if store is not None else {}
+            except Exception as error:  # noqa: BLE001 - one block fewer
+                quiet.note("render@4300", error)
+                data["rising_terms"] = {}
             data["sort"] = order
             return areas_page(data=data)
 
