@@ -516,6 +516,32 @@ def _maude_coverage_line(store: Any) -> str:
     return _coverage_sentence(state)
 
 
+def _patent_lane_block(lane: Mapping[str, Any]) -> str:
+    """The patent lane as numbers: what we hold, what the last run managed, how much of the register that is.
+
+    Without this "专利还在补" is a sentence. With it a reader can see the lane grew, how many companies the source
+    refused last time, and that the attributed count is deliberately lower than the organization count.
+    """
+    if not lane or lane.get("rows") is None:
+        return ""
+    rows = int(lane.get("rows") or 0)
+    attributed = lane.get("attributed")
+    organizations = lane.get("organizations")
+    labelers, share = lane.get("labelers"), lane.get("share")
+    attempted, failed = int(lane.get("attempted") or 0), int(lane.get("failed") or 0)
+    when = str(lane.get("attempted_at") or "")[:16]
+    bits = [f"<b>专利线：</b>库里 {n(rows)} 条专利，归属到 {n(attributed)} 个受让人"
+            + (f"（另有 {n(int(organizations) - int(attributed))} 个组织只是检索命中，"
+               "申请人字段写的不是它，按口径不计）" if organizations and attributed
+               and int(organizations) > int(attributed) else "")
+            + (f"；注册表有 {n(labelers)} 个 labeler，所以覆盖 {share:.1f}%。" if labelers and share else "。")]
+    if attempted:
+        refused = "整批被源拒绝" if lane.get("refused") else f"其中 {n(failed)} 家被源拒绝（503）"
+        bits.append(f"最近一次抓取：{when}，试了 {n(attempted)} 家，{refused}——"
+                    "被拒的那几家不是「没有专利」，是没抓到。")
+    return '<p class="small muted">' + " ".join(bits) + "</p>"
+
+
 def _code_windows_note(shape: Mapping[str, Any]) -> str:
     """Say whether the two code windows agree, because a reader cannot check it.
 
@@ -1203,6 +1229,7 @@ def sources_page(*, meta: Mapping[str, Any], coverage: Mapping[str, Any] | None 
 这个区别在结果页会以不同的缺口字样体现。</p>
 <div class="card"><table><thead><tr><th>维度</th><th>数量</th><th>说明</th></tr></thead>
 <tbody>{shape_rows}</tbody></table></div>
+{_patent_lane_block((data.get("shape") or {}).get("patent_lane") or {})}
 {windows_note}
 <h2>还没做到的</h2>
 <div class="card"><ul class="small">{gap_items}</ul></div>

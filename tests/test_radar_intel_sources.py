@@ -8044,6 +8044,28 @@ def test_the_bodyless_scan_is_cached_once_and_shared(tmp_path):
     assert payload(radar_dir=radar, papers_dir=corpus)["total"] == 1
 
 
+def test_the_patent_lane_reports_its_own_progress_and_refusals():
+    """Round 179: "专利还在补" was a sentence. After the 40-company run it can be numbers - including that the
+    attributed count is deliberately lower than the organization count."""
+    from medradar.radar.pages import _patent_lane_block
+
+    lane = {"rows": 394, "organizations": 148, "attributed": 129, "labelers": 12537, "share": 1.03,
+            "attempted": 40, "failed": 3, "refused": False,
+            "attempted_at": "2026-11-29T05:37:11+00:00", "available": True}
+    line = _patent_lane_block(lane)
+    assert "394 条专利" in line
+    assert "129 个受让人" in line
+    assert "19 个组织只是检索命中" in line          # the honest gap between the two counts
+    assert "1.0%" in line
+    assert "试了 40 家" in line and "3 家被源拒绝" in line
+    assert "不是「没有专利」，是没抓到" in line
+
+    # A refused batch says so; no lane data means no block.
+    assert "整批被源拒绝" in _patent_lane_block(dict(lane, refused=True, failed=40))
+    assert _patent_lane_block({}) == ""
+    assert _patent_lane_block({"rows": None}) == ""
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 

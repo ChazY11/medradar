@@ -68,6 +68,32 @@ def shape(reference) -> dict[str, Any]:
     }
 
 
+def _patent_lane(reference, state: Mapping[str, Any], labelers: int) -> dict[str, Any]:
+    """How the patent lane is doing, as numbers: what we hold, what the last run managed, what is left.
+
+    Measured 2026-11-29 after a 40-company run: 394 records, 148 organizations, 129 with the applicant field
+    naming them, 3 of 40 companies refused by the source. Without these numbers "专利还在补" is a sentence; with
+    them it is a state a reader can judge.
+    """
+    def _count(sql: str) -> int | None:
+        try:
+            return int(reference.conn.execute(sql).fetchone()[0] or 0)
+        except Exception:  # noqa: BLE001 - a missing table is unknown, not zero
+            return None
+
+    rows = _count("SELECT COUNT(*) FROM bulk_patent")
+    organizations = _count("SELECT COUNT(DISTINCT organization_norm) FROM bulk_patent_assignee")
+    attributed = _count("SELECT COUNT(DISTINCT organization_norm) FROM bulk_patent_assignee"
+                        " WHERE COALESCE(assignee_type,'applicant') <> 'query_matched'")
+    return {"rows": rows, "organizations": organizations, "attributed": attributed,
+            "labelers": int(labelers or 0) or None,
+            "share": (100.0 * attributed / labelers) if attributed and labelers else None,
+            "attempted": int(state.get("attempted") or 0),
+            "failed": int(state.get("failed") or 0),
+            "refused": bool(state.get("refused")),
+            "attempted_at": state.get("attempted_at"), "available": bool(state.get("available"))}
+
+
 def _code_windows(reference) -> dict[str, Any]:
     try:
         from .failure_index import code_windows
@@ -278,6 +304,7 @@ def coverage(reference, *, corpus_dir: str | Path | None = None,
         patent_state = read_patent_status(reference)
     except Exception:  # noqa: BLE001 - no status table yet
         patent_state = {"available": False}
+    parts["patent_lane"] = _patent_lane(reference, patent_state, labelers)
     if patent_state.get("available") and patent_state.get("refused"):
         gaps.append({
             "title": "专利源拒绝本机",
