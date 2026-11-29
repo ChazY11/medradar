@@ -23,6 +23,11 @@ import time
 from pathlib import Path
 
 
+#: A stamp older than this is very likely one a deploy forgot to update. One constant, because the warning text
+#: quotes the same number and two copies would drift apart.
+STALE_AFTER_DAYS = 7
+
+
 def _stamp_path(root: Path) -> Path:
     return root / "DEPLOYED_SHA"
 
@@ -54,7 +59,7 @@ def check(root: Path) -> dict[str, object]:
         target = None
     return {**stamp, "release": str(target) if target else "",
             "release_age_seconds": age,
-            "stale": bool(age is not None and age > 7 * 24 * 3600 and stamp.get("present"))}
+            "stale": bool(age is not None and age > STALE_AFTER_DAYS * 86400 and stamp.get("present"))}
 
 
 def main() -> int:
@@ -79,7 +84,7 @@ def main() -> int:
         print(f"  DEPLOYED_SHA: {state['sha']}")
         print(f"  release:      {state['release']}  （目录 {age_text} 前更新）")
         if state.get("stale"):
-            print("  警示：这个戳记比 release 目录旧一周以上——部署很可能没更新它。")
+            print(f"  警示：这个戳记比 release 目录旧 {STALE_AFTER_DAYS} 天以上——部署很可能没更新它。")
             return 1
         return 0
     parser.print_help()

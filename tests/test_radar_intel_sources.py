@@ -8296,6 +8296,15 @@ def test_the_inventory_reports_size_age_and_never_invents_a_zero(tmp_path, monke
     rows = {row["key"]: row for row in inventory(now=_time.time())}
     assert rows["map_snapshot"]["present"] is True and rows["map_snapshot"]["stale"] is True
     assert rows["corpus510k"]["files"] == 2 and rows["corpus510k"]["stale"] is False
+    # The staleness wording comes from the threshold, not from a copy of it: change STALE_AFTER_SECONDS and the
+    # sentence changes with it.
+    from medradar.radar.data_inventory import STALE_AFTER_SECONDS
+    from medradar.radar.pages import _inventory_block
+
+    aged = [{"key": "k", "label": "老数据", "purpose": "p", "path": "/x", "present": True, "bytes": 10,
+             "files": None, "updated_at": 0, "age_seconds": 3 * 24 * 3600, "stale": True, "error": ""}]
+    assert f"{int(STALE_AFTER_SECONDS // 3600)} 小时没有更新" in _inventory_block(aged)
+
     # The walk stops at a cap; hitting it must be visible rather than reported as the total.
     assert rows["corpus510k"]["files_capped"] is False
     tiny = inventory(now=_time.time(), limit=1)

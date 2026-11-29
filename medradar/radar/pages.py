@@ -728,7 +728,10 @@ def _inventory_block(rows: Sequence[Mapping[str, Any]]) -> str:
     missing = [row for row in rows if not row.get("present")]
     note = ""
     if stale:
-        note = ('<p class="small muted">标着「可能停了」的是 48 小时没有更新过的数据——'
+        from .data_inventory import STALE_AFTER_SECONDS
+
+        window = int(STALE_AFTER_SECONDS // 3600)
+        note = (f'<p class="small muted">标着「可能停了」的是 {window} 小时没有更新过的数据——'
                 '夜间任务可能失败了，不代表数据有错。</p>')
     elif missing:
         note = ('<p class="small muted">有的路径不在：那份数据没有生成，或者不在这台机器上。'
