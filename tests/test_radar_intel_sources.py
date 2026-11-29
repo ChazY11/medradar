@@ -8495,6 +8495,23 @@ def test_the_ops_page_says_where_every_number_came_from():
     assert "不打开任何文件" in page
 
 
+def test_the_decision_record_keeps_the_reasons_that_were_measured():
+    """Round 199: the judgement calls lived in commit messages. A successor needs the reason and the measurement, not
+    only the resulting code."""
+    from pathlib import Path as _Path
+
+    root = _Path(__file__).resolve().parents[1]
+    text = (root / "docs" / "radar" / "DECISIONS.md").read_text(encoding="utf-8")
+
+    # Each of these is a decision whose alternative was tried or measured and rejected.
+    for claim in ("localhost.run", "trycloudflare", "127.0.0.1:8791", "host_audit.py",
+                  "RISING_MIN_RECENT", "≥60,000", "DEPLOYED_SHA", "medaradar-"):
+        assert claim in text, claim
+    # And the honest half: the cost of the choice is stated next to it.
+    assert "502" in text and "换子域" in text
+    assert "skip" in text and "pass" in text
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 

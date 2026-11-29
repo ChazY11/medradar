@@ -32,6 +32,8 @@
 
 ## 三、部署（两条路，只有一条会写戳记）
 
+> 为什么是这个布局、为什么两条隧道、为什么缺口分三种说法——写在 [DECISIONS.md](DECISIONS.md)，每条都附了它怎么被实测出来。
+
 **正规路径** `deploy/scripts/deploy_radar.sh`：建 release 树、切 `app`、daemon-reload、等 `/healthz`、
 **写 `DEPLOYED_SHA`**。
 
