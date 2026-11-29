@@ -3543,6 +3543,7 @@ def area_page(*, specialty: str, summary: Mapping[str, Any] | None,
 会在各领域分别计入；一家公司在这里设备多，说明它铺得广，不说明它领先。</div>
 {topics_block}
 {monthly_block}
+{_maude_coverage_note(data.get("maude_coverage") or {}) if failures_block else ""}
 {failures_block}
 {recent_block}
 {coverage}
@@ -4730,6 +4731,13 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
                         from .specialty import failure_shape
 
                         field_failures = failure_shape(store, resolved_name)
+                        try:
+                            from .failure_index import coverage as _coverage
+
+                            data_coverage = _coverage(store)
+                        except Exception as error:  # noqa: BLE001 - no sentence is better than a wrong one
+                            quiet.note("render@4380", error)
+                            data_coverage = {}
                     except Exception as error:  # noqa: BLE001 - the reason is the payload
                         # An empty shape renders as no section at all, which reads as "this field has no
                         # reports". Measured with tools/live_breakage.py: renaming maude's product_code made
@@ -4773,6 +4781,7 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
                              data={"field_topics": field_topics, "field_papers": field_papers,
                                    "field_recent": field_recent, "field_monthly": field_monthly,
                                    "field_failures": field_failures,
+                                   "maude_coverage": data_coverage,
                                    "field_recency": field_recency,
                                    "field_emerging": field_emerging,
                                    "field_rank": field_rank,

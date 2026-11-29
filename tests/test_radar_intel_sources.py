@@ -7887,6 +7887,23 @@ def test_the_two_code_windows_are_checked_against_each_other():
     assert _code_windows_note({"leader_codes": None}) == ""
 
 
+def test_the_field_page_carries_the_same_coverage_sentence():
+    """Audit 17's third question: /area's failure block stated the report-date window but not how much of the
+    register the counts cover."""
+    from medradar.radar.pages import area_page
+
+    data = {"field_failures": {"codes": 3, "total": 12, "by_code": [],
+                               "by_event": {"Malfunction": 12}},
+            "maude_coverage": {"with_rows": 838, "checked": 946, "empty": 108,
+                               "sweepable": 946, "register": 5181, "error": ""}}
+    page = area_page(specialty="Dental", summary={"devices": 1}, companies=[], data=data)
+    assert "全部查过" in page and "够不到它们" in page
+
+    # No failure block, no sentence: the field page with no reports stays short.
+    bare = area_page(specialty="Dental", summary={"devices": 1}, companies=[], data={})
+    assert "全部查过" not in bare and "够不到它们" not in bare
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 
