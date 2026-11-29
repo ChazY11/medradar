@@ -820,10 +820,13 @@ def device_dossier(timeline: Any, *, query: str, store: Any = None,
 {('· 型号 ' + esc(head.version_or_model)) if head.version_or_model else ''}</p>
 <div class="chips">{_identifier_chips(head)}</div>
 {_area_line(timeline)}
+<!-- The device's own record first. Before this, 批文/规格/失效 sat at line 20 of the rendered text, below the
+     field's word-frequency chips and a competitor leaderboard - a reader arriving with a K number had to scroll
+     past two sections about other things to learn whether this device is cleared. -->
+<div class="grid" style="margin-top:12px">{summary_cards}</div>
 {_field_topics_line(timeline, store)}
 {_code_peers_block(code_peers or {}, head, code_peers_gap)}
 {shelf}
-<div class="grid" style="margin-top:22px">{summary_cards}</div>
 
 <h2>1 · 批文与规格</h2>
 <p class="small muted">导出：<a href="/download?kind=device&format=md&q={esc(query)}">Markdown</a>

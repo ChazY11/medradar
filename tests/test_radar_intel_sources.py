@@ -7564,6 +7564,22 @@ def test_the_swallow_counter_records_and_never_raises(tmp_path, monkeypatch):
     monkeypatch.delenv(quiet.LOG_ENV, raising=False)
 
 
+def test_the_device_page_puts_its_own_numbers_before_the_field_chatter():
+    """Audit 16's first question, asked of a stranger: on /device the device's own 批文/规格/失效 sat at line 20
+    of the rendered text, below the field's word-frequency chips and a competitor leaderboard."""
+    import inspect
+
+    from medradar.radar import pages
+
+    source = inspect.getsource(pages.device_dossier)
+    cards = source.index("{summary_cards}")
+    field = source.index("{_field_topics_line(")
+    peers = source.index("{_code_peers_block(")
+    assert cards < field < peers, "the device's own counts must come first"
+    # And still above the numbered sections, which are the deep dive.
+    assert cards < source.index("<h2>1 · 批文与规格</h2>")
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 
