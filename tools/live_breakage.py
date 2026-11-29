@@ -28,7 +28,7 @@ import sqlite3
 import sys
 import tempfile
 from pathlib import Path
-from typing import Any, Iterable
+from typing import Any, Iterable, Sequence
 from urllib.parse import quote
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -123,16 +123,44 @@ async def _get(app: Any, path: str, query: str, auth: str) -> tuple[int, bytes]:
     return status["code"], bytes(body)
 
 
-def _verdict(status: int, body: bytes) -> tuple[str, str]:
+def _verdict(status: int, body: bytes, baseline: int | None = None) -> tuple[str, str]:
     if status >= 500:
         return "crash", f"HTTP {status}"
     text = body.decode("utf-8", "replace")
     explained = next((marker for marker in EXPLAINS if marker in text), "")
+    size = len(body)
     if status != 200:
         return "odd", f"HTTP {status}"
     if explained:
         return "honest", f"explains: {explained}"
-    return "quiet", f"{len(body)} B, no explanation markers"
+    # Comparison against the same page on a healthy copy: content that shrank by more than a twentieth and
+    # says nothing is the defect class rounds 156-158 fixed one page at a time, and eyeballing byte counts is
+    # not a method (the /paper case shrank 24% and still looked like a normal page).
+    if baseline and size < baseline * 0.95:
+        return "shrank", f"{size} B vs {baseline} B healthy ({100 - int(100 * size / baseline)}% smaller)"
+    return "quiet", f"{size} B, no explanation markers"
+
+
+def _run(reference: Path, breakages: Sequence[str], *, auth: str, data_dir: str, web_dir: str,
+         radar_dir: str, baseline: dict[str, int] | None = None) -> tuple[list[dict[str, Any]], list[str]]:
+    """Load every page against one prepared copy and return the rows."""
+    target = _copy(reference)
+    applied: list[str] = []
+    try:
+        applied = [_break(target, spec) for spec in breakages]
+        os.environ["MEDRADAR_REFERENCE_DB"] = str(target)
+        from medradar.product.api import create_app
+
+        app = create_app(data_dir=data_dir, web_dir=web_dir, radar_dir=radar_dir)
+        rows = []
+        for path, query in PAGES:
+            status, body = asyncio.run(_get(app, path, query, auth))
+            verdict, detail = _verdict(status, body, (baseline or {}).get(path))
+            rows.append({"page": path, "query": query, "status": status,
+                         "verdict": verdict, "detail": detail, "bytes": len(body)})
+        return rows, applied
+    finally:
+        target.unlink(missing_ok=True)
 
 
 def main() -> int:
@@ -144,42 +172,40 @@ def main() -> int:
     parser.add_argument("--breakage", action="append", default=[], metavar="TABLE.COLUMN")
     parser.add_argument("--password", default=os.environ.get("MEDRADAR_ALPHA_PASSWORD", "medradar-2026"))
     parser.add_argument("--json", action="store_true")
+    parser.add_argument("--baseline", action="store_true",
+                        help="run the healthy copy too and report shrinkage (implied by --breakage)")
     args = parser.parse_args()
 
     source = Path(args.reference)
     if not source.is_file():
         raise SystemExit(f"no reference at {source}")
-    target = _copy(source)
-    applied = [_break(target, spec) for spec in args.breakage]
-    for note in applied:
-        print(f"broke {note}", file=sys.stderr)
-
-    os.environ["MEDRADAR_REFERENCE_DB"] = str(target)
     os.environ.setdefault("MEDRADAR_RADAR_DIR", args.radar_dir)
     auth = "Basic " + base64.b64encode(f"alpha:{args.password}".encode()).decode()
 
-    from medradar.product.api import create_app
+    baseline: dict[str, int] = {}
+    if args.baseline or args.breakage:
+        # The healthy page sizes, so shrinkage can be judged instead of eyeballed.
+        base_rows, _ = _run(source, [], auth=auth, data_dir=args.data_dir, web_dir=args.web_dir,
+                            radar_dir=args.radar_dir)
+        baseline = {row["page"]: row["bytes"] for row in base_rows}
+        for row in base_rows:
+            print(f"baseline {row['page']:12} {row['bytes']:>7} B", file=sys.stderr)
 
-    app = create_app(data_dir=args.data_dir, web_dir=args.web_dir, radar_dir=args.radar_dir)
-    rows = []
-    try:
-        for path, query in PAGES:
-            status, body = asyncio.run(_get(app, path, query, auth))
-            verdict, detail = _verdict(status, body)
-            rows.append({"page": path, "query": query, "status": status,
-                         "verdict": verdict, "detail": detail})
-    finally:
-        target.unlink(missing_ok=True)
+    rows, applied = _run(source, args.breakage, auth=auth, data_dir=args.data_dir,
+                         web_dir=args.web_dir, radar_dir=args.radar_dir, baseline=baseline)
+    for note in applied:
+        print(f"broke {note}", file=sys.stderr)
 
     if args.json:
-        print(json.dumps({"breakages": applied, "rows": rows}, ensure_ascii=False, indent=2))
+        print(json.dumps({"breakages": applied, "baseline": baseline, "rows": rows},
+                         ensure_ascii=False, indent=2))
     else:
         print(f"{'page':12} {'status':6} {'verdict':8} detail")
         for row in rows:
             print(f"{row['page']:12} {row['status']:<6} {row['verdict']:8} {row['detail']}")
-    crashes = [row for row in rows if row["verdict"] == "crash"]
-    print(f"\n{len(crashes)} crash(es) of {len(rows)}", file=sys.stderr)
-    return len(crashes)
+    bad = [row for row in rows if row["verdict"] in ("crash", "shrank", "odd")]
+    print(f"\n{len(bad)} problem(s) of {len(rows)}", file=sys.stderr)
+    return len(bad)
 
 
 if __name__ == "__main__":

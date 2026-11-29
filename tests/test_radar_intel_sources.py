@@ -7473,6 +7473,34 @@ def test_a_broken_join_on_the_paper_page_is_not_reported_as_no_terms():
                                                 brands=[], paper_id="PMC1")
 
 
+def test_the_breakage_tool_flags_shrinkage_it_was_not_told_about():
+    """Rounds 156-158 found three pages that lost content and said nothing; each was found by comparing byte
+    counts by hand. The tool now does that comparison itself, so the next one does not need me to notice."""
+    import importlib.util
+    from pathlib import Path as _Path
+
+    root = _Path(__file__).resolve().parents[1]
+    spec = importlib.util.spec_from_file_location("live_breakage", root / "tools" / "live_breakage.py")
+    module = importlib.util.module_from_spec(spec)
+    assert spec.loader is not None
+    spec.loader.exec_module(module)
+
+    body = b"<html>" + b"x" * 1000 + b"</html>"          # 1013 bytes
+    # No baseline: nothing to compare against, so it stays quiet rather than guessing.
+    assert module._verdict(200, body, None)[0] == "quiet"
+    # With a healthy copy 20% larger and no explanation: shrinkage.
+    verdict, detail = module._verdict(200, body, 1266)
+    assert verdict == "shrank"
+    assert "20% smaller" in detail
+    # Within 5%: not worth a word.
+    assert module._verdict(200, body, 1040)[0] == "quiet"
+    # Explained shrinkage is honest, not a problem.
+    explained = b"<html>" + "读不出来".encode() + b"x" * 100 + b"</html>"
+    assert module._verdict(200, explained, 5000)[0] == "honest"
+    # A crash is a crash whatever the size.
+    assert module._verdict(500, b"boom", 5000)[0] == "crash"
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 
