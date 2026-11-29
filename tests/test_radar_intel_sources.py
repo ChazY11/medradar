@@ -4788,7 +4788,8 @@ def test_a_company_shows_what_its_brands_reported_and_calls_it_name_matching():
     assert "全部 12 个品牌名称" in page          # every name, not just the twelve on display
     assert "故障 300" in page
     # Both bounds: the match is by name, and the numbers are voluntary reports.
-    assert "这是名称匹配，不是法定主体归属" in page
+    # The claim, not the phrasing: audit 16 folded this sentence into a details block and dropped "这是".
+    assert "名称匹配，不是法定主体归属" in page
     assert "不是故障率" in page
     # And it points the reader at the attribution that is solid.
     assert "看设备档案里按产品码统计的那一份" in page
@@ -4824,9 +4825,11 @@ def test_a_comparison_keeps_name_matched_reports_out_of_the_hard_numbers():
     assert "326" in page
     # A company whose names matched nothing says so rather than showing a zero that reads as "clean".
     assert "按 59 个品牌名未匹配到" in page
-    assert "这是名称匹配，不是法定主体归属" in page
+    # Claims, not phrasing: audit 16 folded these into a details block, which changed the opening words
+    # while keeping every sentence.
+    assert "名称匹配，不是法定主体归属" in page
     assert "不能用来比较谁更安全" in page
-    assert "也不跨法人合并" in page
+    assert "不跨法人合并" in page
     # The block is a separate section: the hard metrics table still has its own heading.
     assert page.index("规模与产出") < page.index("品牌报告（名称匹配）")
 
@@ -7499,6 +7502,31 @@ def test_the_breakage_tool_flags_shrinkage_it_was_not_told_about():
     assert module._verdict(200, explained, 5000)[0] == "honest"
     # A crash is a crash whatever the size.
     assert module._verdict(500, b"boom", 5000)[0] == "crash"
+
+
+def test_the_comparison_page_keeps_its_claims_but_can_be_read():
+    """Audit 16: ten rounds of honesty text and nobody measured whether it is still readable. /compare was 37%
+    caveat text in five paragraphs. Every sentence is kept; the conclusion-changing three are promoted."""
+    from medradar.radar.pages import compare_page
+
+    def company(name, **over):
+        base = {"query": name, "found": True, "company_name": name, "labeler_duns": "1",
+                "devices": 10, "clearances": 1, "failures": 2, "trials": 0, "patents": 0,
+                "papers": 3, "product_codes": [], "specialties": [], "topics": [], "yearly": [],
+                "brands": [], "brand_failures": {"brands": 0, "total": 0, "by_event": {}},
+                "device_years": []}
+        base.update(over)
+        return base
+
+    page = compare_page(companies=[company("A"), company("B", patents=5)], substitutions=[])
+    assert "读这张表前要知道的三件事" in page      # the promoted summary
+    assert "完整口径" in page                       # and the full wording, one click away
+    assert "92 家" in page
+    assert "不是故障率" in page
+    assert "不等于没有专利" in page or "不等于没有专利" in page.replace("「", "").replace("」", "")
+
+    # Collapsed, not deleted: the details wrapper carries the long paragraphs.
+    assert page.count("<details>") >= 1
 
 
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):

@@ -2184,11 +2184,18 @@ def compare_page(*, companies: Sequence[Mapping[str, Any]],
              # The two rows whose zero needs a sentence. Without them the patent row reads as a comparison of
              # patent holdings, and the paper row as a comparison of research, in a register where one of the
              # two lanes covers 92 applicants and the other only archived full texts.
+             # Every claim kept, none deleted: 37% of this page used to be caveat text in five paragraphs, which
+             # is honest and unreadable. The headline states the three limits that change a conclusion; the full
+             # wording stays one click away.
+             '<p class="small"><b>读这张表前要知道的三件事：</b>专利库只覆盖 92 家已抓取的受让人（「未收录」'
+             '不等于没有专利）；论文列是名称匹配，不等于研究这家公司；失效记录是自愿上报的报告数，不是故障率。'
+             '<details><summary>完整口径</summary>'
              '<p class="muted small"><b>专利列</b>：只统计申请人字段为本公司的记录。专利库目前只覆盖已抓取的'
              '受让人，不在覆盖范围内的公司显示「未收录」而不是 0——那是"我们还没抓"，不是"它没有专利"；'
              '按名字搜到但未计入的记录单独标注。</p>'
              '<p class="muted small"><b>论文列</b>：按注册品牌名称在已归档全文中匹配。提到名称不等于研究这家'
-             '公司或这台设备，而且索引只含已归档全文——摘要与付费墙后的正文不在内。</p>')
+             '公司或这台设备，而且索引只含已归档全文——摘要与付费墙后的正文不在内。</p>'
+             '</details></p>')
 
     # Registrations by year, side by side: the only column here that says whether a company is moving.
     # Table, not bars - one company's backfill year (Medtronic 2015: 20,440) flattens every other bar to
@@ -2284,9 +2291,10 @@ def compare_page(*, companies: Sequence[Mapping[str, Any]],
             '<div class="card"><table><thead><tr><th>公司</th><th>报告数</th><th>故障</th>'
             '<th>伤害</th><th>死亡</th></tr></thead>'
             f'<tbody>{"".join(rows)}</tbody></table></div>'
-            '<p class="muted small">按各公司在注册表里的全部品牌名称匹配 FDA MAUDE。'
-            '<b>这是名称匹配，不是法定主体归属</b>，也不跨法人合并：同一集团的不同公司各算各的。'
-            '上报是自愿的，数字大小取决于有多少人在报，<b>不是故障率，不能用来比较谁更安全</b>。</p>')
+            '<p class="small">按注册品牌名称匹配 FDA MAUDE：<b>名称匹配，不是法定主体归属</b>，不跨法人合并。'
+            '<details><summary>这意味着什么</summary>'
+            '<p class="muted small">同一集团的不同公司各算各的；上报是自愿的，数字大小取决于有多少人在报，'
+            '<b>不是故障率，不能用来比较谁更安全</b>。</p></details></p>')
     else:
         brand_table = ""
     brand_block = (f'<h2>品牌报告（名称匹配）</h2>{brand_table}' if brand_table else "")
