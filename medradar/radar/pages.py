@@ -516,11 +516,6 @@ def _maude_coverage_line(store: Any) -> str:
     return _coverage_sentence(state)
 
 
-#: A field needs at least this many recent papers before its top term is quoted in the cross-field list.
-#: Same threshold the trend sort uses, for the same reason: a five-paper field's "rise" is one paper.
-RISING_MIN_RECENT = 60
-
-
 def _rising_terms_block(trends: Mapping[str, Mapping[str, Any]], *, trends_gap: str = "") -> str:
     """One line per field that has both a rising term and enough sample to talk about it.
 
@@ -1485,6 +1480,13 @@ def topic_page(*, payload: Mapping[str, Any], topic_id: str,
 from .paper_passes import TREND_MIN_PAPERS as _TREND_MIN_PAPERS  # noqa: E402 - module constant reused
 
 TREND_SMALL_WINDOW = _TREND_MIN_PAPERS  # one source: paper_passes.TREND_MIN_PAPERS
+
+#: A field needs at least this many recent papers before its top term is quoted in the cross-field list.
+#:
+#: Not a second constant: it *is* `paper_passes.TREND_MIN_PAPERS`, the threshold `trend_rank` and the trend sort
+#: already use. Two numbers that happen to be 60 would drift apart the day one of them changed, and the block
+#: would then rank fields that the field page refuses to rank.
+RISING_MIN_RECENT = _TREND_MIN_PAPERS
 
 #: How long a rendered page is reused. Every page uses the scheduler's own cycle, because no answer can change
 #: between two cycles - audit 13 counted the same 300.0 written at nine call sites, which is the audit-12 defect

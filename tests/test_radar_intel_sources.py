@@ -8156,6 +8156,24 @@ def test_the_field_list_shows_rising_terms_across_fields_and_keeps_thin_sample_o
     assert "还没有生成" in _rising_terms_block({}, trends_gap="field_trend_unreadable")
 
 
+def test_the_rising_block_ranks_with_the_same_threshold_as_the_field_page():
+    """Round 183: the cross-field block hard-coded 60 while `trend_rank` and the trend sort took their threshold
+    from `paper_passes.TREND_MIN_PAPERS`. Two numbers that happen to be equal drift apart the day one changes -
+    and the block would then rank a field the field page refuses to rank."""
+    from medradar.radar.pages import RISING_MIN_RECENT, TREND_SMALL_WINDOW
+    from medradar.radar.paper_passes import TREND_MIN_PAPERS, trend_rank
+
+    assert RISING_MIN_RECENT is TREND_MIN_PAPERS or RISING_MIN_RECENT == TREND_MIN_PAPERS
+    assert TREND_SMALL_WINDOW == TREND_MIN_PAPERS
+
+    # And the rank itself refuses a field below the threshold, which is what the block must mirror.
+    trends = {"Dental": {"term": "gingival", "recent": 17, "lift": 14.5, "recent_total": 62},
+              "Thin": {"term": "x", "recent": 1, "lift": 9.0, "recent_total": 12}}
+    assert trend_rank(trends, "Dental")["rank"] == 1
+    assert trend_rank(trends, "Thin")["rank"] is None
+    assert trend_rank(trends, "Thin")["of"] == 1          # only one field was eligible
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 
