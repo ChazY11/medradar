@@ -46,6 +46,8 @@ PUBLIC_PAGES = frozenset({"/", "/device", "/device/", "/map", "/map/",
                           "/compare", "/compare/", "/download", "/paper", "/paper/", "/areas", "/areas/", "/area", "/area/",
 # /search is a redirector the front page posts to; without it the one-box front door 401s.
 "/search", "/search/",
+                  # Operator state: gated like everything else, and linked from /sources.
+                  "/ops", "/ops/",
                           "/sources", "/sources/",
                           # The list of papers we know and cannot read; reachable from /sources.
                           "/preprints", "/preprints/",

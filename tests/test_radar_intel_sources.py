@@ -2586,7 +2586,7 @@ def test_the_pages_router_mounts_at_the_site_root():
             corpus = Path("/nonexistent/corpus")
 
     paths = [route.path for route in pages_router(_Svc()).routes]
-    assert paths == ["/", "/device", "/sources", "/preprints", "/topic", "/company", "/compare",
+    assert paths == ["/", "/device", "/sources", "/ops", "/preprints", "/topic", "/company", "/compare",
                      "/download", "/paper", "/areas", "/area", "/search", "/radar", "/map"]
 
 
@@ -4042,7 +4042,7 @@ def test_the_coverage_page_shows_what_the_nightly_run_actually_did():
     import json
 
     from medradar.radar.nightly import summary_for_page
-    from medradar.radar.pages import sources_page
+    from medradar.radar.pages import ops_page
 
     directory = Path(__file__).parent / "_nightly_tmp"
     directory.mkdir(exist_ok=True)
@@ -4064,16 +4064,12 @@ def test_the_coverage_page_shows_what_the_nightly_run_actually_did():
         assert summary["count"] == 2
         assert [step["step"] for step in summary["steps"]] == ["preprints", "patents:1"]
 
-        page = sources_page(meta={"sources": []},
-                            coverage={"datasets": [], "shape": {}, "gaps": [],
-                                      "nightly": summary})
+        page = ops_page(data={}, night=summary)
         assert "最近一次夜间任务" in page
         assert "503 x2" in page                      # the failure the step swallowed is on the page
         assert "故意吞掉自己的失败" in page
 
-        empty = sources_page(meta={"sources": []},
-                             coverage={"datasets": [], "shape": {}, "gaps": [],
-                                       "nightly": summary_for_page(Path("/nonexistent"))})
+        empty = ops_page(data={}, night=summary_for_page(Path("/nonexistent")))
         assert "还没有记录过夜间任务" in empty
     finally:
         for item in directory.glob("*"):
@@ -4406,13 +4402,16 @@ def test_an_interrupted_night_is_not_presented_as_the_night(tmp_path):
     ledger.write_text("\n".join(json.dumps(row, ensure_ascii=False) for row in rows) + "\n",
                       encoding="utf-8")
 
-    from medradar.radar.pages import sources_page
+    from medradar.radar.pages import ops_page
 
     base = {"sources": [], "shape": {}, "gaps": []}
     interrupted = nightly.summary_for_page(tmp_path)
     assert interrupted["run"] == "r2"                  # the newest run is the one shown
     assert interrupted["interrupted"] is True          # ...and it has no done step
-    page = sources_page(meta=base, coverage={"nightly": interrupted})
+    # The nightly table moved to /ops in round 197; the claim is the same one, on the page a maintainer uses.
+    from medradar.radar.pages import sources_page
+
+    page = ops_page(data={"nightly": interrupted}, night=interrupted)
     assert "这次运行没有跑完" in page
 
     # The complete run is neither flagged in the data nor annotated on the page.
@@ -4449,7 +4448,7 @@ def test_the_nightly_guard_blocks_a_live_run_and_clears_a_stale_one():
 def test_a_rehearsal_is_not_presented_as_the_nights_work(tmp_path):
     """A shortened-sleep rehearsal I ran by hand looked identical to the 04:31 run on /sources."""
     from medradar.radar import nightly
-    from medradar.radar.pages import sources_page
+    from medradar.radar.pages import ops_page
 
     ledger = tmp_path / "nightly.jsonl"
     dry_rows = [
@@ -4463,7 +4462,7 @@ def test_a_rehearsal_is_not_presented_as_the_nights_work(tmp_path):
     assert summary["dry"] is True
 
     base = {"sources": [], "shape": {}, "gaps": []}
-    page = sources_page(meta=base, coverage={"nightly": summary})
+    page = ops_page(data={}, night=summary)
     assert "这次是手动试跑" in page
 
     # The scheduled run carries no flag and gets no annotation.
@@ -4476,7 +4475,7 @@ def test_a_rehearsal_is_not_presented_as_the_nights_work(tmp_path):
                       encoding="utf-8")
     real = nightly.summary_for_page(tmp_path)
     assert real["dry"] is False
-    assert "这次是手动试跑" not in sources_page(meta=base, coverage={"nightly": real})
+    assert "这次是手动试跑" not in ops_page(data={}, night=real)
 
 
 def test_the_index_reports_the_files_it_could_not_index(tmp_path):

@@ -683,6 +683,80 @@ def _deploy_block(state: Mapping[str, Any]) -> str:
             + "这个数字来自 <code>DEPLOYED_SHA</code>，不是猜的。</p>")
 
 
+def ops_page(*, data: Mapping[str, Any], build: Mapping[str, Any] | None = None,
+             inventory: Sequence[Mapping[str, Any]] | None = None,
+             night: Mapping[str, Any] | None = None,
+             probe: Mapping[str, Any] | None = None) -> str:
+    """The state a maintainer needs, kept off the page a reader uses.
+
+    `/sources` answers "what does this tool know, and what does it not" for a reader. Everything about whether the
+    machinery is healthy - materialised tables, the page-level self-check, the nightly steps, the deployed commit -
+    moved here in round 197: eight blocks on one page meant the operator record sat in the middle of the coverage
+    report, and both were harder to read for it.
+    """
+    materialised = data.get("materialised") or []
+    stamp = (f'<p class="small muted">库存计数更新于 {esc(str(data.get("updated_at"))[:16])}。</p>'
+             if data.get("updated_at") else "")
+    body = f"""
+<h1>运维状态</h1>
+<p class="lede">这台机器现在怎么样：部署的是哪个提交、自检过没过、物化表新不新、夜间任务做了什么。
+读者要看「这个工具知道什么」，在 <a href="/sources">数据覆盖</a>。</p>
+{_deploy_block(build or {})}
+{stamp}
+{_materialised_block(materialised)}
+{_probe_block(probe)}
+{_inventory_block(inventory or [])}
+{_night_block(night or {})}
+<h2>自检怎么跑</h2>
+<div class="card"><p class="muted small">
+一条命令跑完全部六项：<code>python3 &lt;release&gt;/tools/selfcheck.py</code>。失败那行旁边写着它意味着什么；
+工作机上没有 live 路径的那几项报 <b>skip 并写明原因</b>，不报成失败。
+</p></div>
+"""
+    return layout(title="运维状态 · MedRadar", body=body, active="sources")
+
+
+def _night_block(night: Mapping[str, Any]) -> str:
+    """How the last nightly run went, step by step.
+
+    Extracted from /sources in round 197 so the operator record lives on /ops. A run that never reached
+    `done` was interrupted, and printing only "共 N 步" would present half an attempt as the night's work.
+    """
+    if night.get("available"):
+        night_rows = "".join(
+            f'<tr><td>{esc(str(step.get("step")))}</td>'
+            f'<td>{"✓" if step.get("ok") else "✗"}</td>'
+            f'<td class="muted small">{esc(str(step.get("note") or ""))}</td>'
+            f'<td class="muted small">{esc(str(step.get("at") or ""))}</td></tr>'
+            for step in (night.get("steps") or []))
+        # A run that never reached `done` was interrupted, and printing only "共 N 步" would present a
+        # half-finished attempt as the night's work.
+        # A rehearsal is real evidence but it is not the night's work, and the two looked identical.
+        dry_note = (
+            '<p class="gap"><b>这次是手动试跑</b>：不是定时任务执行的结果，'
+            '用途是验证链路本身。它跑出的数字是真的，但不代表这一夜做了什么。</p>'
+            if night.get("dry") else "")
+        interrupted_note = (
+            '<p class="gap"><b>这次运行没有跑完</b>：账本里没有 done 这一步，'
+            '说明它被中断了（手动结束、超时或机器重启）。下面是它中断前做完的部分。</p>'
+            if night.get("interrupted") else "")
+        night_block = ('<h2>最近一次夜间任务</h2>'
+                       f'<p class="muted small">开始于 {esc(str(night.get("run")))}，'
+                       f'共 {n(night.get("count"))} 步。每一步都故意吞掉自己的失败——'
+                       '抓不到源是正常的一夜，不是故障——所以这里列出每一步到底做了什么。</p>'
+                       + dry_note + interrupted_note +
+                       '<div class="card"><table><thead><tr><th>步骤</th><th>结果</th>'
+                       f'<th>产出</th><th>时间</th></tr></thead><tbody>{night_rows}</tbody></table></div>')
+    elif night:
+        night_block = ('<h2>最近一次夜间任务</h2>'
+                       '<p class="muted small">还没有记录过夜间任务。'
+                       '第一次记录会在下一个 04:20 之后出现。</p>')
+    else:
+        night_block = ""
+    return night_block
+
+
+
 def _inventory_block(rows: Sequence[Mapping[str, Any]]) -> str:
     """Every dataset this deployment holds, with its age, in one table.
 
@@ -1264,38 +1338,7 @@ def sources_page(*, meta: Mapping[str, Any], coverage: Mapping[str, Any] | None 
     gaps = data.get("gaps") or []
     # The nightly steps all swallow their own failures, on purpose. This is where a reader can see that
     # "no new papers" meant "the step returned 503" rather than "nothing was published".
-    night = data.get("nightly") or {}
-    if night.get("available"):
-        night_rows = "".join(
-            f'<tr><td>{esc(str(step.get("step")))}</td>'
-            f'<td>{"✓" if step.get("ok") else "✗"}</td>'
-            f'<td class="muted small">{esc(str(step.get("note") or ""))}</td>'
-            f'<td class="muted small">{esc(str(step.get("at") or ""))}</td></tr>'
-            for step in (night.get("steps") or []))
-        # A run that never reached `done` was interrupted, and printing only "共 N 步" would present a
-        # half-finished attempt as the night's work.
-        # A rehearsal is real evidence but it is not the night's work, and the two looked identical.
-        dry_note = (
-            '<p class="gap"><b>这次是手动试跑</b>：不是定时任务执行的结果，'
-            '用途是验证链路本身。它跑出的数字是真的，但不代表这一夜做了什么。</p>'
-            if night.get("dry") else "")
-        interrupted_note = (
-            '<p class="gap"><b>这次运行没有跑完</b>：账本里没有 done 这一步，'
-            '说明它被中断了（手动结束、超时或机器重启）。下面是它中断前做完的部分。</p>'
-            if night.get("interrupted") else "")
-        night_block = ('<h2>最近一次夜间任务</h2>'
-                       f'<p class="muted small">开始于 {esc(str(night.get("run")))}，'
-                       f'共 {n(night.get("count"))} 步。每一步都故意吞掉自己的失败——'
-                       '抓不到源是正常的一夜，不是故障——所以这里列出每一步到底做了什么。</p>'
-                       + dry_note + interrupted_note +
-                       '<div class="card"><table><thead><tr><th>步骤</th><th>结果</th>'
-                       f'<th>产出</th><th>时间</th></tr></thead><tbody>{night_rows}</tbody></table></div>')
-    elif night:
-        night_block = ('<h2>最近一次夜间任务</h2>'
-                       '<p class="muted small">还没有记录过夜间任务。'
-                       '第一次记录会在下一个 04:20 之后出现。</p>')
-    else:
-        night_block = ""
+    night_block = _night_block(data.get("nightly") or {})
 
     # The public address rotates, and during a reconnect the relay answers 502. Saying so here turns an
     # unexplained error into a known event with a timestamp.
@@ -1449,15 +1492,16 @@ def sources_page(*, meta: Mapping[str, Any], coverage: Mapping[str, Any] | None 
               if data.get("counts_error") else
               '<p class="small muted">库存计数还没有物化，本次为实时统计。</p>'))
 
+    ops_link = ('<p class="small muted">维护者要的状态——物化表、页面自检、夜间任务、部署版本——'
+                '都在 <a href="/ops">运维状态</a> 这一页，不占这里的版面。</p>')
+
     body = f"""
 <h1>数据覆盖</h1>
 <p class="lede">这个工具知道什么、不知道什么，以及每个"不知道"的原因。下面的数字读自库，
 与首页用的是同一份物化计数。</p>
 {banner}
 {stamp}
-{_materialised_block(data.get("materialised") or [])}
-{_probe_block(data.get("probe"))}
-{night_block}
+{ops_link}
 <h2>各数据集规模</h2>
 <p class="small muted">另外：语料里有一批「知道它存在、但拿不到正文」的记录，
 <a href="/preprints">单独列在这里</a>——数量与原因都写在那页上。</p>
@@ -1468,7 +1512,6 @@ def sources_page(*, meta: Mapping[str, Any], coverage: Mapping[str, Any] | None 
 这个区别在结果页会以不同的缺口字样体现。</p>
 <div class="card"><table><thead><tr><th>维度</th><th>数量</th><th>说明</th></tr></thead>
 <tbody>{shape_rows}</tbody></table></div>
-{_deploy_block(build or {})}
 {_inventory_block(inventory or [])}
 {_patent_lane_block((data.get("shape") or {}).get("patent_lane") or {})}
 {windows_note}
@@ -4358,6 +4401,47 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
                                 inventory=stock, build=build_state)
 
         return HTMLResponse(cached("sources", PAGE_TTL, render))
+
+    @router.get("/ops", response_class=HTMLResponse)
+    def ops_view() -> Any:
+        """Operator state: deployed commit, self-check verdict, materialised tables, nightly run, dataset ages."""
+
+        def render() -> str:
+            store = _store()
+            data: dict[str, Any] = {}
+            try:
+                if store is not None:
+                    from .coverage import coverage as build_coverage
+
+                    data = build_coverage(store, corpus_dir=service.paths.corpus, service=service)
+            finally:
+                if store is not None:
+                    store.close()
+            try:
+                from .build_info import read as read_build
+
+                build_state = read_build()
+            except Exception as error:  # noqa: BLE001 - the page renders without it
+                quiet.note("render@ops", error)
+                build_state = {}
+            try:
+                from .data_inventory import inventory as read_inventory
+
+                stock = read_inventory(now=time.time())
+            except Exception as error:  # noqa: BLE001
+                quiet.note("render@ops2", error)
+                stock = []
+            night: dict[str, Any] = {}
+            try:
+                from .nightly import summary_for_page
+
+                night = summary_for_page(getattr(service.paths, "radar", None))
+            except Exception as error:  # noqa: BLE001
+                quiet.note("render@ops3", error)
+            probe = data.get("probe")
+            return ops_page(data=data, build=build_state, inventory=stock, night=night, probe=probe)
+
+        return HTMLResponse(cached("ops", PAGE_TTL, render))
 
     @router.get("/preprints", response_class=HTMLResponse)
     def preprints_page(limit: int = Query(50, ge=1, le=200)) -> Any:
