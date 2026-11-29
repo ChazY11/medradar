@@ -8270,6 +8270,47 @@ def test_both_public_endpoints_are_listed_with_the_network_each_serves(tmp_path)
     assert state(radar / "nope.txt", radar / "nope.tsv")["available"] is False
 
 
+def test_the_inventory_reports_size_age_and_never_invents_a_zero(tmp_path, monkeypatch):
+    """Round 189: each page printed the age of what it showed, and nowhere showed whether anything had stopped."""
+    import os
+    import time as _time
+
+    from medradar.radar.data_inventory import inventory, summary
+
+    radar = tmp_path / "radar"
+    radar.mkdir()
+    (radar / "map_page.json").write_text("{}", encoding="utf-8")
+    old = _time.time() - 3 * 24 * 3600
+    os.utime(radar / "map_page.json", (old, old))
+
+    corpus = tmp_path / "corpus"
+    corpus.mkdir()
+    for name in ("a.json", "b.json"):
+        (corpus / name).write_text("{}", encoding="utf-8")
+
+    monkeypatch.setenv("MEDRADAR_RADAR_DIR", str(radar))
+    monkeypatch.setenv("MEDRADAR_CORPUS_DIR", str(corpus))
+    monkeypatch.setenv("MEDRADAR_REFERENCE_DB", str(tmp_path / "absent.db"))
+    monkeypatch.setenv("MEDRADAR_PAPERS", str(tmp_path / "absent-papers"))
+
+    rows = {row["key"]: row for row in inventory(now=_time.time())}
+    assert rows["map_snapshot"]["present"] is True and rows["map_snapshot"]["stale"] is True
+    assert rows["corpus510k"]["files"] == 2 and rows["corpus510k"]["stale"] is False
+    # The walk stops at a cap; hitting it must be visible rather than reported as the total.
+    assert rows["corpus510k"]["files_capped"] is False
+    tiny = inventory(now=_time.time(), limit=1)
+    capped = {row["key"]: row for row in tiny}["corpus510k"]
+    assert capped["files_capped"] is True and capped["files"] == 1
+    # A missing path is missing, with the reason - not a zero-byte row.
+    assert rows["reference"]["present"] is False and rows["reference"]["bytes"] is None
+    assert rows["reference"]["error"]
+
+    counts = summary(list(rows.values()))
+    assert counts["total"] == len(rows)
+    assert counts["missing"] >= 2
+    assert counts["stale"] == 1
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 

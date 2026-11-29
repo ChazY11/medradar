@@ -610,6 +610,64 @@ def _rising_terms_block(trends: Mapping[str, Mapping[str, Any]], *, trends_gap: 
             + cells + "</ul>" + thin_line + "</div>")
 
 
+def _inventory_block(rows: Sequence[Mapping[str, Any]]) -> str:
+    """Every dataset this deployment holds, with its age, in one table.
+
+    Each page prints the age of what it shows; this is the only place that shows whether anything has *stopped*.
+    A missing path says so rather than rendering a zero-byte row, and an absent column stays absent.
+    """
+    if not rows:
+        return ""
+    def _age(seconds: Any) -> str:
+        if seconds is None:
+            return "—"
+        value = float(seconds)
+        if value < 3600:
+            return f"{value / 60:.0f} 分钟前"
+        if value < 86400:
+            return f"{value / 3600:.1f} 小时前"
+        return f"{value / 86400:.1f} 天前"
+
+    body_rows = []
+    for row in rows:
+        if not row.get("present"):
+            body_rows.append(
+                f'<tr><td>{esc(str(row.get("label")))}</td><td class="num">—</td>'
+                f'<td class="num">—</td><td class="num">—</td>'
+                f'<td class="muted small">文件不在（{esc(str(row.get("path")))}）</td></tr>')
+            continue
+        size = row.get("bytes")
+        if size:
+            size_text = f"{int(size) / (1024 * 1024):.1f} MB"
+        elif row.get("files") is not None:
+            size_text = (f'≥{n(row.get("files"))} 个文件（只数到这里）' if row.get("files_capped")
+                         else f'{n(row.get("files"))} 个文件')
+        else:
+            size_text = "—"
+        stale = row.get("stale")
+        flag = ' <span class="small" style="color:#b45309">可能停了</span>' if stale else ""
+        body_rows.append(
+            f'<tr><td>{esc(str(row.get("label")))}{flag}</td>'
+            f'<td class="num">{esc(size_text)}</td>'
+            f'<td class="num">{_age(row.get("age_seconds"))}</td>'
+            f'<td class="muted small">{esc(str(row.get("purpose")))}</td></tr>')
+    stale = [row for row in rows if row.get("present") and row.get("stale")]
+    missing = [row for row in rows if not row.get("present")]
+    note = ""
+    if stale:
+        note = ('<p class="small muted">标着「可能停了」的是 48 小时没有更新过的数据——'
+                '夜间任务可能失败了，不代表数据有错。</p>')
+    elif missing:
+        note = ('<p class="small muted">有的路径不在：那份数据没有生成，或者不在这台机器上。'
+                '这不是「没有数据」，是「没有那份文件」。</p>')
+    return ('<h2>数据库存</h2>'
+            '<p class="muted small">每份数据的体积、文件数与最后更新。只读 stat，不打开数据库，'
+            '所以这张表不会锁住任何东西。</p>'
+            '<div class="card"><table><thead><tr><th>数据</th><th>体积 / 文件数</th>'
+            '<th>最后更新</th><th>回答什么</th></tr></thead><tbody>'
+            + "".join(body_rows) + "</tbody></table></div>" + note)
+
+
 def _patent_lane_block(lane: Mapping[str, Any]) -> str:
     """The patent lane as numbers: what we hold, what the last run managed, how much of the register that is.
 
@@ -1115,6 +1173,7 @@ def device_dossier(timeline: Any, *, query: str, store: Any = None,
 
 def sources_page(*, meta: Mapping[str, Any], coverage: Mapping[str, Any] | None = None,
                  endpoints: Sequence[Mapping[str, Any]] | None = None,
+                 inventory: Sequence[Mapping[str, Any]] | None = None,
                  tunnel: Mapping[str, Any] | None = None) -> str:
     """What this deployment holds, how wide each set reaches, and what is still missing.
 
@@ -1332,6 +1391,7 @@ def sources_page(*, meta: Mapping[str, Any], coverage: Mapping[str, Any] | None 
 这个区别在结果页会以不同的缺口字样体现。</p>
 <div class="card"><table><thead><tr><th>维度</th><th>数量</th><th>说明</th></tr></thead>
 <tbody>{shape_rows}</tbody></table></div>
+{_inventory_block(inventory or [])}
 {_patent_lane_block((data.get("shape") or {}).get("patent_lane") or {})}
 {windows_note}
 <h2>还没做到的</h2>
@@ -4196,13 +4256,21 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
                 quiet.note("render@3725", error)
                 tunnel = {"available": False}
             try:
+                from .data_inventory import inventory as read_inventory
+
+                stock = read_inventory(now=time.time())
+            except Exception as error:  # noqa: BLE001 - the page renders without this table
+                quiet.note("render@3733", error)
+                stock = []
+            try:
                 from .tunnel import endpoints as tunnel_endpoints
 
                 both = tunnel_endpoints(Path(str(radar_dir))) if radar_dir else []
             except Exception as error:  # noqa: BLE001 - the page renders with one endpoint
                 quiet.note("render@3730", error)
                 both = []
-            return sources_page(meta=meta, coverage=data, tunnel=tunnel, endpoints=both)
+            return sources_page(meta=meta, coverage=data, tunnel=tunnel, endpoints=both,
+                                inventory=stock)
 
         return HTMLResponse(cached("sources", PAGE_TTL, render))
 
