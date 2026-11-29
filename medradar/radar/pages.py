@@ -2101,6 +2101,14 @@ def _company_data(store: Any, query: str, *, snapshot: Mapping[str, Any]) -> dic
     # We hold no independent 510(k) applicant index to check that against, so the distinction cannot be
     # resolved - only stated. Measured on AMERICAN BREAST CARE, L.P.: 40 registered devices, 0 linked.
     out["clearances_unlinked"] = (out["clearances"] == 0)
+    # How wide the patent lane is, so the note beside it is a number and not a memory of one. Measured
+    # 2026-11-29: 148 assignees after a batch run grew it from 106.
+    try:
+        out["patent_assignees_covered"] = int(store.conn.execute(
+            "SELECT COUNT(DISTINCT organization_norm) FROM bulk_patent_assignee"
+            " WHERE COALESCE(assignee_type,'applicant') <> 'query_matched'").fetchone()[0] or 0)
+    except Exception as error:  # noqa: BLE001 - no count, no note
+        quiet.note("_company_data@1908", error)
     try:
         from .failure_index import coverage as _coverage
 
@@ -2417,6 +2425,15 @@ def compare_page(*, companies: Sequence[Mapping[str, Any]],
     # The comparison resolves each typed name to ONE legal entity, same as the company page. Say which entity
     # each column is, and that the string matched others - otherwise "Medtronic" in a column reads as the group
     # (round 168 taught the company page this; the comparison still printed the bare name).
+    covered = [item for item in found if item.get("patent_assignees_covered")]
+    patent_coverage_note = ""
+    if covered:
+        counts = sorted({int(item.get("patent_assignees_covered") or 0) for item in covered})
+        patent_coverage_note = (
+            '<p class="small muted">专利库当前覆盖 '
+            + ("、".join(f"{n(value)}" for value in counts))
+            + ' 家已抓取的受让人；不在这份名单里的公司显示「未收录」，'
+              '不是「没有专利」。</p>')
     family_notes = "".join(
         _same_name_family_block(str(item.get("query") or item.get("company_name") or ""),
                                 item.get("same_name_family") or [])
@@ -2443,10 +2460,10 @@ def compare_page(*, companies: Sequence[Mapping[str, Any]],
              # Every claim kept, none deleted: 37% of this page used to be caveat text in five paragraphs, which
              # is honest and unreadable. The headline states the three limits that change a conclusion; the full
              # wording stays one click away.
-             '<p class="small"><b>读这张表前要知道的三件事：</b>专利库只覆盖 92 家已抓取的受让人（「未收录」'
+             '<p class="small"><b>读这张表前要知道的三件事：</b>专利库只覆盖已抓取的受让人（「未收录」'
              '不等于没有专利）；论文列是名称匹配，不等于研究这家公司；失效记录是自愿上报的报告数，不是故障率。'
              + family_notes
-             + clearances_note +
+             + clearances_note + patent_coverage_note +
              '<details><summary>完整口径</summary>'
              '<p class="muted small"><b>专利列</b>：只统计申请人字段为本公司的记录。专利库目前只覆盖已抓取的'
              '受让人，不在覆盖范围内的公司显示「未收录」而不是 0——那是"我们还没抓"，不是"它没有专利"；'

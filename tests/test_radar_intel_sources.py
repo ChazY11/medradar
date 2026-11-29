@@ -7524,7 +7524,10 @@ def test_the_comparison_page_keeps_its_claims_but_can_be_read():
     page = compare_page(companies=[company("A"), company("B", patents=5)], substitutions=[])
     assert "读这张表前要知道的三件事" in page      # the promoted summary
     assert "完整口径" in page                       # and the full wording, one click away
-    assert "92 家" in page
+    # The count is dynamic now (it grew from 92 to 148 in round 178), so the assertion is the claim, not a
+    # number that goes stale the moment the patent lane widens.
+    assert "专利库只覆盖已抓取的受让人" in page
+    assert "92 家" not in page
     assert "不是故障率" in page
     assert "不等于没有专利" in page or "不等于没有专利" in page.replace("「", "").replace("」", "")
 
