@@ -8231,6 +8231,17 @@ def test_every_live_file_the_deployment_runs_exists_in_the_repo():
         assert relative in text or relative.split("/")[-1] in text, relative
 
     assert "ignore_missing_live" in text
+    # The intel pipeline and its three manual tools were also server-only, and the unit's Documentation= value was
+    # an invalid URL that systemd rejected on every daemon-reload.
+    for relative in ("deploy/systemd/medradar-intel-pipeline.service",
+                     "deploy/intel/pipeline.py",
+                     "deploy/intel/fill_papers.sh",
+                     "deploy/intel/fill_patents.sh",
+                     "deploy/intel/harvest_papers.sh"):
+        assert (root / relative).is_file(), relative
+    unit = (root / "deploy/systemd/medradar-intel-pipeline.service").read_text(encoding="utf-8")
+    assert "Documentation=file:/srv/" in unit
+    assert "Documentation=docs/" not in unit
     # A live file the repo does not know about is the failure this tool exists for.
     assert "live-missing" in text and "repo-missing" in text
 

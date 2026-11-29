@@ -1,0 +1,31 @@
+[Unit]
+# A permission or schema error is permanent; looping forever on it hides the failure.
+StartLimitIntervalSec=1800
+StartLimitBurst=5
+Description=MedRadar intel pipeline: 510(k) corpus crawl -> OCR -> MAUDE failure sweep
+# systemd rejected the previous value on every daemon-reload ("Invalid URL, ignoring"), which is how a unit
+# silently loses its documentation pointer. A file: URL has to be absolute.
+Documentation=file:/srv/medradar/radar/app/docs/radar/INTEL_SOURCES.md
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=medradar
+Group=medradar
+WorkingDirectory=/srv/medradar/intel
+Environment=MEDRADAR_RELEASE=/srv/medradar/radar/releases/app-intel
+Environment=PYTHONUNBUFFERED=1
+Environment=OMP_THREAD_LIMIT=2
+ExecStart=/srv/medradar/intel-venv/bin/python /srv/medradar/intel/pipeline.py all
+# The stages are idempotent: the crawl resumes from the document store, OCR skips converted
+# scans, and the sweep skips product codes recorded in reference_kv. Restarting the unit is
+# therefore the safe way to keep it moving without a supervisor script.
+Restart=always
+RestartSec=180
+TimeoutStopSec=60
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

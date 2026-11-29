@@ -39,6 +39,13 @@ MANIFEST: dict[str, str] = {
     "/srv/medradar/intel/public_tunnel.sh": "deploy/scripts/public_tunnel.sh",
     "/etc/systemd/system/medradar-radar-tunnel.service": "deploy/systemd/medradar-radar-tunnel.service",
     "/srv/medradar/intel/cloudflared_tunnel.sh": "deploy/scripts/cloudflared_tunnel.sh",
+    "/etc/systemd/system/medradar-intel-pipeline.service": "deploy/systemd/medradar-intel-pipeline.service",
+    "/srv/medradar/intel/pipeline.py": "deploy/intel/pipeline.py",
+    # These three are manual tools rather than units: nothing references them, which is why they were invisible
+    # in the first sweep. Listed so a rebuild keeps them and so a change to one is seen.
+    "/srv/medradar/intel/fill_papers.sh": "deploy/intel/fill_papers.sh",
+    "/srv/medradar/intel/fill_patents.sh": "deploy/intel/fill_patents.sh",
+    "/srv/medradar/intel/harvest_papers.sh": "deploy/intel/harvest_papers.sh",
 }
 
 
