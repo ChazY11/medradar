@@ -35,7 +35,7 @@ def read(*, root: Path | None = None, now: float | None = None) -> dict[str, Any
     base = root or _radar_root()
     stamp = time.time() if now is None else float(now)
     out: dict[str, Any] = {"sha": "", "short": "", "release": "", "age_seconds": None,
-                           "drift": None, "checked_at": "", "unknown": ""}
+                           "drift": None, "selfcheck": None, "checked_at": "", "unknown": ""}
     try:
         out["sha"] = (base / "DEPLOYED_SHA").read_text(encoding="utf-8").strip()
         out["short"] = out["sha"][:7]
@@ -56,6 +56,14 @@ def read(*, root: Path | None = None, now: float | None = None) -> dict[str, Any
         if state.get("drift") is not None:
             out["drift"] = int(state["drift"])
         out["checked_at"] = str(state.get("checked_at") or "")
+        report = state.get("selfcheck")
+        if isinstance(report, dict):
+            out["selfcheck"] = {
+                "total": int(report.get("total") or 0),
+                "failed": int(report.get("failed") or 0),
+                "skipped": int(report.get("skipped") or 0),
+                "failed_names": [str(name) for name in report.get("failed_names") or []],
+            }
     return out
 
 

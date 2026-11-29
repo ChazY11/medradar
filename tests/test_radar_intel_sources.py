@@ -8382,6 +8382,23 @@ def test_the_page_reports_which_build_is_running_without_ssh(tmp_path, monkeypat
     clean = read(root=root, now=_time.time())
     assert clean["drift"] == 0 and "差异" not in footer_text(clean)
 
+    # The aggregate self-check verdict travels with it: "files match the repo" says nothing about whether the pages
+    # still tell the truth under damage.
+    (state_dir / "deploy_state.json").write_text(json.dumps({
+        "drift": 0, "checked_at": "2026-11-29T08:00:00Z",
+        "selfcheck": {"total": 6, "failed": 0, "skipped": 0, "failed_names": []}}), encoding="utf-8")
+    graded = read(root=root, now=_time.time())
+    assert graded["selfcheck"]["total"] == 6
+    assert graded["selfcheck"]["failed"] == 0
+
+    (state_dir / "deploy_state.json").write_text(json.dumps({
+        "drift": 0, "checked_at": "2026-11-29T08:00:00Z",
+        "selfcheck": {"total": 6, "failed": 2, "skipped": 0,
+                      "failed_names": ["host audit", "store probe"]}}), encoding="utf-8")
+    broken = read(root=root, now=_time.time())
+    assert broken["selfcheck"]["failed"] == 2
+    assert broken["selfcheck"]["failed_names"] == ["host audit", "store probe"]
+
     (state_dir / "deploy_state.json").write_text(
         json.dumps({"drift": 3, "checked_at": "2026-11-29T08:00:00Z"}), encoding="utf-8")
     drifted = read(root=root, now=_time.time())

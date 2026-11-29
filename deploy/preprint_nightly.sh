@@ -304,6 +304,16 @@ else
   mark "ops doc" warn "OPS.md 生成段过期——跑 tools/ops_doc.py --write"
 fi
 
+# Every check in one command, recorded once. The page shows this verdict rather than only the drift count, because
+# "files match the repo" says nothing about whether the pages still tell the truth under damage.
+echo "[$(date -Is)] selfcheck"
+if "$PY" "$REL/tools/selfcheck.py" --json > $WORK/selfcheck.json 2> $WORK/selfcheck.err; then
+  mark "selfcheck" ok "$(grep -oE '"failed": [0-9]+' $WORK/selfcheck.json | head -1)"
+else
+  tail -3 $WORK/selfcheck.err
+  mark "selfcheck" warn "$(grep -oE '"failed": [0-9]+' $WORK/selfcheck.json | head -1) 项失败"
+fi
+
 # The page reads one small file for the version and drift result, so both steps above record what they found here.
 python3 - "$WORK" <<'PYEOF' || true
 import json, os, re, sys
@@ -318,6 +328,17 @@ except OSError:
     drift = None
 payload = {"drift": drift,
            "checked_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")}
+try:
+    report = json.load(open(os.path.join(work, "selfcheck.json"), encoding="utf-8"))
+    payload["selfcheck"] = {
+        "total": int(report.get("total") or 0),
+        "failed": int(report.get("failed") or 0),
+        "skipped": int(report.get("skipped") or 0),
+        "failed_names": [row.get("name") for row in report.get("rows") or []
+                         if row.get("status") == "fail"],
+    }
+except (OSError, ValueError):
+    payload["selfcheck"] = None
 path = "/srv/medradar/data/radar/deploy_state.json"
 try:
     os.makedirs(os.path.dirname(path), exist_ok=True)

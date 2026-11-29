@@ -659,9 +659,20 @@ def _deploy_block(state: Mapping[str, Any]) -> str:
     if drift is None:
         parts.append("还没有记录到与仓库的一致性检查")
     elif int(drift) == 0:
-        parts.append("与仓库的 17 个部署文件一致")
+        parts.append("部署文件与仓库一致")
     else:
         parts.append(f"<b>与仓库有 {int(drift)} 处差异</b>——下次重建会丢掉这些改动")
+    report = state.get("selfcheck") or {}
+    if isinstance(report, dict) and report.get("total"):
+        total, failed = int(report.get("total") or 0), int(report.get("failed") or 0)
+        skipped = int(report.get("skipped") or 0)
+        if failed == 0:
+            parts.append(f"自检 {total} 项全部通过"
+                         + (f"（{skipped} 项跳过）" if skipped else ""))
+        else:
+            names = "、".join(str(name) for name in (report.get("failed_names") or [])[:3])
+            parts.append(f"<b>自检有 {failed} 项失败</b>"
+                         + (f"：{esc(names)}" if names else ""))
     if state.get("checked_at"):
         parts.append(f"检查时间 {esc(str(state['checked_at'])[:16])}")
     if state.get("unknown"):
