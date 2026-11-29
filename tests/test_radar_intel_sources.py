@@ -8479,6 +8479,22 @@ def test_one_command_runs_every_check_and_never_reports_unknown_as_pass():
         assert stamp["status"] == "skip"
 
 
+def test_the_ops_page_says_where_every_number_came_from():
+    """Round 198: /ops exists so a maintainer need not ssh in. That only helps if the page also says which file or
+    table each number was read from - otherwise the reader has to trust the page instead of checking it."""
+    from medradar.radar.pages import ops_page
+
+    page = ops_page(data={}, build={"sha": "abc1234", "short": "abc1234", "drift": 0, "checked_at": ""},
+                    night={}, inventory=[], probe=None)
+    # One provenance line per block: deploy, materialised tables, probe, inventory, nightly ledger.
+    assert page.count("读自") == 5
+    for source in ("DEPLOYED_SHA", "deploy_state.json", "materialised_at", "store_probe.py", "stat()",
+                   "nightly.jsonl"):
+        assert source in page, source
+    # And the claim is about reading, not about guessing: the inventory line says nothing was opened.
+    assert "不打开任何文件" in page
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 

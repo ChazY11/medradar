@@ -702,11 +702,16 @@ def ops_page(*, data: Mapping[str, Any], build: Mapping[str, Any] | None = None,
 <p class="lede">这台机器现在怎么样：部署的是哪个提交、自检过没过、物化表新不新、夜间任务做了什么。
 读者要看「这个工具知道什么」，在 <a href="/sources">数据覆盖</a>。</p>
 {_deploy_block(build or {})}
+{_source_line("/srv/medradar/radar/DEPLOYED_SHA", "data/radar/deploy_state.json")}
 {stamp}
 {_materialised_block(materialised)}
+{_source_line("reference_slim.db 的 materialised_at / <表名>")}
 {_probe_block(probe)}
+{_source_line("tools/store_probe.py 的最近一次运行（release 内的 probe 摘要）")}
 {_inventory_block(inventory or [])}
+{_source_line("对每份数据的 stat()，不打开任何文件")}
 {_night_block(night or {})}
+{_source_line("data/radar/nightly.jsonl")}
 <h2>自检怎么跑</h2>
 <div class="card"><p class="muted small">
 一条命令跑完全部六项：<code>python3 &lt;release&gt;/tools/selfcheck.py</code>。失败那行旁边写着它意味着什么；
@@ -1916,6 +1921,18 @@ def _probe_block(report: Mapping[str, Any] | None) -> str:
             f'{n(checked)} 条页面级路径在表结构被弄坏后都给出了原因，没有一条静默返回空。'
             f'{record}'
             '这项自检每晚跑一次（<code>tools/store_probe.py</code>）。</p>')
+
+
+def _source_line(*paths: str) -> str:
+    """Where a block's numbers came from, printed under it.
+
+    /ops exists so a maintainer does not have to ssh in; that is only useful if the page also says which file or table
+    each number was read from - otherwise the reader has to trust the page instead of checking it.
+    """
+    if not paths:
+        return ""
+    listed = "、".join(f"<code>{esc(path)}</code>" for path in paths)
+    return f'<p class="small muted">读自 {listed}</p>'
 
 
 def _materialised_block(statuses: Sequence[Mapping[str, Any]]) -> str:
