@@ -1656,6 +1656,9 @@ def company_page(*, data: Mapping[str, Any], suggestions: Sequence[str] = ()) ->
         counts_note = ('<div class="gap"><b>上面有几个数字读不出来（显示为 —）。</b>'
                        f'这些计数直接查表失败，是"读不到"而不是"是 0"：{detail}</div>')
 
+    stats_note = ('''<p class="small muted"><b>「0 批文」的意思是我们没有关联上来，不是它没有批文。</b>
+批文是按厂商 DUNS 从 510(k) 表里关联到设备的；这家公司名下没有一条这样的关联。
+我们手上没有独立的 510(k) 申请人索引可以交叉核对，所以这两种情况在这里分不开——只能说明。</p>''') if data.get("clearances_unlinked") else ""
     stats = "".join([
         _card(data.get("devices"), "注册设备"),
         _card(data.get("clearances"), "批文"),
@@ -1665,7 +1668,7 @@ def company_page(*, data: Mapping[str, Any], suggestions: Sequence[str] = ()) ->
         _card(data.get("patents"), "专利",
               "含其他写法" if data.get("patent_variants") else ""),
         _card(data.get("papers"), "相关论文", "公司级" if data.get("papers") else ""),
-    ]) + counts_note
+    ]) + counts_note + stats_note
 
     brands = data.get("brands") or []
     brand_rows = "".join(
@@ -1932,6 +1935,10 @@ def _company_data(store: Any, query: str, *, snapshot: Mapping[str, Any]) -> dic
     out["clearances"] = scalar(
         "SELECT COUNT(DISTINCT submission_number) FROM udi_premarket WHERE labeler_duns = ?",
         (duns,))
+    # "0 批文" here means "no 510(k) in our table carries this DUNS", not "this company has no clearances".
+    # We hold no independent 510(k) applicant index to check that against, so the distinction cannot be
+    # resolved - only stated. Measured on AMERICAN BREAST CARE, L.P.: 40 registered devices, 0 linked.
+    out["clearances_unlinked"] = (out["clearances"] == 0)
     # Registered devices by year. Solid attribution (labeler DUNS) and large numbers, unlike papers,
     # which we can only tie to a company by brand-name mention. Measured on Medtronic: 45,433 devices
     # across 2019-2026 with a 7,554 peak in 2022 - a shape worth showing and worth bounding.

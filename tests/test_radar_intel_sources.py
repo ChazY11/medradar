@@ -7628,6 +7628,24 @@ def test_a_code_with_no_clearance_linked_devices_explains_its_empty_peer_block()
     assert "没有可比的对象" not in populated
 
 
+def test_a_zero_clearance_count_is_not_a_claim_about_the_company():
+    """Measured 2026-11-29 on AMERICAN BREAST CARE, L.P.: 40 registered devices, 0 clearance links. The page said
+    "0 批文" and nothing else, which reads as "this company has no FDA clearances" - a claim we cannot make,
+    because the count only says no 510(k) in our table carries that DUNS."""
+    from medradar.radar.pages import company_page
+
+    base = {"query": "X", "found": True, "company_name": "ABC", "devices": 40, "clearances": 0,
+            "failures": 0, "trials": 0, "patents": 0, "papers": 0, "product_codes": ["KCZ"],
+            "specialties": [], "topics": [], "brands": [], "clearances_unlinked": True}
+    page = company_page(data=base)
+    assert "不是它没有批文" in page
+    assert "没有独立的 510(k) 申请人索引" in page
+
+    # A company with clearances gets no such note.
+    with_clearances = company_page(data=dict(base, clearances=5, clearances_unlinked=False))
+    assert "不是它没有批文" not in with_clearances
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 
