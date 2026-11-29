@@ -4280,9 +4280,10 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
                 # labelled as the set.
                 from .preprint_meta import scan as scan_bodyless
 
-                papers_dir = os.environ.get("MEDRADAR_PAPERS") or ""
-                payload = scan_bodyless(papers_dir, limit=0) if papers_dir else {
-                    "available": False, "total": 0, "by_status": {}, "rows": [], "corpus": ""}
+                # Same default the page uses: the environment variable is not set in this deployment, and an
+                # empty string here made the export report 0 of 285 (found by exporting, not by reading).
+                papers_dir = os.environ.get("MEDRADAR_PAPERS") or "/srv/medradar/intel/papers"
+                payload = scan_bodyless(papers_dir, limit=0)
                 body_text = export_mod.preprints_any(payload, format)
                 return Response(
                     content=body_text.encode("utf-8"),
