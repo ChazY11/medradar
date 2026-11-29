@@ -7529,6 +7529,41 @@ def test_the_comparison_page_keeps_its_claims_but_can_be_read():
     assert page.count("<details>") >= 1
 
 
+def test_the_swallow_counter_records_and_never_raises(tmp_path, monkeypatch):
+    """Audit 16 left 51 broad excepts as "not proven safe". This is the instrument that turns that into a
+    number per site, so the next fix is aimed at what fires rather than what reads worst."""
+    import json
+
+    from medradar.radar import quiet
+
+    log = tmp_path / "quiet.jsonl"
+    monkeypatch.setenv(quiet.LOG_ENV, str(log))
+    quiet.reset()
+    quiet.note("render@100", ValueError("no such column: specialty"))
+    quiet.note("render@100", RuntimeError("boom"))
+    lines = [json.loads(line) for line in log.read_text(encoding="utf-8").splitlines()]
+    assert len(lines) == 2
+    assert lines[0]["site"] == "render@100"
+    assert "no such column" in lines[0]["error"]
+    assert quiet.counts() == {"render@100": 2}
+    assert quiet.summary()["fires"] == 2
+
+    # An object whose __str__ raises must not become the reason a page fails.
+    class Hostile:
+        def __str__(self):
+            raise RuntimeError("nope")
+
+    quiet.note("render@200", Hostile())
+    assert quiet.counts()["render@200"] == 1
+
+    # And an unwritable log path is swallowed too.
+    monkeypatch.setenv(quiet.LOG_ENV, str(tmp_path / "nope" / "deep" / "quiet.jsonl"))
+    quiet.note("render@300", ValueError("x"))
+    assert quiet.counts()["render@300"] == 1
+    quiet.reset()
+    monkeypatch.delenv(quiet.LOG_ENV, raising=False)
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 

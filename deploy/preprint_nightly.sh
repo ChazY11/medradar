@@ -162,6 +162,28 @@ echo "[$(date -Is)] store probe"
 tail -1 $WORK/step_probe.log
 mark "store probe" ok "$(grep -o 'page_level_silent": \[[^]]*\]' "${MEDRADAR_RADAR_DIR:-/srv/medradar/data/radar}/store_probe.json" 2>/dev/null | head -1) · 写入 $(grep -o 'page_level_dirty": \[[^]]*\]' "${MEDRADAR_RADAR_DIR:-/srv/medradar/data/radar}/store_probe.json" 2>/dev/null | head -1)"
 
+# Which silent paths actually fire. 55 broad `except` handlers in the page layer now count themselves into
+# ${RADAR}/quiet.jsonl; this turns the window into a ranked list and starts a fresh file. Zero fires is the
+# normal answer - that is the useful finding, because it means fixing them by inspection would have been
+# guesswork (audit 16, round 161).
+echo "[$(date -Is)] quiet swallows"
+: "${RADAR:=$WORK}"
+QUIET="$RADAR/quiet.jsonl"
+if [ -f "$QUIET" ]; then
+  report="$(/srv/medradar/radar-venv/bin/python "$ROOT/tools/quiet_report.py" "$QUIET" --top 5 2>"$WORK/step_quiet.log" || true)"
+  if [ -s "$WORK/step_quiet.log" ]; then cat "$WORK/step_quiet.log" >> "$WORK/nightly.log"; fi
+  top="$(echo "$report" | sed -n '2p' | sed 's/  */ /g')"
+  if [ -z "$top" ]; then
+    mark "quiet swallows" ok "这一窗口没有页面在吞掉异常"
+  else
+    mark "quiet swallows" warn "有页面在吞：$top"
+  fi
+  mv -f "$QUIET" "$QUIET.prev" 2>/dev/null || true
+  : > "$QUIET" && chown medradar:medradar "$QUIET" 2>/dev/null || true
+else
+  mark "quiet swallows" warn "没有 $QUIET（服务未设 MEDRADAR_QUIET_LOG）"
+fi
+
 echo "[$(date -Is)] done: $(ls "$OUT"/*.json 2>/dev/null | wc -l) records"
 # Coverage has to advance or the caveat on /sources becomes a standing apology: the failure
 # index covered 838 of 5,229 product codes and nothing in the deployment moved that number.

@@ -136,6 +136,7 @@ table{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch}
 _CSS = f"<style>{CSS}</style>"
 
 from .gaps import GAP_TEXT
+from . import quiet
 
 
 def esc(value: Any) -> str:
@@ -151,7 +152,8 @@ def _slug(text: str) -> str:
 def n(value: Any) -> str:
     try:
         return f"{int(value):,}"
-    except (TypeError, ValueError):
+    except (TypeError, ValueError) as error:
+        quiet.note("n@154", error)
         return "—"
 
 
@@ -216,6 +218,7 @@ def _landing_literature(store: Any) -> dict[str, Any]:
             "literature_error": held_error,
         }
     except Exception as error:  # noqa: BLE001 - the reason is the payload
+        quiet.note("_landing_literature@218", error)
         # Returning {} made the strip vanish with no explanation; the page cannot tell "no literature"
         # from "the table is unreadable" either (tools/live_breakage.py, paper_field.specialty).
         return {"literature_error": str(error) or type(error).__name__}
@@ -226,7 +229,8 @@ def _stored_counts(store: Any) -> dict[str, Any] | None:
         from .store_stats import read
 
         return read(store)
-    except Exception:  # noqa: BLE001 - fall back to counting live
+    except Exception as error:  # noqa: BLE001 - fall back to counting live
+        quiet.note("_stored_counts@229", error)
         return None
 
 
@@ -239,7 +243,8 @@ def _relative_age(stored: Mapping[str, Any]) -> str | None:
         return None
     try:
         stamp = datetime.fromisoformat(str(at).replace("Z", "+00:00"))
-    except ValueError:
+    except ValueError as error:
+        quiet.note("_relative_age@242", error)
         return None
     seconds = max(0.0, (datetime.now(timezone.utc) - stamp).total_seconds())
     if seconds < 3600:
@@ -516,7 +521,8 @@ def _field_topics_line(timeline: Any, store: Any = None) -> str:
 
         rows = (field_trends(store) if store is not None else {}) or {}
         entry = rows.get(specialty) or {}
-    except Exception:  # noqa: BLE001 - no table, no line
+    except Exception as error:  # noqa: BLE001 - no table, no line
+        quiet.note("_field_topics_line@519", error)
         entry = {}
     if entry.get("term"):
         text = _trend_text({**dict(entry), "specialty": specialty})
@@ -530,7 +536,8 @@ def _field_topics_line(timeline: Any, store: Any = None) -> str:
             from .paper_passes import field_trends_status as _status
 
             state = _status(store) if store is not None else {}
-        except Exception:  # noqa: BLE001 - no status, no line
+        except Exception as error:  # noqa: BLE001 - no status, no line
+            quiet.note("_field_topics_line@533", error)
             state = {}
         if state.get("present") and not state.get("readable"):
             reason = esc(str(state.get("error") or "")[:70])
@@ -792,7 +799,8 @@ def device_dossier(timeline: Any, *, query: str, store: Any = None,
                 '<p class="small muted" style="margin-top:8px">同类规模：这些产品码下已关联 510(k) 批文的'
                 f'设备台数 —— {rows}。'
                 '<b>只统计带批文的设备</b>，不等于整个注册表的全部同类产品。</p>')
-    except Exception:  # noqa: BLE001 - a census that fails is a line fewer, not a broken page
+    except Exception as error:  # noqa: BLE001 - a census that fails is a line fewer, not a broken page
+        quiet.note("device_dossier@795", error)
         shelf = ""
 
     # The substitution is printed, not hidden: a reader who typed 美敦力 must see that the page is about
@@ -1282,11 +1290,15 @@ def _age_phrase(stamp: str, *, now: str | None = None) -> tuple[str, bool]:
             moment = datetime.strptime(text[:len("2026-11-28T09:28:00")], pattern)
             break
         except ValueError:
+            # Exception as control flow: the first patterns are expected to fail on a date-only stamp. Not
+            # counted - the counter's first live run reported 4 "swallowed" errors here for a code path that
+            # works, which is what naive exception counting gets you.
             continue
     if moment is None:
         try:
             moment = datetime.fromisoformat(text)
-        except ValueError:
+        except ValueError as error:
+            quiet.note("_age_phrase@1289", error)
             return "", False
     if moment.tzinfo is None:
         moment = moment.replace(tzinfo=timezone.utc)
@@ -1861,7 +1873,8 @@ def _company_data(store: Any, query: str, *, snapshot: Mapping[str, Any]) -> dic
                 "WHERE company_name LIKE ? ORDER BY device_count DESC LIMIT 1",
                 (f"%{query}%",)).fetchone()
             matched_by = "公司名包含匹配"
-    except Exception:  # noqa: BLE001
+    except Exception as error:  # noqa: BLE001
+        quiet.note("_company_data@1864", error)
         row = None
     if row is None:
         return out
@@ -1906,13 +1919,15 @@ def _company_data(store: Any, query: str, *, snapshot: Mapping[str, Any]) -> dic
                     "SELECT COUNT(*) FROM udi_device WHERE labeler_duns = ?"
                     " AND publish_date >= ? AND publish_date < ?",
                     (duns, f"{year}-01-01", f"{year + 1}-01-01")).fetchone()[0] or 0)
-            except Exception:  # noqa: BLE001 - a broken count is a zero, not a failed page
+            except Exception as error:  # noqa: BLE001 - a broken count is a zero, not a failed page
+                quiet.note("_company_data@1909", error)
                 count = 0
             years_series.append({"year": str(year), "n": count})
         # Keep only years that actually have records, oldest first, so the table matches what the
         # company holds instead of padding a decade of zeros for a young labeler.
         out["device_years"] = [item for item in years_series if item["n"]]
-    except Exception:  # noqa: BLE001 - no register is a stated gap
+    except Exception as error:  # noqa: BLE001 - no register is a stated gap
+        quiet.note("_company_data@1915", error)
         out["device_years"] = []
     try:
         # The list is capped for display, and the cap is recorded rather than hidden: reporting
@@ -1928,11 +1943,13 @@ def _company_data(store: Any, query: str, *, snapshot: Mapping[str, Any]) -> dic
                 out["product_code_total"] = int(store.conn.execute(
                     "SELECT COUNT(DISTINCT j.value) FROM udi_device d, json_each(d.product_codes) j "
                     "WHERE d.labeler_duns = ?", (duns,)).fetchone()[0] or 0)
-            except Exception:  # noqa: BLE001 - the cap note falls back to "more than 200"
+            except Exception as error:  # noqa: BLE001 - the cap note falls back to "more than 200"
+                quiet.note("_company_data@1931", error)
                 out["product_code_total"] = None
         else:
             out["product_code_total"] = len(codes)
-    except Exception:  # noqa: BLE001 - a store without JSON1 still renders the rest
+    except Exception as error:  # noqa: BLE001 - a store without JSON1 still renders the rest
+        quiet.note("_company_data@1935", error)
         codes = []
         out["product_code_total"] = None
     out["product_codes"] = codes
@@ -1952,7 +1969,8 @@ def _company_data(store: Any, query: str, *, snapshot: Mapping[str, Any]) -> dic
                 "AND brand_name IS NOT NULL AND brand_name <> '' "
                 "GROUP BY brand_name ORDER BY 2 DESC LIMIT 12", (duns,))
         ]
-    except Exception:  # noqa: BLE001
+    except Exception as error:  # noqa: BLE001
+        quiet.note("_company_data@1955", error)
         out["brands"] = []
 
     # What the brands we just listed have reported to MAUDE. Name matching, not attribution: MAUDE brand
@@ -1984,7 +2002,8 @@ def _company_data(store: Any, query: str, *, snapshot: Mapping[str, Any]) -> dic
                        if len(name) >= 6 and name not in ("NA", "NONE", "UNKNOWN", "NOTAPPLICABLE")]
         out["brand_names_total"] = len(brand_names)
         brand_names = brand_names[:2000]
-    except Exception:  # noqa: BLE001 - without the normaliser, match on the raw names
+    except Exception as error:  # noqa: BLE001 - without the normaliser, match on the raw names
+        quiet.note("_company_data@1987", error)
         brand_names = [str(item["brand"]) for item in (out.get("brands") or [])]
         out["brand_names_total"] = len(brand_names)
     brand_shape: dict[str, Any] = {"brands": int(out.get("brand_names_total") or len(brand_names)),
@@ -2005,7 +2024,8 @@ def _company_data(store: Any, query: str, *, snapshot: Mapping[str, Any]) -> dic
                 str(r[0] or "未标注"): int(r[1] or 0) for r in store.conn.execute(
                     f"SELECT event_type, COUNT(*) FROM maude_failure_index"
                     f" WHERE brand_norm IN ({marks}) GROUP BY 1", brand_names)}
-        except Exception:  # noqa: BLE001 - no failure index is a stated gap
+        except Exception as error:  # noqa: BLE001 - no failure index is a stated gap
+            quiet.note("_company_data@2008", error)
             brand_shape = {"brands": len(brand_names), "total": 0, "by_brand": [], "by_event": {}}
     out["brand_failures"] = brand_shape
 
@@ -2107,7 +2127,8 @@ def _company_data(store: Any, query: str, *, snapshot: Mapping[str, Any]) -> dic
             out["primary_specialty_count"] = primary_codes
             out["field_topics"] = field_topics(store, primary, limit=8)
             out["field_recent"] = recent_for(store, primary, limit=5)
-    except Exception:  # noqa: BLE001 - no literature yet is a stated gap
+    except Exception as error:  # noqa: BLE001 - no literature yet is a stated gap
+        quiet.note("_company_data@2110", error)
         out["primary_specialty"] = ""
         out["field_topics"] = []
         out["field_recent"] = []
@@ -3311,7 +3332,8 @@ def _exact_company(store: Any, name: str) -> bool:
         row = store.conn.execute(
             "SELECT 1 FROM udi_company WHERE company_name = ? COLLATE NOCASE LIMIT 1",
             (" ".join(str(name).split()),)).fetchone()
-    except Exception:  # noqa: BLE001 - no table, no match
+    except Exception as error:  # noqa: BLE001 - no table, no match
+        quiet.note("_exact_company@3314", error)
         return False
     return row is not None
 
@@ -3362,6 +3384,7 @@ def _resolve_compare_names(store: Any, names: Sequence[str],
                 "SELECT 1 FROM udi_company WHERE company_name = ? COLLATE NOCASE"
                 " OR company_name LIKE ? LIMIT 1", (name, f"%{name}%")).fetchone() is not None
         except Exception:  # noqa: BLE001 - an absent register means "not found", same as before
+            quiet.note("exists@3364", error)
             return False
 
     resolved: list[str] = []
@@ -3545,7 +3568,8 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
                     corpus = service.paths.corpus
                     if corpus.is_dir():
                         corpus_docs = len(list(corpus.glob("*.json")))
-                except Exception:  # noqa: BLE001
+                except Exception as error:  # noqa: BLE001
+                    quiet.note("render@3548", error)
                     corpus_docs = 0
                 stats = {
                     "设备注册": counts["devices"],
@@ -3605,7 +3629,8 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
                             timeline = candidate
                             substituted_from = target
                             break
-                except Exception:  # noqa: BLE001 - a failed alias lookup is the old behaviour
+                except Exception as error:  # noqa: BLE001 - a failed alias lookup is the old behaviour
+                    quiet.note("render@3608", error)
                     substituted_from = ""
             # Still nothing: offer the register's own spellings - but only when the name scan was cut
             # short by its time budget. Otherwise resolve() already looked at every brand, and this is a
@@ -3616,7 +3641,8 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
                     from .suggestions import suggest_brands
 
                     suggestions = suggest_brands(store, query)
-                except Exception:  # noqa: BLE001 - no suggestions is one block fewer
+                except Exception as error:  # noqa: BLE001 - no suggestions is one block fewer
+                    quiet.note("render@3619", error)
                     suggestions = []
             # Who else registers under the same product codes, from the table the night builds.
             code_peers: dict[str, Any] = {}
@@ -3632,7 +3658,8 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
                         state = leaders_status(store)
                         if state.get("present") and not state.get("readable"):
                             code_peers_gap = str(state.get("error") or "code_leader_unreadable")
-                except Exception:  # noqa: BLE001 - one block fewer
+                except Exception as error:  # noqa: BLE001 - one block fewer
+                    quiet.note("render@3635", error)
                     code_peers = {}
             try:
                 return device_dossier(timeline, query=query, store=store,
@@ -3666,7 +3693,8 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
                 payload = service.meta() if hasattr(service, "meta") else None
                 if isinstance(payload, Mapping):
                     meta["sources"] = payload.get("sources") or []
-            except Exception:  # noqa: BLE001 - the coverage page must render even if meta fails
+            except Exception as error:  # noqa: BLE001 - the coverage page must render even if meta fails
+                quiet.note("render@3669", error)
                 meta["sources"] = []
             # Which materialised tables a page depends on are missing, stale or unreadable. Every one of these
             # reads is wrapped in `except Exception` so a page degrades instead of failing - which used to make
@@ -3698,9 +3726,11 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
                                     lines = history_path.read_text(encoding="utf-8").splitlines()[-20:]
                                     report["history"] = [json.loads(line) for line in lines if line.strip()]
                                 data["probe"] = report
-                    except Exception:  # noqa: BLE001 - no report is no block
+                    except Exception as error:  # noqa: BLE001 - no report is no block
+                        quiet.note("render@3701", error)
                         data["probe"] = {}
-            except Exception:  # noqa: BLE001 - no status block is the old page
+            except Exception as error:  # noqa: BLE001 - no status block is the old page
+                quiet.note("render@3703", error)
                 pass
             # What the last nightly run did, so a step that silently did nothing is visible here.
             try:
@@ -3708,7 +3738,8 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
 
                 data = dict(data or {})
                 data["nightly"] = summary_for_page(getattr(service.paths, "radar", None))
-            except Exception:  # noqa: BLE001 - a missing ledger is not a page failure
+            except Exception as error:  # noqa: BLE001 - a missing ledger is not a page failure
+                quiet.note("render@3711", error)
                 pass
             # The tunnel's own state, from the files its shell script writes. Absent files are reported
             # as a gap, not as an empty address.
@@ -3722,7 +3753,8 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
                 tunnel = (tunnel_state(Path(str(radar_dir)) / "public_url.txt",
                                        Path(str(radar_dir)) / "public_url_history.tsv")
                           if radar_dir else {"available": False})
-            except Exception:  # noqa: BLE001 - the coverage page renders without it
+            except Exception as error:  # noqa: BLE001 - the coverage page renders without it
+                quiet.note("render@3725", error)
                 tunnel = {"available": False}
             return sources_page(meta=meta, coverage=data, tunnel=tunnel)
 
@@ -3751,7 +3783,8 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
                 try:
                     payload = json.loads(cache.read_text(encoding="utf-8"))
                     fresh = (_time.time() - float(payload.get("scanned_at") or 0)) < 86400
-                except Exception:  # noqa: BLE001 - a broken cache means scanning again
+                except Exception as error:  # noqa: BLE001 - a broken cache means scanning again
+                    quiet.note("render@3754", error)
                     fresh = False
             if not fresh:
                 payload = scan(os.environ.get("MEDRADAR_PAPERS") or "/srv/medradar/intel/papers",
@@ -3759,7 +3792,8 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
                 payload["scanned_at"] = _time.time()
                 try:
                     cache.write_text(json.dumps(payload, ensure_ascii=False), encoding="utf-8")
-                except Exception:  # noqa: BLE001 - the page still renders
+                except Exception as error:  # noqa: BLE001 - the page still renders
+                    quiet.note("render@3762", error)
                     pass
             if limit < len(payload.get("rows") or []):
                 payload = dict(payload, rows=list(payload["rows"])[:limit], shown=limit)
@@ -3773,7 +3807,8 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
             return {}
         try:
             payload = json.loads(path.read_text(encoding="utf-8"))
-        except (OSError, ValueError):
+        except (OSError, ValueError) as error:
+            quiet.note("_snapshot@3776", error)
             return {}
         return payload if isinstance(payload, Mapping) else {}
 
@@ -3811,7 +3846,8 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
                     # said newest first. Sort the claim to match the word.
                     recent.sort(key=lambda item: str(item.get("published_at") or ""), reverse=True)
                     literature = {"terms": kept[:8], "papers": recent}
-                except Exception:  # noqa: BLE001 - no literature is a stated gap, not a failure
+                except Exception as error:  # noqa: BLE001 - no literature is a stated gap, not a failure
+                    quiet.note("render@3814", error)
                     literature = {}
                 finally:
                     store.close()
@@ -3841,7 +3877,8 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
 
                     primary = str(data.get("primary_specialty") or "")
                     data["field_trend"] = (field_trends(store).get(primary) or {}) if primary else {}
-                except Exception:  # noqa: BLE001 - one line fewer
+                except Exception as error:  # noqa: BLE001 - one line fewer
+                    quiet.note("render@3844", error)
                     data["field_trend"] = {}
                 # Where it sits inside its own product codes, from the leader table.
                 try:
@@ -3850,7 +3887,8 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
                     data["code_ranks"] = ranks_for_company(
                         store, str(data.get("company_name") or q),
                         list(data.get("product_codes") or [])[:400])
-                except Exception:  # noqa: BLE001 - one block fewer
+                except Exception as error:  # noqa: BLE001 - one block fewer
+                    quiet.note("render@3853", error)
                     data["code_ranks"] = {}
                 # A miss used to end at "company_not_in_register" while the register held MEDTRONIC under
                 # a longer legal name. Same net as /device, cheaper to build: 12,392 names in 1.5 s, primed
@@ -3861,7 +3899,8 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
                         from .suggestions import suggest_companies
 
                         suggestions = suggest_companies(store, q)
-                    except Exception:  # noqa: BLE001 - one block fewer
+                    except Exception as error:  # noqa: BLE001 - one block fewer
+                        quiet.note("render@3864", error)
                         suggestions = []
             finally:
                 store.close()
@@ -3904,7 +3943,8 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
                     for item in data:
                         if not item.get("found"):
                             item["suggestions"] = suggest_companies(store, item.get("query") or "")
-                except Exception:  # noqa: BLE001 - no suggestions is one line fewer
+                except Exception as error:  # noqa: BLE001 - no suggestions is one line fewer
+                    quiet.note("render@3907", error)
                     pass
                 # The literature-activity column needs the per-field recency map; 5 ms, computed here
                 # rather than inside the page so the page stays a pure function of its data.
@@ -3964,13 +4004,15 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
                     from .paper_passes import recency_by_specialty
 
                     recency = recency_by_specialty(store)
-                except Exception:  # noqa: BLE001 - an empty column, not a failed export
+                except Exception as error:  # noqa: BLE001 - an empty column, not a failed export
+                    quiet.note("download@3967", error)
                     recency = {}
                 try:
                     from .paper_passes import field_trends as read_trends
 
                     trends = read_trends(store)
-                except Exception:  # noqa: BLE001 - an empty column
+                except Exception as error:  # noqa: BLE001 - an empty column
+                    quiet.note("download@3973", error)
                     trends = {}
                 # The order travels with the file, and it is the same function the page uses.
                 items = order_area_items(items, sort, trends=trends, recency=recency,
@@ -3998,14 +4040,16 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
                     from .specialty import failure_shape as read_failures
 
                     failures = read_failures(store, name)
-                except Exception:  # noqa: BLE001 - no failure index is a stated gap
+                except Exception as error:  # noqa: BLE001 - no failure index is a stated gap
+                    quiet.note("download@4001", error)
                     failures = {}
                 # The product codes the field is made of; one query plus the same census the page uses.
                 try:
                     from .product_codes import codes_for_specialty
 
                     field_codes = codes_for_specialty(store, name)
-                except Exception:  # noqa: BLE001 - one section fewer
+                except Exception as error:  # noqa: BLE001 - one section fewer
+                    quiet.note("download@4008", error)
                     field_codes = {}
                 # The monthly shape comes along so a JSON consumer sees the same series the page draws.
                 try:
@@ -4016,7 +4060,8 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
                     from .paper_passes import emerging_terms_cached
 
                     emerging = emerging_terms_cached(store, name)
-                except Exception:  # noqa: BLE001 - no literature yet is a stated gap
+                except Exception as error:  # noqa: BLE001 - no literature yet is a stated gap
+                    quiet.note("download@4019", error)
                     monthly = []
                     field_topics = []
                     emerging = {}
@@ -4100,7 +4145,8 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
                     from .code_census import product_code_census
 
                     shelf = product_code_census(store)
-                except Exception:  # noqa: BLE001 - no census is a line fewer, not a failed export
+                except Exception as error:  # noqa: BLE001 - no census is a line fewer, not a failed export
+                    quiet.note("download@4103", error)
                     shelf = {}
                 # The rising term of the device's field, from the materialised table, so the file says what
                 # is moving around this product rather than only how many records it has.
@@ -4111,7 +4157,8 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
 
                     if timeline.refs:
                         peers = leaders_for(store, list(timeline.refs[0].product_codes or [])[:4])
-                except Exception:  # noqa: BLE001 - one section fewer
+                except Exception as error:  # noqa: BLE001 - one section fewer
+                    quiet.note("download@4114", error)
                     peers = {}
                 emerging: dict[str, Any] = {}
                 try:
@@ -4123,7 +4170,8 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
                         # The window sizes travel with the row now, so the file prints 17/62 the way the page
                         # does. Round 114 blanked recent_total here because the table had no such column.
                         emerging = dict(row)
-                except Exception:  # noqa: BLE001 - one section fewer
+                except Exception as error:  # noqa: BLE001 - one section fewer
+                    quiet.note("download@4126", error)
                     emerging = {}
                 if format == "md":
                     body = export_mod.device_markdown(timeline, query=q, shelf=shelf,
@@ -4215,6 +4263,7 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
                     try:
                         terms = paper_terms(store, id, limit=60)
                     except Exception as second:  # noqa: BLE001 - the reason is the payload
+                        quiet.note("render@4217", error)
                         # "没有索引词" is a claim about the paper; a broken join is a claim about us.
                         terms = []
                         terms_error = str(second) or type(second).__name__
@@ -4259,7 +4308,8 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
                     from .paper_passes import field_trends_status
 
                     data["trend_status"] = field_trends_status(store)
-                except Exception:  # noqa: BLE001 - no status is the old wording
+                except Exception as error:  # noqa: BLE001 - no status is the old wording
+                    quiet.note("render@4262", error)
                     data["trend_status"] = {}
                 # The order has to travel inside the data: areas_page reads data["sort"], and without this
                 # the tab highlighted 按近 90 天占比 while the table stayed in register order.
@@ -4270,7 +4320,8 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
                     from .paper_passes import recency_by_specialty
 
                     data["recency"] = recency_by_specialty(store)
-                except Exception:  # noqa: BLE001 - an empty column, not a broken page
+                except Exception as error:  # noqa: BLE001 - an empty column, not a broken page
+                    quiet.note("render@4273", error)
                     data["recency"] = {}
                 if not data.get("available"):
                     # `read_specialties` reports "unavailable" for both a missing table and an unreadable one.
@@ -4291,7 +4342,8 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
                     data["literature_error"] = str(literature.get("_error") or "")
                     data["literature"] = {key: value for key, value in literature.items()
                                           if not str(key).startswith("_")}
-                except Exception:  # noqa: BLE001 - no paper_pass table yet
+                except Exception as error:  # noqa: BLE001 - no paper_pass table yet
+                    quiet.note("render@4294", error)
                     data["literature"] = {}
                     data["literature_error"] = ""
             except Exception as error:  # noqa: BLE001 - an absent table is a gap, not a crash
@@ -4346,7 +4398,8 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
                             "SELECT medical_specialty FROM product_code_class"
                             " WHERE LOWER(medical_specialty) = LOWER(?) LIMIT 1",
                             (" ".join(str(name).split()),)).fetchone()
-                    except Exception:  # noqa: BLE001 - no table, no match
+                    except Exception as error:  # noqa: BLE001 - no table, no match
+                        quiet.note("render@4349", error)
                         row = None
                     if row and row[0]:
                         candidate = one(store, str(row[0]))
@@ -4399,7 +4452,8 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
 
                         field_recent = recent_for(store, resolved_name, limit=10)
                         field_monthly = monthly_counts(store, resolved_name)
-                    except Exception:  # noqa: BLE001 - no literature yet is a stated gap
+                    except Exception as error:  # noqa: BLE001 - no literature yet is a stated gap
+                        quiet.note("render@4402", error)
                         field_topics, field_papers, field_monthly, field_recent = [], [], [], []
                     # Reports are independent of the literature: a field with no papers still has a
                     # failure record, so this is computed outside the literature try.
@@ -4440,7 +4494,8 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
                         field_codes = codes_for_specialty(store, resolved_name)
                         # How much of the corpus the field pages speak for at all: audit 09 asked for it.
                         literature_coverage = field_coverage(store)
-                    except Exception:  # noqa: BLE001 - no literature is an empty note
+                    except Exception as error:  # noqa: BLE001 - no literature is an empty note
+                        quiet.note("render@4443", error)
                         field_recency = {}
                         literature_coverage = {}
             finally:
@@ -4490,7 +4545,8 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
 
             if lookup_specialty(text):
                 return RedirectResponse(f"/area?name={quote(text)}", status_code=303)
-        except Exception:  # noqa: BLE001 - no alias table, try the register
+        except Exception as error:  # noqa: BLE001 - no alias table, try the register
+            quiet.note("search_view@4493", error)
             pass
         try:
             store = _store()
@@ -4504,7 +4560,8 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
                     store.close()
                 if row and row[0]:
                     return RedirectResponse(f"/area?name={quote(str(row[0]))}", status_code=303)
-        except Exception:  # noqa: BLE001 - no register, fall through to the device search
+        except Exception as error:  # noqa: BLE001 - no register, fall through to the device search
+            quiet.note("search_view@4507", error)
             pass
 
         # The marker travels so the device page can say how the site decided; it is dropped by every link on
@@ -4525,7 +4582,8 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
                         recent_papers = recent_publications(store)
                     finally:
                         store.close()
-            except Exception:  # noqa: BLE001 - the change table still renders without it
+            except Exception as error:  # noqa: BLE001 - the change table still renders without it
+                quiet.note("render@4528", error)
                 recent_papers = {}
             stats: dict[str, Any] = {}
             try:
@@ -4543,6 +4601,7 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
                         "SELECT COUNT(DISTINCT source) AS n FROM observation_change"
                     )[0]["n"] or 0)
             except Exception as error:  # noqa: BLE001 - no ledger is a state, and the page says so
+                quiet.note("render@4545", error)
                 feed = {"items": [], "note": f"读不到雷达台账：{type(error).__name__}"}
             return radar_page(feed=feed, stats=stats, recent_papers=recent_papers)
 
