@@ -326,7 +326,16 @@ def main() -> int:
                               ensure_ascii=False)
             with Path(args.history).open("a", encoding="utf-8") as handle:
                 handle.write(line + "\n")
-    print(f"\n{silent.__len__()} silent of {len(rows)}", file=sys.stderr)
+    # Two populations, printed separately: a page that loses content and says nothing is the defect; a helper that
+    # returns {} on damage is documented behaviour. Counting them together made the summary read "2 silent" next to
+    # an exit code of 0, which is exactly the contradiction this suite is not allowed to have.
+    page_rows = [row for row in rows if row["path"].endswith("(page)")]
+    helper_rows = [row for row in rows if not row["path"].endswith("(page)")]
+    page_silent = [row for row in page_rows if row["verdict"] in ("silent", "dirty")]
+    helper_silent = [row for row in helper_rows if row["verdict"] == "silent"]
+    print(f"\n{len(page_silent)} silent of {len(page_rows)} pages · "
+          f"{len(helper_silent)} silent of {len(helper_rows)} helpers（helper 返回空是文档化行为）",
+          file=sys.stderr)
     # The exit code is about pages: a raw helper returning {} is documented behaviour, a page losing content and
     # saying nothing is the defect this tool exists to catch.
     bad = [row for row in rows

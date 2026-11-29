@@ -58,11 +58,22 @@ python3 <release>/tools/deploy_stamp.py --root /srv/medradar/radar --sha <commit
 ## 五、自检
 
 ```
-python3 <release>/tools/deploy_drift.py --root <release>     # 17 个 live 文件 vs 仓库
-python3 <release>/tools/deploy_stamp.py --check              # 戳记与 release 年龄
-python3 <release>/tools/store_probe.py                       # 表被弄坏时页面是否还诚实
-python3 <release>/tools/quiet_report.py --top 10             # 被吞掉的异常
+python3 <release>/tools/selfcheck.py            # 全部检查，一条命令
+python3 <release>/tools/selfcheck.py --quick    # 跳过两个慢的探针
 ```
+
+它跑的是下面这些，逐项给出 ok / FAIL / skip，失败那行旁边写着它意味着什么：
+
+| 检查 | 失败意味着 |
+| --- | --- |
+| `deploy_drift.py` | 服务器上的文件与仓库不一致，重建会丢掉这些改动 |
+| `deploy_stamp.py` | `DEPLOYED_SHA` 比 release 旧一周以上 |
+| `ops_doc.py --check` | 这份文档的生成段与来源不一致 |
+| `host_audit.py` | 有对外监听不在白名单里 |
+| `store_probe.py` | 表被弄坏时某页静默返回空，或读路径偷偷建表 |
+| `quiet_report.py` | 被吞掉的异常记录管道坏了 |
+
+工作机上没有 live 路径，那几项报 **skip 并写明原因**——不报成失败，否则报告会被学会忽略。
 
 ## 六、门禁与公开面
 

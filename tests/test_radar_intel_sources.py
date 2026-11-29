@@ -8423,6 +8423,37 @@ def test_the_host_audit_explains_every_public_listener():
     assert all(module.ALLOWED.values())
 
 
+def test_one_command_runs_every_check_and_never_reports_unknown_as_pass():
+    """Round 194: five checks, five tool names with different flags - the same "knowledge in one head" problem one
+    level up. selfcheck aggregates them, and a check that cannot run must say skip, never pass."""
+    import importlib.util as _ilu
+    from pathlib import Path as _Path
+
+    root = _Path(__file__).resolve().parents[1]
+    spec = _ilu.spec_from_file_location("selfcheck", str(root / "tools" / "selfcheck.py"))
+    module = _ilu.module_from_spec(spec)
+    assert spec.loader is not None
+    spec.loader.exec_module(module)
+
+    names = [name for name, _argv, _meaning, _slow in module.CHECKS]
+    assert names == ["deploy drift", "deploy stamp", "ops doc", "host audit",
+                     "store probe", "quiet report"]
+    # Every check carries what a failure means, so the report is readable without the source.
+    assert all(meaning for _name, _argv, meaning, _slow in module.CHECKS)
+
+    rows = module.run_all(quick=True)
+    assert len(rows) == len(module.CHECKS)
+    assert {row["status"] for row in rows} <= {"pass", "fail", "skip"}
+    # A skipped check says why rather than looking like a pass.
+    for row in rows:
+        if row["status"] == "skip":
+            assert row["detail"]
+    # On a workstation the host-only checks are skipped, not failed - a report that cries wolf gets ignored.
+    if not module.ON_HOST:
+        stamp = next(row for row in rows if row["name"] == "deploy stamp")
+        assert stamp["status"] == "skip"
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 

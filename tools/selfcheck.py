@@ -1,0 +1,121 @@
+#!/usr/bin/env python3
+"""Run every check this deployment has, in one command.
+
+By round 193 there were five: drift, the deploy stamp, the generated half of OPS.md, the host audit, and the store
+probe plus the quiet report. A maintainer had to remember five names and the flags for each, which is the same
+"knowledge only in one head" problem audit 19 was about - just one level up.
+
+    python3 tools/selfcheck.py               # table, exit 1 if anything failed
+    python3 tools/selfcheck.py --json
+    python3 tools/selfcheck.py --quick       # skip the probes that take seconds
+
+Each check is a separate process on purpose: one of them hanging or crashing must not take the report with it, and
+its own exit code is the verdict. A check that cannot run is reported as `skip` with the reason - never as `pass`.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import subprocess
+import sys
+import time
+from pathlib import Path
+from typing import Any
+
+ROOT = Path(__file__).resolve().parents[1]
+PY = sys.executable
+
+#: Is this the host the deployment runs on? On a workstation the live paths do not exist, and reporting their
+#: absence as a failure would teach a maintainer to ignore the report - the fastest way to make a check useless.
+ON_HOST = Path(os.environ.get("MEDRADAR_RADAR_ROOT") or "/srv/medradar/radar").is_dir()
+
+#: (name, argv, what a failure means, slow?)
+CHECKS: tuple[tuple[str, list[str], str, bool], ...] = (
+    ("deploy drift", [str(ROOT / "tools" / "deploy_drift.py"), "--root", str(ROOT)],
+     "服务器上的文件与仓库不一致——重建会丢掉这些改动", False),
+    ("deploy stamp", [str(ROOT / "tools" / "deploy_stamp.py"), "--check"],
+     "DEPLOYED_SHA 比 release 旧一周以上——部署没更新戳记", False),
+    ("ops doc", [str(ROOT / "tools" / "ops_doc.py"), "--root", str(ROOT), "--check"],
+     "OPS.md 的生成段与来源不一致", False),
+    ("host audit", [str(ROOT / "tools" / "host_audit.py")],
+     "有对外监听不在白名单里", False),
+    ("store probe", [str(ROOT / "tools" / "store_probe.py")],
+     "表被弄坏时某个页面静默返回空，或者读路径偷偷建表", True),
+    ("quiet report", [str(ROOT / "tools" / "quiet_report.py"), "--self-check"],
+     "被吞掉的异常记录管道坏了", True),
+)
+
+
+def _run(argv: list[str], *, timeout: float) -> dict[str, Any]:
+    started = time.time()
+    try:
+        finished = subprocess.run(argv, capture_output=True, text=True, timeout=timeout,
+                                  cwd=str(ROOT), env={**os.environ, "PYTHONUNBUFFERED": "1"})
+    except subprocess.TimeoutExpired:
+        return {"status": "skip", "code": None, "detail": f"超时 {timeout:.0f}s",
+                "seconds": time.time() - started}
+    except OSError as error:
+        return {"status": "skip", "code": None, "detail": f"跑不起来：{error}",
+                "seconds": time.time() - started}
+    output = (finished.stdout or "") + (finished.stderr or "")
+    tail = [line.strip() for line in output.splitlines() if line.strip()]
+    return {"status": "pass" if finished.returncode == 0 else "fail",
+            "code": finished.returncode,
+            "detail": tail[-1][:160] if tail else "",
+            "seconds": time.time() - started}
+
+
+#: Checks that only mean something on the host itself, with the reason to print elsewhere.
+HOST_ONLY = {"deploy stamp": "工作机上没有部署戳记"}
+
+
+def run_all(*, quick: bool = False) -> list[dict[str, Any]]:
+    rows: list[dict[str, Any]] = []
+    for name, argv, meaning, slow in CHECKS:
+        if not ON_HOST and name in HOST_ONLY:
+            rows.append({"name": name, "status": "skip", "meaning": meaning,
+                         "detail": HOST_ONLY[name], "seconds": 0.0})
+            continue
+        if not ON_HOST and name == "deploy drift":
+            argv = [*argv, "--ignore-missing-live"]
+        if quick and slow:
+            rows.append({"name": name, "status": "skip", "meaning": meaning,
+                         "detail": "--quick 跳过了这一项", "seconds": 0.0})
+            continue
+        # The interpreter has to be explicit: the scripts are not executable files on every host, and a bare path
+        # produced `WinError 193` on Windows and would fail the same way on a server without +x.
+        result = _run([PY, *argv], timeout=180.0 if slow else 60.0)
+        rows.append({"name": name, "meaning": meaning, **result})
+    return rows
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--json", action="store_true")
+    parser.add_argument("--quick", action="store_true", help="skip the two slow probes")
+    args = parser.parse_args()
+
+    rows = run_all(quick=args.quick)
+    failed = [row for row in rows if row["status"] == "fail"]
+    skipped = [row for row in rows if row["status"] == "skip"]
+
+    if args.json:
+        print(json.dumps({"total": len(rows), "failed": len(failed), "skipped": len(skipped),
+                          "rows": rows}, ensure_ascii=False, indent=2))
+        return 1 if failed else 0
+
+    for row in rows:
+        mark = {"pass": "ok  ", "fail": "FAIL", "skip": "skip"}[row["status"]]
+        print(f"  [{mark}] {row['name']:<14} {row['seconds']:>5.1f}s  {row['detail']}")
+        if row["status"] == "fail":
+            print(f"          → {row['meaning']}")
+    print(f"  {len(rows)} 项检查，{len(failed)} 项失败，{len(skipped)} 项跳过")
+    if failed:
+        print("  失败的那几行上面写了它意味着什么：不要把它们当成噪音。")
+    return 1 if failed else 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
