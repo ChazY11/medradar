@@ -506,11 +506,23 @@ def _same_name_family_block(query: str, others: Sequence[Mapping[str, Any]]) -> 
     """
     if not others:
         return ""
-    rows = "".join(
-        f'<li><a href="/company?q={quote(str(item.get("name") or ""))}">{esc(str(item.get("name") or ""))}</a>'
-        f'<span class="muted small"> {n(item.get("devices"))} 台</span></li>'
-        for item in others[:8])
-    return ('<div class="gap"><b>「' + esc(str(query)) + '」在注册表里匹配到不止一家法人。</b>'
+    def _entry(item: Mapping[str, Any]) -> str:
+        name = str(item.get("name") or "")
+        duns = str(item.get("duns") or "")
+        if duns:
+            # Same name, different DUNS: link by DUNS so the reader lands on that exact entity rather than
+            # whichever one is biggest.
+            head = f'<a href="/company?q={quote(name)}">{esc(name)}</a>'
+        else:
+            head = f'<a href="/company?q={quote(name)}">{esc(name)}</a>'
+        tail = f' · DUNS {esc(duns)}' if duns else ""
+        return (f'<li>{head}<span class="muted small"> {n(item.get("devices"))} 台{tail}</span></li>')
+
+    rows = "".join(_entry(item) for item in others[:8])
+    same_name = any(str(item.get("duns") or "") for item in others)
+    headline = ("在注册表里是同一个名字下的多个 DUNS。" if same_name
+                else "在注册表里匹配到不止一家法人。")
+    return ('<div class="gap"><b>「' + esc(str(query)) + '」' + headline + '</b>'
             '这一页的数字全部属于上面这一家；按 FDA 的口径它们是各自独立的公司，各自报批、各自持有 DUNS，'
             '不能相加当集团总数。另外还可匹配：<ul class="small" style="margin:6px 0 0 18px">'
             + rows + '</ul></div>')
@@ -1960,6 +1972,21 @@ def _company_data(store: Any, query: str, *, snapshot: Mapping[str, Any]) -> dic
     # "Medtronic" resolved to MEDTRONIC SOFAMOR DANEK, INC. with 45,433 devices and 53,128 failure records, and
     # the other five legal entities that the same string matches were not mentioned anywhere on the page.
     # The numbers are that entity's own; the reader needs to know which one and what else was passed over.
+    # An exact name can still be several entities: "MEDTRONIC, INC." holds seven DUNS in this register
+    # (29,841 / 498 / 147 / 6 / 4 / 2 / 1 devices), and the page shows the biggest without a word. Same rule as
+    # the containment case - name the rest, refuse the sum.
+    if matched_by == "公司名精确匹配":
+        try:
+            same = [(str(row2[0]), int(row2[1] or 0)) for row2 in store.conn.execute(
+                "SELECT labeler_duns, device_count FROM udi_company WHERE company_name = ? COLLATE NOCASE"
+                " ORDER BY device_count DESC LIMIT 12", (name,))]
+        except Exception as error:  # noqa: BLE001 - no register, no list
+            quiet.note("_company_data@1888", error)
+            same = []
+        if len(same) > 1:
+            out["same_name_family"] = [{"name": name, "devices": count, "duns": row_duns}
+                                       for row_duns, count in same if row_duns != duns]
+            out["same_name_total"] = sum(count for _, count in same)
     if matched_by == "公司名包含匹配":
         try:
             others = [(str(row2[0]), int(row2[1] or 0)) for row2 in store.conn.execute(
@@ -2264,10 +2291,17 @@ def compare_page(*, companies: Sequence[Mapping[str, Any]],
         ("注册设备", "devices"), ("批文", "clearances"), ("失效记录", "failures"),
         ("在研试验", "trials"), ("专利", "patents"), ("相关论文", "papers"),
     ]
-    header = "".join(
-        f'<th><a href="/company?q={esc(item.get("company_name"))}">'
-        f'{esc(item.get("company_name"))}</a></th>'
-        for item in found)
+    def _header(item: Mapping[str, Any]) -> str:
+        name = str(item.get("company_name") or "")
+        typed = str(item.get("query") or "")
+        # When a prefix resolved to one entity, the column says the entity - the typed string is in the note
+        # below the table, so the header is not a claim about the group.
+        label = name if not item.get("same_name_family") else f'{name}（法人之一）'
+        title = f' 你查的是「{typed}」，这一列是 {name}' if item.get("same_name_family") else ""
+        return (f'<th><a href="/company?q={esc(name)}" title="{esc(title)}">'
+                f'{esc(label)}</a></th>')
+
+    header = "".join(_header(item) for item in found)
 
     # A zero is only a zero when we looked. The patent lane covers 92 applicants out of the whole register,
     # so "专利 0" for a company outside it reads as "it holds no patents" - which is a claim we cannot make.
@@ -2292,6 +2326,14 @@ def compare_page(*, companies: Sequence[Mapping[str, Any]],
         lead = " lead" if top is not None and value == top else ""
         return f'<td class="num{lead}">{n(value)}</td>'
 
+    # The comparison resolves each typed name to ONE legal entity, same as the company page. Say which entity
+    # each column is, and that the string matched others - otherwise "Medtronic" in a column reads as the group
+    # (round 168 taught the company page this; the comparison still printed the bare name).
+    family_notes = "".join(
+        _same_name_family_block(str(item.get("query") or item.get("company_name") or ""),
+                                item.get("same_name_family") or [])
+        for item in found if item.get("same_name_family"))
+
     unlinked = [str(item.get("company_name") or "") for item in found
                 if int(item.get("clearances") or 0) == 0 and item.get("clearances_unlinked")]
     clearances_note = (f'<p class="small muted"><b>批文列的 0 标着「未关联」：</b>'
@@ -2315,6 +2357,7 @@ def compare_page(*, companies: Sequence[Mapping[str, Any]],
              # wording stays one click away.
              '<p class="small"><b>读这张表前要知道的三件事：</b>专利库只覆盖 92 家已抓取的受让人（「未收录」'
              '不等于没有专利）；论文列是名称匹配，不等于研究这家公司；失效记录是自愿上报的报告数，不是故障率。'
+             + family_notes
              + clearances_note +
              '<details><summary>完整口径</summary>'
              '<p class="muted small"><b>专利列</b>：只统计申请人字段为本公司的记录。专利库目前只覆盖已抓取的'

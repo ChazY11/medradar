@@ -7778,6 +7778,41 @@ def test_a_containment_match_names_the_other_legal_entities():
     assert "匹配到不止一家法人" not in company_page(data=exact)
 
 
+def test_each_comparison_column_says_which_legal_entity_it_is():
+    """Round 169: /compare?q=Medtronic,Stryker resolved "Medtronic" to one entity and printed the bare name in the
+    header - a column that reads as the group."""
+    from medradar.radar.pages import compare_page
+
+    def company(query, name, family):
+        return {"query": query, "found": True, "company_name": name, "devices": 100, "clearances": 1,
+                "failures": 0, "trials": 0, "patents": 0, "papers": 0, "product_codes": ["KTT"],
+                "specialties": [], "topics": [], "brands": [], "clearances_unlinked": False,
+                "same_name_family": family}
+
+    family = [{"name": "MEDTRONIC, INC.", "devices": 900}]
+    page = compare_page(companies=[company("Medtronic", "MEDTRONIC SOFAMOR DANEK, INC.", family),
+                                   company("Stryker", "STRYKER CORP", [])])
+    assert page.count("（法人之一）") == 1                  # only the prefix-resolved column
+    assert "匹配到不止一家法人" in page                     # and the note under the table
+    assert "MEDTRONIC, INC." in page
+
+    # Two genuinely exact names with one entity each: no labels, no note.
+    exact = compare_page(companies=[company("STRYKER CORP", "STRYKER CORP", []),
+                                    company("MEDTRONIC, INC.", "MEDTRONIC, INC.", [])])
+    assert "（法人之一）" not in exact
+    assert "匹配到不止一家法人" not in exact
+
+    # An exact name that holds several DUNS is a third case: "MEDTRONIC, INC." is seven of them in this register
+    # (29,841 / 498 / 147 / 6 / 4 / 2 / 1 devices), and the page shows the biggest silently.
+    from medradar.radar.pages import _same_name_family_block
+
+    same = _same_name_family_block("MEDTRONIC, INC.",
+                                   [{"name": "MEDTRONIC, INC.", "devices": 498, "duns": "796986144"}])
+    assert "同一个名字下的多个 DUNS" in same
+    assert "796986144" in same
+    assert "不能相加当集团总数" in same
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 
