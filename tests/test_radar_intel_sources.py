@@ -8311,6 +8311,37 @@ def test_the_inventory_reports_size_age_and_never_invents_a_zero(tmp_path, monke
     assert counts["stale"] == 1
 
 
+def test_the_ops_document_names_every_file_the_deployment_runs():
+    """Audit 19: the knowledge was in commit messages and in my memory. OPS.md is the artefact for whoever is next,
+    and this test keeps it from drifting behind the manifest that lists the live files."""
+    from pathlib import Path as _Path
+
+    root = _Path(__file__).resolve().parents[1]
+    ops = (root / "docs" / "radar" / "OPS.md").read_text(encoding="utf-8")
+    manifest = (root / "tools" / "deploy_drift.py").read_text(encoding="utf-8")
+
+    # Every unit the manifest tracks is named in the runbook.
+    # Names exactly as they are on the host. A duplicate unit spelled "medaradar-radar-tunnel" (extra a) was running
+    # beside the correct one; two cloudflared processes fought over one address file. It has been removed and the
+    # misspelling must not come back, because it is why a change to the tunnel seemed not to take effect.
+    units = ("medradar-radar-web", "medradar-radar-scheduler", "medradar-public-tunnel",
+             "medradar-radar-tunnel", "medradar-intel-pipeline", "medradar-preprint.timer")
+    for unit in units:
+        assert unit in manifest, f"{unit} missing from the manifest"
+        assert unit in ops, f"{unit} missing from OPS.md"
+    assert "medaradar-" not in manifest
+    assert "medaradar-" not in ops
+
+    # The two deploy paths, and the fact that only one writes the stamp, are stated.
+    assert "deploy_radar.sh" in ops
+    assert "deploy_stamp.py" in ops
+    assert "DEPLOYED_SHA" in ops
+
+    # The self-checks are named, so a maintainer does not have to find them.
+    for tool in ("deploy_drift.py", "deploy_stamp.py", "store_probe.py", "quiet_report.py"):
+        assert tool in ops, tool
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 

@@ -281,6 +281,18 @@ else
   mark "deploy drift" warn "$DRIFT — 服务器上的文件与仓库不一致"
 fi
 
+# The stamp is the only file that answers "which commit is running". It is written by deploy_radar.sh, and a manual
+# copy-and-restart (which is how most rounds deploy) skips it: measured 2026-11-29 it said ecb10da while 37 commits
+# had shipped. This step makes a skipped stamp visible the next night instead of when someone reads the file.
+echo "[$(date -Is)] deploy stamp"
+if "$PY" "$REL/tools/deploy_stamp.py" --root /srv/medradar/radar --check > $WORK/step_stamp.log 2>&1; then
+  tail -2 $WORK/step_stamp.log
+  mark "deploy stamp" ok "$(grep -oE 'DEPLOYED_SHA: [0-9a-f]{7,}' $WORK/step_stamp.log | head -1)"
+else
+  tail -3 $WORK/step_stamp.log
+  mark "deploy stamp" warn "戳记比 release 旧一周以上——部署没更新 DEPLOYED_SHA"
+fi
+
 echo "[$(date -Is)] code leaders"
 "$PY" "$REL/tools/code_leaders.py" --reference "${MEDRADAR_REFERENCE_DB:-/srv/medradar/reference_slim.db}" > $WORK/step_leaders.log 2>&1 || true
 tail -2 $WORK/step_leaders.log
