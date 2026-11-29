@@ -281,6 +281,18 @@ else
   mark "deploy drift" warn "$DRIFT — 服务器上的文件与仓库不一致"
 fi
 
+# The runbook's machine-known half (units, nightly steps, data paths) is generated from the sources of truth. If it
+# is stale, the document describes a deployment that no longer exists - which is what happened to the previous
+# runbook for 37 commits.
+echo "[$(date -Is)] ops doc"
+if "$PY" "$REL/tools/ops_doc.py" --root "$REL" --check > $WORK/step_opsdoc.log 2>&1; then
+  tail -1 $WORK/step_opsdoc.log
+  mark "ops doc" ok "生成段与来源一致"
+else
+  tail -2 $WORK/step_opsdoc.log
+  mark "ops doc" warn "OPS.md 生成段过期——跑 tools/ops_doc.py --write"
+fi
+
 # The stamp is the only file that answers "which commit is running". It is written by deploy_radar.sh, and a manual
 # copy-and-restart (which is how most rounds deploy) skips it: measured 2026-11-29 it said ecb10da while 37 commits
 # had shipped. This step makes a skipped stamp visible the next night instead of when someone reads the file.

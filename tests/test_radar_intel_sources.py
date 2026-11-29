@@ -8320,6 +8320,21 @@ def test_the_ops_document_names_every_file_the_deployment_runs():
     ops = (root / "docs" / "radar" / "OPS.md").read_text(encoding="utf-8")
     manifest = (root / "tools" / "deploy_drift.py").read_text(encoding="utf-8")
 
+    # The machine-known half is generated, so it cannot drift: this test regenerates it and compares.
+    import importlib.util as _ilu
+
+    spec = _ilu.spec_from_file_location("ops_doc", str(root / "tools" / "ops_doc.py"))
+    module = _ilu.module_from_spec(spec)
+    assert spec.loader is not None
+    spec.loader.exec_module(module)
+    block = module.render(root)
+    assert module.START in ops and module.END in ops
+    generated = ops.split(module.START)[1].split(module.END)[0]
+    assert generated.split() == block.split(module.START)[1].split(module.END)[0].split(), \
+        "OPS.md 的生成段与来源不一致——运行 python3 tools/ops_doc.py --write"
+    # And the prose that cannot be generated is still there.
+    assert "挂了" in ops and "502" in ops
+
     # Every unit the manifest tracks is named in the runbook.
     # Names exactly as they are on the host. A duplicate unit spelled "medaradar-radar-tunnel" (extra a) was running
     # beside the correct one; two cloudflared processes fought over one address file. It has been removed and the

@@ -19,17 +19,16 @@
 /srv/medradar/data/radar/                             快照、缓存、隧道地址、quiet 日志
 ```
 
-## 二、单元（7 个在跑 + 3 个定时）
+## 二、单元与它们的故障后果
 
-| 单元 | 作用 | 挂掉会怎样 |
-| --- | --- | --- |
-| `medradar-radar-web` | 127.0.0.1:8791 | 站点 502 |
-| `medradar-radar-scheduler` | 站点内部调度 | 页面仍可读，实时块停更 |
-| `medradar-public-tunnel` | localhost.run 出站 ssh → 中国境内可达地址 | 公网入口消失（本地仍可访问） |
-| `medradar-radar-tunnel` | Cloudflare quick tunnel → 海外可达地址 | 只丢海外入口 |
-| `medradar-intel-pipeline` | 抓取 → OCR → MAUDE 扫描 | 语料与失效索引停更 |
-| `medradar-preprint.timer` | 每天 04:20 夜间任务 | 所有物化表停在旧值 |
-| `medradar-radar-backup.timer` | 每日台账备份 | 只影响可回溯性 |
+**清单见文末的生成段**（`tools/ops_doc.py` 从部署清单、夜间脚本与 `data_inventory` 读出）。这里只写清单读不出来的东西：哪一个挂了，用户会看到什么。
+
+- **站点挂了**，`/` 直接 502。这是唯一一个立刻所有人都知道的故障。
+- **两个隧道各自独立**：localhost.run 掉了只丢中国境内的入口，Cloudflare 掉了只丢海外的入口；本机 127.0.0.1:8791
+  仍然可访问。地址会周期性轮换，旧地址回 502 不代表站点挂了。
+- **调度器挂了**，页面照常读得到，但"实时"块停更——这是最容易不被发现的一个，因为看起来一切正常。
+- **夜间任务挂了**，所有物化表停在旧值：`/sources` 的「数据库存」会显示哪份数据 48 小时没动过。
+- **intel pipeline 挂了**，语料与失效索引停更，同样是慢性的、只在 `/sources` 上看得见。
 
 ## 三、部署（两条路，只有一条会写戳记）
 
@@ -77,3 +76,72 @@ python3 <release>/tools/quiet_report.py --top 10             # 被吞掉的异�
 - `DEPLOYED_SHA` 只在走 `deploy_radar.sh` 时自动更新（见第三节）。
 - `/sources` 上物化计数最多旧一天；任何与实时计数矛盾之处，以实时为准（审计十八）。
 - 隧道地址会周期性轮换；旧的会回 502，那不是站点挂了。
+
+<!-- GENERATED:START -->
+
+### 单元与命令（由 tools/ops_doc.py 从部署清单生成）
+
+| 单元 | 作用 | 仓库副本 |
+| --- | --- | --- |
+| `medradar-radar-web.service` | — | `deploy/systemd/medradar-radar-web.service` |
+| `medradar-radar-scheduler.service` | — | `deploy/systemd/medradar-radar-scheduler.service` |
+| `medradar-public-tunnel.service` | — | `deploy/systemd/medradar-public-tunnel.service` |
+| `medradar-preprint.service` | 每天 04:20 跑的夜间任务本体 | `deploy/systemd/medradar-preprint.service` |
+| `medradar-preprint.timer` | 夜间任务的定时器 | `deploy/systemd/medradar-preprint.timer` |
+| `medradar-radar-tunnel.service` | — | `deploy/systemd/medradar-radar-tunnel.service` |
+| `medradar-intel-pipeline.service` | — | `deploy/systemd/medradar-intel-pipeline.service` |
+
+### 服务器上的脚本（同一份清单）
+
+| 路径 | 仓库副本 |
+| --- | --- |
+| `/etc/systemd/system/medradar-radar-web.service.d/cwd.conf` | `deploy/systemd/medradar-radar-web.service.d/cwd.conf` |
+| `/etc/systemd/system/medradar-radar-web.service.d/intel.conf` | `deploy/systemd/medradar-radar-web.service.d/intel.conf` |
+| `/etc/systemd/system/medradar-radar-web.service.d/quiet.conf` | `deploy/systemd/medradar-radar-web.service.d/quiet.conf` |
+| `/srv/medradar/intel/preprint_nightly.sh` | `deploy/preprint_nightly.sh` |
+| `/srv/medradar/intel/public_tunnel.sh` | `deploy/scripts/public_tunnel.sh` |
+| `/srv/medradar/intel/cloudflared_tunnel.sh` | `deploy/scripts/cloudflared_tunnel.sh` |
+| `/srv/medradar/intel/pipeline.py` | `deploy/intel/pipeline.py` |
+| `/srv/medradar/intel/fill_papers.sh` | `deploy/intel/fill_papers.sh` |
+| `/srv/medradar/intel/fill_patents.sh` | `deploy/intel/fill_patents.sh` |
+| `/srv/medradar/intel/harvest_papers.sh` | `deploy/intel/harvest_papers.sh` |
+
+### 夜间任务的步骤（从脚本里的 mark 调用读出）
+
+1. `preprints`
+2. `papers:index`
+3. `map`
+4. `counts`
+5. `specialty stats`
+6. `store probe`
+7. `query audit`
+8. `failure sweep`
+9. `radar run`
+10. `paper index`
+11. `field links`
+12. `field trends`
+13. `rising terms`
+14. `code leaders`
+15. `done`
+
+### 每份数据的用途（从 data_inventory 读出）
+
+| 数据 | 回答什么 |
+| --- | --- |
+| 设备注册表与全部关联表 | UDI 设备、批文关联、MAUDE 索引、专利、试验 |
+| 510(k) 批文语料 | 已归档的批文正文，逐份可查 |
+| 论文全文语料 | 已归档全文与每篇的边车文件 |
+| 科技地图快照 | 公司与主题的关系，页面直接读它 |
+| 无正文记录缓存 | 知道存在但拿不到正文的那批，一天重扫一次 |
+| 公网地址记录 | 当前地址与变更历史 |
+
+### 自检工具
+
+- `tools/deploy_drift.py`
+- `tools/deploy_stamp.py`
+- `tools/store_probe.py`
+- `tools/quiet_report.py`
+- `tools/live_breakage.py`
+- `tools/rising_terms.py`
+
+<!-- GENERATED:END -->
