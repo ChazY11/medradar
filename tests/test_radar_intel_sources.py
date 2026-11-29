@@ -7813,6 +7813,38 @@ def test_each_comparison_column_says_which_legal_entity_it_is():
     assert "不能相加当集团总数" in same
 
 
+def test_a_failure_count_says_how_much_of_the_register_it_covers():
+    """Audit 17's finding: the failure index holds 838 of 5,181 product codes (16.2%), and every failure number on
+    the site is a count inside that window. MEDTRONIC* alone has 403 codes of which 188 were swept - so the
+    company page's 53,128 was a subset presented as the whole."""
+    import sqlite3
+
+    from medradar.radar.failure_index import coverage
+    from medradar.radar.pages import _maude_coverage_note
+
+    class Store:
+        def __init__(self, conn):
+            self.conn = conn
+
+    conn = sqlite3.connect(":memory:")
+    conn.execute("CREATE TABLE maude_failure_index (product_code TEXT)")
+    conn.execute("CREATE TABLE product_code_class (product_code TEXT)")
+    conn.executemany("INSERT INTO maude_failure_index VALUES (?)", [("A",), ("A",), ("B",)])
+    conn.executemany("INSERT INTO product_code_class VALUES (?)", [("A",), ("B",), ("C",), ("D",)])
+    state = coverage(Store(conn))
+    assert state == {"swept": 2, "total": 4, "share": 50.0, "error": ""}
+
+    line = _maude_coverage_note(state)
+    assert "2 / 4" in line and "50%" in line
+    assert "不代表没有人上报" in line
+
+    # Three other states stay distinct: unknown denominator, empty index, unreadable index.
+    assert "比例未知" in _maude_coverage_note({"swept": 838, "total": None, "share": None})
+    assert "还是空的" in _maude_coverage_note({"swept": 0, "total": 5181, "share": 0.0})
+    assert "读不出来" in _maude_coverage_note({"error": "no such table: maude_failure_index"})
+    assert _maude_coverage_note({}) == ""
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 

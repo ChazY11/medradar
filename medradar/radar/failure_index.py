@@ -276,6 +276,28 @@ def failures_for_brand(reference, brand: str, *,
             "method": "brand_exact", "weaker_than_model": True}
 
 
+def coverage(reference) -> dict[str, Any]:
+    """How much of the register the failure index actually covers, as two numbers and a share.
+
+    Measured 2026-11-29: 838 of 5,181 product codes have been swept (16.2%). Every failure count on the site is a
+    count inside that window, so a page that prints one without this is presenting a subset as the whole - the
+    defect class audit 17 was asked to find.
+    """
+    try:
+        swept = int(reference.conn.execute(
+            "SELECT COUNT(DISTINCT product_code) FROM maude_failure_index").fetchone()[0] or 0)
+    except Exception as error:  # noqa: BLE001 - the reason travels
+        return {"swept": None, "total": None, "share": None,
+                "error": str(error) or type(error).__name__}
+    try:
+        total = int(reference.conn.execute(
+            "SELECT COUNT(DISTINCT product_code) FROM product_code_class").fetchone()[0] or 0)
+    except Exception:  # noqa: BLE001 - without the denominator the share is unknown, the count is not
+        total = 0
+    share = (100.0 * swept / total) if total else None
+    return {"swept": swept, "total": total or None, "share": share, "error": ""}
+
+
 def index_summary(reference) -> dict[str, Any]:
     ensure_schema(reference)
 

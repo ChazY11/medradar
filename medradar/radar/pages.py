@@ -497,6 +497,53 @@ def _area_line(timeline: Any) -> str:
             f'<ul class="small" style="margin:4px 0 0 18px">{"".join(parts)}</ul>')
 
 
+def _maude_coverage_note(state: Mapping[str, Any]) -> str:
+    """The same sentence, from data the company lookup already read."""
+    if not state:
+        return ""
+    if state.get("error"):
+        return ('<p class="small muted">失效索引的覆盖范围读不出来（'
+                f'{esc(str(state.get("error"))[:60])}），下面的失效数字可能只是部分。</p>')
+    swept, total, share = state.get("swept"), state.get("total"), state.get("share")
+    if not swept:
+        return '<p class="small muted">失效索引还是空的——这里没有失效数字，不是这些设备没有上报。</p>'
+    if not total:
+        return (f'<p class="small muted">失效记录来自已扫过的 {n(swept)} 个产品码；'
+                '分类表里的总码数读不出来，所以覆盖比例未知。</p>')
+    return (f'<p class="small muted"><b>失效记录只覆盖已扫过的 {n(swept)} / {n(total)} 个产品码'
+            f'（{share:.0f}%）。</b>没扫到的码下没有记录，不代表没有人上报。</p>')
+
+
+def _maude_coverage_line(store: Any) -> str:
+    """How much of the register the failure counts cover, in one sentence.
+
+    Every failure number on the site is a count inside the swept window. Measured 2026-11-29: 838 of 5,181 product
+    codes (16.2%). Printing the number without this presents a subset as the whole.
+    """
+    if store is None:
+        return ""
+    try:
+        from .failure_index import coverage
+
+        state = coverage(store)
+    except Exception as error:  # noqa: BLE001 - no sentence is better than a wrong one
+        quiet.note("_maude_coverage_line@1", error)
+        return ""
+    if state.get("error"):
+        return ('<p class="small muted">失效索引的覆盖范围读不出来（'
+                f'{esc(str(state.get("error"))[:60])}），下面的失效数字可能只是部分。</p>')
+    swept, total, share = state.get("swept"), state.get("total"), state.get("share")
+    if not swept:
+        return ('<p class="small muted">失效索引还是空的——所以这里没有失效数字，'
+                '不是这些设备没有上报。</p>')
+    if not total:
+        return (f'<p class="small muted">失效记录来自已扫过的 {n(swept)} 个产品码；'
+                '分类表里的总码数读不出来，所以覆盖比例未知。</p>')
+    return (f'<p class="small muted"><b>失效记录只覆盖已扫过的 {n(swept)} / {n(total)} 个产品码'
+            f'（{share:.0f}%）。</b>没扫到的码下没有记录，不代表没有人上报——'
+            'MAUDE 是自愿上报，我们的索引按报告文件逐个产品码扫。</p>')
+
+
 def _same_name_family_block(query: str, others: Sequence[Mapping[str, Any]]) -> str:
     """The other legal entities the same string matches, when the page resolved to one of them.
 
@@ -900,6 +947,7 @@ def device_dossier(timeline: Any, *, query: str, store: Any = None,
 
 <h2>2 · 现场失效</h2>
 <p class="muted small">来源：MAUDE 失效记录。匹配强度决定这条数字有多可信。</p>
+{_maude_coverage_line(store)}
 {failure_html}
 
 <h2>3 · 在研试验</h2>
@@ -1915,6 +1963,7 @@ def company_page(*, data: Mapping[str, Any], suggestions: Sequence[str] = ()) ->
 <p class="muted small">来自科技地图：每个方向一条，点进去看具体出处。</p>
 {topic_html}
 
+{_maude_coverage_note(data.get("maude_coverage") or {})}
 {brand_failures_block}
 {years_block}
 <h2>2b · 它在哪些技术领域注册了产品</h2>
@@ -2019,6 +2068,12 @@ def _company_data(store: Any, query: str, *, snapshot: Mapping[str, Any]) -> dic
     # We hold no independent 510(k) applicant index to check that against, so the distinction cannot be
     # resolved - only stated. Measured on AMERICAN BREAST CARE, L.P.: 40 registered devices, 0 linked.
     out["clearances_unlinked"] = (out["clearances"] == 0)
+    try:
+        from .failure_index import coverage as _coverage
+
+        out["maude_coverage"] = _coverage(store)
+    except Exception as error:  # noqa: BLE001 - no sentence is better than a wrong one
+        quiet.note("_company_data@1898", error)
     # Registered devices by year. Solid attribution (labeler DUNS) and large numbers, unlike papers,
     # which we can only tie to a company by brand-name mention. Measured on Medtronic: 45,433 devices
     # across 2019-2026 with a 7,554 peak in 2022 - a shape worth showing and worth bounding.
