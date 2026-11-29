@@ -2941,6 +2941,10 @@ def paper_page(*, record: Mapping[str, Any] | None, terms: Sequence[Mapping[str,
     body = f"""
 <p class="small muted"><a href="/">← 重新查询</a></p>
 <h1>{esc(record.get("title") or paper_id)}</h1>
+<p class="small muted">导出：<a href="/download?kind=paper&format=md&q={esc(paper_id)}">Markdown</a>
+ · <a href="/download?kind=paper&format=csv&q={esc(paper_id)}">CSV</a>
+ · <a href="/download?kind=paper&format=json&q={esc(paper_id)}">JSON</a>
+ —— 词表与品牌线索都在里面，带出处和边界说明。</p>
 <p class="lede">{esc(paper_id)}{date_note}</p>
 
 <h2>这篇论文被索引到的词</h2>
@@ -4235,7 +4239,7 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
     def download(q: str = Query("", max_length=240),
                  name: str = Query("", max_length=120),
                  kind: str = Query("device",
-                          pattern="^(device|compare|areas|area|area_failures|company|papers|recent|map)$"),
+                          pattern="^(device|compare|areas|area|area_failures|company|papers|recent|map|paper)$"),
                  format: str = Query("md", pattern="^(md|csv|json)$"),
                  sort: str = Query("devices",
                           pattern="^(devices|papers|pending|companies|recent|trend)$")) -> Any:
@@ -4266,6 +4270,38 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
                                        body=gap_note("device_not_in_udi_register"),
                                        active="device"), status_code=503)
         try:
+            if kind == "paper":
+                # The paper page's own data path, so the file cannot say more than the page does.
+                from .papers_index import brands_for_terms, distinctive_terms, paper_record, paper_terms
+
+                if not q:
+                    return HTMLResponse(layout(title="缺少论文编号 · MedRadar",
+                                               body=gap_note("no_data"), active="device"),
+                                        status_code=400)
+                record = paper_record(store, q)
+                if record is None:
+                    return HTMLResponse(layout(
+                        title="没有这篇论文 · MedRadar",
+                        body=gap_note("paper_not_in_index"), active="device"), status_code=404)
+                try:
+                    raw_terms = paper_terms(store, q, limit=120)
+                except Exception as error:  # noqa: BLE001 - the reason travels in the file
+                    quiet.note("download@3978", error)
+                    raw_terms = []
+                kept, _generic = distinctive_terms(store, [t["term"] for t in raw_terms])
+                try:
+                    brands = brands_for_terms(store, kept, limit=30)
+                except Exception as error:  # noqa: BLE001
+                    quiet.note("download@3984", error)
+                    brands = []
+                body_text = export_mod.paper_any(record, raw_terms, brands, q, format)
+                return Response(
+                    content=body_text.encode("utf-8"),
+                    media_type={"md": "text/markdown; charset=utf-8",
+                                "csv": "text/csv; charset=utf-8",
+                                "json": "application/json; charset=utf-8"}.get(format, "text/plain"),
+                    headers={"Content-Disposition":
+                             f'attachment; filename="medradar-paper-{q}.{format}"'})
             if kind == "map":
                 from .watermark import utc_today
                 # The map reads a snapshot, not tables: same file the page uses, so the export cannot disagree

@@ -1217,3 +1217,85 @@ def map_any(payload: Mapping[str, Any], fmt: str) -> str:
     return {"md": map_markdown, "json": map_json, "csv": map_csv}.get(
         fmt, map_markdown)(payload)
 
+def paper_markdown(record: Mapping[str, Any], terms: Sequence[Mapping[str, Any]],
+                   brands: Sequence[Mapping[str, Any]], paper_id: str) -> str:
+    """One paper, its index terms, and the brands that share a rare one.
+
+    The page's narrow claim travels: a shared rare word is a lead to check, not evidence that the paper studies
+    that product. Dropping that sentence from the export would make the file look like a finding.
+    """
+    lines = [f"# {record.get('title') or paper_id}", "",
+             f"> 导出于 {_stamp()}。{SOURCE_LINE}", ""]
+    for label, key in (("编号", "paper_id"), ("期刊", "journal"), ("发表日期", "published_at")):
+        value = record.get(key) or ("—" if key != "paper_id" else paper_id)
+        lines.append(f"- **{label}**：{value}")
+    if record.get("doi"):
+        lines.append(f"- **DOI**：{record.get('doi')}")
+    lines.append("")
+    lines += ["## 这篇论文被索引到的词", ""]
+    if terms:
+        lines.append("只索引了注册表里出现过的名称，所以这张词表本身就是「这篇论文提到了哪些已知产品名」。")
+        lines.append("")
+        lines += ["| 词 | 命中次数 |", "| --- | ---: |"]
+        for item in terms:
+            term = str(item.get("term") or "").replace("|", "\\|")
+            lines.append(f"| {term} | {int(item.get('hits') or 0)} |")
+    else:
+        lines.append("> 没有索引词。")
+    lines += ["", "## 这些词指向哪些已注册产品", ""]
+    if brands:
+        lines.append("> 这是**可以核对的线索**，不是「这篇论文研究了这台设备」的证据：")
+        lines.append("> 索引只能说明注册品牌名与论文用词有重合。")
+        lines.append("")
+        lines += ["| 品牌 | 共享的稀有词 | 共享词数 |", "| --- | --- | ---: |"]
+        for item in brands:
+            name = str(item.get("brand_name") or "").replace("|", "\\|")
+            shared = "、".join(str(t) for t in (item.get("shared_terms") or []))
+            lines.append(f"| {name} | {shared} | {int(item.get('shared') or 0)} |")
+    else:
+        lines.append("> 没有品牌名与这些罕见的索引词重合。这不等于论文与产品无关，"
+                     "只说明注册名与论文用词没有共同的稀有词。")
+    return "\n".join(lines)
+
+
+def paper_json(record: Mapping[str, Any], terms: Sequence[Mapping[str, Any]],
+               brands: Sequence[Mapping[str, Any]], paper_id: str) -> str:
+    return _json_payload(
+        "paper",
+        paper={"paper_id": record.get("paper_id") or paper_id,
+               "title": record.get("title"), "journal": record.get("journal"),
+               "published_at": record.get("published_at"), "doi": record.get("doi")},
+        terms=[{"term": item.get("term"), "hits": int(item.get("hits") or 0)} for item in terms],
+        brands=[{"brand_name": item.get("brand_name"),
+                 "shared_terms": list(item.get("shared_terms") or []),
+                 "shared": int(item.get("shared") or 0)} for item in brands],
+        bounds=["terms 是论文被索引到的词，只含注册表里出现过的名称。",
+                "brands 是名称重合的线索，不是「论文研究了这台设备」的证据；"
+                "只有共享罕见词（不超过 5 个品牌持有）才算一条线索。"])
+
+
+def paper_csv(terms: Sequence[Mapping[str, Any]], brands: Sequence[Mapping[str, Any]],
+              paper_id: str) -> str:
+    import csv
+    import io
+
+    buffer = io.StringIO()
+    writer = csv.writer(buffer)
+    writer.writerow(["paper_id", "kind", "name", "detail", "count"])
+    for item in terms:
+        writer.writerow([paper_id, "term", item.get("term"), "", int(item.get("hits") or 0)])
+    for item in brands:
+        writer.writerow([paper_id, "brand", item.get("brand_name"),
+                         "、".join(str(t) for t in (item.get("shared_terms") or [])),
+                         int(item.get("shared") or 0)])
+    return buffer.getvalue()
+
+
+def paper_any(record: Mapping[str, Any], terms: Sequence[Mapping[str, Any]],
+              brands: Sequence[Mapping[str, Any]], paper_id: str, fmt: str) -> str:
+    if fmt == "json":
+        return paper_json(record, terms, brands, paper_id)
+    if fmt == "csv":
+        return paper_csv(terms, brands, paper_id)
+    return paper_markdown(record, terms, brands, paper_id)
+

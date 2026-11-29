@@ -7939,6 +7939,40 @@ def test_the_technology_map_exports_in_three_formats_with_its_confirmation_level
     assert '"bounds"' in payload_json
 
 
+def test_the_paper_page_exports_its_leads_without_promoting_them():
+    """Round 175: an engineer holding a paper could not send it anywhere. The export keeps the page's narrow
+    claim - a shared rare word is a lead, not evidence."""
+    import json as _json
+
+    from medradar.radar.export import paper_csv, paper_json, paper_markdown
+
+    record = {"paper_id": "PMC1", "title": "T", "journal": "J",
+              "published_at": "2026-11-01", "doi": "10.1/x"}
+    terms = [{"term": "abutment", "hits": 25}]
+    brands = [{"brand_name": "Angled MU abutment", "shared_terms": ["abutment"], "shared": 1}]
+
+    markdown = paper_markdown(record, terms, brands, "PMC1")
+    assert "# T" in markdown
+    assert "| abutment | 25 |" in markdown
+    assert "可以核对的线索" in markdown
+    assert "不是「这篇论文研究了这台设备」" in markdown
+
+    payload = _json.loads(paper_json(record, terms, brands, "PMC1"))
+    assert payload["paper"]["paper_id"] == "PMC1"
+    assert payload["terms"][0]["hits"] == 25
+    assert payload["brands"][0]["shared_terms"] == ["abutment"]
+    assert any("线索" in line for line in payload["bounds"])
+
+    rows = paper_csv(terms, brands, "PMC1").splitlines()
+    assert rows[0] == "paper_id,kind,name,detail,count"
+    assert any(row.startswith("PMC1,term,abutment") for row in rows)
+    assert any(row.startswith("PMC1,brand,Angled MU abutment") for row in rows)
+
+    # No brands found must say so rather than leave the section out.
+    bare = paper_markdown(record, terms, [], "PMC1")
+    assert "没有品牌名与这些罕见的索引词重合" in bare
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 
