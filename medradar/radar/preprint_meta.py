@@ -63,3 +63,53 @@ def scan(corpus_dir: str | Path | None, *, limit: int = 0) -> dict[str, Any]:
     # page was wired it pointed at the 510(k) corpus and printed "0 条" about a directory that holds no papers.
     return {"available": True, "total": total, "by_status": by_status, "rows": rows,
             "corpus": str(root), "shown": len(rows), "scanned": scanned}
+
+
+#: Where the full scan is cached. One file, shared by the page and the export, so a 6-second scan can never run
+#: twice for the same answer.
+CACHE_NAME = "bodyless.json"
+
+#: The corpus only changes when the nightly runs, so a day is the right window.
+CACHE_TTL_SECONDS = 86400.0
+
+
+def payload(*, radar_dir: str | Path | None = None, papers_dir: str | Path | None = None,
+            use_cache: bool = True) -> dict[str, Any]:
+    """The full bodyless scan, cached in one file and shared by every caller.
+
+    Measured 2026-11-29: scanning 11,399 sidecars takes 5.98 s, and the export paid it on every request while the
+    page paid it on the first hit after a restart. The cache stores the **unlimited** scan once; the page slices
+    it and the export takes it whole, so neither can disagree about the total.
+    """
+    import json as _json
+    import os as _os
+    import time as _time
+    from pathlib import Path as _Path
+
+    root = _Path(radar_dir or _os.environ.get("MEDRADAR_RADAR_DIR") or "/srv/medradar/data/radar")
+    cache = root / CACHE_NAME
+    if use_cache and cache.is_file():
+        try:
+            cached = _json.loads(cache.read_text(encoding="utf-8"))
+            if (_time.time() - float(cached.get("scanned_at") or 0)) < CACHE_TTL_SECONDS:
+                return cached
+        except Exception:  # noqa: BLE001 - a broken cache means scanning again, never a failed page
+            pass
+    fresh = scan(papers_dir or _os.environ.get("MEDRADAR_PAPERS") or "/srv/medradar/intel/papers", limit=0)
+    fresh["scanned_at"] = _time.time()
+    if use_cache:
+        try:
+            cache.parent.mkdir(parents=True, exist_ok=True)
+            cache.write_text(_json.dumps(fresh, ensure_ascii=False), encoding="utf-8")
+        except Exception:  # noqa: BLE001 - an unwritable cache directory is not a failed answer
+            pass
+    return fresh
+
+
+def slice_rows(full: dict[str, Any], limit: int) -> dict[str, Any]:
+    """The same payload with `rows` cut to `limit`, keeping the total honest."""
+    rows = list(full.get("rows") or [])
+    if limit and limit < len(rows):
+        return dict(full, rows=rows[:limit], shown=limit)
+    return dict(full, shown=len(rows))
+

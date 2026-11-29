@@ -4046,38 +4046,13 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
         """The bodyless records, listed. One page, one question: what do we know and cannot read?"""
 
         def render() -> str:
-            from .preprint_meta import scan
+            from .preprint_meta import payload as bodyless_payload, slice_rows
 
-            # The papers corpus, not MEDRADAR_CORPUS_DIR (which points at the 510(k) documents). The nightly
-            # writes here under MEDRADAR_PAPERS; the literal is the deployment default.
-            #
-            # Scanning 11,399 sidecars took 5.98 s on the production store (measured 2026-11-29), which is too
-            # long for a first hit after a restart. The result is written through to a file and reused for a
-            # day; the corpus only changes when the nightly runs.
-            import time as _time
-            from pathlib import Path as _Path
-
-            cache = _Path(os.environ.get("MEDRADAR_RADAR_DIR") or "/srv/medradar/data/radar") / "bodyless.json"
-            fresh = False
-            payload: dict[str, Any] = {}
-            if cache.is_file():
-                try:
-                    payload = json.loads(cache.read_text(encoding="utf-8"))
-                    fresh = (_time.time() - float(payload.get("scanned_at") or 0)) < 86400
-                except Exception as error:  # noqa: BLE001 - a broken cache means scanning again
-                    quiet.note("render@3754", error)
-                    fresh = False
-            if not fresh:
-                payload = scan(os.environ.get("MEDRADAR_PAPERS") or "/srv/medradar/intel/papers",
-                               limit=max(limit, 200))
-                payload["scanned_at"] = _time.time()
-                try:
-                    cache.write_text(json.dumps(payload, ensure_ascii=False), encoding="utf-8")
-                except Exception as error:  # noqa: BLE001 - the page still renders
-                    quiet.note("render@3762", error)
-                    pass
-            if limit < len(payload.get("rows") or []):
-                payload = dict(payload, rows=list(payload["rows"])[:limit], shown=limit)
+            # One scan, cached in one file, shared with /download?kind=preprints: scanning 11,399 sidecars takes
+            # 5.98 s (measured 2026-11-29), and the export used to pay it on every request while the page paid
+            # it once. See preprint_meta.payload - the cache stores the unlimited scan and the page slices it.
+            full = bodyless_payload()
+            payload = slice_rows(full, limit)
             return _bodyless_page(payload)
 
         return HTMLResponse(cached(f"preprints:{limit}", PAGE_TTL, render))
@@ -4278,12 +4253,12 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
                 from .watermark import utc_today
                 # Scanned without a cap: an export that listed only the page's first 20 would be a fragment
                 # labelled as the set.
-                from .preprint_meta import scan as scan_bodyless
+                from .preprint_meta import payload as bodyless_payload
 
-                # Same default the page uses: the environment variable is not set in this deployment, and an
-                # empty string here made the export report 0 of 285 (found by exporting, not by reading).
-                papers_dir = os.environ.get("MEDRADAR_PAPERS") or "/srv/medradar/intel/papers"
-                payload = scan_bodyless(papers_dir, limit=0)
+                # The shared cache: one 6-second scan a day, not one per export (and not a second one behind the
+                # page's). `payload` also carries the deployment default for the corpus directory, which an
+                # empty MEDRADAR_PAPERS silently broke in round 176.
+                payload = bodyless_payload()
                 body_text = export_mod.preprints_any(payload, format)
                 return Response(
                     content=body_text.encode("utf-8"),

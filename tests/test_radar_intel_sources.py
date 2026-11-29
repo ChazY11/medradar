@@ -8006,6 +8006,41 @@ def test_the_bodyless_list_exports_everything_not_just_the_page():
     assert "不是没有这样的记录" in missing
 
 
+def test_the_bodyless_scan_is_cached_once_and_shared(tmp_path):
+    """Round 177: the export paid a 6-second scan on every request. One file, one scan, and the page slices the
+    same payload so the two cannot disagree about the total."""
+    from medradar.radar.preprint_meta import CACHE_NAME, payload, slice_rows
+
+    corpus = tmp_path / "papers"
+    corpus.mkdir()
+    # The corpus names its sidecars paper_<id>.json; anything else is not a record.
+    (corpus / "paper_P1.json").write_text('{"status": "failed", "paper_id": "P1"}', encoding="utf-8")
+    radar = tmp_path / "radar"
+    radar.mkdir()
+
+    first = payload(radar_dir=radar, papers_dir=corpus)
+    assert first["total"] >= 1
+    assert (radar / CACHE_NAME).is_file()
+
+    # Second call comes from the file: break the corpus and the answer does not change.
+    for path in corpus.iterdir():
+        path.unlink()
+    second = payload(radar_dir=radar, papers_dir=corpus)
+    assert second["total"] == first["total"]
+
+    # A page slice keeps the total honest.
+    sliced = slice_rows({"rows": [{"id": 1}, {"id": 2}, {"id": 3}], "total": 3}, 2)
+    assert len(sliced["rows"]) == 2 and sliced["shown"] == 2 and sliced["total"] == 3
+
+    # A stale cache is re-scanned rather than trusted forever.
+    import json
+    cached = json.loads((radar / CACHE_NAME).read_text(encoding="utf-8"))
+    cached["scanned_at"] = 0
+    (radar / CACHE_NAME).write_text(json.dumps(cached), encoding="utf-8")
+    (corpus / "paper_P2.json").write_text('{"status": "failed", "paper_id": "P2"}', encoding="utf-8")
+    assert payload(radar_dir=radar, papers_dir=corpus)["total"] == 1
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 
