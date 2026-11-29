@@ -8357,6 +8357,42 @@ def test_the_ops_document_names_every_file_the_deployment_runs():
         assert tool in ops, tool
 
 
+def test_the_page_reports_which_build_is_running_without_ssh(tmp_path, monkeypatch):
+    """Round 192: DEPLOYED_SHA answered "which commit" only for someone with a shell."""
+    import json
+    import os
+    import time as _time
+
+    from medradar.radar.build_info import footer_text, read
+
+    root = tmp_path / "radar"
+    (root / "app").mkdir(parents=True)
+    (root / "DEPLOYED_SHA").write_text("deadbeefcafe1234\n", encoding="utf-8")
+    state_dir = tmp_path / "data"
+    state_dir.mkdir()
+    monkeypatch.setenv("MEDRADAR_RADAR_DIR", str(state_dir))
+
+    unknown = read(root=root, now=_time.time())
+    assert unknown["short"] == "deadbee"
+    assert unknown["drift"] is None                     # no check recorded yet: unknown, not "clean"
+    assert "版本 deadbee" in footer_text(unknown)
+
+    (state_dir / "deploy_state.json").write_text(
+        json.dumps({"drift": 0, "checked_at": "2026-11-29T08:00:00Z"}), encoding="utf-8")
+    clean = read(root=root, now=_time.time())
+    assert clean["drift"] == 0 and "差异" not in footer_text(clean)
+
+    (state_dir / "deploy_state.json").write_text(
+        json.dumps({"drift": 3, "checked_at": "2026-11-29T08:00:00Z"}), encoding="utf-8")
+    drifted = read(root=root, now=_time.time())
+    assert drifted["drift"] == 3 and "3 处差异" in footer_text(drifted)
+
+    # No stamp at all: the footer says nothing rather than inventing a version.
+    (root / "DEPLOYED_SHA").unlink()
+    bare = read(root=root, now=_time.time())
+    assert footer_text(bare) == "" and bare["unknown"]
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 

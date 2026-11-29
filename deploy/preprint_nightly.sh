@@ -293,6 +293,29 @@ else
   mark "ops doc" warn "OPS.md 生成段过期——跑 tools/ops_doc.py --write"
 fi
 
+# The page reads one small file for the version and drift result, so both steps above record what they found here.
+python3 - "$WORK" <<'PYEOF' || true
+import json, os, re, sys
+from datetime import datetime, timezone
+work = sys.argv[1]
+drift = ""
+try:
+    text = open(os.path.join(work, "step_drift.log"), encoding="utf-8", errors="replace").read()
+    match = re.search(r"([0-9]+) drifted", text)
+    drift = int(match.group(1)) if match else None
+except OSError:
+    drift = None
+payload = {"drift": drift,
+           "checked_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")}
+path = "/srv/medradar/data/radar/deploy_state.json"
+try:
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, "w", encoding="utf-8") as handle:
+        json.dump(payload, handle, ensure_ascii=False)
+except OSError:
+    pass
+PYEOF
+
 # The stamp is the only file that answers "which commit is running". It is written by deploy_radar.sh, and a manual
 # copy-and-restart (which is how most rounds deploy) skips it: measured 2026-11-29 it said ecb10da while 37 commits
 # had shipped. This step makes a skipped stamp visible the next night instead of when someone reads the file.

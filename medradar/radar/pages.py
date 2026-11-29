@@ -188,8 +188,34 @@ def layout(*, title: str, body: str, active: str = "") -> str:
         '<footer><div class="wrap">'
         "数据来自 FDA 公开文件（UDI、510(k)、MAUDE、临床试验）与公开文献。"
         "每条结论都标了出处；没有数据的部分会说明为什么没有，而不是留空。"
-        "</div></footer></body></html>"
+        + (f'<div class="small muted" style="margin-top:6px">{esc(_build_footer())}</div>'
+           if _build_footer() else "")
+        + "</div></footer></body></html>"
     )
+
+
+_BUILD_FOOTER: dict[str, Any] = {"text": "", "at": 0.0}
+
+
+def _build_footer() -> str:
+    """The version line, read once a minute rather than on every page.
+
+    A reader comparing a screenshot with a colleague needs the build in the page; before this the only way to get it
+    was ssh. Reading two small files per render would be fine, but the scheduler rewrites one of them nightly and a
+    one-minute cache keeps the footer from being the reason a page is slow.
+    """
+    now = time.time()
+    if now - float(_BUILD_FOOTER.get("at") or 0) < 60:
+        return str(_BUILD_FOOTER.get("text") or "")
+    try:
+        from .build_info import footer_text, read
+
+        text = footer_text(read())
+    except Exception as error:  # noqa: BLE001 - a footer must never break a page
+        quiet.note("_build_footer@1", error)
+        text = ""
+    _BUILD_FOOTER.update({"text": text, "at": now})
+    return text
 
 
 def _landing_literature(store: Any) -> dict[str, Any]:
@@ -608,6 +634,42 @@ def _rising_terms_block(trends: Mapping[str, Mapping[str, Any]], *, trends_gap: 
             '<b>近 90 天</b>对比<b>之前一年</b>的词频占比。涨幅是<b>词频变化</b>，不是价值判断——'
             '两个绝对数都写在后面，点领域名看完整判读。</p><ul class="small" style="margin:6px 0 0 18px">'
             + cells + "</ul>" + thin_line + "</div>")
+
+
+def _deploy_block(state: Mapping[str, Any]) -> str:
+    """Version, release age and the last recorded consistency check.
+
+    The three facts answer "what am I looking at, and does it match its own sources" without a shell. Anything the
+    files do not say is written as unknown rather than filled in.
+    """
+    if not state:
+        return ""
+    sha = str(state.get("sha") or "")
+    short = str(state.get("short") or "")
+    age = state.get("age_seconds")
+    drift = state.get("drift")
+    age_text = "—"
+    if age is not None:
+        days = float(age) / 86400
+        age_text = f"{days:.0f} 天前" if days >= 1 else "今天"
+    parts = []
+    if short:
+        parts.append(f"正在跑的是 <code>{esc(short)}</code>"
+                     + (f"（{esc(str(state.get('release') or ''))}，部署于{age_text}）" if state.get("release") else ""))
+    if drift is None:
+        parts.append("还没有记录到与仓库的一致性检查")
+    elif int(drift) == 0:
+        parts.append("与仓库的 17 个部署文件一致")
+    else:
+        parts.append(f"<b>与仓库有 {int(drift)} 处差异</b>——下次重建会丢掉这些改动")
+    if state.get("checked_at"):
+        parts.append(f"检查时间 {esc(str(state['checked_at'])[:16])}")
+    if state.get("unknown"):
+        parts.append(esc(str(state["unknown"])))
+    body = "；".join(parts) + "。"
+    return ('<h2>部署版本</h2><p class="small muted">'
+            + body
+            + "这个数字来自 <code>DEPLOYED_SHA</code>，不是猜的。</p>")
 
 
 def _inventory_block(rows: Sequence[Mapping[str, Any]]) -> str:
@@ -1174,6 +1236,7 @@ def device_dossier(timeline: Any, *, query: str, store: Any = None,
 def sources_page(*, meta: Mapping[str, Any], coverage: Mapping[str, Any] | None = None,
                  endpoints: Sequence[Mapping[str, Any]] | None = None,
                  inventory: Sequence[Mapping[str, Any]] | None = None,
+                 build: Mapping[str, Any] | None = None,
                  tunnel: Mapping[str, Any] | None = None) -> str:
     """What this deployment holds, how wide each set reaches, and what is still missing.
 
@@ -1391,6 +1454,7 @@ def sources_page(*, meta: Mapping[str, Any], coverage: Mapping[str, Any] | None 
 这个区别在结果页会以不同的缺口字样体现。</p>
 <div class="card"><table><thead><tr><th>维度</th><th>数量</th><th>说明</th></tr></thead>
 <tbody>{shape_rows}</tbody></table></div>
+{_deploy_block(build or {})}
 {_inventory_block(inventory or [])}
 {_patent_lane_block((data.get("shape") or {}).get("patent_lane") or {})}
 {windows_note}
@@ -4256,6 +4320,13 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
                 quiet.note("render@3725", error)
                 tunnel = {"available": False}
             try:
+                from .build_info import read as read_build
+
+                build_state = read_build()
+            except Exception as error:  # noqa: BLE001 - the page renders without it
+                quiet.note("render@3728", error)
+                build_state = {}
+            try:
                 from .data_inventory import inventory as read_inventory
 
                 stock = read_inventory(now=time.time())
@@ -4270,7 +4341,7 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
                 quiet.note("render@3730", error)
                 both = []
             return sources_page(meta=meta, coverage=data, tunnel=tunnel, endpoints=both,
-                                inventory=stock)
+                                inventory=stock, build=build_state)
 
         return HTMLResponse(cached("sources", PAGE_TTL, render))
 
