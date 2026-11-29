@@ -4214,8 +4214,13 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
 
     @router.get("/device", response_class=HTMLResponse)
     def device_page_view(query: str | None = Query(None, max_length=120),
+                         q: str | None = Query(None, max_length=120),
                          limit: int = Query(25, ge=1, le=100),
                          from_: str = Query("", alias="from", max_length=16)) -> Any:
+        # `q` is accepted as an alias. Measured 2026-11-29: /device?q=INFINITY rendered the introduction page with no
+        # results and no explanation, because the parameter is `query` - and `q` is what people guess, since /search
+        # and /compare both use it. An unknown parameter that silently means "no query" reads like a broken search.
+        query = query or q
         if not query:
             return HTMLResponse(landing(stats={"设备注册": 0}, examples=[]))
 

@@ -8512,6 +8512,16 @@ def test_the_decision_record_keeps_the_reasons_that_were_measured():
     assert "skip" in text and "pass" in text
 
 
+def test_the_device_page_accepts_q_as_well_as_query():
+    """Round 200: /device?q=INFINITY rendered the introduction page with no results and no explanation, because the
+    parameter is `query` - and `q` is what people guess, since /search and /compare both use it."""
+    from pathlib import Path as _Path
+
+    source = (_Path(__file__).resolve().parents[1] / "medradar" / "radar" / "pages.py").read_text(encoding="utf-8")
+    assert 'q: str | None = Query(None, max_length=120)' in source
+    assert "query = query or q" in source
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 
