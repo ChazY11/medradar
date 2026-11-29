@@ -11,6 +11,9 @@ explicit list of what is still missing.
 
 from __future__ import annotations
 
+import json
+import os
+
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -66,6 +69,47 @@ def shape(reference) -> dict[str, Any]:
         # numbers and fails loudly if a future run breaks the invariant.
         **_code_windows(reference),
     }
+
+
+def _map_companies(service: Any) -> tuple[int, list[str]]:
+    """How many companies the technology map actually tracks, read from its own snapshot."""
+    candidates = []
+    try:
+        candidates.append(Path(str(getattr(getattr(service, "paths", None), "root", "") or "")))
+        candidates.append(Path(str(getattr(service, "radar_dir", "") or "")))
+        candidates.append(Path(os.environ.get("MEDRADAR_RADAR_DIR") or ""))
+        candidates.append(Path("/srv/medradar/data/radar"))
+    except Exception:  # noqa: BLE001 - no candidate, no line
+        candidates = []
+    try:
+        root = next(path for path in candidates if str(path) and (path / "map_page.json").is_file())
+        payload = json.loads((root / "map_page.json").read_text(encoding="utf-8"))
+        raw = payload.get("companies") or []
+        # Measured on the live snapshot: `companies` is a list of **id strings** (["draeger", "ge", "philips"]),
+        # and the display names live on the topic rows. A dict form is accepted too, because the shape changed
+        # once already and both readers must survive it.
+        items = list(raw.values()) if isinstance(raw, dict) else list(raw)
+        names = []
+        for item in items:
+            if isinstance(item, dict):
+                names.append(str(item.get("display_name") or item.get("organization_id") or ""))
+            elif isinstance(item, str):
+                names.append(item)
+        if not any(isinstance(item, dict) for item in items):
+            # No display names on the top-level list; take them from the topics, which carry both id and name.
+            seen: dict[str, str] = {}
+            for topic in payload.get("topics") or []:
+                for company in (topic.get("companies") or []):
+                    key = str(company.get("organization_id") or "")
+                    label = str(company.get("display_name") or company.get("label_zh") or key)
+                    if key and key not in seen:
+                        seen[key] = label
+            if seen:
+                names = [seen.get(name, name) for name in names] or list(seen.values())
+        names = [name for name in names if name]
+        return len(names), names[:4]
+    except Exception:  # noqa: BLE001 - no snapshot, no gap line
+        return 0, []
 
 
 def _patent_lane(reference, state: Mapping[str, Any], labelers: int) -> dict[str, Any]:
@@ -292,7 +336,6 @@ def coverage(reference, *, corpus_dir: str | Path | None = None,
             "detail": (f"已检查 {denominator:,} 个可扫的产品码，其中 {empty:,} 个查了没有可连接的"
                        f"失效记录。「没有失效」是查过的结论，不是空白。"),
         })
-    covered_assignees = parts.get("patent_assignees") or 0
     labelers = int(counts.get("labelers") or _scalar(
         reference, "SELECT COUNT(DISTINCT labeler_duns) FROM udi_device"))
     # "Behind" and "refused" are different facts. Measured: eight companies returned HTTP 503 every
@@ -305,6 +348,14 @@ def coverage(reference, *, corpus_dir: str | Path | None = None,
     except Exception:  # noqa: BLE001 - no status table yet
         patent_state = {"available": False}
     parts["patent_lane"] = _patent_lane(reference, patent_state, labelers)
+    # The materialised counter is written by the nightly and was measured a day stale on 2026-11-29: it said 92
+    # assignees while a live COUNT said 129, so this page printed both numbers for one fact. The lane's count is
+    # a single indexed COUNT, so it wins - the page may not state two answers to one question.
+    if parts["patent_lane"].get("attributed") is not None:
+        parts["patent_assignees"] = int(parts["patent_lane"]["attributed"])
+    # Read after the override: reading it above printed 92 (the frozen counter) in the gap and 129 (live) in the
+    # lane line, on one page, for one fact.
+    covered_assignees = parts.get("patent_assignees") or 0
     if patent_state.get("available") and patent_state.get("refused"):
         gaps.append({
             "title": "专利源拒绝本机",
@@ -328,11 +379,15 @@ def coverage(reference, *, corpus_dir: str | Path | None = None,
         "title": "预印本抓取被拒",
         "detail": "bioRxiv/medRxiv 拒绝本机出口地址；论文增量目前靠 europepmc 那条线。",
     })
-    gaps.append({
-        "title": "图谱只覆盖 3 家公司",
-        "detail": "科技地图追踪 Philips / GE / Dräger。其余公司有「技术领域」（按产品码分类），"
-                  "但没有图谱。",
-    })
+    # The company list is read from the map snapshot, not remembered here: it was hard-coded as "3 家公司
+    # (Philips / GE / Dräger)" and would have gone on saying three after a fourth was added.
+    graph_companies, graph_names = _map_companies(service)
+    if graph_companies:
+        gaps.append({
+            "title": f"图谱只覆盖 {graph_companies} 家公司",
+            "detail": f"科技地图追踪 {' / '.join(graph_names) if graph_names else '已登记的公司'}。"
+                      "其余公司有「技术领域」（按产品码分类），但没有图谱。",
+        })
     # A source that has failed for days is worth its own gap, even when the graph as a whole is
     # still moving: draeger_official had refused this host 356 times while crossref published
     # normally, and "the map covers three companies" said nothing about that.

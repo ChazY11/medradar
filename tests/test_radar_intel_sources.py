@@ -8066,6 +8066,64 @@ def test_the_patent_lane_reports_its_own_progress_and_refusals():
     assert _patent_lane_block({"rows": None}) == ""
 
 
+def test_one_fact_one_number_on_the_coverage_page(tmp_path):
+    """Audit 18: the page printed 92 (a materialised counter frozen before the patent run) and 129 (a live count)
+    for the same fact. The lane's live count now wins, and the map's company list is read rather than remembered."""
+    import json
+    import sqlite3
+
+    from medradar.radar import coverage as coverage_module
+
+    class Service:
+        def __init__(self, root):
+            self.paths = type("P", (), {"root": str(root), "corpus": str(root)})()
+
+    conn = sqlite3.connect(":memory:")
+    for sql in ("CREATE TABLE bulk_patent (id TEXT)",
+                "CREATE TABLE bulk_patent_assignee (organization_norm TEXT, assignee_type TEXT)",
+                "CREATE TABLE udi_device (labeler_duns TEXT, product_codes TEXT)",
+                "CREATE TABLE product_code_class (product_code TEXT)",
+                "CREATE TABLE maude_failure_index (product_code TEXT)",
+                "CREATE TABLE trial (lead_sponsor TEXT)",
+                "CREATE TABLE code_leader (code TEXT)",
+                "CREATE TABLE udi_company (company_name TEXT, labeler_duns TEXT, device_count INTEGER)",
+                "CREATE TABLE patent_fetch_state (attempted INTEGER, failed INTEGER, attempted_at TEXT, refused INTEGER, detail TEXT)"):
+        conn.execute(sql)
+    conn.executemany("INSERT INTO bulk_patent_assignee VALUES (?, ?)",
+                     [("A", "applicant"), ("B", "applicant"), ("C", "query_matched")])
+    conn.execute("INSERT INTO bulk_patent VALUES ('p1')")
+
+    store = type("S", (), {"conn": conn})()
+    root = tmp_path
+    (root / "map_page.json").write_text(json.dumps(
+        {"companies": [{"display_name": "Philips"}, {"display_name": "GE"}, {"display_name": "Dräger"}]}),
+        encoding="utf-8")
+
+    state = coverage_module._patent_lane(store, {"attempted": 40, "failed": 3}, 1000)
+    assert state["attributed"] == 2          # query_matched is not an attribution
+    assert state["organizations"] == 3
+
+    companies, names = coverage_module._map_companies(Service(root))
+    assert companies == 3 and names == ["Philips", "GE", "Dräger"]
+
+    # The live snapshot lists company **ids** and keeps the names on the topic rows.
+    (root / "map_page.json").write_text(json.dumps({
+        "companies": ["philips", "ge"],
+        "topics": [{"companies": [{"organization_id": "philips", "display_name": "Philips"},
+                                  {"organization_id": "ge", "display_name": "GE"}]}],
+    }), encoding="utf-8")
+    companies, names = coverage_module._map_companies(Service(root))
+    assert companies == 2 and names == ["Philips", "GE"]
+
+    # The dict form is accepted too - the shape changed once already.
+    (root / "map_page.json").write_text(json.dumps(
+        {"companies": {"draeger": {"display_name": "Dräger"}}}), encoding="utf-8")
+    assert coverage_module._map_companies(Service(root)) == (1, ["Dräger"])
+
+    # No snapshot: no gap line rather than a remembered "3 家公司".
+    assert coverage_module._map_companies(Service(tmp_path / "missing")) == (0, [])
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 
