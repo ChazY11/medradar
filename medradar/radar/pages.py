@@ -559,11 +559,15 @@ def _rising_terms_block(trends: Mapping[str, Mapping[str, Any]], *, trends_gap: 
                                   for entry in thin_rich[:6])
                 thin_line = (f'<p class="small muted">样本不足 {RISING_MIN_RECENT} 篇、不参与排名的领域：'
                              f'{names}——样本小的时候涨幅容易被一两篇论文拉高。</p>')
+            stamps = sorted({str(item.get("computed_at") or "")[:10]
+                             for items in rising.values() for item in items} - {""})
+            age_line = (f'<p class="small muted">这个词表算于 {esc(stamps[-1])}'
+                        '（夜间任务重建；不是这次的实时结果）。</p>') if stamps else ""
             return ('<div class="card"><h4>最近在长什么</h4>'
                     '<p class="small muted">每个领域最多三个上升词，口径与领域页同一份表：'
                     '<b>近 90 天</b>对比<b>之前一年</b>的词频占比。涨幅是<b>词频变化</b>，不是价值判断——'
                     '两个绝对数都写在每一条后面。</p><ul class="small" style="margin:6px 0 0 18px">'
-                    + "".join(items_html) + "</ul>" + thin_line + "</div>")
+                    + "".join(items_html) + "</ul>" + thin_line + age_line + "</div>")
 
     rows = []
     for specialty, entry in trends.items():

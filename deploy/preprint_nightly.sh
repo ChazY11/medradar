@@ -261,6 +261,14 @@ echo "[$(date -Is)] field trends"
 tail -2 $WORK/step_trends.log
 mark "field trends" ok "$(grab '"with_term": [0-9]+' $WORK/step_trends.log) fields"
 
+# The cross-field rising list (/areas) needs a few words per field, not one. Computing that over every field
+# costs ~21 s, so it runs here rather than on a request. A field that fails is reported by the tool and skipped;
+# the run continues and the page reads whatever was stored.
+echo "[$(date -Is)] rising terms"
+"$PY" "$REL/tools/rising_terms.py" --reference "${MEDRADAR_REFERENCE_DB:-/srv/medradar/reference_slim.db}" > $WORK/step_rising.log 2>&1 || true
+tail -2 $WORK/step_rising.log
+mark "rising terms" ok "$(grab 'done: [0-9]+ rows' $WORK/step_rising.log)"
+
 echo "[$(date -Is)] code leaders"
 "$PY" "$REL/tools/code_leaders.py" --reference "${MEDRADAR_REFERENCE_DB:-/srv/medradar/reference_slim.db}" > $WORK/step_leaders.log 2>&1 || true
 tail -2 $WORK/step_leaders.log

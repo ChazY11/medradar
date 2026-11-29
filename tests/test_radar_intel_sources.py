@@ -8196,6 +8196,12 @@ def test_the_rising_block_prefers_the_materialised_top_terms_per_field():
     assert "fourth" not in block                      # three per field, not all five
     assert "17/62" in block and "1/53" in block       # both counts stay
     assert "样本不足 60 篇" in block and "Thin" in block
+    # A materialised set must show its own age: the reader cannot tell "computed last night" from "computed in
+    # March" otherwise.
+    aged = dict(rising)
+    aged["Dental"] = [dict(item, computed_at="2026-11-29T07:05:00+00:00") for item in rising["Dental"]]
+    assert "算于 2026-11-29" in _rising_terms_block({}, rising=aged)
+    assert "不是这次的实时结果" in _rising_terms_block({}, rising=aged)
 
     # With no materialised table the one-term view still renders, so the block never disappears.
     trends = {"Dental": {"term": "gingival", "recent": 17, "baseline": 1, "lift": 14.5,
