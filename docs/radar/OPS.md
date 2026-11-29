@@ -105,6 +105,7 @@ python3 <release>/tools/quiet_report.py --top 10             # 被吞掉的异�
 | `/srv/medradar/intel/fill_papers.sh` | `deploy/intel/fill_papers.sh` |
 | `/srv/medradar/intel/fill_patents.sh` | `deploy/intel/fill_patents.sh` |
 | `/srv/medradar/intel/harvest_papers.sh` | `deploy/intel/harvest_papers.sh` |
+| `/srv/medradar/radar/releases/intel-v4-202611231850/tools/host_audit.py` | `tools/host_audit.py` |
 
 ### 夜间任务的步骤（从脚本里的 mark 调用读出）
 

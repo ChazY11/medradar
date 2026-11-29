@@ -8393,6 +8393,36 @@ def test_the_page_reports_which_build_is_running_without_ssh(tmp_path, monkeypat
     assert footer_text(bare) == "" and bare["unknown"]
 
 
+def test_the_host_audit_explains_every_public_listener():
+    """Round 193: two root-owned `python3 -m http.server` processes listened on 0.0.0.0 for twelve hours, serving
+    two /tmp directories. No unit, no script, no document referenced them - invisible to systemctl and to any diff."""
+    import importlib.util as _ilu
+    from pathlib import Path as _Path
+
+    root = _Path(__file__).resolve().parents[1]
+    spec = _ilu.spec_from_file_location("host_audit", str(root / "tools" / "host_audit.py"))
+    module = _ilu.module_from_spec(spec)
+    assert spec.loader is not None
+    spec.loader.exec_module(module)
+
+    rows = [
+        {"address": "127.0.0.1:8791", "host": "127.0.0.1", "port": "8791", "users": ""},
+        {"address": "0.0.0.0:22", "host": "0.0.0.0", "port": "22", "users": ""},
+        {"address": "0.0.0.0:9000", "host": "0.0.0.0", "port": "9000",
+         "users": '"python3",pid=679506'},
+        {"address": "*:9787", "host": "*", "port": "9787", "users": ""},
+    ]
+    public = module.public(rows)
+    # Loopback is never exposure: the gate sits in front of 8791.
+    assert all(row["port"] != "8791" for row in public)
+    by_port = {row["port"]: row for row in public}
+    assert by_port["22"]["allowed"] is True
+    assert by_port["9787"]["allowed"] is True
+    assert by_port["9000"]["allowed"] is False and "python3" in by_port["9000"]["users"]
+    # And the allowlist carries a reason for every entry, so "allowed" is never anonymous.
+    assert all(module.ALLOWED.values())
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 

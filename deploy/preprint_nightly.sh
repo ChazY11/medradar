@@ -284,6 +284,17 @@ fi
 # The runbook's machine-known half (units, nightly steps, data paths) is generated from the sources of truth. If it
 # is stale, the document describes a deployment that no longer exists - which is what happened to the previous
 # runbook for 37 commits.
+# Round 193 found two root-owned `python3 -m http.server` processes on 0.0.0.0 for twelve hours, serving two /tmp
+# directories. No unit, no script, no document referenced them: invisible to systemctl and to any file diff.
+echo "[$(date -Is)] host audit"
+if "$PY" "$REL/tools/host_audit.py" > $WORK/step_host.log 2>&1; then
+  tail -1 $WORK/step_host.log
+  mark "host audit" ok "$(grep -oE '[0-9]+ 个没有解释' $WORK/step_host.log | head -1)"
+else
+  tail -4 $WORK/step_host.log
+  mark "host audit" warn "有对外监听不在白名单里"
+fi
+
 echo "[$(date -Is)] ops doc"
 if "$PY" "$REL/tools/ops_doc.py" --root "$REL" --check > $WORK/step_opsdoc.log 2>&1; then
   tail -1 $WORK/step_opsdoc.log

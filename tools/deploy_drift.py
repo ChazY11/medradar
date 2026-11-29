@@ -46,6 +46,9 @@ MANIFEST: dict[str, str] = {
     "/srv/medradar/intel/fill_papers.sh": "deploy/intel/fill_papers.sh",
     "/srv/medradar/intel/fill_patents.sh": "deploy/intel/fill_patents.sh",
     "/srv/medradar/intel/harvest_papers.sh": "deploy/intel/harvest_papers.sh",
+    # The sweep tools live in the release tree only, but they run on the host; a change to one on the server that
+    # never reaches the repo is the same drift as a unit file.
+    "/srv/medradar/radar/releases/intel-v4-202611231850/tools/host_audit.py": "tools/host_audit.py",
 }
 
 
