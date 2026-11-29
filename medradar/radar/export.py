@@ -703,8 +703,18 @@ def compare_markdown(companies: Sequence[Mapping[str, Any]]) -> str:
     lines.append("| --- |" + " ---: |" * len(found))
     for label, key in (("注册设备", "devices"), ("批文", "clearances"), ("失效记录", "failures"),
                        ("在研试验", "trials"), ("专利", "patents"), ("相关论文", "papers")):
-        lines.append(f"| {label} | " + " | ".join(
-            ("未收录" if _uncovered(c, key) else f"{c.get(key) or 0:,}") for c in found) + " |")
+        def _value(c: Mapping[str, Any]) -> str:
+            if _uncovered(c, key):
+                return "未收录"
+            if key == "clearances" and not (c.get(key) or 0) and c.get("clearances_unlinked"):
+                # Same distinction as the page: no 510(k) in our table carries this DUNS.
+                return "0（未关联）"
+            return f"{c.get(key) or 0:,}"
+
+        lines.append(f"| {label} | " + " | ".join(_value(c) for c in found) + " |")
+    if any(int(c.get("clearances") or 0) == 0 and c.get("clearances_unlinked") for c in found):
+        lines += ["", "> 批文列的 0（未关联）表示我们表里没有按 DUNS 关联到该公司的 510(k) 记录，"
+                      "不等于这家公司没有批文。", ""]
     codes = [set(c.get("product_codes") or []) for c in found]
     shared = set.intersection(*codes) if codes else set()
     union = set.union(*codes) if codes else set()
@@ -1024,7 +1034,10 @@ def compare_json(companies: Sequence[Mapping[str, Any]]) -> str:
         "compare",
         companies=[{"company_name": c.get("company_name"),
                     "counts": {"devices": int(c.get("devices") or 0),
+                               # The number stays 0 because that is what we measured; the flag beside it says
+                               # the zero means "no DUNS link in our table", not "no clearances".
                                "clearances": int(c.get("clearances") or 0),
+                               "clearances_unlinked": bool(c.get("clearances_unlinked")),
                                "failures_by_product_code": int(c.get("failures") or 0),
                                "trials": int(c.get("trials") or 0),
                                # null, not 0: the patent lane covers 92 applicants, so an absent
@@ -1046,7 +1059,9 @@ def compare_json(companies: Sequence[Mapping[str, Any]]) -> str:
                 "counts.patents 为 null 表示这家公司不在专利库覆盖范围内（专利库只覆盖已抓取的受让人），"
                 "不是它没有专利；0 才是搜过而确实没有入库记录。",
                 "counts.papers 按注册品牌名称在已归档全文中匹配；提到名称不等于研究这家公司，"
-                "索引也只含已归档全文。"])
+                "索引也只含已归档全文。",
+                "counts.clearances_unlinked 为 true 时，clearances 的 0 表示我们表里没有按 DUNS 关联到"
+                "该公司的 510(k) 记录，不等于这家公司没有批文。"])
 
 
 def areas_json(items: Sequence[Mapping[str, Any]], *, updated_at: str | None = None,

@@ -135,6 +135,8 @@ table{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch}
 
 _CSS = f"<style>{CSS}</style>"
 
+import re
+
 from .gaps import GAP_TEXT
 from . import quiet
 
@@ -2219,11 +2221,17 @@ def compare_page(*, companies: Sequence[Mapping[str, Any]],
     # A zero is only a zero when we looked. The patent lane covers 92 applicants out of the whole register,
     # so "专利 0" for a company outside it reads as "it holds no patents" - which is a claim we cannot make.
     # The per-company lookup already records which case it is; the comparison used to drop that.
-    gap_by_key = {"patents": "patent_gap", "trials": "trial_gap"}
+    gap_by_key = {"patents": "patent_gap", "trials": "trial_gap",
+                  # A zero clearance count is "no 510(k) in our table carries this DUNS", not "no clearances".
+                  # The per-company page says so; the comparison dropped it (audit round 166).
+                  "clearances": "clearances_unlinked"}
 
     def _cell_for(item: Mapping[str, Any], key: str, top: Any) -> str:
         value = item.get(key) or 0
         gap = gap_by_key.get(key)
+        if key == "clearances" and int(value) == 0 and item.get("clearances_unlinked"):
+            return ('<td class="num muted" title="批文按厂商 DUNS 关联；这家公司名下没有一条这样的关联，'
+                    '不等于它没有批文">0<span class="small"> 未关联</span></td>')
         cover_less = (gap and int(value) == 0 and item.get(gap) == "patent_only_searched_not_recorded")
         if cover_less:
             # Searched and absent is still a real answer; it is the *coverage* that is partial, so the cell
@@ -2232,6 +2240,13 @@ def compare_page(*, companies: Sequence[Mapping[str, Any]],
                     '这家公司按名称搜过但没有入库记录">—<span class="small"> 未收录</span></td>')
         lead = " lead" if top is not None and value == top else ""
         return f'<td class="num{lead}">{n(value)}</td>'
+
+    unlinked = [str(item.get("company_name") or "") for item in found
+                if int(item.get("clearances") or 0) == 0 and item.get("clearances_unlinked")]
+    clearances_note = (f'<p class="small muted"><b>批文列的 0 标着「未关联」：</b>'
+                       f'{'、'.join(esc(name) for name in unlinked[:3])} 名下没有一条按 DUNS 关联到 510(k) 的记录'
+                       '——这是我们没有关联上来，不是它没有批文；我们手上没有独立的申请人索引可以核对。</p>'
+                       ) if unlinked else ""
 
     rows = []
     for label, key in metrics:
@@ -2249,6 +2264,7 @@ def compare_page(*, companies: Sequence[Mapping[str, Any]],
              # wording stays one click away.
              '<p class="small"><b>读这张表前要知道的三件事：</b>专利库只覆盖 92 家已抓取的受让人（「未收录」'
              '不等于没有专利）；论文列是名称匹配，不等于研究这家公司；失效记录是自愿上报的报告数，不是故障率。'
+             + clearances_note +
              '<details><summary>完整口径</summary>'
              '<p class="muted small"><b>专利列</b>：只统计申请人字段为本公司的记录。专利库目前只覆盖已抓取的'
              '受让人，不在覆盖范围内的公司显示「未收录」而不是 0——那是"我们还没抓"，不是"它没有专利"；'
@@ -3377,6 +3393,32 @@ def _exact_company(store: Any, name: str) -> bool:
     return row is not None
 
 
+#: Comma-separated input breaks every registered name that itself contains a comma. Measured 2026-11-29:
+#: /compare?q=AMERICAN BREAST CARE, L.P.,Artelon reported "3 家公司并列" and compared a company the reader never
+#: typed (KLS-Martin L.P.), because "L.P." resolved as its own name. These suffixes are re-joined to the fragment
+#: before them.
+_CORPORATE_SUFFIX = re.compile(
+    r"^(l\.?p\.?|llp|ltd\.?|limited|inc\.?|incorporated|llc|l\.l\.c\.?|corp\.?|corporation|co\.?|"
+    r"company|gmbh|ag|s\.?a\.?|b\.?v\.?|n\.?v\.?|pty\.?|s\.?p\.?a\.?|k\.?k\.?)$",
+    re.IGNORECASE)
+
+
+def _rejoin_corporate_suffixes(parts: Sequence[str]) -> list[str]:
+    """Put "…, L.P." back together, so a name with a comma is one company rather than two.
+
+    A suffix standing on its own is never a company name; it is the tail of the one before it.
+    """
+    out: list[str] = []
+    for part in parts:
+        if out and _CORPORATE_SUFFIX.match(part.strip().rstrip(".")):
+            out[-1] = f"{out[-1]}, {part}"
+        elif out and _CORPORATE_SUFFIX.match(part.strip()):
+            out[-1] = f"{out[-1]}, {part}"
+        else:
+            out.append(part)
+    return out
+
+
 def _compare_names(store: Any, raw: Sequence[str], snapshot: Mapping[str, Any]) -> list[str]:
     """Which companies the URL asked for.
 
@@ -3394,7 +3436,7 @@ def _compare_names(store: Any, raw: Sequence[str], snapshot: Mapping[str, Any]) 
         # one second was this probe and one second was the fifth name that the cap then threw away.
         if _exact_company(store, whole):
             return [whole]
-        parts = [part.strip() for part in whole.split(",") if part.strip()]
+        parts = _rejoin_corporate_suffixes([part.strip() for part in whole.split(",") if part.strip()])
         return list(dict.fromkeys(parts))[:4]
     return list(dict.fromkeys(values))[:4]
 

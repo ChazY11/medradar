@@ -7646,6 +7646,58 @@ def test_a_zero_clearance_count_is_not_a_claim_about_the_company():
     assert "不是它没有批文" not in with_clearances
 
 
+def test_the_comparison_carries_the_unlinked_clearance_distinction_to_every_format():
+    """Round 165 taught /company that "0 批文" means "no DUNS link in our table"; the comparison still printed a
+    bare 0 in a cell built for ranking."""
+    import json as _json
+
+    from medradar.radar.export import compare_json, compare_markdown
+    from medradar.radar.pages import compare_page
+
+    def company(name, clearances, unlinked):
+        return {"query": name, "found": True, "company_name": name, "devices": 40,
+                "clearances": clearances, "failures": 0, "trials": 0, "patents": 0, "papers": 0,
+                "product_codes": ["KCZ"], "specialties": [], "topics": [], "brands": [],
+                "clearances_unlinked": unlinked}
+
+    pair = [company("ALPHA Ltd", 0, True), company("BETA Ltd", 0, True)]
+    page = compare_page(companies=pair)
+    assert page.count("未关联") >= 2
+    assert "批文列的 0 标着「未关联」" in page
+    assert "ALPHA Ltd" in page
+
+    markdown = compare_markdown(pair)
+    assert "0（未关联）" in markdown
+    assert "不等于这家公司没有批文" in markdown
+
+    payload = _json.loads(compare_json(pair))
+    assert payload["companies"][0]["counts"]["clearances_unlinked"] is True
+    assert any("clearances_unlinked" in line for line in payload["bounds"])
+
+    # A company with clearances is untouched in all three.
+    covered = [company("ALPHA Ltd", 7, False)]
+    assert "未关联" not in compare_page(companies=covered)
+    assert "0（未关联）" not in compare_markdown(covered)
+    assert _json.loads(compare_json(covered))["companies"][0]["counts"]["clearances_unlinked"] is False
+
+
+def test_a_company_name_with_a_comma_is_one_company_not_two():
+    """Round 166: /compare?q=AMERICAN BREAST CARE, L.P.,Artelon reported "3 家公司并列" and compared KLS-Martin
+    L.P. - a company the reader never typed - because "L.P." was split off and resolved as its own name."""
+    from medradar.radar.pages import _rejoin_corporate_suffixes
+
+    assert _rejoin_corporate_suffixes(["AMERICAN BREAST CARE", "L.P.", "Artelon"]) == [
+        "AMERICAN BREAST CARE, L.P.", "Artelon"]
+    assert _rejoin_corporate_suffixes(["GLOBUS MEDICAL", "INC.", "Medtronic"]) == [
+        "GLOBUS MEDICAL, INC.", "Medtronic"]
+    assert _rejoin_corporate_suffixes(["Foo", "Ltd"]) == ["Foo, Ltd"]
+    assert _rejoin_corporate_suffixes(["Foo", "GmbH"]) == ["Foo, GmbH"]
+    # Plain multi-company input is untouched.
+    assert _rejoin_corporate_suffixes(["Medtronic", "Stryker"]) == ["Medtronic", "Stryker"]
+    # A suffix first in the list has nothing to attach to and stays its own (unresolvable) entry.
+    assert _rejoin_corporate_suffixes(["L.P.", "Artelon"]) == ["L.P.", "Artelon"]
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 
