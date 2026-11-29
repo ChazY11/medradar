@@ -497,6 +497,22 @@ def _area_line(timeline: Any) -> str:
             f'<ul class="small" style="margin:4px 0 0 18px">{"".join(parts)}</ul>')
 
 
+def _company_alternatives_line(query: str, names: Sequence[str]) -> str:
+    """When the typed name is a prefix of several registered companies, say so and point at the aggregate.
+
+    Measured 2026-11-29: "Medtronic" from the one box landed on INFINITY™ Occipitocervical Upper Thoracic
+    System - one product out of 45,433 devices across five legal entities. The device answer is not wrong; it is
+    just not what was asked, and there was no way forward from it.
+    """
+    if len(names) < 2:
+        return ""
+    shown = "、".join(esc(name) for name in names[:4])
+    more = f' 等 {len(names)} 家' if len(names) > 4 else f' 共 {len(names)} 家'
+    return ('<p class="small muted">' + esc(query.strip()) + f' 在注册表里对应 {shown}{more}法人，'
+            '这一页是其中一台设备。'
+            f'<a href="/company?q={esc(query.strip())}">看这家公司的全部设备 →</a></p>')
+
+
 def _field_topics_line(timeline: Any, store: Any = None) -> str:
     """What the device's field is talking about, so one product leads to the research around it.
 
@@ -648,7 +664,7 @@ def _device_id_shape(text: str) -> str:
 def device_dossier(timeline: Any, *, query: str, store: Any = None,
                    substituted_from: str = "", suggestions: Sequence[str] = (),
                    routed_from: str = "", code_peers: Mapping[str, Sequence[Mapping[str, Any]]] | None = None,
-                   code_peers_gap: str = "") -> str:
+                   code_peers_gap: str = "", company_alternatives: Sequence[str] = ()) -> str:
     refs = timeline.refs
     if not refs:
         shape = _device_id_shape(query)
@@ -832,6 +848,7 @@ def device_dossier(timeline: Any, *, query: str, store: Any = None,
 <p class="lede"><a href="/company?q={esc(head.company_name or '')}">{esc(head.company_name or "厂商未知")}</a>
 {('· 型号 ' + esc(head.version_or_model)) if head.version_or_model else ''}</p>
 <div class="chips">{_identifier_chips(head)}</div>
+{_company_alternatives_line(query, company_alternatives)}
 {_area_line(timeline)}
 <!-- The device's own record first. Before this, 批文/规格/失效 sat at line 20 of the rendered text, below the
      field's word-frequency chips and a competitor leaderboard - a reader arriving with a K number had to scroll
@@ -3742,8 +3759,21 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
                 except Exception as error:  # noqa: BLE001 - one block fewer
                     quiet.note("render@3635", error)
                     code_peers = {}
+            # "Medtronic" is not a registered company name - the register holds MEDTRONIC, INC., MEDTRONIC
+            # MINIMED, INC. and three more. Sent from the one box, that resolves to a single device, which is
+            # literally correct and a dead end: the reader wanted the company. Offer the way out rather than
+            # guessing which destination they meant.
+            company_alternatives: list[str] = []
+            if from_ == "search" and store is not None:
+                try:
+                    company_alternatives = [str(row[0]) for row in store.conn.execute(
+                        "SELECT company_name FROM udi_company WHERE company_name LIKE ? COLLATE NOCASE"
+                        " ORDER BY company_name LIMIT 6", (str(query).strip() + "%",))]
+                except Exception as error:  # noqa: BLE001 - no register, no line
+                    quiet.note("render@3660", error)
             try:
                 return device_dossier(timeline, query=query, store=store,
+                                      company_alternatives=company_alternatives,
                                       substituted_from=substituted_from,
                                       suggestions=suggestions,
                                       routed_from=("search" if from_ == "search" else ""),
@@ -4644,6 +4674,22 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
         except Exception as error:  # noqa: BLE001 - no register, fall through to the device search
             quiet.note("search_view@4507", error)
             pass
+
+        # An exact company name has its own page, and the device search was sending it to one arbitrary
+        # product: measured 2026-11-29, "Medtronic" landed on INFINITY™ Occipitocervical Upper Thoracic System
+        # with no sign that 45,433 other devices exist. Exact match only - "Medtronic plc" still falls through
+        # to the device search, which is where a near-miss belongs.
+        try:
+            store = _store()
+            if store is not None:
+                try:
+                    exact = _exact_company(store, text)
+                finally:
+                    store.close()
+                if exact:
+                    return RedirectResponse(f"/company?q={quote(text)}", status_code=303)
+        except Exception as error:  # noqa: BLE001 - no register, fall through to the device search
+            quiet.note("search_view@4519", error)
 
         # The marker travels so the device page can say how the site decided; it is dropped by every link on
         # that page, so it never accumulates.

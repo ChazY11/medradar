@@ -7698,6 +7698,60 @@ def test_a_company_name_with_a_comma_is_one_company_not_two():
     assert _rejoin_corporate_suffixes(["L.P.", "Artelon"]) == ["L.P.", "Artelon"]
 
 
+def test_searching_an_exact_company_name_goes_to_the_company_page():
+    """Round 167: "Medtronic" in the one box landed on INFINITY™ Occipitocervical Upper Thoracic System - one
+    arbitrary product - with nothing to say 45,433 other devices exist. The rule is exact match only; a near
+    miss still belongs in the device search."""
+    import sqlite3
+
+    from medradar.radar.pages import _exact_company
+
+    class Store:
+        def __init__(self, conn):
+            self.conn = conn
+
+    conn = sqlite3.connect(":memory:")
+    conn.execute("CREATE TABLE udi_company (company_name TEXT)")
+    conn.executemany("INSERT INTO udi_company VALUES (?)",
+                     [("Medtronic",), ("AMERICAN BREAST CARE, L.P.",)])
+    store = Store(conn)
+
+    assert _exact_company(store, "Medtronic") is True
+    assert _exact_company(store, "AMERICAN BREAST CARE, L.P.") is True   # the comma is part of the name
+    assert _exact_company(store, "medtronic") is True                     # NOCASE
+    assert _exact_company(store, "  Medtronic ") is True                  # whitespace normalised
+    assert _exact_company(store, "Medtronic plc") is False                # near miss stays a device search
+
+    # And the routing: the redirect target for an exact company is /company, not /device.
+    import inspect
+
+    from medradar.radar import pages as pages_module
+
+    source = inspect.getsource(pages_module.make_pages_router) if hasattr(
+        pages_module, "make_pages_router") else inspect.getsource(pages_module)
+    assert "/company?q={quote(text)}" in source
+    # The device redirect is still there for everything else.
+    assert "/device?query={quote(text)}&from=search" in source
+
+
+def test_a_company_prefix_that_is_not_a_company_name_offers_the_aggregate():
+    """"Medtronic" is not a registered name - the register holds MEDTRONIC, INC. and four siblings - so the one
+    box landed on one product with no way forward (round 167)."""
+    from medradar.radar.pages import _company_alternatives_line
+
+    five = ["MEDTRONIC, INC.", "MEDTRONIC MINIMED, INC.", "MEDTRONIC NAVIGATION, INC.",
+            "MEDTRONIC PS MEDICAL, INC.", "MEDTRONIC POWERED SURGICAL SOLUTIONS"]
+    line = _company_alternatives_line("Medtronic", five)
+    assert "5 家" in line
+    assert "MEDTRONIC, INC." in line
+    assert "/company?q=Medtronic" in line
+    assert "这一页是其中一台设备" in line
+
+    # One legal entity means the device answer is the answer; no line.
+    assert _company_alternatives_line("Medtronic", ["MEDTRONIC, INC."]) == ""
+    assert _company_alternatives_line("Medtronic", []) == ""
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 
