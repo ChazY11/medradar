@@ -497,6 +497,25 @@ def _area_line(timeline: Any) -> str:
             f'<ul class="small" style="margin:4px 0 0 18px">{"".join(parts)}</ul>')
 
 
+def _same_name_family_block(query: str, others: Sequence[Mapping[str, Any]]) -> str:
+    """The other legal entities the same string matches, when the page resolved to one of them.
+
+    "Medtronic" resolves to MEDTRONIC SOFAMOR DANEK, INC. and every number on the page belongs to that entity.
+    The other five are a different company in FDA's own terms - they file their own 510(k)s and appear under
+    their own DUNS - so the page must not let the reader read one entity's totals as the group's.
+    """
+    if not others:
+        return ""
+    rows = "".join(
+        f'<li><a href="/company?q={quote(str(item.get("name") or ""))}">{esc(str(item.get("name") or ""))}</a>'
+        f'<span class="muted small"> {n(item.get("devices"))} 台</span></li>'
+        for item in others[:8])
+    return ('<div class="gap"><b>「' + esc(str(query)) + '」在注册表里匹配到不止一家法人。</b>'
+            '这一页的数字全部属于上面这一家；按 FDA 的口径它们是各自独立的公司，各自报批、各自持有 DUNS，'
+            '不能相加当集团总数。另外还可匹配：<ul class="small" style="margin:6px 0 0 18px">'
+            + rows + '</ul></div>')
+
+
 def _company_alternatives_line(query: str, names: Sequence[str]) -> str:
     """When the typed name is a prefix of several registered companies, say so and point at the aggregate.
 
@@ -1869,6 +1888,7 @@ def company_page(*, data: Mapping[str, Any], suggestions: Sequence[str] = ()) ->
 <p class="small muted"><a href="/">← 重新查询</a></p>
 <h1>{esc(name)}</h1><p class="lede">{esc(data.get("matched_by") or "")} · DUNS {esc(data.get("labeler_duns") or "—")}
  · <a href="/compare?q={esc(name)}">与其他公司对比</a></p>
+{_same_name_family_block(data.get("query") or name, data.get("same_name_family") or [])}
 <p class="small muted">导出：<a href="/download?kind=company&format=md&q={esc(name)}">Markdown</a>
  · <a href="/download?kind=company&format=csv&q={esc(name)}">CSV</a>
  · <a href="/download?kind=company&format=json&q={esc(name)}">JSON</a></p>
@@ -1936,6 +1956,20 @@ def _company_data(store: Any, query: str, *, snapshot: Mapping[str, Any]) -> dic
     duns, name, devices = str(row[0] or ""), str(row[1] or ""), int(row[2] or 0)
     out.update({"found": True, "labeler_duns": duns, "company_name": name,
                 "devices": devices, "matched_by": matched_by})
+    # A containment match picks the biggest entity and attributes every number to it. Measured 2026-11-29:
+    # "Medtronic" resolved to MEDTRONIC SOFAMOR DANEK, INC. with 45,433 devices and 53,128 failure records, and
+    # the other five legal entities that the same string matches were not mentioned anywhere on the page.
+    # The numbers are that entity's own; the reader needs to know which one and what else was passed over.
+    if matched_by == "公司名包含匹配":
+        try:
+            others = [(str(row2[0]), int(row2[1] or 0)) for row2 in store.conn.execute(
+                "SELECT company_name, device_count FROM udi_company WHERE company_name LIKE ? COLLATE NOCASE"
+                " ORDER BY device_count DESC LIMIT 12", (f"%{query}%",))]
+        except Exception as error:  # noqa: BLE001 - no register, no list
+            quiet.note("_company_data@1878", error)
+            others = []
+        out["same_name_family"] = [{"name": item[0], "devices": item[1]}
+                                   for item in others if item[0] != name]
 
     def scalar(sql: str, args: Sequence[Any]) -> int | None:
         # None, not 0. A missing or moved table used to make the whole stats row print zeros - "注册设备 0

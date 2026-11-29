@@ -7752,6 +7752,32 @@ def test_a_company_prefix_that_is_not_a_company_name_offers_the_aggregate():
     assert _company_alternatives_line("Medtronic", []) == ""
 
 
+def test_a_containment_match_names_the_other_legal_entities():
+    """Round 168: /company?q=Medtronic resolves to MEDTRONIC SOFAMOR DANEK, INC. and every number on the page -
+    45,433 devices, 53,128 failure records - belongs to that one entity. The other five legal entities the same
+    string matches were not mentioned. They are separate companies in FDA's terms and must not be read as a sum."""
+    from medradar.radar.pages import company_page, _same_name_family_block
+
+    block = _same_name_family_block("Medtronic", [
+        {"name": "MEDTRONIC, INC.", "devices": 900},
+        {"name": "MEDTRONIC MINIMED, INC.", "devices": 700},
+    ])
+    assert "匹配到不止一家法人" in block
+    assert "MEDTRONIC, INC." in block
+    assert "不能相加当集团总数" in block
+    assert _same_name_family_block("Medtronic", []) == ""
+
+    # It appears on the page only in the containment case.
+    base = {"query": "Medtronic", "found": True, "company_name": "MEDTRONIC SOFAMOR DANEK, INC.",
+            "labeler_duns": "830350380", "devices": 45433, "clearances": 121, "failures": 53128,
+            "trials": 0, "patents": 0, "papers": 0, "product_codes": [], "specialties": [],
+            "topics": [], "brands": [], "matched_by": "公司名包含匹配",
+            "same_name_family": [{"name": "MEDTRONIC, INC.", "devices": 900}]}
+    assert "匹配到不止一家法人" in company_page(data=base)
+    exact = dict(base, matched_by="公司名精确匹配", same_name_family=[])
+    assert "匹配到不止一家法人" not in company_page(data=exact)
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 
