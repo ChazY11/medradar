@@ -1,0 +1,31 @@
+[Unit]
+Description=MedRadar Radar Alpha public HTTPS Quick Tunnel (outbound only)
+Documentation=file:///srv/medradar/radar/app/docs/radar/LAUNCH_001_RUNBOOK.md
+After=network-online.target medradar-radar-web.service
+Wants=network-online.target medradar-radar-web.service
+
+[Service]
+Type=simple
+User=medradar
+Group=medradar
+ExecStart=/bin/sh /srv/medradar/intel/cloudflared_tunnel.sh
+Restart=always
+RestartSec=10
+# The tunnel process is a network pipe; it needs no filesystem write access beyond the one file that records
+# its own address. Measured 2026-11-29: with ProtectSystem=strict and no ReadWritePaths the wrapper's write was
+# refused by the kernel and failed silently, so the address existed only in the journal and the page never
+# showed this endpoint.
+ReadWritePaths=/srv/medradar/data/radar
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+ProtectKernelTunables=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+MemoryMax=256M
+TasksMax=32
+
+[Install]
+WantedBy=multi-user.target

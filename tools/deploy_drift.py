@@ -37,6 +37,8 @@ MANIFEST: dict[str, str] = {
         "deploy/systemd/medradar-radar-web.service.d/quiet.conf",
     "/srv/medradar/intel/preprint_nightly.sh": "deploy/preprint_nightly.sh",
     "/srv/medradar/intel/public_tunnel.sh": "deploy/scripts/public_tunnel.sh",
+    "/etc/systemd/system/medradar-radar-tunnel.service": "deploy/systemd/medradar-radar-tunnel.service",
+    "/srv/medradar/intel/cloudflared_tunnel.sh": "deploy/scripts/cloudflared_tunnel.sh",
 }
 
 

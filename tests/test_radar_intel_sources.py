@@ -8235,6 +8235,30 @@ def test_every_live_file_the_deployment_runs_exists_in_the_repo():
     assert "live-missing" in text and "repo-missing" in text
 
 
+def test_both_public_endpoints_are_listed_with_the_network_each_serves(tmp_path):
+    """Round 187: a Cloudflare quick tunnel was running beside the localhost.run one - 401 without the gate, 200
+    with it - and the page showed only one address. A reader abroad needs exactly the missing one."""
+    from medradar.radar.tunnel import ENDPOINTS, endpoints, state
+
+    radar = tmp_path
+    (radar / "public_url.txt").write_text("https://abc.app.lhr.life\n", encoding="utf-8")
+    (radar / "cloudflare_url.txt").write_text("https://xyz.trycloudflare.com\n", encoding="utf-8")
+
+    both = endpoints(radar)
+    assert [item["key"] for item in both] == ["localhost_run", "cloudflare_quick"]
+    assert both[0]["url"] == "https://abc.app.lhr.life" and both[0]["available"] is True
+    assert both[1]["url"] == "https://xyz.trycloudflare.com" and both[1]["available"] is True
+    # The reachability statement travels with each endpoint: they are not interchangeable.
+    assert "中国境内" in both[0]["reach"]
+    assert "不可达" in both[1]["reach"]
+    assert len(ENDPOINTS) == 2
+
+    # An absent file is unavailable, not an empty address.
+    (radar / "cloudflare_url.txt").unlink()
+    assert endpoints(radar)[1]["available"] is False
+    assert state(radar / "nope.txt", radar / "nope.tsv")["available"] is False
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 

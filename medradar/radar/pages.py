@@ -1114,6 +1114,7 @@ def device_dossier(timeline: Any, *, query: str, store: Any = None,
 
 
 def sources_page(*, meta: Mapping[str, Any], coverage: Mapping[str, Any] | None = None,
+                 endpoints: Sequence[Mapping[str, Any]] | None = None,
                  tunnel: Mapping[str, Any] | None = None) -> str:
     """What this deployment holds, how wide each set reaches, and what is still missing.
 
@@ -1163,6 +1164,9 @@ def sources_page(*, meta: Mapping[str, Any], coverage: Mapping[str, Any] | None 
     # The public address rotates, and during a reconnect the relay answers 502. Saying so here turns an
     # unexplained error into a known event with a timestamp.
     tunnel_state = dict(tunnel or {})
+    # Two endpoints were live while the page showed one. Each is listed with the network it was verified from,
+    # because "the site is up" means different things to a reader in Shanghai and a reader in Munich.
+    extra_endpoints = [item for item in (endpoints or []) if item.get("available")]
     if tunnel_state.get("available"):
         rotations = int(tunnel_state.get("rotations") or 0)
         history_rows = "".join(
@@ -1177,6 +1181,11 @@ def sources_page(*, meta: Mapping[str, Any], coverage: Mapping[str, Any] | None 
             '换的瞬间中继对旧地址回 502——看起来像站点挂了，其实是在重连。'
             f'最近记录到 {n(rotations)} 次地址变更，下面是最新的几次；'
             '重连后自动恢复，不需要人工干预。</p>'
+            + ("".join(
+                f'<p class="small">另一条入口（<b>{esc(str(item.get("label")))}</b>）：'
+                f'<code>{esc(str(item.get("url")))}</code> —— {esc(str(item.get("reach")))}；'
+                f'{esc(str(item.get("note")))}</p>'
+                for item in extra_endpoints if item.get("key") != "localhost_run"))
             + (f'<div class="card"><table><thead><tr><th>时间</th><th>新地址</th></tr></thead>'
                f'<tbody>{history_rows}</tbody></table></div>' if history_rows else
                '<p class="muted small">还没有记录到地址变更。</p>'))
@@ -4186,7 +4195,14 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
             except Exception as error:  # noqa: BLE001 - the coverage page renders without it
                 quiet.note("render@3725", error)
                 tunnel = {"available": False}
-            return sources_page(meta=meta, coverage=data, tunnel=tunnel)
+            try:
+                from .tunnel import endpoints as tunnel_endpoints
+
+                both = tunnel_endpoints(Path(str(radar_dir))) if radar_dir else []
+            except Exception as error:  # noqa: BLE001 - the page renders with one endpoint
+                quiet.note("render@3730", error)
+                both = []
+            return sources_page(meta=meta, coverage=data, tunnel=tunnel, endpoints=both)
 
         return HTMLResponse(cached("sources", PAGE_TTL, render))
 
