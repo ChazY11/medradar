@@ -8129,14 +8129,20 @@ def test_the_field_list_shows_rising_terms_across_fields_and_keeps_thin_sample_o
     words themselves, across fields - and a field with 12 recent papers must not appear ranked beside one with 83."""
     from medradar.radar.pages import _rising_terms_block
 
-    trends = {"Cardiovascular": {"term": "ivus", "recent": 25, "lift": 5.27, "recent_total": 83},
-              "Anesthesiology": {"term": "bariatric", "recent": 5, "lift": 3.33, "recent_total": 72},
-              "Dental": {"term": "guided", "recent": 2, "lift": 9.0, "recent_total": 12}}
+    trends = {"Cardiovascular": {"term": "ivus", "recent": 25, "lift": 5.27, "recent_total": 83,
+                                 "baseline": 2, "baseline_total": 35},
+              "Anesthesiology": {"term": "bariatric", "recent": 5, "lift": 3.33, "recent_total": 72,
+                                 "baseline": 1, "baseline_total": 48},
+              "Dental": {"term": "guided", "recent": 2, "lift": 9.0, "recent_total": 12,
+                         "baseline": 0, "baseline_total": 40}}
     block = _rising_terms_block(trends)
     assert "最近在长什么" in block
     assert "ivus" in block and "bariatric" in block
     assert "涨 5.3 倍" in block
-    assert "近 90 天 25 篇出现在 83 篇里" in block
+    assert "近 90 天 25/83 篇 · 之前一年 2/35 篇" in block or "近 90 天 25/83 篇" in block
+    # The baseline is printed: 1 paper to 17 is a big multiplier on thin evidence, and the reader must see it.
+    assert "之前一年 0/0 篇" not in block
+    assert "近 90 天 25/83 篇" in block and "之前一年 2/35 篇" in block
     # Thin sample is listed, not ranked, and never silently dropped.
     assert "样本不足 60 篇" in block and "12 篇" in block
     assert "词频变化" in block                      # the claim stays a frequency change, not a verdict
