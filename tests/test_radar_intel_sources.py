@@ -7973,6 +7973,39 @@ def test_the_paper_page_exports_its_leads_without_promoting_them():
     assert "没有品牌名与这些罕见的索引词重合" in bare
 
 
+def test_the_bodyless_list_exports_everything_not_just_the_page():
+    """Round 176: /preprints was the last page with no export, and the export must not inherit the page's cap -
+    a file listing the first 20 of 285 would be a fragment labelled as the set."""
+    import json as _json
+
+    from medradar.radar.export import preprints_csv, preprints_json, preprints_markdown
+
+    payload = {"available": True, "total": 285,
+               "by_status": {"rate_limited_block": 137, "failed": 86, "empty_record": 62},
+               "rows": [{"paper_id": "P1", "title": "T", "published_at": "2026-11-01",
+                         "status": "failed", "at": "2026-11-28"}]}
+
+    markdown = preprints_markdown(payload)
+    assert "知道存在、但拿不到正文的记录" in markdown
+    assert "| rate_limited_block | 137 |" in markdown
+    assert "过一阵再试可能就有了" in markdown          # the reason is actionable
+    # The markdown states the distinction in its own words; the JSON states it per status.
+    assert "「重试可能有用」和「来源拒绝」是两件事" in markdown
+    assert "rate_limited_block" in markdown and "137" in markdown
+    assert "| P1 | T |" in markdown
+
+    payload_json = _json.loads(preprints_json(payload))
+    assert payload_json["total"] == 285
+    assert payload_json["status_meaning"]["failed"]
+    assert any("不是「没有这篇论文」" in line for line in payload_json["bounds"])
+
+    assert preprints_csv(payload).splitlines()[0] == "paper_id,title,published_at,status,at"
+
+    # A missing corpus directory is a stated gap, not an empty file with a heading.
+    missing = preprints_markdown({"available": False, "total": 0, "by_status": {}, "rows": []})
+    assert "不是没有这样的记录" in missing
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 

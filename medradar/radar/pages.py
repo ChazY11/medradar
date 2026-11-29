@@ -1515,6 +1515,10 @@ def _bodyless_page(payload: Mapping[str, Any]) -> str:
     rows = list(data.get("rows") or [])
     by_status = dict(data.get("by_status") or {})
     total = int(data.get("total") or 0)
+    export_line = ('<p class="small muted">导出：<a href="/download?kind=preprints&format=md">Markdown</a>'
+                   ' · <a href="/download?kind=preprints&format=csv">CSV</a>'
+                   ' · <a href="/download?kind=preprints&format=json">JSON</a>'
+                   ' —— 全量列出（不受这一页的显示条数限制），每条带状态与含义。</p>')
     shown = int(data.get("shown") or len(rows))
     cells = []
     for item in rows:
@@ -1545,7 +1549,7 @@ def _bodyless_page(payload: Mapping[str, Any]) -> str:
     more = (f'<p class="small muted">显示前 {n(shown)} 条，共 {n(total)} 条。</p>'
             if shown < total else "")
     return layout(title="只有元数据的论文 · MedRadar",
-                  body=('<h1>只有元数据的论文</h1>' + head + table + more
+                  body=('<h1>只有元数据的论文</h1>' + head + table + more + export_line
                         + '<p class="small muted"><a href="/sources">← 数据覆盖</a></p>'),
                   active="sources")
 
@@ -4239,7 +4243,7 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
     def download(q: str = Query("", max_length=240),
                  name: str = Query("", max_length=120),
                  kind: str = Query("device",
-                          pattern="^(device|compare|areas|area|area_failures|company|papers|recent|map|paper)$"),
+                          pattern="^(device|compare|areas|area|area_failures|company|papers|recent|map|paper|preprints)$"),
                  format: str = Query("md", pattern="^(md|csv|json)$"),
                  sort: str = Query("devices",
                           pattern="^(devices|papers|pending|companies|recent|trend)$")) -> Any:
@@ -4270,6 +4274,23 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
                                        body=gap_note("device_not_in_udi_register"),
                                        active="device"), status_code=503)
         try:
+            if kind == "preprints":
+                from .watermark import utc_today
+                # Scanned without a cap: an export that listed only the page's first 20 would be a fragment
+                # labelled as the set.
+                from .preprint_meta import scan as scan_bodyless
+
+                papers_dir = os.environ.get("MEDRADAR_PAPERS") or ""
+                payload = scan_bodyless(papers_dir, limit=0) if papers_dir else {
+                    "available": False, "total": 0, "by_status": {}, "rows": [], "corpus": ""}
+                body_text = export_mod.preprints_any(payload, format)
+                return Response(
+                    content=body_text.encode("utf-8"),
+                    media_type={"md": "text/markdown; charset=utf-8",
+                                "csv": "text/csv; charset=utf-8",
+                                "json": "application/json; charset=utf-8"}.get(format, "text/plain"),
+                    headers={"Content-Disposition":
+                             f'attachment; filename="medradar-bodyless-{utc_today()}.{format}"'})
             if kind == "paper":
                 # The paper page's own data path, so the file cannot say more than the page does.
                 from .papers_index import brands_for_terms, distinctive_terms, paper_record, paper_terms

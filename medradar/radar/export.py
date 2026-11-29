@@ -1299,3 +1299,82 @@ def paper_any(record: Mapping[str, Any], terms: Sequence[Mapping[str, Any]],
         return paper_csv(terms, brands, paper_id)
     return paper_markdown(record, terms, brands, paper_id)
 
+#: What each bodyless status means, in words a reader can act on. Same wording the page uses.
+BODYLESS_MEANING = {
+    "rate_limited_block": "被限流拒绝（403/429）——过一阵再试可能就有了",
+    "access_restricted": "来源限制访问——重试不会变",
+    "empty_record": "来源返回了空记录——这条可能本来就没有正文",
+    "no_fulltext": "没有公开全文（只有摘要或付费墙）",
+    "failed": "抓取失败——原因未分类",
+    "unreadable": "语料文件本身读不出来——需要人看一眼",
+}
+
+
+def preprints_markdown(payload: Mapping[str, Any]) -> str:
+    """Every record we know exists but could not fetch, with its reason.
+
+    The page exists because "we have 285 records with no text" is a different fact from "we have not looked".
+    The export must keep the breakdown, or a recipient sees a list of identifiers with no way to judge it.
+    """
+    rows = payload.get("rows") or []
+    by_status = payload.get("by_status") or {}
+    total = int(payload.get("total") or 0)
+    lines = ["# 知道存在、但拿不到正文的记录", "",
+             f"> 导出于 {_stamp()}。{SOURCE_LINE}", ""]
+    if not payload.get("available"):
+        lines += ["> 语料目录不存在，所以这张表是空的——不是没有这样的记录。", ""]
+        return "\n".join(lines)
+    lines += [f"> 共 {total:,} 条。这些记录在索引里（有标题、有日期、有编号），但正文抓不到。"
+              "每一条都带原因；「重试可能有用」和「来源拒绝」是两件事。", ""]
+    if by_status:
+        lines += ["| 原因 | 条数 | 含义 |", "| --- | ---: | --- |"]
+        for status, count in sorted(by_status.items(), key=lambda kv: -kv[1]):
+            meaning = BODYLESS_MEANING.get(status, "")
+            lines.append(f"| {status} | {int(count):,} | {meaning} |")
+        lines.append("")
+    if not rows:
+        lines += ["> 这一页只列出前若干条；导出为空时说明没有扫描到可列的行。", ""]
+        return "\n".join(lines)
+    lines += ["| 编号 | 标题 | 发表日期 | 状态 | 尝试于 |", "| --- | --- | --- | --- | --- |"]
+    for item in rows:
+        title = str(item.get("title") or "").replace("|", "\\|")
+        lines.append(f"| {item.get('paper_id') or ''} | {title} | {item.get('published_at') or ''} | "
+                     f"{item.get('status') or ''} | {item.get('at') or ''} |")
+    return "\n".join(lines)
+
+
+def preprints_json(payload: Mapping[str, Any]) -> str:
+    return _json_payload(
+        "preprints_bodyless",
+        available=bool(payload.get("available")),
+        total=int(payload.get("total") or 0),
+        by_status={str(k): int(v) for k, v in (payload.get("by_status") or {}).items()},
+        rows=[{"paper_id": item.get("paper_id"), "title": item.get("title"),
+               "published_at": item.get("published_at"), "status": item.get("status"),
+               "at": item.get("at")} for item in (payload.get("rows") or [])],
+        status_meaning=BODYLESS_MEANING,
+        bounds=["这些都是「知道它存在、但正文抓不到」的记录，不是「没有这篇论文」。",
+                "rate_limited_block 与 failed 值得重试；access_restricted 与 no_fulltext 重试不会改变。",
+                "总量按语料目录里的边车文件统计；边车读不出来时计入 unreadable。"])
+
+
+def preprints_csv(payload: Mapping[str, Any]) -> str:
+    import csv
+    import io
+
+    buffer = io.StringIO()
+    writer = csv.writer(buffer)
+    writer.writerow(["paper_id", "title", "published_at", "status", "at"])
+    for item in payload.get("rows") or []:
+        writer.writerow([item.get("paper_id"), item.get("title"), item.get("published_at"),
+                         item.get("status"), item.get("at")])
+    return buffer.getvalue()
+
+
+def preprints_any(payload: Mapping[str, Any], fmt: str) -> str:
+    if fmt == "json":
+        return preprints_json(payload)
+    if fmt == "csv":
+        return preprints_csv(payload)
+    return preprints_markdown(payload)
+
