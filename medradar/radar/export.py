@@ -1121,3 +1121,99 @@ __all__ = ["area_csv", "area_failures_csv", "area_failures_json", "area_json", "
            "company_csv", "company_json", "company_markdown", "compare_csv", "compare_json",
            "compare_markdown", "device_csv", "device_json", "device_markdown",
            "field_papers_json", "field_papers_markdown"]
+
+def map_markdown(payload: Mapping[str, Any]) -> str:
+    """The technology map as a file: topic -> company -> the evidence that puts them together.
+
+    The page is browsable and 11,987 characters; this is the same content in the shape a reader forwards and a
+    colleague can check. Confirmation level travels with every row, because TOPIC_RELATED and CONFIRMED are not
+    the same claim and a table that drops the label makes them look alike.
+    """
+    topics = payload.get("topics") or []
+    counts = payload.get("counts") or {}
+    stamp = _stamp()
+    lines = ["# 科技地图：谁在做哪一块", "",
+             f"> 导出于 {stamp}。{SOURCE_LINE}", "",
+             f"> {len(topics)} 个技术主题 · {int(counts.get('nodes') or 0):,} 个图谱节点 · "
+             f"{int(counts.get('edges') or 0):,} 条关联。每一条「某公司在做某主题」都挂着出处；"
+             "标着 TOPIC_RELATED 的是按文本规则关联的，比 CONFIRMED 弱——不要把两者当成一件事。", ""]
+    semantics = (payload.get("time_semantics") or {}).get("statement_zh")
+    if semantics:
+        lines += [f"> 时间语义：{semantics}", ""]
+    for topic in topics:
+        label = str(topic.get("label_zh") or topic.get("label_en") or topic.get("topic_id") or "")
+        lines += [f"## {label}", ""]
+        description = str(topic.get("description") or "").strip()
+        if description:
+            lines += [f"{description}", ""]
+        rows = []
+        for company in topic.get("companies") or []:
+            evidence = company.get("evidence") or []
+            first = evidence[0] if evidence else {}
+            rows.append((str(company.get("display_name") or company.get("organization_id") or ""),
+                         len(evidence),
+                         str(first.get("confirmation") or "—"),
+                         str(first.get("title") or first.get("url") or first.get("source") or "—")))
+        if not rows:
+            lines += ["> 这个主题还没有证据。", ""]
+            continue
+        lines += ["| 公司 | 证据条数 | 最强确认级别 | 最近出处 |", "| --- | ---: | --- | --- |"]
+        for name, count, level, source in rows:
+            safe = source.replace("|", "\\|")
+            lines.append(f"| {name} | {count} | {level} | {safe} |")
+        lines.append("")
+    return "\n".join(lines)
+
+
+def map_json(payload: Mapping[str, Any]) -> str:
+    """The same map, machine-readable, with the confirmation level on every evidence item."""
+    topics = []
+    for topic in payload.get("topics") or []:
+        topics.append({
+            "topic_id": topic.get("topic_id"),
+            "label_zh": topic.get("label_zh"),
+            "label_en": topic.get("label_en"),
+            "family": topic.get("family"),
+            "companies": [{
+                "organization_id": company.get("organization_id"),
+                "display_name": company.get("display_name"),
+                "evidence": [{"confirmation": item.get("confirmation"),
+                              "title": item.get("title"),
+                              "url": item.get("url"),
+                              "source": item.get("source")}
+                             for item in (company.get("evidence") or [])],
+            } for company in (topic.get("companies") or [])],
+        })
+    return _json_payload("technology_map", known_at=payload.get("known_at"),
+                         valid_at=payload.get("valid_at"),
+                         counts=payload.get("counts") or {}, topics=topics,
+                         bounds=["TOPIC_RELATED 是按文本规则关联的，比 CONFIRMED 弱，不能当成同一件事。",
+                                 "图谱只覆盖已追踪的公司；没有图谱的公司有技术领域（按产品码分类），"
+                                 "但没有这里的关系。",
+                                 "节点与关联数来自一次快照，不是实时计算。"])
+
+
+def map_csv(payload: Mapping[str, Any]) -> str:
+    """One row per (topic, company, evidence) - what a spreadsheet wants."""
+    import csv
+    import io
+
+    buffer = io.StringIO()
+    writer = csv.writer(buffer)
+    writer.writerow(["topic_id", "topic_zh", "organization_id", "company", "confirmation",
+                     "evidence_title", "evidence_url", "evidence_source"])
+    for topic in payload.get("topics") or []:
+        for company in topic.get("companies") or []:
+            evidence = company.get("evidence") or [{}]
+            for item in evidence:
+                writer.writerow([topic.get("topic_id"), topic.get("label_zh"),
+                                 company.get("organization_id"), company.get("display_name"),
+                                 item.get("confirmation"), item.get("title"),
+                                 item.get("url"), item.get("source")])
+    return buffer.getvalue()
+
+
+def map_any(payload: Mapping[str, Any], fmt: str) -> str:
+    return {"md": map_markdown, "json": map_json, "csv": map_csv}.get(
+        fmt, map_markdown)(payload)
+

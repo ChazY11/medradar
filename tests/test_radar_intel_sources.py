@@ -7904,6 +7904,41 @@ def test_the_field_page_carries_the_same_coverage_sentence():
     assert "全部查过" not in bare and "够不到它们" not in bare
 
 
+def test_the_technology_map_exports_in_three_formats_with_its_confirmation_levels():
+    """Round 174: /map was the one page with no export - the artifact an engineer forwards when the question is
+    "who is working on this, and what says so"."""
+    from medradar.radar.export import map_csv, map_json, map_markdown
+
+    payload = {"known_at": "2026-11-28T20:46:17Z", "valid_at": "2026-11-28T20:46:17Z",
+               "counts": {"topics_with_evidence": 1, "nodes": 128270, "edges": 107729},
+               "time_semantics": {"statement_zh": "知识时间"},
+               "topics": [{"topic_id": "ai_cds", "label_zh": "AI 临床决策支持", "label_en": "AI CDS",
+                           "description": "d", "companies": [
+                               {"organization_id": "draeger", "display_name": "Dräger",
+                                "evidence": [{"confirmation": "CONFIRMED", "title": "T1",
+                                              "url": "http://x", "source": "s"}]},
+                               {"organization_id": "philips", "display_name": "Philips",
+                                "evidence": [{"confirmation": "TOPIC_RELATED", "title": "T2",
+                                              "url": "http://y", "source": "s"}]}]}]}
+
+    markdown = map_markdown(payload)
+    assert "AI 临床决策支持" in markdown
+    assert "| Dräger | 1 | CONFIRMED | T1 |" in markdown
+    # The weaker level keeps its label, which is the whole reason the page distinguishes them.
+    assert "TOPIC_RELATED" in markdown
+    assert "不要把两者当成一件事" in markdown
+
+    rows = map_csv(payload).splitlines()
+    assert rows[0].startswith("topic_id,topic_zh")
+    assert len(rows) == 3                       # header + one row per evidence item
+    assert "TOPIC_RELATED" in rows[2]
+
+    payload_json = map_json(payload)
+    assert '"schema": "medradar.radar.technology_map.export.v1"' in payload_json
+    assert "TOPIC_RELATED" in payload_json
+    assert '"bounds"' in payload_json
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 

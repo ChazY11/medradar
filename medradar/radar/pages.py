@@ -1288,6 +1288,9 @@ def map_page(*, payload: Mapping[str, Any], snapshot_at: str = "") -> str:
     body = f"""
 <h1>科技地图：谁在做哪一块</h1>
 {_snapshot_age_line(snapshot_at)}
+<p class="small muted">导出：<a href="/download?kind=map&format=md">Markdown</a>
+ · <a href="/download?kind=map&format=csv">CSV</a>
+ · <a href="/download?kind=map&format=json">JSON</a> —— 每一条都带确认级别，可以直接发给同事核对。</p>
 <p class="lede">{n(len(topics))} 个技术主题 · {n(counts.get("nodes"))} 个图谱节点 ·
 {n(counts.get("edges"))} 条关联。每一条"某公司在做某主题"都挂着它的出处，
 可以点开核对。标着 <code>TOPIC_RELATED</code> 的是按文本规则关联的，比
@@ -4232,7 +4235,7 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
     def download(q: str = Query("", max_length=240),
                  name: str = Query("", max_length=120),
                  kind: str = Query("device",
-                          pattern="^(device|compare|areas|area|area_failures|company|papers|recent)$"),
+                          pattern="^(device|compare|areas|area|area_failures|company|papers|recent|map)$"),
                  format: str = Query("md", pattern="^(md|csv|json)$"),
                  sort: str = Query("devices",
                           pattern="^(devices|papers|pending|companies|recent|trend)$")) -> Any:
@@ -4263,6 +4266,32 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
                                        body=gap_note("device_not_in_udi_register"),
                                        active="device"), status_code=503)
         try:
+            if kind == "map":
+                from .watermark import utc_today
+                # The map reads a snapshot, not tables: same file the page uses, so the export cannot disagree
+                # with the page it came from (audit 17's rule about one number, one source).
+                snapshot = Path(str(getattr(service.paths, "root", ""))) / "map_page.json"
+                if not snapshot.is_file():
+                    return HTMLResponse(layout(
+                        title="科技地图还没有生成 · MedRadar",
+                        body=gap_note("technology_map_unavailable"),
+                        active="map"), status_code=503)
+                try:
+                    payload = json.loads(snapshot.read_text(encoding="utf-8"))
+                except (OSError, ValueError) as error:
+                    return HTMLResponse(layout(
+                        title="科技地图快照读取失败 · MedRadar",
+                        body=gap_note("technology_map_unavailable",
+                                      extra=f'<span class="small muted">{esc(str(error)[:200])}</span>'),
+                        active="map"), status_code=503)
+                body_text = export_mod.map_any(payload if isinstance(payload, Mapping) else {}, format)
+                return Response(
+                    content=body_text.encode("utf-8"),
+                    media_type={"md": "text/markdown; charset=utf-8",
+                                "csv": "text/csv; charset=utf-8",
+                                "json": "application/json; charset=utf-8"}.get(format, "text/plain"),
+                    headers={"Content-Disposition":
+                             f'attachment; filename="medradar-map-{utc_today()}.{format}"'})
             if kind == "areas":
                 from .specialty import read as read_specialties
 
