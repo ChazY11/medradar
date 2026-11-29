@@ -1095,7 +1095,24 @@ def sources_page(*, meta: Mapping[str, Any], coverage: Mapping[str, Any] | None 
     return layout(title="数据覆盖 · MedRadar", body=body, active="sources")
 
 
-def map_page(*, payload: Mapping[str, Any]) -> str:
+def _snapshot_age_line(snapshot_at: str) -> str:
+    """When the map snapshot was written, and whether that is long enough to distrust it.
+
+    The page answered from a file and never said how old it was: a nightly that stopped running would leave the
+    map frozen at its last good state with nothing on screen to say so (audit 16, question 3 - /map was the one
+    page never put through a breakage run, and its failure mode was not a broken table but a stale file).
+    """
+    if not snapshot_at:
+        return ""
+    phrase, stale = _age_phrase(snapshot_at)
+    if not phrase:
+        return ""
+    mark = ('<b class="muted">已过期</b>——夜间任务可能没有在跑，' if stale else "")
+    return (f'<p class="small muted">快照生成于 {esc(str(snapshot_at)[:16].replace("T", " "))}'
+            f'（{esc(phrase)}）。{mark}页面数字来自这一次生成，不是每次请求重算。</p>')
+
+
+def map_page(*, payload: Mapping[str, Any], snapshot_at: str = "") -> str:
     """The technology map, browsable: which company is working on which topic, and what says so.
 
     The API answers this as JSON with per-evidence nodes; a reader needs the opposite order - the
@@ -1135,6 +1152,7 @@ def map_page(*, payload: Mapping[str, Any]) -> str:
 
     body = f"""
 <h1>科技地图：谁在做哪一块</h1>
+{_snapshot_age_line(snapshot_at)}
 <p class="lede">{n(len(topics))} 个技术主题 · {n(counts.get("nodes"))} 个图谱节点 ·
 {n(counts.get("edges"))} 条关联。每一条"某公司在做某主题"都挂着它的出处，
 可以点开核对。标着 <code>TOPIC_RELATED</code> 的是按文本规则关联的，比
@@ -4629,6 +4647,16 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
                                        '<code>tools/build_map.py</code> 生成快照；'
                                        '夜间任务也会刷新。</p>')),
                 active="map"), status_code=503)
+        # The snapshot's own age, not the knowledge cut it carries: `known_at` says which store state the
+        # query saw, `snapshot_at` says when the file was written. A nightly that has been failing for a week
+        # shows up in the second number and not the first.
+        from datetime import datetime as _dt, timezone as _tz
+
+        try:
+            snapshot_at = _dt.fromtimestamp(snapshot.stat().st_mtime, _tz.utc).isoformat(
+                timespec="seconds")
+        except OSError:
+            snapshot_at = ""
         try:
             payload = json.loads(snapshot.read_text(encoding="utf-8"))
         except (OSError, ValueError) as error:
@@ -4638,7 +4666,8 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
                       + gap_note("technology_map_unavailable",
                                  extra=f'<span class="small muted">{esc(str(error)[:200])}</span>')),
                 active="map"), status_code=503)
-        return HTMLResponse(map_page(payload=payload if isinstance(payload, Mapping) else {}))
+        return HTMLResponse(map_page(payload=payload if isinstance(payload, Mapping) else {},
+                                     snapshot_at=snapshot_at))
 
     # Canonical requests, in the order a first reader is likely to need them. Each one goes through
     # cached(), so the page is rendered once at startup instead of on the first click.

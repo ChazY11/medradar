@@ -7580,6 +7580,30 @@ def test_the_device_page_puts_its_own_numbers_before_the_field_chatter():
     assert cards < source.index("<h2>1 · 批文与规格</h2>")
 
 
+def test_the_map_says_how_old_its_snapshot_is():
+    """Audit 16's third question: /map was never put through a breakage run because it reads a file, not tables -
+    and its failure mode was exactly the one the other pages had: a stale snapshot rendered as current."""
+    from datetime import datetime, timedelta, timezone
+
+    from medradar.radar.pages import _snapshot_age_line, map_page
+
+    now = datetime.now(timezone.utc)
+    fresh = (now - timedelta(hours=3)).isoformat(timespec="seconds")
+    stale = (now - timedelta(days=5)).isoformat(timespec="seconds")
+
+    assert "快照生成于" in _snapshot_age_line(fresh)
+    assert "已过期" not in _snapshot_age_line(fresh)
+    assert "已过期" in _snapshot_age_line(stale)
+    assert "夜间任务可能没有在跑" in _snapshot_age_line(stale)
+    assert _snapshot_age_line("") == ""
+
+    page = map_page(payload={"topics": [], "counts": {}, "time_semantics": {}}, snapshot_at=stale)
+    assert "已过期" in page
+    # The healthy snapshot keeps the line without the warning.
+    healthy = map_page(payload={"topics": [], "counts": {}, "time_semantics": {}}, snapshot_at=fresh)
+    assert "快照生成于" in healthy and "已过期" not in healthy
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 
