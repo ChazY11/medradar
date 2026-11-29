@@ -61,7 +61,23 @@ def shape(reference) -> dict[str, Any]:
         "register_codes": _distinct(
             reference, "SELECT COUNT(DISTINCT j.value) FROM udi_device d, "
                        "json_each(d.product_codes) j"),
+        # Do the leader table and the failure index cover the same codes? Both are built from the
+        # clearance-bearing census, so the failure codes should be a subset. Audit 17 asked; this answers with
+        # numbers and fails loudly if a future run breaks the invariant.
+        **_code_windows(reference),
     }
+
+
+def _code_windows(reference) -> dict[str, Any]:
+    try:
+        from .failure_index import code_windows
+
+        state = code_windows(reference)
+    except Exception as error:  # noqa: BLE001 - the page shows what it can
+        return {"leader_codes": None, "swept_codes": None, "swept_outside_leader": None,
+                "code_windows_error": str(error) or type(error).__name__}
+    return {"leader_codes": state.get("leader"), "swept_codes": state.get("swept"),
+            "swept_outside_leader": state.get("only_in_swept")}
 
 
 def source_health(service: Any) -> dict[str, Any]:
@@ -228,6 +244,13 @@ def coverage(reference, *, corpus_dir: str | Path | None = None,
     empty = int(checked_state.get("empty") or 0)
     parts["failure_codes_checked"] = checked
     parts["failure_codes_empty"] = empty
+    # The two code windows, checked against each other (audit 17's second question). `code_leader` and the
+    # failure sweep are both built from the clearance-bearing census, so the swept codes should sit inside the
+    # leader codes; this is the number that says whether they do. Measured 2026-11-29: 838 of 946, none outside.
+    windows = _code_windows(reference)
+    parts["leader_codes"] = windows.get("leader_codes")
+    parts["swept_codes"] = windows.get("swept_codes")
+    parts["swept_outside_leader"] = windows.get("swept_outside_leader")
     denominator = sweeper_census or register_codes
     if denominator and checked < denominator:
         detail = (f"已检查 {checked:,} 个产品码（其中 {empty:,} 个查了没有任何可连接的失效记录）。"

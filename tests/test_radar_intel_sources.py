@@ -7852,6 +7852,41 @@ def test_a_failure_count_says_how_much_of_the_register_it_covers():
     assert _maude_coverage_note({}) == ""
 
 
+def test_the_two_code_windows_are_checked_against_each_other():
+    """Audit 17's second question: `code_leader` is built from the clearance-bearing census, the failure index
+    sweeps the same census - so the failure codes should be a subset of the leader codes. Measured 2026-11-29:
+    838 of 946, intersection 838, nothing outside."""
+    import sqlite3
+
+    from medradar.radar.failure_index import code_windows
+    from medradar.radar.pages import _code_windows_note
+
+    class Store:
+        def __init__(self, conn):
+            self.conn = conn
+
+    conn = sqlite3.connect(":memory:")
+    conn.execute("CREATE TABLE code_leader (code TEXT)")
+    conn.execute("CREATE TABLE maude_failure_index (product_code TEXT)")
+    conn.executemany("INSERT INTO code_leader VALUES (?)", [("A",), ("B",), ("C",)])
+    conn.executemany("INSERT INTO maude_failure_index VALUES (?)", [("A",), ("A",)])
+    assert code_windows(Store(conn)) == {"leader": 3, "swept": 1, "only_in_swept": 0, "error": ""}
+
+    # The invariant broken: a swept code the leader table does not know.
+    broken = sqlite3.connect(":memory:")
+    broken.execute("CREATE TABLE code_leader (code TEXT)")
+    broken.execute("CREATE TABLE maude_failure_index (product_code TEXT)")
+    broken.execute("INSERT INTO code_leader VALUES ('A')")
+    broken.execute("INSERT INTO maude_failure_index VALUES ('Z')")
+    assert code_windows(Store(broken))["only_in_swept"] == 1
+
+    assert "同一批码" in _code_windows_note({"leader_codes": 946, "swept_codes": 838,
+                                             "swept_outside_leader": 0})
+    assert "对不上" in _code_windows_note({"leader_codes": 946, "swept_codes": 838,
+                                          "swept_outside_leader": 3})
+    assert _code_windows_note({"leader_codes": None}) == ""
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 

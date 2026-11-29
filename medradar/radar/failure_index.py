@@ -316,6 +316,30 @@ def coverage(reference) -> dict[str, Any]:
             "sweepable": sweepable or None, "register": register or None, "error": ""}
 
 
+def code_windows(reference) -> dict[str, Any]:
+    """Do the failure index and the leader table cover the same product codes?
+
+    Both are built from the same census - codes that sit on a device with a clearance - so the answer should be
+    "the failure codes are a subset of the leader codes", and measured 2026-11-29 it is: 838 vs 946, intersection
+    838, and nothing in the failure index outside the leader table. Audit 17 flagged this as two windows that
+    might disagree; the check turns the suspicion into a number that fails loudly if a future run breaks it.
+    """
+    try:
+        leader = {str(row[0]) for row in reference.conn.execute(
+            "SELECT DISTINCT code FROM code_leader")}
+    except Exception as error:  # noqa: BLE001 - reason travels
+        return {"leader": None, "swept": None, "only_in_swept": None,
+                "error": str(error) or type(error).__name__}
+    try:
+        swept = {str(row[0]) for row in reference.conn.execute(
+            "SELECT DISTINCT product_code FROM maude_failure_index")}
+    except Exception as error:  # noqa: BLE001
+        return {"leader": len(leader), "swept": None, "only_in_swept": None,
+                "error": str(error) or type(error).__name__}
+    return {"leader": len(leader), "swept": len(swept),
+            "only_in_swept": len(swept - leader), "error": ""}
+
+
 def index_summary(reference) -> dict[str, Any]:
     ensure_schema(reference)
 

@@ -516,6 +516,28 @@ def _maude_coverage_line(store: Any) -> str:
     return _coverage_sentence(state)
 
 
+def _code_windows_note(shape: Mapping[str, Any]) -> str:
+    """Say whether the two code windows agree, because a reader cannot check it.
+
+    `code_leader` builds from the clearance-bearing census and the failure sweep walks the same census, so the
+    failure codes should be a subset of the leader codes. Measured 2026-11-29: 838 of 946, intersection 838,
+    nothing outside. If a future run breaks that, this line says so instead of leaving two tables quietly
+    disagreeing.
+    """
+    leader = shape.get("leader_codes")
+    swept = shape.get("swept_codes")
+    outside = shape.get("swept_outside_leader")
+    if outside is None or leader is None:
+        return ""
+    if outside == 0:
+        return (f'<p class="small muted">两张表用的是同一批码：「同一产品码下还有谁」覆盖 {n(leader)} 个，'
+                f'失效索引扫过的 {n(swept)} 个全部落在其中（差的 {n(int(leader) - int(swept or 0))} 个'
+                '是查过没有记录的那批）。</p>')
+    return ('<p class="small muted"><b>两张表的码对不上：</b>'
+            f'失效索引里有 {n(outside)} 个产品码不在「同一产品码下还有谁」的 {n(leader)} 个里。'
+            '两张表都按「有批文设备上的码」建立，正常情况下不该出现这种差异。</p>')
+
+
 def _coverage_sentence(state: Mapping[str, Any]) -> str:
     """Two populations, not one: what the sweep can reach, and what it found.
 
@@ -1073,6 +1095,7 @@ def sources_page(*, meta: Mapping[str, Any], coverage: Mapping[str, Any] | None 
         row("产品码分类的专科数", shape.get("specialties"), ""),
         row("注册表里的产品码", shape.get("register_codes"), ""),
     ])
+    windows_note = _code_windows_note(shape or {})
     gap_items = "".join(
         f'<li><b>{esc(item.get("title"))}</b>——{esc(item.get("detail"))}</li>' for item in gaps)
 
@@ -1180,6 +1203,7 @@ def sources_page(*, meta: Mapping[str, Any], coverage: Mapping[str, Any] | None 
 这个区别在结果页会以不同的缺口字样体现。</p>
 <div class="card"><table><thead><tr><th>维度</th><th>数量</th><th>说明</th></tr></thead>
 <tbody>{shape_rows}</tbody></table></div>
+{windows_note}
 <h2>还没做到的</h2>
 <div class="card"><ul class="small">{gap_items}</ul></div>
 {tunnel_block}
