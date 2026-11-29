@@ -8124,6 +8124,32 @@ def test_one_fact_one_number_on_the_coverage_page(tmp_path):
     assert coverage_module._map_companies(Service(tmp_path / "missing")) == (0, [])
 
 
+def test_the_field_list_shows_rising_terms_across_fields_and_keeps_thin_sample_out():
+    """Round 181: the field table could be sorted by rise, but an engineer looking for a direction wants the
+    words themselves, across fields - and a field with 12 recent papers must not appear ranked beside one with 83."""
+    from medradar.radar.pages import _rising_terms_block
+
+    trends = {"Cardiovascular": {"term": "ivus", "recent": 25, "lift": 5.27, "recent_total": 83},
+              "Anesthesiology": {"term": "bariatric", "recent": 5, "lift": 3.33, "recent_total": 72},
+              "Dental": {"term": "guided", "recent": 2, "lift": 9.0, "recent_total": 12}}
+    block = _rising_terms_block(trends)
+    assert "最近在长什么" in block
+    assert "ivus" in block and "bariatric" in block
+    assert "涨 5.3 倍" in block
+    assert "近 90 天 25 篇出现在 83 篇里" in block
+    # Thin sample is listed, not ranked, and never silently dropped.
+    assert "样本不足 60 篇" in block and "12 篇" in block
+    assert "词频变化" in block                      # the claim stays a frequency change, not a verdict
+
+    # Nothing to rank but thin rows: still says so.
+    thin_only = _rising_terms_block({"Dental": {"term": "guided", "recent": 1,
+                                                "lift": 9.0, "recent_total": 3}})
+    assert "没有可排的上升词" in thin_only and "样本不足" in thin_only
+
+    # No table at all is a stated absence, not an empty block.
+    assert "还没有生成" in _rising_terms_block({}, trends_gap="field_trend_unreadable")
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 

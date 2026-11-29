@@ -516,6 +516,55 @@ def _maude_coverage_line(store: Any) -> str:
     return _coverage_sentence(state)
 
 
+#: A field needs at least this many recent papers before its top term is quoted in the cross-field list.
+#: Same threshold the trend sort uses, for the same reason: a five-paper field's "rise" is one paper.
+RISING_MIN_RECENT = 60
+
+
+def _rising_terms_block(trends: Mapping[str, Mapping[str, Any]], *, trends_gap: str = "") -> str:
+    """One line per field that has both a rising term and enough sample to talk about it.
+
+    The field table can be sorted by rise, but that answers "which field" - an engineer scanning for a direction
+    wants the words themselves, across fields, with the sample size beside each so a thin one is visible as thin.
+    """
+    if not trends:
+        return ('<p class="small muted">上升词表还没有生成，所以这里没有一句话——不是这些领域没有在变。</p>'
+                if trends_gap else "")
+    rows = []
+    for specialty, entry in trends.items():
+        term = str(entry.get("term") or "").strip()
+        recent = int(entry.get("recent") or 0)
+        total = int(entry.get("recent_total") or 0)
+        lift = float(entry.get("lift") or 0)
+        if not term:
+            continue
+        rows.append((specialty, term, recent, total, lift))
+    if not rows:
+        return ""
+    # Two groups, kept apart: fields whose sample clears the threshold are ranked; the rest are listed as
+    # unranked rather than dropped, because "we cannot rank it" is not "nothing is happening".
+    ranked = [row for row in rows if row[3] >= RISING_MIN_RECENT]
+    thin = [row for row in rows if row[3] < RISING_MIN_RECENT]
+    ranked.sort(key=lambda row: (-row[4], -row[2]))
+    cells = "".join(
+        f'<li><b>{esc(term)}</b> · <a href="/area?name={quote(specialty)}">{esc(specialty)}</a>'
+        f'<span class="muted small"> 涨 {lift:.1f} 倍 · 近 90 天 {n(recent)} 篇出现在 {n(total)} 篇里</span></li>'
+        for specialty, term, recent, total, lift in ranked[:6])
+    thin_line = ""
+    if thin:
+        thin.sort(key=lambda row: -row[2])
+        names = "、".join(f"{esc(row[0])}（{n(row[3])} 篇）" for row in thin[:6])
+        thin_line = (f'<p class="small muted">样本不足 {RISING_MIN_RECENT} 篇、不参与排名的领域：'
+                     f'{names}——样本小的时候涨幅容易被一两篇论文拉高。</p>')
+    if not cells:
+        return ('<p class="small muted">没有一个领域的近期样本达到 '
+                f'{RISING_MIN_RECENT} 篇，所以这一轮没有可排的上升词。</p>' + thin_line)
+    return ('<div class="card"><h4>最近在长什么</h4>'
+            '<p class="small muted">每个领域取上升最快的一个索引词。涨幅是<b>词频变化</b>，不是价值判断；'
+            '样本量写在每一条后面。</p><ul class="small" style="margin:6px 0 0 18px">'
+            + cells + "</ul>" + thin_line + "</div>")
+
+
 def _patent_lane_block(lane: Mapping[str, Any]) -> str:
     """The patent lane as numbers: what we hold, what the last run managed, how much of the register that is.
 
@@ -3146,6 +3195,8 @@ def areas_page(*, data: Mapping[str, Any]) -> str:
         "pending": "还没被文献线抓到过的领域排在最前，再按设备数——这是待办队列，不是阅读顺序。",
     }.get(order, "")
 
+    rising_block = _rising_terms_block(trends, trends_gap="")
+
     def _recent_cell(specialty: str) -> str:
         entry = recency.get(specialty) or {}
         if not entry:
@@ -3222,6 +3273,7 @@ def areas_page(*, data: Mapping[str, Any]) -> str:
 以及设备数最多的那几家。点公司名直接进档案。</p>
 <p class="small">{tabs}</p>
 <p class="muted small">{esc(order_note)}</p>
+{rising_block}
 <p class="small muted">导出：<a href="/download?kind=areas&format=md">Markdown</a>
  · <a href="/download?kind=areas&format=csv">CSV</a>
  · <a href="/download?kind=areas&format=json">JSON</a></p>
