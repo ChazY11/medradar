@@ -6740,8 +6740,11 @@ def test_a_device_page_names_the_other_registrants_in_its_code(tmp_path):
     assert "算于 2026-11-29" in html              # the table's stamp travels with it
     assert "不是销量、不是市场份额" in html
 
-    # No table built: no block, rather than an empty heading.
-    assert _code_peers_block({}, Head()) == ""
+    # Empty and readable: an explanation instead of an empty heading - and no table, because there is no data
+    # to put in one. Before audit 16 this returned "", which read as "this code has no other registrants".
+    empty = _code_peers_block({}, Head())
+    assert "<table" not in empty
+    assert "没有可比的对象" in empty
     assert leaders_for(Store(sqlite3.connect(":memory:")), ["DZE"]) == {}
 
 
@@ -7602,6 +7605,27 @@ def test_the_map_says_how_old_its_snapshot_is():
     # The healthy snapshot keeps the line without the warning.
     healthy = map_page(payload={"topics": [], "counts": {}, "time_semantics": {}}, snapshot_at=fresh)
     assert "快照生成于" in healthy and "已过期" not in healthy
+
+
+def test_a_code_with_no_clearance_linked_devices_explains_its_empty_peer_block():
+    """Measured 2026-11-29 on EBH: 1,305 registered devices, none linked to a 510(k) - so both 同一产品码下还有谁
+    and 同类规模 vanished from the page without a word."""
+    from medradar.radar.pages import _code_peers_block
+
+    class Head:
+        product_codes = ["EBH"]
+        company_name = "IVOCLAR VIVADENT AKTIENGESELLSCHAFT"
+
+    empty = _code_peers_block({}, Head(), "")
+    assert "没有可比的对象" in empty
+    assert "EBH" in empty
+    assert "没有一台关联到 510(k) 批文" in empty
+    assert "不等于这个码下只有本公司" in empty
+
+    # The three states stay distinct: unreadable, readable-and-empty, and populated.
+    assert "暂时读不出来" in _code_peers_block({}, Head(), "no such column: company_name")
+    populated = _code_peers_block({"EBH": [{"company_name": "A", "devices": 3}]}, Head(), "")
+    assert "没有可比的对象" not in populated
 
 
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):

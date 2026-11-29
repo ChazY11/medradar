@@ -572,6 +572,17 @@ def _code_peers_block(peers: Mapping[str, Sequence[Mapping[str, Any]]], head: An
                     '「每个产品码下注册最多的公司」由夜间任务重算，'
                     f'当前按页面的列读不出来（{esc(gap[:70])}），所以这里没有内容——'
                     '不是这个产品码下没有别的公司。</div>')
+        # Readable and empty is a different fact, and it used to render as nothing at all: a device under a
+        # product code with no clearance-linked devices lost both this block and 同类规模 without a word
+        # (measured 2026-11-29 on EBH: 1,305 registered devices, 0 of them linked to a 510(k)).
+        if codes:
+            listed = "、".join(esc(code) for code in codes[:3])
+            return ('<h2>同一产品码下还有谁</h2>'
+                    '<div class="gap"><b>这个产品码下没有可比的对象。</b>'
+                    f'{listed} 在注册表里有设备，但其中没有一台关联到 510(k) 批文，'
+                    '所以「每个码下注册最多的公司」和「同类规模」都算不出来——'
+                    '这两项只统计已关联批文的设备，与章节 1 口径相同。'
+                    '这不等于这个码下只有本公司。</div>')
         return ""
     own = str(getattr(head, "company_name", "") or "").strip().casefold()
     blocks = []
