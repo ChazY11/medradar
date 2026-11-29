@@ -2591,7 +2591,8 @@ def warmup(service: Any) -> dict[str, Any]:
 def paper_page(*, record: Mapping[str, Any] | None, terms: Sequence[Mapping[str, Any]],
                brands: Sequence[Mapping[str, Any]], paper_id: str,
                suggestions: Sequence[str] = (),
-               title_matches: Sequence[Mapping[str, Any]] = ()) -> str:
+               title_matches: Sequence[Mapping[str, Any]] = (),
+               terms_error: str = "", terms_unfiltered: str = "") -> str:
     """The reverse of the device dossier: a reader arrives with a paper and asks who makes the thing.
 
     Every other page here starts from a device. An engineer reading a paper has the opposite problem,
@@ -2600,6 +2601,14 @@ def paper_page(*, record: Mapping[str, Any] | None, terms: Sequence[Mapping[str,
     product, and the page says so before the list rather than after it.
     """
     from .watermark import utc_today
+
+    # The sentence above the chips says the list was filtered for cross-field vocabulary. When that filter
+    # could not run, the words are still real but the sentence is not - say it here.
+    unfiltered_note = (
+        '<div class="gap"><b>这张词表这次没有过跨领域过滤。</b>'
+        f'统计"哪些词在十个以上领域都出现"这一步读不出来（{esc(str(terms_unfiltered)[:70])}），'
+        '所以下面会混进 each、analysis 这类到处都有的词——上面那句"只索引了注册表里出现过的名称"这次不成立。</div>'
+    ) if terms_unfiltered else ""
 
     if record is None:
         # A reader who arrives with a title used to be told the paper was not in the index, which was
@@ -2674,7 +2683,8 @@ def paper_page(*, record: Mapping[str, Any] | None, terms: Sequence[Mapping[str,
 
 <h2>这篇论文被索引到的词</h2>
 <p class="muted small">只索引了注册表里出现过的名称，所以这张词表本身就是"这篇论文提到了哪些已知产品名"。</p>
-<div class="chips">{term_rows or '<span class="muted">没有索引词</span>'}</div>
+<div class="chips">{term_rows or ('<span class="muted">索引词读不出来（' + esc(terms_error[:70]) + '）——不是这篇论文没有索引词</span>' if terms_error else '<span class="muted">没有索引词</span>')}</div>
+{unfiltered_note}
 
 <h2>这些词指向哪些已注册产品</h2>
 <div class="gap"><b>先看清楚这是什么：</b>下面是<b>共用这些词</b>的已注册品牌名，
@@ -4176,14 +4186,30 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
                 # The same cross-field rule the field pages use: a word that appears in ten or more of
                 # the twenty fields says nothing about this paper either. Measured on PMC13788955: the
                 # list led with implants, prosthetic, children, bone, growth, treatment, years, clinical.
+                terms_error = ""
+                terms_unfiltered = ""
                 try:
                     from .papers_index import is_generic, term_field_spread
 
                     spread = term_field_spread(store)
+                    # An empty spread means the "which words appear in 10+ fields" question was not answered -
+                    # `is_generic` then rejects nothing and the filter is a no-op. That is the silent
+                    # degradation this page used to show as a normal list (measured: each / analysis / each).
+                    if not spread:
+                        terms_unfiltered = "跨领域词频表读不出来"
                     terms = [item for item in paper_terms(store, id, limit=120)
                              if not is_generic(str(item["term"]), spread)][:24]
-                except Exception:  # noqa: BLE001 - the unfiltered list is the old behaviour
-                    terms = paper_terms(store, id, limit=60)
+                except Exception as error:  # noqa: BLE001 - the unfiltered list is the old behaviour
+                    # Falling back to the unfiltered list is what the page used to do silently: the words
+                    # stayed, the cross-field filter did not run, and "只索引了注册表里出现过的名称" became
+                    # false (measured 2026-11-29: each / analysis / manufacturing appeared in the list).
+                    terms_unfiltered = str(error) or type(error).__name__
+                    try:
+                        terms = paper_terms(store, id, limit=60)
+                    except Exception as second:  # noqa: BLE001 - the reason is the payload
+                        # "没有索引词" is a claim about the paper; a broken join is a claim about us.
+                        terms = []
+                        terms_error = str(second) or type(second).__name__
                 # Only words that can name a product: a paper is indexed under "with" and "the" too,
                 # and every brand would share those.
                 kept, _generic = distinctive_terms(store, [t["term"] for t in terms])
@@ -4193,7 +4219,8 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
             finally:
                 store.close()
             return paper_page(record=record, terms=terms, brands=brands, paper_id=id,
-                              suggestions=suggestions, title_matches=title_matches)
+                              suggestions=suggestions, title_matches=title_matches,
+                              terms_error=terms_error, terms_unfiltered=terms_unfiltered)
 
         return HTMLResponse(cached(f"paper:{id}", PAGE_TTL, render))
 

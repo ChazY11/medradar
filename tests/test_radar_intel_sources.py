@@ -5372,12 +5372,19 @@ def test_a_source_that_cannot_succeed_is_not_retried_every_five_minutes(tmp_path
     could never succeed."""
     from medradar.radar.scheduler import RadarScheduler
 
+    # Relative, not a fixed date: with "2026-11-28T00:00:00" hardcoded, this test passed for 24 hours after it
+    # was written and failed from 2026-11-29 onward - the hold window had simply elapsed (found by a suite run
+    # that had been green the day before).
+    from datetime import datetime, timedelta, timezone
+
+    ten_hours_ago = (datetime.now(timezone.utc) - timedelta(hours=10)).isoformat(timespec="seconds")
+
     class FakeLedger:
         def __init__(self, flag):
             self.flag = flag
 
         def get_source_state(self, source_id):
-            return {"enabled": 1, "last_checked_at": "2026-11-28T00:00:00+00:00",
+            return {"enabled": 1, "last_checked_at": ten_hours_ago,
                     "cadence_hours": 12.0, "consecutive_failures": 500}
 
         def failures(self, *, source=None, limit=20):
@@ -7438,6 +7445,32 @@ def test_a_broken_paper_field_says_so_on_the_front_page_and_on_areas():
     assert "不是这些领域没有论文" in areas
     # Healthy: no note, and the column is trusted again.
     assert "读不出来" not in areas_page(data={"available": True, "items": items})
+
+
+def test_a_broken_join_on_the_paper_page_is_not_reported_as_no_terms():
+    """/paper went 11080 -> 8437 B with paper_field.specialty renamed, and printed 没有索引词 - a claim about
+    the paper where the truth was a claim about us."""
+    from medradar.radar.pages import paper_page
+
+    record = {"paper_id": "PMC1", "title": "T", "journal": "J", "published_at": "2026-11-01"}
+    broken = paper_page(record=record, terms=[], brands=[], paper_id="PMC1",
+                        terms_error="no such column: specialty")
+    assert "索引词读不出来" in broken
+    assert "no such column: specialty" in broken
+    assert "不是这篇论文没有索引词" in broken
+
+    plain = paper_page(record=record, terms=[], brands=[], paper_id="PMC1")
+    assert "没有索引词" in plain
+    assert "读不出来" not in plain
+
+    # The subtler case: the words survive but the cross-field filter did not run, so the sentence above the
+    # chips ("只索引了注册表里出现过的名称") is no longer true.
+    unfiltered = paper_page(record=record, terms=[{"term": "each", "hits": 3}], brands=[],
+                            paper_id="PMC1", terms_unfiltered="no such column: specialty")
+    assert "没有过跨领域过滤" in unfiltered
+    assert "each" in unfiltered
+    assert "没有过跨领域过滤" not in paper_page(record=record, terms=[{"term": "each", "hits": 3}],
+                                                brands=[], paper_id="PMC1")
 
 
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
