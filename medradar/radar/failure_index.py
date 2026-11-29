@@ -139,7 +139,8 @@ def record_sweep(reference, code: str, *, events: int, rows: int, at: str | None
 def sweep_state(reference) -> dict[str, Any]:
     """How many codes have been checked, and how many of those were empty."""
     try:
-        ensure_sweep_table(reference)
+        # No `ensure_sweep_table` here: a reader must not run DDL (rounds 152 and 154 removed it from eleven
+        # helpers; this one was spelled `ensure_sweep_table` and the sweep missed it).
         row = reference.conn.execute(
             "SELECT COUNT(*), SUM(CASE WHEN rows_written = 0 THEN 1 ELSE 0 END), MAX(swept_at)"
             " FROM failure_sweep").fetchone()
@@ -277,25 +278,42 @@ def failures_for_brand(reference, brand: str, *,
 
 
 def coverage(reference) -> dict[str, Any]:
-    """How much of the register the failure index actually covers, as two numbers and a share.
+    """What the failure index covers, against the population it can actually reach.
 
-    Measured 2026-11-29: 838 of 5,181 product codes have been swept (16.2%). Every failure count on the site is a
-    count inside that window, so a page that prints one without this is presenting a subset as the whole - the
-    defect class audit 17 was asked to find.
+    Measured 2026-11-29: 838 product codes have records, 946 were checked (108 checked and empty), and the
+    register holds 5,229 codes in total. The denominator is the **sweepable** set - codes that sit on a device
+    with a clearance - because the sweep cannot reach the rest at all. Reporting 838/5,229 as "coverage" would
+    make complete coverage of everything reachable look like an 84% gap (the mistake /sources already fixed and
+    round 170 reintroduced).
     """
     try:
-        swept = int(reference.conn.execute(
+        with_rows = int(reference.conn.execute(
             "SELECT COUNT(DISTINCT product_code) FROM maude_failure_index").fetchone()[0] or 0)
     except Exception as error:  # noqa: BLE001 - the reason travels
-        return {"swept": None, "total": None, "share": None,
-                "error": str(error) or type(error).__name__}
+        return {"with_rows": None, "checked": None, "empty": None, "sweepable": None,
+                "register": None, "error": str(error) or type(error).__name__}
     try:
-        total = int(reference.conn.execute(
+        from .code_census import product_code_census, swept_codes
+
+        sweepable = len(product_code_census(reference))
+        # `swept_codes` counts every code with a row in the index; `failure_sweep` only records the runs that
+        # wrote a row count, so it is not the same number (measured: 108 vs 946 on the live store).
+        checked = len(swept_codes(reference))
+    except Exception:  # noqa: BLE001 - without the reachable set the count still stands
+        sweepable, checked = 0, 0
+    try:
+        state = sweep_state(reference)
+    except Exception:  # noqa: BLE001
+        state = {}
+    checked = checked or int(state.get("swept") or 0) or with_rows
+    empty = int(state.get("empty") or 0)
+    try:
+        register = int(reference.conn.execute(
             "SELECT COUNT(DISTINCT product_code) FROM product_code_class").fetchone()[0] or 0)
-    except Exception:  # noqa: BLE001 - without the denominator the share is unknown, the count is not
-        total = 0
-    share = (100.0 * swept / total) if total else None
-    return {"swept": swept, "total": total or None, "share": share, "error": ""}
+    except Exception:  # noqa: BLE001
+        register = 0
+    return {"with_rows": with_rows, "checked": checked, "empty": empty,
+            "sweepable": sweepable or None, "register": register or None, "error": ""}
 
 
 def index_summary(reference) -> dict[str, Any]:

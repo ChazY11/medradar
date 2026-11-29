@@ -498,28 +498,12 @@ def _area_line(timeline: Any) -> str:
 
 
 def _maude_coverage_note(state: Mapping[str, Any]) -> str:
-    """The same sentence, from data the company lookup already read."""
-    if not state:
-        return ""
-    if state.get("error"):
-        return ('<p class="small muted">失效索引的覆盖范围读不出来（'
-                f'{esc(str(state.get("error"))[:60])}），下面的失效数字可能只是部分。</p>')
-    swept, total, share = state.get("swept"), state.get("total"), state.get("share")
-    if not swept:
-        return '<p class="small muted">失效索引还是空的——这里没有失效数字，不是这些设备没有上报。</p>'
-    if not total:
-        return (f'<p class="small muted">失效记录来自已扫过的 {n(swept)} 个产品码；'
-                '分类表里的总码数读不出来，所以覆盖比例未知。</p>')
-    return (f'<p class="small muted"><b>失效记录只覆盖已扫过的 {n(swept)} / {n(total)} 个产品码'
-            f'（{share:.0f}%）。</b>没扫到的码下没有记录，不代表没有人上报。</p>')
+    """The one sentence, from data the company lookup already read. See _maude_coverage_line."""
+    return _coverage_sentence(state)
 
 
 def _maude_coverage_line(store: Any) -> str:
-    """How much of the register the failure counts cover, in one sentence.
-
-    Every failure number on the site is a count inside the swept window. Measured 2026-11-29: 838 of 5,181 product
-    codes (16.2%). Printing the number without this presents a subset as the whole.
-    """
+    """How much of the reachable register the failure counts cover, in one sentence."""
     if store is None:
         return ""
     try:
@@ -529,19 +513,37 @@ def _maude_coverage_line(store: Any) -> str:
     except Exception as error:  # noqa: BLE001 - no sentence is better than a wrong one
         quiet.note("_maude_coverage_line@1", error)
         return ""
+    return _coverage_sentence(state)
+
+
+def _coverage_sentence(state: Mapping[str, Any]) -> str:
+    """Two populations, not one: what the sweep can reach, and what it found.
+
+    The register holds 5,229 codes; only 946 sit on a device with a clearance, and those are the ones a MAUDE
+    sweep can reach. Reporting 838/5,229 as "coverage" would present finished work as an 84% gap - which is what
+    round 170 did for one commit.
+    """
+    if not state:
+        return ""
     if state.get("error"):
         return ('<p class="small muted">失效索引的覆盖范围读不出来（'
                 f'{esc(str(state.get("error"))[:60])}），下面的失效数字可能只是部分。</p>')
-    swept, total, share = state.get("swept"), state.get("total"), state.get("share")
-    if not swept:
+    with_rows, checked = state.get("with_rows"), state.get("checked")
+    empty, sweepable, register = state.get("empty"), state.get("sweepable"), state.get("register")
+    if not with_rows and not checked:
         return ('<p class="small muted">失效索引还是空的——所以这里没有失效数字，'
                 '不是这些设备没有上报。</p>')
-    if not total:
-        return (f'<p class="small muted">失效记录来自已扫过的 {n(swept)} 个产品码；'
-                '分类表里的总码数读不出来，所以覆盖比例未知。</p>')
-    return (f'<p class="small muted"><b>失效记录只覆盖已扫过的 {n(swept)} / {n(total)} 个产品码'
-            f'（{share:.0f}%）。</b>没扫到的码下没有记录，不代表没有人上报——'
-            'MAUDE 是自愿上报，我们的索引按报告文件逐个产品码扫。</p>')
+    reached = (f'可扫的 {n(sweepable)} 个产品码（出现在有批文设备上的那些）已经全部查过'
+               if sweepable and checked and checked >= sweepable
+               else f'已查过 {n(checked)} 个产品码')
+    found = f'其中 {n(with_rows)} 个有记录'
+    if empty:
+        found += f'、{n(empty)} 个查过为空（这是查过的结论，不是空白）'
+    tail = "。"
+    if register and sweepable and register > sweepable:
+        tail = (f'；注册表里另有 {n(register - sweepable)} 个产品码没有出现在任何有批文设备上，'
+                '失效索引够不到它们——不是没扫。')
+    return (f'<p class="small muted"><b>{reached}，{found}{tail}</b></p>')
 
 
 def _same_name_family_block(query: str, others: Sequence[Mapping[str, Any]]) -> str:

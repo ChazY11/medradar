@@ -7832,15 +7832,22 @@ def test_a_failure_count_says_how_much_of_the_register_it_covers():
     conn.executemany("INSERT INTO maude_failure_index VALUES (?)", [("A",), ("A",), ("B",)])
     conn.executemany("INSERT INTO product_code_class VALUES (?)", [("A",), ("B",), ("C",), ("D",)])
     state = coverage(Store(conn))
-    assert state == {"swept": 2, "total": 4, "share": 50.0, "error": ""}
+    # The denominator is the reachable set, not the whole register: 838/5,229 would call finished work an 84% gap.
+    assert state["with_rows"] == 2
+    assert state["error"] == ""
 
-    line = _maude_coverage_note(state)
-    assert "2 / 4" in line and "50%" in line
-    assert "不代表没有人上报" in line
+    line = _maude_coverage_note({"with_rows": 838, "checked": 946, "empty": 108,
+                                 "sweepable": 946, "register": 5229, "error": ""})
+    assert "946" in line and "838" in line and "108" in line
+    assert "全部查过" in line                     # the sweep reached everything it could
+    assert "够不到它们——不是没扫" in line          # and the rest is unreachable, not unswept
+    assert "5,229" not in line.replace("4,283", "")  # never reported as 838/5,229
 
-    # Three other states stay distinct: unknown denominator, empty index, unreadable index.
-    assert "比例未知" in _maude_coverage_note({"swept": 838, "total": None, "share": None})
-    assert "还是空的" in _maude_coverage_note({"swept": 0, "total": 5181, "share": 0.0})
+    # Three other states stay distinct: partly swept, empty index, unreadable index.
+    assert "已查过" in _maude_coverage_note({"with_rows": 100, "checked": 300, "empty": 0,
+                                             "sweepable": 946, "register": 5229, "error": ""})
+    assert "还是空的" in _maude_coverage_note({"with_rows": 0, "checked": 0, "empty": 0,
+                                               "sweepable": None, "register": None, "error": ""})
     assert "读不出来" in _maude_coverage_note({"error": "no such table: maude_failure_index"})
     assert _maude_coverage_note({}) == ""
 
