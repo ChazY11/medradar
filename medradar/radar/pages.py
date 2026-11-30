@@ -990,6 +990,11 @@ def _history_block(history: Mapping[str, Any] | None) -> str:
         for key, item in caps.items():
             name = labels.get(key, key)
             now = int(item.get("now") or 0)
+            if now < 0:
+                # -1 means the counter could not be read. Printing 0 here would turn an unknown into an absence, which
+                # is the one thing this project keeps having to fix.
+                bits.append(f'{name} <span style="color:var(--bad)">测不到</span>')
+                continue
             delta = item.get("delta")
             if delta is None:
                 bits.append(f"{name} {n(now)}")

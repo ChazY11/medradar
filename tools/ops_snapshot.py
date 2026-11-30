@@ -60,6 +60,10 @@ def _capabilities() -> dict[str, int]:
     import sqlite3
 
     out: dict[str, int] = {}
+    # The four database counters are always written: a missing or unreadable database gives -1, never a missing key and
+    # never a zero. Round 29 found the first version omitting them entirely when the connection failed, which is the same
+    # mistake as recording 0 - an unknown that looks like an absence.
+    db_keys = ("patent_applicant_rows", "patent_assignees", "trials_total", "trials_active")
     db = os.environ.get("MEDRADAR_REFERENCE_DB") or "/srv/medradar/reference_slim.db"
     try:
         con = sqlite3.connect(f"file:{db}?mode=ro", uri=True, timeout=30)
@@ -80,8 +84,11 @@ def _capabilities() -> dict[str, int]:
         out["trials_active"] = scalar(
             "SELECT COUNT(*) FROM trial WHERE status IN ('RECRUITING','ACTIVE_NOT_RECRUITING')")
         con.close()
+        for name in db_keys:
+            out.setdefault(name, -1)
     except sqlite3.Error:
-        pass
+        for name in db_keys:
+            out.setdefault(name, -1)
     radar = Path(os.environ.get("MEDRADAR_RADAR_DIR") or "/srv/medradar/data/radar")
     try:
         lineage = json.loads((radar / "k510_lineage.json").read_text(encoding="utf-8"))

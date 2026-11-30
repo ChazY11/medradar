@@ -41,7 +41,8 @@ def _cases() -> list[dict[str, object]]:
                                  "--radar-dir", str(work / "radar"), "--skip-selfcheck"], work),
          "exit": (0,), "contains": "appended",
          # A missing database must yield -1 ("could not measure"), not 0 - and must not crash.
-         "env": {"MEDRADAR_REFERENCE_DB": "/nonexistent/reference.db"}},
+         "env": {"MEDRADAR_REFERENCE_DB": "/nonexistent/reference.db"},
+         "verify": _verify_ops_snapshot},
         {"name": "tunnel_history",
          "build": lambda work: ([sys.executable, str(ROOT / "tools" / "tunnel_history.py"),
                                  "--radar-dir", str(work / "radar")], work),
@@ -60,6 +61,47 @@ def _cases() -> list[dict[str, object]]:
          "build": lambda work: ([sys.executable, str(ROOT / "tools" / "gap_audit.py"), "--self-test"], work),
          "exit": (0,), "contains": "自测"},
     ]
+
+
+def _verify_ops_snapshot(work: Path, _output: str) -> list[str]:
+    """Semantic checks on what the tool wrote, not just on whether it exited.
+
+    Round 29. Exiting 0 says nothing about the line's content, and the one distinction that matters here is
+    「测不到」(-1) versus 「真的是零」(0): a counter that could not be read must never be recorded as an absence. This case
+    deliberately points the database at a path that does not exist, so if the counters come back as 0 the tool is
+    asserting something it does not know.
+    """
+    problems: list[str] = []
+    path = work / "radar" / "ops_history.jsonl"
+    try:
+        lines = [line for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
+    except OSError as error:
+        return [f"没有写出快照文件：{error}"]
+    if len(lines) != 1:
+        problems.append(f"应当正好一行，实际 {len(lines)} 行")
+    import json as _json
+
+    try:
+        row = _json.loads(lines[-1])
+    except ValueError as error:
+        return problems + [f"这一行不是 JSON：{error}"]
+    caps = row.get("capabilities") or {}
+    # The four database counters are unconditional; the file-derived ones may be absent when the file is absent, and
+    # that difference is real (not built vs could not read).
+    required = {"patent_applicant_rows", "patent_assignees", "trials_total", "trials_active"}
+    missing = required - set(caps)
+    if missing:
+        problems.append(f"缺少能力计数键：{sorted(missing)}")
+    for name in ("patent_applicant_rows", "patent_assignees", "trials_total", "trials_active"):
+        value = caps.get(name)
+        if value is None:
+            continue
+        if value != -1:
+            problems.append(f"{name} 在数据库不可读时应为 -1（测不到），实际 {value}——它把一个未知数记成了数")
+    for key in ("selfcheck_failed", "steps_ok", "steps_total"):
+        if key not in row:
+            problems.append(f"缺少字段 {key}")
+    return problems
 
 
 def _seed(work: Path, kind: str) -> None:
@@ -91,7 +133,13 @@ def run_all() -> list[dict[str, object]]:
                 code, output = _run(list(argv), cwd=cwd, env=env)
             except (OSError, subprocess.SubprocessError) as error:
                 code, output = -1, f"{type(error).__name__}: {error}"
-        ok = code in case["exit"] and str(case["contains"]) in output and "Traceback" not in output
+            # Verifying inside the block: the temp directory is gone the moment it closes, and a check that reads the
+            # written file must run while the file is still there (first attempt reported a false "没有写出快照文件").
+            problems: list[str] = []
+            if code in case["exit"] and "Traceback" not in output and callable(case.get("verify")):
+                problems = case["verify"](work, output)      # type: ignore[operator]
+        ok = (code in case["exit"] and str(case["contains"]) in output
+              and "Traceback" not in output and not problems)
         results.append({
             "name": case["name"],
             "status": "pass" if ok else "fail",
@@ -101,7 +149,7 @@ def run_all() -> list[dict[str, object]]:
             # The first line of trouble is enough to act on; the full text is noise in a checklist.
             "detail": (focus := [line for line in output.splitlines()
                                  if "Error" in line or "Traceback" in line or line.strip()][-1:]),
-            "output_tail": output.strip().splitlines()[-3:],
+            "output_tail": (problems or output.strip().splitlines()[-3:]),
         })
     return results
 

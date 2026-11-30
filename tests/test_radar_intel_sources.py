@@ -9670,6 +9670,36 @@ def _json_loads_local(text: str):
     return _json.loads(text)
 
 
+def test_a_counter_that_could_not_be_read_is_never_recorded_as_zero():
+    """Round 29. The smoke proved exit 0 and nothing else, and the tool's first version **omitted** the four database
+    counters when the connection failed - an unknown that reads as "no patents". -1 now means "could not measure", 0
+    means a measured zero, and the page prints 「测不到」 rather than a number."""
+    import re
+    import subprocess as _sp
+    import sys as _sys
+    from pathlib import Path as _Path
+
+    root = _Path(__file__).resolve().parents[1]
+    finished = _sp.run([_sys.executable, str(root / "tools" / "tool_smoke.py"), "--json"],
+                       capture_output=True, text=True, timeout=180)
+    assert finished.returncode == 0, finished.stdout + finished.stderr
+    payload = _json_loads_local(finished.stdout)
+    row = next(item for item in payload["rows"] if item["name"] == "ops_snapshot")
+    # The case's verify hook points the database at a path that does not exist and requires -1 for all four counters.
+    assert row["status"] == "pass"
+
+    from medradar.radar.pages import _history_block
+
+    page = " ".join(re.sub(r"<[^>]+>", " ", _history_block({
+        "available": True, "nights": 2, "first": "2026-11-24", "last": "2026-11-26", "holes": [],
+        "selfcheck_failed": 0, "selfcheck_total": 16, "steps_ok": 58, "steps_total": 60,
+        "mean_age_hours": {}, "commits": 1,
+        "capabilities": {"patent_applicant_rows": {"now": -1, "delta": 0},
+                         "trials_active": {"now": 449, "delta": 0}}})).split())
+    assert "专利申请人记录 测不到" in page          # not "0"
+    assert "在研试验 449 （持平）" in page
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 
