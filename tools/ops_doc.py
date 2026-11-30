@@ -64,8 +64,13 @@ def _datasets(root: Path) -> list[tuple[str, str]]:
 
 
 def _self_checks(root: Path) -> list[str]:
-    wanted = ("deploy_drift.py", "deploy_stamp.py", "store_probe.py", "quiet_report.py",
-              "live_breakage.py", "rising_terms.py")
+    # Grouped by what they answer, because "six tools you must remember" was the problem in the first place.
+    wanted = ("selfcheck.py",                      # one command for the rest
+              "deploy_drift.py", "deploy_stamp.py", "ops_doc.py",   # deployment consistency
+              "host_audit.py", "export_audit.py",                   # host and export integrity
+              "store_probe.py", "quiet_report.py", "live_breakage.py",  # honesty under damage
+              "patent_sources.py", "access_paths.py",               # what is blocking the two hard gaps
+              "rising_terms.py", "fill_abstracts.py")               # nightly materialisation
     return [name for name in wanted if (root / "tools" / name).is_file()]
 
 

@@ -8365,6 +8365,14 @@ def test_the_ops_document_names_every_file_the_deployment_runs():
     assert "deploy_stamp.py" in ops
     assert "DEPLOYED_SHA" in ops
 
+    # Two checks need host-local inputs; a successor must be able to see why one of them skipped.
+    assert "/etc/medradar/export-audit.cred" in ops
+    assert "MEDRADAR_ALPHA_HASH" in ops
+    assert "skip" in ops
+    # The tool inventory the generator emits includes the newest ones, or the section drifts behind the directory.
+    for tool in ("export_audit.py", "patent_sources.py", "access_paths.py", "fill_abstracts.py", "selfcheck.py"):
+        assert f"tools/{tool}" in ops, tool
+
     # The self-checks are named, so a maintainer does not have to find them.
     for tool in ("deploy_drift.py", "deploy_stamp.py", "store_probe.py", "quiet_report.py"):
         assert tool in ops, tool

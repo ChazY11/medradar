@@ -77,6 +77,13 @@ python3 <release>/tools/selfcheck.py --quick    # 跳过两个慢的探针
 
 工作机上没有 live 路径，那几项报 **skip 并写明原因**——不报成失败，否则报告会被学会忽略。
 
+**有两项需要本机输入，缺了就是 skip：**
+
+- `export audit` 需要口令。门禁只存 `MEDRADAR_ALPHA_HASH`，**从服务环境里恢复不出明文**，所以它读
+  `/etc/medradar/export-audit.cred`（mode 600、属主 `medradar`、内容一行 `user:password`）。这份文件**不在仓库里**，
+  由部署创建；缺了它会明确报 skip，而不是假装通过。
+- `deploy stamp` 与 `deploy drift` 需要那台机器上的 live 文件；工作机上自然没有。
+
 ## 六、门禁与公开面
 
 站点在 HTTP Basic 口令之后（用户 `alpha`）。口令通过 web 单元的环境变量设置，**不在仓库里**；换口令要同时改
@@ -151,11 +158,18 @@ python3 <release>/tools/selfcheck.py --quick    # 跳过两个慢的探针
 
 ### 自检工具
 
+- `tools/selfcheck.py`
 - `tools/deploy_drift.py`
 - `tools/deploy_stamp.py`
+- `tools/ops_doc.py`
+- `tools/host_audit.py`
+- `tools/export_audit.py`
 - `tools/store_probe.py`
 - `tools/quiet_report.py`
 - `tools/live_breakage.py`
+- `tools/patent_sources.py`
+- `tools/access_paths.py`
 - `tools/rising_terms.py`
+- `tools/fill_abstracts.py`
 
 <!-- GENERATED:END -->
