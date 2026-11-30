@@ -8550,6 +8550,55 @@ def test_the_patent_source_probe_tells_the_four_failures_apart():
     assert all(row[4] for row in module.CANDIDATES)
 
 
+def test_a_bodyless_record_can_be_downgraded_to_an_abstract_and_says_so(tmp_path, monkeypatch):
+    """Round 1 of the second 200: 285 records have a title and nothing to read. The abstract is a downgrade, not the
+    paper, so the level travels with the text and the page must never present it as full text."""
+    import json
+    import time as _time
+
+    from medradar.radar.paper_abstract import LEVELS, default_radar_dir, load, lookup, save
+    from medradar.radar.pages import _bodyless_page
+
+    radar = tmp_path / "radar"
+    radar.mkdir()
+    monkeypatch.setenv("MEDRADAR_RADAR_DIR", str(radar))
+    assert default_radar_dir() == radar
+
+    entry = {"identifier": "PMC9", "abstract": "示例摘要正文", "chars": 6, "source": "europepmc",
+             "level": LEVELS["europepmc"], "fetched_at_epoch": _time.time()}
+    save(radar, {"PMC9": entry})
+    cache = load(radar)
+    assert lookup(cache, identifier="PMC9")["abstract"] == "示例摘要正文"
+
+    # 279 of the 285 rows carry no separate doi/server: it is encoded in the identifier. Missing that made a record
+    # look like "no abstract available" when the source has one - the wrong reason.
+    from medradar.radar.paper_abstract import parse_identifier
+
+    assert parse_identifier("medrxiv_10.64898_2026.11.05.26367345") == \
+        ("medrxiv", "10.64898/2026.11.05.26367345")
+    assert parse_identifier("biorxiv_10.1101_2025.03.28.25324751") == \
+        ("biorxiv", "10.1101/2025.03.28.25324751")
+    assert parse_identifier("PMC12345678") == ("", "")
+    assert parse_identifier("") == ("", "")
+
+    # A missing record stays missing - never an empty string that reads as "an abstract exists".
+    assert lookup(cache, identifier="PMC404") is None
+    # And an entry past its TTL is treated as absent, so a stale summary is not shown as current.
+    assert lookup(cache, identifier="PMC9", now=_time.time() + 40 * 86400) is None
+
+    payload = {"available": True, "total": 1, "shown": 1, "scanned": 10, "by_status": {"failed": 1},
+               "rows": [{"identifier": "PMC9", "title": "A paper", "status": "failed",
+                         "published": "2026-11-01"}]}
+    page = _bodyless_page(payload)
+    assert "降级为摘要" in page
+    assert "摘要级" in page and "不是全文" in page
+
+    # Without an abstract the original reason still stands and the downgrade claim is not made.
+    bare = _bodyless_page({**payload, "rows": [{"identifier": "PMC404", "title": "B", "status": "failed"}]})
+    assert "降级为摘要" not in bare
+    assert "没有摘要，原因见状态列" in bare
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 

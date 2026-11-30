@@ -1843,14 +1843,35 @@ def _bodyless_page(payload: Mapping[str, Any]) -> str:
                    ' · <a href="/download?kind=preprints&format=json">JSON</a>'
                    ' —— 全量列出（不受这一页的显示条数限制），每条带状态与含义。</p>')
     shown = int(data.get("shown") or len(rows))
+    # An abstract is a downgrade, not the paper. Where one exists the row says so, in its own column, and the text is
+    # behind a details element so the list stays scannable; where none exists the original reason stands unchanged.
+    from .paper_abstract import default_radar_dir, load as abstract_load, lookup as abstract_lookup
+
+    try:
+        abstracts = abstract_load(default_radar_dir())
+    except Exception as error:  # noqa: BLE001 - the list renders without the downgrade
+        quiet.note("_bodyless_page@abstracts", error)
+        abstracts = {}
     cells = []
+    downgraded = 0
     for item in rows:
         title = str(item.get("title") or "")
         ident = str(item.get("identifier") or "")
         label = esc(title[:110]) if title else f'<span class="muted">{esc(ident[:110])}</span>'
         when = str(item.get("published") or "")
         status = str(item.get("status") or "")
-        cells.append(f'<tr><td>{label}</td><td class="nw">{esc(when)}</td>'
+        entry = abstract_lookup(abstracts, identifier=ident, doi=str(item.get("doi") or ""))
+        if entry:
+            downgraded += 1
+            text = str(entry.get("abstract") or "")
+            level = str(entry.get("level") or "摘要级（降级）")
+            extra = (f'<details><summary>读摘要（{n(len(text))} 字符）</summary>'
+                     f'<p class="small">{esc(text[:1600])}</p>'
+                     f'<p class="muted small">{esc(level)}；来源 {esc(str(entry.get("source")))}。' 
+                     '正文仍然拿不到，这不是全文。</p></details>')
+        else:
+            extra = '<span class="muted small">没有摘要，原因见状态列</span>'
+        cells.append(f'<tr><td>{label}{extra}</td><td class="nw">{esc(when)}</td>'
                      f'<td class="muted small">{esc(status)}</td></tr>')
     breakdown = "、".join(f"{esc(key)} {n(value)}" for key, value in sorted(by_status.items()))
     scanned = int(data.get("scanned") or 0)
@@ -1862,6 +1883,8 @@ def _bodyless_page(payload: Mapping[str, Any]) -> str:
                              extra=f'<br><span class="muted small">目录：{esc(str(data.get("corpus")))}</span>')
                   + '<p class="small muted"><a href="/sources">← 数据覆盖</a></p>'),
             active="sources")
+    level_line = (f'<p class="small muted">其中 {n(downgraded)} 条已经<b>降级为摘要</b>'
+                  '（作者摘要，不是全文），其余没有摘要的保持原样并写明原因。</p>' if downgraded else "")
     head = (f'<p class="muted small">语料一共收录了 {n(total)} 条「知道它存在、但拿不到正文」的记录'
             f'（{breakdown}）。'
             '这些不是失败清单：每条都能追到出处，只是正文被源方限流或拒绝，'
@@ -1872,7 +1895,7 @@ def _bodyless_page(payload: Mapping[str, Any]) -> str:
     more = (f'<p class="small muted">显示前 {n(shown)} 条，共 {n(total)} 条。</p>'
             if shown < total else "")
     return layout(title="只有元数据的论文 · MedRadar",
-                  body=('<h1>只有元数据的论文</h1>' + head + table + more + export_line
+                  body=('<h1>只有元数据的论文</h1>' + head + level_line + table + more + export_line
                         + '<p class="small muted"><a href="/sources">← 数据覆盖</a></p>'),
                   active="sources")
 
