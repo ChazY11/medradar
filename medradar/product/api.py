@@ -585,6 +585,12 @@ def create_app(
         redoc_url=None,
         openapi_url=None if _public_alpha else "/openapi.json",
     )
+    # Compress text responses. Measured 2026-11-30 with the same 344 KB export: 0.31 s on loopback, **0.85 s through the
+    # Cloudflare relay, 57.7 s through the localhost.run relay** - the China-reachable path is ~5 KB/s, so the size of a
+    # response decides whether that entry is usable at all. Export bodies are repetitive CSV/JSON and shrink ~4x.
+    from starlette.middleware.gzip import GZipMiddleware
+
+    app.add_middleware(GZipMiddleware, minimum_size=1024)
     app.state.holder = holder
     app.state.web_dir = resolved_web
     app.state.pipeline_db = Path(pipeline_db) if pipeline_db is not None else None

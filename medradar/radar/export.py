@@ -1310,6 +1310,37 @@ BODYLESS_MEANING = {
 }
 
 
+def _bodyless_rows(payload: Mapping[str, Any]) -> list[dict[str, Any]]:
+    """Rows with the fields the export promises, and the abstract that downgrades them.
+
+    Measured 2026-11-30: the export emitted an empty `paper_id`, `published_at` and `at` for **all 285 rows**, because
+    the corpus scan names them `identifier` and `published`. A recipient got a list of titles with no way to look any of
+    them up - the export and the page were describing the same rows with different keys, and no test compared them.
+    """
+    from .paper_abstract import default_radar_dir, load as load_abstracts, lookup as abstract_lookup
+
+    try:
+        cache = load_abstracts(default_radar_dir())
+    except Exception:  # noqa: BLE001 - the export renders without the downgrade
+        cache = {}
+    out: list[dict[str, Any]] = []
+    for item in payload.get("rows") or []:
+        ident = str(item.get("identifier") or item.get("paper_id") or "").strip()
+        entry = abstract_lookup(cache, identifier=ident, doi=str(item.get("doi") or "")) or {}
+        out.append({
+            "paper_id": ident,
+            "title": item.get("title"),
+            "published_at": item.get("published") or item.get("published_at"),
+            "status": item.get("status"),
+            "at": item.get("at") or item.get("attempted_at"),
+            "doi": item.get("doi") or "",
+            "abstract": entry.get("abstract") or "",
+            "abstract_level": entry.get("level") or "",
+            "abstract_source": entry.get("source") or "",
+        })
+    return out
+
+
 def preprints_markdown(payload: Mapping[str, Any]) -> str:
     """Every record we know exists but could not fetch, with its reason.
 
@@ -1335,11 +1366,22 @@ def preprints_markdown(payload: Mapping[str, Any]) -> str:
     if not rows:
         lines += ["> 这一页只列出前若干条；导出为空时说明没有扫描到可列的行。", ""]
         return "\n".join(lines)
-    lines += ["| 编号 | 标题 | 发表日期 | 状态 | 尝试于 |", "| --- | --- | --- | --- | --- |"]
-    for item in rows:
+    shaped = _bodyless_rows(payload)
+    downgraded = [row for row in shaped if row["abstract"]]
+    lines += ["| 编号 | 标题 | 发表日期 | 状态 | 降级层级 |", "| --- | --- | --- | --- | --- |"]
+    for item in shaped:
         title = str(item.get("title") or "").replace("|", "\\|")
+        level = str(item.get("abstract_level") or "—").replace("|", "\\|")
         lines.append(f"| {item.get('paper_id') or ''} | {title} | {item.get('published_at') or ''} | "
-                     f"{item.get('status') or ''} | {item.get('at') or ''} |")
+                     f"{item.get('status') or ''} | {level} |")
+    if downgraded:
+        lines += ["", f"## 降级为摘要的 {len(downgraded)} 条", "",
+                  "> 以下是作者摘要，**不是全文**：没有方法、结果数字与图表。没有摘要的那 "
+                  f"{len(shaped) - len(downgraded)} 条保持原状态，原因见上表。", ""]
+        for item in downgraded:
+            lines += [f"### {item.get('paper_id')} · {item.get('title') or ''}", "",
+                      f"> {item['abstract_level']}；来源 {item.get('abstract_source') or ''}。", "",
+                      str(item["abstract"]), ""]
     return "\n".join(lines)
 
 
@@ -1349,13 +1391,13 @@ def preprints_json(payload: Mapping[str, Any]) -> str:
         available=bool(payload.get("available")),
         total=int(payload.get("total") or 0),
         by_status={str(k): int(v) for k, v in (payload.get("by_status") or {}).items()},
-        rows=[{"paper_id": item.get("paper_id"), "title": item.get("title"),
-               "published_at": item.get("published_at"), "status": item.get("status"),
-               "at": item.get("at")} for item in (payload.get("rows") or [])],
+        rows=_bodyless_rows(payload),
+        downgraded=sum(1 for row in _bodyless_rows(payload) if row["abstract"]),
         status_meaning=BODYLESS_MEANING,
         bounds=["这些都是「知道它存在、但正文抓不到」的记录，不是「没有这篇论文」。",
                 "rate_limited_block 与 failed 值得重试；access_restricted 与 no_fulltext 重试不会改变。",
-                "总量按语料目录里的边车文件统计；边车读不出来时计入 unreadable。"])
+                "总量按语料目录里的边车文件统计；边车读不出来时计入 unreadable。",
+                "带 abstract_level 的行是**降级为摘要**的记录：作者摘要，不是全文——没有方法、结果数字与图表。"])
 
 
 def preprints_csv(payload: Mapping[str, Any]) -> str:
@@ -1364,10 +1406,13 @@ def preprints_csv(payload: Mapping[str, Any]) -> str:
 
     buffer = io.StringIO()
     writer = csv.writer(buffer)
-    writer.writerow(["paper_id", "title", "published_at", "status", "at"])
-    for item in payload.get("rows") or []:
-        writer.writerow([item.get("paper_id"), item.get("title"), item.get("published_at"),
-                         item.get("status"), item.get("at")])
+    writer.writerow(["paper_id", "title", "published_at", "status", "doi",
+                     "abstract_level", "abstract_source", "abstract"])
+    for item in _bodyless_rows(payload):
+        # The abstract is included in full: 167 of them is a few hundred KB, and a truncated summary in a data export
+        # is the kind of half-fact this project keeps out of its files.
+        writer.writerow([item["paper_id"], item["title"], item["published_at"], item["status"], item["doi"],
+                         item["abstract_level"], item["abstract_source"], item["abstract"]])
     return buffer.getvalue()
 
 

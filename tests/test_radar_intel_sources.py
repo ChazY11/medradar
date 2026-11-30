@@ -8001,7 +8001,11 @@ def test_the_bodyless_list_exports_everything_not_just_the_page():
     assert payload_json["status_meaning"]["failed"]
     assert any("不是「没有这篇论文」" in line for line in payload_json["bounds"])
 
-    assert preprints_csv(payload).splitlines()[0] == "paper_id,title,published_at,status,at"
+    # Round 4 of the second 200 added the downgrade columns, so the header moved. The claim this test makes - the
+    # export is the whole set, not the page's slice - is unchanged.
+    header = preprints_csv(payload).splitlines()[0]
+    assert header.startswith("paper_id,title,published_at,status,")
+    assert header.endswith(",abstract_level,abstract_source,abstract")
 
     # A missing corpus directory is a stated gap, not an empty file with a heading.
     missing = preprints_markdown({"available": False, "total": 0, "by_status": {}, "rows": []})
@@ -8658,6 +8662,58 @@ def test_the_access_paths_tell_needs_console_from_needs_token():
     # Every path states what it needs and whether the gate survives.
     assert all(row[2] for row in module.PATHS)
     assert all("是" in row[4] for row in module.PATHS)
+
+
+def test_the_preprints_export_keeps_ids_and_carries_the_downgrade_level(tmp_path, monkeypatch):
+    """Round 4 of the second 200: the export emitted an empty paper_id, published_at and at for all 285 rows, because
+    the scan names them identifier and published. The page and the export described the same rows with different keys
+    and nothing compared them - a recipient got titles with no way to look anything up."""
+    import json
+    import time as _time
+
+    from medradar.radar.export import preprints_csv, preprints_json, preprints_markdown
+
+    radar = tmp_path / "radar"
+    radar.mkdir()
+    monkeypatch.setenv("MEDRADAR_RADAR_DIR", str(radar))
+    (radar / "paper_abstracts.json").write_text(json.dumps({
+        "medrxiv_10.64898_2026.11.05.26367345": {
+            "abstract": "摘要正文", "chars": 4, "source": "medrxiv",
+            "level": "摘要级（medRxiv 预印本摘要，非全文）", "fetched_at_epoch": _time.time()}},
+        ensure_ascii=False), encoding="utf-8")
+
+    payload = {"available": True, "total": 2, "by_status": {"rate_limited_block": 2}, "rows": [
+        {"identifier": "medrxiv_10.64898_2026.11.05.26367345", "title": "A title",
+         "published": "2026-11-08", "status": "rate_limited_block"},
+        {"identifier": "PMC999", "title": "B title", "published": "2026-10-01", "status": "failed"}]}
+
+    csv_text = preprints_csv(payload)
+    assert "medrxiv_10.64898_2026.11.05.26367345" in csv_text      # the id the corpus knows it by
+    assert "2026-11-08" in csv_text                                # the date, not an empty cell
+    assert "abstract_level" in csv_text and "摘要级" in csv_text
+    assert "不是全文" in preprints_markdown(payload)
+    assert "降级为摘要的 1 条" in preprints_markdown(payload)
+
+    parsed = json.loads(preprints_json(payload))
+    assert parsed["rows"][0]["paper_id"] == "medrxiv_10.64898_2026.11.05.26367345"
+    assert parsed["rows"][0]["abstract_level"].startswith("摘要级")
+    assert parsed["rows"][1]["abstract_level"] == ""               # no abstract: empty, not a fabricated level
+    assert parsed["downgraded"] == 1
+
+
+def test_large_responses_are_compressed_because_one_entry_point_is_slow():
+    """Round 4 of the second 200, measured on the same 344 KB export: 0.31 s loopback, 0.85 s through the Cloudflare
+    relay, **57.7 s through the localhost.run relay**. The China-reachable path runs at ~5 KB/s, so response size
+    decides whether that entry is usable - compression is not a micro-optimisation here."""
+    from medradar.product.api import create_app
+
+    app = create_app()
+    names = [middleware.cls.__name__ for middleware in app.user_middleware]
+    assert "GZipMiddleware" in names
+
+    # And the threshold is set so small pages are not packaged for no reason.
+    gzip_entry = next(m for m in app.user_middleware if m.cls.__name__ == "GZipMiddleware")
+    assert gzip_entry.kwargs.get("minimum_size", 0) >= 1024
 
 
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
