@@ -5191,7 +5191,7 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
     def download(q: str = Query("", max_length=240),
                  name: str = Query("", max_length=120),
                  kind: str = Query("device",
-                          pattern="^(device|compare|areas|area|area_failures|company|papers|recent|map|paper|preprints)$"),
+                          pattern="^(device|compare|areas|area|area_failures|company|papers|recent|map|paper|preprints|trials|lineage)$"),
                  format: str = Query("md", pattern="^(md|csv|json)$"),
                  sort: str = Query("devices",
                           pattern="^(devices|papers|pending|companies|recent|trend)$")) -> Any:
@@ -5222,6 +5222,47 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
                                        body=gap_note("device_not_in_udi_register"),
                                        active="device"), status_code=503)
         try:
+            if kind == "trials":
+                from .watermark import utc_today
+
+                rows = [dict(zip(("nct_id", "lead_sponsor", "title", "status", "phase", "start_date",
+                                  "completion_date", "enrollment", "interventions", "countries"), row))
+                        for row in store.conn.execute(
+                            "SELECT nct_id, lead_sponsor, title, status, phase, start_date, completion_date,"
+                            " enrollment, interventions, countries FROM trial"
+                            " ORDER BY COALESCE(start_date, '') DESC")]
+                names = store.conn.execute(
+                    "SELECT COUNT(DISTINCT query_key) FROM trial").fetchone()[0] or 0
+                body_text = export_mod.trials_any(rows, format, searched_names=int(names), total=len(rows))
+                return Response(
+                    content=body_text.encode("utf-8"),
+                    media_type={"md": "text/markdown; charset=utf-8",
+                                "csv": "text/csv; charset=utf-8",
+                                "json": "application/json; charset=utf-8"}.get(format, "text/plain"),
+                    headers={"Content-Disposition":
+                             f'attachment; filename="medradar-trials-{utc_today()}.{format}"'})
+            if kind == "lineage":
+                import json as _json
+
+                from .paper_abstract import default_radar_dir
+                from .watermark import utc_today
+
+                path = Path(default_radar_dir()) / "k510_lineage.json"
+                try:
+                    data = _json.loads(path.read_text(encoding="utf-8"))
+                except (OSError, ValueError):
+                    return HTMLResponse(layout(title="血缘还没有生成 · MedRadar",
+                                               body=gap_note("lineage_not_built"),
+                                               active="sources"), status_code=503)
+                body_text = export_mod.lineage_any(data.get("edges") or {}, format,
+                                                   stats=data.get("stats") or {})
+                return Response(
+                    content=body_text.encode("utf-8"),
+                    media_type={"md": "text/markdown; charset=utf-8",
+                                "csv": "text/csv; charset=utf-8",
+                                "json": "application/json; charset=utf-8"}.get(format, "text/plain"),
+                    headers={"Content-Disposition":
+                             f'attachment; filename="medradar-lineage-{utc_today()}.{format}"'})
             if kind == "preprints":
                 from .watermark import utc_today
                 # Scanned without a cap: an export that listed only the page's first 20 would be a fragment

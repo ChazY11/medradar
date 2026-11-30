@@ -1426,3 +1426,78 @@ def preprints_any(payload: Mapping[str, Any], fmt: str) -> str:
         return preprints_csv(payload)
     return preprints_markdown(payload)
 
+def trials_any(rows: Sequence[Mapping[str, Any]], fmt: str, *, searched_names: int = 0,
+               total: int = 0) -> str:
+    """The trial lane as a file: who is developing what, with the coverage caveat attached.
+
+    The page says 「按 N 个公司名检索」 before the table; a file that drops that line is the exact artifact this project
+    keeps refusing to produce - a list that reads as complete.
+    """
+    import csv
+    import io
+
+    caveat = (f"这些试验是按 {searched_names} 个公司名检索得到的，不是全部器械试验；"
+              "不在这份名单里的公司不会有记录——\u300c没有\u300d只代表\u300c没查过\u300d，"
+              "不代表它没有在研试验。")
+    if fmt == "json":
+        return _json_payload(
+            "trials", total=len(rows), searched_names=searched_names,
+            rows=[{key: item.get(key) for key in
+                   ("nct_id", "lead_sponsor", "title", "status", "phase", "start_date",
+                    "completion_date", "enrollment", "interventions", "countries")}
+                  for item in rows],
+            coverage=caveat,
+            bounds=["这是「正在做什么」，不是「做成了什么」：登记了试验不等于有结果。",
+                    "按申办方字符串匹配；同一集团的不同法人实体可能是两条记录。"])
+    if fmt == "csv":
+        buffer = io.StringIO()
+        writer = csv.writer(buffer)
+        # The caveat travels as a column, not as a comment line: a comment above the header is dropped by every
+        # spreadsheet import, and then the file is a bare list that reads as complete.
+        writer.writerow(["nct_id", "lead_sponsor", "title", "status", "phase", "start_date",
+                         "completion_date", "enrollment", "interventions", "countries", "selection_note"])
+        for item in rows:
+            writer.writerow([item.get("nct_id"), item.get("lead_sponsor"), item.get("title"),
+                             item.get("status"), item.get("phase"), item.get("start_date"),
+                             item.get("completion_date"), item.get("enrollment"),
+                             item.get("interventions"), item.get("countries"), caveat])
+        return buffer.getvalue()
+    lines = ["# 在研试验：谁此刻在做什么", "", f"> 导出于 {_stamp()}。{SOURCE_LINE}", "",
+             f"> **覆盖口径**：{caveat}", "",
+             "| 起始 | 申办方 | 状态 | 分期 | 入组 | 登记号 |", "| --- | --- | --- | --- | --- | --- |"]
+    for item in rows:
+        lines.append(f"| {item.get('start_date') or ''} | {str(item.get('lead_sponsor') or '').replace('|','/')} "
+                     f"| {item.get('status') or ''} | {item.get('phase') or ''} "
+                     f"| {item.get('enrollment') or ''} | {item.get('nct_id') or ''} |")
+    return "\n".join(lines)
+
+
+def lineage_any(edges: Mapping[str, Any], fmt: str, *, stats: Mapping[str, Any] | None = None) -> str:
+    """Every claimed predicate edge, with the claim's nature stated - a file must not read as a proof of ownership."""
+    import csv
+    import io
+
+    claim = ("每条边都是申请人对 FDA 的等同性主张：同一件事，加了这些改动。"
+             "它不等于所有权，也不等于新颖性——两家公司可以声称同一个前代。")
+    if fmt == "json":
+        return _json_payload(
+            "k510_lineage", edges=len(edges), stats=dict(stats or {}),
+            rows=[{"child": child, **item} for child, items in edges.items() for item in items],
+            claim=claim,
+            bounds=["confidence=high/medium 来自 substantial_equivalence 章节；low 是正文提及（弱）。",
+                    "连不上的前代多半在 2000 年之前，本语料从 2000 年开始。"])
+    if fmt == "csv":
+        buffer = io.StringIO()
+        writer = csv.writer(buffer)
+        writer.writerow(["child", "parent", "method", "confidence", "claim_note"])
+        for child, items in edges.items():
+            for item in items:
+                writer.writerow([child, item.get("parent"), item.get("method"), item.get("confidence"), claim])
+        return buffer.getvalue()
+    lines = ["# 510(k) 器械血缘", "", f"> 导出于 {_stamp()}。{SOURCE_LINE}", "",
+             f"> {claim}", "",
+             "| 批文 | 声称的前代 | 方法 | 强度 |", "| --- | --- | --- | --- |"]
+    for child, items in edges.items():
+        for item in items:
+            lines.append(f"| {child} | {item.get('parent')} | {item.get('method')} | {item.get('confidence')} |")
+    return "\n".join(lines)

@@ -9488,6 +9488,29 @@ def test_the_trial_gap_tells_never_searched_from_searched_and_empty(tmp_path):
     store.conn.close()
 
 
+def test_the_two_new_exports_carry_their_caveat_in_every_format():
+    """Round 24. A page can say 「按 30 个公司名检索」 above the table; a CSV that drops it is a bare list that reads as
+    complete. The caveat therefore travels as a column, in all three formats."""
+    from medradar.radar.export import lineage_any, trials_any
+
+    rows = [{"nct_id": "NCT1", "lead_sponsor": "Acme", "title": "T", "status": "RECRUITING",
+             "phase": "PHASE2", "start_date": "2026-01-01", "enrollment": "100", "countries": "US"}]
+    edges = {"K2": [{"parent": "K1", "method": "substantial_equivalence", "confidence": "high"}]}
+
+    for fmt in ("csv", "json", "md"):
+        trials = trials_any(rows, fmt, searched_names=30, total=1)
+        assert "30 个公司名" in trials, fmt          # the selection rule survives the format
+        assert "没查过" in trials, fmt
+        lineage = lineage_any(edges, fmt)
+        assert "不等于所有权" in lineage, fmt        # the claim's nature survives the format
+        assert "K1" in lineage and "K2" in lineage, fmt
+
+    # The CSV must carry it per row: a comment above the header is dropped by spreadsheet imports.
+    header = trials_any(rows, "csv", searched_names=30).splitlines()[0]
+    assert "selection_note" in header
+    assert "claim_note" in lineage_any(edges, "csv").splitlines()[0]
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 

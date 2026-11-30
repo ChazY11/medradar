@@ -42,6 +42,9 @@ KINDS: dict[str, dict[str, Any]] = {
     "recent": {"params": {}},
     "map": {"params": {}},
     "preprints": {"params": {}},
+    # Round 24 added these two; an export nobody audits is where the next all-empty column will live.
+    "trials": {"params": {}},
+    "lineage": {"params": {}},
 }
 
 #: A column whose name looks like an identifier must never be blank for every row - that is exactly the round-4 bug
