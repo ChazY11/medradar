@@ -8475,7 +8475,7 @@ def test_one_command_runs_every_check_and_never_reports_unknown_as_pass():
 
     names = [name for name, _argv, _meaning, _slow in module.CHECKS]
     assert names == ["deploy drift", "deploy stamp", "ops doc", "host audit",
-                     "store probe", "quiet report", "export audit"]
+                     "store probe", "quiet report", "export audit", "gap audit"]
     # Every check carries what a failure means, so the report is readable without the source.
     assert all(meaning for _name, _argv, meaning, _slow in module.CHECKS)
 
@@ -8798,7 +8798,8 @@ def test_selfcheck_has_a_seventh_check_for_export_integrity():
     spec.loader.exec_module(module)
 
     names = [name for name, _argv, _meaning, _slow in module.CHECKS]
-    assert names[-1] == "export audit" and len(names) == 7
+    # Round 11 added the eighth; the claim here is about export integrity being present and able to skip off-host.
+    assert "export audit" in names and names[-1] == "gap audit" and len(names) == 8
     entry = next(row for row in module.CHECKS if row[0] == "export audit")
     assert "--auth-file" in entry[1]
     # The credential is a file the deployment owns, never a literal in the repo.
@@ -8924,6 +8925,47 @@ def test_the_page_tells_absent_at_the_source_from_not_looked_at(tmp_path, monkey
     # The three populations are counted separately, never merged into "没有摘要".
     assert "1 条已经" in page and "1 条<br><b>源方" not in page
     assert "条还没有查过" in page
+
+
+def test_gap_codes_are_catalogued_and_say_whose_fact_it_is():
+    """Audit 20's third question, made into a check: a status about our behaviour must not explain a fact about the data.
+    `gap_note` prints the raw code when it is not in the catalogue, and a code named `*_not_swept` whose sentence does not
+    say so reads as "the data has none"."""
+    import importlib.util as _ilu
+    from pathlib import Path as _Path
+
+    root = _Path(__file__).resolve().parents[1]
+    spec = _ilu.spec_from_file_location("gap_audit", str(root / "tools" / "gap_audit.py"))
+    module = _ilu.module_from_spec(spec)
+    assert spec.loader is not None
+    spec.loader.exec_module(module)
+
+    # The rules must be able to fire, or a zero is meaningless.
+    assert module.self_test() == []
+    result = module.audit()
+    assert result["unknown"] == [], result["unknown"]
+    assert result["silent"] == [], result["silent"]
+    # The catalogue is not empty and every entry carries text - a code with no sentence prints as a code.
+    entries = module.catalogue()
+    assert len(entries) > 30
+    assert all(text.strip() for text in entries.values())
+
+
+def test_the_preprints_page_explains_its_status_codes(tmp_path, monkeypatch):
+    """The status column printed `rate_limited_block` with no gloss while the export carried a meaning table: a reader
+    had to open a CSV to learn what a code meant."""
+    from medradar.radar.pages import _bodyless_page
+
+    monkeypatch.setenv("MEDRADAR_RADAR_DIR", str(tmp_path))
+    payload = {"available": True, "total": 2, "shown": 2, "scanned": 10,
+               "by_status": {"rate_limited_block": 1, "empty_record": 1},
+               "rows": [{"identifier": "PMC1", "title": "A", "status": "rate_limited_block"},
+                        {"identifier": "PMC2", "title": "B", "status": "empty_record"}]}
+    page = _bodyless_page(payload)
+    assert "这些状态是什么意思" in page
+    assert "被限流拒绝" in page            # the gloss, on the page not only in the export
+    assert "来源返回了空记录" in page
+    assert "（没有写含义）" not in page     # every code in the legend has a meaning
 
 
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):

@@ -1940,8 +1940,15 @@ def _bodyless_page(payload: Mapping[str, Any]) -> str:
                          f'（{esc(str(absent.get("fetched_at") or "")[:10])} 查过）</span>')
             else:
                 extra = '<span class="muted small">还没有查过摘要</span>'
+        # The status column used to print the raw code (`rate_limited_block`) with no gloss, while the export carried a
+        # meaning table. A reader should not have to open a CSV to learn what the code means.
+        from .export import BODYLESS_MEANING
+
+        gloss = BODYLESS_MEANING.get(status, "")
+        status_cell = (f'<span class="muted small" title="{esc(gloss)}">{esc(status)}</span>'
+                       + (f'<br><span class="muted small">{esc(gloss)}</span>' if gloss else ""))
         cells.append(f'<tr><td>{label}{extra}</td><td class="nw">{esc(when)}</td>'
-                     f'<td class="muted small">{esc(status)}</td></tr>')
+                     f'<td class="small">{status_cell}</td></tr>')
     breakdown = "、".join(f"{esc(key)} {n(value)}" for key, value in sorted(by_status.items()))
     scanned = int(data.get("scanned") or 0)
     if scanned == 0:
@@ -1972,12 +1979,20 @@ def _bodyless_page(payload: Mapping[str, Any]) -> str:
             '这些不是失败清单：每条都能追到出处，只是正文被源方限流或拒绝，'
             '或该记录本身只有前置信息。新建的记录在 round 148 之后带标题与日期，更早的只有标识符——'
             '补标题需要重新抓取，而那正是被挡住的那一步。</p>')
+    legend = ""
+    if by_status:
+        from .export import BODYLESS_MEANING as _MEANING
+
+        items = "".join(
+            f'<li><code>{esc(code)}</code> × {n(count)} —— {esc(_MEANING.get(code, "（没有写含义）"))}</li>'
+            for code, count in sorted(by_status.items(), key=lambda kv: -kv[1]))
+        legend = f'<div class="card"><h4>这些状态是什么意思</h4><ul class="small">{items}</ul></div>'
     table = ('<div class="card"><table><thead><tr><th>标题（或标识符）</th><th>日期</th><th>状态</th>'
              f'</tr></thead><tbody>{"".join(cells)}</tbody></table></div>' if cells else "")
     more = (f'<p class="small muted">显示前 {n(shown)} 条，共 {n(total)} 条。</p>'
             if shown < total else "")
     return layout(title="只有元数据的论文 · MedRadar",
-                  body=('<h1>只有元数据的论文</h1>' + head + level_line + table + more + export_line
+                  body=('<h1>只有元数据的论文</h1>' + head + level_line + legend + table + more + export_line
                         + '<p class="small muted"><a href="/sources">← 数据覆盖</a></p>'),
                   active="sources")
 

@@ -51,6 +51,10 @@ CHECKS: tuple[tuple[str, list[str], str, bool], ...] = (
     ("export audit", [str(ROOT / "tools" / "export_audit.py"), "--base", "http://127.0.0.1:8791",
                       "--auth-file", "/etc/medradar/export-audit.cred"],
      "有导出的身份列整列为空（字段改名而导出没跟上）", True),
+    # Static, fast, and about a shape rather than an instance: a gap code that is not in the catalogue prints as a raw
+    # identifier, and a code named "we have not done this" whose sentence does not say so reads as a fact about the data.
+    ("gap audit", [str(ROOT / "tools" / "gap_audit.py")],
+     "有缺口码未登记，或「我们还没做」没说清是谁的事", False),
 )
 
 
