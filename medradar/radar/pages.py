@@ -1118,7 +1118,7 @@ def _reference_store():
         return None
 
 
-def trials_page(limit: int = 50) -> str:
+def trials_page(limit: int = 50, direction: str = "") -> str:
     """Who is developing what right now - from the trial registry, not from patents.
 
     Audit 21 asked for a third substitute lane that is code-only and is actually about invention. Device trials answer
@@ -1144,10 +1144,24 @@ def trials_page(limit: int = 50) -> str:
         span = store.conn.execute("SELECT MIN(start_date), MAX(start_date) FROM trial").fetchone()
         by_status = store.conn.execute(
             "SELECT status, COUNT(*) FROM trial GROUP BY 1 ORDER BY 2 DESC LIMIT 8").fetchall()
+        # Direction filter, applied in SQL only when the label is a known bucket - an unknown label must not silently
+        # return everything, which would look like "this direction has N trials" when it has none.
+        from .trial_buckets import BUCKETS as _BUCKETS
+
+        requested = str(direction or "").strip()
+        # An unknown label must not silently show everything: that reads as "this direction has all of them". It gets a
+        # stated gap instead, and the full list stays reachable below it.
+        unknown_direction = bool(requested) and requested not in _BUCKETS
+        chosen = "" if unknown_direction else requested
         active_rows = store.conn.execute(
-            "SELECT lead_sponsor, title, start_date, status, phase, enrollment, countries, nct_id FROM trial"
-            " WHERE status IN ('RECRUITING','ACTIVE_NOT_RECRUITING')"
-            " ORDER BY COALESCE(start_date, '') DESC LIMIT ?", (int(limit),)).fetchall()
+            "SELECT lead_sponsor, title, start_date, status, phase, enrollment, countries, nct_id, interventions"
+            " FROM trial WHERE status IN ('RECRUITING','ACTIVE_NOT_RECRUITING')"
+            " ORDER BY COALESCE(start_date, '') DESC", ()).fetchall()
+        if chosen:
+            from .trial_buckets import buckets_for as _buckets_for
+
+            active_rows = [row for row in active_rows if chosen in _buckets_for(row[8] or "")]
+        active_rows = active_rows[:int(limit)]
         sponsors = store.conn.execute(
             "SELECT lead_sponsor, COUNT(*) FROM trial WHERE status IN ('RECRUITING','ACTIVE_NOT_RECRUITING')"
             " GROUP BY 1 ORDER BY 2 DESC LIMIT 12").fetchall()
@@ -1159,7 +1173,17 @@ def trials_page(limit: int = 50) -> str:
                       body=("<h1>在研试验</h1>" + gap_note("trials_table_absent")), active="sources")
 
     status_line = "、".join(f"{esc(str(name))} {n(value)}" for name, value in by_status)
-    head = (f'<h1>谁此刻在做什么</h1>'
+    chosen_label = str(direction or "").strip()
+    narrowed = ""
+    if unknown_direction:
+        narrowed = (f'<p class="gap">没有「{esc(chosen_label)}」这个方向：'
+                    f'方向表是固定的一组关键词分类（见下方列表），所以这里不会把它当成"全部"。</p>')
+    elif chosen_label:
+        shown_n = len(active_rows)
+        narrowed = (f'<p class="small"><b>只看方向：{esc(chosen_label)}</b> · '
+                    f'{n(shown_n)} 条在研试验（关键词分类，不是官方产品码）· '
+                    f'<a href="/trials">看全部方向</a></p>')
+    head = narrowed + (f'<h1>谁此刻在做什么</h1>'
             f'<p class="lede">临床试验登记库里，正在招募或进行中的器械试验。'
             f'这是"研发方向"最直接的证据：比专利早、比批文早，而且写着谁在做。</p>'
             f'<p class="small muted"><b>覆盖口径：</b>这些是<b>按 {n(keys)} 个公司名检索</b>得到的 '
@@ -1197,7 +1221,7 @@ def trials_page(limit: int = 50) -> str:
                          for name, count in names)
 
     bucket_rows = "".join(
-        f'<tr><td>{esc(label)}</td><td class="num">{n(value)}</td>'
+        f'<tr><td><a href="/trials?dir={esc(label)}">{esc(label)}</a></td><td class="num">{n(value)}</td>'
         f'<td class="num">{("%.0f%%" % shares[label]) if shares.get(label) is not None else "—"}</td>'
         f'<td class="small">{_sponsor_cell(label)}</td></tr>'
         for label, value in bucket_counts)
@@ -1281,7 +1305,7 @@ def trials_page(limit: int = 50) -> str:
         f'<td class="num small">{esc(str(enrollment or ""))}</td>'
         f'<td class="small muted">{esc(str(countries or "")[:26])}</td>'
         f'<td class="small muted">{esc(str(nct or ""))}</td></tr>'
-        for sponsor, title, start, status, phase, enrollment, countries, nct in active_rows)
+        for sponsor, title, start, status, phase, enrollment, countries, nct, _iv in active_rows)
     table = ('<div class="card"><h4>最近开招/进行中的试验（前 ' + n(len(active_rows)) + ' 条）</h4>'
              '<table><thead><tr><th>起始</th><th>申办方 / 标题</th><th>分期</th><th>入组</th>'
              f'<th>国家</th><th>登记号</th></tr></thead><tbody>{rows}</tbody></table></div>'
@@ -5224,9 +5248,9 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
         return HTMLResponse(cached("ops", PAGE_TTL, render))
 
     @router.get("/trials", response_class=HTMLResponse)
-    def trials_view(limit: int = Query(50, ge=1, le=200)) -> Any:
+    def trials_view(limit: int = Query(50, ge=1, le=200), dir: str = Query("", max_length=24)) -> Any:
         """Who is developing what right now. Coverage is by company name, and the page says so first."""
-        return HTMLResponse(cached(f"trials:{limit}", PAGE_TTL, lambda: trials_page(limit)))
+        return HTMLResponse(cached(f"trials:{limit}:{dir}", PAGE_TTL, lambda: trials_page(limit, dir)))
 
     @router.get("/lineage", response_class=HTMLResponse)
     def lineage_view(q: str = Query("", max_length=12)) -> Any:

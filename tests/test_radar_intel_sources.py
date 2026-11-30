@@ -9989,6 +9989,44 @@ def test_each_direction_names_who_is_doing_it_without_claiming_a_company_count(t
     assert "不是「几家公司在做」" in text          # the distinction, not just the column
 
 
+def test_a_direction_links_to_its_own_trials_and_an_unknown_one_says_so(tmp_path, monkeypatch):
+    """Round 38. The direction table could say "膝关节 33" and nothing else - getting from that number to the trials
+    meant scrolling a different table. Each label now links to its own filtered view, and an unknown label states a gap
+    instead of silently showing everything, which would read as "this direction has all of them"."""
+    import re
+    import sqlite3
+
+    db = tmp_path / "ref.db"
+    con = sqlite3.connect(db)
+    con.executescript("""
+    CREATE TABLE trial (query_key TEXT, nct_id TEXT, lead_sponsor TEXT, title TEXT, status TEXT, phase TEXT,
+      study_type TEXT, start_date TEXT, completion_date TEXT, enrollment TEXT, interventions TEXT, countries TEXT);
+    INSERT INTO trial VALUES ('A','N1','Acme','knee trial','RECRUITING','NA','I','2025-03-01','','100',
+      'Persona Knee System','US');
+    INSERT INTO trial VALUES ('B','N2','Beta','hip trial','RECRUITING','NA','I','2025-06-01','','50','Hip stem','US');
+    INSERT INTO trial VALUES ('C','N3','Gamma','other','RECRUITING','NA','I','2025-07-01','','10','Widget','US');
+    """)
+    con.commit()
+    con.close()
+    monkeypatch.setenv("MEDRADAR_REFERENCE_DB", str(db))
+
+    from medradar.radar import pages as pages_module
+
+    raw = pages_module.trials_page(20)
+    assert 'dir=' in raw                                  # the label is a link, not just text
+
+    narrowed = pages_module.trials_page(20, "膝关节")
+    assert "knee trial" in narrowed and "hip trial" not in narrowed
+    text = " ".join(re.sub(r"<[^>]+>", " ", narrowed).split())
+    assert "只看方向：膝关节" in text and "看全部方向" in text   # the view says what it is, and how to leave
+    assert "1 条在研试验" in text
+
+    # An unknown label is a stated gap, not a silent "everything".
+    wrong = " ".join(re.sub(r"<[^>]+>", " ", pages_module.trials_page(20, "不存在")).split())
+    assert "没有「不存在」这个方向" in wrong
+    assert "不会把它当成" in wrong
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 
