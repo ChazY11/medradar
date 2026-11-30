@@ -104,7 +104,9 @@ for attempt in 1 2 3; do
     --stop-after-failures 2 > $WORK/step_patents_$attempt.log 2>&1
   ST=$?
   tail -8 $WORK/step_patents_$attempt.log
-  markn "patents:$attempt" "$(st "$ST")" "rows $(grep -c rows_written $WORK/step_patents_$attempt.log) · 503 $(grep -c TransientHttpError $WORK/step_patents_$attempt.log)" "rows=$(grep -c rows_written $WORK/step_patents_$attempt.log),blocked503=$(grep -c TransientHttpError $WORK/step_patents_$attempt.log)"
+  # Round 61: this counted `TransientHttpError` but labelled the number "503" - measured tonight, a 500 was reported as
+  # "503 1". The key is now `errors`, which is what the number actually is.
+  markn "patents:$attempt" "$(st "$ST")" "rows $(grep -c rows_written $WORK/step_patents_$attempt.log) · 错误 $(grep -c TransientHttpError $WORK/step_patents_$attempt.log)" "rows=$(grep -c rows_written $WORK/step_patents_$attempt.log),errors=$(grep -c TransientHttpError $WORK/step_patents_$attempt.log)"
   [ "$attempt" -lt 3 ] && sleep 600
 done
 

@@ -10792,6 +10792,10 @@ def test_the_nightly_script_is_executable_by_a_real_shell(tmp_path):
     # A rehearsal must not write ordinary-looking step rows: measured on the first dry run of this script, `start` was
     # marked dry=true while every step row said dry=false, so /ops could present a rehearsal as the night's work.
     assert text.count("$DRY_FLAG 2>/dev/null") == 3, "mark, markn and start must all carry the dry flag"
+    # Round 61: the failure counter was labelled "503" but counted every TransientHttpError - a 500 was reported as
+    # "503 1" on a real run. The key now says what it is.
+    assert "errors=$(grep -c TransientHttpError" in text
+    assert "blocked503=" not in text
     assert 'markn "preprints" ok' not in text
 
     # The real shell, when there is one: a parser that accepts the file is the only proof that a timer will run it.
@@ -10800,6 +10804,32 @@ def test_the_nightly_script_is_executable_by_a_real_shell(tmp_path):
         return
     done = subprocess.run([sh, "-n", str(script)], capture_output=True, text=True, timeout=120)
     assert done.returncode == 0, done.stderr[-300:]
+
+
+def test_a_failed_step_is_not_rendered_as_a_quiet_night(tmp_path):
+    """Round 61. The ledger could only ever say `ok` before audit 25; now a step records `fail`, and the page must show that
+    as a failure rather than as "ran and found nothing"."""
+    import json
+    import re
+    from pathlib import Path as _Path
+
+    from medradar.radar.nightly import summary_for_page
+    from medradar.radar.pages import ops_page
+
+    (_Path(tmp_path) / "nightly.jsonl").write_text("\n".join(json.dumps(row) for row in [
+        {"run": "r1", "step": "_start", "ok": True},
+        {"run": "r1", "step": "preprints", "ok": True, "note": "3 条入库", "counts": {"stored": 3}},
+        {"run": "r1", "step": "patents:1", "ok": False, "note": "整批 503", "counts": {"rows": 0, "errors": 2}},
+        {"run": "r1", "step": "done", "ok": True},
+    ]) + "\n", encoding="utf-8")
+
+    text = " ".join(re.sub(r"<[^>]+>", " ", ops_page(
+        data={"available": True}, night=summary_for_page(tmp_path))).split())
+    assert "跑完了，但 1 步不是 ok" in text
+    assert "非 ok 1" in text
+    assert "不是 ok 的步骤：patents:1" in text
+    # And the failing step is counted, not hidden behind a zero.
+    assert "errors 2" in text
 
 
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
