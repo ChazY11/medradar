@@ -11081,6 +11081,50 @@ def test_the_two_pages_state_why_their_trial_counts_differ():
     assert "此处显示前" in source                  # and the computation says so in words
 
 
+def test_the_failure_section_states_the_population_it_is_a_sample_of(tmp_path):
+    """Round 67. §2 answers 「它的品牌报过哪些失效」 by brand strings. Measured for BIOMET: 2 events, while the product codes
+    that entity files under carry 1,272. The small number was not wrong - it was incomplete in a way a reader could not
+    detect, because the larger population was never mentioned."""
+    import re
+
+    from medradar.radar.maude_scope import family, scope
+    from medradar.radar.pages import _maude_code_scope_note
+    from medradar.radar.reference import UdiReference
+
+    store = UdiReference(tmp_path / "reference.db")
+    try:
+        store.conn.executescript("""
+        CREATE TABLE IF NOT EXISTS maude_code_scope (company_key TEXT PRIMARY KEY, codes INTEGER NOT NULL,
+            events INTEGER NOT NULL, by_event TEXT, swept_codes INTEGER NOT NULL, computed_at TEXT NOT NULL);
+        """)
+        store.conn.execute("INSERT INTO maude_code_scope VALUES ('BIOMET', 5, 1272, ?, 0, '2026-11-30T18:00:00Z')",
+                           ('{"Malfunction": 491, "Injury": 755, "Death": 15}',))
+        store.conn.execute("INSERT INTO maude_code_scope VALUES ('BIOMET ORTHOPEDICS, LLC', 180, 59256, NULL, 3,"
+                           " '2026-11-30T18:00:00Z')")
+        store.conn.commit()
+
+        own = scope(store, "biomet")
+        assert own["codes"] == 5 and own["events"] == 1272
+        kin = family(store, "BIOMET", exclude="BIOMET")
+        assert [row["company_key"] for row in kin] == ["BIOMET ORTHOPEDICS, LLC"]
+
+        text = " ".join(re.sub(r"<[^>]+>", " ", _maude_code_scope_note(own, kin)).split())
+        assert "注册在 5 个产品码下" in text
+        assert "共有 1,272 条失效事件" in text
+        assert "故障 491" in text and "伤害 755" in text and "死亡 15" in text
+        assert "不等于「本公司的失效数」" in text          # shared codes are not this company's failures
+        assert "我们逐个扫过的品码是 0 / 5" in text
+        assert "不能相加" in text                        # family rows overlap by construction
+        assert "BIOMET ORTHOPEDICS, LLC（180 个码 / 59,256 条）" in text
+
+        # Not computed is not zero.
+        empty = " ".join(re.sub(r"<[^>]+>", " ", _maude_code_scope_note(None, [])).split())
+        assert "还没有算过这家" in empty
+        assert "1,272" not in empty
+    finally:
+        store.close()
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 

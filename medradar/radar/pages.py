@@ -3421,7 +3421,7 @@ def company_page(*, data: Mapping[str, Any], suggestions: Sequence[str] = ()) ->
 {topic_html}
 
 {_maude_coverage_note(data.get("maude_coverage") or {})}
-{brand_failures_block}
+{brand_failures_block}{data.get("maude_scope_note") or ""}
 {years_block}
 <h2>2b · 它在哪些技术领域注册了产品</h2>
 <p class="muted small">按 FDA 产品码分类统计——<b>这是"注册了什么"，不是"发表了什么"</b>，
@@ -3451,6 +3451,40 @@ def company_page(*, data: Mapping[str, Any], suggestions: Sequence[str] = ()) ->
                   meta=(f'<meta name="medradar-brands-shown" content="{len(data.get("brands") or [])}">'
                         f'<meta name="medradar-brands-total" content="{int(data.get("brands_total") or 0)}">'),
                   body=body)
+
+
+def _maude_code_scope_note(scope: Mapping[str, Any] | None, family: Sequence[Mapping[str, Any]]) -> str:
+    """How large the population under this company's product codes is - stated next to the brand-name count, not instead.
+
+    Round 67. §2 answers 「它的品牌报过哪些失效」 by matching brand strings, which is conservative: measured for BIOMET it
+    found 2 events, while the codes that entity files under carry 1,272, and the rest of the family 139,667 more. Printing
+    the small number alone was not wrong, it was incomplete in a way a reader could not detect.
+    """
+    if not scope:
+        return ('<p class="small muted">产品码口径：还没有算过这家（'
+                '<code>tools/maude_code_scope.py --refresh</code> 会算）。'
+                '上面那个数是品牌名匹配的，不是全部。</p>')
+    codes = int(scope.get("codes") or 0)
+    events = int(scope.get("events") or 0)
+    swept = int(scope.get("swept_codes") or 0)
+    by_event = scope.get("by_event") or {}
+    parts = " · ".join(f'{label} {n(int(by_event.get(key) or 0))}'
+                       for key, label in (("Malfunction", "故障"), ("Injury", "伤害"), ("Death", "死亡"))
+                       if int(by_event.get(key) or 0))
+    head = (f'<p class="small">产品码口径：这家公司注册在 <b>{n(codes)}</b> 个产品码下，'
+            f'索引里这些码共有 <b>{n(events)}</b> 条失效事件'
+            + (f'（{parts}）' if parts else "") + "。")
+    body = ('<b>这不等于「本公司的失效数」</b>：一个产品码由多家厂商共用，'
+            '码下的记录里既有这家、也有别人。品牌名那一路是本公司自己的字符串，所以更小、更可信；'
+            '两个数回答的是不同问题，不能相加也不能互相替代。'
+            f'我们逐个扫过的品码是 {n(swept)} / {n(codes)}——没扫到不等于没记录。')
+    out = f'{head}{body}</p>'
+    if family:
+        named = "、".join(f'{esc(str(row["company_key"]))}（{n(int(row["codes"]))} 个码 / {n(int(row["events"]))} 条）'
+                          for row in family[:3])
+        out += (f'<p class="small muted">名称包含本公司的其他法人还有这些：{named}'
+                '——<b>不能相加</b>：共享的产品码会在每一家名下各算一次。</p>')
+    return out
 
 
 def _brand_cut_note(brands: Sequence[Mapping[str, Any]], total: Any) -> str:
@@ -3733,6 +3767,23 @@ def _company_data(store: Any, query: str, *, snapshot: Mapping[str, Any]) -> dic
     # Round 65: the gap used to be inferred from `searched_for == 0`, so "we looked and the documents name somebody else"
     # and "we never looked" and "no table" all collapsed into 「专利表还没有导入过数据」. Measured on the live page for
     # BIOMET: it said the tables were absent while they held 405 applicant rows. The method is the evidence; use it.
+    # Round 67: the product-code scope of this company's MAUDE population, read from a precomputed table because the
+    # join through json_each costs 4.8 s per company. Measured for BIOMET: the brand-name match in §2 shows 2 events while
+    # the codes this entity files under carry 1,272 - a population 600× larger that the page never mentioned.
+    try:
+        from .maude_scope import family as maude_family_of
+        from .maude_scope import scope as maude_scope_of
+
+        out["maude_scope"] = maude_scope_of(store, name)
+        out["maude_family"] = maude_family_of(store, name, exclude=name)
+        # Rendered here, where both halves are known; the template must not reach for a helper with missing arguments
+        # (that mistake put a `data` reference into the device dossier twice today).
+        out["maude_scope_note"] = _maude_code_scope_note(out["maude_scope"], out["maude_family"])
+    except Exception:  # noqa: BLE001 - the section renders without this
+        out["maude_scope"] = None
+        out["maude_family"] = []
+        out["maude_scope_note"] = ""
+
     if out["patents"]:
         out["patent_gap"] = None
     elif str(patents.get("method") or "") == "none" or not _patent_tables_present(store):
