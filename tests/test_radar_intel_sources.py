@@ -9033,6 +9033,50 @@ def test_the_nightly_has_one_patent_probe_and_the_abstract_step():
     assert '"step": step' in log
 
 
+def test_patent_search_hits_that_contradict_themselves_are_found_and_dropped(tmp_path):
+    """Round 14. The labels are trustworthy (every query row carries `google-query:`, every applicant row
+    `google-actual:`) but 75 rows appear twice for the same patent and company - a search hit for a company that IS the
+    applicant, which inflates "检索命中" with the company's own patents."""
+    import sqlite3
+
+    import importlib.util as _ilu
+    from pathlib import Path as _Path
+
+    root = _Path(__file__).resolve().parents[1]
+    spec = _ilu.spec_from_file_location("patent_hygiene", str(root / "tools" / "patent_hygiene.py"))
+    module = _ilu.module_from_spec(spec)
+    assert spec.loader is not None
+    spec.loader.exec_module(module)
+
+    db = tmp_path / "t.db"
+    con = sqlite3.connect(db)
+    con.executescript("""
+    CREATE TABLE bulk_patent_assignee (patent_id TEXT, assignee_id TEXT, organization TEXT,
+      organization_norm TEXT, assignee_type TEXT);
+    INSERT INTO bulk_patent_assignee VALUES
+     ('P1','google-query:ACME','Acme','ACME','query_matched'),
+     ('P1','google-actual:ACME','Acme','ACME','applicant'),
+     ('P2','google-query:ACME','Acme','ACME','query_matched'),
+     ('P3','google-actual:OTHER','Other','OTHER','applicant');
+    """)
+    con.commit()
+    con.close()
+
+    live = module._connect(str(db))
+    data = module.report(live)
+    assert data["applicant_rows"] == 2 and data["query_rows"] == 2
+    assert data["query_without_marker"] == 0 and data["applicant_with_marker"] == 0
+    assert [row["patent_id"] for row in data["redundant"]] == ["P1"]     # P2 is a genuine search hit
+
+    assert module.apply(live) == 1
+    after = module.report(live)
+    assert after["query_rows"] == 1 and after["redundant"] == []
+    # The genuine search hit survives - dropping it would lose the honest "matched but not applicant" evidence.
+    assert live.execute("SELECT COUNT(*) FROM bulk_patent_assignee WHERE patent_id='P2'").fetchone()[0] == 1
+    assert module.apply(live) == 0                                        # idempotent
+    live.close()
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 
