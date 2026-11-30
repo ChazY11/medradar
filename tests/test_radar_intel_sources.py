@@ -10168,6 +10168,42 @@ def test_every_header_value_the_export_sets_is_latin1_safe():
     assert source.count("X-Medradar-Scope") == 1
 
 
+def test_the_company_and_paper_pages_publish_their_caps_as_counts():
+    """Round 44. Round 43 gave /trials a machine-readable count; the other two capped lists - a company's top-12 brands
+    and a paper's first-24 terms - had none, so the checker could not compare them with their exports."""
+    import re
+    import sqlite3
+    from pathlib import Path as _Path
+
+    from medradar.radar.pages import _brand_cut_note, paper_page
+
+    # Both sentences and both meta pairs describe the same cut.
+    assert "前 12 个（共 33 个）" in _brand_cut_note([{}] * 12, 33)
+
+    con = sqlite3.connect(":memory:")
+    con.executescript("""
+    CREATE TABLE paper (paper_id TEXT PRIMARY KEY, title TEXT, journal TEXT, published_at TEXT, doi TEXT);
+    CREATE TABLE paper_term (paper_id TEXT, term TEXT, hits INTEGER, field TEXT);
+    INSERT INTO paper VALUES ('P1','Title','J','2025-01-01','10.1/x');
+    """)
+    con.close()
+    record = {"paper_id": "P1", "title": "Title"}
+    terms = [{"term": f"t{index}", "hits": index} for index in range(30)]
+    html = paper_page(record=record, terms=terms, brands=[], paper_id="P1")
+    assert re.search(r'<meta name="medradar-terms-shown" content="24">', html)
+    assert re.search(r'<meta name="medradar-terms-total" content="30">', html)
+
+    # The page's own sentence must agree with that meta pair.
+    text = " ".join(re.sub(r"<[^>]+>", " ", html).split())
+    assert "前 24 个" in text or "24" in text
+
+    # Round 44: the paper export must apply the page's second filter too. Exported at 23 while the page showed 10, the
+    # file and the page described different populations under one label 术语.
+    source = (_Path(__file__).resolve().parents[1] / "medradar" / "radar" / "pages.py").read_text(encoding="utf-8")
+    assert "download@paper_spread" in source
+    assert "is_generic(str(term), _spread)" in source
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 

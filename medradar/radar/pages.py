@@ -165,7 +165,12 @@ def gap_note(code: str, *, extra: str = "") -> str:
             f'<code>{esc(code)}</code>{extra}</div>')
 
 
-def layout(*, title: str, body: str, active: str = "") -> str:
+def layout(*, title: str, body: str, active: str = "", meta: str = "") -> str:
+    """`meta` carries machine-readable counts into <head>, so a checker can compare numbers instead of prose.
+
+    Round 43 put `<meta name="medradar-count">` in the body of the trials view; this lifts it to a proper place in <head>
+    for every page that has a count worth checking.
+    """
     def link(path: str, label: str, key: str) -> str:
         cls = ' class="on"' if key == active else ""
         return f'<a href="{esc(path)}"{cls}>{esc(label)}</a>'
@@ -173,7 +178,7 @@ def layout(*, title: str, body: str, active: str = "") -> str:
     return (
         "<!doctype html><html lang=\"zh-CN\"><head><meta charset=\"utf-8\">"
         "<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">"
-        f"<title>{esc(title)}</title>{_CSS}</head><body>"
+        f"<title>{esc(title)}</title>{meta}{_CSS}</head><body>"
         '<header><div class="wrap"><div class="brand">MedRadar'
         '<span>医疗器械情报</span></div><nav>'
         + link("/", "设备查询", "device")
@@ -1197,8 +1202,6 @@ def trials_page(limit: int = 50, direction: str = "") -> str:
         # population check read the prose, and a copy edit would have turned it silently into "unknown".
         capped = (f"，下表显示前 {n(shown_n)} 条" if matched_n > shown_n else "")
         narrowed = (
-            f'<meta name="medradar-direction" content="{esc(chosen_label)}">'
-            f'<meta name="medradar-count" content="{matched_n}">'
             f'<p class="small"><b>只看方向：{esc(chosen_label)}</b> · '
             f"{n(matched_n)} 条在研试验{capped}（关键词分类，不是官方产品码）· "
             f'<a href="/trials">看全部方向</a><br>'
@@ -1334,7 +1337,11 @@ def trials_page(limit: int = 50, direction: str = "") -> str:
              '<table><thead><tr><th>起始</th><th>申办方 / 标题</th><th>分期</th><th>入组</th>'
              f'<th>国家</th><th>登记号</th></tr></thead><tbody>{rows}</tbody></table></div>'
              if rows else "")
-    return layout(title="在研试验 · MedRadar",
+    page_meta = ""
+    if chosen_label:
+        page_meta = (f'<meta name="medradar-direction" content="{esc(chosen_label)}">'
+                     f'<meta name="medradar-count" content="{matched_n}">')
+    return layout(title="在研试验 · MedRadar", meta=page_meta,
                   body=(head + sponsor_table + buckets + years + table
                         + _source_line("reference_slim.db 的 trial 表（ClinicalTrials.gov 检索结果）")
                         + '<p class="small muted"><a href="/sources">← 数据覆盖</a></p>'),
@@ -3144,7 +3151,10 @@ def company_page(*, data: Mapping[str, Any], suggestions: Sequence[str] = ()) ->
 <h2>5 · 专利</h2>
 {patent_html}
 """
-    return layout(title=f"{name} · MedRadar", body=body, active="company")
+    return layout(title=f"{name} · MedRadar", active="company",
+                  meta=(f'<meta name="medradar-brands-shown" content="{len(data.get("brands") or [])}">'
+                        f'<meta name="medradar-brands-total" content="{int(data.get("brands_total") or 0)}">'),
+                  body=body)
 
 
 def _brand_cut_note(brands: Sequence[Mapping[str, Any]], total: Any) -> str:
@@ -4126,7 +4136,12 @@ def paper_page(*, record: Mapping[str, Any] | None, terms: Sequence[Mapping[str,
 <b>不代表</b>这篇论文研究的就是这些产品。它是一条线索，判断还得打开原文核对。</div>
 {brand_html}
 """
-    return layout(title=f"{record.get('title') or paper_id} · MedRadar", body=body, active="device")
+    # Round 44: the page shows the first 24 terms; the machine-readable total lets a checker compare it with the export
+    # instead of reading 「前 24 个」 out of a sentence.
+    return layout(title=f"{record.get('title') or paper_id} · MedRadar", active="device",
+                  meta=(f'<meta name="medradar-terms-shown" content="{min(len(terms), 24)}">'
+                        f'<meta name="medradar-terms-total" content="{len(terms)}">'),
+                  body=body)
 
 
 def _claims_to_be_paper_id(text: str) -> bool:
@@ -5509,6 +5524,9 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
             return HTMLResponse(layout(title="设备库不存在 · MedRadar",
                                        body=gap_note("device_not_in_udi_register"),
                                        active="device"), status_code=503)
+        # Counts the export knows about its own payload; the shared Response turns them into headers so a checker can
+        # compare them with the page's <meta> instead of parsing prose (round 44).
+        _rows_header: dict[str, str] = {}
         try:
             if kind == "trials":
                 from .watermark import utc_today
@@ -5608,6 +5626,15 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
                     quiet.note("download@3978", error)
                     raw_terms = []
                 kept, _generic = distinctive_terms(store, [t["term"] for t in raw_terms])
+                # The same second filter the page applies: drop words that appear across 10+ fields. Skipping it made
+                # the file say 23 where the page said 10 - two populations under one label (measured 2026-11-30).
+                try:
+                    from .papers_index import is_generic, term_field_spread
+
+                    _spread = term_field_spread(store)
+                    kept = [term for term in kept if not is_generic(str(term), _spread)]
+                except Exception as error:  # noqa: BLE001 - the file then carries the wider list, and its headers say
+                    quiet.note("download@paper_spread", error)
                 try:
                     brands = brands_for_terms(store, kept, limit=30)
                 except Exception as error:  # noqa: BLE001
@@ -5627,7 +5654,14 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
                                 "csv": "text/csv; charset=utf-8",
                                 "json": "application/json; charset=utf-8"}.get(format, "text/plain"),
                     headers={"Content-Disposition":
-                             f'attachment; filename="medradar-paper-{q}.{format}"'})
+                             f'attachment; filename="medradar-paper-{q}.{format}"',
+                             # Two populations live in one file: the page shows the distinctive terms, the file also
+                             # carries every indexed term. Both are reported, separately and under names that say which
+                             # (measured: the page said 10, the file said 120/1280, and both called it 「术语」).
+                             "X-Medradar-Distinctive-Shown": str(len(kept)),
+                             "X-Medradar-Distinctive-Total": str(len(kept)),
+                             "X-Medradar-Raw-Terms-Shown": str(len(raw_terms)),
+                             "X-Medradar-Raw-Terms-Total": str(int(term_total or 0))})
             if kind == "map":
                 from .watermark import utc_today
                 # The map reads a snapshot, not tables: same file the page uses, so the export cannot disagree
@@ -5796,6 +5830,8 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
                 else:
                     body = export_mod.company_markdown(data)
                     media, suffix = "text/markdown; charset=utf-8", "md"
+                _rows_header = {"X-Medradar-Brands-Shown": str(len(data.get("brands") or [])),
+                                "X-Medradar-Brands-Total": str(int(data.get("brands_total") or 0))}
                 stem = f"medradar-company-{_slug(str(data.get('company_name') or q))}"
             elif kind == "device":
                 corpus = service.paths.corpus
@@ -5869,7 +5905,10 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
             content=body,
             media_type=media,
             headers={"Content-Disposition": f'attachment; filename="{stem}.{suffix}"',
-                     "X-Robots-Tag": "noindex, nofollow"},
+                     "X-Robots-Tag": "noindex, nofollow",
+                     # Round 44: whatever this branch counted is a number the page also prints, so the pair can be
+                     # compared by a checker instead of by reading prose. Empty for kinds that have no such count.
+                     **_rows_header},
         )
 
     @router.get("/paper", response_class=HTMLResponse)

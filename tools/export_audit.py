@@ -23,6 +23,7 @@ import base64
 import csv
 import io
 import json
+import re
 import sys
 import urllib.parse
 import urllib.request
@@ -240,6 +241,59 @@ def population_mismatch(base: str, auth: str | None, label: str, *, timeout: flo
             "counts": {"page": page_count, "file": rows}}
 
 
+def entity_mismatch(base: str, auth: str | None, page_path: str, export_path: str, label: str,
+                     shown_key: str, total_key: str, header_shown: str, header_total: str, *,
+                     timeout: float = 180.0) -> dict:
+    """Compare a page's <meta> counts with the export's headers, for the two lanes that print a capped list.
+
+    Round 44 extends round 43's contract from /trials to /company (brands) and /paper (terms). Both print "the first N",
+    and both had a silent cap until rounds 41-42; this is the machine that keeps them honest.
+    """
+    import urllib.request
+
+    def _open(url: str) -> bytes:
+        request = urllib.request.Request(url)
+        if auth:
+            import base64
+
+            request.add_header("Authorization", "Basic " + base64.b64encode(auth.encode()).decode())
+        with urllib.request.urlopen(request, timeout=timeout) as response:
+            return response.read()
+
+    try:
+        page = _open(f"{base}{page_path}").decode("utf-8", "replace")
+    except Exception as error:  # noqa: BLE001
+        return {"label": label, "verdict": "unknown", "detail": f"读不到页面：{type(error).__name__}", "counts": {}}
+    shown = re.search(rf'<meta name="{shown_key}" content="(\d+)">', page)
+    total = re.search(rf'<meta name="{total_key}" content="(\d+)">', page)
+    if not shown or not total:
+        return {"label": label, "verdict": "unknown",
+                "detail": f"页面没有输出 {shown_key}/{total_key}", "counts": {}}
+    try:
+        request = urllib.request.Request(f"{base}{export_path}")
+        if auth:
+            import base64
+
+            request.add_header("Authorization", "Basic " + base64.b64encode(auth.encode()).decode())
+        with urllib.request.urlopen(request, timeout=timeout) as response:
+            h_shown = response.headers.get(header_shown)
+            h_total = response.headers.get(header_total)
+            response.read(1)
+    except Exception as error:  # noqa: BLE001
+        return {"label": label, "verdict": "unknown", "detail": f"读不到导出：{type(error).__name__}",
+                "counts": {"page_shown": int(shown.group(1))}}
+    if h_shown is None or h_total is None:
+        return {"label": label, "verdict": "unknown",
+                "detail": f"导出没有返回 {header_shown}/{header_total}", "counts": {}}
+    counts = {"page_shown": int(shown.group(1)), "page_total": int(total.group(1)),
+              "file_shown": int(h_shown), "file_total": int(h_total)}
+    verdict = "ok" if counts["page_shown"] == counts["file_shown"] and counts["page_total"] == counts["file_total"] \
+        else "finding"
+    detail = (f"页面 {counts['page_shown']}/{counts['page_total']}，文件 {counts['file_shown']}/{counts['file_total']}"
+              + ("" if verdict == "ok" else "——页面与文件对同一处截断说法不同"))
+    return {"label": label, "verdict": verdict, "detail": detail, "counts": counts}
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--base", default="http://127.0.0.1:8791")
@@ -250,6 +304,10 @@ def main() -> int:
     parser.add_argument("--kinds", nargs="*", default=[])
     parser.add_argument("--json", action="store_true")
     parser.add_argument("--timeout", type=float, default=180.0)
+    parser.add_argument("--entities", action="store_true",
+                        help="also check /company and /paper: page <meta> counts against the export headers")
+    parser.add_argument("--company", default="Zimmer Biomet", help="company to use for --entities")
+    parser.add_argument("--paper", default="PMC13499498", help="paper id to use for --entities")
     parser.add_argument("--population", nargs="*", default=[],
                         help="direction labels whose page count must equal the scoped export row count")
     args = parser.parse_args()
@@ -274,6 +332,20 @@ def main() -> int:
         labels = args.population
         population = [population_mismatch(args.base, auth or None, label, timeout=args.timeout)
                       for label in labels]
+
+    if args.entities:
+        import urllib.parse as _up
+
+        population.append(entity_mismatch(
+            args.base, auth or None, f"/company?q={_up.quote(args.company)}",
+            f"/download?kind=company&format=json&q={_up.quote(args.company)}&name=x",
+            f"公司品牌（{args.company}）", "medradar-brands-shown", "medradar-brands-total",
+            "X-Medradar-Brands-Shown", "X-Medradar-Brands-Total", timeout=args.timeout))
+        population.append(entity_mismatch(
+            args.base, auth or None, f"/paper?id={_up.quote(args.paper)}",
+            f"/download?kind=paper&format=json&q={_up.quote(args.paper)}",
+            f"论文显著术语（{args.paper}）", "medradar-terms-shown", "medradar-terms-total",
+            "X-Medradar-Distinctive-Shown", "X-Medradar-Distinctive-Total", timeout=args.timeout))
 
     findings = [row for row in results if row["verdict"] == "finding"]
     pop_findings = [row for row in population if row["verdict"] == "finding"]
