@@ -1381,13 +1381,31 @@ def _patent_lane_block(lane: Mapping[str, Any]) -> str:
         bits.append(f"<b>被拒的是哪几家：</b>{named}{more}{repeat}——"
                     "同一批名字反复失败，说明是源的问题，不是名字写错了。")
 
+    # Round 31, acting on audit 22's first question: the block said "还在补" for months, which reads as work in progress.
+    # It is not - it is blocked, and the unblocking is one operator action. Saying so is the honest presentation, and it
+    # comes before the explanation, because a reader deciding what to do needs the ask first.
+    ask = ('<div class="card"><p><b>这条卡住了，需要你做一件事。</b>'
+           '代码这边已经做完：八个候选源逐条实测（<code>tools/patent_sources.py</code>），'
+           '全部被拒或在解析层面不通，专利申请人记录因此停在 '
+           f'{n(applicant_rows or 0)} 条。任选一条路走通，覆盖就会开始增长：</p>'
+           '<ol class="small">'
+           '<li><b>EPO OPS 的 OAuth key</b>（最接近可用）：在其开发者门户注册应用，拿到 consumer key / secret，'
+           '填进部署环境的 <code>OPS_CONSUMER_KEY</code> 与 <code>OPS_CONSUMER_SECRET</code>。'
+           '该域名从这里可解析、有免费档，目前只缺凭据。</li>'
+           '<li><b>换一台能访问 patents.google.com 的机器</b>跑一次抓取，把结果库带回：'
+           '被拒的是这个机房的出口，不是代码。</li>'
+           '<li><b>一份离线专利数据</b>（USPTO bulk 或任何有申请人字段的导出）——'
+           '导入脚本已经能读，缺的只是数据本身。</li>'
+           '</ol>'
+           '<p class="small muted">在任一条走通之前，这个数字不会变；'
+           '「365」不是进度慢，是源头没开。</p></div>')
     bits.append("<b>为什么只有这么点：</b>不是产能问题，是源。"
                 "patents.google.com 对本机回 503（它拒绝这个机房）；"
                 "PatentsView 的域名在这里解析不出来，有 key 也不通；"
                 "EPO OPS 的域名可解析、有免费档，但需要 OAuth key，正在申请。"
                 "八个候选源逐个实测的结果记在 docs/radar/PATENT_SOURCES.md，"
                 "工具是 <code>tools/patent_sources.py</code>——换一台机器跑一遍就知道结论变没变。")
-    return '<p class="small muted">' + " ".join(bits) + "</p>"
+    return ask + '<p class="small muted">' + " ".join(bits) + "</p>"
 
 
 def _code_windows_note(shape: Mapping[str, Any]) -> str:

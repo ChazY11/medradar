@@ -35,6 +35,9 @@ GAP_TEXT: dict[str, str] = {
     "no_claiming_successor": "语料里没有别的摘要声称它是前代——可能它确实是新一代，也可能后继在 2000 年之前，"
                              "而本语料从 2000 年开始",
     "patent_source_needs_credential": "专利源需要凭据（EPO 账号审核中）",
+    "patent_lane_blocked_operator": "专利覆盖率卡在这里，等一次运营动作：申请 EPO OPS 的 key，"
+                                    "或在能访问 patents.google.com 的机器上跑一遍抓取。"
+                                    "代码这边没有可做的事——八个候选源已逐条实测，全部被拒或在解析层面不通",
     "patent_assignee_not_fetched": "专利库里还没有这家受让人的记录——是还没抓过，不是它没有专利",
     "no_patent_for_this_assignee": "这个公司名我们搜过，专利表里没有结果——"
                                    "不是它没有专利，是这次搜索没有返回",

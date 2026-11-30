@@ -9746,6 +9746,33 @@ def test_the_closure_scan_finds_a_name_that_only_exists_inside_the_router(tmp_pa
     assert '"closure scan"' in check and "closure_scan.py" in check
 
 
+def test_the_patent_block_says_blocked_and_names_the_way_out():
+    """Round 31, acting on audit 22's first question. The block said 「还在补」 for months, which reads as work in
+    progress; it is blocked, and unblocking it is one operator action. A reader deciding what to do needs the ask first,
+    then the explanation."""
+    import re
+
+    from medradar.radar.pages import _patent_lane_block
+
+    lane = {"rows": 394, "attributed": 129, "organizations": 141, "applicant_rows": 365,
+            "query_matched_rows": 606, "labelers": 12537, "share": 1.0,
+            "attempted": 6, "failed": 2, "attempted_at": "2026-11-30T04:20:00Z",
+            "last_failures": [{"assignee": "Stryker", "http_status": 503}]}
+    text = " ".join(re.sub(r"<[^>]+>", " ", _patent_lane_block(lane)).split())
+
+    assert text.startswith("这条卡住了，需要你做一件事")     # the ask comes first
+    assert "365 条" in text
+    # Three routes, each concrete enough to act on.
+    assert "OPS_CONSUMER_KEY" in text and "OPS_CONSUMER_SECRET" in text
+    assert "patents.google.com" in text
+    assert "离线专利数据" in text
+    # And the sentence that stops the number being read as slow progress.
+    assert "不是进度慢，是源头没开" in text
+    # The three populations stay apart - the search-hit subset must never fold into the applicant count.
+    assert "606 条检索命中" in text and "不计入" in text
+    assert _patent_lane_block({}) == ""
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 
