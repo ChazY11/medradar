@@ -185,6 +185,50 @@ def audit_one(base: str, kind: str, fmt: str, auth: str | None, *, timeout: floa
     return out
 
 
+def population_mismatch(base: str, auth: str | None, label: str, *, timeout: float = 180.0) -> dict:
+    """Does the scoped export hold the population the page promised?
+
+    Round 40, closing the class found in round 39: `/trials?dir=膝关节` said 33, the scoped CSV held 176, because the file
+    filtered by direction alone while the page filtered by direction **and** status. Both numbers were computed correctly;
+    they described different populations under one label. A column audit cannot see that, so it gets its own check.
+    """
+    import re
+    import urllib.parse
+
+    def _get(url: str) -> str:
+        request = urllib.request.Request(url)
+        if auth:
+            import base64
+
+            request.add_header("Authorization", "Basic " + base64.b64encode(auth.encode()).decode())
+        with urllib.request.urlopen(request, timeout=timeout) as response:
+            return response.read().decode("utf-8", "replace")
+
+    quoted = urllib.parse.quote(label)
+    try:
+        page = _get(f"{base}/trials?dir={quoted}")
+    except Exception as error:  # noqa: BLE001 - a page that will not load is a finding, not a crash
+        return {"label": label, "verdict": "unknown", "detail": f"读不到页面：{type(error).__name__}", "counts": {}}
+    # Strip tags first: the count sits inside <b>, and the first version's regex stopped at the closing tag and then
+    # reported 「页面上找不到该方向的条数」 - a parser gap dressed up as a missing fact.
+    plain = " ".join(re.sub(r"<[^>]+>", " ", page).split())
+    match = re.search(r"只看方向：\s*\S+\s*·\s*([0-9,]+) 条在研试验", plain)
+    if not match:
+        return {"label": label, "verdict": "unknown", "detail": "页面上找不到该方向的条数", "counts": {}}
+    page_count = int(match.group(1).replace(",", ""))
+    try:
+        csv_text = _get(f"{base}/download?kind=trials&format=csv&dir={quoted}")
+    except Exception as error:  # noqa: BLE001
+        return {"label": label, "verdict": "unknown", "detail": f"读不到导出：{type(error).__name__}",
+                "counts": {"page": page_count}}
+    rows = max(len(csv_text.strip().splitlines()) - 1, 0)
+    verdict = "ok" if rows == page_count else "finding"
+    return {"label": label, "verdict": verdict,
+            "detail": (f"页面 {page_count} 条，文件 {rows} 行" + ("" if verdict == "ok"
+                       else "——同一个方向标签下出现了两个人群")),
+            "counts": {"page": page_count, "file": rows}}
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--base", default="http://127.0.0.1:8791")
@@ -195,6 +239,8 @@ def main() -> int:
     parser.add_argument("--kinds", nargs="*", default=[])
     parser.add_argument("--json", action="store_true")
     parser.add_argument("--timeout", type=float, default=180.0)
+    parser.add_argument("--population", nargs="*", default=[],
+                        help="direction labels whose page count must equal the scoped export row count")
     args = parser.parse_args()
 
     auth = args.auth
@@ -212,11 +258,19 @@ def main() -> int:
         for fmt in ("csv", "json", "md"):
             results.append(audit_one(args.base, kind, fmt, auth or None, timeout=args.timeout))
 
+    population: list[dict] = []
+    if args.population:
+        labels = args.population
+        population = [population_mismatch(args.base, auth or None, label, timeout=args.timeout)
+                      for label in labels]
+
     findings = [row for row in results if row["verdict"] == "finding"]
+    pop_findings = [row for row in population if row["verdict"] == "finding"]
     if args.json:
-        print(json.dumps({"total": len(results), "findings": len(findings), "results": results},
-                         ensure_ascii=False, indent=2))
-        return 1 if findings else 0
+        print(json.dumps({"total": len(results), "findings": len(findings),
+                          "population": population, "population_findings": len(pop_findings),
+                          "results": results}, ensure_ascii=False, indent=2))
+        return 1 if (findings or pop_findings) else 0
 
     print(f"  {'kind':<14} {'fmt':<5} {'状态':<9} {'列':>3} {'行':>5}  空列 / 缺必需列")
     for row in results:
@@ -230,7 +284,12 @@ def main() -> int:
     print(f"  {len(results)} 份导出，{len(findings)} 份身份列整列为空")
     if findings:
         print("  整列为空通常意味着字段改名了而导出没跟上——这类错误不会让页面报错，只会让下游拿到空值。")
-    return 1 if findings else 0
+    for row in population:
+        mark = {"ok": "ok  ", "finding": "FAIL", "unknown": "?   "}[row["verdict"]]
+        print(f"  [{mark}] 人群一致 {row['label']}: {row['detail']}")
+    if pop_findings:
+        print("  同一个标签下两个人群：页面与文件各算各的，转发出去的那份会骗人。")
+    return 1 if (findings or pop_findings) else 0
 
 
 if __name__ == "__main__":

@@ -26,8 +26,13 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-TARGET = ROOT / "medradar" / "radar" / "pages.py"
-FACTORY = "pages_router"
+#: Audit 23 measured which modules actually have the factory shape - a module-level function with many nested defs - and
+#: found exactly two: `pages.py::pages_router` (33) and `api.py::build_router` (40). The other three radar modules have
+#: none, so scanning them would only add noise. Both are scanned; the factory name is discovered, not assumed.
+TARGETS = (
+    (ROOT / "medradar" / "radar" / "pages.py", "pages_router"),
+    (ROOT / "medradar" / "radar" / "api.py", "build_router"),
+)
 
 
 def _bind_names(node: ast.AST, into: set[str]) -> None:
@@ -78,13 +83,13 @@ def module_names(tree: ast.Module) -> set[str]:
     return out
 
 
-def scan(path: Path = TARGET) -> dict[str, object]:
+def scan(path: Path, factory_name: str = "pages_router") -> dict[str, object]:
     source = path.read_text(encoding="utf-8")
     tree = ast.parse(source)
     factory = next((node for node in tree.body
-                    if isinstance(node, ast.FunctionDef) and node.name == FACTORY), None)
+                    if isinstance(node, ast.FunctionDef) and node.name == factory_name), None)
     if factory is None:
-        return {"available": False, "reason": f"{path.name} 里没有 {FACTORY}",
+        return {"available": False, "reason": f"{path.name} 里没有 {factory_name}",
                 "sites": [], "closure_size": 0}
     closure: set[str] = set()
     for node in ast.walk(factory):
@@ -95,7 +100,7 @@ def scan(path: Path = TARGET) -> dict[str, object]:
     lines = source.splitlines()
     sites: list[dict[str, object]] = []
     for node in tree.body:
-        if not isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)) or node.name == FACTORY:
+        if not isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)) or node.name == factory_name:
             continue
         own: set[str] = set()
         for inner in ast.walk(node):
@@ -115,21 +120,24 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--json", action="store_true")
     args = parser.parse_args()
-    data = scan()
+    results = [scan(path, factory) for path, factory in TARGETS]
+    total_sites = sum(len(result.get("sites") or []) for result in results)
     if args.json:
-        print(json.dumps(data, ensure_ascii=False, indent=2))
-        return 0 if data.get("available") and not data["sites"] else 1
-    if not data.get("available"):
-        print(f"  跳过：{data['reason']}")
-        return 0
-    sites = data["sites"]
-    if not sites:
-        print(f"  工厂定义了 {data['closure_size']} 个名字；模块级函数引用它们的地方：0")
-        return 0
-    print(f"  工厂定义了 {data['closure_size']} 个名字；有 {len(sites)} 处模块级引用——运行时会是 NameError：")
-    for row in sites:
-        print(f"    {row['function']}:{row['line']} → {row['name']} · {row['code']}")
-    return 1
+        print(json.dumps({"files": results, "sites": total_sites}, ensure_ascii=False, indent=2))
+        return 1 if total_sites else 0
+    for result in results:
+        if not result.get("available"):
+            print(f"  跳过：{result['reason']}")
+            continue
+        sites = result["sites"]
+        name = result.get("path", "")
+        if not sites:
+            print(f"  {name}: 工厂定义了 {result['closure_size']} 个名字，模块级引用它们的地方：0")
+            continue
+        print(f"  {name}: 有 {len(sites)} 处模块级引用——运行时会是 NameError：")
+        for row in sites:
+            print(f"    {row['function']}:{row['line']} → {row['name']} · {row['code']}")
+    return 1 if total_sites else 0
 
 
 if __name__ == "__main__":

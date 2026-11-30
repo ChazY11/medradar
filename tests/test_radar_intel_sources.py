@@ -10047,6 +10047,39 @@ def test_a_filtered_trial_view_exports_a_file_that_says_it_is_filtered():
     assert "本次只含方向「膝关节」" in trials_any(rows, "md", searched_names=30, scope="膝关节")
 
 
+def test_a_capped_direction_view_states_the_total_not_the_cap(tmp_path, monkeypatch):
+    """Audit 23. The population check found this live: the 非器械 direction holds 55 trials, the page said 「50 条」 because
+    that is where the display stopped. A truncated view labelled as the total - the defect this project keeps finding -
+    and this time a machine found it before a reader did."""
+    import re
+    import sqlite3
+
+    db = tmp_path / "ref.db"
+    con = sqlite3.connect(db)
+    con.executescript("""
+    CREATE TABLE trial (query_key TEXT, nct_id TEXT, lead_sponsor TEXT, title TEXT, status TEXT, phase TEXT,
+      study_type TEXT, start_date TEXT, completion_date TEXT, enrollment TEXT, interventions TEXT, countries TEXT);
+    """)
+    for index in range(7):                       # seven knee trials, table capped at three
+        con.execute("INSERT INTO trial VALUES (?,?,?,?,?,?,?,?,?,?,?,?)",
+                    ("A", f"N{index}", "Acme", f"knee {index}", "RECRUITING", "NA", "I",
+                     "2025-01-0%d" % (index + 1), "", "10", "Persona Knee System", "US"))
+    con.commit()
+    con.close()
+    monkeypatch.setenv("MEDRADAR_REFERENCE_DB", str(db))
+
+    from medradar.radar import pages as pages_module
+
+    text = " ".join(re.sub(r"<[^>]+>", " ", pages_module.trials_page(3, "膝关节")).split())
+    assert "7 条在研试验" in text                 # the real total
+    assert "下表显示前 3 条" in text               # and that the table is a window onto it
+    assert "3 条在研试验" not in text.replace("下表显示前 3 条", "")
+
+    # With no cap the extra clause is absent - it is information, not boilerplate.
+    whole = " ".join(re.sub(r"<[^>]+>", " ", pages_module.trials_page(50, "膝关节")).split())
+    assert "7 条在研试验" in whole and "下表显示前" not in whole
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 

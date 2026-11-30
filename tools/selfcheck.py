@@ -55,6 +55,12 @@ CHECKS: tuple[tuple[str, list[str], str, bool], ...] = (
     # immediately found a fourth defect: an `except Exception:` whose handler used `error`, which had never been bound.
     ("closure scan", [str(ROOT / "tools" / "closure_scan.py")],
      "模块级函数引用了只在工厂里存在的名字，运行时是 NameError", False),
+    # Round 40: the same label must not mean two populations. Found live on its first run - a capped view was labelled
+    # with the cap (55 trials reported as 50).
+    ("population match", [str(ROOT / "tools" / "export_audit.py"), "--base", "http://127.0.0.1:8791",
+                          "--auth-file", "/etc/medradar/export-audit.cred", "--kinds", "trials",
+                          "--population", "膝关节", "关节部件"],
+     "页面上的方向条数与导出文件的行数不一致——同一个标签下两个人群", False),
     # Export integrity, found by machine: a column that exists and is blank in every row means a field was renamed and a
     # consumer was left behind - round 4's paper_id and round 5's evidence_url were exactly that, both invisible to the
     # page. Needs the alpha password, which the gate only stores as a hash; the deployment owns one file instead.
@@ -89,7 +95,8 @@ def _run(argv: list[str], *, timeout: float) -> dict[str, Any]:
 
 #: Checks that only mean something on the host itself, with the reason to print elsewhere.
 HOST_ONLY = {"deploy stamp": "工作机上没有部署戳记",
-             "export audit": "工作机上没有在跑的服务，也没有本机凭据文件"}
+             "export audit": "工作机上没有在跑的服务，也没有本机凭据文件",
+             "population match": "工作机上没有在跑的服务，也没有本机凭据文件"}
 
 
 def run_all(*, quick: bool = False) -> list[dict[str, Any]]:

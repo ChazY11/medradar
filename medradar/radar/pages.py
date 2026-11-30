@@ -1161,6 +1161,10 @@ def trials_page(limit: int = 50, direction: str = "") -> str:
             from .trial_buckets import buckets_for as _buckets_for
 
             active_rows = [row for row in active_rows if chosen in _buckets_for(row[8] or "")]
+        # The count before the display cap. Round 40's population check caught this live: the 非器械 direction holds 55,
+        # and the page said 「50 条」 because that is where the table stopped - a truncated view labelled as the total,
+        # which is the defect this project keeps finding.
+        matched_n = len(active_rows)
         active_rows = active_rows[:int(limit)]
         sponsors = store.conn.execute(
             "SELECT lead_sponsor, COUNT(*) FROM trial WHERE status IN ('RECRUITING','ACTIVE_NOT_RECRUITING')"
@@ -1180,8 +1184,9 @@ def trials_page(limit: int = 50, direction: str = "") -> str:
                     f'方向表是固定的一组关键词分类（见下方列表），所以这里不会把它当成"全部"。</p>')
     elif chosen_label:
         shown_n = len(active_rows)
+        capped = (f'，下表显示前 {n(shown_n)} 条' if matched_n > shown_n else "")
         narrowed = (f'<p class="small"><b>只看方向：{esc(chosen_label)}</b> · '
-                    f'{n(shown_n)} 条在研试验（关键词分类，不是官方产品码）· '
+                    f'{n(matched_n)} 条在研试验{capped}（关键词分类，不是官方产品码）· '
                     f'<a href="/trials">看全部方向</a><br>'
                     f'导出这个方向：'
                     f'<a href="/download?kind=trials&amp;dir={esc(chosen_label)}&amp;format=md">Markdown</a> · '
