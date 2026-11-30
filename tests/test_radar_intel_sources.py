@@ -9897,17 +9897,52 @@ def test_the_bucket_rule_has_one_home_and_word_boundaries():
 
     con = sqlite3.connect(":memory:")
     con.executescript("""
-    CREATE TABLE trial (interventions TEXT, status TEXT);
-    INSERT INTO trial VALUES ('Persona Knee System','RECRUITING');
-    INSERT INTO trial VALUES ('','RECRUITING');
-    INSERT INTO trial VALUES ('Ivonescimab plus placebo','RECRUITING');
-    INSERT INTO trial VALUES ('Something unrelated','COMPLETED');
+    CREATE TABLE trial (interventions TEXT, status TEXT, start_date TEXT);
+    INSERT INTO trial VALUES ('Persona Knee System','RECRUITING','2025-01-01');
+    INSERT INTO trial VALUES ('','RECRUITING','2025-02-01');
+    INSERT INTO trial VALUES ('Ivonescimab plus placebo','RECRUITING','2025-03-01');
+    INSERT INTO trial VALUES ('Something unrelated','COMPLETED','2025-04-01');
     """)
     data = tb.summary(con)
     assert data["active"] == 3                      # completed trials are out of scope
     assert data["counts"]["膝关节"] == 1 and data["counts"]["非器械（药物/疗法）"] == 1
     assert data["residual"] == 1                    # the empty one
     assert data["naming_nothing"] == 1              # and it is counted as unreachable, not as a missing keyword
+    con.close()
+
+
+def test_the_recent_share_divides_by_dated_rows_not_by_everything():
+    """Round 36. "Hottest" is a claim about now, so each direction carries the share that started recently. The
+    denominator has to be the rows that **have** a start date: an undated row cannot be said to have started recently,
+    and dividing by the total would report a share the dates do not support."""
+    import sqlite3
+
+    from medradar.radar import trial_buckets as tb
+
+    con = sqlite3.connect(":memory:")
+    con.executescript("""
+    CREATE TABLE trial (interventions TEXT, status TEXT, start_date TEXT);
+    INSERT INTO trial VALUES ('Knee A','RECRUITING','2025-01-01');
+    INSERT INTO trial VALUES ('Knee B','RECRUITING','');
+    INSERT INTO trial VALUES ('Knee C','RECRUITING','2021-01-01');
+    INSERT INTO trial VALUES ('Hip A','RECRUITING','2026-01-01');
+    """)
+    data = tb.summary(con, recent_since_year=2024)
+    assert data["counts"]["膝关节"] == 3
+    assert data["recent_share"]["膝关节"] == 50.0        # 1 of the 2 dated rows, not 1 of 3
+    assert data["recent_share"]["髋关节"] == 100.0
+    assert data["dated"] == 3 and data["active"] == 4    # the undated row is counted, and kept out of the share
+    assert data["recent_since_year"] == 2024            # the cut-off is reported, not assumed
+    con.close()
+
+    # A bucket with no dated rows has no share at all - not a zero.
+    con = sqlite3.connect(":memory:")
+    con.executescript("""
+    CREATE TABLE trial (interventions TEXT, status TEXT, start_date TEXT);
+    INSERT INTO trial VALUES ('Knee A','RECRUITING','');
+    """)
+    alone = tb.summary(con, recent_since_year=2024)
+    assert alone["recent_share"]["膝关节"] is None
     con.close()
 
 

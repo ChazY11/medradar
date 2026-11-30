@@ -86,7 +86,20 @@ def residual_words(texts: Iterable[str], *, limit: int = 10) -> list[tuple[str, 
     return sorted(counts.items(), key=lambda item: -item[1])[:limit]
 
 
-def summary(connection: sqlite3.Connection, *, active_only: bool = True) -> dict[str, Any]:
+def _default_since_year() -> int:
+    """Rows started in the last two years, by the machine's clock - stated on the page rather than assumed."""
+    import time
+
+    return time.gmtime().tm_year - 2
+
+
+def _year_of(value: str) -> int:
+    head = (value or "")[:4]
+    return int(head) if head.isdigit() else 0
+
+
+def summary(connection: sqlite3.Connection, *, active_only: bool = True,
+            recent_since_year: int | None = None) -> dict[str, Any]:
     """Counts per bucket, the residual, and how much of it could ever be classified.
 
     `naming_nothing` is the honest ceiling: rows whose interventions text carries no device or procedure noun at all
@@ -94,13 +107,28 @@ def summary(connection: sqlite3.Connection, *, active_only: bool = True) -> dict
     promising that the residual will keep shrinking.
     """
     where = (" WHERE status IN ('RECRUITING','ACTIVE_NOT_RECRUITING')" if active_only else "")
-    rows = [row[0] for row in connection.execute(f"SELECT LOWER(COALESCE(interventions,'')) FROM trial{where}")]
+    rows = [(row[0], str(row[1] or "")) for row in connection.execute(
+        f"SELECT LOWER(COALESCE(interventions,'')), start_date FROM trial{where}")]
     counts: dict[str, int] = {label: 0 for label in BUCKETS}
+    # Round 36: "the hottest direction" is a claim about now, so each bucket also carries how much of it started
+    # recently. The cut-off is a year, stated on the page, not a silent default: rows with no start date are excluded
+    # from the share and counted separately, because a share over an unknown denominator is a made-up number.
+    since = int(recent_since_year) if recent_since_year else _default_since_year()
+    recent: dict[str, int] = {label: 0 for label in BUCKETS}
+    dated_hits: dict[str, int] = {label: 0 for label in BUCKETS}
+    dated = 0
     residual: list[str] = []
-    for text in rows:
+    for text, start in rows:
         hit = buckets_for(text)
+        year = _year_of(start)
+        if year:
+            dated += 1
         for label in hit:
             counts[label] += 1
+            if year:
+                dated_hits[label] += 1
+                if year >= since:
+                    recent[label] += 1
         if not hit:
             residual.append(text)
     naming_nothing = 0
@@ -108,9 +136,16 @@ def summary(connection: sqlite3.Connection, *, active_only: bool = True) -> dict
         tokens = [t for t in re.findall(r"[a-z][a-z\-]{3,}", text) if t not in NOISE and len(t) >= 4]
         if not tokens:
             naming_nothing += 1
+    # Denominator is the bucket's **dated** rows, not its total: an undated row cannot be said to have started recently
+    # or not, and dividing by the total would report a share the dates do not support.
+    shares = {label: (round(recent[label] / dated_hits[label] * 100, 0) if dated_hits[label] else None)
+              for label in BUCKETS if counts[label]}
     return {
         "active": len(rows),
         "counts": {label: value for label, value in sorted(counts.items(), key=lambda item: -item[1]) if value},
+        "recent_share": {label: shares[label] for label in sorted(shares, key=lambda name: -(counts[name]))},
+        "recent_since_year": since,
+        "dated": dated,
         "residual": len(residual),
         "residual_share": round(len(residual) / len(rows) * 100, 0) if rows else 0.0,
         "naming_nothing": naming_nothing,

@@ -1183,8 +1183,14 @@ def trials_page(limit: int = 50) -> str:
     active_total = int(stats.get("active") or 0)
     naming_nothing = int(stats.get("naming_nothing") or 0)
     top_residual = list(stats.get("residual_words") or [])
-    bucket_rows = "".join(f'<tr><td>{esc(label)}</td><td class="num">{n(value)}</td></tr>'
-                          for label, value in bucket_counts)
+    # A direction's count says nothing about whether it is heating up: the share started recently is what makes
+    # "hottest" a claim about now rather than about all time.
+    shares = stats.get("recent_share") or {}
+    since = stats.get("recent_since_year")
+    bucket_rows = "".join(
+        f'<tr><td>{esc(label)}</td><td class="num">{n(value)}</td>'
+        f'<td class="num">{("%.0f%%" % shares[label]) if shares.get(label) is not None else "—"}</td></tr>'
+        for label, value in bucket_counts)
     if unknown:
         share = f"（{stats['residual_share']:.0f}%）" if stats else ""
         # The ceiling, in numbers: rows that name no device at all can never be classified by adding words, and brand
@@ -1198,6 +1204,11 @@ def trials_page(limit: int = 50) -> str:
                          "所以这个残差不会归零，这是方法的界，不是数据的缺陷。")
     else:
         residual_line = f'<b>全部 {n(active_total)} 条</b>都被至少一个方向命中。'
+    dated_note = (f'<p class="small muted">「近两年开始」按开始年份 ≥ {since} 计（本机日期）。'
+                  f'{n(int(stats.get("dated") or 0))} 条有开始日期，' 
+                  f'{n(active_total - int(stats.get("dated") or 0))} 条没有——'
+                  '没有日期的不计入占比，所以占比的分母是有日期的那部分。</p>'
+                  if since else "")
     residual_words_line = (
         '<p class="small muted">未分类里出现最多的词（下一轮补词表就照这个补）：'
         + "、".join(f"{esc(word)} {n(count)}" for word, count in top_residual) + "</p>"
@@ -1205,7 +1216,7 @@ def trials_page(limit: int = 50) -> str:
     # Rendered whenever there are active trials at all: if nothing matched, that is exactly what a reader needs to see -
     # dropping the block would hide both the residual and the words that would fix the list (measured: a corpus with one
     # unmatched trial silently lost the whole section).
-    table_html = (('<table><thead><tr><th>方向</th><th>在研试验</th></tr></thead>'
+    table_html = (('<table><thead><tr><th>方向</th><th>在研试验</th><th>近两年开始</th></tr></thead>'
                    f'<tbody>{bucket_rows}</tbody></table>') if bucket_rows
                   else '<p class="small">没有一条被上面这张词表命中——下面列出未分类里最多的词，'
                        '下次补词表就照它补。</p>')
@@ -1217,6 +1228,7 @@ def trials_page(limit: int = 50) -> str:
         '<b>一条试验可能命中多个方向</b>，所以各项相加不等于总数。'
         + residual_line
         + '表能分类的只有这么多，这是关键词法的上限，不是数据的上限。</p>'
+        + dated_note
         + residual_words_line
         + '</div>') if active_total else ""
 
