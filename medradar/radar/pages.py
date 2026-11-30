@@ -1573,6 +1573,13 @@ def _patent_lane_block(lane: Mapping[str, Any]) -> str:
                "不要相加也不要比较）。" if organizations and attributed
                and int(organizations) > int(attributed) else "")]
 
+    cooling_count = int(lane.get("cooling_count") or 0)
+    if cooling_count:
+        until = str(lane.get("cooling_until") or "")[:16].replace("T", " ")
+        bits.append(f"<b>冷却中：</b>{n(cooling_count)} 家刚被拒过，暂时不重试"
+                    + (f"，最早 {esc(until)} 之后可以再试" if until else "")
+                    + "。冷却期是从抓取记录本身推出来的，不是另记一份——"
+                      "同一批名字反复撞同一面墙，等于把预算扔进同一个错误里。")
     if attempted:
         refused = "整批被源拒绝" if lane.get("refused") else f"其中 {n(failed)} 家被源拒绝"
         bits.append(f"最近一次抓取：{when}，试了 {n(attempted)} 家，{refused}——"

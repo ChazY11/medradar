@@ -14,6 +14,7 @@ import argparse
 import json
 import sys
 from pathlib import Path
+from typing import Any
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
@@ -77,6 +78,13 @@ def top_assignees(reference, limit: int) -> list[str]:
     return [str(row[0]) for row in rows if row[0]]
 
 
+def cooldown_map(store: Any, *, hours: float = 12.0) -> dict[str, dict[str, Any]]:
+    """Thin wrapper: the rule lives in `patent_status.cooldown`, so the page and the fetcher cannot disagree."""
+    from medradar.radar.patent_status import cooldown
+
+    return cooldown(store, hours=hours)
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--reference", default=DEFAULT_REFERENCE)
@@ -87,6 +95,8 @@ def main() -> int:
     parser.add_argument("--country", default="", help="optional country filter, e.g. US")
     parser.add_argument("--probe", action="store_true",
                         help="issue one request for --assignee and print the parsed shape")
+    parser.add_argument("--cooldown-hours", type=float, default=12.0,
+                        help="skip a company whose last attempt failed within this many hours (0 disables)")
     parser.add_argument("--stop-after-failures", type=int, default=0,
                         help="abort the batch after this many consecutive source failures; "
                              "measured: 8 companies 503'd in 60 s while the source was closed")
@@ -132,6 +142,18 @@ def main() -> int:
             assignees = [a for a in assignees if _norm_name(a) not in covered]
             print(f"skipped {before - len(assignees)} covered companies", file=sys.stderr)
             assignees = assignees[:max(1, args.top_companies or len(assignees))]
+        # Round 54: a company whose last attempt failed is not retried immediately. Measured 2026-11-30: the same four
+        # names failed at 02:30 and again at 14:09 - two batches, eight wasted requests, the same 503 each time. The
+        # record already exists in `patent_fetch_attempt`, so the cooldown is derived from evidence rather than a new
+        # table, and the skip says when the name becomes eligible again.
+        cooling = cooldown_map(store, hours=args.cooldown_hours)
+        if cooling:
+            blocked = [name for name in assignees if _norm_name(name) in cooling]
+            if blocked:
+                soonest = min(cooling[_norm_name(name)]["retry_at"] for name in blocked)
+                print(f"skipped {len(blocked)} companies in cooldown "
+                      f"(soonest eligible {soonest})", file=sys.stderr)
+            assignees = [name for name in assignees if _norm_name(name) not in cooling]
         failures: list[str] = []
         for name in assignees:
             try:

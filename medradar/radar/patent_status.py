@@ -14,6 +14,8 @@ say which one it is.
 
 from __future__ import annotations
 
+from medradar.radar.patents_bulk import _norm
+
 from typing import Any
 
 STATUS_SCHEMA = """
@@ -25,6 +27,52 @@ CREATE TABLE IF NOT EXISTS patent_fetch_state (
     detail        TEXT
 );
 """
+
+
+def cooldown(reference: Any, *, hours: float = 12.0) -> dict[str, dict[str, Any]]:
+    """Companies whose last attempt failed recently, and when each becomes eligible again.
+
+    Round 54. Derived from `patent_fetch_attempt` rather than a new table: that table already records every attempt with
+    its time and HTTP status, and a second store of the same fact is a second thing that can drift. Measured 2026-11-30:
+    the same four names were tried at 02:30 and again at 14:09, eight wasted requests, the same 503 each time.
+
+    One implementation, used by the fetcher (to skip) and by the page (to say what is skipped).
+    """
+    from datetime import datetime, timedelta, timezone
+
+    if hours <= 0:
+        return {}
+    now = datetime.now(timezone.utc)
+    cutoff = now - timedelta(hours=hours)
+    out: dict[str, dict[str, Any]] = {}
+    try:
+        rows = reference.conn.execute(
+            "SELECT assignee, at, ok, http_status FROM patent_fetch_attempt ORDER BY at DESC").fetchall()
+    except Exception:  # noqa: BLE001 - no table means no cooldown, never a failed read
+        return {}
+    for assignee, at, ok, status in rows:
+        key = _norm(str(assignee or ""))
+        if not key or key in out:
+            continue                      # only the newest attempt per company decides
+        try:
+            when = datetime.fromisoformat(str(at).replace("Z", "+00:00"))
+        except ValueError:
+            continue
+        if when.tzinfo is None:
+            when = when.replace(tzinfo=timezone.utc)
+        if int(ok or 0):
+            out[key] = {"cooling": False}
+            continue
+        retry = when + timedelta(hours=hours)
+        out[key] = {"cooling": retry > now,
+                    "retry_at": retry.isoformat(timespec="minutes"),
+                    "last_failure_at": when.isoformat(timespec="seconds"),
+                    "http_status": int(status or 0)}
+    return {key: value for key, value in out.items() if value.get("cooling")}
+
+
+def cooldown_names(reference: Any, *, hours: float = 12.0) -> set[str]:
+    return set(cooldown(reference, hours=hours))
 
 
 def ensure_table(reference) -> None:

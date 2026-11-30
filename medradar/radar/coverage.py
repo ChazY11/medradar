@@ -116,6 +116,9 @@ def _map_companies(service: Any) -> tuple[int, list[str]]:
 TARGET_APPLICANT_ROWS = 3000
 TARGET_ASSIGNEES = 500
 PER_QUERY_CAP = 40
+#: How long a company that just failed is left alone. Measured 2026-11-30: the same four names were retried 11.5 hours
+#: apart and failed identically, so the window is longer than that.
+COOLDOWN_HOURS = 12.0
 #: What a deeper crawl of one company yields, and what it costs. Measured, not estimated.
 DEEP_CRAWL_RECORDS = 174
 DEEP_CRAWL_SECONDS = 35
@@ -166,15 +169,19 @@ def _patent_lane(reference, state: Mapping[str, Any], labelers: int) -> dict[str
     # Per-company refusals: which names, when, with what answer. "2 家被拒" without names is a number a reader cannot
     # act on - and repeating the same two names every night is a fact worth seeing.
     try:
-        from .patent_status import failure_counts, recent_failures
+        from .patent_status import cooldown, failure_counts, recent_failures
 
         failures = recent_failures(reference, limit=5)
         counts = failure_counts(reference)
+        # Round 54: the names being skipped right now, and when the first becomes eligible again.
+        cooling = cooldown(reference, hours=COOLDOWN_HOURS)
     except Exception:  # noqa: BLE001 - the lane renders without them
-        failures, counts = [], {}
+        failures, counts, cooling = [], {}, {}
     return {"rows": rows, "organizations": organizations, "attributed": attributed,
             "applicant_rows": applicant_rows, "query_matched_rows": matched_rows, "gap": gap,
             "last_failures": failures, "failure_counts": counts,
+            "cooling_count": len(cooling),
+            "cooling_until": min((item["retry_at"] for item in cooling.values()), default=""),
             "labelers": int(labelers or 0) or None,
             "share": (100.0 * attributed / labelers) if attributed and labelers else None,
             "attempted": int(state.get("attempted") or 0),

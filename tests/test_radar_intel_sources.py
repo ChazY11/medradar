@@ -3816,9 +3816,21 @@ def test_a_closed_patent_window_does_not_cost_one_request_per_company(monkeypatc
     # Without the flag the batch keeps going: the operator asked for every name.
     calls.clear()
     monkeypatch.setattr("sys.argv", ["google_patents.py", "--reference", str(tmp_path / "reference.db"),
-                                     "--assignee", "A", "--assignee", "B", "--assignee", "C"])
+                                     "--assignee", "A", "--assignee", "B", "--assignee", "C",
+                                     "--cooldown-hours", "0"])
     tool.main()
     assert len(calls) == 3
+
+    # And with the cooldown at its default, the two names that just failed are skipped rather than retried: measured
+    # 2026-11-30, the same four names were tried 11.5 hours apart and failed identically.
+    calls.clear()
+    monkeypatch.setattr("sys.argv", ["google_patents.py", "--reference", str(tmp_path / "reference.db"),
+                                     "--assignee", "A", "--assignee", "B", "--assignee", "C",
+                                     "--assignee", "D"])
+    tool.main()
+    # All three of A/B/C were just refused in the previous run, so the cooldown leaves only D - which is the mechanism
+    # working, not a miscount.
+    assert len(calls) == 1, f"cooling should leave only D, tried {len(calls)}"
 
 
 def test_the_paper_crawl_moves_to_a_field_nobody_has_covered(tmp_path):
@@ -10467,6 +10479,55 @@ def test_the_patent_block_turns_the_target_into_arithmetic():
     without = dict(lane)
     without.pop("gap")
     assert "离目标还差多少" not in " ".join(re.sub(r"<[^>]+>", " ", _patent_lane_block(without)).split())
+
+
+def test_a_refused_company_is_left_alone_and_the_page_says_until_when(tmp_path):
+    """Round 54. Measured: the same four names were tried at 02:30 and again at 14:09 - eight wasted requests, the same 503.
+    A cooldown is derived from the attempt record itself, so there is no second store of the same fact."""
+    import re
+    import sqlite3
+    from datetime import datetime, timedelta, timezone
+
+    from medradar.radar.patent_status import cooldown, cooldown_names
+    from medradar.radar.pages import _patent_lane_block
+
+    con = sqlite3.connect(":memory:")
+    con.executescript("""
+    CREATE TABLE patent_fetch_attempt (at TEXT, assignee TEXT, source TEXT, ok INTEGER,
+                                       http_status INTEGER, reason TEXT);
+    """)
+    now = datetime.now(timezone.utc)
+    rows = [
+        ((now - timedelta(hours=2)).isoformat(timespec="seconds"), "Synthes GmbH", 0, 503),
+        ((now - timedelta(hours=2)).isoformat(timespec="seconds"), "Biomet Orthopedics, LLC", 1, 0),
+        ((now - timedelta(hours=30)).isoformat(timespec="seconds"), "Old Failing Co", 0, 503),
+    ]
+    for at, name, ok, status in rows:
+        con.execute("INSERT INTO patent_fetch_attempt VALUES (?,?,?,?,?,?)",
+                    (at, name, "google_patents", ok, status, "x"))
+    con.commit()
+
+    class _Ref:
+        conn = con
+
+    cooling = cooldown(_Ref(), hours=12.0)
+    assert len(cooling) == 1                                   # the recent failure, not the successful one
+    assert list(cooling)[0] == "SYNTHES"
+    assert cooling["SYNTHES"]["http_status"] == 503
+    assert cooldown_names(_Ref(), hours=12.0) == {"SYNTHES"}
+    assert cooldown(_Ref(), hours=0) == {}                     # the feature can be switched off
+    # A failure old enough to be outside the window is not cooling, so nothing is skipped forever.
+    assert cooldown(_Ref(), hours=12.0).get("OLD FAILING") is None
+
+    lane = {"rows": 394, "organizations": 148, "attributed": 129, "applicant_rows": 365,
+            "query_matched_rows": 606, "labelers": 885, "share": 14.6, "attempted": 4, "failed": 4,
+            "refused": True, "cooling_count": 4, "cooling_until": "2026-12-01T02:09", "last_failures": []}
+    text = " ".join(re.sub(r"<[^>]+>", " ", _patent_lane_block(lane)).split())
+    # Tags become spaces when stripped, so the label and the number are separated by one.
+    assert re.search(r"冷却中：\s*4 家刚被拒过，暂时不重试", text)
+    assert "最早 2026-12-01 02:09 之后可以再试" in text
+    assert "从抓取记录本身推出来的，不是另记一份" in text
+    con.close()
 
 
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
