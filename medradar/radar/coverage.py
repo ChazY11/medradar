@@ -120,6 +120,11 @@ PER_QUERY_CAP = 40
 #: What a deeper crawl of one company yields, and what it costs. Measured, not estimated.
 DEEP_CRAWL_RECORDS = 174
 DEEP_CRAWL_SECONDS = 35
+#: Round 73, measured twice on the live source: 12 pages of one company returns 120 rows in 23 s, and 24 page requests
+#: (2 companies x 12) stay under the 26-request point where the source starts answering 503 for >25 minutes.
+NIGHTLY_COMPANIES = 2
+NIGHTLY_PAGES = 12
+BURST_REQUEST_LIMIT = 26
 
 
 def _patent_lane(reference, state: Mapping[str, Any], labelers: int) -> dict[str, Any]:

@@ -10812,6 +10812,11 @@ def test_the_nightly_script_is_executable_by_a_real_shell(tmp_path):
     assert "blocked503=" not in text
     # Round 68: the scope table is rebuilt in the night, with its own status and count - otherwise it ages silently while
     # the company page keeps presenting it as current.
+    # Round 73: 2 companies x 12 pages = 24 requests, still under the measured 26-request burst threshold; the old
+    # 8 pages spent 16 of the budget and left 10 unused. And the ledger now carries the NET, because a re-write of a
+    # patent we already hold moves the write counter and not the coverage.
+    assert "--pages 12" in text
+    assert "net_applicant_rows" in text and "net=$(num" in text
     assert "maude_code_scope.py" in text and "--refresh" in text
     assert 'markn "maude scope"' in text
     assert 'companies=$(num' in text

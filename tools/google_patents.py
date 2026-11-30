@@ -156,7 +156,17 @@ def main() -> int:
                       f"(soonest eligible {soonest})", file=sys.stderr)
             assignees = [name for name in assignees if _norm_name(name) not in cooling]
         failures: list[str] = []
+        def _applicant_total() -> int:
+            """Rows actually attributable as applicants - the only number the coverage claim may move."""
+            try:
+                return int(store.conn.execute(
+                    "SELECT COUNT(*) FROM bulk_patent_assignee"
+                    " WHERE COALESCE(assignee_type,'applicant') <> 'query_matched'").fetchone()[0] or 0)
+            except Exception:  # noqa: BLE001 - unreadable is not zero
+                return -1
+
         for name in assignees:
+            before = _applicant_total()
             try:
                 result = import_assignee(store, name, client=client, pages=args.pages,
                                         country=args.country)
@@ -186,6 +196,11 @@ def main() -> int:
                           file=sys.stderr)
                     break
                 continue
+            # Round 73: `rows_written` counts writes, and a write of a patent we already hold changes nothing. Measured:
+            # 12 pages reported 120 written while the table grew by 39. Both numbers now travel, because the page's
+            # coverage claim may only move with the net.
+            after = _applicant_total()
+            result["net_applicant_rows"] = (after - before) if (before >= 0 and after >= 0) else None
             print(json.dumps(result, ensure_ascii=False), file=sys.stderr)
             try:
                 from medradar.radar.patent_status import record_fetch
