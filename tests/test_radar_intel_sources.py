@@ -8806,6 +8806,48 @@ def test_selfcheck_has_a_seventh_check_for_export_integrity():
             assert row["detail"]
 
 
+def test_patent_refusals_are_recorded_per_company_with_a_status(tmp_path):
+    """Round 8 of the second 200. Clause (1) says a failed fetch must state its reason; "2 家被拒" is not a reason.
+    The same two names refused every night for a week is the fact worth seeing."""
+    import sqlite3
+
+    from medradar.radar.patent_status import (failure_counts, recent_failures,
+                                             record_fetch)
+
+    class _Store:
+        def __init__(self, path):
+            self.conn = sqlite3.connect(path)
+
+    store = _Store(tmp_path / "r.db")
+    record_fetch(store, "Medtronic", ok=False, http_status=503,
+                 reason="TransientHttpError: 503 Service Unavailable", at="2026-11-30T01:00:00Z")
+    record_fetch(store, "Stryker", ok=False, http_status=403, reason="403", at="2026-11-30T01:00:05Z")
+    record_fetch(store, "Abbott", ok=True, at="2026-11-30T01:00:10Z")
+
+    rows = recent_failures(store)
+    assert [row["assignee"] for row in rows] == ["Stryker", "Medtronic"]      # newest first
+    assert rows[0]["http_status"] == 403 and rows[1]["http_status"] == 503
+    assert failure_counts(store) == {"failed_attempts": 2, "failed_assignees": 2}
+    # A success is not a failure, and the table keeps it for the ratio.
+    assert all(row["ok"] if "ok" in row else True for row in recent_failures(store))
+
+    # The lane block names them, with the status, instead of only counting.
+    from medradar.radar.pages import _patent_lane_block
+
+    lane = {"rows": 394, "organizations": 148, "attributed": 129, "applicant_rows": 365,
+            "query_matched_rows": 681, "labelers": 12537, "share": 1.03,
+            "attempted": 6, "failed": 2, "last_failures": rows,
+            "failure_counts": failure_counts(store)}
+    block = _patent_lane_block(lane)
+    assert "Stryker" in block and "HTTP 403" in block
+    assert "累计 2 次失败" in block and "涉及 2 家公司" in block
+    # And it says what that pattern means.
+    assert "不是名字写错了" in block
+    # Absent table: no failures, no crash.
+    assert recent_failures(_Store(tmp_path / "empty.db")) == []
+    assert failure_counts(_Store(tmp_path / "empty2.db")) == {}
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 

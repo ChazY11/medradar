@@ -135,8 +135,18 @@ def _patent_lane(reference, state: Mapping[str, Any], labelers: int) -> dict[str
                             " WHERE COALESCE(assignee_type,'applicant') <> 'query_matched'")
     matched_rows = _count("SELECT COUNT(*) FROM bulk_patent_assignee"
                           " WHERE assignee_type = 'query_matched'")
+    # Per-company refusals: which names, when, with what answer. "2 家被拒" without names is a number a reader cannot
+    # act on - and repeating the same two names every night is a fact worth seeing.
+    try:
+        from .patent_status import failure_counts, recent_failures
+
+        failures = recent_failures(reference, limit=5)
+        counts = failure_counts(reference)
+    except Exception:  # noqa: BLE001 - the lane renders without them
+        failures, counts = [], {}
     return {"rows": rows, "organizations": organizations, "attributed": attributed,
             "applicant_rows": applicant_rows, "query_matched_rows": matched_rows,
+            "last_failures": failures, "failure_counts": counts,
             "labelers": int(labelers or 0) or None,
             "share": (100.0 * attributed / labelers) if attributed and labelers else None,
             "attempted": int(state.get("attempted") or 0),

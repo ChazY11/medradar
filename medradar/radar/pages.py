@@ -863,6 +863,20 @@ def _patent_lane_block(lane: Mapping[str, Any]) -> str:
         bits.append(f"最近一次抓取：{when}，试了 {n(attempted)} 家，{refused}——"
                     "被拒的那几家不是「没有专利」，是没抓到。")
 
+    failures = lane.get("last_failures") or []
+    if failures:
+        named = "；".join(
+            f"{esc(str(item.get('assignee')))}"
+            + (f"（HTTP {int(item.get('http_status'))}）" if int(item.get("http_status") or 0) else "")
+            for item in failures[:3])
+        more = f" 等 {len(failures)} 家" if len(failures) > 3 else ""
+        counts = lane.get("failure_counts") or {}
+        repeat = (f"，累计 {n(int(counts.get('failed_attempts') or 0))} 次失败、"
+                  f"涉及 {n(int(counts.get('failed_assignees') or 0))} 家公司"
+                  if counts else "")
+        bits.append(f"<b>被拒的是哪几家：</b>{named}{more}{repeat}——"
+                    "同一批名字反复失败，说明是源的问题，不是名字写错了。")
+
     bits.append("<b>为什么只有这么点：</b>不是产能问题，是源。"
                 "patents.google.com 对本机回 503（它拒绝这个机房）；"
                 "PatentsView 的域名在这里解析不出来，有 key 也不通；"

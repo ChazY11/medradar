@@ -67,3 +67,64 @@ def read(reference) -> dict[str, Any]:
 
 
 __all__ = ["ensure_table", "read", "record_attempt"]
+
+#: Per-company attempts. The batch table above answers "did the batch run"; this answers "which names did the source
+#: refuse, when, and with what answer" - the difference between "2 家被拒" and a reader being able to see that the same
+#: two companies have been refused every night for a week.
+ATTEMPT_SCHEMA = """
+CREATE TABLE IF NOT EXISTS patent_fetch_attempt (
+    at           TEXT NOT NULL,
+    assignee     TEXT NOT NULL,
+    source       TEXT NOT NULL DEFAULT 'google_patents',
+    ok           INTEGER NOT NULL DEFAULT 0,
+    http_status  INTEGER NOT NULL DEFAULT 0,
+    reason       TEXT NOT NULL DEFAULT '',
+    PRIMARY KEY (at, assignee)
+);
+"""
+
+
+def ensure_attempt_table(reference) -> None:
+    reference.conn.executescript(ATTEMPT_SCHEMA)
+
+
+def record_fetch(reference, assignee: str, *, ok: bool, source: str = "google_patents",
+                 http_status: int = 0, reason: str = "", at: str | None = None) -> None:
+    """One company, one attempt. Never raises: recording must not be able to fail a batch."""
+    from .records import utc_now_iso
+
+    stamp = at or utc_now_iso()
+    try:
+        ensure_attempt_table(reference)
+        reference.conn.execute(
+            "INSERT OR REPLACE INTO patent_fetch_attempt"
+            " (at, assignee, source, ok, http_status, reason) VALUES (?,?,?,?,?,?)",
+            (stamp, str(assignee)[:120], str(source)[:40], 1 if ok else 0,
+             int(http_status or 0), str(reason)[:200]))
+        reference.conn.commit()
+    except Exception:  # noqa: BLE001 - see the docstring
+        pass
+
+
+def recent_failures(reference, *, limit: int = 5) -> list[dict[str, Any]]:
+    """The most recent refusals, newest first. Empty list when the table does not exist yet."""
+    try:
+        rows = reference.conn.execute(
+            "SELECT at, assignee, source, http_status, reason FROM patent_fetch_attempt"
+            " WHERE ok = 0 ORDER BY at DESC LIMIT ?", (int(limit),)).fetchall()
+    except Exception:  # noqa: BLE001 - absent table is a state, not a crash
+        return []
+    return [{"at": str(row[0]), "assignee": str(row[1]), "source": str(row[2]),
+             "http_status": int(row[3] or 0), "reason": str(row[4] or "")} for row in rows]
+
+
+def failure_counts(reference) -> dict[str, int]:
+    """How many distinct companies failed at least once, and how many attempts failed in total."""
+    try:
+        row = reference.conn.execute(
+            "SELECT COUNT(*), COUNT(DISTINCT assignee) FROM patent_fetch_attempt WHERE ok = 0").fetchone()
+    except Exception:  # noqa: BLE001
+        return {}
+    if not row:
+        return {}
+    return {"failed_attempts": int(row[0] or 0), "failed_assignees": int(row[1] or 0)}

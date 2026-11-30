@@ -140,6 +140,21 @@ def main() -> int:
             except Exception as error:  # noqa: BLE001 - one bad name must not stop a batch
                 failures.append(f"{type(error).__name__}: {error}")
                 print(f"  {name}: {type(error).__name__}: {error}", file=sys.stderr)
+                # Per company, with the HTTP status, so the page can show which names were refused and how. The batch
+                # row alone said "2 家被拒" and left the reader unable to tell a blocked source from a bad name.
+                try:
+                    from medradar.radar.patent_status import record_fetch
+
+                    text = str(error)
+                    code = 0
+                    for token in text.split():
+                        if token.isdigit() and len(token) == 3:
+                            code = int(token)
+                            break
+                    record_fetch(store, name, ok=False, http_status=code,
+                                 reason=f"{type(error).__name__}: {text}"[:200])
+                except Exception:  # noqa: BLE001 - recording must never fail the batch
+                    pass
                 # A closed window refuses every company alike. Measured: four consecutive rounds of
                 # three companies failed 12/12 while the window was shut, and the batch spent a
                 # minute on each round to learn the same thing once per name.
@@ -149,6 +164,12 @@ def main() -> int:
                     break
                 continue
             print(json.dumps(result, ensure_ascii=False), file=sys.stderr)
+            try:
+                from medradar.radar.patent_status import record_fetch
+
+                record_fetch(store, name, ok=True)
+            except Exception:  # noqa: BLE001
+                pass
         # Record the attempt even when every company failed. Measured: eight companies returned 503
         # every night for a week and nothing anywhere said so - the only evidence was a journal line
         # nobody reads, while /sources kept showing a coverage number that could not move.
