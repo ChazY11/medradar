@@ -1907,7 +1907,8 @@ def _bodyless_page(payload: Mapping[str, Any]) -> str:
     shown = int(data.get("shown") or len(rows))
     # An abstract is a downgrade, not the paper. Where one exists the row says so, in its own column, and the text is
     # behind a details element so the list stays scannable; where none exists the original reason stands unchanged.
-    from .paper_abstract import default_radar_dir, load as abstract_load, lookup as abstract_lookup
+    from .paper_abstract import (default_radar_dir, load as abstract_load, lookup as abstract_lookup,
+                                 lookup_absent as absent_lookup)
 
     try:
         abstracts = abstract_load(default_radar_dir())
@@ -1932,7 +1933,13 @@ def _bodyless_page(payload: Mapping[str, Any]) -> str:
                      f'<p class="muted small">{esc(level)}；来源 {esc(str(entry.get("source")))}。' 
                      '正文仍然拿不到，这不是全文。</p></details>')
         else:
-            extra = '<span class="muted small">没有摘要，原因见状态列</span>'
+            absent = absent_lookup(abstracts, identifier=ident, doi=str(item.get("doi") or ""))
+            if absent:
+                extra = (f'<span class="muted small">源方没有摘要：'
+                         f'{esc(str(absent.get("absent_reason") or "已查，源方无摘要"))}'
+                         f'（{esc(str(absent.get("fetched_at") or "")[:10])} 查过）</span>')
+            else:
+                extra = '<span class="muted small">还没有查过摘要</span>'
         cells.append(f'<tr><td>{label}{extra}</td><td class="nw">{esc(when)}</td>'
                      f'<td class="muted small">{esc(status)}</td></tr>')
     breakdown = "、".join(f"{esc(key)} {n(value)}" for key, value in sorted(by_status.items()))
@@ -1945,8 +1952,21 @@ def _bodyless_page(payload: Mapping[str, Any]) -> str:
                              extra=f'<br><span class="muted small">目录：{esc(str(data.get("corpus")))}</span>')
                   + '<p class="small muted"><a href="/sources">← 数据覆盖</a></p>'),
             active="sources")
-    level_line = (f'<p class="small muted">其中 {n(downgraded)} 条已经<b>降级为摘要</b>'
-                  '（作者摘要，不是全文），其余没有摘要的保持原样并写明原因。</p>' if downgraded else "")
+    absent_count = 0
+    for item in rows:
+        if abstract_lookup(abstracts, identifier=str(item.get("identifier") or ""),
+                           doi=str(item.get("doi") or "")):
+            continue
+        if absent_lookup(abstracts, identifier=str(item.get("identifier") or ""),
+                         doi=str(item.get("doi") or "")):
+            absent_count += 1
+    unseen = len(rows) - downgraded - absent_count
+    level_line = ""
+    if downgraded or absent_count:
+        level_line = (f'<p class="small muted">其中 {n(downgraded)} 条已经<b>降级为摘要</b>（作者摘要，不是全文）；'
+                      f'{n(absent_count)} 条<b>源方本来就没有摘要</b>（查过，不是我们没取到）'
+                      + (f'；{n(unseen)} 条还没有查过。' if unseen else '。')
+                      + '</p>')
     head = (f'<p class="muted small">语料一共收录了 {n(total)} 条「知道它存在、但拿不到正文」的记录'
             f'（{breakdown}）。'
             '这些不是失败清单：每条都能追到出处，只是正文被源方限流或拒绝，'

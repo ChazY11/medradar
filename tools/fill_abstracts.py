@@ -67,13 +67,14 @@ def main() -> int:
         print(f"  来源分布: {by_source}")
         return 0
 
-    fetched = missed = 0
+    fetched = missed = absent = 0
     started = time.time()
     for row in rows:
         identifier = str(row.get("identifier") or "").strip()
         doi = str(row.get("doi") or "").strip()
         server = str(row.get("server") or "").strip()
-        if paper_abstract.lookup(cache, identifier=identifier, doi=doi):
+        if (paper_abstract.lookup(cache, identifier=identifier, doi=doi)
+                or paper_abstract.lookup_absent(cache, identifier=identifier, doi=doi)):
             continue
         if args.limit and fetched + missed >= args.limit:
             break
@@ -84,16 +85,28 @@ def main() -> int:
         if entry:
             entry["fetched_at_epoch"] = time.time()
             cache[identifier or doi] = entry
-            fetched += 1
-            print(f'  ok    {identifier or doi}  {entry["chars"]} 字符  {entry["source"]}')
+            if entry.get("no_abstract"):
+                # Asked and answered: the source has nothing. Recorded so the page can say "源方没有摘要（查过）"
+                # instead of implying our own fetch failed.
+                absent += 1
+                print(f'  无摘要  {identifier or doi}  {entry.get("absent_reason")}')
+            else:
+                fetched += 1
+                print(f'  ok    {identifier or doi}  {entry["chars"]} 字符  {entry["source"]}')
         else:
             missed += 1
             print(f"  miss  {identifier or doi}  ({row.get('status')})")
+        # Save as we go. Measured 2026-11-30: a 118-record run took longer than the caller's patience and was killed -
+        # and because the cache was written only at the end, every answer was lost. Ten records is a few seconds of work
+        # to lose instead of ten minutes.
+        if (fetched + absent + missed) % 10 == 0:
+            paper_abstract.save(radar_dir, cache)
         time.sleep(max(args.pause, 0.0))
 
-    if not args.dry_run and (fetched or missed):
+    if not args.dry_run and (fetched or absent or missed):
         path = paper_abstract.save(radar_dir, cache)
-        print(f"  wrote {path}  (+{fetched} 摘要, {missed} 无摘要, {time.time() - started:.0f}s)")
+        print(f"  wrote {path}  (+{fetched} 摘要, {absent} 源方无摘要, {missed} 未取到, "
+              f"{time.time() - started:.0f}s)")
     return 0
 
 

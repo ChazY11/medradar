@@ -289,6 +289,15 @@ fi
 # A small probe of the patent source every night. Measured 2026-11-30: google answers 503 to this host, and nothing was
 # retrying - so a source that reopens would have been discovered only when someone remembered to try. Three companies,
 # stop after two consecutive refusals: a closed window is learned in ~30 s instead of per name.
+# Finish the abstract backfill in bounded nightly slices. Measured 2026-11-30: Europe PMC answers urllib in ~20 s per
+# request while curl takes 0.6 s, so a 118-record pass does not fit in one night's comfortable window - but 40 a night
+# finishes in three, and the page states "还没有查过" for whatever is left instead of implying the source has nothing.
+echo "[$(date -Is)] abstracts"
+"$PY" "$REL/tools/fill_abstracts.py" --radar-dir /srv/medradar/data/radar --limit 40 --pause 0.1 \
+    > $WORK/step_abstracts.log 2>&1 || true
+tail -2 $WORK/step_abstracts.log
+mark "abstracts" ok "$(grep -oE '\(\+[0-9]+ 摘要, [0-9]+ 源方无摘要[^)]*\)' $WORK/step_abstracts.log | head -1)"
+
 echo "[$(date -Is)] patents probe"
 "$PY" "$REL/tools/google_patents.py" --reference "${MEDRADAR_REFERENCE_DB:-/srv/medradar/reference_slim.db}" \
     --top-companies 3 --pages 1 --skip-covered --stop-after-failures 2 > $WORK/step_patents.log 2>&1 || true

@@ -8612,7 +8612,9 @@ def test_a_bodyless_record_can_be_downgraded_to_an_abstract_and_says_so(tmp_path
     # Without an abstract the original reason still stands and the downgrade claim is not made.
     bare = _bodyless_page({**payload, "rows": [{"identifier": "PMC404", "title": "B", "status": "failed"}]})
     assert "降级为摘要" not in bare
-    assert "没有摘要，原因见状态列" in bare
+    # Round 10 split this into two honest states: the source has none (asked), or we have not looked yet.
+    assert "还没有查过摘要" in bare
+    assert "没有摘要，原因见状态列" not in bare
 
 
 def test_the_patent_lane_shows_three_populations_and_names_the_source_as_the_cause():
@@ -8882,6 +8884,46 @@ def test_the_patent_probe_reports_a_series_so_a_reopened_source_is_seen(tmp_path
     # No data renders nothing rather than an empty table.
     assert _patent_daily_block([]) == ""
     assert daily_series(_Store(tmp_path / "e.db")) == []
+
+
+def test_the_page_tells_absent_at_the_source_from_not_looked_at(tmp_path, monkeypatch):
+    """Audit 20. 118 of the 285 bodyless records have no abstract **at the source** - Europe PMC answers with an empty
+    abstractText, verified on three. The page said 「没有摘要，原因见状态列」, where the status (failed/empty_record)
+    describes our own fetch: a reader reasonably concluded we had failed."""
+    import json
+    import time as _time
+
+    from medradar.radar.pages import _bodyless_page
+    from medradar.radar.paper_abstract import (load, lookup, lookup_absent,
+                                               default_radar_dir, save)
+
+    radar = tmp_path / "radar"
+    radar.mkdir()
+    monkeypatch.setenv("MEDRADAR_RADAR_DIR", str(radar))
+    save(radar, {
+        "PMC1": {"abstract": "有摘要", "chars": 3, "source": "europepmc",
+                 "level": "摘要级（Europe PMC 提供的作者摘要，非全文）", "fetched_at_epoch": _time.time()},
+        "PMC2": {"abstract": "", "chars": 0, "source": "europepmc", "no_abstract": True,
+                 "absent_reason": "Europe PMC 记录存在，但 abstractText 为空",
+                 "fetched_at": "2026-11-30T02:00:00Z", "fetched_at_epoch": _time.time()},
+    })
+    cache = load(default_radar_dir())
+    # A negative entry must never come back from the positive lookup: an empty box would render as a summary.
+    assert lookup(cache, identifier="PMC2") is None
+    assert lookup(cache, identifier="PMC1") is not None
+    assert lookup_absent(cache, identifier="PMC2")["absent_reason"].startswith("Europe PMC")
+
+    payload = {"available": True, "total": 3, "shown": 3, "scanned": 10, "by_status": {"failed": 3},
+               "rows": [{"identifier": "PMC1", "title": "A", "status": "failed"},
+                        {"identifier": "PMC2", "title": "B", "status": "empty_record"},
+                        {"identifier": "PMC3", "title": "C", "status": "failed"}]}
+    page = _bodyless_page(payload)
+    assert "降级为摘要" in page                       # the one we can read
+    assert "源方没有摘要" in page                     # asked, and the source has nothing
+    assert "还没有查过摘要" in page                   # not looked at, stated as such
+    # The three populations are counted separately, never merged into "没有摘要".
+    assert "1 条已经" in page and "1 条<br><b>源方" not in page
+    assert "条还没有查过" in page
 
 
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):

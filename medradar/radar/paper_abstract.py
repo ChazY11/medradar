@@ -126,7 +126,15 @@ def fetch(identifier: str, *, doi: str = "", server: str = "") -> dict[str, Any]
                 return {"identifier": key, "abstract": text, "chars": len(text),
                         "source": "europepmc", "level": LEVELS["europepmc"],
                         "fetched_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}
-        return None
+            # The record exists and the source's abstractText is empty: measured 2026-11-30 on three of these, all three
+            # answered with 0 characters. That is "the source has no abstract", which is a different fact from "we did
+            # not get one" - and the page used to attribute it to our own fetch failure.
+            return {"identifier": key, "abstract": "", "chars": 0, "source": "europepmc",
+                    "no_abstract": True, "absent_reason": "Europe PMC 记录存在，但 abstractText 为空",
+                    "fetched_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}
+        return {"identifier": key, "abstract": "", "chars": 0, "source": "europepmc",
+                "no_abstract": True, "absent_reason": "Europe PMC 没有这个 PMC 编号的记录",
+                "fetched_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}
 
     if doi:
         for candidate in ((server or "").strip().lower(), "biorxiv", "medrxiv"):
@@ -140,11 +148,19 @@ def fetch(identifier: str, *, doi: str = "", server: str = "") -> dict[str, Any]
                     return {"identifier": key, "abstract": text, "chars": len(text),
                             "source": candidate, "level": LEVELS[candidate],
                             "fetched_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}
+        # Neither preprint server knows the DOI: that is an absence at the source, recorded rather than guessed.
+        return {"identifier": key, "abstract": "", "chars": 0, "source": server or "biorxiv/medrxiv",
+                "no_abstract": True, "absent_reason": "bioRxiv/medRxiv 没有这个 DOI 的记录",
+                "fetched_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}
     return None
 
 
 def lookup(cache: dict[str, Any], *, identifier: str = "", doi: str = "", now: float | None = None) -> dict[str, Any] | None:
-    """A cached abstract, ignoring entries past their TTL. Absence stays absence - never an empty string."""
+    """A cached *positive* abstract, ignoring entries past their TTL.
+
+    Negative entries (no_abstract) are deliberately not returned here: every caller that asks "is there text to show"
+    must keep getting `None` for them, or a page would render an empty box as if it held a summary.
+    """
     stamp = time.time() if now is None else float(now)
     for key in (str(identifier or "").strip(), str(doi or "").strip()):
         if not key:
@@ -152,8 +168,25 @@ def lookup(cache: dict[str, Any], *, identifier: str = "", doi: str = "", now: f
         entry = cache.get(key)
         if not isinstance(entry, dict) or not entry.get("abstract"):
             continue
+        if entry.get("no_abstract"):
+            continue
         fetched = float(entry.get("fetched_at_epoch") or 0.0)
         if fetched and stamp - fetched > CACHE_TTL_SECONDS:
             continue
         return entry
+    return None
+
+def lookup_absent(cache: dict[str, Any], *, identifier: str = "", doi: str = "") -> dict[str, Any] | None:
+    """A cached *negative* answer: we asked, and the source has no abstract.
+
+    This is the distinction the audit found missing. Without it the page showed "没有摘要，原因见状态列", where the status
+    (`failed` / `empty_record`) describes **our** fetch - so a reader reasonably concluded we had failed, when in fact
+    the source has nothing to give.
+    """
+    for key in (str(identifier or "").strip(), str(doi or "").strip()):
+        if not key:
+            continue
+        entry = cache.get(key)
+        if isinstance(entry, dict) and entry.get("no_abstract"):
+            return entry
     return None
