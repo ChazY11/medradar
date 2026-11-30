@@ -59,7 +59,7 @@ CHECKS: tuple[tuple[str, list[str], str, bool], ...] = (
     # with the cap (55 trials reported as 50).
     ("population match", [str(ROOT / "tools" / "export_audit.py"), "--base", "http://127.0.0.1:8791",
                           "--auth-file", "/etc/medradar/export-audit.cred", "--kinds", "trials",
-                          "--population", "膝关节", "关节部件"],
+                          "--population", "膝关节", "关节部件", "--entities"],
      "页面上的方向条数与导出文件的行数不一致——同一个标签下两个人群", False),
     # Export integrity, found by machine: a column that exists and is blank in every row means a field was renamed and a
     # consumer was left behind - round 4's paper_id and round 5's evidence_url were exactly that, both invisible to the

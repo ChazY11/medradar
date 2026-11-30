@@ -10204,6 +10204,43 @@ def test_the_company_and_paper_pages_publish_their_caps_as_counts():
     assert "is_generic(str(term), _spread)" in source
 
 
+def test_the_entity_check_picks_its_samples_from_the_index(tmp_path):
+    """Round 45. `--entities` shipped with two names typed in by hand, so it kept re-testing the same rows - and a fixed
+    sample is a sample nobody can defend. The company with the most distinct brands and the paper with the most indexed
+    terms are where a mis-reported cap is likeliest."""
+    import sqlite3
+    import sys
+    from pathlib import Path as _Path
+
+    root = _Path(__file__).resolve().parents[1]
+    sys.path.insert(0, str(root / "tools"))
+    import export_audit
+
+    db = tmp_path / "ref.db"
+    con = sqlite3.connect(db)
+    con.executescript("""
+    CREATE TABLE udi_device (company_name TEXT, brand_name TEXT);
+    CREATE TABLE paper_term (paper_id TEXT, term TEXT, hits INTEGER);
+    """)
+    con.executemany("INSERT INTO udi_device VALUES (?,?)",
+                    [("Small Co", "b1"), ("Small Co", "b2")]
+                    + [("Big Co", f"brand{index}") for index in range(7)])
+    con.executemany("INSERT INTO paper_term VALUES (?,?,?)",
+                    [("PMC1", "t", 1)]
+                    + [("PMC2", f"t{index}", index) for index in range(9)])
+    con.commit()
+    con.close()
+
+    picked = export_audit.pick_samples(str(db))
+    assert picked["company"] == "Big Co"        # 7 brands beats 2
+    assert picked["company_brands"] == "7"
+    assert picked["paper"] == "PMC2"            # 9 terms beats 1
+    assert picked["paper_terms"] == "9"
+
+    # An unreadable index is not a crash: the caller's own values stand.
+    assert export_audit.pick_samples(str(tmp_path / "missing.db")) == {}
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 

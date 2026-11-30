@@ -294,6 +294,45 @@ def entity_mismatch(base: str, auth: str | None, page_path: str, export_path: st
     return {"label": label, "verdict": verdict, "detail": detail, "counts": counts}
 
 
+def pick_samples(db_path: str) -> dict[str, str]:
+    """Choose the hardest cases from the data instead of from memory.
+
+    Round 45. `--entities` shipped with Zimmer Biomet and one paper id typed in by hand, so the check kept testing the same
+    two rows forever - and a fixed sample is a sample nobody can defend. The company with the most distinct brands and the
+    paper with the most indexed terms are the rows where a cap is most likely to be mis-reported, so those are the ones
+    that get checked. What was picked is printed, because an audit must say what it sampled.
+    """
+    import sqlite3
+
+    picked: dict[str, str] = {}
+    try:
+        connection = sqlite3.connect(f"file:{db_path}?mode=ro", uri=True, timeout=30)
+    except Exception:  # noqa: BLE001 - an unreadable index means the caller's explicit values are used
+        return picked
+    try:
+        row = connection.execute(
+            "SELECT company_name, COUNT(DISTINCT brand_name) AS brands FROM udi_device"
+            " WHERE company_name IS NOT NULL AND company_name <> '' AND brand_name IS NOT NULL"
+            " AND brand_name <> '' GROUP BY company_name ORDER BY brands DESC LIMIT 1").fetchone()
+        if row:
+            picked["company"] = str(row[0])
+            picked["company_brands"] = str(int(row[1] or 0))
+    except Exception:  # noqa: BLE001
+        pass
+    try:
+        row = connection.execute(
+            "SELECT paper_id, COUNT(*) AS terms FROM paper_term GROUP BY paper_id"
+            " ORDER BY terms DESC LIMIT 1").fetchone()
+        if row:
+            picked["paper"] = str(row[0])
+            picked["paper_terms"] = str(int(row[1] or 0))
+    except Exception:  # noqa: BLE001
+        pass
+    finally:
+        connection.close()
+    return picked
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--base", default="http://127.0.0.1:8791")
@@ -304,6 +343,8 @@ def main() -> int:
     parser.add_argument("--kinds", nargs="*", default=[])
     parser.add_argument("--json", action="store_true")
     parser.add_argument("--timeout", type=float, default=180.0)
+    parser.add_argument("--db", default="/srv/medradar/reference_slim.db",
+                        help="index to pick the --entities samples from (read-only)")
     parser.add_argument("--entities", action="store_true",
                         help="also check /company and /paper: page <meta> counts against the export headers")
     parser.add_argument("--company", default="Zimmer Biomet", help="company to use for --entities")
@@ -335,6 +376,17 @@ def main() -> int:
 
     if args.entities:
         import urllib.parse as _up
+
+        # Data-picked unless the caller overrode it, and either way the sample is printed.
+        picked = pick_samples(args.db)
+        if picked.get("company") and args.company == "Zimmer Biomet":
+            args.company = picked["company"]
+        if picked.get("paper") and args.paper == "PMC13499498":
+            args.paper = picked["paper"]
+        if not args.json:
+            print(f"  抽样自数据：公司「{args.company}」"
+                  f"（品牌 {picked.get('company_brands', '?')} 个）· 论文「{args.paper}」"
+                  f"（索引词 {picked.get('paper_terms', '?')} 个）")
 
         population.append(entity_mismatch(
             args.base, auth or None, f"/company?q={_up.quote(args.company)}",
