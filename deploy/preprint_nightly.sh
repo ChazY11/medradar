@@ -93,7 +93,7 @@ markn "preprints" ok "$(num '"stored": [0-9]+' $WORK/step_preprints.log) 条入�
 # and seizes it when it is open.
 for attempt in 1 2 3; do
   echo "[$(date -Is)] patent batch (google, skip covered) attempt $attempt"
-  "$PY" "$REL/tools/google_patents.py" --top-companies 4 --pages 12 --skip-covered   # 12 页 × 10 条 = 120/家；实测 18 页得 174 条、35s/家，页数与产出近似线性 \
+  "$PY" "$REL/tools/google_patents.py" --top-companies 2 --pages 8 --skip-covered --stop-after-failures 2   # 实测：单家 18 页能拿 174 条，但同一天 26 次翻页后源开始 503 并持续 >25 分钟。所以一晚 2 家 × 8 页（16 次请求），失败即停   # 12 页 × 10 条 = 120/家；实测 18 页得 174 条、35s/家，页数与产出近似线性 \
     --stop-after-failures 2 > $WORK/step_patents_$attempt.log 2>&1 || true
   tail -8 $WORK/step_patents_$attempt.log
 markn "patents:$attempt" ok "rows $(grep -c rows_written $WORK/step_patents_$attempt.log) · 503 $(grep -c TransientHttpError $WORK/step_patents_$attempt.log)" "rows=$(grep -c rows_written $WORK/step_patents_$attempt.log),blocked503=$(grep -c TransientHttpError $WORK/step_patents_$attempt.log)"

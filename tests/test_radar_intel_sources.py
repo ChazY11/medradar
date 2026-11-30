@@ -10451,9 +10451,14 @@ def test_the_patent_block_turns_the_target_into_arithmetic():
     # Depth is the cheaper route, and the block now says so with its own numbers.
     assert "深挖约 16 家" in text
     assert "174 条、约 35 秒一家" in text
-    # And the 503 claim is gone: re-measured, the source answered.
-    assert "回 503" not in text
+    # Round 53: the depth route has a gate, measured the same day - 26 page requests, then 503 for >25 minutes even for
+    # names that had just worked. Promising "cheap" without the gate would send the next person into a wall.
+    assert "这条路有闸门" in text
+    assert "26 次翻页请求成功后" in text and "超过 25 分钟" in text
+    # Round 52 removed the stale "503 always" claim; round 53 added the measurement that the block is intermittent, so
+    # the wording now names both states instead of either absolute.
     assert "不是源全封了，是我们抓得浅" in text
+    assert "这条路有闸门" in text or "26 次翻页" in text
 
     # The search-hit population is still excluded where it matters: 606 never appears as applicant records.
     assert "606 条检索命中" in text and "不计入" in text

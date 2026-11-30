@@ -1611,7 +1611,10 @@ def _patent_lane_block(lane: Mapping[str, Any]) -> str:
                 # So the cheapest route is depth, not breadth - and the page should say which is cheaper.
                 deep_route = (f" 另一条路是深挖已有的公司：实测把单家翻到 18 页可得 {n(deep)} 条、约 "
                               f"{n(deep_seconds)} 秒一家，那么补齐记录只需深挖约 "
-                              f"<b>{n(int(need_records / deep) + 1)}</b> 家——比再找 {n(int(need_records / per_org))} 家便宜得多。")
+                              f"<b>{n(int(need_records / deep) + 1)}</b> 家。"
+                              " 但这条路有闸门：同一天实测 26 次翻页请求成功后，源开始对本机回 503，"
+                              "连之前成功的名字也一样，且持续超过 25 分钟——所以深挖只能按降温节奏做，"
+                              "一晚几家、拉开间隔，不能一口气补完。")
             bits.append(
                 f"<b>离目标还差多少：</b>还差 {n(need_records)} 条申请人记录、{n(need_orgs)} 个受让人。"
                 f"按现在的密度（每家 {per_org:.2f} 条），补齐记录要再检索约 "
