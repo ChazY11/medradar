@@ -8304,12 +8304,15 @@ def test_the_inventory_reports_size_age_and_never_invents_a_zero(tmp_path, monke
     assert rows["corpus510k"]["files"] == 2 and rows["corpus510k"]["stale"] is False
     # The staleness wording comes from the threshold, not from a copy of it: change STALE_AFTER_SECONDS and the
     # sentence changes with it.
-    from medradar.radar.data_inventory import STALE_AFTER_SECONDS
+    # Round 25: the wording no longer restates one global window - each dataset declares its own cycle. The claim this
+    # test makes is that the sentence is derived from the rule rather than copied, which still holds.
+    from medradar.radar.data_inventory import DATASETS
     from medradar.radar.pages import _inventory_block
 
     aged = [{"key": "k", "label": "老数据", "purpose": "p", "path": "/x", "present": True, "bytes": 10,
              "files": None, "updated_at": 0, "age_seconds": 3 * 24 * 3600, "stale": True, "error": ""}]
-    assert f"{int(STALE_AFTER_SECONDS // 3600)} 小时没有更新" in _inventory_block(aged)
+    assert "已超过两倍预期" in _inventory_block(aged)
+    assert len({row[4] for row in DATASETS}) > 1          # cycles differ per dataset, which is why one window failed
 
     # The walk stops at a cap; hitting it must be visible rather than reported as the total.
     assert rows["corpus510k"]["files_capped"] is False
@@ -9509,6 +9512,42 @@ def test_the_two_new_exports_carry_their_caveat_in_every_format():
     header = trials_any(rows, "csv", searched_names=30).splitlines()[0]
     assert "selection_note" in header
     assert "claim_note" in lineage_any(edges, "csv").splitlines()[0]
+
+
+def test_the_data_table_judges_each_dataset_against_its_own_cycle(tmp_path, monkeypatch):
+    """Round 25. One 48-hour threshold was wrong in both directions: the 510(k) archive is a static corpus that may sit
+    for weeks, while the map snapshot is rebuilt nightly. And the two files this segment added were not in the table at
+    all, so a stopped generator could not show up."""
+    import re
+
+    from medradar.radar.data_inventory import DATASETS, inventory
+    from medradar.radar.pages import _inventory_block
+
+    keys = {row[0] for row in DATASETS}
+    assert {"k510_lineage", "paper_abstracts"} <= keys        # the new artefacts are covered
+    assert all(len(row) == 5 for row in DATASETS)             # every dataset declares its cycle
+    cycles = {row[0]: row[4] for row in DATASETS}
+    assert cycles["corpus510k"] > cycles["map_snapshot"]      # static archive vs nightly rebuild
+
+    radar = tmp_path / "radar"
+    radar.mkdir()
+    monkeypatch.setenv("MEDRADAR_RADAR_DIR", str(radar))
+    (radar / "map_page.json").write_text("{}", encoding="utf-8")
+    rows = {row["key"]: row for row in inventory()}
+    assert rows["map_snapshot"]["expected_hours"] == 24
+
+    # Same age, different verdicts - that is the whole point of a per-dataset cycle.
+    import time as _time
+    fresh = {"label": "快照", "present": True, "bytes": 100, "age_seconds": 30 * 3600,
+             "stale": True, "expected_hours": 24, "purpose": "", "path": "/a"}
+    archive = {"label": "批文语料", "present": True, "files": 10, "age_seconds": 30 * 3600,
+               "stale": False, "expected_hours": 720, "purpose": "", "path": "/b"}
+    page = _inventory_block([fresh, archive])          # returns one HTML string, not a list
+    assert "已超过两倍预期" in page
+    assert "预期每 24 小时更新" in page and "预期每 720 小时更新" in page
+    # And the footnote no longer claims a blanket 48 hours.
+    assert "48 小时" not in page
+    assert "跟着每一行走" in page
 
 
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):

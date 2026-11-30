@@ -19,13 +19,16 @@ from typing import Any
 STALE_AFTER_SECONDS = 48 * 3600
 
 #: (key, label, kind, what it answers)
-DATASETS: tuple[tuple[str, str, str, str], ...] = (
-    ("reference", "设备注册表与全部关联表", "file", "UDI 设备、批文关联、MAUDE 索引、专利、试验"),
-    ("corpus510k", "510(k) 批文语料", "dir", "已归档的批文正文，逐份可查"),
-    ("papers", "论文全文语料", "dir", "已归档全文与每篇的边车文件"),
-    ("map_snapshot", "科技地图快照", "file", "公司与主题的关系，页面直接读它"),
-    ("bodyless_cache", "无正文记录缓存", "file", "知道存在但拿不到正文的那批，一天重扫一次"),
-    ("tunnel_state", "公网地址记录", "file", "当前地址与变更历史"),
+DATASETS: tuple[tuple[str, str, str, str, int], ...] = (
+    ("reference", "设备注册表与全部关联表", "file", "UDI 设备、批文关联、MAUDE 索引、专利、试验", 168),
+    ("corpus510k", "510(k) 批文语料", "dir", "已归档的批文正文，逐份可查", 720),
+    ("papers", "论文全文语料", "dir", "已归档全文与每篇的边车文件", 24),
+    ("map_snapshot", "科技地图快照", "file", "公司与主题的关系，页面直接读它", 24),
+    ("bodyless_cache", "无正文记录缓存", "file", "知道存在但拿不到正文的那批，一天重扫一次", 24),
+    ("tunnel_state", "公网地址记录", "file", "当前地址与变更历史", 1),
+    # Added in round 25: both are produced by tools and were invisible here, so a stopped generator was undetectable.
+    ("k510_lineage", "510(k) 血缘", "file", "每份批文声称的前代器械，夜间重建", 24),
+    ("paper_abstracts", "论文摘要缓存", "file", "降级为摘要的那批，夜间每次补 40 条", 24),
 )
 
 
@@ -75,9 +78,10 @@ def inventory(*, now: float | None = None, limit: int = 60000) -> list[dict[str,
     """One row per dataset. A missing path is reported as missing, never as zero bytes."""
     stamp = time.time() if now is None else float(now)
     rows: list[dict[str, Any]] = []
-    for key, label, kind, purpose in DATASETS:
+    for key, label, kind, purpose, expected_hours in DATASETS:
         path = Path(_default_root(key))
         row: dict[str, Any] = {"key": key, "label": label, "purpose": purpose, "path": str(path),
+                               "expected_hours": int(expected_hours),
                                "present": False, "bytes": None, "files": None, "files_capped": False,
                                "updated_at": None, "age_seconds": None, "stale": False, "error": ""}
         try:
@@ -103,7 +107,9 @@ def inventory(*, now: float | None = None, limit: int = 60000) -> list[dict[str,
             row["updated_at"] = stat.st_mtime
             row["age_seconds"] = stamp - stat.st_mtime
         age = row["age_seconds"]
-        row["stale"] = bool(age is not None and age > STALE_AFTER_SECONDS)
+        # Stale at twice its own expected cycle: one missed run is normal, two means a stopped generator. A single
+        # global window was wrong in both directions (a static archive flagged, a nightly snapshot flagged too late).
+        row["stale"] = bool(age is not None and age > max(int(expected_hours), 1) * 3600 * 2)
         rows.append(row)
     return rows
 

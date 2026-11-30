@@ -60,7 +60,7 @@ def _datasets(root: Path) -> list[tuple[str, str]]:
     sys.path.insert(0, str(root))
     from medradar.radar.data_inventory import DATASETS  # noqa: PLC0415 - path set above
 
-    return [(label, purpose) for _key, label, _kind, purpose in DATASETS]
+    return [(label, purpose) for _key, label, _kind, purpose, _cycle in DATASETS]
 
 
 def _self_checks(root: Path) -> list[str]:

@@ -1223,21 +1223,26 @@ def _inventory_block(rows: Sequence[Mapping[str, Any]]) -> str:
         else:
             size_text = "—"
         stale = row.get("stale")
-        flag = ' <span class="small" style="color:#b45309">可能停了</span>' if stale else ""
+        expected = row.get("expected_hours")
+        # Say how often it is *supposed* to change. A bare age cannot be judged without it: 30 hours is fine for the
+        # 510(k) archive and alarming for a file the nightly rebuilds.
+        expected_note = (f'<br><span class="small muted">预期每 {int(expected)} 小时更新</span>'
+                         if expected else '')
+        flag = ' <span class="small" style="color:var(--bad)">已超过两倍预期</span>' if stale else ""
         body_rows.append(
             f'<tr><td>{esc(str(row.get("label")))}{flag}</td>'
             f'<td class="num">{esc(size_text)}</td>'
-            f'<td class="num">{_age(row.get("age_seconds"))}</td>'
+            f'<td class="num">{_age(row.get("age_seconds"))}{expected_note}</td>'
             f'<td class="muted small">{esc(str(row.get("purpose")))}</td></tr>')
     stale = [row for row in rows if row.get("present") and row.get("stale")]
     missing = [row for row in rows if not row.get("present")]
     note = ""
     if stale:
-        from .data_inventory import STALE_AFTER_SECONDS
-
-        window = int(STALE_AFTER_SECONDS // 3600)
-        note = (f'<p class="small muted">标着「可能停了」的是 {window} 小时没有更新过的数据——'
-                '夜间任务可能失败了，不代表数据有错。</p>')
+        # Per-dataset cycles: a static archive may sit for weeks, a nightly snapshot must not. A blanket window was wrong
+        # in both directions and is now stated as a rule rather than restated as a number.
+        note = ('<p class="small muted">标着「已超过两倍预期」的，是比它自己的更新周期慢了一倍以上的数据——'
+                '每份数据的预期周期不同（批文语料是静态档案，快照每夜重建），判据跟着每一行走。'
+                '慢成这样通常是夜间任务失败了，不代表数据本身有错。</p>')
     elif missing:
         note = ('<p class="small muted">有的路径不在：那份数据没有生成，或者不在这台机器上。'
                 '这不是「没有数据」，是「没有那份文件」。</p>')
