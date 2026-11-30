@@ -124,10 +124,13 @@ class FailureHistory:
     by_type: dict[str, int] = field(default_factory=dict)
     matched_on: str | None = None
     gap: str | None = None
+    # Round 69: what the product codes hold, whoever filed them. A brand-string miss is not evidence of absence, and the
+    # page needs both numbers to say so. None = not computed.
+    code_scope: dict[str, Any] | None = None
 
     def to_dict(self) -> dict[str, Any]:
         return {"method": self.method, "events": self.events, "by_type": self.by_type,
-                "matched_on": self.matched_on, "gap": self.gap}
+                "matched_on": self.matched_on, "gap": self.gap, "code_scope": self.code_scope}
 
 
 @dataclass
@@ -516,7 +519,10 @@ def failure_history(reference, ref: DeviceRef) -> FailureHistory:
     if brand["events"]:
         return FailureHistory(method="brand_exact", events=brand["events"],
                               by_type=brand["by_type"], matched_on=ref.brand_name)
-    return FailureHistory(gap=GAP_NO_FAILURE_MATCH)
+    from .failure_index import events_for_codes
+
+    scope = events_for_codes(reference, ref.product_codes or [])
+    return FailureHistory(gap=GAP_NO_FAILURE_MATCH, code_scope=scope)
 
 
 # ---------------------------------------------------------------------- patents

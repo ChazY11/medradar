@@ -11144,6 +11144,46 @@ def test_the_failure_section_states_the_population_it_is_a_sample_of(tmp_path):
         store.close()
 
 
+def test_a_brand_miss_is_not_reported_as_no_failures(tmp_path):
+    """Round 69. Measured on a real device (POWEReam, product codes NKB+HWE): the dossier said
+    「已扫过的窗口里没有这台设备的失效记录」 while those codes hold **4,302** events in the same index. The brand/model match
+    found nothing because MAUDE's brand field is hand-typed; concluding "no failures" from that is a false, comfortable
+    answer."""
+    import re
+
+    from medradar.radar.failure_index import events_for_codes
+    from medradar.radar.reference import UdiReference
+
+    store = UdiReference(tmp_path / "reference.db")
+    try:
+        store.conn.executescript("""
+        CREATE TABLE IF NOT EXISTS maude_failure_index (product_code TEXT, model_norm TEXT, brand_norm TEXT,
+            event_type TEXT, date_received TEXT);
+        """)
+        for event_type, count in (("Malfunction", 5), ("Injury", 3), ("Death", 1)):
+            for _ in range(count):
+                store.conn.execute("INSERT INTO maude_failure_index VALUES ('NKB','', 'SOMEONE ELSE', ?, '20250101')",
+                                   (event_type,))
+        store.conn.commit()
+
+        scope = events_for_codes(store, ["NKB", "HWE"])
+        assert scope["events"] == 9
+        assert scope["by_type"]["Death"] == 1 and scope["by_type"]["Injury"] == 3
+        assert scope["reason"] == ""
+
+        # A code with no rows is zero (measured), not unknown - the two must stay distinguishable.
+        assert events_for_codes(store, ["ZZZ"])["events"] == 0
+        # No code at all is "cannot say", never zero.
+        assert events_for_codes(store, [])["events"] is None
+
+        source = (_PATH_ROOT / "medradar/radar/pages.py").read_text(encoding="utf-8")
+        assert "这不是这台设备的记录" in source      # the scope is labelled, not folded in
+        assert "这类器械没人报过" in source             # and the empty is explained
+        assert "同品码在这个索引里也没有事件" in source   # while a true zero says so
+    finally:
+        store.close()
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 

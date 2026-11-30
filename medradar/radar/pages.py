@@ -2156,7 +2156,28 @@ def device_dossier(timeline: Any, *, query: str, store: Any = None,
         failure_html = (f'<div class="card"><h4>{n(failures.total)} 条 · {esc(label)}</h4>'
                         f'<table><tbody>{by_type}</tbody></table></div>')
     else:
-        failure_html = gap_note(getattr(failures, "gap", "") or "no_failure_in_swept_window")
+        # Round 69: a brand-string miss is not evidence of absence. Measured on POWEReam (codes NKB+HWE): the gap said
+        # 「已扫过的窗口里没有这台设备的失效记录」 while those codes hold 4,302 events. The number now sits next to the gap,
+        # labelled as scope so nobody reads it as this device's history.
+        scope = getattr(failures, "code_scope", None) or {}
+        scope_events = scope.get("events")
+        scope_html = ""
+        if isinstance(scope_events, int) and scope_events > 0:
+            by_type = scope.get("by_type") or {}
+            parts = " · ".join(f'{label} {n(int(by_type.get(key) or 0))}'
+                               for key, label in (("Malfunction", "故障"), ("Injury", "伤害"), ("Death", "死亡"))
+                               if int(by_type.get(key) or 0))
+            codes = "、".join(esc(str(code)) for code in (scope.get("codes") or [])[:4])
+            scope_html = (
+                f'<p class="small">但<b>同品码</b>（{codes}）在索引里有 <b>{n(scope_events)}</b> 条事件'
+                + (f'（{parts}）' if parts else "")
+                + '。<b>这不是这台设备的记录</b>：一个产品码由多家厂商共用，上面那个空是"品牌/型号没匹配到"，'
+                  '不是"这类器械没人报过"。要查它本人，只能按型号或序列号去找原始报告。</p>')
+        elif scope_events == 0:
+            scope_html = ('<p class="small muted">同品码在这个索引里也没有事件——'
+                          '这个码的窗口确实扫过且为空，不是我们没查。</p>')
+        failure_html = (gap_note(getattr(failures, "gap", "") or "no_failure_in_swept_window")
+                        + (f'<div class="card">{scope_html}</div>' if scope_html else ""))
 
     if trials and getattr(trials, "trials", 0):
         level = "集团级（不等于这台设备）" if getattr(trials, "method", "") == "sponsor_group" else "精确"

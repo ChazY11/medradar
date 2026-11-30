@@ -255,6 +255,28 @@ def failures_for_model(reference, model: str, *, product_codes: Sequence[str] | 
             "method": "model_exact"}
 
 
+def events_for_codes(reference, product_codes: Sequence[str]) -> dict[str, Any]:
+    """How many events sit under these product codes, whoever filed them.
+
+    Round 69. Measured on a real device (POWEReam, codes NKB+HWE): the dossier said 「已扫过的窗口里没有这台设备的失效记录」
+    while product code NKB holds **4,106** events in the same index. The brand/model match found nothing because MAUDE's brand
+    field is hand-typed; concluding "no failures" from that is the mistake this function exists to prevent.
+
+    A product code is shared by many manufacturers, so this is a **scope**, not this device's history. Callers must say so.
+    """
+    codes = [str(code) for code in (product_codes or []) if str(code or "").strip()]
+    if not codes:
+        return {"events": None, "by_type": {}, "codes": [], "reason": "no_product_code"}
+    sql = ("SELECT event_type, COUNT(*) FROM maude_failure_index WHERE product_code IN ("
+           + ",".join("?" * len(codes)) + ") GROUP BY event_type")
+    try:
+        by_type = {str(row[0] or "unknown"): int(row[1])
+                   for row in reference.conn.execute(sql, codes)}
+    except Exception as error:  # noqa: BLE001 - unreadable is not zero
+        return {"events": None, "by_type": {}, "codes": codes, "reason": type(error).__name__}
+    return {"events": sum(by_type.values()), "by_type": by_type, "codes": codes, "reason": ""}
+
+
 def failures_for_brand(reference, brand: str, *,
                        product_codes: Sequence[str] | None = None) -> dict[str, Any]:
     """A weaker claim, kept separate: the manufacturer's family, not this device."""
