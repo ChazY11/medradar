@@ -37,7 +37,28 @@ def record(radar_dir: Path | str | None, entry: dict[str, Any]) -> Path:
     except OSError:
         lines = []
     lines.append(json.dumps(row, ensure_ascii=False))
-    path.write_text("\n".join(lines[-KEEP_ENTRIES:]) + "\n", encoding="utf-8")
+    # Round 42: trimming used to be silent, so a history that had lost its early nights looked like a history that never
+    # had them. The marker keeps the fact, and `load()` reports it.
+    # One marker line plus the last KEEP-1 nights. The marker is its own line: writing it over the oldest surviving night
+    # would silently lose that night as well, and then the count would describe fewer losses than actually happened
+    # (measured: three trims reported as two).
+    nights = [line for line in lines if '"_trimmed"' not in line]
+    previous = 0
+    for line in lines:
+        if '"_trimmed"' not in line:
+            continue
+        try:
+            previous = int(json.loads(line).get("_trimmed") or 0)
+        except ValueError:
+            previous = 0
+        break
+    keep = max(int(KEEP_ENTRIES) - 1, 1)
+    if len(nights) > keep:
+        dropped = previous + (len(nights) - keep)
+        marker = json.dumps({"at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+                             "_trimmed": dropped}, ensure_ascii=False)
+        lines = [marker] + nights[-keep:]
+    path.write_text("\n".join(lines) + "\n", encoding="utf-8")
     return path
 
 

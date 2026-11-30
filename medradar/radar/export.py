@@ -1246,7 +1246,7 @@ def map_any(payload: Mapping[str, Any], fmt: str) -> str:
         fmt, map_markdown)(payload)
 
 def paper_markdown(record: Mapping[str, Any], terms: Sequence[Mapping[str, Any]],
-                   brands: Sequence[Mapping[str, Any]], paper_id: str) -> str:
+                   brands: Sequence[Mapping[str, Any]], paper_id: str, *, note: str = "") -> str:
     """One paper, its index terms, and the brands that share a rare one.
 
     The page's narrow claim travels: a shared rare word is a lead to check, not evidence that the paper studies
@@ -1254,6 +1254,8 @@ def paper_markdown(record: Mapping[str, Any], terms: Sequence[Mapping[str, Any]]
     """
     lines = [f"# {record.get('title') or paper_id}", "",
              f"> 导出于 {_stamp()}。{SOURCE_LINE}", ""]
+    if note:
+        lines.extend([f"> {note}", ""])
     for label, key in (("编号", "paper_id"), ("期刊", "journal"), ("发表日期", "published_at")):
         value = record.get(key) or ("—" if key != "paper_id" else paper_id)
         lines.append(f"- **{label}**：{value}")
@@ -1287,7 +1289,7 @@ def paper_markdown(record: Mapping[str, Any], terms: Sequence[Mapping[str, Any]]
 
 
 def paper_json(record: Mapping[str, Any], terms: Sequence[Mapping[str, Any]],
-               brands: Sequence[Mapping[str, Any]], paper_id: str) -> str:
+               brands: Sequence[Mapping[str, Any]], paper_id: str, *, note: str = "") -> str:
     return _json_payload(
         "paper",
         paper={"paper_id": record.get("paper_id") or paper_id,
@@ -1297,19 +1299,21 @@ def paper_json(record: Mapping[str, Any], terms: Sequence[Mapping[str, Any]],
         brands=[{"brand_name": item.get("brand_name"),
                  "shared_terms": list(item.get("shared_terms") or []),
                  "shared": int(item.get("shared") or 0)} for item in brands],
-        bounds=["terms 是论文被索引到的词，只含注册表里出现过的名称。",
+        bounds=([note] if note else []) + ["terms 是论文被索引到的词，只含注册表里出现过的名称。",
                 "brands 是名称重合的线索，不是「论文研究了这台设备」的证据；"
                 "只有共享罕见词（不超过 5 个品牌持有）才算一条线索。"])
 
 
 def paper_csv(terms: Sequence[Mapping[str, Any]], brands: Sequence[Mapping[str, Any]],
-              paper_id: str) -> str:
+              paper_id: str, *, note: str = "") -> str:
     import csv
     import io
 
     buffer = io.StringIO()
     writer = csv.writer(buffer)
     writer.writerow(["paper_id", "kind", "name", "detail", "count"])
+    if note:
+        writer.writerow([paper_id, "note", note, "", ""])
     for item in terms:
         writer.writerow([paper_id, "term", item.get("term"), "", int(item.get("hits") or 0)])
     for item in brands:
@@ -1320,12 +1324,20 @@ def paper_csv(terms: Sequence[Mapping[str, Any]], brands: Sequence[Mapping[str, 
 
 
 def paper_any(record: Mapping[str, Any], terms: Sequence[Mapping[str, Any]],
-              brands: Sequence[Mapping[str, Any]], paper_id: str, fmt: str) -> str:
+              brands: Sequence[Mapping[str, Any]], paper_id: str, fmt: str,
+              term_total: int = 0) -> str:
+    """One paper's export. `term_total` is the count in the index, so a capped query can say so.
+
+    Round 42, audit 23's first question: `paper_terms(limit=120)` is a query cap, and the file never mentioned it - a
+    paper with more than 120 indexed terms exported 120 as though that were all of them.
+    """
+    note = (f"术语只列前 {len(terms)} 个（索引里共 {int(term_total)} 个）。"
+            if int(term_total or 0) > len(terms) else "")
     if fmt == "json":
-        return paper_json(record, terms, brands, paper_id)
+        return paper_json(record, terms, brands, paper_id, note=note)
     if fmt == "csv":
-        return paper_csv(terms, brands, paper_id)
-    return paper_markdown(record, terms, brands, paper_id)
+        return paper_csv(terms, brands, paper_id, note=note)
+    return paper_markdown(record, terms, brands, paper_id, note=note)
 
 #: What each bodyless status means, in words a reader can act on. Same wording the page uses.
 BODYLESS_MEANING = {

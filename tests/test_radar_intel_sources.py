@@ -10111,6 +10111,40 @@ def test_the_company_export_uses_one_brand_cap_and_states_the_cut():
     assert _brand_cut_note([], 0) == ""
 
 
+def test_a_capped_paper_export_states_what_it_left_out_and_the_ledger_marks_its_trim():
+    """Round 42, audit 23's first question. Two more places sliced silently: `paper_terms(limit=120)` fed the paper export
+    with no mention of the cap, and the nightly ledger dropped its oldest nights without a trace."""
+    import json as _json
+    import tempfile
+    from pathlib import Path as _Path
+
+    from medradar.radar import ops_history
+    from medradar.radar.export import paper_any
+
+    record = {"paper_id": "P1", "title": "T"}
+    terms = [{"term": f"w{index}", "hits": index} for index in range(5)]
+    note = "术语只列前 5 个（索引里共 400 个）。"
+    for fmt in ("md", "csv", "json"):
+        assert note in paper_any(record, terms, [], "P1", fmt, term_total=400), fmt
+    for fmt in ("md", "csv", "json"):
+        assert "术语只列前" not in paper_any(record, terms, [], "P1", fmt, term_total=5), fmt
+
+    # The ledger keeps the fact that it trimmed.
+    with tempfile.TemporaryDirectory() as tmp:
+        old = ops_history.KEEP_ENTRIES
+        ops_history.KEEP_ENTRIES = 3
+        try:
+            for index in range(6):
+                ops_history.record(tmp, {"selfcheck_failed": 0, "n": index})
+            lines = (_Path(tmp) / ops_history.HISTORY_NAME).read_text(encoding="utf-8").splitlines()
+            assert len(lines) == 3                       # the marker plus KEEP-1 nights
+            first = _json.loads(lines[0])
+            assert first.get("_trimmed") == 4            # cumulative: four nights lost, and the file says so
+            assert [_json.loads(line).get("n") for line in lines[1:]] == [4, 5]   # newest kept, none overwritten
+        finally:
+            ops_history.KEEP_ENTRIES = old
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 

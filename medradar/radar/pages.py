@@ -5592,7 +5592,14 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
                 except Exception as error:  # noqa: BLE001
                     quiet.note("download@3984", error)
                     brands = []
-                body_text = export_mod.paper_any(record, raw_terms, brands, q, format)
+                # Round 42: the query caps at 120 terms, so the file needs the index's own count to say what it left out.
+                try:
+                    term_total = int(store.conn.execute(
+                        "SELECT COUNT(*) FROM paper_term WHERE paper_id = ?", (q,)).fetchone()[0] or 0)
+                except Exception as error:  # noqa: BLE001 - unknown total means no note, not a failed export
+                    quiet.note("download@paper_total", error)
+                    term_total = 0
+                body_text = export_mod.paper_any(record, raw_terms, brands, q, format, term_total=term_total)
                 return Response(
                     content=body_text.encode("utf-8"),
                     media_type={"md": "text/markdown; charset=utf-8",
