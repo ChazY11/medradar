@@ -10772,6 +10772,36 @@ def test_both_pages_judge_a_number_the_same_way():
         assert "_delta_cells(row)" in pages[start:end], name
 
 
+def test_the_nightly_script_is_executable_by_a_real_shell(tmp_path):
+    """Audit 25. The deployed script had CRLF line endings, and dash reads `}\r` as a broken token - so the whole night
+    failed to parse while every deploy reported success. Two guards: no carriage returns, and the real shell must parse it.
+    Both are checked here so the next Windows edit cannot quietly break the timer again."""
+    import shutil
+    import subprocess
+    from pathlib import Path as _Path
+
+    script = _Path(__file__).resolve().parents[1] / "deploy" / "preprint_nightly.sh"
+    raw = script.read_bytes()
+    assert b"\r" not in raw, f"{raw.count(bchr(13)) if False else raw.count(bytes([13]))} carriage returns: dash will fail"
+
+    # Every step must record its own exit status, not a literal `ok`. Measured before the fix: 7 of 7 marks said ok
+    # unconditionally, so a crashed step and a step that found nothing produced the same green ledger row.
+    text = raw.decode("utf-8")
+    assert 'markn "preprints" "$(st "$ST")"' in text
+    assert "st() { if [ \"${1:-0}\" -eq 0 ]" in text
+    # A rehearsal must not write ordinary-looking step rows: measured on the first dry run of this script, `start` was
+    # marked dry=true while every step row said dry=false, so /ops could present a rehearsal as the night's work.
+    assert text.count("$DRY_FLAG 2>/dev/null") == 3, "mark, markn and start must all carry the dry flag"
+    assert 'markn "preprints" ok' not in text
+
+    # The real shell, when there is one: a parser that accepts the file is the only proof that a timer will run it.
+    sh = shutil.which("sh") or shutil.which("dash") or shutil.which("bash")
+    if sh is None:
+        return
+    done = subprocess.run([sh, "-n", str(script)], capture_output=True, text=True, timeout=120)
+    assert done.returncode == 0, done.stderr[-300:]
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 

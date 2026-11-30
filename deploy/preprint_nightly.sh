@@ -32,11 +32,15 @@ trap 'rm -rf "$WORK"' EXIT INT TERM
 DRY_FLAG=""
 [ "${MEDRADAR_NIGHTLY_DRY:-}" = "1" ] && DRY_FLAG="--dry"
 RUN=$(MEDRADAR_RADAR_DIR=${MEDRADAR_RADAR_DIR:-/srv/medradar/data/radar} "$PY" "$LOG" start $DRY_FLAG 2>/dev/null || date -Is)
-mark() { MEDRADAR_RADAR_DIR=${MEDRADAR_RADAR_DIR:-/srv/medradar/data/radar} "$PY" "$LOG" mark "$1" "$2" "$RUN" "$3" 2>/dev/null || true; }
+mark() { MEDRADAR_RADAR_DIR=${MEDRADAR_RADAR_DIR:-/srv/medradar/data/radar} "$PY" "$LOG" mark "$1" "$2" "$RUN" "$3" $DRY_FLAG 2>/dev/null || true; }
 # markn STEP STATUS NOTE COUNTS — the same line, plus machine-readable numbers, so /ops can show a delta instead of a tick.
 # A step that reports ok for six nights while storing nothing is indistinguishable from a healthy one on a tick-only ledger.
-markn() { MEDRADAR_RADAR_DIR=${MEDRADAR_RADAR_DIR:-/srv/medradar/data/radar} "$PY" "$LOG" mark "$1" "$2" "$RUN" "$3" --count "$4" 2>/dev/null || true; }
+markn() { MEDRADAR_RADAR_DIR=${MEDRADAR_RADAR_DIR:-/srv/medradar/data/radar} "$PY" "$LOG" mark "$1" "$2" "$RUN" "$3" --count "$4" $DRY_FLAG 2>/dev/null || true; }
 grab() { grep -oE "$1" "$2" 2>/dev/null | head -1 | tr -d '\n'; }
+# Audit 25: every step used to run with `|| true` and then record `ok` unconditionally, so a crashed step and a step that
+# ran and found nothing produced the same green ledger row - which erased the exact distinction the ledger exists for.
+# `st()` maps the exit status to the word the ledger takes; callers must capture $? before doing anything else.
+st() { if [ "${1:-0}" -eq 0 ]; then echo ok; else echo fail; fi; }
 # The number inside a "key": N pair, for notes that read as prose rather than as JSON.
 num() { grab "$1" "$2" | tr -dc '0-9'; }
 
@@ -74,13 +78,14 @@ fi
 
 echo "[$(date -Is)] preprint pass"
 "$PY" "$REL/tools/fulltext.py" --source preprints --days 21 --limit 200 --out "$OUT" > $WORK/step_preprints.log 2>&1
+ST=$?
 tail -12 $WORK/step_preprints.log
 # "stored 0" alone reads as "nothing was published". Measured 2026-11-29: all six candidates from
 # bioRxiv/medRxiv came back 403 after rate limiting, so the night wrote six failure records and no bodies.
 # The note carries the reason, not only the count.
 # The corpus keeps a record for every refused fetch, now with the title and date the index gave us, so the
 # count of "known by metadata only" is a number the page can state instead of an absence.
-markn "preprints" ok "$(num '"stored": [0-9]+' $WORK/step_preprints.log) 条入库 · 限流拒绝 $(num '"access_restricted": [0-9]+' $WORK/step_preprints.log) 条（正文抓不到，不是没有新论文）" "stored=$(num '"stored": [0-9]+' $WORK/step_preprints.log),restricted=$(num '"access_restricted": [0-9]+' $WORK/step_preprints.log)"
+markn "preprints" "$(st "$ST")" "$(num '"stored": [0-9]+' $WORK/step_preprints.log) 条入库 · 限流拒绝 $(num '"access_restricted": [0-9]+' $WORK/step_preprints.log) 条（正文抓不到，不是没有新论文）" "stored=$(num '"stored": [0-9]+' $WORK/step_preprints.log),restricted=$(num '"access_restricted": [0-9]+' $WORK/step_preprints.log)"
 
 # Patents: Google Patents answers in bursts - 12 companies filled 263 patents at 0.5 req/s, and the
 # next batch thirty minutes later returned 503 to every company (measured 2026-11-25). So the job
@@ -93,10 +98,13 @@ markn "preprints" ok "$(num '"stored": [0-9]+' $WORK/step_preprints.log) 条入�
 # and seizes it when it is open.
 for attempt in 1 2 3; do
   echo "[$(date -Is)] patent batch (google, skip covered) attempt $attempt"
-  "$PY" "$REL/tools/google_patents.py" --top-companies 2 --pages 8 --skip-covered --stop-after-failures 2   # 实测：单家 18 页能拿 174 条，但同一天 26 次翻页后源开始 503 并持续 >25 分钟。所以一晚 2 家 × 8 页（16 次请求），失败即停   # 12 页 × 10 条 = 120/家；实测 18 页得 174 条、35s/家，页数与产出近似线性 \
-    --stop-after-failures 2 > $WORK/step_patents_$attempt.log 2>&1 || true
+  # 实测：单家 18 页能拿 174 条（35 秒），但同一天 26 次翻页后源开始 503 并持续 >25 分钟。
+  # 所以一晚 2 家 × 8 页（16 次请求），失败即停。注释必须写在命令之外——插进续行会让整个循环解析失败。
+  "$PY" "$REL/tools/google_patents.py" --top-companies 2 --pages 8 --skip-covered \
+    --stop-after-failures 2 > $WORK/step_patents_$attempt.log 2>&1
+  ST=$?
   tail -8 $WORK/step_patents_$attempt.log
-markn "patents:$attempt" ok "rows $(grep -c rows_written $WORK/step_patents_$attempt.log) · 503 $(grep -c TransientHttpError $WORK/step_patents_$attempt.log)" "rows=$(grep -c rows_written $WORK/step_patents_$attempt.log),blocked503=$(grep -c TransientHttpError $WORK/step_patents_$attempt.log)"
+  markn "patents:$attempt" "$(st "$ST")" "rows $(grep -c rows_written $WORK/step_patents_$attempt.log) · 503 $(grep -c TransientHttpError $WORK/step_patents_$attempt.log)" "rows=$(grep -c rows_written $WORK/step_patents_$attempt.log),blocked503=$(grep -c TransientHttpError $WORK/step_patents_$attempt.log)"
   [ "$attempt" -lt 3 ] && sleep 600
 done
 
@@ -126,24 +134,24 @@ while IFS="$TAB" read -r spec query; do
   [ -z "$spec" ] && continue
   echo "[$(date -Is)]   field: $spec"
   "$PY" "$REL/tools/fulltext.py" --source europepmc --query "$query" --limit 120 --out "$OUT" \
-    --reference "${MEDRADAR_REFERENCE_DB}" --specialty "$spec" > "$WORK/step_papers_$spec.log" 2>&1 || true
+    --reference "${MEDRADAR_REFERENCE_DB}" --specialty "$spec" > "$WORK/step_papers_$spec.log" 2>&1 ; ST=$?
   tail -6 "$WORK/step_papers_$spec.log"
-markn "papers:$spec" ok "$(grab '"stored": [0-9]+' "$WORK/step_papers_$spec.log")" "stored=$(num '"stored": [0-9]+' "$WORK/step_papers_$spec.log")"
+markn "papers:$spec" "$(st "$ST")" "$(grab '"stored": [0-9]+' "$WORK/step_papers_$spec.log")" "stored=$(num '"stored": [0-9]+' "$WORK/step_papers_$spec.log")"
 done < "$WORK/paper_picks.txt"
 
 echo "[$(date -Is)] re-index papers"
-"$PY" "$REL/tools/papers_index.py" --corpus "$OUT" > $WORK/step_index.log 2>&1 || true
+"$PY" "$REL/tools/papers_index.py" --corpus "$OUT" > $WORK/step_index.log 2>&1 ; ST=$?
 tail -4 $WORK/step_index.log
 # The count alone hid 270 files that could not be indexed; the note now carries why.
-markn "papers:index" ok "$(grab '"papers_indexed": [0-9]+' $WORK/step_index.log) / files $(grab '"files_seen": [0-9]+' $WORK/step_index.log)" "indexed=$(num '"papers_indexed": [0-9]+' $WORK/step_index.log)"
+markn "papers:index" "$(st "$ST")" "$(grab '"papers_indexed": [0-9]+' $WORK/step_index.log) / files $(grab '"files_seen": [0-9]+' $WORK/step_index.log)" "indexed=$(num '"papers_indexed": [0-9]+' $WORK/step_index.log)"
 
 # The technology-map page is served from this snapshot. Measured: computing it live over 122k nodes
 # took longer than two minutes, and the answer cannot change faster than the 300 s scheduler cycle.
 echo "[$(date -Is)] technology map snapshot"
 "$PY" "$REL/tools/build_map.py" --radar "${MEDRADAR_RADAR_DIR:-/srv/medradar/data/radar}" \
-  --out "${MEDRADAR_RADAR_DIR:-/srv/medradar/data/radar}/map_page.json" > $WORK/step_map.log 2>&1 || true
+  --out "${MEDRADAR_RADAR_DIR:-/srv/medradar/data/radar}/map_page.json" > $WORK/step_map.log 2>&1 ; ST=$?
 tail -3 $WORK/step_map.log
-markn "map" ok "$(grab '"nodes": [0-9]+' $WORK/step_map.log)" "nodes=$(num '"nodes": [0-9]+' $WORK/step_map.log)"
+markn "map" "$(st "$ST")" "$(grab '"nodes": [0-9]+' $WORK/step_map.log)" "nodes=$(num '"nodes": [0-9]+' $WORK/step_map.log)"
 
 # The landing page reads these instead of counting 5.2M device rows and 785k paper rows on every
 # visit. Measured: 1.8 s cold locally, 6.5 s through the tunnel, became 0.35 s. The page prints the
@@ -151,9 +159,9 @@ markn "map" ok "$(grab '"nodes": [0-9]+' $WORK/step_map.log)" "nodes=$(num '"nod
 echo "[$(date -Is)] materialised counts"
 "$PY" "$REL/tools/store_stats.py" \
   --reference "${MEDRADAR_REFERENCE_DB:-/srv/medradar/reference_slim.db}" \
-  --corpus "${MEDRADAR_CORPUS_DIR:-/srv/medradar/intel/corpus510k}" --refresh > $WORK/step_stats.log 2>&1 || true
+  --corpus "${MEDRADAR_CORPUS_DIR:-/srv/medradar/intel/corpus510k}" --refresh > $WORK/step_stats.log 2>&1 ; ST=$?
 tail -2 $WORK/step_stats.log
-markn "counts" ok "$(grab '"papers": [0-9]+' $WORK/step_stats.log)" "papers=$(num '"papers": [0-9]+' $WORK/step_stats.log)"
+markn "counts" "$(st "$ST")" "$(grab '"papers": [0-9]+' $WORK/step_stats.log)" "papers=$(num '"papers": [0-9]+' $WORK/step_stats.log)"
 
 echo "[$(date -Is)] specialty stats"
 "$PY" "$REL/tools/specialty_stats.py" --refresh --reference "${MEDRADAR_REFERENCE_DB:-/srv/medradar/reference_slim.db}" > $WORK/step_specialty.log 2>&1 || true
@@ -209,10 +217,11 @@ mark "query audit" ok "findings $FINDINGS"
 echo "$(date -Is) failure sweep"
 "$PY" /srv/medradar/ops/sweep_failures.py \
   --db "${MEDRADAR_REFERENCE_DB:-/srv/medradar/reference_slim.db}" \
-  --codes 40 --pages-per-code 2 --rate 2 --json > $WORK/step_sweep.log 2>&1 \
-  || echo "$(date -Is) failure sweep failed"
+  --codes 40 --pages-per-code 2 --rate 2 --json > $WORK/step_sweep.log 2>&1
+ST=$?
+[ "$ST" -eq 0 ] || echo "$(date -Is) failure sweep failed"
 tail -2 $WORK/step_sweep.log
-markn "failure sweep" ok "$(grab '"swept": [0-9]+' $WORK/step_sweep.log)" "swept=$(num '"swept": [0-9]+' $WORK/step_sweep.log)"
+markn "failure sweep" "$(st "$ST")" "$(grab '"swept": [0-9]+' $WORK/step_sweep.log)" "swept=$(num '"swept": [0-9]+' $WORK/step_sweep.log)"
 
 # The radar lane and the field index are two pipelines that only met by hand until round 98: `radar run`
 # recorded papers into the ledger, the field pages read this directory, and nothing carried one into the
