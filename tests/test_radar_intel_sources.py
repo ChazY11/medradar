@@ -10439,6 +10439,20 @@ def test_the_stall_check_refuses_to_cry_wolf(tmp_path):
     (_Path(tmp_path) / "nightly.jsonl").write_text(
         "\n".join(json.dumps(row) for row in flat + [{"run": "r4", "step": "done", "ok": True}]) + "\n",
         encoding="utf-8")
+    # Round 75: a rehearsal is not evidence about a stall either. Three dry runs with identical counts used to report one.
+    dry_rows = [{"run": "r4", "step": "_start", "ok": True, "dry": True}]
+    dry_rows += [dict(row, dry=True) for row in flat]
+    dry_rows.append({"run": "r4", "step": "done", "ok": True, "dry": True})
+    # A separate directory: this fixture must not overwrite the real-run ledger the next assertions read.
+    dry_dir = _Path(tmp_path) / "dry"
+    dry_dir.mkdir()
+    (dry_dir / "nightly.jsonl").write_text(
+        "\n".join(json.dumps(row) for row in dry_rows) + "\n", encoding="utf-8")
+    dry_audit = _sp2.run([sys.executable, str(root / "tools" / "stall_audit.py"), "--dir", str(dry_dir)],
+                         capture_output=True, text=True, timeout=120)
+    assert dry_audit.returncode == 3, dry_audit.stdout
+    assert "演练" in dry_audit.stdout
+
     plain = _sp2.run([sys.executable, str(root / "tools" / "stall_audit.py"), "--dir", str(tmp_path)],
                      capture_output=True, text=True, timeout=120)
     assert plain.returncode == 1

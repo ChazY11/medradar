@@ -40,7 +40,12 @@ def _step_deltas(rows: list[dict[str, Any]], run_id: str) -> list[dict[str, Any]
             seen_runs.append(run)
     older = [run for run in seen_runs if run != run_id]
     last_other = older[-1] if older else None
+    # Round 75: a rehearsal is not evidence about acquisition (round 62's rule), and it is not evidence about a stall
+    # either. Measured tonight: three dry runs in a row with identical counts (stored 0, restricted 6) made `stall audit`
+    # report a stalled pipeline on a night that never really ran.
     for row in rows:
+        if row.get("dry"):
+            continue
         counts = row.get("counts")
         if not isinstance(counts, dict):
             continue

@@ -38,6 +38,11 @@ def audit(directory: str | Path | None = None, *, nights: int = 3) -> dict[str, 
     if not data.get("available"):
         return {"verdict": "unknown", "reason": "没有夜间账本，无法判断", "stalled": [], "unmeasured": [],
                 "streaks": []}
+    if data.get("dry"):
+        # Round 75: a rehearsal is not evidence about acquisition, so it is not evidence about a stall either. Measured:
+        # three dry runs with identical counts made this tool report a stalled pipeline on a night that never really ran.
+        return {"verdict": "unknown", "reason": "最近一次是演练（dry），不能用来判断停顿——等一次真实运行",
+                "stalled": [], "unmeasured": [], "streaks": []}
     if data.get("interrupted"):
         # The latest run never reached `done`. Counting its flat steps as a stall would blame the sources for a killed job.
         return {"verdict": "unknown", "reason": "最近一次夜间任务没有跑完（没有 done 步骤），这一晚不算停顿",
