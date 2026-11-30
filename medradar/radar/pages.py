@@ -759,8 +759,29 @@ def lineage_page(q: str = "") -> str:
     children_of = sorted(child for child, parents in edges.items()
                          if any(item.get("parent") == query for item in parents)) if query else []
 
+    # A generated artefact has an age. Saying how old it is, and saying so loudly when it is stale, is the difference
+    # between "the corpus says X" and "the corpus said X when we last looked".
+    built = str(data.get("built_at") or "")
+    age_note = ""
+    if built:
+        try:
+            from datetime import datetime as _dt, timezone as _tz
+
+            stamp = _dt.strptime(built, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=_tz.utc)
+            hours = (_dt.now(_tz.utc) - stamp).total_seconds() / 3600.0
+            stale = hours > 48
+            age_note = (f'<p class="small {"muted" if not stale else ""}" '
+                        f'style="color:var(--{"muted" if not stale else "bad"})">'
+                        f'这条数据生成于 {esc(built[:16].replace("T", " "))} UTC'
+                        f'（{hours:.0f} 小时前）'
+                        + ("——已经超过两天没更新，夜间任务可能没跑；数字反映的是旧语料。" if stale
+                           else "；夜间每次重建。")
+                        + '</p>')
+        except ValueError:
+            age_note = f'<p class="small muted">生成时间读不出来：{esc(built)}</p>'
     head = (f'<h1>器械血缘</h1>'
-            f'<p class="muted small">语料里 {n(stats.get("readable"))} 份 510(k) 摘要，'
+            + age_note
+            + f'<p class="muted small">语料里 {n(stats.get("readable"))} 份 510(k) 摘要，'
             f'其中 <b>{n(stats.get("filings_with_claims"))}</b> 份明确声称了前代器械，共 '
             f'<b>{n(stats.get("edges"))}</b> 条边；{n(stats.get("edges_resolving_in_corpus"))} 条'
             f'（{stats.get("resolution_percent")}%）能连到语料里的另一份摘要，其余指向 2000 年之前、'

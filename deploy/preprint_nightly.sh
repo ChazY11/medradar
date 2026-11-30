@@ -289,6 +289,18 @@ fi
 # Finish the abstract backfill in bounded nightly slices. Measured 2026-11-30: Europe PMC answers urllib in ~20 s per
 # request while curl takes 0.6 s, so a 118-record pass does not fit in one night's comfortable window - but 40 a night
 # finishes in three, and the page states "还没有查过" for whatever is left instead of implying the source has nothing.
+# The 510(k) lineage: 40,731 filings in ~14 s. It was built once by hand in round 15 and would have sat there, quietly
+# ageing, while the page claimed to describe the corpus. A generated artefact needs a generator that runs.
+echo "[$(date -Is)] lineage"
+if "$PY" "$REL/tools/k510_lineage.py" --corpus /srv/medradar/intel/corpus510k \
+     --write /srv/medradar/data/radar/k510_lineage.json > $WORK/step_lineage.log 2>&1; then
+  tail -3 $WORK/step_lineage.log
+  mark "lineage" ok "$(grep -oE '[0-9]+ 条边' $WORK/step_lineage.log | head -1) · $(grep -oE '[0-9.]+%' $WORK/step_lineage.log | head -1)"
+else
+  tail -4 $WORK/step_lineage.log
+  mark "lineage" warn "生成失败，页面会显示旧数据与其生成时间"
+fi
+
 echo "[$(date -Is)] abstracts"
 "$PY" "$REL/tools/fill_abstracts.py" --radar-dir /srv/medradar/data/radar --limit 40 --pause 0.1 \
     > $WORK/step_abstracts.log 2>&1 || true

@@ -9174,6 +9174,50 @@ def test_no_module_level_page_function_reaches_for_the_router_service():
     assert offenders == [], f"模块级函数不能引用 service：{offenders}"
 
 
+def test_the_lineage_page_says_how_old_its_data_is(tmp_path, monkeypatch):
+    """Round 16. The lineage file was built once by hand in round 15; a generated artefact that changes nothing says
+    "the corpus says X" when the truth is "it said X when we last looked"."""
+    import json as _json
+    from datetime import datetime, timedelta, timezone
+
+    from medradar.radar import pages as pages_module
+
+    radar = tmp_path / "radar"
+    radar.mkdir()
+    monkeypatch.setenv("MEDRADAR_RADAR_DIR", str(radar))
+
+    def write(built: str) -> None:
+        (radar / "k510_lineage.json").write_text(_json.dumps({
+            "built_at": built,
+            "stats": {"readable": 39727, "filings_with_claims": 25580, "edges": 53504,
+                      "edges_resolving_in_corpus": 31468, "resolution_percent": 58.8},
+            "edges": {"K1": [{"parent": "K2", "method": "substantial_equivalence", "confidence": "high"}]}},
+            ensure_ascii=False), encoding="utf-8")
+        pages_module._lineage_data.cache = {"mtime": None, "data": {}}
+
+    now = datetime.now(timezone.utc)
+    write((now - timedelta(hours=2)).strftime("%Y-%m-%dT%H:%M:%SZ"))
+    fresh = pages_module.lineage_page("")
+    assert "夜间每次重建" in fresh and "超过两天没更新" not in fresh
+
+    write((now - timedelta(days=5)).strftime("%Y-%m-%dT%H:%M:%SZ"))
+    stale = pages_module.lineage_page("")
+    assert "超过两天没更新" in stale            # and it says what that implies
+    assert "夜间任务可能没跑" in stale
+
+    # The nightly regenerates it, so it cannot silently age.
+    root = _Path_parents()
+    script = (root / "deploy" / "preprint_nightly.sh").read_text(encoding="utf-8")
+    assert 'echo "[$(date -Is)] lineage"' in script
+    assert "k510_lineage.py" in script and "--write" in script
+    assert 'mark "lineage"' in script
+
+
+def _Path_parents():
+    from pathlib import Path as _Path
+    return _Path(__file__).resolve().parents[1]
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 
