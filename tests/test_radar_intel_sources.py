@@ -8522,6 +8522,34 @@ def test_the_device_page_accepts_q_as_well_as_query():
     assert "query = query or q" in source
 
 
+def test_the_patent_source_probe_tells_the_four_failures_apart():
+    """Round 1 of the second 200: eight candidate patent sources, none usable. The verdicts must not collapse into
+    "failed", because `needs-key` is an operator action while `no-dns` means a key would not help at all."""
+    import importlib.util as _ilu
+    from pathlib import Path as _Path
+
+    root = _Path(__file__).resolve().parents[1]
+    spec = _ilu.spec_from_file_location("patent_sources", str(root / "tools" / "patent_sources.py"))
+    module = _ilu.module_from_spec(spec)
+    assert spec.loader is not None
+    spec.loader.exec_module(module)
+
+    # A 200 that carries no records is not `ok` - measured: api.patentsview.org and PATENTSCOPE both return 200 pages
+    # that are not data, which is how a dead lane looks alive.
+    assert module.verdict("patentsview", {"status": 200, "text": "<html>angular app</html>"})[0] == "no-results"
+    assert module.verdict("patentscope", {"status": 200, "text": "search form"})[0] == "no-results"
+    # A name that does not resolve is its own verdict.
+    assert module.verdict("patentsview-legacy",
+                          {"status": 0, "text": "",
+                           "error": "<urlopen error [Errno -2] Name or service not known>"})[0] == "no-dns"
+    # Blocked, key-gated and healthy stay distinct.
+    assert module.verdict("google", {"status": 503, "text": "<title>Sorry...</title>"})[0] == "blocked"
+    assert module.verdict("epo", {"status": 403, "text": "Fair Use policy"})[0] == "needs-key"
+    assert module.verdict("google", {"status": 200, "text": '{"results": {"total_num_results": 5}}'})[0] == "ok"
+    # And every candidate states what it would need, so the report is actionable.
+    assert all(row[4] for row in module.CANDIDATES)
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 
