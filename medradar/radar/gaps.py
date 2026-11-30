@@ -30,6 +30,10 @@ GAP_TEXT: dict[str, str] = {
     "no_failure_in_swept_window": "已扫过的窗口里没有这台设备的失效记录",
     # --- patents
     "patent_bulk_tables_absent": "专利表还没有导入过数据",
+    "lineage_not_built": "510(k) 血缘还没有生成（跑 tools/k510_lineage.py --write）",
+    "no_claimed_predecessor": "这份摘要没有声称任何前代器械——是它没有主张等同性，不是我们没提取到",
+    "no_claiming_successor": "语料里没有别的摘要声称它是前代——可能它确实是新一代，也可能后继在 2000 年之前，"
+                             "而本语料从 2000 年开始",
     "patent_source_needs_credential": "专利源需要凭据（EPO 账号审核中）",
     "patent_assignee_not_fetched": "专利库里还没有这家受让人的记录——是还没抓过，不是它没有专利",
     "no_patent_for_this_assignee": "专利表里没有匹配到这个受让人",

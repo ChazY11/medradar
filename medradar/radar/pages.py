@@ -181,6 +181,7 @@ def layout(*, title: str, body: str, active: str = "") -> str:
         + link("/map", "科技地图", "map")
         + link("/areas", "技术领域", "areas")
         + link("/compare", "公司对比", "compare")
+        + link("/lineage", "器械血缘", "lineage")
         + link("/sources", "数据覆盖", "sources")
         + link("/radar", "实时雷达", "feed")
         + "</nav></div></header>"
@@ -703,6 +704,128 @@ def _patent_daily_block(series: Sequence[Mapping[str, Any]]) -> str:
             '<div class="card"><table><thead><tr><th>日期</th><th>尝试</th><th>失败</th><th>成功</th></tr></thead>'
             f'<tbody>{rows}</tbody></table></div>'
             f'<p class="small muted">{esc(note)}</p>')
+
+
+def _lineage_data() -> dict[str, Any]:
+    """The 510(k) lineage file, cached. 3.8 MB of edges; parsed once and reused for the TTL.
+
+    Built by tools/k510_lineage.py. The chain is the applicant's own claim of equivalence to an earlier clearance - not
+    ownership, not novelty - and the page says so next to every hop.
+    """
+    import json as _json
+    from pathlib import Path as _Path
+
+    # Round 1 of this segment made exactly this mistake and round 15 made it again: `lineage_page` is a module-level
+    # function, so `service` is not in scope and the router's service object cannot be reached from here. The cache
+    # directory comes from the environment instead.
+    from .paper_abstract import default_radar_dir
+
+    path = _Path(default_radar_dir()) / "k510_lineage.json"
+    try:
+        stamp = path.stat().st_mtime
+    except OSError:
+        return {}
+    cache = _lineage_data.cache  # type: ignore[attr-defined]
+    if cache.get("mtime") == stamp:
+        return cache["data"]
+    try:
+        data = _json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as error:
+        quiet.note("_lineage_data@read", error)
+        return {}
+    data = data if isinstance(data, dict) else {}
+    _lineage_data.cache = {"mtime": stamp, "data": data}  # type: ignore[attr-defined]
+    return data
+
+
+_lineage_data.cache = {"mtime": None, "data": {}}  # type: ignore[attr-defined]
+
+
+def lineage_page(q: str = "") -> str:
+    """Which clearance claims which earlier one - and which ones keep coming back as a lineage's origin."""
+    data = _lineage_data()
+    stats = (data.get("stats") or {}) if data else {}
+    edges = (data.get("edges") or {}) if data else {}
+    if not edges:
+        return layout(title="器械血缘 · MedRadar",
+                      body=("<h1>器械血缘</h1>"
+                            + gap_note("lineage_not_built",
+                                       extra='<br><span class="muted small">生成：tools/k510_lineage.py --write</span>')
+                            + '<p class="small muted"><a href="/sources">← 数据覆盖</a></p>'),
+                      active="sources")
+
+    query = str(q or "").strip().upper()
+    parents_of = edges.get(query) or [] if query else []
+    children_of = sorted(child for child, parents in edges.items()
+                         if any(item.get("parent") == query for item in parents)) if query else []
+
+    head = (f'<h1>器械血缘</h1>'
+            f'<p class="muted small">语料里 {n(stats.get("readable"))} 份 510(k) 摘要，'
+            f'其中 <b>{n(stats.get("filings_with_claims"))}</b> 份明确声称了前代器械，共 '
+            f'<b>{n(stats.get("edges"))}</b> 条边；{n(stats.get("edges_resolving_in_corpus"))} 条'
+            f'（{stats.get("resolution_percent")}%）能连到语料里的另一份摘要，其余指向 2000 年之前、'
+            '本语料没有收录的批文——那条链到此为止，不是没有前代。</p>'
+            '<p class="muted small">这是<b>申请人对 FDA 的等同性主张</b>：同一件事，加了这些改动。'
+            '它不等于所有权，也不等于新颖性——两家公司可以声称同一个前代。</p>')
+    form = ('<form class="card" method="get" action="/lineage">'
+            '<label>按 K 号查一份批文的前代与后继：'
+            '<input name="q" value="' + esc(query) + '" placeholder="K213440" size="14"></label> '
+            '<button type="submit">查血缘</button></form>')
+
+    def chain_rows(node: str, seen: frozenset[str], depth: int = 0) -> list[str]:
+        if depth > 6 or node in seen:
+            return []
+        rows = []
+        for item in edges.get(node) or []:
+            parent = str(item.get("parent"))
+            confidence = str(item.get("confidence") or "")
+            mark = {"high": "等同性章节", "medium": "等同性章节（未见惯用语）", "low": "正文提及（弱）"}.get(confidence, confidence)
+            rows.append(f'<li>{"&nbsp;" * (depth * 4)}→ <code>{esc(parent)}</code>'
+                        f'<span class="muted small"> · {esc(mark)}</span></li>')
+            rows.extend(chain_rows(parent, seen | {node}, depth + 1))
+        return rows
+
+    result = ""
+    if query:
+        parts = [f'<h2>{esc(query)}</h2>']
+        if parents_of:
+            parts.append(f'<div class="card"><h4>它声称的前代（{len(parents_of)}）</h4><ul>'
+                         + "".join(chain_rows(query, frozenset())) + "</ul></div>")
+        else:
+            parts.append('<div class="card">' + gap_note("no_claimed_predecessor") + '</div>')
+        if children_of:
+            shown = children_of[:40]
+            parts.append(f'<div class="card"><h4>声称它是前代的批文（{len(children_of)}）</h4>'
+                         + '<p class="small">' + "、".join(f'<code>{esc(c)}</code>' for c in shown)
+                         + (f' 等 {len(children_of)} 份' if len(children_of) > len(shown) else '') + '</p></div>')
+        else:
+            parts.append('<div class="card">' + gap_note("no_claiming_successor") + '</div>')
+        result = "".join(parts)
+
+    # Deepest lineages in the corpus: the product families that iterate hardest.
+    deepest: list[tuple[int, str]] = []
+    def depth_of(node: str, seen: frozenset[str] = frozenset()) -> int:
+        if node in seen:
+            return 0
+        best = 0
+        for item in edges.get(node) or []:
+            best = max(best, 1 + depth_of(str(item.get("parent")), seen | {node}))
+        return best
+    for child in list(edges)[:6000]:
+        deepest.append((depth_of(child), child))
+    deepest.sort(reverse=True)
+    top = [(d, c) for d, c in deepest if d >= 2][:15]
+    lines = "".join(f'<tr><td><code>{esc(c)}</code></td><td class="num">{d}</td></tr>' for d, c in top)
+    table = ('<div class="card"><h4>链路最长的 15 份（在已检查的前 6000 份里）</h4>'
+             '<table><thead><tr><th>批文</th><th>链深</th></tr></thead>'
+             f'<tbody>{lines}</tbody></table>'
+             '<p class="small muted">链深 = 往前能追几代。深链通常是一个产品线在持续迭代。</p></div>'
+             if top else "")
+    return layout(title="器械血缘 · MedRadar",
+                  body=(head + form + result + table
+                        + _source_line("data/radar/k510_lineage.json")
+                        + '<p class="small muted"><a href="/sources">← 数据覆盖</a></p>'),
+                  active="sources")
 
 
 def ops_page(*, data: Mapping[str, Any], build: Mapping[str, Any] | None = None,
@@ -4596,6 +4719,11 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
                             patent_days=patent_days)
 
         return HTMLResponse(cached("ops", PAGE_TTL, render))
+
+    @router.get("/lineage", response_class=HTMLResponse)
+    def lineage_view(q: str = Query("", max_length=12)) -> Any:
+        """Which clearance claims which earlier one. A regulatory claim of continuity, not ownership."""
+        return HTMLResponse(cached(f"lineage:{q}", PAGE_TTL, lambda: lineage_page(q)))
 
     @router.get("/preprints", response_class=HTMLResponse)
     def preprints_page(limit: int = Query(50, ge=1, le=200)) -> Any:

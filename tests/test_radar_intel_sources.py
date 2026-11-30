@@ -2586,8 +2586,10 @@ def test_the_pages_router_mounts_at_the_site_root():
             corpus = Path("/nonexistent/corpus")
 
     paths = [route.path for route in pages_router(_Svc()).routes]
-    assert paths == ["/", "/device", "/sources", "/ops", "/preprints", "/topic", "/company", "/compare",
-                     "/download", "/paper", "/areas", "/area", "/search", "/radar", "/map"]
+    # Round 15 added /lineage; the claim here is that the router mounts every page at the site root.
+    assert sorted(paths) == sorted(["/", "/device", "/sources", "/ops", "/preprints", "/lineage", "/topic",
+                                    "/company", "/compare", "/download", "/paper", "/areas", "/area",
+                                    "/search", "/radar", "/map"])
 
 
 def test_the_alpha_gate_lets_the_new_pages_through_and_nothing_else():
@@ -9075,6 +9077,101 @@ def test_patent_search_hits_that_contradict_themselves_are_found_and_dropped(tmp
     assert live.execute("SELECT COUNT(*) FROM bulk_patent_assignee WHERE patent_id='P2'").fetchone()[0] == 1
     assert module.apply(live) == 0                                        # idempotent
     live.close()
+
+
+def test_the_lineage_extraction_reads_the_equivalence_section_first(tmp_path):
+    """Round 15. The 510(k) corpus carries something patents do not: the applicant's own claim of continuity. Extraction
+    must prefer the substantial_equivalence section and label a whole-document mention as weaker evidence, or a passing
+    reference in a performance table becomes a "predicate"."""
+    import importlib.util as _ilu
+    import json as _json
+    from pathlib import Path as _Path
+
+    root = _Path(__file__).resolve().parents[1]
+    spec = _ilu.spec_from_file_location("k510_lineage", str(root / "tools" / "k510_lineage.py"))
+    module = _ilu.module_from_spec(spec)
+    assert spec.loader is not None
+    spec.loader.exec_module(module)
+
+    # The section wins, and a cue raises the confidence.
+    cued = {"identifier": "K200001", "status": "text",
+            "sections": {"substantial_equivalence": "We claim substantial equivalence to K190001 and K180002."}}
+    parents = module.parents_for(cued)
+    assert [p["parent"] for p in parents] == ["K190001", "K180002"]
+    assert all(p["method"] == "substantial_equivalence" and p["confidence"] == "high" for p in parents)
+
+    # A section without the cue is still section-derived, but marked medium.
+    bare = {"identifier": "K200002", "status": "text",
+            "sections": {"substantial_equivalence": "See K190003 for the comparison table."}}
+    assert module.parents_for(bare) == [
+        {"parent": "K190003", "method": "substantial_equivalence", "confidence": "medium"}]
+
+    # Without that section, mentions are kept but labelled weak - never promoted.
+    fallback = {"identifier": "K200003", "status": "text",
+                "sections": {"performance_data": "compared with K170004 in table 3"}}
+    got = module.parents_for(fallback)
+    assert got == [{"parent": "K170004", "method": "mention", "confidence": "low"}]
+
+    # A filing never claims itself.
+    self_ref = {"identifier": "K200005", "status": "text",
+                "sections": {"substantial_equivalence": "substantially equivalent to K200005"}}
+    assert module.parents_for(self_ref) == []
+
+
+def test_the_lineage_page_says_whose_claim_it_is(tmp_path, monkeypatch):
+    """The chain is the applicant's assertion to the FDA. Two companies may claim one predicate, and the page must not
+    read as ownership or novelty."""
+    import json as _json
+
+    from medradar.radar import pages as pages_module
+
+    radar = tmp_path / "radar"
+    radar.mkdir()
+    (radar / "k510_lineage.json").write_text(_json.dumps({
+        "stats": {"readable": 39727, "filings_with_claims": 25580, "edges": 53504,
+                  "edges_resolving_in_corpus": 31468, "resolution_percent": 58.8},
+        "edges": {"K213440": [{"parent": "K182600", "method": "substantial_equivalence", "confidence": "high"}],
+                  "K220001": [{"parent": "K213440", "method": "substantial_equivalence", "confidence": "high"}]}},
+        ensure_ascii=False), encoding="utf-8")
+
+    # The page is module-level, so it resolves the directory from the environment - the same way production does. The
+    # first version of this test patched a `service` binding that does not exist at module scope, which made a crashing
+    # page look green.
+    monkeypatch.setenv("MEDRADAR_RADAR_DIR", str(radar))
+
+    page = pages_module.lineage_page("K213440")
+    assert "申请人对 FDA 的等同性主张" in page      # whose claim it is
+    assert "不等于所有权" in page and "也不等于新颖性" in page
+    assert "K182600" in page                       # the predecessor
+    assert "K220001" in page                       # the successor that claims it
+    assert "58.8" in page                          # resolution rate, with its denominator stated
+
+    missing = pages_module.lineage_page("K999999")
+    assert "没有声称任何前代器械" in missing
+
+
+def test_no_module_level_page_function_reaches_for_the_router_service():
+    """Round 1 and round 15 both shipped a page function that referenced `service`, a name that only exists inside the
+    router factory. Round 1's test passed because it injected the binding; round 15's did the same. This checks the
+    source instead of a mock."""
+    import ast
+    from pathlib import Path as _Path
+
+    root = _Path(__file__).resolve().parents[1]
+    source = (root / "medradar" / "radar" / "pages.py").read_text(encoding="utf-8")
+    tree = ast.parse(source)
+    offenders = []
+    for node in tree.body:                      # module level only
+        if not isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+            continue
+        takes_service = any(arg.arg == "service" for arg in node.args.args + node.args.kwonlyargs)
+        if takes_service:
+            continue                            # `pages_router(service)` is the factory: the name is its parameter
+        for inner in ast.walk(node):
+            if isinstance(inner, ast.Name) and inner.id == "service" and isinstance(inner.ctx, ast.Load):
+                offenders.append(node.name)
+                break
+    assert offenders == [], f"模块级函数不能引用 service：{offenders}"
 
 
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):

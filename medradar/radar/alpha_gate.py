@@ -48,6 +48,8 @@ PUBLIC_PAGES = frozenset({"/", "/device", "/device/", "/map", "/map/",
 "/search", "/search/",
                   # Operator state: gated like everything else, and linked from /sources.
                   "/ops", "/ops/",
+                  # The 510(k) lineage page: a read-only view of regulatory continuity claims.
+                  "/lineage", "/lineage/",
                           "/sources", "/sources/",
                           # The list of papers we know and cannot read; reachable from /sources.
                           "/preprints", "/preprints/",
