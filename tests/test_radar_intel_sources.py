@@ -9781,6 +9781,10 @@ def test_the_patent_block_says_blocked_and_names_the_way_out():
     assert "OPS_CONSUMER_KEY" in text and "OPS_CONSUMER_SECRET" in text
     assert "patents.google.com" in text
     assert "离线专利数据" in text
+    # Round 56: that route is now verified rather than suggested, and the format facts it cost are on the page.
+    assert "这条已经离线验证过" in text
+    assert "TSV 不是 CSV" in text and "assignee_id" in text
+    assert "1 = 申请人、2 = 受让人" in text
     # And the sentence that stops the number being read as slow progress.
     # Round 52 re-measured the source: Google Patents answered, so the card no longer says the number cannot move.
     assert "抓得浅" in text and "今晚生效" in text
@@ -10577,6 +10581,79 @@ def test_the_fetcher_and_the_page_use_the_same_cooldown(tmp_path):
     # A fixed window is still available, but it has to be asked for.
     assert google_patents.cooldown_map(_Ref(), hours=12.0)["TWICE"]["wait_hours"] == 12.0
     con.close()
+
+
+def test_a_bulk_export_is_actually_ingestible_not_just_recommended(tmp_path):
+    """Round 56. The page has been telling the operator "a bulk export would work" without this project ever running one.
+    This builds the smallest real file in the documented shape and proves the path end to end: patents and assignees land
+    as **applicant** rows (never as search hits), a re-import updates instead of duplicating, and the reader answers."""
+    import csv
+    import zipfile
+
+    from medradar.radar.patents_bulk import bulk_summary, import_tables, patents_for_assignee
+    from medradar.radar.reference import UdiReference
+
+    patents = [
+        {"patent_id": "US10000001B2", "patent_title": "Knee prosthesis trial",
+         "patent_date": "2020-01-07", "patent_type": "utility"},
+        {"patent_id": "US10000002B2", "patent_title": "Hip stem revision",
+         "patent_date": "2021-03-02", "patent_type": "utility"},
+        {"patent_id": "", "patent_title": "row without an id", "patent_date": "", "patent_type": ""},
+    ]
+    # `assignee_id` is required by the schema; ODP supplies a disambiguated id per row, and the importer keys on
+    # (patent_id, assignee_id) - so a fixture without it is rejected, which is the schema doing its job.
+    assignees = [
+        {"patent_id": "US10000001B2", "assignee_id": "zimmer-1",
+         "disambig_assignee_organization": "Zimmer Biomet", "assignee_type": "1"},
+        {"patent_id": "US10000002B2", "assignee_id": "zimmer-1",
+         "disambig_assignee_organization": "Zimmer Biomet", "assignee_type": "1"},
+        {"patent_id": "US10000002B2", "assignee_id": "medacta-1",
+         "disambig_assignee_organization": "Medacta SA", "assignee_type": "1"},
+    ]
+
+    def write_zip(path, name, rows):
+        import io
+
+        buffer = io.StringIO()
+        # The ODP bulk files are TSV, not CSV - the importer splits on tabs, and a comma-separated fixture is rejected
+        # with a schema error (found by running this instead of assuming the format).
+        writer = csv.DictWriter(buffer, fieldnames=list(rows[0]), delimiter="\t")
+        writer.writeheader()
+        writer.writerows(rows)
+        with zipfile.ZipFile(path, "w") as archive:
+            archive.writestr(name, buffer.getvalue())
+
+    patents_zip = tmp_path / "g_patent.tsv.zip"
+    assignees_zip = tmp_path / "g_assignee_disambiguated.tsv.zip"
+    write_zip(patents_zip, "g_patent.tsv", patents)
+    write_zip(assignees_zip, "g_assignee_disambiguated.tsv", assignees)
+
+    store = UdiReference(tmp_path / "reference.db")
+    try:
+        result = import_tables(store, patents_zip, assignees_zip)
+        summary = bulk_summary(store)
+        assert summary["patents"] == 2                     # the row without an id is skipped, not silently kept
+        assert summary["assignee_rows"] == 3
+        # ODP types are numeric codes, stored verbatim: 1 = the entity is the applicant, 2 = it is the assignee on a
+        # granted patent. Neither is a search hit. The page's rule is `<> 'query_matched'`, which holds for both the codes
+        # and for rows written by the Google lane (which uses that word), so the two lanes stay in one population.
+        rows = dict(store.conn.execute(
+            "SELECT assignee_type, COUNT(*) FROM bulk_patent_assignee GROUP BY 1").fetchall())
+        assert rows == {"1": 3}
+        assert "query_matched" not in rows
+
+        # Idempotent: a second import of the same files must not duplicate.
+        import_tables(store, patents_zip, assignees_zip)
+        assert bulk_summary(store)["assignee_rows"] == 3
+
+        # `patents_for_assignee` returns a dossier dict (organisation, count, recent list, search counter), not a bare
+        # list - the count is what "2 patents" means here.
+        hits = patents_for_assignee(store, "Zimmer Biomet")
+        assert hits["patents"] == 2
+        assert {row["patent_id"] for row in hits["recent"]} == {"US10000001B2", "US10000002B2"}
+        assert result["patents"]["rows_read"] == 3
+    finally:
+        store.close()
 
 
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):

@@ -25,6 +25,27 @@
 
 在任一条走通之前，页面上的数字不会变；`/sources` 的专利块现在把这件事写成「卡住了，需要你做一件事」，而不是「还在补」。
 
+## 离线路径：已验证（2026-11-30）
+
+"给一份全量导出就能吃下"这句话，在验证之前只是建议。用两份最小样例（3 行专利、3 行申请人，打成 zip）跑通：
+
+```
+import_tables(store, g_patent.tsv.zip, g_assignee_disambiguated.tsv.zip)
+  → bulk_patent 2 行（缺 patent_id 的那行被跳过并计数，不是静默丢弃）
+  → bulk_patent_assignee 3 行，重复导入后仍是 3 行（主键 patent_id + assignee_id）
+  → 读取端 patents_for_assignee("Zimmer Biomet") 返回 2 件
+```
+
+跑通时撞到三个**格式事实**，不跑就不会知道：
+
+| 事实 | 后果 |
+| --- | --- |
+| 文件是 **TSV**，不是 CSV | 用逗号写会被 schema 直接拒绝（`missing required column(s) ['patent_id']`） |
+| 申请人表必须有 `assignee_id` | 主键是 (patent_id, assignee_id)，缺列同样被拒 |
+| `assignee_type` 是**数字码**（1=申请人、2=受让人） | 页面用的判定是 `<> 'query_matched'`，对数字码与 Google 那一路的单词都成立，两条来源因此落在同一人群里 |
+
+挂上真实导出即可导入，无需改代码。
+
 ## 实测表
 
 | 源 | 判定 | 需要 | 依据 |
