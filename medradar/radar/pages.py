@@ -2104,6 +2104,9 @@ def device_dossier(timeline: Any, *, query: str, store: Any = None,
 
 #: Which nightly step produces which source, so the coverage page can show what each lane last delivered instead of only
 #: describing it. Names are the ledger's step names.
+#: How many consecutive identical runs count as a stall. Stated on the page, because a threshold nobody can see is a rumour.
+STALL_NIGHTS = 3
+
 SOURCE_STEPS = {
     "preprints": "预印本正文抓取",
     "papers:index": "论文索引",
@@ -2143,7 +2146,11 @@ def _source_output_block(night: Mapping[str, Any]) -> str:
             else:
                 sign = "+" if change > 0 else "\u2212"
                 parts.append(f'{esc(str(key))} {n(value)} <span class="muted">{sign}{n(abs(change))}</span>')
-        html_rows.append(f'<tr><td>{esc(label)}</td><td class="small">{" · ".join(parts)}</td></tr>')
+        # A stall is a claim with a rule, not a hunch: the last N runs carried identical counts for this step.
+        streak = int(row.get("streak") or 0)
+        stall = (f'<br><span class="small" style="color:#b45309">连续 {streak} 晚无新增'
+                 f'（判据：最近 {streak} 次运行这一步的计数完全相同）</span>' if streak >= STALL_NIGHTS else "")
+        html_rows.append(f'<tr><td>{esc(label)}</td><td class="small">{" · ".join(parts)}{stall}</td></tr>')
     if not html_rows:
         return ""
     return ('<h2>每条数据源最近一次的产出</h2>'

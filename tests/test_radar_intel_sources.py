@@ -10317,6 +10317,47 @@ def test_the_coverage_page_shows_what_each_source_last_delivered():
                                             "previous": {}, "change": {}, "compared_with": "r1"}]}) == ""
 
 
+def test_a_stalled_lane_is_named_with_the_rule_that_caught_it(tmp_path):
+    """Round 48. 「持平」 said a number did not move; three nights of it says the lane stopped, and a reader should not have
+    to scroll six nights to notice. The threshold is stated where the claim is made."""
+    import json
+    import re
+    from pathlib import Path as _Path
+
+    from medradar.radar import nightly
+    from medradar.radar.pages import STALL_NIGHTS, _source_output_block
+
+    rows = [{"run": run, "step": "preprints", "ok": True, "counts": {"stored": 12}}
+            for run in ("r1", "r2", "r3", "r4")]
+    rows.append({"run": "r4", "step": "papers:x", "ok": True, "counts": {"stored": 45}})
+    (_Path(tmp_path) / "nightly.jsonl").write_text(
+        "\n".join(json.dumps(row) for row in rows) + "\n", encoding="utf-8")
+
+    data = nightly.read(tmp_path)
+    by_step = {row["step"]: row for row in data["deltas"]}
+    assert by_step["preprints"]["streak"] == 4      # four runs, same counts
+    assert by_step["papers:x"]["streak"] == 1       # only this run
+
+    text = " ".join(re.sub(r"<[^>]+>", " ", _source_output_block(data)).split())
+    assert STALL_NIGHTS == 3
+    assert "连续 4 晚无新增" in text
+    assert "最近 4 次运行这一步的计数完全相同" in text   # the rule travels with the claim
+    assert text.count("连续 4 晚无新增") == 1            # the moving lane is not flagged
+
+    # The page receives `summary_for_page(...)`, not `read(...)`: leaving `deltas` out of that dict made the marker
+    # unreachable outside a unit test (found by printing the live page's keys on the server).
+    summary = nightly.summary_for_page(tmp_path)
+    assert {row["step"] for row in summary["deltas"]} == {"preprints", "papers:x"}
+    assert "deltas" in nightly.summary_for_page(tmp_path / "never-ran")
+
+    # Two identical runs are not yet a stall - the threshold is what makes the word usable.
+    rows = [{"run": run, "step": "preprints", "ok": True, "counts": {"stored": 12}} for run in ("r1", "r2")]
+    (_Path(tmp_path) / "nightly.jsonl").write_text(
+        "\n".join(json.dumps(row) for row in rows) + "\n", encoding="utf-8")
+    quiet = " ".join(re.sub(r"<[^>]+>", " ", _source_output_block(nightly.read(tmp_path))).split())
+    assert "晚无新增" not in quiet
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 

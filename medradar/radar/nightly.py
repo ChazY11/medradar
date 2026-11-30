@@ -56,6 +56,37 @@ def _step_deltas(rows: list[dict[str, Any]], run_id: str) -> list[dict[str, Any]
             this_run[str(row.get("step"))] = clean
         elif last_other is not None and row.get("run") == last_other:
             previous[str(row.get("step"))] = clean
+    # Per step, the counts from every run in order, so a flat line can be counted rather than eyeballed.
+    history: dict[str, list[dict[str, int]]] = {}
+    for row in rows:
+        counts = row.get("counts")
+        if not isinstance(counts, dict):
+            continue
+        clean = {}
+        for key, value in counts.items():
+            try:
+                clean[str(key)] = int(value)
+            except (TypeError, ValueError):
+                continue
+        if clean:
+            history.setdefault(str(row.get("step")), []).append(clean)
+
+    def _streak(step: str, current: dict[str, int]) -> int:
+        """How many consecutive runs ended with exactly these counts.
+
+        Round 48. 「持平」 said a number did not move; three nights of it says the lane has stopped, and the reader should
+        not have to scroll six nights to notice. The rule is stated where the number is shown: the last N runs carried
+        identical counts for this step.
+        """
+        series = history.get(step) or []
+        run = 0
+        for item in reversed(series):
+            if item == current:
+                run += 1
+            else:
+                break
+        return run
+
     out = []
     for step, counts in sorted(this_run.items()):
         before = previous.get(step) or {}
@@ -64,7 +95,7 @@ def _step_deltas(rows: list[dict[str, Any]], run_id: str) -> list[dict[str, Any]
             if key in before:
                 change[key] = value - before[key]
         out.append({"step": step, "counts": counts, "previous": before, "change": change,
-                    "compared_with": last_other})
+                    "compared_with": last_other, "streak": _streak(step, counts)})
     return out
 
 
@@ -124,10 +155,13 @@ def summary_for_page(directory: str | os.PathLike[str] | None = None) -> dict[st
     """What /sources prints: the run, its steps, and how many of them reported a failure."""
     data = read(directory)
     if not data.get("available"):
-        return {"available": False, "note": "还没有记录过夜间任务"}
+        return {"available": False, "note": "还没有记录过夜间任务", "deltas": []}
     steps = data.get("steps") or []
     return {
         "available": True,
+        # Round 48: `read()` computes the per-step counts and streaks; this dict is what the pages actually receive, so
+        # leaving it out here made the stall marker unreachable outside a unit test (found by reading the live page's keys).
+        "deltas": list(data.get("deltas") or []),
         # Keep the ISO form: the page formats it, and a half-converted string is what made the age unreadable.
         "run": str(data.get("run") or ""),
         "total_steps": data.get("total_steps"),
