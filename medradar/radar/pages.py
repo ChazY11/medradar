@@ -978,6 +978,28 @@ def _history_block(history: Mapping[str, Any] | None) -> str:
     if ages:
         line += '<br><span class="small muted">平均年龄：' + "、".join(
             f"{esc(str(name))} {value:g}h" for name, value in list(ages.items())[:8]) + "</span>"
+    # Capability counters, with their deltas. A counter that has not moved is the useful signal; a single night gets no
+    # delta at all, because "Δ0" would read as a measurement rather than as the absence of one.
+    caps = history.get("capabilities") or {}
+    labels = {"patent_applicant_rows": "专利申请人记录", "patent_assignees": "受让人",
+              "trials_total": "试验", "trials_active": "在研试验",
+              "lineage_edges": "血缘边", "lineage_filings": "声称前代的批文",
+              "abstracts_with_text": "摘要", "abstracts_absent": "源方无摘要"}
+    if caps:
+        bits = []
+        for key, item in caps.items():
+            name = labels.get(key, key)
+            now = int(item.get("now") or 0)
+            delta = item.get("delta")
+            if delta is None:
+                bits.append(f"{name} {n(now)}")
+            elif int(delta) == 0:
+                bits.append(f'{name} {n(now)} <span class="muted">（持平）</span>')
+            else:
+                colour = "var(--accent)" if int(delta) > 0 else "var(--bad)"
+                bits.append(f'{name} {n(now)} <span style="color:{colour}">'
+                            f'{"+" if int(delta) > 0 else ""}{int(delta)}</span>')
+        line += '<br><span class="small">能力计数：' + "、".join(bits) + "</span>"
     commits = int(history.get("commits") or 0)
     if commits > 1:
         line += f'<br><span class="small muted">这段里部署过 {n(commits)} 个不同提交</span>'

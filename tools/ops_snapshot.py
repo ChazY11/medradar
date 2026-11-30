@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -39,6 +40,57 @@ def _ages() -> dict[str, float]:
     for row in inventory():
         if row.get("present") and row.get("age_seconds") is not None:
             out[str(row["key"])] = round(float(row["age_seconds"]) / 3600.0, 1)
+    return out
+
+
+def _capabilities() -> dict[str, int]:
+    """The size of each lane, measured from where it lives.
+
+    Round 27: the snapshot recorded health but not capability, so "did this segment's work accumulate" had to be counted
+    by hand in a database every time. Each number keeps its own denominator next to it - an applicant-row count without
+    the assignee count, or an edge count without the filings that claim one, is a number without context.
+    """
+    import json
+    import sqlite3
+
+    out: dict[str, int] = {}
+    db = os.environ.get("MEDRADAR_REFERENCE_DB") or "/srv/medradar/reference_slim.db"
+    try:
+        con = sqlite3.connect(f"file:{db}?mode=ro", uri=True, timeout=30)
+
+        def scalar(sql: str) -> int:
+            try:
+                return int(con.execute(sql).fetchone()[0] or 0)
+            except sqlite3.Error:
+                return -1                    # -1 is "could not measure", never a zero
+
+        out["patent_applicant_rows"] = scalar(
+            "SELECT COUNT(*) FROM bulk_patent_assignee"
+            " WHERE COALESCE(assignee_type,'applicant') <> 'query_matched'")
+        out["patent_assignees"] = scalar(
+            "SELECT COUNT(DISTINCT organization_norm) FROM bulk_patent_assignee"
+            " WHERE COALESCE(assignee_type,'applicant') <> 'query_matched'")
+        out["trials_total"] = scalar("SELECT COUNT(*) FROM trial")
+        out["trials_active"] = scalar(
+            "SELECT COUNT(*) FROM trial WHERE status IN ('RECRUITING','ACTIVE_NOT_RECRUITING')")
+        con.close()
+    except sqlite3.Error:
+        pass
+    radar = Path(os.environ.get("MEDRADAR_RADAR_DIR") or "/srv/medradar/data/radar")
+    try:
+        lineage = json.loads((radar / "k510_lineage.json").read_text(encoding="utf-8"))
+        out["lineage_edges"] = int((lineage.get("stats") or {}).get("edges") or 0)
+        out["lineage_filings"] = int((lineage.get("stats") or {}).get("filings_with_claims") or 0)
+    except (OSError, ValueError):
+        pass
+    try:
+        abstracts = json.loads((radar / "paper_abstracts.json").read_text(encoding="utf-8"))
+        out["abstracts_with_text"] = sum(1 for v in abstracts.values()
+                                         if isinstance(v, dict) and v.get("abstract"))
+        out["abstracts_absent"] = sum(1 for v in abstracts.values()
+                                      if isinstance(v, dict) and v.get("no_abstract"))
+    except (OSError, ValueError):
+        pass
     return out
 
 
@@ -88,7 +140,7 @@ def main() -> int:
     steps = _nightly()
     entry = {"selfcheck_failed": check["failed"], "selfcheck_total": check["total"],
              "steps_ok": steps["ok"], "steps_total": steps["total"],
-             "age_hours": _ages(), "commit": _commit()}
+             "age_hours": _ages(), "commit": _commit(), "capabilities": _capabilities()}
     path = ops_history.record(radar, entry)
     print(f"  appended {path}: 自检失败 {check['failed']}/{check['total']} · 步骤 {steps['ok']}/{steps['total']}")
     return 0

@@ -9590,6 +9590,45 @@ def test_the_ops_history_counts_the_nights_it_does_not_have(tmp_path, monkeypatc
     assert len(load(radar, days=99)) == 3
 
 
+def test_the_ops_history_reports_capability_deltas_and_never_a_false_zero(tmp_path, monkeypatch):
+    """Round 27. The snapshot recorded health but not capability, so "did this segment accumulate anything" had to be
+    counted by hand. A counter that never moves is the signal worth showing - and one night has no delta at all,
+    because Δ0 would read as a measurement rather than as its absence."""
+    import json as _json
+    import re
+
+    from medradar.radar.ops_history import load, summarise
+    from medradar.radar.pages import _history_block
+
+    radar = tmp_path / "radar"
+    radar.mkdir()
+    monkeypatch.setenv("MEDRADAR_RADAR_DIR", str(radar))
+    path = radar / "ops_history.jsonl"
+    path.write_text("\n".join(_json.dumps(row, ensure_ascii=False) for row in [
+        {"at": "2026-11-24T04:30:00Z", "selfcheck_failed": 0, "selfcheck_total": 8,
+         "steps_ok": 28, "steps_total": 30,
+         "capabilities": {"patent_applicant_rows": 365, "trials_active": 449, "lineage_edges": 53504}},
+        {"at": "2026-11-26T04:30:00Z", "selfcheck_failed": 0, "selfcheck_total": 8,
+         "steps_ok": 30, "steps_total": 30,
+         "capabilities": {"patent_applicant_rows": 365, "trials_active": 500, "lineage_edges": 53504}},
+    ]) + "\n", encoding="utf-8")
+
+    summary = summarise(load(radar, days=7), today="2026-11-27")
+    caps = summary["capabilities"]
+    assert caps["trials_active"] == {"now": 500, "delta": 51}
+    assert caps["patent_applicant_rows"] == {"now": 365, "delta": 0}    # flat is a finding, not a blank
+
+    text = " ".join(re.sub(r"<[^>]+>", " ", _history_block(summary)).split())
+    assert "能力计数" in text
+    assert "在研试验 500 +51" in text
+    assert "专利申请人记录 365 （持平）" in text
+
+    # One night only: no delta at all, so nothing claims to have measured a change.
+    single = summarise(load(radar, days=7)[:1], today="2026-11-25")
+    assert single["capabilities"]["trials_active"]["delta"] is None
+    assert "持平" not in " ".join(re.sub(r"<[^>]+>", " ", _history_block(single)).split())
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 

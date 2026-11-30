@@ -66,6 +66,8 @@ def summarise(entries: list[dict[str, Any]], *, today: str | None = None) -> dic
         return {"available": False}
     totals = {"selfcheck_failed": 0, "selfcheck_total": 0, "steps_ok": 0, "steps_total": 0}
     ages: dict[str, list[float]] = {}
+    capability_first: dict[str, int] = {}
+    capability_last: dict[str, int] = {}
     commits: list[str] = []
     for row in entries:
         for key in totals:
@@ -78,6 +80,15 @@ def summarise(entries: list[dict[str, Any]], *, today: str | None = None) -> dic
         commit = str(row.get("commit") or "")
         if commit:
             commits.append(commit)
+        # Capability counters: the first entry is the baseline, the last is today. A counter that never moves is the
+        # useful signal, so it is reported as a delta rather than as a number that looks like progress.
+        for name, value in (row.get("capabilities") or {}).items():
+            try:
+                number = int(value)
+            except (TypeError, ValueError):
+                continue
+            capability_first.setdefault(str(name), number)
+            capability_last[str(name)] = number
 
     days = sorted({str(row.get("at") or "")[:10] for row in entries if row.get("at")})
     # Expected one entry per day; a day with no entry is a hole.
@@ -112,4 +123,8 @@ def summarise(entries: list[dict[str, Any]], *, today: str | None = None) -> dic
         "mean_age_hours": {name: round(sum(values) / len(values), 1)
                            for name, values in sorted(ages.items())},
         "commits": len(set(commits)),
+        # A single entry has no delta; saying "Δ0" implies we measured a change and found none.
+        "capabilities": ({name: {"now": value, "delta": value - capability_first.get(name, value)}
+                          for name, value in capability_last.items()} if len(entries) > 1 else
+                         {name: {"now": value, "delta": None} for name, value in capability_last.items()}),
     }
