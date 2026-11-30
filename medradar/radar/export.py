@@ -1427,7 +1427,7 @@ def preprints_any(payload: Mapping[str, Any], fmt: str) -> str:
     return preprints_markdown(payload)
 
 def trials_any(rows: Sequence[Mapping[str, Any]], fmt: str, *, searched_names: int = 0,
-               total: int = 0) -> str:
+               total: int = 0, scope: str = "") -> str:
     """The trial lane as a file: who is developing what, with the coverage caveat attached.
 
     The page says 「按 N 个公司名检索」 before the table; a file that drops that line is the exact artifact this project
@@ -1436,9 +1436,13 @@ def trials_any(rows: Sequence[Mapping[str, Any]], fmt: str, *, searched_names: i
     import csv
     import io
 
+    # `scope` names a narrowed view. A file that drops it looks like the whole lane - the page filter would then be
+    # invisible in the artefact people forward to colleagues.
+    narrowed = (f"本次只含方向「{scope}」中仍在招募或进行中的试验（关键词分类，不是官方产品码），"
+                f"与页面上的该方向视图一致。" if scope else "")
     caveat = (f"这些试验是按 {searched_names} 个公司名检索得到的，不是全部器械试验；"
               "不在这份名单里的公司不会有记录——\u300c没有\u300d只代表\u300c没查过\u300d，"
-              "不代表它没有在研试验。")
+              "不代表它没有在研试验。" + narrowed)
     if fmt == "json":
         return _json_payload(
             "trials", total=len(rows), searched_names=searched_names,

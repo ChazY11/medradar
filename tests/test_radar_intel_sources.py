@@ -10027,6 +10027,26 @@ def test_a_direction_links_to_its_own_trials_and_an_unknown_one_says_so(tmp_path
     assert "不会把它当成" in wrong
 
 
+def test_a_filtered_trial_view_exports_a_file_that_says_it_is_filtered():
+    """Round 39. The direction filter existed on the page only; `/download?kind=trials` ignored it, so the file and the
+    view disagreed - and the file is what gets forwarded."""
+    import re
+
+    from medradar.radar.export import trials_any
+
+    rows = [{"nct_id": "N1", "lead_sponsor": "Acme", "title": "t", "status": "RECRUITING"}]
+    plain = trials_any(rows, "csv", searched_names=30, total=1)
+    scoped = trials_any(rows, "csv", searched_names=30, total=1, scope="膝关节")
+
+    assert "本次只含方向" not in plain            # the whole lane does not claim to be narrowed
+    assert "本次只含方向「膝关节」" in scoped       # and a narrowed file says which direction
+    assert "与页面上的该方向视图一致" in scoped     # including that it is the active subset, not every status
+    for text in (plain, scoped):
+        assert "30 个公司名" in text               # the selection caveat never disappears
+    assert "本次只含方向「膝关节」" in trials_any(rows, "json", searched_names=30, scope="膝关节")
+    assert "本次只含方向「膝关节」" in trials_any(rows, "md", searched_names=30, scope="膝关节")
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 

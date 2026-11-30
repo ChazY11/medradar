@@ -1182,7 +1182,11 @@ def trials_page(limit: int = 50, direction: str = "") -> str:
         shown_n = len(active_rows)
         narrowed = (f'<p class="small"><b>只看方向：{esc(chosen_label)}</b> · '
                     f'{n(shown_n)} 条在研试验（关键词分类，不是官方产品码）· '
-                    f'<a href="/trials">看全部方向</a></p>')
+                    f'<a href="/trials">看全部方向</a><br>'
+                    f'导出这个方向：'
+                    f'<a href="/download?kind=trials&amp;dir={esc(chosen_label)}&amp;format=md">Markdown</a> · '
+                    f'<a href="/download?kind=trials&amp;dir={esc(chosen_label)}&amp;format=csv">CSV</a> · '
+                    f'<a href="/download?kind=trials&amp;dir={esc(chosen_label)}&amp;format=json">JSON</a></p>')
     head = narrowed + (f'<h1>谁此刻在做什么</h1>'
             f'<p class="lede">临床试验登记库里，正在招募或进行中的器械试验。'
             f'这是"研发方向"最直接的证据：比专利早、比批文早，而且写着谁在做。</p>'
@@ -5436,6 +5440,7 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
                  kind: str = Query("device",
                           pattern="^(device|compare|areas|area|area_failures|company|papers|recent|map|paper|preprints|trials|lineage)$"),
                  format: str = Query("md", pattern="^(md|csv|json)$"),
+                 dir: str = Query("", max_length=24),
                  sort: str = Query("devices",
                           pattern="^(devices|papers|pending|companies|recent|trend)$")) -> Any:
         """One dossier, one comparison, the whole field map, or one specialty - as a file.
@@ -5467,16 +5472,30 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
         try:
             if kind == "trials":
                 from .watermark import utc_today
+                from .trial_buckets import BUCKETS as _BUCKETS, buckets_for as _buckets_for
 
+                # Round 39: the export follows the view. A filtered page whose file drops the filter is the same defect
+                # as a truncated list labelled as the set.
+                scope = str(dir or "").strip()
+                if scope and scope not in _BUCKETS:
+                    scope = ""
                 rows = [dict(zip(("nct_id", "lead_sponsor", "title", "status", "phase", "start_date",
                                   "completion_date", "enrollment", "interventions", "countries"), row))
                         for row in store.conn.execute(
                             "SELECT nct_id, lead_sponsor, title, status, phase, start_date, completion_date,"
                             " enrollment, interventions, countries FROM trial"
                             " ORDER BY COALESCE(start_date, '') DESC")]
+                if scope:
+                    # Match the view exactly: the page shows trials that are still recruiting or running, so a scoped
+                    # file that silently included completed ones would not be the thing the reader clicked from
+                    # (measured 2026-11-30: view said 33, file held 176).
+                    rows = [row for row in rows
+                            if str(row.get("status") or "") in ("RECRUITING", "ACTIVE_NOT_RECRUITING")
+                            and scope in _buckets_for(str(row.get("interventions") or ""))]
                 names = store.conn.execute(
                     "SELECT COUNT(DISTINCT query_key) FROM trial").fetchone()[0] or 0
-                body_text = export_mod.trials_any(rows, format, searched_names=int(names), total=len(rows))
+                body_text = export_mod.trials_any(rows, format, searched_names=int(names), total=len(rows),
+                                                  scope=scope)
                 return Response(
                     content=body_text.encode("utf-8"),
                     media_type={"md": "text/markdown; charset=utf-8",
