@@ -454,6 +454,41 @@ def _identifier_chips(ref: Any) -> str:
     return "".join(parts)
 
 
+def _lineage_hint(number: str) -> str:
+    """This clearance's place in a lineage, right where a reader already is.
+
+    Round 20 audit: the lineage lane existed but could only be reached by typing a K number into /lineage. A capability
+    nobody can find is not a capability - and this one is the substitute for the patent lane that a missing key blocks.
+    """
+    from .paper_abstract import default_radar_dir
+
+    key = str(number or "").strip().upper()
+    if not key:
+        return ""
+    try:
+        import json as _json
+
+        data = _json.loads((Path(default_radar_dir()) / "k510_lineage.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return ""
+    edges = (data or {}).get("edges") or {}
+    parents = edges.get(key) or []
+    children = sum(1 for other, items in edges.items()
+                   if any(str(item.get("parent")) == key for item in items))
+    if not parents and not children:
+        return (f'<p class="small muted">血缘：这份批文没有声称前代，也没有别的批文声称它是前代。'
+                f'<a href="/lineage?q={esc(key)}">在器械血缘里细看</a></p>')
+    bits = []
+    if parents:
+        chain = "、".join(f'<code>{esc(str(item.get("parent")))}</code>' for item in parents[:4])
+        bits.append(f'声称前代 {len(parents)} 个：{chain}')
+    if children:
+        bits.append(f'有 {children} 份批文把它当作前代')
+    return (f'<p class="small muted">血缘：{"；".join(bits)}。'
+            f'<a href="/lineage?q={esc(key)}">看它的链路</a>' 
+            '（申请人对 FDA 的等同性主张，不等于所有权）。</p>')
+
+
 def _clearance_block(number: str, summary: Any, specs: Mapping[str, Any] | None) -> str:
     if summary is None:
         return ""
@@ -488,6 +523,7 @@ def _clearance_block(number: str, summary: Any, specs: Mapping[str, Any] | None)
 <div class="card">
   <h4>{esc(number)} <span class="muted small">· {esc(summary.text_source or '文本')}
   · {n(summary.text_chars)} 字符</span></h4>
+  {_lineage_hint(number)}
   <div class="small muted">章节构成</div>
   <table><thead><tr><th>字符</th><th>章节</th></tr></thead><tbody>{rows}</tbody></table>
   {spec_html}

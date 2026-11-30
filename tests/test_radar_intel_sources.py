@@ -9347,6 +9347,41 @@ def test_the_tunnel_history_says_how_long_a_shared_link_lives(tmp_path, monkeypa
     assert _tunnel_block([]) == ""
 
 
+def test_a_clearance_page_shows_its_place_in_the_lineage(tmp_path, monkeypatch):
+    """Audit 21. The lineage lane existed from round 15 but could only be reached by typing a K number into /lineage. A
+    capability nobody can find is not a capability - and this one is the substitute for the patent lane a key blocks."""
+    import json as _json
+    import re
+
+    from medradar.radar.pages import _lineage_hint
+
+    radar = tmp_path / "radar"
+    radar.mkdir()
+    monkeypatch.setenv("MEDRADAR_RADAR_DIR", str(radar))
+    (radar / "k510_lineage.json").write_text(_json.dumps({
+        "stats": {}, "edges": {
+            "K213440": [{"parent": "K182600", "method": "substantial_equivalence", "confidence": "high"}],
+            "K220001": [{"parent": "K213440", "method": "substantial_equivalence", "confidence": "high"}]}},
+        ensure_ascii=False), encoding="utf-8")
+
+    def text(k):
+        return " ".join(re.sub(r"<[^>]+>", " ", _lineage_hint(k)).split())
+
+    both = text("K213440")
+    assert "声称前代 1 个" in both and "K182600" in both
+    assert "有 1 份批文把它当作前代" in both
+    assert "不等于所有权" in both                    # the claim's nature travels with it
+    assert '/lineage?q=K213440' in _lineage_hint("K213440")   # and the way deeper is one click
+
+    # A filing with no relatives says so, and still offers the page - not an empty line.
+    orphan = text("K999999")
+    assert "没有声称前代" in orphan and "在器械血缘里细看" in orphan
+    assert _lineage_hint("") == ""
+    # A missing lineage file must not break the clearance block.
+    (radar / "k510_lineage.json").unlink()
+    assert _lineage_hint("K213440") == ""
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 
