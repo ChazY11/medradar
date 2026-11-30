@@ -89,4 +89,33 @@ GAP_TEXT: dict[str, str] = {
     "no_data": "这一项没有数据，而且没有记录原因（不该发生）",
 }
 
-__all__ = ["GAP_TEXT"]
+#: Round 71. Of the gap codes above, some are **conclusions** ("we looked; it is empty") and some are **our backlog** ("we
+#: have not looked"). A backlog sentence that leaves the reader with nothing to do is a dead end; this table gives each one a
+#: next step. `{where}` is substituted with the entity being shown (company name, product code, …), URL-quoted.
+GAP_ACTIONS: dict[str, tuple[str, str]] = {
+    "trial_sponsor_not_searched": ("用这个公司名去查试验 →", "/trials?q={where}"),
+    "no_trial_for_this_sponsor": ("换一种写法再查 →", "/trials?q={where}"),
+    "patent_assignee_not_fetched": ("看专利线现在的覆盖与三条补法 →", "/sources"),
+    "patent_bulk_tables_absent": ("看专利线怎么补 →", "/sources"),
+    "patent_source_needs_credential": ("需要什么凭据 →", "/sources"),
+    "patent_lane_blocked_operator": ("需要哪一步运营动作 →", "/sources"),
+    "product_code_not_swept": ("失效索引覆盖到哪里了 →", "/sources"),
+    "no_failure_in_swept_window": ("同品码的总体有多大 →", "/sources"),
+    "no_paper_mentions_this_device": ("用这个词查论文 →", "/answer?q={where}"),
+    "no_papers_for_this_specialty": ("这个领域现在有哪些 →", "/area?name={where}"),
+    "technology_map_unavailable": ("科技地图的覆盖范围 →", "/map"),
+    "company_not_in_technology_map": ("科技地图覆盖了谁 →", "/map"),
+    "lineage_not_built": ("血缘是什么 →", "/lineage"),
+    "paper_index_absent": ("论文索引的状态 →", "/sources"),
+    "corpus_absent": ("语料在哪里 →", "/sources"),
+    "device_index_absent": ("设备库的状态 →", "/sources"),
+    "public_url_absent": ("对外入口的状态 →", "/ops"),
+    "trials_table_absent": ("试验库的状态 →", "/sources"),
+    "specialty_stats_absent": ("领域分布的状态 →", "/sources"),
+    "product_classification_absent": ("产品码分类的状态 →", "/sources"),
+    "no_classified_product_code": ("这个产品码查过吗 →", "/sources"),
+    "radar_health_unavailable": ("雷达源状态 →", "/radar"),
+    "radar_sources_absent": ("雷达源清单 →", "/radar"),
+}
+
+__all__ = ["GAP_ACTIONS", "GAP_TEXT"]

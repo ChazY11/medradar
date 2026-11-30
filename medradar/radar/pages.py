@@ -159,10 +159,24 @@ def n(value: Any) -> str:
         return "—"
 
 
-def gap_note(code: str, *, extra: str = "") -> str:
+def gap_note(code: str, *, extra: str = "", where: str = "") -> str:
+    """A named absence, and - when it is our backlog rather than a finding - a next step.
+
+    Round 71. Audit 26 asked which of these sentences are conclusions and which are our own debt. A debt that leaves the
+    reader with nothing to do is a dead end; `GAP_ACTIONS` gives each one a link, with `{where}` substituted by the entity
+    the page is about (company name, product code, …) so the link lands on an answer rather than on a menu.
+    """
+    from .gaps import GAP_ACTIONS
+
     text = GAP_TEXT.get(code, code)
+    action = ""
+    label_href = GAP_ACTIONS.get(code)
+    if label_href:
+        label, href = label_href
+        target = href.replace("{where}", quote(str(where or ""))) if "{where}" in href else href
+        action = f' <a class="small" href="{esc(target)}">{esc(label)}</a>'
     return (f'<div class="gap"><b>没有数据，原因：</b>{esc(text)} '
-            f'<code>{esc(code)}</code>{extra}</div>')
+            f'<code>{esc(code)}</code>{extra}{action}</div>')
 
 
 def layout(*, title: str, body: str, active: str = "", meta: str = "") -> str:
@@ -2201,7 +2215,8 @@ def device_dossier(timeline: Any, *, query: str, store: Any = None,
         if trial_code == "trial_sponsor_not_searched" and getattr(trials, "searched_names", 0):
             trial_extra = ('<br><span class="muted small">试验库目前是按 '
                            f'{n(getattr(trials, "searched_names"))} 个公司名抓的</span>')
-        trial_html = gap_note(trial_code, extra=trial_extra)
+        trial_html = gap_note(trial_code, extra=trial_extra,
+                              where=str(getattr(trials, "sponsor", "") or getattr(trials, "organization", "") or ""))
 
     if patents and getattr(patents, "patents", 0):
         rows = "".join(
@@ -2214,7 +2229,8 @@ def device_dossier(timeline: Any, *, query: str, store: Any = None,
                        '<table><thead><tr><th>公开日</th><th>公开号</th><th>标题</th></tr></thead>'
                        f'<tbody>{rows}</tbody></table></div>')
     else:
-        patent_html = gap_note(getattr(patents, "gap", "") or "patent_bulk_tables_absent")
+        patent_html = gap_note(getattr(patents, "gap", "") or "patent_bulk_tables_absent",
+                               where=str(getattr(refs[0], "company_name", "") or "") if refs else "")
 
     if papers and getattr(papers, "papers", 0):
         level = "设备名匹配" if getattr(papers, "level", "") == "device" else "公司级匹配（不等于这台设备）"
@@ -2229,7 +2245,8 @@ def device_dossier(timeline: Any, *, query: str, store: Any = None,
                       '<table><thead><tr><th>年份</th><th>编号</th><th>标题</th></tr></thead>'
                       f'<tbody>{rows}</tbody></table></div>')
     else:
-        paper_html = gap_note(getattr(papers, "gap", "") or "no_paper_mentions_this_device")
+        paper_html = gap_note(getattr(papers, "gap", "") or "no_paper_mentions_this_device",
+                              where=str(getattr(refs[0], "brand_name", "") or "") if refs else "")
 
     # How big is the same-product-code shelf? DZE holds 321 devices in the cleared-device census, which
     # is the context a reader wants before treating one registration as the category.
@@ -3278,7 +3295,7 @@ def company_page(*, data: Mapping[str, Any], suggestions: Sequence[str] = ()) ->
                       f'匹配，不是这个法人实体的精确统计。</p>')
     trial_html = (f'<div class="card">{trial_note}<table><thead><tr><th>起始</th><th>NCT</th>'
                   f'<th>标题</th><th>入组</th></tr></thead><tbody>{trial_rows}</tbody></table></div>'
-                  if trial_rows else gap_note(data.get("trial_gap") or "no_trial_for_this_sponsor"))
+                  if trial_rows else gap_note(data.get("trial_gap") or "no_trial_for_this_sponsor", where=str(name)))
 
     paper_rows = "".join(
         f'<tr><td>{esc(str(item.get("year") or "—")[:10])}</td>'
@@ -3292,7 +3309,7 @@ def company_page(*, data: Mapping[str, Any], suggestions: Sequence[str] = ()) ->
                       f'不等于研究这台设备。</p>')
     paper_html = (f'<div class="card">{paper_note}<table><thead><tr><th>年份</th><th>编号</th>'
                   f'<th>标题</th></tr></thead><tbody>{paper_rows}</tbody></table></div>'
-                  if paper_rows else gap_note(data.get("paper_gap") or "no_paper_mentions_this_device"))
+                  if paper_rows else gap_note(data.get("paper_gap") or "no_paper_mentions_this_device", where=str(name)))
 
     patent_rows = "".join(
         f'<tr><td>{esc((item.get("patent_date") or "—")[:10])}</td>'
@@ -3323,7 +3340,7 @@ def company_page(*, data: Mapping[str, Any], suggestions: Sequence[str] = ()) ->
                        f'<th>标题</th></tr></thead><tbody>{patent_rows}</tbody></table></div>')
     else:
         patent_html = ('<div class="card">'
-                       + gap_note(data.get("patent_gap") or "patent_bulk_tables_absent")
+                       + gap_note(data.get("patent_gap") or "patent_bulk_tables_absent", where=str(name))
                        + patent_note + '</div>')
 
     from .watermark import utc_today

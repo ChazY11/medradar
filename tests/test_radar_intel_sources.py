@@ -11207,6 +11207,47 @@ def test_the_export_audit_separates_crashing_from_finding_and_from_nothing_audit
     assert "raise SystemExit(main())" in tail
 
 
+def test_every_backlog_gap_offers_a_next_step():
+    """Round 71, audit 26's first question. Of the gap codes, some are conclusions ("we looked; it is empty") and some are
+    our own backlog ("we have not looked"). A backlog sentence that leaves the reader with nothing to do is a dead end."""
+    import re
+
+    from medradar.radar.gaps import GAP_ACTIONS, GAP_TEXT
+    from medradar.radar.pages import gap_note
+
+    # Codes that are OUR debt: we could do something about them, so the page must offer the next step.
+    backlog = [
+        "trial_sponsor_not_searched", "no_trial_for_this_sponsor", "patent_assignee_not_fetched",
+        "patent_bulk_tables_absent", "patent_source_needs_credential", "patent_lane_blocked_operator",
+        "product_code_not_swept", "paper_index_absent", "corpus_absent", "device_index_absent",
+        "public_url_absent", "trials_table_absent", "specialty_stats_absent",
+        "product_classification_absent", "no_classified_product_code", "radar_health_unavailable",
+        "radar_sources_absent", "technology_map_unavailable", "lineage_not_built",
+    ]
+    missing = [code for code in backlog if code not in GAP_ACTIONS]
+    assert missing == [], f"这些是欠账却没有下一步：{missing}"
+    # Every action must point at a code that exists and a path that exists on this site.
+    known_paths = {"/sources", "/ops", "/map", "/radar", "/lineage", "/trials", "/area", "/answer"}
+    for code, (label, href) in GAP_ACTIONS.items():
+        assert code in GAP_TEXT, code
+        assert label.endswith("→"), code
+        base = href.split("?")[0]
+        assert base in known_paths, f"{code} 指向 {base}"
+
+    # Conclusions are NOT given an action: "we looked and it is empty" has nothing to click.
+    for code in ("no_claimed_predecessor", "section_absent_from_document", "device_has_no_product_code"):
+        assert code not in GAP_ACTIONS, code
+
+    # The rendered note carries the link, with the entity substituted.
+    html = gap_note("trial_sponsor_not_searched", where="Zimmer Biomet")
+    assert 'href="/trials?q=Zimmer%20Biomet"' in html
+    assert "用这个公司名去查试验" in html
+
+    # And a conclusion renders without any link at all.
+    plain = gap_note("no_claimed_predecessor")
+    assert "<a" not in plain
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 

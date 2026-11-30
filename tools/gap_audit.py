@@ -46,6 +46,12 @@ def catalogue() -> dict[str, str]:
     text = (ROOT / "medradar" / "radar" / "gaps.py").read_text(encoding="utf-8")
     start = text.index("GAP_TEXT")
     body = text[start:]
+    # Round 71: the file also holds GAP_ACTIONS, whose labels are UI text ("看专利线怎么补 →"), not claims about a
+    # collection. Reading to the end of the module swept them in and the filter rule fired on a link label (measured:
+    # three findings, all of them button text). The catalogue stops where GAP_ACTIONS begins.
+    cut = body.find("GAP_ACTIONS")
+    if cut > 0:
+        body = body[:cut]
     # Split on top-level entry starts, then collect every quoted piece up to the next entry.
     starts = [(m.start(), m.group(1)) for m in re.finditer(r'^\s*"([a-z0-9_]+)":', body, re.M)]
     entries: dict[str, str] = {}
