@@ -80,7 +80,7 @@ tail -12 $WORK/step_preprints.log
 # The note carries the reason, not only the count.
 # The corpus keeps a record for every refused fetch, now with the title and date the index gave us, so the
 # count of "known by metadata only" is a number the page can state instead of an absence.
-mark "preprints" ok "$(num '"stored": [0-9]+' $WORK/step_preprints.log) 条入库 · 限流拒绝 $(num '"access_restricted": [0-9]+' $WORK/step_preprints.log) 条（正文抓不到，不是没有新论文）· 语料里 $(grep -l rate_limited_block "$OUT"/paper_*.json 2>/dev/null | wc -l | tr -d ' ') 条只有元数据"
+markn "preprints" ok "$(num '"stored": [0-9]+' $WORK/step_preprints.log) 条入库 · 限流拒绝 $(num '"access_restricted": [0-9]+' $WORK/step_preprints.log) 条（正文抓不到，不是没有新论文）" "stored=$(num '"stored": [0-9]+' $WORK/step_preprints.log),restricted=$(num '"access_restricted": [0-9]+' $WORK/step_preprints.log)"
 
 # Patents: Google Patents answers in bursts - 12 companies filled 263 patents at 0.5 req/s, and the
 # next batch thirty minutes later returned 503 to every company (measured 2026-11-25). So the job
@@ -96,7 +96,7 @@ for attempt in 1 2 3; do
   "$PY" "$REL/tools/google_patents.py" --top-companies 6 --pages 2 --skip-covered \
     --stop-after-failures 2 > $WORK/step_patents_$attempt.log 2>&1 || true
   tail -8 $WORK/step_patents_$attempt.log
-  mark "patents:$attempt" ok "rows $(grep -c rows_written $WORK/step_patents_$attempt.log) · 503 $(grep -c TransientHttpError $WORK/step_patents_$attempt.log)"
+markn "patents:$attempt" ok "rows $(grep -c rows_written $WORK/step_patents_$attempt.log) · 503 $(grep -c TransientHttpError $WORK/step_patents_$attempt.log)" "rows=$(grep -c rows_written $WORK/step_patents_$attempt.log),blocked503=$(grep -c TransientHttpError $WORK/step_patents_$attempt.log)"
   [ "$attempt" -lt 3 ] && sleep 600
 done
 
@@ -128,7 +128,7 @@ while IFS="$TAB" read -r spec query; do
   "$PY" "$REL/tools/fulltext.py" --source europepmc --query "$query" --limit 120 --out "$OUT" \
     --reference "${MEDRADAR_REFERENCE_DB}" --specialty "$spec" > "$WORK/step_papers_$spec.log" 2>&1 || true
   tail -6 "$WORK/step_papers_$spec.log"
-  mark "papers:$spec" ok "$(grab '"stored": [0-9]+' "$WORK/step_papers_$spec.log")"
+markn "papers:$spec" ok "$(grab '"stored": [0-9]+' "$WORK/step_papers_$spec.log")" "stored=$(num '"stored": [0-9]+' "$WORK/step_papers_$spec.log")"
 done < "$WORK/paper_picks.txt"
 
 echo "[$(date -Is)] re-index papers"

@@ -131,18 +131,17 @@ python3 <release>/tools/selfcheck.py --quick    # 跳过两个慢的探针
 
 ### 夜间任务的步骤（从脚本里的 mark 调用读出）
 
-1. `preprints`
-2. `specialty stats`
-3. `store probe`
-4. `query audit`
-5. `radar run`
-6. `paper index`
-7. `field links`
-8. `field trends`
-9. `rising terms`
-10. `abstracts`
-11. `code leaders`
-12. `done`
+1. `specialty stats`
+2. `store probe`
+3. `query audit`
+4. `radar run`
+5. `paper index`
+6. `field links`
+7. `field trends`
+8. `rising terms`
+9. `abstracts`
+10. `code leaders`
+11. `done`
 
 ### 每份数据的用途（从 data_inventory 读出）
 

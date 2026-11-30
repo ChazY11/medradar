@@ -10279,7 +10279,42 @@ def test_the_ledger_records_what_each_step_produced_and_the_delta(tmp_path):
         "\n".join(json.dumps({"run": "r3", "step": "papers", "ok": True}) for _ in range(1)) + "\n",
         encoding="utf-8")
     assert nightly.read(tmp_path)["deltas"] == []
+    # An absent ledger must still answer every key: the first version added `deltas` only to the success path, so a caller
+    # reading a machine that had never run got KeyError instead of "nothing ran yet" (found on the server).
+    empty = nightly.read(tmp_path / "never-ran")
+    assert empty["available"] is False
+    for key in ("run", "steps", "failed", "deltas", "total_steps", "truncated"):
+        assert key in empty, key
     assert _night_deltas(nightly.read(tmp_path)) == ""
+
+
+def test_the_coverage_page_shows_what_each_source_last_delivered():
+    """Round 47. /sources described every source and said nothing about whether any of them was still producing. The ledger
+    knows - so the page shows the last run's numbers next to the description."""
+    import re
+
+    from medradar.radar.pages import _source_output_block
+
+    night = {"deltas": [
+        {"step": "preprints", "counts": {"stored": 12, "restricted": 3},
+         "previous": {"stored": 12, "restricted": 3}, "change": {"stored": 0, "restricted": 0}, "compared_with": "r1"},
+        {"step": "papers:europepmc", "counts": {"stored": 45}, "previous": {"stored": 40},
+         "change": {"stored": 5}, "compared_with": "r1"},
+        {"step": "patents:1", "counts": {"rows": 0, "blocked503": 2},
+         "previous": {"rows": 0, "blocked503": 2}, "change": {"rows": 0, "blocked503": 0}, "compared_with": "r1"},
+    ]}
+    text = " ".join(re.sub(r"<[^>]+>", " ", _source_output_block(night)).split())
+    assert "每条数据源最近一次的产出" in text
+    assert "预印本正文抓取" in text and "stored 12 持平" in text
+    assert "论文抓取（europepmc）" in text and "stored 45 +5" in text
+    assert "专利抓取" in text and "blocked503 2 持平" in text     # a blocked lane shows as a flat line, not as health
+    assert "区分不了" in text                                      # flat is not claimed as "stopped"
+    assert "没有出现在这张表里的源" in text                        # absence is explained, not left to inference
+
+    # No counts recorded means no block at all - not a table of zeros.
+    assert _source_output_block({}) == ""
+    assert _source_output_block({"deltas": [{"step": "unknown-step", "counts": {"x": 1},
+                                            "previous": {}, "change": {}, "compared_with": "r1"}]}) == ""
 
 
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):

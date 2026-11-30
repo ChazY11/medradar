@@ -74,7 +74,10 @@ def read(directory: str | os.PathLike[str] | None = None, *, limit_steps: int = 
     try:
         lines = path.read_text(encoding="utf-8").splitlines()
     except OSError:
-        return {"available": False, "run": None, "steps": [], "failed": []}
+        # Every return must carry every key: the first version of round 46's `deltas` was only added to the success path,
+        # so a caller reading a ledger that had never run got KeyError instead of "nothing ran yet" (measured on the server).
+        return {"available": False, "run": None, "steps": [], "failed": [], "deltas": [],
+                "total_steps": 0, "truncated": False}
     rows = []
     for line in lines:
         try:
@@ -82,7 +85,10 @@ def read(directory: str | os.PathLike[str] | None = None, *, limit_steps: int = 
         except ValueError:
             continue          # a half-written line from a killed night is not a reason to 500
     if not rows:
-        return {"available": False, "run": None, "steps": [], "failed": []}
+        # Every return must carry every key: the first version of round 46's `deltas` was only added to the success path,
+        # so a caller reading a ledger that had never run got KeyError instead of "nothing ran yet" (measured on the server).
+        return {"available": False, "run": None, "steps": [], "failed": [], "deltas": [],
+                "total_steps": 0, "truncated": False}
     run_id = rows[-1].get("run")
     start_row: dict[str, Any] = {}
     for row in reversed(rows):

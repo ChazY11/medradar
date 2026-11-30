@@ -2102,7 +2102,60 @@ def device_dossier(timeline: Any, *, query: str, store: Any = None,
     return layout(title=f"{head.brand_name or query} · MedRadar", body=body, active="device")
 
 
+#: Which nightly step produces which source, so the coverage page can show what each lane last delivered instead of only
+#: describing it. Names are the ledger's step names.
+SOURCE_STEPS = {
+    "preprints": "预印本正文抓取",
+    "papers:index": "论文索引",
+    "map": "科技地图",
+    "counts": "全库计数",
+    "failure sweep": "失效记录扫描",
+}
+
+
+def _source_output_block(night: Mapping[str, Any]) -> str:
+    """The last thing each data lane actually produced, and whether it moved.
+
+    Round 47. The coverage page described every source and said nothing about whether any of them was still delivering.
+    The nightly ledger knows - it now records counts per step - so the answer belongs here, next to the description.
+    """
+    rows = night.get("deltas") or []
+    if not rows:
+        return ""
+    keys = {key: label for key, label in SOURCE_STEPS.items()}
+    html_rows = []
+    for row in rows:
+        step = str(row.get("step") or "")
+        label = keys.get(step)
+        if step.startswith("papers:") and not label:
+            label = f"论文抓取（{step.split(':', 1)[1]}）"
+        elif step.startswith("patents:"):
+            label = "专利抓取"
+        if not label:
+            continue
+        parts = []
+        for key, value in row["counts"].items():
+            change = row["change"].get(key)
+            if change == 0:
+                parts.append(f'{esc(str(key))} {n(value)} <span class="muted">持平</span>')
+            elif change is None:
+                parts.append(f"{esc(str(key))} {n(value)}")
+            else:
+                sign = "+" if change > 0 else "\u2212"
+                parts.append(f'{esc(str(key))} {n(value)} <span class="muted">{sign}{n(abs(change))}</span>')
+        html_rows.append(f'<tr><td>{esc(label)}</td><td class="small">{" · ".join(parts)}</td></tr>')
+    if not html_rows:
+        return ""
+    return ('<h2>每条数据源最近一次的产出</h2>'
+            '<table><thead><tr><th>数据源</th><th>最近一次运行</th></tr></thead>'
+            f'<tbody>{"".join(html_rows)}</tbody></table>'
+            '<p class="small muted">数字来自夜间账本，对比的是再上一次运行。'
+            '「持平」说明这一趟跑了但没有新增——可能是源没有新内容，也可能是源不再产出，这一页区分不了。'
+            '没有出现在这张表里的源，说明它今晚没有记下计数（而不是它没有运行）。</p>')
+
+
 def sources_page(*, meta: Mapping[str, Any], coverage: Mapping[str, Any] | None = None,
+                 night: Mapping[str, Any] | None = None,
                  endpoints: Sequence[Mapping[str, Any]] | None = None,
                  inventory: Sequence[Mapping[str, Any]] | None = None,
                  build: Mapping[str, Any] | None = None,
@@ -2319,7 +2372,7 @@ def sources_page(*, meta: Mapping[str, Any], coverage: Mapping[str, Any] | None 
 两者都已注明不可重试，调度器改为最多每 24 小时试一次，而不是每 5 分钟写一条失败。
 </p></div>
 """
-    return layout(title="数据覆盖 · MedRadar", body=body, active="sources")
+    return layout(title="数据覆盖 · MedRadar", body=body + _source_output_block(night or {}), active="sources")
 
 
 def _snapshot_age_line(snapshot_at: str) -> str:
@@ -5282,7 +5335,8 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
                 quiet.note("render@3730", error)
                 both = []
             return sources_page(meta=meta, coverage=data, tunnel=tunnel, endpoints=both,
-                                inventory=stock, build=build_state)
+                                inventory=stock, build=build_state,
+                                night=summary_for_page(getattr(service.paths, "radar", None)))
 
         return HTMLResponse(cached("sources", PAGE_TTL, render))
 
