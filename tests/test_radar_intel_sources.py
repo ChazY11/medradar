@@ -8044,18 +8044,20 @@ def test_the_bodyless_scan_is_cached_once_and_shared(tmp_path):
 
 
 def test_the_patent_lane_reports_its_own_progress_and_refusals():
-    """Round 179: "专利还在补" was a sentence. After the 40-company run it can be numbers - including that the
-    attributed count is deliberately lower than the organization count."""
+    """Round 179: "专利还在补" was a sentence; after the 40-company run it could be numbers - including that the
+    attributed count is deliberately lower than the organization count. Round 2 of the second 200 added the row counts
+    beside it, so the same subset is no longer quoted in two units as if they should agree."""
     from medradar.radar.pages import _patent_lane_block
 
-    lane = {"rows": 394, "organizations": 148, "attributed": 129, "labelers": 12537, "share": 1.03,
+    lane = {"rows": 394, "organizations": 148, "attributed": 129, "applicant_rows": 365,
+            "query_matched_rows": 681, "labelers": 12537, "share": 1.03,
             "attempted": 40, "failed": 3, "refused": False,
             "attempted_at": "2026-11-29T05:37:11+00:00", "available": True}
     line = _patent_lane_block(lane)
-    assert "394 条专利" in line
-    assert "129 个受让人" in line
-    assert "19 个组织只是检索命中" in line          # the honest gap between the two counts
+    assert "394 件专利" in line
+    assert "129" in line and "12,537" in line          # people; the register size it is measured against
     assert "1.0%" in line
+    assert "19 个组织" in line                          # the honest gap between the two counts
     assert "试了 40 家" in line and "3 家被源拒绝" in line
     assert "不是「没有专利」，是没抓到" in line
 
@@ -8063,7 +8065,6 @@ def test_the_patent_lane_reports_its_own_progress_and_refusals():
     assert "整批被源拒绝" in _patent_lane_block(dict(lane, refused=True, failed=40))
     assert _patent_lane_block({}) == ""
     assert _patent_lane_block({"rows": None}) == ""
-
 
 def test_one_fact_one_number_on_the_coverage_page(tmp_path):
     """Audit 18: the page printed 92 (a materialised counter frozen before the patent run) and 129 (a live count)
@@ -8597,6 +8598,30 @@ def test_a_bodyless_record_can_be_downgraded_to_an_abstract_and_says_so(tmp_path
     bare = _bodyless_page({**payload, "rows": [{"identifier": "PMC404", "title": "B", "status": "failed"}]})
     assert "降级为摘要" not in bare
     assert "没有摘要，原因见状态列" in bare
+
+
+def test_the_patent_lane_shows_three_populations_and_names_the_source_as_the_cause():
+    """Round 2 of the second 200: 394 patents / 365 applicant records / 681 search hits are three numbers, and only
+    the middle one is evidence about who filed. The lane has been stuck for months; "还在补" reads like progress,
+    where the cause is a source that refuses this host."""
+    from medradar.radar.pages import _patent_lane_block
+
+    lane = {"rows": 394, "organizations": 166, "attributed": 129, "applicant_rows": 365,
+            "query_matched_rows": 681, "labelers": 12537, "share": 1.03,
+            "attempted": 40, "failed": 3, "attempted_at": "2026-11-29T05:37:11+00:00"}
+    out = _patent_lane_block(lane)
+    assert "394 件专利" in out and "365 条申请人记录" in out and "681 条检索命中" in out
+    # The matched rows are marked as excluded, not merely mentioned.
+    assert "不计入" in out
+    # Units are stated, because 681 rows and 37 organizations are the same subset counted two ways.
+    assert "681 是行数、37 是组织数" in out
+    # Coverage against the register, and the measured cause.
+    assert "1.0%" in out and "12,537" in out
+    assert "503" in out and "PATENT_SOURCES.md" in out and "解析不出来" in out
+    # A refusal is not an absence.
+    assert "不是「没有专利」，是没抓到" in out
+    # No lane data at all renders nothing rather than a row of zeros.
+    assert _patent_lane_block({}) == ""
 
 
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):

@@ -129,7 +129,14 @@ def _patent_lane(reference, state: Mapping[str, Any], labelers: int) -> dict[str
     organizations = _count("SELECT COUNT(DISTINCT organization_norm) FROM bulk_patent_assignee")
     attributed = _count("SELECT COUNT(DISTINCT organization_norm) FROM bulk_patent_assignee"
                         " WHERE COALESCE(assignee_type,'applicant') <> 'query_matched'")
+    # Three populations, kept apart on purpose. `applicant_rows` is the only one that is evidence about who filed;
+    # `query_matched_rows` is what a text search returned and must never be added to it (round 178's rule).
+    applicant_rows = _count("SELECT COUNT(*) FROM bulk_patent_assignee"
+                            " WHERE COALESCE(assignee_type,'applicant') <> 'query_matched'")
+    matched_rows = _count("SELECT COUNT(*) FROM bulk_patent_assignee"
+                          " WHERE assignee_type = 'query_matched'")
     return {"rows": rows, "organizations": organizations, "attributed": attributed,
+            "applicant_rows": applicant_rows, "query_matched_rows": matched_rows,
             "labelers": int(labelers or 0) or None,
             "share": (100.0 * attributed / labelers) if attributed and labelers else None,
             "attempted": int(state.get("attempted") or 0),

@@ -824,28 +824,51 @@ def _inventory_block(rows: Sequence[Mapping[str, Any]]) -> str:
 
 
 def _patent_lane_block(lane: Mapping[str, Any]) -> str:
-    """The patent lane as numbers: what we hold, what the last run managed, how much of the register that is.
+    """The patent lane: three populations, kept apart, and the measured reason it is thin.
 
-    Without this "专利还在补" is a sentence. With it a reader can see the lane grew, how many companies the source
-    refused last time, and that the attributed count is deliberately lower than the organization count.
+    394 patents / 365 applicant records / 681 search hits is not one number, it is three - and only the middle one is
+    evidence about who filed. Round 2 of the second 200: the lane has been stuck for months and the page said "还在补",
+    which reads like work in progress rather than a source that refuses this host. The reason is measured by
+    `tools/patent_sources.py`, so it can be stated as fact instead of explained away.
     """
     if not lane or lane.get("rows") is None:
         return ""
     rows = int(lane.get("rows") or 0)
     attributed = lane.get("attributed")
     organizations = lane.get("organizations")
+    applicant_rows = lane.get("applicant_rows")
+    matched_rows = lane.get("query_matched_rows")
     labelers, share = lane.get("labelers"), lane.get("share")
     attempted, failed = int(lane.get("attempted") or 0), int(lane.get("failed") or 0)
     when = str(lane.get("attempted_at") or "")[:16]
-    bits = [f"<b>专利线：</b>库里 {n(rows)} 条专利，归属到 {n(attributed)} 个受让人"
-            + (f"（另有 {n(int(organizations) - int(attributed))} 个组织只是检索命中，"
-               "申请人字段写的不是它，按口径不计）" if organizations and attributed
-               and int(organizations) > int(attributed) else "")
-            + (f"；注册表有 {n(labelers)} 个 labeler，所以覆盖 {share:.1f}%。" if labelers and share else "。")]
+
+    counts = f"{n(rows)} 件专利"
+    if applicant_rows is not None:
+        counts += f" · <b>{n(applicant_rows)} 条申请人记录</b>"
+    if matched_rows is not None and matched_rows:
+        counts += (f' · <span class="muted">{n(matched_rows)} 条检索命中</span>'
+                   '（文本搜到的，申请人字段写的不是它，<b>不计入</b>）')
+    coverage = (f"；受让人 <b>{n(attributed)}</b> / {n(labelers)} 个 labeler = "
+                f"<b>{share:.1f}%</b>" if labelers and share else "")
+    bits = [f"<b>专利线：</b>{counts}{coverage}。"
+            # Units matter here: 681 is rows, 37 is organizations. The matched subset is the same data counted two
+            # ways, and the earlier wording ("同一件事的两种数法") implied the two numbers should agree.
+            + (f"检索命中那批记录按组织去重是 {n(int(organizations) - int(attributed))} 个组织"
+               f"（{n(matched_rows or 0)} 是行数、{n(int(organizations) - int(attributed))} 是组织数，"
+               "不要相加也不要比较）。" if organizations and attributed
+               and int(organizations) > int(attributed) else "")]
+
     if attempted:
-        refused = "整批被源拒绝" if lane.get("refused") else f"其中 {n(failed)} 家被源拒绝（503）"
+        refused = "整批被源拒绝" if lane.get("refused") else f"其中 {n(failed)} 家被源拒绝"
         bits.append(f"最近一次抓取：{when}，试了 {n(attempted)} 家，{refused}——"
                     "被拒的那几家不是「没有专利」，是没抓到。")
+
+    bits.append("<b>为什么只有这么点：</b>不是产能问题，是源。"
+                "patents.google.com 对本机回 503（它拒绝这个机房）；"
+                "PatentsView 的域名在这里解析不出来，有 key 也不通；"
+                "EPO OPS 的域名可解析、有免费档，但需要 OAuth key，正在申请。"
+                "八个候选源逐个实测的结果记在 docs/radar/PATENT_SOURCES.md，"
+                "工具是 <code>tools/patent_sources.py</code>——换一台机器跑一遍就知道结论变没变。")
     return '<p class="small muted">' + " ".join(bits) + "</p>"
 
 
