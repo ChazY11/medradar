@@ -79,6 +79,14 @@ def _get(url: str, auth: str | None, timeout: float = 180.0) -> tuple[int, bytes
             return response.status, body
     except urllib.error.HTTPError as error:
         return error.code, error.read() or b""
+    except (urllib.error.URLError, OSError, TimeoutError) as error:
+        # Round 70: an unreachable service used to surface as a URLError traceback, so "crashed" and "found a problem" were
+        # the same exit code and the same shape of output. This is a third state and says so.
+        raise CannotSay(f"服务不可达：{type(error).__name__}: {error}") from error
+
+
+class CannotSay(RuntimeError):
+    """The audit could not form a verdict - not a pass, and not a finding."""
 
 
 def _columns_csv(body: bytes) -> tuple[list[str], list[dict[str, str]]]:
@@ -352,6 +360,11 @@ def main() -> int:
     parser.add_argument("--population", nargs="*", default=[],
                         help="direction labels whose page count must equal the scoped export row count")
     args = parser.parse_args()
+    # Round 70: `--kinds not_a_kind` used to die on a KeyError from a dict lookup. A bad argument is the caller's mistake
+    # and must read like one (argparse uses 2), not like a finding.
+    unknown = [kind for kind in (args.kinds or []) if kind not in KINDS]
+    if unknown:
+        parser.error(f"不认识的 kind：{', '.join(unknown)}（可选：{', '.join(sorted(KINDS))}）")
 
     auth = args.auth
     if not auth and args.auth_file:
@@ -405,6 +418,8 @@ def main() -> int:
         print(json.dumps({"total": len(results), "findings": len(findings),
                           "population": population, "population_findings": len(pop_findings),
                           "results": results}, ensure_ascii=False, indent=2))
+        if not results:
+            return 3
         return 1 if (findings or pop_findings) else 0
 
     print(f"  {'kind':<14} {'fmt':<5} {'状态':<9} {'列':>3} {'行':>5}  空列 / 缺必需列")
@@ -416,6 +431,10 @@ def main() -> int:
             detail += ("; " if detail else "") + "身份列整列为空: " + ", ".join(row["blank_identity"])
         print(f"  {row['kind']:<14} {row['format']:<5} {row['verdict']:<9} "
               f"{row['columns']:>3} {row['rows']:>5}  {detail}")
+    if not results:
+        # Nothing audited is not a pass. A checker that reports "0 份导出，0 份问题" is the shape this project keeps finding.
+        print("  说不了：没有任何导出被取到，这一趟什么也没审")
+        return 3
     print(f"  {len(results)} 份导出，{len(findings)} 份身份列整列为空")
     if findings:
         print("  整列为空通常意味着字段改名了而导出没跟上——这类错误不会让页面报错，只会让下游拿到空值。")
@@ -428,4 +447,8 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    try:
+        raise SystemExit(main())
+    except CannotSay as problem:
+        print(f"  说不了：{problem}")
+        raise SystemExit(3)

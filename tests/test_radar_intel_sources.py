@@ -11184,6 +11184,29 @@ def test_a_brand_miss_is_not_reported_as_no_failures(tmp_path):
         store.close()
 
 
+def test_the_export_audit_separates_crashing_from_finding_and_from_nothing_audited():
+    """Audit 26. Measured on the server: `--kinds not_a_kind` died with a KeyError traceback, an unreachable service with a
+    URLError traceback, and both exited 1 - the same code as a real finding. A checker that cannot tell "broken" from
+    "found a problem" is not a checker. And "0 份导出，0 份问题" reads like a pass, which is the shape this product keeps
+    being bitten by."""
+    import re
+    from pathlib import Path as _Path
+
+    source = (_Path(__file__).resolve().parents[1] / "tools" / "export_audit.py").read_text(encoding="utf-8")
+
+    assert "class CannotSay" in source
+    assert "服务不可达" in source
+    # Bad argument: argparse's own exit code, with the valid choices named.
+    assert "不认识的 kind" in source and "parser.error" in source
+    # Nothing audited is not a pass.
+    assert "说不了：没有任何导出被取到" in source
+    assert "这一趟什么也没审" in source
+    # The entry point maps cannot-say to 3 and keeps 1 for findings.
+    tail = source[source.index('if __name__ == "__main__":'):]
+    assert "except CannotSay" in tail and "SystemExit(3)" in tail
+    assert "raise SystemExit(main())" in tail
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 
