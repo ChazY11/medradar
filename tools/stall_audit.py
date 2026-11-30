@@ -1,0 +1,110 @@
+"""Does any data lane report ok while producing nothing, night after night?
+
+Why this is a check and not a page
+----------------------------------
+Round 48 put a 「连续 N 晚无新增」 marker on /sources. A marker only works if somebody looks at the page, and the failure it
+describes - a source that answers 200 with an empty result - is exactly the kind that goes unnoticed. This turns it into a
+verdict the self-check can print.
+
+Two things it refuses to do
+---------------------------
+1. **Count a night that did not run as a stall.** A holiday, a killed run or an interrupted night is not a source that
+   stopped; treating them as equal would make the check cry wolf after every break and then be ignored.
+2. **Call an unmeasured step stalled.** A step with no recorded counts is reported as unmeasured, never as flat, because
+   "did not measure" and "produced nothing" are different facts (the same distinction as `-1` vs `0` in the store probe).
+
+Usage:  python tools/stall_audit.py [--dir /srv/medradar/data/radar] [--nights 3] [--json]
+Exit 0 = nothing stalled, 1 = at least one stalled lane, 2 = cannot say (no ledger / no completed run).
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from pathlib import Path
+from typing import Any
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+DEFAULT_DIR = Path("/srv/medradar/data/radar")
+
+
+def audit(directory: str | Path | None = None, *, nights: int = 3) -> dict[str, Any]:
+    from medradar.radar.nightly import read
+
+    data = read(directory or DEFAULT_DIR)
+    if not data.get("available"):
+        return {"verdict": "unknown", "reason": "没有夜间账本，无法判断", "stalled": [], "unmeasured": [],
+                "streaks": []}
+    if data.get("interrupted"):
+        # The latest run never reached `done`. Counting its flat steps as a stall would blame the sources for a killed job.
+        return {"verdict": "unknown", "reason": "最近一次夜间任务没有跑完（没有 done 步骤），这一晚不算停顿",
+                "stalled": [], "unmeasured": [], "streaks": []}
+    deltas = data.get("deltas") or []
+    if not deltas:
+        return {"verdict": "unknown", "reason": "这一次运行没有记下任何计数（步骤还是只打勾），无法判断",
+                "stalled": [], "unmeasured": [], "streaks": []}
+    stalled = []
+    streaks = []
+    for row in deltas:
+        step = str(row.get("step") or "")
+        streak = int(row.get("streak") or 0)
+        counts = row.get("counts") or {}
+        streaks.append({"step": step, "streak": streak, "counts": counts})
+        if streak >= nights:
+            stalled.append({"step": step, "streak": streak, "counts": counts})
+    # Steps that ran but recorded no counts at all are named separately: not measured is not the same as flat.
+    measured = {row["step"] for row in streaks}
+    # Bookkeeping rows (`done`, `_start`, `skipped`) are not data lanes: listing them as "unmeasured" would bury the real
+    # ones under noise and make the sentence untrue.
+    bookkeeping = {"done", "_start", "skipped", "start"}
+    unmeasured = sorted({str(row.get("step")) for row in (data.get("steps") or [])
+                         if str(row.get("step")) not in measured
+                         and str(row.get("step")) not in bookkeeping})
+    stalled.sort(key=lambda item: (-item["streak"], item["step"]))
+    return {
+        "verdict": "stalled" if stalled else "ok",
+        "reason": (f"{len(stalled)} 条在连续 {nights} 晚以上没有新增" if stalled
+                   else f"没有连续 {nights} 晚无新增的管道"),
+        "stalled": stalled,
+        "unmeasured": unmeasured,
+        "streaks": streaks,
+        "run": data.get("run"),
+        "nights": nights,
+    }
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--dir", default=str(DEFAULT_DIR))
+    parser.add_argument("--nights", type=int, default=3)
+    parser.add_argument("--json", action="store_true")
+    args = parser.parse_args(argv)
+
+    result = audit(args.dir, nights=args.nights)
+    if args.json:
+        print(json.dumps(result, ensure_ascii=False, indent=2))
+        return {"ok": 0, "stalled": 1, "unknown": 2}[result["verdict"]]
+
+    if result["verdict"] == "unknown":
+        print(f"  说不了：{result['reason']}")
+        return 2
+    if result["verdict"] == "ok":
+        print(f"  {result['reason']}（对比的是上一次运行；判据：最近 {result['nights']} 次运行计数完全相同）")
+        if result["unmeasured"]:
+            print(f"  另有 {len(result['unmeasured'])} 个步骤这一轮没有记计数"
+                  f"（{', '.join(result['unmeasured'][:4])}）——没测量不等于没产出")
+        return 0
+    for row in result["stalled"]:
+        counts = " · ".join(f"{key} {value}" for key, value in row["counts"].items())
+        print(f"  {row['step']}: 连续 {row['streak']} 晚无新增（{counts}）")
+    print("  这些步骤报告了成功，但数量一直没有变化。可能是源没有新内容，也可能是源已经停了——"
+          "判据只是「最近 N 次运行的计数完全相同」，不区分这两种原因。")
+    if result["unmeasured"]:
+        print(f"  另有 {len(result['unmeasured'])} 个步骤没有记计数，未计入判断。")
+    return 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

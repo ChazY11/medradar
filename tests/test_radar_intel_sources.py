@@ -10358,6 +10358,56 @@ def test_a_stalled_lane_is_named_with_the_rule_that_caught_it(tmp_path):
     assert "晚无新增" not in quiet
 
 
+def test_the_stall_check_refuses_to_cry_wolf(tmp_path):
+    """Round 49. A page marker only works if somebody looks. This turns 「连续 N 晚无新增」 into a self-check verdict - and it
+    refuses two things: counting a night that did not run as a stall, and calling an unmeasured step flat."""
+    import json
+    import sys
+    from pathlib import Path as _Path
+
+    root = _Path(__file__).resolve().parents[1]
+    sys.path.insert(0, str(root / "tools"))
+    import stall_audit
+
+    def ledger(rows):
+        for row in rows:
+            pass
+        (_Path(tmp_path) / "nightly.jsonl").write_text(
+            "\n".join(json.dumps(row, ensure_ascii=False) for row in rows) + "\n", encoding="utf-8")
+
+    flat = [{"run": run, "step": "preprints", "ok": True, "counts": {"stored": 12}}
+            for run in ("r1", "r2", "r3", "r4")]
+    ledger(flat + [{"run": "r4", "step": "done", "ok": True}])
+    result = stall_audit.audit(tmp_path)
+    assert result["verdict"] == "stalled"
+    assert result["stalled"][0]["streak"] == 4
+
+    # A night that never reached `done` is not evidence about the sources: a killed job must not look like a dead lane.
+    ledger(flat[:-1])
+    unfinished = stall_audit.audit(tmp_path)
+    assert unfinished["verdict"] == "unknown"
+    assert "没有跑完" in unfinished["reason"]
+
+    # No counts at all: the steps only ticked, so nothing can be said about whether they produced anything.
+    ledger([{"run": "r1", "step": "preprints", "ok": True},
+            {"run": "r1", "step": "done", "ok": True}])
+    unticked = stall_audit.audit(tmp_path)
+    assert unticked["verdict"] == "unknown"
+    assert "没有记下任何计数" in unticked["reason"]
+
+    # A lane that moves is not flagged, and bookkeeping rows are not reported as unmeasured lanes.
+    ledger([{"run": "r1", "step": "preprints", "ok": True, "counts": {"stored": 10}},
+            {"run": "r2", "step": "preprints", "ok": True, "counts": {"stored": 12}},
+            {"run": "r3", "step": "preprints", "ok": True, "counts": {"stored": 15}},
+            {"run": "r3", "step": "done", "ok": True}])
+    moving = stall_audit.audit(tmp_path)
+    assert moving["verdict"] == "ok"
+    assert moving["unmeasured"] == []
+
+    # And an absent ledger is "cannot say", not "all fine".
+    assert stall_audit.audit(tmp_path / "never-ran")["verdict"] == "unknown"
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 

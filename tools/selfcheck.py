@@ -69,6 +69,10 @@ CHECKS: tuple[tuple[str, list[str], str, bool], ...] = (
      "有导出的身份列整列为空（字段改名而导出没跟上）", True),
     # Static, fast, and about a shape rather than an instance: a gap code that is not in the catalogue prints as a raw
     # identifier, and a code named "we have not done this" whose sentence does not say so reads as a fact about the data.
+    # Round 49: a lane that answers ok while producing nothing is the failure the nightly ledger exists to expose, and a
+    # page marker only works if somebody looks. This makes it a verdict. It refuses to count a night that did not run.
+    ("stall audit", [str(ROOT / "tools" / "stall_audit.py")],
+     "有管道连续 3 晚报告成功但数量没变——可能是源没有新内容，也可能是源停了", False),
     ("gap audit", [str(ROOT / "tools" / "gap_audit.py")],
      "有缺口码未登记，或「我们还没做」没说清是谁的事", False),
 )
@@ -87,6 +91,12 @@ def _run(argv: list[str], *, timeout: float) -> dict[str, Any]:
                 "seconds": time.time() - started}
     output = (finished.stdout or "") + (finished.stderr or "")
     tail = [line.strip() for line in output.splitlines() if line.strip()]
+    # Exit 2 means "cannot say", which is a third state: not a pass (that would claim knowledge it does not have) and not
+    # a failure (nothing was proven wrong). Round 49's stall check uses it for a night that never ran, or a ledger whose
+    # steps still only tick - the same distinction as `-1` vs `0` in the store probe.
+    if finished.returncode == 2:
+        return {"status": "unknown", "code": 2,
+                "detail": (tail[-1][:160] if tail else "说不了"), "seconds": time.time() - started}
     return {"status": "pass" if finished.returncode == 0 else "fail",
             "code": finished.returncode,
             "detail": tail[-1][:160] if tail else "",
@@ -94,7 +104,8 @@ def _run(argv: list[str], *, timeout: float) -> dict[str, Any]:
 
 
 #: Checks that only mean something on the host itself, with the reason to print elsewhere.
-HOST_ONLY = {"deploy stamp": "工作机上没有部署戳记",
+HOST_ONLY = {"stall audit": "工作机上没有夜间账本",
+             "deploy stamp": "工作机上没有部署戳记",
              "export audit": "工作机上没有在跑的服务，也没有本机凭据文件",
              "population match": "工作机上没有在跑的服务，也没有本机凭据文件"}
 
@@ -128,18 +139,21 @@ def main() -> int:
     rows = run_all(quick=args.quick)
     failed = [row for row in rows if row["status"] == "fail"]
     skipped = [row for row in rows if row["status"] == "skip"]
+    unknown = [row for row in rows if row["status"] == "unknown"]
 
     if args.json:
         print(json.dumps({"total": len(rows), "failed": len(failed), "skipped": len(skipped),
-                          "rows": rows}, ensure_ascii=False, indent=2))
+                          "unknown": len(unknown), "rows": rows}, ensure_ascii=False, indent=2))
         return 1 if failed else 0
 
     for row in rows:
-        mark = {"pass": "ok  ", "fail": "FAIL", "skip": "skip"}[row["status"]]
+        mark = {"pass": "ok  ", "fail": "FAIL", "skip": "skip", "unknown": "?   "}[row["status"]]
         print(f"  [{mark}] {row['name']:<14} {row['seconds']:>5.1f}s  {row['detail']}")
         if row["status"] == "fail":
             print(f"          → {row['meaning']}")
-    print(f"  {len(rows)} 项检查，{len(failed)} 项失败，{len(skipped)} 项跳过")
+        elif row["status"] == "unknown":
+            print("          → 说不了，不是过了：这一项现在没有足够的信息给结论")
+    print(f"  {len(rows)} 项检查，{len(failed)} 项失败，{len(skipped)} 项跳过，{len(unknown)} 项说不了")
     if failed:
         print("  失败的那几行上面写了它意味着什么：不要把它们当成噪音。")
     return 1 if failed else 0
