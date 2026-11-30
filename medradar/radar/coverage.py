@@ -112,6 +112,12 @@ def _map_companies(service: Any) -> tuple[int, list[str]]:
         return 0, []
 
 
+#: The goal's targets for the patent lane, and the per-query cap the fetcher currently uses.
+TARGET_APPLICANT_ROWS = 3000
+TARGET_ASSIGNEES = 500
+PER_QUERY_CAP = 40
+
+
 def _patent_lane(reference, state: Mapping[str, Any], labelers: int) -> dict[str, Any]:
     """How the patent lane is doing, as numbers: what we hold, what the last run managed, what is left.
 
@@ -135,6 +141,21 @@ def _patent_lane(reference, state: Mapping[str, Any], labelers: int) -> dict[str
                             " WHERE COALESCE(assignee_type,'applicant') <> 'query_matched'")
     matched_rows = _count("SELECT COUNT(*) FROM bulk_patent_assignee"
                           " WHERE assignee_type = 'query_matched'")
+    # Round 51: the arithmetic behind the target, so the page can say what closing the gap would take instead of quoting a
+    # number nobody can act on. Measured 2026-11-30: 365 applicant records over 129 organizations = 2.83 each, and 8
+    # organizations already sit exactly on a per-query cap of 40 - which means they hold more than we fetched.
+    gap: dict[str, Any] = {}
+    try:
+        need_records = max(TARGET_APPLICANT_ROWS - int(applicant_rows or 0), 0)
+        need_orgs = max(TARGET_ASSIGNEES - int(attributed or 0), 0)
+        per_org = round(int(applicant_rows or 0) / int(attributed), 2) if attributed else 0.0
+        cap_hits = _count("SELECT COUNT(*) FROM (SELECT organization_norm, COUNT(*) c"
+                          " FROM bulk_patent_assignee GROUP BY 1 HAVING c = "
+                          f"{int(PER_QUERY_CAP)})")
+        gap = {"need_records": need_records, "need_orgs": need_orgs, "per_org": per_org,
+               "capped_orgs": cap_hits, "cap": int(PER_QUERY_CAP)}
+    except (TypeError, ValueError):
+        gap = {}
     # Per-company refusals: which names, when, with what answer. "2 家被拒" without names is a number a reader cannot
     # act on - and repeating the same two names every night is a fact worth seeing.
     try:
@@ -145,7 +166,7 @@ def _patent_lane(reference, state: Mapping[str, Any], labelers: int) -> dict[str
     except Exception:  # noqa: BLE001 - the lane renders without them
         failures, counts = [], {}
     return {"rows": rows, "organizations": organizations, "attributed": attributed,
-            "applicant_rows": applicant_rows, "query_matched_rows": matched_rows,
+            "applicant_rows": applicant_rows, "query_matched_rows": matched_rows, "gap": gap,
             "last_failures": failures, "failure_counts": counts,
             "labelers": int(labelers or 0) or None,
             "share": (100.0 * attributed / labelers) if attributed and labelers else None,

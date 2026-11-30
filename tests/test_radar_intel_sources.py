@@ -10419,6 +10419,38 @@ def test_the_stall_check_refuses_to_cry_wolf(tmp_path):
     assert bad_args.returncode == 2 and bad_args.returncode != empty.returncode
 
 
+def test_the_patent_block_turns_the_target_into_arithmetic():
+    """Round 51, audit 24's third question. 「3,000 条 / 500 个受让人」 is a target nobody can act on. The block now says what
+    closing it would take, using the applicant population only - search hits never enter the arithmetic."""
+    import re
+
+    from medradar.radar.coverage import PER_QUERY_CAP, TARGET_APPLICANT_ROWS, TARGET_ASSIGNEES
+    from medradar.radar.pages import _patent_lane_block
+
+    assert (TARGET_APPLICANT_ROWS, TARGET_ASSIGNEES, PER_QUERY_CAP) == (3000, 500, 40)
+
+    lane = {"rows": 394, "organizations": 148, "attributed": 129, "applicant_rows": 365,
+            "query_matched_rows": 606, "labelers": 885, "share": 14.6, "attempted": 40, "failed": 3,
+            "gap": {"need_records": 2635, "need_orgs": 371, "per_org": 2.83,
+                    "capped_orgs": 8, "cap": 40}}
+    text = " ".join(re.sub(r"<[^>]+>", " ", _patent_lane_block(lane)).split())
+
+    assert "还差 2,635 条申请人记录、371 个受让人" in text
+    assert "每家 2.83 条" in text
+    assert "931" in text                       # 2635 / 2.83
+    assert "取大的那个才是真的门槛" in text     # the two routes disagree, and the answer says so
+    assert "8 家已经撞到单次检索的 40 条上限" in text
+    assert "提高这个上限比找新公司便宜" in text  # the cheaper route, named
+
+    # The search-hit population is still excluded where it matters: 606 never appears as applicant records.
+    assert "606 条检索命中" in text and "不计入" in text
+
+    # No gap data means no claim - not a zero-filled sentence.
+    without = dict(lane)
+    without.pop("gap")
+    assert "离目标还差多少" not in " ".join(re.sub(r"<[^>]+>", " ", _patent_lane_block(without)).split())
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 

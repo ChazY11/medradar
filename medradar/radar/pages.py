@@ -1592,6 +1592,27 @@ def _patent_lane_block(lane: Mapping[str, Any]) -> str:
         bits.append(f"<b>被拒的是哪几家：</b>{named}{more}{repeat}——"
                     "同一批名字反复失败，说明是源的问题，不是名字写错了。")
 
+    # Round 51, acting on audit 24's third question: a target nobody can act on is not a target. These are the numbers
+    # behind it - measured from the tables, with the search-hit population kept out of the arithmetic. Measured
+    # 2026-11-30: applicant 365 records across 129 organizations (2.83 each), query_matched 606 records across 27.
+    try:
+        gap = lane.get("gap") or {}
+        need_records = int(gap.get("need_records") or 0)
+        need_orgs = int(gap.get("need_orgs") or 0)
+        per_org = float(gap.get("per_org") or 0)
+        capped = int(gap.get("capped_orgs") or 0)
+        cap = int(gap.get("cap") or 0)
+        if need_records > 0 and per_org > 0:
+            bits.append(
+                f"<b>离目标还差多少：</b>还差 {n(need_records)} 条申请人记录、{n(need_orgs)} 个受让人。"
+                f"按现在的密度（每家 {per_org:.2f} 条），补齐记录要再检索约 "
+                f"<b>{n(int(need_records / per_org))}</b> 家，补齐受让人要再检索约 "
+                f"<b>{n(need_orgs)}</b> 家——两个数不一样，取大的那个才是真的门槛。"
+                + (f" 另有 {n(capped)} 家已经撞到单次检索的 {n(cap)} 条上限，"
+                   "它们身上还有没抓到的东西——提高这个上限比找新公司便宜。" if capped and cap else ""))
+    except (TypeError, ValueError):
+        pass
+
     # Round 31, acting on audit 22's first question: the block said "还在补" for months, which reads as work in progress.
     # It is not - it is blocked, and the unblocking is one operator action. Saying so is the honest presentation, and it
     # comes before the explanation, because a reader deciding what to do needs the ask first.
