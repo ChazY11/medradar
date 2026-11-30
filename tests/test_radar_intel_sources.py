@@ -8643,7 +8643,10 @@ def test_the_patent_lane_shows_three_populations_and_names_the_source_as_the_cau
     assert "681 是行数、37 是组织数" in out
     # Coverage against the register, and the measured cause.
     assert "1.0%" in out and "12,537" in out
-    assert "503" in out and "PATENT_SOURCES.md" in out and "解析不出来" in out
+    # Round 52: the 503 was true when measured on 11-29 and was not permanent - the block now reports the re-measurement
+    # instead of a stale verdict, and points at the document that records both.
+    assert "PATENT_SOURCES.md" in out and "解析不出来" in out
+    assert "2026-11-30 复测" in out
     # A refusal is not an absence.
     assert "不是「没有专利」，是没抓到" in out
     # No lane data at all renders nothing rather than a row of zeros.
@@ -9767,7 +9770,9 @@ def test_the_patent_block_says_blocked_and_names_the_way_out():
     assert "patents.google.com" in text
     assert "离线专利数据" in text
     # And the sentence that stops the number being read as slow progress.
-    assert "不是进度慢，是源头没开" in text
+    # Round 52 re-measured the source: Google Patents answered, so the card no longer says the number cannot move.
+    assert "抓得浅" in text and "今晚生效" in text
+    assert "不是源头没开" not in text
     # The three populations stay apart - the search-hit subset must never fold into the applicant count.
     assert "606 条检索命中" in text and "不计入" in text
     assert _patent_lane_block({}) == ""
@@ -10432,7 +10437,7 @@ def test_the_patent_block_turns_the_target_into_arithmetic():
     lane = {"rows": 394, "organizations": 148, "attributed": 129, "applicant_rows": 365,
             "query_matched_rows": 606, "labelers": 885, "share": 14.6, "attempted": 40, "failed": 3,
             "gap": {"need_records": 2635, "need_orgs": 371, "per_org": 2.83,
-                    "capped_orgs": 8, "cap": 40}}
+                    "capped_orgs": 8, "cap": 40, "deep_records": 174, "deep_seconds": 35}}
     text = " ".join(re.sub(r"<[^>]+>", " ", _patent_lane_block(lane)).split())
 
     assert "还差 2,635 条申请人记录、371 个受让人" in text
@@ -10440,7 +10445,15 @@ def test_the_patent_block_turns_the_target_into_arithmetic():
     assert "931" in text                       # 2635 / 2.83
     assert "取大的那个才是真的门槛" in text     # the two routes disagree, and the answer says so
     assert "8 家已经撞到单次检索的 40 条上限" in text
-    assert "提高这个上限比找新公司便宜" in text  # the cheaper route, named
+    assert "提高这个上限比找新公司便宜" not in text   # round 52 replaced the guess with a measurement
+
+    # Round 52: measured on a copy of the live index - 4 pages = 40 rows, 18 pages = 174 rows, 35 s for one company.
+    # Depth is the cheaper route, and the block now says so with its own numbers.
+    assert "深挖约 16 家" in text
+    assert "174 条、约 35 秒一家" in text
+    # And the 503 claim is gone: re-measured, the source answered.
+    assert "回 503" not in text
+    assert "不是源全封了，是我们抓得浅" in text
 
     # The search-hit population is still excluded where it matters: 606 never appears as applicant records.
     assert "606 条检索命中" in text and "不计入" in text

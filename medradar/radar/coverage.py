@@ -116,6 +116,9 @@ def _map_companies(service: Any) -> tuple[int, list[str]]:
 TARGET_APPLICANT_ROWS = 3000
 TARGET_ASSIGNEES = 500
 PER_QUERY_CAP = 40
+#: What a deeper crawl of one company yields, and what it costs. Measured, not estimated.
+DEEP_CRAWL_RECORDS = 174
+DEEP_CRAWL_SECONDS = 35
 
 
 def _patent_lane(reference, state: Mapping[str, Any], labelers: int) -> dict[str, Any]:
@@ -153,7 +156,11 @@ def _patent_lane(reference, state: Mapping[str, Any], labelers: int) -> dict[str
                           " FROM bulk_patent_assignee GROUP BY 1 HAVING c = "
                           f"{int(PER_QUERY_CAP)})")
         gap = {"need_records": need_records, "need_orgs": need_orgs, "per_org": per_org,
-               "capped_orgs": cap_hits, "cap": int(PER_QUERY_CAP)}
+               "capped_orgs": cap_hits, "cap": int(PER_QUERY_CAP),
+               # Measured 2026-11-30 on a copy of the live database, one company, Google Patents: 4 pages -> 40 rows,
+               # 18 pages -> 174 rows (the source reported 175), 35 seconds. Depth is the cheaper route to the target,
+               # so the page offers it with its own numbers instead of only asking for more companies.
+               "deep_records": DEEP_CRAWL_RECORDS, "deep_seconds": DEEP_CRAWL_SECONDS}
     except (TypeError, ValueError):
         gap = {}
     # Per-company refusals: which names, when, with what answer. "2 家被拒" without names is a number a reader cannot

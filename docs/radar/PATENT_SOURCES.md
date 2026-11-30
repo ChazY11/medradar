@@ -17,13 +17,16 @@
 2. **换一台能访问 patents.google.com 的机器**跑一次抓取，把结果库带回：被拒的是这个机房的出口，不是代码。
 3. **一份离线专利数据**（USPTO bulk 或任何带申请人字段的导出）：导入脚本已经能读，缺的只是数据本身。
 
+**2026-11-30 复测推翻了其中一条**：Google Patents 这次正常响应（单家 18 页拿到 174 条、35 秒），
+所以"这个数字不会变"现在不准确——深度可以自己加，缺的是抓取页数，不是许可。剩下的路径（EPO key、离线数据）仍然需要人。
+
 在任一条走通之前，页面上的数字不会变；`/sources` 的专利块现在把这件事写成「卡住了，需要你做一件事」，而不是「还在补」。
 
 ## 实测表
 
 | 源 | 判定 | 需要 | 依据 |
 | --- | --- | --- | --- |
-| Google Patents (`xhr/query`) | **blocked** | — | HTTP 503 + Google "Sorry" 页：它拒绝这台机房 |
+| Google Patents (`xhr/query`) | **可用但需节流**（2026-11-30 复测） | 无凭据 | 11-29 曾 HTTP 503（机房被拒）；11-30 复测正常：单家 18 页 → 174 条 / 35 秒，限速按 0.5 rps。之前的 "blocked" 结论按当时的测量成立，但**不是永久状态** |
 | PatentsView（`search.patentsview.org`） | **no-dns** | key **且**能解析 | NXDOMAIN：本机 resolver、1.1.1.1、8.8.8.8、DoH 一致 |
 | PatentsView legacy（`api.patentsview.org`） | **no-results** | — | 200 但返回官网 Angular 页（2025 年 5 月已退役） |
 | EPO OPS（`ops.epo.org`） | **needs-key** | OAuth key | 403 Fair Use；**域名可解析（34.120.53.27）** |

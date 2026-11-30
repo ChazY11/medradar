@@ -1603,13 +1603,23 @@ def _patent_lane_block(lane: Mapping[str, Any]) -> str:
         capped = int(gap.get("capped_orgs") or 0)
         cap = int(gap.get("cap") or 0)
         if need_records > 0 and per_org > 0:
+            deep = int(gap.get("deep_records") or 0)
+            deep_seconds = int(gap.get("deep_seconds") or 0)
+            deep_route = ""
+            if deep and need_records:
+                # Measured 2026-11-30 on a database copy: 4 pages = 40 rows, 18 pages = 174 rows for one company, 35 s.
+                # So the cheapest route is depth, not breadth - and the page should say which is cheaper.
+                deep_route = (f" 另一条路是深挖已有的公司：实测把单家翻到 18 页可得 {n(deep)} 条、约 "
+                              f"{n(deep_seconds)} 秒一家，那么补齐记录只需深挖约 "
+                              f"<b>{n(int(need_records / deep) + 1)}</b> 家——比再找 {n(int(need_records / per_org))} 家便宜得多。")
             bits.append(
                 f"<b>离目标还差多少：</b>还差 {n(need_records)} 条申请人记录、{n(need_orgs)} 个受让人。"
                 f"按现在的密度（每家 {per_org:.2f} 条），补齐记录要再检索约 "
                 f"<b>{n(int(need_records / per_org))}</b> 家，补齐受让人要再检索约 "
                 f"<b>{n(need_orgs)}</b> 家——两个数不一样，取大的那个才是真的门槛。"
+                + deep_route
                 + (f" 另有 {n(capped)} 家已经撞到单次检索的 {n(cap)} 条上限，"
-                   "它们身上还有没抓到的东西——提高这个上限比找新公司便宜。" if capped and cap else ""))
+                   "它们身上还有没抓到的东西。" if capped and cap else ""))
     except (TypeError, ValueError):
         pass
 
@@ -1629,13 +1639,17 @@ def _patent_lane_block(lane: Mapping[str, Any]) -> str:
            '<li><b>一份离线专利数据</b>（USPTO bulk 或任何有申请人字段的导出）——'
            '导入脚本已经能读，缺的只是数据本身。</li>'
            '</ol>'
-           '<p class="small muted">在任一条走通之前，这个数字不会变；'
-           '「365」不是进度慢，是源头没开。</p></div>')
-    bits.append("<b>为什么只有这么点：</b>不是产能问题，是源。"
-                "patents.google.com 对本机回 503（它拒绝这个机房）；"
-                "PatentsView 的域名在这里解析不出来，有 key 也不通；"
-                "EPO OPS 的域名可解析、有免费档，但需要 OAuth key，正在申请。"
-                "八个候选源逐个实测的结果记在 docs/radar/PATENT_SOURCES.md，"
+           '<p class="small muted">上面两条要人来做。但 2026-11-30 的复测发现还有第三条、而且不用等人：'
+           'patents.google.com 这次能通了，单家翻到 18 页拿到 174 条（35 秒）——把夜间任务的页数加深就能涨，'
+           '代码已经改过并会在今晚生效。「365」之前不是进度慢，是抓得浅。</p></div>')
+    # Round 52 correction: this paragraph used to say patents.google.com answers 503 to this host. Measured again on
+    # 2026-11-30 it answered normally - 174 rows for one company in 35 seconds - so the sentence is now wrong and would
+    # have kept sending people to work around a block that is not there. What is actually small is the crawl depth.
+    bits.append("<b>为什么只有这么点：</b>不是源全封了，是我们抓得浅。"
+                "2026-11-30 复测：patents.google.com 这次正常响应，单家翻到 18 页拿到 174 条、35 秒；"
+                "而夜间任务过去只翻 2 页（约 20 条/家），所以库里的数字小。"
+                "PatentsView 的域名仍在这里解析不出来；EPO OPS 可解析、有免费档，仍缺 OAuth key——"
+                "它才是长期可持续的源。八个候选源逐个实测的结果记在 docs/radar/PATENT_SOURCES.md，"
                 "工具是 <code>tools/patent_sources.py</code>——换一台机器跑一遍就知道结论变没变。")
     return ask + '<p class="small muted">' + " ".join(bits) + "</p>"
 
