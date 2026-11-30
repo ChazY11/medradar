@@ -8624,6 +8624,42 @@ def test_the_patent_lane_shows_three_populations_and_names_the_source_as_the_cau
     assert _patent_lane_block({}) == ""
 
 
+def test_the_access_paths_tell_needs_console_from_needs_token():
+    """Round 3 of the second 200: "we need a stable address" was one vague ask covering four different ones. The tool
+    separates a console click, a free token, a domain purchase - and says which need is already met."""
+    import importlib.util as _ilu
+    from pathlib import Path as _Path
+
+    root = _Path(__file__).resolve().parents[1]
+    spec = _ilu.spec_from_file_location("access_paths", str(root / "tools" / "access_paths.py"))
+    module = _ilu.module_from_spec(spec)
+    assert spec.loader is not None
+    spec.loader.exec_module(module)
+
+    bare = {"input_policy": "ACCEPT", "chain_accepts": 0, "chain_rejects_22": 526,
+            "public_listeners": ["0.0.0.0:22"], "has_443_listener": False, "has_80_listener": False,
+            "firewall_readable": True,
+            "binaries": {"cloudflared": True, "ngrok": False, "tailscale": False, "zrok": False,
+                         "bore": False, "caddy": True, "nginx": False}}
+    assert module.readiness("open443", bare)[0] == "needs-console"
+    assert module.readiness("ngrok-static", bare)[0] == "needs-binary+token"
+    assert module.readiness("cf-named", bare)[0] == "needs-domain"
+    assert module.readiness("tailscale-funnel", bare)[0] == "needs-binary+token"
+    # The free relay is what we already use, and it is never reported as "ready" in the sense of stable.
+    assert module.readiness("free-relay", bare)[0] == "in-use"
+
+    # A listening 443 with TLS in place changes the verdict for that path.
+    armed = dict(bare, has_443_listener=True)
+    assert module.readiness("open443", armed)[0] == "ready"
+    # ...and listening without a TLS terminator is its own state, not "ready".
+    no_tls = dict(bare, has_443_listener=True, binaries={**bare["binaries"], "caddy": False, "nginx": False})
+    assert module.readiness("open443", no_tls)[0] == "needs-tls"
+
+    # Every path states what it needs and whether the gate survives.
+    assert all(row[2] for row in module.PATHS)
+    assert all("是" in row[4] for row in module.PATHS)
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 
