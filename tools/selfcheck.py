@@ -61,6 +61,11 @@ CHECKS: tuple[tuple[str, list[str], str, bool], ...] = (
                           "--auth-file", "/etc/medradar/export-audit.cred", "--kinds", "trials",
                           "--population", "膝关节", "关节部件", "--entities"],
      "页面上的方向条数与导出文件的行数不一致——同一个标签下两个人群", False),
+    # Round 76: after a deploy the expensive pages must already be warm. Measured on the 2-vCPU box: /ops 3.98 s cold,
+    # 2 ms warm with a session cookie - and the cold cost is paid by `warm_pages.py` at deploy time, when nobody waits.
+    # 2.5 s is the budget; a page over it means the warm-up did not run or the box is under load.
+    ("pages warm", [str(ROOT / "tools" / "warm_pages.py"), "--check", "--budget", "2.5"],
+     "部署后页面还没热——第一个读者会替我们付冷启动的钱", True),
     # Round 72: the four lanes of /answer, checked against the code that computes them and against an independent SQL count.
     # Round 66 found 274 vs 200 for the same word and fixed it by printing both rules - documentation, not a check.
     ("answer lanes", [str(ROOT / "tools" / "answer_audit.py"), "--base", "http://127.0.0.1:8791",

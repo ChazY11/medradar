@@ -11475,6 +11475,37 @@ def test_a_cold_page_is_built_once_even_when_two_readers_ask_together():
     assert time.time() - started < 1.0
 
 
+def test_the_expensive_pages_are_warmed_at_deploy_time():
+    """Round 76. Measured on a freshly restarted 2-vCPU box: /ops 3.98 s, /sources 3.13 s, /device 2.12 s - 12 s of cold
+    disk reads in total, all of it after a deploy when nobody is waiting. And the 0.7-1.2 s we kept quoting was `curl -u`
+    paying PBKDF2 on every request; a browser sends the session cookie and the same page answers in 2 ms."""
+    from pathlib import Path as _Path
+
+    root = _Path(__file__).resolve().parents[1]
+    tool = root / "tools" / "warm_pages.py"
+    source = tool.read_text(encoding="utf-8")
+
+    # The pages it warms are the ones measured cold, and the budget is a number with a reason.
+    for page in ('"/ops"', '"/sources"', '"/company?', '"/device?', '"/answer?'):
+        assert page in source, page
+    assert "DEFAULT_BUDGET = 2.5" in source
+    # Unreachable is cannot-say (3), a failed page is 1 - the same three states as every other tool here.
+    assert "return 3" in source and "return 1" in source
+    assert "服务不可达" in source
+
+    # It is wired into the self-check, host-only, with the budget on the command line.
+    check = (root / "tools" / "selfcheck.py").read_text(encoding="utf-8")
+    assert '"pages warm"' in check and "warm_pages.py" in check
+    start = check.index('("pages warm"')
+    assert ", True)" in check[start:start + 400]
+
+    # And the operator document says to run it after a restart.
+    ops = (root / "docs" / "radar" / "OPS.md").read_text(encoding="utf-8")
+    assert "warm_pages.py" in ops
+    assert "12 秒" in ops                       # the measured cost, so the instruction has a size
+    assert "PBKDF2" in ops and "2 毫秒" in ops   # and the correction, so nobody re-measures the wrong thing
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 

@@ -1,0 +1,103 @@
+"""Touch the expensive pages once, right after a deploy, so the first reader does not pay for a cold box.
+
+Measured 2026-12-01 on the 2-vCPU box, immediately after a restart:
+
+    /ops      4.86 s cold, 0.91 s warm      /company?q=BIOMET  7.7 s cold, 1.0 s warm
+    /sources  3.39 s cold                   两个并发冷请求各 6.4 s（单飞已合并成一次渲染）
+
+None of that is a slow query; it is disk. The device table holds 5.2M rows and the first render walks indexes that have to
+come off a cold page cache. Nobody is waiting at deploy time, which is exactly when to pay it.
+
+    python tools/warm_pages.py                     # warm the default set
+    python tools/warm_pages.py --check             # exit 1 if any page is slower than --budget
+Exit 0 = every page answered 200, 3 = the service was unreachable (cannot say), 1 = a page failed or was too slow.
+"""
+
+from __future__ import annotations
+
+import argparse
+import base64
+import json
+import sys
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
+from pathlib import Path
+
+#: Pages that are expensive cold, with the query shape a reader actually uses.
+DEFAULT_PAGES: tuple[tuple[str, str], ...] = (
+    ("ops", "/ops"),
+    ("sources", "/sources"),
+    ("company", "/company?" + urllib.parse.urlencode({"q": "BIOMET"})),
+    ("device", "/device?" + urllib.parse.urlencode({"query": "K213506"})),
+    ("answer", "/answer?" + urllib.parse.urlencode({"q": "Biomet"})),
+)
+
+#: Warm is under this; above it the page is still paying first-touch cost.
+DEFAULT_BUDGET = 2.5
+
+
+def fetch(base: str, path: str, auth: str, timeout: float) -> tuple[int, float, int]:
+    request = urllib.request.Request(base + path)
+    if auth:
+        request.add_header("Authorization", "Basic " + base64.b64encode(auth.encode()).decode())
+    started = time.perf_counter()
+    try:
+        with urllib.request.urlopen(request, timeout=timeout) as response:
+            body = response.read()
+            return response.status, time.perf_counter() - started, len(body)
+    except urllib.error.HTTPError as error:
+        return error.code, time.perf_counter() - started, 0
+    except (urllib.error.URLError, OSError, TimeoutError) as error:
+        raise RuntimeError(f"服务不可达：{type(error).__name__}: {error}") from error
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--base", default="http://127.0.0.1:8791")
+    parser.add_argument("--auth-file", default="/etc/medradar/export-audit.cred")
+    parser.add_argument("--budget", type=float, default=DEFAULT_BUDGET,
+                        help=f"seconds a page may take before --check fails (default {DEFAULT_BUDGET})")
+    parser.add_argument("--check", action="store_true", help="verify warm instead of just warming")
+    parser.add_argument("--timeout", type=float, default=180.0)
+    parser.add_argument("--json", action="store_true")
+    args = parser.parse_args(argv)
+
+    auth = ""
+    if args.auth_file:
+        try:
+            auth = Path(args.auth_file).read_text(encoding="utf-8").strip()
+        except OSError:
+            auth = ""      # a deployment without the file still gets its pages warmed
+
+    rows = []
+    try:
+        for name, path in DEFAULT_PAGES:
+            status, seconds, size = fetch(args.base, path, auth, args.timeout)
+            rows.append({"page": name, "path": path, "status": status,
+                         "seconds": round(seconds, 2), "bytes": size})
+    except RuntimeError as problem:
+        print(f"  说不了：{problem}")
+        return 3
+
+    if args.json:
+        print(json.dumps({"pages": rows, "budget": args.budget}, ensure_ascii=False, indent=2))
+    else:
+        for row in rows:
+            mark = "ok  " if row["status"] == 200 else "FAIL"
+            print(f"  [{mark}] {row['page']:<8} {row['seconds']:>5.2f}s  {row['bytes'] // 1024:>5}KB  {row['path']}")
+
+    bad = [row for row in rows if row["status"] != 200]
+    if bad:
+        return 1
+    if args.check:
+        slow = [row for row in rows if row["seconds"] > args.budget]
+        if slow:
+            print("  冷启动还没做完：" + "、".join(f'{row["page"]} {row["seconds"]}s' for row in slow))
+            return 1
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

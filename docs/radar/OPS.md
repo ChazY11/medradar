@@ -46,6 +46,21 @@ python3 <release>/tools/deploy_stamp.py --root /srv/medradar/radar --sha <commit
 
 跳过这步不会报错——所以夜间任务里有一条 `deploy stamp` 步骤，戳记比 release 目录旧一周以上就标 warn。
 
+**重启后立刻预热一次**（第 76 轮）：
+
+```
+sudo -u medradar /srv/medradar/radar-venv/bin/python <release>/tools/warm_pages.py
+```
+
+实测（2 vCPU）：重启后的冷页面 `/ops 3.98s · /sources 3.13s · /device 2.12s`，五个页面一共 **12 秒**；预热之后
+第一个读者看到的是缓存命中。**部署时没人在等，这 12 秒就该在这里付掉**。
+
+同一个工具带 `--check --budget 2.5` 时是自检的第 15 项：任何页面超过 2.5 秒就说明预热没跑或机器被占满。
+
+> 一个曾经误导过我们三次的数字：用 `curl -u` 量到的 0.7–1.2 秒**不是读者的延迟**。门禁用 PBKDF2（24 万次）校验
+> 口令，浏览器只在第一次付这笔钱、之后靠会话 cookie；`curl -u` 每次都重算，于是把哈希成本记在了页面上。带 cookie
+> 实测同一页面是 **2 毫秒**。
+
 ## 四、数据从哪来
 
 | 数据 | 生产它的东西 | 落在哪 |
