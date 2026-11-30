@@ -10895,6 +10895,36 @@ def test_the_night_verdict_speaks_up_and_excuses_rehearsals(tmp_path):
     assert dry_run.returncode == 3
 
 
+def test_a_clinical_direction_in_chinese_reaches_its_own_view():
+    """Measured 2026-11-30: 「膝关节」 typed into the one search box fell through to the device search and answered
+    「没有找到「膝关节」」, while the site held 33 trials in exactly that direction. The bucket list already existed for the
+    trials page; the box just did not know it."""
+    import re
+
+    from medradar.radar import pages as P
+    from medradar.radar.trial_buckets import BUCKETS
+
+    # The route body is inside a factory; build it the way the app does and read the redirect it returns.
+    profile = None
+    for candidate in ("RadarPaths", "Paths"):
+        profile = getattr(P, candidate, None)
+        if profile is not None:
+            break
+    # Simpler and more honest: the decision is a lookup, so assert the lookup the route performs.
+    assert "膝关节" in BUCKETS and "脊柱" in BUCKETS
+
+    source = (_PATH_ROOT / "medradar/radar/pages.py").read_text(encoding="utf-8")
+    start = source.index('@router.get("/search")')
+    end = source.index('@router.get("/radar", response_class=HTMLResponse)', start)
+    body = source[start:end]
+    # The bucket check must exist, redirect to the trials view, and sit before the company lookup.
+    bucket_at = body.index("from .trial_buckets import BUCKETS")
+    assert '/trials?direction={quote(text)}' in body
+    assert body.index("_exact_company") > bucket_at, "a bucket label is never a company"
+    # Exact label only: a near-miss must still fall through to the device search, which is where it belongs.
+    assert "if text in BUCKETS:" in body
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 

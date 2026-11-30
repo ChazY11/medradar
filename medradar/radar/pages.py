@@ -6505,6 +6505,19 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
             quiet.note("search_view@4507", error)
             pass
 
+        # A clinical direction, in Chinese, has its own view - and the search box did not know it. Measured 2026-11-30:
+        # 「膝关节」 fell through to the device search and answered 「没有找到「膝关节」」 while the site held 33 trials in
+        # exactly that direction. The bucket list already exists for the trials page, so recognising one is a lookup,
+        # not a guess. Placed after the specialty table (Dental is both) and before the company lookup (a bucket is never
+        # a company), and it only matches a whole bucket label - a near-miss still belongs in the device search.
+        try:
+            from .trial_buckets import BUCKETS
+
+            if text in BUCKETS:
+                return RedirectResponse(f"/trials?direction={quote(text)}", status_code=303)
+        except Exception as error:  # noqa: BLE001 - no bucket list, fall through
+            quiet.note("search_view@4527", error)
+
         # An exact company name has its own page, and the device search was sending it to one arbitrary
         # product: measured 2026-11-29, "Medtronic" landed on INFINITY™ Occipitocervical Upper Thoracic System
         # with no sign that 45,433 other devices exist. Exact match only - "Medtronic plc" still falls through
