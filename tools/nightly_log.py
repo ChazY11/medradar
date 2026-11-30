@@ -65,9 +65,17 @@ def start(path: Path | None = None, *, run: str | None = None, dry: bool = False
 
 
 def mark(step: str, ok: bool, note: str = "", *, run: str, path: Path | None = None,
-         counts: dict[str, int] | None = None) -> None:
+         counts: dict[str, int] | None = None, dry: bool = False) -> None:
+    """Append one step row.
+
+    Round 73: `dry` was accepted by `start()` and ignored here, so every step row of a rehearsal looked exactly like a real
+    night's row - only the `_start` row carried the flag. Measured: `aborted ok=False dry=None` on a rehearsal that was
+    killed on purpose, which is the row most likely to be mistaken for real.
+    """
     payload: dict[str, Any] = {"run": run, "step": step, "ok": bool(ok), "at": _now(),
                                "note": str(note)[:300]}
+    if dry:
+        payload["dry"] = True
     if counts:
         payload["counts"] = {str(key): int(value) for key, value in counts.items()}
     _append(path or DEFAULT_PATH, payload)
@@ -94,7 +102,9 @@ def main(argv: list[str] | None = None) -> int:
         print(start(path, dry="--dry" in args))
         return 0
     if command == "mark" and len(args) >= 3:
-        rest = [item for item in args[3:] if not item.startswith("--count")]
+        # Round 73: every `--flag` is a flag, not a positional. Filtering only `--count` meant that an empty note let
+        # `--dry` slide into the note slot, so the row carried the flag as its note and no dry marker at all.
+        rest = [item for item in args[3:] if not item.startswith("--")]
         run = rest[0] if rest else start(path)
         note = rest[1] if len(rest) > 1 else ""
         # Round 46: a step that says "ok" but stored nothing for six nights is the failure this file exists to show.
@@ -120,7 +130,7 @@ def main(argv: list[str] | None = None) -> int:
                     except ValueError:
                         continue
         mark(args[1], args[2] in ("ok", "true", "1"), note, run=run, path=path,
-             counts=counts or None)
+             counts=counts or None, dry="--dry" in args)
         return 0
     print(__doc__)
     return 2

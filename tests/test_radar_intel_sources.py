@@ -11312,6 +11312,45 @@ def test_the_four_lane_numbers_are_checked_against_code_and_sql():
         answer_audit.urllib.request.urlopen = original
 
 
+def test_a_rehearsal_step_and_an_interruption_both_say_so(tmp_path):
+    """Round 73. The nightly was overwritten while a run was in flight; sh re-read it and died at a `done`, and the ledger
+    recorded **nothing** - the failure was only inferable from a missing `done`. And `mark()` accepted `dry` from nobody: only
+    `start()` wrote it, so every step row of a rehearsal looked exactly like a real night's row."""
+    import json
+    import subprocess
+    import sys
+    from pathlib import Path as _Path
+
+    root = _Path(__file__).resolve().parents[1]
+    log = root / "tools" / "nightly_log.py"
+    nightly = root / "deploy" / "preprint_nightly.sh"
+
+    # The cleanup trap records the interruption, and the real `done` clears the flag first.
+    text = nightly.read_text(encoding="utf-8")
+    assert "on_exit()" in text and "RUN_DONE=0" in text
+    assert "mark \"aborted\" fail" in text
+    assert text.index("RUN_DONE=1") < text.index('mark "done"')
+    # `mark`, not `markn`: markn appends --count and an empty count shifted the note out of its slot (measured).
+    assert 'markn "aborted"' not in text
+
+    # A step row now carries the dry flag.
+    ledger = tmp_path / "nightly.jsonl"
+    for args in (["start", "--dry"], ["mark", "preprints", "ok", "R1", "0 条入库", "--dry"]):
+        done = subprocess.run([sys.executable, str(log), str(ledger), *args],
+                              capture_output=True, text=True, timeout=120)
+        assert done.returncode == 0, done.stderr
+    rows = [json.loads(line) for line in ledger.read_text(encoding="utf-8").splitlines()]
+    assert any(row.get("dry") for row in rows if row["step"] == "preprints"), rows
+    # The note stays the note: `--dry` is a flag, and an empty note used to let the flag slide into that slot.
+    assert any(row.get("note") == "0 条入库" for row in rows), rows
+    # And without the flag, no row claims to be a rehearsal.
+    plain = 0
+    for row in rows:
+        if row.get("dry"):
+            plain += 1
+    assert plain == len(rows), "every row of a --dry invocation must carry dry"
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 

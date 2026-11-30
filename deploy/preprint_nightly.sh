@@ -27,7 +27,22 @@ LOG="$REL/tools/nightly_log.py"
 # could not create /tmp/step_stats.log at all ("Permission denied") and then reported the numbers from
 # a stale file left by an earlier run - a wrong count on the page, produced by a permissions problem.
 WORK=$(mktemp -d "${TMPDIR:-/tmp}/medradar-nightly.XXXXXX") || WORK=/tmp
-trap 'rm -rf "$WORK"' EXIT INT TERM
+# Round 73: the cleanup trap also records an interruption. Measured tonight: the script was overwritten while the timer's
+# run was in flight, sh re-read it mid-execution and died at a `done` ("Syntax error: done unexpected"), and the ledger
+# recorded **nothing** - `night verdict` could only infer the failure from a missing `done`. One trap owns EXIT (a second
+# would replace this one), so the note goes here, and `RUN_DONE` is set immediately before the real `done` row.
+RUN_DONE=0
+on_exit() {
+  STATUS=$?
+  if [ "$RUN_DONE" -eq 0 ]; then
+    # `mark`, not `markn`: markn appends `--count "$4"`, and an empty count shifts the note out of its slot (measured:
+    # the row landed with an empty note and an empty run id).
+    mark "aborted" fail "脚本中途退出（status $STATUS）——这一晚没走完"
+  fi
+  rm -rf "$WORK"
+}
+trap on_exit EXIT
+trap 'exit 143' INT TERM
 # MEDRADAR_NIGHTLY_DRY=1 marks the run as a rehearsal, so the page cannot present it as the night's work.
 DRY_FLAG=""
 [ "${MEDRADAR_NIGHTLY_DRY:-}" = "1" ] && DRY_FLAG="--dry"
@@ -436,5 +451,6 @@ echo "[$(date -Is)] code leaders"
 tail -2 $WORK/step_leaders.log
 mark "code leaders" ok "$(grab '"codes": [0-9]+' $WORK/step_leaders.log) codes"
 
+RUN_DONE=1
 mark "done" ok "$(ls "$OUT"/*.json 2>/dev/null | wc -l) records"
 exit 0
