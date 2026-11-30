@@ -43,6 +43,10 @@ def _default_root(key: str) -> str:
                           + "/bodyless.json",
         "tunnel_state": (os.environ.get("MEDRADAR_RADAR_DIR") or "/srv/medradar/data/radar")
                         + "/public_url_history.tsv",
+        # Round 78: this key was in the list and had no path, so the inventory reported 「论文摘要缓存 0.0 MB 18 分钟前更新」
+        # for a file that was 351 KB and freshly written. A row with no path is a row that should not be printed.
+        "paper_abstracts": (os.environ.get("MEDRADAR_RADAR_DIR") or "/srv/medradar/data/radar")
+                           + "/paper_abstracts.json",
     }.get(key, "")
 
 

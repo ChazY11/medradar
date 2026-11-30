@@ -11530,6 +11530,76 @@ def test_the_patent_batch_filters_before_it_slices():
     assert "窗口关着的晚上是 0" in pages
 
 
+def test_the_no_body_list_is_reachable_from_the_coverage_page_with_its_numbers():
+    """Round 78, clause (2). The list page already carries each record's reason and labels an abstract as 「摘要级」, but
+    /sources - the page whose job is to state what this deployment holds - linked to it **without a number**, and its
+    inventory row for the abstract cache pointed at no path at all: 「论文摘要缓存 0.0 MB」 for a 351 KB file."""
+    import re
+
+    from medradar.radar import data_inventory
+    from medradar.radar.pages import _bodyless_summary_block
+
+    # The inventory row now knows where the file is, so it stops reporting a size nobody wrote.
+    root = data_inventory._default_root("paper_abstracts")
+    assert root.endswith("paper_abstracts.json"), root
+
+    html = _bodyless_summary_block()
+    text = " ".join(re.sub(r"<[^>]+>", " ", html).split())
+    # Either the block carries numbers, or it names why it could not (never an empty box).
+    assert ("拿不到正文" in text and "条" in text) or "读不出来" in text or "还没有" in text
+    assert 'href="/preprints"' in html, "无论如何都要能点到清单"
+    if "条" in text:
+        assert "摘要" in text                    # the downgrade is stated
+        # The two counts are asked for separately: the cache holds positive abstracts AND negative "the source has none"
+        # markers, so counting cached entries would claim every record was degraded (measured: 291 vs the page's 24).
+        assert "已经降级为摘要" in text
+        assert "本来就没有摘要" in text
+        assert "不是全文" in text                # …and never presented as the full text
+        assert 'href="/preprints"' in html       # the list itself is one click away
+
+    source = (_PATH_ROOT / "medradar" / "radar" / "pages.py").read_text(encoding="utf-8")
+    assert "{_bodyless_summary_block()}" in source
+    # And the old pointer, which had no number in it, is gone.
+    assert "数量与原因都写在那页上" not in source
+
+
+def test_the_no_body_summary_counts_the_whole_list_not_the_page():
+    """Round 78. `/preprints` slices its rows to `limit` before rendering, so counting inside the row loop produced
+    「其中 24 条已经降级为摘要」 - a statistic about the 50 rows on screen, presented as one about all 291. The site's own
+    number and the same site's summary disagreed by 7×."""
+    import re
+
+    from medradar.radar.pages import _bodyless_page
+
+    payload = {
+        "available": True, "total": 4, "shown": 2, "by_status": {"failed": 4},
+        "rows": [
+            {"identifier": "biorxiv_1", "title": "first", "status": "failed"},
+            {"identifier": "biorxiv_2", "title": "second", "status": "failed"},
+        ],
+    }
+    all_rows = payload["rows"] + [
+        {"identifier": "biorxiv_3", "title": "third", "status": "failed"},
+        {"identifier": "biorxiv_4", "title": "fourth", "status": "failed"},
+    ]
+    text = " ".join(re.sub(r"<[^>]+>", " ", _bodyless_page(payload, all_rows=all_rows)).split())
+    # The page states the total; with no cache it must not claim any downgrades, and the slice must not be counted as all.
+    assert "4" in text
+    assert "已经" not in text.split("其中")[1][:20] if "其中" in text else True
+
+    # Structural: the counts are accumulated over `counted`, which is the full scan when the route passes it.
+    source = (_PATH_ROOT / "medradar" / "radar" / "pages.py").read_text(encoding="utf-8")
+    start = source.index("def _bodyless_page(")
+    body = source[start:start + 6000]
+    assert "counted = list(all_rows) if all_rows is not None else rows" in body
+    assert "for item in counted:" in body
+    # And the remainder is taken from the same population: the first version subtracted the full-list counters from the
+    # page slice and printed 「-241 条还没有查过」.
+    assert "len(counted) - downgraded - absent_count" in body
+    route = source[source.index('@router.get("/preprints"'):]
+    assert "all_rows=full.get(\"rows\") or []" in route[:1200]
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 

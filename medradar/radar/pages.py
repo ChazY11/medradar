@@ -2391,6 +2391,53 @@ def _source_output_block(night: Mapping[str, Any]) -> str:
             '没有出现在这张表里的源，说明它今晚没有记下计数（而不是它没有运行）。</p>')
 
 
+def _bodyless_summary_block() -> str:
+    """The papers we know about and cannot read, with the downgrade counted - and a link to the list itself.
+
+    Round 78, clause (2). The list page already states each record's reason and labels an abstract as 「摘要级（非全文）」,
+    but /sources - the page whose job is to say what this deployment holds - showed only the cache file's size. A reader
+    could not learn that 291 records exist or that 24 of them have been degraded to something usable.
+    """
+    try:
+        from .paper_abstract import default_radar_dir, load as abstract_load
+        from .preprint_meta import payload as bodyless_payload
+
+        data = bodyless_payload()
+        abstracts = abstract_load(default_radar_dir())
+    except Exception as error:  # noqa: BLE001 - the page renders without this block
+        return f'<p class="small muted">无正文记录清单读不出来（{type(error).__name__}）。</p>'
+    total = int(data.get("total") or 0)
+    if not total:
+        # No cache on this deployment is a fact to state, not a paragraph to delete: the list page still exists and a
+        # reader who has heard about it should be able to reach it. (Measured on a workstation: empty here, 291 on the box.)
+        return ('<p class="small muted">这台部署还没有「知道存在、但拿不到正文」的清单'
+                '（夜间任务会扫一次）。<a href="/preprints">清单页</a></p>')
+    by_status = dict(data.get("by_status") or {})
+    # Round 78: the first version counted `len(abstracts)`, i.e. every cached entry, and printed 「291 条已经降级为摘要」
+    # next to 「0 条源方本来就没有摘要」 - while the list page said 24 and 26. The cache holds **both** positive abstracts
+    # and negative "the source has none" markers, so the two counts must be asked for separately, per row.
+    from .paper_abstract import lookup as abstract_lookup
+    from .paper_abstract import lookup_absent as absent_lookup
+
+    degraded = 0
+    absent = 0
+    for row in (data.get("rows") or []):
+        ident = str(row.get("identifier") or "")
+        doi = str(row.get("doi") or "")
+        if abstract_lookup(abstracts, identifier=ident, doi=doi):
+            degraded += 1
+        elif absent_lookup(abstracts, identifier=ident, doi=doi):
+            absent += 1
+    parts = " · ".join(f"{esc(str(k))} {n(int(v))}"
+                       for k, v in sorted(by_status.items(), key=lambda kv: -int(kv[1] or 0)))
+    return (f'<div class="card"><h4>知道存在、但拿不到正文：{n(total)} 条</h4>'
+            f'<p class="small">其中 <b>{n(degraded)} 条已经降级为摘要</b>（作者摘要，页面标为「摘要级」，'
+            f'不是全文）；{n(absent)} 条源方本来就没有摘要——查过，不是我们没取到。'
+            f'其余保持原状态：{parts or "（没有分类）"}。</p>'
+            '<p class="small muted">每一条都能追到出处，这不是失败清单，是「知道它存在、但读不到的清单」。'
+            '<a href="/preprints">看清单（逐条带状态与降级层级）→</a></p></div>')
+
+
 def sources_page(*, meta: Mapping[str, Any], coverage: Mapping[str, Any] | None = None,
                  night: Mapping[str, Any] | None = None,
                  endpoints: Sequence[Mapping[str, Any]] | None = None,
@@ -2574,8 +2621,9 @@ def sources_page(*, meta: Mapping[str, Any], coverage: Mapping[str, Any] | None 
 {stamp}
 {ops_link}
 <h2>各数据集规模</h2>
-<p class="small muted">另外：语料里有一批「知道它存在、但拿不到正文」的记录，
-<a href="/preprints">单独列在这里</a>——数量与原因都写在那页上。</p>
+<p class="small muted">另外：语料里有一批「知道它存在、但拿不到正文」的记录——
+数量、三类原因、以及其中多少条已经降级为摘要，都写在下面这一块里。</p>
+{_bodyless_summary_block()}
 <div class="card"><table><thead><tr><th>数据集</th><th>规模</th><th>说明</th></tr></thead>
 <tbody>{dataset_rows}</tbody></table></div>
 <h2>各数据集覆盖到的范围</h2>
@@ -2887,7 +2935,7 @@ def _age_cell(stamp: Any) -> str:
             f'{"已过期 · " if stale else ""}{esc(phrase)}</span>')
 
 
-def _bodyless_page(payload: Mapping[str, Any]) -> str:
+def _bodyless_page(payload: Mapping[str, Any], *, all_rows: Sequence[Mapping[str, Any]] | None = None) -> str:
     """The papers the corpus knows about and cannot read - listed, with the reason for each.
 
     This is the honest form of a gap: 131 records with no body is not "nothing to report", it is a list with
@@ -2921,6 +2969,15 @@ def _bodyless_page(payload: Mapping[str, Any]) -> str:
         abstracts = {}
     cells = []
     downgraded = 0
+    # Round 78: the route slices the rows to `limit` before rendering, so counting inside this loop produced 「其中 24 条已经
+    # 降级为摘要」 - a statistic about the 50 rows on screen, presented as one about all 291 (the page's own total). Count
+    # over the full scan; the rows below are still the slice.
+    counted = list(all_rows) if all_rows is not None else rows
+    for item in counted:
+        entry_full = abstract_lookup(abstracts, identifier=str(item.get("identifier") or ""),
+                                     doi=str(item.get("doi") or ""))
+        if entry_full:
+            downgraded += 1
     for item in rows:
         title = str(item.get("title") or "")
         ident = str(item.get("identifier") or "")
@@ -2929,7 +2986,7 @@ def _bodyless_page(payload: Mapping[str, Any]) -> str:
         status = str(item.get("status") or "")
         entry = abstract_lookup(abstracts, identifier=ident, doi=str(item.get("doi") or ""))
         if entry:
-            downgraded += 1
+            # No counter here: the totals are accumulated over `counted` above, and incrementing in both places doubled them.
             text = str(entry.get("abstract") or "")
             level = str(entry.get("level") or "摘要级（降级）")
             extra = (f'<details><summary>读摘要（{n(len(text))} 字符）</summary>'
@@ -2964,14 +3021,15 @@ def _bodyless_page(payload: Mapping[str, Any]) -> str:
                   + '<p class="small muted"><a href="/sources">← 数据覆盖</a></p>'),
             active="sources")
     absent_count = 0
-    for item in rows:
+    for item in counted:
         if abstract_lookup(abstracts, identifier=str(item.get("identifier") or ""),
                            doi=str(item.get("doi") or "")):
             continue
         if absent_lookup(abstracts, identifier=str(item.get("identifier") or ""),
                          doi=str(item.get("doi") or "")):
             absent_count += 1
-    unseen = len(rows) - downgraded - absent_count
+    # Round 78: `rows` is the page slice, the two counters are the whole list, so this printed 「-241 条还没有查过」.
+    unseen = max(0, len(counted) - downgraded - absent_count)
     level_line = ""
     if downgraded or absent_count:
         level_line = (f'<p class="small muted">其中 {n(downgraded)} 条已经<b>降级为摘要</b>（作者摘要，不是全文）；'
@@ -5847,7 +5905,7 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
             # it once. See preprint_meta.payload - the cache stores the unlimited scan and the page slices it.
             full = bodyless_payload()
             payload = slice_rows(full, limit)
-            return _bodyless_page(payload)
+            return _bodyless_page(payload, all_rows=full.get("rows") or [])
 
         return HTMLResponse(cached(f"preprints:{limit}", PAGE_TTL, render))
 
