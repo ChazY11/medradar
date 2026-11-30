@@ -8467,7 +8467,7 @@ def test_one_command_runs_every_check_and_never_reports_unknown_as_pass():
 
     names = [name for name, _argv, _meaning, _slow in module.CHECKS]
     assert names == ["deploy drift", "deploy stamp", "ops doc", "host audit",
-                     "store probe", "quiet report"]
+                     "store probe", "quiet report", "export audit"]
     # Every check carries what a failure means, so the report is readable without the source.
     assert all(meaning for _name, _argv, meaning, _slow in module.CHECKS)
 
@@ -8770,6 +8770,32 @@ def test_the_export_audit_flags_only_identity_columns(tmp_path):
 def _json_dumps(payload):
     import json
     return json.dumps(payload).encode("utf-8")
+
+
+def test_selfcheck_has_a_seventh_check_for_export_integrity():
+    """Round 6 of the second 200. Rounds 4 and 5 each found an export column blank in every row - the class is invisible
+    to the page, so it must be found by machine nightly rather than by luck."""
+    import importlib.util as _ilu
+    from pathlib import Path as _Path
+
+    root = _Path(__file__).resolve().parents[1]
+    spec = _ilu.spec_from_file_location("selfcheck", str(root / "tools" / "selfcheck.py"))
+    module = _ilu.module_from_spec(spec)
+    assert spec.loader is not None
+    spec.loader.exec_module(module)
+
+    names = [name for name, _argv, _meaning, _slow in module.CHECKS]
+    assert names[-1] == "export audit" and len(names) == 7
+    entry = next(row for row in module.CHECKS if row[0] == "export audit")
+    assert "--auth-file" in entry[1]
+    # The credential is a file the deployment owns, never a literal in the repo.
+    assert not any(":" in part and "medradar-2026" in part for part in entry[1])
+    # It cannot run off-host, and that is a skip with a reason, not a pass.
+    assert "export audit" in module.HOST_ONLY
+    rows = module.run_all(quick=False) if module.ON_HOST else module.run_all(quick=True)
+    for row in rows:
+        if row["name"] == "export audit" and row["status"] == "skip":
+            assert row["detail"]
 
 
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):

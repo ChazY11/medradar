@@ -23,6 +23,7 @@ import base64
 import csv
 import io
 import json
+import sys
 import urllib.parse
 import urllib.request
 from typing import Any
@@ -185,16 +186,28 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--base", default="http://127.0.0.1:8791")
     parser.add_argument("--auth", default="", help="user:password for the alpha gate")
+    parser.add_argument("--auth-file", default="",
+                        help="read user:password from this file (mode 600). The gate stores a hash, so a password "
+                             "cannot be recovered from the service environment - the deployment owns one file instead.")
     parser.add_argument("--kinds", nargs="*", default=[])
     parser.add_argument("--json", action="store_true")
     parser.add_argument("--timeout", type=float, default=180.0)
     args = parser.parse_args()
 
+    auth = args.auth
+    if not auth and args.auth_file:
+        from pathlib import Path as _Path
+
+        try:
+            auth = _Path(args.auth_file).read_text(encoding="utf-8").strip()
+        except OSError as error:
+            print(f"  读不到凭据文件 {args.auth_file}: {error}", file=sys.stderr)
+            return 2
     kinds = args.kinds or list(KINDS)
     results = []
     for kind in kinds:
         for fmt in ("csv", "json", "md"):
-            results.append(audit_one(args.base, kind, fmt, args.auth or None, timeout=args.timeout))
+            results.append(audit_one(args.base, kind, fmt, auth or None, timeout=args.timeout))
 
     findings = [row for row in results if row["verdict"] == "finding"]
     if args.json:

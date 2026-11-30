@@ -45,6 +45,12 @@ CHECKS: tuple[tuple[str, list[str], str, bool], ...] = (
      "表被弄坏时某个页面静默返回空，或者读路径偷偷建表", True),
     ("quiet report", [str(ROOT / "tools" / "quiet_report.py"), "--self-check"],
      "被吞掉的异常记录管道坏了", True),
+    # Export integrity, found by machine: a column that exists and is blank in every row means a field was renamed and a
+    # consumer was left behind - round 4's paper_id and round 5's evidence_url were exactly that, both invisible to the
+    # page. Needs the alpha password, which the gate only stores as a hash; the deployment owns one file instead.
+    ("export audit", [str(ROOT / "tools" / "export_audit.py"), "--base", "http://127.0.0.1:8791",
+                      "--auth-file", "/etc/medradar/export-audit.cred"],
+     "有导出的身份列整列为空（字段改名而导出没跟上）", True),
 )
 
 
@@ -68,7 +74,8 @@ def _run(argv: list[str], *, timeout: float) -> dict[str, Any]:
 
 
 #: Checks that only mean something on the host itself, with the reason to print elsewhere.
-HOST_ONLY = {"deploy stamp": "工作机上没有部署戳记"}
+HOST_ONLY = {"deploy stamp": "工作机上没有部署戳记",
+             "export audit": "工作机上没有在跑的服务，也没有本机凭据文件"}
 
 
 def run_all(*, quick: bool = False) -> list[dict[str, Any]]:
