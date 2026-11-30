@@ -182,6 +182,7 @@ def layout(*, title: str, body: str, active: str = "") -> str:
         + link("/areas", "技术领域", "areas")
         + link("/compare", "公司对比", "compare")
         + link("/lineage", "器械血缘", "lineage")
+        + link("/trials", "在研试验", "trials")
         + link("/sources", "数据覆盖", "sources")
         + link("/radar", "实时雷达", "feed")
         + "</nav></div></header>"
@@ -996,6 +997,110 @@ def _night_summary(night: Mapping[str, Any]) -> str:
     return (f'<div class="card"><p><b>夜间任务：</b>'
             f'<span style="color:{colour}">{esc(verdict)}</span><br>'
             f'<span class="small muted">{detail}</span></p></div>')
+
+
+def _reference_store():
+    """Open the reference store from module level.
+
+    `_store()` inside `pages_router` closes over `service`; a module-level page function cannot call it. Rounds 15, 20 and
+    21 each shipped a page that assumed otherwise, and each time the test passed because it monkeypatched a name that does
+    not exist at module scope. This reads the same environment variable the deployment sets.
+    """
+    import os as _os
+    from pathlib import Path as _Path
+
+    from .reference import UdiReference
+
+    path = _Path(_os.environ.get("MEDRADAR_REFERENCE_DB") or "/srv/medradar/reference_slim.db")
+    if not path.is_file():
+        return None
+    try:
+        return UdiReference(str(path))
+    except Exception:  # noqa: BLE001 - a store that will not open is a gap, not a crash
+        return None
+
+
+def trials_page(limit: int = 50) -> str:
+    """Who is developing what right now - from the trial registry, not from patents.
+
+    Audit 21 asked for a third substitute lane that is code-only and is actually about invention. Device trials answer
+    the question directly: 267 recruiting and 182 active-not-recruiting rows here, each naming a sponsor and often the
+    device it tests.
+
+    What this is not: **not all device trials.** The table was filled by searching 30 company names (measured
+    2026-11-30), so a company nobody searched for is absent - and absence here is "we did not look", not "no trials".
+    The page says so before the table, because that distinction is the whole reason this project keeps the number and
+    the denominator together.
+    """
+    store = _reference_store()
+    if store is None:
+        return layout(title="在研试验 · MedRadar",
+                      body=("<h1>在研试验</h1>" + gap_note("device_index_absent")), active="sources")
+    try:
+        def count(sql: str, params: tuple = ()) -> int:
+            return int(store.conn.execute(sql, params).fetchone()[0] or 0)
+
+        total = count("SELECT COUNT(*) FROM trial")
+        active = count("SELECT COUNT(*) FROM trial WHERE status IN ('RECRUITING','ACTIVE_NOT_RECRUITING')")
+        keys = count("SELECT COUNT(DISTINCT query_key) FROM trial")
+        span = store.conn.execute("SELECT MIN(start_date), MAX(start_date) FROM trial").fetchone()
+        by_status = store.conn.execute(
+            "SELECT status, COUNT(*) FROM trial GROUP BY 1 ORDER BY 2 DESC LIMIT 8").fetchall()
+        active_rows = store.conn.execute(
+            "SELECT lead_sponsor, title, start_date, status, phase, enrollment, countries, nct_id FROM trial"
+            " WHERE status IN ('RECRUITING','ACTIVE_NOT_RECRUITING')"
+            " ORDER BY COALESCE(start_date, '') DESC LIMIT ?", (int(limit),)).fetchall()
+        sponsors = store.conn.execute(
+            "SELECT lead_sponsor, COUNT(*) FROM trial WHERE status IN ('RECRUITING','ACTIVE_NOT_RECRUITING')"
+            " GROUP BY 1 ORDER BY 2 DESC LIMIT 12").fetchall()
+    finally:
+        store.close()
+
+    if not total:
+        return layout(title="在研试验 · MedRadar",
+                      body=("<h1>在研试验</h1>" + gap_note("trials_table_absent")), active="sources")
+
+    status_line = "、".join(f"{esc(str(name))} {n(value)}" for name, value in by_status)
+    head = (f'<h1>谁此刻在做什么</h1>'
+            f'<p class="lede">临床试验登记库里，正在招募或进行中的器械试验。'
+            f'这是"研发方向"最直接的证据：比专利早、比批文早，而且写着谁在做。</p>'
+            f'<p class="small muted"><b>覆盖口径：</b>这些是<b>按 {n(keys)} 个公司名检索</b>得到的 '
+            f'{n(total)} 条试验（起始日期 {esc(str(span[0] or "?"))} 至 {esc(str(span[1] or "?"))}），'
+            f'其中 <b>{n(active)}</b> 条仍在招募或进行中。'
+            '<b>这不是全部器械试验</b>——没搜过的公司不在里面，这里的"没有"只代表"没查过"。</p>'
+            f'<p class="small muted">状态分布：{status_line}</p>')
+
+    sponsor_rows = "".join(f'<tr><td>{esc(str(name))}</td><td class="num">{n(value)}</td></tr>'
+                           for name, value in sponsors)
+    sponsor_table = ('<div class="card"><h4>活跃试验最多的申办方</h4>'
+                     '<table><thead><tr><th>申办方</th><th>在研</th></tr></thead>'
+                     f'<tbody>{sponsor_rows}</tbody></table></div>' if sponsors else "")
+
+    def phase_label(raw: Any) -> str:
+        text = str(raw or "").strip()
+        if not text or text == "NA":
+            return "未分期"
+        return text.replace("PHASE", "Phase ").replace("EARLY_", "早期 ")
+
+    rows = "".join(
+        f'<tr><td class="nw">{esc(str(start or ""))}</td>'
+        f'<td>{esc(str(sponsor or ""))}<br><span class="small muted">{esc(str(title or "")[:90])}</span></td>'
+        f'<td class="nw small">{esc(phase_label(phase))}</td>'
+        f'<td class="num small">{esc(str(enrollment or ""))}</td>'
+        f'<td class="small muted">{esc(str(countries or "")[:26])}</td>'
+        f'<td class="small muted">{esc(str(nct or ""))}</td></tr>'
+        for sponsor, title, start, status, phase, enrollment, countries, nct in active_rows)
+    table = ('<div class="card"><h4>最近开招/进行中的试验（前 ' + n(len(active_rows)) + ' 条）</h4>'
+             '<table><thead><tr><th>起始</th><th>申办方 / 标题</th><th>分期</th><th>入组</th>'
+             f'<th>国家</th><th>登记号</th></tr></thead><tbody>{rows}</tbody></table></div>'
+             if rows else "")
+    return layout(title="在研试验 · MedRadar",
+                  body=(head + sponsor_table + table
+                        + _source_line("reference_slim.db 的 trial 表（ClinicalTrials.gov 检索结果）")
+                        + '<p class="small muted"><a href="/sources">← 数据覆盖</a></p>'),
+                  active="sources")
+
+
 
 
 def ops_page(*, data: Mapping[str, Any], build: Mapping[str, Any] | None = None,
@@ -4892,6 +4997,11 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
                             patent_days=patent_days, tunnel_history=_tunnel_rows())
 
         return HTMLResponse(cached("ops", PAGE_TTL, render))
+
+    @router.get("/trials", response_class=HTMLResponse)
+    def trials_view(limit: int = Query(50, ge=1, le=200)) -> Any:
+        """Who is developing what right now. Coverage is by company name, and the page says so first."""
+        return HTMLResponse(cached(f"trials:{limit}", PAGE_TTL, lambda: trials_page(limit)))
 
     @router.get("/lineage", response_class=HTMLResponse)
     def lineage_view(q: str = Query("", max_length=12)) -> Any:

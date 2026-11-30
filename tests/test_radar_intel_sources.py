@@ -2587,7 +2587,7 @@ def test_the_pages_router_mounts_at_the_site_root():
 
     paths = [route.path for route in pages_router(_Svc()).routes]
     # Round 15 added /lineage; the claim here is that the router mounts every page at the site root.
-    assert sorted(paths) == sorted(["/", "/device", "/sources", "/ops", "/preprints", "/lineage", "/topic",
+    assert sorted(paths) == sorted(["/", "/device", "/sources", "/ops", "/preprints", "/lineage", "/trials", "/topic",
                                     "/company", "/compare", "/download", "/paper", "/areas", "/area",
                                     "/search", "/radar", "/map"])
 
@@ -9165,6 +9165,14 @@ def test_no_module_level_page_function_reaches_for_the_router_service():
         if not isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
             continue
         takes_service = any(arg.arg == "service" for arg in node.args.args + node.args.kwonlyargs)
+        if node.name == "pages_router":
+            continue                     # the factory defines _store and _counts itself; that is where they belong
+        # `_store` is the same trap: defined inside the router factory, reaching for it at module level is a NameError.
+        for inner in ast.walk(node):
+            if (isinstance(inner, ast.Name) and inner.id in ("_store", "_counts")
+                    and isinstance(inner.ctx, ast.Load)):
+                offenders.append(f"{node.name}→{inner.id}")
+                break
         if takes_service:
             continue                            # `pages_router(service)` is the factory: the name is its parameter
         for inner in ast.walk(node):
@@ -9380,6 +9388,43 @@ def test_a_clearance_page_shows_its_place_in_the_lineage(tmp_path, monkeypatch):
     # A missing lineage file must not break the clearance block.
     (radar / "k510_lineage.json").unlink()
     assert _lineage_hint("K213440") == ""
+
+
+def test_the_trials_page_states_its_coverage_before_its_table(tmp_path, monkeypatch):
+    """Round 21, acting on audit 21's third question: a code-only lane that is about invention. The table is filled by
+    searching 30 company names, so absence in it means "we did not look", and the page has to say that before showing
+    anything - the number and its denominator belong together."""
+    import sqlite3
+
+    from medradar.radar import pages as pages_module
+
+    db = tmp_path / "ref.db"
+    con = sqlite3.connect(db)
+    con.executescript("""
+    CREATE TABLE trial (query_key TEXT, nct_id TEXT, lead_sponsor TEXT, title TEXT, status TEXT, phase TEXT,
+      study_type TEXT, start_date TEXT, completion_date TEXT, enrollment TEXT, interventions TEXT, countries TEXT);
+    INSERT INTO trial VALUES
+     ('ACME','NCT01','Acme Spine','A trial of a cage','RECRUITING','PHASE2','INTERVENTIONAL','2026-10-01','','120','Cage X','United States'),
+     ('ACME','NCT02','Acme Spine','Old work','COMPLETED','NA','INTERVENTIONAL','2011-12','2021-11-30','320','','France'),
+     ('BETA','NCT03','Beta Robotics','Robot surgery','ACTIVE_NOT_RECRUITING','NA','INTERVENTIONAL','2025-05','','40','Robot Y','China');
+    """)
+    con.commit()
+    con.close()
+
+    # Point the module-level opener at the fixture the way production does. Patching `_store` would have been a test of
+    # a name that does not exist at module scope - the mistake that made rounds 15 and 20 look green while 500ing live.
+    monkeypatch.setenv("MEDRADAR_REFERENCE_DB", str(db))
+    assert pages_module._reference_store() is not None
+    page = pages_module.trials_page(50)
+
+    assert "谁此刻在做什么" in page
+    assert "按 2 个公司名检索" in page          # the denominator, before the table
+    assert "这不是全部器械试验" in page
+    assert "只代表" in page and "没查过" in page
+    # Active means recruiting or active-not-recruiting; a completed trial is not shown in the active table.
+    assert "Acme Spine" in page and "Beta Robotics" in page
+    assert "Old work" not in page
+    assert "NCT01" in page and "NCT03" in page
 
 
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):

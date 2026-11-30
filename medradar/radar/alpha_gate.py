@@ -50,6 +50,8 @@ PUBLIC_PAGES = frozenset({"/", "/device", "/device/", "/map", "/map/",
                   "/ops", "/ops/",
                   # The 510(k) lineage page: a read-only view of regulatory continuity claims.
                   "/lineage", "/lineage/",
+                  # Who is developing what right now.
+                  "/trials", "/trials/",
                           "/sources", "/sources/",
                           # The list of papers we know and cannot read; reachable from /sources.
                           "/preprints", "/preprints/",
