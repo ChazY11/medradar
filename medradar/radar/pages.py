@@ -1170,74 +1170,34 @@ def trials_page(limit: int = 50) -> str:
 
     # Two more cuts, both with their rule printed: a keyword bucket is free-text matching, not an official product code,
     # and the share it does not classify is stated rather than dropped.
-    # Round 34 extended this from measurement, not guesswork: the 272 unclassified rows were tokenised and the top words
-    # inspected. They showed three gaps - "spinal" was missing next to "spine", "cabg"/"coronary" next to "cardiac", and
-    # a whole class that is not device work at all (ivonescimab 27, pembrolizumab 9, placebo 6, dose 7).
-    BUCKETS = {
-        "膝关节": ("knee",), "髋关节": ("hip",), "脊柱": ("spine", "spinal", "lumbar", "cervical"),
-        "肩/肘": ("shoulder", "glenoid", "elbow"), "足踝": ("ankle", "foot", "hallux"),
-        "齿科": ("dental", "tooth"), "机器人/导航": ("robot", "robotic", "navigation", "rosa"),
-        "影像": ("imaging", "mri", "ct ", "ultrasound", "indocyanine"),
-        "心血管": ("cardiac", "vascular", "stent", "catheter", "pacemaker", "valve", "cabg", "coronary"),
-        "创伤/骨折": ("fracture", "trauma", "screw", "plate", "locking", "nail"),
-        "创面/敷料": ("wound", "dressing", "graft", "suture"),
-        "关节部件": ("femoral", "femur", "stem", "bearing", "liner", "cement", "tray", "patella"),
-        # Not device work. Kept as its own row because folding it into "unclassified" would make the device coverage look
-        # worse than it is, and dropping it would make the corpus look more device-focused than it is.
-        "非器械（药物/疗法）": ("ivonescimab", "pembrolizumab", "placebo", "dose", "intravenous",
-                               "injection", "therapy", "agent"),
-    }
-    try:
-        active_all = store.conn.execute(
-            "SELECT LOWER(COALESCE(interventions,'')), status, start_date FROM trial"
-            " WHERE status IN ('RECRUITING','ACTIVE_NOT_RECRUITING')").fetchall()
-    except Exception:  # noqa: BLE001 - the rest of the page stands without this cut
-        active_all = []
-    # Word boundaries, not substring: measured 2026-11-30, `"stem" in "system"` is true, so every device called
-    # "... System" was being counted as a joint component. A keyword rule that matches inside other words is worse than
-    # no rule - it reports a classification the text does not support.
-    def _hits(text: str, words: tuple[str, ...]) -> bool:
-        for word in words:
-            if word.endswith(" "):                     # "ct " is a deliberate prefix form
-                if word in text:
-                    return True
-            elif re.search(rf"\b{re.escape(word)}s?\b", text):
-                return True
-        return False
+    # Round 35: the rule moved to `trial_buckets` because the measurement script kept its own copy and the two drifted
+    # immediately (one dropped `ct `, measured 222 unclassified while the page said 184). One rule, one home.
+    from .trial_buckets import summary as bucket_summary
 
-    bucket_counts: list[tuple[str, int]] = []
-    classified = 0
-    for label, words in BUCKETS.items():
-        hit = [row for row in active_all if _hits(row[0] or "", words)]
-        if hit:
-            bucket_counts.append((label, len(hit)))
-            classified += len(hit)
-    bucket_counts.sort(key=lambda item: -item[1])
-    unknown = max(len(active_all) - classified, 0)
-    # The residual's own top words, so the word list can be extended from evidence next time instead of from intuition.
-    _stop = set("the a an of and or to in with for on by vs at is are be as from using use study system device "
-                "implant cohort arm group trial treatment procedure surgery surgical non single double blind open "
-                "evaluation clinical comparison compared safety efficacy intervention standard conventional "
-                "material care approach".split())
-    residual_words: dict[str, int] = {}
-    for text, _status, _start in active_all:
-        body = text or ""
-        if any(_hits(body, words) for words in BUCKETS.values()):
-            continue
-        for token in re.findall(r"[a-z][a-z\-]{3,}", body):
-            token = token.strip("-")
-            if token in _stop or len(token) < 4:
-                continue
-            residual_words[token] = residual_words.get(token, 0) + 1
-    top_residual = sorted(residual_words.items(), key=lambda item: -item[1])[:10]
+    try:
+        stats = bucket_summary(store.conn)
+    except Exception:  # noqa: BLE001 - the rest of the page stands without this cut
+        stats = {}
+    bucket_counts = list((stats.get("counts") or {}).items())
+    unknown = int(stats.get("residual") or 0)
+    active_total = int(stats.get("active") or 0)
+    naming_nothing = int(stats.get("naming_nothing") or 0)
+    top_residual = list(stats.get("residual_words") or [])
     bucket_rows = "".join(f'<tr><td>{esc(label)}</td><td class="num">{n(value)}</td></tr>'
                           for label, value in bucket_counts)
     if unknown:
-        residual_line = (f'没有被任何关键词命中的还有 <b>{n(unknown)}</b> 条'
-                         + (f'（{unknown / len(active_all) * 100:.0f}%）' if active_all else "")
-                         + "——它们的器械名不在上面这张词表里，不代表没有方向。")
+        share = f"（{stats['residual_share']:.0f}%）" if stats else ""
+        # The ceiling, in numbers: rows that name no device at all can never be classified by adding words, and brand
+        # names (Surpass, Novocart, Persona) are unbounded - so the residual will not go to zero, and saying so is part
+        # of the answer rather than a caveat on it.
+        nothing = (f'其中 <b>{n(naming_nothing)}</b> 条的 interventions 里根本没有可识别的器械或术式名词，'
+                   "补词再补也覆盖不到；" if naming_nothing else "")
+        residual_line = (f'没有被任何关键词命中的还有 <b>{n(unknown)}</b> 条{share}——'
+                         + nothing
+                         + "其余多为品牌名（Surpass、Novocart、Persona 之类），品牌名是开集，补不完。"
+                         "所以这个残差不会归零，这是方法的界，不是数据的缺陷。")
     else:
-        residual_line = f'<b>全部 {n(len(active_all))} 条</b>都被至少一个方向命中。'
+        residual_line = f'<b>全部 {n(active_total)} 条</b>都被至少一个方向命中。'
     residual_words_line = (
         '<p class="small muted">未分类里出现最多的词（下一轮补词表就照这个补）：'
         + "、".join(f"{esc(word)} {n(count)}" for word, count in top_residual) + "</p>"
@@ -1258,10 +1218,16 @@ def trials_page(limit: int = 50) -> str:
         + residual_line
         + '表能分类的只有这么多，这是关键词法的上限，不是数据的上限。</p>'
         + residual_words_line
-        + '</div>') if active_all else ""
+        + '</div>') if active_total else ""
 
     by_year: dict[str, int] = {}
-    for _text, _status, start in active_all:
+    # The start-date cut needs the raw rows; the bucket cut took its own copy inside trial_buckets.
+    try:
+        start_rows = store.conn.execute(
+            "SELECT start_date FROM trial WHERE status IN ('RECRUITING','ACTIVE_NOT_RECRUITING')").fetchall()
+    except Exception:  # noqa: BLE001
+        start_rows = []
+    for (start,) in start_rows:
         year = str(start or "")[:4]
         if year.isdigit():
             by_year[year] = by_year.get(year, 0) + 1

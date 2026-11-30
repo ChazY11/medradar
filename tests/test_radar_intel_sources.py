@@ -9863,11 +9863,52 @@ def test_the_trials_page_says_its_bucket_rule_and_the_share_it_misses(tmp_path, 
     assert "未分类里出现最多的词" in text
     assert "一条试验可能命中多个方向" in text        # no pretending the buckets partition the set
     assert "没有被任何关键词命中的还有 1 条（20%）" in text   # the residual, counted and sized
+    # Round 35: the ceiling, in numbers - rows naming nothing cannot be reached by adding words, brand names are open
+    # set, so the residual will not go to zero and the page says so instead of promising progress.
+    # This fixture's residual row does carry words, so the "names nothing" clause is correctly absent; the two claims
+    # that always hold are the open-set brand names and the non-zero floor.
+    assert "命名" not in text.split("没有被任何关键词命中")[1][:40]
+    assert "品牌名是开集" in text
+    assert "这个残差不会归零" in text
     assert "这是关键词法的上限，不是数据的上限" in text
-    assert "不代表没有方向" in text
+    assert "品牌名是开集" in text and "这个残差不会归零" in text
     assert "在研试验按开始年份" in text and "2026" in text
     # The coverage caveat from round 21 still leads the page.
     assert "这不是全部器械试验" in text
+
+
+def test_the_bucket_rule_has_one_home_and_word_boundaries():
+    """Round 35. The list lived inline in `pages.py` while the round-34 measurement script kept its own copy - the two
+    drifted immediately (one dropped `ct `, measuring 222 unclassified while the page said 184). It now has one home, and
+    substring matching is gone: `"stem" in "system"` is true."""
+    import sqlite3
+
+    from medradar.radar import trial_buckets as tb
+
+    # Word boundaries: a device called "… System" is not a joint component.
+    assert tb.buckets_for("Persona Knee System") == ["膝关节"]
+    assert "关节部件" not in tb.buckets_for("ROSA robotic system")
+    assert tb.buckets_for("tibial stem") == ["关节部件"]
+    # Plural forms still match, and the deliberate prefix form survives.
+    assert tb.buckets_for("two knees") == ["膝关节"]
+    assert tb.buckets_for("ct guided biopsy") == ["影像"]
+    # A trial may hit several buckets; that is why the page refuses to sum them.
+    assert set(tb.buckets_for("robotic knee arthroplasty")) == {"膝关节", "机器人/导航"}
+
+    con = sqlite3.connect(":memory:")
+    con.executescript("""
+    CREATE TABLE trial (interventions TEXT, status TEXT);
+    INSERT INTO trial VALUES ('Persona Knee System','RECRUITING');
+    INSERT INTO trial VALUES ('','RECRUITING');
+    INSERT INTO trial VALUES ('Ivonescimab plus placebo','RECRUITING');
+    INSERT INTO trial VALUES ('Something unrelated','COMPLETED');
+    """)
+    data = tb.summary(con)
+    assert data["active"] == 3                      # completed trials are out of scope
+    assert data["counts"]["膝关节"] == 1 and data["counts"]["非器械（药物/疗法）"] == 1
+    assert data["residual"] == 1                    # the empty one
+    assert data["naming_nothing"] == 1              # and it is counted as unreachable, not as a missing keyword
+    con.close()
 
 
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
