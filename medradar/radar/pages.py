@@ -941,6 +941,50 @@ def _tunnel_block(history: Sequence[Mapping[str, Any]] | None = None) -> str:
             + _source_line("data/radar/public_url_history.tsv"))
 
 
+def _ops_history_summary(days: int = 7) -> dict[str, Any]:
+    """Read the nightly snapshots. Absent history is a stated gap, never an empty week."""
+    from .paper_abstract import default_radar_dir
+    from .ops_history import load, summarise
+
+    try:
+        return summarise(load(default_radar_dir(), days=days))
+    except Exception:  # noqa: BLE001 - the page renders without the trend
+        return {}
+
+
+def _history_block(history: Mapping[str, Any] | None) -> str:
+    """The last few nights as a trend: pass rate, step tally, and the nights that are missing.
+
+    A week average over the nights that ran is not "the last week" - the holes are counted and named, because a week with
+    three missing nights and four clean ones is not a clean week.
+    """
+    if not history or not history.get("available"):
+        return ""
+    nights = int(history.get("nights") or 0)
+    holes = history.get("holes") or []
+    failed = int(history.get("selfcheck_failed") or 0)
+    total = int(history.get("selfcheck_total") or 0)
+    steps_ok = int(history.get("steps_ok") or 0)
+    steps_total = int(history.get("steps_total") or 0)
+    tone = "var(--bad)" if (holes or failed) else "var(--muted)"
+    line = (f'<b>{n(nights)} 晚</b>（{esc(str(history.get("first")))} → '
+            f'{esc(str(history.get("last")))}）· 自检失败 '
+            f'<b>{n(failed)}</b>/{n(total)} 项次 · 夜间步骤 ok {n(steps_ok)}/{n(steps_total)}')
+    if holes:
+        shown = "、".join(esc(str(day)) for day in holes[:6])
+        line += (f'<br><span style="color:var(--bad)">缺 {n(len(holes))} 晚：{shown}</span>'
+                 '<span class="small muted">（今天不算在内——今晚的快照要等夜间跑完）</span>')
+    ages = history.get("mean_age_hours") or {}
+    if ages:
+        line += '<br><span class="small muted">平均年龄：' + "、".join(
+            f"{esc(str(name))} {value:g}h" for name, value in list(ages.items())[:8]) + "</span>"
+    commits = int(history.get("commits") or 0)
+    if commits > 1:
+        line += f'<br><span class="small muted">这段里部署过 {n(commits)} 个不同提交</span>'
+    return (f'<h2>最近几晚（运维快照）</h2><p class="small" style="color:{tone}">{line}</p>'
+            + _source_line("data/radar/ops_history.jsonl"))
+
+
 def _night_summary(night: Mapping[str, Any]) -> str:
     """One line at the top of /ops: did the night run, how long ago, and how many steps went wrong.
 
@@ -1108,7 +1152,8 @@ def ops_page(*, data: Mapping[str, Any], build: Mapping[str, Any] | None = None,
              night: Mapping[str, Any] | None = None,
              probe: Mapping[str, Any] | None = None,
              patent_days: Sequence[Mapping[str, Any]] | None = None,
-             tunnel_history: Sequence[Mapping[str, Any]] | None = None) -> str:
+             tunnel_history: Sequence[Mapping[str, Any]] | None = None,
+             history: Mapping[str, Any] | None = None) -> str:
     """The state a maintainer needs, kept off the page a reader uses.
 
     `/sources` answers "what does this tool know, and what does it not" for a reader. Everything about whether the
@@ -1137,6 +1182,7 @@ def ops_page(*, data: Mapping[str, Any], build: Mapping[str, Any] | None = None,
 {_night_block(night or {})}
 {_source_line("data/radar/nightly.jsonl")}
 {_patent_daily_block(patent_days or [])}
+{_history_block(history or {})}
 {_source_line("reference_slim.db 的 patent_fetch_attempt")}
 <h2>自检怎么跑</h2>
 <div class="card"><p class="muted small">
@@ -5005,7 +5051,8 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
                 finally:
                     store2.close()
             return ops_page(data=data, build=build_state, inventory=stock, night=night, probe=probe,
-                            patent_days=patent_days, tunnel_history=_tunnel_rows())
+                            patent_days=patent_days, tunnel_history=_tunnel_rows(),
+                            history=_ops_history_summary())
 
         return HTMLResponse(cached("ops", PAGE_TTL, render))
 

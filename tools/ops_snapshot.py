@@ -1,0 +1,98 @@
+#!/usr/bin/env python3
+"""Write tonight's ops snapshot: self-check totals, dataset ages, nightly steps, deployed commit.
+
+Called by the nightly after the self-check it is recording. Everything is read from what already exists - the
+self-check's own JSON, `data_inventory`, the nightly ledger - so this adds a line, not another source of truth.
+
+    python3 tools/ops_snapshot.py                     # append one line
+    python3 tools/ops_snapshot.py --show --days 7     # read back the summary
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+
+from medradar.radar import ops_history  # noqa: E402 - after the path insert
+
+
+def _selfcheck() -> dict[str, int]:
+    try:
+        finished = subprocess.run([sys.executable, str(ROOT / "tools" / "selfcheck.py"), "--json"],
+                                  capture_output=True, text=True, timeout=900)
+        payload = json.loads(finished.stdout or "{}")
+    except (OSError, subprocess.SubprocessError, ValueError):
+        return {"failed": -1, "total": 0}          # -1 means "could not measure", not "zero failures"
+    return {"failed": int(payload.get("failed") or 0), "total": int(payload.get("total") or 0)}
+
+
+def _ages() -> dict[str, float]:
+    from medradar.radar.data_inventory import inventory
+
+    out: dict[str, float] = {}
+    for row in inventory():
+        if row.get("present") and row.get("age_seconds") is not None:
+            out[str(row["key"])] = round(float(row["age_seconds"]) / 3600.0, 1)
+    return out
+
+
+def _nightly() -> dict[str, int]:
+    from medradar.radar.nightly import read
+
+    data = read()
+    steps = data.get("steps") or []
+    return {"ok": sum(1 for step in steps if step.get("ok")),
+            "total": int(data.get("total_steps") or len(steps))}
+
+
+def _commit() -> str:
+    for path in (ROOT / "DEPLOYED_SHA", Path("/srv/medradar/radar/DEPLOYED_SHA")):
+        try:
+            return path.read_text(encoding="utf-8").strip()[:12]
+        except OSError:
+            continue
+    return ""
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--radar-dir", default="")
+    parser.add_argument("--show", action="store_true")
+    parser.add_argument("--days", type=int, default=7)
+    parser.add_argument("--json", action="store_true")
+    args = parser.parse_args()
+
+    radar = args.radar_dir or None
+    if args.show:
+        data = ops_history.summarise(ops_history.load(radar, days=args.days))
+        if args.json:
+            print(json.dumps(data, ensure_ascii=False, indent=2))
+            return 0
+        if not data.get("available"):
+            print("  还没有任何运维快照")
+            return 2
+        print(f"  {data['nights']} 晚（{data['first']} → {data['last']}）· 缺 {len(data['holes'])} 晚"
+              + (f"：{'、'.join(data['holes'][:5])}" if data["holes"] else ""))
+        print(f"  自检失败 {data['selfcheck_failed']} 次 / 共 {data['selfcheck_total']} 项")
+        print(f"  夜间步骤 ok {data['steps_ok']} / {data['steps_total']}")
+        print(f"  平均年龄（小时）: {data['mean_age_hours']}")
+        return 0
+
+    check = _selfcheck()
+    steps = _nightly()
+    entry = {"selfcheck_failed": check["failed"], "selfcheck_total": check["total"],
+             "steps_ok": steps["ok"], "steps_total": steps["total"],
+             "age_hours": _ages(), "commit": _commit()}
+    path = ops_history.record(radar, entry)
+    print(f"  appended {path}: 自检失败 {check['failed']}/{check['total']} · 步骤 {steps['ok']}/{steps['total']}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

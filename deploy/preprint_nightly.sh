@@ -296,6 +296,18 @@ fi
 # finishes in three, and the page states "还没有查过" for whatever is left instead of implying the source has nothing.
 # The 510(k) lineage: 40,731 filings in ~14 s. It was built once by hand in round 15 and would have sat there, quietly
 # ageing, while the page claimed to describe the corpus. A generated artefact needs a generator that runs.
+# One line per night: self-check totals, dataset ages, step tally, deployed commit. `/ops` summarises the last seven so
+# "is this getting worse" needs no log reading. An absent night stays absent - the summary counts the holes.
+echo "[$(date -Is)] ops snapshot"
+if "$PY" "$REL/tools/ops_snapshot.py" --radar-dir "${MEDRADAR_RADAR_DIR:-/srv/medradar/data/radar}" \
+     > $WORK/step_snapshot.log 2>&1; then
+  tail -1 $WORK/step_snapshot.log
+  mark "ops snapshot" ok "$(grep -oE '自检失败 [0-9]+/[0-9]+' $WORK/step_snapshot.log | head -1)"
+else
+  tail -3 $WORK/step_snapshot.log
+  mark "ops snapshot" warn "写快照失败，/ops 的趋势会缺这一晚"
+fi
+
 echo "[$(date -Is)] lineage"
 if "$PY" "$REL/tools/k510_lineage.py" --corpus /srv/medradar/intel/corpus510k \
      --write /srv/medradar/data/radar/k510_lineage.json > $WORK/step_lineage.log 2>&1; then

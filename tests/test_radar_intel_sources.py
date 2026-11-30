@@ -9550,6 +9550,46 @@ def test_the_data_table_judges_each_dataset_against_its_own_cycle(tmp_path, monk
     assert "跟着每一行走" in page
 
 
+def test_the_ops_history_counts_the_nights_it_does_not_have(tmp_path, monkeypatch):
+    """Round 26. /ops answered "how are things now" and nothing answered "how have they been". The summary refuses to
+    average over the nights that ran and call it a week: holes are counted and named, and today is not a hole."""
+    import json as _json
+    import re
+
+    from medradar.radar.ops_history import history_path, load, record, summarise
+    from medradar.radar.pages import _history_block
+
+    radar = tmp_path / "radar"
+    radar.mkdir()
+    monkeypatch.setenv("MEDRADAR_RADAR_DIR", str(radar))
+    path = history_path(radar)
+    rows = [
+        {"at": "2026-11-24T04:30:00Z", "selfcheck_failed": 0, "selfcheck_total": 8,
+         "steps_ok": 28, "steps_total": 30, "age_hours": {"papers": 10.0}, "commit": "a1"},
+        {"at": "2026-11-26T04:30:00Z", "selfcheck_failed": 2, "selfcheck_total": 8,
+         "steps_ok": 30, "steps_total": 30, "age_hours": {"papers": 11.0}, "commit": "b2"},
+    ]
+    path.write_text("\n".join(_json.dumps(row, ensure_ascii=False) for row in rows) + "\n", encoding="utf-8")
+
+    summary = summarise(load(radar, days=7), today="2026-11-27")
+    assert summary["nights"] == 2
+    assert summary["holes"] == ["2026-11-25"]            # the night that did not run, named
+    assert "2026-11-27" not in summary["holes"]          # today's snapshot has not run yet - not a hole
+    assert summary["selfcheck_failed"] == 2 and summary["selfcheck_total"] == 16
+    assert summary["mean_age_hours"]["papers"] == 10.5
+    assert summary["commits"] == 2
+
+    text = " ".join(re.sub(r"<[^>]+>", " ", _history_block(summary)).split())
+    assert "2 晚" in text and "2026-11-25" in text
+    assert "今天不算在内" in text
+    assert summarise([]) == {"available": False}
+    assert _history_block({}) == ""
+
+    # Appending keeps the file bounded and one line per call.
+    record(radar, {"selfcheck_failed": 0, "selfcheck_total": 8})
+    assert len(load(radar, days=99)) == 3
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 
