@@ -61,6 +61,12 @@ CHECKS: tuple[tuple[str, list[str], str, bool], ...] = (
                           "--auth-file", "/etc/medradar/export-audit.cred", "--kinds", "trials",
                           "--population", "膝关节", "关节部件", "--entities"],
      "页面上的方向条数与导出文件的行数不一致——同一个标签下两个人群", False),
+    # Round 72: the four lanes of /answer, checked against the code that computes them and against an independent SQL count.
+    # Round 66 found 274 vs 200 for the same word and fixed it by printing both rules - documentation, not a check.
+    ("answer lanes", [str(ROOT / "tools" / "answer_audit.py"), "--base", "http://127.0.0.1:8791",
+                      "--auth-file", "/etc/medradar/export-audit.cred",
+                      "--query", "Biomet", "--query", "膝关节"],
+     "四路数字与代码/数据库对不上——同一个词在页面上和库里各算了一次", True),
     # Export integrity, found by machine: a column that exists and is blank in every row means a field was renamed and a
     # consumer was left behind - round 4's paper_id and round 5's evidence_url were exactly that, both invisible to the
     # page. Needs the alpha password, which the gate only stores as a hash; the deployment owns one file instead.

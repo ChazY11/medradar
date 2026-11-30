@@ -11184,6 +11184,20 @@ def test_a_brand_miss_is_not_reported_as_no_failures(tmp_path):
         store.close()
 
 
+def test_the_self_check_runs_the_lane_comparison():
+    """Round 72: the check exists and is wired - a tool nobody runs is the same as no tool."""
+    from pathlib import Path as _Path
+
+    source = (_Path(__file__).resolve().parents[1] / "tools" / "selfcheck.py").read_text(encoding="utf-8")
+    assert '"answer lanes"' in source
+    assert "answer_audit.py" in source
+    # It needs the server (credential file + reference DB), so it is a host-only item.
+    start = source.index('("answer lanes"')
+    # The tuple spans several lines and contains `),` inside its argument list, so read a window rather than slicing on
+    # the first `),` (which truncated at the first function call).
+    assert ", True)" in source[start:start + 700]
+
+
 def test_the_export_audit_separates_crashing_from_finding_and_from_nothing_audited():
     """Audit 26. Measured on the server: `--kinds not_a_kind` died with a KeyError traceback, an unreachable service with a
     URLError traceback, and both exited 1 - the same code as a real finding. A checker that cannot tell "broken" from
@@ -11246,6 +11260,51 @@ def test_every_backlog_gap_offers_a_next_step():
     # And a conclusion renders without any link at all.
     plain = gap_note("no_claimed_predecessor")
     assert "<a" not in plain
+
+
+def test_the_four_lane_numbers_are_checked_against_code_and_sql():
+    """Round 72. Round 66 found /answer saying 274 and /company saying 200 for the same word; the fix was to print both rules,
+    which is documentation, not a check. This is the check: page vs code vs an independent SQL count."""
+    import sys
+    from pathlib import Path as _Path
+
+    root = _Path(__file__).resolve().parents[1]
+    sys.path.insert(0, str(root / "tools"))
+    import answer_audit
+
+    body = ('<h3>devices · <b>1,272</b> 条</h3>'
+            '<h3>trials · 33 条</h3>'
+            '<h3>papers · 0 条 （这条线里没有命中）</h3>'
+            '<h3>patents · 1 条</h3>')
+    lanes = answer_audit.parse_lanes(body)
+    assert lanes == {"devices": 1272, "trials": 33, "papers": 0, "patents": 1}   # comma-separated numbers included
+
+    # Agreement produces no findings.
+    assert answer_audit.compare(lanes, dict(lanes), {"devices": 1272, "patents": 1}) == []
+
+    # A page that shows a different number than the code computed is a finding, named per lane.
+    drifted = dict(lanes, trials=274)
+    found = answer_audit.compare(drifted, lanes, {"devices": 1272, "patents": 1})
+    assert {"layer": "page-vs-code", "lane": "trials", "page": 274, "code": 33} in found
+
+    # And a shared function that drifted from the data is a different finding, also named per lane.
+    found2 = answer_audit.compare(lanes, dict(lanes, devices=99), {"devices": 1272, "patents": 1})
+    assert {"layer": "code-vs-sql", "lane": "devices", "code": 99, "sql": 1272} in found2
+
+    # A page missing a lane cannot be compared - that is cannot-say, not a pass.
+    import urllib.error
+    class _Refused:
+        def __init__(self, *_a, **_k): raise urllib.error.URLError("refused")
+    original = answer_audit.urllib.request.urlopen
+    answer_audit.urllib.request.urlopen = _Refused
+    try:
+        try:
+            answer_audit.page_counts("http://127.0.0.1:9", None, "x")
+            assert False, "should have raised"
+        except answer_audit.CannotSay as problem:
+            assert "服务不可达" in str(problem)
+    finally:
+        answer_audit.urllib.request.urlopen = original
 
 
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
