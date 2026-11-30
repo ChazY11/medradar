@@ -1578,7 +1578,10 @@ def _patent_lane_block(lane: Mapping[str, Any]) -> str:
         until = str(lane.get("cooling_until") or "")[:16].replace("T", " ")
         bits.append(f"<b>冷却中：</b>{n(cooling_count)} 家刚被拒过，暂时不重试"
                     + (f"，最早 {esc(until)} 之后可以再试" if until else "")
-                    + "。冷却期是从抓取记录本身推出来的，不是另记一份——"
+                    + "。冷却按失败次数退避：第 1 次 30 分钟、第 2 次 2 小时、第 3 次起 12 小时"
+                      "（实测 503 约 25 分钟内会恢复，所以首次不该等半天）；"
+                      "中间成功过一次就重新从 30 分钟算起。"
+                      "这些时长是从抓取记录本身推出来的，不是另记一份——"
                       "同一批名字反复撞同一面墙，等于把预算扔进同一个错误里。")
     if attempted:
         refused = "整批被源拒绝" if lane.get("refused") else f"其中 {n(failed)} 家被源拒绝"

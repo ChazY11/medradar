@@ -10482,14 +10482,18 @@ def test_the_patent_block_turns_the_target_into_arithmetic():
 
 
 def test_a_refused_company_is_left_alone_and_the_page_says_until_when(tmp_path):
-    """Round 54. Measured: the same four names were tried at 02:30 and again at 14:09 - eight wasted requests, the same 503.
-    A cooldown is derived from the attempt record itself, so there is no second store of the same fact."""
+    """Round 54-55. Measured: the same four names were tried at 02:30 and again at 14:09 - eight wasted requests. A
+    cooldown derived from the attempt record stops that, and round 55 replaced the fixed 12-hour window with a ladder,
+    because the measured outage was ~25 minutes and half a day of silence was a worse answer than the outage."""
     import re
     import sqlite3
     from datetime import datetime, timedelta, timezone
 
-    from medradar.radar.patent_status import cooldown, cooldown_names
+    from medradar.radar.patent_status import (BACKOFF_MAX_HOURS, backoff_hours, cooldown,
+                                              cooldown_names)
     from medradar.radar.pages import _patent_lane_block
+
+    assert [backoff_hours(n) for n in (1, 2, 3, 9)] == [0.5, 2.0, BACKOFF_MAX_HOURS, BACKOFF_MAX_HOURS]
 
     con = sqlite3.connect(":memory:")
     con.executescript("""
@@ -10497,36 +10501,81 @@ def test_a_refused_company_is_left_alone_and_the_page_says_until_when(tmp_path):
                                        http_status INTEGER, reason TEXT);
     """)
     now = datetime.now(timezone.utc)
-    rows = [
-        ((now - timedelta(hours=2)).isoformat(timespec="seconds"), "Synthes GmbH", 0, 503),
-        ((now - timedelta(hours=2)).isoformat(timespec="seconds"), "Biomet Orthopedics, LLC", 1, 0),
-        ((now - timedelta(hours=30)).isoformat(timespec="seconds"), "Old Failing Co", 0, 503),
-    ]
-    for at, name, ok, status in rows:
+
+    def add(hours_ago, name, ok=False):
         con.execute("INSERT INTO patent_fetch_attempt VALUES (?,?,?,?,?,?)",
-                    (at, name, "google_patents", ok, status, "x"))
+                    ((now - timedelta(hours=hours_ago)).isoformat(timespec="seconds"), name,
+                     "google_patents", ok, 0 if ok else 503, "x"))
+
+    add(0.1, "Once Co")                                   # 6 min ago -> 30 min window, still cooling
+    add(0.1, "Twice Co"); add(1.0, "Twice Co")            # streak 2 -> 2 h
+    add(0.1, "Triple Co"); add(1.0, "Triple Co"); add(2.0, "Triple Co")   # streak 3 -> 12 h
+    add(0.1, "Reset Co", ok=True); add(0.5, "Reset Co")   # a success resets the ladder
+    add(2.0, "Old Failing Co")                            # 2 h old vs a 30 min window -> eligible again
     con.commit()
 
     class _Ref:
         conn = con
 
-    cooling = cooldown(_Ref(), hours=12.0)
-    assert len(cooling) == 1                                   # the recent failure, not the successful one
-    assert list(cooling)[0] == "SYNTHES"
-    assert cooling["SYNTHES"]["http_status"] == 503
-    assert cooldown_names(_Ref(), hours=12.0) == {"SYNTHES"}
-    assert cooldown(_Ref(), hours=0) == {}                     # the feature can be switched off
-    # A failure old enough to be outside the window is not cooling, so nothing is skipped forever.
-    assert cooldown(_Ref(), hours=12.0).get("OLD FAILING") is None
+    cooling = cooldown(_Ref())
+    # RESET is not cooling: its newest attempt succeeded, and a success is the end of a streak by definition.
+    assert set(cooling) == {"ONCE", "TWICE", "TRIPLE"}
+    assert cooling["ONCE"]["wait_hours"] == 0.5 and cooling["ONCE"]["streak"] == 1
+    assert cooling["TWICE"]["wait_hours"] == 2.0 and cooling["TWICE"]["streak"] == 2
+    assert cooling["TRIPLE"]["wait_hours"] == BACKOFF_MAX_HOURS and cooling["TRIPLE"]["streak"] == 3
+    assert "RESET" not in cooling                         # the later success ends the streak
+    assert "OLD FAILING" not in cooling                   # expired window, so nothing is skipped forever
+    assert cooldown_names(_Ref()) == set(cooling)
+    assert cooldown(_Ref(), hours=0) == {}                # the whole ladder can be switched off
+    con.close()
 
     lane = {"rows": 394, "organizations": 148, "attributed": 129, "applicant_rows": 365,
             "query_matched_rows": 606, "labelers": 885, "share": 14.6, "attempted": 4, "failed": 4,
             "refused": True, "cooling_count": 4, "cooling_until": "2026-12-01T02:09", "last_failures": []}
     text = " ".join(re.sub(r"<[^>]+>", " ", _patent_lane_block(lane)).split())
-    # Tags become spaces when stripped, so the label and the number are separated by one.
     assert re.search(r"冷却中：\s*4 家刚被拒过，暂时不重试", text)
     assert "最早 2026-12-01 02:09 之后可以再试" in text
+    assert "第 1 次 30 分钟、第 2 次 2 小时、第 3 次起 12 小时" in text
+    assert "首次不该等半天" in text and "重新从 30 分钟算起" in text
     assert "从抓取记录本身推出来的，不是另记一份" in text
+
+def test_the_fetcher_and_the_page_use_the_same_cooldown(tmp_path):
+    """Round 55. Three separate callers each defaulted to a fixed 12-hour window and silently overrode the ladder: the page
+    said 4 companies until 02:09 while the ladder said 2 until 16:09, and the fetcher then disagreed with both. A rule with
+    three defaults is three rules."""
+    import sqlite3
+    import sys
+    from datetime import datetime, timedelta, timezone
+    from pathlib import Path as _Path
+
+    from medradar.radar.patent_status import cooldown, cooldown_names
+
+    root = _Path(__file__).resolve().parents[1]
+    sys.path.insert(0, str(root / "tools"))
+    import google_patents
+
+    con = sqlite3.connect(":memory:")
+    con.executescript("""
+    CREATE TABLE patent_fetch_attempt (at TEXT, assignee TEXT, source TEXT, ok INTEGER,
+                                       http_status INTEGER, reason TEXT);
+    """)
+    now = datetime.now(timezone.utc)
+    for hours_ago, name, ok in ((0.1, "Twice Co", 0), (1.0, "Twice Co", 0), (0.1, "Old Co", 0)):
+        con.execute("INSERT INTO patent_fetch_attempt VALUES (?,?,?,?,?,?)",
+                    ((now - timedelta(hours=hours_ago)).isoformat(timespec="seconds"), name, "g", ok,
+                     0 if ok else 503, "x"))
+    con.commit()
+
+    class _Ref:
+        conn = con
+
+    ladder = cooldown(_Ref())
+    assert ladder["TWICE"]["wait_hours"] == 2.0
+    # The fetcher's wrapper must agree with the ladder, and with the name set the page shows.
+    assert set(google_patents.cooldown_map(_Ref())) == set(ladder) == cooldown_names(_Ref())
+    assert google_patents.cooldown_map(_Ref())["TWICE"]["retry_at"] == ladder["TWICE"]["retry_at"]
+    # A fixed window is still available, but it has to be asked for.
+    assert google_patents.cooldown_map(_Ref(), hours=12.0)["TWICE"]["wait_hours"] == 12.0
     con.close()
 
 

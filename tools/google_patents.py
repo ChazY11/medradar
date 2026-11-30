@@ -78,7 +78,7 @@ def top_assignees(reference, limit: int) -> list[str]:
     return [str(row[0]) for row in rows if row[0]]
 
 
-def cooldown_map(store: Any, *, hours: float = 12.0) -> dict[str, dict[str, Any]]:
+def cooldown_map(store: Any, *, hours: float | None = None) -> dict[str, dict[str, Any]]:
     """Thin wrapper: the rule lives in `patent_status.cooldown`, so the page and the fetcher cannot disagree."""
     from medradar.radar.patent_status import cooldown
 
@@ -95,8 +95,9 @@ def main() -> int:
     parser.add_argument("--country", default="", help="optional country filter, e.g. US")
     parser.add_argument("--probe", action="store_true",
                         help="issue one request for --assignee and print the parsed shape")
-    parser.add_argument("--cooldown-hours", type=float, default=12.0,
-                        help="skip a company whose last attempt failed within this many hours (0 disables)")
+    parser.add_argument("--cooldown-hours", type=float, default=None,
+                        help="fixed window instead of the backoff ladder (0 disables skipping entirely); "
+                             "omitting it uses patent_status.BACKOFF_SCHEDULE, which is what the page reports")
     parser.add_argument("--stop-after-failures", type=int, default=0,
                         help="abort the batch after this many consecutive source failures; "
                              "measured: 8 companies 503'd in 60 s while the source was closed")

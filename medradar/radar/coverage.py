@@ -116,9 +116,7 @@ def _map_companies(service: Any) -> tuple[int, list[str]]:
 TARGET_APPLICANT_ROWS = 3000
 TARGET_ASSIGNEES = 500
 PER_QUERY_CAP = 40
-#: How long a company that just failed is left alone. Measured 2026-11-30: the same four names were retried 11.5 hours
-#: apart and failed identically, so the window is longer than that.
-COOLDOWN_HOURS = 12.0
+#: The backoff ladder lives in `patent_status.BACKOFF_SCHEDULE`; there is deliberately no second copy of it here.
 #: What a deeper crawl of one company yields, and what it costs. Measured, not estimated.
 DEEP_CRAWL_RECORDS = 174
 DEEP_CRAWL_SECONDS = 35
@@ -173,8 +171,10 @@ def _patent_lane(reference, state: Mapping[str, Any], labelers: int) -> dict[str
 
         failures = recent_failures(reference, limit=5)
         counts = failure_counts(reference)
-        # Round 54: the names being skipped right now, and when the first becomes eligible again.
-        cooling = cooldown(reference, hours=COOLDOWN_HOURS)
+        # Round 55: no override here. Passing a fixed window made the page report a different set of companies than the
+        # fetcher skipped (page said 4 until 02:09, the ladder said 2 until 16:09) - the same "one caller overrides the
+        # rule" mistake that `cooldown_names` had.
+        cooling = cooldown(reference)
     except Exception:  # noqa: BLE001 - the lane renders without them
         failures, counts, cooling = [], {}, {}
     return {"rows": rows, "organizations": organizations, "attributed": attributed,

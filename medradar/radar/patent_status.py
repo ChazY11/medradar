@@ -29,31 +29,49 @@ CREATE TABLE IF NOT EXISTS patent_fetch_state (
 """
 
 
-def cooldown(reference: Any, *, hours: float = 12.0) -> dict[str, dict[str, Any]]:
-    """Companies whose last attempt failed recently, and when each becomes eligible again.
+#: How long to leave a company alone after N consecutive refusals.
+#: Measured 2026-11-30: a 503 burst cleared in about 25 minutes (26 requests succeeded, then refused; re-tested 25 min later
+#: and it was still shut, ~11 h later it was open again), so a fixed 12-hour window punished a company for a five-minute
+#: storm. The schedule starts short and lengthens only when the same name keeps failing.
+BACKOFF_SCHEDULE = ((1, 0.5), (2, 2.0))     # (consecutive failures, hours); 3+ falls back to BACKOFF_MAX_HOURS
+BACKOFF_MAX_HOURS = 12.0
 
-    Round 54. Derived from `patent_fetch_attempt` rather than a new table: that table already records every attempt with
-    its time and HTTP status, and a second store of the same fact is a second thing that can drift. Measured 2026-11-30:
-    the same four names were tried at 02:30 and again at 14:09, eight wasted requests, the same 503 each time.
 
-    One implementation, used by the fetcher (to skip) and by the page (to say what is skipped).
+def backoff_hours(streak: int) -> float:
+    """Hours to wait after `streak` consecutive refusals."""
+    for limit, hours in BACKOFF_SCHEDULE:
+        if streak <= limit:
+            return hours
+    return BACKOFF_MAX_HOURS
+
+
+def cooldown(reference: Any, *, hours: float | None = None) -> dict[str, dict[str, Any]]:
+    """Companies to leave alone right now, with when each becomes eligible and why.
+
+    Round 54 derived this from `patent_fetch_attempt` so there is one record of an attempt, not two. Round 55 replaced the
+    fixed window with a backoff ladder: the first refusal costs 30 minutes, a second 2 hours, a third 12 - because the
+    measured outage was 25 minutes, not half a day.
+
+    `hours` overrides the whole ladder (0 disables it), which keeps "try everything once" reachable on purpose.
     """
     from datetime import datetime, timedelta, timezone
 
-    if hours <= 0:
-        return {}
     now = datetime.now(timezone.utc)
-    cutoff = now - timedelta(hours=hours)
     out: dict[str, dict[str, Any]] = {}
     try:
         rows = reference.conn.execute(
             "SELECT assignee, at, ok, http_status FROM patent_fetch_attempt ORDER BY at DESC").fetchall()
     except Exception:  # noqa: BLE001 - no table means no cooldown, never a failed read
         return {}
+    # Group first, decide second: the first version decided per row and short-circuited on the first one, so every
+    # company looked like a single failure and the ladder never left its bottom rung (caught by the ladder test).
+    grouped: dict[str, list[tuple[Any, Any, Any]]] = {}
     for assignee, at, ok, status in rows:
         key = _norm(str(assignee or ""))
-        if not key or key in out:
-            continue                      # only the newest attempt per company decides
+        if key:
+            grouped.setdefault(key, []).append((at, ok, status))
+    for key, attempts in grouped.items():
+        at, ok, status = attempts[0]                 # newest first
         try:
             when = datetime.fromisoformat(str(at).replace("Z", "+00:00"))
         except ValueError:
@@ -63,15 +81,27 @@ def cooldown(reference: Any, *, hours: float = 12.0) -> dict[str, dict[str, Any]
         if int(ok or 0):
             out[key] = {"cooling": False}
             continue
-        retry = when + timedelta(hours=hours)
-        out[key] = {"cooling": retry > now,
-                    "retry_at": retry.isoformat(timespec="minutes"),
+        # Count consecutive refusals from the newest backwards - a company that failed, succeeded, then failed is on the
+        # first rung again, because the success reset the evidence.
+        streak = 0
+        for _at, _ok, _status in attempts:
+            if int(_ok or 0):
+                break
+            streak += 1
+        wait = float(hours) if hours is not None else backoff_hours(streak)
+        if wait <= 0:
+            out[key] = {"cooling": False}
+            continue
+        retry = when + timedelta(hours=wait)
+        out[key] = {"cooling": retry > now, "retry_at": retry.isoformat(timespec="minutes"),
                     "last_failure_at": when.isoformat(timespec="seconds"),
-                    "http_status": int(status or 0)}
+                    "http_status": int(status or 0), "streak": streak, "wait_hours": wait}
     return {key: value for key, value in out.items() if value.get("cooling")}
 
 
-def cooldown_names(reference: Any, *, hours: float = 12.0) -> set[str]:
+def cooldown_names(reference: Any, *, hours: float | None = None) -> set[str]:
+    """The same rule as `cooldown`, as a set. The signature default must match, or one caller silently overrides the
+    ladder while the other uses it (this bit immediately: `hours=12.0` here made an expired failure look cooling)."""
     return set(cooldown(reference, hours=hours))
 
 
