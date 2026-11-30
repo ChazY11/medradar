@@ -370,18 +370,23 @@ def landing(*, stats: Mapping[str, Any], examples: Sequence[tuple[str, str]],
   <input type="search" name="q" placeholder="一个框查全部：K 号 / DI / DUNS / 型号 / 品牌 / 公司 / PMC 编号 / DOI / 技术领域"
          aria-label="搜索">
   <button type="submit">查</button>
+  <button type="submit" name="all" value="1" style="margin-left:6px">四条线一起看</button>
 </form>
-<p class="muted small" style="margin-top:-6px">按内容分流：论文编号进论文页，技术领域名进领域页，
-其余进器械查询。分流规则写在 <a href="/sources">数据覆盖</a> 的说明里。</p>
+<p class="muted small" style="margin-top:-6px">「查」按内容分流到最相关的一页；「四条线一起看」把器械、试验、论文、专利
+四路结果并排放在一页（<a href="/answer?q=Biomet">例子</a>）。分流规则写在 <a href="/sources">数据覆盖</a> 的说明里。</p>
 <p class="lede">输入 K 号、DI、DUNS、型号、品牌或公司名。批文正文、厂家自己写的规格、现场失效、
 在研试验、专利、相关论文——一次查完，全部来自本地数据，不联网、不等待。</p>
-<form class="search" method="get" action="/device">
-  <input type="search" name="query" placeholder="例如 X1209255、K213506、830350380、Medtronic"
-         autofocus aria-label="查询">
-  <button type="submit">查询</button>
-</form>
 <div class="examples">试试：{chips}</div>
-<div class="second">
+<!-- Round 64: these two boxes were competing with the one box above for the same job, and the page opened with three
+     inputs. They are still here - a reader who wants one lane exactly should not have to learn the routing - but folded
+     away, so the first thing on the page is one field. -->
+<details class="second" style="margin:12px 0">
+  <summary class="hint">或者只查一条线（器械编号/型号，或论文编号反查产品）</summary>
+  <form class="search" method="get" action="/device" style="margin-top:8px">
+    <input type="search" name="query" placeholder="例如 X1209255、K213506、830350380、Medtronic"
+           aria-label="器械查询">
+    <button type="submit">查器械</button>
+  </form>
   <p class="hint">手上是一篇论文，想知道做这东西的是谁？</p>
   <form class="search" method="get" action="/paper">
     <input type="search" name="id" placeholder="论文编号，例如 PMC12568234" aria-label="论文编号">
@@ -389,7 +394,7 @@ def landing(*, stats: Mapping[str, Any], examples: Sequence[tuple[str, str]],
   </form>
   <p class="hint">也有 <a href="/compare?q=Medtronic,Bauerfeind">公司对比</a> 与
   <a href="/map">科技地图</a>。</p>
-</div>
+</details>
 <div class="grid">{cards}</div>
 {counts_note}
 {literature_note}
@@ -6504,7 +6509,8 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
         return HTMLResponse(cached(f"area:{name}:{codes}", PAGE_TTL, render))
 
     @router.get("/search")
-    def search_view(q: str = Query("", max_length=200)) -> Any:
+    def search_view(q: str = Query("", max_length=200),
+                    all_: str = Query("", alias="all", max_length=8)) -> Any:
         """One box for everything the site can answer.
 
         The front page had two: a device box and a paper box. A reader holding "PMC13788955", "Dental" or
@@ -6518,6 +6524,11 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
         text = " ".join(str(q or "").split())
         if not text:
             return RedirectResponse("/", status_code=303)
+
+        # Round 64: the home page offers one field with two questions - 「查」 (route to the best lane) and 「四条线一起看」
+        # (all four side by side). Asking for all four is an instruction, not a guess, so it skips the routing entirely.
+        if str(all_ or "").strip() in ("1", "true", "yes", "on"):
+            return RedirectResponse(f"/answer?q={quote(text)}", status_code=303)
 
         # A paper identifier is unambiguous: PMC ids, bare PMIDs, and DOIs.
         if _looks_like_paper_id(text):

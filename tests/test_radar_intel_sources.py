@@ -10988,6 +10988,32 @@ def test_one_query_answers_on_four_lanes_without_merging_them(tmp_path):
         store.close()
 
 
+def test_the_home_page_opens_with_one_field_and_two_questions():
+    """Round 64. The page said 「One box first」 in a comment and then showed three inputs. Measured on the live site: a
+    first-time reader saw /search, /device and /paper competing for the same job. The extra lanes are folded away and the
+    one field can ask for all four lanes instead of a route."""
+    import re
+
+    source = (_PATH_ROOT / "medradar/radar/pages.py").read_text(encoding="utf-8")
+    start = source.index('<form class="search" method="get" action="/search"')
+    end = source.index("</form>", start)
+    form = source[start:end]
+    assert 'name="all" value="1"' in form                    # the second question, on the same field
+    assert "四条线一起看" in source
+    # The two competing boxes are inside a <details>, not above the fold.
+    details_at = source.index("<details", start)
+    device_at = source.index('action="/device"', start)
+    paper_at = source.index('action="/paper"', start)
+    assert details_at < device_at and details_at < paper_at
+    # The search route honours the flag before any routing guess.
+    route = source[source.index('def search_view('):source.index('def answer_view(')]
+    assert 'alias="all"' in route
+    assert '"/answer?q={quote(text)}"' in route
+    all_at = route.index("alias=\"all\"")
+    assert route.index("answer?q=") > all_at
+    assert route.index("_looks_like_paper_id") > route.index("answer?q="), "the flag must beat the routing"
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 
