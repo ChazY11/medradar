@@ -167,7 +167,10 @@ mark "store probe" ok "$(grep -o 'page_level_silent": \[[^]]*\]' "${MEDRADAR_RAD
 # normal answer - that is the useful finding, because it means fixing them by inspection would have been
 # guesswork (audit 16, round 161).
 echo "[$(date -Is)] quiet swallows"
-: "${RADAR:=$WORK}"
+# Measured 2026-11-30: `RADAR` was never set, so the old default sent this looking in the night's temp directory
+# and the step reported 「没有 quiet.jsonl（服务未设 MEDRADAR_QUIET_LOG）」 - while the service had it configured and the
+# file was sitting in the data directory. A wrong reason is worse than no answer: it points at the wrong repair.
+RADAR="${RADAR:-${MEDRADAR_RADAR_DIR:-/srv/medradar/data/radar}}"
 QUIET="$RADAR/quiet.jsonl"
 if [ -f "$QUIET" ]; then
   report="$(/srv/medradar/radar-venv/bin/python "$ROOT/tools/quiet_report.py" "$QUIET" --top 5 2>"$WORK/step_quiet.log" || true)"
@@ -181,7 +184,9 @@ if [ -f "$QUIET" ]; then
   mv -f "$QUIET" "$QUIET.prev" 2>/dev/null || true
   : > "$QUIET" && chown medradar:medradar "$QUIET" 2>/dev/null || true
 else
-  mark "quiet swallows" warn "没有 $QUIET（服务未设 MEDRADAR_QUIET_LOG）"
+  # Now that the path is right, absence means the file is genuinely missing: say that, and name the variable that
+  # decides it, rather than blaming a setting the unit does set.
+  mark "quiet swallows" warn "没有 $QUIET（服务未设 MEDRADAR_QUIET_LOG，或这个路径下没有文件）"
 fi
 
 echo "[$(date -Is)] done: $(ls "$OUT"/*.json 2>/dev/null | wc -l) records"

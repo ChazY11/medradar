@@ -9284,6 +9284,24 @@ def test_the_night_summary_counts_the_whole_run_not_the_window(tmp_path, monkeyp
     assert "时间读不出来" not in text
 
 
+def test_the_quiet_swallows_step_looks_where_the_service_writes():
+    """Round 18. The nightly used `RADAR` (never set) with a `$WORK` default, so it looked for quiet.jsonl in the night's
+    temp directory and reported 「服务未设 MEDRADAR_QUIET_LOG」 - while the unit does set it and the file was sitting in
+    the data directory. A wrong reason points at the wrong repair."""
+    from pathlib import Path as _Path
+
+    root = _Path(__file__).resolve().parents[1]
+    script = (root / "deploy" / "preprint_nightly.sh").read_text(encoding="utf-8")
+
+    # The path must fall back to the same variable the rest of the script uses, not to the temp work directory.
+    assert 'RADAR="${RADAR:-${MEDRADAR_RADAR_DIR:-/srv/medradar/data/radar}}"' in script
+    assert ': "${RADAR:=$WORK}"' not in script
+    # And the absence message must not assert a setting this deployment does set.
+    assert "服务未设 MEDRADAR_QUIET_LOG，或这个路径下没有文件" in script
+    # Zero fires is the normal answer and must be reported as ok, not as a warning.
+    assert 'mark "quiet swallows" ok "这一窗口没有页面在吞掉异常"' in script
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 
