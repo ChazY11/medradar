@@ -33,6 +33,9 @@ DRY_FLAG=""
 [ "${MEDRADAR_NIGHTLY_DRY:-}" = "1" ] && DRY_FLAG="--dry"
 RUN=$(MEDRADAR_RADAR_DIR=${MEDRADAR_RADAR_DIR:-/srv/medradar/data/radar} "$PY" "$LOG" start $DRY_FLAG 2>/dev/null || date -Is)
 mark() { MEDRADAR_RADAR_DIR=${MEDRADAR_RADAR_DIR:-/srv/medradar/data/radar} "$PY" "$LOG" mark "$1" "$2" "$RUN" "$3" 2>/dev/null || true; }
+# markn STEP STATUS NOTE COUNTS — the same line, plus machine-readable numbers, so /ops can show a delta instead of a tick.
+# A step that reports ok for six nights while storing nothing is indistinguishable from a healthy one on a tick-only ledger.
+markn() { MEDRADAR_RADAR_DIR=${MEDRADAR_RADAR_DIR:-/srv/medradar/data/radar} "$PY" "$LOG" mark "$1" "$2" "$RUN" "$3" --count "$4" 2>/dev/null || true; }
 grab() { grep -oE "$1" "$2" 2>/dev/null | head -1 | tr -d '\n'; }
 # The number inside a "key": N pair, for notes that read as prose rather than as JSON.
 num() { grab "$1" "$2" | tr -dc '0-9'; }
@@ -132,7 +135,7 @@ echo "[$(date -Is)] re-index papers"
 "$PY" "$REL/tools/papers_index.py" --corpus "$OUT" > $WORK/step_index.log 2>&1 || true
 tail -4 $WORK/step_index.log
 # The count alone hid 270 files that could not be indexed; the note now carries why.
-mark "papers:index" ok "$(grab '"papers_indexed": [0-9]+' $WORK/step_index.log) / files $(grab '"files_seen": [0-9]+' $WORK/step_index.log) / no-title $(grab '"skipped_no_title": [0-9]+' $WORK/step_index.log)"
+markn "papers:index" ok "$(grab '"papers_indexed": [0-9]+' $WORK/step_index.log) / files $(grab '"files_seen": [0-9]+' $WORK/step_index.log)" "indexed=$(num '"papers_indexed": [0-9]+' $WORK/step_index.log)"
 
 # The technology-map page is served from this snapshot. Measured: computing it live over 122k nodes
 # took longer than two minutes, and the answer cannot change faster than the 300 s scheduler cycle.
@@ -140,7 +143,7 @@ echo "[$(date -Is)] technology map snapshot"
 "$PY" "$REL/tools/build_map.py" --radar "${MEDRADAR_RADAR_DIR:-/srv/medradar/data/radar}" \
   --out "${MEDRADAR_RADAR_DIR:-/srv/medradar/data/radar}/map_page.json" > $WORK/step_map.log 2>&1 || true
 tail -3 $WORK/step_map.log
-mark "map" ok "$(grab '"nodes": [0-9]+' $WORK/step_map.log)"
+markn "map" ok "$(grab '"nodes": [0-9]+' $WORK/step_map.log)" "nodes=$(num '"nodes": [0-9]+' $WORK/step_map.log)"
 
 # The landing page reads these instead of counting 5.2M device rows and 785k paper rows on every
 # visit. Measured: 1.8 s cold locally, 6.5 s through the tunnel, became 0.35 s. The page prints the
@@ -150,7 +153,7 @@ echo "[$(date -Is)] materialised counts"
   --reference "${MEDRADAR_REFERENCE_DB:-/srv/medradar/reference_slim.db}" \
   --corpus "${MEDRADAR_CORPUS_DIR:-/srv/medradar/intel/corpus510k}" --refresh > $WORK/step_stats.log 2>&1 || true
 tail -2 $WORK/step_stats.log
-mark "counts" ok "$(grab '"papers": [0-9]+' $WORK/step_stats.log)"
+markn "counts" ok "$(grab '"papers": [0-9]+' $WORK/step_stats.log)" "papers=$(num '"papers": [0-9]+' $WORK/step_stats.log)"
 
 echo "[$(date -Is)] specialty stats"
 "$PY" "$REL/tools/specialty_stats.py" --refresh --reference "${MEDRADAR_REFERENCE_DB:-/srv/medradar/reference_slim.db}" > $WORK/step_specialty.log 2>&1 || true
@@ -209,7 +212,7 @@ echo "$(date -Is) failure sweep"
   --codes 40 --pages-per-code 2 --rate 2 --json > $WORK/step_sweep.log 2>&1 \
   || echo "$(date -Is) failure sweep failed"
 tail -2 $WORK/step_sweep.log
-mark "failure sweep" ok "$(grab '"swept": [0-9]+' $WORK/step_sweep.log)"
+markn "failure sweep" ok "$(grab '"swept": [0-9]+' $WORK/step_sweep.log)" "swept=$(num '"swept": [0-9]+' $WORK/step_sweep.log)"
 
 # The radar lane and the field index are two pipelines that only met by hand until round 98: `radar run`
 # recorded papers into the ledger, the field pages read this directory, and nothing carried one into the

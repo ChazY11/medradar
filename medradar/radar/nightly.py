@@ -25,6 +25,49 @@ def ledger_path(directory: str | os.PathLike[str] | None = None) -> Path:
     return base / "nightly.jsonl"
 
 
+def _step_deltas(rows: list[dict[str, Any]], run_id: str) -> list[dict[str, Any]]:
+    """Per step: this run's counts, the previous run's, and the change.
+
+    Only steps that recorded counts appear - a tick with no numbers is not evidence of anything, and inventing a zero would
+    turn "not measured" into "produced nothing".
+    """
+    this_run: dict[str, dict[str, int]] = {}
+    previous: dict[str, dict[str, int]] = {}
+    seen_runs: list[str] = []
+    for row in rows:
+        run = row.get("run")
+        if run not in seen_runs:
+            seen_runs.append(run)
+    older = [run for run in seen_runs if run != run_id]
+    last_other = older[-1] if older else None
+    for row in rows:
+        counts = row.get("counts")
+        if not isinstance(counts, dict):
+            continue
+        clean = {}
+        for key, value in counts.items():
+            try:
+                clean[str(key)] = int(value)
+            except (TypeError, ValueError):
+                continue
+        if not clean:
+            continue
+        if row.get("run") == run_id:
+            this_run[str(row.get("step"))] = clean
+        elif last_other is not None and row.get("run") == last_other:
+            previous[str(row.get("step"))] = clean
+    out = []
+    for step, counts in sorted(this_run.items()):
+        before = previous.get(step) or {}
+        change = {}
+        for key, value in counts.items():
+            if key in before:
+                change[key] = value - before[key]
+        out.append({"step": step, "counts": counts, "previous": before, "change": change,
+                    "compared_with": last_other})
+    return out
+
+
 def read(directory: str | os.PathLike[str] | None = None, *, limit_steps: int = 20) -> dict[str, Any]:
     """The most recent run and its steps. `available: False` means nothing has run yet."""
     path = ledger_path(directory)
@@ -48,6 +91,9 @@ def read(directory: str | os.PathLike[str] | None = None, *, limit_steps: int = 
             start_row = row
             break
     steps = [row for row in rows if row.get("run") == run_id and row.get("step") != "_start"]
+    # Round 46: what each step produced, and how that compares with the run before. A step that reports 「ok」 for six
+    # nights while storing nothing is indistinguishable from a healthy one on a tick-only ledger.
+    deltas = _step_deltas(rows, run_id)
     # A run that never reached `done` was interrupted - killed by hand, by a timeout, or by the box
     # going away. Measured 2026-11-28: an aborted test left a two-step run in the ledger, and the page
     # presented it as 最近一次夜间任务, which reads as "the job ran and this is what it did".
@@ -56,6 +102,7 @@ def read(directory: str | os.PathLike[str] | None = None, *, limit_steps: int = 
     return {
         "available": True,
         "run": run_id,
+        "deltas": deltas,
         # Measured 2026-11-30: a run with 29 steps was presented as "共 20 步" because the slice was the only thing the
         # page saw. Showing a window and calling it the whole is the same lie as a truncated export labelled as the set.
         "steps": shown,

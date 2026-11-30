@@ -64,9 +64,13 @@ def start(path: Path | None = None, *, run: str | None = None, dry: bool = False
     return run_id
 
 
-def mark(step: str, ok: bool, note: str = "", *, run: str, path: Path | None = None) -> None:
-    _append(path or DEFAULT_PATH, {"run": run, "step": step, "ok": bool(ok), "at": _now(),
-                                   "note": str(note)[:300]})
+def mark(step: str, ok: bool, note: str = "", *, run: str, path: Path | None = None,
+         counts: dict[str, int] | None = None) -> None:
+    payload: dict[str, Any] = {"run": run, "step": step, "ok": bool(ok), "at": _now(),
+                               "note": str(note)[:300]}
+    if counts:
+        payload["counts"] = {str(key): int(value) for key, value in counts.items()}
+    _append(path or DEFAULT_PATH, payload)
 
 
 def read(path: Path | None = None, *, limit_steps: int = 20) -> dict[str, Any]:
@@ -90,8 +94,33 @@ def main(argv: list[str] | None = None) -> int:
         print(start(path, dry="--dry" in args))
         return 0
     if command == "mark" and len(args) >= 3:
-        run = args[3] if len(args) > 3 else start(path)
-        mark(args[1], args[2] in ("ok", "true", "1"), args[4] if len(args) > 4 else "", run=run, path=path)
+        rest = [item for item in args[3:] if not item.startswith("--count")]
+        run = rest[0] if rest else start(path)
+        note = rest[1] if len(rest) > 1 else ""
+        # Round 46: a step that says "ok" but stored nothing for six nights is the failure this file exists to show.
+        # `--count key=N` records what the step actually produced, so the page can show a delta instead of a tick.
+        counts: dict[str, int] = {}
+        for index, item in enumerate(args):
+            if item == "--count" and index + 1 < len(args):
+                for pair in args[index + 1].split(","):
+                    if "=" not in pair:
+                        continue
+                    key, _, value = pair.partition("=")
+                    try:
+                        counts[key.strip()] = int(value.strip())
+                    except ValueError:
+                        continue
+            elif item.startswith("--count="):
+                for pair in item.split("=", 1)[1].split(","):
+                    if "=" not in pair:
+                        continue
+                    key, _, value = pair.partition("=")
+                    try:
+                        counts[key.strip()] = int(value.strip())
+                    except ValueError:
+                        continue
+        mark(args[1], args[2] in ("ok", "true", "1"), note, run=run, path=path,
+             counts=counts or None)
         return 0
     print(__doc__)
     return 2

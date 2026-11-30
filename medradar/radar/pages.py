@@ -1044,6 +1044,39 @@ def _history_block(history: Mapping[str, Any] | None) -> str:
             + _source_line("data/radar/ops_history.jsonl"))
 
 
+def _night_deltas(night: Mapping[str, Any]) -> str:
+    """Which steps moved last night, and which reported ok without producing anything.
+
+    Round 46. The ledger used to carry a tick per step, so a lane that stored nothing for six nights looked exactly like a
+    working one. A step whose counts did not change is reported as 持平, not as healthy - the page cannot tell "no new data
+    at the source" from "the source stopped moving", and saying 持平 is more honest than showing a tick.
+    """
+    rows = night.get("deltas") or []
+    if not rows:
+        return ""
+    html_rows = []
+    for row in rows:
+        parts = []
+        for key, value in row["counts"].items():
+            change = row["change"].get(key)
+            if change is None:
+                parts.append(f"{esc(str(key))} {n(value)}")
+            elif change == 0:
+                parts.append(f'{esc(str(key))} {n(value)} <span class="muted">持平</span>')
+            else:
+                sign = "+" if change > 0 else "\u2212"
+                parts.append(f'{esc(str(key))} {n(value)} <span class="muted">{sign}{n(abs(change))}</span>')
+        html_rows.append(f'<tr><td><code>{esc(str(row["step"]))}</code></td>'
+                         f'<td class="small">{" · ".join(parts)}</td></tr>')
+    compared = rows[0].get("compared_with") or ""
+    return ('<h3>每一步产出了什么</h3>'
+            '<table><thead><tr><th>步骤</th><th>本次计数与相对上次的变化</th></tr></thead>'
+            f'<tbody>{"".join(html_rows)}</tbody></table>'
+            f'<p class="small muted">对比上一次运行{f"（{esc(str(compared))}）" if compared else ""}。'
+            '「持平」意味着这一步跑了但数量没变——可能是源没有新数据，也可能是源已经不动了；'
+            '这一页区分不了这两者，但把「持平」写出来比显示一个勾要诚实。</p>')
+
+
 def _night_summary(night: Mapping[str, Any]) -> str:
     """One line at the top of /ops: did the night run, how long ago, and how many steps went wrong.
 
@@ -1370,6 +1403,7 @@ def ops_page(*, data: Mapping[str, Any], build: Mapping[str, Any] | None = None,
     body = f"""
 <h1>运维状态</h1>
 {_night_summary(night or {})}
+{_night_deltas(night or {})}
 {_tunnel_block(tunnel_history or [])}
 {_access_ask_block()}
 <p class="lede">这台机器现在怎么样：部署的是哪个提交、自检过没过、物化表新不新、夜间任务做了什么。

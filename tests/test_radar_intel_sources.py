@@ -10241,6 +10241,47 @@ def test_the_entity_check_picks_its_samples_from_the_index(tmp_path):
     assert export_audit.pick_samples(str(tmp_path / "missing.db")) == {}
 
 
+def test_the_ledger_records_what_each_step_produced_and_the_delta(tmp_path):
+    """Round 46. A tick per step cannot tell a working lane from one that has stored nothing for six nights. Steps now
+    record counts, and /ops shows the change - with 「持平」 rather than a tick when the number did not move."""
+    import json
+    import re
+    from pathlib import Path as _Path
+
+    from medradar.radar import nightly
+    from medradar.radar.pages import _night_deltas
+
+    rows = [
+        {"run": "r1", "step": "papers", "ok": True, "at": "2026-11-29T04:00:00+00:00",
+         "counts": {"papers": 100, "stored": 90}},
+        {"run": "r1", "step": "done", "ok": True, "at": "2026-11-29T05:00:00+00:00"},
+        {"run": "r2", "step": "_start", "ok": True, "at": "2026-11-30T04:00:00+00:00"},
+        {"run": "r2", "step": "papers", "ok": True, "at": "2026-11-30T04:10:00+00:00",
+         "counts": {"papers": 145, "stored": 90}},
+    ]
+    (_Path(tmp_path) / "nightly.jsonl").write_text(
+        "\n".join(json.dumps(row, ensure_ascii=False) for row in rows) + "\n", encoding="utf-8")
+
+    data = nightly.read(tmp_path)
+    assert data["run"] == "r2"
+    delta = data["deltas"][0]
+    assert delta["step"] == "papers"
+    assert delta["change"] == {"papers": 45, "stored": 0}     # 90 -> 90 is a flat line, and that is the point
+    assert delta["compared_with"] == "r1"
+
+    text = " ".join(re.sub(r"<[^>]+>", " ", _night_deltas(data)).split())
+    assert "papers 145 +45" in text
+    assert "stored 90 持平" in text            # a tick would hide this
+    assert "多一次运行" not in text and "对比上一次运行" in text
+
+    # A run whose steps recorded no counts shows nothing rather than a row of zeros: not-measured is not zero.
+    (_Path(tmp_path) / "nightly.jsonl").write_text(
+        "\n".join(json.dumps({"run": "r3", "step": "papers", "ok": True}) for _ in range(1)) + "\n",
+        encoding="utf-8")
+    assert nightly.read(tmp_path)["deltas"] == []
+    assert _night_deltas(nightly.read(tmp_path)) == ""
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 
