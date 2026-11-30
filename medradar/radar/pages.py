@@ -952,6 +952,33 @@ def _ops_history_summary(days: int = 7) -> dict[str, Any]:
         return {}
 
 
+def _access_ask_block() -> str:
+    """The one operator action that would make the entry stable - and what it would and would not change.
+
+    Round 32, the counterpart to round 31's patent card. Measured on this host 2026-11-30: caddy 2.11.4 installed but
+    disabled, the app bound to 127.0.0.1:8791 only, the iptables chain carrying no 80/443 rules at all, and both ports
+    timing out from outside. So the gate is the Lighthouse console firewall, and no amount of local work moves it.
+
+    Stated with its cost: without a domain there is no certificate, so the entry would be plain HTTP and the alpha
+    password would cross the network in clear text. That is a real trade-off, not a footnote to bury.
+    """
+    return ('<div class="card"><p><b>想要一个不会每 20 分钟换一次的地址，需要你做一次点击。</b></p>'
+            '<ol class="small">'
+            '<li>腾讯云轻量控制台 → 这台实例 → <b>防火墙</b> → 添加规则：'
+            '<code>TCP:80</code> 与 <code>TCP:443</code>，来源 <code>0.0.0.0/0</code>。'
+            '本机已经实测过：iptables 里没有这两条端口的规则，公网访问超时——挡在控制台，不在系统里。</li>'
+            '<li>放行后说一声，我这边一条命令接上反向代理：'
+            '<code>install -m 644 deploy/ops/Caddyfile.radar /etc/caddy/Caddyfile</code> 然后 '
+            '<code>systemctl enable --now caddy</code>。Caddy 2.11.4 已经装好，只差启用。</li>'
+            '<li>验证：从外部 <code>curl -I http://170.106.142.49/</code> 应当先看到 '
+            '<b>401</b>（没有口令），带口令是 <b>200</b>——和本机一致。</li>'
+            '</ol>'
+            '<p class="small muted"><b>要说清的代价：</b>没有域名就没有证书。只放行端口的话，入口是 <b>明文 HTTP</b>，'
+            '口令会在公网明路上走。有域名指向这台机器就能自动签证书、自动续期，那才是真正可长期引用的入口。'
+            '两件事都不改变现状的其余部分：口令门禁、只读约束、导出审计全部照旧——Caddy 只做转发，'
+            '连 <code>Authorization</code> 头都原样带过去。</p></div>')
+
+
 def _history_block(history: Mapping[str, Any] | None) -> str:
     """The last few nights as a trend: pass rate, step tally, and the nights that are missing.
 
@@ -1195,6 +1222,7 @@ def ops_page(*, data: Mapping[str, Any], build: Mapping[str, Any] | None = None,
 <h1>运维状态</h1>
 {_night_summary(night or {})}
 {_tunnel_block(tunnel_history or [])}
+{_access_ask_block()}
 <p class="lede">这台机器现在怎么样：部署的是哪个提交、自检过没过、物化表新不新、夜间任务做了什么。
 读者要看「这个工具知道什么」，在 <a href="/sources">数据覆盖</a>。</p>
 {_deploy_block(build or {})}

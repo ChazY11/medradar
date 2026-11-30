@@ -9773,6 +9773,58 @@ def test_the_patent_block_says_blocked_and_names_the_way_out():
     assert _patent_lane_block({}) == ""
 
 
+def test_the_access_card_states_the_click_and_its_cost():
+    """Round 32, the counterpart to round 31's patent card. Measured: caddy installed but disabled, the app on
+    127.0.0.1:8791, no 80/443 rules in the host firewall, both ports timing out from outside - the gate is the console.
+    A card that asked for the click without naming the plaintext cost would be selling, not reporting."""
+    import re
+    from pathlib import Path as _Path
+
+    from medradar.radar.pages import _access_ask_block
+
+    text = " ".join(re.sub(r"<[^>]+>", " ", _access_ask_block()).split())
+
+    assert "需要你做一次点击" in text
+    assert "TCP:80" in text and "TCP:443" in text          # the two rules to add
+    assert "挡在控制台，不在系统里" in text                 # where the block actually is, measured
+    assert "systemctl enable --now caddy" in text          # the command that follows
+    assert "401" in text and "200" in text                 # how it will be verified
+    # The cost, stated rather than buried: no domain means no certificate.
+    assert "没有域名就没有证书" in text and "明文 HTTP" in text
+    # And what the change does not touch.
+    assert "口令门禁" in text and "导出审计" in text and "只做转发" in text
+
+    # The Caddyfile ships with the repo, so the click is followed by one install rather than an afternoon of setup.
+    root = _Path(__file__).resolve().parents[1]
+    caddy = (root / "deploy" / "ops" / "Caddyfile.radar").read_text(encoding="utf-8")
+    assert "reverse_proxy 127.0.0.1:8791" in caddy
+    assert "Authorization" in caddy                        # the note that the gate is untouched
+    assert "encode zstd gzip" in caddy
+
+
+def test_a_wrong_checkout_root_is_an_error_not_twenty_findings(tmp_path):
+    """Round 32, found by pointing --root at the wrong directory by hand. The tool answered 「20 files checked, 20
+    drifted」 - a confident finding built on a missing comparison base. Every one of those twenty files was fine."""
+    import subprocess as _sp
+    import sys as _sys
+    from pathlib import Path as _Path
+
+    root = _Path(__file__).resolve().parents[1]
+    wrong = _sp.run([_sys.executable, str(root / "tools" / "deploy_drift.py"), "--root", str(tmp_path)],
+                    capture_output=True, text=True, timeout=120)
+    assert wrong.returncode == 2, wrong.stdout + wrong.stderr
+    assert "指向的不是这个项目的 checkout" in wrong.stdout
+    assert "仓库侧文件不存在" in wrong.stdout
+    # It must not print a drift tally at all, because it never compared anything.
+    assert "drifted" not in wrong.stdout
+
+    # The real checkout still works, and on this host the live files are absent - skipped, not drifted.
+    good = _sp.run([_sys.executable, str(root / "tools" / "deploy_drift.py"), "--ignore-missing-live"],
+                   capture_output=True, text=True, timeout=120)
+    assert good.returncode == 0, good.stdout + good.stderr
+    assert "drifted" in good.stdout and ", 0 drifted" in good.stdout
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 

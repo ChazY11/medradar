@@ -116,6 +116,7 @@ python3 <release>/tools/selfcheck.py --quick    # 跳过两个慢的探针
 | 路径 | 仓库副本 |
 | --- | --- |
 | `/srv/medradar/ops/radar_health.py` | `deploy/ops/radar_health.py` |
+| `/srv/medradar/radar/app/deploy/ops/Caddyfile.radar` | `deploy/ops/Caddyfile.radar` |
 | `/etc/systemd/system/medradar-radar-web.service.d/cwd.conf` | `deploy/systemd/medradar-radar-web.service.d/cwd.conf` |
 | `/etc/systemd/system/medradar-radar-web.service.d/intel.conf` | `deploy/systemd/medradar-radar-web.service.d/intel.conf` |
 | `/etc/systemd/system/medradar-radar-web.service.d/quiet.conf` | `deploy/systemd/medradar-radar-web.service.d/quiet.conf` |

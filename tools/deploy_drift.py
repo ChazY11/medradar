@@ -27,6 +27,9 @@ MANIFEST: dict[str, str] = {
     # The health probe lived only on the server until round 12 - 14 KB of logic nobody could review, change or redeploy
     # from the repository, and it was the file that went red during a deploy. Server-only files drift silently.
     "/srv/medradar/ops/radar_health.py": "deploy/ops/radar_health.py",
+    # Round 32: the Caddy config ships with the repo so the console click is followed by one install, and so the proxy
+    # behaviour (pass-through of Authorization) is reviewable instead of typed on the box.
+    "/srv/medradar/radar/app/deploy/ops/Caddyfile.radar": "deploy/ops/Caddyfile.radar",
     "/etc/systemd/system/medradar-radar-web.service": "deploy/systemd/medradar-radar-web.service",
     "/etc/systemd/system/medradar-radar-scheduler.service": "deploy/systemd/medradar-radar-scheduler.service",
     "/etc/systemd/system/medradar-public-tunnel.service": "deploy/systemd/medradar-public-tunnel.service",
@@ -94,7 +97,23 @@ def main() -> int:
                         help="workstation mode: live files absent is 'skipped', not drift")
     args = parser.parse_args()
 
-    rows = compare(Path(args.root), ignore_missing_live=args.ignore_missing_live)
+    root = Path(args.root)
+    # Round 32, found by pointing --root at the wrong directory by hand: the tool reported 「20 files checked, 20 drifted」
+    # instead of saying the checkout side was missing. A wrong input must not look like a confident finding - every one of
+    # the twenty files was fine; the comparison base was the releases/ parent instead of one release.
+    missing_repo = [repo for repo in MANIFEST.values() if not (root / repo).exists()]
+    if missing_repo:
+        message = (f"--root {root} 指向的不是这个项目的 checkout："
+                   f"{len(missing_repo)}/{len(MANIFEST)} 个仓库侧文件不存在（例如 {missing_repo[0]}）。"
+                   "这里应当指向 release 目录（含 medradar/ tools/ deploy/）。")
+        if args.json:
+            print(json.dumps({"error": "bad-root", "message": message, "missing": missing_repo[:5]},
+                             ensure_ascii=False, indent=2))
+        else:
+            print(f"  {message}")
+        return 2
+
+    rows = compare(root, ignore_missing_live=args.ignore_missing_live)
     drift = [row for row in rows if row["state"] not in {"same", "skipped"}]
     if args.json:
         print(json.dumps({"checked": len(rows), "drift": len(drift), "rows": rows}, ensure_ascii=False, indent=2))
