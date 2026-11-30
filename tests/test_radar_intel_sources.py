@@ -15,6 +15,9 @@ from pathlib import Path
 
 import pytest
 
+from pathlib import Path as _P
+_PATH_ROOT = _P(__file__).resolve().parents[1]
+
 from medradar.radar.adapters import available_sources, build_adapters
 from medradar.radar.adapters.europepmc import EuropePmcAdapter
 from medradar.radar.adapters.europepmc import _record as epmc_record
@@ -10730,6 +10733,43 @@ def test_the_entry_is_judged_from_its_own_rotation_history(tmp_path):
     warn = " ".join(re.sub(r"<[^>]+>", " ", _access_health_block(tmp_path)).split())
     assert "入口今天不可引用" in warn
     assert "只有三条路" in warn                     # and where to go instead
+
+
+def test_both_pages_judge_a_number_the_same_way():
+    """Round 59, audit 24's second question. /ops and /sources each decided for themselves what a zero change and a missing
+    count meant - the same shape as the duplicated bucket list (round 35) and the three cooldown defaults (round 55). The
+    decision now lives in `delta_view`; only the wording may differ."""
+    import re
+
+    from medradar.radar.delta_view import FLAT, MOVED, UNCOMPARABLE, UNMEASURED, classify
+    from medradar.radar.pages import _delta_cells, _source_output_block
+
+    rows = classify({"stored": 15, "restricted": 0, "new": 7, "blank": None},
+                    {"stored": 0, "restricted": -2})
+    by_key = {row["key"]: row for row in rows}
+    assert by_key["stored"]["kind"] == FLAT and by_key["stored"]["delta"] == 0
+    assert by_key["restricted"]["kind"] == MOVED and by_key["restricted"]["delta"] == -2
+    # A number with no baseline is neither flat nor a movement: it says so.
+    assert by_key["new"]["kind"] == UNCOMPARABLE and by_key["new"]["comparable"] is False
+    assert by_key["blank"]["kind"] == UNMEASURED
+    # Missing is never rendered as zero.
+    text = re.sub(r"<[^>]+>", " ", _delta_cells({"counts": {"blank": None}, "change": {}}))
+    assert "0" not in text.split("blank", 1)[1]
+
+    # Both pages call the same function, so /ops wording and /sources wording cannot disagree about the kind.
+    night = {"deltas": [{"step": "preprints", "counts": {"stored": 15}, "previous": {"stored": 15},
+                         "change": {"stored": 0}, "compared_with": "r1", "streak": 1}]}
+    sources_html = _source_output_block(night)
+    assert "持平" in sources_html
+    assert "−2" not in sources_html              # a flat step carries no sign
+
+    # And the shared renderer is the only place that decides: neither page builds its own `parts` list any more.
+    pages = (_PATH_ROOT / "medradar/radar/pages.py").read_text(encoding="utf-8")
+    for name in ("_source_output_block", "_night_deltas"):
+        start = pages.index(f"def {name}(")
+        end = pages.index("\ndef ", start + 10)
+        assert "classify(" not in pages[start:end], name          # they delegate, they do not re-decide
+        assert "_delta_cells(row)" in pages[start:end], name
 
 
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):

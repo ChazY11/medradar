@@ -1065,6 +1065,29 @@ def _access_health_block(radar_dir: Any) -> str:
             '要一个能长期发出去的地址，只有三条路（域名 / 放行 443 / 固定子域），见下方「想要一个不会每 20 分钟换一次的地址」。</p>')
 
 
+def _delta_cells(row: Mapping[str, Any]) -> str:
+    """One step's numbers, judged by `delta_view.classify` and then worded for the page.
+
+    Round 59: `/ops` and `/sources` each decided for themselves what a zero change meant. Two renderers of one rule is how
+    the bucket list drifted in round 35, so the decision moved to `delta_view` and only the wording differs here.
+    """
+    from .delta_view import classify
+
+    parts = []
+    for item in classify(row.get("counts"), row.get("change")):
+        key, value = item["key"], item["value"]
+        if item["kind"] == "flat":
+            parts.append(f'{esc(key)} {n(value)} <span class="muted">持平</span>')
+        elif item["kind"] == "moved" and item["delta"] is not None:
+            sign = "+" if item["delta"] > 0 else "\u2212"
+            parts.append(f'{esc(key)} {n(value)} <span class="muted">{sign}{n(abs(item["delta"]))}</span>')
+        elif item["kind"] == "uncomparable":
+            parts.append(f'{esc(key)} {n(value)} <span class="muted">无上次可比</span>')
+        else:
+            parts.append(f'{esc(key)} —')
+    return " · ".join(parts)
+
+
 def _night_deltas(night: Mapping[str, Any]) -> str:
     """Which steps moved last night, and which reported ok without producing anything.
 
@@ -1077,18 +1100,8 @@ def _night_deltas(night: Mapping[str, Any]) -> str:
         return ""
     html_rows = []
     for row in rows:
-        parts = []
-        for key, value in row["counts"].items():
-            change = row["change"].get(key)
-            if change is None:
-                parts.append(f"{esc(str(key))} {n(value)}")
-            elif change == 0:
-                parts.append(f'{esc(str(key))} {n(value)} <span class="muted">持平</span>')
-            else:
-                sign = "+" if change > 0 else "\u2212"
-                parts.append(f'{esc(str(key))} {n(value)} <span class="muted">{sign}{n(abs(change))}</span>')
         html_rows.append(f'<tr><td><code>{esc(str(row["step"]))}</code></td>'
-                         f'<td class="small">{" · ".join(parts)}</td></tr>')
+                         f'<td class="small">{_delta_cells(row)}</td></tr>')
     compared = rows[0].get("compared_with") or ""
     return ('<h3>每一步产出了什么</h3>'
             '<table><thead><tr><th>步骤</th><th>本次计数与相对上次的变化</th></tr></thead>'
@@ -2261,21 +2274,11 @@ def _source_output_block(night: Mapping[str, Any]) -> str:
             label = "专利抓取"
         if not label:
             continue
-        parts = []
-        for key, value in row["counts"].items():
-            change = row["change"].get(key)
-            if change == 0:
-                parts.append(f'{esc(str(key))} {n(value)} <span class="muted">持平</span>')
-            elif change is None:
-                parts.append(f"{esc(str(key))} {n(value)}")
-            else:
-                sign = "+" if change > 0 else "\u2212"
-                parts.append(f'{esc(str(key))} {n(value)} <span class="muted">{sign}{n(abs(change))}</span>')
         # A stall is a claim with a rule, not a hunch: the last N runs carried identical counts for this step.
         streak = int(row.get("streak") or 0)
         stall = (f'<br><span class="small" style="color:#b45309">连续 {streak} 晚无新增'
                  f'（判据：最近 {streak} 次运行这一步的计数完全相同）</span>' if streak >= STALL_NIGHTS else "")
-        html_rows.append(f'<tr><td>{esc(label)}</td><td class="small">{" · ".join(parts)}{stall}</td></tr>')
+        html_rows.append(f'<tr><td>{esc(label)}</td><td class="small">{_delta_cells(row)}{stall}</td></tr>')
     if not html_rows:
         return ""
     return ('<h2>每条数据源最近一次的产出</h2>'
