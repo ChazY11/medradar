@@ -46,6 +46,8 @@ PUBLIC_PAGES = frozenset({"/", "/device", "/device/", "/map", "/map/",
                           "/compare", "/compare/", "/download", "/paper", "/paper/", "/areas", "/areas/", "/area", "/area/",
 # /search is a redirector the front page posts to; without it the one-box front door 401s.
 "/search", "/search/",
+                  # Round 63: the four-lane answer page the one box can hand off to.
+                  "/answer", "/answer/",
                   # Operator state: gated like everything else, and linked from /sources.
                   "/ops", "/ops/",
                   # The 510(k) lineage page: a read-only view of regulatory continuity claims.

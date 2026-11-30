@@ -2592,7 +2592,7 @@ def test_the_pages_router_mounts_at_the_site_root():
     # Round 15 added /lineage; the claim here is that the router mounts every page at the site root.
     assert sorted(paths) == sorted(["/", "/device", "/sources", "/ops", "/preprints", "/lineage", "/trials", "/topic",
                                     "/company", "/compare", "/download", "/paper", "/areas", "/area",
-                                    "/search", "/radar", "/map"])
+                                    "/search", "/radar", "/map", "/answer"])
 
 
 def test_the_alpha_gate_lets_the_new_pages_through_and_nothing_else():
@@ -10923,6 +10923,69 @@ def test_a_clinical_direction_in_chinese_reaches_its_own_view():
     assert body.index("_exact_company") > bucket_at, "a bucket label is never a company"
     # Exact label only: a near-miss must still fall through to the device search, which is where it belongs.
     assert "if text in BUCKETS:" in body
+
+
+def test_one_query_answers_on_four_lanes_without_merging_them(tmp_path):
+    """Round 63. The one box answered by redirecting to whichever lane guessed first, so "what does this site know about X"
+    took four tries. Each lane now answers for itself, and a zero is explained instead of looking like an absence."""
+    import re
+
+    from medradar.radar.answer import search, totals
+    from medradar.radar.pages import answer_page
+    from medradar.radar.reference import UdiReference
+
+    store = UdiReference(tmp_path / "reference.db")
+    try:
+        store.conn.executescript("""
+        CREATE TABLE IF NOT EXISTS udi_company (labeler_duns TEXT, company_name TEXT, device_count INTEGER);
+        CREATE TABLE IF NOT EXISTS trial (query_key TEXT, nct_id TEXT, lead_sponsor TEXT, title TEXT,
+            status TEXT, phase TEXT, study_type TEXT, start_date TEXT, completion_date TEXT,
+            enrollment INTEGER, interventions TEXT, countries TEXT);
+        CREATE TABLE IF NOT EXISTS paper_meta (paper_id TEXT, title TEXT, journal TEXT, published_at TEXT);
+        CREATE TABLE IF NOT EXISTS bulk_patent (patent_id TEXT PRIMARY KEY, title TEXT, patent_date TEXT,
+            patent_type TEXT);
+        CREATE TABLE IF NOT EXISTS bulk_patent_assignee (patent_id TEXT, assignee_id TEXT, organization TEXT,
+            organization_norm TEXT, assignee_type TEXT);
+        """)
+        cols = [row[1] for row in store.conn.execute("PRAGMA table_info(udi_company)")]
+        store.conn.execute(
+            f"INSERT INTO udi_company ({', '.join(cols[:3])}) VALUES ('1','ZIMMER BIOMET','12')")
+        # (the table already exists in the real schema with one more column; name the columns instead of counting them)
+        store.conn.execute("INSERT INTO trial VALUES ('BIOMET','NCT1','Zimmer Biomet','Knee system study',"
+                           "'RECRUITING','NA','Interventional','2024-01-01','',10,'Knee arthroplasty','US')")
+        store.conn.execute("INSERT INTO trial VALUES ('X','NCT2','Someone','Rectal cancer trial',"
+                           "'RECRUITING','NA','Interventional','2024-02-01','',10,'virotherapy','US')")
+        store.conn.execute("INSERT INTO paper_meta VALUES ('PMC1','Knee arthroplasty outcomes','J','2023-01-01')")
+        store.conn.execute("INSERT INTO bulk_patent VALUES ('US1','Knee prosthesis','2021-01-01','utility')")
+        store.conn.execute("INSERT INTO bulk_patent_assignee VALUES ('US1','a1','Zimmer Biomet','ZIMMER BIOMET','1')")
+        store.conn.execute("INSERT INTO bulk_patent_assignee VALUES ('US1','q1','query hit','ZIMMER BIOMET','query_matched')")
+        store.conn.commit()
+
+        result = search(store, "Biomet")
+        assert totals(result)["answered"] == 4                     # every lane answered
+        by_key = {lane["key"]: lane for lane in result["lanes"]}
+        assert by_key["devices"]["total"] == 1
+        assert by_key["trials"]["total"] == 1
+        assert by_key["patents"]["total"] == 1                     # the query_matched row is NOT counted
+        assert "检索命中的那批不计入" in by_key["patents"]["note"]   # and the reason a zero is usually coverage
+
+        # A clinical direction uses the bucket judgement, and its examples must be examples OF it.
+        knee = search(store, "膝关节")
+        lane = {item["key"]: item for item in knee["lanes"]}["trials"]
+        assert lane["total"] == 1
+        assert all("Rectal" not in row["title"] for row in lane["rows"]), lane["rows"]
+
+        # No query, no page.
+        assert search(store, "   ")["available"] is False
+
+        html = answer_page(result)
+        text = " ".join(re.sub(r"<[^>]+>", " ", html).split())
+        assert "「Biomet」在四条线上" in text
+        assert "不合并、不排序、不相加" in text                     # the four answers stay separate
+        assert "4 / 4 条线给出了数字" in text
+        assert "检索命中的那批不计入" in text
+    finally:
+        store.close()
 
 
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):

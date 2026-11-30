@@ -1044,6 +1044,51 @@ def _history_block(history: Mapping[str, Any] | None) -> str:
             + _source_line("data/radar/ops_history.jsonl"))
 
 
+def answer_page(result: Mapping[str, Any]) -> str:
+    """One query, four lanes, on one page - with each lane's coverage stated next to its count.
+
+    Round 63. Measured against the live site: the one box answered a query by redirecting to one lane, so "what does this
+    site know about X" took four tries. Each card here is one lane's own answer, and a zero is explained rather than left
+    looking like an absence.
+    """
+    from .answer import totals
+
+    query = str(result.get("query") or "")
+    if not result.get("available"):
+        return layout(title="检索 · MedRadar",
+                      body='<h1>检索</h1><p class="gap">没有输入查询词。</p>'
+                           '<p><a href="/">回到首页</a></p>', active="")
+    summary = totals(result)
+    cards = []
+    for lane in result.get("lanes") or []:
+        total = lane.get("total")
+        if total is None:
+            head = '<span class="muted">读不出来</span>'
+        elif int(total) == 0:
+            head = '<b>0 条</b> <span class="muted">（这条线里没有命中）</span>'
+        else:
+            head = f'<b>{n(int(total))}</b> 条'
+        rows = "".join(
+            f'<li>{esc(str(row.get("title") or ""))}'
+            f'<span class="muted"> · {esc(str(row.get("extra") or ""))}</span></li>'
+            for row in (lane.get("rows") or []))
+        listing = f'<ul class="small">{rows}</ul>' if rows else ""
+        more = (f'<p class="small"><a href="{esc(str(lane.get("href") or ""))}">在「{esc(lane["key"])}」页看全部 →</a></p>'
+                if lane.get("href") else "")
+        note = f'<p class="small muted">{esc(str(lane["note"]))}</p>' if lane.get("note") else ""
+        cards.append(
+            f'<div class="card"><h3>{esc(lane["key"])} · {head}</h3>'
+            f'<p class="small muted">查的是{lane["searched"]}（来源：{lane["source"]}）</p>'
+            f'{listing}{note}{more}</div>')
+    body = (f'<h1>「{esc(query)}」在四条线上</h1>'
+            f'<p class="small muted">四条线各自独立回答，不合并、不排序、不相加：'
+            f'{n(summary["answered"])} / {n(summary["lanes"])} 条线给出了数字。'
+            '一条线为 0 不代表「没有」，先看那张卡片下面写的来源与覆盖。</p>'
+            f'{"".join(cards)}'
+            '<p class="small"><a href="/">换个词</a></p>')
+    return layout(title=f"{query} · 检索 · MedRadar", body=body, active="")
+
+
 def _access_health_block(radar_dir: Any) -> str:
     """One line at the top of /ops: is today's entry worth handing to anyone?
 
@@ -6537,6 +6582,30 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
         # The marker travels so the device page can say how the site decided; it is dropped by every link on
         # that page, so it never accumulates.
         return RedirectResponse(f"/device?query={quote(text)}&from=search", status_code=303)
+
+    @router.get("/answer", response_class=HTMLResponse)
+    def answer_view(q: str = Query("", max_length=200)) -> Any:
+        """Every lane's answer on one page, instead of a redirect to whichever lane guessed first."""
+        from .answer import search
+
+        text = " ".join(str(q or "").split())
+        if not text:
+            return RedirectResponse("/", status_code=303)
+
+        def render() -> str:
+            result: dict[str, Any] = {"query": text, "lanes": [], "available": bool(text)}
+            try:
+                store = _store()
+                if store is not None:
+                    try:
+                        result = search(store, text)
+                    finally:
+                        store.close()
+            except Exception as error:  # noqa: BLE001 - the page says so instead of failing
+                quiet.note("answer_view", error)
+            return answer_page(result)
+
+        return HTMLResponse(render())
 
     @router.get("/radar", response_class=HTMLResponse)
     def radar_view() -> Any:

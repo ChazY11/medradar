@@ -1,0 +1,147 @@
+"""One query, four lanes, on one page.
+
+Why
+---
+Measured 2026-11-30 against the live site: the one search box answered 「膝关节」 with a redirect to the trials view (good),
+「Medtronic」 to the device search, 「PMC13788955」 to a paper - but a reader had to know which lane held the answer, and each
+destination showed only its own lane. Somebody asking "what does this site know about X" needed four tries.
+
+What this does not do
+---------------------
+It does not pretend the lanes are equal. The patent lane holds a few hundred applicant records, so a patent miss is usually
+**coverage**, not absence; the trials lane is keyed by sponsor query, so a device brand finds nothing there while its parent
+company finds hundreds. Each lane therefore reports what it searched and how much it holds, and the page repeats it.
+"""
+
+from __future__ import annotations
+
+from typing import Any, Mapping
+
+#: How much of each lane exists at all, so a zero can be read as "not covered" rather than "does not exist".
+_LANE_LIMITS = {
+    "devices": ("公司名与品牌名", "UDI 注册表"),
+    "trials": ("试验标题与申办方", "ClinicalTrials.gov 抓取"),
+    "papers": ("论文标题", "Europe PMC / 预印本"),
+    "patents": ("申请人（受让人）名称", "Google Patents / bulk 导入"),
+}
+
+
+def _like(text: str) -> str:
+    return f"%{text}%"
+
+
+def search(store: Any, query: str, *, sample: int = 5) -> dict[str, Any]:
+    """Counts and a few examples per lane. Every number comes from a query that was actually run."""
+    text = " ".join(str(query or "").split())
+    out: dict[str, Any] = {"query": text, "lanes": [], "available": bool(text)}
+    if not text:
+        return out
+    pattern = _like(text)
+
+    def lane(key: str, total: int | None, rows: list[dict[str, Any]], note: str = "",
+             href: str = "") -> None:
+        label, source = _LANE_LIMITS[key]
+        out["lanes"].append({"key": key, "searched": label, "source": source, "total": total,
+                             "rows": rows, "note": note, "href": href})
+
+    # --- devices: company names, with how many devices each holds -----------------------------------------------
+    try:
+        total = store.conn.execute(
+            "SELECT COUNT(*) FROM udi_company WHERE company_name LIKE ?", (pattern,)).fetchone()[0]
+        rows = [{"title": str(name), "extra": f"{int(count or 0):,} 件器械"}
+                for name, count in store.conn.execute(
+                    "SELECT company_name, device_count FROM udi_company"
+                    " WHERE company_name LIKE ? ORDER BY device_count DESC LIMIT ?", (pattern, sample))]
+        lane("devices", int(total), rows, href=f"/device?query={text}")
+    except Exception as error:  # noqa: BLE001 - one lane failing must not empty the page
+        lane("devices", None, [], note=f"这条线读不出来：{type(error).__name__}")
+
+    # --- trials: a clinical direction uses the same bucket logic the trials page uses ---------------------------
+    # Measured 2026-11-30: 「膝关节」 matched 0 titles because the titles are English; the trials page reports 33 because it
+    # buckets on interventions as well. A search box that printed 0 there would contradict the page next door.
+    bucket_hit = None
+    try:
+        from .trial_buckets import BUCKETS, summary as bucket_summary
+
+        if text in BUCKETS:
+            bucket_hit = int((bucket_summary(store.conn)["counts"] or {}).get(text) or 0)
+    except Exception:  # noqa: BLE001 - no bucket summary means fall through to the text match
+        bucket_hit = None
+    try:
+        if bucket_hit is not None:
+            total = bucket_hit
+            # The examples must be examples OF this bucket. Measured 2026-11-30: the first version listed the five newest
+            # recruiting trials whatever they were, so 「膝关节」 was illustrated by a rectal-cancer trial - a sample that
+            # does not support the claim is worse than no sample.
+            from .trial_buckets import buckets_for
+
+            rows = []
+            for title, sponsor, status, interventions, query_key in store.conn.execute(
+                    "SELECT title, lead_sponsor, status, interventions, query_key FROM trial"
+                    " WHERE status IN ('RECRUITING','ACTIVE_NOT_RECRUITING')"
+                    " ORDER BY start_date DESC"):
+                blob = " ".join(str(part or "") for part in (title, interventions, query_key))
+                if text in buckets_for(blob):
+                    rows.append({"title": str(title)[:160], "extra": f"{sponsor} · {status}"})
+                    if len(rows) >= sample:
+                        break
+            lane("trials", total, rows, href=f"/trials?direction={text}",
+                 note="按方向归类命中（和试验页同一个判据，含干预措施，不只是标题）。")
+        else:
+            total = store.conn.execute(
+                "SELECT COUNT(*) FROM trial WHERE title LIKE ? OR lead_sponsor LIKE ?",
+                (pattern, pattern)).fetchone()[0]
+            rows = [{"title": str(title), "extra": f"{sponsor} · {status}"}
+                    for title, sponsor, status in store.conn.execute(
+                        "SELECT title, lead_sponsor, status FROM trial"
+                        " WHERE title LIKE ? OR lead_sponsor LIKE ? ORDER BY start_date DESC LIMIT ?",
+                        (pattern, pattern, sample))]
+            lane("trials", int(total), rows, href=f"/trials?q={text}")
+    except Exception as error:  # noqa: BLE001
+        lane("trials", None, [], note=f"这条线读不出来：{type(error).__name__}")
+
+    # --- papers: title ----------------------------------------------------------------------------------------
+    try:
+        total = store.conn.execute(
+            "SELECT COUNT(*) FROM paper_meta WHERE title LIKE ?", (pattern,)).fetchone()[0]
+        rows = [{"title": str(title)[:160], "extra": f"{journal or ''} · {str(published or '')[:10]}"}
+                for title, journal, published in store.conn.execute(
+                    "SELECT title, journal, published_at FROM paper_meta"
+                    " WHERE title LIKE ? ORDER BY published_at DESC LIMIT ?", (pattern, sample))]
+        lane("papers", int(total), rows, href=f"/preprints?q={text}")
+    except Exception as error:  # noqa: BLE001
+        lane("papers", None, [], note=f"这条线读不出来：{type(error).__name__}")
+
+    # --- patents: applicant only, and the reason a zero is usually coverage -------------------------------------
+    try:
+        # LIKE on the organisation name, applicant rows only: an exact-name lookup answered 0 for 「Biomet」 while the
+        # table held "ZIMMER BIOMET SPINE" (measured 2026-11-30).
+        total = int(store.conn.execute(
+            "SELECT COUNT(DISTINCT patent_id) FROM bulk_patent_assignee"
+            " WHERE organization_norm LIKE ? AND COALESCE(assignee_type,'applicant') <> 'query_matched'",
+            (f"%{text.upper()}%",)).fetchone()[0])
+        rows = [{"title": str(title or "")[:160], "extra": f"{org} · {str(date or '')[:10]}"}
+                for title, org, date in store.conn.execute(
+                    "SELECT p.title, a.organization_norm, p.patent_date"
+                    " FROM bulk_patent_assignee a JOIN bulk_patent p ON p.patent_id = a.patent_id"
+                    " WHERE a.organization_norm LIKE ?"
+                    "   AND COALESCE(a.assignee_type,'applicant') <> 'query_matched'"
+                    " ORDER BY p.patent_date DESC LIMIT ?", (f"%{text.upper()}%", sample))]
+        lane("patents", total, rows, href=f"/sources",
+             note="专利线只收了申请人字段明确的记录，检索命中的那批不计入；"
+                  "所以这里的 0 通常表示「还没覆盖到」，不是「没有专利」。")
+    except Exception as error:  # noqa: BLE001
+        lane("patents", None, [], note=f"这条线读不出来：{type(error).__name__}")
+
+    return out
+
+
+def totals(result: Mapping[str, Any]) -> dict[str, int | None]:
+    """A one-line summary: how many of the four lanes answered, and how many hits in all."""
+    lanes = result.get("lanes") or []
+    answered = [lane for lane in lanes if lane.get("total") is not None]
+    return {"lanes": len(lanes), "answered": len(answered),
+            "hits": sum(int(lane["total"] or 0) for lane in answered)}
+
+
+__all__ = ["search", "totals"]
