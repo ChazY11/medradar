@@ -94,8 +94,10 @@ def _run(argv: list[str], *, timeout: float) -> dict[str, Any]:
     # Exit 2 means "cannot say", which is a third state: not a pass (that would claim knowledge it does not have) and not
     # a failure (nothing was proven wrong). Round 49's stall check uses it for a night that never ran, or a ledger whose
     # steps still only tick - the same distinction as `-1` vs `0` in the store probe.
-    if finished.returncode == 2:
-        return {"status": "unknown", "code": 2,
+    # Exit 3 is "cannot say". NOT 2: argparse exits 2 on a bad invocation, and treating that as unknown would hide a check
+    # that was called wrong - the tool would look honest while doing nothing (found in audit 24).
+    if finished.returncode == 3:
+        return {"status": "unknown", "code": 3,
                 "detail": (tail[-1][:160] if tail else "说不了"), "seconds": time.time() - started}
     return {"status": "pass" if finished.returncode == 0 else "fail",
             "code": finished.returncode,

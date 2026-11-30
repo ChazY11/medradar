@@ -14,7 +14,8 @@ Two things it refuses to do
    "did not measure" and "produced nothing" are different facts (the same distinction as `-1` vs `0` in the store probe).
 
 Usage:  python tools/stall_audit.py [--dir /srv/medradar/data/radar] [--nights 3] [--json]
-Exit 0 = nothing stalled, 1 = at least one stalled lane, 2 = cannot say (no ledger / no completed run).
+Exit 0 = nothing stalled, 1 = at least one stalled lane, 3 = cannot say (no ledger / no completed run).
+Exit 2 is argparse's own "you called me wrong", which must stay distinguishable.
 """
 
 from __future__ import annotations
@@ -85,7 +86,9 @@ def main(argv: list[str] | None = None) -> int:
     result = audit(args.dir, nights=args.nights)
     if args.json:
         print(json.dumps(result, ensure_ascii=False, indent=2))
-        return {"ok": 0, "stalled": 1, "unknown": 2}[result["verdict"]]
+        # Exit 3 for "cannot say", never 2: argparse itself exits 2 on a bad invocation, and conflating the two would let a
+    # mistyped argument look like an honest 「说不了」 instead of a broken call (found in audit 24).
+    return {"ok": 0, "stalled": 1, "unknown": 3}[result["verdict"]]
 
     if result["verdict"] == "unknown":
         print(f"  说不了：{result['reason']}")

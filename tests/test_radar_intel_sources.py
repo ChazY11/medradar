@@ -10407,6 +10407,17 @@ def test_the_stall_check_refuses_to_cry_wolf(tmp_path):
     # And an absent ledger is "cannot say", not "all fine".
     assert stall_audit.audit(tmp_path / "never-ran")["verdict"] == "unknown"
 
+    # "Cannot say" has its own exit code (3) because argparse already uses 2 for a bad invocation: sharing it would let a
+    # mistyped argument read as an honest 「说不了」 instead of a broken call (audit 24).
+    import subprocess as _sp
+
+    empty = _sp.run([sys.executable, str(root / "tools" / "stall_audit.py"), "--dir", str(tmp_path / "never-ran")],
+                    capture_output=True, text=True, timeout=120)
+    assert empty.returncode == 3
+    bad_args = _sp.run([sys.executable, str(root / "tools" / "stall_audit.py"), "--bogus"],
+                       capture_output=True, text=True, timeout=120)
+    assert bad_args.returncode == 2 and bad_args.returncode != empty.returncode
+
 
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
