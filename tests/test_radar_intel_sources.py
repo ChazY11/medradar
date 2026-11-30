@@ -11351,6 +11351,65 @@ def test_a_rehearsal_step_and_an_interruption_both_say_so(tmp_path):
     assert plain == len(rows), "every row of a --dry invocation must carry dry"
 
 
+def test_every_precomputed_table_states_its_age_and_admits_the_ones_that_cannot(tmp_path):
+    """Round 74, audit 26's third question. Round 68 gave one table an age line; there are four, and two of them record no
+    timestamp. A number whose age nobody states becomes a second source of truth the moment its rebuild fails."""
+    import re
+    from datetime import datetime, timedelta, timezone
+
+    from medradar.radar.freshness import FRESH_HOURS, OLD_HOURS, level, phrase, tables, worst
+    from medradar.radar.pages import _precomputed_block
+    from medradar.radar.reference import UdiReference
+
+    now = datetime(2026, 12, 1, 12, 0, tzinfo=timezone.utc)
+
+    # One vocabulary, graded, with no reassuring substitute for "we do not know".
+    assert "小时前" in phrase(2) and phrase(2) != phrase(48)
+    assert "没跑成功" in phrase(FRESH_HOURS + 1)
+    assert "太旧了" in phrase(OLD_HOURS + 1)
+    assert "不猜" in phrase(None)
+    assert [level(h) for h in (1, FRESH_HOURS + 1, OLD_HOURS + 1, None)] == ["fresh", "stale", "old", "unknown"]
+
+    store = UdiReference(tmp_path / "reference.db")
+    try:
+        store.conn.executescript("""
+        CREATE TABLE IF NOT EXISTS maude_code_scope (company_key TEXT PRIMARY KEY, codes INTEGER, events INTEGER,
+            by_event TEXT, swept_codes INTEGER, computed_at TEXT);
+        CREATE TABLE IF NOT EXISTS failure_sweep (product_code TEXT, swept_at TEXT, events_seen INTEGER, rows_written INTEGER);
+        CREATE TABLE IF NOT EXISTS product_code_class (product_code TEXT, medical_specialty TEXT);
+        CREATE TABLE IF NOT EXISTS specialty_stats (specialty TEXT, papers INTEGER);
+        """)
+        fresh = (now - timedelta(hours=3)).isoformat().replace("+00:00", "Z")
+        old = (now - timedelta(days=9)).isoformat().replace("+00:00", "Z")
+        store.conn.execute("INSERT INTO maude_code_scope VALUES ('X', 1, 2, NULL, 0, ?)", (fresh,))
+        store.conn.execute("INSERT INTO failure_sweep VALUES ('NKB', ?, 1, 1)", (old,))
+        store.conn.execute("INSERT INTO product_code_class VALUES ('NKB','Orthopedic')")
+        store.conn.execute("INSERT INTO specialty_stats VALUES ('Orthopedic', 12)")
+        store.conn.commit()
+
+        rows = {row["name"]: row for row in tables(store, now=now)}
+        assert rows["maude_code_scope"]["level"] == "fresh"
+        assert rows["failure_sweep"]["level"] == "old"
+        # The two tables that record no time say so instead of pretending to be current.
+        assert rows["product_code_class"]["level"] == "unknown"
+        assert "不猜" in rows["product_code_class"]["phrase"]
+        # The page's single verdict is the worst part, because that is what a reader acts on.
+        assert worst(list(rows.values())) == "old"
+
+        text = " ".join(re.sub(r"<[^>]+>", " ", _precomputed_block(list(rows.values()))).split())
+        assert "预计算表的新旧（最差：太旧）" in text
+        assert "那不是\"没问题\"，是\"说不了\"" in text
+        assert "product_code_class" in text and "公司页「产品码口径」那个总数" in text
+    finally:
+        store.close()
+
+    # And one vocabulary, not two: the scope note and this block share `freshness.phrase`.
+    source = (_PATH_ROOT / "medradar/radar/pages.py").read_text(encoding="utf-8")
+    age_at = source.index("def _scope_age(")
+    age_body = source[age_at:age_at + 900]
+    assert "from .freshness import" in age_body and "phrase(" in age_body
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 

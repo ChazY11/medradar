@@ -1488,7 +1488,8 @@ def ops_page(*, data: Mapping[str, Any], build: Mapping[str, Any] | None = None,
              patent_days: Sequence[Mapping[str, Any]] | None = None,
              tunnel_history: Sequence[Mapping[str, Any]] | None = None,
              radar_dir: Any = None,
-             history: Mapping[str, Any] | None = None) -> str:
+             history: Mapping[str, Any] | None = None,
+             precomputed: Sequence[Mapping[str, Any]] | None = None) -> str:
     """The state a maintainer needs, kept off the page a reader uses.
 
     `/sources` answers "what does this tool know, and what does it not" for a reader. Everything about whether the
@@ -1505,6 +1506,7 @@ def ops_page(*, data: Mapping[str, Any], build: Mapping[str, Any] | None = None,
 {_night_summary(night or {})}
 {_night_deltas(night or {})}
 {_tunnel_block(tunnel_history or [])}
+{_precomputed_block(precomputed or [])}
 {_access_ask_block()}
 <p class="lede">这台机器现在怎么样：部署的是哪个提交、自检过没过、物化表新不新、夜间任务做了什么。
 读者要看「这个工具知道什么」，在 <a href="/sources">数据覆盖</a>。</p>
@@ -3492,26 +3494,41 @@ def company_page(*, data: Mapping[str, Any], suggestions: Sequence[str] = ()) ->
 
 
 def _scope_age(computed_at: Any) -> dict[str, str] | None:
-    """How old the precomputed scope table is, in words a reader can act on."""
-    from datetime import datetime, timezone
+    """How old the precomputed scope table is.
 
-    text = str(computed_at or "").strip()
-    if not text:
+    Round 74: the thresholds and the wording moved to `freshness` - one vocabulary for every age on the site, because three
+    copies would drift the way the cooldown default did in round 55.
+    """
+    from .freshness import hours_since, parse, phrase
+
+    when = parse(computed_at)
+    if when is None:
         return None
-    try:
-        when = datetime.fromisoformat(text.replace("Z", "+00:00"))
-    except ValueError:
-        return None
-    if when.tzinfo is None:
-        when = when.replace(tzinfo=timezone.utc)
-    hours = (datetime.now(timezone.utc) - when).total_seconds() / 3600.0
-    if hours < 36:
-        phrase = f"{hours:.0f} 小时前"
-    elif hours < 24 * 7:
-        phrase = f"{hours / 24:.0f} 天前——比夜间任务的一次运行还旧，可能没跑成功"
-    else:
-        phrase = f"{hours / 24:.0f} 天前——太旧了，别把这个数当现在的"
-    return {"when": when.strftime("%Y-%m-%d %H:%M"), "phrase": phrase}
+    return {"when": when.strftime("%Y-%m-%d %H:%M"), "phrase": phrase(hours_since(computed_at))}
+
+
+def _precomputed_block(rows: Sequence[Mapping[str, Any]]) -> str:
+    """Every precomputed table the pages read, with its age - so a stale number is visible where the operator looks.
+
+    Round 74, audit 26's third question. Round 68 gave one table an age line; there are four, and two of them record no
+    timestamp at all. A number whose age nobody states becomes a second source of truth the moment its rebuild fails.
+    """
+    if not rows:
+        return ""
+    from .freshness import worst
+
+    verdict = {"fresh": "新", "stale": "旧了", "old": "太旧", "unknown": "说不清"}[worst(rows)]
+    line = "".join(
+        f'<tr><td>{esc(str(row["name"]))}</td>'
+        f'<td class="num">{n(int(row["rows"] or 0))}</td>'
+        f'<td class="small">{esc(str(row["phrase"]))}</td>'
+        f'<td class="small muted">{esc(str(row["purpose"]))}</td></tr>'
+        for row in rows)
+    return (f'<h2>预计算表的新旧（最差：{verdict}）</h2>'
+            '<p class="muted small">这些表由夜间任务重建，页面直接读它们。'
+            '<b>没有时间戳的表，我们不知道它有多旧</b>——那不是"没问题"，是"说不了"。</p>'
+            '<div class="card"><table><thead><tr><th>表</th><th>行数</th><th>多久以前算的</th>'
+            f'<th>它支撑页面上的什么</th></tr></thead><tbody>{line}</tbody></table></div>')
 
 
 def _maude_code_scope_note(scope: Mapping[str, Any] | None, family: Sequence[Mapping[str, Any]]) -> str:
@@ -5728,6 +5745,16 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
             except Exception as error:  # noqa: BLE001
                 quiet.note("render@ops2", error)
                 stock = []
+            # Round 74: the ages of the precomputed tables. Read here, in the operator view, because /ops is where somebody
+            # looks when a number on a reader page seems off - and read while the store is open.
+            precomputed: list[dict[str, Any]] = []
+            if store is not None:
+                try:
+                    from .freshness import tables as freshness_tables
+
+                    precomputed = freshness_tables(store)
+                except Exception as error:  # noqa: BLE001 - the page renders without it
+                    quiet.note("render@ops0", error)
             night: dict[str, Any] = {}
             try:
                 from .nightly import summary_for_page
@@ -5750,7 +5777,8 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
             return ops_page(data=data, build=build_state, inventory=stock, night=night, probe=probe,
                             patent_days=patent_days, tunnel_history=_tunnel_rows(),
                             history=_ops_history_summary(),
-                            radar_dir=getattr(service.paths, "radar", None))
+                            radar_dir=getattr(service.paths, "radar", None),
+                            precomputed=precomputed)
 
         return HTMLResponse(cached("ops", PAGE_TTL, render))
 
