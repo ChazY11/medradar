@@ -36,7 +36,8 @@ GAP_TEXT: dict[str, str] = {
                              "而本语料从 2000 年开始",
     "patent_source_needs_credential": "专利源需要凭据（EPO 账号审核中）",
     "patent_assignee_not_fetched": "专利库里还没有这家受让人的记录——是还没抓过，不是它没有专利",
-    "no_patent_for_this_assignee": "专利表里没有匹配到这个受让人",
+    "no_patent_for_this_assignee": "这个公司名我们搜过，专利表里没有结果——"
+                                   "不是它没有专利，是这次搜索没有返回",
     "patent_only_searched_not_recorded": "专利库里有按这个名字搜到、但申请人字段并非本公司的记录；"
                                          "这类不算本公司的专利，所以这里不展示",
     # --- trials
@@ -57,7 +58,7 @@ GAP_TEXT: dict[str, str] = {
     "no_brand_for_this_company": "这家公司名下没有任何登记了品牌的设备",
     # --- the graph
     "technology_map_unavailable": "科技地图快照还没有生成，或图谱库为空",
-    "no_topic_evidence": "图谱里还没有任何主题证据",
+    "no_topic_evidence": "图谱里还没有任何主题证据（图谱只覆盖已收录的来源，不是全部行业活动）",
     # --- deployment
     "device_index_absent": "这台部署没有设备库",
     "public_url_absent": "这台部署没有记录对外地址：隧道没有启动，或者它还没有连上中继。"

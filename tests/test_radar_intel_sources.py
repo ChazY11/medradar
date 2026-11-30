@@ -8944,6 +8944,13 @@ def test_gap_codes_are_catalogued_and_say_whose_fact_it_is():
 
     # The rules must be able to fire, or a zero is meaningless.
     assert module.self_test() == []
+    # The catalogue parser must keep whole sentences: 21 of 46 entries are written as adjacent literals, and the first
+    # version truncated them, so every rule judged a fragment.
+    assert len(module.catalogue()["no_claiming_successor"]) > 40
+    assert "本语料从 2000 年开始" in module.catalogue()["no_claiming_successor"]
+    # A sentence about a filtered collection without disclosure is a finding; round 22 fixed one such wording.
+    assert module.COLLECTIONS["试验库"] == "filtered"
+    assert module.overclaiming() == []
     result = module.audit()
     assert result["unknown"] == [], result["unknown"]
     assert result["silent"] == [], result["silent"]

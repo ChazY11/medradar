@@ -37,14 +37,24 @@ OUR_STATE_SUFFIXES = ("_not_swept", "_not_fetched", "_absent", "_stopped", "_una
 
 
 def catalogue() -> dict[str, str]:
+    """Every code and its **full** text.
+
+    The first version matched `"code": "one string"`, which silently truncated entries written as adjacent literals
+    (`"a" "b"`): 21 of the 46 entries were cut mid-sentence, so every rule here judged the first fragment only. Measured
+    2026-11-30 - and it made 「…而本语料从 2000 年开始」 invisible to the very check that looks for exactly that phrase.
+    """
     text = (ROOT / "medradar" / "radar" / "gaps.py").read_text(encoding="utf-8")
     start = text.index("GAP_TEXT")
     body = text[start:]
-    # entries look like  "code": "text",  or  "code": ("text" "more"),
+    # Split on top-level entry starts, then collect every quoted piece up to the next entry.
+    starts = [(m.start(), m.group(1)) for m in re.finditer(r'^\s*"([a-z0-9_]+)":', body, re.M)]
     entries: dict[str, str] = {}
-    for match in re.finditer(r'"([a-z0-9_]+)":\s*(\([^)]*\)|"[^"]*")', body, re.S):
-        code, raw = match.group(1), match.group(2)
-        entries[code] = " ".join(re.findall(r'"([^"]*)"', raw))
+    for index, (position, code) in enumerate(starts):
+        end = starts[index + 1][0] if index + 1 < len(starts) else len(body)
+        chunk = body[position:end]
+        pieces = re.findall(r'"([^"]*)"', chunk)
+        # pieces[0] is the code itself; the rest is the text, however many literals it was written as.
+        entries[code] = "".join(pieces[1:]).strip()
     return entries
 
 
@@ -77,6 +87,15 @@ def self_test() -> list[str]:
     # And a code that is a fact about the register must not be dragged into the our-state rule.
     if "code_not_classified".endswith(OUR_STATE_SUFFIXES):
         problems.append("注册表事实被当成我们的状态")
+    # The over-claim rule must fire on the wording round 22 fixed, and spare a sentence that discloses the filter.
+    old_trials = "试验库里没有匹配到这个申办方"
+    if not any(name in old_trials for name, nature in COLLECTIONS.items() if nature == "filtered"):
+        problems.append("抽样集合规则认不出「试验库」")
+    if any(marker in old_trials for marker in FILTER_MARKERS):
+        problems.append("旧措辞被判成已披露——规则太松")
+    disclosed = "试验库是按 30 个公司名抓的，没有这个申办方"
+    if not any(marker in disclosed for marker in FILTER_MARKERS):
+        problems.append("已披露的措辞会被误判——规则太严")
     return problems
 
 
@@ -93,7 +112,44 @@ def audit() -> dict[str, list[dict[str, str]]]:
             continue
         silent.append({"code": code, "text": text[:110],
                        "why": "名字说的是我们还没做，句子没说这件事"})
-    return {"unknown": unknown, "silent": silent}
+    return {"unknown": unknown, "silent": silent, "overclaiming": overclaiming()}
+
+
+#: Which collections behind these sentences are **complete** and which are **filtered by how we filled them**.
+#: A gap that names a filtered collection without saying so reads as a fact about the world: "the trial table has no
+#: match for this sponsor" was written when the table is filled by searching 30 company names - measured 2026-11-30, and
+#: fixed in round 22 only because someone read the page. This maps the collection to its nature so a machine can check
+#: it. Reviewed by hand; extend when a new collection is added.
+COLLECTIONS: dict[str, str] = {
+    "注册表": "complete",      # full UDI dump, 5.2 M rows - absence here means the device is not registered
+    "专利表": "filtered",      # 394 patents gathered by searching company names
+    "专利库": "filtered",
+    "试验库": "filtered",      # filled by searching 30 company names
+    "语料": "filtered",        # PMC harvest subset
+    "论文索引": "filtered",
+    "图谱": "filtered",        # built from a named source set
+    "maude": "complete",       # full monthly feed for swept product codes
+    "失效索引": "filtered",    # swept product codes only
+}
+#: Words that disclose the filter: without one of these, a sentence about a filtered collection over-claims.
+FILTER_MARKERS = ("按", "名单", "样本", "部分", "覆盖", "只收录", "检索", "搜过", "已扫过", "抓过",
+                  "未收录", "不一定", "子集",
+                  # These say "we have not built/loaded it yet", which is a disclosure of our own state:
+                  "构建", "导入", "生成", "未指向", "不在这台机器上", "本语料", "只覆盖")
+
+
+def overclaiming() -> list[dict[str, str]]:
+    """Entries that name a filtered collection and do not disclose the filter."""
+    problems: list[dict[str, str]] = []
+    for code, text in sorted(catalogue().items()):
+        filtered = [name for name, nature in COLLECTIONS.items()
+                    if nature == "filtered" and name in text]
+        if not filtered:
+            continue
+        if any(marker in text for marker in FILTER_MARKERS):
+            continue
+        problems.append({"code": code, "collections": "、".join(filtered), "text": text[:110]})
+    return problems
 
 
 def main() -> int:
@@ -111,10 +167,11 @@ def main() -> int:
 
     result = audit()
     unknown, silent = result["unknown"], result["silent"]
+    over = result.get("overclaiming") or []
     if args.json:
-        print(json.dumps({"unknown": unknown, "silent": silent,
+        print(json.dumps({"unknown": unknown, "silent": silent, "overclaiming": over,
                           "total": len(catalogue())}, ensure_ascii=False, indent=2))
-        return 1 if (unknown or silent) else 0
+        return 1 if (unknown or silent or over) else 0
 
     entries = catalogue()
     print(f"  缺口码目录：{len(entries)} 个")
@@ -130,8 +187,15 @@ def main() -> int:
             print(f"    {row['code']:<40} {row['text'][:70]}")
     else:
         print("  名字说「我们还没做」但句子没说的：0")
-    return 1 if (unknown or silent) else 0
+    if over:
+        print(f"  命名了抽样集合但没交代抽样：{len(over)}")
+        for row in over:
+            print(f"    {row['code']:<34} 集合 {row['collections']} · {row['text'][:60]}")
+    else:
+        print("  命名了抽样集合但没交代抽样：0")
+    return 1 if (unknown or silent or over) else 0
 
 
 if __name__ == "__main__":
     raise SystemExit(main())
+
