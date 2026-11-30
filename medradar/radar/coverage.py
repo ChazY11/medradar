@@ -125,6 +125,9 @@ DEEP_CRAWL_SECONDS = 35
 NIGHTLY_COMPANIES = 2
 NIGHTLY_PAGES = 12
 BURST_REQUEST_LIMIT = 26
+#: Round 77, measured once on the live source with the window open: 2 companies x 12 pages wrote 120 rows each and the
+#: applicant table grew by **89**. Before this night the recorded history held eight consecutive runs at net 0.
+NIGHTLY_NET_MEASURED = 89
 
 
 def _patent_lane(reference, state: Mapping[str, Any], labelers: int) -> dict[str, Any]:
@@ -161,7 +164,9 @@ def _patent_lane(reference, state: Mapping[str, Any], labelers: int) -> dict[str
         cap_hits = _count("SELECT COUNT(*) FROM (SELECT organization_norm, COUNT(*) c"
                           " FROM bulk_patent_assignee GROUP BY 1 HAVING c = "
                           f"{int(PER_QUERY_CAP)})")
+        nights = (int(need_records / NIGHTLY_NET_MEASURED) + 1) if need_records else 0
         gap = {"need_records": need_records, "need_orgs": need_orgs, "per_org": per_org,
+               "nightly_net": int(NIGHTLY_NET_MEASURED), "nights_left": nights,
                "capped_orgs": cap_hits, "cap": int(PER_QUERY_CAP),
                # Measured 2026-11-30 on a copy of the live database, one company, Google Patents: 4 pages -> 40 rows,
                # 18 pages -> 174 rows (the source reported 175), 35 seconds. Depth is the cheaper route to the target,

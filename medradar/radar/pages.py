@@ -1765,6 +1765,14 @@ def _patent_lane_block(lane: Mapping[str, Any]) -> str:
         per_org = float(gap.get("per_org") or 0)
         capped = int(gap.get("capped_orgs") or 0)
         cap = int(gap.get("cap") or 0)
+        # Round 77: what one night actually yields, measured with the window open (2 companies x 12 pages = +89), so the
+        # page can say how many nights are left instead of only how many records.
+        nightly_net = int(gap.get("nightly_net") or 0)
+        nights_left = int(gap.get("nights_left") or 0)
+        if nightly_net:
+            bits.append(f"<b>按实测产能：</b>窗口开着的一晚净增 <b>{n(nightly_net)}</b> 条，"
+                        f"补齐 {n(need_records)} 条还差 <b>{n(nights_left)} 个这样的夜晚</b>——"
+                        "窗口关着的晚上是 0，账本里连着记过八次。")
         if need_records > 0 and per_org > 0:
             deep = int(gap.get("deep_records") or 0)
             deep_seconds = int(gap.get("deep_seconds") or 0)

@@ -134,7 +134,11 @@ def main() -> int:
         if args.top_companies:
             # Ask for more than the batch size so that skipping already-covered names still leaves
             # a full batch of new work.
-            wanted = args.top_companies * (4 if args.skip_covered else 1)
+            # Round 77: the pool has to be much wider than the batch. Measured: with a pool of 8 (top × 4), one covered
+            # company plus two in cooldown left the night with almost nothing - and a single bad night puts the busiest
+            # names into a 12-hour ladder, so the next night inherits the same blocked pool. The register holds 12,537
+            # companies; asking for 25× the batch costs one query and lets the night fall through to the next names.
+            wanted = args.top_companies * (25 if args.skip_covered else 1)
             assignees.extend(top_assignees(store, wanted))
         assignees = list(dict.fromkeys(a for a in assignees if a.strip()))
         if args.skip_covered:
@@ -142,7 +146,6 @@ def main() -> int:
             before = len(assignees)
             assignees = [a for a in assignees if _norm_name(a) not in covered]
             print(f"skipped {before - len(assignees)} covered companies", file=sys.stderr)
-            assignees = assignees[:max(1, args.top_companies or len(assignees))]
         # Round 54: a company whose last attempt failed is not retried immediately. Measured 2026-11-30: the same four
         # names failed at 02:30 and again at 14:09 - two batches, eight wasted requests, the same 503 each time. The
         # record already exists in `patent_fetch_attempt`, so the cooldown is derived from evidence rather than a new
@@ -155,6 +158,11 @@ def main() -> int:
                 print(f"skipped {len(blocked)} companies in cooldown "
                       f"(soonest eligible {soonest})", file=sys.stderr)
             assignees = [name for name in assignees if _norm_name(name) not in cooling]
+        # Round 77: the batch size is applied **after** both filters, not before. Measured tonight: the slice ran first,
+        # so the two names it kept were both in cooldown and the night fetched nothing - widening the pool changed nothing
+        # because the slice had already thrown the spare names away.
+        if args.top_companies:
+            assignees = assignees[:max(1, args.top_companies)]
         failures: list[str] = []
         def _applicant_total() -> int:
             """Rows actually attributable as applicants - the only number the coverage claim may move."""

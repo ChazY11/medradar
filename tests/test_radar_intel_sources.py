@@ -11506,6 +11506,30 @@ def test_the_expensive_pages_are_warmed_at_deploy_time():
     assert "PBKDF2" in ops and "2 毫秒" in ops   # and the correction, so nobody re-measures the wrong thing
 
 
+def test_the_patent_batch_filters_before_it_slices():
+    """Round 77. The recorded ledger held **eight consecutive runs at net 0**, and the cause was ordering: the batch size
+    was applied before the covered/cooldown filters, so the two names it kept were both blocked and the night fetched
+    nothing. Widening the pool changed nothing, because the slice had already thrown the spare names away."""
+    from pathlib import Path as _Path
+
+    source = (_Path(__file__).resolve().parents[1] / "tools" / "google_patents.py").read_text(encoding="utf-8")
+
+    covered_at = source.index("not in covered]")
+    cooling_at = source.index("not in cooling]")
+    slice_at = source.index("assignees[:max(1, args.top_companies)]")
+    assert covered_at < slice_at, "被覆盖过滤必须在切片之前"
+    assert cooling_at < slice_at, "冷却过滤必须在切片之前"
+    # The pool is far wider than the batch, or the filters have nothing to fall through to.
+    assert "* (25 if args.skip_covered" in source
+
+    # And the measurement behind the projection is on the page as a number, not as a promise.
+    from medradar.radar.coverage import NIGHTLY_NET_MEASURED
+    assert NIGHTLY_NET_MEASURED == 89
+    pages = (_Path(__file__).resolve().parents[1] / "medradar" / "radar" / "pages.py").read_text(encoding="utf-8")
+    assert "按实测产能" in pages
+    assert "窗口关着的晚上是 0" in pages
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 
