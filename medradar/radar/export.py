@@ -1153,7 +1153,8 @@ def map_markdown(payload: Mapping[str, Any]) -> str:
             rows.append((str(company.get("display_name") or company.get("organization_id") or ""),
                          len(evidence),
                          str(first.get("confirmation") or "—"),
-                         str(first.get("title") or first.get("url") or first.get("source") or "—")))
+                         str(first.get("title") or first.get("source_url") or first.get("url")
+                        or first.get("source") or "—")))
         if not rows:
             lines += ["> 这个主题还没有证据。", ""]
             continue
@@ -1179,7 +1180,7 @@ def map_json(payload: Mapping[str, Any]) -> str:
                 "display_name": company.get("display_name"),
                 "evidence": [{"confirmation": item.get("confirmation"),
                               "title": item.get("title"),
-                              "url": item.get("url"),
+                              "url": item.get("source_url") or item.get("url"),
                               "source": item.get("source")}
                              for item in (company.get("evidence") or [])],
             } for company in (topic.get("companies") or [])],
@@ -1209,7 +1210,9 @@ def map_csv(payload: Mapping[str, Any]) -> str:
                 writer.writerow([topic.get("topic_id"), topic.get("label_zh"),
                                  company.get("organization_id"), company.get("display_name"),
                                  item.get("confirmation"), item.get("title"),
-                                 item.get("url"), item.get("source")])
+                                 # The snapshot names this `source_url`; reading `url` gave an empty
+                                 # column for all 134 rows while /map carried 93 working links.
+                                 (item.get("source_url") or item.get("url")), item.get("source")])
     return buffer.getvalue()
 
 

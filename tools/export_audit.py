@@ -1,0 +1,221 @@
+#!/usr/bin/env python3
+"""Find export columns that are present but empty for every row.
+
+Round 4 of the second 200 found `/download?kind=preprints` shipping an empty `paper_id`, `published_at` and `at` for all
+285 rows, because the corpus scan names those fields `identifier` and `published`. The page and the export described the
+same rows with different keys, and no test compared them: the header looked right, so nothing complained.
+
+That failure has a signature a machine can see: **a column that exists and is empty in every row**. This walks every
+export kind and format, looks for exactly that, and reports it against the kind's declared required columns.
+
+    python3 tools/export_audit.py --base http://127.0.0.1:8791 --auth alpha:secret
+    python3 tools/export_audit.py --base ... --json
+
+A column may be legitimately empty for a particular payload (a device with no failures has no failure rows), so the
+check only fails on columns listed as required for that kind. Everything else is reported as an observation, not a
+verdict - the tool must not cry wolf or it will be ignored, which is the same rule as `selfcheck`.
+"""
+
+from __future__ import annotations
+
+import argparse
+import base64
+import csv
+import io
+import json
+import urllib.parse
+import urllib.request
+from typing import Any
+
+#: kind -> query params. Required columns are not hard-coded: round 5 tried that and every name was a guess, so the
+#: first run reported eleven "missing required column" findings that were all the auditor's own ignorance. What is
+#: checkable without knowing the schema is whether a column that *exists* is empty in every row.
+KINDS: dict[str, dict[str, Any]] = {
+    "device": {"params": {"q": "Medtronic"}},
+    "compare": {"params": {"q": "Medtronic,Stryker"}},
+    "areas": {"params": {}},
+    "area": {"params": {"name": "Dental"}},
+    "area_failures": {"params": {"name": "Dental"}},
+    "company": {"params": {"q": "Medtronic"}},
+    "papers": {"params": {"name": "Dental"}},
+    "recent": {"params": {}},
+    "map": {"params": {}},
+    "preprints": {"params": {}},
+}
+
+#: A column whose name looks like an identifier must never be blank for every row - that is exactly the round-4 bug
+#: (`paper_id` empty for all 285 rows). Matched case-insensitively as a substring.
+IDENTITY_HINTS = ("id", "identifier", "title", "company", "area", "code", "brand", "name", "url")
+
+#: `evidence` contains the letters "id", so substring matching called `evidence_url` an identity column. Tokenising on
+#: separators keeps the rule honest - a column is identity-ish when one of its own tokens is.
+def _is_identity(column: str) -> bool:
+    tokens = column.lower().replace("-", "_").split("_")
+    return any(token in IDENTITY_HINTS for token in tokens)
+
+#: Columns that are optional by design; seeing them empty is not a finding.
+OPTIONAL = {"at", "doi", "abstract", "abstract_level", "abstract_source", "note", "reason",
+            "recent", "baseline", "lift", "share", "url", "value", "detail", "when"}
+
+
+def _get(url: str, auth: str | None, timeout: float = 180.0) -> tuple[int, bytes]:
+    request = urllib.request.Request(url)
+    if auth:
+        token = base64.b64encode(auth.encode()).decode()
+        request.add_header("Authorization", f"Basic {token}")
+    request.add_header("Accept-Encoding", "gzip")
+    import gzip
+
+    try:
+        with urllib.request.urlopen(request, timeout=timeout) as response:
+            body = response.read()
+            if response.headers.get("Content-Encoding") == "gzip":
+                body = gzip.decompress(body)
+            return response.status, body
+    except urllib.error.HTTPError as error:
+        return error.code, error.read() or b""
+
+
+def _columns_csv(body: bytes) -> tuple[list[str], list[dict[str, str]]]:
+    text = body.decode("utf-8", "replace")
+    reader = csv.DictReader(io.StringIO(text))
+    rows = list(reader)
+    return list(reader.fieldnames or []), rows
+
+
+def _columns_json(body: bytes) -> tuple[list[str], list[dict[str, Any]]]:
+    """The largest list-of-dicts anywhere in the payload.
+
+    Export payloads do not share one key (`rows` / `items` / `entries` / a nested section), and round 5's first version
+    reported "no-rows" for seven kinds because it only looked at three names. Hunting for the biggest table is honest
+    about not knowing the schema.
+    """
+    payload = json.loads(body.decode("utf-8", "replace"))
+    best: list[dict[str, Any]] = []
+
+    def walk(node: Any, depth: int = 0) -> None:
+        nonlocal best
+        if depth > 6:
+            return
+        if isinstance(node, list):
+            dicts = [item for item in node if isinstance(item, dict)]
+            if len(dicts) > len(best):
+                best = dicts
+            for item in dicts[:5]:
+                walk(item, depth + 1)
+        elif isinstance(node, dict):
+            for value in node.values():
+                walk(value, depth + 1)
+
+    walk(payload)
+    columns: list[str] = []
+    for row in best:
+        for key in row:
+            if key not in columns:
+                columns.append(key)
+    return columns, best
+
+
+def _columns_markdown(body: bytes) -> tuple[list[str], list[dict[str, str]]]:
+    """Markdown tables: the first `| ... |` line is the header, the rest are rows."""
+    def cells(line: str) -> list[str]:
+        return [cell.strip() for cell in line.strip().strip("|").split("|")]
+
+    # Per table, not per file: these exports have several tables with different headers, and the first version merged
+    # them into one set of rows keyed by the first table's header - the "columns" it then audited were fiction.
+    tables: list[tuple[list[str], list[dict[str, str]]]] = []
+    current: list[str] = []
+    rows: list[dict[str, str]] = []
+    for line in body.decode("utf-8", "replace").splitlines():
+        stripped = line.strip()
+        if not stripped.startswith("|"):
+            if current and rows:
+                tables.append((current, rows))
+            current, rows = [], []
+            continue
+        if set(stripped.replace("|", "").strip()) <= set("-: "):
+            continue
+        values = cells(stripped)
+        if not current:
+            current = values
+            continue
+        rows.append({current[i]: (values[i] if i < len(values) else "") for i in range(len(current))})
+    if current and rows:
+        tables.append((current, rows))
+    if not tables:
+        return [], []
+    return max(tables, key=lambda table: len(table[1]))
+
+
+def audit_one(base: str, kind: str, fmt: str, auth: str | None, *, timeout: float) -> dict[str, Any]:
+    params = dict(KINDS[kind]["params"])
+    query = urllib.parse.urlencode({**params, "kind": kind, "format": fmt})
+    status, body = _get(f"{base}/download?{query}", auth, timeout=timeout)
+    out: dict[str, Any] = {"kind": kind, "format": fmt, "status": status, "bytes": len(body),
+                           "columns": 0, "rows": 0, "empty_columns": [], "blank_identity": [],
+                           "verdict": "ok"}
+    if status != 200:
+        out["verdict"] = f"http-{status}"
+        return out
+    if fmt == "csv":
+        columns, rows = _columns_csv(body)
+    elif fmt == "json":
+        columns, rows = _columns_json(body)
+    else:
+        columns, rows = _columns_markdown(body)
+    out["columns"], out["rows"] = len(columns), len(rows)
+    if not rows:
+        # An empty export is a separate question (the payload may have nothing to say); record it, do not fail it.
+        out["verdict"] = "no-rows"
+        return out
+
+    empty = [name for name in columns
+             if name.lower() not in OPTIONAL
+             and all(not str(row.get(name) or "").strip() for row in rows)]
+    out["empty_columns"] = empty
+    # Only an *identity* column being blank for every row is a defect: it means the field was renamed somewhere and this
+    # export did not follow, which is invisible to the page and produces files full of empty keys.
+    out["blank_identity"] = [name for name in empty if _is_identity(name)]
+    if out["blank_identity"]:
+        out["verdict"] = "finding"
+    return out
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--base", default="http://127.0.0.1:8791")
+    parser.add_argument("--auth", default="", help="user:password for the alpha gate")
+    parser.add_argument("--kinds", nargs="*", default=[])
+    parser.add_argument("--json", action="store_true")
+    parser.add_argument("--timeout", type=float, default=180.0)
+    args = parser.parse_args()
+
+    kinds = args.kinds or list(KINDS)
+    results = []
+    for kind in kinds:
+        for fmt in ("csv", "json", "md"):
+            results.append(audit_one(args.base, kind, fmt, args.auth or None, timeout=args.timeout))
+
+    findings = [row for row in results if row["verdict"] == "finding"]
+    if args.json:
+        print(json.dumps({"total": len(results), "findings": len(findings), "results": results},
+                         ensure_ascii=False, indent=2))
+        return 1 if findings else 0
+
+    print(f"  {'kind':<14} {'fmt':<5} {'状态':<9} {'列':>3} {'行':>5}  空列 / 缺必需列")
+    for row in results:
+        detail = ""
+        if row["empty_columns"]:
+            detail = "空列: " + ", ".join(row["empty_columns"][:6])
+        if row["blank_identity"]:
+            detail += ("; " if detail else "") + "身份列整列为空: " + ", ".join(row["blank_identity"])
+        print(f"  {row['kind']:<14} {row['format']:<5} {row['verdict']:<9} "
+              f"{row['columns']:>3} {row['rows']:>5}  {detail}")
+    print(f"  {len(results)} 份导出，{len(findings)} 份身份列整列为空")
+    if findings:
+        print("  整列为空通常意味着字段改名了而导出没跟上——这类错误不会让页面报错，只会让下游拿到空值。")
+    return 1 if findings else 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

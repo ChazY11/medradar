@@ -8716,6 +8716,62 @@ def test_large_responses_are_compressed_because_one_entry_point_is_slow():
     assert gzip_entry.kwargs.get("minimum_size", 0) >= 1024
 
 
+def test_the_map_export_keeps_the_evidence_urls():
+    """Round 5 of the second 200: `map` CSV had `evidence_url` empty in **all 134 rows** while /map carried 93 working
+    links - the snapshot names the field `source_url`. Same class as round 4's identifier/paper_id."""
+    import json as _json
+
+    from medradar.radar.export import map_csv, map_json, map_markdown
+
+    payload = {"topics": [{"topic_id": "t1", "label_zh": "主题", "companies": [
+        {"organization_id": "c1", "display_name": "Co", "evidence": [
+            {"confirmation": "CONFIRMED", "title": "T", "source_url": "https://x.example/a", "source": "s"}]}]}]}
+    assert "https://x.example/a" in map_csv(payload)
+    # The Markdown variant is for reading: its 「最近出处」 column carries the evidence title, not a URL. Asserting a URL
+    # there was my test's mistake, not the export's - so the test states the design instead of inventing a claim.
+    md = map_markdown(payload)
+    assert "| Co | 1 | CONFIRMED | T |" in md
+    assert "https://x.example/a" not in md
+    assert _json.loads(map_json(payload))["topics"][0]["companies"][0]["evidence"][0]["url"] == "https://x.example/a"
+
+    # An older payload that still uses `url` keeps working: the fix is a fallback, not a rename.
+    legacy = {"topics": [{"topic_id": "t1", "label_zh": "主题", "companies": [
+        {"organization_id": "c1", "display_name": "Co",
+         "evidence": [{"confirmation": "CONFIRMED", "title": "T", "url": "https://y.example/b"}]}]}]}
+    assert "https://y.example/b" in map_csv(legacy)
+
+
+def test_the_export_audit_flags_only_identity_columns(tmp_path):
+    """The auditor's own correctness: a blank column is only a finding when it is an identity column, and the check
+    must not fire on `evidence_url` merely because "evidence" contains the letters "id"."""
+    import importlib.util as _ilu
+    from pathlib import Path as _Path
+
+    root = _Path(__file__).resolve().parents[1]
+    spec = _ilu.spec_from_file_location("export_audit", str(root / "tools" / "export_audit.py"))
+    module = _ilu.module_from_spec(spec)
+    assert spec.loader is not None
+    spec.loader.exec_module(module)
+
+    assert module._is_identity("paper_id") is True
+    assert module._is_identity("evidence_url") is True        # url is itself an identity-ish token
+    assert module._is_identity("evidence_title") is True
+    assert module._is_identity("matched_terms") is False
+    assert module._is_identity("note") is False
+    # CSV and JSON readers must find the same table, or the audit compares different things.
+    csv_body = b"a,b\n1,\n2,\n"
+    columns, rows = module._columns_csv(csv_body)
+    assert columns == ["a", "b"] and len(rows) == 2
+    json_body = _json_dumps({"data": {"rows": [{"x": 1}, {"x": 2}]}})
+    columns, rows = module._columns_json(json_body)
+    assert columns == ["x"] and len(rows) == 2
+
+
+def _json_dumps(payload):
+    import json
+    return json.dumps(payload).encode("utf-8")
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 
