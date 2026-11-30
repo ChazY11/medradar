@@ -9427,6 +9427,60 @@ def test_the_trials_page_states_its_coverage_before_its_table(tmp_path, monkeypa
     assert "NCT01" in page and "NCT03" in page
 
 
+def test_the_trial_gap_tells_never_searched_from_searched_and_empty(tmp_path):
+    """Round 22. The patent lane has distinguished 「没抓过」 from 「没有匹配」 since round 178; the trial lane said only
+    「试验库里没有匹配到这个申办方」, which reads as "this company runs no trials" when the truth may be that the table
+    was filled by 30 company names and this one is not among them."""
+    import sqlite3
+
+    from medradar.radar.trials import searched_keys
+    from medradar.radar.device_view import DeviceRef, trial_history
+
+    db = tmp_path / "r.db"
+    con = sqlite3.connect(db)
+    con.executescript("""
+    CREATE TABLE trial (query_key TEXT, nct_id TEXT, lead_sponsor TEXT, title TEXT, status TEXT, phase TEXT,
+      study_type TEXT, start_date TEXT, completion_date TEXT, enrollment TEXT, interventions TEXT, countries TEXT);
+    INSERT INTO trial VALUES ('ZIMMER','NCT01','Zimmer Biomet','Knee study','RECRUITING','NA','INTERVENTIONAL',
+      '2026-01-01','','100','Knee','US');
+    """)
+    con.commit()
+    con.close()
+
+    class _Ref:
+        def __init__(self, path):
+            self.conn = sqlite3.connect(path)
+
+    store = _Ref(db)
+    assert searched_keys(store) == {"ZIMMER"}
+
+    def device(di: str, brand: str, company: str):
+        return DeviceRef(device_key=di, di=di, brand_name=brand, company_name=company,
+                         version_or_model="", catalog_number="", labeler_duns="", product_codes="",
+                         gmdn_name="", publish_date="", matched_by="test")
+
+    ref = device("di:1", "Persona", "Zimmer Biomet Inc")
+    hit = trial_history(store, ref)
+    assert hit.trials == 1 and hit.gap is None
+
+    # A name whose group token is in the searched set does match through that token - and that is the honest weaker
+    # claim, labelled group-level rather than exact.
+    grouped = trial_history(store, device("di:2", "X", "ZIMMER Holdings"))
+    # Whether that counts as exact or group-level depends on how the name normalises; both are honest, and the page
+    # labels the weaker one. The claim here is only that a searched token finds its rows.
+    assert grouped.trials == 1 and grouped.method in ("sponsor_query", "sponsor_group")
+
+    # 「搜过但为空」在现数据里不可达：检索名单里的键必然带着行。留一个显式说明，免得后人以为漏了一种状态。
+    assert all(store.conn.execute("SELECT COUNT(*) FROM trial WHERE query_key = ?", (key,)).fetchone()[0] > 0
+               for key in searched_keys(store))
+
+    # A company nobody searched for: that is our backlog, and the answer carries the denominator.
+    unseen = trial_history(store, device("di:3", "neoWave C", "XENIX MEDICAL LLC"))
+    assert unseen.gap == "trial_sponsor_not_searched"
+    assert unseen.searched_names == 1
+    store.conn.close()
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 

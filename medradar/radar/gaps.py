@@ -41,7 +41,9 @@ GAP_TEXT: dict[str, str] = {
                                          "这类不算本公司的专利，所以这里不展示",
     # --- trials
     "trials_table_absent": "试验表还没有导入过数据",
-    "no_trial_for_this_sponsor": "试验库里没有匹配到这个申办方",
+    "no_trial_for_this_sponsor": "试验库里没有匹配到这个申办方——这个公司名我们搜过，结果为空",
+    "trial_sponsor_not_searched": "我们还没有按这家公司名检索过试验：试验库是按已登记的若干公司名逐个抓的，"
+                                  "不在这份名单里的公司不会有记录。是没查过，不是它没有在研试验",
     # --- papers
     "paper_index_absent": "论文索引还没有构建",
     "no_paper_mentions_this_device": "已入库的论文里没有提到这个名称",

@@ -1677,7 +1677,13 @@ def device_dossier(timeline: Any, *, query: str, store: Any = None,
                       '<table><thead><tr><th>起始</th><th>NCT</th><th>标题</th>'
                       f'<th>状态</th><th>入组</th></tr></thead><tbody>{rows}</tbody></table></div>')
     else:
-        trial_html = gap_note(getattr(trials, "gap", "") or "no_trial_for_this_sponsor")
+        trial_code = getattr(trials, "gap", "") or "no_trial_for_this_sponsor"
+        # Name the denominator when the gap is about our coverage rather than the company's activity.
+        trial_extra = ""
+        if trial_code == "trial_sponsor_not_searched" and getattr(trials, "searched_names", 0):
+            trial_extra = ('<br><span class="muted small">试验库目前是按 '
+                           f'{n(getattr(trials, "searched_names"))} 个公司名抓的</span>')
+        trial_html = gap_note(trial_code, extra=trial_extra)
 
     if patents and getattr(patents, "patents", 0):
         rows = "".join(

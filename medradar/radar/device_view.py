@@ -161,6 +161,8 @@ class TrialHistory:
     recent: list[dict[str, Any]] = field(default_factory=list)
     method: str = "none"
     gap: str | None = None
+    searched_names: int = 0
+    """How many company names the trial table was filled by - the denominator behind a "not searched" answer."""
 
     def to_dict(self) -> dict[str, Any]:
         return {"available": self.available, "sponsor": self.sponsor, "trials": self.trials,
@@ -573,7 +575,17 @@ def trial_history(reference, ref: DeviceRef, *, limit: int = 5) -> TrialHistory:
             return TrialHistory(available=True, sponsor=candidate,
                                 trials=int(result["trials"]), recent=result["recent"],
                                 method=method)
-    return TrialHistory(available=True, gap=GAP_NO_TRIAL_MATCH)
+    # Nothing matched: was this company ever searched for? If not, the gap is our backlog, not their inactivity.
+    from .trials import searched_keys
+
+    keys = searched_keys(reference)
+    token = str(ref.company_name or "").replace(",", " ").split()
+    looked = bool(keys) and (
+        any(key and (key in str(ref.company_name or "").upper()) for key in keys)
+        or (token and token[0].upper() in keys))
+    return TrialHistory(available=True,
+                        gap=GAP_NO_TRIAL_MATCH if looked else "trial_sponsor_not_searched",
+                        searched_names=len(keys))
 
 
 # ---------------------------------------------------------------------- papers

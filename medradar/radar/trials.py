@@ -232,6 +232,21 @@ def trials_for_sponsor(reference, name: str, *, limit: int = 5) -> dict[str, Any
             "method": "sponsor_query"}
 
 
+def searched_keys(reference) -> set[str]:
+    """The company names this table was actually filled by.
+
+    Needed to tell "we searched this company and it runs nothing" from "we never searched it": the second is our backlog
+    and must not read as a fact about the company. The patent lane made this distinction in round 178; the trial lane
+    did not until round 22.
+    """
+    ensure_tables(reference)
+    try:
+        return {str(row[0]) for row in reference.conn.execute(
+            "SELECT DISTINCT query_key FROM trial WHERE query_key IS NOT NULL AND query_key <> ''")}
+    except Exception:  # noqa: BLE001 - an unreadable table is unknown, not empty
+        return set()
+
+
 def trials_summary(reference) -> dict[str, Any]:
     ensure_tables(reference)
 
