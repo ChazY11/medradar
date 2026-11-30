@@ -9842,6 +9842,8 @@ def test_the_trials_page_says_its_bucket_rule_and_the_share_it_misses(tmp_path, 
       'Total hip arthroplasty','US');
     INSERT INTO trial VALUES ('B','N3','Beta','r','RECRUITING','NA','I','2026-01-01','','80','ROSA robotic system','US');
     INSERT INTO trial VALUES ('B','N4','Beta','x','RECRUITING','NA','I','2024-01-01','','20','Unnamed device','US');
+    INSERT INTO trial VALUES ('B','N5','Beta','d','RECRUITING','NA','I','2024-06-01','','30',
+      'Ivonescimab plus placebo','US');
     """)
     con.commit()
     con.close()
@@ -9853,8 +9855,14 @@ def test_the_trials_page_says_its_bucket_rule_and_the_share_it_misses(tmp_path, 
 
     assert "关键词分类，不是官方产品码" in text       # the rule, next to the numbers
     assert "膝关节 1" in text and "髋关节 1" in text and "机器人/导航 1" in text
+    # Round 34: buckets extended from measurement, and the residual's own top words printed so the list can grow from
+    # evidence. The 「非器械」 row is a disclosure, not tidiness: part of this corpus is drug trials.
+    assert "非器械（药物/疗法）" in text
+    # 「stem」不再命中「system」：词边界之后，关节部件这一行不该因为器械名叫 xx System 就出现
+    assert "关节部件" not in text.split("分类规则是")[0].split("方向")[-1]
+    assert "未分类里出现最多的词" in text
     assert "一条试验可能命中多个方向" in text        # no pretending the buckets partition the set
-    assert "没有被任何关键词命中的还有 1 条（25%）" in text   # the residual, counted and sized
+    assert "没有被任何关键词命中的还有 1 条（20%）" in text   # the residual, counted and sized
     assert "这是关键词法的上限，不是数据的上限" in text
     assert "不代表没有方向" in text
     assert "在研试验按开始年份" in text and "2026" in text

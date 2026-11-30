@@ -1170,14 +1170,22 @@ def trials_page(limit: int = 50) -> str:
 
     # Two more cuts, both with their rule printed: a keyword bucket is free-text matching, not an official product code,
     # and the share it does not classify is stated rather than dropped.
+    # Round 34 extended this from measurement, not guesswork: the 272 unclassified rows were tokenised and the top words
+    # inspected. They showed three gaps - "spinal" was missing next to "spine", "cabg"/"coronary" next to "cardiac", and
+    # a whole class that is not device work at all (ivonescimab 27, pembrolizumab 9, placebo 6, dose 7).
     BUCKETS = {
-        "膝关节": ("knee",), "髋关节": ("hip",), "脊柱": ("spine", "lumbar", "cervical"),
+        "膝关节": ("knee",), "髋关节": ("hip",), "脊柱": ("spine", "spinal", "lumbar", "cervical"),
         "肩/肘": ("shoulder", "glenoid", "elbow"), "足踝": ("ankle", "foot", "hallux"),
-        "齿科": ("dental", "implant·dental", "tooth"),
-        "机器人/导航": ("robot", "robotic", "navigation"), "影像": ("imaging", "mri", "ct ", "ultrasound"),
-        "心血管": ("cardiac", "vascular", "stent", "catheter", "pacemaker", "valve"),
-        "创伤/骨折": ("fracture", "trauma", "screw", "plate"),
-        "创面/敷料": ("wound", "dressing", "graft"),
+        "齿科": ("dental", "tooth"), "机器人/导航": ("robot", "robotic", "navigation", "rosa"),
+        "影像": ("imaging", "mri", "ct ", "ultrasound", "indocyanine"),
+        "心血管": ("cardiac", "vascular", "stent", "catheter", "pacemaker", "valve", "cabg", "coronary"),
+        "创伤/骨折": ("fracture", "trauma", "screw", "plate", "locking", "nail"),
+        "创面/敷料": ("wound", "dressing", "graft", "suture"),
+        "关节部件": ("femoral", "femur", "stem", "bearing", "liner", "cement", "tray", "patella"),
+        # Not device work. Kept as its own row because folding it into "unclassified" would make the device coverage look
+        # worse than it is, and dropping it would make the corpus look more device-focused than it is.
+        "非器械（药物/疗法）": ("ivonescimab", "pembrolizumab", "placebo", "dose", "intravenous",
+                               "injection", "therapy", "agent"),
     }
     try:
         active_all = store.conn.execute(
@@ -1185,26 +1193,72 @@ def trials_page(limit: int = 50) -> str:
             " WHERE status IN ('RECRUITING','ACTIVE_NOT_RECRUITING')").fetchall()
     except Exception:  # noqa: BLE001 - the rest of the page stands without this cut
         active_all = []
+    # Word boundaries, not substring: measured 2026-11-30, `"stem" in "system"` is true, so every device called
+    # "... System" was being counted as a joint component. A keyword rule that matches inside other words is worse than
+    # no rule - it reports a classification the text does not support.
+    def _hits(text: str, words: tuple[str, ...]) -> bool:
+        for word in words:
+            if word.endswith(" "):                     # "ct " is a deliberate prefix form
+                if word in text:
+                    return True
+            elif re.search(rf"\b{re.escape(word)}s?\b", text):
+                return True
+        return False
+
     bucket_counts: list[tuple[str, int]] = []
     classified = 0
     for label, words in BUCKETS.items():
-        hit = [row for row in active_all if any(word in (row[0] or "") for word in words)]
+        hit = [row for row in active_all if _hits(row[0] or "", words)]
         if hit:
             bucket_counts.append((label, len(hit)))
             classified += len(hit)
     bucket_counts.sort(key=lambda item: -item[1])
     unknown = max(len(active_all) - classified, 0)
+    # The residual's own top words, so the word list can be extended from evidence next time instead of from intuition.
+    _stop = set("the a an of and or to in with for on by vs at is are be as from using use study system device "
+                "implant cohort arm group trial treatment procedure surgery surgical non single double blind open "
+                "evaluation clinical comparison compared safety efficacy intervention standard conventional "
+                "material care approach".split())
+    residual_words: dict[str, int] = {}
+    for text, _status, _start in active_all:
+        body = text or ""
+        if any(_hits(body, words) for words in BUCKETS.values()):
+            continue
+        for token in re.findall(r"[a-z][a-z\-]{3,}", body):
+            token = token.strip("-")
+            if token in _stop or len(token) < 4:
+                continue
+            residual_words[token] = residual_words.get(token, 0) + 1
+    top_residual = sorted(residual_words.items(), key=lambda item: -item[1])[:10]
     bucket_rows = "".join(f'<tr><td>{esc(label)}</td><td class="num">{n(value)}</td></tr>'
                           for label, value in bucket_counts)
-    buckets = (f'<div class="card"><h4>按技术方向（关键词分类，不是官方产品码）</h4>'
-               '<table><thead><tr><th>方向</th><th>在研试验</th></tr></thead>'
-               f'<tbody>{bucket_rows}</tbody></table>'
-               f'<p class="small muted">分类规则是 <code>interventions</code> 自由文本里的关键词（膝/髋/脊柱/肩肘/足踝/齿科/'
-               f'机器人·导航/影像/心血管/创伤/创面）。<b>一条试验可能命中多个方向</b>，所以各项相加不等于总数。'
-               f'没有被任何关键词命中的还有 <b>{n(unknown)}</b> 条'
-               + (f'（{unknown / len(active_all) * 100:.0f}%）' if active_all else "")
-               + "——它们的器械名不在上面这张词表里，不代表没有方向。"
-               '表能分类的只有这么多，这是关键词法的上限，不是数据的上限。</p></div>' if bucket_counts else "")
+    if unknown:
+        residual_line = (f'没有被任何关键词命中的还有 <b>{n(unknown)}</b> 条'
+                         + (f'（{unknown / len(active_all) * 100:.0f}%）' if active_all else "")
+                         + "——它们的器械名不在上面这张词表里，不代表没有方向。")
+    else:
+        residual_line = f'<b>全部 {n(len(active_all))} 条</b>都被至少一个方向命中。'
+    residual_words_line = (
+        '<p class="small muted">未分类里出现最多的词（下一轮补词表就照这个补）：'
+        + "、".join(f"{esc(word)} {n(count)}" for word, count in top_residual) + "</p>"
+        if top_residual else "")
+    # Rendered whenever there are active trials at all: if nothing matched, that is exactly what a reader needs to see -
+    # dropping the block would hide both the residual and the words that would fix the list (measured: a corpus with one
+    # unmatched trial silently lost the whole section).
+    table_html = (('<table><thead><tr><th>方向</th><th>在研试验</th></tr></thead>'
+                   f'<tbody>{bucket_rows}</tbody></table>') if bucket_rows
+                  else '<p class="small">没有一条被上面这张词表命中——下面列出未分类里最多的词，'
+                       '下次补词表就照它补。</p>')
+    buckets = (
+        '<div class="card"><h4>按技术方向（关键词分类，不是官方产品码）</h4>'
+        + table_html
+        + '<p class="small muted">分类规则是 <code>interventions</code> 自由文本里的关键词（膝/髋/脊柱/肩肘/足踝/齿科/'
+        '机器人·导航/影像/心血管/创伤/创面/关节部件/非器械）。'
+        '<b>一条试验可能命中多个方向</b>，所以各项相加不等于总数。'
+        + residual_line
+        + '表能分类的只有这么多，这是关键词法的上限，不是数据的上限。</p>'
+        + residual_words_line
+        + '</div>') if active_all else ""
 
     by_year: dict[str, int] = {}
     for _text, _status, start in active_all:
