@@ -849,6 +849,64 @@ def lineage_page(q: str = "") -> str:
                   active="sources")
 
 
+def _night_summary(night: Mapping[str, Any]) -> str:
+    """One line at the top of /ops: did the night run, how long ago, and how many steps went wrong.
+
+    The detail table already existed at the bottom of the page; answering "is the machinery alive" required scrolling
+    through four other blocks and counting rows. A maintainer's first question deserves the first line - and the answer
+    has to be a verdict, not a table.
+    """
+    if not night:
+        return ""
+    if not night.get("available"):
+        return ('<div class="card"><p><b>夜间任务：</b>还没有任何记录。'
+                '第一次记录会在下一个 04:20 之后出现。</p></div>')
+
+    from datetime import datetime as _dt, timezone as _tz
+
+    run = str(night.get("run") or "")
+    steps = list(night.get("steps") or [])
+    # Count from the loader's full list, not from the window: measured 2026-11-30, a run with one failed step outside the
+    # last-20 window reported 「全部步骤 ok · 非 ok 0」 because every count here was derived from the slice.
+    warns = [str(name) for name in (night.get("failed") or [])]
+    if not warns:
+        warns = [str(step.get("step")) for step in steps if not step.get("ok")]
+    hours = None
+    try:
+        # The loader used to hand over "2026-11-29 20:31:01" (space) while this parsed with %H:%M:%S after a literal
+        # "T": the age silently became "时间读不出来". Accept both, because both have existed in this file's history.
+        stamp = _dt.strptime(run[:19].replace(" ", "T"), "%Y-%m-%dT%H:%M:%S").replace(tzinfo=_tz.utc)
+        hours = (_dt.now(_tz.utc) - stamp).total_seconds() / 3600.0
+    except ValueError:
+        pass
+
+    # Three states, and the difference between them matters: not run, ran with warnings, ran clean.
+    if night.get("interrupted"):
+        verdict, tone = "被中断（账本里没有 done）", "bad"
+    elif hours is not None and hours > 26:
+        verdict, tone = f"已经 {hours:.0f} 小时没有新的运行", "bad"
+    elif warns:
+        verdict, tone = f"跑完了，但 {len(warns)} 步不是 ok", "warn"
+    else:
+        verdict, tone = "跑完了，全部步骤 ok", "ok"
+
+    age = f"{hours:.0f} 小时前" if hours is not None else "时间读不出来"
+    total = int(night.get("total_steps") or len(steps))
+    steps_label = (f'显示最近 {n(len(steps))} 步，共 {n(total)} 步' if night.get("truncated")
+                   else f'{n(total)} 步')
+    detail = (f'开始于 {esc(run[:16].replace("T", " "))} UTC（{age}）· '
+              f'{steps_label} · 非 ok {n(len(warns))}')
+    if warns:
+        shown = "、".join(esc(name) for name in warns[:6])
+        detail += f'<br><span class="small muted">不是 ok 的步骤：{shown}'
+        detail += f" 等 {len(warns)} 步" if len(warns) > 6 else ""
+        detail += "</span>"
+    colour = {"ok": "var(--muted)", "warn": "var(--warn)", "bad": "var(--bad)"}.get(tone, "var(--muted)")
+    return (f'<div class="card"><p><b>夜间任务：</b>'
+            f'<span style="color:{colour}">{esc(verdict)}</span><br>'
+            f'<span class="small muted">{detail}</span></p></div>')
+
+
 def ops_page(*, data: Mapping[str, Any], build: Mapping[str, Any] | None = None,
              inventory: Sequence[Mapping[str, Any]] | None = None,
              night: Mapping[str, Any] | None = None,
@@ -866,6 +924,7 @@ def ops_page(*, data: Mapping[str, Any], build: Mapping[str, Any] | None = None,
              if data.get("updated_at") else "")
     body = f"""
 <h1>运维状态</h1>
+{_night_summary(night or {})}
 <p class="lede">这台机器现在怎么样：部署的是哪个提交、自检过没过、物化表新不新、夜间任务做了什么。
 读者要看「这个工具知道什么」，在 <a href="/sources">数据覆盖</a>。</p>
 {_deploy_block(build or {})}

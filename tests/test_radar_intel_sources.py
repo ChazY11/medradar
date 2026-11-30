@@ -9218,6 +9218,72 @@ def _Path_parents():
     return _Path(__file__).resolve().parents[1]
 
 
+def test_the_ops_page_answers_is_the_machinery_alive_on_its_first_line():
+    """Round 17. The nightly detail table sat at the bottom of /ops; a maintainer's first question is whether the night
+    ran, how long ago, and how many steps went wrong. Four states, told apart, and a verdict rather than a table."""
+    import re
+    from datetime import datetime, timedelta, timezone
+
+    from medradar.radar.pages import _night_summary
+
+    now = datetime.now(timezone.utc)
+
+    def payload(hours, steps, **extra):
+        return {"available": True, "run": (now - timedelta(hours=hours)).strftime("%Y-%m-%dT%H:%M:%SZ"),
+                "count": len(steps), "steps": steps, **extra}
+
+    def text(html):
+        return " ".join(re.sub(r"<[^>]+>", " ", html).split())
+
+    clean = [{"step": "preprints", "ok": True}, {"step": "done", "ok": True}]
+    assert "全部步骤 ok" in text(_night_summary(payload(3, clean)))
+
+    warned = clean + [{"step": "abstracts", "ok": False, "note": "超时"}]
+    shown = text(_night_summary(payload(3, warned)))
+    assert "1 步不是 ok" in shown and "abstracts" in shown      # which step, not just how many
+
+    stale = text(_night_summary(payload(30, clean)))
+    assert "30 小时没有新的运行" in stale                        # nightly is daily; 26 h is late
+
+    interrupted = text(_night_summary(payload(3, clean[:1], interrupted=True)))
+    assert "被中断" in interrupted and "没有 done" in interrupted
+
+    assert "还没有任何记录" in text(_night_summary({"available": False}))
+    assert _night_summary({}) == ""
+
+
+def test_the_night_summary_counts_the_whole_run_not_the_window(tmp_path, monkeypatch):
+    """Round 17. The loader returned the last 20 steps and the page called them 「共 20 步」; worse, every count was
+    derived from that window, so a 29-step run with one failure outside it reported 「全部步骤 ok · 非 ok 0」."""
+    import json as _json
+    import re
+    from datetime import datetime, timedelta, timezone
+
+    from medradar.radar.nightly import read, summary_for_page
+    from medradar.radar.pages import _night_summary
+
+    radar = tmp_path / "radar"
+    radar.mkdir()
+    monkeypatch.setenv("MEDRADAR_RADAR_DIR", str(radar))
+    now = datetime.now(timezone.utc)
+    run = (now - timedelta(hours=8)).strftime("%Y-%m-%dT%H:%M:%S+00:00")
+    lines = [_json.dumps({"run": run, "step": "_start", "ok": True, "at": run})]
+    for index in range(28):                       # step5 fails, and it is outside the last-20 window
+        lines.append(_json.dumps({"run": run, "step": f"step{index}", "ok": index != 5, "at": run}))
+    lines.append(_json.dumps({"run": run, "step": "done", "ok": True, "at": run}))
+    (radar / "nightly.jsonl").write_text("\n".join(lines), encoding="utf-8")
+
+    data = read(str(radar))
+    assert data["total_steps"] == 29 and len(data["steps"]) == 20 and data["truncated"] is True
+    assert data["failed"] == ["step5"]
+
+    text = " ".join(re.sub(r"<[^>]+>", " ", _night_summary(summary_for_page(str(radar)))).split())
+    assert "显示最近 20 步，共 29 步" in text        # the window is labelled as a window
+    assert "1 步不是 ok" in text and "step5" in text  # counted over the whole run
+    assert "8 小时前" in text                        # the ISO string survives the loader
+    assert "时间读不出来" not in text
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 

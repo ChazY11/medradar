@@ -52,10 +52,15 @@ def read(directory: str | os.PathLike[str] | None = None, *, limit_steps: int = 
     # going away. Measured 2026-11-28: an aborted test left a two-step run in the ledger, and the page
     # presented it as 最近一次夜间任务, which reads as "the job ran and this is what it did".
     interrupted = bool(steps) and not any(row.get("step") == "done" for row in steps)
+    shown = steps[-limit_steps:]
     return {
         "available": True,
         "run": run_id,
-        "steps": steps[-limit_steps:],
+        # Measured 2026-11-30: a run with 29 steps was presented as "共 20 步" because the slice was the only thing the
+        # page saw. Showing a window and calling it the whole is the same lie as a truncated export labelled as the set.
+        "steps": shown,
+        "total_steps": len(steps),
+        "truncated": len(shown) < len(steps),
         "failed": [row.get("step") for row in steps if not row.get("ok")],
         "interrupted": interrupted,
         "dry": bool(start_row.get("dry")),
@@ -70,7 +75,13 @@ def summary_for_page(directory: str | os.PathLike[str] | None = None) -> dict[st
     steps = data.get("steps") or []
     return {
         "available": True,
-        "run": str(data.get("run") or "")[:19].replace("T", " "),
+        # Keep the ISO form: the page formats it, and a half-converted string is what made the age unreadable.
+        "run": str(data.get("run") or ""),
+        "total_steps": data.get("total_steps"),
+        "truncated": data.get("truncated"),
+        "failed": list(data.get("failed") or []),
+        "interrupted": bool(data.get("interrupted")),
+        "dry": bool(data.get("dry")),
         "steps": [{"step": row.get("step"), "ok": bool(row.get("ok")),
                    "at": str(row.get("at") or "")[:19].replace("T", " "),
                    "note": row.get("note") or ""} for row in steps],
