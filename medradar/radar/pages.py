@@ -2167,8 +2167,10 @@ def device_dossier(timeline: Any, *, query: str, store: Any = None,
             f'<td class="muted small">{esc(item.get("status") or "")}</td>'
             f'<td class="num">{n(item.get("enrollment") or 0)}</td></tr>'
             for item in (trials.recent or [])[:8])
+        shown = len(trials.recent or [])
+        cut = (f"，此处显示前 {n(shown)} 项" if int(trials.trials) > shown else "")
         trial_html = (f'<div class="card"><h4>{n(trials.trials)} 项 · 申办方'
-                      f'「{esc(trials.sponsor)}」· {esc(level)}</h4>'
+                      f'「{esc(trials.sponsor)}」· {esc(level)}{cut}</h4>'
                       '<table><thead><tr><th>起始</th><th>NCT</th><th>标题</th>'
                       f'<th>状态</th><th>入组</th></tr></thead><tbody>{rows}</tbody></table></div>')
     else:
@@ -3430,6 +3432,13 @@ def company_page(*, data: Mapping[str, Any], suggestions: Sequence[str] = ()) ->
 
 {field_block}
 <h2>3 · 在研试验</h2>
+<p class="muted small">来源：ClinicalTrials.gov。这是"正在做什么"，不是"做成了什么"。
+<!-- Round 66: /answer reports 274 for 「Biomet」 and this section reports 200, and both were right by their own rule -
+     one counts any trial whose title or sponsor contains the word, the other the trials fetched under this name's query
+     key. Two pages disagreeing without saying why is the defect, so the rule is printed here. -->
+这里按<b>抓取时用的申办方查询名</b>归类（原名「{esc(str(data.get("trial_sponsor") or ""))}」），
+所以它和 <a href="/answer?q={quote(str(name))}">四条线并排</a>里的数字可以不同——那一页数的是
+「标题或申办方里出现这个词」，不分状态。</p>
 {trial_html}
 
 <h2>4 · 相关论文</h2>

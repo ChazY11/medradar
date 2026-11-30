@@ -11057,6 +11057,30 @@ def test_the_company_page_does_not_call_missing_rows_an_absent_table():
     assert "按名称包含的匹配，不是法定主体归属" in source
 
 
+def test_the_two_pages_state_why_their_trial_counts_differ():
+    """Round 66. /answer reported 274 trials for 「Biomet」 and /company reported 200; both were right by their own rule -
+    one counts any trial whose title or sponsor contains the word, the other the trials fetched under that name's query
+    key. Two pages disagreeing without saying why is the defect."""
+    import re
+
+    source = (_PATH_ROOT / "medradar/radar/pages.py").read_text(encoding="utf-8")
+    # Two pages have this heading; the company one is followed by its {trial_html} placeholder. Taking the first
+    # occurrence read the device dossier instead (found by the test failing after the edit landed in the wrong place).
+    start = source.index("<h2>3 · 在研试验</h2>\n<p")
+    end = source.index("<h2>4 · 相关论文</h2>", start)
+    section = source[start:end]
+
+    assert "抓取时用的申办方查询名" in section      # the rule this section follows
+    assert "/answer?q=" in section                   # and a way to see the other definition
+    assert "不分状态" in section                     # what the other page counts
+
+    # The card states how many rows it shows when it shows fewer than it has.
+    card = source[source.index("trial_html = (f'<div class=\"card\"><h4>{n(trials.trials)} 项"):]
+    card = card[:card.index("<table>")]
+    assert "{cut}" in card                        # the card prints the cut it computed
+    assert "此处显示前" in source                  # and the computation says so in words
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 
