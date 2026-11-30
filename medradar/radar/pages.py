@@ -1187,9 +1187,19 @@ def trials_page(limit: int = 50) -> str:
     # "hottest" a claim about now rather than about all time.
     shares = stats.get("recent_share") or {}
     since = stats.get("recent_since_year")
+    top_sponsors = stats.get("top_sponsors") or {}
+
+    def _sponsor_cell(label: str) -> str:
+        names = top_sponsors.get(label) or []
+        if not names:
+            return "—"
+        return "、".join(f'{esc(str(name))} <span class="muted">{n(count)}</span>'
+                         for name, count in names)
+
     bucket_rows = "".join(
         f'<tr><td>{esc(label)}</td><td class="num">{n(value)}</td>'
-        f'<td class="num">{("%.0f%%" % shares[label]) if shares.get(label) is not None else "—"}</td></tr>'
+        f'<td class="num">{("%.0f%%" % shares[label]) if shares.get(label) is not None else "—"}</td>'
+        f'<td class="small">{_sponsor_cell(label)}</td></tr>'
         for label, value in bucket_counts)
     if unknown:
         share = f"（{stats['residual_share']:.0f}%）" if stats else ""
@@ -1207,7 +1217,9 @@ def trials_page(limit: int = 50) -> str:
     dated_note = (f'<p class="small muted">「近两年开始」按开始年份 ≥ {since} 计（本机日期）。'
                   f'{n(int(stats.get("dated") or 0))} 条有开始日期，' 
                   f'{n(active_total - int(stats.get("dated") or 0))} 条没有——'
-                  '没有日期的不计入占比，所以占比的分母是有日期的那部分。</p>'
+                  '没有日期的不计入占比，所以占比的分母是有日期的那部分。'
+                  '申办方按登记库里的字符串原样统计——同一集团可能以多个名字出现，所以那是「谁登记了这些试验」，'
+                  '不是「几家公司在做」。</p>'
                   if since else "")
     residual_words_line = (
         '<p class="small muted">未分类里出现最多的词（下一轮补词表就照这个补）：'
@@ -1216,7 +1228,7 @@ def trials_page(limit: int = 50) -> str:
     # Rendered whenever there are active trials at all: if nothing matched, that is exactly what a reader needs to see -
     # dropping the block would hide both the residual and the words that would fix the list (measured: a corpus with one
     # unmatched trial silently lost the whole section).
-    table_html = (('<table><thead><tr><th>方向</th><th>在研试验</th><th>近两年开始</th></tr></thead>'
+    table_html = (('<table><thead><tr><th>方向</th><th>在研试验</th><th>近两年开始</th><th>谁在做（在研最多 2 家）</th></tr></thead>'
                    f'<tbody>{bucket_rows}</tbody></table>') if bucket_rows
                   else '<p class="small">没有一条被上面这张词表命中——下面列出未分类里最多的词，'
                        '下次补词表就照它补。</p>')

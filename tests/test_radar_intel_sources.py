@@ -9897,11 +9897,11 @@ def test_the_bucket_rule_has_one_home_and_word_boundaries():
 
     con = sqlite3.connect(":memory:")
     con.executescript("""
-    CREATE TABLE trial (interventions TEXT, status TEXT, start_date TEXT);
-    INSERT INTO trial VALUES ('Persona Knee System','RECRUITING','2025-01-01');
-    INSERT INTO trial VALUES ('','RECRUITING','2025-02-01');
-    INSERT INTO trial VALUES ('Ivonescimab plus placebo','RECRUITING','2025-03-01');
-    INSERT INTO trial VALUES ('Something unrelated','COMPLETED','2025-04-01');
+    CREATE TABLE trial (interventions TEXT, status TEXT, start_date TEXT, lead_sponsor TEXT);
+    INSERT INTO trial VALUES ('Persona Knee System','RECRUITING','2025-01-01','Acme');
+    INSERT INTO trial VALUES ('','RECRUITING','2025-02-01','');
+    INSERT INTO trial VALUES ('Ivonescimab plus placebo','RECRUITING','2025-03-01','Beta');
+    INSERT INTO trial VALUES ('Something unrelated','COMPLETED','2025-04-01','');
     """)
     data = tb.summary(con)
     assert data["active"] == 3                      # completed trials are out of scope
@@ -9921,11 +9921,11 @@ def test_the_recent_share_divides_by_dated_rows_not_by_everything():
 
     con = sqlite3.connect(":memory:")
     con.executescript("""
-    CREATE TABLE trial (interventions TEXT, status TEXT, start_date TEXT);
-    INSERT INTO trial VALUES ('Knee A','RECRUITING','2025-01-01');
-    INSERT INTO trial VALUES ('Knee B','RECRUITING','');
-    INSERT INTO trial VALUES ('Knee C','RECRUITING','2021-01-01');
-    INSERT INTO trial VALUES ('Hip A','RECRUITING','2026-01-01');
+    CREATE TABLE trial (interventions TEXT, status TEXT, start_date TEXT, lead_sponsor TEXT);
+    INSERT INTO trial VALUES ('Knee A','RECRUITING','2025-01-01','Acme');
+    INSERT INTO trial VALUES ('Knee B','RECRUITING','','Acme');
+    INSERT INTO trial VALUES ('Knee C','RECRUITING','2021-01-01','Beta');
+    INSERT INTO trial VALUES ('Hip A','RECRUITING','2026-01-01','Beta');
     """)
     data = tb.summary(con, recent_since_year=2024)
     assert data["counts"]["膝关节"] == 3
@@ -9938,12 +9938,55 @@ def test_the_recent_share_divides_by_dated_rows_not_by_everything():
     # A bucket with no dated rows has no share at all - not a zero.
     con = sqlite3.connect(":memory:")
     con.executescript("""
-    CREATE TABLE trial (interventions TEXT, status TEXT, start_date TEXT);
-    INSERT INTO trial VALUES ('Knee A','RECRUITING','');
+    CREATE TABLE trial (interventions TEXT, status TEXT, start_date TEXT, lead_sponsor TEXT);
+    INSERT INTO trial VALUES ('Knee A','RECRUITING','','');
     """)
     alone = tb.summary(con, recent_since_year=2024)
     assert alone["recent_share"]["膝关节"] is None
     con.close()
+
+
+def test_each_direction_names_who_is_doing_it_without_claiming_a_company_count(tmp_path, monkeypatch):
+    """Round 37. "Which direction is hot" is only useful if it connects to who is doing it. Sponsor strings are used as
+    the registry wrote them - the same group can appear under several names - so the column answers "who filed these
+    trials", not "how many companies", and the page says which."""
+    import re
+    import sqlite3
+
+    from medradar.radar import trial_buckets as tb
+
+    con = sqlite3.connect(":memory:")
+    con.executescript("""
+    CREATE TABLE trial (interventions TEXT, status TEXT, start_date TEXT, lead_sponsor TEXT);
+    INSERT INTO trial VALUES ('Knee A','RECRUITING','2025-01-01','Acme Spine');
+    INSERT INTO trial VALUES ('Knee B','RECRUITING','2025-02-01','Acme Spine');
+    INSERT INTO trial VALUES ('Knee C','RECRUITING','2025-03-01','Beta Robotics');
+    INSERT INTO trial VALUES ('Knee D','RECRUITING','2025-04-01','Gamma');
+    INSERT INTO trial VALUES ('Hip A','RECRUITING','2025-05-01','Beta Robotics');
+    """)
+    data = tb.summary(con, recent_since_year=2024)
+    assert data["top_sponsors"]["膝关节"] == [("Acme Spine", 2), ("Beta Robotics", 1)]   # top two, by count
+    assert data["top_sponsors"]["髋关节"] == [("Beta Robotics", 1)]
+    con.close()
+
+    db = tmp_path / "ref.db"
+    con = sqlite3.connect(db)
+    con.executescript("""
+    CREATE TABLE trial (query_key TEXT, nct_id TEXT, lead_sponsor TEXT, title TEXT, status TEXT, phase TEXT,
+      study_type TEXT, start_date TEXT, completion_date TEXT, enrollment TEXT, interventions TEXT, countries TEXT);
+    INSERT INTO trial VALUES ('A','N1','Acme Spine','k','RECRUITING','NA','I','2025-03-01','','100','Persona Knee System','US');
+    INSERT INTO trial VALUES ('B','N3','Beta Robotics','h','RECRUITING','NA','I','2025-06-01','','50','Hip stem','US');
+    """)
+    con.commit()
+    con.close()
+    monkeypatch.setenv("MEDRADAR_REFERENCE_DB", str(db))
+
+    from medradar.radar import pages as pages_module
+
+    text = " ".join(re.sub(r"<[^>]+>", " ", pages_module.trials_page(10)).split())
+    assert "谁在做（在研最多 2 家）" in text
+    assert "Acme Spine 1" in text and "Beta Robotics 1" in text
+    assert "不是「几家公司在做」" in text          # the distinction, not just the column
 
 
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):

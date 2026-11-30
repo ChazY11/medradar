@@ -107,8 +107,8 @@ def summary(connection: sqlite3.Connection, *, active_only: bool = True,
     promising that the residual will keep shrinking.
     """
     where = (" WHERE status IN ('RECRUITING','ACTIVE_NOT_RECRUITING')" if active_only else "")
-    rows = [(row[0], str(row[1] or "")) for row in connection.execute(
-        f"SELECT LOWER(COALESCE(interventions,'')), start_date FROM trial{where}")]
+    rows = [(row[0], str(row[1] or ""), str(row[2] or "")) for row in connection.execute(
+        f"SELECT LOWER(COALESCE(interventions,'')), start_date, lead_sponsor FROM trial{where}")]
     counts: dict[str, int] = {label: 0 for label in BUCKETS}
     # Round 36: "the hottest direction" is a claim about now, so each bucket also carries how much of it started
     # recently. The cut-off is a year, stated on the page, not a silent default: rows with no start date are excluded
@@ -118,7 +118,10 @@ def summary(connection: sqlite3.Connection, *, active_only: bool = True,
     dated_hits: dict[str, int] = {label: 0 for label in BUCKETS}
     dated = 0
     residual: list[str] = []
-    for text, start in rows:
+    # Who is doing it, per direction. Sponsor strings are used exactly as the registry wrote them: the same group can
+    # appear under several names, so this is "who filed these", not "how many companies".
+    sponsors: dict[str, dict[str, int]] = {label: {} for label in BUCKETS}
+    for text, start, sponsor in rows:
         hit = buckets_for(text)
         year = _year_of(start)
         if year:
@@ -129,6 +132,8 @@ def summary(connection: sqlite3.Connection, *, active_only: bool = True,
                 dated_hits[label] += 1
                 if year >= since:
                     recent[label] += 1
+            if sponsor:
+                sponsors[label][sponsor] = sponsors[label].get(sponsor, 0) + 1
         if not hit:
             residual.append(text)
     naming_nothing = 0
@@ -144,6 +149,9 @@ def summary(connection: sqlite3.Connection, *, active_only: bool = True,
         "active": len(rows),
         "counts": {label: value for label, value in sorted(counts.items(), key=lambda item: -item[1]) if value},
         "recent_share": {label: shares[label] for label in sorted(shares, key=lambda name: -(counts[name]))},
+        "top_sponsors": {
+            label: sorted(sponsors[label].items(), key=lambda item: (-item[1], item[0]))[:2]
+            for label in BUCKETS if counts[label] and sponsors[label]},
         "recent_since_year": since,
         "dated": dated,
         "residual": len(residual),
