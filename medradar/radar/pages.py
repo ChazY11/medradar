@@ -1044,6 +1044,27 @@ def _history_block(history: Mapping[str, Any] | None) -> str:
             + _source_line("data/radar/ops_history.jsonl"))
 
 
+def _access_health_block(radar_dir: Any) -> str:
+    """One line at the top of /ops: is today's entry worth handing to anyone?
+
+    Round 58. The measurement lived in a document, so a reader had to remember 39 changes / 18.8 minutes and apply it
+    themselves. It is a property of today's entry, and the page can state it.
+    """
+    from .access_health import verdict
+
+    try:
+        data = verdict(radar_dir)
+    except Exception:  # noqa: BLE001 - a missing history is not a reason to fail the page
+        return ""
+    if data.get("citable") is None:
+        return (f'<p class="small muted">入口可引用性：{esc(str(data.get("reason")))}'
+                '（没有换址记录，所以这一项不给结论）</p>')
+    if data["citable"]:
+        return (f'<p class="small" style="color:#166534"><b>入口可引用：</b>{esc(data["reason"])}。</p>')
+    return (f'<p class="small" style="color:#b45309"><b>入口今天不可引用：</b>{esc(data["reason"])}。'
+            '要一个能长期发出去的地址，只有三条路（域名 / 放行 443 / 固定子域），见下方「想要一个不会每 20 分钟换一次的地址」。</p>')
+
+
 def _night_deltas(night: Mapping[str, Any]) -> str:
     """Which steps moved last night, and which reported ok without producing anything.
 
@@ -1389,6 +1410,7 @@ def ops_page(*, data: Mapping[str, Any], build: Mapping[str, Any] | None = None,
              probe: Mapping[str, Any] | None = None,
              patent_days: Sequence[Mapping[str, Any]] | None = None,
              tunnel_history: Sequence[Mapping[str, Any]] | None = None,
+             radar_dir: Any = None,
              history: Mapping[str, Any] | None = None) -> str:
     """The state a maintainer needs, kept off the page a reader uses.
 
@@ -1402,6 +1424,7 @@ def ops_page(*, data: Mapping[str, Any], build: Mapping[str, Any] | None = None,
              if data.get("updated_at") else "")
     body = f"""
 <h1>运维状态</h1>
+{_access_health_block(radar_dir)}
 {_night_summary(night or {})}
 {_night_deltas(night or {})}
 {_tunnel_block(tunnel_history or [])}
@@ -5499,7 +5522,8 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
                     store2.close()
             return ops_page(data=data, build=build_state, inventory=stock, night=night, probe=probe,
                             patent_days=patent_days, tunnel_history=_tunnel_rows(),
-                            history=_ops_history_summary())
+                            history=_ops_history_summary(),
+                            radar_dir=getattr(service.paths, "radar", None))
 
         return HTMLResponse(cached("ops", PAGE_TTL, render))
 

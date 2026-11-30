@@ -10686,6 +10686,52 @@ def test_the_three_ways_out_are_sorted_by_speed_with_their_costs():
     assert _patent_routes_note({"gap": {"need_records": 0}}) == ""
 
 
+def test_the_entry_is_judged_from_its_own_rotation_history(tmp_path):
+    """Round 58. 39 changes / 18.8 minutes lived in a document, so a reader had to remember it and apply it. Whether today's
+    address can be handed to someone is a property of today's entry, and the page now says it with the count it saw."""
+    import re
+    from datetime import datetime, timedelta, timezone
+
+    from medradar.radar.access_health import MAX_CHANGES_24H, verdict
+    from medradar.radar.pages import _access_health_block
+
+    now = datetime.now(timezone.utc)
+    history = tmp_path / "public_url_history.tsv"
+
+    def write(count, spacing_minutes):
+        rows = [f"{(now - timedelta(minutes=spacing_minutes * index)).isoformat(timespec='seconds')}"
+                f"\thttps://h{index}.example" for index in range(count)]
+        history.write_text("\n".join(reversed(rows)) + "\n", encoding="utf-8")
+
+    write(3, 600)                                   # three addresses across 20 hours
+    steady = verdict(tmp_path)
+    assert steady["citable"] is True and steady["changes"] == 3
+    assert "可以作为链接发出去" in steady["reason"]
+    assert MAX_CHANGES_24H == 20                    # the threshold is published, not implied
+
+    write(30, 45)                                   # the free relay's actual behaviour
+    rotating = verdict(tmp_path)
+    assert rotating["citable"] is False
+    assert rotating["changes"] == 30 and rotating["distinct"] == 30
+    assert "中位间隔 45 分钟" in rotating["reason"]
+    assert "今天不能引用给别人" in rotating["reason"]
+
+    # Rows outside the window do not count, or yesterday's churn would condemn today's address forever.
+    write(40, 60 * 24)                              # one every day: only ~1 lands inside 24 h
+    assert verdict(tmp_path)["citable"] is True
+
+    # No history is "no answer", not "stable".
+    empty = verdict(tmp_path / "nothing")
+    assert empty["citable"] is None and empty["available"] is False
+    note = " ".join(re.sub(r"<[^>]+>", " ", _access_health_block(tmp_path / "nothing")).split())
+    assert "不给结论" in note
+
+    write(30, 45)
+    warn = " ".join(re.sub(r"<[^>]+>", " ", _access_health_block(tmp_path)).split())
+    assert "入口今天不可引用" in warn
+    assert "只有三条路" in warn                     # and where to go instead
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 
