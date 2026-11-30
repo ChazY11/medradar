@@ -362,7 +362,7 @@ else
 fi
 
 echo "[$(date -Is)] abstracts"
-"$PY" "$REL/tools/fill_abstracts.py" --radar-dir /srv/medradar/data/radar --limit 40 --pause 0.1 \
+"$PY" "$REL/tools/fill_abstracts.py" --radar-dir /srv/medradar/data/radar --limit 40 --pause 0.1 --recheck-absent 5 --absent-age-days 7 \
     > $WORK/step_abstracts.log 2>&1 || true
 tail -2 $WORK/step_abstracts.log
 mark "abstracts" ok "$(grep -oE '\(\+[0-9]+ 摘要, [0-9]+ 源方无摘要[^)]*\)' $WORK/step_abstracts.log | head -1)"

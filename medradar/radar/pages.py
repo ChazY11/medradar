@@ -2421,6 +2421,8 @@ def _bodyless_summary_block() -> str:
 
     degraded = 0
     absent = 0
+    rechecked = 0
+    rechecked_at = ""
     for row in (data.get("rows") or []):
         ident = str(row.get("identifier") or "")
         doi = str(row.get("doi") or "")
@@ -2428,6 +2430,12 @@ def _bodyless_summary_block() -> str:
             degraded += 1
         elif absent_lookup(abstracts, identifier=ident, doi=doi):
             absent += 1
+            # Round 79: an absence is a dated claim. The tool re-asks on a schedule; this counts how many statements on
+            # this page have actually been re-examined, so "源方没有" is not an eternal assertion.
+            marker = absent_lookup(abstracts, identifier=ident, doi=doi) or {}
+            if marker.get("rechecked_at"):
+                rechecked += 1
+                rechecked_at = max(rechecked_at, str(marker.get("rechecked_at"))[:10])
     parts = " · ".join(f"{esc(str(k))} {n(int(v))}"
                        for k, v in sorted(by_status.items(), key=lambda kv: -int(kv[1] or 0)))
     return (f'<div class="card"><h4>知道存在、但拿不到正文：{n(total)} 条</h4>'
@@ -2973,11 +2981,19 @@ def _bodyless_page(payload: Mapping[str, Any], *, all_rows: Sequence[Mapping[str
     # 降级为摘要」 - a statistic about the 50 rows on screen, presented as one about all 291 (the page's own total). Count
     # over the full scan; the rows below are still the slice.
     counted = list(all_rows) if all_rows is not None else rows
+    rechecked = 0
+    rechecked_at = ""
     for item in counted:
         entry_full = abstract_lookup(abstracts, identifier=str(item.get("identifier") or ""),
                                      doi=str(item.get("doi") or ""))
         if entry_full:
             downgraded += 1
+            continue
+        marker = absent_lookup(abstracts, identifier=str(item.get("identifier") or ""),
+                               doi=str(item.get("doi") or "")) or {}
+        if marker.get("rechecked_at"):
+            rechecked += 1
+            rechecked_at = max(rechecked_at, str(marker.get("rechecked_at"))[:10])
     for item in rows:
         title = str(item.get("title") or "")
         ident = str(item.get("identifier") or "")
@@ -3033,7 +3049,9 @@ def _bodyless_page(payload: Mapping[str, Any], *, all_rows: Sequence[Mapping[str
     level_line = ""
     if downgraded or absent_count:
         level_line = (f'<p class="small muted">其中 {n(downgraded)} 条已经<b>降级为摘要</b>（作者摘要，不是全文）；'
-                      f'{n(absent_count)} 条<b>源方本来就没有摘要</b>（查过，不是我们没取到）'
+                      f'{n(absent_count)} 条<b>源方本来就没有摘要</b>（查过，不是我们没取到'
+                      + (f'；其中 {n(rechecked)} 条在 {esc(rechecked_at)} 复核过，仍未取到' if rechecked else '')
+                      + '）'
                       + (f'；{n(unseen)} 条还没有查过。' if unseen else '。')
                       + '</p>')
     head = (f'<p class="muted small">语料一共收录了 {n(total)} 条「知道它存在、但拿不到正文」的记录'

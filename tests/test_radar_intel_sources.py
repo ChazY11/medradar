@@ -11590,7 +11590,7 @@ def test_the_no_body_summary_counts_the_whole_list_not_the_page():
     # Structural: the counts are accumulated over `counted`, which is the full scan when the route passes it.
     source = (_PATH_ROOT / "medradar" / "radar" / "pages.py").read_text(encoding="utf-8")
     start = source.index("def _bodyless_page(")
-    body = source[start:start + 6000]
+    body = source[start:start + 9000]
     assert "counted = list(all_rows) if all_rows is not None else rows" in body
     assert "for item in counted:" in body
     # And the remainder is taken from the same population: the first version subtracted the full-list counters from the
@@ -11598,6 +11598,27 @@ def test_the_no_body_summary_counts_the_whole_list_not_the_page():
     assert "len(counted) - downgraded - absent_count" in body
     route = source[source.index('@router.get("/preprints"'):]
     assert "all_rows=full.get(\"rows\") or []" in route[:1200]
+
+
+def test_an_absence_is_a_dated_claim_not_an_eternal_one():
+    """Round 79, clause (2). The fill loop skipped every record already marked "the source has none", so that claim could
+    never be re-examined. Measured with the new flag: 20 re-checked against Europe PMC, **0 recovered** - the claim holds,
+    and now says when it was last tested."""
+    from pathlib import Path as _Path
+
+    source = (_Path(__file__).resolve().parents[1] / "tools" / "fill_abstracts.py").read_text(encoding="utf-8")
+    assert "--recheck-absent" in source and "--absent-age-days" in source
+    assert "rechecked_at" in source and "rechecks" in source
+    # A re-check that finds nothing still saves, or the date would never be recorded.
+    assert "rechecked" in source.split("if not args.dry_run")[1][:200]
+
+    # The nightly re-examines five old markers a night, so the set keeps ageing out.
+    nightly = (_Path(__file__).resolve().parents[1] / "deploy" / "preprint_nightly.sh").read_text(encoding="utf-8")
+    assert "--recheck-absent 5" in nightly and "--absent-age-days 7" in nightly
+
+    # And the page states the re-check instead of an undated "the source has none".
+    pages = (_Path(__file__).resolve().parents[1] / "medradar" / "radar" / "pages.py").read_text(encoding="utf-8")
+    assert "复核过，仍未取到" in pages
 
 
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):

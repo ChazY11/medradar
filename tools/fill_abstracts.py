@@ -45,6 +45,12 @@ def main() -> int:
     parser.add_argument("--pause", type=float, default=0.6, help="seconds between requests")
     parser.add_argument("--dry-run", action="store_true")
     parser.add_argument("--summary", action="store_true")
+    # Round 79: an absence is a claim with a date. Without this flag the loop skips every record already marked
+    # "the source has none", so that claim could never be re-examined - a permanent assertion about a moving source.
+    parser.add_argument("--recheck-absent", type=int, default=0,
+                        help="re-ask N records whose 'no abstract' marker is older than --absent-age-days")
+    parser.add_argument("--absent-age-days", type=float, default=7.0,
+                        help="how old an absence marker must be before --recheck-absent touches it")
     args = parser.parse_args()
 
     radar_dir = Path(args.radar_dir)
@@ -68,14 +74,30 @@ def main() -> int:
         return 0
 
     fetched = missed = absent = 0
+    rechecked = 0
+    recovered = 0
     started = time.time()
     for row in rows:
         identifier = str(row.get("identifier") or "").strip()
         doi = str(row.get("doi") or "").strip()
         server = str(row.get("server") or "").strip()
-        if (paper_abstract.lookup(cache, identifier=identifier, doi=doi)
-                or paper_abstract.lookup_absent(cache, identifier=identifier, doi=doi)):
+        already = paper_abstract.lookup(cache, identifier=identifier, doi=doi)
+        if already:
             continue
+        prior_absent = paper_abstract.lookup_absent(cache, identifier=identifier, doi=doi)
+        rechecking = False
+        if prior_absent:
+            if not args.recheck_absent or rechecked >= args.recheck_absent:
+                continue
+            stamp = str(prior_absent.get("fetched_at") or "")[:10]
+            try:
+                age_days = (time.time() - float(prior_absent.get("fetched_at_epoch") or 0)) / 86400.0
+            except (TypeError, ValueError):
+                age_days = 1e9
+            if age_days < args.absent_age_days:
+                continue
+            rechecking = True
+            rechecked += 1
         if args.limit and fetched + missed >= args.limit:
             break
         if args.dry_run:
@@ -89,10 +111,19 @@ def main() -> int:
                 # Asked and answered: the source has nothing. Recorded so the page can say "源方没有摘要（查过）"
                 # instead of implying our own fetch failed.
                 absent += 1
-                print(f'  无摘要  {identifier or doi}  {entry.get("absent_reason")}')
+                if rechecking:
+                    # Round 79: the marker records that it was re-examined and when, so an absence is a dated claim.
+                    entry["rechecked_at"] = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+                    entry["rechecks"] = int((prior_absent or {}).get("rechecks") or 0) + 1
+                    cache[identifier or doi] = entry
+                print(f'  无摘要  {identifier or doi}  {entry.get("absent_reason")}'
+                      + ("（复核）" if rechecking else ""))
             else:
                 fetched += 1
-                print(f'  ok    {identifier or doi}  {entry["chars"]} 字符  {entry["source"]}')
+                if rechecking:
+                    recovered += 1
+                print(f'  ok    {identifier or doi}  {entry["chars"]} 字符  {entry["source"]}'
+                      + ("（复核救回）" if rechecking else ""))
         else:
             missed += 1
             print(f"  miss  {identifier or doi}  ({row.get('status')})")
@@ -103,10 +134,13 @@ def main() -> int:
             paper_abstract.save(radar_dir, cache)
         time.sleep(max(args.pause, 0.0))
 
-    if not args.dry_run and (fetched or absent or missed):
+    if not args.dry_run and (fetched or absent or missed or rechecked):
         path = paper_abstract.save(radar_dir, cache)
         print(f"  wrote {path}  (+{fetched} 摘要, {absent} 源方无摘要, {missed} 未取到, "
               f"{time.time() - started:.0f}s)")
+    if rechecked:
+        # Round 79: an absence was re-examined, and this says how it went instead of leaving the claim standing forever.
+        print(f"  复核 {rechecked} 条旧的无摘要标记：救回 {recovered} 条，其余仍是源方无摘要")
     return 0
 
 
