@@ -3453,6 +3453,29 @@ def company_page(*, data: Mapping[str, Any], suggestions: Sequence[str] = ()) ->
                   body=body)
 
 
+def _scope_age(computed_at: Any) -> dict[str, str] | None:
+    """How old the precomputed scope table is, in words a reader can act on."""
+    from datetime import datetime, timezone
+
+    text = str(computed_at or "").strip()
+    if not text:
+        return None
+    try:
+        when = datetime.fromisoformat(text.replace("Z", "+00:00"))
+    except ValueError:
+        return None
+    if when.tzinfo is None:
+        when = when.replace(tzinfo=timezone.utc)
+    hours = (datetime.now(timezone.utc) - when).total_seconds() / 3600.0
+    if hours < 36:
+        phrase = f"{hours:.0f} 小时前"
+    elif hours < 24 * 7:
+        phrase = f"{hours / 24:.0f} 天前——比夜间任务的一次运行还旧，可能没跑成功"
+    else:
+        phrase = f"{hours / 24:.0f} 天前——太旧了，别把这个数当现在的"
+    return {"when": when.strftime("%Y-%m-%d %H:%M"), "phrase": phrase}
+
+
 def _maude_code_scope_note(scope: Mapping[str, Any] | None, family: Sequence[Mapping[str, Any]]) -> str:
     """How large the population under this company's product codes is - stated next to the brand-name count, not instead.
 
@@ -3478,7 +3501,10 @@ def _maude_code_scope_note(scope: Mapping[str, Any] | None, family: Sequence[Map
             '码下的记录里既有这家、也有别人。品牌名那一路是本公司自己的字符串，所以更小、更可信；'
             '两个数回答的是不同问题，不能相加也不能互相替代。'
             f'我们逐个扫过的品码是 {n(swept)} / {n(codes)}——没扫到不等于没记录。')
-    out = f'{head}{body}</p>'
+    # Round 68: the table is rebuilt nightly; a page that shows a number without its age cannot be trusted to be current.
+    age = _scope_age(scope.get("computed_at"))
+    stamp = (f'（本表算于 {esc(age["when"])}，{esc(age["phrase"])}）' if age else '')
+    out = f'{head}{body}{stamp}</p>'
     if family:
         named = "、".join(f'{esc(str(row["company_key"]))}（{n(int(row["codes"]))} 个码 / {n(int(row["events"]))} 条）'
                           for row in family[:3])

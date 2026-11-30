@@ -10810,6 +10810,11 @@ def test_the_nightly_script_is_executable_by_a_real_shell(tmp_path):
     # "503 1" on a real run. The key now says what it is.
     assert "errors=$(grep -c TransientHttpError" in text
     assert "blocked503=" not in text
+    # Round 68: the scope table is rebuilt in the night, with its own status and count - otherwise it ages silently while
+    # the company page keeps presenting it as current.
+    assert "maude_code_scope.py" in text and "--refresh" in text
+    assert 'markn "maude scope"' in text
+    assert 'companies=$(num' in text
     assert 'markn "preprints" ok' not in text
 
     # The real shell, when there is one: a parser that accepts the file is the only proof that a timer will run it.
@@ -11116,6 +11121,20 @@ def test_the_failure_section_states_the_population_it_is_a_sample_of(tmp_path):
         assert "我们逐个扫过的品码是 0 / 5" in text
         assert "不能相加" in text                        # family rows overlap by construction
         assert "BIOMET ORTHOPEDICS, LLC（180 个码 / 59,256 条）" in text
+
+        # Round 68: the number carries its age, and an old table says so instead of passing as current.
+        from medradar.radar.pages import _scope_age
+        from datetime import datetime, timedelta, timezone
+
+        now = datetime.now(timezone.utc)
+        fresh = (now - timedelta(hours=2)).isoformat(timespec="seconds").replace("+00:00", "Z")
+        stale = (now - timedelta(hours=24 * 9)).isoformat(timespec="seconds").replace("+00:00", "Z")
+        assert "小时前" in _scope_age(fresh)["phrase"]
+        assert "太旧了" in _scope_age(stale)["phrase"]
+        aged = " ".join(re.sub(r"<[^>]+>", " ", _maude_code_scope_note(
+            dict(own, computed_at=stale), [])).split())
+        assert "本表算于" in aged and "太旧了" in aged
+        assert _scope_age("") is None and _scope_age("not-a-date") is None
 
         # Not computed is not zero.
         empty = " ".join(re.sub(r"<[^>]+>", " ", _maude_code_scope_note(None, [])).split())

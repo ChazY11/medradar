@@ -225,6 +225,18 @@ ST=$?
 tail -2 $WORK/step_sweep.log
 markn "failure sweep" "$(st "$ST")" "$(grab '"swept": [0-9]+' $WORK/step_sweep.log)" "swept=$(num '"swept": [0-9]+' $WORK/step_sweep.log)"
 
+# Round 68: the product-code scope table (how many MAUDE events sit under a company's codes) is what lets the company page
+# say 「2 条品牌匹配，但那些码下有 1,272 条」. Building it costs ~56 s over 12k companies, so it belongs in the night, not in
+# a page request; without this step the table ages silently while the page keeps presenting it as current.
+echo "$(date -Is) maude code scope"
+"$PY" "$REL/tools/maude_code_scope.py" --reference "${MEDRADAR_REFERENCE_DB:-/srv/medradar/reference_slim.db}" \
+  --refresh > "$WORK/step_scope.json" 2>"$WORK/step_scope.log"
+ST=$?
+[ "$ST" -eq 0 ] || echo "$(date -Is) maude code scope failed"
+tail -2 "$WORK/step_scope.log"
+markn "maude scope" "$(st "$ST")" "$(grab '"companies": [0-9]+' "$WORK/step_scope.json") 家" \
+  "companies=$(num '"companies": [0-9]+' "$WORK/step_scope.json")"
+
 # The radar lane and the field index are two pipelines that only met by hand until round 98: `radar run`
 # recorded papers into the ledger, the field pages read this directory, and nothing carried one into the
 # other. Measured 2026-11-28: 190 observed records carried a PMCID and none was in the corpus.
