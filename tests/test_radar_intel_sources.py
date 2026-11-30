@@ -8479,8 +8479,12 @@ def test_one_command_runs_every_check_and_never_reports_unknown_as_pass():
     spec.loader.exec_module(module)
 
     names = [name for name, _argv, _meaning, _slow in module.CHECKS]
-    assert names == ["deploy drift", "deploy stamp", "ops doc", "host audit",
-                     "store probe", "quiet report", "export audit", "gap audit"]
+    # Order is the contract (the noisy probes sit before the cheap audits); the count is not, and hard-coding it has now
+    # gone stale three times as checks were added.
+    assert names[:6] == ["deploy drift", "deploy stamp", "ops doc", "host audit",
+                         "store probe", "quiet report"]
+    assert "export audit" in names and names[-1] == "gap audit"
+    assert "tool smoke" in names
     # Every check carries what a failure means, so the report is readable without the source.
     assert all(meaning for _name, _argv, meaning, _slow in module.CHECKS)
 
@@ -8804,7 +8808,9 @@ def test_selfcheck_has_a_seventh_check_for_export_integrity():
 
     names = [name for name, _argv, _meaning, _slow in module.CHECKS]
     # Round 11 added the eighth; the claim here is about export integrity being present and able to skip off-host.
-    assert "export audit" in names and names[-1] == "gap audit" and len(names) == 8
+    # The count has grown three times (6 → 7 → 8 → 9). What matters is that export audit is present and gap audit is the
+    # last, not that the number stopped moving - the previous two hard-coded counts went stale exactly this way.
+    assert "export audit" in names and names[-1] == "gap audit" and len(names) >= 8
     entry = next(row for row in module.CHECKS if row[0] == "export audit")
     assert "--auth-file" in entry[1]
     # The credential is a file the deployment owns, never a literal in the repo.
@@ -9627,6 +9633,41 @@ def test_the_ops_history_reports_capability_deltas_and_never_a_false_zero(tmp_pa
     single = summarise(load(radar, days=7)[:1], today="2026-11-25")
     assert single["capabilities"]["trials_active"]["delta"] is None
     assert "持平" not in " ".join(re.sub(r"<[^>]+>", " ", _history_block(single)).split())
+
+
+def test_every_server_only_tool_runs_once_before_it_reaches_the_server():
+    """Round 28. `ops_snapshot.py` was written, deployed and first executed **on the server**, where it died on a missing
+    `import os` - the suite does not spawn it and the page only reads its output. The smoke runs each tool in a temp
+    directory, and the absence case must exit with its stated code rather than a traceback."""
+    import subprocess as _sp
+    import sys as _sys
+    from pathlib import Path as _Path
+
+    root = _Path(__file__).resolve().parents[1]
+    finished = _sp.run([_sys.executable, str(root / "tools" / "tool_smoke.py"), "--json"],
+                       capture_output=True, text=True, timeout=180)
+    assert finished.returncode == 0, finished.stdout + finished.stderr
+    payload = _json_loads_local(finished.stdout)
+    assert payload["total"] >= 5 and payload["failed"] == 0
+    names = {row["name"] for row in payload["rows"]}
+    assert {"ops_snapshot", "tunnel_history", "tunnel_history_missing", "quiet_report"} <= names
+    # A missing input is a stated exit code, not a crash: that case is what makes the smoke worth running.
+    missing = next(row for row in payload["rows"] if row["name"] == "tunnel_history_missing")
+    assert missing["expected_exit"] == [2] and missing["got_exit"] == 2
+
+    # And selfcheck must include it, or the smoke is a tool nobody runs.
+    source = (root / "tools" / "selfcheck.py").read_text(encoding="utf-8")
+    assert '"tool smoke"' in source and "tool_smoke.py" in source
+    # The recursion guard must stay: selfcheck -> tool smoke -> ops_snapshot -> selfcheck timed out on first attempt.
+    ops = (root / "tools" / "ops_snapshot.py").read_text(encoding="utf-8")
+    assert "--skip-selfcheck" in ops
+    smoke = (root / "tools" / "tool_smoke.py").read_text(encoding="utf-8")
+    assert "--skip-selfcheck" in smoke
+
+
+def _json_loads_local(text: str):
+    import json as _json
+    return _json.loads(text)
 
 
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):

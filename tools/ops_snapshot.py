@@ -24,6 +24,12 @@ from medradar.radar import ops_history  # noqa: E402 - after the path insert
 
 
 def _selfcheck() -> dict[str, int]:
+    """Run the self-check and read its totals.
+
+    `--skip-selfcheck` exists because of a recursion that cost a 60-second timeout on the first run: `selfcheck` includes
+    the tool smoke, the tool smoke runs this script, and this script runs `selfcheck`. The flag lets the smoke case record
+    a snapshot without re-entering the sequence it is part of.
+    """
     try:
         finished = subprocess.run([sys.executable, str(ROOT / "tools" / "selfcheck.py"), "--json"],
                                   capture_output=True, text=True, timeout=900)
@@ -115,6 +121,8 @@ def _commit() -> str:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--radar-dir", default="")
+    parser.add_argument("--skip-selfcheck", action="store_true",
+                        help="record without running selfcheck (used by tools/tool_smoke.py, which selfcheck itself runs)")
     parser.add_argument("--show", action="store_true")
     parser.add_argument("--days", type=int, default=7)
     parser.add_argument("--json", action="store_true")
@@ -136,7 +144,7 @@ def main() -> int:
         print(f"  平均年龄（小时）: {data['mean_age_hours']}")
         return 0
 
-    check = _selfcheck()
+    check = {"failed": -1, "total": 0} if args.skip_selfcheck else _selfcheck()
     steps = _nightly()
     entry = {"selfcheck_failed": check["failed"], "selfcheck_total": check["total"],
              "steps_ok": steps["ok"], "steps_total": steps["total"],

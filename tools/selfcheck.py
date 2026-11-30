@@ -45,6 +45,11 @@ CHECKS: tuple[tuple[str, list[str], str, bool], ...] = (
      "表被弄坏时某个页面静默返回空，或者读路径偷偷建表", True),
     ("quiet report", [str(ROOT / "tools" / "quiet_report.py"), "--self-check"],
      "被吞掉的异常记录管道坏了", True),
+    # Round 28: ops_snapshot.py was written, deployed, and first executed **on the server**, where it died on a missing
+    # `import os`. The test suite does not spawn it and the page only reads its output, so nothing had ever run it. Every
+    # server-only tool is now smoke-run here, in a temp directory, before anyone trusts it in production.
+    ("tool smoke", [str(ROOT / "tools" / "tool_smoke.py")],
+     "有工具在假环境里就跑不起来——它上线后的第一次执行就是故障现场", False),
     # Export integrity, found by machine: a column that exists and is blank in every row means a field was renamed and a
     # consumer was left behind - round 4's paper_id and round 5's evidence_url were exactly that, both invisible to the
     # page. Needs the alpha password, which the gate only stores as a hash; the deployment owns one file instead.
