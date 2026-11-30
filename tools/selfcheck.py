@@ -50,6 +50,11 @@ CHECKS: tuple[tuple[str, list[str], str, bool], ...] = (
     # server-only tool is now smoke-run here, in a temp directory, before anyone trusts it in production.
     ("tool smoke", [str(ROOT / "tools" / "tool_smoke.py")],
      "有工具在假环境里就跑不起来——它上线后的第一次执行就是故障现场", False),
+    # Round 30: three times a module-level page referenced something defined only inside `pages_router`, each time found
+    # by reading a 500. The scan enumerates what the factory binds and reports module-level references to it - and it
+    # immediately found a fourth defect: an `except Exception:` whose handler used `error`, which had never been bound.
+    ("closure scan", [str(ROOT / "tools" / "closure_scan.py")],
+     "模块级函数引用了只在工厂里存在的名字，运行时是 NameError", False),
     # Export integrity, found by machine: a column that exists and is blank in every row means a field was renamed and a
     # consumer was left behind - round 4's paper_id and round 5's evidence_url were exactly that, both invisible to the
     # page. Needs the alpha password, which the gate only stores as a hash; the deployment owns one file instead.

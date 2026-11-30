@@ -9700,6 +9700,52 @@ def test_a_counter_that_could_not_be_read_is_never_recorded_as_zero():
     assert "在研试验 449 （持平）" in page
 
 
+def test_the_closure_scan_finds_a_name_that_only_exists_inside_the_router(tmp_path):
+    """Audit 22. Three times a module-level page referenced a factory-only name and 500'd in production, each time
+    discovered by reading the error. The scan is the general form - and it found a fourth defect that was not one of the
+    three: an `except Exception:` whose handler used `error`, which had never been bound."""
+    import importlib.util as _ilu
+    import sys as _sys
+    from pathlib import Path as _Path
+
+    root = _Path(__file__).resolve().parents[1]
+    spec = _ilu.spec_from_file_location("closure_scan", str(root / "tools" / "closure_scan.py"))
+    module = _ilu.module_from_spec(spec)
+    assert spec.loader is not None
+    spec.loader.exec_module(module)
+
+    clean = module.scan(root / "medradar" / "radar" / "pages.py")
+    assert clean["available"] is True
+    assert clean["closure_size"] > 100              # it really did enumerate the factory's bindings
+    assert clean["sites"] == []                     # nothing in the shipped file may reach for them
+
+    # Injected: a module-level function calling the router's `_store` must be found, with its line.
+    source = (root / "medradar" / "radar" / "pages.py").read_text(encoding="utf-8")
+    broken = tmp_path / "pages.py"
+    broken.write_text(source + "\n\ndef _leaky_page():\n    return _store()\n", encoding="utf-8")
+    found = module.scan(broken)
+    assert [(site["function"], site["name"]) for site in found["sites"]] == [("_leaky_page", "_store")]
+
+    # Precision: locals sharing a name with a factory variable are not findings. The first version reported 178 of these.
+    noisy = tmp_path / "noisy.py"
+    noisy.write_text(
+        "def pages_router(service):\n"
+        "    rows = []\n"
+        "    def _inner(rows):\n"
+        "        return rows\n"
+        "    return _inner\n"
+        "\n\n"
+        "def safe_page():\n"
+        "    rows = [1, 2]\n"                    # local binding shadows the factory's name
+        "    return [(lambda rows: rows)(row) for row in rows]\n",
+        encoding="utf-8")
+    assert module.scan(noisy)["sites"] == []
+
+    # And it is item 10 of the self-check, so it cannot lapse.
+    check = (root / "tools" / "selfcheck.py").read_text(encoding="utf-8")
+    assert '"closure scan"' in check and "closure_scan.py" in check
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 

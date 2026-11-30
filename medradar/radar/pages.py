@@ -4612,7 +4612,7 @@ def _resolve_compare_names(store: Any, names: Sequence[str],
             return store.conn.execute(
                 "SELECT 1 FROM udi_company WHERE company_name = ? COLLATE NOCASE"
                 " OR company_name LIKE ? LIMIT 1", (name, f"%{name}%")).fetchone() is not None
-        except Exception:  # noqa: BLE001 - an absent register means "not found", same as before
+        except Exception as error:  # noqa: BLE001 - an absent register means "not found", same as before
             quiet.note("exists@3364", error)
             return False
 
