@@ -10656,6 +10656,36 @@ def test_a_bulk_export_is_actually_ingestible_not_just_recommended(tmp_path):
         store.close()
 
 
+def test_the_three_ways_out_are_sorted_by_speed_with_their_costs():
+    """Round 57. Three routes were listed in prose, so a reader had to hold three costs in their head and guess the order.
+    Two of the numbers are measured; EPO has never been run here, so it says 未实测 rather than a plausible guess."""
+    import re
+
+    from medradar.radar.pages import _patent_routes_note
+
+    text = " ".join(re.sub(r"<[^>]+>", " ", _patent_routes_note(
+        {"gap": {"need_records": 2635, "deep_records": 174}})).split())
+
+    assert "三条路，按「离目标多快」排" in text
+    # Order matters: the fastest route is first, and it is the one that needs a file rather than a credential.
+    first = text.index("离线 bulk 导入")
+    second = text.index("Google Patents 深挖")
+    third = text.index("EPO OPS")
+    assert first < second < third
+
+    assert "一次性导入，无网络、无限流" in text          # the reason it is first
+    assert "约 174 条/家、35 秒/家" in text              # measured depth
+    assert "补齐缺口约需 16 家" in text                  # 2635 / 174
+    assert "约 8 晚" in text                             # 16 companies at 2 a night
+    assert "突发上限" in text                            # and its gate, not hidden
+    assert "未实测（本机没有凭据，从未跑过）" in text     # no invented number for EPO
+    assert "有凭据之后再量，那时它可能排到第一" in text   # the ordering is provisional, and says so
+
+    # No gap data, no table: a comparison of routes to a target that is not stated is noise.
+    assert _patent_routes_note({}) == ""
+    assert _patent_routes_note({"gap": {"need_records": 0}}) == ""
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 

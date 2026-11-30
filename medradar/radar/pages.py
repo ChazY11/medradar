@@ -1538,6 +1538,55 @@ def _inventory_block(rows: Sequence[Mapping[str, Any]]) -> str:
             + "".join(body_rows) + "</tbody></table></div>" + note)
 
 
+def _patent_routes_note(lane: Mapping[str, Any]) -> str:
+    """The three ways out, side by side, sorted by how fast each closes the gap.
+
+    Round 57. The block listed three routes in prose, so a reader had to hold three costs in their head and guess the order.
+    Two of the numbers are measured (depth: 174 records / 35 s / burst-limited; offline: the import path was drilled end to
+    end in round 56) and one is not (EPO has never been run here), so that one says 「未实测」 instead of a plausible guess.
+    """
+    gap = lane.get("gap") or {}
+    try:
+        need = int(gap.get("need_records") or 0)
+        deep = int(gap.get("deep_records") or 0)
+        per_night = 2 * deep if deep else 0
+    except (TypeError, ValueError):
+        need, deep, per_night = 0, 0, 0
+    if not need:
+        return ""
+    nights = int(need / per_night) + 1 if per_night else 0
+    rows = [
+        # (顺序, 路径, 需要什么, 成本, 预期增量, 现在的状态)
+        ("1", "离线 bulk 导入",
+         "一份 <code>g_patent.tsv.zip</code> + <code>g_assignee_disambiguated.tsv.zip</code>",
+         "一次性导入，无网络、无限流",
+         f"全量历史，远超 {n(need)} 条缺口",
+         "导入路径已离线验证（见上）；等文件"),
+        ("2", "Google Patents 深挖",
+         "无（不需要凭据）",
+         f"约 {n(deep)} 条/家、35 秒/家；一晚 2 家（约 {n(per_night)} 条）",
+         f"补齐缺口约需 {n(int(need / deep) + 1) if deep else 0} 家，即约 {n(nights)} 晚".replace("0 晚", "—"),
+         "可跑，但有突发上限（26 次请求后 503）"),
+        ("3", "EPO OPS",
+         "<code>OPS_CONSUMER_KEY</code> / <code>OPS_CONSUMER_SECRET</code>",
+         "配额内的正式接口",
+         "未实测（本机没有凭据，从未跑过）",
+         "等凭据"),
+    ]
+    body = "".join(
+        f'<tr><td>{n(order)}</td><td>{esc(name)}</td><td class="small">{need_txt}</td>'
+        f'<td class="small">{esc(cost)}</td><td class="small">{esc(gain)}</td>'
+        f'<td class="small">{esc(state)}</td></tr>'
+        for order, name, need_txt, cost, gain, state in rows)
+    return ('<h4>三条路，按「离目标多快」排</h4>'
+            '<table><thead><tr><th>#</th><th>路径</th><th>需要什么</th><th>成本</th>'
+            '<th>预期增量</th><th>现在的状态</th></tr></thead>'
+            f'<tbody>{body}</tbody></table>'
+            '<p class="small muted">第 1 条最快也最省事：不需要凭据、不受限流，缺的只是一份文件。'
+            '第 3 条从来没有在这台机器上跑过，所以它写「未实测」而不是给它一个好看的数字——'
+            '有凭据之后再量，那时它可能排到第一。</p>')
+
+
 def _patent_lane_block(lane: Mapping[str, Any]) -> str:
     """The patent lane: three populations, kept apart, and the measured reason it is thin.
 
@@ -1668,7 +1717,8 @@ def _patent_lane_block(lane: Mapping[str, Any]) -> str:
                 "PatentsView 的域名仍在这里解析不出来；EPO OPS 可解析、有免费档，仍缺 OAuth key——"
                 "它才是长期可持续的源。八个候选源逐个实测的结果记在 docs/radar/PATENT_SOURCES.md，"
                 "工具是 <code>tools/patent_sources.py</code>——换一台机器跑一遍就知道结论变没变。")
-    return ask + '<p class="small muted">' + " ".join(bits) + "</p>"
+    return (ask + '<p class="small muted">' + " ".join(bits) + "</p>"
+            + _patent_routes_note(lane))
 
 
 def _code_windows_note(shape: Mapping[str, Any]) -> str:
