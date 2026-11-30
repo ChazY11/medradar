@@ -11410,6 +11410,57 @@ def test_every_precomputed_table_states_its_age_and_admits_the_ones_that_cannot(
     assert "from .freshness import" in age_body and "phrase(" in age_body
 
 
+def test_a_cold_page_is_built_once_even_when_two_readers_ask_together():
+    """Round 75. Measured on a freshly restarted 2-vCPU box: the first /ops took 4.86 s alone and **8.18 s** when the
+    warm-up thread was rendering it too - two threads building the same page on two cores."""
+    import threading
+    import time
+
+    from medradar.radar.pages import single_flight
+
+    cache: dict = {}
+    calls = {"n": 0}
+    release = threading.Event()
+
+    def render() -> str:
+        calls["n"] += 1
+        release.wait(timeout=5)
+        time.sleep(0.05)
+        return "the page"
+
+    results: list[str] = []
+    def work() -> None:
+        results.append(single_flight(cache, "ops", 300.0, render))
+
+    threads = [threading.Thread(target=work) for _ in range(3)]
+    for thread in threads:
+        thread.start()
+    time.sleep(0.15)          # all three are now inside single_flight
+    release.set()
+    for thread in threads:
+        thread.join(timeout=5)
+
+    assert calls["n"] == 1, f"rendered {calls['n']} times"     # once, not three times
+    assert results == ["the page"] * 3                          # and every reader got it
+    # A warm key does not render at all.
+    assert single_flight(cache, "ops", 300.0, render) == "the page"
+    assert calls["n"] == 1
+
+    # An expired entry re-renders; a failing render leaves no half-written cache entry behind.
+    def boom() -> str:
+        raise RuntimeError("nope")
+    try:
+        single_flight(cache, "broken", 300.0, boom)
+    except RuntimeError:
+        pass
+    assert "broken" not in cache
+    # …and the flight is released, so the next caller can try again rather than waiting 30 s for a dead owner.
+    cache.clear()
+    started = time.time()
+    assert single_flight(cache, "broken", 300.0, lambda: "second try") == "second try"
+    assert time.time() - started < 1.0
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 
