@@ -11014,6 +11014,49 @@ def test_the_home_page_opens_with_one_field_and_two_questions():
     assert route.index("_looks_like_paper_id") > route.index("answer?q="), "the flag must beat the routing"
 
 
+def test_the_company_page_does_not_call_missing_rows_an_absent_table():
+    """Round 65. Measured on the live page for BIOMET: section 5 said 「专利表还没有导入过数据」 while the table held 405
+    applicant rows. The gap had been inferred from `searched_for == 0`, which conflates three different facts."""
+    import re
+    import sqlite3
+
+    from medradar.radar import pages as P
+    from medradar.radar.reference import UdiReference
+
+    # The mapping is decided in _company_data; drive it through a store with the patent tables present but no row for
+    # the name in question.
+    store = UdiReference(":memory:")
+    try:
+        store.conn.executescript("""
+        CREATE TABLE IF NOT EXISTS udi_company (labeler_duns TEXT, company_name TEXT, device_count INTEGER);
+        CREATE TABLE IF NOT EXISTS bulk_patent (patent_id TEXT PRIMARY KEY, title TEXT, patent_date TEXT,
+            patent_type TEXT);
+        CREATE TABLE IF NOT EXISTS bulk_patent_assignee (patent_id TEXT, assignee_id TEXT, organization TEXT,
+            organization_norm TEXT, assignee_type TEXT);
+        """)
+        cols = [row[1] for row in store.conn.execute("PRAGMA table_info(udi_company)")]
+        store.conn.execute(f"INSERT INTO udi_company ({', '.join(cols[:3])}) VALUES ('1','BIOMET','5')")
+        store.conn.execute("INSERT INTO bulk_patent VALUES ('US1','Spine plate','2022-01-01','utility')")
+        store.conn.execute("INSERT INTO bulk_patent_assignee VALUES ('US1','a1','Zimmer Biomet Spine',"
+                           "'ZIMMER BIOMET SPINE','1')")
+        store.conn.commit()
+
+        data = P._company_data(store, "BIOMET", snapshot={"available": True})
+        # The tables exist, so this must NOT be "tables absent" - it is our backlog for this assignee.
+        assert data["patent_gap"] == "patent_assignee_not_fetched"
+        assert "专利表还没有导入过数据" not in str(data["patent_gap"])
+        # And the group is counted separately, labelled, never folded into the entity's own number.
+        assert data["patents"] == 0
+        assert data["patent_group"] == 1
+        assert data["patent_group_names"] == ["ZIMMER BIOMET SPINE"]
+    finally:
+        store.close()
+
+    source = (_PATH_ROOT / "medradar/radar/pages.py").read_text(encoding="utf-8")
+    assert "集团级匹配：另有" in source
+    assert "按名称包含的匹配，不是法定主体归属" in source
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 

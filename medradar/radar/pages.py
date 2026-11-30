@@ -3284,9 +3284,24 @@ def company_page(*, data: Mapping[str, Any], suggestions: Sequence[str] = ()) ->
     if patent_rows and data.get("patent_searched_for"):
         patent_note += (f'<p class="muted small">另有 {n(data["patent_searched_for"])} 件是按这个名字'
                         f'搜到、但申请人字段并非本公司的记录，不计入。</p>')
-    patent_html = (f'<div class="card">{patent_note}<table><thead><tr><th>公开日</th><th>公开号</th>'
-                   f'<th>标题</th></tr></thead><tbody>{patent_rows}</tbody></table></div>'
-                   if patent_rows else gap_note(data.get("patent_gap") or "patent_bulk_tables_absent"))
+    # Round 65: the group line, labelled as group-level. "Zimmer Biomet Spine" filing a patent is evidence about the
+    # group, not about this legal entity, and the page must not launder one into the other.
+    group_n = int(data.get("patent_group") or 0)
+    if group_n:
+        names = "、".join(esc(w) for w in (data.get("patent_group_names") or [])[:3])
+        patent_note += (f'<p class="muted small">集团级匹配：另有 {n(group_n)} 条记录属于名称包含本公司的其他法人'
+                        f'（{names}{" 等" if group_n > 3 else ""}）——<b>这是按名称包含的匹配，不是法定主体归属</b>，'
+                        '所以没有并进上面的数字。</p>')
+    # Round 65: the group line used to live inside the "we have rows" branch, so it vanished in exactly the case that
+    # needs it most - this legal entity has none and its group does. The empty case now shows both: the gap, and the
+    # group fact, both attributed.
+    if patent_rows:
+        patent_html = (f'<div class="card">{patent_note}<table><thead><tr><th>公开日</th><th>公开号</th>'
+                       f'<th>标题</th></tr></thead><tbody>{patent_rows}</tbody></table></div>')
+    else:
+        patent_html = ('<div class="card">'
+                       + gap_note(data.get("patent_gap") or "patent_bulk_tables_absent")
+                       + patent_note + '</div>')
 
     from .watermark import utc_today
 
@@ -3440,6 +3455,16 @@ def _brand_cut_note(brands: Sequence[Mapping[str, Any]], total: Any) -> str:
     if total_n > shown:
         return f"品牌按设备数取前 {n(shown)} 个（共 {n(total_n)} 个），不是全部。"
     return f"品牌共 {n(shown)} 个。" if shown else ""
+
+
+def _patent_tables_present(store: Any) -> bool:
+    """One place that answers "do the patent tables exist", so a gap is never inferred from a missing number."""
+    try:
+        from .patents_bulk import tables_present
+
+        return bool(tables_present(store))
+    except Exception:  # noqa: BLE001 - unreadable is not the same as absent, and the caller says which
+        return False
 
 
 def _company_data(store: Any, query: str, *, snapshot: Mapping[str, Any]) -> dict[str, Any]:
@@ -3696,9 +3721,34 @@ def _company_data(store: Any, query: str, *, snapshot: Mapping[str, Any]) -> dic
     out["patent_recent"] = patents.get("recent") or []
     out["patent_variants"] = patents.get("variants") or []
     out["patent_searched_for"] = int(patents.get("searched_for") or 0)
-    out["patent_gap"] = None if out["patents"] else (
-        "patent_only_searched_not_recorded" if out["patent_searched_for"]
-        else "patent_bulk_tables_absent")
+    # Round 65: the gap used to be inferred from `searched_for == 0`, so "we looked and the documents name somebody else"
+    # and "we never looked" and "no table" all collapsed into 「专利表还没有导入过数据」. Measured on the live page for
+    # BIOMET: it said the tables were absent while they held 405 applicant rows. The method is the evidence; use it.
+    if out["patents"]:
+        out["patent_gap"] = None
+    elif str(patents.get("method") or "") == "none" or not _patent_tables_present(store):
+        out["patent_gap"] = "patent_bulk_tables_absent"
+    elif out["patent_searched_for"]:
+        out["patent_gap"] = "patent_only_searched_not_recorded"
+    else:
+        out["patent_gap"] = "patent_assignee_not_fetched"
+    # Group-level: other legal entities whose name contains this one. Labelled, never merged into the count above - the
+    # same rule the failure index follows, because "Zimmer Biomet Spine" filing is not "BIOMET" filing.
+    try:
+        needle = f"%{name.upper()}%"
+        out["patent_group"] = int(store.conn.execute(
+            "SELECT COUNT(*) FROM bulk_patent_assignee"
+            " WHERE organization_norm LIKE ? AND organization_norm <> ?"
+            "   AND COALESCE(assignee_type,'applicant') <> 'query_matched'",
+            (needle, name.upper())).fetchone()[0])
+        out["patent_group_names"] = [str(row[0]) for row in store.conn.execute(
+            "SELECT DISTINCT organization_norm FROM bulk_patent_assignee"
+            " WHERE organization_norm LIKE ? AND organization_norm <> ?"
+            "   AND COALESCE(assignee_type,'applicant') <> 'query_matched' LIMIT 5",
+            (needle, name.upper()))]
+    except Exception:  # noqa: BLE001 - the group line is extra, never the section
+        out["patent_group"] = 0
+        out["patent_group_names"] = []
 
     # A company name is *supposed* to be common: "medtronic" occurs in 117 of 2,552 papers, which
     # the device-level 2% cut-off would call generic. At company level that frequency is the signal,
