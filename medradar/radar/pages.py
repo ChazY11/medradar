@@ -3100,7 +3100,7 @@ def company_page(*, data: Mapping[str, Any], suggestions: Sequence[str] = ()) ->
  · <a href="/download?kind=company&format=json&q={esc(name)}">JSON</a></p>
 <div class="grid">{stats}</div>
 
-<h2>1 · 它注册了哪些器械</h2><p class="muted small">来源：FDA UDI 设备注册表。点击品牌进入设备档案。</p>
+<h2>1 · 它注册了哪些器械</h2><p class="muted small">来源：FDA UDI 设备注册表。点击品牌进入设备档案。{_brand_cut_note(data.get("brands") or [], data.get("brands_total"))}</p>
 {brand_html}
 <p class="muted small">产品码（{n(len(codes))} 个，前 20）：
 {esc("、".join(codes[:20]) or "—")}</p>
@@ -3130,6 +3130,19 @@ def company_page(*, data: Mapping[str, Any], suggestions: Sequence[str] = ()) ->
 {patent_html}
 """
     return layout(title=f"{name} · MedRadar", body=body, active="company")
+
+
+def _brand_cut_note(brands: Sequence[Mapping[str, Any]], total: Any) -> str:
+    """Say when the brand list on the page is the top few rather than all of them.
+
+    Round 41: `_company_data` takes the top 12 by device count, and the section was headed 「它注册了哪些器械」 with the
+    list under it - so a company with 33 brands looked like it had 12.
+    """
+    shown = len(brands)
+    total_n = int(total or 0)
+    if total_n > shown:
+        return f"品牌按设备数取前 {n(shown)} 个（共 {n(total_n)} 个），不是全部。"
+    return f"品牌共 {n(shown)} 个。" if shown else ""
 
 
 def _company_data(store: Any, query: str, *, snapshot: Mapping[str, Any]) -> dict[str, Any]:
@@ -3297,9 +3310,16 @@ def _company_data(store: Any, query: str, *, snapshot: Mapping[str, Any]) -> dic
                 "AND brand_name IS NOT NULL AND brand_name <> '' "
                 "GROUP BY brand_name ORDER BY 2 DESC LIMIT 12", (duns,))
         ]
+        # Round 41: this list is the top 12 by device count, and both the page and the export called it 「品牌」 without
+        # saying so. Measured on Zimmer Biomet: three different companies exported exactly 12 brands each, which is the
+        # shape of a cap, not of a register. The total is what lets the cut be stated.
+        out["brands_total"] = int(store.conn.execute(
+            "SELECT COUNT(DISTINCT brand_name) FROM udi_device WHERE labeler_duns = ? "
+            "AND brand_name IS NOT NULL AND brand_name <> ''", (duns,)).fetchone()[0] or 0)
     except Exception as error:  # noqa: BLE001
         quiet.note("_company_data@1955", error)
         out["brands"] = []
+        out["brands_total"] = 0
 
     # What the brands we just listed have reported to MAUDE. Name matching, not attribution: MAUDE brand
     # strings are free text typed by reporters, so a match is a lead to check against the device's own

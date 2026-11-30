@@ -227,6 +227,24 @@ def device_csv(timeline: Any, *, query: str, shelf: Mapping[str, int] | None = N
     return buffer.getvalue()
 
 
+#: One cap for every format. A per-format cap produced two different answers to the same question.
+BRAND_PREVIEW = 50
+
+
+def _brands_cell(brands: Sequence[Mapping[str, Any]], total: int = 0) -> str:
+    """The brand list for a CSV cell, with the cut stated in the cell itself.
+
+    A row that silently stops at 50 brands is a list that reads as complete - and this file is the one people forward.
+    """
+    named = ";".join(str(item.get("brand")) for item in brands[:BRAND_PREVIEW])
+    # The real cut happened upstream (top 12 by device count), so the honest statement uses the register's total, not the
+    # length of the list we were handed - those two were equal only because the list had already been truncated.
+    shown_total = max(int(total or 0), len(brands))
+    if shown_total > len(brands):
+        named += f"（共 {shown_total} 个，此处只列前 {len(brands)} 个）"
+    return named
+
+
 def company_markdown(data: Mapping[str, Any]) -> str:
     """One company as a file: what it holds, where it works, and which claims are weaker.
 
@@ -292,9 +310,16 @@ def company_markdown(data: Mapping[str, Any]) -> str:
     if brands:
         lines.append("## 品牌")
         lines.append("")
+        # Round 41: one cap for every format, and the cut is stated. Measured before the fix: Markdown listed 40 brands
+        # and CSV listed 50, so the two files of the same company disagreed about what "the brands" meant while both
+        # looked complete.
+        _total = max(int(data.get("brands_total") or 0), len(brands))
+        if _total > len(brands):
+            lines.append(f"> 品牌按设备数取前 {len(brands)} 个（共 {_total} 个），不是全部。")
+            lines.append("")
         lines.append("| 品牌 | 型号数 |")
         lines.append("| --- | ---: |")
-        for item in brands[:40]:
+        for item in brands[:BRAND_PREVIEW]:
             lines.append(f"| {item.get('brand')} | {int(item.get('models') or 0):,} |")
         if len(brands) > 40:
             lines.append(f"| … | 共 {len(brands):,} 个品牌 |")
@@ -379,7 +404,7 @@ def company_csv(data: Mapping[str, Any]) -> str:
         int(data.get("clearances") or 0), int(data.get("failures") or 0),
         int(data.get("trials") or 0), data.get("trial_method") or "",
         int(data.get("patents") or 0), int(data.get("papers") or 0),
-        ";".join(str(item.get("brand")) for item in (data.get("brands") or [])[:50]),
+        _brands_cell(data.get("brands") or [], int(data.get("brands_total") or 0)),
         ";".join(f"{item['specialty']}:{item['codes']}" for item in (data.get("specialties") or [])),
         data.get("topic_gap") or "",
     ])

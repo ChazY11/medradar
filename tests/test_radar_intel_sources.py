@@ -10080,6 +10080,37 @@ def test_a_capped_direction_view_states_the_total_not_the_cap(tmp_path, monkeypa
     assert "7 条在研试验" in whole and "下表显示前" not in whole
 
 
+def test_the_company_export_uses_one_brand_cap_and_states_the_cut():
+    """Round 41, audit 23's first question: where else does slicing happen without saying so? The company export listed
+    the first 40 brands in Markdown and the first 50 in CSV - two different answers to "the brands", both looking
+    complete, in the file people forward."""
+    import re
+    from pathlib import Path as _Path
+
+    from medradar.radar import export as export_mod
+
+    # The real cut is upstream: `_company_data` takes the top 12 brands by device count, and both the page and the
+    # export called that list 「品牌」 without saying so (measured: three companies each exported exactly 12).
+    top12 = [{"brand": f"B{index}", "models": index} for index in range(1, 13)]
+    cell = export_mod._brands_cell(top12, 300)
+    assert "（共 300 个，此处只列前 12 个）" in cell     # the register's total, not the length we were handed
+    # Nothing to disclose when the register really has that few.
+    assert "共" not in export_mod._brands_cell(top12, 12)
+
+    source = (_Path(__file__).resolve().parents[1] / "medradar" / "radar" / "export.py").read_text(encoding="utf-8")
+    # No format may carry its own hard-coded cap again.
+    assert re.findall(r"brands\[:\s*\d+\]", source) == []
+    assert source.count("brands[:BRAND_PREVIEW]") == 2        # markdown and the shared helper
+    assert "此处只列前" in source and "brands_total" in source
+
+    # And the page says it too: the section is headed 「它注册了哪些器械」, so a top-12 list under it reads as all of them.
+    from medradar.radar.pages import _brand_cut_note
+
+    assert _brand_cut_note([{}] * 12, 33) == "品牌按设备数取前 12 个（共 33 个），不是全部。"
+    assert _brand_cut_note([{}] * 7, 7) == "品牌共 7 个。"
+    assert _brand_cut_note([], 0) == ""
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 
