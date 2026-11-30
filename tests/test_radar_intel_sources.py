@@ -9302,6 +9302,51 @@ def test_the_quiet_swallows_step_looks_where_the_service_writes():
     assert 'mark "quiet swallows" ok "这一窗口没有页面在吞掉异常"' in script
 
 
+def test_the_tunnel_history_says_how_long_a_shared_link_lives(tmp_path, monkeypatch):
+    """Round 19. Measured: 40 distinct addresses in ten hours, dominant interval exactly 20 minutes - the free relay's
+    session TTL. So the address cannot be handed to anyone, and the page has to say that instead of printing a link."""
+    import re
+    from datetime import datetime, timedelta, timezone
+
+    import importlib.util as _ilu
+    from pathlib import Path as _Path
+
+    root = _Path(__file__).resolve().parents[1]
+    spec = _ilu.spec_from_file_location("tunnel_history", str(root / "tools" / "tunnel_history.py"))
+    module = _ilu.module_from_spec(spec)
+    assert spec.loader is not None
+    spec.loader.exec_module(module)
+
+    now = datetime.now(timezone.utc).astimezone()
+    rows = [{"at": (now - timedelta(minutes=20 * (6 - i))).isoformat(),
+             "url": f"https://abc{i}.app.lhr.life"} for i in range(6)]
+    data = module.summarise(rows, now=now)
+    assert data["total_addresses"] == 6
+    assert data["median_interval_minutes"] == 20.0
+    assert data["free_tier_expiry"] is True          # it is the relay expiring us, not our reconnect
+    assert data["current_url"] == "https://abc5.app.lhr.life"
+    assert module.summarise([], now=now) == {"available": False}
+
+    # An irregular history must NOT be reported as a free-tier expiry.
+    irregular = [{"at": (now - timedelta(hours=h)).isoformat(), "url": f"https://x{h}.example"}
+                 for h in (9, 6, 3, 1)]
+    assert module.summarise(irregular, now=now)["free_tier_expiry"] is False
+
+    from medradar.radar.pages import _tunnel_block
+
+    radar = tmp_path / "radar"
+    radar.mkdir()
+    monkeypatch.setenv("MEDRADAR_RADAR_DIR", str(radar))
+    (radar / "public_url_history.tsv").write_text(
+        "\n".join(f"{row['at']}\t{row['url']}" for row in rows), encoding="utf-8")
+    from medradar.radar.pages import _tunnel_rows
+    text = " ".join(re.sub(r"<[^>]+>", " ", _tunnel_block(_tunnel_rows())).split())
+    assert "免费中转的会话上限" in text
+    assert "不能当成「发给别人的链接」" in text      # the consequence, not just the number
+    assert "443 放行或一个域名" in text
+    assert _tunnel_block([]) == ""
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 

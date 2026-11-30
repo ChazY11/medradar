@@ -849,6 +849,61 @@ def lineage_page(q: str = "") -> str:
                   active="sources")
 
 
+def _tunnel_rows(limit: int = 200) -> list[dict[str, str]]:
+    """The address history, newest last. Read straight from the file the tunnel script appends to."""
+    from .paper_abstract import default_radar_dir
+
+    path = Path(default_radar_dir()) / "public_url_history.tsv"
+    try:
+        lines = path.read_text(encoding="utf-8").splitlines()
+    except OSError:
+        return []
+    rows: list[dict[str, str]] = []
+    for line in lines[-limit:]:
+        stamp, _, url = line.partition("\t")
+        if stamp and url:
+            rows.append({"at": stamp, "url": url.strip()})
+    return rows
+
+
+def _tunnel_block(history: Sequence[Mapping[str, Any]] | None = None) -> str:
+    """How long the public address survives, and what that means for sharing it.
+
+    Measured 2026-11-30: 40 distinct addresses in ten hours, dominant interval exactly 20 minutes - the free relay's
+    session TTL, not our reconnect. The page used to print the current address as though it were a link one could send
+    someone; it is not, and saying so is more useful than the address alone.
+    """
+    from datetime import datetime as _dt, timezone as _tz
+
+    rows = list(history or [])
+    if not rows:
+        return ""
+    stamps = []
+    for row in rows:
+        try:
+            stamps.append((_dt.fromisoformat(str(row.get("at"))), str(row.get("url"))))
+        except (TypeError, ValueError):
+            continue
+    if not stamps:
+        return ""
+    stamps.sort(key=lambda item: item[0])
+    gaps = [round((b[0] - a[0]).total_seconds() / 60, 1) for a, b in zip(stamps, stamps[1:])]
+    median = sorted(gaps)[len(gaps) // 2] if gaps else None
+    current = stamps[-1][1]
+    age = round((_dt.now(_tz.utc).astimezone() - stamps[-1][0]).total_seconds() / 60)
+    parts = [f'<b>中国可达的入口：</b><code>{esc(current)}</code>（已存活 {n(age)} 分钟）']
+    if median is not None:
+        parts.append(f"过去 {n(len(stamps) - 1)} 次重连里，地址中位存活 <b>{median:.0f} 分钟</b>"
+                     f"（最短 {min(gaps):.0f}、最长 {max(gaps):.0f}）——这是免费中转的会话上限，"
+                     "不是我们重连得差。")
+        parts.append("<b>所以这个地址不能当成\u300c发给别人的链接\u300d</b>："
+                     "对方二十分钟内再看就打不开了。要一个能长期引用的入口，需要 443 放行或一个域名"
+                     "（见 docs/radar/PUBLIC_ACCESS.md）。")
+    return ('<h2>公网入口</h2>'
+            f'<p class="small muted">{" ".join(parts)}</p>'
+            + _source_line("data/radar/public_url_history.tsv"))
+
+
 def _night_summary(night: Mapping[str, Any]) -> str:
     """One line at the top of /ops: did the night run, how long ago, and how many steps went wrong.
 
@@ -911,7 +966,8 @@ def ops_page(*, data: Mapping[str, Any], build: Mapping[str, Any] | None = None,
              inventory: Sequence[Mapping[str, Any]] | None = None,
              night: Mapping[str, Any] | None = None,
              probe: Mapping[str, Any] | None = None,
-             patent_days: Sequence[Mapping[str, Any]] | None = None) -> str:
+             patent_days: Sequence[Mapping[str, Any]] | None = None,
+             tunnel_history: Sequence[Mapping[str, Any]] | None = None) -> str:
     """The state a maintainer needs, kept off the page a reader uses.
 
     `/sources` answers "what does this tool know, and what does it not" for a reader. Everything about whether the
@@ -925,6 +981,7 @@ def ops_page(*, data: Mapping[str, Any], build: Mapping[str, Any] | None = None,
     body = f"""
 <h1>运维状态</h1>
 {_night_summary(night or {})}
+{_tunnel_block(tunnel_history or [])}
 <p class="lede">这台机器现在怎么样：部署的是哪个提交、自检过没过、物化表新不新、夜间任务做了什么。
 读者要看「这个工具知道什么」，在 <a href="/sources">数据覆盖</a>。</p>
 {_deploy_block(build or {})}
@@ -4796,7 +4853,7 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
                 finally:
                     store2.close()
             return ops_page(data=data, build=build_state, inventory=stock, night=night, probe=probe,
-                            patent_days=patent_days)
+                            patent_days=patent_days, tunnel_history=_tunnel_rows())
 
         return HTMLResponse(cached("ops", PAGE_TTL, render))
 
