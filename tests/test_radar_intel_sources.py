@@ -8499,13 +8499,16 @@ def test_the_ops_page_says_where_every_number_came_from():
 
     page = ops_page(data={}, build={"sha": "abc1234", "short": "abc1234", "drift": 0, "checked_at": ""},
                     night={}, inventory=[], probe=None)
-    # One provenance line per block: deploy, materialised tables, probe, inventory, nightly ledger.
-    assert page.count("读自") == 5
+    # One provenance line per block: deploy, materialised tables, probe, inventory, nightly ledger, patent probe.
+    assert page.count("读自") == 6
     for source in ("DEPLOYED_SHA", "deploy_state.json", "materialised_at", "store_probe.py", "stat()",
-                   "nightly.jsonl"):
+                   "nightly.jsonl", "patent_fetch_attempt"):
         assert source in page, source
     # And the claim is about reading, not about guessing: the inventory line says nothing was opened.
     assert "不打开任何文件" in page
+    # The count of checks is not written into prose: adding the seventh made "跑完全部六项" wrong, and nothing failed.
+    assert "跑完全部六项" not in page and "跑完全部七项" not in page
+    assert "全部自检项" in page
 
 
 def test_the_decision_record_keeps_the_reasons_that_were_measured():
@@ -8846,6 +8849,39 @@ def test_patent_refusals_are_recorded_per_company_with_a_status(tmp_path):
     # Absent table: no failures, no crash.
     assert recent_failures(_Store(tmp_path / "empty.db")) == []
     assert failure_counts(_Store(tmp_path / "empty2.db")) == {}
+
+
+def test_the_patent_probe_reports_a_series_so_a_reopened_source_is_seen(tmp_path):
+    """Round 9 of the second 200. One number could not tell "the source opened" from "the job stopped running"; the
+    nightly probe makes it a series, and /ops says which of the two it is."""
+    import sqlite3
+
+    from medradar.radar.pages import _patent_daily_block
+    from medradar.radar.patent_status import daily_series, record_fetch
+
+    class _Store:
+        def __init__(self, path):
+            self.conn = sqlite3.connect(path)
+
+    store = _Store(tmp_path / "r.db")
+    record_fetch(store, "Medtronic", ok=False, http_status=503, at="2026-11-28T04:20:00Z")
+    record_fetch(store, "Stryker", ok=False, http_status=503, at="2026-11-28T04:20:10Z")
+    record_fetch(store, "Abbott", ok=False, http_status=503, at="2026-11-29T04:20:00Z")
+    record_fetch(store, "Abbott", ok=True, at="2026-11-30T04:20:00Z")
+
+    series = daily_series(store)
+    assert [row["day"] for row in series] == ["2026-11-30", "2026-11-29", "2026-11-28"]
+    assert series[0] == {"day": "2026-11-30", "attempts": 1, "failed": 0, "ok": 1}
+    assert series[2]["failed"] == 2
+
+    # A day with successes says the source re-opened; days without say why a bigger batch is pointless.
+    reopened = _patent_daily_block(series)
+    assert "源对这台机器重新开放了" in reopened
+    blocked = _patent_daily_block([row for row in series if row["day"] != "2026-11-30"])
+    assert "没有一次成功" in blocked and "扩大批次没有意义" in blocked
+    # No data renders nothing rather than an empty table.
+    assert _patent_daily_block([]) == ""
+    assert daily_series(_Store(tmp_path / "e.db")) == []
 
 
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):

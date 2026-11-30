@@ -683,10 +683,33 @@ def _deploy_block(state: Mapping[str, Any]) -> str:
             + "这个数字来自 <code>DEPLOYED_SHA</code>，不是猜的。</p>")
 
 
+def _patent_daily_block(series: Sequence[Mapping[str, Any]]) -> str:
+    """The patent probe's last few nights.
+
+    One number could not tell "the source opened" from "the job stopped running"; a row per day can, and the distinction
+    is the whole reason the probe exists.
+    """
+    if not series:
+        return ""
+    rows = "".join(
+        f'<tr><td>{esc(str(item.get("day")))}</td><td class="num">{n(item.get("attempts"))}</td>'
+        f'<td class="num">{n(item.get("failed"))}</td><td class="num">{n(item.get("ok"))}</td></tr>'
+        for item in series)
+    total_ok = sum(int(item.get("ok") or 0) for item in series)
+    note = ("最近有成功的抓取——源对这台机器重新开放了，可以扩量。"
+            if total_ok else "这些天没有一次成功：源仍在拒绝这台机器，扩大批次没有意义。")
+    return ('<h2>专利抓取：近几天</h2>'
+            '<p class="small muted">夜间会试一小批（3 家、遇 2 次连续失败即停），所以"源恢复了"不需要人记得去试。</p>'
+            '<div class="card"><table><thead><tr><th>日期</th><th>尝试</th><th>失败</th><th>成功</th></tr></thead>'
+            f'<tbody>{rows}</tbody></table></div>'
+            f'<p class="small muted">{esc(note)}</p>')
+
+
 def ops_page(*, data: Mapping[str, Any], build: Mapping[str, Any] | None = None,
              inventory: Sequence[Mapping[str, Any]] | None = None,
              night: Mapping[str, Any] | None = None,
-             probe: Mapping[str, Any] | None = None) -> str:
+             probe: Mapping[str, Any] | None = None,
+             patent_days: Sequence[Mapping[str, Any]] | None = None) -> str:
     """The state a maintainer needs, kept off the page a reader uses.
 
     `/sources` answers "what does this tool know, and what does it not" for a reader. Everything about whether the
@@ -712,9 +735,11 @@ def ops_page(*, data: Mapping[str, Any], build: Mapping[str, Any] | None = None,
 {_source_line("对每份数据的 stat()，不打开任何文件")}
 {_night_block(night or {})}
 {_source_line("data/radar/nightly.jsonl")}
+{_patent_daily_block(patent_days or [])}
+{_source_line("reference_slim.db 的 patent_fetch_attempt")}
 <h2>自检怎么跑</h2>
 <div class="card"><p class="muted small">
-一条命令跑完全部六项：<code>python3 &lt;release&gt;/tools/selfcheck.py</code>。失败那行旁边写着它意味着什么；
+一条命令跑完**全部自检项**（数量会随工具增加而变，所以这里不写死）：<code>python3 &lt;release&gt;/tools/selfcheck.py</code>。失败那行旁边写着它意味着什么；
 工作机上没有 live 路径的那几项报 <b>skip 并写明原因</b>，不报成失败。
 </p></div>
 """
@@ -4521,7 +4546,19 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
             except Exception as error:  # noqa: BLE001
                 quiet.note("render@ops3", error)
             probe = data.get("probe")
-            return ops_page(data=data, build=build_state, inventory=stock, night=night, probe=probe)
+            patent_days: list[dict[str, Any]] = []
+            store2 = _store()
+            if store2 is not None:
+                try:
+                    from .patent_status import daily_series
+
+                    patent_days = daily_series(store2, days=7)
+                except Exception as error:  # noqa: BLE001 - the page renders without it
+                    quiet.note("render@ops4", error)
+                finally:
+                    store2.close()
+            return ops_page(data=data, build=build_state, inventory=stock, night=night, probe=probe,
+                            patent_days=patent_days)
 
         return HTMLResponse(cached("ops", PAGE_TTL, render))
 

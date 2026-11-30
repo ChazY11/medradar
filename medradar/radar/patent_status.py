@@ -128,3 +128,20 @@ def failure_counts(reference) -> dict[str, int]:
     if not row:
         return {}
     return {"failed_attempts": int(row[0] or 0), "failed_assignees": int(row[1] or 0)}
+
+def daily_series(reference, *, days: int = 7) -> list[dict[str, Any]]:
+    """Per-day attempt/failure counts, newest first.
+
+    The nightly now probes a small batch every night, so "is the source still refusing us" becomes a series rather than
+    one number. A row of days with 0/0 is not the same as a missing day: the first means the job ran and nothing was
+    attempted, the second means nothing ran - and only the second is a problem.
+    """
+    try:
+        rows = reference.conn.execute(
+            "SELECT substr(at, 1, 10) AS day, COUNT(*), SUM(CASE WHEN ok = 0 THEN 1 ELSE 0 END),"
+            " SUM(CASE WHEN ok = 1 THEN 1 ELSE 0 END) FROM patent_fetch_attempt"
+            " GROUP BY day ORDER BY day DESC LIMIT ?", (int(days),)).fetchall()
+    except Exception:  # noqa: BLE001 - absent table is a state, not a crash
+        return []
+    return [{"day": str(row[0]), "attempts": int(row[1] or 0),
+             "failed": int(row[2] or 0), "ok": int(row[3] or 0)} for row in rows]

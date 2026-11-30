@@ -286,6 +286,19 @@ fi
 # runbook for 37 commits.
 # Round 193 found two root-owned `python3 -m http.server` processes on 0.0.0.0 for twelve hours, serving two /tmp
 # directories. No unit, no script, no document referenced them: invisible to systemctl and to any file diff.
+# A small probe of the patent source every night. Measured 2026-11-30: google answers 503 to this host, and nothing was
+# retrying - so a source that reopens would have been discovered only when someone remembered to try. Three companies,
+# stop after two consecutive refusals: a closed window is learned in ~30 s instead of per name.
+echo "[$(date -Is)] patents probe"
+"$PY" "$REL/tools/google_patents.py" --reference "${MEDRADAR_REFERENCE_DB:-/srv/medradar/reference_slim.db}" \
+    --top-companies 3 --pages 1 --skip-covered --stop-after-failures 2 > $WORK/step_patents.log 2>&1 || true
+tail -2 $WORK/step_patents.log
+if grep -q '"imported"\|"rows"' $WORK/step_patents.log; then
+  mark "patents probe" ok "$(grep -oE '\{"patent_rows": [0-9]+' $WORK/step_patents.log | head -1)"
+else
+  mark "patents probe" warn "源仍拒绝（$(grep -oE 'HTTP [0-9]+|503 Service Unavailable' $WORK/step_patents.log | head -1)）"
+fi
+
 echo "[$(date -Is)] host audit"
 if "$PY" "$REL/tools/host_audit.py" > $WORK/step_host.log 2>&1; then
   tail -1 $WORK/step_host.log
