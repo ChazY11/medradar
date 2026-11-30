@@ -1118,6 +1118,14 @@ def _reference_store():
         return None
 
 
+def _header_safe(value: str) -> str:
+    """Percent-encode a header value: HTTP headers are latin-1, and a Chinese direction name raised
+    UnicodeEncodeError inside the ASGI layer - every scoped export returned 500 (measured 2026-11-30)."""
+    from urllib.parse import quote
+
+    return quote(str(value), safe="")
+
+
 def trials_page(limit: int = 50, direction: str = "") -> str:
     """Who is developing what right now - from the trial registry, not from patents.
 
@@ -1185,13 +1193,20 @@ def trials_page(limit: int = 50, direction: str = "") -> str:
     elif chosen_label:
         shown_n = len(active_rows)
         capped = (f'，下表显示前 {n(shown_n)} 条' if matched_n > shown_n else "")
-        narrowed = (f'<p class="small"><b>只看方向：{esc(chosen_label)}</b> · '
-                    f'{n(matched_n)} 条在研试验{capped}（关键词分类，不是官方产品码）· '
-                    f'<a href="/trials">看全部方向</a><br>'
-                    f'导出这个方向：'
-                    f'<a href="/download?kind=trials&amp;dir={esc(chosen_label)}&amp;format=md">Markdown</a> · '
-                    f'<a href="/download?kind=trials&amp;dir={esc(chosen_label)}&amp;format=csv">CSV</a> · '
-                    f'<a href="/download?kind=trials&amp;dir={esc(chosen_label)}&amp;format=json">JSON</a></p>')
+        # A machine-readable count, so a checker never has to parse the sentence below it. Measured 2026-11-30: the
+        # population check read the prose, and a copy edit would have turned it silently into "unknown".
+        capped = (f"，下表显示前 {n(shown_n)} 条" if matched_n > shown_n else "")
+        narrowed = (
+            f'<meta name="medradar-direction" content="{esc(chosen_label)}">'
+            f'<meta name="medradar-count" content="{matched_n}">'
+            f'<p class="small"><b>只看方向：{esc(chosen_label)}</b> · '
+            f"{n(matched_n)} 条在研试验{capped}（关键词分类，不是官方产品码）· "
+            f'<a href="/trials">看全部方向</a><br>'
+            "导出这个方向："
+            f'<a href="/download?kind=trials&amp;dir={esc(chosen_label)}&amp;format=md">Markdown</a> · '
+            f'<a href="/download?kind=trials&amp;dir={esc(chosen_label)}&amp;format=csv">CSV</a> · '
+            f'<a href="/download?kind=trials&amp;dir={esc(chosen_label)}&amp;format=json">JSON</a></p>'
+        )
     head = narrowed + (f'<h1>谁此刻在做什么</h1>'
             f'<p class="lede">临床试验登记库里，正在招募或进行中的器械试验。'
             f'这是"研发方向"最直接的证据：比专利早、比批文早，而且写着谁在做。</p>'
@@ -5527,7 +5542,13 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
                                 "csv": "text/csv; charset=utf-8",
                                 "json": "application/json; charset=utf-8"}.get(format, "text/plain"),
                     headers={"Content-Disposition":
-                             f'attachment; filename="medradar-trials-{utc_today()}.{format}"'})
+                             f'attachment; filename="medradar-trials-{utc_today()}.{format}"',
+                             # Machine-readable, so a checker compares two numbers instead of parsing a CSV or a
+                             # sentence. Same contract as the page's <meta name="medradar-count">.
+                             "X-Medradar-Rows": str(len(rows)),
+                             # HTTP header values are latin-1: a Chinese direction name in a header raised
+                             # UnicodeEncodeError and turned every scoped export into a 500 (measured 2026-11-30).
+                             "X-Medradar-Scope": _header_safe(scope) if scope else "all"})
             if kind == "lineage":
                 import json as _json
 

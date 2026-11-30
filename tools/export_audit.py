@@ -209,19 +209,30 @@ def population_mismatch(base: str, auth: str | None, label: str, *, timeout: flo
         page = _get(f"{base}/trials?dir={quoted}")
     except Exception as error:  # noqa: BLE001 - a page that will not load is a finding, not a crash
         return {"label": label, "verdict": "unknown", "detail": f"读不到页面：{type(error).__name__}", "counts": {}}
-    # Strip tags first: the count sits inside <b>, and the first version's regex stopped at the closing tag and then
-    # reported 「页面上找不到该方向的条数」 - a parser gap dressed up as a missing fact.
-    plain = " ".join(re.sub(r"<[^>]+>", " ", page).split())
-    match = re.search(r"只看方向：\s*\S+\s*·\s*([0-9,]+) 条在研试验", plain)
+    # Round 43: read the page's own structured field instead of its prose. Measured: the first version matched
+    # 「只看方向：… N 条」, so any copy edit would have turned this check silently into "unknown" - a contract on prose is
+    # not a contract. The meta tag is emitted by the page and cannot drift from the number it renders.
+    match = re.search(r'<meta name="medradar-count" content="(\d+)">', page)
     if not match:
-        return {"label": label, "verdict": "unknown", "detail": "页面上找不到该方向的条数", "counts": {}}
-    page_count = int(match.group(1).replace(",", ""))
+        return {"label": label, "verdict": "unknown",
+                "detail": "页面没有输出 medradar-count 元数据（收窄视图才会输出）", "counts": {}}
+    page_count = int(match.group(1))
     try:
-        csv_text = _get(f"{base}/download?kind=trials&format=csv&dir={quoted}")
+        request = urllib.request.Request(f"{base}/download?kind=trials&format=csv&dir={quoted}")
+        if auth:
+            import base64
+
+            request.add_header("Authorization", "Basic " + base64.b64encode(auth.encode()).decode())
+        with urllib.request.urlopen(request, timeout=timeout) as response:
+            header_rows = response.headers.get("X-Medradar-Rows")
+            response.read(1)
     except Exception as error:  # noqa: BLE001
         return {"label": label, "verdict": "unknown", "detail": f"读不到导出：{type(error).__name__}",
                 "counts": {"page": page_count}}
-    rows = max(len(csv_text.strip().splitlines()) - 1, 0)
+    if header_rows is None:
+        return {"label": label, "verdict": "unknown",
+                "detail": "导出没有返回 X-Medradar-Rows 响应头", "counts": {"page": page_count}}
+    rows = int(header_rows)
     verdict = "ok" if rows == page_count else "finding"
     return {"label": label, "verdict": verdict,
             "detail": (f"页面 {page_count} 条，文件 {rows} 行" + ("" if verdict == "ok"

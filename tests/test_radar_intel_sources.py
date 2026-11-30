@@ -10019,6 +10019,9 @@ def test_a_direction_links_to_its_own_trials_and_an_unknown_one_says_so(tmp_path
     assert "knee trial" in narrowed and "hip trial" not in narrowed
     text = " ".join(re.sub(r"<[^>]+>", " ", narrowed).split())
     assert "只看方向：膝关节" in text and "看全部方向" in text   # the view says what it is, and how to leave
+    # Round 43: the count is also a structured field, so a checker never parses this sentence.
+    assert '<meta name="medradar-count" content="1">' in narrowed    # one knee trial in this fixture
+    assert '<meta name="medradar-direction" content="膝关节">' in narrowed
     assert "1 条在研试验" in text
 
     # An unknown label is a stated gap, not a silent "everything".
@@ -10143,6 +10146,26 @@ def test_a_capped_paper_export_states_what_it_left_out_and_the_ledger_marks_its_
             assert [_json.loads(line).get("n") for line in lines[1:]] == [4, 5]   # newest kept, none overwritten
         finally:
             ops_history.KEEP_ENTRIES = old
+
+
+def test_every_header_value_the_export_sets_is_latin1_safe():
+    """Round 43. HTTP header values are latin-1. Putting a Chinese direction name into `X-Medradar-Scope` raised
+    UnicodeEncodeError inside the ASGI layer, so **every scoped export returned 500** - and a local test that only read
+    the page's meta could not see it."""
+    import re
+    from pathlib import Path as _Path
+
+    from medradar.radar.pages import _header_safe
+
+    encoded = _header_safe("膝关节")
+    assert encoded == "%E8%86%9D%E5%85%B3%E8%8A%82"
+    assert encoded.encode("latin-1")                       # the constraint the header imposes
+
+    # And the export branch must route the scope through it, not interpolate the raw label.
+    source = (_Path(__file__).resolve().parents[1] / "medradar" / "radar" / "pages.py").read_text(encoding="utf-8")
+    assert '"X-Medradar-Scope": _header_safe(scope) if scope else "all"' in source
+    # Only the safe form may appear; a raw interpolation of `scope` would break the latin-1 constraint.
+    assert source.count("X-Medradar-Scope") == 1
 
 
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
