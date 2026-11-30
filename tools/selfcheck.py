@@ -71,6 +71,10 @@ CHECKS: tuple[tuple[str, list[str], str, bool], ...] = (
     # identifier, and a code named "we have not done this" whose sentence does not say so reads as a fact about the data.
     # Round 49: a lane that answers ok while producing nothing is the failure the nightly ledger exists to expose, and a
     # page marker only works if somebody looks. This makes it a verdict. It refuses to count a night that did not run.
+    # Round 62: audit 25 made the ledger able to say `fail` and round 61 proved the page renders it - but a red word needs
+    # somebody to look. This is the same verdict where the operator already watches. A rehearsal is excluded by default.
+    ("night verdict", [str(ROOT / "tools" / "night_verdict.py")],
+     "最近一次夜间任务没跑完，或有步骤不是 ok——页面上的红字现在会在这里先响", False),
     ("stall audit", [str(ROOT / "tools" / "stall_audit.py")],
      "有管道连续 3 晚报告成功但数量没变——可能是源没有新内容，也可能是源停了", False),
     ("gap audit", [str(ROOT / "tools" / "gap_audit.py")],
@@ -106,7 +110,8 @@ def _run(argv: list[str], *, timeout: float) -> dict[str, Any]:
 
 
 #: Checks that only mean something on the host itself, with the reason to print elsewhere.
-HOST_ONLY = {"stall audit": "工作机上没有夜间账本",
+HOST_ONLY = {"night verdict": "工作机上没有夜间账本",
+             "stall audit": "工作机上没有夜间账本",
              "deploy stamp": "工作机上没有部署戳记",
              "export audit": "工作机上没有在跑的服务，也没有本机凭据文件",
              "population match": "工作机上没有在跑的服务，也没有本机凭据文件"}

@@ -86,19 +86,21 @@ def main(argv: list[str] | None = None) -> int:
     result = audit(args.dir, nights=args.nights)
     if args.json:
         print(json.dumps(result, ensure_ascii=False, indent=2))
-        # Exit 3 for "cannot say", never 2: argparse itself exits 2 on a bad invocation, and conflating the two would let a
-    # mistyped argument look like an honest 「说不了」 instead of a broken call (found in audit 24).
-    return {"ok": 0, "stalled": 1, "unknown": 3}[result["verdict"]]
+        return _exit_code(result["verdict"])
 
+    # Round 62: this block was unreachable for eight rounds. The `--json` branch was inserted above it together with a
+    # top-level `return`, so the human-readable paths became dead code - the self-check called the tool without `--json`,
+    # got exit 0 and an empty detail line, and the stall check never actually judged anything. Found while investigating
+    # an empty `[ok  ] stall audit` line.
     if result["verdict"] == "unknown":
         print(f"  说不了：{result['reason']}")
-        return 2
+        return _exit_code("unknown")
     if result["verdict"] == "ok":
         print(f"  {result['reason']}（对比的是上一次运行；判据：最近 {result['nights']} 次运行计数完全相同）")
         if result["unmeasured"]:
             print(f"  另有 {len(result['unmeasured'])} 个步骤这一轮没有记计数"
                   f"（{', '.join(result['unmeasured'][:4])}）——没测量不等于没产出")
-        return 0
+        return _exit_code("ok")
     for row in result["stalled"]:
         counts = " · ".join(f"{key} {value}" for key, value in row["counts"].items())
         print(f"  {row['step']}: 连续 {row['streak']} 晚无新增（{counts}）")
@@ -106,7 +108,13 @@ def main(argv: list[str] | None = None) -> int:
           "判据只是「最近 N 次运行的计数完全相同」，不区分这两种原因。")
     if result["unmeasured"]:
         print(f"  另有 {len(result['unmeasured'])} 个步骤没有记计数，未计入判断。")
-    return 1
+    return _exit_code("stalled")
+
+
+def _exit_code(verdict: str) -> int:
+    # 3 for "cannot say", never 2: argparse owns 2, and conflating the two would let a mistyped argument look like an
+    # honest 「说不了」 instead of a broken call (audit 24).
+    return {"ok": 0, "stalled": 1, "unknown": 3}[verdict]
 
 
 if __name__ == "__main__":

@@ -1,0 +1,80 @@
+"""Did the last acquisition run finish, and did any of its steps fail?
+
+Why this is a separate verdict
+------------------------------
+Audit 25 found that the ledger could only ever say `ok`; round 61 made it able to say `fail` and proved the page renders
+that as 「跑完了，但 1 步不是 ok」. A red word on a page still requires somebody to look at the page. This turns it into a
+self-check verdict, so a failed night is loud in the place the operator already watches.
+
+Two refusals, both learned the hard way in this segment:
+
+* **A rehearsal is not evidence about acquisition.** `MEDRADAR_NIGHTLY_DRY=1` runs write `dry: true`; their failures must not
+  turn the check red, or every rehearsal becomes a false alarm and the check gets ignored.
+* **No ledger is "cannot say" (exit 3), never "fine" (exit 0).** Same distinction as the stall check and the store probe's
+  `-1` vs `0`.
+
+Usage:  python tools/night_verdict.py [--dir /srv/medradar/data/radar] [--json] [--allow-dry]
+Exit 0 = the last real run completed with every step ok, 1 = it did not, 3 = cannot say (no ledger, or the
+last run was a rehearsal - which is not evidence about acquisition).
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from pathlib import Path
+from typing import Any
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+DEFAULT_DIR = Path("/srv/medradar/data/radar")
+
+
+def verdict(directory: str | Path | None = None, *, allow_dry: bool = False) -> dict[str, Any]:
+    from medradar.radar.nightly import read
+
+    data = read(directory or DEFAULT_DIR)
+    if not data.get("available"):
+        return {"verdict": "unknown", "reason": "没有夜间账本，无法判断", "failed": [], "steps": 0,
+                "run": None, "finished": False}
+    steps = data.get("steps") or []
+    run = data.get("run")
+    finished = any(str(step.get("step")) == "done" for step in steps)
+    failed = [str(step.get("step")) for step in steps if not step.get("ok")]
+    dry = bool(data.get("dry"))
+    if dry and not allow_dry:
+        return {"verdict": "rehearsal", "reason": "最近一次是演练（dry），不作为采集证据", "failed": [],
+                "steps": len(steps), "run": run, "finished": finished}
+    if not finished:
+        return {"verdict": "incomplete", "reason": "最近一次没有跑完（账本里没有 done）",
+                "failed": failed, "steps": len(steps), "run": run, "finished": False}
+    if failed:
+        return {"verdict": "failed", "reason": f"跑完了，但有 {len(failed)} 步不是 ok",
+                "failed": failed, "steps": len(steps), "run": run, "finished": True}
+    return {"verdict": "ok", "reason": f"跑完了，{len(steps)} 步全部 ok",
+            "failed": [], "steps": len(steps), "run": run, "finished": True}
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--dir", default=str(DEFAULT_DIR))
+    parser.add_argument("--json", action="store_true")
+    parser.add_argument("--allow-dry", action="store_true", help="judge a rehearsal as if it were the night")
+    args = parser.parse_args(argv)
+
+    result = verdict(args.dir, allow_dry=args.allow_dry)
+    if args.json:
+        print(json.dumps(result, ensure_ascii=False, indent=2))
+    else:
+        print(f"  {result['reason']}")
+        if result["failed"]:
+            print(f"  不是 ok 的步骤：{', '.join(result['failed'][:8])}")
+    # 3 = cannot say, and never 2: argparse uses 2 for a bad invocation.
+    # A rehearsal is NOT a pass: it says nothing about acquisition. Exit 3 so the self-check prints 「说不了」 instead of
+    # a green tick that would claim evidence this run does not have.
+    return {"ok": 0, "rehearsal": 3, "failed": 1, "incomplete": 1, "unknown": 3}[result["verdict"]]
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

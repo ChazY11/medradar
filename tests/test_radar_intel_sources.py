@@ -10431,6 +10431,20 @@ def test_the_stall_check_refuses_to_cry_wolf(tmp_path):
     # And an absent ledger is "cannot say", not "all fine".
     assert stall_audit.audit(tmp_path / "never-ran")["verdict"] == "unknown"
 
+    # Round 62: the human-readable paths of the tool were dead code for eight rounds (the `--json` branch was inserted
+    # above them with a top-level return), so the self-check called it without `--json`, got exit 0 and an empty line -
+    # a check that reported OK while judging nothing. Both paths must now speak, and both must agree on the verdict.
+    import subprocess as _sp2
+
+    (_Path(tmp_path) / "nightly.jsonl").write_text(
+        "\n".join(json.dumps(row) for row in flat + [{"run": "r4", "step": "done", "ok": True}]) + "\n",
+        encoding="utf-8")
+    plain = _sp2.run([sys.executable, str(root / "tools" / "stall_audit.py"), "--dir", str(tmp_path)],
+                     capture_output=True, text=True, timeout=120)
+    assert plain.returncode == 1
+    assert "连续 4 晚无新增" in plain.stdout          # it says something without --json
+    assert "preprints" in plain.stdout
+
     # "Cannot say" has its own exit code (3) because argparse already uses 2 for a bad invocation: sharing it would let a
     # mistyped argument read as an honest 「说不了」 instead of a broken call (audit 24).
     import subprocess as _sp
@@ -10830,6 +10844,55 @@ def test_a_failed_step_is_not_rendered_as_a_quiet_night(tmp_path):
     assert "不是 ok 的步骤：patents:1" in text
     # And the failing step is counted, not hidden behind a zero.
     assert "errors 2" in text
+
+
+def test_the_night_verdict_speaks_up_and_excuses_rehearsals(tmp_path):
+    """Round 62. Audit 25 made the ledger able to say `fail`; round 61 proved the page renders it. A red word still needs
+    somebody to look, so the same verdict now runs where the operator already watches - and it must not cry wolf on a
+    rehearsal, or every rehearsal trains the reader to ignore it."""
+    import json
+    import sys
+    from pathlib import Path as _Path
+
+    root = _Path(__file__).resolve().parents[1]
+    sys.path.insert(0, str(root / "tools"))
+    import night_verdict
+
+    def ledger(rows, allow_dry=False):
+        (_Path(tmp_path) / "nightly.jsonl").write_text(
+            "\n".join(json.dumps(row) for row in rows) + "\n", encoding="utf-8")
+        return night_verdict.verdict(tmp_path, allow_dry=allow_dry)
+
+    good = [{"run": "r1", "step": "_start", "ok": True},
+            {"run": "r1", "step": "preprints", "ok": True},
+            {"run": "r1", "step": "done", "ok": True}]
+    assert ledger(good)["verdict"] == "ok"
+
+    bad = good + [{"run": "r1", "step": "patents:1", "ok": False}]
+    assert ledger(bad)["verdict"] == "failed"
+    assert ledger(bad)["failed"] == ["patents:1"]
+    assert "不是 ok" in ledger(bad)["reason"]
+
+    # A rehearsal is not evidence about acquisition: excluded, and still judgeable when asked explicitly.
+    dry = [dict(row, dry=True) for row in bad]
+    assert ledger(dry)["verdict"] == "rehearsal"
+    assert ledger(dry, allow_dry=True)["verdict"] == "failed"
+
+    # No `done` is a different failure from a failing step, and says so.
+    assert ledger([{"run": "r1", "step": "preprints", "ok": False}])["verdict"] == "incomplete"
+    # No ledger is "cannot say", not "fine".
+    assert night_verdict.verdict(_Path(tmp_path) / "never-ran")["verdict"] == "unknown"
+
+    # Exit codes: 1 for a real problem, 3 for cannot-say, and never 2 (argparse owns that).
+    import subprocess as _sp
+    missing = _sp.run([sys.executable, str(root / "tools" / "night_verdict.py"),
+                       "--dir", str(_Path(tmp_path) / "never-ran")], capture_output=True, text=True, timeout=120)
+    assert missing.returncode == 3
+    # A rehearsal exits 3 too: it is not a pass, because it says nothing about acquisition.
+    ledger(dry)
+    dry_run = _sp.run([sys.executable, str(root / "tools" / "night_verdict.py"), "--dir", str(tmp_path)],
+                      capture_output=True, text=True, timeout=120)
+    assert dry_run.returncode == 3
 
 
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
