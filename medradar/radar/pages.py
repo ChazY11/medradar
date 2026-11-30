@@ -1168,6 +1168,56 @@ def trials_page(limit: int = 50) -> str:
             '<b>这不是全部器械试验</b>——没搜过的公司不在里面，这里的"没有"只代表"没查过"。</p>'
             f'<p class="small muted">状态分布：{status_line}</p>')
 
+    # Two more cuts, both with their rule printed: a keyword bucket is free-text matching, not an official product code,
+    # and the share it does not classify is stated rather than dropped.
+    BUCKETS = {
+        "膝关节": ("knee",), "髋关节": ("hip",), "脊柱": ("spine", "lumbar", "cervical"),
+        "肩/肘": ("shoulder", "glenoid", "elbow"), "足踝": ("ankle", "foot", "hallux"),
+        "齿科": ("dental", "implant·dental", "tooth"),
+        "机器人/导航": ("robot", "robotic", "navigation"), "影像": ("imaging", "mri", "ct ", "ultrasound"),
+        "心血管": ("cardiac", "vascular", "stent", "catheter", "pacemaker", "valve"),
+        "创伤/骨折": ("fracture", "trauma", "screw", "plate"),
+        "创面/敷料": ("wound", "dressing", "graft"),
+    }
+    try:
+        active_all = store.conn.execute(
+            "SELECT LOWER(COALESCE(interventions,'')), status, start_date FROM trial"
+            " WHERE status IN ('RECRUITING','ACTIVE_NOT_RECRUITING')").fetchall()
+    except Exception:  # noqa: BLE001 - the rest of the page stands without this cut
+        active_all = []
+    bucket_counts: list[tuple[str, int]] = []
+    classified = 0
+    for label, words in BUCKETS.items():
+        hit = [row for row in active_all if any(word in (row[0] or "") for word in words)]
+        if hit:
+            bucket_counts.append((label, len(hit)))
+            classified += len(hit)
+    bucket_counts.sort(key=lambda item: -item[1])
+    unknown = max(len(active_all) - classified, 0)
+    bucket_rows = "".join(f'<tr><td>{esc(label)}</td><td class="num">{n(value)}</td></tr>'
+                          for label, value in bucket_counts)
+    buckets = (f'<div class="card"><h4>按技术方向（关键词分类，不是官方产品码）</h4>'
+               '<table><thead><tr><th>方向</th><th>在研试验</th></tr></thead>'
+               f'<tbody>{bucket_rows}</tbody></table>'
+               f'<p class="small muted">分类规则是 <code>interventions</code> 自由文本里的关键词（膝/髋/脊柱/肩肘/足踝/齿科/'
+               f'机器人·导航/影像/心血管/创伤/创面）。<b>一条试验可能命中多个方向</b>，所以各项相加不等于总数。'
+               f'没有被任何关键词命中的还有 <b>{n(unknown)}</b> 条'
+               + (f'（{unknown / len(active_all) * 100:.0f}%）' if active_all else "")
+               + "——它们的器械名不在上面这张词表里，不代表没有方向。"
+               '表能分类的只有这么多，这是关键词法的上限，不是数据的上限。</p></div>' if bucket_counts else "")
+
+    by_year: dict[str, int] = {}
+    for _text, _status, start in active_all:
+        year = str(start or "")[:4]
+        if year.isdigit():
+            by_year[year] = by_year.get(year, 0) + 1
+    year_rows = "".join(f'<tr><td>{esc(year)}</td><td class="num">{n(by_year[year])}</td></tr>'
+                        for year in sorted(by_year)[-8:])
+    years = ('<div class="card"><h4>在研试验按开始年份</h4>'
+             f'<table><thead><tr><th>开始年</th><th>在研</th></tr></thead><tbody>{year_rows}</tbody></table>'
+             '<p class="small muted">最近几年的活跃试验最多，通常意味着这些是还在做的项目；'
+             '早年开始却仍在招募的，往往是长周期随访研究。</p></div>' if year_rows else "")
+
     sponsor_rows = "".join(f'<tr><td>{esc(str(name))}</td><td class="num">{n(value)}</td></tr>'
                            for name, value in sponsors)
     sponsor_table = ('<div class="card"><h4>活跃试验最多的申办方</h4>'
@@ -1193,7 +1243,7 @@ def trials_page(limit: int = 50) -> str:
              f'<th>国家</th><th>登记号</th></tr></thead><tbody>{rows}</tbody></table></div>'
              if rows else "")
     return layout(title="在研试验 · MedRadar",
-                  body=(head + sponsor_table + table
+                  body=(head + sponsor_table + buckets + years + table
                         + _source_line("reference_slim.db 的 trial 表（ClinicalTrials.gov 检索结果）")
                         + '<p class="small muted"><a href="/sources">← 数据覆盖</a></p>'),
                   active="sources")

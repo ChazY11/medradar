@@ -9825,6 +9825,43 @@ def test_a_wrong_checkout_root_is_an_error_not_twenty_findings(tmp_path):
     assert "drifted" in good.stdout and ", 0 drifted" in good.stdout
 
 
+def test_the_trials_page_says_its_bucket_rule_and_the_share_it_misses(tmp_path, monkeypatch):
+    """Round 33. "Which area is hottest" is answered by keyword-matching the interventions free text - not by an official
+    product code - so the rule is printed, the double-counting is admitted, and the trials nothing matched are counted
+    rather than dropped."""
+    import re
+    import sqlite3
+
+    db = tmp_path / "ref.db"
+    con = sqlite3.connect(db)
+    con.executescript("""
+    CREATE TABLE trial (query_key TEXT, nct_id TEXT, lead_sponsor TEXT, title TEXT, status TEXT, phase TEXT,
+      study_type TEXT, start_date TEXT, completion_date TEXT, enrollment TEXT, interventions TEXT, countries TEXT);
+    INSERT INTO trial VALUES ('A','N1','Acme','k','RECRUITING','NA','I','2026-03-01','','100','Persona Knee System','US');
+    INSERT INTO trial VALUES ('A','N2','Acme','h','ACTIVE_NOT_RECRUITING','NA','I','2025-06-01','','50',
+      'Total hip arthroplasty','US');
+    INSERT INTO trial VALUES ('B','N3','Beta','r','RECRUITING','NA','I','2026-01-01','','80','ROSA robotic system','US');
+    INSERT INTO trial VALUES ('B','N4','Beta','x','RECRUITING','NA','I','2024-01-01','','20','Unnamed device','US');
+    """)
+    con.commit()
+    con.close()
+    monkeypatch.setenv("MEDRADAR_REFERENCE_DB", str(db))
+
+    from medradar.radar import pages as pages_module
+
+    text = " ".join(re.sub(r"<[^>]+>", " ", pages_module.trials_page(20)).split())
+
+    assert "关键词分类，不是官方产品码" in text       # the rule, next to the numbers
+    assert "膝关节 1" in text and "髋关节 1" in text and "机器人/导航 1" in text
+    assert "一条试验可能命中多个方向" in text        # no pretending the buckets partition the set
+    assert "没有被任何关键词命中的还有 1 条（25%）" in text   # the residual, counted and sized
+    assert "这是关键词法的上限，不是数据的上限" in text
+    assert "不代表没有方向" in text
+    assert "在研试验按开始年份" in text and "2026" in text
+    # The coverage caveat from round 21 still leads the page.
+    assert "这不是全部器械试验" in text
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 
