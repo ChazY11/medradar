@@ -286,9 +286,6 @@ fi
 # runbook for 37 commits.
 # Round 193 found two root-owned `python3 -m http.server` processes on 0.0.0.0 for twelve hours, serving two /tmp
 # directories. No unit, no script, no document referenced them: invisible to systemctl and to any file diff.
-# A small probe of the patent source every night. Measured 2026-11-30: google answers 503 to this host, and nothing was
-# retrying - so a source that reopens would have been discovered only when someone remembered to try. Three companies,
-# stop after two consecutive refusals: a closed window is learned in ~30 s instead of per name.
 # Finish the abstract backfill in bounded nightly slices. Measured 2026-11-30: Europe PMC answers urllib in ~20 s per
 # request while curl takes 0.6 s, so a 118-record pass does not fit in one night's comfortable window - but 40 a night
 # finishes in three, and the page states "还没有查过" for whatever is left instead of implying the source has nothing.
@@ -298,15 +295,10 @@ echo "[$(date -Is)] abstracts"
 tail -2 $WORK/step_abstracts.log
 mark "abstracts" ok "$(grep -oE '\(\+[0-9]+ 摘要, [0-9]+ 源方无摘要[^)]*\)' $WORK/step_abstracts.log | head -1)"
 
-echo "[$(date -Is)] patents probe"
-"$PY" "$REL/tools/google_patents.py" --reference "${MEDRADAR_REFERENCE_DB:-/srv/medradar/reference_slim.db}" \
-    --top-companies 3 --pages 1 --skip-covered --stop-after-failures 2 > $WORK/step_patents.log 2>&1 || true
-tail -2 $WORK/step_patents.log
-if grep -q '"imported"\|"rows"' $WORK/step_patents.log; then
-  mark "patents probe" ok "$(grep -oE '\{"patent_rows": [0-9]+' $WORK/step_patents.log | head -1)"
-else
-  mark "patents probe" warn "源仍拒绝（$(grep -oE 'HTTP [0-9]+|503 Service Unavailable' $WORK/step_patents.log | head -1)）"
-fi
+# Round 9 added a second, smaller patent probe here ("nothing was retrying") and round 13 removed it: the
+# nightly already retried 6 companies x 2 pages in the loop above (`patents:$attempt`), the ledger said so,
+# and the extra 3 companies only doubled the 503s. The per-company rows the page needs come from
+# google_patents.py itself (round 8), which both paths call.
 
 echo "[$(date -Is)] host audit"
 if "$PY" "$REL/tools/host_audit.py" > $WORK/step_host.log 2>&1; then

@@ -9012,6 +9012,27 @@ def test_the_health_probe_tolerates_a_deploy_and_is_tracked_by_the_repository():
     assert "deploy/ops/radar_health.py" in drift
 
 
+def test_the_nightly_has_one_patent_probe_and_the_abstract_step():
+    """Round 13. Round 9 added a second patent probe on the premise that "nothing was retrying" - the nightly ledger
+    said otherwise: `patents:1/2/3` retried 6 companies x 2 pages every night. A duplicate probe only doubles the 503s.
+    While removing it, the abstract step was deleted by accident and had to be put back: a slice between two anchors
+    swallowed whatever had been inserted between them."""
+    from pathlib import Path as _Path
+
+    root = _Path(__file__).resolve().parents[1]
+    script = (root / "deploy" / "preprint_nightly.sh").read_text(encoding="utf-8")
+
+    assert "patents probe" not in script            # the duplicate is gone
+    assert "patents:$attempt" in script             # the original retry loop is not
+    assert script.count('echo "[$(date -Is)] abstracts"') == 1
+    assert 'mark "abstracts"' in script
+    # The per-company rows the page reads come from the tool both paths call, not from a second probe.
+    assert "google_patents.py" in script
+    # And the ledger the nightly writes is one row per step, which is what /ops reads.
+    log = (root / "tools" / "nightly_log.py").read_text(encoding="utf-8")
+    assert '"step": step' in log
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 
