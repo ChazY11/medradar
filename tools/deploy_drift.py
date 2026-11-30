@@ -24,6 +24,9 @@ from pathlib import Path
 
 #: live path -> path inside the repo checkout.
 MANIFEST: dict[str, str] = {
+    # The health probe lived only on the server until round 12 - 14 KB of logic nobody could review, change or redeploy
+    # from the repository, and it was the file that went red during a deploy. Server-only files drift silently.
+    "/srv/medradar/ops/radar_health.py": "deploy/ops/radar_health.py",
     "/etc/systemd/system/medradar-radar-web.service": "deploy/systemd/medradar-radar-web.service",
     "/etc/systemd/system/medradar-radar-scheduler.service": "deploy/systemd/medradar-radar-scheduler.service",
     "/etc/systemd/system/medradar-public-tunnel.service": "deploy/systemd/medradar-public-tunnel.service",

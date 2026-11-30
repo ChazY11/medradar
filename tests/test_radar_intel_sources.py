@@ -8968,6 +8968,50 @@ def test_the_preprints_page_explains_its_status_codes(tmp_path, monkeypatch):
     assert "（没有写含义）" not in page     # every code in the legend has a meaning
 
 
+def test_the_health_probe_tolerates_a_deploy_and_is_tracked_by_the_repository():
+    """Round 12: the health probe lived only on the server (14 KB nobody could review), and one deploy that restarted
+    the web unit twice made it exit 1 and sit red for five minutes - a restart is not an outage."""
+    import importlib.util as _ilu
+    from pathlib import Path as _Path
+
+    root = _Path(__file__).resolve().parents[1]
+    script = root / "deploy" / "ops" / "radar_health.py"
+    assert script.is_file(), "the probe must be in the repository"
+
+    spec = _ilu.spec_from_file_location("radar_health", str(script))
+    module = _ilu.module_from_spec(spec)
+    assert spec.loader is not None
+    spec.loader.exec_module(module)
+
+    # The tolerance exists as a callable, and it reads the service manager rather than guessing.
+    assert callable(module._service_restarting)
+
+    class _Done:
+        def __init__(self, stdout):
+            self.stdout = stdout
+            self.returncode = 0
+
+    def fake_run(active_state):
+        def runner(_argv, **_kwargs):
+            return _Done(f"ActiveState={active_state}\nSubState=x\n")
+        return runner
+
+    original = module.subprocess.run
+    try:
+        module.subprocess.run = fake_run("activating")
+        restarting, why = module._service_restarting()
+        assert restarting and "activating" in why
+        module.subprocess.run = fake_run("degraded")
+        assert module._service_restarting() == (False, "")
+    finally:
+        module.subprocess.run = original
+
+    # And the repository tracks it, so a change on the server shows up as drift.
+    drift = (root / "tools" / "deploy_drift.py").read_text(encoding="utf-8")
+    assert "/srv/medradar/ops/radar_health.py" in drift
+    assert "deploy/ops/radar_health.py" in drift
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 
