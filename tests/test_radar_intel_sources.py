@@ -13092,6 +13092,67 @@ def test_the_four_numbers_on_the_preprints_page_can_be_recomputed(tmp_path):
     assert '"preprints numbers"' in check and "preprints_audit.py" in check
 
 
+def test_the_last_two_checks_without_fault_injection_can_turn_red(monkeypatch, capsys):
+    """Round 116. Round 115 made the sensitivity scan derive its item list from `selfcheck.CHECKS` and it reported 23/25 - two
+    items had only ever been observed passing. These are their faults.
+
+    `quiet report` goes red when the exception ledger stops recording; `tool smoke` goes red when a tool in its list cannot run.
+    Both faults are injected into the check's own pipeline rather than into the tools they watch.
+    """
+    import sys as _sys
+
+    # 1. quiet report: a `note()` that does not write leaves the ledger empty, and the self-check must notice.
+    from medradar.radar import quiet
+    from tools import quiet_report
+
+    seen: list[str] = []
+    real_note = quiet.note
+
+    def silent_note(site, error, **kwargs):
+        seen.append(str(site))      # the call happens; nothing reaches the file
+
+    monkeypatch.setattr(quiet, "note", silent_note)
+    monkeypatch.setattr(_sys, "argv", ["quiet_report.py", "--self-check"])
+    broken = quiet_report.main()
+    captured = capsys.readouterr()
+    assert broken == 1, captured.out + captured.err
+    assert "BROKEN" in captured.out.upper()
+    assert seen, "the injected note was never called, so the fault was not the one being tested"
+    monkeypatch.setattr(quiet, "note", real_note)
+
+    # And with the real implementation it passes - so the failure above was the injected fault, not a tool that never passes.
+    monkeypatch.setattr(_sys, "argv", ["quiet_report.py", "--self-check"])
+    assert quiet_report.main() == 0, capsys.readouterr().out
+
+    # 2. tool smoke: one case that fails its expectation must make the whole run red.
+    from tools import tool_smoke
+
+    def bad_cases():
+        # `build` returns (argv, cwd) - a bare list raises ValueError inside run_all, which is a broken fixture rather than
+        # the fault under test.
+        return [{"name": "synthetic-bad-case",
+                 "build": lambda work: ([_sys.executable, "-c", "raise SystemExit(3)"], work),
+                 "exit": {0},                 # expects success, gets 3
+                 "contains": "nope"}]
+
+    monkeypatch.setattr(tool_smoke, "_cases", bad_cases)
+    rows = tool_smoke.run_all()
+    assert len(rows) == 1 and rows[0]["status"] == "fail", rows
+    assert rows[0]["got_exit"] == 3 and rows[0]["expected_exit"] == [0]
+
+    monkeypatch.setattr(_sys, "argv", ["tool_smoke.py"])
+    assert tool_smoke.main() == 1, capsys.readouterr().out
+
+    # A case that meets its expectation passes, so the smoke is capable of both answers.
+    def good_cases():
+        return [{"name": "synthetic-good-case",
+                 "build": lambda work: ([_sys.executable, "-c", "print('fine'); raise SystemExit(0)"], work),
+                 "exit": {0}, "contains": "fine"}]
+
+    monkeypatch.setattr(tool_smoke, "_cases", good_cases)
+    assert tool_smoke.main() == 0, capsys.readouterr().out
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 
