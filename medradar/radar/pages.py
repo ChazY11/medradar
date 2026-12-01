@@ -3290,11 +3290,16 @@ def _bodyless_page(payload: Mapping[str, Any], *, all_rows: Sequence[Mapping[str
         schedule = {}
     level_line = ""
     if downgraded or absent_count:
-        level_line = (f'<p class="small muted">其中 {n(downgraded)} 条已经<b>降级为摘要</b>（作者摘要，不是全文）；'
-                          f'{n(absent_count)} 条<b>源方本来就没有摘要</b>（查过，不是我们没取到'
-                          + (f'；其中 {n(rechecked)} 条在 {esc(rechecked_at)} 复核过，仍未取到' if rechecked else '')
-                          + '）'
-                          + (f'；{n(unseen)} 条还没有查过。' if unseen else '。')
+        # Round 122: the four sentences come from `bodyless_text`, which `tools/preprints_audit.py` also reads. Changing the
+        # wording here used to make the checker answer 「说不了」 with nothing to warn anybody; now both sides move together.
+        from .bodyless_text import render as render_sentence
+
+        level_line = ('<p class="small muted">'
+                      + render_sentence("downgraded", downgraded=downgraded) + "；"
+                      + render_sentence("absent", absent=absent_count)
+                      + (f'；其中 {n(rechecked)} 条在 {esc(rechecked_at)} 复核过，仍未取到' if rechecked else '')
+                      + '）'
+                      + (("；" + render_sentence("unseen", unseen=unseen) + "。") if unseen else "。")
                           # Round 107: which source supplied each abstract. Two records can both be "downgraded" and still be
                           # different: one from the preprint server itself, one from a fallback index that may carry less text.
                           + (f'<br>摘要来源：{esc("、".join(f"{k} {n(v)}" for k, v in sorted(source_counts.items(), key=lambda kv: -kv[1])))}'
@@ -3315,7 +3320,10 @@ def _bodyless_page(payload: Mapping[str, Any], *, all_rows: Sequence[Mapping[str
                              + (f'；另有 {n(len(unseen_rows) - 10)} 条没列出' if len(unseen_rows) > 10 else ''))
                             if unseen_rows else '')
                           + '</p>')
-    head = (f'<p class="muted small">语料一共收录了 {n(total)} 条「知道它存在、但拿不到正文」的记录'
+    # Round 122: the last of the four sentences, also from the shared template.
+    from .bodyless_text import render as render_sentence
+
+    head = (f'<p class="muted small">{render_sentence("total", total=total)}'
             f'（{breakdown}）。'
             '这些不是失败清单：每条都能追到出处，只是正文被源方限流或拒绝，'
             '或该记录本身只有前置信息。新建的记录在 round 148 之后带标题与日期，更早的只有标识符——'

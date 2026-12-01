@@ -13076,14 +13076,22 @@ def test_the_four_numbers_on_the_preprints_page_can_be_recomputed(tmp_path):
     (work / "paper_abstracts.json").write_text(json.dumps(cache), encoding="utf-8")
     assert recompute(str(work)) == {"total": 5, "downgraded": 1, "absent": 1, "unseen": 3}
 
-    # The page bolds some numbers and not others; the parse must read all four either way.
-    html = ('<p>语料一共收录了 5 条记录</p><p>其中 <b>1</b> 条已经<b>降级为摘要</b>；'
-            '<b>1</b> 条<b>源方本来就没有摘要</b>；3 条还没有查过。</p>')
+    # The fixture is composed **from the templates** the page renders - a hand-written sentence shape would make this test
+    # assert on the test's own wording rather than on the page's (round 122).
+    from medradar.radar.bodyless_text import render as render_sentence
+
+    html = ("<p>" + render_sentence("total", total=5) + "</p><p>"
+            + render_sentence("downgraded", downgraded=1) + "；"
+            + f"<b>1</b> 条<b>源方本来就没有摘要</b>（查过，不是我们没取到）；"
+            + render_sentence("unseen", unseen=3) + "。</p>")
     assert page_numbers(html) == {"total": 5, "downgraded": 1, "absent": 1, "unseen": 3}
     assert audit(html, str(work))["verdict"] == "ok"
 
-    # One number disagreeing is a finding that names both values.
-    wrong = html.replace("其中 <b>1</b> 条", "其中 <b>2</b> 条", 1)
+    # One number disagreeing is a finding that names both values. Built from the template, so the fixture cannot silently
+    # fail to replace anything (the previous shape no longer matched once the wording moved into the template).
+    wrong = html.replace(render_sentence("downgraded", downgraded=1),
+                         render_sentence("downgraded", downgraded=2))
+    assert wrong != html, "the fixture did not change the page, so it was not testing a disagreement"
     mismatch = audit(wrong, str(work))
     assert mismatch["verdict"] == "findings"
     assert mismatch["findings"][0] == {"key": "downgraded", "page": 2, "recomputed": 1}
@@ -13365,6 +13373,47 @@ def test_the_single_measurements_say_their_unit_and_how_to_repeat_them(tmp_path)
     pages = (_P(__file__).resolve().parents[1] / "medradar" / "radar" / "pages.py").read_text(encoding="utf-8")
     assert "按 submission 去重" in pages
     assert "tools/remeasure.py" in pages
+
+
+def test_the_page_wording_and_the_checker_come_from_one_place():
+    """Round 122, audit 30's third question. `preprints_audit` matched four numbers with hand-written Chinese regexes, so rewording
+    the page made it answer 「说不了」 and nothing warned anybody - a silent failure with a delay fuse."""
+    import re
+    from pathlib import Path as _P
+
+    from medradar.radar.bodyless_text import PLACEHOLDERS, SENTENCES, patterns, render
+
+    # Every sentence renders, and a missing value raises rather than printing `{absent}` on a page.
+    assert render("total", total=333).startswith("语料一共收录了 333")
+    try:
+        render("absent")
+        raised = False
+    except KeyError:
+        raised = True
+    assert raised
+
+    # The patterns come from the templates, so they match what the templates render.
+    made = patterns()
+    assert set(made) == set(SENTENCES)
+    for key, names in PLACEHOLDERS.items():
+        assert len(names) == 1
+        text = render(key, **{names[0]: 7})
+        assert made[key].search(text), (key, text)
+
+    # And a reworded sentence moves both sides at once: change the template in memory, and the pattern follows.
+    original = SENTENCES["unseen"]
+    try:
+        SENTENCES["unseen"] = "还有 {unseen} 条完全没问过"
+        assert patterns()["unseen"].search(render("unseen", unseen=9))
+    finally:
+        SENTENCES["unseen"] = original
+
+    pages = (_P(__file__).resolve().parents[1] / "medradar" / "radar" / "pages.py").read_text(encoding="utf-8")
+    audit = (_P(__file__).resolve().parents[1] / "tools" / "preprints_audit.py").read_text(encoding="utf-8")
+    # Neither side may carry its own copy of the wording again.
+    assert 'from .bodyless_text import render as render_sentence' in pages
+    assert "from medradar.radar.bodyless_text import patterns" in audit
+    assert "语料一共收录了" not in pages and "语料一共收录了" not in audit
 
 
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):

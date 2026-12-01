@@ -29,14 +29,25 @@ from typing import Any
 
 #: The four sentences, as the page writes them. Deliberately narrow: if the wording changes, this must be updated with it,
 #: and a parse failure then shows up as "cannot say" rather than as a passing check.
-#: `(?:</?b>)?` around the number: the page bolds some of them and not others, and a pattern that only matched one shape
-#: silently parsed two of four numbers - then reported "ok" because the ones it could not read were not compared.
-PATTERNS = {
-    "total": re.compile(r"语料一共收录了\s*(?:<b>)?([\d,]+)(?:</b>)?\s*条"),
-    "downgraded": re.compile(r"其中\s*(?:<b>)?([\d,]+)(?:</b>)?\s*条已经\s*(?:<b>)?降级为摘要"),
-    "absent": re.compile(r"(?:<b>)?([\d,]+)(?:</b>)?\s*条\s*(?:<b>)?源方本来就没有摘要"),
-    "unseen": re.compile(r"(?:<b>)?([\d,]+)(?:</b>)?\s*条还没有查过"),
-}
+def _patterns() -> dict[str, "re.Pattern[str]"]:
+    """The four sentences as patterns, built from `bodyless_text` - the same templates the page renders.
+
+    Round 122. These were hand-written Chinese regexes, which made the wording a second copy: changing one word on the page made
+    this check answer 「说不了」 and nothing warned anybody. Now the templates are the single source, so a reworded sentence moves
+    both sides at once.
+    """
+    import sys
+    from pathlib import Path as _P
+
+    root = _P(__file__).resolve().parents[1]
+    if str(root) not in sys.path:
+        sys.path.insert(0, str(root))
+    from medradar.radar.bodyless_text import patterns
+
+    return patterns()
+
+
+PATTERNS = _patterns()
 
 
 def _int(text: str) -> int:
