@@ -13915,6 +13915,34 @@ def test_the_corrections_register_answers_which_mistake_keeps_repeating(tmp_path
     assert '"corrections doc"' in check
 
 
+def test_the_rule_sheet_names_two_families_and_admits_its_own_limit():
+    """Round 134, audit-31 preparation. Six corrections of one kind (`counted-the-wrong-thing`) are not six mistakes - read closely they
+    are two, and both are preventable before the next check is written."""
+    from pathlib import Path as _P
+
+    from medradar.radar.claims import CLAIMS
+    from medradar.radar.corrections import CORRECTIONS, by_kind
+
+    sheet = (_P(__file__).resolve().parents[1] / "docs" / "radar" / "CHECKLIST.md").read_text(encoding="utf-8")
+    # The analysis is grounded in the register: every round the sheet cites exists in corrections.py.
+    rounds = {item.round_no for item in CORRECTIONS}
+    for cited in (100, 108, 115, 130, 123, 129):
+        assert cited in rounds, cited
+        assert str(cited) in sheet, cited
+    # Exactly the six of that kind are cited - not a convenient subset.
+    counted = [item.round_no for item in CORRECTIONS if item.kind == "counted-the-wrong-thing"]
+    for round_no in counted:
+        assert str(round_no) in sheet, round_no
+    assert by_kind()["counted-the-wrong-thing"] == len(counted) == 6
+
+    # The two families are named as rules, not as narration.
+    assert "规则 1（选集合）" in sheet and "规则 2（报数字）" in sheet
+    assert "用结构选，不用文本选" in sheet
+    # And the sheet says what it cannot do, in the same honesty machinery as everything else.
+    assert "没有检查覆盖它" in sheet
+    assert any(claim.id == "checklist-two-families" and not claim.covered_by for claim in CLAIMS)
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 

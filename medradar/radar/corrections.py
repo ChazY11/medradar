@@ -62,7 +62,7 @@ CORRECTIONS: tuple[Correction, ...] = (
                "counted-the-wrong-thing",
                "它的 120 行全是 query_matched（检索命中），按规则不算申请人记录。数字正确，但读起来像失败。",
                "两列分开：申请人记录 / 检索命中（不计）"),
-    Correction(125, "215 条已降级为摘要",
+    Correction(129, "215 条已降级为摘要",
                "counted-the-wrong-thing",
                "其中 9 条其实是撤稿或撤版声明。计数对，描述错——它告诉读者「你在读作者摘要」。",
                "notice_kind 分类，页面并排标出，preprints_audit 一并重算"),
