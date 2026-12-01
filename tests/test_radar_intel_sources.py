@@ -13253,6 +13253,64 @@ def test_the_nights_figure_divides_by_the_budget_the_script_actually_uses():
     assert -(-827 // NIGHTLY_COMPANIES) == 276
 
 
+def test_every_budget_constant_on_the_page_is_the_one_the_script_passes(tmp_path):
+    """Round 120, audit 30. Round 119 found 「每晚 2 家，就是 413 晚」 surviving twenty-two rounds after the nightly moved to three
+    companies. The arithmetic was never wrong; the constant was stale. Six constants now drive sentences, each guarded by its own
+    test - which means a seventh would be guarded by none."""
+    from pathlib import Path as _P
+
+    from tools.budget_audit import PAIRS, _command_text, audit
+
+    import os as _os
+
+    root = _P(__file__).resolve().parents[1]
+    # The tests half only means something where the suite is the one being deployed: the box carries an old copy of `tests/`,
+    # so `is_file()` alone had it judging today's constants against tests written before them (rounds 100 and 115, same trap).
+    saved_flag = _os.environ.pop("MEDRADAR_DEV_CHECKOUT", None)
+    try:
+        without = audit(root)
+        assert all(row["tests"] is None for row in without["rows"]), without["rows"]
+        assert without["verdict"] == "ok", without["findings"]
+        _os.environ["MEDRADAR_DEV_CHECKOUT"] = "1"
+        report = audit(root)
+    finally:
+        if saved_flag is None:
+            _os.environ.pop("MEDRADAR_DEV_CHECKOUT", None)
+        else:
+            _os.environ["MEDRADAR_DEV_CHECKOUT"] = saved_flag
+    assert report["verdict"] == "ok", report["findings"]
+    assert len(report["rows"]) == len(PAIRS) >= 6
+    for row in report["rows"]:
+        assert row["script"] == row["page"], row
+        assert row["tests"] is True, row
+
+    # The tool matters: `--limit` is 200 in the fulltext step and 40 in the abstract step, and reading the wrong command
+    # reported a 160-company discrepancy that did not exist (the first version of this check did exactly that).
+    script = (root / "deploy" / "preprint_nightly.sh").read_text(encoding="utf-8")
+    assert "--limit 40" in _command_text(script, "fill_abstracts.py")
+    assert "--limit 40" not in _command_text(script, "google_patents.py")
+
+    # And it can turn red: a constant that disagrees with the script is a finding naming both values.
+    import tools.budget_audit as module
+
+    original = module.PAIRS["RETRY_LIMIT"]
+    module.PAIRS["RETRY_LIMIT"] = ("--limit", "fulltext.py")     # the 200 line, not the 40 line
+    try:
+        broken = module.audit(root)
+    finally:
+        module.PAIRS["RETRY_LIMIT"] = original
+    assert broken["verdict"] == "findings"
+    assert any("RETRY_LIMIT" == item["constant"] for item in broken["findings"]), broken["findings"]
+
+    # A flag that has vanished from the script is a finding, not a skip: the sentence would describe nothing.
+    empty = tmp_path / "no-script"
+    (empty / "deploy").mkdir(parents=True)
+    (empty / "deploy" / "preprint_nightly.sh").write_text("#!/bin/sh\ntrue\n", encoding="utf-8")
+    missing = module.audit(empty)
+    assert missing["verdict"] == "findings"
+    assert all(item["why"] for item in missing["findings"])
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 

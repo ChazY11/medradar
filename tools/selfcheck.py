@@ -61,6 +61,11 @@ CHECKS: tuple[tuple[str, list[str], str, bool], ...] = (
                           "--auth-file", "/etc/medradar/export-audit.cred", "--kinds", "trials",
                           "--population", "膝关节", "关节部件", "--entities"],
      "页面上的方向条数与导出文件的行数不一致——同一个标签下两个人群", False),
+    # Round 120 (audit 30): six constants drive sentences on the page, and each was guarded by its own test - so a seventh would
+    # get none. Round 119 found 「每晚 2 家」 surviving 22 rounds after the nightly moved to 3. This checks all of them at once,
+    # in the one command that runs each tool (the same flag means different things in different steps).
+    ("budget constants", [str(ROOT / "tools" / "budget_audit.py"), "--root", str(ROOT)],
+     "页面上某个预算常量与夜间脚本实际传的值不一致——读者据以规划的那个数已经过期", True),
     # Round 118: the hand-written claims - the ones no code recomputes - are listed with what stands behind each. This fails
     # when the document is stale, or when a claim names a check that does not exist and so reads as covered while nothing
     # covers it.
@@ -198,6 +203,7 @@ GUARDS: dict[str, str] = {
     "entry promote": "「还差一次放行」是可判定的状态，不是一句安慰",
     "check sensitivity": "上面每一条检查都真的能变红——绿着不代表它在看",
     "claims covered": "「我写下来的话，谁在盯着」这张表本身——它不能指向一个不存在的检查，也不能过期",
+    "budget constants": "「每晚 3 家，就是 276 晚」这类句子里的 3——页面、脚本、测试三方说的是同一个数",
 }
 
 #: Checks that only mean something on the host itself, with the reason to print elsewhere.
