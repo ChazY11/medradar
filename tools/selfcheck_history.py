@@ -33,6 +33,25 @@ FIELDS = ("name", "status", "seconds", "detail")
 DEFAULT_DIR = "/srv/medradar/data/radar"
 
 
+#: How a "cannot say" is classified. Order matters: the first phrase that matches wins.
+REASON_RULES: tuple[tuple[str, str], ...] = (
+    ("演练", "演练（dry）：没有真实运行可判"),
+    ("没有夜间账本", "没有账本：这个部署还没有跑过"),
+    ("没有跑完", "运行中断：账本里没有 done"),
+    ("不可达", "服务不可达：网络或进程问题"),
+    ("没有站外实测", "缺记录：还没人从站外测过"),
+    ("读不出来", "读不出来：文件或库损坏"),
+)
+
+
+def _reason_class(detail: str) -> str:
+    text = str(detail or "")
+    for needle, label in REASON_RULES:
+        if needle in text:
+            return label
+    return "其它原因" if text else "没有说明"
+
+
 def history_path(radar_dir: str | None = None) -> Path:
     explicit = str(radar_dir or os.environ.get("MEDRADAR_RADAR_DIR") or "").strip()
     if explicit:
@@ -96,6 +115,17 @@ def summary(radar_dir: str | None = None, *, window: int = WINDOW) -> dict[str, 
                 entry["fails"] += 1
             elif status == "unknown":
                 entry["unknown"] += 1
+                # Round 92: "cannot say" is not one thing. An item that is unknown because the nightly has not run yet is
+                # waiting; one that is unknown because it needs the network is blocked; one that is always unknown is not a
+                # check at all. Counting the reasons is what makes that judgement possible.
+                reason = _reason_class(entry["last_detail"])
+                entry.setdefault("unknown_reasons", {})
+                entry["unknown_reasons"][reason] = entry["unknown_reasons"].get(reason, 0) + 1
+    # An item that is unknown in (nearly) every run cannot be judged by a maintainer: it is decoration, and the summary
+    # should say so rather than leaving a wall of "说不了" to be read as caution.
+    for entry in items.values():
+        entry["unknown_share"] = round(entry["unknown"] / entry["runs"], 2) if entry["runs"] else 0.0
+        entry["decorative"] = entry["unknown_share"] >= 0.8 and not entry["fails"]
     return {
         "available": True,
         "runs": len(runs),
@@ -127,7 +157,12 @@ def main(argv: list[str] | None = None) -> int:
             if item["fails"]:
                 bits.append(f"失败 {item['fails']}/{item['runs']} 次，最近一次 {item['last_fail']}")
             if item["unknown"]:
-                bits.append(f"说不了 {item['unknown']} 次")
+                reasons = item.get("unknown_reasons") or {}
+                detail = "、".join(f"{label} {count}" for label, count in
+                                   sorted(reasons.items(), key=lambda kv: -kv[1]))
+                bits.append(f"说不了 {item['unknown']} 次（{detail}）" if detail else f"说不了 {item['unknown']} 次")
+                if item.get("decorative"):
+                    bits.append("**这项在常态下给不出结论**")
             print(f"    {item['name']:<16} " + "；".join(bits))
         if not [i for i in report["items"] if i["fails"] or i["unknown"]]:
             print("    这段时间里每一项都是通过的")

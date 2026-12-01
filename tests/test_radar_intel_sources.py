@@ -6991,16 +6991,22 @@ def test_a_materialised_table_says_how_long_ago_it_was_rebuilt():
     assert _age_phrase("", now=now) == ("", False)
     assert _age_cell("") == ""
 
-    stale_cell = _age_cell("2026-11-26T09:00:00")
-    assert "已过期" in stale_cell
-    assert "已过期" not in _age_cell("2026-11-29T02:30:00")
+    # `_age_cell()` defaults to *now*, so a literal date here rots: on 2026-12-01 the "fresh" fixture below was two days old
+    # and the assertion failed on the calendar rather than on the code (same class as round 80's `2026-11-01`).
+    from datetime import datetime, timedelta, timezone
+
+    recent = (datetime.now(timezone.utc) - timedelta(minutes=30)).strftime("%Y-%m-%dT%H:%M:%S")
+    days_ago = (datetime.now(timezone.utc) - timedelta(days=2)).strftime("%Y-%m-%dT%H:%M:%S")
+    assert "已过期" in _age_cell(days_ago)
+    assert "已过期" not in _age_cell(recent)
 
     # The page-level mark, which is what caught specialty_stats being three days old: no nightly step
     # rebuilt it, and the page printed a bare timestamp that read as "recent enough".
     from medradar.radar.pages import _stale_mark
 
-    assert "已过期" in _stale_mark("2026-11-25T18:22:00")
-    assert "已过期" not in _stale_mark("2026-11-29T02:30:00")
+    # Same rot, same fix: `_stale_mark()` also defaults to now.
+    assert "已过期" in _stale_mark(days_ago)
+    assert "已过期" not in _stale_mark(recent)
     assert _stale_mark("") == ""
 
 
@@ -12121,6 +12127,54 @@ def test_every_export_declares_its_row_count_and_kind():
 
     check = (_Path(__file__).resolve().parents[1] / "tools" / "selfcheck.py").read_text(encoding="utf-8")
     assert '"export parity"' in check and "export_parity.py" in check
+
+
+def test_a_check_that_is_always_unknown_is_named_as_decoration(tmp_path):
+    """Round 92, audit 28's third question. `night verdict` and `stall audit` are "说不了" in most runs. Counting that alone
+    says nothing: the reason decides whether an item is waiting for a real run, blocked by the network, or simply never able
+    to judge - and in the last case it is not a check."""
+    import re
+
+    from medradar.radar.pages import _selfcheck_history_block
+    from tools.selfcheck_history import _reason_class, record, summary
+
+    # Reasons are classified, so a wall of "说不了" becomes three different situations.
+    assert "演练" in _reason_class("最近一次是演练（dry），不作为采集证据")
+    assert "没有账本" in _reason_class("没有夜间账本，无法判断")
+    assert "中断" in _reason_class("最近一次夜间任务没有跑完（没有 done 步骤）")
+    assert _reason_class("") == "没有说明"
+    assert _reason_class("完全没见过的说法") == "其它原因"
+
+    def run(status, detail):
+        return [{"name": "stall audit", "status": status, "detail": detail, "seconds": 0.1},
+                {"name": "link audit", "status": "pass", "detail": "", "seconds": 0.1}]
+
+    # Always unknown, always for the same reason -> decorative.
+    for _ in range(5):
+        record(run("unknown", "最近一次是演练（dry），不能用来判断停顿"), radar_dir=str(tmp_path))
+    report = summary(str(tmp_path))
+    stall = next(item for item in report["items"] if item["name"] == "stall audit")
+    assert stall["unknown"] == 5 and stall["unknown_share"] == 1.0 and stall["decorative"] is True
+    assert list(stall["unknown_reasons"].values()) == [5]
+
+    text = " ".join(re.sub(r"<[^>]+>", " ", _selfcheck_history_block(str(tmp_path))).split())
+    assert "常态给不出结论" in text and "不是检查，是装饰" in text
+    assert "演练" in text
+
+    # Three passes out of eight (5/8 = 63% unknown) makes it a real check again: it can judge, it just had not been asked.
+    for _ in range(3):
+        record(run("pass", "每一次都有结论"), radar_dir=str(tmp_path))
+    report = summary(str(tmp_path))
+    stall = next(item for item in report["items"] if item["name"] == "stall audit")
+    assert stall["decorative"] is False
+
+    # A failure is never "decoration": it is a check that is telling you something.
+    record(run("fail", "有链接的参数名路由不接受"), radar_dir=str(tmp_path / "fails"))
+    (tmp_path / "fails").mkdir(exist_ok=True)
+    record(run("fail", "有链接的参数名路由不接受"), radar_dir=str(tmp_path / "fails"))
+    failed = summary(str(tmp_path / "fails"))
+    item = next(i for i in failed["items"] if i["name"] == "stall audit")
+    assert item["decorative"] is False
 
 
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):

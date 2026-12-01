@@ -3822,10 +3822,21 @@ def _selfcheck_history_block(radar_dir: Any = None) -> str:
     if not trouble:
         return (f'<p class="small muted">最近 {n(report["runs"])} 次自检（{esc(str(report["oldest"])[:16])} → '
                 f'{esc(str(report["newest"])[:16])}）里，每一项都是通过的。</p>')
+    def _unknown_cell(item: Mapping[str, Any]) -> str:
+        # Round 92: "说不了 5 次" answers nothing on its own. The reason decides whether the item is waiting for a run,
+        # blocked by the network, or simply never able to judge - and the last case means it is not a check.
+        reasons = item.get("unknown_reasons") or {}
+        if not reasons:
+            return n(item["unknown"])
+        parts = "、".join(f"{esc(str(label))} {n(count)}"
+                          for label, count in sorted(reasons.items(), key=lambda kv: -kv[1]))
+        mark = ('<br><b>常态给不出结论</b>——它现在不是检查，是装饰' if item.get("decorative") else "")
+        return f'{n(item["unknown"])}<br><span class="small muted">{parts}</span>{mark}'
+
     rows = "".join(
         f'<tr><td>{esc(item["name"])}</td>'
         f'<td class="num">{n(item["fails"])}</td>'
-        f'<td class="num">{n(item["unknown"])}</td>'
+        f'<td class="num">{_unknown_cell(item)}</td>'
         f'<td class="small">{esc(str(item["last_fail"] or "—")[:16])}</td>'
         f'<td class="small muted">{esc(item["last_detail"][:60])}</td></tr>'
         for item in trouble)
