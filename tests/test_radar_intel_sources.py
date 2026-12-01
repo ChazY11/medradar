@@ -12986,6 +12986,46 @@ def test_the_queue_names_the_companies_the_next_night_will_actually_fetch():
     assert f"--max-requests {NIGHTLY_MAX_REQUESTS}" in script
 
 
+def test_the_proxy_config_and_the_promotion_commands_agree(tmp_path):
+    """Round 113, clause (3). The Caddyfile carries the install command in a comment and `entry_promote` carries the same procedure
+    as data. Two copies of one procedure drift - and this one had: the comment named `/srv/medradar/radar/app/...`, a path that
+    stopped existing when deploys moved under `radar/releases/<tag>/`."""
+    import shutil
+    from pathlib import Path as _P
+
+    from tools.entry_plan_audit import audit
+
+    root = _P(__file__).resolve().parents[1]
+    good = audit(root)
+    assert good["verdict"] == "ok", good["findings"]
+
+    # A comment that names a dead path is a finding: a human follows the file, not the script.
+    scratch = tmp_path / "release"
+    (scratch / "deploy" / "ops").mkdir(parents=True)
+    caddy = scratch / "deploy" / "ops" / "Caddyfile.radar"
+    caddy.write_text(root.joinpath("deploy/ops/Caddyfile.radar").read_text(encoding="utf-8"), encoding="utf-8")
+    text = caddy.read_text(encoding="utf-8").replace("<release>/deploy/ops/Caddyfile.radar",
+                                                     "/srv/medradar/radar/app/deploy/ops/Caddyfile.radar")
+    caddy.write_text(text, encoding="utf-8")
+    drifted = audit(scratch)
+    assert drifted["verdict"] == "findings"
+    assert any("Caddyfile 注释" in item["what"] for item in drifted["findings"]), drifted
+
+    # A proxy pointing at the wrong port would answer 502 while the page claimed the entry was open.
+    caddy.write_text(root.joinpath("deploy/ops/Caddyfile.radar").read_text(encoding="utf-8")
+                     .replace("127.0.0.1:8791", "127.0.0.1:9999"), encoding="utf-8")
+    wrong_port = audit(scratch)
+    assert wrong_port["verdict"] == "findings"
+    assert any("502" in item["detail"] for item in wrong_port["findings"]), wrong_port
+
+    # Missing config is "cannot say", not "fine".
+    (scratch / "deploy" / "ops" / "Caddyfile.radar").unlink()
+    assert audit(scratch)["verdict"] == "unknown"
+
+    check = (_P(__file__).resolve().parents[1] / "tools" / "selfcheck.py").read_text(encoding="utf-8")
+    assert '"entry plan"' in check and "entry_plan_audit.py" in check
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 

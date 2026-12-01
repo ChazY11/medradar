@@ -181,6 +181,7 @@ python3 <release>/tools/selfcheck.py --quick    # 跳过两个慢的探针
 - `tools/tool_smoke.py` —— 有工具在假环境里就跑不起来——它上线后的第一次执行就是故障现场
 - `tools/closure_scan.py` —— 模块级函数引用了只在工厂里存在的名字，运行时是 NameError
 - `tools/export_audit.py` —— 有导出的身份列整列为空（字段改名而导出没跟上）
+- `tools/entry_plan_audit.py` —— 反代配置与升级命令说的不是同一件事——照注释做会装到不存在的路径，或指向错的端口
 - `tools/entry_promote.py` —— 入口状态判不出来——探测本身失败（DNS 或不许出网）
 - `tools/selfcheck_sensitivity.py` —— 有检查项连一个能证明它会红的测试都没有——它绿着，不代表它在看（部署上没有测试目录，这一项在开发机上量）
 - `tools/night_consistency.py` —— 页面上的「多久以前」与最近跑完的夜晚不一致——读者拿到的是一个不描述这台部署的年龄

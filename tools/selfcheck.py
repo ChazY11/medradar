@@ -61,6 +61,11 @@ CHECKS: tuple[tuple[str, list[str], str, bool], ...] = (
                           "--auth-file", "/etc/medradar/export-audit.cred", "--kinds", "trials",
                           "--population", "膝关节", "关节部件", "--entities"],
      "页面上的方向条数与导出文件的行数不一致——同一个标签下两个人群", False),
+    # Round 113: the reverse-proxy config and the promotion commands must describe the same deployment. They did not: the
+    # Caddyfile told a human to install from `/srv/medradar/radar/app/...`, a path that stopped existing when deploys moved to
+    # `radar/releases/<tag>/`. Two copies of one procedure drift, and the copy a human reads first is the one that rots.
+    ("entry plan", [str(ROOT / "tools" / "entry_plan_audit.py"), "--root", str(ROOT)],
+     "反代配置与升级命令说的不是同一件事——照注释做会装到不存在的路径，或指向错的端口", True),
     # Round 103: the stable entry is one console action away, and that action is checkable. This reports whether the ports
     # answer **from outside** and names the missing step when they do not - it never touches the server.
     # `--state-exit`: this asks whether the state can be determined, not whether promotion is possible. A shut console
