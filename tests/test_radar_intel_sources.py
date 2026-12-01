@@ -14254,6 +14254,23 @@ def test_a_patent_night_without_a_budget_row_is_named(tmp_path):
     assert "patent_requests=0" in script
 
 
+def test_the_per_company_line_says_whose_applicant_it_counted():
+    """Round 142. `applicant_rows: 10` reads as "this company contributed 10 applicant records". Measured on 2026-12-01: a "Biomet"
+    query wrote 10 applicant rows and every one named **another** company (ZIMMER BIOMET SPINE, Mallinckrodt), while Biomet itself
+    still held 120 query-matches and no applicant records. I misread the line and had to check the database to find out."""
+    from pathlib import Path as _P
+
+    tool = (_P(__file__).resolve().parents[1] / "tools" / "google_patents.py").read_text(encoding="utf-8")
+    # The clarification travels with the number, in the machine-readable line itself - a docstring would not reach a reader who is
+    # scanning JSON.
+    assert 'result["applicant_rows_note"] = ("recorded applicant, not necessarily this company")' in tool
+    # And the write path still distinguishes the two kinds, which is what makes the note true.
+    writer = (_P(__file__).resolve().parents[1] / "medradar" / "radar" / "patents_google.py").read_text(encoding="utf-8")
+    assert '"query_matched"' in writer and '"applicant"' in writer
+    # The applicant row carries the **document's** name, the query row carries the searched name.
+    assert "hit.assignee" in writer and "google-query:" in writer
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 

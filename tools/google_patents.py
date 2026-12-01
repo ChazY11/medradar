@@ -229,6 +229,12 @@ def main() -> int:
             companies_done += 1
             after = _applicant_total()
             result["net_applicant_rows"] = (after - before) if (before >= 0 and after >= 0) else None
+            # Round 142: `applicant_rows` counts rows whose **recorded applicant** was captured - and that applicant is often not the
+            # company that was searched for. Measured on 2026-12-01: a "Biomet" query wrote 10 applicant rows and every one named
+            # another company (ZIMMER BIOMET SPINE, Mallinckrodt), while Biomet itself still held 120 query-matches and no applicant
+            # records. I read that line as "Biomet contributed 10" and had to check the database to find out I was wrong, which is
+            # the definition of a misleading label.
+            result["applicant_rows_note"] = ("recorded applicant, not necessarily this company")
             net_total += int(result["net_applicant_rows"] or 0)
             print(json.dumps(result, ensure_ascii=False), file=sys.stderr)
             try:
