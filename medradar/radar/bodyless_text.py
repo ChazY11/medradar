@@ -25,6 +25,9 @@ SENTENCES: dict[str, str] = {
     "downgraded": "其中 {downgraded} 条已经<b>降级为摘要</b>（作者摘要，不是全文）",
     "absent": "{absent} 条<b>源方本来就没有摘要</b>（查过，不是我们没取到",
     "unseen": "{unseen} 条还没有查过",
+    # Round 130: a subset, not a fourth category. 「215 条已降级」 was true as a count and misleading as a description: 9 of them are
+    # retraction or withdrawal notices, which the level label called an author abstract.
+    "notices": "其中 {notices} 条其实是撤稿或撤版声明——不是摘要",
 }
 
 #: Which numbers each sentence carries, in order - used by the checker to know what to look for.
@@ -33,6 +36,7 @@ PLACEHOLDERS: dict[str, tuple[str, ...]] = {
     "downgraded": ("downgraded",),
     "absent": ("absent",),
     "unseen": ("unseen",),
+    "notices": ("notices",),
 }
 
 

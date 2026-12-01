@@ -3256,6 +3256,7 @@ def _bodyless_page(payload: Mapping[str, Any], *, all_rows: Sequence[Mapping[str
     cells = []
     downgraded = 0
     source_counts: dict[str, int] = {}
+    notice_count = 0
     # Round 78: the route slices the rows to `limit` before rendering, so counting inside this loop produced 「其中 24 条已经
     # 降级为摘要」 - a statistic about the 50 rows on screen, presented as one about all 291 (the page's own total). Count
     # over the full scan; the rows below are still the slice.
@@ -3269,6 +3270,12 @@ def _bodyless_page(payload: Mapping[str, Any], *, all_rows: Sequence[Mapping[str
             downgraded += 1
             # Round 107: which source the abstract came from. 「173 条已降级」 hides that some came from the preprint
             # server and some from a fallback index - different provenance, different odds the text is complete.
+            # Round 130: a notice is not an abstract. Counted separately inside the downgraded total, so neither
+            # number is hidden.
+            from .paper_abstract import notice_kind as _notice_kind
+
+            if _notice_kind(entry_full.get("abstract")):
+                notice_count += 1
             _src = str(entry_full.get("source") or "unknown")
             source_counts[_src] = source_counts.get(_src, 0) + 1
             continue
@@ -3358,10 +3365,13 @@ def _bodyless_page(payload: Mapping[str, Any], *, all_rows: Sequence[Mapping[str
         from .bodyless_text import render as render_sentence
 
         level_line = ('<p class="small muted">'
-                      + render_sentence("downgraded", downgraded=downgraded) + "；"
-                      + render_sentence("absent", absent=absent_count)
-                      + (f'；其中 {n(rechecked)} 条在 {esc(rechecked_at)} 复核过，仍未取到' if rechecked else '')
-                      + '）'
+                      + render_sentence("downgraded", downgraded=downgraded)
+                      # Round 130: the notices clause belongs to the downgraded total, not inside the absent
+                      # parenthetical - placed there it read as "9 of the 118 absences are notices", which is false.
+                      + (f'；其中 {n(notice_count)} 条其实是撤稿或撤版声明——不是摘要' if notice_count else "")
+                      + "；" + render_sentence("absent", absent=absent_count)
+                      + (f'；其中 {n(rechecked)} 条在 {esc(rechecked_at)} 复核过，仍未取到' if rechecked else "")
+                      + "）"
                       # Round 125: rendered even at zero. Hiding 「0 条还没有查过」 made the sentence disappear, which made
                       # `preprints_audit` answer 「说不了」 exactly when the state was best - all four numbers readable. A zero
                       # that is stated is also more useful than a sentence that is absent.

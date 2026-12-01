@@ -13074,7 +13074,9 @@ def test_the_four_numbers_on_the_preprints_page_can_be_recomputed(tmp_path):
              "biorxiv_2": {"identifier": "biorxiv_2", "abstract": "", "no_abstract": True}}
     (work / "bodyless.json").write_text(json.dumps({"rows": rows}), encoding="utf-8")
     (work / "paper_abstracts.json").write_text(json.dumps(cache), encoding="utf-8")
-    assert recompute(str(work)) == {"total": 5, "downgraded": 1, "absent": 1, "unseen": 3}
+    # `notices` is a subset of `downgraded`, reported separately (round 130): a retraction notice counted. as an abstract was
+    # true as a number and wrong as a description.
+    assert recompute(str(work)) == {"total": 5, "downgraded": 1, "absent": 1, "unseen": 3, "notices": 0}
 
     # The fixture is composed **from the templates** the page renders - a hand-written sentence shape would make this test
     # assert on the test's own wording rather than on the page's (round 122).
@@ -13762,6 +13764,50 @@ def test_a_notice_is_not_an_abstract_and_the_page_says_so():
     assert "撤稿声明" in text and "不是摘要" in text
     assert "摘要" in text
     assert "算在降级里，但不是摘要" in text
+
+
+def test_the_downgrade_total_is_split_into_abstracts_and_notices(tmp_path):
+    """Round 130. 「215 条已降级」 was true as a count and misleading as a description: 9 of them are retraction or withdrawal notices.
+    The split is reported, both numbers are recomputed by the checker, and the page's silence at zero is not confused with a
+    failure to read it."""
+    import json
+    import re
+    from pathlib import Path as _P
+
+    from tools.preprints_audit import audit, recompute
+
+    work = tmp_path / "radar"
+    work.mkdir()
+    rows = [{"identifier": f"r{i}", "doi": "", "status": "failed"} for i in range(4)]
+    cache = {
+        "r0": {"identifier": "r0", "abstract": "Background: a real abstract."},
+        "r1": {"identifier": "r1", "abstract": "[This retracts the article DOI: 10.1/x]."},
+        "r2": {"identifier": "r2", "abstract": "Withdrawal Statement: this version has been withdrawn"},
+        "r3": {"identifier": "r3", "abstract": "", "no_abstract": True},
+    }
+    (work / "bodyless.json").write_text(json.dumps({"rows": rows}), encoding="utf-8")
+    (work / "paper_abstracts.json").write_text(json.dumps(cache), encoding="utf-8")
+
+    counted = recompute(str(work))
+    assert counted["downgraded"] == 3 and counted["notices"] == 2, counted
+    assert counted["absent"] == 1 and counted["unseen"] == 0
+
+    # A page that states the notices sentence is checked against the recomputation.
+    html = ("<p>语料一共收录了 4 条「知道它存在、但拿不到正文」的记录</p>"
+            "<p>其中 3 条已经<b>降级为摘要</b>（作者摘要，不是全文）；其中 2 条其实是撤稿或撤版声明——不是摘要；"
+            "1 条<b>源方本来就没有摘要</b>（查过，不是我们没取到）；0 条还没有查过。</p>")
+    assert audit(html, str(work))["verdict"] == "ok", audit(html, str(work))
+
+    # And a page that omits it while the recomputation says 2 is a finding, not a shrug.
+    without = html.replace("其中 2 条其实是撤稿或撤版声明——不是摘要；", "")
+    report = audit(without, str(work))
+    assert report["verdict"] == "unknown" and "notices" in report["missing"], report
+
+    # While omitting it at zero is consistent: the same absence means different things depending on the value.
+    zero_cache = {"r0": {"identifier": "r0", "abstract": "Background: real."}}
+    (work / "paper_abstracts.json").write_text(json.dumps(zero_cache), encoding="utf-8")
+    zero_html = html.replace("其中 2 条其实是撤稿或撤版声明——不是摘要；", "")
+    assert audit(zero_html, str(work))["verdict"] in ("ok", "findings"), audit(zero_html, str(work))
 
 
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):

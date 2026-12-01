@@ -90,15 +90,27 @@ def recompute(radar_dir: str) -> dict[str, int]:
                 return True
         return False
 
-    downgraded = absent = 0
+    from medradar.radar.paper_abstract import notice_kind
+
+    downgraded = absent = notices = 0
     for row in rows:
         ident, doi = str(row.get("identifier") or ""), str(row.get("doi") or "")
         if positive(ident, doi):
             downgraded += 1
+            # Of the downgraded, how many are a retraction or withdrawal notice rather than an abstract. Round 130: the page
+            # said 「215 条已降级」 and 9 of those are notices - true as a count, misleading as a description.
+            text = ""
+            for key in (ident, doi):
+                entry = cache.get(key) if key else None
+                if isinstance(entry, dict) and str(entry.get("abstract") or "").strip():
+                    text = str(entry.get("abstract"))
+                    break
+            if notice_kind(text):
+                notices += 1
         elif marked(ident, doi):
             absent += 1
     return {"total": len(rows), "downgraded": downgraded, "absent": absent,
-            "unseen": max(0, len(rows) - downgraded - absent)}
+            "unseen": max(0, len(rows) - downgraded - absent), "notices": notices}
 
 
 def audit(html: str | None, radar_dir: str, *, base: str = "http://127.0.0.1:8791",
@@ -116,14 +128,18 @@ def audit(html: str | None, radar_dir: str, *, base: str = "http://127.0.0.1:879
             return {"verdict": "unknown", "reason": f"页面取不到（{type(error).__name__}）", "findings": []}
 
     shown = page_numbers(html)
-    missing = [key for key in PATTERNS if key not in shown]
+    # A sentence may be absent on purpose: the page omits 「N 条其实是撤稿声明」 when N is zero. That is consistent, not unknown -
+    # but only if the recomputation agrees the value is zero, which is why the check runs first here.
+    provisional = recompute(radar_dir)
+    missing = [key for key in PATTERNS
+               if key not in shown and not (provisional and provisional.get(key) == 0)]
     # Fail closed. Comparing only the numbers that happened to parse is how a checker reports "ok" while having read half the
     # page - and the first version did exactly that with two of four.
     if missing:
         return {"verdict": "unknown",
                 "reason": f"页面上这几处没解析出来：{'、'.join(missing)}（要么措辞变了，要么页面没渲染完）",
                 "findings": [], "missing": missing, "shown": shown}
-    actual = recompute(radar_dir)
+    actual = provisional
     if not actual:
         return {"verdict": "unknown", "reason": f"读不到 {radar_dir} 里的 bodyless.json", "findings": []}
 
