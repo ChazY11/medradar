@@ -1662,6 +1662,7 @@ def ops_page(*, data: Mapping[str, Any], build: Mapping[str, Any] | None = None,
 {_patent_nights_block(patent_nights)}
 {_claims_block()}
 {_last_green_block(radar_dir)}
+{_honesty_handover_block()}
 {_selfcheck_map_block()}
 {_selfcheck_history_block(radar_dir)}
 {_precomputed_block(precomputed or [])}
@@ -4657,6 +4658,41 @@ def _abstract_samples_block(rows: Sequence[Mapping[str, Any]], abstracts: Mappin
             '<p class="small muted">抽法：每个来源先取一条，再按标识符补足三条——同一页每次显示同一批，便于复核。'
             '如果这里看到的其实是正文开头，那说明降级层级标错了，该修的是取数。'
             '标了「撤稿／撤版／更正声明」的，源方存的不是作者摘要——它们算在降级里，但不是摘要。</p></details>')
+
+
+def _honesty_handover_block() -> str:
+    """Three preparations in one place: what I got wrong, the rules that came out of it, and whether the checks obey them.
+
+    Round 136. Rounds 133-135 produced `CORRECTIONS.md`, `CHECKLIST.md` and a review of all the checks. They live in three files, so a
+    reader had to assemble the story. This is that story in three sentences, each pointing at the file that supports it.
+    """
+    try:
+        from .corrections import CORRECTIONS, by_kind
+        from .checklist_review import REVIEWS
+    except Exception:  # noqa: BLE001 - the page renders without it
+        return ""
+    if not CORRECTIONS:
+        return ""
+    counts = by_kind()
+    main_kind = next(iter(counts))
+    labels = {"counted-the-wrong-thing": "数了一个不是那个东西的东西",
+              "stale-constant": "算术没错，输入已经变了",
+              "failed-request-as-absence": "请求没完成，却被记成了源方的事实"}
+    textual = [item for item in REVIEWS if item.selects == "文本"]
+    items = [
+        f'<li>说过但说错了的：<b>{n(len(CORRECTIONS))}</b> 条，其中最多的一类是「{esc(labels.get(main_kind, main_kind))}」'
+        f'（{n(counts[main_kind])} 条）——清单在 <code>docs/radar/CORRECTIONS.md</code>。</li>',
+        '<li>从这些错里抽出两条规则：<b>用结构选集合，不用文本选</b>；'
+        '<b>句子里每个数都要能说出它的集合与单位</b>——写在 <code>docs/radar/CHECKLIST.md</code>。</li>',
+        f'<li>拿两条规则反过来审现有的 <b>{n(len(REVIEWS))}</b> 项检查：'
+        f'{n(len(REVIEWS) - len(textual))} 项按结构选集合，{n(len(textual))} 项按文本选'
+        + (f'（{esc(textual[0].check)}，被检查的对象本身就是文本）' if textual else '')
+        + '；每条评审引用的依据都在代码里能查到。</li>',
+    ]
+    return ('<h2>这三轮准备的东西，一句话各一条</h2>'
+            '<p class="muted small">审计最难回答的问题是「你是不是一直在犯同一类错」。'
+            '下面三句是那个答案，不是印象。</p>'
+            f'<div class="card"><ol class="small">{"".join(items)}</ol></div>')
 
 
 def _precomputed_block(rows: Sequence[Mapping[str, Any]], explained: Mapping[str, str] | None = None,

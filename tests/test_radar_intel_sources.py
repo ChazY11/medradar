@@ -13995,6 +13995,35 @@ def test_the_rule_review_cannot_survive_a_false_claim_about_the_code(tmp_path):
     assert any("没有被评审" in item["why"] for item in gap["findings"]), gap["findings"]
 
 
+def test_the_three_preparations_are_summarised_in_one_place():
+    """Round 136, audit-31 preparation. Rounds 133-135 produced a corrections register, a rule sheet and a review of every check - in
+    three files. A reader had to assemble the story, and the story is the answer to the audit's hardest question."""
+    import re
+
+    from medradar.radar.checklist_review import REVIEWS
+    from medradar.radar.corrections import CORRECTIONS, by_kind
+    from medradar.radar.pages import _honesty_handover_block
+
+    text = " ".join(re.sub(r"<[^>]+>", " ", _honesty_handover_block()).split())
+    # Three sentences, three files, and the numbers in them come from the data rather than being typed into the sentence.
+    assert str(len(CORRECTIONS)) in text
+    counts = by_kind()
+    main = next(iter(counts))
+    assert f"{counts[main]} 条" in text
+    assert "数了一个不是那个东西的东西" in text          # the dominant kind, named in plain words
+    assert "docs/radar/CORRECTIONS.md" in text
+    assert "docs/radar/CHECKLIST.md" in text
+    # Both rules appear as rules, not as a description of rules.
+    assert "用结构选集合，不用文本选" in text
+    assert "每个数都要能说出它的集合与单位" in text
+    # And the review result, including the one textual selection and why it is allowed.
+    assert str(len(REVIEWS)) in text
+    textual = [item for item in REVIEWS if item.selects == "文本"]
+    assert str(len(REVIEWS) - len(textual)) in text
+    if textual:
+        assert textual[0].check in text
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 
