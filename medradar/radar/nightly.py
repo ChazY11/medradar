@@ -177,10 +177,16 @@ def patent_nights(directory: str | os.PathLike[str] | None = None, *, limit: int
             continue
         run = str(row.get("run") or "")
         if run not in runs:
-            runs[run] = {"run": run, "net": 0, "written": 0, "errors": 0, "dry": bool(row.get("dry"))}
+            runs[run] = {"run": run, "net": 0, "written": 0, "errors": 0, "dry": bool(row.get("dry")),
+                         "has_budget": False}
             order.append(run)
         counts = row.get("counts") or {}
         entry = runs[run]
+        # Round 144: "no budget recorded" and "a budget of zero" both ended up as requests == 0, so a night that recorded nothing was
+        # indistinguishable from one that recorded a deliberate zero. The page needs the difference (it prints 「—」 for the first and
+        # 「0」 for the second), and so does the check - so the flag is set in the one place both read.
+        if isinstance(counts, dict) and "requests" in counts:
+            entry["has_budget"] = True
         entry["net"] += int(counts.get("net") or 0)
         # Round 97: requests are the unit of the night, so net-per-request is the rate that can be trusted.
         entry["requests"] = int(entry.get("requests") or 0) + int(counts.get("requests") or 0)

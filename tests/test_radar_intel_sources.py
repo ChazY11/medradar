@@ -14304,6 +14304,53 @@ def test_the_night_says_what_it_planned_against_what_it_spent():
     assert "净增" in gained and "7" in gained
 
 
+def test_the_check_and_the_page_share_one_ledger_parser(tmp_path):
+    """Round 144. `budget_rows` and `_patent_nights_block` both read `nightly.jsonl`, each with its own parsing - so renaming a field
+    would turn one red and leave the other green, and the reader only ever sees the page."""
+    import json
+    from pathlib import Path as _P
+
+    from medradar.radar.nightly import patent_nights
+    from medradar.radar.pages import _patent_nights_block
+    from tools.budget_rows import audit
+
+    radar = tmp_path / "radar"
+    radar.mkdir()
+    ledger = radar / "nightly.jsonl"
+    ledger.write_text("\n".join(json.dumps(row) for row in [
+        {"run": "2026-12-02T04:20:00+00:00", "step": "patents:1", "ok": True, "counts": {"net": 3}},
+        {"run": "2026-12-02T04:20:00+00:00", "step": "patents_budget", "ok": True,
+         "counts": {"requests": 26, "blocked": 4}},
+    ]) + "\n", encoding="utf-8")
+
+    model = patent_nights(radar, limit=10)
+    night = model["nights"][0]
+    # The flag that distinguishes "recorded zero" from "recorded nothing" lives in the shared parser.
+    assert night["has_budget"] is True
+    assert (night["requests"], night["blocked"]) == (26, 4)
+
+    # The check reads that same model: a night with a budget row passes.
+    report = audit(str(ledger))
+    assert report["verdict"] == "ok", report["findings"]
+    assert report["structured_nights"] == 1
+    assert report["rows"][0]["structured"] == (26, 4)
+
+    # The page reads the same model too, so both show the same two numbers.
+    page = " ".join(__import__("re").sub(r"<[^>]+>", " ", _patent_nights_block(model["nights"])).split())
+    assert "26" in page and "4" in page
+
+    # And a night WITHOUT the row is flagged by the check while the page prints 「—」 - the same absence, described once each.
+    ledger.write_text(json.dumps({"run": "2026-12-03T04:20:00+00:00", "step": "patents:1", "ok": True,
+                                  "counts": {"net": 0}}) + "\n", encoding="utf-8")
+    after = audit(str(ledger))
+    assert after["verdict"] == "findings"
+    bare = patent_nights(radar, limit=10)["nights"][0]
+    assert bare["has_budget"] is False
+    bare_page = " ".join(__import__("re").sub(r"<[^>]+>", " ",
+                                              _patent_nights_block([bare])).split())
+    assert "—" in bare_page
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 

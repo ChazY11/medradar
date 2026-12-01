@@ -36,54 +36,37 @@ NOTE_PATTERN = re.compile(r"请求\s+(\d+)\s*·\s*被挡\s*(\d+)")
 
 
 def audit(path: str | Path = DEFAULT) -> dict[str, object]:
+    """Read the ledger through the **page's own parser**, not a second one.
+
+    Round 144. This check and `_patent_nights_block` both read the same file, each with its own parsing - so renaming a field would turn
+    one red and leave the other green, and the reader only ever sees the page. `nightly.patent_nights()` now reports `has_budget` per
+    night (set in the one place counts are read), and this uses that: the check and the page fail together or not at all.
+    """
     source = Path(path)
     if not source.is_file():
         return {"verdict": "unknown", "reason": f"读不到 {source}", "findings": [], "rows": []}
+    if str(ROOT) not in sys.path:
+        sys.path.insert(0, str(ROOT))
+    from medradar.radar.nightly import patent_nights
 
-    runs: dict[str, dict[str, object]] = {}
-    for line in source.read_text(encoding="utf-8", errors="replace").splitlines():
-        line = line.strip()
-        if not line:
-            continue
-        try:
-            row = json.loads(line)
-        except ValueError:
-            continue
-        if not isinstance(row, dict):
-            continue
-        run = str(row.get("run") or "")
-        step = str(row.get("step") or "")
-        entry = runs.setdefault(run, {"run": run, "patent": False, "budget_row": False,
-                                      "note_counts": None, "structured": None})
-        if step.startswith("patents:") or step == "patents_budget":
-            entry["patent"] = True
-        if step == "patents_budget":
-            entry["budget_row"] = True
-            counts = row.get("counts") or {}
-            # The page reads `counts` (medradar/radar/nightly.py), so this does too; the note form is accepted for rows written by
-            # the first version of this fix, which was shipped for a few minutes before the shape was corrected.
-            if isinstance(counts, dict) and "requests" in counts:
-                entry["structured"] = (int(counts.get("requests") or 0), int(counts.get("blocked") or 0))
-            else:
-                note = str(row.get("note") or "")
-                match = re.search(r"requests=(\d+)\s+blocked=(\d+)", note)
-                if match:
-                    entry["structured"] = (int(match.group(1)), int(match.group(2)))
-        elif step.startswith("patents:"):
-            note = str(row.get("note") or row.get("detail") or "")
-            match = NOTE_PATTERN.search(note)
-            if match:
-                entry["note_counts"] = (int(match.group(1)), int(match.group(2)))
+    try:
+        model = patent_nights(source.parent, limit=10_000)
+    except Exception as error:  # noqa: BLE001
+        return {"verdict": "unknown", "reason": f"装载器读不了（{type(error).__name__}）", "findings": [], "rows": []}
+    if not model.get("available"):
+        return {"verdict": "unknown", "reason": str(model.get("reason") or "账本读不出内容"),
+                "findings": [], "rows": []}
 
     findings: list[dict[str, str]] = []
     debt: list[dict[str, str]] = []
     rows: list[dict[str, object]] = []
-    patent_runs = [entry for entry in runs.values() if entry["patent"]]
+    patent_runs = [night for night in model["nights"]]
     for entry in patent_runs:
-        has = bool(entry["budget_row"]) or bool(entry["note_counts"])
-        run_id = str(entry["run"])
-        rows.append({"run": run_id, "structured": entry["structured"],
-                     "note_counts": entry["note_counts"], "has_budget": has,
+        run_id = str(entry.get("run") or "")
+        has = bool(entry.get("has_budget"))
+        rows.append({"run": run_id,
+                     "structured": (entry.get("requests"), entry.get("blocked")) if has else None,
+                     "note_counts": None, "has_budget": has,
                      "before_fix": run_id[:10] < FIX_AT})
         if has:
             continue
@@ -92,7 +75,7 @@ def audit(path: str | Path = DEFAULT) -> dict[str, object]:
         (debt if run_id[:10] < FIX_AT else findings).append(item)
     return {"verdict": "findings" if findings else "ok", "reason": "", "findings": findings,
             "debt": debt, "rows": rows, "patent_nights": len(patent_runs),
-            "structured_nights": sum(1 for row in rows if row["structured"])}
+            "structured_nights": sum(1 for row in rows if row["has_budget"])}
 
 
 def main(argv: list[str] | None = None) -> int:
