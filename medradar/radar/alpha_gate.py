@@ -57,7 +57,9 @@ PUBLIC_PAGES = frozenset({"/", "/device", "/device/", "/map", "/map/",
                           "/sources", "/sources/",
                           # The list of papers we know and cannot read; reachable from /sources.
                           "/preprints", "/preprints/",
-                          "/radar", "/radar/", "/radar/live", "/radar/live/", "/radar/technology-map",
+                          # Round 81: "/radar/live" was listed here and had no route - a dead pointer in the page and a
+                          # dead entry in the gate. Removed from both; the page now says there is no second view.
+                          "/radar", "/radar/", "/radar/technology-map",
                           "/radar/technology-map/"})
 #: Exact non-page paths that the app itself needs.
 PUBLIC_EXACT = frozenset({"/favicon.svg", "/api/meta"})

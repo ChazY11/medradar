@@ -61,6 +61,10 @@ CHECKS: tuple[tuple[str, list[str], str, bool], ...] = (
                           "--auth-file", "/etc/medradar/export-audit.cred", "--kinds", "trials",
                           "--population", "膝关节", "关节部件", "--entities"],
      "页面上的方向条数与导出文件的行数不一致——同一个标签下两个人群", False),
+    # Round 81: every link must name parameters its route accepts. `/trials?q=` was dropped in silence for two rounds
+    # because nothing checked; a planted bad parameter makes this red (verified).
+    ("link audit", [str(ROOT / "tools" / "link_audit.py")],
+     "有链接的参数名路由不接受——点了也不会被过滤", False),
     # Round 76: after a deploy the expensive pages must already be warm. Measured on the 2-vCPU box: /ops 3.98 s cold,
     # 2 ms warm with a session cookie - and the cold cost is paid by `warm_pages.py` at deploy time, when nobody waits.
     # 2.5 s is the budget; a page over it means the warm-up did not run or the box is under load.

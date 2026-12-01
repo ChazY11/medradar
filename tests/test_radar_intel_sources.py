@@ -11652,6 +11652,41 @@ def test_every_trial_action_link_filters_the_list_it_points_at():
     assert href.startswith("/trials?q="), href
 
 
+def test_every_link_names_parameters_its_route_accepts():
+    """Round 81, audit 27's first question. `/trials?q=` was dropped in silence because the route had no `q`; that is one
+    instance of a class, and a machine can check the class. This is the checker's own regression test: it must find a
+    planted bad parameter, and it must not flag the two things that fooled it on the first run."""
+    import json
+    import subprocess
+    import sys
+    from pathlib import Path as _Path
+
+    from tools.link_audit import _strip_query, audit, routes
+
+    # A route accepts what its signature says, including a union-typed `list[str] | None = Query(None)`.
+    parsed = routes('@router.get("/x")\ndef x_view(q: list[str] | None = Query(None), mode: str = Query("")) -> Any:\n')
+    assert parsed["/x"]["params"] == {"q", "mode"}, parsed
+
+    # `&amp;` is markup, not a parameter separator: it produced four false findings before this was fixed.
+    assert _strip_query("/download?kind=t&amp;dir=knee&amp;format=md")[1] == ["kind", "dir", "format"]
+    # A placeholder is a value, never a parameter name.
+    assert _strip_query("/trials?q={where}")[1] == ["q"]
+
+    report = audit()
+    assert report["verdict"] in ("ok", "findings")
+    assert report["routes"] > 30 and report["checked"] > 100, report     # not a vacuous pass
+    planted = [f for f in report["findings"] if f["kind"] == "unknown-param"]
+    assert not planted, [f"{f['module']}:{f['line']} {f['detail']}" for f in planted]
+    assert not [f for f in report["findings"] if f["kind"] == "no-route"], report["findings"]
+
+    # Exit codes: 0 = checked and clean, 1 = findings, 3 = nothing could be checked.
+    done = subprocess.run([sys.executable, str(_Path(__file__).resolve().parents[1] / "tools" / "link_audit.py"),
+                           "--json"], capture_output=True, text=True, timeout=120)
+    assert done.returncode == 0, done.stdout[-400:]
+    payload = json.loads(done.stdout)
+    assert payload["checked"] > 100
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 

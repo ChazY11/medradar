@@ -5469,8 +5469,8 @@ def radar_page(*, feed: Mapping[str, Any], stats: Mapping[str, Any],
 
     body = f"""
 <h1>实时雷达</h1>
-<p class="lede">各追踪源最近观测到的变化。下面的表由服务端直出，不需要 JavaScript；
-交互式视图在 <a href="/radar/live">/radar/live</a>。</p>
+<p class="lede">各追踪源最近观测到的变化。下面的表由服务端直出，不需要 JavaScript——
+没有第二个"交互式视图"：这个站只读，这一页就是全部。</p>
 <div class="grid">
   <div class="stat"><b>{n(stats.get("observations"))}</b><span>观测总数</span></div>
   <div class="stat"><b>{n(stats.get("changes"))}</b><span>变化记录</span></div>
