@@ -1764,6 +1764,22 @@ def _patent_lane_block(lane: Mapping[str, Any]) -> str:
     attempted, failed = int(lane.get("attempted") or 0), int(lane.get("failed") or 0)
     when = str(lane.get("attempted_at") or "")[:16]
 
+    # Round 89: machine-readable counts, so a checker can re-derive each of the three populations with its own SQL and
+    # compare. Three numbers about one lane, printed next to each other, are exactly where a page drifts from its data.
+    marks = [f'<meta name="medradar-count" content="{n(rows)}" data-kind="patent-rows">']
+    if applicant_rows is not None:
+        marks.append(f'<meta name="medradar-count" content="{n(applicant_rows)}" data-kind="patent-applicant">')
+    if matched_rows is not None:
+        marks.append(f'<meta name="medradar-count" content="{n(matched_rows)}" data-kind="patent-query-matched">')
+    if organizations is not None:
+        # 197 is *all* organizations in the table; 179 is the applicant-only subset. The page prints both (and their
+        # difference, which is the organization count of the search-hit batch), so both carry a marker with a name that
+        # says which is which - round 89's first audit run compared the applicant SQL against the all-organizations label
+        # and reported a mismatch that was in the checker, not the page.
+        marks.append(f'<meta name="medradar-count" content="{n(organizations)}" data-kind="patent-organizations-all">')
+    if attributed is not None:
+        marks.append(f'<meta name="medradar-count" content="{n(attributed)}" data-kind="patent-organizations">')
+
     counts = f"{n(rows)} 件专利"
     if applicant_rows is not None:
         counts += f" · <b>{n(applicant_rows)} 条申请人记录</b>"
@@ -1906,7 +1922,7 @@ def _patent_lane_block(lane: Mapping[str, Any]) -> str:
                 "PatentsView 的域名仍在这里解析不出来；EPO OPS 可解析、有免费档，仍缺 OAuth key——"
                 "它才是长期可持续的源。八个候选源逐个实测的结果记在 docs/radar/PATENT_SOURCES.md，"
                 "工具是 <code>tools/patent_sources.py</code>——换一台机器跑一遍就知道结论变没变。")
-    return (ask + '<p class="small muted">' + " ".join(bits) + "</p>"
+    return ''.join(marks) + (ask + '<p class="small muted">' + " ".join(bits) + "</p>"
             + _patent_routes_note(lane))
 
 

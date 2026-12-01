@@ -61,6 +61,10 @@ CHECKS: tuple[tuple[str, list[str], str, bool], ...] = (
                           "--auth-file", "/etc/medradar/export-audit.cred", "--kinds", "trials",
                           "--population", "膝关节", "关节部件", "--entities"],
      "页面上的方向条数与导出文件的行数不一致——同一个标签下两个人群", False),
+    # Round 89: every patent number on the coverage page must be reproducible from the database. Three populations printed
+    # side by side is where a page drifts from its data, and only an independent derivation catches it.
+    ("patent numbers", [str(ROOT / "tools" / "patent_audit.py")],
+     "页面上的专利数字与库不一致——两个数并排的地方最容易漂移", True),
     # Round 86: the external measurement of our entry must still be fresh. Checked on the box as a **record**, not a probe:
     # a server probing its own public IP reaches the loopback path and reports success whether or not the firewall is open.
     ("entry probe", [str(ROOT / "tools" / "entry_probe_check.py")],

@@ -11976,6 +11976,64 @@ def test_the_patent_gap_is_converted_to_nights_and_the_two_numbers_agree():
     assert "速度上限" in text
 
 
+def test_each_patent_number_on_the_page_is_reproducible_from_the_database(tmp_path):
+    """Round 89, clause (1). Three populations printed next to each other - patents, applicant records, search hits - is
+    exactly where a page drifts from its data. The page now carries a marker per population and this re-derives each one."""
+    import re
+    import sqlite3
+    from pathlib import Path as _Path
+
+    from tools.patent_audit import QUERIES, audit, page_marks
+
+    marks = page_marks(
+        '<meta name="medradar-count" content="473" data-kind="patent-rows">'
+        '<meta name="medradar-count" content="533" data-kind="patent-applicant">')
+    assert marks == {"patent-rows": 473, "patent-applicant": 533}
+    # All four populations the page prints have a query of their own; the search-hit orgs number is their difference and
+    # therefore not queried separately.
+    assert set(QUERIES) == {"patent-rows", "patent-applicant", "patent-query-matched",
+                            "patent-organizations", "patent-organizations-all"}
+
+    db = tmp_path / "reference.db"
+    conn = sqlite3.connect(db)
+    conn.executescript("""
+    CREATE TABLE bulk_patent (patent_id TEXT PRIMARY KEY);
+    CREATE TABLE bulk_patent_assignee (patent_id TEXT, organization TEXT, organization_norm TEXT, assignee_type TEXT);
+    """)
+    conn.executemany("INSERT INTO bulk_patent VALUES (?)", [("P1",), ("P2",)])
+    conn.executemany("INSERT INTO bulk_patent_assignee VALUES (?,?,?,?)", [
+        ("P1", "Acme Inc", "ACME", "applicant"),
+        ("P2", "Acme Inc", "ACME", "applicant"),
+        ("P2", "Other Co", "OTHER", "query_matched"),
+    ])
+    conn.commit()
+    conn.close()
+
+    html_ok = "".join(
+        f'<meta name="medradar-count" content="{value}" data-kind="{kind}">'
+        for kind, value in (("patent-rows", 2), ("patent-applicant", 2), ("patent-query-matched", 1),
+                            ("patent-organizations", 1), ("patent-organizations-all", 2)))
+    report = audit(html_ok, str(db))
+    assert report["verdict"] == "ok", report
+
+    # A page that says 5 where the database says 2 is a finding, and says both numbers.
+    html_bad = html_ok.replace('content="2" data-kind="patent-applicant"', 'content="5" data-kind="patent-applicant"')
+    bad = audit(html_bad, str(db))
+    assert bad["verdict"] == "findings"
+    assert bad["findings"][0]["page"] == 5 and bad["findings"][0]["database"] == 2
+
+    # A page with no markers is "cannot say", not "fine".
+    empty = audit("<html><body>no markers</body></html>", str(db))
+    assert empty["verdict"] == "unknown" and empty["checked"] == 0
+
+    # The page emits every marker it audits.
+    pages = (_Path(__file__).resolve().parents[1] / "medradar" / "radar" / "pages.py").read_text(encoding="utf-8")
+    for kind in QUERIES:
+        assert f'data-kind="{kind}"' in pages, kind
+    check = (_Path(__file__).resolve().parents[1] / "tools" / "selfcheck.py").read_text(encoding="utf-8")
+    assert '"patent numbers"' in check
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 
