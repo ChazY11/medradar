@@ -3184,6 +3184,7 @@ def _bodyless_page(payload: Mapping[str, Any], *, all_rows: Sequence[Mapping[str
         abstracts = {}
     cells = []
     downgraded = 0
+    source_counts: dict[str, int] = {}
     # Round 78: the route slices the rows to `limit` before rendering, so counting inside this loop produced 「其中 24 条已经
     # 降级为摘要」 - a statistic about the 50 rows on screen, presented as one about all 291 (the page's own total). Count
     # over the full scan; the rows below are still the slice.
@@ -3195,6 +3196,10 @@ def _bodyless_page(payload: Mapping[str, Any], *, all_rows: Sequence[Mapping[str
                                      doi=str(item.get("doi") or ""))
         if entry_full:
             downgraded += 1
+            # Round 107: which source the abstract came from. 「173 条已降级」 hides that some came from the preprint
+            # server and some from a fallback index - different provenance, different odds the text is complete.
+            _src = str(entry_full.get("source") or "unknown")
+            source_counts[_src] = source_counts.get(_src, 0) + 1
             continue
         marker = absent_lookup(abstracts, identifier=str(item.get("identifier") or ""),
                                doi=str(item.get("doi") or "")) or {}
@@ -3264,6 +3269,10 @@ def _bodyless_page(payload: Mapping[str, Any], *, all_rows: Sequence[Mapping[str
                       + (f'；其中 {n(rechecked)} 条在 {esc(rechecked_at)} 复核过，仍未取到' if rechecked else '')
                       + '）'
                       + (f'；{n(unseen)} 条还没有查过。' if unseen else '。')
+                      # Round 107: which source supplied each abstract. Two records can both be "downgraded" and still be
+                      # different: one from the preprint server itself, one from a fallback index that may carry less text.
+                      + (f'<br>摘要来源：{esc("、".join(f"{k} {n(v)}" for k, v in sorted(source_counts.items(), key=lambda kv: -kv[1])))}'
+                         if source_counts else '')
                       + '</p>')
     head = (f'<p class="muted small">语料一共收录了 {n(total)} 条「知道它存在、但拿不到正文」的记录'
             f'（{breakdown}）。'

@@ -12820,6 +12820,37 @@ def test_the_other_source_is_actually_tried_and_a_failure_is_not_an_absence(monk
     assert again and again["source"] == "europepmc-doi", again
 
 
+def test_each_downgraded_abstract_says_which_source_it_came_from():
+    """Round 107, clause (2). 「173 条已降级」 treats a preprint-server abstract and a fallback-index abstract as the same fact.
+    They are different provenance, and after round 106 there is a third source (Europe PMC by DOI) to tell apart."""
+    import re
+
+    from medradar.radar.export import _source_counts
+
+    rows = [
+        {"abstract": "text", "abstract_source": "biorxiv"},
+        {"abstract": "text", "abstract_source": "biorxiv"},
+        {"abstract": "text", "abstract_source": "medrxiv"},
+        {"abstract": "text", "abstract_source": "europepmc-doi"},
+        {"abstract": "text", "abstract_source": ""},          # an abstract with no named source is "unknown", not dropped
+        {"abstract": "", "abstract_source": "biorxiv"},        # no abstract: not counted at all
+    ]
+    counts = _source_counts(rows)
+    assert counts == {"biorxiv": 2, "medrxiv": 1, "europepmc-doi": 1, "unknown": 1}, counts
+    # Sorted by count, so the dominant source is the first thing read.
+    assert list(counts)[0] == "biorxiv"
+
+    from pathlib import Path as _P
+
+    pages = (_P(__file__).resolve().parents[1] / "medradar" / "radar" / "pages.py").read_text(encoding="utf-8")
+    # The page counts per source while it counts the downgrades - one loop, so the two numbers cannot disagree.
+    assert "source_counts[_src]" in pages
+    assert "摘要来源：" in pages
+    # And the export carries the same breakdown.
+    export = (_P(__file__).resolve().parents[1] / "medradar" / "radar" / "export.py").read_text(encoding="utf-8")
+    assert "by_source=_source_counts(" in export
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 

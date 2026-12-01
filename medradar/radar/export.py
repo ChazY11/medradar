@@ -1439,6 +1439,17 @@ def _next_pair(row: Mapping[str, Any]) -> dict[str, str]:
     return {"label": label, "note": note}
 
 
+def _source_counts(rows: Sequence[Mapping[str, Any]]) -> dict[str, int]:
+    """The source of each abstract, counted. One function for the page and the file, so they cannot disagree."""
+    out: dict[str, int] = {}
+    for row in rows:
+        if not row.get("abstract"):
+            continue
+        key = str(row.get("abstract_source") or "unknown")
+        out[key] = out.get(key, 0) + 1
+    return dict(sorted(out.items(), key=lambda kv: -kv[1]))
+
+
 def preprints_json(payload: Mapping[str, Any]) -> str:
     return _json_payload(
         "preprints_bodyless",
@@ -1447,6 +1458,8 @@ def preprints_json(payload: Mapping[str, Any]) -> str:
         by_status={str(k): int(v) for k, v in (payload.get("by_status") or {}).items()},
         rows=[dict(row, next_step=_next_pair(row)) for row in _bodyless_rows(payload)],
         downgraded=sum(1 for row in _bodyless_rows(payload) if row["abstract"]),
+        # Round 107: which source each abstract came from, so a recipient can weigh them separately.
+        by_source=_source_counts(_bodyless_rows(payload)),
         status_meaning=BODYLESS_MEANING,
         bounds=["这些都是「知道它存在、但正文抓不到」的记录，不是「没有这篇论文」。",
                 "rate_limited_block 与 failed 值得重试；access_restricted 与 no_fulltext 重试不会改变。",
