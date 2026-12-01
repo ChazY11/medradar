@@ -21,6 +21,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 DEFAULT_DB = "/srv/medradar/reference_slim.db"
+DEFAULT_RADAR = "/srv/medradar/data/radar"
 
 
 @dataclass(frozen=True)
@@ -54,10 +55,51 @@ TRACES: tuple[Trace, ...] = (
           "抓取尝试的记账条数",
           "SELECT count(*) FROM patent_fetch_attempt",
           "次"),
+    # Round 154: the clause panel (round 145) and the health table (round 153) added two more summary surfaces. Three summaries that
+    # cannot be compared are three chances to disagree, so the panel's numbers join this table. These two come from the corpus files,
+    # through the **same** counting function the page uses.
+    Trace("papers-downgraded",
+          "{value} 条已经",
+          "已降级为摘要的论文数（含声明）",
+          "corpus:downgraded",
+          "条"),
+    Trace("papers-notices",
+          "其中 {value} 条其实是撤稿或撤版声明",
+          "降级里其实是撤稿/撤版声明的那几条",
+          "corpus:notices",
+          "条"),
 )
 
 
-def _query(db: str, sql: str) -> int | None:
+def _corpus_value(name: str, radar: str) -> int | None:
+    """Read the corpus counts through the page's own function, so a summary and its evidence cannot diverge."""
+    try:
+        import sys
+        from pathlib import Path as _P
+
+        root = _P(__file__).resolve().parents[1]
+        if str(root) not in sys.path:
+            sys.path.insert(0, str(root))
+        from medradar.radar.pages import _bodyless_summary_counts
+
+        counts = _bodyless_summary_counts()
+        if not counts:
+            # The page's helper resolves the default radar directory itself; fall back to the explicit one for a non-default root.
+            import json
+
+            bodyless = json.loads((_P(radar) / "bodyless.json").read_text(encoding="utf-8"))
+            abstracts = json.loads((_P(radar) / "paper_abstracts.json").read_text(encoding="utf-8"))
+            from medradar.radar.pages import _bodyless_totals
+
+            counts = _bodyless_totals(bodyless, abstracts)
+        return int(counts.get(name) or 0)
+    except Exception:  # noqa: BLE001
+        return None
+
+
+def _query(db: str, sql: str, *, radar: str = "") -> int | None:
+    if sql.startswith("corpus:"):
+        return _corpus_value(sql.split(":", 1)[1], radar)
     try:
         conn = sqlite3.connect(f"file:{db}?mode=ro", uri=True)
     except sqlite3.Error:
@@ -71,13 +113,14 @@ def _query(db: str, sql: str) -> int | None:
         conn.close()
 
 
-def audit(db: str = DEFAULT_DB, *, html: str | None = None) -> dict[str, object]:
+def audit(db: str = DEFAULT_DB, *, html: str | None = None, radar: str = "") -> dict[str, object]:
+    radar = radar or DEFAULT_RADAR
     if not Path(db).is_file():
         return {"verdict": "unknown", "reason": f"读不到 {db}", "findings": [], "rows": []}
     findings: list[dict[str, str]] = []
     rows: list[dict[str, object]] = []
     for trace in TRACES:
-        value = _query(db, trace.source)
+        value = _query(db, trace.source, radar=radar)
         if value is None:
             findings.append({"label": trace.label, "why": f"算不出来：{trace.source}"})
             continue
@@ -102,12 +145,17 @@ def audit(db: str = DEFAULT_DB, *, html: str | None = None) -> dict[str, object]
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--db", default=DEFAULT_DB)
-    parser.add_argument("--html", help="a saved page, to compare the printed numbers with the recomputation")
+    parser.add_argument("--radar", default=DEFAULT_RADAR, help="radar data directory, for the corpus-sourced traces")
+    parser.add_argument("--html", nargs="+",
+                        help="saved pages to compare against; fragments are looked for across all of them, because the numbers "
+                             "live on different pages (/sources, /preprints)")
     parser.add_argument("--json", action="store_true")
     args = parser.parse_args(argv)
 
-    html = Path(args.html).read_text(encoding="utf-8", errors="replace") if args.html else None
-    report = audit(args.db, html=html)
+    html = None
+    if args.html:
+        html = "\n".join(Path(item).read_text(encoding="utf-8", errors="replace") for item in args.html)
+    report = audit(args.db, html=html, radar=args.radar)
 
     if args.json:
         import json

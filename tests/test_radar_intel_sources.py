@@ -14038,7 +14038,8 @@ def test_every_number_a_reader_acts_on_has_a_named_source(tmp_path):
     # Every trace names a unit and a source; a number without a unit is the mistake this project keeps finding.
     for trace in TRACES:
         assert trace.unit, trace.label
-        assert "SELECT" in trace.source, trace.label
+        # Two source kinds since round 154: SQL against the reference store, or a corpus count through the page's own function.
+        assert "SELECT" in trace.source or trace.source.startswith("corpus:"), trace.label
         assert "{value}" in trace.fragment, trace.label
 
     db = tmp_path / "ref.db"
