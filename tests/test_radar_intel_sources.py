@@ -14697,6 +14697,30 @@ def test_a_failing_system_does_not_open_with_its_last_green_run(tmp_path):
     assert pages._last_green_block(str(tmp_path / "absent")) == ""
 
 
+def test_the_ledger_canary_survives_a_broken_log_tool():
+    """Round 155. Measured on the box: the 2026-12-01 04:20 timer run wrote **no ledger rows at all** - not even `_start` - while its
+    journal shows the steps running. Every ledger caller hides the failure with `2>/dev/null || true`, so a night can vanish silently."""
+    import re
+    from pathlib import Path as _P
+
+    script = (_P(__file__).resolve().parents[1] / "deploy" / "preprint_nightly.sh").read_text(encoding="utf-8")
+
+    # A canary runs before anything that needs the tool, and it writes somewhere that needs only `echo`.
+    assert "log_writer_ok" in script
+    assert "nightly_fallback.log" in script
+    canary = script.index("if ! log_writer_ok; then")
+    start_line = script.index("RUN=$(MEDRADAR_RADAR_DIR=")
+    assert canary < start_line, "the canary must run before the start row is attempted"
+
+    # A failed `mark` now leaves one line behind instead of nothing.
+    assert "mark failed:" in script
+    assert re.search(r"\|\| \{\n\s+# Silent failure", script)
+
+    # And the still-working path is unchanged: the ordinary mark still passes the dry flag and a real status.
+    assert 'markn "preprints" "$(st "$ST")"' in script
+    assert script.count("$DRY_FLAG 2>/dev/null") >= 3
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 

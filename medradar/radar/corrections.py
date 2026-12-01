@@ -74,6 +74,11 @@ CORRECTIONS: tuple[Correction, ...] = (
                "counted-the-wrong-thing",
                "声明子句被插进了「源方没有」的括号里，读起来像 118 条里有 9 条是声明。",
                "子句移回降级句之后"),
+    Correction(155, "（2026-12-01 04:20 那一夜）账本里什么都没有",
+               "failed-request-as-absence",
+               "那一夜的定时运行跑了 20 分钟并在第 116 行崩掉（journal 有记录），而账本连 _start 都没写——"
+               "因为每个记账调用都带 2>/dev/null || true，写不进去等于不存在。",
+               "脚本开头加 canary：记账工具不可达就写 nightly_fallback.log；mark 失败也留一行"),
     Correction(132, "（每条自检记录）最近一次全绿",
                "stale-constant",
                "记录里找 DEPLOYED_SHA 找错了目录，自第 88 轮起每条都没有版本戳记，所以「全绿」从来没有对应到某一版。",

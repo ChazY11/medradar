@@ -46,8 +46,26 @@ trap 'exit 143' INT TERM
 # MEDRADAR_NIGHTLY_DRY=1 marks the run as a rehearsal, so the page cannot present it as the night's work.
 DRY_FLAG=""
 [ "${MEDRADAR_NIGHTLY_DRY:-}" = "1" ] && DRY_FLAG="--dry"
+# Round 155: the ledger writer can fail, and every caller hides it with `2>/dev/null || true`. Measured 2026-12-01: the 04:20 timer
+# run wrote **no rows at all** - not even `_start` - while its journal output shows steps running. The likeliest cause is the log tool
+# becoming unreachable from the running copy (a release directory that had moved), and nothing anywhere said so. This canary writes one
+# line to a file that needs nothing but `echo` if the tool cannot be reached.
+FALLBACK=/srv/medradar/data/radar/nightly_fallback.log
+log_writer_ok() {
+  MEDRADAR_RADAR_DIR=${MEDRADAR_RADAR_DIR:-/srv/medradar/data/radar} "$PY" "$LOG" --help >/dev/null 2>&1
+}
+if ! log_writer_ok; then
+  echo "[$(date -Is)] ledger writer unreachable: $PY $LOG" >> "$FALLBACK" 2>/dev/null || true
+  echo "ledger writer unreachable: $PY $LOG" >&2
+fi
 RUN=$(MEDRADAR_RADAR_DIR=${MEDRADAR_RADAR_DIR:-/srv/medradar/data/radar} "$PY" "$LOG" start $DRY_FLAG 2>/dev/null || date -Is)
-mark() { MEDRADAR_RADAR_DIR=${MEDRADAR_RADAR_DIR:-/srv/medradar/data/radar} "$PY" "$LOG" mark "$1" "$2" "$RUN" "$3" $DRY_FLAG 2>/dev/null || true; }
+mark() {
+  MEDRADAR_RADAR_DIR=${MEDRADAR_RADAR_DIR:-/srv/medradar/data/radar} "$PY" "$LOG" mark "$1" "$2" "$RUN" "$3" $DRY_FLAG 2>/dev/null || {
+    # Silent failure is what round 155 found; say it once, in a place that survives a broken log tool.
+    echo "[$(date -Is)] mark failed: $1 $2 run=$RUN" >> "$FALLBACK" 2>/dev/null || true
+    return 0
+  }
+}
 # markn STEP STATUS NOTE COUNTS — the same line, plus machine-readable numbers, so /ops can show a delta instead of a tick.
 # A step that reports ok for six nights while storing nothing is indistinguishable from a healthy one on a tick-only ledger.
 markn() { MEDRADAR_RADAR_DIR=${MEDRADAR_RADAR_DIR:-/srv/medradar/data/radar} "$PY" "$LOG" mark "$1" "$2" "$RUN" "$3" --count "$4" $DRY_FLAG 2>/dev/null || true; }
