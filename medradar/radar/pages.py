@@ -2684,8 +2684,34 @@ def _clause_progress(lane: Mapping[str, Any], bodyless: Mapping[str, Any]) -> st
         '<td class="num">中继</td><td class="num">未达成</td>'
         '<td class="small">缺一次控制台放行（TCP 80 + 443）；逐条实测与命令在 '
         '<a href="/ops">运维状态</a></td></tr>')
+    # Round 146: what the measured rate says about the first clause. A percentage on its own invites "and how long is that?" - the
+    # honest answer is a per-night figure from the ledger, and when every recorded night gained nothing the honest answer is that no
+    # estimate exists yet, not an optimistic extrapolation from a rate that has never been observed.
+    pace = ""
+    try:
+        from .nightly import patent_nights as _nights
+
+        ledger = _nights(None)
+        real = int(ledger.get("real_nights") or 0)
+        gaining = int(ledger.get("with_gain") or 0)
+        per_night = ledger.get("average_of_gaining")
+        step = max(1, int(round((have_records + need_records) * 0.01)))   # records per percentage point
+        if not real:
+            pace = '实测速率：还没有带预算的夜晚，给不出「涨一个百分点要多久」。'
+        elif not gaining or not per_night:
+            pace = (f'实测速率：{n(real)} 夜运行、<b>0 夜有净增</b>——当前速率是 0，'
+                    f'涨 1 个百分点（约 {n(step)} 条）没有可用的时间估计；'
+                    '要先让源把窗口打开，再谈速率。')
+        else:
+            nights = int(round(step / float(per_night))) + 1
+            pace = (f'实测速率：{n(gaining)} 夜有净增，平均每夜 {per_night:.1f} 条——'
+                    f'按这个速率涨 1 个百分点（约 {n(step)} 条）要 {n(nights)} 夜。')
+    except Exception:  # noqa: BLE001 - the panel renders without the ledger
+        pace = ""
+    payload = f'<p class="small">{pace}</p>' if pace else ""
     return ('<h2 id="clauses">三条条款，现在到哪了</h2>'
-            '<p class="muted small">这个项目承诺补齐三个短板。下面一行一个，右边写着「还差什么」——'
+            + payload
+            + '<p class="muted small">这个项目承诺补齐三个短板。下面一行一个，右边写着「还差什么」——'
             '不是百分比，是具体缺的那件事。</p>'
             '<div class="card"><table><thead>'
             '<tr><th>条款</th><th>主指标</th><th>次指标</th><th>还差什么</th></tr></thead>'

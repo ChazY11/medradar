@@ -14375,6 +14375,11 @@ def test_the_three_clauses_are_one_panel_with_what_is_missing():
     # Clause 3: not a percentage at all - it names the one action that would close it.
     assert "中继" in text and "未达成" in text
     assert "缺一次控制台放行" in text
+    # Round 146: the percentage is followed by what the ledger says about pace - and with no budgeted night it refuses to estimate
+    # rather than extrapolating from a rate nobody has observed.
+    assert "实测速率" in text
+    assert ("还没有带预算的夜晚" in text) or ("当前速率是 0" in text) or ("要 " in text)
+
     # Every cell points at its evidence.
     assert 'href="#patent-nights"' in _clause_progress(lane, bodyless)
     assert 'href="#patent-queue"' in _clause_progress(lane, bodyless)
