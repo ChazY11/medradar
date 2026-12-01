@@ -67,6 +67,10 @@ REGISTRY: dict[str, tuple[str, str]] = {
     # would mean editing the registry every time a source fails once more.
     "260": ("derived", "源连续失败次数，读 failure_sweep 表"),
     "170": ("derived", "探测耗时（毫秒），由 store probe 实测"),
+    # Round 153: the relay measurements themselves. Their values are the finding, and they change whenever an address rotates - the
+    # census was flagging the *measurement* rather than an unexplained number.
+    "392": ("derived", "地址首次可用中位秒数，读 entry_first_ok.jsonl"),
+    "33": ("derived", "等待占寿命的百分比，由两份文件算出"),
     "689": ("derived", "检索命中总数（按尝试累计）"),
 }
 

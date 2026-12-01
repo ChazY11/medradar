@@ -1816,6 +1816,7 @@ def ops_page(*, data: Mapping[str, Any], build: Mapping[str, Any] | None = None,
 {_patent_nights_block(patent_nights)}
 {_patent_weeks_block(patent_weeks)}
 {_claims_block()}
+{_health_summary_block(patent_nights, patent_weeks)}
 {_last_green_block(radar_dir)}
 {_honesty_handover_block()}
 {_selfcheck_map_block()}
@@ -2796,6 +2797,75 @@ def _bodyless_summary_counts() -> dict[str, Any]:
         return _bodyless_totals(data, abstracts)
     except Exception:  # noqa: BLE001 - the panel renders without the papers cell
         return {}
+
+
+def _health_summary_block(nights: Sequence[Mapping[str, Any]] | None = None,
+                          weeks: Mapping[str, Any] | None = None) -> str:
+    """Seven numbers from the last seven rounds, each with what it means and where it comes from.
+
+    Round 153. Rounds 146-152 each added a measurement: lifetime distribution, first-available wait, the wait as a share of the lifetime,
+    the rotation banner, the weekly table, plan-versus-actual, and the real yield. They live in different sections; nobody reads seven
+    sections to find out whether the system is healthy. Every row names its source, so a disagreement can be traced instead of argued.
+    """
+    rows: list[tuple[str, str, str, str]] = []   # (what, number, meaning, source)
+
+    age = _relay_age(_tunnel_rows())
+    if age.get("available"):
+        rows.append(("地址存活（中位）", f'{float(age.get("median_minutes") or 0):.0f} 分钟',
+                     "二十来分钟就换一次，所以最新地址要先去 /ops 拿", "public_url_history.tsv"))
+
+    stats = _first_ok_stats()
+    if stats.get("median"):
+        rows.append(("地址首次可用（中位）", f'{float(stats["median"]):.0f} 秒',
+                     "换过之后要等这么久才通，期间不是故障", "entry_first_ok.jsonl"))
+
+    if stats.get("median") and age.get("available") and float(age.get("median_minutes") or 0) > 0:
+        share = float(stats["median"]) / 60.0 * 100 / float(age["median_minutes"])
+        rows.append(("等待占寿命", f'{int(round(share))}%',
+                     "这个比例越高，链接的可用时间越短", "同上两份文件"))
+
+    ledger = list(nights or [])
+    streak, since = _zero_streak(ledger)
+    if streak:
+        rows.append(("连续零净增", f"{n(streak)} 夜",
+                     f"自 {since} 起没有带回新的申请人记录", "nightly.jsonl"))
+
+    recorded = [night for night in ledger if night.get("has_budget")]
+    if recorded:
+        last = recorded[-1]
+        rows.append(("最近一夜请求 / 上限", f'{n(int(last.get("requests") or 0))} 次',
+                     f'上限 {n(NIGHTLY_MAX_REQUESTS)} 次；被挡 {n(int(last.get("blocked") or 0))} 次',
+                     "nightly.jsonl（patents_budget 行）"))
+    else:
+        rows.append(("最近一夜请求 / 上限", "—",
+                     f"还没有一夜记下请求数（上限 {n(NIGHTLY_MAX_REQUESTS)} 次）",
+                     "nightly.jsonl"))
+
+    week_rows = list((weeks or {}).get("weeks") or [])
+    if week_rows:
+        latest = week_rows[-1]
+        rows.append((f'{latest.get("week")} 有净增的夜', f'{n(int(latest.get("gaining") or 0))} / '
+                                                       f'{n(int(latest.get("real") or 0))}',
+                     "分母是有记录的真实夜，演练不算", "nightly.jsonl（按 ISO 周分组）"))
+
+    counts = _bodyless_summary_counts()
+    if counts.get("total"):
+        share = int(round(int(counts["downgraded"]) * 100 / int(counts["total"])))
+        rows.append(("论文降级率", f"{share}%",
+                     f'其中 {n(int(counts.get("notices") or 0))} 条其实是撤稿/撤版声明',
+                     "bodyless.json + paper_abstracts.json"))
+
+    if not rows:
+        return ""
+    body = "".join(f'<tr><td>{esc(what)}</td><td class="num">{num}</td>'
+                   f'<td class="small">{esc(meaning)}</td>'
+                   f'<td class="small muted">{esc(source)}</td></tr>'
+                   for what, num, meaning, source in rows)
+    return ('<h2 id="health">七个结论，各一个数，各一个来源</h2>'
+            '<p class="muted small">每一行都能追到文件。若这里的说法与下面的明细不一致，以下面的明细为准——'
+            '两边读的是同一批文件，不一致本身就是缺陷。</p>'
+            '<div class="card"><table><thead><tr><th>看什么</th><th>数</th><th>这意味着什么</th>'
+            f'<th>来源</th></tr></thead><tbody>{body}</tbody></table></div>')
 
 
 def _patent_weeks_block(weeks: Mapping[str, Any] | None = None) -> str:
@@ -4645,21 +4715,37 @@ def _last_green_block(radar_dir: Any = None) -> str:
         unknown = int(last.get("unknown") or 0)
         # The deployed commit, for comparison. A missing stamp is not an error here; it just cannot be compared.
         current = ""
-        try:
-            stamp = _P(root) / "DEPLOYED_SHA"
-            if stamp.is_file():
-                current = stamp.read_text(encoding="utf-8").strip()[:40]
-        except OSError:
-            current = ""
+        # The stamp lives in the radar root, while this file sits four levels deeper inside `releases/<tag>/medradar/radar/`. The first
+        # version looked only at parents[2] (= `releases`) and always came up empty - which the page then reported as 「读不到」, honest
+        # but useless. Search upward, the same way `tools/selfcheck_history.py` does.
+        for parent in list(_P(root).parents)[:6]:
+            candidate = parent / "DEPLOYED_SHA"
+            try:
+                if candidate.is_file():
+                    current = candidate.read_text(encoding="utf-8").strip()[:40]
+                    if current:
+                        break
+            except OSError:
+                continue
         parts = [f'最近一次 <b>0 失败</b>：{esc(when)}（{n(total)} 项检查，{n(unknown)} 项说不了）']
         if sha:
             parts.append(f'当时部署的是 <code>{esc(sha[:7])}</code>')
-            if current and sha and not sha.startswith(current[:7]) and not current.startswith(sha[:7]):
+            if not current:
+                # Round 153: an unreadable stamp used to fall into the "same version" branch and claim something it could not know.
+                parts.append('读不到当前部署戳记，无法比较')
+            elif not sha.startswith(current[:7]) and not current.startswith(sha[:7]):
                 parts.append(f'<b class="warn">现在跑的是 {esc(current[:7])}——这次全绿不覆盖当前版本</b>')
             else:
                 parts.append('就是当前这一版')
         else:
             parts.append('那条记录没有版本戳记，所以对不上现在跑的是哪一版')
+
+        # Round 153: a system that is failing right now must not open with its last green run. Measured on the box: three consecutive
+        # records had failed=1 while this line still read 「最近一次 0 失败」 - true about the past, misleading about the present.
+        latest = entries[-1]
+        if int(latest.get("failed") or 0) > 0:
+            when_bad = str(latest.get("at") or "")[:16].replace("T", " ")
+            parts.insert(0, f'<b class="warn">最近一次运行有 {n(int(latest["failed"]))} 项失败</b>（{esc(when_bad)}）')
         return f'<p class="small muted">{"；".join(parts)}。</p>'
     except Exception:  # noqa: BLE001 - the page renders without it
         return ""

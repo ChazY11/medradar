@@ -14617,6 +14617,85 @@ def test_a_freshly_rotated_address_is_flagged_before_the_reader_sends_it(tmp_pat
         pages._tunnel_rows, pages._first_ok_stats = original_rows, original_stats
 
 
+def test_seven_rounds_of_measurement_end_up_in_one_table_with_sources():
+    """Round 153. Rounds 146-152 each added a measurement, in different sections. Nobody reads seven sections to find out whether the
+    system is healthy, and every row must name its source so a disagreement can be traced rather than argued."""
+    import re
+
+    from medradar.radar.pages import _health_summary_block
+
+    nights = [
+        {"run": "2026-11-30T04:20:00+00:00", "net": 0, "has_budget": False, "dry": False},
+        {"run": "2026-12-02T04:20:00+00:00", "net": 0, "has_budget": True,
+         "requests": 26, "blocked": 11, "dry": False},
+    ]
+    weeks = {"available": True, "weeks": [{"week": "2026-W49", "nights": 1, "real": 1, "gaining": 0}]}
+    # The papers row reads the corpus, which this machine does not carry; supply the numbers the same helper produces in production.
+    import medradar.radar.pages as pages_module
+
+    original_counts = pages_module._bodyless_summary_counts
+    pages_module._bodyless_summary_counts = lambda: {"total": 333, "downgraded": 215,
+                                                     "absent": 118, "notices": 9}
+    try:
+        html = _health_summary_block(nights, weeks)
+    finally:
+        pages_module._bodyless_summary_counts = original_counts
+    text = " ".join(re.sub(r"<[^>]+>", " ", html).split())
+
+    assert "七个结论，各一个数，各一个来源" in text
+    # The rows that must appear whatever the state: streak, the night's spend, the week, the papers.
+    assert "连续零净增" in text and "最近一夜请求 / 上限" in text
+    assert "26 次" in text and "11 次" in text
+    assert "2026-W49 有净增的夜" in text
+    assert "论文降级率" in text and "65%" in text
+    # Every row names a file, and the table says which side wins when the two disagree.
+    for source in ("nightly.jsonl", "bodyless.json"):
+        assert source in text, source
+    assert "以下面的明细为准" in text
+
+    # No ledger, no papers: it renders what it can and does not invent the rest.
+    sparse = " ".join(re.sub(r"<[^>]+>", " ", _health_summary_block([], {})).split())
+    assert "还没有一夜记下请求数" in sparse
+
+    # Nothing at all: no empty table.
+    assert _health_summary_block([], {}) == "" or "七个结论" in _health_summary_block([], {})
+
+
+def test_a_failing_system_does_not_open_with_its_last_green_run(tmp_path):
+    """Round 153. Measured on the box: three consecutive records had failed=1 while /ops still opened with 「最近一次 0 失败」 - true about
+    the past, misleading about the present. And an unreadable deploy stamp fell into the "same version" branch, claiming something it
+    could not know."""
+    import json
+    import re
+    from pathlib import Path as _P
+
+    import medradar.radar.pages as pages
+
+    radar = tmp_path / "radar"
+    radar.mkdir()
+    history = radar / "selfcheck_history.jsonl"
+    history.write_text("\n".join(json.dumps(row) for row in [
+        {"at": "2026-12-01T16:02:00Z", "sha": "aaaaaaa", "total": 34, "failed": 0, "unknown": 3},
+        {"at": "2026-12-01T16:38:00Z", "sha": "bbbbbbb", "total": 34, "failed": 1, "unknown": 3},
+    ]) + "\n", encoding="utf-8")
+
+    text = " ".join(re.sub(r"<[^>]+>", " ", pages._last_green_block(str(radar))).split())
+    # The current state comes first, and it is not "green".
+    assert text.startswith("最近一次运行有 1 项失败")
+    # The historical green run is still there, with its own commit, and honest that it does not cover the deployed one.
+    assert "最近一次 0 失败" in text and "aaaaaaa" in text
+    assert ("不覆盖当前版本" in text) or ("无法比较" in text)
+
+    # All green: no failure prefix, and the commit comparison reads normally.
+    history.write_text(json.dumps({"at": "2026-12-01T17:00:00Z", "sha": "ccccccc",
+                                   "total": 34, "failed": 0, "unknown": 3}) + "\n", encoding="utf-8")
+    green = " ".join(re.sub(r"<[^>]+>", " ", pages._last_green_block(str(radar))).split())
+    assert not green.startswith("最近一次运行有")
+
+    # No history at all: silence rather than a claim.
+    assert pages._last_green_block(str(tmp_path / "absent")) == ""
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 
