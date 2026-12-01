@@ -113,3 +113,23 @@ def slice_rows(full: dict[str, Any], limit: int) -> dict[str, Any]:
         return dict(full, rows=rows[:limit], shown=limit)
     return dict(full, shown=len(rows))
 
+
+#: What happens next to a record we cannot read. Round 95: the list said what went wrong and never what follows, so a reader
+#: could not tell a record that will be retried tonight from one that will never have an abstract.
+NEXT_STEPS: dict[str, tuple[str, str]] = {
+    "abstract": ("可读摘要（降级）", "作者摘要，不是全文；层级见 abstract_level"),
+    "rate_limited_block": ("会重试", "被源限流拒绝（403/429）；夜间任务按节奏重试，每次 40 条"),
+    "failed": ("会换源再试", "抓取失败；下一轮改走 Europe PMC 或 bioRxiv/medRxiv 的 REST 接口"),
+    "empty_record": ("到此为止", "来源返回了空记录——这条可能本来就没有正文"),
+    "no_abstract_at_source": ("到此为止", "源方记录存在但摘要为空（已复核），不是我们没取到"),
+}
+
+
+def next_step(status: str, *, has_abstract: bool = False, absent: bool = False) -> tuple[str, str]:
+    """The short label and the sentence behind it. One source of truth for the page, the CSV and the JSON."""
+    if has_abstract:
+        return NEXT_STEPS["abstract"]
+    if absent:
+        return NEXT_STEPS["no_abstract_at_source"]
+    return NEXT_STEPS.get(str(status or ""), ("未分类", "这条没有归类的失败原因——需要补一个"))
+

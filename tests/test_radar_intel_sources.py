@@ -8028,7 +8028,9 @@ def test_the_bodyless_list_exports_everything_not_just_the_page():
     # export is the whole set, not the page's slice - is unchanged.
     header = preprints_csv(payload).splitlines()[0]
     assert header.startswith("paper_id,title,published_at,status,")
-    assert header.endswith(",abstract_level,abstract_source,abstract")
+    # Round 95 appended the next step after the abstract columns; the abstract is still there, in full.
+    assert ",abstract_level,abstract_source,abstract" in header
+    assert header.endswith(",next_step,next_step_note")
 
     # A missing corpus directory is a stated gap, not an empty file with a heading.
     missing = preprints_markdown({"available": False, "total": 0, "by_status": {}, "rows": []})
@@ -12220,6 +12222,47 @@ def test_a_truncated_chart_says_it_is_a_truncated_chart():
 
     # The number in the note is the sequence length, not the drawn count: a note that matched the bars would say nothing.
     assert "共 20 个" in _svg_track_bars(many)
+
+
+def test_every_no_body_record_says_what_happens_next():
+    """Round 95, clause (2). The list said what went wrong and never what follows, so a reader could not tell a record that
+    will be retried tonight from one that will never have an abstract - and the export carried the same silence."""
+    import re
+
+    from medradar.radar.export import preprints_csv
+    from medradar.radar.preprint_meta import NEXT_STEPS, next_step
+
+    # Every status the corpus emits has a next step, and a downgraded record is not "retried" - it is readable.
+    assert next_step("rate_limited_block")[0] == "会重试"
+    assert next_step("failed")[0] == "会换源再试"
+    assert next_step("empty_record")[0] == "到此为止"
+    assert next_step("failed", has_abstract=True)[0] == "可读摘要（降级）"
+    assert next_step("failed", absent=True)[0] == "到此为止"
+    # An unknown status is named as unclassified instead of borrowing a reassuring label.
+    assert next_step("something_new")[0] == "未分类"
+    assert "需要补一个" in next_step("something_new")[1]
+    assert set(NEXT_STEPS) >= {"abstract", "rate_limited_block", "failed", "empty_record",
+                               "no_abstract_at_source"}
+
+    payload = {"available": True, "total": 2, "by_status": {"rate_limited_block": 1, "failed": 1},
+               "rows": [
+                   {"identifier": "biorxiv_1", "title": "A", "published": "2026-11-01",
+                    "status": "rate_limited_block", "doi": "10.1/a"},
+                   {"identifier": "biorxiv_2", "title": "B", "published": "2026-11-02",
+                    "status": "failed", "doi": "10.1/b"},
+               ]}
+    csv_text = preprints_csv(payload)
+    header, *rows = csv_text.strip().splitlines()
+    assert header.endswith("next_step,next_step_note"), header
+    assert "会重试" in rows[0] and "会换源再试" in rows[1]
+
+    # The page renders the same column from the same table.
+    from pathlib import Path as _Path
+
+    pages = (_Path(__file__).resolve().parents[1] / "medradar" / "radar" / "pages.py").read_text(encoding="utf-8")
+    assert "from .preprint_meta import next_step as _next_step" in pages
+    assert "<th>下一步</th>" in pages
+    assert "_next_step(status, has_abstract=bool(entry), absent=bool(absent))" in pages
 
 
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):

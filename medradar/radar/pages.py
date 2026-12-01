@@ -3155,6 +3155,8 @@ def _bodyless_page(payload: Mapping[str, Any], *, all_rows: Sequence[Mapping[str
     # behind a details element so the list stays scannable; where none exists the original reason stands unchanged.
     from .paper_abstract import (default_radar_dir, load as abstract_load, lookup as abstract_lookup,
                                  lookup_absent as absent_lookup)
+    # Round 95: each row gets a next step, so a reader can tell "retried tonight" from "never".
+    from .preprint_meta import next_step as _next_step
 
     try:
         abstracts = abstract_load(default_radar_dir())
@@ -3187,6 +3189,7 @@ def _bodyless_page(payload: Mapping[str, Any], *, all_rows: Sequence[Mapping[str
         when = str(item.get("published") or "")
         status = str(item.get("status") or "")
         entry = abstract_lookup(abstracts, identifier=ident, doi=str(item.get("doi") or ""))
+        absent = None      # bound in both branches: the row render asks for it either way (round 95)
         if entry:
             # No counter here: the totals are accumulated over `counted` above, and incrementing in both places doubled them.
             text = str(entry.get("abstract") or "")
@@ -3210,8 +3213,11 @@ def _bodyless_page(payload: Mapping[str, Any], *, all_rows: Sequence[Mapping[str
         gloss = BODYLESS_MEANING.get(status, "")
         status_cell = (f'<span class="muted small" title="{esc(gloss)}">{esc(status)}</span>'
                        + (f'<br><span class="muted small">{esc(gloss)}</span>' if gloss else ""))
+        # Round 95: the next step, from one table shared with the exports.
+        step_label, step_note = _next_step(status, has_abstract=bool(entry), absent=bool(absent))
         cells.append(f'<tr><td>{label}{extra}</td><td class="nw">{esc(when)}</td>'
-                     f'<td class="small">{status_cell}</td></tr>')
+                     f'<td class="small">{status_cell}</td>'
+                     f'<td class="small" title="{esc(step_note)}"><b>{esc(step_label)}</b></td></tr>')
     breakdown = "、".join(f"{esc(key)} {n(value)}" for key, value in sorted(by_status.items()))
     scanned = int(data.get("scanned") or 0)
     if scanned == 0:
@@ -3253,7 +3259,7 @@ def _bodyless_page(payload: Mapping[str, Any], *, all_rows: Sequence[Mapping[str
             f'<li><code>{esc(code)}</code> × {n(count)} —— {esc(_MEANING.get(code, "（没有写含义）"))}</li>'
             for code, count in sorted(by_status.items(), key=lambda kv: -kv[1]))
         legend = f'<div class="card"><h4>这些状态是什么意思</h4><ul class="small">{items}</ul></div>'
-    table = ('<div class="card"><table><thead><tr><th>标题（或标识符）</th><th>日期</th><th>状态</th>'
+    table = ('<div class="card"><table><thead><tr><th>标题（或标识符）</th><th>日期</th><th>状态</th><th>下一步</th>'
              f'</tr></thead><tbody>{"".join(cells)}</tbody></table></div>' if cells else "")
     more = (f'<p class="small muted">显示前 {n(shown)} 条，共 {n(total)} 条。</p>'
             if shown < total else "")

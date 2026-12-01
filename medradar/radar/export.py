@@ -1425,13 +1425,23 @@ def preprints_markdown(payload: Mapping[str, Any]) -> str:
     return "\n".join(lines)
 
 
+def _next_pair(row: Mapping[str, Any]) -> dict[str, str]:
+    """The next step for one row, as data. One call site for CSV and JSON, so the two cannot drift."""
+    from .preprint_meta import next_step
+
+    label, note = next_step(str(row.get("status") or ""),
+                            has_abstract=bool(row.get("abstract")),
+                            absent=bool(row.get("abstract_level") in ("源方无摘要", "no_abstract_at_source")))
+    return {"label": label, "note": note}
+
+
 def preprints_json(payload: Mapping[str, Any]) -> str:
     return _json_payload(
         "preprints_bodyless",
         available=bool(payload.get("available")),
         total=int(payload.get("total") or 0),
         by_status={str(k): int(v) for k, v in (payload.get("by_status") or {}).items()},
-        rows=_bodyless_rows(payload),
+        rows=[dict(row, next_step=_next_pair(row)) for row in _bodyless_rows(payload)],
         downgraded=sum(1 for row in _bodyless_rows(payload) if row["abstract"]),
         status_meaning=BODYLESS_MEANING,
         bounds=["这些都是「知道它存在、但正文抓不到」的记录，不是「没有这篇论文」。",
@@ -1447,12 +1457,17 @@ def preprints_csv(payload: Mapping[str, Any]) -> str:
     buffer = io.StringIO()
     writer = csv.writer(buffer)
     writer.writerow(["paper_id", "title", "published_at", "status", "doi",
-                     "abstract_level", "abstract_source", "abstract"])
+                     "abstract_level", "abstract_source", "abstract", "next_step", "next_step_note"])
     for item in _bodyless_rows(payload):
         # The abstract is included in full: 167 of them is a few hundred KB, and a truncated summary in a data export
         # is the kind of half-fact this project keeps out of its files.
+        # Round 95: the next step travels with the file. A recipient reading only the CSV could otherwise not tell a record
+        # that will be retried tonight from one that will never have an abstract.
+        pair = _next_pair(item)
+        step_label, step_note = pair["label"], pair["note"]
         writer.writerow([item["paper_id"], item["title"], item["published_at"], item["status"], item["doi"],
-                         item["abstract_level"], item["abstract_source"], item["abstract"]])
+                         item["abstract_level"], item["abstract_source"], item["abstract"],
+                         step_label, step_note])
     return buffer.getvalue()
 
 
