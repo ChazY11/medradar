@@ -13881,6 +13881,40 @@ def test_the_last_green_run_carries_the_commit_it_was_green_against(tmp_path):
     assert "sha" in entry, entry
 
 
+def test_the_corrections_register_answers_which_mistake_keeps_repeating(tmp_path):
+    """Round 133, audit-31 preparation. Every audit asks 「am I making the same mistake over and over」, and an impression is a bad way to
+    answer it. The register holds only claims that were **false** - not features added - and its kind counts are the useful output."""
+    from pathlib import Path as _P
+
+    from medradar.radar.corrections import CORRECTIONS, by_kind
+    from tools import corrections_doc
+
+    assert len(CORRECTIONS) >= 8
+    known = {"stale-constant", "counted-the-wrong-thing", "failed-request-as-absence"}
+    for item in CORRECTIONS:
+        assert item.said and item.why and item.fix, item
+        assert item.kind in known, item.kind          # a new shape must be named here, not smuggled in
+    counts = by_kind()
+    assert sum(counts.values()) == len(CORRECTIONS)
+    # The dominant shape is reported first — that is the number the next audit should read first.
+    assert list(counts)[0] == "counted-the-wrong-thing", counts
+
+    # The document is generated from the register and checked, not just written once.
+    doc = tmp_path / "CORRECTIONS.md"
+    doc.write_text("# 说过但说错了的\n", encoding="utf-8")
+    assert corrections_doc.main(["--doc", str(doc), "--check"]) == 1
+    assert corrections_doc.main(["--doc", str(doc), "--write"]) == 0
+    assert corrections_doc.main(["--doc", str(doc), "--check"]) == 0
+    body = doc.read_text(encoding="utf-8")
+    # The taxonomy is spelled out, so a reader learns what each kind means rather than guessing from the name.
+    assert "算术没错，输入已经变了" in body
+    assert "数了一个不是那个东西的东西" in body
+    assert "请求没完成，却被记成了源方的事实" in body
+
+    check = (_P(__file__).resolve().parents[1] / "tools" / "selfcheck.py").read_text(encoding="utf-8")
+    assert '"corrections doc"' in check
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 

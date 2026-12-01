@@ -183,6 +183,7 @@ python3 <release>/tools/selfcheck.py --quick    # 跳过两个慢的探针
 - `tools/export_audit.py` —— 有导出的身份列整列为空（字段改名而导出没跟上）
 - `tools/remeasure.py` —— 一次性手测的数字变了——Cardinal Health 的器械数/批文数与记录不符
 - `tools/budget_audit.py` —— 页面上某个预算常量与夜间脚本实际传的值不一致——读者据以规划的那个数已经过期
+- `tools/corrections_doc.py` —— 更正清单过期——说错的话改过了，但仓库里那份清单没跟上
 - `tools/claims_doc.py` —— 手写断言清单过期，或有断言写着「由某检查覆盖」而那个检查不存在
 - `tools/preprints_audit.py` —— 页面上那四个数（总数/降级/源方无/未查）与文件里重算出来的不一致——读者看到的是一个不能复现的数
 - `tools/entry_plan_audit.py` —— 反代配置与升级命令说的不是同一件事——照注释做会装到不存在的路径，或指向错的端口

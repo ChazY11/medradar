@@ -70,6 +70,10 @@ CHECKS: tuple[tuple[str, list[str], str, bool], ...] = (
     # in the one command that runs each tool (the same flag means different things in different steps).
     ("budget constants", [str(ROOT / "tools" / "budget_audit.py"), "--root", str(ROOT)],
      "页面上某个预算常量与夜间脚本实际传的值不一致——读者据以规划的那个数已经过期", True),
+    # Round 133 (audit 31 preparation): the register of claims that were wrong. Every audit asks "am I making the same mistake
+    # again" - this makes the answer come from records instead of memory, and the kind counts say which shape dominates.
+    ("corrections doc", [str(ROOT / "tools" / "corrections_doc.py"), "--root", str(ROOT), "--check"],
+     "更正清单过期——说错的话改过了，但仓库里那份清单没跟上", True),
     # Round 118: the hand-written claims - the ones no code recomputes - are listed with what stands behind each. This fails
     # when the document is stale, or when a claim names a check that does not exist and so reads as covered while nothing
     # covers it.
@@ -207,6 +211,7 @@ GUARDS: dict[str, str] = {
     "entry promote": "「还差一次放行」是可判定的状态，不是一句安慰",
     "check sensitivity": "上面每一条检查都真的能变红——绿着不代表它在看",
     "claims covered": "「我写下来的话，谁在盯着」这张表本身——它不能指向一个不存在的检查，也不能过期",
+    "corrections doc": "「我说错过的，和它们为什么错」——这张清单不能落后于代码里的那份记录",
     "budget constants": "「每晚 3 家，就是 276 晚」这类句子里的 3——页面、脚本、测试三方说的是同一个数",
     "remeasured claims": "「Cardinal Health 383,755 台器械、1 份批文」——一次性手测的数，每次自检重算一遍",
 }
