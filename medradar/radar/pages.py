@@ -4514,7 +4514,7 @@ _TABLE_LABELS: dict[str, str] = {
 }
 
 
-def _patent_stop_rule(streak: int, since: str = "") -> str:
+def _patent_stop_rule(streak: int, since: str = "", gaps: int = 0) -> str:
     """State the stop rule and where the lane stands against it.
 
     Round 158. 「连续 9 夜零净增」 is a number; without a rule it is just a mood. This says the threshold, how far along the run is, and
@@ -4530,8 +4530,12 @@ def _patent_stop_rule(streak: int, since: str = "") -> str:
                 f'{esc(since)} 起），阈值 {n(threshold)} 夜。这条按公司名抓取的路径应当标为「暂停等待可用源」，'
                 '而不是继续按每晚 3 家排期——排期表上一个不会涨的数，比空着更误导。</p>')
     left = threshold - streak
+    gap_note = ('' if not gaps else
+                f'另有 {n(gaps)} 夜<b>开始了却没走到专利步骤</b>——它们同样没有产出，所以一并算在这条判据里'
+                '（只数走到专利步骤的夜，一条连崩溃的产线可以永远触发不了判据）。')
     return (f'<p class="small">停止判据：连续 {n(threshold)} 夜零净增就把这条路径标为「暂停」。现在是 {n(streak)} 夜'
-            f'（自 {esc(since)} 起），还差 <b>{n(left)}</b> 夜——到那时不再按每晚 3 家排期，改为等一个能应答的源。</p>')
+            f'（自 {esc(since)} 起），还差 <b>{n(left)}</b> 夜——到那时不再按每晚 3 家排期，改为等一个能应答的源。'
+            f'{gap_note}</p>')
 
 
 def _patent_nights_block(nights: Sequence[Mapping[str, Any]] | None = None) -> str:
@@ -4567,7 +4571,18 @@ def _patent_nights_block(nights: Sequence[Mapping[str, Any]] | None = None) -> s
         share = int(round(spent * 100 / max(1, NIGHTLY_MAX_REQUESTS)))
         plan += f'。{verdict}——用掉上限的 {share}%'
     streak, since = _zero_streak([night for night in rows if not night.get("dry")])
-    rule = _patent_stop_rule(streak, since)
+    # Round 160: runs that started and never reached the patent step are part of the same drought; counting only the nights that
+    # reached it let a permanent crash sit below the threshold forever.
+    gaps = 0
+    try:
+        from .nightly import attempted_nights as _attempted
+
+        gaps = len([night for night in _attempted().get("nights") or []
+                    if not night.get("reached_patent") and not night.get("dry")
+                    and str(night.get("run") or "") > since])
+    except Exception:  # noqa: BLE001 - the rule renders without it
+        gaps = 0
+    rule = _patent_stop_rule(streak, since, gaps)
     cells = []
     for item in rows[-10:]:
         requests = item.get("requests")

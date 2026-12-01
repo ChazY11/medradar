@@ -156,6 +156,48 @@ def read(directory: str | os.PathLike[str] | None = None, *, limit_steps: int = 
     }
 
 
+def attempted_nights(directory: str | os.PathLike[str] | None = None) -> dict[str, Any]:
+    """Every night the timer started, whether or not it reached the patent step.
+
+    Round 160 (audit 32). `patent_nights()` counts runs that wrote a `patents:*` row - which is right for "what did the patent lane
+    produce" and wrong for "how long has this lane been failing", because a run that dies earlier leaves no `patents:*` row. Measured:
+    32 runs started, 22 reached the patent step, and the 2026-12-01 run left **no rows at all**. A stop rule that only counts the 22 can
+    stay below its threshold forever while the lane is completely dead.
+    """
+    path = ledger_path(directory)
+    try:
+        rows = [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
+    except (OSError, ValueError):
+        return {"available": False, "nights": [], "reason": "没有夜间账本"}
+
+    runs: dict[str, dict[str, Any]] = {}
+    order: list[str] = []
+    for row in rows:
+        run = str(row.get("run") or "")
+        step = str(row.get("step") or "")
+        if not run:
+            continue
+        if run not in runs:
+            runs[run] = {"run": run, "net": 0, "reached_patent": False, "aborted": False,
+                         "dry": False, "patent_rows": 0}
+            order.append(run)
+        entry = runs[run]
+        entry["dry"] = entry["dry"] or bool(row.get("dry"))
+        if step.startswith("patents"):
+            entry["reached_patent"] = True
+            entry["patent_rows"] += 1
+            counts = row.get("counts") or {}
+            entry["net"] += int(counts.get("net") or 0)
+        elif step == "aborted":
+            entry["aborted"] = True
+    nights = [runs[run] for run in order]
+    return {"available": bool(nights), "nights": nights,
+            "started": len(nights),
+            "reached": sum(1 for night in nights if night["reached_patent"]),
+            "aborted": sum(1 for night in nights if night["aborted"]),
+            "reason": ""}
+
+
 def patent_weeks(directory: str | os.PathLike[str] | None = None, *, limit: int = 8) -> dict[str, Any]:
     """The patent lane grouped by ISO week: how many nights ran, how many gained, what they spent.
 

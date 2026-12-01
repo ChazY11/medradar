@@ -48,15 +48,14 @@ def _measure(db: str, radar: str) -> dict[str, object]:
     sys.path.insert(0, str(ROOT))
     from medradar.radar.paper_abstract import notice_kind
 
-    downgraded = notices = 0
-    for row in rows:
-        for key in (str(row.get("identifier") or ""), str(row.get("doi") or "")):
-            entry = abstracts.get(key) if key else None
-            if isinstance(entry, dict) and str(entry.get("abstract") or "").strip():
-                downgraded += 1
-                if notice_kind(entry.get("abstract")):
-                    notices += 1
-                break
+    # Round 160: count through the page's own `_bodyless_totals`, not a second loop. The private loop here still counted excerpts as
+    # abstracts (333 vs 215) and scanned excerpt body text for notice phrases (18 vs 9) - the same two errors round 159 fixed on the
+    # page, re-introduced one level down because the counting was written twice.
+    from medradar.radar.pages import _bodyless_totals
+
+    totals = _bodyless_totals({"rows": rows}, abstracts)
+    downgraded = int(totals.get("downgraded") or 0) - int(totals.get("excerpts") or 0)
+    notices = int(totals.get("notices") or 0)
     out["bodyless"] = len(rows)
     out["downgraded"] = downgraded
     out["notices"] = notices

@@ -14828,7 +14828,8 @@ def test_the_stalled_lane_has_a_written_stop_rule():
     pages = (__import__("pathlib").Path(__file__).resolve().parents[1]
              / "medradar" / "radar" / "pages.py").read_text(encoding="utf-8")
     assert "_zero_streak([night for night in rows if not night.get(\"dry\")])" in pages
-    assert "_patent_stop_rule(streak, since)" in pages
+    # Round 160 added the gap count as a third argument, so the assertion names the call rather than a stale exact string.
+    assert "_patent_stop_rule(streak, since" in pages
 
 
 def test_every_anchor_the_clause_panel_links_to_is_rendered_somewhere():
@@ -14911,6 +14912,43 @@ def test_an_excerpt_is_a_downgrade_with_its_own_label(tmp_path):
     assert "有记录、已给出可读内容" in text
     assert "没有一条停在「什么都没有」" in text
     assert "开放全文节选" in text
+
+
+def test_a_run_that_never_reached_the_patent_step_counts_in_the_drought(tmp_path):
+    """Round 160 (audit 32). `patent_nights()` counts runs that wrote a `patents:*` row - right for "what did the lane produce", wrong
+    for "how long has it been failing", because a run that dies earlier leaves no such row. Measured on the box: 32 runs started, 22
+    reached the patent step, and the 2026-12-01 run left no rows at all."""
+    import json
+    import re
+
+    from medradar.radar.nightly import attempted_nights
+    from medradar.radar.pages import _patent_stop_rule
+
+    radar = tmp_path / "radar"
+    radar.mkdir()
+    (radar / "nightly.jsonl").write_text("\n".join(json.dumps(row) for row in [
+        {"run": "2026-11-30T04:20:00+00:00", "step": "_start"},
+        {"run": "2026-11-30T04:20:00+00:00", "step": "patents:1", "counts": {"net": 0}},
+        {"run": "2026-12-01T04:20:00+00:00", "step": "_start"},
+        {"run": "2026-12-01T04:20:00+00:00", "step": "preprints", "ok": True},
+        {"run": "2026-12-01T04:20:00+00:00", "step": "aborted", "ok": False},
+    ]) + "\n", encoding="utf-8")
+
+    model = attempted_nights(radar)
+    assert model["started"] == 2
+    assert model["reached"] == 1, "the 12-01 run never reached the patent step"
+    assert model["aborted"] == 1
+    late = next(night for night in model["nights"] if night["run"].startswith("2026-12-01"))
+    assert late["reached_patent"] is False and late["aborted"] is True
+
+    # The rule states the gap explicitly, so a dead lane cannot hide under the threshold.
+    text = " ".join(re.sub(r"<[^>]+>", " ", _patent_stop_rule(1, "2026-11-30", 10)).split())
+    assert "开始了却没走到专利步骤" in text
+    assert "永远触发不了判据" in text
+
+    # Without gaps the sentence stays out of the way.
+    quiet = " ".join(re.sub(r"<[^>]+>", " ", _patent_stop_rule(1, "2026-11-30", 0)).split())
+    assert "开始了却没走到专利步骤" not in quiet
 
 
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
