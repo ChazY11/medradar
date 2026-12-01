@@ -70,6 +70,11 @@ CHECKS: tuple[tuple[str, list[str], str, bool], ...] = (
     # in the one command that runs each tool (the same flag means different things in different steps).
     ("budget constants", [str(ROOT / "tools" / "budget_audit.py"), "--root", str(ROOT)],
      "页面上某个预算常量与夜间脚本实际传的值不一致——读者据以规划的那个数已经过期", True),
+    # Round 156: round 155 found the 2026-12-01 timer run dying at `116: Syntax error: "done" unexpected` after twenty minutes. The
+    # suite had a CRLF test, but nothing checked that the file the timer will actually run parses. A test is not a gate.
+    ("nightly syntax", [str(ROOT / "tools" / "nightly_syntax.py"), "--script",
+                        str(ROOT / "deploy" / "preprint_nightly.sh")],
+     "夜间脚本解析不了——定时器会死在第 N 行，而账本可能一行都不写", True),
     # Round 140 (audit 31's fix): a night that ran the patent step must have recorded what it spent. The defect was not missing data in
     # a bad shape - the request count had never been fetched at all, and 22 nights passed with nobody able to check 「每晚 3 家」.
     ("budget rows", [str(ROOT / "tools" / "budget_rows.py")],
@@ -238,6 +243,7 @@ GUARDS: dict[str, str] = {
     "number census": "「页面上有没有一个新出现的、说不出从哪来的数」——旧的欠账记在基线里，新的会被拦住",
     "audit evidence": "审计报告里写下的数——它不能和库说的不一样",
     "budget rows": "「每晚 3 家」这类速率——它必须对得上某一夜实际发了多少请求",
+    "nightly syntax": "定时器将要执行的那个文件——它能不能被 sh 解析",
     "budget constants": "「每晚 3 家，就是 276 晚」这类句子里的 3——页面、脚本、测试三方说的是同一个数",
     "remeasured claims": "「Cardinal Health 383,755 台器械、1 份批文」——一次性手测的数，每次自检重算一遍",
 }

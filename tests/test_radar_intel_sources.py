@@ -14721,6 +14721,38 @@ def test_the_ledger_canary_survives_a_broken_log_tool():
     assert script.count("$DRY_FLAG 2>/dev/null") >= 3
 
 
+def test_the_timer_script_is_checked_for_parsing_not_just_for_crlf(tmp_path):
+    """Round 156. Round 155 found the 2026-12-01 run dying at `116: Syntax error: "done" unexpected` with no ledger row. The suite
+    had a CRLF test; nothing checked that the file the timer runs actually parses."""
+    from pathlib import Path as _P
+
+    from tools.nightly_syntax import _structural, audit
+
+    root = _P(__file__).resolve().parents[1]
+    report = audit(root / "deploy" / "preprint_nightly.sh")
+    assert report["verdict"] == "ok", report["findings"]
+    # The method is reported, because `sh -n` and a structural scan are different strengths of claim.
+    assert report["method"]
+
+    # A structural break is found: an extra `done`.
+    assert _structural("for x in 1 2; do\n  echo $x\ndone\ndone\n")
+    # And a missing one.
+    assert _structural("for x in 1 2; do\n  echo $x\n")
+
+    # Comments talking about `do`/`done` must not be counted - this project writes long comments about exactly those words.
+    assert _structural("# for x in 1; do\n# done here, once\necho ok\n") == []
+
+    # A carriage return is a finding on its own, before any parsing.
+    broken = tmp_path / "crlf.sh"
+    broken.write_bytes(b"#!/bin/sh\r\necho ok\r\n")
+    crlf = audit(broken)
+    assert crlf["verdict"] == "findings"
+    assert any("回车符" in item for item in crlf["findings"])
+
+    # A missing file is "cannot check", not "fine".
+    assert audit(tmp_path / "absent.sh")["verdict"] == "unknown"
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 
