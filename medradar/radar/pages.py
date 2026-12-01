@@ -2596,14 +2596,24 @@ def _entry_block(probe: Any = None, radar_dir: Any = None) -> str:
         rows.append('<p class="small muted">没有站外实测记录——这台机器测不了自己的入站端口，'
                     '所以这里不猜。跑 <code>tools/entry_audit.py --write</code> 并把它拷过来。</p>')
 
+    # Round 104: the block names the console action and the exact command, and says plainly that this page does not probe -
+    # a host that connects to its own public address takes the loopback path and would report an open port whether or not the
+    # firewall is open. The measurement lives in the recorded probe above; the action lives in one script.
+    steps = "".join(f'<li><code>{esc(step)}</code></li>' for step in (
+        "python tools/entry_promote.py --apply        # 前置条件不成立就拒绝，不碰服务器",
+        "sudo install -m 644 <release>/deploy/ops/Caddyfile.radar /etc/caddy/Caddyfile",
+        "sudo systemctl enable --now caddy",
+    ))
+
     return ('<h2>公网入口</h2>'
             '<p class="small">现在读者用的是免费档中继：<b>地址会轮换</b>，重连期间会短暂 502。'
             '这不是"偶尔抽风"，是这一档的固有行为。</p>'
             + "".join(rows)
-            + '<div class="gap"><b>要一个不换的地址，需要一次点击：</b>'
+            + '<div class="gap"><b>要一个不换的地址，还差一步放行：</b>'
             '腾讯云轻量控制台 → 这台实例 → 防火墙 → 添加规则：<b>TCP 80 与 TCP 443</b>，来源 0.0.0.0/0。'
-            '<br>放行之后我这边一条命令接上反向代理（Caddyfile 已在仓库里），并在放行当天重跑一次站外实测、'
-            '把这个块改成"可行"。</div>')
+            f'<br>放行之后按顺序跑：<ol class="small">{steps}</ol>'
+            '<p class="small muted">这个页面<b>不自己探测端口</b>：服务器连自己的公网 IP 会走回环，'
+            '防火墙关着也会"成功"。上面那行站外实测才是证据，它由操作者那侧记录、带时间和观测点。</p></div>')
 
 
 def _entry_note(history: Sequence[Mapping[str, Any]] | None = None) -> str:

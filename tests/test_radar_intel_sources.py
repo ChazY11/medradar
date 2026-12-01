@@ -11868,6 +11868,15 @@ def test_the_stable_entry_is_a_state_with_a_vantage_and_a_time(tmp_path):
     empty = " ".join(re.sub(r"<[^>]+>", " ", _entry_block(None)).split())
     assert "没有站外实测记录" in empty and "不猜" in empty
 
+    # Round 104: the block names the console action **and** the command, and says it does not probe. A host that connects to
+    # its own public address takes the loopback path and would report an open port whether or not the firewall is open, so a
+    # probe here would be worse than no probe.
+    for text in (blocked, reached, empty):
+        assert "防火墙" in text and "entry_promote.py --apply" in text
+        assert "不自己探测端口" in text and "回环" in text
+    assert "systemctl enable --now caddy" in blocked
+    assert "Caddyfile.radar" in blocked
+
     # The tool writes vantage + time + verdict, and its exit code separates "blocked" from "cannot test".
     tool = (_Path(__file__).resolve().parents[1] / "tools" / "entry_audit.py").read_text(encoding="utf-8")
     assert '"vantage"' in tool and '"at"' in tool and "STABLE_PORTS = (443, 80)" in tool
