@@ -12350,6 +12350,68 @@ def test_the_patent_night_is_bounded_by_requests_not_by_page_counts(tmp_path):
     assert "每请求净增" in pages
 
 
+def test_a_stale_table_is_explained_by_measurement_not_by_trust(tmp_path):
+    """Round 98. `failure_sweep` had been 81 hours old while the ledger reported the night `done`. Two questions had to be
+    kept apart: is a step failing to write, or does it have nothing to write? The answer came from measuring `pending`,
+    not from trusting an old ledger row - and back-filling history to make the checker green would have been a lie."""
+    import json
+    import os
+    import time
+    from datetime import datetime, timedelta, timezone
+    from pathlib import Path as _Path
+
+    from tools.night_consistency import audit
+
+    radar = tmp_path / "radar"
+    radar.mkdir()
+
+    def hours_ago(hours: float) -> str:
+        return (datetime.now(timezone.utc) - timedelta(hours=hours)).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+    # A completed night 50 hours ago, and one artifact written then, another 81 hours ago.
+    (radar / "nightly.jsonl").write_text("\n".join(json.dumps(row) for row in [
+        {"run": "r1", "step": "_start", "ok": True, "at": hours_ago(51)},
+        {"run": "r1", "step": "abstracts", "ok": True, "at": hours_ago(50)},
+        {"run": "r1", "step": "done", "ok": True, "at": hours_ago(50)},
+    ]) + "\n", encoding="utf-8")
+    fresh = radar / "paper_abstracts.json"
+    fresh.write_text("{}", encoding="utf-8")
+    stamp = (datetime.now(timezone.utc) - timedelta(hours=48)).timestamp()
+    os.utime(fresh, (stamp, stamp))
+    stale = radar / "failure_sweep.json"
+    stale.write_text("{}", encoding="utf-8")
+    stamp = (datetime.now(timezone.utc) - timedelta(hours=81)).timestamp()
+    os.utime(stale, (stamp, stamp))
+
+    report = audit(str(radar), db=str(tmp_path / "absent.db"))
+    # No skip row and no database to measure: this is a finding, and it says which step stopped writing.
+    assert report["verdict"] == "findings", report
+    assert any("失效窗口扫描" in item["label"] for item in report["findings"])
+
+    # The same run, but the ledger records the skip with its reason: now it is explained, not a finding.
+    (radar / "nightly.jsonl").write_text("\n".join(json.dumps(row) for row in [
+        {"run": "r1", "step": "_start", "ok": True, "at": hours_ago(51)},
+        {"run": "r1", "step": "abstracts", "ok": True, "at": hours_ago(50)},
+        {"run": "r1", "step": "failure sweep", "status": "skip", "at": hours_ago(50),
+         "note": "946 个注册产品码已全部有着落（有事件或已扫过是空）——没有待扫的"},
+        {"run": "r1", "step": "done", "ok": True, "at": hours_ago(50)},
+    ]) + "\n", encoding="utf-8")
+    report = audit(str(radar), db=str(tmp_path / "absent.db"))
+    assert report["verdict"] == "ok", report
+    assert report["explained"] and "没有待扫的" in report["explained"][0]["note"]
+    # And the spread is computed over the artifacts that are still being written, not over the one that is old on purpose.
+    assert report["spread_hours"] < 24
+
+    # No completed night at all: cannot say, rather than guessing.
+    (radar / "nightly.jsonl").write_text("", encoding="utf-8")
+    assert audit(str(radar), db=str(tmp_path / "absent.db"))["verdict"] == "unknown"
+
+    check = (_Path(__file__).resolve().parents[1] / "tools" / "selfcheck.py").read_text(encoding="utf-8")
+    assert '"night consistency"' in check
+    nightly = (_Path(__file__).resolve().parents[1] / "deploy" / "preprint_nightly.sh").read_text(encoding="utf-8")
+    assert 'markn "failure sweep" skip' in nightly
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 

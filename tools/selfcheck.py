@@ -61,6 +61,11 @@ CHECKS: tuple[tuple[str, list[str], str, bool], ...] = (
                           "--auth-file", "/etc/medradar/export-audit.cred", "--kinds", "trials",
                           "--population", "膝关节", "关节部件", "--entities"],
      "页面上的方向条数与导出文件的行数不一致——同一个标签下两个人群", False),
+    # Round 98: the ages the pages print must agree with the last night that actually finished. A table 81 hours old while
+    # the ledger reports `done` is either a step that stopped writing or a step that legitimately had nothing to write -
+    # and the difference has to be stated, not averaged.
+    ("night consistency", [str(ROOT / "tools" / "night_consistency.py")],
+     "页面上的「多久以前」与最近跑完的夜晚不一致——读者拿到的是一个不描述这台部署的年龄", True),
     # Round 91: every export must declare its own row count and kind, or "the page says 291" can never be compared to "the
     # file has 291". Only the trials branch carried a count before this.
     ("export parity", [str(ROOT / "tools" / "export_parity.py")],

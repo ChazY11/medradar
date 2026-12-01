@@ -241,7 +241,14 @@ echo "$(date -Is) failure sweep"
 ST=$?
 [ "$ST" -eq 0 ] || echo "$(date -Is) failure sweep failed"
 tail -2 $WORK/step_sweep.log
-markn "failure sweep" "$(st "$ST")" "$(grab '"swept": [0-9]+' $WORK/step_sweep.log)" "swept=$(num '"swept": [0-9]+' $WORK/step_sweep.log)"
+# Round 98: `swept: 0` with status ok reads as a silent no-op, and the consistency checker rightly asked why the table had
+# not moved in three days. The answer is that nothing is left to sweep - so the ledger says that, in those words.
+SWEEP_PENDING=$(num '"pending_before": [0-9]+' $WORK/step_sweep.log)
+if [ "$(st "$ST")" = ok ] && [ "$SWEEP_PENDING" = 0 ]; then
+  markn "failure sweep" skip "946 个注册产品码已全部有着落（有事件或已扫过是空）——没有待扫的" "swept=0,pending=0"
+else
+  markn "failure sweep" "$(st "$ST")" "$(grab '"swept": [0-9]+' $WORK/step_sweep.log)" "swept=$(num '"swept": [0-9]+' $WORK/step_sweep.log),pending=$SWEEP_PENDING"
+fi
 
 # Round 68: the product-code scope table (how many MAUDE events sit under a company's codes) is what lets the company page
 # say 「2 条品牌匹配，但那些码下有 1,272 条」. Building it costs ~56 s over 12k companies, so it belongs in the night, not in
