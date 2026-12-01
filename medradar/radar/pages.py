@@ -2651,7 +2651,8 @@ def sources_page(*, meta: Mapping[str, Any], coverage: Mapping[str, Any] | None 
                  endpoints: Sequence[Mapping[str, Any]] | None = None,
                  inventory: Sequence[Mapping[str, Any]] | None = None,
                  build: Mapping[str, Any] | None = None,
-                 tunnel: Mapping[str, Any] | None = None) -> str:
+                 tunnel: Mapping[str, Any] | None = None,
+                 patent_pending: Mapping[str, Any] | None = None) -> str:
     """What this deployment holds, how wide each set reaches, and what is still missing.
 
     Rewritten after the first audit found the page printing raw JSON, an empty source table, and a
@@ -2846,6 +2847,7 @@ def sources_page(*, meta: Mapping[str, Any], coverage: Mapping[str, Any] | None 
 <tbody>{shape_rows}</tbody></table></div>
 {_inventory_block(inventory or [])}
 {_patent_lane_block((data.get("shape") or {}).get("patent_lane") or {})}
+{_patent_pending_block(patent_pending)}
 {windows_note}
 <h2>还没做到的</h2>
 <div class="card"><ul class="small">{gap_items}</ul></div>
@@ -3924,6 +3926,72 @@ def _patent_nights_block(nights: Sequence[Mapping[str, Any]] | None = None) -> s
             '<b>没有记请求数的夜晚显示 —</b>——那时还没有预算，不等于那里消耗了 0 次。</p>'
             '<div class="card"><table><thead><tr><th>开始</th><th>请求</th><th>被挡</th><th>净增</th><th>判定</th></tr></thead>'
             f'<tbody>{"".join(cells)}</tbody></table></div>')
+
+
+def _patent_pending(reference: Any, *, limit: int = 50) -> dict[str, Any]:
+    """The companies a patent request would go to next, with each one's state.
+
+    Round 110. The coverage page states the gap as 「还差 827 家，413 晚」 - a number nobody can act on. The three rules that
+    decide *which* company comes next already exist in `tools/google_patents.py`: rank by clearances (device count rewards
+    distributors - Cardinal Health holds 383,755 devices and one clearance), skip what is covered, skip what the source is still
+    refusing. This reuses those three, so the list cannot describe a different order from the one the batch follows.
+    """
+    try:
+        import sys as _sys
+        from pathlib import Path as _P
+
+        root = _P(__file__).resolve().parents[2]
+        if str(root) not in _sys.path:
+            _sys.path.insert(0, str(root))
+        from tools.google_patents import cooldown_map, covered_assignees, top_assignees
+        # The normaliser lives in `patents_bulk` as `_norm`; the first version imported it from `patent_status`, where it does
+        # not exist, and the bare `except` below turned that ImportError into "取不到排序规则" on the live page.
+        from medradar.radar.patents_bulk import _norm as _norm_name
+    except Exception as error:  # noqa: BLE001 - the page renders without the list
+        return {"available": False, "rows": [],
+                "reason": f"取不到抓取工具里的排序规则（{type(error).__name__}）"}
+
+    try:
+        covered = covered_assignees(reference)
+        cooling = cooldown_map(reference)
+        names = top_assignees(reference, limit * 6)
+    except Exception as error:  # noqa: BLE001
+        return {"available": False, "rows": [], "reason": f"读注册表失败（{type(error).__name__}）"}
+
+    rows: list[dict[str, Any]] = []
+    for name in names:
+        key = _norm_name(name)
+        if key in covered:
+            state = "已覆盖"
+        elif key in cooling:
+            state = "冷却中（源最近拒绝过）"
+        else:
+            state = "待抓"
+        rows.append({"name": name, "state": state})
+        if len(rows) >= limit:
+            break
+    pending = [row for row in rows if row["state"] == "待抓"]
+    return {"available": True, "rows": rows, "pending": len(pending), "reason": ""}
+
+
+def _patent_pending_block(state: Mapping[str, Any] | None) -> str:
+    """The list itself. A gap with 827 names in it should be a queue, not a number."""
+    data = dict(state or {})
+    if not data.get("available"):
+        return (f'<p class="small muted">待抓清单算不出来：{esc(str(data.get("reason") or "未知原因"))}。</p>'
+                if data else "")
+    rows = data.get("rows") or []
+    if not rows:
+        return '<p class="small muted">没有可列的公司——注册表读不到，或全部已覆盖。</p>'
+    cells = "".join(
+        f'<tr><td class="small">{esc(str(row["name"]))}</td>'
+        f'<td class="small">{esc(str(row["state"]))}</td></tr>'
+        for row in rows)
+    return ('<h2>下一批去哪几家</h2>'
+            f'<p class="muted small">按「批文数」而不是器械数排序：器械数会奖励分销商——Cardinal Health 有 383,755 台器械、'
+            f'却只有 1 份批文。下表最多 {n(len(rows))} 家，其中 <b>{n(int(data.get("pending") or 0))}</b> 家是待抓。'
+            '「已覆盖」是已经有申请人记录，「冷却中」是源最近拒绝过、还没到重试时间。</p>'
+            f'<div class="card"><table><thead><tr><th>公司</th><th>状态</th></tr></thead><tbody>{cells}</tbody></table></div>')
 
 
 def _precomputed_block(rows: Sequence[Mapping[str, Any]], explained: Mapping[str, str] | None = None,
@@ -6217,7 +6285,17 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
             except Exception as error:  # noqa: BLE001 - the page renders with one endpoint
                 quiet.note("render@3730", error)
                 both = []
-            return sources_page(meta=meta, coverage=data, tunnel=tunnel, endpoints=both,
+            # Round 110: the pending-companies list needs its own handle - the one above is closed in a `finally`.
+            pending: dict[str, Any] = {}
+            store4 = _store()
+            if store4 is not None:
+                try:
+                    pending = _patent_pending(store4)
+                except Exception as error:  # noqa: BLE001 - the page renders without the list
+                    quiet.note("render@sources-pending", error)
+                finally:
+                    store4.close()
+            return sources_page(meta=meta, coverage=data, tunnel=tunnel, endpoints=both, patent_pending=pending,
                                 inventory=stock, build=build_state,
                                 night=summary_for_page(getattr(service.paths, "radar", None)))
 

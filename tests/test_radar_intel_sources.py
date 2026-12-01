@@ -12879,6 +12879,39 @@ def test_the_handover_manual_lists_every_tool_the_checks_drive():
     assert "tools/night_consistency.py" in doc
 
 
+def test_the_patent_gap_is_a_queue_not_just_a_number(tmp_path):
+    """Round 110, clause (1). 「还差 827 家，413 晚」 is a number nobody can act on. The three rules that decide which company
+    comes next already exist in the fetcher - rank by clearances, skip covered, skip cooling - so the page must reuse them
+    rather than invent an order of its own."""
+    import re
+
+    from medradar.radar.pages import _patent_pending_block
+
+    state = {"available": True, "pending": 2, "reason": "", "rows": [
+        {"name": "ACME ORTHOPEDICS", "state": "待抓"},
+        {"name": "BETA IMPLANTS", "state": "待抓"},
+        {"name": "GAMMA DEVICES", "state": "已覆盖"},
+        {"name": "DELTA SURGICAL", "state": "冷却中（源最近拒绝过）"},
+    ]}
+    text = " ".join(re.sub(r"<[^>]+>", " ", _patent_pending_block(state)).split())
+    assert "下一批去哪几家" in text
+    # The ranking rationale travels with the list, because "top companies" alone would be read as "biggest".
+    assert "批文数" in text and "分销商" in text and "Cardinal Health" in text
+    assert "ACME ORTHOPEDICS" in text and "冷却中" in text and "已覆盖" in text
+    assert "2 家是待抓" in text
+
+    # A list that cannot be computed says why, instead of rendering an empty table.
+    broken = " ".join(re.sub(r"<[^>]+>", " ", _patent_pending_block({"available": False, "reason": "读注册表失败（OSError）"})).split())
+    assert "算不出来" in broken and "OSError" in broken
+
+    # And the page keeps the fetcher's rules in one place: it imports them rather than re-deriving an order.
+    from pathlib import Path as _P
+
+    pages = (_P(__file__).resolve().parents[1] / "medradar" / "radar" / "pages.py").read_text(encoding="utf-8")
+    assert "from tools.google_patents import cooldown_map, covered_assignees, top_assignees" in pages
+    assert "_patent_pending_block(patent_pending)" in pages
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 
