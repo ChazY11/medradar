@@ -14963,16 +14963,18 @@ def test_the_window_probe_reports_how_often_the_door_is_open(tmp_path):
     radar = tmp_path / "radar"
     radar.mkdir()
     log = radar / "patent_window.jsonl"
+    # Round 162 raised the bar: a verdict needs at least 24 probes (a day is ~96), so this fixture carries 40 - with 10 the block
+    # correctly refuses to conclude anything, which is the behaviour the newer test checks.
     rows = [{"at": "2026-12-02T02:52:00+08:00", "status": 0, "requests": 6, "blocked": 1,
              "rows": 3, "net": 2, "stopped": 1}]
     rows += [{"at": "2026-12-02T03:07:00+08:00", "status": 0, "requests": 1, "blocked": 1,
-              "rows": 0, "net": 0, "stopped": 1} for _ in range(9)]
+              "rows": 0, "net": 0, "stopped": 1} for _ in range(39)]
     log.write_text("\n".join(json.dumps(row) for row in rows) + "\n", encoding="utf-8")
 
     text = " ".join(re.sub(r"<[^>]+>", " ", _patent_window_block(radar)).split())
     assert "窗口探测：这扇门多久开一次" in text
-    assert "最近 10 次探测" in text
-    assert "1 次门是开的（10%）" in text
+    assert "最近 40 次探测" in text
+    assert "1 次门是开的（2%）" in text
     assert "带回 2 条新的申请人记录" in text
     # A closed door is named as the explanation for the drought, not as a failure to try harder.
     assert "不是抓得不够努力" in text
@@ -14981,13 +14983,56 @@ def test_the_window_probe_reports_how_often_the_door_is_open(tmp_path):
 
     # A healthy duty cycle reads differently.
     healthy = [{"at": f"2026-12-02T03:{minute:02d}:00+08:00", "requests": 6, "blocked": 0,
-                "rows": 3, "net": 2, "stopped": 0} for minute in range(10)]
+                "rows": 3, "net": 2, "stopped": 0} for minute in range(40)]
     log.write_text("\n".join(json.dumps(row) for row in healthy) + "\n", encoding="utf-8")
     healthy_text = " ".join(re.sub(r"<[^>]+>", " ", _patent_window_block(radar)).split())
     assert "值得继续按这个节奏探" in healthy_text
 
     # No log at all: no block, rather than a zero.
     assert _patent_window_block(tmp_path / "absent") == ""
+
+
+def test_the_stop_rule_tells_two_causes_apart():
+    """Round 162. 「连续零净增」 has two causes that call for opposite actions: the source is shut (wait, or find another source), or the
+    source answers and we still gain nothing (the fetching or parsing is wrong, and waiting will never fix it). The probes are the only
+    thing that can tell them apart."""
+    import re
+
+    from medradar.radar.pages import _patent_stop_rule
+
+    def text_of(door):
+        return " ".join(re.sub(r"<[^>]+>", " ", _patent_stop_rule(9, "2026-11-27", 0, door)).split())
+
+    # Door opened six times in forty probes and still nothing: our side is broken.
+    open_but_dry = text_of({"available": True, "samples": 40, "opened": 6, "net": 0})
+    assert "6 次是开的" in open_but_dry
+    assert "抓取或解析出了问题" in open_but_dry
+    assert "等着不会好" in open_but_dry
+
+    # Never opened: the source is the reason, and saying "we did not try" would be wrong.
+    shut = text_of({"available": True, "samples": 40, "opened": 0, "net": 0})
+    assert "门一次都没开" in shut
+    assert "不是我们没抓" in shut
+
+    # Too few probes to say anything: no diagnosis, because two probes cannot describe a day.
+    thin = text_of({"available": True, "samples": 3, "opened": 0, "net": 0})
+    assert "门一次都没开" not in thin and "抓取或解析出了问题" not in thin
+
+    # No probe data at all: the rule still states itself.
+    assert "连续 10 夜零净增" in text_of({})
+
+    # The window block refuses to compute a percentage over a handful of samples.
+    from medradar.radar.pages import _patent_window_block
+    import json
+
+    radar = __import__("pathlib").Path(str(__import__("tempfile").mkdtemp())) / "radar"
+    radar.mkdir()
+    (radar / "patent_window.jsonl").write_text(
+        json.dumps({"at": "2026-12-02T03:02:13+08:00", "requests": 3, "blocked": 1,
+                    "rows": 0, "net": 0, "stopped": 1}) + "\n", encoding="utf-8")
+    thin_block = " ".join(re.sub(r"<[^>]+>", " ", _patent_window_block(radar)).split())
+    assert "样本只有 1 次" in thin_block
+    assert "不给结论" in thin_block
 
 
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):

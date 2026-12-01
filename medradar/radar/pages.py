@@ -4515,24 +4515,25 @@ _TABLE_LABELS: dict[str, str] = {
 }
 
 
-def _patent_window_block(radar_dir: Any = None) -> str:
-    """How often the patent source's window is actually open, and what the probes brought back.
+def _window_state(radar_dir: Any = None, *, recent: int = 96) -> dict[str, Any]:
+    """What the quarter-hourly probes say about the door: how many attempts, how many found it open.
 
-    Round 161. Measured 2026-12-02: the source answered 200 at 02:52, then 500, then 503 to the same requests minutes later. The nightly
-    spends three attempts inside one fixed half-hour, so it catches an open window by luck - which is what twenty-one zero nights look
-    like. A cheap quarter-hourly probe records every attempt, open or shut, so the page can state the real duty cycle instead of guessing.
+    Round 162.「连续零净增」 has two very different causes and they call for opposite actions: the source is shut (wait, or find another
+    source) or the source is open and we still gain nothing (the fetching or the parsing is wrong). The probes are the only thing that
+    can tell them apart, so their verdict is read once, here, and used by both the block and the stop rule.
     """
+    import json as _json
     from pathlib import Path as _P
 
-    import json as _json
-
+    out = {"available": False, "samples": 0, "opened": 0, "requests": 0, "net": 0,
+           "last_open": "", "hours": {}}
     try:
         from .paper_abstract import default_radar_dir
 
         base = Path(str(radar_dir)) if radar_dir not in (None, "", ".") else default_radar_dir()
         log = _P(base) / "patent_window.jsonl"
         if not log.is_file():
-            return ""
+            return out
         rows = []
         for line in log.read_text(encoding="utf-8", errors="replace").splitlines():
             line = line.strip()
@@ -4544,26 +4545,64 @@ def _patent_window_block(radar_dir: Any = None) -> str:
                 continue
             if isinstance(row, dict):
                 rows.append(row)
-    except Exception:  # noqa: BLE001 - the block renders without it
-        return ""
+    except Exception:  # noqa: BLE001 - the caller renders without it
+        return out
+    rows = rows[-recent:]
     if not rows:
+        return out
+    hours: dict[str, int] = {}
+    for row in rows:
+        stamp = str(row.get("at") or "")
+        if len(stamp) >= 13:
+            hours[stamp[11:13]] = hours.get(stamp[11:13], 0) + 1
+    opened = [row for row in rows if int(row.get("rows") or 0) > 0 or int(row.get("net") or 0) > 0]
+    out.update({
+        "available": True, "samples": len(rows), "opened": len(opened),
+        "requests": sum(int(row.get("requests") or 0) for row in rows),
+        "net": sum(int(row.get("net") or 0) for row in rows),
+        "last_open": str(opened[-1].get("at") or "") if opened else "",
+        "hours": hours,
+    })
+    return out
+
+
+def _patent_window_block(radar_dir: Any = None) -> str:
+    """How often the patent source's window is actually open, and what the probes brought back.
+
+    Round 161. Measured 2026-12-02: the source answered 200 at 02:52, then 500, then 503 to the same requests minutes later. The nightly
+    spends three attempts inside one fixed half-hour, so it catches an open window by luck - which is what twenty-one zero nights look
+    like. A cheap quarter-hourly probe records every attempt, open or shut, so the page can state the real duty cycle instead of guessing.
+    """
+    state = _window_state(radar_dir)
+    if not state.get("available"):
         return ""
-    recent = rows[-96:]                      # about the last day at a quarter-hour cadence
-    opened = [row for row in recent if int(row.get("net") or 0) > 0 or int(row.get("rows") or 0) > 0]
-    requests = sum(int(row.get("requests") or 0) for row in recent)
-    gained = sum(int(row.get("net") or 0) for row in recent)
-    share = int(round(len(opened) * 100 / len(recent))) if recent else 0
-    verdict = ("窗口大部分时间是关的——这就是二十一夜零净增的样子，不是抓得不够努力"
-               if share < 20 else "窗口开着的时间不少，值得继续按这个节奏探")
+    samples = int(state["samples"])
+    opened = int(state["opened"])
+    share = int(round(opened * 100 / samples)) if samples else 0
+    if samples < 24:
+        # A day is 96 probes; anything less cannot describe a daily pattern, and saying "0%" over two attempts would be a lie by
+        # precision. Round 162.
+        verdict = (f'样本只有 {n(samples)} 次（一天应有约 96 次）——还不足以下「门多久开一次」的结论，'
+                   '这里只报事实，不给结论。')
+    elif share < 20:
+        verdict = "窗口大部分时间是关的——这就是二十一夜零净增的样子，不是抓得不够努力"
+    else:
+        verdict = "窗口开着的时间不少，值得继续按这个节奏探"
+    hours = state.get("hours") or {}
+    hour_line = ""
+    if samples >= 24 and hours:
+        spans = "、".join(f'{hour} 时×{n(count)}' for hour, count in sorted(hours.items())[:8])
+        hour_line = f'<p class="small muted">按小时分布（取样覆盖到的时段）：{esc(spans)}。样本多了才谈得上「门几点开」。</p>'
     return ('<h2 id="patent-window">窗口探测：这扇门多久开一次</h2>'
-            f'<p class="small">最近 {n(len(recent))} 次探测（约一天，每 15 分钟一次）：'
-            f'<b>{n(len(opened))} 次门是开的（{share}%）</b>，共花 {n(requests)} 次请求，'
-            f'带回 {n(gained)} 条新的申请人记录。{verdict}。</p>'
+            f'<p class="small">最近 {n(samples)} 次探测（每 15 分钟一次）：'
+            f'<b>{n(opened)} 次门是开的（{share}%）</b>，共花 {n(int(state["requests"]))} 次请求，'
+            f'带回 {n(int(state["net"]))} 条新的申请人记录。{verdict}</p>'
+            + hour_line +
             '<p class="muted small">探测是廉价且自限的：1 家公司、3 页、最多 6 次请求，第一次被拒就停。'
             '门关着时一次探测只花一两秒。每次探测都记账，开与不开都记——这样「门多久开一次」是量出来的，不是猜的。</p>')
 
 
-def _patent_stop_rule(streak: int, since: str = "", gaps: int = 0) -> str:
+def _patent_stop_rule(streak: int, since: str = "", gaps: int = 0, door: Mapping[str, Any] | None = None) -> str:
     """State the stop rule and where the lane stands against it.
 
     Round 158. 「连续 9 夜零净增」 is a number; without a rule it is just a mood. This says the threshold, how far along the run is, and
@@ -4579,12 +4618,23 @@ def _patent_stop_rule(streak: int, since: str = "", gaps: int = 0) -> str:
                 f'{esc(since)} 起），阈值 {n(threshold)} 夜。这条按公司名抓取的路径应当标为「暂停等待可用源」，'
                 '而不是继续按每晚 3 家排期——排期表上一个不会涨的数，比空着更误导。</p>')
     left = threshold - streak
+    # Round 162: two causes, two diagnoses. Door shut → wait for the window or find another source. Door open and still nothing →
+    # the fault is on our side (the query, the parsing, the coverage), and waiting will never fix it.
+    door_note = ""
+    state = dict(door or {})
+    if state.get("available") and int(state.get("samples") or 0) >= 24:
+        if int(state.get("opened") or 0) > 0 and int(state.get("net") or 0) == 0:
+            door_note = (f'探测显示这扇门在最近 {n(int(state["samples"]))} 次里有 {n(int(state["opened"]))} 次是开的，'
+                         f'却一条新记录也没带回——那不是窗口问题，是<b>抓取或解析出了问题</b>，等着不会好。')
+        elif int(state.get("opened") or 0) == 0:
+            door_note = (f'同一批探测里门一次都没开——所以「零净增」的成因是源关着，不是我们没抓。')
     gap_note = ('' if not gaps else
                 f'另有 {n(gaps)} 夜<b>开始了却没走到专利步骤</b>——它们同样没有产出，所以一并算在这条判据里'
                 '（只数走到专利步骤的夜，一条连崩溃的产线可以永远触发不了判据）。')
     return (f'<p class="small">停止判据：连续 {n(threshold)} 夜零净增就把这条路径标为「暂停」。现在是 {n(streak)} 夜'
             f'（自 {esc(since)} 起），还差 <b>{n(left)}</b> 夜——到那时不再按每晚 3 家排期，改为等一个能应答的源。'
-            f'{gap_note}</p>')
+            f'{gap_note}'
+            f'{"<br>" + door_note if door_note else ""}</p>')
 
 
 def _patent_nights_block(nights: Sequence[Mapping[str, Any]] | None = None) -> str:
@@ -4631,7 +4681,7 @@ def _patent_nights_block(nights: Sequence[Mapping[str, Any]] | None = None) -> s
                     and str(night.get("run") or "") > since])
     except Exception:  # noqa: BLE001 - the rule renders without it
         gaps = 0
-    rule = _patent_stop_rule(streak, since, gaps)
+    rule = _patent_stop_rule(streak, since, gaps, _window_state())
     cells = []
     for item in rows[-10:]:
         requests = item.get("requests")
