@@ -34,6 +34,9 @@ LEVELS = {
     "europepmc": "摘要级（Europe PMC 提供的作者摘要，非全文）",
     "biorxiv": "摘要级（bioRxiv 预印本摘要，非全文）",
     "medrxiv": "摘要级（medRxiv 预印本摘要，非全文）",
+    # Round 106: the fallback source the page has been promising since round 95. A DOI that the preprint server refused or could
+    # not answer may still be indexed by Europe PMC, and when it is, the record stops being "we will try elsewhere".
+    "europepmc-doi": "摘要级（Europe PMC 按 DOI 提供的作者摘要，非全文）",
 }
 
 
@@ -69,12 +72,20 @@ def save(radar_dir: Path, cache: dict[str, Any]) -> Path:
     return path
 
 
+#: Set by `_get_json` when the last call *failed* rather than answered with nothing. Round 106: my Europe PMC fallback recorded
+#: "both sources have no abstract for this DOI" after two timeouts - a failed request reported as an absence at the source.
+LAST_FETCH_FAILED = False
+
+
 def _get_json(url: str, timeout: float = 25.0) -> dict[str, Any] | None:
+    global LAST_FETCH_FAILED
+    LAST_FETCH_FAILED = False
     request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT, "Accept": "application/json"})
     try:
         with urllib.request.urlopen(request, timeout=timeout) as response:
             return json.loads(response.read(2_000_000).decode("utf-8", "replace"))
     except Exception:  # noqa: BLE001 - a miss is recorded, not raised
+        LAST_FETCH_FAILED = True
         return None
 
 
@@ -148,9 +159,33 @@ def fetch(identifier: str, *, doi: str = "", server: str = "") -> dict[str, Any]
                     return {"identifier": key, "abstract": text, "chars": len(text),
                             "source": candidate, "level": LEVELS[candidate],
                             "fetched_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}
-        # Neither preprint server knows the DOI: that is an absence at the source, recorded rather than guessed.
+        # Round 106: before recording an absence, ask a different index. The page has been saying 「会换源再试」 for weeks
+        # without ever trying a second source; Europe PMC indexes by DOI and answers for records the preprint server refuses.
+        # Quoted, or Europe PMC parses the slashes in a DOI as query syntax and answers hitCount 0 (measured 2026-12-01).
+        payload = _get_json("https://www.ebi.ac.uk/europepmc/webservices/rest/search?query="
+                            + urllib.parse.quote(f'DOI:"{doi}"') + "&resultType=core&format=json",
+                            timeout=40.0)
+        # Read the flag **now**: it is global, so an earlier bioRxiv failure would otherwise condemn a Europe PMC call that
+        # answered perfectly well. Measured: one preprint-server miss made a successful fallback report "取不到".
+        europepmc_failed = LAST_FETCH_FAILED
+        results = ((payload or {}).get("resultList") or {}).get("result") or []
+        for result in results:
+            text = _clean(result.get("abstractText"))
+            if text:
+                return {"identifier": key, "abstract": text, "chars": len(text),
+                        "source": "europepmc-doi", "level": LEVELS["europepmc-doi"],
+                        "fetched_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}
+
+        # A request that failed is not an absence. This is the same distinction the whole project is built on, and my first
+        # version of this fallback got it wrong: two timeouts became "both sources have no abstract for this DOI".
+        if europepmc_failed:
+            return None
+
+        # Now it is an absence with two sources behind it, and the record says which two.
         return {"identifier": key, "abstract": "", "chars": 0, "source": server or "biorxiv/medrxiv",
-                "no_abstract": True, "absent_reason": "bioRxiv/medRxiv 没有这个 DOI 的记录",
+                "no_abstract": True,
+                "absent_reason": ("bioRxiv/medRxiv 与 Europe PMC（按 DOI）都没有这个记录的可取摘要"
+                                  if not results else "Europe PMC 有这个 DOI 的记录，但 abstractText 为空"),
                 "fetched_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}
     return None
 

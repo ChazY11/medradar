@@ -12774,6 +12774,52 @@ def test_the_patent_lane_is_shown_night_by_night():
     assert "patent_nights=night_rows" in pages
 
 
+def test_the_other_source_is_actually_tried_and_a_failure_is_not_an_absence(monkeypatch):
+    """Round 106, clause (2). The page has promised 「会换源再试」 since round 95 without ever trying a second source. Europe PMC
+    indexes by DOI, so a record the preprint server will not answer for may still be readable there - and the first version of
+    this fallback recorded two timeouts as "both sources have no abstract", which is the defect this project keeps removing."""
+    from medradar.radar import paper_abstract as pa
+
+    seen: list[str] = []
+
+    def fake_get_json(url: str, timeout: float = 25.0):
+        seen.append(url)
+        if "europepmc" in url:
+            return {"resultList": {"result": [{"abstractText": "<h4>Background</h4>Something was measured."}]}}
+        return None      # both preprint servers miss
+
+    monkeypatch.setattr(pa, "_get_json", fake_get_json)
+    result = pa.fetch("doi_test", doi="10.1016/S0140-6736(20)30183-5", server="biorxiv")
+    assert result and result["source"] == "europepmc-doi"
+    assert result["chars"] > 0 and "欧洲 PMC" not in result["level"]
+    assert "Europe PMC" in result["level"] and "非全文" in result["level"]
+    # The DOI must be quoted: unquoted, Europe PMC parses the slashes and answers hitCount 0 (measured).
+    assert any('DOI%3A%22' in url for url in seen), seen
+
+    # A failed request is "we did not get it", never "the source has none".
+    def failing(url: str, timeout: float = 25.0):
+        pa.LAST_FETCH_FAILED = True
+        return None
+
+    monkeypatch.setattr(pa, "_get_json", failing)
+    assert pa.fetch("doi_test", doi="10.1016/S0140-6736(20)30183-5", server="biorxiv") is None
+
+    # And the flag is read at the right moment: an earlier bioRxiv miss must not condemn a Europe PMC answer that arrived.
+    calls = {"n": 0}
+
+    def first_fails_then_answers(url: str, timeout: float = 25.0):
+        calls["n"] += 1
+        if "europepmc" in url:
+            pa.LAST_FETCH_FAILED = False
+            return {"resultList": {"result": [{"abstractText": "text"}]}}
+        pa.LAST_FETCH_FAILED = True
+        return None
+
+    monkeypatch.setattr(pa, "_get_json", first_fails_then_answers)
+    again = pa.fetch("doi_test", doi="10.1016/S0140-6736(20)30183-5", server="biorxiv")
+    assert again and again["source"] == "europepmc-doi", again
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 
