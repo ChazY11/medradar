@@ -12733,6 +12733,47 @@ def test_promoting_the_entry_refuses_while_the_ports_are_shut():
     assert payload["console_step"] == CONSOLE_STEP
 
 
+def test_the_patent_lane_is_shown_night_by_night():
+    """Round 105, clause (1). The lane printed one total and, since round 97, one net-per-request. "The source gives nothing"
+    and "the source took 26 requests and refused 26" are different facts, and only a per-night table distinguishes them."""
+    import re
+
+    from medradar.radar.pages import _patent_nights_block
+
+    rows = [
+        # Before the budget existed: requests were not recorded.
+        {"run": "2026-11-29T20:31:01+00:00", "net": 0, "requests": 0, "blocked": 0},
+        # A night where the window was shut: every request refused.
+        {"run": "2026-12-02T20:20:00+00:00", "net": 0, "requests": 26, "blocked": 26},
+        # A night that produced something.
+        {"run": "2026-12-03T20:20:00+00:00", "net": 89, "requests": 24, "blocked": 2},
+        # A rehearsal must not be counted as a night's work.
+        {"run": "2026-12-04T20:20:00+00:00", "net": 80, "requests": 26, "blocked": 0, "dry": True},
+    ]
+    text = " ".join(re.sub(r"<[^>]+>", " ", _patent_nights_block(rows)).split())
+    assert "按晚" in text
+    # A dash, not a zero: the night did not spend zero requests, it did not record them.
+    assert "—" in text and "不等于那里消耗了 0 次" in text
+    assert "窗口关着" in text
+    assert "有净增" in text
+    assert "演练" in text
+
+    # No ledger at all: no block rather than an empty table.
+    assert _patent_nights_block([]) == ""
+
+    # Only the last ten nights are shown, so the page stays a page.
+    long_run = [{"run": f"2026-12-{day:02d}T20:20:00+00:00", "net": 0, "requests": 24, "blocked": 0}
+                for day in range(1, 21)]
+    shown = " ".join(re.sub(r"<[^>]+>", " ", _patent_nights_block(long_run)).split())
+    assert shown.count("20:20") == 10
+
+    from pathlib import Path as _P
+
+    pages = (_P(__file__).resolve().parents[1] / "medradar" / "radar" / "pages.py").read_text(encoding="utf-8")
+    assert "_patent_nights_block(patent_nights)" in pages
+    assert "patent_nights=night_rows" in pages
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 

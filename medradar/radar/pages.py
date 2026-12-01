@@ -1540,6 +1540,7 @@ def ops_page(*, data: Mapping[str, Any], build: Mapping[str, Any] | None = None,
              night: Mapping[str, Any] | None = None,
              probe: Mapping[str, Any] | None = None,
              patent_days: Sequence[Mapping[str, Any]] | None = None,
+             patent_nights: Sequence[Mapping[str, Any]] | None = None,
              tunnel_history: Sequence[Mapping[str, Any]] | None = None,
              radar_dir: Any = None,
              history: Mapping[str, Any] | None = None,
@@ -1561,6 +1562,7 @@ def ops_page(*, data: Mapping[str, Any], build: Mapping[str, Any] | None = None,
 {_night_deltas(night or {})}
 {_tunnel_block(tunnel_history or [])}
 {_entry_block(radar_dir=radar_dir)}
+{_patent_nights_block(patent_nights)}
 {_selfcheck_history_block(radar_dir)}
 {_precomputed_block(precomputed or [])}
 {_access_ask_block()}
@@ -3876,6 +3878,43 @@ _TABLE_LABELS: dict[str, str] = {
     "product_code_class": "产品码口径（表）",
     "specialty_stats": "领域分布",
 }
+
+
+def _patent_nights_block(nights: Sequence[Mapping[str, Any]] | None = None) -> str:
+    """Night by night: how many requests the source took, what they returned, how many it refused.
+
+    Round 105. The patent lane prints a total and, since round 97, net-per-request - but only as one number over all recorded
+    nights. "The source gives us nothing" and "the source took 26 requests and refused 26" are different facts, and only a
+    per-night table shows which one is true this week.
+    """
+    rows = list(nights or [])
+    if not rows:
+        return ""
+    cells = []
+    for item in rows[-10:]:
+        requests = item.get("requests")
+        # A night that predates the budget shows a dash, not a zero: it did not spend zero requests, it did not record them.
+        spent = f'{n(int(requests))}' if requests else "—"
+        blocked = f'{n(int(item.get("blocked") or 0))}' if requests else "—"
+        net = int(item.get("net") or 0)
+        # Order matters: a rehearsal is a rehearsal whatever its net says, and a night where every request was refused is
+        # the source being shut, not the lane being slow.
+        if item.get("dry"):
+            mark = "演练（不算产能）"
+        elif net > 0:
+            mark = "<b>有净增</b>"
+        elif requests and int(item.get("blocked") or 0) >= int(requests):
+            mark = "窗口关着"
+        else:
+            mark = "净增 0"
+        cells.append(f'<tr><td class="small">{esc(str(item.get("run") or "")[5:16])}</td>'
+                     f'<td class="num">{spent}</td><td class="num">{blocked}</td>'
+                     f'<td class="num">{n(net)}</td><td class="small">{mark}</td></tr>')
+    return ('<h2>专利抓取：按晚</h2>'
+            '<p class="muted small">每一次夜间运行的请求数、被源挡掉多少、净增多少。'
+            '<b>没有记请求数的夜晚显示 —</b>——那时还没有预算，不等于那里消耗了 0 次。</p>'
+            '<div class="card"><table><thead><tr><th>开始</th><th>请求</th><th>被挡</th><th>净增</th><th>判定</th></tr></thead>'
+            f'<tbody>{"".join(cells)}</tbody></table></div>')
 
 
 def _precomputed_block(rows: Sequence[Mapping[str, Any]], explained: Mapping[str, str] | None = None,
@@ -6233,8 +6272,17 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
                     quiet.note("render@ops4", error)
                 finally:
                     store2.close()
+            # Round 105: the per-night table reads the ledger directly - no new data needed, and no network.
+            night_rows: list[dict[str, Any]] = []
+            try:
+                from .nightly import patent_nights as _patent_nights
+
+                night_rows = list(_patent_nights(getattr(service.paths, "radar", None)).get("nights") or [])
+            except Exception as error:  # noqa: BLE001 - the page renders without it
+                quiet.note("render@ops5", error)
             return ops_page(data=data, build=build_state, inventory=stock, night=night, probe=probe,
-                            patent_days=patent_days, tunnel_history=_tunnel_rows(),
+                            patent_days=patent_days, patent_nights=night_rows,
+                            tunnel_history=_tunnel_rows(),
                             history=_ops_history_summary(),
                             radar_dir=getattr(service.paths, "radar", None),
                             precomputed=precomputed)
