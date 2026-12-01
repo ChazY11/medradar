@@ -1357,7 +1357,8 @@ def _bodyless_rows(payload: Mapping[str, Any]) -> list[dict[str, Any]]:
     the corpus scan names them `identifier` and `published`. A recipient got a list of titles with no way to look any of
     them up - the export and the page were describing the same rows with different keys, and no test compared them.
     """
-    from .paper_abstract import default_radar_dir, load as load_abstracts, lookup as abstract_lookup
+    from .paper_abstract import (default_radar_dir, load as load_abstracts, lookup as abstract_lookup,
+                                 lookup_absent as absent_lookup)
 
     try:
         cache = load_abstracts(default_radar_dir())
@@ -1377,6 +1378,9 @@ def _bodyless_rows(payload: Mapping[str, Any]) -> list[dict[str, Any]]:
             "abstract": entry.get("abstract") or "",
             "abstract_level": entry.get("level") or "",
             "abstract_source": entry.get("source") or "",
+            # Round 96: the "source has none" marker lives in `lookup_absent`, not in `level`. Without this the export
+            # called 66 already-checked records 「会换源再试」 while the tool's own tally said retryable=0.
+            "absent": bool(absent_lookup(cache, identifier=ident, doi=str(item.get("doi") or ""))),
         })
     return out
 
@@ -1431,7 +1435,7 @@ def _next_pair(row: Mapping[str, Any]) -> dict[str, str]:
 
     label, note = next_step(str(row.get("status") or ""),
                             has_abstract=bool(row.get("abstract")),
-                            absent=bool(row.get("abstract_level") in ("源方无摘要", "no_abstract_at_source")))
+                            absent=bool(row.get("absent")))
     return {"label": label, "note": note}
 
 

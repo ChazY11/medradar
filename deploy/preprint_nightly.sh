@@ -362,10 +362,14 @@ else
 fi
 
 echo "[$(date -Is)] abstracts"
-"$PY" "$REL/tools/fill_abstracts.py" --radar-dir /srv/medradar/data/radar --limit 40 --pause 0.1 --recheck-absent 5 --absent-age-days 7 \
+"$PY" "$REL/tools/fill_abstracts.py" --radar-dir /srv/medradar/data/radar --limit 40 --pause 0.1 --recheck-absent 5 --absent-age-days 7 --json-summary \
     > $WORK/step_abstracts.log 2>&1 || true
 tail -2 $WORK/step_abstracts.log
-mark "abstracts" ok "$(grep -oE '\(\+[0-9]+ 摘要, [0-9]+ 源方无摘要[^)]*\)' $WORK/step_abstracts.log | head -1)"
+# Round 96: record the numbers, not the prose. `with_abstract` / `records` is the degradation rate; `recovered` is what
+# last night's re-check actually rescued.
+grep -m1 '^{.*}$' $WORK/step_abstracts.log > $WORK/step_abstracts.json 2>/dev/null || true
+markn "abstracts" ok "降级 $(num '"with_abstract": [0-9]+' $WORK/step_abstracts.json)/$(num '"records": [0-9]+' $WORK/step_abstracts.json) · 可重试 $(num '"retryable": [0-9]+' $WORK/step_abstracts.json) · 救回 $(num '"recovered": [0-9]+' $WORK/step_abstracts.json)" \
+  "with_abstract=$(num '"with_abstract": [0-9]+' $WORK/step_abstracts.json),records=$(num '"records": [0-9]+' $WORK/step_abstracts.json),retryable=$(num '"retryable": [0-9]+' $WORK/step_abstracts.json),recovered=$(num '"recovered": [0-9]+' $WORK/step_abstracts.json),missed=$(num '"missed": [0-9]+' $WORK/step_abstracts.json)"
 
 # Round 9 added a second, smaller patent probe here ("nothing was retrying") and round 13 removed it: the
 # nightly already retried 6 companies x 2 pages in the loop above (`patents:$attempt`), the ledger said so,

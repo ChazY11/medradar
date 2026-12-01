@@ -9069,7 +9069,8 @@ def test_the_nightly_has_one_patent_probe_and_the_abstract_step():
     assert "patents probe" not in script            # the duplicate is gone
     assert "patents:$attempt" in script             # the original retry loop is not
     assert script.count('echo "[$(date -Is)] abstracts"') == 1
-    assert 'mark "abstracts"' in script
+    # Round 96 turned this row from a tick into numbers (degradation rate + rescued), so the call is `markn` now.
+    assert 'markn "abstracts"' in script
     # The per-company rows the page reads come from the tool both paths call, not from a second probe.
     assert "google_patents.py" in script
     # And the ledger the nightly writes is one row per step, which is what /ops reads.
@@ -12263,6 +12264,41 @@ def test_every_no_body_record_says_what_happens_next():
     assert "from .preprint_meta import next_step as _next_step" in pages
     assert "<th>下一步</th>" in pages
     assert "_next_step(status, has_abstract=bool(entry), absent=bool(absent))" in pages
+
+
+def test_the_degradation_rate_is_measurable_and_both_sides_agree(tmp_path):
+    """Round 96, clause (2). The degradation rate is a metric only if it is measured every night, so `fill_abstracts`
+    emits one JSON line the nightly records. While wiring it, the two sides disagreed about what "absent at source" means:
+    the export looked at `abstract_level` (which only positive abstracts fill) and called 66 already-checked records
+    「会换源再试」, while the tool's tally said retryable=0."""
+    import json
+    import re
+    from pathlib import Path as _Path
+
+    tool = (_Path(__file__).resolve().parents[1] / "tools" / "fill_abstracts.py").read_text(encoding="utf-8")
+    assert "--json-summary" in tool
+    for key in ("records", "with_abstract", "absent_at_source", "retryable", "recovered"):
+        assert f'"{key}"' in tool, key
+    # `retryable` counts only records with neither an abstract nor an absence marker.
+    assert "lookup_absent(cache, identifier=ident" in tool
+
+    # The nightly records numbers, not prose, and it does not use bash-only syntax under `sh`.
+    nightly = (_Path(__file__).resolve().parents[1] / "deploy" / "preprint_nightly.sh").read_text(encoding="utf-8")
+    assert "--json-summary" in nightly
+    assert 'markn "abstracts"' in nightly
+    assert "with_abstract=" in nightly and "retryable=" in nightly
+    assert "<<<" not in nightly, "nightly runs under sh; here-strings are a bash extension"
+
+    # The export and the page must classify a record the same way: an "absent" marker wins over the raw status.
+    export = (_Path(__file__).resolve().parents[1] / "medradar" / "radar" / "export.py").read_text(encoding="utf-8")
+    assert '"absent": bool(absent_lookup(cache' in export
+    assert 'absent=bool(row.get("absent"))' in export
+    from medradar.radar.preprint_meta import next_step
+
+    # A record with the marker is "done", whatever its status says.
+    assert next_step("failed", absent=True)[0] == "到此为止"
+    # …and a record with no marker is still worth retrying.
+    assert next_step("failed", absent=False)[0] == "会换源再试"
 
 
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):

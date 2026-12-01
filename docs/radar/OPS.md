@@ -154,9 +154,8 @@ python3 <release>/tools/selfcheck.py --quick    # 跳过两个慢的探针
 6. `field links`
 7. `field trends`
 8. `rising terms`
-9. `abstracts`
-10. `code leaders`
-11. `done`
+9. `code leaders`
+10. `done`
 
 ### 每份数据的用途（从 data_inventory 读出）
 

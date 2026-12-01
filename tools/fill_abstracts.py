@@ -47,6 +47,10 @@ def main() -> int:
     parser.add_argument("--summary", action="store_true")
     # Round 79: an absence is a claim with a date. Without this flag the loop skips every record already marked
     # "the source has none", so that claim could never be re-examined - a permanent assertion about a moving source.
+    # Round 96: one line of JSON at the end, so the nightly records numbers instead of parsing prose. The degradation
+    # rate is a metric only if it is measured every night.
+    parser.add_argument("--json-summary", action="store_true",
+                        help="print one JSON object with the totals the nightly records")
     parser.add_argument("--recheck-absent", type=int, default=0,
                         help="re-ask N records whose 'no abstract' marker is older than --absent-age-days")
     parser.add_argument("--absent-age-days", type=float, default=7.0,
@@ -141,6 +145,32 @@ def main() -> int:
     if rechecked:
         # Round 79: an absence was re-examined, and this says how it went instead of leaving the claim standing forever.
         print(f"  复核 {rechecked} 条旧的无摘要标记：救回 {recovered} 条，其余仍是源方无摘要")
+
+    if args.json_summary:
+        # Totals as they stand *after* this run, plus what this run did. `retryable` is the number the page calls 「会重试」:
+        # rate-limited and failed records with no abstract yet - the population a night can still rescue.
+        with_abstract = 0
+        absent_marked = 0
+        retryable = 0
+        for row in rows:
+            ident, doi, status = row.get("identifier", ""), row.get("doi", ""), str(row.get("status") or "")
+            if paper_abstract.lookup(cache, identifier=ident, doi=doi):
+                with_abstract += 1
+            elif paper_abstract.lookup_absent(cache, identifier=ident, doi=doi):
+                absent_marked += 1
+            elif status in ("rate_limited_block", "failed"):
+                retryable += 1
+        print(json.dumps({
+            "records": len(rows),
+            "with_abstract": with_abstract,
+            "absent_at_source": absent_marked,
+            "retryable": retryable,
+            "abstracts": fetched,
+            "new_absent": absent,
+            "missed": missed,
+            "rechecked": rechecked,
+            "recovered": recovered,
+        }, ensure_ascii=False))
     return 0
 
 
