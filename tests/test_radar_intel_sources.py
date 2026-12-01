@@ -14979,8 +14979,11 @@ def test_the_window_probe_reports_how_often_the_door_is_open(tmp_path):
     assert "带回 2 条新的申请人记录" in text
     # A closed door is named as the explanation for the drought, not as a failure to try harder.
     assert "不是抓得不够努力" in text
-    # And the cost of the probe is stated, so nobody has to worry that it is hammering the source.
-    assert "最多 6 次请求" in text and "第一次被拒就停" in text
+    # And the cost of the probe is stated in both modes, so nobody has to worry that it is hammering the source.
+    # Round 168 lowered the shut-door cost from 3 requests to 1 after measuring that 19 shut probes spent 62 requests for nothing.
+    assert "门关着时 1 家公司 1 页、最多 2 次请求" in text
+    assert "最多 20 次请求，最多 4 片" in text
+    assert "第一次被拒就停" in text
 
     # A healthy duty cycle reads differently.
     healthy = [{"at": f"2026-12-02T03:{minute:02d}:00+08:00", "requests": 6, "blocked": 0,
@@ -15044,9 +15047,12 @@ def test_the_probe_takes_a_bigger_slice_after_an_open_window(tmp_path):
 
     script = (_P(__file__).resolve().parents[1] / "deploy" / "ops" / "patent_window.sh").read_text(encoding="utf-8")
     assert b"\r" not in script.encode("utf-8")
-    # Both modes exist and differ in exactly the ways that matter.
-    assert "MODE=seize; COMPANIES=2; PAGES=8; MAXREQ=20" in script
-    assert "MODE=probe; COMPANIES=1; PAGES=3; MAXREQ=6" in script
+    # Round 168: the shut-door path drops to one page (measured: 19 shut probes spent 62 requests and bought nothing), and the open-door
+    # path repeats slices until the source refuses.
+    assert "slice 1 1 2" in script, "a shut door must cost one request, not three"
+    assert "while [ \"$SLICES\" -lt 4 ]" in script
+    assert "slice 2 8 20" in script
+    assert '"slices":%s' in script
     # The decision reads the previous row's two fields, tolerating either spacing - the first version's glob assumed a space after the
     # colon and never matched the row this script writes itself.
     assert "\"rows\": ?[0-9]+" in script and "\"net\": ?[0-9]+" in script

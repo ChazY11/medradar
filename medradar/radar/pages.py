@@ -4643,8 +4643,10 @@ def _patent_window_block(radar_dir: Any = None) -> str:
             (f'<p class="small muted">其中 {n(int(state.get("seize") or 0))} 次是「上一次门开着」后的加量探测'
              f'（带回 {n(int(state.get("seize_net") or 0))} 条）；其余是廉价探测——门关着时一次只花一两秒。</p>'
              if state.get("seize") else "") +
-            '<p class="muted small">探测是廉价且自限的：1 家公司、3 页、最多 6 次请求，第一次被拒就停。'
-            '门关着时一次探测只花一两秒。每次探测都记账，开与不开都记——这样「门多久开一次」是量出来的，不是猜的。</p>')
+            '<p class="muted small">探测是廉价且自限的：<b>门关着时 1 家公司 1 页、最多 2 次请求</b>'
+            '（实测：19 次关着时的探测白花了 62 次请求，所以把每次的代价压到 1 次）；'
+            '<b>门开着时连续抢片，每片 2 家公司 8 页、最多 20 次请求，最多 4 片</b>，第一次被拒就停。'
+            '每次探测都记账，开与不开都记——这样「门多久开一次」是量出来的，不是猜的。</p>')
 
 
 def _patent_group_block(lane: Mapping[str, Any] | None = None) -> str:
