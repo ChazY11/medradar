@@ -134,7 +134,11 @@ for attempt in 1 2 3; do
   patent_blocked=$((patent_blocked + $(num '"blocked": [0-9]+' $WORK/step_patents_$attempt.log)))
   [ "$attempt" -lt 3 ] && sleep 600
 done
-markn "patents_budget" ok "requests=$patent_requests blocked=$patent_blocked attempts=3"
+# The row must return = the page reads `counts.{requests,blocked}` (medradar/radar/nightly.py:186), not the note text. Writing it as
+# prose here would repeat the round-140 defect in a new shape: recorded, still unreadable.
+MEDRADAR_RADAR_DIR=${MEDRADAR_RADAR_DIR:-/srv/medradar/data/radar} "$PY" "$LOG" mark "patents_budget" ok \
+  "三次尝试合计（零也写：没花请求也是事实）" "$RUN" \
+  --count "requests=$patent_requests,blocked=$patent_blocked" $DRY_FLAG 2>/dev/null || true
 
 # europepmc answered 200 while the preprint host and Google were both refusing this address, so it
 # is the lane that actually adds papers on a blocked night: 20 candidates stored 9 new full texts.

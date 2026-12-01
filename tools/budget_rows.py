@@ -59,10 +59,16 @@ def audit(path: str | Path = DEFAULT) -> dict[str, object]:
             entry["patent"] = True
         if step == "patents_budget":
             entry["budget_row"] = True
-            note = str(row.get("note") or "")
-            match = re.search(r"requests=(\d+)\s+blocked=(\d+)", note)
-            if match:
-                entry["structured"] = (int(match.group(1)), int(match.group(2)))
+            counts = row.get("counts") or {}
+            # The page reads `counts` (medradar/radar/nightly.py), so this does too; the note form is accepted for rows written by
+            # the first version of this fix, which was shipped for a few minutes before the shape was corrected.
+            if isinstance(counts, dict) and "requests" in counts:
+                entry["structured"] = (int(counts.get("requests") or 0), int(counts.get("blocked") or 0))
+            else:
+                note = str(row.get("note") or "")
+                match = re.search(r"requests=(\d+)\s+blocked=(\d+)", note)
+                if match:
+                    entry["structured"] = (int(match.group(1)), int(match.group(2)))
         elif step.startswith("patents:"):
             note = str(row.get("note") or row.get("detail") or "")
             match = NOTE_PATTERN.search(note)

@@ -10832,7 +10832,9 @@ def test_the_nightly_script_is_executable_by_a_real_shell(tmp_path):
     assert "st() { if [ \"${1:-0}\" -eq 0 ]" in text
     # A rehearsal must not write ordinary-looking step rows: measured on the first dry run of this script, `start` was
     # marked dry=true while every step row said dry=false, so /ops could present a rehearsal as the night's work.
-    assert text.count("$DRY_FLAG 2>/dev/null") == 3, "mark, markn and start must all carry the dry flag"
+    # Round 141: a fourth writer appeared (the patents budget row, written straight through the log tool so it can carry two
+    # `--count` keys). The count is still exact on purpose: a new writer that forgets the flag must break this, not slip in.
+    assert text.count("$DRY_FLAG 2>/dev/null") == 4, "start, mark, markn and the budget row must all carry the dry flag"
     # Round 61: the failure counter was labelled "503" but counted every TransientHttpError - a 500 was reported as
     # "503 1" on a real run. The key now says what it is.
     assert "errors=$(grep -c TransientHttpError" in text
@@ -14216,8 +14218,9 @@ def test_a_patent_night_without_a_budget_row_is_named(tmp_path):
         {"run": "2026-11-27T19:15:48+00:00", "step": "done"},
         # A night after the fix: the structured row carries it.
         {"run": "2026-12-02T04:20:00+00:00", "step": "patents:1", "ok": True, "note": "请求 9 · 被挡 9 · 错误 9"},
+        # The shape the page reads: `counts`, not prose.
         {"run": "2026-12-02T04:20:00+00:00", "step": "patents_budget", "ok": True,
-         "note": "requests=26 blocked=11 attempts=3"},
+         "note": "三次尝试合计", "counts": {"requests": 26, "blocked": 11}},
         # A night with no patent step at all: not this check's business.
         {"run": "2026-12-02T04:20:00+00:00", "step": "preprints", "ok": True, "note": "stored 4"},
     ]
@@ -14243,7 +14246,10 @@ def test_a_patent_night_without_a_budget_row_is_named(tmp_path):
 
     # The script that writes it must actually write it - a check whose producer was never changed proves nothing.
     script = (_P(__file__).resolve().parents[1] / "deploy" / "preprint_nightly.sh").read_text(encoding="utf-8")
-    assert 'markn "patents_budget" ok "requests=$patent_requests blocked=$patent_blocked attempts=3"' in script
+    # The row must carry `counts`, because that is what the page reads (nightly.py reads counts.requests). Written as prose it
+    # would repeat the round-140 defect in a new shape: recorded, still unreadable.
+    assert '--count "requests=$patent_requests,blocked=$patent_blocked"' in script
+    assert '"patents_budget" ok' in script
     # And zero is written too: "no requests spent" is a fact worth having.
     assert "patent_requests=0" in script
 
