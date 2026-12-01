@@ -15035,6 +15035,42 @@ def test_the_stop_rule_tells_two_causes_apart():
     assert "不给结论" in thin_block
 
 
+def test_the_probe_takes_a_bigger_slice_after_an_open_window(tmp_path):
+    """Round 163. The probe used to take the same slice every time, so an open window got three pages and was gone. It now reads its own
+    last row: open → seize (2 companies, 8 pages, up to 20 requests); shut → stay cheap (6 requests)."""
+    import re
+    from pathlib import Path as _P
+
+    script = (_P(__file__).resolve().parents[1] / "deploy" / "ops" / "patent_window.sh").read_text(encoding="utf-8")
+    assert b"\r" not in script.encode("utf-8")
+    # Both modes exist and differ in exactly the ways that matter.
+    assert "MODE=seize; COMPANIES=2; PAGES=8; MAXREQ=20" in script
+    assert "MODE=probe; COMPANIES=1; PAGES=3; MAXREQ=6" in script
+    # The decision reads the previous row's two fields, tolerating either spacing - the first version's glob assumed a space after the
+    # colon and never matched the row this script writes itself.
+    assert "\"rows\": ?[0-9]+" in script and "\"net\": ?[0-9]+" in script
+    # Every row records its mode, so the split is measurable rather than inferred.
+    assert '\"mode\":\"%s\"' in script
+
+    # The page reports the split.
+    import json
+
+    from medradar.radar.pages import _window_state
+
+    radar = tmp_path / "radar"
+    radar.mkdir()
+    rows = ([{"at": f"2026-12-02T03:{minute:02d}:00+08:00", "mode": "probe", "requests": 3,
+              "blocked": 1, "rows": 0, "net": 0} for minute in range(30)] +
+            [{"at": "2026-12-02T04:00:00+08:00", "mode": "seize", "requests": 20,
+              "blocked": 0, "rows": 16, "net": 7}])
+    (radar / "patent_window.jsonl").write_text(
+        "\n".join(json.dumps(row) for row in rows) + "\n", encoding="utf-8")
+    state = _window_state(radar)
+    assert state["samples"] == 31 and state["seize"] == 1
+    assert state["seize_net"] == 7
+    assert state["opened"] == 1
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 
