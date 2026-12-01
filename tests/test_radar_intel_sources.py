@@ -13416,6 +13416,66 @@ def test_the_page_wording_and_the_checker_come_from_one_place():
     assert "语料一共收录了" not in pages and "语料一共收录了" not in audit
 
 
+def test_each_company_attempt_is_shown_with_what_it_contributes():
+    """Round 123, clause (1). The ledger records a night's net total and the queue says who is next, but nothing showed the middle:
+    「Smith & Nephew 被拒 500」 beside 「Biomet 拿到了，现在贡献 174 条」. Without that, 「每晚 3 家」 is a rate with no evidence of
+    motion."""
+    import re
+    import sqlite3
+
+    from medradar.radar.pages import _patent_attempts_block, _patent_attempts_html
+
+    class FakeReference:
+        def __init__(self, path):
+            self.conn = sqlite3.connect(path)
+
+    db = Path(__file__).with_name("_attempts_fixture.db")
+    if db.exists():
+        db.unlink()
+    conn = sqlite3.connect(db)
+    conn.executescript(
+        "CREATE TABLE patent_fetch_attempt (at TEXT, assignee TEXT, source TEXT, ok INTEGER,"
+        " http_status INTEGER, reason TEXT);"
+        "CREATE TABLE bulk_patent_assignee (patent_id TEXT, assignee_id TEXT, organization TEXT,"
+        " organization_norm TEXT, assignee_type TEXT);")
+    conn.execute("INSERT INTO patent_fetch_attempt VALUES "
+                 "('2026-12-01T03:46:58+00:00','Biomet Orthopedics, LLC','google_patents',1,0,'')")
+    conn.execute("INSERT INTO patent_fetch_attempt VALUES "
+                 "('2026-12-01T03:46:56+00:00','Smith & Nephew, Inc.','google_patents',0,500,'TransientHttpError')")
+    # Biomet's rows are all search hits: 120 of them, and **zero** applicant records. That is the case that made a successful
+    # fetch look like it produced nothing until the two counts were separated.
+    for index in range(120):
+        conn.execute("INSERT INTO bulk_patent_assignee VALUES (?,?,?,?,?)",
+                     (f"US{index}", "0", "Biomet Orthopedics, LLC", "BIOMET ORTHOPEDICS", "query_matched"))
+    conn.execute("INSERT INTO bulk_patent_assignee VALUES ('US9','1','Nuvasive, Inc.','NUVASIVE','applicant')")
+    conn.commit()
+    conn.close()
+
+    reference = FakeReference(db)
+    try:
+        state = _patent_attempts_block(reference)
+        assert state["available"] is True
+        assert len(state["rows"]) == 2
+        first = state["rows"][0]
+        # Newest first, and a failure carries the status code rather than an empty cell.
+        assert first["assignee"] == "Biomet Orthopedics, LLC" and first["ok"] is True
+        # 120 rows, none of them an applicant record - both numbers shown, neither silently merged.
+        assert first["contributed"] == 0 and first["matched"] == 120, first
+        assert state["rows"][1]["status"] == 500 and state["rows"][1]["reason"].startswith("TransientHttpError")
+        text = " ".join(re.sub(r"<[^>]+>", " ", _patent_attempts_html(state)).split())
+        assert "按公司的抓取记录" in text
+        assert "被拒（500）" in text and "拿到" in text
+        assert "检索命中（不计）" in text and "检索命中不算申请人记录" in text
+        # A missing table is "nothing attempted yet", not a crash on the page.
+        reference.conn.execute("DROP TABLE patent_fetch_attempt")
+        reference.conn.commit()
+        broken = _patent_attempts_block(reference)
+        assert broken["available"] is False and broken["reason"]
+    finally:
+        reference.conn.close()
+        db.unlink(missing_ok=True)
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 

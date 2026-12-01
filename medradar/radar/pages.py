@@ -2659,7 +2659,8 @@ def sources_page(*, meta: Mapping[str, Any], coverage: Mapping[str, Any] | None 
                  inventory: Sequence[Mapping[str, Any]] | None = None,
                  build: Mapping[str, Any] | None = None,
                  tunnel: Mapping[str, Any] | None = None,
-                 patent_pending: Mapping[str, Any] | None = None) -> str:
+                 patent_pending: Mapping[str, Any] | None = None,
+                 patent_attempts: Mapping[str, Any] | None = None) -> str:
     """What this deployment holds, how wide each set reaches, and what is still missing.
 
     Rewritten after the first audit found the page printing raw JSON, an empty source table, and a
@@ -2855,6 +2856,7 @@ def sources_page(*, meta: Mapping[str, Any], coverage: Mapping[str, Any] | None 
 {_inventory_block(inventory or [])}
 {_patent_lane_block((data.get("shape") or {}).get("patent_lane") or {})}
 {_patent_pending_block(patent_pending)}
+{_patent_attempts_html(patent_attempts)}
 {windows_note}
 <h2>还没做到的</h2>
 <div class="card"><ul class="small">{gap_items}</ul></div>
@@ -4174,6 +4176,67 @@ def _claims_block() -> str:
             '「没有」就是没有。</p>'
             f'<div class="card"><table><thead><tr><th>断言</th><th>出现位置</th><th>谁在盯着</th></tr></thead>'
             f'<tbody>{"".join(rows)}</tbody></table></div>')
+
+
+def _patent_attempts_block(reference: Any, *, limit: int = 8) -> dict[str, Any]:
+    """The last few per-company attempts: who was tried, what came back, and what that company now contributes.
+
+    Round 123. The ledger records a night's net total, and the queue says who is next - but nothing showed the middle: 「Smith &
+    Nephew 被拒 500」 next to 「Biomet 成功了，现在贡献 174 条」. Without that, 「每晚 3 家」 is a rate with no evidence of motion.
+    """
+    try:
+        rows = reference.conn.execute(
+            "SELECT at, assignee, ok, http_status, reason FROM patent_fetch_attempt "
+            "ORDER BY at DESC LIMIT ?", (max(1, limit),)).fetchall()
+    except Exception as error:  # noqa: BLE001 - absent table means nothing has been attempted yet
+        return {"available": False, "reason": f"读不到尝试记录（{type(error).__name__}）", "rows": []}
+
+    out: list[dict[str, Any]] = []
+    for at, assignee, ok, status, reason in rows:
+        name = str(assignee or "")
+        applicants = matched = 0
+        try:
+            from medradar.radar.patents_bulk import _norm as _norm_name
+
+            norm = _norm_name(name)
+            row = reference.conn.execute(
+                "SELECT sum(CASE WHEN COALESCE(assignee_type, 'applicant') <> 'query_matched' THEN 1 ELSE 0 END),"
+                "       sum(CASE WHEN assignee_type = 'query_matched' THEN 1 ELSE 0 END) "
+                "  FROM bulk_patent_assignee WHERE organization_norm = ?", (norm,)).fetchone()
+            applicants = int((row or [0, 0])[0] or 0)
+            # Two numbers, not one. Biomet holds 120 rows and **every one is a search hit** - which this project does not count
+            # as an applicant record. Showing only the applicant count made a successful fetch look like it produced nothing.
+            matched = int((row or [0, 0])[1] or 0)
+        except Exception:  # noqa: BLE001
+            pass
+        out.append({"at": str(at or ""), "assignee": name, "ok": bool(ok),
+                    "status": int(status or 0),
+                    "reason": " ".join(str(reason or "").split())[:70],
+                    "contributed": applicants, "matched": matched})
+    return {"available": True, "reason": "", "rows": out}
+
+
+def _patent_attempts_html(state: Mapping[str, Any] | None) -> str:
+    data = dict(state or {})
+    if not data.get("available"):
+        return ""
+    rows = data.get("rows") or []
+    if not rows:
+        return '<p class="small muted">还没有按公司的抓取记录——第一次成功之后这里会出现。</p>'
+    cells = "".join(
+        f'<tr><td class="small">{esc(str(row["at"])[5:16].replace("T", " "))}</td>'
+        f'<td class="small">{esc(row["assignee"])}</td>'
+        f'<td class="small">{("拿到" if row["ok"] else "被拒（" + str(row["status"]) + "）")}</td>'
+        f'<td class="num">{n(int(row.get("contributed") or 0))}</td>'
+        f'<td class="num muted">{n(int(row.get("matched") or 0))}</td></tr>'
+        for row in rows)
+    return ('<h2>按公司的抓取记录</h2>'
+            '<p class="muted small">最近几次尝试，以及这家公司现在贡献多少条申请人记录。'
+            '「被拒」后面是源返回的状态码——被拒不是没试过。'
+            '两列分开：<b>检索命中不算申请人记录</b>，一家公司 120 行全是检索命中时，它贡献的申请人记录仍然是 0。</p>'
+            '<div class="card"><table><thead><tr><th>时间</th><th>公司</th><th>结果</th>'
+            '<th>申请人记录</th><th>检索命中（不计）</th></tr></thead>'
+            f'<tbody>{cells}</tbody></table></div>')
 
 
 def _precomputed_block(rows: Sequence[Mapping[str, Any]], explained: Mapping[str, str] | None = None,
@@ -6469,15 +6532,18 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
                 both = []
             # Round 110: the pending-companies list needs its own handle - the one above is closed in a `finally`.
             pending: dict[str, Any] = {}
+            attempts: dict[str, Any] = {}
             store4 = _store()
             if store4 is not None:
                 try:
                     pending = _patent_pending(store4)
+                    attempts = _patent_attempts_block(store4)
                 except Exception as error:  # noqa: BLE001 - the page renders without the list
                     quiet.note("render@sources-pending", error)
                 finally:
                     store4.close()
-            return sources_page(meta=meta, coverage=data, tunnel=tunnel, endpoints=both, patent_pending=pending,
+            return sources_page(meta=meta, coverage=data, tunnel=tunnel, endpoints=both,
+                                patent_pending=pending, patent_attempts=attempts,
                                 inventory=stock, build=build_state,
                                 night=summary_for_page(getattr(service.paths, "radar", None)))
 
