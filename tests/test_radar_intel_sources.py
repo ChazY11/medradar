@@ -11687,6 +11687,40 @@ def test_every_link_names_parameters_its_route_accepts():
     assert payload["checked"] > 100
 
 
+def test_no_count_describes_a_slice_while_claiming_the_population():
+    """Round 82, audit 27's second question. The defect has appeared three times (rounds 46, 78, 80): a number computed
+    over the rows on screen, printed as the number of records. This is the static check, and it must be able to fail."""
+    import subprocess
+    import sys
+    import tempfile
+    from pathlib import Path as _Path
+
+    from tools.truncation_audit import audit
+
+    report = audit()
+    assert report["functions"] > 100, report          # not a vacuous pass
+    assert report["verdict"] in ("ok", "findings")
+    assert not report["findings"], [f"{i['function']}:{i['line']} {i['detail']}" for i in report["findings"]]
+
+    # A planted case must be caught: sliced, counted, no total anywhere in the function.
+    root = _Path(__file__).resolve().parents[1]
+    temp = _Path(tempfile.mkdtemp())
+    bad = temp / "bad.py"
+    bad.write_text("def page(rows):\n    shown = rows[:10]\n    return str(len(shown))\n", encoding="utf-8")
+    done = subprocess.run([sys.executable, str(root / "tools" / "truncation_audit.py"), "--path", str(bad)],
+                          capture_output=True, text=True, timeout=120)
+    assert done.returncode == 1, done.stdout
+    assert "shown" in done.stdout
+
+    # And the same page done right passes: keeping the uncapped number is what satisfies it.
+    good = temp / "good.py"
+    good.write_text("def page(rows):\n    shown = rows[:10]\n    total = len(rows)\n    return str(total)\n",
+                    encoding="utf-8")
+    ok = subprocess.run([sys.executable, str(root / "tools" / "truncation_audit.py"), "--path", str(good)],
+                        capture_output=True, text=True, timeout=120)
+    assert ok.returncode == 0, ok.stdout
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 

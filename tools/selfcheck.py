@@ -61,6 +61,9 @@ CHECKS: tuple[tuple[str, list[str], str, bool], ...] = (
                           "--auth-file", "/etc/medradar/export-audit.cred", "--kinds", "trials",
                           "--population", "膝关节", "关节部件", "--entities"],
      "页面上的方向条数与导出文件的行数不一致——同一个标签下两个人群", False),
+    # Round 82: no count may describe a slice while claiming the population (rounds 46, 78, 80 were all this shape).
+    ("truncation audit", [str(ROOT / "tools" / "truncation_audit.py")],
+     "有计数描述的是切片、却写着是全量——这是已经犯过三次的那类错误", False),
     # Round 81: every link must name parameters its route accepts. `/trials?q=` was dropped in silence for two rounds
     # because nothing checked; a planted bad parameter makes this red (verified).
     ("link audit", [str(ROOT / "tools" / "link_audit.py")],
