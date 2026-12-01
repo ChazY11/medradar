@@ -14753,6 +14753,46 @@ def test_the_timer_script_is_checked_for_parsing_not_just_for_crlf(tmp_path):
     assert audit(tmp_path / "absent.sh")["verdict"] == "unknown"
 
 
+def test_a_rehearsal_does_not_satisfy_the_budget_requirement(tmp_path):
+    """Round 157. A rehearsal writes the same budget row with real counts - but it is not a night's work. Counting it as evidence would
+    let a dry run satisfy the check while the actual timer still recorded nothing, which is the exact gap rounds 140-156 were about."""
+    import json
+
+    from tools.budget_rows import audit
+
+    radar = tmp_path / "radar"
+    radar.mkdir()
+    ledger = radar / "nightly.jsonl"
+
+    def write(rows):
+        ledger.write_text("\n".join(json.dumps(row) for row in rows) + "\n", encoding="utf-8")
+
+    # Only a rehearsal: the requirement is still unmet, and the rehearsal is counted where it belongs.
+    write([
+        {"run": "2026-12-02T04:20:00+00:00", "step": "patents:1", "dry": True, "counts": {"net": 0}},
+        {"run": "2026-12-02T04:20:00+00:00", "step": "patents_budget", "dry": True,
+         "counts": {"requests": 9, "blocked": 9}},
+    ])
+    report = audit(str(ledger))
+    assert report["rehearsals"] == 1
+    assert report["patent_nights"] == 0
+    assert report["structured_nights"] == 0
+    # Nothing real is missing either - there was no real night to require anything of.
+    assert report["verdict"] == "ok", report["findings"]
+
+    # A real night without a budget row beside a rehearsal: the rehearsal must not cover for it.
+    write([
+        {"run": "2026-12-02T04:20:00+00:00", "step": "patents:1", "dry": True, "counts": {"net": 0}},
+        {"run": "2026-12-02T04:20:00+00:00", "step": "patents_budget", "dry": True,
+         "counts": {"requests": 9, "blocked": 9}},
+        {"run": "2099-01-01T04:20:00+00:00", "step": "patents:1", "counts": {"net": 0}},
+    ])
+    mixed = audit(str(ledger))
+    assert mixed["rehearsals"] == 1 and mixed["patent_nights"] == 1
+    assert mixed["verdict"] == "findings"
+    assert [item["run"] for item in mixed["findings"]] == ["2099-01-01T04:20:00+00:00"]
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 

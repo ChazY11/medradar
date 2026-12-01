@@ -60,9 +60,16 @@ def audit(path: str | Path = DEFAULT) -> dict[str, object]:
     findings: list[dict[str, str]] = []
     debt: list[dict[str, str]] = []
     rows: list[dict[str, object]] = []
+    rehearsals = 0
     patent_runs = [night for night in model["nights"]]
     for entry in patent_runs:
         run_id = str(entry.get("run") or "")
+        # Round 157: a rehearsal writes the same budget row, and its counts are real - but they are not a night's work. Counting one as
+        # "structured" would let a dry run satisfy this check while the actual timer still recorded nothing, which is the exact gap
+        # rounds 140-156 were about. Rehearsals are counted separately and never satisfy the requirement.
+        if entry.get("dry"):
+            rehearsals += 1
+            continue
         has = bool(entry.get("has_budget"))
         rows.append({"run": run_id,
                      "structured": (entry.get("requests"), entry.get("blocked")) if has else None,
@@ -74,7 +81,8 @@ def audit(path: str | Path = DEFAULT) -> dict[str, object]:
                 "why": "这一夜跑了专利步骤，却没有任何一行记下请求数——「每晚 3 家」无法被验证"}
         (debt if run_id[:10] < FIX_AT else findings).append(item)
     return {"verdict": "findings" if findings else "ok", "reason": "", "findings": findings,
-            "debt": debt, "rows": rows, "patent_nights": len(patent_runs),
+            "debt": debt, "rows": rows, "rehearsals": rehearsals,
+            "patent_nights": len(patent_runs) - rehearsals,
             "structured_nights": sum(1 for row in rows if row["has_budget"])}
 
 
@@ -90,7 +98,9 @@ def main(argv: list[str] | None = None) -> int:
     elif report["verdict"] == "unknown":
         print(f"  说不了：{report['reason']}")
     else:
-        print(f"  带专利步骤的夜晚 {report['patent_nights']} 次，其中 {report['structured_nights']} 次有结构化预算行")
+        print(f"  带专利步骤的真实夜晚 {report['patent_nights']} 次，其中 {report['structured_nights']} 次有结构化预算行")
+        if report.get("rehearsals"):
+            print(f"  另有 {report['rehearsals']} 次演练——它写的预算行是真的，但不算一夜的工作，所以不顶替这条要求")
         if report["debt"]:
             print(f"  历史欠账 {len(report['debt'])} 夜（{FIX_AT} 之前，那个数从来没被取过）：")
             print(f"    最早 {report['debt'][0]['run'][:16]} · 最晚 {report['debt'][-1]['run'][:16]}；"
