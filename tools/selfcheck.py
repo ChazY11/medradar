@@ -70,6 +70,11 @@ CHECKS: tuple[tuple[str, list[str], str, bool], ...] = (
     # in the one command that runs each tool (the same flag means different things in different steps).
     ("budget constants", [str(ROOT / "tools" / "budget_audit.py"), "--root", str(ROOT)],
      "页面上某个预算常量与夜间脚本实际传的值不一致——读者据以规划的那个数已经过期", True),
+    # Round 138 (audit 31 evidence, the other direction): not "does this number trace to a source" but "did a new untraced number
+    # appear". 220 numbers on the three pages have no live source today - registering all of them would be a list nobody maintains,
+    # so the check is a ratchet: the count may not grow unnoticed.
+    ("number census", [str(ROOT / "tools" / "number_census_check.py"), "--root", str(ROOT)],
+     "页面上出现了新的、说不出从哪来的数字——要么给它来源，要么明确接受", True),
     # Round 137 (audit 31 evidence): every number a reader makes a decision on traces to a named source, recomputed here rather than
     # trusted. The ones already recomputed by patent_audit / preprints_audit / remeasure are not repeated.
     ("number provenance", [str(ROOT / "tools" / "number_provenance.py")],
@@ -222,6 +227,7 @@ GUARDS: dict[str, str] = {
     "corrections doc": "「我说错过的，和它们为什么错」——这张清单不能落后于代码里的那份记录",
     "checklist review": "每项检查是「按结构选集合」还是「按文本选」——评审写的东西必须在代码里找得到",
     "number provenance": "「775 条检索命中」「还差 321 个受让人」这类数——每个都要说得出来自哪张表、哪条 SQL",
+    "number census": "「页面上有没有一个新出现的、说不出从哪来的数」——旧的欠账记在基线里，新的会被拦住",
     "budget constants": "「每晚 3 家，就是 276 晚」这类句子里的 3——页面、脚本、测试三方说的是同一个数",
     "remeasured claims": "「Cardinal Health 383,755 台器械、1 份批文」——一次性手测的数，每次自检重算一遍",
 }
@@ -234,6 +240,7 @@ HOST_ONLY = {"night verdict": "工作机上没有夜间账本",
              "preprints numbers": "工作机上没有语料与摘要缓存，也没有在跑的服务",
              "remeasured claims": "工作机上没有参考库（这个数在 reference_slim.db 里）",
              "number provenance": "工作机上没有参考库（这些数都在 reference_slim.db 里）",
+             "number census": "工作机上没有在跑的服务，也就没有页面可数",
              "night consistency": "工作机上没有夜间账本，也没有那些表",
              "stall audit": "工作机上没有夜间账本",
              "deploy stamp": "工作机上没有部署戳记",

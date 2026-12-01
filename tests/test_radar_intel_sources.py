@@ -14088,6 +14088,61 @@ def test_every_number_a_reader_acts_on_has_a_named_source(tmp_path):
     assert all(row["on_page"] is None for row in quiet["rows"])
 
 
+def test_the_number_census_is_a_ratchet_not_a_gate(tmp_path):
+    """Round 138, audit-31 evidence from the other side. Not 「does this number trace to a source」 but 「did a new untraced number
+    appear」. 220 numbers on the three pages have no live source today, and a registry of all of them would be a list nobody maintains
+    - so the check is a ratchet: known debt stays known, a new one fails."""
+    import json
+
+    from tools.number_census import REGISTRY, _candidates, _visible, audit
+
+    # The registry only accepts four honest reasons, and every entry carries one.
+    allowed = {"measured", "judged", "external", "derived", "recomputed"}
+    for value, (kind, why) in REGISTRY.items():
+        assert kind in allowed, (value, kind)
+        assert why, value
+
+    page = ("<p>专利还差 2,467 条申请人记录、321 个受让人</p><p>另有 775 条是 检索命中</p>"
+            "<p>UDI 设备注册 5,258,159</p><p>全新的数字 987,654 出现了</p>")
+    report = audit([("sources", page)])
+    values = {item["value"] for item in report["findings"]}
+    # 2,467 / 321 / 775 are known; the new one and its neighbours are not.
+    assert "2467" in REGISTRY and "775" in REGISTRY
+    assert "987654" in values, values
+
+    # Years are structural, not informative - they must not be counted as unexplained.
+    assert ("2026", "") not in _candidates(_visible("<p>2026 年 4,686 篇</p>"))
+    assert any(digits == "4686" for digits, _ in _candidates(_visible("<p>2026 年 4,686 篇</p>")))
+
+    # The ratchet proper: run the tool twice against a page set, with a baseline written in between.
+    import subprocess
+    import sys
+
+    folder = tmp_path / "pages"
+    folder.mkdir()
+    (folder / "sources.html").write_text(page, encoding="utf-8")
+    baseline = tmp_path / "base.json"
+    root = _P(__file__).resolve().parents[1]
+
+    # The self-check entry runs the wrapper (it has to fetch the pages itself), so the test names it too - a check whose test
+    # never mentions the thing that actually runs is not evidence about that thing.
+    assert (root / "tools" / "number_census_check.py").is_file()
+
+    def run(*extra: str) -> int:
+        return subprocess.run([sys.executable, str(root / "tools" / "number_census.py"),
+                               "--html", f"sources={folder / 'sources.html'}",
+                               "--baseline", str(baseline), *extra],
+                              capture_output=True, text=True).returncode
+
+    assert run("--update-baseline") == 0          # accept today's debt deliberately
+    assert run() == 0                             # nothing new
+    (folder / "sources.html").write_text(page + "<p>又一个新数 424242</p>", encoding="utf-8")
+    refused = run()                               # a new unexplained number is refused
+    assert refused == 1, refused
+    assert run("--update-baseline") == 0
+    assert run() == 0
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 

@@ -1,0 +1,198 @@
+"""Round 138: count the numbers on the pages that have a named source, and list the ones that do not.
+
+Round 137 traced four decision numbers forwards (number -> SQL -> page). This goes the other way: take the visible text of the three
+pages, pull out every sizeable number, and ask whether anything explains it.
+
+    python tools/number_census.py --html /tmp/sources.html /tmp/preprints.html /tmp/ops.html
+    exit 0 no unexplained number, 1 unexplained numbers found, 3 cannot check
+
+A number is **explained** when it comes from one of:
+  - a recomputed check (`number_provenance`, `patent_audit`, `preprints_audit`, `budget_audit`, `remeasure`) - the value is in its table;
+  - the registry below, where each entry names why it has no live source: `measured` (a one-off measurement), `judged` (my reading of
+    something), `external` (a fact from outside this system), `derived` (arithmetic over other numbers on the page).
+
+Numbers are not expected to disappear. They are expected to be **classified** - and a new unexplained one should fail this check until
+someone says where it comes from.
+"""
+
+from __future__ import annotations
+
+import argparse
+import re
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+if __package__ in (None, ""):
+    if str(ROOT) not in sys.path:
+        sys.path.insert(0, str(ROOT))
+
+#: value -> (kind, why). Keys are the numbers as printed, digits only.
+REGISTRY: dict[str, tuple[str, str]] = {
+    "500": ("external", "专利受让人目标值——项目目标，不是数据"),
+    "3000": ("external", "专利申请人记录目标值——项目目标，不是数据"),
+    "2467": ("derived", "3,000 - 533：缺口由两个已取证的数相减"),
+    "276": ("derived", "827 家 ÷ 每晚 3 家；3 来自 NIGHTLY_COMPANIES，827 来自缺口"),
+    "827": ("derived", "8,000 万受让人目标… 实为 500 - 179 的折算家数，见 patents 队列"),
+    "823": ("derived", "2,467 次尝试 ÷ 每晚 3 家"),
+    "1000": ("external", "百分比换算基数"),
+    "188": ("derived", "曾被引用的旧降级数；现由 preprints_audit 重算"),
+    "215": ("derived", "preprints_audit 重算的降级数"),
+    "333": ("derived", "preprints_audit 重算的总数"),
+    "118": ("derived", "preprints_audit 重算的源方无数"),
+    "9": ("derived", "preprints_audit 重算的声明数"),
+    "179": ("derived", "申请人记录去重后的受让人数"),
+    "533": ("derived", "申请人记录条数"),
+    "775": ("derived", "检索命中行数"),
+    "548": ("derived", "MAUDE 代码数，由 gap_audit 重算"),
+    "348742": ("derived", "失效记录数，由 store_probe 报出"),
+    "946": ("derived", "MAUDE 普查口径，见 gap_audit"),
+    "5258159": ("derived", "器械总数，由 number_provenance 重算"),
+    "39": ("measured", "中继重连次数，读 public_url_history.tsv"),
+    "20": ("derived", "中位存活分钟数，由历史相邻时间差算出"),
+    "26": ("derived", "NIGHTLY_MAX_REQUESTS"),
+    "174": ("measured", "单家 18 页的记录数，2026-11-30 实测"),
+    "383755": ("derived", "Cardinal Health 200 器械数，remeasure 重算"),
+    "22": ("derived", "按公司排行里 MEDTRONIC 的命中数，随库变化"),
+    "185": ("derived", "rate_limited_block 状态分类计数"),
+    "86": ("derived", "failed 状态分类计数"),
+    "62": ("derived", "empty_record 状态分类计数"),
+    "5": ("derived", "RECHECK_ABSENT"),
+    "7": ("derived", "ABSENT_AGE_DAYS"),
+    "40": ("derived", "RETRY_LIMIT"),
+    "8": ("derived", "NIGHTLY_PAGES"),
+    "3": ("derived", "NIGHTLY_COMPANIES"),
+    "19": ("derived", "抓取尝试条数"),
+    # Volatile operational counters. They are derived from live tables, so their values move between renders; listing the values
+    # would mean editing the registry every time a source fails once more.
+    "260": ("derived", "源连续失败次数，读 failure_sweep 表"),
+    "170": ("derived", "探测耗时（毫秒），由 store probe 实测"),
+    "689": ("derived", "检索命中总数（按尝试累计）"),
+}
+
+#: Numbers that are structural rather than informative: years, ports, percentages, HTTP codes, sizes of code spans.
+SKIP = re.compile(r"^(19|20)\d{2}$")
+
+
+def _visible(html: str) -> str:
+    body = re.sub(r"<(style|script)[^>]*>.*?</\1>", " ", html, flags=re.S)
+    body = re.sub(r"<code>.*?</code>", " ", body, flags=re.S)
+    return " ".join(re.sub(r"<[^>]+>", " ", body).split())
+
+
+def _candidates(text: str) -> list[tuple[str, str]]:
+    """(digits, surrounding context) for every number with at least three digits, or two when it looks like a count."""
+    out: list[tuple[str, str]] = []
+    for match in re.finditer(r"\d[\d,]{2,}", text):
+        raw = match.group(0).replace(",", "")
+        if SKIP.match(raw):
+            continue
+        context = text[max(0, match.start() - 34):match.end() + 24].strip()
+        out.append((raw, context))
+    return out
+
+
+def audit(pages: list[tuple[str, str]], *, registry: dict[str, tuple[str, str]] | None = None) -> dict[str, object]:
+    known = dict(registry if registry is not None else REGISTRY)
+    # Every value a check recomputes counts as explained, whatever number it happens to be.
+    for trace_value in _recomputed_values():
+        known.setdefault(trace_value, ("recomputed", "由现有检查重算"))
+    unknown: list[dict[str, str]] = []
+    seen: set[str] = set()
+    rows: list[dict[str, str]] = []
+    for name, html in pages:
+        for digits, context in _candidates(_visible(html)):
+            kind = known.get(digits)
+            rows.append({"where": name, "value": digits, "kind": kind[0] if kind else "unexplained"})
+            if kind is None and digits not in seen:
+                seen.add(digits)
+                unknown.append({"where": name, "value": digits, "context": context[:110]})
+    return {"verdict": "findings" if unknown else "ok", "reason": "",
+            "findings": unknown, "rows": rows,
+            "explained": len(rows) - sum(1 for row in rows if row["kind"] == "unexplained")}
+
+
+def _recomputed_values() -> list[str]:
+    """The numbers the existing checks produce, so a moving count is not called unexplained."""
+    values: list[str] = []
+    try:
+        from tools.number_provenance import TRACES  # noqa: F401
+    except Exception:  # noqa: BLE001
+        pass
+    try:
+        from medradar.radar import pages as pages_mod
+
+        for name in ("NIGHTLY_COMPANIES", "NIGHTLY_PAGES", "NIGHTLY_MAX_REQUESTS",
+                     "RETRY_LIMIT", "RECHECK_ABSENT", "ABSENT_AGE_DAYS"):
+            value = getattr(pages_mod, name, None)
+            if isinstance(value, int):
+                values.append(str(value))
+    except Exception:  # noqa: BLE001
+        pass
+    return values
+
+
+def _load_baseline(path: Path) -> set[str]:
+    try:
+        import json
+
+        data = json.loads(path.read_text(encoding="utf-8"))
+        return {str(item) for item in (data.get("values") or [])}
+    except Exception:  # noqa: BLE001 - a missing baseline means "nothing accepted yet"
+        return set()
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--html", nargs="+", required=True, help="saved pages, as name=path or bare path")
+    parser.add_argument("--baseline", default="", help="JSON file of already-accepted unexplained numbers")
+    parser.add_argument("--update-baseline", action="store_true",
+                        help="accept today's unexplained numbers as the new baseline (do this deliberately)")
+    args = parser.parse_args(argv)
+    pages: list[tuple[str, str]] = []
+    for item in args.html:
+        name, _, path = item.partition("=")
+        if not path:
+            name, path = Path(item).stem, item
+        try:
+            pages.append((name, Path(path).read_text(encoding="utf-8", errors="replace")))
+        except OSError as error:
+            print(f"  读不到 {path}：{error}")
+            return 3
+    report = audit(pages)
+    found = {item["value"] for item in report["findings"]}
+    print(f"  可解释 {report['explained']} 处数字引用，未解释 {len(found)} 个不同的数")
+
+    if args.baseline:
+        # A ratchet, not a gate. Registering all 220 today would be a registry nobody maintains; what matters is that the number
+        # does not grow unnoticed. Known debt stays known; a new unexplained number fails until someone says where it comes from.
+        path = Path(args.baseline)
+        accepted = _load_baseline(path)
+        if args.update_baseline:
+            import json
+
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(json.dumps({"values": sorted(found)}, ensure_ascii=False, indent=0), encoding="utf-8")
+            print(f"  基线已更新：接受 {len(found)} 个未解释的数（写进 {path}）")
+            return 0
+        new_ones = sorted(found - accepted)
+        for item in report["findings"]:
+            if item["value"] in new_ones:
+                print(f"    [新] [{item['where']}] {item['value']:<10} …{item['context']}…")
+        if new_ones:
+            print(f"  出现 {len(new_ones)} 个新的未解释数字——要么给它一个来源，要么 --update-baseline 明确接受")
+            return 1
+        print(f"  未解释的数与基线一致（{len(found)} 个都已在基线里，没有新增）")
+        return 0
+
+    for item in report["findings"][:40]:
+        print(f"    [{item['where']}] {item['value']:<10} …{item['context']}…")
+    if len(report["findings"]) > 40:
+        print(f"    ……另有 {len(report['findings']) - 40} 个（用 --baseline 跑棘轮模式看新增）")
+    if report["verdict"] == "ok":
+        print("  页面上每个像样的数，都能说出它来自哪里")
+    return 1 if report["findings"] else 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

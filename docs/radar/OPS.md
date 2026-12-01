@@ -183,6 +183,7 @@ python3 <release>/tools/selfcheck.py --quick    # 跳过两个慢的探针
 - `tools/export_audit.py` —— 有导出的身份列整列为空（字段改名而导出没跟上）
 - `tools/remeasure.py` —— 一次性手测的数字变了——Cardinal Health 的器械数/批文数与记录不符
 - `tools/budget_audit.py` —— 页面上某个预算常量与夜间脚本实际传的值不一致——读者据以规划的那个数已经过期
+- `tools/number_census_check.py` —— 页面上出现了新的、说不出从哪来的数字——要么给它来源，要么明确接受
 - `tools/number_provenance.py` —— 一个页面上的数追不到来源，或重算结果与页面不符
 - `tools/checklist_audit.py` —— 评审表与代码不符，或有检查没被评审——缺评审就是缺口，不是通过
 - `tools/corrections_doc.py` —— 更正清单过期——说错的话改过了，但仓库里那份清单没跟上
