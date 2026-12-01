@@ -1638,6 +1638,7 @@ def ops_page(*, data: Mapping[str, Any], build: Mapping[str, Any] | None = None,
              probe: Mapping[str, Any] | None = None,
              patent_days: Sequence[Mapping[str, Any]] | None = None,
              patent_nights: Sequence[Mapping[str, Any]] | None = None,
+             patent_weeks: Mapping[str, Any] | None = None,
              tunnel_history: Sequence[Mapping[str, Any]] | None = None,
              radar_dir: Any = None,
              history: Mapping[str, Any] | None = None,
@@ -1660,6 +1661,7 @@ def ops_page(*, data: Mapping[str, Any], build: Mapping[str, Any] | None = None,
 {_tunnel_block(tunnel_history or [])}
 {_entry_block(radar_dir=radar_dir)}
 {_patent_nights_block(patent_nights)}
+{_patent_weeks_block(patent_weeks)}
 {_claims_block()}
 {_last_green_block(radar_dir)}
 {_honesty_handover_block()}
@@ -2641,6 +2643,45 @@ def _bodyless_summary_counts() -> dict[str, Any]:
         return _bodyless_totals(data, abstracts)
     except Exception:  # noqa: BLE001 - the panel renders without the papers cell
         return {}
+
+
+def _patent_weeks_block(weeks: Mapping[str, Any] | None = None) -> str:
+    """The patent lane by week: how many nights ran, how many gained, what was spent.
+
+    Round 148. Nine nightly rows answer 「what happened that night」 and nobody can be read together to answer 「is this route working this
+    week」. One row per ISO week makes the comparison possible - including the weeks where nothing gained, which is the point.
+    """
+    data = dict(weeks or {})
+    if not data.get("available"):
+        return ""
+    cells = ""
+    for row in data.get("weeks") or []:
+        gained = int(row.get("gaining") or 0)
+        mark = f'<b>{n(gained)}</b>' if gained else ("0" if int(row.get("real") or 0) else "—")
+        avg = row.get("avg_requests")
+        avg_text = "—" if avg is None else f'{avg:g}'
+        share = row.get("blocked_share")
+        share_text = "—" if share is None else f'{n(int(share))}%'
+        cells += (f'<tr><td class="small">{esc(str(row.get("week") or ""))}</td>'
+                  f'<td class="num">{n(int(row.get("nights") or 0))}</td>'
+                  f'<td class="num">{mark}</td>'
+                  f'<td class="num">{avg_text}</td>'
+                  f'<td class="num">{share_text}</td></tr>')
+    rows = data.get("weeks") or []
+    observed = [row for row in rows if int(row.get("real") or 0)]
+    tail = ""
+    if observed and not any(int(row.get("gaining") or 0) for row in observed):
+        tail = ('<p class="small">这几周没有任何一夜有净增——不是某一夜运气不好，'
+                '是这条按公司名抓取的路径在这些周里一直没带回新的申请人记录。</p>')
+    elif observed:
+        best = max(observed, key=lambda row: int(row.get("gaining") or 0))
+        tail = f'<p class="small">有净增的周里，{esc(str(best.get("week") or ""))} 最好（{n(int(best.get("gaining") or 0))} 夜）。</p>'
+    return ('<h2 id="patent-weeks">按周看：这条路还在工作吗</h2>'
+            '<p class="muted small">「平均请求」与「被挡比例」只统计<b>记了预算</b>的夜晚——'
+            '没有记的时代显示 —，不是 0。</p>'
+            '<div class="card"><table><thead><tr><th>周</th><th>专利夜</th><th>有净增</th>'
+            '<th>平均请求</th><th>被挡比例</th></tr></thead>'
+            f'<tbody>{cells}</tbody></table></div>' + tail)
 
 
 def _zero_streak(nights: Sequence[Mapping[str, Any]]) -> tuple[int, str]:
@@ -7242,11 +7283,16 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
             try:
                 from .nightly import patent_nights as _patent_nights
 
-                night_rows = list(_patent_nights(getattr(service.paths, "radar", None)).get("nights") or [])
+                radar_dir = getattr(service.paths, "radar", None)
+                night_rows = list(_patent_nights(radar_dir).get("nights") or [])
+                from .nightly import patent_weeks as _patent_weeks
+
+                week_rows = _patent_weeks(radar_dir)
             except Exception as error:  # noqa: BLE001 - the page renders without it
                 quiet.note("render@ops5", error)
             return ops_page(data=data, build=build_state, inventory=stock, night=night, probe=probe,
                             patent_days=patent_days, patent_nights=night_rows,
+                            patent_weeks=week_rows,
                             tunnel_history=_tunnel_rows(),
                             history=_ops_history_summary(),
                             radar_dir=getattr(service.paths, "radar", None),

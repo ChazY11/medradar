@@ -14432,6 +14432,57 @@ def test_the_zero_streak_says_when_the_drought_started():
     assert ("连续" in text and "夜净增为 0" in text) or ("当前速率是 0" in text) or ("还没有带预算的夜晚" in text)
 
 
+def test_the_week_table_answers_whether_the_route_still_works(tmp_path):
+    """Round 148. Nine nightly rows answer 「what happened that night」, and nobody can read them together to answer 「is this route working
+    this week」. One row per ISO week makes the comparison possible - including the weeks where nothing gained."""
+    import json
+    import re
+
+    from medradar.radar.nightly import patent_weeks
+    from medradar.radar.pages import _patent_weeks_block
+
+    radar = tmp_path / "radar"
+    radar.mkdir()
+    rows = [
+        # Week 48: two nights, one gained, both with a budget.
+        {"run": "2026-11-23T04:20:00+00:00", "step": "patents:1", "counts": {"net": 3}},
+        {"run": "2026-11-23T04:20:00+00:00", "step": "patents_budget", "counts": {"requests": 20, "blocked": 5}},
+        {"run": "2026-11-27T04:20:00+00:00", "step": "patents:1", "counts": {"net": 0}},
+        {"run": "2026-11-27T04:20:00+00:00", "step": "patents_budget", "counts": {"requests": 10, "blocked": 10}},
+        # Week 49: one night, no budget recorded at all.
+        {"run": "2026-11-30T04:20:00+00:00", "step": "patents:1", "counts": {"net": 0}},
+    ]
+    (radar / "nightly.jsonl").write_text("\n".join(json.dumps(row) for row in rows) + "\n", encoding="utf-8")
+
+    model = patent_weeks(radar, limit=8)
+    assert model["available"] is True
+    weeks = {row["week"]: row for row in model["weeks"]}
+    assert set(weeks) == {"2026-W48", "2026-W49"}
+    w48 = weeks["2026-W48"]
+    assert w48["nights"] == 2 and w48["gaining"] == 1 and w48["with_budget"] == 2
+    assert w48["requests"] == 30 and w48["blocked"] == 15
+    assert w48["avg_requests"] == 15.0 and w48["blocked_share"] == 50
+
+    # A week with no budget row must not read as "spent nothing": both columns fall back to a dash.
+    w49 = weeks["2026-W49"]
+    assert w49["with_budget"] == 0 and w49["avg_requests"] is None and w49["blocked_share"] is None
+
+    text = " ".join(re.sub(r"<[^>]+>", " ", _patent_weeks_block(model)).split())
+    assert "按周看：这条路还在工作吗" in text
+    assert "2026-W48" in text and "50%" in text
+    assert "不是 0" in text                     # the dash is explained, not left to the reader
+
+    # Every observed week at zero: the page says it is the route, not the night.
+    flat = patent_weeks(radar, limit=8)
+    for row in flat["weeks"]:
+        row["gaining"] = 0
+    flat_text = " ".join(re.sub(r"<[^>]+>", " ", _patent_weeks_block(flat)).split())
+    assert "不是某一夜运气不好" in flat_text
+
+    # No ledger at all: no block, not an empty table.
+    assert _patent_weeks_block({"available": False, "weeks": [], "reason": "没有夜间账本"}) == ""
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 

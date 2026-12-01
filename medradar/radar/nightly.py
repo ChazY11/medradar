@@ -156,6 +156,49 @@ def read(directory: str | os.PathLike[str] | None = None, *, limit_steps: int = 
     }
 
 
+def patent_weeks(directory: str | os.PathLike[str] | None = None, *, limit: int = 8) -> dict[str, Any]:
+    """The patent lane grouped by ISO week: how many nights ran, how many gained, what they spent.
+
+    Round 148. The per-night table answers 「what happened that night」; nobody can read nine rows and answer 「is this route working this
+    week」. Grouping uses the **same** `patent_nights()` model, so a field rename moves this too (round 144's lesson).
+    """
+    model = patent_nights(directory, limit=10_000)
+    if not model.get("available"):
+        return {"available": False, "weeks": [], "reason": model.get("reason") or "没有夜间账本"}
+
+    from datetime import date
+
+    buckets: dict[str, dict[str, Any]] = {}
+    order: list[str] = []
+    for night in model["nights"]:
+        stamp = str(night.get("run") or "")[:10]
+        try:
+            year, week, _ = date.fromisoformat(stamp).isocalendar()
+        except ValueError:
+            continue
+        label = f"{year}-W{week:02d}"
+        if label not in buckets:
+            buckets[label] = {"week": label, "nights": 0, "real": 0, "gaining": 0,
+                              "requests": 0, "blocked": 0, "with_budget": 0}
+            order.append(label)
+        entry = buckets[label]
+        entry["nights"] += 1
+        if night.get("dry"):
+            continue
+        entry["real"] += 1
+        if int(night.get("net") or 0) > 0:
+            entry["gaining"] += 1
+        if night.get("has_budget"):
+            entry["with_budget"] += 1
+            entry["requests"] += int(night.get("requests") or 0)
+            entry["blocked"] += int(night.get("blocked") or 0)
+    rows = [buckets[label] for label in order[-limit:]]
+    for row in rows:
+        row["avg_requests"] = round(row["requests"] / row["with_budget"], 1) if row["with_budget"] else None
+        row["blocked_share"] = round(row["blocked"] * 100 / row["requests"]) if row["requests"] else None
+    return {"available": bool(rows), "weeks": rows, "reason": ""}
+
+
 def patent_nights(directory: str | os.PathLike[str] | None = None, *, limit: int = 10) -> dict[str, Any]:
     """What the ledger itself says the patent lane produced, night by night.
 
