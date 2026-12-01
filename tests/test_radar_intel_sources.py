@@ -14024,6 +14024,70 @@ def test_the_three_preparations_are_summarised_in_one_place():
         assert textual[0].check in text
 
 
+def test_every_number_a_reader_acts_on_has_a_named_source(tmp_path):
+    """Round 137, audit-31 evidence. The question is not 「are the numbers right」 but 「does each one have a source I can name」. Each trace
+    carries the sentence fragment, the claim, the SQL and the unit, and the tool recomputes it."""
+    import re
+    import sqlite3
+
+    from tools.checklist_audit import audit as review_audit   # noqa: F401 - proves the two audits coexist
+    from tools.number_provenance import TRACES, audit
+
+    # Every trace names a unit and a source; a number without a unit is the mistake this project keeps finding.
+    for trace in TRACES:
+        assert trace.unit, trace.label
+        assert "SELECT" in trace.source, trace.label
+        assert "{value}" in trace.fragment, trace.label
+
+    db = tmp_path / "ref.db"
+    conn = sqlite3.connect(db)
+    conn.executescript(
+        "CREATE TABLE bulk_patent_assignee (patent_id TEXT, assignee_id TEXT, organization TEXT,"
+        " organization_norm TEXT, assignee_type TEXT);"
+        "CREATE TABLE udi_company (labeler_duns TEXT, company_name TEXT, device_count INTEGER);"
+        "CREATE TABLE patent_fetch_attempt (at TEXT, assignee TEXT, source TEXT, ok INTEGER,"
+        " http_status INTEGER, reason TEXT);")
+    for index in range(7):
+        conn.execute("INSERT INTO bulk_patent_assignee VALUES (?,?,?,?,?)",
+                     (f"US{index}", "q", "X", "X", "query_matched"))
+    for index in range(3):
+        conn.execute("INSERT INTO bulk_patent_assignee VALUES (?,?,?,?,?)",
+                     (f"UA{index}", "a", "Y", f"Y{index}", "applicant"))
+    conn.execute("INSERT INTO udi_company VALUES ('1','A',100)")
+    conn.execute("INSERT INTO udi_company VALUES ('2','B',23)")
+    for index in range(2):
+        conn.execute("INSERT INTO patent_fetch_attempt VALUES ('t','c','g',1,0,'')")
+    conn.commit()
+    conn.close()
+
+    plain = audit(str(db))
+    assert plain["verdict"] == "ok", plain["findings"]
+    values = {row["label"]: row["value"] for row in plain["rows"]}
+    assert values["applicant-rows"] == 7            # only the query_matched rows
+    assert values["assignee-gap"] == 497            # 500 - 3 applicant orgs
+    assert values["device-population"] == 123
+    assert values["attempt-count"] == 2
+
+    # With a page supplied, the printed number must equal the recomputed one - and tags between the words must not hide it.
+    page = ("<p>另有 <b>7</b> 条是 检索命中</p>"
+            "<p>专利还差 2,467 条申请人记录、 497 个受让人</p>"
+            "<p>UDI 设备注册 123</p><p><b>2</b> 次记录的尝试</p>")
+    assert audit(str(db), html=page)["verdict"] == "ok"
+
+    # A page that prints a different number is a finding naming both values.
+    wrong = page.replace("UDI 设备注册 123", "UDI 设备注册 124")
+    report = audit(str(db), html=wrong)
+    assert report["verdict"] == "findings"
+    assert report["findings"][0]["label"] == "device-population"
+    assert "124" in report["findings"][0]["why"] and "123" in report["findings"][0]["why"]
+
+    # A fragment that appears nowhere is reported as untested by omission, not silently counted as agreement.
+    absent = "<p>什么都没有</p>"
+    quiet = audit(str(db), html=absent)
+    assert quiet["verdict"] == "ok"
+    assert all(row["on_page"] is None for row in quiet["rows"])
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 

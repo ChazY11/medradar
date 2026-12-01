@@ -70,6 +70,10 @@ CHECKS: tuple[tuple[str, list[str], str, bool], ...] = (
     # in the one command that runs each tool (the same flag means different things in different steps).
     ("budget constants", [str(ROOT / "tools" / "budget_audit.py"), "--root", str(ROOT)],
      "页面上某个预算常量与夜间脚本实际传的值不一致——读者据以规划的那个数已经过期", True),
+    # Round 137 (audit 31 evidence): every number a reader makes a decision on traces to a named source, recomputed here rather than
+    # trusted. The ones already recomputed by patent_audit / preprints_audit / remeasure are not repeated.
+    ("number provenance", [str(ROOT / "tools" / "number_provenance.py")],
+     "一个页面上的数追不到来源，或重算结果与页面不符", False),
     # Round 135: the two rules from CHECKLIST.md applied to the existing checks. The judgement is mine; what is verified is that each
     # review cites something that actually exists in the tool, and that no check is left unreviewed.
     ("checklist review", [str(ROOT / "tools" / "checklist_audit.py"), "--root", str(ROOT)],
@@ -217,6 +221,7 @@ GUARDS: dict[str, str] = {
     "claims covered": "「我写下来的话，谁在盯着」这张表本身——它不能指向一个不存在的检查，也不能过期",
     "corrections doc": "「我说错过的，和它们为什么错」——这张清单不能落后于代码里的那份记录",
     "checklist review": "每项检查是「按结构选集合」还是「按文本选」——评审写的东西必须在代码里找得到",
+    "number provenance": "「775 条检索命中」「还差 321 个受让人」这类数——每个都要说得出来自哪张表、哪条 SQL",
     "budget constants": "「每晚 3 家，就是 276 晚」这类句子里的 3——页面、脚本、测试三方说的是同一个数",
     "remeasured claims": "「Cardinal Health 383,755 台器械、1 份批文」——一次性手测的数，每次自检重算一遍",
 }
@@ -228,6 +233,7 @@ HOST_ONLY = {"night verdict": "工作机上没有夜间账本",
              "entry probe": "工作机上没有站外实测记录（它记在部署目录里）",
              "preprints numbers": "工作机上没有语料与摘要缓存，也没有在跑的服务",
              "remeasured claims": "工作机上没有参考库（这个数在 reference_slim.db 里）",
+             "number provenance": "工作机上没有参考库（这些数都在 reference_slim.db 里）",
              "night consistency": "工作机上没有夜间账本，也没有那些表",
              "stall audit": "工作机上没有夜间账本",
              "deploy stamp": "工作机上没有部署戳记",
