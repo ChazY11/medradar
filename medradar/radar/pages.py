@@ -996,6 +996,49 @@ def _relay_age_line(state: Mapping[str, Any] | None) -> str:
             f'过去 {n(samples)} 次重连的中位间隔是 {median:.0f} 分钟。{tail}</p>')
 
 
+def _address_history_block(history: Sequence[Mapping[str, Any]] | None, *, limit: int = 3,
+                           now: float | None = None) -> str:
+    """The last few addresses, how long each lived, and what to do when the one in hand dies.
+
+    Round 131. The entry block says 「过去 39 次重连，中位存活 20 分钟」 and, since round 128, how long the current one has been up. What
+    was missing is the record itself: three addresses with their own lifetimes, so 「地址会轮换」 is checkable rather than asserted -
+    and one sentence telling a reader where to find the new address once theirs stops answering.
+    """
+    rows = [dict(row) for row in (history or []) if isinstance(row, Mapping)]
+    if not rows:
+        return ""
+    import time as _time
+
+    def _epoch(stamp: Any) -> float:
+        text = str(stamp or "").strip().replace("Z", "+00:00")
+        try:
+            return float(__import__("datetime").datetime.fromisoformat(text).timestamp())
+        except Exception:  # noqa: BLE001
+            return 0.0
+
+    clock = now if now is not None else _time.time()
+    starts = [_epoch(row.get("at")) for row in rows]
+    cells = ""
+    for index in range(max(0, len(rows) - limit), len(rows)):
+        start = starts[index]
+        if start <= 0:
+            continue
+        end = starts[index + 1] if index + 1 < len(starts) and starts[index + 1] > start else clock
+        lived = (end - start) / 60.0
+        current = index == len(rows) - 1
+        mark = '<b>现在这个</b>' if current else ''
+        cells += (f'<tr><td class="small">{esc(str(rows[index].get("at") or "")[:16].replace("T", " "))}</td>'
+                  f'<td class="num">{lived:.0f} 分钟</td><td class="small">{mark}</td></tr>')
+    if not cells:
+        return ""
+    return ('<details><summary class="small"><b>最近三个地址，各自活了多久</b></summary>'
+            '<table><thead><tr><th>启用时间</th><th>存活</th><th></th></tr></thead>'
+            f'<tbody>{cells}</tbody></table></details>'
+            '<p class="small muted">这个链接断了之后，地址会换成新的——不是同一个地址重连。'
+            '要最新地址，看本页顶部那行（它每次渲染都读当前地址），或者直接问维护者要。'
+            '这也是为什么这里不算「稳定入口」：稳定入口的做法在下面的「还差一步放行」里。</p>')
+
+
 def _tunnel_rows(limit: int = 200) -> list[dict[str, str]]:
     """The address history, newest last. Read straight from the file the tunnel script appends to."""
     from .paper_abstract import default_radar_dir
@@ -2679,6 +2722,7 @@ def _entry_block(probe: Any = None, radar_dir: Any = None) -> str:
             '防火墙关着也会"成功"。上面那行站外实测才是证据，它由操作者那侧记录、带时间和观测点。</p>'
             # Round 128: the reader's own question - how long will *this* link last.
             + _relay_age_line(_relay_age(_tunnel_rows()))
+            + _address_history_block(_tunnel_rows())
             + '</div>')
 
 

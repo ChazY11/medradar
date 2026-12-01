@@ -13810,6 +13810,37 @@ def test_the_downgrade_total_is_split_into_abstracts_and_notices(tmp_path):
     assert audit(zero_html, str(work))["verdict"] in ("ok", "findings"), audit(zero_html, str(work))
 
 
+def test_the_address_history_is_a_record_not_an_assertion():
+    """Round 131, clause (3). 「地址会轮换」 was a sentence. Three addresses with their own lifetimes make it a record, and one line
+    tells a reader where the new address appears once theirs stops answering."""
+    import re
+    from datetime import datetime, timedelta, timezone
+
+    from medradar.radar.pages import _address_history_block
+
+    base = datetime(2026, 12, 1, 8, 0, tzinfo=timezone.utc)
+    history = [{"at": (base + timedelta(minutes=20 * i)).strftime("%Y-%m-%dT%H:%M:%SZ"),
+                "url": f"https://x/{i}"} for i in range(5)]
+    html = _address_history_block(history, now=(base + timedelta(minutes=80 + 7)).timestamp())
+    text = " ".join(re.sub(r"<[^>]+>", " ", html).split())
+    # Only the last three, each with the minutes it lived.
+    assert "最近三个地址" in text
+    assert text.count("分钟") == 3, text
+    assert "80 分钟" not in text          # older addresses are not shown
+    # The current one is marked, and its lifetime is measured to now, not to a next start that does not exist.
+    assert "现在这个" in text and "7 分钟" in text
+    # The guidance is present and points at what to do, including the honest framing that this is not a stable entry.
+    assert "不是同一个地址重连" in text
+    assert "看本页顶部那行" in text
+    assert "不算「稳定入口」" in text
+
+    # One address only: the block still works (its lifetime is measured to now).
+    single = _address_history_block(history[:1], now=(base + timedelta(minutes=3)).timestamp())
+    assert "3 分钟" in " ".join(re.sub(r"<[^>]+>", " ", single).split())
+    # Nothing at all: no block, not an empty table.
+    assert _address_history_block([]) == ""
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 
