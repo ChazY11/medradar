@@ -63,15 +63,56 @@ def _datasets(root: Path) -> list[tuple[str, str]]:
     return [(label, purpose) for _key, label, _kind, purpose, _cycle in DATASETS]
 
 
+def _tools_inventory() -> list[dict[str, str]]:
+    """Every tool the self-check drives, derived from the check table rather than listed by hand.
+
+    Round 109. `OPS.md` is the handover manual, and it listed the tools it knew about when it was written - so `entry_promote`,
+    `entry_probe_check`, `night_consistency` and `selfcheck_sensitivity` were missing from it. A hand-written inventory of a
+    moving set goes stale silently; this one is generated from `selfcheck.CHECKS`, so a new tool appears the moment it is
+    wired to a check.
+    """
+    import sys
+    from pathlib import Path as _P
+
+    root = _P(__file__).resolve().parents[1]
+    if str(root) not in sys.path:
+        sys.path.insert(0, str(root))
+    try:
+        from tools.selfcheck import CHECKS  # type: ignore[import-not-found]
+    except Exception:  # noqa: BLE001 - the doc still renders without the inventory
+        return []
+
+    out: list[dict[str, str]] = []
+    for name, argv, meaning, _slow in CHECKS:
+        tool = ""
+        for item in argv:
+            if isinstance(item, str) and item.endswith(".py"):
+                tool = str(_P(item).name)
+                break
+        out.append({"check": str(name), "tool": tool or "（内联在 selfcheck.py 里）",
+                    "meaning": str(meaning)})
+    return out
+
+
 def _self_checks(root: Path) -> list[str]:
-    # Grouped by what they answer, because "six tools you must remember" was the problem in the first place.
-    wanted = ("selfcheck.py",                      # one command for the rest
-              "deploy_drift.py", "deploy_stamp.py", "ops_doc.py",   # deployment consistency
-              "host_audit.py", "export_audit.py",                   # host and export integrity
-              "store_probe.py", "quiet_report.py", "live_breakage.py",  # honesty under damage
-              "patent_sources.py", "access_paths.py",               # what is blocking the two hard gaps
-              "rising_terms.py", "fill_abstracts.py")               # nightly materialisation
-    return [name for name in wanted if (root / "tools" / name).is_file()]
+    """The tools this deployment runs, from the check table plus the ones that are not checks.
+
+    Round 109: the list was hand-written, so `entry_promote`, `entry_probe_check`, `night_consistency` and
+    `selfcheck_sensitivity` never appeared in the handover manual. Anything wired to a self-check now shows up on its own; the
+    remainder is a short list of tools that are called by the nightly or by hand rather than by a check, and the last section
+    of the document says which is which.
+    """
+    derived = [row["tool"] for row in _tools_inventory() if row["tool"].endswith(".py")]
+    extra = ("selfcheck.py",       # the entry point itself
+             "ops_doc.py",         # this generator
+             "store_probe.py", "quiet_report.py", "live_breakage.py",
+             "patent_sources.py", "access_paths.py",
+             "rising_terms.py", "fill_abstracts.py", "patent_audit.py")
+    seen: list[str] = []
+    for name in [*derived, *extra]:
+        if name not in seen and (root / "tools" / name).is_file():
+            seen.append(name)
+    return seen
 
 
 def render(root: Path) -> str:
@@ -110,7 +151,13 @@ def render(root: Path) -> str:
         lines.append(f"| {label} | {purpose} |")
 
     lines += ["", "### 自检工具", ""]
-    lines += [f"- `tools/{name}`" for name in checks] or ["- （没有找到自检工具）"]
+    # The tool list carries what each one answers, because a list of filenames is a list of things to look up.
+    rows = _tools_inventory()
+    detail = {row["tool"]: row["meaning"] for row in rows}
+    if checks:
+        lines += [f"- `tools/{name}`" + (f" —— {detail[name]}" if name in detail else "") for name in checks]
+    else:
+        lines += ["- （没有找到自检工具）"]
     lines += ["", END]
     return "\n".join(lines)
 

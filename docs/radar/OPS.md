@@ -172,14 +172,29 @@ python3 <release>/tools/selfcheck.py --quick    # 跳过两个慢的探针
 
 ### 自检工具
 
+- `tools/deploy_drift.py` —— 服务器上的文件与仓库不一致——重建会丢掉这些改动
+- `tools/deploy_stamp.py` —— DEPLOYED_SHA 比 release 旧一周以上——部署没更新戳记
+- `tools/ops_doc.py` —— OPS.md 的生成段与来源不一致
+- `tools/host_audit.py` —— 有对外监听不在白名单里
+- `tools/store_probe.py` —— 表被弄坏时某个页面静默返回空，或者读路径偷偷建表
+- `tools/quiet_report.py` —— 被吞掉的异常记录管道坏了
+- `tools/tool_smoke.py` —— 有工具在假环境里就跑不起来——它上线后的第一次执行就是故障现场
+- `tools/closure_scan.py` —— 模块级函数引用了只在工厂里存在的名字，运行时是 NameError
+- `tools/export_audit.py` —— 有导出的身份列整列为空（字段改名而导出没跟上）
+- `tools/entry_promote.py` —— 入口状态判不出来——探测本身失败（DNS 或不许出网）
+- `tools/selfcheck_sensitivity.py` —— 有检查项连一个能证明它会红的测试都没有——它绿着，不代表它在看（部署上没有测试目录，这一项在开发机上量）
+- `tools/night_consistency.py` —— 页面上的「多久以前」与最近跑完的夜晚不一致——读者拿到的是一个不描述这台部署的年龄
+- `tools/export_parity.py` —— 导出物不自报行数，或与页面上的数不一致——下载出去的东西没法核对
+- `tools/patent_audit.py` —— 页面上的专利数字与库不一致——两个数并排的地方最容易漂移
+- `tools/entry_probe_check.py` —— 站外实测过期或缺失——「80/443 不通」这句话已经不是关于现在的说法了
+- `tools/truncation_audit.py` —— 有计数描述的是切片、却写着是全量——这是已经犯过三次的那类错误
+- `tools/link_audit.py` —— 有链接的参数名路由不接受——点了也不会被过滤
+- `tools/warm_pages.py` —— 部署后页面还没热——第一个读者会替我们付冷启动的钱
+- `tools/answer_audit.py` —— 四路数字与代码/数据库对不上——同一个词在页面上和库里各算了一次
+- `tools/night_verdict.py` —— 最近一次夜间任务没跑完，或有步骤不是 ok——页面上的红字现在会在这里先响
+- `tools/stall_audit.py` —— 有管道连续 3 晚报告成功但数量没变——可能是源没有新内容，也可能是源停了
+- `tools/gap_audit.py` —— 有缺口码未登记，或「我们还没做」没说清是谁的事
 - `tools/selfcheck.py`
-- `tools/deploy_drift.py`
-- `tools/deploy_stamp.py`
-- `tools/ops_doc.py`
-- `tools/host_audit.py`
-- `tools/export_audit.py`
-- `tools/store_probe.py`
-- `tools/quiet_report.py`
 - `tools/live_breakage.py`
 - `tools/patent_sources.py`
 - `tools/access_paths.py`

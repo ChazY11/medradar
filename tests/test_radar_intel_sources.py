@@ -12851,6 +12851,34 @@ def test_each_downgraded_abstract_says_which_source_it_came_from():
     assert "by_source=_source_counts(" in export
 
 
+def test_the_handover_manual_lists_every_tool_the_checks_drive():
+    """Round 109. `OPS.md` is what someone reads when taking this over, and its tool list was hand-written - so four tools added
+    in rounds 85-100 never appeared in it. The list is now derived from the check table: a tool wired to a check shows up on its
+    own, and what it answers travels with it."""
+    from pathlib import Path as _P
+
+    from tools.ops_doc import _self_checks, _tools_inventory
+
+    inventory = _tools_inventory()
+    assert len(inventory) >= 15, len(inventory)
+    tools = {row["tool"] for row in inventory}
+    # The four this round was about: each was wired to a check and each was missing from the document.
+    for name in ("entry_promote.py", "entry_probe_check.py", "night_consistency.py",
+                 "selfcheck_sensitivity.py"):
+        assert name in tools, name
+    # Every entry says what the tool answers - a filename alone is a thing to look up.
+    for row in inventory:
+        assert row["meaning"], row
+
+    listed = _self_checks(_P(__file__).resolve().parents[1])
+    assert "selfcheck.py" in listed and "ops_doc.py" in listed
+    assert len(listed) == len(set(listed)), "a tool must not be listed twice"
+
+    doc = (_P(__file__).resolve().parents[1] / "docs" / "radar" / "OPS.md").read_text(encoding="utf-8")
+    assert "tools/entry_promote.py" in doc
+    assert "tools/night_consistency.py" in doc
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 
