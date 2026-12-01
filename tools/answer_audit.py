@@ -43,7 +43,13 @@ class CannotSay(RuntimeError):
     pass
 
 
-def page_counts(base: str, auth: str | None, query: str, *, timeout: float = 120.0) -> dict[str, int]:
+def page_counts(base: str, auth: str | None, query: str, *, timeout: float = 120.0,
+                html: str | None = None) -> dict[str, int]:
+    if html is not None:
+        out = parse_lanes(html)
+        if len(out) < 4:
+            raise CannotSay(f"页面上只解析出 {len(out)} 条线的数字：{sorted(out)}")
+        return out
     url = f"{base}/answer?" + urllib.parse.urlencode({"q": query})
     request = urllib.request.Request(url)
     if auth:
@@ -111,8 +117,10 @@ def sql_counts(db_path: str, query: str) -> dict[str, int]:
     return {"devices": int(devices), "patents": int(patents)}
 
 
-def audit(base: str, auth: str | None, query: str, db_path: str) -> dict[str, Any]:
-    page = page_counts(base, auth, query)
+def audit(base: str, auth: str | None, query: str, db_path: str, *, html: str | None = None) -> dict[str, Any]:
+    """`html` lets a saved page stand in for the service. Round 101: this check needs a live deployment to exercise, which meant
+    it had no fault-injection test and could only ever be observed passing - so it can be fed a page instead."""
+    page = page_counts(base, auth, query, html=html) if html is not None else page_counts(base, auth, query)
     code = code_counts(db_path, query)
     sql = sql_counts(db_path, query)
     return {"query": query, "page": page, "code": code, "sql": sql,
@@ -126,6 +134,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--query", action="append", default=[],
                         help="word to check; repeatable. Defaults to one company and one clinical direction.")
     parser.add_argument("--db", default=DEFAULT_DB)
+    parser.add_argument("--html", default="", help="audit a saved page instead of calling the service")
     parser.add_argument("--json", action="store_true")
     args = parser.parse_args(argv)
     if not args.query:
@@ -141,7 +150,8 @@ def main(argv: list[str] | None = None) -> int:
     results, failed = [], []
     try:
         for query in args.query:
-            result = audit(args.base, auth, query, args.db)
+            saved = Path(args.html).read_text(encoding="utf-8", errors="replace") if args.html else None
+            result = audit(args.base, auth, query, args.db, html=saved)
             results.append(result)
             if result["findings"]:
                 failed.append(query)

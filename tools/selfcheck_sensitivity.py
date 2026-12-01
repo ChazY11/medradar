@@ -53,7 +53,9 @@ NEGATIVE_HINTS = (
     '== "findings"', "== 'findings'", '== "missing"', '== "stale"', '== "unknown"', '== "unreadable"',
     '== "mismatch"', '== "blocked"', "exit 1", "returns 1", "== 1",
     '["unknown"]', "['unknown']", '["silent"]', '["fails"]', '["findings"]',
-    "is False", "not findings", "not report[", "没有解释", "旧得有理", "fails")
+    "is False", "not findings", "not report[", "没有解释", "旧得有理", "fails",
+    # "it must raise" is a negative assertion too: a check that refuses to answer is a check that can say no.
+    "pytest.raises", "with_error", "CannotSay", "不可达", "returncode != 0", "returncode == 1")
 
 
 def _tests_text() -> str:

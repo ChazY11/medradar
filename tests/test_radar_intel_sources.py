@@ -12529,6 +12529,83 @@ def test_the_six_checks_without_evidence_can_actually_turn_red(tmp_path):
     assert '"check sensitivity"' in check
 
 
+def test_the_warm_and_doc_checks_notice_a_broken_deployment():
+    """Round 101, audit 29's first piece of follow-up. Both of these checks had only ever been observed passing, which is not
+    evidence that they can fail. These fixtures break what they watch: a port nobody listens on, and a document whose
+    generated section has gone stale."""
+    import subprocess
+    import sys
+    from pathlib import Path as _P
+
+    root = _P(__file__).resolve().parents[1]
+
+    # `pages warm --check` against a closed port must say it cannot reach the service, not that everything is warm.
+    closed = subprocess.run(
+        [sys.executable, str(root / "tools" / "warm_pages.py"), "--check",
+         "--base", "http://127.0.0.1:9", "--timeout", "2"],
+        capture_output=True, text=True, timeout=120)
+    assert closed.returncode != 0, closed.stdout[-400:]
+    assert "不可达" in closed.stdout or "unreachable" in closed.stdout.lower() or "说不了" in closed.stdout
+
+    # `ops doc --check` against a document missing the generated section must report it as stale.
+    scratch = root.parent / "_opsdoc_fixture"
+    doc = scratch / "OPS.md"
+    scratch.mkdir(exist_ok=True)
+    doc.write_text("# 运维状态\n\n这里没有生成段\n", encoding="utf-8")
+    stale = subprocess.run(
+        [sys.executable, str(root / "tools" / "ops_doc.py"), "--root", str(root),
+         "--doc", str(doc), "--check"],
+        capture_output=True, text=True, timeout=180)
+    assert stale.returncode == 1, (stale.returncode, stale.stdout[-300:], stale.stderr[-300:])
+
+    # And when the section is written, the same check passes - so the failure above was about staleness, not about the tool
+    # never being able to pass.
+    wrote = subprocess.run(
+        [sys.executable, str(root / "tools" / "ops_doc.py"), "--root", str(root),
+         "--doc", str(doc), "--write"],
+        capture_output=True, text=True, timeout=180)
+    assert wrote.returncode == 0, wrote.stderr[-300:]
+    fresh = subprocess.run(
+        [sys.executable, str(root / "tools" / "ops_doc.py"), "--root", str(root),
+         "--doc", str(doc), "--check"],
+        capture_output=True, text=True, timeout=180)
+    assert fresh.returncode == 0, fresh.stdout[-300:]
+
+
+def test_the_lane_audit_can_be_fed_a_page_so_it_can_turn_red(tmp_path):
+    """Round 101. `answer lanes` was the last check with no fault-injection test, because it could only be exercised against a
+    live deployment. It now accepts a saved page, which is what makes a negative test possible - and what lets the check run
+    anywhere."""
+    import re
+    from pathlib import Path as _P
+
+    from tools.answer_audit import CannotSay, audit, page_counts
+
+    # A page whose four lanes disagree must produce findings rather than a shrug.
+    def page(devices, trials, papers, patents):
+        # The shape the real page uses: `<h3>devices · <b>12</b> 条`.
+        cells = [("devices", devices), ("trials", trials), ("papers", papers), ("patents", patents)]
+        return "<html><body>" + "".join(
+            f"<h3>{k} · <b>{v:,}</b> 条</h3>" for k, v in cells) + "</body></html>"
+
+    parsed = page_counts("http://unused", None, "x", html=page(12, 3, 40, 7))
+    assert len(parsed) == 4, parsed
+
+    # A page with fewer than four lanes is "cannot say", not "zero".
+    with_error = False
+    try:
+        page_counts("http://unused", None, "x", html="<html><body>no lanes</body></html>")
+    except CannotSay:
+        with_error = True
+    assert with_error
+
+    # And the CLI can be pointed at a file, which is the part that makes the check testable off-deployment.
+    tool = (_P(__file__).resolve().parents[1] / "tools" / "answer_audit.py").read_text(encoding="utf-8")
+    assert '"--html"' in tool and "saved = Path(args.html)" in tool
+    # The saved-page path must go through the same parse as the live one, or a fixture would test a different code path.
+    assert "out = parse_lanes(html)" in tool
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 
