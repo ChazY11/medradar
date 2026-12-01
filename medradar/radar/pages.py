@@ -1563,6 +1563,7 @@ def ops_page(*, data: Mapping[str, Any], build: Mapping[str, Any] | None = None,
 {_tunnel_block(tunnel_history or [])}
 {_entry_block(radar_dir=radar_dir)}
 {_patent_nights_block(patent_nights)}
+{_selfcheck_map_block()}
 {_selfcheck_history_block(radar_dir)}
 {_precomputed_block(precomputed or [])}
 {_access_ask_block()}
@@ -4088,6 +4089,45 @@ def _retry_schedule(rows: Sequence[Mapping[str, Any]], abstracts: Mapping[str, A
             "recheck_candidates": marked, "will_recheck": min(RECHECK_ABSENT, marked),
             "waiting_for_age_gate": fresh, "limit": RETRY_LIMIT,
             "recheck": RECHECK_ABSENT, "age_days": ABSENT_AGE_DAYS}
+
+
+def _selfcheck_map_block() -> str:
+    """What each check stands behind, in one table.
+
+    Round 117. The `/ops` page listed the checks and their state, which answers "is it passing". It never answered "what would I
+    have believed if this check did not exist" - and that is the only reason a check is worth its runtime. Each row names the
+    sentence on a page that the check stands guard over; a check that guards the deployment rather than a sentence says so.
+    """
+    try:
+        import sys as _sys
+        from pathlib import Path as _P
+
+        root = _P(__file__).resolve().parents[2]
+        if str(root) not in _sys.path:
+            _sys.path.insert(0, str(root))
+        from tools.selfcheck import CHECKS, GUARDS  # type: ignore[import-not-found]
+    except Exception:  # noqa: BLE001 - the page renders without the map
+        return ""
+
+    rows = []
+    unguarded = []
+    for name, _argv, _meaning, _slow in CHECKS:
+        guard = GUARDS.get(str(name), "")
+        if not guard:
+            unguarded.append(str(name))
+            continue
+        rows.append(f'<tr><td class="small">{esc(str(name))}</td><td class="small">{esc(guard)}</td></tr>')
+    # A check with no sentence is listed, not hidden: it is either about the deployment or it is a gap in this table.
+    for name in unguarded:
+        rows.append(f'<tr><td class="small">{esc(name)}</td>'
+                    '<td class="small muted">（还没有写下它守护哪句话）</td></tr>')
+
+    return ('<h2>每项检查守护的是哪句话</h2>'
+            '<p class="muted small">检查通过只说明"没发现问题"。这张表回答另一个问题：'
+            '<b>如果这条检查不存在，我会相信哪一句不该相信的话</b>。'
+            '写"部署本身"的，守的不是页面上的某句话；写"还没有写下"的，是这张表自己的缺口。</p>'
+            f'<div class="card"><table><thead><tr><th>检查</th><th>它守护的句子</th></tr></thead>'
+            f'<tbody>{"".join(rows)}</tbody></table></div>')
 
 
 def _precomputed_block(rows: Sequence[Mapping[str, Any]], explained: Mapping[str, str] | None = None,

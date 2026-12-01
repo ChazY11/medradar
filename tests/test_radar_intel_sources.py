@@ -13153,6 +13153,32 @@ def test_the_last_two_checks_without_fault_injection_can_turn_red(monkeypatch, c
     assert tool_smoke.main() == 0, capsys.readouterr().out
 
 
+def test_every_check_names_the_sentence_it_stands_behind():
+    """Round 117. The `/ops` page listed check states, which answers "is it passing" and never "what would I have believed if this
+    check did not exist". A check that cannot name a sentence is either about the deployment or is a gap in the table."""
+    import re
+
+    from medradar.radar.pages import _selfcheck_map_block
+    from tools.selfcheck import CHECKS, GUARDS
+
+    names = [str(case[0]) for case in CHECKS]
+    # Every check has a guard, and every guard belongs to a real check - a stale key is a table describing a check that was
+    # renamed or removed.
+    assert [name for name in names if name not in GUARDS] == []
+    assert [key for key in GUARDS if key not in names] == []
+
+    text = " ".join(re.sub(r"<[^>]+>", " ", _selfcheck_map_block()).split())
+    assert "每项检查守护的是哪句话" in text
+    assert "如果这条检查不存在" in text
+    # A guard about the deployment says so, rather than borrowing a page sentence.
+    assert "部署本身" in text
+    for name in ("deploy stamp", "preprints numbers", "export parity", "check sensitivity"):
+        assert name in text, name
+
+    # And the table states its own limitation: an unguarded check would be shown as a gap, not dropped.
+    assert "还没有写下" in text
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 

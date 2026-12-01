@@ -164,6 +164,36 @@ def _run(argv: list[str], *, timeout: float) -> dict[str, Any]:
             "seconds": time.time() - started}
 
 
+#: Which sentence on which page each check stands behind. Round 117: the check list answered "does it pass", never "what would
+#: I have believed if it were absent". A check with no sentence is stated as guarding the deployment itself - not the page.
+GUARDS: dict[str, str] = {
+    "deploy stamp": "部署本身（不是页面上的某句话）：这台机器跑的是哪个提交",
+    "deploy drift": "部署本身：仓库里的文件与正在跑的服务是否同一份",
+    "export audit": "/download 的每一份导出都只含身份列、不含正文——导出不会成为泄密口",
+    "export parity": "「本文件 N 条」与「页面说 N 条」是同一个 N",
+    "gap audit": "每条「还没做 / 没有 / 缺失」都说了为什么，没有一句只是名字",
+    "host audit": "「只在本机监听」这句话——每个公网监听端口都有解释",
+    "link audit": "页面上的每个链接都能被路由接住，且参数名与路由一致",
+    "night consistency": "「多久以前」与最近一次真正跑完的夜晚一致",
+    "night verdict": "最近一夜的结论（跑完 / 只打勾 / 演练）",
+    "ops doc": "交接手册里的工具与步骤清单，与代码里的那份是同一份",
+    "pages warm": "这一页现在答得出来（不是 500、不是空壳）",
+    "patent numbers": "「533 条申请人记录 / 179 家受让人」这类数能从库里重算",
+    "population match": "分母（注册器械、批文）与页面上用的分母是同一个",
+    "preprints numbers": "「333 条里面 188 条已降级、118 条源方没有、27 条还没查」四个数能从文件重算",
+    "quiet report": "被吞掉的异常仍然被记下来——沉默不等于没事",
+    "stall audit": "「停顿」不是靠猜：账本说它停了才算停",
+    "store probe": "数据库读得到、写得进（不是「看起来有数据」）",
+    "tool smoke": "每个工具在假环境里就能起来——上线后的第一次执行不是故障现场",
+    "truncation audit": "「前 N 个」在切片时说的是切片，不是全量",
+    "answer lanes": "四个数字（器械/试验/论文/专利）各自来自它该来的地方",
+    "closure scan": "页面引用的名字在代码里都有定义",
+    "entry plan": "反代配置与放行后的命令是同一套（照注释做不会装到不存在的路径）",
+    "entry probe": "「公网入口还不稳定」这句话有站外实测支撑，带观测点与时间",
+    "entry promote": "「还差一次放行」是可判定的状态，不是一句安慰",
+    "check sensitivity": "上面每一条检查都真的能变红——绿着不代表它在看",
+}
+
 #: Checks that only mean something on the host itself, with the reason to print elsewhere.
 HOST_ONLY = {"night verdict": "工作机上没有夜间账本",
              # The recorded external probe lives in the deployment's radar directory; on a workstation there is nothing to
