@@ -13476,6 +13476,66 @@ def test_each_company_attempt_is_shown_with_what_it_contributes():
         db.unlink(missing_ok=True)
 
 
+def test_the_attempts_report_their_real_yield_and_call_the_nights_figure_an_upper_bound():
+    """Round 124, clause (1). The page said 「每晚 3 家，就是 276 晚」, which divides the gap by a rate and assumes each company brings
+    back ~2.98 applicant records. If a real attempt brings back one record or none, the same gap needs far more nights - and that
+    is the reader's actual decision: wait, or change route."""
+    import re
+    import sqlite3
+
+    from medradar.radar.pages import _patent_attempts_block, _patent_attempts_html
+
+    db = Path(__file__).with_name("_yield_fixture.db")
+    db.unlink(missing_ok=True)
+    conn = sqlite3.connect(db)
+    conn.executescript(
+        "CREATE TABLE patent_fetch_attempt (at TEXT, assignee TEXT, source TEXT, ok INTEGER,"
+        " http_status INTEGER, reason TEXT);"
+        "CREATE TABLE bulk_patent_assignee (patent_id TEXT, assignee_id TEXT, organization TEXT,"
+        " organization_norm TEXT, assignee_type TEXT);")
+    # Three attempts, one success, one applicant record, and a pile of search hits.
+    for index, (at, name, ok, status) in enumerate((
+            ("2026-12-01T03:46:58+00:00", "Biomet Orthopedics, LLC", 1, 0),
+            ("2026-12-01T03:46:56+00:00", "Smith & Nephew, Inc.", 0, 500),
+            ("2026-11-30T22:23:22+00:00", "Nuvasive, Inc.", 0, 503))):
+        conn.execute("INSERT INTO patent_fetch_attempt VALUES (?,?,?,?,?,?)",
+                     (at, name, "google_patents", ok, status, ""))
+    for index in range(50):
+        conn.execute("INSERT INTO bulk_patent_assignee VALUES (?,?,?,?,?)",
+                     (f"US{index}", "0", "Biomet", "BIOMET ORTHOPEDICS", "query_matched"))
+    conn.execute("INSERT INTO bulk_patent_assignee VALUES ('US1','1','Nuvasive','NUVASIVE','applicant')")
+    conn.commit()
+    conn.close()
+
+    class FakeReference:
+        def __init__(self, path):
+            self.conn = sqlite3.connect(path)
+
+    reference = FakeReference(db)
+    try:
+        state = _patent_attempts_block(reference)
+        assert state["totals"]["attempts"] == 3 and state["totals"]["ok"] == 1
+        text = " ".join(re.sub(r"<[^>]+>", " ", _patent_attempts_html(state, need_records=2467)).split())
+        # The summary names both counts, and the hand-batch caveat travels with them.
+        assert "3 次记录的尝试" in text and "1 次成功" in text
+        assert "没有记入尝试账本" in text or "手工批次" in text
+        # Below one record per attempt: attempts, not invented nights, plus the explicit demotion of the earlier figure.
+        assert "上界" in text
+        assert "2,467 次尝试" in text
+
+        # With a high enough yield the page is allowed to convert to nights again.
+        reference.conn.execute(
+            "INSERT INTO bulk_patent_assignee SELECT 'US'||value, '2', 'Biomet', 'BIOMET ORTHOPEDICS', 'applicant' "
+            "FROM (WITH RECURSIVE c(value) AS (SELECT 1 UNION ALL SELECT value+1 FROM c WHERE value < 20) SELECT value FROM c)")
+        reference.conn.commit()
+        rich = _patent_attempts_block(reference)
+        rich_text = " ".join(re.sub(r"<[^>]+>", " ", _patent_attempts_html(rich, need_records=2467)).split())
+        assert "晚" in rich_text and "上界" not in rich_text
+    finally:
+        reference.conn.close()
+        db.unlink(missing_ok=True)
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 

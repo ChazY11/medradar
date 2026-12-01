@@ -2856,7 +2856,7 @@ def sources_page(*, meta: Mapping[str, Any], coverage: Mapping[str, Any] | None 
 {_inventory_block(inventory or [])}
 {_patent_lane_block((data.get("shape") or {}).get("patent_lane") or {})}
 {_patent_pending_block(patent_pending)}
-{_patent_attempts_html(patent_attempts)}
+{_patent_attempts_html(patent_attempts, need_records=int(((data.get("shape") or {}).get("patent_lane") or {}).get("gap", {}).get("need_records") or 0))}
 {windows_note}
 <h2>还没做到的</h2>
 <div class="card"><ul class="small">{gap_items}</ul></div>
@@ -4191,6 +4191,14 @@ def _patent_attempts_block(reference: Any, *, limit: int = 8) -> dict[str, Any]:
     except Exception as error:  # noqa: BLE001 - absent table means nothing has been attempted yet
         return {"available": False, "reason": f"读不到尝试记录（{type(error).__name__}）", "rows": []}
 
+    totals = {"attempts": 0, "ok": 0, "applicants": 0, "matched": 0}
+    try:
+        row = reference.conn.execute("SELECT count(*), sum(ok) FROM patent_fetch_attempt").fetchone()
+        totals["attempts"] = int((row or [0, 0])[0] or 0)
+        totals["ok"] = int((row or [0, 0])[1] or 0)
+    except Exception:  # noqa: BLE001
+        pass
+
     out: list[dict[str, Any]] = []
     for at, assignee, ok, status, reason in rows:
         name = str(assignee or "")
@@ -4204,6 +4212,8 @@ def _patent_attempts_block(reference: Any, *, limit: int = 8) -> dict[str, Any]:
                 "       sum(CASE WHEN assignee_type = 'query_matched' THEN 1 ELSE 0 END) "
                 "  FROM bulk_patent_assignee WHERE organization_norm = ?", (norm,)).fetchone()
             applicants = int((row or [0, 0])[0] or 0)
+            totals["applicants"] += applicants
+            totals["matched"] += int((row or [0, 0])[1] or 0)
             # Two numbers, not one. Biomet holds 120 rows and **every one is a search hit** - which this project does not count
             # as an applicant record. Showing only the applicant count made a successful fetch look like it produced nothing.
             matched = int((row or [0, 0])[1] or 0)
@@ -4213,10 +4223,10 @@ def _patent_attempts_block(reference: Any, *, limit: int = 8) -> dict[str, Any]:
                     "status": int(status or 0),
                     "reason": " ".join(str(reason or "").split())[:70],
                     "contributed": applicants, "matched": matched})
-    return {"available": True, "reason": "", "rows": out}
+    return {"available": True, "reason": "", "rows": out, "totals": totals}
 
 
-def _patent_attempts_html(state: Mapping[str, Any] | None) -> str:
+def _patent_attempts_html(state: Mapping[str, Any] | None, *, need_records: int = 0) -> str:
     data = dict(state or {})
     if not data.get("available"):
         return ""
@@ -4230,10 +4240,33 @@ def _patent_attempts_html(state: Mapping[str, Any] | None) -> str:
         f'<td class="num">{n(int(row.get("contributed") or 0))}</td>'
         f'<td class="num muted">{n(int(row.get("matched") or 0))}</td></tr>'
         for row in rows)
+    # Round 124: what these attempts have actually yielded, and what that does to the nights figure above. The 276 nights divide
+    # the gap by 3 companies a night and assume each company brings back ~2.98 applicant records - the density already in the
+    # store. If a real attempt brings back one record or none, the same gap needs far more nights, and the reader is deciding
+    # whether to wait or to change route.
+    totals = dict(data.get("totals") or {})
+    attempts = int(totals.get("attempts") or 0)
+    ok_count = int(totals.get("ok") or 0)
+    applicants = int(totals.get("applicants") or 0)
+    matched = int(totals.get("matched") or 0)
+    yield_line = ""
+    if attempts and need_records:
+        per_attempt = applicants / attempts
+        pessimistic = -(-need_records // 3) if per_attempt and per_attempt >= 1 else 0
+        if per_attempt >= 1:
+            bound = (f'按「一次尝试 ≈ {per_attempt:.1f} 条」算，同一个缺口要约 {n(pessimistic)} 晚。')
+        else:
+            # Below one record per attempt the division stops being meaningful, so say it in attempts instead of inventing nights.
+            bound = (f'一次尝试平均还不到 1 条申请人记录，按这个速率缺口要 <b>{n(need_records)} 次尝试</b>'
+                     f'（约 {n(-(-need_records // 3))} 晚）——上面那个「276 晚」是<b>目标速率下的上界</b>，不是实测。')
+        yield_line = (f'<p class="small"><b>{n(attempts)} 次记录的尝试，{n(ok_count)} 次成功</b>：'
+                      f'这些公司现在贡献 {n(applicants)} 条申请人记录、{n(matched)} 条检索命中。{bound}</p>')
     return ('<h2>按公司的抓取记录</h2>'
             '<p class="muted small">最近几次尝试，以及这家公司现在贡献多少条申请人记录。'
             '「被拒」后面是源返回的状态码——被拒不是没试过。'
-            '两列分开：<b>检索命中不算申请人记录</b>，一家公司 120 行全是检索命中时，它贡献的申请人记录仍然是 0。</p>'
+            '两列分开：<b>检索命中不算申请人记录</b>，一家公司 120 行全是检索命中时，它贡献的申请人记录仍然是 0。'
+            '全库 533 条申请人记录主要来自一次<b>没有记入尝试账本</b>的手工批次，所以这里的收益率只覆盖账本里的尝试。</p>'
+            + yield_line +
             '<div class="card"><table><thead><tr><th>时间</th><th>公司</th><th>结果</th>'
             '<th>申请人记录</th><th>检索命中（不计）</th></tr></thead>'
             f'<tbody>{cells}</tbody></table></div>')
