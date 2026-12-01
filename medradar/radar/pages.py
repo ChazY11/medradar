@@ -2660,7 +2660,8 @@ def sources_page(*, meta: Mapping[str, Any], coverage: Mapping[str, Any] | None 
                  build: Mapping[str, Any] | None = None,
                  tunnel: Mapping[str, Any] | None = None,
                  patent_pending: Mapping[str, Any] | None = None,
-                 patent_attempts: Mapping[str, Any] | None = None) -> str:
+                 patent_attempts: Mapping[str, Any] | None = None,
+                 matched_rows: Mapping[str, Any] | None = None) -> str:
     """What this deployment holds, how wide each set reaches, and what is still missing.
 
     Rewritten after the first audit found the page printing raw JSON, an empty source table, and a
@@ -2856,6 +2857,7 @@ def sources_page(*, meta: Mapping[str, Any], coverage: Mapping[str, Any] | None 
 {_inventory_block(inventory or [])}
 {_patent_lane_block((data.get("shape") or {}).get("patent_lane") or {})}
 {_patent_pending_block(patent_pending)}
+{_matched_rows_html(matched_rows)}
 {_patent_attempts_html(patent_attempts, need_records=int(((data.get("shape") or {}).get("patent_lane") or {}).get("gap", {}).get("need_records") or 0))}
 {windows_note}
 <h2>还没做到的</h2>
@@ -4329,6 +4331,57 @@ def _recheck_line(rows: Sequence[Mapping[str, Any]], absent_count: int) -> str:
             f'上一次复核：{esc(when)}，问了 {n(asked)} 条，{found}；'
             f'标记满 {n(age)} 天才会被再问一次。'
             '「源方没有」是一条<b>有日期的断言</b>，不是结论——源明天补了摘要，这里就会变成「已降级」。</p>')
+
+
+def _matched_rows_block(reference: Any, *, top: int = 5) -> dict[str, Any]:
+    """What the `query_matched` rows are, and why they are not counted as applicant records.
+
+    Round 126. Clause (1) says 「检索命中永远不得冒充申请人记录」, and the page shows two columns - but the 775 rows themselves were a
+    number only the code understood. Writing only the queried name would attribute a subsidiary's patents to the parent; writing
+    only the recorded applicant would make the parent unqueryable. So both rows are written, and `assignee_type` says which is
+    which: `applicant` is the name printed on the document (the fact), `query_matched` is the name this enquiry searched for (the
+    trail).
+    """
+    try:
+        matched = reference.conn.execute(
+            "SELECT count(*), count(DISTINCT organization_norm) FROM bulk_patent_assignee "
+            "WHERE assignee_type = 'query_matched'").fetchone()
+        applicants = reference.conn.execute(
+            "SELECT count(*), count(DISTINCT organization_norm) FROM bulk_patent_assignee "
+            "WHERE COALESCE(assignee_type, 'applicant') <> 'query_matched'").fetchone()
+        rows = reference.conn.execute(
+            "SELECT organization_norm, count(*) FROM bulk_patent_assignee WHERE assignee_type = 'query_matched' "
+            "GROUP BY organization_norm ORDER BY 2 DESC LIMIT ?", (max(1, top),)).fetchall()
+    except Exception as error:  # noqa: BLE001
+        return {"available": False, "reason": f"读不到（{type(error).__name__}）", "top": []}
+    return {"available": True, "reason": "",
+            "matched_rows": int((matched or [0, 0])[0] or 0),
+            "matched_orgs": int((matched or [0, 0])[1] or 0),
+            "applicant_rows": int((applicants or [0, 0])[0] or 0),
+            "applicant_orgs": int((applicants or [0, 0])[1] or 0),
+            "top": [{"name": str(row[0]), "count": int(row[1])} for row in rows]}
+
+
+def _matched_rows_html(state: Mapping[str, Any] | None) -> str:
+    data = dict(state or {})
+    if not data.get("available"):
+        return ""
+    rows = data.get("top") or []
+    cells = "".join(f'<tr><td class="small">{esc(row["name"])}</td>'
+                    f'<td class="num">{n(int(row["count"]))}</td></tr>' for row in rows)
+    return ('<h2>检索命中与申请人记录的区别</h2>'
+            f'<p class="small">库里现在有 <b>{n(int(data.get("applicant_rows") or 0))}</b> 条申请人记录'
+            f'（{n(int(data.get("applicant_orgs") or 0))} 家）和 <b>{n(int(data.get("matched_rows") or 0))}</b> 条'
+            f'<b>检索命中</b>（{n(int(data.get("matched_orgs") or 0))} 个检索词）。两行都写进库里，'
+            '<code>assignee_type</code> 说明哪行是哪个：</p>'
+            '<ul class="small">'
+            '<li><code>applicant</code> —— <b>文件上印着的申请人</b>，这是事实；</li>'
+            '<li><code>query_matched</code> —— <b>这次检索用的那个名字</b>，这是线索。</li>'
+            '</ul>'
+            '<p class="small muted">为什么两行都写：只写检索名，会把子公司的专利算到母公司头上；'
+            '只写文件上的申请人，母公司就再也检索不到。所以两者都留，计数只认 <code>applicant</code>——'
+            '<b>检索命中永远不冒充申请人记录</b>。下面是检索命中最多的几个词：</p>'
+            f'<div class="card"><table><thead><tr><th>检索词</th><th>命中行数</th></tr></thead><tbody>{cells}</tbody></table></div>')
 
 
 def _precomputed_block(rows: Sequence[Mapping[str, Any]], explained: Mapping[str, str] | None = None,
@@ -6625,17 +6678,20 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
             # Round 110: the pending-companies list needs its own handle - the one above is closed in a `finally`.
             pending: dict[str, Any] = {}
             attempts: dict[str, Any] = {}
+            matched_rows: dict[str, Any] = {}
             store4 = _store()
             if store4 is not None:
                 try:
                     pending = _patent_pending(store4)
                     attempts = _patent_attempts_block(store4)
+                    matched_rows = _matched_rows_block(store4)
                 except Exception as error:  # noqa: BLE001 - the page renders without the list
                     quiet.note("render@sources-pending", error)
                 finally:
                     store4.close()
             return sources_page(meta=meta, coverage=data, tunnel=tunnel, endpoints=both,
                                 patent_pending=pending, patent_attempts=attempts,
+                                matched_rows=matched_rows,
                                 inventory=stock, build=build_state,
                                 night=summary_for_page(getattr(service.paths, "radar", None)))
 

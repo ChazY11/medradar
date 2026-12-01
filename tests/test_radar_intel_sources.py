@@ -13575,6 +13575,58 @@ def test_the_absence_claim_carries_the_date_it_was_last_tested(tmp_path):
     assert '"asked": int(rechecked)' in tool and '"recovered": int(recovered)' in tool
 
 
+def test_the_search_hits_are_explained_rather_than_only_counted():
+    """Round 126, clause (1). 「检索命中永远不得冒充申请人记录」 was true in the code and invisible on the page: 775 rows existed that
+    only the code understood. Two rows are written per patent - the applicant printed on the document, and the name the enquiry
+    searched for - and the page now says which is which and why both are kept."""
+    import re
+    import sqlite3
+
+    from medradar.radar.pages import _matched_rows_block, _matched_rows_html
+
+    db = Path(__file__).with_name("_matched_fixture.db")
+    db.unlink(missing_ok=True)
+    conn = sqlite3.connect(db)
+    conn.executescript(
+        "CREATE TABLE bulk_patent_assignee (patent_id TEXT, assignee_id TEXT, organization TEXT,"
+        " organization_norm TEXT, assignee_type TEXT);")
+    conn.execute("INSERT INTO bulk_patent_assignee VALUES ('US1','1','Medtronic','MEDTRONIC','applicant')")
+    conn.execute("INSERT INTO bulk_patent_assignee VALUES ('US2','1','Warsaw Orthopedic','WARSAW ORTHOPEDIC','applicant')")
+    for index in range(3):
+        conn.execute("INSERT INTO bulk_patent_assignee VALUES (?,?,?,?,?)",
+                     (f"US{index}", "q", "Medtronic", "MEDTRONIC", "query_matched"))
+    conn.commit()
+    conn.close()
+
+    class FakeReference:
+        def __init__(self, path):
+            self.conn = sqlite3.connect(path)
+
+    reference = FakeReference(db)
+    try:
+        state = _matched_rows_block(reference)
+        assert state["applicant_rows"] == 2 and state["applicant_orgs"] == 2
+        assert state["matched_rows"] == 3 and state["matched_orgs"] == 1
+        assert state["top"][0]["name"] == "MEDTRONIC" and state["top"][0]["count"] == 3
+
+        text = " ".join(re.sub(r"<[^>]+>", " ", _matched_rows_html(state)).split())
+        assert "检索命中与申请人记录的区别" in text
+        # Both halves of the rule are stated, including why the trail is kept at all.
+        assert "文件上印着的申请人" in text and "这次检索用的那个名字" in text
+        assert "子公司" in text and "母公司" in text
+        assert "检索命中永远不冒充申请人记录" in text
+        # No stray markdown: this is an HTML page.
+        assert "**" not in text
+    finally:
+        reference.conn.close()
+        db.unlink(missing_ok=True)
+
+    from pathlib import Path as _P
+
+    pages = (_P(__file__).resolve().parents[1] / "medradar" / "radar" / "pages.py").read_text(encoding="utf-8")
+    assert "_matched_rows_html(matched_rows)" in pages
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 
