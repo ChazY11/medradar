@@ -3264,18 +3264,30 @@ def _bodyless_page(payload: Mapping[str, Any], *, all_rows: Sequence[Mapping[str
             absent_count += 1
     # Round 78: `rows` is the page slice, the two counters are the whole list, so this printed 「-241 条还没有查过」.
     unseen = max(0, len(counted) - downgraded - absent_count)
+    try:
+        schedule = _retry_schedule(counted, abstracts)
+    except Exception:  # noqa: BLE001 - the page renders without the schedule
+        schedule = {}
     level_line = ""
     if downgraded or absent_count:
         level_line = (f'<p class="small muted">其中 {n(downgraded)} 条已经<b>降级为摘要</b>（作者摘要，不是全文）；'
-                      f'{n(absent_count)} 条<b>源方本来就没有摘要</b>（查过，不是我们没取到'
-                      + (f'；其中 {n(rechecked)} 条在 {esc(rechecked_at)} 复核过，仍未取到' if rechecked else '')
-                      + '）'
-                      + (f'；{n(unseen)} 条还没有查过。' if unseen else '。')
-                      # Round 107: which source supplied each abstract. Two records can both be "downgraded" and still be
-                      # different: one from the preprint server itself, one from a fallback index that may carry less text.
-                      + (f'<br>摘要来源：{esc("、".join(f"{k} {n(v)}" for k, v in sorted(source_counts.items(), key=lambda kv: -kv[1])))}'
-                         if source_counts else '')
-                      + '</p>')
+                          f'{n(absent_count)} 条<b>源方本来就没有摘要</b>（查过，不是我们没取到'
+                          + (f'；其中 {n(rechecked)} 条在 {esc(rechecked_at)} 复核过，仍未取到' if rechecked else '')
+                          + '）'
+                          + (f'；{n(unseen)} 条还没有查过。' if unseen else '。')
+                          # Round 107: which source supplied each abstract. Two records can both be "downgraded" and still be
+                          # different: one from the preprint server itself, one from a fallback index that may carry less text.
+                          + (f'<br>摘要来源：{esc("、".join(f"{k} {n(v)}" for k, v in sorted(source_counts.items(), key=lambda kv: -kv[1])))}'
+                             if source_counts else '')
+                          # Round 111: 「会重试」 becomes a schedule, with the numbers the nightly actually passes.
+                          + (f'<br><b>下一夜的排期：</b>没有摘要、也没有「源方没有」标记的有 '
+                             f'{n(int(schedule["queued"]))} 条，其中 <b>{n(int(schedule["will_try"]))}</b> 条会尝试'
+                             f'（上限 {n(int(schedule["limit"]))}）；另有 {n(int(schedule["recheck_candidates"]))} 条旧标记到了复核期，'
+                             f'会复核 <b>{n(int(schedule["will_recheck"]))}</b> 条（每轮 {n(int(schedule["recheck"]))} 条、'
+                             f'标记满 {n(int(schedule["age_days"]))} 天）；还有 {n(int(schedule["waiting_for_age_gate"]))} 条'
+                             '标记还没到复核期，这一夜不会再打扰源。'
+                             if schedule else '')
+                          + '</p>')
     head = (f'<p class="muted small">语料一共收录了 {n(total)} 条「知道它存在、但拿不到正文」的记录'
             f'（{breakdown}）。'
             '这些不是失败清单：每条都能追到出处，只是正文被源方限流或拒绝，'
@@ -3992,6 +4004,47 @@ def _patent_pending_block(state: Mapping[str, Any] | None) -> str:
             f'却只有 1 份批文。下表最多 {n(len(rows))} 家，其中 <b>{n(int(data.get("pending") or 0))}</b> 家是待抓。'
             '「已覆盖」是已经有申请人记录，「冷却中」是源最近拒绝过、还没到重试时间。</p>'
             f'<div class="card"><table><thead><tr><th>公司</th><th>状态</th></tr></thead><tbody>{cells}</tbody></table></div>')
+
+
+#: What the nightly abstract step actually passes. Kept here so the page can say how many records are queued, and asserted
+#: against `deploy/preprint_nightly.sh` by a test - a number on a page that nothing checks is a number that will drift.
+RETRY_LIMIT = 40
+RECHECK_ABSENT = 5
+ABSENT_AGE_DAYS = 7
+
+
+def _retry_schedule(rows: Sequence[Mapping[str, Any]], abstracts: Mapping[str, Any]) -> dict[str, Any]:
+    """How many records the next nightly will actually attempt - 「会重试」 as a number instead of a promise.
+
+    Round 111. The page has said 「夜间任务按节奏重试，每次 40 条」 since round 95, and never said whether *these* records are
+    among them. The step asks at most `RETRY_LIMIT` records that have neither an abstract nor a fresh "source has none"
+    marker, and separately re-checks `RECHECK_ABSENT` older absences.
+    """
+    from .paper_abstract import lookup as _lookup, lookup_absent as _lookup_absent
+
+    waited = 0        # no abstract, no marker: the queue proper
+    marked = 0        # marked absent, marker older than the age gate: re-check candidates
+    fresh = 0         # marked absent recently: not asked again until the gate passes
+    for item in rows:
+        ident, doi = str(item.get("identifier") or ""), str(item.get("doi") or "")
+        if _lookup(abstracts, identifier=ident, doi=doi):
+            continue
+        marker = _lookup_absent(abstracts, identifier=ident, doi=doi)
+        if not marker:
+            waited += 1
+            continue
+        epoch = float(marker.get("fetched_at_epoch") or 0)
+        import time as _time
+
+        age_days = (_time.time() - epoch) / 86400.0 if epoch else 999.0
+        if age_days >= ABSENT_AGE_DAYS:
+            marked += 1
+        else:
+            fresh += 1
+    return {"queued": waited, "will_try": min(RETRY_LIMIT, waited),
+            "recheck_candidates": marked, "will_recheck": min(RECHECK_ABSENT, marked),
+            "waiting_for_age_gate": fresh, "limit": RETRY_LIMIT,
+            "recheck": RECHECK_ABSENT, "age_days": ABSENT_AGE_DAYS}
 
 
 def _precomputed_block(rows: Sequence[Mapping[str, Any]], explained: Mapping[str, str] | None = None,

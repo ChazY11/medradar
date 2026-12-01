@@ -12912,6 +12912,45 @@ def test_the_patent_gap_is_a_queue_not_just_a_number(tmp_path):
     assert "_patent_pending_block(patent_pending)" in pages
 
 
+def test_the_retry_promise_is_a_schedule_with_the_nightlies_own_numbers():
+    """Round 111, clause (2). The page has said 「夜间任务按节奏重试，每次 40 条」 since round 95 without ever saying whether these
+    records are among them. A promise with no queue behind it is the same as no promise."""
+    from pathlib import Path as _P
+
+    from medradar.radar.pages import (ABSENT_AGE_DAYS, RECHECK_ABSENT, RETRY_LIMIT, _retry_schedule)
+
+    import time
+
+    def record(ident, *, abstract=False, marked_ago_days=None):
+        return {"identifier": ident, "doi": "", "status": "failed"}
+
+    rows = [record(f"r{i}") for i in range(60)]
+    abstracts: dict = {}
+    # 30 waiting (no abstract, no marker), 20 marked long ago, 10 marked yesterday.
+    for index in range(30, 50):
+        abstracts[f"r{index}"] = {"identifier": f"r{index}", "abstract": "",
+                                   "no_abstract": True, "fetched_at_epoch": time.time() - 10 * 86400}
+    for index in range(50, 60):
+        abstracts[f"r{index}"] = {"identifier": f"r{index}", "abstract": "",
+                                   "no_abstract": True, "fetched_at_epoch": time.time() - 86400}
+
+    schedule = _retry_schedule(rows, abstracts)
+    assert schedule["queued"] == 30 and schedule["will_try"] == 30          # under the cap: all of them
+    assert schedule["recheck_candidates"] == 20 and schedule["will_recheck"] == RECHECK_ABSENT
+    assert schedule["waiting_for_age_gate"] == 10                          # not disturbed again this night
+
+    # With more queued than the cap, the answer must be the cap - not "all of them".
+    big = [record(f"q{i}") for i in range(100)]
+    capped = _retry_schedule(big, {})
+    assert capped["queued"] == 100 and capped["will_try"] == RETRY_LIMIT
+
+    # The constants are the nightly script's own. If that script changes, this test is what says so.
+    script = (_P(__file__).resolve().parents[1] / "deploy" / "preprint_nightly.sh").read_text(encoding="utf-8")
+    assert f"--limit {RETRY_LIMIT}" in script
+    assert f"--recheck-absent {RECHECK_ABSENT}" in script
+    assert f"--absent-age-days {ABSENT_AGE_DAYS}" in script
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 
