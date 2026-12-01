@@ -28,6 +28,11 @@ ALLOWED = {
     ":22": "ssh - the only inbound port this host is documented to expose",
     ":9787": "Tencent host agent (artex)",
     ":9788": "Tencent host agent (artex)",
+    # Round 169: the public entry. Opened in the Lighthouse console on 2026-12-02 so medradar.icu could serve over TLS; Caddy holds the
+    # certificate and proxies to the loopback app, where the route allowlist and the read-only rule live. Read-only and anonymous by the
+    # operator's instruction - `docs/radar/PUBLIC_ACCESS.md` records what is still enforced.
+    ":80": "medradar.icu public entry - Caddy ACME + HTTP->HTTPS redirect",
+    ":443": "medradar.icu public entry - Caddy TLS, proxies to 127.0.0.1:8791",
 }
 
 #: Loopback never counts as exposure; the gate sits in front of 8791 and the tunnels are outbound.
