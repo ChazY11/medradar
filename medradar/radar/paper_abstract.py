@@ -89,6 +89,28 @@ def _get_json(url: str, timeout: float = 25.0) -> dict[str, Any] | None:
         return None
 
 
+#: Phrases that mark a source's *notice* rather than an author abstract. Measured 2026-12-01 by sampling three downgraded records:
+#: two of the three were a retraction notice and a withdrawal statement, both stored under 「摘要级（作者摘要，非全文）」 - a label that
+#: was simply wrong for them. They are not dropped (the record exists, and a retraction is worth knowing), but they are counted and
+#: labelled separately.
+NOTICE_MARKERS: dict[str, tuple[str, ...]] = {
+    "retraction": ("this retracts", "retraction note", "retracted article", "撤稿"),
+    "withdrawal": ("withdrawal statement", "this version has been withdrawn", "withdrawn"),
+    "erratum": ("correction to", "erratum", "corrigendum"),
+}
+
+
+def notice_kind(text: Any) -> str:
+    """`retraction` / `withdrawal` / `erratum` when the stored text is a notice rather than an abstract, else ""."""
+    lowered = " ".join(str(text or "").split()).lower()[:220]
+    if not lowered:
+        return ""
+    for kind, markers in NOTICE_MARKERS.items():
+        if any(marker in lowered for marker in markers):
+            return kind
+    return ""
+
+
 def _clean(text: Any) -> str:
     """Plain text from the sources' markup, collapsed. Empty when there is nothing worth showing."""
     raw = str(text or "")

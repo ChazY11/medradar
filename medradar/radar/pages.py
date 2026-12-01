@@ -3388,6 +3388,7 @@ def _bodyless_page(payload: Mapping[str, Any], *, all_rows: Sequence[Mapping[str
                           + '</p>')
     # Round 125: the absences are an assertion with a date, so the date and the last test are printed with them.
     level_line += _recheck_line(recheck_rows, absent_count)
+    level_line += _abstract_samples_block(counted, abstracts)
     # Round 122: the last of the four sentences, also from the shared template.
     from .bodyless_text import render as render_sentence
 
@@ -4484,6 +4485,59 @@ def _matched_rows_html(state: Mapping[str, Any] | None) -> str:
             '只写文件上的申请人，母公司就再也检索不到。所以两者都留，计数只认 <code>applicant</code>——'
             '<b>检索命中永远不冒充申请人记录</b>。下面是检索命中最多的几个词：</p>'
             f'<div class="card"><table><thead><tr><th>检索词</th><th>命中行数</th></tr></thead><tbody>{cells}</tbody></table></div>')
+
+
+def _abstract_samples_block(rows: Sequence[Mapping[str, Any]], abstracts: Mapping[str, Any],
+                            *, limit: int = 3) -> str:
+    """Three actual abstracts, with their source, so 「已降级为摘要」 can be read rather than taken on trust.
+
+    Round 129. The page counts 215 downgraded records and states their level (「摘要级（作者摘要，非全文）」). Nothing on the page lets a
+    reader check that what was stored is an abstract rather than a truncated body - the claim is a field, not a sample. These three
+    are picked deterministically (source variety first, then identifier) so the same page shows the same three, and a reader can
+    compare them against the source's own page.
+    """
+    from .paper_abstract import lookup as _lookup, notice_kind
+
+    picked: list[dict[str, Any]] = []
+    seen_sources: set[str] = set()
+    candidates: list[tuple[str, dict[str, Any]]] = []
+    for row in rows:
+        ident, doi = str(row.get("identifier") or ""), str(row.get("doi") or "")
+        entry = _lookup(abstracts, identifier=ident, doi=doi)
+        if entry and str(entry.get("abstract") or "").strip():
+            candidates.append((str(entry.get("source") or "unknown"), {"identifier": ident or doi, **entry}))
+    if not candidates:
+        return ""
+    candidates.sort(key=lambda item: (item[0], item[1]["identifier"]))
+    # One per source first: if all three came from the same index, a reader learns less.
+    for source, entry in candidates:
+        if source not in seen_sources and len(picked) < limit:
+            picked.append(entry)
+            seen_sources.add(source)
+    for _source, entry in candidates:
+        if len(picked) >= limit:
+            break
+        if entry not in picked:
+            picked.append(entry)
+
+    # Round 129's own finding: two of the first three samples were a retraction notice and a withdrawal statement, both filed
+    # under 「摘要级」. They are labelled here rather than silently kept.
+    labels = {"retraction": "撤稿声明", "withdrawal": "撤版声明", "erratum": "更正声明", "": ""}
+    cells = ""
+    for entry in picked:
+        kind = notice_kind(entry.get("abstract"))
+        mark = (f'<b class="warn">{labels.get(kind, kind)}</b>——不是摘要' if kind else "摘要")
+        cells += (f'<tr><td class="small">{esc(entry["identifier"])}</td>'
+                  f'<td class="small">{esc(str(entry.get("source") or "?"))}</td>'
+                  f'<td class="small">{mark}</td>'
+                  f'<td class="small">{" ".join(str(entry.get("abstract") or "").split())[:80]}…</td></tr>')
+    return ('<details class="card"><summary class="small"><b>抽检：这三条摘要长什么样</b>——'
+            '「已降级为摘要」是一个字段，下面是随手抽的三条，可以拿去和源站对照</summary>'
+            '<table><thead><tr><th>记录</th><th>来源</th><th>它是什么</th><th>开头 80 字</th></tr></thead>'
+            f'<tbody>{cells}</tbody></table>'
+            '<p class="small muted">抽法：每个来源先取一条，再按标识符补足三条——同一页每次显示同一批，便于复核。'
+            '如果这里看到的其实是正文开头，那说明降级层级标错了，该修的是取数。'
+            '标了「撤稿／撤版／更正声明」的，源方存的不是作者摘要——它们算在降级里，但不是摘要。</p></details>')
 
 
 def _precomputed_block(rows: Sequence[Mapping[str, Any]], explained: Mapping[str, str] | None = None,

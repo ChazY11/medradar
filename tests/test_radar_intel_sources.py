@@ -13695,6 +13695,75 @@ def test_the_reader_is_told_how_long_this_link_has_left():
     assert _relay_age_line({}) == ""
 
 
+def test_three_real_abstracts_are_shown_so_the_level_can_be_checked():
+    """Round 129, clause (2). The page asserts 「降级为摘要」 and nothing let a reader check whether what was stored is an abstract or a
+    truncated body. A claim you can sample is a different thing from a claim you must trust."""
+    import re
+
+    from medradar.radar.pages import _abstract_samples_block
+
+    rows = [
+        {"identifier": "biorxiv_1", "doi": ""},
+        {"identifier": "medrxiv_2", "doi": ""},
+        {"identifier": "europepmc_3", "doi": ""},
+        {"identifier": "biorxiv_4", "doi": ""},
+        {"identifier": "empty_5", "doi": ""},
+    ]
+    abstracts = {
+        "biorxiv_1": {"identifier": "biorxiv_1", "source": "biorxiv", "abstract": "Background: lung fibrosis " * 6},
+        "medrxiv_2": {"identifier": "medrxiv_2", "source": "medrxiv", "abstract": "Methods: we enrolled " * 6},
+        "europepmc_3": {"identifier": "europepmc_3", "source": "europepmc", "abstract": "Results: of 416,610 " * 6},
+        "biorxiv_4": {"identifier": "biorxiv_4", "source": "biorxiv", "abstract": "Discussion: the finding " * 6},
+        "empty_5": {"identifier": "empty_5", "source": "biorxiv", "abstract": ""},
+    }
+    html = _abstract_samples_block(rows, abstracts)
+    text = " ".join(re.sub(r"<[^>]+>", " ", html).split())
+    assert "抽检" in text
+    # One per source first, so a reader sees what three different indexes look like.
+    assert "biorxiv_1" in text and "medrxiv_2" in text and "europepmc_3" in text
+    # A record with no abstract is never sampled - an empty cell would look like a broken fetch.
+    assert "empty_5" not in text
+    # The sample is truncated with an ellipsis rather than pasted whole.
+    assert "…" in text
+    # It says what the box is for, including the case where the sample shows a body and the level is therefore wrong.
+    assert "和源站对照" in text and "该修的是取数" in text
+
+    # Deterministic: the same page shows the same three, so a reader can compare with the source later.
+    assert html == _abstract_samples_block(rows, abstracts)
+
+    # No abstracts at all: no box.
+    assert _abstract_samples_block(rows, {}) == ""
+
+
+def test_a_notice_is_not_an_abstract_and_the_page_says_so():
+    """Round 129. Sampling three downgraded records showed two were a **retraction notice** and a **withdrawal statement** - both filed
+    under 「摘要级（作者摘要，非全文）」. A label that is wrong for the record is worse than no label: it tells the reader they are
+    reading an author's summary when they are reading a notice."""
+    import re
+
+    from medradar.radar.pages import _abstract_samples_block
+    from medradar.radar.paper_abstract import notice_kind
+
+    assert notice_kind("[This retracts the article DOI: 10.1155/2021/2192913].") == "retraction"
+    assert notice_kind("Withdrawal StatementThis version of the manuscript has been withdrawn") == "withdrawal"
+    assert notice_kind("Correction to: a study of outcomes") == "erratum"
+    assert notice_kind("Background: liquid-liquid phase separation in cells") == ""
+    assert notice_kind("") == ""
+
+    rows = [{"identifier": "pmc_1", "doi": ""}, {"identifier": "biorxiv_2", "doi": ""}]
+    abstracts = {
+        "pmc_1": {"identifier": "pmc_1", "source": "europepmc",
+                  "abstract": "[This retracts the article DOI: 10.1155/2021/2192913].", "level": "摘要级"},
+        "biorxiv_2": {"identifier": "biorxiv_2", "source": "biorxiv",
+                      "abstract": "Background: a real abstract with findings."},
+    }
+    text = " ".join(re.sub(r"<[^>]+>", " ", _abstract_samples_block(rows, abstracts)).split())
+    # The notice is named as such, next to the record, not quietly counted as an abstract.
+    assert "撤稿声明" in text and "不是摘要" in text
+    assert "摘要" in text
+    assert "算在降级里，但不是摘要" in text
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 
