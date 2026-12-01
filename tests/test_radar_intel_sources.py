@@ -11845,6 +11845,56 @@ def test_the_stable_entry_is_a_state_with_a_vantage_and_a_time(tmp_path):
     assert 'os.environ.get("MEDRADAR_RADAR_DIR")' in ops
 
 
+def test_the_entry_measurement_ages_and_the_reader_is_told_the_link_expires(tmp_path):
+    """Round 86. Two gaps closed: the freshness of the external port measurement is now checked on the box (as a **record**,
+    because a server probing its own public IP takes the loopback path and always passes), and the rotation warning reached
+    /sources, where the reader who forwards the link actually is."""
+    import json
+    import re
+    from datetime import datetime, timedelta, timezone
+    from pathlib import Path as _Path
+
+    from medradar.radar.pages import _entry_note
+    from tools.entry_probe_check import FRESH_DAYS, check
+
+    temp = _Path(tmp_path)
+    probe = temp / "entry_probe.json"
+
+    # Missing: the check says so, and the page refuses to borrow the reassuring sentence.
+    assert check(str(temp))["verdict"] == "missing"
+
+    def write(state):
+        probe.write_text(json.dumps(state), encoding="utf-8")
+
+    fresh = (datetime.now(timezone.utc) - timedelta(hours=6)).strftime("%Y-%m-%dT%H:%M:%SZ")
+    write({"at": fresh, "vantage": "办公网", "verdict": "blocked", "stable_reachable": []})
+    assert check(str(temp))["verdict"] == "fresh"
+
+    old = (datetime.now(timezone.utc) - timedelta(days=FRESH_DAYS + 2)).strftime("%Y-%m-%dT%H:%M:%SZ")
+    write({"at": old, "vantage": "办公网", "verdict": "blocked", "stable_reachable": []})
+    stale = check(str(temp))
+    assert stale["verdict"] == "stale" and "天没更新" in stale["reason"]
+
+    write({"at": "not a time", "verdict": "blocked"})
+    assert check(str(temp))["verdict"] == "unreadable"
+
+    # The reader-facing line states the lifetime and that the link expires.
+    rows = [{"at": "2026-12-01T00:00:00+00:00", "url": "http://a"},
+            {"at": "2026-12-01T00:20:00+00:00", "url": "http://b"},
+            {"at": "2026-12-01T00:40:00+00:00", "url": "http://c"}]
+    text = " ".join(re.sub(r"<[^>]+>", " ", _entry_note(rows)).split())
+    assert "中位存活" in text and "20 分钟" in text
+    assert "可能就失效了" in text and "长期地址" in text
+    # No history at all still warns; it just cannot quote a number.
+    empty = " ".join(re.sub(r"<[^>]+>", " ", _entry_note([])).split())
+    assert "地址会轮换" in empty
+
+    source = (_Path(__file__).resolve().parents[1] / "medradar" / "radar" / "pages.py").read_text(encoding="utf-8")
+    assert "{entry_note}" in source
+    check_tool = (_Path(__file__).resolve().parents[1] / "tools" / "selfcheck.py").read_text(encoding="utf-8")
+    assert '"entry probe"' in check_tool and "entry_probe_check.py" in check_tool
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 

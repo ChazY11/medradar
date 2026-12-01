@@ -2567,6 +2567,34 @@ def _entry_block(probe: Any = None, radar_dir: Any = None) -> str:
             '把这个块改成"可行"。</div>')
 
 
+def _entry_note(history: Sequence[Mapping[str, Any]] | None = None) -> str:
+    """One line for a reader: this link expires, and here is the measured lifetime.
+
+    Round 86. The rotation numbers lived on /ops, where only a maintainer looks. The person who forwards the URL to a
+    colleague is the one who needs to know it will be dead in twenty minutes - measured on this box: 39 reconnects, median
+    lifetime 20 minutes.
+    """
+    from datetime import datetime as _dt
+
+    rows = list(history or [])
+    stamps = []
+    for row in rows:
+        try:
+            stamps.append(_dt.fromisoformat(str(row.get("at"))))
+        except (TypeError, ValueError):
+            continue
+    if not stamps:
+        return ('<p class="small muted">公网入口：免费档中继，地址会轮换——'
+                '不要把它当成可长期引用的链接。<a href="/ops">入口状态 →</a></p>')
+    stamps.sort()
+    gaps = [round((b - a).total_seconds() / 60, 1) for a, b in zip(stamps, stamps[1:])]
+    median = sorted(gaps)[len(gaps) // 2] if gaps else None
+    life = f"，中位存活 <b>{median:.0f} 分钟</b>" if median else ""
+    return (f'<p class="small muted">公网入口：免费档中继，过去 <b>{n(len(stamps) - 1)}</b> 次重连{life}——'
+            '<b>这个链接二十来分钟后再打可能就失效了</b>，别当成发给别人的长期地址。'
+            '<a href="/ops">要稳定地址卡在哪一步 →</a></p>')
+
+
 def sources_page(*, meta: Mapping[str, Any], coverage: Mapping[str, Any] | None = None,
                  night: Mapping[str, Any] | None = None,
                  endpoints: Sequence[Mapping[str, Any]] | None = None,
@@ -2586,6 +2614,10 @@ def sources_page(*, meta: Mapping[str, Any], coverage: Mapping[str, Any] | None 
     # The nightly steps all swallow their own failures, on purpose. This is where a reader can see that
     # "no new papers" meant "the step returned 503" rather than "nothing was published".
     night_block = _night_block(data.get("nightly") or {})
+    # Round 86: a reader deserves to know that the link they were given expires. The rotation numbers were on /ops only.
+    # The rows come from the same file /ops reads; the `tunnel` argument this page receives carries no rows, so asking it
+    # produced the generic line ("address rotates") while the measured lifetime sat on disk.
+    entry_note = _entry_note(_tunnel_rows())
 
     # The public address rotates, and during a reconnect the relay answers 502. Saying so here turns an
     # unexplained error into a known event with a timestamp.
@@ -2747,6 +2779,7 @@ def sources_page(*, meta: Mapping[str, Any], coverage: Mapping[str, Any] | None 
 <p class="lede">这个工具知道什么、不知道什么，以及每个"不知道"的原因。下面的数字读自库，
 与首页用的是同一份物化计数。</p>
 {banner}
+{entry_note}
 {stamp}
 {ops_link}
 <h2>各数据集规模</h2>
