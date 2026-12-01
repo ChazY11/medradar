@@ -14863,6 +14863,56 @@ def test_every_anchor_the_clause_panel_links_to_is_rendered_somewhere():
             assert anchor in on_sources or f'id="{anchor}"' in pages_py, f"{target} 没有对应的 id"
 
 
+def test_an_excerpt_is_a_downgrade_with_its_own_label(tmp_path):
+    """Round 159. 118 records had no abstract in bioRxiv/medRxiv or Europe PMC but **do** have open full text in PMC - measured on
+    PMC10566792 and PMC11834729, `<body>` present and `<abstract>` absent. Calling those 「拿不到正文」 was wrong; storing the opening
+    paragraphs is a real downgrade as long as it is labelled as an excerpt rather than passed off as the authors' abstract."""
+    import json
+    import re
+
+    import medradar.radar.pages as pages
+    from medradar.radar.paper_abstract import LEVELS
+
+    # The label exists, and says what it is not.
+    assert "pmc-excerpt" in LEVELS
+    assert "不是摘要" in LEVELS["pmc-excerpt"]
+
+    # JATS from CrossRef becomes prose: tags out, entities back.
+    from medradar.radar.paper_abstract import _strip_jats
+
+    assert _strip_jats("<jats:p>Background: <jats:italic>x</jats:italic> &amp; y.</jats:p>") == "Background: x & y."
+
+    # The totals count excerpts separately from abstracts, so the page can say both numbers.
+    totals = pages._bodyless_totals(
+        {"rows": [{"identifier": "PMC1"}, {"identifier": "PMC2"}, {"identifier": "PMC3"}]},
+        {"PMC1": {"abstract": "real abstract", "source": "europepmc"},
+         "PMC2": {"abstract": "full text opening", "excerpt": True, "source": "pmc-excerpt"},
+         "PMC3": {"abstract": "", "no_abstract": True}})
+    assert totals["downgraded"] == 2 and totals["excerpts"] == 1 and totals["absent"] == 1
+
+    # With every record readable, the block stops saying 「拿不到正文」 - a title that outlives its own fact is the same mistake one
+    # level up from a number without a source.
+    original_totals = pages._bodyless_totals
+    pages._bodyless_totals = lambda *a, **k: {"total": 3, "downgraded": 3, "absent": 0,
+                                              "notices": 0, "excerpts": 1, "unseen": 0}
+    try:
+        data = {"total": 3, "by_status": {"no_fulltext": 3}, "rows": []}
+        import medradar.radar.preprint_meta as meta
+
+        original_payload = meta.payload
+        meta.payload = lambda *a, **k: data
+        try:
+            html = pages._bodyless_summary_block()
+        finally:
+            meta.payload = original_payload
+    finally:
+        pages._bodyless_totals = original_totals
+    text = " ".join(re.sub(r"<[^>]+>", " ", html).split())
+    assert "有记录、已给出可读内容" in text
+    assert "没有一条停在「什么都没有」" in text
+    assert "开放全文节选" in text
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 

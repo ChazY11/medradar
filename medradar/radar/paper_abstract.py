@@ -31,6 +31,14 @@ CACHE_TTL_SECONDS = 30 * 24 * 3600
 #: What each source gives, in words a reader understands. Kept next to the fetch so a new source cannot be added
 #: without deciding how to label it.
 LEVELS = {
+    # Round 159: some records have no abstract anywhere but do have open full text in PMC - measured on PMC10566792 and PMC11834729,
+    # both `<body>` present and `<abstract>` absent. Calling those 「拿不到正文」 was wrong, and storing the first paragraphs is a real
+    # downgrade as long as it is labelled as an excerpt rather than passed off as an abstract.
+    "pmc-excerpt": "正文节选级（PMC 开放全文前段，不是摘要）",
+    # Round 159: the third index. Measured 2026-12-01: of 118 records both previous sources called absent, Crossref holds an abstract
+    # for the ones whose publisher deposits it (Springer, PLOS, MDPI and others do; Elsevier and Wiley usually do not). It is a
+    # per-publisher lottery, so it is tried and reported, never promised.
+    "crossref": "摘要级（Crossref 提供的出版商摘要，非全文）",
     "europepmc": "摘要级（Europe PMC 提供的作者摘要，非全文）",
     "biorxiv": "摘要级（bioRxiv 预印本摘要，非全文）",
     "medrxiv": "摘要级（medRxiv 预印本摘要，非全文）",
@@ -75,6 +83,20 @@ def save(radar_dir: Path, cache: dict[str, Any]) -> Path:
 #: Set by `_get_json` when the last call *failed* rather than answered with nothing. Round 106: my Europe PMC fallback recorded
 #: "both sources have no abstract for this DOI" after two timeouts - a failed request reported as an absence at the source.
 LAST_FETCH_FAILED = False
+
+
+def _get_text(url: str, timeout: float = 40.0) -> str | None:
+    """Raw body for an XML endpoint. `_get_json` on efetch returns None for every answer, which round 159 first reported as eight
+    timeouts in a row - a parsing mismatch dressed up as a network failure."""
+    global LAST_FETCH_FAILED
+    LAST_FETCH_FAILED = False
+    request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT, "Accept": "application/xml, text/xml"})
+    try:
+        with urllib.request.urlopen(request, timeout=timeout) as response:
+            return response.read(4_000_000).decode("utf-8", "replace")
+    except Exception:  # noqa: BLE001 - a miss is recorded, not raised
+        LAST_FETCH_FAILED = True
+        return None
 
 
 def _get_json(url: str, timeout: float = 25.0) -> dict[str, Any] | None:
@@ -137,6 +159,67 @@ def parse_identifier(identifier: str) -> tuple[str, str]:
                 return server, f"{head}/{tail}"
             return server, rest
     return "", ""
+
+
+def _strip_jats(text: Any) -> str:
+    """Crossref returns JATS XML; the page shows prose. Tags out, entities back, whitespace collapsed."""
+    raw = str(text or "")
+    if not raw.strip():
+        return ""
+    import html as _html
+    import re as _re
+
+    return _re.sub(r"\s+", " ", _html.unescape(_re.sub(r"<[^>]+>", " ", raw))).strip()
+
+
+def _crossref_abstract(doi: str) -> tuple[str, str]:
+    """(abstract, state) where state is "text" | "absent" | "failed".
+
+    Round 159. `failed` is kept distinct from `absent` for the same reason as everywhere else in this file: a timeout is not evidence
+    that the publisher withheld anything.
+    """
+    if not doi:
+        return "", "absent"
+    payload = _get_json("https://api.crossref.org/works/" + urllib.parse.quote(doi, safe="/"),
+                        timeout=30.0)
+    if payload is None:
+        return "", "failed"
+    message = payload.get("message") or {}
+    if not isinstance(message, dict):
+        return "", "absent"
+    text = _strip_jats(message.get("abstract"))
+    return (text, "text") if text else ("", "absent")
+
+
+def pmc_excerpt(pmcid: str, *, limit: int = 1200) -> tuple[str, str]:
+    """(excerpt, state) for a PMC record that has no abstract but does have open full text.
+
+    Round 159. State is "text" | "absent" | "failed"; `failed` never becomes an absence. The excerpt is the opening paragraphs, cut at a
+    sentence boundary where one is available - a truncated word reads as corruption and invites the wrong conclusion about the record.
+    """
+    key = str(pmcid or "").strip().upper()
+    if not key.startswith("PMC"):
+        return "", "absent"
+    numeric = key[3:]
+    raw = _get_text("https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi"
+                    f"?db=pmc&id={urllib.parse.quote(numeric)}&retmode=xml", timeout=40.0)
+    if raw is None:
+        return "", "failed"
+    import re as _re
+
+    body = _re.search(r"<body[^>]*>(.*?)</body>", raw, _re.S)
+    if not body:
+        return "", "absent"
+    paragraphs = _re.findall(r"<p[^>]*>(.*?)</p>", body.group(1), _re.S)
+    text = " ".join(_strip_jats(item) for item in paragraphs)
+    text = _re.sub(r"\s+", " ", text).strip()
+    if not text:
+        return "", "absent"
+    if len(text) > limit:
+        cut = text[:limit]
+        stop = max(cut.rfind("。"), cut.rfind(". "), cut.rfind("; "))
+        text = (cut[:stop + 1] if stop > limit // 2 else cut).strip()
+    return text, "text"
 
 
 def fetch(identifier: str, *, doi: str = "", server: str = "") -> dict[str, Any] | None:
@@ -203,11 +286,23 @@ def fetch(identifier: str, *, doi: str = "", server: str = "") -> dict[str, Any]
         if europepmc_failed:
             return None
 
-        # Now it is an absence with two sources behind it, and the record says which two.
+        # Round 159: a third index before calling it absent. Crossref stores the publisher's own abstract as JATS XML for whichever
+        # publishers deposit one; a miss here is genuinely per-publisher, so the absence reason names three sources rather than two.
+        crossref_text, crossref_state = _crossref_abstract(doi)
+        if crossref_text:
+            return {"identifier": key, "abstract": crossref_text, "chars": len(crossref_text),
+                    "source": "crossref", "level": LEVELS["crossref"],
+                    "fetched_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}
+        if crossref_state == "failed":
+            # A timeout at Crossref is our failure, not the publisher's silence - the same rule as the Europe PMC fallback above.
+            return None
+
+        # Now it is an absence with three sources behind it, and the record says which ones.
         return {"identifier": key, "abstract": "", "chars": 0, "source": server or "biorxiv/medrxiv",
                 "no_abstract": True,
-                "absent_reason": ("bioRxiv/medRxiv 与 Europe PMC（按 DOI）都没有这个记录的可取摘要"
-                                  if not results else "Europe PMC 有这个 DOI 的记录，但 abstractText 为空"),
+                "absent_reason": ("bioRxiv/medRxiv、Europe PMC（按 DOI）与 Crossref 都没有这个记录的可取摘要"
+                                  if not results else
+                                  "Europe PMC 有这个 DOI 的记录但 abstractText 为空，Crossref 也没有摘要"),
                 "fetched_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}
     return None
 

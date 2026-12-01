@@ -2763,12 +2763,18 @@ def _bodyless_totals(data: Any, abstracts: Mapping[str, Any], *, rows: Sequence[
     if items is None:
         items = list((data or {}).get("rows") or [])
     total = len(items)
-    downgraded = absent = notices = 0
+    downgraded = absent = notices = excerpts = 0
     for item in items:
         entry = _lookup(abstracts, identifier=str(item.get("identifier") or ""), doi=str(item.get("doi") or ""))
         if entry and str(entry.get("abstract") or "").strip():
             downgraded += 1
-            if notice_kind(entry.get("abstract")):
+            # Round 159: an excerpt from open full text is a real downgrade and a different one - it answers "what is this paper
+            # about" without pretending to be the authors' abstract.
+            if entry.get("excerpt"):
+                # Round 159: an excerpt is body text, and body text mentions retractions ("this trial was withdrawn…") without being
+                # one. Scanning it pushed the notice count 9 → 18 on the live corpus - nine false positives in one run.
+                excerpts += 1
+            elif notice_kind(entry.get("abstract")):
                 notices += 1
             continue
         from .paper_abstract import lookup_absent
@@ -2777,7 +2783,8 @@ def _bodyless_totals(data: Any, abstracts: Mapping[str, Any], *, rows: Sequence[
                          doi=str(item.get("doi") or "")):
             absent += 1
     return {"total": total, "downgraded": downgraded, "absent": absent,
-            "notices": notices, "unseen": max(0, total - downgraded - absent)}
+            "notices": notices, "excerpts": excerpts,
+            "unseen": max(0, total - downgraded - absent)}
 
 
 def _absent_only(abstracts: Mapping[str, Any]) -> Mapping[str, Any]:
@@ -2961,9 +2968,13 @@ def _clause_progress(lane: Mapping[str, Any], bodyless: Mapping[str, Any]) -> st
         rows.append(
             f'<tr><td>条款 2 · 论文降级</td>'
             f'<td class="num">{n(downgraded)} / {n(total)} 条{share(downgraded, total)}</td>'
-            f'<td class="num">{n(int(bodyless.get("notices") or 0))} 条声明</td>'
-            f'<td class="small">其余 {n(int(bodyless.get("absent") or 0))} 条源方本来没有摘要；'
-            f'<a href="#bodyless">清单与抽检</a></td></tr>')
+            f'<td class="num">{n(int(bodyless.get("notices") or 0))} 条声明'
+            + (f' · {n(int(bodyless["excerpts"]))} 条节选' if bodyless.get("excerpts") else "") + '</td>'
+            + (f'<td class="small">其余 {n(int(bodyless.get("absent") or 0))} 条源方本来没有摘要；'
+               f'<a href="#bodyless">清单与抽检</a></td></tr>'
+               if int(bodyless.get("absent") or 0) else
+               f'<td class="small">没有一条停在「什么都没有」；'
+               f'<a href="#bodyless">清单与抽检</a></td></tr>'))
     rows.append(
         '<tr><td>条款 3 · 公网入口</td>'
         '<td class="num">中继</td><td class="num">未达成</td>'
@@ -3022,7 +3033,8 @@ def _bodyless_summary_block() -> str:
         abstracts = abstract_load(default_radar_dir())
         # Exposed for the round-145 clause panel: it needs the same counts, and a second parser for them would be the round-144
         # mistake again.
-        globals()["_LAST_BODYLESS"] = _bodyless_totals(data, abstracts)
+        totals = _bodyless_totals(data, abstracts)
+        globals()["_LAST_BODYLESS"] = totals
     except Exception as error:  # noqa: BLE001 - the page renders without this block
         return f'<p class="small muted">无正文记录清单读不出来（{type(error).__name__}）。</p>'
     total = int(data.get("total") or 0)
@@ -3058,10 +3070,26 @@ def _bodyless_summary_block() -> str:
     parts = " · ".join(f"{esc(str(k))} {n(int(v))}"
                        for k, v in sorted(by_status.items(), key=lambda kv: -int(kv[1] or 0)))
     # Round 158: this block is what `#bodyless` points at, and until now no page carried that id - the clause panel linked to nothing.
-    return (f'<div class="card" id="bodyless"><h4>知道存在、但拿不到正文：{n(total)} 条</h4>'
-            f'<p class="small">其中 <b>{n(degraded)} 条已经降级为摘要</b>（作者摘要，页面标为「摘要级」，'
-            f'不是全文）；{n(absent)} 条源方本来就没有摘要——查过，不是我们没取到。'
+    note_excerpt = ""
+    if (totals or {}).get("excerpts"):
+        note_excerpt = (f'其中 {n(int(totals["excerpts"]))} 条是<b>开放全文节选</b>（不是作者摘要）——'
+                        '那些记录在任何索引里都没有摘要，但 PMC 有开放全文，取开头几段比什么都不给有用。')
+    # Round 159: the absence count reached zero after the Crossref/PMC backfill, so the heading had to stop saying 「拿不到正文」 -
+    # a title that outlives its own fact is the same mistake as a number without a source, one level up.
+    if absent:
+        heading = f'知道存在、但拿不到正文：{n(total)} 条'
+        lead = (f'其中 <b>{n(degraded)} 条已经降级为摘要</b>（作者摘要，页面标为「摘要级」，不是全文）；'
+                f'{n(absent)} 条源方本来就没有摘要——查过，不是我们没取到。')
+    else:
+        heading = f'有记录、已给出可读内容：{n(total)} 条'
+        abstracts_only = max(0, degraded - int(totals.get("excerpts") or 0))
+        lead = (f'<b>全部 {n(total)} 条都有可读内容</b>：其中 {n(abstracts_only)} 条是作者摘要'
+                f'（标为「摘要级」，不是全文），{n(int(totals.get("excerpts") or 0))} 条是开放全文节选。'
+                '没有一条停在「什么都没有」。')
+    return (f'<div class="card" id="bodyless"><h4>{heading}</h4>'
+            f'<p class="small">{lead}'
             f'其余保持原状态：{parts or "（没有分类）"}。</p>'
+            + (f'<p class="small">{note_excerpt}</p>' if note_excerpt else "") +
             '<p class="small muted">每一条都能追到出处，这不是失败清单，是「知道它存在、但读不到的清单」。'
             '<a href="/preprints">看清单（逐条带状态与降级层级）→</a></p></div>')
 
