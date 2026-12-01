@@ -142,6 +142,21 @@ def main() -> int:
         path = paper_abstract.save(radar_dir, cache)
         print(f"  wrote {path}  (+{fetched} 摘要, {absent} 源方无摘要, {missed} 未取到, "
               f"{time.time() - started:.0f}s)")
+    # Round 125: an absence is a claim with a date, and the date needs a record. This appends one row per run that actually
+    # re-checked something, so `/preprints` can print 「上次复核：N 条、救回 M 条、某日」 instead of a bare count that could be a
+    # year old. Written to its own file - the nightly ledger records steps, not batches.
+    if rechecked and not args.dry_run:
+        try:
+            log = Path(args.radar_dir).expanduser() / "recheck_log.jsonl"
+            row = {"at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+                   "asked": int(rechecked), "recovered": int(recovered),
+                   "still_absent": int(max(0, rechecked - recovered)),
+                   "age_days": int(args.absent_age_days)}
+            with log.open("a", encoding="utf-8") as handle:
+                handle.write(json.dumps(row, ensure_ascii=False) + "\n")
+        except OSError as error:  # noqa: BLE001 - a missing log must not fail the run
+            print(f"  记不下复核日志：{error}", file=sys.stderr)
+
     if rechecked:
         # Round 79: an absence was re-examined, and this says how it went instead of leaving the claim standing forever.
         print(f"  复核 {rechecked} 条旧的无摘要标记：救回 {recovered} 条，其余仍是源方无摘要")

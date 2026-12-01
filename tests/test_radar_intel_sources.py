@@ -13536,6 +13536,45 @@ def test_the_attempts_report_their_real_yield_and_call_the_nights_figure_an_uppe
         db.unlink(missing_ok=True)
 
 
+def test_the_absence_claim_carries_the_date_it_was_last_tested(tmp_path):
+    """Round 125, clause (2). 「118 条源方本来就没有摘要」 is the claim most likely to be overtaken - the source can add an abstract
+    tomorrow and the sentence would be wrong, with nothing to show when it was last checked."""
+    import json
+    from pathlib import Path as _P
+
+    from medradar.radar.pages import _recheck_history, _recheck_line
+
+    radar = tmp_path / "radar"
+    radar.mkdir()
+    # No log yet: the page says nobody has asked again, rather than saying nothing.
+    assert _recheck_history(radar) == []
+    never = " ".join(_recheck_line([], 118).split())
+    assert "还没有复核记录" in never and "没人再问过" in never
+
+    log = radar / "recheck_log.jsonl"
+    log.write_text("\n".join([
+        json.dumps({"at": "2026-11-30T20:00:00Z", "asked": 20, "recovered": 0, "age_days": 7}),
+        "not json at all",
+        json.dumps({"at": "2026-12-05T04:20:00Z", "asked": 5, "recovered": 2, "age_days": 7}),
+    ]) + "\n", encoding="utf-8")
+    rows = _recheck_history(radar)
+    # The unparseable line is skipped, not fatal.
+    assert len(rows) == 2
+    line = " ".join(_recheck_line(rows, 116).split())
+    # The most recent batch is the one quoted, with its date and the fact that it recovered something.
+    assert "2026-12-05" in line and "问了 5 条" in line and "救回" in line
+    assert "有日期的断言" in line
+
+    # A batch that recovered nothing says so, and does not read as a failure of ours.
+    zero = " ".join(_recheck_line(rows[:1], 118).split())
+    assert "一条也没救回来" in zero
+
+    # The tool writes the log; the page reads it. One row per run that actually re-checked.
+    tool = (_P(__file__).resolve().parents[1] / "tools" / "fill_abstracts.py").read_text(encoding="utf-8")
+    assert 'radar_dir).expanduser() / "recheck_log.jsonl"' in tool
+    assert '"asked": int(rechecked)' in tool and '"recovered": int(recovered)' in tool
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 

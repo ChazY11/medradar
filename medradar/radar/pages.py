@@ -3291,6 +3291,7 @@ def _bodyless_page(payload: Mapping[str, Any], *, all_rows: Sequence[Mapping[str
     except Exception:  # noqa: BLE001 - the page renders without the schedule
         schedule = {}
     level_line = ""
+    recheck_rows = _recheck_history(None)   # falls back to default_radar_dir(), same as the cache reads above
     if downgraded or absent_count:
         # Round 122: the four sentences come from `bodyless_text`, which `tools/preprints_audit.py` also reads. Changing the
         # wording here used to make the checker answer 「说不了」 with nothing to warn anybody; now both sides move together.
@@ -3301,7 +3302,10 @@ def _bodyless_page(payload: Mapping[str, Any], *, all_rows: Sequence[Mapping[str
                       + render_sentence("absent", absent=absent_count)
                       + (f'；其中 {n(rechecked)} 条在 {esc(rechecked_at)} 复核过，仍未取到' if rechecked else '')
                       + '）'
-                      + (("；" + render_sentence("unseen", unseen=unseen) + "。") if unseen else "。")
+                      # Round 125: rendered even at zero. Hiding 「0 条还没有查过」 made the sentence disappear, which made
+                      # `preprints_audit` answer 「说不了」 exactly when the state was best - all four numbers readable. A zero
+                      # that is stated is also more useful than a sentence that is absent.
+                      + "；" + render_sentence("unseen", unseen=unseen) + "。"
                           # Round 107: which source supplied each abstract. Two records can both be "downgraded" and still be
                           # different: one from the preprint server itself, one from a fallback index that may carry less text.
                           + (f'<br>摘要来源：{esc("、".join(f"{k} {n(v)}" for k, v in sorted(source_counts.items(), key=lambda kv: -kv[1])))}'
@@ -3322,6 +3326,8 @@ def _bodyless_page(payload: Mapping[str, Any], *, all_rows: Sequence[Mapping[str
                              + (f'；另有 {n(len(unseen_rows) - 10)} 条没列出' if len(unseen_rows) > 10 else ''))
                             if unseen_rows else '')
                           + '</p>')
+    # Round 125: the absences are an assertion with a date, so the date and the last test are printed with them.
+    level_line += _recheck_line(recheck_rows, absent_count)
     # Round 122: the last of the four sentences, also from the shared template.
     from .bodyless_text import render as render_sentence
 
@@ -4270,6 +4276,59 @@ def _patent_attempts_html(state: Mapping[str, Any] | None, *, need_records: int 
             '<div class="card"><table><thead><tr><th>时间</th><th>公司</th><th>结果</th>'
             '<th>申请人记录</th><th>检索命中（不计）</th></tr></thead>'
             f'<tbody>{cells}</tbody></table></div>')
+
+
+def _recheck_history(radar_dir: Any, *, limit: int = 5) -> list[dict[str, Any]]:
+    """The last few re-check batches: when, how many asked, how many recovered.
+
+    Round 125. 「118 条源方本来就没有摘要」 is the assertion most likely to be overtaken: the source can add an abstract tomorrow and
+    the sentence would be wrong, with nothing to show when it was last tested. Every run that re-checks appends a row and the page
+    prints the last one with its date.
+    """
+    try:
+        from pathlib import Path as _P
+
+        base = _P(str(radar_dir)) if radar_dir not in (None, "", ".") else None
+        if base is None:
+            from .paper_abstract import default_radar_dir
+
+            base = default_radar_dir()
+        log = base / "recheck_log.jsonl"
+        if not log.is_file():
+            return []
+        import json as _json
+
+        rows: list[dict[str, Any]] = []
+        for line in log.read_text(encoding="utf-8", errors="replace").splitlines():
+            line = line.strip()
+            if not line:
+                continue
+            try:
+                row = _json.loads(line)
+            except ValueError:
+                continue
+            if isinstance(row, dict):
+                rows.append(row)
+        return rows[-limit:]
+    except Exception:  # noqa: BLE001 - the page renders without it
+        return []
+
+
+def _recheck_line(rows: Sequence[Mapping[str, Any]], absent_count: int) -> str:
+    """One sentence: when the absences were last tested, and what came back."""
+    if not rows:
+        return (f'<p class="small muted">这 {n(int(absent_count))} 条「源方没有」还没有复核记录——'
+                '它们第一次被标记之后就没人再问过。</p>' if absent_count else "")
+    last = dict(rows[-1])
+    asked = int(last.get("asked") or 0)
+    recovered = int(last.get("recovered") or 0)
+    when = str(last.get("at") or "")[:10]
+    age = int(last.get("age_days") or 0)
+    found = (f'救回 <b>{n(recovered)}</b> 条' if recovered else '一条也没救回来')
+    return ('<p class="small muted">'
+            f'上一次复核：{esc(when)}，问了 {n(asked)} 条，{found}；'
+            f'标记满 {n(age)} 天才会被再问一次。'
+            '「源方没有」是一条<b>有日期的断言</b>，不是结论——源明天补了摘要，这里就会变成「已降级」。</p>')
 
 
 def _precomputed_block(rows: Sequence[Mapping[str, Any]], explained: Mapping[str, str] | None = None,
