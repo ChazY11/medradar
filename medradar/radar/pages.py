@@ -942,6 +942,60 @@ def lineage_page(q: str = "") -> str:
                   active="sources")
 
 
+def _relay_age(history: Sequence[Mapping[str, Any]] | None, *, now: float | None = None) -> dict[str, Any]:
+    """How long the current address has been alive, against how long these addresses usually live.
+
+    Round 128. The entry block says 「过去 39 次重连，中位存活 20 分钟」 - a statistic about the past, not about the link in the
+    reader's hands. This turns it into the reader's own question: *this* address has been up for N minutes, and the median is M.
+
+    The current address's start is the last row of the history file: the tunnel script appends a row when it writes a new public
+    URL, and that is exactly when the previous one stopped working.
+    """
+    rows = [dict(row) for row in (history or []) if isinstance(row, Mapping)]
+    if not rows:
+        return {"available": False, "reason": "没有地址历史，算不出这个链接活了多久"}
+    import time as _time
+
+    def _epoch(stamp: Any) -> float:
+        text = str(stamp or "").strip().replace("Z", "+00:00")
+        for parser in (lambda: __import__("datetime").datetime.fromisoformat(text).timestamp(),
+                       lambda: _time.mktime(_time.strptime(text[:19], "%Y-%m-%dT%H:%M:%S"))):
+            try:
+                return float(parser())
+            except Exception:  # noqa: BLE001
+                continue
+        return 0.0
+
+    starts = [_epoch(row.get("at")) for row in rows]
+    starts = [value for value in starts if value > 0]
+    if not starts:
+        return {"available": False, "reason": "地址历史里的时间戳都读不出来"}
+    current_start = max(starts)
+    ages = sorted((starts[index + 1] - starts[index]) / 60.0
+                  for index in range(len(starts) - 1) if starts[index + 1] > starts[index])
+    median = ages[len(ages) // 2] if ages else 0.0
+    age = max(0.0, ((now if now is not None else _time.time()) - current_start) / 60.0)
+    return {"available": True, "reason": "", "age_minutes": age, "median_minutes": median,
+            "samples": len(ages), "overdue": bool(median and age > median)}
+
+
+def _relay_age_line(state: Mapping[str, Any] | None) -> str:
+    data = dict(state or {})
+    if not data.get("available"):
+        return ""
+    age = float(data.get("age_minutes") or 0)
+    median = float(data.get("median_minutes") or 0)
+    samples = int(data.get("samples") or 0)
+    if not median:
+        return (f'<p class="small muted">当前这个地址已经活了 <b>{age:.0f} 分钟</b>；'
+                '还没有两次重连的间隔可以比较，所以说不准它还能用多久。</p>')
+    tone = "warn" if data.get("overdue") else "muted"
+    tail = ('<b>已经超过中位存活时间——下一次重连随时会到，这个链接随时可能失效。</b>' if data.get("overdue")
+            else '还没到中位存活时间，但这是概率，不是保证。')
+    return (f'<p class="small {tone}">当前这个地址已经活了 <b>{age:.0f} 分钟</b>，'
+            f'过去 {n(samples)} 次重连的中位间隔是 {median:.0f} 分钟。{tail}</p>')
+
+
 def _tunnel_rows(limit: int = 200) -> list[dict[str, str]]:
     """The address history, newest last. Read straight from the file the tunnel script appends to."""
     from .paper_abstract import default_radar_dir
@@ -2622,7 +2676,10 @@ def _entry_block(probe: Any = None, radar_dir: Any = None) -> str:
             '腾讯云轻量控制台 → 这台实例 → 防火墙 → 添加规则：<b>TCP 80 与 TCP 443</b>，来源 0.0.0.0/0。'
             f'<br>放行之后按顺序跑：<ol class="small">{steps}</ol>'
             '<p class="small muted">这个页面<b>不自己探测端口</b>：服务器连自己的公网 IP 会走回环，'
-            '防火墙关着也会"成功"。上面那行站外实测才是证据，它由操作者那侧记录、带时间和观测点。</p></div>')
+            '防火墙关着也会"成功"。上面那行站外实测才是证据，它由操作者那侧记录、带时间和观测点。</p>'
+            # Round 128: the reader's own question - how long will *this* link last.
+            + _relay_age_line(_relay_age(_tunnel_rows()))
+            + '</div>')
 
 
 def _entry_note(history: Sequence[Mapping[str, Any]] | None = None) -> str:

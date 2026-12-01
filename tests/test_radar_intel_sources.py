@@ -13658,6 +13658,43 @@ def test_the_page_answers_before_it_shows_evidence():
     assert _conclusion_block({}, {}, {}, {}) == ""
 
 
+def test_the_reader_is_told_how_long_this_link_has_left():
+    """Round 128, clause (3). The entry block carried a statistic about the past - 「过去 39 次重连，中位存活 20 分钟」 - and never
+    answered the reader's own question: how long has *this* address been up, and is it already past the usual life?"""
+    import re
+    from datetime import datetime, timedelta, timezone
+
+    from medradar.radar.pages import _relay_age, _relay_age_line
+
+    base = datetime(2026, 12, 1, 8, 0, tzinfo=timezone.utc)
+    history = [{"at": (base + timedelta(minutes=20 * i)).strftime("%Y-%m-%dT%H:%M:%SZ"),
+                "url": f"https://x/{i}"} for i in range(4)]
+    # Intervals are 20 minutes each; the current address started at the last row.
+    fresh = _relay_age(history, now=(base + timedelta(minutes=60 + 5)).timestamp())
+    assert fresh["available"] is True
+    assert fresh["median_minutes"] == 20.0 and fresh["samples"] == 3
+    assert abs(fresh["age_minutes"] - 5.0) < 0.1
+    assert fresh["overdue"] is False
+    text = " ".join(re.sub(r"<[^>]+>", " ", _relay_age_line(fresh)).split())
+    assert "已经活了" in text and "5 分钟" in text and "中位间隔是 20 分钟" in text
+    assert "随时可能失效" not in text          # not overdue yet, and it does not cry wolf
+
+    # Past the median: the page says the link may be gone at any moment.
+    late = _relay_age(history, now=(base + timedelta(minutes=60 + 35)).timestamp())
+    assert late["overdue"] is True
+    late_text = " ".join(re.sub(r"<[^>]+>", " ", _relay_age_line(late)).split())
+    assert "随时可能失效" in late_text
+
+    # One address, no intervals: say the age, and say that nothing can be predicted from one sample.
+    single = _relay_age([history[0]], now=(base + timedelta(minutes=7)).timestamp())
+    single_text = " ".join(re.sub(r"<[^>]+>", " ", _relay_age_line(single)).split())
+    assert "说不准它还能用多久" in single_text
+
+    # No history at all is silence, not a fabricated number.
+    assert _relay_age([])["available"] is False
+    assert _relay_age_line({}) == ""
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 
