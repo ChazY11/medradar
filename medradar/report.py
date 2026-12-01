@@ -3020,6 +3020,12 @@ def _svg_track_bars(tracks: Sequence[Mapping[str, Any]], limit: int = 12) -> str
     height = top + row_height * len(rows) + 16
     values = [_num(item.get("thi")) or 0.0 for item in rows]
     maximum = max([1.0] + values)
+    # Round 93: the chart draws at most `limit` bars while another sentence in the same report counts the whole set
+    # ("N of M tracked segments"). A reader sees twelve bars and reads forty segments with nothing to connect them.
+    _total = len(list(tracks))
+    _shown = len(rows)
+    _trunc = (f'<text class="axis-note" x="0" y="{height - 2}">图中前 {_shown} 个（共 {_total} 个）</text>'
+              if _total > _shown else "")
     parts = [
         f'<svg class="chart" viewBox="0 0 {width} {height}" role="img" aria-label="赛道热度条">',
         f'<text class="axis-title" x="0" y="14">THI 相对热度（1.0 = 基线水平）</text>',
@@ -3044,7 +3050,7 @@ def _svg_track_bars(tracks: Sequence[Mapping[str, Any]], limit: int = 12) -> str
         probability = f"P {_fmt_prob(track.get('prob_up'))}"
         parts.append(f'<text class="val" x="{bar_x + length + 8:.1f}" y="{y + 14}">{_h(value_text)}　{_h(probability)}</text>')
     parts.append("</svg>")
-    return "".join(parts)
+    return _trunc + "".join(parts)
 
 
 def _svg_family_bars(families: Sequence[Mapping[str, Any]], limit: int = 12) -> str:
@@ -3058,6 +3064,12 @@ def _svg_family_bars(families: Sequence[Mapping[str, Any]], limit: int = 12) -> 
     height = top + row_height * len(rows) + 16
     values = [_num(item.get("thi")) or 0.0 for item in rows]
     maximum = max([1.0] + values)
+    # Round 93: the chart draws at most `limit` bars while another sentence in the same report counts the whole set
+    # ("N of M tracked segments"). A reader sees twelve bars and reads forty segments with nothing to connect them.
+    _total = len(list(families))
+    _shown = len(rows)
+    _trunc = (f'<text class="axis-note" x="0" y="{height - 2}">图中前 {_shown} 个（共 {_total} 个）</text>'
+              if _total > _shown else "")
     parts = [
         f'<svg class="chart" viewBox="0 0 {width} {height}" role="img" aria-label="产品族热度条">',
         '<text class="axis-title" x="0" y="14">产品族 THI 相对热度（1.0 = 基线水平）</text>',
@@ -3080,7 +3092,7 @@ def _svg_family_bars(families: Sequence[Mapping[str, Any]], limit: int = 12) -> 
             f'{_h("P " + _fmt_prob(entry.get("prob_up")))}</text>'
         )
     parts.append("</svg>")
-    return "".join(parts)
+    return _trunc + "".join(parts)
 
 
 def _svg_equity(points: Sequence[tuple[str, float]]) -> str:

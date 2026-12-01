@@ -12177,6 +12177,32 @@ def test_a_check_that_is_always_unknown_is_named_as_decoration(tmp_path):
     assert item["decorative"] is False
 
 
+def test_a_truncated_chart_says_it_is_a_truncated_chart():
+    """Round 93, audit 28's first question. `report.py` draws at most twelve bars while another sentence in the same report
+    counts the whole set ("N of M tracked segments"). A reader sees twelve bars and reads forty segments with nothing to
+    connect them - and a report is an export, so there is no page context to fall back on."""
+    import re
+
+    from medradar.report import _svg_family_bars, _svg_track_bars
+
+    def track(index):
+        return {"track_id": f"T{index}", "thi": 1.2, "ci": [1.0, 1.4], "prob_up": 0.9, "recent": 10,
+                "recent_per_q": 5, "baseline_per_q": 4, "trend": "up", "major_share_recent": 0.3}
+
+    many = [track(i) for i in range(20)]
+    for name, builder, key in (("track", _svg_track_bars, "track_id"), ("family", _svg_family_bars, "track_id")):
+        svg = builder(many)
+        notes = re.findall(r'<text class="axis-note"[^>]*>([^<]*)</text>', svg)
+        assert any("图中前 12 个（共 20 个）" in note for note in notes), (name, notes)
+        assert svg.count("<rect") == 12, name          # the drawing itself is unchanged
+        # Nothing to declare when everything fits.
+        few = builder(many[:5])
+        assert not any("图中前" in note for note in re.findall(r"<text[^>]*>([^<]*)</text>", few)), name
+
+    # The number in the note is the sequence length, not the drawn count: a note that matched the bars would say nothing.
+    assert "共 20 个" in _svg_track_bars(many)
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 
