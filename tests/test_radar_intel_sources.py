@@ -14483,6 +14483,48 @@ def test_the_week_table_answers_whether_the_route_still_works(tmp_path):
     assert _patent_weeks_block({"available": False, "weeks": [], "reason": "没有夜间账本"}) == ""
 
 
+def test_the_address_lifetime_distribution_and_the_number_that_does_not_exist():
+    """Round 149, clause (3). A median hides the shape: if a quarter of the addresses die in under five minutes, that is what the reader
+    experiences. And the one number that would matter most - time from issuance to first success - is not measurable yet, because
+    nothing records it."""
+    import re
+    from datetime import datetime, timedelta, timezone
+
+    from medradar.radar.pages import _entry_lifetime_block
+
+    base = datetime(2026, 12, 1, 8, 0, tzinfo=timezone.utc)
+    # Lifetimes: 3, 20, 20, 25, 2, 20 minutes.
+    offsets, running = [], 0
+    for minutes in (3, 20, 20, 25, 2, 20):
+        offsets.append(running)
+        running += minutes
+    offsets.append(running)
+    history = [{"at": (base + timedelta(minutes=o)).strftime("%Y-%m-%dT%H:%M:%SZ")} for o in offsets]
+
+    text = " ".join(re.sub(r"<[^>]+>", " ", _entry_lifetime_block(history)).split())
+    assert "共 6 次更换" in text
+    assert "中位 20 分钟" in text and "最短 2 分钟" in text and "最长 25 分钟" in text
+    # Two addresses lived under five minutes, and the page says what that means for the reader.
+    assert "2 个（33%）活不到 5 分钟" in text
+    assert "读者遇到的是这个形状，不是中位数" in text
+
+    # The unmeasurable number is named as unmeasurable, with the reason and what would make it measurable.
+    assert "不给「地址启用后多久首次可用」" in text
+    assert "只在地址变更时写一行" in text
+    assert "得让探测脚本在每个新地址上写一行" in text
+    assert "不是算不出来" in text
+
+    # Too little history: no block at all, rather than a distribution over two points.
+    assert _entry_lifetime_block([{"at": "2026-12-01T08:00:00Z"}]) == ""
+    assert _entry_lifetime_block([]) == ""
+
+    # All long-lived: it does not invent a problem.
+    long_history = [{"at": (base + timedelta(minutes=30 * i)).strftime("%Y-%m-%dT%H:%M:%SZ")}
+                    for i in range(5)]
+    long_text = " ".join(re.sub(r"<[^>]+>", " ", _entry_lifetime_block(long_history)).split())
+    assert "没有活不到 5 分钟的地址" in long_text
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 

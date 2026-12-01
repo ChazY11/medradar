@@ -942,6 +942,47 @@ def lineage_page(q: str = "") -> str:
                   active="sources")
 
 
+def _entry_lifetime_block(history: Sequence[Mapping[str, Any]] | None) -> str:
+    """How long these relay addresses actually live - the distribution, not just the median.
+
+    Round 149. The entry block quotes a median lifetime and, since round 131, three individual addresses. A median hides the shape: if a
+    quarter of the addresses die in under five minutes, the reader's experience is that shape, not the middle.
+
+    What this deliberately does **not** print: 「地址启用后多久首次可用」. Nothing records when a new address first answered - the history
+    file is written when the URL changes, and the probe file records an operator's check, not the issuing moment. A number here would be
+    invented, so the block says so instead.
+    """
+    rows = [dict(row) for row in (history or []) if isinstance(row, Mapping)]
+    if len(rows) < 3:
+        return ""
+    import time as _time
+
+    def _epoch(stamp: Any) -> float:
+        text = str(stamp or "").strip().replace("Z", "+00:00")
+        try:
+            return float(__import__("datetime").datetime.fromisoformat(text).timestamp())
+        except Exception:  # noqa: BLE001
+            return 0.0
+
+    starts = [_epoch(row.get("at")) for row in rows]
+    starts = [value for value in starts if value > 0]
+    if len(starts) < 3:
+        return ""
+    lives = sorted((starts[i + 1] - starts[i]) / 60.0 for i in range(len(starts) - 1))
+    median = lives[len(lives) // 2]
+    shortest = lives[0]
+    longest = lives[-1]
+    short = sum(1 for value in lives if value < 5)
+    share = int(round(short * 100 / len(lives)))
+    tail = (f'其中 <b>{n(short)} 个（{share}%）活不到 5 分钟</b>——读者遇到的是这个形状，不是中位数。'
+            if short else '没有活不到 5 分钟的地址。')
+    return ('<details><summary class="small"><b>这些地址到底活多久</b>（共 ' + n(len(lives)) + ' 次更换）</summary>'
+            f'<p class="small">中位 {median:.0f} 分钟 · 最短 {shortest:.0f} 分钟 · 最长 {longest:.0f} 分钟。{tail}</p>'
+            '<p class="small muted">这里<b>不给「地址启用后多久首次可用」</b>：历史文件只在地址变更时写一行，'
+            '没有任何东西记录「新地址第一次应答成功」的时刻。要给这个数，得让探测脚本在每个新地址上写一行——'
+            '在那之前，这个数不存在，不是算不出来。</p></details>')
+
+
 def _relay_age(history: Sequence[Mapping[str, Any]] | None, *, now: float | None = None) -> dict[str, Any]:
     """How long the current address has been alive, against how long these addresses usually live.
 
@@ -2911,6 +2952,7 @@ def _entry_block(probe: Any = None, radar_dir: Any = None) -> str:
             # Round 128: the reader's own question - how long will *this* link last.
             + _relay_age_line(_relay_age(_tunnel_rows()))
             + _address_history_block(_tunnel_rows())
+            + _entry_lifetime_block(_tunnel_rows())
             + '</div>')
 
 
