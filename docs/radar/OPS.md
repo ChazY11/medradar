@@ -181,6 +181,7 @@ python3 <release>/tools/selfcheck.py --quick    # 跳过两个慢的探针
 - `tools/tool_smoke.py` —— 有工具在假环境里就跑不起来——它上线后的第一次执行就是故障现场
 - `tools/closure_scan.py` —— 模块级函数引用了只在工厂里存在的名字，运行时是 NameError
 - `tools/export_audit.py` —— 有导出的身份列整列为空（字段改名而导出没跟上）
+- `tools/claims_doc.py` —— 手写断言清单过期，或有断言写着「由某检查覆盖」而那个检查不存在
 - `tools/preprints_audit.py` —— 页面上那四个数（总数/降级/源方无/未查）与文件里重算出来的不一致——读者看到的是一个不能复现的数
 - `tools/entry_plan_audit.py` —— 反代配置与升级命令说的不是同一件事——照注释做会装到不存在的路径，或指向错的端口
 - `tools/entry_promote.py` —— 入口状态判不出来——探测本身失败（DNS 或不许出网）

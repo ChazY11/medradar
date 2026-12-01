@@ -61,6 +61,11 @@ CHECKS: tuple[tuple[str, list[str], str, bool], ...] = (
                           "--auth-file", "/etc/medradar/export-audit.cred", "--kinds", "trials",
                           "--population", "膝关节", "关节部件", "--entities"],
      "页面上的方向条数与导出文件的行数不一致——同一个标签下两个人群", False),
+    # Round 118: the hand-written claims - the ones no code recomputes - are listed with what stands behind each. This fails
+    # when the document is stale, or when a claim names a check that does not exist and so reads as covered while nothing
+    # covers it.
+    ("claims covered", [str(ROOT / "tools" / "claims_doc.py"), "--root", str(ROOT), "--check"],
+     "手写断言清单过期，或有断言写着「由某检查覆盖」而那个检查不存在", True),
     # Round 115: audit 29's third question - is any surface left un-covered? `/preprints`'s four numbers were read by eye every
     # time and never by anything automatic. This recomputes them from `bodyless.json` + the abstract cache and compares.
     ("preprints numbers", [str(ROOT / "tools" / "preprints_audit.py")],
@@ -192,6 +197,7 @@ GUARDS: dict[str, str] = {
     "entry probe": "「公网入口还不稳定」这句话有站外实测支撑，带观测点与时间",
     "entry promote": "「还差一次放行」是可判定的状态，不是一句安慰",
     "check sensitivity": "上面每一条检查都真的能变红——绿着不代表它在看",
+    "claims covered": "「我写下来的话，谁在盯着」这张表本身——它不能指向一个不存在的检查，也不能过期",
 }
 
 #: Checks that only mean something on the host itself, with the reason to print elsewhere.

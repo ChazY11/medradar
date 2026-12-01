@@ -13179,6 +13179,48 @@ def test_every_check_names_the_sentence_it_stands_behind():
     assert "还没有写下" in text
 
 
+def test_the_hand_written_claims_say_who_stands_behind_them(monkeypatch, tmp_path):
+    """Round 118. A page carries computed sentences, which a check re-derives, and written ones, which nothing recomputes. The
+    written ones are what readers quote and what quietly stops being true."""
+    import re
+    from pathlib import Path as _P
+
+    from medradar.radar.claims import CLAIMS, by_id, uncovered
+    from medradar.radar.pages import _claims_block
+    from tools import claims_doc
+
+    # Every claim says where it appears, and every uncovered one says why.
+    for claim in CLAIMS:
+        assert claim.where and claim.text
+        if not claim.covered_by:
+            assert claim.note, claim.id
+    assert by_id("patent-counts") is not None and by_id("no-such-claim") is None
+    assert uncovered()
+
+    # A claim naming a check that does not exist is a finding - it reads as covered and is not.
+    names = [case[0] for case in __import__("tools.selfcheck", fromlist=["CHECKS"]).CHECKS]
+    for claim in CLAIMS:
+        if claim.covered_by:
+            assert claim.covered_by in names, claim.id
+    assert claims_doc.problems() == []
+
+    # The page lists both states, and counts them.
+    text = " ".join(re.sub(r"<[^>]+>", " ", _claims_block()).split())
+    assert "我写下来的话，谁在盯着" in text
+    assert "条有检查重算" in text and "条只有说明" in text
+    assert "Cardinal Health" in text
+
+    # The document is checked, not just generated: stale content is a failure.
+    doc = tmp_path / "CLAIMS.md"
+    doc.write_text("# 手写断言\n", encoding="utf-8")
+    assert claims_doc.main(["--doc", str(doc), "--check"]) == 1
+    assert claims_doc.main(["--doc", str(doc), "--write"]) == 0
+    assert claims_doc.main(["--doc", str(doc), "--check"]) == 0
+
+    check = (_P(__file__).resolve().parents[1] / "tools" / "selfcheck.py").read_text(encoding="utf-8")
+    assert '"claims covered"' in check
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 

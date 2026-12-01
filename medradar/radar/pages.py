@@ -1563,6 +1563,7 @@ def ops_page(*, data: Mapping[str, Any], build: Mapping[str, Any] | None = None,
 {_tunnel_block(tunnel_history or [])}
 {_entry_block(radar_dir=radar_dir)}
 {_patent_nights_block(patent_nights)}
+{_claims_block()}
 {_selfcheck_map_block()}
 {_selfcheck_history_block(radar_dir)}
 {_precomputed_block(precomputed or [])}
@@ -4127,6 +4128,34 @@ def _selfcheck_map_block() -> str:
             '<b>如果这条检查不存在，我会相信哪一句不该相信的话</b>。'
             '写"部署本身"的，守的不是页面上的某句话；写"还没有写下"的，是这张表自己的缺口。</p>'
             f'<div class="card"><table><thead><tr><th>检查</th><th>它守护的句子</th></tr></thead>'
+            f'<tbody>{"".join(rows)}</tbody></table></div>')
+
+
+def _claims_block() -> str:
+    """The hand-written claims and who stands behind them.
+
+    Round 118. A page carries two kinds of sentence: computed ones that a check re-derives, and written ones that nothing
+    recomputes. The second kind is what a reader quotes and what quietly stops being true, so it is listed with its cover
+    status instead of being left implicit.
+    """
+    try:
+        from .claims import CLAIMS
+    except Exception:  # noqa: BLE001 - the page renders without the table
+        return ""
+    if not CLAIMS:
+        return ""
+    rows = []
+    for claim in CLAIMS:
+        guard = (f'<span class="small">{esc(claim.covered_by)}</span>' if claim.covered_by
+                 else '<b class="small">没有</b>')
+        rows.append(f'<tr><td class="small">{esc(claim.text)}</td>'
+                    f'<td class="small muted">{esc(claim.where)}</td><td>{guard}</td></tr>')
+    covered = sum(1 for claim in CLAIMS if claim.covered_by)
+    return ('<h2>我写下来的话，谁在盯着</h2>'
+            f'<p class="muted small">共 {n(len(CLAIMS))} 条手写断言，其中 <b>{n(covered)}</b> 条有检查重算，'
+            f'<b>{n(len(CLAIMS) - covered)}</b> 条只有说明。算出来的话有代码重算；写下来的话没有——这张表把它们列出来，'
+            '「没有」就是没有。</p>'
+            f'<div class="card"><table><thead><tr><th>断言</th><th>出现位置</th><th>谁在盯着</th></tr></thead>'
             f'<tbody>{"".join(rows)}</tbody></table></div>')
 
 
