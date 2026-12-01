@@ -32,6 +32,11 @@ GAP_TEXT: dict[str, str] = {
     "patent_bulk_tables_absent": "专利表还没有导入过数据",
     "lineage_not_built": "510(k) 血缘还没有生成（跑 tools/k510_lineage.py --write）",
     "no_claimed_predecessor": "这份摘要没有声称任何前代器械——是它没有主张等同性，不是我们没提取到",
+    # Round 83, audit 27's third question. Measured: /lineage?q=ZZZZZZ said 「这份摘要没有声称任何前代器械」 about a
+    # clearance we do not have a summary for at all - a conclusion about a document nobody looked at.
+    "summary_not_in_corpus": "这份批文的摘要不在本语料里——所以我们不知道它有没有主张等同性。"
+                             "这不是「没有前代」，是「没读到」",
+    "no_such_k_number": "这不是一个 K 号的写法（K 后面跟六位数字，例如 K000001）",
     "no_claiming_successor": "语料里没有别的摘要声称它是前代——可能它确实是新一代，也可能后继在 2000 年之前，"
                              "而本语料从 2000 年开始",
     "patent_source_needs_credential": "专利源需要凭据（EPO 账号审核中）",

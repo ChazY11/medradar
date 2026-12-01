@@ -804,6 +804,25 @@ def _lineage_data() -> dict[str, Any]:
 _lineage_data.cache = {"mtime": None, "data": {}}  # type: ignore[attr-defined]
 
 
+def _corpus_has_summary(k_number: str) -> bool | None:
+    """Do we actually hold this clearance's summary? `None` = we cannot tell (no corpus mounted).
+
+    Round 83: /lineage?q=ZZZZZZ answered 「这份摘要没有声称任何前代器械」 about a clearance whose summary we do not have.
+    The three kinds of nothing have to stay apart: not read (this), read and empty (no_claimed_predecessor), not it
+    (no_such_k_number).
+    """
+    import os
+    from pathlib import Path as _P
+
+    value = str(k_number or "").strip().upper()
+    if not re.fullmatch(r"K\d{6}", value):
+        return False
+    root = _P(os.environ.get("MEDRADAR_CORPUS_DIR") or "/srv/medradar/intel/corpus510k")
+    if not root.is_dir():
+        return None
+    return (root / f"510k_summary_{value}.json").is_file()
+
+
 def lineage_page(q: str = "") -> str:
     """Which clearance claims which earlier one - and which ones keep coming back as a lineage's origin."""
     data = _lineage_data()
@@ -876,7 +895,18 @@ def lineage_page(q: str = "") -> str:
             parts.append(f'<div class="card"><h4>它声称的前代（{len(parents_of)}）</h4><ul>'
                          + "".join(chain_rows(query, frozenset())) + "</ul></div>")
         else:
-            parts.append('<div class="card">' + gap_note("no_claimed_predecessor") + '</div>')
+            # Round 83: three different nothings, three different sentences.
+            present = _corpus_has_summary(query)
+            if present is False and not re.fullmatch(r"K\d{6}", query):
+                parts.append('<div class="card">' + gap_note("no_such_k_number") + '</div>')
+            elif present is False:
+                parts.append('<div class="card">' + gap_note("summary_not_in_corpus") + '</div>')
+            elif present is None:
+                parts.append('<div class="card">' + gap_note("no_claimed_predecessor")
+                             + '<br><span class="muted small">（另外：这台机器上没挂语料目录，'
+                               '所以「没读到」与「没有前代」在这里分不开。）</span></div>')
+            else:
+                parts.append('<div class="card">' + gap_note("no_claimed_predecessor") + '</div>')
         if children_of:
             shown = children_of[:40]
             parts.append(f'<div class="card"><h4>声称它是前代的批文（{len(children_of)}）</h4>'

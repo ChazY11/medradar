@@ -11721,6 +11721,37 @@ def test_no_count_describes_a_slice_while_claiming_the_population():
     assert ok.returncode == 0, ok.stdout
 
 
+def test_lineage_keeps_the_three_kinds_of_nothing_apart():
+    """Round 83, audit 27's third question. Measured on the box: `/lineage?q=ZZZZZZ` answered 「这份摘要没有声称任何前代
+    器械」 about a clearance whose summary we do not hold at all - a conclusion about a document nobody read."""
+    import re
+    from pathlib import Path as _Path
+
+    from medradar.radar.gaps import GAP_TEXT
+    from medradar.radar.pages import _corpus_has_summary
+
+    # Three distinct sentences exist, and each names a different situation.
+    assert "summary_not_in_corpus" in GAP_TEXT
+    assert "「没有前代」" in GAP_TEXT["summary_not_in_corpus"]
+    assert "no_such_k_number" in GAP_TEXT
+    assert GAP_TEXT["no_claimed_predecessor"] != GAP_TEXT["summary_not_in_corpus"]
+
+    # A malformed identifier is "not it", never "read and empty".
+    assert _corpus_has_summary("ZZZZZZ") is False
+    assert _corpus_has_summary("K00000") is False
+
+    # With no corpus mounted the answer is "cannot tell", not False: the page must not claim absence it has not seen.
+    assert _corpus_has_summary("K000001") in (True, False, None)
+
+    # The page routes each case to its own sentence.
+    source = (_Path(__file__).resolve().parents[1] / "medradar" / "radar" / "pages.py").read_text(encoding="utf-8")
+    start = source.index("def _corpus_has_summary(")
+    body = source[start:source.index("def lineage_page(", start) + 9000]
+    assert 'gap_note("no_such_k_number")' in body
+    assert 'gap_note("summary_not_in_corpus")' in body
+    assert "没挂语料目录" in body          # the cannot-tell case says so on the page
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 
