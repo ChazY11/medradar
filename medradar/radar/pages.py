@@ -1711,7 +1711,9 @@ def _patent_routes_note(lane: Mapping[str, Any]) -> str:
     try:
         need = int(gap.get("need_records") or 0)
         deep = int(gap.get("deep_records") or 0)
-        per_night = 2 * deep if deep else 0
+        # Round 119: `2` here was the nightly budget, which is now `NIGHTLY_COMPANIES`. Both places said 2 and both were
+        # planned around by a reader; one constant, so the sentence and the batch cannot disagree.
+        per_night = NIGHTLY_COMPANIES * deep if deep else 0
     except (TypeError, ValueError):
         need, deep, per_night = 0, 0, 0
     if not need:
@@ -1726,7 +1728,7 @@ def _patent_routes_note(lane: Mapping[str, Any]) -> str:
          "导入路径已离线验证（见上）；等文件"),
         ("2", "Google Patents 深挖",
          "无（不需要凭据）",
-         f"约 {n(deep)} 条/家、35 秒/家；一晚 2 家（约 {n(per_night)} 条）",
+         f"约 {n(deep)} 条/家、35 秒/家；一晚 {n(NIGHTLY_COMPANIES)} 家（约 {n(per_night)} 条）",
          f"补齐缺口约需 {n(int(need / deep) + 1) if deep else 0} 家，即约 {n(nights)} 晚".replace("0 晚", "—"),
          "可跑，但有突发上限（26 次请求后 503）"),
         ("3", "EPO OPS",
@@ -1875,10 +1877,13 @@ def _patent_lane_block(lane: Mapping[str, Any]) -> str:
             # The same expression the sentence below uses (`int(need_records / per_org)`), because 828 next to 827 is
             # exactly the two-numbers-for-one-thing defect this project keeps removing.
             companies_needed = max(int(need_records / per_org) if per_org else 0, need_orgs)
-            nightly_companies = int(companies_needed / max(1, 2))
+            # Round 119: this said "每晚 2 家" and divided by a literal 2, while round 97 had already raised the nightly to
+            # `--top-companies 3`. The number a reader was told to plan around (413 nights, 14 months) was therefore wrong by a
+            # third. It now divides by the budget the script actually uses, and a test pins the two together.
+            nightly_companies = -(-companies_needed // max(1, NIGHTLY_COMPANIES))
             if companies_needed:
                 bits.append(f"<b>折算成夜晚：</b>按现有密度补齐两个目标里较大的那个，还要再抓 "
-                            f"<b>{n(companies_needed)}</b> 家；夜间预算每晚 2 家，就是 "
+                            f"<b>{n(companies_needed)}</b> 家；夜间预算每晚 {n(NIGHTLY_COMPANIES)} 家，就是 "
                             f"<b>{n(nightly_companies)} 晚</b>（约 {nightly_companies / 30:.0f} 个月）。"
                             "这条算术不是估值——它就是现在这条源的速度上限。")
             if deep and need_records:

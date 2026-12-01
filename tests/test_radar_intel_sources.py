@@ -10716,7 +10716,11 @@ def test_the_three_ways_out_are_sorted_by_speed_with_their_costs():
     assert "一次性导入，无网络、无限流" in text          # the reason it is first
     assert "约 174 条/家、35 秒/家" in text              # measured depth
     assert "补齐缺口约需 16 家" in text                  # 2635 / 174
-    assert "约 8 晚" in text                             # 16 companies at 2 a night
+    # Round 119: the nightly budget is `NIGHTLY_COMPANIES` (3), so 16 companies take 6 nights - the test had the old 2 baked in,
+    # which is precisely the drift it should have caught.
+    from medradar.radar.pages import NIGHTLY_COMPANIES
+
+    assert f"约 {-(-16 // NIGHTLY_COMPANIES)} 晚" in text
     assert "突发上限" in text                            # and its gate, not hidden
     assert "未实测（本机没有凭据，从未跑过）" in text     # no invented number for EPO
     assert "有凭据之后再量，那时它可能排到第一" in text   # the ordering is provisional, and says so
@@ -12007,15 +12011,17 @@ def test_the_patent_gap_is_converted_to_nights_and_the_two_numbers_agree():
     text = " ".join(re.sub(r"<[^>]+>", " ", _patent_lane_block(lane)).split())
 
     assert "折算成夜晚" in text
-    assert "414 晚" in text or "413 晚" in text          # 827 companies at 2 a night
+    from medradar.radar.pages import NIGHTLY_COMPANIES as _BUDGET
+
+    assert f"{ -(-827 // _BUDGET)} 晚" in text            # 827 companies at the banner's own budget
     assert "个月" in text
 
     # One arithmetic, two sentences: the companies figure must appear identically in both places.
     companies = re.findall(r"还要再抓 (\d+) 家", text) + re.findall(r"补齐记录要再检索约 (\d+) 家", text)
     assert len(set(companies)) == 1, companies
-    # The nights figure is that number halved, not re-derived.
+    # The nights figure is that number divided by the nightly budget, rounded up - not re-derived a second way.
     nights = int(re.findall(r"就是 (\d+) 晚", text)[0])
-    assert nights == int(companies[0]) // 2, (companies, nights)
+    assert nights == -(-int(companies[0]) // _BUDGET), (companies, nights)
     # And it says plainly that this is the source's ceiling, not a forecast.
     assert "速度上限" in text
 
@@ -13219,6 +13225,32 @@ def test_the_hand_written_claims_say_who_stands_behind_them(monkeypatch, tmp_pat
 
     check = (_P(__file__).resolve().parents[1] / "tools" / "selfcheck.py").read_text(encoding="utf-8")
     assert '"claims covered"' in check
+
+
+def test_the_nights_figure_divides_by_the_budget_the_script_actually_uses():
+    """Round 119. The page told a reader to plan around 「每晚 2 家，就是 413 晚（约 14 个月）」 while round 97 had already raised the
+    nightly to `--top-companies 3`. Wrong by a third, on the sentence that decides whether a target looks reachable."""
+    import re
+    from pathlib import Path as _P
+
+    from medradar.radar.pages import NIGHTLY_COMPANIES
+
+    root = _P(__file__).resolve().parents[1]
+    script = (root / "deploy" / "preprint_nightly.sh").read_text(encoding="utf-8")
+    # The constant the page divides by is the argument the script passes.
+    assert f"--top-companies {NIGHTLY_COMPANIES}" in script
+
+    pages = (root / "medradar" / "radar" / "pages.py").read_text(encoding="utf-8")
+    # Neither place may hard-code the old budget again.
+    assert "int(companies_needed / max(1, 2))" not in pages
+    assert "per_night = 2 * deep" not in pages
+    assert "夜间预算每晚 2 家" not in pages
+    # Both convert with the constant, and the division rounds up (a partial night is still a night).
+    assert "-(-companies_needed // max(1, NIGHTLY_COMPANIES))" in pages
+    assert "NIGHTLY_COMPANIES * deep" in pages
+
+    # The arithmetic itself: 827 companies at 3 a night is 276 nights, not 413.
+    assert -(-827 // NIGHTLY_COMPANIES) == 276
 
 
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
