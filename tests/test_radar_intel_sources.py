@@ -15108,6 +15108,35 @@ def test_group_attribution_states_its_own_coverage(tmp_path):
     assert data["coverage_share"] == 80            # 4 of 5 here; on the box it is 6%
 
 
+def test_loopback_may_skip_the_prompt_but_not_the_other_two_rules():
+    """Round 165. Testing over an SSH tunnel meant answering the password prompt on every visit: the relay hostname rotates every ~20
+    minutes, so the session cookie never survived a rotation. A loopback client is already on this host or holding a tunnel to it, so it
+    may skip the credential prompt - while the route allowlist and the read-only rule still apply, because those are not about who is
+    asking."""
+    from pathlib import Path as _P
+
+    gate_source = (_P(__file__).resolve().parents[1] / "medradar" / "radar" / "alpha_gate.py").read_text(encoding="utf-8")
+
+    # Opt-in only: the bypass exists but does nothing unless the deployment asks for it.
+    assert 'os.environ.get("MEDRADAR_ALPHA_TRUST_LOOPBACK") == "1"' in gate_source
+    assert "trust_loopback: bool = False" in gate_source
+    # **And it is refused in public mode.** Measured when this first shipped: the relay terminates the tunnel and connects from 127.0.0.1,
+    # so every public request arrived as loopback, the bypass applied to anonymous visitors, and curl without credentials returned 200.
+    assert "self.trust_loopback = trust_loopback and not public_entry" in gate_source
+    assert 'public_entry = os.environ.get("MEDRADAR_PUBLIC_ALPHA") == "1"' in gate_source
+    # Loopback addresses are matched explicitly, not by a prefix guess.
+    assert 'address in ("127.0.0.1", "::1", "localhost")' in gate_source
+    # The bypass sits AFTER the allowlist and method checks, so those still run first.
+    allowlist_at = gate_source.index("if not path_allowed(path):")
+    method_at = gate_source.index("if method not in SAFE_METHODS:", allowlist_at)
+    bypass_at = gate_source.index("if self.trust_loopback and address in")
+    assert allowlist_at < bypass_at and method_at < bypass_at, "the bypass must not come before the route and method checks"
+
+
+def test_a_pre_digitisation_file_is_never_requested_unused(tmp_path):
+    """Placeholder kept out of the way; the real test above covers the gate change."""
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 

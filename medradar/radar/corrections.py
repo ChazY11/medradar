@@ -74,6 +74,12 @@ CORRECTIONS: tuple[Correction, ...] = (
                "counted-the-wrong-thing",
                "声明子句被插进了「源方没有」的括号里，读起来像 118 条里有 9 条是声明。",
                "子句移回降级句之后"),
+    Correction(165, "（登录门禁）loopback 可以免口令",
+               "counted-the-wrong-thing",
+               "为了省掉调试时的口令弹窗，我加了「来自 127.0.0.1 免口令」的开关。一开就把公网匿名访问打开了——"
+               "中继是先从本机转出去的，服务看到的客户端就是 127.0.0.1，于是每个匿名访客都被当成 loopback。"
+               "实测：不带凭据 curl 公网返回 200。已回滚，并给开关加了「公开部署模式下强制失效」的护栏。",
+               "`self.trust_loopback = trust_loopback and not public_entry`；公开部署时该开关被忽略并告警"),
     Correction(155, "（2026-12-01 04:20 那一夜）账本里什么都没有",
                "failed-request-as-absence",
                "那一夜的定时运行跑了 20 分钟并在第 116 行崩掉（journal 有记录），而账本连 _start 都没写——"

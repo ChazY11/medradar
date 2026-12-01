@@ -284,7 +284,8 @@ class AlphaGate:
 
     def __init__(self, app: Callable, *, username: str, password_hash: str,
                  trust_proxy: bool = False, limiter: FailureLimiter | None = None,
-                 secure_transport: bool = True, session_secret: bytes | None = None) -> None:
+                 secure_transport: bool = True, session_secret: bytes | None = None,
+                 trust_loopback: bool = False, public_entry: bool = False) -> None:
         if not username or not password_hash:
             raise ValueError("the alpha gate requires a username and a password hash")
         self.app = app
@@ -296,6 +297,14 @@ class AlphaGate:
         # An explicit secret survives restarts (deployments) so browsers are not logged out;
         # without one the credential hash is still a secret, but sessions end at every restart.
         self.session_secret = session_secret or password_hash.encode("utf-8")
+        # Round 165: a switch to let a loopback client skip the credential prompt, so an operator testing over an SSH tunnel is not asked
+        # for the password on every visit.
+        #
+        # **It is refused in public mode, and that guard is the whole point.** Measured the first time this shipped: the relay terminates
+        # the tunnel and connects from 127.0.0.1, so on this deployment *every* public request arrives from loopback - the flag turned
+        # anonymous access on for the entire internet, and curl without credentials returned 200. `MEDRADAR_PUBLIC_ALPHA=1` is what says
+        # "this listener is the public entry", so the flag is ignored whenever it is set.
+        self.trust_loopback = trust_loopback and not public_entry
 
     async def __call__(self, scope: dict[str, Any], receive: Callable, send: Callable) -> None:
         if scope.get("type") != "http":
@@ -335,6 +344,11 @@ class AlphaGate:
                 send, 429, b"Too Many Attempts\n", scope,
                 extra_headers=((b"retry-after", str(int(remaining)).encode()),),
             )
+            return
+
+        if self.trust_loopback and address in ("127.0.0.1", "::1", "localhost"):
+            LOGGER.info("alpha loopback bypass path=%s", path)
+            await self.app(scope, receive, self._secured(send, scope))
             return
 
         cookies = _cookies(scope)
@@ -433,6 +447,7 @@ def install_alpha_gate(app: Callable) -> Callable:
             "MEDRADAR_ALPHA_GATE=1 requires MEDRADAR_ALPHA_USER and MEDRADAR_ALPHA_HASH"
         )
     trust_proxy = os.environ.get("MEDRADAR_ALPHA_TRUST_PROXY") == "1"
+    trust_loopback = os.environ.get("MEDRADAR_ALPHA_TRUST_LOOPBACK") == "1"
     secret_raw = str(os.environ.get("MEDRADAR_ALPHA_SESSION_SECRET") or "").strip()
     secret: bytes | None = None
     if secret_raw:
@@ -444,8 +459,13 @@ def install_alpha_gate(app: Callable) -> Callable:
             raise RuntimeError("MEDRADAR_ALPHA_SESSION_SECRET must be at least 16 bytes")
     LOGGER.info("public alpha gate enabled user=%s trust_proxy=%s session_secret=%s",
                 username, trust_proxy, "configured" if secret else "derived")
+    public_entry = os.environ.get("MEDRADAR_PUBLIC_ALPHA") == "1"
+    if trust_loopback and public_entry:
+        LOGGER.warning("MEDRADAR_ALPHA_TRUST_LOOPBACK ignored: this is the public entry, and the relay "
+                       "connects from loopback - the bypass would apply to every anonymous visitor")
     return AlphaGate(app, username=username, password_hash=password_hash,
-                     trust_proxy=trust_proxy, session_secret=secret)
+                     trust_proxy=trust_proxy, session_secret=secret,
+                     trust_loopback=trust_loopback, public_entry=public_entry)
 
 
 def main(argv: list[str] | None = None) -> int:
