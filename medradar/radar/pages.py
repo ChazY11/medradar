@@ -942,6 +942,69 @@ def lineage_page(q: str = "") -> str:
                   active="sources")
 
 
+def _first_ok_stats(radar_dir: Any = None) -> dict[str, Any]:
+    """Sample count, median/min/max wait, and how many probes the newest address needed.
+
+    Extracted in round 152 so the summary sentence and the readiness banner read one computation - the banner telling a reader 「先别发」
+    must be based on the same median the sentence quotes above it.
+    """
+    try:
+        from .paper_abstract import default_radar_dir
+
+        base = Path(str(radar_dir)) if radar_dir not in (None, "", ".") else default_radar_dir()
+        log = Path(base) / "entry_first_ok.jsonl"
+        if not log.is_file():
+            return {"samples": 0, "median": None, "min": None, "max": None,
+                    "attempts": 0, "failures": 0, "has_log": False}
+        import json as _json
+
+        parsed: list[dict[str, Any]] = []
+        for line in log.read_text(encoding="utf-8", errors="replace").splitlines():
+            line = line.strip()
+            if not line:
+                continue
+            try:
+                row = _json.loads(line)
+            except ValueError:
+                continue
+            if isinstance(row, dict):
+                parsed.append(row)
+        waits = sorted(float(row["seconds"]) for row in parsed if row.get("seconds") is not None)
+        last_url = str((parsed[-1] or {}).get("url") or "") if parsed else ""
+        attempts = sum(1 for row in parsed if str(row.get("url") or "") == last_url)
+        failures = sum(1 for row in parsed
+                       if str(row.get("url") or "") == last_url and row.get("ok") is False)
+        return {"samples": len(waits),
+                "median": waits[len(waits) // 2] if waits else None,
+                "min": waits[0] if waits else None, "max": waits[-1] if waits else None,
+                "attempts": attempts, "failures": failures, "has_log": True}
+    except Exception:  # noqa: BLE001 - the block renders without it
+        return {"samples": 0, "median": None, "min": None, "max": None,
+                "attempts": 0, "failures": 0, "has_log": False}
+
+
+def _entry_readiness_note() -> str:
+    """A banner when the current address is probably still in its silent window.
+
+    Round 152. Round 151 measured that the wait is about a third of an address's life - a fact, but not advice. If the newest address
+    has been up for less than the measured median wait, a reader sending that link right now is sending one that probably does not
+    answer yet. The threshold is the measured median, not a guess, and with no samples the banner does not appear at all.
+    """
+    stats = _first_ok_stats()
+    median = stats.get("median")
+    age = _relay_age(_tunnel_rows())
+    if not median or not age.get("available"):
+        return ""
+    age_seconds = float(age.get("age_minutes") or 0) * 60.0
+    if age_seconds >= float(median):
+        return ""
+    left = float(median) - age_seconds
+    return ('<div class="card" style="border-left:4px solid #b45309">'
+            f'<p class="small"><b>这个地址刚换过，可能还没通。</b>它启用才 {age_seconds:.0f} 秒，'
+            f'而这类地址中位要 <b>{float(median):.0f} 秒</b>才应答（样本 {n(int(stats.get("samples") or 0))} 个）——'
+            f'大约还要 <b>{left:.0f} 秒</b>。在那之前，别把它发给别人，也别当成故障。</p></div>')
+
+
 def _first_ok_summary(radar_dir: Any = None) -> str:
     """Time from an address being issued to it first answering, from the rows round 150 started writing."""
     try:
@@ -962,25 +1025,15 @@ def _first_ok_summary(radar_dir: Any = None) -> str:
                 rows.append(float(row["seconds"]))
         if not rows:
             return '<p class="small muted">探测在跑，但还没有一次成功记录——地址可能一直没应答。</p>'
-        rows.sort()
-        median = rows[len(rows) // 2]
-        # Round 151: how many probes it took, and what the wait means next to how long these addresses live - both from this file and
-        # the history, so the reader can judge 392 seconds instead of merely reading it.
-        attempts = failures = 0
-        try:
-            all_rows = [__import__("json").loads(line) for line in log.read_text(encoding="utf-8").splitlines()
-                        if line.strip()]
-        except (OSError, ValueError):
-            all_rows = []
-        last_url = str((all_rows[-1] or {}).get("url") or "") if all_rows else ""
-        for row in all_rows:
-            if isinstance(row, dict) and str(row.get("url") or "") == last_url:
-                attempts += 1
-                if row.get("ok") is False:
-                    failures += 1
-        tried = f'（这一条地址探测了 {n(attempts)} 次才应答，其中 {n(failures)} 次未成功）' if attempts else ""
+        stats = _first_ok_stats(radar_dir)
+        if not stats.get("median"):
+            return '<p class="small muted">探测在跑，但还没有一次成功记录——地址可能一直没应答。</p>'
+        median = float(stats["median"])
+        tried = (f'（这一条地址探测了 {n(int(stats["attempts"]))} 次才应答，'
+                 f'其中 {n(int(stats["failures"]))} 次未成功）' if stats.get("attempts") else "")
         return (f'<p class="small"><b>地址启用后首次可用</b>：中位 {median:.0f} 秒'
-                f'（最短 {rows[0]:.0f} 秒，最长 {rows[-1]:.0f} 秒，样本 {n(len(rows))} 个）{tried}。'
+                f'（最短 {float(stats["min"]):.0f} 秒，最长 {float(stats["max"]):.0f} 秒，'
+                f'样本 {n(int(stats["samples"]))} 个）{tried}。'
                 f'样本少于 10 个时这只是那几次的样子，不是分布。</p>')
     except Exception:  # noqa: BLE001 - the block renders without it
         return ""
@@ -3009,6 +3062,7 @@ def _entry_block(probe: Any = None, radar_dir: Any = None) -> str:
             '<p class="small muted">这个页面<b>不自己探测端口</b>：服务器连自己的公网 IP 会走回环，'
             '防火墙关着也会"成功"。上面那行站外实测才是证据，它由操作者那侧记录、带时间和观测点。</p>'
             # Round 128: the reader's own question - how long will *this* link last.
+            + _entry_readiness_note()
             + _relay_age_line(_relay_age(_tunnel_rows()))
             + _address_history_block(_tunnel_rows())
             + _entry_lifetime_block(_tunnel_rows())

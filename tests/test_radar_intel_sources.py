@@ -14572,6 +14572,51 @@ def test_the_missing_producer_now_exists_and_reports_its_sample(tmp_path):
     assert "OnUnitActiveSec=2min" in timer
 
 
+def test_a_freshly_rotated_address_is_flagged_before_the_reader_sends_it(tmp_path):
+    """Round 152. Round 151 measured that the wait is about a third of an address's life - a fact, not advice. If the newest address has
+    been up for less than the measured median wait, a reader sending that link right now is sending one that probably does not answer."""
+    import json
+    import re
+    from datetime import datetime, timedelta, timezone
+
+    import medradar.radar.pages as pages
+
+    base = datetime.now(timezone.utc)
+    history = [{"at": (base - timedelta(minutes=10 * (5 - index))).strftime("%Y-%m-%dT%H:%M:%SZ"),
+                "url": f"https://x/{index}"} for index in range(6)]
+    # The newest address was issued 1 minute ago (the last history row).
+    history[-1]["at"] = (base - timedelta(minutes=1)).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+    radar = tmp_path / "radar"
+    radar.mkdir()
+    (radar / "entry_first_ok.jsonl").write_text(json.dumps(
+        {"url": "https://x/5", "seconds": 392.0, "ok": True}) + "\n", encoding="utf-8")
+
+    original_rows, original_stats = pages._tunnel_rows, pages._first_ok_stats
+    try:
+        pages._tunnel_rows = lambda *a, **k: history
+        pages._first_ok_stats = lambda *a, **k: {"samples": 3, "median": 392.0, "min": 300.0,
+                                                 "max": 400.0, "attempts": 2, "failures": 1, "has_log": True}
+        banner = " ".join(re.sub(r"<[^>]+>", " ", pages._entry_readiness_note()).split())
+        assert "刚换过，可能还没通" in banner
+        # The age is computed from the clock, so it lands at 60 or 61 seconds depending on when the test runs. Assert the shape,
+        # not a number that depends on wall-clock timing - that would be a flaky test pretending to be a precise one.
+        assert "才 6" in banner and "秒" in banner and "392 秒" in banner
+        assert "还要" in banner and "别把它发给别人" in banner
+
+        # Past the median wait: no banner. The page does not cry wolf on an address that has had time.
+        pages._first_ok_stats = lambda *a, **k: {"samples": 3, "median": 60.0, "min": 30.0,
+                                                 "max": 90.0, "attempts": 1, "failures": 0, "has_log": True}
+        assert pages._entry_readiness_note() == ""
+
+        # No samples: no banner, because there is no measured threshold to compare against.
+        pages._first_ok_stats = lambda *a, **k: {"samples": 0, "median": None, "min": None,
+                                                 "max": None, "attempts": 0, "failures": 0, "has_log": False}
+        assert pages._entry_readiness_note() == ""
+    finally:
+        pages._tunnel_rows, pages._first_ok_stats = original_rows, original_stats
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 
