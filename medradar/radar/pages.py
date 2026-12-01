@@ -2599,6 +2599,99 @@ def _source_output_block(night: Mapping[str, Any]) -> str:
             '没有出现在这张表里的源，说明它今晚没有记下计数（而不是它没有运行）。</p>')
 
 
+def _bodyless_totals(data: Any, abstracts: Mapping[str, Any], *, rows: Sequence[Mapping[str, Any]] | None = None) -> dict[str, int]:
+    """total / downgraded / absent / notices - computed once, used by both the summary block and the clause panel."""
+    from .paper_abstract import lookup as _lookup, notice_kind
+
+    items = rows
+    if items is None:
+        items = list((data or {}).get("rows") or [])
+    total = len(items)
+    downgraded = absent = notices = 0
+    for item in items:
+        entry = _lookup(abstracts, identifier=str(item.get("identifier") or ""), doi=str(item.get("doi") or ""))
+        if entry and str(entry.get("abstract") or "").strip():
+            downgraded += 1
+            if notice_kind(entry.get("abstract")):
+                notices += 1
+            continue
+        from .paper_abstract import lookup_absent
+
+        if lookup_absent(abstracts, identifier=str(item.get("identifier") or ""),
+                         doi=str(item.get("doi") or "")):
+            absent += 1
+    return {"total": total, "downgraded": downgraded, "absent": absent,
+            "notices": notices, "unseen": max(0, total - downgraded - absent)}
+
+
+def _absent_only(abstracts: Mapping[str, Any]) -> Mapping[str, Any]:
+    """The subset that carries an absence marker - `lookup` already distinguishes, this keeps the call sites readable."""
+    return {key: value for key, value in abstracts.items()
+            if isinstance(value, Mapping) and value.get("no_abstract")}
+
+
+def _bodyless_summary_counts() -> dict[str, Any]:
+    """The counts the clause panel needs, from the same loader the summary block uses."""
+    try:
+        from .paper_abstract import default_radar_dir, load as abstract_load
+        from .preprint_meta import payload as bodyless_payload
+
+        data = bodyless_payload()
+        abstracts = abstract_load(default_radar_dir())
+        return _bodyless_totals(data, abstracts)
+    except Exception:  # noqa: BLE001 - the panel renders without the papers cell
+        return {}
+
+
+def _clause_progress(lane: Mapping[str, Any], bodyless: Mapping[str, Any]) -> str:
+    """The three clauses of the brief as one panel: where each stands, and what would close it.
+
+    Round 145. Each clause has its own section, and reading all three meant scrolling and doing arithmetic. Same numbers, one row, every
+    cell linking to the section that supports it - and the last column names the specific missing thing rather than a percentage.
+    """
+    gap = dict(lane.get("gap") or {})
+    have_records = int(lane.get("applicant_rows") or gap.get("have_records") or 0)
+    # The lane's key is `patent_assignees` (coverage.py), and the attributed count is what the gap is measured against. Reading
+    # "assignees" yielded 0 and the panel printed 「0 / 321 家」 on the live page - the anchor was right, the key was guessed.
+    have_orgs = int(lane.get("patent_assignees") or lane.get("assignees") or 0)
+    need_records = int(gap.get("need_records") or 0)
+    need_orgs = int(gap.get("need_orgs") or 0)
+
+    def share(have: int, target: int) -> str:
+        return f'（{int(round(have * 100 / target))}%）' if target > 0 else ""
+
+    rows: list[str] = []
+    if have_records or need_records:
+        rows.append(
+            f'<tr><td>条款 1 · 专利覆盖</td>'
+            f'<td class="num">{n(have_records)} / {n(have_records + need_records)} 条'
+            f'{share(have_records, have_records + need_records)}</td>'
+            f'<td class="num">{n(have_orgs)} / {n(have_orgs + need_orgs)} 家'
+            f'{share(have_orgs, have_orgs + need_orgs)}</td>'
+            f'<td class="small">还差 {n(need_records)} 条申请人记录、{n(need_orgs)} 个受让人；'
+            f'<a href="#patent-nights">按晚记录</a> · <a href="#patent-queue">排队</a></td></tr>')
+    total = int(bodyless.get("total") or 0)
+    downgraded = int(bodyless.get("downgraded") or 0)
+    if total:
+        rows.append(
+            f'<tr><td>条款 2 · 论文降级</td>'
+            f'<td class="num">{n(downgraded)} / {n(total)} 条{share(downgraded, total)}</td>'
+            f'<td class="num">{n(int(bodyless.get("notices") or 0))} 条声明</td>'
+            f'<td class="small">其余 {n(int(bodyless.get("absent") or 0))} 条源方本来没有摘要；'
+            f'<a href="#bodyless">清单与抽检</a></td></tr>')
+    rows.append(
+        '<tr><td>条款 3 · 公网入口</td>'
+        '<td class="num">中继</td><td class="num">未达成</td>'
+        '<td class="small">缺一次控制台放行（TCP 80 + 443）；逐条实测与命令在 '
+        '<a href="/ops">运维状态</a></td></tr>')
+    return ('<h2 id="clauses">三条条款，现在到哪了</h2>'
+            '<p class="muted small">这个项目承诺补齐三个短板。下面一行一个，右边写着「还差什么」——'
+            '不是百分比，是具体缺的那件事。</p>'
+            '<div class="card"><table><thead>'
+            '<tr><th>条款</th><th>主指标</th><th>次指标</th><th>还差什么</th></tr></thead>'
+            f'<tbody>{"".join(rows)}</tbody></table></div>')
+
+
 def _bodyless_summary_block() -> str:
     """The papers we know about and cannot read, with the downgrade counted - and a link to the list itself.
 
@@ -2612,6 +2705,9 @@ def _bodyless_summary_block() -> str:
 
         data = bodyless_payload()
         abstracts = abstract_load(default_radar_dir())
+        # Exposed for the round-145 clause panel: it needs the same counts, and a second parser for them would be the round-144
+        # mistake again.
+        globals()["_LAST_BODYLESS"] = _bodyless_totals(data, abstracts)
     except Exception as error:  # noqa: BLE001 - the page renders without this block
         return f'<p class="small muted">无正文记录清单读不出来（{type(error).__name__}）。</p>'
     total = int(data.get("total") or 0)
@@ -2944,6 +3040,9 @@ def sources_page(*, meta: Mapping[str, Any], coverage: Mapping[str, Any] | None 
 与首页用的是同一份物化计数。</p>
 {banner}
 {_conclusion_block((data.get("shape") or {}).get("patent_lane") or {}, patent_pending, patent_attempts, matched_rows)}
+{_clause_progress({**((data.get("shape") or {}).get("patent_lane") or {}),
+                       "patent_assignees": (data.get("shape") or {}).get("patent_assignees")},
+                      _bodyless_summary_counts())}
 {entry_note}
 {stamp}
 {ops_link}

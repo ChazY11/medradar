@@ -14351,6 +14351,47 @@ def test_the_check_and_the_page_share_one_ledger_parser(tmp_path):
     assert "—" in bare_page
 
 
+def test_the_three_clauses_are_one_panel_with_what_is_missing():
+    """Round 145. Each clause had its own section; reading all three meant scrolling and doing arithmetic. The panel is the same numbers
+    in one row, and its last column names the specific missing thing instead of a percentage."""
+    import re
+
+    from medradar.radar.pages import _clause_progress
+
+    lane = {"applicant_rows": 533, "assignees": 179,
+            "gap": {"need_records": 2467, "need_orgs": 321}}
+    bodyless = {"total": 333, "downgraded": 215, "absent": 118, "notices": 9, "unseen": 0}
+    text = " ".join(re.sub(r"<[^>]+>", " ", _clause_progress(lane, bodyless)).split())
+
+    assert "三条条款，现在到哪了" in text
+    # Clause 1: both metrics, with the percentage derived from the numbers rather than typed in.
+    assert "533 / 3,000 条" in text and "18%" in text     # 533/3000 = 17.8 → 18
+    assert "179 / 500 家" in text and "36%" in text       # 179/500 = 35.8 → 36
+    assert "还差 2,467 条申请人记录、321 个受让人" in text
+    # Clause 2: the downgraded share, and the notices called out separately.
+    assert "215 / 333 条" in text and "65%" in text       # 215/333 = 64.6 → 65
+    assert "9 条声明" in text
+    assert "其余 118 条源方本来没有摘要" in text
+    # Clause 3: not a percentage at all - it names the one action that would close it.
+    assert "中继" in text and "未达成" in text
+    assert "缺一次控制台放行" in text
+    # Every cell points at its evidence.
+    assert 'href="#patent-nights"' in _clause_progress(lane, bodyless)
+    assert 'href="#patent-queue"' in _clause_progress(lane, bodyless)
+    assert 'href="#bodyless"' in _clause_progress(lane, bodyless)
+
+    # The anchors the panel links to must exist in the page, or the panel is a dead end.
+    pages = (_P_import() / "medradar" / "radar" / "pages.py").read_text(encoding="utf-8")
+    for anchor in ("patent-nights", "patent-queue"):
+        assert f'id="{anchor}"' in pages, anchor
+
+
+def _P_import():
+    from pathlib import Path as _P
+
+    return _P(__file__).resolve().parents[1]
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 
