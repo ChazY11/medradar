@@ -13935,7 +13935,8 @@ def test_the_rule_sheet_names_two_families_and_admits_its_own_limit():
     counted = [item.round_no for item in CORRECTIONS if item.kind == "counted-the-wrong-thing"]
     for round_no in counted:
         assert str(round_no) in sheet, round_no
-    assert by_kind()["counted-the-wrong-thing"] == len(counted) == 6
+    # Round 165 added a seventh instance of this kind (the socket address taken for identity), so the counts move with the register.
+    assert by_kind()["counted-the-wrong-thing"] == len(counted) == 7
 
     # The two families are named as rules, not as narration.
     assert "规则 1（选集合）" in sheet and "规则 2（报数字）" in sheet
