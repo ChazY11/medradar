@@ -2840,6 +2840,7 @@ def sources_page(*, meta: Mapping[str, Any], coverage: Mapping[str, Any] | None 
 <p class="lede">这个工具知道什么、不知道什么，以及每个"不知道"的原因。下面的数字读自库，
 与首页用的是同一份物化计数。</p>
 {banner}
+{_conclusion_block((data.get("shape") or {}).get("patent_lane") or {}, patent_pending, patent_attempts, matched_rows)}
 {entry_note}
 {stamp}
 {ops_link}
@@ -3984,7 +3985,7 @@ def _patent_nights_block(nights: Sequence[Mapping[str, Any]] | None = None) -> s
         cells.append(f'<tr><td class="small">{esc(str(item.get("run") or "")[5:16])}</td>'
                      f'<td class="num">{spent}</td><td class="num">{blocked}</td>'
                      f'<td class="num">{n(net)}</td><td class="small">{mark}</td></tr>')
-    return ('<h2>专利抓取：按晚</h2>'
+    return ('<h2 id="patent-nights">专利抓取：按晚</h2>'
             '<p class="muted small">每一次夜间运行的请求数、被源挡掉多少、净增多少。'
             '<b>没有记请求数的夜晚显示 —</b>——那时还没有预算，不等于那里消耗了 0 次。</p>'
             '<div class="card"><table><thead><tr><th>开始</th><th>请求</th><th>被挡</th><th>净增</th><th>判定</th></tr></thead>'
@@ -4061,7 +4062,7 @@ def _patent_pending_block(state: Mapping[str, Any] | None) -> str:
         f'<tr><td class="small">{esc(str(row["name"]))}</td>'
         f'<td class="small">{esc(str(row["state"]))}</td></tr>'
         for row in rows)
-    return ('<h2>下一批去哪几家</h2>'
+    return ('<h2 id="patent-queue">下一批去哪几家</h2>'
             f'<p class="muted small">按「批文数」而不是器械数排序：器械数会奖励分销商——Cardinal Health 200 有 383,755 台器械、'
             f'却只有 <b>1 份批文</b>。下表最多 {n(len(rows))} 家，其中 <b>{n(int(data.get("pending") or 0))}</b> 家是待抓。'
             '「已覆盖」是已经有申请人记录，「冷却中」是源最近拒绝过、还没到重试时间。</p>'
@@ -4269,7 +4270,7 @@ def _patent_attempts_html(state: Mapping[str, Any] | None, *, need_records: int 
                      f'（约 {n(-(-need_records // 3))} 晚）——上面那个「276 晚」是<b>目标速率下的上界</b>，不是实测。')
         yield_line = (f'<p class="small"><b>{n(attempts)} 次记录的尝试，{n(ok_count)} 次成功</b>：'
                       f'这些公司现在贡献 {n(applicants)} 条申请人记录、{n(matched)} 条检索命中。{bound}</p>')
-    return ('<h2>按公司的抓取记录</h2>'
+    return ('<h2 id="patent-attempts">按公司的抓取记录</h2>'
             '<p class="muted small">最近几次尝试，以及这家公司现在贡献多少条申请人记录。'
             '「被拒」后面是源返回的状态码——被拒不是没试过。'
             '两列分开：<b>检索命中不算申请人记录</b>，一家公司 120 行全是检索命中时，它贡献的申请人记录仍然是 0。'
@@ -4333,6 +4334,50 @@ def _recheck_line(rows: Sequence[Mapping[str, Any]], absent_count: int) -> str:
             '「源方没有」是一条<b>有日期的断言</b>，不是结论——源明天补了摘要，这里就会变成「已降级」。</p>')
 
 
+def _conclusion_block(lane: Mapping[str, Any], pending: Mapping[str, Any],
+                      attempts: Mapping[str, Any], matched: Mapping[str, Any]) -> str:
+    """The answer first, the evidence below.
+
+    Round 127. `/sources` had grown eight patent sections; a reader had to scroll and add up to answer 「我到底还差多少、还要多久」. This
+    is that answer in four sentences, each linking to the section that supports it - and each carrying its own number, so the
+    summary cannot drift from the evidence without looking wrong.
+    """
+    # Any of these can be None when the caller renders the page without the extra blocks (several tests do exactly that).
+    lane = dict(lane or {})
+    pending = dict(pending or {})
+    attempts = dict(attempts or {})
+    matched = dict(matched or {})
+    gap = dict(lane.get("gap") or {})
+    need_records = int(gap.get("need_records") or 0)
+    need_orgs = int(gap.get("need_orgs") or 0)
+    totals = dict(attempts.get("totals") or {})
+    tried = int(totals.get("attempts") or 0)
+    got = int(totals.get("applicants") or 0)
+    items: list[str] = []
+    if need_records:
+        items.append(f'<li>专利还差 <b>{n(need_records)}</b> 条申请人记录、<b>{n(need_orgs)}</b> 个受让人；'
+                     '按目标速率折算是多久、按实测速率又是多久，'
+                     '<a href="#patent-nights">都在专利节里分开写了</a>。</li>')
+    if tried:
+        items.append(f'<li>已经试过 <b>{n(tried)}</b> 家公司次，'
+                     f'能追到的申请人记录 <b>{n(got)}</b> 条——'
+                     f'<a href="#patent-attempts">每次尝试带回多少，逐条列着</a>。</li>')
+    matched_rows = int(matched.get("matched_rows") or 0)
+    if matched_rows:
+        items.append(f'<li>另有 <b>{n(matched_rows)}</b> 条是<b>检索命中</b>，'
+                     f'<a href="#patent-matched">不算申请人记录</a>——两者混算会把子公司的专利算到母公司头上。</li>')
+    slots = int(pending.get("slots") or 0)
+    if slots:
+        items.append(f'<li>下一夜会抓其中 <b>{n(slots)}</b> 家，'
+                     '<a href="#patent-queue">名字与状态在队列里</a>。</li>')
+    if not items:
+        return ""
+    return ('<div class="card"><h2 style="margin-top:0">一句话结论</h2><ol class="small">'
+            + "".join(items) + '</ol>'
+            '<p class="small muted">下面每一节都是这句话的证据。数字不一致时以证据为准——'
+            '结论段与证据段由同一批数据渲染，任何一处改了而另一处没改，都会在页面上看得出来。</p></div>')
+
+
 def _matched_rows_block(reference: Any, *, top: int = 5) -> dict[str, Any]:
     """What the `query_matched` rows are, and why they are not counted as applicant records.
 
@@ -4369,7 +4414,7 @@ def _matched_rows_html(state: Mapping[str, Any] | None) -> str:
     rows = data.get("top") or []
     cells = "".join(f'<tr><td class="small">{esc(row["name"])}</td>'
                     f'<td class="num">{n(int(row["count"]))}</td></tr>' for row in rows)
-    return ('<h2>检索命中与申请人记录的区别</h2>'
+    return ('<h2 id="patent-matched">检索命中与申请人记录的区别</h2>'
             f'<p class="small">库里现在有 <b>{n(int(data.get("applicant_rows") or 0))}</b> 条申请人记录'
             f'（{n(int(data.get("applicant_orgs") or 0))} 家）和 <b>{n(int(data.get("matched_rows") or 0))}</b> 条'
             f'<b>检索命中</b>（{n(int(data.get("matched_orgs") or 0))} 个检索词）。两行都写进库里，'

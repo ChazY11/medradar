@@ -13627,6 +13627,37 @@ def test_the_search_hits_are_explained_rather_than_only_counted():
     assert "_matched_rows_html(matched_rows)" in pages
 
 
+def test_the_page_answers_before_it_shows_evidence():
+    """Round 127. `/sources` had grown eight patent sections; a reader had to scroll and add up to answer 「我到底还差多少、还要多久」.
+    The answer is now four sentences at the top, each linking to the section that supports it and carrying its own number."""
+    import re
+
+    from medradar.radar.pages import _conclusion_block
+
+    lane = {"gap": {"need_records": 2467, "need_orgs": 321}}
+    pending = {"slots": 3}
+    attempts = {"totals": {"attempts": 19, "ok": 6, "applicants": 1, "matched": 689}}
+    matched = {"matched_rows": 775}
+
+    html = _conclusion_block(lane, pending, attempts, matched)
+    text = " ".join(re.sub(r"<[^>]+>", " ", html).split())
+    assert "一句话结论" in text
+    assert "2,467" in text and "321" in text
+    assert "19" in text and "每次尝试带回多少" in text
+    assert "775" in text and "不算申请人记录" in text
+    # Every sentence points at its evidence, and the anchor exists in the page that renders it.
+    hrefs = re.findall(r'href="#([a-z-]+)"', html)
+    assert set(hrefs) == {"patent-nights", "patent-attempts", "patent-matched", "patent-queue"}, hrefs
+    pages = (_P(__file__).resolve().parents[1] / "medradar" / "radar" / "pages.py").read_text(encoding="utf-8")
+    for anchor in hrefs:
+        assert f'id="{anchor}"' in pages, anchor
+    # It says out loud that a disagreement between summary and evidence is visible on the page, not hidden.
+    assert "以证据为准" in text
+
+    # No data, no summary - an empty 「一句话结论」 box would be worse than none.
+    assert _conclusion_block({}, {}, {}, {}) == ""
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 
