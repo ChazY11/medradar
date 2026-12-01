@@ -12412,6 +12412,46 @@ def test_a_stale_table_is_explained_by_measurement_not_by_trust(tmp_path):
     assert 'markn "failure sweep" skip' in nightly
 
 
+def test_a_stale_table_carries_its_reason_next_to_its_age():
+    """Round 99. `/ops` printed each precomputed table's age and left the reader to judge. The consistency checker already
+    knows whether a stale table is stale on purpose; that verdict belongs beside the number."""
+    import re
+
+    from medradar.radar.pages import _precomputed_block
+
+    rows = [
+        {"name": "maude_code_scope", "rows": 1200, "phrase": "6 小时前", "hours": 6.0, "level": "fresh",
+         "purpose": "公司页总数"},
+        {"name": "failure_sweep", "rows": 108, "phrase": "81 小时前", "hours": 81.0, "level": "old",
+         "purpose": "哪些码扫过"},
+        {"name": "specialty_stats", "rows": 40, "phrase": "说不清", "hours": None, "level": "unknown",
+         "purpose": "领域分布"},
+    ]
+    explained = {"失效窗口扫描（表）": "此刻实测：注册产品码 946 个，待扫 0 个——这张表旧是因为没有东西可写"}
+    problems = {}
+
+    text = " ".join(re.sub(r"<[^>]+>", " ", _precomputed_block(rows, explained=explained, problems=problems)).split())
+    assert "为什么旧（或没有解释）" in text
+    assert "旧得有理" in text and "没有东西可写" in text
+    # A table with no timestamp says nothing rather than borrowing the explanation.
+    assert text.count("—") >= 1
+
+    # An unexplained stale table is marked as such instead of being left blank.
+    text2 = " ".join(re.sub(r"<[^>]+>", " ",
+                            _precomputed_block(rows, explained={},
+                                               problems={"失效窗口扫描（表）": "比最近一次跑完的夜晚旧 50 小时"})).split())
+    assert "没有解释" in text2 and "旧 50 小时" in text2
+
+    # Without the verdicts at all the block still renders (the ages are the point).
+    assert "81 小时前" in " ".join(re.sub(r"<[^>]+>", " ", _precomputed_block(rows)).split())
+
+    from pathlib import Path as _P
+
+    pages = (_P(__file__).resolve().parents[1] / "medradar" / "radar" / "pages.py").read_text(encoding="utf-8")
+    assert "night_consistency import audit" in pages
+    assert "旧得有理" in pages
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 

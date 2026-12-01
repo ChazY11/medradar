@@ -3859,7 +3859,17 @@ def _selfcheck_history_block(radar_dir: Any = None) -> str:
             f'<th>最近一次失败</th><th>它当时怎么说</th></tr></thead><tbody>{rows}</tbody></table></div>')
 
 
-def _precomputed_block(rows: Sequence[Mapping[str, Any]]) -> str:
+#: freshness table name -> the Chinese label the consistency checker uses.
+_TABLE_LABELS: dict[str, str] = {
+    "maude_code_scope": "产品码口径（表）",
+    "failure_sweep": "失效窗口扫描（表）",
+    "product_code_class": "产品码口径（表）",
+    "specialty_stats": "领域分布",
+}
+
+
+def _precomputed_block(rows: Sequence[Mapping[str, Any]], explained: Mapping[str, str] | None = None,
+                       problems: Mapping[str, str] | None = None) -> str:
     """Every precomputed table the pages read, with its age - so a stale number is visible where the operator looks.
 
     Round 74, audit 26's third question. Round 68 gave one table an age line; there are four, and two of them record no
@@ -3867,19 +3877,53 @@ def _precomputed_block(rows: Sequence[Mapping[str, Any]]) -> str:
     """
     if not rows:
         return ""
+    # Round 99: the consistency verdict, so an age arrives with its reason. Computed here rather than passed in: the page
+    # that renders this block is assembled in a different function from the one that holds the render values, and threading
+    # two dicts through it produced a NameError in six tests. Best-effort - a page that cannot reach the ledger still
+    # renders the ages, it just says nothing about why.
+    if explained is None and problems is None:
+        try:
+            import os as _os
+            import sys as _sys
+            from pathlib import Path as _P
+
+            _tools = _P(__file__).resolve().parents[2] / "tools"
+            if str(_tools) not in _sys.path:
+                _sys.path.insert(0, str(_tools))
+            from night_consistency import audit as _consistency_audit
+
+            _report = _consistency_audit(_os.environ.get("MEDRADAR_RADAR_DIR") or None)
+            explained = {str(item["label"]): str(item["note"]) for item in (_report.get("explained") or [])}
+            problems = {str(item["label"]): str(item["detail"])
+                        for item in (_report.get("findings") or []) if item.get("label")}
+        except Exception:  # noqa: BLE001 - the ages are the point; the reason is the bonus
+            explained, problems = {}, {}
     from .freshness import worst
 
     verdict = {"fresh": "新", "stale": "旧了", "old": "太旧", "unknown": "说不清"}[worst(rows)]
+    def _why(row: Mapping[str, Any]) -> str:
+        # Round 99: an age alone makes the reader judge. The consistency checker already knows whether a stale table is
+        # stale on purpose; that verdict belongs next to the number, not in a tool's stdout.
+        label = _TABLE_LABELS.get(str(row.get("name")), "")
+        if not str(row.get("phrase")) or row.get("hours") is None:
+            return '<span class="muted small">—</span>'
+        if explained and label in explained:
+            return f'<span class="small muted">旧得有理：{esc(explained[label])}</span>'
+        if problems and label in problems:
+            return f'<span class="small" style="color:var(--bad)"><b>没有解释</b>：{esc(problems[label])}</span>'
+        return '<span class="muted small">—</span>'
+
     line = "".join(
         f'<tr><td>{esc(str(row["name"]))}</td>'
         f'<td class="num">{n(int(row["rows"] or 0))}</td>'
         f'<td class="small">{esc(str(row["phrase"]))}</td>'
+        f'<td class="small">{_why(row)}</td>'
         f'<td class="small muted">{esc(str(row["purpose"]))}</td></tr>'
         for row in rows)
     return (f'<h2>预计算表的新旧（最差：{verdict}）</h2>'
             '<p class="muted small">这些表由夜间任务重建，页面直接读它们。'
             '<b>没有时间戳的表，我们不知道它有多旧</b>——那不是"没问题"，是"说不了"。</p>'
-            '<div class="card"><table><thead><tr><th>表</th><th>行数</th><th>多久以前算的</th>'
+            '<div class="card"><table><thead><tr><th>表</th><th>行数</th><th>多久以前算的</th><th>为什么旧（或没有解释）</th>'
             f'<th>它支撑页面上的什么</th></tr></thead><tbody>{line}</tbody></table></div>')
 
 
@@ -6160,7 +6204,7 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
                     precomputed = freshness_tables(store)
                 except Exception as error:  # noqa: BLE001 - the page renders without it
                     quiet.note("render@ops0", error)
-            night: dict[str, Any] = {}
+                    night: dict[str, Any] = {}
             try:
                 from .nightly import summary_for_page
 
