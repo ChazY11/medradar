@@ -56,6 +56,36 @@ TOTAL_HINTS = re.compile(r"\b(\w*_total\w*|before_\w+|matched_n|uncapped\w*|capp
 SLICE_WORDS = ("前", "本页", "显示", "最多", "top", "limit")
 
 
+#: Every candidate outside the judged module, with a verdict and the evidence for it. Round 94 turned the soft "listed for
+#: review" list into a gate: a shape that is not in this table is reported, so a new one cannot join the list unnoticed.
+#:
+#: Verdict `ok` means the number is the count of what is listed, or the payload also carries the uncapped figure.
+#: Verdict `ok-internal` means the slice is a batch/chunk size that never reaches a reader.
+TRIAGE: dict[tuple[str, str], tuple[str, str]] = {
+    ("medradar/radar/intelligence.py", "build_brief"):
+        ("ok", "overflow（超上限未展示条数）在切片前算好，并进 payload 的 items_overflow_over_max，"
+               "由简报 §5「本期没有进入简报的内容」渲染"),
+    ("medradar/product/brief.py", "comparison_findings"):
+        ("ok", "文案自带「在展示范围内 / in the shown set」，明说了这是被展示的子集"),
+    ("medradar/frontier.py", "build_frontier"):
+        ("ok-internal", "len(events) 统计的是传入的这一批事件，本身就是调用方的输入规模"),
+    ("medradar/radar/ledger.py", "admission_pending"):
+        ("ok-internal", "batch 是每轮取用的大小，不是对外数字"),
+    ("medradar/radar/ledger.py", "_admissions_for"):
+        ("ok-internal", "同上：batch 是取用规模"),
+    ("medradar/radar/ledger.py", "existing_record_ids"):
+        ("ok-internal", "同上：batch 是取用规模"),
+    ("medradar/radar/preprint_meta.py", "scan"):
+        ("ok", "扫到的是目录里的文件；payload 另带 total 与 scanned，页面用后者"),
+    ("medradar/report.py", "_auto_conclusions"):
+        ("ok", "len(top) 数的是 top = companies[:3] 里列出来的公司，句子说的就是这三家"),
+    ("medradar/report.py", "_svg_track_bars"):
+        ("ok", "len(rows) 只决定图高；Round 93 起图内注明「图中前 12 个（共 N 个）」"),
+    ("medradar/report.py", "_svg_family_bars"):
+        ("ok", "同上"),
+}
+
+
 def _slice_caps(fn: ast.FunctionDef) -> dict[str, tuple[int, str]]:
     caps: dict[str, tuple[int, str]] = {}
     for node in ast.walk(fn):
@@ -134,11 +164,20 @@ def audit(paths: tuple[str, ...] | None = None) -> dict[str, Any]:
             names = {name for _line, name in _len_uses(fn)}
             hit = sorted(set(caps) & names)
             if hit:
-                unreviewed.append({"module": module, "function": fn.name, "variables": hit})
+                verdict, reason = TRIAGE.get((module, fn.name), ("untriaged", ""))
+                unreviewed.append({"module": module, "function": fn.name, "variables": hit,
+                                   "verdict": verdict, "reason": reason})
 
-    return {"verdict": "findings" if findings else "ok", "reason": "",
-            "findings": findings, "functions": scanned, "candidates": candidates,
-            "judged": list(TARGETS), "unreviewed": unreviewed}
+    # Round 94: a shape that nobody has judged is a finding, not a footnote. The soft list was the audit's own answer to
+    # "listed but not judged"; making it a gate means a new one cannot join the list quietly.
+    untriaged = [item for item in unreviewed if item.get("verdict") == "untriaged"]
+    return {"verdict": "findings" if (findings or untriaged) else "ok", "reason": "",
+            "findings": findings + [
+                {"module": item["module"], "function": item["function"], "line": 0, "variable": ",".join(item["variables"]),
+                 "slice": "", "detail": f"{item['module']} {item['function']}() 有切片计数但没有人判过它"}
+                for item in untriaged],
+            "functions": scanned, "candidates": candidates,
+            "judged": list(TARGETS), "unreviewed": unreviewed, "untriaged": len(untriaged)}
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -156,9 +195,12 @@ def main(argv: list[str] | None = None) -> int:
         # Say what was judged and what was only listed - otherwise "no findings" reads as "the whole repository is clean".
         judged = "、".join(report.get("judged") or [])
         pending = report.get("unreviewed") or []
-        print(f"  判定范围：{judged}；另有 {len(pending)} 处在其它模块里（只列出、不判定）")
-        for item in pending[:8]:
-            print(f"    [待审] {item['module']} {item['function']}(): {', '.join(item['variables'])}")
+        triaged = [item for item in pending if item.get("verdict") != "untriaged"]
+        print(f"  判定范围：{judged}；另有 {len(pending)} 处在其它模块里，其中 {len(triaged)} 处已判定")
+        for item in pending:
+            mark = "待审" if item.get("verdict") == "untriaged" else "已判"
+            print(f"    [{mark}] {item['module']} {item['function']}(): {', '.join(item['variables'])}"
+                  + (f" —— {item['reason'][:60]}" if item.get("reason") else ""))
         for item in report["findings"]:
             print(f"    [{item['function']}] 第 {item['line']} 行：{item['detail']}")
         if report["verdict"] == "ok":

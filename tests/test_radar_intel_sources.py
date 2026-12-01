@@ -11712,9 +11712,28 @@ def test_no_count_describes_a_slice_while_claiming_the_population():
     assert not report["findings"], [f"{i['function']}:{i['line']} {i['detail']}" for i in report["findings"]]
     # Round 90 audit: the tool judges one module and must say so, or "no findings" reads as "the repository is clean".
     assert report["judged"] == ["medradar/radar/pages.py"]
-    assert report["unreviewed"], "其它模块里的同类形状必须被列出（只列不判）"
+    assert report["unreviewed"], "其它模块里的同类形状必须被列出"
     for item in report["unreviewed"]:
         assert item["module"] != "medradar/radar/pages.py"
+    # Round 94: every listed shape carries a written verdict, and an unjudged one is a finding rather than a footnote.
+    assert report["untriaged"] == 0, [i for i in report["unreviewed"] if i.get("verdict") == "untriaged"]
+    for item in report["unreviewed"]:
+        assert item["verdict"] in ("ok", "ok-internal"), item
+        assert item["reason"], item        # a verdict without a reason is a shrug
+
+    # A shape nobody triaged must fail the run: prove it with the tool's own table.
+    from tools import truncation_audit as ta
+
+    saved = dict(ta.TRIAGE)
+    try:
+        ta.TRIAGE.clear()
+        report2 = ta.audit()
+        assert report2["verdict"] == "findings", report2["verdict"]
+        assert report2["untriaged"] > 0
+        assert any("没有人判过" in item["detail"] for item in report2["findings"])
+    finally:
+        ta.TRIAGE.clear()
+        ta.TRIAGE.update(saved)
 
     # A planted case must be caught: sliced, counted, no total anywhere in the function.
     root = _Path(__file__).resolve().parents[1]
