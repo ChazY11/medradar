@@ -67,8 +67,35 @@ def history_path(radar_dir: str | None = None) -> Path:
 def record(rows: list[dict[str, Any]], radar_dir: str | None = None) -> Path:
     path = history_path(radar_dir)
     path.parent.mkdir(parents=True, exist_ok=True)
+    # Round 132: which commit was running when this run passed. Without it, 「last time everything was green」 is a time with no
+    # version attached - and a green run against a different release says nothing about the one deployed now.
+    sha = ""
+    try:
+        import os
+
+        # The stamp lives in the radar root (`--root /srv/medradar/radar`), while this file is four levels deeper inside
+        # `releases/<tag>/tools/`. The first version looked only at the release directory and recorded an empty stamp on every
+        # run, so the page could never compare a green run with the deployed commit.
+        candidates = []
+        env_root = os.environ.get("MEDRADAR_ROOT")
+        if env_root:
+            candidates.append(Path(env_root) / "DEPLOYED_SHA")
+        here = Path(__file__).resolve()
+        for parent in list(here.parents)[:6]:
+            candidates.append(parent / "DEPLOYED_SHA")
+        for stamp in candidates:
+            try:
+                if stamp.is_file():
+                    sha = stamp.read_text(encoding="utf-8").strip()[:40]
+                    if sha:
+                        break
+            except OSError:
+                continue
+    except Exception:  # noqa: BLE001 - a run that cannot read the stamp still records
+        sha = ""
     entry = {
         "at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "sha": sha,
         "total": len(rows),
         "failed": sum(1 for row in rows if row.get("status") == "fail"),
         "unknown": sum(1 for row in rows if row.get("status") == "unknown"),

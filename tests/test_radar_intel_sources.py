@@ -13841,6 +13841,46 @@ def test_the_address_history_is_a_record_not_an_assertion():
     assert _address_history_block([]) == ""
 
 
+def test_the_last_green_run_carries_the_commit_it_was_green_against(tmp_path):
+    """Round 132. 「Is it passing now」 and 「when was it last passing, and against which release」 are different questions. A green run
+    from another commit says nothing about the one deployed, so the two halves travel together - and when they differ the block
+    says so instead of implying coverage it does not have."""
+    import json
+    import re
+    from pathlib import Path as _P
+
+    from medradar.radar.pages import _last_green_block
+    from tools import selfcheck_history
+
+    radar = tmp_path / "radar"
+    radar.mkdir()
+    path = radar / "selfcheck_history.jsonl"
+    ok_run = {"at": "2026-12-01T10:00:00Z", "sha": "abc1234def", "total": 28, "failed": 0, "unknown": 3, "rows": []}
+    bad_run = {"at": "2026-12-01T11:00:00Z", "sha": "zzz9999", "total": 28, "failed": 1, "unknown": 0, "rows": []}
+    path.write_text(json.dumps(ok_run) + "\n" + json.dumps(bad_run) + "\n", encoding="utf-8")
+
+    text = " ".join(re.sub(r"<[^>]+>", " ", _last_green_block(str(radar))).split())
+    # The most recent *green* run, not the most recent run.
+    assert "2026-12-01 10:00" in text and "abc1234" in text
+    assert "28 项检查" in text and "3 项说不了" in text
+    # The later failing run is not quoted as the green one.
+    assert "zzz9999" not in text
+
+    # A run with no stamp cannot be matched to a release, and the block says that rather than guessing.
+    path.write_text(json.dumps({**ok_run, "sha": ""}) + "\n", encoding="utf-8")
+    unstamped = " ".join(re.sub(r"<[^>]+>", " ", _last_green_block(str(radar))).split())
+    assert "没有版本戳记" in unstamped
+
+    # No history at all: silence.
+    assert _last_green_block(str(tmp_path / "absent")) == ""
+
+    # The record now writes the stamp, so the comparison is possible at all.
+    rows = [{"name": "x", "status": "pass", "code": 0, "detail": "", "seconds": 0.1}]
+    written = selfcheck_history.record(rows, str(tmp_path / "rec"))
+    entry = json.loads(written.read_text(encoding="utf-8").splitlines()[-1])
+    assert "sha" in entry, entry
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 

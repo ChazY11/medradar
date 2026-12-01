@@ -1661,6 +1661,7 @@ def ops_page(*, data: Mapping[str, Any], build: Mapping[str, Any] | None = None,
 {_entry_block(radar_dir=radar_dir)}
 {_patent_nights_block(patent_nights)}
 {_claims_block()}
+{_last_green_block(radar_dir)}
 {_selfcheck_map_block()}
 {_selfcheck_history_block(radar_dir)}
 {_precomputed_block(precomputed or [])}
@@ -4230,6 +4231,70 @@ def _retry_schedule(rows: Sequence[Mapping[str, Any]], abstracts: Mapping[str, A
             "recheck_candidates": marked, "will_recheck": min(RECHECK_ABSENT, marked),
             "waiting_for_age_gate": fresh, "limit": RETRY_LIMIT,
             "recheck": RECHECK_ABSENT, "age_days": ABSENT_AGE_DAYS}
+
+
+def _last_green_block(radar_dir: Any = None) -> str:
+    """When the checks last ran with zero failures, and which commit that was.
+
+    Round 132. `/ops` listed the checks and their state, which answers "is it passing now". It never said when it *last* was, or
+    against which release - and a green run from another commit says nothing about the one deployed. Both halves travel together,
+    and when they differ the block says so.
+    """
+    try:
+        import sys as _sys
+        from pathlib import Path as _P
+
+        root = _P(__file__).resolve().parents[2]
+        if str(root) not in _sys.path:
+            _sys.path.insert(0, str(root))
+        from tools.selfcheck_history import history_path, summary as history_summary
+
+        path = history_path(str(radar_dir) if radar_dir not in (None, "", ".") else None)
+        if not path.is_file():
+            return ""
+        import json as _json
+
+        entries = []
+        for line in path.read_text(encoding="utf-8", errors="replace").splitlines():
+            line = line.strip()
+            if not line:
+                continue
+            try:
+                row = _json.loads(line)
+            except ValueError:
+                continue
+            if isinstance(row, dict):
+                entries.append(row)
+        if not entries:
+            return ""
+        greens = [row for row in entries if int(row.get("failed") or 0) == 0]
+        if not greens:
+            return ""
+        last = greens[-1]
+        when = str(last.get("at") or "")[:16].replace("T", " ")
+        sha = str(last.get("sha") or "").strip()
+        total = int(last.get("total") or 0)
+        unknown = int(last.get("unknown") or 0)
+        # The deployed commit, for comparison. A missing stamp is not an error here; it just cannot be compared.
+        current = ""
+        try:
+            stamp = _P(root) / "DEPLOYED_SHA"
+            if stamp.is_file():
+                current = stamp.read_text(encoding="utf-8").strip()[:40]
+        except OSError:
+            current = ""
+        parts = [f'最近一次 <b>0 失败</b>：{esc(when)}（{n(total)} 项检查，{n(unknown)} 项说不了）']
+        if sha:
+            parts.append(f'当时部署的是 <code>{esc(sha[:7])}</code>')
+            if current and sha and not sha.startswith(current[:7]) and not current.startswith(sha[:7]):
+                parts.append(f'<b class="warn">现在跑的是 {esc(current[:7])}——这次全绿不覆盖当前版本</b>')
+            else:
+                parts.append('就是当前这一版')
+        else:
+            parts.append('那条记录没有版本戳记，所以对不上现在跑的是哪一版')
+        return f'<p class="small muted">{"；".join(parts)}。</p>'
+    except Exception:  # noqa: BLE001 - the page renders without it
+        return ""
 
 
 def _selfcheck_map_block() -> str:
