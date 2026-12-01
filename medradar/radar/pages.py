@@ -4079,6 +4079,28 @@ def _patent_nights_block(nights: Sequence[Mapping[str, Any]] | None = None) -> s
     rows = list(nights or [])
     if not rows:
         return ""
+    # Round 143: what the night is *supposed* to spend, next to what it did. Until round 141 nothing recorded the spend at all, so a
+    # 「净增 0」 night was equally consistent with "the window was shut" and "we never knocked". This paragraph makes the plan explicit
+    # and, when no night has a budget yet, says so instead of printing an empty comparison.
+    recorded = [item for item in rows if item.get("requests")]
+    plan = (f'计划：每晚 {n(NIGHTLY_COMPANIES)} 家 × {n(NIGHTLY_PAGES)} 页，请求上限 {n(NIGHTLY_MAX_REQUESTS)} 次'
+            '（`deploy/preprint_nightly.sh` 的实参）')
+    if not recorded:
+        plan += ('。<b>但还没有一夜把它实际花了多少记下来</b>——第 141 轮起才会写；'
+                 '在那之前的「净增 0」既可能是窗口关着，也可能是根本没去敲。')
+    else:
+        last = recorded[-1]
+        spent = int(last.get("requests") or 0)
+        blocked = int(last.get("blocked") or 0)
+        net = int(last.get("net") or 0)
+        if blocked >= spent and spent:
+            verdict = f'<b>最近一夜 {spent} 次请求全部被挡</b>——窗口关着，不是抓得浅'
+        elif net > 0:
+            verdict = f'最近一夜 {spent} 次请求、被挡 {blocked} 次、净增 <b>{n(net)}</b> 条'
+        else:
+            verdict = f'最近一夜 {spent} 次请求、被挡 {blocked} 次、净增 0——窗口开着，但这一夜没带回新东西'
+        share = int(round(spent * 100 / max(1, NIGHTLY_MAX_REQUESTS)))
+        plan += f'。{verdict}——用掉上限的 {share}%'
     cells = []
     for item in rows[-10:]:
         requests = item.get("requests")
@@ -4100,6 +4122,7 @@ def _patent_nights_block(nights: Sequence[Mapping[str, Any]] | None = None) -> s
                      f'<td class="num">{spent}</td><td class="num">{blocked}</td>'
                      f'<td class="num">{n(net)}</td><td class="small">{mark}</td></tr>')
     return ('<h2 id="patent-nights">专利抓取：按晚</h2>'
+            f'<p class="small">{plan}</p>'
             '<p class="muted small">每一次夜间运行的请求数、被源挡掉多少、净增多少。'
             '<b>没有记请求数的夜晚显示 —</b>——那时还没有预算，不等于那里消耗了 0 次。</p>'
             '<div class="card"><table><thead><tr><th>开始</th><th>请求</th><th>被挡</th><th>净增</th><th>判定</th></tr></thead>'

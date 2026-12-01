@@ -14271,6 +14271,39 @@ def test_the_per_company_line_says_whose_applicant_it_counted():
     assert "hit.assignee" in writer and "google-query:" in writer
 
 
+def test_the_night_says_what_it_planned_against_what_it_spent():
+    """Round 143. Until round 141 no night recorded its spend, so 「净增 0」 was equally consistent with "the window was shut" and "we
+    never knocked". The plan is now printed next to the record, and the no-record case says so instead of showing an empty comparison."""
+    import re
+
+    from medradar.radar.pages import (NIGHTLY_COMPANIES, NIGHTLY_MAX_REQUESTS, NIGHTLY_PAGES,
+                                      _patent_nights_block)
+
+    def text_of(rows):
+        return " ".join(re.sub(r"<[^>]+>", " ", _patent_nights_block(rows)).split())
+
+    # No night has a budget: the plan is stated, and the absence is named rather than implied.
+    empty = text_of([{"run": "2026-11-30T21:08:00+00:00", "requests": None, "net": 0}])
+    assert f"每晚 {NIGHTLY_COMPANIES} 家 × {NIGHTLY_PAGES} 页" in empty
+    assert f"上限 {NIGHTLY_MAX_REQUESTS} 次" in empty
+    assert "还没有一夜把它实际花了多少记下来" in empty
+    assert "根本没去敲" in empty
+
+    # Every request refused: the page names the shuttered window instead of leaving it to the reader.
+    shut = text_of([{"run": "2026-12-02T04:20:00+00:00", "requests": 26, "blocked": 26, "net": 0}])
+    assert "全部被挡" in shut and "窗口关着，不是抓得浅" in shut
+    assert "用掉上限的 100%" in shut
+
+    # Requests spent and nothing gained: a different fact, and it must read differently.
+    open_but_empty = text_of([{"run": "2026-12-03T04:20:00+00:00", "requests": 26, "blocked": 3, "net": 0}])
+    assert "窗口开着，但这一夜没带回新东西" in open_but_empty
+    assert "全部被挡" not in open_but_empty
+
+    # Something gained: said with numbers.
+    gained = text_of([{"run": "2026-12-04T04:20:00+00:00", "requests": 20, "blocked": 2, "net": 7}])
+    assert "净增" in gained and "7" in gained
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 
