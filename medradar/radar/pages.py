@@ -3894,6 +3894,12 @@ def _selfcheck_history_block(radar_dir: Any = None) -> str:
             f'<th>最近一次失败</th><th>它当时怎么说</th></tr></thead><tbody>{rows}</tbody></table></div>')
 
 
+#: What the nightly patent step actually passes. Asserted against `deploy/preprint_nightly.sh` by a test: a page that promises
+#: "the next three companies" while the script asks for a different number is worse than a page that says nothing.
+NIGHTLY_COMPANIES = 3
+NIGHTLY_PAGES = 8
+NIGHTLY_MAX_REQUESTS = 26
+
 #: freshness table name -> the Chinese label the consistency checker uses.
 _TABLE_LABELS: dict[str, str] = {
     "maude_code_scope": "产品码口径（表）",
@@ -3982,8 +3988,19 @@ def _patent_pending(reference: Any, *, limit: int = 50) -> dict[str, Any]:
         rows.append({"name": name, "state": state})
         if len(rows) >= limit:
             break
-    pending = [row for row in rows if row["state"] == "待抓"]
-    return {"available": True, "rows": rows, "pending": len(pending), "reason": ""}
+    # Round 112: the list said what is left, not what happens next. The nightly takes the first N pending companies in this
+    # same order, so those are the slots - and marking them turns 「413 晚」 into "these three tonight".
+    slots = 0
+    for row in rows:
+        if row["state"] != "待抓":
+            continue
+        if slots < NIGHTLY_COMPANIES:
+            row["state"] = f"下一夜（第 {slots + 1} 家）"
+            slots += 1
+    pending = [row for row in rows if row["state"].startswith("待抓")]
+    return {"available": True, "rows": rows, "pending": len(pending), "slots": slots,
+            "companies": NIGHTLY_COMPANIES, "requests": NIGHTLY_MAX_REQUESTS, "pages": NIGHTLY_PAGES,
+            "reason": ""}
 
 
 def _patent_pending_block(state: Mapping[str, Any] | None) -> str:
@@ -4003,7 +4020,13 @@ def _patent_pending_block(state: Mapping[str, Any] | None) -> str:
             f'<p class="muted small">按「批文数」而不是器械数排序：器械数会奖励分销商——Cardinal Health 有 383,755 台器械、'
             f'却只有 1 份批文。下表最多 {n(len(rows))} 家，其中 <b>{n(int(data.get("pending") or 0))}</b> 家是待抓。'
             '「已覆盖」是已经有申请人记录，「冷却中」是源最近拒绝过、还没到重试时间。</p>'
-            f'<div class="card"><table><thead><tr><th>公司</th><th>状态</th></tr></thead><tbody>{cells}</tbody></table></div>')
+            # Round 112: the arithmetic becomes an action. The nightly takes the first blocked-free names in exactly this
+            # order, so 「下一夜」 in the table and the batch's argument list describe one decision, not two.
+            + (f'<p class="small">下一夜会抓其中 <b>{n(int(data.get("slots") or 0))}</b> 家'
+               f'（脚本参数：{n(int(data.get("companies") or 0))} 家 × {n(int(data.get("pages") or 0))} 页，'
+               f'请求上限 {n(int(data.get("requests") or 0))} 次）。「冷却中」的会被跳过——源最近拒绝过它，'
+               '换一家比再问一次划算。</p>' if data.get("slots") else "")
+            + f'<div class="card"><table><thead><tr><th>公司</th><th>状态</th></tr></thead><tbody>{cells}</tbody></table></div>')
 
 
 #: What the nightly abstract step actually passes. Kept here so the page can say how many records are queued, and asserted

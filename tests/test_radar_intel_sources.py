@@ -12951,6 +12951,41 @@ def test_the_retry_promise_is_a_schedule_with_the_nightlies_own_numbers():
     assert f"--absent-age-days {ABSENT_AGE_DAYS}" in script
 
 
+def test_the_queue_names_the_companies_the_next_night_will_actually_fetch():
+    """Round 112, clause (1). Round 110 turned the gap into a queue. A queue with no slots still leaves the reader to guess when
+    "these 827" become "these three tonight" - and the batch takes the first names in exactly this order."""
+    import re
+    from pathlib import Path as _P
+
+    from medradar.radar.pages import (NIGHTLY_COMPANIES, NIGHTLY_MAX_REQUESTS, NIGHTLY_PAGES,
+                                      _patent_pending_block)
+
+    state = {"available": True, "pending": 5, "slots": NIGHTLY_COMPANIES,
+             "companies": NIGHTLY_COMPANIES, "pages": NIGHTLY_PAGES, "requests": NIGHTLY_MAX_REQUESTS,
+             "reason": "",
+             "rows": [{"name": "A", "state": "下一夜（第 1 家）"},
+                      {"name": "B", "state": "下一夜（第 2 家）"},
+                      {"name": "C", "state": "下一夜（第 3 家）"},
+                      {"name": "D", "state": "待抓"},
+                      {"name": "E", "state": "冷却中（源最近拒绝过）"}]}
+    text = " ".join(re.sub(r"<[^>]+>", " ", _patent_pending_block(state)).split())
+    assert "下一夜会抓其中" in text
+    assert "下一夜（第 1 家）" in text
+    # The parameters travel with the sentence, so the reader can check the arithmetic rather than trust it.
+    assert "8 页" in text and "26" in text
+    assert "冷却中" in text and "跳过" in text
+
+    # No slots (everything covered or cooling): no promise is made.
+    covered = dict(state, slots=0, rows=[{"name": "A", "state": "已覆盖"}])
+    assert "下一夜会抓其中" not in " ".join(re.sub(r"<[^>]+>", " ", _patent_pending_block(covered)).split())
+
+    # The constants are the nightly script's own, so a changed batch size cannot leave a stale promise on the page.
+    script = (_P(__file__).resolve().parents[1] / "deploy" / "preprint_nightly.sh").read_text(encoding="utf-8")
+    assert f"--top-companies {NIGHTLY_COMPANIES}" in script
+    assert f"--pages {NIGHTLY_PAGES}" in script
+    assert f"--max-requests {NIGHTLY_MAX_REQUESTS}" in script
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 
