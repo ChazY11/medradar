@@ -13943,6 +13943,58 @@ def test_the_rule_sheet_names_two_families_and_admits_its_own_limit():
     assert any(claim.id == "checklist-two-families" and not claim.covered_by for claim in CLAIMS)
 
 
+def test_the_rule_review_cannot_survive_a_false_claim_about_the_code(tmp_path):
+    """Round 135. Judging 「按结构选还是按文本选」 automatically would be a text heuristic judging text heuristics - rule A's mistake one
+    level up. So the judgement is hand-written and only its **facts** are verified: that the evidence it cites exists, and that no
+    check is left unreviewed."""
+    from pathlib import Path as _P
+
+    from medradar.radar.checklist_review import REVIEWS, by_check
+    from tools import checklist_audit
+    from tools.selfcheck import CHECKS
+
+    root = _P(__file__).resolve().parents[1]
+    report = checklist_audit.audit(root)
+    assert report["verdict"] == "ok", report["findings"]
+    # Every check reviewed exactly once, and nothing invented.
+    names = {str(case[0]) for case in CHECKS}
+    assert set(by_check()) == names, set(by_check()) ^ names
+    assert len(REVIEWS) == len(names)
+
+    # Exactly one textual selection, and it is declared rather than hidden.
+    textual = [item for item in REVIEWS if item.selects == "文本"]
+    assert len(textual) == 1 and textual[0].check == "entry plan"
+    assert textual[0].note
+
+    # A review citing evidence that is not in the tool is a finding - this is the part that cannot rot silently.
+    class FakeReview:
+        check = "deploy stamp"
+        selects = "结构"
+        unit = "有"
+        evidence = "this string is not in deploy_stamp.py"
+        note = ""
+
+    import medradar.radar.checklist_review as module
+
+    original = module.REVIEWS
+    try:
+        module.REVIEWS = tuple([FakeReview()] + [item for item in original if item.check != "deploy stamp"])
+        broken = checklist_audit.audit(root)
+    finally:
+        module.REVIEWS = original
+    assert broken["verdict"] == "findings"
+    assert any("deploy stamp" == item["check"] for item in broken["findings"]), broken["findings"]
+
+    # And a check left unreviewed is a gap, not a pass.
+    try:
+        module.REVIEWS = tuple(item for item in original if item.check != "gap audit")
+        gap = checklist_audit.audit(root)
+    finally:
+        module.REVIEWS = original
+    assert gap["verdict"] == "findings"
+    assert any("没有被评审" in item["why"] for item in gap["findings"]), gap["findings"]
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 

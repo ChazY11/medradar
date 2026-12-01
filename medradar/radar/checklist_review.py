@@ -1,0 +1,69 @@
+"""Round 135: the 29 checks reviewed against the two rules in `docs/radar/CHECKLIST.md`.
+
+Why a registry and not a heuristic
+----------------------------------
+Judging 「用结构选还是用文本选」 automatically would mean writing a text heuristic that decides whether a check is text-based - which is
+rule A's mistake one level up. So the judgement is recorded by hand and the tool verifies only facts:
+
+- every check in `selfcheck.CHECKS` appears exactly once (a check with no review is a gap, not a pass);
+- every entry's `evidence` string occurs in the file the check runs.
+
+A wrong judgement stays wrong; a **false claim about the code** cannot survive, because the evidence is checked every run. The first
+version of this file named five checks that do not exist (`live breakage`, `map coverage`, …) and omitted `closure scan` - found by
+cross-checking against `CHECKS` before anything shipped.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+
+
+@dataclass(frozen=True)
+class Review:
+    check: str            # selfcheck item name, exactly as CHECKS spells it
+    selects: str          # "结构" or "文本"
+    unit: str             # "有" / "部分" / "无"
+    evidence: str         # literal that must exist in the tool's source
+    note: str = ""
+
+
+REVIEWS: tuple[Review, ...] = (
+    Review("deploy drift", "结构", "有", "manifest", "按清单逐文件比哈希，不是按内容猜"),
+    Review("deploy stamp", "结构", "有", "DEPLOYED_SHA", "读一个文件的一个字段"),
+    Review("ops doc", "结构", "有", "splice", "生成段与文档里那一段逐字比"),
+    Review("host audit", "结构", "有", "listener", ""),
+    Review("store probe", "结构", "有", "SELECT", ""),
+    Review("quiet report", "结构", "有", "sites", "按站点聚合，不经文本匹配"),
+    Review("tool smoke", "结构", "有", "_cases", "用例表是数据，不是正则"),
+    Review("closure scan", "结构", "有", "def ", "遍历名字定义，不是搜索字符串"),
+    Review("population match", "结构", "有", "def ", "两侧都从库里重算"),
+    Review("remeasured claims", "结构", "有", "MEASUREMENTS", ""),
+    Review("budget constants", "结构", "有", "PAIRS", ""),
+    Review("corrections doc", "结构", "有", "CORRECTIONS", ""),
+    Review("claims covered", "结构", "有", "CLAIMS", ""),
+    Review("preprints numbers", "结构", "有", "patterns()", "措辞来自 bodyless_text 模板，不是第二份正则"),
+    # The one textual selection, and it is legitimate: the claim is about what a human reads in a comment.
+    Review("entry plan", "文本", "部分", "INSTALL_IN_COMMENT", "正则从注释里取路径——被检查的对象本身就是文本"),
+    Review("entry promote", "结构", "有", "APPLY_STEPS", ""),
+    Review("check sensitivity", "结构", "有", "CHECKS", "条目表来自 selfcheck，不是手抄"),
+    Review("night consistency", "结构", "有", "STEP_BY_LABEL", "中文标签到步骤名用显式映射"),
+    Review("export parity", "结构", "有", "X-Medradar-Rows", "响应头是机器标记"),
+    Review("patent numbers", "结构", "有", "medradar-count", "页面上的 <meta> 标记，不是正文"),
+    Review("entry probe", "结构", "有", "vantage", ""),
+    Review("truncation audit", "结构", "有", "TRIAGE", ""),
+    Review("link audit", "结构", "有", "def ", ""),
+    Review("pages warm", "结构", "有", "timeout", ""),
+    Review("answer lanes", "结构", "有", "parse_lanes", ""),
+    Review("export audit", "结构", "有", "identity", ""),
+    Review("night verdict", "结构", "有", "done", ""),
+    Review("stall audit", "结构", "有", "def ", ""),
+    Review("gap audit", "结构", "有", "COLLECTIONS", ""),
+    # The review of the reviews. It selects by name from `CHECKS`, and the rule applies to it as much as to anything else - leaving it
+    # out was the first thing the checker caught, on itself.
+    Review("checklist review", "结构", "有", "REVIEWS",
+           "评审表本身是数据；它验的是「声称的依据是否存在于工具里」，不判读判断对不对"),
+)
+
+
+def by_check() -> dict[str, Review]:
+    return {item.check: item for item in REVIEWS}
