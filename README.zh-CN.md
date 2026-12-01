@@ -18,7 +18,8 @@
   <a href="#research">研究</a> &nbsp;·&nbsp;
   <a href="#start">快速开始</a> &nbsp;·&nbsp;
   <a href="docs/INDEX.md">文档</a> &nbsp;·&nbsp;
-  <a href="README.md">English</a>
+  <a href="README.md">English</a> &nbsp;·&nbsp;
+  <a href="README.tr.md">Türkçe</a>
 </p>
 
 ## 产品工作台（PRODUCT-001）
