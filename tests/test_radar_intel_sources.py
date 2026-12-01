@@ -15071,6 +15071,43 @@ def test_the_probe_takes_a_bigger_slice_after_an_open_window(tmp_path):
     assert state["opened"] == 1
 
 
+def test_group_attribution_states_its_own_coverage(tmp_path):
+    """Round 164, clause (6). Two assignee names can belong to one group (MEDOS / MEDOS INTERNATIONAL S RL; TYCO HEALTHCARE / COVIDIEN),
+    and adding them silently would invent a bigger holder than the documents show. The map is hand-written, so its coverage is printed
+    next to its result - and so are its keys that the store does not hold."""
+    import sqlite3
+
+    from tools.group_attribution import GROUPS, report
+
+    db = tmp_path / "tiny.db"
+    conn = sqlite3.connect(db)
+    conn.execute("CREATE TABLE bulk_patent_assignee (organization_norm TEXT, assignee_type TEXT)")
+    conn.executemany("INSERT INTO bulk_patent_assignee VALUES (?,?)", [
+        ("COVIDIEN", "applicant"), ("COVIDIEN", "applicant"),
+        ("MEDOS", "applicant"), ("MEDOS INTERNATIONAL S RL", "applicant"),
+        ("DEPUY SYNTHES PRODUCTS", "applicant"),
+        ("SOME UNLISTED COMPANY", "applicant"),
+        ("BIOMET ORTHOPEDICS", "query_matched"),   # must not be counted as an applicant record
+    ])
+    conn.commit()
+    conn.close()
+
+    data = report(str(db))
+    # Five distinct non-query organisations (COVIDIEN, MEDOS, MEDOS INTERNATIONAL S RL, DEPUY SYNTHES PRODUCTS, and an unlisted one);
+    # six rows because Covidien appears twice. My first draft of this assertion said four and five - I counted the list, not the data.
+    assert data["total_orgs"] == 5, data
+    assert data["total_rows"] == 6
+    assert data["mapped_orgs"] == 4
+    assert data["by_group"]["Medtronic"] == 4     # Covidien ×2 + Medos ×1 + Medos International ×1
+    assert data["by_group"]["Johnson & Johnson"] == 1
+    # A key naming an entity this store does not hold is reported, not hidden: measured on the box, four of fifteen keys were unused.
+    assert "ZIMMER BIOMET SPINE" in data["unused_keys"]
+    assert len(data["unused_keys"]) == len(GROUPS) - 4
+    assert data["unmapped_top"] == ["SOME UNLISTED COMPANY"]
+    # Coverage is a share of the whole population, and a small one.
+    assert data["coverage_share"] == 80            # 4 of 5 here; on the box it is 6%
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 

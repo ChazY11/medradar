@@ -1816,6 +1816,7 @@ def ops_page(*, data: Mapping[str, Any], build: Mapping[str, Any] | None = None,
 {_patent_nights_block(patent_nights)}
 {_patent_weeks_block(patent_weeks)}
 {_patent_window_block(radar_dir)}
+{_patent_group_block()}
 {_claims_block()}
 {_health_summary_block(patent_nights, patent_weeks)}
 {_last_green_block(radar_dir)}
@@ -4608,6 +4609,38 @@ def _patent_window_block(radar_dir: Any = None) -> str:
              if state.get("seize") else "") +
             '<p class="muted small">探测是廉价且自限的：1 家公司、3 页、最多 6 次请求，第一次被拒就停。'
             '门关着时一次探测只花一两秒。每次探测都记账，开与不开都记——这样「门多久开一次」是量出来的，不是猜的。</p>')
+
+
+def _patent_group_block(lane: Mapping[str, Any] | None = None) -> str:
+    """How the assignee count folds into corporate groups - and how little of it the hand-written map covers.
+
+    Round 164, clause (6)'s 「集团级匹配标注」. Two assignee names can belong to one group (MEDOS and MEDOS INTERNATIONAL S RL; TYCO
+    HEALTHCARE and COVIDIEN under Medtronic), and adding them together silently would invent a bigger holder than the documents show. The
+    map is small and hand-checked, so its coverage is printed next to its result - 「我们合成 7 个集团」 means nothing without 「表只覆盖
+    11 / 181 家」.
+    """
+    try:
+        from tools.group_attribution import report as _group_report
+
+        data = _group_report()
+    except Exception:  # noqa: BLE001 - the block renders without it
+        return ""
+    rows = []
+    for group, count in list(data["by_group"].items())[:6]:
+        members = "、".join(data["members"][group])
+        rows.append(f'<tr><td>{esc(group)}</td><td class="num">{n(count)}</td>'
+                    f'<td class="small muted">{esc(members)}</td></tr>')
+    if not rows:
+        return ""
+    unused = data.get("unused_keys") or []
+    return ('<h3 id="patent-groups">集团归属：人工表覆盖了多少</h3>'
+            f'<p class="small">受让人 {n(int(data["total_orgs"]))} 家里，<b>只有 {n(int(data["mapped_orgs"]))} 家'
+            f'（{n(int(data["coverage_share"]))}%）进了这张人工表</b>，合成 {n(int(data["groups"]))} 个集团；'
+            '表外的一律按独立实体计，不做推断——把子公司的专利算到母公司头上，和把检索命中算成申请人记录是同一种错。</p>'
+            '<div class="card"><table><thead><tr><th>集团</th><th>申请人记录</th><th>表里的实体</th></tr></thead>'
+            f'<tbody>{"".join(rows)}</tbody></table></div>'
+            + (f'<p class="small muted">表里还有 {n(len(unused))} 个键在库中不存在（这些实体本部署从未抓到）：'
+               f'{esc("、".join(unused))}——表比数据多，也是要写出来的。</p>' if unused else ""))
 
 
 def _patent_stop_rule(streak: int, since: str = "", gaps: int = 0, door: Mapping[str, Any] | None = None) -> str:
