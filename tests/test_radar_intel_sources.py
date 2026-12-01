@@ -14382,13 +14382,15 @@ def test_the_three_clauses_are_one_panel_with_what_is_missing():
     assert ("还没有带预算的夜晚" in text) or ("当前速率是 0" in text) or ("要 " in text)
 
     # Every cell points at its evidence.
-    assert 'href="#patent-nights"' in _clause_progress(lane, bodyless)
+    # Round 158: that table is rendered on /ops, so the link had to become a cross-page one - a bare `#patent-nights` pointed at
+    # nothing on this page.
+    assert 'href="/ops#patent-nights"' in _clause_progress(lane, bodyless)
     assert 'href="#patent-queue"' in _clause_progress(lane, bodyless)
     assert 'href="#bodyless"' in _clause_progress(lane, bodyless)
 
     # The anchors the panel links to must exist in the page, or the panel is a dead end.
     pages = (_P_import() / "medradar" / "radar" / "pages.py").read_text(encoding="utf-8")
-    for anchor in ("patent-nights", "patent-queue"):
+    for anchor in ("patent-nights", "patent-queue", "bodyless"):
         assert f'id="{anchor}"' in pages, anchor
 
 
@@ -14791,6 +14793,74 @@ def test_a_rehearsal_does_not_satisfy_the_budget_requirement(tmp_path):
     assert mixed["rehearsals"] == 1 and mixed["patent_nights"] == 1
     assert mixed["verdict"] == "findings"
     assert [item["run"] for item in mixed["findings"]] == ["2099-01-01T04:20:00+00:00"]
+
+
+def test_the_stalled_lane_has_a_written_stop_rule():
+    """Round 158. 「连续 9 夜零净增」 is a number; without a rule it is just a mood. Ten nights is roughly two weeks of the timer - long
+    enough that a reopened window would have been caught by one of three attempts a night, short enough that nobody waits out of habit."""
+    import re
+
+    from medradar.radar.coverage import PATENT_STOP_AFTER_NIGHTS
+    from medradar.radar.pages import _patent_stop_rule
+
+    assert PATENT_STOP_AFTER_NIGHTS >= 5, "a threshold under a week would fire on an ordinary bad run"
+
+    def text_of(streak):
+        return " ".join(re.sub(r"<[^>]+>", " ", _patent_stop_rule(streak, "2026-11-27")).split())
+
+    # No streak: the rule is still stated, so the reader knows what would trigger it.
+    idle = text_of(0)
+    assert f"连续 {PATENT_STOP_AFTER_NIGHTS} 夜零净增" in idle
+    assert "现在没有连续为零的夜" in idle
+
+    # Partway: how far, and how far left.
+    partway = text_of(PATENT_STOP_AFTER_NIGHTS - 1)
+    assert f"还差 <b>1</b> 夜" in partway or "还差 1 夜" in partway.replace("<b>", "").replace("</b>", "")
+    assert "暂停" in partway
+
+    # Triggered: it says what to do, and why continuing to schedule is worse than saying nothing.
+    fired = text_of(PATENT_STOP_AFTER_NIGHTS)
+    assert "已触发停止判据" in fired
+    assert "暂停等待可用源" in fired
+    assert "比空着更误导" in fired
+
+    # And the block that shows it uses the same streak the page already computes.
+    pages = (__import__("pathlib").Path(__file__).resolve().parents[1]
+             / "medradar" / "radar" / "pages.py").read_text(encoding="utf-8")
+    assert "_zero_streak([night for night in rows if not night.get(\"dry\")])" in pages
+    assert "_patent_stop_rule(streak, since)" in pages
+
+
+def test_every_anchor_the_clause_panel_links_to_is_rendered_somewhere():
+    """Round 158. The panel linked `#patent-nights` (rendered only on /ops) and `#bodyless` (rendered nowhere). A link to a heading that
+    does not exist is the page equivalent of a number without a source: it looks like evidence and delivers nothing."""
+    import re
+    from pathlib import Path as _P
+
+    from medradar.radar.pages import _clause_progress, _bodyless_summary_block
+
+    panel = _clause_progress({"applicant_rows": 533, "patent_assignees": 179,
+                              "gap": {"need_records": 2467, "need_orgs": 321}},
+                             {"total": 333, "downgraded": 215, "absent": 118, "notices": 9})
+    targets = re.findall(r'href="([^"]+)"', panel)
+    assert targets, "the panel must link to its evidence"
+
+    # Ids rendered on the /sources side.
+    bodyless_html = _bodyless_summary_block()
+    on_sources = set(re.findall(r'id="([^"]+)"', bodyless_html))
+    pages_py = (_P(__file__).resolve().parents[1] / "medradar" / "radar" / "pages.py").read_text(encoding="utf-8")
+    on_sources |= set(re.findall(r'id="([^"]+)"', pages_py))
+
+    for target in targets:
+        if target.startswith("/"):
+            # A cross-page link is fine with or without an anchor; if it names one, that anchor must exist.
+            page, _, anchor = target.partition("#")
+            assert page in {"/ops", "/sources", "/patents", "/preprints"}, target
+            if anchor:
+                assert f'id="{anchor}"' in pages_py, f"{target} 指向的锚点在页面里不存在"
+        else:
+            anchor = target.lstrip("#")
+            assert anchor in on_sources or f'id="{anchor}"' in pages_py, f"{target} 没有对应的 id"
 
 
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):

@@ -115,6 +115,10 @@ def _map_companies(service: Any) -> tuple[int, list[str]]:
 #: The goal's targets for the patent lane, and the per-query cap the fetcher currently uses.
 TARGET_APPLICANT_ROWS = 3000
 TARGET_ASSIGNEES = 500
+#: Round 158: how many consecutive real nights with zero net applicant rows before this lane is declared stalled rather than slow.
+#: Ten is not a magic number - it is roughly two weeks of the timer, long enough that a window reopening would almost certainly have
+#: been caught by one of the three attempts per night, and short enough that nobody keeps waiting for it out of habit.
+PATENT_STOP_AFTER_NIGHTS = 10
 PER_QUERY_CAP = 40
 #: The backoff ladder lives in `patent_status.BACKOFF_SCHEDULE`; there is deliberately no second copy of it here.
 #: What a deeper crawl of one company yields, and what it costs. Measured, not estimated.

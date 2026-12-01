@@ -2952,7 +2952,9 @@ def _clause_progress(lane: Mapping[str, Any], bodyless: Mapping[str, Any]) -> st
             f'<td class="num">{n(have_orgs)} / {n(have_orgs + need_orgs)} 家'
             f'{share(have_orgs, have_orgs + need_orgs)}</td>'
             f'<td class="small">还差 {n(need_records)} 条申请人记录、{n(need_orgs)} 个受让人；'
-            f'<a href="#patent-nights">按晚记录</a> · <a href="#patent-queue">排队</a></td></tr>')
+            # Round 158: the per-night table is rendered on /ops, not here, so a bare `#patent-nights` was a link to nowhere - the
+            # second dead anchor found in this panel (the first was `#bodyless`, which no page had at all).
+            f'<a href="/ops#patent-nights">按晚记录</a> · <a href="#patent-queue">排队</a></td></tr>')
     total = int(bodyless.get("total") or 0)
     downgraded = int(bodyless.get("downgraded") or 0)
     if total:
@@ -3055,7 +3057,8 @@ def _bodyless_summary_block() -> str:
                 rechecked_at = max(rechecked_at, str(marker.get("rechecked_at"))[:10])
     parts = " · ".join(f"{esc(str(k))} {n(int(v))}"
                        for k, v in sorted(by_status.items(), key=lambda kv: -int(kv[1] or 0)))
-    return (f'<div class="card"><h4>知道存在、但拿不到正文：{n(total)} 条</h4>'
+    # Round 158: this block is what `#bodyless` points at, and until now no page carried that id - the clause panel linked to nothing.
+    return (f'<div class="card" id="bodyless"><h4>知道存在、但拿不到正文：{n(total)} 条</h4>'
             f'<p class="small">其中 <b>{n(degraded)} 条已经降级为摘要</b>（作者摘要，页面标为「摘要级」，'
             f'不是全文）；{n(absent)} 条源方本来就没有摘要——查过，不是我们没取到。'
             f'其余保持原状态：{parts or "（没有分类）"}。</p>'
@@ -4483,6 +4486,26 @@ _TABLE_LABELS: dict[str, str] = {
 }
 
 
+def _patent_stop_rule(streak: int, since: str = "") -> str:
+    """State the stop rule and where the lane stands against it.
+
+    Round 158. 「连续 9 夜零净增」 is a number; without a rule it is just a mood. This says the threshold, how far along the run is, and
+    what happens when it is reached - so a stalled lane gets a decision instead of an open-ended wait, and a window that reopens is
+    caught by the same three attempts a night that have been trying all along.
+    """
+    from .coverage import PATENT_STOP_AFTER_NIGHTS as threshold
+
+    if streak <= 0:
+        return f'<p class="small muted">停止判据：连续 {n(threshold)} 夜零净增就不再把它当「慢」，当「停了」。现在没有连续为零的夜。</p>'
+    if streak >= threshold:
+        return (f'<p class="small"><b class="warn">已触发停止判据</b>：连续 {n(streak)} 夜零净增（自 '
+                f'{esc(since)} 起），阈值 {n(threshold)} 夜。这条按公司名抓取的路径应当标为「暂停等待可用源」，'
+                '而不是继续按每晚 3 家排期——排期表上一个不会涨的数，比空着更误导。</p>')
+    left = threshold - streak
+    return (f'<p class="small">停止判据：连续 {n(threshold)} 夜零净增就把这条路径标为「暂停」。现在是 {n(streak)} 夜'
+            f'（自 {esc(since)} 起），还差 <b>{n(left)}</b> 夜——到那时不再按每晚 3 家排期，改为等一个能应答的源。</p>')
+
+
 def _patent_nights_block(nights: Sequence[Mapping[str, Any]] | None = None) -> str:
     """Night by night: how many requests the source took, what they returned, how many it refused.
 
@@ -4515,6 +4538,8 @@ def _patent_nights_block(nights: Sequence[Mapping[str, Any]] | None = None) -> s
             verdict = f'最近一夜 {spent} 次请求、被挡 {blocked} 次、净增 0——窗口开着，但这一夜没带回新东西'
         share = int(round(spent * 100 / max(1, NIGHTLY_MAX_REQUESTS)))
         plan += f'。{verdict}——用掉上限的 {share}%'
+    streak, since = _zero_streak([night for night in rows if not night.get("dry")])
+    rule = _patent_stop_rule(streak, since)
     cells = []
     for item in rows[-10:]:
         requests = item.get("requests")
@@ -4539,6 +4564,7 @@ def _patent_nights_block(nights: Sequence[Mapping[str, Any]] | None = None) -> s
             f'<p class="small">{plan}</p>'
             '<p class="muted small">每一次夜间运行的请求数、被源挡掉多少、净增多少。'
             '<b>没有记请求数的夜晚显示 —</b>——那时还没有预算，不等于那里消耗了 0 次。</p>'
+            + rule +
             '<div class="card"><table><thead><tr><th>开始</th><th>请求</th><th>被挡</th><th>净增</th><th>判定</th></tr></thead>'
             f'<tbody>{"".join(cells)}</tbody></table></div>')
 
