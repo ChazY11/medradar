@@ -139,3 +139,17 @@ sudo python3 tools/access_paths.py --json    # 机器可读（含本机实测段
 **为什么不是「把 gate 整个关掉」**：`MEDRADAR_ALPHA_GATE=0` 会把写作台 API、导出与评审动作一起放出去。这次只摘凭据，白名单与只读规则留在原地——它们是 gate 的另外两项职责，与「谁在问」无关。
 
 要恢复口令：删掉 `/etc/systemd/system/medradar-radar-web.service.d/auth-off.conf` 并 `systemctl daemon-reload && systemctl restart medradar-radar-web`。
+
+### 匿名入口的请求预算（2026-12-02 同日）
+
+关掉口令之后，一个客户端可以循环取每一页；每页都是从 SQLite 现渲染的，2 核机器上这是拒绝服务，不是抓取骚扰。所以加了**按 IP 的滑动窗口**：
+
+| 项 | 值 |
+|---|---|
+| 默认预算 | 每 IP 每分钟 90 次请求（`MEDRADAR_ALPHA_PER_MINUTE` 可调） |
+| 超限响应 | `429` + `Retry-After`（窗口滑过后自动恢复，不是封禁） |
+| 不计入 | loopback（预热、健康探测、测试都是本机的） |
+
+实测：连续 120 次请求 → **85 次 200、35 次 429**（此前已用掉 5 次，合计正好 90）——预算精确生效；窗口过去后恢复正常浏览。
+
+页面本身是服务端渲染、内联样式，**没有任何外部脚本或样式资源**（`/`、`/device`、`/map`、`/sources` 实测各 0 个），所以一次页面访问就是一次请求，90/分钟 对人类浏览绰绰有余。

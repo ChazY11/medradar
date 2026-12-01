@@ -15270,6 +15270,34 @@ def test_credentials_can_be_switched_off_without_switching_the_gate_off():
     assert "the route allowlist and the" in source and "read-only rule still apply" in source
 
 
+def test_the_anonymous_entry_has_a_request_budget_and_loopback_is_exempt():
+    """Round 170. With the credential prompt off by operator instruction, one client can ask for every page in a loop; each page is
+    rendered from SQLite on a 2-core box, so a burst is a denial of service rather than a scraping nuisance."""
+    from medradar.radar.alpha_gate import RequestLimiter
+
+    # Every call passes an explicit `now`: mixing real monotonic stamps with a small literal put the "slid window" assertion in the
+    # future's past, and the first version of this test failed for that reason rather than for a defect.
+    limiter = RequestLimiter(3, window=60, exempt=("127.",))
+    allowed = [limiter.check("203.0.113.9", now=float(t)) for t in (0, 1, 2)]
+    assert allowed == [0.0, 0.0, 0.0]
+    wait = limiter.check("203.0.113.9", now=3.0)
+    assert wait > 0
+    # A different client is unaffected.
+    assert limiter.check("198.51.100.7", now=3.0) == 0.0
+    # Loopback never counts: warm-up, health probes and the tests are local, not "the internet".
+    assert [limiter.check("127.0.0.1", now=float(t)) for t in range(20)] == [0.0] * 20
+    # The window slides: once the oldest hit ages out, the client is free again.
+    assert limiter.check("203.0.113.9", now=100.0) == 0.0
+
+    # The gate wires it only for the anonymous mode, and the allowance is configurable.
+    source = (Path(__file__).resolve().parents[1] / "medradar" / "radar" / "alpha_gate.py").read_text(encoding="utf-8")
+    assert 'os.environ.get("MEDRADAR_ALPHA_PER_MINUTE")' in source
+    anonymous_at = source.index("if not self.auth_required:")
+    limit_at = source.index("wait = self.request_limiter.check(address)")
+    assert anonymous_at < limit_at
+    assert b"retry-after" in source.encode()
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 

@@ -144,6 +144,41 @@ def path_allowed(path: str) -> bool:
     return bool(PUBLIC_ASSET.match(path))
 
 
+class RequestLimiter:
+    """Per-address request budget for the anonymous public entry.
+
+    Round 170. With the credential prompt off by the operator's instruction, one client can ask for every page in a loop; the app renders
+    each page from SQLite and a burst is a denial of service against a 2-core box, not a scraping nuisance. This is a sliding window, not
+    a lockout: exceeding it answers 429 with a Retry-After and the client is free again as soon as the window moves.
+
+    Loopback never counts - the health probes, the warm-up and the tests are all local and are not "the internet".
+    """
+
+    def __init__(self, per_minute: int = 90, *, window: float = 60.0, exempt: tuple[str, ...] = ()) -> None:
+        self.per_minute = max(1, int(per_minute))
+        self.window = float(window)
+        self.exempt = tuple(exempt)
+        self._hits: dict[str, deque[float]] = defaultdict(deque)
+        self._lock = threading.Lock()
+
+    def _exempt(self, address: str) -> bool:
+        return any(address.startswith(prefix) for prefix in self.exempt)
+
+    def check(self, address: str, *, now: float | None = None) -> float:
+        """Return 0 when allowed, or the seconds the caller should wait."""
+        if self._exempt(address):
+            return 0.0
+        stamp = time.monotonic() if now is None else now
+        with self._lock:
+            window = self._hits[address]
+            while window and stamp - window[0] > self.window:
+                window.popleft()
+            if len(window) >= self.per_minute:
+                return max(0.0, self.window - (stamp - window[0]))
+            window.append(stamp)
+            return 0.0
+
+
 class FailureLimiter:
     """Per-address failures inside a window, with a lockout once the budget is spent."""
 
@@ -286,7 +321,7 @@ class AlphaGate:
                  trust_proxy: bool = False, limiter: FailureLimiter | None = None,
                  secure_transport: bool = True, session_secret: bytes | None = None,
                  trust_loopback: bool = False, public_entry: bool = False,
-                 auth_required: bool = True) -> None:
+                 auth_required: bool = True, public_per_minute: int = 90) -> None:
         if not username or not password_hash:
             raise ValueError("the alpha gate requires a username and a password hash")
         self.app = app
@@ -311,6 +346,9 @@ class AlphaGate:
         # credentials**: the route allowlist and the read-only method rule stay, and the gate advertises the open state in a response header
         # so a reader can see it without reading this file.
         self.auth_required = auth_required
+        # Only meaningful while the entry is anonymous; with credentials on, each request already costs a session check.
+        self.request_limiter = RequestLimiter(public_per_minute,
+                                              exempt=("127.", "::1", "[::1]", "localhost"))
 
     async def __call__(self, scope: dict[str, Any], receive: Callable, send: Callable) -> None:
         if scope.get("type") != "http":
@@ -353,6 +391,15 @@ class AlphaGate:
             return
 
         if not self.auth_required:
+            wait = self.request_limiter.check(address)
+            if wait > 0:
+                LOGGER.warning("public entry rate limited address=%s path=%s retry_after=%.0fs",
+                               address, path, wait)
+                await self._plain(
+                    send, 429, b"Too Many Requests\n", scope,
+                    extra_headers=((b"retry-after", str(int(wait) + 1).encode()),),
+                )
+                return
             await self.app(scope, receive, self._secured(send, scope))
             return
 
@@ -473,6 +520,10 @@ def install_alpha_gate(app: Callable) -> Callable:
                 username, trust_proxy, "configured" if secret else "derived")
     public_entry = os.environ.get("MEDRADAR_PUBLIC_ALPHA") == "1"
     auth_off = os.environ.get("MEDRADAR_ALPHA_AUTH", "on").strip().lower() in ("off", "0", "no", "none")
+    try:
+        per_minute = int(os.environ.get("MEDRADAR_ALPHA_PER_MINUTE") or 90)
+    except ValueError:
+        per_minute = 90
     if auth_off:
         LOGGER.warning("public alpha credentials are OFF by operator choice: the route allowlist and the "
                        "read-only rule still apply, but every allowed GET is anonymous")
@@ -482,7 +533,7 @@ def install_alpha_gate(app: Callable) -> Callable:
     return AlphaGate(app, username=username, password_hash=password_hash,
                      trust_proxy=trust_proxy, session_secret=secret,
                      trust_loopback=trust_loopback, public_entry=public_entry,
-                     auth_required=not auth_off)
+                     auth_required=not auth_off, public_per_minute=per_minute)
 
 
 def main(argv: list[str] | None = None) -> int:
