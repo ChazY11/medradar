@@ -964,9 +964,24 @@ def _first_ok_summary(radar_dir: Any = None) -> str:
             return '<p class="small muted">探测在跑，但还没有一次成功记录——地址可能一直没应答。</p>'
         rows.sort()
         median = rows[len(rows) // 2]
+        # Round 151: how many probes it took, and what the wait means next to how long these addresses live - both from this file and
+        # the history, so the reader can judge 392 seconds instead of merely reading it.
+        attempts = failures = 0
+        try:
+            all_rows = [__import__("json").loads(line) for line in log.read_text(encoding="utf-8").splitlines()
+                        if line.strip()]
+        except (OSError, ValueError):
+            all_rows = []
+        last_url = str((all_rows[-1] or {}).get("url") or "") if all_rows else ""
+        for row in all_rows:
+            if isinstance(row, dict) and str(row.get("url") or "") == last_url:
+                attempts += 1
+                if row.get("ok") is False:
+                    failures += 1
+        tried = f'（这一条地址探测了 {n(attempts)} 次才应答，其中 {n(failures)} 次未成功）' if attempts else ""
         return (f'<p class="small"><b>地址启用后首次可用</b>：中位 {median:.0f} 秒'
-                f'（最短 {rows[0]:.0f} 秒，最长 {rows[-1]:.0f} 秒，样本 {n(len(rows))} 个）。'
-                '样本少时这只是那几次的样子，不是保证。</p>')
+                f'（最短 {rows[0]:.0f} 秒，最长 {rows[-1]:.0f} 秒，样本 {n(len(rows))} 个）{tried}。'
+                f'样本少于 10 个时这只是那几次的样子，不是分布。</p>')
     except Exception:  # noqa: BLE001 - the block renders without it
         return ""
 
@@ -1005,6 +1020,20 @@ def _entry_lifetime_block(history: Sequence[Mapping[str, Any]] | None) -> str:
     share = int(round(short * 100 / len(lives)))
     tail = (f'其中 <b>{n(short)} 个（{share}%）活不到 5 分钟</b>——读者遇到的是这个形状，不是中位数。'
             if short else '没有活不到 5 分钟的地址。')
+    # Round 151: the wait is only meaningful against the lifetime. Computed from the same two files, so both move together.
+    from .paper_abstract import default_radar_dir
+
+    try:
+        first_rows = [float(__import__("json").loads(line)["seconds"])
+                      for line in (Path(str(default_radar_dir())) / "entry_first_ok.jsonl")
+                      .read_text(encoding="utf-8").splitlines()
+                      if line.strip() and __import__("json").loads(line).get("seconds") is not None]
+    except Exception:  # noqa: BLE001 - the comparison is optional
+        first_rows = []
+    if first_rows and median:
+        wait = sorted(first_rows)[len(first_rows) // 2] / 60.0
+        tail += (f'<br>把这个和中位寿命放在一起看：等待 {wait:.0f} 分钟 = 寿命的 '
+                 f'<b>{int(round(wait * 100 / median))}%</b>——这段时间里链接是「已知会变、但还没通」。')
     # Round 150: the number round 149 said did not exist now has a producer (`tools/entry_first_ok.py`, run by a timer). It reports its
     # own sample size, because a median over two addresses is not the same claim as one over forty.
     first = _first_ok_summary()

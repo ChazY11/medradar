@@ -14554,7 +14554,9 @@ def test_the_missing_producer_now_exists_and_reports_its_sample(tmp_path):
     text = " ".join(re.sub(r"<[^>]+>", " ", _first_ok_summary(radar)).split())
     assert "地址启用后首次可用" in text
     assert "中位 118 秒" in text and "样本 1 个" in text
-    assert "样本少时这只是那几次的样子" in text
+    # Round 151: the sentence now also states the threshold, and how many probes the address needed.
+    assert "样本少于 10 个时这只是那几次的样子，不是分布" in text
+    assert "探测了 1 次才应答" in text
 
     # With no log the page says the producer exists and there are no samples yet - not that the number is unmeasurable.
     empty = tmp_path / "empty"

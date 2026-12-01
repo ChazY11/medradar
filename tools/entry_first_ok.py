@@ -48,6 +48,23 @@ def _known(log: Path) -> set[str]:
         return set()
 
 
+def _append(log: Path, row: dict) -> None:
+    log.parent.mkdir(parents=True, exist_ok=True)
+    with log.open("a", encoding="utf-8") as handle:
+        handle.write(json.dumps(row, ensure_ascii=False) + "\n")
+
+
+def _prune(log: Path, keep: int = 4000) -> None:
+    """A two-minute timer writes ~720 rows a day; the file is small but not free, and old attempts stop being evidence."""
+    try:
+        lines = log.read_text(encoding="utf-8").splitlines()
+    except OSError:
+        return
+    if len(lines) <= keep:
+        return
+    log.write_text("\n".join(lines[-keep:]) + "\n", encoding="utf-8")
+
+
 def _seconds_between(issued: str, answered: str) -> float:
     from datetime import datetime
 
@@ -81,23 +98,38 @@ def main(argv: list[str] | None = None) -> int:
     token = base64.b64encode(f"{AUTH[0]}:{AUTH[1]}".encode()).decode()
     request = urllib.request.Request(url, headers={"Authorization": f"Basic {token}"})
     started = time.time()
+
+    def _note_failure(reason: str) -> None:
+        """Record the attempt even when it fails.
+
+        Round 151: only successes were written, so 「首次可用 392 秒」 arrived with no way to see whether that was the first probe or the
+        ninth. The failures are what make the wait legible - and they are also the only evidence that the probe was running at all
+        during the six minutes before it answered.
+        """
+        row = {"url": url, "issued_at": issued,
+               "attempt_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+               "ok": False, "reason": reason, "seconds": None}
+        _append(log, row)
+        _prune(log)
+
     try:
         with urllib.request.urlopen(request, timeout=args.timeout) as response:
             if response.status != 200:
+                _note_failure(f"status {response.status}")
                 print(f"  还没有应答成功（{response.status}），下次再试")
                 return 0
     except (urllib.error.URLError, TimeoutError, OSError) as error:
+        _note_failure(type(error).__name__)
         print(f"  还没有应答成功（{type(error).__name__}），下次再试")
         return 0
 
     answered = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
     seconds = _seconds_between(issued, answered)
-    row = {"url": url, "issued_at": issued, "first_ok_at": answered,
+    row = {"url": url, "issued_at": issued, "first_ok_at": answered, "ok": True,
            "seconds": None if seconds != seconds else round(seconds, 1),
            "probe_seconds": round(time.time() - started, 2)}
-    log.parent.mkdir(parents=True, exist_ok=True)
-    with log.open("a", encoding="utf-8") as handle:
-        handle.write(json.dumps(row, ensure_ascii=False) + "\n")
+    _append(log, row)
+    _prune(log)
     print(json.dumps(row, ensure_ascii=False))
     return 0
 
