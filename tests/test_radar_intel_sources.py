@@ -14143,6 +14143,62 @@ def test_the_number_census_is_a_ratchet_not_a_gate(tmp_path):
     assert run() == 0
 
 
+def test_the_audit_report_cannot_quote_numbers_the_database_has_left_behind(tmp_path):
+    """Round 139. An audit that quotes yesterday's numbers as today's is the defect it exists to find, one level up. The report's
+    evidence table is compared with the database and the files on every run."""
+    import json
+    import sqlite3
+    from pathlib import Path as _P
+
+    from tools.audit_evidence import audit
+
+    root = tmp_path
+    db = root / "ref.db"
+    conn = sqlite3.connect(db)
+    conn.executescript(
+        "CREATE TABLE bulk_patent_assignee (patent_id TEXT, assignee_id TEXT, organization TEXT,"
+        " organization_norm TEXT, assignee_type TEXT);")
+    for index in range(4):
+        conn.execute("INSERT INTO bulk_patent_assignee VALUES (?,?,?,?,?)",
+                     (f"A{index}", "a", "X", f"X{index}", "applicant"))
+    for index in range(6):
+        conn.execute("INSERT INTO bulk_patent_assignee VALUES (?,?,?,?,?)",
+                     (f"Q{index}", "q", "X", "X", "query_matched"))
+    conn.commit()
+    conn.close()
+
+    radar = root / "radar"
+    radar.mkdir()
+    (radar / "bodyless.json").write_text(json.dumps({"rows": [
+        {"identifier": "r1"}, {"identifier": "r2"}, {"identifier": "r3"}]}), encoding="utf-8")
+    (radar / "paper_abstracts.json").write_text(json.dumps({
+        "r1": {"identifier": "r1", "abstract": "Background: real."},
+        "r2": {"identifier": "r2", "abstract": "[This retracts the article DOI: 10.1/x]."},
+    }), encoding="utf-8")
+    (radar / "nightly.jsonl").write_text(json.dumps({"step": "patents", "net": 0}) + "\n", encoding="utf-8")
+
+    doc = root / "AUDIT_31.md"
+    doc.write_text(
+        "| 申请人记录 | 4 条 | x |\n| 受让人 | 4 家 | x |\n| 检索命中 | 6 条 | x |\n"
+        "| 「有记录无正文」 | 3 条 | x |\n| 已降级为摘要 | 2 条 | x |\n| 撤稿/撤版声明 | 1 条 | x |\n"
+        "账本 `nightly.jsonl` 1 行，**0 行带 `requests`**。\n", encoding="utf-8")
+    report = audit(str(db), str(radar), doc)
+    assert report["verdict"] == "ok", report["findings"]
+    assert report["measured"]["notices"] == 1
+
+    # A number that moved is a finding naming both values - the report does not get to stay quietly stale.
+    doc.write_text(doc.read_text(encoding="utf-8").replace("| 申请人记录 | 4 条", "| 申请人记录 | 5 条"), encoding="utf-8")
+    moved = audit(str(db), str(radar), doc)
+    assert moved["verdict"] == "findings"
+    assert any(item["label"] == "applicants" and "5" in item["why"] for item in moved["findings"])
+
+    # And once a night records its request count, the sentence 「从未被记录过一次」 becomes false.
+    (radar / "nightly.jsonl").write_text(
+        json.dumps({"step": "patents", "requests": 26}) + "\n", encoding="utf-8")
+    stale_sentence = audit(str(db), str(radar), doc)
+    assert any(item["label"] == "requests" for item in stale_sentence["findings"]), stale_sentence["findings"]
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 

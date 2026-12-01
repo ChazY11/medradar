@@ -73,6 +73,17 @@ REGISTRY: dict[str, tuple[str, str]] = {
 #: Numbers that are structural rather than informative: years, ports, percentages, HTTP codes, sizes of code spans.
 SKIP = re.compile(r"^(19|20)\d{2}$")
 
+#: Volatile operational counters, recognised by the sentence they sit in. Matching **text** is legitimate here for the same reason it
+#: is in `entry_plan_audit`: what is being classified is a sentence a human reads. Their values move between renders (a source failed
+#: once more; a deploy aged a day; the check's own previous output is quoted back), so listing values means editing the registry after
+#: every event.
+VOLATILE_CONTEXT = (
+    (re.compile(r"连续失败 \d+ ?次"), "源连续失败次数，随源失败增长"),
+    (re.compile(r"部署 \d+ 天前"), "部署天数，随时间增长"),
+    (re.compile(r"未解释的数与基线一致（\d+ 个"), "上一次自检把自己的结果印在了页面上"),
+    (re.compile(r"FAILED \d+"), "持续失败的观测条数，随失败增长"),
+)
+
 
 def _visible(html: str) -> str:
     body = re.sub(r"<(style|script)[^>]*>.*?</\1>", " ", html, flags=re.S)
@@ -86,6 +97,14 @@ def _candidates(text: str) -> list[tuple[str, str]]:
     for match in re.finditer(r"\d[\d,]{2,}", text):
         raw = match.group(0).replace(",", "")
         if SKIP.match(raw):
+            continue
+        # A commit hash, a hex id, a version string: the digits inside are not a count. `e9a3417` produced "3417" and the ratchet
+        # flagged it as a new number - the tool was counting something that is not a number.
+        before = text[match.start() - 1] if match.start() > 0 else " "
+        after = text[match.end()] if match.end() < len(text) else " "
+        if before in "0123456789abcdefABCDEF" and before.strip() and before.isalnum():
+            continue
+        if after in "0123456789abcdefABCDEF" and after.strip() and after.isalnum():
             continue
         context = text[max(0, match.start() - 34):match.end() + 24].strip()
         out.append((raw, context))
@@ -103,6 +122,11 @@ def audit(pages: list[tuple[str, str]], *, registry: dict[str, tuple[str, str]] 
     for name, html in pages:
         for digits, context in _candidates(_visible(html)):
             kind = known.get(digits)
+            if kind is None:
+                for pattern, why in VOLATILE_CONTEXT:
+                    if pattern.search(context):
+                        kind = ("derived", why)
+                        break
             rows.append({"where": name, "value": digits, "kind": kind[0] if kind else "unexplained"})
             if kind is None and digits not in seen:
                 seen.add(digits)

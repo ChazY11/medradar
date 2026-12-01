@@ -1,0 +1,149 @@
+"""Round 139: check that the numbers AUDIT_31 cites still match the database and the files.
+
+An audit that quotes yesterday's numbers as if they were today's is the same defect the audit exists to find, one level up. This reads
+the three facts the report rests on and compares them with what the report says:
+
+    1. applicant rows / assignees      (AUDIT_31 §1)
+    2. downgraded papers / notices     (AUDIT_31 §2)
+    3. nightly rows with a request count (AUDIT_31 §1's "0 行带 requests")
+
+    python tools/audit_evidence.py            # exit 0 agrees, 1 a number moved, 3 cannot check
+
+When a number moves, this fails and the report needs a sentence saying so - not a silent update.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import re
+import sqlite3
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+DB = "/srv/medradar/reference_slim.db"
+RADAR = "/srv/medradar/data/radar"
+DOC = ROOT / "docs" / "radar" / "AUDIT_31.md"
+
+
+def _measure(db: str, radar: str) -> dict[str, object]:
+    out: dict[str, object] = {}
+    conn = sqlite3.connect(f"file:{db}?mode=ro", uri=True)
+    try:
+        out["applicants"] = conn.execute(
+            "SELECT count(*) FROM bulk_patent_assignee "
+            "WHERE COALESCE(assignee_type,'applicant') <> 'query_matched'").fetchone()[0]
+        out["assignees"] = conn.execute(
+            "SELECT count(DISTINCT organization_norm) FROM bulk_patent_assignee "
+            "WHERE COALESCE(assignee_type,'applicant') <> 'query_matched'").fetchone()[0]
+        out["matched"] = conn.execute(
+            "SELECT count(*) FROM bulk_patent_assignee WHERE assignee_type='query_matched'").fetchone()[0]
+    finally:
+        conn.close()
+
+    bodyless = json.loads((Path(radar) / "bodyless.json").read_text(encoding="utf-8"))
+    rows = bodyless.get("rows") or []
+    abstracts = json.loads((Path(radar) / "paper_abstracts.json").read_text(encoding="utf-8"))
+    sys.path.insert(0, str(ROOT))
+    from medradar.radar.paper_abstract import notice_kind
+
+    downgraded = notices = 0
+    for row in rows:
+        for key in (str(row.get("identifier") or ""), str(row.get("doi") or "")):
+            entry = abstracts.get(key) if key else None
+            if isinstance(entry, dict) and str(entry.get("abstract") or "").strip():
+                downgraded += 1
+                if notice_kind(entry.get("abstract")):
+                    notices += 1
+                break
+    out["bodyless"] = len(rows)
+    out["downgraded"] = downgraded
+    out["notices"] = notices
+
+    nightly = Path(radar) / "nightly.jsonl"
+    with_requests = 0
+    total = 0
+    if nightly.is_file():
+        for line in nightly.read_text(encoding="utf-8", errors="replace").splitlines():
+            line = line.strip()
+            if not line:
+                continue
+            total += 1
+            try:
+                row = json.loads(line)
+            except ValueError:
+                continue
+            if isinstance(row, dict) and row.get("requests") not in (None, ""):
+                with_requests += 1
+    out["nightly_rows"] = total
+    out["nightly_with_requests"] = with_requests
+    return out
+
+
+def audit(db: str = DB, radar: str = RADAR, doc: Path = DOC) -> dict[str, object]:
+    if not Path(db).is_file():
+        return {"verdict": "unknown", "reason": f"读不到 {db}", "findings": [], "measured": {}}
+    if not Path(radar).is_dir():
+        return {"verdict": "unknown", "reason": f"读不到 {radar}", "findings": [], "measured": {}}
+    measured = _measure(db, radar)
+    text = doc.read_text(encoding="utf-8") if doc.is_file() else ""
+
+    def stated(pattern: str) -> int | None:
+        match = re.search(pattern, text)
+        return int(match.group(1).replace(",", "")) if match else None
+
+    findings: list[dict[str, str]] = []
+    checks = [
+        ("applicants", r"申请人记录 \| (\d[\d,]*) 条", measured["applicants"]),
+        ("assignees", r"受让人 \| (\d[\d,]*) 家", measured["assignees"]),
+        ("matched", r"检索命中 \| (\d[\d,]*) 条", measured["matched"]),
+        ("bodyless", r"「有记录无正文」 \| (\d[\d,]*) 条", measured["bodyless"]),
+        ("downgraded", r"已降级为摘要 \| (\d[\d,]*) 条", measured["downgraded"]),
+        ("notices", r"撤稿/撤版声明 \| (\d[\d,]*) 条", measured["notices"]),
+        ("nightly_rows", r"`nightly\.jsonl` (\d[\d,]*) 行", measured["nightly_rows"]),
+    ]
+    for label, pattern, value in checks:
+        claimed = stated(pattern)
+        if claimed is None:
+            findings.append({"label": label, "why": "报告里找不到这个数——措辞变了，或者那一行没了"})
+        elif claimed != value:
+            findings.append({"label": label, "why": f"报告写 {claimed}，实际 {value}"})
+    # Both directions. The first version only checked the case where the count was still zero, so a night that finally recorded its
+    # requests left the sentence 「从未被记录过一次」 standing - and the test that should have caught it passed for the wrong reason.
+    claims_none = "0 行带 `requests`" in text
+    if measured["nightly_with_requests"] == 0 and not claims_none:
+        findings.append({"label": "requests",
+                         "why": "报告说夜晚已经记录了请求数，但账本里一行都没有——该改的是报告"})
+    if measured["nightly_with_requests"] > 0 and claims_none:
+        findings.append({"label": "requests",
+                         "why": f"账本里已有 {measured['nightly_with_requests']} 行带请求数，报告仍说「0 行」"
+                                "——第一次真实预算数据已经存在，那句话必须改"})
+    return {"verdict": "findings" if findings else "ok", "reason": "",
+            "findings": findings, "measured": measured}
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--db", default=DB)
+    parser.add_argument("--radar", default=RADAR)
+    parser.add_argument("--doc", default=str(DOC))
+    args = parser.parse_args(argv)
+    report = audit(args.db, args.radar, Path(args.doc))
+    if report["verdict"] == "unknown":
+        print(f"  说不了：{report['reason']}")
+        return 3
+    measured = report["measured"]
+    print(f"  库与文件现在说：申请人 {measured['applicants']} 条 / 受让人 {measured['assignees']} 家 / "
+          f"检索命中 {measured['matched']} 条；无正文 {measured['bodyless']}，其中降级 {measured['downgraded']}"
+          f"（声明 {measured['notices']}）；nightly {measured['nightly_rows']} 行，"
+          f"{measured['nightly_with_requests']} 行带请求数")
+    for item in report["findings"]:
+        print(f"    [{item['label']}] {item['why']}")
+    if report["verdict"] == "ok":
+        print("  审计报告里引用的数与库、与文件一致")
+    return 1 if report["findings"] else 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

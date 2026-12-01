@@ -70,6 +70,10 @@ CHECKS: tuple[tuple[str, list[str], str, bool], ...] = (
     # in the one command that runs each tool (the same flag means different things in different steps).
     ("budget constants", [str(ROOT / "tools" / "budget_audit.py"), "--root", str(ROOT)],
      "页面上某个预算常量与夜间脚本实际传的值不一致——读者据以规划的那个数已经过期", True),
+    # Round 139: the audit's own evidence table must not be able to disagree with the database it cites. It checks the three numbers
+    # AUDIT_31 rests on: applicant rows, downgraded papers, and the fact that no night has ever recorded its request count.
+    ("audit evidence", [str(ROOT / "tools" / "audit_evidence.py")],
+     "AUDIT_31 引用的数与库/文件不一致——审计的证据表本身就过期了", False),
     # Round 138 (audit 31 evidence, the other direction): not "does this number trace to a source" but "did a new untraced number
     # appear". 220 numbers on the three pages have no live source today - registering all of them would be a list nobody maintains,
     # so the check is a ratchet: the count may not grow unnoticed.
@@ -228,6 +232,7 @@ GUARDS: dict[str, str] = {
     "checklist review": "每项检查是「按结构选集合」还是「按文本选」——评审写的东西必须在代码里找得到",
     "number provenance": "「775 条检索命中」「还差 321 个受让人」这类数——每个都要说得出来自哪张表、哪条 SQL",
     "number census": "「页面上有没有一个新出现的、说不出从哪来的数」——旧的欠账记在基线里，新的会被拦住",
+    "audit evidence": "审计报告里写下的数——它不能和库说的不一样",
     "budget constants": "「每晚 3 家，就是 276 晚」这类句子里的 3——页面、脚本、测试三方说的是同一个数",
     "remeasured claims": "「Cardinal Health 383,755 台器械、1 份批文」——一次性手测的数，每次自检重算一遍",
 }
@@ -241,6 +246,7 @@ HOST_ONLY = {"night verdict": "工作机上没有夜间账本",
              "remeasured claims": "工作机上没有参考库（这个数在 reference_slim.db 里）",
              "number provenance": "工作机上没有参考库（这些数都在 reference_slim.db 里）",
              "number census": "工作机上没有在跑的服务，也就没有页面可数",
+             "audit evidence": "工作机上没有参考库与雷达数据目录",
              "night consistency": "工作机上没有夜间账本，也没有那些表",
              "stall audit": "工作机上没有夜间账本",
              "deploy stamp": "工作机上没有部署戳记",
