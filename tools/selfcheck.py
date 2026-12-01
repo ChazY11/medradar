@@ -170,12 +170,16 @@ def main() -> int:
 
     rows = run_all(quick=args.quick)
     if args.record:
+        # Round 88: with `--json` this line must go to stderr. The nightly runs `selfcheck.py --json --record` and pipes
+        # stdout into `json.load`; a friendly sentence on stdout makes that a parse error, i.e. the record breaks the
+        # thing it was added to observe.
+        stream = sys.stderr if args.json else sys.stdout
         try:
             from selfcheck_history import record as record_run
 
-            print(f"  已记入历史：{record_run(rows)}")
+            print(f"  已记入历史：{record_run(rows)}", file=stream)
         except Exception as error:  # noqa: BLE001 - a run that cannot record still answers the question it was asked
-            print(f"  历史没记上（{type(error).__name__}）：这一趟的结论照样有效")
+            print(f"  历史没记上（{type(error).__name__}）：这一趟的结论照样有效", file=stream)
     failed = [row for row in rows if row["status"] == "fail"]
     skipped = [row for row in rows if row["status"] == "skip"]
     unknown = [row for row in rows if row["status"] == "unknown"]

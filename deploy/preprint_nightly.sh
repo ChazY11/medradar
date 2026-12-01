@@ -393,7 +393,7 @@ fi
 # Every check in one command, recorded once. The page shows this verdict rather than only the drift count, because
 # "files match the repo" says nothing about whether the pages still tell the truth under damage.
 echo "[$(date -Is)] selfcheck"
-if "$PY" "$REL/tools/selfcheck.py" --json > $WORK/selfcheck.json 2> $WORK/selfcheck.err; then
+if "$PY" "$REL/tools/selfcheck.py" --json --record > $WORK/selfcheck.json 2> $WORK/selfcheck.err; then
   mark "selfcheck" ok "$(grep -oE '"failed": [0-9]+' $WORK/selfcheck.json | head -1)"
 else
   tail -3 $WORK/selfcheck.err

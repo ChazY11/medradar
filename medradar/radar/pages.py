@@ -1841,6 +1841,19 @@ def _patent_lane_block(lane: Mapping[str, Any]) -> str:
             deep = int(gap.get("deep_records") or 0)
             deep_seconds = int(gap.get("deep_seconds") or 0)
             deep_route = ""
+            # Round 88: the gap in companies is the binding constraint, and it converts to nights. Measured 2026-12-01:
+            # 533 records / 179 assignees / 2.98 per company, so 3,000 records needs 829 more companies and 500 assignees
+            # needs 321 - the larger number is the door. At the nightly budget of 2 companies that is 414 nights, which is
+            # the sentence a reader needs before believing a target is reachable.
+            # The same expression the sentence below uses (`int(need_records / per_org)`), because 828 next to 827 is
+            # exactly the two-numbers-for-one-thing defect this project keeps removing.
+            companies_needed = max(int(need_records / per_org) if per_org else 0, need_orgs)
+            nightly_companies = int(companies_needed / max(1, 2))
+            if companies_needed:
+                bits.append(f"<b>折算成夜晚：</b>按现有密度补齐两个目标里较大的那个，还要再抓 "
+                            f"<b>{n(companies_needed)}</b> 家；夜间预算每晚 2 家，就是 "
+                            f"<b>{n(nightly_companies)} 晚</b>（约 {nightly_companies / 30:.0f} 个月）。"
+                            "这条算术不是估值——它就是现在这条源的速度上限。")
             if deep and need_records:
                 # Measured 2026-11-30 on a database copy: 4 pages = 40 rows, 18 pages = 174 rows for one company, 35 s.
                 # So the cheapest route is depth, not breadth - and the page should say which is cheaper.

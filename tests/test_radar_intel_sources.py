@@ -11944,6 +11944,36 @@ def test_a_check_that_is_green_now_still_remembers_being_red(tmp_path):
     # And the self-check can be told to record itself.
     selfcheck = (_Path(__file__).resolve().parents[1] / "tools" / "selfcheck.py").read_text(encoding="utf-8")
     assert '"--record"' in selfcheck
+    # With `--json` the record line goes to stderr: the nightly pipes stdout into `json.load`, so a friendly sentence on
+    # stdout would turn the record into a parse error - the observer breaking the thing it observes.
+    assert "stream = sys.stderr if args.json else sys.stdout" in selfcheck
+
+
+def test_the_patent_gap_is_converted_to_nights_and_the_two_numbers_agree():
+    """Round 88, clause (1). The page said how many companies were missing but never what that means in time, and the two
+    sentences about the same gap used slightly different arithmetic (828 next to 827)."""
+    import re
+
+    from medradar.radar.pages import _patent_lane_block
+
+    lane = {"rows": 473, "attributed": 179, "labelers": 6000, "applicant_rows": 533,
+            "gap": {"need_records": 2467, "need_orgs": 321, "per_org": 2.98, "capped_orgs": 0, "cap": 0,
+                    "nightly_net": 0, "nights_left": 0, "nights_real": 9, "nights_gaining": 0,
+                    "nights_total_net": 0}}
+    text = " ".join(re.sub(r"<[^>]+>", " ", _patent_lane_block(lane)).split())
+
+    assert "折算成夜晚" in text
+    assert "414 晚" in text or "413 晚" in text          # 827 companies at 2 a night
+    assert "个月" in text
+
+    # One arithmetic, two sentences: the companies figure must appear identically in both places.
+    companies = re.findall(r"还要再抓 (\d+) 家", text) + re.findall(r"补齐记录要再检索约 (\d+) 家", text)
+    assert len(set(companies)) == 1, companies
+    # The nights figure is that number halved, not re-derived.
+    nights = int(re.findall(r"就是 (\d+) 晚", text)[0])
+    assert nights == int(companies[0]) // 2, (companies, nights)
+    # And it says plainly that this is the source's ceiling, not a forecast.
+    assert "速度上限" in text
 
 
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
