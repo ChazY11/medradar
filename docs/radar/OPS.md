@@ -181,6 +181,7 @@ python3 <release>/tools/selfcheck.py --quick    # 跳过两个慢的探针
 - `tools/tool_smoke.py` —— 有工具在假环境里就跑不起来——它上线后的第一次执行就是故障现场
 - `tools/closure_scan.py` —— 模块级函数引用了只在工厂里存在的名字，运行时是 NameError
 - `tools/export_audit.py` —— 有导出的身份列整列为空（字段改名而导出没跟上）
+- `tools/remeasure.py` —— 一次性手测的数字变了——Cardinal Health 的器械数/批文数与记录不符
 - `tools/budget_audit.py` —— 页面上某个预算常量与夜间脚本实际传的值不一致——读者据以规划的那个数已经过期
 - `tools/claims_doc.py` —— 手写断言清单过期，或有断言写着「由某检查覆盖」而那个检查不存在
 - `tools/preprints_audit.py` —— 页面上那四个数（总数/降级/源方无/未查）与文件里重算出来的不一致——读者看到的是一个不能复现的数

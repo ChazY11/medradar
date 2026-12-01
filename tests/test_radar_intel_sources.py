@@ -13311,6 +13311,62 @@ def test_every_budget_constant_on_the_page_is_the_one_the_script_passes(tmp_path
     assert all(item["why"] for item in missing["findings"])
 
 
+def test_the_single_measurements_say_their_unit_and_how_to_repeat_them(tmp_path):
+    """Round 121, audit 30's second question. Budget constants at least have a script argument to compare against; these numbers
+    were measured once by hand. 「1 份批文」 is the sharp case: the labeler has three device rows under one submission, so a reader
+    running `count(*)` gets 3 and would be right to call the sentence wrong."""
+    import sqlite3
+
+    from tools.remeasure import MEASUREMENTS, audit
+
+    by_id = {item.id: item for item in MEASUREMENTS}
+    assert set(by_id) == {"cardinal-devices", "deep-records", "burst-503"}
+    for item in MEASUREMENTS:
+        assert item.unit, item.id                 # every one states its unit
+        assert item.note, item.id                 # and why it is measured the way it is
+        if item.mode == "network":
+            assert item.command, item.id          # and the command to repeat it
+
+    # The offline measurement is recomputed from a database with the same shape, including the three rows under one submission.
+    db = tmp_path / "ref.db"
+    conn = sqlite3.connect(db)
+    conn.executescript(
+        "CREATE TABLE udi_company (labeler_duns TEXT, company_name TEXT, device_count INTEGER);"
+        "CREATE TABLE udi_premarket (submission_number TEXT, supplement_number TEXT, device_key TEXT, labeler_duns TEXT);")
+    conn.execute("INSERT INTO udi_company VALUES ('961027315','Cardinal Health 200, LLC',383755)")
+    for device in ("k1", "k2", "k3"):
+        conn.execute("INSERT INTO udi_premarket VALUES ('K203456','S001',?, '961027315')", (device,))
+    conn.commit()
+    conn.close()
+
+    report = audit(str(db))
+    assert report["verdict"] == "ok", report
+    cardinal = next(row for row in report["rows"] if row["id"] == "cardinal-devices")
+    assert cardinal["measured"] == {"devices": 383755, "submissions": 1, "premarket_rows": 3}
+    # The two network ones are listed, not silently skipped.
+    pending = [row for row in report["rows"] if row["mode"] == "network"]
+    assert len(pending) == 2 and all(row["ran"] is False and row["command"] for row in pending)
+
+    # It turns red when a number moves.
+    conn = sqlite3.connect(db)
+    conn.execute("UPDATE udi_company SET device_count = 400000 WHERE labeler_duns='961027315'")
+    conn.commit()
+    conn.close()
+    moved = audit(str(db))
+    assert moved["verdict"] == "findings"
+    assert moved["findings"][0]["id"] == "cardinal-devices"
+
+    # And a missing database is "cannot say", not "fine".
+    assert audit(str(tmp_path / "absent.db"))["verdict"] == "unknown"
+
+    # The page states the unit, so the sentence and the ranking cannot be read as different facts.
+    from pathlib import Path as _P
+
+    pages = (_P(__file__).resolve().parents[1] / "medradar" / "radar" / "pages.py").read_text(encoding="utf-8")
+    assert "按 submission 去重" in pages
+    assert "tools/remeasure.py" in pages
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 

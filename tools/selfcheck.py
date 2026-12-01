@@ -61,6 +61,10 @@ CHECKS: tuple[tuple[str, list[str], str, bool], ...] = (
                           "--auth-file", "/etc/medradar/export-audit.cred", "--kinds", "trials",
                           "--population", "膝关节", "关节部件", "--entities"],
      "页面上的方向条数与导出文件的行数不一致——同一个标签下两个人群", False),
+    # Round 121 (audit 30's second question): some sentences rest on a single manual measurement, with no script argument to
+    # compare against. The offline one is re-measured here every run; the two that touch the source list their command instead.
+    ("remeasured claims", [str(ROOT / "tools" / "remeasure.py")],
+     "一次性手测的数字变了——Cardinal Health 的器械数/批文数与记录不符", False),
     # Round 120 (audit 30): six constants drive sentences on the page, and each was guarded by its own test - so a seventh would
     # get none. Round 119 found 「每晚 2 家」 surviving 22 rounds after the nightly moved to 3. This checks all of them at once,
     # in the one command that runs each tool (the same flag means different things in different steps).
@@ -204,6 +208,7 @@ GUARDS: dict[str, str] = {
     "check sensitivity": "上面每一条检查都真的能变红——绿着不代表它在看",
     "claims covered": "「我写下来的话，谁在盯着」这张表本身——它不能指向一个不存在的检查，也不能过期",
     "budget constants": "「每晚 3 家，就是 276 晚」这类句子里的 3——页面、脚本、测试三方说的是同一个数",
+    "remeasured claims": "「Cardinal Health 383,755 台器械、1 份批文」——一次性手测的数，每次自检重算一遍",
 }
 
 #: Checks that only mean something on the host itself, with the reason to print elsewhere.
@@ -212,6 +217,7 @@ HOST_ONLY = {"night verdict": "工作机上没有夜间账本",
              # read, and "missing" there is not a finding about the deployment.
              "entry probe": "工作机上没有站外实测记录（它记在部署目录里）",
              "preprints numbers": "工作机上没有语料与摘要缓存，也没有在跑的服务",
+             "remeasured claims": "工作机上没有参考库（这个数在 reference_slim.db 里）",
              "night consistency": "工作机上没有夜间账本，也没有那些表",
              "stall audit": "工作机上没有夜间账本",
              "deploy stamp": "工作机上没有部署戳记",

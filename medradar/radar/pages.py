@@ -4044,9 +4044,13 @@ def _patent_pending_block(state: Mapping[str, Any] | None) -> str:
         f'<td class="small">{esc(str(row["state"]))}</td></tr>'
         for row in rows)
     return ('<h2>下一批去哪几家</h2>'
-            f'<p class="muted small">按「批文数」而不是器械数排序：器械数会奖励分销商——Cardinal Health 有 383,755 台器械、'
-            f'却只有 1 份批文。下表最多 {n(len(rows))} 家，其中 <b>{n(int(data.get("pending") or 0))}</b> 家是待抓。'
+            f'<p class="muted small">按「批文数」而不是器械数排序：器械数会奖励分销商——Cardinal Health 200 有 383,755 台器械、'
+            f'却只有 <b>1 份批文</b>。下表最多 {n(len(rows))} 家，其中 <b>{n(int(data.get("pending") or 0))}</b> 家是待抓。'
             '「已覆盖」是已经有申请人记录，「冷却中」是源最近拒绝过、还没到重试时间。</p>'
+            # Round 121: the unit, because 「1 份批文」 has three device rows under it - a reader running count(*) gets 3 and
+            # would be right to call the sentence wrong. And the command, because this number was measured once by hand.
+            '<p class="small muted">这里的「批文」按 submission 去重（这条标签下有 3 条器械记录）；'
+            '这几个数是一次性手测的，重测命令在 <code>tools/remeasure.py</code>——离线的那条每次自检都会重跑。</p>'
             # Round 112: the arithmetic becomes an action. The nightly takes the first blocked-free names in exactly this
             # order, so 「下一夜」 in the table and the batch's argument list describe one decision, not two.
             + (f'<p class="small">下一夜会抓其中 <b>{n(int(data.get("slots") or 0))}</b> 家'
