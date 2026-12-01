@@ -1560,6 +1560,7 @@ def ops_page(*, data: Mapping[str, Any], build: Mapping[str, Any] | None = None,
 {_night_summary(night or {})}
 {_night_deltas(night or {})}
 {_tunnel_block(tunnel_history or [])}
+{_entry_block(radar_dir=radar_dir)}
 {_precomputed_block(precomputed or [])}
 {_access_ask_block()}
 <p class="lede">这台机器现在怎么样：部署的是哪个提交、自检过没过、物化表新不新、夜间任务做了什么。
@@ -2506,6 +2507,64 @@ def _bodyless_summary_block() -> str:
             f'其余保持原状态：{parts or "（没有分类）"}。</p>'
             '<p class="small muted">每一条都能追到出处，这不是失败清单，是「知道它存在、但读不到的清单」。'
             '<a href="/preprints">看清单（逐条带状态与降级层级）→</a></p></div>')
+
+
+def _entry_block(probe: Any = None, radar_dir: Any = None) -> str:
+    """Where the stable public entry stands, as a state rather than a wish.
+
+    Round 85, clause (3). The site has been reachable only through a free relay whose hostname rotates. That fact was
+    scattered across /ops in one sentence about a firewall rule. What a reader or an operator needs is: what the current
+    entry is, how often it has changed, whether the two ports that would fix it are open **measured from outside**, and
+    the exact step that follows the moment they are.
+
+    A host cannot test its own inbound ports (a connect to its own public IP takes the loopback path), so the measurement
+    comes from `tools/entry_audit.py` running on the operator's side and recording its vantage and time. Without those two
+    fields this block would be repeating a rumour.
+    """
+    from pathlib import Path as _P
+
+    import json as _json
+
+    rows: list[str] = []
+    state = dict(probe or {})
+    if not state:
+        # `service.paths` has no `radar` attribute (measured: `getattr(..., "radar", None)` is None), so the caller passes
+        # None and the block would always claim "no record". Fall back to the same environment variable the nightly uses.
+        import os as _os
+
+        base = str(radar_dir or _os.environ.get("MEDRADAR_RADAR_DIR") or "")
+        root = _P(base) if base else None
+        # Only the recorded file in the radar directory: a page that also reads `out/` from whatever directory the
+        # process happens to run in will pick up a developer's scratch file and present it as a measurement.
+        if root is not None:
+            try:
+                state = _json.loads((root / "entry_probe.json").read_text(encoding="utf-8"))
+            except (OSError, ValueError):
+                state = {}
+    if state:
+        open_ports = ", ".join(str(p) for p in (state.get("stable_reachable") or []))
+        when = str(state.get("at") or "")[:16].replace("T", " ")
+        vantage = str(state.get("vantage") or "未声明")
+        verdict = ("<b>可行</b>：%s 是通的，可以接稳定入口" % open_ports) if open_ports else (
+            "<b>还不可行</b>：80 与 443 都不通——挡在实例防火墙，不在系统里")
+        rows.append(f'<p class="small">站外实测（{esc(vantage)}，{esc(when)} UTC）：{verdict}</p>')
+        detail = " · ".join(
+            f"{item.get('port')} {'通' if item.get('open') else '不通'}"
+            for item in (state.get("ports") or []))
+        if detail:
+            rows.append(f'<p class="small muted">{esc(detail)}</p>')
+    else:
+        rows.append('<p class="small muted">没有站外实测记录——这台机器测不了自己的入站端口，'
+                    '所以这里不猜。跑 <code>tools/entry_audit.py --write</code> 并把它拷过来。</p>')
+
+    return ('<h2>公网入口</h2>'
+            '<p class="small">现在读者用的是免费档中继：<b>地址会轮换</b>，重连期间会短暂 502。'
+            '这不是"偶尔抽风"，是这一档的固有行为。</p>'
+            + "".join(rows)
+            + '<div class="gap"><b>要一个不换的地址，需要一次点击：</b>'
+            '腾讯云轻量控制台 → 这台实例 → 防火墙 → 添加规则：<b>TCP 80 与 TCP 443</b>，来源 0.0.0.0/0。'
+            '<br>放行之后我这边一条命令接上反向代理（Caddyfile 已在仓库里），并在放行当天重跑一次站外实测、'
+            '把这个块改成"可行"。</div>')
 
 
 def sources_page(*, meta: Mapping[str, Any], coverage: Mapping[str, Any] | None = None,

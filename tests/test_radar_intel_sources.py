@@ -11802,6 +11802,49 @@ def test_the_patent_rate_comes_from_the_ledger_not_from_a_hand_typed_run(tmp_pat
     assert "不能当产能" in pages
 
 
+def test_the_stable_entry_is_a_state_with_a_vantage_and_a_time(tmp_path):
+    """Round 85, clause (3). The site is only reachable through a free relay whose hostname rotates. That was one sentence
+    about a firewall rule; it needs to be a state - measured from outside, because a host cannot test its own inbound ports
+    (a connect to its own public IP takes the loopback path and proves nothing)."""
+    import json
+    import re
+    from pathlib import Path as _Path
+
+    from medradar.radar.pages import _entry_block
+
+    probe = {
+        "host": "170.106.142.49",
+        "ports": [{"port": 443, "open": False}, {"port": 80, "open": False}, {"port": 8791, "open": False}],
+        "stable_reachable": [],
+        "vantage": "办公网",
+        "at": "2026-12-01T01:20:00Z",
+        "verdict": "blocked",
+    }
+    blocked = " ".join(re.sub(r"<[^>]+>", " ", _entry_block(probe)).split())
+    assert "还不可行" in blocked and "挡在实例防火墙" in blocked
+    assert "办公网" in blocked and "2026-12-01 01:20" in blocked     # vantage and time, or it is a rumour
+    assert "地址会轮换" in blocked
+
+    open_probe = dict(probe, stable_reachable=[443], ports=[{"port": 443, "open": True}])
+    reached = " ".join(re.sub(r"<[^>]+>", " ", _entry_block(open_probe)).split())
+    assert "可行" in reached and "443" in reached
+
+    # No record at all: the block says it cannot say, instead of borrowing the reassuring sentence.
+    empty = " ".join(re.sub(r"<[^>]+>", " ", _entry_block(None)).split())
+    assert "没有站外实测记录" in empty and "不猜" in empty
+
+    # The tool writes vantage + time + verdict, and its exit code separates "blocked" from "cannot test".
+    tool = (_Path(__file__).resolve().parents[1] / "tools" / "entry_audit.py").read_text(encoding="utf-8")
+    assert '"vantage"' in tool and '"at"' in tool and "STABLE_PORTS = (443, 80)" in tool
+    assert "测不了自己的入站" in tool or "cannot test" in tool.lower()
+
+    ops = (_Path(__file__).resolve().parents[1] / "medradar" / "radar" / "pages.py").read_text(encoding="utf-8")
+    assert "{_entry_block(radar_dir=radar_dir)}" in ops
+    # The caller passes None in practice (`service.paths` has no `radar`), so the block must fall back to the environment
+    # variable the service sets - otherwise it reports "no record" forever while the record sits on disk.
+    assert 'os.environ.get("MEDRADAR_RADAR_DIR")' in ops
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 
