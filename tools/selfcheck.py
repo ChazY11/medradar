@@ -61,6 +61,11 @@ CHECKS: tuple[tuple[str, list[str], str, bool], ...] = (
                           "--auth-file", "/etc/medradar/export-audit.cred", "--kinds", "trials",
                           "--population", "膝关节", "关节部件", "--entities"],
      "页面上的方向条数与导出文件的行数不一致——同一个标签下两个人群", False),
+    # Round 100 audit: a check that is green is not evidence that it can turn red. This reports how many items have a test
+    # that injects a fault; it does not gate, because the three without one need a live deployment to exercise.
+    ("check sensitivity", [str(ROOT / "tools" / "selfcheck_sensitivity.py")],
+     "有检查项连一个能证明它会红的测试都没有——它绿着，不代表它在看"
+     "（部署上没有测试目录，这一项在开发机上量）", True),
     # Round 98: the ages the pages print must agree with the last night that actually finished. A table 81 hours old while
     # the ledger reports `done` is either a step that stopped writing or a step that legitimately had nothing to write -
     # and the difference has to be stated, not averaged.

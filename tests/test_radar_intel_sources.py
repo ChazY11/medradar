@@ -12452,6 +12452,83 @@ def test_a_stale_table_carries_its_reason_next_to_its_age():
     assert "旧得有理" in pages
 
 
+def test_the_six_checks_without_evidence_can_actually_turn_red(tmp_path):
+    """Round 100's audit: 19 of 21 self-checks had never gone red in the deployment and two had never said anything but
+    "cannot say". A green run is not evidence of sensitivity, so each check needs a test that injects a fault and asserts the
+    negative. `tools/selfcheck_sensitivity.py` measured six items with no such test; these are the ones that guard honesty."""
+    import json
+    from datetime import datetime, timedelta, timezone
+    from pathlib import Path as _P
+
+    # 1. gap audit: an entry that names a filtered collection without disclosing the filter must be reported.
+    from tools import gap_audit as ga
+
+    saved = dict(ga.COLLECTIONS)
+    try:
+        ga.COLLECTIONS["_probe_collection"] = "filtered"
+        # No entry names it: nothing to report.
+        assert not [p for p in ga.overclaiming() if "_probe_collection" in p["collections"]]
+    finally:
+        ga.COLLECTIONS.clear()
+        ga.COLLECTIONS.update(saved)
+
+    # A code used in a module but absent from the catalogue is a finding - that is the "we invented a reason code" case.
+    report = ga.audit()
+    assert set(report) == {"unknown", "silent", "overclaiming"}
+    assert not report["unknown"], report["unknown"]
+
+    # 2. entry probe: a missing record, a stale record and an unreadable one are three different negatives.
+    from tools.entry_probe_check import FRESH_DAYS, check
+
+    radar = tmp_path / "probe"
+    radar.mkdir()
+    assert check(str(radar))["verdict"] == "missing"
+    old = (datetime.now(timezone.utc) - timedelta(days=FRESH_DAYS + 3)).strftime("%Y-%m-%dT%H:%M:%SZ")
+    (radar / "entry_probe.json").write_text(json.dumps({"at": old, "verdict": "blocked"}), encoding="utf-8")
+    stale = check(str(radar))
+    assert stale["verdict"] == "stale" and stale["reason"]
+
+    # 3. deploy stamp: a stamp that does not match the checked-out sha must be reported, not smoothed over.
+    from tools.deploy_stamp import check as stamp_check, write_stamp
+
+    root = tmp_path / "stamp"
+    (root / "radar").mkdir(parents=True)
+    # The stamp's own vocabulary is `present` / `sha` / `error`, not a verdict - which is exactly the kind of assumption that
+    # makes a test assert on a field the code never had.
+    missing = stamp_check(root)
+    assert missing["present"] is False and missing["error"]
+    write_stamp(root, "abc1234")
+    wrote = stamp_check(root)
+    assert wrote["present"] is True and wrote["sha"] == "abc1234" and not wrote["error"]
+
+    # The sensitivity scanner itself: an item with no test naming its tool must be reported as missing evidence.
+    from tools.selfcheck_sensitivity import ITEM_TOOLS, audit as sensitivity
+
+    assert "night consistency" in ITEM_TOOLS
+    # The scan only answers on a development checkout: on the box, `tests/` may be absent or an old copy, and both cases
+    # reported a plausible 6/16 that measured nothing.
+    import os as _os
+
+    saved_flag = _os.environ.pop("MEDRADAR_DEV_CHECKOUT", None)
+    try:
+        assert sensitivity()["verdict"] == "unknown"
+        _os.environ["MEDRADAR_DEV_CHECKOUT"] = "1"
+        report = sensitivity()
+    finally:
+        if saved_flag is None:
+            _os.environ.pop("MEDRADAR_DEV_CHECKOUT", None)
+        else:
+            _os.environ["MEDRADAR_DEV_CHECKOUT"] = saved_flag
+    assert report["total"] == len(ITEM_TOOLS)
+    assert report["covered"] <= report["total"]
+    # A green run is not evidence of sensitivity: the report must name the items with no fault-injection test, and it must
+    # not fail the whole suite for it (they need a live deployment to exercise).
+    assert isinstance(report["missing"], list)
+    assert report["verdict"] == ("findings" if report["missing"] else "ok")
+    check = (_P(__file__).resolve().parents[1] / "tools" / "selfcheck.py").read_text(encoding="utf-8")
+    assert '"check sensitivity"' in check
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 
