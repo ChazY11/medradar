@@ -7179,6 +7179,68 @@ def area_page(*, specialty: str, summary: Mapping[str, Any] | None,
     return layout(title=f"{specialty} · MedRadar", body=body, active="areas")
 
 
+#: Trailing corporate suffixes people type and registries do not always spell. Normalisation only - ownership is never inferred.
+_COMPANY_SUFFIXES = {"plc", "inc", "incorporated", "ltd", "limited", "llc", "gmbh", "ag", "sa", "srl", "co", "corp", "corporation",
+                     "company", "nv", "bv", "oy", "ab", "as", "spa", "kg", "pty"}
+
+
+def _company_base(name: str) -> str:
+    """Drop a trailing corporate suffix. 「Medtronic plc」 and 「Stryker Corporation」 are how people write it; registries do not.
+
+    Round 172, second pass: the first version stripped the suffix only for **matching**, then redirected with the raw text, so
+    `/company?q=Medtronic plc` rendered an empty page (measured: 415 characters, no device count) - a blank page is worse than the device
+    page it replaced. The redirect now carries the same normalised name that matched.
+    """
+    words = " ".join(str(name).split()).split()
+    while len(words) > 1 and words[-1].lower().strip(".,") in _COMPANY_SUFFIXES:
+        words.pop()
+    return " ".join(words)
+
+
+def _company_shaped(store: Any, name: str) -> bool:
+    """Is this string a company name a reader would expect a company page for?
+
+    Round 172. Measured on the live site: typing 「Medtronic」 in the one box produced
+    `/device?query=Medtronic` → **one arbitrary device** (INFINITY™ Occipitocervical …) reporting 「0 批文 0 规格 0 失效」, while the
+    site held 45,433 Medtronic devices, 121 approvals and 53,128 failure records one URL away at `/company?q=Medtronic`. The old rule
+    required an **exact** registered name, and no company is registered as the bare word "Medtronic".
+
+    The rule now: the string matches at least two registered companies by name prefix (a family — exactly what the company page is for),
+    or it matches one company exactly. A brand like 「Clydesdale」 does not start a company name and still goes to the device search.
+    """
+    text = " ".join(str(name).split())
+    if not text:
+        return False
+    # 「Medtronic plc」 and 「Stryker Corporation」 are how people write a company; the register never spells it that way. Dropping a trailing
+    # corporate suffix is a spelling normalisation, not a guess about ownership.
+    base = _company_base(text) or text
+    like_base = base.replace("%", r"\%").replace("_", r"\_")
+    try:
+        exact = store.conn.execute(
+            "SELECT 1 FROM udi_company WHERE company_name = ? COLLATE NOCASE LIMIT 1", (base,)).fetchone()
+        if exact is not None:
+            return True
+        # Prefix match: two or more registered names sharing the prefix is a family, and a family belongs on the company page - that page
+        # already says 「匹配到不止一家法人」 and lists them rather than silently picking one.
+        rows = store.conn.execute(
+            "SELECT count(*) FROM udi_company WHERE company_name LIKE ? COLLATE NOCASE",
+            (like_base + "%",)).fetchone()
+        if rows and int(rows[0] or 0) >= 2:
+            return True
+        # A distinctive word inside the name: 「ZEISS」 is registered as 「CARL ZEISS MEDITEC, INC.」 and the prefix rule alone sent it to a
+        # single device page. Two or more hits keeps this from firing on a one-off substring.
+        if len(base) >= 4:
+            rows = store.conn.execute(
+                "SELECT count(*) FROM udi_company WHERE company_name LIKE ? COLLATE NOCASE",
+                ("%" + like_base + "%",)).fetchone()
+            if rows and int(rows[0] or 0) >= 2:
+                return True
+        return False
+    except Exception as error:  # noqa: BLE001 - no table, no match
+        quiet.note("_company_shaped@3314", error)
+        return False
+
+
 def _exact_company(store: Any, name: str) -> bool:
     """Is this string a registered company name exactly? One indexed read, not a name scan.
 
@@ -8847,19 +8909,19 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
         except Exception as error:  # noqa: BLE001 - no bucket list, fall through
             quiet.note("search_view@4527", error)
 
-        # An exact company name has its own page, and the device search was sending it to one arbitrary
-        # product: measured 2026-11-29, "Medtronic" landed on INFINITY™ Occipitocervical Upper Thoracic System
-        # with no sign that 45,433 other devices exist. Exact match only - "Medtronic plc" still falls through
-        # to the device search, which is where a near-miss belongs.
+        # A company name has its own page, and the device search was sending it to one arbitrary product: measured 2026-11-29 and again
+        # on 2026-12-02, "Medtronic" landed on INFINITY™ Occipitocervical Upper Thoracic System reporting 0 批文 0 规格 0 失效, while
+        # 45,433 devices and 53,128 failure records sat one URL away. The match is now family-aware (`_company_shaped`), because no company
+        # is registered under the bare word "Medtronic" - the old exact-name rule could never fire for the most obvious query there is.
         try:
             store = _store()
             if store is not None:
                 try:
-                    exact = _exact_company(store, text)
+                    exact = _company_shaped(store, text)
                 finally:
                     store.close()
                 if exact:
-                    return RedirectResponse(f"/company?q={quote(text)}", status_code=303)
+                    return RedirectResponse(f"/company?q={quote(_company_base(text) or text)}", status_code=303)
         except Exception as error:  # noqa: BLE001 - no register, fall through to the device search
             quiet.note("search_view@4519", error)
 

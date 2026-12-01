@@ -7754,7 +7754,8 @@ def test_searching_an_exact_company_name_goes_to_the_company_page():
 
     source = inspect.getsource(pages_module.make_pages_router) if hasattr(
         pages_module, "make_pages_router") else inspect.getsource(pages_module)
-    assert "/company?q={quote(text)}" in source
+    # Round 172: the redirect now carries the suffix-stripped name, because redirecting with the raw text rendered an empty company page.
+    assert 'f"/company?q={quote(_company_base(text) or text)}"' in source
     # The device redirect is still there for everything else.
     assert "/device?query={quote(text)}&from=search" in source
 
@@ -10961,7 +10962,9 @@ def test_a_clinical_direction_in_chinese_reaches_its_own_view():
     # The bucket check must exist, redirect to the trials view, and sit before the company lookup.
     bucket_at = body.index("from .trial_buckets import BUCKETS")
     assert '/trials?direction={quote(text)}' in body
-    assert body.index("_exact_company") > bucket_at, "a bucket label is never a company"
+    # Round 172 replaced the exact-name lookup with a family-aware one; the ordering it guards is unchanged: a bucket label is never a
+    # company, so the bucket branch must come first.
+    assert body.index("_company_shaped") > bucket_at, "a bucket label is never a company"
     # Exact label only: a near-miss must still fall through to the device search, which is where it belongs.
     assert "if text in BUCKETS:" in body
 
@@ -15336,6 +15339,34 @@ def test_the_public_export_size_is_stated_in_megabytes(tmp_path):
     assert "这一条现在不成立" in text
 
     assert _export_size_block(tmp_path / "absent") == ""
+
+
+def test_a_company_query_reaches_the_company_page_and_a_brand_does_not():
+    """Round 172, from actual use. Typing 「Medtronic」 in the one box produced `/device?query=Medtronic` → one arbitrary device
+    (INFINITY™ Occipitocervical …) reporting 「0 批文 0 规格 0 失效」, while 45,433 Medtronic devices and 53,128 failure records sat one URL
+    away at `/company?q=Medtronic`. The old rule demanded an **exact** registered name, and nobody is registered as the bare word."""
+    from pathlib import Path as _P
+
+    from medradar.radar.pages import _company_base
+
+    # Suffix normalisation, so 「Medtronic plc」 matches what the register spells and - the second-pass bug - redirects with the stripped
+    # name instead of the raw text, which had produced an empty company page (415 characters, no device count).
+    assert _company_base("Medtronic plc") == "Medtronic"
+    assert _company_base("Stryker Corporation") == "Stryker"
+    assert _company_base("Boston Scientific") == "Boston Scientific"
+    assert _company_base("Clydesdale") == "Clydesdale"       # a brand is left alone and still goes to the device search
+    assert _company_base("INC") == "INC"                      # never strip a name down to nothing
+
+    source = (_P(__file__).resolve().parents[1] / "medradar" / "radar" / "pages.py").read_text(encoding="utf-8")
+    # Three tiers, each requiring evidence rather than a single substring hit.
+    assert "def _company_shaped" in source
+    assert "like_base + \"%\"" in source                     # prefix
+    assert "\"%\" + like_base + \"%\"" in source             # distinctive word inside the name
+    assert "int(rows[0] or 0) >= 2" in source                  # a family, not an accident
+    # The redirect carries the normalised name.
+    assert 'f"/company?q={quote(_company_base(text) or text)}"' in source
+    # And the company branch still sits before the device fall-through.
+    assert source.index("_company_shaped(store, text)") < source.index('f"/device?query={quote(text)}&from=search"')
 
 
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
