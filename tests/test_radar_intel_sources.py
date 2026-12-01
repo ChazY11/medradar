@@ -15138,6 +15138,53 @@ def test_a_pre_digitisation_file_is_never_requested_unused(tmp_path):
     """Placeholder kept out of the way; the real test above covers the gate change."""
 
 
+def test_the_domain_block_states_the_two_console_actions(tmp_path):
+    """Round 166. medradar.icu is registered and its nameservers are set - the part that costs money. What makes it reachable is two
+    console actions nobody can do from this host, and the page says so as state rather than as "we now have a domain"."""
+    import json
+    import re
+    from pathlib import Path as _P
+
+    from medradar.radar.pages import _domain_block
+
+    radar = tmp_path / "radar"
+    radar.mkdir()
+    state = {
+        "domain": "medradar.icu", "addresses": [], "host": "170.106.142.49",
+        "dns_points_here": False, "listening_80": False, "listening_443": False,
+        "ready": False, "checked_at": "2026-12-02T05:10:00Z",
+        "steps": [{"where": "DNSPod（腾讯云域名解析）", "what": "添加 A 记录：主机记录 @ → 170.106.142.49"},
+                  {"where": "腾讯云轻量控制台", "what": "防火墙：TCP 80 与 TCP 443，来源 0.0.0.0/0"}],
+    }
+    (radar / "domain_state.json").write_text(json.dumps(state, ensure_ascii=False), encoding="utf-8")
+    text = " ".join(re.sub(r"<[^>]+>", " ", _domain_block(radar)).split())
+    assert "稳定地址：medradar.icu" in text
+    assert "还没有指向本机" in text and "无 A 记录" in text
+    assert "443 未监听" in text
+    # Both console actions, named by where they happen - "open the firewall" is not an instruction anyone can follow.
+    assert "DNSPod" in text and "170.106.142.49" in text
+    assert "腾讯云轻量控制台" in text and "TCP 80" in text
+    # The relay's own limitation is restated next to it, so nobody reads this as "already stable".
+    assert "每二十分钟换一次地址" in text
+
+    # Ready state: no todo list, and no hedge.
+    state.update({"addresses": ["170.106.142.49"], "dns_points_here": True,
+                  "listening_443": True, "ready": True})
+    (radar / "domain_state.json").write_text(json.dumps(state, ensure_ascii=False), encoding="utf-8")
+    ready = " ".join(re.sub(r"<[^>]+>", " ", _domain_block(radar)).split())
+    assert "已就绪" in ready
+    assert "腾讯云轻量控制台" not in ready
+
+    # No state file: the block stays out of the way rather than inventing a status.
+    assert _domain_block(tmp_path / "absent") == ""
+
+    # The preflight's console steps are the measurable pair, not a vague instruction.
+    from tools.domain_preflight import CONSOLE_STEPS
+
+    assert any("80" in what and "443" in what for _, what in CONSOLE_STEPS)
+    assert any("A 记录" in what for _, what in CONSOLE_STEPS)
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 

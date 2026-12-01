@@ -1813,6 +1813,7 @@ def ops_page(*, data: Mapping[str, Any], build: Mapping[str, Any] | None = None,
 {_night_deltas(night or {})}
 {_tunnel_block(tunnel_history or [])}
 {_entry_block(radar_dir=radar_dir)}
+{_domain_block(radar_dir)}
 {_patent_nights_block(patent_nights)}
 {_patent_weeks_block(patent_weeks)}
 {_patent_window_block(radar_dir)}
@@ -3094,6 +3095,41 @@ def _bodyless_summary_block() -> str:
             + (f'<p class="small">{note_excerpt}</p>' if note_excerpt else "") +
             '<p class="small muted">每一条都能追到出处，这不是失败清单，是「知道它存在、但读不到的清单」。'
             '<a href="/preprints">看清单（逐条带状态与降级层级）→</a></p></div>')
+
+
+def _domain_block(radar_dir: Any = None) -> str:
+    """medradar.icu: what is done, and the two console actions that are not.
+
+    Round 166. The domain is registered and its nameservers are set, which is the part that costs money; the part that makes it reachable
+    is two console clicks nobody can do from here. Stating that as state - rather than "we now have a domain" - is the difference between
+    progress and a claim.
+    """
+    import json as _json
+    from pathlib import Path as _P
+
+    try:
+        from .paper_abstract import default_radar_dir
+
+        base = Path(str(radar_dir)) if radar_dir not in (None, "", ".") else default_radar_dir()
+        state = _json.loads((_P(base) / "domain_state.json").read_text(encoding="utf-8"))
+    except Exception:  # noqa: BLE001 - the block renders without it
+        return ""
+    if not isinstance(state, dict):
+        return ""
+    domain = str(state.get("domain") or "medradar.icu")
+    ready = bool(state.get("ready"))
+    dns_ok = bool(state.get("dns_points_here"))
+    steps = "".join(f'<li>{esc(str(item.get("where")))}：{esc(str(item.get("what")))}</li>'
+                    for item in state.get("steps") or [])
+    return ('<h3 id="domain">稳定地址：' + esc(domain) + '</h3>'
+            f'<p class="small">'
+            f'{"<b>已就绪</b>——域名指向本机，443 在监听。" if ready else ""}'
+            f'{"<b>" + esc(domain) + " 还没有指向本机</b>（当前解析：" + esc("、".join(state.get("addresses") or []) or "无 A 记录") + "）；" if not dns_ok else ""}'
+            f'{"443 未监听。" if not state.get("listening_443") else ""}'
+            f'中继仍然可用，但它每二十分钟换一次地址——域名上线后这一条才算补上。</p>'
+            + (f'<p class="small muted">还差两步，都在控制台里：</p><ol class="small muted">{steps}</ol>' if not ready else "")
+            + f'<p class="muted small">检查时间 {esc(str(state.get("checked_at") or "")[:16].replace("T", " "))}；'
+              '检查器是 <code>tools/domain_preflight.py</code>，它量的是解析与本机监听，不是「应该快了」。</p>')
 
 
 def _entry_block(probe: Any = None, radar_dir: Any = None) -> str:
