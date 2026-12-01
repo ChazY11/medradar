@@ -2643,6 +2643,25 @@ def _bodyless_summary_counts() -> dict[str, Any]:
         return {}
 
 
+def _zero_streak(nights: Sequence[Mapping[str, Any]]) -> tuple[int, str]:
+    """How many real nights in a row gained nothing, and when the run of them started.
+
+    Round 147. 「9 夜运行，0 夜有净增」 says nothing about *when* - a lane that gained five nights ago and nothing since is in a
+    different state from one that has never gained. Counted backwards from the newest night, skipping rehearsals, and stopping at the
+    first night that gained.
+    """
+    streak = 0
+    since = ""
+    for night in reversed(list(nights or [])):
+        if night.get("dry"):
+            continue
+        if int(night.get("net") or 0) > 0:
+            break
+        streak += 1
+        since = str(night.get("run") or "")[:10]
+    return streak, since
+
+
 def _clause_progress(lane: Mapping[str, Any], bodyless: Mapping[str, Any]) -> str:
     """The three clauses of the brief as one panel: where each stands, and what would close it.
 
@@ -2699,9 +2718,13 @@ def _clause_progress(lane: Mapping[str, Any], bodyless: Mapping[str, Any]) -> st
         if not real:
             pace = '实测速率：还没有带预算的夜晚，给不出「涨一个百分点要多久」。'
         elif not gaining or not per_night:
-            pace = (f'实测速率：{n(real)} 夜运行、<b>0 夜有净增</b>——当前速率是 0，'
+            streak, since = _zero_streak(ledger.get("nights") or [])
+            tail = (f'<b>连续 {n(streak)} 夜净增为 0</b>（自 {esc(since)} 起）' if streak >= 2
+                    else f'{n(real)} 夜运行、<b>0 夜有净增</b>')
+            pace = (f'实测速率：{tail}——当前速率是 0，'
                     f'涨 1 个百分点（约 {n(step)} 条）没有可用的时间估计；'
-                    '要先让源把窗口打开，再谈速率。')
+                    '要先让源把窗口打开，再谈速率。'
+                    f'按已有记录，这条按公司名抓取的路径本周<b>没有带回新的申请人记录</b>。')
         else:
             nights = int(round(step / float(per_night))) + 1
             pace = (f'实测速率：{n(gaining)} 夜有净增，平均每夜 {per_night:.1f} 条——'

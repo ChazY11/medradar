@@ -14397,6 +14397,41 @@ def _P_import():
     return _P(__file__).resolve().parents[1]
 
 
+def test_the_zero_streak_says_when_the_drought_started():
+    """Round 147. 「9 夜运行，0 夜有净增」 says nothing about when. A lane that gained five nights ago and nothing since is in a different
+    state from one that has never gained, and the reader's decision differs too."""
+    import re
+    from datetime import date, timedelta
+
+    from medradar.radar.pages import _clause_progress, _zero_streak
+
+    nights = [
+        {"run": "2026-11-27T19:00:00+00:00", "net": 0},
+        {"run": "2026-11-28T19:00:00+00:00", "net": 0},
+        {"run": "2026-11-29T19:00:00+00:00", "net": 4},     # gained here
+        {"run": "2026-11-30T19:00:00+00:00", "net": 0},
+        {"run": "2026-12-01T19:00:00+00:00", "net": 0, "dry": True},   # a rehearsal is not part of the streak
+    ]
+    streak, since = _zero_streak(nights)
+    assert streak == 1 and since == "2026-11-30"
+
+    # All zero: every real night counts, and the date is the oldest of them.
+    all_zero = [{"run": f"2026-11-{day:02d}T19:00:00+00:00", "net": 0} for day in (27, 28, 29)]
+    assert _zero_streak(all_zero) == (3, "2026-11-27")
+
+    # A gain on the newest night means no streak at all.
+    assert _zero_streak([{"run": "2026-12-01T19:00:00+00:00", "net": 2}]) == (0, "")
+    assert _zero_streak([]) == (0, "")
+
+    # The panel writes it out, and stops claiming a rate it has never observed.
+    lane = {"applicant_rows": 533, "patent_assignees": 179,
+            "gap": {"need_records": 2467, "need_orgs": 321}}
+    text = " ".join(re.sub(r"<[^>]+>", " ", _clause_progress(lane, {"total": 333, "downgraded": 215,
+                                                                  "absent": 118, "notices": 9})).split())
+    assert "实测速率" in text
+    assert ("连续" in text and "夜净增为 0" in text) or ("当前速率是 0" in text) or ("还没有带预算的夜晚" in text)
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 
