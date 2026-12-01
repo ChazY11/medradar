@@ -15298,6 +15298,46 @@ def test_the_anonymous_entry_has_a_request_budget_and_loopback_is_exempt():
     assert b"retry-after" in source.encode()
 
 
+def test_the_public_export_size_is_stated_in_megabytes(tmp_path):
+    """Round 171. The export links are on the pages and the entry is anonymous, so `/download?kind=trials&format=json` answers 1.29 MB to
+    anyone. Nothing is hidden - but "we never measured the public export" is the gap that turns growth into an incident."""
+    import json
+    import re
+
+    from medradar.radar.pages import _export_size_block
+    from tools.export_sizes import EXPORTS, PAGES, measure
+
+    assert any("trials" in path for path in EXPORTS)
+    assert "/" in PAGES and "/ops" in PAGES
+    # An unreachable service is "cannot say", not a zero-size export.
+    dead = measure("http://127.0.0.1:9/", timeout=1.0)
+    assert dead["status"] == 0 and dead["bytes"] == 0 and dead.get("error")
+
+    radar = tmp_path / "radar"
+    radar.mkdir()
+    report = {
+        "measured_at": "2026-12-02T07:10:00Z", "largest_export_bytes": 1_352_000,
+        "exports": [
+            {"url": "/download?kind=trials&format=json", "status": 200, "bytes": 1_318_000, "seconds": 0.13},
+            {"url": "/download?kind=preprints&format=json", "status": 200, "bytes": 646_000, "seconds": 0.07},
+        ],
+    }
+    (radar / "export_sizes.json").write_text(json.dumps(report), encoding="utf-8")
+    text = " ".join(re.sub(r"<[^>]+>", " ", _export_size_block(radar)).split())
+    assert "公开导出有多大" in text
+    assert "1.29 MB" in text, text                     # 1_352_000 bytes, stated in MB
+    assert "没有按条数截断" in text
+    # The table formats thousands with a separator; the first draft of this assertion wrote "1287 KB" and failed on the comma.
+    assert "1,287 KB" in text and "631 KB" in text
+    # The parameter column shows the query string, never the loopback address the tool measured from.
+    assert "127.0.0.1" not in text
+    assert "?kind=trials" in text
+    # The block refuses to claim the data cannot be taken wholesale.
+    assert "这一条现在不成立" in text
+
+    assert _export_size_block(tmp_path / "absent") == ""
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 

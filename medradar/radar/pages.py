@@ -1818,6 +1818,7 @@ def ops_page(*, data: Mapping[str, Any], build: Mapping[str, Any] | None = None,
 {_patent_weeks_block(patent_weeks)}
 {_patent_window_block(radar_dir)}
 {_patent_group_block()}
+{_export_size_block(radar_dir)}
 {_claims_block()}
 {_health_summary_block(patent_nights, patent_weeks)}
 {_last_green_block(radar_dir)}
@@ -4647,6 +4648,46 @@ def _patent_window_block(radar_dir: Any = None) -> str:
             '（实测：19 次关着时的探测白花了 62 次请求，所以把每次的代价压到 1 次）；'
             '<b>门开着时连续抢片，每片 2 家公司 8 页、最多 20 次请求，最多 4 片</b>，第一次被拒就停。'
             '每次探测都记账，开与不开都记——这样「门多久开一次」是量出来的，不是猜的。</p>')
+
+
+def _export_size_block(radar_dir: Any = None) -> str:
+    """What the public entry will actually hand out, in megabytes, measured.
+
+    Round 171. With the credential prompt off, `/download?kind=trials&format=json` answers 1.29 MB in 0.13 s. Nothing is hidden (the export
+    links are on the pages), but "we never measured the size of the public export" is the gap that turns growth into an incident. The
+    numbers here come from `tools/export_sizes.py`; when they move, the block moves with them.
+    """
+    import json as _json
+    from pathlib import Path as _P
+
+    try:
+        from .paper_abstract import default_radar_dir
+
+        base = Path(str(radar_dir)) if radar_dir not in (None, "", ".") else default_radar_dir()
+        report = _json.loads((_P(base) / "export_sizes.json").read_text(encoding="utf-8"))
+        exports = report.get("exports") or []
+    except Exception:  # noqa: BLE001 - the block renders without it
+        return ""
+    rows = []
+    for item in exports:
+        url = str(item.get("url") or "")
+        kind = url.split("kind=")[-1].split("&")[0]
+        # Show the query string only. The first version stripped "/download?" from the **full** URL and printed
+        # `http://127.0.0.1:8791kind=...` - a local address leaking into a public page.
+        query = url.split("/download?", 1)[-1] if "/download?" in url else url
+        rows.append(f'<tr><td>{esc(kind)}</td><td class="num">{n(round(int(item.get("bytes") or 0) / 1024))} KB</td>'
+                    f'<td class="small muted">?{esc(query)}</td></tr>')
+    if not rows:
+        return ""
+    largest = int(report.get("largest_export_bytes") or 0)
+    return ('<h3 id="export-sizes">公开导出有多大：量过的数</h3>'
+            f'<p class="small">这份站点现在是匿名的，导出链接也公开。<b>最大的一个导出现在是 '
+            f'{largest / 1024 / 1024:.2f} MB，没有按条数截断</b>——所以"公开"在这里是字面意思，不是「看得到但拿不走」。</p>'
+            '<div class="card"><table><thead><tr><th>导出</th><th>体积</th><th>参数</th></tr></thead>'
+            f'<tbody>{"".join(rows)}</tbody></table></div>'
+            f'<p class="muted small">测量于 {esc(str(report.get("measured_at") or "")[:16].replace("T", " "))}，'
+            '由 <code>tools/export_sizes.py</code> 走 loopback 实测；体积随数据增长，下一次测量会把它带上来。'
+            '如果你要的是「能读但不能整库拿走」，这一条现在不成立——需要的是限流之外的另一道限制，而不是装作没有。</p>')
 
 
 def _patent_group_block(lane: Mapping[str, Any] | None = None) -> str:
