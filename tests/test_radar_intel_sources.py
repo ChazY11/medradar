@@ -11704,6 +11704,11 @@ def test_no_count_describes_a_slice_while_claiming_the_population():
     assert report["functions"] > 100, report          # not a vacuous pass
     assert report["verdict"] in ("ok", "findings")
     assert not report["findings"], [f"{i['function']}:{i['line']} {i['detail']}" for i in report["findings"]]
+    # Round 90 audit: the tool judges one module and must say so, or "no findings" reads as "the repository is clean".
+    assert report["judged"] == ["medradar/radar/pages.py"]
+    assert report["unreviewed"], "其它模块里的同类形状必须被列出（只列不判）"
+    for item in report["unreviewed"]:
+        assert item["module"] != "medradar/radar/pages.py"
 
     # A planted case must be caught: sliced, counted, no total anywhere in the function.
     root = _Path(__file__).resolve().parents[1]

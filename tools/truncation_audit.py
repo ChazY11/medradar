@@ -33,7 +33,22 @@ from pathlib import Path
 from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
+#: The modules whose numbers reach a reader. Only these are judged, because only here does "a count that describes the
+#: slice" become a sentence someone acts on.
 TARGETS = ("medradar/radar/pages.py",)
+
+#: Scanned and **listed but not judged**. Round 90's audit measured 30 more functions with the same shape (a slice, then a
+#: `len()` of it) across 20 modules - including `report.py` and `product/brief.py`, which do produce figures. Calling the
+#: run "clean" while only looking at one file would be the same mistake as a search hit counted as an applicant.
+CONTEXT_TARGETS = (
+    "medradar/radar/answer.py",
+    "medradar/radar/intelligence.py",
+    "medradar/radar/ledger.py",
+    "medradar/radar/preprint_meta.py",
+    "medradar/product/brief.py",
+    "medradar/frontier.py",
+    "medradar/report.py",
+)
 
 #: A function that keeps both numbers is fine; these names are how it says so.
 TOTAL_HINTS = re.compile(r"\b(\w*_total\w*|before_\w+|matched_n|uncapped\w*|capped|total_?\w*)\b")
@@ -101,8 +116,29 @@ def audit(paths: tuple[str, ...] | None = None) -> dict[str, Any]:
     if not scanned:
         return {"verdict": "unknown", "reason": "一个函数都没扫到——检查器自己坏了",
                 "findings": [], "functions": 0, "candidates": 0}
+
+    # Not judged, but named: a reader of this output must not conclude the repository is clean.
+    unreviewed: list[dict[str, Any]] = []
+    for module in CONTEXT_TARGETS:
+        path = ROOT / module
+        if not path.is_file():
+            continue
+        try:
+            tree = ast.parse(path.read_text(encoding="utf-8"))
+        except SyntaxError:
+            continue
+        for fn in [n for n in ast.walk(tree) if isinstance(n, ast.FunctionDef)]:
+            caps = _slice_caps(fn)
+            if not caps:
+                continue
+            names = {name for _line, name in _len_uses(fn)}
+            hit = sorted(set(caps) & names)
+            if hit:
+                unreviewed.append({"module": module, "function": fn.name, "variables": hit})
+
     return {"verdict": "findings" if findings else "ok", "reason": "",
-            "findings": findings, "functions": scanned, "candidates": candidates}
+            "findings": findings, "functions": scanned, "candidates": candidates,
+            "judged": list(TARGETS), "unreviewed": unreviewed}
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -117,6 +153,12 @@ def main(argv: list[str] | None = None) -> int:
         print(json.dumps(report, ensure_ascii=False, indent=2))
     else:
         print("  scanned %d functions, %d sliced-then-len uses" % (report["functions"], report["candidates"]))
+        # Say what was judged and what was only listed - otherwise "no findings" reads as "the whole repository is clean".
+        judged = "、".join(report.get("judged") or [])
+        pending = report.get("unreviewed") or []
+        print(f"  判定范围：{judged}；另有 {len(pending)} 处在其它模块里（只列出、不判定）")
+        for item in pending[:8]:
+            print(f"    [待审] {item['module']} {item['function']}(): {', '.join(item['variables'])}")
         for item in report["findings"]:
             print(f"    [{item['function']}] 第 {item['line']} 行：{item['detail']}")
         if report["verdict"] == "ok":
