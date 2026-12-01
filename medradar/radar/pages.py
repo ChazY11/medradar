@@ -3264,6 +3264,19 @@ def _bodyless_page(payload: Mapping[str, Any], *, all_rows: Sequence[Mapping[str
             absent_count += 1
     # Round 78: `rows` is the page slice, the two counters are the whole list, so this printed 「-241 条还没有查过」.
     unseen = max(0, len(counted) - downgraded - absent_count)
+    # Round 114: 「32 条还没有查过」 was a number with no list behind it. These are the records the next nights will ask about,
+    # so the page shows the identifiers - a reader can check one of them by hand, and a number that cannot be checked is a
+    # number to be taken on faith.
+    unseen_rows: list[dict[str, Any]] = []
+    for item in counted:
+        ident = str(item.get("identifier") or "")
+        if not ident:
+            continue
+        if abstract_lookup(abstracts, identifier=ident, doi=str(item.get("doi") or "")):
+            continue
+        if absent_lookup(abstracts, identifier=ident, doi=str(item.get("doi") or "")):
+            continue
+        unseen_rows.append(item)
     try:
         schedule = _retry_schedule(counted, abstracts)
     except Exception:  # noqa: BLE001 - the page renders without the schedule
@@ -3287,6 +3300,13 @@ def _bodyless_page(payload: Mapping[str, Any], *, all_rows: Sequence[Mapping[str
                              f'标记满 {n(int(schedule["age_days"]))} 天）；还有 {n(int(schedule["waiting_for_age_gate"]))} 条'
                              '标记还没到复核期，这一夜不会再打扰源。'
                              if schedule else '')
+                         # Round 114: the list itself, capped at ten - enough to check by hand, short enough to read.
+                         + (('<br><b>还没有查过的，前 %d 条：</b>' % min(10, len(unseen_rows))
+                             + '；'.join(
+                                 f'{esc(str(row.get("identifier")))}（{esc(str(row.get("status") or "?"))}）'
+                                 for row in unseen_rows[:10])
+                             + (f'；另有 {n(len(unseen_rows) - 10)} 条没列出' if len(unseen_rows) > 10 else ''))
+                            if unseen_rows else '')
                           + '</p>')
     head = (f'<p class="muted small">语料一共收录了 {n(total)} 条「知道它存在、但拿不到正文」的记录'
             f'（{breakdown}）。'

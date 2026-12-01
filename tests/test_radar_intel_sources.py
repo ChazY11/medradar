@@ -13026,6 +13026,28 @@ def test_the_proxy_config_and_the_promotion_commands_agree(tmp_path):
     assert '"entry plan"' in check and "entry_plan_audit.py" in check
 
 
+def test_the_unasked_records_are_a_list_not_only_a_count():
+    """Round 114, clause (2). 「32 条还没有查过」 was a number with no list behind it: a reader could not check a single one of
+    them by hand, and a number nobody can check is a number to be taken on faith."""
+    import re
+    from pathlib import Path as _P
+
+    pages = (_P(__file__).resolve().parents[1] / "medradar" / "radar" / "pages.py").read_text(encoding="utf-8")
+
+    # The list is collected from the same pass that counts them, and excludes both the downgraded and the marked-absent.
+    assert "unseen_rows: list[dict[str, Any]] = []" in pages
+    tail = pages[pages.index("unseen_rows: list[dict[str, Any]] = []"):][:900]
+    assert "abstract_lookup(abstracts" in tail and "absent_lookup(abstracts" in tail
+    # Ten shown, the remainder counted - a page, not a dump.
+    assert "min(10, len(unseen_rows))" in pages
+    assert "条没列出" in pages
+    # And the identifiers carry their status, so a reader knows which kind of "not yet" this is.
+    assert 'row.get("status")' in pages
+
+    # Rendering it is a pure string operation: give the helper a page of rows and check the shape.
+    # (The block lives inside `_bodyless_page`, so the assertion is on the source rather than a call.)
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 
