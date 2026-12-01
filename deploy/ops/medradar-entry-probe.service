@@ -1,0 +1,10 @@
+[Unit]
+Description=MedRadar relay address: record when a new URL first answers
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=medradar
+Environment=MEDRADAR_RADAR_DIR=/srv/medradar/data/radar
+ExecStart=/srv/medradar/radar-venv/bin/python /srv/medradar/radar/releases/intel-v4-202611231850/tools/entry_first_ok.py --radar /srv/medradar/data/radar --once
+TimeoutStartSec=120

@@ -14508,11 +14508,10 @@ def test_the_address_lifetime_distribution_and_the_number_that_does_not_exist():
     assert "2 个（33%）活不到 5 分钟" in text
     assert "读者遇到的是这个形状，不是中位数" in text
 
-    # The unmeasurable number is named as unmeasurable, with the reason and what would make it measurable.
-    assert "不给「地址启用后多久首次可用」" in text
-    assert "只在地址变更时写一行" in text
-    assert "得让探测脚本在每个新地址上写一行" in text
-    assert "不是算不出来" in text
+    # Round 149 asserted this number was unmeasurable; round 150 built the producer, so the block now reports its sample instead.
+    # The old sentences are gone on purpose - a page that still says 「这个数不存在」 after the producer shipped would be wrong.
+    assert "地址启用后多久首次可用" in text
+    assert "不给「地址启用后多久首次可用」" not in text
 
     # Too little history: no block at all, rather than a distribution over two points.
     assert _entry_lifetime_block([{"at": "2026-12-01T08:00:00Z"}]) == ""
@@ -14523,6 +14522,52 @@ def test_the_address_lifetime_distribution_and_the_number_that_does_not_exist():
                     for i in range(5)]
     long_text = " ".join(re.sub(r"<[^>]+>", " ", _entry_lifetime_block(long_history)).split())
     assert "没有活不到 5 分钟的地址" in long_text
+
+
+def test_the_missing_producer_now_exists_and_reports_its_sample(tmp_path):
+    """Round 150. Round 149's page said, correctly, that 「地址启用后多久首次可用」 did not exist. This is the producer for it: a timer
+    probes the newest address every two minutes and writes one row on the first success."""
+    import json
+    import re
+    from pathlib import Path as _P
+
+    from medradar.radar.pages import _first_ok_summary
+    from tools import entry_first_ok
+
+    radar = tmp_path / "radar"
+    radar.mkdir()
+    # No history at all: cannot check, and it says so rather than writing a row about nothing.
+    assert entry_first_ok.main(["--radar", str(radar), "--once"]) == 3
+
+    (radar / "public_url_history.tsv").write_text(
+        "2026-12-01T18:24:01+08:00\thttps://abc.app.lhr.life\n", encoding="utf-8")
+    # The producer is idempotent by URL: a second run must not append a second row.
+    log = radar / "entry_first_ok.jsonl"
+    log.write_text(json.dumps({"url": "https://abc.app.lhr.life", "issued_at": "2026-12-01T18:24:01+08:00",
+                               "first_ok_at": "2026-12-01T10:26:00Z", "seconds": 118.0}) + "\n",
+                   encoding="utf-8")
+    before = log.read_text(encoding="utf-8")
+    assert entry_first_ok.main(["--radar", str(radar), "--once"]) == 0
+    assert log.read_text(encoding="utf-8") == before
+
+    # The page reports the sample size, because a median over one address is not the same claim as over forty.
+    text = " ".join(re.sub(r"<[^>]+>", " ", _first_ok_summary(radar)).split())
+    assert "地址启用后首次可用" in text
+    assert "中位 118 秒" in text and "样本 1 个" in text
+    assert "样本少时这只是那几次的样子" in text
+
+    # With no log the page says the producer exists and there are no samples yet - not that the number is unmeasurable.
+    empty = tmp_path / "empty"
+    empty.mkdir()
+    empty_text = " ".join(re.sub(r"<[^>]+>", " ", _first_ok_summary(empty)).split())
+    assert "现在有记录了" in empty_text and "还没有样本" in empty_text
+
+    # The unit files that run it are in the repository, so a deploy does not depend on memory.
+    root = _P(__file__).resolve().parents[1]
+    assert (root / "deploy" / "ops" / "medradar-entry-probe.service").is_file()
+    assert (root / "deploy" / "ops" / "medradar-entry-probe.timer").is_file()
+    timer = (root / "deploy" / "ops" / "medradar-entry-probe.timer").read_text(encoding="utf-8")
+    assert "OnUnitActiveSec=2min" in timer
 
 
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):

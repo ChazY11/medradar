@@ -1,0 +1,10 @@
+[Unit]
+Description=MedRadar relay address first-answer probe (every 2 minutes)
+
+[Timer]
+OnBootSec=3min
+OnUnitActiveSec=2min
+Unit=medradar-entry-probe.service
+
+[Install]
+WantedBy=timers.target
