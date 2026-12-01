@@ -61,6 +61,12 @@ CHECKS: tuple[tuple[str, list[str], str, bool], ...] = (
                           "--auth-file", "/etc/medradar/export-audit.cred", "--kinds", "trials",
                           "--population", "膝关节", "关节部件", "--entities"],
      "页面上的方向条数与导出文件的行数不一致——同一个标签下两个人群", False),
+    # Round 103: the stable entry is one console action away, and that action is checkable. This reports whether the ports
+    # answer **from outside** and names the missing step when they do not - it never touches the server.
+    # `--state-exit`: this asks whether the state can be determined, not whether promotion is possible. A shut console
+    # firewall is an external fact, not a fault of this deployment, and a permanently red item is one nobody reads.
+    ("entry promote", [str(ROOT / "tools" / "entry_promote.py"), "--state-exit"],
+     "入口状态判不出来——探测本身失败（DNS 或不许出网）", True),
     # Round 100 audit: a check that is green is not evidence that it can turn red. This reports how many items have a test
     # that injects a fault; it does not gate, because the three without one need a live deployment to exercise.
     ("check sensitivity", [str(ROOT / "tools" / "selfcheck_sensitivity.py")],
@@ -151,6 +157,10 @@ def _run(argv: list[str], *, timeout: float) -> dict[str, Any]:
 
 #: Checks that only mean something on the host itself, with the reason to print elsewhere.
 HOST_ONLY = {"night verdict": "工作机上没有夜间账本",
+             # The recorded external probe lives in the deployment's radar directory; on a workstation there is nothing to
+             # read, and "missing" there is not a finding about the deployment.
+             "entry probe": "工作机上没有站外实测记录（它记在部署目录里）",
+             "night consistency": "工作机上没有夜间账本，也没有那些表",
              "stall audit": "工作机上没有夜间账本",
              "deploy stamp": "工作机上没有部署戳记",
              "export audit": "工作机上没有在跑的服务，也没有本机凭据文件",

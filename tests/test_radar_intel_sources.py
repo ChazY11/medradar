@@ -12683,6 +12683,47 @@ def s_count_is_here(pages: str) -> bool:
     return pages.count("body_text = _with_count(body_text") >= 5 and "if format != \"md\":" in pages
 
 
+def test_promoting_the_entry_refuses_while_the_ports_are_shut():
+    """Round 103, clause (3). "Once the ports answer" has been a sentence in a Caddyfile header for weeks. A precondition that
+    can be checked turns it into a step: this refuses to touch the server while 80/443 are closed, names the one console
+    action, and does not pretend to have an install path it has never been able to rehearse."""
+    import json
+    import subprocess
+    import sys
+    from pathlib import Path as _P
+
+    from tools.entry_promote import APPLY_STEPS, CONSOLE_STEP, probe
+
+    # A closed port on loopback is a safe, local probe: nothing listens there.
+    closed = probe("127.0.0.1", 9, 1.0)
+    assert closed["open"] is False and closed["reason"]
+
+    # The console action is a named path, not "open the firewall".
+    assert "防火墙" in CONSOLE_STEP and "80" in CONSOLE_STEP and "443" in CONSOLE_STEP
+    # The plan and the apply share one list, so they cannot describe different procedures.
+    assert any("Caddyfile.radar" in step for step in APPLY_STEPS)
+    assert any("systemctl" in step for step in APPLY_STEPS)
+
+    root = _P(__file__).resolve().parents[1]
+    # Against the real host, with the ports shut, --apply must refuse - and its refusal must be a refusal, not a traceback.
+    result = subprocess.run(
+        [sys.executable, str(root / "tools" / "entry_promote.py"),
+         "--host", "127.0.0.1", "--timeout", "1", "--apply"],
+        capture_output=True, text=True, timeout=180)
+    assert result.returncode == 1, (result.returncode, result.stdout[-300:], result.stderr[-300:])
+    assert "拒绝执行" in result.stdout
+    assert "前置条件不成立" in result.stdout
+
+    # The machine-readable form says the same thing, so a caller does not have to parse prose.
+    as_json = subprocess.run(
+        [sys.executable, str(root / "tools" / "entry_promote.py"),
+         "--host", "127.0.0.1", "--timeout", "1", "--json"],
+        capture_output=True, text=True, timeout=180)
+    payload = json.loads(as_json.stdout)
+    assert payload["can_promote"] is False and payload["open"] == []
+    assert payload["console_step"] == CONSOLE_STEP
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 
