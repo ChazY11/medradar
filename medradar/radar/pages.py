@@ -1561,6 +1561,7 @@ def ops_page(*, data: Mapping[str, Any], build: Mapping[str, Any] | None = None,
 {_night_deltas(night or {})}
 {_tunnel_block(tunnel_history or [])}
 {_entry_block(radar_dir=radar_dir)}
+{_selfcheck_history_block(radar_dir)}
 {_precomputed_block(precomputed or [])}
 {_access_ask_block()}
 <p class="lede">这台机器现在怎么样：部署的是哪个提交、自检过没过、物化表新不新、夜间任务做了什么。
@@ -2532,8 +2533,10 @@ def _entry_block(probe: Any = None, radar_dir: Any = None) -> str:
         # None and the block would always claim "no record". Fall back to the same environment variable the nightly uses.
         import os as _os
 
-        base = str(radar_dir or _os.environ.get("MEDRADAR_RADAR_DIR") or "")
-        root = _P(base) if base else None
+        base = str(radar_dir or "").strip()
+        if base in ("", "."):
+            base = str(_os.environ.get("MEDRADAR_RADAR_DIR") or "").strip()
+        root = _P(base) if base and base != "." else None
         # Only the recorded file in the radar directory: a page that also reads `out/` from whatever directory the
         # process happens to run in will pick up a developer's scratch file and present it as a measurement.
         if root is not None:
@@ -3745,6 +3748,62 @@ def _scope_age(computed_at: Any) -> dict[str, str] | None:
     if when is None:
         return None
     return {"when": when.strftime("%Y-%m-%d %H:%M"), "phrase": phrase(hours_since(computed_at))}
+
+
+def _selfcheck_history_block(radar_dir: Any = None) -> str:
+    """Which self-check item has been failing, and when - the part a live status cannot tell you.
+
+    Round 87. The page shows the current verdict of 18 checks. A check that is green now may have been red an hour ago, and
+    the next person looking has no way to tell. This reads the recorded runs and shows only the items that were not passes,
+    so the block is empty when everything has been fine.
+    """
+    import os as _os
+
+    try:
+        from .selfcheck_history import summary as _summary  # type: ignore[import-not-found]
+    except ImportError:
+        import sys as _sys
+        from pathlib import Path as _P
+
+        tools = _P(__file__).resolve().parents[2] / "tools"
+        if str(tools) not in _sys.path:
+            _sys.path.insert(0, str(tools))
+        try:
+            from selfcheck_history import summary as _summary  # type: ignore[import-not-found]
+        except ImportError:
+            return ""
+
+    # `Path("")` is truthy and stringifies to ".", so a caller that passes it sent us to the process's working directory -
+    # where there is of course no history file, and the block announced "还没有自检历史" while the file sat in the radar
+    # directory. Treat the empty forms as "not given".
+    base = str(radar_dir or "").strip()
+    if base in ("", "."):
+        base = str(_os.environ.get("MEDRADAR_RADAR_DIR") or "").strip() or ""
+    base = base or None
+    try:
+        report = _summary(base)
+    except Exception as error:  # noqa: BLE001 - the block is optional
+        return f'<p class="small muted">自检历史读不出来（{type(error).__name__}）。</p>'
+    if not report.get("available"):
+        return ('<p class="small muted">还没有自检历史。'
+                '跑一次 <code>tools/selfcheck.py --record</code> 就有了——'
+                '在那之前，这一块只说"没有记录"，不替它说"一直很好"。</p>')
+
+    trouble = [item for item in report["items"] if item["fails"] or item["unknown"]]
+    if not trouble:
+        return (f'<p class="small muted">最近 {n(report["runs"])} 次自检（{esc(str(report["oldest"])[:16])} → '
+                f'{esc(str(report["newest"])[:16])}）里，每一项都是通过的。</p>')
+    rows = "".join(
+        f'<tr><td>{esc(item["name"])}</td>'
+        f'<td class="num">{n(item["fails"])}</td>'
+        f'<td class="num">{n(item["unknown"])}</td>'
+        f'<td class="small">{esc(str(item["last_fail"] or "—")[:16])}</td>'
+        f'<td class="small muted">{esc(item["last_detail"][:60])}</td></tr>'
+        for item in trouble)
+    return (f'<p class="small">最近 {n(report["runs"])} 次自检里，这些项没有一直通过——'
+            '<b>现在可能是绿的，红过这件事仍然算数</b>。</p>'
+            '<div class="card"><table><thead><tr><th>检查项</th><th>失败次数</th><th>说不了</th>'
+            f'<th>最近一次失败</th><th>它当时怎么说</th></tr></thead><tbody>{rows}</tbody></table></div>')
 
 
 def _precomputed_block(rows: Sequence[Mapping[str, Any]]) -> str:

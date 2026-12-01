@@ -11895,6 +11895,57 @@ def test_the_entry_measurement_ages_and_the_reader_is_told_the_link_expires(tmp_
     assert '"entry probe"' in check_tool and "entry_probe_check.py" in check_tool
 
 
+def test_a_check_that_is_green_now_still_remembers_being_red(tmp_path):
+    """Round 87. The /ops page showed the current verdict of 18 checks and nothing about yesterday: a check that failed and
+    recovered left no trace, and "was this stable" was unanswerable from the site."""
+    import json
+    import re
+    from pathlib import Path as _Path
+
+    from medradar.radar.pages import _selfcheck_history_block
+    from tools.selfcheck_history import history_path, record, summary
+
+    ledger = tmp_path / "selfcheck_history.jsonl"
+
+    def row(name, status, detail=""):
+        return {"name": name, "status": status, "seconds": 0.1, "detail": detail}
+
+    # Two runs: one where two items failed, one where everything passed.
+    record([row("link audit", "fail", "有链接的参数名路由不接受"), row("gap audit", "pass")],
+           radar_dir=str(tmp_path))
+    record([row("link audit", "pass"), row("gap audit", "pass")], radar_dir=str(tmp_path))
+
+    report = summary(str(tmp_path))
+    assert report["available"] and report["runs"] == 2
+    link = next(item for item in report["items"] if item["name"] == "link audit")
+    # Green now, but the failure is still on the record - that is the whole point.
+    assert link["last_status"] == "pass" and link["fails"] == 1 and link["last_fail"]
+
+    text = " ".join(re.sub(r"<[^>]+>", " ", _selfcheck_history_block(str(tmp_path))).split())
+    assert "link audit" in text and "红过这件事仍然算数" in text
+
+    # Clean history: the block says so instead of showing an empty table.
+    record([row("link audit", "pass")], radar_dir=str(tmp_path / "clean"))
+    (tmp_path / "clean").mkdir(exist_ok=True)
+    record([row("link audit", "pass")], radar_dir=str(tmp_path / "clean"))
+    clean = " ".join(re.sub(r"<[^>]+>", " ", _selfcheck_history_block(str(tmp_path / "clean"))).split())
+    assert "每一项都是通过的" in clean
+
+    # No history at all: says what to run, and does not claim everything is fine.
+    empty = " ".join(re.sub(r"<[^>]+>", " ", _selfcheck_history_block(str(tmp_path / "nothing"))).split())
+    assert "还没有自检历史" in empty
+
+    # On a workstation the record must not be written to a server path - the first version created D:\srv\... by mkdir and
+    # then every later run believed it was on the box.
+    assert history_path(str(tmp_path)).name == "selfcheck_history.jsonl"
+    tools = (_Path(__file__).resolve().parents[1] / "tools" / "selfcheck_history.py").read_text(encoding="utf-8")
+    assert 'os.name != "nt"' in tools
+
+    # And the self-check can be told to record itself.
+    selfcheck = (_Path(__file__).resolve().parents[1] / "tools" / "selfcheck.py").read_text(encoding="utf-8")
+    assert '"--record"' in selfcheck
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 

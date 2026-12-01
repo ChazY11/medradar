@@ -1,0 +1,141 @@
+"""Which self-check item failed, when, and how often - the part a live status cannot tell you.
+
+A check that is green right now was possibly red an hour ago, and whoever looks next has no way to know. This keeps a
+one-line record per run and answers three questions per item: when did it last pass, when did it last fail, and how many
+of the last N runs were not passes.
+
+    python tools/selfcheck.py --record        # appends one row per run to <radar>/selfcheck_history.jsonl
+    python tools/selfcheck_history.py         # human summary; exit 0 clean, 1 something failed recently, 3 no history
+
+The file is append-only and bounded by the reader (last N runs), not by a rotation job - a history that silently forgets is
+the failure this project keeps removing.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import sys
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Any
+
+#: How many runs the summary looks at. Twenty is about a week of deploys plus the nightly.
+WINDOW = 20
+
+FIELDS = ("name", "status", "seconds", "detail")
+
+
+#: Where the history goes when neither an argument nor an environment variable says otherwise. On the box this is set by
+#: the service; on a workstation the default would otherwise be the server path, and the run would write to C:\srv\... and
+#: report success for a file nobody will read (measured in round 87).
+DEFAULT_DIR = "/srv/medradar/data/radar"
+
+
+def history_path(radar_dir: str | None = None) -> Path:
+    explicit = str(radar_dir or os.environ.get("MEDRADAR_RADAR_DIR") or "").strip()
+    if explicit:
+        return Path(explicit) / "selfcheck_history.jsonl"
+    # Platform, not directory existence: the first version asked `is_dir()`, the first run created `D:\srv\...` by
+    # mkdir, and every later run then believed it was on the box.
+    if os.name != "nt" and Path(DEFAULT_DIR).parent.is_dir():
+        return Path(DEFAULT_DIR) / "selfcheck_history.jsonl"
+    # No server layout here: keep the record beside the repository instead of inventing an absolute path.
+    return Path(__file__).resolve().parents[1] / "out" / "selfcheck_history.jsonl"
+
+
+def record(rows: list[dict[str, Any]], radar_dir: str | None = None) -> Path:
+    path = history_path(radar_dir)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    entry = {
+        "at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "total": len(rows),
+        "failed": sum(1 for row in rows if row.get("status") == "fail"),
+        "unknown": sum(1 for row in rows if row.get("status") == "unknown"),
+        "rows": [{key: row.get(key) for key in FIELDS} for row in rows],
+    }
+    with path.open("a", encoding="utf-8") as handle:
+        handle.write(json.dumps(entry, ensure_ascii=False) + "\n")
+    return path
+
+
+def summary(radar_dir: str | None = None, *, window: int = WINDOW) -> dict[str, Any]:
+    path = history_path(radar_dir)
+    try:
+        lines = path.read_text(encoding="utf-8").splitlines()
+    except OSError:
+        return {"available": False, "runs": 0, "items": [], "reason": "还没有自检历史"}
+    runs: list[dict[str, Any]] = []
+    for line in lines[-window:]:
+        try:
+            runs.append(json.loads(line))
+        except ValueError:
+            continue          # a half-written line from a killed run is not a reason to fail
+    if not runs:
+        return {"available": False, "runs": 0, "items": [], "reason": "历史文件里没有可读的行"}
+
+    items: dict[str, dict[str, Any]] = {}
+    for run in runs:
+        at = str(run.get("at") or "")
+        for row in run.get("rows") or []:
+            name = str(row.get("name") or "")
+            if not name:
+                continue
+            entry = items.setdefault(name, {"name": name, "runs": 0, "fails": 0, "unknown": 0,
+                                            "last_pass": None, "last_fail": None, "last_status": None,
+                                            "last_detail": ""})
+            entry["runs"] += 1
+            status = str(row.get("status") or "")
+            entry["last_status"] = status
+            entry["last_detail"] = str(row.get("detail") or "")
+            if status == "pass":
+                entry["last_pass"] = at
+            elif status == "fail":
+                entry["last_fail"] = at
+                entry["fails"] += 1
+            elif status == "unknown":
+                entry["unknown"] += 1
+    return {
+        "available": True,
+        "runs": len(runs),
+        "window": window,
+        "newest": str(runs[-1].get("at") or ""),
+        "oldest": str(runs[0].get("at") or ""),
+        "items": sorted(items.values(), key=lambda item: (-item["fails"], item["name"])),
+    }
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--radar-dir", default=None)
+    parser.add_argument("--window", type=int, default=WINDOW)
+    parser.add_argument("--json", action="store_true")
+    args = parser.parse_args(argv)
+    report = summary(args.radar_dir, window=args.window)
+
+    if args.json:
+        print(json.dumps(report, ensure_ascii=False, indent=2))
+    elif not report["available"]:
+        print(f"  说不了：{report['reason']}")
+    else:
+        print(f"  最近 {report['runs']} 次自检（{report['oldest']} → {report['newest']}）")
+        for item in report["items"]:
+            if not item["fails"] and not item["unknown"]:
+                continue
+            bits = []
+            if item["fails"]:
+                bits.append(f"失败 {item['fails']}/{item['runs']} 次，最近一次 {item['last_fail']}")
+            if item["unknown"]:
+                bits.append(f"说不了 {item['unknown']} 次")
+            print(f"    {item['name']:<16} " + "；".join(bits))
+        if not [i for i in report["items"] if i["fails"] or i["unknown"]]:
+            print("    这段时间里每一项都是通过的")
+
+    if not report["available"]:
+        return 3
+    return 1 if any(item["fails"] for item in report["items"]) else 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

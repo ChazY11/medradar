@@ -163,9 +163,19 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--json", action="store_true")
     parser.add_argument("--quick", action="store_true", help="skip the two slow probes")
+    # Round 87: a check that is green now may have been red an hour ago, and the next person cannot tell. One line per run
+    # makes "did this fail recently" answerable; see tools/selfcheck_history.py.
+    parser.add_argument("--record", action="store_true", help="append this run to the history file")
     args = parser.parse_args()
 
     rows = run_all(quick=args.quick)
+    if args.record:
+        try:
+            from selfcheck_history import record as record_run
+
+            print(f"  已记入历史：{record_run(rows)}")
+        except Exception as error:  # noqa: BLE001 - a run that cannot record still answers the question it was asked
+            print(f"  历史没记上（{type(error).__name__}）：这一趟的结论照样有效")
     failed = [row for row in rows if row["status"] == "fail"]
     skipped = [row for row in rows if row["status"] == "skip"]
     unknown = [row for row in rows if row["status"] == "unknown"]
