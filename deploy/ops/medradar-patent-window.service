@@ -1,0 +1,9 @@
+[Unit]
+Description=MedRadar patent window probe (cheap, frequent, stops at the first refusal)
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=medradar
+ExecStart=/bin/sh /srv/medradar/intel/patent_window.sh
+TimeoutStartSec=300

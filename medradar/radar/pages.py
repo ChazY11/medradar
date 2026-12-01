@@ -1815,6 +1815,7 @@ def ops_page(*, data: Mapping[str, Any], build: Mapping[str, Any] | None = None,
 {_entry_block(radar_dir=radar_dir)}
 {_patent_nights_block(patent_nights)}
 {_patent_weeks_block(patent_weeks)}
+{_patent_window_block(radar_dir)}
 {_claims_block()}
 {_health_summary_block(patent_nights, patent_weeks)}
 {_last_green_block(radar_dir)}
@@ -4512,6 +4513,54 @@ _TABLE_LABELS: dict[str, str] = {
     "product_code_class": "产品码口径（表）",
     "specialty_stats": "领域分布",
 }
+
+
+def _patent_window_block(radar_dir: Any = None) -> str:
+    """How often the patent source's window is actually open, and what the probes brought back.
+
+    Round 161. Measured 2026-12-02: the source answered 200 at 02:52, then 500, then 503 to the same requests minutes later. The nightly
+    spends three attempts inside one fixed half-hour, so it catches an open window by luck - which is what twenty-one zero nights look
+    like. A cheap quarter-hourly probe records every attempt, open or shut, so the page can state the real duty cycle instead of guessing.
+    """
+    from pathlib import Path as _P
+
+    import json as _json
+
+    try:
+        from .paper_abstract import default_radar_dir
+
+        base = Path(str(radar_dir)) if radar_dir not in (None, "", ".") else default_radar_dir()
+        log = _P(base) / "patent_window.jsonl"
+        if not log.is_file():
+            return ""
+        rows = []
+        for line in log.read_text(encoding="utf-8", errors="replace").splitlines():
+            line = line.strip()
+            if not line:
+                continue
+            try:
+                row = _json.loads(line)
+            except ValueError:
+                continue
+            if isinstance(row, dict):
+                rows.append(row)
+    except Exception:  # noqa: BLE001 - the block renders without it
+        return ""
+    if not rows:
+        return ""
+    recent = rows[-96:]                      # about the last day at a quarter-hour cadence
+    opened = [row for row in recent if int(row.get("net") or 0) > 0 or int(row.get("rows") or 0) > 0]
+    requests = sum(int(row.get("requests") or 0) for row in recent)
+    gained = sum(int(row.get("net") or 0) for row in recent)
+    share = int(round(len(opened) * 100 / len(recent))) if recent else 0
+    verdict = ("窗口大部分时间是关的——这就是二十一夜零净增的样子，不是抓得不够努力"
+               if share < 20 else "窗口开着的时间不少，值得继续按这个节奏探")
+    return ('<h2 id="patent-window">窗口探测：这扇门多久开一次</h2>'
+            f'<p class="small">最近 {n(len(recent))} 次探测（约一天，每 15 分钟一次）：'
+            f'<b>{n(len(opened))} 次门是开的（{share}%）</b>，共花 {n(requests)} 次请求，'
+            f'带回 {n(gained)} 条新的申请人记录。{verdict}。</p>'
+            '<p class="muted small">探测是廉价且自限的：1 家公司、3 页、最多 6 次请求，第一次被拒就停。'
+            '门关着时一次探测只花一两秒。每次探测都记账，开与不开都记——这样「门多久开一次」是量出来的，不是猜的。</p>')
 
 
 def _patent_stop_rule(streak: int, since: str = "", gaps: int = 0) -> str:

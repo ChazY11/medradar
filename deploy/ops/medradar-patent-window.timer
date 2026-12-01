@@ -1,0 +1,10 @@
+[Unit]
+Description=Probe the patent source window every 15 minutes
+
+[Timer]
+OnBootSec=5min
+OnUnitActiveSec=15min
+Unit=medradar-patent-window.service
+
+[Install]
+WantedBy=timers.target

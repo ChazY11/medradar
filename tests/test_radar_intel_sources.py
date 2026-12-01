@@ -14951,6 +14951,45 @@ def test_a_run_that_never_reached_the_patent_step_counts_in_the_drought(tmp_path
     assert "开始了却没走到专利步骤" not in quiet
 
 
+def test_the_window_probe_reports_how_often_the_door_is_open(tmp_path):
+    """Round 161. The source answered 200 at 02:52 on 2026-12-02 and returned 500 then 503 minutes later. The nightly spends three
+    attempts inside one fixed half-hour, so it catches an open window by luck - which is what twenty-one zero nights look like from
+    outside. The probe records every attempt, open or shut."""
+    import json
+    import re
+
+    from medradar.radar.pages import _patent_window_block
+
+    radar = tmp_path / "radar"
+    radar.mkdir()
+    log = radar / "patent_window.jsonl"
+    rows = [{"at": "2026-12-02T02:52:00+08:00", "status": 0, "requests": 6, "blocked": 1,
+             "rows": 3, "net": 2, "stopped": 1}]
+    rows += [{"at": "2026-12-02T03:07:00+08:00", "status": 0, "requests": 1, "blocked": 1,
+              "rows": 0, "net": 0, "stopped": 1} for _ in range(9)]
+    log.write_text("\n".join(json.dumps(row) for row in rows) + "\n", encoding="utf-8")
+
+    text = " ".join(re.sub(r"<[^>]+>", " ", _patent_window_block(radar)).split())
+    assert "窗口探测：这扇门多久开一次" in text
+    assert "最近 10 次探测" in text
+    assert "1 次门是开的（10%）" in text
+    assert "带回 2 条新的申请人记录" in text
+    # A closed door is named as the explanation for the drought, not as a failure to try harder.
+    assert "不是抓得不够努力" in text
+    # And the cost of the probe is stated, so nobody has to worry that it is hammering the source.
+    assert "最多 6 次请求" in text and "第一次被拒就停" in text
+
+    # A healthy duty cycle reads differently.
+    healthy = [{"at": f"2026-12-02T03:{minute:02d}:00+08:00", "requests": 6, "blocked": 0,
+                "rows": 3, "net": 2, "stopped": 0} for minute in range(10)]
+    log.write_text("\n".join(json.dumps(row) for row in healthy) + "\n", encoding="utf-8")
+    healthy_text = " ".join(re.sub(r"<[^>]+>", " ", _patent_window_block(radar)).split())
+    assert "值得继续按这个节奏探" in healthy_text
+
+    # No log at all: no block, rather than a zero.
+    assert _patent_window_block(tmp_path / "absent") == ""
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 
