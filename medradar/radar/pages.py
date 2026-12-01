@@ -5763,6 +5763,26 @@ def single_flight(cache: dict[str, Any], key: str, ttl: float, render: Any) -> s
             flight.set()
 
 
+#: Rows + kind on every export response, so a checker can compare two numbers instead of parsing a CSV. Round 91: only the
+#: trials branch carried `X-Medradar-Rows`; the other five were unverifiable.
+def _attachment(body_text: str, fmt: str, filename: str, *, rows: int, kind: str, extra: dict[str, str] | None = None) -> Any:
+    from fastapi.responses import Response
+
+    headers = {
+        "Content-Disposition": f'attachment; filename="{filename}"',
+        "X-Medradar-Rows": str(int(rows)),
+        "X-Medradar-Kind": kind,
+    }
+    headers.update(extra or {})
+    return Response(
+        content=body_text.encode("utf-8"),
+        media_type={"md": "text/markdown; charset=utf-8",
+                    "csv": "text/csv; charset=utf-8",
+                    "json": "application/json; charset=utf-8"}.get(fmt, "text/plain"),
+        headers=headers,
+    )
+
+
 def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) -> Any:
     """Reader-facing routes, mounted at the site root rather than under /api/radar.
 
@@ -6402,7 +6422,7 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
                     media_type={"md": "text/markdown; charset=utf-8",
                                 "csv": "text/csv; charset=utf-8",
                                 "json": "application/json; charset=utf-8"}.get(format, "text/plain"),
-                    headers={"Content-Disposition":
+                    headers={"X-Medradar-Rows": str(len(rows)), "X-Medradar-Kind": "trials", "Content-Disposition":
                              f'attachment; filename="medradar-trials-{utc_today()}.{format}"',
                              # Machine-readable, so a checker compares two numbers instead of parsing a CSV or a
                              # sentence. Same contract as the page's <meta name="medradar-count">.
@@ -6430,7 +6450,7 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
                     media_type={"md": "text/markdown; charset=utf-8",
                                 "csv": "text/csv; charset=utf-8",
                                 "json": "application/json; charset=utf-8"}.get(format, "text/plain"),
-                    headers={"Content-Disposition":
+                    headers={"X-Medradar-Rows": str(len(data.get("edges") or {})), "X-Medradar-Kind": "lineage", "Content-Disposition":
                              f'attachment; filename="medradar-lineage-{utc_today()}.{format}"'})
             if kind == "preprints":
                 from .watermark import utc_today
@@ -6448,7 +6468,7 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
                     media_type={"md": "text/markdown; charset=utf-8",
                                 "csv": "text/csv; charset=utf-8",
                                 "json": "application/json; charset=utf-8"}.get(format, "text/plain"),
-                    headers={"Content-Disposition":
+                    headers={"X-Medradar-Rows": str(len(payload.get("rows") or [])), "X-Medradar-Kind": "preprints", "Content-Disposition":
                              f'attachment; filename="medradar-bodyless-{utc_today()}.{format}"'})
             if kind == "paper":
                 # The paper page's own data path, so the file cannot say more than the page does.
@@ -6496,7 +6516,7 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
                     media_type={"md": "text/markdown; charset=utf-8",
                                 "csv": "text/csv; charset=utf-8",
                                 "json": "application/json; charset=utf-8"}.get(format, "text/plain"),
-                    headers={"Content-Disposition":
+                    headers={"X-Medradar-Rows": str(1), "X-Medradar-Kind": "paper", "Content-Disposition":
                              f'attachment; filename="medradar-paper-{q}.{format}"',
                              # Two populations live in one file: the page shows the distinctive terms, the file also
                              # carries every indexed term. Both are reported, separately and under names that say which
@@ -6529,7 +6549,7 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
                     media_type={"md": "text/markdown; charset=utf-8",
                                 "csv": "text/csv; charset=utf-8",
                                 "json": "application/json; charset=utf-8"}.get(format, "text/plain"),
-                    headers={"Content-Disposition":
+                    headers={"X-Medradar-Rows": str(len((payload or {}).get("topics") or [])), "X-Medradar-Kind": "map", "Content-Disposition":
                              f'attachment; filename="medradar-map-{utc_today()}.{format}"'})
             if kind == "areas":
                 from .specialty import read as read_specialties

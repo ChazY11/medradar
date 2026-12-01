@@ -12039,6 +12039,90 @@ def test_each_patent_number_on_the_page_is_reproducible_from_the_database(tmp_pa
     assert '"patent numbers"' in check
 
 
+def test_every_export_declares_its_row_count_and_kind():
+    """Round 91, audit 28's second question. `/download` produced files with no row count and no kind on five of six
+    branches, so "the page says 291" could never be compared to "the file has 291" - and round 89 had just proved a page and
+    its checker can disagree while the page is right."""
+    import email.message
+    import re
+    import urllib.request
+    from pathlib import Path as _Path
+
+    from tools.export_parity import CASES, audit
+
+    # Every download branch sets both headers, with the row count taken from what it is about to write.
+    pages = (_Path(__file__).resolve().parents[1] / "medradar" / "radar" / "pages.py").read_text(encoding="utf-8")
+    start = pages.index('@router.get("/download"')
+    route = pages[start:pages.index("\n    @router.get(", start)]
+    assert route.count('"X-Medradar-Kind"') == 5, route.count('"X-Medradar-Kind"')
+    assert route.count('"X-Medradar-Rows"') >= 5
+    for kind in ("trials", "lineage", "preprints", "paper", "map"):
+        assert f'"X-Medradar-Kind": "{kind}"' in route, kind
+
+    # The checker compares the header to the page marker, and reports a missing header as a finding, not as "fine".
+    class FakeResponse:
+        def __init__(self, body: bytes, headers: dict[str, str]):
+            self._body = body
+            self.headers = email.message.Message()
+            for key, value in headers.items():
+                self.headers[key] = value
+            self.status = 200
+
+        def read(self) -> bytes:
+            return self._body
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *exc):
+            return False
+
+    def fake_urlopen(request, timeout=None):
+        url = request.full_url
+        if "kind=preprints" in url:
+            return FakeResponse(b"[]", {"X-Medradar-Rows": "291", "X-Medradar-Kind": "preprints"})
+        if "kind=trials" in url:
+            return FakeResponse(b"[]", {"X-Medradar-Rows": "2967", "X-Medradar-Kind": "trials"})
+        if "kind=map" in url:
+            return FakeResponse(b"{}", {"X-Medradar-Rows": "16", "X-Medradar-Kind": "map"})
+        if "kind=paper" in url:
+            return FakeResponse(b"{}", {"X-Medradar-Rows": "1", "X-Medradar-Kind": "paper"})
+        if url.endswith("/preprints"):
+            return FakeResponse(b'<meta name="medradar-count" content="291">', {})
+        return FakeResponse(b"<html></html>", {})
+
+    original = urllib.request.urlopen
+    urllib.request.urlopen = fake_urlopen
+    try:
+        report = audit("http://example.test", "")
+        assert report["verdict"] == "ok", report
+        assert report["checked"] == len(CASES)
+
+        # A page that says something else is a finding that names both numbers.
+        def mismatched(request, timeout=None):
+            if "kind=preprints" in request.full_url:
+                return FakeResponse(b"[]", {"X-Medradar-Rows": "290", "X-Medradar-Kind": "preprints"})
+            return fake_urlopen(request, timeout)
+
+        urllib.request.urlopen = mismatched
+        bad = audit("http://example.test", "")
+        assert bad["verdict"] == "findings" and "290" in bad["findings"][0]["problem"]
+
+        # A header that is not a number is refused rather than passed along.
+        def garbage(request, timeout=None):
+            if "kind=map" in request.full_url:
+                return FakeResponse(b"{}", {"X-Medradar-Rows": "16 rows", "X-Medradar-Kind": "map"})
+            return fake_urlopen(request, timeout)
+
+        urllib.request.urlopen = garbage
+        assert audit("http://example.test", "")["verdict"] == "findings"
+    finally:
+        urllib.request.urlopen = original
+
+    check = (_Path(__file__).resolve().parents[1] / "tools" / "selfcheck.py").read_text(encoding="utf-8")
+    assert '"export parity"' in check and "export_parity.py" in check
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 

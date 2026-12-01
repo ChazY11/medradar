@@ -61,6 +61,10 @@ CHECKS: tuple[tuple[str, list[str], str, bool], ...] = (
                           "--auth-file", "/etc/medradar/export-audit.cred", "--kinds", "trials",
                           "--population", "膝关节", "关节部件", "--entities"],
      "页面上的方向条数与导出文件的行数不一致——同一个标签下两个人群", False),
+    # Round 91: every export must declare its own row count and kind, or "the page says 291" can never be compared to "the
+    # file has 291". Only the trials branch carried a count before this.
+    ("export parity", [str(ROOT / "tools" / "export_parity.py")],
+     "导出物不自报行数，或与页面上的数不一致——下载出去的东西没法核对", True),
     # Round 89: every patent number on the coverage page must be reproducible from the database. Three populations printed
     # side by side is where a page drifts from its data, and only an independent derivation catches it.
     ("patent numbers", [str(ROOT / "tools" / "patent_audit.py")],
