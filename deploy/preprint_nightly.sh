@@ -154,8 +154,11 @@ for attempt in 1 2 3; do
 done
 # The row must return = the page reads `counts.{requests,blocked}` (medradar/radar/nightly.py:186), not the note text. Writing it as
 # prose here would repeat the round-140 defect in a new shape: recorded, still unreadable.
+# Argument order matters: `mark STEP STATUS RUN NOTE ...`. Measured 2026-12-01 on the first real night: this line had NOTE before RUN,
+# so the ledger row came out with the Chinese label in `run` and the timestamp in `note` - which made `budget_rows` count one night twice
+# (23 real nights, "2" with a budget). I had already found this by hand in round 157 and fixed it only in the test, not in the script.
 MEDRADAR_RADAR_DIR=${MEDRADAR_RADAR_DIR:-/srv/medradar/data/radar} "$PY" "$LOG" mark "patents_budget" ok \
-  "三次尝试合计（零也写：没花请求也是事实）" "$RUN" \
+  "$RUN" "三次尝试合计（零也写：没花请求也是事实）" \
   --count "requests=$patent_requests,blocked=$patent_blocked" $DRY_FLAG 2>/dev/null || true
 
 # europepmc answered 200 while the preprint host and Google were both refusing this address, so it

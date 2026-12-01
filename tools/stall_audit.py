@@ -42,16 +42,17 @@ def audit(directory: str | Path | None = None, *, nights: int = 3) -> dict[str, 
         # Round 75: a rehearsal is not evidence about acquisition, so it is not evidence about a stall either. Measured:
         # three dry runs with identical counts made this tool report a stalled pipeline on a night that never really ran.
         return {"verdict": "unknown", "reason": "最近一次是演练（dry），不能用来判断停顿——等一次真实运行",
-                "stalled": [], "unmeasured": [], "streaks": []}
+                "stalled": [], "refused": [], "unmeasured": [], "streaks": []}
     if data.get("interrupted"):
         # The latest run never reached `done`. Counting its flat steps as a stall would blame the sources for a killed job.
         return {"verdict": "unknown", "reason": "最近一次夜间任务没有跑完（没有 done 步骤），这一晚不算停顿",
-                "stalled": [], "unmeasured": [], "streaks": []}
+                "stalled": [], "refused": [], "unmeasured": [], "streaks": []}
     deltas = data.get("deltas") or []
     if not deltas:
         return {"verdict": "unknown", "reason": "这一次运行没有记下任何计数（步骤还是只打勾），无法判断",
-                "stalled": [], "unmeasured": [], "streaks": []}
+                "stalled": [], "refused": [], "unmeasured": [], "streaks": []}
     stalled = []
+    refused_rows: list[dict[str, Any]] = []
     streaks = []
     for row in deltas:
         step = str(row.get("step") or "")
@@ -59,6 +60,13 @@ def audit(directory: str | Path | None = None, *, nights: int = 3) -> dict[str, 
         counts = row.get("counts") or {}
         streaks.append({"step": step, "streak": streak, "counts": counts})
         if streak >= nights:
+            # Round 167: a flat count with a recorded refusal is not a silent stall. Measured: `preprints` reported `stored 0 · restricted 6`
+            # for five nights - Europe PMC rate-limiting, which the night itself recorded. Calling that a stall would send the operator to
+            # look for a dead pipeline when the answer is already in the ledger.
+            refused = int(counts.get("restricted") or 0) + int(counts.get("blocked") or 0)
+            if refused > 0:
+                refused_rows.append({"step": step, "streak": streak, "counts": counts, "refused": refused})
+                continue
             stalled.append({"step": step, "streak": streak, "counts": counts})
     # Steps that ran but recorded no counts at all are named separately: not measured is not the same as flat.
     measured = {row["step"] for row in streaks}
@@ -73,7 +81,7 @@ def audit(directory: str | Path | None = None, *, nights: int = 3) -> dict[str, 
         "verdict": "stalled" if stalled else "ok",
         "reason": (f"{len(stalled)} 条在连续 {nights} 晚以上没有新增" if stalled
                    else f"没有连续 {nights} 晚无新增的管道"),
-        "stalled": stalled,
+        "refused": refused_rows, "stalled": stalled,
         "unmeasured": unmeasured,
         "streaks": streaks,
         "run": data.get("run"),
@@ -102,17 +110,25 @@ def main(argv: list[str] | None = None) -> int:
         return _exit_code("unknown")
     if result["verdict"] == "ok":
         print(f"  {result['reason']}（对比的是上一次运行；判据：最近 {result['nights']} 次运行计数完全相同）")
+        # Round 167: an excused pipeline must still be named. Holding a step out of the stall list is a judgement, and a judgement the
+        # reader cannot see is the same as a step that was never checked.
+        for row in result.get("refused") or []:
+            counts = " · ".join(f"{key} {value}" for key, value in row["counts"].items())
+            print(f"  {row['step']}: 连续 {row['streak']} 晚没有新增，但这几夜记下了被拒（{counts}）"
+                  '——源在限流，不计为「悄悄停了」，但它确实没有产出')
         if result["unmeasured"]:
             print(f"  另有 {len(result['unmeasured'])} 个步骤这一轮没有记计数"
                   f"（{', '.join(result['unmeasured'][:4])}）——没测量不等于没产出")
         return _exit_code("ok")
+    # The uncovered-count note goes first: this loop with its explanation is what the reader needs last, and a check whose final line
+    # said "16 steps were not measured" read as if that were the finding.
+    if result["unmeasured"]:
+        print(f"  另有 {len(result['unmeasured'])} 个步骤没有记计数，未计入判断。")
     for row in result["stalled"]:
         counts = " · ".join(f"{key} {value}" for key, value in row["counts"].items())
         print(f"  {row['step']}: 连续 {row['streak']} 晚无新增（{counts}）")
     print("  这些步骤报告了成功，但数量一直没有变化。可能是源没有新内容，也可能是源已经停了——"
           "判据只是「最近 N 次运行的计数完全相同」，不区分这两种原因。")
-    if result["unmeasured"]:
-        print(f"  另有 {len(result['unmeasured'])} 个步骤没有记计数，未计入判断。")
     return _exit_code("stalled")
 
 

@@ -41,7 +41,18 @@ def verdict(directory: str | Path | None = None, *, allow_dry: bool = False) -> 
     steps = data.get("steps") or []
     run = data.get("run")
     finished = any(str(step.get("step")) == "done" for step in steps)
-    failed = [str(step.get("step")) for step in steps if not step.get("ok")]
+    # Round 167: a step that says `skip` with a reason is not a failure. Measured on the first complete night: `failure sweep` reported
+    # 「946 个注册产品码已全部有着落——没有待扫的」 as skip, and this verdict called the whole night failed. Rows written before the status
+    # word existed have no `status` field, so a bare `ok: false` still counts as a failure - the conservative reading.
+    skipped = [str(step.get("step")) for step in steps if str(step.get("status") or "") == "skip"]
+    # Round 167: the night's last step runs this project's own self-check, and this verdict is one of its items - judging that step here
+    # makes any red self-check self-sustaining: it fails tonight, so tonight fails, so the next self-check reads a failed night. Its
+    # result is reported, not counted.
+    selfcheck_failed = [str(step.get("step")) for step in steps
+                        if str(step.get("step")) == "selfcheck" and not step.get("ok")]
+    failed = [str(step.get("step")) for step in steps
+              if not step.get("ok") and str(step.get("status") or "") != "skip"
+              and str(step.get("step")) != "selfcheck"]
     dry = bool(data.get("dry"))
     if dry and not allow_dry:
         return {"verdict": "rehearsal", "reason": "最近一次是演练（dry），不作为采集证据", "failed": [],
@@ -52,8 +63,13 @@ def verdict(directory: str | Path | None = None, *, allow_dry: bool = False) -> 
     if failed:
         return {"verdict": "failed", "reason": f"跑完了，但有 {len(failed)} 步不是 ok",
                 "failed": failed, "steps": len(steps), "run": run, "finished": True}
-    return {"verdict": "ok", "reason": f"跑完了，{len(steps)} 步全部 ok",
-            "failed": [], "steps": len(steps), "run": run, "finished": True}
+    reason = f"跑完了，{len(steps)} 步全部 ok"
+    if selfcheck_failed:
+        reason += "（其中 selfcheck 一步当时是红的——它判的是本项目自己的检查，不在这里计数，免得红自我维持）"
+    if skipped:
+        reason = f"跑完了，{len(steps)} 步里 {len(skipped)} 步是有理由的跳过（{'、'.join(skipped[:3])}），其余 ok"
+    return {"verdict": "ok", "reason": reason, "failed": [], "skipped": skipped,
+            "steps": len(steps), "run": run, "finished": True}
 
 
 def main(argv: list[str] | None = None) -> int:

@@ -191,6 +191,12 @@ def attempted_nights(directory: str | os.PathLike[str] | None = None) -> dict[st
         elif step == "aborted":
             entry["aborted"] = True
     nights = [runs[run] for run in order]
+    for night in nights:
+        budget = night.get("budget")
+        if budget and not int(night.get("requests") or 0):
+            night["requests"] = int(budget.get("requests") or 0)
+            night["blocked"] = int(budget.get("blocked") or 0)
+            night["from_budget_only"] = True
     return {"available": bool(nights), "nights": nights,
             "started": len(nights),
             "reached": sum(1 for night in nights if night["reached_patent"]),
@@ -267,6 +273,16 @@ def patent_nights(directory: str | os.PathLike[str] | None = None, *, limit: int
             order.append(run)
         counts = row.get("counts") or {}
         entry = runs[run]
+        # Round 167: `patents_budget` is a **summary of the three attempts on the same night**, not a fourth attempt. Adding its
+        # `requests` to the per-step totals counted the night twice - measured: 48 real requests shown as 96, printed as 「用掉上限的
+        # 369%」 against a 26-request cap. Its numbers go to a separate field.
+        if step == "patents_budget":
+            # Never added to the totals. A night that recorded only the budget row (older runs, and the shared-parser fixtures) still has
+            # to report its spend, so the summary stands in for missing detail below - it is a fallback, not a fourth attempt.
+            entry["budget"] = {"requests": int(counts.get("requests") or 0),
+                               "blocked": int(counts.get("blocked") or 0)}
+            entry["has_budget"] = True
+            continue
         # Round 144: "no budget recorded" and "a budget of zero" both ended up as requests == 0, so a night that recorded nothing was
         # indistinguishable from one that recorded a deliberate zero. The page needs the difference (it prints 「—」 for the first and
         # 「0」 for the second), and so does the check - so the flag is set in the one place both read.
@@ -280,6 +296,14 @@ def patent_nights(directory: str | os.PathLike[str] | None = None, *, limit: int
         entry["errors"] += int(counts.get("errors") or 0)
         entry["dry"] = entry["dry"] or bool(row.get("dry"))
     nights = [runs[run] for run in order[-limit:]]
+    # Round 167: a night that recorded only the budget row still has to report its spend. The summary stands in for missing detail; it is
+    # never added on top of it.
+    for night in nights:
+        budget = night.get("budget")
+        if budget and not int(night.get("requests") or 0):
+            night["requests"] = int(budget.get("requests") or 0)
+            night["blocked"] = int(budget.get("blocked") or 0)
+            night["from_budget_only"] = True
     real = [n for n in nights if not n["dry"]]
     gaining = [n for n in real if n["net"] > 0]
     total = sum(n["net"] for n in real)

@@ -70,6 +70,9 @@ CHECKS: tuple[tuple[str, list[str], str, bool], ...] = (
     # in the one command that runs each tool (the same flag means different things in different steps).
     ("budget constants", [str(ROOT / "tools" / "budget_audit.py"), "--root", str(ROOT)],
      "页面上某个预算常量与夜间脚本实际传的值不一致——读者据以规划的那个数已经过期", True),
+    # Round 167: the Caddyfile only matters on the day the ports open, which is exactly when nobody wants to discover a typo in it.
+    ("caddy config", [str(ROOT / "tools" / "caddy_config_check.py")],
+     "域名上线那天的反代配置写错了——端口一开才发现，那时站点是down的", False),
     # Round 156: round 155 found the 2026-12-01 timer run dying at `116: Syntax error: "done" unexpected` after twenty minutes. The
     # suite had a CRLF test, but nothing checked that the file the timer will actually run parses. A test is not a gate.
     ("nightly syntax", [str(ROOT / "tools" / "nightly_syntax.py"), "--script",
@@ -81,7 +84,11 @@ CHECKS: tuple[tuple[str, list[str], str, bool], ...] = (
      "某一夜跑了专利步骤却没有记请求数——「每晚 N 家」这类速率无法被验证", False),
     # Round 139: the audit's own evidence table must not be able to disagree with the database it cites. It checks the three numbers
     # AUDIT_31 rests on: applicant rows, downgraded papers, and the fact that no night has ever recorded its request count.
-    ("audit evidence", [str(ROOT / "tools" / "audit_evidence.py")],
+    # Round 167: this used to point at AUDIT_31 unconditionally, so a closed audit about rounds 110-139 went red the moment the database
+    # moved - and it must move, that is the point of the nightly. The check now follows whichever audit is the **latest**, which is the
+    # document whose numbers are supposed to describe the present.
+    ("audit evidence", [str(ROOT / "tools" / "audit_evidence.py"),
+                        "--doc", str(ROOT / "docs" / "radar" / "AUDIT_32.md")],
      "AUDIT_31 引用的数与库/文件不一致——审计的证据表本身就过期了", False),
     # Round 138 (audit 31 evidence, the other direction): not "does this number trace to a source" but "did a new untraced number
     # appear". 220 numbers on the three pages have no live source today - registering all of them would be a list nobody maintains,
@@ -244,6 +251,7 @@ GUARDS: dict[str, str] = {
     "audit evidence": "审计报告里写下的数——它不能和库说的不一样",
     "budget rows": "「每晚 3 家」这类速率——它必须对得上某一夜实际发了多少请求",
     "nightly syntax": "定时器将要执行的那个文件——它能不能被 sh 解析",
+    "caddy config": "域名上线时才会用到的那份反代配置——它是否已经合法并指向正确的端口",
     "budget constants": "「每晚 3 家，就是 276 晚」这类句子里的 3——页面、脚本、测试三方说的是同一个数",
     "remeasured claims": "「Cardinal Health 383,755 台器械、1 份批文」——一次性手测的数，每次自检重算一遍",
 }

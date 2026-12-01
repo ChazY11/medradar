@@ -15185,6 +15185,62 @@ def test_the_domain_block_states_the_two_console_actions(tmp_path):
     assert any("A 记录" in what for _, what in CONSOLE_STEPS)
 
 
+def test_the_caddyfile_is_valid_and_points_at_the_real_port(tmp_path):
+    """Round 167. The stable entry is one console click away. The config that runs the moment it opens should already be known-good -
+    a typo discovered on the day is a typo discovered with the site down."""
+    from tools.caddy_config_check import DOMAIN, UPSTREAM, audit
+
+    report = audit()
+    assert report["verdict"] == "ok", report["findings"]
+    assert DOMAIN == "medradar.icu" and UPSTREAM == "127.0.0.1:8791"
+
+    good = tmp_path / "Caddyfile"
+    good.write_text(f"{DOMAIN} {{\n  reverse_proxy {UPSTREAM}\n}}\n", encoding="utf-8")
+    assert audit(good)["verdict"] == "ok"
+
+    # The three things a validator cannot know, each caught.
+    wrong_domain = tmp_path / "wrong_domain"
+    wrong_domain.write_text(f"example.com {{\n  reverse_proxy {UPSTREAM}\n}}\n", encoding="utf-8")
+    assert any("没有 medradar.icu" in item for item in audit(wrong_domain)["findings"])
+
+    wrong_port = tmp_path / "wrong_port"
+    wrong_port.write_text(f"{DOMAIN} {{\n  reverse_proxy 127.0.0.1:9999\n}}\n", encoding="utf-8")
+    assert any("端口换了" in item for item in audit(wrong_port)["findings"])
+
+    port_only = tmp_path / "port_only"
+    port_only.write_text(f"{DOMAIN} {{\n  reverse_proxy {UPSTREAM}\n}}\n:8080 {{\n  respond 200\n}}\n",
+                         encoding="utf-8")
+    assert any("只按端口写" in item for item in audit(port_only)["findings"])
+
+    assert audit(tmp_path / "absent")["verdict"] == "unknown"
+
+
+def test_the_budget_row_summarises_the_night_rather_than_adding_to_it(tmp_path):
+    """Round 167. `patents_budget` is a summary of the same night's three attempts, not a fourth. Adding its `requests` to the per-step
+    totals counted the night twice: measured on the first real night, 48 requests shown as 96 and printed as 「用掉上限的 369%」."""
+    import json
+
+    from medradar.radar.nightly import patent_nights
+
+    radar = tmp_path / "radar"
+    radar.mkdir()
+    rows = [
+        {"run": "2026-12-01T20:34:26+00:00", "step": "patents:1", "counts": {"requests": 16, "blocked": 2, "net": 0}},
+        {"run": "2026-12-01T20:34:26+00:00", "step": "patents:2", "counts": {"requests": 16, "blocked": 2, "net": 0}},
+        {"run": "2026-12-01T20:34:26+00:00", "step": "patents:3", "counts": {"requests": 16, "blocked": 2, "net": 0}},
+        {"run": "2026-12-01T20:34:26+00:00", "step": "patents_budget", "ok": True,
+         "counts": {"requests": 48, "blocked": 6}},
+    ]
+    (radar / "nightly.jsonl").write_text("\n".join(json.dumps(row) for row in rows) + "\n", encoding="utf-8")
+
+    model = patent_nights(radar)
+    night = model["nights"][-1]
+    assert night["requests"] == 48, night          # not 96
+    assert night["blocked"] == 6, night            # not 12
+    assert night["has_budget"] is True
+    assert night["budget"] == {"requests": 48, "blocked": 6}
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 

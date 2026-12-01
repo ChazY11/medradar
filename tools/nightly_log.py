@@ -65,7 +65,7 @@ def start(path: Path | None = None, *, run: str | None = None, dry: bool = False
 
 
 def mark(step: str, ok: bool, note: str = "", *, run: str, path: Path | None = None,
-         counts: dict[str, int] | None = None, dry: bool = False) -> None:
+         counts: dict[str, int] | None = None, dry: bool = False, status: str = "") -> None:
     """Append one step row.
 
     Round 73: `dry` was accepted by `start()` and ignored here, so every step row of a rehearsal looked exactly like a real
@@ -74,6 +74,11 @@ def mark(step: str, ok: bool, note: str = "", *, run: str, path: Path | None = N
     """
     payload: dict[str, Any] = {"run": run, "step": step, "ok": bool(ok), "at": _now(),
                                "note": str(note)[:300]}
+    # Round 167: `ok` is a boolean, so a step that says **skip** («nothing left to sweep») was stored identically to one that failed, and
+    # `night_verdict` counted the first real skip as a failure. The status word is kept alongside the boolean - same family as a failed
+    # request being recorded as an absence.
+    if status:
+        payload["status"] = str(status)[:16]
     if dry:
         payload["dry"] = True
     if counts:
@@ -130,7 +135,7 @@ def main(argv: list[str] | None = None) -> int:
                     except ValueError:
                         continue
         mark(args[1], args[2] in ("ok", "true", "1"), note, run=run, path=path,
-             counts=counts or None, dry="--dry" in args)
+             counts=counts or None, dry="--dry" in args, status=args[2])
         return 0
     print(__doc__)
     return 2

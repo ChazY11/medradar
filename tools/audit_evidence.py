@@ -73,7 +73,13 @@ def _measure(db: str, radar: str) -> dict[str, object]:
                 row = json.loads(line)
             except ValueError:
                 continue
-            if isinstance(row, dict) and row.get("requests") not in (None, ""):
+            # Round 167: the count lives in `counts`, not at the top of the row - the nightly writes
+            # `{"step": "patents_budget", "counts": {"requests": 48, ...}}`. Reading `row["requests"]` found nothing and the report was
+            # told to say "no night ever recorded it" while one had.
+            counts = row.get("counts") if isinstance(row, dict) else None
+            recorded = (isinstance(counts, dict) and counts.get("requests") not in (None, "")) or \
+                       (isinstance(row, dict) and row.get("requests") not in (None, ""))
+            if recorded:
                 with_requests += 1
     out["nightly_rows"] = total
     out["nightly_with_requests"] = with_requests

@@ -4745,7 +4745,11 @@ def _patent_nights_block(nights: Sequence[Mapping[str, Any]] | None = None) -> s
         else:
             verdict = f'最近一夜 {spent} 次请求、被挡 {blocked} 次、净增 0——窗口开着，但这一夜没带回新东西'
         share = int(round(spent * 100 / max(1, NIGHTLY_MAX_REQUESTS)))
-        plan += f'。{verdict}——用掉上限的 {share}%'
+        # Round 167: the share needs its two inputs named. Measured on the first real night: 48 requests against a 13-request plan is
+        # 369%, and 「用掉上限的 369%」 without saying what the cap is or where it comes from reads as a typo rather than as an overrun.
+        plan += (f'。{verdict}——用掉上限的 {share}%'
+                 f'（{spent} 次 / 上限 {n(NIGHTLY_MAX_REQUESTS)} 次；上限是脚本里的常量 NIGHTLY_MAX_REQUESTS，'
+                 '不是按公司数算出来的）')
     streak, since = _zero_streak([night for night in rows if not night.get("dry")])
     # Round 160: runs that started and never reached the patent step are part of the same drought; counting only the nights that
     # reached it let a permanent crash sit below the threshold forever.

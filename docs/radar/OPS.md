@@ -183,6 +183,7 @@ python3 <release>/tools/selfcheck.py --quick    # 跳过两个慢的探针
 - `tools/export_audit.py` —— 有导出的身份列整列为空（字段改名而导出没跟上）
 - `tools/remeasure.py` —— 一次性手测的数字变了——Cardinal Health 的器械数/批文数与记录不符
 - `tools/budget_audit.py` —— 页面上某个预算常量与夜间脚本实际传的值不一致——读者据以规划的那个数已经过期
+- `tools/caddy_config_check.py` —— 域名上线那天的反代配置写错了——端口一开才发现，那时站点是down的
 - `tools/nightly_syntax.py` —— 夜间脚本解析不了——定时器会死在第 N 行，而账本可能一行都不写
 - `tools/budget_rows.py` —— 某一夜跑了专利步骤却没有记请求数——「每晚 N 家」这类速率无法被验证
 - `tools/audit_evidence.py` —— AUDIT_31 引用的数与库/文件不一致——审计的证据表本身就过期了

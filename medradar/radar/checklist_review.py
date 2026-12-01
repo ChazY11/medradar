@@ -60,6 +60,8 @@ REVIEWS: tuple[Review, ...] = (
     Review("gap audit", "结构", "有", "COLLECTIONS", ""),
     # The review of the reviews. It selects by name from `CHECKS`, and the rule applies to it as much as to anything else - leaving it
     # out was the first thing the checker caught, on itself.
+    Review("caddy config", "结构", "有", "caddy validate",
+           "有 caddy 就让它校验，没有则查域名、反代目标、端口式 site 块这三件事并明说是弱检查"),
     Review("nightly syntax", "结构", "有", "sh -n",
            "有 sh 就让 sh 判，没有就查 do/done、then/fi、case/esac 的配平并明说是弱检查"),
     Review("budget rows", "结构", "有", "NOTE_PATTERN",
