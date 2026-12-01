@@ -120,3 +120,22 @@ localhost.run 的吞吐约 **5 KB/s**：小页面（20 KB 上下）感觉不出�
 sudo python3 tools/access_paths.py           # 表格
 sudo python3 tools/access_paths.py --json    # 机器可读（含本机实测段）
 ```
+
+## 2026-12-02：口令门禁关闭（操作者决定）
+
+公网入口 `https://medradar.icu` 现在**匿名可读**，不再要求 HTTP Basic 口令。
+
+**关掉的是什么**：只是凭据。`MEDRADAR_ALPHA_AUTH=off` 让 AlphaGate 跳过用户名/口令校验。
+
+**仍然生效的**（同一层 gate，不动）：
+
+| 约束 | 实测 |
+|---|---|
+| 路由白名单——只有 Radar 页面与只读 API 可达，其余一律 404 | `/api/docs` 404、`/openapi.json` 404 |
+| 只读方法——GET/HEAD，其它 405 | `POST /ops` 405 |
+| 响应头明示状态 | `x-medradar-auth: off` |
+| `noindex, nofollow`、HSTS | 每次响应都带 |
+
+**为什么不是「把 gate 整个关掉」**：`MEDRADAR_ALPHA_GATE=0` 会把写作台 API、导出与评审动作一起放出去。这次只摘凭据，白名单与只读规则留在原地——它们是 gate 的另外两项职责，与「谁在问」无关。
+
+要恢复口令：删掉 `/etc/systemd/system/medradar-radar-web.service.d/auth-off.conf` 并 `systemctl daemon-reload && systemctl restart medradar-radar-web`。

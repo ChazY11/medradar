@@ -15247,6 +15247,29 @@ def test_the_budget_row_summarises_the_night_rather_than_adding_to_it(tmp_path):
     assert night["budget"] == {"requests": 48, "blocked": 6}
 
 
+def test_credentials_can_be_switched_off_without_switching_the_gate_off():
+    """Round 169, on the operator's instruction. Turning the gate off entirely would expose the workbench API and every non-Radar route,
+    so what the switch removes is only the credentials: the allowlist and the read-only rule stay, and the open state is advertised in a
+    response header rather than left for a reader to discover."""
+    from pathlib import Path as _P
+
+    source = (_P(__file__).resolve().parents[1] / "medradar" / "radar" / "alpha_gate.py").read_text(encoding="utf-8")
+
+    # Opt-out only, and named explicitly.
+    assert 'os.environ.get("MEDRADAR_ALPHA_AUTH", "on")' in source
+    assert "auth_required: bool = True" in source
+    # The bypass for credentials sits after the allowlist and the method check, so those two still run first.
+    allowlist_at = source.index("if not path_allowed(path):")
+    method_at = source.index("if method not in SAFE_METHODS:", allowlist_at)
+    off_at = source.index("if not self.auth_required:")
+    assert allowlist_at < off_at and method_at < off_at
+    # And a reader can see the state without reading the source.
+    assert b'x-medradar-auth' in source.encode() or 'x-medradar-auth' in source
+
+    # The log line says what is still enforced, so the change is not read as "no gate".
+    assert "the route allowlist and the" in source and "read-only rule still apply" in source
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 

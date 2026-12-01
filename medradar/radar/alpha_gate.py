@@ -285,7 +285,8 @@ class AlphaGate:
     def __init__(self, app: Callable, *, username: str, password_hash: str,
                  trust_proxy: bool = False, limiter: FailureLimiter | None = None,
                  secure_transport: bool = True, session_secret: bytes | None = None,
-                 trust_loopback: bool = False, public_entry: bool = False) -> None:
+                 trust_loopback: bool = False, public_entry: bool = False,
+                 auth_required: bool = True) -> None:
         if not username or not password_hash:
             raise ValueError("the alpha gate requires a username and a password hash")
         self.app = app
@@ -305,6 +306,11 @@ class AlphaGate:
         # anonymous access on for the entire internet, and curl without credentials returned 200. `MEDRADAR_PUBLIC_ALPHA=1` is what says
         # "this listener is the public entry", so the flag is ignored whenever it is set.
         self.trust_loopback = trust_loopback and not public_entry
+        # Round 169, by the operator's instruction: the credential prompt on the public entry was more friction than the data justified.
+        # Turning the gate off entirely would expose the workbench API and every non-Radar route, so what this switch removes is **only the
+        # credentials**: the route allowlist and the read-only method rule stay, and the gate advertises the open state in a response header
+        # so a reader can see it without reading this file.
+        self.auth_required = auth_required
 
     async def __call__(self, scope: dict[str, Any], receive: Callable, send: Callable) -> None:
         if scope.get("type") != "http":
@@ -344,6 +350,10 @@ class AlphaGate:
                 send, 429, b"Too Many Attempts\n", scope,
                 extra_headers=((b"retry-after", str(int(remaining)).encode()),),
             )
+            return
+
+        if not self.auth_required:
+            await self.app(scope, receive, self._secured(send, scope))
             return
 
         if self.trust_loopback and address in ("127.0.0.1", "::1", "localhost"):
@@ -388,6 +398,8 @@ class AlphaGate:
                 if self._is_https(scope):
                     headers.append((b"strict-transport-security", b"max-age=31536000"))
                 headers.append((b"x-robots-tag", b"noindex, nofollow"))
+                headers.append((b"x-medradar-auth",
+                                b"off" if not self.auth_required else b"required"))
                 if session_token:
                     cookie = (
                         f"{_SESSION_COOKIE}={session_token}; Path=/; HttpOnly; SameSite=Lax; "
@@ -460,12 +472,17 @@ def install_alpha_gate(app: Callable) -> Callable:
     LOGGER.info("public alpha gate enabled user=%s trust_proxy=%s session_secret=%s",
                 username, trust_proxy, "configured" if secret else "derived")
     public_entry = os.environ.get("MEDRADAR_PUBLIC_ALPHA") == "1"
+    auth_off = os.environ.get("MEDRADAR_ALPHA_AUTH", "on").strip().lower() in ("off", "0", "no", "none")
+    if auth_off:
+        LOGGER.warning("public alpha credentials are OFF by operator choice: the route allowlist and the "
+                       "read-only rule still apply, but every allowed GET is anonymous")
     if trust_loopback and public_entry:
         LOGGER.warning("MEDRADAR_ALPHA_TRUST_LOOPBACK ignored: this is the public entry, and the relay "
                        "connects from loopback - the bypass would apply to every anonymous visitor")
     return AlphaGate(app, username=username, password_hash=password_hash,
                      trust_proxy=trust_proxy, session_secret=secret,
-                     trust_loopback=trust_loopback, public_entry=public_entry)
+                     trust_loopback=trust_loopback, public_entry=public_entry,
+                     auth_required=not auth_off)
 
 
 def main(argv: list[str] | None = None) -> int:
