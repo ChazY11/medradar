@@ -88,6 +88,34 @@ def _function_bodies(text: str) -> list[tuple[str, str]]:
     return out
 
 
+def _items_from_checks() -> dict[str, str]:
+    """The item list, derived from `selfcheck.CHECKS` instead of kept by hand.
+
+    Round 115: the map below was written when there were sixteen checks, and rounds 113 and 115 added two more - so the scan
+    reported 「16/16」 while silently ignoring `entry plan` and `preprints numbers`. A coverage tool with a hand-kept list of
+    what to cover is the same defect it exists to find.
+    """
+    import sys
+    from pathlib import Path as _P
+
+    root = _P(__file__).resolve().parents[1]
+    if str(root) not in sys.path:
+        sys.path.insert(0, str(root))
+    try:
+        from tools.selfcheck import CHECKS  # type: ignore[import-not-found]
+    except Exception:  # noqa: BLE001 - fall back to the literal map below
+        return {}
+    out: dict[str, str] = {}
+    for name, argv, _meaning, _slow in CHECKS:
+        for item in argv:
+            if isinstance(item, str) and item.endswith(".py"):
+                out[str(name)] = _P(item).name
+                break
+        else:
+            out[str(name)] = ""
+    return out
+
+
 def audit() -> dict[str, Any]:
     # This question is about the test suite, so it may only be answered where the suite is the one being deployed. Measured
     # twice on the box: a release that ships no `tests/` reported 6/16 from nothing, and a release that still carried an
@@ -102,7 +130,8 @@ def audit() -> dict[str, Any]:
                 "items": [], "missing": [], "total": len(ITEM_TOOLS), "covered": 0}
     bodies = _function_bodies(text)
     rows: list[dict[str, Any]] = []
-    for item, tool in ITEM_TOOLS.items():
+    items = _items_from_checks() or ITEM_TOOLS
+    for item, tool in items.items():
         # A test counts when it names the tool (or its stem) **and** contains a negative assertion.
         # The full filename only: the shortened stems made `link` match a test about 510(k) joins and `export` match a
         # chart test. A substring that is not the thing is not evidence about the thing.
@@ -118,7 +147,7 @@ def audit() -> dict[str, Any]:
 
     missing = [row for row in rows if not row["evidence"]]
     return {"verdict": "findings" if missing else "ok", "items": rows, "missing": missing,
-            "total": len(rows), "covered": len(rows) - len(missing)}
+            "total": len(rows), "covered": len(rows) - len(missing), "derived_from_checks": bool(items)}
 
 
 def main(argv: list[str] | None = None) -> int:

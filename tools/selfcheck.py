@@ -61,6 +61,10 @@ CHECKS: tuple[tuple[str, list[str], str, bool], ...] = (
                           "--auth-file", "/etc/medradar/export-audit.cred", "--kinds", "trials",
                           "--population", "膝关节", "关节部件", "--entities"],
      "页面上的方向条数与导出文件的行数不一致——同一个标签下两个人群", False),
+    # Round 115: audit 29's third question - is any surface left un-covered? `/preprints`'s four numbers were read by eye every
+    # time and never by anything automatic. This recomputes them from `bodyless.json` + the abstract cache and compares.
+    ("preprints numbers", [str(ROOT / "tools" / "preprints_audit.py")],
+     "页面上那四个数（总数/降级/源方无/未查）与文件里重算出来的不一致——读者看到的是一个不能复现的数", True),
     # Round 113: the reverse-proxy config and the promotion commands must describe the same deployment. They did not: the
     # Caddyfile told a human to install from `/srv/medradar/radar/app/...`, a path that stopped existing when deploys moved to
     # `radar/releases/<tag>/`. Two copies of one procedure drift, and the copy a human reads first is the one that rots.
@@ -165,6 +169,7 @@ HOST_ONLY = {"night verdict": "工作机上没有夜间账本",
              # The recorded external probe lives in the deployment's radar directory; on a workstation there is nothing to
              # read, and "missing" there is not a finding about the deployment.
              "entry probe": "工作机上没有站外实测记录（它记在部署目录里）",
+             "preprints numbers": "工作机上没有语料与摘要缓存，也没有在跑的服务",
              "night consistency": "工作机上没有夜间账本，也没有那些表",
              "stall audit": "工作机上没有夜间账本",
              "deploy stamp": "工作机上没有部署戳记",

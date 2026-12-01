@@ -12535,7 +12535,10 @@ def test_the_six_checks_without_evidence_can_actually_turn_red(tmp_path):
             _os.environ.pop("MEDRADAR_DEV_CHECKOUT", None)
         else:
             _os.environ["MEDRADAR_DEV_CHECKOUT"] = saved_flag
-    assert report["total"] == len(ITEM_TOOLS)
+    # The item set comes from `selfcheck.CHECKS` now: a hand-kept list of what to cover had already fallen two checks behind,
+    # so the scan reported 16/16 while ignoring `entry plan` and `preprints numbers`.
+    assert report["derived_from_checks"] is True
+    assert report["total"] >= len(ITEM_TOOLS), (report["total"], len(ITEM_TOOLS))
     assert report["covered"] <= report["total"]
     # A green run is not evidence of sensitivity: the report must name the items with no fault-injection test, and it must
     # not fail the whole suite for it (they need a live deployment to exercise).
@@ -13046,6 +13049,47 @@ def test_the_unasked_records_are_a_list_not_only_a_count():
 
     # Rendering it is a pure string operation: give the helper a page of rows and check the shape.
     # (The block lives inside `_bodyless_page`, so the assertion is on the source rather than a call.)
+
+
+def test_the_four_numbers_on_the_preprints_page_can_be_recomputed(tmp_path):
+    """Round 115, audit 29's third question: is any surface left un-covered? These four numbers were read by eye every time the
+    page changed and never by anything automatic - and round 113 had just shown how a second copy of a procedure rots."""
+    import json
+    from pathlib import Path as _P
+
+    from tools.preprints_audit import audit, page_numbers, recompute
+
+    work = tmp_path / "radar"
+    work.mkdir()
+    rows = [{"identifier": f"biorxiv_{i}", "doi": "", "status": "failed"} for i in range(1, 4)]
+    rows += [{"identifier": "medrxiv_4", "doi": "", "status": "failed"},
+             {"identifier": "medrxiv_5", "doi": "", "status": "empty_record"}]
+    cache = {"biorxiv_1": {"identifier": "biorxiv_1", "abstract": "text"},
+             "biorxiv_2": {"identifier": "biorxiv_2", "abstract": "", "no_abstract": True}}
+    (work / "bodyless.json").write_text(json.dumps({"rows": rows}), encoding="utf-8")
+    (work / "paper_abstracts.json").write_text(json.dumps(cache), encoding="utf-8")
+    assert recompute(str(work)) == {"total": 5, "downgraded": 1, "absent": 1, "unseen": 3}
+
+    # The page bolds some numbers and not others; the parse must read all four either way.
+    html = ('<p>语料一共收录了 5 条记录</p><p>其中 <b>1</b> 条已经<b>降级为摘要</b>；'
+            '<b>1</b> 条<b>源方本来就没有摘要</b>；3 条还没有查过。</p>')
+    assert page_numbers(html) == {"total": 5, "downgraded": 1, "absent": 1, "unseen": 3}
+    assert audit(html, str(work))["verdict"] == "ok"
+
+    # One number disagreeing is a finding that names both values.
+    wrong = html.replace("其中 <b>1</b> 条", "其中 <b>2</b> 条", 1)
+    mismatch = audit(wrong, str(work))
+    assert mismatch["verdict"] == "findings"
+    assert mismatch["findings"][0] == {"key": "downgraded", "page": 2, "recomputed": 1}
+
+    # **Failing closed**: a page whose numbers cannot be read is "cannot say", never "ok". The first version compared only
+    # what it managed to parse, and reported agreement on two of four.
+    unreadable = audit("<p>没有这些句子</p>", str(work))
+    assert unreadable["verdict"] == "unknown"
+    assert set(unreadable["missing"]) == {"total", "downgraded", "absent", "unseen"}
+
+    check = (_P(__file__).resolve().parents[1] / "tools" / "selfcheck.py").read_text(encoding="utf-8")
+    assert '"preprints numbers"' in check and "preprints_audit.py" in check
 
 
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
