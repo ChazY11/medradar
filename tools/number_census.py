@@ -78,6 +78,10 @@ SKIP = re.compile(r"^(19|20)\d{2}$")
 #: once more; a deploy aged a day; the check's own previous output is quoted back), so listing values means editing the registry after
 #: every event.
 VOLATILE_CONTEXT = (
+    # A round reference is prose, not a measurement: 「第 141 轮起才会写」 names when something started. Flagging it as an unexplained
+    # *number* was the census counting something that is not a number.
+    (re.compile(r"第 \d+ 轮"), "轮次引用，不是数据"),
+    (re.compile(r"`?AUDIT_\d+`?"), "审计文件编号"),
     (re.compile(r"连续失败 \d+ ?次"), "源连续失败次数，随源失败增长"),
     (re.compile(r"部署 \d+ 天前"), "部署天数，随时间增长"),
     (re.compile(r"未解释的数与基线一致（\d+ 个"), "上一次自检把自己的结果印在了页面上"),
