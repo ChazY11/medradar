@@ -2523,6 +2523,21 @@ def device_dossier(timeline: Any, *, query: str, store: Any = None,
         card(getattr(patents, "patents", 0), "专利", patent_note),
         card(getattr(papers, "papers", 0), "相关论文", paper_note),
     ])
+    # Round 173, from actual use. Measured: a reader searching 「Medtronic」 landed on INFINITY™ Occipitocervical … and saw
+    # 「0 批文 · 0 规格条目 · 0 失效记录」 with no explanation, while 5,258,159 devices and 20,112 approval rows sat in the same
+    # database. Only 17,613 devices (0.33%) carry an approval link, so a bare zero is the **normal** case and reading it as
+    # "this device is undocumented" is the wrong conclusion. Every zero now says which zero it is.
+    zero_notes: list[str] = []
+    if not len(timeline.clearances):
+        zero_notes.append(
+            "批文 0：这台器械在 <code>udi_premarket</code> 里没有关联的 510(k)。全库 20,112 条批文只连到 17,613 台器械"
+            "（占 5,258,159 台的 0.33%），所以这是<b>注册表没把批文连过来</b>，不是「它没有批文」。"
+            f'同一家公司名下还有 <a href="/company?q={esc(getattr(head, "company_name", ""))}">批文可查</a>。')
+    if not spec_count:
+        zero_notes.append(
+            "规格 0：规格是从 510(k) 摘要正文里读出来的（40,731 份语料）；这台器械没有关联批文，所以没有可读的摘要——"
+            "<b>这一栏为 0 不等于厂家没写规格</b>，是这条链断了。")
+    zero_notes_html = "".join(f'<p class="small muted">{item}</p>' for item in zero_notes)
 
     others = ""
     if len(refs) > 1:
@@ -2673,6 +2688,7 @@ def device_dossier(timeline: Any, *, query: str, store: Any = None,
      field's word-frequency chips and a competitor leaderboard - a reader arriving with a K number had to scroll
      past two sections about other things to learn whether this device is cleared. -->
 <div class="grid" style="margin-top:12px">{summary_cards}</div>
+{zero_notes_html}
 {_field_topics_line(timeline, store)}
 {_code_peers_block(code_peers or {}, head, code_peers_gap)}
 {shelf}

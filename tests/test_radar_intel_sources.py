@@ -15369,6 +15369,29 @@ def test_a_company_query_reaches_the_company_page_and_a_brand_does_not():
     assert source.index("_company_shaped(store, text)") < source.index('f"/device?query={quote(text)}&from=search"')
 
 
+def test_a_zero_on_the_device_page_says_which_zero_it_is():
+    """Round 173, from actual use. Search 「Medtronic」 landed on one device page showing 「0 批文 · 0 规格条目 · 0 失效记录」 with no
+    explanation, while 5,258,159 devices and 20,112 approval rows sat in the same database. Only 17,613 devices carry an approval link, so a
+    bare zero is the normal case - and reading it as "this device is undocumented" is the wrong conclusion."""
+    from pathlib import Path as _P
+
+    source = (_P(__file__).resolve().parents[1] / "medradar" / "radar" / "pages.py").read_text(encoding="utf-8")
+    source = source.replace("\r\n", "\n")
+
+    # The notes are built only when the card would show zero, and they carry the measured population sizes.
+    assert "zero_notes: list[str] = []" in source
+    assert "if not len(timeline.clearances):" in source
+    assert "20,112 条批文只连到 17,613 台器械" in source
+    assert "0.33%" in source and "5,258,159" in source
+    # The spec zero is explained as a broken chain, not as an absent manufacturer claim.
+    assert "这一栏为 0 不等于厂家没写规格" in source
+    assert "40,731 份语料" in source
+    # And it offers the next step rather than a dead end.
+    assert '<a href="/company?q=' in source
+    # The block is actually placed in the layout.
+    assert "{zero_notes_html}" in source
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 
