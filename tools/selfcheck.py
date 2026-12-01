@@ -70,6 +70,10 @@ CHECKS: tuple[tuple[str, list[str], str, bool], ...] = (
     # in the one command that runs each tool (the same flag means different things in different steps).
     ("budget constants", [str(ROOT / "tools" / "budget_audit.py"), "--root", str(ROOT)],
      "页面上某个预算常量与夜间脚本实际传的值不一致——读者据以规划的那个数已经过期", True),
+    # Round 140 (audit 31's fix): a night that ran the patent step must have recorded what it spent. The defect was not missing data in
+    # a bad shape - the request count had never been fetched at all, and 22 nights passed with nobody able to check 「每晚 3 家」.
+    ("budget rows", [str(ROOT / "tools" / "budget_rows.py")],
+     "某一夜跑了专利步骤却没有记请求数——「每晚 N 家」这类速率无法被验证", False),
     # Round 139: the audit's own evidence table must not be able to disagree with the database it cites. It checks the three numbers
     # AUDIT_31 rests on: applicant rows, downgraded papers, and the fact that no night has ever recorded its request count.
     ("audit evidence", [str(ROOT / "tools" / "audit_evidence.py")],
@@ -233,6 +237,7 @@ GUARDS: dict[str, str] = {
     "number provenance": "「775 条检索命中」「还差 321 个受让人」这类数——每个都要说得出来自哪张表、哪条 SQL",
     "number census": "「页面上有没有一个新出现的、说不出从哪来的数」——旧的欠账记在基线里，新的会被拦住",
     "audit evidence": "审计报告里写下的数——它不能和库说的不一样",
+    "budget rows": "「每晚 3 家」这类速率——它必须对得上某一夜实际发了多少请求",
     "budget constants": "「每晚 3 家，就是 276 晚」这类句子里的 3——页面、脚本、测试三方说的是同一个数",
     "remeasured claims": "「Cardinal Health 383,755 台器械、1 份批文」——一次性手测的数，每次自检重算一遍",
 }
@@ -247,6 +252,7 @@ HOST_ONLY = {"night verdict": "工作机上没有夜间账本",
              "number provenance": "工作机上没有参考库（这些数都在 reference_slim.db 里）",
              "number census": "工作机上没有在跑的服务，也就没有页面可数",
              "audit evidence": "工作机上没有参考库与雷达数据目录",
+             "budget rows": "工作机上没有夜间账本",
              "night consistency": "工作机上没有夜间账本，也没有那些表",
              "stall audit": "工作机上没有夜间账本",
              "deploy stamp": "工作机上没有部署戳记",

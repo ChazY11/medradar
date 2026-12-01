@@ -111,6 +111,11 @@ markn "preprints" "$(st "$ST")" "$(num '"stored": [0-9]+' $WORK/step_preprints.l
 # attempt a night therefore catches a window only by luck. Three attempts spread over half an hour,
 # each aborting after two consecutive refusals, costs about a minute in total when the window is shut
 # and seizes it when it is open.
+# Round 140 (audit 31): the request count existed only inside the note prose - `markn` wrote 「请求 N · 被挡 M」 as text, so anything
+# reading `row["requests"]` got None and the budget stayed unmeasured for 22 nights while looking recorded. After the attempts, the
+# three logs are summed into **one structured row**. Zero is written too: "no requests were spent" is a fact worth having.
+patent_requests=0
+patent_blocked=0
 for attempt in 1 2 3; do
   echo "[$(date -Is)] patent batch (google, skip covered) attempt $attempt"
   # 实测：单家 18 页能拿 174 条（35 秒），但同一天 26 次翻页后源开始 503 并持续 >25 分钟。
@@ -125,8 +130,11 @@ for attempt in 1 2 3; do
   # Round 61: this counted `TransientHttpError` but labelled the number "503" - measured tonight, a 500 was reported as
   # "503 1". The key is now `errors`, which is what the number actually is.
   markn "patents:$attempt" "$(st "$ST")" "请求 $(num '"requests": [0-9]+' $WORK/step_patents_$attempt.log) · 被挡 $(num '"blocked": [0-9]+' $WORK/step_patents_$attempt.log) · 写入 $(num '\"rows_written\": [0-9]+' $WORK/step_patents_$attempt.log) 条 · 净增 $(num '\"net_applicant_rows\": [0-9]+' $WORK/step_patents_$attempt.log) 条 · 错误 $(grep -c TransientHttpError $WORK/step_patents_$attempt.log)" "written=$(num '\"rows_written\": [0-9]+' $WORK/step_patents_$attempt.log),net=$(num '\"net_applicant_rows\": [0-9]+' $WORK/step_patents_$attempt.log),errors=$(grep -c TransientHttpError $WORK/step_patents_$attempt.log),requests=$(num '\"requests\": [0-9]+' $WORK/step_patents_$attempt.log),blocked=$(num '\"blocked\": [0-9]+' $WORK/step_patents_$attempt.log)"
+  patent_requests=$((patent_requests + $(num '"requests": [0-9]+' $WORK/step_patents_$attempt.log)))
+  patent_blocked=$((patent_blocked + $(num '"blocked": [0-9]+' $WORK/step_patents_$attempt.log)))
   [ "$attempt" -lt 3 ] && sleep 600
 done
+markn "patents_budget" ok "requests=$patent_requests blocked=$patent_blocked attempts=3"
 
 # europepmc answered 200 while the preprint host and Google were both refusing this address, so it
 # is the lane that actually adds papers on a blocked night: 20 candidates stored 9 new full texts.

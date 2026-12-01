@@ -60,6 +60,8 @@ REVIEWS: tuple[Review, ...] = (
     Review("gap audit", "结构", "有", "COLLECTIONS", ""),
     # The review of the reviews. It selects by name from `CHECKS`, and the rule applies to it as much as to anything else - leaving it
     # out was the first thing the checker caught, on itself.
+    Review("budget rows", "结构", "有", "NOTE_PATTERN",
+           "按 run/step 字段配对，不是按行顺序猜；旧行的 note 文本只作为补充识别"),
     Review("audit evidence", "结构", "有", "measured",
            "从库与文件重算审计引用的数，再和报告里的字面量比——不读报告的语气"),
     Review("number census", "结构", "有", "baseline",

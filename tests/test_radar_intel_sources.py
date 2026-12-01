@@ -14199,6 +14199,55 @@ def test_the_audit_report_cannot_quote_numbers_the_database_has_left_behind(tmp_
     assert any(item["label"] == "requests" for item in stale_sentence["findings"]), stale_sentence["findings"]
 
 
+def test_a_patent_night_without_a_budget_row_is_named(tmp_path):
+    """Round 140, audit 31's fix. 22 nights ran the patent step and none recorded a request count - the old notes read
+    `rows 0 · 503 2`, a row count and a refusal count, no request count at all. 「每晚 3 家」 was therefore unverifiable in any form."""
+    import json
+    from pathlib import Path as _P
+
+    from tools.budget_rows import audit
+
+    ledger = tmp_path / "nightly.jsonl"
+    rows = [
+        # Run ids are ISO timestamps in the real ledger, and the fix boundary is compared against the date - a fixture with made-up
+        # ids ("r1") lands on the wrong side of it.
+        # A night from before the fix: patents ran, no request count anywhere.
+        {"run": "2026-11-27T19:15:48+00:00", "step": "patents:1", "ok": True, "note": "rows 0 · 503 2"},
+        {"run": "2026-11-27T19:15:48+00:00", "step": "done"},
+        # A night after the fix: the structured row carries it.
+        {"run": "2026-12-02T04:20:00+00:00", "step": "patents:1", "ok": True, "note": "请求 9 · 被挡 9 · 错误 9"},
+        {"run": "2026-12-02T04:20:00+00:00", "step": "patents_budget", "ok": True,
+         "note": "requests=26 blocked=11 attempts=3"},
+        # A night with no patent step at all: not this check's business.
+        {"run": "2026-12-02T04:20:00+00:00", "step": "preprints", "ok": True, "note": "stored 4"},
+    ]
+    ledger.write_text("\n".join(json.dumps(row) for row in rows) + "\n", encoding="utf-8")
+    report = audit(str(ledger))
+    assert report["patent_nights"] == 2
+    assert report["structured_nights"] == 1
+    # `r1` predates the fix, so it is debt, not a violation: a check that stays red on history hides the next real one.
+    assert report["verdict"] == "ok", report["findings"]
+    assert [item["run"] for item in report["debt"]] == ["2026-11-27T19:15:48+00:00"], report["debt"]
+
+    # A night AFTER the fix without the row is a violation.
+    with ledger.open("a", encoding="utf-8") as handle:
+        handle.write(json.dumps({"run": "2099-01-01T00:00:00+00:00", "step": "patents:1",
+                                 "ok": True, "note": "rows 0 · 503 2"}) + "\n")
+    after = audit(str(ledger))
+    assert after["verdict"] == "findings"
+    assert [item["run"] for item in after["findings"]] == ["2099-01-01T00:00:00+00:00"]
+
+    # The structured row is read as numbers, not as prose.
+    r2 = next(row for row in report["rows"] if row["run"].startswith("2026-12-02"))
+    assert r2["structured"] == (26, 11)
+
+    # The script that writes it must actually write it - a check whose producer was never changed proves nothing.
+    script = (_P(__file__).resolve().parents[1] / "deploy" / "preprint_nightly.sh").read_text(encoding="utf-8")
+    assert 'markn "patents_budget" ok "requests=$patent_requests blocked=$patent_blocked attempts=3"' in script
+    # And zero is written too: "no requests spent" is a fact worth having.
+    assert "patent_requests=0" in script
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 
