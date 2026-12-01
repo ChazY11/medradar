@@ -36,7 +36,14 @@ CASES: tuple[tuple[str, str, str, str], ...] = (
     ("trials", "/download?kind=trials&format=json", "/trials", "null"),
     ("map", "/download?kind=map&format=json", "/map", "null"),
     ("paper", "/download?kind=paper&format=json&q=PMC10002348", "/paper?id=PMC10002348", "null"),
+    # Round 102: the markdown branch carried no countable claim at all - prose only. It now ends with an HTML comment, and it
+    # is checked here, because a format nobody checks is where the next drift happens.
+    ("preprints", "/download?kind=preprints&format=md", "/preprints", "null"),
+    ("trials", "/download?kind=trials&format=md", "/trials", "null"),
 )
+
+#: The marker inside a markdown export.
+MD_COUNT = re.compile(r"<!--\s*medradar-count:\s*(\d+)\s*-->")
 
 PAGE_MARK = re.compile(r'<meta\s+name="medradar-count"\s+content="(\d+)"')
 
@@ -75,6 +82,18 @@ def audit(base: str, auth: str, *, timeout: float = 120.0) -> dict[str, Any]:
         if declared and declared != kind:
             findings.append({"kind": kind, "problem": f"X-Medradar-Kind 写的是 {declared!r}"})
             continue
+        if export_path.endswith("format=md"):
+            marks = MD_COUNT.findall(_body.decode("utf-8", "replace"))
+            if not marks:
+                findings.append({"kind": kind, "problem": "markdown 导出里没有 medradar-count 注释——正文无从核对"})
+                continue
+            if len(marks) > 1:
+                findings.append({"kind": kind, "problem": f"markdown 里有 {len(marks)} 个计数注释，说不清以哪个为准"})
+                continue
+            if marks[0] != str(rows):
+                findings.append({"kind": kind,
+                                 "problem": f"markdown 正文说 {marks[0]} 条，响应头说 {rows} 条"})
+                continue
         checked += 1
         try:
             _status, _headers, page_body = _request(base.rstrip("/") + page_path, auth, timeout)

@@ -12109,6 +12109,13 @@ def test_every_export_declares_its_row_count_and_kind():
 
     def fake_urlopen(request, timeout=None):
         url = request.full_url
+        # Round 102 added markdown cases: those bodies carry the count as a comment, so the fixture must serve it.
+        if "format=md" in url:
+            if "kind=preprints" in url:
+                return FakeResponse(b"# rows\n\n<!-- medradar-count: 291 -->\n",
+                                    {"X-Medradar-Rows": "291", "X-Medradar-Kind": "preprints"})
+            return FakeResponse(b"# rows\n\n<!-- medradar-count: 2967 -->\n",
+                                {"X-Medradar-Rows": "2967", "X-Medradar-Kind": "trials"})
         if "kind=preprints" in url:
             return FakeResponse(b"[]", {"X-Medradar-Rows": "291", "X-Medradar-Kind": "preprints"})
         if "kind=trials" in url:
@@ -12604,6 +12611,76 @@ def test_the_lane_audit_can_be_fed_a_page_so_it_can_turn_red(tmp_path):
     assert '"--html"' in tool and "saved = Path(args.html)" in tool
     # The saved-page path must go through the same parse as the live one, or a fixture would test a different code path.
     assert "out = parse_lanes(html)" in tool
+
+
+def test_the_markdown_export_carries_a_count_a_recipient_can_check():
+    """Round 102, the last surface audit 29 named as never covered: CSV and JSON carried a row count in a header, `.md` carried
+    prose. A recipient could not check it and neither could a tool."""
+    import email.message
+    import urllib.request
+    from pathlib import Path as _P
+
+    from tools.export_parity import CASES, MD_COUNT, audit
+
+    # The marker is exact and invisible in the rendered document.
+    assert MD_COUNT.findall("x\n<!-- medradar-count: 291 -->\n") == ["291"]
+    assert MD_COUNT.findall("<!--medradar-count:7-->") == ["7"]
+    assert MD_COUNT.findall("no marker here") == []
+
+    # Both markdown branches are audited, not just the formats that happened to have headers.
+    assert sum(1 for case in CASES if case[1].endswith("format=md")) == 2
+
+    class FakeResponse:
+        def __init__(self, body: bytes, headers: dict[str, str]):
+            self._body = body
+            self.status = 200        # `_request()` reads `.status`; without it the fixture fails as an AttributeError
+            self.headers = email.message.Message()
+            for key, value in headers.items():
+                self.headers[key] = value
+
+        def read(self) -> bytes:
+            return self._body
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *exc):
+            return False
+
+    def serve(body: str, rows: str, kind: str):
+        def opener(request, timeout=None):
+            if "format=md" in request.full_url:
+                return FakeResponse(body.encode("utf-8"), {"X-Medradar-Rows": rows, "X-Medradar-Kind": kind})
+            return FakeResponse(b"[]", {"X-Medradar-Rows": rows, "X-Medradar-Kind": kind})
+        return opener
+
+    original = urllib.request.urlopen
+    try:
+        # A markdown body that disagrees with its own header is a finding naming both numbers.
+        urllib.request.urlopen = serve("# rows\n\n<!-- medradar-count: 300 -->\n", "291", "preprints")
+        bad = audit("http://example.test", "")
+        assert bad["verdict"] == "findings"
+        assert any("300" in item["problem"] and "291" in item["problem"] for item in bad["findings"]), bad
+
+        # A body with no marker is refused rather than silently passed.
+        urllib.request.urlopen = serve("# rows, no count\n", "291", "preprints")
+        bad = audit("http://example.test", "")
+        assert any("没有 medradar-count" in item["problem"] for item in bad["findings"])
+
+        # Two markers is "cannot say which one counts" - not "pick the first".
+        urllib.request.urlopen = serve("<!-- medradar-count: 291 -->\n<!-- medradar-count: 290 -->\n", "291", "preprints")
+        bad = audit("http://example.test", "")
+        assert any("2 个计数注释" in item["problem"] for item in bad["findings"])
+    finally:
+        urllib.request.urlopen = original
+
+    pages = (_P(__file__).resolve().parents[1] / "medradar" / "radar" / "pages.py").read_text(encoding="utf-8")
+    assert s_count_is_here(pages)
+
+
+def s_count_is_here(pages: str) -> bool:
+    """The markdown count must be added in one place, for every markdown branch, not per-exporter."""
+    return pages.count("body_text = _with_count(body_text") >= 5 and "if format != \"md\":" in pages
 
 
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):

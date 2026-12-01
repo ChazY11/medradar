@@ -6441,6 +6441,15 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
 
         from . import export as export_mod
 
+        def _with_count(body_text: str, rows: int) -> str:
+            """Round 102: a markdown export had no countable claim at all - the CSV and JSON carried a row count in a header,
+            the .md carried prose. A recipient could not check it and neither could a tool, which made it the one surface
+            audit 29 listed as never covered. An HTML comment is invisible in the rendered document and exact in the file.
+            """
+            if format != "md":
+                return body_text
+            return body_text.rstrip("\n") + f"\n\n<!-- medradar-count: {int(rows)} -->\n"
+
         if kind in {"device", "compare", "company"} and not q:
             return HTMLResponse(layout(title="缺少查询词 · MedRadar",
                                        body=gap_note("no_data"), active="device"),
@@ -6485,6 +6494,7 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
                     "SELECT COUNT(DISTINCT query_key) FROM trial").fetchone()[0] or 0
                 body_text = export_mod.trials_any(rows, format, searched_names=int(names), total=len(rows),
                                                   scope=scope)
+                body_text = _with_count(body_text, len(rows))
                 return Response(
                     content=body_text.encode("utf-8"),
                     media_type={"md": "text/markdown; charset=utf-8",
@@ -6513,6 +6523,7 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
                                                active="sources"), status_code=503)
                 body_text = export_mod.lineage_any(data.get("edges") or {}, format,
                                                    stats=data.get("stats") or {})
+                body_text = _with_count(body_text, len(data.get("edges") or {}))
                 return Response(
                     content=body_text.encode("utf-8"),
                     media_type={"md": "text/markdown; charset=utf-8",
@@ -6531,6 +6542,7 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
                 # empty MEDRADAR_PAPERS silently broke in round 176.
                 payload = bodyless_payload()
                 body_text = export_mod.preprints_any(payload, format)
+                body_text = _with_count(body_text, len(payload.get("rows") or []))
                 return Response(
                     content=body_text.encode("utf-8"),
                     media_type={"md": "text/markdown; charset=utf-8",
@@ -6579,6 +6591,7 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
                     quiet.note("download@paper_total", error)
                     term_total = 0
                 body_text = export_mod.paper_any(record, raw_terms, brands, q, format, term_total=term_total)
+                body_text = _with_count(body_text, 1)
                 return Response(
                     content=body_text.encode("utf-8"),
                     media_type={"md": "text/markdown; charset=utf-8",
@@ -6612,6 +6625,7 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
                                       extra=f'<span class="small muted">{esc(str(error)[:200])}</span>'),
                         active="map"), status_code=503)
                 body_text = export_mod.map_any(payload if isinstance(payload, Mapping) else {}, format)
+                body_text = _with_count(body_text, len((payload or {}).get("topics") or []))
                 return Response(
                     content=body_text.encode("utf-8"),
                     media_type={"md": "text/markdown; charset=utf-8",
