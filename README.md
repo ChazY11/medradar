@@ -18,7 +18,8 @@
   <a href="#research">Research</a> &nbsp;·&nbsp;
   <a href="#start">Get started</a> &nbsp;·&nbsp;
   <a href="docs/INDEX.md">Documentation</a> &nbsp;·&nbsp;
-  <a href="README.zh-CN.md">中文</a>
+  <a href="README.zh-CN.md">中文</a> &nbsp;·&nbsp;
+  <a href="README.tr.md">Türkçe</a>
 </p>
 
 ## Live radar: what arrived today (RADAR-001)
@@ -379,4 +380,4 @@ MIT — see [LICENSE](LICENSE). Source data belongs to its publishers: openFDA i
 ClinicalTrials.gov and SEC EDGAR have their own terms. Nothing here is investment advice. This is a
 research and education project.
 
-<p align="center"><sub>Data snapshot 2026-10-31 · package v0.5.0 · MIT · <a href="README.zh-CN.md">中文版</a> · <a href="docs/INDEX.md">documentation index</a></sub></p>
+<p align="center"><sub>Data snapshot 2026-10-31 · package v0.5.0 · MIT · <a href="README.zh-CN.md">中文版</a> · <a href="README.tr.md">Türkçe</a> · <a href="docs/INDEX.md">documentation index</a></sub></p>
