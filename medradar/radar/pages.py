@@ -1819,12 +1819,22 @@ def _patent_lane_block(lane: Mapping[str, Any]) -> str:
         cap = int(gap.get("cap") or 0)
         # Round 77: what one night actually yields, measured with the window open (2 companies x 12 pages = +89), so the
         # page can say how many nights are left instead of only how many records.
-        nightly_net = int(gap.get("nightly_net") or 0)
+        nights_net = int(gap.get("nightly_net") or 0)
         nights_left = int(gap.get("nights_left") or 0)
-        if nightly_net:
-            bits.append(f"<b>按实测产能：</b>窗口开着的一晚净增 <b>{n(nightly_net)}</b> 条，"
-                        f"补齐 {n(need_records)} 条还差 <b>{n(nights_left)} 个这样的夜晚</b>——"
+        nights_real = int(gap.get("nights_real") or 0)
+        nights_gaining = int(gap.get("nights_gaining") or 0)
+        nights_total = int(gap.get("nights_total_net") or 0)
+        # Round 84: the rate must come from the ledger. Before this, the page printed 「一晚净增 89 条」 from a run I typed
+        # by hand; the ledger's 22 recorded nights all say 0, so the honest sentence is about them.
+        if nights_gaining and nights_net:
+            bits.append(f"<b>按账本实测：</b>最近 {n(nights_real)} 晚里有 <b>{n(nights_gaining)}</b> 晚窗口是开着的，"
+                        f"合计 +{n(nights_total)} 条、平均 <b>{n(nights_net)}</b> 条/晚；"
+                        f"补齐 {n(need_records)} 条还差约 <b>{n(nights_left)} 个这样的夜晚</b>。"
                         "窗口关着的晚上是 0，账本里连着记过八次。")
+        elif nights_real:
+            bits.append(f"<b>账本里还没有过净增：</b>最近 {n(nights_real)} 晚的专利步骤合计 "
+                        f"<b>{n(nights_total)}</b> 条——这条线一次都没跑出过净增，所以这里不给「还需几晚」的估算。"
+                        "（今天手工跑出过 +89 条，但那不是账本记的，不能当产能。）")
         if need_records > 0 and per_org > 0:
             deep = int(gap.get("deep_records") or 0)
             deep_seconds = int(gap.get("deep_seconds") or 0)

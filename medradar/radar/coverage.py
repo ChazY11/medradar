@@ -164,9 +164,23 @@ def _patent_lane(reference, state: Mapping[str, Any], labelers: int) -> dict[str
         cap_hits = _count("SELECT COUNT(*) FROM (SELECT organization_norm, COUNT(*) c"
                           " FROM bulk_patent_assignee GROUP BY 1 HAVING c = "
                           f"{int(PER_QUERY_CAP)})")
-        nights = (int(need_records / NIGHTLY_NET_MEASURED) + 1) if need_records else 0
+        # Round 84: the rate comes from the ledger, not from one manual run. `patent_nights` says how many recorded nights
+        # actually gained; when none has, the page must not print a nights-left figure at all.
+        ledger: dict[str, object] = {}
+        try:
+            from .nightly import patent_nights as _patent_nights
+
+            ledger = _patent_nights(None)   # ledger_path() resolves MEDRADAR_RADAR_DIR itself
+        except Exception:  # noqa: BLE001 - the lane renders without the ledger
+            ledger = {}
+        observed = ledger.get("average_of_gaining")
+        nights = (int(need_records / observed) + 1) if (need_records and observed) else 0
         gap = {"need_records": need_records, "need_orgs": need_orgs, "per_org": per_org,
-               "nightly_net": int(NIGHTLY_NET_MEASURED), "nights_left": nights,
+               "nightly_net": int(observed) if observed else 0, "nights_left": nights,
+               "nights_real": int(ledger.get("real_nights") or 0),
+               "nights_gaining": int(ledger.get("with_gain") or 0),
+               "nights_total_net": int(ledger.get("total_net") or 0),
+               "nights_available": bool(ledger.get("available")),
                "capped_orgs": cap_hits, "cap": int(PER_QUERY_CAP),
                # Measured 2026-11-30 on a copy of the live database, one company, Google Patents: 4 pages -> 40 rows,
                # 18 pages -> 174 rows (the source reported 175), 35 seconds. Depth is the cheaper route to the target,

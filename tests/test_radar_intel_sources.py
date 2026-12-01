@@ -11526,7 +11526,10 @@ def test_the_patent_batch_filters_before_it_slices():
     from medradar.radar.coverage import NIGHTLY_NET_MEASURED
     assert NIGHTLY_NET_MEASURED == 89
     pages = (_Path(__file__).resolve().parents[1] / "medradar" / "radar" / "pages.py").read_text(encoding="utf-8")
-    assert "按实测产能" in pages
+    # Round 84: the rate comes from the ledger, not from one manual run - and when no recorded night gained, the page
+    # says so instead of printing a nights-left figure.
+    assert "按账本实测" in pages
+    assert "账本里还没有过净增" in pages
     assert "窗口关着的晚上是 0" in pages
 
 
@@ -11750,6 +11753,53 @@ def test_lineage_keeps_the_three_kinds_of_nothing_apart():
     assert 'gap_note("no_such_k_number")' in body
     assert 'gap_note("summary_not_in_corpus")' in body
     assert "没挂语料目录" in body          # the cannot-tell case says so on the page
+
+
+def test_the_patent_rate_comes_from_the_ledger_not_from_a_hand_typed_run(tmp_path):
+    """Round 84, clause (1). The page printed 「按实测产能：一晚净增 89 条」 - and that 89 came from a command I typed, not
+    from a recorded night. Measured: the ledger holds 22 runs with a patent step and every one recorded net 0. A rate the
+    ledger has never seen is not a rate."""
+    import json
+    from pathlib import Path as _Path
+
+    from medradar.radar.nightly import patent_nights
+
+    def ledger(rows):
+        (tmp_path / "nightly.jsonl").write_text(
+            "\n".join(json.dumps(row) for row in rows) + "\n", encoding="utf-8")
+        return patent_nights(tmp_path)
+
+    # All zeros: real nights, no gain, and therefore no average of gaining nights.
+    flat = []
+    for run in ("r1", "r2"):
+        flat += [
+            {"run": run, "step": "_start", "ok": True},
+            {"run": run, "step": "patents:1", "ok": True, "counts": {"written": 0, "net": 0, "errors": 0}},
+            {"run": run, "step": "done", "ok": True},
+        ]
+    report = ledger(flat)
+    assert report["available"] and report["real_nights"] == 2
+    assert report["with_gain"] == 0 and report["average_of_gaining"] is None
+    assert report["total_net"] == 0
+
+    # A rehearsal is not a night: it may not set the rate either.
+    with_dry = flat + [{"run": "r3", "step": "patents:1", "ok": True, "dry": True,
+                        "counts": {"written": 120, "net": 89}}]
+    report = ledger(with_dry)
+    assert report["dry_nights"] == 1 and report["real_nights"] == 2
+    assert report["total_net"] == 0, report          # the dry run's 89 must not leak into the real total
+
+    # One night that actually gained: the average is over gaining nights, and the total is its sum.
+    gained = flat + [{"run": "r4", "step": "patents:1", "ok": True, "counts": {"written": 120, "net": 89}}]
+    report = ledger(gained)
+    assert report["real_nights"] == 3 and report["with_gain"] == 1
+    assert report["total_net"] == 89 and report["average_of_gaining"] == 89.0
+
+    # And the page has a branch for "no recorded night has ever gained", so it cannot print a nights-left figure as if
+    # the lane had a measured rate.
+    pages = (_Path(__file__).resolve().parents[1] / "medradar" / "radar" / "pages.py").read_text(encoding="utf-8")
+    assert "账本里还没有过净增" in pages
+    assert "不能当产能" in pages
 
 
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):

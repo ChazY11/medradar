@@ -156,6 +156,52 @@ def read(directory: str | os.PathLike[str] | None = None, *, limit_steps: int = 
     }
 
 
+def patent_nights(directory: str | os.PathLike[str] | None = None, *, limit: int = 10) -> dict[str, Any]:
+    """What the ledger itself says the patent lane produced, night by night.
+
+    Round 84, clause (1). The page used to carry 「按实测产能：一晚净增 89 条」 — and that 89 came from a manual run I
+    typed, not from a recorded night. Measured: the ledger holds 22 runs with a patent step, and **every one of them
+    recorded net 0**. A rate the ledger has never seen is not a rate; it is a hope with a number on it.
+    """
+    path = ledger_path(directory)
+    try:
+        rows = [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
+    except (OSError, ValueError):
+        return {"available": False, "nights": [], "dry_nights": 0, "real_nights": 0,
+                "with_gain": 0, "total_net": 0, "average": None, "reason": "没有夜间账本"}
+    runs: dict[str, dict[str, Any]] = {}
+    order: list[str] = []
+    for row in rows:
+        step = str(row.get("step") or "")
+        if not step.startswith("patents"):
+            continue
+        run = str(row.get("run") or "")
+        if run not in runs:
+            runs[run] = {"run": run, "net": 0, "written": 0, "errors": 0, "dry": bool(row.get("dry"))}
+            order.append(run)
+        counts = row.get("counts") or {}
+        entry = runs[run]
+        entry["net"] += int(counts.get("net") or 0)
+        entry["written"] += int(counts.get("written") or counts.get("rows") or 0)
+        entry["errors"] += int(counts.get("errors") or 0)
+        entry["dry"] = entry["dry"] or bool(row.get("dry"))
+    nights = [runs[run] for run in order[-limit:]]
+    real = [n for n in nights if not n["dry"]]
+    gaining = [n for n in real if n["net"] > 0]
+    total = sum(n["net"] for n in real)
+    return {
+        "available": bool(nights),
+        "nights": nights,
+        "dry_nights": sum(1 for n in nights if n["dry"]),
+        "real_nights": len(real),
+        "with_gain": len(gaining),
+        "total_net": total,
+        # Only nights that actually gained may set a rate: averaging in the blocked ones would describe a lane nobody has.
+        "average": (total / len(real)) if real else None,
+        "average_of_gaining": (total / len(gaining)) if gaining else None,
+    }
+
+
 def summary_for_page(directory: str | os.PathLike[str] | None = None) -> dict[str, Any]:
     """What /sources prints: the run, its steps, and how many of them reported a failure."""
     data = read(directory)
