@@ -117,13 +117,14 @@ for attempt in 1 2 3; do
   # Round 73 实测：2 家 × 12 页 = 24 次请求（仍低于 26 的阈值），单家 12 页写到 120 条、23 秒。
   # 原来的 2 家 × 8 页只用了 16 次请求，把预算浪费在预算之外——所以改成 12 页。
   # 注释必须写在命令之外——插进续行会让整个循环解析失败。
-  "$PY" "$REL/tools/google_patents.py" --top-companies 2 --pages 12 --skip-covered \
+  "$PY" "$REL/tools/google_patents.py" --top-companies 3 --pages 8 --max-requests 26 \
+    --budget-report --skip-covered \
     --stop-after-failures 2 > $WORK/step_patents_$attempt.log 2>&1
   ST=$?
   tail -8 $WORK/step_patents_$attempt.log
   # Round 61: this counted `TransientHttpError` but labelled the number "503" - measured tonight, a 500 was reported as
   # "503 1". The key is now `errors`, which is what the number actually is.
-  markn "patents:$attempt" "$(st "$ST")" "写入 $(num '\"rows_written\": [0-9]+' $WORK/step_patents_$attempt.log) 条 · 净增 $(num '\"net_applicant_rows\": [0-9]+' $WORK/step_patents_$attempt.log) 条 · 错误 $(grep -c TransientHttpError $WORK/step_patents_$attempt.log)" "written=$(num '\"rows_written\": [0-9]+' $WORK/step_patents_$attempt.log),net=$(num '\"net_applicant_rows\": [0-9]+' $WORK/step_patents_$attempt.log),errors=$(grep -c TransientHttpError $WORK/step_patents_$attempt.log)"
+  markn "patents:$attempt" "$(st "$ST")" "请求 $(num '"requests": [0-9]+' $WORK/step_patents_$attempt.log) · 被挡 $(num '"blocked": [0-9]+' $WORK/step_patents_$attempt.log) · 写入 $(num '\"rows_written\": [0-9]+' $WORK/step_patents_$attempt.log) 条 · 净增 $(num '\"net_applicant_rows\": [0-9]+' $WORK/step_patents_$attempt.log) 条 · 错误 $(grep -c TransientHttpError $WORK/step_patents_$attempt.log)" "written=$(num '\"rows_written\": [0-9]+' $WORK/step_patents_$attempt.log),net=$(num '\"net_applicant_rows\": [0-9]+' $WORK/step_patents_$attempt.log),errors=$(grep -c TransientHttpError $WORK/step_patents_$attempt.log),requests=$(num '\"requests\": [0-9]+' $WORK/step_patents_$attempt.log),blocked=$(num '\"blocked\": [0-9]+' $WORK/step_patents_$attempt.log)"
   [ "$attempt" -lt 3 ] && sleep 600
 done
 

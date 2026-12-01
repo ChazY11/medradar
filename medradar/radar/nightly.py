@@ -182,6 +182,9 @@ def patent_nights(directory: str | os.PathLike[str] | None = None, *, limit: int
         counts = row.get("counts") or {}
         entry = runs[run]
         entry["net"] += int(counts.get("net") or 0)
+        # Round 97: requests are the unit of the night, so net-per-request is the rate that can be trusted.
+        entry["requests"] = int(entry.get("requests") or 0) + int(counts.get("requests") or 0)
+        entry["blocked"] = int(entry.get("blocked") or 0) + int(counts.get("blocked") or 0)
         entry["written"] += int(counts.get("written") or counts.get("rows") or 0)
         entry["errors"] += int(counts.get("errors") or 0)
         entry["dry"] = entry["dry"] or bool(row.get("dry"))
@@ -199,6 +202,10 @@ def patent_nights(directory: str | os.PathLike[str] | None = None, *, limit: int
         # Only nights that actually gained may set a rate: averaging in the blocked ones would describe a lane nobody has.
         "average": (total / len(real)) if real else None,
         "average_of_gaining": (total / len(gaining)) if gaining else None,
+        "requests": sum(n.get("requests", 0) for n in real),
+        "blocked": sum(n.get("blocked", 0) for n in real),
+        "net_per_request": (total / sum(n.get("requests", 0) for n in real))
+                           if sum(n.get("requests", 0) for n in real) else None,
     }
 
 

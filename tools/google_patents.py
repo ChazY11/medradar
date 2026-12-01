@@ -102,6 +102,13 @@ def main() -> int:
                         help="abort the batch after this many consecutive source failures; "
                              "measured: 8 companies 503'd in 60 s while the source was closed")
     parser.add_argument("--summary", action="store_true")
+    # Round 97: a request budget, so a night is bounded by what the source tolerates rather than by a page count that
+    # happens to be in the script. Measured 2026-11-30: 26 page requests succeeded, then the source answered 503 to every
+    # name including ones that had just worked.
+    parser.add_argument("--max-requests", type=int, default=26,
+                        help="stop before this many page requests have been issued (default 26)")
+    parser.add_argument("--budget-report", action="store_true",
+                        help="print one JSON line with requests used, companies tried, blocked and net")
     parser.add_argument("--skip-covered", action="store_true",
                         help="skip companies that already have applicant rows, so a batch advances")
     args = parser.parse_args()
@@ -164,6 +171,12 @@ def main() -> int:
         if args.top_companies:
             assignees = assignees[:max(1, args.top_companies)]
         failures: list[str] = []
+        # Round 97: the budget is the unit of the night. Requests are counted as pages actually asked for, so
+        # "net per request" becomes measurable instead of a page-count that means different things per company.
+        requests_used = 0
+        companies_done = 0
+        net_total = 0
+        budget_hit = False
         def _applicant_total() -> int:
             """Rows actually attributable as applicants - the only number the coverage claim may move."""
             try:
@@ -174,6 +187,10 @@ def main() -> int:
                 return -1
 
         for name in assignees:
+            if requests_used >= args.max_requests:
+                print(f"  budget reached: {requests_used} requests, stopping", file=sys.stderr)
+                budget_hit = True
+                break
             before = _applicant_total()
             try:
                 result = import_assignee(store, name, client=client, pages=args.pages,
@@ -199,6 +216,7 @@ def main() -> int:
                 # A closed window refuses every company alike. Measured: four consecutive rounds of
                 # three companies failed 12/12 while the window was shut, and the batch spent a
                 # minute on each round to learn the same thing once per name.
+                requests_used += max(1, int(args.pages))
                 if args.stop_after_failures and len(failures) >= args.stop_after_failures:
                     print(f"  stopping after {len(failures)} consecutive source failures",
                           file=sys.stderr)
@@ -207,8 +225,11 @@ def main() -> int:
             # Round 73: `rows_written` counts writes, and a write of a patent we already hold changes nothing. Measured:
             # 12 pages reported 120 written while the table grew by 39. Both numbers now travel, because the page's
             # coverage claim may only move with the net.
+            requests_used += max(1, int(args.pages))
+            companies_done += 1
             after = _applicant_total()
             result["net_applicant_rows"] = (after - before) if (before >= 0 and after >= 0) else None
+            net_total += int(result["net_applicant_rows"] or 0)
             print(json.dumps(result, ensure_ascii=False), file=sys.stderr)
             try:
                 from medradar.radar.patent_status import record_fetch
@@ -228,6 +249,16 @@ def main() -> int:
             pass
         if args.summary or not assignees:
             print("tables:", json.dumps(bulk_summary(store), ensure_ascii=False))
+        if args.budget_report:
+            # One line, machine-readable: the nightly records net against requests rather than against a page count.
+            print("budget:", json.dumps({
+                "requests": requests_used,
+                "companies": companies_done,
+                "attempted": len(assignees),
+                "blocked": len(failures),
+                "budget_hit": bool(budget_hit),
+                "net_applicant_rows": net_total,
+            }, ensure_ascii=False))
     finally:
         store.close()
     return 0

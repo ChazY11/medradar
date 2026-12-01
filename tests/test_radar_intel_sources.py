@@ -10838,7 +10838,9 @@ def test_the_nightly_script_is_executable_by_a_real_shell(tmp_path):
     # Round 73: 2 companies x 12 pages = 24 requests, still under the measured 26-request burst threshold; the old
     # 8 pages spent 16 of the budget and left 10 unused. And the ledger now carries the NET, because a re-write of a
     # patent we already hold moves the write counter and not the coverage.
-    assert "--pages 12" in text
+    # Round 97 replaced the fixed `--pages 12` with a request budget: the page count meant a different number of requests
+    # per company and nothing recorded how many the source had absorbed.
+    assert "--max-requests" in text and "--budget-report" in text
     assert "net_applicant_rows" in text and "net=$(num" in text
     assert "maude_code_scope.py" in text and "--refresh" in text
     assert 'markn "maude scope"' in text
@@ -12299,6 +12301,53 @@ def test_the_degradation_rate_is_measurable_and_both_sides_agree(tmp_path):
     assert next_step("failed", absent=True)[0] == "到此为止"
     # …and a record with no marker is still worth retrying.
     assert next_step("failed", absent=False)[0] == "会换源再试"
+
+
+def test_the_patent_night_is_bounded_by_requests_not_by_page_counts(tmp_path):
+    """Round 97, clause (1). A night was bounded by `--top-companies 2 --pages 12`, which means a different number of
+    requests per company and nothing anywhere recorded how many the source had absorbed. The budget is the unit now, so
+    "net per request" is measurable."""
+    import json
+    import re
+    from pathlib import Path as _Path
+
+    tool = (_Path(__file__).resolve().parents[1] / "tools" / "google_patents.py").read_text(encoding="utf-8")
+    assert '"--max-requests"' in tool and '"--budget-report"' in tool
+    assert "requests_used >= args.max_requests" in tool
+    assert 'print("budget:"' in tool
+    # Requests are counted on both paths: a blocked company still spent the budget.
+    assert tool.count("requests_used += max(1, int(args.pages))") == 2
+
+    nightly = (_Path(__file__).resolve().parents[1] / "deploy" / "preprint_nightly.sh").read_text(encoding="utf-8")
+    assert "--max-requests 26" in nightly and "--budget-report" in nightly
+    assert "requests=$(num" in nightly and "blocked=$(num" in nightly
+    assert "<<<" not in nightly
+
+    # The ledger aggregate turns those into a rate, and a rehearsal may not set it.
+    from medradar.radar.nightly import patent_nights
+
+    def ledger(rows):
+        (tmp_path / "nightly.jsonl").write_text(
+            "\n".join(json.dumps(row) for row in rows) + "\n", encoding="utf-8")
+        return patent_nights(tmp_path)
+
+    rows = [{"run": "r1", "step": "patents:1", "ok": True,
+             "counts": {"written": 24, "net": 9, "requests": 25, "blocked": 1}},
+            {"run": "r2", "step": "patents:1", "ok": True,
+             "counts": {"written": 0, "net": 0, "requests": 26, "blocked": 26}}]
+    report = ledger(rows)
+    assert report["requests"] == 51 and report["blocked"] == 27
+    assert abs(report["net_per_request"] - 9 / 51) < 1e-9     # a rate, not a rounded string
+
+    # A dry run contributes nothing, including its requests.
+    report = ledger(rows + [{"run": "r3", "step": "patents:1", "ok": True, "dry": True,
+                             "counts": {"net": 80, "requests": 26}}])
+    assert report["requests"] == 51 and report["total_net"] == 9
+
+    # And the page says the number rather than leaving the reader to divide.
+    pages = (_Path(__file__).resolve().parents[1] / "medradar" / "radar" / "pages.py").read_text(encoding="utf-8")
+    assert "预算用掉多少" in pages
+    assert "每请求净增" in pages
 
 
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):

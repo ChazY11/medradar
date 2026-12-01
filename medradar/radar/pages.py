@@ -1850,6 +1850,13 @@ def _patent_lane_block(lane: Mapping[str, Any]) -> str:
                         f"补齐 {n(need_records)} 条还差约 <b>{n(nights_left)} 个这样的夜晚</b>。"
                         "窗口关着的晚上是 0，账本里连着记过八次。")
         elif nights_real:
+            # Round 97: the budget makes "net per request" the honest unit; showing the requests beside the zero explains
+            # whether the lane is slow or shut.
+            req = int(gap.get("requests") or 0)
+            blocked = int(gap.get("blocked") or 0)
+            if req:
+                bits.append(f"<b>预算用掉多少：</b>近 {n(nights_real)} 晚共 {n(req)} 次请求，其中被源挡回 {n(blocked)} 次——"
+                            f"每请求净增 {n(nights_total)}/{n(req)} = <b>0</b> 条。")
             bits.append(f"<b>账本里还没有过净增：</b>最近 {n(nights_real)} 晚的专利步骤合计 "
                         f"<b>{n(nights_total)}</b> 条——这条线一次都没跑出过净增，所以这里不给「还需几晚」的估算。"
                         "（今天手工跑出过 +89 条，但那不是账本记的，不能当产能。）")
