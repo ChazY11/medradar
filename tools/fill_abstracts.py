@@ -160,7 +160,16 @@ def main() -> int:
                 absent_marked += 1
             elif status in ("rate_limited_block", "failed"):
                 retryable += 1
+        # Round 108: which source this batch's abstracts came from. A batch that adds 10 records is not one fact if nine came
+        # from the preprint server and one from the fallback index.
+        by_source: dict[str, int] = {}
+        for row in rows:
+            found = paper_abstract.lookup(cache, identifier=row.get("identifier", ""), doi=row.get("doi", ""))
+            if found:
+                key = str(found.get("source") or "unknown")
+                by_source[key] = by_source.get(key, 0) + 1
         print(json.dumps({
+            "by_source": dict(sorted(by_source.items(), key=lambda kv: -kv[1])),
             "records": len(rows),
             "with_abstract": with_abstract,
             "absent_at_source": absent_marked,
