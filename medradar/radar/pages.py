@@ -1264,7 +1264,7 @@ def _header_safe(value: str) -> str:
     return quote(str(value), safe="")
 
 
-def trials_page(limit: int = 50, direction: str = "") -> str:
+def trials_page(limit: int = 50, direction: str = "", query: str = "") -> str:
     """Who is developing what right now - from the trial registry, not from patents.
 
     Audit 21 asked for a third substitute lane that is code-only and is actually about invention. Device trials answer
@@ -1307,6 +1307,17 @@ def trials_page(limit: int = 50, direction: str = "") -> str:
             from .trial_buckets import buckets_for as _buckets_for
 
             active_rows = [row for row in active_rows if chosen in _buckets_for(row[8] or "")]
+        # Round 80, audit 27: every link this site emitted for "go look up this company's trials" was `/trials?q=<name>`,
+        # and this route never accepted `q` - so the link landed on the unfiltered list and silently ignored the name.
+        # An action that goes nowhere is worse than no action: it looks like help.
+        wanted = " ".join(str(query or "").split())
+        before_name = len(active_rows)
+        if wanted:
+            needle = wanted.casefold()
+            active_rows = [row for row in active_rows
+                           if needle in str(row[2] or "").casefold()
+                           or needle in str(row[1] or "").casefold()]
+        matched = len(active_rows)
         # The count before the display cap. Round 40's population check caught this live: the 非器械 direction holds 55,
         # and the page said 「50 条」 because that is where the table stopped - a truncated view labelled as the total,
         # which is the defect this project keeps finding.
@@ -1343,6 +1354,17 @@ def trials_page(limit: int = 50, direction: str = "") -> str:
             f'<a href="/download?kind=trials&amp;dir={esc(chosen_label)}&amp;format=csv">CSV</a> · '
             f'<a href="/download?kind=trials&amp;dir={esc(chosen_label)}&amp;format=json">JSON</a></p>'
         )
+
+    # Round 80: after the direction chain, deliberately. Put before it, this `if` broke the
+    # `if unknown_direction … elif chosen_label` chain and a bad direction silently lost its message. The first version was a bare `if` between `if unknown_direction`
+    # and `elif chosen_label`, so it broke that chain and a bad direction silently lost its message.
+    if wanted:
+        shown_now = len(active_rows)
+        narrowed += (f'<p class="small">按名称「{esc(wanted)}」在 {n(before_name)} 条在研试验里筛到 '
+                     f'<b>{n(matched)}</b> 条'
+                     + (f'，下表显示前 {n(shown_now)} 条' if matched > shown_now else '')
+                     + '。这是按名称包含匹配，不是法定主体归属；没筛到不等于这家没有试验——'
+                     '试验库是按 30 个公司名检索来的。</p>')
     head = narrowed + (f'<h1>谁此刻在做什么</h1>'
             f'<p class="lede">临床试验登记库里，正在招募或进行中的器械试验。'
             f'这是"研发方向"最直接的证据：比专利早、比批文早，而且写着谁在做。</p>'
@@ -5902,9 +5924,15 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
         return HTMLResponse(cached("ops", PAGE_TTL, render))
 
     @router.get("/trials", response_class=HTMLResponse)
-    def trials_view(limit: int = Query(50, ge=1, le=200), dir: str = Query("", max_length=24)) -> Any:
-        """Who is developing what right now. Coverage is by company name, and the page says so first."""
-        return HTMLResponse(cached(f"trials:{limit}:{dir}", PAGE_TTL, lambda: trials_page(limit, dir)))
+    def trials_view(limit: int = Query(50, ge=1, le=200), dir: str = Query("", max_length=24),
+                    q: str = Query("", max_length=120)) -> Any:
+        """Who is developing what right now. Coverage is by company name, and the page says so first.
+
+        Round 80: `q` is accepted because every action link this site emitted used it. Without it the filter was dropped
+        and the reader landed on the whole list, believing they had searched.
+        """
+        return HTMLResponse(cached(f"trials:{limit}:{dir}:{q}", PAGE_TTL,
+                                   lambda: trials_page(limit, dir, q)))
 
     @router.get("/lineage", response_class=HTMLResponse)
     def lineage_view(q: str = Query("", max_length=12)) -> Any:

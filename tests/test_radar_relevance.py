@@ -187,9 +187,14 @@ def test_the_historical_scope_separates_new_publications_from_old_documents_seen
             title="Accuracy of a Wearable Pulse Oximeter in the Intensive Care Unit",
             record_type="publication", published_at="2019-05-01",
             abstract="Validation study of the device against arterial blood gas, reporting accuracy.")
+    # Round 80 (audit 27): this was a literal "2026-11-01" against `scope_days=30`. On 2026-12-01 it slid out of the
+    # window and the test failed on the calendar rather than on the code. A "recent" fixture must be relative to now.
+    from datetime import date, timedelta
+
+    recent = (date.today() - timedelta(days=3)).isoformat()
     _record(ledger, source="pubmed", record_id="pmid:11",
             title="Agreement of a New Patient Monitor SpO2 Sensor with Reference Oximetry",
-            record_type="publication", published_at="2026-11-01",
+            record_type="publication", published_at=recent,
             abstract="Bench evaluation of the sensor performance and agreement.")
     graph = open_graph(tmp_path / "graph.db", _taxonomy())
     try:

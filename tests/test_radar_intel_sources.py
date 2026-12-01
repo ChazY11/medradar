@@ -11621,6 +11621,37 @@ def test_an_absence_is_a_dated_claim_not_an_eternal_one():
     assert "复核过，仍未取到" in pages
 
 
+def test_every_trial_action_link_filters_the_list_it_points_at():
+    """Audit 27 (round 80). Every "go look up this company's trials" action this site emitted pointed at
+    `/trials?q=<name>`, and the route accepted only `limit` and `dir` - so the link landed on the unfiltered list and
+    silently ignored the name. An action that goes nowhere is worse than no action: it looks like help."""
+    import re
+
+    from pathlib import Path as _Path
+
+    pages = (_Path(__file__).resolve().parents[1] / "medradar" / "radar" / "pages.py").read_text(encoding="utf-8")
+
+    # The route takes the parameter and puts it in the cache key, or a filtered page would be served from an unfiltered key.
+    start_at = pages.index('@router.get("/trials"')
+    route = pages[start_at:pages.index("@router.get(", start_at + 10)]
+    assert 'q: str = Query("", max_length=120)' in route
+    assert 'f"trials:{limit}:{dir}:{q}"' in route
+    assert "trials_page(limit, dir, q)" in route
+
+    # The page filters on sponsor and title, states both numbers, and says what a miss means.
+    start_body = pages.index("def trials_page(")
+    body = pages[start_body:pages.index("\ndef ", start_body)]
+    assert "needle in str(row[2] or \"\").casefold()" in body      # lead_sponsor
+    assert "needle in str(row[1] or \"\").casefold()" in body      # title
+    assert "在 {n(before_name)} 条在研试验里筛到" in body
+    assert "没筛到不等于这家没有试验" in body
+
+    # And the gap action that emits the link is asserted to use this parameter rather than another route.
+    from medradar.radar.gaps import GAP_ACTIONS
+    label, href = GAP_ACTIONS["trial_sponsor_not_searched"]
+    assert href.startswith("/trials?q="), href
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 
