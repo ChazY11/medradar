@@ -444,6 +444,19 @@ def _looks_chinese(text: str) -> bool:
     return has_cjk(text)
 
 
+def _alias_note(chinese: str, english: str) -> str:
+    """One line explaining that the query was translated, and that the table is not part of the register.
+
+    Round 192, measured: 「美敦力」 used to land on /device, print a hint and wait for a second click. The alias table already held the mapping,
+    so `/search` now resolves it - and the destination says why the page is about a different word.
+    """
+    if not chinese or not english:
+        return ""
+    return (f'<p class="small muted">你输入的是中文名「{esc(str(chinese)[:40])}」，'
+            f'注册表按英文法定名 <b>{esc(str(english)[:60])}</b> 查——'
+            '中文名对照只是方便输入，不是注册表内容，页面上所有数字都是那条英文记录的。</p>')
+
+
 def _cjk_hint(query: str, *, action: str) -> str:
     """What to say when a Chinese name found nothing.
 
@@ -2827,7 +2840,8 @@ def _device_id_shape(text: str) -> str:
 def device_dossier(timeline: Any, *, query: str, store: Any = None,
                    substituted_from: str = "", suggestions: Sequence[str] = (),
                    routed_from: str = "", code_peers: Mapping[str, Sequence[Mapping[str, Any]]] | None = None,
-                   code_peers_gap: str = "", company_alternatives: Sequence[str] = ()) -> str:
+                   code_peers_gap: str = "", company_alternatives: Sequence[str] = (),
+                   alias_from: str = "") -> str:
     refs = timeline.refs
     if not refs:
         shape = _device_id_shape(query)
@@ -3100,6 +3114,9 @@ def device_dossier(timeline: Any, *, query: str, store: Any = None,
 
 {others}
 """
+    if alias_from:
+        # Round 192: the search box translated a Chinese name; the destination says so at the top, where it cannot be missed.
+        body = _alias_note(alias_from, str(query or "")) + body
     return layout(title=f"{head.brand_name or query} · MedRadar", body=body, active="device")
 
 
@@ -8168,7 +8185,8 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
     def device_page_view(query: str | None = Query(None, max_length=120),
                          q: str | None = Query(None, max_length=120),
                          limit: int = Query(25, ge=1, le=100),
-                         from_: str = Query("", alias="from", max_length=16)) -> Any:
+                         from_: str = Query("", alias="from", max_length=16),
+                         alias: str = Query("", max_length=40)) -> Any:
         # `q` is accepted as an alias. Measured 2026-11-29: /device?q=INFINITY rendered the introduction page with no
         # results and no explanation, because the parameter is `query` - and `q` is what people guess, since /search
         # and /compare both use it. An unknown parameter that silently means "no query" reads like a broken search.
@@ -8261,13 +8279,14 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
                                       suggestions=suggestions,
                                       routed_from=("search" if from_ == "search" else ""),
                                       code_peers=code_peers,
-                                      code_peers_gap=code_peers_gap)
+                                      code_peers_gap=code_peers_gap,
+                                      alias_from=alias)
             finally:
                 store.close()
 
         # The marker belongs in the key: without it the first render - whichever route asked first - was cached
         # and served to both, so a direct visit showed "sent here by the one box" that never happened.
-        return HTMLResponse(cached(f"device:{query}:{limit}:{from_}", 120.0, render))
+        return HTMLResponse(cached(f"device:{query}:{limit}:{from_}:{alias}", 120.0, render))
 
     @router.get("/sources", response_class=HTMLResponse)
     def sources_view() -> Any:
@@ -8567,7 +8586,8 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
         return HTMLResponse(cached(f"topic:{id}", PAGE_TTL, render))
 
     @router.get("/company", response_class=HTMLResponse)
-    def company_view(q: str | None = Query(None, max_length=120)) -> Any:
+    def company_view(q: str | None = Query(None, max_length=120),
+                     alias: str = Query("", max_length=40)) -> Any:
         if not q:
             return HTMLResponse(layout(
                 title="公司 · MedRadar",
@@ -8613,9 +8633,14 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
                         suggestions = []
             finally:
                 store.close()
-            return company_page(data=data, suggestions=suggestions)
+            page = company_page(data=data, suggestions=suggestions)
+            if alias:
+                # Round 192: the reader typed a Chinese name and the search box translated it; say so, because a page that silently
+                # answers a different word than the one typed is how people conclude the site is broken.
+                page = page.replace("<h1>", _alias_note(alias, str(q or "")) + "<h1>", 1)
+            return page
 
-        return HTMLResponse(cached(f"company:{q}", PAGE_TTL, render))
+        return HTMLResponse(cached(f"company:{q}:{alias}", PAGE_TTL, render))
 
     @router.get("/compare", response_class=HTMLResponse)
     def compare_view(q: list[str] | None = Query(None)) -> Any:
@@ -9545,6 +9570,25 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
                     exact = _company_shaped(store, text)
                 finally:
                     store.close()
+                # Round 192: 「美敦力」 used to land on /device, print the "the register is in English" hint and wait for a second click.
+                # The alias table already knows the name; the search box should use it instead of making the reader do the translation.
+                try:
+                    from .aliases import lookup as _alias_lookup
+
+                    _hits = _alias_lookup(text)
+                except Exception as error:  # noqa: BLE001 - routing falls through to the ordinary path
+                    quiet.note("search_alias@4416", error)
+                    _hits = []
+                if _hits and str(_hits[0].get("chinese") or "") in text:
+                    _first = _hits[0]
+                    _english = str(_first.get("search_as") or "")
+                    if _english and not _looks_chinese(_english):
+                        _alias = quote(str(_first.get("chinese") or ""))
+                        if _company_shaped(store, _english) == "company":
+                            return RedirectResponse(
+                                f"/company?q={quote(_english)}&alias={_alias}", status_code=303)
+                        return RedirectResponse(
+                            f"/device?query={quote(_english)}&from=search&alias={_alias}", status_code=303)
                 if exact == "company":
                     return RedirectResponse(f"/company?q={quote(_company_base(text) or text)}", status_code=303)
                 if exact == "topic":

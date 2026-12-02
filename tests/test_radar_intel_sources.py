@@ -15773,6 +15773,27 @@ def test_a_degraded_record_links_to_where_its_identifier_points():
     assert "DOI 解析在本机返回 403" in text  # reachability measured, not assumed
 
 
+def test_a_chinese_company_name_is_translated_by_the_search_box_not_by_the_reader():
+    """Round 192. Measured: 「美敦力」 landed on /device, printed "the register is in English" and waited for a second click - while
+    `aliases.ALIASES` already held 美敦力 → Medtronic. The search box now resolves it and the destination says why the page is about a
+    different word."""
+    from pathlib import Path as _P
+
+    pages = (_P(__file__).resolve().parents[1] / "medradar" / "radar" / "pages.py").read_text(encoding="utf-8").replace("\r\n", "\n")
+
+    # The alias lookup runs before the company/device routing in /search.
+    assert "_alias_lookup(text)" in pages
+    assert "if _hits and str(_hits[0].get(\"chinese\") or \"\") in text:" in pages
+    assert '&alias={_alias}' in pages
+    # Both destinations accept the marker, and the company cache key includes it.
+    assert 'alias: str = Query("", max_length=40)' in pages
+    assert 'cached(f"company:{q}:{alias}"' in pages
+    # The landing page states the translation and that the table is not register content.
+    assert "def _alias_note(" in pages
+    assert "你输入的是中文名" in pages
+    assert "中文名对照只是方便输入，不是注册表内容" in pages
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 
