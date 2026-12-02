@@ -16,6 +16,8 @@ budget and reported converged=False even when it had finished. On the production
 
 from __future__ import annotations
 
+import unittest
+
 from pathlib import Path
 
 try:

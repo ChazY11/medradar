@@ -16,6 +16,8 @@ What is asserted here is the contract, not the implementation:
 
 from __future__ import annotations
 
+import unittest
+
 from pathlib import Path
 
 try:

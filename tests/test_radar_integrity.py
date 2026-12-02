@@ -18,6 +18,8 @@ A later change that reintroduces any of them fails here by name.
 
 from __future__ import annotations
 
+import unittest
+
 import json
 import sqlite3
 from pathlib import Path

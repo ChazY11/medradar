@@ -25,6 +25,11 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           python -m pip install .
+      # Round 199: `selftest` discovers tests/ through unittest, and several radar test modules import pytest at module scope (they skip
+      # themselves under unittest only after that import succeeds). Without pytest the job died with `ModuleNotFoundError: No module named
+      # 'pytest'` -> `FAILED (errors=12, skipped=14)` on every push. Measured on the failing run 46913653446.
+      - name: Install the test extra (pytest is imported by the radar suites)
+        run: python -m pip install pytest
       - name: Offline test suite (no network)
         run: python -m medradar selftest
       - name: CLI smoke test

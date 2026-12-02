@@ -13,7 +13,9 @@ Environment=PYTHONUNBUFFERED=1
 Environment=MEDRADAR_REFERENCE_DB=/srv/medradar/reference_slim.db
 WorkingDirectory=/srv/medradar
 ExecStart=/bin/sh /srv/medradar/intel/preprint_nightly.sh
-TimeoutStartSec=3600
+# Round 199: measured 2026-12-03 - the night was killed at 05:34, exactly 1h after 04:34, mid paper-pass, so the last steps
+# (code leaders / code stats) never ran. The default is 1h; the pass alone takes longer on a slow source night.
+TimeoutStartSec=2h
 Nice=10
 IOSchedulingClass=idle
 OOMPolicy=stop

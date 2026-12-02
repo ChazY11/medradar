@@ -109,6 +109,26 @@ fi
   exit 0
 }
 
+echo "[$(date -Is)] code leaders"
+"$PY" "$REL/tools/code_leaders.py" --reference "${MEDRADAR_REFERENCE_DB:-/srv/medradar/reference_slim.db}" > $WORK/step_leaders.log 2>&1 || true
+tail -2 $WORK/step_leaders.log
+mark "code leaders" ok "$(grab '"codes": [0-9]+' $WORK/step_leaders.log) codes"
+
+# Round 181: `/code` reads `code_stats` instead of scanning 5,258,159 rows (26 s -> 0.6 s). The table was built by hand when the page was
+# written, so it would have gone stale the first night. Rebuild it here, after every other writer has finished, and record the code count so a
+# night that produced nothing is visible as such rather than as silence.
+echo "[$(date -Is)] code stats"
+"$PY" "$REL/tools/build_code_stats.py" --db "${MEDRADAR_REFERENCE_DB:-/srv/medradar/reference_slim.db}" > $WORK/step_code_stats.log 2>&1 || true
+tail -2 $WORK/step_code_stats.log
+# Round 182: measured that the build completes while the web service is running (80 s, no lock), but if it *does* fail the old line still wrote
+# `ok` with two empty values - a night that produced nothing would have looked like a night that worked. The step now fails loudly and keeps
+# the reason.
+if grep -q '得到 [0-9,]* 个产品码' $WORK/step_code_stats.log 2>/dev/null; then
+  mark "code stats" ok "$(grab '得到 [0-9,]+ 个产品码' $WORK/step_code_stats.log) codes (built in $(grab '· [0-9.]+s' $WORK/step_code_stats.log))"
+else
+  mark "code stats" fail "建表没写出产品码——$(tail -1 $WORK/step_code_stats.log 2>/dev/null | cut -c1-120)"
+fi
+
 echo "[$(date -Is)] preprint pass"
 "$PY" "$REL/tools/fulltext.py" --source preprints --days 21 --limit 200 --out "$OUT" > $WORK/step_preprints.log 2>&1
 ST=$?
@@ -220,6 +240,8 @@ echo "[$(date -Is)] specialty stats"
 "$PY" "$REL/tools/specialty_stats.py" --refresh --reference "${MEDRADAR_REFERENCE_DB:-/srv/medradar/reference_slim.db}" > $WORK/step_specialty.log 2>&1 || true
 tail -2 $WORK/step_specialty.log
 mark "specialty stats" ok "$(grab '"specialties": [0-9]+' $WORK/step_specialty.log) fields"
+
+
 
 echo "[$(date -Is)] store probe"
 "$PY" "$REL/tools/store_probe.py" --summary "${MEDRADAR_RADAR_DIR:-/srv/medradar/data/radar}/store_probe.json" --history "${MEDRADAR_RADAR_DIR:-/srv/medradar/data/radar}/store_probe_history.jsonl" > $WORK/step_probe.log 2>&1 || true
@@ -489,26 +511,6 @@ if "$PY" "$REL/tools/deploy_stamp.py" --root /srv/medradar/radar --check > $WORK
 else
   tail -3 $WORK/step_stamp.log
   mark "deploy stamp" warn "戳记比 release 旧一周以上——部署没更新 DEPLOYED_SHA"
-fi
-
-echo "[$(date -Is)] code leaders"
-"$PY" "$REL/tools/code_leaders.py" --reference "${MEDRADAR_REFERENCE_DB:-/srv/medradar/reference_slim.db}" > $WORK/step_leaders.log 2>&1 || true
-tail -2 $WORK/step_leaders.log
-mark "code leaders" ok "$(grab '"codes": [0-9]+' $WORK/step_leaders.log) codes"
-
-# Round 181: `/code` reads `code_stats` instead of scanning 5,258,159 rows (26 s -> 0.6 s). The table was built by hand when the page was
-# written, so it would have gone stale the first night. Rebuild it here, after every other writer has finished, and record the code count so a
-# night that produced nothing is visible as such rather than as silence.
-echo "[$(date -Is)] code stats"
-"$PY" "$REL/tools/build_code_stats.py" --db "${MEDRADAR_REFERENCE_DB:-/srv/medradar/reference_slim.db}" > $WORK/step_code_stats.log 2>&1 || true
-tail -2 $WORK/step_code_stats.log
-# Round 182: measured that the build completes while the web service is running (80 s, no lock), but if it *does* fail the old line still wrote
-# `ok` with two empty values - a night that produced nothing would have looked like a night that worked. The step now fails loudly and keeps
-# the reason.
-if grep -q '得到 [0-9,]* 个产品码' $WORK/step_code_stats.log 2>/dev/null; then
-  mark "code stats" ok "$(grab '得到 [0-9,]+ 个产品码' $WORK/step_code_stats.log) codes (built in $(grab '· [0-9.]+s' $WORK/step_code_stats.log))"
-else
-  mark "code stats" fail "建表没写出产品码——$(tail -1 $WORK/step_code_stats.log 2>/dev/null | cut -c1-120)"
 fi
 
 RUN_DONE=1

@@ -14,6 +14,8 @@ are already stored (and never rewritten, because the ledger is append-only) are 
 
 from __future__ import annotations
 
+import unittest
+
 from datetime import datetime, timezone
 
 try:

@@ -11,6 +11,8 @@ The test builds exactly that interrupted state and asserts that reopening repair
 
 from __future__ import annotations
 
+import unittest
+
 import sqlite3
 from pathlib import Path
 
