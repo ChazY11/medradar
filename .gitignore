@@ -49,3 +49,4 @@ research/science_001/evidence/sec_docs/raw/
 # RADAR-001: vite/esbuild scratch directory used when TEMP must stay inside the repo (Windows).
 web/.vite-tmp/
 
+medradar/product/activation.json
