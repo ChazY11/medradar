@@ -2590,9 +2590,10 @@ def test_the_pages_router_mounts_at_the_site_root():
 
     paths = [route.path for route in pages_router(_Svc()).routes]
     # Round 15 added /lineage; the claim here is that the router mounts every page at the site root.
+    # Round 177 added /code: a product code has its own page, because linking it to the device search landed on 「没有找到」.
     assert sorted(paths) == sorted(["/", "/device", "/sources", "/ops", "/preprints", "/lineage", "/trials", "/topic",
                                     "/company", "/compare", "/download", "/paper", "/areas", "/area",
-                                    "/search", "/radar", "/map", "/answer"])
+                                    "/search", "/radar", "/map", "/answer", "/code"])
 
 
 def test_the_alpha_gate_lets_the_new_pages_through_and_nothing_else():
@@ -15457,6 +15458,29 @@ def test_the_company_page_answers_what_it_is_doing_now():
     # And it reaches the store through the module-level door, not a router closure.
     assert "_reference_store()" in source
     assert "{recent_trials_html}" in source
+
+
+def test_a_product_code_has_a_page_of_its_own():
+    """Round 177, from the operator's note that the jumps are not good. A crawler over six pages found **every product-code link went to
+    `/device?query=FSM` and landed on 「没有找到」** - 10 of 54 links from the Medtronic page, 25 of 116 from the Orthopedic page. The code was
+    never a device query; the link was the defect."""
+    from pathlib import Path as _P
+
+    pages = (_P(__file__).resolve().parents[1] / "medradar" / "radar" / "pages.py").read_text(encoding="utf-8").replace("\r\n", "\n")
+    gate = (_P(__file__).resolve().parents[1] / "medradar" / "radar" / "alpha_gate.py").read_text(encoding="utf-8").replace("\r\n", "\n")
+
+    assert "def code_page(" in pages
+    assert '@router.get("/code"' in pages
+    # The code table links to the code page, not to a device search that cannot answer it.
+    assert 'href="/code?code={esc(code)}"' in pages
+    # The page carries the FDA's own classification and refuses the market-share reading.
+    for claim in ("product_code_class", "maude_failure_index", "code_leader"):
+        assert claim in pages, claim
+    assert "不是销量、不是市场份额" in pages
+    # An unknown code says so rather than rendering an empty shell.
+    assert "在分类库里没有记录" in pages
+    # Public entry must know the route, or it 404s for every visitor.
+    assert '"/code", "/code/"' in gate
 
 
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):

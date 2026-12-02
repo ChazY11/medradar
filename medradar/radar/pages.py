@@ -2457,6 +2457,76 @@ def _company_recent_trials(store: Any, company: str, *, limit: int = 5) -> str:
             '代价是同名不同集团的公司会混进来，所以每一行都把登记写法列出来给你自己判断。</p>')
 
 
+def code_page(code: str, store: Any = None) -> str:
+    """One FDA product code: what it is, how many devices sit under it, who registers them, and what failed.
+
+    Round 177, from the operator's note that the jumps are not good. Measured with a crawler over six pages: **every product-code link on the
+    company page went to `/device?query=FSM` and landed on 「没有找到」** - 10 of 54 links from the Medtronic page, 25 of 116 from the
+    Orthopedic page. The code was never a device query; the link was the defect.
+
+    A product code is the FDA's own analytic unit (21 CFR class, specialty, regulation number), so it deserves a page rather than being
+    pushed through a device search that cannot answer it.
+    """
+    want = " ".join(str(code or "").split()).upper()[:8]
+    if not want:
+        return ""
+    closed = store is None
+    if store is None:
+        try:
+            store = _reference_store()
+        except Exception as error:  # noqa: BLE001
+            quiet.note("code_page@1300", error)
+            return ""
+    rows: dict[str, Any] = {}
+    try:
+        row = store.conn.execute(
+            "SELECT device_name, medical_specialty, regulation_number, device_class FROM product_code_class "
+            "WHERE UPPER(product_code) = ? LIMIT 1", (want,)).fetchone()
+        if row:
+            rows["name"], rows["specialty"], rows["regulation"], rows["class"] = (
+                str(row[0] or ""), str(row[1] or ""), str(row[2] or ""), str(row[3] or ""))
+        rows["devices"] = int(store.conn.execute(
+            "SELECT count(*) FROM udi_device WHERE UPPER(product_codes) LIKE ?", (f"%{want}%",)).fetchone()[0] or 0)
+        rows["companies"] = int(store.conn.execute(
+            "SELECT count(DISTINCT company_name) FROM udi_device WHERE UPPER(product_codes) LIKE ?",
+            (f"%{want}%",)).fetchone()[0] or 0)
+        rows["failures"] = int(store.conn.execute(
+            "SELECT count(*) FROM maude_failure_index WHERE UPPER(product_code) = ?", (want,)).fetchone()[0] or 0)
+        rows["leaders"] = store.conn.execute(
+            "SELECT company_name, devices FROM code_leader WHERE UPPER(code) = ? ORDER BY rank LIMIT 10",
+            (want,)).fetchall()
+    except Exception as error:  # noqa: BLE001 - the page renders with what it has
+        quiet.note("code_page@1310", error)
+    try:
+        if closed:
+            store.close()
+    except Exception:  # noqa: BLE001
+        pass
+
+    if not rows.get("devices") and not rows.get("name"):
+        return (f'<p class="small muted">产品码 <code>{esc(want)}</code> 在分类库里没有记录，'
+                '按这个码也数不到注册器械——要么码写错了，要么这份快照没抓到这个码。</p>')
+    leaders = "".join(
+        f'<tr><td>{n(rank)}</td><td><a href="/company?q={esc(str(name))}">{esc(str(name))}</a></td>'
+        f'<td class="num">{n(int(devices or 0))}</td></tr>'
+        for rank, (name, devices) in enumerate(rows.get("leaders") or [], 1))
+    return (
+        f'<h1>产品码 {esc(want)}</h1>'
+        f'<p class="lede">{esc(rows.get("name") or "（分类库无此码）")}'
+        f'{" · " + esc(rows["specialty"]) if rows.get("specialty") else ""}'
+        f'{" · 21 CFR " + esc(rows["regulation"]) if rows.get("regulation") else ""}'
+        f'{" · Class " + esc(rows["class"]) if rows.get("class") else ""}</p>'
+        '<div class="grid" style="margin-top:12px">'
+        f'<div class="card"><div class="num">{n(rows.get("devices") or 0)}</div><div class="small muted">注册器械</div></div>'
+        f'<div class="card"><div class="num">{n(rows.get("companies") or 0)}</div><div class="small muted">公司</div></div>'
+        f'<div class="card"><div class="num">{n(rows.get("failures") or 0)}</div><div class="small muted">失效记录</div></div>'
+        '</div>'
+        '<p class="small muted">器械数按注册条目计，一台设备带多个产品码时会在各码下分别计入——这是「注册了多少」，不是销量、不是市场份额。</p>'
+        + (f'<h2>这个码下注册最多的公司</h2><div class="card"><table><thead><tr><th>#</th><th>公司</th><th>设备数</th>'
+           f'</tr></thead><tbody>{leaders}</tbody></table></div>' if leaders else "")
+    )
+
+
 def _code_peers_block(peers: Mapping[str, Sequence[Mapping[str, Any]]], head: Any,
                       gap: str = "") -> str:
     """Who else registers under this device's product codes, and how big they are.
@@ -4238,7 +4308,7 @@ def _company_rank_block(ranks: Mapping[str, Mapping[str, Any]], codes_total: int
     if not rows:
         return ""
     cells = "".join(
-        f'<tr><td><a href="/device?query={esc(code)}">{esc(code)}</a></td>'
+        f'<tr><td><a href="/code?code={esc(code)}">{esc(code)}</a></td>'
         f'<td class="num">{n(item.get("rank"))}</td>'
         f'<td class="num">{n(item.get("devices"))}</td></tr>'
         for code, item in sorted(rows.items(), key=lambda pair: (pair[1].get("rank") or 99, pair[0])))
@@ -9068,6 +9138,24 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
         # The marker travels so the device page can say how the site decided; it is dropped by every link on
         # that page, so it never accumulates.
         return RedirectResponse(f"/device?query={quote(text)}&from=search", status_code=303)
+
+    @router.get("/code", response_class=HTMLResponse)
+    def code_view(code: str = Query("", max_length=16)) -> Any:
+        """A product code is the FDA's own analytic unit; it had no page, so links to it landed on 「没有找到」."""
+        text = " ".join(str(code or "").split())
+        if not text:
+            return RedirectResponse("/areas", status_code=303)
+
+        def render() -> str:
+            store = _store()
+            try:
+                body = code_page(text, store)
+            finally:
+                if store is not None:
+                    store.close()
+            return layout(title=f"产品码 {text.upper()} · MedRadar", body=body, active="areas")
+
+        return HTMLResponse(cached(f"code:{text.upper()}", PAGE_TTL, render))
 
     @router.get("/answer", response_class=HTMLResponse)
     def answer_view(q: str = Query("", max_length=200)) -> Any:

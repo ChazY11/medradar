@@ -50,6 +50,8 @@ PUBLIC_PAGES = frozenset({"/", "/device", "/device/", "/map", "/map/",
                   "/answer", "/answer/",
                   # Operator state: gated like everything else, and linked from /sources.
                   "/ops", "/ops/",
+                  # Round 177: a product code is the FDA's own analytic unit, so it got a page - and the gate must know it.
+                  "/code", "/code/",
                   # The 510(k) lineage page: a read-only view of regulatory continuity claims.
                   "/lineage", "/lineage/",
                   # Who is developing what right now.
