@@ -3357,11 +3357,29 @@ def _clause_progress(lane: Mapping[str, Any], bodyless: Mapping[str, Any]) -> st
                if int(bodyless.get("absent") or 0) else
                f'<td class="small">没有一条停在「什么都没有」；'
                f'<a href="#bodyless">清单与抽检</a></td></tr>'))
-    rows.append(
-        '<tr><td>条款 3 · 公网入口</td>'
-        '<td class="num">中继</td><td class="num">未达成</td>'
-        '<td class="small">缺一次控制台放行（TCP 80 + 443）；逐条实测与命令在 '
-        '<a href="/ops">运维状态</a></td></tr>')
+    # Round 188: this row was hardcoded to 「中继 / 未达成」 and kept saying it for twenty-two rounds after medradar.icu went live with a
+    # Let's Encrypt certificate. A page that reports a finished clause as unfinished is not being cautious, it is being wrong about the one
+    # thing a reader can check in five seconds. The row now reads the measured state that `tools/domain_preflight.py` writes.
+    try:
+        from .paper_abstract import default_radar_dir as _radar_dir
+
+        _state = json.loads((Path(str(_radar_dir())) / "domain_state.json").read_text(encoding="utf-8"))
+    except Exception:  # noqa: BLE001 - no measurement, say so rather than guess
+        _state = {}
+    if _state.get("ready"):
+        rows.append(
+            '<tr><td>条款 3 · 公网入口</td>'
+            f'<td class="num">{esc(str(_state.get("domain") or "medradar.icu"))}</td>'
+            '<td class="num">已达成</td>'
+            f'<td class="small">HTTPS 实测 443 通、匿名 401 转公开只读；测量于 '
+            f'{esc(str(_state.get("checked_at") or "")[:16].replace("T", " "))}，'
+            '<a href="/ops">逐条实测</a></td></tr>')
+    else:
+        rows.append(
+            '<tr><td>条款 3 · 公网入口</td>'
+            '<td class="num">中继</td><td class="num">未达成</td>'
+            f'<td class="small">域名测量未通过：{esc(str(_state.get("verdict") or "还没有测过"))}；'
+            '逐条实测与命令在 <a href="/ops">运维状态</a></td></tr>')
     # Round 146: what the measured rate says about the first clause. A percentage on its own invites "and how long is that?" - the
     # honest answer is a per-night figure from the ledger, and when every recorded night gained nothing the honest answer is that no
     # estimate exists yet, not an optimistic extrapolation from a rate that has never been observed.
@@ -3570,21 +3588,38 @@ def _entry_block(probe: Any = None, radar_dir: Any = None) -> str:
         "sudo systemctl enable --now caddy",
     ))
 
-    return ('<h2>公网入口</h2>'
-            '<p class="small">现在读者用的是免费档中继：<b>地址会轮换</b>，重连期间会短暂 502。'
-            '这不是"偶尔抽风"，是这一档的固有行为。</p>'
-            + "".join(rows)
-            + '<div class="gap"><b>要一个不换的地址，还差一步放行：</b>'
-            '腾讯云轻量控制台 → 这台实例 → 防火墙 → 添加规则：<b>TCP 80 与 TCP 443</b>，来源 0.0.0.0/0。'
-            f'<br>放行之后按顺序跑：<ol class="small">{steps}</ol>'
-            '<p class="small muted">这个页面<b>不自己探测端口</b>：服务器连自己的公网 IP 会走回环，'
-            '防火墙关着也会"成功"。上面那行站外实测才是证据，它由操作者那侧记录、带时间和观测点。</p>'
-            # Round 128: the reader's own question - how long will *this* link last.
-            + _entry_readiness_note()
+    try:
+        from .paper_abstract import default_radar_dir as _radar_dir2
+
+        _entry = json.loads((Path(str(_radar_dir2())) / "domain_state.json").read_text(encoding="utf-8"))
+    except Exception:  # noqa: BLE001
+        _entry = {}
+    if _entry.get("ready"):
+        head = ('<h2>公网入口</h2>'
+                f'<p class="small">读者用的是一个不换的地址：<b>https://{esc(str(_entry.get("domain") or "medradar.icu"))}</b>'
+                '（Let\'s Encrypt 证书，自动续期）。中继仍在跑，但已不是入口——它的地址每二十分钟换一次，'
+                '只作为备用。</p>')
+        tail = ('<p class="small muted">这一行不是「计划」，是实测：域名解析指向本机、443 在监听、'
+                '无凭据访问得到页面。测量脚本是 <code>tools/domain_preflight.py</code>，'
+                '最近一次写得的结果就在这页上方。</p>')
+    else:
+        head = ('<h2>公网入口</h2>'
+                '<p class="small">现在读者用的是免费档中继：<b>地址会轮换</b>，重连期间会短暂 502。'
+                '这不是"偶尔抽风"，是这一档的固有行为。</p>')
+        tail = ('<div class="gap"><b>要一个不换的地址，还差一步放行：</b>'
+                '腾讯云轻量控制台 → 这台实例 → 防火墙 → 添加规则：<b>TCP 80 与 TCP 443</b>，来源 0.0.0.0/0。'
+                f'<br>放行之后按顺序跑：<ol class="small">{steps}</ol>'
+                '<p class="small muted">这个页面<b>不自己探测端口</b>：服务器连自己的公网 IP 会走回环，'
+                '防火墙关着也会"成功"。上面那行站外实测才是证据，它由操作者那侧记录、带时间和观测点。</p>'
+                # Round 128: the reader's own question - how long will *this* link last.
+                + _entry_readiness_note()
+                + '</div>')
+    # The measurement history stays visible in both branches: whether the address is stable or rotating, "when was it last checked" is
+    # the reader's question, and the relay's lifetime numbers are still true for the fallback.
+    return (head + "".join(rows) + tail
             + _relay_age_line(_relay_age(_tunnel_rows()))
             + _address_history_block(_tunnel_rows())
-            + _entry_lifetime_block(_tunnel_rows())
-            + '</div>')
+            + _entry_lifetime_block(_tunnel_rows()))
 
 
 def _entry_note(history: Sequence[Mapping[str, Any]] | None = None) -> str:
@@ -3603,6 +3638,19 @@ def _entry_note(history: Sequence[Mapping[str, Any]] | None = None) -> str:
             stamps.append(_dt.fromisoformat(str(row.get("at"))))
         except (TypeError, ValueError):
             continue
+    # Round 188: this line told every reader 「公网入口：免费档中继，地址会轮换」 long after medradar.icu was the entry. It is the first
+    # sentence on the coverage page, so being wrong here is worse than being vague elsewhere: it tells people not to quote an address that
+    # is in fact stable.
+    try:
+        from .paper_abstract import default_radar_dir as _rd
+
+        _dom = json.loads((Path(str(_rd())) / "domain_state.json").read_text(encoding="utf-8"))
+    except Exception:  # noqa: BLE001 - no measurement, fall back to the relay wording
+        _dom = {}
+    if _dom.get("ready"):
+        return (f'<p class="small muted">公网入口：<b>https://{esc(str(_dom.get("domain") or "medradar.icu"))}</b>'
+                '（稳定地址，证书自动续期）——可以直接发给同事。'
+                '免费档中继仍在跑，但只作备用。<a href="/ops">入口状态 →</a></p>')
     if not stamps:
         return ('<p class="small muted">公网入口：免费档中继，地址会轮换——'
                 '不要把它当成可长期引用的链接。<a href="/ops">入口状态 →</a></p>')

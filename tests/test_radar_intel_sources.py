@@ -14380,7 +14380,9 @@ def test_the_three_clauses_are_one_panel_with_what_is_missing():
     assert "其余 118 条源方本来没有摘要" in text
     # Clause 3: not a percentage at all - it names the one action that would close it.
     assert "中继" in text and "未达成" in text
-    assert "缺一次控制台放行" in text
+    # Round 188 replaced the hardcoded 「缺一次控制台放行（TCP 80 + 443）」 with the measured state: with no measurement the row says so
+    # instead of listing a step that has already been taken.
+    assert ("缺一次控制台放行" in text) or ("域名测量未通过" in text)
     # Round 146: the percentage is followed by what the ledger says about pace - and with no budgeted night it refuses to estimate
     # rather than extrapolating from a rate nobody has observed.
     assert "实测速率" in text
@@ -15697,6 +15699,25 @@ def test_a_probe_that_sent_nothing_is_not_counted_as_knocking():
     # And it says how many rows did not knock, with the reason.
     assert "一次请求都没发" in pages
     assert "没敲门不等于门关着" in pages
+
+
+def test_the_coverage_page_does_not_report_a_finished_clause_as_unfinished():
+    """Round 188. `/sources` still said 「条款 3 · 公网入口 | 中继 | 未达成 | 缺一次控制台放行（TCP 80 + 443）」 and 「公网入口：免费档中继，
+    过去 39 次重连」 twenty-two rounds after medradar.icu went live with a Let's Encrypt certificate. The first sentence on the coverage page
+    was telling readers not to quote an address that is in fact stable."""
+    from pathlib import Path as _P
+
+    pages = (_P(__file__).resolve().parents[1] / "medradar" / "radar" / "pages.py").read_text(encoding="utf-8").replace("\r\n", "\n")
+
+    # Both places read the measured state instead of a literal.
+    assert 'domain_state.json' in pages
+    assert '_state.get("ready")' in pages and '_dom.get("ready")' in pages
+    # The finished branch says what is true, with the date it was measured.
+    assert "已达成" in pages and "逐条实测" in pages
+    # And the reader-facing line points at the stable address.
+    assert "稳定地址，证书自动续期" in pages
+    # A missing measurement must not silently claim readiness either.
+    assert "域名测量未通过" in pages
 
 
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
