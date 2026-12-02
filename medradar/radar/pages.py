@@ -4190,6 +4190,30 @@ def _age_cell(stamp: Any) -> str:
             f'{"已过期 · " if stale else ""}{esc(phrase)}</span>')
 
 
+def _degraded_source_url(identifier: str) -> str:
+    """Where a downgraded record's identifier actually points. Empty when the shape is unknown.
+
+    Round 191. Audit 34 left one item open: the 333 listed records carry no titles, because they are **the records the index does not hold** -
+    measured, 0 of 333 cache keys appear in `paper_meta` or `paper_term` (the cache keys are preprint DOIs like
+    `biorxiv_10.64898_2026.11.05.764175`, the index holds `PMC…`). So a title cannot be joined, but the identifier itself is resolvable, and a
+    list of dead strings is much less useful than a list of links.
+    """
+    text = str(identifier or "").strip()
+    if not text:
+        return ""
+    if text.upper().startswith("PMC") and text[3:].isdigit():
+        return f"https://pmc.ncbi.nlm.nih.gov/articles/{text}/"
+    # `<server>_<doi with '/' written as '_'>` - only the first underscore after the server is the DOI slash.
+    for server in ("biorxiv", "medrxiv"):
+        prefix = server + "_"
+        if text.lower().startswith(prefix):
+            doi = text[len(prefix):].replace("_", "/", 1)
+            return f"https://doi.org/{doi}"
+    if text.startswith("10."):
+        return f"https://doi.org/{text.replace('_', '/', 1)}"
+    return ""
+
+
 def _degraded_index_block(*, per_group: int = 40) -> str:
     """Every record we hold only as a downgraded text, grouped by level, each one a link.
 
@@ -4219,7 +4243,10 @@ def _degraded_index_block(*, per_group: int = 40) -> str:
         items.sort(key=lambda pair: str(pair[1].get("fetched_at") or ""), reverse=True)
         visible = items[:per_group]          # a slice; every count below names the total separately
         body = "".join(
-            f'<tr><td><a href="/paper?id={esc(identifier)}">{esc(identifier[:56])}</a></td>'
+            f'<tr><td><a href="/paper?id={esc(identifier)}">{esc(identifier[:56])}</a>'
+            + (f' <a class="small muted" href="{esc(_degraded_source_url(identifier))}"'
+               ' rel="noreferrer noopener" target="_blank">出处 ↗</a>'
+               if _degraded_source_url(identifier) else '') + '</td>'
             f'<td class="num">{n(int((entry or {}).get("chars") or 0))}</td>'
             f'<td class="small muted">{esc(str((entry or {}).get("source") or ""))}</td>'
             f'<td class="small muted">{esc(str((entry or {}).get("fetched_at") or "")[:10])}</td></tr>'
@@ -4232,9 +4259,14 @@ def _degraded_index_block(*, per_group: int = 40) -> str:
             '<div class="card"><table><thead><tr><th>编号</th><th>字数</th><th>来源</th><th>取用日期</th>'
             f'</tr></thead><tbody>{body}</tbody></table></div>{cut}')
     return ('<h2 id="degraded-index">按层级逐条看：这 333 条到底是什么</h2>'
-            '<p class="small muted">上面是数，这里是名单。点编号进单篇，那一页会先说明它是哪一级。'
-            '编号是各源自己的标识（PMC 号、bioRxiv/medRxiv 的 DOI 变形），所以标题不在这里——'
-            '按标题搜请用 <a href="/">设备查询</a> 那一个框。</p>' + "".join(blocks))
+            '<p class="small muted">上面是数，这里是名单。点编号进单篇，那一页会先说明它是哪一级；'
+            '「出处 ↗」直接打开源方页面（PMC 文章页或 DOI 解析）。</p>'
+            '<p class="small muted">为什么没有标题：这 333 条正是<b>索引里没有收录的那些</b>，'
+            '索引里没有它们的条目，所以也 join 不到标题——实测 333 个编号在论文索引里 0 个能对上。'
+            '编号是源方自己的写法（<code>PMC…</code> 或预印本的 DOI 变形），照它去源站查，标题就在那里。</p>'
+            '<p class="small muted">可达性实测（2026-12-02）：PMC 直链返回 200；DOI 解析在本机返回 403——'
+            '那是预印本服务器挡脚本抓取，用浏览器打开通常正常。链接照原样给出，不代抓、不缓存。</p>'
+            + "".join(blocks))
 
 
 def _bodyless_page(payload: Mapping[str, Any], *, all_rows: Sequence[Mapping[str, Any]] | None = None) -> str:

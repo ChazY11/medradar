@@ -15751,6 +15751,28 @@ def test_the_landing_page_and_the_trials_page_count_the_same_studies():
     assert '"trial_rows": "SELECT COUNT(*) FROM trial"' in stats
 
 
+def test_a_degraded_record_links_to_where_its_identifier_points():
+    """Audit 34 left this open: the 333 listed records carry no titles because they are the records the index does not hold - measured, 0 of
+    333 cache keys appear in `paper_meta` or `paper_term`. The identifier is still resolvable, and a list of dead strings is much less useful
+    than a list of links."""
+    from medradar.radar.pages import _degraded_source_url
+
+    assert _degraded_source_url("PMC9923028") == "https://pmc.ncbi.nlm.nih.gov/articles/PMC9923028/"
+    # `<server>_<doi with '/' written as '_'>` - only the first underscore after the server is the DOI slash.
+    assert _degraded_source_url("biorxiv_10.64898_2026.11.05.764175") == "https://doi.org/10.64898/2026.11.05.764175"
+    assert _degraded_source_url("medrxiv_10.64898_2026.11.10.26367483") == "https://doi.org/10.64898/2026.11.10.26367483"
+    assert _degraded_source_url("10.1101/2025.08.18.670855") == "https://doi.org/10.1101/2025.08.18.670855"
+    # An unknown shape gets no link rather than a guessed URL.
+    assert _degraded_source_url("something-else") == ""
+    assert _degraded_source_url("") == ""
+
+    pages = (_P if (_P := __import__("pathlib").Path(__file__).resolve().parents[1]) else None)
+    text = (pages / "medradar" / "radar" / "pages.py").read_text(encoding="utf-8")
+    assert "出处 ↗" in text
+    assert "0 个能对上" in text           # why there is no title, stated with the measurement
+    assert "DOI 解析在本机返回 403" in text  # reachability measured, not assumed
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 
