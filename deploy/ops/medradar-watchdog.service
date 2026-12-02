@@ -1,0 +1,7 @@
+[Unit]
+Description=MedRadar watchdog - restart the web service when it stops answering
+After=medradar-radar-web.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/medradar_watchdog.sh

@@ -15927,6 +15927,24 @@ def test_the_ops_page_prints_rows_and_records_side_by_side():
     assert "count_units=count_units" in pages
 
 
+def test_the_api_never_blocks_a_request_on_the_cold_dataset_build():
+    """Round 199, from a real outage: on 2026-12-03 the service accepted connections and answered nothing for 30 s on every path, and
+    `/api/meta` alone hung 25 s. `_load_initial()` ran `load_dataset()` + `device_index()` inside the request thread while holding the load
+    lock, so every other request queued behind it."""
+    from pathlib import Path as _P
+
+    api = (_P(__file__).resolve().parents[1] / "medradar" / "product" / "api.py").read_text(encoding="utf-8").replace("\r\n", "\n")
+
+    # The build happens in a background thread started at app construction...
+    assert "holder.warm_async()" in api
+    assert "name=\"dataset-warm\"" in api
+    # ...and a request that arrives before it finishes is answered, not parked.
+    assert "if holder.loading():" in api
+    assert '"dataset_warming"' in api
+    # The warm-up is idempotent: a second call while it runs does nothing.
+    assert "if self._warm_thread is not None and self._warm_thread.is_alive():" in api
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 

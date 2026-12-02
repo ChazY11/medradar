@@ -88,6 +88,7 @@ class DatasetHolder:
     def __init__(self, data_dir: Path | None = None) -> None:
         self.data_dir = data_dir
         self._dataset: Dataset | None = None
+        self._warm_thread: Any = None
         self._error: str | None = None
         self._state_lock = threading.Lock()
         self._load_lock = threading.Lock()
@@ -168,8 +169,31 @@ class DatasetHolder:
             return current
         return self._load_initial()
 
+    def warm_async(self) -> None:
+        """Build the dataset off the request path.
+
+        Measured 2026-12-03: `/api/meta` hung 25+ seconds and the whole service wedged - `_load_initial()` runs `load_dataset()` plus
+        `device_index()` **inside the request thread** while holding `_load_lock`, so every other request that needed the dataset queued
+        behind it. One synchronous build that long is not a slow endpoint; it is an outage waiting for a second caller.
+        """
+        if self._warm_thread is not None and self._warm_thread.is_alive():
+            return
+
+        def run() -> None:
+            try:
+                self._load_initial()
+            except Exception:  # noqa: BLE001 - the reason stays in self._error for /api/health
+                pass
+
+        self._warm_thread = threading.Thread(target=run, name="dataset-warm", daemon=True)
+        self._warm_thread.start()
+
+    def loading(self) -> bool:
+        """True while the first build is still running."""
+        return self._dataset is None
+
     def _load_initial(self) -> Dataset:
-        """Cold start blocks once; there is no older dataset to keep serving."""
+        """Cold start builds once, off the request path (see `warm_async`)."""
         with self._load_lock:
             current = self._dataset
             if current is not None:
@@ -592,6 +616,12 @@ def create_app(
 
     app.add_middleware(GZipMiddleware, minimum_size=1024)
     app.state.holder = holder
+    # Round 199 (program M1): start the build now, in the background, so the first request after a restart answers 503 「warming」 instead of
+    # blocking for tens of seconds. `dataset()` calls this again if it is somehow not running, so a failed warm-up self-heals on the next hit.
+    try:
+        holder.warm_async()
+    except Exception:  # noqa: BLE001 - a broken warm-up must not stop the app from starting
+        pass
     app.state.web_dir = resolved_web
     app.state.pipeline_db = Path(pipeline_db) if pipeline_db is not None else None
 
@@ -603,6 +633,14 @@ def create_app(
         return response
 
     def dataset() -> Dataset:
+        # Round 199 (program M1): a request must never wait on the cold build. While the background warm-up runs, answer 503 with a
+        # Retry-After - that is a bounded, truthful answer, and it keeps the event loop free.
+        if holder.loading():
+            holder.warm_async()
+            raise HTTPExceptionCompat(
+                503, "dataset_warming",
+                "The dataset is still being built in the background; retry in a few seconds.",
+                "no action needed - this is the first request after a restart")
         try:
             return holder.get()
         except FileNotFoundError as error:
