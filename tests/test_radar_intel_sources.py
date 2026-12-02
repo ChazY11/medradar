@@ -15387,7 +15387,8 @@ def test_a_zero_on_the_device_page_says_which_zero_it_is():
     # The notes are built only when the card would show zero, and they carry the measured population sizes.
     assert "zero_notes: list[str] = []" in source
     assert "if not len(timeline.clearances):" in source
-    assert "20,112 条批文只连到 17,613 台器械" in source
+    # Round 198 split the row count from the record count: 20,112 rows are 「器械×批文」 links across 5,634 submission numbers.
+    assert "20,112 行" in source and "5,634 个不同的批文号" in source
     assert "0.33%" in source and "5,258,159" in source
     # The spec zero is explained as a broken chain, not as an absent manufacturer claim.
     assert "这一栏为 0 不等于厂家没写规格" in source
@@ -15906,6 +15907,24 @@ def test_the_harvester_stops_deriving_category_words_from_company_names():
     assert "COLLEGE" in _SKIP and "SPINAL" in _SKIP
     from medradar.radar.trials import GENERIC_QUERY_KEYS
     assert set(_SKIP) >= set(GENERIC_QUERY_KEYS)
+
+
+def test_the_ops_page_prints_rows_and_records_side_by_side():
+    """Round 198. Two "rows printed as records" defects were found by hand in two rounds - trials 2,967 rows / 2,656 studies, approvals 20,112
+    rows / **5,634** submission numbers. Nothing on the site made the distinction visible, so each page quoting one number could not be checked."""
+    from pathlib import Path as _P
+
+    pages = (_P(__file__).resolve().parents[1] / "medradar" / "radar" / "pages.py").read_text(encoding="utf-8").replace("\r\n", "\n")
+
+    assert "def _count_units_block(" in pages
+    # Both numbers per table, and the difference named per table rather than one vague phrase.
+    assert "COUNT(DISTINCT submission_number) FROM udi_premarket" in pages
+    assert "多出来的是<b>检索命中</b>，不是申请人记录" in pages
+    # A table with no record key is listed as rows-only with the reason instead of an invented distinct count.
+    assert "没有报告编号列" in pages
+    # Rendered on /ops (the operator view), where the store is open.
+    assert "count_units = _count_units_block(store)" in pages
+    assert "count_units=count_units" in pages
 
 
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):

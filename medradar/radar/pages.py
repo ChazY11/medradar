@@ -1950,7 +1950,8 @@ def ops_page(*, data: Mapping[str, Any], build: Mapping[str, Any] | None = None,
              tunnel_history: Sequence[Mapping[str, Any]] | None = None,
              radar_dir: Any = None,
              history: Mapping[str, Any] | None = None,
-             precomputed: Sequence[Mapping[str, Any]] | None = None) -> str:
+             precomputed: Sequence[Mapping[str, Any]] | None = None,
+             count_units: str = "") -> str:
     """The state a maintainer needs, kept off the page a reader uses.
 
     `/sources` answers "what does this tool know, and what does it not" for a reader. Everything about whether the
@@ -2004,6 +2005,9 @@ def ops_page(*, data: Mapping[str, Any], build: Mapping[str, Any] | None = None,
 工作机上没有 live 路径的那几项报 <b>skip 并写明原因</b>，不报成失败。
 </p></div>
 """
+    # Round 198: rows-vs-records sits above the tables it describes, not in a footnote.
+    if count_units:
+        body = count_units + body
     return layout(title="运维状态 · MedRadar", body=body, active="sources")
 
 
@@ -2953,7 +2957,11 @@ def device_dossier(timeline: Any, *, query: str, store: Any = None,
     zero_notes: list[str] = []
     if not len(timeline.clearances):
         zero_notes.append(
-            "批文 0：这台器械在 <code>udi_premarket</code> 里没有关联的 510(k)。全库 20,112 条批文只连到 17,613 台器械"
+            # Round 198: 「20,112 条批文」 was a row count, not a clearance count - measured, `udi_premarket` holds 20,112
+            # (device × submission) rows across only **5,634 distinct submission numbers**. Calling the rows 「批文」 overstated clearances by
+            # 3.6×, which is the same 「rows as records」 error the trial table had.
+            "批文 0：这台器械在 <code>udi_premarket</code> 里没有关联的 510(k)。全库的批文表存了 20,112 行"
+            "「器械×批文」关系，只对应 <b>5,634 个不同的批文号</b>，而这些关系只连到 17,613 台器械"
             "（占 5,258,159 台的 0.33%），所以这是<b>注册表没把批文连过来</b>，不是「它没有批文」。"
             f'同一家公司名下还有 <a href="/company?q={esc(getattr(head, "company_name", ""))}">批文可查</a>。')
     if not spec_count:
@@ -4382,6 +4390,56 @@ def _trial_coverage_line(store: Any) -> str:
             f'登记库对同样的词<b>自报 {n(reported)} 条</b>，我们存了 <b>{n(distinct)} 个不同的试验</b>'
             f'（{share:.1f}%）{capped_note}。这两句话合起来才是这一页的口径：'
             '比例低不是因为筛选，是因为按词分页抓取每一次都有上限。</p>')
+
+
+def _count_units_block(store: Any) -> str:
+    """Rows versus records, for the tables where the two differ.
+
+    Round 198. Two "rows printed as records" defects were found by hand in two rounds (trials: 2,967 rows / 2,656 studies, round 189; approvals:
+    20,112 rows / 5,634 submissions, round 198). Each took a measurement to notice, and nothing on the site made the distinction visible. This
+    block measures it on the box and prints both numbers with the difference, so the next table that grows a link column shows up here instead
+    of on a page that quotes it.
+
+    Only tables whose key column is stable are listed; `maude_failure_index` has no report key in this corpus, so it is listed as rows-only with
+    the reason rather than a made-up distinct count.
+    """
+    pairs = (
+        ("udi_device", "SELECT COUNT(*) FROM udi_device", "SELECT COUNT(DISTINCT device_key) FROM udi_device", "器械行", "器械（按 device_key）"),
+        ("udi_premarket", "SELECT COUNT(*) FROM udi_premarket",
+         "SELECT COUNT(DISTINCT submission_number) FROM udi_premarket", "器械×批文关系", "不同的批文号"),
+        ("trial", "SELECT COUNT(*) FROM trial", "SELECT COUNT(DISTINCT nct_id) FROM trial", "检索命中行", "不同的试验（NCT）"),
+        ("bulk_patent_assignee", "SELECT COUNT(*) FROM bulk_patent_assignee",
+         "SELECT COUNT(*) FROM bulk_patent_assignee WHERE COALESCE(assignee_type,'applicant') <> 'query_matched'",
+         "受让人行", "其中真正的申请人记录"),
+    )
+    rows = []
+    for table, rows_sql, records_sql, rows_label, records_label in pairs:
+        try:
+            a = int(store.conn.execute(rows_sql).fetchone()[0] or 0)
+            b = int(store.conn.execute(records_sql).fetchone()[0] or 0)
+        except Exception:  # noqa: BLE001 - an absent table is skipped, not zeroed
+            continue
+        gap = a - b
+        # Round 198: the gap is not always "link rows". In `bulk_patent_assignee` the extra rows are **search hits**, which are a different
+        # claim from an applicant record - calling them "关联行" would blur the one distinction that page exists to keep.
+        why = {
+            "udi_premarket": "同一批文连到多台器械，所以多出来的是关联行",
+            "trial": "同一试验被多条检索命中，所以多出来的是重复命中",
+            "bulk_patent_assignee": "多出来的是<b>检索命中</b>，不是申请人记录",
+        }.get(table, "多出来的是同一记录的关联行")
+        note = (f'<b>差 {n(gap)}</b>：{why}' if gap > 0 else '一致')
+        rows.append(f'<tr><td>{esc(table)}</td><td class="num">{n(a)}</td>'
+                    f'<td class="num">{n(b)}</td><td class="small">{esc(rows_label)} / {esc(records_label)} · {note}</td></tr>')
+    if not rows:
+        return ""
+    return ('<h2 id="count-units">计数口径：行数 ≠ 记录数</h2>'
+            '<p class="small muted">同一张表里，一行常常是「一条记录的关联」，不是一条记录本身。'
+            '两个真实缺陷都是这么来的（试验表 2,967 行 / 2,656 个试验；批文表 20,112 行 / 5,634 个批文号），'
+            '所以这里把两张数都列出来——只报一个数的时候，读者无从判断它是哪一个。</p>'
+            '<div class="card"><table><thead><tr><th>表</th><th>行数</th><th>记录数</th><th>口径</th></tr></thead>'
+            f'<tbody>{"".join(rows)}</tbody></table></div>'
+            '<p class="small muted"><code>maude_failure_index</code> 只有 348,742 行、没有报告编号列，'
+            '所以这里不给它编一个"记录数"——它是按产品码扫过的索引行，不是全部 MAUDE 报告。</p>')
 
 
 def _bodyless_page(payload: Mapping[str, Any], *, all_rows: Sequence[Mapping[str, Any]] | None = None) -> str:
@@ -8533,11 +8591,18 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
         def render() -> str:
             store = _store()
             data: dict[str, Any] = {}
+            count_units = ""
             try:
                 if store is not None:
                     from .coverage import coverage as build_coverage
 
                     data = build_coverage(store, corpus_dir=service.paths.corpus, service=service)
+                    # Round 198: measured while the store is open, in the route - `ops_page` is a pure function of its data.
+                    try:
+                        count_units = _count_units_block(store)
+                    except Exception as error:  # noqa: BLE001 - the page renders without it
+                        quiet.note("render@ops_units", error)
+                        count_units = ""
             finally:
                 if store is not None:
                     store.close()
@@ -8597,6 +8662,7 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
             except Exception as error:  # noqa: BLE001 - the page renders without it
                 quiet.note("render@ops5", error)
             return ops_page(data=data, build=build_state, inventory=stock, night=night, probe=probe,
+                            count_units=count_units,
                             patent_days=patent_days, patent_nights=night_rows,
                             patent_weeks=week_rows,
                             tunnel_history=_tunnel_rows(),
