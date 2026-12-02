@@ -1785,7 +1785,8 @@ def trials_page(limit: int = 50, direction: str = "", query: str = "") -> str:
                f'这一屏合并了 <b>{n(dupes_collapsed)}</b> 行重复——所以条数会少于库里的行数，那是同一个试验，不是漏了。'
                if dupes_collapsed > 0 else '')
             + '</p>'
-            f'<p class="small muted">状态分布：{status_line}</p>')
+            f'<p class="small muted">状态分布：{status_line}</p>'
+            + _trial_coverage_line(store))
 
     # Two more cuts, both with their rule printed: a keyword bucket is free-text matching, not an official product code,
     # and the share it does not classify is stated rather than dropped.
@@ -4295,6 +4296,43 @@ def _degraded_index_block(*, per_group: int = 40) -> str:
             '<p class="small muted">可达性实测（2026-12-02）：PMC 直链返回 200；DOI 解析在本机返回 403——'
             '那是预印本服务器挡脚本抓取，用浏览器打开通常正常。链接照原样给出，不代抓、不缓存。</p>'
             + "".join(blocks))
+
+
+def _trial_coverage_line(store: Any) -> str:
+    """How much of the registry's own answer we actually hold, per search term.
+
+    Round 195. The trials page has said 「没搜过的公司不在里面，这里的"没有"只代表"没查过"」 since it was written - true, and unquantified.
+    `trial_query_total` (round 194) holds the registry's `totalCount` per search term, so the same sentence can carry numbers:
+
+        measured 2026-12-02: 30 terms · registry reports 19,303 · we store 2,656 distinct studies · 11 terms hit the 200-row cap
+
+    Returns "" when the table has never been filled, because a coverage claim with no measurement behind it is the thing this line exists to
+    stop.
+    """
+    try:
+        row = store.conn.execute(
+            "SELECT COUNT(*), SUM(reported), SUM(fetched), "
+            "SUM(CASE WHEN reported > fetched THEN 1 ELSE 0 END) FROM trial_query_total").fetchone()
+    except Exception:  # noqa: BLE001 - older database
+        return ""
+    if not row or not int(row[0] or 0):
+        return ""
+    terms = int(row[0] or 0)
+    reported = int(row[1] or 0)
+    capped = int(row[3] or 0)
+    try:
+        distinct = int(store.conn.execute("SELECT COUNT(DISTINCT nct_id) FROM trial").fetchone()[0] or 0)
+    except Exception:  # noqa: BLE001
+        distinct = 0
+    if not reported or not distinct:
+        return ""
+    share = distinct * 100.0 / reported
+    capped_note = (f'，其中 <b>{n(capped)} 个词撞到抓取上限</b>（每个词最多存 200 条）——'
+                   '所以缺的不只是「没搜过的公司」，还有「搜过但没抓全的」' if capped else "")
+    return (f'<p class="small"><b>覆盖到哪一步：</b>按 {n(terms)} 个公司名检索，'
+            f'登记库对同样的词<b>自报 {n(reported)} 条</b>，我们存了 <b>{n(distinct)} 个不同的试验</b>'
+            f'（{share:.1f}%）{capped_note}。这两句话合起来才是这一页的口径：'
+            '比例低不是因为筛选，是因为按词分页抓取每一次都有上限。</p>')
 
 
 def _bodyless_page(payload: Mapping[str, Any], *, all_rows: Sequence[Mapping[str, Any]] | None = None) -> str:

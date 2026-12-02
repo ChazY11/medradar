@@ -15838,6 +15838,23 @@ def test_a_harvest_cap_is_never_presented_as_a_company_total():
     assert "不分状态" in pages
 
 
+def test_the_trials_page_quantifies_its_own_coverage():
+    """Round 195. The page said 「没搜过的公司不在里面，这里的"没有"只代表"没查过"」 - true and unquantified. With `trial_query_total` the
+    same sentence carries numbers: 30 terms, the registry reports 19,303, we store 2,656 distinct studies, 11 terms hit the 200-row cap."""
+    from pathlib import Path as _P
+
+    pages = (_P(__file__).resolve().parents[1] / "medradar" / "radar" / "pages.py").read_text(encoding="utf-8").replace("\r\n", "\n")
+
+    assert "def _trial_coverage_line(" in pages
+    # Both halves of the gap are named: companies never searched, and searches that were capped.
+    assert "没搜过的公司" in pages and "搜过但没抓全的" in pages
+    assert "撞到抓取上限" in pages
+    # No measurement, no sentence.
+    assert 'if not row or not int(row[0] or 0):' in pages
+    # The composed HTML is not escaped a second time (measured: it printed a literal <b>).
+    assert "{capped_note}" in pages and "{esc(capped_note)}" not in pages
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 
