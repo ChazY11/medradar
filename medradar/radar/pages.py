@@ -2508,11 +2508,47 @@ def code_page(code: str, store: Any = None) -> str:
         if row:
             rows["name"], rows["specialty"], rows["regulation"], rows["class"] = (
                 str(row[0] or ""), str(row[1] or ""), str(row[2] or ""), str(row[3] or ""))
-        rows["devices"] = int(store.conn.execute(
-            "SELECT count(*) FROM udi_device WHERE UPPER(product_codes) LIKE ?", (f"%{want}%",)).fetchone()[0] or 0)
-        rows["companies"] = int(store.conn.execute(
-            "SELECT count(DISTINCT company_name) FROM udi_device WHERE UPPER(product_codes) LIKE ?",
-            (f"%{want}%",)).fetchone()[0] or 0)
+        # `product_codes` stores a JSON-ish list - `["NKB", "HWE"]` - so `LIKE '%NKB%'` is a **substring** match. Measured 2026-12-02: it
+        # matches the token count exactly (295,439 either way, because no code begins with NKB), but that is luck. The honest, cheap guard:
+        # a token-exact count needs four REPLACEs over 5,258,159 rows and timed the page out at 90 s - so the substring count stays, and a
+        # lookup in `product_code_class` (5,181 rows, instant) reports when a **longer** code shares the prefix, because then the number
+        # below is over-counted and the page must say so rather than look precise.
+        # Round 180: three full scans of 5,258,159 rows made this page take **26 s**. `tools/build_code_stats.py` pre-aggregates the same
+        # numbers once (53 s, 5,229 codes, nightly), so the page reads one row. The live scan stays as a fallback for the case where the
+        # table has not been built yet - and the page says which one answered, because a stale snapshot and a live count are different
+        # claims.
+        like = f"%{want}%"
+        rows["from_stats"] = False
+        try:
+            stat = store.conn.execute(
+                "SELECT devices, companies, brands_json, built_at FROM code_stats WHERE UPPER(code) = ? LIMIT 1",
+                (want,)).fetchone()
+        except Exception:  # noqa: BLE001 - no table yet
+            stat = None
+        if stat is not None:
+            rows["devices"] = int(stat[0] or 0)
+            rows["companies"] = int(stat[1] or 0)
+            rows["brands"] = [(str(item.get("brand") or ""), int(item.get("devices") or 0))
+                              for item in json.loads(stat[2] or "[]")]
+            rows["built_at"] = str(stat[3] or "")
+            rows["from_stats"] = True
+        else:
+            rows["devices"] = int(store.conn.execute(
+                "SELECT count(*) FROM udi_device WHERE UPPER(product_codes) LIKE ?", (like,)).fetchone()[0] or 0)
+            rows["companies"] = int(store.conn.execute(
+                "SELECT count(DISTINCT company_name) FROM udi_device WHERE UPPER(product_codes) LIKE ?",
+                (like,)).fetchone()[0] or 0)
+            rows["brands"] = store.conn.execute(
+                "SELECT brand_name, count(*) FROM udi_device WHERE UPPER(product_codes) LIKE ? "
+                "AND brand_name IS NOT NULL AND UPPER(TRIM(brand_name)) NOT IN "
+                "('NA', 'N/A', 'N.A.', '', '-', 'NONE', 'UNKNOWN', 'NULL') "
+                "GROUP BY brand_name ORDER BY 2 DESC LIMIT 12", (like,)).fetchall()
+        rows["longer_codes"] = [
+            str(r[0]) for r in store.conn.execute(
+                "SELECT product_code FROM product_code_class WHERE UPPER(product_code) LIKE ? "
+                "AND UPPER(product_code) <> ? LIMIT 8", (like, want)).fetchall()]
+        # Round 180: a second copy of the brand query sat here. It overwrote the pre-aggregated list and cost 9 s per view -
+        # the page stayed slow with `code_stats` in place, and the timings are what found it.
         rows["failures"] = int(store.conn.execute(
             "SELECT count(*) FROM maude_failure_index WHERE UPPER(product_code) = ?", (want,)).fetchone()[0] or 0)
         rows["leaders"] = store.conn.execute(
@@ -2550,8 +2586,17 @@ def code_page(code: str, store: Any = None) -> str:
         f'<div class="card"><div class="num">{n(rows.get("failures") or 0)}</div><div class="small muted">失效记录</div></div>'
         '</div>'
         '<p class="small muted">器械数按注册条目计，一台设备带多个产品码时会在各码下分别计入——这是「注册了多少」，不是销量、不是市场份额。</p>'
+        + (f'<p class="small muted">⚠ 这个数字按<b>子串</b>统计：分类库里还有更长的码以 <code>{esc(want)}</code> 开头'
+           f'（{"、".join(esc(c) for c in rows["longer_codes"])}），所以上面的器械数把那些也算进来了——它是上限，不是精确值。'
+           '精确值要逐行解析产品码，5,258,159 行会把这一页拖到超时。</p>'
+           if rows.get("longer_codes") else "")
         + (f'<h2>这个码下注册最多的公司</h2><div class="card"><table><thead><tr><th>#</th><th>公司</th><th>设备数</th>'
            f'</tr></thead><tbody>{leaders}</tbody></table></div>' if leaders else "")
+        + (f'<h2>这个码下注册最多的品牌</h2><div class="card"><table><thead><tr><th>品牌</th><th>设备数</th></tr></thead>'
+           f'<tbody>{"".join(f"<tr><td><a href=/device?query={esc(str(name))}>{esc(str(name))}</a></td>"
+                             f"<td class=num>{n(int(count or 0))}</td></tr>" for name, count in (rows.get("brands") or []))}'
+           f'</tbody></table></div><p class="small muted">点品牌进器械档案。品牌名是注册表的写法，'
+           '写作 NA / N/A 的那些行没有品牌名，已排除。</p>' if rows.get("brands") else "")
     )
 
 

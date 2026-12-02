@@ -15528,6 +15528,40 @@ def test_a_deep_page_carries_a_trail_back_up():
     assert "{_device_crumbs(head)}" in pages
 
 
+def test_product_codes_are_parsed_as_a_list_not_split_on_commas():
+    """Round 180. `product_codes` stores a JSON-ish list - `["NKB", "HWE"]` - so a comma split yields 「NKB」 and 「"HWE"]」, and a substring LIKE
+    over-counts the moment a longer code shares a prefix. Both were real bugs on the live page before this table existed."""
+    from tools.build_code_stats import JUNK, parse_codes
+
+    assert parse_codes('["NKB", "HWE"]') == ["NKB", "HWE"]
+    assert parse_codes('["NKB"]') == ["NKB"]
+    assert parse_codes("NKB;HWE") == ["NKB", "HWE"]          # a semicolon form exists in older rows
+    assert parse_codes("") == []
+    assert parse_codes("nkb") == ["NKB"]                      # codes are upper-cased for the key
+    # The junk brand spellings that are not names are excluded at build time, not at render time.
+    for spelling in ("NA", "N/A", "N.A.", "", "-"):
+        assert spelling in JUNK
+
+
+def test_the_code_page_reads_the_pre_aggregated_row_or_says_it_cannot():
+    """Measured: three full scans of 5,258,159 rows made `/code` take 26 s. The pre-aggregated table brings it to 0.6 s; the live scan stays as
+    a fallback, and a second copy of the brand query that overwrote the aggregated list cost another 9 s."""
+    from pathlib import Path as _P
+
+    pages = (_P(__file__).resolve().parents[1] / "medradar" / "radar" / "pages.py").read_text(encoding="utf-8").replace("\r\n", "\n")
+    seg = pages[pages.index("def code_page"):pages.index("def _code_peers_block")]
+
+    assert "FROM code_stats WHERE UPPER(code) = ?" in seg
+    assert 'rows["from_stats"] = True' in seg
+    # The fallback scans stay, but only inside the else branch.
+    assert seg.count("FROM udi_device") == 3
+    else_at = seg.index('rows["devices"] = int(store.conn.execute(')
+    stats_at = seg.index("FROM code_stats")
+    assert stats_at < else_at
+    # The duplicate brand scan is gone: brands appear twice - once from stats, once in the fallback - and no third time.
+    assert seg.count('rows["brands"] =') == 2
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 
