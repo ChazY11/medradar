@@ -11659,8 +11659,9 @@ def test_every_trial_action_link_filters_the_list_it_points_at():
     start_at = pages.index('@router.get("/trials"')
     route = pages[start_at:pages.index("@router.get(", start_at + 10)]
     assert 'q: str = Query("", max_length=120)' in route
-    assert 'f"trials:{limit}:{dir}:{q}"' in route
-    assert "trials_page(limit, dir, q)" in route
+    # Round 196 added `scope` to the key: without it /trials?scope=attributable served the cached unfiltered page.
+    assert 'f"trials:{limit}:{dir}:{q}:{scope}"' in route
+    assert "trials_page(limit, dir, q, scope)" in route
 
     # The page filters on sponsor and title, states both numbers, and says what a miss means.
     start_body = pages.index("def trials_page(")
@@ -15853,6 +15854,29 @@ def test_the_trials_page_quantifies_its_own_coverage():
     assert 'if not row or not int(row[0] or 0):' in pages
     # The composed HTML is not escaped a second time (measured: it printed a literal <b>).
     assert "{capped_note}" in pages and "{esc(capped_note)}" not in pages
+
+
+def test_studies_matched_only_by_a_generic_word_are_named_as_unattributable():
+    """Round 196. The harvest derived a sponsor term from the first word of a company name, so 「COLLEGE PARK INDUSTRIES」 became `COLLEGE` -
+    the registry reports 13,919 trials for that word. Measured on the live database: **950 of 2,656 studies** are matched only by such a term,
+    so they belong to no company. Counting them as someone's pipeline is wrong; deleting them silently loses 36%."""
+    from medradar.radar.trials import GENERIC_QUERY_KEYS
+
+    assert "COLLEGE" in GENERIC_QUERY_KEYS and "SMITH" in GENERIC_QUERY_KEYS and "ORTHO" in GENERIC_QUERY_KEYS
+    # Real company names are not in it.
+    assert "MEDTRONIC" not in GENERIC_QUERY_KEYS and "ZIMMER" not in GENERIC_QUERY_KEYS
+
+    from pathlib import Path as _P
+
+    pages = (_P(__file__).resolve().parents[1] / "medradar" / "radar" / "pages.py").read_text(encoding="utf-8").replace("\r\n", "\n")
+    # The page states the number and the reason, and offers the filtered view.
+    assert "def _trial_attribution_line(" in pages
+    assert "只被「泛词」命中" in pages
+    assert 'href="/trials?scope=attributable"' in pages
+    # The filtered view reports its own count before the display limit.
+    assert "_scope_kept = len(active_rows)" in pages
+    # And the scope is part of the cache key - without it the filtered view served the unfiltered page.
+    assert 'cached(f"trials:{limit}:{dir}:{q}:{scope}"' in pages
 
 
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):

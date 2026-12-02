@@ -1662,7 +1662,7 @@ def _header_safe(value: str) -> str:
     return quote(str(value), safe="")
 
 
-def trials_page(limit: int = 50, direction: str = "", query: str = "") -> str:
+def trials_page(limit: int = 50, direction: str = "", query: str = "", scope: str = "") -> str:
     """Who is developing what right now - from the trial registry, not from patents.
 
     Audit 21 asked for a third substitute lane that is code-only and is actually about invention. Device trials answer
@@ -1705,6 +1705,21 @@ def trials_page(limit: int = 50, direction: str = "", query: str = "") -> str:
             " MAX(countries), nct_id, MAX(interventions)"
             " FROM trial WHERE status IN ('RECRUITING','ACTIVE_NOT_RECRUITING')"
             " GROUP BY nct_id ORDER BY MAX(COALESCE(start_date, '')) DESC", ()).fetchall()
+        _rows_before_scope = len(active_rows)
+        if scope == "attributable":
+            # Round 196: 950 of 2,656 studies were matched only by a generic search term (COLLEGE, ORTHO, SMITH...) and belong to no company.
+            # This view keeps only the studies that at least one **company-name** term matched.
+            from .trials import GENERIC_QUERY_KEYS as _generic
+
+            _keys = tuple(sorted(_generic))
+            _marks = ",".join("?" * len(_keys))
+            try:
+                keep = {row[0] for row in store.conn.execute(
+                    f"SELECT nct_id FROM trial WHERE query_key NOT IN ({_marks}) GROUP BY nct_id", _keys)}
+                active_rows = [row for row in active_rows if str(row[7]) in keep]
+            except Exception as error:  # noqa: BLE001 - the unfiltered list stays
+                quiet.note("trials_scope@1663", error)
+            _scope_kept = len(active_rows)   # before the display limit, so the note counts the population
         try:
             dupes_collapsed = int(store.conn.execute(
                 "SELECT COUNT(*) - COUNT(DISTINCT nct_id) FROM trial "
@@ -1774,6 +1789,11 @@ def trials_page(limit: int = 50, direction: str = "", query: str = "") -> str:
                      + (f'，下表显示前 {n(shown_now)} 条' if matched > shown_now else '')
                      + '。这是按名称包含匹配，不是法定主体归属；没筛到不等于这家没有试验——'
                      '试验库是按 30 个公司名检索来的。</p>')
+    if scope == "attributable":
+        narrowed = (f'<p class="small"><b>只看能归属的：</b>'
+                    f'从 {n(_rows_before_scope)} 条在研试验里留下 <b>{n(_scope_kept)}</b> 条，'
+                    '条件是这个试验至少被一个<b>公司名</b>检索词命中过——泛词命中的那些不在这里。'
+                    '<a href="/trials">看全部</a></p>') + narrowed
     head = narrowed + (f'<h1>谁此刻在做什么</h1>'
             f'<p class="lede">临床试验登记库里，正在招募或进行中的器械试验。'
             f'这是"研发方向"最直接的证据：比专利早、比批文早，而且写着谁在做。</p>'
@@ -1786,7 +1806,8 @@ def trials_page(limit: int = 50, direction: str = "", query: str = "") -> str:
                if dupes_collapsed > 0 else '')
             + '</p>'
             f'<p class="small muted">状态分布：{status_line}</p>'
-            + _trial_coverage_line(store))
+            + _trial_coverage_line(store)
+            + _trial_attribution_line(store))
 
     # Two more cuts, both with their rule printed: a keyword bucket is free-text matching, not an official product code,
     # and the share it does not classify is stated rather than dropped.
@@ -4296,6 +4317,34 @@ def _degraded_index_block(*, per_group: int = 40) -> str:
             '<p class="small muted">可达性实测（2026-12-02）：PMC 直链返回 200；DOI 解析在本机返回 403——'
             '那是预印本服务器挡脚本抓取，用浏览器打开通常正常。链接照原样给出，不代抓、不缓存。</p>'
             + "".join(blocks))
+
+
+def _trial_attribution_line(store: Any) -> str:
+    """How many stored studies cannot be attributed to a company, and why.
+
+    Round 196. `GENERIC_QUERY_KEYS` lists the search terms that are not company names (COLLEGE, ORTHO, SMITH, SURGICAL, SPINAL...). Measured
+    2026-12-02: 950 of 2,656 studies are matched **only** by such a term. Counting them as a company's pipeline would be wrong; dropping them
+    silently would lose 35% of the corpus without saying so. The page does neither.
+    """
+    from .trials import GENERIC_QUERY_KEYS
+
+    keys = tuple(sorted(GENERIC_QUERY_KEYS))
+    marks = ",".join("?" * len(keys))
+    try:
+        only_generic = int(store.conn.execute(
+            f"SELECT COUNT(*) FROM (SELECT nct_id FROM trial GROUP BY nct_id "
+            f"HAVING SUM(CASE WHEN query_key NOT IN ({marks}) THEN 1 ELSE 0 END) = 0)", keys).fetchone()[0] or 0)
+        total = int(store.conn.execute("SELECT COUNT(DISTINCT nct_id) FROM trial").fetchone()[0] or 0)
+    except Exception:  # noqa: BLE001 - no table, no claim
+        return ""
+    if not total or not only_generic:
+        return ""
+    share = only_generic * 100.0 / total
+    return (f'<p class="small"><b>归属：</b>其中 <b>{n(only_generic)} 条（{share:.1f}%）只被「泛词」命中</b>'
+            f'（{esc("、".join(keys[:5]))} 这类不是公司名的检索词），'
+            '它们归不到某一家公司——把这些算进任何一家的管线都是错的，删掉又会不声不响地少掉三成。'
+            f'下面可以只看<b>能归属</b>的试验：<a href="/trials?scope=attributable">只看能归属的</a>'
+            f' · <a href="/trials">看全部</a>。</p>')
 
 
 def _trial_coverage_line(store: Any) -> str:
@@ -8559,14 +8608,15 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
 
     @router.get("/trials", response_class=HTMLResponse)
     def trials_view(limit: int = Query(50, ge=1, le=200), dir: str = Query("", max_length=24),
+                    scope: str = Query("", max_length=20),
                     q: str = Query("", max_length=120)) -> Any:
         """Who is developing what right now. Coverage is by company name, and the page says so first.
 
         Round 80: `q` is accepted because every action link this site emitted used it. Without it the filter was dropped
         and the reader landed on the whole list, believing they had searched.
         """
-        return HTMLResponse(cached(f"trials:{limit}:{dir}:{q}", PAGE_TTL,
-                                   lambda: trials_page(limit, dir, q)))
+        return HTMLResponse(cached(f"trials:{limit}:{dir}:{q}:{scope}", PAGE_TTL,
+                                   lambda: trials_page(limit, dir, q, scope)))
 
     @router.get("/lineage", response_class=HTMLResponse)
     def lineage_view(q: str = Query("", max_length=12)) -> Any:

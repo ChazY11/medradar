@@ -31,6 +31,13 @@ from dataclasses import dataclass, field
 from typing import Any, Callable, Iterable, Sequence
 
 ENDPOINT = "https://clinicaltrials.gov/api/v2/studies"
+#: Sponsor search terms that are **not company names**. Measured 2026-12-02: the harvest derived a term by taking the first word of a company
+#: name, so 「COLLEGE PARK INDUSTRIES」 became `COLLEGE` (the registry reports 13,919 trials for that word), 「SMITH & NEPHEW」 became `SMITH`,
+#: and 「ORTHO…」/「SPINAL…」/「SURGICAL…」 became categories. 950 of 2,656 stored studies are matched **only** by such a term, so they cannot be
+#: attributed to a company - the page has to say that rather than count them as somebody's pipeline.
+GENERIC_QUERY_KEYS = frozenset({"COLLEGE", "ORTHO", "SURGICAL", "SPINAL", "SMITH", "MEDICAL", "GENERAL", "NATIONAL", "AMERICAN", "GROUP"})
+
+
 DEFAULT_PAGE_SIZE = 100
 #: Five pages is 500 studies for one company. Medtronic's newest 500 trials describe its current
 #: programme; the remaining 1,177 are history that a device view will never surface.
