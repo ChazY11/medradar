@@ -186,7 +186,7 @@ python3 <release>/tools/selfcheck.py --quick    # 跳过两个慢的探针
 - `tools/caddy_config_check.py` —— 域名上线那天的反代配置写错了——端口一开才发现，那时站点是down的
 - `tools/nightly_syntax.py` —— 夜间脚本解析不了——定时器会死在第 N 行，而账本可能一行都不写
 - `tools/budget_rows.py` —— 某一夜跑了专利步骤却没有记请求数——「每晚 N 家」这类速率无法被验证
-- `tools/audit_evidence.py` —— AUDIT_31 引用的数与库/文件不一致——审计的证据表本身就过期了
+- `tools/audit_evidence.py` —— 最新审计引用的数与库/文件不一致——审计的证据表本身就过期了
 - `tools/number_census_check.py` —— 页面上出现了新的、说不出从哪来的数字——要么给它来源，要么明确接受
 - `tools/number_provenance.py` —— 一个页面上的数追不到来源，或重算结果与页面不符
 - `tools/checklist_audit.py` —— 评审表与代码不符，或有检查没被评审——缺评审就是缺口，不是通过

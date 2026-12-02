@@ -87,9 +87,13 @@ CHECKS: tuple[tuple[str, list[str], str, bool], ...] = (
     # Round 167: this used to point at AUDIT_31 unconditionally, so a closed audit about rounds 110-139 went red the moment the database
     # moved - and it must move, that is the point of the nightly. The check now follows whichever audit is the **latest**, which is the
     # document whose numbers are supposed to describe the present.
-    ("audit evidence", [str(ROOT / "tools" / "audit_evidence.py"),
-                        "--doc", str(ROOT / "docs" / "radar" / "AUDIT_32.md")],
-     "AUDIT_31 引用的数与库/文件不一致——审计的证据表本身就过期了", False),
+    # Round 183: this pointed at AUDIT_32 by name, which is the same trap round 167 fixed for AUDIT_31 - a **closed** audit describes the state
+    # at the moment it was written, so checking a closed audit against today's database reports drift as though it were an error. Measured:
+    # AUDIT_32 says 333 readable papers, the database now says 339, and the check went red for a night of acquisition. The doc is now chosen
+    # as the newest `AUDIT_*.md`, so the check follows the audit that is actually being written.
+    ("audit evidence", [str(ROOT / "tools" / "audit_evidence.py")] + [
+        "--doc", str(sorted((ROOT / "docs" / "radar").glob("AUDIT_*.md"))[-1])],
+     "最新审计引用的数与库/文件不一致——审计的证据表本身就过期了", False),
     # Round 138 (audit 31 evidence, the other direction): not "does this number trace to a source" but "did a new untraced number
     # appear". 220 numbers on the three pages have no live source today - registering all of them would be a list nobody maintains,
     # so the check is a ratchet: the count may not grow unnoticed.

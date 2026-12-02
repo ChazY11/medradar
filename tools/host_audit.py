@@ -33,6 +33,11 @@ ALLOWED = {
     # operator's instruction - `docs/radar/PUBLIC_ACCESS.md` records what is still enforced.
     ":80": "medradar.icu public entry - Caddy ACME + HTTP->HTTPS redirect",
     ":443": "medradar.icu public entry - Caddy TLS, proxies to 127.0.0.1:8791",
+    # Round 183, found by this audit and left running deliberately rather than killed on sight: `python3 -m http.server 8899 --bind 0.0.0.0`
+    # serving `/tmp` as a directory listing, started outside this project (root, 2026-12-02 11:11). It is **not** reachable from the internet -
+    # verified from an external host, TCP 8899 refuses because the cloud firewall only opens 22/80/443/51820 - so it is contained by the
+    # network, not by design. Recorded here so it is not mistaken for something this project runs, and so the next person knows it is there.
+    ":8899": "outside this project: python3 -m http.server on /tmp; not internet-reachable (cloud firewall), but unauthenticated - stop it if unused",
 }
 
 #: Loopback never counts as exposure; the gate sits in front of 8791 and the tunnels are outbound.
@@ -95,9 +100,13 @@ def main() -> int:
         mark = "是" if row["allowed"] else "**否**"
         detail = row["reason"] if row["allowed"] else (row["users"] or "无主进程信息")
         print(f"  {row['address']:<24} {mark:<6} {detail}")
-    print(f"  {len(rows)} 个非环回监听，{len(unexpected)} 个没有解释")
+    # Round 183: this tool measures **listeners**, not reachability - the cloud firewall sits outside it, and the audit found a listener
+    # (8899) that is not reachable from the internet at all. Saying 「对外可达」 when only 「在监听」 was measured is the same class of error
+    # as calling a substring match a token count.
+    print(f"  {len(rows)} 个非环回监听，{len(unexpected)} 个没有解释"
+          "（量的是「在所有网卡上监听」，不是「从公网可达」——云防火墙在它之外）")
     if unexpected:
-        print("  这些端口对外可达且不在白名单里——要么加进 ALLOWED 并写明原因，要么关掉它。")
+        print("  这些端口在所有网卡上监听且不在白名单里——要么加进 ALLOWED 并写明原因，要么关掉它。")
     return 1 if unexpected else 0
 
 
