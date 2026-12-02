@@ -2403,6 +2403,60 @@ def _device_verdict(head: Any, failures: Any, store: Any) -> str:
             '本公司在失效索引里没有可比的合计，所以这里只给绝对数，不给比例——没有分母的百分比是假的。</p>')
 
 
+def _company_recent_trials(store: Any, company: str, *, limit: int = 5) -> str:
+    """The company's most recently started trials, with the dates that make 「最近」 checkable.
+
+    Round 176. The company page answered "how many trials" and never "what is it doing now". Every other number there is a total with no
+    time in it, so a reader cannot tell a company that stopped filing in 2019 from one that filed last month.
+
+    What this cannot do, and says: **approvals carry no date**. `udi_premarket` holds submission_number / supplement_number / device_key /
+    labeler_duns and nothing else, so 「最近的批文」 is not answerable from this store. A trial list is, because `trial.start_date` exists for
+    2,947 of 2,967 rows.
+    """
+    if not company:
+        return ""
+    if store is None:
+        # `_store()` is a closure inside `pages_router`; a module-level page function cannot reach it. `_reference_store()` is the
+        # module-level door to the same store - this is written down at its definition, and I walked into it anyway.
+        try:
+            store = _reference_store()
+        except Exception as error:  # noqa: BLE001 - no store, no block
+            quiet.note("_company_recent_trials@1201", error)
+            return ""
+    try:
+        # Round 176, second pass: trials file the sponsor as a business unit, not as the registered labeler - measured
+        # 「Medtronic France SAS」, 「Medtronic - MITG」, 「Medtronic Surgical Technologies」, 「Medtronic MiniMed, Inc.」. A prefix match on
+        # the full registered name matched none of them, and the block said "no records" about a company with 185 trials. The match now
+        # uses the **first word** of the registered name (the shortest thing two different legal names of one group share) and says so.
+        token = company.split()[0] if company.split() else company
+        rows = store.conn.execute(
+            # `GROUP BY nct_id`: the trial table holds one row per (query_key, trial), so the same study appears once per query that found
+            # it - measured on Zimmer, the same PMCF study was listed twice. MAX() picks a value rather than inventing one.
+            "SELECT MAX(title), MAX(status), MAX(phase), MAX(start_date), nct_id, MAX(lead_sponsor) FROM trial "
+            "WHERE UPPER(lead_sponsor) LIKE UPPER(?) || '%' AND COALESCE(start_date,'') <> '' "
+            "GROUP BY nct_id ORDER BY MAX(start_date) DESC LIMIT ?", (token, int(limit))).fetchall()
+    except Exception as error:  # noqa: BLE001 - the block renders without it
+        quiet.note("_company_recent_trials@1200", error)
+        return ""
+    if not rows:
+        return ('<h3 id="recent-trials">最近在做什么</h3>'
+                f'<p class="small muted">按申办方名字查这条 <code>{esc(company)}</code>，试验库里没有带开始日期的记录。'
+                '试验按<b>申办方法人</b>归档，同一集团常用不同法人申报（子公司、旧名），所以「没有」指的是这个写法没有。</p>')
+    body = "".join(
+        f'<tr><td>{esc(str(start)[:10])}</td><td>{esc(str(title or "")[:90])}</td>'
+        f'<td class="small muted">{esc(str(phase or "—"))} · {esc(str(status or "—"))}</td>'
+        f'<td class="small muted">{esc(str(sponsor or ""))}</td></tr>'
+        for title, status, phase, start, nct_id, sponsor in rows)
+    return ('<h3 id="recent-trials">最近在做什么（按试验开始日期排）</h3>'
+            '<div class="card"><table><thead><tr><th>开始</th><th>试验</th><th>阶段 · 状态</th><th>申办方（登记写法）</th>'
+            f'</tr></thead><tbody>{body}</tbody></table></div>'
+            '<p class="muted small">批文没有日期字段（<code>udi_premarket</code> 只有编号与器械键），所以「最近的批文」做不出来'
+            '——不是没批文，是这份表没记时间。试验有开始日期，所以它排得出来。'
+            f'匹配用的是名字的第一个词「{esc(company.split()[0] if company.split() else company)}」，'
+            '因为试验按<b>业务单元</b>登记申办方（「Medtronic France SAS」「Medtronic - MITG」），全名永远配不上；'
+            '代价是同名不同集团的公司会混进来，所以每一行都把登记写法列出来给你自己判断。</p>')
+
+
 def _code_peers_block(peers: Mapping[str, Sequence[Mapping[str, Any]]], head: Any,
                       gap: str = "") -> str:
     """Who else registers under this device's product codes, and how big they are.
@@ -4277,6 +4331,9 @@ def company_page(*, data: Mapping[str, Any], suggestions: Sequence[str] = ()) ->
         _card(data.get("papers"), "相关论文", "公司级" if data.get("papers") else ""),
     ]) + counts_note + stats_note
 
+    # Round 176: `company_page` has no store in scope - passing None lets the helper open its own, which is what the log told me
+    # (`NameError: name 'store' is not defined`, page returned 500 until fixed).
+    recent_trials_html = _company_recent_trials(None, str(name))
     brands = data.get("brands") or []
     brand_rows = "".join(
         f'<tr><td><a href="/device?query={esc(item["brand"])}">{esc(item["brand"])}</a></td>'
@@ -4484,6 +4541,7 @@ def company_page(*, data: Mapping[str, Any], suggestions: Sequence[str] = ()) ->
 
 <h2>1 · 它注册了哪些器械</h2><p class="muted small">来源：FDA UDI 设备注册表。点击品牌进入设备档案。{_brand_cut_note(data.get("brands") or [], data.get("brands_total"))}</p>
 {brand_html}
+{recent_trials_html}
 <p class="muted small">产品码（{n(len(codes))} 个，前 20）：
 {esc("、".join(codes[:20]) or "—")}</p>
 

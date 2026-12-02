@@ -15438,6 +15438,27 @@ def test_a_brand_ranking_does_not_rank_the_absence_of_a_brand_name():
     assert "junk_note" in source and "brand_rows" in source
 
 
+def test_the_company_page_answers_what_it_is_doing_now():
+    """Round 176. Every number on the company page was a total with no time in it, so a reader could not tell a company that stopped
+    filing in 2019 from one that filed last month. The trial list is dated; approvals cannot be, and the page says why."""
+    from pathlib import Path as _P
+
+    source = (_P(__file__).resolve().parents[1] / "medradar" / "radar" / "pages.py").read_text(encoding="utf-8").replace("\r\n", "\n")
+
+    assert "def _company_recent_trials(" in source
+    # Dated trials, deduplicated by study id, matched on the first word of the registered name.
+    assert "GROUP BY nct_id ORDER BY MAX(start_date) DESC" in source
+    assert "token = company.split()[0]" in source
+    # The match's weakness is stated with the evidence: sponsors file as business units.
+    assert "Medtronic France SAS" in source and "Medtronic - MITG" in source
+    assert "同名不同集团的公司会混进来" in source
+    # The block says what cannot be dated instead of silently omitting it.
+    assert "最近的批文" in source and "不是没批文，是这份表没记时间" in source
+    # And it reaches the store through the module-level door, not a router closure.
+    assert "_reference_store()" in source
+    assert "{recent_trials_html}" in source
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 
