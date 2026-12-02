@@ -15739,6 +15739,18 @@ def test_the_trial_list_collapses_the_same_study_to_one_row():
     assert "那是同一个试验，不是漏了" in pages
 
 
+def test_the_landing_page_and_the_trials_page_count_the_same_studies():
+    """Audit 34, round 190. The landing page said 「2,967 在研试验」 while `/trials` said 2,656 for the same label and linked to it: `trial`
+    stores one row per (query_key, trial), so COUNT(*) counts search hits. Round 189's dedupe made the disagreement audible."""
+    from pathlib import Path as _P
+
+    stats = (_P(__file__).resolve().parents[1] / "medradar" / "radar" / "store_stats.py").read_text(encoding="utf-8").replace("\r\n", "\n")
+
+    assert '"trials": "SELECT COUNT(DISTINCT nct_id) FROM trial"' in stats
+    # The row count stays available, so the difference can be stated rather than hidden.
+    assert '"trial_rows": "SELECT COUNT(*) FROM trial"' in stats
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 

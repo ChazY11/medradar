@@ -46,7 +46,11 @@ COUNTS: dict[str, str] = {
     "failure_codes": "SELECT COUNT(DISTINCT product_code) FROM maude_failure_index",
     "failure_models": "SELECT COUNT(DISTINCT model_norm) FROM maude_failure_index",
     "failure_brands": "SELECT COUNT(DISTINCT brand_norm) FROM maude_failure_index",
-    "trials": "SELECT COUNT(*) FROM trial",
+    # Round 190, audit 34: the landing page said 「2,967 在研试验」 while /trials showed 2,656 for the same label and linked to it. `trial`
+    # stores one row per (query_key, trial), so COUNT(*) counts search hits, not studies - the page's dedupe in round 189 made the two
+    # numbers disagree out loud. The count is studies now; the row count stays available as `trial_rows` and the page says which is which.
+    "trials": "SELECT COUNT(DISTINCT nct_id) FROM trial",
+    "trial_rows": "SELECT COUNT(*) FROM trial",
     "trial_sponsors": "SELECT COUNT(DISTINCT lead_sponsor) FROM trial",
     "patents": "SELECT COUNT(*) FROM bulk_patent",
     "patent_assignees": "SELECT COUNT(DISTINCT organization_norm) FROM bulk_patent_assignee "
