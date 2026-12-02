@@ -502,7 +502,14 @@ mark "code leaders" ok "$(grab '"codes": [0-9]+' $WORK/step_leaders.log) codes"
 echo "[$(date -Is)] code stats"
 "$PY" "$REL/tools/build_code_stats.py" --db "${MEDRADAR_REFERENCE_DB:-/srv/medradar/reference_slim.db}" > $WORK/step_code_stats.log 2>&1 || true
 tail -2 $WORK/step_code_stats.log
-mark "code stats" ok "$(grab '得到 [0-9,]+ 个产品码' $WORK/step_code_stats.log) codes (built in $(grab '· [0-9.]+s' $WORK/step_code_stats.log))"
+# Round 182: measured that the build completes while the web service is running (80 s, no lock), but if it *does* fail the old line still wrote
+# `ok` with two empty values - a night that produced nothing would have looked like a night that worked. The step now fails loudly and keeps
+# the reason.
+if grep -q '得到 [0-9,]* 个产品码' $WORK/step_code_stats.log 2>/dev/null; then
+  mark "code stats" ok "$(grab '得到 [0-9,]+ 个产品码' $WORK/step_code_stats.log) codes (built in $(grab '· [0-9.]+s' $WORK/step_code_stats.log))"
+else
+  mark "code stats" fail "建表没写出产品码——$(tail -1 $WORK/step_code_stats.log 2>/dev/null | cut -c1-120)"
+fi
 
 RUN_DONE=1
 mark "done" ok "$(ls "$OUT"/*.json 2>/dev/null | wc -l) records"

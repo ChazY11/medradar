@@ -15574,6 +15574,9 @@ def test_the_code_stats_snapshot_is_rebuilt_every_night_and_dated_on_the_page():
     # The step exists, runs the builder, and records both numbers the builder prints.
     assert "build_code_stats.py" in script
     assert 'mark "code stats" ok' in script
+    # Round 182: a failed build must mark fail, not ok-with-empty-values.
+    assert 'mark "code stats" fail' in script
+    assert "建表没写出产品码" in script
     assert "得到 [0-9,]+ 个产品码" in script
     assert "· [0-9.]+s" in script
     # It runs last, after every other writer, and before `done`.
