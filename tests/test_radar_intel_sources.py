@@ -15483,6 +15483,29 @@ def test_a_product_code_has_a_page_of_its_own():
     assert '"/code", "/code/"' in gate
 
 
+def test_a_page_reached_without_its_parameter_offers_a_next_step():
+    """Round 178, continuing the operator's note that the jumps are not good. Measured over 18 routes: `/area` answered 18 characters,
+    `/download` 31, `/topic` 「缺少主题 id」 and nothing else. A page that cannot do its job still has to say what it does and where to go."""
+    from pathlib import Path as _P
+
+    pages = (_P(__file__).resolve().parents[1] / "medradar" / "radar" / "pages.py").read_text(encoding="utf-8").replace("\r\n", "\n")
+
+    # /area: names the unit, says how the route is called, and points at the list that spells the names.
+    assert "这一页要一个领域名才能打开" in pages
+    assert "/area?name=Orthopedic" in pages
+    # /topic: explains what a topic is instead of reporting a missing id.
+    assert "这一页要一个主题 id 才能打开" in pages
+    assert "原来这里只写「缺少主题 id」" in pages
+    # /paper and /compare: an example plus where to find a valid value.
+    assert "不知道编号？先看" in pages
+    assert "不知道写哪个名字？" in pages
+    # /download: a missing parameter is not a data gap, and the page says so.
+    assert "把「你没给对象」说成了「库里没有」" in pages
+    assert "把缺参数写成了缺数据" in pages
+    # The download help lists callable examples rather than an abstract "see docs".
+    assert "/download?kind=device&amp;q=K213506&amp;format=csv" in pages
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 

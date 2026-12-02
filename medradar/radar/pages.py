@@ -8153,7 +8153,12 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
         if not id:
             return HTMLResponse(layout(
                 title="科技地图 · MedRadar",
-                body='<h1>缺少主题 id</h1><p><a href="/map">← 科技地图</a></p>', active="map"))
+                body=('<h1>主题</h1><p class="lede">这一页要一个主题 id 才能打开。'
+                      '主题是科技地图上的一个技术方向，每个方向挂着「哪家公司在做、出处是什么」。</p>'
+                      '<p>去 <a href="/map">科技地图</a> 挑一个方向——那里每一条都能点进来看出处；'
+                      '也可以直接在地址栏补成 <code>/topic?id=主题id</code>。</p>'
+                      '<p class="small muted">原来这里只写「缺少主题 id」，等于让人自己去猜。</p>'),
+                     active="map"))
 
         def render() -> str:
             payload = _snapshot()
@@ -8253,6 +8258,9 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
                 body=('<h1>公司对比</h1>'
                       '<p class="lede">用逗号分隔两到四家公司，例如 '
                       '<a href="/compare?q=Medtronic,Bauerfeind">Medtronic,Bauerfeind</a>。</p>'
+                      '<p class="small muted">不知道写哪个名字？<a href="/areas">技术领域</a>里每个领域列着该领域设备最多的公司，'
+                      '点公司名进档案、档案页右上有「与其他公司对比」。名字照注册表的写法最稳，'
+                      '写法不同会被当成两家——这一点对比页自己也会标出来。</p>'
                       '<form class="search" method="get" action="/compare">'
                       '<input type="search" name="q" placeholder="公司A, 公司B" aria-label="对比">'
                       '<button type="submit">对比</button></form>'),
@@ -8325,13 +8333,32 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
             return body_text.rstrip("\n") + f"\n\n<!-- medradar-count: {int(rows)} -->\n"
 
         if kind in {"device", "compare", "company"} and not q:
-            return HTMLResponse(layout(title="缺少查询词 · MedRadar",
-                                       body=gap_note("no_data"), active="device"),
-                                status_code=400)
+            # Round 178: this answered 400 with a generic 「没有数据」 note. It is not a data gap, it is a missing parameter - and a
+            # reader who guessed the URL deserves to be told how the route is called, not that the archive is empty.
+            return HTMLResponse(layout(
+                title="导出需要指向一份内容 · MedRadar",
+                body=('<h1>导出</h1><p class="lede">导出不是整库下载，而是把某一页的内容原样取成文件。'
+                      '所以要告诉它取哪一份：<code>kind</code> 决定内容，<code>q</code> 或 <code>name</code> 决定对象。</p>'
+                      '<ul class="small">'
+                      '<li><code>/download?kind=device&amp;q=K213506&amp;format=csv</code> —— 一台器械</li>'
+                      '<li><code>/download?kind=company&amp;q=Medtronic&amp;format=json</code> —— 一家公司</li>'
+                      '<li><code>/download?kind=compare&amp;q=Medtronic,Zimmer&amp;format=md</code> —— 对比</li>'
+                      '<li><code>/download?kind=trials&amp;format=json</code> —— 全部在研试验（约 1.3 MB）</li>'
+                      '<li><code>/download?kind=preprints&amp;format=json</code> —— 全部论文索引（约 0.6 MB）</li>'
+                      '<li><code>/download?kind=map&amp;format=csv</code> —— 科技地图</li>'
+                      '</ul>'
+                      '<p><a href="/">回设备查询</a> · <a href="/preprints">论文索引</a> · '
+                      '<a href="/trials">在研试验</a></p>'
+                      '<p class="small muted">这里原来只回一句「没有数据」并带 400——把「你没给对象」说成了「库里没有」。</p>'),
+                active="device"), status_code=400)
         if kind in {"area", "papers"} and not name:
-            return HTMLResponse(layout(title="缺少技术领域 · MedRadar",
-                                       body=gap_note("no_data"), active="areas"),
-                                status_code=400)
+            return HTMLResponse(layout(
+                title="导出需要指向一个技术领域 · MedRadar",
+                body=('<h1>导出</h1><p class="lede">这一类按技术领域取，需要 <code>name</code>——'
+                      '名字照 <a href="/areas">技术领域</a> 列表里的写法。</p>'
+                      '<p><code>/download?kind=area&amp;name=Orthopedic&amp;format=csv</code></p>'
+                      '<p class="small muted">这里原来也回「没有数据」，把缺参数写成了缺数据。</p>'),
+                active="areas"), status_code=400)
 
         store = _store()
         if store is None:
@@ -8737,6 +8764,8 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
                 title="论文 · MedRadar",
                 body=('<h1>论文反查</h1><p class="lede">输入论文编号，例如 '
                       '<a href="/paper?id=PMC13713206">PMC13713206</a>。</p>'
+                      '<p class="small muted">不知道编号？先看 <a href="/preprints">已索引的论文</a>，'
+                      '那里按领域与日期排，点标题就回到这一页。</p>'
                       '<form class="search" method="get" action="/paper">'
                       '<input type="search" name="id" placeholder="PMC13713206" aria-label="论文编号">'
                       '<button type="submit">反查</button></form>'),
@@ -8900,8 +8929,12 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
         if not name:
             return HTMLResponse(layout(
                 title="技术领域 · MedRadar",
-                body=('<h1>技术领域</h1><p class="lede">从 '
-                      '<a href="/areas">全部技术领域</a> 选一个。</p>'),
+                body=('<h1>技术领域</h1>'
+                      '<p class="lede">这一页要一个领域名才能打开。领域按 FDA 产品码分类，'
+                      '每个领域有自己的设备数、公司排名与文献词频。</p>'
+                      '<p>去 <a href="/areas">全部技术领域</a> 挑一个——那里按设备数／公司数／已抓论文／近 90 天占比排序；'
+                      '也可以直接在地址栏补成 <code>/area?name=Orthopedic</code>（名字照那个列表的写法）。</p>'
+                      '<p class="small muted">原来这里只有一句「从列表选一个」，没说是哪些、也没说名字怎么写。</p>'),
                 active="areas"))
 
         def render() -> str:
