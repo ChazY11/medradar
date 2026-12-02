@@ -7505,7 +7505,13 @@ def _company_base(name: str) -> str:
     return " ".join(words)
 
 
-def _company_shaped(store: Any, name: str) -> bool:
+#: Above this many registered companies, a contains-match is not a family, it is a **topic word** - measured 2026-12-02: 「spinal」 13
+#: companies (a real family), 「dental」 239, 「surgical」 220, 「medical」 2,235. Routing those to a company page would answer a topic question
+#: with one arbitrary company, which is the round-172 defect wearing a different mask.
+FAMILY_LIMIT = 25
+
+
+def _company_shaped(store: Any, name: str) -> str:
     """Is this string a company name a reader would expect a company page for?
 
     Round 172. Measured on the live site: typing 「Medtronic」 in the one box produced
@@ -7527,26 +7533,30 @@ def _company_shaped(store: Any, name: str) -> bool:
         exact = store.conn.execute(
             "SELECT 1 FROM udi_company WHERE company_name = ? COLLATE NOCASE LIMIT 1", (base,)).fetchone()
         if exact is not None:
-            return True
+            return "company"
         # Prefix match: two or more registered names sharing the prefix is a family, and a family belongs on the company page - that page
         # already says 「匹配到不止一家法人」 and lists them rather than silently picking one.
         rows = store.conn.execute(
             "SELECT count(*) FROM udi_company WHERE company_name LIKE ? COLLATE NOCASE",
             (like_base + "%",)).fetchone()
-        if rows and int(rows[0] or 0) >= 2:
-            return True
+        prefix_hits = int(rows[0] or 0) if rows else 0
+        if prefix_hits >= 2:
+            # The limit applies here too: measured 「medical%」 = 59 registered companies, and answering a word like that with a company page
+            # is the same defect as the contains tier. Only the exact tier may bypass the limit.
+            return "company" if prefix_hits <= FAMILY_LIMIT else "topic"
         # A distinctive word inside the name: 「ZEISS」 is registered as 「CARL ZEISS MEDITEC, INC.」 and the prefix rule alone sent it to a
         # single device page. Two or more hits keeps this from firing on a one-off substring.
         if len(base) >= 4:
             rows = store.conn.execute(
                 "SELECT count(*) FROM udi_company WHERE company_name LIKE ? COLLATE NOCASE",
                 ("%" + like_base + "%",)).fetchone()
-            if rows and int(rows[0] or 0) >= 2:
-                return True
-        return False
+            hits = int(rows[0] or 0) if rows else 0
+            if hits >= 2:
+                return "company" if hits <= FAMILY_LIMIT else "topic"
+        return ""
     except Exception as error:  # noqa: BLE001 - no table, no match
         quiet.note("_company_shaped@3314", error)
-        return False
+        return ""
 
 
 def _exact_company(store: Any, name: str) -> bool:
@@ -9261,8 +9271,11 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
                     exact = _company_shaped(store, text)
                 finally:
                     store.close()
-                if exact:
+                if exact == "company":
                     return RedirectResponse(f"/company?q={quote(_company_base(text) or text)}", status_code=303)
+                if exact == "topic":
+                    # A topic word is answered across lanes, not by one company: 「dental」 matches 239 registered companies.
+                    return RedirectResponse(f"/answer?q={quote(text)}", status_code=303)
         except Exception as error:  # noqa: BLE001 - no register, fall through to the device search
             quiet.note("search_view@4519", error)
 

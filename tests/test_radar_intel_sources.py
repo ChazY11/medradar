@@ -15363,7 +15363,8 @@ def test_a_company_query_reaches_the_company_page_and_a_brand_does_not():
     assert "def _company_shaped" in source
     assert "like_base + \"%\"" in source                     # prefix
     assert "\"%\" + like_base + \"%\"" in source             # distinctive word inside the name
-    assert "int(rows[0] or 0) >= 2" in source                  # a family, not an accident
+    # Round 183 made the family test a three-state answer with a size limit, so the old `>= 2` literal became `prefix_hits >= 2` and `hits >= 2`.
+    assert "prefix_hits >= 2" in source and "hits >= 2" in source
     # The redirect carries the normalised name.
     assert 'f"/company?q={quote(_company_base(text) or text)}"' in source
     # And the company branch still sits before the device fall-through.
@@ -15588,6 +15589,24 @@ def test_the_code_stats_snapshot_is_rebuilt_every_night_and_dated_on_the_page():
     assert "晚一晚" in pages
     # And a missing table is announced as the reason the page is slow, not hidden.
     assert "预聚合表还没建" in pages
+
+
+def test_a_topic_word_is_not_answered_with_one_company():
+    """Audit 33, round 183. Measured: the family rule fired on 「medical」 (2,235 registered companies) and sent a topic question to a company
+    page - the round-172 defect wearing a different mask. 「spinal」 with 13 companies is a real family and still routes to a company."""
+    from pathlib import Path as _P
+
+    pages = (_P(__file__).resolve().parents[1] / "medradar" / "radar" / "pages.py").read_text(encoding="utf-8").replace("\r\n", "\n")
+
+    assert "FAMILY_LIMIT = 25" in pages
+    # Both tiers are capped; capping only the contains tier left 「medical」 hijacked by the prefix tier (59 companies).
+    assert pages.count('return "company" if prefix_hits <= FAMILY_LIMIT else "topic"') == 1
+    assert 'return "company" if hits <= FAMILY_LIMIT else "topic"' in pages
+    # Exact names always win.
+    assert 'return "company"' in pages
+    # The topic branch goes to the four-lane answer page, not to a device search either.
+    assert 'if exact == "topic":' in pages
+    assert 'f"/answer?q={quote(text)}"' in pages
 
 
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
