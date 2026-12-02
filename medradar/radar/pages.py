@@ -2590,6 +2590,12 @@ def code_page(code: str, store: Any = None) -> str:
            f'（{"、".join(esc(c) for c in rows["longer_codes"])}），所以上面的器械数把那些也算进来了——它是上限，不是精确值。'
            '精确值要逐行解析产品码，5,258,159 行会把这一页拖到超时。</p>'
            if rows.get("longer_codes") else "")
+        + (f'<p class="small muted">这份数字是<b>预聚合快照</b>，建于 {esc(str(rows.get("built_at") or "")[:16].replace("T", " "))}'
+           '（夜间重建）。它不是每次请求现算的：现算要扫 5,258,159 行、26 秒，快照读一行、0.2 秒。'
+           '所以它可能比最新一批注册数据晚一晚——晚多少，上面这个时间就是答案。</p>'
+           if rows.get("from_stats") else
+           '<p class="small muted">⚠ 这份数字是<b>现算</b>的（预聚合表还没建），所以是这一页慢的原因（约 26 秒）。'
+           '夜间任务会建表，之后这一页读一行就够。</p>')
         + (f'<h2>这个码下注册最多的公司</h2><div class="card"><table><thead><tr><th>#</th><th>公司</th><th>设备数</th>'
            f'</tr></thead><tbody>{leaders}</tbody></table></div>' if leaders else "")
         + (f'<h2>这个码下注册最多的品牌</h2><div class="card"><table><thead><tr><th>品牌</th><th>设备数</th></tr></thead>'

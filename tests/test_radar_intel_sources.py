@@ -15562,6 +15562,31 @@ def test_the_code_page_reads_the_pre_aggregated_row_or_says_it_cannot():
     assert seg.count('rows["brands"] =') == 2
 
 
+def test_the_code_stats_snapshot_is_rebuilt_every_night_and_dated_on_the_page():
+    """Round 181. `/code` reads a pre-aggregated row instead of scanning 5,258,159 rows, so the table has to be rebuilt after the register
+    changes - otherwise the page is fast and wrong, which is worse than slow and right."""
+    from pathlib import Path as _P
+
+    root = _P(__file__).resolve().parents[1]
+    script = (root / "deploy" / "preprint_nightly.sh").read_text(encoding="utf-8").replace("\r\n", "\n")
+    pages = (root / "medradar" / "radar" / "pages.py").read_text(encoding="utf-8").replace("\r\n", "\n")
+
+    # The step exists, runs the builder, and records both numbers the builder prints.
+    assert "build_code_stats.py" in script
+    assert 'mark "code stats" ok' in script
+    assert "得到 [0-9,]+ 个产品码" in script
+    assert "· [0-9.]+s" in script
+    # It runs last, after every other writer, and before `done`.
+    assert script.index("build_code_stats.py") > script.index("code_leaders.py")
+    assert script.index("build_code_stats.py") < script.index('mark "done"')
+
+    # The page states which answer it is showing, and when the snapshot was built.
+    assert "预聚合快照" in pages and "built_at" in pages
+    assert "晚一晚" in pages
+    # And a missing table is announced as the reason the page is slow, not hidden.
+    assert "预聚合表还没建" in pages
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 

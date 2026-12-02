@@ -496,6 +496,14 @@ echo "[$(date -Is)] code leaders"
 tail -2 $WORK/step_leaders.log
 mark "code leaders" ok "$(grab '"codes": [0-9]+' $WORK/step_leaders.log) codes"
 
+# Round 181: `/code` reads `code_stats` instead of scanning 5,258,159 rows (26 s -> 0.6 s). The table was built by hand when the page was
+# written, so it would have gone stale the first night. Rebuild it here, after every other writer has finished, and record the code count so a
+# night that produced nothing is visible as such rather than as silence.
+echo "[$(date -Is)] code stats"
+"$PY" "$REL/tools/build_code_stats.py" --db "${MEDRADAR_REFERENCE_DB:-/srv/medradar/reference_slim.db}" > $WORK/step_code_stats.log 2>&1 || true
+tail -2 $WORK/step_code_stats.log
+mark "code stats" ok "$(grab '得到 [0-9,]+ 个产品码' $WORK/step_code_stats.log) codes (built in $(grab '· [0-9.]+s' $WORK/step_code_stats.log))"
+
 RUN_DONE=1
 mark "done" ok "$(ls "$OUT"/*.json 2>/dev/null | wc -l) records"
 exit 0
