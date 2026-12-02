@@ -15656,6 +15656,26 @@ def test_a_single_paper_states_which_level_of_text_it_is():
     assert "索引里的全文条目" in pages
 
 
+def test_the_degraded_records_are_listed_not_just_counted():
+    """Round 186. `/preprints` reported the split as five numbers and never listed a single record, so 「哪些是节选、哪些是摘要」 was a claim about
+    a set the reader could not inspect. The cache holds 333 entries with level/source/chars; listing them is one JSON read."""
+    from pathlib import Path as _P
+
+    pages = (_P(__file__).resolve().parents[1] / "medradar" / "radar" / "pages.py").read_text(encoding="utf-8").replace("\r\n", "\n")
+
+    assert "def _degraded_index_block(" in pages
+    # Every row is a link to the single paper, which states its own level.
+    assert 'href="/paper?id={esc(identifier)}"' in pages
+    # Groups are per level, and each says how many it holds.
+    assert 'groups.setdefault(level, []).append' in pages
+    assert "· {n(len(items))} 条" in pages
+    # A truncated list says what was cut - otherwise the cut is the defect.
+    assert "上面列的是最近取的" in pages
+    # The block is rendered on the page, before the export line.
+    assert "_degraded_index_block()" in pages
+    assert pages.index("_degraded_index_block()") < pages.index("+ export_line")
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 

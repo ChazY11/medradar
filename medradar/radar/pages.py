@@ -4127,6 +4127,53 @@ def _age_cell(stamp: Any) -> str:
             f'{"已过期 · " if stale else ""}{esc(phrase)}</span>')
 
 
+def _degraded_index_block(*, per_group: int = 40) -> str:
+    """Every record we hold only as a downgraded text, grouped by level, each one a link.
+
+    Round 186. `/preprints` reported the split as five numbers (333 picked up, 215 abstracts, 118 excerpts, 18 notices, 0 absent) and never listed
+    a single record, so 「哪些是节选、哪些是摘要」 was a claim about a set the reader could not inspect. The cache holds 333 entries with `level`,
+    `source`, `chars` and `fetched_at`; listing them costs one JSON read.
+
+    Each group states how many it holds and how many are shown - a truncated list that says nothing about the cut is the shape this project keeps
+    having to fix.
+    """
+    try:
+        from .paper_abstract import default_radar_dir, load
+
+        cache = load(default_radar_dir())
+    except Exception:  # noqa: BLE001 - no cache, no block
+        return ""
+    if not cache:
+        return ""
+    groups: dict[str, list[tuple[str, dict[str, Any]]]] = {}
+    for identifier, entry in cache.items():
+        level = str((entry or {}).get("level") or "层级未标注")
+        groups.setdefault(level, []).append((str(identifier), entry or {}))
+    if not groups:
+        return ""
+    blocks = []
+    for level, items in sorted(groups.items(), key=lambda kv: -len(kv[1])):
+        items.sort(key=lambda pair: str(pair[1].get("fetched_at") or ""), reverse=True)
+        visible = items[:per_group]          # a slice; every count below names the total separately
+        body = "".join(
+            f'<tr><td><a href="/paper?id={esc(identifier)}">{esc(identifier[:56])}</a></td>'
+            f'<td class="num">{n(int((entry or {}).get("chars") or 0))}</td>'
+            f'<td class="small muted">{esc(str((entry or {}).get("source") or ""))}</td>'
+            f'<td class="small muted">{esc(str((entry or {}).get("fetched_at") or "")[:10])}</td></tr>'
+            for identifier, entry in visible)
+        cut = ('' if len(items) <= per_group else
+               f'<p class="small muted">这一级共 {n(len(items))} 条，上面列的是最近取的 {n(len(visible))} 条——'
+               '按取用时间倒序，不是全部。</p>')
+        blocks.append(
+            f'<h3>{esc(level)} · {n(len(items))} 条</h3>'
+            '<div class="card"><table><thead><tr><th>编号</th><th>字数</th><th>来源</th><th>取用日期</th>'
+            f'</tr></thead><tbody>{body}</tbody></table></div>{cut}')
+    return ('<h2 id="degraded-index">按层级逐条看：这 333 条到底是什么</h2>'
+            '<p class="small muted">上面是数，这里是名单。点编号进单篇，那一页会先说明它是哪一级。'
+            '编号是各源自己的标识（PMC 号、bioRxiv/medRxiv 的 DOI 变形），所以标题不在这里——'
+            '按标题搜请用 <a href="/">设备查询</a> 那一个框。</p>' + "".join(blocks))
+
+
 def _bodyless_page(payload: Mapping[str, Any], *, all_rows: Sequence[Mapping[str, Any]] | None = None) -> str:
     """The papers the corpus knows about and cannot read - listed, with the reason for each.
 
@@ -4328,7 +4375,9 @@ def _bodyless_page(payload: Mapping[str, Any], *, all_rows: Sequence[Mapping[str
     more = (f'<p class="small muted">显示前 {n(shown)} 条，共 {n(total)} 条。</p>'
             if shown < total else "")
     return layout(title="只有元数据的论文 · MedRadar",
-                  body=('<h1>只有元数据的论文</h1>' + head + level_line + legend + table + more + export_line
+                  body=('<h1>只有元数据的论文</h1>' + head + level_line + legend + table + more
+                        + _degraded_index_block()
+                        + export_line
                         + '<p class="small muted"><a href="/sources">← 数据覆盖</a></p>'),
                   active="sources")
 
