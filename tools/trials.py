@@ -22,7 +22,14 @@ from medradar.radar.trials import import_trials, trials_for_sponsor, trials_summ
 
 DEFAULT_REFERENCE = "/srv/medradar/reference_slim.db"
 #: Words that start a company name but do not identify the group.
-_SKIP = {"THE", "UNITED", "AMERICAN", "GENERAL", "ADVANCED", "GLOBAL", "INTEGRA"}
+#:
+#: Round 197. Measured: `COLLEGE` (from 「COLLEGE PARK INDUSTRIES」) is reported by the registry as **13,919** trials, `SMITH` 302, `ORTHO`
+#: 323, `SURGICAL` 590, `SPINAL` 172 - and 950 of the 2,656 stored studies were matched **only** by terms like these, so they belong to no
+#: company. `_SKIP` was a hand-list of seven words that missed all of them. It now imports the same set the reader-facing page uses, so the
+#: selection code and the disclosure cannot drift apart.
+from medradar.radar.trials import GENERIC_QUERY_KEYS as _GENERIC_FROM_RADAR
+
+_SKIP = {"THE", "UNITED", "ADVANCED", "GLOBAL", "INTEGRA"} | set(_GENERIC_FROM_RADAR)
 
 
 def group_tokens(reference, limit: int) -> list[str]:
@@ -37,12 +44,23 @@ def group_tokens(reference, limit: int) -> list[str]:
     ).fetchall()
     counts: dict[str, int] = {}
     for (name,) in rows:
-        tokens = str(name or "").replace(",", " ").split()
+        tokens = [token.strip(".,") for token in str(name or "").split()]
+        tokens = [token for token in tokens if token and token not in {"&", "AND", "+"}]
         if not tokens:
             continue
-        first = tokens[0].strip(".").upper()
-        if len(first) < 5 or first in _SKIP:
+        first = tokens[0].upper()
+        if len(first) < 5:
             continue
+        # Round 197: a generic first word is not the group name. 「SMITH & NEPHEW」 is a company; 「SMITH」 is a surname that the registry
+        # matches 302 trials for, most of them other people's. When the first word is generic, the term becomes the first **two** words -
+        # 「SMITH NEPHEW」, 「COLLEGE PARK」, 「ORTHO DEVELOPMENT」 - which is still a phrase the registry indexes and is not a category.
+        if first in _SKIP:
+            if len(tokens) < 2:
+                continue
+            second = tokens[1].upper()
+            if len(second) < 3:
+                continue
+            first = f"{first} {second}"
         counts[first] = counts.get(first, 0) + 1
     ordered = sorted(counts.items(), key=lambda kv: -kv[1])
     return [token for token, _ in ordered[:limit]]

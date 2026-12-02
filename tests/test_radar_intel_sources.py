@@ -15879,6 +15879,35 @@ def test_studies_matched_only_by_a_generic_word_are_named_as_unattributable():
     assert 'cached(f"trials:{limit}:{dir}:{q}:{scope}"' in pages
 
 
+def test_the_harvester_stops_deriving_category_words_from_company_names():
+    """Round 197, the cause behind round 196's 950 unattributable studies. The term was the **first word** of a company name, so
+    「COLLEGE PARK INDUSTRIES」 became `COLLEGE` (13,919 registry hits) and 「SMITH & NEPHEW」 became `SMITH`. A generic first word now yields the
+    first two words as a phrase, which the registry still indexes and which is not a category."""
+    from tools.trials import _SKIP, group_tokens
+
+    class _Cur:
+        def __init__(self, names): self.names = names
+
+        def fetchall(self): return [(name,) for name in self.names]
+
+    class _Fake:
+        def __init__(self, names): self.conn = self; self.names = names
+
+        def execute(self, sql, args=None): return _Cur(self.names)
+
+    names = ["COLLEGE PARK INDUSTRIES, INC.", "SMITH & NEPHEW, INC.", "MEDTRONIC SOFAMOR DANEK",
+             "ZIMMER BIOMET", "ORTHO DEVELOPMENT CORP", "SPINAL ELEMENTS"]
+    terms = group_tokens(_Fake(names), 8)
+
+    assert "SMITH NEPHEW" in terms and "SMITH" not in terms
+    assert "COLLEGE PARK" in terms and "COLLEGE" not in terms
+    assert "MEDTRONIC" in terms and "ZIMMER" in terms        # real names are untouched
+    # The skip list is imported from the reader-facing module, so selection and disclosure cannot drift apart.
+    assert "COLLEGE" in _SKIP and "SPINAL" in _SKIP
+    from medradar.radar.trials import GENERIC_QUERY_KEYS
+    assert set(_SKIP) >= set(GENERIC_QUERY_KEYS)
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 
