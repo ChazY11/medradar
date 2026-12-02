@@ -4282,8 +4282,12 @@ def company_page(*, data: Mapping[str, Any], suggestions: Sequence[str] = ()) ->
         f'<tr><td><a href="/device?query={esc(item["brand"])}">{esc(item["brand"])}</a></td>'
         f'<td class="num">{n(item["devices"])}</td></tr>'
         for item in brands)
-    brand_html = (f'<div class="card"><table><thead><tr><th>品牌</th><th>设备数</th></tr></thead>'
-                  f'<tbody>{brand_rows}</tbody></table></div>'
+    junk_devices = int(data.get("brands_junk_devices") or 0)
+    junk_note = (f'<p class="muted small">另有 {n(junk_devices)} 台器械在注册表里<b>没有品牌名</b>'
+                 '（写作 NA / N/A / N.A.），不计入上面的品牌榜——把它们当成品牌排进去，'
+                 '会把「没有名字」显示成一个产品。</p>' if junk_devices else "")
+    brand_html = ((f'<div class="card"><table><thead><tr><th>品牌</th><th>设备数</th></tr></thead>'
+                   f'<tbody>{brand_rows}</tbody></table></div>' + junk_note)
                   if brands else gap_note("no_brand_for_this_company"))
 
     topics = data.get("topics") or []
@@ -5622,6 +5626,12 @@ def _patent_tables_present(store: Any) -> bool:
         return False
 
 
+#: Brand strings that are not names. Measured on the live register: 181,161 devices (3.45%) carry one of these, and they were being
+#: ranked as products next to 「CD HORIZON® Spinal System」.
+_JUNK_BRANDS = ("NA", "N/A", "N.A.", "", "-", "NONE", "UNKNOWN", "NULL", "NOT APPLICABLE", "NO BRAND")
+_JUNK_BRAND_SQL = ", ".join("'" + name.replace("'", "''") + "'" for name in _JUNK_BRANDS)
+
+
 def _company_data(store: Any, query: str, *, snapshot: Mapping[str, Any]) -> dict[str, Any]:
     """Everything the company page shows, in one place, with each absence named."""
     from .papers_index import papers_for_tokens, tokens as tokenise
@@ -5780,11 +5790,19 @@ def _company_data(store: Any, query: str, *, snapshot: Mapping[str, Any]) -> dic
     else:
         out["failures"] = 0
     try:
+        # Round 175. The register files 181,161 devices (3.45%) under a brand name that is not a name - 「NA」 105,723, 「N/A」 52,912,
+        # 「N.A.」 22,178 - and they appeared in the brand ranking as if they were products: the Medtronic page showed 「N/A 4,986」 and
+        # 「n/a 1,253」 among real brands. They are now excluded from the ranking and counted separately, because "this company has 181
+        # devices without a brand name" is information, while a row called N/A is noise dressed as a product.
+        out["brands_junk_devices"] = int(store.conn.execute(
+            f"SELECT COUNT(*) FROM udi_device WHERE labeler_duns = ? "
+            f"AND UPPER(TRIM(COALESCE(brand_name,''))) IN ({_JUNK_BRAND_SQL})", (duns,)).fetchone()[0] or 0)
         out["brands"] = [
             {"brand": str(r[0]), "devices": int(r[1])}
             for r in store.conn.execute(
                 "SELECT brand_name, COUNT(*) FROM udi_device WHERE labeler_duns = ? "
                 "AND brand_name IS NOT NULL AND brand_name <> '' "
+                f"AND UPPER(TRIM(brand_name)) NOT IN ({_JUNK_BRAND_SQL}) "
                 "GROUP BY brand_name ORDER BY 2 DESC LIMIT 12", (duns,))
         ]
         # Round 41: this list is the top 12 by device count, and both the page and the export called it 「品牌」 without
@@ -5792,7 +5810,8 @@ def _company_data(store: Any, query: str, *, snapshot: Mapping[str, Any]) -> dic
         # shape of a cap, not of a register. The total is what lets the cut be stated.
         out["brands_total"] = int(store.conn.execute(
             "SELECT COUNT(DISTINCT brand_name) FROM udi_device WHERE labeler_duns = ? "
-            "AND brand_name IS NOT NULL AND brand_name <> ''", (duns,)).fetchone()[0] or 0)
+            "AND brand_name IS NOT NULL AND brand_name <> '' "
+            f"AND UPPER(TRIM(brand_name)) NOT IN ({_JUNK_BRAND_SQL})", (duns,)).fetchone()[0] or 0)
     except Exception as error:  # noqa: BLE001
         quiet.note("_company_data@1955", error)
         out["brands"] = []

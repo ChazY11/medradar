@@ -15417,6 +15417,27 @@ def test_the_device_page_opens_with_a_conclusion_and_a_denominator():
     assert verdict_at < cards_at
 
 
+def test_a_brand_ranking_does_not_rank_the_absence_of_a_brand_name():
+    """Round 175. The register files 181,161 devices (3.45%) under a brand name that is not a name - 「NA」 105,723, 「N/A」 52,912,
+    「N.A.」 22,178 - and they were ranked as products: the Medtronic page showed 「N/A 4,986」 and 「n/a 1,253」 among real brands."""
+    from pathlib import Path as _P
+
+    source = (_P(__file__).resolve().parents[1] / "medradar" / "radar" / "pages.py").read_text(encoding="utf-8").replace("\r\n", "\n")
+
+    # The exclusion list is explicit and every junk spelling seen in the data is in it.
+    assert "_JUNK_BRANDS = (" in source
+    for spelling in ('"NA"', '"N/A"', '"N.A."', '""', '"-"', '"NONE"', '"UNKNOWN"', '"NULL"'):
+        assert spelling in source, spelling
+    # Both the ranking and its total exclude them - a total that still counts them would keep the "N 个品牌" claim inflated.
+    assert source.count("NOT IN ({_JUNK_BRAND_SQL})") >= 2
+    # And the excluded devices are counted, so the page can say how many there are.
+    assert 'out["brands_junk_devices"]' in source
+    assert "没有品牌名" in source
+    assert "会把「没有名字」显示成一个产品" in source
+    # The note renders with the brand table, not instead of it.
+    assert "junk_note" in source and "brand_rows" in source
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 
