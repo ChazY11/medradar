@@ -14978,7 +14978,8 @@ def test_the_window_probe_reports_how_often_the_door_is_open(tmp_path):
 
     text = " ".join(re.sub(r"<[^>]+>", " ", _patent_window_block(radar)).split())
     assert "窗口探测：这扇门多久开一次" in text
-    assert "最近 40 次探测" in text
+    # Round 187 split rows from knocks: a row that sent no request (cooldown) is not an attempt, so the sentence says both numbers.
+    assert "最近 40 条探测记录" in text and "次真的发了请求" in text
     assert "1 次门是开的（2%）" in text
     assert "带回 2 条新的申请人记录" in text
     # A closed door is named as the explanation for the drought, not as a failure to try harder.
@@ -15674,6 +15675,28 @@ def test_the_degraded_records_are_listed_not_just_counted():
     # The block is rendered on the page, before the export line.
     assert "_degraded_index_block()" in pages
     assert pages.index("_degraded_index_block()") < pages.index("+ export_line")
+
+
+def test_a_probe_that_sent_nothing_is_not_counted_as_knocking():
+    """Round 187, measured on the box: 75 probe rows, only 85 requests in total, and the last three sent **zero** because the tool skipped every
+    company 「in cooldown」. Those rows were counted as attempts, so 「门开 0 次」 mixed "the door was shut" with "we never knocked"."""
+    from pathlib import Path as _P
+
+    root = _P(__file__).resolve().parents[1]
+    script = (root / "deploy" / "ops" / "patent_window.sh").read_text(encoding="utf-8").replace("\r\n", "\n")
+    pages = (root / "medradar" / "radar" / "pages.py").read_text(encoding="utf-8").replace("\r\n", "\n")
+
+    # The script recognises the cooldown answer and records its own mode plus the eligible time.
+    assert "in cooldown" in script
+    assert "MODE=cooldown" in script
+    assert '"eligible":"%s"' in script
+    # The page's denominator is knocks, not rows.
+    assert 'knocks = int(state.get("knocks") or 0)' in pages
+    assert "share = int(round(opened * 100 / knocks))" in pages
+    assert "if knocks < 24:" in pages
+    # And it says how many rows did not knock, with the reason.
+    assert "一次请求都没发" in pages
+    assert "没敲门不等于门关着" in pages
 
 
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):

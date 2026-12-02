@@ -5032,8 +5032,16 @@ def _window_state(radar_dir: Any = None, *, recent: int = 96) -> dict[str, Any]:
     # Round 163: the probe adapts - a bigger slice after an open window, a cheap one after a shut one. Reporting the split is what
     # makes "how much came from seizing a window" answerable instead of inferred.
     seize = [row for row in rows if str(row.get("mode") or "") == "seize"]
+    # Round 187: measured on the box - of 75 probes, only 85 requests were sent in total and the last three sent **none**, because the tool
+    # skipped every company 「in cooldown」. Those rows were being counted as attempts, so 「门开 0 次」 mixed "the door was shut" with "we never
+    # knocked". `knocks` counts only rows that actually sent a request; `cooldown` rows are their own thing and carry the eligible time.
+    knocks = [row for row in rows if int(row.get("requests") or 0) > 0]
+    cooling = [row for row in rows if str(row.get("mode") or "") == "cooldown"]
     out.update({
         "available": True, "samples": len(rows), "opened": len(opened),
+        "knocks": len(knocks),
+        "cooldown": len(cooling),
+        "eligible": str(cooling[-1].get("eligible") or "") if cooling else "",
         "requests": sum(int(row.get("requests") or 0) for row in rows),
         "net": sum(int(row.get("net") or 0) for row in rows),
         "last_open": str(opened[-1].get("at") or "") if opened else "",
@@ -5056,8 +5064,10 @@ def _patent_window_block(radar_dir: Any = None) -> str:
         return ""
     samples = int(state["samples"])
     opened = int(state["opened"])
-    share = int(round(opened * 100 / samples)) if samples else 0
-    if samples < 24:
+    knocks = int(state.get("knocks") or 0)
+    # The denominator is knocks, not rows: a cooldown row proves nothing about the door and must not dilute (or inflate) the rate.
+    share = int(round(opened * 100 / knocks)) if knocks else 0
+    if knocks < 24:
         # A day is 96 probes; anything less cannot describe a daily pattern, and saying "0%" over two attempts would be a lie by
         # precision. Round 162.
         verdict = (f'样本只有 {n(samples)} 次（一天应有约 96 次）——还不足以下「门多久开一次」的结论，'
@@ -5068,13 +5078,17 @@ def _patent_window_block(radar_dir: Any = None) -> str:
         verdict = "窗口开着的时间不少，值得继续按这个节奏探"
     hours = state.get("hours") or {}
     hour_line = ""
-    if samples >= 24 and hours:
+    if knocks >= 24 and hours:
         spans = "、".join(f'{hour} 时×{n(count)}' for hour, count in sorted(hours.items())[:8])
         hour_line = f'<p class="small muted">按小时分布（取样覆盖到的时段）：{esc(spans)}。样本多了才谈得上「门几点开」。</p>'
     return ('<h2 id="patent-window">窗口探测：这扇门多久开一次</h2>'
-            f'<p class="small">最近 {n(samples)} 次探测（每 15 分钟一次）：'
+            f'<p class="small">最近 {n(samples)} 条探测记录（每 15 分钟一次），其中 <b>{n(knocks)} 次真的发了请求</b>：'
             f'<b>{n(opened)} 次门是开的（{share}%）</b>，共花 {n(int(state["requests"]))} 次请求，'
             f'带回 {n(int(state["net"]))} 条新的申请人记录。{verdict}</p>'
+            + (f'<p class="small muted">另有 {n(int(state.get("cooldown") or 0))} 条记录<b>一次请求都没发</b>——'
+               f'源方被挡后的冷却期还没过（最早可再试 {esc(str(state.get("eligible") or "")[:16].replace("T", " "))}）。'
+               '这些记录不再算进「门开 0 次」：没敲门不等于门关着。</p>'
+               if state.get("cooldown") else "")
             + hour_line +
             (f'<p class="small muted">其中 {n(int(state.get("seize") or 0))} 次是「上一次门开着」后的加量探测'
              f'（带回 {n(int(state.get("seize_net") or 0))} 条）；其余是廉价探测——门关着时一次只花一两秒。</p>'

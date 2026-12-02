@@ -34,6 +34,7 @@ TOTAL_ROWS=0
 TOTAL_NET=0
 SLICES=0
 STOPPED=0
+COOLDOWN=""
 
 slice() {
   # $1 = companies, $2 = pages, $3 = max requests for this slice
@@ -50,6 +51,13 @@ slice() {
   TOTAL_NET=$((TOTAL_NET + ${N:-0}))
   if grep -q 'stopping after' "$WORK/slice.log" 2>/dev/null; then
     STOPPED=1
+  fi
+  # Round 187: measured on the box - 75 probes, 85 requests in total, and the last three sent **zero**. The tool was skipping every company
+  # with 「skipped N companies in cooldown (soonest eligible 2026-12-02T19:05+00:00)」, so the ledger recorded "a probe" for nights when we
+  # never knocked, and the page's 「门开 0 次」 counted those as evidence. A row that proves nothing must not look like a row that proves
+  # something.
+  if [ "${R:-0}" -eq 0 ] && grep -q 'in cooldown' "$WORK/slice.log" 2>/dev/null; then
+    COOLDOWN=$(grep -oE 'soonest eligible [0-9T:+-]+' "$WORK/slice.log" | head -1 | sed 's/soonest eligible //')
   fi
   return "${STATUS:-0}"
 }
@@ -70,8 +78,13 @@ else
   SLICES=1
 fi
 
-printf '{"at":"%s","status":%s,"mode":"%s","slices":%s,"requests":%s,"blocked":%s,"rows":%s,"net":%s,"stopped":%s}\n' \
-  "$(date -Is)" "${STATUS:-0}" "$MODE" "$SLICES" "$TOTAL_REQ" "$TOTAL_BLOCKED" "$TOTAL_ROWS" "$TOTAL_NET" "$STOPPED" >> "$OUT"
+# A run that sent nothing because everyone is cooling down is not a probe: it is a schedule. It gets its own mode and the eligible time, so the
+# page can say 「这一次没有敲门」 instead of counting it among the attempts.
+if [ "$TOTAL_REQ" -eq 0 ] && [ -n "$COOLDOWN" ]; then
+  MODE=cooldown
+fi
+printf '{"at":"%s","status":%s,"mode":"%s","slices":%s,"requests":%s,"blocked":%s,"rows":%s,"net":%s,"stopped":%s,"eligible":"%s"}\n' \
+  "$(date -Is)" "${STATUS:-0}" "$MODE" "$SLICES" "$TOTAL_REQ" "$TOTAL_BLOCKED" "$TOTAL_ROWS" "$TOTAL_NET" "$STOPPED" "$COOLDOWN" >> "$OUT"
 
 if [ "$(wc -l < "$OUT")" -gt 4000 ]; then
   tail -4000 "$OUT" > "$OUT.tmp" && mv "$OUT.tmp" "$OUT"
