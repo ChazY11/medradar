@@ -17,6 +17,8 @@ from __future__ import annotations
 
 from typing import Any, Mapping
 
+from . import quiet
+
 #: How much of each lane exists at all, so a zero can be read as "not covered" rather than "does not exist".
 _LANE_LIMITS = {
     "devices": ("公司名与品牌名", "UDI 注册表"),
@@ -46,13 +48,42 @@ def search(store: Any, query: str, *, sample: int = 5) -> dict[str, Any]:
 
     # --- devices: company names, with how many devices each holds -----------------------------------------------
     try:
+        # Round 184: this lane searched **company names only**, so `/answer?q=K213506` reported four empty lanes while `/device?query=K213506`
+        # answered fine - the same "found on one page, not found on another" defect the jump fixes were about. An identifier is looked up in
+        # the register before the name search, and the lane says which of the two answered.
+        identifier = str(text).strip().upper()
+        id_rows: list[dict[str, str]] = []
+        if identifier:
+            try:
+                # `COLLATE NOCASE`, not `UPPER(column)`: wrapping the column in a function disables `idx_udi_model_nocase` and turns this into a
+                # full scan of 5,258,159 rows - measured 2.77 s for one lookup, which is what made `/answer` take 10 s cold. With the collation
+                # the same predicate uses the index.
+                for di, brand, company in store.conn.execute(
+                        "SELECT di, brand_name, company_name FROM udi_device WHERE version_or_model = ? COLLATE NOCASE "
+                        "OR di = ? OR labeler_duns = ? LIMIT ?", (identifier, identifier, identifier, sample)):
+                    id_rows.append({"title": str(brand or "（无品牌名）"),
+                                    "extra": f"{company or ''} · DI {di}"})
+            except Exception as error:  # noqa: BLE001 - identifier lookup is a bonus, not a requirement
+                quiet.note("answer_devices_id", error)
+            if not id_rows:
+                try:
+                    for (number,) in store.conn.execute(
+                            "SELECT DISTINCT submission_number FROM udi_premarket WHERE UPPER(submission_number) = ? LIMIT ?",
+                            (identifier, sample)):
+                        id_rows.append({"title": str(number), "extra": "批文号 · 见器械档案"})
+                except Exception as error:  # noqa: BLE001
+                    quiet.note("answer_devices_knum", error)
         total = store.conn.execute(
             "SELECT COUNT(*) FROM udi_company WHERE company_name LIKE ?", (pattern,)).fetchone()[0]
         rows = [{"title": str(name), "extra": f"{int(count or 0):,} 件器械"}
                 for name, count in store.conn.execute(
                     "SELECT company_name, device_count FROM udi_company"
                     " WHERE company_name LIKE ? ORDER BY device_count DESC LIMIT ?", (pattern, sample))]
-        lane("devices", int(total), rows, href=f"/device?query={text}")
+        if id_rows:
+            lane("devices", int(total) + len(id_rows), id_rows + rows,
+                 href=f"/device?query={text}", note="按编号命中的排在前面（型号 / DI / DUNS / 批文号），其后是公司名匹配")
+        else:
+            lane("devices", int(total), rows, href=f"/device?query={text}")
     except Exception as error:  # noqa: BLE001 - one lane failing must not empty the page
         lane("devices", None, [], note=f"这条线读不出来：{type(error).__name__}")
 

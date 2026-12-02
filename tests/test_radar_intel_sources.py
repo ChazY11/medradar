@@ -15609,6 +15609,33 @@ def test_a_topic_word_is_not_answered_with_one_company():
     assert 'f"/answer?q={quote(text)}"' in pages
 
 
+def test_the_four_lane_page_opens_with_a_conclusion_and_finds_identifiers():
+    """Round 184. `/answer` was reached by topic words after round 183 and opened with 「4 / 4 条线给出了数字」 - a statement about the page, not
+    about the query. And its devices lane searched company names only, so a K number reported four empty lanes while `/device?query=K213506`
+    answered fine."""
+    from pathlib import Path as _P
+
+    root = _P(__file__).resolve().parents[1]
+    pages = (root / "medradar" / "radar" / "pages.py").read_text(encoding="utf-8").replace("\r\n", "\n")
+    answer = (root / "medradar" / "radar" / "answer.py").read_text(encoding="utf-8").replace("\r\n", "\n")
+
+    # The verdict exists, names each lane with its unit, and states the biggest one.
+    assert "def _answer_verdict(" in pages
+    assert "在四条线上共" in pages and "最大的一条是" in pages
+    assert "{verdict_html}" in pages
+    # Lane names come from `key` - the first version read "name"/"lane"/"label" and printed bare numbers.
+    assert 'lane.get("key")' in pages
+    # A topic word is called a topic word; an identifier is not called a company.
+    assert "更像<b>领域词</b>" in pages
+    assert "命中的是<b>批文或器械</b>" in pages
+    assert "处编号命中" in pages
+    # The devices lane looks up identifiers in the register before falling back to names.
+    # The predicate must stay index-usable: UPPER(column) defeats idx_udi_model_nocase and cost 2.77 s per lookup.
+    assert "version_or_model = ? COLLATE NOCASE" in answer
+    assert "UPPER(version_or_model)" not in answer and "udi_premarket WHERE UPPER(submission_number) =" in answer
+    assert "按编号命中的排在前面" in answer
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 

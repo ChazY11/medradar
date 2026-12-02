@@ -1345,6 +1345,62 @@ def _history_block(history: Mapping[str, Any] | None) -> str:
             + _source_line("data/radar/ops_history.jsonl"))
 
 
+def _answer_verdict(result: Mapping[str, Any], summary: Mapping[str, Any]) -> str:
+    """One sentence over the four lanes, plus what the query turned out to look like.
+
+    Round 184. `/answer` was reached by topic words after round 183 (`medical` → here instead of a company page) and it opened with 「4 / 4 条线
+    给出了数字」 - which is a statement about the page, not about the query. A reader still had to read four cards to learn what happened.
+
+    The sentence states the largest lane with its unit, the total across lanes, and what class of thing the query behaved like - because that
+    decides what to do next. Every claim carries the number it came from.
+    """
+    query = str(result.get("query") or "")
+    lanes = list(result.get("lanes") or [])
+    answered = [lane for lane in lanes if lane.get("total") not in (None, "") and int(lane["total"] or 0) > 0]
+    total = sum(int(lane.get("total") or 0) for lane in answered)
+    units = {"devices": "家公司/品牌", "trials": "条试验", "papers": "篇论文", "patents": "条专利"}
+
+    def lane_key(lane: Mapping[str, Any]) -> str:
+        # The cards title themselves with `lane["key"]`; the first version looked for "name"/"lane"/"label" and printed 「2,235 条、203 条」
+        # with no names at all.
+        return str(lane.get("key") or "")
+
+    def lane_label(lane: Mapping[str, Any]) -> str:
+        return str(lane.get("label") or lane.get("key") or "")
+    if not answered:
+        return (f'<p class="verdict">四条线都没有命中「{esc(query)}」。'
+                '这不等于库里没有——每条线只查它自己那一列（公司名、试验标题、论文标题、专利申请人），'
+                '写法不同就会漏。下面的卡片写着每条线各自查了什么。</p>')
+    # An identifier answers in a different unit than a name: 「K213506」 matched a submission, not a company. Saying 「1 家公司/品牌」 about a
+    # clearance number is the kind of small lie that makes a page feel wrong without anyone being able to say why.
+    import re as _re
+
+    looks_like_id = bool(_re.fullmatch(r"(K|DEN|PMA)?\d{5,}", str(query).strip().upper() or ""))
+    if looks_like_id:
+        units = {"devices": "处编号命中", "trials": "条试验", "papers": "篇论文", "patents": "条专利"}
+    biggest = max(answered, key=lambda lane: int(lane.get("total") or 0))
+    parts = "、".join(f'{esc(lane_label(lane))} {n(int(lane.get("total") or 0))} {units.get(lane_key(lane), "条")}'
+                      for lane in answered)
+    # What the query looks like, decided by the size of the device lane: it searches company and brand names.
+    device_lane = next((lane for lane in lanes if lane_key(lane) == "devices"), None)
+    device_total = int((device_lane or {}).get("total") or 0)
+    shape = ""
+    if device_total > FAMILY_LIMIT:
+        shape = (f' 其中 {n(device_total)} 家公司的名字里含这个词，所以它更像<b>领域词</b>——'
+                 '想要按方向看，去 <a href="/areas">技术领域</a>；这里给的是逐条命中。')
+    elif looks_like_id:
+        shape = ' 这是一个编号，命中的是<b>批文或器械</b>，不是公司名——下面那张卡片里点进去就是器械档案。'
+    elif 0 < device_total <= 1:
+        shape = ' 只有一家公司/品牌的名字能对上，更像一个具体产品。'
+    return (f'<p class="verdict">「{esc(query)}」在四条线上共 {n(total)} 处命中：{parts}。'
+            f'最大的一条是 {esc(lane_label(biggest))}（{n(int(biggest.get("total") or 0))} '
+            f'{units.get(lane_key(biggest), "条")}）。{shape}</p>')
+
+
+def name_of(lane: Mapping[str, Any]) -> str:
+    return str(lane.get("label") or lane.get("name") or lane.get("lane") or "")
+
+
 def answer_page(result: Mapping[str, Any]) -> str:
     """One query, four lanes, on one page - with each lane's coverage stated next to its count.
 
@@ -1360,6 +1416,7 @@ def answer_page(result: Mapping[str, Any]) -> str:
                       body='<h1>检索</h1><p class="gap">没有输入查询词。</p>'
                            '<p><a href="/">回到首页</a></p>', active="")
     summary = totals(result)
+    verdict_html = _answer_verdict(result, summary)
     cards = []
     for lane in result.get("lanes") or []:
         total = lane.get("total")
@@ -1382,6 +1439,7 @@ def answer_page(result: Mapping[str, Any]) -> str:
             f'<p class="small muted">查的是{lane["searched"]}（来源：{lane["source"]}）</p>'
             f'{listing}{note}{more}</div>')
     body = (f'<h1>「{esc(query)}」在四条线上</h1>'
+            f'{verdict_html}'
             f'<p class="small muted">四条线各自独立回答，不合并、不排序、不相加：'
             f'{n(summary["answered"])} / {n(summary["lanes"])} 条线给出了数字。'
             '一条线为 0 不代表「没有」，先看那张卡片下面写的来源与覆盖。</p>'
