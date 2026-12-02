@@ -15733,6 +15733,9 @@ def test_the_trial_list_collapses_the_same_study_to_one_row():
     # The number of collapsed rows is measured and stated - a shorter list must not look like a smaller register.
     assert "dupes_collapsed" in pages
     assert "下表已按试验号去重" in pages
+    # Round 189, second half: `population match` went red the moment the page collapsed duplicates and the file did not - the export
+    # dedupes by the same key, or the two artifacts describe different populations under one label.
+    assert "seen_ids: set[str] = set()" in pages
     assert "那是同一个试验，不是漏了" in pages
 
 

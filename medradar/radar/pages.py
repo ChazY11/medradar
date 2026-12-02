@@ -8727,6 +8727,20 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
                     rows = [row for row in rows
                             if str(row.get("status") or "") in ("RECRUITING", "ACTIVE_NOT_RECRUITING")
                             and scope in _buckets_for(str(row.get("interventions") or ""))]
+                # Round 189: the page now collapses a study to one row, so the file has to do the same - `population match` went red the
+                # moment they disagreed, which is exactly what it is for (「同一个标签下两个人群」). Dedupe by study id here too, and keep
+                # the first occurrence rather than inventing a merge.
+                if rows:
+                    seen_ids: set[str] = set()
+                    kept = []
+                    for row in rows:
+                        key = str(row.get("nct_id") or "")
+                        if key and key in seen_ids:
+                            continue
+                        if key:
+                            seen_ids.add(key)
+                        kept.append(row)
+                    rows = kept
                 names = store.conn.execute(
                     "SELECT COUNT(DISTINCT query_key) FROM trial").fetchone()[0] or 0
                 body_text = export_mod.trials_any(rows, format, searched_names=int(names), total=len(rows),
