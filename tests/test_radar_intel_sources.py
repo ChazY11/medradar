@@ -15816,6 +15816,28 @@ def test_a_chinese_category_word_is_translated_and_the_tables_size_is_stated():
     assert "_cats_size" in pages
 
 
+def test_a_harvest_cap_is_never_presented_as_a_company_total():
+    """Round 194. Measured: nine different sponsor keys each held **exactly 200** rows, and `/compare?q=Medtronic,Stryker` printed 「在研试验
+    200 / 200」 for two companies whose real volume differs by an order of magnitude. The registry's own `totalCount` was already received by
+    `import_trials` and thrown away."""
+    from pathlib import Path as _P
+
+    root = _P(__file__).resolve().parents[1]
+    trials = (root / "medradar" / "radar" / "trials.py").read_text(encoding="utf-8").replace("\r\n", "\n")
+    pages = (root / "medradar" / "radar" / "pages.py").read_text(encoding="utf-8").replace("\r\n", "\n")
+
+    # The registry's total is stored next to the rows we walked.
+    assert "CREATE TABLE IF NOT EXISTS trial_query_total" in trials
+    assert "INSERT OR REPLACE INTO trial_query_total" in trials
+    assert "def reported_total(" in trials
+    # And surfaced with a capped flag.
+    assert '"capped": capped' in trials
+    assert 'out["trial_capped"] = bool(trials.get("capped"))' in pages
+    # The comparison page says the row is a cap and that it is not 「在研」-only.
+    assert "「在研试验」这一行是抓取上限，不是总数" in pages
+    assert "不分状态" in pages
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 

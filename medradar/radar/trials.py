@@ -25,6 +25,8 @@ are subsidiaries ("Medtronic - MITG"), so fuzzy matching would have produced con
 
 from __future__ import annotations
 
+from datetime import datetime, timezone
+
 from dataclasses import dataclass, field
 from typing import Any, Callable, Iterable, Sequence
 
@@ -79,6 +81,33 @@ def _query_key(name: str) -> str:
     from .patents import normalise_assignee
 
     return normalise_assignee(name)
+
+
+def ensure_totals_table(reference) -> None:
+    """The registry's own `totalCount` per query key, kept apart from the rows we managed to walk.
+
+    Round 194. Measured: nine different sponsor keys each hold **exactly 200** rows, and `/compare` printed 「在研试验 200 / 200」 for two
+    companies whose real figures differ by an order of magnitude. `import_trials` already receives `totalCount` (the registry reported 1,677 for
+    Medtronic) but only kept it in the run's in-memory stats, so the page had no way to know that 200 was a cap rather than a total.
+    """
+    reference.conn.execute(
+        "CREATE TABLE IF NOT EXISTS trial_query_total ("
+        "query_key TEXT PRIMARY KEY, reported INTEGER, fetched INTEGER, at TEXT)")
+    reference.conn.commit()
+
+
+def reported_total(reference, name: str) -> dict[str, Any] | None:
+    """What the registry said it had for this query, and how many rows we stored. None when never recorded."""
+    try:
+        ensure_totals_table(reference)
+        row = reference.conn.execute(
+            "SELECT reported, fetched, at FROM trial_query_total WHERE query_key = ?",
+            (_query_key(name),)).fetchone()
+    except Exception:  # noqa: BLE001 - older databases have no table
+        return None
+    if not row:
+        return None
+    return {"reported": int(row[0] or 0), "fetched": int(row[1] or 0), "at": str(row[2] or "")}
 
 
 def ensure_tables(reference) -> None:
@@ -205,6 +234,19 @@ def import_trials(reference, sponsors: Iterable[str], *, fetcher=None,
             if not token:
                 break
         stats.per_sponsor[name] = stats.rows_written - written_before
+        # Round 194: keep the registry's own total beside the rows we walked, so a page can say 「200 条，登记库报 1,677」 instead of
+        # presenting the cap as a count.
+        try:
+            ensure_totals_table(reference)
+            reported = int(stats.reported_per_sponsor.get(name) or 0)
+            stored = int(reference.conn.execute(
+                "SELECT COUNT(*) FROM trial WHERE query_key = ?", (key,)).fetchone()[0] or 0)
+            reference.conn.execute(
+                "INSERT OR REPLACE INTO trial_query_total (query_key, reported, fetched, at) VALUES (?,?,?,?)",
+                (key, reported, stored, datetime.now(timezone.utc).isoformat(timespec="seconds")))
+            reference.conn.commit()
+        except Exception as error:  # noqa: BLE001 - a missing total must not lose the rows
+            stats.errors[name] = f"total: {type(error).__name__}: {error}"
         if progress:
             progress(stats)
     reference.conn.commit()
@@ -228,7 +270,10 @@ def trials_for_sponsor(reference, name: str, *, limit: int = 5) -> dict[str, Any
             "FROM trial WHERE query_key = ? "
             "ORDER BY COALESCE(start_date, '') DESC LIMIT ?", (key, limit))
     ]
-    return {"sponsor": name, "trials": int(total), "recent": recent,
+    total_info = reported_total(reference, name) or {}
+    capped = bool(total_info) and int(total_info.get("reported") or 0) > int(total_info.get("fetched") or 0)
+    return {"sponsor": name, "reported": total_info.get("reported"),
+            "capped": capped, "total_recorded": bool(total_info), "trials": int(total), "recent": recent,
             "method": "sponsor_query"}
 
 

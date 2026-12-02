@@ -6390,6 +6390,9 @@ def _company_data(store: Any, query: str, *, snapshot: Mapping[str, Any]) -> dic
             trials = trials_for_sponsor(store, candidate, limit=8)
             trial_method = "group"
     out["trials"] = int(trials.get("trials") or 0)
+    # Round 194: carry the registry's own total so no page can present the harvest cap as a count.
+    out["trial_reported"] = trials.get("reported")
+    out["trial_capped"] = bool(trials.get("capped"))
     out["trial_recent"] = trials.get("recent") or []
     out["trial_method"] = trial_method
     out["trial_sponsor"] = trials.get("organization") or trials.get("sponsor") or name
@@ -6862,6 +6865,19 @@ def compare_page(*, companies: Sequence[Mapping[str, Any]],
 <h2>各自的品牌</h2>
 {''.join(brands)}
 """
+    # Round 194: `trial` holds at most ~200 rows per search key, so a column can show the same number for two companies whose real volume
+    # differs by an order of magnitude. Where the registry's own total was recorded, say it; where it was not, say nothing rather than imply
+    # the number is complete.
+    capped_rows = [item for item in found if item.get("trial_capped")]
+    if capped_rows:
+        bits = "；".join(
+            f'{esc(str(item.get("company_name") or "")[:40])} 存了 {n(int(item.get("trials") or 0))} 条，'
+            f'登记库自报 {n(int(item.get("trial_reported") or 0))} 条'
+            for item in capped_rows)
+        body += ('<div class="gap"><b>「在研试验」这一行是抓取上限，不是总数。</b>'
+                 f'{esc(bits)}。抓取按公司名分页，每家最多存到上限为止；'
+                 '要完整数字得按那份名单逐家重抓，这页不假装有。'
+                 '另外这一行<b>不分状态</b>：已完成的也算在内，所以它不是「在研」的数量。</div>')
     return layout(title="公司对比 · MedRadar", body=body, active="company")
 
 
