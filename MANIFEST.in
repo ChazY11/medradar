@@ -19,7 +19,6 @@ recursive-include medradar/product/snapshot *
 include scripts/product_collect.py
 include scripts/product_curate_aliases.py
 include scripts/product_acceptance.mjs
-recursive-include web/dist *
 recursive-include tests *.py
 recursive-include tests/fixtures *
 recursive-include scripts *.py

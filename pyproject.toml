@@ -43,9 +43,8 @@ include = ["medradar*"]
 [tool.setuptools.data-files]
 "share/medradar/config" = ["config/*.json", "config/*.csv"]
 "share/medradar/docs" = ["docs/metrics.json"]
-# PRODUCT-001: the reviewed identity registry ships with the package, and the built
-# workbench plus the snapshot are installed so `medradar web` works from a wheel.
-"share/medradar/web" = ["web/dist/index.html", "web/dist/favicon.svg", "web/dist/index-*.js", "web/dist/index-*.css"]
+# PRODUCT-001: the reviewed identity registry ships with the package, and the snapshot is installed so `medradar web` works from a wheel.
+# Round 199: `share/medradar/web` is gone with the retired React workbench - the server-rendered site needs no build artefact.
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
