@@ -1345,6 +1345,42 @@ def _history_block(history: Mapping[str, Any] | None) -> str:
             + _source_line("data/radar/ops_history.jsonl"))
 
 
+def _degraded_paper_block(paper_id: str) -> str:
+    """When the only text we hold is a cache entry, say which level it is before showing it.
+
+    Round 185, clause (2). `/preprints` stated the split in aggregate (「333 条已降级为摘要… 118 条是 PMC 节选」) but a reader arriving at one
+    paper could not tell whether they were reading a full text, an author abstract or a first-paragraph excerpt - the page said nothing at all.
+    The cache entry carries `level` and `source` for exactly this, and every one of the 333 records has it.
+
+    Returns "" when there is no cache entry, so a paper with a real record renders as before.
+    """
+    try:
+        from .paper_abstract import default_radar_dir, load
+
+        cache = load(default_radar_dir())
+    except Exception:  # noqa: BLE001 - no cache, nothing to say
+        return ""
+    entry = cache.get(str(paper_id)) or {}
+    if not entry:
+        return ""
+    level = str(entry.get("level") or "层级未标注")
+    source = str(entry.get("source") or "")
+    chars = int(entry.get("chars") or 0)
+    fetched = str(entry.get("fetched_at") or "")[:10]
+    body = str(entry.get("abstract") or "").strip()
+    text_html = (f'<div class="card"><p class="small muted">下面的文字是缓存里的原文，未经改写，共 {n(chars)} 字。</p>'
+                 f'<p>{esc(body[:4000])}</p></div>') if body else \
+        '<p class="small muted">缓存里这条没有可用正文——那是抓取失败，不是「源方没有」。</p>'
+    return (
+        f'<div class="card" style="border-left:4px solid var(--accent)">'
+        f'<p><b>你读到的是：{esc(level)}</b></p>'
+        f'<p class="small muted">来源 {esc(source)} · {n(chars)} 字 · 取自 {esc(fetched)}。'
+        '这不是全文：没有方法、结果数字与图表，引用前请核对原文。'
+        '完整口径（哪些是作者摘要、哪些是 PMC 正文节选、哪些源方本来就没有）写在 '
+        '<a href="/preprints">只有元数据的论文</a>。</p></div>'
+        f'{text_html}')
+
+
 def _answer_verdict(result: Mapping[str, Any], summary: Mapping[str, Any]) -> str:
     """One sentence over the four lanes, plus what the query turned out to look like.
 
@@ -6852,7 +6888,13 @@ def paper_page(*, record: Mapping[str, Any] | None, terms: Sequence[Mapping[str,
         # false whenever the title did match - the page only looked at identifiers. Titles are now
         # searched, and the matches are offered as candidates rather than as an identity: a title can
         # repeat across papers, and a paraphrased one will not match at all.
-        if title_matches:
+        # Round 185, clause (2): an identifier that exists **only** as a cache entry (biorxiv_10.…, PMC…) is not "not in the index" - we hold its
+        # abstract or excerpt, and the page must say which level that is before showing it. This branch sits above the not-found wording.
+        degraded = _degraded_paper_block(paper_id)
+        if degraded:
+            found = (f'<p class="small muted">这个编号在索引里没有全文条目，但我们为它存了降级文本——'
+                     f'下面的层级说明它是什么、不是什么。</p>{degraded}')
+        elif title_matches:
             rows = "".join(
                 f'<tr><td><a href="/paper?id={esc(str(item.get("paper_id")))}">'
                 f'{esc(str(item.get("title")))}</a></td>'
@@ -6915,6 +6957,8 @@ def paper_page(*, record: Mapping[str, Any] | None, terms: Sequence[Mapping[str,
 
     body = f"""
 {_crumbs([("首页", "/"), ("论文索引", "/preprints"), (paper_id, "")])}
+{_degraded_paper_block(paper_id) if not record else '<p class="small muted">你读到的是：<b>索引里的全文条目</b>'
+                                             '（不是摘要级降级）。带 <code>abstract_level</code> 的才是降级记录。</p>'}
 <p class="small muted"><a href="/">← 重新查询</a></p>
 <h1>{esc(record.get("title") or paper_id)}</h1>
 <p class="small muted">导出：<a href="/download?kind=paper&format=md&q={esc(paper_id)}">Markdown</a>

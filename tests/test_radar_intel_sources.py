@@ -15636,6 +15636,26 @@ def test_the_four_lane_page_opens_with_a_conclusion_and_finds_identifiers():
     assert "按编号命中的排在前面" in answer
 
 
+def test_a_single_paper_states_which_level_of_text_it_is():
+    """Round 185, clause (2). `/preprints` stated the split in aggregate; a reader arriving at one paper could not tell whether they were
+    reading a full text, an author abstract or a first-paragraph PMC excerpt - the page said nothing at all. All 333 cache entries carry
+    `level` and `source`; nothing was using them per paper."""
+    from pathlib import Path as _P
+
+    pages = (_P(__file__).resolve().parents[1] / "medradar" / "radar" / "pages.py").read_text(encoding="utf-8").replace("\r\n", "\n")
+
+    assert "def _degraded_paper_block(" in pages
+    # The level comes from the cache entry, not from a guess.
+    assert 'entry.get("level")' in pages and 'entry.get("source")' in pages
+    # What the level is NOT is stated with it.
+    assert "这不是全文：没有方法、结果数字与图表" in pages
+    # A paper held only as a cache entry is not "not in the index" - that branch is above the not-found wording.
+    assert "这个编号在索引里没有全文条目，但我们为它存了降级文本" in pages
+    assert pages.index("degraded = _degraded_paper_block(paper_id)") < pages.index("elif title_matches:")
+    # And a real full-text record says so, so silence is never mistaken for "unknown".
+    assert "索引里的全文条目" in pages
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 
