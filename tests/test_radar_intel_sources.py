@@ -15392,6 +15392,31 @@ def test_a_zero_on_the_device_page_says_which_zero_it_is():
     assert "{zero_notes_html}" in source
 
 
+def test_the_device_page_opens_with_a_conclusion_and_a_denominator():
+    """Round 174. The page carried six numbers and no conclusion; a reader had to know the corpus to know whether 「87 条失效」 was a lot. A
+    number without a denominator is not information."""
+    from pathlib import Path as _P
+
+    source = (_P(__file__).resolve().parents[1] / "medradar" / "radar" / "pages.py").read_text(encoding="utf-8").replace("\r\n", "\n")
+
+    assert "def _device_verdict(" in source
+    # With a company total it states a share, and refuses to call the share a danger level: the missing denominator is sold devices.
+    assert "占它所属公司" in source and "条记录里的" in source
+    assert "「占多少」不等于「多危险」" in source
+    assert "同一公司卖出的器械数量没有分母" in source
+    # Without a total it gives the absolute number and says why there is no percentage.
+    assert "没有分母的百分比是假的" in source
+    # An unreadable index is not an absence, and an empty match is not safety.
+    assert "「读不到」不等于「没有」" in source
+    assert "不能说这台器械没有不良事件" in source
+    # A model match is weaker than a device identity, and the sentence says which one it used.
+    assert '{"model_exact": "型号精确匹配", "brand_exact": "品牌族匹配"}' in source
+    # It is rendered above the card grid, so the reader meets the conclusion before the numbers.
+    verdict_at = source.index("{_device_verdict(head, failures, store)}")
+    cards_at = source.index('{summary_cards}', verdict_at)
+    assert verdict_at < cards_at
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 

@@ -2357,6 +2357,52 @@ def _field_topics_line(timeline: Any, store: Any = None) -> str:
             + trend)
 
 
+def _device_verdict(head: Any, failures: Any, store: Any) -> str:
+    """One sentence at the top of a device page, with the baseline it is compared against.
+
+    Round 174. The page carried six numbers and no conclusion; a reader had to know the corpus to know whether 「87 条失效」 was a lot. A
+    number without a denominator is not information. This compares the device's own count with its company's total and states the event mix,
+    and when there is nothing to compare it says that instead of implying safety.
+
+    Every branch names its own limit: a model/brand match is weaker than a device identity, and an empty index is not an absence of events.
+    """
+    events = getattr(failures, "events", None)
+    method = str(getattr(failures, "method", "") or "")
+    company = str(getattr(head, "company_name", "") or "").strip()
+    strength = {"model_exact": "型号精确匹配", "brand_exact": "品牌族匹配"}.get(method, "匹配方式未标注")
+    if events is None:
+        return ('<p class="verdict">这台器械的失效索引读不出来——<b>「读不到」不等于「没有」</b>，'
+                '先别把这页当成安全结论。</p>')
+    if not events:
+        return ('<p class="verdict">按<b>型号与品牌都没有匹配到失效记录</b>。这只能说索引里没有可匹配的记录，'
+                '不能说这台器械没有不良事件——MAUDE 是按产品码与型号/品牌归档的，写作方式不同就会漏。</p>')
+    total = 0
+    mix = ""
+    try:
+        row = store.conn.execute(
+            "SELECT events, by_event FROM maude_code_scope WHERE UPPER(company_key) = UPPER(?) LIMIT 1",
+            (company,)).fetchone() if store is not None else None
+        if row:
+            total = int(row[0] or 0)
+            import json as _json
+
+            by_event = _json.loads(row[1]) if row[1] else {}
+            parts = [(name, int(count)) for name, count in by_event.items()
+                     if name in ("Death", "Injury", "Malfunction") and int(count or 0) > 0]
+            if parts:
+                parts.sort(key=lambda item: -item[1])
+                mix = "本公司这些记录里 " + " · ".join(f"{name} {count:,}" for name, count in parts) + "；"
+    except Exception:  # noqa: BLE001 - the sentence renders without the comparison
+        total = 0
+    if total:
+        share = events * 100.0 / total
+        return (f'<p class="verdict">这台器械有 <b>{events:,} 条</b>失效记录（{strength}），'
+                f'占它所属公司 {total:,} 条记录里的 <b>{share:.2f}%</b>。{mix}'
+                '「占多少」不等于「多危险」：同一公司卖出的器械数量没有分母，这里只给比例，不下判断。</p>')
+    return (f'<p class="verdict">这台器械有 <b>{events:,} 条</b>失效记录（{strength}）。'
+            '本公司在失效索引里没有可比的合计，所以这里只给绝对数，不给比例——没有分母的百分比是假的。</p>')
+
+
 def _code_peers_block(peers: Mapping[str, Sequence[Mapping[str, Any]]], head: Any,
                       gap: str = "") -> str:
     """Who else registers under this device's product codes, and how big they are.
@@ -2687,6 +2733,7 @@ def device_dossier(timeline: Any, *, query: str, store: Any = None,
 <!-- The device's own record first. Before this, 批文/规格/失效 sat at line 20 of the rendered text, below the
      field's word-frequency chips and a competitor leaderboard - a reader arriving with a K number had to scroll
      past two sections about other things to learn whether this device is cleared. -->
+{_device_verdict(head, failures, store)}
 <div class="grid" style="margin-top:12px">{summary_cards}</div>
 {zero_notes_html}
 {_field_topics_line(timeline, store)}
