@@ -97,6 +97,72 @@ SPECIALTY_ALIASES: tuple[tuple[str, str], ...] = (
 )
 
 
+#: Chinese **category** words -> the English keyword the register and the literature actually use.
+#:
+#: Round 193. The company table above handles names; a reader typing 「起搏器」 is asking about a kind of device, and no lane can match Chinese
+#: text against an English corpus - measured, `/device?query=起搏器` finds nothing and says "the register is in English", which is true and
+#: useless. Translating the word and searching the English term works: measured on the four-lane page, pacemaker 14 hits, stent 298,
+#: ventilator 104, surgical robot 113, dental implant 89.
+#:
+#: This is a **hand-written table of 26 entries**, not a lexicon. It covers the words I could verify; anything outside it still gets the honest
+#: "the register is in English" page, and the page that uses this table says how many entries it has, so nobody mistakes coverage for
+#: completeness.
+CATEGORY_ALIASES: tuple[tuple[str, str], ...] = (
+    ("起搏器", "pacemaker"),
+    ("除颤器", "defibrillator"),
+    ("心脏支架", "stent"),
+    ("支架", "stent"),
+    ("心脏瓣膜", "heart valve"),
+    ("导管", "catheter"),
+    ("球囊", "balloon"),
+    ("人工关节", "joint replacement"),
+    ("脊柱融合", "spinal fusion"),
+    ("骨科植入物", "orthopedic implant"),
+    ("螺钉", "bone screw"),
+    ("牙科种植", "dental implant"),
+    ("种植体", "implant"),
+    ("血糖监测", "glucose monitoring"),
+    ("胰岛素泵", "insulin pump"),
+    ("输液泵", "infusion pump"),
+    ("呼吸机", "ventilator"),
+    ("麻醉机", "anesthesia machine"),
+    ("透析", "dialysis"),
+    ("内窥镜", "endoscope"),
+    ("腹腔镜", "laparoscope"),
+    ("手术机器人", "surgical robot"),
+    ("缝合线", "suture"),
+    ("助听器", "hearing aid"),
+    ("隐形眼镜", "contact lens"),
+    ("血压计", "blood pressure monitor"),
+)
+
+
+def lookup_category(text: str) -> list[dict[str, str]]:
+    """Category words whose Chinese form appears in the query, longest first.
+
+    Same rule as `lookup`: a longer match wins, so 「心脏支架」 is not answered as 「支架」. Returns at most three.
+    """
+    from . import quiet
+
+    try:
+        wanted = " ".join(str(text or "").split())
+    except Exception as error:  # noqa: BLE001 - an unreadable query is no match
+        quiet.note("lookup_category@aliases", error)
+        return []
+    if not wanted:
+        return []
+    hits: list[dict[str, str]] = []
+    seen: set[str] = set()
+    for chinese, english in sorted(CATEGORY_ALIASES, key=lambda pair: -len(pair[0])):
+        if chinese in wanted and english not in seen:
+            # 「心脏支架」 contains 「支架」, so both rows match one query - measured, the first version returned `['stent', 'stent']`.
+            seen.add(english)
+            hits.append({"chinese": chinese, "english": english})
+            if len(hits) >= 3:
+                break
+    return hits
+
+
 def lookup_specialty(text: str) -> list[dict[str, str]]:
     """Specialties whose Chinese name appears in the query, longest match first."""
     query = str(text or "")

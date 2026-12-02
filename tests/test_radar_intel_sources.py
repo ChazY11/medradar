@@ -15794,6 +15794,28 @@ def test_a_chinese_company_name_is_translated_by_the_search_box_not_by_the_reade
     assert "中文名对照只是方便输入，不是注册表内容" in pages
 
 
+def test_a_chinese_category_word_is_translated_and_the_tables_size_is_stated():
+    """Round 193. 「起搏器」 is a kind of device, not a company; no lane can match Chinese against an English corpus, so it fell through to
+    「注册表是英文名」 - true and useless. Translating the word works: measured pacemaker 14 hits, stent 298, surgical robot 113."""
+    from medradar.radar.aliases import CATEGORY_ALIASES, lookup_category
+
+    assert len(CATEGORY_ALIASES) == 26
+    # Longest match first, and one query yields one keyword per English term.
+    assert [h["english"] for h in lookup_category("心脏支架")] == ["stent"]
+    assert [h["english"] for h in lookup_category("起搏器")] == ["pacemaker"]
+    assert lookup_category("不存在词") == []
+
+    from pathlib import Path as _P
+
+    pages = (_P(__file__).resolve().parents[1] / "medradar" / "radar" / "pages.py").read_text(encoding="utf-8").replace("\r\n", "\n")
+    # Category lookup runs in /search, after the company aliases and before the company/device routing.
+    assert "_category_lookup(text)" in pages
+    assert "/answer?q={quote(_cats[0]['english'])}&alias={quote(_cats[0]['chinese'])}" in pages
+    # The answer page states the translation and the table's size, so coverage is not mistaken for completeness.
+    assert "中文类别词" in pages and "不是词典" in pages
+    assert "_cats_size" in pages
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 

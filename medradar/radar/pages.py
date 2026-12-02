@@ -1450,7 +1450,7 @@ def name_of(lane: Mapping[str, Any]) -> str:
     return str(lane.get("label") or lane.get("name") or lane.get("lane") or "")
 
 
-def answer_page(result: Mapping[str, Any]) -> str:
+def answer_page(result: Mapping[str, Any], *, alias_from: str = "") -> str:
     """One query, four lanes, on one page - with each lane's coverage stated next to its count.
 
     Round 63. Measured against the live site: the one box answered a query by redirecting to one lane, so "what does this
@@ -1487,6 +1487,17 @@ def answer_page(result: Mapping[str, Any]) -> str:
             f'<div class="card"><h3>{esc(lane["key"])} · {head}</h3>'
             f'<p class="small muted">查的是{lane["searched"]}（来源：{lane["source"]}）</p>'
             f'{listing}{note}{more}</div>')
+    if alias_from:
+        try:
+            from .aliases import CATEGORY_ALIASES as _cats_size
+
+            _size = len(_cats_size)
+        except Exception:  # noqa: BLE001
+            _size = 0
+        verdict_html = (
+            f'<p class="small muted">你输入的是中文类别词「{esc(str(alias_from)[:30])}」，'
+            f'这里按英文 <b>{esc(query)}</b> 查四路。中文类别对照是<b>手写的 {_size} 条</b>，不是词典——'
+            '表外的词仍会落到「注册表是英文名」那一页，不会瞎猜。</p>') + verdict_html
     body = (f'<h1>「{esc(query)}」在四条线上</h1>'
             f'{verdict_html}'
             f'<p class="small muted">四条线各自独立回答，不合并、不排序、不相加：'
@@ -9589,6 +9600,21 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
                                 f"/company?q={quote(_english)}&alias={_alias}", status_code=303)
                         return RedirectResponse(
                             f"/device?query={quote(_english)}&from=search&alias={_alias}", status_code=303)
+                if not _hits:
+                    # Round 193: a Chinese **category** word (「起搏器」) is not a company name and no lane can match Chinese against an
+                    # English corpus. Translating the word and searching the English term works - measured 14–298 hits per term - so the
+                    # four-lane page gets the translation, with the table's size stated there.
+                    try:
+                        from .aliases import lookup_category as _category_lookup
+
+                        _cats = _category_lookup(text)
+                    except Exception as error:  # noqa: BLE001 - routing falls through
+                        quiet.note("search_category@4420", error)
+                        _cats = []
+                    if _cats:
+                        return RedirectResponse(
+                            f"/answer?q={quote(_cats[0]['english'])}&alias={quote(_cats[0]['chinese'])}",
+                            status_code=303)
                 if exact == "company":
                     return RedirectResponse(f"/company?q={quote(_company_base(text) or text)}", status_code=303)
                 if exact == "topic":
@@ -9620,7 +9646,8 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
         return HTMLResponse(cached(f"code:{text.upper()}", PAGE_TTL, render))
 
     @router.get("/answer", response_class=HTMLResponse)
-    def answer_view(q: str = Query("", max_length=200)) -> Any:
+    def answer_view(q: str = Query("", max_length=200),
+                    alias: str = Query("", max_length=40)) -> Any:
         """Every lane's answer on one page, instead of a redirect to whichever lane guessed first."""
         from .answer import search
 
@@ -9639,7 +9666,7 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
                         store.close()
             except Exception as error:  # noqa: BLE001 - the page says so instead of failing
                 quiet.note("answer_view", error)
-            return answer_page(result)
+            return answer_page(result, alias_from=alias)
 
         return HTMLResponse(render())
 
