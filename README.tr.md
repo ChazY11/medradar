@@ -1,5 +1,5 @@
 <p align="center">
-  <a href="https://chazy11.github.io/medradar/">
+  <a href="https://medradar.icu/">
     <img src="docs/assets/brand/banner-dark.png" alt="MedRadar — tıbbi teknoloji değişimi üzerine kamuya açık kanıt araştırması. Altı ücretsiz kamuya açık kaynaktan 375.378 olay, olay tarihi kapsamı 1966–2026, anlık görüntü 2026-10-31." width="100%">
   </a>
 </p>
@@ -13,7 +13,7 @@
 </p>
 
 <p align="center">
-  <a href="https://chazy11.github.io/medradar/"><b>Web Sitesi</b></a> &nbsp;·&nbsp;
+  <a href="https://medradar.icu/"><b>Web Sitesi</b></a> &nbsp;·&nbsp;
   <a href="#tek-resimde-platform">Platform</a> &nbsp;·&nbsp;
   <a href="#bulamadıkları-dahil-araştırma">Araştırma</a> &nbsp;·&nbsp;
   <a href="#start">Başlangıç</a> &nbsp;·&nbsp;
@@ -157,7 +157,7 @@ tarafından çalıştırılır. **limited** olarak işaretlenen satırlar çalı
 - **Limited** — adlandırılmış ve ölçülmüş bir boşlukla çalışır (örneğin %35,2 / %52,4 varlık çözümleme).
 - **Draft** — açık bir PR veya dal; gönderilmedi, sunulmadı, iddia edilmedi.
 
-Platform detayı, kaynak envanteri ve kapsam: **[Platform sayfası ↗](https://chazy11.github.io/medradar/platform/)**
+Platform detayı, kaynak envanteri ve kapsam: **[Platform sayfası ↗](https://medradar.icu/platform/)**
 · depo gezinmesi: [`docs/INDEX.md`](docs/INDEX.md).
 
 ---
@@ -238,7 +238,7 @@ sonuç aynı gün kamuya açık zaman varsayımına dayanır ve **bir zaman nokt
 Tam rapor: [`docs/refoundation/phase2/E1B_SOURCE_RECOVERY.md`](docs/refoundation/phase2/E1B_SOURCE_RECOVERY.md)
 (28 istek, kaynak başına 5 kayıt — bir popülasyon tahmini değil, bir şekil testi).
 
-Daha fazlası: **[Araştırma sayfası ↗](https://chazy11.github.io/medradar/research/)** · [`docs/RESEARCH.md`](docs/RESEARCH.md)
+Daha fazlası: **[Araştırma sayfası ↗](https://medradar.icu/research/)** · [`docs/RESEARCH.md`](docs/RESEARCH.md)
 · [`docs/CASES.md`](docs/CASES.md) · [`docs/CALIBRATION.md`](docs/CALIBRATION.md).
 
 ---
@@ -261,7 +261,7 @@ Hiçbiri bir maket değildir; hiçbiri `main` üzerinde olmayan bir özelliği g
 <p align="center"><sub><b>Sayfa:</b> <code>docs/report.html</code> (oluşturulmuş Çince rapor, on dokuz bölüm) · <b>anlık görüntü:</b> 2026-10-31 · <b>paket:</b> v0.5.0 · <b>çevrimdışı çıktı:</b> evet — bağımsız HTML · <b>main üzerinde:</b> evet · <b>not:</b> rapor bugün Çince önceliklidir; site ve bu README İngilizcedir.</sub></p>
 
 Her çıktıyı — pano, rapor, yeniden oynatma, şekiller ve veri denetimi —
-**[Keşfet sayfasında ↗](https://chazy11.github.io/medradar/explore/)** keşfedin.
+**[Keşfet sayfasında ↗](https://medradar.icu/explore/)** keşfedin.
 
 ---
 
@@ -295,7 +295,7 @@ python experiments/reverse_rd_v2/run_v2.py --db data/medradar.sqlite --holdouts 
 - **İlk çalıştırma:** [`medradar/onboarding.py`](medradar/onboarding.py) · `medradar --help`
 - **Veri sözleşmesi:** [`docs/SCHEMA.md`](docs/SCHEMA.md) · **veri envanteri:** [`docs/DATA.md`](docs/DATA.md)
 - **Yöntem sözleşmesi:** [`docs/METHODS.md`](docs/METHODS.md) · **varsayım kayıt defteri:** [`docs/ASSUMPTIONS.md`](docs/ASSUMPTIONS.md)
-- **Yeniden üretme kılavuzu:** **[Dokümantasyon sayfası ↗](https://chazy11.github.io/medradar/documentation/)** · [`docs/INDEX.md`](docs/INDEX.md)
+- **Yeniden üretme kılavuzu:** **[Dokümantasyon sayfası ↗](https://medradar.icu/documentation/)** · [`docs/INDEX.md`](docs/INDEX.md)
 
 ---
 

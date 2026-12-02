@@ -189,10 +189,11 @@ def test_organization_markdown_export(client):
     assert "accessdata.fda.gov" in body
 
 
-def test_spa_serves_index(client):
+def test_the_retired_spa_no_longer_serves_an_index(client):
+    """Round 199: the React workbench is gone (program decision). `/` belongs to the server-rendered site, and this app - built without the
+    radar router - answers 404 rather than a shell whose API calls this build never implemented."""
     response = client.get("/")
-    assert response.status_code == 200
-    assert "text/html" in response.headers["content-type"]
+    assert response.status_code == 404
 
 
 def test_unknown_api_route_is_json_404(client):

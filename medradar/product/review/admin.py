@@ -381,7 +381,6 @@ def _register_review_routes(app: FastAPI, store: ReviewStore, expected_token: st
 
 def create_admin_app(
     data_dir: Path | str | None = None,
-    web_dir: Path | str | None = None,
     review_db: Path | str | None = None,
     token: str | None = None,
 ) -> FastAPI:
@@ -393,5 +392,5 @@ def create_admin_app(
         app.state.review_token = expected_token
         _register_review_routes(app, store, expected_token)
 
-    app = create_app(data_dir=data_dir, web_dir=web_dir, setup=setup)
+    app = create_app(data_dir=data_dir, setup=setup)
     return app

@@ -580,7 +580,6 @@ def _events_payload(dataset: Dataset, applied: dict[str, str], org_keys: list[st
 
 def create_app(
     data_dir: Path | str | None = None,
-    web_dir: Path | str | None = None,
     setup=None,
     pipeline_db: Path | str | None = None,
     radar_dir: Path | str | None = None,
@@ -596,7 +595,6 @@ def create_app(
     # the served file's real parents against this directory. An unresolved symlink path made the
     # containment check fail, so every asset request fell through to index.html and the app
     # rendered nothing (production symptom: text/html for a .js URL).
-    resolved_web = (Path(web_dir) if web_dir else _default_web_dir()).resolve()
 
     # LAUNCH-001: a published deployment does not serve the interactive API schema. The public
     # alpha gate would 404 those paths anyway; not generating them removes the surface entirely.
@@ -622,7 +620,6 @@ def create_app(
         holder.warm_async()
     except Exception:  # noqa: BLE001 - a broken warm-up must not stop the app from starting
         pass
-    app.state.web_dir = resolved_web
     app.state.pipeline_db = Path(pipeline_db) if pipeline_db is not None else None
 
     @app.middleware("http")
@@ -1523,25 +1520,23 @@ def create_app(
         """
         return {"status": "ok", "service": "medradar-radar-alpha"}
 
-    @app.get("/")
-    def index() -> Any:
-        return _serve_index(resolved_web)
+    # Round 199 (program decision): the React workbench is retired. The product is the server-rendered site mounted above, which owns `/` and
+    # every real route; the SPA's index, static pass-through and catch-all are gone, so an unknown path is a 404 again instead of a shell
+    # calling APIs this build never implemented (measured: the old bundle called /api/health and /api/search - both 404).
+    # Unknown API paths must answer in JSON, not fall through to FastAPI's HTML-ish default: `/api/nope` used to hit the SPA catch-all, which
+    # raised the structured 404. Removing the catch-all dropped that contract, and a test caught it (`test_unknown_api_route_is_json_404`).
+    @app.get("/api/{path:path}")
+    def unknown_api(path: str) -> Any:
+        raise HTTPExceptionCompat(404, "not_found", "unknown API route: /api/" + path)
 
     @app.get("/favicon.svg")
     def favicon() -> Any:
-        candidate = resolved_web / "favicon.svg"
-        if candidate.is_file():
-            return FileResponse(candidate, media_type="image/svg+xml")
-        raise HTTPExceptionCompat(404, "not_found", "favicon not built")
-
-    @app.get("/{path:path}")
-    def spa(path: str) -> Any:
-        if path.startswith("api/"):
-            raise HTTPExceptionCompat(404, "not_found", "unknown API route: /" + path)
-        candidate = resolved_web / path
-        if candidate.is_file() and resolved_web in candidate.resolve().parents:
-            return FileResponse(candidate)
-        return _serve_index(resolved_web)
+        return Response(
+            content=('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">'
+                     '<rect width="32" height="32" rx="7" fill="#0f766e"/>'
+                     '<path d="M7 22V10h3.2l3 7 3-7H19v12h-2.6V14l-2.8 6.6h-1.9L9.6 14v8z" fill="#fff"/>'
+                     '</svg>'),
+            media_type="image/svg+xml")
 
     @app.exception_handler(HTTPExceptionCompat)
     async def handle_http_error(request: Request, exc: "HTTPExceptionCompat") -> JSONResponse:
@@ -1569,37 +1564,6 @@ def create_app(
     from ..radar.alpha_gate import install_alpha_gate
 
     return install_alpha_gate(app)
-
-
-def _default_web_dir() -> Path:
-    candidates = []
-    env = os.environ.get("MEDRADAR_WEB_DIR")
-    if env:
-        candidates.append(Path(env))
-    candidates.append(Path(__file__).resolve().parents[2] / "web" / "dist")
-    candidates.append(Path(__file__).resolve().parents[2] / "web")
-    candidates.append(Path(sys.prefix) / "share" / "medradar" / "web")
-    for candidate in candidates:
-        if (candidate / "index.html").is_file():
-            return candidate
-    return candidates[-1]
-
-
-def _serve_index(web_dir: Path) -> Any:
-    index = web_dir / "index.html"
-    if not index.is_file():
-        return _error(503, "ui_not_built", "the web workbench has not been built",
-                      "run: cd web && npm install && npm run build")
-    if os.environ.get("MEDRADAR_PUBLIC_ALPHA") == "1":
-        # The public deployment and the internal workbench share one build. The flag lets the
-        # SPA drop navigation that the public route allowlist does not serve, instead of showing
-        # buttons whose API calls are (correctly) 404.
-        html = index.read_text(encoding="utf-8")
-        marker = "<script>window.__MEDRADAR_ALPHA__=true;</script>"
-        if marker not in html:
-            html = html.replace("</head>", marker + "</head>", 1)
-        return Response(content=html, media_type="text/html; charset=utf-8")
-    return FileResponse(index)
 
 
 class HTTPExceptionCompat(Exception):

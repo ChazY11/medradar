@@ -72,10 +72,7 @@ def _seed(radar_dir: Path) -> list[str]:
 def client(tmp_path: Path):
     radar_dir = tmp_path / "radar"
     ids = _seed(radar_dir)
-    web_dir = tmp_path / "web"
-    web_dir.mkdir()
-    (web_dir / "index.html").write_text("<html></html>", encoding="utf-8")
-    app = create_app(data_dir=tmp_path / "data", web_dir=web_dir, radar_dir=radar_dir)
+    app = create_app(data_dir=tmp_path / "data", radar_dir=radar_dir)
     return TestClient(app), ids, radar_dir
 
 

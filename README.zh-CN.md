@@ -1,5 +1,5 @@
 <p align="center">
-  <a href="https://chazy11.github.io/medradar/">
+  <a href="https://medradar.icu/">
     <img src="docs/assets/brand/banner-dark.png" alt="MedRadar —— 面向医疗技术变化的公开证据研究。六个免费公开数据源、375,378 条事件、事件日期覆盖 1966–2026，数据快照 2026-10-31。" width="100%">
   </a>
 </p>
@@ -13,7 +13,7 @@
 </p>
 
 <p align="center">
-  <a href="https://chazy11.github.io/medradar/"><b>项目主页</b></a> &nbsp;·&nbsp;
+  <a href="https://medradar.icu/"><b>项目主页</b></a> &nbsp;·&nbsp;
   <a href="#platform">平台</a> &nbsp;·&nbsp;
   <a href="#research">研究</a> &nbsp;·&nbsp;
   <a href="#start">快速开始</a> &nbsp;·&nbsp;
@@ -88,7 +88,7 @@ MedRadar 把公开、免费的监管、临床试验与公司披露证据，收�
 - **有限** —— 可用，但有明确且可度量的缺口（例如实体解析 35.2 % / 52.4 %）。
 - **草案** —— 开放 PR 或分支；未发布、未上线、不作声明。
 
-平台细节、数据源清单与覆盖质量见 **[Platform 页面 ↗](https://chazy11.github.io/medradar/platform/)**，
+平台细节、数据源清单与覆盖质量见 **[Platform 页面 ↗](https://medradar.icu/platform/)**，
 仓库内导航见 [`docs/INDEX.md`](docs/INDEX.md)。
 
 ---
@@ -165,7 +165,7 @@ MedRadar 把公开、免费的监管、临床试验与公司披露证据，收�
 完整报告：[`docs/refoundation/phase2/E1B_SOURCE_RECOVERY.md`](docs/refoundation/phase2/E1B_SOURCE_RECOVERY.md)
 （28 个请求、每个来源 5 条记录 —— 形状测试，不是总体估计）。
 
-更多：**[Research 页面 ↗](https://chazy11.github.io/medradar/research/)** · [`docs/RESEARCH.md`](docs/RESEARCH.md)
+更多：**[Research 页面 ↗](https://medradar.icu/research/)** · [`docs/RESEARCH.md`](docs/RESEARCH.md)
 · [`docs/CASES.md`](docs/CASES.md) · [`docs/CALIBRATION.md`](docs/CALIBRATION.md)。
 
 ---
@@ -187,7 +187,7 @@ MedRadar 把公开、免费的监管、临床试验与公司披露证据，收�
 <p align="center"><sub><b>对应页面：</b><code>docs/report.html</code>（生成式中英文报告，十九章） · <b>数据快照：</b>2026-10-31 · <b>包版本：</b>v0.5.0 · <b>离线演示：</b>是 —— 自包含 HTML · <b>是否在 main：</b>是 · <b>说明：</b>报告目前以中文为主，站点与本 README 为英文。</sub></p>
 
 看板、报告、回放、研究图与数据审计入口都在
-**[Explore 页面 ↗](https://chazy11.github.io/medradar/explore/)**。
+**[Explore 页面 ↗](https://medradar.icu/explore/)**。
 
 ---
 
@@ -221,7 +221,7 @@ python experiments/reverse_rd_v2/run_v2.py --db data/medradar.sqlite --holdouts 
 - **首次运行：** [`medradar/onboarding.py`](medradar/onboarding.py) · `medradar --help`
 - **数据契约：** [`docs/SCHEMA.md`](docs/SCHEMA.md) · **数据清单：** [`docs/DATA.md`](docs/DATA.md)
 - **方法契约：** [`docs/METHODS.md`](docs/METHODS.md) · **假设登记：** [`docs/ASSUMPTIONS.md`](docs/ASSUMPTIONS.md)
-- **复现指南：** **[Documentation 页面 ↗](https://chazy11.github.io/medradar/documentation/)** · [`docs/INDEX.md`](docs/INDEX.md)
+- **复现指南：** **[Documentation 页面 ↗](https://medradar.icu/documentation/)** · [`docs/INDEX.md`](docs/INDEX.md)
 
 ---
 

@@ -1368,23 +1368,3 @@ entries:
     status: GREEN
     content: json
     synthetic: false
-  - path: web/package-lock.json
-    source_id: product_workbench_source
-    status: GREEN
-    content: json
-    synthetic: false
-  - path: web/package.json
-    source_id: product_workbench_source
-    status: GREEN
-    content: json
-    synthetic: false
-  - path: web/tsconfig.json
-    source_id: product_workbench_source
-    status: GREEN
-    content: json
-    synthetic: false
-  - path: web/tsconfig.node.json
-    source_id: product_workbench_source
-    status: GREEN
-    content: json
-    synthetic: false

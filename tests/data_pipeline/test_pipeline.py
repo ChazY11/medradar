@@ -301,7 +301,7 @@ def test_api_reports_configuration_and_change_feed(pipeline_env) -> None:
     assert changes.status_code == 200
     assert changes.json()["total"] >= 1
     assert any(item["official_record_id"] == "K000020" for item in changes.json()["items"])
-    assert client.get("/data-status").status_code == 200
+    assert client.get("/api/data-status").status_code == 200
     assert client.get("/api/livez").json()["status"] == "alive"
     ready = client.get("/api/readyz")
     assert ready.status_code == 200

@@ -1,5 +1,5 @@
 <p align="center">
-  <a href="https://chazy11.github.io/medradar/">
+  <a href="https://medradar.icu/">
     <img src="docs/assets/brand/banner-dark.png" alt="MedRadar — public evidence research on medical technology change. 375,378 events from six free public sources, event-date coverage 1966–2026, snapshot 2026-10-31." width="100%">
   </a>
 </p>
@@ -13,7 +13,7 @@
 </p>
 
 <p align="center">
-  <a href="https://chazy11.github.io/medradar/"><b>Website</b></a> &nbsp;·&nbsp;
+  <a href="https://medradar.icu/"><b>Website</b></a> &nbsp;·&nbsp;
   <a href="#platform">Platform</a> &nbsp;·&nbsp;
   <a href="#research">Research</a> &nbsp;·&nbsp;
   <a href="#start">Get started</a> &nbsp;·&nbsp;
@@ -50,73 +50,36 @@ See [docs/features/001/CAPABILITIES.md](docs/features/001/CAPABILITIES.md) for t
 The capability scan behind these choices is in
 [docs/research/001/TOOL_CAPABILITY_SCAN.md](docs/research/001/TOOL_CAPABILITY_SCAN.md).
 
-## Product workbench (PRODUCT-001)
+## The product: https://medradar.icu
 
-The repository now also ships a **working analyst workbench**, not only the research programme:
-search a medical-technology company, read its FDA regulatory record, open the official evidence,
-compare two companies on one explicit counting rule, and export a sourced report.
+The product is a **server-rendered site**, not a single-page app. Every page is one HTTP response with
+its numbers already in it, so it loads without JavaScript and prints without a build step.
 
-![MedRadar workbench overview](docs/product/screenshots/01-overview.png)
+* **Search that knows what it was given** — a K number, DI, DUNS, brand, company name, product code,
+  Chinese company name (美敦力 → Medtronic) or a Chinese category word (起搏器 → pacemaker). The route
+  and the landing page both state which interpretation was used and why.
+* **Records, not rows** — the register has 5,258,159 device rows; a clearance table has 20,112
+  device×submission links across 5,634 submission numbers; trials: 2,967 search hits / 2,656 studies.
+  Every page that quotes one of those numbers says which it is, and `/ops` prints both side by side.
+* **Evidence on every claim** — device pages carry official FDA identifiers and links; degraded papers
+  are labelled with their level (`摘要级（bioRxiv 预印本摘要，非全文）`), never passed off as full text.
+* **Gaps with reasons** — a zero says which zero it is, an empty list says why it is empty, and a
+  capped harvest says it is capped (`「在研试验」这一行是抓取上限，不是总数`).
+* **Stable public entry** — `https://medradar.icu` with Let's Encrypt, read-only, anonymous rate limit
+  of 90 requests/minute per address, and an operator page (`/ops`) showing deployed commit, self-check
+  verdict, dataset ages and the nightly ledger.
 
-* **Data**: 91,457 FDA device records (510(k), PMA originals and supplements, recalls) for
-  59 tracked organizations, collected from openFDA on 2026-11-14/15 and committed as a
-  hash-addressed snapshot (snapshot `2026-11-14T22:09:22Z-openfda`).
-* **Evidence**: every record keeps its official FDA identifier and URL; the evidence drawer shows
-  the four separate time fields and the verbatim applicant string used for attribution.
-* **Honesty**: unattributed applicant strings, explicitly rejected look-alike names, provisional
-  attributions (1,410 of 1,590 spellings), source coverage differences and out-of-scope sources are
-  all visible in the product, not hidden.
-* **Stack**: FastAPI serving a React 19 + TypeScript + Vite build; one Python process, no database
-  server and no paid infrastructure.
+The former React workbench (`web/`) was retired in round 199: its bundle called `/api/health` and
+`/api/search`, which this server never served, so it could only ever show empty states. Its JSON
+interfaces that the site actually uses live on under `/api/radar/*`.
 
-### Intelligence brief workbench (PRODUCT-004)
-
-The product now answers a research question, not only a query. **Brief** (`/brief`) turns a company,
-a comparison set or a PMA/K number into a sourced brief over 3, 5 or 10 complete calendar years:
-
-* **Definition first** — the question, window, event types, counting rule, snapshot and ownership
-  basis are stated on the brief and encoded in the URL.
-* **Evidence-backed findings** — a small deterministic rule set (pathway concentration, year shift,
-  PMA-family scale, recall dominance, specialty coverage, provisional attribution). Every finding
-  lists its rule, inputs, cited official records, a "what this does not mean" clause and a link that
-  reproduces the records.
-* **Technology areas that work** — official FDA product-code families with the official classification
-  name, alongside the specialty table. The FDA itself states "Unknown" as the specialty for many
-  class III codes (2,520 of Medtronic's 3,426 window records), so the specialty table alone is not a
-  technology view.
-* **Explain this difference** — every comparison measure opens its definition, numerator,
-  denominator, filters and the records behind it.
-* **Deliverables** — company/comparison/device Markdown briefs, an Evidence Appendix CSV with one row
-  per supporting record and its official URL, and a print stylesheet for browser PDF.
-* **Honest change status** — a deployment without the DATA-001 ledger says so; it never presents an
-  old record as "new".
-
-Acceptance for this release (real Chromium, real snapshot, screenshots and downloads) is in
-[docs/product/product_004/ACCEPTANCE.md](docs/product/product_004/ACCEPTANCE.md); the audit that
-motivated it is in [PRODUCT_AUDIT.md](docs/product/product_004/PRODUCT_AUDIT.md).
-
-### Workbench quick start
+### Run it locally
 
 ```bash
-pip install -e '.[product]'          # fastapi + uvicorn
-python -m medradar web --port 8787   # serves the API and the committed UI build
+pip install -e '.[product]'
+python -m medradar web --port 8787     # server-rendered pages + /api/radar/*
 # open http://127.0.0.1:8787
 ```
-
-The committed snapshot and the committed `web/dist` let the product run offline, without Node and
-without re-collecting. To refresh the data or rebuild the UI, see
-[docs/product/ARCHITECTURE.md](docs/product/ARCHITECTURE.md) `8.
-
-Read more:
-
-* [Product vision](docs/product/PRODUCT_VISION.md) · [Architecture](docs/product/ARCHITECTURE.md)
-* [Data contract](docs/product/DATA_CONTRACT.md) · [API contract](docs/product/API_CONTRACT.md)
-* [User journeys](docs/product/USER_JOURNEYS.md) · [Acceptance record](docs/product/ACCEPTANCE.md)
-* [Known limitations](docs/product/KNOWN_LIMITATIONS.md) · [Next steps](docs/product/NEXT_STEPS.md)
-* [Legacy reuse assessment](docs/product/LEGACY_REUSE.md)
-
-> The product is deliberately **snapshot-based**: it never claims live or real-time data, and it
-> makes no predictive claim. The research programme below is unchanged and still runs.
 
 ---
 
@@ -154,7 +117,7 @@ Rows marked **limited** work but carry a named, measured gap. The dashed lane on
 - **Limited** — works, with a named and measured gap (for example entity resolution at 35.2 % / 52.4 %).
 - **Draft** — an open PR or branch; not shipped, not served, not claimed.
 
-Platform detail, source inventory and coverage: **[the Platform page ↗](https://chazy11.github.io/medradar/platform/)**
+Platform detail, source inventory and coverage: **[the Platform page ↗](https://medradar.icu/platform/)**
 · repository navigation: [`docs/INDEX.md`](docs/INDEX.md).
 
 ---
@@ -235,7 +198,7 @@ with 38 simulated trades over ~11 months, long-only, and not investment advice.
 Full report: [`docs/refoundation/phase2/E1B_SOURCE_RECOVERY.md`](docs/refoundation/phase2/E1B_SOURCE_RECOVERY.md)
 (28 requests, 5 records per source — a shape test, not a population estimate).
 
-More: **[Research page ↗](https://chazy11.github.io/medradar/research/)** · [`docs/RESEARCH.md`](docs/RESEARCH.md)
+More: **[Research page ↗](https://medradar.icu/research/)** · [`docs/RESEARCH.md`](docs/RESEARCH.md)
 · [`docs/CASES.md`](docs/CASES.md) · [`docs/CALIBRATION.md`](docs/CALIBRATION.md).
 
 ---
@@ -258,7 +221,7 @@ None is a mock-up; none shows a feature that does not exist on `main`.
 <p align="center"><sub><b>Page:</b> <code>docs/report.html</code> (generated Chinese report, nineteen chapters) · <b>snapshot:</b> 2026-10-31 · <b>package:</b> v0.5.0 · <b>offline artefact:</b> yes — self-contained HTML · <b>on main:</b> yes · <b>note:</b> the report is Chinese-first today; the site and this README are English.</sub></p>
 
 Explore every artefact — dashboard, report, replay, figures and the data audit — on the
-**[Explore page ↗](https://chazy11.github.io/medradar/explore/)**.
+**[Explore page ↗](https://medradar.icu/explore/)**.
 
 ---
 
@@ -292,7 +255,7 @@ python experiments/reverse_rd_v2/run_v2.py --db data/medradar.sqlite --holdouts 
 - **First run:** [`medradar/onboarding.py`](medradar/onboarding.py) · `medradar --help`
 - **Data contract:** [`docs/SCHEMA.md`](docs/SCHEMA.md) · **data inventory:** [`docs/DATA.md`](docs/DATA.md)
 - **Method contract:** [`docs/METHODS.md`](docs/METHODS.md) · **assumption register:** [`docs/ASSUMPTIONS.md`](docs/ASSUMPTIONS.md)
-- **Reproduction guide:** **[Documentation page ↗](https://chazy11.github.io/medradar/documentation/)** · [`docs/INDEX.md`](docs/INDEX.md)
+- **Reproduction guide:** **[Documentation page ↗](https://medradar.icu/documentation/)** · [`docs/INDEX.md`](docs/INDEX.md)
 
 ---
 

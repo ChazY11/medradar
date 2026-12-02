@@ -37,6 +37,6 @@ def client(dataset):
 
     from medradar.product.api import create_app
 
-    app = create_app(data_dir=DATA_DIR, web_dir=ROOT / "web" / "dist")
+    app = create_app(data_dir=DATA_DIR)
     with TestClient(app) as test_client:
         yield test_client

@@ -72,19 +72,13 @@ def _seed(radar_dir: Path) -> None:
 def client(tmp_path: Path) -> TestClient:
     radar_dir = tmp_path / "radar"
     _seed(radar_dir)
-    web_dir = tmp_path / "web"
-    web_dir.mkdir()
-    (web_dir / "index.html").write_text("<html></html>", encoding="utf-8")
-    app = create_app(data_dir=tmp_path / "data", web_dir=web_dir, radar_dir=radar_dir)
+    app = create_app(data_dir=tmp_path / "data", radar_dir=radar_dir)
     return TestClient(app)
 
 
 @pytest.fixture()
 def empty_client(tmp_path: Path) -> TestClient:
-    web_dir = tmp_path / "web"
-    web_dir.mkdir()
-    (web_dir / "index.html").write_text("<html></html>", encoding="utf-8")
-    app = create_app(data_dir=tmp_path / "data", web_dir=web_dir,
+    app = create_app(data_dir=tmp_path / "data",
                      radar_dir=tmp_path / "no-radar-here")
     return TestClient(app)
 
@@ -280,10 +274,7 @@ def test_the_public_500_never_returns_the_internal_exception(monkeypatch):
         with tempfile.TemporaryDirectory() as tmp:
             radar_dir = Path(tmp) / "radar"
             _seed(radar_dir)
-            web_dir = Path(tmp) / "web"
-            web_dir.mkdir()
-            (web_dir / "index.html").write_text("<html></html>", encoding="utf-8")
-            app = product_api.create_app(data_dir=Path(tmp) / "data", web_dir=web_dir,
+            app = product_api.create_app(data_dir=Path(tmp) / "data",
                                          radar_dir=radar_dir)
             app_client = TestClient(app, raise_server_exceptions=False)
             response = app_client.get("/api/radar/health")
