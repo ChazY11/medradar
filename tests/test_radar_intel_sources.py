@@ -15720,6 +15720,22 @@ def test_the_coverage_page_does_not_report_a_finished_clause_as_unfinished():
     assert "域名测量未通过" in pages
 
 
+def test_the_trial_list_collapses_the_same_study_to_one_row():
+    """Round 189. `trial` holds one row per (query_key, trial), so the same study appears once per search that found it - measured on the live
+    page: 50 NCT numbers listed, 49 distinct. The company page was deduped in round 176; this list was not."""
+    from pathlib import Path as _P
+
+    pages = (_P(__file__).resolve().parents[1] / "medradar" / "radar" / "pages.py").read_text(encoding="utf-8").replace("\r\n", "\n")
+
+    # Deduped by study id, with MAX() choosing a value rather than inventing one.
+    assert "GROUP BY nct_id ORDER BY MAX(COALESCE(start_date, '')) DESC" in pages
+    assert "MAX(lead_sponsor), MAX(title)" in pages
+    # The number of collapsed rows is measured and stated - a shorter list must not look like a smaller register.
+    assert "dupes_collapsed" in pages
+    assert "下表已按试验号去重" in pages
+    assert "那是同一个试验，不是漏了" in pages
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 

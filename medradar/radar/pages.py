@@ -1673,10 +1673,21 @@ def trials_page(limit: int = 50, direction: str = "", query: str = "") -> str:
         # stated gap instead, and the full list stays reachable below it.
         unknown_direction = bool(requested) and requested not in _BUCKETS
         chosen = "" if unknown_direction else requested
+        # Round 189: `trial` holds one row per (query_key, trial), so the same study appears once per search that found it - measured on
+        # the live page: 50 NCT numbers listed, 49 distinct. The list is deduped by nct_id here (MAX() picks a value, it does not invent
+        # one) and the count that was collapsed is kept, because a silently shorter list is indistinguishable from a smaller register.
         active_rows = store.conn.execute(
-            "SELECT lead_sponsor, title, start_date, status, phase, enrollment, countries, nct_id, interventions"
+            "SELECT MAX(lead_sponsor), MAX(title), MAX(start_date), MAX(status), MAX(phase), MAX(enrollment),"
+            " MAX(countries), nct_id, MAX(interventions)"
             " FROM trial WHERE status IN ('RECRUITING','ACTIVE_NOT_RECRUITING')"
-            " ORDER BY COALESCE(start_date, '') DESC", ()).fetchall()
+            " GROUP BY nct_id ORDER BY MAX(COALESCE(start_date, '')) DESC", ()).fetchall()
+        try:
+            dupes_collapsed = int(store.conn.execute(
+                "SELECT COUNT(*) - COUNT(DISTINCT nct_id) FROM trial "
+                "WHERE status IN ('RECRUITING','ACTIVE_NOT_RECRUITING')").fetchone()[0] or 0)
+        except Exception as error:  # noqa: BLE001 - the list still renders
+            quiet.note("trials_dedupe@1660", error)
+            dupes_collapsed = 0
         if chosen:
             from .trial_buckets import buckets_for as _buckets_for
 
@@ -1745,7 +1756,11 @@ def trials_page(limit: int = 50, direction: str = "", query: str = "") -> str:
             f'<p class="small muted"><b>覆盖口径：</b>这些是<b>按 {n(keys)} 个公司名检索</b>得到的 '
             f'{n(total)} 条试验（起始日期 {esc(str(span[0] or "?"))} 至 {esc(str(span[1] or "?"))}），'
             f'其中 <b>{n(active)}</b> 条仍在招募或进行中。'
-            '<b>这不是全部器械试验</b>——没搜过的公司不在里面，这里的"没有"只代表"没查过"。</p>'
+            '<b>这不是全部器械试验</b>——没搜过的公司不在里面，这里的"没有"只代表"没查过"。'
+            + (f'<br>下表已按试验号去重：库里同一个试验会因被多条检索命中而存多行，'
+               f'这一屏合并了 <b>{n(dupes_collapsed)}</b> 行重复——所以条数会少于库里的行数，那是同一个试验，不是漏了。'
+               if dupes_collapsed > 0 else '')
+            + '</p>'
             f'<p class="small muted">状态分布：{status_line}</p>')
 
     # Two more cuts, both with their rule printed: a keyword bucket is free-text matching, not an official product code,
