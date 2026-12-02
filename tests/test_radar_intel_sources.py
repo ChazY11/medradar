@@ -15945,6 +15945,29 @@ def test_the_api_never_blocks_a_request_on_the_cold_dataset_build():
     assert "if self._warm_thread is not None and self._warm_thread.is_alive():" in api
 
 
+def test_the_visual_layer_is_a_separate_reviewable_stylesheet():
+    """Round 200, program decision: the product is the server-rendered site, and its look was the weak part. The stylesheet moved out of the
+    9,000-line renderer into `theme.py` so a redesign is a CSS diff; class names stayed additive so no page had to change."""
+    from medradar.radar.theme import CSS
+
+    # Tokens, both schemes, and the reading measure.
+    assert "--measure:72ch" in CSS and "prefers-color-scheme:dark" in CSS
+    # Every contract the existing pages rely on is still styled.
+    for selector in (".card", ".chip", ".stat", ".gap", "table", "td.num", "details", ".kv", "nav a.on"):
+        assert selector in CSS, selector
+    # Accessibility and print were not traded away for looks.
+    assert ":focus-visible" in CSS and ".skip{position:absolute" in CSS
+    assert "@media print" in CSS and "thead th{position:static}" in CSS
+    # Mobile: tables scroll inside themselves instead of pushing the page sideways.
+    assert "table{display:block;overflow-x:auto" in CSS
+
+    from pathlib import Path as _P
+
+    pages = (_P(__file__).resolve().parents[1] / "medradar" / "radar" / "pages.py").read_text(encoding="utf-8").replace("\r\n", "\n")
+    assert "from .theme import CSS" in pages
+    assert 'class="skip"' in pages and 'id="content"' in pages
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 

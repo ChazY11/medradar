@@ -43,97 +43,8 @@ from typing import Any, Mapping, Sequence
 # Two unused symbols lived here for months after that change (_MAP_CACHE, _MAP_TTL); audit 13 removed them, since
 # a dead constant with the live value (300.0) is the kind of thing a later reader "fixes" in good faith.
 
-CSS = """
-:root{color-scheme:light dark;--bg:#fff;--fg:#111827;--muted:#6b7280;--line:#e5e7eb;
---card:#f9fafb;--accent:#0f766e;--warn:#92400e;--bad:#991b1b}
-@media (prefers-color-scheme:dark){:root{--bg:#0b0f14;--fg:#e5e7eb;--muted:#9ca3af;--line:#1f2937;
---card:#111827;--accent:#2dd4bf;--warn:#fbbf24;--bad:#f87171}}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--fg);
-font:15px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB",
-"Microsoft YaHei",sans-serif}
-a{color:var(--accent);text-decoration:none}
-a:hover{text-decoration:underline}
-header{border-bottom:1px solid var(--line);padding:14px 0;margin-bottom:28px}
-.wrap{max-width:960px;margin:0 auto;padding:0 20px}
-.brand{font-weight:700;letter-spacing:.02em}
-.brand span{color:var(--muted);font-weight:400;margin-left:8px;font-size:13px}
-nav{margin-top:10px;font-size:13.5px}
-nav a{margin-right:16px;color:var(--muted)}
-nav a.on{color:var(--fg);font-weight:600}
-h1{font-size:26px;line-height:1.35;margin:0 0 8px;letter-spacing:-.01em}
-h2{font-size:17px;margin:34px 0 12px;padding-bottom:6px;border-bottom:1px solid var(--line)}
-h3{font-size:14px;margin:18px 0 8px;color:var(--muted);font-weight:600;letter-spacing:.04em;
-text-transform:uppercase}
-p.lede{color:var(--muted);margin:0 0 22px;font-size:15px}
-form.search{display:flex;gap:10px;margin:0 0 14px;flex-wrap:wrap}
-input[type=search],input[type=text]{flex:1 1 260px;min-width:0;padding:13px 15px;font:inherit;
-border:1px solid #9ca3af;border-radius:9px;background:var(--bg);color:inherit}
-button{padding:13px 22px;font:inherit;font-weight:600;border:0;border-radius:9px;
-background:var(--accent);color:#fff;cursor:pointer}
-button:hover{filter:brightness(1.08)}
-.examples{font-size:13.5px;color:var(--muted);margin-bottom:34px}
-.examples a{display:inline-block;margin:4px 8px 4px 0;padding:3px 10px;border:1px solid var(--line);
-border-radius:999px;color:var(--fg)}
-.second{margin:0 0 30px;padding:14px 16px;border:1px solid var(--line);border-radius:11px;
-background:var(--card)}
-.second form{margin:8px 0 0}
-.second input{padding:10px 13px}
-.second button{padding:10px 16px}
-.second .hint{font-size:13px;color:var(--muted);margin:0}
-.grid{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin:0 0 8px}
-@media(max-width:900px){.grid{grid-template-columns:repeat(3,1fr)}}
-@media(max-width:560px){.grid{grid-template-columns:repeat(2,1fr)}}
-.stat{border:1px solid var(--line);border-radius:11px;padding:12px 13px;background:var(--card);
-min-width:0}
-.stat b{display:block;font-size:20px;font-variant-numeric:tabular-nums;letter-spacing:-.01em;
-overflow-wrap:anywhere}
-.stat span{color:var(--muted);font-size:12px;display:block}
-.bar{display:block;height:6px;border-radius:3px;background:var(--accent);min-width:2px}
-.stat i{display:block;margin-top:3px;font-size:11px;font-style:normal;color:var(--warn);
-letter-spacing:.02em}
-.card{border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin:0 0 14px;
-background:var(--card)}
-.card h4{margin:0 0 6px;font-size:15px}
-.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 0}
-.months{display:flex;gap:6px;align-items:flex-end;padding:10px 0 4px;overflow-x:auto}
-.month{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:34px}
-.month .bar{width:22px;background:var(--accent,#4f7cff);border-radius:3px 3px 0 0;opacity:.85;align-self:flex-end}
-.chip{font-size:12px;padding:2px 9px;border:1px solid var(--line);border-radius:999px;
-color:var(--muted);white-space:nowrap}
-.chip.k{color:var(--fg);font-weight:600}
-.tab{display:inline-block;font-size:12.5px;padding:3px 10px;margin:0 6px 0 0;border:1px solid var(--line);
-border-radius:6px;color:var(--muted);text-decoration:none}
-.tab.on{color:var(--fg);border-color:var(--fg);font-weight:600}
-.tab:hover{text-decoration:none;border-color:var(--fg)}
-table{width:100%;border-collapse:collapse;font-size:13.5px}
-th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top}
-th{color:var(--muted);font-weight:600;font-size:12.5px;white-space:nowrap}
-td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
-td.num.lead{font-weight:700;color:var(--accent)}
-td.nw{white-space:nowrap}
-details{margin:8px 0;border:1px solid var(--line);border-radius:9px;padding:8px 12px}
-summary{cursor:pointer;font-size:13.5px;color:var(--muted);font-weight:600}
-details pre{white-space:pre-wrap;word-break:break-word;font:12.5px/1.55 ui-monospace,SFMono-Regular,
-Menlo,monospace;background:transparent;margin:10px 0 0;max-height:420px;overflow:auto}
-.gap{border-left:3px solid var(--warn);background:var(--card);padding:10px 14px;border-radius:0 9px 9px 0;
-font-size:13.5px;margin:0 0 8px}
-.gap b{color:var(--warn)}
-.gap code{font-size:12px;color:var(--muted)}
-.muted{color:var(--muted)}
-.small{font-size:12.5px}
-footer{border-top:1px solid var(--line);margin-top:48px;padding:20px 0 40px;color:var(--muted);
-font-size:12.5px}
-.kv{margin:0;font-size:13.5px}
-.kv div{display:flex;gap:10px;padding:3px 0}
-.kv dt{color:var(--muted);min-width:96px}
-.kv dd{margin:0}
-@media(max-width:600px){h1{font-size:21px}.wrap{padding:0 14px}th,td{padding:6px 6px}
-/* A four-column evidence table cannot fit 375 px without either wrapping into mush or running off
-   the screen. Let it scroll inside its own box instead of pushing the page sideways. */
-table{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch}
-.stat b{font-size:18px}}
-"""
+from .theme import CSS  # the visual layer lives in `theme.py`, so a redesign is a reviewable CSS diff
+
 
 _CSS = f"<style>{CSS}</style>"
 
@@ -195,7 +106,8 @@ def layout(*, title: str, body: str, active: str = "", meta: str = "") -> str:
         "<!doctype html><html lang=\"zh-CN\"><head><meta charset=\"utf-8\">"
         "<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">"
         f"<title>{esc(title)}</title>{meta}{_CSS}</head><body>"
-        '<header><div class="wrap"><div class="brand">MedRadar'
+        '<a class="skip" href="#content">跳到正文</a>'
+        '<header><div class="wrap"><div class="brand"><i class="mark"></i>MedRadar'
         '<span>医疗器械情报</span></div><nav>'
         + link("/", "设备查询", "device")
         + link("/paper", "论文反查", "paper")
@@ -207,7 +119,7 @@ def layout(*, title: str, body: str, active: str = "", meta: str = "") -> str:
         + link("/sources", "数据覆盖", "sources")
         + link("/radar", "实时雷达", "feed")
         + "</nav></div></header>"
-        f'<main class="wrap">{body}</main>'
+        f'<main class="wrap" id="content">{body}</main>'
         '<footer><div class="wrap">'
         "数据来自 FDA 公开文件（UDI、510(k)、MAUDE、临床试验）与公开文献。"
         "每条结论都标了出处；没有数据的部分会说明为什么没有，而不是留空。"
