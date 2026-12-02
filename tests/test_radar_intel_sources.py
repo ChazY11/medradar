@@ -15506,6 +15506,28 @@ def test_a_page_reached_without_its_parameter_offers_a_next_step():
     assert "/download?kind=device&amp;q=K213506&amp;format=csv" in pages
 
 
+def test_a_deep_page_carries_a_trail_back_up():
+    """Round 179. Measured: `/code?code=FSM` and `/device?query=…` carried only the top nav and 「← 重新查询」 - which empties the search box,
+    so a reader who arrived from a specialty or company page could not return to it without retyping the name."""
+    from pathlib import Path as _P
+
+    pages = (_P(__file__).resolve().parents[1] / "medradar" / "radar" / "pages.py").read_text(encoding="utf-8").replace("\r\n", "\n")
+
+    assert "def _crumbs(" in pages
+    # The code page names its specialty, so the trail goes back to a real list rather than to the site index.
+    assert '[(specialty, f"/area?name={esc(specialty)}")]' in pages
+    # The device trail walks company -> product code -> device.
+    assert "def _device_crumbs(" in pages
+    assert 'f"/company?q={esc(company)}"' in pages and 'f"/code?code={esc(code)}"' in pages
+    # product_codes arrives as a list repr; a plain split produced 「产品码 ['NKB」 on the live page.
+    for junk in ('"[", "]", "\'", \'"\''):
+        assert junk in pages
+    # Each of the three pages actually renders a trail: paper inline, code via `crumbs +`, device through its own builder.
+    assert "{_crumbs(" in pages
+    assert "crumbs +" in pages
+    assert "{_device_crumbs(head)}" in pages
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 

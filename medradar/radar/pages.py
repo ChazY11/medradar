@@ -2357,6 +2357,29 @@ def _field_topics_line(timeline: Any, store: Any = None) -> str:
             + trend)
 
 
+def _device_crumbs(head: Any) -> str:
+    """The device page's trail: brand › product code › company › home.
+
+    Round 179: the page offered 「← 重新查询」, which empties the search box. A reader who came from a product code or a company page had no
+    way back to it without retyping the name.
+    """
+    company = str(getattr(head, "company_name", "") or "").strip()
+    # `product_codes` arrives as a repr of a list - "['NKB', 'KWP']" - so a plain split on commas produced 「产品码 ['NKB」 on the live page.
+    # Strip the brackets and quotes first; a repr is not a list.
+    raw_codes = str(getattr(head, "product_codes", "") or "")
+    for junk in ("[", "]", "'", '"'):
+        raw_codes = raw_codes.replace(junk, " ")
+    codes = [part.strip() for part in raw_codes.replace(";", ",").split(",") if part.strip()]
+    code = codes[0] if codes else ""
+    trail: list[tuple[str, str]] = [("首页", "/")]
+    if company:
+        trail.append((company, f"/company?q={esc(company)}"))
+    if code:
+        trail.append((f"产品码 {code}", f"/code?code={esc(code)}"))
+    trail.append((str(getattr(head, "brand_name", "") or "这台器械"), ""))
+    return _crumbs(trail)
+
+
 def _device_verdict(head: Any, failures: Any, store: Any) -> str:
     """One sentence at the top of a device page, with the baseline it is compared against.
 
@@ -2510,7 +2533,12 @@ def code_page(code: str, store: Any = None) -> str:
         f'<tr><td>{n(rank)}</td><td><a href="/company?q={esc(str(name))}">{esc(str(name))}</a></td>'
         f'<td class="num">{n(int(devices or 0))}</td></tr>'
         for rank, (name, devices) in enumerate(rows.get("leaders") or [], 1))
+    specialty = str(rows.get("specialty") or "")
+    crumbs = _crumbs([("首页", "/"), ("技术领域", "/areas")]
+                     + ([(specialty, f"/area?name={esc(specialty)}")] if specialty else [])
+                     + [(f"产品码 {want}", "")])
     return (
+        crumbs +
         f'<h1>产品码 {esc(want)}</h1>'
         f'<p class="lede">{esc(rows.get("name") or "（分类库无此码）")}'
         f'{" · " + esc(rows["specialty"]) if rows.get("specialty") else ""}'
@@ -2525,6 +2553,24 @@ def code_page(code: str, store: Any = None) -> str:
         + (f'<h2>这个码下注册最多的公司</h2><div class="card"><table><thead><tr><th>#</th><th>公司</th><th>设备数</th>'
            f'</tr></thead><tbody>{leaders}</tbody></table></div>' if leaders else "")
     )
+
+
+def _crumbs(items: list[tuple[str, str]]) -> str:
+    """A trail back up, one level per hop.
+
+    Round 179. Measured on the deep pages: `/code?code=FSM` and `/device?query=…` carried only the top nav and 「← 重新查询」 - the second
+    one goes back to an empty search box, so a reader who arrived from a specialty page cannot return to it. A breadcrumb that names the
+    parent is the difference between "I can explore" and "I have to retype the name".
+
+    Each item is (label, href); an empty href renders as plain text (the current page).
+    """
+    if not items:
+        return ""
+    parts = []
+    for label, href in items:
+        text = esc(str(label))
+        parts.append(f'<a href="{esc(href)}">{text}</a>' if href else f"<span>{text}</span>")
+    return '<p class="crumbs small muted">' + " › ".join(parts) + "</p>"
 
 
 def _code_peers_block(peers: Mapping[str, Sequence[Mapping[str, Any]]], head: Any,
@@ -2846,7 +2892,7 @@ def device_dossier(timeline: Any, *, query: str, store: Any = None,
     gaps = "".join(gap_note(code) for code in dict.fromkeys(timeline.gaps or []))
 
     body = f"""
-<p class="small muted"><a href="/">← 重新查询</a></p>
+{_device_crumbs(head)}
 <h1>{esc(head.brand_name or head.version_or_model or query)}</h1>
 {substitution_note}
 <p class="lede"><a href="/company?q={esc(head.company_name or '')}">{esc(head.company_name or "厂商未知")}</a>
@@ -6759,6 +6805,7 @@ def paper_page(*, record: Mapping[str, Any] | None, terms: Sequence[Mapping[str,
         date_note = f' · {esc(raw_date)}' if raw_date else ""
 
     body = f"""
+{_crumbs([("首页", "/"), ("论文索引", "/preprints"), (paper_id, "")])}
 <p class="small muted"><a href="/">← 重新查询</a></p>
 <h1>{esc(record.get("title") or paper_id)}</h1>
 <p class="small muted">导出：<a href="/download?kind=paper&format=md&q={esc(paper_id)}">Markdown</a>
