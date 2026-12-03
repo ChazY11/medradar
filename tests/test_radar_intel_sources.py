@@ -16148,6 +16148,24 @@ def test_whole_database_aggregates_are_read_from_the_materialised_table(tmp_path
     assert "build_agg_cache.py" in nightly
 
 
+def test_the_device_page_puts_its_own_record_before_field_context():
+    """Programme round 6. Measured on /device?query=K213506 before the change: 「Dental 这个领域的文献在谈什么」 sat at character 409 of the
+    rendered text and 「1 · 批文与规格」 at 1008 - a reader holding a K number read a word-frequency cloud about the field before learning what
+    approved the device. The two context blocks now sit in their own section after the five evidence sections, labelled as background."""
+    from pathlib import Path as _P
+
+    pages = (_P(__file__).resolve().parents[1] / "medradar" / "radar" / "pages.py").read_text(encoding="utf-8").replace("\r\n", "\n")
+
+    # The context blocks are no longer emitted before the evidence sections.
+    head = pages[pages.index("def device_dossier("):]
+    first_section = head.index("<h2>1 · 批文与规格</h2>")
+    assert head.index("_field_topics_line(timeline, store)") > first_section
+    assert head.index("_code_peers_block(code_peers") > first_section
+    # And they are labelled as background rather than presented as the device's evidence.
+    assert "背景：这个领域和这个产品码" in pages
+    assert "不是这台器械的证据" in pages
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 

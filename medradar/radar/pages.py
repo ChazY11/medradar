@@ -3037,8 +3037,6 @@ def device_dossier(timeline: Any, *, query: str, store: Any = None,
 {_device_verdict(head, failures, store)}
 <div class="grid" style="margin-top:12px">{summary_cards}</div>
 {zero_notes_html}
-{_field_topics_line(timeline, store)}
-{_code_peers_block(code_peers or {}, head, code_peers_gap)}
 {shelf}
 
 <h2>1 · 批文与规格</h2>
@@ -3066,6 +3064,15 @@ def device_dossier(timeline: Any, *, query: str, store: Any = None,
 <h2>5 · 相关论文</h2>
 <p class="muted small">来源：已归档全文。提到名称不等于研究这台设备。</p>
 {paper_html}
+
+<!-- Round 6 (programme): these two blocks are about the field and the code, not about this device, and they used to sit above the
+     device's own record - measured on /device?query=K213506, the field word-cloud started at character 409 and 「1 · 批文与规格」 at 1008, so a
+     reader holding a K number read about somebody else's literature before learning what approved this device. -->
+<h2>背景：这个领域和这个产品码</h2>
+<p class="muted small">下面两块是<b>背景</b>，不是这台器械的证据：左边/上面是领域内论文用词的分布，
+右边/下面是同一产品码下注册设备最多的公司。判断这台器械请看上面五节。</p>
+{_field_topics_line(timeline, store)}
+{_code_peers_block(code_peers or {}, head, code_peers_gap)}
 
 {f'<h2>无法回答的部分</h2>{gaps}' if gaps else ''}
 
