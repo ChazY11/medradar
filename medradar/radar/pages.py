@@ -4486,6 +4486,7 @@ def _bodyless_page(payload: Mapping[str, Any], *, all_rows: Sequence[Mapping[str
         abstracts = {}
     cells = []
     downgraded = 0
+    excerpt_only = 0
     source_counts: dict[str, int] = {}
     notice_count = 0
     # Round 78: the route slices the rows to `limit` before rendering, so counting inside this loop produced 「其中 24 条已经
@@ -4498,6 +4499,15 @@ def _bodyless_page(payload: Mapping[str, Any], *, all_rows: Sequence[Mapping[str
         entry_full = abstract_lookup(abstracts, identifier=str(item.get("identifier") or ""),
                                      doi=str(item.get("doi") or ""))
         if entry_full:
+            # Round 14, closing K-10. This counted **any** entry as 「降级为摘要」, including the 118 that carry only an excerpt of open full
+            # text. The page then said 「333 条已降级为摘要（作者摘要）」 and, two lines below, 「摘要来源：pmc-excerpt 118」 - it contradicted
+            # itself, and `tools/audit_evidence.py` measured 215 by subtracting the excerpts. An excerpt answers "what is this about" without
+            # being the authors' abstract, so it gets its own number and its own sentence.
+            if entry_full.get("excerpt"):
+                excerpt_only += 1
+                _src = str(entry_full.get("source") or "unknown")
+                source_counts[_src] = source_counts.get(_src, 0) + 1
+                continue
             downgraded += 1
             # Round 107: which source the abstract came from. 「173 条已降级」 hides that some came from the preprint
             # server and some from a fallback index - different provenance, different odds the text is complete.
@@ -4505,7 +4515,10 @@ def _bodyless_page(payload: Mapping[str, Any], *, all_rows: Sequence[Mapping[str
             # number is hidden.
             from .paper_abstract import notice_kind as _notice_kind
 
-            if _notice_kind(entry_full.get("abstract")):
+            # Round 14: an excerpt is body text, and body text mentions retractions without being one. The page said 「18 条其实是撤稿」
+            # while `_bodyless_totals` - the same page's other counter - said 9; the nine extras came from scanning excerpt text for
+            # "withdrawn"/"retracted". Excerpts are counted separately now and never scanned for notices.
+            if not entry_full.get("excerpt") and _notice_kind(entry_full.get("abstract")):
                 notice_count += 1
             _src = str(entry_full.get("source") or "unknown")
             source_counts[_src] = source_counts.get(_src, 0) + 1
@@ -4570,7 +4583,9 @@ def _bodyless_page(payload: Mapping[str, Any], *, all_rows: Sequence[Mapping[str
                          doi=str(item.get("doi") or "")):
             absent_count += 1
     # Round 78: `rows` is the page slice, the two counters are the whole list, so this printed 「-241 条还没有查过」.
-    unseen = max(0, len(counted) - downgraded - absent_count)
+    # Round 14: excerpts left `downgraded`, so they must leave it in this subtraction too - otherwise the 118 rows we *did* look at reappear as
+    # 「还没有查过」 (measured: 130 instead of 12 when only the counter moved).
+    unseen = max(0, len(counted) - downgraded - excerpt_only - absent_count)
     # Round 114: 「32 条还没有查过」 was a number with no list behind it. These are the records the next nights will ask about,
     # so the page shows the identifiers - a reader can check one of them by hand, and a number that cannot be checked is a
     # number to be taken on faith.
@@ -4600,6 +4615,10 @@ def _bodyless_page(payload: Mapping[str, Any], *, all_rows: Sequence[Mapping[str
                       # Round 130: the notices clause belongs to the downgraded total, not inside the absent
                       # parenthetical - placed there it read as "9 of the 118 absences are notices", which is false.
                       + (f'；其中 {n(notice_count)} 条其实是撤稿或撤版声明——不是摘要' if notice_count else "")
+                      # Round 14: the excerpt population is a different level of downgrade. Saying it with its own number is what stops the
+                      # page from claiming 333 author abstracts while listing 118 pmc-excerpt sources underneath.
+                      + (f'；另有 <b>{n(excerpt_only)} 条</b>只有开放全文的<b>节选</b>，没有作者摘要——'
+                         '节选能回答「这篇在讲什么」，但它不是摘要' if excerpt_only else "")
                       + "；" + render_sentence("absent", absent=absent_count)
                       + (f'；其中 {n(rechecked)} 条在 {esc(rechecked_at)} 复核过，仍未取到' if rechecked else "")
                       + "）"

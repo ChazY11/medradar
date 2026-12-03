@@ -43,7 +43,7 @@ GROUPS: dict[str, tuple[str, str]] = {
 
 
 def report(db: str = DB) -> dict[str, object]:
-    conn = sqlite3.connect(f"file:{db}?mode=ro", uri=True)
+    conn = sqlite3.connect(f"file:{db}?mode=ro", uri=True, timeout=120)  # Round 14: the nightly holds a write lock for minutes; without a busy timeout this raised 'database is locked'
     try:
         rows = conn.execute(
             "SELECT organization_norm, count(*) FROM bulk_patent_assignee "
