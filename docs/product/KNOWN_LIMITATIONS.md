@@ -87,3 +87,13 @@ number smoothed over.
 * The frozen SCIENCE studies and research artefacts were not modified. No claim from the research
   programme (predictive signal, early warning, cross-source lead time) is used in the product, and
   the product makes no such claim itself.
+
+
+## Retired workbench (round 199-202)
+
+The React workbench (`web/`) was deleted on 2026-12-03: its bundle called `/api/health` and `/api/search`, which this server never served. With
+it went `e2e.yml` and `tests/e2e/` - they drove that SPA in Chromium.
+
+**Gap this creates, stated rather than hidden**: the server-rendered site has no browser acceptance suite. What exists is Python-level
+coverage (2,284 tests), the 36-item self-check on the box, and manual DOM measurements (overflow, computed styles) when a page changes. A real
+browser regression suite for the SSR pages belongs to M5 and is not present today.

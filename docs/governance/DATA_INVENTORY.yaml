@@ -1203,16 +1203,6 @@ entries:
     status: GREEN
     content: json
     synthetic: false
-  - path: tests/e2e/package-lock.json
-    source_id: synthetic_fixtures
-    status: GREEN
-    content: json
-    synthetic: true
-  - path: tests/e2e/package.json
-    source_id: synthetic_fixtures
-    status: GREEN
-    content: json
-    synthetic: true
   - path: tests/fixtures/calibration/heuristic/responses.json
     source_id: synthetic_fixtures
     status: GREEN

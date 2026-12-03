@@ -76,6 +76,11 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           python -m pip install .
+      # Round 202: `selftest` discovers tests/ through unittest, and several radar modules import pytest at module scope (they skip
+      # themselves under unittest only after that import succeeds). Measured in run 46999923258: 3 jobs died on
+      # `ModuleNotFoundError: No module named 'pytest'` while the same suite passes locally.
+      - name: Install the test extra (pytest is imported by the radar suites)
+        run: python -m pip install pytest
       - name: Offline test suite (no network)
         run: python -m medradar selftest
       - name: Config loads from the installed wheel (temp cwd)
@@ -108,8 +113,9 @@ jobs:
         run: python -m pytest tests/product -q
       - name: RADAR-001 live-intelligence suite (offline, no network, no model)
         run: python -m pytest tests -k radar -q
-      - name: Committed UI build is present
-        run: python -c "from pathlib import Path; assert Path('web/dist/index.html').is_file(); assert (Path('medradar/product/snapshot/snapshot.json')).is_file(); print('committed snapshot and UI build present')"
+      - name: Committed snapshot is present
+        # Round 202: the workbench UI build is gone with web/; the snapshot the API reads is what still has to ship.
+        run: python -c "from pathlib import Path; assert (Path('medradar/product/snapshot/snapshot.json')).is_file(); print('committed snapshot present')"
       - name: Serve smoke test (in-process API)
         run: |
           python -c "from fastapi.testclient import TestClient; from medradar.product.api import create_app; client = TestClient(create_app()); health = client.get('/api/health'); assert health.status_code == 200, health.text; meta = client.get('/api/meta').json(); events = client.get('/api/events?page_size=10').json(); assert events['total'] > 0; print({'status': health.json()['status'], 'organizations': meta['coverage']['tracked_organizations'], 'records': meta['coverage']['total_records'], 'events_page': len(events['items'])})"
@@ -135,26 +141,3 @@ jobs:
       - name: API status is explicit without a pipeline database
         run: |
           python -c "from fastapi.testclient import TestClient; from medradar.product.api import create_app; c=TestClient(create_app()); b=c.get('/api/data-status').json(); assert b['configured'] is False, b; assert b['state']=='not_configured'; assert b['terminology']['real_time_claim'] is False; print({'state': b['state'], 'sources': len(b['sources'])})"
-
-  data-pipeline-web:
-    name: DATA-001 data-status web build
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-      - uses: actions/setup-node@v4
-        with:
-          node-version: "24"
-          cache: npm
-          cache-dependency-path: web/package-lock.json
-      - name: Install and build the workbench
-        working-directory: web
-        run: |
-          npm ci
-          npm run build
-      - name: The committed build must contain the new route
-        run: |
-          python -c "from pathlib import Path; html=Path('web/dist/index.html').read_text(); assert 'index-' in html; print('web build present')"
-          grep -R "Data synchronization" web/dist
