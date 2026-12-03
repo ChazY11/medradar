@@ -8,10 +8,10 @@ After=medradar-radar-web.service
 Wants=medradar-radar-web.service
 
 [Service]
-# Round 3: without this, a one-shot that has already succeeded is inactive, so `PartOf=` on the web unit restarts nothing and a
-# restart left every page cold again (measured: /company?q=Medtronic 34 s after a restart whose warm-up never re-ran).
+# Round 4: this unit is deliberately NOT `RemainAfterExit=yes`. That made a restart propagate here, but it also left the unit permanently
+# "active (exited)", so the periodic timer's start was a no-op (measured: the journal had no new lines after a timer tick). The web unit now
+# starts this one explicitly after start, and the timer re-runs it every 30 minutes.
 Type=oneshot
-RemainAfterExit=yes
 User=medradar
 Group=medradar
 Environment=HOME=/srv/medradar

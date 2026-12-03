@@ -16058,8 +16058,12 @@ def test_whole_database_aggregates_are_memoised_per_database_version():
         # Arguments are part of the key: another specialty must not collide.
         other = wrapped(ref, "y", limit=3)
         assert other["tag"] == "y" and calls["n"] == 2
-        # A different database version is a different key.
+        # Round 4: touching the file is NOT an invalidation signal any more - any table write would do that, and a warmed page fell from
+        # 0.16 s to 7.8 s for no data change. The entry expires on a clock instead (TTL), so a touch keeps the cached value.
         os.utime(path, (1, 1))
+        assert wrapped(ref) == first and calls["n"] == 2
+        # The TTL itself is the invalidation: expire it by hand and the next call recomputes.
+        wrapped.memo.ttl_seconds = -1.0
         wrapped(ref)
         assert calls["n"] == 3
     finally:
@@ -16072,6 +16076,25 @@ def test_whole_database_aggregates_are_memoised_per_database_version():
     pp = (root / "medradar" / "radar" / "paper_passes.py").read_text(encoding="utf-8")
     assert "aggregate(\"failure_index.coverage\"" in fi
     assert "aggregate(\"paper_passes.field_topics\"" in pp
+
+
+def test_the_warm_up_re_runs_on_restart_and_on_a_timer():
+    """Programme round 4. A completed `Type=oneshot` is inactive, so `PartOf=` on the web unit restarted nothing and a restart left every page
+    cold (measured: /company?q=Medtronic 33.6 s). The web unit now starts the warm-up explicitly, and a timer re-runs it because the box evicts
+    the reference file's index pages under memory pressure (measured: /ops 0.02 s -> 15.8 s with nothing restarting)."""
+    from pathlib import Path as _P
+
+    root = _P(__file__).resolve().parents[1]
+    web = (root / "deploy" / "systemd" / "medradar-radar-web.service").read_text(encoding="utf-8")
+    assert "systemctl --no-block start medradar-warm.service" in web
+    warm = (root / "deploy" / "ops" / "medradar-warm.service").read_text(encoding="utf-8")
+    # Deliberately not RemainAfterExit: that made the timer's start a no-op.
+    assert "RemainAfterExit=yes\n" not in warm
+    timer = (root / "deploy" / "ops" / "medradar-warm.timer").read_text(encoding="utf-8")
+    assert "OnUnitActiveSec=30min" in timer and "WantedBy=timers.target" in timer
+    # The memo expires on a clock, not on the file's mtime: any table write bumps mtime and used to invalidate everything.
+    memo = (root / "medradar" / "radar" / "dbmemo.py").read_text(encoding="utf-8")
+    assert "ttl_seconds" in memo and "st_mtime_ns" not in memo.split("def key")[1][:600]
 
 
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):

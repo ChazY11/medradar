@@ -23,7 +23,7 @@ Ordered by what hurts a reader most. Nothing here is "fine because it is documen
 
 | # | Issue | Evidence |
 | --- | --- | --- |
-| K-9 | `/compare` still takes 3.7-7.3 s for a pair that is not page-cached, and this round did **not** prove where. What is known: with the aggregates warm, `_company_data` costs 0.57 s per company (`Globus`), and two companies in one process cost 0.62 s + 0.26 s. So the remainder is in the compare render or in per-request state, not in the company query. Next step: instrument `compare_page` itself rather than the data builder | measured 2026-12-03: `/compare?q=Zimmer,Stryker` 3.68 s, `NuVasive,Globus` 7.32 s, `Arthrex,Aesculap` 4.79 s, while `/compare?q=Medtronic,Bauerfeind` (page-cached) was 0.08 s |
+| K-9 | `/compare` has three regimes, all measured: **cached pair** 0.01-0.22 s; **uncached pair in a warm process** 1.1-2.4 s (`_company_data` 0.41-0.67 s per company + per-specialty caches); **uncached pair in a cold process** 4-5 s, of which 4.3 s is the three whole-database aggregates (`term_field_spread` 2.9 s, `coverage` 0.5 s, `census` 0.5 s). The memo removes the repeat but not the first. Closing the cold regime needs the aggregates materialised offline (nightly), not memory | 2026-12-03, after the memo and the warm-up: local 0.007-0.03 s cached, 0.50 + 0.58 s per company warm, 4.31 s globals cold |
 
 ## P2
 
