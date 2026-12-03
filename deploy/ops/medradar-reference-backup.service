@@ -1,0 +1,23 @@
+[Unit]
+Description=MedRadar reference store backup (online API, verified, keep 1)
+# Round 19 of the programme. Round 18 built `tools/backup_reference.py` and took the first verified copy by hand; a backup that depends on
+# somebody remembering is the same gap with a newer file in it.
+#
+# `--keep 1` is deliberate: the store is 2.9 GB and the box has ~6.6 GB free, so two copies plus the live database do not fit. One verified
+# copy is the honest maximum here, and the tool deletes the older one only after the new one passes verification.
+#
+# Runs before the nightly (which starts 04:24) and before the daily data backup, so a failure is visible in the morning rather than after a
+# night of writes.
+[Service]
+Type=oneshot
+User=medradar
+Group=medradar
+Environment=HOME=/srv/medradar
+WorkingDirectory=/srv/medradar
+ExecStart=/srv/medradar/radar-venv/bin/python /srv/medradar/radar/releases/intel-v4-202611231850/tools/backup_reference.py --keep 1 --json
+# Deep verification on this database takes ~10 minutes; the ceiling leaves room for a slower disk without ever looking hung.
+TimeoutStartSec=45min
+Nice=10
+IOSchedulingClass=idle
+# A failed backup must be red, not silent: the tool exits 1 when the copy does not verify.
+SuccessExitStatus=0
