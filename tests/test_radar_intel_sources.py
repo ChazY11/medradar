@@ -5124,7 +5124,10 @@ def test_the_field_list_can_be_sorted_by_how_recent_its_literature_is(tmp_path):
     assert "近 90 天占比" in page
     assert "67%" in page and "2/3" in page
     # Sorted by recency, so the 77% field comes first.
-    assert page.index("Hematology") < page.index("Dental")
+    # Round 8: the verdict sentence above the table now names the largest field, so a page-wide `index` finds that mention first and the
+    # assertion silently measured the wrong thing. Order is a claim about the table, so measure inside the table.
+    table = page[page.index("<tbody>"):page.index("</tbody>")]
+    assert table.index("Hematology") < table.index("Dental")
     # The cap that makes the ratio a density signal rather than an output count is stated.
     assert "只保留最新的 120 篇" in page
 
@@ -16181,6 +16184,23 @@ def test_the_product_code_page_states_scale_concentration_and_match_strength():
     assert "谈集中度没有意义" in pages and "devices < 200" in pages
     # And the verdict is actually rendered on the page.
     assert "+ _code_verdict(rows, want) +" in pages
+
+
+def test_the_areas_page_states_the_split_and_why_it_does_not_sum_to_the_device_count():
+    """Programme round 8. `/areas` opened with a caption and then the tables - nothing said how lopsided the split is or how much of the field
+    list has literature. The verdict now says all three, including why the领域 totals (5,286,601) exceed the device count (5,258,159): a device
+    with several product codes is counted under each."""
+    from pathlib import Path as _P
+
+    pages = (_P(__file__).resolve().parents[1] / "medradar" / "radar" / "pages.py").read_text(encoding="utf-8").replace("\r\n", "\n")
+
+    assert "def _areas_verdict(" in pages
+    # The denominator caveat is part of the sentence, not a footnote three screens down.
+    assert "同一台设备带多个产品码时在各自领域里都计一次" in pages
+    # Literature coverage is stated as a fraction of the field list, with the right reading for an empty one.
+    assert "个领域已经抓到论文" in pages and "那说明还没抓，不是没有研究" in pages
+    # And the sentence is rendered.
+    assert "{_areas_verdict(items, literature, order)}" in pages
 
 
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):

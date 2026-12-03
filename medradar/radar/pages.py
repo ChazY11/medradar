@@ -7457,6 +7457,45 @@ def order_area_items(items: Sequence[Mapping[str, Any]], order: str, *,
     return sorted(rows, key=lambda item: -int(item.get("devices") or 0))
 
 
+def _areas_verdict(items: Sequence[Mapping[str, Any]], literature: Mapping[str, Any], order: str) -> str:
+    """One sentence about the whole market split, before the tabs and tables.
+
+    Round 8 of the programme, backlog P1-2. `/areas` opened with a caption (「全库 21 个技术领域里，各自有多少设备、多少家公司」) and then the
+    tables - no statement of what the split actually looks like. A reader deciding where to look needs three things at once: how many fields the
+    register uses, how lopsided they are, and how much of the field list has any literature at all.
+
+    Every clause carries its denominator, and the caveat that a device with several product codes is counted under each is stated rather than
+    implied - it is the reason these numbers do not sum to 5,258,159.
+    """
+    rows = [item for item in items if isinstance(item, Mapping)]
+    if not rows:
+        return ""
+    fields = len(rows)
+    total_devices = sum(int(item.get("devices") or 0) for item in rows)
+    if not total_devices:
+        return ""
+
+    top = max(rows, key=lambda item: int(item.get("devices") or 0))
+    top_name = str(top.get("specialty") or top.get("name") or "")
+    top_devices = int(top.get("devices") or 0)
+    share = top_devices * 100.0 / total_devices
+
+    parts = [f'注册表把器械分成 <b>{fields} 个技术领域</b>，合计 <b>{n(total_devices)} 条</b>注册（同一台设备带多个产品码时在各自领域里都计一次，'
+             '所以这不等于器械总数）']
+    parts.append(f'；最大的是 <b>{esc(top_name)}</b>，{n(top_devices)} 条，占 <b>{share:.1f}%</b>')
+
+    # How much of the field list has literature at all - the question the paper column cannot answer on its own.
+    have_papers = [item for item in rows
+                   if int((literature.get(str(item.get("specialty") or "")) or {}).get("papers") or 0) > 0]
+    if literature:
+        parts.append(f'；{len(have_papers)} / {fields} 个领域已经抓到论文，'
+                     f'其余 {fields - len(have_papers)} 个是空的（那说明还没抓，不是没有研究）')
+
+    if order != "devices":
+        parts.append('；下面按你选的列排序，句子里的排名仍按注册设备数说')
+    return '<p class="verdict">' + "".join(parts) + '。</p>'
+
+
 def areas_page(*, data: Mapping[str, Any]) -> str:
     """Every medical specialty in the register: how big, and who is crowded into it.
 
@@ -7588,6 +7627,7 @@ def areas_page(*, data: Mapping[str, Any]) -> str:
 <h1>技术领域分布</h1>
 <p class="lede">按 FDA 产品码分类，全库 {n(len(items))} 个技术领域里，各自有多少设备、多少家公司，
 以及设备数最多的那几家。点公司名直接进档案。</p>
+{_areas_verdict(items, literature, order)}
 <p class="small">{tabs}</p>
 <p class="muted small">{esc(order_note)}</p>
 {rising_block}
