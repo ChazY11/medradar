@@ -1,0 +1,12 @@
+[Unit]
+Description=Weekly verified backup of the MedRadar reference store
+# Round 19. Sunday 02:50 - after Saturday's traffic, before the nightly at 04:24, and inside the low-traffic window the other jobs use.
+[Timer]
+OnCalendar=Sun 02:50
+# A machine that was down at 02:50 takes the backup when it comes back rather than skipping a week.
+Persistent=true
+AccuracySec=10min
+RandomizedDelaySec=5min
+
+[Install]
+WantedBy=timers.target

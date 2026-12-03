@@ -92,25 +92,33 @@ def recompute(radar_dir: str) -> dict[str, int]:
 
     from medradar.radar.paper_abstract import notice_kind
 
-    downgraded = absent = notices = 0
+    # Round 19: an excerpt of open full text is a different level of downgrade from an author abstract, and the page says so with its own
+    # number (215 作者摘要 + 118 只节选 + 12 未查 = 345). This auditor counted all 333 as abstracts and scanned excerpt body text for
+    # retraction phrases - the same two errors the page fixed in round 14, still live one level down. Page and checker must read the same
+    # corpus the same way or the checker measures a different page.
+    downgraded = absent = notices = excerpts = 0
     for row in rows:
         ident, doi = str(row.get("identifier") or ""), str(row.get("doi") or "")
         if positive(ident, doi):
+            entry = None
+            for key in (ident, doi):
+                candidate = cache.get(key) if key else None
+                if isinstance(candidate, dict) and str(candidate.get("abstract") or "").strip():
+                    entry = candidate
+                    break
+            if isinstance(entry, dict) and entry.get("excerpt"):
+                excerpts += 1
+                continue
             downgraded += 1
             # Of the downgraded, how many are a retraction or withdrawal notice rather than an abstract. Round 130: the page
             # said 「215 条已降级」 and 9 of those are notices - true as a count, misleading as a description.
-            text = ""
-            for key in (ident, doi):
-                entry = cache.get(key) if key else None
-                if isinstance(entry, dict) and str(entry.get("abstract") or "").strip():
-                    text = str(entry.get("abstract"))
-                    break
+            text = str(entry.get("abstract") or "") if isinstance(entry, dict) else ""
             if notice_kind(text):
                 notices += 1
         elif marked(ident, doi):
             absent += 1
-    return {"total": len(rows), "downgraded": downgraded, "absent": absent,
-            "unseen": max(0, len(rows) - downgraded - absent), "notices": notices}
+    return {"total": len(rows), "downgraded": downgraded, "absent": absent, "excerpts": excerpts,
+            "unseen": max(0, len(rows) - downgraded - excerpts - absent), "notices": notices}
 
 
 def audit(html: str | None, radar_dir: str, *, base: str = "http://127.0.0.1:8791",

@@ -13088,7 +13088,9 @@ def test_the_four_numbers_on_the_preprints_page_can_be_recomputed(tmp_path):
     (work / "paper_abstracts.json").write_text(json.dumps(cache), encoding="utf-8")
     # `notices` is a subset of `downgraded`, reported separately (round 130): a retraction notice counted. as an abstract was
     # true as a number and wrong as a description.
-    assert recompute(str(work)) == {"total": 5, "downgraded": 1, "absent": 1, "unseen": 3, "notices": 0}
+    # Round 19: `excerpts` is a fourth level - an excerpt of open full text is not an author abstract. The page says so with its own
+    # number, so the recomputation must produce the same shape.
+    assert recompute(str(work)) == {"total": 5, "downgraded": 1, "absent": 1, "excerpts": 0, "unseen": 3, "notices": 0}
 
     # The fixture is composed **from the templates** the page renders - a hand-written sentence shape would make this test
     # assert on the test's own wording rather than on the page's (round 122).
@@ -16407,6 +16409,25 @@ def test_a_reference_backup_must_exist_and_be_readable(tmp_path):
 
     # Age is a gate: a copy older than the limit fails rather than being silently accepted.
     assert check(str(db), str(dest), max_age_days=0)["verdict"] == "fail"
+
+
+def test_the_reference_backup_has_a_timer_and_the_checker_reads_like_the_page():
+    """Programme round 19. Round 18 took the first verified copy by hand; a backup that depends on somebody remembering is the same gap with a
+    newer file in it. And round 14 changed the page to count an excerpt separately from an author abstract, which left `preprints_audit`
+    measuring the old way (page 9 notices, recomputed 18)."""
+    from pathlib import Path as _P
+
+    root = _P(__file__).resolve().parents[1]
+    timer = (root / "deploy" / "ops" / "medradar-reference-backup.timer").read_text(encoding="utf-8")
+    assert "OnCalendar=" in timer and "WantedBy=timers.target" in timer
+    service = (root / "deploy" / "ops" / "medradar-reference-backup.service").read_text(encoding="utf-8")
+    assert "backup_reference.py" in service and "--keep 1" in service
+    # One copy, because two plus the live 2.9 GB store do not fit.
+    assert "TimeoutStartSec=45min" in service
+
+    audit = (root / "tools" / "preprints_audit.py").read_text(encoding="utf-8").replace("\r\n", "\n")
+    assert 'entry.get("excerpt")' in audit
+    assert "- downgraded - excerpts - absent" in audit
 
 
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
