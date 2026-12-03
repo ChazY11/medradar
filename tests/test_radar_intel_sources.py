@@ -8509,8 +8509,9 @@ def test_one_command_runs_every_check_and_never_reports_unknown_as_pass():
     names = [name for name, _argv, _meaning, _slow in module.CHECKS]
     # Order is the contract (the noisy probes sit before the cheap audits); the count is not, and hard-coding it has now
     # gone stale three times as checks were added.
-    # Round 13: `disk headroom` sits right after `deploy stamp` - both answer "can this deployment still write".
-    assert names[:7] == ["deploy drift", "deploy stamp", "disk headroom", "ops doc", "host audit",
+    # Round 13 added `disk headroom` right after `deploy stamp` - both answer "can this deployment still write".
+    # Round 18 added `reference backup` next to it - both answer "could this deployment be restored".
+    assert names[:8] == ["deploy drift", "deploy stamp", "reference backup", "disk headroom", "ops doc", "host audit",
                          "store probe", "quiet report"]
     assert "export audit" in names and names[-1] == "gap audit"
     assert "tool smoke" in names
@@ -16358,6 +16359,54 @@ def test_the_wal_decision_is_recorded_and_backups_stay_online():
     # And the state file records the gap that switching exposed.
     issues = (root / "KNOWN_ISSUES.md").read_text(encoding="utf-8")
     assert "K-12" in issues
+
+
+def test_a_reference_backup_must_exist_and_be_readable(tmp_path):
+    """Programme round 18, closing K-12. The 2.9 GB store every page reads had **no current backup** - found while switching to WAL. The check
+    asks "would a restore work today": the newest copy must be a real SQLite file with the expected table and not older than the limit. The deep
+    `integrity_check` costs ~10 minutes on this database, so it runs only when a copy is taken, never from the selfcheck item."""
+    import sqlite3
+    import sys as _sys
+    from pathlib import Path as _P
+
+    root = _P(__file__).resolve().parents[1]
+    if str(root) not in _sys.path:
+        _sys.path.insert(0, str(root))
+    from tools.backup_reference import check
+
+    db = tmp_path / "ref.db"
+    conn = sqlite3.connect(db)
+    conn.execute("CREATE TABLE udi_device (device_key TEXT, labeler_duns TEXT)")
+    for index in range(3):
+        conn.execute("INSERT INTO udi_device VALUES (?,?)", (f"D{index}", "1"))
+    conn.execute("CREATE TABLE udi_premarket (submission_number TEXT, device_key TEXT)")
+    conn.commit()
+    conn.close()
+
+    dest = tmp_path / "backups"
+    dest.mkdir()
+
+    # Nothing to restore from.
+    empty = check(str(db), str(dest))
+    assert empty["verdict"] == "fail" and "没有备份" in str(empty["reason"])
+
+    # A copy that is not a database must not pass just because it has the right name.
+    (dest / "reference-20261201T000000Z.db").write_bytes(b"not a database at all")
+    assert check(str(db), str(dest))["verdict"] == "fail"
+
+    # A real copy passes and reports the expected row count.
+    (dest / "reference-20261201T000000Z.db").unlink()
+    good = dest / "reference-20261201T000000Z.db"
+    src = sqlite3.connect(db)
+    dst = sqlite3.connect(good)
+    src.backup(dst)
+    dst.close()
+    src.close()
+    result = check(str(db), str(dest))
+    assert result["verdict"] == "ok" and result["rows"] == 3
+
+    # Age is a gate: a copy older than the limit fails rather than being silently accepted.
+    assert check(str(db), str(dest), max_age_days=0)["verdict"] == "fail"
 
 
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):

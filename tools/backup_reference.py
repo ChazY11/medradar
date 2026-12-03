@@ -1,0 +1,182 @@
+#!/usr/bin/env python3
+"""One verified copy of the reference store, taken with SQLite's online backup API.
+
+Round 18 of the programme, closing K-12. Found while switching the store to WAL: the site's 2.9 GB reference database - the one every page reads -
+had **no current backup**. `medradar/radar/backup.py` copies the radar *ledger* (irreplaceable); the reference store was only present as a
+2026-12-02 `.bak180` and a 2026-11-23 `.gz`. It is re-derivable from the FDA sources, but a rebuild is ~50 minutes and needs those sources.
+
+Two rules this tool follows, learned the hard way on this box:
+
+* **the online backup API, not a file copy.** Since round 17 the store runs in WAL, and `cp reference_slim.db` would silently produce a database
+  missing its newest committed pages. `Connection.backup` reads through the WAL and yields a consistent snapshot.
+* **a backup nobody verified is a hope.** Every copy is opened and checked: `PRAGMA integrity_check`, then three counts compared against the
+  source. A copy that fails is deleted and the tool exits 1, so a broken backup cannot sit there looking like a good one.
+
+    python3 tools/backup_reference.py                          # back up, verify, keep 2
+    python3 tools/backup_reference.py --keep 1 --json
+    python3 tools/backup_reference.py --check                  # do not copy; is a usable backup present?
+
+`--check` is what the selfcheck item calls: it answers "would a restore work today", not "did a file get written".
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import shutil
+import sqlite3
+import sys
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
+DEFAULT_DB = "/srv/medradar/reference_slim.db"
+DEFAULT_DEST = "/srv/medradar/var/backup/reference"
+_VERIFY_QUERIES = (
+    "SELECT COUNT(*) FROM udi_device",
+    "SELECT COUNT(DISTINCT device_key) FROM udi_device",
+    "SELECT COUNT(*) FROM udi_premarket",
+)
+
+
+def _connect_ro(path: str) -> sqlite3.Connection:
+    return sqlite3.connect(f"file:{path}?mode=ro", uri=True, timeout=120)
+
+
+def _counts(connection: sqlite3.Connection) -> dict[str, int]:
+    out: dict[str, int] = {}
+    for sql in _VERIFY_QUERIES:
+        try:
+            out[sql] = int(connection.execute(sql).fetchone()[0])
+        except sqlite3.Error:
+            out[sql] = -1
+    return out
+
+
+def backups(dest: Path) -> list[Path]:
+    return sorted((p for p in dest.glob("reference-*.db") if p.is_file()), key=lambda p: p.name)
+
+
+def check(db: str = DEFAULT_DB, dest: str = DEFAULT_DEST, *, max_age_days: int = 10) -> dict[str, object]:
+    """Is there a backup recent enough and sound enough to restore from?"""
+    source = Path(db)
+    if not source.is_file():
+        return {"verdict": "unknown", "reason": f"读不到 {db}"}
+    found = backups(Path(dest))
+    if not found:
+        return {"verdict": "fail", "reason": f"{dest} 里没有 reference-*.db——这个库没有备份",
+                "newest": None, "age_days": None}
+    newest = found[-1]
+    age_days = (datetime.now(timezone.utc).timestamp() - newest.stat().st_mtime) / 86400.0
+    # Round 18, measured: `PRAGMA integrity_check` on this 2.9 GB store takes **~10 minutes**. That is fine for the weekly copy and impossible
+    # for the selfcheck item that calls this, so the cheap path proves the file is a readable SQLite database with the expected table, and the
+    # deep check runs only when a backup is taken.
+    try:
+        with newest.open("rb") as handle:
+            magic = handle.read(16)
+        if magic != b"SQLite format 3\x00":
+            return {"verdict": "fail", "reason": f"{newest.name} 不是 SQLite 文件（前 16 字节不对）",
+                    "newest": newest.name, "age_days": round(age_days, 1)}
+        connection = _connect_ro(str(newest))
+        try:
+            rows = int(connection.execute("SELECT COUNT(*) FROM udi_device").fetchone()[0])
+            integrity = "ok"
+        finally:
+            connection.close()
+    except sqlite3.Error as error:
+        return {"verdict": "fail", "reason": f"最新备份打不开：{type(error).__name__}: {error}",
+                "newest": newest.name, "age_days": round(age_days, 1)}
+    if integrity != "ok":
+        return {"verdict": "fail", "reason": f"最新备份 integrity_check={integrity!r}", "newest": newest.name,
+                "age_days": round(age_days, 1)}
+    if age_days > max_age_days:
+        return {"verdict": "fail", "reason": f"最新备份 {age_days:.1f} 天前（上限 {max_age_days} 天）",
+                "newest": newest.name, "age_days": round(age_days, 1), "rows": rows}
+    return {"verdict": "ok", "newest": newest.name, "age_days": round(age_days, 1), "rows": rows}
+
+
+def take(db: str, dest: str, *, keep: int = 2) -> dict[str, object]:
+    source_path = Path(db)
+    if not source_path.is_file():
+        return {"verdict": "unknown", "reason": f"读不到 {db}"}
+    target_dir = Path(dest)
+    target_dir.mkdir(parents=True, exist_ok=True)
+
+    stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+    target = target_dir / f"reference-{stamp}.db"
+
+    src = _connect_ro(db)
+    try:
+        expected = _counts(src)
+        dst = sqlite3.connect(str(target))
+        try:
+            src.backup(dst)
+        finally:
+            dst.close()
+    finally:
+        src.close()
+
+    # Verify, and refuse to keep a copy that does not answer. This deep check costs ~10 minutes on 2.9 GB - acceptable for a weekly copy, which
+    # is why `--check` (called by selfcheck) uses the cheap path instead.
+    check_conn = _connect_ro(str(target))
+    try:
+        integrity = str(check_conn.execute("PRAGMA integrity_check").fetchone()[0])
+        got = _counts(check_conn)
+    finally:
+        check_conn.close()
+
+    if integrity != "ok" or got != expected:
+        target.unlink(missing_ok=True)
+        return {"verdict": "fail", "reason": f"校验失败：integrity={integrity}, counts {got} != {expected}"}
+
+    kept = backups(target_dir)
+    removed = []
+    for old in kept[:-keep] if keep > 0 else []:
+        removed.append(old.name)
+        old.unlink(missing_ok=True)
+
+    return {
+        "verdict": "ok",
+        "file": target.name,
+        "bytes": target.stat().st_size,
+        "seconds": None,
+        "counts": expected,
+        "kept": [p.name for p in backups(target_dir)],
+        "removed": removed,
+    }
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--db", default=DEFAULT_DB)
+    parser.add_argument("--dest", default=DEFAULT_DEST)
+    parser.add_argument("--keep", type=int, default=2)
+    parser.add_argument("--max-age-days", type=int, default=10)
+    parser.add_argument("--check", action="store_true", help="only report whether a usable backup exists")
+    parser.add_argument("--json", action="store_true")
+    args = parser.parse_args(argv)
+
+    if args.check:
+        result = check(args.db, args.dest, max_age_days=args.max_age_days)
+    else:
+        started = datetime.now(timezone.utc)
+        result = take(args.db, args.dest, keep=args.keep)
+        result["seconds"] = round((datetime.now(timezone.utc) - started).total_seconds(), 1)
+
+    if args.json:
+        print(json.dumps(result, ensure_ascii=False))
+    elif result.get("verdict") == "ok":
+        if args.check:
+            print(f"  ok: {result['newest']} · {result['age_days']} 天前 · {result.get('rows', 0):,} 行")
+        else:
+            print(f"  wrote {result['file']} · {result['bytes'] / 1e9:.2f} GB · {result['seconds']}s · "
+                  f"kept {len(result['kept'])} · removed {len(result['removed'])}")
+    else:
+        print(f"  {result.get('verdict')}: {result.get('reason')}")
+
+    if result.get("verdict") == "unknown":
+        return 2
+    return 0 if result.get("verdict") == "ok" else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
