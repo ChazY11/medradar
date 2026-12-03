@@ -16,13 +16,14 @@ from __future__ import annotations
 
 import os
 import threading
+import time
 from typing import Any, Callable
 
 
 class DbMemo:
     """One memo per function name, keyed on (path, mtime_ns, size)."""
 
-    __slots__ = ("_store", "_lock", "_misses", "_hits", "_name")
+    __slots__ = ("_store", "_lock", "_misses", "_hits", "_name", "ttl_seconds")
 
     def __init__(self, name: str) -> None:
         self._store: dict[tuple[Any, ...], Any] = {}
@@ -30,23 +31,31 @@ class DbMemo:
         self._misses = 0
         self._hits = 0
         self._name = name
+        self.ttl_seconds = DbMemo.TTL_SECONDS
+
+    #: Round 4: the file mtime turned out to be the wrong invalidation signal. Anything that writes *any* table - the nightly job, a
+    #: `store_stats` refresh, an operator probe - bumps it, so every aggregate was recomputed and a warmed `/compare` fell from 0.16 s back to
+    #: 7.8 s for no data change. The key is now the path plus the arguments, and the entry expires on a clock instead. Ten minutes is chosen
+    #: against the nightly write at 04:34: the numbers these aggregates hold (code census, failure coverage, term spread) change at most once a
+    #: night, and the pages that print them carry their own build timestamps.
+    TTL_SECONDS = 600.0
 
     def key(self, reference: Any, args: tuple[Any, ...] = (), kwargs: tuple[Any, ...] = ()) -> tuple[Any, ...] | None:
         try:
             path = str(reference.path)
-            stat = os.stat(path)
         except Exception:  # noqa: BLE001 - an unreadable path means "do not cache", not "fail"
             return None
-        return (path, stat.st_mtime_ns, stat.st_size, args, kwargs)
+        return (path, args, kwargs)
 
     def get(self, reference: Any, args: tuple[Any, ...] = (), kwargs: tuple[Any, ...] = ()) -> Any | None:
         key = self.key(reference, args, kwargs)
         if key is None:
             return None
         with self._lock:
-            if key in self._store:
+            entry = self._store.get(key)
+            if entry is not None and (time.monotonic() - entry[1]) < self.ttl_seconds:
                 self._hits += 1
-                return self._store[key]
+                return entry[0]
         return None
 
     def put(self, reference: Any, value: Any, args: tuple[Any, ...] = (), kwargs: tuple[Any, ...] = ()) -> Any:
@@ -54,9 +63,9 @@ class DbMemo:
         if key is not None:
             with self._lock:
                 # A rebuilt database produces a new key; drop the old entries so the dict cannot accumulate one per rebuild.
-                if len(self._store) >= 4:
+                if len(self._store) >= 64:
                     self._store.clear()
-                self._store[key] = value
+                self._store[key] = (value, time.monotonic())
                 self._misses += 1
         return value
 

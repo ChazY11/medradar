@@ -2,6 +2,16 @@
 
 Every entry names the mechanism, the evidence, and the change that stops it recurring. If a lesson can be automated, it has a test.
 
+## 2026-12-03 — A one-shot that already succeeded cannot be restarted by `PartOf=`
+
+The warm-up unit was `Type=oneshot` with `PartOf=medradar-radar-web.service`. After a restart the journal showed no new warm-up lines and
+`/company?q=Medtronic` still took **33.6 s**, because a completed oneshot is **inactive**, and `PartOf=` only propagates a restart to a unit that
+is active. The warm-up therefore ran exactly once - at boot - and every later restart left the pages cold.
+
+**Prevention.** `RemainAfterExit=yes` keeps the unit active after success so the restart propagates. Verified: 33.6 s -> 0.16 s on the first
+visit after a restart. The general lesson: a dependency edge that looks right on paper (`Wants=` + `PartOf=`) can be a no-op depending on the
+unit's *state*, so systemd wiring is verified by reading the journal after a restart, not by reading the unit file.
+
 ## 2026-12-03 — CRLF in a shell script, twice in one session
 
 `Path.write_text` translates `\n` to `\r\n` on Windows. The installed watchdog then failed with `unable to execute: No such file or directory`

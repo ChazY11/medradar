@@ -1,0 +1,14 @@
+[Unit]
+Description=Tick the MedRadar page warm-up every 30 minutes
+# Round 4 of the programme. The warm-up unit runs at start, but the box has 3.7 GB of RAM and the 2.7 GB reference file's index pages are
+# evicted under memory pressure: measured after a deploy, `/ops` went from 0.02 s warm to **15.8 s** without anything restarting, then back to
+# 0.02 s on the next touch. A restart-only warm-up cannot cover that; a slow periodic touch can, at `Nice=10` and `IOSchedulingClass=idle`.
+[Timer]
+OnBootSec=10min
+OnUnitActiveSec=30min
+AccuracySec=2min
+# A single missed tick must not stack up a queue of warm-ups.
+Persistent=false
+
+[Install]
+WantedBy=timers.target
