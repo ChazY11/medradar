@@ -24,7 +24,20 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 DB = "/srv/medradar/reference_slim.db"
 RADAR = "/srv/medradar/data/radar"
-DOC = ROOT / "docs" / "radar" / "AUDIT_31.md"
+def _newest_audit() -> Path:
+    """The latest audit, not a hardcoded one.
+
+    Round 12: this pointed at `AUDIT_31.md` for ever, so every later audit was unchecked - and `AUDIT_31`'s numbers, which were true when it was
+    written, started failing as the database grew (533 applicants claimed vs 561 real). A historical audit **should** drift; the newest one is
+    the claim about today, and that is what this check exists to verify. Measured after pointing it at AUDIT_35: 7 numbers, 0 mismatches.
+    """
+    directory = ROOT / "docs" / "radar"
+    files = sorted(directory.glob("AUDIT_*.md"),
+                   key=lambda path: int(path.stem.split("_")[1]) if path.stem.split("_")[1].isdigit() else 0)
+    return files[-1] if files else directory / "AUDIT_31.md"
+
+
+DOC = _newest_audit()
 
 
 def _measure(db: str, radar: str) -> dict[str, object]:

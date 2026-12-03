@@ -16254,6 +16254,21 @@ def test_the_verdict_ratchet_covers_map_and_preprints():
     assert '<p class="verdict">{render_sentence("total", total=total)}' in pages
 
 
+def test_the_audit_evidence_check_reads_the_newest_audit():
+    """Programme round 12. `tools/audit_evidence.py` pointed at a hardcoded `AUDIT_31.md`, so every later audit went unchecked - and AUDIT_31's
+    numbers, which were true when written, started failing as the database grew (533 applicants claimed vs 561 real). A historical audit should
+    drift; the newest one is the claim about today."""
+    from pathlib import Path as _P
+
+    tool = (_P(__file__).resolve().parents[1] / "tools" / "audit_evidence.py").read_text(encoding="utf-8").replace("\r\n", "\n")
+
+    assert "def _newest_audit(" in tool
+    # No hardcoded document path survives.
+    assert 'DOC = ROOT / "docs" / "radar" / "AUDIT_31.md"' not in tool
+    assert "AUDIT_31.md" in tool          # still the fallback when the directory has no audits
+    assert "_newest_audit()" in tool
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 
