@@ -39,6 +39,10 @@ CREATE TABLE IF NOT EXISTS store_stats (
 #: live made /sources take 21.5 s.
 COUNTS: dict[str, str] = {
     "devices": "SELECT COUNT(*) FROM udi_device",
+    # Round 2 of the programme: `/ops` computes COUNT(DISTINCT device_key) over 5.2M rows to print the rows-vs-records block, which made the
+    # cold page 32.5 s (measured 2026-12-03, first hit after a restart; warm 0.08 s). The number changes only when the register is reloaded, so
+    # it belongs in the materialised set the nightly job rebuilds, not in a render.
+    "device_keys": "SELECT COUNT(DISTINCT device_key) FROM udi_device",
     "labelers": "SELECT COUNT(DISTINCT labeler_duns) FROM udi_device",
     "register_codes": "SELECT COUNT(DISTINCT j.value) FROM udi_device d, "
                       "json_each(d.product_codes) j",

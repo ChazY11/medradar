@@ -7,7 +7,7 @@ Ordered by what hurts a reader most. Nothing here is "fine because it is documen
 | # | Issue | Evidence | Owner |
 | --- | --- | --- | --- |
 | K-1 | Heavy concurrent work can still stall the sync-thread pool; the site answers nothing until the watchdog fires | 2026-12-03: two stalls in one day, both cured by restart | programme M1 |
-| K-2 | `/ops` cold render is ~11.5 s because it measures `COUNT(DISTINCT device_key)` over 5.2 M rows | measured after round 198 | programme M1 |
+| K-2 | Cold first render was the real cost, not the query: /sources 17.5 s, /ops 19.7 s, /radar 12.2 s after a restart, against 0.10 / 0.015 / 0.06 s warm — the cold OS page cache over a 2.7 GB SQLite file. **Fixed in programme round 2** by a `medradar-warm.service` oneshot that runs with the web unit: first visit after restart now 0.07 / 0.04 / 0.06 s | measured 2026-12-03, before and after | programme M1 |
 
 ## P1
 

@@ -617,7 +617,18 @@ def create_app(
     # Round 199 (program M1): start the build now, in the background, so the first request after a restart answers 503 「warming」 instead of
     # blocking for tens of seconds. `dataset()` calls this again if it is somehow not running, so a failed warm-up self-heals on the next hit.
     try:
-        holder.warm_async()
+        # Round 2 of the programme: started immediately, this build competes with the first page render on a 2-vCPU box (measured: the first
+        # /ops waited 30 s while the warm-up ran). Five seconds is enough for a first request to be served from a quiet CPU.
+        import threading as _threading
+
+        def _delayed_warm() -> None:
+            time.sleep(5.0)
+            try:
+                holder.warm_async()
+            except Exception:  # noqa: BLE001 - a failed warm-up self-heals on the next dataset() call
+                pass
+
+        _threading.Thread(target=_delayed_warm, name="dataset-warm-delay", daemon=True).start()
     except Exception:  # noqa: BLE001 - a broken warm-up must not stop the app from starting
         pass
     app.state.pipeline_db = Path(pipeline_db) if pipeline_db is not None else None

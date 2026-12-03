@@ -32,6 +32,16 @@ DEFAULT_PAGES: tuple[tuple[str, str], ...] = (
     ("company", "/company?" + urllib.parse.urlencode({"q": "BIOMET"})),
     ("device", "/device?" + urllib.parse.urlencode({"query": "K213506"})),
     ("answer", "/answer?" + urllib.parse.urlencode({"q": "Biomet"})),
+    # Round 2 of the programme: measured after a restart on 2026-12-03, these were left out and a reader paid for it -
+    # /radar 12.2 s, /trials 1.1 s, /code 0.55 s, /areas 0.49 s cold against 0.01-0.02 s warm.
+    ("radar", "/radar"),
+    ("trials", "/trials"),
+    ("code", "/code?" + urllib.parse.urlencode({"code": "NKB"})),
+    ("areas", "/areas"),
+    ("map", "/map"),
+    ("lineage", "/lineage"),
+    ("preprints", "/preprints"),
+    ("compare", "/compare?" + urllib.parse.urlencode({"q": "Medtronic,Bauerfeind"})),
 )
 
 #: Warm is under this; above it the page is still paying first-touch cost.

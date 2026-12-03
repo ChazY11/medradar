@@ -16012,6 +16012,26 @@ def test_the_program_knowledge_files_exist_and_carry_measured_facts():
     assert "Rejected" in decisions and "web/" in decisions
 
 
+def test_a_restart_warms_every_page_instead_of_making_the_first_reader_pay():
+    """Programme round 2. Measured on the box after a restart: /sources 17.5 s, /ops 19.7 s, /radar 12.2 s cold - then 0.10 s, 0.015 s, 0.06 s once
+    touched, while the same work in-process took 0.6 s and 0.2 s. The cost is the cold OS page cache over a 2.7 GB SQLite file, so the fix is a
+    warm-up unit started with the service, not a query rewrite."""
+    from pathlib import Path as _P
+
+    root = _P(__file__).resolve().parents[1]
+    unit = (root / "deploy" / "ops" / "medradar-warm.service").read_text(encoding="utf-8")
+    assert "PartOf=medradar-radar-web.service" in unit
+    assert "warm_pages.py" in unit
+    # A failed warm-up is not an outage, but it must be visible rather than silent.
+    assert "SuccessExitStatus=0 1" in unit
+    web = (root / "deploy" / "systemd" / "medradar-radar-web.service").read_text(encoding="utf-8")
+    assert "Wants=medradar-warm.service" in web
+    # And the warm-up covers every page, not the five it started with.
+    warm = (root / "tools" / "warm_pages.py").read_text(encoding="utf-8")
+    for route in ('"/radar"', '"/trials"', '"/areas"', '"/map"', '"/lineage"', '"/preprints"'):
+        assert route in warm, route
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 

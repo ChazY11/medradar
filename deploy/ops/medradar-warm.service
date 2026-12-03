@@ -1,0 +1,22 @@
+[Unit]
+Description=MedRadar page warm-up - pay the cold page cache before a reader does
+# Round 2 of the programme. Measured on this box after a restart: /sources 17.5 s, /ops 19.7 s cold, then 0.10 s and 0.015 s once touched, while
+# the same work in-process took 0.6 s and 0.2 s. The cost is the cold OS page cache over a 2.7 GB SQLite file, so the fix is to touch the pages
+# right after start rather than to optimise a query that is already fast.
+PartOf=medradar-radar-web.service
+After=medradar-radar-web.service
+Wants=medradar-radar-web.service
+
+[Service]
+Type=oneshot
+User=medradar
+Group=medradar
+Environment=HOME=/srv/medradar
+WorkingDirectory=/srv/medradar
+ExecStartPre=-/bin/sh -c 'for i in $(seq 1 30); do curl -sf -o /dev/null http://127.0.0.1:8791/healthz && exit 0; sleep 1; done'
+ExecStart=/srv/medradar/radar-venv/bin/python /srv/medradar/radar/releases/intel-v4-202611231850/tools/warm_pages.py
+TimeoutStartSec=300
+Nice=10
+IOSchedulingClass=idle
+# A warm-up that fails is not an outage: the pages still serve, just cold, and the log says which one was slow.
+SuccessExitStatus=0 1

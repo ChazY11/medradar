@@ -12,7 +12,7 @@ Measured values are from 2026-12-03 unless stated. If a gate is red, the round d
 | 6 | Public entry | `https://medradar.icu` | 200, Let's Encrypt valid to 2027-03-02 | any release |
 | 7 | Rows-vs-records disclosure | `/ops` block | 4 tables, both counts printed | quoting a count |
 | 8 | Nightly job completion | `/ops` ledger | last run **aborted** at the 1 h timeout; fix ships next night | claiming data freshness |
-| 9 | Performance regression | external median over 16 routes | 0.61 s median; `/radar` 5.1 s cold / 0.01 s warm | a performance claim |
+| 9 | Performance regression | external median over 16 routes; first visit after restart | 0.61 s median; after round 2 a restart warms all 13 pages in ~8 s so first visits are 0.04-0.10 s (`/compare` 6.6 s is the outlier) | a performance claim |
 | 10 | Mobile layout | CDP emulation 390×844 | overflow 0, tables scroll in place, nav contained | a UI release |
 
 ## How a gate may fail without breaking the rules
