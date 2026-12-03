@@ -16,7 +16,7 @@ Priority order is load-bearing: a P0 stops feature work. Every item names the nu
 | # | Item | Done when |
 | --- | --- | --- |
 | P1-1 | Device page: evidence as a scannable timeline (clearance → specification → failure → paper), each number naming its table | page renders the four stages with counts and denominators |
-| P1-2 | Conclusion sentence on every remaining page: `/code`, `/trials`, `/areas`, `/compare`, `/answer`, `/preprints`, `/map`, `/lineage`, `/paper` | each page answers "so what" in one sentence with a denominator |
+| P1-2 | **Answer-first, measured**: `tools/verdict_sweep.py` reports every page at once. 2026-12-03 baseline: 16/16 pages carry a number in the first 300 characters; 6/16 render the shared `.verdict` block (company, device, code, areas, answer, lineage). The rest carry equivalent prose in `small muted` | `--require 6` holds as a ratchet; raising it is the remaining work |
 | P1-3 | Breadcrumbs and back-links on every detail page | no page needs the browser back button to escape |
 | P1-4 | Empty states carry a reason code and an action | `grep` for a page without a `gap_note` on an empty path |
 

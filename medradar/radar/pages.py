@@ -792,11 +792,11 @@ def lineage_page(q: str = "") -> str:
             age_note = f'<p class="small muted">生成时间读不出来：{esc(built)}</p>'
     head = (f'<h1>器械血缘</h1>'
             + age_note
-            + f'<p class="muted small">语料里 {n(stats.get("readable"))} 份 510(k) 摘要，'
+            + f'<p class="verdict">语料里 {n(stats.get("readable"))} 份 510(k) 摘要，'
             f'其中 <b>{n(stats.get("filings_with_claims"))}</b> 份明确声称了前代器械，共 '
-            f'<b>{n(stats.get("edges"))}</b> 条边；{n(stats.get("edges_resolving_in_corpus"))} 条'
-            f'（{stats.get("resolution_percent")}%）能连到语料里的另一份摘要，其余指向 2000 年之前、'
-            '本语料没有收录的批文——那条链到此为止，不是没有前代。</p>'
+            f'<b>{n(stats.get("edges"))}</b> 条边；<b>{n(stats.get("edges_resolving_in_corpus"))} 条'
+            f'（{stats.get("resolution_percent")}%）</b>能连到语料里的另一份摘要，其余指向 2000 年之前、'
+            '本语料没有收录的批文——<b>那条链到此为止，不是没有前代</b>。</p>'
             '<p class="muted small">这是<b>申请人对 FDA 的等同性主张</b>：同一件事，加了这些改动。'
             '它不等于所有权，也不等于新颖性——两家公司可以声称同一个前代。</p>')
     form = ('<form class="card" method="get" action="/lineage">'
