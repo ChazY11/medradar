@@ -8,7 +8,10 @@ After=medradar-radar-web.service
 Wants=medradar-radar-web.service
 
 [Service]
+# Round 3: without this, a one-shot that has already succeeded is inactive, so `PartOf=` on the web unit restarts nothing and a
+# restart left every page cold again (measured: /company?q=Medtronic 34 s after a restart whose warm-up never re-ran).
 Type=oneshot
+RemainAfterExit=yes
 User=medradar
 Group=medradar
 Environment=HOME=/srv/medradar
