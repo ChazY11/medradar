@@ -17,7 +17,11 @@ SCRIPT=${1:-/srv/medradar/intel/preprint_nightly.sh}
 [ -f "$SCRIPT" ] || { echo "no such script: $SCRIPT"; exit 1; }
 
 START=$(grep -n '# Two crawls must never run at once' "$SCRIPT" | head -1 | cut -d: -f1)
-END=$(grep -n 'preprint pass' "$SCRIPT" | head -1 | cut -d: -f1)
+# The span must contain the lock and nothing that needs the rest of the script's environment. It used to end at `preprint pass`; round 203 moved
+# `code leaders` above that point (so a night killed at the 2 h timeout still builds the code snapshot), and the extracted fragment then called an
+# undefined $PY. The sentinel makes the boundary explicit instead of implied by whichever step happens to come next.
+END=$(grep -n 'guard block ends here' "$SCRIPT" | head -1 | cut -d: -f1)
+[ -n "$END" ] || END=$(grep -n 'preprint pass' "$SCRIPT" | head -1 | cut -d: -f1)
 [ -n "$START" ] && [ -n "$END" ] || { echo "the guard block is not in $SCRIPT"; exit 1; }
 
 WORK=$(mktemp -d "${TMPDIR:-/tmp}/lockcheck.XXXXXX") || exit 1

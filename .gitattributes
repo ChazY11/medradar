@@ -2,3 +2,7 @@
 *.png binary
 *.jpg binary
 *.xlsx binary
+
+# Round 203: shell scripts are executed, not just read. A CRLF shebang fails with "No such file or directory" and a CRLF body
+# breaks `set -u` in sh (measured twice: the watchdog install and check_nightly_lock.sh).
+*.sh text eol=lf

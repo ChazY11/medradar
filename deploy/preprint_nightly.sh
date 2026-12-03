@@ -109,6 +109,9 @@ fi
   exit 0
 }
 
+# ---- guard block ends here: everything above is the lock; nothing above may call $PY or touch the network ----
+# (round 203: `code leaders` / `code stats` moved up here so a night killed by the timeout still produces them, which put a `$PY` call inside
+#  the span tools/check_nightly_lock.sh extracts. That check now stops at this sentinel instead of at `preprint pass`.)
 echo "[$(date -Is)] code leaders"
 "$PY" "$REL/tools/code_leaders.py" --reference "${MEDRADAR_REFERENCE_DB:-/srv/medradar/reference_slim.db}" > $WORK/step_leaders.log 2>&1 || true
 tail -2 $WORK/step_leaders.log
