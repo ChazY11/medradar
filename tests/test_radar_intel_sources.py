@@ -16342,6 +16342,24 @@ def test_the_company_trials_block_closes_the_store_it_opened():
     assert "if store is not None:" in wrapper
 
 
+def test_the_wal_decision_is_recorded_and_backups_stay_online():
+    """Programme round 17. The reference store moved from rollback-journal to WAL because a reader blocked every nightly writer. The switch is a
+    server-side detail that changes what a correct backup looks like, so it is written down and the backup path is asserted to use the online API
+    rather than a file copy."""
+    from pathlib import Path as _P
+
+    root = _P(__file__).resolve().parents[1]
+    decisions = (root / "DECISIONS.md").read_text(encoding="utf-8")
+    assert "journal_mode=WAL" in decisions
+    assert "12.1 s while 40 concurrent page requests" in decisions
+    backup = (root / "medradar" / "radar" / "backup.py").read_text(encoding="utf-8")
+    # The online backup API is what makes WAL safe; a file copy would not be.
+    assert ".backup(" in backup
+    # And the state file records the gap that switching exposed.
+    issues = (root / "KNOWN_ISSUES.md").read_text(encoding="utf-8")
+    assert "K-12" in issues
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 
