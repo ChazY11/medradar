@@ -3707,6 +3707,33 @@ def _entry_note(history: Sequence[Mapping[str, Any]] | None = None) -> str:
             '<a href="/ops">要稳定地址卡在哪一步 →</a></p>')
 
 
+def _night_status_line(night: Mapping[str, Any]) -> str:
+    """One line above the artifact ages: did the last night finish, and if not, where did it stop?
+
+    Round 10 (self-audit). `/sources` marks an artifact 「已超过两倍预期」 when its age passes twice its update period, which reads as "slow".
+    Measured on 2026-12-03: the paper-abstract cache was 2.0 days old because the **nightly run was killed at the 1-hour unit timeout**, step
+    10 of 10 (`aborted`, status 143) - and the page did not say so anywhere near the ages. "Slow" and "broken" are different claims and the
+    reader was given the wrong one.
+    """
+    if not night.get("available"):
+        return ""
+    if not night.get("interrupted"):
+        return ('<p class="small muted">最近一夜跑完了'
+                f'（{esc(str(night.get("run") or ""))}），下面每个产物的年龄都来自那一次。</p>')
+    steps = [str(step.get("step")) for step in (night.get("steps") or [])]
+    where = steps[-2] if len(steps) >= 2 else (steps[0] if steps else "未知步骤")
+    detail = ""
+    for step in (night.get("steps") or []):
+        if str(step.get("step")) == "aborted":
+            detail = str(step.get("note") or "")
+            break
+    return ('<p class="gap"><b>最近一夜没有跑完。</b>'
+            f'运行 {esc(str(night.get("run") or ""))} 停在「{esc(where)}」之后'
+            + (f'（{esc(detail[:80])}）' if detail else '')
+            + '——所以下面标着「已超过两倍预期」的产物<b>不是因为慢，是因为那次运行被中断了</b>，'
+            '要等下一夜跑完才会更新。</p>')
+
+
 def sources_page(*, meta: Mapping[str, Any], coverage: Mapping[str, Any] | None = None,
                  night: Mapping[str, Any] | None = None,
                  endpoints: Sequence[Mapping[str, Any]] | None = None,
@@ -3901,6 +3928,7 @@ def sources_page(*, meta: Mapping[str, Any], coverage: Mapping[str, Any] | None 
 {entry_note}
 {stamp}
 {ops_link}
+{_night_status_line(data.get("nightly") or {})}
 <h2>各数据集规模</h2>
 <p class="small muted">另外：语料里有一批「知道它存在、但拿不到正文」的记录——
 数量、三类原因、以及其中多少条已经降级为摘要，都写在下面这一块里。</p>

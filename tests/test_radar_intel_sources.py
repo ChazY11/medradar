@@ -16221,6 +16221,25 @@ def test_the_answer_first_sweep_is_a_tool_with_a_baseline():
     assert "verdict_sweep.py --require 6" in gates
 
 
+def test_the_coverage_page_says_when_the_night_was_interrupted():
+    """Programme round 10, self-audit. `/sources` marks an artifact 「已超过两倍预期」 when it passes twice its update period, which reads as
+    "slow". Measured 2026-12-03: the paper-abstract cache was 2.0 days old because the nightly run was killed at the 1-hour unit timeout
+    (status 143, step `papers:Hematology`), and the page said nothing about it next to the ages."""
+    from pathlib import Path as _P
+
+    pages = (_P(__file__).resolve().parents[1] / "medradar" / "radar" / "pages.py").read_text(encoding="utf-8").replace("\r\n", "\n")
+
+    assert "def _night_status_line(" in pages
+    # The interrupted case names the step and says the slowness is not slowness.
+    assert "最近一夜没有跑完" in pages
+    assert "不是因为慢，是因为那次运行被中断了" in pages
+    # The finished case says something different rather than the same sentence.
+    assert "最近一夜跑完了" in pages
+    # And it sits above the artifact ages, not at the foot of the page.
+    assert '_night_status_line(data.get("nightly") or {})' in pages
+    assert pages.index("_night_status_line(data.get(\"nightly\") or {})") < pages.index("<h2>各数据集规模</h2>")
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 
