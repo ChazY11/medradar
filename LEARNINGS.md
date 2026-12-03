@@ -1,0 +1,48 @@
+# LEARNINGS.md — failures and how they are prevented
+
+Every entry names the mechanism, the evidence, and the change that stops it recurring. If a lesson can be automated, it has a test.
+
+## 2026-12-03 — CRLF in a shell script, twice in one session
+
+`Path.write_text` translates `\n` to `\r\n` on Windows. The installed watchdog then failed with `unable to execute: No such file or directory`
+(a `#!/bin/sh\r` shebang), and a later edit made `sh` answer `set: Illegal option -`.
+
+**Prevention.** `.gitattributes` pins `*.sh text eol=lf`; scripts are installed with `sed -i 's/\r$//'` checked afterwards; the watchdog and the
+lock guard are both exercised on the box, not just written.
+
+## 2026-12-03 — `git add -A` swept a runtime artefact into the repo
+
+`medradar/product/activation.json` (a pid and two timestamps) was written by the running app and committed by a broad `add`.
+
+**Prevention.** The licence gate caught it (`tracked data file has no inventory entry`) — the gate stays in the loop; the file is ignored now.
+Stage by path when a repo writes runtime state into the source tree.
+
+## 2026-12-03 — A long synchronous build inside a request is an outage, not a slow endpoint
+
+`/api/meta` hung 25 s and the service accepted connections without answering for 30 s on **every** path; a restart cured it. The app runs sync
+handlers in a 41-thread pool, so a handful of callers behind one lock looks dead from outside.
+
+**Prevention.** Background warm-up + bounded 503; a 2-minute watchdog that restarts after three failed `/healthz`; restore first, then diagnose.
+
+## 2026-12-03 — My own full self-check wedged the live site
+
+Running `tools/selfcheck.py --record` (36 export audits) against the served process saturated the same thread pool and took the site down.
+
+**Prevention.** Heavy verification runs are throttled or run against a copy; the watchdog bounds the damage; the incident is recorded rather than
+attributed to a mystery.
+
+## 2026-12-03 — Two tests were passing for the wrong reason
+
+`test_api_reports_configuration_and_change_feed` fetched `/data-status` (a path that never existed — the SPA catch-all answered it with 200), and
+`test_spa_serves_index` asserted a shell that never had data.
+
+**Prevention.** When deleting a catch-all, re-read every test that could have been passing through it. A passing assertion on a wrong URL is worse
+than a failing one.
+
+## 2026-12-03 — A guard check caught a break I introduced
+
+Moving `code leaders` earlier put a `$PY` call inside the span `tools/check_nightly_lock.sh` extracts, so the guard became untestable
+(`PY: parameter not set`).
+
+**Prevention.** An explicit sentinel now marks the boundary; the check stops there. The lesson generalises: a test that extracts part of a script
+must be given an explicit boundary, never an implicit one based on "the next step".

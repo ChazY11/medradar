@@ -1,0 +1,22 @@
+# QUALITY_GATES.md — what must pass before a commit is called done
+
+Measured values are from 2026-12-03 unless stated. If a gate is red, the round does not close.
+
+| # | Gate | Command | Current | Blocks |
+| --- | --- | --- | --- | --- |
+| 1 | Unit + integration suite | `python -m pytest -q` | **2,284 passed, 2 skipped, 297 subtests** | anything |
+| 2 | Licence / data inventory | `python tools/governance/check_licence.py` | PASS (20 checks) | anything |
+| 3 | CI on GitHub | `gh run list` | **7/7 jobs green** | merge to `main` |
+| 4 | Server self-check | `tools/selfcheck.py --record` | 36 items, 0 fail (2 "cannot say") | deployment |
+| 5 | Real HTTP check of touched pages | `curl -s -o /dev/null -w '%{http_code}'` | must be 200, and the changed sentence present | the round |
+| 6 | Public entry | `https://medradar.icu` | 200, Let's Encrypt valid to 2027-03-02 | any release |
+| 7 | Rows-vs-records disclosure | `/ops` block | 4 tables, both counts printed | quoting a count |
+| 8 | Nightly job completion | `/ops` ledger | last run **aborted** at the 1 h timeout; fix ships next night | claiming data freshness |
+| 9 | Performance regression | external median over 16 routes | 0.61 s median; `/radar` 5.1 s cold / 0.01 s warm | a performance claim |
+| 10 | Mobile layout | CDP emulation 390×844 | overflow 0, tables scroll in place, nav contained | a UI release |
+
+## How a gate may fail without breaking the rules
+
+- **Blocked, not skipped**: state the blocker and switch to a task that does not depend on it.
+- **Never** delete a test, loosen an assertion, or move the goalposts to manufacture a pass.
+- A gate that "cannot say" (e.g. export audit on a machine without the corpus) is reported as **skip with a reason**, never as success.
