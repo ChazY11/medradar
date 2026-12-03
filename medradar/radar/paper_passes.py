@@ -651,7 +651,7 @@ def field_topics_cached(reference, specialty: str, *, limit: int = 12) -> list[d
     return value
 
 
-def field_topics(reference, specialty: str, *, limit: int = 12) -> list[dict[str, Any]]:
+def _field_topics_uncached(reference, specialty: str, *, limit: int = 12) -> list[dict[str, Any]]:
     """What the papers fetched for a field talk about, by term frequency inside that field.
 
     Restricted to the papers this field's own query brought in, so the answer is about the field and
@@ -852,3 +852,10 @@ __all__ = ["QUERIES", "by_specialty", "dates_for", "field_coverage", "field_topi
            "monthly_counts", "recency_by_specialty",
            "recent_any", "ensure_table", "field_topics", "next_queries", "papers_for",
            "read_passes", "record_field", "record_pass", "recent_for"]
+
+
+# Round 3: `field_topics` calls `term_field_spread`, which was 2.92 s of a 4.24 s company render, and it does not depend on the company. Cached
+# per database version; `recent_for` stays uncached because it reads the clock.
+from .dbmemo import aggregate as _aggregate  # noqa: E402
+
+field_topics = _aggregate("paper_passes.field_topics", _field_topics_uncached)

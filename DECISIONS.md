@@ -1,3 +1,19 @@
+## 2026-12-03 — Whole-database aggregates are memoised per database version, not per render
+
+**Decision.** `medradar/radar/dbmemo.py` keys a memo on `(path, mtime_ns, size, args, kwargs)`. Applied to `failure_index.coverage` and
+`paper_passes.field_topics` (which contains `term_field_spread`).
+
+**Why.** A profile of `_company_data("Medtronic")` on the live store showed 4.24 s cold: `term_field_spread` 2.92 s, `failure_index.coverage`
+1.46 s, `product_code_census` 1.34 s — none of which depend on the company, all recomputed inside every company rendered. `/compare` renders two
+or three, so it paid them in sequence.
+
+**Effect, measured in-process.** Second and subsequent companies: 1.00 s → 0.62 s; `_company_data("Globus")` with warm aggregates 0.57 s.
+
+**Not claimed.** `/compare` over HTTP is still 3.7-7.3 s for an uncached pair (K-9). The memo removed the aggregate recomputation and did not
+finish the job; saying otherwise would be the kind of claim this file exists to prevent.
+
+**Rejected.** An unbounded dict keyed on nothing — it would go stale silently after a rebuild.
+
 # DECISIONS.md — decisions and why
 
 Newest first. Each entry states the alternative that was rejected, because that is the part a future session cannot reconstruct.
