@@ -682,3 +682,10 @@ __all__ = [
     "tokens",
     "vocabulary",
 ]
+
+
+# Round 5: this is the 2.9 s aggregate behind `field_topics`. It is computed by `tools/build_agg_cache.py` during the night and read back as
+# one JSON row, so a cold process no longer pays it; the in-memory memo still covers the case where the table has not been built yet.
+from .dbmemo import aggregate as _aggregate  # noqa: E402
+
+term_field_spread = _aggregate("term_field_spread", term_field_spread, materialised=True)

@@ -14,6 +14,7 @@ counter below makes it visible instead of growing quietly.
 
 from __future__ import annotations
 
+import json
 import os
 import threading
 import time
@@ -75,7 +76,22 @@ class DbMemo:
                     "hits": self._hits, "misses": self._misses}
 
 
-def aggregate(name: str, fn: Callable[[Any], Any]) -> Callable[[Any], Any]:
+def _materialised(reference: Any, name: str) -> Any | None:
+    """The offline-built payload for `name`, when the table and row exist (round 5)."""
+    try:
+        row = reference.conn.execute(
+            "SELECT payload FROM agg_cache WHERE name = ?", (name,)).fetchone()
+    except Exception:  # noqa: BLE001 - a deployment without the table still works, just slower
+        return None
+    if not row:
+        return None
+    try:
+        return json.loads(row[0])
+    except ValueError:
+        return None
+
+
+def aggregate(name: str, fn: Callable[[Any], Any], *, materialised: bool = False) -> Callable[[Any], Any]:
     """Wrap a whole-database aggregate so it is computed once per database version.
 
     The wrapper keeps the original signature (one argument: the reference) and returns the same value type. `fn` must be a pure function of the
@@ -85,6 +101,12 @@ def aggregate(name: str, fn: Callable[[Any], Any]) -> Callable[[Any], Any]:
     memo = DbMemo(name)
 
     def wrapper(reference: Any, *args: Any, **kwargs: Any) -> Any:
+        # Round 5: read the offline payload first. Only no-argument aggregates are materialised, because their payload is a single row;
+        # `field_topics(store, specialty)` is derived from `term_field_spread` and stays on the in-memory path.
+        if materialised and not args and not kwargs:
+            stored = _materialised(reference, name)
+            if stored is not None:
+                return stored
         # Positional and keyword arguments are part of the key: `field_topics(store, "Orthopedic", limit=12)` must not collide with another
         # specialty. Values must be hashable; the callers here pass strings and ints.
         try:
@@ -97,6 +119,8 @@ def aggregate(name: str, fn: Callable[[Any], Any]) -> Callable[[Any], Any]:
         return memo.put(reference, fn(reference, *args, **kwargs), args, kw)
 
     wrapper.memo = memo  # type: ignore[attr-defined]
+    # Round 5: the builder must always compute, never read back what it is about to replace. `__wrapped__` gives it the raw function.
+    wrapper.__wrapped__ = fn  # type: ignore[attr-defined]
     wrapper.__name__ = getattr(fn, "__name__", name)
     wrapper.__doc__ = getattr(fn, "__doc__", "")
     return wrapper
