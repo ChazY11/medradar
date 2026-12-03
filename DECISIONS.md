@@ -1,3 +1,22 @@
+## 2026-12-04 — The reference store runs in WAL, because a reader must not block the night
+
+**Decision.** `reference_slim.db` is in `journal_mode=WAL` (was `delete`). Switched during a 46 s stop of the web unit, since the change needs
+exclusive access and 34 live read connections held it.
+
+**Why.** In rollback-journal mode a reader blocks a writer. Measured on this box: with the site serving traffic, `store_stats --refresh` waited
+**~4 minutes** or died at its timeout, and on 2026-12-04 both `counts` and `maude scope` failed the night with `database is locked`. After the
+switch, the same write completes in **12.1 s while 40 concurrent page requests are in flight**, and the pages stay at 0.08 s.
+
+**Safety checked before switching, not after.** `medradar/radar/backup.py` takes the ledger copy through `src.backup(dst)` - the SQLite online
+backup API, which is WAL-aware - so no backup was made meaningless by the change. Verified afterwards: a fresh backup passes `integrity_check`,
+and `-wal` stays at 8 KB because autocheckpoint is 1000 pages.
+
+**Cost accepted.** Two extra files (`-shm`, `-wal`) exist next to the database; anything that copies the database by file copy instead of the API
+would now be wrong, which is why the switch is written down here rather than left as a server-side detail.
+
+**Rejected.** Raising the busy timeout further (round 15's 300 s): it treats the symptom, and a night that waits six minutes per step still
+cannot finish inside its window.
+
 ## 2026-12-03 — Whole-database aggregates are memoised per database version, not per render
 
 **Decision.** `medradar/radar/dbmemo.py` keys a memo on `(path, mtime_ns, size, args, kwargs)`. Applied to `failure_index.coverage` and
