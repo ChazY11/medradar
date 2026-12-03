@@ -37,6 +37,10 @@ CHECKS: tuple[tuple[str, list[str], str, bool], ...] = (
      "服务器上的文件与仓库不一致——重建会丢掉这些改动", False),
     ("deploy stamp", [str(ROOT / "tools" / "deploy_stamp.py"), "--check"],
      "DEPLOYED_SHA 比 release 旧一周以上——部署没更新戳记", False),
+    # Round 13: a read-only site answers 200 while the writes it depends on are already failing. On 2026-12-04 the box sat at 100 % disk
+    # (`Avail 1.4M`), `deploy_stamp.py` died with ENOSPC, the nightly was 26 minutes away, and nothing on the site said so.
+    ("disk headroom", [str(ROOT / "tools" / "disk_headroom.py"), "--min-free-gb", "3"],
+     "磁盘余量低于夜间重建所需（约 3 GB）——站点仍然 200，但部署与夜间任务已经在 ENOSPC 上失败", False),
     ("ops doc", [str(ROOT / "tools" / "ops_doc.py"), "--root", str(ROOT), "--check"],
      "OPS.md 的生成段与来源不一致", False),
     ("host audit", [str(ROOT / "tools" / "host_audit.py")],
@@ -223,6 +227,8 @@ def _run(argv: list[str], *, timeout: float) -> dict[str, Any]:
 #: I have believed if it were absent". A check with no sentence is stated as guarding the deployment itself - not the page.
 GUARDS: dict[str, str] = {
     "deploy stamp": "部署本身（不是页面上的某句话）：这台机器跑的是哪个提交",
+    # Round 13: the page claims the nightly rebuilds every table; on 2026-12-04 it could not, because the disk was full.
+    "disk headroom": "「夜间每次重建」——磁盘余量不够时，这句话在写满的那一晚就是假的，而页面仍然 200",
     "deploy drift": "部署本身：仓库里的文件与正在跑的服务是否同一份",
     "export audit": "/download 的每一份导出都只含身份列、不含正文——导出不会成为泄密口",
     "export parity": "「本文件 N 条」与「页面说 N 条」是同一个 N",

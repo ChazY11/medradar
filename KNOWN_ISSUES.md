@@ -40,3 +40,19 @@ Ordered by what hurts a reader most. Nothing here is "fine because it is documen
 | H-1 | `ChazY11/medradar-next` cannot be deleted | `gh auth refresh -h github.com -s delete_repo` |
 | H-2 | EPO OPS key absent | an OPS key |
 | H-3 | `www` DNS record | console access |
+
+## P0 事故：2026-12-04 磁盘写满（已恢复）
+
+| 项 | 事实 |
+|---|---|
+| 发现方式 | 部署时 `deploy_stamp.py` 抛 `OSError: [Errno 28] No space left on device`；`df` 显示 `59G 57G 1.4M 100%` |
+| 站点状态 | **全程 200**，页面照常返回——只读不写盘，所以"站点活着"完全掩盖了"写不进去" |
+| 距下一次夜间任务 | 26 分钟（那一次会直接失败） |
+| 填满的是什么 | postgres 日志 2.9 G（产品不用 PG，日志无轮转）· `var/backup/data` 6.3 G（21 份同载荷备份）· `releases/` 2.3 G（37 个副本） |
+| 处置 | 删 postgres 日志并停用该服务 · 旧 release 保留 10 个（删 27）· 备份保留最近 7 份（删 14）→ 余量 1.4 M → **7.8 G** |
+| 验证 | 部署戳写入成功 · 库可写探测通过 · `/` 200 0.14s · `/ops` 200 · 自检 37 项 |
+
+**根因不是"磁盘小"，是没有任何东西会在写满之前说话。** 因此新增 `tools/disk_headroom.py`（阈值：夜间一次重建约需 3 GB）并接进自检
+第 37 项 `disk headroom`，同时登记评审记录；它报告数字**和**谁在长（`var/backup` / `releases` / `data/radar` / `/var/log`）。
+
+**未做**：postgres 只是停用未卸载；备份保留策略目前是"最近 7 份"，没有写进定时任务，下次仍靠人看。

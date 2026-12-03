@@ -174,6 +174,7 @@ python3 <release>/tools/selfcheck.py --quick    # 跳过两个慢的探针
 
 - `tools/deploy_drift.py` —— 服务器上的文件与仓库不一致——重建会丢掉这些改动
 - `tools/deploy_stamp.py` —— DEPLOYED_SHA 比 release 旧一周以上——部署没更新戳记
+- `tools/disk_headroom.py` —— 磁盘余量低于夜间重建所需（约 3 GB）——站点仍然 200，但部署与夜间任务已经在 ENOSPC 上失败
 - `tools/ops_doc.py` —— OPS.md 的生成段与来源不一致
 - `tools/host_audit.py` —— 有对外监听不在白名单里
 - `tools/store_probe.py` —— 表被弄坏时某个页面静默返回空，或者读路径偷偷建表

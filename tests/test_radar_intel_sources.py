@@ -8509,7 +8509,8 @@ def test_one_command_runs_every_check_and_never_reports_unknown_as_pass():
     names = [name for name, _argv, _meaning, _slow in module.CHECKS]
     # Order is the contract (the noisy probes sit before the cheap audits); the count is not, and hard-coding it has now
     # gone stale three times as checks were added.
-    assert names[:6] == ["deploy drift", "deploy stamp", "ops doc", "host audit",
+    # Round 13: `disk headroom` sits right after `deploy stamp` - both answer "can this deployment still write".
+    assert names[:7] == ["deploy drift", "deploy stamp", "disk headroom", "ops doc", "host audit",
                          "store probe", "quiet report"]
     assert "export audit" in names and names[-1] == "gap audit"
     assert "tool smoke" in names
@@ -16267,6 +16268,29 @@ def test_the_audit_evidence_check_reads_the_newest_audit():
     assert 'DOC = ROOT / "docs" / "radar" / "AUDIT_31.md"' not in tool
     assert "AUDIT_31.md" in tool          # still the fallback when the directory has no audits
     assert "_newest_audit()" in tool
+
+
+def test_disk_headroom_is_a_gate_not_a_report():
+    """Programme round 13. On 2026-12-04 the box hit 100 % disk (`Avail 1.4M`): `deploy_stamp.py` died with ENOSPC and the nightly was 26 minutes
+    away - while the site answered 200 the whole time. A read-only site is blind to the writes it depends on, so this has to be a check with a
+    threshold."""
+    import tempfile
+    from pathlib import Path as _P
+
+    sys_path = str(_P(__file__).resolve().parents[1])
+    import sys as _sys
+    if sys_path not in _sys.path:
+        _sys.path.insert(0, sys_path)
+    from tools.disk_headroom import inspect
+
+    with tempfile.TemporaryDirectory() as tmp:
+        real = inspect(tmp, min_free_gb=0.001)
+        assert real["ok"] is True and real["free_gb"] > 0
+        # An impossible floor must fail: the check has to be able to turn red.
+        strict = inspect(tmp, min_free_gb=10_000.0)
+        assert strict["ok"] is False
+        # And it names who grows, not just how much is left.
+        assert "growers" in real
 
 
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
