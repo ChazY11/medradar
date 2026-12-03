@@ -4033,10 +4033,9 @@ def map_page(*, payload: Mapping[str, Any], snapshot_at: str = "") -> str:
 <p class="small muted">导出：<a href="/download?kind=map&format=md">Markdown</a>
  · <a href="/download?kind=map&format=csv">CSV</a>
  · <a href="/download?kind=map&format=json">JSON</a> —— 每一条都带确认级别，可以直接发给同事核对。</p>
-<p class="lede">{n(len(topics))} 个技术主题 · {n(counts.get("nodes"))} 个图谱节点 ·
-{n(counts.get("edges"))} 条关联。每一条"某公司在做某主题"都挂着它的出处，
-可以点开核对。标着 <code>TOPIC_RELATED</code> 的是按文本规则关联的，比
-<code>CONFIRMED</code> 弱——不要把两者当成一件事。</p>
+<p class="verdict">这份地图有 <b>{n(len(topics))} 个技术主题</b>、<b>{n(counts.get("nodes"))} 个图谱节点</b>、
+<b>{n(counts.get("edges"))} 条关联</b>；每一条"某公司在做某主题"都挂着出处，可以点开核对。
+标着 <code>TOPIC_RELATED</code> 的是<b>按文本规则关联</b>的，比 <code>CONFIRMED</code> 弱——不要把两者当成一件事。</p>
 <p class="small muted">时间语义：{esc((payload.get("time_semantics") or {}).get("statement_zh") or "")}</p>
 {''.join(cards) or gap_note("no_topic_evidence")}
 """
@@ -4634,7 +4633,9 @@ def _bodyless_page(payload: Mapping[str, Any], *, all_rows: Sequence[Mapping[str
     # Round 122: the last of the four sentences, also from the shared template.
     from .bodyless_text import render as render_sentence
 
-    head = (f'<p class="muted small">{render_sentence("total", total=total)}'
+    # Round 11: this is the page's answer - "345 records exist that we know of but cannot read" - and it was set in `small muted` like a
+    # footnote, while `/code`, `/company` and `/areas` present their answer in the shared `.verdict` component. Same content, same component.
+    head = (f'<p class="verdict">{render_sentence("total", total=total)}'
             f'（{breakdown}）。'
             '这些不是失败清单：每条都能追到出处，只是正文被源方限流或拒绝，'
             '或该记录本身只有前置信息。新建的记录在 round 148 之后带标题与日期，更早的只有标识符——'

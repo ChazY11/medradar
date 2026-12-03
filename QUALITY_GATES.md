@@ -20,4 +20,4 @@ Measured values are from 2026-12-03 unless stated. If a gate is red, the round d
 - **Blocked, not skipped**: state the blocker and switch to a task that does not depend on it.
 - **Never** delete a test, loosen an assertion, or move the goalposts to manufacture a pass.
 - A gate that "cannot say" (e.g. export audit on a machine without the corpus) is reported as **skip with a reason**, never as success.
-| 11 | Answer-first sweep | `python tools/verdict_sweep.py --require 6` | 16 pages · **6** render a `.verdict` block · **16/16** have a number in the first 300 characters of main text | any page that stops answering first |
+| 11 | Answer-first sweep | `python tools/verdict_sweep.py --require 8` | 16 pages · **8** render a `.verdict` block · **16/16** have a number in the first 300 characters of main text | any page that stops answering first |
