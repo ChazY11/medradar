@@ -18,6 +18,13 @@ Ordered by what hurts a reader most. Nothing here is "fine because it is documen
 | K-5 | `www.medradar.icu` has no DNS record | needs console access with MFA |
 | K-6 | No browser acceptance suite for the SSR site | `e2e.yml` + `tests/e2e/` were deleted with the retired SPA |
 
+
+## P1 (added programme round 3)
+
+| # | Issue | Evidence |
+| --- | --- | --- |
+| K-9 | `/compare` still takes 3.7-7.3 s for a pair that is not page-cached, and this round did **not** prove where. What is known: with the aggregates warm, `_company_data` costs 0.57 s per company (`Globus`), and two companies in one process cost 0.62 s + 0.26 s. So the remainder is in the compare render or in per-request state, not in the company query. Next step: instrument `compare_page` itself rather than the data builder | measured 2026-12-03: `/compare?q=Zimmer,Stryker` 3.68 s, `NuVasive,Globus` 7.32 s, `Arthrex,Aesculap` 4.79 s, while `/compare?q=Medtronic,Bauerfeind` (page-cached) was 0.08 s |
+
 ## P2
 
 | # | Issue | Evidence |

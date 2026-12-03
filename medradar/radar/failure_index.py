@@ -299,7 +299,7 @@ def failures_for_brand(reference, brand: str, *,
             "method": "brand_exact", "weaker_than_model": True}
 
 
-def coverage(reference) -> dict[str, Any]:
+def _coverage_uncached(reference) -> dict[str, Any]:
     """What the failure index covers, against the population it can actually reach.
 
     Measured 2026-11-29: 838 product codes have records, 946 were checked (108 checked and empty), and the
@@ -390,3 +390,10 @@ __all__ = [
     "normalise_brand",
     "normalise_model",
 ]
+
+
+# Round 3: this is a whole-database aggregate (a code counts, swept codes, register size) that was recomputed inside every company render -
+# 1.46 s of the 4.24 s profile for `_company_data`. Keyed on the database file, so a rebuilt reference recomputes on its own.
+from .dbmemo import aggregate as _aggregate  # noqa: E402
+
+coverage = _aggregate("failure_index.coverage", _coverage_uncached)

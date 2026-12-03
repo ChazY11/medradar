@@ -16032,6 +16032,48 @@ def test_a_restart_warms_every_page_instead_of_making_the_first_reader_pay():
         assert route in warm, route
 
 
+def test_whole_database_aggregates_are_memoised_per_database_version():
+    """Programme round 3. Profile of `_company_data("Medtronic")`: `term_field_spread` 2.92 s + `failure_index.coverage` 1.46 s inside a 4.24 s
+    render, for numbers that do not depend on the company. The memo keys on the database file, so a rebuilt reference recomputes by itself."""
+    from medradar.radar.dbmemo import aggregate
+
+    class Ref:
+        def __init__(self, path): self.path = path
+
+    calls = {"n": 0}
+
+    def work(reference, tag="x", *, limit=2):
+        calls["n"] += 1
+        return {"tag": tag, "limit": limit, "n": calls["n"]}
+
+    wrapped = aggregate("test.work", work)
+    import tempfile, os
+    with tempfile.NamedTemporaryFile(suffix=".db", delete=False) as fh:
+        path = fh.name
+    try:
+        ref = Ref(path)
+        first = wrapped(ref)
+        second = wrapped(ref)
+        assert first == second and calls["n"] == 1          # same file, computed once
+        # Arguments are part of the key: another specialty must not collide.
+        other = wrapped(ref, "y", limit=3)
+        assert other["tag"] == "y" and calls["n"] == 2
+        # A different database version is a different key.
+        os.utime(path, (1, 1))
+        wrapped(ref)
+        assert calls["n"] == 3
+    finally:
+        os.unlink(path)
+
+    from pathlib import Path as _P
+
+    root = _P(__file__).resolve().parents[1]
+    fi = (root / "medradar" / "radar" / "failure_index.py").read_text(encoding="utf-8")
+    pp = (root / "medradar" / "radar" / "paper_passes.py").read_text(encoding="utf-8")
+    assert "aggregate(\"failure_index.coverage\"" in fi
+    assert "aggregate(\"paper_passes.field_topics\"" in pp
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 
