@@ -4328,11 +4328,21 @@ def _count_units_block(store: Any) -> str:
          "SELECT COUNT(*) FROM bulk_patent_assignee WHERE COALESCE(assignee_type,'applicant') <> 'query_matched'",
          "受让人行", "其中真正的申请人记录"),
     )
+    # Round 2: `udi_device`'s distinct count is materialised by the nightly job (`store_stats`), so read it instead of scanning 5.2M rows on
+    # every cold render - that scan alone was most of the 32.5 s first hit. Any other table still measures live, because its numbers are small.
+    from . import store_stats as _store_stats
+
+    try:
+        materialised = _store_stats.peek(store).get("counts") or {}
+    except Exception:  # noqa: BLE001 - fall back to live measurement
+        materialised = {}
     rows = []
     for table, rows_sql, records_sql, rows_label, records_label in pairs:
         try:
             a = int(store.conn.execute(rows_sql).fetchone()[0] or 0)
             b = int(store.conn.execute(records_sql).fetchone()[0] or 0)
+            if table == "udi_device" and str(materialised.get("device_keys") or "").isdigit():
+                b = int(materialised["device_keys"])
         except Exception:  # noqa: BLE001 - an absent table is skipped, not zeroed
             continue
         gap = a - b

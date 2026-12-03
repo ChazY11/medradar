@@ -4,6 +4,9 @@ Documentation=file:///srv/medradar/radar/app/docs/radar/LAUNCH_001_RUNBOOK.md
 After=network-online.target
 Wants=network-online.target
 
+# Round 2: pay the cold page cache right after start, in a unit that logs and can be inspected.
+Wants=medradar-warm.service
+
 [Service]
 Type=simple
 User=medradar
@@ -21,6 +24,10 @@ Environment=MEDRADAR_PUBLIC_ALPHA=1
 EnvironmentFile=-/etc/medradar/radar-alpha.env
 ExecStart=/srv/medradar/radar-venv/bin/python -m medradar.product.web --host 127.0.0.1 --port 8791 --no-reload --data-dir /srv/medradar/data/fda --radar-dir /srv/medradar/data/radar
 ExecStartPost=-/bin/sh -c 'for i in $(seq 1 30); do curl -sf -o /dev/null http://127.0.0.1:8791/healthz && exit 0; sleep 1; done'
+# Round 2 of the programme: measured on 2026-12-03, a restart left every page cold - /sources 20.1 s, /company 8.2 s, /radar 7.7 s, and the
+# concurrent dataset warm-up made the first /ops wait 30 s. Isolated in-process timings were 0.6 s and 0.2 s for the same work, so the cost is
+# the cold OS page cache over a 2.7 GB SQLite file, not the queries. Warm the pages right after start (backgrounded, failure ignored) instead of
+# asking the first reader to pay it.
 Restart=always
 RestartSec=5
 
