@@ -5025,7 +5025,7 @@ def company_page(*, data: Mapping[str, Any], suggestions: Sequence[str] = ()) ->
 
     body = f"""
 <p class="small muted"><a href="/">← 重新查询</a></p>
-<h1>{esc(name)}</h1><p class="lede">{esc(data.get("matched_by") or "")} · DUNS {esc(data.get("labeler_duns") or "—")}
+<h1>{esc(name)}</h1>{_company_verdict(data)}<p class="lede">{esc(data.get("matched_by") or "")} · DUNS {esc(data.get("labeler_duns") or "—")}
  · <a href="/compare?q={esc(name)}">与其他公司对比</a></p>
 {_same_name_family_block(data.get("query") or name, data.get("same_name_family") or [])}
 <p class="small muted">导出：<a href="/download?kind=company&format=md&q={esc(name)}">Markdown</a>
@@ -6196,6 +6196,66 @@ def _patent_tables_present(store: Any) -> bool:
 #: ranked as products next to 「CD HORIZON® Spinal System」.
 _JUNK_BRANDS = ("NA", "N/A", "N.A.", "", "-", "NONE", "UNKNOWN", "NULL", "NOT APPLICABLE", "NO BRAND")
 _JUNK_BRAND_SQL = ", ".join("'" + name.replace("'", "''") + "'" for name in _JUNK_BRANDS)
+
+
+def _company_verdict(data: Mapping[str, Any]) -> str:
+    """One sentence with denominators, before the table of numbers.
+
+    Round 201, the company page's second half. Nine tables and a six-card grid answer "how much", but a reader arriving from a search box
+    needs "so what" first: does this company have evidence here, in which of the four lines, and what is the biggest gap? Measured on
+    /company?q=Medtronic: 45,433 devices, 121 clearances, 53,128 failure records, 38 trials, 2,841 patents, 431 papers.
+
+    Every clause carries its own denominator or its own caveat, because the numbers on this page come from three different counting rules
+    (device rows, distinct submission numbers, group-level trial matches). A sentence that hid those would be worse than no sentence.
+    """
+    def num(key: str) -> int:
+        try:
+            return int(data.get(key) or 0)
+        except (TypeError, ValueError):
+            return 0
+
+    devices, clearances, failures, trials, patents, papers = (
+        num("devices"), num("clearances"), num("failures"), num("trials"), num("patents"), num("papers"))
+    if not devices:
+        return ""
+
+    lines = [f'在 FDA 设备注册表里有 <b>{n(devices)} 台</b>器械登记在这个公司名下']
+    have = []
+    if clearances:
+        have.append(f'{n(clearances)} 个批文')
+    if failures:
+        have.append(f'{n(failures)} 条失效记录')
+    if trials:
+        tag = '；集团级匹配' if data.get("trial_method") == "group" else ''
+        # Measured 2026-12-03: the first version of this sentence printed 「200 个在研试验」 for Medtronic - 200 is the harvest cap, not a
+        # count. The registry reports 1,679 for that sponsor. A verdict that repeats a cap as a total is worse than no verdict.
+        if data.get("trial_capped"):
+            reported = data.get("trial_reported")
+            cap = (f'抓取上限 200，登记库对该申办方自报 {n(reported)} 条' if reported
+                   else '抓取上限 200')
+            have.append(f'至少 {n(trials)} 个在研试验（{cap}{tag}）')
+        else:
+            have.append(f'{n(trials)} 个在研试验' + (f'（集团级匹配）' if tag else ''))
+    if papers:
+        have.append(f'{n(papers)} 篇相关论文')
+    if patents:
+        tag = '，含其他写法' if data.get("patent_variants") else ''
+        have.append(f'{n(patents)} 项专利{tag}')
+    if have:
+        lines.append("，另有 " + "、".join(have) + " 可以往下查")
+    siblings = [item for item in (data.get("same_name_family") or []) if isinstance(item, dict)]
+    if len(siblings) > 1:
+        # Measured on /company?q=Medtronic: this page is one labeler (MEDTRONIC SOFAMOR DANEK, INC., 45,433 devices), while
+        # MEDTRONIC, INC. is a separate registration with 29,841. Without this clause the verdict reads like the whole group.
+        lines.append(f'；这只是 <b>{len(siblings)} 个名称相近的注册主体之一</b>，'
+                     '另外几个的器械不在这台账上（下方「同名家族」逐条列出）')
+    missing = [label for key, label in (("clearances", "批文"), ("failures", "失效记录"),
+                                        ("trials", "试验"), ("patents", "专利"))
+               if not num(key)]
+    if missing:
+        lines.append(f'；本库里<b>没有</b>{"、".join(missing)}——这是"没关联到"，不是"没有发生过"，'
+                     '每一节的空位都写了原因')
+    return '<p class="verdict">' + "".join(lines) + "。</p>"
 
 
 def _company_data(store: Any, query: str, *, snapshot: Mapping[str, Any]) -> dict[str, Any]:

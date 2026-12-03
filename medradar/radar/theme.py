@@ -96,6 +96,14 @@ p.lede{color:var(--fg-soft);font-size:clamp(15px,1.6vw,17px);line-height:1.6;mar
 .hero .examples{margin-bottom:26px}
 @media(max-width:680px){.hero{padding-top:16px}}
 
+/* ---------------------------------------------------------------- verdict */
+/* The one sentence that answers "so what" before a wall of tables. Slightly larger than body, left rule instead of a box, so it reads as a
+   statement rather than a card that can be skipped. */
+.verdict{margin:4px 0 14px;padding:12px 0 12px 16px;border-left:3px solid var(--accent);
+  font-size:clamp(15px,1.7vw,17px);line-height:1.62;color:var(--fg);max-width:var(--measure)}
+.verdict b{font-weight:700;color:var(--accent-ink)}
+@media (prefers-color-scheme:dark){.verdict b{color:var(--accent)}}
+
 /* ---------------------------------------------------------------- search */
 form.search{display:flex;gap:10px;margin:0 0 12px;flex-wrap:wrap}
 input[type=search],input[type=text]{flex:1 1 280px;min-width:0;padding:14px 16px;font:inherit;

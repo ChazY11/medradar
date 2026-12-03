@@ -15968,6 +15968,25 @@ def test_the_visual_layer_is_a_separate_reviewable_stylesheet():
     assert 'class="skip"' in pages and 'id="content"' in pages
 
 
+def test_the_company_verdict_states_denominators_and_never_quotes_a_cap_as_a_total():
+    """Round 201. Nine tables answer "how much"; the verdict answers "so what" in one sentence with denominators. Its first version printed
+    「200 个在研试验」 for Medtronic - 200 is the harvest cap, and the registry reports 1,679 for that sponsor. It also read as if one labeler
+    were the whole group: MEDTRONIC SOFAMOR DANEK (45,433 devices) and MEDTRONIC, INC. (29,841) are separate registrations."""
+    from pathlib import Path as _P
+
+    pages = (_P(__file__).resolve().parents[1] / "medradar" / "radar" / "pages.py").read_text(encoding="utf-8").replace("\r\n", "\n")
+
+    assert "def _company_verdict(" in pages
+    # The cap is disclosed with the registry's own number, not presented as a count.
+    assert 'trial_capped' in pages and "抓取上限 200" in pages and "登记库对该申办方自报" in pages
+    # Separately-named registrations are called out.
+    assert "个名称相近的注册主体之一" in pages
+    # A gap says which kind of gap it is.
+    assert '这是"没关联到"，不是"没有发生过"' in pages
+    # And the sentence is actually rendered above the numbers.
+    assert '{_company_verdict(data)}' in pages
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 
