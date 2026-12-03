@@ -396,4 +396,4 @@ __all__ = [
 # 1.46 s of the 4.24 s profile for `_company_data`. Keyed on the database file, so a rebuilt reference recomputes on its own.
 from .dbmemo import aggregate as _aggregate  # noqa: E402
 
-coverage = _aggregate("failure_index.coverage", _coverage_uncached)
+coverage = _aggregate("failure_coverage", _coverage_uncached, materialised=True)

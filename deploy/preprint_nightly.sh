@@ -132,6 +132,18 @@ else
   mark "code stats" fail "建表没写出产品码——$(tail -1 $WORK/step_code_stats.log 2>/dev/null | cut -c1-120)"
 fi
 
+# Round 5 of the programme: three whole-database aggregates (term -> field spread, failure coverage, product-code census) are pure functions
+# of the reference database and cost 4.3 s together on a cold process - which is what the first reader after every restart paid. They are now
+# materialised here and read back as JSON rows (measured: cold `_company_data` 4.31 s -> 1.30 s).
+echo "[$(date -Is)] aggregate cache"
+"$PY" "$REL/tools/build_agg_cache.py" --db "${MEDRADAR_REFERENCE_DB:-/srv/medradar/reference_slim.db}" > $WORK/step_agg.log 2>&1 || true
+tail -2 $WORK/step_agg.log
+if grep -q "materialised 3 aggregates" $WORK/step_agg.log; then
+  mark "aggregate cache" ok "$(grab 'materialised 3 aggregates, [0-9,]+ bytes' $WORK/step_agg.log)"
+else
+  mark "aggregate cache" fail "$(tail -1 $WORK/step_agg.log 2>/dev/null | cut -c1-120)"
+fi
+
 echo "[$(date -Is)] preprint pass"
 "$PY" "$REL/tools/fulltext.py" --source preprints --days 21 --limit 200 --out "$OUT" > $WORK/step_preprints.log 2>&1
 ST=$?

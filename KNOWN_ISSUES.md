@@ -23,7 +23,7 @@ Ordered by what hurts a reader most. Nothing here is "fine because it is documen
 
 | # | Issue | Evidence |
 | --- | --- | --- |
-| K-9 | `/compare` has three regimes, all measured: **cached pair** 0.01-0.22 s; **uncached pair in a warm process** 1.1-2.4 s (`_company_data` 0.41-0.67 s per company + per-specialty caches); **uncached pair in a cold process** 4-5 s, of which 4.3 s is the three whole-database aggregates (`term_field_spread` 2.9 s, `coverage` 0.5 s, `census` 0.5 s). The memo removes the repeat but not the first. Closing the cold regime needs the aggregates materialised offline (nightly), not memory | 2026-12-03, after the memo and the warm-up: local 0.007-0.03 s cached, 0.50 + 0.58 s per company warm, 4.31 s globals cold |
+| K-9 | `/compare`, three regimes, all measured after round 5's materialisation: **cached** 0.14-0.22 s; **uncached pair, warm process** 1.3-2.0 s in-process (`_company_data` 0.41-0.70 s per company); **uncached pair, cold process** 4 s over HTTP, of which the company data is now 1.30 s - the rest is the cold page cache for that company's rows (a second pair measured 0.14 s). The three whole-database aggregates (`term_field_spread` 2.9 s, `coverage` 0.5 s, `census` 0.5 s) are **no longer paid**: materialised into `agg_cache` (126,733 bytes) and rebuilt nightly | 2026-12-03: cold `_company_data` 4.31 s -> 1.30 s; `MicroPort,Aesculap` 3.98 s first / 0.14 s after |
 
 ## P2
 

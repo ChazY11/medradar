@@ -16074,8 +16074,9 @@ def test_whole_database_aggregates_are_memoised_per_database_version():
     root = _P(__file__).resolve().parents[1]
     fi = (root / "medradar" / "radar" / "failure_index.py").read_text(encoding="utf-8")
     pp = (root / "medradar" / "radar" / "paper_passes.py").read_text(encoding="utf-8")
-    assert "aggregate(\"failure_index.coverage\"" in fi
-    assert "aggregate(\"paper_passes.field_topics\"" in pp
+    # Round 5 renamed the failure key to the materialised payload name; both wrappers must exist.
+    assert 'aggregate("failure_coverage"' in fi and "materialised=True" in fi
+    assert 'aggregate("paper_passes.field_topics"' in pp
 
 
 def test_the_warm_up_re_runs_on_restart_and_on_a_timer():
@@ -16095,6 +16096,56 @@ def test_the_warm_up_re_runs_on_restart_and_on_a_timer():
     # The memo expires on a clock, not on the file's mtime: any table write bumps mtime and used to invalidate everything.
     memo = (root / "medradar" / "radar" / "dbmemo.py").read_text(encoding="utf-8")
     assert "ttl_seconds" in memo and "st_mtime_ns" not in memo.split("def key")[1][:600]
+
+
+def test_whole_database_aggregates_are_read_from_the_materialised_table(tmp_path):
+    """Programme round 5. The three aggregates cost 4.3 s together on a cold process, and the in-process memo only helped after the first call -
+    so the first reader after every restart paid it. They are now built offline into `agg_cache` and read back; the computed path stays as the
+    fallback for a database that has not been built yet."""
+    import json
+    import sqlite3
+
+    from medradar.radar import dbmemo
+
+    db = tmp_path / "ref.sqlite"
+    conn = sqlite3.connect(db)
+    conn.execute("CREATE TABLE agg_cache (name TEXT PRIMARY KEY, payload TEXT NOT NULL, built_at TEXT NOT NULL)")
+    conn.execute("INSERT INTO agg_cache VALUES (?, ?, ?)",
+                 ("term_field_spread", json.dumps({"a": 7}), "2026-12-03T00:00:00Z"))
+    conn.commit()
+
+    class Ref:
+        path = str(db)
+
+        def __init__(self, connection):
+            self.conn = connection
+
+    calls = {"n": 0}
+
+    def work(reference):
+        calls["n"] += 1
+        return {"computed": True}
+
+    wrapped = dbmemo.aggregate("term_field_spread", work, materialised=True)
+    assert wrapped(Ref(conn)) == {"a": 7}      # read from the table
+    assert calls["n"] == 0                 # and computed nothing
+
+    # Without the table the same wrapper still works, just slower.
+    plain = dbmemo.aggregate("product_code_census", work, materialised=True)
+    conn.execute("DROP TABLE agg_cache")
+    conn.commit()
+    assert plain(Ref(conn)) == {"computed": True} and calls["n"] == 1
+
+    # The builder must compute rather than read back what it replaces.
+    assert hasattr(wrapped, "__wrapped__")
+    conn.close()
+
+    from pathlib import Path as _P
+
+    root = _P(__file__).resolve().parents[1]
+    assert (root / "tools" / "build_agg_cache.py").is_file()
+    nightly = (root / "deploy" / "preprint_nightly.sh").read_text(encoding="utf-8")
+    assert "build_agg_cache.py" in nightly
 
 
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):

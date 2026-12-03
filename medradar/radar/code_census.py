@@ -95,3 +95,9 @@ def pending_codes(reference, *, max_codes: int | None = None) -> tuple[dict[str,
 
 
 __all__ = ["pending_codes", "product_code_census", "swept_codes"]
+
+
+# Round 5: 0.5 s on a cold process, materialised by `tools/build_agg_cache.py` like the other two.
+from .dbmemo import aggregate as _aggregate  # noqa: E402
+
+product_code_census = _aggregate("product_code_census", product_code_census, materialised=True)
