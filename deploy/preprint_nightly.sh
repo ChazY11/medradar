@@ -249,7 +249,9 @@ echo "[$(date -Is)] materialised counts"
   --reference "${MEDRADAR_REFERENCE_DB:-/srv/medradar/reference_slim.db}" \
   --corpus "${MEDRADAR_CORPUS_DIR:-/srv/medradar/intel/corpus510k}" --refresh > $WORK/step_stats.log 2>&1 ; ST=$?
 tail -2 $WORK/step_stats.log
-markn "counts" "$(st "$ST")" "$(grab '"papers": [0-9]+' $WORK/step_stats.log)" "papers=$(num '"papers": [0-9]+' $WORK/step_stats.log)"
+# Round 15: a failed step whose note is empty is un-diagnosable from the ledger - measured on 2026-12-04, `counts` failed with `"note": ""`
+# and the cause (`database is locked`) was only in a temp log the run deletes. On failure the last line travels with the record.
+markn "counts" "$(st "$ST")" "$(grab '"papers": [0-9]+' $WORK/step_stats.log || tail -1 $WORK/step_stats.log)" "papers=$(num '"papers": [0-9]+' $WORK/step_stats.log),st=$ST"
 
 echo "[$(date -Is)] specialty stats"
 "$PY" "$REL/tools/specialty_stats.py" --refresh --reference "${MEDRADAR_REFERENCE_DB:-/srv/medradar/reference_slim.db}" > $WORK/step_specialty.log 2>&1 || true

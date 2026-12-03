@@ -16310,6 +16310,21 @@ def test_the_bodyless_page_does_not_call_an_excerpt_an_author_abstract():
     assert "load as _load_abstracts" in tool
 
 
+def test_the_nightly_writer_waits_for_the_lock_instead_of_dying():
+    """Programme round 15. On the night of 2026-12-04 the `counts` step failed with `"note": ""`; the cause (`database is locked`) lived only in
+    a temp log the run deletes. `UdiReference` handed out write connections with a 30 s busy timeout, while one nightly step can hold the lock
+    for minutes. Raised to 300 s - measured after the change, `store_stats --refresh` waited ~4 minutes under the running night and wrote."""
+    from pathlib import Path as _P
+
+    root = _P(__file__).resolve().parents[1]
+    ref = (root / "medradar" / "radar" / "reference.py").read_text(encoding="utf-8").replace("\r\n", "\n")
+    assert "timeout=300.0" in ref
+    assert "timeout=30.0" not in ref
+    # And a failing step now carries its log's last line, so an empty note cannot happen again.
+    script = (root / "deploy" / "preprint_nightly.sh").read_bytes().decode("utf-8")
+    assert 'tail -1 $WORK/step_stats.log' in script
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 

@@ -251,7 +251,10 @@ class UdiReference:
             # timeout=30 instead of the 5 s default: a 1.6 GB store under a concurrent writer can
             # take longer than five seconds to hand over the lock, and failing immediately turns a
             # slow moment into a crash loop.
-            self._conn = sqlite3.connect(str(self.path), timeout=30.0)
+            # Round 15: 30 s was too short for the nightly, where one step can hold the write lock for minutes and the next step then died
+            # with `database is locked` - measured 2026-12-04: `store_stats --refresh` lost that night's counts to it and the ledger recorded
+            # a failure with an empty note. A batch writer should wait, not give up; the 2 h unit timeout is the real ceiling.
+            self._conn = sqlite3.connect(str(self.path), timeout=300.0)
             self._conn.row_factory = sqlite3.Row
             if current != SCHEMA_VERSION:
                 self._conn.executescript(_SCHEMA)
