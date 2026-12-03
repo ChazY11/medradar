@@ -32,6 +32,8 @@ REVIEWS: tuple[Review, ...] = (
     Review("deploy stamp", "结构", "有", "DEPLOYED_SHA", "读一个文件的一个字段"),
     # Round 13: found by a real ENOSPC on 2026-12-04 — the site answered 200 while deploy and nightly writes were already failing.
     Review("disk headroom", "结构", "有", "disk_usage", "读文件系统自己的余量，阈值低于夜间一次重建所需（约 3 GB）"),
+    # Round 18: proven by looking, not by assuming - there was no backup at all.
+    Review("reference backup", "结构", "有", "SQLite format 3", "读文件头 + 查一行数，不跑十分钟的 integrity_check"),
     Review("ops doc", "结构", "有", "splice", "生成段与文档里那一段逐字比"),
     Review("host audit", "结构", "有", "listener", ""),
     Review("store probe", "结构", "有", "SELECT", ""),
