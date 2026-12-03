@@ -30,6 +30,12 @@ DEFAULT_PAGES: tuple[tuple[str, str], ...] = (
     ("ops", "/ops"),
     ("sources", "/sources"),
     ("company", "/company?" + urllib.parse.urlencode({"q": "BIOMET"})),
+    # Round 3: measured right after the deploy, the first hit on a company that was not in this list cost **30.8 s** (Medtronic, from the
+    # homepage's own example). BIOMET alone warmed the aggregates but not the per-company path. These three are the names a reader is most
+    # likely to type, and each is a different size class (45k / 29k / small), so the warm covers both the big scans and the small ones.
+    ("company-medtronic", "/company?" + urllib.parse.urlencode({"q": "Medtronic"})),
+    ("company-zimmer", "/company?" + urllib.parse.urlencode({"q": "Zimmer"})),
+    ("company-stryker", "/company?" + urllib.parse.urlencode({"q": "Stryker"})),
     ("device", "/device?" + urllib.parse.urlencode({"query": "K213506"})),
     ("answer", "/answer?" + urllib.parse.urlencode({"q": "Biomet"})),
     # Round 2 of the programme: measured after a restart on 2026-12-03, these were left out and a reader paid for it -
