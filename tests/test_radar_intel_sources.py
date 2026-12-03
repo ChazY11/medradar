@@ -16218,7 +16218,7 @@ def test_the_answer_first_sweep_is_a_tool_with_a_baseline():
     for label in ("首页", "公司", "器械", "产品码", "在研试验", "技术领域", "四线并查", "公司对比", "器械血缘", "论文降级"):
         assert label in tool, label
     gates = (root / "QUALITY_GATES.md").read_text(encoding="utf-8")
-    assert "verdict_sweep.py --require 6" in gates
+    assert "verdict_sweep.py --require 8" in gates
 
 
 def test_the_coverage_page_says_when_the_night_was_interrupted():
@@ -16238,6 +16238,20 @@ def test_the_coverage_page_says_when_the_night_was_interrupted():
     # And it sits above the artifact ages, not at the foot of the page.
     assert '_night_status_line(data.get("nightly") or {})' in pages
     assert pages.index("_night_status_line(data.get(\"nightly\") or {})") < pages.index("<h2>各数据集规模</h2>")
+
+
+def test_the_verdict_ratchet_covers_map_and_preprints():
+    """Programme round 11. Both pages already answered with denominators, but presented it as `small muted` footnote prose; rounds 7-9 moved
+    `/code`, `/areas` and `/lineage` to the shared `.verdict` component, so these two were the last of the same kind. Measured on the box:
+    6 -> 8 pages with a verdict block."""
+    from pathlib import Path as _P
+
+    pages = (_P(__file__).resolve().parents[1] / "medradar" / "radar" / "pages.py").read_text(encoding="utf-8").replace("\r\n", "\n")
+
+    # /map: the counts sentence is the page's answer, not a caption.
+    assert '<p class="verdict">这份地图有 <b>{n(len(topics))} 个技术主题</b>' in pages
+    # /preprints: the "345 records we cannot read" sentence comes from the shared template and is now the verdict.
+    assert '<p class="verdict">{render_sentence("total", total=total)}' in pages
 
 
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
