@@ -16203,6 +16203,24 @@ def test_the_areas_page_states_the_split_and_why_it_does_not_sum_to_the_device_c
     assert "{_areas_verdict(items, literature, order)}" in pages
 
 
+def test_the_answer_first_sweep_is_a_tool_with_a_baseline():
+    """Programme round 9. The page-by-page rebuild produced verdict sentences one at a time; a one-off sweep found 5 of 16 pages using the
+    shared `.verdict` component, which is a claim that stops being checkable the moment it is written down. `tools/verdict_sweep.py` measures
+    every page against a running server, and `--require` turns the count into a ratchet."""
+    from pathlib import Path as _P
+
+    root = _P(__file__).resolve().parents[1]
+    tool = (root / "tools" / "verdict_sweep.py").read_text(encoding="utf-8")
+    assert "--require" in tool and "answer_first" in tool
+    # It must measure rendered pages, not templates.
+    assert "urlopen" in tool and "<main" in tool
+    # Every navigation page is in the sample, so the number cannot be raised by dropping a page.
+    for label in ("首页", "公司", "器械", "产品码", "在研试验", "技术领域", "四线并查", "公司对比", "器械血缘", "论文降级"):
+        assert label in tool, label
+    gates = (root / "QUALITY_GATES.md").read_text(encoding="utf-8")
+    assert "verdict_sweep.py --require 6" in gates
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 
