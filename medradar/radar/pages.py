@@ -2555,6 +2555,53 @@ def _company_recent_trials(store: Any, company: str, *, limit: int = 5) -> str:
             '代价是同名不同集团的公司会混进来，所以每一行都把登记写法列出来给你自己判断。</p>')
 
 
+def _code_verdict(rows: Mapping[str, Any], code: str) -> str:
+    """One sentence answering "so what" for a product code.
+
+    Round 7 of the programme. `/code?code=NKB` opened with three bare numbers (295,439 器械 · 144 公司 · 4,106 失效记录) and a snapshot note;
+    nothing said whether that is a concentrated field or a scattered one, and nothing said how strong the failure match is. A reader who
+    clicked through from a company page needs both in one line.
+
+    Every clause carries its denominator or its caveat: the device count is registration rows (a device with several codes is counted under
+    each), the failure count is matched at **product-code level** - the weakest of the three matches the site uses - and a substring over-count
+    is disclosed when a longer code shares the prefix.
+    """
+    devices = int(rows.get("devices") or 0)
+    companies = int(rows.get("companies") or 0)
+    failures = int(rows.get("failures") or 0)
+    leaders = list(rows.get("leaders") or [])
+    if not devices:
+        return ""
+
+    parts = [f'<b>{code}</b> 这个码下有 <b>{n(devices)} 台</b>注册器械、<b>{n(companies)} 家</b>公司']
+
+    if leaders and devices < 200:
+        # Measured on /code?code=MVV: 18 devices across 7 companies, largest 1 (5.6%) — saying 「没有谁过半，这是个分散的码」 about eighteen
+        # registrations dresses a trivial population up as a market structure. Below 200 the honest sentence is that the sample is too small.
+        parts.append('；这个码整体规模很小（不到 200 台），谈集中度没有意义')
+    elif leaders:
+        top_name, top_devices = leaders[0][0], int(leaders[0][1] or 0)
+        share = top_devices * 100.0 / devices if devices else 0.0
+        if share >= 40.0:
+            parts.append(f'，其中 <b>{esc(str(top_name))}</b> 一家注册了 {n(top_devices)} 台（{share:.1f}%）——'
+                         '这个码集中在一家手里')
+        else:
+            parts.append(f'，最大的一家 <b>{esc(str(top_name))}</b> 只有 {n(top_devices)} 台（{share:.1f}%）——'
+                         '没有谁过半，这是个分散的码')
+
+    if failures:
+        parts.append(f'；MAUDE 里有 <b>{n(failures)} 条</b>失效记录与这个码相关，'
+                     '但这是<b>产品码级</b>匹配（最弱的一档：同码不同型号、不同厂家都算进来），'
+                     '不是这台器械本身的失效数')
+    else:
+        parts.append('；本库里没有与这个码相关的失效记录——这是"没关联到"，不是"没有不良事件发生过"')
+
+    if rows.get("longer_codes"):
+        parts.append(f'；器械数是<b>上限</b>，因为分类库里还有更长的码以 {esc(code)} 开头')
+
+    return '<p class="verdict">' + "".join(parts) + '。</p>'
+
+
 def code_page(code: str, store: Any = None) -> str:
     """One FDA product code: what it is, how many devices sit under it, who registers them, and what failed.
 
@@ -2655,6 +2702,7 @@ def code_page(code: str, store: Any = None) -> str:
         f'{" · " + esc(rows["specialty"]) if rows.get("specialty") else ""}'
         f'{" · 21 CFR " + esc(rows["regulation"]) if rows.get("regulation") else ""}'
         f'{" · Class " + esc(rows["class"]) if rows.get("class") else ""}</p>'
+        + _code_verdict(rows, want) +
         '<div class="grid" style="margin-top:12px">'
         f'<div class="card"><div class="num">{n(rows.get("devices") or 0)}</div><div class="small muted">注册器械</div></div>'
         f'<div class="card"><div class="num">{n(rows.get("companies") or 0)}</div><div class="small muted">公司</div></div>'
