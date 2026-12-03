@@ -179,7 +179,7 @@ def main(argv: list[str] | None = None) -> int:
         registry = ROOT / "data" / "registry.sqlite"
         if registry.exists():
             import sqlite3
-            con = sqlite3.connect(f"file:{registry}?mode=ro", uri=True)
+            con = sqlite3.connect(f"file:{registry}?mode=ro", uri=True, timeout=120)  # Round 14: the nightly holds a write lock for minutes; without a busy timeout this raised 'database is locked'
             try:
                 nowcasts = con.execute("select count(*) from forecasts").fetchone()[0]
             except sqlite3.Error:

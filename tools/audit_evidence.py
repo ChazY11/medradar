@@ -42,7 +42,7 @@ DOC = _newest_audit()
 
 def _measure(db: str, radar: str) -> dict[str, object]:
     out: dict[str, object] = {}
-    conn = sqlite3.connect(f"file:{db}?mode=ro", uri=True)
+    conn = sqlite3.connect(f"file:{db}?mode=ro", uri=True, timeout=120)  # Round 14: the nightly holds a write lock for minutes; without a busy timeout this raised 'database is locked'
     try:
         out["applicants"] = conn.execute(
             "SELECT count(*) FROM bulk_patent_assignee "
@@ -57,7 +57,12 @@ def _measure(db: str, radar: str) -> dict[str, object]:
 
     bodyless = json.loads((Path(radar) / "bodyless.json").read_text(encoding="utf-8"))
     rows = bodyless.get("rows") or []
-    abstracts = json.loads((Path(radar) / "paper_abstracts.json").read_text(encoding="utf-8"))
+    # Round 14: read the abstracts the way the page reads them. A raw `json.loads` of `paper_abstracts.json` answered 215 downgraded where the
+    # page says 333 - the file on disk is one input to the cache, and `load()` is what merges it. The audit of an audit has to use the same
+    # reader as the thing it audits, or it measures a different corpus and calls the difference a disagreement.
+    from medradar.radar.paper_abstract import load as _load_abstracts
+
+    abstracts = _load_abstracts(Path(radar))
     sys.path.insert(0, str(ROOT))
     from medradar.radar.paper_abstract import notice_kind
 

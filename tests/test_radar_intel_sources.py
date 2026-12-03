@@ -11623,7 +11623,7 @@ def test_the_no_body_summary_counts_the_whole_list_not_the_page():
     assert "for item in counted:" in body
     # And the remainder is taken from the same population: the first version subtracted the full-list counters from the
     # page slice and printed 「-241 条还没有查过」.
-    assert "len(counted) - downgraded - absent_count" in body
+    assert "len(counted) - downgraded - excerpt_only - absent_count" in body
     route = source[source.index('@router.get("/preprints"'):]
     assert "all_rows=full.get(\"rows\") or []" in route[:1200]
 
@@ -16291,6 +16291,23 @@ def test_disk_headroom_is_a_gate_not_a_report():
         assert strict["ok"] is False
         # And it names who grows, not just how much is left.
         assert "growers" in real
+
+
+def test_the_bodyless_page_does_not_call_an_excerpt_an_author_abstract():
+    """Programme round 14, closing K-10. The page counted the 118 rows that carry only an open-full-text excerpt as 「降级为摘要（作者摘要）」, while
+    listing `pmc-excerpt 118` two lines below — and `audit_evidence` subtracted them to get 215, so page and checker disagreed by exactly the
+    excerpt population. They are now two numbers with two sentences, and `unseen` excludes both (the first attempt moved the counter but not the
+    subtraction and printed 「130 条还没有查过」 instead of 12)."""
+    from pathlib import Path as _P
+
+    pages = (_P(__file__).resolve().parents[1] / "medradar" / "radar" / "pages.py").read_text(encoding="utf-8").replace("\r\n", "\n")
+
+    assert 'if entry_full.get("excerpt"):' in pages
+    assert "只有开放全文的<b>节选</b>" in pages
+    assert "len(counted) - downgraded - excerpt_only - absent_count" in pages
+    # The tool that audits the page reads abstracts the way the page does, not the raw file.
+    tool = (_P(__file__).resolve().parents[1] / "tools" / "audit_evidence.py").read_text(encoding="utf-8")
+    assert "load as _load_abstracts" in tool
 
 
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
