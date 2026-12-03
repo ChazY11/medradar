@@ -88,6 +88,14 @@ h4{font-size:15px;margin:0 0 6px;font-weight:650}
 p{margin:0 0 14px;max-width:var(--measure)}
 p.lede{color:var(--fg-soft);font-size:clamp(15px,1.6vw,17px);line-height:1.6;margin:0 0 24px}
 
+/* ---------------------------------------------------------------- hero */
+/* The first screen carries one statement and one box. Generous top space, and nothing else competing for it. */
+.hero{padding:26px 0 6px;margin:0 0 30px;border-bottom:1px solid var(--line)}
+.hero h1{margin-bottom:12px}
+.hero .lede{margin-bottom:20px}
+.hero .examples{margin-bottom:26px}
+@media(max-width:680px){.hero{padding-top:16px}}
+
 /* ---------------------------------------------------------------- search */
 form.search{display:flex;gap:10px;margin:0 0 12px;flex-wrap:wrap}
 input[type=search],input[type=text]{flex:1 1 280px;min-width:0;padding:14px 16px;font:inherit;

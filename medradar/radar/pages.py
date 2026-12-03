@@ -291,7 +291,12 @@ def landing(*, stats: Mapping[str, Any], examples: Sequence[tuple[str, str]],
     else:
         recent_block = ""
     body = f"""
+<section class="hero">
 <h1>查一台器械，看完它整个公开生命</h1>
+<!-- Round 201: the lede used to sit *below* the form, so the first thing a reader met was an input box with no statement of what it
+     answers. One sentence first, then one box. -->
+<p class="lede">输入 K 号、DI、DUNS、型号、品牌或公司名。批文正文、厂家自己写的规格、现场失效、在研试验、专利与相关论文，
+一次查完——全部来自本地数据，不联网、不等待。</p>
 <!-- One box first: the site can tell a paper id from a field name from a device identifier, so the reader does
      not have to choose a form before asking. -->
 <form class="search" method="get" action="/search" style="margin-bottom:14px">
@@ -302,9 +307,8 @@ def landing(*, stats: Mapping[str, Any], examples: Sequence[tuple[str, str]],
 </form>
 <p class="muted small" style="margin-top:-6px">「查」按内容分流到最相关的一页；「四条线一起看」把器械、试验、论文、专利
 四路结果并排放在一页（<a href="/answer?q=Biomet">例子</a>）。分流规则写在 <a href="/sources">数据覆盖</a> 的说明里。</p>
-<p class="lede">输入 K 号、DI、DUNS、型号、品牌或公司名。批文正文、厂家自己写的规格、现场失效、
-在研试验、专利、相关论文——一次查完，全部来自本地数据，不联网、不等待。</p>
 <div class="examples">试试：{chips}</div>
+</section>
 <!-- Round 64: these two boxes were competing with the one box above for the same job, and the page opened with three
      inputs. They are still here - a reader who wants one lane exactly should not have to learn the routing - but folded
      away, so the first thing on the page is one field. -->
