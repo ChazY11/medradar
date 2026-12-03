@@ -2502,6 +2502,25 @@ def _device_verdict(head: Any, failures: Any, store: Any) -> str:
 
 
 def _company_recent_trials(store: Any, company: str, *, limit: int = 5) -> str:
+    """Open-if-needed wrapper around `_company_recent_trials_inner`, closing what it opened.
+
+    Round 16, found by measuring file descriptors instead of reading code: **`/company` leaked ~14 descriptors per request** (measured on the
+    live process: 297 -> 338 after three requests, never falling). The inner function opened a reference store when the caller passed `None`
+    and returned down any of half a dozen paths without closing it. Those long-lived read connections are also why the nightly's writers starved
+    with `database is locked`: in rollback-journal mode a reader blocks a writer, so a few hundred leaked readers make every night fragile.
+    """
+    if store is not None:
+        return _company_recent_trials_inner(store, company, limit=limit)
+    opened = _reference_store()
+    if opened is None:
+        return ""
+    try:
+        return _company_recent_trials_inner(opened, company, limit=limit)
+    finally:
+        opened.close()
+
+
+def _company_recent_trials_inner(store: Any, company: str, *, limit: int = 5) -> str:
     """The company's most recently started trials, with the dates that make 「最近」 checkable.
 
     Round 176. The company page answered "how many trials" and never "what is it doing now". Every other number there is a total with no

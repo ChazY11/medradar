@@ -16325,6 +16325,23 @@ def test_the_nightly_writer_waits_for_the_lock_instead_of_dying():
     assert 'tail -1 $WORK/step_stats.log' in script
 
 
+def test_the_company_trials_block_closes_the_store_it_opened():
+    """Programme round 16. `/company` leaked ~14 file descriptors per request: `_company_recent_trials` opened a reference store when the caller
+    passed `None` and returned down any of half a dozen paths without closing it. In rollback-journal mode those leaked readers blocked every
+    nightly writer — `counts` and `maude scope` both failed with `database is locked` on 2026-12-04."""
+    from pathlib import Path as _P
+
+    pages = (_P(__file__).resolve().parents[1] / "medradar" / "radar" / "pages.py").read_text(encoding="utf-8").replace("\r\n", "\n")
+
+    assert "def _company_recent_trials_inner(" in pages
+    wrapper = pages[pages.index("def _company_recent_trials("):]
+    wrapper = wrapper[:wrapper.index("def _company_recent_trials_inner(")]
+    # It closes only what it opened, and it always closes.
+    assert "opened = _reference_store()" in wrapper
+    assert "finally:" in wrapper and "opened.close()" in wrapper
+    assert "if store is not None:" in wrapper
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 

@@ -2,6 +2,29 @@
 
 Every entry names the mechanism, the evidence, and the change that stops it recurring. If a lesson can be automated, it has a test.
 
+## 2026-12-04 — Every nightly writer was starving on a leak in one page helper
+
+`/company` leaked **~14 file descriptors per request** on the reference database. Measured on the live process: 297 → 338 FDs after three
+requests, and it never came down. The cause was `_company_recent_trials`: it opened a reference store when the caller passed `None` and then
+returned down any of half a dozen paths without closing it.
+
+**Why it showed up as something else.** In rollback-journal mode a reader blocks a writer, so a few hundred leaked read connections made every
+nightly write unreliable: `counts` (`store_stats --refresh`) and `maude scope` (`maude_code_scope --refresh`) both died with
+`database is locked` on the night of 2026-12-04, and the ledger recorded one of them with an **empty note** because the cause lived in a temp
+log the run deletes.
+
+**How it was found.** Not by reading code: by counting descriptors per route.
+
+    per route, 3 requests   /company +41   /device +33   everything else +0
+
+**After the fix**, same measurement: `/company` 5 requests +3, then flat 16 → 16 → 16 → 16 over twenty requests (the remainder is one
+connection per thread-pool thread, not per request). And the step that failed under lock now completes: `maude_code_scope --refresh` **87.9 s**,
+12,284 companies.
+
+**Prevention.** A step that fails must carry its reason (the note now falls back to the log's last line). And a long-lived read connection is
+not free: the resource cost of a page is a number you can measure, so measure it rather than assume the `finally: store.close()` covers every
+path.
+
 ## 2026-12-03 — A one-shot that already succeeded cannot be restarted by `PartOf=`
 
 The warm-up unit was `Type=oneshot` with `PartOf=medradar-radar-web.service`. After a restart the journal showed no new warm-up lines and
