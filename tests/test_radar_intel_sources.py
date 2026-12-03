@@ -15987,6 +15987,31 @@ def test_the_company_verdict_states_denominators_and_never_quotes_a_cap_as_a_tot
     assert '{_company_verdict(data)}' in pages
 
 
+def test_the_program_knowledge_files_exist_and_carry_measured_facts():
+    """Programme round 1. A session must be able to resume from the repository alone, so the knowledge files are checked like code: present,
+    non-empty, and carrying the numbers that make them useful rather than decorative."""
+    from pathlib import Path as _P
+
+    root = _P(__file__).resolve().parents[1]
+    required = ("AGENTS.md", "CONSTITUTION.md", "PRODUCT_VISION.md", "BACKLOG.md",
+                "DECISIONS.md", "LEARNINGS.md", "KNOWN_ISSUES.md", "QUALITY_GATES.md")
+    for name in required:
+        p = root / name
+        assert p.is_file(), name
+        assert len(p.read_text(encoding="utf-8")) > 800, name
+
+    # The row-vs-record table is the constitution's core claim, and it must carry both numbers.
+    const = (root / "CONSTITUTION.md").read_text(encoding="utf-8")
+    assert "20,112" in const and "5,634" in const
+    assert "2,967" in const and "2,656" in const
+    # Gates name a command and a current value, not an intention.
+    gates = (root / "QUALITY_GATES.md").read_text(encoding="utf-8")
+    assert "python -m pytest -q" in gates and "2,284" in gates
+    # The workbench retirement is recorded with its rejected alternative.
+    decisions = (root / "DECISIONS.md").read_text(encoding="utf-8")
+    assert "Rejected" in decisions and "web/" in decisions
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 

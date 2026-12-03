@@ -1,0 +1,38 @@
+# BACKLOG.md — what to do next
+
+Priority order is load-bearing: a P0 stops feature work. Every item names the number that proves it is done.
+
+## P0 — data truth, outage, boundary
+
+| # | Item | Done when |
+| --- | --- | --- |
+| P0-1 | Any endpoint that can block the event loop for seconds is bounded or precomputed (`/ops` cold 11.5 s; `/api/meta` hung 25 s before round 199) | no route exceeds 2 s cold on the box, measured |
+| P0-2 | A wedged-but-alive service is detected automatically | watchdog restarts within 4 min of a stall; verified by killing the worker |
+| P0-3 | Rows-vs-records audit covers every table a page quotes | `/ops` block lists each link table with both counts |
+| P0-4 | `clause (1)` of the programme: patent coverage 561 applicant records / 181 assignees vs the 3,000 / 500 target — blocked on Google Patents 503 and EPO OPS key | either the sources open, or the gap is reported with its cause on `/sources` |
+
+## P1 — the reader's core loop
+
+| # | Item | Done when |
+| --- | --- | --- |
+| P1-1 | Device page: evidence as a scannable timeline (clearance → specification → failure → paper), each number naming its table | page renders the four stages with counts and denominators |
+| P1-2 | Conclusion sentence on every remaining page: `/code`, `/trials`, `/areas`, `/compare`, `/answer`, `/preprints`, `/map`, `/lineage`, `/paper` | each page answers "so what" in one sentence with a denominator |
+| P1-3 | Breadcrumbs and back-links on every detail page | no page needs the browser back button to escape |
+| P1-4 | Empty states carry a reason code and an action | `grep` for a page without a `gap_note` on an empty path |
+
+## P2 — performance, coverage, maintainability
+
+| # | Item | Done when |
+| --- | --- | --- |
+| P2-1 | External latency: median 0.61 s across 16 routes; `/radar` 5.1 s cold | p95 < 1 s external, measured over 16 routes |
+| P2-2 | Chinese routing coverage beyond the 26 category aliases and company table | a wrong-language query returns a routed answer, not a miss |
+| P2-3 | `www.medradar.icu` DNS record | resolves and serves the same site |
+| P2-4 | Engineering memory: `docs/radar/AUDIT_NN.md` every 10 rounds | next audit due at round 10 of the program |
+
+## Blocked on a human
+
+| # | Item | Needs |
+| --- | --- | --- |
+| H-1 | Delete the `ChazY11/medradar-next` repository | `gh auth refresh -h github.com -s delete_repo` |
+| H-2 | EPO OPS access for patent coverage | an OPS key |
+| H-3 | `www` DNS record | console access with MFA |
