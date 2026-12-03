@@ -30,6 +30,8 @@ class Review:
 REVIEWS: tuple[Review, ...] = (
     Review("deploy drift", "结构", "有", "manifest", "按清单逐文件比哈希，不是按内容猜"),
     Review("deploy stamp", "结构", "有", "DEPLOYED_SHA", "读一个文件的一个字段"),
+    # Round 13: found by a real ENOSPC on 2026-12-04 — the site answered 200 while deploy and nightly writes were already failing.
+    Review("disk headroom", "结构", "有", "disk_usage", "读文件系统自己的余量，阈值低于夜间一次重建所需（约 3 GB）"),
     Review("ops doc", "结构", "有", "splice", "生成段与文档里那一段逐字比"),
     Review("host audit", "结构", "有", "listener", ""),
     Review("store probe", "结构", "有", "SELECT", ""),
