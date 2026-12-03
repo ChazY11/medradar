@@ -16166,6 +16166,23 @@ def test_the_device_page_puts_its_own_record_before_field_context():
     assert "不是这台器械的证据" in pages
 
 
+def test_the_product_code_page_states_scale_concentration_and_match_strength():
+    """Programme round 7. `/code?code=NKB` opened with three bare numbers (295,439 · 144 · 4,106) and a snapshot note; nothing said whether the
+    field is concentrated and nothing said how strong the failure match is. Measured on MVV (18 devices, 7 companies, largest 1): calling that
+    「分散的码」 dresses eighteen registrations up as a market structure, so small codes get a different sentence."""
+    from pathlib import Path as _P
+
+    pages = (_P(__file__).resolve().parents[1] / "medradar" / "radar" / "pages.py").read_text(encoding="utf-8").replace("\r\n", "\n")
+
+    assert "def _code_verdict(" in pages
+    # Match strength is named, and it is the weakest tier the site uses.
+    assert "产品码级" in pages and "最弱的一档" in pages
+    # Concentration is only claimed above a population where it means something.
+    assert "谈集中度没有意义" in pages and "devices < 200" in pages
+    # And the verdict is actually rendered on the page.
+    assert "+ _code_verdict(rows, want) +" in pages
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 
