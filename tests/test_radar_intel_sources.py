@@ -17468,6 +17468,36 @@ def test_a_dead_source_is_news_only_when_it_breaks_after_today():
         assert missing.returncode == 3, missing.stdout + missing.stderr
 
 
+def test_the_coverage_page_must_name_every_source_the_probe_saw():
+    """Programme round 61, and a correction: round 60's audit claimed 「站点上没有任何一处说这条线不进新数据了」. That was wrong — `/sources` has had a
+    「雷达源」 table all along, showing `openalex 持续失败`. The real gap was that nothing compared the page against the probe, so the page could
+    quietly stop naming a source and no one would know. This compares **presence**, not vocabulary: the two sides use different words for the same
+    status, and comparing words would invent mismatches."""
+    import json
+    import subprocess
+    import sys
+    import tempfile
+    from pathlib import Path as _P
+
+    root = _P(__file__).resolve().parents[1]
+    tool = root / "tools" / "source_parity.py"
+    body = tool.read_text(encoding="utf-8")
+    assert "missing_stopped" in body and "页面没有提到" in body
+
+    state = {"layers": [{"sources": [
+        {"source_id": "openalex", "status": "FAILED", "consecutive_failures": 2296},
+        {"source_id": "crossref", "status": "OK", "last_success": "2026-12-04T22:13:04+00:00"},
+    ]}]}
+    with tempfile.TemporaryDirectory() as folder:
+        path = _P(folder) / "last.json"
+        path.write_text(json.dumps(state), encoding="utf-8")
+        # The page cannot be fetched in a unit test, so an unreachable base must be "cannot tell", never a pass.
+        result = subprocess.run([sys.executable, str(tool), "--state", str(path), "--base", "http://127.0.0.1:9"],
+                                capture_output=True, text=True)
+        assert result.returncode == 3, result.stdout + result.stderr
+        assert "说不了" in result.stdout
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 

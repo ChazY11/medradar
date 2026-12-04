@@ -145,6 +145,12 @@ CHECKS: tuple[tuple[str, list[str], str, bool], ...] = (
     # into a journal nobody reads, and the self-check never looked at them. Three sources have been dead for weeks (openalex 2,296 consecutive
     # failures, openfda_maude 572, draeger_official 561). This reads the probe's own state and fails only when a source breaks **after** today, so
     # a long-standing upstream refusal cannot make the gate permanently red (K-23 records what each one needs).
+    # Round 61: round 60's audit claimed 「站点上没有任何一处说这条线不进新数据了」. That was wrong - `/sources` has had a 「雷达源」 table all along.
+    # The real gap was that nothing compared the page against the probe, so the page could stop naming a source and no one would know. This is that
+    # comparison: every source the probe observed must be **named** on the page. Presence, not vocabulary - the two sides use different words for
+    # the same status, and comparing words would invent mismatches.
+    ("source parity", [str(ROOT / "tools" / "source_parity.py")],
+     "页面没有提到一个已经停止的数据源——沉默与健康在读的人眼里是一样的", True),
     ("source freshness", [str(ROOT / "tools" / "source_freshness.py")],
      "有数据源今天新坏掉了——之前是好的，现在不再更新", True),
     ("check sensitivity", [str(ROOT / "tools" / "selfcheck_sensitivity.py")],
@@ -254,6 +260,7 @@ GUARDS: dict[str, str] = {
     # Round 60 audit: three sources had been dead for weeks (openalex 2,296 consecutive failures, openfda_maude 572, draeger_official 561) and
     # nothing on the site said so. This guards the sentence a reader takes for granted: that the numbers on the page are still being fed.
     "source freshness": "「这些数字还在更新」——某个源今天新坏掉时，页面上的数就停在旧值，而页面仍然 200",
+    "source parity": "「页面把每个源都写出来了」——探针知道的源若在页面上消失，读者看到的就是一片没有缺口的覆盖",
 
     "host audit": "「只在本机监听」这句话——每个公网监听端口都有解释",
     "link audit": "页面上的每个链接都能被路由接住，且参数名与路由一致",
