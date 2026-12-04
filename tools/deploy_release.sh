@@ -128,6 +128,13 @@ if [ -d "$RELEASE/deploy/systemd" ]; then
 fi
 
 echo "[3/5] 记录部署的提交"
+# Round 53: a rollback needs to know what came before. Until now the only record of "what was deployed when" was the single DEPLOYED_SHA - which
+# overwrites itself, so `--rollback` had nothing to roll back to. One line per deploy, append-only.
+HISTORY="/srv/medradar/radar/deploy_history.jsonl"
+if [ -w "$(dirname "$HISTORY")" ] || [ -w "$HISTORY" ]; then
+    printf '{"sha":"%s","at":"%s","rollback":%s}\n' "$SHA" "$(date -Is)" "${ROLLBACK:-false}" >> "$HISTORY"
+    echo "      $HISTORY"
+fi
 if [ -f "$RELEASE/tools/deploy_stamp.py" ]; then
     ( cd /srv/medradar && sudo -u medradar "$PYTHON" "$RELEASE/tools/deploy_stamp.py" --root /srv/medradar/radar --sha "$SHA" >/dev/null )
 fi

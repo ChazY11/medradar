@@ -69,6 +69,44 @@ def build_tarball(target: Path, sha: str) -> None:
             stamp.unlink()
 
 
+def _reachable_from_main(target_sha: str, main_sha: str) -> bool:
+    """Is this commit in `origin/main`'s history?
+
+    Round 53, found by the first rollback attempt: the guard required the target to **equal** origin/main, which is right for a forward deploy and
+    wrong for a rollback - a rollback deliberately goes to an **ancestor**. What the guard is for is "the release must be reproducible from main",
+    and an ancestor is. Measured: the attempt printed `回退：当前 e319861 → 上一笔 98697ce` and then refused the thing it had just chosen.
+    """
+    if target_sha == main_sha:
+        return True
+    finished = run(["git", "merge-base", "--is-ancestor", target_sha, main_sha], check=False)
+    return finished.returncode == 0
+
+
+def history_pair(host: str) -> tuple[str, str | None]:
+    """The last two distinct commits in the host's deploy history: (current, previous).
+
+    Read from the host rather than inferred locally: the question a rollback answers is "what was running before", and only the host knows that.
+    """
+    import json
+
+    finished = run(["ssh", host, "tail -n 40 /srv/medradar/radar/deploy_history.jsonl 2>/dev/null || true"], check=False)
+    seen: list[str] = []
+    for line in (finished.stdout or "").splitlines():
+        line = line.strip()
+        if not line:
+            continue
+        try:
+            entry = json.loads(line)
+        except ValueError:
+            continue
+        sha = str(entry.get("sha") or "")
+        if sha and (not seen or seen[-1] != sha):
+            seen.append(sha)
+    current = seen[-1] if seen else ""
+    previous = seen[-2] if len(seen) > 1 else None
+    return current, previous
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="deploy", description=__doc__,
                                      formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -78,6 +116,11 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--allow-dirty", action="store_true", help="ship a tree with uncommitted changes (records it in the output)")
     parser.add_argument("--allow-unmerged", action="store_true", help="ship a commit that origin/main does not contain")
     parser.add_argument("--dry-run", action="store_true", help="build and validate the archive, do not contact the host")
+    # Round 53: the objective asks for atomic publish **and rollback**, and only the publish half had ever been exercised. A rollback is
+    # not a different mechanism - it is the same publish of an earlier commit on origin/main - but it needs two things this command did not
+    # have: a record of what was deployed before, and a refusal to roll back to something that is not on main.
+    parser.add_argument("--rollback", action="store_true",
+                        help="publish the commit deployed before the current one (from the host's deploy history)")
     args = parser.parse_args(argv)
 
     root = Path(git("rev-parse", "--show-toplevel") or ".")
@@ -92,9 +135,20 @@ def main(argv: list[str] | None = None) -> int:
             print("说不了：取不到 origin/main（浅克隆或没有远端）——用 --sha 明确指定要发布的提交", file=sys.stderr)
             return 2
         main_sha = ""
-    target_sha = args.sha or main_sha
-    if main_sha and target_sha != main_sha and not args.allow_unmerged:
-        print(f"拒绝发布：{target_sha[:12]} 不在 origin/main（{main_sha[:12]}）上。\n"
+    if args.rollback:
+        if args.sha:
+            print("--rollback 与 --sha 只能选一个：回退就是要回到上一笔，不是随便挑一笔", file=sys.stderr)
+            return 2
+        current, previous = history_pair(args.host)
+        if not previous:
+            print("说不了：主机上没有足够的部署历史，无法确定上一笔——用 --sha 明确指定", file=sys.stderr)
+            return 2
+        target_sha = previous
+        print(f"  回退：当前 {current[:12] if current else '(未知)'} → 上一笔 {target_sha[:12]}")
+    else:
+        target_sha = args.sha or main_sha
+    if main_sha and not args.allow_unmerged and not _reachable_from_main(target_sha, main_sha):
+        print(f"拒绝发布：{target_sha[:12]} 不在 origin/main（{main_sha[:12]}）的历史里。\n"
               f"      先合并，或者明确用 --allow-unmerged。", file=sys.stderr)
         return 2
 
@@ -124,7 +178,8 @@ def main(argv: list[str] | None = None) -> int:
         print(f"  在主机上发布（{args.release}）")
         finished = subprocess.run(
             ["ssh", args.host,
-             f"sh {args.release}/tools/deploy_release.sh --tarball {remote} --sha {target_sha}; "
+             f'ROLLBACK={"true" if args.rollback else "false"} sh {args.release}/tools/deploy_release.sh '
+             f'--tarball {remote} --sha {target_sha}; '
              f"rc=$?; rm -f {remote}; exit $rc"],
             capture_output=True, text=True)
         print((finished.stdout or "").rstrip())
