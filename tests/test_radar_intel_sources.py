@@ -16222,7 +16222,7 @@ def test_the_answer_first_sweep_is_a_tool_with_a_baseline():
     for label in ("首页", "公司", "器械", "产品码", "在研试验", "技术领域", "四线并查", "公司对比", "器械血缘", "论文降级"):
         assert label in tool, label
     gates = (root / "QUALITY_GATES.md").read_text(encoding="utf-8")
-    assert "verdict_sweep.py --require 13" in gates
+    assert "verdict_sweep.py --require 14" in gates
 
 
 def test_the_coverage_page_says_when_the_night_was_interrupted():
@@ -16739,7 +16739,7 @@ def test_the_trials_page_states_what_its_own_table_can_prove():
     # A name collision cost a 500 once: `sponsors` is the table's rows later in the same function.
     assert "sponsor_count = count(" in pages and "study_count = count(" in pages
     gates = (root / "QUALITY_GATES.md").read_text(encoding="utf-8")
-    assert "--require 13" in gates
+    assert "--require 14" in gates
 
 
 def test_the_compare_page_adds_its_columns_up_for_the_reader():
@@ -16810,6 +16810,25 @@ def test_the_paper_page_says_which_level_of_evidence_it_is():
     # Mention is not study, and a missing match is not a missing paper.
     assert "不能证明它研究的是这些产品" in pages
     assert "不是「这篇论文没有内容」" in pages
+
+
+def test_the_radar_page_separates_history_from_news_and_explains_the_row_counts():
+    """Programme round 37. `/radar` puts 59,860 observations next to 60,857 changes, which reads as a contradiction until the split is named -
+    measured on the live ledger: 59,860 NEW plus 997 UPDATED from 858 observations that changed again. The page also has two kinds of NEW row (a
+    backfill when a source was switched on, and a change we observed), and the verdict counts them from the same rows the table renders."""
+    from pathlib import Path as _P
+
+    root = _P(__file__).resolve().parents[1]
+    pages = (root / "medradar" / "radar" / "pages.py").read_text(encoding="utf-8").replace("\r\n", "\n")
+
+    assert "def _radar_verdict(" in pages
+    assert "{_radar_verdict(stats, feed, items)}" in pages
+    assert "stats[\"new_rows\"]" in pages and "stats[\"updated_rows\"]" in pages
+    # Row count is not record count, stated on the page that made it look contradictory.
+    assert "多出来的是同一条观测的第二次记录" in pages
+    # A NEW row is not automatically news.
+    assert "不说明它是刚发生的新闻或监管决定" in pages
+    assert "全部</b>是首次开启时的历史回填" in pages
 
 
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):

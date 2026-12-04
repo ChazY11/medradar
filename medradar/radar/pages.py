@@ -7537,6 +7537,52 @@ def order_area_items(items: Sequence[Mapping[str, Any]], order: str, *,
     return sorted(rows, key=lambda item: -int(item.get("devices") or 0))
 
 
+def _radar_verdict(stats: Mapping[str, Any], feed: Mapping[str, Any], items: Sequence[Mapping[str, Any]]) -> str:
+    """What this feed can and cannot tell you, before the table.
+
+    Round 37 of the programme. `/radar` opened with four counters and then a table whose rows carry two very different meanings - a history backfill
+    the moment a source was switched on, and a change we actually observed. The page already says so in a gap box under the table; the conclusion
+    belongs first, because "how much of this is news" decides whether the page is worth a second look.
+
+    The counts are the page's own, and the phase split is counted from the same rows the table renders, so the sentence cannot drift from them.
+    """
+    observations = int(stats.get("observations") or 0)
+    changes = int(stats.get("changes") or 0)
+    sources = int(stats.get("sources") or 0)
+    if not observations:
+        return ""
+
+    backfill = sum(1 for item in items if str(item.get("discovery_phase") or "") == "INITIAL_DISCOVERY")
+    shown = len(items)
+    observed_rows = shown - backfill
+
+    new_rows = int(stats.get("new_rows") or 0)
+    updated_rows = int(stats.get("updated_rows") or 0)
+    updated_obs = int(stats.get("updated_observations") or 0)
+    if new_rows and updated_rows and updated_obs:
+        # 行数 ≠ 记录数, applied to this table: the extra rows are updates of observations already counted once.
+        head = (f'<b>{sources}</b> 个源累计 <b>{observations:,}</b> 条观测'
+                + ('，每条恰好一条首次记录（NEW）' if new_rows == observations else f'，其中 {new_rows:,} 条有首次记录（NEW）'))
+        if changes > observations:
+            head += (f'；其中 <b>{updated_obs:,}</b> 条后来又变了，产生 <b>{updated_rows:,}</b> 条更新记录——'
+                     f'所以变化记录 <b>{changes:,}</b> 条比观测数多 {changes - observations:,}，'
+                     '多出来的是同一条观测的第二次记录，不是新东西')
+        else:
+            head += f'、<b>{changes:,}</b> 条变化记录'
+        parts = [head]
+    else:
+        parts = [f'<b>{sources}</b> 个源累计 <b>{observations:,}</b> 条观测、<b>{changes:,}</b> 条变化记录']
+    if shown:
+        if backfill and observed_rows:
+            parts.append(f"本页 {shown} 条里 <b>{backfill}</b> 条是<b>首次开启时的历史回填</b>，只有 <b>{observed_rows}</b> 条是我们观察到的变化")
+        elif backfill:
+            parts.append(f"本页 {shown} 条<b>全部</b>是首次开启时的历史回填——这一刻没有观察到新变化，不代表没有变化")
+        else:
+            parts.append(f"本页 {shown} 条都是观察到的变化，没有历史回填")
+    parts.append("「NEW」只说明这条记录是第一次出现在我们的台账里，不说明它是刚发生的新闻或监管决定")
+    return '<div class="verdict"><p>' + "；".join(parts) + "。</p></div>"
+
+
 def _paper_verdict(paper_id: str, terms: Sequence[Mapping[str, Any]], brands: Sequence[Mapping[str, Any]],
                   record: Mapping[str, Any] | None, shown: int = 24) -> str:
     """What this page is evidence *of*, before the chips and the brand table.
@@ -8550,6 +8596,7 @@ def radar_page(*, feed: Mapping[str, Any], stats: Mapping[str, Any],
 <h1>实时雷达</h1>
 <p class="lede">各追踪源最近观测到的变化。下面的表由服务端直出，不需要 JavaScript——
 没有第二个"交互式视图"：这个站只读，这一页就是全部。</p>
+{_radar_verdict(stats, feed, items)}
 <div class="grid">
   <div class="stat"><b>{n(stats.get("observations"))}</b><span>观测总数</span></div>
   <div class="stat"><b>{n(stats.get("changes"))}</b><span>变化记录</span></div>
@@ -10309,6 +10356,15 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
                     stats["sources"] = int(ledger.raw(
                         "SELECT COUNT(DISTINCT source) AS n FROM observation_change"
                     )[0]["n"] or 0)
+                    # Round 37: "changes" (60,857) sits next to "observations" (59,860) and reads as a contradiction until the split is named.
+                    # Measured on the live ledger: 59,860 NEW + 997 UPDATED, the updates coming from 858 observations that changed again.
+                    stats["new_rows"] = int(ledger.raw(
+                        "SELECT COUNT(*) AS n FROM observation_change WHERE change_state = 'NEW'")[0]["n"] or 0)
+                    stats["updated_rows"] = int(ledger.raw(
+                        "SELECT COUNT(*) AS n FROM observation_change WHERE change_state = 'UPDATED'")[0]["n"] or 0)
+                    stats["updated_observations"] = int(ledger.raw(
+                        "SELECT COUNT(*) AS n FROM (SELECT observation_id FROM observation_change "
+                        "WHERE change_state = 'UPDATED' GROUP BY observation_id)" )[0]["n"] or 0)
             except Exception as error:  # noqa: BLE001 - no ledger is a state, and the page says so
                 quiet.note("render@4545", error)
                 feed = {"items": [], "note": f"读不到雷达台账：{type(error).__name__}"}
