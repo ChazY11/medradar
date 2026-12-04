@@ -16984,6 +16984,49 @@ def test_the_device_timeline_formats_dates_and_refuses_degenerate_model_keys():
         assert "2025-03-03" not in guarded, model
 
 
+def test_identical_paper_questions_inside_one_build_are_asked_once():
+    """Programme round 42. `paper_history` asks up to two questions per device; the company-level fallback is the *same* question for every device
+    of that company. Measured before the memo: 25 refs spent 563-641 ms here. The memo is keyed by the term tuple, so a different device still asks
+    its own question - only identical ones collapse."""
+    from types import SimpleNamespace as _NS
+    from pathlib import Path as _P
+    import sys as _sys
+
+    root = _P(__file__).resolve().parents[1]
+    if str(root) not in _sys.path:
+        _sys.path.insert(0, str(root))
+    from medradar.radar import device_view
+
+    calls: list[tuple[str, ...]] = []
+
+    def fake(reference, terms, *, limit=5):
+        calls.append(tuple(terms))
+        return {"available": True, "papers": 0, "recent": [], "terms": list(terms), "generic_terms": []}
+
+    original = device_view.papers_for_tokens if hasattr(device_view, "papers_for_tokens") else None
+    import medradar.radar.papers_index as papers_index
+
+    saved = papers_index.papers_for_tokens
+    papers_index.papers_for_tokens = fake
+    try:
+        memo: dict = {}
+        same = _NS(brand_name="Same Brand", version_or_model="Model A", catalog_number="", company_name="One Company, Inc.")
+        other = _NS(brand_name="Same Brand", version_or_model="Model A", catalog_number="", company_name="One Company, Inc.")
+        device_view.paper_history(None, same, memo=memo)
+        device_view.paper_history(None, other, memo=memo)
+        identical = len(calls)
+        device_view.paper_history(None, _NS(brand_name="Other", version_or_model="Model B", catalog_number="",
+                                            company_name="Another Company, Inc."), memo=memo)
+        after_other = len(calls)
+    finally:
+        papers_index.papers_for_tokens = saved
+
+    # Two identical devices ask each distinct question once...
+    assert identical < 4, calls
+    # ...and a different device still asks its own.
+    assert after_other > identical, calls
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 

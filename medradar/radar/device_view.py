@@ -671,7 +671,8 @@ def trial_history(reference, ref: DeviceRef, *, limit: int = 5) -> TrialHistory:
 
 
 # ---------------------------------------------------------------------- papers
-def paper_history(reference, ref: DeviceRef, *, limit: int = 5) -> PaperHistory:
+def paper_history(reference, ref: DeviceRef, *, limit: int = 5,
+                  memo: dict[tuple[tuple[str, ...], int], Any] | None = None) -> PaperHistory:
     """Harvested papers that name this device, or failing that, its manufacturer.
 
     Two levels, because they are different claims. A brand or model token identifies *this* device;
@@ -703,7 +704,16 @@ def paper_history(reference, ref: DeviceRef, *, limit: int = 5) -> PaperHistory:
     for terms, level in ((device_terms, "device"), (company_terms, "company")):
         if not terms:
             continue
-        result = papers_for_tokens(reference, terms, limit=limit)
+        # Round 42, measured: a company query resolving 25 devices spends **563-641 ms** in this function, and the company-level fallback is the
+        # same query for every device of that company (`papers_for_tokens(['medtronic'])` is 22 ms and answered "no match" every time). The memo is
+        # keyed by the term tuple, so identical questions inside one build are asked once; a different device still asks its own.
+        cache = memo if memo is not None else {}
+        cache_key = (tuple(terms), limit)
+        if cache_key in cache:
+            result = cache[cache_key]
+        else:
+            result = papers_for_tokens(reference, terms, limit=limit)
+            cache[cache_key] = result
         if not result["available"]:
             return PaperHistory(available=False, gap=GAP_NO_PAPER_SOURCE)
         if result["papers"]:
@@ -814,8 +824,9 @@ def build(reference, query: str, *, corpus_root: str | Path | None = None,
 
     if papers:
         with _phases.phase("papers"):
+            papers_memo: dict[tuple[tuple[str, ...], int], Any] = {}
             for ref in detailed:
-                timeline.papers[ref.device_key] = paper_history(reference, ref)
+                timeline.papers[ref.device_key] = paper_history(reference, ref, memo=papers_memo)
 
     if not submissions:
         timeline.gaps.append("no_clearance_linked_to_this_device")
