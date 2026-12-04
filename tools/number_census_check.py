@@ -36,6 +36,11 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--baseline", default=BASELINE)
     parser.add_argument("--root", default=str(ROOT))
+    # Round 20 (self-audit): this check reads a larger page set than `number_census.py` does on its own, so a baseline produced by the latter
+    # offered to accept 75 numbers while this one measured 316 - the ratchet could never be satisfied by the tool that owns the baseline.
+    # Accepting has to be done by whoever measured, against the same pages.
+    parser.add_argument("--update-baseline", action="store_true",
+                        help="record every number this run saw as accepted")
     args = parser.parse_args(argv)
 
     jar = http.cookiejar.CookieJar()
@@ -53,6 +58,8 @@ def main(argv: list[str] | None = None) -> int:
             arguments.append(f"{page}={target}")
         command = [sys.executable, str(Path(args.root) / "tools" / "number_census.py"),
                    "--html", *arguments, "--baseline", args.baseline]
+        if args.update_baseline:
+            command.append("--update-baseline")
         completed = subprocess.run(command, capture_output=True, text=True)
         print(completed.stdout.rstrip())
         if completed.stderr.strip():
