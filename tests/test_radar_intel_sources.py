@@ -16430,6 +16430,23 @@ def test_the_reference_backup_has_a_timer_and_the_checker_reads_like_the_page():
     assert "- downgraded - excerpts - absent" in audit
 
 
+def test_the_census_ratchet_can_be_satisfied_by_whoever_measured():
+    """Programme round 20, self-audit. `number_census.py --update-baseline` accepted **75** numbers while the check that owns the ratchet
+    measured **316** - because the two read different page sets: the check fetches PAGES and hands them over, while running the analyser alone
+    only sees what a human happened to save. The ratchet could therefore never be satisfied by the tool that writes the baseline."""
+    from pathlib import Path as _P
+
+    tool = (_P(__file__).resolve().parents[1] / "tools" / "number_census_check.py").read_text(encoding="utf-8").replace("\r\n", "\n")
+
+    assert '"--update-baseline"' in tool
+    # It must forward the flag to the analyser it already drives, so the accepted set is the measured set.
+    assert 'command.append("--update-baseline")' in tool
+    audit = (_P(__file__).resolve().parents[1] / "docs" / "radar" / "AUDIT_36.md").read_text(encoding="utf-8")
+    assert "棘轮无法被拥有基线的那一方满足" in audit
+    # The unexplained gap is recorded, not smoothed over.
+    assert "服务内比脚本慢 10 倍" in audit
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 
