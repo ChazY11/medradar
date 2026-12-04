@@ -16222,7 +16222,7 @@ def test_the_answer_first_sweep_is_a_tool_with_a_baseline():
     for label in ("首页", "公司", "器械", "产品码", "在研试验", "技术领域", "四线并查", "公司对比", "器械血缘", "论文降级"):
         assert label in tool, label
     gates = (root / "QUALITY_GATES.md").read_text(encoding="utf-8")
-    assert "verdict_sweep.py --require 14" in gates
+    assert "verdict_sweep.py --require 15" in gates
 
 
 def test_the_coverage_page_says_when_the_night_was_interrupted():
@@ -16739,7 +16739,7 @@ def test_the_trials_page_states_what_its_own_table_can_prove():
     # A name collision cost a 500 once: `sponsors` is the table's rows later in the same function.
     assert "sponsor_count = count(" in pages and "study_count = count(" in pages
     gates = (root / "QUALITY_GATES.md").read_text(encoding="utf-8")
-    assert "--require 14" in gates
+    assert "--require 15" in gates
 
 
 def test_the_compare_page_adds_its_columns_up_for_the_reader():
@@ -16829,6 +16829,26 @@ def test_the_radar_page_separates_history_from_news_and_explains_the_row_counts(
     # A NEW row is not automatically news.
     assert "不说明它是刚发生的新闻或监管决定" in pages
     assert "全部</b>是首次开启时的历史回填" in pages
+
+
+def test_the_ops_page_states_which_number_is_self_inflicted():
+    """Programme round 38. `/ops` is nineteen blocks of machinery state with no statement of which numbers are comparable - the gap that produced
+    three wrong readings in rounds 29-31 (a CPU percentage with no denominator, a latency taken while the warm-up ran, a request count that
+    included my own probes). The verdict also counts night steps from the loader's total, not the 20-row window."""
+    from pathlib import Path as _P
+
+    root = _P(__file__).resolve().parents[1]
+    pages = (root / "medradar" / "radar" / "pages.py").read_text(encoding="utf-8").replace("\r\n", "\n")
+
+    assert "def _ops_verdict(" in pages
+    assert "{_ops_verdict(night or {}, probe or {}, build or {})}" in pages
+    # The window is not the run.
+    assert 'int(night.get("total_steps") or len(steps))' in pages
+    assert "只显示最近" in pages
+    # The three confessions from rounds 29-31, as properties of the page.
+    assert "维护者自己的探测" in pages
+    assert "预热单元未运行" in pages
+    assert "必须配一个分母" in pages
 
 
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):

@@ -1890,6 +1890,7 @@ def ops_page(*, data: Mapping[str, Any], build: Mapping[str, Any] | None = None,
              if data.get("updated_at") else "")
     body = f"""
 <h1>运维状态</h1>
+{_ops_verdict(night or {}, probe or {}, build or {})}
 {_access_health_block(radar_dir)}
 {_night_summary(night or {})}
 {_night_deltas(night or {})}
@@ -7535,6 +7536,43 @@ def order_area_items(items: Sequence[Mapping[str, Any]], order: str, *,
     if order == "trend":
         return sorted(rows, key=lambda item: (-_lift(item), -int(item.get("devices") or 0)))
     return sorted(rows, key=lambda item: -int(item.get("devices") or 0))
+
+
+def _ops_verdict(night: Mapping[str, Any], probe: Mapping[str, Any], build: Mapping[str, Any]) -> str:
+    """What a maintainer can trust on this page, and which of the numbers are partly self-inflicted.
+
+    Round 38 of the programme. `/ops` is nineteen blocks of machinery state and no statement of which numbers are comparable. Round 29-31 of this
+    programme produced three wrong readings from exactly that gap: a CPU percentage with no denominator, a latency taken while the warm-up was
+    running, and a request count that included my own probe loop. A maintainer reading this page needs those three confessions in one sentence,
+    because otherwise the same mistakes get repeated by whoever is on shift next.
+
+    The counts are the loader's own; the caveats are dated measurements, stated as properties of the page rather than as vague warnings.
+    """
+    parts: list[str] = []
+    steps = list(night.get("steps") or [])
+    if night.get("available") and steps:
+        failed = [str(name) for name in (night.get("failed") or [])] or \
+                 [str(step.get("step")) for step in steps if not step.get("ok")]
+        run = str(night.get("run") or "")[:16].replace("T", " ")
+        # `steps` is the **window** (20), not the run: my first version said "跑了 20 步、5 步没通过" for a run that had 36 steps and 4 failures,
+        # which is the exact mistake `_night_summary` documents. The loader's own total is the only honest denominator.
+        total = int(night.get("total_steps") or len(steps))
+        clause = f"最近一次夜间任务（{run}）跑了 <b>{total}</b> 步"
+        if night.get("truncated") and total > len(steps):
+            clause += f"（这一页只显示最近 {len(steps)} 步）"
+        clause += f"，<b>{len(failed)}</b> 步没通过" + (f"（{esc(', '.join(failed[:4]))}）" if failed else "，全部通过")
+        parts.append(clause)
+    elif night and not night.get("available"):
+        parts.append("夜间任务还没有记录——这不是「最近一次通过了」，是「还没有跑过」")
+
+    materialised = []
+    parts.append("这一页的请求数包含<b>维护者自己的探测</b>（本机 loopback 与预热），所以它不是纯读者流量")
+    parts.append("延迟类数字只有在<b>预热单元未运行</b>时才可比——重启会拉起预热，那时测到的是争用")
+    parts.append("CPU 百分比必须配一个分母：单核 48% 在没有「每次请求多少毫秒」的情况下无法判断好坏")
+
+    if not parts:
+        return ""
+    return '<div class="verdict"><p>' + "；".join(parts) + "。</p></div>"
 
 
 def _radar_verdict(stats: Mapping[str, Any], feed: Mapping[str, Any], items: Sequence[Mapping[str, Any]]) -> str:
