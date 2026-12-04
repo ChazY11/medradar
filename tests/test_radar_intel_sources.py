@@ -16654,6 +16654,21 @@ def test_every_device_cost_is_attributable_to_a_named_phase():
     assert "was not clean" in learnings
 
 
+def test_the_export_path_is_phased_too_not_only_the_page():
+    """Programme round 28. Round 27 said every cost on `/device` had a name; the export path (`detail_for=None`) still hid 787 ms of 1087, in
+    `field_topics` - the specialty's rising terms. Both are now phased, and the block turned out to be a self-caching 954 ms cold / 0 ms warm."""
+    from pathlib import Path as _P
+
+    root = _P(__file__).resolve().parents[1]
+    view = (root / "medradar" / "radar" / "device_view.py").read_text(encoding="utf-8").replace("\r\n", "\n")
+    assert '_phases.phase("topics")' in view
+    assert "field_topics(reference, primary, limit=8)" in view
+    issues = (root / "KNOWN_ISSUES.md").read_text(encoding="utf-8")
+    assert "K-16" in issues
+    learnings = (root / "LEARNINGS.md").read_text(encoding="utf-8")
+    assert "hides a second" in learnings
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 

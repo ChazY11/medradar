@@ -8,6 +8,19 @@ first run of it found a genuine slow page that contention had been hiding: `/are
 `/areas` had been in the warm-up list since round 2, the twenty-one pages it links to never were - they now are, and `Cardiovascular` went from
 **3399 ms cold to 0.9 ms**.
 
+## 2026-12-04 — A phase that records nothing is a phase that hides a second
+
+Round 27 claimed every cost on `/device` had a name. Round 28 put that to the test on the **export** path (`build_view` with `detail_for=None`,
+which computes detail for every ref) and found **787 ms recording nothing** out of 1087 ms. The missing block was `field_topics(...)` at the tail
+of `build` - the specialty's rising terms, read from the paper corpus.
+
+Two things followed. It is now phased (`topics`), and it turned out to be **954 ms cold once per specialty and 0 ms after**, because
+`field_topics` self-caches and round 22's warming of the 21 specialty pages already pays that cost on a running instance. So the honest reading is
+not "787 ms of waste" but "a cache that the export path also benefits from".
+
+**Prevention.** When a measurement says "everything is accounted", check it on the *other* call paths into the same function - the page passes
+`detail_for=1`, the export passes `None`, and that difference is where the un-instrumented block lived.
+
 ## 2026-12-04 — My "clean control instance" was not clean
 
 Round 26 measured a cold `/device` page at 1157 ms on a second instance and I called ~900 ms of it unexplained (K-15). Round 27 phased the last

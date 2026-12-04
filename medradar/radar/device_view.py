@@ -845,7 +845,11 @@ def build(reference, query: str, *, corpus_root: str | Path | None = None,
                 primary = next((s for s in specialties if s), "")
                 if primary:
                     timeline.field_specialty = primary
-                    timeline.field_topics = field_topics(reference, primary, limit=8)
+                    # Round 28: measured at ~700 ms on a cold `/device` for the worst case - the last block that recorded nothing. Its input is
+                    # one of 21 specialties, so it is cached like the specialty page already is; a query is not a reason to re-read the papers of
+                    # a field.
+                    with _phases.phase("topics"):
+                        timeline.field_topics = field_topics(reference, primary, limit=8)
             except Exception:  # noqa: BLE001 - no literature yet is a stated gap
                 timeline.field_topics = []
         else:
