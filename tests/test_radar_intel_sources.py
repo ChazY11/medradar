@@ -16447,6 +16447,33 @@ def test_the_census_ratchet_can_be_satisfied_by_whoever_measured():
     assert "服务内比脚本慢 10 倍" in audit
 
 
+def test_a_slow_page_can_say_which_phase_was_slow():
+    """Programme round 21. Round 20 could not explain a 10x gap on `/compare`; the total alone cannot separate computing from waiting. The
+    phases ride on the response so the next measurement is inside the request. It turned out the gap was the measurement itself (the warm-up unit
+    running on a 2-vCPU box), which is exactly the kind of claim this makes checkable."""
+    import sys as _sys
+    from pathlib import Path as _P
+
+    root = _P(__file__).resolve().parents[1]
+    if str(root) not in _sys.path:
+        _sys.path.insert(0, str(root))
+    from medradar.radar import phases
+
+    phases.start()
+    with phases.phase("company:A"):
+        pass
+    phases.record("company:B", 1200.0)
+    line = phases.header()
+    assert "company:B=1200" in line
+    # Context isolation: a fresh request starts empty.
+    phases.start()
+    assert phases.header() == ""
+
+    pages = (root / "medradar" / "radar" / "pages.py").read_text(encoding="utf-8").replace("\r\n", "\n")
+    assert 'response.headers["X-Render-Phases"] = detail' in pages
+    assert 'with _phases.phase(f"company:' in pages
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 

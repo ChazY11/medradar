@@ -21,5 +21,10 @@ ExecStart=/srv/medradar/radar-venv/bin/python /srv/medradar/radar/releases/intel
 TimeoutStartSec=300
 Nice=10
 IOSchedulingClass=idle
+# Round 21, measured: while the warm-up ran, a brand-new `/compare` pair rendered in **2999 ms**; on an idle box the same pair took **75 ms**.
+# The box has 2 vCPUs and the warm-up is Python doing SQLite work, so it took both. Half a core is enough for warming (16 pages, ~10 s) and
+# leaves the other core and a half to the reader who arrived during it.
+CPUQuota=50%
+CPUWeight=50
 # A warm-up that fails is not an outage: the pages still serve, just cold, and the log says which one was slow.
 SuccessExitStatus=0 1

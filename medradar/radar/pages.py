@@ -8923,7 +8923,10 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
                 body='<h1>缺少公司名</h1><p><a href="/">← 查询</a></p>', active="company"))
 
         def render() -> str:
-            store = _store()
+            from . import phases as _phases
+
+            with _phases.phase("store"):
+                store = _store()
             if store is None:
                 return layout(title="设备库不存在 · MedRadar",
                               body=gap_note("device_not_in_udi_register"), active="company")
@@ -8997,9 +9000,15 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
             snapshot = _snapshot()
             field_recency: dict[str, Any] = {}
             try:
-                names = _compare_names(store, raw, snapshot)
-                names, substitutions = _resolve_compare_names(store, names, snapshot)
-                data = [_company_data(store, name, snapshot=snapshot) for name in names]
+                from . import phases as _phases
+
+                with _phases.phase("names"):
+                    names = _compare_names(store, raw, snapshot)
+                    names, substitutions = _resolve_compare_names(store, names, snapshot)
+                data = []
+                for name in names:
+                    with _phases.phase(f"company:{str(name)[:14]}"):
+                        data.append(_company_data(store, name, snapshot=snapshot))
                 # A typed name that matched nothing is where a suggestion belongs: the page already says it
                 # did not take part, and every other column is still there to keep. Measured 2026-11-28:
                 # "Medtronic,Strykr" silently compared one company.
@@ -9019,10 +9028,21 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
                 field_recency = recency_by_specialty(store)
             finally:
                 store.close()
-            return compare_page(companies=data, substitutions=substitutions,
-                                data_recency=field_recency)
+            with _phases.phase("page"):
+                return compare_page(companies=data, substitutions=substitutions,
+                                    data_recency=field_recency)
 
-        return HTMLResponse(cached(f"compare:{key}", PAGE_TTL, render))
+        # Round 21: `ContextVar` does not travel back from the endpoint task to the middleware, so the phases are read here, in the same
+        # context that recorded them, and attached to this response. Serving from the page cache records nothing and adds no header.
+        from . import phases as _phases
+
+        _phases.start()
+        body = cached(f"compare:{key}", PAGE_TTL, render)
+        response = HTMLResponse(body)
+        detail = _phases.header()
+        if detail:
+            response.headers["X-Render-Phases"] = detail
+        return response
 
     @router.get("/download")
     def download(q: str = Query("", max_length=240),
