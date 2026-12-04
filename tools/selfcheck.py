@@ -141,6 +141,12 @@ CHECKS: tuple[tuple[str, list[str], str, bool], ...] = (
      "入口状态判不出来——探测本身失败（DNS 或不许出网）", True),
     # Round 100 audit: a check that is green is not evidence that it can turn red. This reports how many items have a test
     # that injects a fault; it does not gate, because the three without one need a live deployment to exercise.
+    # Round 60 audit: `medradar-radar-health.service` had failed **1,236 times in three days** and nothing noticed - the probe records its findings
+    # into a journal nobody reads, and the self-check never looked at them. Three sources have been dead for weeks (openalex 2,296 consecutive
+    # failures, openfda_maude 572, draeger_official 561). This reads the probe's own state and fails only when a source breaks **after** today, so
+    # a long-standing upstream refusal cannot make the gate permanently red (K-23 records what each one needs).
+    ("source freshness", [str(ROOT / "tools" / "source_freshness.py")],
+     "有数据源今天新坏掉了——之前是好的，现在不再更新", True),
     ("check sensitivity", [str(ROOT / "tools" / "selfcheck_sensitivity.py")],
      "有检查项连一个能证明它会红的测试都没有——它绿着，不代表它在看"
      "（部署上没有测试目录，这一项在开发机上量）", True),
@@ -245,6 +251,10 @@ GUARDS: dict[str, str] = {
     "gap audit": "每条「还没做 / 没有 / 缺失」都说了为什么，没有一句只是名字",
     # Round 46: four minutes of 500s that every hand check called fine, because none of them took the service's path to the store.
     "db open": "「页面能打开这个库」——服务用的是读写连接加 schema 读，只读探测通过不代表它通过",
+    # Round 60 audit: three sources had been dead for weeks (openalex 2,296 consecutive failures, openfda_maude 572, draeger_official 561) and
+    # nothing on the site said so. This guards the sentence a reader takes for granted: that the numbers on the page are still being fed.
+    "source freshness": "「这些数字还在更新」——某个源今天新坏掉时，页面上的数就停在旧值，而页面仍然 200",
+
     "host audit": "「只在本机监听」这句话——每个公网监听端口都有解释",
     "link audit": "页面上的每个链接都能被路由接住，且参数名与路由一致",
     "night consistency": "「多久以前」与最近一次真正跑完的夜晚一致",

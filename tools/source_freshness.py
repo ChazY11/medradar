@@ -1,0 +1,130 @@
+#!/usr/bin/env python3
+"""Is the product still receiving data, or has a source been dead for weeks without anyone noticing?
+
+Programme round 60 (self-audit). Measured on the box: `medradar-radar-health.service` had failed **1,236 times in three days** - essentially every
+run - and the reason was three sources failing for weeks:
+
+    source              consecutive failures   last success
+    openalex                        2,296       never
+    openfda_maude                     572       never
+    draeger_official                  561       2026-11-19
+
+Nothing surfaced it. The probe records the failure and its own note says `notification_channel: "none configured - failures are recorded here and
+in the journal"`, the unit exits 1 every minute into a journal nobody reads, and the self-check never looked at unit state. A product that answers
+"is this device safe" while three of its feeds have been dead for weeks is not a product with a small bug.
+
+Two rules keep this from becoming noise:
+
+* a source that was **already** broken when this check was written is listed below with its reason and reported as **known**, not as a failure -
+  an always-red gate is one nobody reads, and I cannot fix an upstream that is refusing;
+* a source that **breaks after** today fails the check, because that is news.
+
+    python3 tools/source_freshness.py            # exit 0 all known-or-ok, 1 a source broke newly, 3 cannot read
+
+State comes from the health probe's own state file, so this reads what the probe actually observed rather than re-probing the world.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import sys
+from pathlib import Path
+
+#: Sources that were already dead when this check was written. Measured 2026-12-05. Each carries why, so the next session can tell "known" from
+#: "excused": the probe still reports them, the page still discloses the gap, and KNOWN_ISSUES K-23 tracks what each one needs.
+KNOWN_DEAD: dict[str, str] = {
+    "openalex": "2,296 consecutive failures, never succeeded - needs an API key or a new route (K-23)",
+    "openfda_maude": "572 consecutive failures, never succeeded - the bulk load is the only data; live sweep blocked (K-23)",
+    "draeger_official": "561 consecutive failures, last success 2026-11-19 - vendor page layout or access (K-23)",
+}
+
+DEFAULT_STATE = "/var/lib/medradar-radar-health/last.json"
+
+
+def _sources(payload: dict) -> list[dict]:
+    """Every `{source_id, status, consecutive_failures}` record anywhere in the probe's JSON, deduplicated."""
+    found: dict[str, dict] = {}
+
+    def walk(node) -> None:
+        if isinstance(node, dict):
+            source = node.get("source_id")
+            if isinstance(source, str) and source:
+                status = str(node.get("status") or "").upper()
+                failures = node.get("consecutive_failures", node.get("failures"))
+                entry = found.setdefault(source, {"source_id": source, "statuses": set(), "failures": 0})
+                if status:
+                    entry["statuses"].add(status)
+                try:
+                    entry["failures"] = max(int(entry["failures"]), int(failures or 0))
+                except (TypeError, ValueError):
+                    pass
+            for value in node.values():
+                walk(value)
+        elif isinstance(node, list):
+            for value in node:
+                walk(value)
+
+    walk(payload)
+    out = []
+    for entry in found.values():
+        statuses = entry.pop("statuses")
+        entry["failed"] = any(s in ("FAILED", "STALE") for s in statuses)
+        out.append(entry)
+    return sorted(out, key=lambda item: item["source_id"])
+
+
+def audit(state_path: str) -> dict:
+    path = Path(state_path)
+    if not path.is_file():
+        return {"verdict": "unknown", "reason": f"读不到健康探针的状态文件 {state_path}", "rows": []}
+    try:
+        payload = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as error:
+        return {"verdict": "unknown", "reason": f"状态文件读不出来：{type(error).__name__}", "rows": []}
+
+    rows = _sources(payload)
+    if not rows:
+        return {"verdict": "unknown", "reason": "状态文件里没有任何数据源记录——探针可能没跑完", "rows": []}
+
+    broken = [row for row in rows if row["failed"]]
+    known = [row for row in broken if row["source_id"] in KNOWN_DEAD]
+    fresh = [row for row in broken if row["source_id"] not in KNOWN_DEAD]
+    healthy = [row for row in rows if not row["failed"]]
+
+    verdict = "fail" if fresh else "pass"
+    return {
+        "verdict": verdict,
+        "rows": rows,
+        "healthy": len(healthy),
+        "known": known,
+        "fresh_breakage": fresh,
+        "summary": (f"{len(healthy)} 个源在正常更新 · {len(known)} 个已知失效（K-23）"
+                    + (f" · **{len(fresh)} 个新坏掉**：{', '.join(r['source_id'] for r in fresh)}" if fresh else "")),
+    }
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(prog="source_freshness", description=__doc__,
+                                     formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--state", default=os.environ.get("MEDRADAR_HEALTH_STATE", DEFAULT_STATE))
+    parser.add_argument("--json", action="store_true")
+    args = parser.parse_args(argv)
+
+    result = audit(args.state)
+    if args.json:
+        print(json.dumps(result, ensure_ascii=False, indent=2, default=str))
+    else:
+        if result["verdict"] == "unknown":
+            print(f"  说不了：{result['reason']}")
+            return 3
+        print(f"  {result['summary']}")
+        for row in result.get("known", []):
+            print(f"    已知失效 {row['source_id']}（连续 {row['failures']} 次）· {KNOWN_DEAD[row['source_id']]}")
+        for row in result.get("fresh_breakage", []):
+            print(f"    新坏掉 {row['source_id']}（连续 {row['failures']} 次）——这个源今天之前是好的")
+    return 0 if result["verdict"] in ("pass",) else (1 if result["verdict"] == "fail" else 3)
+
+
+if __name__ == "__main__":
+    sys.exit(main())
