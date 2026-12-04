@@ -127,6 +127,13 @@ if [ -d "$RELEASE/deploy/systemd" ]; then
     done
 fi
 
+# Round 54: the digest of tests/ that the deploy packed, so `check sensitivity` can verify on this box that the suite belongs to the code instead
+# of refusing to answer. Written next to DEPLOYED_SHA, which is where the check looks.
+if [ -f "$RELEASE/DEPLOY_TESTS_SHA" ]; then
+    install -m 644 -o medradar -g medradar "$RELEASE/DEPLOY_TESTS_SHA" /srv/medradar/radar/DEPLOY_TESTS_SHA
+    echo "      /srv/medradar/radar/DEPLOY_TESTS_SHA $(cut -c1-12 /srv/medradar/radar/DEPLOY_TESTS_SHA)"
+fi
+
 echo "[3/5] 记录部署的提交"
 # Round 53: a rollback needs to know what came before. Until now the only record of "what was deployed when" was the single DEPLOYED_SHA - which
 # overwrites itself, so `--rollback` had nothing to roll back to. One line per deploy, append-only.

@@ -34,7 +34,7 @@ import tarfile
 import tempfile
 from pathlib import Path
 
-TREES = ("medradar", "tools", "docs", "deploy")
+TREES = ("medradar", "tools", "docs", "deploy", "tests")
 HOST = os.environ.get("MEDRADAR_DEPLOY_HOST", "tc")
 ROOT = os.environ.get("MEDRADAR_DEPLOY_ROOT", "/srv/medradar/radar")
 RELEASE = os.environ.get("MEDRADAR_DEPLOY_RELEASE", f"{ROOT}/releases/intel-v4-202611231850")
@@ -67,6 +67,20 @@ def build_tarball(target: Path, sha: str) -> None:
             archive.add(str(stamp), arcname="DEPLOY_SHA")
         finally:
             stamp.unlink()
+        # Round 54: ship the digest of tests/ in the same archive, so the deployment can prove its test suite is the one this code was shipped
+        # with - which is what turns `check sensitivity` from "cannot say" into an answer on the box.
+        import sys as _sys
+        _sys.path.insert(0, str(Path("tools")))
+        from tests_digest import tests_digest
+
+        digest = tests_digest(".")
+        if digest:
+            marker = Path("DEPLOY_TESTS_SHA")
+            marker.write_text(digest + "\n", encoding="utf-8")
+            try:
+                archive.add(str(marker), arcname="DEPLOY_TESTS_SHA")
+            finally:
+                marker.unlink()
 
 
 def _reachable_from_main(target_sha: str, main_sha: str) -> bool:

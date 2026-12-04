@@ -121,9 +121,25 @@ def audit() -> dict[str, Any]:
     # twice on the box: a release that ships no `tests/` reported 6/16 from nothing, and a release that still carried an
     # **old copy** reported 6/16 from tests that no longer describe this code. Both look like measurements and neither is one.
     if not os.environ.get("MEDRADAR_DEV_CHECKOUT"):
-        return {"verdict": "unknown",
-                "reason": "这一项只在开发检出上成立：部署机上的 tests/ 可能不存在，也可能是旧副本",
-                "items": [], "missing": [], "total": len(ITEM_TOOLS), "covered": 0}
+        # Round 54: the refusal above was right for the reason it gave - a release may ship no tests, or an old copy, and both look like a
+        # measurement. It is answerable without git if the deployment can **prove** the tests it has are the ones its code was shipped with: the
+        # deploy writes a digest of tests/, the box recomputes it, and equal digests mean same source. Otherwise the answer stays "cannot say".
+        proof = os.environ.get("MEDRADAR_TESTS_DIGEST_FILE", "/srv/medradar/radar/DEPLOY_TESTS_SHA")
+        claimed = ""
+        try:
+            claimed = Path(proof).read_text(encoding="utf-8").strip()
+        except OSError:
+            claimed = ""
+        from tools.tests_digest import tests_digest
+
+        actual = tests_digest(ROOT)
+        if not (claimed and actual and claimed == actual):
+            why = ("没有摘要文件" if not claimed else
+                   ("这台机器没有 tests/" if not actual else
+                    f"tests/ 与摘要不符（摘要 {claimed[:12]}，实际 {actual[:12]}）"))
+            return {"verdict": "unknown",
+                    "reason": f"这一项只在开发检出上成立，且部署机上无法证明 tests/ 与代码同源：{why}",
+                    "items": [], "missing": [], "total": len(ITEM_TOOLS), "covered": 0}
     text = _tests_text()
     if not text.strip():
         return {"verdict": "unknown", "reason": "这台机器上没有测试目录——「会不会变红」只能在开发机上量",
