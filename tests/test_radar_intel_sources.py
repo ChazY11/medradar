@@ -17377,6 +17377,38 @@ def test_a_flat_count_that_is_flat_by_definition_is_not_called_stalled():
     assert source.index("if step in structural:") < source.index("stalled.append")
 
 
+def test_no_page_cache_survives_longer_than_its_data():
+    """Programme round 57-58. `/preprints` served a **day-old** scan (`CACHE_TTL_SECONDS = 86400`) under a rendered-HTML key that ignored the data,
+    so a nightly run was invisible to readers until someone restarted the service. Round 58 listed every page cache to see whether the same shape
+    existed elsewhere: **15 call sites, all TTL 300 s except the one fixed** - so this is a ratchet, not a hunt.
+
+    Rules now enforced:
+    * a page cache may not outlive `PAGE_TTL` (300 s);
+    * the one page whose render depends on a scan that changes nightly must carry that scan's generation in its key.
+    """
+    import re
+    from pathlib import Path as _P
+
+    root = _P(__file__).resolve().parents[1]
+    pages = (root / "medradar" / "radar" / "pages.py").read_text(encoding="utf-8")
+
+    page_ttl = re.search(r"PAGE_TTL\s*=\s*([0-9.]+)", pages)
+    assert page_ttl, "找不到 PAGE_TTL"
+    limit = float(page_ttl.group(1))
+    assert limit <= 300.0, f"PAGE_TTL 本身被放大了：{limit}"
+
+    sites = re.findall(r"cached\(\s*(f?[\"'][^\"']+[\"'])\s*,\s*([A-Z_]+|[0-9.]+)", pages)
+    assert len(sites) >= 12, f"页面缓存数量掉到 {len(sites)}，是不是有人绕过了 cached()？"
+    numeric = [(key, float(ttl)) for key, ttl in sites if re.fullmatch(r"[0-9.]+", ttl)]
+    for key, ttl in numeric:
+        assert ttl <= limit, f"{key} 的 TTL {ttl} 超过 PAGE_TTL {limit}"
+
+    # The nightly-dependent page keeps its generation in the key.
+    preprints = [key for key, _ in sites if "preprints" in key]
+    assert preprints, "找不到 /preprints 的缓存键"
+    assert all("generation" in key for key in preprints), preprints
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 
