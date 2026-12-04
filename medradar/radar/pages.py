@@ -7116,6 +7116,7 @@ def compare_page(*, companies: Sequence[Mapping[str, Any]],
  · <a href="/download?kind=compare&format=json&q={esc(','.join(str(c.get('company_name') or c.get('query')) for c in found))}">JSON</a></p>
 {swapped_html}
 {missing_html}
+{_compare_verdict(found, metrics)}
 <h2>规模与产出</h2>
 {table}
 {year_block}
@@ -7532,6 +7533,67 @@ def order_area_items(items: Sequence[Mapping[str, Any]], order: str, *,
     if order == "trend":
         return sorted(rows, key=lambda item: (-_lift(item), -int(item.get("devices") or 0)))
     return sorted(rows, key=lambda item: -int(item.get("devices") or 0))
+
+
+def _compare_verdict(items: Sequence[Mapping[str, Any]], metrics: Sequence[tuple[str, str]]) -> str:
+    """Who leads on what, and what leading does not mean.
+
+    Round 33 of the programme. `/compare` put two to four columns side by side and left the reader to add them up. The join is the answer the page
+    exists to give - and the caveat has to travel with it, because "more devices" and "deeper product line" are different things that this table
+    can easily make look like one.
+
+    Zero is not a loss here: a column with no patents because the company is outside the patent file is a gap, not a nil, so a metric where both
+    sides are zero is skipped rather than scored.
+    """
+    rows = [item for item in items if isinstance(item, Mapping) and item.get("found")]
+    if len(rows) < 2:
+        return ""
+    scored: list[tuple[str, str, list[int]]] = []
+    for label, key in metrics:
+        values = [int(item.get(key) or 0) for item in rows]
+        if sum(values) <= 0:
+            continue
+        scored.append((label, key, values))
+    if not scored:
+        return ""
+
+    wins = [0] * len(rows)
+    ties = 0
+    for _label, _key, values in scored:
+        best = max(values)
+        leaders = [index for index, value in enumerate(values) if value == best and best > 0]
+        if len(leaders) > 1:
+            # A metric two companies share is not a win for either. Counting it for both made the sentence say "6 and 1" across 6 metrics,
+            # which a reader would notice before I did.
+            ties += 1
+            continue
+        for index in leaders:
+            wins[index] += 1
+
+    names = [str(item.get("company_name") or item.get("query") or "?")[:28] for item in rows]
+    order = sorted(range(len(rows)), key=lambda index: -wins[index])
+    top, second = order[0], order[1]
+    parts = [f"在这 <b>{len(scored)} 个指标</b>上，<b>{esc(names[top])}</b> 领先 "
+             f"<b>{wins[top]} 项</b>，{esc(names[second])} 领先 <b>{wins[second]} 项</b>"]
+
+    # The most lopsided metric, stated as a ratio rather than as "bigger".
+    def ratio(index: int, values: Sequence[int]) -> float:
+        other = max((value for position, value in enumerate(values) if position != index), default=0)
+        return values[index] / other if other else float(values[index] > 0)
+
+    lopsided = max(scored, key=lambda item: max(ratio(index, item[2]) for index in range(len(rows))))
+    values = lopsided[2]
+    lead = max(range(len(values)), key=lambda index: values[index])
+    tail = min(range(len(values)), key=lambda index: values[index])
+    if values[tail]:
+        parts.append(f'差距最大的是<b>{esc(lopsided[0])}</b>：{esc(names[lead])} '
+                     f'<b>{values[lead]:,}</b> 对 {values[tail]:,}（{values[lead] / values[tail]:.1f} 倍）')
+
+    if ties:
+        parts.append(f"另有 <b>{ties} 项</b>两边相同")
+    parts.append('这不等于「谁更强」：注册设备多是<b>铺货广</b>，批文多才是<b>产品线深</b>，'
+                 '失效记录多可能是卖得多、也可能是质量差——这一屏只负责把数字并排放好')
+    return '<div class="verdict"><p>' + "；".join(parts) + "。</p></div>"
 
 
 def _trials_verdict(total: int, active: int, studies: int, sponsors: int,
