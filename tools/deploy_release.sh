@@ -90,10 +90,9 @@ done
 for tree in medradar tools docs deploy tests; do
     [ -d "$RELEASE/$tree" ] && chown -R medradar:medradar "$RELEASE/$tree"
 done
-# And the two markers live at the release root, not inside a tree: moving only the trees left `DEPLOY_TESTS_SHA` at its previous value, so the
-# digest on the box described the *previous* archive while the tests were the new ones - a mismatch that looked like stale tests and was a stale
-# marker. Found by reading both numbers instead of believing the first one.
-for marker in DEPLOY_SHA DEPLOY_TESTS_SHA; do
+# The marker lives at the release root, not inside a tree: moving only the trees left it at its previous value once, which made the release
+# claim an older commit than the code it held.
+for marker in DEPLOY_SHA; do
     if [ -f "$STAGE/$marker" ]; then
         mv -f "$STAGE/$marker" "$RELEASE/$marker"
         chown medradar:medradar "$RELEASE/$marker"
@@ -151,10 +150,7 @@ fi
 
 # Round 54: the digest of tests/ that the deploy packed, so `check sensitivity` can verify on this box that the suite belongs to the code instead
 # of refusing to answer. Written next to DEPLOYED_SHA, which is where the check looks.
-if [ -f "$RELEASE/DEPLOY_TESTS_SHA" ]; then
-    install -m 644 -o medradar -g medradar "$RELEASE/DEPLOY_TESTS_SHA" /srv/medradar/radar/DEPLOY_TESTS_SHA
-    echo "      /srv/medradar/radar/DEPLOY_TESTS_SHA $(cut -c1-12 /srv/medradar/radar/DEPLOY_TESTS_SHA)"
-fi
+
 
 echo "[3/5] 记录部署的提交"
 # Round 53: a rollback needs to know what came before. Until now the only record of "what was deployed when" was the single DEPLOYED_SHA - which

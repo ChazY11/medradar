@@ -17307,15 +17307,19 @@ def test_the_deployment_can_prove_its_tests_belong_to_its_code():
     assert "_skip_bytecode" in deploy_src
 
     deploy = (root / "tools" / "deploy.py").read_text(encoding="utf-8")
-    assert "DEPLOY_TESTS_SHA" in deploy and "tests_digest" in deploy
+    # `tests/` still ships - a deployment needs its suite - but the receipt that could never be reconciled does not (K-22).
     assert '"tests"' in deploy, "tests/ 必须进发布包"
+    assert "DEPLOY_TESTS_SHA" not in deploy
     host = (root / "tools" / "deploy_release.sh").read_text(encoding="utf-8")
-    assert "DEPLOY_TESTS_SHA" in host
+    assert "DEPLOY_TESTS_SHA" not in host
     check = (root / "tools" / "selfcheck_sensitivity.py").read_text(encoding="utf-8")
-    assert "MEDRADAR_TESTS_DIGEST_FILE" in check
+    assert "MEDRADAR_TESTS_DIGEST_FILE" not in check, "摘要证明已撤回（K-22）"
+    assert "tests_digest" in (root / "tools" / "tests_digest.py").read_text(encoding="utf-8")
     # The refusal names which reason applies, and - after three ruled-out causes - does not claim stale tests (K-22).
-    assert "摘要不一致" in check and "K-22" in check
-    assert "已排除" in check
+    # Round 54: the digest proof was removed after it failed to converge (K-22), so the check is back to a single honest refusal - and it says
+    # that a receipt was tried, so the next session does not repeat it blind.
+    assert "K-22" in check
+    assert "未收敛" in check
 
 
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
