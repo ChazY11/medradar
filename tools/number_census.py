@@ -98,6 +98,10 @@ VOLATILE_CONTEXT = (
     (re.compile(r"累计 \d+ 次失败"), "专利抓取的累计失败次数，每夜增长"),
     (re.compile(r"贡献 \d+ 条申请人记录"), "已抓受让人的贡献计数，随抓取变化"),
     (re.compile(r"\d+ 次记录的尝试"), "专利抓取的尝试总数，同一计数器的另一种句子"),
+    # /ops prints entry-probe statistics that grow with every observation ("样本 175 个", "探测了 N 次"). The sentences are stable; the counts are
+    # not, and they were the last two things that made this gate fail after a deploy.
+    (re.compile(r"样本 \d+ 个"), "入口探测的样本量，随每次观测增长"),
+    (re.compile(r"探测了 \d+ 次"), "入口探测的尝试次数，随每次观测增长"),
     (re.compile(r"未解释的数与基线一致（\d+ 个"), "上一次自检把自己的结果印在了页面上"),
     (re.compile(r"FAILED \d+"), "持续失败的观测条数，随失败增长"),
 )

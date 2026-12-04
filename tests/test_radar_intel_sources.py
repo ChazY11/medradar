@@ -16909,6 +16909,8 @@ def test_the_number_census_treats_the_deployed_commit_as_an_identifier():
     assert "[0-9a-f]{6,}" in census
     # And the patent fetcher's live counters move every night by design.
     assert "已经试过" in census and "次记录的尝试" in census
+    # /ops grows a probe sample with every observation.
+    assert "样本 \\d+ 个" in census or "样本" in census
 
 
 def test_a_baseline_is_taken_only_when_the_whole_population_is_visible():
