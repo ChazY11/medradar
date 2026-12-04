@@ -21,7 +21,11 @@ from pathlib import Path
 
 def tests_digest(root: str | Path) -> str:
     """Digest every regular file under `<root>/tests`, or "" when there is no test directory."""
-    base = Path(root)
+    # Round 54, last one: the digest depended on **how the root was passed**. `tests_digest(".")` and `tests_digest("/abs/path")` produced
+    # different relative paths for the same file (`./tests/x.py` versus `tests/x.py`), so the pack (called with ".") and the deployment (called
+    # with an absolute ROOT) could never agree - while every per-file hash matched, which is what made this look like a content problem for three
+    # rounds of checking. Resolve both sides before subtracting.
+    base = Path(root).resolve()
     tests = base / "tests"
     if not tests.is_dir():
         return ""
@@ -34,7 +38,7 @@ def tests_digest(root: str | Path) -> str:
         # what a person wrote, not what an interpreter produced.
         if "__pycache__" in path.parts or path.suffix in {".pyc", ".pyo"}:
             continue
-        relative = path.relative_to(base).as_posix()
+        relative = path.resolve().relative_to(base).as_posix()
         lines.append(f"{relative}\0{hashlib.sha256(path.read_bytes()).hexdigest()}\n")
     if not lines:
         return ""
