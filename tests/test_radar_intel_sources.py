@@ -17285,6 +17285,33 @@ def test_the_product_dependency_has_an_upper_bound():
     assert "telemetry" in (root / "pyproject.toml").read_text(encoding="utf-8")
 
 
+def test_the_deployment_can_prove_its_tests_belong_to_its_code():
+    """Programme round 54. `check sensitivity` refused to answer on the deployment, with a good reason: a release may ship no `tests/` (reported
+    6/16 from nothing) or an old copy (6/16 from tests that no longer describe the code). The digest makes it answerable without git: the deploy
+    packs the digest of `tests/`, the box recomputes it, and equal digests mean same source."""
+    from pathlib import Path as _P
+    import sys as _sys
+
+    root = _P(__file__).resolve().parents[1]
+    if str(root) not in _sys.path:
+        _sys.path.insert(0, str(root))
+    from tools.tests_digest import tests_digest
+
+    digest = tests_digest(root)
+    assert len(digest) == 64 and digest == tests_digest(root), "摘要必须稳定"
+    assert tests_digest(root / "medradar") == "", "没有 tests/ 的目录必须返回空，而不是一个看似有效的值"
+
+    deploy = (root / "tools" / "deploy.py").read_text(encoding="utf-8")
+    assert "DEPLOY_TESTS_SHA" in deploy and "tests_digest" in deploy
+    assert '"tests"' in deploy, "tests/ 必须进发布包"
+    host = (root / "tools" / "deploy_release.sh").read_text(encoding="utf-8")
+    assert "DEPLOY_TESTS_SHA" in host
+    check = (root / "tools" / "selfcheck_sensitivity.py").read_text(encoding="utf-8")
+    assert "MEDRADAR_TESTS_DIGEST_FILE" in check
+    # And the refusal now names which of the three reasons applies.
+    assert "与摘要不符" in check
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 
