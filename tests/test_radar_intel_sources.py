@@ -17052,6 +17052,43 @@ def test_loopback_tools_declare_themselves_so_the_site_does_not_throttle_them():
     assert '"--skip"' in selfcheck
 
 
+def test_check_state_says_i_cannot_say_on_a_non_git_tree():
+    """Programme round 45. On a deployed tree `check_state` reported five failures - "cannot resolve origin/main", "verified commit does not exist" -
+    for a directory that is not a git checkout at all. Nothing was proven wrong; the facts were unobservable and the exit code claimed otherwise.
+    `selfcheck` already has that third state (3 = cannot say), so this gate uses it too."""
+    import subprocess
+    import sys
+    import tempfile
+    from pathlib import Path as _P
+
+    root = _P(__file__).resolve().parents[1]
+    tool = root / "tools" / "governance" / "check_state.py"
+    with tempfile.TemporaryDirectory() as folder:
+        plain = _P(folder)
+        (plain / "PROJECT_STATE.yaml").write_text("schema: x\n", encoding="utf-8")
+        finished = subprocess.run([sys.executable, str(tool), "--root", str(plain)],
+                                  capture_output=True, text=True)
+    assert finished.returncode == 3, (finished.returncode, finished.stdout, finished.stderr)
+    assert "不是 git 检出" in (finished.stdout + finished.stderr)
+
+
+def test_a_transient_open_failure_is_retried_once_and_counted():
+    """Programme round 45, from four minutes of 500s: at 20:58 the store was written while the service held it open, and from 20:59:40 every page
+    needing a new connection failed with `sqlite3.OperationalError: unable to open database file` while schema, permissions, descriptors and disk
+    were all fine. One transient must not become a 500 - the open is retried once, and the retry is counted so a recurrence leaves a trail."""
+    from pathlib import Path as _P
+
+    root = _P(__file__).resolve().parents[1]
+    source = (root / "medradar" / "radar" / "reference.py").read_text(encoding="utf-8").replace("\r\n", "\n")
+    assert "_OPEN_RETRIES" in source
+    assert '"unable to open" not in str(problem)' in source
+    assert "self._open_connection(current, retry=False)" in source
+    # The retry is bounded: exactly one, then the error travels.
+    assert source.count("retry=False") == 1
+    issues = (root / "KNOWN_ISSUES.md").read_text(encoding="utf-8")
+    assert "K-21" in issues and "root cause not established" in issues
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 
