@@ -16222,7 +16222,7 @@ def test_the_answer_first_sweep_is_a_tool_with_a_baseline():
     for label in ("首页", "公司", "器械", "产品码", "在研试验", "技术领域", "四线并查", "公司对比", "器械血缘", "论文降级"):
         assert label in tool, label
     gates = (root / "QUALITY_GATES.md").read_text(encoding="utf-8")
-    assert "verdict_sweep.py --require 12" in gates
+    assert "verdict_sweep.py --require 13" in gates
 
 
 def test_the_coverage_page_says_when_the_night_was_interrupted():
@@ -16739,7 +16739,7 @@ def test_the_trials_page_states_what_its_own_table_can_prove():
     # A name collision cost a 500 once: `sponsors` is the table's rows later in the same function.
     assert "sponsor_count = count(" in pages and "study_count = count(" in pages
     gates = (root / "QUALITY_GATES.md").read_text(encoding="utf-8")
-    assert "--require 12" in gates
+    assert "--require 13" in gates
 
 
 def test_the_compare_page_adds_its_columns_up_for_the_reader():
@@ -16792,6 +16792,24 @@ def test_the_sources_page_names_what_the_corpus_cannot_answer():
     assert "if assignees:" in pages and "if sponsors:" in pages
     # The pool and how much of it was rescued, not just the total.
     assert "已经降级为摘要或开放全文节选" in pages
+
+
+def test_the_paper_page_says_which_level_of_evidence_it_is():
+    """Programme round 36. `/paper` showed a list of indexed words and a table of registered brands sharing them, with the distinction buried in a
+    gap box. The verdict names the level of the record, the number of indexed terms, and how many brands the terms point at - and says that
+    sharing a word proves mention, not study."""
+    from pathlib import Path as _P
+
+    root = _P(__file__).resolve().parents[1]
+    pages = (root / "medradar" / "radar" / "pages.py").read_text(encoding="utf-8").replace("\r\n", "\n")
+
+    assert "def _paper_verdict(" in pages
+    assert "{_paper_verdict(paper_id, terms, brands, record)}" in pages
+    # The level is named, not implied.
+    assert "不是论文原文" in pages
+    # Mention is not study, and a missing match is not a missing paper.
+    assert "不能证明它研究的是这些产品" in pages
+    assert "不是「这篇论文没有内容」" in pages
 
 
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):

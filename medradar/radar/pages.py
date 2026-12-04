@@ -7424,6 +7424,7 @@ def paper_page(*, record: Mapping[str, Any] | None, terms: Sequence[Mapping[str,
 
     body = f"""
 {_crumbs([("首页", "/"), ("论文索引", "/preprints"), (paper_id, "")])}
+{_paper_verdict(paper_id, terms, brands, record)}
 {_degraded_paper_block(paper_id) if not record else '<p class="small muted">你读到的是：<b>索引里的全文条目</b>'
                                              '（不是摘要级降级）。带 <code>abstract_level</code> 的才是降级记录。</p>'}
 <p class="small muted"><a href="/">← 重新查询</a></p>
@@ -7534,6 +7535,38 @@ def order_area_items(items: Sequence[Mapping[str, Any]], order: str, *,
     if order == "trend":
         return sorted(rows, key=lambda item: (-_lift(item), -int(item.get("devices") or 0)))
     return sorted(rows, key=lambda item: -int(item.get("devices") or 0))
+
+
+def _paper_verdict(paper_id: str, terms: Sequence[Mapping[str, Any]], brands: Sequence[Mapping[str, Any]],
+                  record: Mapping[str, Any] | None, shown: int = 24) -> str:
+    """What this page is evidence *of*, before the chips and the brand table.
+
+    Round 36 of the programme. `/paper` opened with a small muted line ("你读到的是：索引里的全文条目") and then two blocks a reader can easily
+    conflate: a list of indexed words, and a table of registered brands that share them. The distinction - "this paper mentions known product names"
+    versus "this paper studied those products" - is the whole reason the page keeps them apart, and it was stated in a gap box rather than as the
+    page's conclusion.
+
+    Every clause carries its denominator, and the level of the record is named: an index entry with terms is not an abstract, and neither is a
+    full text.
+    """
+    if record is None:
+        return ""
+    total_terms = len(terms)
+    brand_total = len(brands)
+    parts: list[str] = []
+    level = "索引里的全文条目" if not record.get("abstract_level") else "降级记录（摘要或节选级）"
+    parts.append(f"你读到的是<b>{esc(level)}</b>，不是论文原文")
+    if total_terms:
+        shown_note = f"（本页显示前 {shown} 个）" if total_terms > shown else ""
+        parts.append(f"它被索引到 <b>{total_terms:,} 个</b>词{shown_note}")
+    else:
+        parts.append("它没有被索引到任何词——这是「没有命中已知名称」，不是「这篇论文没有内容」")
+    if brand_total:
+        parts.append(f"这些词共指向 <b>{brand_total:,} 个</b>已注册品牌名，"
+                     "但那只是<b>共用词</b>：能证明这篇论文提到了这些名字，不能证明它研究的是这些产品")
+    else:
+        parts.append("这些词没有指向任何已注册品牌名——线索到这里为止，判断要回到原文")
+    return '<div class="verdict"><p>' + "；".join(parts) + "。</p></div>"
 
 
 def _sources_verdict(shape: Mapping[str, Any], bodyless: Mapping[str, Any], nightly: Mapping[str, Any]) -> str:
