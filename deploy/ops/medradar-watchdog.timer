@@ -1,9 +1,12 @@
 [Unit]
-Description=Run the MedRadar watchdog every 2 minutes
+Description=Run the MedRadar watchdog every minute
 
+# Round 30 (self-audit): at 2 minutes with a limit of 3 the blind spot was **6 minutes** - measured on 2026-12-04, a restart left the unit
+# "deactivating" for 76 s and nothing noticed. One minute per tick and the same limit of three brings the worst case to 3 minutes, and a single
+# failed check now shows up in the journal within a minute instead of two. cost: one curl a minute.
 [Timer]
-OnBootSec=2min
-OnUnitActiveSec=2min
+OnBootSec=1min
+OnUnitActiveSec=1min
 AccuracySec=15s
 
 [Install]

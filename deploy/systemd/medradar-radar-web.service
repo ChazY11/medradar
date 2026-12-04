@@ -32,6 +32,15 @@ ExecStartPost=-/bin/sh -c 'systemctl --no-block start medradar-warm.service'
 # the cold OS page cache over a 2.7 GB SQLite file, not the queries. Warm the pages right after start (backgrounded, failure ignored) instead of
 # asking the first reader to pay it.
 Restart=always
+RestartSec=2
+# Round 30 (self-audit), measured on 2026-12-04: a restart issued while a 1.1 MB `/download?kind=trials` export was in flight left the unit
+# "deactivating" for **76 seconds** - systemd waits for background tasks, and a synchronous export starves the loop that would finish them. The
+# site answered 000 for 76 s and the watchdog never noticed: it checks every 2 minutes and requires 3 consecutive failures, so its blind spot is
+# 6 minutes. A bounded stop turns "hangs until something else happens" into a restart that always completes:
+#     TimeoutStopSec=20   systemd sends SIGTERM, then SIGKILL after 20 s
+#     KillMode=mixed      the SIGKILL reaches the whole cgroup, including worker threads holding a long request
+TimeoutStopSec=20
+KillMode=mixed
 RestartSec=5
 
 # ---------------------------------------------------------------- resource protection

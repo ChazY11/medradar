@@ -8,6 +8,21 @@ first run of it found a genuine slow page that contention had been hiding: `/are
 `/areas` had been in the warm-up list since round 2, the twenty-one pages it links to never were - they now are, and `Cardiovascular` went from
 **3399 ms cold to 0.9 ms**.
 
+## 2026-12-04 — A restart is not done when systemd says "stopping"
+
+Measured on 2026-12-04: `systemctl restart medradar-radar-web` while a 1.1 MB `/download?kind=trials` export was in flight left the unit in
+`deactivating` for **76 seconds**. The site answered nothing for that whole period and the watchdog never fired, because 2-minute checks with a
+limit of three failures give it a **six-minute** blind spot.
+
+Two lessons, both now enforced by the units:
+
+* **a stop must have a ceiling.** `TimeoutStopSec=20` + `KillMode=mixed` turns "hangs until something else happens" into a restart that always
+  completes - re-measured with an export in flight: **3 s**;
+* **the watchdog's interval is part of its detection time**, not a tuning detail. One minute per check makes the worst case three minutes.
+
+**Prevention.** When adding a checker, write down its detection time as `interval x limit` and compare it with the outage you just had; 76 s of
+downtime inside a 6-minute blind spot is invisible by construction.
+
 ## 2026-12-04 — Three instruments, three lies, and only the fourth one told the truth
 
 Round 29 set out to explain a CPU percentage. It went wrong three times first:

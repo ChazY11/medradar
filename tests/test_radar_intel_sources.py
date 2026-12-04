@@ -16686,6 +16686,24 @@ def test_cpu_is_reported_per_request_not_as_a_bare_percentage(tmp_path):
     assert "每次" in tool
 
 
+def test_a_stop_has_a_ceiling_and_the_watchdog_can_see_a_short_outage():
+    """Programme round 30, self-audit. A restart issued while a 1.1 MB export was in flight left the unit `deactivating` for **76 s**; the watchdog
+    checks every 2 minutes and needs 3 failures, so its blind spot was 6 minutes and the outage was invisible by construction."""
+    from pathlib import Path as _P
+
+    root = _P(__file__).resolve().parents[1]
+    web = (root / "deploy" / "systemd" / "medradar-radar-web.service").read_text(encoding="utf-8")
+    assert "TimeoutStopSec=20" in web
+    assert "KillMode=mixed" in web
+    timer = (root / "deploy" / "ops" / "medradar-watchdog.timer").read_text(encoding="utf-8")
+    assert "OnUnitActiveSec=1min" in timer and "OnBootSec=1min" in timer
+    # Detection time is interval x limit, and both halves are stated where a reader will look.
+    audit = (root / "docs" / "radar" / "AUDIT_37.md").read_text(encoding="utf-8")
+    assert "76" in audit and "3 分钟" in audit
+    issues = (root / "KNOWN_ISSUES.md").read_text(encoding="utf-8")
+    assert "K-18" in issues
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 
