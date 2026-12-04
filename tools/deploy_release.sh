@@ -75,8 +75,20 @@ for tree in medradar tools docs deploy; do
         *) echo "deploy_release: 包里没有 $tree/（包内顶层：$CONTENTS）" >&2; exit 2 ;;
     esac
 done
-tar -xzf "$TARBALL" -C "$RELEASE" --overwrite
+# Round 54, found by a digest that would not match: `tar --overwrite` **overwrites but never deletes**, so every deploy left behind the files that
+# had been removed from the repository - an accumulating pile of stale code and stale tests inside the release, invisible because `deploy_drift`
+# only compares the twenty files it knows about. Extract into a scratch directory first, then replace each tree whole: nothing stale survives, and a
+# failed extraction leaves the running release untouched.
+STAGE=$(mktemp -d /tmp/medradar-stage.XXXXXX)
+trap 'rm -rf "$STAGE"' EXIT INT TERM
+tar -xzf "$TARBALL" -C "$STAGE"
+for tree in medradar tools docs deploy tests; do
+    [ -d "$STAGE/$tree" ] || continue
+    rm -rf "$RELEASE/$tree"
+    mv "$STAGE/$tree" "$RELEASE/$tree"
+done
 chown -R medradar:medradar "$RELEASE/medradar" "$RELEASE/tools" "$RELEASE/docs" "$RELEASE/deploy"
+[ -d "$RELEASE/tests" ] && chown -R medradar:medradar "$RELEASE/tests"
 
 echo "[2/5] 安装 release 之外的副本"
 # Round 47, found by the script's own check on its first real use: the release carried the new `deploy/preprint_nightly.sh` while the **installed**
