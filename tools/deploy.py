@@ -55,12 +55,20 @@ def git(*args: str) -> str:
 
 def build_tarball(target: Path, sha: str) -> None:
     """Pack the four release trees, with the SHA recorded inside the archive so the host can check what it received."""
+    def _skip_bytecode(info: tarfile.TarInfo) -> tarfile.TarInfo | None:
+        """Never ship `__pycache__`: bytecode is machine-specific, it is regenerated on import, and shipping it made the digest of `tests/`
+        disagree with the deployment on every deploy (211 stale `.pyc` files travelled with the archive)."""
+        parts = info.name.split("/")
+        if "__pycache__" in parts or info.name.endswith((".pyc", ".pyo")):
+            return None
+        return info
+
     with tarfile.open(target, "w:gz") as archive:
         for tree in TREES:
             path = Path(tree)
             if not path.exists():
                 raise SystemExit(f"缺少目录 {tree}/——这不是一个完整的发布树")
-            archive.add(str(path), arcname=tree)
+            archive.add(str(path), arcname=tree, filter=_skip_bytecode)
         stamp = Path("DEPLOY_SHA")
         stamp.write_text(sha + "\n", encoding="utf-8")
         try:
