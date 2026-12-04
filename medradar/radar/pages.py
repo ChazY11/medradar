@@ -7535,6 +7535,61 @@ def order_area_items(items: Sequence[Mapping[str, Any]], order: str, *,
     return sorted(rows, key=lambda item: -int(item.get("devices") or 0))
 
 
+def _area_verdict(specialty: str, summary: Mapping[str, Any], companies: Sequence[Mapping[str, Any]],
+                  data: Mapping[str, Any]) -> str:
+    """Whether this field is worth a reader's time, and on what evidence.
+
+    Round 34 of the programme. `/area` opened with "1,435,239 台设备 · 239 个产品码 · 1,069 家公司" - three numbers and no statement of what they
+    add up to. The question a reader arrives with is "is this field concentrated, crowded, or empty", and the answer is in the ratios: how many
+    devices per company, how much of the field the leader holds, and whether the literature follows the register at all.
+
+    Every clause carries its denominator. The share of the whole register is stated only when `register_devices` is known, because a share
+    against an unknown total is a guess wearing a percentage.
+    """
+    devices = int(summary.get("devices") or 0)
+    codes = int(summary.get("codes") or 0)
+    firms = int(summary.get("companies") or 0)
+    if not devices or not firms:
+        return ""
+
+    per_firm = devices / firms
+    parts = [f'这个领域有 <b>{devices:,} 台</b>设备、<b>{codes:,} 个产品码</b>，分散在 <b>{firms:,} 家</b>公司名下'
+             f'——平均一家 <b>{per_firm:,.0f} 台</b>']
+
+    ranked = [item for item in companies if isinstance(item, Mapping)]
+    top = max(ranked, key=lambda item: int(item.get("devices") or 0), default=None) if ranked else None
+    if top:
+        top_devices = int(top.get("devices") or 0)
+        if top_devices:
+            share = 100.0 * top_devices / devices
+            name = str(top.get("company_name") or "")[:30]
+            parts.append(f'最大的一家 {esc(name)} 占 <b>{share:.1f}%</b>')
+            if share >= 25:
+                parts.append('集中度高：这一行的领头者决定了这个领域长什么样')
+            elif share <= 5:
+                parts.append('集中度低：没有谁一家说了算，读者得逐家看')
+
+    # `field_rank` is a mapping (the field's rank among all fields, from the trend table), not a scalar - my first version tested it with
+    # isinstance(int) and silently dropped the clause. The literature share is deliberately **not** in this sentence: it is one global number
+    # (44% of the indexed corpus is filed under a field at all), identical on every area page, and the topics block below already states it.
+    rank_block = data.get("field_rank") or {}
+    rank_value = rank_block.get("rank") if isinstance(rank_block, Mapping) else None
+    of_total = rank_block.get("of") if isinstance(rank_block, Mapping) else None
+    try:
+        rank_number = int(rank_value) if rank_value is not None else 0
+    except (TypeError, ValueError):
+        rank_number = 0
+    if rank_number > 0:
+        # "全部 9 个领域" would contradict the site's own "21 个技术领域" - the trend table covers only the fields it has monthly history for.
+        # Stating the denominator as what it is (the ranked set, not the register) keeps the two sentences from disagreeing.
+        parts.append(f'按设备数在<b>有趋势数据的 {int(of_total) if of_total else "?"} 个</b>领域里排第 <b>{rank_number}</b>'
+                     f'（全库共 21 个技术领域，其余没有月度趋势，不参与排名）')
+
+    parts.append('设备数按注册条目计，一台设备带多个产品码会在各领域分别计入；'
+                 '在这里设备多说明<b>铺得广</b>，不说明<b>技术领先</b>')
+    return '<div class="verdict"><p>' + "；".join(parts) + "。</p></div>"
+
+
 def _compare_verdict(items: Sequence[Mapping[str, Any]], metrics: Sequence[tuple[str, str]]) -> str:
     """Who leads on what, and what leading does not mean.
 
@@ -8164,6 +8219,7 @@ def area_page(*, specialty: str, summary: Mapping[str, Any] | None,
 <h1>{esc(specialty)}</h1>
 <p class="lede">{n(summary.get("devices"))} 台设备 · {n(summary.get("codes"))} 个产品码 ·
 {n(summary.get("companies"))} 家公司</p>
+{_area_verdict(specialty, summary, companies, data)}
 {resolved_note}
 <p class="small muted">导出：
 <a href="/download?kind=area&format=md&name={esc(specialty)}">Markdown</a>
