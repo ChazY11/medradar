@@ -130,6 +130,9 @@ def audit() -> dict[str, Any]:
             claimed = Path(proof).read_text(encoding="utf-8").strip()
         except OSError:
             claimed = ""
+        # `tools` is not a package on this path when the tool runs from a release directory: ROOT (the parent of tools/) has to be importable.
+        if str(ROOT) not in sys.path:
+            sys.path.insert(0, str(ROOT))
         from tools.tests_digest import tests_digest
 
         actual = tests_digest(ROOT)
