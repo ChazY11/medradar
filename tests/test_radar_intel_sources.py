@@ -16222,7 +16222,7 @@ def test_the_answer_first_sweep_is_a_tool_with_a_baseline():
     for label in ("首页", "公司", "器械", "产品码", "在研试验", "技术领域", "四线并查", "公司对比", "器械血缘", "论文降级"):
         assert label in tool, label
     gates = (root / "QUALITY_GATES.md").read_text(encoding="utf-8")
-    assert "verdict_sweep.py --require 11" in gates
+    assert "verdict_sweep.py --require 12" in gates
 
 
 def test_the_coverage_page_says_when_the_night_was_interrupted():
@@ -16739,7 +16739,7 @@ def test_the_trials_page_states_what_its_own_table_can_prove():
     # A name collision cost a 500 once: `sponsors` is the table's rows later in the same function.
     assert "sponsor_count = count(" in pages and "study_count = count(" in pages
     gates = (root / "QUALITY_GATES.md").read_text(encoding="utf-8")
-    assert "--require 11" in gates
+    assert "--require 12" in gates
 
 
 def test_the_compare_page_adds_its_columns_up_for_the_reader():
@@ -16774,6 +16774,24 @@ def test_the_area_page_says_whether_the_field_is_concentrated():
     assert "铺得广" in pages and "技术领先" in pages
     # The rank denominator must not contradict the site's own "21 个技术领域".
     assert "有趋势数据的" in pages and "全库共 21 个技术领域" in pages
+
+
+def test_the_sources_page_names_what_the_corpus_cannot_answer():
+    """Programme round 35. `/sources` is the page that exists to say "we know X and not Y", and it opened with a lede and eight blocks of tables.
+    The verdict is made of the page's own numbers, names the two lanes whose absence is structural (patents cover fetched assignees only, trials
+    were filled by company-name searches), and states the bodyless pool the way the block below prints it - 345 of 351 rescued."""
+    from pathlib import Path as _P
+
+    root = _P(__file__).resolve().parents[1]
+    pages = (root / "medradar" / "radar" / "pages.py").read_text(encoding="utf-8").replace("\r\n", "\n")
+
+    assert "def _sources_verdict(" in pages
+    assert "{_sources_verdict(data.get(\"shape\") or {}" in pages
+    assert "这份库能回答" in pages and "不能回答" in pages
+    # A verdict that invents a count is worse than no verdict: every clause is behind a presence check.
+    assert "if assignees:" in pages and "if sponsors:" in pages
+    # The pool and how much of it was rescued, not just the total.
+    assert "已经降级为摘要或开放全文节选" in pages
 
 
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):

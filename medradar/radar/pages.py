@@ -3949,6 +3949,7 @@ def sources_page(*, meta: Mapping[str, Any], coverage: Mapping[str, Any] | None 
 <h1>数据覆盖</h1>
 <p class="lede">这个工具知道什么、不知道什么，以及每个"不知道"的原因。下面的数字读自库，
 与首页用的是同一份物化计数。</p>
+{_sources_verdict(data.get("shape") or {}, _bodyless_summary_counts() or {}, data.get("nightly") or {})}
 {banner}
 {_conclusion_block((data.get("shape") or {}).get("patent_lane") or {}, patent_pending, patent_attempts, matched_rows)}
 {_clause_progress({**((data.get("shape") or {}).get("patent_lane") or {}),
@@ -7533,6 +7534,58 @@ def order_area_items(items: Sequence[Mapping[str, Any]], order: str, *,
     if order == "trend":
         return sorted(rows, key=lambda item: (-_lift(item), -int(item.get("devices") or 0)))
     return sorted(rows, key=lambda item: -int(item.get("devices") or 0))
+
+
+def _sources_verdict(shape: Mapping[str, Any], bodyless: Mapping[str, Any], nightly: Mapping[str, Any]) -> str:
+    """What this corpus can and cannot answer, before any table.
+
+    Round 35 of the programme. `/sources` is the page that exists to say "this tool knows X and does not know Y", and it opened with a lede and
+    eight blocks of tables - no single sentence a reader could carry away. The sentence has to be made of the page's own numbers, and it has to
+    name the two lanes where absence is structural rather than accidental: patents cover only the assignees that were fetched, and trials only the
+    companies somebody searched for.
+
+    Every clause is emitted only when its number is present - a verdict that invents a count is worse than no verdict.
+    """
+    parts: list[str] = []
+    assignees = int(shape.get("patent_assignees") or 0)
+    sponsors = int(shape.get("trial_sponsors") or 0)
+    fixed = int(shape.get("failure_models") or 0)
+    specialties = int(shape.get("specialties") or 0)
+    register_codes = int(shape.get("register_codes") or 0)
+    checked = int(shape.get("failure_codes_checked") or 0)
+
+    can = []
+    if specialties and register_codes:
+        can.append(f"某个产品码归在哪个专科（<b>{specialties}</b> 个专科、对照注册表 <b>{register_codes:,}</b> 个产品码）")
+    if fixed:
+        can.append(f"哪些型号被投诉过（失效记录覆盖 <b>{fixed:,}</b> 个型号）")
+    if can:
+        parts.append("这份库能回答：" + "、".join(can))
+
+    cannot = []
+    if assignees:
+        cannot.append(f"<b>谁在研发下一代</b>——专利只覆盖已抓取的 <b>{assignees:,}</b> 家受让人，其他公司的专利不在这里")
+    if sponsors:
+        cannot.append(f"<b>某个领域有多少在研试验</b>——试验表是按公司名检索填的（<b>{sponsors:,}</b> 家申办方），没搜过的公司不会出现")
+    if checked and register_codes and checked < register_codes:
+        cannot.append(f"<b>每个产品码都有失效数据</b>——扫过 <b>{checked:,}</b> 个产品码，注册表里有 <b>{register_codes:,}</b> 个")
+    if cannot:
+        parts.append("不能回答：" + "、".join(cannot))
+
+    # "345 / 351" is what the block below prints: the pool, and how much of it was rescued. Saying only the total would overstate the gap.
+    held = int(bodyless.get("total") or 0) if isinstance(bodyless, Mapping) else 0
+    rescued = int(bodyless.get("downgraded") or 0) if isinstance(bodyless, Mapping) else 0
+    if held:
+        tail = ""
+        if rescued:
+            tail = (f"，其中 <b>{rescued:,}</b> 条已经降级为摘要或开放全文节选（{100.0 * rescued / held:.0f}%），"
+                    "剩下的是连摘要都拿不到的")
+        parts.append(f"另有 <b>{held:,}</b> 条记录「知道它存在但拿不到正文」{tail}；"
+                     "每一条都带着原因，没有被悄悄算进任何结论")
+
+    if not parts:
+        return ""
+    return '<div class="verdict"><p>' + "；".join(parts) + "。</p></div>"
 
 
 def _area_verdict(specialty: str, summary: Mapping[str, Any], companies: Sequence[Mapping[str, Any]],
