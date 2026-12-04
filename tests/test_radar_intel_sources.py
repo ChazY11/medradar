@@ -16474,6 +16474,26 @@ def test_a_slow_page_can_say_which_phase_was_slow():
     assert 'with _phases.phase(f"company:' in pages
 
 
+def test_a_latency_number_carries_the_state_of_the_box_that_produced_it():
+    """Programme round 22. Round 21 discovered a ten-round-old "10x slowdown" was ten numbers taken while the warm-up ran. That lesson is only
+    worth something if the next measurement cannot repeat the mistake, so the tool measures both and `--require-quiet` refuses to let a busy box
+    produce a conclusion. Its first run found a real slow page that contention had been hiding."""
+    from pathlib import Path as _P
+
+    root = _P(__file__).resolve().parents[1]
+    tool = (root / "tools" / "latency_sweep.py").read_text(encoding="utf-8")
+
+    assert "def box_state(" in tool and "load1" in tool
+    assert "medradar-warm.service" in tool
+    assert "--require-quiet" in tool and 'return 1' in tool
+    # The warm-up covers the pages /areas links to, generated from the database rather than listed.
+    warm = (root / "tools" / "warm_pages.py").read_text(encoding="utf-8")
+    assert "def area_pages(" in warm
+    assert "SELECT DISTINCT medical_specialty FROM product_code_class" in warm
+    gates = (root / "QUALITY_GATES.md").read_text(encoding="utf-8")
+    assert "latency_sweep.py --require-quiet" in gates
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 

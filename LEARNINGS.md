@@ -2,6 +2,12 @@
 
 Every entry names the mechanism, the evidence, and the change that stops it recurring. If a lesson can be automated, it has a test.
 
+**Round 22 follow-up.** The rule is now enforced by a tool rather than by my memory: `tools/latency_sweep.py` measures every page **together
+with `load1` and the warm-up unit's state**, prints the verdict `quiet` or `busy`, and `--require-quiet` exits 1 when the box is not quiet. The
+first run of it found a genuine slow page that contention had been hiding: `/area?name=Orthopedic` **2707 ms** server-side on a quiet box.
+`/areas` had been in the warm-up list since round 2, the twenty-one pages it links to never were - they now are, and `Cardiovascular` went from
+**3399 ms cold to 0.9 ms**.
+
 ## 2026-12-04 — The slow page was me measuring while my own warm-up ran
 
 Round 20 left an unexplained 10x gap: `/compare` on a new pair reported `x-response-time-ms: 3000.4` inside the service, while the same
