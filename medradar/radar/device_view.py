@@ -731,9 +731,12 @@ def build(reference, query: str, *, corpus_root: str | Path | None = None,
     all but one away, which was most of a five-second cold page. The scope is recorded on the result
     so a caller can never mistake an uncomputed section for an empty one.
     """
+    from . import phases as _phases
+
     timeline = DeviceTimeline(query=query)
     timeline.detail_scope = "all" if detail_for is None else f"first:{int(detail_for)}"
-    timeline.refs = resolve(reference, query, limit=limit)
+    with _phases.phase("resolve"):
+        timeline.refs = resolve(reference, query, limit=limit)
     if getattr(timeline.refs, "scan_truncated", False):
         # The scan stopped at its budget, so "not found" would be a claim this search cannot support.
         timeline.gaps.append("name_scan_stopped_at_budget")
@@ -742,39 +745,43 @@ def build(reference, query: str, *, corpus_root: str | Path | None = None,
         return timeline
 
     submissions: set[str] = set()
-    for ref in timeline.refs:
-        for row in _query(
-            reference,
-            "SELECT submission_number FROM udi_premarket WHERE device_key = ?",
-            (ref.device_key,),
-        ):
-            number = str(row.get("submission_number") or "").strip().upper()
-            if number:
-                submissions.add(number)
+    with _phases.phase("submissions"):
+        for ref in timeline.refs:
+            for row in _query(
+                reference,
+                "SELECT submission_number FROM udi_premarket WHERE device_key = ?",
+                (ref.device_key,),
+            ):
+                number = str(row.get("submission_number") or "").strip().upper()
+                if number:
+                    submissions.add(number)
 
-    for number in sorted(submissions):
-        timeline.clearances[number] = summarise_document(corpus_root, number)
+    with _phases.phase("clearances"):
+        for number in sorted(submissions):
+            timeline.clearances[number] = summarise_document(corpus_root, number)
 
     # Parameters the manufacturer wrote in the filing. Extracted from the same stored sections the
     # summary already carries, so this costs a pass over text that is already in memory and needs no
     # second source. A rejected count travels with the result: a silently shorter list is
     # indistinguishable from a filing that said less.
     if specs:
-        from .specs import specs_from_sections
+        with _phases.phase("specs"):
+            from .specs import specs_from_sections
 
-        for number, summary in timeline.clearances.items():
-            if not summary.sections:
-                continue
-            found = specs_from_sections(number, summary.sections).to_dict()
-            if found.get("count") or found.get("rejected_implausible"):
-                timeline.specs[number] = found
+            for number, summary in timeline.clearances.items():
+                if not summary.sections:
+                    continue
+                found = specs_from_sections(number, summary.sections).to_dict()
+                if found.get("count") or found.get("rejected_implausible"):
+                    timeline.specs[number] = found
 
-    # Only the devices whose sections someone will read. See `detail_for`.
+        # Only the devices whose sections someone will read. See `detail_for`.
     detailed = timeline.refs if detail_for is None else timeline.refs[:max(0, int(detail_for))]
 
     if failures:
-        for ref in detailed:
-            timeline.failures[ref.device_key] = failure_history(reference, ref)
+        with _phases.phase("failures"):
+            for ref in detailed:
+                timeline.failures[ref.device_key] = failure_history(reference, ref)
 
     if patents:
         # Trials and patents are properties of the company, not of the device row: a company query
@@ -792,20 +799,22 @@ def build(reference, query: str, *, corpus_root: str | Path | None = None,
                 by_company[key] = history
 
     if trials:
-        by_company_trials: dict[str, TrialHistory] = {}
-        for ref in timeline.refs:
-            key = str(ref.company_name or "")
-            if key and key in by_company_trials:
-                timeline.trials[ref.device_key] = by_company_trials[key]
-                continue
-            history = trial_history(reference, ref)
-            timeline.trials[ref.device_key] = history
-            if key:
-                by_company_trials[key] = history
+        with _phases.phase("trials"):
+            by_company_trials: dict[str, TrialHistory] = {}
+            for ref in timeline.refs:
+                key = str(ref.company_name or "")
+                if key and key in by_company_trials:
+                    timeline.trials[ref.device_key] = by_company_trials[key]
+                    continue
+                history = trial_history(reference, ref)
+                timeline.trials[ref.device_key] = history
+                if key:
+                    by_company_trials[key] = history
 
     if papers:
-        for ref in detailed:
-            timeline.papers[ref.device_key] = paper_history(reference, ref)
+        with _phases.phase("papers"):
+            for ref in detailed:
+                timeline.papers[ref.device_key] = paper_history(reference, ref)
 
     if not submissions:
         timeline.gaps.append("no_clearance_linked_to_this_device")
