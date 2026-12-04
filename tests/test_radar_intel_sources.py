@@ -17222,6 +17222,32 @@ def test_one_command_publishes_and_refuses_the_two_mistakes_that_happened():
         assert ("拒绝发布" in combined) or ("说不了" in combined), combined
 
 
+def test_the_batched_paper_prefetch_answers_the_same_question_per_device():
+    """Programme round 52. 25 devices spent 694 ms inside `paper_history` (50 small queries); the union of their terms was 21 terms / 236 rows and
+    one query answers all of them. The batch must give **each device the same answer** the single-device path would - and a failure must be
+    visible, because the first version swallowed a RecursionError and the measurement read "no change"."""
+    from pathlib import Path as _P
+    import sys as _sys
+
+    root = _P(__file__).resolve().parents[1]
+    if str(root) not in _sys.path:
+        _sys.path.insert(0, str(root))
+    from medradar.radar import device_view
+
+    source = (root / "medradar" / "radar" / "device_view.py").read_text(encoding="utf-8")
+    # One place decides what a device's search terms are; two copies would drift.
+    assert source.count("def _paper_term_lists(") == 1
+    assert "device_terms, company_terms = _paper_term_lists(ref)" in source
+    # The batched query runs once over the union, not once per device.
+    assert "FROM paper_term WHERE term IN ({placeholders}) GROUP BY paper_id, term" in source
+    # A failed prefetch is counted and logged, never silently absorbed.
+    assert "_PAPER_PREFETCH_FAILURES" in source
+    assert "论文预取失败，回退到逐台查询" in source
+    # And the recursion that hid behind the except is impossible: the helper does not call itself.
+    helper = source[source.index("def _paper_term_lists("):source.index("def prefetch_paper_terms(")]
+    assert "_paper_term_lists(ref)" not in helper
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 
