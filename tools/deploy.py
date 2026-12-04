@@ -83,9 +83,17 @@ def main(argv: list[str] | None = None) -> int:
     root = Path(git("rev-parse", "--show-toplevel") or ".")
     os.chdir(root)
 
-    target_sha = args.sha or git("rev-parse", "origin/main")
-    main_sha = git("rev-parse", "origin/main")
-    if target_sha != main_sha and not args.allow_unmerged:
+    # A CI checkout is often shallow or detached and has no `origin/main`; that is "cannot say", not a crash. Found by the workbench job, which
+    # runs this tool's test in exactly that shape.
+    try:
+        main_sha = git("rev-parse", "origin/main")
+    except SystemExit:
+        if not args.sha:
+            print("说不了：取不到 origin/main（浅克隆或没有远端）——用 --sha 明确指定要发布的提交", file=sys.stderr)
+            return 2
+        main_sha = ""
+    target_sha = args.sha or main_sha
+    if main_sha and target_sha != main_sha and not args.allow_unmerged:
         print(f"拒绝发布：{target_sha[:12]} 不在 origin/main（{main_sha[:12]}）上。\n"
               f"      先合并，或者明确用 --allow-unmerged。", file=sys.stderr)
         return 2

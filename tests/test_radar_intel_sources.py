@@ -17211,11 +17211,15 @@ def test_one_command_publishes_and_refuses_the_two_mistakes_that_happened():
     # A dirty tree is refused with exit 2 and the offending paths named - verified by running it against a copy with one untracked file.
     finished = subprocess.run([sys.executable, str(tool), "--dry-run"], cwd=str(root),
                               capture_output=True, text=True)
-    if finished.returncode == 2:
-        assert "拒绝发布" in (finished.stdout + finished.stderr)
+    combined = finished.stdout + finished.stderr
+    if finished.returncode == 0:
+        # A clean checkout with a resolvable origin/main publishes: the archive size and the sha are printed.
+        assert "四棵树" in finished.stdout, combined
     else:
-        # A clean checkout publishes: the run must then have printed the archive size and the sha.
-        assert "四棵树" in finished.stdout, finished.stdout + finished.stderr
+        # Otherwise it must refuse for a **stated** reason - dirty tree, unmerged commit, or a checkout that cannot resolve origin/main (the CI
+        # workbench job is exactly that shape, and a raw traceback there is how this test first failed).
+        assert finished.returncode == 2, (finished.returncode, combined)
+        assert ("拒绝发布" in combined) or ("说不了" in combined), combined
 
 
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
