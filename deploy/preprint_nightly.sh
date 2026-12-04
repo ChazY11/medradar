@@ -473,6 +473,8 @@ else
   mark "host audit" warn "有对外监听不在白名单里"
 fi
 
+# Round 47: the release on this host is refreshed by `tools/deploy_release.sh`, which syncs whole trees and then runs the drift and
+# db-open checks. Nothing in the night calls it — this comment exists so the next person does not invent a fifth way to copy files.
 echo "[$(date -Is)] ops doc"
 if "$PY" "$REL/tools/ops_doc.py" --root "$REL" --check > $WORK/step_opsdoc.log 2>&1; then
   tail -1 $WORK/step_opsdoc.log
