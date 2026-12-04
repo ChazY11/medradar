@@ -647,8 +647,12 @@ def create_app(
         path = request.url.path
         if path.startswith(_SCANNING_PREFIXES) and "query" in request.query_params or (
                 path == "/download" and "q" in request.query_params):
-            allowed, retry_after = SEARCH_BUDGET.take(client_key(request.client.host if request.client else None,
-                                                                request.headers.get("x-forwarded-for")))
+            # Round 39: a request that says it is the operator's own checker is not budgeted - selfcheck was getting 429 from the site it was
+            # checking, which turns "the site answers" into a false failure inside the report meant to catch failures.
+            key = client_key(request.client.host if request.client else None,
+                             request.headers.get("x-forwarded-for"),
+                             selfcheck=request.headers.get("x-medradar-selfcheck"))
+            allowed, retry_after = SEARCH_BUDGET.take(key) if key is not None else (True, 0.0)
             if not allowed:
                 from fastapi.responses import PlainTextResponse
 

@@ -16851,6 +16851,25 @@ def test_the_ops_page_states_which_number_is_self_inflicted():
     assert "必须配一个分母" in pages
 
 
+def test_the_operator_s_own_checker_is_not_rate_limited_by_the_site():
+    """Programme round 39, from a selfcheck failure: `export parity [paper] 导出返回 429`. The checker talks to loopback, so round 23's per-client
+    budget saw a sweep of 36 exports as one greedy client and refused it half way through - the operator's verification throttled by the thing it
+    verifies, inside the report meant to catch exactly that kind of outage."""
+    from pathlib import Path as _P
+
+    root = _P(__file__).resolve().parents[1]
+    expensive = (root / "medradar" / "radar" / "expensive.py").read_text(encoding="utf-8").replace("\r\n", "\n")
+    api = (root / "medradar" / "product" / "api.py").read_text(encoding="utf-8").replace("\r\n", "\n")
+    parity = (root / "tools" / "export_parity.py").read_text(encoding="utf-8")
+
+    # A caller that says who it is must be able to opt out, and None means "not budgeted" rather than "silently allowed".
+    assert "SELFCHECK_HEADER" in expensive or "x-medradar-selfcheck" in expensive
+    assert "return None" in expensive
+    assert "key is not None else (True, 0.0)" in api
+    # And the tool actually sends it, instead of being hidden behind a shuffled forwarded address.
+    assert "X-Medradar-Selfcheck" in parity
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 

@@ -49,7 +49,10 @@ PAGE_MARK = re.compile(r'<meta\s+name="medradar-count"\s+content="(\d+)"')
 
 
 def _request(url: str, auth: str, timeout: float) -> tuple[int, dict[str, str], bytes]:
-    request = urllib.request.Request(url)
+    # Round 39: say who we are. This tool checks the site from the same host, so round 23's per-client budget treated a sweep of 36 exports as one
+    # greedy client and answered 429 half way through - the operator's own verification being throttled by the site it verifies. The header exempts
+    # it (see `expensive.client_key`); sending a different forwarded address instead would have hidden the problem.
+    request = urllib.request.Request(url, headers={"X-Medradar-Selfcheck": "export-parity"})
     if auth:
         request.add_header("Authorization", "Basic " + base64.b64encode(auth.encode()).decode())
     try:
