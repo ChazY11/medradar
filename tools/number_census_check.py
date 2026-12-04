@@ -39,6 +39,8 @@ def main(argv: list[str] | None = None) -> int:
     # Round 20 (self-audit): this check reads a larger page set than `number_census.py` does on its own, so a baseline produced by the latter
     # offered to accept 75 numbers while this one measured 316 - the ratchet could never be satisfied by the tool that owns the baseline.
     # Accepting has to be done by whoever measured, against the same pages.
+    # Round 40, measured: a baseline taken during a deploy window recorded **382** numbers because some pages were mid-restart; the next run with
+    # every page healthy "found" 21 new ones. Take the baseline only when the census already reads the full page set, and verify by running it twice.
     parser.add_argument("--update-baseline", action="store_true",
                         help="record every number this run saw as accepted")
     args = parser.parse_args(argv)

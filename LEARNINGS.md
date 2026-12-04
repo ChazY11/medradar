@@ -1,3 +1,15 @@
+## 2026-12-04 — A baseline is a measurement, so it needs the same conditions as one
+
+`number census` failed with 21 "new" numbers immediately after a deploy. Nothing had changed: the baseline had been written during the deploy
+window, when some pages were mid-restart, so it recorded **382** numbers. With every page healthy the same tool counted **401** - and called the
+difference new.
+
+**Prevention.** Take a baseline only when the instrument can already see the whole population, and prove it by running the check twice before
+accepting. Two identical readings, then accept; one reading is a snapshot of whatever happened to be up.
+
+The same rule decided the round before: the deployed commit id (`现在跑的是 9130613`) looked like an unexplained number on every deploy until it was
+classified as an identifier. An instrument that flags its own environment is measuring the environment, not the thing.
+
 # LEARNINGS.md — failures and how they are prevented
 
 Every entry names the mechanism, the evidence, and the change that stops it recurring. If a lesson can be automated, it has a test.
