@@ -119,15 +119,26 @@ def search(store: Any, query: str, *, sample: int = 5) -> dict[str, Any]:
             lane("trials", total, rows, href=f"/trials?direction={text}",
                  note="按方向归类命中（和试验页同一个判据，含干预措施，不只是标题）。")
         else:
+            # Round 59: `trial` holds one row per (query_key, trial) - measured 2,967 rows for 2,656 distinct `nct_id` - so counting rows and
+            # listing rows showed a reader the same study twice ("Tapestry Rotator Cuff Repair PMCF" appeared back to back for Zimmer). The
+            # trials page was de-duplicated in round 189; this card was not, and the two then disagreed about how many trials exist. Count and
+            # list **distinct studies**, and say how many rows collapsed, because "行数≠记录数" is a rule about what the reader is told.
             total = store.conn.execute(
+                "SELECT COUNT(DISTINCT nct_id) FROM trial WHERE title LIKE ? OR lead_sponsor LIKE ?",
+                (pattern, pattern)).fetchone()[0]
+            raw = store.conn.execute(
                 "SELECT COUNT(*) FROM trial WHERE title LIKE ? OR lead_sponsor LIKE ?",
                 (pattern, pattern)).fetchone()[0]
             rows = [{"title": str(title), "extra": f"{sponsor} · {status}"}
                     for title, sponsor, status in store.conn.execute(
-                        "SELECT title, lead_sponsor, status FROM trial"
-                        " WHERE title LIKE ? OR lead_sponsor LIKE ? ORDER BY start_date DESC LIMIT ?",
+                        "SELECT MAX(title), MAX(lead_sponsor), MAX(status) FROM trial"
+                        " WHERE title LIKE ? OR lead_sponsor LIKE ? GROUP BY nct_id"
+                        " ORDER BY MAX(start_date) DESC LIMIT ?",
                         (pattern, pattern, sample))]
-            lane("trials", int(total), rows, href=f"/trials?q={text}")
+            collapsed = int(raw) - int(total)
+            note = (f"按 NCT 去重：{int(total):,} 个试验。表里是 {int(raw):,} 行——同一试验在多个查询名下各存一行，"
+                    f"合并掉的 {collapsed:,} 行不是新试验。" if collapsed > 0 else "")
+            lane("trials", int(total), rows, href=f"/trials?q={text}", note=note or None)
     except Exception as error:  # noqa: BLE001
         lane("trials", None, [], note=f"这条线读不出来：{type(error).__name__}")
 
