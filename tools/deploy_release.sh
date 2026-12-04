@@ -51,7 +51,7 @@ if [ ! -d "$RELEASE" ]; then
     exit 2
 fi
 
-echo "[1/4] 解包到 $RELEASE"
+echo "[1/5] 解包到 $RELEASE"
 # The tarball carries the four trees that make up a release. Refuse anything else: a tarball with a single file inside is
 # how "sync whole trees" quietly becomes "copy what I listed" again.
 CONTENTS=$(tar -tzf "$TARBALL" | awk -F/ '{print $1}' | sort -u | tr '\n' ' ')
@@ -64,14 +64,39 @@ done
 tar -xzf "$TARBALL" -C "$RELEASE" --overwrite
 chown -R medradar:medradar "$RELEASE/medradar" "$RELEASE/tools" "$RELEASE/docs" "$RELEASE/deploy"
 
-echo "[2/4] 记录部署的提交"
+echo "[2/5] 安装 release 之外的副本"
+# Round 47, found by the script's own check on its first real use: the release carried the new `deploy/preprint_nightly.sh` while the **installed**
+# copy at /srv/medradar/intel/ still ran the old one, so `deploy_drift` reported one file that would be lost on a rebuild. The deploy therefore
+# installs the files that live outside the release before it claims to be done.
+if [ -f "$RELEASE/deploy/preprint_nightly.sh" ]; then
+    install -m 755 -o root -g root "$RELEASE/deploy/preprint_nightly.sh" /srv/medradar/intel/preprint_nightly.sh
+    echo "      /srv/medradar/intel/preprint_nightly.sh"
+fi
+if [ -d "$RELEASE/deploy/systemd" ]; then
+    UNITS_CHANGED=0
+    for unit in "$RELEASE"/deploy/systemd/*.service "$RELEASE"/deploy/systemd/*.timer; do
+        [ -f "$unit" ] || continue
+        target="/etc/systemd/system/$(basename "$unit")"
+        if ! cmp -s "$unit" "$target" 2>/dev/null; then
+            install -m 644 -o root -g root "$unit" "$target"
+            echo "      $target"
+            UNITS_CHANGED=1
+        fi
+    done
+    if [ "$UNITS_CHANGED" -eq 1 ]; then
+        systemctl daemon-reload
+        echo "      systemd daemon-reload"
+    fi
+fi
+
+echo "[3/5] 记录部署的提交"
 if [ -f "$RELEASE/tools/deploy_stamp.py" ]; then
     ( cd /srv/medradar && sudo -u medradar "$PYTHON" "$RELEASE/tools/deploy_stamp.py" --root /srv/medradar/radar --sha "$SHA" >/dev/null )
 fi
 echo "      $(cat /srv/medradar/radar/DEPLOYED_SHA 2>/dev/null || echo '(没有 DEPLOYED_SHA)')"
 
 if [ "$RESTART" -eq 1 ]; then
-    echo "[3/4] 重启 $SERVICE，等预热结束"
+    echo "[4/5] 重启 $SERVICE，等预热结束"
     systemctl restart "$SERVICE"
     i=0
     while [ "$i" -lt 90 ]; do
@@ -81,10 +106,10 @@ if [ "$RESTART" -eq 1 ]; then
     sleep 5
     echo "      预热结果：$(systemctl show "$WARM" -p Result --value)"
 else
-    echo "[3/4] 按要求不重启"
+    echo "[4/5] 按要求不重启"
 fi
 
-echo "[4/4] 事后校验"
+echo "[5/5] 事后校验"
 FAILED=0
 ( cd "$RELEASE" && "$PYTHON" tools/deploy_drift.py ) | tail -2 | sed 's/^/      /' || FAILED=1
 if ( cd "$RELEASE" && "$PYTHON" tools/deploy_drift.py ) | tail -1 | grep -q "0 drifted"; then
