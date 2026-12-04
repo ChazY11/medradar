@@ -16870,6 +16870,32 @@ def test_the_operator_s_own_checker_is_not_rate_limited_by_the_site():
     assert "X-Medradar-Selfcheck" in parity
 
 
+def test_the_newest_audit_carries_the_numbers_the_evidence_check_reads():
+    """Programme round 40 (self-audit). `audit evidence` failed for weeks because the newest audit predated the numbers it claims. A historical
+    audit *should* drift; the newest one is the claim about today, so it must carry the seven numbers in the wording the checker reads - and the
+    wording is a table row, which is easy to break with an escaped pipe (it broke twice while writing this one)."""
+    import re
+    from pathlib import Path as _P
+
+    root = _P(__file__).resolve().parents[1]
+    audits = sorted((root / "docs" / "radar").glob("AUDIT_*.md"),
+                    key=lambda path: int(path.stem.split("_")[1]) if path.stem.split("_")[1].isdigit() else 0)
+    assert audits, "没有审计文档"
+    text = audits[-1].read_text(encoding="utf-8")
+
+    patterns = [
+        r"申请人记录 \| (\d[\d,]*) 条",
+        r"受让人 \| (\d[\d,]*) 家",
+        r"检索命中 \| (\d[\d,]*) 条",
+        r"「有记录无正文」 \| (\d[\d,]*) 条",
+        r"已降级为摘要 \| (\d[\d,]*) 条",
+        r"撤稿/撤版声明 \| (\d[\d,]*) 条",
+        r"`nightly\.jsonl` (\d[\d,]*) 行",
+    ]
+    missing = [pattern for pattern in patterns if not re.search(pattern, text)]
+    assert missing == [], f"{audits[-1].name} 缺少证据行: {missing}"
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 
