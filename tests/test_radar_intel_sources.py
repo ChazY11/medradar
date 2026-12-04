@@ -17248,6 +17248,27 @@ def test_the_batched_paper_prefetch_answers_the_same_question_per_device():
     assert "_paper_term_lists(ref)" not in helper
 
 
+def test_rollback_goes_to_an_ancestor_and_says_why():
+    """Programme round 53. The objective asks for atomic publish **and rollback**; only the publish half had ever been exercised. The first
+    rollback attempt chose the right commit and then refused it, because the guard required the target to **equal** origin/main - right for a
+    forward deploy, wrong for a rollback, which deliberately goes to an ancestor. Verified live: e319861 -> 98697ce, DEPLOYED_SHA changed,
+    history recorded `rollback:true`, site 200."""
+    from pathlib import Path as _P
+
+    root = _P(__file__).resolve().parents[1]
+    body = (root / "tools" / "deploy.py").read_text(encoding="utf-8")
+
+    # Reproducibility is "reachable from main", not "equal to main".
+    assert "merge-base" in body and "--is-ancestor" in body
+    assert "_reachable_from_main" in body
+    # A rollback reads the host's history for "what was running before", and refuses to be combined with an explicit --sha.
+    assert "history_pair" in body and "deploy_history.jsonl" in body
+    assert "--rollback 与 --sha 只能选一个" in body
+    # The host records every publish, append-only, with the rollback flag.
+    host = (root / "tools" / "deploy_release.sh").read_text(encoding="utf-8")
+    assert "deploy_history.jsonl" in host and "ROLLBACK" in host
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 
