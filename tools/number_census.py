@@ -218,7 +218,11 @@ def main(argv: list[str] | None = None) -> int:
             import json
 
             path.parent.mkdir(parents=True, exist_ok=True)
-            path.write_text(json.dumps({"values": sorted(found)}, ensure_ascii=False, indent=0), encoding="utf-8")
+            # Round 40: **union**, not replace. Writing only today's numbers threw away everything the page no longer happened to show - a sentence
+            # can vanish for a night (a counter resets, a block reports differently) and then the same number comes back as "new" on the next run.
+            # This registry is a ratchet: accepted means accepted, and only a human removing an entry shrinks it.
+            merged = sorted(set(found) | set(accepted))
+            path.write_text(json.dumps({"values": merged}, ensure_ascii=False, indent=0), encoding="utf-8")
             print(f"  基线已更新：接受 {len(found)} 个未解释的数（写进 {path}）")
             return 0
         new_ones = sorted(found - accepted)
