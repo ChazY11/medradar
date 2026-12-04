@@ -67,7 +67,8 @@ def main_text(html: str) -> str:
 
 def check(base: str, path: str, timeout: float) -> dict[str, object]:
     try:
-        with urllib.request.urlopen(base + path, timeout=timeout) as response:
+        request = urllib.request.Request(base + path, headers={"X-Medradar-Selfcheck": "1"})
+        with urllib.request.urlopen(request, timeout=timeout) as response:
             html = response.read().decode("utf-8", "replace")
     except (urllib.error.URLError, OSError, TimeoutError) as error:
         return {"ok": False, "error": f"{type(error).__name__}: {error}"}

@@ -290,8 +290,9 @@ HOST_ONLY = {"night verdict": "工作机上没有夜间账本",
              "population match": "工作机上没有在跑的服务，也没有本机凭据文件"}
 
 
-def run_all(*, quick: bool = False) -> list[dict[str, Any]]:
+def run_all(*, quick: bool = False, skip: Sequence[str] = ()) -> list[dict[str, Any]]:
     rows: list[dict[str, Any]] = []
+    skip_names = {str(item).strip() for item in skip if str(item).strip()}
     for name, argv, meaning, slow in CHECKS:
         if not ON_HOST and name in HOST_ONLY:
             rows.append({"name": name, "status": "skip", "meaning": meaning,
@@ -303,6 +304,10 @@ def run_all(*, quick: bool = False) -> list[dict[str, Any]]:
             rows.append({"name": name, "status": "skip", "meaning": meaning,
                          "detail": "--quick 跳过了这一项", "seconds": 0.0})
             continue
+        if name in skip_names:
+            rows.append({"name": name, "status": "skip", "meaning": meaning,
+                         "detail": "调用方声明这一项不适用于此刻（--skip）", "seconds": 0.0})
+            continue
         # The interpreter has to be explicit: the scripts are not executable files on every host, and a bare path
         # produced `WinError 193` on Windows and would fail the same way on a server without +x.
         result = _run([PY, *argv], timeout=180.0 if slow else 60.0)
@@ -312,6 +317,11 @@ def run_all(*, quick: bool = False) -> list[dict[str, Any]]:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
+    # Round 43: the nightly runs this mid-run, and `night verdict` judges the **last completed** run - so a failed night made the next night's
+    # selfcheck step fail, which that step then recorded, which made the following night's verdict fail again. A self-referential gate that can
+    # never go green without a human. `--skip` exists so the caller can say which checks do not apply to its moment.
+    parser.add_argument("--skip", action="append", default=[], metavar="NAME",
+                        help="do not run this check (repeatable); it is reported as skip, with the reason 'caller skipped it'")
     parser.add_argument("--json", action="store_true")
     parser.add_argument("--quick", action="store_true", help="skip the two slow probes")
     # Round 87: a check that is green now may have been red an hour ago, and the next person cannot tell. One line per run
@@ -319,7 +329,7 @@ def main() -> int:
     parser.add_argument("--record", action="store_true", help="append this run to the history file")
     args = parser.parse_args()
 
-    rows = run_all(quick=args.quick)
+    rows = run_all(quick=args.quick, skip=args.skip)
     if args.record:
         # Round 88: with `--json` this line must go to stderr. The nightly runs `selfcheck.py --json --record` and pipes
         # stdout into `json.load`; a friendly sentence on stdout makes that a parse error, i.e. the record breaks the
