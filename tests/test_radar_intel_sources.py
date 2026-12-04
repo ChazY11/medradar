@@ -17322,6 +17322,27 @@ def test_the_deployment_can_prove_its_tests_belong_to_its_code():
     assert "未收敛" in check
 
 
+def test_the_night_asks_about_disk_space_before_it_writes_anything():
+    """Programme round 56. On 2026-12-04 the nightly discovered a full disk **while writing**: 26 minutes of failed steps and an
+    `OSError: [Errno 28]` inside the deploy stamp, while the site answered 200 the whole time (reading needs no new bytes). The pre-flight makes the
+    ledger carry one clear reason instead of a pile of symptoms - and aborts instead of half-writing."""
+    from pathlib import Path as _P
+
+    root = _P(__file__).resolve().parents[1]
+    script = (root / "deploy" / "preprint_nightly.sh").read_text(encoding="utf-8")
+
+    assert "disk preflight" in script
+    # It runs before the first heavy step, not after it.
+    # Compare the **echo lines**, not the bare strings: "code leaders" appears in an earlier comment and would match there.
+    assert (script.index('echo "[$(date -Is)] disk preflight"')
+            < script.index('echo "[$(date -Is)] code leaders"')), "预检必须在第一个重活之前"
+    # It aborts, and it says why in the ledger.
+    assert "磁盘余量不足，今晚不写任何东西" in script
+    assert script.count("disk preflight") >= 2, "成功与失败都要记一行账本"
+    # The threshold is above the documented floor for the rebuild.
+    assert "--min-free-gb 4" in script
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 
