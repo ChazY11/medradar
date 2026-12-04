@@ -16896,6 +16896,17 @@ def test_the_newest_audit_carries_the_numbers_the_evidence_check_reads():
     assert missing == [], f"{audits[-1].name} 缺少证据行: {missing}"
 
 
+def test_the_number_census_treats_the_deployed_commit_as_an_identifier():
+    """Programme round 40, from a selfcheck that failed seconds after a deploy: `/ops` prints the commit it is running, so `number census` saw a
+    new unexplained number on every deploy and could never stay green. A commit id is an identifier, not a measurement."""
+    from pathlib import Path as _P
+
+    root = _P(__file__).resolve().parents[1]
+    census = (root / "tools" / "number_census.py").read_text(encoding="utf-8").replace("\r\n", "\n")
+    assert "现在跑的是" in census
+    assert "当前部署的提交号" in census
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 
