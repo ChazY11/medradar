@@ -1,4 +1,4 @@
-## P1 · 型号子串检索用 trigram 索引（扫描 450 万条 → 不该扫）
+## ~~P1 · 型号子串检索用 trigram 索引~~ — 已做（round 24）
 
 **实测（2026-12-04）**：`/device?query=DCTclock` 走 `version_or_model LIKE '%DCTclock%'`，计划是
 `SCAN udi_device USING COVERING INDEX idx_udi_model_nocase`，**每次 1.3–1.8 秒 CPU**。去重后 `version_or_model` 仍有 **4,553,483** 条
@@ -7,7 +7,8 @@
 **为什么是 P1 不是 P2**：两个爬虫（74.7.227.41、216.73.217.83）占了 20 分钟内 412 次请求中的 172 次，进程 CPU 长期 59%，每次延迟测量都
 被判 `busy`。第 23 轮加的每客户端预算只能把单个客户端压到约 3 次/分，再紧就会拒掉真的在查东西的读者——**限流不是解法**。
 
-**做法**：`CREATE VIRTUAL TABLE udi_model_fts USING fts5(version_or_model, tokenize='trigram')`，检索走 `MATCH`。
+**已做**：`udi_model_fts` + `udi_brand_fts`（fts5 trigram）。实测未命中路径 **1421 ms → 203–322 ms**，MATCH 2–5 ms vs LIKE 685–927 ms；建索引 5,258,131 行 / 190 s / +200 MB 与 5,258,159 行 / 108 s / +100 MB。
+**原计划**：`CREATE VIRTUAL TABLE udi_model_fts USING fts5(version_or_model, tokenize='trigram')`，检索走 `MATCH`。
 **代价必须先在盒子外算清**：4.55M 行、平均模型名 ~30 字符 → 估计 **3–6 GB** 索引，而当前只剩 6.6 GB；构建期间写锁与磁盘都要留窗口。
 先在一份副本上量出体积与构建时间，再决定是否上线；若放不下，替代是"只对 `brand_name`/`company_name` 建 trigram，型号退化为前缀+精确"。
 
