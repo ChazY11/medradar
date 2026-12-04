@@ -90,7 +90,14 @@ VOLATILE_CONTEXT = (
     (re.compile(r"部署 \d+ 天前"), "部署天数，随时间增长"),
     # Round 40, from a selfcheck that failed immediately after a deploy: /ops prints the commit it is running ("现在跑的是 9130613"), so every
     # deploy created an "unexplained number" and the census could never stay green. A commit id is an identifier, not a measurement.
-    (re.compile(r"现在跑的是 \d+"), "当前部署的提交号，每次部署都变"),
+    (re.compile(r"现在跑的是 [0-9a-f]{6,}"), "当前部署的提交号，每次部署都变"),
+    # Round 40, after the commit pattern itself needed fixing: a short SHA contains letters (`497f21e`), so `\d+` matched only the digits and the
+    # token stayed unexplained. These three are the patent fetcher's live counters on /sources - they move every night by design, and the sentences
+    # around them are stable, which is exactly what this registry is for.
+    (re.compile(r"已经试过 \d+ 家公司次"), "专利抓取的累计尝试次数，每夜增长"),
+    (re.compile(r"累计 \d+ 次失败"), "专利抓取的累计失败次数，每夜增长"),
+    (re.compile(r"贡献 \d+ 条申请人记录"), "已抓受让人的贡献计数，随抓取变化"),
+    (re.compile(r"\d+ 次记录的尝试"), "专利抓取的尝试总数，同一计数器的另一种句子"),
     (re.compile(r"未解释的数与基线一致（\d+ 个"), "上一次自检把自己的结果印在了页面上"),
     (re.compile(r"FAILED \d+"), "持续失败的观测条数，随失败增长"),
 )
