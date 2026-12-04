@@ -1,0 +1,114 @@
+"""Per-source freshness, for the one page whose job is to state the truth about coverage.
+
+Programme round 61. Round 60's audit found three sources dead for weeks (openalex 2,296 consecutive failures, openfda_maude 572, draeger_official 561,
+last success 2026-11-19) and discovered that the only place saying so was the journal of a unit that exits 1 every minute. A reader of /sources could
+see how wide each dataset reaches and nothing about whether it was still being fed - the page answered "how much do we have" while a piece of the
+answer ("as of when, from where") was missing.
+
+This module reads the health probe's own state file rather than re-probing anything: the probe already ran, its observation is the evidence, and
+re-fetching twelve sources from a page render would be both slow and a second, competing measurement.
+
+Errors are reason codes, never zeros: a missing or unreadable state file says so, because "0 sources failing" and "we cannot tell" are different
+sentences and the page must not silently pick the comforting one.
+"""
+from __future__ import annotations
+
+import json
+import os
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Any
+
+DEFAULT_STATE = "/var/lib/medradar-radar-health/last.json"
+
+#: Sources that were already dead when this was written (2026-12-05), with what each one needs. Kept here as well as in
+#: `tools/source_freshness.py` on purpose: the checker decides what fails a gate, the page decides what a reader is told, and the two must not
+#: borrow each other's judgement - but they must agree about which sources are known.
+KNOWN_DEAD: dict[str, str] = {
+    "openalex": "连续失败 2,296 次，从未成功 | 需要 API key 或换通路",
+    "openfda_maude": "连续失败 572 次，从未成功 | 目前只有批量导入的数据，实时扫描被挡",
+    "draeger_official": "连续失败 561 次，上次成功 2026-11-19 | 厂商页面或访问方式变了",
+}
+
+
+def _collect(node: Any, out: dict[str, dict[str, Any]]) -> None:
+    if isinstance(node, dict):
+        source = node.get("source_id")
+        if isinstance(source, str) and source:
+            entry = out.setdefault(source, {})
+            for key in ("status", "last_success", "watermark", "consecutive_failures", "hours_since_observed_update"):
+                if key in node and node[key] not in (None, "") and key not in entry:
+                    entry[key] = node[key]
+        for value in node.values():
+            _collect(value, out)
+    elif isinstance(node, list):
+        for value in node:
+            _collect(value, out)
+
+
+def rows(path: str | Path | None = None) -> dict[str, Any]:
+    """Every source the probe observed, plus why the list may be empty.
+
+    Returns `{"available": bool, "reason": str, "generated_at": str, "sources": [...]}`. `reason` is a code the page prints verbatim when it cannot
+    show the table - an empty table with no explanation is the failure mode this function exists to avoid.
+    """
+    target = Path(path or os.environ.get("MEDRADAR_HEALTH_STATE") or DEFAULT_STATE)
+    if not target.is_file():
+        return {"available": False, "reason": "说不了：这台机器上没有健康探针的状态文件", "generated_at": "", "sources": []}
+    try:
+        payload = json.loads(target.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as error:
+        return {"available": False, "reason": f"说不了：探针状态读不出来（{type(error).__name__}）", "generated_at": "", "sources": []}
+
+    found: dict[str, dict[str, Any]] = {}
+    _collect(payload, found)
+    if not found:
+        return {"available": False, "reason": "说不了：状态文件里没有任何数据源记录", "generated_at": "",
+                "sources": []}
+
+    now = datetime.now(timezone.utc)
+    out = []
+    for source, entry in sorted(found.items()):
+        status = str(entry.get("status") or "").upper()
+        days = None
+        last_success = str(entry.get("last_success") or "")
+        for candidate in (last_success, str(entry.get("watermark") or "")):
+            if not candidate:
+                continue
+            try:
+                when = datetime.fromisoformat(candidate.replace("Z", "+00:00"))
+            except ValueError:
+                continue
+            if when.tzinfo is None:
+                when = when.replace(tzinfo=timezone.utc)
+            days = round((now - when).total_seconds() / 86400.0, 1)
+            break
+        out.append({
+            "source_id": source,
+            "status": status or "UNKNOWN",
+            "failures": int(entry.get("consecutive_failures") or 0),
+            "days_since": days,
+            "last_success": last_success,
+            "known_dead": source in KNOWN_DEAD,
+            "needs": KNOWN_DEAD.get(source, ""),
+        })
+    return {"available": True, "reason": "", "generated_at": str(payload.get("generated_at") or ""), "sources": out}
+
+
+def verdict(payload: dict[str, Any]) -> str:
+    """One sentence with denominators: how many sources keep updating, how many stopped, since when."""
+    if not payload.get("available"):
+        return str(payload.get("reason") or "说不了：读不到数据源状态")
+    sources = payload.get("sources") or []
+    stale = [s for s in sources if s["status"] != "OK"]
+    if not stale:
+        return f"{len(sources)} 个数据源全部在更新（本轮读数：探针 {payload.get('generated_at') or '时间未记'}）。"
+    never = [s for s in stale if s["days_since"] is None]
+    parts = [f"{len(sources)} 个数据源里 {len(sources) - len(stale)} 个在更新、{len(stale)} 个已停止"]
+    if never:
+        parts.append(f"其中 {len(never)} 个从未成功过（{', '.join(s['source_id'] for s in never[:3])}）")
+    old = [s for s in stale if s["days_since"] is not None]
+    if old:
+        worst = max(old, key=lambda s: s["days_since"])
+        parts.append(f"停得最久的是 {worst['source_id']}（{worst['days_since']} 天没更新）")
+    return "；".join(parts) + "。下面的表逐条写出每个源的状态，以及它需要什么才能恢复。"

@@ -38,7 +38,9 @@ REVIEWS: tuple[Review, ...] = (
     Review("host audit", "结构", "有", "listener", ""),
     # Round 46: added after four minutes of 500s that no hand check reproduced — every manual probe opened the store read-only, while the service
     # opens it write-capable and runs the schema check. This one takes the service's own path.
-            Review("source freshness", "结构", "有", "KNOWN_DEAD",
+            Review("source parity", "结构", "有", "source_parity",
+           "探针观测到的每个源，页面上都必须被提到；只比存在性，不比措辞"),
+    Review("source freshness", "结构", "有", "KNOWN_DEAD",
            "读探针的 last.json：一个源今天新坏掉就红；2026-12-05 前已失效的记 K-23，不算新问题"),
 Review("db open", "结构", "有", "PRAGMA user_version", "以服务的方式打开（读写连接 + schema 读），不是只读探测"),
     Review("store probe", "结构", "有", "SELECT", ""),
