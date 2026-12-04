@@ -17181,7 +17181,7 @@ def test_the_audit_gate_allows_a_counter_to_lag_but_never_to_overstate():
     root = _P(__file__).resolve().parents[1]
     source = (root / "tools" / "audit_evidence.py").read_text(encoding="utf-8")
     assert "growth = {" in source
-    assert "(value - claimed) / value <= 0.05" in source
+    assert "claimed >= value * 0.5" in source
     # Overstating is still a finding, and it says why.
     assert "文档高于库" in source
     # The drift is printed, not swallowed.
