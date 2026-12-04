@@ -1,3 +1,45 @@
+## 2026-12-05 — A receipt that cannot be reconciled is worse than no receipt
+
+Rounds 54–55 tried to let the deployment **prove** its `tests/` belong to its code: the deploy packs a digest, the box recomputes it, equal digests
+mean same source, and `check sensitivity` could then answer on the machine that matters instead of deferring to a development checkout. It never
+converged, and the way it failed is the lesson.
+
+Every plausible cause was ruled out **by measurement**, not by argument:
+
+| hypothesis | measurement | verdict |
+| --- | --- | --- |
+| the tests are stale | per-file sha256 identical on both sides; **167 files each, no file present on only one side** | ruled out |
+| stale marker | markers were re-read after the fix and matched the release | ruled out |
+| 211 `.pyc` travelled in the archive | a real defect, fixed — digest still differed | ruled out |
+| path normalisation (`.` vs absolute) | fixed: both forms now give the same value locally — digest still differed on the box | ruled out |
+| the tool is inconsistent | rebuilding its own serialisation by hand on the box reproduces its digest **exactly** | ruled out |
+
+So: identical content, identical file set, a self-consistent tool, and two digests that will not meet. The mechanism was **removed** rather than
+shipped. The refusal now says a receipt was tried and did not converge (K-22), so the next session starts where this one stopped instead of
+rediscovering the same four dead ends.
+
+**The transferable part.** A proof that only ever says "mismatch" teaches everyone to ignore it — and worse, it says *stale tests*, which the
+evidence did not support. When three plausible causes have been ruled out and the fourth needs a probe you cannot run this round, the honest
+deliverable is the removal plus the measurements. Keeping it would have cost a future session the same three hours and produced the same wrong
+conclusion.
+
+## 2026-12-05 — `tar --overwrite` never deletes, so a release quietly accumulates what you removed
+
+The digest work above found this by accident, and it matters far more than the digest did.
+
+`tar -xzf … --overwrite` **overwrites files but never removes** the ones the archive no longer contains. Every deploy therefore left behind whatever
+had been deleted from the repository since: stale modules, stale tests, stale fixtures. `deploy_drift` did not see it — it compares the twenty files
+it knows about, and a file that no longer exists upstream is not "drifted", it is simply not looked at, **and it is still importable**.
+
+Measured: `tests/` on the box held files the archive did not contain, and the release had been carrying dead code for many rounds while reporting
+`0 drifted` every time.
+
+Fix: extract into a scratch directory, then replace each tree whole (`rm -rf` + `mv`), plus carry the root markers (`DEPLOY_SHA`) explicitly because
+they live outside every tree. A failed extraction now leaves the running release untouched instead of half-overwritten.
+
+**The transferable part.** "Idempotent sync" is a claim about files that exist. For files that **stopped** existing, `--overwrite` is not sync at all,
+and a drift check that enumerates files inherits the same blind spot. Ask of every sync: what removes what is gone?
+
 ## 2026-12-05 — A script that overwrites itself mid-run, and a number taken under load
 
 **The deploy script replaced its own file while the shell was reading it.** It extracts a tarball containing a newer copy of itself; a shell reads a

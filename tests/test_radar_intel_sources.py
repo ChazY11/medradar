@@ -11629,7 +11629,8 @@ def test_the_no_body_summary_counts_the_whole_list_not_the_page():
     # page slice and printed 「-241 条还没有查过」.
     assert "len(counted) - downgraded - excerpt_only - absent_count" in body
     route = source[source.index('@router.get("/preprints"'):]
-    assert "all_rows=full.get(\"rows\") or []" in route[:1200]
+    # Round 57 moved this further down (the route now reads the scan generation before rendering), so the window grew; the assertion is unchanged.
+    assert "all_rows=full.get(\"rows\") or []" in route[:2200]
 
 
 def test_an_absence_is_a_dated_claim_not_an_eternal_one():
@@ -17341,6 +17342,39 @@ def test_the_night_asks_about_disk_space_before_it_writes_anything():
     assert script.count("disk preflight") >= 2, "成功与失败都要记一行账本"
     # The threshold is above the documented floor for the rebuild.
     assert "--min-free-gb 4" in script
+
+
+def test_a_nightly_result_is_visible_without_a_restart():
+    """Programme round 57. Measured: the /preprints page kept reporting `351 条 · 降级 227 · 未查 6` while `paper_abstracts.json` already held
+    233/0, for as long as the cache said so - `CACHE_TTL_SECONDS` is **86400**, a day. Readers saw yesterday's answer to "what can we still not
+    read", and only a restart fixed it (which is how it was found). Two caches had to learn about the data generation: the scan cache (compare the
+    abstracts file's mtime) and the rendered HTML (key it by `scanned_at`)."""
+    from pathlib import Path as _P
+
+    root = _P(__file__).resolve().parents[1]
+    meta = (root / "medradar" / "radar" / "preprint_meta.py").read_text(encoding="utf-8")
+    pages = (root / "medradar" / "radar" / "pages.py").read_text(encoding="utf-8")
+
+    # The scan cache expires when the abstracts file moved, not only when the TTL does.
+    assert "_abstracts_moved" in meta
+    assert "st_mtime > scanned_at" in meta
+    # The rendered HTML key carries the scan generation, so new data renders immediately.
+    assert 'cached(f"preprints:{limit}:{generation}"' in pages
+    assert "int((bodyless_payload() or {}).get(\"scanned_at\") or 0)" in pages
+
+
+def test_a_flat_count_that_is_flat_by_definition_is_not_called_stalled():
+    """Programme round 57. `stall audit` flagged two steps after three quiet nights, in the same run that completed 38 steps and wrote 5,971
+    records: `failure sweep` (counts `swept 0 · pending 0` - nothing left to sweep) and `maude scope` (a static company catalog). A false stall
+    sends an operator hunting a dead pipeline that is working."""
+    from pathlib import Path as _P
+
+    root = _P(__file__).resolve().parents[1]
+    source = (root / "tools" / "stall_audit.py").read_text(encoding="utf-8")
+    assert "structural = {" in source
+    assert "failure sweep" in source and "maude scope" in source
+    # Exempt steps still appear in `streaks` (visible), they are just not called stalled.
+    assert source.index("if step in structural:") < source.index("stalled.append")
 
 
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
