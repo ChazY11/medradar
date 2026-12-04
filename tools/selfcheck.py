@@ -195,6 +195,10 @@ CHECKS: tuple[tuple[str, list[str], str, bool], ...] = (
      "最近一次夜间任务没跑完，或有步骤不是 ok——页面上的红字现在会在这里先响", False),
     ("stall audit", [str(ROOT / "tools" / "stall_audit.py")],
      "有管道连续 3 晚报告成功但数量没变——可能是源没有新内容，也可能是源停了", False),
+    # Round 46, from four minutes of 500s that no hand check reproduced: every manual probe said the store was fine, because none of them took the
+    # **service's** path (a write-capable open plus the schema check). This check takes exactly that path, as the user that runs it.
+    ("db open", [str(ROOT / "tools" / "db_open_check.py")],
+     "服务打不开参考库——首页能用不代表 /trials 能用，两者取连接的方式不同", False),
     ("gap audit", [str(ROOT / "tools" / "gap_audit.py")],
      "有缺口码未登记，或「我们还没做」没说清是谁的事", False),
 )
@@ -239,6 +243,8 @@ GUARDS: dict[str, str] = {
     "export audit": "/download 的每一份导出都只含身份列、不含正文——导出不会成为泄密口",
     "export parity": "「本文件 N 条」与「页面说 N 条」是同一个 N",
     "gap audit": "每条「还没做 / 没有 / 缺失」都说了为什么，没有一句只是名字",
+    # Round 46: four minutes of 500s that every hand check called fine, because none of them took the service's path to the store.
+    "db open": "「页面能打开这个库」——服务用的是读写连接加 schema 读，只读探测通过不代表它通过",
     "host audit": "「只在本机监听」这句话——每个公网监听端口都有解释",
     "link audit": "页面上的每个链接都能被路由接住，且参数名与路由一致",
     "night consistency": "「多久以前」与最近一次真正跑完的夜晚一致",

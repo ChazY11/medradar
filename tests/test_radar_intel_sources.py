@@ -8520,11 +8520,14 @@ def test_one_command_runs_every_check_and_never_reports_unknown_as_pass():
 
     rows = module.run_all(quick=True)
     assert len(rows) == len(module.CHECKS)
-    assert {row["status"] for row in rows} <= {"pass", "fail", "skip"}
-    # A skipped check says why rather than looking like a pass.
+    # Round 46: the runner has had a fourth state since round 49 - exit 3 means "cannot say" (`unknown`), which is neither a pass nor a
+    # failure. The set below was a snapshot of what a quick run happened to produce, not the state machine: `db open` on a workstation with no
+    # store exits 3 and made the old assertion fail. Widening the enum is only honest if it stays impossible to mistake for a pass, so unknown
+    # rows must carry their reason, exactly like skips.
+    assert {row["status"] for row in rows} <= {"pass", "fail", "skip", "unknown"}
     for row in rows:
-        if row["status"] == "skip":
-            assert row["detail"]
+        if row["status"] in {"skip", "unknown"}:
+            assert row["detail"], row
     # On a workstation the host-only checks are skipped, not failed - a report that cries wolf gets ignored.
     if not module.ON_HOST:
         stamp = next(row for row in rows if row["name"] == "deploy stamp")
@@ -17087,6 +17090,26 @@ def test_a_transient_open_failure_is_retried_once_and_counted():
     assert source.count("retry=False") == 1
     issues = (root / "KNOWN_ISSUES.md").read_text(encoding="utf-8")
     assert "K-21" in issues and "root cause not established" in issues
+
+
+def test_a_check_opens_the_store_the_way_the_service_does():
+    """Programme round 46. Four minutes of 500s (`unable to open database file`) were not reproducible by any hand check, because every manual probe
+    opened the store **read-only** while the service opens it write-capable and runs the schema check. `tools/db_open_check.py` takes the service's
+    path, reports the OS facts beside the SQLite error, and exits 3 when there is no store to open."""
+    from pathlib import Path as _P
+
+    root = _P(__file__).resolve().parents[1]
+    tool = (root / "tools" / "db_open_check.py").read_text(encoding="utf-8")
+    assert "PRAGMA user_version" in tool
+    assert "sqlite3.connect(path" in tool
+    # On failure it records what a later investigation needs, not just the exception.
+    for fact in ("writable_file", "writable_dir", "free_bytes", "wal", "shm"):
+        assert fact in tool, fact
+    assert "return 3" in tool
+
+    # And it is reviewed, which the meta-check requires of every item.
+    review = (root / "medradar" / "radar" / "checklist_review.py").read_text(encoding="utf-8")
+    assert 'Review("db open"' in review
 
 
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):

@@ -283,9 +283,15 @@ class UdiReference:
                 pass
             if not retry or "unable to open" not in str(problem):
                 raise
-            # One retry after the writer hands over. The counter lets a later investigation answer "did this happen again".
+            # One retry after the writer hands over, and a **trail**: the first occurrence of this (round 45: four minutes of 500s on /trials and
+            # /paper) left nothing behind but a stack line, and the cause could not be established afterwards. A retry nobody can see is the same
+            # blindness one level down.
             global _OPEN_RETRIES
             _OPEN_RETRIES += 1
+            import logging
+            logging.getLogger("medradar.reference").warning(
+                "打开参考库失败后重试一次 · path=%s · 错误=%s · 第 %d 次重试 · 文件存在=%s",
+                self.path, problem, _OPEN_RETRIES, self.path.exists())
             time.sleep(0.5)
             return self._open_connection(current, retry=False)
 
