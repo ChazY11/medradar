@@ -2,6 +2,23 @@
 
 Every entry names the mechanism, the evidence, and the change that stops it recurring. If a lesson can be automated, it has a test.
 
+## 2026-12-04 — The slow page was me measuring while my own warm-up ran
+
+Round 20 left an unexplained 10x gap: `/compare` on a new pair reported `x-response-time-ms: 3000.4` inside the service, while the same
+`_company_data` calls cost 0.03-0.31 s in a script. Round 21 added per-phase timings to the response and confirmed the time sat in
+`company:X` (1322 / 2097 / 1309 ms) - and then re-measured on a quieter moment:
+
+    warm-up inactive     new pair 75.3 ms · 73.6 ms      cached 7.3 ms
+    warm-up running      new pair 2999 ms · 1906 ms
+
+**The gap was the measurement, not the code.** Every one of those "cold" numbers was taken seconds after a restart, which starts the warm-up
+unit; on a 2-vCPU box the warm-up took both cores and the reader waited. `_company_data` in a script is 0.17 s cold for a company never touched,
+so the queries were never the problem.
+
+**Prevention.** `x-render-phases` now rides on the response, so the next investigation starts inside the request instead of beside it. And a
+latency claim must state the box's state: `CPUQuota=50%` on the warm-up unit cut the worst case from 2999 to 2626 ms - real but small, which is
+the honest reading that CPU was only part of the contention.
+
 ## 2026-12-04 — Every nightly writer was starving on a leak in one page helper
 
 `/company` leaked **~14 file descriptors per request** on the reference database. Measured on the live process: 297 → 338 FDs after three
