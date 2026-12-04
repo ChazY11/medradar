@@ -16669,6 +16669,23 @@ def test_the_export_path_is_phased_too_not_only_the_page():
     assert "hides a second" in learnings
 
 
+def test_cpu_is_reported_per_request_not_as_a_bare_percentage(tmp_path):
+    """Programme round 29. Three instrument bugs in a row (UTC vs local time, permission-denied counted as zero requests, a percentage with no
+    denominator) turned 38 requests at 760 ms each into "0 requests, 40-58% CPU" - i.e. an idle burn that was not there."""
+    from pathlib import Path as _P
+
+    root = _P(__file__).resolve().parents[1]
+    tool = (root / "tools" / "cpu_per_request.py").read_text(encoding="utf-8")
+
+    # Relative window, because an absolute UTC timestamp is read as local time.
+    assert 'since = f"-{int(window_seconds) + 2}s"' in tool
+    # A failed journal read must not become "zero requests".
+    assert "if completed.returncode != 0:" in tool and "return -1" in tool
+    assert "ms_per_request" in tool
+    # And the denominator is visible in the output.
+    assert "每次" in tool
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 

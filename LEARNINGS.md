@@ -8,6 +8,23 @@ first run of it found a genuine slow page that contention had been hiding: `/are
 `/areas` had been in the warm-up list since round 2, the twenty-one pages it links to never were - they now are, and `Cardiovascular` went from
 **3399 ms cold to 0.9 ms**.
 
+## 2026-12-04 — Three instruments, three lies, and only the fourth one told the truth
+
+Round 29 set out to explain a CPU percentage. It went wrong three times first:
+
+1. **UTC vs local time.** `journalctl --since` reads the string as host-local time; I formatted `datetime.now(timezone.utc)`. Eight hours off, so
+   the window contained no traffic: "0 requests, 40-58% CPU" - which reads as an idle burn.
+2. **Permission denied counted as zero.** As user `medradar`, `journalctl` exits 1 with *no output*. Counting lines gave 0 requests again. A count
+   that cannot be taken is not the number zero.
+3. **A CPU percentage with no denominator.** 56% of a core says nothing until divided by the requests it served.
+
+The honest number, once all three were fixed: **38 requests in 60 s, 760 ms of CPU each, 48% of one core**, and 832 requests an hour of which the
+two "scrapers" sent **173** - three a minute. They were never saturating the box; I had been quoting samples taken seconds after my own probe
+loops.
+
+**Prevention.** When a measurement has a numerator and a denominator, take both from the same window and prove the tool can see traffic at all
+(feed it a window you know contains requests) before believing a zero.
+
 ## 2026-12-04 — A phase that records nothing is a phase that hides a second
 
 Round 27 claimed every cost on `/device` had a name. Round 28 put that to the test on the **export** path (`build_view` with `detail_for=None`,
