@@ -102,6 +102,30 @@ if [ -d "$RELEASE/deploy/systemd" ]; then
         echo "      systemd daemon-reload"
     fi
 fi
+# Round 49: the operational scripts in `deploy/ops/` live outside the release too, and a stale copy of one of them is exactly the drift this
+# script exists to prevent. Installing them here means a new watch script cannot be forgotten on the next deploy.
+if [ -d "$RELEASE/deploy/ops" ]; then
+    for script in "$RELEASE"/deploy/ops/*.sh; do
+        [ -f "$script" ] || continue
+        target="/srv/medradar/ops/$(basename "$script")"
+        if ! cmp -s "$script" "$target" 2>/dev/null; then
+            install -m 755 -o medradar -g medradar "$script" "$target"
+            echo "      $target"
+        fi
+    done
+fi
+# Timers are part of the deployment: a unit installed but not enabled does nothing, and nothing else notices.
+if [ -d "$RELEASE/deploy/systemd" ]; then
+    for timer in "$RELEASE"/deploy/systemd/*.timer; do
+        [ -f "$timer" ] || continue
+        name=$(basename "$timer")
+        if ! systemctl is-enabled "$name" >/dev/null 2>&1; then
+            systemctl enable --now "$name" >/dev/null 2>&1 && echo "      启用 $name"
+        elif [ "$UNITS_CHANGED" -eq 1 ]; then
+            systemctl restart "$name" >/dev/null 2>&1 || true
+        fi
+    done
+fi
 
 echo "[3/5] 记录部署的提交"
 if [ -f "$RELEASE/tools/deploy_stamp.py" ]; then

@@ -1,0 +1,12 @@
+[Unit]
+Description=MedRadar reference store watch - record who holds the database
+Documentation=file:///srv/medradar/radar/docs/radar/OPS.md
+
+[Service]
+Type=oneshot
+User=medradar
+Group=medradar
+Environment=MEDRADAR_REFERENCE_DB=/srv/medradar/reference_slim.db
+Environment=MEDRADAR_DB_WATCH_LOG=/srv/medradar/data/radar/db_watch.log
+ExecStart=/bin/sh /srv/medradar/ops/db_write_watch.sh
+Nice=10

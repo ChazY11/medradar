@@ -17147,6 +17147,31 @@ def test_the_deploy_script_syncs_whole_trees_and_verifies_afterwards(tmp_path):
     assert "--sha" in finished.stderr
 
 
+def test_the_store_watch_records_holders_before_anyone_knows_they_are_needed():
+    """Programme round 49, continuing K-21. On 2026-12-04 the store was written at 20:58 and four minutes of 500s followed; by the time anyone
+    looked, nothing unusual was holding the file and the journal had no record of who wrote it. The fix is not "investigate faster" - the evidence
+    has to be collected before it is wanted. A one-minute sampler records size, mtime, inode and every holder."""
+    from pathlib import Path as _P
+
+    root = _P(__file__).resolve().parents[1]
+    watch = (root / "deploy" / "ops" / "db_write_watch.sh").read_text(encoding="utf-8")
+    # The three facts that separate "replaced" from "written in place", and the holders.
+    for fact in ("size", "mtime", "inode", "fuser"):
+        assert fact in watch.lower(), fact
+    # What it cannot do is stated rather than implied.
+    assert "样例" in watch or "samples" in watch or "采样" in watch or "一次" in watch
+
+    service = (root / "deploy" / "systemd" / "medradar-db-watch.service").read_text(encoding="utf-8")
+    assert "db_write_watch.sh" in service
+    timer = (root / "deploy" / "systemd" / "medradar-db-watch.timer").read_text(encoding="utf-8")
+    assert "OnUnitActiveSec=1min" in timer
+
+    # And a deploy installs it without anyone remembering to: an enabled-once unit that later drifts is the class of bug this replaced.
+    deploy = (root / "tools" / "deploy_release.sh").read_text(encoding="utf-8")
+    assert "deploy/ops" in deploy and "/srv/medradar/ops/" in deploy
+    assert "systemctl enable --now" in deploy
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 
