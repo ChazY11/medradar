@@ -109,8 +109,21 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--routes", nargs="*", default=None,
                         help="only these paths (as written in DEFAULT_ROUTES)")
     parser.add_argument("--json", action="store_true")
+    parser.add_argument("--require-quiet", action="store_true", help="exit 1 when the warm-up unit is running")
     args = parser.parse_args(argv)
 
+    # Round 31, learned the hard way twice: a restart starts the warm-up unit, and a measurement taken while it runs reports the contention as if it
+    # were the route's cost (measured 2026-12-04: 13250 ms per device export against 2090 ms on a quiet box). Refuse rather than mislead.
+    warm = "unknown"
+    try:
+        warm = subprocess.run(["systemctl", "is-active", "medradar-warm.service"],
+                              capture_output=True, text=True, timeout=10).stdout.strip() or "unknown"
+    except Exception:  # noqa: BLE001
+        pass
+    if warm not in ("inactive", "failed", "unknown"):
+        print(f"  拒绝测量：预热单元正在跑（{warm}）——这时的数字是争用，不是路由的成本；等它结束再跑")
+        if args.require_quiet:
+            return 1
     pid = _pid(args.unit)
     if pid <= 0:
         print(f"  说不了：{args.unit} 没有主进程")

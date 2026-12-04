@@ -8,6 +8,29 @@ first run of it found a genuine slow page that contention had been hiding: `/are
 `/areas` had been in the warm-up list since round 2, the twenty-one pages it links to never were - they now are, and `Cardiovascular` went from
 **3399 ms cold to 0.9 ms**.
 
+## 2026-12-04 — The page capped at 10 and the export did not
+
+Round 31 asked the new per-route instrument where the CPU went. Answer, on a quiet box:
+
+    导出(设备)   2090 ms CPU/次
+    器械(型号)     95 ms
+    everything else  0-5 ms
+
+So one route cost twenty times the rest. The cause was not a slow query: a **name** query resolves up to 25 devices and the device **export** built
+per-device detail for **every** one of them (papers ~40 ms, failures ~27 ms each), while the **page** has capped a name query at **10** since round
+34. Two surfaces answering the same question with different bounds - and the file was the expensive one.
+
+Fixed by giving the export the page's own rule (`25` for an identifier-shaped query, `10` for a name): **2090 -> 1290 ms CPU per export**, and
+measured again in a quiet window with the warm-up unit inactive.
+
+**Two lessons.**
+
+* **A cap the reader cannot see is a silent truncation.** The first version of this change capped at 10 and said nothing; `x-medradar-row-cap: 10`
+  and `x-medradar-row-cap-reason: name_query_capped_at_10` exist because the constitution demands the bound travel with the answer.
+* **The instrument must refuse to measure a contaminated box.** It reported **13 250 ms** for the same export when run right after a restart,
+  because the restart starts the warm-up. It now prints the warm-up state and `--require-quiet` exits 1 - the same rule round 22 gave
+  `latency_sweep`.
+
 ## 2026-12-04 — A restart is not done when systemd says "stopping"
 
 Measured on 2026-12-04: `systemctl restart medradar-radar-web` while a 1.1 MB `/download?kind=trials` export was in flight left the unit in

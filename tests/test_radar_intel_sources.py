@@ -16704,6 +16704,25 @@ def test_a_stop_has_a_ceiling_and_the_watchdog_can_see_a_short_outage():
     assert "K-18" in issues
 
 
+def test_an_export_uses_the_pages_own_row_cap_and_says_so():
+    """Programme round 31. A name query resolves up to 25 devices and the device export built detail for all of them, while the page caps a name
+    query at 10 - two surfaces answering one question with different bounds, and the file cost 2090 ms of CPU against 0-95 ms elsewhere. The cap
+    now travels with the response, because an undisclosed cap is a silent truncation."""
+    from pathlib import Path as _P
+
+    root = _P(__file__).resolve().parents[1]
+    pages = (root / "medradar" / "radar" / "pages.py").read_text(encoding="utf-8").replace("\r\n", "\n")
+
+    assert 'width = 25 if any(ch.isdigit() for ch in q) else 10' in pages
+    assert 'timeline = build_view(store, q, limit=width' in pages
+    assert '"X-Medradar-Row-Cap"' in pages and "name_query_capped_at_10" in pages
+    learnings = (root / "LEARNINGS.md").read_text(encoding="utf-8")
+    assert "The page capped at 10 and the export did not" in learnings
+    # The instrument refuses a contaminated box instead of reporting contention as a route's cost.
+    tool = (root / "tools" / "cpu_by_path.py").read_text(encoding="utf-8")
+    assert "medradar-warm.service" in tool and "--require-quiet" in tool
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 

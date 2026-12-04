@@ -9449,7 +9449,14 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
                 stem = f"medradar-company-{_slug(str(data.get('company_name') or q))}"
             elif kind == "device":
                 corpus = service.paths.corpus
-                timeline = build_view(store, q, limit=25,
+                # Round 31, measured: a device export cost **2090 ms of CPU** against 0-95 ms for every other route, because it built detail
+                # for **25** refs (papers ~40 ms and failures ~27 ms each). The page has capped a name query at 10 since round 34; the export
+                # did not, so the same question cost four times more to answer in a file than on screen. Same rule here, and the cap is stated
+                # in the response headers rather than silently applied:
+                #     identifier-shaped (contains a digit) -> full width, a K number rarely resolves to many devices
+                #     a name -> 10, and `X-Medradar-Rows-Total` says which number was shown out of how many
+                width = 25 if any(ch.isdigit() for ch in q) else 10
+                timeline = build_view(store, q, limit=width,
                                       corpus_root=corpus if corpus.is_dir() else None)
                 shelf: dict[str, int] = {}
                 try:
@@ -9494,6 +9501,14 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
                 else:
                     body = export_mod.device_json(timeline, query=q, code_peers=peers)
                     media, suffix = "application/json; charset=utf-8", "json"
+                # Round 31: a cap the reader cannot see is a silent truncation. `width` bounds the rows for a name query, so the file says so in a
+                # header (CSV has nowhere else to put it) and the page's own wording is used - the same number, the same reason.
+                if any(ch.isdigit() for ch in q):
+                    _rows_header["X-Medradar-Row-Cap"] = "none"
+                else:
+                    _rows_header["X-Medradar-Row-Cap"] = str(width)
+                    _rows_header["X-Medradar-Row-Cap-Reason"] = "name_query_capped_at_10"
+                _rows_header["X-Medradar-Rows-Shown"] = str(len(timeline.refs))
                 stem = f"medradar-device-{_slug(q)}"
             else:
                 names = [part.strip() for part in q.split(",") if part.strip()][:4]
