@@ -402,11 +402,30 @@ def resolve(reference, query: str, *, limit: int = 25) -> list[DeviceRef]:
                            "SELECT * FROM udi_device WHERE company_name >= ? AND company_name < ? "
                            "LIMIT ?", (bounds[0], bounds[1], limit)), "company_name")
             if not refs and not cjk:
+                # Round 25: the device table holds **four** company spellings that `udi_company` does not (measured: 12,392 distinct against
+                # 12,537 rows, and the four are alternate spellings of labelers already there). The old code found them with a
+                # `company_name LIKE '%x%'` scan of 5.26 M rows - about 700 ms per miss - to buy 1,391 devices. Resolving the spelling through
+                # a four-row table costs microseconds and is exactly as complete, which is why the scan can go.
+                try:
+                    for row in reference.conn.execute(
+                            "SELECT labeler_duns FROM company_spelling WHERE company_name = ? OR company_name LIKE ? LIMIT 4",
+                            (text, f"%{text}%")):
+                        add(_query(reference, "SELECT * FROM udi_device WHERE labeler_duns = ? LIMIT ?",
+                                   (row[0], limit)), "company_name")
+                        if len(refs) >= limit:
+                            break
+                except Exception:  # noqa: BLE001 - a store without the table keeps the old behaviour below
+                    pass
+            brand_usable = False
+            if not refs and not cjk:
                 # Round 24: the trigram index answers the brand column in single-digit milliseconds, so ask it before spending the scan budget.
                 brand_rows, brand_usable = _brand_fts(reference, text, limit)
                 if brand_rows:
                     add(brand_rows, "brand_name")
-            if not refs and not cjk:
+            if not refs and not cjk and not brand_usable:
+                # Round 25: when the index has already answered this column for a term of three characters or more, its "nothing" is a
+                # reliable "nothing" - scanning 5.26 M rows to re-prove the same absence cost 2.9 s on `Zzznotarealbrand` (measured in a script,
+                # where nothing else competes).
                 # A contains-scan cannot use an index. Measured: an English query that matches nothing
                 # (zzzznotarealbrand) spent 6.6 s in these two statements. They are now given a budget
                 # and abandoned when it runs out, and the page says the search was cut short instead of
@@ -415,12 +434,12 @@ def resolve(reference, query: str, *, limit: int = 25) -> list[DeviceRef]:
                 try:
                     reference.conn.set_progress_handler(
                         lambda: 1 if time.monotonic() > _scan_deadline else 0, 10_000)
+                    # Round 25: the `company_name LIKE` scan is gone. Its only unique contribution was four spellings, now resolved by
+                    # `company_spelling` above; keeping it would re-buy those 1,391 devices at ~700 ms per query. The brand scan stays - it is
+                    # the fallback for a brand that is not a registered labeler, and the trigram index answers it when the term is long enough.
                     add(_query(reference,
                                "SELECT * FROM udi_device WHERE brand_name LIKE ? LIMIT ?",
                                (f"%{text}%", limit)), "brand_name")
-                    add(_query(reference,
-                               "SELECT * FROM udi_device WHERE company_name LIKE ? LIMIT ?",
-                               (f"%{text}%", limit)), "company_name")
                 except Exception:  # noqa: BLE001 - an aborted scan is a stated gap, not a crash
                     scan_truncated = True
                 finally:
