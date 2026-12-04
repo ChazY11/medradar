@@ -1052,6 +1052,13 @@ def main(argv: list[str] | None = None) -> int:
     except common.ConfigError as exc:
         return common.config_error(TOOL, str(exc))
 
+    # Round 45: on a deployed tree this tool reported five failures - "cannot resolve origin/main", "verified commit does not exist" - for a
+    # directory that is not a git checkout at all. Nothing was proven wrong; the facts were unobservable, and the exit code claimed otherwise.
+    # `selfcheck` already has that third state (3 = cannot say), so this gate uses it too instead of inventing failures.
+    if not (root / ".git").exists():
+        print(f"{TOOL}: 说不了：{root} 不是 git 检出（没有 .git）——这一项只能在检出树上判定，部署目录请跳过", file=sys.stderr)
+        return 3
+
     state_path = Path(args.state) if args.state else root / common.DEFAULT_STATE
     if not state_path.is_absolute():
         state_path = (root / state_path).resolve()

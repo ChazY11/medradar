@@ -42,6 +42,10 @@ from __future__ import annotations
 
 import json
 import sqlite3
+import time
+
+#: How many connection opens needed the retry since this process started (see `_open_connection`).
+_OPEN_RETRIES = 0
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Iterable, Mapping, Sequence
@@ -254,13 +258,36 @@ class UdiReference:
             # Round 15: 30 s was too short for the nightly, where one step can hold the write lock for minutes and the next step then died
             # with `database is locked` - measured 2026-12-04: `store_stats --refresh` lost that night's counts to it and the ledger recorded
             # a failure with an empty note. A batch writer should wait, not give up; the 2 h unit timeout is the real ceiling.
-            self._conn = sqlite3.connect(str(self.path), timeout=300.0)
-            self._conn.row_factory = sqlite3.Row
-            if current != SCHEMA_VERSION:
-                self._conn.executescript(_SCHEMA)
-                self._conn.execute(f"PRAGMA user_version = {SCHEMA_VERSION}")
-                self._conn.commit()
+            # Round 45, from a production failure rather than a theory: at 20:58 the store was written while the service held it open, and from
+            # 20:59:40 every page that needed a **new** connection failed with `sqlite3.OperationalError: unable to open database file` -
+            # /trials and /paper returned 500 for four minutes. Schema version matched, the file was writable by the service user, the process
+            # held 9 file descriptors and the disk had 5.7 GB free, so none of the usual causes applied. A restart cleared it. Until the cause is
+            # known, one transient must not become a 500: the cached connection is dropped and the open retried once, and the retry is recorded
+            # so the next occurrence leaves a trail instead of a blank page.
+            self._conn = self._open_connection(current, retry=True)
         return self._conn
+
+    def _open_connection(self, current: int | None, *, retry: bool) -> sqlite3.Connection:
+        try:
+            connection = sqlite3.connect(str(self.path), timeout=300.0)
+            connection.row_factory = sqlite3.Row
+            if current != SCHEMA_VERSION:
+                connection.executescript(_SCHEMA)
+                connection.execute(f"PRAGMA user_version = {SCHEMA_VERSION}")
+                connection.commit()
+            return connection
+        except sqlite3.OperationalError as problem:
+            try:
+                connection.close()
+            except Exception:  # noqa: BLE001 - the connection may never have been made
+                pass
+            if not retry or "unable to open" not in str(problem):
+                raise
+            # One retry after the writer hands over. The counter lets a later investigation answer "did this happen again".
+            global _OPEN_RETRIES
+            _OPEN_RETRIES += 1
+            time.sleep(0.5)
+            return self._open_connection(current, retry=False)
 
     def close(self) -> None:
         if self._conn is not None:
