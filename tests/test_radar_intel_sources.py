@@ -17269,6 +17269,22 @@ def test_rollback_goes_to_an_ancestor_and_says_why():
     assert "deploy_history.jsonl" in host and "ROLLBACK" in host
 
 
+def test_the_product_dependency_has_an_upper_bound():
+    """Programme round 53. CI went red on twelve product tests with `TypeError: get_logger() takes 1 positional argument but 3 ... were given`, raised
+    inside `fastapi/telemetry/_asgi.py` - a dependency break, none of it in this repository, caused by `fastapi>=0.110` with no upper bound. The
+    runner installed the newest fastapi and the suite could not run at all."""
+    import tomllib
+    from pathlib import Path as _P
+
+    root = _P(__file__).resolve().parents[1]
+    data = tomllib.loads((root / "pyproject.toml").read_text(encoding="utf-8"))
+    product = data["project"]["optional-dependencies"]["product"]
+    fastapi = next((item for item in product if item.startswith("fastapi")), "")
+    assert "<" in fastapi, f"fastapi 没有上限：{fastapi!r}"
+    # And the reason is written down where the pin is, not only in a commit message.
+    assert "telemetry" in (root / "pyproject.toml").read_text(encoding="utf-8")
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 
