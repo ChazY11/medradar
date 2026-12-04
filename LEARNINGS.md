@@ -8,6 +8,24 @@ first run of it found a genuine slow page that contention had been hiding: `/are
 `/areas` had been in the warm-up list since round 2, the twenty-one pages it links to never were - they now are, and `Cardiovascular` went from
 **3399 ms cold to 0.9 ms**.
 
+## 2026-12-04 — My "clean control instance" was not clean
+
+Round 26 measured a cold `/device` page at 1157 ms on a second instance and I called ~900 ms of it unexplained (K-15). Round 27 phased the last
+block (`patents`) and then measured the same pipeline **in-process**:
+
+    build (Arkray USA)  218 ms   papers 73 · failures 36 · patents 22 · resolve 7 · trials 5 · specs 3 · submissions 0.1 · clearances 0
+    device_dossier        2.4 ms
+    map_page.json snapshot 10-14 ms   (412 KB)
+    --------------------------------------------------------------
+    ~240 ms, every phase accounted
+
+So there was no missing code path. The second instance I used as a "clean control" **starts a background dataset warm**, and my first request
+arrived while it was building - the same instance's *second* request took **8.5 ms**. A control that shares the machine with the thing being
+measured is not a control; the previous round's `Zimmer`/`Medtronic` numbers (119/139 ms) were clean because the warm had finished by then.
+
+**Prevention.** When using a second process as a control, wait for its own startup work to finish and prove it with a repeat request; and prefer
+in-process measurement with phases when asking "which code path" — it is the only one that cannot be perturbed by a warm-up.
+
 ## 2026-12-04 — I overwrote four production rows while "fixing" a scan
 
 Removing the `company_name LIKE` scan needed the four company spellings that `udi_device` had and `udi_company` did not. I wrote an
