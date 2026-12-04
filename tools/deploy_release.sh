@@ -20,6 +20,20 @@
 # Exit codes: 0 published and verified, 1 verification failed, 2 bad invocation.
 set -eu
 
+# Round 48, learned by breaking it: this script extracts a tarball that **contains a newer copy of itself**, and a shell reads a script by offset as
+# it goes - so replacing the file mid-run made the interpreter read new bytes at old offsets and die with
+# `Syntax error: Unterminated quoted string` at a line number the file no longer had. Re-exec from a temporary copy before touching anything.
+SELF=$(readlink -f "$0" 2>/dev/null || echo "$0")
+case "$SELF" in
+    /tmp/deploy_release.*) : ;;
+    *)
+        if [ -f "$SELF" ]; then
+            COPY="/tmp/deploy_release.$$"
+            cp "$SELF" "$COPY" && chmod 700 "$COPY" && exec sh "$COPY" "$@"
+        fi
+        ;;
+esac
+
 TARBALL=""
 SHA=""
 RELEASE="/srv/medradar/radar/releases/intel-v4-202611231850"
@@ -123,6 +137,37 @@ if ( cd "$RELEASE" && sudo -u medradar "$PYTHON" tools/db_open_check.py ) | sed 
 else
     echo "      参考库：服务的方式打不开——读者会看到 500" >&2
     FAILED=1
+fi
+
+# Round 48: a latency figure without its conditions is not a measurement. Measured the hard way this round: the first external request after a
+# deploy read **6.2 s**, and it was my own `selfcheck` loading the box - the isolated reading was 0.069 s. Every deploy now prints the conditions
+# beside the number, so a claim of "0.05 s" can be checked against what the box was doing when it was taken.
+if [ -f "$RELEASE/tools/latency_sweep.py" ]; then
+    # Right after a deploy the box is always busy, so a report that says "busy" every time is a report nobody reads. Wait for the load to settle
+    # for up to 30 s, then measure once; if it never settles the reading is labelled as contention.
+    SETTLE=0
+    while [ "$SETTLE" -lt 10 ]; do
+        LOAD=$(awk '{print $1}' /proc/loadavg)
+        if awk -v l="$LOAD" 'BEGIN{exit !(l <= 1.5)}'; then break; fi
+        SETTLE=$((SETTLE + 1)); sleep 3
+    done
+    CONDITIONS=$("$PYTHON" "$RELEASE/tools/latency_sweep.py" --base http://127.0.0.1:8791 --json 2>/dev/null || true)
+    if [ -n "$CONDITIONS" ]; then
+        echo "$CONDITIONS" | "$PYTHON" -c '
+import json, sys
+try:
+    data = json.load(sys.stdin)
+except Exception:
+    sys.exit(0)
+state = data.get("box") or {}
+pages = data.get("pages") or []
+first = pages[0] if pages else {}
+print("      条件：load1=%s · verdict=%s · %s 首字节=%s ms" % (
+    state.get("load1"), data.get("verdict"), first.get("label"), round(first.get("total_ms", 0))))
+if data.get("verdict") == "busy":
+    print("      注意：盒子忙，上面的数字描述的是争用，不是页面成本")
+' 2>/dev/null || true
+    fi
 fi
 
 if [ "$FAILED" -ne 0 ]; then
