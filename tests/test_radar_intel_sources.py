@@ -16638,6 +16638,22 @@ def test_a_device_page_can_say_which_part_of_itself_was_slow():
     assert "K-15" in issues
 
 
+def test_every_device_cost_is_attributable_to_a_named_phase():
+    """Programme round 27, correcting K-15. The device pipeline now phases `patents` too, and in-process the whole cold page for the worst company
+    accounts for itself (~218 ms build + 2.4 ms dossier + 10-14 ms snapshot). The earlier "~900 ms unexplained" was a control instance whose own
+    startup warm was still running - its second request took 8.5 ms."""
+    from pathlib import Path as _P
+
+    root = _P(__file__).resolve().parents[1]
+    view = (root / "medradar" / "radar" / "device_view.py").read_text(encoding="utf-8").replace("\r\n", "\n")
+    for phase_name in ("resolve", "submissions", "clearances", "specs", "patents", "failures", "trials", "papers"):
+        assert f'_phases.phase("{phase_name}")' in view, phase_name
+    issues = (root / "KNOWN_ISSUES.md").read_text(encoding="utf-8")
+    assert "Corrected round 27" in issues
+    learnings = (root / "LEARNINGS.md").read_text(encoding="utf-8")
+    assert "was not clean" in learnings
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 

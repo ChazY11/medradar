@@ -787,16 +787,17 @@ def build(reference, query: str, *, corpus_root: str | Path | None = None,
         # Trials and patents are properties of the company, not of the device row: a company query
         # resolves up to 25 devices and used to run the same two lookups 25 times each. Memoise per
         # company inside one build so a name search costs one lookup, not twenty-five.
-        by_company: dict[str, PatentHistory] = {}
-        for ref in timeline.refs:
-            key = str(ref.company_name or "")
-            if key and key in by_company:
-                timeline.patents[ref.device_key] = by_company[key]
-                continue
-            history = patent_history(reference, ref)
-            timeline.patents[ref.device_key] = history
-            if key:
-                by_company[key] = history
+        with _phases.phase("patents"):
+            by_company: dict[str, PatentHistory] = {}
+            for ref in timeline.refs:
+                key = str(ref.company_name or "")
+                if key and key in by_company:
+                    timeline.patents[ref.device_key] = by_company[key]
+                    continue
+                history = patent_history(reference, ref)
+                timeline.patents[ref.device_key] = history
+                if key:
+                    by_company[key] = history
 
     if trials:
         with _phases.phase("trials"):
