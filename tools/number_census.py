@@ -88,6 +88,9 @@ VOLATILE_CONTEXT = (
     (re.compile(r"`?AUDIT_\d+`?"), "审计文件编号"),
     (re.compile(r"连续失败 \d+ ?次"), "源连续失败次数，随源失败增长"),
     (re.compile(r"部署 \d+ 天前"), "部署天数，随时间增长"),
+    # Round 40, from a selfcheck that failed immediately after a deploy: /ops prints the commit it is running ("现在跑的是 9130613"), so every
+    # deploy created an "unexplained number" and the census could never stay green. A commit id is an identifier, not a measurement.
+    (re.compile(r"现在跑的是 \d+"), "当前部署的提交号，每次部署都变"),
     (re.compile(r"未解释的数与基线一致（\d+ 个"), "上一次自检把自己的结果印在了页面上"),
     (re.compile(r"FAILED \d+"), "持续失败的观测条数，随失败增长"),
 )
