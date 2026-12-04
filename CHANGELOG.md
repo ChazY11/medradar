@@ -5,7 +5,7 @@ This is a research tool; "fixed" means a documented behaviour changed.
 
 <!-- BEGIN GENERATED: unreleased -->
 <!-- generated: do not edit by hand; regenerate with tools/governance/gen_views.py -->
-<!-- source-sha256: 15f5a2466519f41c586481d038b895c8e9d328a054905f4a8e83422b3e51b989 -->
+<!-- source-sha256: 283ed6291ed72f0e78f6b17f218d216579492184d91ddb233adf11789e93ccc4 -->
 <!-- payload-sha256: a5c3d83b0325fc2e2b29d5291266cd6c6f0e9eef51501a393d27220992624f47 -->
 ## [Unreleased] — generated governance snapshot
 

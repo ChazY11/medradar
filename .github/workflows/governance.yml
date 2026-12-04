@@ -123,3 +123,28 @@ jobs:
           python-version: "3.12"
       - name: Fail if the governance surface changed without an approved decision
         run: python tools/governance/check_rule_audit.py --base origin/main
+
+  # The meta layer above the other gates. `state`/`views` verify PROJECT_STATE.yaml
+  # and what is rendered from it; this job verifies the files that describe *why*
+  # the repository is governed the way it is:
+  #   bind    - every rule in CONSTITUTION.md cites a failure that exists in the ledger
+  #   ledger  - a resolved entry still carries its before -> after; a lesson its prevention
+  #   ratchet - no --require threshold was lowered below the highest ever declared
+  #   drift   - the current-state files do not contradict each other
+  # Vendored tool; see tools/kernel/VENDORED.md for provenance and sync. Read-only:
+  # it never writes into the repository it judges (the ratchet floor is recorded by
+  # running `python tools/kernel/wkf.py ratchet` by hand, not by CI).
+  kernel:
+    name: kernel
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the repository (full history: drift resolves origin/main)
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: "Rules cite failures; corrections keep their numbers; thresholds only rise"
+        run: python tools/kernel/wkf.py check

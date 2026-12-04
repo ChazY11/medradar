@@ -18,6 +18,15 @@
 schema: medradar.project_state.v2
 generated_at: "2026-11-13T04:50:58+08:00"
 
+# Files that are RENDERED from this one and therefore are not independent claims.
+# They inherit this file's ref and scope, so a tool must not compare their numbers
+# against another tree's gates. Keep this list beside the generator that honours it
+# (`tools/governance/gen_views.py`).
+generated_views:
+  - README.md
+  - README.zh-CN.md
+  - CHANGELOG.md
+
 project:
   name: MedRadar
   owner: ChazY11

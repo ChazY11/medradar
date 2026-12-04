@@ -58,4 +58,11 @@ changes:
     reason: "Narrow the GOV-0004 derived-binary exception: openfda_device source only, medradar/product/snapshot/*.gz path only, gzip content kind (with a .gz extension) only, 32 MiB (33554432 bytes) cap, and a SHA-256 bound to the committed file bytes. The gate now fails closed when any scope key is missing or empty and still requires a GREEN entry and a redistributable source. ELF/zip/sqlite/parquet/hdf5 are never allowed by this exception. This is not a licence expansion: it reduces the set of files the exception can cover."
     paths:
       - tools/governance/**
+  - change_id: RC-0006
+    date: "2026-12-04"
+    decision_id: GOV-0006
+    approved_by: ChazY11
+    reason: "Add a `kernel` job to the governance workflow. It runs the vendored tools/kernel/wkf.py read-only and closes four gaps the existing gates leave open: whether each CONSTITUTION rule cites a failure that actually exists in KNOWN_ISSUES/LEARNINGS (bind), whether a resolved ledger entry still carries its before -> after and each lesson its prevention (ledger), whether a --require threshold was lowered below the highest ever declared (ratchet), and whether two current-state files still agree on the same metric (drift). It weakens no existing gate, is read-only, and treats a stale PROJECT_STATE as a warning for the same reason RC-0003 does."
+    paths:
+      - .github/workflows/governance.yml
       - docs/governance/DATA_LICENSES.yaml
