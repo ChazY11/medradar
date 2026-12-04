@@ -77,18 +77,8 @@ def build_tarball(target: Path, sha: str) -> None:
             stamp.unlink()
         # Round 54: ship the digest of tests/ in the same archive, so the deployment can prove its test suite is the one this code was shipped
         # with - which is what turns `check sensitivity` from "cannot say" into an answer on the box.
-        import sys as _sys
-        _sys.path.insert(0, str(Path("tools")))
-        from tests_digest import tests_digest
-
-        digest = tests_digest(".")
-        if digest:
-            marker = Path("DEPLOY_TESTS_SHA")
-            marker.write_text(digest + "\n", encoding="utf-8")
-            try:
-                archive.add(str(marker), arcname="DEPLOY_TESTS_SHA")
-            finally:
-                marker.unlink()
+        # Round 54: the digest receipt was removed - see K-22. `tests/` still ships, because a deployment needs its suite; what does not ship is
+        # a receipt that could never be reconciled.
 
 
 def _reachable_from_main(target_sha: str, main_sha: str) -> bool:
