@@ -16576,6 +16576,49 @@ def test_a_missing_row_id_is_never_reported_as_a_fresh_index(tmp_path):
     assert "_brand_fts" in view and "udi_brand_fts MATCH" in view
 
 
+def test_every_company_spelling_is_resolvable_without_scanning_the_device_table(tmp_path):
+    """Programme round 25. The device search ended with `company_name LIKE '%x%'` on the 5.26 M-row table (~700 ms per miss). Enumerating what it
+    uniquely returned showed **one** spelling (`Overture Resurfacing Inc`, 102 devices) and four case variants that `udi_company` already answers
+    because SQLite's LIKE is case-insensitive for ASCII. This test pins the argument: with a spelling table beside `udi_company`, every name is
+    reachable, so the scan can be gone."""
+    import sqlite3
+    import sys as _sys
+    from pathlib import Path as _P
+
+    root = _P(__file__).resolve().parents[1]
+    if str(root) not in _sys.path:
+        _sys.path.insert(0, str(root))
+    from tools.sync_company_spelling import sync
+
+    db = tmp_path / "ref.db"
+    conn = sqlite3.connect(db)
+    conn.execute("CREATE TABLE udi_device (device_key TEXT, company_name TEXT, labeler_duns TEXT)")
+    conn.execute("CREATE TABLE udi_company (labeler_duns TEXT, company_name TEXT, device_count INTEGER)")
+    conn.executemany("INSERT INTO udi_company VALUES (?,?,?)",
+                     [("1", "Ebner Medical, LLC", 2), ("2", "Overture Orthopaedics", 1)])
+    conn.executemany("INSERT INTO udi_device VALUES (?,?,?)", [
+        ("a", "EBNER MEDICAL, LLC", "1"), ("b", "Ebner Medical, LLC", "1"),
+        ("c", "Overture Resurfacing Inc", "2"), ("d", "Overture Orthopaedics", "2")])
+    conn.commit()
+    conn.close()
+
+    result = sync(str(db))
+    # Only the genuinely different spelling is stored - a case variant is not a gap, because LIKE folds case for ASCII.
+    assert result["spellings"] == 1 and result["names"] == ["Overture Resurfacing Inc"]
+
+    conn = sqlite3.connect(db)
+    names = [row[0] for row in conn.execute("SELECT DISTINCT company_name FROM udi_device")]
+    known = {row[0].upper() for row in conn.execute("SELECT company_name FROM udi_company")}
+    spellings = {row[0].upper() for row in conn.execute("SELECT company_name FROM company_spelling")}
+    conn.close()
+    assert [n for n in names if n.upper() not in known and n.upper() not in spellings] == []
+
+    view = (root / "medradar" / "radar" / "device_view.py").read_text(encoding="utf-8")
+    assert "FROM company_spelling" in view
+    # The scan that bought these rows at ~700 ms per query is gone.
+    assert "WHERE company_name LIKE ? LIMIT" not in view
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 

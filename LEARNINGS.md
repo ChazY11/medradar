@@ -8,6 +8,22 @@ first run of it found a genuine slow page that contention had been hiding: `/are
 `/areas` had been in the warm-up list since round 2, the twenty-one pages it links to never were - they now are, and `Cardiovascular` went from
 **3399 ms cold to 0.9 ms**.
 
+## 2026-12-04 — I overwrote four production rows while "fixing" a scan
+
+Removing the `company_name LIKE` scan needed the four company spellings that `udi_device` had and `udi_company` did not. I wrote an
+`INSERT ... ON CONFLICT(labeler_duns) DO UPDATE SET company_name = excluded.company_name` - which **renamed four labelers** in `udi_company`
+(`Ebner Medical, LLC` became `EBNER MEDICAL, LLC`) and rewrote their `device_count`.
+
+Recovered by reading the pre-change values out of the verified backup from round 19 (`reference-20261203T231519Z.db`) and updating the four rows
+back. Then the real answer appeared: with the canonical names restored, **all but one** of the 12,392 device-table spellings match `udi_company`
+case-insensitively (SQLite `LIKE` is case-insensitive for ASCII), and the last one - `Overture Resurfacing Inc` - is a single alternate spelling
+covering 102 devices. So the table only ever needed **one** row, not four, and the scan removal is provably zero-loss:
+`12,392 spellings - covered 12,392 - uncovered 0`.
+
+**Prevention.** A write that "fills a gap" must never be able to overwrite the thing next to it: `ON CONFLICT DO UPDATE` on a table someone else
+maintains is a rename, not an insert. And before deleting a fallback, enumerate what it uniquely returns (here: 1 spelling, 102 devices) rather
+than reasoning about counts.
+
 ## 2026-12-04 — The idle server was not idle: two scrapers, and a query that scans 4.5 million keys
 
 Round 23 started as "get a clean latency baseline" and could not: every probe came back `busy`. `top` showed **59-60% CPU on the web process
