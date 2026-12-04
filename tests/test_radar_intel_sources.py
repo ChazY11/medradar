@@ -17112,6 +17112,35 @@ def test_a_check_opens_the_store_the_way_the_service_does():
     assert 'Review("db open"' in review
 
 
+def test_the_deploy_script_syncs_whole_trees_and_verifies_afterwards(tmp_path):
+    """Programme round 47. The same defect bit four times (rounds 39, 43, 44, 46): the deploy copied the files I was thinking about, so an edited
+    OPS.md, a new checklist entry or a changed unit file stayed stale in the release, and only a selfcheck *afterwards* noticed. The deploy is now
+    a script that syncs whole trees and then runs the two checks that kept catching me."""
+    import shutil
+    import subprocess
+    from pathlib import Path as _P
+
+    root = _P(__file__).resolve().parents[1]
+    script = root / "tools" / "deploy_release.sh"
+    body = script.read_text(encoding="utf-8")
+
+    # It verifies with the checks that caught the drift, not with a file list it re-derives.
+    assert "deploy_drift.py" in body and "db_open_check.py" in body
+    # And it refuses a tarball that is not the four release trees - "sync whole trees" cannot quietly become "copy what I listed".
+    for tree in ("medradar", "tools", "docs", "deploy"):
+        assert tree in body
+    assert "包里没有" in body
+
+    shell = shutil.which("sh")
+    if shell is None:  # a Windows runner without sh: the contract above is what this test can check there
+        return
+    # Missing arguments are a usage error (2), not a silent no-op.
+    finished = subprocess.run([shell, str(script), "--tarball", str(tmp_path / "x.tgz")],
+                              capture_output=True, text=True)
+    assert finished.returncode == 2, finished.stdout + finished.stderr
+    assert "--sha" in finished.stderr
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 
