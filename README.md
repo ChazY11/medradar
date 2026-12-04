@@ -307,19 +307,19 @@ Next, and explicitly **not done**:
 
 <!-- BEGIN GENERATED: status -->
 <!-- generated: do not edit by hand; regenerate with tools/governance/gen_views.py -->
-<!-- source-sha256: 283ed6291ed72f0e78f6b17f218d216579492184d91ddb233adf11789e93ccc4 -->
-<!-- payload-sha256: fd63aa6432b7f9a863e7b9bb6810f0bc9c6f67a96370aa1d391742b00a3276a7 -->
-**Project status** — generated from [`PROJECT_STATE.yaml`](PROJECT_STATE.yaml) at `2026-11-13T04:50:58+08:00` by `python tools/governance/gen_views.py`; edit the state file, never this block.
+<!-- source-sha256: a9bf1852de829c79a9931d0cae0bcc9e3bcbdd103bc273685d245db32f2170a3 -->
+<!-- payload-sha256: d834df4349fa2ba26e90edcd1b166c73a76fa53255b45a1a128ae3b3f979bba7 -->
+**Project status** — generated from [`PROJECT_STATE.yaml`](PROJECT_STATE.yaml) at `2026-12-05T06:00:00+08:00` by `python tools/governance/gen_views.py`; edit the state file, never this block.
 
 | Item | Value |
 | --- | --- |
-| Observed main head | [`b2a14c0`](https://github.com/ChazY11/medradar/commit/b2a14c0a92332c004445de686daee97754cf94cb) — 2026-11-03 (may lag main; stale-by-design is a warning) |
-| Verified baseline | `b2a14c0` (1,157 passed, 1,160 collected) |
+| Observed main head | [`be0f5e4`](https://github.com/ChazY11/medradar/commit/be0f5e46ccd2fd1784933e8854035bb4c00091ad) — 2026-12-04 (may lag main; stale-by-design is a warning) |
+| Verified baseline | `be0f5e4` (2,329 passed, 2,331 collected) |
 | Release | 0.5.0 (unreleased) |
-| Tests | 1,157 passed, 3 skipped, 0 failed (1,160 collected, offline) |
+| Tests | 2,329 passed, 2 skipped, 0 failed (2,331 collected, offline) |
 | Capabilities | 7 working · 6 draft · 1 retired |
 | Research studies | 1 (0 with a public claim) |
-| Data snapshot | 2026-10-31 — 375,378 events (local build; `data/` is gitignored) |
+| Data snapshot | 2026-12-04 — 59,860 events (local build; `data/` is gitignored) |
 | Open PRs | 28 open (27 draft), 10 merged |
 | Branch protection | not applied |
 
