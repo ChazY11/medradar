@@ -92,11 +92,24 @@ class Budget:
 SEARCH_BUDGET = Budget()
 
 
-def client_key(host: str | None, forwarded: str | None) -> str:
-    """Who is asking.
+#: Header an in-process checker may send to opt out of the budget.
+#:
+#: Round 39, from a selfcheck failure rather than from a theory: `export parity [paper] 导出返回 429`. The checker talks to loopback, so round 23's
+#: bucket saw it as one client and refused it after twelve exports - **the operator's own verification was being rate limited by the site**. Sending
+#: a distinct forwarded address per request would hide the problem rather than fix it: a checker should say who it is.
+SELFCHECK_HEADER = "x-medradar-selfcheck"
+
+
+def client_key(host: str | None, forwarded: str | None, *, selfcheck: str | None = None) -> str | None:
+    """Who is asking, or None for a caller that must not be budgeted.
 
     Behind Caddy every request arrives from 127.0.0.1, so the forwarded header is the only thing that distinguishes clients; without it the
     whole internet shares one bucket, which would be worse than no limit at all.
+
+    A request carrying the self-check header is exempt. It comes from this host, from a tool in this repository, and its whole purpose is to prove
+    the site still answers - throttling it means an outage is masked as a "429" in the very report meant to catch the outage.
     """
+    if str(selfcheck or "").strip():
+        return None
     first = str(forwarded or "").split(",")[0].strip()
     return first or str(host or "unknown")
