@@ -16222,7 +16222,7 @@ def test_the_answer_first_sweep_is_a_tool_with_a_baseline():
     for label in ("首页", "公司", "器械", "产品码", "在研试验", "技术领域", "四线并查", "公司对比", "器械血缘", "论文降级"):
         assert label in tool, label
     gates = (root / "QUALITY_GATES.md").read_text(encoding="utf-8")
-    assert "verdict_sweep.py --require 10" in gates
+    assert "verdict_sweep.py --require 11" in gates
 
 
 def test_the_coverage_page_says_when_the_night_was_interrupted():
@@ -16739,7 +16739,7 @@ def test_the_trials_page_states_what_its_own_table_can_prove():
     # A name collision cost a 500 once: `sponsors` is the table's rows later in the same function.
     assert "sponsor_count = count(" in pages and "study_count = count(" in pages
     gates = (root / "QUALITY_GATES.md").read_text(encoding="utf-8")
-    assert "--require 10" in gates
+    assert "--require 11" in gates
 
 
 def test_the_compare_page_adds_its_columns_up_for_the_reader():
@@ -16757,6 +16757,23 @@ def test_the_compare_page_adds_its_columns_up_for_the_reader():
     # Every clause carries its denominator, and the caveat travels with the answer.
     assert "不等于「谁更强」" in pages
     assert "领先 " in pages
+
+
+def test_the_area_page_says_whether_the_field_is_concentrated():
+    """Programme round 34. `/area` opened with three numbers and no statement of what they add up to. The verdict answers "is this field
+    concentrated, crowded, or empty" with ratios - devices per company, the leader's share - and refuses to call size "leadership"."""
+    from pathlib import Path as _P
+
+    root = _P(__file__).resolve().parents[1]
+    pages = (root / "medradar" / "radar" / "pages.py").read_text(encoding="utf-8").replace("\r\n", "\n")
+
+    assert "def _area_verdict(" in pages
+    assert "{_area_verdict(specialty, summary, companies, data)}" in pages
+    assert "平均一家" in pages and "占 <b>" in pages
+    # Size is not leadership, and a multi-code device is counted in each field it appears in.
+    assert "铺得广" in pages and "技术领先" in pages
+    # The rank denominator must not contradict the site's own "21 个技术领域".
+    assert "有趋势数据的" in pages and "全库共 21 个技术领域" in pages
 
 
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
