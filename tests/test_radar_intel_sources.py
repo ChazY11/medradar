@@ -16494,6 +16494,38 @@ def test_a_latency_number_carries_the_state_of_the_box_that_produced_it():
     assert "latency_sweep.py --require-quiet" in gates
 
 
+def test_a_client_that_keeps_scanning_is_told_to_wait():
+    """Programme round 23. Two scrapers sent 42% of the site's requests and each `/device?query=<model>` costs 1.3-1.8 s of CPU
+    (`SCAN ... OVER 4,553,483` distinct keys). The bucket is per client, generous for a person (12 in a burst), and answers with a real
+    `Retry-After` instead of a four-second page for everyone. Deliberately narrow: only the endpoints that scan."""
+    import sys as _sys
+    from pathlib import Path as _P
+
+    root = _P(__file__).resolve().parents[1]
+    if str(root) not in _sys.path:
+        _sys.path.insert(0, str(root))
+    from medradar.radar.expensive import Budget
+
+    budget = Budget(capacity=3.0, refill=0.0)
+    allowed = [budget.take("a")[0] for _ in range(5)]
+    assert allowed == [True, True, True, False, False]
+    # Another client is untouched: a shared bucket would punish readers for a scraper.
+    assert budget.take("b")[0] is True
+    # The refusal carries a wait, and the counter is observable.
+    ok, retry_after = budget.take("a")
+    assert not ok and retry_after >= 1.0
+    assert budget.stats()["blocked"] == 3.0
+
+    api = (root / "medradar" / "product" / "api.py").read_text(encoding="utf-8").replace("\r\n", "\n")
+    assert "SEARCH_BUDGET.take" in api
+    assert '"Retry-After"' in api
+    # And the honest limit of a throttle is written down where the next session will find it.
+    backlog = (root / "BACKLOG.md").read_text(encoding="utf-8")
+    assert "trigram" in backlog
+    issues = (root / "KNOWN_ISSUES.md").read_text(encoding="utf-8")
+    assert "K-13" in issues
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 

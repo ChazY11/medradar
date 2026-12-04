@@ -8,6 +8,30 @@ first run of it found a genuine slow page that contention had been hiding: `/are
 `/areas` had been in the warm-up list since round 2, the twenty-one pages it links to never were - they now are, and `Cardiovascular` went from
 **3399 ms cold to 0.9 ms**.
 
+## 2026-12-04 — The idle server was not idle: two scrapers, and a query that scans 4.5 million keys
+
+Round 23 started as "get a clean latency baseline" and could not: every probe came back `busy`. `top` showed **59-60% CPU on the web process
+with no real readers**, and the journal showed why - 412 requests in 20 minutes, of which **172 were `/download`** and 92+80 came from just two
+IPs (74.7.227.41, 216.73.217.83) walking model names.
+
+Then the cost of one such request:
+
+    /device?query=DCTclock   1421 ms server-side
+    query plan               SCAN udi_device USING COVERING INDEX idx_udi_model_nocase
+    distinct version_or_model 4,553,483   (out of 5,258,159 rows)
+
+So `version_or_model LIKE '%x%'` has no cheap plan **by construction**: the keys are almost all unique, so any substring search walks ~4.5 M
+entries. Deduplicating into a smaller table cannot help here (`brand_name` 339,101 and `company_name` 12,392 could).
+
+**What a throttle can and cannot do.** Added `medradar/radar/expensive.py` - a per-client token bucket on the two endpoints that scan, honest
+`429` + `Retry-After`, 12 in a burst then one every 20 s (≈3/min ≈ 5 s CPU/min ≈ a quarter of a core). Measured: burst of 20 → **12 × 200, 8 ×
+429**, a second client unaffected. But the scrapers were doing only ~4.6/min, which the old 10/min bucket never touched - **a rate limit is not
+the answer when the abusive client is barely above human speed**. The answer is an index that does not scan, and that needs its own window
+(estimate 3-6 GB for a trigram FTS over 4.55 M keys against 6.6 GB free). Recorded as P1 in `BACKLOG.md` with the numbers to check first.
+
+**Prevention.** File descriptors, CPU per process, and request mix are as measurable as latency - and any of them can be the reason a page feels
+slow. Round 21 taught "record the box's state"; this round adds "and find out what the box is doing".
+
 ## 2026-12-04 — The slow page was me measuring while my own warm-up ran
 
 Round 20 left an unexplained 10x gap: `/compare` on a new pair reported `x-response-time-ms: 3000.4` inside the service, while the same

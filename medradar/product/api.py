@@ -633,9 +633,31 @@ def create_app(
         pass
     app.state.pipeline_db = Path(pipeline_db) if pipeline_db is not None else None
 
+    #: Round 23: the endpoints whose handler answers with a full scan. Measured 2026-12-04: `/device?query=DCTclock` runs
+    #: `version_or_model LIKE '%DCTclock%'` -> `SCAN udi_device USING COVERING INDEX idx_udi_model_nocase`, **1.3-1.8 s of CPU** over 5,258,159
+    #: entries. A reader typing one query never notices; two scrapers sending 42% of all requests made the whole site slow and every latency
+    #: probe came back `busy`. The budget is per client and generous (12 in a burst, one every 6 s after that).
+    _SCANNING_PREFIXES = ("/device", "/download")
+
     @app.middleware("http")
     async def timing(request: Request, call_next):  # type: ignore[no-untyped-def]
+        from ..radar.expensive import SEARCH_BUDGET, client_key
+
         started = time.perf_counter()
+        path = request.url.path
+        if path.startswith(_SCANNING_PREFIXES) and "query" in request.query_params or (
+                path == "/download" and "q" in request.query_params):
+            allowed, retry_after = SEARCH_BUDGET.take(client_key(request.client.host if request.client else None,
+                                                                request.headers.get("x-forwarded-for")))
+            if not allowed:
+                from fastapi.responses import PlainTextResponse
+
+                return PlainTextResponse(
+                    "这个客户端在对同一台服务器连续发起需要全库扫描的检索。\n"
+                    f"请 {int(retry_after) + 1} 秒后再试；正常阅读（每次一问、翻页、点开详情）不会触发这个上限。\n",
+                    status_code=429,
+                    headers={"Retry-After": str(int(retry_after) + 1)},
+                )
         response = await call_next(request)
         response.headers["X-Response-Time-ms"] = format((time.perf_counter() - started) * 1000.0, ".1f")
         return response
