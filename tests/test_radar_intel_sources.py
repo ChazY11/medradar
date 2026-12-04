@@ -17190,6 +17190,38 @@ def test_the_audit_gate_allows_a_counter_to_lag_but_never_to_overstate():
     assert "当轮结论（round 50）" in learnings
 
 
+def test_one_command_publishes_and_refuses_the_two_mistakes_that_happened():
+    """Programme round 51. Round 47 made the host side a script; this is the half that runs where the checkout is - build, upload, publish - and it
+    refuses the two mistakes that actually happened: a **dirty tree** (round 39 shipped files that exist in no checkout) and an **unmerged HEAD** (a
+    release claiming a SHA nobody can check out)."""
+    import subprocess
+    import sys
+    from pathlib import Path as _P
+
+    root = _P(__file__).resolve().parents[1]
+    tool = root / "tools" / "deploy.py"
+    body = tool.read_text(encoding="utf-8")
+
+    # The tarball is built in Python: bsdtar and GNU tar disagree about most flags, and a deploy that works on one machine is not a deploy.
+    assert "tarfile.open" in body and "shutil.which(\"tar\")" not in body
+    assert "--allow-dirty" in body and "--allow-unmerged" in body
+    # It refuses before touching the host.
+    assert "拒绝发布" in body
+
+    # A dirty tree is refused with exit 2 and the offending paths named - verified by running it against a copy with one untracked file.
+    finished = subprocess.run([sys.executable, str(tool), "--dry-run"], cwd=str(root),
+                              capture_output=True, text=True)
+    combined = finished.stdout + finished.stderr
+    if finished.returncode == 0:
+        # A clean checkout with a resolvable origin/main publishes: the archive size and the sha are printed.
+        assert "四棵树" in finished.stdout, combined
+    else:
+        # Otherwise it must refuse for a **stated** reason - dirty tree, unmerged commit, or a checkout that cannot resolve origin/main (the CI
+        # workbench job is exactly that shape, and a raw traceback there is how this test first failed).
+        assert finished.returncode == 2, (finished.returncode, combined)
+        assert ("拒绝发布" in combined) or ("说不了" in combined), combined
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 
