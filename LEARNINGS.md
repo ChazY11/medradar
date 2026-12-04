@@ -1,3 +1,17 @@
+## 2026-12-05 — A script that overwrites itself mid-run, and a number taken under load
+
+**The deploy script replaced its own file while the shell was reading it.** It extracts a tarball containing a newer copy of itself; a shell reads a
+script by offset as it goes, so after the replacement the interpreter read new bytes at old offsets and died with
+`Syntax error: Unterminated quoted string` at a line number the file no longer had. `sh -n` passed on the same file, which made it look like a
+typo hunt. **Prevention:** the script now copies itself to `/tmp/deploy_release.$$` and re-execs before touching anything. Any self-updating
+program has this shape of bug; the guard costs four lines.
+
+**And a 6.2 s latency reading that was mine, not the product's.** The first external request after a deploy measured 6.2 s; the isolated
+measurement, taken after the load settled, was **0.069 s** — the first reading was taken while `selfcheck` was still loading the box. The
+instrument to prevent this already existed (`latency_sweep --require-quiet`, `--max-load 1.5`) and I did not use it: I typed `curl` instead.
+**Prevention:** the deploy now prints the conditions beside the number (`load1=… · verdict=quiet/busy · 首页 首字节=… ms`), so a claim of "0.05 s"
+can be checked against what the box was doing when it was taken.
+
 ## 2026-12-04 — A baseline is a measurement, so it needs the same conditions as one
 
 `number census` failed with 21 "new" numbers immediately after a deploy. Nothing had changed: the baseline had been written during the deploy

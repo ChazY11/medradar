@@ -17130,6 +17130,12 @@ def test_the_deploy_script_syncs_whole_trees_and_verifies_afterwards(tmp_path):
     for tree in ("medradar", "tools", "docs", "deploy"):
         assert tree in body
     assert "包里没有" in body
+    # Round 48: it extracts a tarball containing a newer copy of itself, and a shell reads a script by offset - so it must re-exec from a copy
+    # first, or it dies reading new bytes at old offsets (measured: `Syntax error: Unterminated quoted string` at a line the file no longer had).
+    assert "/tmp/deploy_release." in body and "exec sh" in body
+    # And it measures latency only after the load settles, printing the conditions beside the number.
+    assert "verdict=quiet" in body or "verdict=%s" in body
+    assert "load1=%s" in body
 
     shell = shutil.which("sh")
     if shell is None:  # a Windows runner without sh: the contract above is what this test can check there
