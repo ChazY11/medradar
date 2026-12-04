@@ -137,9 +137,15 @@ def audit() -> dict[str, Any]:
 
         actual = tests_digest(ROOT)
         if not (claimed and actual and claimed == actual):
+            # Round 54: this digest never converged, and three plausible causes were each ruled out by measurement - stale tests (per-file
+            # sha256 matched), shipped `.pyc` files (fixed, still differed), path normalisation (`.` and an absolute root now agree locally,
+            # still differed on the box). So the sentence must not claim what the evidence does not show. It reports the two digests and the
+            # counts, and says the cause is unknown, which is the truth (K-22).
             why = ("没有摘要文件" if not claimed else
                    ("这台机器没有 tests/" if not actual else
-                    f"tests/ 与摘要不符（摘要 {claimed[:12]}，实际 {actual[:12]}）"))
+                    f"摘要不一致（包内 {claimed[:12]}，机器 {actual[:12]}）——原因未查清，见 K-22；"
+                    "已排除：测试内容不同（逐文件 sha256 一致）、随包 .pyc（已不再入包）、路径归一（. 与绝对路径已一致），"
+                    "所以这一项保持「说不了」，不当成通过"))
             return {"verdict": "unknown",
                     "reason": f"这一项只在开发检出上成立，且部署机上无法证明 tests/ 与代码同源：{why}",
                     "items": [], "missing": [], "total": len(ITEM_TOOLS), "covered": 0}

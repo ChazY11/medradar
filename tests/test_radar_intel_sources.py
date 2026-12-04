@@ -17313,8 +17313,9 @@ def test_the_deployment_can_prove_its_tests_belong_to_its_code():
     assert "DEPLOY_TESTS_SHA" in host
     check = (root / "tools" / "selfcheck_sensitivity.py").read_text(encoding="utf-8")
     assert "MEDRADAR_TESTS_DIGEST_FILE" in check
-    # And the refusal now names which of the three reasons applies.
-    assert "与摘要不符" in check
+    # The refusal names which reason applies, and - after three ruled-out causes - does not claim stale tests (K-22).
+    assert "摘要不一致" in check and "K-22" in check
+    assert "已排除" in check
 
 
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
