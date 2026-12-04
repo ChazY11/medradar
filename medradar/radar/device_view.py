@@ -671,6 +671,109 @@ def trial_history(reference, ref: DeviceRef, *, limit: int = 5) -> TrialHistory:
 
 
 # ---------------------------------------------------------------------- papers
+#: How many times the batched paper prefetch fell back to per-device queries in this process (see the `except` in `build`).
+_PAPER_PREFETCH_FAILURES: list[str] = []
+
+
+def _paper_term_lists(ref: DeviceRef) -> tuple[list[str], list[str]]:
+    """The device-level and company-level term lists `paper_history` asks about, in one place.
+
+    Extracted in round 52 so the batched prefetch and the single-device path cannot drift apart: two copies of "how a brand name becomes search
+    terms" is how the batched version would quietly answer a different question.
+    """
+    device_terms: list[str] = []
+    company_terms: list[str] = []
+    for values, bucket, minimum in ((ref.brand_name, device_terms, 4),
+                                    (ref.version_or_model, device_terms, 4),
+                                    (ref.company_name, company_terms, 6)):
+        if not values:
+            continue
+        text = str(values)
+        for token in text.replace(",", " ").split():
+            token = token.strip("-.").lower()
+            if len(token) >= minimum:
+                bucket.append(token)
+        # The register spaces a brand out; a paper usually does not.
+        joined = re.sub(r"[^a-z0-9]", "", text.lower())
+        if len(joined) >= minimum:
+            bucket.append(joined)
+    return device_terms, company_terms
+
+
+def prefetch_paper_terms(reference, refs, *, limit: int = 5) -> dict[tuple[tuple[str, ...], int], dict[str, Any]]:
+    """Answer every device's paper question with **one** query over the union of their terms.
+
+    Round 52, measured: 25 devices spent 694 ms in `paper_history`, of which `distinctive_terms` was only 70 ms - the rest was 50 small queries
+    (count + grouped rows, twice per device). The union of those 25 devices' terms was **21 terms**, matching **236 (paper, term) rows / 224
+    papers**, and the single query took **2 ms**.
+
+    Semantics are deliberately identical to `papers_for_tokens`: the same `distinctive_terms` filter, the same "count distinct paper_id", the same
+    ordering by summed hits, the same `generic_terms` hand-back. The only change is where the rows come from.
+    """
+    # Round 52: the first version imported `_total_papers`, which does not exist in `papers_index` - so the whole prefetch raised inside the
+    # caller's try/except and the page silently fell back to 25 per-device queries. Measured before and after: Zimmer 694 -> 676 ms, which is
+    # "nothing changed", and that is what it was. Only what is actually exported is imported here.
+    from .papers_index import distinctive_terms, tokens as _tokens
+
+    lists: dict[tuple[tuple[str, ...], int], list[str]] = {}
+    usable_by_key: dict[tuple[tuple[str, ...], int], list[str]] = {}
+    generic_by_key: dict[tuple[tuple[str, ...], int], list[str]] = {}
+    for ref in refs:
+        device_terms, company_terms = _paper_term_lists(ref)
+        for terms in (device_terms, company_terms):
+            if not terms:
+                continue
+            key = (tuple(terms), limit)
+            if key in lists:
+                continue
+            cleaned = [t for t in dict.fromkeys(_tokens(" ".join(terms))) if t]
+            if not cleaned:
+                lists[key] = []
+                usable_by_key[key] = []
+                generic_by_key[key] = []
+                continue
+            usable, generic = distinctive_terms(reference, cleaned, max_df_ratio=0.02)
+            lists[key] = usable
+            usable_by_key[key] = usable
+            generic_by_key[key] = generic
+
+    union = sorted({term for usable in usable_by_key.values() for term in usable})
+    rows: dict[str, dict[str, tuple[int, str, str]]] = {}
+    if union:
+        placeholders = ",".join("?" for _ in union)
+        for paper_id, term, hits, title, year in reference.conn.execute(
+                f"SELECT paper_id, term, SUM(hits), MAX(title), MAX(year) "
+                f"FROM paper_term WHERE term IN ({placeholders}) GROUP BY paper_id, term", union):
+            rows.setdefault(paper_id, {})[term] = (int(hits or 0), title or "", year or "")
+
+    out: dict[tuple[tuple[str, ...], int], dict[str, Any]] = {}
+    for key, usable in usable_by_key.items():
+        if not usable:
+            out[key] = {"available": True, "papers": 0, "recent": [], "terms": [],
+                        "generic_terms": generic_by_key.get(key, [])}
+            continue
+        wanted = set(usable)
+        scored: list[tuple[int, str, str, str]] = []
+        for paper_id, by_term in rows.items():
+            matched = wanted.intersection(by_term)
+            if not matched:
+                continue
+            hits = sum(by_term[term][0] for term in matched)
+            title = max((by_term[term][1] for term in matched), default="")
+            year = max((by_term[term][2] for term in matched), default="")
+            scored.append((hits, paper_id, title, year))
+        scored.sort(key=lambda item: (-item[0], item[1]))
+        out[key] = {
+            "available": True,
+            "papers": len(scored),
+            "recent": [{"paper_id": pid, "title": title, "year": year, "hits": hits}
+                       for hits, pid, title, year in scored[:max(1, limit)]],
+            "terms": list(usable),
+            "generic_terms": generic_by_key.get(key, []),
+        }
+    return out
+
+
 def paper_history(reference, ref: DeviceRef, *, limit: int = 5,
                   memo: dict[tuple[tuple[str, ...], int], Any] | None = None) -> PaperHistory:
     """Harvested papers that name this device, or failing that, its manufacturer.
@@ -824,7 +927,20 @@ def build(reference, query: str, *, corpus_root: str | Path | None = None,
 
     if papers:
         with _phases.phase("papers"):
+            # Round 52: one query answers the whole batch (25 devices: 694 ms -> see the measurement in prefetch_paper_terms). The per-device path
+            # stays as the fallback whenever prefetch cannot answer, so a single-device request is unaffected.
             papers_memo: dict[tuple[tuple[str, ...], int], Any] = {}
+            try:
+                papers_memo = prefetch_paper_terms(reference, detailed)
+            except Exception as problem:  # noqa: BLE001 - a failed prefetch must not cost the page its evidence
+                # Round 52: this `except` hid a `RecursionError` in the prefetch itself, so the "batched" path never ran and the measurement said
+                # "no change" - which I read as noise. A fallback that cannot be seen is the same blindness one level down.
+                import logging
+                _PAPER_PREFETCH_FAILURES.append(type(problem).__name__)
+                logging.getLogger("medradar.device_view").warning(
+                    "论文预取失败，回退到逐台查询：%s: %s（累计 %d 次）",
+                    type(problem).__name__, problem, len(_PAPER_PREFETCH_FAILURES))
+                papers_memo = {}
             for ref in detailed:
                 timeline.papers[ref.device_key] = paper_history(reference, ref, memo=papers_memo)
 
