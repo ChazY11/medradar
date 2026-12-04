@@ -36,6 +36,9 @@ REVIEWS: tuple[Review, ...] = (
     Review("reference backup", "结构", "有", "SQLite format 3", "读文件头 + 查一行数，不跑十分钟的 integrity_check"),
     Review("ops doc", "结构", "有", "splice", "生成段与文档里那一段逐字比"),
     Review("host audit", "结构", "有", "listener", ""),
+    # Round 46: added after four minutes of 500s that no hand check reproduced — every manual probe opened the store read-only, while the service
+    # opens it write-capable and runs the schema check. This one takes the service's own path.
+    Review("db open", "结构", "有", "PRAGMA user_version", "以服务的方式打开（读写连接 + schema 读），不是只读探测"),
     Review("store probe", "结构", "有", "SELECT", ""),
     Review("quiet report", "结构", "有", "sites", "按站点聚合，不经文本匹配"),
     Review("tool smoke", "结构", "有", "_cases", "用例表是数据，不是正则"),
