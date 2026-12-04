@@ -17427,6 +17427,47 @@ def test_the_answer_page_counts_studies_not_rows_and_says_so():
     assert 'SELECT COUNT(*) FROM trial WHERE title LIKE' in source
 
 
+def test_a_dead_source_is_news_only_when_it_breaks_after_today():
+    """Programme round 60 (self-audit). `medradar-radar-health.service` had failed **1,236 times in three days** and nothing noticed: its own note
+    reads `notification_channel: "none configured - failures are recorded here and in the journal"`, and the self-check never looked at it. Behind
+    it, three sources had been dead for weeks (openalex 2,296 consecutive failures, openfda_maude 572, draeger_official 561, last success
+    2026-11-19).
+
+    The rule that keeps this from becoming an always-red gate: sources already dead when the check was written are listed with their reason and do
+    not fail it; a source breaking **after** that fails it, because that is news."""
+    import json
+    import subprocess
+    import sys
+    import tempfile
+    from pathlib import Path as _P
+
+    root = _P(__file__).resolve().parents[1]
+    tool = root / "tools" / "source_freshness.py"
+    body = tool.read_text(encoding="utf-8")
+    assert "KNOWN_DEAD" in body and "openalex" in body
+    assert "新坏掉" in body
+
+    healthy = {"layers": [{"sources": [
+        {"source_id": "openalex", "status": "FAILED", "consecutive_failures": 2296},
+        {"source_id": "good_source", "status": "PASS", "consecutive_failures": 0},
+    ]}]}
+    with tempfile.TemporaryDirectory() as folder:
+        state = _P(folder) / "last.json"
+        state.write_text(json.dumps(healthy), encoding="utf-8")
+        known = subprocess.run([sys.executable, str(tool), "--state", str(state)], capture_output=True, text=True)
+        assert known.returncode == 0, known.stdout + known.stderr
+        assert "已知失效" in known.stdout
+
+        healthy["layers"][0]["sources"].append({"source_id": "brand_new_break", "status": "FAILED", "consecutive_failures": 3})
+        state.write_text(json.dumps(healthy), encoding="utf-8")
+        broken = subprocess.run([sys.executable, str(tool), "--state", str(state)], capture_output=True, text=True)
+        assert broken.returncode == 1, broken.stdout + broken.stderr
+        assert "brand_new_break" in broken.stdout
+
+        missing = subprocess.run([sys.executable, str(tool), "--state", str(_P(folder) / "nope.json")], capture_output=True, text=True)
+        assert missing.returncode == 3, missing.stdout + missing.stderr
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 

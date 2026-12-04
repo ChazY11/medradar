@@ -197,6 +197,7 @@ python3 <release>/tools/selfcheck.py --quick    # 跳过两个慢的探针
 - `tools/preprints_audit.py` —— 页面上那四个数（总数/降级/源方无/未查）与文件里重算出来的不一致——读者看到的是一个不能复现的数
 - `tools/entry_plan_audit.py` —— 反代配置与升级命令说的不是同一件事——照注释做会装到不存在的路径，或指向错的端口
 - `tools/entry_promote.py` —— 入口状态判不出来——探测本身失败（DNS 或不许出网）
+- `tools/source_freshness.py` —— 有数据源今天新坏掉了——之前是好的，现在不再更新
 - `tools/selfcheck_sensitivity.py` —— 有检查项连一个能证明它会红的测试都没有——它绿着，不代表它在看（部署上没有测试目录，这一项在开发机上量）
 - `tools/night_consistency.py` —— 页面上的「多久以前」与最近跑完的夜晚不一致——读者拿到的是一个不描述这台部署的年龄
 - `tools/export_parity.py` —— 导出物不自报行数，或与页面上的数不一致——下载出去的东西没法核对
