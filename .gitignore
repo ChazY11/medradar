@@ -50,3 +50,6 @@ research/science_001/evidence/sec_docs/raw/
 web/.vite-tmp/
 
 medradar/product/activation.json
+
+# 工具运行状态（verdict_sweep 的棘轮），不是源文件：可再生，不入库
+.wkf/
