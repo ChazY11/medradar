@@ -16222,7 +16222,7 @@ def test_the_answer_first_sweep_is_a_tool_with_a_baseline():
     for label in ("首页", "公司", "器械", "产品码", "在研试验", "技术领域", "四线并查", "公司对比", "器械血缘", "论文降级"):
         assert label in tool, label
     gates = (root / "QUALITY_GATES.md").read_text(encoding="utf-8")
-    assert "verdict_sweep.py --require 8" in gates
+    assert "verdict_sweep.py --require 9" in gates
 
 
 def test_the_coverage_page_says_when_the_night_was_interrupted():
@@ -16721,6 +16721,25 @@ def test_an_export_uses_the_pages_own_row_cap_and_says_so():
     # The instrument refuses a contaminated box instead of reporting contention as a route's cost.
     tool = (root / "tools" / "cpu_by_path.py").read_text(encoding="utf-8")
     assert "medradar-warm.service" in tool and "--require-quiet" in tool
+
+
+def test_the_trials_page_states_what_its_own_table_can_prove():
+    """Programme round 32. `/trials` opened with a heading and a table; the sentence that decides whether a reader trusts it is not "how many
+    rows" but what the lane can conclude - 2,967 rows are 2,656 studies, 449 are live, and the table was filled from 30 company names, so absence
+    means "we did not look". Every clause carries its denominator."""
+    from pathlib import Path as _P
+
+    root = _P(__file__).resolve().parents[1]
+    pages = (root / "medradar" / "radar" / "pages.py").read_text(encoding="utf-8").replace("\r\n", "\n")
+
+    assert "def _trials_verdict(" in pages
+    assert 'verdict = _trials_verdict(total, active, study_count, sponsor_count, span, searched)' in pages
+    # The conclusion, not a second copy of the caveat that already sits below the table.
+    assert "不能证明「没有」" in pages
+    # A name collision cost a 500 once: `sponsors` is the table's rows later in the same function.
+    assert "sponsor_count = count(" in pages and "study_count = count(" in pages
+    gates = (root / "QUALITY_GATES.md").read_text(encoding="utf-8")
+    assert "--require 9" in gates
 
 
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):

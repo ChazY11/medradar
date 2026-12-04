@@ -1602,6 +1602,15 @@ def trials_page(limit: int = 50, direction: str = "", query: str = "", scope: st
         active = count("SELECT COUNT(*) FROM trial WHERE status IN ('RECRUITING','ACTIVE_NOT_RECRUITING')")
         keys = count("SELECT COUNT(DISTINCT query_key) FROM trial")
         span = store.conn.execute("SELECT MIN(start_date), MAX(start_date) FROM trial").fetchone()
+        # Round 32: the two denominators the conclusion sentence needs - who the rows belong to, and how many names the table was filled from.
+        # Named `_count` on purpose: the page later assigns `sponsors` to the table rows, and my first version called the verdict after that,
+        # which formatted a list as an int (`TypeError: unsupported format string passed to list.__format__`) and 500'd the page.
+        sponsor_count = count("SELECT COUNT(DISTINCT lead_sponsor) FROM trial")
+        study_count = count("SELECT COUNT(DISTINCT nct_id) FROM trial")
+        try:
+            searched = count("SELECT COUNT(DISTINCT query_key) FROM trial")
+        except Exception:  # noqa: BLE001 - an older table without query_key still renders the rest
+            searched = 0
         by_status = store.conn.execute(
             "SELECT status, COUNT(*) FROM trial GROUP BY 1 ORDER BY 2 DESC LIMIT 8").fetchall()
         # Direction filter, applied in SQL only when the label is a known bucket - an unknown label must not silently
@@ -1847,8 +1856,9 @@ def trials_page(limit: int = 50, direction: str = "", query: str = "", scope: st
     if chosen_label:
         page_meta = (f'<meta name="medradar-direction" content="{esc(chosen_label)}">'
                      f'<meta name="medradar-count" content="{matched_n}">')
+    verdict = _trials_verdict(total, active, study_count, sponsor_count, span, searched)
     return layout(title="在研试验 · MedRadar", meta=page_meta,
-                  body=(head + sponsor_table + buckets + years + table
+                  body=(verdict + head + sponsor_table + buckets + years + table
                         + _source_line("reference_slim.db 的 trial 表（ClinicalTrials.gov 检索结果）")
                         + '<p class="small muted"><a href="/sources">← 数据覆盖</a></p>'),
                   active="sources")
@@ -7522,6 +7532,34 @@ def order_area_items(items: Sequence[Mapping[str, Any]], order: str, *,
     if order == "trend":
         return sorted(rows, key=lambda item: (-_lift(item), -int(item.get("devices") or 0)))
     return sorted(rows, key=lambda item: -int(item.get("devices") or 0))
+
+
+def _trials_verdict(total: int, active: int, studies: int, sponsors: int,
+                    span: tuple[Any, Any], searched: int) -> str:
+    """One sentence about what this lane can and cannot answer.
+
+    Round 32 of the programme: `/trials` was one of the eight pages still opening with a heading and a table. The number that decides whether a
+    reader trusts the list is not "how many rows" but **how the table was filled** - 30 company names were searched, so a company nobody searched
+    for is absent, and absence here means "we did not look". That sentence has to come before the table, with both numbers.
+    """
+    if not total or not studies:
+        return ""
+    first, last = (str(span[0] or "")[:4], str(span[1] or "")[:4]) if span else ("", "")
+    period = f"{first}–{last}" if first and last and first != last else (first or last or "")
+    parts = [f"试验表 <b>{total:,} 行</b>、<b>{studies:,} 个不同试验号</b>"
+             f"（一行是「一次检索命中」，同一试验被多次搜到会占多行，所以行数不是试验数）"]
+    if active:
+        parts.append(f"其中 <b>{active:,} 条</b>正在招募或进行中")
+    if sponsors:
+        parts.append(f"涉及 <b>{sponsors:,} 家</b>申办方")
+    if period:
+        parts.append(f"开始日期落在 {period}")
+    sentence = "；".join(parts) + "。"
+    # The page already explains how the table was filled (「覆盖口径」 below). The verdict's job is the conclusion that follows from the
+    # numbers, not a second copy of the caveat: 「有」is provable here, 「没有」is not.
+    sentence += ("所以这条线能证明「有」——某家公司在做什么试验；不能证明「没有」——"
+                 "没被检索过的公司不会出现在这里。")
+    return f'<div class="verdict"><p>{sentence}</p></div>'
 
 
 def _areas_verdict(items: Sequence[Mapping[str, Any]], literature: Mapping[str, Any], order: str) -> str:
