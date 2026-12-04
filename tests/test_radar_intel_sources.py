@@ -16619,6 +16619,25 @@ def test_every_company_spelling_is_resolvable_without_scanning_the_device_table(
     assert "WHERE company_name LIKE ? LIMIT" not in view
 
 
+def test_a_device_page_can_say_which_part_of_itself_was_slow():
+    """Programme round 26. K-14 said a company-name query takes 3.4-8.2 s while resolving in 0.10 s. Instrumenting `/device` the way `/compare`
+    was instrumented in round 21 answered it: on a clean instance the same page is 1167 ms, `failures` 79 ms and `papers` 103 ms, and the rest is
+    corpus summarisation. The instrument stays so the next claim is checkable."""
+    from pathlib import Path as _P
+
+    root = _P(__file__).resolve().parents[1]
+    view = (root / "medradar" / "radar" / "device_view.py").read_text(encoding="utf-8").replace("\r\n", "\n")
+    for phase_name in ("resolve", "submissions", "failures", "trials", "papers"):
+        assert f'_phases.phase("{phase_name}")' in view, phase_name
+    pages = (root / "medradar" / "radar" / "pages.py").read_text(encoding="utf-8").replace("\r\n", "\n")
+    assert '_phases.timed("dossier", device_dossier' in pages
+    assert 'response.headers["X-Render-Phases"] = detail' in pages
+    phases = (root / "medradar" / "radar" / "phases.py").read_text(encoding="utf-8")
+    assert "def timed(" in phases
+    issues = (root / "KNOWN_ISSUES.md").read_text(encoding="utf-8")
+    assert "K-15" in issues
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 

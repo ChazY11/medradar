@@ -42,6 +42,12 @@ def phase(name: str) -> Iterator[None]:
             bucket.append((name, (time.perf_counter() - began) * 1000.0))
 
 
+def timed(name: str, fn, *args, **kwargs):
+    """Call `fn` inside a phase. Keeps the call site a single expression when re-indenting a multi-line call would be riskier than this."""
+    with phase(name):
+        return fn(*args, **kwargs)
+
+
 def record(name: str, milliseconds: float) -> None:
     bucket = _PHASES.get()
     if bucket is not None:

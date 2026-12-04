@@ -8515,6 +8515,9 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
             return HTMLResponse(landing(stats={"设备注册": 0}, examples=[]))
 
         def render() -> str:
+            from . import phases as _phases
+
+            _phases.start()
             # A name query resolves up to `limit` devices and the dossier summarises them; 25 of
             # them costs 11 s cold (resolve 6.7 s + a paper history each, 4.4 s) to produce a page
             # that shows one head device, a summary row and a brand table. Ten is enough for that,
@@ -8593,20 +8596,29 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
                 except Exception as error:  # noqa: BLE001 - no register, no line
                     quiet.note("render@3660", error)
             try:
-                return device_dossier(timeline, query=query, store=store,
-                                      company_alternatives=company_alternatives,
-                                      substituted_from=substituted_from,
-                                      suggestions=suggestions,
-                                      routed_from=("search" if from_ == "search" else ""),
-                                      code_peers=code_peers,
-                                      code_peers_gap=code_peers_gap,
-                                      alias_from=alias)
+                return _phases.timed("dossier", device_dossier, timeline, query=query, store=store,
+                    company_alternatives=company_alternatives,
+                    substituted_from=substituted_from,
+                    suggestions=suggestions,
+                    routed_from=("search" if from_ == "search" else ""),
+                    code_peers=code_peers,
+                    code_peers_gap=code_peers_gap,
+                    alias_from=alias)
             finally:
                 store.close()
 
         # The marker belongs in the key: without it the first render - whichever route asked first - was cached
         # and served to both, so a direct visit showed "sent here by the one box" that never happened.
-        return HTMLResponse(cached(f"device:{query}:{limit}:{from_}:{alias}", 120.0, render))
+        # Round 26: same instrument as /compare. `x-render-phases` answers "which part of the page", which is the question K-14 asks and the
+        # one `x-response-time-ms` cannot: a company name resolves in 0.00-0.10 s yet the page took 3.4-8.2 s.
+        from . import phases as _phases
+
+        body = cached(f"device:{query}:{limit}:{from_}:{alias}", 120.0, render)
+        response = HTMLResponse(body)
+        detail = _phases.header()
+        if detail:
+            response.headers["X-Render-Phases"] = detail
+        return response
 
     @router.get("/sources", response_class=HTMLResponse)
     def sources_view() -> Any:
