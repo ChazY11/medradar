@@ -17172,6 +17172,24 @@ def test_the_store_watch_records_holders_before_anyone_knows_they_are_needed():
     assert "systemctl enable --now" in deploy
 
 
+def test_the_audit_gate_allows_a_counter_to_lag_but_never_to_overstate():
+    """Programme round 50. Within one round the document's counts moved three times (检索命中 973→983, 申请人记录 653→663, 受让人 187→193) because the
+    patent fetcher runs all day, so exact equality required a frozen corpus - which is not what this gate is for. Growth-type counters may lag the
+    database by up to 5% and may **never** exceed it; stable counts stay exact."""
+    from pathlib import Path as _P
+
+    root = _P(__file__).resolve().parents[1]
+    source = (root / "tools" / "audit_evidence.py").read_text(encoding="utf-8")
+    assert "growth = {" in source
+    assert "(value - claimed) / value <= 0.05" in source
+    # Overstating is still a finding, and it says why.
+    assert "文档高于库" in source
+    # The drift is printed, not swallowed.
+    assert "按增长型计数放行" in source
+    learnings = (root / "BACKLOG.md").read_text(encoding="utf-8")
+    assert "当轮结论（round 50）" in learnings
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 

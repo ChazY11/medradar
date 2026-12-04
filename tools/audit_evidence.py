@@ -126,12 +126,22 @@ def audit(db: str = DB, radar: str = RADAR, doc: Path = DOC) -> dict[str, object
         ("notices", r"撤稿/撤版声明 \| (\d[\d,]*) 条", measured["notices"]),
         ("nightly_rows", r"`nightly\.jsonl` (\d[\d,]*) 行", measured["nightly_rows"]),
     ]
+    # Round 50, measured twice in one round: `检索命中` went 973 -> 983 and then `申请人记录` 653 -> 663 / `受让人` 187 -> 193 **while this
+    # document was being written**, because the patent fetcher runs all day. Exact equality on a counter that only grows demands that the corpus
+    # stand still, which is not what this gate is for - it is for "the document did not invent a number". So the growth-type counters are compared
+    # within 5% and must never exceed the database (a document may lag, never overstate); everything else stays exact.
+    growth = {"applicants": "申请人记录", "assignees": "受让人", "matched": "检索命中"}
     for label, pattern, value in checks:
         claimed = stated(pattern)
         if claimed is None:
             findings.append({"label": label, "why": "报告里找不到这个数——措辞变了，或者那一行没了"})
         elif claimed != value:
-            findings.append({"label": label, "why": f"报告写 {claimed}，实际 {value}"})
+            if label in growth and claimed <= value and value and (value - claimed) / value <= 0.05:
+                drift = value - claimed
+                print(f"    [{label}] 文档 {claimed} · 库 {value}（+{drift}，抓取在写；差值在 5% 内，按增长型计数放行）")
+                continue
+            extra = "（文档高于库——这是编数，不是滞后）" if (label in growth and claimed > value) else ""
+            findings.append({"label": label, "why": f"报告写 {claimed}，实际 {value}{extra}"})
     # Both directions. The first version only checked the case where the count was still zero, so a night that finally recorded its
     # requests left the sentence 「从未被记录过一次」 standing - and the test that should have caught it passed for the wrong reason.
     claims_none = "0 行带 `requests`" in text
