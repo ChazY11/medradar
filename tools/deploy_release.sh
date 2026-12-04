@@ -87,8 +87,18 @@ for tree in medradar tools docs deploy tests; do
     rm -rf "$RELEASE/$tree"
     mv "$STAGE/$tree" "$RELEASE/$tree"
 done
-chown -R medradar:medradar "$RELEASE/medradar" "$RELEASE/tools" "$RELEASE/docs" "$RELEASE/deploy"
-[ -d "$RELEASE/tests" ] && chown -R medradar:medradar "$RELEASE/tests"
+for tree in medradar tools docs deploy tests; do
+    [ -d "$RELEASE/$tree" ] && chown -R medradar:medradar "$RELEASE/$tree"
+done
+# And the two markers live at the release root, not inside a tree: moving only the trees left `DEPLOY_TESTS_SHA` at its previous value, so the
+# digest on the box described the *previous* archive while the tests were the new ones - a mismatch that looked like stale tests and was a stale
+# marker. Found by reading both numbers instead of believing the first one.
+for marker in DEPLOY_SHA DEPLOY_TESTS_SHA; do
+    if [ -f "$STAGE/$marker" ]; then
+        mv -f "$STAGE/$marker" "$RELEASE/$marker"
+        chown medradar:medradar "$RELEASE/$marker"
+    fi
+done
 
 echo "[2/5] 安装 release 之外的副本"
 # Round 47, found by the script's own check on its first real use: the release carried the new `deploy/preprint_nightly.sh` while the **installed**
