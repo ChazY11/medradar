@@ -51,7 +51,7 @@ def page_counts(base: str, auth: str | None, query: str, *, timeout: float = 120
             raise CannotSay(f"页面上只解析出 {len(out)} 条线的数字：{sorted(out)}")
         return out
     url = f"{base}/answer?" + urllib.parse.urlencode({"q": query})
-    request = urllib.request.Request(url)
+    request = urllib.request.Request(url, headers={"X-Medradar-Selfcheck": "1"})
     if auth:
         request.add_header("Authorization", "Basic " + base64.b64encode(auth.encode()).decode())
     try:

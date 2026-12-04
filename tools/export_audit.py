@@ -64,7 +64,7 @@ OPTIONAL = {"at", "doi", "abstract", "abstract_level", "abstract_source", "note"
 
 
 def _get(url: str, auth: str | None, timeout: float = 180.0) -> tuple[int, bytes]:
-    request = urllib.request.Request(url)
+    request = urllib.request.Request(url, headers={"X-Medradar-Selfcheck": "1"})
     if auth:
         token = base64.b64encode(auth.encode()).decode()
         request.add_header("Authorization", f"Basic {token}")
@@ -205,7 +205,7 @@ def population_mismatch(base: str, auth: str | None, label: str, *, timeout: flo
     import urllib.parse
 
     def _get(url: str) -> str:
-        request = urllib.request.Request(url)
+        request = urllib.request.Request(url, headers={"X-Medradar-Selfcheck": "1"})
         if auth:
             import base64
 
@@ -227,7 +227,7 @@ def population_mismatch(base: str, auth: str | None, label: str, *, timeout: flo
                 "detail": "页面没有输出 medradar-count 元数据（收窄视图才会输出）", "counts": {}}
     page_count = int(match.group(1))
     try:
-        request = urllib.request.Request(f"{base}/download?kind=trials&format=csv&dir={quoted}")
+        request = urllib.request.Request(f"{base}/download?kind=trials&format=csv&dir={quoted}", headers={"X-Medradar-Selfcheck": "1"})
         if auth:
             import base64
 
@@ -260,7 +260,7 @@ def entity_mismatch(base: str, auth: str | None, page_path: str, export_path: st
     import urllib.request
 
     def _open(url: str) -> bytes:
-        request = urllib.request.Request(url)
+        request = urllib.request.Request(url, headers={"X-Medradar-Selfcheck": "1"})
         if auth:
             import base64
 
@@ -278,7 +278,7 @@ def entity_mismatch(base: str, auth: str | None, page_path: str, export_path: st
         return {"label": label, "verdict": "unknown",
                 "detail": f"页面没有输出 {shown_key}/{total_key}", "counts": {}}
     try:
-        request = urllib.request.Request(f"{base}{export_path}")
+        request = urllib.request.Request(f"{base}{export_path}", headers={"X-Medradar-Selfcheck": "1"})
         if auth:
             import base64
 

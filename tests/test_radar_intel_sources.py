@@ -17027,6 +17027,31 @@ def test_identical_paper_questions_inside_one_build_are_asked_once():
     assert after_other > identical, calls
 
 
+def test_loopback_tools_declare_themselves_so_the_site_does_not_throttle_them():
+    """Programme round 43, from a warm-up failure. `warm_pages.py --check` failed on its second and third run and passed on its first; the cause
+    was not the warm-up: fifteen consecutive `/device?query=` requests from this host came back **429**, and the same requests with
+    `X-Medradar-Selfcheck` returned 200. Round 23's per-client budget was throttling the warm-up that pays the cold page cache - so pages a reader
+    expects to be warm were cold. Every loopback tool now says who it is."""
+    from pathlib import Path as _P
+
+    root = _P(__file__).resolve().parents[1]
+    for name in ("warm_pages.py", "latency_sweep.py", "verdict_sweep.py", "export_audit.py", "answer_audit.py", "export_parity.py"):
+        text = (root / "tools" / name).read_text(encoding="utf-8")
+        assert "X-Medradar-Selfcheck" in text, name
+
+    # A latency budget on a loaded box measures the load: exit 3 ("cannot say") instead of blaming the warm-up.
+    warm = (root / "tools" / "warm_pages.py").read_text(encoding="utf-8")
+    assert "--busy-load" in warm and "return 3" in warm
+    # And a single slow first reading is re-measured before it is called a failure.
+    assert "复测通过" in warm
+
+    # The nightly must not fail on a check that judges the last *completed* run while it is still running.
+    nightly = (root / "deploy" / "preprint_nightly.sh").read_text(encoding="utf-8")
+    assert '--skip "night verdict"' in nightly
+    selfcheck = (root / "tools" / "selfcheck.py").read_text(encoding="utf-8")
+    assert '"--skip"' in selfcheck
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 

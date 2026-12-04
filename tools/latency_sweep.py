@@ -72,7 +72,8 @@ def box_state(max_load: float = 1.5) -> dict[str, object]:
 def measure(base: str, path: str, timeout: float) -> dict[str, object]:
     started = time.perf_counter()
     try:
-        with urllib.request.urlopen(base + path, timeout=timeout) as response:
+        request = urllib.request.Request(base + path, headers={"X-Medradar-Selfcheck": "1"})
+        with urllib.request.urlopen(request, timeout=timeout) as response:
             body = response.read()
             status = response.status
             render = response.headers.get("x-response-time-ms")
