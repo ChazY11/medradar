@@ -50,6 +50,27 @@ DEFAULT_PAGES: tuple[tuple[str, str], ...] = (
     ("compare", "/compare?" + urllib.parse.urlencode({"q": "Medtronic,Bauerfeind"})),
 )
 
+#: Round 22, measured: `/area?name=Orthopedic` renders in **2707 ms** the first time and 5 ms after the page cache holds it; `Dental` 677 ms
+#: cold. `/areas` was warmed but the twenty-one pages it links to were not, so every first reader of a specialty paid that. The names come from
+#: the database instead of a list nobody updates: `product_code_class` is the same table the page reads.
+def area_pages(reference: str | None = None) -> tuple[tuple[str, str], ...]:
+    import os
+    import sqlite3
+
+    path = reference or os.environ.get("MEDRADAR_REFERENCE_DB") or "/srv/medradar/reference_slim.db"
+    try:
+        connection = sqlite3.connect(f"file:{path}?mode=ro", uri=True, timeout=60)
+        try:
+            names = [row[0] for row in connection.execute(
+                "SELECT DISTINCT medical_specialty FROM product_code_class "
+                "WHERE medical_specialty IS NOT NULL AND TRIM(medical_specialty) <> '' "
+                "ORDER BY medical_specialty").fetchall()]
+        finally:
+            connection.close()
+    except sqlite3.Error:
+        return ()
+    return tuple((f"area:{name}", "/area?" + urllib.parse.urlencode({"name": name})) for name in names[:24])
+
 #: Warm is under this; above it the page is still paying first-touch cost.
 DEFAULT_BUDGET = 2.5
 
@@ -89,7 +110,9 @@ def main(argv: list[str] | None = None) -> int:
 
     rows = []
     try:
-        for name, path in DEFAULT_PAGES:
+        # Round 22: the twenty-one specialty pages are generated rather than listed, because the list is the database's, not mine.
+        pages = tuple(DEFAULT_PAGES) + area_pages()
+        for name, path in pages:
             status, seconds, size = fetch(args.base, path, auth, args.timeout)
             rows.append({"page": name, "path": path, "status": status,
                          "seconds": round(seconds, 2), "bytes": size})
