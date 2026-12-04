@@ -112,6 +112,19 @@ fi
 # ---- guard block ends here: everything above is the lock; nothing above may call $PY or touch the network ----
 # (round 203: `code leaders` / `code stats` moved up here so a night killed by the timeout still produces them, which put a `$PY` call inside
 #  the span tools/check_nightly_lock.sh extracts. That check now stops at this sentinel instead of at `preprint pass`.)
+# Round 56: the night used to discover a full disk **while writing**, which is how 2026-12-04 turned into 26 minutes of failed steps and one
+# `OSError: [Errno 28]` inside the deploy stamp. A read-only site answers 200 on a full disk, so nothing upstream noticed. This asks the question
+# before the first byte is written and **aborts** when the answer is no, so the ledger carries one clear reason instead of a pile of symptoms.
+echo "[$(date -Is)] disk preflight"
+if "$PY" "$REL/tools/disk_headroom.py" --min-free-gb 4 --json > $WORK/step_disk.json 2>&1; then
+    markn "disk preflight" ok "$(grab '"free_gb": [0-9.]+' $WORK/step_disk.json)" "free_gb=$(num '"free_gb": [0-9.]+' $WORK/step_disk.json)"
+else
+    tail -2 $WORK/step_disk.json
+    markn "disk preflight" fail "$(grab '"free_gb": [0-9.]+' $WORK/step_disk.json || tail -1 $WORK/step_disk.json)" "free_gb=$(num '"free_gb": [0-9.]+' $WORK/step_disk.json)"
+    echo "[$(date -Is)] 磁盘余量不足，今晚不写任何东西" >&2
+    exit 1
+fi
+
 echo "[$(date -Is)] code leaders"
 "$PY" "$REL/tools/code_leaders.py" --reference "${MEDRADAR_REFERENCE_DB:-/srv/medradar/reference_slim.db}" > $WORK/step_leaders.log 2>&1 || true
 tail -2 $WORK/step_leaders.log
