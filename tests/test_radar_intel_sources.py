@@ -16929,6 +16929,61 @@ def test_a_baseline_is_taken_only_when_the_whole_population_is_visible():
     assert "A baseline is a measurement" in learnings
 
 
+def test_the_device_timeline_formats_dates_and_refuses_degenerate_model_keys():
+    """Programme round 41. The evidence timeline reads `maude_failure_index` where `model_norm` is **uppercase without punctuation** and
+    `date_received` is **`YYYYMMDD`** - my first version compared `model.lower()` and sliced `[:10]`, which matched nothing and would have printed
+    an eight-digit "date". A degenerate key (`NA`, `1`, `UNKNOWN`) matches millions of unrelated rows, so it must be refused rather than attached to
+    this device."""
+    from types import SimpleNamespace as _NS
+    from pathlib import Path as _P
+
+    root = _P(__file__).resolve().parents[1]
+    import sys as _sys
+    if str(root) not in _sys.path:
+        _sys.path.insert(0, str(root))
+    from medradar.radar.pages import _device_evidence_timeline
+
+    ref = _NS(device_key="di:0001", version_or_model="Medtronic - Beige", publish_date="2024-02-02", product_codes=["DPS"])
+    trial = _NS(nct_id="NCT00000001", start_date="2023-07-01", status="RECRUITING")
+    paper = {"year": "2025-03-04", "title": "A study"}
+    timeline = _NS(refs=[ref], trials={"k": _NS(trials=[trial])}, papers={"k": _NS(recent=[paper])})
+
+    class _Conn:
+        def __init__(self, rows):
+            self.rows = rows
+            self.seen = []
+
+        def execute(self, sql, params=()):
+            self.seen.append(params)
+
+            class _Cursor:
+                def __init__(self, rows):
+                    self._rows = rows
+
+                def fetchall(self):
+                    return list(self._rows)
+
+            return _Cursor(self.rows)
+
+    class _Store:
+        def __init__(self, rows):
+            self.conn = _Conn(rows)
+
+    # A real key: MEDTRONICBEIGE is what the indexer stores, and 20250303 must render as 2025-03-03.
+    html = _device_evidence_timeline(timeline, _Store([("MALFUNCTION", "20250303")]))
+    assert "2025-03-03" in html and "20250303" not in html
+    assert "共用词" not in html
+    assert "2025-03-04" in html and "2023-07-01" in html and "2024-02-02" in html
+    # Clearances and patents have no dates here; the block says so instead of leaving a silent gap.
+    assert "批文与专利在这一页没有日期可放" in html
+
+    # A degenerate key is refused: `NA` matches millions of unrelated rows.
+    for model in ("NA", "1", "UNKNOWN"):
+        ref.version_or_model = model
+        guarded = _device_evidence_timeline(timeline, _Store([("MALFUNCTION", "20250303")]))
+        assert "2025-03-03" not in guarded, model
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 
