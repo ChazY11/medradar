@@ -3117,6 +3117,7 @@ def device_dossier(timeline: Any, *, query: str, store: Any = None,
 {zero_notes_html}
 {shelf}
 
+{_device_evidence_timeline(timeline, store)}
 <h2>1 · 批文与规格</h2>
 <p class="small muted">导出：<a href="/download?kind=device&format=md&q={esc(query)}">Markdown</a>
  · <a href="/download?kind=device&format=csv&q={esc(query)}">CSV</a>
@@ -7536,6 +7537,110 @@ def order_area_items(items: Sequence[Mapping[str, Any]], order: str, *,
     if order == "trend":
         return sorted(rows, key=lambda item: (-_lift(item), -int(item.get("devices") or 0)))
     return sorted(rows, key=lambda item: -int(item.get("devices") or 0))
+
+
+def _device_evidence_timeline(timeline: Any, store: Any, limit: int = 10) -> str:
+    """One chronological view of when this device's evidence appeared - and which lane has no dates at all.
+
+    Round 41 of the programme. The device page answered in five numbered sections (clearance / failures / trials / patents / papers) and never put
+    them on one axis, so "when did anything happen here" needed the reader to hold five blocks in their head. The timeline answers it, and it is
+    built from dates that already exist:
+
+    * the register's `publish_date` for the device row;
+    * `maude_failure_index.date_received` - one bounded query for the head device, because the timeline object carries **counts by type**, not events;
+    * `trial.start_date` and the paper year, both already on the timeline object.
+
+    Two lanes have no dates and the block says so rather than leaving a gap: clearances (the table stores the submission number and its text, not
+    FDA's decision date) and patents (no grant date was fetched). A timeline that silently omitted them would read as "nothing happened".
+    """
+    refs = getattr(timeline, "refs", None) or []
+    if not refs:
+        return ""
+    head = refs[0]
+    events: list[tuple[str, str, str]] = []
+
+    published = str(getattr(head, "publish_date", "") or "")[:10]
+    if published:
+        events.append((published, "注册", f"这台设备进入 UDI 注册表（{esc(str(getattr(head, 'device_key', ''))[:22])}）"))
+
+    # One bounded query: the failure index stores one row per (product code, model, event type, date), so this returns dates, not a count.
+    model = str(getattr(head, "version_or_model", "") or "")
+    failure_dates = 0
+    if model and store is not None:
+        try:
+            # The index stores `model_norm` **uppercase with punctuation removed** (`medtronic - beige` -> `MEDTRONICBEIGE`) and
+            # `date_received` as **`YYYYMMDD`**. My first version compared `model.lower()` and sliced `[:10]`, which matched nothing and
+            # printed an 8-digit date - a silently empty lane, in the block whose whole job is to show when things happened. Both rules are
+            # reused from the indexer instead of re-derived.
+            from .failure_index import normalise_model
+
+            # A model that normalises to `NA`, `1` or `00` matches millions of unrelated rows - measured: `N/A` matches 147 M index rows,
+            # `NA` 15.6 M, `1` 2.8 M. Attaching those dates to this device would be a false accusation of failure, so a degenerate key is
+            # treated as "no match" and the block says the lane is empty.
+            key = normalise_model(model)
+            # `UNKNOWN` matched 1,158 index rows in the live store - the same false-attribution problem as `NA`, just long enough to slip past a
+            # length test. A stop-list beats a cleverer heuristic here: these are words a filing uses when it does not know the model.
+            if len(key) < 4 or key.isdigit() or key in {"UNKNOWN", "NONE", "NULL", "NIL", "TBD", "NA", "NAN"}:
+                raise ValueError("degenerate model key")
+            rows = store.conn.execute(
+                "SELECT event_type, MAX(date_received) AS day FROM maude_failure_index "
+                "WHERE model_norm = ? GROUP BY event_type ORDER BY day DESC LIMIT 5",
+                (key,)).fetchall()
+            for row in rows:
+                raw_day = str(row[1] or "").strip()
+                # `YYYYMMDD` -> `YYYY-MM-DD`; anything else is shown as stored rather than reformatted into a lie.
+                day = (f"{raw_day[:4]}-{raw_day[4:6]}-{raw_day[6:8]}"
+                       if len(raw_day) == 8 and raw_day.isdigit() else raw_day[:10])
+                if day:
+                    failure_dates += 1
+                    events.append((day, "失效", f"{esc(str(row[0] or '事件'))} 的记录（型号精确匹配）"))
+        except Exception:  # noqa: BLE001 - no dated failures is a gap the block states
+            failure_dates = 0
+
+    for history in (getattr(timeline, "trials", None) or {}).values():
+        # `TrialHistory.trials` is a list on the live object but a **count** on the fixture several tests build; iterating an int raised
+        # `TypeError: 'int' object is not iterable` and took the page down. Only sequences are walked.
+        rows = getattr(history, "trials", None)
+        if not isinstance(rows, (list, tuple)):
+            break
+        for trial in list(rows)[:3]:
+            day = str(getattr(trial, "start_date", "") or "")[:10]
+            if day:
+                events.append((day, "试验", f"试验 {esc(str(getattr(trial, 'nct_id', '') or '')[:12])} 开始（{esc(str(getattr(trial, 'status', '') or ''))}）"))
+        break  # the head device's own history is enough for one axis
+
+    for history in (getattr(timeline, "papers", None) or {}).values():
+        rows = getattr(history, "recent", None)
+        if not isinstance(rows, (list, tuple)):
+            break
+        for paper in list(rows)[:3]:
+            day = str((paper.get("year") if isinstance(paper, Mapping) else getattr(paper, "year", "")) or "")[:10]
+            title = str((paper.get("title") if isinstance(paper, Mapping) else getattr(paper, "title", "")) or "")[:70]
+            if day:
+                events.append((day, "论文", esc(title) or "（无标题）"))
+        break
+
+    if not events:
+        return ('<div class="gap"><b>没有一条带日期的证据。</b>'
+                '这台设备在注册表里没有发布日期，失效、试验、论文也都没匹配到日期——'
+                '不是「什么都没发生」，是「这一页能拿到的日期是空的」。</div>')
+
+    events.sort(key=lambda item: item[0], reverse=True)
+    shown = events[:limit]
+    rows = "".join(f'<tr><td class="nw small">{esc(day)}</td><td class="small">{esc(kind)}</td>'
+                   f'<td class="small">{label}</td></tr>' for day, kind, label in shown)
+    kinds = ", ".join(f"{kind} {sum(1 for item in events if item[1] == kind)}" for kind in ("注册", "失效", "试验", "论文")
+                      if any(item[1] == kind for item in events))
+    gap = ""
+    if not failure_dates:
+        gap = ('<p class="small muted">失效一条带日期的记录都没有：要么这台设备没有被匹配到失效报告，'
+               '要么型号归一后对不上——两种情况在「现场失效」一节里分开写。</p>')
+    return (f'<h2>证据时间轴</h2>'
+            f'<p class="small muted">按日期倒序，共 {len(events)} 条（{esc(kinds)}）；本表显示最近 {len(shown)} 条。'
+            '批文与专利在这一页没有日期可放——批文表只存批文号与正文，专利没有抓授权日——'
+            '所以它们不在轴上，不是没有发生。</p>'
+            f'<div class="card"><table><thead><tr><th>日期</th><th>来源</th><th>发生了什么</th></tr></thead>'
+            f'<tbody>{rows}</tbody></table></div>{gap}')
 
 
 def _ops_verdict(night: Mapping[str, Any], probe: Mapping[str, Any], build: Mapping[str, Any]) -> str:
