@@ -17409,6 +17409,24 @@ def test_no_page_cache_survives_longer_than_its_data():
     assert all("generation" in key for key in preprints), preprints
 
 
+def test_the_answer_page_counts_studies_not_rows_and_says_so():
+    """Programme round 59, M2. `/answer?q=Zimmer` listed the same study twice ("Tapestry Rotator Cuff Repair PMCF", back to back) because `trial`
+    holds one row per (query_key, trial): measured **2,967 rows / 2,656 distinct nct_id**. The trials page was de-duplicated in round 189; this card
+    was not, and the two disagreed about how many trials exist. Fixed and measured on the box: **279 rows → 141 studies**, 138 collapsed, and the
+    page now says which number is which."""
+    from pathlib import Path as _P
+
+    root = _P(__file__).resolve().parents[1]
+    source = (root / "medradar" / "radar" / "answer.py").read_text(encoding="utf-8")
+
+    assert "COUNT(DISTINCT nct_id) FROM trial" in source
+    assert "GROUP BY nct_id" in source
+    # The reader is told both numbers rather than one that looks like a total.
+    assert "按 NCT 去重" in source and "不是新试验" in source
+    # And the row count is still read, so the difference can be stated rather than assumed.
+    assert 'SELECT COUNT(*) FROM trial WHERE title LIKE' in source
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 
