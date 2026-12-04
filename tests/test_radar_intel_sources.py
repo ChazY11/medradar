@@ -16222,7 +16222,7 @@ def test_the_answer_first_sweep_is_a_tool_with_a_baseline():
     for label in ("首页", "公司", "器械", "产品码", "在研试验", "技术领域", "四线并查", "公司对比", "器械血缘", "论文降级"):
         assert label in tool, label
     gates = (root / "QUALITY_GATES.md").read_text(encoding="utf-8")
-    assert "verdict_sweep.py --require 9" in gates
+    assert "verdict_sweep.py --require 10" in gates
 
 
 def test_the_coverage_page_says_when_the_night_was_interrupted():
@@ -16739,7 +16739,24 @@ def test_the_trials_page_states_what_its_own_table_can_prove():
     # A name collision cost a 500 once: `sponsors` is the table's rows later in the same function.
     assert "sponsor_count = count(" in pages and "study_count = count(" in pages
     gates = (root / "QUALITY_GATES.md").read_text(encoding="utf-8")
-    assert "--require 9" in gates
+    assert "--require 10" in gates
+
+
+def test_the_compare_page_adds_its_columns_up_for_the_reader():
+    """Programme round 33. `/compare` put several companies side by side and left the adding-up to the reader. The verdict counts who leads where,
+    states the most lopsided metric as a ratio, and refuses to call it "stronger" - and a metric two companies share is a tie, not a win for both
+    (the first version scored it for both and said "6 and 1" across 6 metrics)."""
+    from pathlib import Path as _P
+
+    root = _P(__file__).resolve().parents[1]
+    pages = (root / "medradar" / "radar" / "pages.py").read_text(encoding="utf-8").replace("\r\n", "\n")
+
+    assert "def _compare_verdict(" in pages
+    assert "{_compare_verdict(found, metrics)}" in pages
+    assert "ties += 1" in pages and "另有 <b>" in pages
+    # Every clause carries its denominator, and the caveat travels with the answer.
+    assert "不等于「谁更强」" in pages
+    assert "领先 " in pages
 
 
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
