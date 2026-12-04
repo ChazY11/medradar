@@ -130,7 +130,10 @@ def audit(db: str = DB, radar: str = RADAR, doc: Path = DOC) -> dict[str, object
     # document was being written**, because the patent fetcher runs all day. Exact equality on a counter that only grows demands that the corpus
     # stand still, which is not what this gate is for - it is for "the document did not invent a number". So the growth-type counters are compared
     # within 5% and must never exceed the database (a document may lag, never overstate); everything else stays exact.
-    growth = {"applicants": "申请人记录", "assignees": "受让人", "matched": "检索命中"}
+    # Round 56: `nightly_rows` belongs here for the same reason as the patent counters - the ledger only grows, and it grows **during the night**,
+    # which is exactly when the audit gets re-run. Measured at 04:45: the report said 379 rows, the file had 387, and nothing was wrong except that
+    # the night was running.
+    growth = {"applicants": "申请人记录", "assignees": "受让人", "matched": "检索命中", "nightly_rows": "nightly.jsonl"}
     for label, pattern, value in checks:
         claimed = stated(pattern)
         if claimed is None:
