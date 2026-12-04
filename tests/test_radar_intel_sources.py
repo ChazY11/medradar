@@ -16907,6 +16907,20 @@ def test_the_number_census_treats_the_deployed_commit_as_an_identifier():
     assert "当前部署的提交号" in census
 
 
+def test_a_baseline_is_taken_only_when_the_whole_population_is_visible():
+    """Programme round 40. A baseline written during a deploy window recorded 382 numbers; with every page healthy the same tool counted 401 and
+    called the difference new. The rule lives next to the flag that writes it."""
+    from pathlib import Path as _P
+
+    root = _P(__file__).resolve().parents[1]
+    tool = (root / "tools" / "number_census_check.py").read_text(encoding="utf-8")
+    assert "take the baseline only when" in tool.lower() or "只在" in tool
+    assert "382" in tool and "21 new ones" in tool
+    assert "twice" in tool
+    learnings = (root / "LEARNINGS.md").read_text(encoding="utf-8")
+    assert "A baseline is a measurement" in learnings
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 

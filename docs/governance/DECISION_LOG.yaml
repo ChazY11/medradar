@@ -46,4 +46,11 @@ decisions:
     source: "PRODUCT-002 trusted-intelligence governance hardening task"
     scope: "tools/governance/check_licence.py + docs/governance/DATA_LICENSES.yaml: restrict policy.derived_binary_allowlist to allowed_source_ids [openfda_device], allowed_paths [medradar/product/snapshot/*.gz], allowed_content_kinds [gzip] and max_bytes 33554432; enforce enabled, content kind plus a .gz extension, source id, fnmatch path, byte cap, GREEN status, may_redistribute and a SHA-256 equal to the committed file bytes"
     notes: "Narrows GOV-0004 after review: openfda_device only, medradar/product/snapshot/*.gz only, gzip only, 32 MiB cap, SHA-256 bound. This is not a licence expansion and not a new data source; it removes the general 'any GREEN hash-declared binary' route. ELF/zip/sqlite/parquet/hdf5 remain forbidden even with a declared hash, and missing/empty scope keys fail closed."
+  - id: GOV-0006
+    date: "2026-12-04"
+    title: "Kernel gate: a rule must cite the failure it prevented"
+    approved_by: ChazY11
+    source: "Owner request in the working session of 2026-12-04 — option B of the workflow-kernel review (wire the meta gate into CI)"
+    scope: ".github/workflows/governance.yml: add the `kernel` job, which runs the vendored tools/kernel/wkf.py read-only; tools/kernel/** itself is not a protected path and is recorded in tools/kernel/VENDORED.md"
+    notes: "Additive, not a replacement: state, views, frozen, licence, links and rule-audit keep their present scope. The new job fails only on four conditions none of them checks — a CONSTITUTION rule that cites no existing failure, a resolved ledger entry that lost its before -> after, a --require floor that was lowered, and two current-state files disagreeing on the same metric. A stale PROJECT_STATE is a WARNING here by design, matching check_state's RC-0003 reasoning that a merge must not fail because a description lags. The job is read-only: it never records a ratchet floor into the repository it judges."
 
