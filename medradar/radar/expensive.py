@@ -1,0 +1,102 @@
+"""A per-client budget for the queries that scan.
+
+Round 23 of the programme, from a measurement rather than a theory. On 2026-12-04 the site was serving two scrapers **42% of all requests**; the
+service process sat at **59-60% CPU on an idle site**, and every latency probe came back `busy`. The cause was not the code's shape: a query like
+`/device?query=DCTclock` runs `version_or_model LIKE '%DCTclock%'`, which SQLite answers with **SCAN udi_device USING COVERING INDEX
+idx_udi_model_nocase** - a full pass over 5,258,159 entries, **1.3-1.8 s of CPU per request**. The page cache cannot help because a scraper
+walks a list of model names, so almost every request is a new key.
+
+Two things follow, and this module is the second:
+
+* the honest per-request cost of a substring search is ~1.5 s; a reader who types one query never notices;
+* a client that sends hundreds of them is not reading, and the cost lands on everyone else.
+
+So: a token bucket per client, applied only to the endpoints that scan. A reader with a burst of ten and a refill of one every six seconds will
+never see it. A scraper gets a truthful `429` with `Retry-After`, which is a better answer than a page that takes four seconds for everyone.
+
+Deliberately **not** a global rate limit: the site's own health checks, the warm-up, and a person clicking through ten pages in a row must be
+untouched.
+"""
+
+from __future__ import annotations
+
+import threading
+import time
+from dataclasses import dataclass, field
+
+#: How many expensive queries one client may make back to back.
+CAPACITY = 12.0
+#: How fast the bucket refills, in queries per second.
+#:
+#: Measured cost of one such query: **1.3-1.8 s of CPU** (`SCAN udi_device USING COVERING INDEX idx_udi_model_nocase` over 5,258,159 rows).
+#: Burst 12 covers a person refining a search; one every 20 s caps a client that keeps going at **3 scans/min ~= 5 s CPU/min**, roughly a
+#: quarter of one core. Tighter than this starts refusing a reader who is genuinely working, and the real fix is not a throttle - it is an
+#: index that does not scan (see BACKLOG「型号子串检索用 trigram 索引」).
+REFILL_PER_SECOND = 1.0 / 20.0
+#: Forget a client after this long without an expensive query, so the table cannot grow without bound.
+FORGET_AFTER = 600.0
+
+
+@dataclass
+class _Bucket:
+    tokens: float
+    updated: float
+
+
+@dataclass
+class Budget:
+    """Per-client token buckets, keyed by whatever the caller considers a client."""
+
+    capacity: float = CAPACITY
+    refill: float = REFILL_PER_SECOND
+    _buckets: dict[str, _Bucket] = field(default_factory=dict)
+    _lock: threading.Lock = field(default_factory=threading.Lock)
+    _blocked: int = 0
+    _allowed: int = 0
+
+    def take(self, client: str) -> tuple[bool, float]:
+        """Consume one token. Returns `(allowed, retry_after_seconds)`."""
+        now = time.monotonic()
+        with self._lock:
+            bucket = self._buckets.get(client)
+            if bucket is None:
+                bucket = _Bucket(tokens=self.capacity, updated=now)
+                self._buckets[client] = bucket
+            else:
+                bucket.tokens = min(self.capacity, bucket.tokens + (now - bucket.updated) * self.refill)
+                bucket.updated = now
+            if len(self._buckets) > 4096:
+                self._forget(now)
+            if bucket.tokens >= 1.0:
+                bucket.tokens -= 1.0
+                self._allowed += 1
+                return True, 0.0
+            self._blocked += 1
+            # A bucket with no refill has no computable wait; say "come back later" rather than divide by zero. A real deployment always
+            # refills, and a test that switches refill off must still get a truthful answer instead of an exception.
+            wait = (1.0 - bucket.tokens) / self.refill if self.refill > 0 else 60.0
+            return False, max(1.0, wait)
+
+    def _forget(self, now: float) -> None:
+        stale = [key for key, bucket in self._buckets.items() if now - bucket.updated > FORGET_AFTER]
+        for key in stale:
+            self._buckets.pop(key, None)
+
+    def stats(self) -> dict[str, float]:
+        with self._lock:
+            return {"allowed": float(self._allowed), "blocked": float(self._blocked),
+                    "clients": float(len(self._buckets))}
+
+
+#: The process-wide budget. One instance, because the cost it protects is the process's CPU.
+SEARCH_BUDGET = Budget()
+
+
+def client_key(host: str | None, forwarded: str | None) -> str:
+    """Who is asking.
+
+    Behind Caddy every request arrives from 127.0.0.1, so the forwarded header is the only thing that distinguishes clients; without it the
+    whole internet shares one bucket, which would be worse than no limit at all.
+    """
+    first = str(forwarded or "").split(",")[0].strip()
+    return first or str(host or "unknown")
