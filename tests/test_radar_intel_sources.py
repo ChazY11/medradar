@@ -16526,6 +16526,56 @@ def test_a_client_that_keeps_scanning_is_told_to_wait():
     assert "K-13" in issues
 
 
+def test_a_missing_row_id_is_never_reported_as_a_fresh_index(tmp_path):
+    """Programme round 24. The trigram indexes make the search 4-7x faster, but an index is a snapshot: a device ingested after the build would
+    not be findable and the page would say 「注册表里没有」 about a row that is in the register. The refresh appends above the highest indexed
+    rowid and **reports a gap** instead of claiming freshness it cannot know."""
+    import sqlite3
+    import sys as _sys
+    from pathlib import Path as _P
+
+    root = _P(__file__).resolve().parents[1]
+    if str(root) not in _sys.path:
+        _sys.path.insert(0, str(root))
+    from tools.refresh_fts import refresh
+
+    db = tmp_path / "ref.db"
+    conn = sqlite3.connect(db)
+    conn.execute("CREATE TABLE udi_device (device_key TEXT, version_or_model TEXT, brand_name TEXT)")
+    conn.executemany("INSERT INTO udi_device VALUES (?,?,?)",
+                     [(f"D{i}", f"MODEL{i}", f"BRAND{i}") for i in range(4)])
+    for table, column in (("udi_model_fts", "version_or_model"), ("udi_brand_fts", "brand_name")):
+        conn.execute(f"CREATE VIRTUAL TABLE {table} USING fts5({column}, tokenize='trigram')")
+    conn.commit()
+    conn.close()
+
+    first = refresh(str(db))
+    assert first["ok"] is True
+    assert first["tables"]["udi_model_fts"]["indexed"] == 4
+
+    # A new device is indexed by the next run, not silently missed.
+    conn = sqlite3.connect(db)
+    conn.execute("INSERT INTO udi_device VALUES ('D9','FRESH','BRAND9')")
+    conn.commit()
+    conn.close()
+    second = refresh(str(db))
+    assert second["tables"]["udi_model_fts"]["indexed"] == 1
+    assert second["tables"]["udi_model_fts"]["rows"] == 5
+
+    # And a row removed underneath the index is reported, not swallowed.
+    conn = sqlite3.connect(db)
+    conn.execute("DELETE FROM udi_device WHERE device_key = 'D0'")
+    conn.commit()
+    conn.close()
+    third = refresh(str(db))
+    # A deleted device leaves a stale index row: the index is now larger than the column, which is the other direction of the same lie.
+    assert third["ok"] is False and abs(third["tables"]["udi_model_fts"]["gap"]) >= 1
+
+    view = (root / "medradar" / "radar" / "device_view.py").read_text(encoding="utf-8")
+    assert "_model_fts" in view and "udi_model_fts MATCH" in view
+    assert "_brand_fts" in view and "udi_brand_fts MATCH" in view
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 

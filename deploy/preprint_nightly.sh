@@ -306,6 +306,14 @@ echo "[$(date -Is)] query audit"
 FINDINGS=$("$PY" -c 'import json,sys;print(len(json.load(open(sys.argv[1])).get("findings",[])))' "$WORK/step_query.json" 2>/dev/null || echo "?")
 mark "query audit" ok "findings $FINDINGS"
 
+# Round 24: the trigram indexes behind the device search are a snapshot. A device ingested tonight would not be findable tomorrow, and the page
+# would say 「注册表里没有」 about a row that IS in the register - the false statement this product exists to avoid. Appending from the highest
+# indexed rowid takes a second; the tool reports a gap rather than claiming freshness it cannot know.
+echo "$(date -Is) search index"
+"$PY" "$REL/tools/refresh_fts.py" --db "${MEDRADAR_REFERENCE_DB:-/srv/medradar/reference_slim.db}" --json > "$WORK/step_fts.json" 2>&1
+ST=$?
+markn "search index" "$(st "$ST")" "$(grab '"indexed": [0-9]+' "$WORK/step_fts.json" || tail -1 "$WORK/step_fts.json")" \
+  "st=$ST"
 echo "$(date -Is) failure sweep"
 "$PY" /srv/medradar/ops/sweep_failures.py \
   --db "${MEDRADAR_REFERENCE_DB:-/srv/medradar/reference_slim.db}" \

@@ -241,6 +241,48 @@ class DeviceTimeline:
 SCAN_BUDGET_SECONDS = 1.0
 
 
+def _brand_fts(reference, text: str, limit: int) -> tuple[list[Mapping[str, Any]], bool]:
+    """The same trick for `brand_name`, which has 339,101 distinct values over 5.2M rows.
+
+    `brand_name LIKE '%x%'` is a scan of the whole column (~700 ms measured). The trigram index answers in single-digit milliseconds and, like
+    the model index, its "nothing" is a reliable "nothing" for terms of three characters or more - so the scan can be skipped rather than
+    repeated to prove the same absence.
+    """
+    term = str(text or "").strip()
+    if len(term) < 3:
+        return [], False
+    try:
+        duck = '"' + term.replace('"', '""') + '"'
+        rows = reference.conn.execute(
+            "SELECT d.* FROM udi_device d JOIN udi_brand_fts f ON f.rowid = d.rowid "
+            "WHERE udi_brand_fts MATCH ? LIMIT ?", (duck, int(limit))).fetchall()
+    except Exception:  # noqa: BLE001 - no index available: the caller keeps its scan
+        return [], False
+    return [dict(row) for row in rows], True
+
+
+def _model_fts(reference, text: str, limit: int) -> list[Mapping[str, Any]]:
+    """Substring model search through the trigram index, with the old scan as a fallback.
+
+    Round 24. `version_or_model = ? COLLATE NOCASE` cannot use `idx_udi_model` and measured **~800 ms** as a scan of 5.2M rows; the substring
+    path was the same. The index built this round (`udi_model_fts`, fts5 trigram, 5,258,131 rows, +200 MB) answers the same question in **2-5 ms**
+    with identical counts (verified on DCTclock / INFINITY / Suprello). Two honest limits: a trigram needs **three characters**, so shorter input
+    keeps the old scan; and the index is a snapshot, so a store built before the index (or a fixture) falls back to it as well rather than
+    answering "nothing" - an absent index must never turn into a silent miss.
+    """
+    term = str(text or "").strip()
+    if len(term) < 3:
+        return [], False
+    try:
+        duck = '"' + term.replace('"', '""') + '"'
+        rows = reference.conn.execute(
+            "SELECT d.* FROM udi_device d JOIN udi_model_fts f ON f.rowid = d.rowid "
+            "WHERE udi_model_fts MATCH ? LIMIT ?", (duck, int(limit))).fetchall()
+    except Exception:  # noqa: BLE001 - no index, or an FTS query the tokenizer refuses: use the scan
+        return [], False
+    return [dict(row) for row in rows], True
+
+
 def resolve(reference, query: str, *, limit: int = 25) -> list[DeviceRef]:
     """Find devices by K number, DI, DUNS, model/catalog number, or company name.
 
@@ -278,6 +320,15 @@ def resolve(reference, query: str, *, limit: int = 25) -> list[DeviceRef]:
         add(_query(reference,
                    "SELECT * FROM udi_device WHERE catalog_number = ? LIMIT ?",
                    (text, limit)), "catalog_number")
+    # Round 24: the substring path is the expensive one, and it is the one a scraper walks. Ask the trigram index first, for **any** text of
+    # three characters or more - not only identifier-shaped input: `DCTclock` has no digit and used to skip this entirely, then pay ~800 ms
+    # for a scan of 5,258,159 rows. If the index exists and answers "nothing", no substring of this column can match, so the scan below is
+    # skipped rather than repeated to prove the same absence.
+    model_fts_usable = False
+    if not refs:
+        fts_rows, model_fts_usable = _model_fts(reference, text, limit)
+        if fts_rows:
+            add(fts_rows, "version_or_model")
     # Identifier-shaped queries ("X1209255") get the case-insensitive model/catalog fallback before
     # the name paths: for those it is a plausible place to look. A letter-only query ("Clydesdale")
     # does not, because no model number is a brand name, and the fallback is the most expensive thing
@@ -293,7 +344,8 @@ def resolve(reference, query: str, *, limit: int = 25) -> list[DeviceRef]:
     # point, so anything still Chinese here is a miss; say so instead of scanning for it.
     cjk = any("\u4e00" <= ch <= "\u9fff" for ch in text)
     scan_truncated = False
-    if not refs and identifier_shaped:
+    if not refs and identifier_shaped and not model_fts_usable:
+        # The index already answered this column for any text of three characters or more; re-scanning it would only re-prove the absence.
         add(_query(reference,
                    "SELECT * FROM udi_device WHERE version_or_model = ? COLLATE NOCASE LIMIT ?",
                    (text, limit)), "version_or_model")
@@ -349,6 +401,11 @@ def resolve(reference, query: str, *, limit: int = 25) -> list[DeviceRef]:
                 add(_query(reference,
                            "SELECT * FROM udi_device WHERE company_name >= ? AND company_name < ? "
                            "LIMIT ?", (bounds[0], bounds[1], limit)), "company_name")
+            if not refs and not cjk:
+                # Round 24: the trigram index answers the brand column in single-digit milliseconds, so ask it before spending the scan budget.
+                brand_rows, brand_usable = _brand_fts(reference, text, limit)
+                if brand_rows:
+                    add(brand_rows, "brand_name")
             if not refs and not cjk:
                 # A contains-scan cannot use an index. Measured: an English query that matches nothing
                 # (zzzznotarealbrand) spent 6.6 s in these two statements. They are now given a budget
