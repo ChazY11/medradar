@@ -73,6 +73,25 @@ CACHE_NAME = "bodyless.json"
 CACHE_TTL_SECONDS = 86400.0
 
 
+def _abstracts_moved(root, scanned_at: float) -> bool:
+    """Did the nightly add abstracts since this scan? If so the scan is stale, whatever the TTL says.
+
+    Round 57, measured: `CACHE_TTL_SECONDS` is **86400** (a day), so a scan taken before the night kept the page reporting
+    `downgraded 227 · unseen 6` while `paper_abstracts.json` already held 233/0 - the night's work was invisible to readers until someone
+    restarted the service (a restart forced the rescan, which is how this was found). A day-old number on a page whose whole point is "what we still
+    cannot read" is not a cache, it is a wrong answer.
+
+    The fix costs one rescan of about six seconds per night and nothing in between: if the abstracts file is newer than the scan, scan again.
+    """
+    from pathlib import Path as _Path
+
+    try:
+        abstracts = _Path(root) / "paper_abstracts.json"
+        return abstracts.is_file() and abstracts.stat().st_mtime > scanned_at
+    except OSError:
+        return False
+
+
 def payload(*, radar_dir: str | Path | None = None, papers_dir: str | Path | None = None,
             use_cache: bool = True) -> dict[str, Any]:
     """The full bodyless scan, cached in one file and shared by every caller.
@@ -91,7 +110,8 @@ def payload(*, radar_dir: str | Path | None = None, papers_dir: str | Path | Non
     if use_cache and cache.is_file():
         try:
             cached = _json.loads(cache.read_text(encoding="utf-8"))
-            if (_time.time() - float(cached.get("scanned_at") or 0)) < CACHE_TTL_SECONDS:
+            scanned_at = float(cached.get("scanned_at") or 0)
+            if (_time.time() - scanned_at) < CACHE_TTL_SECONDS and not _abstracts_moved(root, scanned_at):
                 return cached
         except Exception:  # noqa: BLE001 - a broken cache means scanning again, never a failed page
             pass

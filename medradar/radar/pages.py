@@ -9285,9 +9285,15 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
     def preprints_page(limit: int = Query(50, ge=1, le=200)) -> Any:
         """The bodyless records, listed. One page, one question: what do we know and cannot read?"""
 
-        def render() -> str:
-            from .preprint_meta import payload as bodyless_payload, slice_rows
+        from .preprint_meta import payload as bodyless_payload, slice_rows
 
+        # Round 57, measured: the rendered HTML was cached for 300 s under a key that ignored the data, so after a nightly run the page kept
+        # serving the previous scan — `351 条` while the file already held `357`, and `preprints_audit` duly reported a mismatch that was really a
+        # stale render. The scan has a generation (`scanned_at`); putting it in the key means new data renders immediately and an unchanged scan
+        # still costs nothing.
+        generation = int((bodyless_payload() or {}).get("scanned_at") or 0)
+
+        def render() -> str:
             # One scan, cached in one file, shared with /download?kind=preprints: scanning 11,399 sidecars takes
             # 5.98 s (measured 2026-11-29), and the export used to pay it on every request while the page paid
             # it once. See preprint_meta.payload - the cache stores the unlimited scan and the page slices it.
@@ -9295,7 +9301,7 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
             payload = slice_rows(full, limit)
             return _bodyless_page(payload, all_rows=full.get("rows") or [])
 
-        return HTMLResponse(cached(f"preprints:{limit}", PAGE_TTL, render))
+        return HTMLResponse(cached(f"preprints:{limit}:{generation}", PAGE_TTL, render))
 
     def _snapshot() -> Mapping[str, Any]:
         path = Path(str(getattr(service.paths, "root", ""))) / "map_page.json"

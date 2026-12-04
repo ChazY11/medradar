@@ -51,6 +51,14 @@ def audit(directory: str | Path | None = None, *, nights: int = 3) -> dict[str, 
     if not deltas:
         return {"verdict": "unknown", "reason": "这一次运行没有记下任何计数（步骤还是只打勾），无法判断",
                 "stalled": [], "refused": [], "unmeasured": [], "streaks": []}
+    # Round 57: two steps are flat **by definition**, and calling them stalled sends an operator hunting a dead pipeline that is working:
+    # `failure sweep` records `swept 0 · pending 0` when every product code already has an outcome (nothing left to sweep), and `maude scope`
+    # writes a static company catalog that only moves when the source catalog changes. Measured tonight: both were flagged after three quiet nights,
+    # in the same run that completed 38 steps and wrote 5,971 records.
+    structural = {
+        "failure sweep": "pending 0 表示没有待扫的——平就是对的",
+        "maude scope": "公司目录是静态表，只有源目录变化才会动",
+    }
     stalled = []
     refused_rows: list[dict[str, Any]] = []
     streaks = []
@@ -64,6 +72,8 @@ def audit(directory: str | Path | None = None, *, nights: int = 3) -> dict[str, 
             # for five nights - Europe PMC rate-limiting, which the night itself recorded. Calling that a stall would send the operator to
             # look for a dead pipeline when the answer is already in the ledger.
             refused = int(counts.get("restricted") or 0) + int(counts.get("blocked") or 0)
+            if step in structural:
+                continue
             if refused > 0:
                 refused_rows.append({"step": step, "streak": streak, "counts": counts, "refused": refused})
                 continue
