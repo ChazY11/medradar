@@ -17300,6 +17300,11 @@ def test_the_deployment_can_prove_its_tests_belong_to_its_code():
     digest = tests_digest(root)
     assert len(digest) == 64 and digest == tests_digest(root), "摘要必须稳定"
     assert tests_digest(root / "medradar") == "", "没有 tests/ 的目录必须返回空，而不是一个看似有效的值"
+    # Round 54: bytecode must not be in the receipt. Including `__pycache__/*.pyc` made the digest disagree with the deployment on every deploy
+    # (211 stale .pyc files travelled with the archive and the box regenerated its own), which read as "stale tests" and was not.
+    assert "__pycache__" in (root / "tools" / "tests_digest.py").read_text(encoding="utf-8")
+    deploy_src = (root / "tools" / "deploy.py").read_text(encoding="utf-8")
+    assert "_skip_bytecode" in deploy_src
 
     deploy = (root / "tools" / "deploy.py").read_text(encoding="utf-8")
     assert "DEPLOY_TESTS_SHA" in deploy and "tests_digest" in deploy

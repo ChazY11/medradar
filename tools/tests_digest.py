@@ -29,6 +29,11 @@ def tests_digest(root: str | Path) -> str:
     for path in sorted(tests.rglob("*")):
         if not path.is_file():
             continue
+        # Round 54, after a digest that would not match no matter how often I deployed: the walk included `__pycache__/*.pyc`, which are build
+        # artifacts. My working tree had 211 of them, the deployment regenerated its own, and the digests could never agree. A receipt must cover
+        # what a person wrote, not what an interpreter produced.
+        if "__pycache__" in path.parts or path.suffix in {".pyc", ".pyo"}:
+            continue
         relative = path.relative_to(base).as_posix()
         lines.append(f"{relative}\0{hashlib.sha256(path.read_bytes()).hexdigest()}\n")
     if not lines:
