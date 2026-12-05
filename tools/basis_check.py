@@ -40,9 +40,16 @@ GROUPS: dict[str, tuple[str, ...]] = {
 }
 
 
+#: Round 94, measured: without this header the checker is throttled by the site's own expensive-query guard - three exports in a row returned
+#: `200`, then `429`, then `429`, and an `unknown` result silently **shortened** the run from 90 checks to 86. `tools/selfcheck.py` sends the same
+#: header for the same reason; the checker is a first-party client, not a stranger.
+SELFCHECK_HEADERS = {"X-Medradar-Selfcheck": "1", "User-Agent": "medradar-basis-check"}
+
+
 def _fetch(base: str, path: str, timeout: float = 90.0) -> str | None:
+    request = urllib.request.Request(base.rstrip("/") + path, headers=SELFCHECK_HEADERS)
     try:
-        with urllib.request.urlopen(base.rstrip("/") + path, timeout=timeout) as response:
+        with urllib.request.urlopen(request, timeout=timeout) as response:
             return response.read().decode("utf-8", "replace")
     except (urllib.error.URLError, OSError, TimeoutError):
         return None
@@ -468,11 +475,11 @@ def audit(base: str, db: str, *, pages: dict[str, str] | None = None) -> dict:
     code_text = fetch_plain("/code?code=FPA")
     if code_text is not None:
         try:
-            devices = int(conn.execute(
-                "SELECT COUNT(*) FROM udi_device WHERE UPPER(product_codes) LIKE ?", ("%FPA%",)).fetchone()[0] or 0)
-            companies = int(conn.execute(
-                "SELECT COUNT(DISTINCT company_name) FROM udi_device WHERE UPPER(product_codes) LIKE ?",
-                ("%FPA%",)).fetchone()[0] or 0)
+            # Round 94, measured: the two scans below cost **5.38 s + 4.72 s** of a 14.5 s check because each walked the same 5.26M rows twice.
+            # One statement returns both numbers from a single pass.
+            devices, companies = (lambda row: (int(row[0] or 0), int(row[1] or 0)))(conn.execute(
+                "SELECT COUNT(*), COUNT(DISTINCT company_name) FROM udi_device"
+                " WHERE UPPER(product_codes) LIKE ?", ("%FPA%",)).fetchone())
             failures = int(conn.execute(
                 "SELECT COUNT(*) FROM maude_failure_index WHERE UPPER(product_code) = ?", ("FPA",)).fetchone()[0] or 0)
         except sqlite3.Error:
@@ -546,7 +553,10 @@ def audit(base: str, db: str, *, pages: dict[str, str] | None = None) -> dict:
 
     bad = [c for c in checks if not c["ok"]]
     return {"verdict": "fail" if bad else "pass", "checks": checks, "bad": bad,
-            "summary": f"{len(checks)} 项比对，{len(checks) - len(bad)} 项一致"
+            # Round 94: the old line said only 「86 项一致」, which reads as success even when throttling had dropped four groups' worth of checks - the
+        # count itself was varying 80-86 between identical runs. The group count is printed so a shrunken run is visible without diffing runs.
+        "summary": (f"{len(checks)} 项比对（{len({str(item.get('group')) for item in checks})} 组），"
+                    f"{len(checks) - len(bad)} 项一致")
                        + (f" · {len(bad)} 项页面与库不符" if bad else "")}
 
 
