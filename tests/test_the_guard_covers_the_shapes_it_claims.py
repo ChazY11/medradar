@@ -88,10 +88,15 @@ def test_the_document_carries_the_deployed_totals():
     assert "linked=1" in text
 
 
-def test_the_document_says_the_gap_is_deployment_not_code():
+def test_the_document_separates_deployment_from_code():
+    """Round 313 wrote 「部署差，不是代码差」. Round 314 measured `/trials` and found a code gap on both sides,
+    so the document no longer makes the blanket claim - it breaks the 57 down by page kind. The assertion moved
+    with the finding rather than holding the earlier wording in place.
+    """
     text = DOC.read_text(encoding="utf-8")
     assert "部署差" in text
-    assert "不是代码差" in text
+    assert "代码差，第 314 轮修了" in text
+    assert "只对后四行成立" in text
 
 
 def test_the_document_gives_the_branch_side_too():

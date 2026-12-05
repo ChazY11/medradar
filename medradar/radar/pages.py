@@ -1913,7 +1913,7 @@ def trials_page(limit: int = 50, direction: str = "", query: str = "", scope: st
         f'<td class="nw small">{esc(phase_label(phase))}</td>'
         f'<td class="num small">{esc(str(enrollment or ""))}</td>'
         f'<td class="small muted">{esc(str(countries or "")[:26])}</td>'
-        f'<td class="small muted">{esc(str(nct or ""))}</td></tr>'
+        f'<td class="small muted">{_first_party_link("trial", nct)}</td></tr>'
         for sponsor, title, start, status, phase, enrollment, countries, nct, _iv in active_rows)
     table = ('<div class="card"><h4>最近开招/进行中的试验（前 ' + n(len(active_rows)) + ' 条）</h4>'
              '<table><thead><tr><th>起始</th><th>申办方 / 标题</th><th>分期</th><th>入组</th>'
