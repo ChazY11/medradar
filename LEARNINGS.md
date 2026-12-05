@@ -1,3 +1,36 @@
+## 2026-12-05 — 31 条教训，只有 1 条点名了守它的测试
+
+第 323 轮，按「项目自己的文档也算被测对象」量的。
+
+同一个问题问了两次，第一次的答案是错的：
+
+**第一次（关键词扫）**：31 个条目，11 个正文里没出现 `test_` / `pytest` / `tools/` / `check` 之类的词——
+所以「11 条没有执行机制」。
+
+**第二次（把 11 条对到测试文件名）**：大部分其实有。
+
+```
+「The page capped at 10 and the export did not」  -> test_compare_export_does_not_lie.py
+「Three instruments, three lies…」                -> test_deploy_stamp_measures_code_not_directory.py
+                                                   test_ir_urls_were_probed_not_built.py
+「I overwrote four production rows…」             -> test_radar_backup.py
+「从 release 搬代码…」                             -> test_release.py
+```
+
+**所以「11 条没机制」是关于文本的计数，不是关于仓库的计数。** 那是 306、313、314、315、317 每一次都要做的
+同一个区分：这个数在数谁。
+
+**真正的缺口是另一件事：31 条里只有 1 条点名了守它的是哪个测试**（`test_deploy_reachability.py`）。
+测试大多存在，而条目没说哪一个守着它——**于是下一个人既不能确认它还被守着，也不能发现它已经没人守了。**
+
+**这一轮能钉死的不变量**：文档里点名的每一个 `tests/test_*.py` 和 `tools/*.py` 都必须存在。
+一条引用了已被删掉的测试的教训，比一条不引用测试的教训更糟——**因为它读起来像是有人守着。**
+
+`tests/test_learnings_names_only_real_files.py` 守这条。
+
+**还没做的**：给每个条目补一行「守它的是 X」。那需要逐条确认测试真的在测那件事，而不是名字像——
+31 条我这一轮没做完，也不打算靠猜补完。
+
 ## 2026-12-05 — 从 release 搬代码，会把 release 之后分支上的一切都漏掉
 
 第 282 轮。上一轮我写下一条规则：搬函数之前先读那个文件的模块说明和每一条 `Round N` 注释。这一轮它
