@@ -1,4 +1,4 @@
-"""A skipped step must not hide a red one.
+"""A skipped step must not hide a red one, and a display window must not bound a verdict.
 
 Round 91, measured on the box 2026-12-05. The 12-04 nightly ledger held two rows that were not `ok`:
 
@@ -11,15 +11,19 @@ exclusions were written as:
 
     reason = "... 步全部 ok"
     if selfcheck_failed:  reason += "（其中 selfcheck 一步当时是红的…）"
-    if skipped:           reason =  "... 步里 N 步是有理由的跳过…"      # <- overwrites
+    if skipped:           reason =  "... 步里 N 步是有理由的跳过…"      <- overwrites
 
-so a night that had *both* reported only the harmless one. The verdict on the real ledger read:
+so a night that had *both* reported only the harmless one:
 
     跑完了，20 步里 1 步是有理由的跳过（failure sweep），其余 ok
 
-- naming the skip, and silently dropping "selfcheck was red, and here is why it is not counted". The
-number of failures was right; the reasons a reader gets were wrong, which is the harder kind of error to
-notice because the verdict stays green either way.
+The count was right; the explanation was gone, and the verdict stayed green either way - which is the
+harder kind of error to notice.
+
+Round 92 found the second half: `nightly.read()` defaults to `limit_steps=20` because the page shows a
+window, and it reports `total_steps`/`truncated` so the window is not mistaken for the whole. The verdict
+used that window too. On the 12-04 run that happened to be enough, because both not-ok rows fell inside
+it; a failure at step 3 followed by thirty healthy steps would have been called clean.
 """
 
 from __future__ import annotations
@@ -60,7 +64,6 @@ def test_a_skip_and_a_red_selfcheck_both_appear_in_the_reason(tmp_path):
     assert result["verdict"] == "ok", result
     assert result["failed"] == []
     assert result["skipped"] == ["failure sweep"]
-    # the harmless one and the interesting one are both named
     assert "failure sweep" in result["reason"]
     assert "selfcheck" in result["reason"], result["reason"]
     assert result["selfcheck_failed"] == ["selfcheck"]
@@ -88,3 +91,15 @@ def test_a_clean_night_says_so_without_extra_clauses(tmp_path):
     assert result["verdict"] == "ok", result
     assert "selfcheck" not in result["reason"]
     assert result.get("selfcheck_failed", []) == []
+
+
+def test_a_failure_outside_the_page_window_still_fails_the_verdict(tmp_path):
+    """The verdict must read every step, not the window the page displays."""
+    steps = [{"step": "counts", "ok": False, "status": "fail"}]
+    steps += [{"step": "step%02d" % index, "ok": True, "status": "ok"} for index in range(30)]
+    _write_ledger(tmp_path, steps)
+
+    result = night_verdict.verdict(tmp_path)
+    assert result["failed"] == ["counts"], result
+    assert result["verdict"] == "failed"
+    assert result["steps"] == 32, "the verdict saw only a window: %r" % (result["steps"],)

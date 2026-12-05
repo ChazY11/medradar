@@ -34,7 +34,12 @@ DEFAULT_DIR = Path("/srv/medradar/data/radar")
 def verdict(directory: str | Path | None = None, *, allow_dry: bool = False) -> dict[str, Any]:
     from medradar.radar.nightly import read
 
-    data = read(directory or DEFAULT_DIR)
+    # Round 92: `read()` defaults to `limit_steps=20` for the page, which shows a window and reports
+    # `total_steps`/`truncated` so the window is not mistaken for the whole. A verdict is not a window:
+    # measured 2026-12-05, the 12-04 run held 38 rows and this function reasoned about the last 20.
+    # That happened to be enough because both not-ok rows fell inside it - the same code on a night
+    # whose failure sat at step 5 would have called it clean. Ask for every step.
+    data = read(directory or DEFAULT_DIR, limit_steps=100_000)
     if not data.get("available"):
         return {"verdict": "unknown", "reason": "没有夜间账本，无法判断", "failed": [], "steps": 0,
                 "run": None, "finished": False}
