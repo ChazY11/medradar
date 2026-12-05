@@ -9437,6 +9437,13 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
                                   active="company")
                 try:
                     data = _groups.summary(store, _groups.by_key(q))
+                except Exception as error:  # noqa: BLE001 - a hub must not 500: say what failed and with which store
+                    quiet.note("render@group", error)
+                    return layout(title="集团页读不出来 · MedRadar", active="company",
+                                  body=(f'<h1>集团页读不出来</h1>'
+                                        f'<p class="lede">读库失败：<code>{esc(type(error).__name__)}: {esc(str(error)[:120])}</code></p>'
+                                        f'<p class="small muted">库路径：<code>{esc(str(service.paths.reference))}</code></p>'
+                                        '<p class="small muted"><a href="/">← 回到查询</a></p>'))
                 finally:
                     store.close()
                 return group_page(data=data)
