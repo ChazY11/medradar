@@ -1,0 +1,193 @@
+# 合并清单 — feat/outside-and-map → feat/intel-v2
+
+**这是给执行合并那个人看的操作单，不是状态文件。** 合并前请重新取一遍数字：`git rev-list --count feat/intel-v2..HEAD --no-merges`、`git diff --name-only feat/intel-v2...HEAD | wc -l`、`KNOWN_ISSUES.md`。这份文件里的每个计数都会在下一次提交后失效，而它不会自己报错——下面那条警告就是这么来的。
+
+状态在 `PROJECT_STATE.yaml`；今天坏在哪在 `KNOWN_ISSUES.md`；为什么这样在 `DECISIONS.md`。
+
+**复核 2026-12-05（第 93 轮）。80 个本分支独有 commit，66 个文件。**
+
+> 这一行原来写「48 个 commit，49 个文件」。数字会随着每一轮往前走，而这句话不会自己更新——所以它给的从来不是「当前值」，是「写它那天的值」。下面块里的数字是同一时刻取的，但仍然会在下一次提交后失效：合并前用 `git rev-list --count feat/intel-v2..HEAD --no-merges` 和 `git diff --name-only feat/intel-v2...HEAD | wc -l` 重新取一次。
+
+```
+基线            2bea38f1
+上游            feat/intel-v2 在第 60 轮合并过一次；第 93 轮复核已落后 3 个 commit（merge-tree 无冲突）
+本分支独有      80 commit（不含 merge）
+改动文件        66
+全量测试        exit 0 —— 合并前后各跑一次，见下
+licence 门禁    PASS (20 checks, 0 failures, 1 warning)
+部署前提        用户/权限/10 条命令 全部在机器上验过
+部署顺序        代码先于数据不 500（test_deploy_order_safety.py 钉住）
+数据可重建      officials 2,709 行 / pma 57,478 行，两份 JSONL 都在 /srv/medradar/backfill/
+冲突            无
+```
+
+> **这份计划会过期，而且过期时不会报错。** 2026-12-05 复核：文件写着 34 个 commit，分支上是 80；「仍未闭环」六项里两项（K-26、K-24）已被第 74/75 轮查清，一项（告警推送）已经做到六层通、只差人来选渠道。合并前先跑 git rev-list --count feat/intel-v2..HEAD --no-merges 和 KNOWN_ISSUES.md 对照，不要按这里的行数执行。
+
+## 合并前后的两次运行（真因果，不是推测）
+
+```
+合并前 f8a89cb2   python -m pytest tests -q   → 6 FAILED
+  test_an_unknown_field_name_answers_with_a_page_not_a_server_error
+  test_a_miss_offers_the_registers_own_spellings
+  test_a_company_miss_offers_registered_company_names
+  test_one_search_box_routes_by_what_was_typed
+  test_a_search_that_lands_on_a_miss_says_how_it_got_there
+  test_a_chinese_company_name_is_translated_by_the_search_box_not_by_the_reader
+
+合并后 7d734d98   python -m pytest tests -q   → exit 0
+```
+
+这六个由上游 `5503d5f1 fix(company): 「美敦力」「强生」「波士顿科学」 now resolve` 修复。**两次运行都在手边**，与第 49 轮 K-27 那次不同——那次只有"合并后消失"，没有"合并前仍在"，所以只能说是巧合。
+
+## 80 个 commit，七组（原写 34；2026-12-05 复核）
+
+### A. 三个死源，三种结论（6）
+
+| commit | 结论 |
+|---|---|
+| `6abca3cf` `ab1b01cb` | **我们的 bug**：MAUDE 上限设在墙外 15,000 行。已修 + 双向测试 |
+| `a9cee6a2` | 第三个搁浅游标（openfda），在搁浅前抓到 |
+| `0d5d928f` | **不是 bug**：draeger 403。改的是标签（FAILED → BLOCKED） |
+| `f8c700fa` | **机制误解**：openalex 只封锁深分页，第一页免费。K-25 |
+
+**冻结**：三者被文档写成"源不可用"，只有一个是。
+
+### B. 负责人层（6）
+
+`6f048d50` 采集（tc2，零依赖）· `b62ff5a6` 入库 → `trial_official` 2,709 行 ·
+`d13b1fac` `/company` 的 `3b` · `92cef952` `bdf0d8fc` `3b9e03f3` 三版审计 ·
+`6c42dfdb` **机构名过滤**（`people.py`，165 行 / 5.1%）
+
+### C. 高风险器械 PMA（6）
+
+`1d075181` 采集 57,478 行（按年分片，绕开 25,000 上限）· `01151736` `/company` 的 `1b` ·
+`83fc3fcb` 第 13 个源 `PmaAdapter` · `e2087f56` `project.py` 投影 + CP1252 共享修复 ·
+`cb8da756` 两条写入路径文档化 · `e6022518` `radar project-pma` + 两个单元
+
+### D. 页面与图形（4）
+
+`6c8fcc09` 科技地图 SVG · `4a46de74` 首页 verdict（`verdict_sweep` 15/16 → 16/16）·
+`5ffddcef` **`/person` 专家页**（NCT 标签 + 可点 + 机构过滤）· `5734dd3b` `/person` 进 gate 白名单
+
+### E. 性能与资源（4）
+
+`c9743a21` 快照缓存 TTL 20 → 600 s · `631aa5df` 资源守卫说真话（4,950 MB vs 3,724 MB）·
+`9df67cc6` 科技地图进预热 + 每页预算 + warm timer 30min → 5min ·
+`5c8d62cc` **polkit 规则**（web 重启时拉起 warm 一直被拒，第 4 轮起没生效过）
+
+### F. 可观测（2）
+
+`f9e04745` 站外信标（`/api/outside-beacon` + `/ops` 显示）· `1c1a1cf5` 部署顺序不变量
+
+### G. 受限生成与文档（6）
+
+`c6f1b05a` **数字闸门**（`voice.py`）· `a8c33c24`+`9b748798` 首页预热（**已撤回**）·
+`99172c26` `0931b19f` LEARNINGS 4 条 · `7dfda88c` K-26
+
+## 部署顺序
+
+```bash
+# 0) 门禁
+python tools/deploy.py --check
+python tools/governance/check_licence.py          # 期望 PASS 20 checks
+
+# 1) 表（先于页面；两份回填文件都已就位且验证过可重建整表）
+python tools/import_officials.py --db /srv/medradar/reference_slim.db \
+                                 --source /srv/medradar/backfill/officials.jsonl   # 2,709 行
+python tools/import_pma.py     --db /srv/medradar/reference_slim.db \
+                               --source /srv/medradar/backfill/pma.jsonl         # 57,478 行
+
+# 2) 科技地图快照（先于 web 重启；不重生成则 /map 没有图，但不 500）
+MEDRADAR_CONFIG_DIR=<new release>/config \
+  python tools/build_map.py --out /srv/medradar/data/radar/map_page.json
+
+# 3) 单元与 polkit
+cp deploy/ops/medradar-pma-project.{service,timer} /etc/systemd/system/
+cp deploy/ops/medradar-warm.timer /etc/systemd/system/          # 30min -> 5min
+install -m 644 deploy/ops/50-medradar-warm.rules \
+        /etc/polkit-1/rules.d/50-medradar-warm.rules            # 否则重启后预热仍被拒
+systemctl daemon-reload
+systemctl restart polkit
+
+# 4) 凭据（信标端点未配 token 时拒绝，不是接受）
+install -m 640 -o root -g medradar /path/to/beacon.token /etc/medradar/beacon.token
+printf 'MEDRADAR_BEACON_TOKEN=%s\n' "$(cat /etc/medradar/beacon.token)" > /etc/medradar/beacon.env
+chmod 640 /etc/medradar/beacon.env && chown root:medradar /etc/medradar/beacon.env
+# drop-in 70-beacon.conf 用 EnvironmentFile 引入
+
+# 5) 重启
+systemctl restart medradar-radar-web
+systemctl restart medradar-radar-scheduler
+systemctl enable --now medradar-pma-project.timer
+systemctl restart medradar-warm.timer
+
+# 6) 验收
+curl -s http://127.0.0.1:8791/map | grep -c 'class="tech-map"'                                # 1
+curl -s 'http://127.0.0.1:8791/company?q=Zimmer' | grep -c '1b · 高风险批准'                    # 1
+curl -s 'http://127.0.0.1:8791/person?q=Shay%20Bess%2C%20MD' | grep -c 'class="person-graph"'   # 1
+python tools/verdict_sweep.py | tail -1                                                        # 16/16
+python tools/selfcheck.py --record                                                             # 全绿或明确 unknown
+
+# 7) 重启后预热必须真的被拉起（本轮修的就是这条）
+journalctl -u medradar-radar-web --since "-5 min" | grep -c "Failed to start medradar-warm"    # 0
+systemctl status medradar-warm --no-pager | head -3                                            # activating/active
+
+# 8) 站外信标：前提已验过（2026-12-05），部署后只需确认链路
+#    MEDRADAR_RADAR_DIR=/srv/medradar/data/radar   已在 unit 文件里，进程环境可见
+#    MEDRADAR_BEACON_TOKEN=<36 字符>               在 /etc/medradar/beacon.env，drop-in 70-beacon.conf 已装
+#    outside_probe.json                            部署前不存在（tc2 的 POST 会 404），部署后由信标写入
+curl -s http://127.0.0.1:8791/api/outside-beacon | python3 -m json.tool | head -8
+#    首次返回 state=unmeasured（还没有读数）；信标推一次后变成 answering
+#    state=stale 表示观测点停了，不等于站点挂了——这个区别是端点存在的理由
+
+# 9) 新源第一次调度
+journalctl -u medradar-radar-scheduler --since "-15 min" | grep -i openfda_pma
+sqlite3 /srv/medradar/data/radar/radar.db \
+  "SELECT source_id,last_success,consecutive_failures,access_state FROM source_state WHERE source_id='openfda_pma'"
+```
+
+## 回滚
+
+```bash
+git revert --no-edit 5c8d62cc 9df67cc6 c9743a21                         # 性能与运维
+git revert --no-edit 5734dd3b 5ffddcef 6c8fcc09 4a46de74                # 页面与图形
+git revert --no-edit e6022518 e2087f56 83fc3fcb 01151736 1d075181       # PMA
+git revert --no-edit 6c42dfdb d13b1fac b62ff5a6                         # 负责人层
+git revert --no-edit 0d5d928f 6abca3cf                                  # MAUDE / 拒绝语义
+git revert --no-edit f9e04745 c6f1b05a                                  # 信标与闸门
+```
+
+```sql
+DROP TABLE IF EXISTS trial_official;   -- 2,709，从 backfill/officials.jsonl 重建
+DROP TABLE IF EXISTS pma_approval;     -- 57,478，从 backfill/pma.jsonl 重建
+```
+
+```bash
+rm /etc/polkit-1/rules.d/50-medradar-warm.rules && systemctl restart polkit
+systemctl disable --now medradar-pma-project.timer
+rm /etc/systemd/system/medradar-pma-project.{service,timer}
+```
+
+## 既有的、不是本分支引入的
+
+**这一个已经不是问题**：全量测试 exit 0。上面那六个在合并前失败、合并后通过，修复来自上游。
+
+**仍然存在的是 K-27**（第 49 轮记录）：四个 product 测试不能单跑，全量通过靠顺序。
+
+```
+python -m pytest tests/product/test_api.py::test_events_page_size_bounds -q   → FAILED 503 == 400
+python -m pytest tests/product -q -k 'test_api or test_brief'                 → 41 passed
+```
+
+修法写在 K-27 里：一个 session fixture 在第一次请求前等 holder 就绪。那是改 product 测试，不在本分支。
+
+## 合并后仍未闭环的
+
+| 项 | 状态 |
+|---|---|
+| **告警推送渠道** | `/ops` 已显示站外读数；`ALERT` 文件仍在。渠道是决策（GitHub issue / 邮件 / 只留页面） |
+| **AI lane** | 仍 `--no-ai`。实测 ≤800 MB 模型能过守卫；闸门已就位。下哪个模型是决策 |
+| **K-26** 站外 p95 4.6 s | **已查明（第 74 轮）**：不是 CDN，也不是广域路径。`graph.db` 122.7 分钟没写，快照缓存因此一直有效，复测 20 次 median 0.017 s / p95 0.038 s / 0 次超 1 s。4.6 s 只在写入之后出现一次，和 K-24 是同一机制 |
+| **K-25** openalex 分页 | 两条路（免费 key / 日期过滤）都没实现 |
+| **`technology_map` 25 万次 JSON 解码** | 预热已让读者不付成本；重写投影要有自己的测量 |
+| **`/ops` 4–14 s（K-24）** | **机制已确认同 K-26**：一次 graph 写入让预计算表失效，下一个到达的人付重建。安静时 3.1 s，写入后 4.7 s；`warm_pages` 已把 `/ops` 放进预热集 |

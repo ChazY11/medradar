@@ -16,6 +16,7 @@ history** can resume correctly from the repository alone.
 | What is broken today | `KNOWN_ISSUES.md` |
 | What must pass before a commit | `QUALITY_GATES.md` |
 | Nightly / deploy / probe operation | `docs/radar/OPS.md` (generated) |
+| The order to merge this branch in | `docs/radar/MERGE_PLAN.md` (re-read its counts; they age) |
 
 **Do not treat a plan, a prototype or an unverified claim as shipped.** If `PROJECT_STATE.yaml` and a page disagree, the page and the database
 win, and the state file is the bug.
