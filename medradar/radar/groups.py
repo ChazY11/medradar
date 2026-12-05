@@ -38,6 +38,11 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Any
 
+#: Terms that are search words rather than company names (round 196). Duplicated by import on purpose:
+#: if `trials.GENERIC_QUERY_KEYS` ever moves, this module fails at import instead of quietly reporting a
+#: generic word's count as a company's.
+from .trials import GENERIC_QUERY_KEYS as _GENERIC_QUERY_KEYS
+
 
 @dataclass(frozen=True)
 class Group:
@@ -199,7 +204,15 @@ def _entities(store, group: Group) -> list[dict[str, Any]]:
 
 
 def _queries(store, group: Group) -> list[dict[str, Any]]:
-    """Trial coverage per **search name**, with what the register says exists and what we hold."""
+    """Trial coverage per **search name**, with what the register says exists and what we hold.
+
+    **A generic search word is not a company.** `GENERIC_QUERY_KEYS` (round 196) lists terms that are
+    not names - `COLLEGE` came from "COLLEGE PARK INDUSTRIES" and the registry reports **13,919** trials
+    for it, of which we hold **200** because the fetch caps there. None of the ten groups currently uses
+    one, and that is exactly why the flag is here: the day somebody adds `ORTHO` to a group's keys, the
+    page would otherwise print a truncated number as that company's trial count. The flag lets the page
+    say so instead.
+    """
     out: list[dict[str, Any]] = []
     for key in group.query_keys:
         try:
@@ -217,7 +230,9 @@ def _queries(store, group: Group) -> list[dict[str, Any]]:
         if not reported and not studies:
             continue
         out.append({"key": key, "reported": reported, "fetched": fetched_rows, "studies": studies,
-                    "complete": bool(reported and fetched_rows >= reported)})
+                    "complete": bool(reported and fetched_rows >= reported),
+                    # a generic word's count is not a company's count, whatever the arithmetic says
+                    "generic": key in _GENERIC_QUERY_KEYS})
     out.sort(key=lambda item: -item["studies"])
     return out
 
