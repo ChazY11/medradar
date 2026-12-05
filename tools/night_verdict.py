@@ -64,10 +64,19 @@ def verdict(directory: str | Path | None = None, *, allow_dry: bool = False) -> 
         return {"verdict": "failed", "reason": f"跑完了，但有 {len(failed)} 步不是 ok",
                 "failed": failed, "steps": len(steps), "run": run, "finished": True}
     reason = f"跑完了，{len(steps)} 步全部 ok"
-    if selfcheck_failed:
-        reason += "（其中 selfcheck 一步当时是红的——它判的是本项目自己的检查，不在这里计数，免得红自我维持）"
     if skipped:
         reason = f"跑完了，{len(steps)} 步里 {len(skipped)} 步是有理由的跳过（{'、'.join(skipped[:3])}），其余 ok"
+    # Round 91: the two clauses above were written as `reason +=` and `reason =`, so whenever a step
+    # was skipped the selfcheck note was silently overwritten. Measured 2026-12-05 on the 12-04 run:
+    # the ledger held `failure sweep: skip` and `selfcheck: warn "failed": 3`, and the verdict said
+    # "1 步是有理由的跳过，其余 ok" - naming the harmless one and dropping the one that mattered.
+    # Both are appended now, in the order a reader needs them.
+    if selfcheck_failed:
+        reason += "（其中 selfcheck 一步当时是红的——它判的是本项目自己的检查，不在这里计数，免得红自我维持）"
+    if selfcheck_failed:
+        return {"verdict": "ok", "reason": reason, "failed": [], "skipped": skipped,
+                "selfcheck_failed": selfcheck_failed,
+                "steps": len(steps), "run": run, "finished": True}
     return {"verdict": "ok", "reason": reason, "failed": [], "skipped": skipped,
             "steps": len(steps), "run": run, "finished": True}
 
