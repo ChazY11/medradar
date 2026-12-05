@@ -56,6 +56,7 @@ from .people import looks_like_organisation, split_officials  # the officials co
 from .person_svg import ROLE_LABEL, render_person_graph  # one person's trials, server-rendered
 from .voice import share as voice_share  # a derived figure, computed rather than typed
 from .voice import ratio as voice_ratio  # a multiple, computed from two counts
+from .voice import say as voice_say  # a sentence that only uses the facts it was given
 from .voice import stray_numbers  # a sentence may only use the numbers it was built from
 from . import quiet
 
@@ -3758,6 +3759,52 @@ def _domain_block(radar_dir: Any = None) -> str:
               '检查器是 <code>tools/domain_preflight.py</code>，它量的是解析与本机监听，不是「应该快了」。</p>')
 
 
+def _outside_verdict(state: Mapping[str, Any], age_minutes: float | None) -> str:
+    """One sentence saying whether the site is answering, from the only place that can see it.
+
+    The block below shows the readings; this says what they mean. Three states, and they are not
+    degrees of the same thing:
+
+    * **answering** - every route returned 2xx/3xx on the last pass;
+    * **not answering** - at least one route failed, and a streak says for how long;
+    * **not measured** - the reading is older than 20 minutes, which says the observer stopped. It
+      does not say the site is down, and the sentence must not imply that it does.
+
+    Built through `voice.say`, so this is the first sentence on the site whose numbers pass the same
+    guard a generated sentence would face - `total`, `ok`, `streak` and `minutes` are the whole
+    vocabulary it is allowed to use. If a template ever grew a number that is not in that dict, the
+    sentence would fall back rather than print it.
+    """
+    routes = state.get("routes") or {}
+    readable = [item for item in routes.values() if isinstance(item, Mapping)]
+    total = len(readable)
+    ok = sum(1 for item in readable
+             if isinstance(item.get("status"), int) and 200 <= item["status"] < 400)
+    streak = int(state.get("streak") or 0)
+    failing = str(state.get("failing") or "")
+    minutes = int(round(age_minutes)) if age_minutes is not None else None
+
+    facts = {"total": total, "ok": ok, "streak": streak, "minutes": minutes}
+    if minutes is None or (age_minutes is not None and age_minutes > 20):
+        template = ("站外读数停在 {minutes} 分钟前——观测点自己停了，"
+                    "这不等于站点挂了，也不等于它正常。")
+    elif streak > 0:
+        template = "站外看：{total} 条路由里只有 {ok} 条通过，已经连续 {streak} 次没通过。"
+    elif ok == total:
+        template = "站外看：{total} 条路由全部通过，最近一条读数在 {minutes} 分钟前。"
+    else:
+        template = "站外看：{total} 条路由里有 {ok} 条通过，最近一条读数在 {minutes} 分钟前。"
+
+    sentence, passed = voice_say(template, facts,
+                                    fallback="站外读数已收到，但这句话里的数字对不上现场。")
+    if not passed:
+        # A fallback means the template named a figure the facts do not contain. Say that, rather
+        # than a sentence nobody can check.
+        return f'<p class="small"><b>{esc(sentence)}</b></p>'
+    where = f'（{esc(failing)}）' if failing and streak else ""
+    return f'<p class="small"><b>{esc(sentence)}</b>{where}</p>'
+
+
 def _outside_block(radar_dir: Any = None) -> str:
     """What the observer outside this box last measured, and whether the reading is still current.
 
@@ -3804,15 +3851,13 @@ def _outside_block(radar_dir: Any = None) -> str:
     stale = age_minutes is not None and age_minutes > 20
     observer = str(state.get("observer") or "站外观测点")
 
-    if stale:
-        head = (f'<p class="small"><b>读数已过期</b>：最后一次收到是 {age_minutes:.0f} 分钟前'
-                f'（看到的时间 {esc(received[:16].replace("T", " "))} UTC）。'
-                f'观测点每 5 分钟推一次，20 分钟没消息说明它自己停了——'
-                f'这不等于站点挂了。</p>')
-    else:
-        head = (f'<p class="small">站外观测（{esc(observer)}，'
-                f'{age_minutes:.0f} 分钟前收到）</p>' if age_minutes is not None
-                else f'<p class="small">站外观测（{esc(observer)}）</p>')
+    # The sentence first, then the detail behind it. `_outside_verdict` runs through `voice.say`, so
+    # every figure in it is one the beacon's own body contains.
+    verdict = _outside_verdict(state, age_minutes)
+    when = (f'（{esc(observer)}，看到的时间 '
+            f'{esc(received[:16].replace("T", " "))} UTC）') if received else f'（{esc(observer)}）'
+    head = verdict + f'<p class="small muted">站外观测{when}</p>' if not stale else (
+        verdict + f'<p class="small muted">站外观测{when}——读数超过 20 分钟没更新</p>')
 
     routes = state.get("routes") or {}
     rows = []

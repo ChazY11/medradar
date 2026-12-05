@@ -65,8 +65,9 @@ def test_a_stale_reading_is_labelled_stale_not_shown_as_current(tmp_path):
     _write(tmp_path, {"observer": "tc2", "received_at": "2026-12-04T00:00:00Z",
                       "routes": _routes(), "streak": 0})
     html = _outside_block(tmp_path)
-    assert "读数已过期" in html
-    assert "20 分钟没消息说明它自己停了" in html
+    # The sentence moved into `_outside_verdict`, which states the age and what it does not mean.
+    assert "停在" in html and "分钟前" in html
+    assert "观测点自己停了" in html
     # And it must not claim the site is down because the observer went quiet.
     assert "不等于站点挂了" in html
 
@@ -120,3 +121,53 @@ def test_the_beacon_write_is_atomic():
     source = inspect.getsource(api.build_router)
     assert ".replace(target)" in source
     assert "outside_probe.json" in source
+
+# ------------------------------------------------- the sentence, not just the table
+
+from medradar.radar.pages import _outside_verdict  # noqa: E402
+
+
+def _state(**overrides):
+    base = {"observer": "tc2", "received_at": "2026-12-05T02:00:00Z", "streak": 0,
+            "routes": {"/": {"status": 200, "last_ms": 400},
+                       "/ops": {"status": 200, "last_ms": 450}}}
+    base.update(overrides)
+    return base
+
+
+def test_every_route_through_means_answering():
+    html = _outside_verdict(_state(), 3.0)
+    assert "2 条路由全部通过" in html
+    assert "停" not in html
+
+
+def test_a_failure_streak_is_named_as_a_streak():
+    html = _outside_verdict(_state(streak=3, failing="/ops",
+                                   routes={"/": {"status": 200}, "/ops": {"status": 503}}), 3.0)
+    assert "只有 1 条通过" in html
+    assert "连续 3 次" in html
+
+
+def test_a_stale_reading_does_not_claim_the_site_is_down():
+    """The observer stopping and the site stopping look identical in the numbers - they are not."""
+    html = _outside_verdict(_state(), 1585.0)
+    assert "停在 1585 分钟前" in html
+    assert "不等于站点挂了" in html
+    assert "也不等于它正常" in html
+
+
+def test_the_sentence_only_uses_numbers_from_its_facts():
+    """Built through `voice.say`, so a template that grew an unsupported figure would fall back."""
+    from medradar.radar.voice import stray_numbers
+
+    state = _state(streak=2, failing="/ops",
+                   routes={"/": {"status": 200}, "/ops": {"status": 500}})
+    html = _outside_verdict(state, 7.0)
+    facts = {"total": 2, "ok": 1, "streak": 2, "minutes": 7}
+    # every number printed must be one the beacon body accounts for
+    assert stray_numbers(html, facts) == []
+
+
+def test_a_reading_with_no_routes_says_zero_rather_than_nothing():
+    html = _outside_verdict(_state(routes={}), 3.0)
+    assert "0 条路由" in html
