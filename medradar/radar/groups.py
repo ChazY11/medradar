@@ -54,6 +54,11 @@ class Group:
     #: `%BARD%` catch LOMBARD MEDICAL (668). Patterns therefore carry their own exclusions rather than
     #: relying on the reader to know which near-misses exist.
     entity_excludes: tuple[str, ...] = ()
+    #: Names a reader types that are neither the Chinese label nor the legal English name. Measured
+    #: 2026-12-05: `by_key("J&J")` and `by_key("BD")` both returned None - the two abbreviations a
+    #: person is most likely to type for Johnson & Johnson and Becton Dickinson - while the full
+    #: names worked. A group nobody can reach by its common name is a group that exists only in code.
+    aliases: tuple[str, ...] = ()
 
 
 GROUPS: tuple[Group, ...] = (
@@ -63,6 +68,7 @@ GROUPS: tuple[Group, ...] = (
         english="Medtronic",
         entity_patterns=("%MEDTRONIC%", "%COVIDIEN%"),
         query_keys=("MEDTRONIC", "MEDTRONIC VASCULAR", "MEDTRONIC SOFAMOR DANEK", "COVIDIEN"),
+        aliases=("MDT", "Covidien", "柯惠"),
         note="Covidien 自 2015 年起属于美敦力，注册表里仍按原法人分别登记。",
     ),
     Group(
@@ -70,6 +76,7 @@ GROUPS: tuple[Group, ...] = (
         label="强生",
         english="Johnson & Johnson",
         entity_patterns=("%DEPUY%", "%ETHICON%", "%BIOSENSE%", "%CERENOVUS%", "%JOHNSON%", "%MENTOR%"),
+        aliases=("J&J", "JNJ", "Johnson", "DePuy", "Ethicon", "强生器械"),
         query_keys=("JOHNSON AND JOHNSON", "DEPUY", "DEPUY SYNTHES", "ETHICON", "BIOSENSE WEBSTER", "CERENOVUS"),
         note="Janssen 是制药板块，不在器械注册表里；这里只有器械相关法人。",
     ),
@@ -79,6 +86,7 @@ GROUPS: tuple[Group, ...] = (
         english="Boston Scientific",
         entity_patterns=("%BOSTON SCIENTIFIC%",),
         query_keys=("BOSTON SCIENTIFIC", "BOSTON SCIENTIFIC NEUROMODULATION"),
+        aliases=("BSC", "BSX", "波科", "Guidant"),
         note="Guidant 的血管业务在 2006 年并入，注册表里仍有个别旧法人名。",
     ),
     # ---- the seven added in round 219, when the ten-group list replaced the three-company one ----
@@ -88,6 +96,7 @@ GROUPS: tuple[Group, ...] = (
         english="Zimmer Biomet",
         entity_patterns=("%ZIMMER%", "%BIOMET%"),
         query_keys=("ZIMMER", "BIOMET"),
+        aliases=("ZBH", "Zimmer", "Biomet", "邦美"),
         # Five separate companies call themselves "Biometrics" and are not Biomet: measured
         # 2026-12-05 they hold 127 devices between them, which is exactly the gap between
         # `%BIOMET%`'s 133,864 and the 133,737 this group should report.
@@ -101,6 +110,7 @@ GROUPS: tuple[Group, ...] = (
         english="Stryker",
         entity_patterns=("%STRYKER%", "%HOWMEDICA%", "%WRIGHT MEDICAL%"),
         query_keys=("STRYKER", "HOWMEDICA", "WRIGHT MEDICAL"),
+        aliases=("SYK", "Howmedica", "Wright Medical"),
         note="Howmedica 与 Wright Medical 分别于 1998、2020 年并入；注册表按原法人登记。",
     ),
     Group(
@@ -110,6 +120,7 @@ GROUPS: tuple[Group, ...] = (
         entity_patterns=("%BECTON%", "%C. R. BARD%", "%BARD ACCESS%", "%BARD PERIPHERAL%",
                          "%CAREFUSION%"),
         query_keys=("BECTON", "BARD ACCESS", "C R BARD", "CAREFUSION"),
+        aliases=("BD", "BDX", "Bard", "CareFusion", "碧迪医疗"),
         # `%BARD%` would capture LOMBARD MEDICAL LIMITED (668 devices); the three specific Bard
         # patterns above sum to 10,358 and miss it. Measured 2026-12-05.
         entity_excludes=("%LOMBARD%", "%BARDY%"),
@@ -122,6 +133,7 @@ GROUPS: tuple[Group, ...] = (
         english="Abbott",
         entity_patterns=("%ABBOTT%",),
         query_keys=("ABBOTT", "ST JUDE MEDICAL"),
+        aliases=("ABT", "St. Jude", "St Jude", "雅培医疗"),
         note="St. Jude Medical 于 2017 年并入；库里它仍以 ST. JUDE 名义登记，"
              "本条只按 ABBOTT 模式计数，所以数字是 Abbott 名下法人的合计。",
     ),
@@ -131,6 +143,7 @@ GROUPS: tuple[Group, ...] = (
         english="Siemens Healthineers",
         entity_patterns=("%SIEMENS HEALTHCARE%", "%SIEMENS MEDICAL%"),
         query_keys=("SIEMENS HEALTHCARE", "SIEMENS MEDICAL"),
+        aliases=("Siemens", "SHL", "西门子"),
         note="不含 Siemens AG 的非医疗板块；只取名字里带 HEALTHCARE 或 MEDICAL 的法人。",
     ),
     Group(
@@ -139,6 +152,7 @@ GROUPS: tuple[Group, ...] = (
         english="Baxter",
         entity_patterns=("%BAXTER%", "%HILL-ROM%"),
         query_keys=("BAXTER", "HILL ROM"),
+        aliases=("BAX", "Hill-Rom", "Hillrom"),
         note="Hill-Rom 于 2021 年并入；注册表按原法人登记。",
     ),
     Group(
@@ -147,6 +161,7 @@ GROUPS: tuple[Group, ...] = (
         english="GE HealthCare",
         entity_patterns=("%GE HEALTHCARE%", "%GE MEDICAL SYSTEMS%"),
         query_keys=("GE HEALTHCARE", "GE MEDICAL SYSTEMS"),
+        aliases=("GEHC", "GE", "通用电气医疗"),
         # `%GE MEDICAL%` would capture Highridge Medical (20,974) and EMERGE MEDICAL (1,561),
         # because "Highrid[ge Medical]" contains the phrase. The two patterns above require the
         # words to start a name, and the exclusion states the near-misses outright.
@@ -162,7 +177,8 @@ def by_key(text: str) -> Group | None:
     if not wanted:
         return None
     for group in GROUPS:
-        if wanted in (group.key.lower(), group.label.lower(), group.english.lower()):
+        names = (group.key.lower(), group.label.lower(), group.english.lower())
+        if wanted in names or wanted in (a.lower() for a in group.aliases):
             return group
     return None
 
