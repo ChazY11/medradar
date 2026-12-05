@@ -318,6 +318,26 @@
       "cadence_hours": 24,
       "cadence_basis": "Would be 12h if access were permitted; no request is ever sent while BLOCKED.",
       "incremental": "not applicable while disabled"
+    },
+    {
+      "id": "openfda_pma",
+      "display_name": "FDA PMA approvals and supplements (openFDA)",
+      "kind": "api",
+      "record_types": ["regulatory_record"],
+      "adapter": "pma",
+      "enabled": true,
+      "access": {
+        "verification": "ENABLED",
+        "read_path": "https://api.fda.gov/device/pma.json",
+        "robots": "not applicable: documented public API host route",
+        "evidence": "docs/radar/evidence/source_probe.json"
+      },
+      "licence": {"name": "openFDA terms of service; U.S. Government work, public domain", "url": "https://open.fda.gov/terms/", "redistribution": "Bulk records are public domain; MedRadar stores identifiers, titles and official URLs with attribution."},
+      "cadence_hours": 168,
+      "cadence_basis": "A PMA decision is a historical fact, not a feed: the newest row measured 2026-12-05 was 2026-11-20. Weekly is enough to notice a new approval without spending the source's goodwill on rows that cannot have changed.",
+      "incremental": "calendar-year scopes; only the last two years are planned per cycle, because openFDA refuses skip above 25,000 and one year of PMA is about 2,200 rows",
+      "reuses": "medradar.data_pipeline.model.SOURCES (endpoint and official_url already declared openfda_pma), medradar.radar.adapters.openfda (openFDA key and page-size contract)",
+      "queries": {"note": "No product-code filter on purpose: PMA is read per company on /company, and filtering to the 21 taxonomy codes would hide applicants whose high-risk devices sit outside them. A year of PMA is about 2,200 rows, cheap enough to take whole."}
     }
   ],
   "adding_a_source": "A new source is one adapter module implementing medradar.radar.adapter.SourceAdapter plus one entry here. Disabled sources are still listed so the UI can distinguish 'not monitored' from 'nothing found'."
