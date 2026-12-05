@@ -214,6 +214,27 @@ def audit(base: str, db: str, *, pages: dict[str, str] | None = None) -> dict:
                            "ok": "集团级" in device_text,
                            **({} if "集团级" in device_text else {"why": "公司级数字没有标注"})})
 
+    # --- /lineage: the four numbers come from `k510_lineage.json`'s own `stats` block, so both sides are readable. Round 88.
+    lineage_text = fetch_plain("/lineage")
+    if lineage_text is not None:
+        radar_dir = os.environ.get("MEDRADAR_RADAR_DIR") or "/srv/medradar/data/radar"
+        try:
+            with open(os.path.join(radar_dir, "k510_lineage.json"), encoding="utf-8") as handle:
+                stats = (json.load(handle) or {}).get("stats") or {}
+        except (OSError, ValueError):
+            stats = {}
+        for label, regex, key in (("可读摘要", r"语料里 ([\d,]+) 份 510\(k\) 摘要", "readable"),
+                                  ("声称前代", r"其中 ([\d,]+) 份明确声称", "filings_with_claims"),
+                                  ("边", r"共 ([\d,]+) 条边", "edges"),
+                                  ("可解析边", r"([\d,]+) 条（[\d.]+%）", "edges_resolving_in_corpus")):
+            if key not in stats:
+                continue
+            match = re.search(regex, lineage_text)
+            got = _num(match.group(1)) if match else None
+            want = int(stats[key] or 0)
+            checks.append({"group": "/lineage", "quantity": label, "page": got, "store": want,
+                           "ok": got == want, **({} if match else {"why": "页面上找不到这个数"})})
+
     # --- the device page's failure count. Round 85: the page discloses its matching strength, so the number is reproducible - but only with the
     # normalisation the index uses, which is **not** `UPPER(TRIM())`. Measured: `TRB29-LRG` stores as `TRB29LRG` (punctuation dropped) and `TR Band`
     # as `TR BAND` (spaces kept). These two rules are re-implemented here on purpose: importing the page's own normaliser would let a wrong
