@@ -128,6 +128,13 @@ def audit(base: str, db: str, *, pages: dict[str, str] | None = None) -> dict:
     catches a regression replaced a string in the raw HTML that the renderer never emits, so the "injection" did nothing and the check passed - a
     false reassurance that would have been worse than no check at all.
     """
+    def fetch_raw(path: str) -> str | None:
+        """The response body verbatim. `_plain` collapses whitespace, which destroys a CSV - the first version of this check read the export through
+        `_plain` and concluded "只有表头，没有数据行" about a file that had three rows."""
+        if pages is not None:
+            return pages.get(path, "")
+        return _fetch(base, path)
+
     def fetch_plain(path: str) -> str | None:
         if pages is not None:
             return pages.get(path, "")
@@ -229,6 +236,60 @@ def audit(base: str, db: str, *, pages: dict[str, str] | None = None) -> dict:
                            "page": (_num(match.group(1)) if match else None), "store": want,
                            "ok": match is not None and _num(match.group(1)) == want,
                            **({} if match else {"why": "页面上找不到这个数"})})
+    # --- the exports. Round 78: the last round's three defects (a 500, a header-only CSV, and zeros invented inside a file) were all found by a
+    # person reading the artefact. An export travels further than the page, so it gets the same treatment: parse it and compare with the store.
+    from urllib.parse import quote as _quote
+
+    csv_text = fetch_raw("/download?q=" + _quote(",".join(GROUPS), safe=",") +
+                         "&kind=compare&format=csv")
+    if csv_text is None:
+        return {"verdict": "unknown", "reason": "导出取不到（compare csv）", "checks": checks}
+    lines = [line for line in csv_text.splitlines() if line.strip()]
+    if len(lines) < 2:
+        checks.append({"group": "导出 CSV", "quantity": "数据行", "page": max(0, len(lines) - 1), "store": len(GROUPS),
+                       "ok": False, "why": "只有表头，没有数据行"})
+    else:
+        header = [cell.strip() for cell in lines[0].split(",")]
+        index = {name: position for position, name in enumerate(header)}
+        order = [name for name in GROUPS]  # CSV rows follow the query order
+        for position, row in enumerate(lines[1:]):
+            cells = [cell.strip() for cell in row.split(",")]
+            if position >= len(order):
+                break
+            name = order[position]
+            store = _store_numbers(conn, group=name, patterns=GROUPS[name])
+            for column, key in (("devices", "devices"), ("clearances", "clearances"),
+                                ("failures", "failures"), ("trials", "studies")):
+                if column not in index or len(cells) <= index[column]:
+                    continue
+                raw = cells[index[column]]
+                got = int(raw) if raw.lstrip("-").isdigit() else None
+                checks.append({"group": f"导出 CSV · {name}", "quantity": column, "page": got,
+                               "store": store[key], "ok": got == store[key]})
+            # The two invariants this programme just established, checked in the artefact rather than in prose.
+            papers_cell = cells[index["papers"]] if "papers" in index and len(cells) > index["papers"] else "?"
+            checks.append({"group": f"导出 CSV · {name}", "quantity": "papers 不写 0",
+                           "page": papers_cell, "store": "", "ok": papers_cell == "",
+                           **({} if papers_cell == "" else {"why": "未定义的论文口径写成了数字"})})
+            covered = cells[index["patents_covered"]] if "patents_covered" in index and len(cells) > index["patents_covered"] else "?"
+            checks.append({"group": f"导出 CSV · {name}", "quantity": "专利覆盖率不谎报",
+                           "page": covered, "store": "no", "ok": covered == "no",
+                           **({} if covered == "no" else {"why": "样本被写成完全覆盖"})})
+
+    md_text = fetch_raw("/download?q=" + _quote(",".join(GROUPS), safe=",") + "&kind=compare&format=md")
+    if md_text is not None:
+        for label in ("相关论文", "专利"):
+            match = re.search(rf"\| {label} \|([^\n]*)", md_text)
+            row_text = match.group(1) if match else ""
+            if label == "相关论文":
+                ok = row_text.count("不比较") >= len(GROUPS)
+                why = "论文行印成了数字" if not ok else ""
+            else:
+                ok = row_text.count("样本") >= len(GROUPS)
+                why = "专利行没有标出样本" if not ok else ""
+            checks.append({"group": "导出 MD", "quantity": label, "page": row_text.strip()[:40],
+                           "store": "", "ok": ok, **({} if ok else {"why": why})})
+
     conn.close()
 
     bad = [c for c in checks if not c["ok"]]
