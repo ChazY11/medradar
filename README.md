@@ -6,7 +6,7 @@
 
 <p align="center">
   <a href="CHANGELOG.md"><img src="docs/assets/badges/version.svg" alt="package version 0.5.0"></a>
-  <a href="https://github.com/ChazY11/medradar/actions/workflows/ci.yml"><img src="https://github.com/ChazY11/medradar/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI: offline suite on Python 3.10, 3.11 and 3.12"></a>
+  <a href="https://github.com/ChazY11/medradar/actions/workflows/ci.yml"><img src="docs/assets/badges/tests.svg" alt="2,383 offline tests collected, one suite, no network"></a>
   <a href="docs/DATA.md"><img src="docs/assets/badges/data.svg" alt="data snapshot 2026-10-31 with 375,378 events"></a>
   <a href="pyproject.toml"><img src="docs/assets/badges/python.svg" alt="Python 3.10 to 3.12"></a>
   <a href="LICENSE"><img src="docs/assets/badges/license.svg" alt="MIT licence"></a>
@@ -31,10 +31,10 @@ says which zero it is. `nmpa_blocked_by_waf` and `patent_bulk_tables_absent` are
 on the live site; silence is not one of them.
 
 <p align="center">
-  <a href="https://medradar.icu/"><img src="docs/assets/screenshots/dashboard-desktop.png" alt="The MedRadar dashboard: 375,378 total events, 24 tracks, a case library of 2,384, 400 replay steps, 281 signals, 4 of 5 data sources available, and an events-by-year chart." width="100%"></a>
+  <a href="https://medradar.icu/device?query=K213506"><img src="docs/assets/screenshots/site-device.png" alt="The live device page for ARUM NB 1 SA Fixture: an identifier strip (DI, DUNS, product code DZE), a count row of 1 approval, 8 specification rows, 0 failures, 0 trials, 0 patents and 2 papers, a callout explaining that zero matched failures does not mean no adverse events occurred, and the evidence timeline." width="100%"></a>
 </p>
 
-<p align="center"><sub>A generated artefact, not a mock-up: static HTML, zero dependencies, reproducible from one <code>metrics.json</code>. <a href="https://medradar.icu/">Live site ↗</a> &nbsp;·&nbsp; <a href="#limitations">What it cannot do</a> &nbsp;·&nbsp; <a href="#research">The research question</a></sub></p>
+<p align="center"><sub>A live page from <a href="https://medradar.icu/device?query=K213506">medradar.icu</a>, captured December 2026 — not a mock-up. Note what it does with the zeros: it says why they are zero. <a href="#limitations">What it cannot do</a> &nbsp;·&nbsp; <a href="#research">The research question</a></sub></p>
 
 ## Live radar: what arrived today (RADAR-001)
 
@@ -109,7 +109,7 @@ and published negative results — whether that evidence carries signal *before*
 > → [Limitations](#limitations) · [Method contract](docs/METHODS.md)
 
 <p align="center">
-  <sub><b>375,378</b> events · <b>6</b> free public sources · event dates <b>1966–2026</b> · snapshot <b>2026-10-31</b> · package <b>v0.5.0</b> · MIT</sub>
+  <sub><b>375,378</b> events · <b>6</b> free public sources · event dates <b>1966–2026</b> · snapshot <b>2026-10-31</b> · <b>2,383</b> offline tests · package <b>v0.5.0</b> · MIT</sub>
 </p>
 
 ---

@@ -83,6 +83,18 @@ class VersionTests(unittest.TestCase):
             "the two READMEs advertise different offline test counts",
         )
 
+        # The badge is a picture with the number baked into its <text> node, so it can lie while
+        # every sentence around it stays true - which is exactly what happened: tests.svg rendered
+        # "1,157 passing" while the generated region said 2,329. It is kept as a hand-designed SVG
+        # for visual consistency with the other four badges, so it needs its own assertion.
+        badge = (ROOT / "docs" / "assets" / "badges" / "tests.svg").read_text(encoding="utf-8")
+        baked = {int(value.replace(",", "")) for value in re.findall(r"tests:\s*([\d,]+)\s+passing", badge)}
+        self.assertEqual(len(baked), 1, f"tests.svg carries conflicting counts: {sorted(baked)}")
+        self.assertEqual(
+            sorted(baked)[0], claimed["README.md"],
+            "the tests badge renders a different number from the README",
+        )
+
         state = (ROOT / "PROJECT_STATE.yaml").read_text(encoding="utf-8")
         recorded = re.findall(r"(?m)^\s*collected:\s*(\d+)\s*$", state)
         self.assertEqual(

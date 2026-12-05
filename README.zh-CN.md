@@ -6,7 +6,7 @@
 
 <p align="center">
   <a href="CHANGELOG.md"><img src="docs/assets/badges/version.svg" alt="包版本 0.5.0"></a>
-  <a href="https://github.com/ChazY11/medradar/actions/workflows/ci.yml"><img src="https://github.com/ChazY11/medradar/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI：Python 3.10 / 3.11 / 3.12 离线测试"></a>
+  <a href="https://github.com/ChazY11/medradar/actions/workflows/ci.yml"><img src="docs/assets/badges/tests.svg" alt="收集 2,383 项离线测试，单一套件，不联网"></a>
   <a href="docs/DATA.md"><img src="docs/assets/badges/data.svg" alt="数据快照 2026-10-31，375,378 条事件"></a>
   <a href="pyproject.toml"><img src="docs/assets/badges/python.svg" alt="Python 3.10 至 3.12"></a>
   <a href="LICENSE"><img src="docs/assets/badges/license.svg" alt="MIT 许可证"></a>
@@ -30,10 +30,10 @@ SEC 8-K 申报、专利与论文——以及一条贯穿全部设计决定的规
 「静默」不在其中。
 
 <p align="center">
-  <a href="https://medradar.icu/"><img src="docs/assets/screenshots/dashboard-desktop.png" alt="MedRadar 看板：375,378 条事件、24 条赛道、2,384 个案例库、400 步回放、281 个信号、5 个数据源中 4 个可用，以及逐年事件图。" width="100%"></a>
+  <a href="https://medradar.icu/device?query=K213506"><img src="docs/assets/screenshots/site-device.png" alt="medradar.icu 器械页实拍：ARUM NB 1 SA Fixture，顶部标识条（DI、DUNS、产品码 DZE），计数行（1 批文 / 8 规格条目 / 0 失效 / 0 在研试验 / 0 专利 / 2 相关论文），一段说明「零失效不等于没有不良事件」的注解，以及证据时间轴。" width="100%"></a>
 </p>
 
-<p align="center"><sub>这是生成产物，不是效果图：静态 HTML、零依赖、可由一份 <code>metrics.json</code> 复现。<a href="https://medradar.icu/">线上站点 ↗</a> &nbsp;·&nbsp; <a href="#局限">它做不到什么</a> &nbsp;·&nbsp; <a href="README.md#research">研究问题</a></sub></p>
+<p align="center"><sub>这是线上页面实拍（2026-12 抓自 <a href="https://medradar.icu/device?query=K213506">medradar.icu</a>），不是效果图。注意它怎么处理那些零：会说明为什么是零。<a href="#局限">它做不到什么</a> &nbsp;·&nbsp; <a href="README.md#research">研究问题</a></sub></p>
 
 ## 产品工作台（PRODUCT-001）
 
@@ -80,7 +80,7 @@ MedRadar 把公开、免费的监管、临床试验与公司披露证据，收�
 > → [局限](#limitations) · [方法契约](docs/METHODS.md)
 
 <p align="center">
-  <sub><b>375,378</b> 条事件 · <b>6</b> 个免费公开数据源 · 事件日期 <b>1966–2026</b> · 快照 <b>2026-10-31</b> · 包版本 <b>v0.5.0</b> · MIT</sub>
+  <sub><b>375,378</b> 条事件 · <b>6</b> 个免费公开数据源 · 事件日期 <b>1966–2026</b> · 快照 <b>2026-10-31</b> · <b>2,383</b> 项离线测试 · 包版本 <b>v0.5.0</b> · MIT</sub>
 </p>
 
 ---
