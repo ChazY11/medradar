@@ -1,3 +1,36 @@
+## 2026-12-05 — A sentence I put in a commit message and later disproved
+
+Commit `f9e04745` ends with a parenthetical:
+
+> (Incidentally: `/ops` at 464 ms is far from the 4-14 s this round's predecessor measured under
+> load - worth knowing that the wide range was load, not the page.)
+
+That is wrong, and it sits in the history where a reader will find it without the correction. The
+history cannot be rewritten - forty commits later, a rebase to edit a sentence costs more than the
+sentence - so the correction goes here and in the next commit.
+
+What the measurements actually say:
+
+    2026-12-05, ten samples from tc2 (Nanjing -> Guangzhou):
+        3.63 / 1.31 / 3.59 / 1.55 / 2.33 / 2.02 / 1.41 / 1.12 / 502 / 21.72 s
+
+    2026-12-05, six samples on the host itself (127.0.0.1:8791):
+        14.89 / 0.06 / 0.07 / 0.08 / 0.01 / 0.06 s
+
+The 14.89 s is **local**. No wide-area hop is involved, so the wide range is the page and not the
+path: K-24's "4-14 s" reproduces on the box that serves it. The single 464 ms reading I generalised
+from was one sample of a distribution whose tail I had already been told about, in the entry I was
+responding to.
+
+Two failures, and the second is the worse one. A single sample described as representative is an
+ordinary mistake. Writing a conclusion about a distribution into a permanent record **while holding
+an unresolved question about it** is not: K-24 exists because nobody could explain the range, and I
+answered it with one number.
+
+**The transferable part.** A commit message is immutable evidence; it deserves the same standard as
+the code beside it. When a reading is a sample, say "one sample"; when the question it touches is
+open, do not close it in a parenthetical.
+
 ## 2026-12-05 — Auditing templates with the generator's guard proves nothing
 
 Round 46 built `voice.say`, the check a generated sentence must pass: every number must belong to the
