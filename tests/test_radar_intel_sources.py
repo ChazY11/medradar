@@ -17909,6 +17909,8 @@ def test_the_basis_check_can_actually_fail(tmp_path):
                                 "按 NCT 去重：1 个试验 表里是 1 行 合并掉的 0 行"),
         "/trials": "1 条试验（起始日期 2020-01 至 2020-01） 1 个不同的试验",
         # Round 78 added export checks; the fixture must answer them too, or this test reports failures that belong to the fixture.
+        # Round 84 added a device-page check; the tiny store has no trials, so the page text says zero and carries the label.
+        "/device?query=70681490225747": "1 在研试验 集团级",
         # Round 79 added /code checks; the tiny store has no FPA rows, so the page text says zero.
         "/code?code=FPA": "这个码下有 0 台 注册器械、 0 家 公司，MAUDE 里有 0 条 失效记录与这个码相关",
         "/download?q=" + quote(",".join(basis_check.GROUPS), safe=",") + "&kind=compare&format=csv": (
@@ -18125,6 +18127,29 @@ def test_the_self_check_history_says_which_items_failed_not_only_how_many(tmp_pa
     report = selfcheck_history.summary(radar_dir=str(radar))
     names = {item["name"] for item in report["latest_not_pass"]}
     assert names == {"number census", "pages warm"}, report["latest_not_pass"]
+
+
+def test_a_device_page_labels_trials_as_company_level_because_they_are():
+    """Programme round 84. Measured on `PITON™ TRI-ADAPTOR` (DI 70681490225747): the page said **1,678 在研试验** and the string 「集团级」 appeared
+    **zero** times. `normalise_assignee("MEDTRONIC, INC.")` is `MEDTRONIC` — the **group** key — so the count was the whole company's, while `method`
+    stayed `sponsor_query`, which the page did not label at all.
+
+    Trials are never device-specific in this product: they come from a sponsor query. So every non-zero count is now labelled — 「集团级」 for a group
+    token, 「公司级」 for a full company name — and the classification compares **keys**, not which candidate won."""
+    from pathlib import Path as _P
+
+    root = _P(__file__).resolve().parents[1]
+    view = (root / "medradar" / "radar" / "device_view.py").read_text(encoding="utf-8")
+    pages = (root / "medradar" / "radar" / "pages.py").read_text(encoding="utf-8")
+    tool = (root / "tools" / "basis_check.py").read_text(encoding="utf-8")
+
+    # Classification by key, not by candidate position.
+    assert "token_key = _trial_key(first_token[0])" in view
+    assert 'basis = "sponsor_group" if key == token_key else method' in view
+    # Both bases are labelled on the page.
+    assert '"sponsor_group": "集团级", "sponsor_query": "公司级"' in pages
+    # And the device page is compared against the group key's total, with the label required.
+    assert "在研试验=集团 key 总数" in tool and "试验数标注了级别" in tool
 
 
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):

@@ -654,9 +654,18 @@ def trial_history(reference, ref: DeviceRef, *, limit: int = 5) -> TrialHistory:
     for candidate, method in candidates:
         result = trials_for_sponsor(reference, candidate, limit=limit)
         if result["trials"]:
+            # Round 84, measured on `PITON™ TRI-ADAPTOR` (DI 70681490225747): the page said **1,678 在研试验** with no label. The count came from
+            # `_query_key("MEDTRONIC, INC.") = "MEDTRONIC"` - the **group** key - but the method was recorded as "sponsor_query", which is the label
+            # for an exact company match, so the page's 「集团级」 note never fired. Decide by comparing keys, not by which candidate won.
+            from .trials import _query_key as _trial_key
+
+            key = _trial_key(candidate)
+            first_token = str(candidate).replace(",", " ").split()
+            token_key = _trial_key(first_token[0]) if first_token else key
+            basis = "sponsor_group" if key == token_key else method
             return TrialHistory(available=True, sponsor=candidate,
                                 trials=int(result["trials"]), recent=result["recent"],
-                                method=method)
+                                method=basis)
     # Nothing matched: was this company ever searched for? If not, the gap is our backlog, not their inactivity.
     from .trials import searched_keys
 
