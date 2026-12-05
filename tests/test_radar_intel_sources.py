@@ -18493,6 +18493,8 @@ def test_the_source_freshness_duration_is_explained_not_a_new_number():
     census = (root / "tools" / "number_census.py").read_text(encoding="utf-8")
     assert "源健康表里的单次运行耗时" in census
     assert r"\bOK\s+\d+\s+\d+(?:\.\d+)?\s+\d{4}-\d{2}-\d{2}T" in census
+    # Round 100: 同一件事换了措辞就会失效——「版本 3993104」是部署提交号，而旧规则只认「现在跑的是 …」。
+    assert "版本 [0-9a-f]{7,}" in census
 
     # 真实行必须被这个模式命中；相邻但不同的数字不行
     import re
