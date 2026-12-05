@@ -1,11 +1,27 @@
-"""Three groups whose device business is filed under many legal names, and the two different ways to count them.
+"""The ten largest US medtech groups, whose device business is filed under many legal names, plus the two
+different ways to count them.
 
-Programme rounds 64-66, the three-company assignment. Measured on the register:
+Programme rounds 64-66 defined three of these for the three-company assignment. Round 219 measured all ten
+against the production register and found the docstring's own table had gone stale: it listed J&J as
+`20 / 41,012`, while the code - which gained `%MENTOR%` after that table was written - answers
+`21 / 42,430`. The difference is exactly `MENTOR TEXAS L.P.` at **1,418** devices, and it is J&J's
+(acquired 2019).
 
-    company         legal entities   devices    trial query keys
-    美敦力 Medtronic        14        98,258    MEDTRONIC, COVIDIEN, SOFAMOR…
-    强生 J&J                20        41,012    JOHNSON AND JOHNSON, DEPUY, ETHICON, BIOSENSE WEBSTER, CERENOVUS
-    波士顿科学 BSC           4        12,862    BOSTON SCIENTIFIC
+Regenerated from the live store, not copied forward. **Entities are counted as (name, DUNS)**, which is why
+each number is larger than the count of distinct spellings the register uses - `MEDTRONIC, INC.` alone is
+seven DUNS:
+
+    company          entities   devices
+    Zimmer Biomet          19   133,737
+    美敦力 Medtronic         22    98,258
+    Stryker                14    64,582
+    强生 J&J                21    42,430
+    Becton Dickinson       19    14,791
+    波士顿科学 BSC           6    12,862
+    Abbott                 18     4,471
+    Siemens Healthineers   10     4,255
+    Baxter                 12     2,994
+    GE HealthCare          22     1,570
 
 Two facts make a single "company total" dishonest, and this module exists to keep them apart:
 
@@ -31,6 +47,13 @@ class Group:
     entity_patterns: tuple[str, ...]   # SQL LIKE patterns over udi_device.company_name
     query_keys: tuple[str, ...]        # trial query keys, as stored in `trial_query_total`
     note: str = ""
+    #: `LIKE '%BIOMET%'` is not the word "Biomet": measured 2026-12-05 it also captures BIOMETRICS
+    #: LIMITED (52), PRECISION BIOMETRICS (50), IMAGING BIOMETRICS (16), Bruin Biometrics (6) and
+    #: MEDASENSE BIOMETRICS (3) - 127 devices across five companies that are not Zimmer Biomet, and
+    #: exactly the gap between `%BIOMET%`'s 133,864 and the word-matched 133,737. The same defect makes
+    #: `%BARD%` catch LOMBARD MEDICAL (668). Patterns therefore carry their own exclusions rather than
+    #: relying on the reader to know which near-misses exist.
+    entity_excludes: tuple[str, ...] = ()
 
 
 GROUPS: tuple[Group, ...] = (
@@ -58,6 +81,79 @@ GROUPS: tuple[Group, ...] = (
         query_keys=("BOSTON SCIENTIFIC", "BOSTON SCIENTIFIC NEUROMODULATION"),
         note="Guidant 的血管业务在 2006 年并入，注册表里仍有个别旧法人名。",
     ),
+    # ---- the seven added in round 219, when the ten-group list replaced the three-company one ----
+    Group(
+        key="捷迈邦美",
+        label="捷迈邦美",
+        english="Zimmer Biomet",
+        entity_patterns=("%ZIMMER%", "%BIOMET%"),
+        query_keys=("ZIMMER", "BIOMET"),
+        # Five separate companies call themselves "Biometrics" and are not Biomet: measured
+        # 2026-12-05 they hold 127 devices between them, which is exactly the gap between
+        # `%BIOMET%`'s 133,864 and the 133,737 this group should report.
+        entity_excludes=("%BIOMETRICS%",),
+        note="Biomet 与 Zimmer 在 2015 年合并；注册表里两者仍按原法人分别登记。"
+             "五家名字含 Biometrics 的公司不是 Biomet，已排除（共 127 台）。",
+    ),
+    Group(
+        key="史赛克",
+        label="史赛克",
+        english="Stryker",
+        entity_patterns=("%STRYKER%", "%HOWMEDICA%", "%WRIGHT MEDICAL%"),
+        query_keys=("STRYKER", "HOWMEDICA", "WRIGHT MEDICAL"),
+        note="Howmedica 与 Wright Medical 分别于 1998、2020 年并入；注册表按原法人登记。",
+    ),
+    Group(
+        key="碧迪",
+        label="碧迪",
+        english="Becton Dickinson",
+        entity_patterns=("%BECTON%", "%C. R. BARD%", "%BARD ACCESS%", "%BARD PERIPHERAL%",
+                         "%CAREFUSION%"),
+        query_keys=("BECTON", "BARD ACCESS", "C R BARD", "CAREFUSION"),
+        # `%BARD%` would capture LOMBARD MEDICAL LIMITED (668 devices); the three specific Bard
+        # patterns above sum to 10,358 and miss it. Measured 2026-12-05.
+        entity_excludes=("%LOMBARD%", "%BARDY%"),
+        note="C. R. Bard 于 2017 年、CareFusion 于 2015 年并入。"
+             "「C. R. BARD」在库里写作带空格的「C. R. Bard」，模式按实际写法。",
+    ),
+    Group(
+        key="雅培",
+        label="雅培",
+        english="Abbott",
+        entity_patterns=("%ABBOTT%",),
+        query_keys=("ABBOTT", "ST JUDE MEDICAL"),
+        note="St. Jude Medical 于 2017 年并入；库里它仍以 ST. JUDE 名义登记，"
+             "本条只按 ABBOTT 模式计数，所以数字是 Abbott 名下法人的合计。",
+    ),
+    Group(
+        key="西门子医疗",
+        label="西门子医疗",
+        english="Siemens Healthineers",
+        entity_patterns=("%SIEMENS HEALTHCARE%", "%SIEMENS MEDICAL%"),
+        query_keys=("SIEMENS HEALTHCARE", "SIEMENS MEDICAL"),
+        note="不含 Siemens AG 的非医疗板块；只取名字里带 HEALTHCARE 或 MEDICAL 的法人。",
+    ),
+    Group(
+        key="百特",
+        label="百特",
+        english="Baxter",
+        entity_patterns=("%BAXTER%", "%HILL-ROM%"),
+        query_keys=("BAXTER", "HILL ROM"),
+        note="Hill-Rom 于 2021 年并入；注册表按原法人登记。",
+    ),
+    Group(
+        key="GE 医疗",
+        label="GE 医疗",
+        english="GE HealthCare",
+        entity_patterns=("%GE HEALTHCARE%", "%GE MEDICAL SYSTEMS%"),
+        query_keys=("GE HEALTHCARE", "GE MEDICAL SYSTEMS"),
+        # `%GE MEDICAL%` would capture Highridge Medical (20,974) and EMERGE MEDICAL (1,561),
+        # because "Highrid[ge Medical]" contains the phrase. The two patterns above require the
+        # words to start a name, and the exclusion states the near-misses outright.
+        entity_excludes=("%HIGHRIDGE%", "%EMERGE%"),
+        note="2023 年从 GE 分拆独立。取 GE HEALTHCARE 与 GE MEDICAL SYSTEMS 两种写法；"
+             "Highridge Medical 与 Emerge Medical 只是名字里含 ge Medical，不是这家。",
+    ),
 )
 
 
@@ -74,9 +170,13 @@ def by_key(text: str) -> Group | None:
 def _entities(store, group: Group) -> list[dict[str, Any]]:
     """Every legal entity whose registered name matches, with its device count."""
     condition = " OR ".join("UPPER(company_name) LIKE ?" for _ in group.entity_patterns)
+    if group.entity_excludes:
+        condition = ("(" + condition + ") AND NOT ("
+                     + " OR ".join("UPPER(company_name) LIKE ?" for _ in group.entity_excludes)
+                     + ")")
     rows = store.conn.execute(
         f"SELECT company_name, COUNT(*) AS devices FROM udi_device WHERE {condition} GROUP BY 1",
-        group.entity_patterns).fetchall()
+        group.entity_patterns + group.entity_excludes).fetchall()
     out = [{"name": str(name), "devices": int(devices or 0)} for name, devices in rows]
     out.sort(key=lambda item: -item["devices"])
     return out
