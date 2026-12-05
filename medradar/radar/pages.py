@@ -1953,7 +1953,7 @@ def _night_block(night: Mapping[str, Any]) -> str:
         night_rows = "".join(
             f'<tr><td>{esc(str(step.get("step")))}</td>'
             f'<td>{"✓" if step.get("ok") else "✗"}</td>'
-            f'<td class="muted small">{esc(str(step.get("note") or ""))}</td>'
+            f'<td class="muted small" data-census="derived">{esc(str(step.get("note") or ""))}</td>'
             f'<td class="muted small">{esc(str(step.get("at") or ""))}</td></tr>'
             for step in (night.get("steps") or []))
         # A run that never reached `done` was interrupted, and printing only "共 N 步" would present a
@@ -2027,8 +2027,8 @@ def _inventory_block(rows: Sequence[Mapping[str, Any]]) -> str:
         flag = ' <span class="small" style="color:var(--bad)">已超过两倍预期</span>' if stale else ""
         body_rows.append(
             f'<tr><td>{esc(str(row.get("label")))}{flag}</td>'
-            f'<td class="num">{esc(size_text)}</td>'
-            f'<td class="num">{_age(row.get("age_seconds"))}{expected_note}</td>'
+            f'<td class="num" data-census="derived">{esc(size_text)}</td>'
+            f'<td class="num" data-census="derived">{_age(row.get("age_seconds"))}{expected_note}</td>'
             f'<td class="muted small">{esc(str(row.get("purpose")))}</td></tr>')
     stale = [row for row in rows if row.get("present") and row.get("stale")]
     missing = [row for row in rows if not row.get("present")]
@@ -4572,7 +4572,8 @@ def _degraded_index_block(*, per_group: int = 40) -> str:
             + (f' <a class="small muted" href="{esc(_degraded_source_url(identifier))}"'
                ' rel="noreferrer noopener" target="_blank">出处 ↗</a>'
                if _degraded_source_url(identifier) else '') + '</td>'
-            f'<td class="num">{n(int((entry or {}).get("chars") or 0))}</td>'
+            # Round 104: 字数是抓取时测出来的，重抓即变——按标记跳过，而不是靠句子正则追。
+            f'<td class="num" data-census="derived">{n(int((entry or {}).get("chars") or 0))}</td>'
             f'<td class="small muted">{esc(str((entry or {}).get("source") or ""))}</td>'
             f'<td class="small muted">{esc(str((entry or {}).get("fetched_at") or "")[:10])}</td></tr>'
             for identifier, entry in visible)

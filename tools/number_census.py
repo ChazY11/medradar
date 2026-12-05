@@ -147,8 +147,17 @@ VOLATILE_CONTEXT = (
 
 
 def _visible(html: str) -> str:
+    """Page text the census reads, with machine-generated cells removed by **markup** rather than by wording.
+
+    Round 104. Rounds 98-103 kept adding regexes for "a number whose sentence changed" - the freshness duration, the commit SHA, the step deltas,
+    the corpus sizes - and each round found a new phrasing. That is treating the symptom: the page already knows which cells are measurements about
+    itself. Those cells now carry `data-census="derived"` and are removed here, so the text the census reads contains only numbers that are claims.
+    A cell that is *not* marked stays under the ratchet, which is the point.
+    """
     body = re.sub(r"<(style|script)[^>]*>.*?</\1>", " ", html, flags=re.S)
     body = re.sub(r"<code>.*?</code>", " ", body, flags=re.S)
+    # 标记为 derived 的元素整段移除（非贪婪，覆盖嵌套一层）
+    body = re.sub(r"<([a-zA-Z]+)[^>]*data-census=\"derived\"[^>]*>.*?</\1>", " ", body, flags=re.S)
     return " ".join(re.sub(r"<[^>]+>", " ", body).split())
 
 

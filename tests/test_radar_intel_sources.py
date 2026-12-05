@@ -18767,6 +18767,45 @@ def test_the_self_measurements_that_change_every_night_are_named():
         assert shape in census, shape
 
 
+def test_a_marked_cell_is_skipped_but_an_unmarked_number_is_still_caught():
+    """Programme round 104. Rounds 98-103 each added a regex because a machine-measured number had changed its sentence - the freshness duration, the
+    commit SHA, the step deltas, the corpus sizes. That treats the symptom, and every round found a new phrasing.
+
+    The structural answer: a page already knows which of its own cells are measurements about itself. Those carry `data-census="derived"` and the
+    census removes them before reading; everything else stays under the ratchet. This test pins **both** directions, because a mechanism that silently
+    eats real numbers would be worse than the regexes it replaces:
+
+    * a number inside a marked element is invisible to the census;
+    * the same number **unmarked**, on the same page, is still reported as new."""
+    import sys
+    from pathlib import Path as _P
+
+    root = _P(__file__).resolve().parents[1]
+    sys.path.insert(0, str(root))
+    from tools import number_census
+
+    # 这两个数刻意选得**不被任何规则覆盖**：`655 MB` 这类句子已经在第 103 轮被形状规则解释掉了，用它测标记会测到规则而不是标记。
+    marked = ('<html><body><p>说明文字</p>'
+              '<td data-census="derived">库存 73,219 件</td>'
+              '<p>另一个数 84,512 件</p></body></html>')
+    plain = ('<html><body><p>说明文字</p>'
+             '<td>库存 73,219 件</td>'
+             '<p>另一个数 84,512 件</p></body></html>')
+
+    marked_result = number_census.audit([("ops", marked)], registry={})
+    marked_values = {item["value"] for item in marked_result["findings"]}
+    assert "73219" not in marked_values, "被标记的格子必须跳过"
+    assert "84512" in marked_values, "没标记的数字仍然要被看见"
+
+    plain_result = number_census.audit([("ops", plain)], registry={})
+    plain_values = {item["value"] for item in plain_result["findings"]}
+    assert "73219" in plain_values, "去掉标记后，同一个数必须重新被看见"
+
+    # 页面上真的带了标记
+    pages = (root / "medradar" / "radar" / "pages.py").read_text(encoding="utf-8")
+    assert pages.count('data-census="derived"') >= 3
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 
