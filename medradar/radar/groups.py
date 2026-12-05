@@ -389,6 +389,18 @@ def _queries(store, group: Group) -> list[dict[str, Any]]:
         except Exception:  # noqa: BLE001
             studies = 0
         if not reported and not studies:
+            # Round 296. This used to `continue`, which dropped a configured-but-never-run key entirely -
+            # so five groups whose keys were never harvested rendered as if they had **no keys at all**,
+            # and the page told the reader 「这家还没有配置试验检索名」. Measured 2026-12-05:
+            #
+            #     碧迪 4 keys · 雅培 2 · 西门子医疗 2 · 百特 2 · GE 医疗 2  -> 12 keys, **0 harvested**
+            #     史赛克 3 keys, 1 harvested ·  波士顿科学 2 keys, 2 harvested but one reports 0
+            #
+            # "We did not ask" and "the answer is none" must not share a shape, and neither may
+            # "we know what to ask" and "we do not". Keeping the row is what lets the page say which.
+            out.append({"key": key, "reported": 0, "fetched": 0, "studies": 0,
+                        "complete": False, "generic": key in _GENERIC_QUERY_KEYS,
+                        "recent": [], "searched": False})
             continue
         # Round 273. A count of 1,678 says nothing a reader can check. Two or three NCT ids with their
         # start dates **and their status** are this page's route to the register - and the status is not
@@ -419,7 +431,7 @@ def _queries(store, group: Group) -> list[dict[str, Any]]:
                     "complete": bool(reported and fetched_rows >= reported),
                     # a generic word's count is not a company's count, whatever the arithmetic says
                     "generic": key in _GENERIC_QUERY_KEYS,
-                    "recent": recent})
+                    "recent": recent, "searched": bool(reported or studies)})
     out.sort(key=lambda item: -item["studies"])
     return out
 

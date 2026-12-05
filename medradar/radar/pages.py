@@ -4144,6 +4144,15 @@ def group_page(*, data: Mapping[str, Any]) -> str:
     # Round 225: five of the ten groups have no trial query key at all (K-32), and the sentence read
     # 「试验按 0 个查询名检索，已抓到 0 个」 - a statement about the register, made when the truth is a
     # statement about us. "We never searched" and "there are none" must not share a shape.
+    #
+    # Round 296 corrected the cause. Those five groups **do** have keys configured - 碧迪 4, 雅培 2,
+    # 西门子医疗 2, 百特 2, GE 医疗 2, twelve in all - and not one of them has ever been harvested, so
+    # 「还没有配置试验检索名」 was itself false. Three states now, and they do not share wording:
+    #
+    #     no keys at all          we do not know what to search for
+    #     keys, none harvested    we know, and have not           (12 keys across 5 groups, 2026-12-05)
+    #     keys, some harvested    the table, with 未搜过 on the missing rows
+    _unsearched = [item for item in queries if item.get("searched") is False]
     no_query_note = ""
     if not queries:
         no_query_note = ('<p class="small muted"><b>这家还没有配置试验检索名</b>——所以下面的「0 个试验」'
@@ -4154,6 +4163,11 @@ def group_page(*, data: Mapping[str, Any]) -> str:
                f"<b>{n(data.get('devices') or 0)}</b> 台器械；"
                f"试验按 <b>{len(queries)}</b> 个查询名检索，已抓到 <b>{n(data.get('studies') or 0)}</b> 个不同的试验"
                f"（官方自报合计 {n(data.get('reported') or 0)}，其中 {int(data.get('complete_keys') or 0)} 个查询名已抓满）。")
+    if _unsearched:
+        _names = "、".join(f'<code>{esc(str(item["key"]))}</code>' for item in _unsearched[:5])
+        verdict += (f'<br><b>其中 {len(_unsearched)} 个查询名我们从来没搜过</b>（{_names}'
+                    f'{"…" if len(_unsearched) > 5 else ""}）——它们在库里没有分母，'
+                    f'所以「已抓到 0」是<b>我们没问</b>，不是源上为 0。')
     entity_rows = "".join(
         f'<tr><td><a href="/company?q={quote(str(item["name"]))}">{esc(str(item["name"])[:60])}</a></td>'
         f'<td class="num">{n(item["devices"])}</td></tr>' for item in entities)
@@ -4219,11 +4233,19 @@ def group_page(*, data: Mapping[str, Any]) -> str:
         return f"还差 {n(max(0, reported - int(item.get('fetched') or 0)))}"
 
     query_rows = "".join(
-        f'<tr><td><code>{esc(str(item["key"]))}</code></td>'
-        f'<td class="num">{n(item["studies"])}</td>'
-        f'<td class="num">{n(item["reported"])}</td>'
-        f'<td>{_completeness(item)}</td>'
-        f'<td class="small">{_trial_sample(item)}</td></tr>'
+        # Round 296. A key that was never harvested now keeps its row and says so, instead of vanishing and
+        # leaving the card to claim the group had no keys at all. The two cells that would otherwise read
+        # 「0」 - studies and the source's own total - both show 未搜过, because the source never answered.
+        (f'<tr><td><code>{esc(str(item["key"]))}</code></td>'
+         f'<td class="num muted" colspan="2">未搜过</td>'
+         f'<td class="small muted" colspan="2">这个检索名在我们的采集里没有分母——'
+         f'是我们没问过，不是源上为 0</td></tr>'
+         if item.get("searched") is False else
+         f'<tr><td><code>{esc(str(item["key"]))}</code></td>'
+         f'<td class="num">{n(item["studies"])}</td>'
+         f'<td class="num">{n(item["reported"])}</td>'
+         f'<td>{_completeness(item)}</td>'
+         f'<td class="small">{_trial_sample(item)}</td></tr>')
         for item in queries)
     # Round 256. The hub answers "how much does this group have"; the question a reader actually asks is
     # "what is it doing now". `groups._timeline` computes it and was checked against the deployed page
