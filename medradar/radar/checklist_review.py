@@ -72,6 +72,9 @@ Review("db open", "结构", "有", "PRAGMA user_version", "以服务的方式打
     Review("export audit", "结构", "有", "identity", ""),
     Review("night verdict", "结构", "有", "done", ""),
     Review("stall audit", "结构", "有", "def ", ""),
+    # Round 105: 第 104 轮的标记机制制造了一块 census 看不见的盲区（实测 183 格）。评审要回答的是"它凭什么算检查"：
+    # 它不比数据，比的是**盲区的大小**，并把"变大"变成需要人点头的动作。
+    Review("marked cells", "结构", "有", "盲区变大了", "基线是显式同意的产物"),
     Review("gap audit", "结构", "有", "COLLECTIONS", ""),
     # The review of the reviews. It selects by name from `CHECKS`, and the rule applies to it as much as to anything else - leaving it
     # out was the first thing the checker caught, on itself.

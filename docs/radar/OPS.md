@@ -211,6 +211,7 @@ python3 <release>/tools/selfcheck.py --quick    # 跳过两个慢的探针
 - `tools/warm_pages.py` —— 部署后页面还没热——第一个读者会替我们付冷启动的钱
 - `tools/answer_audit.py` —— 四路数字与代码/数据库对不上——同一个词在页面上和库里各算了一次
 - `tools/night_verdict.py` —— 最近一次夜间任务没跑完，或有步骤不是 ok——页面上的红字现在会在这里先响
+- `tools/marked_cells_check.py` —— 标记为「测量值」的格子变多了——census 看不见它们，所以每一格都要有人确认它仍是测量
 - `tools/stall_audit.py` —— 有管道连续 3 晚报告成功但数量没变——可能是源没有新内容，也可能是源停了
 - `tools/db_open_check.py` —— 服务打不开参考库——首页能用不代表 /trials 能用，两者取连接的方式不同
 - `tools/gap_audit.py` —— 有缺口码未登记，或「我们还没做」没说清是谁的事

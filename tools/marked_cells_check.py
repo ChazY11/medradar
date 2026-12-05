@@ -1,0 +1,96 @@
+#!/usr/bin/env python3
+"""标记格数量的棘轮：census 看不见被标记的格子，所以**盲区本身**要有上限。
+
+Round 105，自审。第 104 轮引入 `data-census="derived"` 是为了让检查器不再靠正则追句子；代价是那些格子从此不在 census 视野里。
+实测线上共 **183** 个不同标记格，全部是体积/时间/字数/步骤备注这类「关于自己的测量」。但"今天都是测量"不等于"以后不会有人把主张也标掉"——
+一个只增不减的盲区，和一个从不检查的页面是同一种失败。
+
+所以这里做的是棘轮：数量可以变，但**必须有人明确同意**。基线存在 `marked_cells_baseline.json`，
+`--update-baseline` 才会更新；平时只比对。
+"""
+from __future__ import annotations
+
+import argparse
+import html
+import json
+import re
+import sys
+import urllib.request
+from pathlib import Path
+
+PAGES = ("/ops", "/sources", "/preprints")
+BASE = "http://127.0.0.1:8791"
+BASELINE = "/srv/medradar/data/radar/marked_cells_baseline.json"
+
+
+def fetch(path: str, base: str) -> str:
+    request = urllib.request.Request(f"{base}{path}")
+    request.add_header("X-Medradar-Selfcheck", "1")
+    with urllib.request.urlopen(request, timeout=180) as response:
+        return response.read().decode("utf-8", "replace")
+
+
+def cells(base: str) -> list[dict[str, str]]:
+    """每个标记格：(页面, 标签, 文本)。同一页里重复的行只计一次。"""
+    found: list[dict[str, str]] = []
+    for path in PAGES:
+        try:
+            page = fetch(path, base)
+        except OSError:
+            continue
+        for tag, inner in re.findall(r'<([a-zA-Z]+)[^>]*data-census="derived"[^>]*>(.*?)</\1>', page, re.S):
+            text = " ".join(html.unescape(re.sub(r"<[^>]+>", " ", inner)).split())
+            found.append({"page": path, "tag": tag, "text": text[:80]})
+    return found
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(prog="marked_cells_check", description=__doc__)
+    parser.add_argument("--base", default=BASE)
+    parser.add_argument("--baseline", default=BASELINE)
+    parser.add_argument("--update-baseline", action="store_true")
+    args = parser.parse_args(argv)
+
+    found = cells(args.base)
+    distinct = {(item["page"], item["text"]) for item in found}
+    by_page: dict[str, int] = {}
+    for item in found:
+        by_page[item["page"]] = by_page.get(item["page"], 0) + 1
+
+    print(f"  标记格 {len(found)} 个（去重 {len(distinct)}）· " +
+          " · ".join(f"{page} {count}" for page, count in sorted(by_page.items())))
+
+    path = Path(args.baseline)
+    baseline = {}
+    if path.is_file():
+        try:
+            baseline = json.loads(path.read_text(encoding="utf-8"))
+        except ValueError:
+            baseline = {}
+    known = int(baseline.get("distinct") or 0)
+
+    if args.update_baseline:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps({"distinct": len(distinct), "by_page": by_page}, ensure_ascii=False, indent=2),
+                        encoding="utf-8")
+        print(f"  基线已更新为 {len(distinct)}（这是一个需要有人点头的动作）")
+        return 0
+
+    if not known:
+        print("  没有基线——先跑一次 --update-baseline 并确认这些格子确实都是测量")
+        return 3
+    if len(distinct) > known:
+        extra = sorted(distinct)[:5]
+        print(f"  盲区变大了：{known} → {len(distinct)}。新增的格子需要有人确认它们仍是测量，不是主张。")
+        for page, text in extra:
+            print(f"    {page} · {text}")
+        return 1
+    if len(distinct) < known:
+        print(f"  盲区缩小了：{known} → {len(distinct)}（好事，但请更新基线让数字反映现实）")
+        return 0
+    print(f"  与基线一致（{known} 个标记格）")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
