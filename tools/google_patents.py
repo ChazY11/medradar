@@ -50,7 +50,7 @@ def covered_assignees(reference) -> set[str]:
     return {str(row[0]) for row in rows if row[0]}
 
 
-def top_assignees(reference, limit: int) -> list[str]:
+def top_assignees(reference, limit: int, *, prefer: tuple[str, ...] = ()) -> list[str]:
     """Companies worth spending a patent request on, ranked by clearances then devices.
 
     Device count alone is the wrong ranking. The three largest UDI labelers on this store are
@@ -61,6 +61,30 @@ def top_assignees(reference, limit: int) -> list[str]:
 
     Falls back to devices for companies with no premarket record at all, so a labeler that only
     registers still gets a chance.
+
+    **Round 336 (audit 5/20): the ranking buries every group that files through many DUNS.** The
+    `clearances` figure is `COUNT(DISTINCT submission_number)` per `labeler_duns`, so a group whose
+    submissions span dozens of legal entities scores low on each of them. Measured 2026-12-05, the best
+    entity of each of the ten groups, against 12,537 rows in `udi_company`:
+
+        Biomet Orthopedics                137 clearances     rank    2
+        MEDTRONIC SOFAMOR DANEK           121                rank    3
+        Howmedica Osteonics                42                rank   14
+        DEPUY SPINE                       26                rank   27
+        Highridge Medical                   8                rank  123
+        Siemens Healthcare Diagnostics       7                rank  170
+        BECTON, DICKINSON AND COMPANY       5                rank  236
+        ABBOTT MOLECULAR                    4                rank  313
+        BAXTER HEALTHCARE                   1                rank  959
+        BOSTON SCIENTIFIC CORPORATION       0                rank 1726
+
+    The nightly asks for `top_companies * 25` names - with the window at one company that is **25** - so
+    碧迪 / 雅培 / 百特 / 西门子医疗 / GE 医疗 and 波士顿科学 were never in the queue at all. Their patent
+    column could not fill however long the lane ran, which is not a data gap: it is a queue that never
+    knocked.
+
+    `prefer` puts the named groups' entities in front of the ranking. It is the product's stated focus
+    and it is the only way the ten get a turn while the window is narrow.
     """
     rows = reference.conn.execute(
         """
@@ -75,7 +99,52 @@ def top_assignees(reference, limit: int) -> list[str]:
          LIMIT ?
         """,
         (max(1, limit),)).fetchall()
-    return [str(row[0]) for row in rows if row[0]]
+    ordered = [str(row[0]) for row in rows if row[0]]
+    if not prefer:
+        return ordered
+    needles = tuple(str(pattern).strip("%").upper() for pattern in prefer if str(pattern).strip("%"))
+    if not needles:
+        return ordered
+    # Ask the same ordering for every company, then take **one per pattern before any pattern gets a second**.
+    # The first version took the first 25 matching names in ranking order and still missed four groups: 美敦力
+    # and 强生 between them own enough high-clearance entities to fill a 25-name window on their own, and
+    # 波士顿科学's best entity ranks 1,726 because its submissions split across DUNS. Measured after round-robin:
+    # 10 of 10 groups present instead of 6.
+    everyone = reference.conn.execute(
+        """
+        SELECT c.company_name
+          FROM udi_company c
+          LEFT JOIN (SELECT labeler_duns, COUNT(DISTINCT submission_number) AS clearances
+                       FROM udi_premarket GROUP BY labeler_duns) p
+                 ON p.labeler_duns = c.labeler_duns
+         ORDER BY COALESCE(p.clearances, 0) DESC, c.device_count DESC
+        """).fetchall()
+    names = [str(row[0]) for row in everyone if row[0]]
+    buckets: dict[str, list[str]] = {needle: [] for needle in needles}
+    for name in names:
+        upper = name.upper()
+        for needle in needles:
+            if needle in upper:
+                buckets[needle].append(name)
+                break
+    first: list[str] = []
+    depth = 0
+    while len(first) < max(1, limit):
+        added = False
+        for needle in needles:
+            bucket = buckets[needle]
+            if depth < len(bucket):
+                candidate = bucket[depth]
+                if candidate not in first:
+                    first.append(candidate)
+                added = True
+                if len(first) >= max(1, limit):
+                    break
+        if not added:
+            break
+        depth += 1
+    seen = set(first)
+    return first + [name for name in ordered if name not in seen][:max(0, limit - len(first))]
 
 
 def cooldown_map(store: Any, *, hours: float | None = None) -> dict[str, dict[str, Any]]:
@@ -111,6 +180,9 @@ def main() -> int:
                         help="print one JSON line with requests used, companies tried, blocked and net")
     parser.add_argument("--skip-covered", action="store_true",
                         help="skip companies that already have applicant rows, so a batch advances")
+    parser.add_argument("--prefer-groups", action="store_true",
+                        help="put the ten groups' entities ahead of the ranking; their submissions span "
+                             "many DUNS, so the per-entity ranking puts six of them out of a 25-name window")
     args = parser.parse_args()
 
     fetcher = PoliteFetcher(user_agent=USER_AGENT,
@@ -146,7 +218,19 @@ def main() -> int:
             # names into a 12-hour ladder, so the next night inherits the same blocked pool. The register holds 12,537
             # companies; asking for 25× the batch costs one query and lets the night fall through to the next names.
             wanted = args.top_companies * (25 if args.skip_covered else 1)
-            assignees.extend(top_assignees(store, wanted))
+            # Round 336 (audit 5/20). **The ten groups are the product's stated focus and the ranking buries
+            # six of them** - measured, their best entities sit at ranks 123 to 1,726 of 12,537 while the
+            # nightly window is 25 names. `--prefer-groups` puts their entities in front of the ranking, so a
+            # narrow window still knocks on them. Opt-in, because it changes what the lane spends requests on.
+            prefer: tuple[str, ...] = ()
+            if getattr(args, "prefer_groups", False):
+                try:
+                    from medradar.radar import groups as _pg
+
+                    prefer = tuple(pattern for g in _pg.GROUPS for pattern in g.entity_patterns)
+                except Exception:  # noqa: BLE001 - no preference is the old behaviour, not a crash
+                    prefer = ()
+            assignees.extend(top_assignees(store, wanted, prefer=prefer))
         assignees = list(dict.fromkeys(a for a in assignees if a.strip()))
         if args.skip_covered:
             covered = covered_assignees(store)
