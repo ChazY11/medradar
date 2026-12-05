@@ -2931,7 +2931,11 @@ def device_dossier(timeline: Any, *, query: str, store: Any = None,
                 f'{qualifier}</div>')
 
     failure_note = ("品牌族匹配" if getattr(failures, "method", "") == "brand_exact" else "")
-    trial_note = ("集团级" if getattr(trials, "method", "") == "sponsor_group" else "")
+    # Round 84: trials are never device-specific here - they come from a sponsor query. Every non-zero count therefore gets a label:
+    # 「集团级」 when the key was a group token, 「公司级」 when it was the full company name. An unlabelled 1,678 on one adaptor's page read
+    # as that adaptor's trials.
+    _trial_method = getattr(trials, "method", "")
+    trial_note = {"sponsor_group": "集团级", "sponsor_query": "公司级"}.get(_trial_method, "")
     paper_note = ("公司级" if getattr(papers, "level", "") == "company" else "")
     patent_note = "含其他写法" if (patents and getattr(patents, "variants", None)) else ""
 

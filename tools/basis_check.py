@@ -193,6 +193,26 @@ def audit(base: str, db: str, *, pages: dict[str, str] | None = None) -> dict:
                 got = _num(clearance.group(1))
                 checks.append({"group": name, "quantity": "批文", "page": got, "store": store["clearances"],
                                "ok": got == store["clearances"]})
+    # --- one device page: the trial count there is **not** device-specific, it comes from a sponsor query on the group key. Round 84 measured a
+    # single adaptor (DI 70681490225747) carrying 「1,678 在研试验」 with no label - the whole company's count read as that adaptor's evidence. Now the
+    # number must equal the group key's total AND the label must be present.
+    device_text = fetch_plain("/device?query=70681490225747")
+    if device_text is not None:
+        try:
+            group_trials = int(conn.execute(
+                "SELECT COUNT(*) FROM trial WHERE query_key = ?", ("MEDTRONIC",)).fetchone()[0] or 0)
+        except sqlite3.Error:
+            group_trials = None
+        if group_trials is not None:
+            match = re.search(r"([\d,]+)\s*在研试验", device_text)
+            got = _num(match.group(1)) if match else None
+            checks.append({"group": "/device · PITON", "quantity": "在研试验=集团 key 总数",
+                           "page": got, "store": group_trials, "ok": got == group_trials})
+            checks.append({"group": "/device · PITON", "quantity": "试验数标注了级别",
+                           "page": ("集团级" if "集团级" in device_text else "未标注"), "store": "集团级",
+                           "ok": "集团级" in device_text,
+                           **({} if "集团级" in device_text else {"why": "公司级数字没有标注"})})
+
     # --- /compare?q=<the three>: the per-legal-entity averages (round 80). Computed here the same way the page does - device and trial counts from
     # the store divided by the number of distinct legal names - so a change of basis on either side shows up as a failure.
     compare_text = fetch_plain("/compare?q=" + _quote(",".join(GROUPS), safe=","))
