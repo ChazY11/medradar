@@ -720,6 +720,61 @@ def _union_totals(store, group: Group, entities: list[dict[str, Any]]) -> dict[s
     return {"studies": studies, "clearances": clearances}
 
 
+def failure_rows(store, *, limit: int = 3) -> list[dict[str, Any]]:
+    """The biggest failure counts beside how much each company registers - and the per-device ratio.
+
+    Round 340 (audit 9/20). **These rows used to be typed into the paragraph that cites them.** It read
+    「量过：… MEDLINE（100,489 条）… 登记了 252,243 台器械——美敦力的 8.5 倍 … MEDLINE 0.40 条/台、Cardinal
+    Health 0.15、美敦力 2.00——13 倍的跨度」 with all seven figures hardcoded, so it went on saying 「量过」 after
+    the store moved. Measured 2026-12-05, the top three by events:
+
+        MEDLINE INDUSTRIES, INC.   100,489 events   252,243 devices    0.40
+        STRYKER CORPORATION         82,905           7,457            11.12
+        TELEFLEX INCORPORATED       80,899          30,094             2.69
+
+    The paragraph's second and third names (Cardinal Health, MEDTRONIC, INC.) are not in the top three at all, and
+    its 「13 倍」 is 27.8× on these numbers.
+
+    **Two traps the measurement exposed.**
+
+    `udi_company` holds one company under two spellings and the device counts differ enormously:
+
+        Cardinal Health 200, LLC     383,755      <- title case, the row the paragraph used
+        CARDINAL HEALTH 200, LLC         661      <- upper case
+
+    So a lookup by exact name depends on which row it hits. This uses the **maximum across case variants** - the
+    only reading that means 「this company registered this many devices」 rather than 「one of its spellings did」.
+
+    And the paragraph calls `MEDTRONIC, INC.`'s per-device figure 「美敦力」. On 美敦力's own page that reads as the
+    group - 277,123 / 98,258 = 2.82 - while the row is that one entity at 59,695 / 29,841 = 2.00. The caller gets
+    the entity name, so the sentence can carry it.
+    """
+    out: list[dict[str, Any]] = []
+    try:
+        rows = store.conn.execute(
+            "SELECT company_key, events FROM maude_code_scope ORDER BY events DESC LIMIT ?",
+            (max(1, int(limit)),)).fetchall()
+    except Exception:  # noqa: BLE001 - one paragraph fewer, never a broken page
+        return out
+    for key, events in rows:
+        name = str(key or "")
+        devices = 0
+        try:
+            row = store.conn.execute(
+                "SELECT MAX(device_count) FROM udi_company WHERE UPPER(company_name) = UPPER(?)",
+                (name,)).fetchone()
+            devices = int((row or [0])[0] or 0)
+        except Exception:  # noqa: BLE001
+            devices = 0
+        out.append({
+            "name": name,
+            "events": int(events or 0),
+            "devices": devices,
+            "per_device": (int(events or 0) / devices) if devices else None,
+        })
+    return out
+
+
 def summary(store, group: Group) -> dict[str, Any]:
     """The numbers the group page prints, each with the base it is counted on."""
     entities = _entities(store, group)
@@ -737,6 +792,9 @@ def summary(store, group: Group) -> dict[str, Any]:
         "clearances": union["clearances"],
         "clearance_coverage": clearance_coverage(store),
         "failures": _failures(store, entities),
+        # Round 340 (audit 9/20): the paragraph that cites the biggest failure rows now reads them instead of
+        # quoting seven figures typed into an f-string.
+        "failure_rows": failure_rows(store, limit=3),
         "patents": _patents(store, group),
         "pma": _pma(store, group),
         "clearance_sample": _clearance_sample(store, group),

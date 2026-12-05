@@ -17,6 +17,11 @@ beside what the same companies register in `udi_company`:
     CARDINAL HEALTH 200, LLC    57,390 failures    383,755 devices    0.15 per device
     MEDTRONIC, INC.             59,695 failures     29,841 devices    2.00 per device
 
+**Round 340 re-measured this and two of the three rows had moved**: the top three by events are now MEDLINE,
+STRYKER CORPORATION (82,905 / 7,457 = 11.12) and TELEFLEX INCORPORATED (80,899 / 30,094 = 2.69), and the spread is
+27.9x rather than 13x. The table above is kept as the round-293 reading; the page no longer quotes it, because the
+paragraph reads `failure_rows` at render time.
+
 The largest failure count in our table belongs to a distributor with 8.5x Medtronic's registered catalogue,
 because a distributor registers everything it ships. Per device the spread is **13x** - which is the number
 that makes 「不是故障率」 a measurement rather than an apology.
@@ -47,6 +52,12 @@ def _text(failures: int = 277123) -> str:
         "entities": [{"name": "M", "devices": 1}], "queries": [], "timeline": [],
         "devices": 1, "studies": 0, "reported": 0, "complete_keys": 0, "clearances": 0,
         "clearance_coverage": {}, "failures": {"total": failures},
+        # Round 340: the paragraph reads these instead of quoting typed figures.
+        "failure_rows": [
+            {"name": "MEDLINE INDUSTRIES, INC.", "events": 100489, "devices": 252243, "per_device": 0.3985},
+            {"name": "STRYKER CORPORATION", "events": 82905, "devices": 7457, "per_device": 11.1178},
+            {"name": "TELEFLEX INCORPORATED", "events": 80899, "devices": 30094, "per_device": 2.6882},
+        ],
         "patents": {"held": 0, "sample": 980},
         "pma": {"numbers": 0, "available": True, "latest": []},
     })
@@ -66,12 +77,16 @@ def test_it_names_the_two_reasons():
 
 
 def test_it_carries_the_measured_spread():
-    """「不是故障率」 is an apology without a number; the 13x is the measurement."""
+    """「不是故障率」 is an apology without a number; the computed spread is the measurement.
+
+    Round 340: the figures come from `failure_rows` now, and the spread from those same rates - measured
+    11.1178 / 0.3985 = 27.9, not the 13 that was typed in before the store moved.
+    """
     text = _text()
     assert "MEDLINE" in text
     assert "100,489" in text
     assert "252,243" in text
-    assert "13 倍" in text
+    assert "27.9 倍" in text
 
 
 def test_a_zero_count_does_not_get_the_caveat():

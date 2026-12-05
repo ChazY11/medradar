@@ -4297,6 +4297,13 @@ def group_page(*, data: Mapping[str, Any]) -> str:
                           f'{n(int(_coverage.get("submissions") or 0))} 个批文号）——'
                           f'所以这里的 0 读作「不在我们抓到的这一片里」，不是「没有批文」。')
     _failures_total = int((data.get("failures") or {}).get("total") or 0)
+    # Round 340 (audit 9/20). The paragraph below used to quote seven typed figures; three of them no longer
+    # matched the store. `summary()` now carries the rows it cites.
+    _failure_rows = [row for row in (data.get("failure_rows") or []) if row.get("devices")]
+    # The spread the paragraph quotes, from the same rows - so it cannot drift from the per-device figures
+    # printed beside it.
+    _rates = [row["per_device"] for row in _failure_rows if row.get("per_device") is not None]
+    _spread = (max(_rates) / min(_rates)) if len(_rates) > 1 and min(_rates) > 0 else None
     # Round 274. 「批文 268 个」 was one number doing two jobs: all 268 are **K** numbers from
     # `udi_premarket`, and 「批文」 reads as 510(k) plus PMA. Measured 2026-12-05, Medtronic's PMA half is
     # **99 distinct numbers** (12,971 rows, because an approval is amended under one number). The two are
@@ -4365,11 +4372,17 @@ def group_page(*, data: Mapping[str, Any]) -> str:
         # what 「不是故障率」 means concretely, and it is why this number is not a safety ranking.
         + (f'<p class="small muted"><b>这不是故障率，也不能用来比谁更安全。</b>'
            f'MAUDE 的品牌字段是上报人手写的自由文本，上报是自愿的——数字大小取决于有多少人在报、'
-           f'登记了多少台，不是失效倾向。量过：我们表里最大的那行是 '
-           f'<code>MEDLINE INDUSTRIES, INC.</code>（100,489 条），它在注册表里登记了 <b>252,243</b> 台'
-           f'器械——美敦力的 8.5 倍，因为分销商把经手的一切都登记了。按台摊，MEDLINE 0.40 条/台、'
-           f'Cardinal Health 0.15、美敦力 2.00——<b>13 倍的跨度</b>说明这个数反映的是登记口径和上报习惯，'
-           f'不是失效倾向。要判断一台设备，看设备档案里按产品码统计的那一份。</p>'
+           f'登记了多少台，不是失效倾向。量过：我们表里失效最多的三行是 '
+           + '、'.join(
+               f'<code>{esc(str(row.get("name") or "")[:40])}</code>'
+               f'（{n(int(row.get("events") or 0))} 条 / {n(int(row.get("devices") or 0))} 台'
+               + (f' = {row["per_device"]:.2f} 条/台' if row.get("per_device") is not None else '')
+               + '）'
+               for row in _failure_rows)
+           + (f'——<b>{_spread:.1f} 倍的跨度</b>' if _spread else '')
+           + '说明这个数反映的是登记口径和上报习惯，不是失效倾向。'
+           '分销商把经手的一切都登记了，所以它能排在最前面而不说明它的器械更容易失效。'
+           '要判断一台设备，看设备档案里按产品码统计的那一份。</p>'
            if _failures_total else "")
         + (f'<p class="small muted">PMA 样本（可点开）：{_pma_sample}</p>' if _pma_sample else "")
         + (f'<p class="small muted">{_coverage_note}</p>' if _coverage_note else "")

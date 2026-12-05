@@ -53,12 +53,14 @@ def _source() -> str:
     return PAGES.read_text(encoding="utf-8")
 
 
-def test_the_paragraph_is_still_hardcoded():
-    """This test documents the defect. When it starts failing, the repair landed and this file should say so."""
+def test_the_paragraph_is_no_longer_hardcoded():
+    """Round 340 paid this debt: the seven typed figures are gone and the rows are read."""
     source = _source()
-    assert "美敦力的 8.5 倍" in source
-    assert "Cardinal Health 0.15" in source
-    assert "13 倍的跨度" in source
+    assert "美敦力的 8.5 倍" not in source
+    assert "Cardinal Health 0.15" not in source
+    assert "13 倍的跨度" not in source
+    assert "_failure_rows" in source
+    assert "_spread" in source
 
 
 def test_the_measured_values_are_recorded():
