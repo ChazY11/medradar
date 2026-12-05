@@ -4435,11 +4435,24 @@ def group_page(*, data: Mapping[str, Any]) -> str:
            f'<th>这个数是哪天为真的</th></tr></thead>'
            f'<tbody>{_denominators}</tbody></table>'
            if _denominators else "")
+        # Round 334 (audit 2/20). **Three groups hold patents and show no table at all.** Measured 2026-12-05:
+        # `PATENT_NAMES` is defined for three groups and empty for seven; of those seven, 捷迈邦美 holds **157**,
+        # 史赛克 **20** and 百特 **19**. So the page printed 「我们持有 157 件专利」 and then nothing - no
+        # denominator, no note, not even a dash. An absent table is worse than a zero in it, because a zero is a
+        # number a reader can question and an absent table is silence.
+        + (f'<p class="small muted">这张分组表这一页没有：这个集团的检索名还没有定义，'
+           f'所以<b>「{n(_held)} 件」没有分母可对</b>。上一条的数按名称族在专利库里匹配，'
+           f'它是真的，只是拆不开。这不是「抓了 0 条」。</p>'
+           if _held and not _denominators else "")
         + (f'<p class="small muted">最近几件：</p><ul class="small">{_latest}</ul>' if _latest else "")
-        + '<p class="small muted">源上自报是空的地方，是我们没拿到分母（源站对这个地址返回 503），'
-        '不是它没报。<b>「— 未检索过」是这张表里从来没有过这个检索名的记录</b>——'
-        '不是抓了 0 条。上面「持有」那一栏是另一个量：按名称族在专利库里匹配到的行，'
-        '两者口径不同，不要相减。</p></section>')
+        # Round 334. The closing note only makes sense when there is a table to read it under; on the three groups
+        # with no search names, the note above already explained the absence and this one would describe a table
+        # that is not there.
+        + ('<p class="small muted">源上自报是空的地方，是我们没拿到分母（源站对这个地址返回 503），'
+           '不是它没报。<b>「— 未检索过」是这张表里从来没有过这个检索名的记录</b>——'
+           '不是抓了 0 条。上面「持有」那一栏是另一个量：按名称族在专利库里匹配到的行，'
+           '两者口径不同，不要相减。</p>' if _denominators else '')
+        + '</section>')
 
     return layout(
         title=f"{label} · MedRadar", active="company",
