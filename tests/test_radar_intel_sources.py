@@ -18849,10 +18849,14 @@ def test_the_checker_bypasses_the_page_cache_and_the_ratchet_is_per_page():
     pages = (root / "medradar" / "radar" / "pages.py").read_text(encoding="utf-8")
     api = (root / "medradar" / "product" / "api.py").read_text(encoding="utf-8")
     check = (root / "tools" / "marked_cells_check.py").read_text(encoding="utf-8")
+    tool = (root / "tools" / "basis_check.py").read_text(encoding="utf-8")
 
     assert "CACHE_BYPASS" in freshness and "ContextVar" in freshness
     assert "if CACHE_BYPASS.get():" in pages
-    assert 'CACHE_BYPASS.set(bool(request.headers.get("x-medradar-selfcheck")))' in api
+    # Round 107b: 「不要节流我」与「给我新鲜渲染」是两件事。用自检头兼作新鲜头，会让 `pages warm` 永远测不到变热
+    # （实测 ops 5.39 s vs 5.73 s）——那条检查量的是"第二次读比第一次快"。
+    assert 'CACHE_BYPASS.set(bool(request.headers.get("x-medradar-fresh")))' in api
+    assert '"X-Medradar-Fresh": "1"' in tool
     assert "CACHE_BYPASS.reset(bypass)" in api, "旁路必须复位，否则同一个 worker 的下一个请求会继承它"
 
     assert "按页" in check and "grew" in check

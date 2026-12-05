@@ -93,7 +93,8 @@ HEAVY_STATEMENTS: tuple[tuple[str, tuple], ...] = (
 #: Round 94, measured: without this header the checker is throttled by the site's own expensive-query guard - three exports in a row returned
 #: `200`, then `429`, then `429`, and an `unknown` result silently **shortened** the run from 90 checks to 86. `tools/selfcheck.py` sends the same
 #: header for the same reason; the checker is a first-party client, not a stranger.
-SELFCHECK_HEADERS = {"X-Medradar-Selfcheck": "1", "User-Agent": "medradar-basis-check"}
+SELFCHECK_HEADERS = {"X-Medradar-Selfcheck": "1", "X-Medradar-Fresh": "1",
+                     "User-Agent": "medradar-basis-check"}
 
 
 def _fetch(base: str, path: str, timeout: float = 90.0) -> str | None:

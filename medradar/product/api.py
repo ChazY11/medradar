@@ -648,7 +648,11 @@ def create_app(
         # keep the cache and the checker compares page-against-database rather than cache-age-against-database.
         from ..radar.cache_switch import CACHE_BYPASS
 
-        bypass = CACHE_BYPASS.set(bool(request.headers.get("x-medradar-selfcheck")))
+        # Round 107b: `x-medradar-selfcheck` means "do not throttle me" and is sent by every self-check request. Using it to bypass the page cache
+        # made `pages warm` impossible to satisfy - that check measures whether the second read of a page is faster than the first, and with the
+        # bypass on for all of its own requests no page ever became warm (measured: ops 5.39 s vs 5.73 s, i.e. no warming at all). Freshness is a
+        # different intent, so it gets its own header, sent only by `basis_check`.
+        bypass = CACHE_BYPASS.set(bool(request.headers.get("x-medradar-fresh")))
         path = request.url.path
         if path.startswith(_SCANNING_PREFIXES) and "query" in request.query_params or (
                 path == "/download" and "q" in request.query_params):

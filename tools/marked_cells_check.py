@@ -51,14 +51,20 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--update-baseline", action="store_true")
     args = parser.parse_args(argv)
 
+    # Round 107: 数「格子种类」，不数「格子个数」。第 105 轮按个数做棘轮，部署后 `/preprints` 的列表从 50 行变成 52 行，
+    # 总数 181 → 183 就报红——那不是盲区变大，是列表变长。把数字归一成 `#` 之后，一行和五十行算同一种格子。
     found = cells(args.base)
-    distinct = {(item["page"], item["text"]) for item in found}
+    distinct = {(item["page"], item["tag"], re.sub(r"\d", "#", item["text"])) for item in found}
     by_page: dict[str, int] = {}
     for item in found:
         by_page[item["page"]] = by_page.get(item["page"], 0) + 1
 
-    print(f"  标记格 {len(found)} 个（去重 {len(distinct)}）· " +
-          " · ".join(f"{page} {count}" for page, count in sorted(by_page.items())))
+    kinds_by_page: dict[str, int] = {}
+    for page, _tag, _text in distinct:
+        kinds_by_page[page] = kinds_by_page.get(page, 0) + 1
+
+    print(f"  标记格 {len(found)} 个 · 种类 {len(distinct)}（" +
+          " · ".join(f"{page} {count}" for page, count in sorted(kinds_by_page.items())) + "）")
 
     path = Path(args.baseline)
     baseline = {}
@@ -67,11 +73,12 @@ def main(argv: list[str] | None = None) -> int:
             baseline = json.loads(path.read_text(encoding="utf-8"))
         except ValueError:
             baseline = {}
-    known = int(baseline.get("distinct") or 0)
+    known = int(baseline.get("kinds") or baseline.get("distinct") or 0)
 
     if args.update_baseline:
         path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(json.dumps({"distinct": len(distinct), "by_page": by_page}, ensure_ascii=False, indent=2),
+        path.write_text(json.dumps({"kinds": len(distinct), "kinds_by_page": kinds_by_page,
+                                     "cells": len(found)}, ensure_ascii=False, indent=2),
                         encoding="utf-8")
         print(f"  基线已更新为 {len(distinct)}（这是一个需要有人点头的动作）")
         return 0
@@ -81,9 +88,9 @@ def main(argv: list[str] | None = None) -> int:
         return 3
     # Round 106: 按页比。第 105 轮用总数比，部署后 `/preprints` 的列表短了两行，总数 183 → 181 —— 那会让"某页长了、另一页短了"互相抵消，
     # 也可能让"长的那页"因为"短的页"而被掩盖。分页比之后，每一页的涨落各自可见。
-    before = baseline.get("by_page") or {}
+    before = baseline.get("kinds_by_page") or baseline.get("by_page") or {}
     grew = []
-    for page, count in sorted(by_page.items()):
+    for page, count in sorted(kinds_by_page.items()):
         old_count = int(before.get(page, 0))
         if count > old_count:
             grew.append((page, old_count, count))
@@ -92,8 +99,8 @@ def main(argv: list[str] | None = None) -> int:
         for page, old_count, count in grew:
             print(f"    {page}: {old_count} → {count}")
         print("  每一格都要有人确认它仍是测量，不是主张。")
-        for page, text in sorted(distinct)[:5]:
-            print(f"    {page} · {text}")
+        for page, tag, text in sorted(distinct)[:5]:
+            print(f"    {page} · <{tag}> {text}")
         return 1
     if len(distinct) > known:
         print(f"  总数上升但按页没有单页上升（{known} → {len(distinct)}）——请核对基线")
@@ -101,7 +108,7 @@ def main(argv: list[str] | None = None) -> int:
     if len(distinct) < known:
         print(f"  盲区缩小了：{known} → {len(distinct)}（好事，但请更新基线让数字反映现实）")
         return 0
-    print(f"  与基线一致（{known} 个标记格）")
+    print(f"  与基线一致（{known} 种标记格）")
     return 0
 
 
