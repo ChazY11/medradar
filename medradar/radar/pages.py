@@ -3177,7 +3177,10 @@ def device_dossier(timeline: Any, *, query: str, store: Any = None,
         level = "集团级（不等于这台设备）" if getattr(trials, "method", "") == "sponsor_group" else "精确"
         rows = "".join(
             f'<tr><td>{esc((item.get("start_date") or "—")[:10])}</td>'
-            f'<td>{esc(item.get("nct_id") or "")}</td>'
+            # Round 212: measured on the box, `/trials?q=medtronic` held **16 NCT numbers and zero
+            # links** - the largest unlinked identifier surface left on the site. Same helper the
+            # company page uses.
+            f'<td>{_first_party_link("trial", item.get("nct_id") or "")}</td>'
             f'<td>{esc((item.get("title") or "")[:88])}</td>'
             f'<td class="muted small">{esc(item.get("status") or "")}</td>'
             f'<td class="num">{n(item.get("enrollment") or 0)}</td></tr>'
@@ -5463,7 +5466,7 @@ def company_page(*, data: Mapping[str, Any], suggestions: Sequence[str] = (), al
 
     trial_rows = "".join(
         f'<tr><td>{esc((item.get("start_date") or "—")[:10])}</td>'
-        f'<td>{esc(item.get("nct_id") or "")}</td>'
+        f'<td>{_first_party_link("trial", item.get("nct_id") or "")}</td>'
         f'<td>{esc((item.get("title") or "")[:80])}</td>'
         f'<td class="num">{n(item.get("enrollment") or 0)}</td></tr>'
         for item in (data.get("trial_recent") or [])[:8])

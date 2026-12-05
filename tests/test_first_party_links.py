@@ -106,3 +106,21 @@ def test_the_company_pma_table_links_its_numbers():
 def test_the_company_paper_table_links_its_identifiers():
     source = (ROOT / "medradar" / "radar" / "pages.py").read_text(encoding="utf-8")
     assert '_paper_link(item.get("paper_id") or "")' in source
+
+
+def test_no_trial_table_renders_a_bare_nct_number():
+    """Round 212: `/trials?q=medtronic` held 16 NCT numbers and zero links.
+
+    Every `nct_id` a table writes is either a first-party link or the site-internal `/trials?q=`
+    anchor - there is no third form that is allowed to end up as plain text.
+    """
+    source = (ROOT / "medradar" / "radar" / "pages.py").read_text(encoding="utf-8")
+    bare = [line.strip() for line in source.splitlines()
+            if '<td>{esc(item.get("nct_id") or "")}</td>' in line]
+    assert bare == [], bare
+
+
+def test_at_least_three_trial_tables_link_their_numbers():
+    source = (ROOT / "medradar" / "radar" / "pages.py").read_text(encoding="utf-8")
+    assert source.count('_first_party_link("trial"') >= 3, (
+        "fewer trial tables link than did in round 212")
