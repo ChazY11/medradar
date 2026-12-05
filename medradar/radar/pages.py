@@ -11879,7 +11879,23 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
                 codes[group.label] = _chart_codes.product_codes(store, group)
         finally:
             store.close()
-        return HTMLResponse(_chart_page(rows=rows, overlap_result=_chart_overlap(codes)))
+        # Round 311. The depth table comes from a snapshot, not a request: one scan of `udi_device` is 21.8 s.
+        # `tools/build_overlap_snapshot.py` writes it beside `map_page.json` and the nightly refreshes it. An
+        # absent file is passed through as `None` so the page can say 「还没算过」 rather than render nothing -
+        # a reader must be able to tell 「nothing overlaps」 from 「nobody ran the tool」.
+        depth: dict[str, Any] | None = None
+        depth_at = ""
+        snapshot_path = Path(str(getattr(service.paths, "root", ""))) / "overlap_depth.json"
+        if snapshot_path.is_file():
+            try:
+                loaded = json.loads(snapshot_path.read_text(encoding="utf-8"))
+                if isinstance(loaded, Mapping):
+                    depth = dict(loaded)
+                    depth_at = str(loaded.get("snapshot_at") or "")
+            except (OSError, ValueError):
+                depth = None
+        return HTMLResponse(_chart_page(rows=rows, overlap_result=_chart_overlap(codes),
+                                        depth=depth, depth_at=depth_at))
 
     # Canonical requests, in the order a first reader is likely to need them. Each one goes through
     # cached(), so the page is rendered once at startup instead of on the first click.

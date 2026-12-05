@@ -223,6 +223,56 @@ def overlap_payload(result: Mapping[str, Any]) -> dict[str, Any]:
     return {"labels": list(result.get("labels") or []), "peak": peak}
 
 
+def depth_section(snapshot: Mapping[str, Any] | None, *, snapshot_at: str = "") -> str:
+    """The threshold table and the widest codes - or an honest note that the snapshot is not there.
+
+    Round 311. Measured: 208 of the 279 shared codes carry two groups with ≥10 devices each, 96 carry two with
+    ≥100. That is what turns 「共享 279」 into something a reader can act on, and it comes from a 21.8 s scan, so
+    it arrives as a snapshot rather than a computation.
+
+    **An absent snapshot is stated.** A page that silently drops the section leaves the reader unable to tell
+    「nothing overlaps」 from 「nobody ran the tool」 - the distinction this programme has spent rounds on.
+    """
+    if not snapshot:
+        return ('<div class="card"><h2>重叠有多深</h2>'
+                '<p class="small muted"><b>这个数还没算过。</b>'
+                '它要扫一遍 520 万台器械（约 22 秒），所以不在请求里算，而是由 '
+                '<code>tools/build_overlap_snapshot.py</code> 写成快照、夜间刷新。'
+                '看不到这张表，意思是<b>还没有人跑过它</b>，不是「没有重叠」。</p></div>')
+
+    thresholds = snapshot.get("thresholds") or []
+    total = int(snapshot.get("multi_party") or 0)
+    rows = "".join(
+        f'<tr><td class="num">≥2 家各有 ≥{int(row.get("threshold") or 0)} 台</td>'
+        f'<td class="num">{int(row.get("codes") or 0)}</td>'
+        f'<td class="num">{100.0 * int(row.get("codes") or 0) / total:.0f}%</td></tr>'
+        for row in thresholds) if total else ""
+    when = f'<p class="small muted">快照：{_esc(snapshot_at)}</p>' if snapshot_at else ""
+
+    widest = []
+    for item in (snapshot.get("widest") or [])[:8]:
+        devices = item.get("devices") or {}
+        parts = "、".join(
+            f'{_esc(str(label))} {int(n):,}'
+            for label, n in sorted(devices.items(), key=lambda kv: -int(kv[1])))
+        widest.append(f'<li><a href="/code?code={_quote(str(item.get("code") or ""))}">'
+                      f'<code>{_esc(str(item.get("code") or ""))}</code></a> · '
+                      f'{int(item.get("groups") or 0)} 家 · {parts}</li>')
+
+    return ('<div class="card"><h2>重叠有多深</h2>'
+            + when
+            + f'<p class="small">三家以上同时在场的产品码共 <b>{total}</b> 个。'
+              '下面按「有几家在那个码上各自登记了至少 N 台器械」分层——'
+              '一层比一层接近真正的重叠。</p>'
+            + f'<table><thead><tr><th>口径</th><th>码数</th><th>占 {total}</th></tr></thead>'
+              f'<tbody>{rows}</tbody></table>'
+            + '<h3>最宽的八条（每家在那个码上的器械数）</h3>'
+            + f'<ul class="small">{"".join(widest)}</ul>'
+            + '<p class="small muted"><b>每条码的器械数可以点开核对。</b>'
+              '注意每条上各家的绝对量都不大：一个码全表几千台，十家里最多的也只占几个百分点——'
+              '这些分类握在专业厂商手里。</p></div>')
+
+
 def _fmt(value: Any) -> str:
     return "—" if value is None else f"{int(value):,}"
 
@@ -334,7 +384,9 @@ _SCRIPT = """
 
 
 def chart_page(*, rows: Sequence[Mapping[str, Any]], snapshot_at: str = "",
-               overlap_result: Mapping[str, Any] | None = None) -> str:
+               overlap_result: Mapping[str, Any] | None = None,
+               depth: Mapping[str, Any] | None = None,
+               depth_at: str = "") -> str:
     """The whole page body: the five-metric chart, then the overlap matrix, then the notes.
 
     Round 309 added the matrix. Both sections answer 「比较各家」 and they answer different questions: the first
@@ -370,6 +422,7 @@ def chart_page(*, rows: Sequence[Mapping[str, Any]], snapshot_at: str = "",
                  + _multi_party_list(overlap_result)
                  + f'<div class="card"><h2>这个数不能当竞争强度读</h2>'
                    f'<p class="small">{OVERLAP_CAVEAT}</p></div>'
-                 + f"<script>{_MATRIX_SCRIPT}</script>")
+                 + f"<script>{_MATRIX_SCRIPT}</script>"
+                 + depth_section(depth, snapshot_at=depth_at))
     body += '<p class="small muted"><a href="/">← 回到查询</a></p>'
     return layout(title="前十家并排 · MedRadar", body=body, active="company")
