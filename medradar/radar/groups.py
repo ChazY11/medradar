@@ -109,12 +109,19 @@ def _entities(store, group: Group) -> list[dict[str, Any]]:
     rows = store.conn.execute(
         f"SELECT labeler_duns, company_name, device_count FROM udi_company WHERE {condition}",
         group.entity_patterns).fetchall()
-    out = [{"name": str(name), "devices": int(devices or 0), "duns": (str(duns) if duns else "")}
-           for duns, name, devices in rows]
-    out.sort(key=lambda item: -item["devices"])
+    # Round 72, measured: `udi_company` holds one row per **DUNS**, and a legal name can have more than one ("强生" showed 23 where the register has 21
+    # names) - so listing rows as "法人" over-counted. Aggregate by name, keep every DUNS (premarket is keyed by DUNS), and report names.
+    merged: dict[str, dict[str, Any]] = {}
+    for duns, name, devices in rows:
+        key = str(name)
+        entry = merged.setdefault(key, {"name": key, "devices": 0, "duns": []})
+        entry["devices"] += int(devices or 0)
+        if duns:
+            entry["duns"].append(str(duns))
+    out = sorted(merged.values(), key=lambda item: -item["devices"])
 
     # Clearances and failures per entity, from the two tables that hold them by key rather than by a device JOIN.
-    duns = [item["duns"] for item in out if item["duns"]]
+    duns = [duns_id for item in out for duns_id in item["duns"]]
     clearances: dict[str, int] = {}
     if duns:
         marks = ",".join("?" for _ in duns)
@@ -126,7 +133,7 @@ def _entities(store, group: Group) -> list[dict[str, Any]]:
         except Exception:  # noqa: BLE001 - an absent table is a stated gap, not a crash
             clearances = {}
     for item in out:
-        item["clearances"] = clearances.get(item["duns"], 0)
+        item["clearances"] = sum(clearances.get(duns_id, 0) for duns_id in item["duns"])
     return out
 
 
@@ -242,7 +249,21 @@ def _patents(store, group: Group) -> dict[str, Any]:
         if not reported and name not in PATENT_NAMES.get(group.key, ()):
             continue
         rows.append({"name": name, "reported": reported, "fetched": fetched})
-    return {"held": len(held), "queries": rows}
+    # Round 72: a count of 52 says nothing about **what** we hold. The newest three, with their dates, let a reader check that these are the group's
+    # patents and see how recent the sample is - measured 2026-12-05: 美敦力 newest 2026-08-04, 强生 2026-06-23, 波科 2026-01-27.
+    latest: list[dict[str, Any]] = []
+    if patterns:
+        try:
+            for patent_id, patent_date, title in store.conn.execute(
+                    "SELECT p.patent_id, p.patent_date, p.title FROM bulk_patent p"
+                    " JOIN bulk_patent_assignee a ON a.patent_id = p.patent_id"
+                    f" WHERE {condition.replace('organization', 'a.organization')}"
+                    " GROUP BY p.patent_id ORDER BY p.patent_date DESC LIMIT 3", patterns):
+                latest.append({"patent_id": str(patent_id or ""), "date": str(patent_date or ""),
+                               "title": str(title or "")})
+        except Exception:  # noqa: BLE001 - one block fewer, never a broken page
+            latest = []
+    return {"held": len(held), "queries": rows, "latest": latest}
 
 
 def summary(store, group: Group) -> dict[str, Any]:

@@ -3835,7 +3835,11 @@ def _group_patent_block(data: Mapping[str, Any]) -> str:
     return ('<section class="card"><h2>专利</h2>'
             f'<p>{lead}</p>'
             f'<table class="grid"><thead><tr><th>检索名</th><th>源上自报</th><th>已落库</th></tr></thead><tbody>{rows}</tbody></table>'
-            f'{missing_note}</section>')
+            + (('<p class="small muted">最近几件：</p><ul class="small">'
+                 + "".join(f'<li>{esc(str(item["date"]))} · <code>{esc(str(item["patent_id"]))}</code> · '
+                           f'{esc(str(item["title"])[:90])}</li>' for item in (patents.get("latest") or []))
+                 + '</ul>') if patents.get("latest") else "")
+            + f'{missing_note}</section>')
 
 def _group_clearance_block(data: Mapping[str, Any]) -> str:
     """Clearances and failures for a group, with the coverage of the table that holds the clearances.
@@ -3880,10 +3884,23 @@ def group_page(*, data: Mapping[str, Any]) -> str:
                             + gap_note("company_not_in_register")
                             + '<p class="small muted"><a href="/">← 回到查询</a></p>'))
 
+    # Round 72: the sentence described devices and trials and stopped. A reader deciding whether to trust this page needs the other two lines in the
+    # same breath, each with the base it is counted on - and patents need their denominator, because a bare count reads the same whether the company
+    # owns few or we harvested few.
+    patents = data.get("patents") or {}
+    held_patents = int(patents.get("held") or 0)
+    reported_patents = sum(int(q.get("reported") or 0) for q in (patents.get("queries") or []))
+    patent_phrase = (f"专利持有 <b>{n(held_patents)}</b> 件（源上自报 {n(reported_patents)} 件的"
+                     f" {held_patents / reported_patents * 100:.2f}%）" if reported_patents and held_patents
+                     else f"专利持有 <b>{n(held_patents)}</b> 件（自报总数未记下）")
+    clearances = int(data.get("clearances") or 0)
+    clearance_phrase = (f"批文 <b>{n(clearances)}</b> 个批文号" if clearances
+                        else "批文在这张子集里为 0（没采到，不是没有）")
     verdict = (f"{esc(label)}（{esc(english)}）在 FDA 注册表里是 <b>{len(entities)}</b> 个法人、"
                f"<b>{n(data.get('devices') or 0)}</b> 台器械；"
                f"试验按 <b>{len(queries)}</b> 个查询名检索，已抓到 <b>{n(data.get('studies') or 0)}</b> 个不同的试验"
-               f"（官方自报合计 {n(data.get('reported') or 0)}，其中 {int(data.get('complete_keys') or 0)} 个查询名已抓满）。")
+               f"（官方自报合计 {n(data.get('reported') or 0)}，其中 {int(data.get('complete_keys') or 0)} 个查询名已抓满）；"
+               f"{clearance_phrase}；{patent_phrase}。")
     # Round 70: clearances and failures were already computed per entity and then not shown, so the table answered one question out of three.
     entity_rows = "".join(
         f'<tr><td><a href="/company?q={quote(str(item["name"]))}">{esc(str(item["name"])[:60])}</a></td>'
