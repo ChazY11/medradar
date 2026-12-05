@@ -405,7 +405,10 @@ def coverage(reference, *, corpus_dir: str | Path | None = None,
     parts["swept_codes"] = windows.get("swept_codes")
     parts["swept_outside_leader"] = windows.get("swept_outside_leader")
     denominator = sweeper_census or register_codes
-    if denominator and checked < denominator:
+    # Round 341 (audit 10/20). `checked` is `None` when the census could not be read, and `None < 946` raises
+    # TypeError - so the degraded path would crash the page instead of saying it could not tell. Measured by
+    # disabling the census against the production store.
+    if denominator and checked is not None and checked < denominator:
         detail = (f"已检查 {checked:,} 个产品码（其中 {empty:,} 个查了没有任何可连接的失效记录）。"
                   f"可扫的码是那些出现在某台有批文设备上的码，共 {denominator:,} 个；"
                   f"寄存器里还有 {max(0, register_codes - denominator):,} 个码没有和任何批文关联，"
