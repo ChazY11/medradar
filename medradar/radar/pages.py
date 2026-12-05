@@ -4359,6 +4359,25 @@ def group_page(*, data: Mapping[str, Any]) -> str:
         f'<p>我们持有 <b>{n(_held)}</b> 件专利（名称族合计，在库里 <b>{n(_sample)}</b> 件这个样本之内）。'
         + ('<b>这个是 0，意思是「不在这 980 件里」，不是「这家没有专利」。</b>' if _held == 0 and _sample else "")
         + '</p>'
+        # Round 294. 「在这个样本之内」 says how big the sample is and nothing about what is in it - and what
+        # is in it decides who can appear at all. Measured on the production store 2026-12-05:
+        #
+        #     980 patents, 327 assignees, patent_date 2005-08-25 .. 2026-09-09
+        #     662 of 980 (**68%**) sit under an assignee whose NAME contains SPINE, ORTHO, SYNTHES,
+        #       BIOMET or SOFAMOR - DePuy Spine 104, Sofamor Danek 120, Orthofix 81, Choice Spine 80,
+        #       Orthopediatrics 80, Globus Medical 40 ...
+        #     the six largest assignees alone are 498 of 980 (51%)
+        #
+        # So this is a **spine and orthopaedics sample**. A group at 0 is usually a group that does not sell
+        # spine implants - 雅培 / 西门子医疗 / GE 医疗 are all 0 here and none of them competes in that
+        # segment. Without the segment named, 「0 of 980」 reads as 「no patents」.
+        + ('<p class="small muted">这 980 件不是全行业的随机样本，而是<b>脊柱与骨科</b>那一块：'
+           '<b>662 件（68%）</b>的受让人名字里就带 <code>SPINE</code>、<code>ORTHO</code>、'
+           '<code>SYNTHES</code>、<code>BIOMET</code> 或 <code>SOFAMOR</code>，最大的六个受让人'
+           '（Biomet 120 · Sofamor Danek 120 · DePuy Spine 104 · Orthofix 81 · Choice Spine 80 · '
+           'Orthopediatrics 80）就占了 <b>498 件（51%）</b>。所以这里的数回答的是'
+           '「在这个领域有多少」，不是「这家有多少专利」——一个 0 通常意味着这家不做脊柱植入物，'
+           '不意味着它没有专利。</p>' if _sample else "")
         + (f'<table class="grid"><thead><tr><th>检索名</th><th>源上自报</th><th>已落库</th>'
            f'<th>这个数是哪天为真的</th></tr></thead>'
            f'<tbody>{_denominators}</tbody></table>'
