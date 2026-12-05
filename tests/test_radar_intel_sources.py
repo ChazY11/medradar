@@ -18745,6 +18745,11 @@ def test_the_self_measurements_that_change_every_night_are_named():
 
     RE = chr(92)
     root = _P(__file__).resolve().parents[1]
+    # Round 103b: identifiers must not be read as numbers. `biorxiv_10.64898_2026.11.12.759722` produced "759722" and six such ids in one night
+    # made the ratchet report six numbers that are not numbers; a dot or underscore flanked by word characters is part of an id.
+    census_text = (root / "tools" / "number_census.py").read_text(encoding="utf-8")
+    assert 'if before in "._" and match.start() != len(text) and match.start() >= 2:' in census_text
+    assert 'if after in "._" and match.end() + 1 < len(text):' in census_text
     verdict = (root / "tools" / "night_verdict.py").read_text(encoding="utf-8")
     census = (root / "tools" / "number_census.py").read_text(encoding="utf-8")
 
