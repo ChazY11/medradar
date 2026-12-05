@@ -236,6 +236,32 @@ def audit(base: str, db: str, *, pages: dict[str, str] | None = None) -> dict:
                            "page": (_num(match.group(1)) if match else None), "store": want,
                            "ok": match is not None and _num(match.group(1)) == want,
                            **({} if match else {"why": "页面上找不到这个数"})})
+    # --- /code?code=FPA: a product-code page prints three numbers, and each has a direct SQL answer. Round 79.
+    # The predicate is the page's own (`UPPER(product_codes) LIKE '%FPA%'`), which costs ~10 s over 5.2M rows - fine for a deploy-time check, and
+    # the reason the page itself must never run it per request.
+    code_text = fetch_plain("/code?code=FPA")
+    if code_text is not None:
+        try:
+            devices = int(conn.execute(
+                "SELECT COUNT(*) FROM udi_device WHERE UPPER(product_codes) LIKE ?", ("%FPA%",)).fetchone()[0] or 0)
+            companies = int(conn.execute(
+                "SELECT COUNT(DISTINCT company_name) FROM udi_device WHERE UPPER(product_codes) LIKE ?",
+                ("%FPA%",)).fetchone()[0] or 0)
+            failures = int(conn.execute(
+                "SELECT COUNT(*) FROM maude_failure_index WHERE UPPER(product_code) = ?", ("FPA",)).fetchone()[0] or 0)
+        except sqlite3.Error:
+            # A store without these tables cannot answer; recording -1 as the "expected" value would turn "cannot compare" into a number.
+            devices = companies = failures = None
+        for label, regex, want in ([]
+                                   if devices is None else (("码下器械", r"这个码下有 \s*([\d,]+) \s*台", devices),
+                                   ("码下公司", r"([\d,]+) \s*家\s*公司", companies),
+                                   ("码下失效", r"([\d,]+) \s*条\s*失效记录", failures))):
+            match = re.search(regex, code_text)
+            checks.append({"group": "/code?code=FPA", "quantity": label,
+                           "page": (_num(match.group(1)) if match else None), "store": want,
+                           "ok": match is not None and _num(match.group(1)) == want,
+                           **({} if match else {"why": "页面上找不到这个数"})})
+
     # --- the exports. Round 78: the last round's three defects (a 500, a header-only CSV, and zeros invented inside a file) were all found by a
     # person reading the artefact. An export travels further than the page, so it gets the same treatment: parse it and compare with the store.
     from urllib.parse import quote as _quote
