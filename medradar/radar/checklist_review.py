@@ -38,7 +38,9 @@ REVIEWS: tuple[Review, ...] = (
     Review("host audit", "结构", "有", "listener", ""),
     # Round 46: added after four minutes of 500s that no hand check reproduced — every manual probe opened the store read-only, while the service
     # opens it write-capable and runs the schema check. This one takes the service's own path.
-            Review("stats parity", "结构", "有", "store_stats",
+            Review("basis check", "结构", "有", "basis_check",
+           "把页面渲染出的文字与库里的 SQL 各算一遍；不复用页面代码，共用代码会共用错误"),
+    Review("stats parity", "结构", "有", "store_stats",
            "页面读的物化计数与库实时计数比对；快照新时容忍小漂移，旧了就是旧数"),
     Review("source parity", "结构", "有", "source_parity",
            "探针观测到的每个源，页面上都必须被提到；只比存在性，不比措辞"),
