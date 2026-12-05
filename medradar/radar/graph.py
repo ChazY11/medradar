@@ -642,6 +642,33 @@ class TechnologyGraph:
                     "valid_from": edge["valid_from"],
                 }
 
+        # Co-occurrence, defined as "cited by the same record", never as "many rows between the
+        # two". In this store an edge is versioned: measured 2026-12-05, the 27,532
+        # RELATED_TECHNOLOGY_TOPIC rows collapse to 112 pairs with one row each after the as-of
+        # cut, because those rows are the history of one relation, not repeated evidence. Counting
+        # rows there would have drawn a picture whose line widths mean "how often we re-recorded
+        # this", which is not a fact about the field.
+        #
+        # The numbers below come from the same walk as everything else, so the drawing can never
+        # disagree with `counts`. `topic_docs` counts distinct source records, so one record citing
+        # a topic twice is one document.
+        topic_links: dict[tuple[str, str], int] = {}
+        topic_docs: dict[str, set[str]] = {}
+        record_topics: dict[str, set[str]] = {}
+        for edge in edges:
+            if edge["edge_type"] not in (EDGE_PUBLICATION_TOPIC, EDGE_RECORD_TOPIC):
+                continue
+            topic_id = edge["dst"]["node_id"].split(":", 1)[1]
+            record_id = edge["src"]["node_id"]
+            topic_docs.setdefault(topic_id, set()).add(record_id)
+            record_topics.setdefault(record_id, set()).add(topic_id)
+        for cited in record_topics.values():
+            ordered = sorted(cited)
+            for left_index in range(len(ordered)):
+                for right_index in range(left_index + 1, len(ordered)):
+                    pair = (ordered[left_index], ordered[right_index])
+                    topic_links[pair] = topic_links.get(pair, 0) + 1
+
         # product -> topic, from evidence that a *product* is filed under that topic. Two bases,
         # kept separate: a vendor statement (a reported capability) and a regulatory record whose
         # product code places the device in the topic (weaker, and labelled as such).
@@ -832,6 +859,9 @@ class TechnologyGraph:
                 "companies": company_branches,
             })
 
+        for entry in tree:
+            entry["documents_total"] = len(topic_docs.get(entry["topic_id"], ()))
+
         return {
             "known_at": snapshot["known_at"],
             "valid_at": snapshot["valid_at"],
@@ -844,6 +874,12 @@ class TechnologyGraph:
                 "nodes": len(nodes),
                 "edges": len(edges),
             },
+            # The pairs a reader can see as chords. Sorted so two runs over the same store
+            # produce byte-identical payloads, which is what makes the snapshot cacheable.
+            "topic_links": [
+                {"a": a, "b": b, "weight": weight}
+                for (a, b), weight in sorted(topic_links.items())
+            ],
             "time_semantics": _time_semantics(reconstructed),
         }
 

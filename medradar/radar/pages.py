@@ -44,6 +44,7 @@ from typing import Any, Mapping, Sequence
 # a dead constant with the live value (300.0) is the kind of thing a later reader "fixes" in good faith.
 
 from .theme import CSS  # the visual layer lives in `theme.py`, so a redesign is a reviewable CSS diff
+from .map_svg import render_technology_map  # the map picture is drawn from the same payload, not a second query
 
 
 _CSS = f"<style>{CSS}</style>"
@@ -4059,6 +4060,15 @@ def map_page(*, payload: Mapping[str, Any], snapshot_at: str = "") -> str:
   <tbody>{''.join(rows) or '<tr><td colspan=3 class=muted>这个主题下还没有证据</td></tr>'}</tbody></table>
 </div>""")
 
+    # The picture is drawn from this payload alone. Asking the graph a second time for the same
+    # numbers would let the drawing disagree with the sentence above it, which is the defect the
+    # product exists to avoid - so an empty payload draws nothing rather than a half-filled map.
+    diagram = render_technology_map(topics, payload.get("topic_links"))
+    picture = (f'<div class="tech-map-wrap">{diagram}</div>'
+               f'<p class="small muted">图的读法：圆面积按「引用该主题的不同记录数」画，'
+               f'线粗是两个主题的共现次数，颜色是技术族。'
+               f'每个主题都能点进去看出处；这张图不排序公司、不画趋势。</p>') if diagram else ""
+
     body = f"""
 <h1>科技地图：谁在做哪一块</h1>
 {_snapshot_age_line(snapshot_at)}
@@ -4069,6 +4079,7 @@ def map_page(*, payload: Mapping[str, Any], snapshot_at: str = "") -> str:
 <b>{n(counts.get("edges"))} 条关联</b>；每一条"某公司在做某主题"都挂着出处，可以点开核对。
 标着 <code>TOPIC_RELATED</code> 的是<b>按文本规则关联</b>的，比 <code>CONFIRMED</code> 弱——不要把两者当成一件事。</p>
 <p class="small muted">时间语义：{esc((payload.get("time_semantics") or {}).get("statement_zh") or "")}</p>
+{picture}
 {''.join(cards) or gap_note("no_topic_evidence")}
 """
     return layout(title="科技地图 · MedRadar", body=body, active="map")
