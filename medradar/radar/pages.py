@@ -3932,8 +3932,8 @@ def group_page(*, data: Mapping[str, Any]) -> str:
         for item in queries)
     return layout(
         title=f"{label} · MedRadar", active="company",
-        body=(f'<p class="small muted"><a href="/">查询</a> › {esc(label)}</p>'
-              f'<h1>{esc(label)}</h1>'
+        body=(_crumbs([("首页", "/"), (label, "")])
+              + f'<h1>{esc(label)}</h1>'
               f'<p class="lede">{verdict}</p>'
               + (f'<p class="small muted">{esc(note)}</p>' if note else "")
               + _group_timeline_block(data)
@@ -5367,6 +5367,7 @@ def company_page(*, data: Mapping[str, Any], suggestions: Sequence[str] = (), al
         field_block = ""
 
     body = f"""
+{_crumbs([("首页", "/"), (name, "")])}
 <p class="small muted"><a href="/">← 重新查询</a></p>
 <h1>{esc(name)}</h1>{_company_verdict(data)}<p class="lede">{esc(data.get("matched_by") or "")} · DUNS {esc(data.get("labeler_duns") or "—")}
  · <a href="/compare?q={esc(name)}">与其他公司对比</a></p>
