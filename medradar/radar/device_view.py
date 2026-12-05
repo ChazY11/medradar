@@ -169,13 +169,17 @@ class TrialHistory:
     own: int = 0
     group_other: int = 0
     unknown_sponsor: int = 0
+    #: Round 103: 检索自报的总数大于已抓数量时，页面上的数是**上限截断后的**，必须写明。
+    capped: bool = False
+    reported: int | None = None
     """How many company names the trial table was filled by - the denominator behind a "not searched" answer."""
 
     def to_dict(self) -> dict[str, Any]:
         return {"available": self.available, "sponsor": self.sponsor, "trials": self.trials,
                 "recent": self.recent[:5], "method": self.method, "gap": self.gap,
                 "own": self.own, "group_other": self.group_other,
-                "unknown_sponsor": self.unknown_sponsor}
+                "unknown_sponsor": self.unknown_sponsor,
+                "capped": self.capped, "reported": self.reported}
 
 
 @dataclass
@@ -677,7 +681,9 @@ def trial_history(reference, ref: DeviceRef, *, limit: int = 5) -> TrialHistory:
                                 trials=int(result["trials"]), recent=result["recent"],
                                 method=basis, own=int(split.get("own") or 0),
                                 group_other=int(split.get("group_other") or 0),
-                                unknown_sponsor=int(split.get("unknown") or 0))
+                                unknown_sponsor=int(split.get("unknown") or 0),
+                                capped=bool(result.get("capped")),
+                                reported=(int(result["reported"]) if result.get("reported") is not None else None))
     # Nothing matched: was this company ever searched for? If not, the gap is our backlog, not their inactivity.
     from .trials import searched_keys
 

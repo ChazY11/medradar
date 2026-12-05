@@ -18704,6 +18704,33 @@ def test_the_group_trial_count_is_split_by_who_actually_sponsors_it():
     assert normalise_sponsor("Howmedica Osteonics Corp.") == "HOWMEDICA OSTEONICS"
 
 
+def test_a_capped_trial_count_says_it_is_capped():
+    """Programme round 103. The trial table was found by searches capped at 200 rows, and **8** query keys sit at that cap. Measured:
+
+        COLLEGE    自报 13,919 · 已抓 200 · 缺 13,719
+        SURGICAL   自报    590 · 已抓 200 · 缺    390
+        STRYKER    自报    297 · 已抓 200 · 缺     97
+
+    The device page printed 「200 在研试验」 for those companies as though it were the total, which is the exact thing the constitution forbids
+    (「抓取上限写明」). `trials_for_sponsor` already returned `capped` and `reported`; nothing carried them to the page, so the information existed
+    and was dropped. This pins the whole path: the dataclass fields, the sentence, and the three numbers `basis_check` compares."""
+    from pathlib import Path as _P
+
+    root = _P(__file__).resolve().parents[1]
+    device_view = (root / "medradar" / "radar" / "device_view.py").read_text(encoding="utf-8")
+    pages = (root / "medradar" / "radar" / "pages.py").read_text(encoding="utf-8")
+    tool = (root / "tools" / "basis_check.py").read_text(encoding="utf-8")
+
+    assert "capped: bool = False" in device_view
+    assert "reported: int | None = None" in device_view
+    assert "capped=bool(result.get(\"capped\"))" in device_view
+    assert "这是一个上限，不是全部" in pages
+    assert "还差" in pages
+    # 检查器比三个数：已抓 / 自报 / 缺口
+    for label in ("上限·已抓", "上限·自报", "上限·缺口"):
+        assert label in tool, label
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 

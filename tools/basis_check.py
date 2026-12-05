@@ -527,6 +527,31 @@ def audit(base: str, db: str, *, pages: dict[str, str] | None = None) -> dict:
         except sqlite3.Error:
             skipped.append({"group": "/device · 规格条目", "why": "spec_counts 表缺失或读不出"})
 
+    # --- /device 的「上限」提示。Round 103, measured: **8** trial query keys are truncated by the 200-row fetch cap, worst `COLLEGE`
+    # 自报 13,919 / 已抓 200. A capped count printed as a total is exactly what the constitution forbids, so the page now says it - and this
+    # compares the three numbers it says (已抓 / 自报 / 还差) against `trial` and `trial_query_total`.
+    _cap_html = fetch_raw("/device?query=07613327711608")
+    if _cap_html is not None:
+        try:
+            fetched = int(conn.execute(
+                "SELECT COUNT(DISTINCT nct_id) FROM trial WHERE query_key = ?", ("STRYKER",)).fetchone()[0] or 0)
+            reported_row = conn.execute(
+                "SELECT reported FROM trial_query_total WHERE query_key = ?", ("STRYKER",)).fetchone()
+            reported = int(reported_row[0]) if reported_row and reported_row[0] is not None else None
+        except sqlite3.Error:
+            fetched, reported = -1, None
+            skipped.append({"group": "/device · 上限", "why": "trial/trial_query_total 读不出"})
+        if fetched >= 0 and reported:
+            for label, regex, want in (
+                    ("上限·已抓", r"本页的\s*([\d,]+)\s*条是抓取上限截断后的结果", fetched),
+                    ("上限·自报", r"检索本身自报\s*<b>([\d,]+)</b>\s*条", reported),
+                    ("上限·缺口", r"还差\s*([\d,]+)\s*条没有抓", reported - fetched)):
+                match = re.search(regex, _cap_html)
+                got = _num(match.group(1)) if match else None
+                checks.append({"group": "/device · 上限", "quantity": label,
+                               "page": got, "store": want, "ok": got == want,
+                               **({} if match else {"why": "页面上没解析到这个数"})})
+
     # --- /device 的试验拆分。Round 102: the card says 「1,678 在研试验（集团级）」 and a reader easily reads that as「这家法人做了 1,678 个」.
     # Measured when it was added: 本法人 **63**（3.8%）· 集团其它法人 **1,615**. The check re-implements the documented rule
     # (normalise the sponsor, drop corporate suffixes, require exact equality with the company's core name) rather than calling

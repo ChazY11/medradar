@@ -129,7 +129,16 @@ def test_activation_is_deferred_under_memory_pressure_and_retried(pipeline_env, 
     assert (status["guard"] or {}).get("reasons")
     assert holder.get().snapshot_id == old_snapshot
 
+    # Round 103, and this is the K-24 flake at last with a named cause: `monkeypatch.undo()` handed the decision back to the **real** guard, which
+    # reads actual available memory. Running alone the machine has room and the reload happens; running inside the full suite it may not, the guard
+    # keeps deferring, and `wait_for_reload(60)` times out - measured this round as one failure out of a 2,382-test run, passing on every isolated
+    # re-run. A test that depends on how busy the developer's machine is will fail for reasons unrelated to the code it checks, so the permissive
+    # decision is made explicit instead of hoped for. The assertions are unchanged.
+    def allow(policy, **kwargs):
+        return resources.GuardDecision(True, policy, _snapshot(available_mb=4096), (), 0)
+
     monkeypatch.undo()
+    monkeypatch.setattr(resources, "evaluate_guard", allow)
     holder._next_check = 0.0
     holder._next_attempt_at = 0.0
     assert holder.get().snapshot_id == old_snapshot
