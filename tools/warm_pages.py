@@ -27,6 +27,11 @@ from pathlib import Path
 
 #: Pages that are expensive cold, with the query shape a reader actually uses.
 DEFAULT_PAGES: tuple[tuple[str, str], ...] = (
+    # Round 41, measured from a second machine in another region (Nanjing -> Guangzhou):
+    # the homepage was the only route still paying cold start - first byte 3997 ms against
+    # 388/477/421 ms for /areas, /sources and /ops in the same run. It is the page every
+    # reader sees first and it was the one page this list never warmed.
+    ("home", "/"),
     ("ops", "/ops"),
     ("sources", "/sources"),
     ("company", "/company?" + urllib.parse.urlencode({"q": "BIOMET"})),
