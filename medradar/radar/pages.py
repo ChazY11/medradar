@@ -3216,7 +3216,10 @@ def device_dossier(timeline: Any, *, query: str, store: Any = None,
         level = "设备名匹配" if getattr(papers, "level", "") == "device" else "公司级匹配（不等于这台设备）"
         rows = "".join(
             f'<tr><td>{esc((item.get("year") or "—")[:10])}</td>'
-            f'<td>{esc(item.get("paper_id") or "")}</td>'
+            # Round 211: `_degraded_source_url` already knew how to turn a PMC id or a DOI into a
+        # resolvable URL; this table just never asked. Papers are cited as evidence, so an
+        # identifier a reader cannot open is the one thing this column must not be.
+        f'<td>{_paper_link(item.get("paper_id") or "")}</td>'
             f'<td>{esc((item.get("title") or "")[:90])}</td></tr>'
             for item in (papers.recent or [])[:8])
         terms = "、".join(esc(t) for t in (papers.terms or [])[:5])
@@ -4693,6 +4696,22 @@ def _first_party_url(kind: str, identifier: str) -> str:
     return ""
 
 
+def _paper_link(identifier: str) -> str:
+    """A paper id as a link when it is a PMC id or a DOI, plain text otherwise.
+
+    Papers reach these tables through `paper_term` and `paper_meta`, whose keys are sometimes a DOI and
+    sometimes a cache key like `biorxiv_10.64898_2026.11.05.764175`. `_degraded_source_url` already
+    resolves both shapes plus PMC ids; a key it does not recognise stays text rather than becoming a
+    dead link.
+    """
+    label = esc(str(identifier or ""))
+    url = _degraded_source_url(str(identifier or ""))
+    if not url:
+        return label
+    return (f'<a href="{esc(url)}" rel="noopener noreferrer" target="_blank"'
+            f' title="在原始来源打开">{label}</a>')
+
+
 def _first_party_link(kind: str, identifier: str, *, extra: str = "") -> str:
     """The identifier as a link to its source, or as plain text when the shape is unknown."""
     label = esc(str(identifier or ""))
@@ -5482,7 +5501,11 @@ def company_page(*, data: Mapping[str, Any], suggestions: Sequence[str] = (), al
                           f'这家占 <b>{_pma["share"]}%</b>。</p>')
 
     pma_rows = "".join(
-        f'<tr><td>{esc(item.get("pma_number") or "")}'
+        # Round 211: the table listed eight approval numbers as plain text. A PMA number is not
+        # one record - openFDA returns 87 rows for `pma_number:"P790017"` because the FDA keeps
+        # amending an approval - so the link goes to the number's page, where every supplement is
+        # listed alongside it.
+        f'<tr><td>{_first_party_link("pma", item.get("pma_number") or "")}'
         f'{" " + esc(item["supplement"]) if item.get("supplement") else ""}</td>'
         f'<td>{esc((item.get("trade_name") or "")[:70])}</td>'
         f'<td>{esc((item.get("decision_date") or "")[:10])}</td>'

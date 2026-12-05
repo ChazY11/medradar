@@ -23,7 +23,11 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from medradar.radar.pages import _first_party_link, _first_party_url  # noqa: E402
+from medradar.radar.pages import (  # noqa: E402
+    _first_party_link,
+    _first_party_url,
+    _paper_link,
+)
 
 
 def test_the_four_identifier_shapes_reach_their_real_source():
@@ -78,3 +82,27 @@ def test_every_url_this_helper_emits_is_https():
     for url in produced:
         assert url.startswith("https://"), url
         assert re.match(r"^https://[a-z0-9.-]+/", url), url
+
+
+def test_a_paper_id_resolves_through_the_helper_that_already_existed():
+    """Round 211: `_degraded_source_url` knew PMC ids and DOIs; the company paper table never asked."""
+    assert "pmc.ncbi.nlm.nih.gov/articles/PMC1234567" in _paper_link("PMC1234567")
+    assert "doi.org/10.1038/s41586-020-1234-5" in _paper_link("10.1038/s41586-020-1234-5")
+    assert "doi.org/10.64898/2026.11.05.764175" in \
+        _paper_link("biorxiv_10.64898_2026.11.05.764175")
+
+
+def test_an_unknown_paper_key_stays_text():
+    assert _paper_link("some-cache-key") == "some-cache-key"
+    assert _paper_link("") == ""
+
+
+def test_the_company_pma_table_links_its_numbers():
+    source = (ROOT / "medradar" / "radar" / "pages.py").read_text(encoding="utf-8")
+    assert '_first_party_link("pma", item.get("pma_number") or "")' in source, (
+        "the company PMA table stopped linking its approval numbers")
+
+
+def test_the_company_paper_table_links_its_identifiers():
+    source = (ROOT / "medradar" / "radar" / "pages.py").read_text(encoding="utf-8")
+    assert '_paper_link(item.get("paper_id") or "")' in source
