@@ -464,6 +464,52 @@ def audit(base: str, db: str, *, pages: dict[str, str] | None = None) -> dict:
                        "page": (label + "匹配" if f"{label}匹配" in text else "未标注"), "store": f"{label}匹配",
                        "ok": f"{label}匹配" in text})
 
+    # --- /device 的「批文」一栏。Round 97: the count is of **distinct submission numbers** linked to the device's `di:` key, not of rows - measured
+    # on `di:03573026531003` (17 rows, 7 submissions) the page says **7**, and on `di:30840143904473` (5 rows, 3) it says **3**. Rows would have been
+    # the easy thing to count and the wrong one, which is exactly the constitution's 「行数 ≠ 记录数」.
+    for di, why in (("00724995089511", "行数=去重=20"),
+                    ("03573026531003", "17 行 / 7 个批文号，页面必须说 7"),
+                    ("30840143904473", "5 行 / 3 个批文号，页面必须说 3"),
+                    ("70681490225747", "没有器械级批文关联，页面必须说 0")):
+        device_html = fetch_raw("/device?query=" + di)
+        if device_html is None:
+            continue
+        try:
+            expected = int(conn.execute(
+                "SELECT COUNT(DISTINCT submission_number) FROM udi_premarket WHERE device_key = ?",
+                ("di:" + di,)).fetchone()[0] or 0)
+        except sqlite3.Error:
+            continue
+        match = re.search(r"<b>([\d,]+)</b>\s*<span>批文</span>", device_html)
+        got = _num(match.group(1)) if match else None
+        checks.append({"group": f"/device · {di}", "quantity": f"批文（{why}）", "page": got,
+                       "store": expected, "ok": got == expected,
+                       **({} if match else {"why": "页面上没解析到批文卡"})})
+
+    # The disclosure the page makes about its own coverage: 「这些关系只连到 17,613 台器械（占 5,258,159 台的 0.33%）」.
+    # Round 97: this is a promise about how thin the link is, so it is worth checking as much as any result.
+    disclosure_html = fetch_raw("/device?query=70681490225747")
+    if disclosure_html is not None:
+        try:
+            linked = int(conn.execute(
+                "SELECT COUNT(DISTINCT p.device_key) FROM udi_premarket p"
+                " JOIN udi_device d ON d.device_key = p.device_key").fetchone()[0] or 0)
+            total_devices = int(conn.execute("SELECT COUNT(*) FROM udi_device").fetchone()[0] or 0)
+        except sqlite3.Error:
+            linked = total_devices = 0
+        if total_devices:
+            match = re.search(r"只连到\s*([\d,]+)\s*台器械", disclosure_html)
+            got = _num(match.group(1)) if match else None
+            checks.append({"group": "/device · 覆盖披露", "quantity": "有批文关联的器械数",
+                           "page": got, "store": linked, "ok": got == linked,
+                           **({} if match else {"why": "页面上没解析到这个数"})})
+            match_pct = re.search(r"占\s*[\d,]+\s*台的\s*([\d.]+)%", disclosure_html)
+            want_pct = round(linked / total_devices * 100, 2)
+            got_pct = float(match_pct.group(1)) if match_pct else None
+            checks.append({"group": "/device · 覆盖披露", "quantity": "覆盖率",
+                           "page": got_pct, "store": want_pct,
+                           "ok": got_pct is not None and abs(got_pct - want_pct) < 0.006})
+
     # The share the brand branch prints: 「占它所属公司 N 条记录里的 0.50%」. Both the denominator and the percentage are checkable.
     share_text = fetch_plain("/device?query=30768455143611")
     if share_text is not None:
