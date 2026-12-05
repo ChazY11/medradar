@@ -4313,6 +4313,23 @@ def group_page(*, data: Mapping[str, Any]) -> str:
            '<code>mdr_report_key</code>，但我们的 <code>maude_code_scope</code> 只存了按公司汇总的数，'
            '没留这个键——<b>这是采集的缺口，不是源没有</b>。补齐之后这里会有样本。</p>'
            if _failures_total else "")
+        # Round 295. Two things about the clearance pair that the layout invited a reader to get wrong, and
+        # the numbers behind both were measurable:
+        #
+        #   1. 「个批文号」 is a count of ORIGINAL numbers, and each sits on many rows because a PMA is
+        #      amended repeatedly. Measured 2026-12-05 from `pma_approval` directly: 57,478 rows for 1,733
+        #      numbers (33.2 rows each), and the ten groups are far denser - 美敦力 102 numbers on
+        #      **12,995 rows (127.4 each)**, 波士顿科学 83 on 6,813 (82.1).
+        #   2. The two halves are computed on **different bases and are not additive**: 510(k) by
+        #      `udi_premarket.labeler_duns` (a legal entity), PMA by `pma_approval.applicant` (a name
+        #      pattern). They are also different regulatory programmes - a product goes through one or the
+        #      other - so 268 + 102 is not "370 clearances".
+        + ('<p class="small muted"><b>这两半不能相加。</b>510(k) 按 <code>labeler_duns</code>（法人）匹配，'
+           'PMA 按申请人名匹配；而且它们是<b>两个不同的上市通道</b>，一台器械走其中一个。'
+           '所以「268 + 102」不是「370 个批文」。另外<b>「个批文号」是原始批文号，不是记录数</b>——'
+           '每个号会被反复补充，我们表里 57,478 行只对应 1,733 个号（平均 33.2 行/号），'
+           '十家里最密的那个号有 127 行。要看某个号的全部补充件，点开它的 FDA 原文。</p>'
+           if (_clearance_count or _pma.get("numbers")) else "")
         # Round 293. The company page has said this since before this branch existed; the group page - where
         # the numbers sit side by side and a reader will compare them - did not. Measured on the production
         # store 2026-12-05, the top rows of `maude_code_scope` beside what the same companies register:

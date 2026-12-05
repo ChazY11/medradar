@@ -169,6 +169,11 @@ PROBES: tuple[tuple[str, str, str], ...] = (
     ("clearances", "个批文号", "before"),
     ("failures", "失效记录", "after"),
     ("patents", "件专利", "before"),
+    # Round 295. **PMA was never checked.** The list has covered six quantities since this tool was ported
+    # and the one number computed on a *different basis* from all of them - by applicant name rather than by
+    # DUNS - was the one left out. Measured 2026-12-05: 雅培 is 117 here and had been reported as 114 during
+    # this session, and nothing would have caught that.
+    ("pma", "PMA 高风险批准", "after"),
 )
 
 
