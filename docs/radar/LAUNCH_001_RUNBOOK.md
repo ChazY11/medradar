@@ -224,7 +224,7 @@ journalctl -u medradar-preprint -n 40 --no-pager
 
 ## 7.3 Public HTTPS without a firewall change
 
-`deploy/public_tunnel.sh` runs as `medradar-public-tunnel.service` and puts the site on the public
+`deploy/scripts/public_tunnel.sh` runs as `medradar-public-tunnel.service` and puts the site on the public
 internet over an **outbound** ssh connection, because inbound 80/443 cannot be used on this host.
 
 Measured 2026-11-24:
