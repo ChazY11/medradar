@@ -166,6 +166,58 @@ def ensure_attempt_table(reference) -> None:
     reference.conn.executescript(ATTEMPT_SCHEMA)
 
 
+#: What the source said existed for each search name, beside what we hold.
+#:
+#: Round 71 of the deployed line, ported here in audit round 3/20. A fetch run reports 「Boston Scientific:
+#: total_reported 125,037」 and **the number was being dropped** - patent_fetch_attempt.reason is empty on
+#: success, so nothing recorded it. The site could therefore never say 「we hold 52 of 125,037」, which is the most
+#: important thing to say about a 0.04% sample.
+#:
+#: **Measured 2026-12-05, before this port**: the group pages read patent_query_total and nothing in this
+#: repository wrote it - the table held **2 rows, both Boston Scientific**, from the deployed release. So six of
+#: the ten group pages showed a fetch-progress column that could never fill. The reader had been ported; the writer
+#: had not. That is the 「谁跑它、从哪儿跑」 question this programme keeps asking, answered wrong by omission.
+_PATENT_TOTAL_SCHEMA = """
+CREATE TABLE IF NOT EXISTS patent_query_total (
+    assignee TEXT PRIMARY KEY,
+    reported INTEGER,
+    fetched INTEGER,
+    at TEXT
+)
+"""
+
+
+def ensure_total_table(reference) -> None:
+    reference.conn.execute(_PATENT_TOTAL_SCHEMA)
+
+
+def record_total(reference, assignee: str, *, reported: int, fetched: int,
+                 at: str | None = None) -> None:
+    """Remember what the source reported for this search name. Never raises: a batch must not fail over
+    bookkeeping."""
+    from .records import utc_now_iso
+
+    try:
+        ensure_total_table(reference)
+        reference.conn.execute(
+            "INSERT OR REPLACE INTO patent_query_total (assignee, reported, fetched, at) VALUES (?,?,?,?)",
+            (str(assignee)[:120], int(reported or 0), int(fetched or 0), at or utc_now_iso()))
+        reference.conn.commit()
+    except Exception:  # noqa: BLE001 - see the docstring
+        pass
+
+
+def totals(reference) -> dict[str, dict[str, int]]:
+    """Read back the denominators, keyed by search name. Empty when the table has never been written."""
+    try:
+        rows = reference.conn.execute(
+            "SELECT assignee, reported, fetched FROM patent_query_total").fetchall()
+    except Exception:  # noqa: BLE001
+        return {}
+    return {str(name): {"reported": int(rep or 0), "fetched": int(fet or 0)}
+            for name, rep, fet in rows}
+
+
 def record_fetch(reference, assignee: str, *, ok: bool, source: str = "google_patents",
                  http_status: int = 0, reason: str = "", at: str | None = None) -> None:
     """One company, one attempt. Never raises: recording must not be able to fail a batch."""

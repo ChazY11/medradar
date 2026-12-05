@@ -238,9 +238,17 @@ def main() -> int:
             net_total += int(result["net_applicant_rows"] or 0)
             print(json.dumps(result, ensure_ascii=False), file=sys.stderr)
             try:
-                from medradar.radar.patent_status import record_fetch
+                from medradar.radar.patent_status import record_fetch, record_total
 
                 record_fetch(store, name, ok=True)
+                # Audit round 3/20. **The denominator was computed and thrown away.** `import_assignee` returns
+                # `total_reported` (measured: 125,037 for Boston Scientific) and nothing wrote it down, so the
+                # group page's 「源上自报」 column could never fill and its 「已落库」 column read a table with two
+                # rows in it. The deployed line records it as round 71; this port is that fix arriving late.
+                record_total(
+                    store, name,
+                    reported=int(result.get("total_reported") or 0),
+                    fetched=int(result.get("rows_written") or 0))
             except Exception:  # noqa: BLE001
                 pass
         # Record the attempt even when every company failed. Measured: eight companies returned 503
