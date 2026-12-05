@@ -2971,6 +2971,21 @@ def device_dossier(timeline: Any, *, query: str, store: Any = None,
         zero_notes.append(
             "规格 0：规格是从 510(k) 摘要正文里读出来的（40,731 份语料）；这台器械没有关联批文，所以没有可读的摘要——"
             "<b>这一栏为 0 不等于厂家没写规格</b>，是这条链断了。")
+    # Round 102: 「集团级 1,678」对读器械页的人是个陷阱——他很可能读成「这家法人做了 1,678 个试验」。
+    # 实测这台器械：本法人 63（3.8%）· 集团其它法人 1,615。规则写在 trials.normalise_sponsor：
+    # 申报人归一化后与本法人核心名**完全相等**才算本法人，带任何限定词都算集团其它法人。
+    trial_split_note = ""
+    _own = int(getattr(trials, "own", 0) or 0)
+    _other = int(getattr(trials, "group_other", 0) or 0)
+    _total_trials = int(getattr(trials, "trials", 0) or 0)
+    if _total_trials and (_own or _other):
+        _share = _own / _total_trials * 100
+        trial_split_note = (
+            f'<p class="small muted">这 {n(_total_trials)} 条里，申报人字段写的就是本法人'
+            f'（{esc(str(getattr(trials, "sponsor", "") or ""))}）的有 <b>{n(_own)}</b> 条（{_share:.1f}%），'
+            f'写的是集团其它法人的有 <b>{n(_other)}</b> 条——'
+            '「集团级」意味着这是整个集团的试验数，不是这一法人。</p>')
+
     if not getattr(patents, "patents", 0):
         # Round 100: 批文 and 规格 already explained their zero in this block; 专利 did not, and `card()` deliberately drops a note on a zero
         # ("0 失效记录 · 品牌族匹配" is noise), so the reason existed only sixty lines further down in §4.
@@ -3156,6 +3171,7 @@ def device_dossier(timeline: Any, *, query: str, store: Any = None,
 
 <h2>3 · 在研试验</h2>
 <p class="muted small">来源：ClinicalTrials.gov。这是"正在做什么"，不是"做成了什么"。</p>
+{trial_split_note}
 {trial_html}
 
 <h2>4 · 专利</h2>

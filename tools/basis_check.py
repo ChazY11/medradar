@@ -527,6 +527,49 @@ def audit(base: str, db: str, *, pages: dict[str, str] | None = None) -> dict:
         except sqlite3.Error:
             skipped.append({"group": "/device · 规格条目", "why": "spec_counts 表缺失或读不出"})
 
+    # --- /device 的试验拆分。Round 102: the card says 「1,678 在研试验（集团级）」 and a reader easily reads that as「这家法人做了 1,678 个」.
+    # Measured when it was added: 本法人 **63**（3.8%）· 集团其它法人 **1,615**. The check re-implements the documented rule
+    # (normalise the sponsor, drop corporate suffixes, require exact equality with the company's core name) rather than calling
+    # `trials.normalise_sponsor`, so a change in the page's rule shows up as a disagreement instead of agreeing with itself.
+    _split_html = fetch_raw("/device?query=70681490225747")
+    if _split_html is not None:
+        _cores = frozenset({"INC", "LLC", "LTD", "CO", "CORP", "CORPORATION", "INCORPORATED",
+                            "COMPANY", "GMBH", "SA", "S", "A", "BV", "NV", "AG"})
+
+        def _sponsor_core(value: str) -> str:
+            text = re.sub(r"[^A-Z0-9 ]+", " ", str(value or "").upper())
+            parts = [part for part in text.split() if part]
+            while parts and parts[-1] in _cores:
+                parts.pop()
+            return " ".join(parts)
+
+        try:
+            company_row = conn.execute(
+                "SELECT company_name FROM udi_device WHERE di = ? LIMIT 1",
+                ("70681490225747",)).fetchone()
+            core = _sponsor_core(company_row[0] if company_row else "")
+            own: set[str] = set()
+            other: set[str] = set()
+            for nct, sponsor in conn.execute(
+                    "SELECT nct_id, lead_sponsor FROM trial WHERE query_key = ?", ("MEDTRONIC",)):
+                if not str(sponsor or "").strip():
+                    continue
+                (own if _sponsor_core(sponsor) == core else other).add(str(nct))
+            want_own = len(own - other)
+            want_other = len(other - own)
+        except sqlite3.Error:
+            skipped.append({"group": "/device · 试验拆分", "why": "trial 表读不出"})
+            want_own = want_other = -1
+        if want_own >= 0:
+            for label, regex, want in (
+                    ("试验·本法人", r"申报人字段写的就是本法人（[^）]*）的有\s*<b>([\d,]+)</b>\s*条", want_own),
+                    ("试验·集团其它法人", r"写的是集团其它法人的有\s*<b>([\d,]+)</b>\s*条", want_other)):
+                match = re.search(regex, _split_html)
+                got = _num(match.group(1)) if match else None
+                checks.append({"group": "/device · 试验拆分", "quantity": label,
+                               "page": got, "store": want, "ok": got == want,
+                               **({} if match else {"why": "页面上没解析到这个数"})})
+
     # --- /device 的「专利」数。Round 101: this was the last number on that page outside the comparison, and measuring it settled a rule that
     # looked wrong from outside. The page uses the **normalised** assignee (`_norm` drops the corporate suffix: "Howmedica Osteonics Corp." ->
     # "HOWMEDICA OSTEONICS") and counts **applicant rows only**; the 12 `query_matched` rows for that name are explicitly not mixed in, because a
