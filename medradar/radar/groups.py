@@ -483,7 +483,23 @@ def _patents(store, group: Group) -> dict[str, Any]:
                 reported, fetched = int(row[0] or 0), int(row[1] or 0)
         except Exception:  # noqa: BLE001 - an old store simply has no denominators
             pass
-        rows.append({"name": name, "reported": reported, "fetched": fetched})
+        # Round 282. This `at` was missing from the port, and the cause is worth recording: I copied
+        # `_patents` out of the **deployed release**, which is built from `feat/intel-v2` as it stood on
+        # 2026-11-23, and the round-81 fix that adds this field landed on the branch afterwards. Porting from
+        # a release misses everything the branch has gained since the release was cut - the branch is at
+        # +18 commits over the release's line as of this measurement.
+        #
+        # Round 81 itself, quoted: the source has answered 503 for four rounds running, so a denominator can
+        # be weeks old, and a reader deciding whether to trust 「0.04%」 needs to know when that number was
+        # true. Empty string when the stamp is absent - `—`, never a fabricated date.
+        at = ""
+        try:
+            stamp = store.conn.execute(
+                "SELECT at FROM patent_query_total WHERE assignee = ?", (name,)).fetchone()
+            at = str(stamp[0] or "") if stamp else ""
+        except Exception:  # noqa: BLE001
+            at = ""
+        rows.append({"name": name, "reported": reported, "fetched": fetched, "at": at})
 
     latest: list[dict[str, Any]] = []
     if condition:

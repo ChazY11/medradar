@@ -4310,7 +4310,8 @@ def group_page(*, data: Mapping[str, Any]) -> str:
     _denominators = "".join(
         f'<tr><td><code>{esc(str(item.get("name")))}</code></td>'
         f'<td class="num">{n(int(item.get("reported") or 0)) if item.get("reported") else "—"}</td>'
-        f'<td class="num">{n(int(item.get("fetched") or 0))}</td></tr>'
+        f'<td class="num">{n(int(item.get("fetched") or 0))}</td>'
+        f'<td class="small muted">{esc(str(item.get("at") or "")[:10]) or "—"}</td></tr>'
         for item in (_patents.get("queries") or []))
     _latest = "".join(
         f'<li>{esc(str(item.get("date") or "—"))[:10]} · '
@@ -4324,7 +4325,8 @@ def group_page(*, data: Mapping[str, Any]) -> str:
         f'<p>我们持有 <b>{n(_held)}</b> 件专利（名称族合计，在库里 <b>{n(_sample)}</b> 件这个样本之内）。'
         + ('<b>这个是 0，意思是「不在这 980 件里」，不是「这家没有专利」。</b>' if _held == 0 and _sample else "")
         + '</p>'
-        + (f'<table class="grid"><thead><tr><th>检索名</th><th>源上自报</th><th>已落库</th></tr></thead>'
+        + (f'<table class="grid"><thead><tr><th>检索名</th><th>源上自报</th><th>已落库</th>'
+           f'<th>这个数是哪天为真的</th></tr></thead>'
            f'<tbody>{_denominators}</tbody></table>'
            if _denominators else "")
         + (f'<p class="small muted">最近几件：</p><ul class="small">{_latest}</ul>' if _latest else "")
