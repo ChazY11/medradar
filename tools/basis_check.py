@@ -117,8 +117,20 @@ def _store_numbers(conn: sqlite3.Connection, group, *, digest: str | None) -> di
         out["studies"] = int(conn.execute(
             f"SELECT COUNT(DISTINCT nct_id) FROM trial WHERE query_key IN ({marks})",
             keys).fetchone()[0] or 0)
+        # Round 298. The register's own total for the same keys. This is a *second* figure for the same
+        # quantity, computed from a different table, and the gap between the two is the point: 美敦力's page
+        # reads 「已抓到 1,682 … 官方自报合计 1,678」, and those differ because four studies were found by more
+        # than one of its four search names. If `studies` ever came out above `reported`, the join would be
+        # wrong rather than the harvest being incomplete.
+        try:
+            out["reported"] = int(conn.execute(
+                f"SELECT COALESCE(SUM(reported),0) FROM trial_query_total WHERE query_key IN ({marks})",
+                keys).fetchone()[0] or 0)
+        except sqlite3.Error:
+            out["reported"] = None
     else:
         out["studies"] = 0
+        out["reported"] = 0
 
     duns = [str(d) for d, _n, _c in rows if d]
     if duns:
@@ -174,6 +186,12 @@ PROBES: tuple[tuple[str, str, str], ...] = (
     # DUNS - was the one left out. Measured 2026-12-05: 雅培 is 117 here and had been reported as 114 during
     # this session, and nothing would have caught that.
     ("pma", "PMA 高风险批准", "after"),
+    # Round 298.
+    # `reported` is the register's own total for the same query keys, so it is a second,
+    # independent figure for the same quantity: 「已抓到 1,682」 and 「官方自报合计 1,678」 differ, and that
+    # difference is the gap. If the two ever drift apart in the wrong direction - fetched above reported -
+    # something is wrong with the join rather than with the harvest.
+    ("reported", "官方自报合计", "after"),
 )
 
 

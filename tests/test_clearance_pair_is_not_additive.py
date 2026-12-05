@@ -93,7 +93,9 @@ def test_a_group_with_neither_half_prints_no_such_note():
 def test_basis_check_now_covers_pma():
     keys = [key for key, _marker, _direction in basis_check.PROBES]
     assert "pma" in keys, "the one number computed on a different basis is not checked"
-    assert len(keys) == 7
+    # a required set, not an exact count: pinning `len == 7` broke the moment a requirement arrived in
+    # round 298, and a test that breaks on a deliberate addition teaches nothing
+    assert {"entities", "devices", "studies", "clearances", "failures", "patents", "pma"} <= set(keys)
 
 
 def test_the_real_patterns_are_what_the_code_uses():
