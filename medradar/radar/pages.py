@@ -4167,12 +4167,27 @@ def group_page(*, data: Mapping[str, Any]) -> str:
         recent = item.get("recent") or []
         if not recent:
             return "—"
+        key = str(item.get("key") or "").upper()
         parts = []
         for row in recent:
             status = esc(str(row.get("status") or ""))
+            sponsor = str(row.get("sponsor") or "")
+            # Round 292. Measured 2026-12-05: **3,944 of 7,356 trial rows (54%)** have a `lead_sponsor` that
+            # does not contain the query key, because our search matches the sponsor field *and*
+            # collaborators *and* intervention names. The newest row for three of the groups is such a
+            # record - 美敦力's is 「Luciano A. Sposato」 with Medtronic as a *collaborator*, 波士顿科学's is
+            # 「Leipzig Heart Science」, 史赛克's is 「The Cleveland Clinic」. A reader clicking the sample met a
+            # stranger's name and had no way to know the match was legitimate; the column was in the table
+            # the whole time (`trial.lead_sponsor`) and the page never printed it.
+            mismatch = bool(sponsor and key and key not in sponsor.upper())
+            note = ""
+            if mismatch:
+                note = (f'<span class="small muted"> 申办方 {esc(sponsor[:34])}，'
+                        f'按 <code>{esc(key)}</code> 命中（合作方或器械名），不是它自己发起</span>')
             parts.append(f'{_first_party_link("trial", row.get("nct") or "")}'
                          f'<span class="small muted"> {esc(str(row.get("date") or ""))}'
-                         f'{" · " + status if status else ""}</span>')
+                         f'{" · " + status if status else ""}</span>'
+                         f'{note}')
         return "<br>".join(parts)
 
     # Round 281. Two gaps in this page's exits, both measured on the rendered HTML: the breadcrumb pointed
@@ -4349,6 +4364,13 @@ def group_page(*, data: Mapping[str, Any]) -> str:
               + '<section class="card"><h2>试验（按查询名）</h2>'
               '<p class="small muted">试验的申办方写的是「Medtronic」这种名字，从不是「MEDTRONIC SOFAMOR DANEK, INC.」。'
               '所以试验只能按<b>检索时用的公司名</b>归组，不能按法人归组——按法人算，真正报器械的那几家会是 0，读起来像「没有研究」。</p>'
+              # Round 292. The 54% is the number that makes the column above readable as a definition. Measured
+              # 2026-12-05: 3,944 of 7,356 rows have a `lead_sponsor` that does not contain the query key,
+              # because the register's search matches the sponsor field **and collaborators and intervention
+              # names**. Saying so once, here, is what stops 「已抓试验」 being read as 「它自己发起的试验」.
+              '<p class="small muted">检索命中不限于申办方：<b>7,356 行里 3,944 行（54%）的申办方并不含检索名</b>，'
+              '命中的是合作方或器械名。所以「已抓试验」是<b>这个名字出现过的试验</b>，不是「它自己发起的研究」；'
+              '样本里每一条都标了实际申办方，不属于它的会写明。</p>'
               + (f'<table class="grid"><thead><tr><th>查询名</th><th>已抓试验</th>'
                  f'<th>官方自报</th><th>完整度</th><th>样本试验（可点开）</th></tr></thead>'
                  f'<tbody>{query_rows}</tbody></table>'

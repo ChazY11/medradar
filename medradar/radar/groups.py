@@ -396,12 +396,23 @@ def _queries(store, group: Group) -> list[dict[str, Any]]:
         # NCT under a heading 「已抓试验」 would present a plan as an activity.
         recent: list[dict[str, Any]] = []
         try:
-            for nct, start, status in store.conn.execute(
-                    "SELECT nct_id, start_date, status FROM trial WHERE query_key = ?"
+            for nct, start, status, sponsor in store.conn.execute(
+                    "SELECT nct_id, start_date, status, lead_sponsor FROM trial WHERE query_key = ?"
                     " AND start_date IS NOT NULL AND start_date <> ''"
                     " ORDER BY start_date DESC LIMIT 3", (key,)):
+                # Round 292. `lead_sponsor` is not decoration - it is the column that stops the sample
+                # lying. Measured 2026-12-05 on the three groups whose newest rows are checkable:
+                #
+                #     NCT06606054  lead sponsor 「Luciano A. Sposato」   Medtronic is a *collaborator*
+                #     NCT07762560  lead sponsor 「Leipzig Heart Science」 a Boston Scientific query match
+                #     NCT07770633  lead sponsor 「The Cleveland Clinic」  a Stryker query match
+                #
+                # Across all 7,356 rows, **3,944 (54%)** have a `lead_sponsor` that does not contain the
+                # query key at all: the search matches the sponsor field *and* collaborators and
+                # intervention names, so half of what we call 「已抓试验」 is not the company's own study.
+                # The count is right; a sample printed without this column reads as 「these are theirs」.
                 recent.append({"nct": str(nct or ""), "date": str(start or "")[:7],
-                               "status": str(status or "")})
+                               "status": str(status or ""), "sponsor": str(sponsor or "")})
         except Exception:  # noqa: BLE001 - no sample is one column fewer, not a broken table
             recent = []
         out.append({"key": key, "reported": reported, "fetched": fetched_rows, "studies": studies,
