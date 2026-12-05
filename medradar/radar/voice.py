@@ -79,6 +79,56 @@ def numbers_in(text: str) -> list[str]:
     return [match.group(0) for match in _NUMBER.finditer(text or "")]
 
 
+def ratio(numerator: Any, denominator: Any, *, places: int = 0) -> float | None:
+    """A multiple, when both sides are real numbers and the denominator is not zero.
+
+    Why this exists: `stray_numbers` refuses any figure the facts do not contain, and an analyst
+    sentence about two counts almost always contains a third figure -
+
+        Medtronic 有 12,971 条 PMA 记录，是 Zimmer 160 条的 81 倍
+
+    where 81 is neither fact and is nonetheless **correct** (12971 / 160 = 81.1). A guard that
+    rejects it is not safe, it is useless: it forbids the sentence the voice exists to write.
+
+    The answer is not to loosen the guard but to move the arithmetic to the caller, where it can be
+    checked. A derived figure computed here is right because the division ran, not because a
+    generator said so - so it enters `facts` and the guard keeps refusing everything else.
+
+    Returns None rather than 0 or 1 when the inputs are unusable, because a ratio against nothing is
+    not "one time as much", it is a sentence that should not be written.
+    """
+    try:
+        top, bottom = float(numerator), float(denominator)
+    except (TypeError, ValueError):
+        return None
+    if bottom == 0:
+        return None
+    return round(top / bottom, places) if places else round(top / bottom)
+
+
+def share(part: Any, whole: Any, *, places: int = 1) -> float | None:
+    """A percentage of a whole, or None when the whole is nothing.
+
+    Same reasoning as `ratio`: "占 41.8%" is a figure no row contains, and refusing it would leave
+    the voice able to recite counts and nothing else. It is computed, so it is checkable.
+    """
+    try:
+        piece, total = float(part), float(whole)
+    except (TypeError, ValueError):
+        return None
+    if total == 0:
+        return None
+    return round(100.0 * piece / total, places)
+
+
+def difference(left: Any, right: Any) -> float | None:
+    """How many more one count is than another, or None when either is not a number."""
+    try:
+        return round(float(left) - float(right), 2)
+    except (TypeError, ValueError):
+        return None
+
+
 def stray_numbers(text: str, facts: Mapping[str, Any]) -> list[str]:
     """The numeric tokens in `text` that the facts cannot account for."""
     allowed = allowed_numbers(facts)
@@ -136,4 +186,5 @@ def audit(sentences: list[tuple[str, Mapping[str, Any]]]) -> dict[str, Any]:
             "examples": rejected[:5]}
 
 
-__all__ = ["VoiceError", "allowed_numbers", "audit", "numbers_in", "say", "stray_numbers"]
+__all__ = ["VoiceError", "allowed_numbers", "audit", "difference", "numbers_in", "ratio", "say",
+           "share", "stray_numbers"]

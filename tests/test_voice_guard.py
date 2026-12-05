@@ -29,8 +29,11 @@ from medradar.radar.voice import (
     VoiceError,
     allowed_numbers,
     audit,
+    difference,
     numbers_in,
+    ratio,
     say,
+    share,
     stray_numbers,
 )
 
@@ -103,3 +106,52 @@ def test_audit_counts_what_had_to_be_rejected():
     assert report["checked"] == 3
     assert report["rejected"] == 1
     assert report["examples"][0]["stray"] == ["42"]
+
+# --------------------------------------------------------------- derived figures
+
+TWO = {"medtronic": 12971, "zimmer": 160}
+
+
+def test_a_derived_multiple_is_allowed_when_the_caller_computed_it():
+    """An analyst sentence about two counts almost always carries a third figure.
+
+    "is 81 times Zimmer's 160" has no row containing 81, and 12971/160 = 81.1 - so a guard that
+    refuses it forbids the sentence the voice exists to write. The figure enters `facts` because the
+    division ran, not because a generator said so.
+    """
+    facts = dict(TWO)
+    facts["times"] = ratio(facts["medtronic"], facts["zimmer"])
+    assert facts["times"] == 81
+    text, ok = say("{medtronic} 条，是 Zimmer {zimmer} 条的 {times} 倍", facts)
+    assert ok is True
+    assert "81 倍" in text
+
+
+def test_a_generator_that_invents_a_different_multiple_is_still_refused():
+    """The point of deriving: 99 said against a fact of 81 is the failure, and it stays caught."""
+    facts = dict(TWO)
+    facts["times"] = ratio(facts["medtronic"], facts["zimmer"])
+    assert stray_numbers("是 Zimmer 160 条的 99 倍", facts) == ["99"]
+    with pytest.raises(VoiceError):
+        say("是 Zimmer {zimmer} 条的 99 倍", facts)
+
+
+def test_a_share_of_a_whole_is_a_figure_the_caller_computes():
+    facts = dict(TWO)
+    facts["pct"] = share(facts["zimmer"], facts["medtronic"])
+    assert facts["pct"] == 1.2
+    text, ok = say("Zimmer 只占 {pct}%", facts)
+    assert ok is True
+
+
+@pytest.mark.parametrize("call", [
+    lambda: ratio(5, 0),
+    lambda: ratio(None, 2),
+    lambda: ratio(1, "not a number"),
+    lambda: share(1, 0),
+    lambda: share(None, 10),
+    lambda: difference(None, 3),
+])
+def test_unusable_inputs_give_none_rather_than_a_made_up_number(call):
+    """A ratio against nothing is not "one time as much"; it is a sentence to leave unwritten."""
+    assert call() is None
