@@ -5053,6 +5053,29 @@ def company_page(*, data: Mapping[str, Any], suggestions: Sequence[str] = ()) ->
         if official_rows
         else gap_note(data.get("official_gap") or "officials_not_imported", where=str(name)))
 
+    pma_rows = "".join(
+        f'<tr><td>{esc(item.get("pma_number") or "")}'
+        f'{" " + esc(item["supplement"]) if item.get("supplement") else ""}</td>'
+        f'<td>{esc((item.get("trade_name") or "")[:70])}</td>'
+        f'<td>{esc((item.get("decision_date") or "")[:10])}</td>'
+        f'<td class="small muted">{esc(item.get("committee") or "—")}</td></tr>'
+        for item in ((data.get("pma") or {}).get("recent") or []))
+    pma_method = (data.get("pma") or {}).get("method")
+    pma_note = ""
+    if pma_rows and pma_method == "first-word":
+        pma_note = (f'<p class="muted small">按申请人名称里的「'
+                    f'{esc((data.get("pma") or {}).get("applicant") or "")}」做包含匹配——'
+                    f'这是同一集团下的多个法人，不是这一个实体的精确统计。'
+                    f'PMA 记录里没有 DUNS，无法像上面的注册表那样精确关联。</p>')
+    elif pma_rows:
+        pma_note = ('<p class="muted small">按申请人名称精确匹配。PMA 记录里没有 DUNS，'
+                    '所以这是名称对上，不是法人实体对上。</p>')
+    pma_html = (
+        f'<div class="card">{pma_note}<table><thead><tr><th>PMA</th><th>器械</th>'
+        f'<th>批准日</th><th>审评委员会</th></tr></thead><tbody>{pma_rows}</tbody></table></div>'
+        if pma_rows
+        else gap_note(data.get("pma_gap") or "pma_not_imported", where=str(name)))
+
     paper_rows = "".join(
         f'<tr><td>{esc(str(item.get("year") or "—")[:10])}</td>'
         f'<td>{esc(item.get("paper_id") or "")}</td>'
@@ -5205,11 +5228,16 @@ def company_page(*, data: Mapping[str, Any], suggestions: Sequence[str] = ()) ->
  · <a href="/download?kind=company&format=json&q={esc(name)}">JSON</a></p>
 <div class="grid">{stats}</div>
 
-<h2>1 · 它注册了哪些器械</h2><p class="muted small">来源：FDA UDI 设备注册表。点击品牌进入设备档案。{_brand_cut_note(data.get("brands") or [], data.get("brands_total"))}</p>
-{brand_html}
+<h2>1 · 它注册了哪些器械</h2><p class="muted small">来源：FDA UDI 设备注册表。点击品牌进入设备档案。{_brand_cut_note(data.get("brands") or [], data.get("brands_total"))}</p>{brand_html}
 {recent_trials_html}
 <p class="muted small">产品码（{n(len(codes))} 个，前 20）：
 {esc("、".join(codes[:20]) or "—")}</p>
+
+<h2>1b · 高风险批准（PMA）</h2>
+<p class="muted small">来源：openFDA <code>device/pma</code>。510(k) 覆盖中低风险器械，
+这里是被批准上市的高风险器械——植入物、起搏器、瓣膜、人工关节。
+「补遗」是批准之后的一次变更申请，同一个 PMA 号下会有很多条。</p>
+{pma_html}
 
 <h2>2 · 它在哪些技术方向上有公开证据</h2>
 <p class="muted small">来自科技地图：每个方向一条，点进去看具体出处。</p>
@@ -6515,6 +6543,63 @@ def _company_data(store: Any, query: str, *, snapshot: Mapping[str, Any]) -> dic
     # We hold no independent 510(k) applicant index to check that against, so the distinction cannot be
     # resolved - only stated. Measured on AMERICAN BREAST CARE, L.P.: 40 registered devices, 0 linked.
     out["clearances_unlinked"] = (out["clearances"] == 0)
+
+    # PMA: the high-risk half of the device record. This deliberately does NOT join on DUNS the way
+    # `clearances` does - openFDA's PMA rows carry only an applicant name, no DUNS - so the match is
+    # on the name and the page has to say so. Exact first, then the first distinctive word, the same
+    # degradation `trials_for_sponsor` uses. Measured 2026-12-05: 57,478 rows, 813 applicants,
+    # Medtronic 12,971 / Boston Scientific 6,813 / Abbott 5,731.
+    pma: dict[str, Any] = {"count": 0, "recent": [], "method": None, "applicant": None}
+    pma_gap: str | None = "pma_not_imported"
+    try:
+        has_pma = store.conn.execute(
+            "SELECT 1 FROM sqlite_master WHERE type='table' AND name='pma_approval'").fetchone()
+    except Exception as error:  # noqa: BLE001 - an unreadable schema is a stated gap
+        quiet.note("_company_data@pma_schema", error)
+        has_pma = None
+        pma_gap = "pma_table_unreadable"
+    if has_pma:
+        pma_gap = "no_pma_for_this_applicant"
+        candidate = name
+        for attempt in ("exact", "first-word"):
+            if attempt == "first-word":
+                words = name.replace(",", " ").split()
+                candidate = words[0] if words and len(words[0]) >= 5 else ""
+                if not candidate:
+                    break
+            try:
+                if attempt == "exact":
+                    where = "UPPER(applicant) = UPPER(?)"
+                    argument = name
+                else:
+                    where = "UPPER(applicant) LIKE UPPER(?)"
+                    argument = "%" + candidate + "%"
+                total = int(store.conn.execute(
+                    "SELECT COUNT(DISTINCT pma_number) FROM pma_approval WHERE " + where,
+                    (argument,)).fetchone()[0] or 0)
+                if not total:
+                    continue
+                pma = {
+                    "count": total,
+                    "method": attempt,
+                    "applicant": candidate,
+                    "recent": [
+                        {"pma_number": str(row[0]), "supplement": str(row[1] or ""),
+                         "trade_name": str(row[2] or ""), "decision_date": str(row[3] or ""),
+                         "committee": str(row[4] or "")}
+                        for row in store.conn.execute(
+                            "SELECT pma_number, supplement_number, trade_name, decision_date,"
+                            " advisory_committee FROM pma_approval WHERE " + where +
+                            " ORDER BY decision_date DESC LIMIT 8", (argument,))],
+                }
+                pma_gap = None
+                break
+            except Exception as error:  # noqa: BLE001
+                quiet.note("_company_data@pma", error)
+                pma_gap = "pma_table_unreadable"
+                break
+    out["pma"] = pma
+    out["pma_gap"] = pma_gap
     # How wide the patent lane is, so the note beside it is a number and not a memory of one. Measured
     # 2026-11-29: 148 assignees after a batch run grew it from 106.
     try:

@@ -1,0 +1,77 @@
+"""The PMA section must show the approvals, and never imply a match it does not have.
+
+Why this file exists
+--------------------
+`pma_approval` is the only source of high-risk device approvals in the store (57,478 rows,
+measured 2026-12-05), and it joins to a company by **name only** - openFDA's PMA rows carry no
+DUNS, so there is nothing to join on the way `clearances` joins through `udi_labeler_duns`.
+
+That makes two things load-bearing, and both are what a reader would get wrong:
+
+* a match on the first distinctive word ("Zimmer" -> "Zimmer Biomet", "Zimmer, Inc.") is a group
+  total, not this legal entity's, and the page must say so or the number reads as exact;
+* an empty result is a fact about the data - the table is a full pull, not a per-query harvest -
+  but it can also mean this company is filed under another spelling, and the wording has to leave
+  both open rather than declare absence.
+
+Written after the officials section taught the same lesson the hard way: a page that shows nothing
+without a reason reads as "this company has none".
+"""
+
+from __future__ import annotations
+
+import pytest
+
+from medradar.radar.pages import company_page
+
+ROWS = [
+    {"pma_number": "P030036", "supplement": "S163", "trade_name": "SelectSecure Lead",
+     "decision_date": "2026-11-20", "committee": "Cardiovascular"},
+    {"pma_number": "P960009", "supplement": "S549",
+     "trade_name": "Activa Deep Brain Stimulation Therapy System",
+     "decision_date": "2026-11-13", "committee": "Neurology"},
+]
+
+
+def _page(pma=None, gap=None) -> str:
+    return company_page(data={"found": True, "company_name": "Medtronic",
+                              "pma": pma or {"count": 0, "recent": [], "method": None},
+                              "pma_gap": gap})
+
+
+def test_the_section_renders_with_its_heading():
+    html = _page({"count": 12971, "method": "exact", "applicant": "Medtronic", "recent": ROWS})
+    assert "1b · 高风险批准（PMA）" in html
+
+
+def test_each_row_carries_its_pma_number_and_supplement():
+    html = _page({"count": 12971, "method": "exact", "applicant": "Medtronic", "recent": ROWS})
+    assert "P030036" in html and "S163" in html
+    assert "SelectSecure Lead" in html
+    assert "2026-11-20" in html
+
+
+def test_an_exact_match_still_says_it_is_a_name_not_an_entity():
+    """PMA has no DUNS. Saying "exact" without that caveat would overstate the join."""
+    html = _page({"count": 12971, "method": "exact", "applicant": "Medtronic", "recent": ROWS})
+    assert "没有 DUNS" in html
+    assert "名称对上，不是法人实体对上" in html
+
+
+def test_a_group_match_is_labeled_as_a_group_total():
+    html = _page({"count": 161, "method": "first-word", "applicant": "Zimmer", "recent": ROWS})
+    assert "不是这一个实体的精确统计" in html
+
+
+@pytest.mark.parametrize("code", ["pma_not_imported", "no_pma_for_this_applicant",
+                                  "pma_table_unreadable"])
+def test_each_empty_state_names_its_own_reason(code):
+    html = _page({"count": 0, "recent": [], "method": None}, gap=code)
+    assert code in html
+    assert "没有数据，原因" in html
+
+
+def test_an_empty_result_does_not_declare_absence():
+    """The table is a full pull, but a company may still be filed under another spelling."""
+    html = _page({"count": 0, "recent": [], "method": None}, gap="no_pma_for_this_applicant")
+    assert "另一个名称写法" in html
