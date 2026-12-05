@@ -2971,6 +2971,19 @@ def device_dossier(timeline: Any, *, query: str, store: Any = None,
         zero_notes.append(
             "规格 0：规格是从 510(k) 摘要正文里读出来的（40,731 份语料）；这台器械没有关联批文，所以没有可读的摘要——"
             "<b>这一栏为 0 不等于厂家没写规格</b>，是这条链断了。")
+    # Round 103, measured on the trial table: **8** query keys are truncated by the 200-row fetch cap, and the worst is `COLLEGE` with
+    # 自报 13,919 / 已抓 200. The device page printed such a count as if it were the total. The constitution says the cap must be stated
+    # (「试验 200 上限 vs 自报 1,679」), so when the search itself reported more than we fetched, the page says so.
+    trial_cap_note = ""
+    if getattr(trials, "capped", False):
+        _reported = getattr(trials, "reported", None)
+        trial_cap_note = (
+            f'<p class="small" style="color:var(--bad)"><b>这是一个上限，不是全部：</b>'
+            f'本页的 {n(getattr(trials, "trials", 0))} 条是抓取上限截断后的结果，'
+            + (f'检索本身自报 <b>{n(_reported)}</b> 条，还差 {n(int(_reported) - int(getattr(trials, "trials", 0) or 0))} 条没有抓。'
+               if _reported else '检索自报的总数没有记录。')
+            + '</p>')
+
     # Round 102: 「集团级 1,678」对读器械页的人是个陷阱——他很可能读成「这家法人做了 1,678 个试验」。
     # 实测这台器械：本法人 63（3.8%）· 集团其它法人 1,615。规则写在 trials.normalise_sponsor：
     # 申报人归一化后与本法人核心名**完全相等**才算本法人，带任何限定词都算集团其它法人。
@@ -3172,6 +3185,7 @@ def device_dossier(timeline: Any, *, query: str, store: Any = None,
 <h2>3 · 在研试验</h2>
 <p class="muted small">来源：ClinicalTrials.gov。这是"正在做什么"，不是"做成了什么"。</p>
 {trial_split_note}
+{trial_cap_note}
 {trial_html}
 
 <h2>4 · 专利</h2>
