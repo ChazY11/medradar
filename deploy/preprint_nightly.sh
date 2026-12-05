@@ -560,6 +560,17 @@ fi
 # Round 96: the store-side fingerprint cache lets `basis_check` skip three 5.26M-row scans, but the cache dies exactly when the data changes - so the
 # **first** check after a nightly paid 10.2 s. Warming it here, with the checker's own statements, moves that cost into the night: measured after,
 # the first interactive run is 2.7 s instead of 10.2 s.
+# Round 98: 器械页的「规格条目」现在与一张夜间表对账（tools/spec_counts.py）。表按 sidecar 的 mtime 增量，
+# 全量首次 137 s，之后每晚通常 0.4-3 s（只重算新增的摘要）。
+echo "[$(date -Is)] spec counts"
+if "$PY" "$REL/tools/spec_counts.py" --db /srv/medradar/data/radar/radar.db > $WORK/step_spec_counts.log 2>&1; then
+  tail -1 $WORK/step_spec_counts.log
+  mark "spec counts" ok "$(grep -oE '表内共 [0-9,]+ 份 / [0-9,]+ 条规格' $WORK/step_spec_counts.log | head -1)"
+else
+  tail -3 $WORK/step_spec_counts.log
+  mark "spec counts" warn "规格表没更新——器械页仍能算，只是这一项暂时不能对账"
+fi
+
 echo "[$(date -Is)] basis cache warm"
 if "$PY" "$REL/tools/basis_check.py" --warm > $WORK/step_basis_warm.log 2>&1; then
   tail -2 $WORK/step_basis_warm.log

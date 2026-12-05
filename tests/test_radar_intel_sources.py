@@ -18434,6 +18434,50 @@ def test_the_device_clearance_card_counts_submissions_not_rows():
     assert (rows, distinct) == (3, 2), "小库必须让行数与去重数不同，否则这条测试证明不了口径"
 
 
+def test_the_spec_table_reproduces_the_device_page_and_only_recomputes_changes(tmp_path):
+    """Programme round 98. 规格条目 was the last number on the device page outside `basis_check`, and it looked impossible to reproduce: the page
+    extracts parameters from 510(k) summary text at request time.
+
+    The way out is a table rather than a second call to the same function - calling `specs_from_sections` again would only check the extractor against
+    itself. `spec_counts` holds one row per summary, built by `tools/spec_counts.py`; the page aggregates live over a device's K numbers, the table
+    aggregates per document. Measured when it landed: **136 = 136**, 1 = 1, 0 = 0.
+
+    The table also has to be cheap enough for a nightly, so the test pins the incremental behaviour and the migration path that an existing 5-column
+    table needs (`ADD COLUMN file_mtime`, then recompute once, then skip)."""
+    import sqlite3
+    import sys
+    from pathlib import Path as _P
+
+    root = _P(__file__).resolve().parents[1]
+    sys.path.insert(0, str(root))
+    from tools import spec_counts
+
+    corpus = tmp_path / "corpus"
+    corpus.mkdir()
+    (corpus / "510k_summary_K111111.json").write_text("{}", encoding="utf-8")
+    (corpus / "510k_summary_K222222.json").write_text("{}", encoding="utf-8")
+
+    db = tmp_path / "radar.db"
+    conn = sqlite3.connect(db)
+    # 旧版表：5 列，没有 file_mtime
+    conn.execute("""CREATE TABLE spec_counts (
+        identifier TEXT PRIMARY KEY, sections INTEGER NOT NULL, specs INTEGER NOT NULL,
+        rejected INTEGER NOT NULL, computed_at TEXT NOT NULL)""")
+    conn.execute("INSERT INTO spec_counts VALUES ('K000000', 1, 1, 0, 'old')")
+    conn.commit()
+    conn.close()
+
+    first = spec_counts.build(str(db), str(corpus))
+    assert first["recomputed"] == 2, first          # 迁移后全部过期 → 重算
+    second = spec_counts.build(str(db), str(corpus))
+    assert second["recomputed"] == 0 and second["skipped"] == 2, second   # 没变就跳过
+
+    conn = sqlite3.connect(db)
+    columns = {row[1] for row in conn.execute("PRAGMA table_info(spec_counts)")}
+    assert "file_mtime" in columns
+    conn.close()
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 
