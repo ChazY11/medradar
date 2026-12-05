@@ -527,6 +527,28 @@ def audit(base: str, db: str, *, pages: dict[str, str] | None = None) -> dict:
         except sqlite3.Error:
             skipped.append({"group": "/device · 规格条目", "why": "spec_counts 表缺失或读不出"})
 
+    # --- /device 的「专利」数。Round 101: this was the last number on that page outside the comparison, and measuring it settled a rule that
+    # looked wrong from outside. The page uses the **normalised** assignee (`_norm` drops the corporate suffix: "Howmedica Osteonics Corp." ->
+    # "HOWMEDICA OSTEONICS") and counts **applicant rows only**; the 12 `query_matched` rows for that name are explicitly not mixed in, because a
+    # row that exists only because the name was searched for is not evidence that the company holds that patent. A naive COUNT over the same table
+    # gives 18, which is why the check below reproduces the rule in SQL instead of reusing the page's function.
+    for di, key in (("07613327672398", "HOWMEDICA OSTEONICS"), ("07613327683653", "MAKO SURGICAL")):
+        device_html = fetch_raw("/device?query=" + di)
+        if device_html is None:
+            continue
+        try:
+            expected = int(conn.execute(
+                "SELECT COUNT(DISTINCT patent_id) FROM bulk_patent_assignee"
+                " WHERE organization_norm = ? AND assignee_type = 'applicant'", (key,)).fetchone()[0] or 0)
+        except sqlite3.Error:
+            skipped.append({"group": f"/device · {di}", "why": "bulk_patent_assignee 读不出"})
+            continue
+        match = re.search(r"<b>([\d,]+)</b>\s*<span>专利</span>", device_html)
+        got = _num(match.group(1)) if match else None
+        checks.append({"group": f"/device · {di}", "quantity": "专利（归一化受让人 + 仅申请人行）",
+                       "page": got, "store": expected, "ok": got == expected,
+                       **({} if match else {"why": "页面上没解析到专利卡"})})
+
     # The disclosure the page makes about its own coverage: 「这些关系只连到 17,613 台器械（占 5,258,159 台的 0.33%）」.
     # Round 97: this is a promise about how thin the link is, so it is worth checking as much as any result.
     disclosure_html = fetch_raw("/device?query=70681490225747")

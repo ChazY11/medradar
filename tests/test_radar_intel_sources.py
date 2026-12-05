@@ -16980,7 +16980,10 @@ def test_the_device_timeline_formats_dates_and_refuses_degenerate_model_keys():
     assert "共用词" not in html
     assert "2025-03-04" in html and "2023-07-01" in html and "2024-02-02" in html
     # Clearances and patents have no dates here; the block says so instead of leaving a silent gap.
-    assert "批文与专利在这一页没有日期可放" in html
+    # Round 101: 旧措辞说「专利没有抓授权日」，而 `bulk_patent.patent_date` 是有的（980 行，§4 印成公开日）。
+    # 断言改成"仍然解释为什么不在轴上"，而不是"仍然是那句不成立的话"。
+    assert "批文确实没有日期可放" in html
+    assert "专利有日期" in html
 
     # A degenerate key is refused: `NA` matches millions of unrelated rows.
     for model in ("NA", "1", "UNKNOWN"):
@@ -18577,6 +18580,33 @@ def test_a_zero_patent_card_is_explained_where_the_other_zeros_are():
     assert 'if note and n(value) != "0" else ""' in pages
     # 卡片仍保留「含其他写法」这个**非零**时的限定
     assert 'patent_note = "含其他写法" if (patents and getattr(patents, "variants", None)) else ""' in pages
+
+
+def test_the_timeline_no_longer_claims_patents_have_no_date():
+    """Programme round 101. The device page's evidence timeline said:
+
+        批文与专利在这一页没有日期可放——批文表只存批文号与正文，专利没有抓授权日
+
+    The first half is true - the 510(k) sidecars carry only `device_description` and `indications`. The second half was **false**:
+    `bulk_patent.patent_date` exists (980 rows) and the page's own §4 prints it as 公开日. A page asserting a limitation that does not exist is
+    worse than one that says nothing, because a reader stops asking.
+
+    Measured while fixing it, and worth pinning: the 专利 card's number is the **normalised** assignee (`_norm` drops the corporate suffix) counting
+    **applicant rows only** - for `Howmedica Osteonics Corp.` that is **8**, while a naive COUNT over the same table says 18 because it includes 12
+    `query_matched` rows. The check reproduces the rule in SQL rather than calling the page's function."""
+    from pathlib import Path as _P
+
+    root = _P(__file__).resolve().parents[1]
+    pages = (root / "medradar" / "radar" / "pages.py").read_text(encoding="utf-8")
+    tool = (root / "tools" / "basis_check.py").read_text(encoding="utf-8")
+
+    # 注释里引用了那句旧话，所以判的是**渲染出来的那一句**，不是全文
+    assert "专利没有抓授权日——所以它们不在轴上" not in pages, "那句不成立的话必须删掉"
+    assert "510(k) 摘要只存「器械描述」与「适应症」两节" in pages
+    assert "专利有日期（`bulk_patent.patent_date`" in pages
+    # 检查按 SQL 复现规则，不复用页面函数
+    assert "organization_norm = ? AND assignee_type = 'applicant'" in tool
+    assert "专利（归一化受让人 + 仅申请人行）" in tool
 
 
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
