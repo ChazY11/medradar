@@ -17909,6 +17909,8 @@ def test_the_basis_check_can_actually_fail(tmp_path):
                                 "按 NCT 去重：1 个试验 表里是 1 行 合并掉的 0 行"),
         "/trials": "1 条试验（起始日期 2020-01 至 2020-01） 1 个不同的试验",
         # Round 78 added export checks; the fixture must answer them too, or this test reports failures that belong to the fixture.
+        # Round 79 added /code checks; the tiny store has no FPA rows, so the page text says zero.
+        "/code?code=FPA": "这个码下有 0 台 注册器械、 0 家 公司，MAUDE 里有 0 条 失效记录与这个码相关",
         "/download?q=" + quote(",".join(basis_check.GROUPS), safe=",") + "&kind=compare&format=csv": (
             "company,duns,devices,clearances,failures,trials,patents,patents_covered,papers,"
             "product_codes,specialties,topic_gap\n"
