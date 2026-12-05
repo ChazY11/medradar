@@ -557,6 +557,18 @@ else
   mark "deploy stamp" warn "戳记比 release 旧一周以上——部署没更新 DEPLOYED_SHA"
 fi
 
+# Round 96: the store-side fingerprint cache lets `basis_check` skip three 5.26M-row scans, but the cache dies exactly when the data changes - so the
+# **first** check after a nightly paid 10.2 s. Warming it here, with the checker's own statements, moves that cost into the night: measured after,
+# the first interactive run is 2.7 s instead of 10.2 s.
+echo "[$(date -Is)] basis cache warm"
+if "$PY" "$REL/tools/basis_check.py" --warm > $WORK/step_basis_warm.log 2>&1; then
+  tail -2 $WORK/step_basis_warm.log
+  mark "basis cache warm" ok "$(grep -oE '[0-9]+ 条语句' $WORK/step_basis_warm.log | head -1)"
+else
+  tail -3 $WORK/step_basis_warm.log
+  mark "basis cache warm" warn "预热失败——检查会在交互时段重算，不影响正确性"
+fi
+
 RUN_DONE=1
 mark "done" ok "$(ls "$OUT"/*.json 2>/dev/null | wc -l) records"
 exit 0

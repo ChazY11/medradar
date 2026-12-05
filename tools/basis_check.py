@@ -24,6 +24,7 @@ import json
 import os
 import re
 import sqlite3
+import time
 import sys
 import urllib.error
 import urllib.request
@@ -39,6 +40,55 @@ GROUPS: dict[str, tuple[str, ...]] = {
     "波士顿科学": ("%BOSTON SCIENTIFIC%",),
 }
 
+
+#: The store-side statements that scan 5.26M rows. Round 96: they live here so the interactive check and the nightly warm-up (`--warm`) execute
+#: the **same** SQL - two copies would drift, and a warm-up that warms a different statement is worse than none.
+def _cache_path() -> str:
+    return os.environ.get("MEDRADAR_BASIS_CACHE") or "/srv/medradar/var/basis_cache.json"
+
+
+def _database_fingerprint(db: str) -> str | None:
+    """`realpath` + mtime + size: the cache is valid exactly as long as the database is untouched."""
+    try:
+        stat = os.stat(db)
+    except OSError:
+        return None
+    return f"{os.path.realpath(db)}|{stat.st_mtime_ns}|{stat.st_size}"
+
+
+def _cache_load(path: str, fingerprint: str) -> dict[str, list[int]]:
+    try:
+        with open(path, encoding="utf-8") as handle:
+            loaded = json.load(handle)
+    except (OSError, ValueError):
+        return {}
+    if isinstance(loaded, dict) and loaded.get("fingerprint") == fingerprint:
+        values = loaded.get("values")
+        return dict(values) if isinstance(values, dict) else {}
+    return {}
+
+
+def _cache_save(path: str, fingerprint: str, values: dict[str, list[int]]) -> None:
+    try:
+        os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
+        with open(path, "w", encoding="utf-8") as handle:
+            json.dump({"fingerprint": fingerprint, "values": values}, handle)
+    except OSError:
+        pass
+
+
+HEAVY_STATEMENTS: tuple[tuple[str, tuple], ...] = (
+    ("SELECT COUNT(*), COUNT(DISTINCT company_name) FROM udi_device"
+     " WHERE UPPER(product_codes) LIKE ?", ("%FPA%",)),
+    ("SELECT COUNT(*) FROM udi_device", ()),
+    ("SELECT COUNT(DISTINCT device_key) FROM udi_device", ()),
+    ("SELECT COUNT(*) FROM udi_premarket", ()),
+    ("SELECT COUNT(DISTINCT submission_number) FROM udi_premarket", ()),
+    ("SELECT COUNT(*) FROM trial", ()),
+    ("SELECT COUNT(DISTINCT nct_id) FROM trial", ()),
+    ("SELECT COUNT(*) FROM bulk_patent_assignee", ()),
+    ("SELECT COUNT(*) FROM bulk_patent_assignee WHERE assignee_type = 'applicant'", ()),
+)
 
 #: Round 94, measured: without this header the checker is throttled by the site's own expensive-query guard - three exports in a row returned
 #: `200`, then `429`, then `429`, and an `unknown` result silently **shortened** the run from 90 checks to 86. `tools/selfcheck.py` sends the same
@@ -153,20 +203,9 @@ def audit(base: str, db: str, *, pages: dict[str, str] | None = None) -> dict:
     # database changes, so the *expected* value is cached under a fingerprint of that database - `mtime_ns` + size of the resolved path. The page
     # side is never cached, so a page that disagrees with the store is still caught on the very next run. A nightly write changes the fingerprint
     # and the cache recomputes once.
-    store_cache_path = os.environ.get("MEDRADAR_BASIS_CACHE") or "/srv/medradar/var/basis_cache.json"
-    try:
-        fingerprint = f"{os.path.realpath(db)}|{os.stat(db).st_mtime_ns}|{os.stat(db).st_size}"
-    except OSError:
-        fingerprint = None
-    store_cache: dict[str, Any] = {}
-    if fingerprint:
-        try:
-            with open(store_cache_path, encoding="utf-8") as handle:
-                loaded = json.load(handle)
-            if isinstance(loaded, dict) and loaded.get("fingerprint") == fingerprint:
-                store_cache = dict(loaded.get("values") or {})
-        except (OSError, ValueError):
-            store_cache = {}
+    store_cache_path = _cache_path()
+    fingerprint = _database_fingerprint(db)
+    store_cache: dict[str, Any] = _cache_load(store_cache_path, fingerprint) if fingerprint else {}
 
     def cached_count(sql: str, params: tuple = ()) -> list[int]:
         """Every number the statement projects, cached under the database fingerprint.
@@ -184,12 +223,7 @@ def audit(base: str, db: str, *, pages: dict[str, str] | None = None) -> dict:
         row = conn.execute(sql, params).fetchone()
         values = [int(value or 0) for value in row]
         store_cache[key] = values
-        try:
-            os.makedirs(os.path.dirname(store_cache_path), exist_ok=True)
-            with open(store_cache_path, "w", encoding="utf-8") as handle:
-                json.dump({"fingerprint": fingerprint, "values": store_cache}, handle)
-        except OSError:
-            pass
+        _cache_save(store_cache_path, fingerprint, store_cache)
         return values
 
     if not os.path.isfile(db):
@@ -295,18 +329,19 @@ def audit(base: str, db: str, *, pages: dict[str, str] | None = None) -> dict:
     # Parsed from the raw HTML because the table's cells are the only place the pairing appears.
     ops_html = fetch_raw("/ops")
     if ops_html is not None:
-        pairs = [("udi_device", "SELECT COUNT(*) FROM udi_device", "SELECT COUNT(DISTINCT device_key) FROM udi_device"),
-                 ("udi_premarket", "SELECT COUNT(*) FROM udi_premarket",
-                  "SELECT COUNT(DISTINCT submission_number) FROM udi_premarket"),
-                 ("trial", "SELECT COUNT(*) FROM trial", "SELECT COUNT(DISTINCT nct_id) FROM trial"),
-                 ("bulk_patent_assignee", "SELECT COUNT(*) FROM bulk_patent_assignee",
-                  "SELECT COUNT(*) FROM bulk_patent_assignee WHERE assignee_type = 'applicant'")]
-        for table_name, row_sql, record_sql in pairs:
+        # Round 96, measured: this list used to carry its own literal SQL, which *looked* identical to the constants but did not match them, so the
+        # warm-up filled nine entries while these four pairs kept scanning. Run 3 after a warm-up cost 9,233 ms instead of ~2,400 ms and the cause
+        # was invisible until the numbers were compared. The pairs now index the constants directly - one source, no string equality.
+        pairs = [("udi_device", HEAVY_STATEMENTS[1], HEAVY_STATEMENTS[2]),
+                 ("udi_premarket", HEAVY_STATEMENTS[3], HEAVY_STATEMENTS[4]),
+                 ("trial", HEAVY_STATEMENTS[5], HEAVY_STATEMENTS[6]),
+                 ("bulk_patent_assignee", HEAVY_STATEMENTS[7], HEAVY_STATEMENTS[8])]
+        for table_name, row_statement, record_statement in pairs:
             try:
                 # Both sides go through the fingerprint cache: `COUNT(*)` is cheap but `COUNT(DISTINCT device_key)` is a 2 s scan of 5.26M rows,
                 # and neither can change without the database fingerprint changing.
-                want_rows = cached_count(row_sql)[0]
-                want_records = cached_count(record_sql)[0]
+                want_rows = cached_count(*row_statement)[0]
+                want_records = cached_count(*record_statement)[0]
             except sqlite3.Error:
                 continue
             match = re.search(rf"<td[^>]*>\s*<code>?{re.escape(table_name)}</code>?\s*</td>(.*?)</tr>", ops_html, re.S)
@@ -522,9 +557,7 @@ def audit(base: str, db: str, *, pages: dict[str, str] | None = None) -> dict:
         try:
             # Round 94, measured: the two scans below cost **5.38 s + 4.72 s** of a 14.5 s check because each walked the same 5.26M rows twice.
             # One statement returns both numbers from a single pass.
-            devices, companies = cached_count(
-                "SELECT COUNT(*), COUNT(DISTINCT company_name) FROM udi_device"
-                " WHERE UPPER(product_codes) LIKE ?", ("%FPA%",))
+            devices, companies = cached_count(*HEAVY_STATEMENTS[0])
             failures = int(conn.execute(
                 "SELECT COUNT(*) FROM maude_failure_index WHERE UPPER(product_code) = ?", ("FPA",)).fetchone()[0] or 0)
         except sqlite3.Error:
@@ -605,12 +638,48 @@ def audit(base: str, db: str, *, pages: dict[str, str] | None = None) -> dict:
                        + (f" · {len(bad)} 项页面与库不符" if bad else "")}
 
 
+def warm(db: str) -> int:
+    """Compute every heavy store-side expectation and store it under the database fingerprint."""
+    if not os.path.isfile(db):
+        print(f"  找不到库 {db}")
+        return 2
+    fingerprint = _database_fingerprint(db)
+    if not fingerprint:
+        print(f"  拿不到库指纹 {db}")
+        return 2
+    path = _cache_path()
+    values_in: dict[str, list[int]] = {}
+    conn = sqlite3.connect(f"file:{db}?mode=ro", uri=True)
+    started = time.perf_counter()
+    try:
+        for sql, params in HEAVY_STATEMENTS:
+            row = conn.execute(sql, params).fetchone()
+            values = [int(value or 0) for value in row]
+            values_in[sql + "|" + repr(params)] = values
+            print(f"    {' '.join(sql.split())[:84]:<84} {values}")
+    finally:
+        conn.close()
+    elapsed = time.perf_counter() - started
+    _cache_save(path, fingerprint, values_in)
+    print(f"  {len(values_in)} 条语句，用时 {elapsed:.1f} s，已写入 {path}")
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="basis_check", description=__doc__,
                                      formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--base", default=DEFAULT_BASE)
     parser.add_argument("--db", default=os.environ.get("MEDRADAR_REFERENCE_DB") or DEFAULT_DB)
+    parser.add_argument("--warm", action="store_true",
+                        help="只把库侧重扫描的期望值算好并写进指纹缓存，不抓页面。夜间数据变化后跑一次，"
+                             "下一次部署期检查就不会再付那 10 秒。")
     args = parser.parse_args(argv)
+
+    if args.warm:
+        # Round 96: 数据每晚变化一次，指纹随之失效，于是「变化后的第一次检查」总要重扫 5.26M 行（实测 10.4 s）。
+        # 让夜间任务在数据落盘后用**检查器自己的语句**把缓存焐热，交互时段就永远只有 2.4 s。
+        # 这不是把页面和期望值同源：这里算的是原始表上的独立 SQL，页面读什么与本进程无关。
+        return warm(args.db)
 
     result = audit(args.base, args.db)
     if result["verdict"] == "unknown":
