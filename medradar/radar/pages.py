@@ -6429,7 +6429,10 @@ def _company_verdict(data: Mapping[str, Any]) -> str:
                    else '抓取上限 200')
             have.append(f'至少 {n(trials)} 个在研试验（{cap}{tag}）')
         else:
-            have.append(f'{n(trials)} 个在研试验' + (f'（集团级匹配）' if tag else ''))
+            exact = int(data.get("trial_exact") or 0)
+            # Round 67: say both numbers when they differ, so a reader can see that the legal name was searched too and what it returned.
+            detail = (f'；以法人名「{esc(str(data.get("company_name") or ""))[:40]}」检索另有 {n(exact)} 条' if exact and exact != trials else '')
+            have.append(f'{n(trials)} 个在研试验' + (f'（集团级匹配{detail}）' if tag else detail))
     if papers:
         have.append(f'{n(papers)} 篇相关论文')
     if patents:
@@ -6698,11 +6701,17 @@ def _company_data(store: Any, query: str, *, snapshot: Mapping[str, Any]) -> dic
     # label the weaker match rather than reporting zero trials for a company that runs thousands.
     trials = trials_for_sponsor(store, name, limit=8)
     trial_method = "exact"
-    if not int(trials.get("trials") or 0):
-        first = name.replace(",", " ").split()
-        candidate = first[0] if first and len(first[0]) >= 5 else ""
-        if candidate:
-            trials = trials_for_sponsor(store, candidate, limit=8)
+    # Round 67, measured: `MEDTRONIC SOFAMOR DANEK` is itself a query key, and it holds **1** study, so the old rule - fall back to the group name
+    # only when the exact match is **zero** - never fired and the page said "1 个在研试验" for a company the register reports 1,678 studies for. A
+    # non-zero number is not the same as an answer: when the group name finds more, that is the number a reader is asking about, and both belong on
+    # the page. (The exact number is kept: it is what "we searched this legal name and found 1" honestly means.)
+    first = name.replace(",", " ").split()
+    candidate = first[0] if first and len(first[0]) >= 5 else ""
+    trial_exact = int(trials.get("trials") or 0)
+    if candidate:
+        group_trials = trials_for_sponsor(store, candidate, limit=8)
+        if int(group_trials.get("trials") or 0) > trial_exact:
+            trials = group_trials
             trial_method = "group"
     out["trials"] = int(trials.get("trials") or 0)
     # Round 194: carry the registry's own total so no page can present the harvest cap as a count.
@@ -6710,6 +6719,7 @@ def _company_data(store: Any, query: str, *, snapshot: Mapping[str, Any]) -> dic
     out["trial_capped"] = bool(trials.get("capped"))
     out["trial_recent"] = trials.get("recent") or []
     out["trial_method"] = trial_method
+    out["trial_exact"] = trial_exact
     out["trial_sponsor"] = trials.get("organization") or trials.get("sponsor") or name
     out["trial_gap"] = None if out["trials"] else "no_trial_for_this_sponsor"
 
