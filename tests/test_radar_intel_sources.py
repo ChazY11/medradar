@@ -17662,6 +17662,8 @@ def test_a_group_name_goes_to_the_group_hub_not_the_smallest_entity():
     assert "def group_page(" in pages
     # No dead route left behind (it answered 404 on the live app and was never explained).
     assert '@router.get("/group"' not in pages
+    # And a hub must not 500: a failed read says what failed and with which store, the way the other pages do.
+    assert "集团页读不出来" in pages and "service.paths.reference" in pages
 
 
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
