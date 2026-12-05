@@ -2728,10 +2728,15 @@ def _company_recent_trials_inner(store: Any, company: str, *, limit: int = 5) ->
     body = "".join(
         f'<tr><td>{esc(str(start)[:10])}</td><td>{esc(str(title or "")[:90])}</td>'
         f'<td class="small muted">{esc(str(phase or "—"))} · {esc(str(status or "—"))}</td>'
-        f'<td class="small muted">{esc(str(sponsor or ""))}</td></tr>'
+        f'<td class="small muted">{esc(str(sponsor or ""))}</td>'
+        # Round 201: `nct_id` was unpacked from the query and then never written into the row, so
+        # the table listed trials a reader could not look up. Every row now carries its registration
+        # number, linked to ClinicalTrials.gov - the one place the record is first-hand.
+        f'<td class="small">{_first_party_link("trial", nct_id)}</td></tr>'
         for title, status, phase, start, nct_id, sponsor in rows)
     return ('<h3 id="recent-trials">最近在做什么（按试验开始日期排）</h3>'
-            '<div class="card"><table><thead><tr><th>开始</th><th>试验</th><th>阶段 · 状态</th><th>申办方（登记写法）</th>'
+            '<div class="card"><table><thead><tr><th>开始</th><th>试验</th><th>阶段 · 状态</th>'
+            '<th>申办方（登记写法）</th><th>NCT</th>'
             f'</tr></thead><tbody>{body}</tbody></table></div>'
             '<p class="muted small">批文没有日期字段（<code>udi_premarket</code> 只有编号与器械键），所以「最近的批文」做不出来'
             '——不是没批文，是这份表没记时间。试验有开始日期，所以它排得出来。'
@@ -3196,7 +3201,7 @@ def device_dossier(timeline: Any, *, query: str, store: Any = None,
     if patents and getattr(patents, "patents", 0):
         rows = "".join(
             f'<tr><td>{esc(item.get("patent_date") or "—")}</td>'
-            f'<td>{esc(item.get("patent_id") or "")}</td>'
+            f'<td>{_first_party_link("patent", item.get("patent_id") or "")}</td>'
             f'<td>{esc((item.get("title") or "")[:90])}</td></tr>'
             for item in (patents.recent or [])[:8])
         patent_html = (f'<div class="card"><h4>{n(patents.patents)} 件 · 受让人'
@@ -4650,6 +4655,52 @@ def _age_cell(stamp: Any) -> str:
         return ""
     return (f'<br><span class="small" style="color:var(--{"bad" if stale else "muted"})">'
             f'{"已过期 · " if stale else ""}{esc(phrase)}</span>')
+
+
+def _first_party_url(kind: str, identifier: str) -> str:
+    """Where a first-hand record actually lives, for the identifiers this project holds.
+
+    Round 201, measured on the box 2026-12-05. `/company?q=medtronic` answered 200 with 19,117 bytes
+    and real numbers - 14 legal entities, 98,258 devices, 1,764 trials, 270 approval numbers, 178
+    patents - and **zero external links**. Every `href` on the page was site navigation, and the
+    identifier columns (`K…`, `P…`, `NCT…`, patent ids) were rendered as plain text. The page footer
+    says 「每条结论都标了出处」, which was true of the bar for `_degraded_source_url` and false of
+    everything else.
+
+    Four shapes, and one of them is not like the others: **a PMA number is not one record.** Measured
+    through openFDA 2026-12-05, `pma_number:"P790017"` returns **87** results - the number identifies
+    an approval the FDA keeps amending. So the link goes to the number's page, where every supplement
+    is listed, and the text around it should not imply "one approval". A 510(k) number, by contrast,
+    is unique: `k_number:"K203456"` returns 1.
+
+    Returns "" for anything unrecognised, so a caller can fall back to plain text rather than emit
+    `href="#"` - a link that goes nowhere is worse than no link, because it looks checked.
+    """
+    text = str(identifier or "").strip()
+    if not text:
+        return ""
+    upper = text.upper()
+    if kind == "trial" and upper.startswith("NCT") and upper[3:].isdigit():
+        return "https://clinicaltrials.gov/study/" + upper
+    if kind == "patent":
+        # Google Patents is the readable copy for both US and foreign grants; measured 503 against
+        # this host on 2026-12-05 (rate limiting, not a wrong URL), so it is linked and not probed.
+        return "https://patents.google.com/patent/" + text
+    if kind == "pma" and upper[:1] in ("P", "N") and upper[1:].isdigit():
+        return ("https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfPMA/pma.cfm?id=" + upper)
+    if kind == "clearance" and upper.startswith("K") and upper[1:].isdigit():
+        return ("https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfPMN/pmn.cfm?ID=" + upper)
+    return ""
+
+
+def _first_party_link(kind: str, identifier: str, *, extra: str = "") -> str:
+    """The identifier as a link to its source, or as plain text when the shape is unknown."""
+    label = esc(str(identifier or ""))
+    url = _first_party_url(kind, identifier)
+    if not url:
+        return label
+    return (f'<a href="{esc(url)}" rel="noopener noreferrer" target="_blank"'
+            f' title="在原始来源打开">{label}</a>{extra}')
 
 
 def _degraded_source_url(identifier: str) -> str:
