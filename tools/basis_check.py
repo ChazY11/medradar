@@ -214,6 +214,33 @@ def audit(base: str, db: str, *, pages: dict[str, str] | None = None) -> dict:
                            "ok": "集团级" in device_text,
                            **({} if "集团级" in device_text else {"why": "公司级数字没有标注"})})
 
+    # --- /radar: four numbers, all readable from the append-only ledger (`radar.db`). Round 92, the last page of the list.
+    radar_text = fetch_plain("/radar")
+    radar_db = os.environ.get("MEDRADAR_RADAR_LEDGER") or "/srv/medradar/data/radar/radar.db"
+    if radar_text is not None and os.path.isfile(radar_db):
+        try:
+            ledger = sqlite3.connect(f"file:{radar_db}?mode=ro", uri=True)
+            with ledger:
+                sources = int(ledger.execute("SELECT COUNT(DISTINCT source) FROM observation").fetchone()[0] or 0)
+                observations = int(ledger.execute("SELECT COUNT(*) FROM observation").fetchone()[0] or 0)
+                updated = int(ledger.execute(
+                    "SELECT COUNT(DISTINCT observation_id) FROM observation_change"
+                    " WHERE change_state = 'UPDATED'").fetchone()[0] or 0)
+                updates = int(ledger.execute(
+                    "SELECT COUNT(*) FROM observation_change WHERE change_state = 'UPDATED'").fetchone()[0] or 0)
+            ledger.close()
+        except sqlite3.Error:
+            sources = observations = updated = updates = None
+        if observations:
+            for label, regex, want in (("源数", r"([\d,]+)\s*个源累计", sources),
+                                       ("观测条数", r"([\d,]+)\s*条观测", observations),
+                                       ("后来变过的观测", r"其中\s*([\d,]+)\s*条后来又变了", updated),
+                                       ("更新记录", r"([\d,]+)\s*条更新记录", updates)):
+                match = re.search(regex, radar_text)
+                got = _num(match.group(1)) if match else None
+                checks.append({"group": "/radar", "quantity": label, "page": got, "store": want,
+                               "ok": got == want, **({} if match else {"why": "页面上找不到这个数"})})
+
     # --- /ops row-vs-record table. Round 91: this is the page that explains 「行数 ≠ 记录数」, so its own numbers are the ones most worth checking.
     # Parsed from the raw HTML because the table's cells are the only place the pairing appears.
     ops_html = fetch_raw("/ops")
