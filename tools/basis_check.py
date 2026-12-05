@@ -248,6 +248,40 @@ def _store_years(conn: sqlite3.Connection, group, *, years: int) -> dict[str, in
     return {str(y): int(n or 0) for y, n in rows if y}
 
 
+def _page_coverage(text: str) -> dict[str, int]:
+    """The four numbers in 「只覆盖了注册表里 1,704 / 12,537 家法人（20,112 行 / 5,634 个批文号）」.
+
+    Round 299. These are **global** figures - the same on every group's page - and they are the sentence that
+    gives every 「0 个批文」 its meaning: if the harvest covers 14% of the register, a zero means "outside the
+    slice" far more often than "none". None of the four had ever been checked.
+    """
+    out: dict[str, int] = {}
+    pair = re.search(r"覆盖了[^0-9]{0,12}([\d,]{1,12})\s*/\s*([\d,]{1,12})", text)
+    if pair:
+        out["covered_labelers"] = _num(pair.group(1))
+        out["all_labelers"] = _num(pair.group(2))
+    detail = re.search(r"（([\d,]{1,12})\s*行\s*/\s*([\d,]{1,12})\s*个批文号）", text)
+    if detail:
+        out["premarket_rows"] = _num(detail.group(1))
+        out["premarket_submissions"] = _num(detail.group(2))
+    return out
+
+
+def _store_coverage(conn: sqlite3.Connection) -> dict[str, int]:
+    """The same four, counted from the two tables rather than trusting `groups.clearance_coverage`."""
+    out: dict[str, int] = {}
+    try:
+        out["premarket_rows"] = int(conn.execute("SELECT COUNT(*) FROM udi_premarket").fetchone()[0] or 0)
+        out["premarket_submissions"] = int(conn.execute(
+            "SELECT COUNT(DISTINCT submission_number) FROM udi_premarket").fetchone()[0] or 0)
+        out["covered_labelers"] = int(conn.execute(
+            "SELECT COUNT(DISTINCT labeler_duns) FROM udi_premarket").fetchone()[0] or 0)
+        out["all_labelers"] = int(conn.execute("SELECT COUNT(*) FROM udi_company").fetchone()[0] or 0)
+    except sqlite3.Error:
+        return {}
+    return out
+
+
 def audit(*, base: str, db: str, pages: dict[str, str] | None = None) -> dict[str, object]:
     """Compare page text against SQL. `pages` maps a group key to a saved HTML file."""
     _ensure_import_path()
@@ -270,6 +304,7 @@ def audit(*, base: str, db: str, pages: dict[str, str] | None = None) -> dict[st
         return {"verdict": "unknown", "reason": f"打不开库（{type(error).__name__}）", "checks": []}
 
     checks: list[dict[str, object]] = []
+    coverage_done = False
     try:
         for group in groups_mod.GROUPS:
             html = ""
@@ -306,6 +341,19 @@ def audit(*, base: str, db: str, pages: dict[str, str] | None = None) -> dict[st
                 checks.append({"group": group.key, "quantity": "trials " + year,
                                "page": page_years[year], "store": store_years[year],
                                "agrees": page_years[year] == store_years[year]})
+            # Round 299. The coverage sentence is the same on all ten pages, so it is checked once - on the
+            # first page that renders it - rather than ten times under ten names.
+            if not coverage_done:
+                coverage_done = True
+                page_cov = _page_coverage(text)
+                store_cov = _store_coverage(conn)
+                for key in ("covered_labelers", "all_labelers",
+                            "premarket_rows", "premarket_submissions"):
+                    if key not in page_cov or key not in store_cov:
+                        continue
+                    checks.append({"group": "(全局)", "quantity": key,
+                                   "page": page_cov[key], "store": store_cov[key],
+                                   "agrees": page_cov[key] == store_cov[key]})
     finally:
         conn.close()
 
