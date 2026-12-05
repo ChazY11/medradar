@@ -17908,6 +17908,15 @@ def test_the_basis_check_can_actually_fail(tmp_path):
         "/answer?q=Medtronic": ("共 12 处命中 devices · 10 trials · 1 papers · 0 patents · 1 "
                                 "按 NCT 去重：1 个试验 表里是 1 行 合并掉的 0 行"),
         "/trials": "1 条试验（起始日期 2020-01 至 2020-01） 1 个不同的试验",
+        # Round 78 added export checks; the fixture must answer them too, or this test reports failures that belong to the fixture.
+        "/download?q=" + quote(",".join(basis_check.GROUPS), safe=",") + "&kind=compare&format=csv": (
+            "company,duns,devices,clearances,failures,trials,patents,patents_covered,papers,"
+            "product_codes,specialties,topic_gap\n"
+            + "".join((f"{name},,10,1,5,1,1,no,,,\n" if name == "美敦力" else f"{name},,0,0,0,0,0,no,,,\n")
+                      for name in basis_check.GROUPS)),
+        "/download?q=" + quote(",".join(basis_check.GROUPS), safe=",") + "&kind=compare&format=md": (
+            "| 相关论文 | —（不比较） | —（不比较） | —（不比较） |\n"
+            "| 专利 | 0（样本） | 0（样本） | 0（样本） |\n"),
     }
     good = basis_check.audit("http://x", str(db), pages=pages)
     assert good["verdict"] == "pass", [b for b in good.get("bad", [])]
@@ -17978,6 +17987,59 @@ def test_the_export_of_a_group_comparison_does_not_invent_zeros():
     assert "—（不比较）" in export
     assert "（样本）" in export
     assert '"patents_coverage"' in export
+
+
+def test_the_basis_check_reads_the_exports_too(tmp_path):
+    """Programme round 78, fifteenth of the three-company assignment. Round 77's three export defects - a 500 from a Chinese filename, a header-only CSV,
+    and zeros invented inside a file - were all found by **a person reading the artefact**. An export travels further than the page, so the check now
+    parses the files as well.
+
+    The check itself had to be fixed first: it read the CSV through `_plain()`, which collapses whitespace, and reported 「只有表头，没有数据行」 about a
+    file with three rows. Downloads are read verbatim (`fetch_raw`).
+
+    Proven able to fail: a CSV with `papers=0` and `patents_covered=yes`, and a Markdown whose 论文/专利 rows lack the markers, produce four failures."""
+    import sqlite3
+    import sys
+    from pathlib import Path as _P
+    from urllib.parse import quote
+
+    root = _P(__file__).resolve().parents[1]
+    sys.path.insert(0, str(root / "tools"))
+    import basis_check
+
+    db = tmp_path / "tiny.db"
+    conn = sqlite3.connect(db)
+    conn.executescript("""
+        CREATE TABLE udi_company (labeler_duns TEXT, company_name TEXT, device_count INTEGER);
+        CREATE TABLE bulk_patent_assignee (patent_id TEXT, organization TEXT);
+        CREATE TABLE trial (nct_id TEXT, query_key TEXT, title TEXT, lead_sponsor TEXT);
+        CREATE TABLE trial_query_total (query_key TEXT PRIMARY KEY, reported INTEGER, fetched INTEGER);
+        CREATE TABLE udi_premarket (submission_number TEXT, labeler_duns TEXT);
+        CREATE TABLE maude_code_scope (company_key TEXT, events INTEGER);
+    """)
+    conn.commit()
+    conn.close()
+
+    base = "/download?q=" + quote(",".join(basis_check.GROUPS), safe=",")
+    header = ("company,duns,devices,clearances,failures,trials,patents,patents_covered,papers,"
+              "product_codes,specialties,topic_gap")
+    good_rows = "".join(f"{name},,0,0,0,0,0,no,,,\n" for name in basis_check.GROUPS)
+    pages = {
+        base + "&kind=compare&format=csv": header + "\n" + good_rows,
+        base + "&kind=compare&format=md": "| 相关论文 | —（不比较） | —（不比较） | —（不比较） |\n"
+                                          "| 专利 | 0（样本） | 0（样本） | 0（样本） |\n",
+    }
+    bad_rows = "".join(f"{name},,0,0,0,0,0,yes,0,,\n" for name in basis_check.GROUPS)
+    pages[base + "&kind=compare&format=csv"] = header + "\n" + bad_rows
+    pages[base + "&kind=compare&format=md"] = "| 相关论文 | 0 | 0 | 0 |\n| 专利 | 0 | 0 | 0 |\n"
+
+    result = basis_check.audit("http://x", str(db), pages=pages)
+    export_bad = [c for c in result.get("bad", []) if str(c["group"]).startswith("导出")]
+    quantities = {c["quantity"] for c in export_bad}
+    assert "papers 不写 0" in quantities, quantities
+    assert "专利覆盖率不谎报" in quantities, quantities
+    assert "相关论文" in quantities, quantities
+    assert "专利" in quantities, quantities
 
 
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
