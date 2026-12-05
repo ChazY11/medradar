@@ -117,6 +117,12 @@ CHECKS: tuple[tuple[str, list[str], str, bool], ...] = (
     # trusted. The ones already recomputed by patent_audit / preprints_audit / remeasure are not repeated.
     ("number provenance", [str(ROOT / "tools" / "number_provenance.py")],
      "一个页面上的数追不到来源，或重算结果与页面不符", False),
+    # Round 213: `number census` asks whether a number can be traced; this asks whether an identifier can be
+    # *opened*. Measured on the box 2026-12-05, `/trials` carried 16 NCT numbers and zero links - every one a
+    # dead end for a reader who wanted the study. The tool counts identifiers inside and outside an `<a>` on the
+    # pages that render records, and excuses prose citations by name.
+    ("first-party links", [str(ROOT / "tools" / "first_party_audit.py")],
+     "页面上的标识符点不到原始记录（NCT / PMA / 510(k) / 专利号）——看见号却到不了那条记录", False),
     # Round 135: the two rules from CHECKLIST.md applied to the existing checks. The judgement is mine; what is verified is that each
     # review cites something that actually exists in the tool, and that no check is left unreviewed.
     ("checklist review", [str(ROOT / "tools" / "checklist_audit.py"), "--root", str(ROOT)],
@@ -305,6 +311,10 @@ GUARDS: dict[str, str] = {
     "caddy config": "域名上线时才会用到的那份反代配置——它是否已经合法并指向正确的端口",
     "budget constants": "「每晚 3 家，就是 276 晚」这类句子里的 3——页面、脚本、测试三方说的是同一个数",
     "remeasured claims": "「Cardinal Health 383,755 台器械、1 份批文」——一次性手测的数，每次自检重算一遍",
+    # Round 213. The page prints identifiers (NCT, PMA, 510(k), patent) and it printed them as text: measured
+    # 2026-12-05, `/trials?q=medtronic` held 16 NCT numbers and zero links. The sentence a reader takes for
+    # granted is "you can check this yourself" - which is false if the number cannot be opened.
+    "first-party links": "「你可以自己去核对」——看见一个号，就得能点开那条记录（散文里的引用除外）",
 }
 
 #: Checks that only mean something on the host itself, with the reason to print elsewhere.
