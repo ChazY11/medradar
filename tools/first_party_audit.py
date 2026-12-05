@@ -180,9 +180,20 @@ def _fetch(url: str, timeout: float) -> str:
 
 
 def _counts(html: str) -> dict[str, dict[str, int]]:
-    """For each shape: how many appear inside an anchor, and how many outside one."""
-    inside = " ".join(re.findall(r"<a\b[^>]*>(.*?)</a>", html, flags=re.S))
-    outside = re.sub(r"<a\b[^>]*>.*?</a>", " ", html, flags=re.S)
+    """For each shape: how many appear inside an anchor, and how many outside one.
+
+    Round 317. **HTML comments are stripped first.** The device page ships five rationale comments between the
+    whole site - `<!-- Round 201: the lede used to sit below the form … -->`, `<!-- Round 6 (programme): … measured
+    on /device?query=K213506, the field word-cloud started at character 409 -->` - and the last one contains a K
+    number. The audit counted it as a bare identifier, which it is not: a reader never sees it, so nothing was
+    asked of it and nothing broke. A check that measures source rather than content reports defects nobody can
+    act on, and one of those is enough to teach a reader to ignore the tool.
+
+    Measured before stripping: `/` 3 comments, `/device?query=K213506` 2, and no other default page any.
+    """
+    without_comments = re.sub(r"<!--.*?-->", " ", html, flags=re.S)
+    inside = " ".join(re.findall(r"<a\b[^>]*>(.*?)</a>", without_comments, flags=re.S))
+    outside = re.sub(r"<a\b[^>]*>.*?</a>", " ", without_comments, flags=re.S)
     out: dict[str, dict[str, int]] = {}
     for name, pattern in SHAPES:
         linked = len(pattern.findall(inside))

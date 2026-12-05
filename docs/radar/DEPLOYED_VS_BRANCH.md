@@ -38,6 +38,8 @@ TOTAL  linked=72   bare=68   unlinked=64   failures=2
 
 **审计认的形状从四个变六个：NCT / PMA / 510k / patent / PMCID / DOI。**
 
+**第 317 轮又剥掉了 HTML 注释**——注释不是内容。全站五段开发理由注释（`/` 三处、`/device` 两处）里有标识符，被当成裸的算进去了。剥掉后 `bare` 68 → **66**，`/device?query=infusion` 从 1 裸变 0。
+
 **`product_code` 和 `udi_di` 仍然不认**——三字母那个被量过、否掉了（见第五节）。
 
 ## 三、分支那边
