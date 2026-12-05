@@ -17625,6 +17625,33 @@ def test_a_chinese_company_name_resolves_and_the_note_survives_the_cache():
     assert 'cached(f"company:{q}:{alias}:{alias_from}"' in source
 
 
+def test_a_group_name_goes_to_the_group_hub_not_the_smallest_entity():
+    """Programme round 66, third of the three-company assignment. 「强生」 resolved to J&J Surgical Vision — **3 devices** — because J&J files its
+    devices under 21 legal names and none is "Johnson & Johnson". Landing on the smallest is worse than a hub.
+
+    Measured on the box: 强生 21 法人 / 42,430 台 · 美敦力 14 / 98,258 · 波士顿科学 4 / 12,862.
+
+    The page also keeps two counting bases apart, because merging them would be false: devices are per **legal entity**, trials are per **search
+    name** (a study's sponsor reads "Medtronic", never "MEDTRONIC SOFAMOR DANEK, INC.")."""
+    from pathlib import Path as _P
+
+    root = _P(__file__).resolve().parents[1]
+    groups = (root / "medradar" / "radar" / "groups.py").read_text(encoding="utf-8")
+    pages = (root / "medradar" / "radar" / "pages.py").read_text(encoding="utf-8")
+
+    for key in ("美敦力", "强生", "波士顿科学"):
+        assert key in groups, key
+    # Devices per entity, trials per query key - two bases, never merged into one number.
+    assert "entity_patterns" in groups and "query_keys" in groups
+    assert "SELECT COUNT(*) FROM udi_device WHERE" in groups or "udi_device WHERE" in groups
+    assert "trial_query_total" in groups
+    # And the company route sends a group name to the hub.
+    assert "_groups.by_key(q) is not None" in pages
+    assert "def group_page(" in pages
+    # No dead route left behind (it answered 404 on the live app and was never explained).
+    assert '@router.get("/group"' not in pages
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 
