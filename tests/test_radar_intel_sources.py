@@ -18204,8 +18204,11 @@ def test_every_reader_facing_page_has_a_trail_back_or_is_on_the_known_gap_list()
     assert paper.count("_crumbs(") >= 2, paper.count("_crumbs(")
     assert '_crumbs([("首页", "/"), ("论文反查", "")])' in pages
 
-    # Still without one - named, not forgotten. Shrinking this list is the next round's work.
-    known_without = {"trials", "answer", "sources"}
+    # Round 87 emptied the ratchet: /trials, /answer and /sources now carry their own trails, so nothing may be added back.
+    assert "head = narrowed + _crumbs(" in pages
+    assert '_crumbs([("首页", "/"), ("检索", "")])' in pages
+    assert '_crumbs([("首页", "/"), ("数据覆盖", "")])' in pages
+    known_without: set[str] = set()
 
 
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
