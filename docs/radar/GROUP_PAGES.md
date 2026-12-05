@@ -21,6 +21,41 @@ rendered 10 group pages
 PASS: both judgements hold across 20 rendered pages (10 group + 10 legal entity)
 ```
 
+## 一条完整的链：从矩阵格子到 FDA 原文（第 312 轮验的）
+
+`/groups` 的重叠矩阵把每条共享产品码链到它自己的页面，那个页面再链到 FDA。**三跳，每一跳都量过。**
+
+```
+/groups                        矩阵格子「GCJ」
+  ↓ href="/code?code=GCJ"
+/code?code=GCJ                 16,003 B（线上）/ 3,259 B（分支 body）
+                               21 CFR 876.1500 · Class 2 · 24,762 台 · 189 家
+  ↓ href="https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfPCD/classification.cfm?ID=GCJ"
+FDA 的产品码分类原文
+```
+
+**而第二跳在线上是断的。** 量了：
+
+```
+线上  /code?code=GCJ   15,116 字节   出站链接 0    fda.gov 链接 0
+分支  /code?code=GCJ    3,259 字节   出站链接 1    fda.gov 链接 1
+```
+
+**所以「几下能到原始文件」的答案是：分支上三下，线上一共两下然后停住。**
+
+命令：
+
+```bash
+curl -sS "http://127.0.0.1:8791/code?code=GCJ" | grep -o 'href="https\?://[^"]*"' | wc -l   # 0
+python tools/first_party_audit.py --url "/code?code=GCJ"
+```
+
+`/code?code=GCJ` 现在进了 `first_party_audit` 的默认清单——原来只有 `NGY`，而矩阵把人送进来的是 GCJ 这种八家共处的码。
+
+**那页本身已经带着正确的注**：器械数按注册条目计不是销量、产品码级匹配是最弱的一档、快照建于 20:33 可能晚一晚。**缺的只有那一个链接。**
+
+**顺带记一处虚惊**：分支那页渲染成 3,259 字节，线上 16,003，差五倍看着像被砍了一半。**其实不是**——线上那个数含导航和 `layout()` 外壳，两边正文一字不差。**先比了正文，才没去追一个不存在的回归。**
+
 ## 两个判据分别是什么
 
 **`first_party_audit`** 回答用户的第一条要求：页面上每个标识符（K 号、PMA 号、NCT 号、专利号、产品码、DI）**有没有一个能点到原始记录的链接**。判据是裸标识符为 0，不是「有没有链接」。

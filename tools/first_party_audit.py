@@ -52,6 +52,11 @@ DEFAULT_URLS = (
     "/device?query=K213506",
     "/lineage",
     "/code?code=NGY",
+    # Round 312. `/groups` links every shared code to its `/code` page, so that page is the landing point of the
+    # trail - and it was only ever audited under `NGY`. Measured on 2026-12-05: the deployed page carries
+    # **0 outbound links**, the branch carries exactly **1**, `accessdata.fda.gov/…/cfPCD/classification.cfm?ID=…`.
+    # GCJ is one of the eight-group codes, which is the case the matrix sends a reader into.
+    "/code?code=GCJ",
     "/preprints",
     "/sources",
 )
