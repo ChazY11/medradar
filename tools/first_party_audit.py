@@ -45,6 +45,11 @@ DEFAULT_URLS = (
     "/company?q=medtronic",
     "/company?q=abbott",
     "/device?query=infusion",
+    # Round 302. The device page was in this list as `query=infusion`, which is a *brand* search and renders
+    # the "not found" path. An identifier search renders the clearance table - measured `/device?query=K213506`
+    # carries **20 bare K numbers**, and `query=INFUSE` five. The default list was sampling the one shape of
+    # that page which could not show the defect.
+    "/device?query=K213506",
     "/lineage",
     "/code?code=NGY",
     "/preprints",
@@ -54,16 +59,64 @@ DEFAULT_URLS = (
 #: `(page fragment, shape)` pairs that are citations inside sentences, not table cells. Each needs a
 #: reason, and a reason that stops being true should be deleted rather than left as a comment.
 EXCUSED = {
-    ("/device", "510k"):
-        "the page cites /device?query=K213506 as an example inside an explanation - prose, not a row",
+    # Round 303. **The fragment says whether it is a prefix.** A fragment ending in `*` matches by prefix;
+    # anything else must match the page exactly.
+    #
+    # Round 302 added caps and that was not enough, because the root cause was the match itself: `("/", "510k")`
+    # used `page.startswith("/")`, which is true of **every path on the site**. The first run of the capped
+    # version excused `/company?q=medtronic` - a page nobody had ever written an excuse for. Measured:
+    #
+    #     "/".startswith("/")             True
+    #     "/company?q=medtronic".startswith("/")   True
+    #
+    # A cap bounds how much an over-broad pattern can hide; it does not narrow the pattern. `/device*` is a
+    # prefix on purpose (any query), `/` and `/lineage` are exact.
+    ("/device*", "510k"):
+        ("a form or an explanation naming one K number in a sentence - prose, not a row", 2),
     # Round 227: the landing page and the lineage form each name one K number in a sentence telling the
     # reader what they can search by. A citation is not a row, and linking it would add a link to a
-    # sentence rather than a route to a record. The table of deepest chains below the form IS linked.
+    # sentence rather than a route to a record.
     ("/", "510k"):
-        "the landing page names K213506 in the sentence explaining what can be searched - prose",
+        ("the landing page names K213506 in the sentence explaining what can be searched - prose", 1),
     ("/lineage", "510k"):
-        "the lineage form names K213440 in the sentence explaining what the form takes - prose",
+        ("the lineage form names K213440 in the sentence explaining what the form takes - prose", 1),
 }
+
+
+def _matches(page: str, fragment: str) -> bool:
+    """`/device*` is a prefix on purpose; everything else must be the page exactly.
+
+    Round 303. The first version used `page.startswith(fragment)` for all of them, and `("/", "510k")` therefore
+    matched every path on the site - the landing page's one-sentence excuse covered `/company`, `/device`,
+    `/trials`, and anything else with a single bare K number. A cap did not help: it bounded how much the
+    pattern could hide, not how wide it was.
+    """
+    if fragment.endswith("*"):
+        # Round 303. A prefix must end at a boundary. Measured: `"/devicex".startswith("/device")` is True, so a
+        # bare `startswith` would have let a `/device*` excuse reach a path that is not the device page at all.
+        # The next character after the prefix has to be `?` or nothing.
+        stem = fragment[:-1]
+        if not page.startswith(stem):
+            return False
+        rest = page[len(stem):]
+        return rest == "" or rest.startswith("?")
+    return page == fragment
+
+
+def _excused(page: str, counts: dict[str, dict[str, int]]) -> set[str]:
+    """Shapes excused on this page - and only while the bare count stays within the entry's cap.
+
+    Round 302 added the cap; round 303 fixed the match. Both were needed: six real device queries carried
+    **42 bare identifiers, zero linked**, and the largest - `/device?query=K213506` - had **20 bare K numbers**
+    that a prefix rule was passing as prose. A citation is one identifier; the cap says so.
+    """
+    out: set[str] = set()
+    for (fragment, shape), (reason, cap) in EXCUSED.items():
+        if not _matches(page, fragment):
+            continue
+        if (counts.get(shape) or {}).get("bare", 0) <= cap:
+            out.add(shape)
+    return out
 
 
 def _fetch(url: str, timeout: float) -> str:
@@ -119,7 +172,7 @@ def main(argv: list[str] | None = None) -> int:
             rows.append({"page": label, "state": "unreachable", "detail": str(error)[:160]})
             continue
         counts = _counts(html)
-        excused = {shape for (frag, shape) in EXCUSED if label.startswith(frag)}
+        excused = _excused(label, counts)
         bare = sum(v["bare"] for k, v in counts.items() if k not in excused)
         bare_total += bare
         rows.append({"page": label, "state": "ok", "counts": counts,
@@ -134,7 +187,7 @@ def main(argv: list[str] | None = None) -> int:
             rows.append({"page": page, "state": "unreachable", "detail": str(error)[:160]})
             continue
         counts = _counts(html)
-        excused = {shape for (frag, shape) in EXCUSED if page.startswith(frag)}
+        excused = _excused(page, counts)
         bare = sum(v["bare"] for k, v in counts.items() if k not in excused)
         bare_total += bare
         rows.append({"page": page, "state": "ok", "counts": counts,
