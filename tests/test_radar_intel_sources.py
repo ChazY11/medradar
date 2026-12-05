@@ -18667,6 +18667,43 @@ def test_backups_are_pruned_to_a_fixed_count_not_left_to_accumulate(tmp_path):
     assert newest.name == "radar-20261203T194446141.db"
 
 
+def test_the_group_trial_count_is_split_by_who_actually_sponsors_it():
+    """Programme round 102. The device page's trial card said 「1,678 在研试验」 with a 「集团级」 note, and a reader on a single adaptor's page very
+    easily reads that as 「Medtronic, Inc. ran 1,678 trials」. Measured on `PITON™ TRI-ADAPTOR` (DI 70681490225747):
+
+        总数 1,678  ·  申报人字段就是本法人 **63**（3.8%）  ·  集团其它法人 **1,615**
+
+    The rule is deliberately not fuzzy: normalise the sponsor (punctuation out, corporate suffixes off) and require **exact** equality with the
+    company's core name; anything with a qualifier -「Medtronic - MITG」,「Medtronic Vascular」- is another entity in the same group. An NCT that
+    appears under both spellings counts once, as the company itself."""
+    from pathlib import Path as _P
+
+    root = _P(__file__).resolve().parents[1]
+    trials = (root / "medradar" / "radar" / "trials.py").read_text(encoding="utf-8")
+    pages = (root / "medradar" / "radar" / "pages.py").read_text(encoding="utf-8")
+    tool = (root / "tools" / "basis_check.py").read_text(encoding="utf-8")
+
+    assert "def normalise_sponsor(" in trials
+    assert "def sponsor_split(" in trials
+    # 只在给了法人核心名时拆（单纯按 sponsor 查的场景不知道法人）
+    assert "sponsor_split(reference, key, core) if core else {}" in trials
+    # 页面必须把那句话写出来
+    assert "申报人字段写的就是本法人" in pages
+    # 检查器自己实现同一规则，不复用页面函数
+    assert "def _sponsor_core(" in tool
+    assert "试验·本法人" in tool and "试验·集团其它法人" in tool
+
+    import sys
+    sys.path.insert(0, str(root))
+    from medradar.radar.trials import normalise_sponsor
+
+    assert normalise_sponsor("MEDTRONIC, INC.") == "MEDTRONIC"
+    assert normalise_sponsor("Medtronic") == "MEDTRONIC"
+    assert normalise_sponsor("Medtronic - MITG") != "MEDTRONIC"
+    assert normalise_sponsor("Medtronic Vascular") != "MEDTRONIC"
+    assert normalise_sponsor("Howmedica Osteonics Corp.") == "HOWMEDICA OSTEONICS"
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 

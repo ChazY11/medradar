@@ -29,6 +29,7 @@ from datetime import datetime, timezone
 
 from dataclasses import dataclass, field
 from typing import Any, Callable, Iterable, Sequence
+import re
 
 ENDPOINT = "https://clinicaltrials.gov/api/v2/studies"
 #: Sponsor search terms that are **not company names**. Measured 2026-12-02: the harvest derived a term by taking the first word of a company
@@ -261,7 +262,7 @@ def import_trials(reference, sponsors: Iterable[str], *, fetcher=None,
 
 
 # ------------------------------------------------------------------------ queries
-def trials_for_sponsor(reference, name: str, *, limit: int = 5) -> dict[str, Any]:
+def trials_for_sponsor(reference, name: str, *, limit: int = 5, core: str = "") -> dict[str, Any]:
     """Trials attached to this sponsor query, newest start date first."""
     ensure_tables(reference)
     key = _query_key(name)
@@ -277,11 +278,54 @@ def trials_for_sponsor(reference, name: str, *, limit: int = 5) -> dict[str, Any
             "FROM trial WHERE query_key = ? "
             "ORDER BY COALESCE(start_date, '') DESC LIMIT ?", (key, limit))
     ]
+    # Round 102: 拆分只在调用方给了法人核心名时算（页面知道；单纯按 sponsor 查的场景不知道）。
+    split = sponsor_split(reference, key, core) if core else {}
     total_info = reported_total(reference, name) or {}
     capped = bool(total_info) and int(total_info.get("reported") or 0) > int(total_info.get("fetched") or 0)
     return {"sponsor": name, "reported": total_info.get("reported"),
             "capped": capped, "total_recorded": bool(total_info), "trials": int(total), "recent": recent,
-            "method": "sponsor_query"}
+            "method": "sponsor_query", "split": split}
+
+
+#: 公司名后缀——归一化时去掉，好让「MEDTRONIC, INC.」与「Medtronic」相等。
+_CORP_SUFFIX = frozenset({"INC", "LLC", "LTD", "CO", "CORP", "CORPORATION", "INCORPORATED",
+                          "COMPANY", "GMBH", "SA", "S", "A", "BV", "NV", "AG"})
+
+
+def normalise_sponsor(value: str) -> str:
+    """「MEDTRONIC, INC.」→「MEDTRONIC」：去标点、去公司后缀，剩下的是法人的核心名。"""
+    text = re.sub(r"[^A-Z0-9 ]+", " ", str(value or "").upper())
+    parts = [part for part in text.split() if part]
+    while parts and parts[-1] in _CORP_SUFFIX:
+        parts.pop()
+    return " ".join(parts)
+
+
+def sponsor_split(reference, key: str, core: str) -> dict[str, int]:
+    """一个 sponsor 查询键下，按**申报人字段**拆成：本法人 / 集团其它法人 / 申报人为空。
+
+    Round 102, measured on `PITON™ TRI-ADAPTOR`（DI 70681490225747）：页面写「1,678 在研试验（集团级）」，
+    但按申报人拆开是 **本法人 63 · 集团其它法人 1,615**。一个看器械页的人很容易把那 1,678 读成
+    「Medtronic, Inc. 做了 1,678 个试验」，而实际只有 3.8% 由这一法人申报。
+
+    判定规则是可辩护的、不做模糊匹配：申报人归一化后与本法人核心名**完全相等**才算本法人；
+    带任何额外限定词（「Medtronic - MITG」「Medtronic Vascular」）都算集团其它法人。
+    一个 NCT 若同时出现两种写法，按「本法人优先」计一次，不重复计数。
+    """
+    ensure_tables(reference)
+    own: set[str] = set()
+    other: set[str] = set()
+    blank: set[str] = set()
+    for nct, sponsor in reference.conn.execute(
+            "SELECT nct_id, lead_sponsor FROM trial WHERE query_key = ?", (key,)):
+        if not str(sponsor or "").strip():
+            blank.add(str(nct))
+        elif normalise_sponsor(sponsor) == core:
+            own.add(str(nct))
+        else:
+            other.add(str(nct))
+    return {"own": len(own - other - blank), "group_other": len(other - own),
+            "unknown": len(blank - own - other)}
 
 
 def searched_keys(reference) -> set[str]:

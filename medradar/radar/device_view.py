@@ -165,11 +165,17 @@ class TrialHistory:
     method: str = "none"
     gap: str | None = None
     searched_names: int = 0
+    #: Round 102: 集团级计数里，有多少条申报人写的就是本法人（own）、多少条是集团其它法人（group_other）。
+    own: int = 0
+    group_other: int = 0
+    unknown_sponsor: int = 0
     """How many company names the trial table was filled by - the denominator behind a "not searched" answer."""
 
     def to_dict(self) -> dict[str, Any]:
         return {"available": self.available, "sponsor": self.sponsor, "trials": self.trials,
-                "recent": self.recent[:5], "method": self.method, "gap": self.gap}
+                "recent": self.recent[:5], "method": self.method, "gap": self.gap,
+                "own": self.own, "group_other": self.group_other,
+                "unknown_sponsor": self.unknown_sponsor}
 
 
 @dataclass
@@ -652,7 +658,10 @@ def trial_history(reference, ref: DeviceRef, *, limit: int = 5) -> TrialHistory:
         if first and len(first[0]) >= 5:
             candidates.append((first[0], "sponsor_group"))
     for candidate, method in candidates:
-        result = trials_for_sponsor(reference, candidate, limit=limit)
+        from .trials import normalise_sponsor as _norm_sponsor
+
+        result = trials_for_sponsor(reference, candidate, limit=limit,
+                                    core=_norm_sponsor(ref.company_name or ""))
         if result["trials"]:
             # Round 84, measured on `PITON™ TRI-ADAPTOR` (DI 70681490225747): the page said **1,678 在研试验** with no label. The count came from
             # `_query_key("MEDTRONIC, INC.") = "MEDTRONIC"` - the **group** key - but the method was recorded as "sponsor_query", which is the label
@@ -663,9 +672,12 @@ def trial_history(reference, ref: DeviceRef, *, limit: int = 5) -> TrialHistory:
             first_token = str(candidate).replace(",", " ").split()
             token_key = _trial_key(first_token[0]) if first_token else key
             basis = "sponsor_group" if key == token_key else method
+            split = result.get("split") or {}
             return TrialHistory(available=True, sponsor=candidate,
                                 trials=int(result["trials"]), recent=result["recent"],
-                                method=basis)
+                                method=basis, own=int(split.get("own") or 0),
+                                group_other=int(split.get("group_other") or 0),
+                                unknown_sponsor=int(split.get("unknown") or 0))
     # Nothing matched: was this company ever searched for? If not, the gap is our backlog, not their inactivity.
     from .trials import searched_keys
 
