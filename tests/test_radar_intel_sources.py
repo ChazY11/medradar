@@ -18241,6 +18241,30 @@ def test_every_reader_facing_page_has_a_trail_back_or_is_on_the_known_gap_list()
     assert '{_crumbs([("首页", "/"), (name, "")])}' in pages
 
 
+def test_the_basis_check_is_not_throttled_by_the_site_it_checks():
+    """Programme round 94. Measured: running the checker against the live site, three exports in a row returned `200`, `429`, `429` - the site's own
+    expensive-query guard treated the checker as a stranger. An unreachable section makes `audit()` return `unknown` **early**, so the later checks never
+    run, and identical runs produced **80, 82, 86 项** instead of 90. The count was varying while the verdict said 「一致」.
+
+    Two fixes, both here:
+
+    * the checker sends `X-Medradar-Selfcheck: 1`, the same first-party header `tools/selfcheck.py` already uses;
+    * the summary prints the **group** count as well, so a shrunken run is visible without diffing two runs.
+
+    Measured after: 90 项（21 组）every time, and 13.5-14.2 s -> 8.7-9.9 s because the `/code` predicates now scan the 5.26M-row table once instead of
+    twice."""
+    from pathlib import Path as _P
+
+    root = _P(__file__).resolve().parents[1]
+    tool = (root / "tools" / "basis_check.py").read_text(encoding="utf-8")
+
+    assert 'SELFCHECK_HEADERS = {"X-Medradar-Selfcheck": "1"' in tool
+    assert "headers=SELFCHECK_HEADERS" in tool
+    assert "项比对（" in tool and "组）" in tool
+    # One scan for the two /code numbers, not two.
+    assert "SELECT COUNT(*), COUNT(DISTINCT company_name) FROM udi_device" in tool
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 
