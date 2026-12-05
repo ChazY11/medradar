@@ -22,7 +22,7 @@ from __future__ import annotations
 
 import pytest
 
-from medradar.radar.pages import company_page
+from medradar.radar.pages import company_page, compare_page
 
 ROWS = [
     {"pma_number": "P030036", "supplement": "S163", "trade_name": "SelectSecure Lead",
@@ -117,3 +117,30 @@ def test_the_share_is_computed_not_typed():
     assert share(12971, 57478) == 22.6
     assert share(6813, 57478) == 11.9
     assert share(160, 57478) == 0.3
+
+# ------------------------------------------------- /compare carries the row too
+
+def _pair(**second):
+    first = {"found": True, "company_name": "Medtronic", "query": "Medtronic",
+             "devices": 12971, "clearances": 100, "failures": 50, "trials": 90,
+             "patents": 10, "papers": 200,
+             "pma": {"count": 99, "library_total": 1733}, "pma_gap": None}
+    other = {"found": True, "company_name": "Zimmer", "query": "Zimmer",
+             "devices": 160, "clearances": 20, "failures": 10, "trials": 30,
+             "patents": 3, "papers": 40,
+             "pma": {"count": 6, "library_total": 1733}, "pma_gap": None}
+    other.update(second)
+    return [first, other]
+
+
+def test_compare_shows_the_pma_row():
+    html = compare_page(companies=_pair())
+    assert "高风险批准" in html
+    assert ">99<" in html and ">6<" in html
+
+
+def test_compare_does_not_print_an_unread_pma_as_zero():
+    """A company whose PMA table could not be read was not measured, so it is not a 0 to compare."""
+    html = compare_page(companies=_pair(pma={}, pma_gap="pma_table_unreadable"))
+    assert "未测到" in html
+    assert ">0<" not in html

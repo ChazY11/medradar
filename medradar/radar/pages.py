@@ -7249,9 +7249,23 @@ def compare_page(*, companies: Sequence[Mapping[str, Any]],
     def cell(value: Any) -> str:
         return f'<td class="num">{n(value)}</td>'
 
+    # The PMA block is a dict on the company page; a comparison needs one comparable
+
+    # number. None means the table was unreadable - a different answer from zero.
+
+    for _item in found:
+
+        _pma = _item.get("pma") or {}
+
+        _item["pma_count"] = (int(_pma.get("count") or 0)
+
+                               if _pma and not _item.get("pma_gap") else None)
+
+
     metrics = [
         ("注册设备", "devices"), ("批文", "clearances"), ("失效记录", "failures"),
-        ("在研试验", "trials"), ("专利", "patents"), ("相关论文", "papers"),
+        ("在研试验", "trials"),
+        ("高风险批准", "pma_count"), ("专利", "patents"), ("相关论文", "papers"),
     ]
     def _header(item: Mapping[str, Any]) -> str:
         name = str(item.get("company_name") or "")
@@ -7274,6 +7288,16 @@ def compare_page(*, companies: Sequence[Mapping[str, Any]],
                   "clearances": "clearances_unlinked"}
 
     def _cell_for(item: Mapping[str, Any], key: str, top: Any) -> str:
+
+        if key == "pma_count" and item.get("pma_count") is None:
+
+            # Not a zero: the table was unreadable, so this company was not measured.
+
+            # Printing 0 would put it in a comparison it did not take part in.
+
+            return ('<td class="num muted" title="PMA 表读不出来，这一列没有测到">'
+
+                    '—<span class="small"> 未测到</span></td>')
         value = item.get(key) or 0
         gap = gap_by_key.get(key)
         if key == "clearances" and int(value) == 0 and item.get("clearances_unlinked"):
