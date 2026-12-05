@@ -34,9 +34,25 @@ from pathlib import Path
 #: Sources that were already dead when this check was written. Measured 2026-12-05. Each carries why, so the next session can tell "known" from
 #: "excused": the probe still reports them, the page still discloses the gap, and KNOWN_ISSUES K-23 tracks what each one needs.
 KNOWN_DEAD: dict[str, str] = {
-    "openalex": "2,296 consecutive failures, never succeeded - needs an API key or a new route (K-23)",
-    "openfda_maude": "572 consecutive failures, never succeeded - the bulk load is the only data; live sweep blocked (K-23)",
-    "draeger_official": "561 consecutive failures, last success 2026-11-19 - vendor page layout or access (K-23)",
+    # Every one of these says why, so "excused" is a reason and not a shrug: the probe still reports
+    # it, the page still discloses the gap, and KNOWN_ISSUES K-23 tracks it.
+    #
+    # The counts are the ones measured 2026-12-05 while chasing each source to its own last message.
+    # They are already stale: the ledger said 2,304 / 590 / 561 an hour later, because these keep
+    # climbing until the fixes are deployed - the running release is built from 2026-11-23 and has
+    # neither the BUDGET exclusion nor the ACCESS_REFUSED->BLOCKED rule. So read the number as "where
+    # it stood when the reason was written", not as a live count; the live count is on /sources.
+    "openalex": "2,304 consecutive failures, never succeeded - a counting bug charged a spent request "
+                "budget to the source's health (fixed on the branch, bac8e3e0), and the free tier now "
+                "returns whole windows (2424dccf); the remainder needs a key for `imaging_guidance` "
+                "only (K-25, K-23)",
+    "openfda_maude": "590 consecutive failures, 400 Bad Request on every window - the stranded-cursor "
+                     "shape, fixed on the branch (6abca3cf / ab1b01cb); the bulk load is still the "
+                     "only data until that deploys (K-23)",
+    "draeger_official": "561 consecutive failures, last success 2026-11-19 - the site refuses automated "
+                        "access (403). That is its answer, not our bug; it should read ACCESS_BLOCKED "
+                        "after three refusals, and that rule is on the branch, not in the release "
+                        "(K-23)",
 }
 
 DEFAULT_STATE = "/var/lib/medradar-radar-health/last.json"
