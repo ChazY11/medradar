@@ -1,0 +1,22 @@
+[Unit]
+Description=MedRadar PMA projection - copy the ledger's openfda_pma observations into pma_approval
+Documentation=docs/radar/OPS.md
+After=medradar-radar-scheduler.service
+
+[Service]
+Type=oneshot
+User=medradar
+Group=medradar
+Environment=HOME=/srv/medradar
+Environment=PYTHONUNBUFFERED=1
+Environment=MEDRADAR_RADAR_DIR=/srv/medradar/data/radar
+# Deliberately no MEDRADAR_CONFIG_DIR: the package resolves its own config from the release it was
+# imported from, the same way medradar-radar-web does. Pinning it here would make a release swap a
+# two-place edit and one of the two would eventually be missed.
+ExecStart=/srv/medradar/radar-venv/bin/python -m medradar radar project-pma --db /srv/medradar/reference_slim.db
+# The projection is a copy of what is already in the ledger, so it must never out-rank collection.
+Nice=10
+IOSchedulingClass=best-effort
+IOSchedulingPriority=7
+# 999 rows took 2 s to project; the ceiling is for a full backlog, not for the usual case.
+TimeoutStartSec=600
