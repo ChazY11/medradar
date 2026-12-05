@@ -54,6 +54,7 @@ import re
 from .gaps import GAP_TEXT
 from .people import looks_like_organisation, split_officials  # the officials column mixes the two
 from .person_svg import ROLE_LABEL, render_person_graph  # one person's trials, server-rendered
+from .voice import share as voice_share  # a derived figure, computed rather than typed
 from .voice import stray_numbers  # a sentence may only use the numbers it was built from
 from . import quiet
 
@@ -8372,7 +8373,10 @@ def _areas_verdict(items: Sequence[Mapping[str, Any]], literature: Mapping[str, 
     top = max(rows, key=lambda item: int(item.get("devices") or 0))
     top_name = str(top.get("specialty") or top.get("name") or "")
     top_devices = int(top.get("devices") or 0)
-    share = top_devices * 100.0 / total_devices
+    # Computed through `voice.share` rather than by hand: 27.1 is in no row, it is
+    # 1,435,239 / 5,286,601, and the function that produces it is the one a generated
+    # sentence would face.
+    share = voice_share(top_devices, total_devices) or 0.0
 
     parts = [f'注册表把器械分成 <b>{fields} 个技术领域</b>，合计 <b>{n(total_devices)} 条</b>注册（同一台设备带多个产品码时在各自领域里都计一次，'
              '所以这不等于器械总数）']
