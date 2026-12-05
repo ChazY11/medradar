@@ -1414,7 +1414,8 @@ def answer_page(result: Mapping[str, Any], *, alias_from: str = "") -> str:
             f'<p class="small muted">你输入的是中文类别词「{esc(str(alias_from)[:30])}」，'
             f'这里按英文 <b>{esc(query)}</b> 查四路。中文类别对照是<b>手写的 {_size} 条</b>，不是词典——'
             '表外的词仍会落到「注册表是英文名」那一页，不会瞎猜。</p>') + verdict_html
-    body = (f'<h1>「{esc(query)}」在四条线上</h1>'
+    body = (_crumbs([("首页", "/"), ("检索", "")])
+                + f'<h1>「{esc(query)}」在四条线上</h1>'
             f'{verdict_html}'
             f'<p class="small muted">四条线各自独立回答，不合并、不排序、不相加：'
             f'{n(summary["answered"])} / {n(summary["lanes"])} 条线给出了数字。'
@@ -1719,7 +1720,7 @@ def trials_page(limit: int = 50, direction: str = "", query: str = "", scope: st
                     f'从 {n(_rows_before_scope)} 条在研试验里留下 <b>{n(_scope_kept)}</b> 条，'
                     '条件是这个试验至少被一个<b>公司名</b>检索词命中过——泛词命中的那些不在这里。'
                     '<a href="/trials">看全部</a></p>') + narrowed
-    head = narrowed + (f'<h1>谁此刻在做什么</h1>'
+    head = narrowed + _crumbs([("首页", "/"), ("在研试验", "")]) + (f'<h1>谁此刻在做什么</h1>'
             f'<p class="lede">临床试验登记库里，正在招募或进行中的器械试验。'
             f'这是"研发方向"最直接的证据：比专利早、比批文早，而且写着谁在做。</p>'
             f'<p class="small muted"><b>覆盖口径：</b>这些是<b>按 {n(keys)} 个公司名检索</b>得到的 '
@@ -4187,7 +4188,7 @@ def sources_page(*, meta: Mapping[str, Any], coverage: Mapping[str, Any] | None 
 两者都已注明不可重试，调度器改为最多每 24 小时试一次，而不是每 5 分钟写一条失败。
 </p></div>
 """
-    return layout(title="数据覆盖 · MedRadar", body=body + _source_output_block(night or {}), active="sources")
+    return layout(title="数据覆盖 · MedRadar", body=_crumbs([("首页", "/"), ("数据覆盖", "")]) + body + _source_output_block(night or {}), active="sources")
 
 
 def _snapshot_age_line(snapshot_at: str) -> str:
