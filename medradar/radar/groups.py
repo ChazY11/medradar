@@ -591,7 +591,15 @@ def _clearance_sample(store, group: Group, *, limit: int = 3) -> list[dict[str, 
     return [{"submission_number": str(row[0] or "")} for row in rows]
 
 
-def _timeline(store, group: Group, *, years: int = 8) -> list[dict[str, Any]]:
+#: How many years the timeline carries. Round 285: the page used to slice `[:8]` while this defaulted
+#: to 8, so two places held the same number and only one of them was a decision. The model owns it now
+#: and the page renders whatever it is given. Eight covers 2020-2027 on the current data, where the
+#: older years carry real counts (2020: 63, 2021: 67 for Medtronic) rather than padding - the deployed
+#: line shows six because its default was 6, and six is a fine number too; what matters is that it is
+#: chosen in one place.
+TIMELINE_YEARS = 8
+
+def _timeline(store, group: Group, *, years: int = TIMELINE_YEARS) -> list[dict[str, Any]]:
     """Studies started per year, keyed the same way as the trial counts.
 
     Brought into the branch in round 254. It existed only in the deployed release, where it had been

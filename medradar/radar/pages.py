@@ -4226,7 +4226,7 @@ def group_page(*, data: Mapping[str, Any]) -> str:
         cells = "".join(
             f'<div class="stat"><b>{n(int(item.get("trials") or 0))}</b>'
             f'<span>{esc(str(item.get("year")))}{"（计划）" if _is_planned(item) else ""} 年</span></div>'
-            for item in _timeline[:8])
+            for item in _timeline)
         planned_years = [str(item.get("year")) for item in _timeline if _is_planned(item)]
         planned_note = (f'；另有 <b>{len(planned_years)}</b> 个年份是<b>计划</b>起始（'
                         + "、".join(f"{esc(y)} 年" for y in planned_years) + '）' if planned_years else "")
