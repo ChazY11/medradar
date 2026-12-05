@@ -51,6 +51,17 @@ GAP_TEXT: dict[str, str] = {
     # --- trials
     "trials_table_absent": "试验表还没有导入过数据",
     "no_trial_for_this_sponsor": "试验库里没有匹配到这个申办方——这个公司名我们搜过，结果为空",
+    # The trial-official lane. Each of the four says which of the two things happened: our
+    # progress, or the record's own emptiness. Collapsing them into one sentence would let a
+    # not-yet-imported table read as "this company names nobody".
+    "officials_not_imported": ("试验负责人表还没有导入（运行 tools/import_officials.py）——"
+                               "这是我们的进度，不是这家公司没有负责人"),
+    "no_trial_to_name_officials": ("按这个申办方名检索试验的结果为空，所以没有可列的负责人——"
+                                   "这是我们搜过的结论，不是这家公司没有登记试验"),
+    "no_official_named_for_these_trials": ("这些试验的登记里没有写负责人——不是我们没抓，"
+                                          "是原文的 overallOfficials 就是空的"),
+    "officials_table_unreadable": ("负责人表存在，但当前按页面的列读不出来——"
+                                   "结构变了，需要按新结构改查询"),
     "trial_sponsor_not_searched": "我们还没有按这家公司名检索过试验：试验库是按已登记的若干公司名逐个抓的，"
                                   "不在这份名单里的公司不会有记录。是没查过，不是它没有在研试验",
     # --- papers
@@ -100,6 +111,8 @@ GAP_TEXT: dict[str, str] = {
 GAP_ACTIONS: dict[str, tuple[str, str]] = {
     "trial_sponsor_not_searched": ("用这个公司名去查试验 →", "/trials?q={where}"),
     "no_trial_for_this_sponsor": ("换一种写法再查 →", "/trials?q={where}"),
+    "officials_not_imported": ("负责人数据从哪来 →", "/sources"),
+    "no_official_named_for_these_trials": ("这些试验的登记原文 →", "/trials?q={where}"),
     "patent_assignee_not_fetched": ("看专利线现在的覆盖与三条补法 →", "/sources"),
     "patent_bulk_tables_absent": ("看专利线怎么补 →", "/sources"),
     "patent_source_needs_credential": ("需要什么凭据 →", "/sources"),

@@ -5037,6 +5037,22 @@ def company_page(*, data: Mapping[str, Any], suggestions: Sequence[str] = ()) ->
                   f'<th>标题</th><th>入组</th></tr></thead><tbody>{trial_rows}</tbody></table></div>'
                   if trial_rows else gap_note(data.get("trial_gap") or "no_trial_for_this_sponsor", where=str(name)))
 
+    official_rows = "".join(
+        f'<tr><td><a href="/trials?q={esc(item.get("nct_id") or "")}">'
+        f'{esc(item.get("nct_id") or "")}</a></td>'
+        f'<td>{esc(item.get("person") or "")}</td>'
+        f'<td class="small muted">{esc((item.get("role") or "").replace("_", " ").lower())}</td>'
+        f'<td class="small muted">{esc(item.get("affiliation") or "—")}</td></tr>'
+        for item in (data.get("officials") or [])[:12])
+    official_html = (
+        f'<div class="card"><p class="muted small">试验登记里写明的负责人（'
+        f'<code>overallOfficials</code>）。每一行都能点回那个 NCT 核对原文；'
+        f'这<b>只说明此人在该试验里被登记为负责人</b>，不说明雇佣、推荐或影响力。</p>'
+        f'<table><thead><tr><th>试验</th><th>负责人</th><th>角色</th><th>单位</th></tr></thead>'
+        f'<tbody>{official_rows}</tbody></table></div>'
+        if official_rows
+        else gap_note(data.get("official_gap") or "officials_not_imported", where=str(name)))
+
     paper_rows = "".join(
         f'<tr><td>{esc(str(item.get("year") or "—")[:10])}</td>'
         f'<td>{esc(item.get("paper_id") or "")}</td>'
@@ -5219,6 +5235,9 @@ def company_page(*, data: Mapping[str, Any], suggestions: Sequence[str] = ()) ->
 所以它和 <a href="/answer?q={quote(str(name))}">四条线并排</a>里的数字可以不同——那一页数的是
 「标题或申办方里出现这个词」，不分状态。</p>
 {trial_html}
+
+<h3>3b · 这些试验登记的研究负责人</h3>
+{official_html}
 
 <h2>4 · 相关论文</h2>
 {paper_html}
@@ -6674,6 +6693,42 @@ def _company_data(store: Any, query: str, *, snapshot: Mapping[str, Any]) -> dic
     out["trial_method"] = trial_method
     out["trial_sponsor"] = trials.get("organization") or trials.get("sponsor") or name
     out["trial_gap"] = None if out["trials"] else "no_trial_for_this_sponsor"
+
+    # The people those trials name. The claim is exact and narrow - "this person is recorded as an
+    # official of this trial" - and every row keeps its NCT so a reader can re-check the record.
+    # Empty is a stated gap with a reason code, never a blank: `trial_official` only exists after
+    # tools/import_officials.py has run, and "no officials" must not look like "not imported".
+    officials: list[dict[str, Any]] = []
+    official_gap: str | None = "officials_not_imported"
+    recent_ids = [str(item.get("nct_id")) for item in (trials.get("recent") or [])
+                  if item.get("nct_id")]
+    try:
+        present = store.conn.execute(
+            "SELECT 1 FROM sqlite_master WHERE type='table' AND name='trial_official'").fetchone()
+    except Exception as error:  # noqa: BLE001 - an unreadable schema is a stated gap
+        quiet.note("_company_data@officials_schema", error)
+        present = None
+        official_gap = "officials_table_unreadable"
+    if present:
+        if not recent_ids:
+            official_gap = "no_trial_to_name_officials"
+        else:
+            marks = ",".join("?" for _ in recent_ids)
+            try:
+                officials = [
+                    {"nct_id": str(row[0]), "person": str(row[1]), "role": str(row[2] or ""),
+                     "affiliation": str(row[3] or "")}
+                    for row in store.conn.execute(
+                        f"SELECT nct_id, person, role, affiliation FROM trial_official"
+                        f" WHERE nct_id IN ({marks})"
+                        f" ORDER BY CASE role WHEN 'PRINCIPAL_INVESTIGATOR' THEN 0 ELSE 1 END,"
+                        f" person LIMIT 24", recent_ids)]
+                official_gap = None if officials else "no_official_named_for_these_trials"
+            except Exception as error:  # noqa: BLE001
+                quiet.note("_company_data@officials", error)
+                official_gap = "officials_table_unreadable"
+    out["officials"] = officials
+    out["official_gap"] = official_gap
 
     patents = patents_for_assignee(store, name, limit=8, include_variants=True)
     out["patents"] = int(patents.get("patents") or 0)
