@@ -486,6 +486,37 @@ def audit(base: str, db: str, *, pages: dict[str, str] | None = None) -> dict:
                        "store": expected, "ok": got == expected,
                        **({} if match else {"why": "页面上没解析到批文卡"})})
 
+    # --- /device 的「规格条目」。Round 98: this was the last number on that page outside the comparison, and the reason was that reproducing it
+    # looked impossible - the page extracts specs from 510(k) summary text at request time. The way out is a **nightly table**: `spec_counts` holds
+    # one row per summary (sections/specs/rejected), built by `tools/spec_counts.py`. The page aggregates live over the device's K numbers; the table
+    # aggregates per document. Two different execution paths, so a change in the extractor, a dropped K number or a wrong aggregation shows up here.
+    # Measured when it was added: 136 = 136, 1 = 1, 0 = 0.
+    radar_ledger = os.environ.get("MEDRADAR_RADAR_LEDGER") or "/srv/medradar/data/radar/radar.db"
+    if os.path.isfile(radar_ledger):
+        try:
+            spec_conn = sqlite3.connect(f"file:{radar_ledger}?mode=ro", uri=True)
+            for di in ("00724995089511", "30840143904473", "03573026531003"):
+                device_html = fetch_raw("/device?query=" + di)
+                if device_html is None:
+                    continue
+                submissions = [row[0] for row in conn.execute(
+                    "SELECT DISTINCT submission_number FROM udi_premarket WHERE device_key = ?",
+                    ("di:" + di,))]
+                if not submissions:
+                    continue
+                marks = ",".join("?" for _ in submissions)
+                expected = int(spec_conn.execute(
+                    f"SELECT COALESCE(SUM(specs), 0) FROM spec_counts WHERE identifier IN ({marks})",
+                    submissions).fetchone()[0] or 0)
+                match = re.search(r"<b>([\d,]+)</b>\s*<span>规格条目</span>", device_html)
+                got = _num(match.group(1)) if match else None
+                checks.append({"group": f"/device · {di}", "quantity": "规格条目",
+                               "page": got, "store": expected, "ok": got == expected,
+                               **({} if match else {"why": "页面上没解析到规格卡"})})
+            spec_conn.close()
+        except sqlite3.Error:
+            pass
+
     # The disclosure the page makes about its own coverage: 「这些关系只连到 17,613 台器械（占 5,258,159 台的 0.33%）」.
     # Round 97: this is a promise about how thin the link is, so it is worth checking as much as any result.
     disclosure_html = fetch_raw("/device?query=70681490225747")

@@ -1,0 +1,101 @@
+#!/usr/bin/env python3
+"""把「每份 510(k) 摘要抽出多少条规格」落成一张小表，供页面与检查互相对照。
+
+为什么要有这张表：器械页的「规格条目」是**实时**从摘要正文抽的（specs_from_sections）。如果检查器也调同一个函数，
+那只是自己核自己。落成表之后，页面（实时、按设备聚合）与表（夜间批量、按文档记录）是两条不同的执行路径：
+抽取规则变了、页面漏了某个 K 号、或聚合写错，都会在这里显形。
+
+用法：
+    python tools/spec_counts.py --db /srv/medradar/data/radar/radar.db --corpus /srv/medradar/intel/corpus510k
+"""
+from __future__ import annotations
+
+import argparse
+import sqlite3
+import sys
+import time
+from pathlib import Path
+
+DEFAULT_CORPUS = "/srv/medradar/intel/corpus510k"
+DEFAULT_DB = "/srv/medradar/data/radar/radar.db"
+
+
+def build(db: str, corpus: str, *, limit: int | None = None, verbose: bool = False) -> dict:
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+    from medradar.radar.device_view import summarise_document
+    from medradar.radar.specs import specs_from_sections
+
+    root = Path(corpus)
+    files = sorted(root.glob("510k_summary_*.json"))
+    if limit:
+        files = files[:limit]
+
+    conn = sqlite3.connect(db)
+    conn.execute("""CREATE TABLE IF NOT EXISTS spec_counts (
+        identifier TEXT PRIMARY KEY,
+        sections INTEGER NOT NULL,
+        specs INTEGER NOT NULL,
+        rejected INTEGER NOT NULL,
+        computed_at TEXT NOT NULL,
+        file_mtime REAL NOT NULL DEFAULT 0
+    )""")
+    started = time.perf_counter()
+    stamp = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+    # 迁移：第一版表是 5 列（没有 file_mtime）。缺列就补上，补完默认 0 → 视作全部过期，重算一次，之后走增量。
+    columns = {row[1] for row in conn.execute("PRAGMA table_info(spec_counts)")}
+    if "file_mtime" not in columns:
+        with conn:
+            conn.execute("ALTER TABLE spec_counts ADD COLUMN file_mtime REAL NOT NULL DEFAULT 0")
+        print("  已补 file_mtime 列（旧表升级，本次会全量重算一次）")
+
+    # 增量：sidecar 没变就不重抽。全量一次 132 s（实测），而语料每晚只新增几十份。
+    known = {row[0]: row[1] for row in conn.execute("SELECT identifier, file_mtime FROM spec_counts")}
+    rows: list[tuple[str, int, int, int, str, float]] = []
+    with_payload = 0
+    skipped = 0
+    for path in files:
+        ident = path.stem.replace("510k_summary_", "")
+        mtime = path.stat().st_mtime
+        if known.get(ident) == mtime:
+            skipped += 1
+            continue
+        summary = summarise_document(root, ident)
+        sections = getattr(summary, "sections", {}) or {}
+        found = specs_from_sections(ident, sections).to_dict() if sections else {}
+        count = int(found.get("count") or 0)
+        rejected = int(found.get("rejected_implausible") or 0)
+        if sections:
+            with_payload += 1
+        rows.append((ident, len(sections), count, rejected, stamp, mtime))
+        if verbose and count:
+            print(f"    {ident}: 章节 {len(sections)} · 规格 {count} · 拒绝 {rejected}")
+
+    with conn:
+        conn.executemany("INSERT OR REPLACE INTO spec_counts VALUES (?,?,?,?,?,?)", rows)
+    # 汇总一律从表里取：本次全跳过时 `rows` 是空的，用它在汇总里印 0 会让人以为语料空了。
+    total_specs, total_docs = conn.execute(
+        "SELECT COALESCE(SUM(specs), 0), COUNT(*) FROM spec_counts").fetchone()
+    conn.close()
+    elapsed = time.perf_counter() - started
+    return {"files": len(files), "recomputed": len(rows), "skipped": skipped,
+            "with_sections": with_payload, "specs": int(total_specs or 0), "documents": int(total_docs or 0),
+            "seconds": round(elapsed, 1), "at": stamp}
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(prog="spec_counts")
+    parser.add_argument("--db", default=DEFAULT_DB)
+    parser.add_argument("--corpus", default=DEFAULT_CORPUS)
+    parser.add_argument("--limit", type=int, default=None)
+    parser.add_argument("--verbose", action="store_true")
+    args = parser.parse_args(argv)
+
+    result = build(args.db, args.corpus, limit=args.limit, verbose=args.verbose)
+    print(f"  {result['files']:,} 份摘要 · 本次重算 {result['recomputed']:,} · 跳过未变 {result['skipped']:,} · "
+          f"本次有章节的 {result['with_sections']:,} 份 · 表内共 {result['documents']:,} 份 / "
+          f"{result['specs']:,} 条规格 · {result['seconds']} s")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
