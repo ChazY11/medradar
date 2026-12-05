@@ -4313,6 +4313,25 @@ def group_page(*, data: Mapping[str, Any]) -> str:
            '<code>mdr_report_key</code>，但我们的 <code>maude_code_scope</code> 只存了按公司汇总的数，'
            '没留这个键——<b>这是采集的缺口，不是源没有</b>。补齐之后这里会有样本。</p>'
            if _failures_total else "")
+        # Round 293. The company page has said this since before this branch existed; the group page - where
+        # the numbers sit side by side and a reader will compare them - did not. Measured on the production
+        # store 2026-12-05, the top rows of `maude_code_scope` beside what the same companies register:
+        #
+        #     MEDLINE INDUSTRIES, INC.   100,489 failures    252,243 devices    0.40 per device
+        #     CARDINAL HEALTH 200, LLC    57,390 failures    383,755 devices    0.15 per device
+        #     MEDTRONIC, INC.             59,695 failures     29,841 devices    2.00 per device
+        #
+        # A 13-fold spread that tracks how much a company registers (a distributor lists everything it
+        # ships - MEDLINE is 8.5x Medtronic's catalogue) rather than how often its devices fail. That is
+        # what 「不是故障率」 means concretely, and it is why this number is not a safety ranking.
+        + (f'<p class="small muted"><b>这不是故障率，也不能用来比谁更安全。</b>'
+           f'MAUDE 的品牌字段是上报人手写的自由文本，上报是自愿的——数字大小取决于有多少人在报、'
+           f'登记了多少台，不是失效倾向。量过：我们表里最大的那行是 '
+           f'<code>MEDLINE INDUSTRIES, INC.</code>（100,489 条），它在注册表里登记了 <b>252,243</b> 台'
+           f'器械——美敦力的 8.5 倍，因为分销商把经手的一切都登记了。按台摊，MEDLINE 0.40 条/台、'
+           f'Cardinal Health 0.15、美敦力 2.00——<b>13 倍的跨度</b>说明这个数反映的是登记口径和上报习惯，'
+           f'不是失效倾向。要判断一台设备，看设备档案里按产品码统计的那一份。</p>'
+           if _failures_total else "")
         + (f'<p class="small muted">PMA 样本（可点开）：{_pma_sample}</p>' if _pma_sample else "")
         + (f'<p class="small muted">{_coverage_note}</p>' if _coverage_note else "")
         + '</section>')
