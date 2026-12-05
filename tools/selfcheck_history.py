@@ -99,6 +99,12 @@ def record(rows: list[dict[str, Any]], radar_dir: str | None = None) -> Path:
         "total": len(rows),
         "failed": sum(1 for row in rows if row.get("status") == "fail"),
         "unknown": sum(1 for row in rows if row.get("status") == "unknown"),
+        # Round 82: the nightly recorded 「3 项失败」 on 2026-12-05 05:09 and the next morning nobody could tell **which three** - the history kept
+        # counts only, so the one question worth asking about a red night was unanswerable. Names, with the one-line detail, cost nothing to keep.
+        "failed_items": [{"name": str(row.get("name") or ""), "detail": str(row.get("detail") or "")[:160]}
+                          for row in rows if row.get("status") == "fail"],
+        "unknown_items": [{"name": str(row.get("name") or ""), "detail": str(row.get("detail") or "")[:160]}
+                           for row in rows if row.get("status") == "unknown"],
         "rows": [{key: row.get(key) for key in FIELDS} for row in rows],
     }
     with path.open("a", encoding="utf-8") as handle:
@@ -120,6 +126,16 @@ def summary(radar_dir: str | None = None, *, window: int = WINDOW) -> dict[str, 
             continue          # a half-written line from a killed run is not a reason to fail
     if not runs:
         return {"available": False, "runs": 0, "items": [], "reason": "历史文件里没有可读的行"}
+
+    # Round 82: the one question worth asking about last night is "which items were not pass", and the history used to answer only "how many".
+    # A count cannot be acted on in the morning; a name can.
+    latest = runs[-1] if runs else {}
+    latest_not_pass = ([{"name": str(i.get("name") or ""), "status": "fail", "detail": str(i.get("detail") or "")[:120]}
+                        for i in (latest.get("failed_items") or [])]
+                       + [{"name": str(i.get("name") or ""), "status": "unknown", "detail": str(i.get("detail") or "")[:120]}
+                          for i in (latest.get("unknown_items") or [])])
+    if not latest_not_pass and latest.get("failed"):
+        latest_not_pass = [{"name": "（旧记录只有条数，没有名字）", "status": "fail", "detail": ""}]
 
     items: dict[str, dict[str, Any]] = {}
     for run in runs:
@@ -160,6 +176,7 @@ def summary(radar_dir: str | None = None, *, window: int = WINDOW) -> dict[str, 
         "newest": str(runs[-1].get("at") or ""),
         "oldest": str(runs[0].get("at") or ""),
         "items": sorted(items.values(), key=lambda item: (-item["fails"], item["name"])),
+        "latest_not_pass": latest_not_pass,
     }
 
 
@@ -177,6 +194,11 @@ def main(argv: list[str] | None = None) -> int:
         print(f"  说不了：{report['reason']}")
     else:
         print(f"  最近 {report['runs']} 次自检（{report['oldest']} → {report['newest']}）")
+        # Round 82: the morning question is "which items were not pass **last time**", not "how many times each failed this week".
+        for item in (report.get("latest_not_pass") or [])[:6]:
+            mark = "失败" if item["status"] == "fail" else "说不了"
+            print(f"    最近一次 {mark}：{item['name']}"
+                  + (f" — {item['detail']}" if item.get("detail") else ""))
         for item in report["items"]:
             if not item["fails"] and not item["unknown"]:
                 continue

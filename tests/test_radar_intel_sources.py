@@ -18094,6 +18094,39 @@ def test_a_patent_denominator_carries_the_date_it_was_recorded():
     assert "K-25" in issues and "EPO OPS key" in issues
 
 
+def test_the_self_check_history_says_which_items_failed_not_only_how_many(tmp_path):
+    """Programme round 82, nineteenth of the three-company assignment. The nightly completed on 2026-12-05 (04:32 -> 05:09, 5,971 records) but its own
+    self-check step recorded 「3 项失败」 with **no names**, so the one question worth asking the next morning was unanswerable from the record.
+
+    A count cannot be acted on; a name can. `record()` now persists `failed_items` / `unknown_items` with their one-line details, and the summary prints
+    「最近一次 …」 with them."""
+    import json
+    import sys
+    from pathlib import Path as _P
+
+    root = _P(__file__).resolve().parents[1]
+    sys.path.insert(0, str(root / "tools"))
+    import selfcheck_history
+
+    radar = tmp_path / "radar"
+    radar.mkdir()
+    rows = [
+        {"name": "number census", "status": "fail", "seconds": 0.4, "detail": "出现 3 个新的未解释数字"},
+        {"name": "pages warm", "status": "unknown", "seconds": 0.1, "detail": "盒子忙（load1 2.56 > 2.00）"},
+        {"name": "stats parity", "status": "ok", "seconds": 0.2, "detail": "与库一致"},
+    ]
+    path = selfcheck_history.record(rows, radar_dir=str(radar))
+    entry = json.loads(path.read_text(encoding="utf-8").splitlines()[-1])
+    assert entry["failed"] == 1 and entry["unknown"] == 1
+    assert [item["name"] for item in entry["failed_items"]] == ["number census"]
+    assert "未解释数字" in entry["failed_items"][0]["detail"]
+    assert [item["name"] for item in entry["unknown_items"]] == ["pages warm"]
+
+    report = selfcheck_history.summary(radar_dir=str(radar))
+    names = {item["name"] for item in report["latest_not_pass"]}
+    assert names == {"number census", "pages warm"}, report["latest_not_pass"]
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 
