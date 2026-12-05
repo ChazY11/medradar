@@ -107,6 +107,12 @@ def audit(state_path: str) -> dict:
     known = [row for row in broken if row["source_id"] in KNOWN_DEAD]
     fresh = [row for row in broken if row["source_id"] not in KNOWN_DEAD]
     healthy = [row for row in rows if not row["failed"]]
+    # An excuse outlives the problem it excuses unless something says otherwise. Every source in
+    # KNOWN_DEAD here is one a fix is on the branch for, so the moment a deploy lands this check must
+    # start saying "delete that entry" - otherwise the exemption hides the next real breakage of the
+    # same source forever, which is the exact failure mode the list was invented to avoid.
+    recovered = [row for row in rows
+                 if row["source_id"] in KNOWN_DEAD and not row["failed"]]
 
     verdict = "fail" if fresh else "pass"
     return {
@@ -115,7 +121,11 @@ def audit(state_path: str) -> dict:
         "healthy": len(healthy),
         "known": known,
         "fresh_breakage": fresh,
+        "recovered": recovered,
         "summary": (f"{len(healthy)} 个源在正常更新 · {len(known)} 个已知失效（K-23）"
+                    + (f" · **{len(recovered)} 个豁免已过时**（"
+                       + ", ".join(r["source_id"] for r in recovered)
+                       + " 现在正常了，从 KNOWN_DEAD 删掉）" if recovered else "")
                     + (f" · **{len(fresh)} 个新坏掉**：{', '.join(r['source_id'] for r in fresh)}" if fresh else "")),
     }
 

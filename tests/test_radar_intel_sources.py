@@ -17996,3 +17996,39 @@ def test_document_entries_reads_the_stores_own_identifier_field(tmp_path):
     assert entries == [{"k_number": "K250063", "status": "text", "text_chars": 123,
                         "sections": 1}]
     assert document_k_numbers(corpus) == ["K250063"]
+
+def test_source_freshness_notices_an_excuse_that_outlived_its_problem():
+    """`KNOWN_DEAD` excuses a source from failing the gate. An excuse is a promise to revisit.
+
+    Every source in that list has a fix on this branch, so the first deploy after them will make the
+    list wrong. Without a check, the exemption then hides the next real breakage of the same source
+    forever - which is the failure mode the list itself was invented to avoid.
+    """
+    import importlib.util
+    import json
+    import tempfile
+    from pathlib import Path
+
+    module_path = Path(__file__).resolve().parents[1] / "tools" / "source_freshness.py"
+    spec = importlib.util.spec_from_file_location("source_freshness_under_test", module_path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+
+    directory = Path(tempfile.mkdtemp())
+    state = directory / "last.json"
+
+    state.write_text(json.dumps({"sources": [
+        {"source_id": "openalex", "status": "OK", "consecutive_failures": 0},
+        {"source_id": "openfda_maude", "status": "FAILED", "consecutive_failures": 590},
+    ]}), encoding="utf-8")
+    report = module.audit(str(state))
+    assert [row["source_id"] for row in report["recovered"]] == ["openalex"]
+    assert "豁免已过时" in report["summary"]
+
+    state.write_text(json.dumps({"sources": [
+        {"source_id": name, "status": "FAILED", "consecutive_failures": 500}
+        for name in module.KNOWN_DEAD
+    ]}), encoding="utf-8")
+    report = module.audit(str(state))
+    assert report["recovered"] == []
+    assert "豁免已过时" not in report["summary"]
