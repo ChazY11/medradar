@@ -237,6 +237,41 @@ def _queries(store, group: Group) -> list[dict[str, Any]]:
     return out
 
 
+def _timeline(store, group: Group, *, years: int = 8) -> list[dict[str, Any]]:
+    """Studies started per year, keyed the same way as the trial counts.
+
+    Brought into the branch in round 254. It existed only in the deployed release, where it had been
+    checked against the store: the page prints **2026 -> 55, 2027 -> 4** and replaying its own query gives
+    the same two numbers.
+
+    **The `DISTINCT` is load-bearing, not decoration.** `trial` holds one row per (query_key, trial), so a
+    study found by two search names appears twice. Measured on Medtronic's four keys 2026-12-05:
+
+        year   COUNT(DISTINCT nct_id)   COUNT(*)
+        2026                      55         55
+        2025                      46         52     <- six studies hit two query keys
+        2024                      35         35
+
+    A change that drops `DISTINCT` would make the 2025 figure wrong by six and alter nothing else a reader
+    would notice, which is why a test asserts the property rather than the numbers.
+
+    Future years are **planned** starts - the range runs to 2028-07 - and the page says so, because a 2027
+    count is not a study that happened.
+    """
+    if not group.query_keys:
+        return []
+    marks = ",".join("?" for _ in group.query_keys)
+    try:
+        rows = store.conn.execute(
+            f"SELECT substr(start_date, 1, 4) AS year, COUNT(DISTINCT nct_id) AS n FROM trial"
+            f" WHERE query_key IN ({marks}) AND start_date IS NOT NULL AND start_date <> ''"
+            f" GROUP BY 1 ORDER BY 1 DESC", group.query_keys).fetchall()
+    except Exception:  # noqa: BLE001 - an older store without start_date still renders the rest
+        return []
+    clean = [(str(year), int(count or 0)) for year, count in rows if str(year or "").isdigit()]
+    return [{"year": year, "trials": count} for year, count in clean[:years]]
+
+
 def summary(store, group: Group) -> dict[str, Any]:
     """The numbers the group page prints, each with the base it is counted on."""
     entities = _entities(store, group)
@@ -248,6 +283,7 @@ def summary(store, group: Group) -> dict[str, Any]:
         "group": group,
         "entities": entities,
         "queries": queries,
+        "timeline": _timeline(store, group),
         "devices": devices,
         "entities_count": len(entities),
         "studies": studies,
