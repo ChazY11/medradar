@@ -143,8 +143,24 @@ def layer_availability(args):
                                   " verified through /healthz and the ledger is read directly")})
     if args.web_dir:
         index = os.path.join(args.web_dir, "index.html")
-        checks.append({"id": "spa_index", "ok": os.path.isfile(index),
-                       "detail": index if os.path.isfile(index) else "missing " + index})
+        if os.path.isfile(index):
+            checks.append({"id": "spa_index", "ok": True, "detail": index})
+        else:
+            # Round 80. The SPA was retired and `dist/index.html` no longer exists - the site is
+            # server-rendered and `/` answers 200 without it. This probe kept checking the file, so
+            # `availability` carried a permanent not-ok, `overall` became UNHEALTHY, and the unit
+            # exited 1 **278 times in 24 hours** for what was a product decision, not a fault.
+            #
+            # Whether the site serves a page is a fact about `/`, not about a file on disk - so ask
+            # `/`. The check keeps its id so the history stays comparable, and the detail says which
+            # of the two worlds it is in.
+            served = _http(args.base_url + "/", attempts=1, delay=0)
+            checks.append({
+                "id": "spa_index",
+                "ok": bool(served["ok"]) and served.get("status") == 200,
+                "detail": ("no SPA bundle (retired, expected); / answered "
+                           + str(served.get("status") or served.get("error"))),
+            })
     return checks
 
 
