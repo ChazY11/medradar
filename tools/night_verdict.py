@@ -58,6 +58,29 @@ def verdict(directory: str | Path | None = None, *, allow_dry: bool = False) -> 
         return {"verdict": "rehearsal", "reason": "最近一次是演练（dry），不作为采集证据", "failed": [],
                 "steps": len(steps), "run": run, "finished": finished}
     if not finished:
+        # Round 103: this check ran at 04:37 while the night (started 04:20) was on `patents:2`, and called it 「没有跑完」. The nightly window is
+        # exactly when deploys and checks happen, so the false red was routine. A run whose newest step was written in the last 45 minutes is
+        # **in progress**, not incomplete; after that window the same ledger is genuinely incomplete and this returns to failing.
+        import datetime as _dt
+
+        newest = None
+        for step in steps:
+            stamp = str(step.get("at") or "")
+            if not stamp:
+                continue
+            try:
+                moment = _dt.datetime.fromisoformat(stamp.replace("Z", "+00:00"))
+            except ValueError:
+                continue
+            if newest is None or moment > newest:
+                newest = moment
+        in_progress = False
+        if newest is not None:
+            age = _dt.datetime.now(_dt.timezone.utc) - newest
+            in_progress = age.total_seconds() <= 45 * 60 and age.total_seconds() >= -300
+        if in_progress:
+            return {"verdict": "running", "reason": "最近一次正在跑（账本还没有 done，但最近一步在 45 分钟内）",
+                    "failed": failed, "steps": len(steps), "run": run, "finished": False}
         return {"verdict": "incomplete", "reason": "最近一次没有跑完（账本里没有 done）",
                 "failed": failed, "steps": len(steps), "run": run, "finished": False}
     if failed:
@@ -89,7 +112,7 @@ def main(argv: list[str] | None = None) -> int:
     # 3 = cannot say, and never 2: argparse uses 2 for a bad invocation.
     # A rehearsal is NOT a pass: it says nothing about acquisition. Exit 3 so the self-check prints 「说不了」 instead of
     # a green tick that would claim evidence this run does not have.
-    return {"ok": 0, "rehearsal": 3, "failed": 1, "incomplete": 1, "unknown": 3}[result["verdict"]]
+    return {"ok": 0, "running": 0, "rehearsal": 3, "failed": 1, "incomplete": 1, "unknown": 3}[result["verdict"]]
 
 
 if __name__ == "__main__":

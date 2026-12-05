@@ -94,6 +94,11 @@ VOLATILE_CONTEXT = (
     # 同一个事实，页面换了措辞（「版本 3993104 · 今天部署」）。规则按句子写就会随文案失效——这已经是第二次
     # （前一次是源健康表的耗时列）。下次要加新规则时，优先匹配**形状**（十六进制串、ISO 时间戳），而不是它周围的句子。
     (re.compile(r"版本 [0-9a-f]{7,}"), "当前部署的提交号（另一种措辞），每次部署都变"),
+    # Round 103: 同一族里又四个。它们不是主张，是**自测值与计数器**：每次运行都变一个数，按句子写规则会失效，所以按形状匹配。
+    (re.compile(r"free_gb\s+[\d,]+\s+\+[\d,]+"), "夜间步骤里的磁盘余量及其变化，每次运行都不同"),
+    (re.compile(r"\+[\d,]+\s+net\s+[\d,]+\s+持平"), "夜间步骤计数相对上次的增量，每次运行都不同"),
+    (re.compile(r"materialised\s+\d+\s+aggregates,\s+[\d,]+\s+bytes"), "预聚合产物的字节数，每次重建都变"),
+    (re.compile(r"论文全文语料\s+[\d,]+\s+个文件"), "已归档全文的文件数，随采集增长"),
     # Round 40, after the commit pattern itself needed fixing: a short SHA contains letters (`497f21e`), so `\d+` matched only the digits and the
     # token stayed unexplained. These three are the patent fetcher's live counters on /sources - they move every night by design, and the sentences
     # around them are stable, which is exactly what this registry is for.
