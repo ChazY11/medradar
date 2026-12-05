@@ -189,16 +189,22 @@ def by_key(text: str) -> Group | None:
 
 
 def _entities(store, group: Group) -> list[dict[str, Any]]:
-    """Every legal entity whose registered name matches, with its device count."""
+    """Every legal entity whose registered name matches, with its device count and its DUNS.
+
+    Round 262: `duns` is carried because `_union_totals` needs the *identities*, not just the names -
+    the same name can be several DUNS (measured: 108 names in the register are held by more than one),
+    and a clearance union over names would miss the submissions filed under the second one.
+    """
     condition = " OR ".join("UPPER(company_name) LIKE ?" for _ in group.entity_patterns)
     if group.entity_excludes:
         condition = ("(" + condition + ") AND NOT ("
                      + " OR ".join("UPPER(company_name) LIKE ?" for _ in group.entity_excludes)
                      + ")")
     rows = store.conn.execute(
-        f"SELECT company_name, COUNT(*) AS devices FROM udi_device WHERE {condition} GROUP BY 1",
+        f"SELECT company_name, labeler_duns, COUNT(*) AS devices FROM udi_device WHERE {condition} GROUP BY 1, 2",
         group.entity_patterns + group.entity_excludes).fetchall()
-    out = [{"name": str(name), "devices": int(devices or 0)} for name, devices in rows]
+    out = [{"name": str(name), "duns": str(duns or ""), "devices": int(devices or 0)}
+           for name, duns, devices in rows]
     out.sort(key=lambda item: -item["devices"])
     return out
 
@@ -272,22 +278,58 @@ def _timeline(store, group: Group, *, years: int = 8) -> list[dict[str, Any]]:
     return [{"year": year, "trials": count} for year, count in clean[:years]]
 
 
+def _union_totals(store, group: Group, entities: list[dict[str, Any]]) -> dict[str, int]:
+    """Group totals counted over the **union**, not by adding up the per-item distinct counts.
+
+    Round 262, and the rule is older than this file's port - the deployed release carries it as round 74.
+    I left it out when the ten groups were written, which put the double-count back:
+
+        trials     sum of per-query-key DISTINCT   1,764
+                   union of the same rows          1,682     <- 82 studies found by two search names
+        clearances sum of per-DUNS DISTINCT          270
+                   union of the same rows            268     <- 2 submissions filed under two labelers
+
+    The per-item numbers in the tables are each correct; their *total* was not. A group total has to be
+    counted over the rows, not over the items.
+    """
+    studies = clearances = 0
+    keys = group.query_keys
+    if keys:
+        marks = ",".join("?" for _ in keys)
+        try:
+            studies = int(store.conn.execute(
+                f"SELECT COUNT(DISTINCT nct_id) FROM trial WHERE query_key IN ({marks})",
+                keys).fetchone()[0] or 0)
+        except Exception:  # noqa: BLE001 - a stated zero beats a crash
+            studies = 0
+    duns = [item["duns"] for item in entities if item.get("duns")]
+    if duns:
+        marks = ",".join("?" for _ in duns)
+        try:
+            clearances = int(store.conn.execute(
+                f"SELECT COUNT(DISTINCT submission_number) FROM udi_premarket "
+                f"WHERE labeler_duns IN ({marks})", duns).fetchone()[0] or 0)
+        except Exception:  # noqa: BLE001
+            clearances = 0
+    return {"studies": studies, "clearances": clearances}
+
+
 def summary(store, group: Group) -> dict[str, Any]:
     """The numbers the group page prints, each with the base it is counted on."""
     entities = _entities(store, group)
     queries = _queries(store, group)
-    devices = sum(item["devices"] for item in entities)
-    studies = sum(item["studies"] for item in queries)
-    reported = sum(item["reported"] for item in queries)
+    union = _union_totals(store, group, entities)
     return {
         "group": group,
         "entities": entities,
         "queries": queries,
         "timeline": _timeline(store, group),
-        "devices": devices,
+        "devices": sum(item["devices"] for item in entities),
         "entities_count": len(entities),
-        "studies": studies,
-        "reported": reported,
+        # NOT `sum(item["studies"] for item in queries)`: that double-counts a study two names found.
+        "studies": union["studies"],
+        "clearances": union["clearances"],
+        "reported": sum(item["reported"] for item in queries),
         "complete_keys": sum(1 for item in queries if item["complete"]),
         "available": bool(entities or queries),
     }
