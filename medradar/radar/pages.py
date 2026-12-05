@@ -5339,7 +5339,8 @@ def _bodyless_page(payload: Mapping[str, Any], *, all_rows: Sequence[Mapping[str
     if not data.get("available"):
         return layout(
             title="只有元数据的论文 · MedRadar",
-            body=("<h1>只有元数据的论文</h1>"
+            body=(_crumbs([("首页", "/"), ("数据覆盖", "/sources"), ("只有元数据的论文", "")])
+                  + "<h1>只有元数据的论文</h1>"
                   + gap_note("corpus_absent")
                   + '<p class="small muted"><a href="/sources">← 数据覆盖</a></p>'),
             active="sources")
@@ -5448,7 +5449,8 @@ def _bodyless_page(payload: Mapping[str, Any], *, all_rows: Sequence[Mapping[str
     if scanned == 0:
         return layout(
             title="只有元数据的论文 · MedRadar",
-            body=("<h1>只有元数据的论文</h1>"
+            body=(_crumbs([("首页", "/"), ("数据覆盖", "/sources"), ("只有元数据的论文", "")])
+                  + "<h1>只有元数据的论文</h1>"
                   + gap_note("papers_corpus_empty",
                              extra=f'<br><span class="muted small">目录：{esc(str(data.get("corpus")))}</span>')
                   + '<p class="small muted"><a href="/sources">← 数据覆盖</a></p>'),
@@ -5550,8 +5552,16 @@ def _bodyless_page(payload: Mapping[str, Any], *, all_rows: Sequence[Mapping[str
              f'</tr></thead><tbody>{"".join(cells)}</tbody></table></div>' if cells else "")
     more = (f'<p class="small muted">显示前 {n(shown)} 条，共 {n(total)} 条。</p>'
             if shown < total else "")
+    # Round 328. **The trail back was a link at the bottom of the page, not a breadcrumb above it.**
+    # Measured on this line: `_bodyless_page` carried `layout(` three times and `_crumbs` none, so a reader who
+    # landed here from a search met an `<h1>` with no way up until the last line of a 130-record list. The
+    # unavailable branch had a manual 「← 数据覆盖」; the populated one had only that bottom link.
+    #
+    # Found by reading the other line, which repaired it as round 86 (`_bodyless_crumbs`). Both lines had the
+    # defect and only one had the fix - which is the argument for reading their diff, not just their file list.
+    crumbs = _crumbs([("首页", "/"), ("数据覆盖", "/sources"), ("只有元数据的论文", "")])
     return layout(title="只有元数据的论文 · MedRadar",
-                  body=('<h1>只有元数据的论文</h1>' + head + level_line + legend + table + more
+                  body=(crumbs + '<h1>只有元数据的论文</h1>' + head + level_line + legend + table + more
                         + _degraded_index_block()
                         + export_line
                         + '<p class="small muted"><a href="/sources">← 数据覆盖</a></p>'),
