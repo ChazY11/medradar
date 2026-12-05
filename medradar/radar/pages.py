@@ -6998,6 +6998,33 @@ def _company_data(store: Any, query: str, *, snapshot: Mapping[str, Any]) -> dic
     return out
 
 
+def _group_company_data(store: Any, group: Any) -> dict[str, Any]:
+    """A group in the shape `_company_data` returns, so /compare and its export share one definition.
+
+    Round 77: the export branch resolved names itself and knew nothing about groups, so `/download?q=美敦力,强生&kind=compare` answered **200 with a
+    header-only CSV** - worse than the earlier 500, because it looked like success. One helper, two call sites.
+    """
+    from . import groups as _groups_mod
+
+    joined = _groups_mod.summary(store, group)
+    return {
+        "found": True,
+        "company_name": f"{group.label}（{len(joined['entities'])} 个法人）",
+        "query": group.key,
+        "devices": joined["devices"],
+        "clearances": joined["clearances"],
+        "failures": joined["failures"]["total"],
+        "trials": joined["studies"],
+        "patents": joined["patents"]["held"],
+        "papers": None,
+        "clearances_unlinked": joined["clearances"] == 0,
+        # Patents for a group are a **sample** of what the source reports (波科: 52 of 218,444 = 0.02%), so the export's coverage column must not say
+        # "yes". The page states the share; the file says "no" and the reader goes to the page for the denominator.
+        "patent_gap": "group_partial_coverage",
+        "group": group,
+    }
+
+
 def compare_page(*, companies: Sequence[Mapping[str, Any]],
                  substitutions: Mapping[str, str] | None = None,
                  data_recency: Mapping[str, Mapping[str, Any]] | None = None) -> str:
@@ -9731,22 +9758,7 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
 
                         group = _groups_mod.by_key(str(name))
                         if group is not None:
-                            joined = _groups_mod.summary(store, group)
-                            data.append({
-                                "found": True,
-                                "company_name": f"{group.label}（{len(joined['entities'])} 个法人）",
-                                "query": str(name),
-                                "devices": joined["devices"],
-                                "clearances": joined["clearances"],
-                                "failures": joined["failures"]["total"],
-                                "trials": joined["studies"],
-                                "patents": joined["patents"]["held"],
-                                "papers": None,
-                                # The compare page already explains a zero clearance count as "no DUNS link in our table", which is exactly the
-                                # case for a group outside the harvested slice; carrying the flag lets that existing sentence do its job.
-                                "clearances_unlinked": joined["clearances"] == 0,
-                                "group": group,
-                            })
+                            data.append(_group_company_data(store, group))
                             continue
                         data.append(_company_data(store, name, snapshot=snapshot))
                 # A typed name that matched nothing is where a suggestion belongs: the page already says it
@@ -10241,8 +10253,13 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
             else:
                 names = [part.strip() for part in q.split(",") if part.strip()][:4]
                 snapshot = _snapshot()
-                data = [_company_data(store, company_name, snapshot=snapshot)
-                        for company_name in names]
+                from . import groups as _groups_export
+
+                data = []
+                for company_name in names:
+                    group = _groups_export.by_key(company_name)
+                    data.append(_group_company_data(store, group) if group is not None
+                                else _company_data(store, company_name, snapshot=snapshot))
                 if format == "md":
                     body = export_mod.compare_markdown(data)
                     media, suffix = "text/markdown; charset=utf-8", "md"
@@ -10258,10 +10275,18 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
                 stem = f"medradar-compare-{_slug('-'.join(names))}"
         finally:
             store.close()
+        # Round 77: an export whose name contains Chinese 500s. The filename goes into `Content-Disposition`, and HTTP headers are latin-1 - so
+        # `/download?q=美敦力,强生&kind=compare` answered `UnicodeEncodeError` for all three formats. Send an ASCII `filename` for old clients and the
+        # real name in RFC 5987 `filename*`, which is what every current browser reads.
+        from urllib.parse import quote as _quote
+
+        ascii_stem = stem.encode("ascii", "ignore").decode("ascii").strip("-") or "compare"
+        disposition = (f'attachment; filename="{ascii_stem}.{suffix}"; '
+                       f"filename*=UTF-8''{_quote(stem, safe='')}.{suffix}")
         return Response(
             content=body,
             media_type=media,
-            headers={"Content-Disposition": f'attachment; filename="{stem}.{suffix}"',
+            headers={"Content-Disposition": disposition,
                      "X-Robots-Tag": "noindex, nofollow",
                      # Round 44: whatever this branch counted is a number the page also prints, so the pair can be
                      # compared by a checker instead of by reading prose. Empty for kinds that have no such count.

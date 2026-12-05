@@ -17947,6 +17947,39 @@ def test_the_three_companies_can_be_compared_on_the_group_basis():
     assert "clearances_unlinked" in pages
 
 
+def test_the_export_of_a_group_comparison_does_not_invent_zeros():
+    """Programme round 77, fourteenth of the three-company assignment. The compare page was fixed last round; the **export** was not, and an export is
+    the artefact that travels.
+
+    Measured, in order:
+      * `/download?q=美敦力,强生&kind=compare&format=csv|md|json` answered **500** - the filename went into `Content-Disposition` and HTTP headers are
+        latin-1;
+      * after an ASCII fallback + RFC 5987 `filename*`, the CSV came back **200 with a header row and no data rows**, because the export resolved names
+        itself and knew nothing about groups - worse than the 500, because it looked like success;
+      * once groups were wired in, the CSV wrote `papers=0` and `patents_covered=yes` beside a 0.02% patent sample, and the Markdown wrote
+        「相关论文 0」 - the same lie the page had just been taught to avoid, now inside a file.
+
+    Final state: CSV papers empty, `patents_covered=no`; Markdown 「—（不比较）」 and 「178（样本）」; JSON keeps the count with `patents_coverage="sample"`
+    and `papers: null`."""
+    from pathlib import Path as _P
+
+    root = _P(__file__).resolve().parents[1]
+    export = (root / "medradar" / "radar" / "export.py").read_text(encoding="utf-8")
+    pages = (root / "medradar" / "radar" / "pages.py").read_text(encoding="utf-8")
+
+    # The filename is ASCII-safe, with the real name in RFC 5987 form.
+    assert "filename*=UTF-8''" in pages
+    assert 'ascii_stem = stem.encode("ascii", "ignore")' in pages
+    # The export resolves groups the same way the page does.
+    assert "def _group_company_data(" in pages
+    assert "by_key(company_name)" in pages and "_groups_export" in pages
+    # And no artefact invents a zero for an undefined basis or a sample.
+    assert '"" if item.get("papers") is None else' in export
+    assert "—（不比较）" in export
+    assert "（样本）" in export
+    assert '"patents_coverage"' in export
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 
