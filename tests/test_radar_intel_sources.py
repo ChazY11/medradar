@@ -15801,7 +15801,8 @@ def test_a_chinese_company_name_is_translated_by_the_search_box_not_by_the_reade
     assert '&alias={_alias}' in pages
     # Both destinations accept the marker, and the company cache key includes it.
     assert 'alias: str = Query("", max_length=40)' in pages
-    assert 'cached(f"company:{q}:{alias}"' in pages
+    # Round 65: the key now carries `alias_from` too, because a warmed English page was answering a Chinese query with its own rendering.
+    assert 'cached(f"company:{q}:{alias}:{alias_from}"' in pages
     # The landing page states the translation and that the table is not register content.
     assert "def _alias_note(" in pages
     assert "你输入的是中文名" in pages
@@ -17613,6 +17614,54 @@ def test_the_pages_count_must_match_the_database():
         conn.close()
         agree = subprocess.run([sys.executable, str(tool), "--db", str(db)], capture_output=True, text=True)
         assert agree.returncode == 0, agree.stdout + agree.stderr
+
+
+def test_a_chinese_company_name_resolves_and_the_note_survives_the_cache():
+    """Programme round 65, second round of the three-company assignment. Measured: 「美敦力」「强生」「波士顿科学」 all answered "没有找到" on
+    `/company` while the alias table held all three mappings - the page printed "试试：Medtronic" and waited for a second click. `/search` has
+    resolved aliases since round 192; this route did not.
+
+    Two things made the first fix incomplete, both caught by re-measuring: the note was never passed to the page, and the rendered HTML was cached
+    under `company:{q}:{alias}` **without** the alias, so a warmed English page answered the Chinese query with its own rendering (美敦力 showed no
+    note while 强生 did)."""
+    from pathlib import Path as _P
+
+    root = _P(__file__).resolve().parents[1]
+    source = (root / "medradar" / "radar" / "pages.py").read_text(encoding="utf-8")
+
+    assert "alias_from" in source
+    assert "_alias_lookup(q)" in source or "lookup as _alias_lookup" in source
+    # The note reaches the page.
+    assert "company_page(data=data, suggestions=suggestions, alias_from=alias_from)" in source
+    # And it is part of the cache key, or a warmed English page answers the Chinese query.
+    assert 'cached(f"company:{q}:{alias}:{alias_from}"' in source
+
+
+def test_a_group_name_goes_to_the_group_hub_not_the_smallest_entity():
+    """Programme round 66, third of the three-company assignment. 「强生」 resolved to J&J Surgical Vision — **3 devices** — because J&J files its
+    devices under 21 legal names and none is "Johnson & Johnson". Landing on the smallest is worse than a hub.
+
+    Measured on the box: 强生 21 法人 / 42,430 台 · 美敦力 14 / 98,258 · 波士顿科学 4 / 12,862.
+
+    The page also keeps two counting bases apart, because merging them would be false: devices are per **legal entity**, trials are per **search
+    name** (a study's sponsor reads "Medtronic", never "MEDTRONIC SOFAMOR DANEK, INC.")."""
+    from pathlib import Path as _P
+
+    root = _P(__file__).resolve().parents[1]
+    groups = (root / "medradar" / "radar" / "groups.py").read_text(encoding="utf-8")
+    pages = (root / "medradar" / "radar" / "pages.py").read_text(encoding="utf-8")
+
+    for key in ("美敦力", "强生", "波士顿科学"):
+        assert key in groups, key
+    # Devices per entity, trials per query key - two bases, never merged into one number.
+    assert "entity_patterns" in groups and "query_keys" in groups
+    assert "SELECT COUNT(*) FROM udi_device WHERE" in groups or "udi_device WHERE" in groups
+    assert "trial_query_total" in groups
+    # And the company route sends a group name to the hub.
+    assert "_groups.by_key(q) is not None" in pages
+    assert "def group_page(" in pages
+    # No dead route left behind (it answered 404 on the live app and was never explained).
+    assert '@router.get("/group"' not in pages
 
 
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):

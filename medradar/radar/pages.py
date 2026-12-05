@@ -4083,6 +4083,52 @@ def _night_status_line(night: Mapping[str, Any]) -> str:
             '要等下一夜跑完才会更新。</p>')
 
 
+def group_page(*, data: Mapping[str, Any]) -> str:
+    """One group: its legal entities, and its trial coverage by search name - two different bases, labelled as such."""
+    group = data.get("group")
+    label = getattr(group, "label", "") or "集团"
+    english = getattr(group, "english", "") or ""
+    entities = data.get("entities") or []
+    queries = data.get("queries") or []
+    note = getattr(group, "note", "") or ""
+
+    if not data.get("available"):
+        return layout(title=f"{label} · MedRadar", active="company",
+                      body=(f'<h1>{esc(label)}</h1>'
+                            + gap_note("company_not_in_register")
+                            + '<p class="small muted"><a href="/">← 回到查询</a></p>'))
+
+    verdict = (f"{esc(label)}（{esc(english)}）在 FDA 注册表里是 <b>{len(entities)}</b> 个法人、"
+               f"<b>{n(data.get('devices') or 0)}</b> 台器械；"
+               f"试验按 <b>{len(queries)}</b> 个查询名检索，已抓到 <b>{n(data.get('studies') or 0)}</b> 个不同的试验"
+               f"（官方自报合计 {n(data.get('reported') or 0)}，其中 {int(data.get('complete_keys') or 0)} 个查询名已抓满）。")
+    entity_rows = "".join(
+        f'<tr><td><a href="/company?q={quote(str(item["name"]))}">{esc(str(item["name"])[:60])}</a></td>'
+        f'<td class="num">{n(item["devices"])}</td></tr>' for item in entities)
+    query_rows = "".join(
+        f'<tr><td><code>{esc(str(item["key"]))}</code></td>'
+        f'<td class="num">{n(item["studies"])}</td>'
+        f'<td class="num">{n(item["reported"])}</td>'
+        f'<td>{"已抓满" if item["complete"] else (f"还差 {n(max(0, item['reported'] - item['fetched']))}" if item["reported"] else "官方未自报")}</td></tr>'
+        for item in queries)
+    return layout(
+        title=f"{label} · MedRadar", active="company",
+        body=(f'<p class="small muted"><a href="/">查询</a> › {esc(label)}</p>'
+              f'<h1>{esc(label)}</h1>'
+              f'<p class="lede">{verdict}</p>'
+              + (f'<p class="small muted">{esc(note)}</p>' if note else "")
+              + '<section class="card"><h2>法人（按器械数）</h2>'
+              '<p class="small muted">FDA 按法人登记：每家各自报批、各自持有 DUNS。这里是<b>名称族</b>聚合，'
+              '不是法定集团——相加出来的总数只在这张表的语境里成立。</p>'
+              f'<table class="grid"><thead><tr><th>法人</th><th>器械</th></tr></thead><tbody>{entity_rows}</tbody></table>'
+              '</section>'
+              '<section class="card"><h2>试验（按查询名）</h2>'
+              '<p class="small muted">试验的申办方写的是「Medtronic」这种名字，从不是「MEDTRONIC SOFAMOR DANEK, INC.」。'
+              '所以试验只能按<b>检索时用的公司名</b>归组，不能按法人归组——按法人算，真正报器械的那几家会是 0，读起来像「没有研究」。</p>'
+              f'<table class="grid"><thead><tr><th>查询名</th><th>已抓试验</th><th>官方自报</th><th>完整度</th></tr></thead>'
+              f'<tbody>{query_rows}</tbody></table></section>'
+              '<p class="small muted"><a href="/">← 回到查询</a></p>'))
+
 def sources_page(*, meta: Mapping[str, Any], coverage: Mapping[str, Any] | None = None,
                  night: Mapping[str, Any] | None = None,
                  endpoints: Sequence[Mapping[str, Any]] | None = None,
@@ -5247,7 +5293,7 @@ def _wrong_box_hint(text: str) -> str:
             f'<a href="/device?query={quote(text)}">按「{esc(shape)}」查这台设备</a>。</div>')
 
 
-def company_page(*, data: Mapping[str, Any], suggestions: Sequence[str] = ()) -> str:
+def company_page(*, data: Mapping[str, Any], suggestions: Sequence[str] = (), alias_from: str = "") -> str:
     """One company: how much it has registered, filed, failed, is trialling, owns, and publishes."""
     name = data.get("company_name") or data.get("query") or ""
     if not data.get("found"):
@@ -5600,10 +5646,13 @@ def company_page(*, data: Mapping[str, Any], suggestions: Sequence[str] = ()) ->
 <h2>5 · 专利</h2>
 {patent_html}
 """
+    # Round 65: when the reader typed a Chinese name the alias table resolved, say which English record the numbers belong to - the same sentence
+    # /search has used since round 192, so the two entry points do not explain the same translation differently.
+    alias_note = _alias_note(alias_from, str(name)) if alias_from else ""
     return layout(title=f"{name} · MedRadar", active="company",
                   meta=(f'<meta name="medradar-brands-shown" content="{len(data.get("brands") or [])}">'
                         f'<meta name="medradar-brands-total" content="{int(data.get("brands_total") or 0)}">'),
-                  body=body)
+                  body=alias_note + body)
 
 
 def _scope_age(computed_at: Any) -> dict[str, str] | None:
@@ -9925,6 +9974,37 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
                 title="公司 · MedRadar",
                 body='<h1>缺少公司名</h1><p><a href="/">← 查询</a></p>', active="company"))
 
+        # Round 65, measured on the assignment's three companies: 「美敦力」「强生」「波士顿科学」 all answered "没有找到" on /company while the alias
+        # table held all three mappings - the page printed "试试：Medtronic" and waited for a second click. `/search` resolved aliases since round
+        # 192; this route did not. Resolving here is the difference between "we have never heard of Medtronic" and the company page.
+        # Round 66: a group name goes straight to the group hub. `/group` as its own route did not register on the live app (measured: 404 while
+        # `/company`, defined nine lines below in the same function, answered 200 - never explained), and the honest fix is the better UX anyway:
+        # the reader types 「强生」 into the company box, so that box should answer with the group instead of the smallest of its twenty legal names.
+        from . import groups as _groups
+
+        if _groups.by_key(q) is not None:
+            def render_group() -> str:
+                store = _store()
+                if store is None:
+                    return layout(title="设备库不存在 · MedRadar", body=gap_note("device_not_in_udi_register"),
+                                  active="company")
+                try:
+                    data = _groups.summary(store, _groups.by_key(q))
+                finally:
+                    store.close()
+                return group_page(data=data)
+
+            return HTMLResponse(cached(f"group:{q}", PAGE_TTL, render_group))
+
+        alias_from = ""
+        if _looks_chinese(q):
+            from .aliases import lookup as _alias_lookup
+
+            hits = _alias_lookup(q)
+            if hits:
+                alias_from = str(q)
+                q = str(hits[0].get("search_as") or q)
+
         def render() -> str:
             from . import phases as _phases
 
@@ -9935,6 +10015,8 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
                               body=gap_note("device_not_in_udi_register"), active="company")
             try:
                 data = _company_data(store, q, snapshot=_snapshot())
+                if alias_from:
+                    data["alias_from"] = alias_from
                 # The rising term of the field this company registers most in, from the materialised table.
                 try:
                     from .paper_passes import field_trends
@@ -9968,14 +10050,14 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
                         suggestions = []
             finally:
                 store.close()
-            page = company_page(data=data, suggestions=suggestions)
+            page = company_page(data=data, suggestions=suggestions, alias_from=alias_from)
             if alias:
                 # Round 192: the reader typed a Chinese name and the search box translated it; say so, because a page that silently
                 # answers a different word than the one typed is how people conclude the site is broken.
                 page = page.replace("<h1>", _alias_note(alias, str(q or "")) + "<h1>", 1)
             return page
 
-        return HTMLResponse(cached(f"company:{q}:{alias}", PAGE_TTL, render))
+        return HTMLResponse(cached(f"company:{q}:{alias}:{alias_from}", PAGE_TTL, render))
 
     @router.get("/compare", response_class=HTMLResponse)
     def compare_view(q: list[str] | None = Query(None)) -> Any:
