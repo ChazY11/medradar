@@ -11916,6 +11916,9 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
                     "pma": (data.get("pma") or {}).get("numbers"),
                     "failures": (data.get("failures") or {}).get("total"),
                     "studies": data.get("studies") if harvested else None,
+                    # Round 329. The per-entity sentence on the chart page divides by this. `summary()` already
+                    # returns it; the row did not carry it, so the division had no denominator.
+                    "entities": data.get("entities_count"),
                 })
                 # Round 309. The overlap matrix needs each group's product codes, and that is a second pass over
                 # `udi_device` - measured 1.9 s for ten groups, so it rides along with the summary rather than

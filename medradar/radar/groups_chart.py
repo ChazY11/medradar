@@ -223,6 +223,50 @@ def overlap_payload(result: Mapping[str, Any]) -> dict[str, Any]:
     return {"labels": list(result.get("labels") or []), "peak": peak}
 
 
+def per_entity_sentence(rows: Sequence[Mapping[str, Any]]) -> str:
+    """The arithmetic said out loud - and it is about structure, not rank.
+
+    Round 329. Read from the other line's `_per_entity_sentence` (their round 80), which had the insight and the
+    caveat but computed it on `/compare`, where its rows carry neither `entities` nor `devices`. **Here the rows
+    do**, so the division is possible: trials per legal entity and devices per legal entity say whether a group's
+    totals come from wide registration or from depth.
+
+    Their version also hard-codes 「三家里最高的」, which was true of a page that compared three. This one names the
+    runner-up instead, so it cannot go stale when a fourth group exists.
+
+    **The sentence never says better.** A high trial-per-entity or a low device-per-entity is a registration
+    structure; the data cannot support a quality claim, so none is made.
+    """
+    usable = [row for row in rows
+              if (row.get("entities") or 0) and isinstance(row.get("studies"), int)
+              or (row.get("entities") or 0) and isinstance(row.get("devices"), int)]
+    if len(usable) < 2:
+        return ""
+
+    def average(row: Mapping[str, Any], key: str) -> float | None:
+        count = int(row.get("entities") or 0)
+        value = row.get(key)
+        if not count or not isinstance(value, int):
+            return None
+        return value / count
+
+    trials = [(str(row.get("label") or row.get("key") or "?"), average(row, "studies")) for row in usable]
+    trials = [pair for pair in trials if pair[1] is not None]
+    devices = [(str(row.get("label") or row.get("key") or "?"), average(row, "devices")) for row in usable]
+    devices = [pair for pair in devices if pair[1] is not None]
+    if len(trials) < 2 or len(devices) < 2:
+        return ""
+
+    trials.sort(key=lambda pair: -pair[1])
+    devices.sort(key=lambda pair: -pair[1])
+    return (f'<p class="small">按法人平摊：<b>{_esc(trials[0][0])}</b> 每个法人平均 '
+            f'<b>{trials[0][1]:,.0f}</b> 个试验（其次 {_esc(trials[1][0])} {trials[1][1]:,.0f}）；'
+            f'<b>{_esc(devices[0][0])}</b> 每个法人平均 <b>{devices[0][1]:,.0f}</b> 台器械'
+            f'（登记最分散，其次 {_esc(devices[1][0])} {devices[1][1]:,.0f}）。'
+            '这是<b>登记结构</b>差异，不是优劣——注册多不等于产品线深，'
+            '试验多也可能是同一款产品拆成多个多中心研究。</p>')
+
+
 def depth_section(snapshot: Mapping[str, Any] | None, *, snapshot_at: str = "") -> str:
     """The threshold table and the widest codes - or an honest note that the snapshot is not there.
 
@@ -420,6 +464,7 @@ def chart_page(*, rows: Sequence[Mapping[str, Any]], snapshot_at: str = "",
                  + _overlap_table(overlap_result)
                  + f'<script type="application/json" id="overlap-data">{matrix_block}</script>'
                  + _multi_party_list(overlap_result)
+                 + per_entity_sentence(rows)
                  + f'<div class="card"><h2>这个数不能当竞争强度读</h2>'
                    f'<p class="small">{OVERLAP_CAVEAT}</p></div>'
                  + f"<script>{_MATRIX_SCRIPT}</script>"
