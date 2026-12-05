@@ -91,14 +91,39 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--base", default="http://127.0.0.1:8791")
     parser.add_argument("--url", action="append", default=None,
                         help="page path to audit; repeatable")
+    parser.add_argument("--file", action="append", default=None, metavar="LABEL=PATH",
+                        help="audit a saved HTML file instead of a URL, as `label=path`; repeatable. "
+                             "Round 279, for pages that are not deployed yet - the group hub exists only "
+                             "on this branch, and a judge that can only see production would say the "
+                             "page has no identifiers rather than that it has not shipped.")
     parser.add_argument("--timeout", type=float, default=180.0)
     parser.add_argument("--json", action="store_true")
     args = parser.parse_args(argv)
 
-    pages = args.url or list(DEFAULT_URLS)
+    pages = args.url or (list(DEFAULT_URLS) if not args.file else [])
     rows: list[dict[str, object]] = []
     failures: list[str] = []
     bare_total = 0
+
+    for spec in (args.file or []):
+        if "=" not in spec:
+            failures.append("%s: expected LABEL=PATH" % spec)
+            rows.append({"page": spec, "state": "unreachable", "detail": "expected LABEL=PATH"})
+            continue
+        label, _, path = spec.partition("=")
+        try:
+            with open(path, encoding="utf-8", errors="replace") as handle:
+                html = handle.read()
+        except OSError as error:
+            failures.append("%s: %s" % (label, error))
+            rows.append({"page": label, "state": "unreachable", "detail": str(error)[:160]})
+            continue
+        counts = _counts(html)
+        excused = {shape for (frag, shape) in EXCUSED if label.startswith(frag)}
+        bare = sum(v["bare"] for k, v in counts.items() if k not in excused)
+        bare_total += bare
+        rows.append({"page": label, "state": "ok", "counts": counts,
+                     "excused": sorted(excused), "unlinked": bare, "bytes": len(html)})
 
     for page in pages:
         url = args.base.rstrip("/") + (page if page.startswith("/") else "/" + page)
