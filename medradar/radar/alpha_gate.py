@@ -43,6 +43,9 @@ DEFAULT_ITERATIONS = 240_000
 #: Pages the alpha exposes. React Router renders these; the document is the SPA index.
 PUBLIC_PAGES = frozenset({"/", "/device", "/device/", "/map", "/map/",
                           "/topic", "/topic/", "/company", "/company/",
+                            # Round 36: an expert page. A trial registration names people, and the
+                            # company page links each name here; without this line the link 404s.
+                            "/person", "/person/",
                           "/compare", "/compare/", "/download", "/paper", "/paper/", "/areas", "/areas/", "/area", "/area/",
 # /search is a redirector the front page posts to; without it the one-box front door 401s.
 "/search", "/search/",

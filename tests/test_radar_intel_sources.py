@@ -2593,7 +2593,8 @@ def test_the_pages_router_mounts_at_the_site_root():
     # Round 177 added /code: a product code has its own page, because linking it to the device search landed on 「没有找到」.
     assert sorted(paths) == sorted(["/", "/device", "/sources", "/ops", "/preprints", "/lineage", "/trials", "/topic",
                                     "/company", "/compare", "/download", "/paper", "/areas", "/area",
-                                    "/search", "/radar", "/map", "/answer", "/code"])
+                                    "/search", "/radar", "/map", "/answer", "/code",
+                                      "/person"])
 
 
 def test_the_alpha_gate_lets_the_new_pages_through_and_nothing_else():
@@ -16103,7 +16104,18 @@ def test_the_warm_up_re_runs_on_restart_and_on_a_timer():
     # Deliberately not RemainAfterExit: that made the timer's start a no-op.
     assert "RemainAfterExit=yes\n" not in warm
     timer = (root / "deploy" / "ops" / "medradar-warm.timer").read_text(encoding="utf-8")
-    assert "OnUnitActiveSec=30min" in timer and "WantedBy=timers.target" in timer
+    # Round 37 changed the interval from 30min to 5min: the technology map's snapshot cache lives
+    # 600 s, so a 30-minute timer left twenty minutes in which the first reader paid a 10.0 s
+    # rebuild (measured 2026-12-05), on a single worker that blocks everyone behind them. The
+    # claim this test makes is "the timer fires more often than the cache expires", which is the
+    # property that matters - so it is asserted as a number, not as the literal 5min.
+    interval = [line for line in timer.splitlines() if line.startswith("OnUnitActiveSec=")]
+    assert interval, "the warm timer has no OnUnitActiveSec"
+    minutes = int(interval[0].split("=", 1)[1].rstrip("min"))
+    assert minutes * 60 < 600, (
+        "the warm timer must fire inside the snapshot cache TTL (600 s), or a reader pays the "
+        "cold build; got %d minutes" % minutes)
+    assert "WantedBy=timers.target" in timer
     # The memo expires on a clock, not on the file's mtime: any table write bumps mtime and used to invalidate everything.
     memo = (root / "medradar" / "radar" / "dbmemo.py").read_text(encoding="utf-8")
     assert "ttl_seconds" in memo and "st_mtime_ns" not in memo.split("def key")[1][:600]
