@@ -17654,6 +17654,28 @@ def test_a_group_name_goes_to_the_group_hub_not_the_smallest_entity():
     assert "集团页读不出来" in pages and "service.paths.reference" in pages
 
 
+def test_a_small_non_zero_trial_match_does_not_hide_the_group_number():
+    """Programme round 67, fourth of the three-company assignment. `MEDTRONIC SOFAMOR DANEK` is itself a trial query key and holds **1** study, so the
+    old rule - fall back to the group name only when the exact match is **zero** - never fired, and the company page said *"1 个在研试验"* for a
+    company the register reports **1,678** studies for.
+
+    A non-zero number is not the same as an answer. The rule now computes both and takes the larger, while keeping the exact figure on the page:
+    measured before `1 个在研试验`, after `1,678 个在研试验（集团级匹配；以法人名「MEDTRONIC SOFAMOR DANEK, INC.」检索另有 1 条）`."""
+    from pathlib import Path as _P
+
+    root = _P(__file__).resolve().parents[1]
+    source = (root / "medradar" / "radar" / "pages.py").read_text(encoding="utf-8")
+
+    # Both bases are computed, and the larger wins - not "only when the first is zero".
+    needle_exact = 'trial_exact = int(trials.get(' + chr(34) + 'trials' + chr(34) + ') or 0)'
+    needle_group = "int(group_trials.get(" + chr(34) + "trials" + chr(34) + ") or 0) > trial_exact"
+    assert needle_exact in source, needle_exact
+    assert needle_group in source, needle_group
+    # The exact figure survives onto the page.
+    assert 'out["trial_exact"] = trial_exact' in source
+    assert "以法人名" in source and "检索另有" in source
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 
