@@ -171,7 +171,7 @@ python tools/group_regression.py --db <store>        <<< 十组页的两个判�
 ```
 file                                  mine(+/-)     theirs(+/-)   怎么合
 medradar/radar/pages.py                1328/48        385/35      手工，见下
-medradar/radar/groups.py                613/20        223/5       手工，取我的+他们的
+medradar/radar/groups.py                613/20        223/5       **取我的**，见下
 tools/basis_check.py                    416/0         790/0       见下——互补，不是冲突
 tests/test_radar_intel_sources.py       141/4         926/1       取他们的**但保留我改的四处**，见下
 LEARNINGS.md                            319/0          22/0       取我的，末尾补他们的条目
@@ -204,6 +204,52 @@ medradar/radar/checklist_review.py         5/0            3/1       取我的，
 
 **这是我第 288 轮重写他们的那个文件留下的账**——当时是对的（那时他们没有逐年检查），现在两边都长了，
 **它不再是谁替代谁，而是两份互补的实现。**
+
+### `groups.py`：取我的，三条理由都是数
+
+两边同一批函数各写了一遍（第 284 轮那个发现的函数级证据）：
+
+```
+共有    for_entity  clearance_coverage  _failures  _timeline  _patents  _union_totals
+我有     _pma  _clearance_sample  TIMELINE_YEARS
+```
+
+**函数名一样不代表算得一样。** 三处实质差异：
+
+**1. 他们没有 PMA 数字。** 他们 `groups.py` 里 `_pma` 出现 0 次、`"pma"` 出现 0 次；我的 `summary()` 返回
+
+```
+pma: {'numbers': 102, 'latest': [P030036 / P840001 / P960009], 'available': True}
+```
+
+**集团页上的 PMA 一栏和它到 `cfPMA` 原文的链接，都建立在这个键上。** 取他们的，那一栏就没了——
+而用户的第二条要求明写 510(k) **和 PMA** 都要能点到原文。
+
+**2. 时间线 6 年 vs 8 年。** 他们 `years: int = 6` 硬写；我是 `TIMELINE_YEARS = 8`，
+`basis_check` 的逐年检查也是 8 年——取他们的，那些逐年检查有两年没有数据可对。
+
+**3. `_failures` 的匹配方式，这一条最要紧。** 他们按实体的**显示名**精确匹配，我按大写匹配：
+
+```
+美敦力，实测 2026-12-05
+  精确匹配   196,188     <- 他们那条线会印这个
+  大写匹配   277,123     <- 我这条线印这个
+  差额        80,935    (29%)
+  大写命中的行数  14
+```
+
+**原因在注册表自己把同一个法人拼成两种大小写**（`Covidien LP` vs `COVIDIEN LP`），
+精确匹配漏掉的 80,935 里有 78,101 来自 Covidien 一家。
+
+**这一条是第 269 轮修的，而它正是这个项目反复在防的那个形状：一个看起来对、实际短了 29% 的数。**
+取他们的 `groups.py` 就是把那个数放回去。
+
+**合并后必须重跑**：
+
+```bash
+python tools/basis_check.py --db /srv/medradar/reference_slim.db
+#   美敦力的 failures 应当是 277,123 而不是 196,188
+```
 
 ### `test_radar_intel_sources.py`：不能整份取他们的
 
