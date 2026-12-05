@@ -3899,7 +3899,8 @@ def group_page(*, data: Mapping[str, Any]) -> str:
     verdict = (f"{esc(label)}（{esc(english)}）在 FDA 注册表里是 <b>{len(entities)}</b> 个法人、"
                f"<b>{n(data.get('devices') or 0)}</b> 台器械；"
                f"试验按 <b>{len(queries)}</b> 个查询名检索，已抓到 <b>{n(data.get('studies') or 0)}</b> 个不同的试验"
-               f"（官方自报合计 {n(data.get('reported') or 0)}，其中 {int(data.get('complete_keys') or 0)} 个查询名已抓满）；"
+               f"（各查询名自报数相加 {n(data.get('reported') or 0)}，其中 {int(data.get('complete_keys') or 0)} 个查询名已抓满——"
+               '这个合计可能<b>大于</b>试验数，因为同一个试验能被多个查询名命中）；'
                f"{clearance_phrase}；{patent_phrase}。")
     # Round 70: clearances and failures were already computed per entity and then not shown, so the table answered one question out of three.
     entity_rows = "".join(

@@ -17825,6 +17825,35 @@ def test_the_same_quantity_is_computed_the_same_way_on_the_page_and_in_the_store
     assert "页面" in tool and "库" in tool
 
 
+def test_a_group_total_is_the_union_not_the_sum_of_per_item_distinct_counts():
+    """Programme round 74, eleventh of the three-company assignment - and the fifth instance of the same class, caught by round 73's basis check when
+    it was widened from 9 to 21 quantities:
+
+        强生    试验   page 2,170  vs store 2,099
+        美敦力  试验   page 1,764  vs store 1,682
+        强生    批文   page   90   vs store   85
+        美敦力  批文   page   270  vs store   268
+
+    Summing `COUNT(DISTINCT x)` per query key (or per legal entity) double-counts anything two of them share - a study matched by two search names, a
+    submission filed under two labelers. The per-item numbers in the tables are right; their total was not.
+
+    The page also now says that the "自报合计" is a sum across search names and **can exceed** the study count, because the same overlap inflates it -
+    otherwise a reader reads 2,099 vs 2,170 as "we are missing 71"."""
+    from pathlib import Path as _P
+
+    root = _P(__file__).resolve().parents[1]
+    groups = (root / "medradar" / "radar" / "groups.py").read_text(encoding="utf-8")
+    pages = (root / "medradar" / "radar" / "pages.py").read_text(encoding="utf-8")
+
+    assert "def _union_totals(" in groups
+    assert "COUNT(DISTINCT nct_id) FROM trial WHERE query_key IN" in groups
+    assert "COUNT(DISTINCT submission_number) FROM udi_premarket WHERE labeler_duns IN" in groups
+    # Totals come from the union, not from adding the tables up.
+    assert 'studies = union["studies"]' in groups and 'clearances = union["clearances"]' in groups
+    # And the overlap is stated rather than hidden.
+    assert "各查询名自报数相加" in pages and "大于" in pages
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 
