@@ -49,7 +49,7 @@ python tools/first_party_audit.py --base http://127.0.0.1:8791
 python tools/group_regression.py --db /srv/medradar/reference_slim.db
 ```
 
-## 二、线上的基线（12 个默认页）
+## 二、线上的基线（23 个默认页）
 
 **第 315 轮加了 PMCID 和 DOI 两个形状之后，这个数从 57 变成 68——多出来的 11 个以前审计看不见。**
 
@@ -76,6 +76,49 @@ TOTAL  linked=72   bare=68   unlinked=64   failures=2
 **第 317 轮又剥掉了 HTML 注释**——注释不是内容。全站五段开发理由注释（`/` 三处、`/device` 两处）里有标识符，被当成裸的算进去了。剥掉后 `bare` 68 → **66**，`/device?query=infusion` 从 1 裸变 0。
 
 **`product_code` 和 `udi_di` 仍然不认**——三字母那个被量过、否掉了（见第五节）。
+
+## 二之二、合并之后会长什么样（第 320 轮）
+
+`tools/branch_trail.py` 把每条默认 URL 在**分支上**渲染出来，用审计同样的口径数一遍。于是「合并会修好多少」有了逐页的答案，而不是一句「合并一下就好了」。
+
+```
+url                                  deployed   branch  after merge
+/trials?q=medtronic                        16        0  FIXED
+/company?q=medtronic                        3        0  FIXED
+/company?q=abbott                           5        0  FIXED
+/device?query=K213506                      21        0  FIXED
+/lineage                                   16        0  FIXED
+/groups                                     0        0  clean
+/company?q=Medtronic                        3        0  FIXED
+/company?q=Johnson & Johnson                3        0  FIXED
+/company?q=Boston Scientific                3        0  FIXED
+/company?q=Zimmer Biomet                   14        0  FIXED
+/company?q=Stryker                          8        0  FIXED
+/company?q=Becton Dickinson                 5        0  FIXED
+/company?q=Abbott                           5        0  FIXED
+/company?q=Siemens Healthineers             5        0  FIXED
+/company?q=Baxter                           5        0  FIXED
+/company?q=GE HealthCare                    0        0  clean
+/code?code=NGY                              1        0  FIXED
+/code?code=GCJ                              1        0  FIXED
+/                                           0   cannot say
+/paper?q=medtronic                          0   cannot say
+/device?query=infusion                      0   cannot say
+/preprints                                  2   cannot say
+/sources                                    0   cannot say
+
+deployed 116 · branch 0 · 合并后归零 16 页 · 仍裸 0 页 · 投影不了 5 页
+```
+
+**五个「投影不了」是因为它们需要服务端组装的 payload**（快照、配置、语料）。裸渲染出来会是一页没人部署的页面，量它没有意义——所以它们报 `cannot say`，和门的第三个退出码同一个区分。
+
+**那五页里只有 `/preprints` 的 2 个是非零**，其余部署侧本来就是 0。所以合并之后还有一件事：重新量 `/preprints`。
+
+命令：
+
+```bash
+python tools/branch_trail.py --db /srv/medradar/reference_slim.db
+```
 
 ## 三、分支那边
 
