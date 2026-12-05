@@ -18209,6 +18209,12 @@ def test_every_reader_facing_page_has_a_trail_back_or_is_on_the_known_gap_list()
     assert '_crumbs([("首页", "/"), ("检索", "")])' in pages
     assert '_crumbs([("首页", "/"), ("数据覆盖", "")])' in pages
     known_without: set[str] = set()
+    # Round 87 also unified the **style**: /company carried an older hand-written
+    # `<p class="small muted"><a href="/">查询</a> › …</p>` while the other pages used `_crumbs`, so a page-by-page check could pass while the site had
+    # two breadcrumb components. Both the group page and the entity page now call `_crumbs`.
+    assert pages.count('class="small muted"><a href="/">查询</a>') == 0
+    assert 'body=(_crumbs([("首页", "/"), (label, "")])' in pages
+    assert '{_crumbs([("首页", "/"), (name, "")])}' in pages
 
 
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
