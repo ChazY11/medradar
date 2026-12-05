@@ -99,6 +99,33 @@ VOLATILE_CONTEXT = (
     (re.compile(r"\+[\d,]+\s+net\s+[\d,]+\s+持平"), "夜间步骤计数相对上次的增量，每次运行都不同"),
     (re.compile(r"materialised\s+\d+\s+aggregates,\s+[\d,]+\s+bytes"), "预聚合产物的字节数，每次重建都变"),
     (re.compile(r"论文全文语料\s+[\d,]+\s+个文件"), "已归档全文的文件数，随采集增长"),
+    # /ops 的夜间步骤表：每一步都印「本次计数 +相对上次的变化」。增量本身没有稳定的量级，按形状收。
+    (re.compile(r"\+[\d,]+"), "夜间步骤计数相对上次的增量，每次运行都不同"),
+    (re.compile(r"(?:自检失败|夜间步骤)\s+\d+\s*/\s*\d+"), "近 7 天的通过/总数比，随每晚运行变化"),
+    # 预印本列表的引用量与出处（Round 103）：引用数随抓取增长，不是我们对世界的断言。
+    (re.compile(r"出处\s+↗\s+[\d,]+"), "预印本条目的引用量，随引用抓取增长"),
+    (re.compile(r'"files_seen":\s*\d+'), "入口探针记下的原始 JSON 片段里的文件数，每次探测都变"),
+    # 语料自身的规模：随采集增长，标签稳定，所以按标签形状收，而不是按句子。
+    (re.compile(r"论文全文\s+[\d,]+"), "已归档全文的篇数，随采集增长"),
+    (re.compile(r"还有\s+[\d,]+\s+个文件没有被索引"), "语料目录里未索引的文件数，随采集变化"),
+    (re.compile(r"20\d\d\s+年\s+[\d,]+"), "按发表年份的篇数，随采集增长"),
+    (re.compile(r"收录了\s+[\d,]+\s+条"), "只有元数据的记录条数，随采集变化"),
+    (re.compile(r"其中\s+[\d,]+\s+条已经"), "已降级为摘要的条数，随抓取变化"),
+    (re.compile(r"biorxiv\s+[\d,]+"), "按来源统计的条数，随采集变化"),
+    # Round 103, 第二批：/ops 的步骤备注是机器生成的计数器（"papers_indexed": 5716、"表内共 … 条规格"、"释放约 655 MB"、"5996 records"），
+    # 以及 /sources 上同一批计数的另一种说法（"另有 364 条记录"、"其中 239 条是作者摘要"、"· 101 条"）。按形状收。
+    (re.compile(r'"[a-z_]+":\s*\d+'), "夜间步骤备注里的原始键值片段，每次运行都变"),
+    (re.compile(r"表内共\s+[\d,]+"), "规格表的份数/条数，随语料变化"),
+    (re.compile(r"释放约\s+[\d,]+\s*MB"), "备份裁剪释放的容量，每次裁剪都不同"),
+    (re.compile(r"\d+\s+records"), "夜间产出的记录条数，每晚不同"),
+    (re.compile(r"另有\s+[\d,]+\s+条记录"), "只有元数据的记录条数（另一种说法），随采集变化"),
+    (re.compile(r"其中\s+[\d,]+\s+条是作者摘要"), "已降级为摘要的条数（另一种说法），随抓取变化"),
+    (re.compile(r"·\s+[\d,]+\s+条\s+编号"), "按来源分组的条数，随采集变化"),
+    # 同一个数的第三、第四种说法：进度比 "357 / 364 条（98%）" 与探针转义后的 "&quot;papers_indexed&quot;: 5716"。
+    (re.compile(r"[\d,]+\s*/\s*[\d,]+\s*条（\d+%）"), "降级进度比，随抓取变化"),
+    (re.compile(r"&quot;[a-z_]+&quot;:\s*\d+"), "探针备注里转义后的键值片段，每次探测都变"),
+    (re.compile(r"可读内容：\s*[\d,]+\s*条"), "已给出可读内容的条数，随抓取变化"),
+    (re.compile(r"显示前\s+\d+\s+条，共\s+[\d,]+\s+条"), "列表的分页说明：显示条数与总数，随采集变化"),
     # Round 40, after the commit pattern itself needed fixing: a short SHA contains letters (`497f21e`), so `\d+` matched only the digits and the
     # token stayed unexplained. These three are the patent fetcher's live counters on /sources - they move every night by design, and the sentences
     # around them are stable, which is exactly what this registry is for.
@@ -140,6 +167,17 @@ def _candidates(text: str) -> list[tuple[str, str]]:
             continue
         if after in "0123456789abcdefABCDEF" and after.strip() and after.isalnum():
             continue
+        # Round 103: `.` and `_` were not treated as identifier separators, so a DOI-like id produced phantom numbers —
+        # `biorxiv_10.64898_2026.11.12.759722` yielded "759722", and six such ids in one night made the ratchet report six new numbers that are
+        # not numbers at all. A dot or underscore flanked by word characters is part of an identifier, not a decimal point or a separator.
+        if before in "._" and match.start() != len(text) and match.start() >= 2:
+            prior = text[match.start() - 2]
+            if prior.isalnum():
+                continue
+        if after in "._" and match.end() + 1 < len(text):
+            following = text[match.end() + 1]
+            if following.isalnum():
+                continue
         context = text[max(0, match.start() - 34):match.end() + 24].strip()
         out.append((raw, context))
     return out
