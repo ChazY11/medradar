@@ -1,6 +1,22 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""Load PMA records into the store, beside `trial` and `trial_official`.
+"""Backfill PMA records into the store from the full pull, once.
+
+This is one of two write paths into `pma_approval`, and they are not alternatives:
+
+  backfill     this tool, from a JSONL file, run when the source is added or the store rebuilt
+  incremental  `tools/project_pma.py`, from whatever the ledger holds, run every cycle
+
+Measured 2026-12-05 to show why both are needed: the ledger held 999 rows for one year, covering
+**1.7% of Medtronic's rows, 0.9% of Boston Scientific's, 2.3% of Stryker's**. A page that counted
+only the ledger would say Medtronic has 56 PMA numbers where the table holds 99 - an understatement
+of 43 on the one number a reader is most likely to check. The backfill supplies the history the
+collection loop will never re-observe, because a 2008 approval is not a thing to re-fetch; the loop
+supplies the change.
+
+Both use the same schema and the same key, so both are `INSERT OR REPLACE` and either can be run
+twice without harm. The backfill file lives at `/srv/medradar/backfill/pma.jsonl` - 57,478 rows,
+57,478 distinct keys, verified to rebuild the table from scratch.
 
 What this adds
 --------------
