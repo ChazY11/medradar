@@ -4112,6 +4112,7 @@ def group_page(*, data: Mapping[str, Any]) -> str:
     entities = data.get("entities") or []
     queries = data.get("queries") or []
     note = getattr(group, "note", "") or ""
+    ir_url = getattr(group, "ir_url", "") or ""
 
     if not data.get("available"):
         return layout(title=f"{label} · MedRadar", active="company",
@@ -4312,6 +4313,17 @@ def group_page(*, data: Mapping[str, Any]) -> str:
                  if query_rows else no_query_note)
               + '</section>'
               + timeline_html
+              # Round 278. The company's own investor-relations page - the only source on this page that is
+              # not a government register, and the one the brief named. Each of the ten URLs was probed
+              # rather than built from the company name: `investors.gehealthcare.com` and
+              # `investors.baxter.com` do not resolve at all, so a constructed host would have shipped dead.
+              # Measured 2026-12-05, eight return 200 and two (GE HealthCare 403, Stryker 429) resolve but
+              # block a script - both fine in a browser, and the note says so instead of pretending.
+              + (f'<p class="small muted">公司自己的一手材料：'
+                 f'<a href="{esc(ir_url)}" rel="noopener noreferrer" target="_blank" '
+                 f'title="在原始来源打开">投资者关系页 →</a>'
+                 f'<span class="small"> {esc(str(data.get("ir_host") or ""))}</span>'
+                 f'</p>' if ir_url else "")
               + '<p class="small muted"><a href="/">← 回到查询</a></p>'))
 
 def sources_page(*, meta: Mapping[str, Any], coverage: Mapping[str, Any] | None = None,

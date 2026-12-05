@@ -64,6 +64,25 @@ class Group:
     #: person is most likely to type for Johnson & Johnson and Becton Dickinson - while the full
     #: names worked. A group nobody can reach by its common name is a group that exists only in code.
     aliases: tuple[str, ...] = ()
+    #: The company's own investor-relations page - the one source on these pages that is not a government
+    #: register. Round 278 probed all ten from the box on 2026-12-05; the results are recorded verbatim
+    #: because they are not all 200:
+    #:
+    #:     美敦力      200   https://www.medtronic.com/en-us/investors.html
+    #:     雅培        200   https://www.abbott.com/investors.html
+    #:     强生        200   https://www.jnj.com/investors
+    #:     GE 医疗     403   https://investor.gehealthcare.com/          (host resolves, bot-blocked)
+    #:     西门子医疗   200   https://www.siemens-healthineers.com/investor-relations
+    #:     史赛克      429   https://investors.stryker.com/               (host resolves, rate-limited)
+    #:     碧迪        200   https://investors.bd.com/
+    #:     百特        200   https://www.baxter.com/investors
+    #:     波士顿科学   200   https://investors.bostonscientific.com/
+    #:     捷迈邦美     200   https://investor.zimmerbiomet.com/
+    #:
+    #: **Two candidate hosts were wrong and are not used**: `investors.gehealthcare.com` and
+    #: `investors.baxter.com` do not resolve at all. That is why each URL was checked instead of built from
+    #: the company name - a plausible host that fails DNS looks exactly like a blocked one until you look.
+    ir_url: str = ""
 
 
 GROUPS: tuple[Group, ...] = (
@@ -74,6 +93,7 @@ GROUPS: tuple[Group, ...] = (
         entity_patterns=("%MEDTRONIC%", "%COVIDIEN%"),
         query_keys=("MEDTRONIC", "MEDTRONIC VASCULAR", "MEDTRONIC SOFAMOR DANEK", "COVIDIEN"),
         aliases=("MDT", "Covidien", "柯惠"),
+        ir_url="https://www.medtronic.com/en-us/investors.html",
         note="Covidien 自 2015 年起属于美敦力，注册表里仍按原法人分别登记。",
     ),
     Group(
@@ -82,6 +102,7 @@ GROUPS: tuple[Group, ...] = (
         english="Johnson & Johnson",
         entity_patterns=("%DEPUY%", "%ETHICON%", "%BIOSENSE%", "%CERENOVUS%", "%JOHNSON%", "%MENTOR%"),
         aliases=("J&J", "JNJ", "Johnson", "DePuy", "Ethicon", "强生器械"),
+        ir_url="https://www.jnj.com/investors",
         query_keys=("JOHNSON AND JOHNSON", "DEPUY", "DEPUY SYNTHES", "ETHICON", "BIOSENSE WEBSTER", "CERENOVUS"),
         note="Janssen 是制药板块，不在器械注册表里；这里只有器械相关法人。",
     ),
@@ -92,6 +113,7 @@ GROUPS: tuple[Group, ...] = (
         entity_patterns=("%BOSTON SCIENTIFIC%",),
         query_keys=("BOSTON SCIENTIFIC", "BOSTON SCIENTIFIC NEUROMODULATION"),
         aliases=("BSC", "BSX", "波科", "Guidant"),
+        ir_url="https://investors.bostonscientific.com/",
         note="Guidant 的血管业务在 2006 年并入，注册表里仍有个别旧法人名。",
     ),
     # ---- the seven added in round 219, when the ten-group list replaced the three-company one ----
@@ -102,6 +124,7 @@ GROUPS: tuple[Group, ...] = (
         entity_patterns=("%ZIMMER%", "%BIOMET%"),
         query_keys=("ZIMMER", "BIOMET"),
         aliases=("ZBH", "Zimmer", "Biomet", "邦美"),
+        ir_url="https://investor.zimmerbiomet.com/",
         # Five separate companies call themselves "Biometrics" and are not Biomet: measured
         # 2026-12-05 they hold 127 devices between them, which is exactly the gap between
         # `%BIOMET%`'s 133,864 and the 133,737 this group should report.
@@ -116,6 +139,7 @@ GROUPS: tuple[Group, ...] = (
         entity_patterns=("%STRYKER%", "%HOWMEDICA%", "%WRIGHT MEDICAL%"),
         query_keys=("STRYKER", "HOWMEDICA", "WRIGHT MEDICAL"),
         aliases=("SYK", "Howmedica", "Wright Medical"),
+        ir_url="https://investors.stryker.com/",
         note="Howmedica 与 Wright Medical 分别于 1998、2020 年并入；注册表按原法人登记。",
     ),
     Group(
@@ -126,6 +150,7 @@ GROUPS: tuple[Group, ...] = (
                          "%CAREFUSION%"),
         query_keys=("BECTON", "BARD ACCESS", "C R BARD", "CAREFUSION"),
         aliases=("BD", "BDX", "Bard", "CareFusion", "碧迪医疗"),
+        ir_url="https://investors.bd.com/",
         # `%BARD%` would capture LOMBARD MEDICAL LIMITED (668 devices); the three specific Bard
         # patterns above sum to 10,358 and miss it. Measured 2026-12-05.
         entity_excludes=("%LOMBARD%", "%BARDY%"),
@@ -139,6 +164,7 @@ GROUPS: tuple[Group, ...] = (
         entity_patterns=("%ABBOTT%",),
         query_keys=("ABBOTT", "ST JUDE MEDICAL"),
         aliases=("ABT", "St. Jude", "St Jude", "雅培医疗"),
+        ir_url="https://www.abbott.com/investors.html",
         note="St. Jude Medical 于 2017 年并入；库里它仍以 ST. JUDE 名义登记，"
              "本条只按 ABBOTT 模式计数，所以数字是 Abbott 名下法人的合计。",
     ),
@@ -149,6 +175,7 @@ GROUPS: tuple[Group, ...] = (
         entity_patterns=("%SIEMENS HEALTHCARE%", "%SIEMENS MEDICAL%"),
         query_keys=("SIEMENS HEALTHCARE", "SIEMENS MEDICAL"),
         aliases=("Siemens", "SHL", "西门子"),
+        ir_url="https://www.siemens-healthineers.com/investor-relations",
         note="不含 Siemens AG 的非医疗板块；只取名字里带 HEALTHCARE 或 MEDICAL 的法人。",
     ),
     Group(
@@ -158,6 +185,7 @@ GROUPS: tuple[Group, ...] = (
         entity_patterns=("%BAXTER%", "%HILL-ROM%"),
         query_keys=("BAXTER", "HILL ROM"),
         aliases=("BAX", "Hill-Rom", "Hillrom"),
+        ir_url="https://www.baxter.com/investors",
         note="Hill-Rom 于 2021 年并入；注册表按原法人登记。",
     ),
     Group(
@@ -167,6 +195,7 @@ GROUPS: tuple[Group, ...] = (
         entity_patterns=("%GE HEALTHCARE%", "%GE MEDICAL SYSTEMS%"),
         query_keys=("GE HEALTHCARE", "GE MEDICAL SYSTEMS"),
         aliases=("GEHC", "GE", "通用电气医疗"),
+        ir_url="https://investor.gehealthcare.com/",
         # `%GE MEDICAL%` would capture Highridge Medical (20,974) and EMERGE MEDICAL (1,561),
         # because "Highrid[ge Medical]" contains the phrase. The two patterns above require the
         # words to start a name, and the exclusion states the near-misses outright.
