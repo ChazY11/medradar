@@ -148,6 +148,8 @@ def audit(base: str, db: str, *, pages: dict[str, str] | None = None) -> dict:
     except sqlite3.Error as error:
         return {"verdict": "unknown", "reason": f"打不开库（{type(error).__name__}）", "checks": []}
 
+    from urllib.parse import quote as _quote
+
     checks: list[dict] = []
     with conn:
         for name, patterns in GROUPS.items():
@@ -191,6 +193,24 @@ def audit(base: str, db: str, *, pages: dict[str, str] | None = None) -> dict:
                 got = _num(clearance.group(1))
                 checks.append({"group": name, "quantity": "批文", "page": got, "store": store["clearances"],
                                "ok": got == store["clearances"]})
+    # --- /compare?q=<the three>: the per-legal-entity averages (round 80). Computed here the same way the page does - device and trial counts from
+    # the store divided by the number of distinct legal names - so a change of basis on either side shows up as a failure.
+    compare_text = fetch_plain("/compare?q=" + _quote(",".join(GROUPS), safe=","))
+    if compare_text is not None:
+        for name, patterns in GROUPS.items():
+            store = _store_numbers(conn, group=name, patterns=patterns)
+            entities = max(1, store["entities"])
+            for label, key in (("每法人器械", "devices"), ("每法人试验", "studies"), ("每法人专利", "patents")):
+                # Plain text has no cell separators once the markup is stripped, so the row is read as "label, then three numbers in GROUPS order".
+                match = re.search(rf"{label}\s+([\d,]+)\s+([\d,]+)\s+([\d,]+)", compare_text)
+                if match is None:
+                    continue
+                position = list(GROUPS).index(name)
+                raw = match.group(position + 1).replace(",", "")
+                got = int(raw) if raw.lstrip("-").isdigit() else None
+                checks.append({"group": f"/compare · {name}", "quantity": label, "page": got,
+                               "store": round(store[key] / entities), "ok": got == round(store[key] / entities)})
+
     # --- /answer and /trials: the two pages that print rows **and** distinct records side by side, which is where the row/record confusion
     # started (round 59). Round 75 adds them to the comparison so the disclosure itself is checked, not just written.
     text = fetch_plain("/answer?q=Medtronic")

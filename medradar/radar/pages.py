@@ -7022,8 +7022,40 @@ def _group_company_data(store: Any, group: Any) -> dict[str, Any]:
         # "yes". The page states the share; the file says "no" and the reader goes to the page for the denominator.
         "patent_gap": "group_partial_coverage",
         "group": group,
+        # The denominator the page needs to平摊 numbers over legal entities without re-querying.
+        "group_entities": len(joined["entities"]),
     }
 
+
+def _per_entity_sentence(rows: Sequence[Mapping[str, Any]]) -> str:
+    """One sentence about the shape these groups have, not about which is better.
+
+    Round 80. The page printed counts and left the arithmetic to the reader; the sentence that follows is the arithmetic, said out loud, with the
+    one caveat that matters: a high trial-per-entity or a low device-per-entity is a **registration structure**, not a quality rank. The data cannot
+    support "better", so the sentence never says it.
+    """
+    def value(item: Mapping[str, Any], key: str) -> float | None:
+        try:
+            entities = int(item.get("group_entities") or 0)
+            number = item.get(key)
+        except (TypeError, ValueError):
+            return None
+        if not entities or number is None:
+            return None
+        return int(number) / entities
+
+    trials = [(str(i.get("company_name") or "").split("（")[0], value(i, "trials")) for i in rows]
+    devices = [(str(i.get("company_name") or "").split("（")[0], value(i, "devices")) for i in rows]
+    trials = [(n, v) for n, v in trials if v]
+    devices = [(n, v) for n, v in devices if v]
+    if len(trials) < 2 or len(devices) < 2:
+        return ""
+    top_trials = max(trials, key=lambda pair: pair[1])
+    top_devices = max(devices, key=lambda pair: pair[1])
+    return (f'<p class="lede">按法人平摊：<b>{esc(top_trials[0])}</b> 每个法人平均 '
+            f'<b>{top_trials[1]:,.0f}</b> 个试验，是三家里最高的；'
+            f'<b>{esc(top_devices[0])}</b> 每个法人平均 <b>{top_devices[1]:,.0f}</b> 台器械，登记结构最分散。'
+            '这是<b>结构</b>差异，不是优劣——注册多不等于产品线深，试验多为多中心拆分也可能是同一款产品。</p>')
 
 def compare_page(*, companies: Sequence[Mapping[str, Any]],
                  substitutions: Mapping[str, str] | None = None,
@@ -7100,6 +7132,35 @@ def compare_page(*, companies: Sequence[Mapping[str, Any]],
         lead = " lead" if top is not None and value == top else ""
         return f'<td class="num{lead}">{n(value)}</td>'
 
+    # Round 80: counts alone leave the arithmetic to the reader. Per-legal-entity averages are computed **only** where both sides of the ratio are on
+    # the same basis - devices and trials are counted per legal name, so their per-name average is meaningful. Clearances are NOT: the harvested slice
+    # covers 1,704 of 12,537 labelers and 波士顿科学 has no rows at all, so a clearance-per-device ratio would be a number about our harvest. Failures
+    # are counted per **product code**, so a failure-per-device ratio would describe a code, not a company.
+    group_rows = [c for c in found if c.get("group") is not None]
+    per_entity_rows = ""
+    if len(group_rows) >= 2:
+        def _ratio(c: Mapping[str, Any], key: str) -> str:
+            try:
+                entities = int(c.get("group_entities") or 0)
+            except (TypeError, ValueError):
+                entities = 0
+            value = c.get(key)
+            if not entities or value is None:
+                return "—"
+            return f"{int(value) / entities:,.0f}"
+
+        for label, key in (("每法人器械", "devices"), ("每法人试验", "trials"), ("每法人专利", "patents")):
+            cells = "".join(f'<td class="num">{_ratio(c, key)}</td>' for c in group_rows)
+            per_entity_rows += f"<tr><td>{label}</td>{cells}</tr>"
+        per_entity_rows = (
+            '<section class="card"><h2>平摊到每个法人</h2>'
+            '<p class="small muted">只在<b>两侧口径一致</b>的指标上算：器械与试验都按法人登记/检索，'
+            '所以「每个法人平均多少」是有意义的；<b>批文与失效不算</b>——批文只覆盖全库 1,704/12,537 家法人（波科在这张子集里为 0），'
+            '失效是按<b>产品码</b>计的，除出来描述的是产品码，不是这家公司。</p>'
+            '<table class="grid"><thead><tr><th>指标</th>'
+            + "".join(f'<th>{esc(str(c.get("company_name") or ""))}</th>' for c in group_rows)
+            + f'</tr></thead><tbody>{per_entity_rows}</tbody></table></section>')
+
     # The comparison resolves each typed name to ONE legal entity, same as the company page. Say which entity
     # each column is, and that the string matched others - otherwise "Medtronic" in a column reads as the group
     # (round 168 taught the company page this; the comparison still printed the bare name).
@@ -7130,7 +7191,10 @@ def compare_page(*, companies: Sequence[Mapping[str, Any]],
         top = max(values) if values and max(values) > 0 else None
         cells = "".join(_cell_for(item, key, top) for item in found)
         rows.append(f"<tr><td>{esc(label)}</td>{cells}</tr>")
-    table = (f'<div class="card"><table><thead><tr><th>指标</th>{header}</tr></thead>'
+    # Round 80: the per-entity averages sit above the counts, because a reader comparing three groups is asking "which of these is
+    # wider / more research-heavy per legal entity", not for a raw sum.
+    table = (_per_entity_sentence([c for c in found if c.get("group") is not None]) + per_entity_rows +
+             f'<div class="card"><table><thead><tr><th>指标</th>{header}</tr></thead>'
              f'<tbody>{"".join(rows)}</tbody></table></div>'
              # The two rows whose zero needs a sentence. Without them the patent row reads as a comparison of
              # patent holdings, and the paper row as a comparison of research, in a register where one of the

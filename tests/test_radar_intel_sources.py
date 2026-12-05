@@ -18044,6 +18044,31 @@ def test_the_basis_check_reads_the_exports_too(tmp_path):
     assert "专利" in quantities, quantities
 
 
+def test_the_comparison_answers_at_the_per_entity_level_and_refuses_where_it_cannot():
+    """Programme round 80, seventeenth of the three-company assignment. The three-way table gave **counts** and left the arithmetic to the reader.
+
+    Measured: 每法人器械 7,018 / 2,020 / 4,287 · 每法人试验 120 / 100 / 285 · 每法人专利 13 / 10 / 17.
+
+    Only ratios whose two sides share a basis are computed. Clearances are **not**: the harvested slice covers 1,704 of 12,537 labelers and
+    波士顿科学 has no rows at all, so a clearance-per-device ratio would describe our harvest. Failures are **not**: they are counted per **product code**,
+    so the ratio would describe a code, not a company. And the sentence says 结构, never 优劣 - the data cannot support "better"."""
+    from pathlib import Path as _P
+
+    root = _P(__file__).resolve().parents[1]
+    pages = (root / "medradar" / "radar" / "pages.py").read_text(encoding="utf-8")
+    tool = (root / "tools" / "basis_check.py").read_text(encoding="utf-8")
+
+    assert "def _per_entity_sentence(" in pages
+    assert "每法人器械" in pages and "每法人试验" in pages and "每法人专利" in pages
+    # The two ratios that cannot be computed are named with their reason.
+    assert "批文与失效不算" in pages
+    assert "1,704/12,537" in pages
+    # The sentence refuses to rank.
+    assert "不是优劣" in pages and "注册多不等于产品线深" in pages
+    # And the new numbers are checked against the store, not printed on trust.
+    assert "每法人器械" in tool and "list(GROUPS).index(name)" in tool
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 
