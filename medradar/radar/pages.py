@@ -6893,6 +6893,35 @@ def _company_verdict(data: Mapping[str, Any]) -> str:
     return '<p class="verdict">' + "".join(lines) + "。</p>"
 
 
+def _prefix_extends(exact_name: str, exact_devices: int,
+                    bigger_name: str, bigger_devices: int) -> bool:
+    """Is the exact match a shell, and the containment match the same company spelled longer?
+
+    Round 209. Measured on the box 2026-12-05: `/company?q=abbott` lands on the row `ABBOTT` with **14**
+    devices, while `ABBOTT VASCULAR INC.` holds **1,876** - the reader asks about a company and gets an
+    empty registration. Across the whole store 12,344 names have an exact match and **28** of them are
+    this shape: the exact name is a prefix of a containment match at least twice its size (biomet 27 ->
+    42,132, steris 25 -> 12,015, merit medical 312 -> 12,775).
+
+    The two conditions are both load-bearing:
+
+    * **prefix** - the bigger name must *begin* with the exact one. Without this, `solutions` would
+      become `Aligned Medical Solutions` (6 -> 6,303), `medtech` would become `CG MedTech Co.,Ltd.`
+      (265 -> 19,857) and `tek corporation` would become `3M UNITEK CORPORATION` (1 -> 10,028). Those
+      are different companies that merely share a word.
+    * **twice the size** - a comparable pair is a judgement call the reader should make, not one this
+      function should make silently.
+    """
+    left = str(exact_name or "").strip().lower()
+    right = str(bigger_name or "").strip().lower()
+    if not left or left == right:
+        return False
+    starts_it = right.startswith(left + " ") or right.startswith(left + ",")
+    if not starts_it:
+        return False
+    return int(bigger_devices or 0) > 2 * int(exact_devices or 0)
+
+
 def _company_data(store: Any, query: str, *, snapshot: Mapping[str, Any]) -> dict[str, Any]:
     """Everything the company page shows, in one place, with each absence named."""
     from .papers_index import papers_for_tokens, tokens as tokenise
@@ -6909,6 +6938,27 @@ def _company_data(store: Any, query: str, *, snapshot: Mapping[str, Any]) -> dic
             "WHERE company_name = ? COLLATE NOCASE ORDER BY device_count DESC LIMIT 1",
             (query,)).fetchone()
         matched_by = "公司名精确匹配"
+        # Round 209, measured on the box 2026-12-05: an exact match can be a shell. `abbott` hits the
+        # row `ABBOTT` holding **14** devices, while `ABBOTT VASCULAR INC.` holds **1,876** - the
+        # reader asks about a company and lands on an empty registration. Exact-first is right when the
+        # two are comparable; it is wrong when the exact name is a *prefix* of a much larger legal
+        # name, because that is the same company spelled shorter.
+        #
+        # Measured across the whole store: 12,344 names have an exact match, and **28** of them are a
+        # prefix of a containment match at least twice their size - biomet 27 -> 42,132, steris 25 ->
+        # 12,015, merit medical 312 -> 12,775, abbott 14 -> 1,876. The rule leaves the generic words
+        # alone on purpose: `solutions`, `medtech` and `tek corporation` have containment matches
+        # (6,303 / 19,857 / 10,028) that do not *begin* with the exact name, so they keep the exact
+        # row - widening those would answer "Aligned Medical Solutions" for a search on "solutions".
+        if row is not None:
+            bigger = store.conn.execute(
+                "SELECT labeler_duns, company_name, device_count FROM udi_company "
+                "WHERE company_name LIKE ? ORDER BY device_count DESC LIMIT 1",
+                (f"%{query}%",)).fetchone()
+            if bigger is not None and bigger is not row:
+                if _prefix_extends(row[1], row[2], bigger[1], bigger[2]):
+                    row = bigger
+                    matched_by = "公司名前缀扩展匹配"
         if row is None:
             row = store.conn.execute(
                 "SELECT labeler_duns, company_name, device_count FROM udi_company "
@@ -6943,7 +6993,7 @@ def _company_data(store: Any, query: str, *, snapshot: Mapping[str, Any]) -> dic
             out["same_name_family"] = [{"name": name, "devices": count, "duns": row_duns}
                                        for row_duns, count in same if row_duns != duns]
             out["same_name_total"] = sum(count for _, count in same)
-    if matched_by == "公司名包含匹配":
+    if matched_by in ("公司名包含匹配", "公司名前缀扩展匹配"):
         try:
             others = [(str(row2[0]), int(row2[1] or 0)) for row2 in store.conn.execute(
                 "SELECT company_name, device_count FROM udi_company WHERE company_name LIKE ? COLLATE NOCASE"
