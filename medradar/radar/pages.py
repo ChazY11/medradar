@@ -6004,6 +6004,27 @@ def company_page(*, data: Mapping[str, Any], suggestions: Sequence[str] = (), al
     # Round 65: when the reader typed a Chinese name the alias table resolved, say which English record the numbers belong to - the same sentence
     # /search has used since round 192, so the two entry points do not explain the same translation differently.
     alias_note = _alias_note(alias_from, str(name)) if alias_from else ""
+    # Round 286. The entity page was a dead end: a reader arriving from a search lands on one legal
+    # entity - `MEDTRONIC, INC.` - and the question they actually have is about the group. `for_entity`
+    # has been in `groups.py` since round 269 and **nothing called it**, so my `/company` page rendered
+    # `MEDTRONIC, INC.` with zero mentions of 集团 and no way up. Measured 2026-12-05:
+    #
+    #     pages.py  for_entity : 0 occurrences
+    #     deployed line         : 1, inside a block its round 70 added for exactly this
+    #
+    # The link names the group and its size so the choice is informed rather than a bare arrow.
+    try:
+        from . import groups as _entity_groups
+
+        _entity_group = _entity_groups.for_entity(str(name))
+    except Exception as error:  # noqa: BLE001 - one link fewer, never a broken page
+        quiet.note("render@group-link", error)
+        _entity_group = None
+    if _entity_group is not None:
+        alias_note += (f'<p class="small muted">这只是 '
+                       f'<a href="/company?q={quote(_entity_group.key)}">'
+                       f'{esc(_entity_group.label)} 集团</a> 的一个法人——'
+                       f'集团页把名下各家法人、510(k)/PMA、失效与试验放在一起看。</p>')
     return layout(title=f"{name} · MedRadar", active="company",
                   meta=(f'<meta name="medradar-brands-shown" content="{len(data.get("brands") or [])}">'
                         f'<meta name="medradar-brands-total" content="{int(data.get("brands_total") or 0)}">'),
