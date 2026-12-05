@@ -18328,6 +18328,60 @@ def test_a_cached_store_value_never_excuses_a_page_that_lies(tmp_path, monkeypat
     assert before != after, "库的 mtime 变了，指纹必须跟着变，缓存必须重算"
 
 
+def test_the_warm_command_fills_exactly_what_the_check_reads(tmp_path, monkeypatch):
+    """Programme round 96. The fingerprint cache dies when the data changes, so the **first** check after a nightly was paying the full 10.2 s again.
+    The nightly now runs `basis_check --warm`, which computes the nine heavy store answers with the checker's own statements and writes them under the
+    current fingerprint.
+
+    Two things this test pins down, both learned the hard way in this round:
+
+    * `--warm` must actually **write** the cache - the first version computed the numbers and printed them, and the next check still scanned;
+    * the `/ops` pairs used to carry their own literal SQL that *looked* identical to the constants but did not match them, so a warm-up filled nine
+      entries while four pairs kept scanning: run 3 cost 9,233 ms instead of 2,719 ms. The pairs must index `HEAVY_STATEMENTS` directly.
+    """
+    import json
+    import os
+    import sqlite3
+
+    from tools import basis_check
+
+    db = tmp_path / "store.db"
+    conn = sqlite3.connect(db)
+    conn.executescript(
+        """
+        CREATE TABLE udi_device (device_key TEXT, product_codes TEXT, company_name TEXT);
+        CREATE TABLE udi_premarket (submission_number TEXT, labeler_duns TEXT);
+        CREATE TABLE trial (nct_id TEXT, query_key TEXT);
+        CREATE TABLE bulk_patent_assignee (patent_id TEXT, assignee_type TEXT);
+        INSERT INTO udi_device VALUES ('k1','["FPA"]','ACME');
+        INSERT INTO udi_device VALUES ('k2','["FPA"]','BETA');
+        INSERT INTO udi_premarket VALUES ('K1','1');
+        INSERT INTO trial VALUES ('NCT1','MEDTRONIC');
+        INSERT INTO bulk_patent_assignee VALUES ('P1','applicant');
+        """
+    )
+    conn.commit()
+    conn.close()
+
+    cache = tmp_path / "cache.json"
+    monkeypatch.setenv("MEDRADAR_BASIS_CACHE", str(cache))
+
+    assert basis_check.warm(str(db)) == 0
+    assert cache.is_file(), "--warm 必须写缓存"
+    written = json.loads(cache.read_text())
+    assert len(written["values"]) == len(basis_check.HEAVY_STATEMENTS)
+
+    # 每一项都能被 audit 里的调用命中：键就是语句 + 参数
+    for sql, params in basis_check.HEAVY_STATEMENTS:
+        assert f"{sql}|{params!r}" in written["values"], sql
+
+    # 指纹随库变化
+    before = written["fingerprint"]
+    os.utime(db, (0, 0))
+    assert basis_check.warm(str(db)) == 0
+    assert json.loads(cache.read_text())["fingerprint"] != before
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 
