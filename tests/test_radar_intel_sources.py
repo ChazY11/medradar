@@ -18069,6 +18069,31 @@ def test_the_comparison_answers_at_the_per_entity_level_and_refuses_where_it_can
     assert "每法人器械" in tool and "list(GROUPS).index(name)" in tool
 
 
+def test_a_patent_denominator_carries_the_date_it_was_recorded():
+    """Programme round 81, eighteenth of the three-company assignment. Google Patents has answered **503** for four rounds running, so the denominators we
+    have are old and the rest do not exist. "0.02%" without a date reads as today's value; it is not.
+
+    Measured on the group pages after the change:
+
+        Boston Scientific          125,037 | 10 | 2026-12-05
+        Boston Scientific Scimed    93,407 | 10 | 2026-12-05
+        Boston Scientific Neuro…         — |  0 | 尚未记下
+
+    The block also states that the source is refusing, rather than leaving the gap to look like "this company has few patents"."""
+    from pathlib import Path as _P
+
+    root = _P(__file__).resolve().parents[1]
+    groups = (root / "medradar" / "radar" / "groups.py").read_text(encoding="utf-8")
+    pages = (root / "medradar" / "radar" / "pages.py").read_text(encoding="utf-8")
+    issues = (root / "KNOWN_ISSUES.md").read_text(encoding="utf-8")
+
+    assert '"at": at' in groups
+    assert "自报数记于" in pages and "尚未记下" in pages
+    assert "连续返回 503" in pages
+    # The blocker is recorded with what it needs, not just that it exists.
+    assert "K-25" in issues and "EPO OPS key" in issues
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 
