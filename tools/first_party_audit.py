@@ -39,11 +39,13 @@ SHAPES = (
 
 #: Pages worth auditing by default: the ones that render rows of records.
 DEFAULT_URLS = (
+    "/",
     "/trials?q=medtronic",
     "/paper?q=medtronic",
     "/company?q=medtronic",
     "/company?q=abbott",
     "/device?query=infusion",
+    "/lineage",
     "/preprints",
     "/sources",
 )
@@ -53,6 +55,13 @@ DEFAULT_URLS = (
 EXCUSED = {
     ("/device", "510k"):
         "the page cites /device?query=K213506 as an example inside an explanation - prose, not a row",
+    # Round 227: the landing page and the lineage form each name one K number in a sentence telling the
+    # reader what they can search by. A citation is not a row, and linking it would add a link to a
+    # sentence rather than a route to a record. The table of deepest chains below the form IS linked.
+    ("/", "510k"):
+        "the landing page names K213506 in the sentence explaining what can be searched - prose",
+    ("/lineage", "510k"):
+        "the lineage form names K213440 in the sentence explaining what the form takes - prose",
 }
 
 

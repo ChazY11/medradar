@@ -898,7 +898,11 @@ def lineage_page(q: str = "") -> str:
         deepest.append((depth_of(child), child))
     deepest.sort(reverse=True)
     top = [(d, c) for d, c in deepest if d >= 2][:15]
-    lines = "".join(f'<tr><td><code>{esc(c)}</code></td><td class="num">{d}</td></tr>' for d, c in top)
+    # Round 227: the audit found 16 bare K numbers on this page - the longest-chain table listed them as
+    # `<code>K133630</code>`, so a reader could see which submissions have the deepest pedigrees and could
+    # not open one. The form's own example (`K213440` in the sentence above) is prose and stays text.
+    lines = "".join(f'<tr><td>{_first_party_link("clearance", c)}</td>'
+                    f'<td class="num">{d}</td></tr>' for d, c in top)
     table = ('<div class="card"><h4>链路最长的 15 份（在已检查的前 6000 份里）</h4>'
              '<table><thead><tr><th>批文</th><th>链深</th></tr></thead>'
              f'<tbody>{lines}</tbody></table>'
