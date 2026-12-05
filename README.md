@@ -341,6 +341,11 @@ If you cite this repository, cite it as research infrastructure and cite a speci
 
 MIT — see [LICENSE](LICENSE). Source data belongs to its publishers: openFDA is public domain;
 ClinicalTrials.gov and SEC EDGAR have their own terms. Nothing here is investment advice. This is a
-research and education project.
+research and education project. The full data notice, and the per-source licence policy, are in
+[`docs/DATA_NOTICE.md`](docs/DATA_NOTICE.md).
+
+Where to talk: [Discussions](https://github.com/ChazY11/medradar/discussions) for questions,
+source proposals and results; [`docs/COMMUNITY.md`](docs/COMMUNITY.md) for the routing map and the
+open work.
 
 <p align="center"><sub>Data snapshot 2026-10-31 · package v0.5.0 · MIT · <a href="README.zh-CN.md">中文版</a> · <a href="README.tr.md">Türkçe</a> · <a href="docs/INDEX.md">documentation index</a></sub></p>
