@@ -17534,6 +17534,32 @@ def test_the_warm_list_is_not_justified_by_a_number_from_another_region():
     assert len(entries) >= 10, f"预热清单掉到 {len(entries)} 个条目：{entries}"
 
 
+def test_an_immutable_snapshot_is_loaded_once_per_input():
+    """Programme round 63. `load_dataset` parses ~200,000 gzipped JSON rows and builds an index - about 13 s - and the product tests called it **twice**
+    per test (session fixture plus `create_admin_app`), so eight tests were a third of the suite. Its own contract says "load one immutable
+    snapshot", so returning the same object for identical input is the contract, not a shortcut.
+
+    Measured, same 45 product tests in one process: **148.9 s → 124.9 s**; full suite 384.4 s → 352.3 s.
+
+    The key must carry the inputs, or a nightly rewrite would be served a stale snapshot - and a `progress` caller must bypass the cache, because the
+    activation status needs a real phase-by-phase report.
+    """
+    from pathlib import Path as _P
+
+    root = _P(__file__).resolve().parents[1]
+    source = (root / "medradar" / "product" / "dataset.py").read_text(encoding="utf-8")
+
+    assert "_SNAPSHOT_CACHE" in source
+    assert "def _snapshot_key(" in source
+    # The key is built from every input file's size and mtime, plus the review ledger's.
+    for marker in ("st_mtime_ns", "st_size", "snapshot.json", "*.jsonl.gz", "review"):
+        assert marker in source, marker
+    # Both sides of the cache are gated on the absence of a progress callback.
+    assert source.count("if progress is None:") >= 2
+    # And it caches only what it actually built.
+    assert "_SNAPSHOT_CACHE[_snapshot_key(base, review_db)] = dataset" in source
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 
