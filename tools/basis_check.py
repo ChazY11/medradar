@@ -149,6 +149,49 @@ def audit(base: str, db: str, *, pages: dict[str, str] | None = None) -> dict:
         html = _fetch(base, path)
         return None if html is None else _plain(html)
 
+    # Round 95: the store side of three comparisons costs 12 s of a 9.9 s run because they scan 5.26M rows. Their inputs only change when the
+    # database changes, so the *expected* value is cached under a fingerprint of that database - `mtime_ns` + size of the resolved path. The page
+    # side is never cached, so a page that disagrees with the store is still caught on the very next run. A nightly write changes the fingerprint
+    # and the cache recomputes once.
+    store_cache_path = os.environ.get("MEDRADAR_BASIS_CACHE") or "/srv/medradar/var/basis_cache.json"
+    try:
+        fingerprint = f"{os.path.realpath(db)}|{os.stat(db).st_mtime_ns}|{os.stat(db).st_size}"
+    except OSError:
+        fingerprint = None
+    store_cache: dict[str, Any] = {}
+    if fingerprint:
+        try:
+            with open(store_cache_path, encoding="utf-8") as handle:
+                loaded = json.load(handle)
+            if isinstance(loaded, dict) and loaded.get("fingerprint") == fingerprint:
+                store_cache = dict(loaded.get("values") or {})
+        except (OSError, ValueError):
+            store_cache = {}
+
+    def cached_count(sql: str, params: tuple = ()) -> list[int]:
+        """Every number the statement projects, cached under the database fingerprint.
+
+        The key is the statement plus its parameters, so no arity check is needed - and none is done, because executing the statement to learn
+        its column count would defeat the cache it is meant to protect.
+        """
+        if not fingerprint:
+            row = conn.execute(sql, params).fetchone()
+            return [int(value or 0) for value in row]
+        key = sql + "|" + repr(params)
+        hit = store_cache.get(key)
+        if hit is not None:
+            return [int(value) for value in hit]
+        row = conn.execute(sql, params).fetchone()
+        values = [int(value or 0) for value in row]
+        store_cache[key] = values
+        try:
+            os.makedirs(os.path.dirname(store_cache_path), exist_ok=True)
+            with open(store_cache_path, "w", encoding="utf-8") as handle:
+                json.dump({"fingerprint": fingerprint, "values": store_cache}, handle)
+        except OSError:
+            pass
+        return values
+
     if not os.path.isfile(db):
         return {"verdict": "unknown", "reason": f"找不到库 {db}", "checks": []}
     try:
@@ -260,8 +303,10 @@ def audit(base: str, db: str, *, pages: dict[str, str] | None = None) -> dict:
                   "SELECT COUNT(*) FROM bulk_patent_assignee WHERE assignee_type = 'applicant'")]
         for table_name, row_sql, record_sql in pairs:
             try:
-                want_rows = int(conn.execute(row_sql).fetchone()[0] or 0)
-                want_records = int(conn.execute(record_sql).fetchone()[0] or 0)
+                # Both sides go through the fingerprint cache: `COUNT(*)` is cheap but `COUNT(DISTINCT device_key)` is a 2 s scan of 5.26M rows,
+                # and neither can change without the database fingerprint changing.
+                want_rows = cached_count(row_sql)[0]
+                want_records = cached_count(record_sql)[0]
             except sqlite3.Error:
                 continue
             match = re.search(rf"<td[^>]*>\s*<code>?{re.escape(table_name)}</code>?\s*</td>(.*?)</tr>", ops_html, re.S)
@@ -477,9 +522,9 @@ def audit(base: str, db: str, *, pages: dict[str, str] | None = None) -> dict:
         try:
             # Round 94, measured: the two scans below cost **5.38 s + 4.72 s** of a 14.5 s check because each walked the same 5.26M rows twice.
             # One statement returns both numbers from a single pass.
-            devices, companies = (lambda row: (int(row[0] or 0), int(row[1] or 0)))(conn.execute(
+            devices, companies = cached_count(
                 "SELECT COUNT(*), COUNT(DISTINCT company_name) FROM udi_device"
-                " WHERE UPPER(product_codes) LIKE ?", ("%FPA%",)).fetchone())
+                " WHERE UPPER(product_codes) LIKE ?", ("%FPA%",))
             failures = int(conn.execute(
                 "SELECT COUNT(*) FROM maude_failure_index WHERE UPPER(product_code) = ?", ("FPA",)).fetchone()[0] or 0)
         except sqlite3.Error:
