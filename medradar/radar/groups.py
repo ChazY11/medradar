@@ -72,14 +72,71 @@ def by_key(text: str) -> Group | None:
 
 
 def _entities(store, group: Group) -> list[dict[str, Any]]:
-    """Every legal entity whose registered name matches, with its device count."""
+    """Every legal entity whose registered name matches, with its device count, DUNS and clearance count.
+
+    Round 68, measured: the same query against `udi_device` (5.2M rows) took **57 s** for the three groups; against `udi_company` (12,537 rows, one per
+    labeler) it takes **0.10 s** with the same numbers. A page that needs 57 s of LIKE scanning is a page that cannot exist (M1: no full builds on the
+    request path), and the aggregate table was there the whole time.
+    """
     condition = " OR ".join("UPPER(company_name) LIKE ?" for _ in group.entity_patterns)
     rows = store.conn.execute(
-        f"SELECT company_name, COUNT(*) AS devices FROM udi_device WHERE {condition} GROUP BY 1",
+        f"SELECT labeler_duns, company_name, device_count FROM udi_company WHERE {condition}",
         group.entity_patterns).fetchall()
-    out = [{"name": str(name), "devices": int(devices or 0)} for name, devices in rows]
+    out = [{"name": str(name), "devices": int(devices or 0), "duns": (str(duns) if duns else "")}
+           for duns, name, devices in rows]
     out.sort(key=lambda item: -item["devices"])
+
+    # Clearances and failures per entity, from the two tables that hold them by key rather than by a device JOIN.
+    duns = [item["duns"] for item in out if item["duns"]]
+    clearances: dict[str, int] = {}
+    if duns:
+        marks = ",".join("?" for _ in duns)
+        try:
+            for duns_key, count in store.conn.execute(
+                    f"SELECT labeler_duns, COUNT(DISTINCT submission_number) FROM udi_premarket"
+                    f" WHERE labeler_duns IN ({marks}) GROUP BY 1", duns):
+                clearances[str(duns_key)] = int(count or 0)
+        except Exception:  # noqa: BLE001 - an absent table is a stated gap, not a crash
+            clearances = {}
+    for item in out:
+        item["clearances"] = clearances.get(item["duns"], 0)
     return out
+
+
+def clearance_coverage(store) -> dict[str, int]:
+    """How much of the register the clearance table actually covers.
+
+    Measured 2026-12-05: `udi_premarket` holds **20,112 rows / 5,634 submission numbers covering 1,704 of 12,537 labelers**. Printing a group's count
+    without this would let "0" read as "no clearances", when it means "not in the slice we harvested" - so the page prints this beside the number.
+    """
+    try:
+        rows = int(store.conn.execute("SELECT COUNT(*) FROM udi_premarket").fetchone()[0] or 0)
+        submissions = int(store.conn.execute(
+            "SELECT COUNT(DISTINCT submission_number) FROM udi_premarket").fetchone()[0] or 0)
+        covered = int(store.conn.execute(
+            "SELECT COUNT(DISTINCT labeler_duns) FROM udi_premarket").fetchone()[0] or 0)
+        labelers = int(store.conn.execute("SELECT COUNT(*) FROM udi_company").fetchone()[0] or 0)
+    except Exception:  # noqa: BLE001
+        return {"rows": 0, "submissions": 0, "covered": 0, "labelers": 0, "available": False}
+    return {"rows": rows, "submissions": submissions, "covered": covered, "labelers": labelers, "available": True}
+
+
+def _failures(store, entities: list[dict[str, Any]]) -> dict[str, Any]:
+    """Failure-event counts from the materialised per-company table, matched by the entity name it was computed for."""
+    names = [item["name"] for item in entities]
+    total = 0
+    per: dict[str, int] = {}
+    if not names:
+        return {"total": 0, "per": per, "available": False}
+    marks = ",".join("?" for _ in names)
+    try:
+        for key, events in store.conn.execute(
+                f"SELECT company_key, events FROM maude_code_scope WHERE company_key IN ({marks})", names):
+            per[str(key)] = int(events or 0)
+            total += int(events or 0)
+    except Exception:  # noqa: BLE001
+        return {"total": 0, "per": per, "available": False}
+    return {"total": total, "per": per, "available": bool(per)}
 
 
 def _queries(store, group: Group) -> list[dict[str, Any]]:
@@ -110,6 +167,8 @@ def summary(store, group: Group) -> dict[str, Any]:
     """The numbers the group page prints, each with the base it is counted on."""
     entities = _entities(store, group)
     queries = _queries(store, group)
+    failures = _failures(store, entities)
+    clearances = sum(item["clearances"] for item in entities)
     devices = sum(item["devices"] for item in entities)
     studies = sum(item["studies"] for item in queries)
     reported = sum(item["reported"] for item in queries)
@@ -122,5 +181,8 @@ def summary(store, group: Group) -> dict[str, Any]:
         "studies": studies,
         "reported": reported,
         "complete_keys": sum(1 for item in queries if item["complete"]),
+        "clearances": clearances,
+        "clearance_coverage": clearance_coverage(store),
+        "failures": failures,
         "available": bool(entities or queries),
     }

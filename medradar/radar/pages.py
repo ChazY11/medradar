@@ -3765,6 +3765,34 @@ def _night_status_line(night: Mapping[str, Any]) -> str:
             '要等下一夜跑完才会更新。</p>')
 
 
+def _group_clearance_block(data: Mapping[str, Any]) -> str:
+    """Clearances and failures for a group, with the coverage of the table that holds the clearances.
+
+    Round 68. `udi_premarket` is a **partial** harvest - 20,112 rows / 5,634 submission numbers / 1,704 of 12,537 labelers. Boston Scientific has
+    12,862 devices and **0** rows in it, which is a fact about the harvest and not about the company: printed bare, "0" reads as "no clearances".
+    """
+    coverage = data.get("clearance_coverage") or {}
+    clearances = int(data.get("clearances") or 0)
+    failures = data.get("failures") or {}
+    events = int(failures.get("total") or 0)
+    if not coverage.get("available"):
+        return ('<section class="card"><h2>批文与失效</h2>'
+                '<p class="muted">说不了：这台机器上没有批文表或失效表。</p></section>')
+
+    if clearances:
+        clearance_line = (f'批文 <b>{n(clearances)}</b> 个批文号（法人合计）')
+    else:
+        clearance_line = ('批文 <b>0</b> 个批文号——<b>是没采到，不是没有</b>：这张表只覆盖 '
+                          f'{n(coverage.get("covered") or 0)}/{n(coverage.get("labelers") or 0)} 家法人')
+    failure_line = (f'失效记录 <b>{n(events)}</b> 条（按物化表里这家法人算过的产品码合计）'
+                    if events else '失效记录：这张表里没有这几家法人算过的产品码')
+    return ('<section class="card"><h2>批文与失效</h2>'
+            f'<p>{clearance_line}；{failure_line}。</p>'
+            f'<p class="small muted">批文子集：全库 {n(coverage.get("rows") or 0)} 行 / '
+            f'{n(coverage.get("submissions") or 0)} 个批文号，覆盖 {n(coverage.get("covered") or 0)} 家法人'
+            f'（注册表共 {n(coverage.get("labelers") or 0)} 家）。不在这张子集里的公司会被读成 0——所以这一行必须跟着数字走。</p>'
+            '</section>')
+
 def group_page(*, data: Mapping[str, Any]) -> str:
     """One group: its legal entities, and its trial coverage by search name - two different bases, labelled as such."""
     group = data.get("group")
@@ -3799,6 +3827,7 @@ def group_page(*, data: Mapping[str, Any]) -> str:
               f'<h1>{esc(label)}</h1>'
               f'<p class="lede">{verdict}</p>'
               + (f'<p class="small muted">{esc(note)}</p>' if note else "")
+              + _group_clearance_block(data)
               + '<section class="card"><h2>法人（按器械数）</h2>'
               '<p class="small muted">FDA 按法人登记：每家各自报批、各自持有 DUNS。这里是<b>名称族</b>聚合，'
               '不是法定集团——相加出来的总数只在这张表的语境里成立。</p>'
