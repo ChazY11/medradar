@@ -1,3 +1,16 @@
+## A page-cached file tests the RAM, not the network (round 93)
+
+Measuring whether the second box could hold offsite backups, a 20 MB `dd` file transferred between the two servers in **3.8 s (4888 KB/s)**. I reported that
+as the link speed and started a 2.89 GB transfer on the strength of it. The real rate, measured over a 30 s window during an actual transfer of a file
+written long before, was **17 KB/s** - 288x slower. The 20 MB test file was still in page cache: `dd` had just written it, and 2 GB of RAM holds 20 MB
+easily, so the transfer never touched the disk.
+
+**Prevention**: measure a rate on data that is (a) much larger than the page cache or (b) written long enough ago to be evicted, and confirm with a
+second window while the real job runs. And when two directions are possible, measure both: push `tc -> tc2` was 14 KB/s while pull `tc2 -> tc` (also
+cache-warm) looked 300x faster - the direction matters, but not by the factor the cache made it look.
+
+**Corollary for backups**: gzip is the only thing that makes a 15 KB/s link usable. `radar.db` 670 MB compressed to **150 MB (4.5x) in 11 s**, turning
+a 13 h transfer into ~2.8 h.
 
 ## A single print of a 25,580-key dict cost more than the round itself (round 88)
 
