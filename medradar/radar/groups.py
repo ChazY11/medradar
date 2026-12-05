@@ -483,6 +483,46 @@ def _patents(store, group: Group) -> dict[str, Any]:
     return {"held": len(held), "queries": rows, "latest": latest, "sample": sample}
 
 
+def _pma(store, group: Group) -> dict[str, Any]:
+    """High-risk approvals, counted over **distinct `pma_number`** and matched on `applicant`.
+
+    Round 274, and the reason it exists is a label that was doing two jobs. The group page printed
+    「批文 268 个批文号」 from `udi_premarket`, and measured on the production store every one of those 268
+    starts with **K** - not one is a PMA. 「批文」 reads as both halves, so the page was reporting the
+    510(k) half and calling it the whole.
+
+    The other half, from `pma_approval` (57,478 rows / 813 applicants), matched through the same
+    `entity_patterns` the register uses - a fourth vocabulary, and the patterns already fit it:
+
+        %MEDTRONIC%           99 distinct PMA numbers      (%COVIDIEN% adds 3)
+        %BOSTON SCIENTIFIC%   83
+        %DEPUY%               12    %ETHICON%   21
+
+    **Rows are not records here either**: Medtronic has 12,971 `pma_approval` rows and 99 distinct numbers,
+    because an approval is amended under one number many times (measured elsewhere: `pma_number:"P790017"`
+    returns 87 results). 99 is the comparable figure to 268; 12,971 is not.
+    """
+    patterns = tuple(pattern.upper() for pattern in group.entity_patterns)
+    if not patterns:
+        return {"numbers": 0, "latest": [], "available": True}
+    condition = " OR ".join("UPPER(applicant) LIKE ?" for _ in patterns)
+    try:
+        numbers = int(store.conn.execute(
+            f"SELECT COUNT(DISTINCT pma_number) FROM pma_approval WHERE {condition}",
+            patterns).fetchone()[0] or 0)
+    except Exception:  # noqa: BLE001 - an absent table is a stated gap
+        return {"numbers": 0, "latest": [], "available": False}
+    latest: list[dict[str, Any]] = []
+    try:
+        for pma_number, decided in store.conn.execute(
+                f"SELECT pma_number, MAX(decision_date) AS d FROM pma_approval WHERE {condition}"
+                f" GROUP BY pma_number ORDER BY d DESC LIMIT 3", patterns):
+            latest.append({"pma_number": str(pma_number or ""), "date": str(decided or "")[:10]})
+    except Exception:  # noqa: BLE001 - one list fewer, never a broken page
+        latest = []
+    return {"numbers": numbers, "latest": latest, "available": True}
+
+
 def _timeline(store, group: Group, *, years: int = 8) -> list[dict[str, Any]]:
     """Studies started per year, keyed the same way as the trial counts.
 
@@ -572,6 +612,7 @@ def summary(store, group: Group) -> dict[str, Any]:
         "clearance_coverage": clearance_coverage(store),
         "failures": _failures(store, entities),
         "patents": _patents(store, group),
+        "pma": _pma(store, group),
         "reported": sum(item["reported"] for item in queries),
         "complete_keys": sum(1 for item in queries if item["complete"]),
         "available": bool(entities or queries),

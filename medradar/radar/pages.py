@@ -4219,10 +4219,24 @@ def group_page(*, data: Mapping[str, Any]) -> str:
                           f'{n(int(_coverage.get("submissions") or 0))} 个批文号）——'
                           f'所以这里的 0 读作「不在我们抓到的这一片里」，不是「没有批文」。')
     _failures_total = int((data.get("failures") or {}).get("total") or 0)
+    # Round 274. 「批文 268 个」 was one number doing two jobs: all 268 are **K** numbers from
+    # `udi_premarket`, and 「批文」 reads as 510(k) plus PMA. Measured 2026-12-05, Medtronic's PMA half is
+    # **99 distinct numbers** (12,971 rows, because an approval is amended under one number). The two are
+    # named separately now, each with its own sample, because a reader comparing 268 with a competitor's
+    # 99 needs to know which is which.
+    _pma = data.get("pma") or {}
+    _pma_sample = "".join(
+        f'{_first_party_link("pma", item.get("pma_number") or "")}'
+        f'<span class="small muted"> {esc(str(item.get("date") or ""))}</span><br>'
+        for item in (_pma.get("latest") or []))
     counts_html = (
         '<section class="card"><h2>批文与失效</h2>'
-        f'<p>批文 <b>{n(int(data.get("clearances") or 0))}</b> 个批文号（法人去重合计）；'
-        f'失效记录 <b>{n(_failures_total)}</b> 条（按物化表里这些法人的记录合计）。</p>'
+        f'<p><b>510(k)</b> 批文 <b>{n(int(data.get("clearances") or 0))}</b> 个批文号（法人去重合计）；'
+        + (f'<b>PMA</b> 高风险批准 <b>{n(int(_pma.get("numbers") or 0))}</b> 个批文号'
+           f'（按申请人名称匹配）；' if _pma.get("available") else
+           '高风险批准表读不到，<b>PMA 这一半是空的</b>——那是我们的进度，不是它没有；')
+        + f'失效记录 <b>{n(_failures_total)}</b> 条（按物化表里这些法人的记录合计）。</p>'
+        + (f'<p class="small muted">PMA 样本（可点开）：{_pma_sample}</p>' if _pma_sample else "")
         + (f'<p class="small muted">{_coverage_note}</p>' if _coverage_note else "")
         + '</section>')
 
