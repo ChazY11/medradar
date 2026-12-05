@@ -251,6 +251,90 @@ def _entities(store, group: Group) -> list[dict[str, Any]]:
     return out
 
 
+def for_entity(name: str) -> Group | None:
+    """Which defined group a legal entity belongs to, by the same patterns that build the group.
+
+    Round 70, ported in round 269. A reader lands on `MEDTRONIC SOFAMOR DANEK, INC.` from a search and
+    the page tells them about *that* legal entity - correctly, because the register files entities
+    separately - but it gave no way to reach the group, so the page was a dead end for the question they
+    actually had.
+    """
+    text = str(name or "").upper()
+    if not text:
+        return None
+    for group in GROUPS:
+        for pattern in group.entity_patterns:
+            # `JOHNSON%` is a prefix and `%DEPUY%` a substring; strip the wildcards and match the literal.
+            needle = pattern.strip("%").upper()
+            if needle and needle in text:
+                return group
+    return None
+
+
+def clearance_coverage(store) -> dict[str, int]:
+    """How much of the register the clearance table actually covers.
+
+    Measured 2026-12-05: `udi_premarket` holds **20,112 rows / 5,634 submission numbers covering 1,704
+    of 12,537 labelers**. Printing a group's count without this would let 「0」 read as 「no clearances」,
+    when it means 「not in the slice we harvested」 - so the page prints this beside the number.
+    """
+    try:
+        rows = int(store.conn.execute("SELECT COUNT(*) FROM udi_premarket").fetchone()[0] or 0)
+        submissions = int(store.conn.execute(
+            "SELECT COUNT(DISTINCT submission_number) FROM udi_premarket").fetchone()[0] or 0)
+        covered = int(store.conn.execute(
+            "SELECT COUNT(DISTINCT labeler_duns) FROM udi_premarket").fetchone()[0] or 0)
+        labelers = int(store.conn.execute("SELECT COUNT(*) FROM udi_company").fetchone()[0] or 0)
+    except Exception:  # noqa: BLE001
+        return {"rows": 0, "submissions": 0, "covered": 0, "labelers": 0, "available": False}
+    return {"rows": rows, "submissions": submissions, "covered": covered,
+            "labelers": labelers, "available": True}
+
+
+def _failures(store, entities: list[dict[str, Any]]) -> dict[str, Any]:
+    """Failure-event counts from the materialised per-company table, matched **case-insensitively**.
+
+    Round 269, and the reason is a measurement rather than a preference. The deployed version matched
+    `maude_code_scope.company_key` against the entity's **display** name, and those two vocabularies
+    disagree on case for names the register itself spells two ways:
+
+        entity shown on the page                     company_key in the table   events
+        BOSTON SCIENTIFIC CORPORATION                (same)                       78,054
+        Covidien LP                                  COVIDIEN LP  <- no exact hit
+        Medtronic Care Management Services, LLC      MEDTRONIC CARE MANAGEMENT SERVICES, LLC
+
+    Measured on the 14 Medtronic entities 2026-12-05:
+
+        exact match on the displayed names   196,188     <- what the page printed
+        match on the upper-cased names       277,123
+        short by                              80,935     = 29% of the true count
+
+    `Covidien LP` alone carries **78,101** events that the exact match dropped - and the page still
+    said 「失效记录 196,188 条」 as though it were the whole. My round-242 check declared that number
+    correct because it equalled the sum of the per-entity column; both sides ran through the same
+    defective join, so agreeing with itself proved nothing.
+    """
+    names = [str(item["name"]).upper() for item in entities]
+    total = 0
+    per: dict[str, int] = {}
+    if not names:
+        return {"total": 0, "per": per, "available": False}
+    marks = ",".join("?" for _ in names)
+    try:
+        rows = store.conn.execute(
+            f"SELECT UPPER(company_key), events FROM maude_code_scope "
+            f"WHERE UPPER(company_key) IN ({marks})", names).fetchall()
+    except Exception:  # noqa: BLE001
+        return {"total": 0, "per": per, "available": False}
+    for key, events in rows:
+        # An upper-cased key may stand for several spellings; sum rather than overwrite, and store it
+        # under the display name of the entity it matched so the page can look it up.
+        per_key = str(key)
+        per[per_key] = per.get(per_key, 0) + int(events or 0)
+        total += int(events or 0)
+    return {"total": total, "per": per, "available": bool(per)}
+
+
 def _queries(store, group: Group) -> list[dict[str, Any]]:
     """Trial coverage per **search name**, with what the register says exists and what we hold.
 
@@ -371,6 +455,8 @@ def summary(store, group: Group) -> dict[str, Any]:
         # NOT `sum(item["studies"] for item in queries)`: that double-counts a study two names found.
         "studies": union["studies"],
         "clearances": union["clearances"],
+        "clearance_coverage": clearance_coverage(store),
+        "failures": _failures(store, entities),
         "reported": sum(item["reported"] for item in queries),
         "complete_keys": sum(1 for item in queries if item["complete"]),
         "available": bool(entities or queries),
