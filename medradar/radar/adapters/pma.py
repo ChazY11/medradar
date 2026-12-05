@@ -40,6 +40,7 @@ from ..adapter import CollectContext
 from ..http import OPENFDA_MAX_LIMIT_WITHOUT_KEY, with_openfda_key
 from ..records import MappingResult, Page, RawRecord, Scope, normalize_moment
 from ..watermark import utc_today
+from ._text import clean_text
 
 PAGE_SIZE = OPENFDA_MAX_LIMIT_WITHOUT_KEY
 #: openFDA's skip ceiling is 25,000 (measured: 25000 -> 200, 25001 -> 400). A year shard never
@@ -121,14 +122,14 @@ class PmaAdapter:
         return RuleMapper(self.taxonomy).map(record)
 
     def _record(self, raw: Mapping[str, Any]) -> RawRecord | None:
-        pma_number = str(raw.get("pma_number") or "").strip()
+        pma_number = clean_text(raw.get("pma_number")) or ""
         if not pma_number:
             return None
-        supplement = str(raw.get("supplement_number") or "").strip()
+        supplement = clean_text(raw.get("supplement_number")) or ""
         # `official_url` reads the number from before the colon and the supplement from the raw
         # row, so the identifier has to carry both for the link to land on the exact filing.
         official = "%s:%s" % (pma_number, supplement) if supplement else pma_number
-        title = str(raw.get("trade_name") or "").strip() or "(unnamed device)"
+        title = clean_text(raw.get("trade_name")) or "(unnamed device)"
         decision = normalize_moment(raw.get("decision_date"))
         spec = SOURCES["openfda_pma"]
         return RawRecord(
@@ -142,18 +143,21 @@ class PmaAdapter:
             event_at_precision=decision[1],
             published_at=None,
             source_updated_at_precision="unknown",
+            # payload keeps the raw field values: it is the record of what the source said, and
+            # rewriting evidence is not the adapter's job. The cleaned forms go into the fields
+            # that readers and the graph actually use.
             payload={field: raw.get(field) for field in _FIELDS},
             text=" ".join(filter(None, [
                 title,
-                str(raw.get("generic_name") or ""),
-                str(raw.get("applicant") or ""),
-                str(raw.get("advisory_committee_description") or ""),
+                clean_text(raw.get("generic_name")),
+                clean_text(raw.get("applicant")),
+                clean_text(raw.get("advisory_committee_description")),
             ])),
             extra={
-                "organization_hint": str(raw.get("applicant") or "").strip() or None,
+                "organization_hint": clean_text(raw.get("applicant")),
                 "organization_role": "regulatory_applicant",
-                "product_codes": ([str(raw.get("product_code") or "").strip()]
-                                  if raw.get("product_code") else []),
+                "product_codes": ([clean_text(raw.get("product_code"))]
+                                  if clean_text(raw.get("product_code")) else []),
                 "product_hint": title,
                 "product_identifier": pma_number,
                 "official_identifier": official,
@@ -161,10 +165,10 @@ class PmaAdapter:
                 "fda": {
                     "pma_number": pma_number,
                     "supplement_number": supplement or None,
-                    "decision_code": raw.get("decision_code"),
-                    "supplement_type": raw.get("supplement_type"),
-                    "supplement_reason": raw.get("supplement_reason"),
-                    "advisory_committee": raw.get("advisory_committee_description"),
+                    "decision_code": clean_text(raw.get("decision_code")),
+                    "supplement_type": clean_text(raw.get("supplement_type")),
+                    "supplement_reason": clean_text(raw.get("supplement_reason")),
+                    "advisory_committee": clean_text(raw.get("advisory_committee_description")),
                     "device_class": _first(raw.get("openfda"), "device_class"),
                     "regulation_number": _first(raw.get("openfda"), "regulation_number"),
                 },
