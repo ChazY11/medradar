@@ -227,7 +227,7 @@ def audit(base: str, db: str, *, pages: dict[str, str] | None = None) -> dict:
         return values
 
     if not os.path.isfile(db):
-        return {"verdict": "unknown", "reason": f"找不到库 {db}", "checks": []}
+        return {"verdict": "unknown", "reason": f"找不到库 {db}", "checks": [], "skipped": []}
     try:
         conn = sqlite3.connect(f"file:{db}?mode=ro", uri=True)
     except sqlite3.Error as error:
@@ -236,6 +236,10 @@ def audit(base: str, db: str, *, pages: dict[str, str] | None = None) -> dict:
     from urllib.parse import quote as _quote
 
     checks: list[dict] = []
+    # Round 99 (audit 90): fifteen `continue`s in this file can drop a comparison without a word. Round 94 fixed the *loud* one (an unreadable page
+    # makes the whole audit `unknown`) and added the group count to the summary, but a missing *source* - a table, a snapshot file, the radar ledger -
+    # still shrank the run silently: 99 items would print 「99 项一致」 as 96 did. Every source-missing skip now records itself.
+    skipped: list[dict] = []
     with conn:
         for name, patterns in GROUPS.items():
             from urllib.parse import quote
@@ -314,6 +318,7 @@ def audit(base: str, db: str, *, pages: dict[str, str] | None = None) -> dict:
                     "SELECT COUNT(*) FROM observation_change WHERE change_state = 'UPDATED'").fetchone()[0] or 0)
             ledger.close()
         except sqlite3.Error:
+            skipped.append({"group": "/radar", "why": "台账读不出（radar.db 缺失或缺表）"})
             sources = observations = updated = updates = None
         if observations:
             for label, regex, want in (("源数", r"([\d,]+)\s*个源累计", sources),
@@ -343,6 +348,7 @@ def audit(base: str, db: str, *, pages: dict[str, str] | None = None) -> dict:
                 want_rows = cached_count(*row_statement)[0]
                 want_records = cached_count(*record_statement)[0]
             except sqlite3.Error:
+                skipped.append({"group": "/ops", "why": f"{table_name} 的行数/记录数读不出"})
                 continue
             match = re.search(rf"<td[^>]*>\s*<code>?{re.escape(table_name)}</code>?\s*</td>(.*?)</tr>", ops_html, re.S)
             if match is None:
@@ -368,6 +374,7 @@ def audit(base: str, db: str, *, pages: dict[str, str] | None = None) -> dict:
                                   ("图谱节点", r"([\d,]+)\s*个图谱节点", "nodes"),
                                   ("关联", r"([\d,]+)\s*条关联", "edges")):
             if key not in counts:
+                skipped.append({"group": "/map", "why": "map_page.json 里没有 counts"})
                 continue
             match = re.search(regex, map_text)
             got = _num(match.group(1)) if match else None
@@ -413,6 +420,7 @@ def audit(base: str, db: str, *, pages: dict[str, str] | None = None) -> dict:
                                   ("边", r"共 ([\d,]+) 条边", "edges"),
                                   ("可解析边", r"([\d,]+) 条（[\d.]+%）", "edges_resolving_in_corpus")):
             if key not in stats:
+                skipped.append({"group": "/lineage", "why": "k510_lineage.json 里没有 stats"})
                 continue
             match = re.search(regex, lineage_text)
             got = _num(match.group(1)) if match else None
@@ -455,6 +463,7 @@ def audit(base: str, db: str, *, pages: dict[str, str] | None = None) -> dict:
                 f"SELECT COUNT(*) FROM maude_failure_index WHERE {column} = ? AND product_code IN ({marks})",
                 (key, *codes)).fetchone()[0] or 0)
         except sqlite3.Error:
+            skipped.append({"group": f"/device · {di}", "why": "maude_failure_index 读不出"})
             continue
         match = re.search(r"([\d,]+)\s*失效记录", text)
         got = _num(match.group(1)) if match else None
@@ -479,6 +488,7 @@ def audit(base: str, db: str, *, pages: dict[str, str] | None = None) -> dict:
                 "SELECT COUNT(DISTINCT submission_number) FROM udi_premarket WHERE device_key = ?",
                 ("di:" + di,)).fetchone()[0] or 0)
         except sqlite3.Error:
+            skipped.append({"group": f"/device · {di}", "why": "udi_premarket 读不出"})
             continue
         match = re.search(r"<b>([\d,]+)</b>\s*<span>批文</span>", device_html)
         got = _num(match.group(1)) if match else None
@@ -515,7 +525,7 @@ def audit(base: str, db: str, *, pages: dict[str, str] | None = None) -> dict:
                                **({} if match else {"why": "页面上没解析到规格卡"})})
             spec_conn.close()
         except sqlite3.Error:
-            pass
+            skipped.append({"group": "/device · 规格条目", "why": "spec_counts 表缺失或读不出"})
 
     # The disclosure the page makes about its own coverage: 「这些关系只连到 17,613 台器械（占 5,258,159 台的 0.33%）」.
     # Round 97: this is a promise about how thin the link is, so it is worth checking as much as any result.
@@ -574,6 +584,7 @@ def audit(base: str, db: str, *, pages: dict[str, str] | None = None) -> dict:
                 # Plain text has no cell separators once the markup is stripped, so the row is read as "label, then three numbers in GROUPS order".
                 match = re.search(rf"{label}\s+([\d,]+)\s+([\d,]+)\s+([\d,]+)", compare_text)
                 if match is None:
+                    skipped.append({"group": f"/device · {di}", "why": "spec_counts 表缺失或读不出"})
                     continue
                 position = list(GROUPS).index(name)
                 raw = match.group(position + 1).replace(",", "")
@@ -710,8 +721,11 @@ def audit(base: str, db: str, *, pages: dict[str, str] | None = None) -> dict:
     return {"verdict": "fail" if bad else "pass", "checks": checks, "bad": bad,
             # Round 94: the old line said only 「86 项一致」, which reads as success even when throttling had dropped four groups' worth of checks - the
         # count itself was varying 80-86 between identical runs. The group count is printed so a shrunken run is visible without diffing runs.
+        # Round 99: a source that could not be read reduces the item count, so it is printed next to the total rather than left implicit.
+        "skipped": skipped,
         "summary": (f"{len(checks)} 项比对（{len({str(item.get('group')) for item in checks})} 组），"
-                    f"{len(checks) - len(bad)} 项一致")
+                    f"{len(checks) - len(bad)} 项一致"
+                    + (f" · {len(skipped)} 处没比" if skipped else ""))
                        + (f" · {len(bad)} 项页面与库不符" if bad else "")}
 
 
@@ -763,6 +777,8 @@ def main(argv: list[str] | None = None) -> int:
         print(f"  说不了：{result['reason']}")
         return 3
     print(f"  {result['summary']}")
+    for item in result.get("skipped") or []:
+        print(f"    没比：{item.get('group')} · {item.get('why')}")
     for item in result.get("bad", []):
         page = "—" if item["page"] is None else f"{item['page']:,}"
         print(f"    {item['group']} · {item['quantity']}：页面 {page} · 库 {item['store']:,}"

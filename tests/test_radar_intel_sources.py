@@ -18501,6 +18501,58 @@ def test_the_source_freshness_duration_is_explained_not_a_new_number():
     assert not pattern.search("openalex FAILED 2304 2026-12-05T")
 
 
+def test_a_source_that_cannot_be_read_is_named_in_the_summary(tmp_path, monkeypatch):
+    """Programme round 99, the ten-round self-audit. `basis_check` had 15 `continue`s and eight of them fired when a **source** could not be read - a
+    table missing, a snapshot without its `stats` block, the radar ledger unopenable. Each one silently reduced the comparison count: the run said
+    「92 项比对（25 组），92 项一致」 and nothing else, so a shrinking check looked like a clean one. Round 94 fixed the loud case (an unreadable page
+    makes the whole audit `unknown`); this is the quiet one.
+
+    Proven the way it failed in the field, by pointing the radar ledger at an empty database:
+
+        92 项比对（25 组），92 项一致 · 2 处没比
+        没比：/radar · 台账读不出（radar.db 缺失或缺表）
+        没比：/device · 规格条目 · spec_counts 表缺失或读不出
+    """
+    import sqlite3
+
+    from tools import basis_check
+
+    db = tmp_path / "store.db"
+    conn = sqlite3.connect(db)
+    conn.executescript(
+        """
+        CREATE TABLE udi_device (device_key TEXT, di TEXT, product_codes TEXT, company_name TEXT);
+        CREATE TABLE udi_premarket (submission_number TEXT, labeler_duns TEXT, device_key TEXT);
+        CREATE TABLE trial (nct_id TEXT, query_key TEXT, title TEXT, lead_sponsor TEXT);
+        CREATE TABLE bulk_patent_assignee (patent_id TEXT, assignee_type TEXT, organization TEXT);
+        CREATE TABLE udi_company (labeler_duns TEXT, company_name TEXT, device_count INTEGER);
+        CREATE TABLE trial_query_total (query_key TEXT PRIMARY KEY, reported INTEGER, fetched INTEGER);
+        CREATE TABLE maude_code_scope (company_key TEXT, events INTEGER);
+        CREATE TABLE maude_failure_index (product_code TEXT, model_norm TEXT, brand_norm TEXT, event_type TEXT);
+        CREATE TABLE specialty_stats (specialty TEXT, devices INTEGER);
+        CREATE TABLE paper_field (paper_id TEXT, specialty TEXT);
+        """
+    )
+    conn.commit()
+    conn.close()
+
+    empty = tmp_path / "empty_radar.db"
+    conn = sqlite3.connect(empty)
+    conn.execute("CREATE TABLE unrelated (x)")
+    conn.commit()
+    conn.close()
+
+    monkeypatch.setenv("MEDRADAR_BASIS_CACHE", str(tmp_path / "cache.json"))
+    monkeypatch.setenv("MEDRADAR_RADAR_LEDGER", str(empty))
+    monkeypatch.setenv("MEDRADAR_RADAR_DIR", str(tmp_path / "no_radar_dir"))
+
+    result = basis_check.audit("http://127.0.0.1:9", str(db), pages={})
+    reasons = [item["why"] for item in result.get("skipped") or []]
+    assert any("radar" in why or "台账" in why for why in reasons), reasons
+    assert any("spec_counts" in why for why in reasons), reasons
+    assert "处没比" in result["summary"], result["summary"]
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 
