@@ -7476,7 +7476,9 @@ def compare_page(*, companies: Sequence[Mapping[str, Any]],
                  f'{esc(bits)}。抓取按公司名分页，每家最多存到上限为止；'
                  '要完整数字得按那份名单逐家重抓，这页不假装有。'
                  '另外这一行<b>不分状态</b>：已完成的也算在内，所以它不是「在研」的数量。</div>')
-    return layout(title="公司对比 · MedRadar", body=body, active="company")
+    # Round 92: /compare was the last page without a trail (measured 0 of 12).
+    return layout(title="公司对比 · MedRadar",
+                  body=_crumbs([("首页", "/"), ("公司对比", "")]) + body, active="company")
 
 
 def warmup(service: Any) -> dict[str, Any]:
