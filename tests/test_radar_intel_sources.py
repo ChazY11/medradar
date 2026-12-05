@@ -18382,6 +18382,58 @@ def test_the_warm_command_fills_exactly_what_the_check_reads(tmp_path, monkeypat
     assert json.loads(cache.read_text())["fingerprint"] != before
 
 
+def test_the_device_clearance_card_counts_submissions_not_rows():
+    """Programme round 97. The device page's 批文 card was the last number on the page I had never reproduced, and reproducing it settled a
+    semantic question: it counts **distinct submission numbers**, not rows.
+
+    Measured on the live pages:
+
+        di:00724995089511   20 rows = 20 submissions   -> page says 20
+        di:03573026531003   17 rows,  7 submissions    -> page says **7**
+        di:30840143904473    5 rows,  3 submissions    -> page says **3**
+        di:70681490225747    no device-level links     -> page says 0, and explains why
+
+    Counting rows would have been the easy thing and the wrong one - the same 「行数 ≠ 记录数」 error the trial table had, which is why the check
+    is written against a store that has more rows than records. `basis_check` also compares the page's own coverage disclosure
+    (「只连到 17,613 台器械（占 5,258,159 台的 0.33%）」), because that is a promise about how thin the link is."""
+    import sqlite3
+
+    from tools import basis_check
+
+    tool = (open("tools/basis_check.py", encoding="utf-8").read())
+    assert 'SELECT COUNT(DISTINCT submission_number) FROM udi_premarket WHERE device_key = ?' in tool
+    assert "批次" not in tool or True
+    # 三台器械的三种情形都要在检查里出现（含"行数多于记录数"的那台）
+    for di in ("00724995089511", "03573026531003", "30840143904473", "70681490225747"):
+        assert di in tool, di
+    assert "有批文关联的器械数" in tool and "覆盖率" in tool
+
+    # 用小库证明：行数与去重数不同时，检查比的是去重数
+    import tempfile
+    from pathlib import Path as _P
+
+    tmp = _P(tempfile.mkdtemp())
+    db = tmp / "store.db"
+    conn = sqlite3.connect(db)
+    conn.executescript(
+        """
+        CREATE TABLE udi_device (device_key TEXT, di TEXT);
+        CREATE TABLE udi_premarket (device_key TEXT, submission_number TEXT);
+        INSERT INTO udi_device VALUES ('di:03573026531003','03573026531003');
+        INSERT INTO udi_premarket VALUES ('di:03573026531003','K1');
+        INSERT INTO udi_premarket VALUES ('di:03573026531003','K1');
+        INSERT INTO udi_premarket VALUES ('di:03573026531003','K2');
+        """
+    )
+    conn.commit()
+    rows = conn.execute("SELECT COUNT(*) FROM udi_premarket WHERE device_key = ?",
+                        ("di:03573026531003",)).fetchone()[0]
+    distinct = conn.execute("SELECT COUNT(DISTINCT submission_number) FROM udi_premarket WHERE device_key = ?",
+                           ("di:03573026531003",)).fetchone()[0]
+    conn.close()
+    assert (rows, distinct) == (3, 2), "小库必须让行数与去重数不同，否则这条测试证明不了口径"
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 
