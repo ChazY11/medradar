@@ -4141,6 +4141,39 @@ def group_page(*, data: Mapping[str, Any]) -> str:
         f'<td class="num">{n(item["reported"])}</td>'
         f'<td>{"已抓满" if item["complete"] else (f"还差 {n(max(0, item['reported'] - item['fetched']))}" if item["reported"] else "官方未自报")}</td></tr>'
         for item in queries)
+    # Round 256. The hub answers "how much does this group have"; the question a reader actually asks is
+    # "what is it doing now". `groups._timeline` computes it and was checked against the deployed page
+    # (Medtronic 2026 -> 55 both ways). **A future year is a planned start, not a study that happened** -
+    # the date range runs to 2028-07 - so the note names those years instead of letting a count of 4 read
+    # as activity.
+    _timeline = list(data.get("timeline") or [])
+    _this_year = int(str(__import__("datetime").datetime.now(__import__("datetime").timezone.utc).year))
+    timeline_html = ""
+    if _timeline:
+        def _is_planned(item: Mapping[str, Any]) -> bool:
+            year = str(item.get("year") or "")
+            return year.isdigit() and int(year) > _this_year
+
+        cells = "".join(
+            f'<div class="stat"><b>{n(int(item.get("trials") or 0))}</b>'
+            f'<span>{esc(str(item.get("year")))}{"（计划）" if _is_planned(item) else ""} 年</span></div>'
+            for item in _timeline[:8])
+        planned_years = [str(item.get("year")) for item in _timeline if _is_planned(item)]
+        planned_note = (f'；另有 <b>{len(planned_years)}</b> 个年份是<b>计划</b>起始（'
+                        + "、".join(f"{esc(y)} 年" for y in planned_years) + '）' if planned_years else "")
+        # Round 256. `_timeline` is ordered newest first, so its head is the *planned* year and the
+        # sentence read 「2027 年有 4 个」 - leading with the smallest number and the one that has not
+        # happened. The lead is the newest year that has actually started; planned years go in the note,
+        # where the reader is told what they are.
+        _happened = [item for item in _timeline if not _is_planned(item)]
+        _lead = _happened[0] if _happened else _timeline[0]
+        timeline_html = (
+            '<section class="card"><h2>近几年起始的试验</h2>'
+            f'<p>按试验的<b>起始日期</b>分年（同一年内按 NCT 去重）：<b>{esc(str(_lead.get("year")))}</b> '
+            f'年有 <b>{n(int(_lead.get("trials") or 0))}</b> 个{planned_note}。</p>'
+            f'<div class="stats">{cells}</div>'
+            '<p class="small muted">起始日期晚于今天的年份是<b>计划起始</b>，不是已经发生的试验；'
+            '起始日期缺失的试验不计入这张表。</p></section>')
     return layout(
         title=f"{label} · MedRadar", active="company",
         body=(f'<p class="small muted"><a href="/">查询</a> › {esc(label)}</p>'
@@ -4160,7 +4193,8 @@ def group_page(*, data: Mapping[str, Any]) -> str:
                  f'<tbody>{query_rows}</tbody></table>'
                  if query_rows else no_query_note)
               + '</section>'
-              '<p class="small muted"><a href="/">← 回到查询</a></p>'))
+              + timeline_html
+              + '<p class="small muted"><a href="/">← 回到查询</a></p>'))
 
 def sources_page(*, meta: Mapping[str, Any], coverage: Mapping[str, Any] | None = None,
                  night: Mapping[str, Any] | None = None,
