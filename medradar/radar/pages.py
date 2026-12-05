@@ -10606,6 +10606,10 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
                                 "trials": _joined["studies"],
                                 "patents": _joined["patents"]["held"],
                                 "papers": None,
+                                # Round 290: the export cannot see that this count came from the
+                                # 980-patent sample unless the row says so, and a downloaded file that
+                                # says 178 without saying "of 980" is read as a census.
+                                "patents_coverage": "sample",
                                 # a zero clearance count keeps its existing explanation when the group sits
                                 # outside the harvested slice
                                 "clearances_unlinked": _joined["clearances"] == 0,
