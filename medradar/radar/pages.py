@@ -2942,20 +2942,7 @@ def device_dossier(timeline: Any, *, query: str, store: Any = None,
     _trial_method = getattr(trials, "method", "")
     trial_note = {"sponsor_group": "集团级", "sponsor_query": "公司级"}.get(_trial_method, "")
     paper_note = ("公司级" if getattr(papers, "level", "") == "company" else "")
-    # Round 100: the 试验 card learned this in round 84 and the 失效 card in 85 - a zero on a card has to say which zero it is. Measured on
-    # `PITON™ TRI-ADAPTOR`: the card read 「0 专利」 with no note while §4 explained the reason code sixty lines below, which a reader who scans
-    # the cards never reaches.
-    _patent_gap = str(getattr(patents, "gap", "") or "")
-    if getattr(patents, "variants", None):
-        patent_note = "含其他写法"
-    elif _patent_gap == "no_patent_for_this_assignee":
-        patent_note = "受让人未命中"
-    elif _patent_gap == "patent_tables_absent":
-        patent_note = "表未导入"
-    elif _patent_gap:
-        patent_note = "无数据"
-    else:
-        patent_note = ""
+    patent_note = "含其他写法" if (patents and getattr(patents, "variants", None)) else ""
 
     summary_cards = "".join([
         card(len(timeline.clearances), "批文"),
@@ -2984,6 +2971,19 @@ def device_dossier(timeline: Any, *, query: str, store: Any = None,
         zero_notes.append(
             "规格 0：规格是从 510(k) 摘要正文里读出来的（40,731 份语料）；这台器械没有关联批文，所以没有可读的摘要——"
             "<b>这一栏为 0 不等于厂家没写规格</b>，是这条链断了。")
+    if not getattr(patents, "patents", 0):
+        # Round 100: 批文 and 规格 already explained their zero in this block; 专利 did not, and `card()` deliberately drops a note on a zero
+        # ("0 失效记录 · 品牌族匹配" is noise), so the reason existed only sixty lines further down in §4.
+        _gap = str(getattr(patents, "gap", "") or "")
+        zero_notes.append(
+            {
+                "no_patent_for_this_assignee":
+                    "专利 0：这个公司名我们搜过，专利库按受让人没有命中。"
+                    "<b>这不是它没有专利</b>——是这次检索没有返回。",
+                "patent_tables_absent":
+                    "专利 0：专利表没有导入，所以这一栏<b>不知道</b>，不是「没有」。",
+            }.get(_gap, "专利 0：专利表里没有这个受让人的记录。"))
+
     zero_notes_html = "".join(f'<p class="small muted">{item}</p>' for item in zero_notes)
 
     others = ""

@@ -18553,6 +18553,30 @@ def test_a_source_that_cannot_be_read_is_named_in_the_summary(tmp_path, monkeypa
     assert "处没比" in result["summary"], result["summary"]
 
 
+def test_a_zero_patent_card_is_explained_where_the_other_zeros_are():
+    """Programme round 100. The device page's 专利 card read 「0」 with no explanation while 批文 and 规格 both explained their zero in
+    `zero_notes`, and §4 carried the reason code sixty lines further down.
+
+    My first attempt put a qualifier on the card - and it rendered nothing, because `card()` deliberately drops a note on a zero:
+
+        # A qualifier on a zero is noise: "0 失效记录 · 品牌族匹配" describes a match that returned nothing
+
+    That reasoning is right, so the fix is the one the other two zeros already use: a `zero_notes` entry, chosen by reason code. This test pins both
+    halves - the note exists, and the helper keeps suppressing qualifiers on zeros so nobody re-adds the dead code."""
+    from pathlib import Path as _P
+
+    root = _P(__file__).resolve().parents[1]
+    pages = (root / "medradar" / "radar" / "pages.py").read_text(encoding="utf-8")
+
+    assert 'if not getattr(patents, "patents", 0):' in pages
+    assert "专利 0：这个公司名我们搜过" in pages
+    assert "专利 0：专利表没有导入" in pages
+    # 设计：0 不加标注（否则「0 失效记录 · 品牌族匹配」是噪音）
+    assert 'if note and n(value) != "0" else ""' in pages
+    # 卡片仍保留「含其他写法」这个**非零**时的限定
+    assert 'patent_note = "含其他写法" if (patents and getattr(patents, "variants", None)) else ""' in pages
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 
