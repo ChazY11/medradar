@@ -1,3 +1,26 @@
+## 2026-12-05 — A 4-second first byte that was the network, and a warm cycle that could not have helped
+
+Round 62 found an **uncommitted** edit sitting in `tools/warm_pages.py` since round 41: it added `("home", "/")` to the warm list, justified by
+"first byte 3997 ms against 388/477/421 ms for /areas, /sources and /ops in the same run". The guard in `tools/deploy.py` stopped a deploy because
+of it - which is exactly what it is for, and it also means **the box has never warmed the homepage** (its list has 13 pages, without home).
+
+Then I measured instead of trusting the comment:
+
+    restart → warm cycle finishes (list without home) → first request to / = 7 ms
+
+So the 3,997 ms was not cold start. It was a **cross-region round trip** (the run was made from Nanjing against this Guangzhou host): the other
+routes in the same run were 388-477 ms, which is the same story told about the network rather than about the server.
+
+And even if the homepage had been slow: `PAGE_TTL` is **300 s** while the warm timer runs about every 30 minutes, so an entry in that list cannot
+keep a page warm between cycles - it refreshes once and the cache expires five minutes later.
+
+Both edits (the one in the tree and the one I was about to write) are therefore **reverted**, and the numbers are recorded here so the next session
+does not re-measure the same thing: a latency figure taken from another region is a measurement of the path, and a cache warmer whose period exceeds
+the TTL does not warm.
+
+**The transferable part.** An uncommitted fix is not a fix - this programme already says "deploy is part of the round" - but the deeper lesson is
+that the *reason* in a comment can be wrong while the code is harmless, and an abandoned edit left in the tree is a claim nobody has checked.
+
 ## 2026-12-05 — A receipt that cannot be reconciled is worse than no receipt
 
 Rounds 54–55 tried to let the deployment **prove** its `tests/` belong to its code: the deploy packs a digest, the box recomputes it, equal digests

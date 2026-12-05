@@ -17515,6 +17515,51 @@ def test_a_cannot_tell_result_does_not_take_a_minute_to_produce():
     assert '"--timeout", "1"' in test
 
 
+def test_the_warm_list_is_not_justified_by_a_number_from_another_region():
+    """Programme round 62. An uncommitted edit had sat in `tools/warm_pages.py` since round 41 adding `("home", "/")`, justified by "first byte
+    3997 ms against 388-477 ms for the other routes in the same run". Measured this round: after a warm cycle the homepage answers in **7 ms** - the
+    3,997 was a cross-region round trip, not cold start. And a warm cycle every ~30 min cannot keep an entry warm when `PAGE_TTL` is 300 s.
+
+    So the list stays as it is, and this test records why: if someone adds the homepage again, they should do it against this measurement rather than
+    the old comment."""
+    import re
+    from pathlib import Path as _P
+
+    root = _P(__file__).resolve().parents[1]
+    source = (root / "tools" / "warm_pages.py").read_text(encoding="utf-8")
+    # Count entries by their opening tuple rather than by parsing each path (several are built with `urlencode`).
+    entries = re.findall(r'^    \("([a-z0-9-]+)", ', source, re.MULTILINE)
+    assert entries, "预热清单读不出来"
+    assert "home" not in entries, "首页不该只因为跨地区的首字节被加进来——见本轮实测 7 ms"
+    assert len(entries) >= 10, f"预热清单掉到 {len(entries)} 个条目：{entries}"
+
+
+def test_an_immutable_snapshot_is_loaded_once_per_input():
+    """Programme round 63. `load_dataset` parses ~200,000 gzipped JSON rows and builds an index - about 13 s - and the product tests called it **twice**
+    per test (session fixture plus `create_admin_app`), so eight tests were a third of the suite. Its own contract says "load one immutable
+    snapshot", so returning the same object for identical input is the contract, not a shortcut.
+
+    Measured, same 45 product tests in one process: **148.9 s → 124.9 s**; full suite 384.4 s → 352.3 s.
+
+    The key must carry the inputs, or a nightly rewrite would be served a stale snapshot - and a `progress` caller must bypass the cache, because the
+    activation status needs a real phase-by-phase report.
+    """
+    from pathlib import Path as _P
+
+    root = _P(__file__).resolve().parents[1]
+    source = (root / "medradar" / "product" / "dataset.py").read_text(encoding="utf-8")
+
+    assert "_SNAPSHOT_CACHE" in source
+    assert "def _snapshot_key(" in source
+    # The key is built from every input file's size and mtime, plus the review ledger's.
+    for marker in ("st_mtime_ns", "st_size", "snapshot.json", "*.jsonl.gz", "review"):
+        assert marker in source, marker
+    # Both sides of the cache are gated on the absence of a progress callback.
+    assert source.count("if progress is None:") >= 2
+    # And it caches only what it actually built.
+    assert "_SNAPSHOT_CACHE[_snapshot_key(base, review_db)] = dataset" in source
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 
