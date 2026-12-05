@@ -208,6 +208,30 @@ curl -s 'http://127.0.0.1:8791/person?q=Shay%20Bess%2C%20MD' | grep -c 'class="p
 python tools/verdict_sweep.py | tail -1                                                        # 16/16
 python tools/selfcheck.py --record                                                             # 全绿或明确 unknown
 
+# 6.1) 第一手链接：三条命令，三个问题（第 318-320 轮）
+#   判死：现在通了吗？      0 = 通，1 = 还有裸的并点名，3 = 说不出（服务没答）
+python tools/trail_gate.py --base http://127.0.0.1:8791
+#   期望：TRAIL LIVE，exit 0。合并前是 116 个未链在 17 个页面上，exit 1。
+#
+#   对比：合并到底修了多少？
+python tools/branch_trail.py --db /srv/medradar/reference_slim.db
+#   期望：18 个可渲染页面合计 0；5 个页面报 cannot say（需要服务端 payload）。
+#   合并前投影是：deployed 116 → branch 0，归零 16 页，仍裸 0 页。
+#
+#   数值：十家页的数和库对得上吗？
+python tools/group_regression.py --db /srv/medradar/reference_slim.db
+#   期望：basis_check 116 项 0 分歧 · 20 页裸标识符 0 · PASS
+#
+#   **这三条失败的含义不同，不要混读**：
+#     trail_gate 1  → 有页面还没接上第一手来源，逐页点名了，按名单查
+#     trail_gate 3  → 服务没应答。这不是链接的证据，先把服务拉起来
+#     branch_trail cannot say → 那一页需要快照/配置，不是缺陷，是投影不了
+#     group_regression FAIL   → 页面的数和库不一致，那是数值问题，不是链接问题
+
+# 6.2) 合并后唯一还要重新量的一页
+#   `/preprints` 是五个「投影不了」里唯一部署侧非零的（2 个）。合并后单独量它：
+python tools/first_party_audit.py --base http://127.0.0.1:8791 --url "/preprints"              # 期望 bare 0
+
 # 7) 重启后预热必须真的被拉起（本轮修的就是这条）
 journalctl -u medradar-radar-web --since "-5 min" | grep -c "Failed to start medradar-warm"    # 0
 systemctl status medradar-warm --no-pager | head -3                                            # activating/active
