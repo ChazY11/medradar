@@ -121,7 +121,19 @@ def _store_numbers(conn: sqlite3.Connection, group: str, patterns: tuple[str, ..
             "studies": studies, "reported": reported, "clearances": clearances, "failures": failures}
 
 
-def audit(base: str, db: str) -> dict:
+def audit(base: str, db: str, *, pages: dict[str, str] | None = None) -> dict:
+    """Compare page text against SQL.
+
+    `pages` is a test seam: a mapping of request path -> **already-plain** text. Round 75 needed it because the first attempt at proving the check
+    catches a regression replaced a string in the raw HTML that the renderer never emits, so the "injection" did nothing and the check passed - a
+    false reassurance that would have been worse than no check at all.
+    """
+    def fetch_plain(path: str) -> str | None:
+        if pages is not None:
+            return pages.get(path, "")
+        html = _fetch(base, path)
+        return None if html is None else _plain(html)
+
     if not os.path.isfile(db):
         return {"verdict": "unknown", "reason": f"找不到库 {db}", "checks": []}
     try:
@@ -134,10 +146,9 @@ def audit(base: str, db: str) -> dict:
         for name, patterns in GROUPS.items():
             from urllib.parse import quote
 
-            html = _fetch(base, "/company?q=" + quote(name))
-            if html is None:
+            text = fetch_plain("/company?q=" + quote(name))
+            if text is None:
                 return {"verdict": "unknown", "reason": f"页面取不到（/company?q={name}）", "checks": checks}
-            text = _plain(html)
             store = _store_numbers(conn, group=name, patterns=patterns)
 
             entity = re.search(r"是 (\d+) 个法人、\s*([\d,]+)\s*台器械", text)
@@ -173,6 +184,51 @@ def audit(base: str, db: str) -> dict:
                 got = _num(clearance.group(1))
                 checks.append({"group": name, "quantity": "批文", "page": got, "store": store["clearances"],
                                "ok": got == store["clearances"]})
+    # --- /answer and /trials: the two pages that print rows **and** distinct records side by side, which is where the row/record confusion
+    # started (round 59). Round 75 adds them to the comparison so the disclosure itself is checked, not just written.
+    text = fetch_plain("/answer?q=Medtronic")
+    if text is None:
+        return {"verdict": "unknown", "reason": "页面取不到（/answer?q=Medtronic）", "checks": checks}
+    pattern = "%MEDTRONIC%"
+    distinct = int(conn.execute(
+        "SELECT COUNT(DISTINCT nct_id) FROM trial WHERE title LIKE ? OR lead_sponsor LIKE ?",
+        (pattern, pattern)).fetchone()[0] or 0)
+    rows = int(conn.execute(
+        "SELECT COUNT(*) FROM trial WHERE title LIKE ? OR lead_sponsor LIKE ?",
+        (pattern, pattern)).fetchone()[0] or 0)
+    merged = rows - distinct
+    for label, regex, want in (("试验(NCT)", r"按 NCT 去重：([\d,]+) 个试验", distinct),
+                               ("试验(行)", r"表里是 ([\d,]+) 行", rows),
+                               ("合并行", r"合并掉的 ([\d,]+) 行", merged)):
+        match = re.search(regex, text)
+        checks.append({"group": "/answer?q=Medtronic", "quantity": label,
+                       "page": (_num(match.group(1)) if match else None), "store": want,
+                       "ok": match is not None and _num(match.group(1)) == want,
+                       **({} if match else {"why": "页面上找不到这个数"})})
+    # Round 75: /answer's headline ("共 N 处命中") must equal the sum of the four lane cards on the same page. Measured 2026-12-05: 20 devices +
+    # 964 trials + 0 papers + 21 patents = 1,005, and the headline said 1,005. A headline that drifts from its own cards is the cheapest lie a page can
+    # tell, because every individual number stays right.
+    headline = re.search(r"共 ([\d,]+) 处命中", text)
+    lanes = [re.search(rf"{lane} · ([\d,]+)", text) for lane in ("devices", "trials", "papers", "patents")]
+    if headline is not None and all(lane is not None for lane in lanes):
+        total = _num(headline.group(1))
+        got = sum(_num(lane.group(1)) for lane in lanes)
+        checks.append({"group": "/answer?q=Medtronic", "quantity": "合计=四卡之和",
+                       "page": total, "store": got, "ok": total == got,
+                       **({} if total == got else {"why": "顶部合计与四张卡之和不一致"})})
+
+    # And the page's own arithmetic: distinct + merged must equal rows.
+    d = int(conn.execute("SELECT COUNT(DISTINCT nct_id) FROM trial").fetchone()[0] or 0)
+    r = int(conn.execute("SELECT COUNT(*) FROM trial").fetchone()[0] or 0)
+    ttext = fetch_plain("/trials")
+    if ttext is not None:
+        for label, regex, want in (("试验(总行)", r"([\d,]+) 条试验（起始日期", r),
+                                   ("试验(总去重)", r"([\d,]+) 个不同的试验", d)):
+            match = re.search(regex, ttext)
+            checks.append({"group": "/trials", "quantity": label,
+                           "page": (_num(match.group(1)) if match else None), "store": want,
+                           "ok": match is not None and _num(match.group(1)) == want,
+                           **({} if match else {"why": "页面上找不到这个数"})})
     conn.close()
 
     bad = [c for c in checks if not c["ok"]]

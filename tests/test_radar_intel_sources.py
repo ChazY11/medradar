@@ -17854,6 +17854,73 @@ def test_a_group_total_is_the_union_not_the_sum_of_per_item_distinct_counts():
     assert "各查询名自报数相加" in pages and "大于" in pages
 
 
+def test_the_basis_check_can_actually_fail(tmp_path):
+    """Programme round 75. Widening `basis_check` to /answer and /trials found nothing wrong - both pages were already consistent - which makes this a
+    weak round **unless** the check is proven able to fail. The first attempt at proving it replaced a string in the raw HTML that the renderer never
+    emits ("trials · 964" is assembled from markup), so the injection did nothing and the check passed: a false reassurance, which is worse than no
+    check at all.
+
+    So the tool takes a `pages` seam (path -> already-plain text) and this builds a tiny database plus matching text. Correct text passes; one lane
+    number changed makes it fail and name the arithmetic."""
+    import sqlite3
+    import sys
+    from pathlib import Path as _P
+    from urllib.parse import quote
+
+    root = _P(__file__).resolve().parents[1]
+    sys.path.insert(0, str(root / "tools"))
+    import basis_check
+
+    db = tmp_path / "tiny.db"
+    conn = sqlite3.connect(db)
+    conn.executescript("""
+        CREATE TABLE udi_company (labeler_duns TEXT, company_name TEXT, device_count INTEGER);
+        CREATE TABLE bulk_patent_assignee (patent_id TEXT, organization TEXT);
+        CREATE TABLE trial (nct_id TEXT, query_key TEXT, title TEXT, lead_sponsor TEXT);
+        CREATE TABLE trial_query_total (query_key TEXT PRIMARY KEY, reported INTEGER, fetched INTEGER);
+        CREATE TABLE udi_premarket (submission_number TEXT, labeler_duns TEXT);
+        CREATE TABLE maude_code_scope (company_key TEXT, events INTEGER);
+    """)
+    conn.execute("INSERT INTO udi_company VALUES ('1','MEDTRONIC, INC.',10)")
+    conn.execute("INSERT INTO bulk_patent_assignee VALUES ('P1','MEDTRONIC, INC.')")
+    conn.execute("INSERT INTO trial VALUES ('NCT1','MEDTRONIC','t','Medtronic')")
+    conn.execute("INSERT INTO trial_query_total VALUES ('MEDTRONIC',1,1)")
+    conn.execute("INSERT INTO udi_premarket VALUES ('K1','1')")
+    conn.execute("INSERT INTO maude_code_scope VALUES ('MEDTRONIC, INC.',5)")
+    conn.commit()
+    conn.close()
+
+    def text(studies=1, devices=10, patents=1, clearances=1, failures=5):
+        return (f"是 1 个法人、 {devices} 台器械；已抓到 {studies} 个不同的试验"
+                f"（各查询名自报数相加 1，其中 1 个查询名已抓满）；批文 {clearances} 个批文号；"
+                f"专利持有 {patents} 件（自报总数未记下） 失效记录 {failures} 条")
+
+    def zero():
+        # Every sentence the page prints for a group with nothing: a **missing** number counts as disagreeing, which is the point - a page that stops
+        # printing a quantity must fail rather than silently pass.
+        return ("是 0 个法人、 0 台器械；已抓到 0 个不同的试验（各查询名自报数相加 0，其中 0 个查询名已抓满）；"
+                "批文在这张子集里为 0；专利持有 0 件（自报总数未记下） 失效记录 0 条")
+
+    pages = {
+        "/company?q=" + quote("强生"): zero(),
+        "/company?q=" + quote("美敦力"): text(),
+        "/company?q=" + quote("波士顿科学"): zero(),
+        "/answer?q=Medtronic": ("共 12 处命中 devices · 10 trials · 1 papers · 0 patents · 1 "
+                                "按 NCT 去重：1 个试验 表里是 1 行 合并掉的 0 行"),
+        "/trials": "1 条试验（起始日期 2020-01 至 2020-01） 1 个不同的试验",
+    }
+    good = basis_check.audit("http://x", str(db), pages=pages)
+    assert good["verdict"] == "pass", [b for b in good.get("bad", [])]
+
+    # One lane drifts and the headline does not: the arithmetic check must name it.
+    pages["/answer?q=Medtronic"] = pages["/answer?q=Medtronic"].replace("trials · 1", "trials · 9")
+    bad = basis_check.audit("http://x", str(db), pages=pages)
+    assert bad["verdict"] == "fail"
+    arithmetic = [c for c in bad["bad"] if c["quantity"] == "合计=四卡之和"]
+    assert arithmetic, bad["bad"]
+    assert arithmetic[0]["page"] == 12 and arithmetic[0]["store"] == 20
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 
