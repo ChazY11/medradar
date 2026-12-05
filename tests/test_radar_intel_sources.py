@@ -18032,3 +18032,51 @@ def test_source_freshness_notices_an_excuse_that_outlived_its_problem():
     report = module.audit(str(state))
     assert report["recovered"] == []
     assert "豁免已过时" not in report["summary"]
+
+def test_every_known_issue_reference_points_at_a_defined_entry():
+    """A `K-23` that names nothing is a dead end for whoever follows it.
+
+    Checked once by hand on 2026-12-05 and clean: 28 entries defined, 28 referenced, no dangling. The
+    one apparent miss was a device model number inside `ARK-2250L` - a GE telemetry server in the
+    recall evidence - which is why the scan rejects a token whose preceding character is alphanumeric.
+    Without that the check reports a false alarm and the next person learns to ignore it.
+
+    That sentence deliberately does not spell the model out: the first version did, and this test then
+    found its own docstring. A scanner that reads its own explanation as evidence is the same mistake
+    as one that passes on an empty match.
+
+    No word-boundary or lookbehind pattern here on purpose: both need backslashes through two layers
+    of quoting, and a pattern whose digit class silently lost a backslash would match nothing and pass
+    as if clean - which is exactly what the first draft of this test did. The guard is plain string
+    code, so there is nothing to escape.
+    """
+    import re
+    import subprocess
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parents[1]
+    issues = (root / "KNOWN_ISSUES.md").read_text(encoding="utf-8")
+
+    defined = set()
+    for line in issues.splitlines():
+        if line.startswith("| K-"):
+            defined.add(int(line.split("|")[1].strip()[2:]))
+    assert defined, "KNOWN_ISSUES.md should define at least one entry"
+
+    listing = subprocess.run(["git", "ls-files"], capture_output=True, text=True, cwd=root).stdout
+    referenced = set()
+    for relative in listing.split():
+        if not relative.endswith((".py", ".md", ".json", ".service", ".timer", ".rules", ".txt")):
+            continue
+        try:
+            body = (root / relative).read_text(encoding="utf-8", errors="replace")
+        except OSError:
+            continue
+        for match in re.finditer("K-" + "([0-9]+)", body):
+            start = match.start()
+            if start > 0 and body[start - 1].isalnum():
+                continue          # ARK-2250L is a model, not an issue
+            referenced.add(int(match.group(1)))
+
+    dangling = sorted(referenced - defined)
+    assert dangling == [], "these K-numbers are cited but never defined: %s" % dangling
