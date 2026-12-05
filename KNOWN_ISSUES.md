@@ -13,7 +13,7 @@ Ordered by what hurts a reader most. Nothing here is "fine because it is documen
 
 | # | Issue | Evidence |
 | --- | --- | --- |
-| K-3 | Patent coverage is 561 applicant records / 181 assignees, against a 3,000 / 500 target | Google Patents answers 503 to this host; EPO OPS waits on a key |
+| K-3 | Patent coverage is **809 applicant records / 225 assignees**, against a 3,000 / 500 target - **27.0% and 45.0%**. The entry said 561 / 181 until round 71, which understated it by 31% and 20%. Numbers re-derived with the two expressions `coverage.py` itself uses (`COUNT(*)` and `COUNT(DISTINCT organization_norm)` over `bulk_patent_assignee` where `COALESCE(assignee_type,'applicant') <> 'query_matched'`): 809 + 1,152 query-matched rows = 1,961 link rows, which reconciles. **The 1,152 must never be added to the 809** - those are text search hits, and round 178 wrote that rule after a page briefly counted them. My first attempt at this row used `COUNT(*) FROM bulk_patent` (841) and `COUNT(DISTINCT assignee_id)` (257), which are different populations and would have replaced one wrong number with another | Google Patents answers 503 to this host; EPO OPS waits on a key |
 | K-4 | 950 of 2,656 trials are attributable to no company | matched only by generic terms (`COLLEGE`, `SMITH`, `SPINAL`); disclosed and filterable, not fixed |
 | K-5 | `www.medradar.icu` has no DNS record | needs console access with MFA |
 | K-6 | No browser acceptance suite for the SSR site | `e2e.yml` + `tests/e2e/` were deleted with the retired SPA |
