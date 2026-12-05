@@ -60,15 +60,25 @@ def tokens_of(name: str) -> list[str]:
 def looks_like_organisation(name: str, sponsor: str | None) -> str | None:
     """Return the reason a name is probably an organisation, or None if it reads like a person."""
     lowered = name.strip().lower()
-    if sponsor and lowered == sponsor.strip().lower():
-        return "identical to the lead sponsor"
     parts = tokens_of(name)
     person_hits = [token for token in parts if token in PERSON_TOKENS]
     if person_hits:
         return None
+    # Being identical to the lead sponsor is only evidence when the sponsor itself reads like an
+    # organisation. An investigator can sponsor their own trial, and then the two names match
+    # because they are the same human being - measured 2026-12-05: "Ashley Burch" was flagged this
+    # way, and without the guard below every self-sponsored trial would add a false positive.
+    if sponsor:
+        sponsor_lowered = sponsor.strip().lower()
+        if lowered == sponsor_lowered and any(
+                token in ORGANISATION_TOKENS for token in tokens_of(sponsor_lowered)):
+            return "identical to the lead sponsor, which reads as an organisation"
     org_hits = [token for token in parts if token in ORGANISATION_TOKENS]
     if org_hits:
         return "organisation token %r" % org_hits[0]
+    if "clinical trial" in lowered:
+        # The registrar's own placeholder: a department filled its name plus "Clinical Trial".
+        return "the registrar's '... Clinical Trial' placeholder"
     return None
 
 
@@ -107,6 +117,20 @@ def audit(rows: list[dict]) -> dict:
     total_rows = sum(rows_per_person.values())
     organisation_rows = sum(count for name, count in rows_per_person.items()
                             if name in organisation_names)
+    # A name identical to its trial's lead sponsor is either an investigator sponsoring their own
+    # trial - normal, and "Ashley Burch" is exactly that - or a company written into the person
+    # field, which is the defect. The occurrence count separates them: an individual does not
+    # sponsor three trials under their own name, a department does. This exists because the word
+    # list cannot see a pure brand: "Zimmer Biomet", "Stryker" and "DePuy" carry no suffix and no
+    # dictionary token, so they would pass as people while holding hundreds of rows. Reported
+    # rather than thresholded until the ratio has been watched for a few imports.
+    sponsor_echo = collections.Counter()
+    for row in rows:
+        person = (row.get("person") or "").strip()
+        sponsor = (row.get("lead_sponsor") or "").strip()
+        if person and sponsor and person.lower() == sponsor.lower():
+            sponsor_echo[person] += 1
+    repeated_echo = {name: count for name, count in sponsor_echo.items() if count >= 3}
     # Headcount and weight are different questions and the headcount one is the flattering
     # answer. Measured 2026-12-05 on 1,143 rows: organisations were 1.6% of names but 7.8% of
     # rows and 45% of the twenty busiest entities - so the top of every "most active" ordering
@@ -129,15 +153,49 @@ def audit(rows: list[dict]) -> dict:
         "organisation_row_rate": organisation_rows / float(total_rows or 1),
         "organisation_in_top_twenty": organisation_in_top,
         "organisation_top_twenty_rate": organisation_in_top / float(len(top_twenty) or 1),
+        "sponsor_echo_names": len(sponsor_echo),
+        "sponsor_echo_repeated": len(repeated_echo),
+        "sponsor_echo_repeated_examples": [
+            {"name": name, "rows": count}
+            for name, count in sorted(repeated_echo.items(), key=lambda item: -item[1])[:5]],
         "organisation_examples": sorted(organisation_names)[:5],
         "roles": dict(roles),
     }
 
 
+def read_jsonl(path: str) -> list[dict]:
+    rows = []
+    with open(path, encoding="utf-8") as handle:
+        for line in handle:
+            line = line.strip()
+            if not line:
+                continue
+            rows.append(json.loads(line))
+    return rows
+
+
+def read_table(path: str) -> list[dict]:
+    """Read `trial_official` from a store, read-only.
+
+    Auditing the file only would leave the interesting question unanswered: whether what landed in
+    the store is the same thing that was measured. Reading the table is the only way to compare.
+    """
+    import sqlite3
+
+    connection = sqlite3.connect("file:%s?mode=ro" % path, uri=True)
+    try:
+        connection.row_factory = sqlite3.Row
+        return [dict(row) for row in connection.execute(
+            "SELECT nct_id, person, role, affiliation, lead_sponsor FROM trial_official")]
+    finally:
+        connection.close()
+
+
 def main(argv: list[str]) -> int:
     parser = argparse.ArgumentParser(description=__doc__,
                                      formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("source", help="officials JSONL")
+    parser.add_argument("source", nargs="?", help="officials JSONL")
+    parser.add_argument("--db", help="reference store holding a `trial_official` table")
     # Ceilings are set from the measured baseline on 2026-12-05, not chosen round: see the module
     # docstring. A ceiling below the measured value would have failed on day one, which teaches
     # everybody to ignore it.
@@ -156,16 +214,18 @@ def main(argv: list[str]) -> int:
 
     rows = []
     try:
-        with open(args.source, encoding="utf-8") as handle:
-            for line in handle:
-                line = line.strip()
-                if line:
-                    rows.append(json.loads(line))
+        if args.db:
+            rows = read_table(args.db)
+        elif args.source:
+            rows = read_jsonl(args.source)
+        else:
+            print("give either a JSONL path or --db", file=sys.stderr)
+            return 2
     except (OSError, ValueError) as problem:
-        print("cannot read %s: %s" % (args.source, problem), file=sys.stderr)
+        print("cannot read the input: %s" % problem, file=sys.stderr)
         return 2
     if not rows:
-        print("no rows in %s" % args.source, file=sys.stderr)
+        print("no rows to audit", file=sys.stderr)
         return 2
 
     result = audit(rows)
@@ -194,6 +254,11 @@ def main(argv: list[str]) -> int:
         print("  spelling collisions      %5d" % result["spelling_collisions"])
         for example in result["spelling_collision_examples"]:
             print("     same letters, different text? %s" % " | ".join(example))
+        print("  names identical to their trial's sponsor %d  (of which %d repeat 3+ times)"
+              % (result["sponsor_echo_names"], result["sponsor_echo_repeated"]))
+        for example in result["sponsor_echo_repeated_examples"]:
+            print("     %-46s %d rows - a department, not a person?"
+                  % (example["name"][:46], example["rows"]))
         print("  roles                    %s" % result["roles"])
 
     over = []
