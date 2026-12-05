@@ -16116,9 +16116,13 @@ def test_the_warm_up_re_runs_on_restart_and_on_a_timer():
     interval = [line for line in timer.splitlines() if line.startswith("OnUnitActiveSec=")]
     assert interval, "the warm timer has no OnUnitActiveSec"
     minutes = int(interval[0].split("=", 1)[1].rstrip("min"))
-    assert minutes * 60 < 600, (
-        "the warm timer must fire inside the snapshot cache TTL (600 s), or a reader pays the "
-        "cold build; got %d minutes" % minutes)
+    # Round 326: the bound is **read from the module that owns it**, not retyped. The first version wrote
+    # `600` here while `query.SNAPSHOT_CACHE_TTL_SECONDS` is the definition - and the same failure mode this
+    # project keeps fixing elsewhere was sitting in the test that guards against it.
+    from medradar.tkg.query import SNAPSHOT_CACHE_TTL_SECONDS as _snapshot_ttl
+    assert minutes * 60 < _snapshot_ttl, (
+        "the warm timer must fire inside the snapshot cache TTL (%.0f s), or a reader pays the "
+        "cold build; got %d minutes" % (_snapshot_ttl, minutes))
     assert "WantedBy=timers.target" in timer
     # The memo expires on a clock, not on the file's mtime: any table write bumps mtime and used to invalidate everything.
     memo = (root / "medradar" / "radar" / "dbmemo.py").read_text(encoding="utf-8")

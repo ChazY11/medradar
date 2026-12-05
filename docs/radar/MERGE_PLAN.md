@@ -173,7 +173,7 @@ file                                  mine(+/-)     theirs(+/-)   怎么合
 medradar/radar/pages.py                1328/48        385/35      手工，见下
 medradar/radar/groups.py                613/20        223/5       手工，取我的+他们的
 tools/basis_check.py                    416/0         790/0       见下——互补，不是冲突
-tests/test_radar_intel_sources.py       141/4         926/1       取他们的（大 6 倍）
+tests/test_radar_intel_sources.py       141/4         926/1       取他们的**但保留我改的四处**，见下
 LEARNINGS.md                            319/0          22/0       取我的，末尾补他们的条目
 KNOWN_ISSUES.md                          26/14           2/0       取我的（14 行删除是我的修正）
 tools/selfcheck.py                       17/1            7/0       手工，两处都小
@@ -204,6 +204,51 @@ medradar/radar/checklist_review.py         5/0            3/1       取我的，
 
 **这是我第 288 轮重写他们的那个文件留下的账**——当时是对的（那时他们没有逐年检查），现在两边都长了，
 **它不再是谁替代谁，而是两份互补的实现。**
+
+### `test_radar_intel_sources.py`：不能整份取他们的
+
+我改的四处里有三处是**修正现在不成立的断言**，整份取他们的会把这四处丢掉：
+
+```
+我改的                                         旧断言现在成立吗
+"/search","/radar","/map","/answer","/code"    加了 "/person", "/groups" —— 不取就丢两个页面的门禁
+  -> +"/person","/groups"
+assert "OnUnitActiveSec=30min" in timer        看下一节——这是个真缺陷
+  -> 读出分钟数，断言 < 快照缓存 TTL
+assert "root cause not established" in issues  **不成立**：那句话在 KNOWN_ISSUES.md 里已经没有了
+  -> 改成「打开参考库失败后重试一次」
+groups 里的 SELECT 断言                          -> 换成两个基数的注释与断言
+```
+
+**实测**：把他们的 926 行整份换上，立刻红一条：
+
+```
+assert "OnUnitActiveSec=30min" in timer
+E   AssertionError: ... OnBootSec=10min ...
+FAILED tests/test_radar_intel_sources.py::test_the_warm_up_re_runs_on_restart_and_on_a_timer
+```
+
+**但那不是他们的错**——他们的分支确实把 `deploy/ops/medradar-warm.timer` 改成了 30min（27/5 行）。
+
+**真正的问题在下一节。**
+
+### 那个 30min 是第 37 轮修过的缺陷，他们那条线又有了
+
+```
+medradar/radar/query.py:47   SNAPSHOT_CACHE_TTL_SECONDS = 600.0
+
+HEAD           OnUnitActiveSec=5min    300s   PASS
+feat/intel-v2  OnUnitActiveSec=30min  1800s   FAIL —— 读者付冷构建
+```
+
+**我这条线第 37 轮把 30min 改成 5min，理由写在测试的注释里**：快照缓存 600 秒，30 分钟的定时器留了二十分钟
+**第一个到达的读者付 10.0 秒重建**，而重建在单 worker 上把所有人堵在后面。
+
+**他们那条线没有这个修复。** 所以合并时 **`deploy/ops/medradar-warm.timer` 取我的（5min）**，不是取他们的，
+也不是「两边都行」——**是有一个会被测试判定的对错。**
+
+**顺带修了我自己的一个毛病**：那条断言原来把 `600` 手写在测试里，而定义在 `query.py`。
+现在从模块读（第 262 轮的规矩，这次犯在自己写的测试上）。
 
 ### `pages.py` 是唯一真正难合的
 
