@@ -149,6 +149,11 @@ CHECKS: tuple[tuple[str, list[str], str, bool], ...] = (
     # The real gap was that nothing compared the page against the probe, so the page could stop naming a source and no one would know. This is that
     # comparison: every source the probe observed must be **named** on the page. Presence, not vocabulary - the two sides use different words for
     # the same status, and comparing words would invent mismatches.
+    # Round 64: a bounded backfill added 4,081 trials and `/sources` kept showing 2,656, because the page reads **materialised** counts from
+    # `store_stats` and only the nightly refreshes them. Nothing noticed; the site simply told yesterday's truth. This compares the snapshot with a
+    # live count, tolerating a small drift only while the snapshot is fresh (the nightly writes while it reads).
+    ("stats parity", [str(ROOT / "tools" / "stats_parity.py")],
+     "页面读到的数量与库里的实际数量不一致——页面在报告旧快照", True),
     ("source parity", [str(ROOT / "tools" / "source_parity.py")],
      "页面没有提到一个已经停止的数据源——沉默与健康在读的人眼里是一样的", True),
     ("source freshness", [str(ROOT / "tools" / "source_freshness.py")],
@@ -261,6 +266,7 @@ GUARDS: dict[str, str] = {
     # nothing on the site said so. This guards the sentence a reader takes for granted: that the numbers on the page are still being fed.
     "source freshness": "「这些数字还在更新」——某个源今天新坏掉时，页面上的数就停在旧值，而页面仍然 200",
     "source parity": "「页面把每个源都写出来了」——探针知道的源若在页面上消失，读者看到的就是一片没有缺口的覆盖",
+    "stats parity": "「页面上这个数」就是库里的那个数——页面读的是物化快照，快照旧了，读者看到的就是昨天的真相",
 
     "host audit": "「只在本机监听」这句话——每个公网监听端口都有解释",
     "link audit": "页面上的每个链接都能被路由接住，且参数名与路由一致",

@@ -17560,6 +17560,49 @@ def test_an_immutable_snapshot_is_loaded_once_per_input():
     assert "_SNAPSHOT_CACHE[_snapshot_key(base, review_db)] = dataset" in source
 
 
+def test_the_pages_count_must_match_the_database():
+    """Programme round 64, first round of the three-company assignment. A bounded backfill added **4,081 trials** (2,656 -> 6,737) and `/sources`
+    kept showing 2,656: the page reads **materialised** counts from `store_stats`, which only the nightly refreshes. Nothing noticed - the site
+    simply told yesterday's truth, which is the failure this programme keeps finding in new clothes.
+
+    The check compares each materialised count with a live query and fails when they disagree, tolerating a small drift only while the snapshot is
+    fresh (the nightly writes while it is read)."""
+    import sqlite3
+    import subprocess
+    import sys
+    import tempfile
+    from pathlib import Path as _P
+
+    root = _P(__file__).resolve().parents[1]
+    tool = root / "tools" / "stats_parity.py"
+    body = tool.read_text(encoding="utf-8")
+    assert "store_stats" in body and "COUNT(DISTINCT nct_id)" in body
+    assert "--max-age-hours" in body and "--tolerance" in body
+
+    with tempfile.TemporaryDirectory() as folder:
+        db = _P(folder) / "tiny.db"
+        conn = sqlite3.connect(db)
+        conn.execute("CREATE TABLE trial (nct_id TEXT)")
+        conn.executemany("INSERT INTO trial VALUES (?)", [("NCT1",), ("NCT1",), ("NCT2",)])
+        conn.execute("CREATE TABLE store_stats (key TEXT, value TEXT, updated_at TEXT)")
+        conn.execute("INSERT INTO store_stats VALUES ('trials', '1', '2026-12-05T01:00:00+00:00')")
+        conn.commit()
+        conn.close()
+
+        # A minute-old snapshot with a 3x difference is a real disagreement, whatever the age.
+        stale = subprocess.run([sys.executable, str(tool), "--db", str(db)], capture_output=True, text=True)
+        assert stale.returncode == 1, stale.stdout + stale.stderr
+        assert "页面读 1" in stale.stdout and "库 2" in stale.stdout
+
+        # Make the counts agree: no drift, no failure.
+        conn = sqlite3.connect(db)
+        conn.execute("UPDATE store_stats SET value = '2', updated_at = '2099-01-01T00:00:00+00:00' WHERE key = 'trials'")
+        conn.commit()
+        conn.close()
+        agree = subprocess.run([sys.executable, str(tool), "--db", str(db)], capture_output=True, text=True)
+        assert agree.returncode == 0, agree.stdout + agree.stderr
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 
