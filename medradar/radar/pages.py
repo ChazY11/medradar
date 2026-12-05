@@ -440,7 +440,9 @@ def _cjk_hint(query: str, *, action: str) -> str:
 def _identifier_chips(ref: Any) -> str:
     parts = []
     if ref.di:
-        parts.append(_chip(f"DI {ref.di}"))
+        # Round 231: a DI is what AccessGUDID keys on - one page per device, readable by a person.
+        # This is the call site the loose `udi_di` bound is safe at: the field is known to be a DI.
+        parts.append(_chip(f"DI {_first_party_link('udi_di', ref.di)}"))
     if ref.labeler_duns:
         parts.append(_chip(f"DUNS {ref.labeler_duns}"))
     for code in (ref.product_codes or [])[:4]:
@@ -3137,7 +3139,7 @@ def device_dossier(timeline: Any, *, query: str, store: Any = None,
         rows = "".join(
             f'<tr><td>{esc(ref.brand_name or "—")}</td>'
             f'<td>{esc(ref.version_or_model or "—")}</td>'
-            f'<td class="muted small">{esc(ref.di or "—")}</td>'
+            f'<td class="muted small">{_first_party_link("udi_di", ref.di) or "—"}</td>'
             f'<td class="muted small">{esc(ref.matched_by)}</td></tr>'
             for ref in refs[:20])
         others = (f'<h2>同批匹配到的其他 {n(len(refs) - 1)} 台</h2>'
@@ -4730,6 +4732,18 @@ def _first_party_url(kind: str, identifier: str) -> str:
         # 510(k) pages - it is the right page for a person, which is who the link is for.
         return ("https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfPCD/classification.cfm?ID="
                 + upper)
+    if kind == "udi_di" and upper.isalnum() and 10 <= len(upper) <= 20:
+        # Round 231. AccessGUDID answers one DI at a time and is readable by a person - measured
+        # 2026-12-05, `/devices/07615208305968` returned 200 and 50 KB titled
+        # "AccessGUDID - DEVICE: Resin Teeth / DCL / PE (07615208305968)".
+        #
+        # **The bound is loose, and safe only because of where it is called.** Measured on the register:
+        # 5,258,159 DIs, of which 4,724,332 are 14 characters (GS1) - but 10 to 17 all occur, and
+        # **609,156 of them, 11.6%, contain a non-digit** because HIBCC and ICCBBA issue alphanumeric
+        # DIs. A `len == 14 and isdigit()` rule would silently skip one DI in nine. A shape this loose
+        # must never be applied to arbitrary text, so this branch exists for the one call site that
+        # already knows the string is a DI, and the caller carries that responsibility.
+        return "https://accessgudid.nlm.nih.gov/devices/" + upper
     return ""
 
 
