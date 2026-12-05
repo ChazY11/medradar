@@ -860,7 +860,26 @@ def lineage_page(q: str = "") -> str:
             f'<b>{n(stats.get("edges"))}</b> 条边；<b>{n(stats.get("edges_resolving_in_corpus"))} 条'
             f'（{stats.get("resolution_percent")}%）</b>能连到语料里的另一份摘要，其余指向 2000 年之前、'
             '本语料没有收录的批文——<b>那条链到此为止，不是没有前代</b>。</p>'
-            '<p class="muted small">这是<b>申请人对 FDA 的等同性主张</b>：同一件事，加了这些改动。'
+            # Round 343 (audit 12/20). **The headline said every edge is an equivalence claim; 85% are not.**
+            # `stats["methods"]` holds the split and the page never printed it. Measured on
+            # `k510_lineage.json` 2026-12-06 by counting every `method` field across the 25,580 edge lists:
+            #
+            #     substantial_equivalence    7,886   (14.7%)   confidence: 7,457 high + 429 medium
+            #     mention                   45,618   (85.3%)   confidence: low, every one
+            #
+            # The per-chain view already distinguishes them - `mark` maps high/medium/low to 「等同性章节」/
+            # 「等同性章节（未见惯用语）」/「正文提及（弱）」 - so the detail was honest and only the sentence above it
+            # overstated. A reader who read the lede and left was told 53,504 equivalence claims when 7,886 are.
+            + (lambda se, me: (
+                f'<p class="muted small">其中 <b>{n(se)}</b> 条（{100 * se / (se + me):.0f}%）来自'
+                f'<b>等同性章节</b>——那才是申请人向 FDA 声明「与某个前代实质等同」的地方；'
+                f'另外 <b>{n(me)}</b> 条（{100 * me / (se + me):.0f}%）只是<b>正文里提到了</b>一个 K 号，'
+                f'可能是在讲测试方法、也可能在讲另一个产品，<b>不是等同性主张</b>。'
+                f'逐条链路那里每条都标了是哪种。</p>'
+                if (se or me) else ""))(
+                    int((stats.get("methods") or {}).get("substantial_equivalence") or 0),
+                    int((stats.get("methods") or {}).get("mention") or 0))
+            + '<p class="muted small">这是<b>申请人对 FDA 的等同性主张</b>：同一件事，加了这些改动。'
             '它不等于所有权，也不等于新颖性——两家公司可以声称同一个前代。</p>')
     form = ('<form class="card" method="get" action="/lineage">'
             '<label>按 K 号查一份批文的前代与后继：'
