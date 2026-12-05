@@ -71,6 +71,24 @@ def by_key(text: str) -> Group | None:
     return None
 
 
+def for_entity(name: str) -> Group | None:
+    """Which defined group a legal entity belongs to, by the same name patterns that build the group.
+
+    Round 70. A reader lands on `MEDTRONIC SOFAMOR DANEK, INC.` from a search and the page tells them about *that* legal entity - correctly, because
+    the register files entities separately - but it gave no way to reach the group, so the page was a dead end for the question they actually had.
+    """
+    text = str(name or "").upper()
+    if not text:
+        return None
+    for group in GROUPS:
+        for pattern in group.entity_patterns:
+            needle = pattern.strip("%").upper()
+            # "JOHNSON%" style patterns are prefixes; "%DEPUY%" are substrings. Strip the wildcards and match the literal.
+            if needle and needle in text:
+                return group
+    return None
+
+
 def _entities(store, group: Group) -> list[dict[str, Any]]:
     """Every legal entity whose registered name matches, with its device count, DUNS and clearance count.
 
