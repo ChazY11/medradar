@@ -1,3 +1,45 @@
+## 2026-12-05 — Delivery is not part of the fix in my head, only in the checklist
+
+Four rounds in a row found the same thing, each in a different place, each time **after** I had written
+"fixed":
+
+    81   `for script in deploy/ops/*.sh` - only `.sh`, so `radar_health.py` never shipped to
+         `/srv/medradar/ops/`. The live copy and the release copy had the **same md5**, which read
+         as "in sync" and was actually "never touched since November".
+
+    82   `deploy/ops/` also holds five units and a polkit rule. No loop copied them; they had been
+         installed by hand, one at a time. `medradar-pma-project.service` - shipped in round 53 - was
+         never installed, so the PMA projection timer has never run in production.
+
+    87   `tools/selfcheck.py` has no timer and no unit calls it. Forty-two checks, documented as a
+         command a maintainer types. Every check added to it, including round 85's schema comparison,
+         is only as live as somebody's memory.
+
+    94   The merge plan lived at `map-proto/MERGE_PLAN.md`, beside the worktree rather than in it, and
+         carried three different commit counts at once (48, 34, 80).
+
+**The common shape:** the change was correct in all four cases. The question "who runs this, and from
+where" was not asked, because it is not part of the change - it sits between writing the code and
+verifying the code, and neither side's checklist includes it.
+
+**Prevention, in the order that worked:**
+
+1. Ask the question out loud before claiming done: *does this exist somewhere other than my worktree?*
+   That single sentence, asked deliberately in round 94, found the fourth case immediately - the first
+   three were found by accident while doing something else.
+2. Where a file must travel, make the travelling checkable. `tests/test_deploy_reachability.py` requires
+   every file under `deploy/` to be matched by a glob, listed in the drift map, or named in an explicit
+   exception with a reason. A new file with no route turns the suite red.
+3. Do not test what moves. The merge plan's counts change with every commit; a test on them would be red
+   most of the time and green by coincidence, which teaches people to ignore it. Test instead that the
+   file is reachable and that it still warns the reader its numbers age.
+4. A checker compensating for a deployer is a smell, not a fix. `deploy_drift.py` knew about
+   `deploy/ops/radar_health.py` while `deploy_release.sh` silently skipped it - so the symptom was
+   watched and the cause was not.
+
+**What made these hard to see:** in three of the four, both sides showed green. Same md5, exit 0, a
+passing suite. A gap that both ends describe as fine is not visible from either end.
+
 ## 2026-12-05 — A sentence I put in a commit message and later disproved
 
 Commit `f9e04745` ends with a parenthetical:
