@@ -41,7 +41,7 @@ def page_text(base: str, timeout: float = 60.0) -> str | None:
         return None
 
 
-def audit(base: str, state: str | None = None) -> dict:
+def audit(base: str, state: str | None = None, *, timeout: float = 60.0) -> dict:
     probe = probe_rows(state)
     if not probe.get("available"):
         return {"verdict": "unknown", "reason": str(probe.get("reason") or "读不到探针状态"), "missing": []}
@@ -49,7 +49,7 @@ def audit(base: str, state: str | None = None) -> dict:
     if not sources:
         return {"verdict": "unknown", "reason": "探针状态里没有数据源", "missing": []}
 
-    html = page_text(base)
+    html = page_text(base, timeout)
     if html is None:
         return {"verdict": "unknown", "reason": f"页面取不到（{base}/sources）", "missing": []}
 
@@ -71,9 +71,12 @@ def main(argv: list[str] | None = None) -> int:
                                      formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--base", default=DEFAULT_BASE)
     parser.add_argument("--state", default=None)
+    # Round 62: a test that proves "cannot tell" must not be able to take a minute doing it. A closed port fails fast, but a firewall that **drops**
+    # packets makes the same call hang for the full timeout - so the timeout is a flag and the test passes one second.
+    parser.add_argument("--timeout", type=float, default=60.0)
     args = parser.parse_args(argv)
 
-    result = audit(args.base, args.state)
+    result = audit(args.base, args.state, timeout=args.timeout)
     if result["verdict"] == "unknown":
         print(f"  说不了：{result['reason']}")
         return 3
