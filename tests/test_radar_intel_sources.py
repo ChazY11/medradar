@@ -18826,6 +18826,44 @@ def test_the_marked_cell_blind_spot_has_a_ratchet():
     assert "marked cells" in selfcheck
 
 
+def test_the_checker_bypasses_the_page_cache_and_the_ratchet_is_per_page():
+    """Programme round 106. Two loose ends from round 105, and one measurement that changed how I read the checker.
+
+    **The cache.** `basis_check` compares a rendered page against a **live** query, and the page cache is 300 s. After the nightly wrote new
+    observations, `/radar` reported 页面 61,690 · 库 61,797 - a mismatch that was the cache's age, not a page defect. A request that declares itself
+    the operator's checker now bypasses the cache through a contextvar, scoped to that request. Proven on the box:
+
+        不带头  0.015 / 0.039 / 0.022 s      ← 命中缓存
+        带头    4.94 / 6.62 / 6.23 s         ← 每次重新渲染
+
+    **The cost, stated plainly:** the checker went from 2.4 s to **41.4 s** because it no longer reads cached pages. That is the price of comparing
+    page-against-database instead of cache-age-against-database; it is acceptable for a deploy gate and unacceptable as a per-request path, so the
+    next round has to make the fresh read cheaper rather than pretend the cost is not there.
+
+    **The ratchet.** Round 105 compared the total count of marked cells; a list that grew on one page while another shrank would cancel out. Per-page
+    comparison makes each page's growth visible on its own."""
+    from pathlib import Path as _P
+
+    root = _P(__file__).resolve().parents[1]
+    freshness = (root / "medradar" / "radar" / "cache_switch.py").read_text(encoding="utf-8")
+    pages = (root / "medradar" / "radar" / "pages.py").read_text(encoding="utf-8")
+    api = (root / "medradar" / "product" / "api.py").read_text(encoding="utf-8")
+    check = (root / "tools" / "marked_cells_check.py").read_text(encoding="utf-8")
+
+    assert "CACHE_BYPASS" in freshness and "ContextVar" in freshness
+    assert "if CACHE_BYPASS.get():" in pages
+    assert 'CACHE_BYPASS.set(bool(request.headers.get("x-medradar-selfcheck")))' in api
+    assert "CACHE_BYPASS.reset(bypass)" in api, "旁路必须复位，否则同一个 worker 的下一个请求会继承它"
+
+    assert "按页" in check and "grew" in check
+
+    import sys
+    sys.path.insert(0, str(root))
+    from medradar.radar.cache_switch import CACHE_BYPASS
+
+    assert CACHE_BYPASS.get() is False, "默认不能绕过缓存"
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 

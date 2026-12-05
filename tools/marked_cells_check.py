@@ -79,11 +79,24 @@ def main(argv: list[str] | None = None) -> int:
     if not known:
         print("  没有基线——先跑一次 --update-baseline 并确认这些格子确实都是测量")
         return 3
-    if len(distinct) > known:
-        extra = sorted(distinct)[:5]
-        print(f"  盲区变大了：{known} → {len(distinct)}。新增的格子需要有人确认它们仍是测量，不是主张。")
-        for page, text in extra:
+    # Round 106: 按页比。第 105 轮用总数比，部署后 `/preprints` 的列表短了两行，总数 183 → 181 —— 那会让"某页长了、另一页短了"互相抵消，
+    # 也可能让"长的那页"因为"短的页"而被掩盖。分页比之后，每一页的涨落各自可见。
+    before = baseline.get("by_page") or {}
+    grew = []
+    for page, count in sorted(by_page.items()):
+        old_count = int(before.get(page, 0))
+        if count > old_count:
+            grew.append((page, old_count, count))
+    if grew:
+        print("  盲区变大了（按页）：")
+        for page, old_count, count in grew:
+            print(f"    {page}: {old_count} → {count}")
+        print("  每一格都要有人确认它仍是测量，不是主张。")
+        for page, text in sorted(distinct)[:5]:
             print(f"    {page} · {text}")
+        return 1
+    if len(distinct) > known:
+        print(f"  总数上升但按页没有单页上升（{known} → {len(distinct)}）——请核对基线")
         return 1
     if len(distinct) < known:
         print(f"  盲区缩小了：{known} → {len(distinct)}（好事，但请更新基线让数字反映现实）")

@@ -527,6 +527,33 @@ def audit(base: str, db: str, *, pages: dict[str, str] | None = None) -> dict:
         except sqlite3.Error:
             skipped.append({"group": "/device · 规格条目", "why": "spec_counts 表缺失或读不出"})
 
+    # --- /answer 的「行 ≠ 记录」。Round 106, measured on `q=Medtronic`: 行 **1,097** · 去重 **964** · 合并 **133**
+    # (= 1,097 - 964, 也等于按 NCT 分组后多出来的行数). The page printed all three and only one unrelated card-sum was checked, so the very
+    # distinction the constitution is built on (「行数 ≠ 记录数」) was asserted by the page and verified by nobody.
+    _answer_html = fetch_raw("/answer?q=Medtronic")
+    if _answer_html is not None:
+        _pattern = "%MEDTRONIC%"
+        try:
+            _rows = int(conn.execute(
+                "SELECT COUNT(*) FROM trial WHERE title LIKE ? OR lead_sponsor LIKE ?",
+                (_pattern, _pattern)).fetchone()[0] or 0)
+            _distinct = int(conn.execute(
+                "SELECT COUNT(DISTINCT nct_id) FROM trial WHERE title LIKE ? OR lead_sponsor LIKE ?",
+                (_pattern, _pattern)).fetchone()[0] or 0)
+        except sqlite3.Error:
+            _rows = _distinct = -1
+            skipped.append({"group": "/answer", "why": "trial 表读不出"})
+        if _rows >= 0:
+            for label, regex, want in (
+                    ("试验·去重", r"按 NCT 去重：([\d,]+) 个试验", _distinct),
+                    ("试验·行", r"表里是 ([\d,]+) 行", _rows),
+                    ("试验·合并", r"合并掉的 ([\d,]+) 行", _rows - _distinct)):
+                match = re.search(regex, _answer_html)
+                got = _num(match.group(1)) if match else None
+                checks.append({"group": "/answer?q=Medtronic", "quantity": label,
+                               "page": got, "store": want, "ok": got == want,
+                               **({} if match else {"why": "页面上没解析到这个数"})})
+
     # --- /device 的「上限」提示。Round 103, measured: **8** trial query keys are truncated by the 200-row fetch cap, worst `COLLEGE`
     # 自报 13,919 / 已抓 200. A capped count printed as a total is exactly what the constitution forbids, so the page now says it - and this
     # compares the three numbers it says (已抓 / 自报 / 还差) against `trial` and `trial_query_total`.
