@@ -1,3 +1,32 @@
+## 2026-12-05 — Auditing templates with the generator's guard proves nothing
+
+Round 46 built `voice.say`, the check a generated sentence must pass: every number must belong to the
+facts. Round 47 tried to run it over the site's existing sentences, on the theory that a page whose
+verdict carried a figure the data could not account for would show up.
+
+It cannot work, and the attempt is worth recording so nobody runs it again.
+
+The first method was "a number that appears only inside the verdict, nowhere else on the page, is
+probably hand-written". Measured across ten pages: **twelve numbers appear only there** - 5,286,601
+and 27.1 on `/areas`, 985 on `/answer`, 138,327 and 108,778 on `/map`, and more. Every one of them
+is an aggregate: a total or a percentage that the page's table shows as detail and does not repeat
+as a total. The heuristic cannot tell an aggregate from an invention, so it reports a false positive
+on the most careful pages.
+
+The second method died on the same rock, one level down: those sentences are **templates**. Each
+figure in them comes from `n(some_count)` in the code that renders the page. Running them through
+`stray_numbers` and observing that they pass says only that the template was filled - not that it was
+filled correctly. **A guard on generated text cannot audit text that was not generated.**
+
+Two process mistakes as well, both mine: I matched `<p class="verdict">` while the site uses
+`class="verdict"` on several tags, so five pages looked like they had no verdict at all; and I picked
+my own page list, so my "10 of 14" was never comparable to `verdict_sweep`'s "15 of 16". A
+comparison is only a comparison when the two sides are the same list.
+
+**The transferable part.** A constraint is only meaningful against something that can violate it. Ask
+what class of input the checker is for before pointing it at the inputs you already have - a
+trivially-passing audit looks like a success and is the opposite of one.
+
 ## 2026-12-05 — A cache that looked broken because I measured it while something else was writing
 
 Round 37 set out to explain the technology map's 17-second cold build. The first measurement said:
