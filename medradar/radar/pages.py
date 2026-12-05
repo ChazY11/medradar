@@ -5020,6 +5020,28 @@ def _first_party_url(kind: str, identifier: str) -> str:
         # Google Patents is the readable copy for both US and foreign grants; measured 503 against
         # this host on 2026-12-05 (rate limiting, not a wrong URL), so it is linked and not probed.
         return "https://patents.google.com/patent/" + text
+    # Round 316. `PMC\d{6,9}` - **the same bound the audit uses**, so the two cannot drift apart. The first
+    # version accepted any digit count and happily built a URL for `PMC1`, which is not an id; a linker looser
+    # than the guard that checks it is how a page ends up with links to pages that do not exist.
+    if kind == "pmcid" and upper.startswith("PMC") and upper[3:].isdigit() and 6 <= len(upper[3:]) <= 9:
+        # Round 316. The seventh shape, and the one round 315's audit found unguarded: `/preprints` links
+        # seventy PMC ids (from elsewhere) while `/company?q=abbott` printed five as plain text and
+        # `/device?query=K213506` two more - on the deployed side *and* on the branch.
+        #
+        # Measured on the box 2026-12-05: `pmc.ncbi.nlm.nih.gov/articles/PMC10356446/` answers **200** and
+        # redirects to itself over `:443`; the body is a reCAPTCHA interstitial from this host, so the page
+        # cannot be read here. Same position as `patents.google.com` (503) and `accessdata.fda.gov` (anti-bot
+        # countdown) - **the right page for a person, unprobeable for a bot.** NCBI's own `/pmc/articles/PMC…`
+        # form redirects to this host, so the canonical one is used directly.
+        return "https://pmc.ncbi.nlm.nih.gov/articles/" + upper + "/"
+    if kind == "doi":
+        # A DOI is already the canonical identifier; `doi.org` is its resolver. Measured 2026-12-05:
+        # `doi.org/10.1155/2021/2192913` redirected to `hindawi.com/journals/jhe/2021/2192913/` before the
+        # publisher answered 403 to this host - resolution works, the publisher blocks the bot.
+        #
+        # Prefer `pmcid` where both exist: a PMC id points at open full text, a DOI at whatever the publisher
+        # allows.
+        return "https://doi.org/" + text
     if kind == "pma" and upper[:1] in ("P", "N") and upper[1:].isdigit():
         return ("https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfPMA/pma.cfm?id=" + upper)
     if kind == "clearance" and upper.startswith("K") and upper[1:].isdigit():
@@ -5105,16 +5127,20 @@ def _degraded_source_url(identifier: str) -> str:
     text = str(identifier or "").strip()
     if not text:
         return ""
-    if text.upper().startswith("PMC") and text[3:].isdigit():
-        return f"https://pmc.ncbi.nlm.nih.gov/articles/{text}/"
+    # Round 316. **One owner for the PMC shape.** This function has resolved `PMC…` since round 191, and round
+    # 316 added the same shape to `_first_party_url`. Measured: this one had no length bound and would build a
+    # URL for `PMC1`, while the new one required 6-9 digits to match the audit's `PMC\d{6,9}`. Two definitions
+    # of one thing drift (round 262), so the bound lives in one place and this one delegates.
+    pmcid = _first_party_url("pmcid", text)
+    if pmcid:
+        return pmcid
     # `<server>_<doi with '/' written as '_'>` - only the first underscore after the server is the DOI slash.
     for server in ("biorxiv", "medrxiv"):
         prefix = server + "_"
         if text.lower().startswith(prefix):
-            doi = text[len(prefix):].replace("_", "/", 1)
-            return f"https://doi.org/{doi}"
+            return _first_party_url("doi", text[len(prefix):].replace("_", "/", 1))
     if text.startswith("10."):
-        return f"https://doi.org/{text.replace('_', '/', 1)}"
+        return _first_party_url("doi", text.replace("_", "/", 1))
     return ""
 
 
@@ -5904,7 +5930,15 @@ def company_page(*, data: Mapping[str, Any], suggestions: Sequence[str] = (), al
 
     paper_rows = "".join(
         f'<tr><td>{esc(str(item.get("year") or "—")[:10])}</td>'
-        f'<td>{esc(item.get("paper_id") or "")}</td>'
+        # Round 316. This printed `paper_id` as plain text, so `/company?q=abbott` carried **five bare PMC
+        # ids** - measured on the deployed page: PMC13448854, PMC13182386, PMC13687593, PMC13788349,
+        # PMC13655711, each one a row in the 年份 / 编号 / 标题 table. `_paper_link` has resolved both PMC ids
+        # and DOIs since round 211 and the device page has used it since; this table never asked.
+        #
+        # Third instance of exactly this shape, after the patent ids three lines below (round 301) and the
+        # trials page's NCT column (round 314): **a table's own identifier column that does not go through the
+        # helper.** Papers are cited as evidence, so an id a reader cannot open defeats the column's purpose.
+        f'<td>{_paper_link(item.get("paper_id") or "")}</td>'
         f'<td>{esc((item.get("title") or "")[:90])}</td></tr>'
         for item in (data.get("paper_recent") or [])[:8])
     paper_note = ""
