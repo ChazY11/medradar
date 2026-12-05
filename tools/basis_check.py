@@ -197,6 +197,39 @@ def _page_numbers(text: str) -> dict[str, int]:
     return out
 
 
+def _page_years(text: str) -> dict[str, int]:
+    """The per-year stat cells: the rendered form is `<b>55</b><span>2026 年</span>`, i.e. `55 2026 年`.
+
+    Round 297. The timeline is the only quantity on the page sliced **by year**, so a drift in it cannot show
+    up in any other check - and the page marks future years as 「计划」 on the strength of it. The store side
+    recomputes the same per-year counts independently, which matters here more than elsewhere: the page's own
+    value comes from `groups._timeline`, and `test_trial_years_de_duplicate_by_nct` already had to be written
+    because `COUNT(*)` and `COUNT(DISTINCT nct_id)` disagree by one study per duplicated row.
+    """
+    out: dict[str, int] = {}
+    # Round 297. The parenthetical is load-bearing: a planned year renders as `<b>4</b><span>2027（计划）年</span>`
+    # and a `(\d{4})\s*年` pattern silently skipped every one of them - measured, the first version of this
+    # function read 2026 and 2025 from a three-cell timeline and dropped 2027. A year the page marks as planned
+    # is exactly the kind of cell a reader trusts, so it must not be the one that goes unchecked.
+    for number, year in re.findall(r"([\d,]{1,12})\s+(\d{4})(?:（计划）)?\s*年", text):
+        if year not in out:
+            out[year] = _num(number)
+    return out
+
+
+def _store_years(conn: sqlite3.Connection, group, *, years: int) -> dict[str, int]:
+    """Studies per start year, de-duplicated by NCT, over the same window the page shows."""
+    keys = tuple(group.query_keys)
+    if not keys:
+        return {}
+    marks = ",".join("?" for _ in keys)
+    rows = conn.execute(
+        f"SELECT substr(start_date,1,4) AS y, COUNT(DISTINCT nct_id) FROM trial "
+        f"WHERE query_key IN ({marks}) AND start_date IS NOT NULL AND start_date <> '' "
+        f"GROUP BY y ORDER BY y DESC LIMIT ?", keys + (years,)).fetchall()
+    return {str(y): int(n or 0) for y, n in rows if y}
+
+
 def audit(*, base: str, db: str, pages: dict[str, str] | None = None) -> dict[str, object]:
     """Compare page text against SQL. `pages` maps a group key to a saved HTML file."""
     _ensure_import_path()
@@ -242,6 +275,19 @@ def audit(*, base: str, db: str, pages: dict[str, str] | None = None) -> dict[st
                 checks.append({"group": group.key, "quantity": key,
                                "page": page[key], "store": store[key],
                                "agrees": page[key] == store[key]})
+            # Round 297: the timeline, per year, over the same window the page renders.
+            try:
+                from medradar.radar.groups import TIMELINE_YEARS as _YEARS
+            except Exception:  # noqa: BLE001
+                _YEARS = 8
+            page_years = _page_years(text)
+            store_years = _store_years(conn, group, years=_YEARS)
+            for year in sorted(page_years, reverse=True):
+                if year not in store_years:
+                    continue
+                checks.append({"group": group.key, "quantity": "trials " + year,
+                               "page": page_years[year], "store": store_years[year],
+                               "agrees": page_years[year] == store_years[year]})
     finally:
         conn.close()
 
