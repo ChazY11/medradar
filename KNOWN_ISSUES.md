@@ -47,6 +47,7 @@ Ordered by what hurts a reader most. Nothing here is "fine because it is documen
 | --- | --- | --- |
 | K-7 | `/radar` is 5.1 s cold, 0.01 s warm | only page without a cache warm-up |
 | K-8 | `code_stats` snapshot is rebuilt by hand or by the nightly job; the nightly has not completed a full run yet | 2026-12-03 night was killed by the 1 h timeout; the fix ships for the next run |
+| K-26 | **From outside, the homepage's p95 is 4.6 s - the page is fast, the round trip is not.** Measured 2026-12-05, twenty samples from the second box (Nanjing -> Guangzhou, 1 s apart): **median 0.965 s, p95 4.623 s, max 4.755 s, 8 of 20 over 1 s**. The same page measured on the host itself in the same minute: **median about 0.08 s**, with spikes to 0.32-0.37 s. So `QUALITY_GATES 9`'s "every page under ~1 s" holds for rendering and not for delivery, and the two numbers answer different questions. Nothing here is proven to be the network rather than the edge in front of it - what is proven is that a reader in Nanjing waits four seconds at p95 on a page the box renders in eighty milliseconds. Recorded rather than fixed: the next step is to measure the same route through the CDN and directly at the origin, which is a different experiment from this one | `for i in $(seq 1 20); do curl -sS -o /dev/null -w '%{time_total}\n' https://medradar.icu/; done` from tc2, against the same loop on `http://127.0.0.1:8791/` on the host |
 
 ## Blocked on a human
 
