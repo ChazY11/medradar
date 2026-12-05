@@ -18731,6 +18731,37 @@ def test_a_capped_trial_count_says_it_is_capped():
         assert label in tool, label
 
 
+def test_the_self_measurements_that_change_every_night_are_named():
+    """Programme round 103. After the deploy, `selfcheck` reported **2 failures**, and both were the checking apparatus rather than the site:
+
+    * `night verdict` — 「最近一次没有跑完（账本里没有 done）」 at 04:37, while the night (started 04:20) was on `patents:2`. The nightly window is
+      exactly when deploys happen, so this false red was routine.
+    * `number census` — four "new" numbers, all **self-measurements**: `free_gb 1,609 +1,087`, `+1,087 net 0 持平`, `materialised 3 aggregates,
+      127,361 bytes`, `论文全文语料 11,591 个文件`.
+
+    Both are the same lesson this round-series keeps relearning: a rule keyed to prose, or a verdict that cannot tell "in progress" from "stopped",
+    fails for reasons unrelated to the code. This pins the fixes."""
+    from pathlib import Path as _P
+
+    RE = chr(92)
+    root = _P(__file__).resolve().parents[1]
+    verdict = (root / "tools" / "night_verdict.py").read_text(encoding="utf-8")
+    census = (root / "tools" / "number_census.py").read_text(encoding="utf-8")
+
+    # 账本没有 done，但最近一步在 45 分钟内 → 正在跑，不是没跑完
+    assert '"verdict": "running"' in verdict
+    assert "45 * 60" in verdict
+    assert '"running": 0' in verdict, "正在跑不能被判成失败"
+
+    shapes = (
+        "free_gb" + RE + "s+[" + RE + "d,]+" + RE + "s+" + RE + "+[" + RE + "d,]+",
+        "materialised" + RE + "s+" + RE + "d+" + RE + "s+aggregates",
+        "论文全文语料" + RE + "s+[" + RE + "d,]+" + RE + "s+个文件",
+    )
+    for shape in shapes:
+        assert shape in census, shape
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 
