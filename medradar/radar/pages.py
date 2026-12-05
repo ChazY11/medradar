@@ -2393,9 +2393,11 @@ def _same_name_family_block(query: str, others: Sequence[Mapping[str, Any]]) -> 
         name = str(item.get("name") or "")
         duns = str(item.get("duns") or "")
         if duns:
-            # Same name, different DUNS: link by DUNS so the reader lands on that exact entity rather than
-            # whichever one is biggest.
-            head = f'<a href="/company?q={quote(name)}">{esc(name)}</a>'
+            # Same name, different DUNS - and this branch used to say "link by DUNS" while writing the
+            # same `?q=<name>` as the other one, so the reader who clicked `MEDTRONIC, INC.` ran the
+            # matcher again and landed back on `MEDTRONIC SOFAMOR DANEK` (round 217). A DUNS is the
+            # identity FDA issues; the name is a label two entities can share.
+            head = f'<a href="/company?duns={quote(duns)}">{esc(name)}</a>'
         else:
             head = f'<a href="/company?q={quote(name)}">{esc(name)}</a>'
         tail = f' · DUNS {esc(duns)}' if duns else ""
@@ -6948,7 +6950,8 @@ def _prefix_extends(exact_name: str, exact_devices: int,
     return int(bigger_devices or 0) > 2 * int(exact_devices or 0)
 
 
-def _company_data(store: Any, query: str, *, snapshot: Mapping[str, Any]) -> dict[str, Any]:
+def _company_data(store: Any, query: str, *, snapshot: Mapping[str, Any],
+                  duns: str = "") -> dict[str, Any]:
     """Everything the company page shows, in one place, with each absence named."""
     from .papers_index import papers_for_tokens, tokens as tokenise
     from .patents_bulk import patents_for_assignee
@@ -6959,11 +6962,26 @@ def _company_data(store: Any, query: str, *, snapshot: Mapping[str, Any]) -> dic
     out: dict[str, Any] = {"query": query, "found": False}
     row = None
     try:
-        row = store.conn.execute(
-            "SELECT labeler_duns, company_name, device_count FROM udi_company "
-            "WHERE company_name = ? COLLATE NOCASE ORDER BY device_count DESC LIMIT 1",
-            (query,)).fetchone()
+        # Round 217: a name is not an identity. The "other entities" list on this page used to link by
+        # `?q=<name>`, which runs the matcher again and can land back on the same row the reader was
+        # trying to leave - `MEDTRONIC, INC.` and `MEDTRONIC SOFAMOR DANEK, INC.` both answer to the
+        # word "medtronic". A DUNS is the identity FDA issues, so it wins over any name when given.
+        if duns:
+            row = store.conn.execute(
+                "SELECT labeler_duns, company_name, device_count FROM udi_company "
+                "WHERE labeler_duns = ? ORDER BY device_count DESC LIMIT 1",
+                (duns,)).fetchone()
+            if row is not None:
+                out.update({"found": True, "labeler_duns": str(row[0] or ""),
+                            "company_name": str(row[1] or ""),
+                            "devices": int(row[2] or 0),
+                            "matched_by": "DUNS 精确匹配"})
         matched_by = "公司名精确匹配"
+        if row is None:
+            row = store.conn.execute(
+                "SELECT labeler_duns, company_name, device_count FROM udi_company "
+                "WHERE company_name = ? COLLATE NOCASE ORDER BY device_count DESC LIMIT 1",
+                (query,)).fetchone()
         # Round 209, measured on the box 2026-12-05: an exact match can be a shell. `abbott` hits the
         # row `ABBOTT` holding **14** devices, while `ABBOTT VASCULAR INC.` holds **1,876** - the
         # reader asks about a company and lands on an empty registration. Exact-first is right when the
@@ -10100,7 +10118,8 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
 
     @router.get("/company", response_class=HTMLResponse)
     def company_view(q: str | None = Query(None, max_length=120),
-                     alias: str = Query("", max_length=40)) -> Any:
+                     alias: str = Query("", max_length=40),
+                     duns: str = Query("", max_length=20)) -> Any:
         if not q:
             return HTMLResponse(layout(
                 title="公司 · MedRadar",
@@ -10153,7 +10172,7 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
                 return layout(title="设备库不存在 · MedRadar",
                               body=gap_note("device_not_in_udi_register"), active="company")
             try:
-                data = _company_data(store, q, snapshot=_snapshot())
+                data = _company_data(store, q, snapshot=_snapshot(), duns=duns)
                 if alias_from:
                     data["alias_from"] = alias_from
                 # The rising term of the field this company registers most in, from the materialised table.
