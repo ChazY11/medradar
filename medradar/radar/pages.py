@@ -7984,8 +7984,13 @@ def _device_evidence_timeline(timeline: Any, store: Any, limit: int = 10) -> str
                '要么型号归一后对不上——两种情况在「现场失效」一节里分开写。</p>')
     return (f'<h2>证据时间轴</h2>'
             f'<p class="small muted">按日期倒序，共 {len(events)} 条（{esc(kinds)}）；本表显示最近 {len(shown)} 条。'
-            '批文与专利在这一页没有日期可放——批文表只存批文号与正文，专利没有抓授权日——'
-            '所以它们不在轴上，不是没有发生。</p>'
+            # Round 101, measured: the old sentence said 「专利没有抓授权日」, and that is false - `bulk_patent.patent_date` exists (980 rows) and
+            # §4 prints it as 公开日. Patents are still kept off this axis, but for the honest reason: they belong to the **company**, and putting
+            # them on a device's axis would attribute group-level evidence to one device. Clearances genuinely have no date - the 510(k) sidecars
+            # carry only `device_description` and `indications`.
+            '批文确实没有日期可放——510(k) 摘要只存「器械描述」与「适应症」两节，没有决定日期。'
+            '专利有日期（`bulk_patent.patent_date`，§4 的「公开日」就是它），但它属于<b>公司</b>而不是这台设备，'
+            '放到这台设备的轴上会把公司级证据算成单台器械的证据，所以留在 §4。两者不在轴上，都不是没有发生。</p>'
             f'<div class="card"><table><thead><tr><th>日期</th><th>来源</th><th>发生了什么</th></tr></thead>'
             f'<tbody>{rows}</tbody></table></div>{gap}')
 
