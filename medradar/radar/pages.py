@@ -4380,10 +4380,24 @@ def group_page(*, data: Mapping[str, Any]) -> str:
     _patents = data.get("patents") or {}
     _sample = int(_patents.get("sample") or 0)
     _held = int(_patents.get("held") or 0)
+    # Round 333 (audit 1/20). `已落库` was printing `0` for search names that `patent_query_total` has **no row
+    # for at all** - measured 2026-12-05, that table holds two rows in total, both Boston Scientific. So six of
+    # the ten groups showed 「已落库 0」 beside their search names while the group total above said 178, 219, 157,
+    # 20 and 19. 「没有这一行」 and 「抓了 0 条」 are different facts and only one of them is a count.
+    #
+    # **A nonzero `fetched` is itself proof the row existed**, so the dash only appears when both `known` is
+    # falsy *and* nothing was fetched. Without that fallback a caller passing a payload without `known` - which
+    # an older shape does - would see 「未检索过」 beside a number it had just been given.
+    def _landed(item: Mapping[str, Any]) -> str:
+        count = int(item.get("fetched") or 0)
+        if item.get("known") or count:
+            return n(count)
+        return "— 未检索过"
+
     _denominators = "".join(
         f'<tr><td><code>{esc(str(item.get("name")))}</code></td>'
         f'<td class="num">{n(int(item.get("reported") or 0)) if item.get("reported") else "—"}</td>'
-        f'<td class="num">{n(int(item.get("fetched") or 0))}</td>'
+        f'<td class="num">{_landed(item)}</td>'
         f'<td class="small muted">{esc(str(item.get("at") or "")[:10]) or "—"}</td></tr>'
         for item in (_patents.get("queries") or []))
     _latest = "".join(
@@ -4423,7 +4437,9 @@ def group_page(*, data: Mapping[str, Any]) -> str:
            if _denominators else "")
         + (f'<p class="small muted">最近几件：</p><ul class="small">{_latest}</ul>' if _latest else "")
         + '<p class="small muted">源上自报是空的地方，是我们没拿到分母（源站对这个地址返回 503），'
-        '不是它没报。</p></section>')
+        '不是它没报。<b>「— 未检索过」是这张表里从来没有过这个检索名的记录</b>——'
+        '不是抓了 0 条。上面「持有」那一栏是另一个量：按名称族在专利库里匹配到的行，'
+        '两者口径不同，不要相减。</p></section>')
 
     return layout(
         title=f"{label} · MedRadar", active="company",

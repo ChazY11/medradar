@@ -513,11 +513,22 @@ def _patents(store, group: Group) -> dict[str, Any]:
     rows = []
     for name in PATENT_NAMES.get(group.key, ()):
         reported = fetched = 0
+        # Round 333 (audit 1/20). **Whether a row exists at all is a third state, and it was being printed as
+        # zero.** Measured on the production store 2026-12-05: `patent_query_total` holds **2 rows in total**,
+        # both Boston Scientific. So `已落库 0` appeared beside 美敦力 / 强生 / 捷迈邦美 / 史赛克 / 百特 not
+        # because zero patents were fetched, but because **that table has never held a row for those search
+        # names** - an absent row rendered as a count.
+        #
+        # Worse on the same page: 美敦力's group total is `held = 178` (the wildcard match over
+        # `bulk_patent_assignee`), so 「我们持有 178 件」 and 「已落库 0」 were printed four lines apart about the
+        # same group. Both were true of different quantities and neither said which.
+        known = False
         try:
             row = store.conn.execute(
                 "SELECT reported, fetched FROM patent_query_total WHERE assignee = ?",
                 (name,)).fetchone()
             if row:
+                known = True
                 reported, fetched = int(row[0] or 0), int(row[1] or 0)
         except Exception:  # noqa: BLE001 - an old store simply has no denominators
             pass
@@ -537,7 +548,8 @@ def _patents(store, group: Group) -> dict[str, Any]:
             at = str(stamp[0] or "") if stamp else ""
         except Exception:  # noqa: BLE001
             at = ""
-        rows.append({"name": name, "reported": reported, "fetched": fetched, "at": at})
+        rows.append({"name": name, "reported": reported, "fetched": fetched, "at": at,
+                     "known": known})
 
     latest: list[dict[str, Any]] = []
     if condition:
