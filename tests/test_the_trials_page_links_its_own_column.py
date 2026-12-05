@@ -75,7 +75,7 @@ def test_the_document_separates_the_five_page_kinds():
     """「Merge and it is fixed」 is true for four of them and false for /trials."""
     text = DOC.read_text(encoding="utf-8")
     assert "代码差，第 314 轮修了" in text
-    assert "「合并一下就好了」只对后四行成立" in text
+    assert "「合并一下就好了」只对 `/lineage` 和 `/code` 成立" in text
 
 
 def test_the_lesson_is_recorded_as_a_boundary_not_a_bug():

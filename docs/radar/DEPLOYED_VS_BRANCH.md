@@ -16,25 +16,29 @@ python tools/group_regression.py --db /srv/medradar/reference_slim.db
 
 ## 二、线上的基线（12 个默认页）
 
-```
-page                        linked  bare   页面断言
-/                                1     1
-/trials?q=medtronic              0    16   NCT
-/paper?q=medtronic               0     0
-/company?q=medtronic             0     3   patent
-/company?q=abbott                0     0
-/device?query=infusion           0     1   510k
-/device?query=K213506            0    20   510k
-/lineage                         0    16   510k
-/code?code=NGY                   0     0   **missing fda.gov**
-/code?code=GCJ                   0     0   **missing fda.gov**
-/preprints                       0     0
-/sources                         0     0
+**第 315 轮加了 PMCID 和 DOI 两个形状之后，这个数从 57 变成 68——多出来的 11 个以前审计看不见。**
 
-TOTAL  linked=1   bare=57   failures=2
+```
+page                        linked  bare  unlinked  说明
+/                                1     2         0  两个散文例子，capped
+/trials?q=medtronic              0    16        16  NCT
+/paper?q=medtronic               1     1         0  「例如 PMC13713206」，capped
+/company?q=medtronic             0     3         3  patent
+/company?q=abbott                0     5         5  **PMCID——以前报 0/0**
+/device?query=infusion           0     1         0  510k，capped
+/device?query=K213506            0    22        22  510k 20 + PMCID 2
+/lineage                         0    16        16  510k
+/code?code=NGY                   0     0         0  缺 fda.gov
+/code?code=GCJ                   0     0         0  缺 fda.gov
+/preprints                      70     2         2  PMCID 70/1 · DOI 0/1
+/sources                         0     0         0
+
+TOTAL  linked=72   bare=68   unlinked=64   failures=2
 ```
 
-**57 个裸标识符在 6 个页面上，加两条页面级失败。**
+**审计认的形状从四个变六个：NCT / PMA / 510k / patent / PMCID / DOI。**
+
+**`product_code` 和 `udi_di` 仍然不认**——三字母那个被量过、否掉了（见第五节）。
 
 ## 三、分支那边
 
@@ -94,8 +98,13 @@ group_regression.py
 | --- | --- | --- | --- |
 | `/trials?q=…` | 16 裸 | 50 裸 → **修后 0** | **代码差，第 314 轮修了** |
 | `/lineage` | 16 裸 | 15 链 / 1 裸（excused） | 部署差 |
-| `/company?q=…` | 3 裸 | 0 | 部署差（第 301 轮修过） |
-| `/device?query=K…` | 20 裸 | 0 | 部署差（第 302 轮量出） |
+| `/company?q=…` | 3 + **5 PMCID** | patent 已链；**PMCID 仍裸** | 部署差 + **链接器缺形状** |
+| `/device?query=K…` | 20 + **2 PMCID** | 510k 已链；**PMCID 仍裸** | 部署差 + **链接器缺形状** |
 | `/code?code=…` | 缺 FDA 链接 | 有 | 部署差（第 312 轮验过） |
+| `/preprints` | 70 链 / 2 裸 | 同类 | **链接器缺形状** |
 
-**「合并一下就好了」只对后四行成立。第一行是这一轮才修的真代码缺陷。**
+**「合并一下就好了」只对 `/lineage` 和 `/code` 成立。**
+
+**而 `_first_party_url` 到现在只认六种，没有 `pmcid`、没有 `doi`**——所以 `/company?q=abbott` 那 5 个、`/device` 那 2 个、`/preprints` 那 1 个，**分支上也修不了，得先给链接器加形状。**
+
+**那是下一件该做的事，不是合并能带过去的。**

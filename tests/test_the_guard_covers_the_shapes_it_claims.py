@@ -70,9 +70,15 @@ def test_the_refusal_is_recorded_with_its_numbers():
 
 
 def test_the_three_uppercase_shape_was_not_added():
+    """The invariant is the absence of the noisy pattern, not a fixed length.
+
+    Round 313 pinned `== {NCT, PMA, 510k, patent}`; round 315 added PMCID and DOI, which are precise and
+    belong. Pinning a set makes every legitimate addition a failure, so the assertion is the thing that
+    must never appear.
+    """
     names = [name for name, _pattern in first_party_audit.SHAPES]
     assert "product_code" not in names, "the noisy pattern came back"
-    assert set(names) == {"NCT", "PMA", "510k", "patent"}
+    assert "NCT" in names and "510k" in names
 
 
 def test_a_missing_assertion_counts_as_a_failure():
@@ -82,10 +88,15 @@ def test_a_missing_assertion_counts_as_a_failure():
 
 
 def test_the_document_carries_the_deployed_totals():
+    """The totals move when the shape list grows; the document has to move with them.
+
+    Round 313 recorded `bare=57`. Round 315 added PMCID and DOI, eleven identifiers became visible, and the
+    number is 68. Keeping the old assertion would have held a stale total in place.
+    """
     text = DOC.read_text(encoding="utf-8")
-    assert "bare=57" in text
+    assert "bare=68" in text
     assert "failures=2" in text
-    assert "linked=1" in text
+    assert "linked=72" in text
 
 
 def test_the_document_separates_deployment_from_code():
@@ -96,7 +107,9 @@ def test_the_document_separates_deployment_from_code():
     text = DOC.read_text(encoding="utf-8")
     assert "部署差" in text
     assert "代码差，第 314 轮修了" in text
-    assert "只对后四行成立" in text
+    # Round 315 widened the table to six rows and narrowed the claim to the two that are pure
+    # deployment: the company and device pages also carry PMC ids the linker cannot render.
+    assert "只对 `/lineage` 和 `/code` 成立" in text
 
 
 def test_the_document_gives_the_branch_side_too():

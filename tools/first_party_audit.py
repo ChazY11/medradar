@@ -35,6 +35,15 @@ SHAPES = (
     ("PMA", re.compile(r"\bP\d{6}\b")),
     ("510k", re.compile(r"\bK\d{6}\b")),
     ("patent", re.compile(r"\b(?:US[A-Z]?\d{6,}[A-Z]\d?|[A-Z]{2}\d{6,}[A-Z]\d?)\b")),
+    # Round 315. **`/preprints` links seventy PMC ids and the audit could not see any of them.** It reported
+    # `0 bare` on a page carrying seventy-one, which is a zero about the shape list rather than about the page -
+    # the same sentence rounds 306, 313 and 314 each produced.
+    #
+    # Both patterns are precise, which is why they are here and the three-uppercase one is not: `PMC\d{6,9}` and
+    # `10.\d{4,9}/…` match nothing else on these pages. Measured on the deployed `/preprints` before adding them:
+    # PMID 0/0, and the only DOI outside an anchor is inside a quoted retraction notice.
+    ("PMCID", re.compile(r"\bPMC\d{6,9}\b")),
+    ("DOI", re.compile(r"\b10\.\d{4,9}/[A-Za-z0-9._()/:+-]{3,}")),
 )
 
 #: Pages worth auditing by default: the ones that render rows of records.
@@ -112,6 +121,12 @@ EXCUSED = {
         ("the landing page names K213506 in the sentence explaining what can be searched - prose", 1),
     ("/lineage", "510k"):
         ("the lineage form names K213440 in the sentence explaining what the form takes - prose", 1),
+    # Round 315. Two PMC ids appear inside sentences rather than in a table cell, and `PMC\d{6,9}` is precise
+    # enough that the distinction is worth making rather than excusing the page wholesale.
+    ("/", "PMCID"):
+        ("the landing page names PMC13713206 as an example of what the box takes - prose", 1),
+    ("/paper*", "PMCID"):
+        ("the paper form names PMC13713206 in the sentence explaining what to type - prose", 1),
 }
 
 
@@ -146,7 +161,14 @@ def _excused(page: str, counts: dict[str, dict[str, int]]) -> set[str]:
     for (fragment, shape), (reason, cap) in EXCUSED.items():
         if not _matches(page, fragment):
             continue
-        if (counts.get(shape) or {}).get("bare", 0) <= cap:
+        present = counts.get(shape) or {}
+        bare = int(present.get("bare", 0) or 0)
+        # Round 315. **Only a shape that is actually on the page can be excused.** The first version read
+        # `counts.get(shape, {}).get("bare", 0)`, which is 0 for an absent shape - and 0 is within every cap, so
+        # `/` "excused" PMCID before PMCID was a shape at all. Harmless to the total (an absent shape contributes
+        # no bare count either way) but wrong to report, and it only surfaced when a second shape landed on a
+        # page that already had an excuse entry.
+        if bare and bare <= cap:
             out.add(shape)
     return out
 
