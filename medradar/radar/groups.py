@@ -361,10 +361,25 @@ def _queries(store, group: Group) -> list[dict[str, Any]]:
             studies = 0
         if not reported and not studies:
             continue
+        # Round 273. A count of 1,678 says nothing a reader can check. Two or three NCT ids with their
+        # start dates **and their status** are this page's route to the register - and the status is not
+        # decoration: the newest studies by start date are `NOT_YET_RECRUITING` with 2027 dates, so a bare
+        # NCT under a heading 「已抓试验」 would present a plan as an activity.
+        recent: list[dict[str, Any]] = []
+        try:
+            for nct, start, status in store.conn.execute(
+                    "SELECT nct_id, start_date, status FROM trial WHERE query_key = ?"
+                    " AND start_date IS NOT NULL AND start_date <> ''"
+                    " ORDER BY start_date DESC LIMIT 3", (key,)):
+                recent.append({"nct": str(nct or ""), "date": str(start or "")[:7],
+                               "status": str(status or "")})
+        except Exception:  # noqa: BLE001 - no sample is one column fewer, not a broken table
+            recent = []
         out.append({"key": key, "reported": reported, "fetched": fetched_rows, "studies": studies,
                     "complete": bool(reported and fetched_rows >= reported),
                     # a generic word's count is not a company's count, whatever the arithmetic says
-                    "generic": key in _GENERIC_QUERY_KEYS})
+                    "generic": key in _GENERIC_QUERY_KEYS,
+                    "recent": recent})
     out.sort(key=lambda item: -item["studies"])
     return out
 

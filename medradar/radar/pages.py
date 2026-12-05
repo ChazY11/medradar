@@ -4135,11 +4135,39 @@ def group_page(*, data: Mapping[str, Any]) -> str:
     entity_rows = "".join(
         f'<tr><td><a href="/company?q={quote(str(item["name"]))}">{esc(str(item["name"])[:60])}</a></td>'
         f'<td class="num">{n(item["devices"])}</td></tr>' for item in entities)
+    def _trial_sample(item: Mapping[str, Any]) -> str:
+        """Two or three NCT ids, each linked, each with its status.
+
+        Round 273: a count of 1,678 is not checkable; three NCT ids are. The status travels with the id
+        because the newest studies by start date are `NOT_YET_RECRUITING` with 2027 dates - a bare NCT
+        under a heading 「已抓试验」 reads as something that has happened.
+        """
+        recent = item.get("recent") or []
+        if not recent:
+            return "—"
+        parts = []
+        for row in recent:
+            status = esc(str(row.get("status") or ""))
+            parts.append(f'{_first_party_link("trial", row.get("nct") or "")}'
+                         f'<span class="small muted"> {esc(str(row.get("date") or ""))}'
+                         f'{" · " + status if status else ""}</span>')
+        return "<br>".join(parts)
+
+    def _completeness(item: Mapping[str, Any]) -> str:
+        """「已抓满」/「还差 N」/「官方未自报」 - three states, and the third is not a failure."""
+        if item.get("complete"):
+            return "已抓满"
+        reported = int(item.get("reported") or 0)
+        if not reported:
+            return "官方未自报"
+        return f"还差 {n(max(0, reported - int(item.get('fetched') or 0)))}"
+
     query_rows = "".join(
         f'<tr><td><code>{esc(str(item["key"]))}</code></td>'
         f'<td class="num">{n(item["studies"])}</td>'
         f'<td class="num">{n(item["reported"])}</td>'
-        f'<td>{"已抓满" if item["complete"] else (f"还差 {n(max(0, item['reported'] - item['fetched']))}" if item["reported"] else "官方未自报")}</td></tr>'
+        f'<td>{_completeness(item)}</td>'
+        f'<td class="small">{_trial_sample(item)}</td></tr>'
         for item in queries)
     # Round 256. The hub answers "how much does this group have"; the question a reader actually asks is
     # "what is it doing now". `groups._timeline` computes it and was checked against the deployed page
@@ -4244,7 +4272,7 @@ def group_page(*, data: Mapping[str, Any]) -> str:
               '<p class="small muted">试验的申办方写的是「Medtronic」这种名字，从不是「MEDTRONIC SOFAMOR DANEK, INC.」。'
               '所以试验只能按<b>检索时用的公司名</b>归组，不能按法人归组——按法人算，真正报器械的那几家会是 0，读起来像「没有研究」。</p>'
               + (f'<table class="grid"><thead><tr><th>查询名</th><th>已抓试验</th>'
-                 f'<th>官方自报</th><th>完整度</th></tr></thead>'
+                 f'<th>官方自报</th><th>完整度</th><th>样本试验（可点开）</th></tr></thead>'
                  f'<tbody>{query_rows}</tbody></table>'
                  if query_rows else no_query_note)
               + '</section>'
