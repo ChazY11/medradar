@@ -1,3 +1,27 @@
+## P2 — 产品测试的昂贵夹具：约 170 秒花在 12 个测试上（round 62 量的）
+
+同一台机器上量了两次全量：**6 分 32 秒**（load1 0.80）与 **27 分 54 秒**（夜间刚跑完、连续多次部署之后）。差别是环境，不是代码——写下来是因为
+"测试变慢了"这个判断必须有负载作伴，否则会去追一个不存在的问题。
+
+耗时排行显示真正的成本是夹具而不是断言：
+
+```
+40.6s  test_review_ledger.py::test_admin_decision_is_visible_and_revocable
+29.3s  test_reviewer_authority.py::test_api_records_agent_authority_for_a_valid_decision
+14.5s  test_products.py::ArtifactTests::test_catalog_is_idempotent_and_preserves_reviewed_entries
+14.4s  test_products.py::ArtifactTests::test_catalog_covers_real_top2000
+11.6s  9.6s  9.5s  9.1s  8.4s  …（前 12 名合计 ≈ 168 秒 / 393 秒）
+```
+
+这些测试里没有 `sleep`：`create_admin_app` 每次都重建申请目录。可选做法（需要单独一轮，且不得放宽断言）：
+
+1. 把目录构建提到 session 级 fixture，测一次而不是每个测试一次；
+2. 或给构建加一个只读的磁盘缓存，按输入哈希键（但会引入"夹具是旧的"这一新风险，要先有失效证据）；
+3. 先只量：把每个测试的 fixture 构建时间记录下来，再决定。
+
+顺带修掉的：`source_parity` 的"说不了"测试原本用工具默认 60 秒超时去打一个关着的端口——机器上拒绝很快，但**被防火墙丢包的环境会挂满一分钟**。现在工具支持
+`--timeout`，测试传 1 秒。
+
 ## ~~P1 — 增长型指标不该用"精确相等"去比~~（round 50 当轮处理，见下）
 
 `audit evidence` 要求最新审计文档里的数与库**精确相等**。对稳定值（申请人记录、受让人数）这是对的；但专利检索命中会在**文档写完之后**继续增长——round 50 里 973 在

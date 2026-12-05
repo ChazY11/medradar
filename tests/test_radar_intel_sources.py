@@ -17492,10 +17492,27 @@ def test_the_coverage_page_must_name_every_source_the_probe_saw():
         path = _P(folder) / "last.json"
         path.write_text(json.dumps(state), encoding="utf-8")
         # The page cannot be fetched in a unit test, so an unreachable base must be "cannot tell", never a pass.
-        result = subprocess.run([sys.executable, str(tool), "--state", str(path), "--base", "http://127.0.0.1:9"],
+        # 1 s: the point of this test is the verdict, not how long a dead port takes. Measure: without it, a firewall that drops instead of refuses
+        # turns this assertion into a 60 s hang.
+        result = subprocess.run([sys.executable, str(tool), "--state", str(path), "--base", "http://127.0.0.1:9",
+                                 "--timeout", "1"],
                                 capture_output=True, text=True)
         assert result.returncode == 3, result.stdout + result.stderr
         assert "说不了" in result.stdout
+
+
+def test_a_cannot_tell_result_does_not_take_a_minute_to_produce():
+    """Programme round 62. The `source_parity` test proves the tool says 「说不了」 when the page cannot be fetched - and it originally did that against
+    a closed port with the tool's **60-second** default timeout. On this box a refused connection fails instantly, so the test looked cheap (2.3 s);
+    on a network that **drops** packets the same call would take a full minute per run. The timeout is now a flag, and the test passes one second."""
+    from pathlib import Path as _P
+
+    root = _P(__file__).resolve().parents[1]
+    tool = (root / "tools" / "source_parity.py").read_text(encoding="utf-8")
+    assert "--timeout" in tool
+    assert "def audit(base: str, state: str | None = None, *, timeout: float = 60.0)" in tool
+    test = (root / "tests" / "test_radar_intel_sources.py").read_text(encoding="utf-8")
+    assert '"--timeout", "1"' in test
 
 
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
