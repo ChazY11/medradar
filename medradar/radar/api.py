@@ -25,7 +25,7 @@ from contextlib import contextmanager
 from pathlib import Path
 from typing import Any, Iterator, Mapping
 
-from fastapi import APIRouter, HTTPException, Query, Response
+from fastapi import APIRouter, Header, HTTPException, Query, Response
 from fastapi.responses import HTMLResponse, JSONResponse
 
 from .graph import (
@@ -649,6 +649,49 @@ def build_router(service: RadarService | None = None) -> APIRouter:
                     for item in items:
                         item["count"] = None
         return {"schema": SCHEMA, "count": len(items), "items": items}
+
+    @router.post("/outside-beacon")
+    def outside_beacon(payload: dict[str, Any],
+                       x_medradar_beacon: str | None = Header(None,
+                                                              alias="X-Medradar-Beacon")
+                       ) -> dict[str, Any]:
+        """One probe result from the outside observer, stored where `/ops` reads it.
+
+        This site cannot test its own availability: a connect to its own public IP takes the
+        loopback path, so an in-host probe measures the loopback and calls it the world. The
+        observer on the second box reaches the site over the internet and sees what a reader sees;
+        measured 2026-12-05, ~400 ms per route, so its verdict is the only one that is evidence.
+
+        Authenticated with a shared token. A beacon anyone can POST is a beacon that can report
+        "fine" while the site is down, which is worse than no beacon - so an unset token means the
+        endpoint refuses rather than accepts.
+
+        The body is stored verbatim apart from a received-at stamp. It is the observer's claim, not
+        ours; `/ops` labels it with who said it.
+        """
+        expected = os.environ.get("MEDRADAR_BEACON_TOKEN", "").strip()
+        if not expected:
+            raise HTTPException(503, detail={"code": "beacon_not_configured"})
+        if (x_medradar_beacon or "").strip() != expected:
+            raise HTTPException(403, detail={"code": "bad_beacon_token"})
+        if not isinstance(payload, Mapping):
+            raise HTTPException(400, detail={"code": "bad_beacon_body"})
+        base = os.environ.get("MEDRADAR_RADAR_DIR", "").strip()
+        if not base:
+            raise HTTPException(503, detail={"code": "radar_dir_unknown"})
+        record = dict(payload)
+        record["received_at"] = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+        target = Path(base) / "outside_probe.json"
+        # Atomic: a reader must never see half a beacon. Same directory, so the rename is atomic.
+        temporary = target.with_suffix(".json.tmp")
+        try:
+            temporary.write_text(json.dumps(record, ensure_ascii=False, sort_keys=True),
+                                 encoding="utf-8")
+            temporary.replace(target)
+        except OSError as error:
+            raise HTTPException(500, detail={"code": "beacon_not_stored",
+                                             "message": str(error)}) from error
+        return {"schema": SCHEMA, "stored": True, "received_at": record["received_at"]}
 
     @router.post("/watchlists")
     def create_watchlist(payload: dict[str, Any]) -> dict[str, Any]:

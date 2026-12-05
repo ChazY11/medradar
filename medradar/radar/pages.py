@@ -1943,6 +1943,7 @@ def ops_page(*, data: Mapping[str, Any], build: Mapping[str, Any] | None = None,
 {_materialised_block(materialised)}
 {_source_line("reference_slim.db 的 materialised_at / <表名>")}
 {_probe_block(probe)}
+{_outside_block()}
 {_source_line("tools/store_probe.py 的最近一次运行（release 内的 probe 摘要）")}
 {_inventory_block(inventory or [])}
 {_source_line("对每份数据的 stat()，不打开任何文件")}
@@ -3741,6 +3742,94 @@ def _domain_block(radar_dir: Any = None) -> str:
             + (f'<p class="small muted">还差两步，都在控制台里：</p><ol class="small muted">{steps}</ol>' if not ready else "")
             + f'<p class="muted small">检查时间 {esc(str(state.get("checked_at") or "")[:16].replace("T", " "))}；'
               '检查器是 <code>tools/domain_preflight.py</code>，它量的是解析与本机监听，不是「应该快了」。</p>')
+
+
+def _outside_block(radar_dir: Any = None) -> str:
+    """What the observer outside this box last measured, and whether the reading is still current.
+
+    The site cannot test its own availability - a connect to its own public IP takes the loopback path
+    - so `tools/entry_audit.py` records an operator-side verdict into `entry_probe.json`. That is a
+    one-off check. This block is the continuous one: the second box probes `/` and `/ops` every five
+    minutes over the internet and POSTs the result to `/api/outside-beacon`, which stores it beside
+    the ledger.
+
+    Two things it must not do: claim the numbers are ours (they are the observer's), and report a
+    stale reading as a live one. Measured cadence is 5 minutes, so a reading older than 20 minutes
+    means the observer stopped, and the block says that instead of showing yesterday's latency.
+    """
+    from pathlib import Path as _P
+
+    import json as _json
+    import os as _os
+    from datetime import datetime as _dt
+    from datetime import timezone as _tz
+
+    base = str(radar_dir or "").strip()
+    if base in ("", "."):
+        base = str(_os.environ.get("MEDRADAR_RADAR_DIR") or "").strip()
+    root = _P(base) if base and base != "." else None
+    state: dict = {}
+    if root is not None:
+        try:
+            state = _json.loads((root / "outside_probe.json").read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            state = {}
+    if not state:
+        return ('<p class="small muted">还没有站外持续观测。第二台机器每 5 分钟探测一次 '
+                '<code>/</code> 与 <code>/ops</code>，把结果 POST 到 '
+                '<code>/api/outside-beacon</code>；这条通路没通之前，本页只能说"不知道"。</p>')
+
+    received = str(state.get("received_at") or "")
+    age_minutes = None
+    if received:
+        try:
+            moment = _dt.strptime(received, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=_tz.utc)
+            age_minutes = (_dt.now(_tz.utc) - moment).total_seconds() / 60.0
+        except ValueError:
+            age_minutes = None
+    stale = age_minutes is not None and age_minutes > 20
+    observer = str(state.get("observer") or "站外观测点")
+
+    if stale:
+        head = (f'<p class="small"><b>读数已过期</b>：最后一次收到是 {age_minutes:.0f} 分钟前'
+                f'（看到的时间 {esc(received[:16].replace("T", " "))} UTC）。'
+                f'观测点每 5 分钟推一次，20 分钟没消息说明它自己停了——'
+                f'这不等于站点挂了。</p>')
+    else:
+        head = (f'<p class="small">站外观测（{esc(observer)}，'
+                f'{age_minutes:.0f} 分钟前收到）</p>' if age_minutes is not None
+                else f'<p class="small">站外观测（{esc(observer)}）</p>')
+
+    routes = state.get("routes") or {}
+    rows = []
+    for name, item in routes.items():
+        if not isinstance(item, Mapping):
+            continue
+        status = item.get("status")
+        last = item.get("last_ms")
+        median = item.get("median_ms")
+        ok = isinstance(status, int) and 200 <= status < 400
+        mark = "ok" if ok else "FAIL"
+        rows.append(
+            f'<tr><td>{esc(str(name))}</td>'
+            f'<td class="small">{esc(str(status) if status is not None else "—")}</td>'
+            f'<td class="small muted">'
+            f'{("&lt; " if mark == "ok" else "")}{esc(str(last) if last is not None else "—")} ms</td>'
+            f'<td class="small muted">{esc(str(median) if median is not None else "—")} ms</td>'
+            f'<td class="small">{esc(mark)}</td></tr>')
+    table = (
+        '<div class="card"><table><thead><tr><th>路由</th><th>状态</th>'
+        '<th>最近</th><th>中位</th><th></th></tr></thead><tbody>'
+        + "".join(rows) + '</tbody></table></div>' if rows else "")
+
+    streak = state.get("streak")
+    failing = state.get("failing")
+    verdict = ""
+    if isinstance(streak, int) and streak > 0:
+        verdict = (f'<p class="small"><b>连续失败 {streak} 次</b>'
+                   f'{("（" + esc(str(failing)) + "）") if failing else ""}——'
+                   f'观测点已经会写 ALERT 文件，但还没有推送渠道。</p>')
+    return head + verdict + table
 
 
 def _entry_block(probe: Any = None, radar_dir: Any = None) -> str:
