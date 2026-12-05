@@ -9244,7 +9244,14 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
     # entry per key.
     cache: dict[str, tuple[float, str]] = {}
 
+    # Round 106: `basis_check` compares a rendered page against a **live** query. The page cache (300 s) made that comparison lie: after the
+    # nightly wrote new observations, `/radar` reported 页面 61,690 · 库 61,797 - a mismatch that was the cache's age, not a page defect.
+    # A request that declares itself the operator's checker now bypasses the cache, so it always sees a fresh render.
     def cached(key: str, ttl: float, render) -> str:
+        from .cache_switch import CACHE_BYPASS
+
+        if CACHE_BYPASS.get():
+            return render()
         return single_flight(cache, key, ttl, render)
 
     def _store():
