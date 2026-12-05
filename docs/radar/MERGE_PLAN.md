@@ -85,8 +85,19 @@ docs/radar/OPS.md                生成物，改完重跑生成器
 tests/test_radar_intel_sources.py
 ```
 
-**合并后必须重跑**：全量 pytest、`tools/governance/check_licence.py`、`tools/merge_plan_counts.py`、
-以及 `tools/first_party_audit.py`（十组页的裸标识符现在是 0，合并不能把它带回去）。
+**合并后必须重跑**：
+
+```
+python -m pytest -q                                  全量
+python tools/governance/check_licence.py             licence 门禁
+python tools/merge_plan_counts.py                    这份清单里那组数
+python tools/group_regression.py --db <store>        <<< 十组页的两个判据
+```
+
+最后一条是第 291 轮做的：渲染十组页，然后跑 `basis_check`（页面 vs 库，54 项）和 `first_party_audit`
+（裸标识符，10 页）。合并前实测 **54 项 0 分歧、10 页 0 个裸标识符**——合并正好是会把它们弄回去的那个
+事件，所以它必须是一条命令，而不是两条手工步骤。它抓不到的是**路由**本身（`/company?q=` 有没有接上），
+那由 `test_company_page_reaches_its_group` 守。
 
 > **这份计划会过期，而且过期时不会报错。** 2026-12-05 复核：文件写着 34 个 commit，分支上是 80；「仍未闭环」六项里两项（K-26、K-24）已被第 74/75 轮查清，一项（告警推送）已经做到六层通、只差人来选渠道。合并前先跑 git rev-list --count feat/intel-v2..HEAD --no-merges 和 KNOWN_ISSUES.md 对照，不要按这里的行数执行。
 
