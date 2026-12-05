@@ -23,8 +23,70 @@ licence 门禁    PASS (20 checks, 0 failures, 1 warning)
 部署前提        用户/权限/10 条命令 全部在机器上验过
 部署顺序        代码先于数据不 500（test_deploy_order_safety.py 钉住）
 数据可重建      officials 2,709 行 / pma 57,478 行，两份 JSONL 都在 /srv/medradar/backfill/
-冲突            无
+冲突            有 —— 见下面「两条线各修了什么」
 ```
+
+## 两条线各修了什么（第 284 轮实测）
+
+这个分支和部署那条线**不是新旧关系，是同一个 merge base 上分岔的两条线**：
+
+```
+merge-base(本分支, 部署的 067305ea) = 446cf060
+本分支     128 个提交（十组、四种第一手形状）
+部署那条   12 个提交，之后经 PR #153 合进 main
+```
+
+**那 12 个提交里有五个是本分支自己在第 256-275 轮独立重做过的**，因为当时不知道它们存在：
+
+| 那边的提交 | 做的事 | 本分支重做于 |
+| --- | --- | --- |
+| `86bd23a8` | 集团总数取并集，不是逐项相加 | 第 262-263 轮 |
+| `23662032` | 按法人名数，不按 DUNS 行数 | 第 267-268 轮 |
+| `8d65dac7` | 逐年时间线，且不拿未发生的一年当头条 | 第 256-257 轮 |
+| `0055829e` | 专利带源上分母 | 第 271 轮 |
+| `805aab8e` | 批文与失效上集团页；57 秒换成 0.10 秒 | 第 267-268 轮 |
+
+所以合并**不能一边倒**。下面这张表是逐个文件的处置。
+
+### 直接取那边（本分支一行没动）
+
+```
+medradar/radar/export.py         base 1434 / 那边 1457 / 本分支 1434   <- 未改
+medradar/radar/patent_status.py  未改
+tools/google_patents.py          未改
+docs/radar/AUDIT_70.md           本分支没有这个文件
+tools/basis_check.py             本分支没有这个文件
+```
+
+### 必须两边都留（本分支有那边没有的工作）
+
+```
+medradar/radar/pages.py          本分支 11,600+ 行；那边 9,838 行
+                                 本分支有：十组页、四种第一手形状、PMA 拆分、失效大小写、
+                                           时间线、IR 链接、首页索引、兄弟导航
+                                 那边有：/compare 按集团口径（basis / group_basis，
+                                           本分支 grep 为 0）
+                                 -> 逐块合，不要整文件取一边
+```
+
+### 取本分支（那边是同一件事的更早一版）
+
+```
+medradar/radar/groups.py         那边 3 组 / 本分支 10 组
+KNOWN_ISSUES.md                  那边 25 条 / 本分支 35 条，且包含那边每一条
+```
+
+### 需要看一眼
+
+```
+tools/selfcheck.py               两边都加过检查
+medradar/radar/checklist_review.py
+docs/radar/OPS.md                生成物，改完重跑生成器
+tests/test_radar_intel_sources.py
+```
+
+**合并后必须重跑**：全量 pytest、`tools/governance/check_licence.py`、`tools/merge_plan_counts.py`、
+以及 `tools/first_party_audit.py`（十组页的裸标识符现在是 0，合并不能把它带回去）。
 
 > **这份计划会过期，而且过期时不会报错。** 2026-12-05 复核：文件写着 34 个 commit，分支上是 80；「仍未闭环」六项里两项（K-26、K-24）已被第 74/75 轮查清，一项（告警推送）已经做到六层通、只差人来选渠道。合并前先跑 git rev-list --count feat/intel-v2..HEAD --no-merges 和 KNOWN_ISSUES.md 对照，不要按这里的行数执行。
 
