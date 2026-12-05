@@ -4250,6 +4250,13 @@ def group_page(*, data: Mapping[str, Any]) -> str:
            f'（按申请人名称匹配）；' if _pma.get("available") else
            '高风险批准表读不到，<b>PMA 这一半是空的</b>——那是我们的进度，不是它没有；')
         + f'失效记录 <b>{n(_failures_total)}</b> 条（按物化表里这些法人的记录合计）。</p>'
+        # Round 276. The count has no sample and the reader is told why, in the same breath: the source
+        # hands out `mdr_report_key`, our two MAUDE tables keep five columns and neither is the key. Saying
+        # "we cannot open one" beats leaving a number that looks like the others.
+        + ('<p class="small muted">失效这条<b>点不开单条记录</b>：源上每条都带 '
+           '<code>mdr_report_key</code>，但我们的 <code>maude_code_scope</code> 只存了按公司汇总的数，'
+           '没留这个键——<b>这是采集的缺口，不是源没有</b>。补齐之后这里会有样本。</p>'
+           if _failures_total else "")
         + (f'<p class="small muted">PMA 样本（可点开）：{_pma_sample}</p>' if _pma_sample else "")
         + (f'<p class="small muted">{_coverage_note}</p>' if _coverage_note else "")
         + '</section>')
@@ -4889,6 +4896,21 @@ def _first_party_url(kind: str, identifier: str) -> str:
         # must never be applied to arbitrary text, so this branch exists for the one call site that
         # already knows the string is a DI, and the caller carries that responsibility.
         return "https://accessgudid.nlm.nih.gov/devices/" + upper
+    if kind == "mdr" and upper.isdigit():
+        # Round 276. The fifth shape, and the one that does not exist in our data yet. Measured 2026-12-05:
+        # openFDA's `device/event.json` returns `mdr_report_key` and `report_number` (`'10'` for the first
+        # record), and MAUDE's detail page keys on that number - but **neither `maude_failure_index` nor
+        # `maude_code_scope` holds a report key**: their columns are
+        # `product_code, model_norm, brand_norm, event_type, date_received` and
+        # `company_key, codes, events, by_event, swept_codes, computed_at`. So the page can count a
+        # company's failure events and cannot open one, and that is a gap in our harvest rather than a
+        # property of the source.
+        #
+        # This branch exists so the fix has somewhere to land: when a harvest keeps the key, the sample
+        # renders itself. It is `isdigit()` because MAUDE's key is numeric - a report *number* like
+        # `MW5001234` is a different field and would need its own search, not this URL.
+        return ("https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfMAUDE/detail.cfm?mdrfoi__id="
+                + upper)
     return ""
 
 
