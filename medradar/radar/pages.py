@@ -329,6 +329,26 @@ def landing(*, stats: Mapping[str, Any], examples: Sequence[tuple[str, str]],
             f'<th>领域</th></tr></thead><tbody>{rows}</tbody></table></div>')
     else:
         recent_block = ""
+    # Round 280. The ten group hubs existed and nothing linked to them. Measured on the live landing page
+    # 2026-12-05: **zero of the ten names appeared**, and no `href` pointed at a group - so the only way in
+    # was to guess that 「强生」 in the company box resolves to a group rather than to a legal entity. That is
+    # the round-70 dead end one level up: the page was reachable and nothing said so.
+    #
+    # The link goes through `/company?q=<key>` because that is the route that already resolves a group name
+    # (round 66: a `/group` route never registered on the live app).
+    try:
+        from . import groups as _landing_groups
+
+        _group_chips = "".join(
+            f'<a class="chip" href="/company?q={quote(group.key)}">{esc(group.label)}</a>'
+            for group in _landing_groups.GROUPS)
+        top_ten = ('<h2>前十大美国医械</h2>'
+                   '<div class="card"><p class="muted small">这十家各自是一页集团页：法人按器械数、'
+                   '510(k) 与 PMA 批文、失效记录、专利、在研试验，每一项都带能点开的原始记录。'
+                   '集团页按<b>名称族</b>聚合，不是法定集团。</p>'
+                   f'<p class="examples">{_group_chips}</p></div>')
+    except Exception:  # noqa: BLE001 - a landing page without this block is one block fewer
+        top_ten = ""
     body = f"""
 <section class="hero">
 <h1>查一台器械，看完它整个公开生命</h1>
@@ -370,6 +390,7 @@ def landing(*, stats: Mapping[str, Any], examples: Sequence[tuple[str, str]],
 <div class="grid">{cards}</div>
 {counts_note}
 {literature_note}
+{top_ten}
 {stamp}
 {recent_block}
 <h2>这个工具能回答什么</h2>
