@@ -2591,10 +2591,13 @@ def test_the_pages_router_mounts_at_the_site_root():
     paths = [route.path for route in pages_router(_Svc()).routes]
     # Round 15 added /lineage; the claim here is that the router mounts every page at the site root.
     # Round 177 added /code: a product code has its own page, because linking it to the device search landed on 「没有找到」.
+    # Round 305 added /groups: the ten compared on one screen, drawn by the browser. It is also in the gate
+    # allowlist - a route the gate does not list answers 404 to everyone, which is how /areas was invisible for
+    # twenty minutes after it shipped.
     assert sorted(paths) == sorted(["/", "/device", "/sources", "/ops", "/preprints", "/lineage", "/trials", "/topic",
                                     "/company", "/compare", "/download", "/paper", "/areas", "/area",
                                     "/search", "/radar", "/map", "/answer", "/code",
-                                      "/person"])
+                                      "/person", "/groups"])
 
 
 def test_the_alpha_gate_lets_the_new_pages_through_and_nothing_else():

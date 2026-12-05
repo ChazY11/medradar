@@ -1,0 +1,203 @@
+"""Ten companies on one screen, drawn by the browser, with no composite score.
+
+Round 305. Round 304 measured that the site has **zero graphs** and that `/map`'s prose describes one it cannot
+draw. This is the first graph that actually exists, and it is built the way the brief asked for: the server
+ships numbers, the browser draws.
+
+**Why the browser draws it.** `/compare` is the only page on the site that computes live - 0.52 s for four
+companies, about 0.15 s per uncached company (round 303). Layout is presentation, not query work, and the
+numbers are already in the payload.
+
+**Why there is no composite score.** Five quantities on three bases, three samples and three meanings - rounds
+293, 294 and 295 each added a page note because compressing them into one number is the failure this programme
+keeps finding. A bar at 100% here means *largest of these ten*, not *best*, and the page says so twice: once
+above the chart and once under it.
+
+**Why each metric is normalised separately.** Devices are counted in the millions and PMA approvals in the
+hundreds. Putting them on one axis would make the PMA bar invisible, and ranking them together would assert a
+trade-off nobody measured.
+
+**Why the table survives.** The chart is an enhancement. With JavaScript disabled - or a crawler, or a text
+browser - the table underneath is the page, and it carries every number the chart does plus the links.
+"""
+
+from __future__ import annotations
+
+import json
+from typing import Any, Mapping, Sequence
+
+#: Each bar is scaled against the largest of the ten for that metric, never against another metric.
+METRICS: tuple[tuple[str, str, str], ...] = (
+    ("devices", "注册设备", "台"),
+    ("clearances", "510(k) 批文", "个批文号"),
+    ("pma", "PMA 高风险批准", "个批文号"),
+    ("failures", "失效记录", "条"),
+    ("studies", "在研试验", "个"),
+)
+
+#: The notes that must travel with the chart. Each was measured on a specific round and each fixes a reading a
+#: reader would otherwise get wrong from a bar of the right length.
+CAVEATS: tuple[str, ...] = (
+    "条形长度是<b>十家之内的相对大小</b>，不是「更好」或「更差」。五个量<b>各自</b>归一化——器械以百万计、"
+    "PMA 以百计数，画在同一根轴上 PMA 会看不见。条长用<b>对数刻度</b>：实测百特的 2,994 台器械是捷迈邦美 "
+    "133,737 台的 2.2%，线性条只有三个像素，读者会看到八家和一道空隙。轴上写明了刻度，条尾的数字是原值。",
+    "失效记录<b>不是故障率</b>，不能用来比谁更安全：MAUDE 的品牌字段是自由文本、上报自愿，"
+    "我们表里最大的那行属于一家分销商（第 293 轮，按台摊 13 倍跨度）。",
+    "专利在库里 <b>980 件这个样本之内</b>，其中 68% 是脊柱与骨科——一个 0 通常意味着这家不做那个赛道"
+    "（第 294 轮）。",
+    "510(k) 与 PMA <b>不可相加</b>：一个按法人 DUNS 匹配、一个按申请人名匹配，且是两个不同的上市通道"
+    "（第 295 轮）。",
+)
+
+
+def payload(rows: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
+    """The ten groups' numbers, shaped for the client. No conclusions - the browser draws, it does not decide.
+
+    `rows` is one dict per group, each carrying `label`, `key` and the five quantities. Anything missing is
+    `None` and draws no bar, which is a different picture from a bar of length zero.
+    """
+    series: list[dict[str, Any]] = []
+    for row in rows:
+        entry: dict[str, Any] = {"key": str(row.get("key") or ""), "label": str(row.get("label") or "")}
+        for metric, _title, _unit in METRICS:
+            value = row.get(metric)
+            entry[metric] = None if value is None else int(value)
+        series.append(entry)
+    maxima = {
+        metric: max([entry[metric] for entry in series if entry[metric] is not None] or [0])
+        for metric, _title, _unit in METRICS
+    }
+    return {"series": series, "maxima": maxima,
+            "metrics": [{"key": key, "title": title, "unit": unit} for key, title, unit in METRICS]}
+
+
+def _fmt(value: Any) -> str:
+    return "—" if value is None else f"{int(value):,}"
+
+
+def _table(rows: Sequence[Mapping[str, Any]]) -> str:
+    head = "".join(f"<th>{title}</th>" for _k, title, _u in METRICS)
+    body = "".join(
+        "<tr><td>"
+        f'<a href="/company?q={_quote(str(row.get("key") or ""))}">{_esc(str(row.get("label") or ""))}</a>'
+        "</td>"
+        + "".join(f'<td class="num">{_fmt(row.get(m))}</td>' for m, _t, _u in METRICS)
+        + "</tr>"
+        for row in rows)
+    return (f'<div class="card"><table><thead><tr><th>集团</th>{head}</tr></thead>'
+            f"<tbody>{body}</tbody></table></div>")
+
+
+def _esc(value: str) -> str:
+    return (value.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+            .replace('"', "&quot;"))
+
+
+def _quote(value: str) -> str:
+    from urllib.parse import quote
+    return quote(value)
+
+
+#: Deliberately plain: no framework, no build step, ~50 lines. It reads the JSON block, sorts by the first
+#: metric, and writes `<rect>` elements. A page with no JavaScript still shows the table.
+_SCRIPT = """
+(function () {
+  var data = JSON.parse(document.getElementById('groups-chart-data').textContent);
+  var host = document.getElementById('groups-chart');
+  if (!host || !data || !data.series || !data.series.length) { return; }
+  var NS = 'http://www.w3.org/2000/svg';
+  var rowH = 26, gap = 8, labelW = 92, chartW = 460, axisH = 18;
+
+  data.metrics.forEach(function (metric) {
+    var max = data.maxima[metric.key] || 0;
+    var block = document.createElement('div');
+    block.className = 'chart-block';
+    var title = document.createElement('h3');
+    title.textContent = metric.title + '（对数刻度，十家之内的相对大小，不是好坏）';
+    block.appendChild(title);
+
+    var svg = document.createElementNS(NS, 'svg');
+    var h = data.series.length * rowH + axisH;
+    svg.setAttribute('viewBox', '0 0 ' + (labelW + chartW + 8) + ' ' + h);
+    svg.setAttribute('width', '100%');
+    svg.setAttribute('role', 'img');
+    svg.setAttribute('aria-label', metric.title + '：十家相对大小（对数刻度）');
+
+    // Sorted descending so the shape is readable; ties keep their order.
+    var rows = data.series.slice().sort(function (a, b) {
+      return (b[metric.key] || 0) - (a[metric.key] || 0);
+    });
+    // **Log scale, and this is the whole reason the chart is readable.** Linear bars over counts spanning two
+    // to three orders of magnitude make nine of ten rows invisible: measured, 百特's 2,994 devices is 2.2% of
+    // 捷迈邦美's 133,737, so the bar would be three pixels and the reader would see eight companies and a gap.
+    // A log axis is the standard honest answer for magnitudes - it is labelled on the heading and again below.
+    var top = Math.log(Math.max(1, max) + 1);
+    rows.forEach(function (entry, i) {
+      var y = i * rowH + 2;
+      var label = document.createElementNS(NS, 'text');
+      label.setAttribute('x', '0');
+      label.setAttribute('y', y + 14);
+      label.setAttribute('font-size', '11');
+      label.textContent = entry.label;
+      svg.appendChild(label);
+
+      var value = entry[metric.key];
+      if (value === null) {
+        var dash = document.createElementNS(NS, 'text');
+        dash.setAttribute('x', labelW + 4);
+        dash.setAttribute('y', y + 14);
+        dash.setAttribute('font-size', '11');
+        dash.setAttribute('fill', '#888');
+        dash.textContent = '— 未采集';
+        svg.appendChild(dash);
+        return;
+      }
+      var w = Math.max(1, (Math.log(value + 1) / (top || 1)) * chartW);
+      var rect = document.createElementNS(NS, 'rect');
+      rect.setAttribute('x', labelW);
+      rect.setAttribute('y', y + 3);
+      rect.setAttribute('width', w);
+      rect.setAttribute('height', rowH - 10);
+      rect.setAttribute('fill', 'currentColor');
+      rect.setAttribute('opacity', '0.55');
+      svg.appendChild(rect);
+
+      var num = document.createElementNS(NS, 'text');
+      num.setAttribute('x', labelW + w + 4);
+      num.setAttribute('y', y + 14);
+      num.setAttribute('font-size', '11');
+      num.textContent = value.toLocaleString();
+      svg.appendChild(num);
+    });
+    block.appendChild(svg);
+    host.appendChild(block);
+  });
+  host.hidden = false;
+})();
+"""
+
+
+def chart_page(*, rows: Sequence[Mapping[str, Any]], snapshot_at: str = "") -> str:
+    """The whole page body: table first, chart over it, both from one payload."""
+    from .pages import esc, layout
+
+    data = payload(rows)
+    block = json.dumps(data, ensure_ascii=False).replace("</", "<\\/")
+    caveats = "".join(f"<li>{note}</li>" for note in CAVEATS)
+    when = f'<p class="small muted">数据快照：{esc(snapshot_at)}</p>' if snapshot_at else ""
+    body = (
+        "<h1>前十家并排</h1>"
+        '<p class="lede">同一把尺子量五件事，<b>各自归一化</b>。这张图不排名、不打分、不给结论——'
+        "它只把数字放好，让形状能被看见。</p>"
+        + when
+        + '<div id="groups-chart" hidden></div>'
+        + f'<script type="application/json" id="groups-chart-data">{block}</script>'
+        + "<noscript><p class=\"small muted\">这张图需要 JavaScript；下面这张表是同样的数字，"
+          "没有脚本也能读。</p></noscript>"
+        + "<h2>数字（不依赖脚本）</h2>"
+        + _table(rows)
+        + '<div class="card"><h2>读这张图之前必须知道的四件事</h2>'
+        + f'<ul class="small">{caveats}</ul></div>'
+        + f"<script>{_SCRIPT}</script>"
+        + '<p class="small muted"><a href="/">← 回到查询</a></p>')
+    return layout(title="前十家并排 · MedRadar", body=body, active="company")

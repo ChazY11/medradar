@@ -55,6 +55,11 @@ PUBLIC_PAGES = frozenset({"/", "/device", "/device/", "/map", "/map/",
                   "/ops", "/ops/",
                   # Round 177: a product code is the FDA's own analytic unit, so it got a page - and the gate must know it.
                   "/code", "/code/",
+                  # Round 305: the ten groups on one screen, drawn by the browser. **Without this line the page
+                  # answers 404 to everyone, credentials included** - the gate 404s unlisted paths on purpose,
+                  # so a page added without its allowlist entry is invisible rather than unauthorised. That is
+                  # how /areas answered 404 for twenty minutes after it was built and deployed.
+                  "/groups", "/groups/",
                   # The 510(k) lineage page: a read-only view of regulatory continuity claims.
                   "/lineage", "/lineage/",
                   # Who is developing what right now.

@@ -11830,6 +11830,43 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
         return HTMLResponse(map_page(payload=payload if isinstance(payload, Mapping) else {},
                                      snapshot_at=snapshot_at))
 
+    @router.get("/groups", response_class=HTMLResponse)
+    def groups_chart_view() -> Any:
+        # Round 305. The first graph on this site that exists. Round 304 measured **zero** `<svg>` and zero
+        # `<canvas>` on every page - `/map`'s own prose advertises a graph the deployed release cannot draw,
+        # because it has no `map_svg.py` at all.
+        #
+        # Three decisions, each measured:
+        #
+        #   the browser draws      `/compare` is the only live-computed page (0.52 s for four companies,
+        #                          ~0.15 s each uncached); layout is presentation, not query work
+        #   five metrics, five axes  devices run to six figures and PMA approvals to three, so one axis would
+        #                          make the PMA bar invisible - and ranking them together asserts a trade-off
+        #                          nobody measured
+        #   the table stays        with no JavaScript, or a crawler, the table is the page
+        from . import groups as _chart_groups
+        from .groups_chart import chart_page as _chart_page
+
+        store = _store()
+        if store is None:
+            return HTMLResponse(layout(title="前十家并排 · MedRadar", active="company",
+                                       body=gap_note("device_not_in_udi_register")), status_code=503)
+        rows: list[dict[str, Any]] = []
+        try:
+            for group in _chart_groups.GROUPS:
+                data = _chart_groups.summary(store, group)
+                rows.append({
+                    "key": group.key, "label": group.label,
+                    "devices": data.get("devices"),
+                    "clearances": data.get("clearances"),
+                    "pma": (data.get("pma") or {}).get("numbers"),
+                    "failures": (data.get("failures") or {}).get("total"),
+                    "studies": data.get("studies"),
+                })
+        finally:
+            store.close()
+        return HTMLResponse(_chart_page(rows=rows))
+
     # Canonical requests, in the order a first reader is likely to need them. Each one goes through
     # cached(), so the page is rendered once at startup instead of on the first click.
     # Only the pages that are expensive cold. Measured on the 2-vCPU box: priming all seven made the
