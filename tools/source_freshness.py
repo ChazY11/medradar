@@ -107,10 +107,19 @@ def audit(state_path: str) -> dict:
     known = [row for row in broken if row["source_id"] in KNOWN_DEAD]
     fresh = [row for row in broken if row["source_id"] not in KNOWN_DEAD]
     healthy = [row for row in rows if not row["failed"]]
-    # An excuse outlives the problem it excuses unless something says otherwise. Every source in
-    # KNOWN_DEAD here is one a fix is on the branch for, so the moment a deploy lands this check must
-    # start saying "delete that entry" - otherwise the exemption hides the next real breakage of the
-    # same source forever, which is the exact failure mode the list was invented to avoid.
+    # An excuse outlives the problem it excuses unless something says otherwise, so this check must
+    # start saying "delete that entry" once a deploy lands - otherwise the exemption hides the next
+    # real breakage of the same source forever, which is the exact failure mode the list was invented
+    # to avoid.
+    #
+    # Two of the three can recover and one cannot, and the difference is worth stating because I wrote
+    # "every source in KNOWN_DEAD has a fix on the branch" and that was wrong for the third:
+    #   openalex        a counting bug charged a spent budget to the source; fixed -> will stop failing
+    #   openfda_maude   the window query returns 400; fixed -> will stop failing
+    #   draeger         the vendor answers 403. **That will not change.** The only thing the branch
+    #                   alters is the label - ACCESS_BLOCKED instead of a climbing FAILED - so
+    #                   `recovered` can never fire for it, and that is correct rather than a gap in
+    #                   this check.
     recovered = [row for row in rows
                  if row["source_id"] in KNOWN_DEAD and not row["failed"]]
 
