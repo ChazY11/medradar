@@ -17643,7 +17643,8 @@ def test_a_group_name_goes_to_the_group_hub_not_the_smallest_entity():
         assert key in groups, key
     # Devices per entity, trials per query key - two bases, never merged into one number.
     assert "entity_patterns" in groups and "query_keys" in groups
-    assert "SELECT COUNT(*) FROM udi_device WHERE" in groups or "udi_device WHERE" in groups
+    # Round 68 moved this to the 12,537-row aggregate table: the same numbers cost 57 s against `udi_device` and 0.10 s here.
+    assert "FROM udi_company WHERE" in groups
     assert "trial_query_total" in groups
     # And the company route sends a group name to the hub.
     assert "_groups.by_key(q) is not None" in pages
@@ -17674,6 +17675,30 @@ def test_a_small_non_zero_trial_match_does_not_hide_the_group_number():
     # The exact figure survives onto the page.
     assert 'out["trial_exact"] = trial_exact' in source
     assert "以法人名" in source and "检索另有" in source
+
+
+def test_a_partial_clearance_table_says_so_instead_of_printing_zero():
+    """Programme round 68, fifth of the three-company assignment. `udi_premarket` is a **partial** harvest: 20,112 rows / 5,634 submission numbers
+    covering **1,704 of 12,537** labelers. Boston Scientific holds 12,862 devices and **0** rows in it, which is a fact about the harvest, not about
+    the company - printed bare, "0" reads as "no clearances".
+
+    Also the M1 half of the round: the same per-group numbers cost **57 s** against `udi_device` (5.2M rows) and **0.10 s** against `udi_company`
+    (12,537 rows, one per labeler). A page needing 57 s of LIKE scanning cannot exist."""
+    from pathlib import Path as _P
+
+    root = _P(__file__).resolve().parents[1]
+    groups = (root / "medradar" / "radar" / "groups.py").read_text(encoding="utf-8")
+    pages = (root / "medradar" / "radar" / "pages.py").read_text(encoding="utf-8")
+
+    # The aggregate table, not the 5.2M-row device table.
+    assert "FROM udi_company WHERE" in groups
+    assert "FROM udi_device WHERE {condition}" not in groups
+    # Coverage is measured and printed beside the number.
+    assert "def clearance_coverage(" in groups
+    assert "COUNT(DISTINCT submission_number)" in groups
+    assert "覆盖" in pages and "是没采到，不是没有" in pages
+    # Failures come from the materialised per-company table.
+    assert "maude_code_scope" in groups
 
 
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
