@@ -33,10 +33,32 @@ def dataset():
 
 @pytest.fixture(scope="session")
 def client(dataset):
+    """A client whose first request is not the one that pays for the dataset build.
+
+    K-27: `create_app` starts a background thread to build the dataset, and `dataset()` answers
+    **503 `dataset_warming`** while `holder.loading()` is true - correctly, because a real request must
+    not wait on a cold build. But a test has no such constraint, and the test that happens to run first
+    was the one told to retry: `test_events_page_size_bounds` and three others failed with `assert 503
+    == 400` when run alone and passed inside the suite purely because something earlier had already
+    waited out the build. The suite's exit 0 was therefore evidence of ordering, not of correctness.
+
+    `dataset` above does not help here: it loads a Dataset for the tests to inspect, while the app has
+    its own `DatasetHolder` with its own build. So wait on that holder once, here, with a deadline
+    instead of forever - a hanging fixture would be a worse failure than the one being fixed.
+    """
+    import time
+
     from fastapi.testclient import TestClient
 
     from medradar.product.api import create_app
 
     app = create_app(data_dir=DATA_DIR)
     with TestClient(app) as test_client:
+        holder = getattr(app.state, "holder", None)
+        if holder is not None:
+            deadline = time.monotonic() + 180.0
+            while holder.loading() and time.monotonic() < deadline:
+                time.sleep(0.02)
+            # If the build did not finish, let the tests see the real 503 rather than an opaque
+            # failure here - the warming path is itself worth testing.
         yield test_client
