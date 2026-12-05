@@ -7824,6 +7824,11 @@ def compare_page(*, companies: Sequence[Mapping[str, Any]],
             active="company")
 
     def cell(value: Any) -> str:
+        # Round 289. `None` means "not compared on this basis", and printing 0 there says "none" - the
+        # difference between "we did not compare this" and "there is nothing to compare" is the whole subject
+        # of this programme. A group has no defined paper basis, so its column shows a dash.
+        if value is None:
+            return '<td class="num muted" title="集团口径未定义，不参与对比">—</td>'
         return f'<td class="num">{n(value)}</td>'
 
     # The PMA block is a dict on the company page; a comparison needs one comparable
@@ -7875,6 +7880,12 @@ def compare_page(*, companies: Sequence[Mapping[str, Any]],
             return ('<td class="num muted" title="PMA 表读不出来，这一列没有测到">'
 
                     '—<span class="small"> 未测到</span></td>')
+        # Round 289. `None` is "not compared on this basis" - a group has no defined paper basis - and `or 0`
+        # below turns that into the same lie the PMA and clearance cells already guard against. The group
+        # rows set `papers: None` on purpose; this is what reads it.
+        if item.get(key) is None:
+            return ('<td class="num muted" title="集团口径未定义，不参与对比">'
+                    '—<span class="small"> 不比较</span></td>')
         value = item.get(key) or 0
         gap = gap_by_key.get(key)
         if key == "clearances" and int(value) == 0 and item.get("clearances_unlinked"):
@@ -10549,9 +10560,58 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
                 with _phases.phase("names"):
                     names = _compare_names(store, raw, snapshot)
                     names, substitutions = _resolve_compare_names(store, names, snapshot)
+                    # Round 289. A group name must reach the group branch **as typed**. The alias table
+                    # resolves 强生 to "Johnson", which then matched JOHNSON & JOHNSON SURGICAL VISION - a
+                    # 3-device subsidiary - so `/compare?q=美敦力,强生,波士顿科学` produced an empty page. That is
+                    # the round-66 mis-landing, reintroduced here by resolving before looking: reverse the
+                    # substitution for any name that is a group's alias.
+                    from . import groups as _cmp_groups
+                    from .aliases import lookup as _cmp_lookup
+
+                    _group_english: dict[str, str] = {}
+                    for _g in _cmp_groups.GROUPS:
+                        try:
+                            for _hit in _cmp_lookup(_g.key):
+                                if _hit.get("search_as"):
+                                    _group_english[str(_hit["search_as"]).lower()] = _g.key
+                        except Exception:  # noqa: BLE001 - one alias fewer, never a broken comparison
+                            continue
+                    names = [_group_english.get(str(name).strip().lower(), name) for name in names]
+                    for _english in _group_english:
+                        for _key in [k for k in substitutions if str(k).lower() == _english]:
+                            substitutions.pop(_key, None)
                 data = []
-                for name in names:
-                    with _phases.phase(f"company:{str(name)[:14]}"):
+                for position, name in enumerate(names):
+                    # Round 289. The phase name travels in the `X-Render-Phases` header, and HTTP headers are
+                    # latin-1 - a Chinese group name raised UnicodeEncodeError and turned the page into a 500.
+                    # A position is all this label needs to be.
+                    with _phases.phase(f"company:{position}"):
+                        # A group name compares on the group's basis: the union of its legal entities. Without
+                        # this branch `by_key` was never consulted and the column said "not found", which is
+                        # what `/compare?q=美敦力,强生` did. Papers are left out - there is no defined
+                        # group-level paper basis, and 0 would say "no research" about companies with
+                        # thousands.
+                        from . import groups as _cmp_groups_mod
+
+                        _cmp_group = _cmp_groups_mod.by_key(str(name))
+                        if _cmp_group is not None:
+                            _joined = _cmp_groups_mod.summary(store, _cmp_group)
+                            data.append({
+                                "found": True,
+                                "company_name": f"{_cmp_group.label}（{len(_joined['entities'])} 个法人）",
+                                "query": str(name),
+                                "devices": _joined["devices"],
+                                "clearances": _joined["clearances"],
+                                "failures": _joined["failures"]["total"],
+                                "trials": _joined["studies"],
+                                "patents": _joined["patents"]["held"],
+                                "papers": None,
+                                # a zero clearance count keeps its existing explanation when the group sits
+                                # outside the harvested slice
+                                "clearances_unlinked": _joined["clearances"] == 0,
+                                "group": _cmp_group,
+                            })
+                            continue
                         data.append(_company_data(store, name, snapshot=snapshot))
                 # A typed name that matched nothing is where a suggestion belongs: the page already says it
                 # did not take part, and every other column is still there to keep. Measured 2026-11-28:
