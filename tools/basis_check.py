@@ -214,6 +214,30 @@ def audit(base: str, db: str, *, pages: dict[str, str] | None = None) -> dict:
                            "ok": "集团级" in device_text,
                            **({} if "集团级" in device_text else {"why": "公司级数字没有标注"})})
 
+    # --- /areas: four numbers, all readable from `specialty_stats` + `paper_field`. Round 89.
+    areas_text = fetch_plain("/areas")
+    if areas_text is not None:
+        try:
+            rows = conn.execute("SELECT specialty, devices FROM specialty_stats").fetchall()
+            fields = len(rows)
+            total = sum(int(devices or 0) for _, devices in rows)
+            top = max(rows, key=lambda pair: int(pair[1] or 0)) if rows else ("", 0)
+            with_papers = int(conn.execute(
+                "SELECT COUNT(DISTINCT specialty) FROM paper_field").fetchone()[0] or 0)
+        except (sqlite3.Error, ValueError):
+            fields = total = 0
+            top, with_papers = ("", 0), 0
+        if fields:
+            for label, regex, want in (
+                    ("领域数", r"([\d,]+) 个技术领域", fields),
+                    ("注册合计", r"合计\s*([\d,]+)\s*条", total),
+                    ("最大领域", r"最大的是\s*\S+\s*，\s*([\d,]+) 条", int(top[1] or 0)),
+                    ("有论文的领域", r"([\d,]+) / \d+ 个领域已经抓到论文", with_papers)):
+                match = re.search(regex, areas_text)
+                got = _num(match.group(1)) if match else None
+                checks.append({"group": "/areas", "quantity": label, "page": got, "store": want,
+                               "ok": got == want, **({} if match else {"why": "页面上找不到这个数"})})
+
     # --- /lineage: the four numbers come from `k510_lineage.json`'s own `stats` block, so both sides are readable. Round 88.
     lineage_text = fetch_plain("/lineage")
     if lineage_text is not None:

@@ -1,3 +1,12 @@
+
+## A single print of a 25,580-key dict cost more than the round itself (round 88)
+
+Reading `k510_lineage.json` to verify four numbers, I printed the whole top-level dict. `edges` holds **25,580** filenames and each holds a list of
+predecessors, so the dump was tens of thousands of lines - the tool truncated it, the session burned its output budget, and the four numbers I actually
+wanted (`stats.readable`, `filings_with_claims`, `edges`, `edges_resolving_in_corpus`) were five lines deep.
+
+**Prevention**: when inspecting a JSON/DB structure, print **keys and counts only** (`{k: (type(v).__name__, len(v)) for k, v in d.items()}`), then read the
+one block that matters. The same rule applies to `SELECT *` on wide tables: select the columns, and `LIMIT` the rows.
 ## 2026-12-05 — A 4-second first byte that was the network, and a warm cycle that could not have helped
 
 Round 62 found an **uncommitted** edit sitting in `tools/warm_pages.py` since round 41: it added `("home", "/")` to the warm list, justified by
