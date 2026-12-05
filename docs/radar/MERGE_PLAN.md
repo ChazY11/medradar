@@ -164,6 +164,55 @@ python tools/group_regression.py --db <store>        <<< 十组页的两个判�
 `c6f1b05a` **数字闸门**（`voice.py`）· `a8c33c24`+`9b748798` 首页预热（**已撤回**）·
 `99172c26` `0931b19f` LEARNINGS 4 条 · `7dfda88c` K-26
 
+## 两边都动的十个文件，逐个怎么合（第 325 轮实测）
+
+`git merge-base` 是 `446cf060`。按文件量churn：
+
+```
+file                                  mine(+/-)     theirs(+/-)   怎么合
+medradar/radar/pages.py                1328/48        385/35      手工，见下
+medradar/radar/groups.py                613/20        223/5       手工，取我的+他们的
+tools/basis_check.py                    416/0         790/0       见下——互补，不是冲突
+tests/test_radar_intel_sources.py       141/4         926/1       取他们的（大 6 倍）
+LEARNINGS.md                            319/0          22/0       取我的，末尾补他们的条目
+KNOWN_ISSUES.md                          26/14           2/0       取我的（14 行删除是我的修正）
+tools/selfcheck.py                       17/1            7/0       手工，两处都小
+medradar/radar/export.py                 15/2           27/4       取他们的（27>15）
+docs/radar/OPS.md                        11/1            1/0       取我的
+medradar/radar/checklist_review.py         5/0            3/1       取我的，补他们 1 行
+```
+
+### `basis_check.py` 是互补的，两个都要留
+
+两边结构已经分家——**我有 `PROBES` 表，他们有 `audit()` 函数**——但功能是互补的：
+
+```
+只有他们有:  _cache_path  _cache_load  _cache_save  _database_fingerprint  warm
+             → 缓存，重复跑不再每次全扫
+
+只有我有:    _ensure_import_path  _page_years  _store_years
+             _page_coverage  _store_coverage  _page_numbers  _patterns_digest
+             → 逐年时间线与覆盖率数字，116 项检查
+
+共有:        _fetch  _num  _plain  _store_numbers  audit  main
+```
+
+**所以正确做法是：我的检查集 + 他们的缓存。** 取任一边都丢掉一半：
+
+- 取他们的 790 行 → 丢掉逐年检查（那是我第 296/298 轮加的，逐年时间线是「8 年每年都对」的前提）
+- 取我的 416 行 → 丢掉缓存，`basis_check` 每次全扫
+
+**这是我第 288 轮重写他们的那个文件留下的账**——当时是对的（那时他们没有逐年检查），现在两边都长了，
+**它不再是谁替代谁，而是两份互补的实现。**
+
+### `pages.py` 是唯一真正难合的
+
+1,376 行 vs 420 行。他们的改动集中在各页面的第一手链接（`a trail back`），我的集中在集团页、图表、
+第一手形状与审计工具。**两边改的常常是同一个函数的不同位置**，所以按 hunk 合而不是按文件取。
+
+**判据**：合完之后 `python tools/trail_gate.py --base http://127.0.0.1:8791` 必须 exit 0，
+`python tools/group_regression.py` 必须 PASS。**那两条不成立，就不是合完了。**
+
 ## 部署顺序
 
 ```bash
