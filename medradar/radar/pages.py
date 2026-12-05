@@ -4919,7 +4919,7 @@ def _wrong_box_hint(text: str) -> str:
             f'<a href="/device?query={quote(text)}">按「{esc(shape)}」查这台设备</a>。</div>')
 
 
-def company_page(*, data: Mapping[str, Any], suggestions: Sequence[str] = ()) -> str:
+def company_page(*, data: Mapping[str, Any], suggestions: Sequence[str] = (), alias_from: str = "") -> str:
     """One company: how much it has registered, filed, failed, is trialling, owns, and publishes."""
     name = data.get("company_name") or data.get("query") or ""
     if not data.get("found"):
@@ -5215,10 +5215,13 @@ def company_page(*, data: Mapping[str, Any], suggestions: Sequence[str] = ()) ->
 <h2>5 · 专利</h2>
 {patent_html}
 """
+    # Round 65: when the reader typed a Chinese name the alias table resolved, say which English record the numbers belong to - the same sentence
+    # /search has used since round 192, so the two entry points do not explain the same translation differently.
+    alias_note = _alias_note(alias_from, str(name)) if alias_from else ""
     return layout(title=f"{name} · MedRadar", active="company",
                   meta=(f'<meta name="medradar-brands-shown" content="{len(data.get("brands") or [])}">'
                         f'<meta name="medradar-brands-total" content="{int(data.get("brands_total") or 0)}">'),
-                  body=body)
+                  body=alias_note + body)
 
 
 def _scope_age(computed_at: Any) -> dict[str, str] | None:
@@ -9372,6 +9375,18 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
                 title="公司 · MedRadar",
                 body='<h1>缺少公司名</h1><p><a href="/">← 查询</a></p>', active="company"))
 
+        # Round 65, measured on the assignment's three companies: 「美敦力」「强生」「波士顿科学」 all answered "没有找到" on /company while the alias
+        # table held all three mappings - the page printed "试试：Medtronic" and waited for a second click. `/search` resolved aliases since round
+        # 192; this route did not. Resolving here is the difference between "we have never heard of Medtronic" and the company page.
+        alias_from = ""
+        if _looks_chinese(q):
+            from .aliases import lookup as _alias_lookup
+
+            hits = _alias_lookup(q)
+            if hits:
+                alias_from = str(q)
+                q = str(hits[0].get("search_as") or q)
+
         def render() -> str:
             from . import phases as _phases
 
@@ -9382,6 +9397,8 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
                               body=gap_note("device_not_in_udi_register"), active="company")
             try:
                 data = _company_data(store, q, snapshot=_snapshot())
+                if alias_from:
+                    data["alias_from"] = alias_from
                 # The rising term of the field this company registers most in, from the materialised table.
                 try:
                     from .paper_passes import field_trends
@@ -9415,14 +9432,14 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
                         suggestions = []
             finally:
                 store.close()
-            page = company_page(data=data, suggestions=suggestions)
+            page = company_page(data=data, suggestions=suggestions, alias_from=alias_from)
             if alias:
                 # Round 192: the reader typed a Chinese name and the search box translated it; say so, because a page that silently
                 # answers a different word than the one typed is how people conclude the site is broken.
                 page = page.replace("<h1>", _alias_note(alias, str(q or "")) + "<h1>", 1)
             return page
 
-        return HTMLResponse(cached(f"company:{q}:{alias}", PAGE_TTL, render))
+        return HTMLResponse(cached(f"company:{q}:{alias}:{alias_from}", PAGE_TTL, render))
 
     @router.get("/compare", response_class=HTMLResponse)
     def compare_view(q: list[str] | None = Query(None)) -> Any:
