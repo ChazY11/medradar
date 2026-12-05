@@ -4831,6 +4831,31 @@ def map_page(*, payload: Mapping[str, Any], snapshot_at: str = "") -> str:
                f'<p class="small muted">图的读法：圆面积按「引用该主题的不同记录数」画，'
                f'线粗是两个主题的共现次数，颜色是技术族。'
                f'每个主题都能点进去看出处；这张图不排序公司、不画趋势。</p>') if diagram else ""
+    # Round 344 (audit 13/20). **The page told the reader not to confuse TOPIC_RELATED with CONFIRMED, then
+    # showed only TOPIC_RELATED.** Measured on `data/radar/map_page.json` 2026-12-06: 135 evidence rows across 48
+    # company-topic entries, **every one of them TOPIC_RELATED** - not a display bug, a real absence. Exactly **1**
+    # of those 48 carries a reported capability (`Philips` / `ai_clinical_decision_support`, caps = 1), so 1 of 16
+    # topics has anything that could be CONFIRMED.
+    #
+    # The graph behind it holds **57,490 CONFIRMED edges of 144,498 (39.8%)**, so the distinction is real and this
+    # page simply has none of the strong kind to show. `classify.py` explains why: 「hit on a regulatory record
+    # stays TOPIC_RELATED: a clearance is not an algorithm」. That is a good rule, it is nowhere on the page, and
+    # its absence left the warning abstract - a reader is told two things differ without being told that only one
+    # of them is here.
+    _caps = sum(int(item.get("reported_capabilities_total") or 0)
+                for topic in topics for item in (topic.get("companies") or []))
+    _entries = sum(len(topic.get("companies") or []) for topic in topics)
+    _with_caps = sum(1 for topic in topics for item in (topic.get("companies") or [])
+                     if int(item.get("reported_capabilities_total") or 0) > 0)
+    _confirmation_note = (
+        f'<p class="small muted"><b>这一页现在一条 CONFIRMED 都没有。</b>'
+        f'{n(_entries)} 个「公司在做某主题」条目里，只有 {n(_with_caps)} 家报了 {n(_caps)} 项'
+        f'<b>公司自报能力</b>——那才是能走到 CONFIRMED 的东西。其余全部是 <code>TOPIC_RELATED</code>：'
+        f'一个批文里有这个主题的词，不等于这台设备有这个能力，所以按规则它只能停在弱的那一级。'
+        f'要让这里出现 CONFIRMED，需要公司自己声称的能力，不是再多抓多少份批文。</p>'
+        if _entries else "")
+
+
 
     body = f"""
 <h1>科技地图：谁在做哪一块</h1>
@@ -4841,6 +4866,7 @@ def map_page(*, payload: Mapping[str, Any], snapshot_at: str = "") -> str:
 <p class="verdict">这份地图有 <b>{n(len(topics))} 个技术主题</b>、<b>{n(counts.get("nodes"))} 个图谱节点</b>、
 <b>{n(counts.get("edges"))} 条关联</b>；每一条"某公司在做某主题"都挂着出处，可以点开核对。
 标着 <code>TOPIC_RELATED</code> 的是<b>按文本规则关联</b>的，比 <code>CONFIRMED</code> 弱——不要把两者当成一件事。</p>
+{_confirmation_note}
 <p class="small muted">时间语义：{esc((payload.get("time_semantics") or {}).get("statement_zh") or "")}</p>
 {picture}
 {''.join(cards) or gap_note("no_topic_evidence")}
