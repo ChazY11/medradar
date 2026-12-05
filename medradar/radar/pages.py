@@ -11846,12 +11846,15 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
         #   the table stays        with no JavaScript, or a crawler, the table is the page
         from . import groups as _chart_groups
         from .groups_chart import chart_page as _chart_page
+        from .groups_chart import overlap as _chart_overlap
+        from .groups_chart import product_codes as _chart_codes
 
         store = _store()
         if store is None:
             return HTMLResponse(layout(title="前十家并排 · MedRadar", active="company",
                                        body=gap_note("device_not_in_udi_register")), status_code=503)
         rows: list[dict[str, Any]] = []
+        codes: dict[str, set[str]] = {}
         try:
             for group in _chart_groups.GROUPS:
                 data = _chart_groups.summary(store, group)
@@ -11870,9 +11873,13 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
                     "failures": (data.get("failures") or {}).get("total"),
                     "studies": data.get("studies") if harvested else None,
                 })
+                # Round 309. The overlap matrix needs each group's product codes, and that is a second pass over
+                # `udi_device` - measured 1.9 s for ten groups, so it rides along with the summary rather than
+                # being a second route with its own cache.
+                codes[group.label] = _chart_codes.product_codes(store, group)
         finally:
             store.close()
-        return HTMLResponse(_chart_page(rows=rows))
+        return HTMLResponse(_chart_page(rows=rows, overlap_result=_chart_overlap(codes)))
 
     # Canonical requests, in the order a first reader is likely to need them. Each one goes through
     # cached(), so the page is rendered once at startup instead of on the first click.

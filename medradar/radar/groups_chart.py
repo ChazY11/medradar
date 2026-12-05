@@ -71,6 +71,30 @@ def payload(rows: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
             "metrics": [{"key": key, "title": title, "unit": unit} for key, title, unit in METRICS]}
 
 
+def product_codes(store: Any, group: Any) -> set[str]:
+    """The product codes this group's registered devices carry.
+
+    Round 309. **The patterns are not retyped here** - `groups._entities` owns them, and a copy would drift
+    (round 262's rule: a check that retypes a definition cannot detect a wrong definition). `_entities` gives
+    the DUNS set from `udi_company` in 0.10 s; this then reads `udi_device` by `labeler_duns`, which is indexed.
+
+    Measured on the production store: ten groups in **2.6 s**, 77 codes for 百特 to 511 for 美敦力.
+    """
+    from . import groups as _groups
+
+    entities = _groups._entities(store, group)
+    # `_entities` merges by upper-cased name and keeps **every** DUNS behind that name (round 72: a legal name
+    # can hold more than one). Taking only `duns[0]` would drop the rest and quietly narrow the network.
+    duns = [str(dun) for item in entities for dun in (item.get("duns") or []) if dun]
+    if not duns:
+        return set()
+    marks = ",".join("?" for _ in duns)
+    rows = store.conn.execute(
+        f"SELECT DISTINCT je.value FROM udi_device d, json_each(d.product_codes) je "
+        f"WHERE d.labeler_duns IN ({marks}) AND d.product_codes IS NOT NULL", duns).fetchall()
+    return {str(row[0]) for row in rows if row and row[0]}
+
+
 def overlap(codes: Mapping[str, Sequence[str]]) -> dict[str, Any]:
     """The pairwise shared-product-code matrix, plus the codes three or more groups stand on.
 
@@ -108,6 +132,95 @@ def overlap(codes: Mapping[str, Sequence[str]]) -> dict[str, Any]:
                         for count, code in shared],
         "multi_party_total": len(shared),
     }
+
+
+#: The matrix is drawn as a table and coloured by the browser. Without script the numbers are still there - a
+#: grid of integers is readable on its own, which is why this does not need a chart library to be useful.
+OVERLAP_CAVEAT: str = (
+    "「共享多少个产品码」量的是<b>广度</b>——一家伸手进了多少条监管分类——<b>不是竞争强度</b>。"
+    "产品码是 FDA 的监管分类，不是市场：<code>LLZ</code> 是「放射影像处理系统」，从 AI 阅片软件到手术导航控制台"
+    "都装得下。实测 <code>LLZ</code> 上真正占量的是 MAZOR ROBOTICS（532 台）、BIOMET MICROFIXATION（297）、"
+    "Riverain Technologies（253）——这十家各自只有零星几台。"
+    "<b>而且一条 1 台对 5,000 台的共享码，和一条 200 台对 180 台的，在这个数上分数相同</b>——"
+    "这是本指标最大的失真处。要判断谁在哪儿争，得看那条码上各自的器械数，不在这里。"
+)
+
+_MATRIX_SCRIPT = """
+(function () {
+  var host = document.getElementById('overlap-matrix');
+  if (!host) { return; }
+  var data = JSON.parse(document.getElementById('overlap-data').textContent);
+  if (!data || !data.labels || !data.labels.length) { return; }
+  var cells = host.querySelectorAll('td[data-value]');
+  var peak = 0;
+  cells.forEach(function (cell) {
+    var v = parseInt(cell.getAttribute('data-value'), 10) || 0;
+    if (v > peak) { peak = v; }
+  });
+  cells.forEach(function (cell) {
+    var v = parseInt(cell.getAttribute('data-value'), 10) || 0;
+    var self = cell.getAttribute('data-self') === '1';
+    // The diagonal is the group's own code count; colouring it would make it look like a comparison.
+    if (self) { cell.style.background = 'transparent'; return; }
+    var share = peak > 0 ? v / peak : 0;
+    cell.style.background = 'rgba(70, 110, 200, ' + (0.06 + share * 0.5).toFixed(3) + ')';
+  });
+})();
+"""
+
+
+def _overlap_table(result: Mapping[str, Any]) -> str:
+    labels = list(result.get("labels") or [])
+    matrix = result.get("matrix") or {}
+    if not labels:
+        return ""
+    head = "".join(f"<th>{_esc(label)}</th>" for label in labels)
+    body = []
+    for left in labels:
+        row = [f"<th>{_esc(left)}</th>"]
+        for right in labels:
+            value = int((matrix.get(left) or {}).get(right) or 0)
+            self_cell = "1" if left == right else "0"
+            row.append(f'<td class="num" data-value="{value}" data-self="{self_cell}">{value}</td>')
+        body.append("<tr>" + "".join(row) + "</tr>")
+    # Round 309. **An 11-column grid does not fit a phone.** Measured at 390 px: the table is 611 px wide inside
+    # a 343 px card, and because the page does not scroll horizontally, the rightmost four groups were
+    # unreachable - present in the markup, absent from the screen.
+    #
+    # **And `overflow-x: auto` alone did not fix it.** Measured after adding it: `wrapperScrollWidth ===
+    # wrapperClientWidth === 311`, because a table with automatic layout *shrinks* its cells to fit instead of
+    # overflowing. Nothing was left to scroll and the columns were merely narrower. The table needs a
+    # `min-width` so it refuses to compress below a readable column, and the wrapper needs the overflow to
+    # serve it. Two properties, and only together do they work.
+    return (f'<div class="card" id="overlap-matrix">'
+            f'<div style="overflow-x:auto"><table style="min-width:560px">'
+            f'<thead><tr><th>共享产品码</th>{head}</tr></thead>'
+            f'<tbody>{"".join(body)}</tbody></table></div>'
+            '<p class="small muted">对角线是那家自己的产品码数，不是和他自己「共享」——所以不上色。'
+            '手机上这张表可以左右滑动。</p></div>')
+
+
+def _multi_party_list(result: Mapping[str, Any], *, limit: int = 12) -> str:
+    rows = (result.get("multi_party") or [])[:limit]
+    if not rows:
+        return ""
+    items = "".join(
+        f'<li><code>{_esc(str(item["code"]))}</code> · <b>{item["count"]}</b> 家 · '
+        f'{_esc("、".join(item["groups"]))}</li>'
+        for item in rows)
+    return (f'<div class="card"><h2>三家以上同时在场的产品码（共 {result.get("multi_party_total")} 个）</h2>'
+            f'<ul class="small">{items}</ul></div>')
+
+
+def overlap_payload(result: Mapping[str, Any]) -> dict[str, Any]:
+    """Only what the browser needs to colour the grid: the labels, and the peak so the scale is shareable."""
+    matrix = result.get("matrix") or {}
+    peak = 0
+    for left, row in matrix.items():
+        for right, value in row.items():
+            if left != right:
+                peak = max(peak, int(value or 0))
+    return {"labels": list(result.get("labels") or []), "peak": peak}
 
 
 def _fmt(value: Any) -> str:
@@ -220,8 +333,14 @@ _SCRIPT = """
 """
 
 
-def chart_page(*, rows: Sequence[Mapping[str, Any]], snapshot_at: str = "") -> str:
-    """The whole page body: table first, chart over it, both from one payload."""
+def chart_page(*, rows: Sequence[Mapping[str, Any]], snapshot_at: str = "",
+               overlap_result: Mapping[str, Any] | None = None) -> str:
+    """The whole page body: the five-metric chart, then the overlap matrix, then the notes.
+
+    Round 309 added the matrix. Both sections answer 「比较各家」 and they answer different questions: the first
+    is *how much of each thing* a group holds, the second is *how many regulatory categories it shares* with the
+    others. Neither is a ranking, and the matrix's caveat exists because its number is the easier one to misread.
+    """
     from .pages import esc, layout
 
     data = payload(rows)
@@ -241,6 +360,16 @@ def chart_page(*, rows: Sequence[Mapping[str, Any]], snapshot_at: str = "") -> s
         + _table(rows)
         + '<div class="card"><h2>读这张图之前必须知道的四件事</h2>'
         + f'<ul class="small">{caveats}</ul></div>'
-        + f"<script>{_SCRIPT}</script>"
-        + '<p class="small muted"><a href="/">← 回到查询</a></p>')
+        + f"<script>{_SCRIPT}</script>")
+    if overlap_result:
+        matrix_block = json.dumps(overlap_payload(overlap_result), ensure_ascii=False).replace("</", "<\\/")
+        body += ('<h2>谁和谁站在同一个产品码上</h2>'
+                 '<p class="lede">格子里是<b>共享的产品码个数</b>。颜色越深越多，对角线是那家自己的码数。</p>'
+                 + _overlap_table(overlap_result)
+                 + f'<script type="application/json" id="overlap-data">{matrix_block}</script>'
+                 + _multi_party_list(overlap_result)
+                 + f'<div class="card"><h2>这个数不能当竞争强度读</h2>'
+                   f'<p class="small">{OVERLAP_CAVEAT}</p></div>'
+                 + f"<script>{_MATRIX_SCRIPT}</script>")
+    body += '<p class="small muted"><a href="/">← 回到查询</a></p>'
     return layout(title="前十家并排 · MedRadar", body=body, active="company")

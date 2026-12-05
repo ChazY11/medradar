@@ -121,3 +121,51 @@ def test_the_document_names_who_actually_holds_the_widest_code():
 def test_the_document_states_the_measures_largest_distortion():
     text = DOC.read_text(encoding="utf-8")
     assert "最大的失真处" in text
+
+
+# ---- the rendered matrix ------------------------------------------------------------------------------
+
+def _page() -> str:
+    from medradar.radar import groups_chart
+
+    r = groups_chart.overlap(CODES)
+    return groups_chart.chart_page(rows=[], overlap_result=r)
+
+
+def test_the_matrix_is_a_table_so_it_survives_without_script():
+    html = _page()
+    assert 'id="overlap-matrix"' in html
+    assert html.count("data-value=") == 9, html.count("data-value=")
+
+
+def test_the_diagonal_is_marked_not_compared():
+    """A group's own code count in a 「shared with」 grid would read as a comparison."""
+    html = _page()
+    assert html.count('data-self="1"') == 3
+    assert html.count('data-self="0"') == 6
+
+
+def test_the_grid_can_scroll_on_a_phone():
+    """Measured at 390 px: `overflow-x: auto` alone left nothing to scroll, because the table shrank to fit.
+
+    Both properties are needed - the table refuses to compress below `min-width`, and the wrapper serves the
+    overflow. Measured after both: `wrapperScrollWidth 560` against `clientWidth 311`, scrollable 249 px.
+    """
+    html = _page()
+    assert "overflow-x:auto" in html
+    assert "min-width:560px" in html
+
+
+def test_the_browser_only_needs_labels_and_a_peak():
+    """112 bytes for the colouring payload - the numbers are already in the table."""
+    from medradar.radar import groups_chart
+
+    payload = groups_chart.overlap_payload(groups_chart.overlap(CODES))
+    assert set(payload) == {"labels", "peak"}
+    assert payload["peak"] == 2
+
+
+def test_the_caveat_is_on_the_page_not_only_in_the_document():
+    html = _page()
+    assert "不是竞争强度" in html
+    assert "MAZOR ROBOTICS" in html
