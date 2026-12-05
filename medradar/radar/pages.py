@@ -2893,7 +2893,9 @@ def code_page(code: str, store: Any = None) -> str:
                      + [(f"产品码 {want}", "")])
     return (
         crumbs +
-        f'<h1>产品码 {esc(want)}</h1>'
+        # Round 229: this page explains what a product code means, and the definition itself lives in
+        # FDA's classification database. The heading named the code without a way to reach it.
+        f'<h1>产品码 {_first_party_link("product_code", want)}</h1>'
         f'<p class="lede">{esc(rows.get("name") or "（分类库无此码）")}'
         f'{" · " + esc(rows["specialty"]) if rows.get("specialty") else ""}'
         f'{" · 21 CFR " + esc(rows["regulation"]) if rows.get("regulation") else ""}'
@@ -4714,6 +4716,20 @@ def _first_party_url(kind: str, identifier: str) -> str:
         return ("https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfPMA/pma.cfm?id=" + upper)
     if kind == "clearance" and upper.startswith("K") and upper[1:].isdigit():
         return ("https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfPMN/pmn.cfm?ID=" + upper)
+    if kind == "product_code" and upper.isalpha() and len(upper) == 3:
+        # Round 229. A product code's definition, class and regulation live in FDA's classification
+        # database - measured through openFDA 2026-12-05: NGY is "Cannula, Trocar, Ophthalmic" class 1,
+        # FPA is "Set, Administration, Intravascular" class 2.
+        #
+        # **Exactly three letters, measured rather than assumed**: `product_code_class` holds 5,181
+        # codes, every one of them 3 characters, none containing a digit. A looser rule (`2 <= len <= 5`)
+        # looked reasonable and would have turned two-letter strings on a device page into links to a
+        # classification page that has nothing to do with them.
+        #
+        # The accessdata page answers this host with its anti-bot countdown (400), like the PMA and
+        # 510(k) pages - it is the right page for a person, which is who the link is for.
+        return ("https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfPCD/classification.cfm?ID="
+                + upper)
     return ""
 
 

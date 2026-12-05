@@ -46,6 +46,7 @@ DEFAULT_URLS = (
     "/company?q=abbott",
     "/device?query=infusion",
     "/lineage",
+    "/code?code=NGY",
     "/preprints",
     "/sources",
 )
