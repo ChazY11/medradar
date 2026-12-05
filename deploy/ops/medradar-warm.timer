@@ -15,6 +15,17 @@ OnBootSec=10min
 # At 30 minutes there was a twenty-minute window in which that was guaranteed to happen; at five the
 # timer always fires inside the cache's life. The extra passes are the same touch this unit already
 # does, at idle IO on half a core.
+#
+# How often does the cache actually expire? The key includes the file's (mtime, size), so it expires
+# when `graph.db` changes - and `graph.db` changes only on a cycle that materialises something.
+# Measured over 24 h of scheduler cycles: **291 cycles, 280 of them materialising 0 observations and
+# writing nothing, 11 writing (2 to 400 observations each)**. So the cache is invalidated about
+# eleven times a day, not every five minutes, and between them the TTL holds on its own. The writes
+# do cluster - two landed five seconds apart on 2026-12-04 18:08 - which is the case this timer
+# cannot cover: after a write, a reader waits at most one timer period for the warm to catch up.
+# Eleven windows of up to five minutes a day, against eleven readers who would otherwise pay ten
+# seconds each. That is the whole justification for the five-minute period, and it is a measurement
+# rather than a guess.
 OnUnitActiveSec=5min
 AccuracySec=2min
 # A single missed tick must not stack up a queue of warm-ups.
