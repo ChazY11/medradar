@@ -264,7 +264,15 @@ def main():
         "generated_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
         "radar_dir": args.radar_dir,
         "layers": {"availability": availability, "pipeline": pipeline, "product": product},
-        "notification_channel": "none configured - failures are recorded here and in the journal",
+        "notification_channel": (
+            "this probe pushes nothing - but the reading is not invisible. It is written here, in the "
+            "journal, and read by tools/source_freshness.py, which exits 1 when a NEW source breaks and "
+            "lists the known-dead ones with their reasons. Per source: /sources (status, streak, last "
+            "success, failure message). Outside-in: /ops and GET /api/outside-beacon, whose `state` is "
+            "answering / failing / stale / unmeasured - four names because a dead observer and a dead "
+            "site look identical in the numbers and must not be reported as one thing. What is still "
+            "missing is a push to a person; that needs a channel somebody has to choose."
+        ),
     }
     if args.state_file:
         with open(args.state_file, "w", encoding="utf-8") as handle:
@@ -285,7 +293,11 @@ def _crash_report(error, args):
         "radar_dir": getattr(args, "radar_dir", None),
         "probe_error": type(error).__name__ + ": " + str(error)[:400],
         "layers": {"availability": [], "pipeline": {"checks": []}, "product": {"checks": []}},
-        "notification_channel": "none configured",
+        "notification_channel": (
+            "this probe pushes nothing and, on this path, produced no reading at all - so there is "
+            "nothing for /sources or source_freshness to show. That is a different failure from a "
+            "source being down and must not be read as one."
+        ),
     }
     state_file = getattr(args, "state_file", None)
     if state_file:
