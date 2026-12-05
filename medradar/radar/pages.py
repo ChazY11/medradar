@@ -4111,6 +4111,15 @@ def group_page(*, data: Mapping[str, Any]) -> str:
                             + gap_note("company_not_in_register")
                             + '<p class="small muted"><a href="/">← 回到查询</a></p>'))
 
+    # Round 225: five of the ten groups have no trial query key at all (K-32), and the sentence read
+    # 「试验按 0 个查询名检索，已抓到 0 个」 - a statement about the register, made when the truth is a
+    # statement about us. "We never searched" and "there are none" must not share a shape.
+    no_query_note = ""
+    if not queries:
+        no_query_note = ('<p class="small muted"><b>这家还没有配置试验检索名</b>——所以下面的「0 个试验」'
+                         '的意思是<b>我们没查过</b>，不是「它没有在研试验」。'
+                         '试验按申办方名字检索，而登记时用的名字和法人名往往不同，'
+                         '没有配置检索名就抓不到。</p>')
     verdict = (f"{esc(label)}（{esc(english)}）在 FDA 注册表里是 <b>{len(entities)}</b> 个法人、"
                f"<b>{n(data.get('devices') or 0)}</b> 台器械；"
                f"试验按 <b>{len(queries)}</b> 个查询名检索，已抓到 <b>{n(data.get('studies') or 0)}</b> 个不同的试验"
@@ -4138,8 +4147,11 @@ def group_page(*, data: Mapping[str, Any]) -> str:
               '<section class="card"><h2>试验（按查询名）</h2>'
               '<p class="small muted">试验的申办方写的是「Medtronic」这种名字，从不是「MEDTRONIC SOFAMOR DANEK, INC.」。'
               '所以试验只能按<b>检索时用的公司名</b>归组，不能按法人归组——按法人算，真正报器械的那几家会是 0，读起来像「没有研究」。</p>'
-              f'<table class="grid"><thead><tr><th>查询名</th><th>已抓试验</th><th>官方自报</th><th>完整度</th></tr></thead>'
-              f'<tbody>{query_rows}</tbody></table></section>'
+              + (f'<table class="grid"><thead><tr><th>查询名</th><th>已抓试验</th>'
+                 f'<th>官方自报</th><th>完整度</th></tr></thead>'
+                 f'<tbody>{query_rows}</tbody></table>'
+                 if query_rows else no_query_note)
+              + '</section>'
               '<p class="small muted"><a href="/">← 回到查询</a></p>'))
 
 def sources_page(*, meta: Mapping[str, Any], coverage: Mapping[str, Any] | None = None,
