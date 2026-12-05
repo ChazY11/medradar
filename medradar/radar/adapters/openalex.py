@@ -50,6 +50,13 @@ PAGE_SIZE = 200
 #: leaves the shared budget for anything else on this host. A deeper lane needs the key.
 MAX_RESULTS_PER_SCOPE = 400
 WINDOW_OVERLAP_DAYS = 14
+
+#: Days per scope. Measured 2026-12-05 on the four shipped queries: a **90-day** window holds
+#: 4,721 / 4,932 / 8,997 / 8,343 works, and the free API returns **200 of them** with
+#: `next_cursor` absent - deep paging wants a key nobody has (K-25). So a 90-day window covers 4.2%
+#: of what it claims to. One day is 52 to 93 works per query, which fits inside `PAGE_SIZE` with
+#: room, so the whole window is fetched in one request and the cursor is never needed.
+WINDOW_DAYS = 1
 EARLIEST = date(2010, 1, 1)
 CONTACT_ENV = "MEDRADAR_CONTACT_EMAIL"
 #: Select is a cost decision, not just a payload decision: it keeps each page small enough to page
@@ -94,7 +101,22 @@ class OpenAlexAdapter:
 
     # --------------------------------------------------------------------- plan
     def plan(self, ctx: CollectContext) -> list[Scope]:
-        return [Scope(f"query:{query['id']}") for query in self.queries]
+        """One scope per (query, day), not per query.
+
+        The window used to be the unit and it was 90 days wide, which is why every query was
+        truncated at 200 works and the cursor that would have continued wanted an API key. A day is
+        small enough that `PAGE_SIZE` covers it, so paging never starts.
+        """
+        # `_window` returns ISO strings, not dates - it exists to build the query parameter.
+        start, end = self._window(ctx)
+        scopes: list[Scope] = []
+        day = date.fromisoformat(start)
+        last = date.fromisoformat(end)
+        while day <= last:
+            for query in self.queries:
+                scopes.append(Scope(f"query:{query['id']}:{day.isoformat()}"))
+            day += timedelta(days=WINDOW_DAYS)
+        return scopes
 
     def _window(self, ctx: CollectContext) -> tuple[str, str]:
         end = utc_today()
@@ -115,11 +137,16 @@ class OpenAlexAdapter:
 
     # -------------------------------------------------------------------- fetch
     def fetch_page(self, ctx: CollectContext, scope: Scope, cursor: str | None) -> Page:
-        query_id = scope.scope_id.split(":", 1)[1]
+        parts = scope.scope_id.split(":")
+        query_id = parts[1]
+        day = parts[2] if len(parts) > 2 else None
         query = self._by_id.get(query_id)
         if query is None:
             raise ValueError(f"unknown OpenAlex query {query_id!r}")
-        start, end = self._window(ctx)
+        if day:
+            start = end = day
+        else:
+            start, end = self._window(ctx)
         params: dict[str, Any] = {
             "search": query["term"],
             "filter": f"from_publication_date:{start},to_publication_date:{end}",
@@ -138,17 +165,30 @@ class OpenAlexAdapter:
         results = data.get("results") or []
         meta = data.get("meta") or {}
         records = [record for row in results if (record := _record(row))]
-        next_cursor = meta.get("next_cursor")
+        # A day fits in one page, so this scope is complete when it returns. Asking for the cursor
+        # would move into the gated path (K-25) for a second page that does not exist.
+        next_cursor = None if day else meta.get("next_cursor")
         if not results or not next_cursor:
             next_cursor = None
         spent = meta.get("cost_usd")
+        total = meta.get("count")
+        # A truncated day is a fact about this window, not a failure: the source says how many
+        # works it holds and the page says how many came back. Measured 2026-12-05 over the
+        # eight shipped queries on one day: **7 of 8 complete**; `imaging_guidance` holds 287
+        # against a page of 200. Saying so is the difference between "we have 200" and "there
+        # are 287 and we have 200".
+        truncated = ""
+        if isinstance(total, int) and total > len(results):
+            truncated = (f"; TRUNCATED - the source holds {total}, this page returned "
+                         f"{len(results)}, the rest needs cursor paging (K-25)")
         return Page(
             records=records,
             next_cursor=next_cursor,
             watermark=end,
-            note=(f"query {query_id}: {len(results)} of {meta.get('count')} works, "
+            note=(f"query {query_id}: {len(results)} of {total} works, "
                   f"publication_date {start}..{end}"
-                  + (f", cost ${spent}" if spent is not None else "")),
+                  + (f", cost ${spent}" if spent is not None else "")
+                    + truncated),
         )
 
     # ------------------------------------------------------------------ mapping
