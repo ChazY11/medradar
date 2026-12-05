@@ -52,6 +52,7 @@ _CSS = f"<style>{CSS}</style>"
 import re
 
 from .gaps import GAP_TEXT
+from .people import split_officials  # the officials column mixes people and departments
 from . import quiet
 
 
@@ -6829,7 +6830,14 @@ def _company_data(store: Any, query: str, *, snapshot: Mapping[str, Any]) -> dic
                         f"SELECT nct_id, person, role, affiliation FROM trial_official"
                         f" WHERE nct_id IN ({marks})"
                         f" ORDER BY CASE role WHEN 'PRINCIPAL_INVESTIGATOR' THEN 0 ELSE 1 END,"
-                        f" person LIMIT 24", recent_ids)]
+                        f" person LIMIT 120", recent_ids)]
+                # The name column is free text and sponsors do file departments in it. The query
+                # above fetches deeper than the 24 shown so this filter cannot empty a list that
+                # has people in it: measured 2026-12-05, 661 of 681 sponsors have no organisation
+                # names at all, but Johnson & Johnson Pharmaceutical Research has 74 of 76.
+                officials, dropped = split_officials(officials, name)
+                officials = officials[:24]
+                out["officials_dropped_as_organisations"] = len(dropped)
                 official_gap = None if officials else "no_official_named_for_these_trials"
             except Exception as error:  # noqa: BLE001
                 quiet.note("_company_data@officials", error)
