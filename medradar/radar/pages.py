@@ -7024,6 +7024,10 @@ def compare_page(*, companies: Sequence[Mapping[str, Any]],
             active="company")
 
     def cell(value: Any) -> str:
+        # Round 76: `None` means "not compared on this basis", and printing 0 there says "none" - the exact confusion this programme keeps fixing.
+        # A group has no defined paper basis, so its column shows a dash instead of a zero it cannot stand behind.
+        if value is None:
+            return '<td class="num muted" title="集团口径未定义，不参与对比">—</td>'
         return f'<td class="num">{n(value)}</td>'
 
     metrics = [
@@ -7051,6 +7055,10 @@ def compare_page(*, companies: Sequence[Mapping[str, Any]],
                   "clearances": "clearances_unlinked"}
 
     def _cell_for(item: Mapping[str, Any], key: str, top: Any) -> str:
+        # Round 76: `None` is "not compared on this basis" (a group has no defined paper basis). `or 0` turned that into a zero, which says "none" -
+        # the same lie the patent and clearance cells already guard against.
+        if item.get(key) is None:
+            return '<td class="num muted" title="集团口径未定义，不参与对比">—<span class="small"> 不比较</span></td>'
         value = item.get(key) or 0
         gap = gap_by_key.get(key)
         if key == "clearances" and int(value) == 0 and item.get("clearances_unlinked"):
@@ -9693,9 +9701,53 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
                 with _phases.phase("names"):
                     names = _compare_names(store, raw, snapshot)
                     names, substitutions = _resolve_compare_names(store, names, snapshot)
+                    # Round 76: a group name must reach the group branch **as typed**. The alias table maps 强生 → "Johnson", which the register
+                    # matches to JOHNSON & JOHNSON SURGICAL VISION (a 3-device subsidiary) - the exact mis-landing round 66 fixed for /company and
+                    # which /compare reintroduced by resolving first. Group names are compared on the group's basis, so they skip the substitution.
+                    from . import groups as _groups_mod
+                    from .aliases import lookup as _alias_lookup
+
+                    # Reverse the substitution for group names: 强生 → alias "Johnson" → register entity. If a resolved name is what a group's
+                    # Chinese name maps to, put the **group name** back so the group branch below handles it. (Index-based restore failed because
+                    # `raw` is one comma-separated value while `names` is already split.)
+                    group_english = {}
+                    for g in _groups_mod.GROUPS:
+                        for hit in _alias_lookup(g.key):
+                            if hit.get("search_as"):
+                                group_english[str(hit["search_as"]).lower()] = g.key
+                    names = [group_english.get(str(name).strip().lower(), name) for name in names]
+                    for english in group_english:
+                        for key in [k for k in substitutions if str(k).lower() == english]:
+                            substitutions.pop(key, None)
                 data = []
-                for name in names:
-                    with _phases.phase(f"company:{str(name)[:14]}"):
+                for position, name in enumerate(names):
+                    # Round 76: the phase name travels in the `X-Render-Phases` header, and HTTP headers are latin-1 - a group name like 美敦力
+                    # raised UnicodeEncodeError and turned the page into a 500. Position is all this label needs to identify.
+                    with _phases.phase(f"company:{position}"):
+                        # Round 76: a group name compares on the group's basis - the union of its legal entities - instead of falling through to
+                        # "not found", which is what `/compare?q=美敦力,强生` did. Papers are left out of a group comparison on purpose: there is no
+                        # defined group-level paper basis, and printing 0 would say "no research" about companies with thousands of papers.
+                        from . import groups as _groups_mod
+
+                        group = _groups_mod.by_key(str(name))
+                        if group is not None:
+                            joined = _groups_mod.summary(store, group)
+                            data.append({
+                                "found": True,
+                                "company_name": f"{group.label}（{len(joined['entities'])} 个法人）",
+                                "query": str(name),
+                                "devices": joined["devices"],
+                                "clearances": joined["clearances"],
+                                "failures": joined["failures"]["total"],
+                                "trials": joined["studies"],
+                                "patents": joined["patents"]["held"],
+                                "papers": None,
+                                # The compare page already explains a zero clearance count as "no DUNS link in our table", which is exactly the
+                                # case for a group outside the harvested slice; carrying the flag lets that existing sentence do its job.
+                                "clearances_unlinked": joined["clearances"] == 0,
+                                "group": group,
+                            })
+                            continue
                         data.append(_company_data(store, name, snapshot=snapshot))
                 # A typed name that matched nothing is where a suggestion belongs: the page already says it
                 # did not take part, and every other column is still there to keep. Measured 2026-11-28:

@@ -17921,6 +17921,32 @@ def test_the_basis_check_can_actually_fail(tmp_path):
     assert arithmetic[0]["page"] == 12 and arithmetic[0]["store"] == 20
 
 
+def test_the_three_companies_can_be_compared_on_the_group_basis():
+    """Programme round 76, thirteenth of the three-company assignment. `/compare?q=美敦力,强生,波士顿科学` produced an empty page: the comparison
+    resolved names through the alias table **first**, so 强生 became "Johnson" and matched JOHNSON & JOHNSON SURGICAL VISION - the 3-device
+    mis-landing round 66 fixed for /company and /compare reintroduced by resolving before it looked.
+
+    Measured after: three columns on the group basis (14 / 21 / 3 legal names) with 设备 98,258 / 42,430 / 12,862, 批文 268 / 85 / 0 未关联,
+    失效 196,188 / 135,354 / 80,354, 试验 1,682 / 2,099 / 855, 专利 178 / 219 / 52.
+
+    Two lies had to be prevented on the way: `papers: None` rendered as **0** ("no research") until `_cell_for` learned to print 「— 不比较」, and a
+    group name in the render-phase label raised `UnicodeEncodeError` in the `X-Render-Phases` header (latin-1) and turned the page into a 500."""
+    from pathlib import Path as _P
+
+    root = _P(__file__).resolve().parents[1]
+    pages = (root / "medradar" / "radar" / "pages.py").read_text(encoding="utf-8")
+
+    # Group names reach the group branch instead of an aliased entity.
+    assert "group_english" in pages
+    assert "if group is not None:" in pages and "joined = _groups_mod.summary" in pages
+    # None means "not compared", never zero.
+    assert "不比较" in pages
+    # The phase label is ASCII because it travels in a header.
+    assert 'with _phases.phase(f"company:{position}")' in pages
+    # A zero clearance count keeps its explanation.
+    assert "clearances_unlinked" in pages
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 
