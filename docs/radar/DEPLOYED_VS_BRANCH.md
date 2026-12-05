@@ -2,7 +2,34 @@
 
 > 一条命令，两边各跑一次。合并时看这张表。
 >
-> 测量：2026-12-05 第 313 轮。
+> 测量：2026-12-05 第 313 轮，第 318 轮加了判死的门。
+
+## 零、合并部署之后跑这一条
+
+```bash
+python tools/trail_gate.py --base http://127.0.0.1:8791
+```
+
+```
+0   轨迹通了：每个页面都到得了源头
+1   还有裸的，而且点名
+3   说不出：服务没应答，不对任何一边下结论
+```
+
+**`3` 不是失败。** 合并到一个宕了的机器上，不构成关于链接的证据；把它报成缺陷，会训练读者不相信这个工具。
+
+**现在这一条的输出**：
+
+```
+65 unlinked identifier(s) / missing assertion(s) across 8 page(s)     exit 1
+
+/trials?q=medtronic   16      /lineage               16
+/company?q=medtronic   3      /code?code=NGY          0  missing fda.gov
+/company?q=abbott      5      /code?code=GCJ          0  missing fda.gov
+/device?query=K213506 21      /preprints              2
+```
+
+**合并 + 部署之后，这条命令的退出码应当是 0。** 那是「第一手链接」这件事的完成判据。
 
 ## 一、命令
 
