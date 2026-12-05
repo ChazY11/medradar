@@ -2942,7 +2942,20 @@ def device_dossier(timeline: Any, *, query: str, store: Any = None,
     _trial_method = getattr(trials, "method", "")
     trial_note = {"sponsor_group": "集团级", "sponsor_query": "公司级"}.get(_trial_method, "")
     paper_note = ("公司级" if getattr(papers, "level", "") == "company" else "")
-    patent_note = "含其他写法" if (patents and getattr(patents, "variants", None)) else ""
+    # Round 100: the 试验 card learned this in round 84 and the 失效 card in 85 - a zero on a card has to say which zero it is. Measured on
+    # `PITON™ TRI-ADAPTOR`: the card read 「0 专利」 with no note while §4 explained the reason code sixty lines below, which a reader who scans
+    # the cards never reaches.
+    _patent_gap = str(getattr(patents, "gap", "") or "")
+    if getattr(patents, "variants", None):
+        patent_note = "含其他写法"
+    elif _patent_gap == "no_patent_for_this_assignee":
+        patent_note = "受让人未命中"
+    elif _patent_gap == "patent_tables_absent":
+        patent_note = "表未导入"
+    elif _patent_gap:
+        patent_note = "无数据"
+    else:
+        patent_note = ""
 
     summary_cards = "".join([
         card(len(timeline.clearances), "批文"),
