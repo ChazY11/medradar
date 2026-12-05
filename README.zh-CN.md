@@ -6,7 +6,7 @@
 
 <p align="center">
   <a href="CHANGELOG.md"><img src="docs/assets/badges/version.svg" alt="包版本 0.5.0"></a>
-  <a href="https://github.com/ChazY11/medradar/actions/workflows/ci.yml"><img src="docs/assets/badges/tests.svg" alt="1,157 项离线测试通过（共收集 1,160 项）"></a>
+  <a href="https://github.com/ChazY11/medradar/actions/workflows/ci.yml"><img src="https://github.com/ChazY11/medradar/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI：Python 3.10 / 3.11 / 3.12 离线测试"></a>
   <a href="docs/DATA.md"><img src="docs/assets/badges/data.svg" alt="数据快照 2026-10-31，375,378 条事件"></a>
   <a href="pyproject.toml"><img src="docs/assets/badges/python.svg" alt="Python 3.10 至 3.12"></a>
   <a href="LICENSE"><img src="docs/assets/badges/license.svg" alt="MIT 许可证"></a>
@@ -21,6 +21,19 @@
   <a href="README.md">English</a> &nbsp;·&nbsp;
   <a href="README.tr.md">Türkçe</a>
 </p>
+
+## 这是什么
+
+一处可审计的事件库，覆盖 **375,378** 条公开记录——FDA 510(k)、PMA、召回与 MAUDE 失效、临床试验、
+SEC 8-K 申报、专利与论文——以及一条贯穿全部设计决定的规矩：**数字要指名出处，空缺要指名原因。**
+零要说清是哪种零；`nmpa_blocked_by_waf` 与 `patent_bulk_tables_absent` 是线上站点公开印出的取值。
+「静默」不在其中。
+
+<p align="center">
+  <a href="https://medradar.icu/"><img src="docs/assets/screenshots/dashboard-desktop.png" alt="MedRadar 看板：375,378 条事件、24 条赛道、2,384 个案例库、400 步回放、281 个信号、5 个数据源中 4 个可用，以及逐年事件图。" width="100%"></a>
+</p>
+
+<p align="center"><sub>这是生成产物，不是效果图：静态 HTML、零依赖、可由一份 <code>metrics.json</code> 复现。<a href="https://medradar.icu/">线上站点 ↗</a> &nbsp;·&nbsp; <a href="#局限">它做不到什么</a> &nbsp;·&nbsp; <a href="README.md#research">研究问题</a></sub></p>
 
 ## 产品工作台（PRODUCT-001）
 
@@ -67,7 +80,7 @@ MedRadar 把公开、免费的监管、临床试验与公司披露证据，收�
 > → [局限](#limitations) · [方法契约](docs/METHODS.md)
 
 <p align="center">
-  <sub><b>375,378</b> 条事件 · <b>6</b> 个免费公开数据源 · 事件日期 <b>1966–2026</b> · 快照 <b>2026-10-31</b> · <b>1,160</b> 项离线测试 · 包版本 <b>v0.5.0</b> · MIT</sub>
+  <sub><b>375,378</b> 条事件 · <b>6</b> 个免费公开数据源 · 事件日期 <b>1966–2026</b> · 快照 <b>2026-10-31</b> · 包版本 <b>v0.5.0</b> · MIT</sub>
 </p>
 
 ---
@@ -84,7 +97,7 @@ MedRadar 把公开、免费的监管、临床试验与公司披露证据，收�
 **如何读这张图。** 实线表示该模块已在 `main` 上实现，并由离线测试覆盖；**有限**表示可用，但有明确且
 已量化的缺口；右侧虚线框是**草案**：只存在于开放 PR 或分支，**不在** `main`，也**没有**接入线上站点。
 
-- **已实现** —— 在 `main` 上，由 1,160 项离线测试覆盖。
+- **已实现** —— 在 `main` 上，由离线测试套件覆盖（实测数字见文末状态表）。
 - **有限** —— 可用，但有明确且可度量的缺口（例如实体解析 35.2 % / 52.4 %）。
 - **草案** —— 开放 PR 或分支；未发布、未上线、不作声明。
 
@@ -197,7 +210,7 @@ MedRadar 把公开、免费的监管、临床试验与公司披露证据，收�
 git clone https://github.com/ChazY11/medradar.git && cd medradar
 pip install -e .                      # 仅用标准库；无需 API key
 
-python -m pytest -q -o addopts=""     # 1,160 项离线测试（已验证基线），不联网
+python -m pytest -q -o addopts=""     # 收集 2,383 项离线测试；不联网
 medradar demo                         # 离线运行，使用已提交快照，< 60 秒 → out/demo/index.html
 ```
 
@@ -271,10 +284,10 @@ python experiments/reverse_rd_v2/run_v2.py --db data/medradar.sqlite --holdouts 
 
 | 项目 | 值 |
 |---|---|
-| 观测到的 main head | `b2a14c0`（2026-11-03，可能滞后于 main） |
-| 已验证基线 | `b2a14c0`（1,157 通过，收集 1,160） |
+| 观测到的 main head | `be0f5e4`（2026-12-04，可能滞后于 main） |
+| 已验证基线 | `be0f5e4`（2,329 通过，收集 2,331） |
 | 发布版本 | 0.5.0（未发布） |
-| 测试 | 1,157 通过、3 跳过、0 失败（收集 1,160，离线） |
+| 测试 | 2,329 通过、2 跳过、0 失败（收集 2,331，离线） |
 | 能力 | 7 项可用 · 6 项草稿 · 1 项退役 |
 | 研究 | 1 项研究（0 项有公开声明） |
 | 数据快照 | 2026-10-31 —— 375,378 条事件（本地构建；`data/` 不入库） |

@@ -6,7 +6,7 @@
 
 <p align="center">
   <a href="CHANGELOG.md"><img src="docs/assets/badges/version.svg" alt="package version 0.5.0"></a>
-  <a href="https://github.com/ChazY11/medradar/actions/workflows/ci.yml"><img src="docs/assets/badges/tests.svg" alt="1,157 offline tests passing, 1,160 collected"></a>
+  <a href="https://github.com/ChazY11/medradar/actions/workflows/ci.yml"><img src="https://github.com/ChazY11/medradar/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI: offline suite on Python 3.10, 3.11 and 3.12"></a>
   <a href="docs/DATA.md"><img src="docs/assets/badges/data.svg" alt="data snapshot 2026-10-31 with 375,378 events"></a>
   <a href="pyproject.toml"><img src="docs/assets/badges/python.svg" alt="Python 3.10 to 3.12"></a>
   <a href="LICENSE"><img src="docs/assets/badges/license.svg" alt="MIT licence"></a>
@@ -21,6 +21,20 @@
   <a href="README.zh-CN.md">中文</a> &nbsp;·&nbsp;
   <a href="README.tr.md">Türkçe</a>
 </p>
+
+## What this is
+
+An auditable event store over **375,378** public records — FDA 510(k), PMA, recalls and MAUDE
+failures, clinical trials, SEC 8-K filings, patents and papers — and one rule that shapes every
+design decision in it: **a number must name its source, and a gap must name its reason.** A zero
+says which zero it is. `nmpa_blocked_by_waf` and `patent_bulk_tables_absent` are published values
+on the live site; silence is not one of them.
+
+<p align="center">
+  <a href="https://medradar.icu/"><img src="docs/assets/screenshots/dashboard-desktop.png" alt="The MedRadar dashboard: 375,378 total events, 24 tracks, a case library of 2,384, 400 replay steps, 281 signals, 4 of 5 data sources available, and an events-by-year chart." width="100%"></a>
+</p>
+
+<p align="center"><sub>A generated artefact, not a mock-up: static HTML, zero dependencies, reproducible from one <code>metrics.json</code>. <a href="https://medradar.icu/">Live site ↗</a> &nbsp;·&nbsp; <a href="#limitations">What it cannot do</a> &nbsp;·&nbsp; <a href="#research">The research question</a></sub></p>
 
 ## Live radar: what arrived today (RADAR-001)
 
@@ -95,7 +109,7 @@ and published negative results — whether that evidence carries signal *before*
 > → [Limitations](#limitations) · [Method contract](docs/METHODS.md)
 
 <p align="center">
-  <sub><b>375,378</b> events · <b>6</b> free public sources · event dates <b>1966–2026</b> · snapshot <b>2026-10-31</b> · <b>1,160</b> offline tests · package <b>v0.5.0</b> · MIT</sub>
+  <sub><b>375,378</b> events · <b>6</b> free public sources · event dates <b>1966–2026</b> · snapshot <b>2026-10-31</b> · package <b>v0.5.0</b> · MIT</sub>
 </p>
 
 ---
@@ -113,7 +127,7 @@ and published negative results — whether that evidence carries signal *before*
 Rows marked **limited** work but carry a named, measured gap. The dashed lane on the right is labelled
 **draft**: open PRs and branches that are **not** on `main` and **not** wired to the live site.
 
-- **Implemented** — on `main`, exercised by the 1,160-test offline suite.
+- **Implemented** — on `main`, exercised by the offline test suite (see the status table at the end for the measured count).
 - **Limited** — works, with a named and measured gap (for example entity resolution at 35.2 % / 52.4 %).
 - **Draft** — an open PR or branch; not shipped, not served, not claimed.
 
@@ -231,7 +245,7 @@ Explore every artefact — dashboard, report, replay, figures and the data audit
 git clone https://github.com/ChazY11/medradar.git && cd medradar
 pip install -e .                      # standard library only; no API key
 
-python -m pytest -q -o addopts=""     # 1,160 offline tests at the verified baseline, no network
+python -m pytest -q -o addopts=""     # 2,383 offline tests collected; no network
 medradar demo                         # offline, committed snapshot, < 60 s → out/demo/index.html
 ```
 
