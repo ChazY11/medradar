@@ -29,11 +29,7 @@ SEC 8-K 申报、专利与论文——以及一条贯穿全部设计决定的规
 零要说清是哪种零；`nmpa_blocked_by_waf` 与 `patent_bulk_tables_absent` 是线上站点公开印出的取值。
 「静默」不在其中。
 
-<p align="center">
-  <a href="https://medradar.icu/device?query=K213506"><img src="docs/assets/screenshots/site-device.png" alt="medradar.icu 器械页实拍：ARUM NB 1 SA Fixture，顶部标识条（DI、DUNS、产品码 DZE），计数行（1 批文 / 8 规格条目 / 0 失效 / 0 在研试验 / 0 专利 / 2 相关论文），一段说明「零失效不等于没有不良事件」的注解，以及证据时间轴。" width="100%"></a>
-</p>
-
-<p align="center"><sub>这是线上页面实拍（2026-12 抓自 <a href="https://medradar.icu/device?query=K213506">medradar.icu</a>），不是效果图。注意它怎么处理那些零：会说明为什么是零。<a href="#局限">它做不到什么</a> &nbsp;·&nbsp; <a href="README.md#research">研究问题</a></sub></p>
+<p align="center"><sub>打开一个线上页面：<a href="https://medradar.icu/device?query=K213506">medradar.icu/device?query=K213506</a>。注意它怎么处理那些零——会说明为什么是零。 &nbsp;·&nbsp; <a href="#局限">它做不到什么</a> &nbsp;·&nbsp; <a href="README.md#research">研究问题</a></sub></p>
 
 ## 产品工作台（PRODUCT-001）
 

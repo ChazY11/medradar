@@ -30,11 +30,7 @@ design decision in it: **a number must name its source, and a gap must name its 
 says which zero it is. `nmpa_blocked_by_waf` and `patent_bulk_tables_absent` are published values
 on the live site; silence is not one of them.
 
-<p align="center">
-  <a href="https://medradar.icu/device?query=K213506"><img src="docs/assets/screenshots/site-device.png" alt="The live device page for ARUM NB 1 SA Fixture: an identifier strip (DI, DUNS, product code DZE), a count row of 1 approval, 8 specification rows, 0 failures, 0 trials, 0 patents and 2 papers, a callout explaining that zero matched failures does not mean no adverse events occurred, and the evidence timeline." width="100%"></a>
-</p>
-
-<p align="center"><sub>A live page from <a href="https://medradar.icu/device?query=K213506">medradar.icu</a>, captured December 2026 — not a mock-up. Note what it does with the zeros: it says why they are zero. <a href="#limitations">What it cannot do</a> &nbsp;·&nbsp; <a href="#research">The research question</a></sub></p>
+<p align="center"><sub>Open a live page: <a href="https://medradar.icu/device?query=K213506">medradar.icu/device?query=K213506</a>. Note what it does with the zeros — it says why they are zero. &nbsp;·&nbsp; <a href="#limitations">What it cannot do</a> &nbsp;·&nbsp; <a href="#research">The research question</a></sub></p>
 
 ## Live radar: what arrived today (RADAR-001)
 
