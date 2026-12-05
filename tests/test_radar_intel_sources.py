@@ -18080,3 +18080,34 @@ def test_every_known_issue_reference_points_at_a_defined_entry():
 
     dangling = sorted(referenced - defined)
     assert dangling == [], "these K-numbers are cited but never defined: %s" % dangling
+
+def test_the_attribution_share_is_computed_everywhere_it_appears():
+    """The sentence used to print a live share and then say 「少掉三成」 in the next clause.
+
+    Measured 2026-12-05: the corpus grew from 2,656 to 6,737 studies while the generic-only count fell
+    from 950 to 835, so 35% became 12.4%. The number in front of the reader was right and the sentence
+    beside it was a year out of date - which is why a hard-coded fraction is worth a test.
+    """
+    from medradar.radar.pages import _trial_attribution_line
+
+    class _Result:
+        def __init__(self, value):
+            self.value = value
+
+        def fetchone(self):
+            return (self.value,)
+
+    class _Conn:
+        def execute(self, sql, args=()):
+            return _Result(100) if "HAVING" in sql else _Result(400)
+
+    class _Store:
+        conn = _Conn()
+
+    import re
+
+    plain = re.sub(r"<[^>]+>", "", _trial_attribution_line(_Store()))
+    assert "25.0%" in plain, plain
+    # the figure appears twice and both come from the same computation
+    assert plain.count("25.0%") == 2, plain
+    assert "三成" not in plain

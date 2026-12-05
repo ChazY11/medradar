@@ -4752,9 +4752,14 @@ def _trial_attribution_line(store: Any) -> str:
     if not total or not only_generic:
         return ""
     share = only_generic * 100.0 / total
+    # The share is computed; the sentence used to say 「少掉三成」 next to it, which was true when the
+    # corpus was 2,656 studies and 35% of them were generic-only. Measured 2026-12-05 on the store: 835
+    # of 6,737 = 12.4%. A hard-coded fraction beside a live one is the kind of drift that survives
+    # review because the number in front of it is right.
     return (f'<p class="small"><b>归属：</b>其中 <b>{n(only_generic)} 条（{share:.1f}%）只被「泛词」命中</b>'
             f'（{esc("、".join(keys[:5]))} 这类不是公司名的检索词），'
-            '它们归不到某一家公司——把这些算进任何一家的管线都是错的，删掉又会不声不响地少掉三成。'
+            '它们归不到某一家公司——把这些算进任何一家的管线都是错的，'
+            f'删掉又会不声不响地少掉 {share:.1f}% 的语料。'
             f'下面可以只看<b>能归属</b>的试验：<a href="/trials?scope=attributable">只看能归属的</a>'
             f' · <a href="/trials">看全部</a>。</p>')
 
