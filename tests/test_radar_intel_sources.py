@@ -18265,6 +18265,69 @@ def test_the_basis_check_is_not_throttled_by_the_site_it_checks():
     assert "SELECT COUNT(*), COUNT(DISTINCT company_name) FROM udi_device" in tool
 
 
+def test_a_cached_store_value_never_excuses_a_page_that_lies(tmp_path, monkeypatch):
+    """Programme round 95. Caching the store side took `basis_check` from 11.7 s to **2.4 s** - 4.9x - by keying each scan-heavy answer to the
+    database's `mtime_ns` + size. The risk of such a cache is that it also freezes the *page* side, which would turn the whole tool into a rubber
+    stamp. It does not: only the store numbers are cached, and this test proves it by feeding a lying page twice with the cache already warm.
+
+    It also proves the invalidation is real: changing the database's mtime must force a recompute, otherwise a nightly write would leave the check
+    comparing today's page against yesterday's numbers."""
+    import json
+    import os
+    import sqlite3
+
+    from tools import basis_check
+
+    db = tmp_path / "store.db"
+    conn = sqlite3.connect(db)
+    # audit() walks several lanes before /code, so the tiny store needs the same skeleton the round-75 test uses.
+    conn.executescript(
+        """
+        CREATE TABLE udi_company (labeler_duns TEXT, company_name TEXT, device_count INTEGER);
+        CREATE TABLE bulk_patent_assignee (patent_id TEXT, organization TEXT);
+        CREATE TABLE trial (nct_id TEXT, query_key TEXT, title TEXT, lead_sponsor TEXT);
+        CREATE TABLE trial_query_total (query_key TEXT PRIMARY KEY, reported INTEGER, fetched INTEGER);
+        CREATE TABLE udi_premarket (submission_number TEXT, labeler_duns TEXT);
+        CREATE TABLE maude_code_scope (company_key TEXT, events INTEGER);
+        CREATE TABLE maude_failure_index (product_code TEXT, model_norm TEXT, brand_norm TEXT,
+                                          event_type TEXT, date_received TEXT);
+        CREATE TABLE udi_device (device_key TEXT, di TEXT, product_codes TEXT, company_name TEXT);
+        INSERT INTO udi_company VALUES ('1','MEDTRONIC, INC.',10);
+        INSERT INTO udi_device VALUES ('k1','D1','[\"FPA\"]','ACME');
+        INSERT INTO udi_device VALUES ('k2','D2','[\"FPA\"]','ACME');
+        INSERT INTO udi_device VALUES ('k3','D3','[\"FPA\"]','BETA');
+        """
+    )
+    conn.commit()
+    conn.close()
+
+    cache = tmp_path / "cache.json"
+    monkeypatch.setenv("MEDRADAR_BASIS_CACHE", str(cache))
+
+    # 三个数都要按页面实际说法出现，否则「页面上找不到这个数」会让这项本身失败，测的就不是缓存了。
+    honest = {"/code?code=FPA": "这个码下有 3 台器械，来自 2 家公司，共 0 条失效记录"}
+    lying = {"/code?code=FPA": "这个码下有 999 台器械，来自 2 家公司，共 0 条失效记录"}
+
+    first = basis_check.audit("http://127.0.0.1:9", str(db), pages=honest)
+    code_checks = [item for item in first["checks"] if item["group"] == "/code?code=FPA"]
+    assert code_checks and all(item["ok"] for item in code_checks)
+    assert cache.is_file(), "第一次运行应写入缓存"
+    assert json.loads(cache.read_text())["values"], "缓存里应有库侧的数"
+
+    # 缓存已热，页面开始撒谎 —— 必须被抓到。
+    second = basis_check.audit("http://127.0.0.1:9", str(db), pages=lying)
+    bad = [item for item in second["checks"] if item["group"] == "/code?code=FPA" and not item["ok"]]
+    assert bad, "缓存命中时也必须发现页面与库不一致"
+    assert any(item["quantity"] == "码下器械" and item["page"] == 999 and item["store"] == 3 for item in bad), bad
+
+    # 指纹变化必须让缓存失效。
+    before = json.loads(cache.read_text())["fingerprint"]
+    os.utime(db, (0, 0))
+    basis_check.audit("http://127.0.0.1:9", str(db), pages=honest)
+    after = json.loads(cache.read_text())["fingerprint"]
+    assert before != after, "库的 mtime 变了，指纹必须跟着变，缓存必须重算"
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 
