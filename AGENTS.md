@@ -37,6 +37,34 @@ win, and the state file is the bug.
 8. **LEARN** — a failure worth remembering goes into `LEARNINGS.md` with prevention, and into a test when it can be automated.
 9. **CONTINUE** — next item from the backlog, or stop and write a checkpoint.
 
+## Editing a large file
+
+`medradar/radar/pages.py` is **12,090 lines** with **265 functions**, and it repeats itself: 12 branches open
+`body = f` + three quotes, 26 open `return {`, 193 open `<p class="small muted">`. **Any anchor shorter than a few
+lines is likely to be ambiguous, and it fails in two ways that both look like success:**
+
+- **two matches** — the edit lands on the first one, which may be a different function
+- **one match** — *uniqueness is not location*: a unique anchor can still sit 4,500 lines above the function it was
+  meant for
+
+Both happened here. In one round `"sample": sample}` matched `_patents`' return instead of `summary`'s; in another a
+body assignment that was unique in the file belonged to a `landing` page rather than the map, and only a `NameError`
+at render time caught it.
+
+**Before editing any file over ~500 lines, check the anchor:**
+
+```
+python tools/anchor_check.py medradar/radar/pages.py --anchor-file anchor.txt
+python tools/anchor_check.py medradar/radar/groups.py 'def summary(store, group: Group) -> dict[str, Any]:'
+python tools/anchor_check.py medradar/radar/pages.py --context 2 'return {'
+```
+
+It prints every match with its line number **and its enclosing function** — the second column is the point, because a
+unique match in the wrong function passes a uniqueness check. Exit `0` unique, `1` ambiguous, `2` absent.
+
+**Then edit one insertion at a time and re-import after each.** A `NameError` at render time costs a rebuild; an
+`anchor_check` costs 0.2 seconds.
+
 ## Hard rules
 
 - **CI must stay green** (7 jobs). A red pipeline is a P0, not a background annoyance.
