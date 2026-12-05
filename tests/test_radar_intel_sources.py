@@ -17103,7 +17103,10 @@ def test_a_transient_open_failure_is_retried_once_and_counted():
     # The retry is bounded: exactly one, then the error travels.
     assert source.count("retry=False") == 1
     issues = (root / "KNOWN_ISSUES.md").read_text(encoding="utf-8")
-    assert "K-21" in issues and "root cause not established" in issues
+    # Round 99 corrected this entry: the incident was never cleared by a restart, and the retry has
+    # fired 15,247 times since. The assertion follows the fact rather than the old wording - what it
+    # has to protect is that the retry stays recorded in KNOWN_ISSUES at all.
+    assert "K-21" in issues and "打开参考库失败后重试一次" in issues
 
 
 def test_a_check_opens_the_store_the_way_the_service_does():
