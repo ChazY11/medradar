@@ -9065,6 +9065,30 @@ def _compare_verdict(items: Sequence[Mapping[str, Any]], metrics: Sequence[tuple
     rows = [item for item in items if isinstance(item, Mapping) and item.get("found")]
     if len(rows) < 2:
         return ""
+    # Round 332. **A column that counts a group and a column that counts one legal entity are not two numbers
+    # of the same kind.** Measured on the deployed service 2026-12-05: `/compare?q=Medtronic,Abbott` printed
+    # 「美敦力（14 个法人）98,258 对 ABBOTT 14（7018.4 倍）」 and scored it as a win - the 7,018 was the ratio
+    # between a whole group and a single row of the register, not between two comparable things.
+    #
+    # Refusing to rank is the honest outcome, and it is a refusal with a reason rather than an empty section: the
+    # table below still prints both columns so a reader can see what each one counted.
+    levels = {str(item.get("level") or "") for item in rows}
+    if len(levels) > 1:
+        named = "、".join(
+            f"<b>{esc(str(item.get('company_name') or item.get('query') or '?')[:28])}</b>"
+            for item in rows if str(item.get("level") or "") != "group")
+        grouped = "、".join(
+            f"<b>{esc(str(item.get('company_name') or '?')[:28])}</b>"
+            for item in rows if str(item.get("level") or "") == "group")
+        group_queries = [str(item.get("query") or "") for item in rows
+                         if str(item.get("level") or "") == "group" and item.get("query")]
+        tail = ('要同口径对比，请两边都用集团名'
+                + (f'（{"、".join(group_queries)}）' if group_queries else '')
+                + '，或两边都用你在／公司页看到的同一个法人。</p>')
+        return (f'<p class="lede">这一屏<b>不评胜负</b>：{grouped} 是<b>整个集团</b>（它名下所有法人的合计），'
+                f'{named} 只是<b>注册表里的一行</b>。'
+                '两者的倍数差是口径差，不是规模差——把集团和单个法人并排比较，得到的任何比值都没有意义。'
+                + tail)
     scored: list[tuple[str, str, list[int]]] = []
     for label, key in metrics:
         values = [int(item.get(key) or 0) for item in rows]
@@ -10760,6 +10784,10 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
                                 "trials": _joined["studies"],
                                 "patents": _joined["patents"]["held"],
                                 "papers": None,
+                                # Round 332. The group branch counts on the union of its legal entities; the
+                                # entity branch counts one row of the register. A verdict cannot score across
+                                # those two, so each column says which it is and `_compare_verdict` reads it.
+                                "level": "group",
                                 # Round 290: the export cannot see that this count came from the
                                 # 980-patent sample unless the row says so, and a downloaded file that
                                 # says 178 without saying "of 980" is read as a census.
@@ -10771,6 +10799,12 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
                             })
                             continue
                         data.append(_company_data(store, name, snapshot=snapshot))
+                # Round 332. **Every column states which basis it was counted on.** Measured on the deployed
+                # service: `/compare?q=Medtronic,Abbott` printed 「美敦力（14 个法人）98,258 对 ABBOTT 14（7018.4
+                # 倍）」 - one column resolved to the group and the other to a single legal entity, and the
+                # verdict scored that as a win. `_compare_verdict` now refuses to rank columns counted on
+                # different bases, and it needs this field to see that they were.
+                data[-1]["level"] = "entity"
                 # A typed name that matched nothing is where a suggestion belongs: the page already says it
                 # did not take part, and every other column is still there to keep. Measured 2026-11-28:
                 # "Medtronic,Strykr" silently compared one company.

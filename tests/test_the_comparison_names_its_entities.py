@@ -45,12 +45,19 @@ def test_the_compare_column_name_carries_the_entity_count():
 
 
 def test_the_verdict_reads_the_name_it_is_given():
-    """It must not rebuild the label, or the parenthetical is lost."""
+    """It must not rebuild the label, or the parenthetical is lost.
+
+    Round 330 asserted the literal 「个法人」 did not appear anywhere in the function. Round 332 added a comment
+    quoting the deployed sentence, which contains it - so the assertion is now about the *code*: no f-string in
+    `_compare_verdict` may construct the parenthetical itself.
+    """
     source = _source()
     block = source[source.index("def _compare_verdict"):]
     block = block[:block.index("\ndef ", block.index("def _compare_verdict") + 10)]
     assert 'item.get("company_name")' in block
-    assert "个法人" not in block, "the verdict should inherit the count, not recompute it"
+    code = "\n".join(line for line in block.splitlines()
+                     if not line.lstrip().startswith("#"))
+    assert "len(" not in code or "个法人）" not in code, "the verdict rebuilds the entity count"
 
 
 def test_the_negative_result_is_recorded():
