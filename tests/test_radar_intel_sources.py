@@ -17744,6 +17744,33 @@ def test_an_entity_page_can_reach_its_group_and_the_group_table_shows_all_three_
     assert 'item.get("clearances")' in pages
 
 
+def test_a_patent_count_travels_with_the_denominator_the_source_reported():
+    """Programme round 71, eighth of the three-company assignment, and the thinnest line of the three.
+
+    Measured: `Boston Scientific` reports **125,037** patents on the source; we held **1** before this round and **52** after a bounded fetch. The tool
+    received that number on every run and **dropped it** (`patent_fetch_attempt.reason` is empty on success), so the site could never say "we hold 52
+    of 125,037" about a 0.04% sample - a small number with no denominator reads the same whether the company owns few patents or we harvested few.
+
+    Also measured: counting "held" on the patent **search** names reported 115 for J&J while the device name-family holds **219**, because
+    "DePuy Synthes" misses `DEPUY SPINE, LLC` (104). Numerator and denominator must be counted on the same vocabulary."""
+    from pathlib import Path as _P
+
+    root = _P(__file__).resolve().parents[1]
+    status = (root / "medradar" / "radar" / "patent_status.py").read_text(encoding="utf-8")
+    tool = (root / "tools" / "google_patents.py").read_text(encoding="utf-8")
+    groups = (root / "medradar" / "radar" / "groups.py").read_text(encoding="utf-8")
+    pages = (root / "medradar" / "radar" / "pages.py").read_text(encoding="utf-8")
+
+    # The denominator is persisted, and the fetcher records it.
+    assert "CREATE TABLE IF NOT EXISTS patent_query_total" in status
+    assert "def record_total(" in status and "def totals(" in status
+    assert "record_total(store, name" in tool and "total_reported" in tool
+    # Held patents are counted on the device name family, not on the search names.
+    assert "patterns = tuple(pattern.upper() for pattern in group.entity_patterns)" in groups
+    # And the page states the share rather than a bare count.
+    assert "这是样本，不是全集" in pages and "源上自报" in pages
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 

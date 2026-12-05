@@ -238,9 +238,13 @@ def main() -> int:
             net_total += int(result["net_applicant_rows"] or 0)
             print(json.dumps(result, ensure_ascii=False), file=sys.stderr)
             try:
-                from medradar.radar.patent_status import record_fetch
+                from medradar.radar.patent_status import record_fetch, record_total
 
                 record_fetch(store, name, ok=True)
+                # Round 71: the source reports how many patents exist for this name ("Boston Scientific: 125,037"); that number used to be dropped,
+                # so the site could never say "we hold 52 of 125,037" about a 0.04% sample. Keep it beside what we wrote.
+                record_total(store, name, reported=int(result.get("total_reported") or 0),
+                             fetched=int(result.get("rows_written") or 0))
             except Exception:  # noqa: BLE001
                 pass
         # Record the attempt even when every company failed. Measured: eight companies returned 503
