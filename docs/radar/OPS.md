@@ -118,6 +118,14 @@ python3 <release>/tools/selfcheck.py --quick    # 跳过两个慢的探针
 
 | 单元 | 作用 | 仓库副本 |
 | --- | --- | --- |
+| `medradar-warm.service` | — | `deploy/ops/medradar-warm.service` |
+| `medradar-warm.timer` | — | `deploy/ops/medradar-warm.timer` |
+| `medradar-watchdog.service` | — | `deploy/ops/medradar-watchdog.service` |
+| `medradar-entry-probe.service` | — | `deploy/ops/medradar-entry-probe.service` |
+| `medradar-patent-window.service` | — | `deploy/ops/medradar-patent-window.service` |
+| `medradar-pma-project.service` | — | `deploy/ops/medradar-pma-project.service` |
+| `medradar-pma-project.timer` | — | `deploy/ops/medradar-pma-project.timer` |
+| `medradar-reference-backup.service` | — | `deploy/ops/medradar-reference-backup.service` |
 | `medradar-radar-web.service` | — | `deploy/systemd/medradar-radar-web.service` |
 | `medradar-radar-scheduler.service` | — | `deploy/systemd/medradar-radar-scheduler.service` |
 | `medradar-public-tunnel.service` | — | `deploy/systemd/medradar-public-tunnel.service` |
@@ -132,6 +140,7 @@ python3 <release>/tools/selfcheck.py --quick    # 跳过两个慢的探针
 | --- | --- |
 | `/srv/medradar/ops/radar_health.py` | `deploy/ops/radar_health.py` |
 | `/srv/medradar/radar/app/deploy/ops/Caddyfile.radar` | `deploy/ops/Caddyfile.radar` |
+| `/etc/polkit-1/rules.d/50-medradar-warm.rules` | `deploy/ops/50-medradar-warm.rules` |
 | `/etc/systemd/system/medradar-radar-web.service.d/cwd.conf` | `deploy/systemd/medradar-radar-web.service.d/cwd.conf` |
 | `/etc/systemd/system/medradar-radar-web.service.d/intel.conf` | `deploy/systemd/medradar-radar-web.service.d/intel.conf` |
 | `/etc/systemd/system/medradar-radar-web.service.d/quiet.conf` | `deploy/systemd/medradar-radar-web.service.d/quiet.conf` |
