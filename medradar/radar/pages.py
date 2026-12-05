@@ -30,6 +30,7 @@ from __future__ import annotations
 import threading
 
 import os
+from collections import OrderedDict
 from urllib.parse import quote
 
 import html
@@ -9244,6 +9245,60 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
     # entry per key.
     cache: dict[str, tuple[float, str]] = {}
 
+    # Round 107: bypassing the page cache (round 106) made `basis_check` honest but slow - 41 s, of which `/radar` alone is ~6 s because
+    # `recent_publications()` opens the 3.5 GB reference database. That data cannot change between nightlies, so a **fresh render** may still
+    # reuse a value that is keyed to the database's identity: `realpath + st_mtime_ns + st_size`. Same mechanism as round 95's store cache,
+    # applied to the render path instead of the checker. Data changes → fingerprint changes → recompute.
+    _recent_cache: dict[str, Any] = {"fingerprint": None, "at": 0.0, "value": {}}
+
+    def _reference_fingerprint() -> str:
+        try:
+            stat = os.stat(service.paths.reference)
+        except OSError:
+            return ""
+        return f"{os.path.realpath(service.paths.reference)}|{stat.st_mtime_ns}|{stat.st_size}"
+
+    # Round 107, second half: every device page re-opens the 3.5 GB reference database and re-runs the whole clearance/failure/trial/patent lane
+    # build. With the cache bypass of round 106, `basis_check` visits six device pages and paid that six times - measured **82 s** for a full run
+    # right after a restart. The timeline cannot change without the database changing, so it is cached by (fingerprint, query) in a **bounded**
+    # dict (32 entries, oldest out) - bounded because an unbounded cache keyed by user input is a memory leak waiting for a crawl.
+    _timeline_cache: "OrderedDict[tuple, Any]" = OrderedDict()
+    _TIMELINE_MAX = 32
+
+    def timeline_cached(query: str, limit: int = 25, detail_for: int | None = None) -> Any:
+        fingerprint = _reference_fingerprint()
+        key = (fingerprint, query, limit, detail_for)
+        if fingerprint and key in _timeline_cache:
+            _timeline_cache.move_to_end(key)
+            return _timeline_cache[key]
+        store = _store()
+        try:
+            from .device_view import build as build_view
+
+            corpus = service.paths.corpus
+            value = build_view(store, query, limit=limit, detail_for=detail_for,
+                               corpus_root=corpus if corpus.is_dir() else None)
+        finally:
+            if store is not None:
+                store.close()
+        if fingerprint:
+            _timeline_cache[key] = value
+            while len(_timeline_cache) > _TIMELINE_MAX:
+                _timeline_cache.popitem(last=False)
+        return value
+
+    def recent_publications_cached(store: Any) -> dict[str, Any]:
+        fingerprint = _reference_fingerprint()
+        fresh = (fingerprint and _recent_cache.get("fingerprint") == fingerprint
+                 and time.time() - float(_recent_cache.get("at") or 0.0) < 3600)
+        if fresh:
+            return dict(_recent_cache.get("value") or {})
+        from .paper_passes import recent_publications
+
+        value = recent_publications(store)
+        _recent_cache.update({"fingerprint": fingerprint, "at": time.time(), "value": value})
+        return value
+
     # Round 106: `basis_check` compares a rendered page against a **live** query. The page cache (300 s) made that comparison lie: after the
     # nightly wrote new observations, `/radar` reported 页面 61,690 · 库 61,797 - a mismatch that was the cache's age, not a page defect.
     # A request that declares itself the operator's checker now bypasses the cache, so it always sees a fresh render.
@@ -9362,8 +9417,7 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
                           + gap_note("device_not_in_udi_register")),
                     active="device")
             corpus = service.paths.corpus
-            timeline = build_view(store, query, limit=width, detail_for=1,
-                                  corpus_root=corpus if corpus.is_dir() else None)
+            timeline = timeline_cached(query, width, 1)
             # A Chinese company name used to dead-end: the page knew the mapping (it printed 试试：Medtronic
             # as a hint) and still said 没有找到. The register holds English legal names, so resolve through
             # the alias table and report the substitution, the same way /compare does.
@@ -10961,12 +11015,10 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
             feed: dict[str, Any] = {"items": [], "note": ""}
             recent_papers: dict[str, Any] = {}
             try:
-                from .paper_passes import recent_publications
-
                 store = _store()
                 if store is not None:
                     try:
-                        recent_papers = recent_publications(store)
+                        recent_papers = recent_publications_cached(store)
                     finally:
                         store.close()
             except Exception as error:  # noqa: BLE001 - the change table still renders without it

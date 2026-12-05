@@ -186,17 +186,28 @@ def audit(base: str, db: str, *, pages: dict[str, str] | None = None) -> dict:
     catches a regression replaced a string in the raw HTML that the renderer never emits, so the "injection" did nothing and the check passed - a
     false reassurance that would have been worse than no check at all.
     """
+    # Round 107: the same URL is fetched by more than one block (a device page is read by 批文, 规格, 专利, 披露 and 上限), and with the cache
+    # bypass of round 106 every repeat costs a full fresh render - measured: a device page with 20 clearances takes ~5 s. Memoising per run turns
+    # those repeats into a dictionary lookup without weakening anything: it is still one fresh render per URL per run, not a cached page.
+    _fetch_memo: dict[str, str | None] = {}
+
     def fetch_raw(path: str) -> str | None:
-        """The response body verbatim. `_plain` collapses whitespace, which destroys a CSV - the first version of this check read the export through
-        `_plain` and concluded "只有表头，没有数据行" about a file that had three rows."""
+        """The response body verbatim, memoised for this run.
+
+        `_plain` collapses whitespace, which destroys a CSV - the first version of this check read the export through `_plain` and concluded
+        "只有表头，没有数据行" about a file that had three rows. The memo (added round 107) only removes *repeat* fetches of the same URL within one
+        run; each URL is still rendered fresh once, which is what makes the comparison honest after the round-106 cache bypass.
+        """
         if pages is not None:
             return pages.get(path, "")
-        return _fetch(base, path)
+        if path not in _fetch_memo:
+            _fetch_memo[path] = _fetch(base, path)
+        return _fetch_memo[path]
 
     def fetch_plain(path: str) -> str | None:
         if pages is not None:
             return pages.get(path, "")
-        html = _fetch(base, path)
+        html = fetch_raw(path)
         return None if html is None else _plain(html)
 
     # Round 95: the store side of three comparisons costs 12 s of a 9.9 s run because they scan 5.26M rows. Their inputs only change when the

@@ -18864,6 +18864,33 @@ def test_the_checker_bypasses_the_page_cache_and_the_ratchet_is_per_page():
     assert CACHE_BYPASS.get() is False, "默认不能绕过缓存"
 
 
+def test_the_fresh_render_reuses_data_keyed_to_the_database_identity():
+    """Programme round 107. Round 106 made the checker honest by bypassing the page cache - and slow: measured **80 s** cold, because every device
+    page re-opens the 3.5 GB reference database and re-builds its clearance/failure/trial/patent lanes, and the same URLs were fetched repeatedly by
+    different blocks (批文, 规格, 专利, 披露, 上限 each read the same device page).
+
+    Three changes, each measured on the box:
+
+        /radar 带自检头      6 s  → 0.33 s      (最近论文按库指纹缓存)
+        重复抓取同一 URL     5 s  → 0 s          (一次运行内记忆化)
+        整次 basis_check     80 s → **19.3 s**
+
+    The caches are keyed to `realpath + st_mtime_ns + st_size` of the reference database, the mechanism proven in round 95: data changes →
+    fingerprint changes → recompute. The timeline cache is **bounded** (32 entries, oldest out), because an unbounded cache keyed by user input is a
+    memory leak waiting for a crawl."""
+    from pathlib import Path as _P
+
+    root = _P(__file__).resolve().parents[1]
+    pages = (root / "medradar" / "radar" / "pages.py").read_text(encoding="utf-8")
+    tool = (root / "tools" / "basis_check.py").read_text(encoding="utf-8")
+
+    assert "_reference_fingerprint" in pages
+    assert "recent_publications_cached" in pages
+    assert "_timeline_cache" in pages and "_TIMELINE_MAX = 32" in pages
+    assert "popitem(last=False)" in pages, "有界缓存必须真的淘汰最旧的"
+    assert "_fetch_memo" in tool and "if path not in _fetch_memo:" in tool
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 
