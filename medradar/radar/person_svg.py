@@ -3,7 +3,11 @@
 Why three columns and not a radial layout
 -----------------------------------------
 Measured 2026-12-05 on 2,709 official rows: **92.5% of people appear in exactly one trial** and
-1.4% appear under more than one company. A radial picture of that data is a single dot with one
+1.4% appear under more than one company. The 92.5 is counted in **distinct trials**, which is
+not the same as rows: 180 people hold more than one row and only 178 of them appear in more than
+one trial, because a person can be both principal investigator and study chair of the same
+registry entry. Counting rows instead gives 92.4 and two people short - verified, and the reason
+this sentence is specific about its denominator. A radial picture of that data is a single dot with one
 spoke, or a cloud of unrelated dots - it renders the absence of structure rather than the
 structure. Three columns keep the only thing that exists: which trials named this person, and which
 sponsor each trial belongs to.
