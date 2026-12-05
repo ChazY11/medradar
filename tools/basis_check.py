@@ -214,6 +214,26 @@ def audit(base: str, db: str, *, pages: dict[str, str] | None = None) -> dict:
                            "ok": "集团级" in device_text,
                            **({} if "集团级" in device_text else {"why": "公司级数字没有标注"})})
 
+    # --- /map: three numbers, all in `map_page.json`'s own `counts`. Round 90.
+    map_text = fetch_plain("/map")
+    if map_text is not None:
+        radar_dir = os.environ.get("MEDRADAR_RADAR_DIR") or "/srv/medradar/data/radar"
+        try:
+            with open(os.path.join(radar_dir, "map_page.json"), encoding="utf-8") as handle:
+                counts = (json.load(handle) or {}).get("counts") or {}
+        except (OSError, ValueError):
+            counts = {}
+        for label, regex, key in (("技术主题", r"地图有\s*([\d,]+)\s*个技术主题", "topics_with_evidence"),
+                                  ("图谱节点", r"([\d,]+)\s*个图谱节点", "nodes"),
+                                  ("关联", r"([\d,]+)\s*条关联", "edges")):
+            if key not in counts:
+                continue
+            match = re.search(regex, map_text)
+            got = _num(match.group(1)) if match else None
+            want = int(counts[key] or 0)
+            checks.append({"group": "/map", "quantity": label, "page": got, "store": want,
+                           "ok": got == want, **({} if match else {"why": "页面上找不到这个数"})})
+
     # --- /areas: four numbers, all readable from `specialty_stats` + `paper_field`. Round 89.
     areas_text = fetch_plain("/areas")
     if areas_text is not None:
