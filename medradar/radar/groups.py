@@ -369,6 +369,105 @@ def _queries(store, group: Group) -> list[dict[str, Any]]:
     return out
 
 
+#: Patent search names per group. Round 71: a group definition lists three vocabularies, and they are not
+#: interchangeable - `entity_patterns` is how the register files devices, `query_keys` is what the trial
+#: register's sponsors are called, and this is what the patent source searches by. A name in the wrong list
+#: is a zero with no explanation.
+#:
+#: **Only three of the ten groups have names here, and the reason is collection rather than design**: a
+#: denominator only exists for a name the patent harvester actually queried, and `patent_query_total` holds
+#: two rows (`Boston Scientific` 125,037 and `Boston Scientific Scimed` 93,407) because the source has been
+#: answering 503 for every other name - measured again 2026-12-05, three probes, 503 and a 1,103-byte
+#: Google block page each time (K-34). Those seven groups report `held` with no denominator, and the page
+#: must print 「源上自报 —」 rather than a fraction of an unknown.
+PATENT_NAMES: dict[str, tuple[str, ...]] = {
+    "美敦力": ("Medtronic", "Medtronic Vascular", "Covidien", "Medtronic Sofamor Danek"),
+    "强生": ("Ethicon", "Biosense Webster", "DePuy Synthes", "Johnson & Johnson"),
+    "波士顿科学": ("Boston Scientific", "Boston Scientific Scimed", "Boston Scientific Neuromodulation"),
+}
+
+
+def _patents(store, group: Group) -> dict[str, Any]:
+    """Held patents, beside the denominator the source reported for each search name.
+
+    Round 71, measured: `Boston Scientific` reports **125,037** patents on the source and we hold **52** -
+    0.04%. Without the denominator a reader sees a small number and cannot tell whether it is small or
+    complete, so every count here travels with what the source said.
+
+    **The held count uses the device-name family, not the patent search names** - and that is a round-71
+    fix, not an accident. Measured then: searching "DePuy Synthes" missed `DEPUY SPINE, LLC` (104 patents)
+    and reported 115 where the family holds 219. The denominator was right and the numerator was counted on
+    a different vocabulary, which is the mismatch this programme keeps finding.
+
+    Round 72: a count of 52 says nothing about **what** we hold. The newest three, with their dates, let a
+    reader check that these are the group's patents and see how recent the sample is - measured 2026-12-05:
+    美敦力 newest 2026-08-04, 强生 2026-06-23, 波科 2026-01-27.
+
+    Round 271, when this was ported: the deployed version carried a guard
+
+        if not reported and name not in PATENT_NAMES.get(group.key, ()): continue
+
+    which can never be true - `name` is taken *from* that tuple on the line above. Dropped rather than
+    copied; a condition that cannot fire is a claim about the data that the data never tests.
+
+    **And one thing the release did not say**: `held` is a count within a sample of **980 patents from 327
+    assignees** (measured 2026-12-05). Four of the ten groups - 碧迪, 雅培, 西门子医疗, GE 医疗 - come out at
+    **0**, and all four are genuinely absent from those 980 rather than patent-free. `sample` travels with
+    the count so 「专利持有 0 件」 cannot be read as a claim about Abbott. The other seven groups have no
+    denominator because the patent source answers 503 to this host for every name it has not already
+    fetched (K-34), so the page prints 「源上自报 —」 rather than a fraction of an unknown.
+    """
+    patterns = tuple(pattern.upper() for pattern in group.entity_patterns)
+    held: set[str] = set()
+    condition = ""
+    if patterns:
+        condition = " OR ".join("UPPER(organization) LIKE ?" for _ in patterns)
+        try:
+            held = {str(row[0]) for row in store.conn.execute(
+                f"SELECT DISTINCT patent_id FROM bulk_patent_assignee WHERE {condition}", patterns)}
+        except Exception:  # noqa: BLE001 - an absent table is a stated gap
+            held = set()
+
+    rows = []
+    for name in PATENT_NAMES.get(group.key, ()):
+        reported = fetched = 0
+        try:
+            row = store.conn.execute(
+                "SELECT reported, fetched FROM patent_query_total WHERE assignee = ?",
+                (name,)).fetchone()
+            if row:
+                reported, fetched = int(row[0] or 0), int(row[1] or 0)
+        except Exception:  # noqa: BLE001 - an old store simply has no denominators
+            pass
+        rows.append({"name": name, "reported": reported, "fetched": fetched})
+
+    latest: list[dict[str, Any]] = []
+    if condition:
+        try:
+            for patent_id, patent_date, title in store.conn.execute(
+                    "SELECT p.patent_id, p.patent_date, p.title FROM bulk_patent p"
+                    " JOIN bulk_patent_assignee a ON a.patent_id = p.patent_id"
+                    f" WHERE {condition.replace('organization', 'a.organization')}"
+                    " GROUP BY p.patent_id ORDER BY p.patent_date DESC LIMIT 3", patterns):
+                latest.append({"patent_id": str(patent_id or ""), "date": str(patent_date or ""),
+                               "title": str(title or "")})
+        except Exception:  # noqa: BLE001 - one block fewer, never a broken page
+            latest = []
+
+    # Round 271. `held` is a count **within our sample**, and the sample is small: measured 2026-12-05
+    # `bulk_patent` holds **980** patents from **327** assignees. Four of the ten groups - 碧迪, 雅培,
+    # 西门子医疗, GE 医疗 - come out at 0, and every one of them is genuinely absent from those 980 rather
+    # than patent-free: 0 is a fact about the sample. Without this number 「专利持有 0 件」 reads as a claim
+    # about the company, which for Abbott is absurd; with it, the sentence is about us.
+    sample = 0
+    try:
+        sample = int(store.conn.execute(
+            "SELECT COUNT(DISTINCT patent_id) FROM bulk_patent").fetchone()[0] or 0)
+    except Exception:  # noqa: BLE001 - no sample figure is one fewer number, not a broken page
+        sample = 0
+    return {"held": len(held), "queries": rows, "latest": latest, "sample": sample}
+
+
 def _timeline(store, group: Group, *, years: int = 8) -> list[dict[str, Any]]:
     """Studies started per year, keyed the same way as the trial counts.
 
@@ -457,6 +556,7 @@ def summary(store, group: Group) -> dict[str, Any]:
         "clearances": union["clearances"],
         "clearance_coverage": clearance_coverage(store),
         "failures": _failures(store, entities),
+        "patents": _patents(store, group),
         "reported": sum(item["reported"] for item in queries),
         "complete_keys": sum(1 for item in queries if item["complete"]),
         "available": bool(entities or queries),
