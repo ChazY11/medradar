@@ -20,6 +20,7 @@ Each check prints **both** numbers on disagreement: "page 23 · store 21" is dia
 from __future__ import annotations
 
 import argparse
+import json
 import os
 import re
 import sqlite3
@@ -212,6 +213,72 @@ def audit(base: str, db: str, *, pages: dict[str, str] | None = None) -> dict:
                            "page": ("集团级" if "集团级" in device_text else "未标注"), "store": "集团级",
                            "ok": "集团级" in device_text,
                            **({} if "集团级" in device_text else {"why": "公司级数字没有标注"})})
+
+    # --- the device page's failure count. Round 85: the page discloses its matching strength, so the number is reproducible - but only with the
+    # normalisation the index uses, which is **not** `UPPER(TRIM())`. Measured: `TRB29-LRG` stores as `TRB29LRG` (punctuation dropped) and `TR Band`
+    # as `TR BAND` (spaces kept). These two rules are re-implemented here on purpose: importing the page's own normaliser would let a wrong
+    # normaliser agree with itself, which is the failure mode this whole tool exists to catch.
+    def _model_key(value: str) -> str:
+        return re.sub(r"[^A-Z0-9]", "", str(value).upper())
+
+    def _brand_key(value: str) -> str:
+        return re.sub(r"[^A-Z0-9 ]", "", str(value).upper())
+
+    for di, label, use_brand in (("36927675519888", "型号精确", False), ("30768455143611", "品牌族", True)):
+        text = fetch_plain("/device?query=" + di)
+        if text is None:
+            continue
+        try:
+            row = conn.execute(
+                "SELECT brand_name, version_or_model, product_codes, company_name FROM udi_device WHERE di = ? LIMIT 1",
+                (di,)).fetchone()
+        except sqlite3.Error:
+            row = None
+        if row is None:
+            continue
+        brand, model, codes_raw, company = row
+        try:
+            codes = [str(code) for code in json.loads(codes_raw or "[]")]
+        except ValueError:
+            codes = []
+        marks = ",".join("?" for _ in codes) or "''"
+        column = "brand_norm" if use_brand else "model_norm"
+        key = _brand_key(brand) if use_brand else _model_key(model)
+        try:
+            expected = int(conn.execute(
+                f"SELECT COUNT(*) FROM maude_failure_index WHERE {column} = ? AND product_code IN ({marks})",
+                (key, *codes)).fetchone()[0] or 0)
+        except sqlite3.Error:
+            continue
+        match = re.search(r"([\d,]+)\s*失效记录", text)
+        got = _num(match.group(1)) if match else None
+        checks.append({"group": f"/device · {di}", "quantity": f"失效记录({label})", "page": got,
+                       "store": expected, "ok": got == expected})
+        checks.append({"group": f"/device · {di}", "quantity": "匹配强度标注",
+                       "page": (label + "匹配" if f"{label}匹配" in text else "未标注"), "store": f"{label}匹配",
+                       "ok": f"{label}匹配" in text})
+
+    # The share the brand branch prints: 「占它所属公司 N 条记录里的 0.50%」. Both the denominator and the percentage are checkable.
+    share_text = fetch_plain("/device?query=30768455143611")
+    if share_text is not None:
+        try:
+            company = conn.execute("SELECT company_name FROM udi_device WHERE di = ? LIMIT 1",
+                                   ("30768455143611",)).fetchone()
+            scope = conn.execute("SELECT events FROM maude_code_scope WHERE company_key = ?",
+                                 (str(company[0]),)).fetchone() if company else None
+            total = int(scope[0] or 0) if scope else 0
+        except sqlite3.Error:
+            total = 0
+        if total:
+            match = re.search(r"公司\s*([\d,]+)\s*条记录", share_text)
+            got = _num(match.group(1)) if match else None
+            checks.append({"group": "/device · 30768455143611", "quantity": "公司级失效总数",
+                           "page": got, "store": total, "ok": got == total})
+            pct = re.search(r"里的\s*([\d.]+)%", share_text)
+            want = round(38 / total * 100, 2)
+            got_pct = float(pct.group(1)) if pct else None
+            checks.append({"group": "/device · 30768455143611", "quantity": "占比",
+                           "page": got_pct, "store": want, "ok": got_pct is not None and abs(got_pct - want) < 0.011})
 
     # --- /compare?q=<the three>: the per-legal-entity averages (round 80). Computed here the same way the page does - device and trial counts from
     # the store divided by the number of distinct legal names - so a change of basis on either side shows up as a failure.
