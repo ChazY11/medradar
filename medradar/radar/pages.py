@@ -3844,9 +3844,13 @@ def group_page(*, data: Mapping[str, Any]) -> str:
                f"<b>{n(data.get('devices') or 0)}</b> 台器械；"
                f"试验按 <b>{len(queries)}</b> 个查询名检索，已抓到 <b>{n(data.get('studies') or 0)}</b> 个不同的试验"
                f"（官方自报合计 {n(data.get('reported') or 0)}，其中 {int(data.get('complete_keys') or 0)} 个查询名已抓满）。")
+    # Round 70: clearances and failures were already computed per entity and then not shown, so the table answered one question out of three.
     entity_rows = "".join(
         f'<tr><td><a href="/company?q={quote(str(item["name"]))}">{esc(str(item["name"])[:60])}</a></td>'
-        f'<td class="num">{n(item["devices"])}</td></tr>' for item in entities)
+        f'<td class="num">{n(item["devices"])}</td>'
+        f'<td class="num">{n(item.get("clearances") or 0)}</td>'
+        f'<td class="num">{n((data.get("failures") or {}).get("per", {}).get(item["name"]) or 0)}</td></tr>'
+        for item in entities)
     query_rows = "".join(
         f'<tr><td><code>{esc(str(item["key"]))}</code></td>'
         f'<td class="num">{n(item["studies"])}</td>'
@@ -3864,7 +3868,8 @@ def group_page(*, data: Mapping[str, Any]) -> str:
               + '<section class="card"><h2>法人（按器械数）</h2>'
               '<p class="small muted">FDA 按法人登记：每家各自报批、各自持有 DUNS。这里是<b>名称族</b>聚合，'
               '不是法定集团——相加出来的总数只在这张表的语境里成立。</p>'
-              f'<table class="grid"><thead><tr><th>法人</th><th>器械</th></tr></thead><tbody>{entity_rows}</tbody></table>'
+              f'<table class="grid"><thead><tr><th>法人</th><th>器械</th><th>批文号</th><th>失效</th></tr></thead>'
+              f'<tbody>{entity_rows}</tbody></table>'
               '</section>'
               '<section class="card"><h2>试验（按查询名）</h2>'
               '<p class="small muted">试验的申办方写的是「Medtronic」这种名字，从不是「MEDTRONIC SOFAMOR DANEK, INC.」。'
@@ -5326,6 +5331,19 @@ def company_page(*, data: Mapping[str, Any], suggestions: Sequence[str] = (), al
     # Round 65: when the reader typed a Chinese name the alias table resolved, say which English record the numbers belong to - the same sentence
     # /search has used since round 192, so the two entry points do not explain the same translation differently.
     alias_note = _alias_note(alias_from, str(name)) if alias_from else ""
+    # Round 70: the entity page was a dead end. A reader arriving from a search reaches one legal entity - correct per the register - and had no way
+    # to the group that owns it. The link names the group and its size so the choice is informed, not a blind jump.
+    entity_group = None
+    try:
+        from . import groups as _groups_mod
+
+        entity_group = _groups_mod.for_entity(str(name))
+    except Exception as error:  # noqa: BLE001 - one link fewer, never a broken page
+        quiet.note("render@group-link", error)
+    if entity_group is not None:
+        alias_note += (f'<p class="small muted">这只是 <a href="/company?q={quote(entity_group.key)}">'
+                       f'{esc(entity_group.label)} 集团</a> 的一个法人——集团页把名下各家法人、'
+                       '试验与失效放在一起看。</p>')
     return layout(title=f"{name} · MedRadar", active="company",
                   meta=(f'<meta name="medradar-brands-shown" content="{len(data.get("brands") or [])}">'
                         f'<meta name="medradar-brands-total" content="{int(data.get("brands_total") or 0)}">'),

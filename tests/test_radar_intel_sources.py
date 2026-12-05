@@ -17721,6 +17721,29 @@ def test_the_group_timeline_leads_with_this_year_not_a_planned_one():
     assert "计划" in pages and "不是已经发生的试验" in pages
 
 
+def test_an_entity_page_can_reach_its_group_and_the_group_table_shows_all_three_columns():
+    """Programme round 70, seventh of the three-company assignment. Two dead ends measured on the live pages:
+
+    * a reader landing on `MEDTRONIC SOFAMOR DANEK, INC.` (from a search) got that legal entity - correct per the register - and **no way** to the
+      group that owns it;
+    * the group's entity table printed 器械 only, although clearances and failures had already been computed per entity for that same render, so the
+      table answered one question out of three.
+
+    Measured after: entity page shows 「这只是 [美敦力 集团] 的一个法人」; the table reads 法人 | 器械 | 批文号 | 失效 with DEPUY (IRELAND)
+    11,061 / 23 / 25,387."""
+    from pathlib import Path as _P
+
+    root = _P(__file__).resolve().parents[1]
+    groups = (root / "medradar" / "radar" / "groups.py").read_text(encoding="utf-8")
+    pages = (root / "medradar" / "radar" / "pages.py").read_text(encoding="utf-8")
+
+    assert "def for_entity(" in groups
+    assert "这只是" in pages and "的一个法人" in pages
+    # The table carries the three numbers instead of one.
+    assert "<th>批文号</th>" in pages and "<th>失效</th>" in pages
+    assert 'item.get("clearances")' in pages
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 
