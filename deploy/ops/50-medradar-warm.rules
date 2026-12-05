@@ -1,0 +1,26 @@
+// Allow the medradar web unit to start its own warm-up unit.
+//
+// Install to /etc/polkit-1/rules.d/50-medradar-warm.rules and reload polkit.
+//
+// Why this exists: `medradar-radar-web.service` runs `systemctl --no-block start
+// medradar-warm.service` in ExecStartPost, because a Type=oneshot dependency does not re-run once it
+// has succeeded - without it the pages stay cold after every restart.
+//
+// Measured 2026-12-05, before this rule: that call was refused every time with
+//
+//     Failed to start medradar-warm.service: Interactive authentication required.
+//
+// ten times in three hours, and `/etc/polkit-1/rules.d/` was empty. So the warm-up never ran on
+// restart, and the first reader after a deploy paid the cold build until the 5-minute timer caught
+// up. After the rule: the refusal stops appearing and the unit starts from the web unit's
+// ExecStartPost (observed 10:05:45, launched from the restart rather than the timer).
+//
+// Scope is deliberately one unit, one verb, one user. This is not "medradar may manage units".
+polkit.addRule(function (action, subject) {
+    if (action.id == "org.freedesktop.systemd1.manage-units" &&
+        action.lookup("unit") == "medradar-warm.service" &&
+        action.lookup("verb") == "start" &&
+        subject.user == "medradar") {
+        return polkit.Result.YES;
+    }
+});
