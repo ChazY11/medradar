@@ -17911,6 +17911,10 @@ def test_the_basis_check_can_actually_fail(tmp_path):
         # Round 78 added export checks; the fixture must answer them too, or this test reports failures that belong to the fixture.
         # Round 84 added a device-page check; the tiny store has no trials, so the page text says zero and carries the label.
         "/device?query=70681490225747": "1 在研试验 集团级",
+        # Round 91 added /ops table checks; the tiny store has one row and one record in each of these tables.
+        "/ops": ("<tr><td><code>udi_premarket</code></td><td>1</td><td>1</td><td>口径</td></tr>"
+                 "<tr><td><code>trial</code></td><td>1</td><td>1</td><td>口径</td></tr>"
+                 "<tr><td><code>bulk_patent_assignee</code></td><td>1</td><td>1</td><td>口径</td></tr>"),
         # Round 79 added /code checks; the tiny store has no FPA rows, so the page text says zero.
         "/code?code=FPA": "这个码下有 0 台 注册器械、 0 家 公司，MAUDE 里有 0 条 失效记录与这个码相关",
         "/download?q=" + quote(",".join(basis_check.GROUPS), safe=",") + "&kind=compare&format=csv": (
@@ -18221,6 +18225,9 @@ def test_every_reader_facing_page_has_a_trail_back_or_is_on_the_known_gap_list()
     # Round 90: /map - the graphics page that states its snapshot time, confidence levels and time semantics, and still had no trail back.
     assert '_crumbs([("首页", "/"), ("科技地图", "")])' in pages
     assert "map_page.json" in tool and "图谱节点" in tool
+    # Round 91: /ops explains 「行数 ≠ 记录数」, so its own row/record pairs are now checked against the store - and it got a trail back.
+    assert '_crumbs([("首页", "/"), ("数据覆盖", "/sources"), ("运维状态", "")])' in pages
+    assert 'f"{table_name} 记录数"' in tool and "bulk_patent_assignee" in tool
     # Round 87 also unified the **style**: /company carried an older hand-written
     # `<p class="small muted"><a href="/">查询</a> › …</p>` while the other pages used `_crumbs`, so a page-by-page check could pass while the site had
     # two breadcrumb components. Both the group page and the entity page now call `_crumbs`.
