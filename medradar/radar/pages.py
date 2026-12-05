@@ -4668,6 +4668,15 @@ def _count_units_block(store: Any) -> str:
             '所以这里不给它编一个"记录数"——它是按产品码扫过的索引行，不是全部 MAUDE 报告。</p>')
 
 
+def _bodyless_crumbs() -> str:
+    """Round 86: `/preprints` and `/paper` were the last two pages with no trail back.
+
+    Measured: a reader who lands on 「只有元数据的论文」 from a search gets the top nav and nothing saying which list this is part of; the single-record
+    `/paper` page has no way to the list it came from either. `/sources` is the parent that explains why a record has no body.
+    """
+    return _crumbs([("首页", "/"), ("数据覆盖", "/sources"), ("只有元数据的论文", "")])
+
+
 def _bodyless_page(payload: Mapping[str, Any], *, all_rows: Sequence[Mapping[str, Any]] | None = None) -> str:
     """The papers the corpus knows about and cannot read - listed, with the reason for each.
 
@@ -4679,6 +4688,7 @@ def _bodyless_page(payload: Mapping[str, Any], *, all_rows: Sequence[Mapping[str
         return layout(
             title="只有元数据的论文 · MedRadar",
             body=("<h1>只有元数据的论文</h1>"
+                  + _bodyless_crumbs()
                   + gap_note("corpus_absent")
                   + '<p class="small muted"><a href="/sources">← 数据覆盖</a></p>'),
             active="sources")
@@ -4788,6 +4798,7 @@ def _bodyless_page(payload: Mapping[str, Any], *, all_rows: Sequence[Mapping[str
         return layout(
             title="只有元数据的论文 · MedRadar",
             body=("<h1>只有元数据的论文</h1>"
+                  + _bodyless_crumbs()
                   + gap_note("papers_corpus_empty",
                              extra=f'<br><span class="muted small">目录：{esc(str(data.get("corpus")))}</span>')
                   + '<p class="small muted"><a href="/sources">← 数据覆盖</a></p>'),
@@ -4890,7 +4901,7 @@ def _bodyless_page(payload: Mapping[str, Any], *, all_rows: Sequence[Mapping[str
     more = (f'<p class="small muted">显示前 {n(shown)} 条，共 {n(total)} 条。</p>'
             if shown < total else "")
     return layout(title="只有元数据的论文 · MedRadar",
-                  body=('<h1>只有元数据的论文</h1>' + head + level_line + legend + table + more
+                  body=('<h1>只有元数据的论文</h1>' + _bodyless_crumbs() + head + level_line + legend + table + more
                         + _degraded_index_block()
                         + export_line
                         + '<p class="small muted"><a href="/sources">← 数据覆盖</a></p>'),
@@ -7702,7 +7713,8 @@ def paper_page(*, record: Mapping[str, Any] | None, terms: Sequence[Mapping[str,
 
         return layout(
             title="论文 · MedRadar",
-            body=(f'<h1>没有这篇论文：{esc(paper_id)}</h1>'
+            body=(_crumbs([("首页", "/"), ("论文反查", "/paper")])
+                  + f'<h1>没有这篇论文：{esc(paper_id)}</h1>'
                   '<p class="lede">可以输入论文编号（如 PMC13788955），也可以输入标题里的几个词。</p>'
                   '<form class="search" method="get" action="/paper">'
                   f'<input type="search" name="id" value="{esc(paper_id)}" '
@@ -7763,7 +7775,7 @@ def paper_page(*, record: Mapping[str, Any] | None, terms: Sequence[Mapping[str,
     return layout(title=f"{record.get('title') or paper_id} · MedRadar", active="device",
                   meta=(f'<meta name="medradar-terms-shown" content="{min(len(terms), 24)}">'
                         f'<meta name="medradar-terms-total" content="{len(terms)}">'),
-                  body=body)
+                  body=(_crumbs([("首页", "/"), ("论文反查", "/paper")]) + body))
 
 
 def _claims_to_be_paper_id(text: str) -> bool:
@@ -10376,7 +10388,8 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
         if not id:
             return HTMLResponse(layout(
                 title="论文 · MedRadar",
-                body=('<h1>论文反查</h1><p class="lede">输入论文编号，例如 '
+                body=(_crumbs([("首页", "/"), ("论文反查", "")])
+                      + '<h1>论文反查</h1><p class="lede">输入论文编号，例如 '
                       '<a href="/paper?id=PMC13713206">PMC13713206</a>。</p>'
                       '<p class="small muted">不知道编号？先看 <a href="/preprints">已索引的论文</a>，'
                       '那里按领域与日期排，点标题就回到这一页。</p>'

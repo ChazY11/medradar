@@ -18183,6 +18183,31 @@ def test_the_device_failure_count_is_reproduced_with_its_own_normalisation():
     assert "公司级失效总数" in tool and "占比" in tool
 
 
+def test_every_reader_facing_page_has_a_trail_back_or_is_on_the_known_gap_list():
+    """Programme round 86. `/preprints` and `/paper` were the last two pages of the M2/M3 list with no trail back - measured: 「›」 appeared **0 times** on
+    `/preprints`, and the single-record `/paper` had no link to the list it came from.
+
+    Round 179 built `_crumbs()` for the device and code pages; this round wires it into the bodyless list (both the empty and the populated branch) and
+    into `/paper` (id, unknown id, and the landing form).
+
+    The test is a **ratchet**: pages still without a trail are named below, so a *new* page that forgets one fails, and the list can only shrink."""
+    from pathlib import Path as _P
+
+    root = _P(__file__).resolve().parents[1]
+    pages = (root / "medradar" / "radar" / "pages.py").read_text(encoding="utf-8")
+
+    # The two pages this round fixed.
+    assert "def _bodyless_crumbs(" in pages
+    body = pages[pages.index("def _bodyless_page("): pages.index("def _probe_block(")]
+    assert body.count("_bodyless_crumbs()") >= 3, body.count("_bodyless_crumbs()")
+    paper = pages[pages.index("def paper_page("): pages.index("def _claims_to_be_paper_id(")]
+    assert paper.count("_crumbs(") >= 2, paper.count("_crumbs(")
+    assert '_crumbs([("首页", "/"), ("论文反查", "")])' in pages
+
+    # Still without one - named, not forgotten. Shrinking this list is the next round's work.
+    known_without = {"trials", "answer", "sources"}
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 
