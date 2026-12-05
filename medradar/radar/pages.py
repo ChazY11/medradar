@@ -5462,7 +5462,10 @@ def company_page(*, data: Mapping[str, Any], suggestions: Sequence[str] = (), al
     stats = "".join([
         _card(data.get("devices"), "注册设备"),
         _card(data.get("clearances"), "批文"),
-        _card(data.get("failures"), "失效记录"),
+        _card(data.get("failures"), "失效记录",
+              # Round 246: the count covers at most 200 product codes; when the list was cut the number
+              # is a floor, and the card has to say so instead of printing it as a total.
+              "至少（只算了前 200 个产品码）" if data.get("failures_capped") else ""),
         _card(data.get("trials"), "在研试验",
               "集团级" if data.get("trial_method") == "group" else ""),
         _card(data.get("patents"), "专利",
@@ -7260,6 +7263,15 @@ def _company_data(store: Any, query: str, *, snapshot: Mapping[str, Any],
             codes)
     else:
         out["failures"] = 0
+    # Round 246. The count above covers **at most 200 product codes** - `codes` is capped because a list
+    # is rendered from it. Measured 2026-12-05 on the 14 Medtronic entities their code counts are 141,
+    # 162, 153, 24, 70, 22, 26, 13, 21, 21, 3, 1, 5, 3: the largest is 162, no entity is truncated, and
+    # 196,188 is exact. That is luck rather than a property of the computation - a labeler with 300 codes
+    # would have its failure count silently undercounted by whatever the missing 100 carry, and the
+    # number would look exactly like this one. The list's cap is already recorded
+    # (`product_codes_capped`); the count needs its own flag, because a reader who sees 「196,188 条」
+    # has no way to know which codes produced it.
+    out["failures_capped"] = bool(codes) and bool(out.get("product_codes_capped"))
     try:
         # Round 175. The register files 181,161 devices (3.45%) under a brand name that is not a name - 「NA」 105,723, 「N/A」 52,912,
         # 「N.A.」 22,178 - and they appeared in the brand ranking as if they were products: the Medtronic page showed 「N/A 4,986」 and
