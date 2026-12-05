@@ -311,3 +311,24 @@ openFDA wall and the cap is 20,000, so the guard fires while the API still answe
 fired is evidence about the guard, not about the condition** — before trusting that it would fire, show that it can. And the corollary that cost
 three months here: "the source is blocked" is a conclusion, so it needs the same evidence as any other, and the checkpoint row was one query away
 the whole time.
+
+## 2026-12-05 — A budget that counted heads let the worst entities through
+
+`person_audit` reported 16 of 992 names as organisations — **1.6%**, comfortably inside a 5% budget.
+Then the loaded table was ordered by how much evidence each name carries, and the first seven
+places were companies:
+
+    Johnson & Johnson Pharmaceutical Research & Development, L.L.C.   24 trials
+    Johnson & Johnson Pharmaceutical Research & Development, L.L.C.   13 trials
+    Janssen-Ortho Inc. Clinical Trial                                  11 trials
+    Ortho Biotech Products, L.P. Clinical Trial                         9 trials
+
+Both numbers are true and they answer different questions. 1.6% counts **names**; 7.8% counts
+**rows**; 45% counts **the twenty busiest entities**. A handful of wrong entities carry dozens of
+trials each, so they lead every "most active" ordering while the headcount budget reads green.
+
+**Prevention.** The audit now reports all three figures with three budgets — name share, row share,
+and share of the busiest twenty — and the row figure is the one that governs. Generalises to any
+entity-quality metric: **count what the entities do, not how many of them there are.** A small
+number of very active wrong things is exactly the failure mode a headcount is blind to, and it is
+the same mistake as counting rows instead of records: both count the wrong noun.

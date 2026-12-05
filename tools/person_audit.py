@@ -76,6 +76,7 @@ def audit(rows: list[dict]) -> dict:
     people = collections.defaultdict(set)          # person -> affiliations
     person_trials = collections.defaultdict(set)   # person -> nct ids
     organisation_hits = []
+    rows_per_person = collections.Counter()
     roles = collections.Counter()
     for row in rows:
         person = (row.get("person") or "").strip()
@@ -83,6 +84,7 @@ def audit(rows: list[dict]) -> dict:
             continue
         people[person].add((row.get("affiliation") or "").strip())
         person_trials[person].add(row.get("nct_id"))
+        rows_per_person[person] += 1
         roles[row.get("role") or "?"] += 1
         reason = looks_like_organisation(person, row.get("lead_sponsor"))
         if reason:
@@ -100,6 +102,17 @@ def audit(rows: list[dict]) -> dict:
         key = " ".join(sorted(key.split()))
         normalised[key].add(name)
     collision_groups = {k: v for k, v in normalised.items() if len(v) > 1}
+
+    organisation_names = {hit[0] for hit in organisation_hits}
+    total_rows = sum(rows_per_person.values())
+    organisation_rows = sum(count for name, count in rows_per_person.items()
+                            if name in organisation_names)
+    # Headcount and weight are different questions and the headcount one is the flattering
+    # answer. Measured 2026-12-05 on 1,143 rows: organisations were 1.6% of names but 7.8% of
+    # rows and 45% of the twenty busiest entities - so the top of every "most active" ordering
+    # was companies while the name-share budget read comfortably green.
+    top_twenty = [name for name, _ in rows_per_person.most_common(20)]
+    organisation_in_top = sum(1 for name in top_twenty if name in organisation_names)
     return {
         "rows": len(rows),
         "people": len(names),
@@ -110,9 +123,13 @@ def audit(rows: list[dict]) -> dict:
         "multi_affiliation_rate": multi_affiliation / float(len(names) or 1),
         "spelling_collisions": len(collision_groups),
         "spelling_collision_examples": [sorted(v)[:3] for v in list(collision_groups.values())[:3]],
-        "organisation_names": len({hit[0] for hit in organisation_hits}),
-        "organisation_rate": len({hit[0] for hit in organisation_hits}) / float(len(names) or 1),
-        "organisation_examples": sorted({hit[0] for hit in organisation_hits})[:5],
+        "organisation_names": len(organisation_names),
+        "organisation_rate": len(organisation_names) / float(len(names) or 1),
+        "organisation_rows": organisation_rows,
+        "organisation_row_rate": organisation_rows / float(total_rows or 1),
+        "organisation_in_top_twenty": organisation_in_top,
+        "organisation_top_twenty_rate": organisation_in_top / float(len(top_twenty) or 1),
+        "organisation_examples": sorted(organisation_names)[:5],
         "roles": dict(roles),
     }
 
@@ -125,7 +142,13 @@ def main(argv: list[str]) -> int:
     # docstring. A ceiling below the measured value would have failed on day one, which teaches
     # everybody to ignore it.
     parser.add_argument("--max-organisation-rate", type=float, default=0.05,
-                        help="share of names that read as organisations (measured 0.021)")
+                        help="share of names that read as organisations (measured 0.016)")
+    parser.add_argument("--max-organisation-row-rate", type=float, default=0.10,
+                        help="share of ROWS held by organisation names (measured 0.078); the "
+                             "figure that matters, because a wrong entity carries many trials")
+    parser.add_argument("--max-organisation-top-rate", type=float, default=0.60,
+                        help="share of the twenty busiest entities that read as organisations "
+                             "(measured 0.45); above half the head of every ranking is fake")
     parser.add_argument("--max-multi-affiliation-rate", type=float, default=0.20,
                         help="share of names with more than one affiliation (ambiguity budget)")
     parser.add_argument("--json", action="store_true", help="print the raw numbers as JSON")
@@ -155,9 +178,16 @@ def main(argv: list[str]) -> int:
         print("  more than one affiliation %5d  (%.1f%%)  budget %.1f%%"
               % (result["multi_affiliation_people"], 100 * result["multi_affiliation_rate"],
                  100 * args.max_multi_affiliation_rate))
-        print("  names that read as an organisation %4d (%.1f%%)  budget %.1f%%"
+        print("  names that read as an organisation %4d (%.1f%% of names, budget %.1f%%)"
               % (result["organisation_names"], 100 * result["organisation_rate"],
                  100 * args.max_organisation_rate))
+        print("     ...but they hold %d rows (%.1f%% of rows, budget %.1f%%)"
+              % (result["organisation_rows"], 100 * result["organisation_row_rate"],
+                 100 * args.max_organisation_row_rate))
+        print("     ...and %d of the 20 busiest entities (%.0f%%, budget %.0f%%)"
+              % (result["organisation_in_top_twenty"],
+                 100 * result["organisation_top_twenty_rate"],
+                 100 * args.max_organisation_top_rate))
         if result["organisation_examples"]:
             for example in result["organisation_examples"]:
                 print("     org? %s" % example)
@@ -168,8 +198,14 @@ def main(argv: list[str]) -> int:
 
     over = []
     if result["organisation_rate"] > args.max_organisation_rate:
-        over.append("organisation rate %.3f > %.3f"
+        over.append("organisation name rate %.3f > %.3f"
                     % (result["organisation_rate"], args.max_organisation_rate))
+    if result["organisation_row_rate"] > args.max_organisation_row_rate:
+        over.append("organisation ROW rate %.3f > %.3f"
+                    % (result["organisation_row_rate"], args.max_organisation_row_rate))
+    if result["organisation_top_twenty_rate"] > args.max_organisation_top_rate:
+        over.append("organisation share of the busiest 20 %.3f > %.3f"
+                    % (result["organisation_top_twenty_rate"], args.max_organisation_top_rate))
     if result["multi_affiliation_rate"] > args.max_multi_affiliation_rate:
         over.append("multi-affiliation rate %.3f > %.3f"
                     % (result["multi_affiliation_rate"], args.max_multi_affiliation_rate))
