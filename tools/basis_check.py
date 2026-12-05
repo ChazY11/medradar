@@ -214,6 +214,33 @@ def audit(base: str, db: str, *, pages: dict[str, str] | None = None) -> dict:
                            "ok": "集团级" in device_text,
                            **({} if "集团级" in device_text else {"why": "公司级数字没有标注"})})
 
+    # --- /ops row-vs-record table. Round 91: this is the page that explains 「行数 ≠ 记录数」, so its own numbers are the ones most worth checking.
+    # Parsed from the raw HTML because the table's cells are the only place the pairing appears.
+    ops_html = fetch_raw("/ops")
+    if ops_html is not None:
+        pairs = [("udi_device", "SELECT COUNT(*) FROM udi_device", "SELECT COUNT(DISTINCT device_key) FROM udi_device"),
+                 ("udi_premarket", "SELECT COUNT(*) FROM udi_premarket",
+                  "SELECT COUNT(DISTINCT submission_number) FROM udi_premarket"),
+                 ("trial", "SELECT COUNT(*) FROM trial", "SELECT COUNT(DISTINCT nct_id) FROM trial"),
+                 ("bulk_patent_assignee", "SELECT COUNT(*) FROM bulk_patent_assignee",
+                  "SELECT COUNT(*) FROM bulk_patent_assignee WHERE assignee_type = 'applicant'")]
+        for table_name, row_sql, record_sql in pairs:
+            try:
+                want_rows = int(conn.execute(row_sql).fetchone()[0] or 0)
+                want_records = int(conn.execute(record_sql).fetchone()[0] or 0)
+            except sqlite3.Error:
+                continue
+            match = re.search(rf"<td[^>]*>\s*<code>?{re.escape(table_name)}</code>?\s*</td>(.*?)</tr>", ops_html, re.S)
+            if match is None:
+                match = re.search(rf">{re.escape(table_name)}<[^>]*>(.*?)</tr>", ops_html, re.S)
+            cells = re.findall(r">\s*([\d,]+)\s*<", match.group(1)) if match else []
+            got_rows = _num(cells[0]) if len(cells) > 0 else None
+            got_records = _num(cells[1]) if len(cells) > 1 else None
+            for quantity, got, want in ((f"{table_name} 行数", got_rows, want_rows),
+                                        (f"{table_name} 记录数", got_records, want_records)):
+                checks.append({"group": "/ops", "quantity": quantity, "page": got, "store": want,
+                               "ok": got == want, **({} if got is not None else {"why": "页面上没解析到这个数"})})
+
     # --- /map: three numbers, all in `map_page.json`'s own `counts`. Round 90.
     map_text = fetch_plain("/map")
     if map_text is not None:

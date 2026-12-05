@@ -1936,7 +1936,11 @@ def ops_page(*, data: Mapping[str, Any], build: Mapping[str, Any] | None = None,
     # Round 198: rows-vs-records sits above the tables it describes, not in a footnote.
     if count_units:
         body = count_units + body
-    return layout(title="运维状态 · MedRadar", body=body, active="sources")
+    # Round 91: the page a reader trusts most had no trail back. It is the one that explains 「行数 ≠ 记录数」, so its own numbers are now checked
+    # too - see the ops-table block in tools/basis_check.py.
+    return layout(title="运维状态 · MedRadar",
+                  body=_crumbs([("首页", "/"), ("数据覆盖", "/sources"), ("运维状态", "")]) + body,
+                  active="sources")
 
 
 def _night_block(night: Mapping[str, Any]) -> str:
