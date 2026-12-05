@@ -216,6 +216,12 @@ CHECKS: tuple[tuple[str, list[str], str, bool], ...] = (
     # somebody to look. This is the same verdict where the operator already watches. A rehearsal is excluded by default.
     ("night verdict", [str(ROOT / "tools" / "night_verdict.py")],
      "最近一次夜间任务没跑完，或有步骤不是 ok——页面上的红字现在会在这里先响", False),
+    # Round 105 (self-audit): round 104 gave pages a way to say "this cell is a measurement, not a claim" - `data-census="derived"` - and the
+    # census stops reading those cells. That is a **blind spot**, and a blind spot that only grows is the same failure as a page nobody checks.
+    # Measured when this was added: 183 distinct marked cells (/ops 36 · /preprints 150 · /sources 16). The count may change, but only with an
+    # explicit `--update-baseline`, so widening it is a decision rather than an accident.
+    ("marked cells", [str(ROOT / "tools" / "marked_cells_check.py")],
+     "标记为「测量值」的格子变多了——census 看不见它们，所以每一格都要有人确认它仍是测量", True),
     ("stall audit", [str(ROOT / "tools" / "stall_audit.py")],
      "有管道连续 3 晚报告成功但数量没变——可能是源没有新内容，也可能是源停了", False),
     # Round 46, from four minutes of 500s that no hand check reproduced: every manual probe said the store was fine, because none of them took the
@@ -265,6 +271,8 @@ GUARDS: dict[str, str] = {
     "deploy drift": "部署本身：仓库里的文件与正在跑的服务是否同一份",
     "export audit": "/download 的每一份导出都只含身份列、不含正文——导出不会成为泄密口",
     "export parity": "「本文件 N 条」与「页面说 N 条」是同一个 N",
+    # Round 105: 第 104 轮让页面自己声明「这格是测量值」，census 从此不读它们——那句话的代价就是这块盲区。
+    "marked cells": "「页面上每个数都能追到来源」——被标记的格子恰好追不到，所以盲区只允许在有人点头时变大",
     "gap audit": "每条「还没做 / 没有 / 缺失」都说了为什么，没有一句只是名字",
     # Round 46: four minutes of 500s that every hand check called fine, because none of them took the service's path to the store.
     "db open": "「页面能打开这个库」——服务用的是读写连接加 schema 读，只读探测通过不代表它通过",

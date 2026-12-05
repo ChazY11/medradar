@@ -18806,6 +18806,26 @@ def test_a_marked_cell_is_skipped_but_an_unmarked_number_is_still_caught():
     assert pages.count('data-census="derived"') >= 3
 
 
+def test_the_marked_cell_blind_spot_has_a_ratchet():
+    """Programme round 105, the self-audit for rounds 101-104. Round 104 let pages declare `data-census="derived"` so the census would stop
+    chasing sentences - and in doing so created a **blind spot**: 183 distinct cells it no longer reads (/ops 36 · /preprints 150 · /sources 16).
+
+    Measured while auditing it: every one of them is a measurement (体积 / 多久没更新 / 字数 / 步骤备注), so the marking itself was right. But
+    "right today" is not a property of a growing blind spot. `marked_cells_check.py` makes the count a decision: it may shrink freely, it may not
+    grow without `--update-baseline`, and a missing baseline is exit 3 rather than a pass."""
+    from pathlib import Path as _P
+
+    root = _P(__file__).resolve().parents[1]
+    tool = (root / "tools" / "marked_cells_check.py").read_text(encoding="utf-8")
+    selfcheck = (root / "tools" / "selfcheck.py").read_text(encoding="utf-8")
+
+    assert "data-census=\"derived\"" in tool
+    assert "盲区变大了" in tool and "return 1" in tool
+    assert "return 3" in tool, "没有基线不能算通过"
+    assert "--update-baseline" in tool
+    assert "marked cells" in selfcheck
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 
