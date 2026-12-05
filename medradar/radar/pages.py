@@ -3797,6 +3797,46 @@ def _group_timeline_block(data: Mapping[str, Any]) -> str:
             '起始日期缺失的试验不计入这张表（试验表里 7,285/7,356 行有日期）。</p>'
             '</section>')
 
+def _group_patent_block(data: Mapping[str, Any]) -> str:
+    """Patents: what we hold, beside what the source said exists.
+
+    Round 71. `Boston Scientific` reports **125,037** patents and we hold **52** - 0.04%. A small number without its denominator cannot be read: it
+    looks the same whether the company owns few patents or we harvested few. Each search name therefore carries `自报 / 落库`.
+    """
+    patents = data.get("patents") or {}
+    held = int(patents.get("held") or 0)
+    queries = list(patents.get("queries") or [])
+    if not queries and not held:
+        return ('<section class="card"><h2>专利</h2>'
+                '<p class="muted">说不了：这台机器上没有专利表。</p></section>')
+
+    with_denominator = [q for q in queries if q.get("reported")]
+    reported_total = sum(int(q["reported"]) for q in with_denominator)
+    missing = [q["name"] for q in queries if not q.get("reported")]
+
+    if with_denominator:
+        share = (held / reported_total * 100) if reported_total else 0.0
+        lead = (f'我们持有 <b>{n(held)}</b> 件专利（名称族合计）；同名检索在源上自报 '
+                f'<b>{n(reported_total)}</b> 件——我们是其中的 <b>{share:.2f}%</b>，这是样本，不是全集。')
+    else:
+        lead = (f'我们持有 <b>{n(held)}</b> 件专利（名称族合计）。'
+                '源上的自报总数还没记下来（抓取刚被限流），所以这里给不出比例。')
+
+    rows = "".join(
+        f'<tr><td><code>{esc(str(q["name"]))}</code></td>'
+        f'<td class="num">{n(q.get("reported") or 0) if q.get("reported") else "—"}</td>'
+        f'<td class="num">{n(q.get("fetched") or 0)}</td></tr>' for q in queries)
+    if missing:
+        missing_note = (f'<p class="small muted">{len(missing)} 个查询名还没有分母（'
+                        + "、".join(esc(m) for m in missing[:4]) + '）——源最近对这些名字返回 503，冷却后再抓。'
+                        '每次检索只取 1–2 页（每页 10 条），不是不限量。</p>')
+    else:
+        missing_note = '<p class="small muted">每次检索只取 1–2 页（每页 10 条），不是不限量。</p>'
+    return ('<section class="card"><h2>专利</h2>'
+            f'<p>{lead}</p>'
+            f'<table class="grid"><thead><tr><th>检索名</th><th>源上自报</th><th>已落库</th></tr></thead><tbody>{rows}</tbody></table>'
+            f'{missing_note}</section>')
+
 def _group_clearance_block(data: Mapping[str, Any]) -> str:
     """Clearances and failures for a group, with the coverage of the table that holds the clearances.
 
@@ -3864,6 +3904,7 @@ def group_page(*, data: Mapping[str, Any]) -> str:
               f'<p class="lede">{verdict}</p>'
               + (f'<p class="small muted">{esc(note)}</p>' if note else "")
               + _group_timeline_block(data)
+              + _group_patent_block(data)
               + _group_clearance_block(data)
               + '<section class="card"><h2>法人（按器械数）</h2>'
               '<p class="small muted">FDA 按法人登记：每家各自报批、各自持有 DUNS。这里是<b>名称族</b>聚合，'

@@ -23,6 +23,15 @@ from dataclasses import dataclass
 from typing import Any
 
 
+#: Patent search names per group. Round 71: the group definition lists device-name patterns and trial query keys; patents are a **third** vocabulary
+#: (Google Patents assignee names), so it gets its own list rather than being derived from either of the others.
+PATENT_NAMES: dict[str, tuple[str, ...]] = {
+    "美敦力": ("Medtronic", "Medtronic Vascular", "Covidien", "Medtronic Sofamor Danek"),
+    "强生": ("Ethicon", "Biosense Webster", "DePuy Synthes", "Johnson & Johnson"),
+    "波士顿科学": ("Boston Scientific", "Boston Scientific Scimed", "Boston Scientific Neuromodulation"),
+}
+
+
 @dataclass(frozen=True)
 class Group:
     key: str                 # what a reader types, in Chinese
@@ -201,6 +210,41 @@ def _timeline(store, group: Group, *, years: int = 6) -> list[dict[str, Any]]:
     return [{"year": year, "trials": count} for year, count in clean[:years]]
 
 
+def _patents(store, group: Group) -> dict[str, Any]:
+    """Held patents for the group, beside the denominator the source reported for each search name.
+
+    Round 71, measured: `Boston Scientific` reports **125,037** patents on the source and we hold **52** - 0.04%. Without the denominator a reader sees a
+    small number and cannot tell whether it is small or complete, so every count here travels with what the source said.
+    """
+    # Held patents are counted on the **same name family** as devices (DEPUY%, ETHICON%, ...), not on the patent search names: measured round 71,
+    # using "DePuy Synthes" missed `DEPUY SPINE, LLC` (104 patents) and reported 115 where the family holds 219 - the denominator was right and the
+    # numerator was counted on a different vocabulary, which is exactly the kind of mismatch this programme keeps finding.
+    patterns = tuple(pattern.upper() for pattern in group.entity_patterns)
+    held: set[str] = set()
+    if patterns:
+        condition = " OR ".join("UPPER(organization) LIKE ?" for _ in patterns)
+        try:
+            held = {str(row[0]) for row in store.conn.execute(
+                f"SELECT DISTINCT patent_id FROM bulk_patent_assignee WHERE {condition}", patterns)}
+        except Exception:  # noqa: BLE001 - an absent table is a stated gap
+            held = set()
+
+    rows = []
+    for name in PATENT_NAMES.get(group.key, ()):
+        reported = fetched = 0
+        try:
+            row = store.conn.execute(
+                "SELECT reported, fetched FROM patent_query_total WHERE assignee = ?", (name,)).fetchone()
+            if row:
+                reported, fetched = int(row[0] or 0), int(row[1] or 0)
+        except Exception:  # noqa: BLE001 - the table is new; an old store simply has no denominators
+            pass
+        if not reported and name not in PATENT_NAMES.get(group.key, ()):
+            continue
+        rows.append({"name": name, "reported": reported, "fetched": fetched})
+    return {"held": len(held), "queries": rows}
+
+
 def summary(store, group: Group) -> dict[str, Any]:
     """The numbers the group page prints, each with the base it is counted on."""
     entities = _entities(store, group)
@@ -223,5 +267,6 @@ def summary(store, group: Group) -> dict[str, Any]:
         "clearance_coverage": clearance_coverage(store),
         "failures": failures,
         "timeline": _timeline(store, group),
+        "patents": _patents(store, group),
         "available": bool(entities or queries),
     }
