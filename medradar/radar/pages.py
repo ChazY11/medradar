@@ -4174,6 +4174,59 @@ def group_page(*, data: Mapping[str, Any]) -> str:
             f'<div class="stats">{cells}</div>'
             '<p class="small muted">起始日期晚于今天的年份是<b>计划起始</b>，不是已经发生的试验；'
             '起始日期缺失的试验不计入这张表。</p></section>')
+    # Round 272. `summary()` returns fourteen keys and this page rendered nine of them; the four it did not
+    # were `clearances`, `clearance_coverage`, `failures` and `patents`. The data was finished and the
+    # reader could not see it - which for a hub whose job is 「可核查」 is the same as not having it.
+    #
+    # The two counts that come from a **slice** carry their slice, because 「0」 in either one means 「not in
+    # the part we harvested」, not 「the company has none」:
+    #   clearances  1,704 of 12,537 labelers are covered by udi_premarket (measured 2026-12-05)
+    #   failures    matched case-insensitively since round 270 - the exact-name join dropped 40% of events
+    _coverage = data.get("clearance_coverage") or {}
+    _coverage_note = ""
+    if _coverage.get("available"):
+        _coverage_note = (f'批文只覆盖了注册表里 <b>{n(int(_coverage.get("covered") or 0))}</b> / '
+                          f'{n(int(_coverage.get("labelers") or 0))} 家法人'
+                          f'（{n(int(_coverage.get("rows") or 0))} 行 / '
+                          f'{n(int(_coverage.get("submissions") or 0))} 个批文号）——'
+                          f'所以这里的 0 读作「不在我们抓到的这一片里」，不是「没有批文」。')
+    _failures_total = int((data.get("failures") or {}).get("total") or 0)
+    counts_html = (
+        '<section class="card"><h2>批文与失效</h2>'
+        f'<p>批文 <b>{n(int(data.get("clearances") or 0))}</b> 个批文号（法人去重合计）；'
+        f'失效记录 <b>{n(_failures_total)}</b> 条（按物化表里这些法人的记录合计）。</p>'
+        + (f'<p class="small muted">{_coverage_note}</p>' if _coverage_note else "")
+        + '</section>')
+
+    # And the patents, whose newest few are the one place on this page where a reader can open an original
+    # document: `patent_id` goes to patents.google.com through the same helper the rest of the site uses.
+    _patents = data.get("patents") or {}
+    _sample = int(_patents.get("sample") or 0)
+    _held = int(_patents.get("held") or 0)
+    _denominators = "".join(
+        f'<tr><td><code>{esc(str(item.get("name")))}</code></td>'
+        f'<td class="num">{n(int(item.get("reported") or 0)) if item.get("reported") else "—"}</td>'
+        f'<td class="num">{n(int(item.get("fetched") or 0))}</td></tr>'
+        for item in (_patents.get("queries") or []))
+    _latest = "".join(
+        f'<li>{esc(str(item.get("date") or "—"))[:10]} · '
+        f'{_first_party_link("patent", item.get("patent_id") or "")} · '
+        f'{esc((item.get("title") or "")[:80])}</li>'
+        for item in (_patents.get("latest") or []))
+    patent_html = (
+        '<section class="card"><h2>专利</h2>'
+        # `sample` is why this sentence can exist: 980 patents from 327 assignees is the whole of what we
+        # hold, so a group at 0 is absent from 980 rather than patent-free.
+        f'<p>我们持有 <b>{n(_held)}</b> 件专利（名称族合计，在库里 <b>{n(_sample)}</b> 件这个样本之内）。'
+        + ('<b>这个是 0，意思是「不在这 980 件里」，不是「这家没有专利」。</b>' if _held == 0 and _sample else "")
+        + '</p>'
+        + (f'<table class="grid"><thead><tr><th>检索名</th><th>源上自报</th><th>已落库</th></tr></thead>'
+           f'<tbody>{_denominators}</tbody></table>'
+           if _denominators else "")
+        + (f'<p class="small muted">最近几件：</p><ul class="small">{_latest}</ul>' if _latest else "")
+        + '<p class="small muted">源上自报是空的地方，是我们没拿到分母（源站对这个地址返回 503），'
+        '不是它没报。</p></section>')
+
     return layout(
         title=f"{label} · MedRadar", active="company",
         body=(f'<p class="small muted"><a href="/">查询</a> › {esc(label)}</p>'
@@ -4185,7 +4238,9 @@ def group_page(*, data: Mapping[str, Any]) -> str:
               '不是法定集团——相加出来的总数只在这张表的语境里成立。</p>'
               f'<table class="grid"><thead><tr><th>法人</th><th>器械</th></tr></thead><tbody>{entity_rows}</tbody></table>'
               '</section>'
-              '<section class="card"><h2>试验（按查询名）</h2>'
+              + counts_html
+              + patent_html
+              + '<section class="card"><h2>试验（按查询名）</h2>'
               '<p class="small muted">试验的申办方写的是「Medtronic」这种名字，从不是「MEDTRONIC SOFAMOR DANEK, INC.」。'
               '所以试验只能按<b>检索时用的公司名</b>归组，不能按法人归组——按法人算，真正报器械的那几家会是 0，读起来像「没有研究」。</p>'
               + (f'<table class="grid"><thead><tr><th>查询名</th><th>已抓试验</th>'
