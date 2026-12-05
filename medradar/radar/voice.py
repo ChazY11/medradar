@@ -139,6 +139,14 @@ def say(template: str, facts: Mapping[str, Any], *, fallback: str | None = None)
     A missing slot name is a programming error, not a data condition: `facts` is the vocabulary the
     caller promised, so a template that names something else raises rather than rendering "None"
     into a page.
+
+    **A rejection is not counted here.** The second element of the return value says whether this
+    sentence passed, and it is up to the caller to notice - `_landing_verdict` keeps the flag out of
+    the page and nothing else looks at it. There is no process-wide counter, deliberately: today
+    every consumer is a template whose figures come from `n(some_count)`, so the counter would read
+    zero forever and look like a working check. When a generator exists, the number worth watching is
+    "how many sentences did it have to be replaced", and the place to keep it is where the generator
+    runs - not a module-level global that tests have to reset.
     """
     missing = [name for name in _SLOT.findall(template) if name not in facts]
     if missing:
@@ -167,8 +175,17 @@ def say(template: str, facts: Mapping[str, Any], *, fallback: str | None = None)
 def audit(sentences: list[tuple[str, Mapping[str, Any]]]) -> dict[str, Any]:
     """Check a batch of (sentence, facts) pairs and report what had to be rejected.
 
-    This is the number that says whether a voice is working: `rejected` is how often the generator
-    produced a figure the record cannot support.
+    This is the number that says whether a voice is working: `rejected` is how often a sentence
+    carried a figure the record cannot support.
+
+    It is **offline and has no production caller**, which is a state rather than an oversight. The
+    site's own prose is templates - each figure comes from `n(some_count)` in the code that renders
+    the page - so pointing this at those sentences reports zero and proves nothing: a check on
+    generated text cannot audit text that was not generated. Round 47 learned that by trying it.
+
+    Its use is a batch: the sentences a generator proposed for one run, checked together, with the
+    rejected ones kept as examples. That is why it takes a list rather than being a counter - the
+    examples are the part that tells you what the generator is doing wrong.
     """
     rejected: list[dict[str, Any]] = []
     for sentence, facts in sentences:
