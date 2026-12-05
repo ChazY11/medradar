@@ -5293,6 +5293,15 @@ def company_page(*, data: Mapping[str, Any], suggestions: Sequence[str] = ()) ->
         if official_rows
         else gap_note(data.get("official_gap") or "officials_not_imported", where=str(name)))
 
+    _pma = data.get("pma") or {}
+    pma_share_note = ""
+    if _pma.get("share") is not None and _pma.get("library_total"):
+        # A derived figure stated as derived. 22.6% is 12,971 / 57,478 and appears in no row,
+        # so the sentence says what it is a share of; it makes no claim about rank, because this
+        # page does not know what other companies hold.
+        pma_share_note = (f'<p class="small">全库 <b>{n(_pma["library_total"])}</b> 个 PMA 号里，'
+                          f'这家占 <b>{_pma["share"]}%</b>。</p>')
+
     pma_rows = "".join(
         f'<tr><td>{esc(item.get("pma_number") or "")}'
         f'{" " + esc(item["supplement"]) if item.get("supplement") else ""}</td>'
@@ -5477,6 +5486,7 @@ def company_page(*, data: Mapping[str, Any], suggestions: Sequence[str] = ()) ->
 <p class="muted small">来源：openFDA <code>device/pma</code>。510(k) 覆盖中低风险器械，
 这里是被批准上市的高风险器械——植入物、起搏器、瓣膜、人工关节。
 「补遗」是批准之后的一次变更申请，同一个 PMA 号下会有很多条。</p>
+{pma_share_note}
 {pma_html}
 
 <h2>2 · 它在哪些技术方向上有公开证据</h2>
@@ -6838,6 +6848,19 @@ def _company_data(store: Any, query: str, *, snapshot: Mapping[str, Any]) -> dic
                 quiet.note("_company_data@pma", error)
                 pma_gap = "pma_table_unreadable"
                 break
+    # How wide this company's slice of the high-risk record is. The figure the page prints
+    # - 22.6% - is in no row: it is 12,971 / 57,478, so it is computed through the same
+    # `voice.share` a generated sentence would face, and stored rather than formatted at
+    # render time so the page cannot drift from the count.
+    if pma and pma.get("count"):
+        try:
+            library = int(store.conn.execute(
+                "SELECT COUNT(DISTINCT pma_number) FROM pma_approval").fetchone()[0] or 0)
+        except Exception:  # noqa: BLE001 - a missing denominator is not an error
+            library = 0
+        if library:
+            pma["library_total"] = library
+            pma["share"] = voice_share(pma["count"], library)
     out["pma"] = pma
     out["pma_gap"] = pma_gap
     # How wide the patent lane is, so the note beside it is a number and not a memory of one. Measured

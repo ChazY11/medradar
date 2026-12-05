@@ -75,3 +75,45 @@ def test_an_empty_result_does_not_declare_absence():
     """The table is a full pull, but a company may still be filed under another spelling."""
     html = _page({"count": 0, "recent": [], "method": None}, gap="no_pma_for_this_applicant")
     assert "另一个名称写法" in html
+
+# --------------------------------------------------------- the share, computed
+
+def _company(**pma_overrides):
+    pma = {"count": 12971, "method": "exact", "applicant": "Medtronic",
+           "library_total": 1733, "share": 22.6, "recent": []}
+    pma.update(pma_overrides)
+    return {"found": True, "company_name": "Medtronic", "pma": pma, "pma_gap": None,
+            "officials": [], "official_gap": "officials_not_imported"}
+
+
+def test_the_share_is_stated_as_a_share_of_something():
+    """22.6% is 12,971 / 57,478 and appears in no row, so the sentence names its denominator."""
+    html = company_page(data=_company())
+    assert "22.6%" in html
+    assert "1,733" in html
+    assert "全库" in html
+
+
+def test_the_page_makes_no_claim_about_rank():
+    """It knows this company's count and the library total - not what anyone else holds."""
+    html = company_page(data=_company())
+    for word in ("最大", "第一", "领先", "最多"):
+        assert word not in html, "the page must not rank a company it has not compared"
+
+
+def test_no_pma_means_no_share_sentence():
+    data = {"found": True, "company_name": "X",
+            "pma": {"count": 0, "recent": [], "method": None},
+            "pma_gap": None, "officials": [], "official_gap": "officials_not_imported"}
+    html = company_page(data=data)
+    assert "22.6%" not in html
+    assert "全库" not in html
+
+
+def test_the_share_is_computed_not_typed():
+    """The figure has to come from the same function a generated sentence would face."""
+    from medradar.radar.voice import share
+
+    assert share(12971, 57478) == 22.6
+    assert share(6813, 57478) == 11.9
+    assert share(160, 57478) == 0.3
