@@ -296,3 +296,18 @@ Moving `code leaders` earlier put a `$PY` call inside the span `tools/check_nigh
 
 **Prevention.** An explicit sentinel now marks the boundary; the check stops there. The lesson generalises: a test that extracts part of a script
 must be given an explicit boundary, never an implicit one based on "the next step".
+
+## 2026-12-05 — A cap was set past the limit it was capping
+
+`openfda_maude` had been failing on every attempt since 2026-11-24: **580** consecutive failures, `watermark: null`, `last_success: null`. Round 60's
+audit read that as a blocked source and wrote down what it would take to unblock it ("an unblocked live sweep"). The ledger held the answer in one
+row: `sync_checkpoint` said `scope=window, cursor=25974`, and `MAX_ROWS_PER_SCOPE` was **40,000**. The guard is `if skip >= max_rows: end the scope,
+resume in a later cycle` — placed 15,000 rows past the wall, it could never fire, so every resume re-sent `skip=25974` and openFDA answered
+`400 Bad Request: "Skip value must 25000 or less."` (measured on 2026-12-05: `skip=25000` → 200, `skip=25001` → 400). A cap that exceeds the limit
+it caps is not a cap, it is a comment.
+
+**Prevention.** Every pagination ceiling is now justified against the API's own limit and measured, never chosen as a round number: 25,000 is the
+openFDA wall and the cap is 20,000, so the guard fires while the API still answers. The rule generalises to any guard: **a guard that has never
+fired is evidence about the guard, not about the condition** — before trusting that it would fire, show that it can. And the corollary that cost
+three months here: "the source is blocked" is a conclusion, so it needs the same evidence as any other, and the checkpoint row was one query away
+the whole time.
