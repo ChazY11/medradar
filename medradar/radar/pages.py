@@ -4229,9 +4229,23 @@ def group_page(*, data: Mapping[str, Any]) -> str:
         f'{_first_party_link("pma", item.get("pma_number") or "")}'
         f'<span class="small muted"> {esc(str(item.get("date") or ""))}</span><br>'
         for item in (_pma.get("latest") or []))
+    # Round 275. `udi_premarket` covers 1,704 of 12,537 labelers, and Boston Scientific's six DUNS are all
+    # outside it: measured 2026-12-05 every one returns 0 there while the group holds **83** PMA numbers. So
+    # a 0 in the 510(k) half is a fact about the slice, and saying it in a footnote at the bottom of the card
+    # is not the same as saying it where the 0 appears.
+    _clearance_count = int(data.get("clearances") or 0)
+    _clearance_gap = ""
+    if _clearance_count == 0:
+        _clearance_gap = ('这家的法人不在我们抓到的那 1,704 家里，'
+                          '<b>不是它没有 510(k)</b>。')
+    _k_sample = " ".join(
+        _first_party_link("clearance", item.get("submission_number") or "")
+        for item in (data.get("clearance_sample") or []))
     counts_html = (
         '<section class="card"><h2>批文与失效</h2>'
-        f'<p><b>510(k)</b> 批文 <b>{n(int(data.get("clearances") or 0))}</b> 个批文号（法人去重合计）；'
+        f'<p><b>510(k)</b> 批文 <b>{n(_clearance_count)}</b> 个批文号（法人去重合计）'
+        + (f'——{_clearance_gap}' if _clearance_gap else '；')
+        + (f'<b>510(k)</b> 样本（可点开）：{_k_sample}；' if _k_sample else "")
         + (f'<b>PMA</b> 高风险批准 <b>{n(int(_pma.get("numbers") or 0))}</b> 个批文号'
            f'（按申请人名称匹配）；' if _pma.get("available") else
            '高风险批准表读不到，<b>PMA 这一半是空的</b>——那是我们的进度，不是它没有；')

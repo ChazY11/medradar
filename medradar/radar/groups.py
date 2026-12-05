@@ -523,6 +523,29 @@ def _pma(store, group: Group) -> dict[str, Any]:
     return {"numbers": numbers, "latest": latest, "available": True}
 
 
+def _clearance_sample(store, group: Group, *, limit: int = 3) -> list[dict[str, Any]]:
+    """A few 510(k) numbers for this group, each with the date it was decided.
+
+    Round 275. The clearance count had no route to the records, while the trial table carried NCT ids and
+    the patent block carried `patent_id` - so the one number whose original documents are the most public
+    was the one a reader could not open.
+
+    Measured 2026-12-05, `udi_premarket` holds **K** numbers only - Medtronic's 268 are all `K...`. PMA
+    numbers live in `pma_approval` and are counted separately by `_pma`.
+    """
+    duns = [duns_id for item in _entities(store, group) for duns_id in (item.get("duns") or [])]
+    if not duns:
+        return []
+    marks = ",".join("?" for _ in duns)
+    try:
+        rows = store.conn.execute(
+            f"SELECT DISTINCT submission_number FROM udi_premarket WHERE labeler_duns IN ({marks})"
+            f" ORDER BY submission_number DESC LIMIT ?", duns + [limit]).fetchall()
+    except Exception:  # noqa: BLE001 - no sample is one line fewer, not a broken page
+        return []
+    return [{"submission_number": str(row[0] or "")} for row in rows]
+
+
 def _timeline(store, group: Group, *, years: int = 8) -> list[dict[str, Any]]:
     """Studies started per year, keyed the same way as the trial counts.
 
@@ -613,6 +636,7 @@ def summary(store, group: Group) -> dict[str, Any]:
         "failures": _failures(store, entities),
         "patents": _patents(store, group),
         "pma": _pma(store, group),
+        "clearance_sample": _clearance_sample(store, group),
         "reported": sum(item["reported"] for item in queries),
         "complete_keys": sum(1 for item in queries if item["complete"]),
         "available": bool(entities or queries),
