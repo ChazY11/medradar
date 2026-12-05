@@ -6,7 +6,7 @@ Ordered by what hurts a reader most. Nothing here is "fine because it is documen
 
 | # | Issue | Evidence | Owner |
 | --- | --- | --- | --- |
-| K-1 | Heavy concurrent work can still stall the sync-thread pool; the site answers nothing until the watchdog fires | 2026-12-03: two stalls in one day, both cured by restart | programme M1 |
+| K-1 | **Real and still happening, but the mechanism in the entry was wrong.** The web process does not answer SIGTERM: systemd waits `TimeoutStopSec` and then kills it. Measured on the box 2026-12-05 over the journal since 2026-11-20: **24 `stop-sigterm' timed out` and 25 `status=9/KILL`**, by day - 12-03: 6, 12-04: 16, 12-05: 2. **There is no watchdog**: `WatchdogUSec` is 0 and `WatchdogSignal` is 6, so nothing was ever going to fire; what ends the wait is `TimeoutStopSec=20s` with `SendSIGKILL=yes`, which is a shutdown deadline rather than a liveness check. The two are not the same condition and the entry conflated them: a process that ignores SIGTERM for 20 s is stuck, but a stuck process that Caddy never routed to is not an outage - and Caddy logged **0** 502/504 since 2026-12-03, so no reader hit it. Not reproduced as a stall; recorded as "shutdown overruns its deadline, 24 times in three days" | `journalctl -u medradar-radar-web | grep "stop-sigterm' timed out" | wc -l` |
 | K-2 | Cold first render was the real cost, not the query: /sources 17.5 s, /ops 19.7 s, /radar 12.2 s after a restart, against 0.10 / 0.015 / 0.06 s warm — the cold OS page cache over a 2.7 GB SQLite file. **Fixed in programme round 2** by a `medradar-warm.service` oneshot that runs with the web unit: first visit after restart now 0.07 / 0.04 / 0.06 s | measured 2026-12-03, before and after | programme M1 |
 
 ## P1
