@@ -1188,6 +1188,34 @@ class _StringPool:
         return value
 
 
+#: Every loaded snapshot, keyed by the exact files it was built from. See `load_dataset` for why this is safe: the object is immutable by contract,
+#: and the key carries each input's size and mtime, so a rewrite is a different key rather than a stale answer.
+_SNAPSHOT_CACHE: dict[tuple, Any] = {}
+
+
+def _snapshot_key(base: Path, review_db: Path | str | None) -> tuple:
+    parts: list[Any] = [str(base), str(review_db or "")]
+    manifest = base / "snapshot.json"
+    try:
+        stat = manifest.stat()
+        parts.append((manifest.name, stat.st_mtime_ns, stat.st_size))
+    except OSError:
+        parts.append((manifest.name, None, None))
+    for path in sorted(base.glob("*.jsonl.gz")):
+        try:
+            stat = path.stat()
+            parts.append((path.name, stat.st_mtime_ns, stat.st_size))
+        except OSError:
+            parts.append((path.name, None, None))
+    if review_db:
+        try:
+            stat = Path(review_db).stat()
+            parts.append(("review", stat.st_mtime_ns, stat.st_size))
+        except OSError:
+            parts.append(("review", None, None))
+    return tuple(parts)
+
+
 def load_dataset(
     data_dir: Path | str | None = None,
     review_db: Path | str | None = None,
@@ -1208,6 +1236,19 @@ def load_dataset(
                 pass
 
     base = resolve_snapshot_dir(Path(data_dir) if data_dir else DEFAULT_DATA_DIR)
+
+    # Round 63, measured: `load_dataset` parses ~200,000 gzipped JSON rows and builds an index, about 13 s per call - and it is called **twice**
+    # per product test (the session fixture once, `create_admin_app` again), which is why eight tests accounted for a third of the suite. The
+    # function's own contract says "load one immutable snapshot", so returning the same object for identical input is not a shortcut, it is the
+    # contract. The key includes every input file's size and mtime, plus the review ledger's, so a nightly run that rewrites the data reloads on the
+    # next call; a `progress` caller bypasses the cache entirely, because the activation status needs a real phase-by-phase report.
+    if progress is None:
+        try:
+            cached = _SNAPSHOT_CACHE.get(_snapshot_key(base, review_db))
+            if cached is not None:
+                return cached
+        except OSError:
+            pass
     manifest_path = base / "snapshot.json"
     if not manifest_path.exists():
         raise FileNotFoundError(
@@ -1481,4 +1522,9 @@ def load_dataset(
     # request does not rebuild the same 91k-element list on every /api/events call.
     dataset._attributed_events = attributed
     report("done", request_count, request_count)
+    if progress is None:
+        try:
+            _SNAPSHOT_CACHE[_snapshot_key(base, review_db)] = dataset
+        except OSError:
+            pass
     return dataset
