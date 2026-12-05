@@ -18,16 +18,24 @@ python tools/trail_gate.py --base http://127.0.0.1:8791
 
 **`3` 不是失败。** 合并到一个宕了的机器上，不构成关于链接的证据；把它报成缺陷，会训练读者不相信这个工具。
 
+**第 319 轮把十家集团页加进清单**——它们一直有 URL（`/company?q=<集团名>` 被路由反转成集团页，第 286 轮），
+所以「一家一页，每页可核查」是可以被门检查的。
+
 **现在这一条的输出**：
 
 ```
-65 unlinked identifier(s) / missing assertion(s) across 8 page(s)     exit 1
+116 unlinked identifier(s) / missing assertion(s) across 17 page(s)     exit 1
 
-/trials?q=medtronic   16      /lineage               16
-/company?q=medtronic   3      /code?code=NGY          0  missing fda.gov
-/company?q=abbott      5      /code?code=GCJ          0  missing fda.gov
-/device?query=K213506 21      /preprints              2
+/trials?q=medtronic              16    /company?q=Baxter               5
+/company?q=Zimmer%20Biomet       14    /company?q=Siemens…             5
+/lineage                         16    /company?q=Boston%20Scientific  3
+/device?query=K213506            21    /company?q=GE%20HealthCare      0
+/company?q=Stryker                8    /code?code=NGY  0  缺 fda.gov
+/company?q=Abbott                 5    /code?code=GCJ  0  缺 fda.gov
+/company?q=Becton%20Dickinson     5    /preprints                     2
 ```
+
+**`/groups` 本身答 404**（还没部署），门把它算作 cannot-say 而不是缺陷——那正是第 318 轮那个退出码 `3` 的用途。
 
 **合并 + 部署之后，这条命令的退出码应当是 0。** 那是「第一手链接」这件事的完成判据。
 

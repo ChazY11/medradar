@@ -87,11 +87,30 @@ DEFAULT_URLS = (
     # that page which could not show the defect.
     "/device?query=K213506",
     "/lineage",
-    "/code?code=NGY",
+    "/groups",
+    # Round 319. **「一家一页」 did have URLs after all** - `/company?q=<group>` is reversed to the group hub by
+    # the router (round 286), so all ten are reachable and gate-checkable. Measured on the deployed service:
+    # `/company?q=Medtronic` renders 「美敦力（Medtronic）在 FDA 注册表里是 14 个法人、98,258 台器械…」, the group
+    # verdict, not a legal-entity page. `/groups` itself answers **404** there because it is not deployed yet.
+    #
+    # The ten are listed by their English names as `groups.py` holds them, quoted the way a browser sends them.
+    # This is the only place the coverage of 「每页可核查」 can be asserted for the ten, so it belongs in the
+    # default list rather than in a hand-run command.
+    "/company?q=Medtronic",
+    "/company?q=Johnson%20%26%20Johnson",
+    "/company?q=Boston%20Scientific",
+    "/company?q=Zimmer%20Biomet",
+    "/company?q=Stryker",
+    "/company?q=Becton%20Dickinson",
+    "/company?q=Abbott",
+    "/company?q=Siemens%20Healthineers",
+    "/company?q=Baxter",
+    "/company?q=GE%20HealthCare",
     # Round 312. `/groups` links every shared code to its `/code` page, so that page is the landing point of the
     # trail - and it was only ever audited under `NGY`. Measured on 2026-12-05: the deployed page carries
     # **0 outbound links**, the branch carries exactly **1**, `accessdata.fda.gov/…/cfPCD/classification.cfm?ID=…`.
     # GCJ is one of the eight-group codes, which is the case the matrix sends a reader into.
+    "/code?code=NGY",
     "/code?code=GCJ",
     "/preprints",
     "/sources",
