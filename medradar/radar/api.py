@@ -687,6 +687,10 @@ def build_router(service: RadarService | None = None) -> APIRouter:
         sentence, passed, state_name, facts = _outside_sentence(record, age_minutes)
         return {
             "schema": SCHEMA,
+            # `configured` distinguishes "nobody told this process where the radar directory is" from
+            # "the directory is set and has no beacon yet". Both produce state=unmeasured, and reading
+            # them as the same thing would hide a deployment mistake behind "no data yet".
+            "configured": bool(base),
             "state": state_name,
             "sentence": sentence,
             "sentence_passed": passed,

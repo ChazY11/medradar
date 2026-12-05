@@ -218,3 +218,17 @@ def test_the_post_still_requires_its_token():
     getter = source[source.index('@router.get("/outside-beacon")'):]
     getter = getter[:getter.index('@router.post')]
     assert "bad_beacon_token" not in getter
+
+def test_an_unconfigured_process_is_not_the_same_as_an_empty_one():
+    """Two ways to get `unmeasured`, and only one of them is a deployment mistake.
+
+    Measured on the box 2026-12-05: `MEDRADAR_RADAR_DIR` is in the unit file, so this is not today's
+    state - but the endpoint is what a monitor reads, and "nobody told me where to look" must not be
+    reported as "no data yet" by a field that cannot say which.
+    """
+    import inspect
+
+    from medradar.radar import api
+
+    source = inspect.getsource(api.build_router)
+    assert '"configured": bool(base)' in source
