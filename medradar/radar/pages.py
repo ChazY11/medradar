@@ -218,6 +218,27 @@ def _relative_age(stored: Mapping[str, Any]) -> str | None:
     return f"{int(seconds // 86400)} 天前"
 
 
+def _landing_verdict(stats: Mapping[str, Any]) -> str:
+    """The front page's answer, stated first and carrying its own numbers.
+
+    `verdict_sweep.py` counts `.verdict` blocks: **15 of 16 pages had one and the homepage did
+    not**. It was not short of numbers - they sat in a row of stat cards below the search box, so a
+    reader had to scroll past the form to find out what the site holds. The same figures stated
+    first is the difference between a form and an answer.
+
+    A value that could not be read arrives here as None and renders as an em dash through `n()`,
+    never as zero - the strip below already refuses to print "失效记录 0" about a corpus holding
+    348,742 of them, and the first sentence must not be the one place that slips.
+    """
+    shown = [(label, value) for label, value in stats.items() if value is not None][:4]
+    if not shown:
+        return ""
+    parts = "、".join(f'<b>{n(value)}</b> {esc(label)}' for label, value in shown)
+    return ('<p class="verdict">这个库现在有 ' + parts +
+            '；输入一个 K 号、DI、DUNS、型号、品牌或公司名，一次查完它的批文、现场失效、'
+            '在研试验、专利与相关论文——全部来自本地数据，不联网。</p>')
+
+
 def landing(*, stats: Mapping[str, Any], examples: Sequence[tuple[str, str]],
             counts_at: str | None = None, data: Mapping[str, Any] | None = None) -> str:
     """The front door. It used to describe the product; the newest publications are now on it.
@@ -294,6 +315,7 @@ def landing(*, stats: Mapping[str, Any], examples: Sequence[tuple[str, str]],
     body = f"""
 <section class="hero">
 <h1>查一台器械，看完它整个公开生命</h1>
+{_landing_verdict(stats)}
 <!-- Round 201: the lede used to sit *below* the form, so the first thing a reader met was an input box with no statement of what it
      answers. One sentence first, then one box. -->
 <p class="lede">输入 K 号、DI、DUNS、型号、品牌或公司名。批文正文、厂家自己写的规格、现场失效、在研试验、专利与相关论文，
