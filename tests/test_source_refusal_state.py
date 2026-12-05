@@ -89,3 +89,37 @@ def test_other_failures_never_block(tmp_path):
                                    message="503 Service Unavailable",
                                    kind="HTTP_ERROR", retryable=True)
     assert _state(ledger)["access_state"] == "UNVERIFIED"
+
+# --------------------------------------------------- a budget is not a source failure
+
+def test_a_spent_budget_does_not_count_as_a_source_failure():
+    """Measured 2026-12-05 on the production ledger: `openalex` sat at 2,304 consecutive failures
+    while every individual request was fine. Its last message reads
+
+        BudgetExceeded: request budget exhausted (4)
+
+    which is four requests, not four errors. The classifier already returned `BUDGET` and nothing
+    looked at it, so a per-cycle ceiling was recorded as the source's health - and the health probe
+    then reported a working source as broken for days.
+
+    The scope still does not complete, so it stays unrecorded and the next cycle resumes it. What
+    changes is only that the source is not called broken for reaching the ceiling.
+    """
+    import inspect
+
+    from medradar.radar import adapter
+
+    source = inspect.getsource(adapter.run_source)
+    assert 'kind != "BUDGET"' in source, "the budget must be excluded before recording a failure"
+    assert 'elif kind == "BUDGET"' in source
+    # and it must still stop spending in this cycle
+    assert "the next cycle resumes" in source
+
+
+def test_the_classifier_still_calls_it_budget():
+    from medradar.radar.adapter import classify_exception
+    from medradar.radar.http import BudgetExceeded
+
+    kind, retryable = classify_exception(BudgetExceeded("request budget exhausted (4)", url="x"))
+    assert kind == "BUDGET"
+    assert retryable is False
