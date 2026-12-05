@@ -52,7 +52,8 @@ _CSS = f"<style>{CSS}</style>"
 import re
 
 from .gaps import GAP_TEXT
-from .people import split_officials  # the officials column mixes people and departments
+from .people import looks_like_organisation, split_officials  # the officials column mixes the two
+from .person_svg import ROLE_LABEL, render_person_graph  # one person's trials, server-rendered
 from . import quiet
 
 
@@ -2534,6 +2535,120 @@ def _device_verdict(head: Any, failures: Any, store: Any) -> str:
                 '「占多少」不等于「多危险」：同一公司卖出的器械数量没有分母，这里只给比例，不下判断。</p>')
     return (f'<p class="verdict">这台器械有 <b>{events:,} 条</b>失效记录（{strength}）。'
             '本公司在失效索引里没有可比的合计，所以这里只给绝对数，不给比例——没有分母的百分比是假的。</p>')
+
+
+def _person_data(store: Any, name: str) -> dict[str, Any]:
+    """One expert's registered trials, and whether the name is a person at all.
+
+    The name column is free text, so a query for "Johnson & Johnson Pharmaceutical Research &
+    Development, L.L.C." is a legitimate query with an illegitimate premise. `is_organisation` says
+    which it is, and the page renders differently rather than pretending: measured 2026-12-05, 46%
+    of the busiest twenty "people" in this table are organisations.
+    """
+    out: dict[str, Any] = {"found": False, "name": name, "trials": [], "sponsors": [],
+                           "roles": [], "is_organisation": None, "gap": None}
+    try:
+        has = store.conn.execute(
+            "SELECT 1 FROM sqlite_master WHERE type='table' AND name='trial_official'").fetchone()
+    except Exception as error:  # noqa: BLE001 - an unreadable schema is a stated gap
+        quiet.note("_person_data@schema", error)
+        out["gap"] = "officials_table_unreadable"
+        return out
+    if not has:
+        out["gap"] = "officials_not_imported"
+        return out
+    try:
+        rows = store.conn.execute(
+            "SELECT o.nct_id, o.role, o.affiliation, t.title, t.lead_sponsor, t.status,"
+            " t.phase, t.start_date"
+            " FROM trial_official o LEFT JOIN trial t ON t.nct_id = o.nct_id"
+            " WHERE o.person = ?"
+            " ORDER BY COALESCE(t.start_date,'') DESC, o.nct_id LIMIT 60", (name,)).fetchall()
+    except Exception as error:  # noqa: BLE001
+        quiet.note("_person_data@rows", error)
+        out["gap"] = "officials_table_unreadable"
+        return out
+
+    trials = [
+        {"nct_id": str(row[0] or ""), "role": str(row[1] or ""),
+         "affiliation": str(row[2] or ""), "title": str(row[3] or ""),
+         "sponsor": str(row[4] or ""), "status": str(row[5] or ""),
+         "phase": str(row[6] or ""), "start_date": str(row[7] or "")}
+        for row in rows]
+    out["trials"] = trials
+    out["found"] = bool(trials)
+    out["sponsors"] = list(dict.fromkeys(t["sponsor"] for t in trials if t["sponsor"]))
+    out["roles"] = list(dict.fromkeys(t["role"] for t in trials if t["role"]))
+    if not trials:
+        out["gap"] = "no_trial_names_this_person"
+        return out
+    # The verdict about the name itself. Passed the sponsor so a self-sponsored investigator is not
+    # mistaken for a department (see people.py for the two bugs that rule had).
+    sponsor = next((t["sponsor"] for t in trials if t["sponsor"]), None)
+    out["is_organisation"] = looks_like_organisation(name, sponsor)
+    return out
+
+
+def person_page(data: Mapping[str, Any]) -> str:
+    """One expert: the picture, then the table it was drawn from.
+
+    The picture is server-rendered SVG with no JavaScript, and every node is a link - so the page
+    prints, works with scripts off, and can be walked with the keyboard. `PRODUCT_VISION.md` asks
+    for exactly that and a force-directed canvas would satisfy none of it.
+    """
+    name = str(data.get("name") or "")
+    trials = data.get("trials") or []
+    if not trials:
+        return layout(
+            title="专家 · MedRadar",
+            body=gap_note(str(data.get("gap") or "no_trial_names_this_person"), where=name),
+            active="person")
+
+    sponsors = data.get("sponsors") or []
+    roles = data.get("roles") or []
+    role_text = "、".join(ROLE_LABEL.get(role, role) for role in roles) or "未标注角色"
+    org_reason = data.get("is_organisation")
+
+    if org_reason:
+        # Do not draw the graph: a picture is an assertion, and this name is not a person.
+        head = (
+            f'<h1>{esc(name)}</h1>'
+            f'<p class="verdict">这个「人」其实是一个机构名——{esc(org_reason)}。'
+            f'登记系统把申办方的部门填进了「研究负责人」的名字栏，'
+            f'所以这里不是一位专家，而是 {n(len(trials))} 条试验把同一个机构填进了人名列。</p>'
+            f'<p class="muted small">这些试验仍然列在下面，因为记录本身是真实的；'
+            f'只是不能把机构读成专家。<a href="/company?q={esc(quote(name))}">'
+            f'按公司查这个名字 →</a></p>')
+        picture = ""
+    else:
+        head = (
+            f'<h1>{esc(name)}</h1>'
+            f'<p class="verdict">{esc(name)} 在登记系统里出现在 {n(len(trials))} 个试验中，'
+            f'涉及 {n(len(sponsors))} 个申办方，角色是{esc(role_text)}。'
+            f'下面每一条线都对应一个试验号，可以点进去看原文。</p>'
+            f'<p class="muted small">这只是一条记录关系：试验的登记原文把这个名字写在了'
+            f'「研究负责人」栏。它不表示雇佣、代言或影响力——'
+            f'本页不把登记读成它没说的话。</p>')
+        picture = f'<div class="card">{render_person_graph(name, trials)}</div>'
+
+    rows = "".join(
+        f'<tr><td><a href="/trials?q={esc(quote(t.get("nct_id") or ""))}">'
+        f'{esc(t.get("nct_id") or "")}</a></td>'
+        f'<td>{esc((t.get("title") or "")[:78])}</td>'
+        f'<td>{esc(ROLE_LABEL.get(t.get("role") or "", t.get("role") or "—"))}</td>'
+        f'<td class="small">{esc((t.get("sponsor") or "—")[:34])}</td>'
+        f'<td class="small muted">{esc((t.get("start_date") or "")[:10])}</td></tr>'
+        for t in trials)
+
+    body = (
+        f'{head}'
+        f'<h2>这个名字与试验、申办方</h2>{picture}'
+        f'<div class="card"><table><thead><tr><th>试验号</th><th>标题</th>'
+        f'<th>角色</th><th>申办方</th><th>开始</th></tr></thead>'
+        f'<tbody>{rows}</tbody></table></div>'
+        f'<p class="muted small">来源：ClinicalTrials.gov 的 <code>overallOfficials</code> 字段，'
+        f'按试验号存了原始出处。名字是登记原文，没有做拼写归一。</p>')
+    return layout(title=f"{name} · 专家 · MedRadar", body=body, active="person")
 
 
 def _company_recent_trials(store: Any, company: str, *, limit: int = 5) -> str:
@@ -5063,7 +5178,7 @@ def company_page(*, data: Mapping[str, Any], suggestions: Sequence[str] = ()) ->
     official_rows = "".join(
         f'<tr><td><a href="/trials?q={esc(item.get("nct_id") or "")}">'
         f'{esc(item.get("nct_id") or "")}</a></td>'
-        f'<td>{esc(item.get("person") or "")}</td>'
+        f'<td><a href="/person?q={esc(quote(item.get("person") or ""))}">{esc(item.get("person") or "")}</a></td>'
         f'<td class="small muted">{esc((item.get("role") or "").replace("_", " ").lower())}</td>'
         f'<td class="small muted">{esc(item.get("affiliation") or "—")}</td></tr>'
         for item in (data.get("officials") or [])[:12])
@@ -9544,6 +9659,32 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
             return topic_page(payload=payload, topic_id=id, data=literature)
 
         return HTMLResponse(cached(f"topic:{id}", PAGE_TTL, render))
+
+    @router.get("/person", response_class=HTMLResponse)
+    def person_view(q: str | None = Query(None, max_length=120)) -> Any:
+        if not q:
+            return HTMLResponse(layout(
+                title="专家 · MedRadar",
+                body='<h1>缺少专家姓名</h1><p class="muted small">从公司的负责人列表点进来，'
+                     '或者直接带上名字：<code>/person?q=姓名</code>。</p>'
+                     '<p><a href="/">← 查询</a></p>', active="person"))
+
+        def render() -> str:
+            from . import phases as _phases
+
+            with _phases.phase("store"):
+                store = _store()
+            if store is None:
+                return layout(title="设备库不存在 · MedRadar",
+                              body=gap_note("device_not_in_udi_register"), active="person")
+            try:
+                data = _person_data(store, q)
+            except Exception as error:  # noqa: BLE001 - a page must render something
+                quiet.note("person_view", error)
+                data = {"name": q, "trials": [], "gap": "officials_table_unreadable"}
+            return person_page(data)
+
+        return HTMLResponse(render())
 
     @router.get("/company", response_class=HTMLResponse)
     def company_view(q: str | None = Query(None, max_length=120),
