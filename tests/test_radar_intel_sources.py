@@ -18228,6 +18228,9 @@ def test_every_reader_facing_page_has_a_trail_back_or_is_on_the_known_gap_list()
     # Round 91: /ops explains 「行数 ≠ 记录数」, so its own row/record pairs are now checked against the store - and it got a trail back.
     assert '_crumbs([("首页", "/"), ("数据覆盖", "/sources"), ("运维状态", "")])' in pages
     assert 'f"{table_name} 记录数"' in tool and "bulk_patent_assignee" in tool
+    # Round 92: /radar, the last page of the list - a trail plus its ledger numbers.
+    assert '_crumbs([("首页", "/"), ("数据覆盖", "/sources"), ("实时雷达", "")])' in pages
+    assert "radar.db" in tool and "后来变过的观测" in tool
     # Round 87 also unified the **style**: /company carried an older hand-written
     # `<p class="small muted"><a href="/">查询</a> › …</p>` while the other pages used `_crumbs`, so a page-by-page check could pass while the site had
     # two breadcrumb components. Both the group page and the entity page now call `_crumbs`.

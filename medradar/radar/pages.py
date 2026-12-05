@@ -9092,7 +9092,10 @@ def radar_page(*, feed: Mapping[str, Any], stats: Mapping[str, Any],
 <th>变化</th></tr></thead><tbody>{''.join(rows) or '<tr><td colspan="5" class="muted">还没有任何变化记录</td></tr>'}</tbody></table></div>
 <p class="small muted">{esc(str(feed.get("note") or ""))}</p>
 """
-    return layout(title="实时雷达 · MedRadar", body=body, active="feed")
+    # Round 92: 「›」 appeared 0 times here too - the last page of the list. The trail is two hops because 数据覆盖 is what explains a feed's sources.
+    return layout(title="实时雷达 · MedRadar",
+                  body=_crumbs([("首页", "/"), ("数据覆盖", "/sources"), ("实时雷达", "")]) + body,
+                  active="feed")
 
 
 #: The canonical request for each page, filled by pages_router() and used by warmup().
