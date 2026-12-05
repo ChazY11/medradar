@@ -1,3 +1,44 @@
+## 2026-12-05 — Porting code is not copying functions; it is carrying what they were fixed to do
+
+Round 262. I moved `groups.py` from the deployed release into the branch to give the ten-group pages a
+patent block. I read the three functions I needed - `_patents`, `PATENT_NAMES`, and enough of `summary` to
+wire them - copied them, and moved on. The page then reported **1,764 trials for Medtronic**.
+
+The right number is **1,682**, and the deployed file says so in a docstring I did not read:
+
+    Round 74, measured: the group page printed 2,170 trials for 强生 and 90 clearances, while the union
+    of the same rows holds **2,099** and **85**. Summing `COUNT(DISTINCT x)` per query key (or per
+    entity) double-counts anything that two of them share.
+
+    trials       sum of per-query-key DISTINCT   1,764
+                 union of the same rows          1,682     <- 82 studies found by two search names
+    clearances   sum of per-DUNS DISTINCT          270
+                 union of the same rows            268     <- 2 submissions filed under two labelers
+
+`_union_totals` was four lines below the last function I looked at. It is the fix; I copied the code the fix
+was written against.
+
+**What made this findable**: the branch and the release express the same number two ways, so running both
+against the same store gives a diff for free. J&J came out **2,099 / 85** on the branch after the fix, and
+the deployed docstring quotes exactly those two. Two code paths, same numbers, no argument.
+
+**What would have made it preventable**: when copying a function out of a file, read that file's module-level
+docstring and every `Round N` comment in it first. A fix leaves two traces - the code that changed and the
+comment that explains what changed - and I only ever copy the first.
+
+**The pattern, now five times in this session**: a description and the thing it describes disagree, and the
+description is what gets read first.
+
+    K-5  the Caddyfile's comment promised a www redirect; the config did not contain one
+    217  a comment said "link by DUNS"; both branches wrote `?q=<name>`
+    236  the age was measured from a directory but labelled as the code's age
+    K-21 the mitigation's note said a recurrence would leave a trail; the trail went to a log
+         nobody read, and the retry had fired 15,247 times
+    262  the docstring said "count the union", and I copied the sum
+
+**The one-line version**: 搬函数之前先读那个文件的模块说明和它每一条 `Round N` 注释 - 修复留下两条痕迹，
+代码和解释，而我每次只搬代码。
+
 ## 2026-12-05 — Delivery is not part of the fix in my head, only in the checklist
 
 Four rounds in a row found the same thing, each in a different place, each time **after** I had written
