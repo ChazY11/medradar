@@ -713,6 +713,10 @@ def _uncovered(company: Mapping[str, Any], key: str) -> bool:
     """
     if key != "patents":
         return False
+    # Round 77: a group's patent count is a **sample** of what the source reports (波科 52 of 218,444 = 0.02%), so the column must read "no" even
+    # though the number is not zero. The earlier rule only fired for a zero, which is why 「patents_covered=yes」 sat beside a 0.02% sample.
+    if company.get("patent_gap") == "group_partial_coverage":
+        return True
     return (int(company.get("patents") or 0) == 0
             and company.get("patent_gap") == "patent_only_searched_not_recorded")
 
@@ -729,6 +733,13 @@ def compare_markdown(companies: Sequence[Mapping[str, Any]]) -> str:
     for label, key in (("注册设备", "devices"), ("批文", "clearances"), ("失效记录", "failures"),
                        ("在研试验", "trials"), ("专利", "patents"), ("相关论文", "papers")):
         def _value(c: Mapping[str, Any]) -> str:
+            # Round 77: a group has no defined paper basis, and `or 0` printed 「相关论文 0」 into a downloadable file - "no research" about a company
+            # with thousands of papers. The page says 「— 不比较」; the file must say something equally honest.
+            if c.get(key) is None:
+                return "—（不比较）"
+            if key == "patents" and c.get("patent_gap") == "group_partial_coverage":
+                # The group holds patents; they are a sample of what the source reports. 「未收录」 would say we have none, which is false.
+                return f"{int(c.get(key) or 0):,}（样本）"
             if _uncovered(c, key):
                 return "未收录"
             if key == "clearances" and not (c.get(key) or 0) and c.get("clearances_unlinked"):
@@ -814,7 +825,9 @@ def compare_csv(companies: Sequence[Mapping[str, Any]]) -> str:
             # number and the truth travels beside it.
             "" if _uncovered(item, "patents") else (item.get("patents") or 0),
             "no" if _uncovered(item, "patents") else "yes",
-            item.get("papers") or 0,
+            # Round 77: `papers` is `None` when the basis is undefined (a group has no paper basis). `or 0` wrote a zero into a **downloadable
+            # file**, which then travels without the page's 「— 不比较」 next to it. An empty cell says "no value", which is the truth.
+            "" if item.get("papers") is None else (item.get("papers") or 0),
             ";".join(item.get("product_codes") or []),
             # "Dental:8;Orthopedic:2" - the count matters, not only the name.
             ";".join(f"{row['specialty']}:{row['codes']}"
@@ -1067,9 +1080,19 @@ def compare_json(companies: Sequence[Mapping[str, Any]]) -> str:
                                "trials": int(c.get("trials") or 0),
                                # null, not 0: the patent lane covers 92 applicants, so an absent
                                # count here means "not covered", and a consumer reading 0 would rank it.
-                               "patents": (None if _uncovered(c, "patents")
-                                           else int(c.get("patents") or 0)),
-                               "papers": int(c.get("papers") or 0)},
+                               # Round 77: a group's patents are a **sample** (52 of 218,444), so nulling the count would throw away the only number
+                               # we have, and printing it without a flag would invite a consumer to rank it. Keep the count, publish the basis.
+                               # Three cases, and they are not the same statement:
+                               #   sample   - a group holds real patents, but only a slice of what the source reports
+                               #   none     - the lane does not cover this company at all, so `null` (never 0, which a consumer would rank)
+                               #   recorded - the lane covers it and the number is the number
+                               "patents": (int(c.get("patents") or 0)
+                                           if c.get("patent_gap") == "group_partial_coverage"
+                                           else (None if _uncovered(c, "patents") else int(c.get("patents") or 0))),
+                               "patents_coverage": ("sample" if c.get("patent_gap") == "group_partial_coverage"
+                                                    else ("none" if _uncovered(c, "patents") else "recorded")),
+                               # null, not 0: a group has no defined paper basis, and 0 in a machine-readable file becomes a rank.
+                               "papers": (None if c.get("papers") is None else int(c.get("papers") or 0))},
                     "product_codes": c.get("product_codes") or [],
                     "specialties": c.get("specialties") or [],
                     "device_years": c.get("device_years") or [],
