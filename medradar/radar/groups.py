@@ -260,7 +260,16 @@ def _patents(store, group: Group) -> dict[str, Any]:
             pass
         if not reported and name not in PATENT_NAMES.get(group.key, ()):
             continue
-        rows.append({"name": name, "reported": reported, "fetched": fetched})
+        # Round 81: the source has answered 503 for four rounds running, so a denominator can be weeks old. The timestamp travels with it; a reader
+        # deciding whether to trust "0.02%" needs to know when that number was true. Empty string when there is none.
+        at = ""
+        try:
+            stamp = store.conn.execute(
+                "SELECT at FROM patent_query_total WHERE assignee = ?", (name,)).fetchone()
+            at = str(stamp[0] or "") if stamp else ""
+        except Exception:  # noqa: BLE001
+            at = ""
+        rows.append({"name": name, "reported": reported, "fetched": fetched, "at": at})
     # Round 72: a count of 52 says nothing about **what** we hold. The newest three, with their dates, let a reader check that these are the group's
     # patents and see how recent the sample is - measured 2026-12-05: 美敦力 newest 2026-08-04, 强生 2026-06-23, 波科 2026-01-27.
     latest: list[dict[str, Any]] = []

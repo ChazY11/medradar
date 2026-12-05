@@ -3822,19 +3822,29 @@ def _group_patent_block(data: Mapping[str, Any]) -> str:
         lead = (f'我们持有 <b>{n(held)}</b> 件专利（名称族合计）。'
                 '源上的自报总数还没记下来（抓取刚被限流），所以这里给不出比例。')
 
+    # Round 81: a denominator is a statement about a moment. The source has been answering 503 for four rounds, so each row now carries the date the
+    # number was recorded - "0.02%" without a date reads as "today's value", and it is not.
+    def _as_of(raw: Any) -> str:
+        text = str(raw or "")
+        return text[:10] if len(text) >= 10 else ""
+
     rows = "".join(
         f'<tr><td><code>{esc(str(q["name"]))}</code></td>'
         f'<td class="num">{n(q.get("reported") or 0) if q.get("reported") else "—"}</td>'
-        f'<td class="num">{n(q.get("fetched") or 0)}</td></tr>' for q in queries)
+        f'<td class="num">{n(q.get("fetched") or 0)}</td>'
+        f'<td class="small muted">{esc(_as_of(q.get("at"))) if q.get("at") else "尚未记下"}</td></tr>'
+        for q in queries)
     if missing:
         missing_note = (f'<p class="small muted">{len(missing)} 个查询名还没有分母（'
                         + "、".join(esc(m) for m in missing[:4]) + '）——源最近对这些名字返回 503，冷却后再抓。'
-                        '每次检索只取 1–2 页（每页 10 条），不是不限量。</p>')
+                        '每次检索只取 1–2 页（每页 10 条），不是不限量。'
+                        '另外：源对这台机器已经连续返回 503，缺的分母要等它恢复或换通路。</p>')
     else:
         missing_note = '<p class="small muted">每次检索只取 1–2 页（每页 10 条），不是不限量。</p>'
     return ('<section class="card"><h2>专利</h2>'
             f'<p>{lead}</p>'
-            f'<table class="grid"><thead><tr><th>检索名</th><th>源上自报</th><th>已落库</th></tr></thead><tbody>{rows}</tbody></table>'
+            f'<table class="grid"><thead><tr><th>检索名</th><th>源上自报</th><th>已落库</th><th>自报数记于</th></tr></thead>'
+            f'<tbody>{rows}</tbody></table>'
             + (('<p class="small muted">最近几件：</p><ul class="small">'
                  + "".join(f'<li>{esc(str(item["date"]))} · <code>{esc(str(item["patent_id"]))}</code> · '
                            f'{esc(str(item["title"])[:90])}</li>' for item in (patents.get("latest") or []))
