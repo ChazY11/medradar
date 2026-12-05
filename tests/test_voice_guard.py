@@ -29,7 +29,6 @@ from medradar.radar.voice import (
     VoiceError,
     allowed_numbers,
     audit,
-    difference,
     numbers_in,
     ratio,
     say,
@@ -150,7 +149,6 @@ def test_a_share_of_a_whole_is_a_figure_the_caller_computes():
     lambda: ratio(1, "not a number"),
     lambda: share(1, 0),
     lambda: share(None, 10),
-    lambda: difference(None, 3),
 ])
 def test_unusable_inputs_give_none_rather_than_a_made_up_number(call):
     """A ratio against nothing is not "one time as much"; it is a sentence to leave unwritten."""

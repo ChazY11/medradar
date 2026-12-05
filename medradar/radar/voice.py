@@ -121,13 +121,6 @@ def share(part: Any, whole: Any, *, places: int = 1) -> float | None:
     return round(100.0 * piece / total, places)
 
 
-def difference(left: Any, right: Any) -> float | None:
-    """How many more one count is than another, or None when either is not a number."""
-    try:
-        return round(float(left) - float(right), 2)
-    except (TypeError, ValueError):
-        return None
-
 
 def stray_numbers(text: str, facts: Mapping[str, Any]) -> list[str]:
     """The numeric tokens in `text` that the facts cannot account for."""
@@ -186,5 +179,5 @@ def audit(sentences: list[tuple[str, Mapping[str, Any]]]) -> dict[str, Any]:
             "examples": rejected[:5]}
 
 
-__all__ = ["VoiceError", "allowed_numbers", "audit", "difference", "numbers_in", "ratio", "say",
-           "share", "stray_numbers"]
+__all__ = ["VoiceError", "allowed_numbers", "audit", "numbers_in", "ratio", "say", "share",
+           "stray_numbers"]

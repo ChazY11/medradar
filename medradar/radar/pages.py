@@ -55,6 +55,7 @@ from .gaps import GAP_TEXT
 from .people import looks_like_organisation, split_officials  # the officials column mixes the two
 from .person_svg import ROLE_LABEL, render_person_graph  # one person's trials, server-rendered
 from .voice import share as voice_share  # a derived figure, computed rather than typed
+from .voice import ratio as voice_ratio  # a multiple, computed from two counts
 from .voice import stray_numbers  # a sentence may only use the numbers it was built from
 from . import quiet
 
@@ -8360,9 +8361,11 @@ def _compare_verdict(items: Sequence[Mapping[str, Any]], metrics: Sequence[tuple
     values = lopsided[2]
     lead = max(range(len(values)), key=lambda index: values[index])
     tail = min(range(len(values)), key=lambda index: values[index])
+    # Computed through `voice.ratio`, the same function a generated sentence would face, so
+    # the figure in "81.1 倍" is one the record can account for rather than one this line typed.
     if values[tail]:
         parts.append(f'差距最大的是<b>{esc(lopsided[0])}</b>：{esc(names[lead])} '
-                     f'<b>{values[lead]:,}</b> 对 {values[tail]:,}（{values[lead] / values[tail]:.1f} 倍）')
+                     f'<b>{values[lead]:,}</b> 对 {values[tail]:,}（{voice_ratio(values[lead], values[tail], places=1)} 倍）')
 
     if ties:
         parts.append(f"另有 <b>{ties} 项</b>两边相同")
