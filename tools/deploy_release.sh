@@ -140,6 +140,36 @@ if [ -d "$RELEASE/deploy/ops" ]; then
         fi
     done
 fi
+# Round 82: `deploy/ops/` is not only scripts - it also holds the units for the warm timer, the
+# watchdog, the patent window and the PMA projection, plus the polkit rule that lets the web unit
+# start the warm one. None of that was copied by any loop: only `deploy/systemd/` was installed, and
+# `deploy/ops/*.service` reached `/etc/systemd/system/` by hand. Measured 2026-12-05:
+# `medradar-pma-project.service` - shipped in round 53 - was **never installed**, so the PMA
+# projection timer has never run in production. Two directories holding units is the defect; copying
+# both is the fix, and `deploy_drift.py` now watches the second one so the next omission is visible.
+if [ -d "$RELEASE/deploy/ops" ]; then
+    ops_units_changed=0
+    for unit in "$RELEASE"/deploy/ops/*.service "$RELEASE"/deploy/ops/*.timer; do
+        [ -f "$unit" ] || continue
+        target="/etc/systemd/system/$(basename "$unit")"
+        if ! cmp -s "$unit" "$target" 2>/dev/null; then
+            install -m 644 -o root -g root "$unit" "$target"
+            echo "      $target"
+            ops_units_changed=1
+        fi
+    done
+    if [ "$ops_units_changed" -eq 1 ]; then
+        systemctl daemon-reload
+    fi
+    for rule in "$RELEASE"/deploy/ops/*.rules; do
+        [ -f "$rule" ] || continue
+        target="/etc/polkit-1/rules.d/$(basename "$rule")"
+        if ! cmp -s "$rule" "$target" 2>/dev/null; then
+            install -m 644 -o root -g root "$rule" "$target"
+            echo "      $target"
+        fi
+    done
+fi
 # Timers are part of the deployment: a unit installed but not enabled does nothing, and nothing else notices.
 if [ -d "$RELEASE/deploy/systemd" ]; then
     for timer in "$RELEASE"/deploy/systemd/*.timer; do
