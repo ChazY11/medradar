@@ -17771,6 +17771,33 @@ def test_a_patent_count_travels_with_the_denominator_the_source_reported():
     assert "这是样本，不是全集" in pages and "源上自报" in pages
 
 
+def test_a_group_counts_legal_names_not_duns_rows_and_shows_what_the_patents_are():
+    """Programme round 72, ninth of the three-company assignment.
+
+    Two things measured on the live pages:
+
+    * the hub said 「强生 23 个法人」 where round 66 said 21 - because `udi_company` holds one row **per DUNS** and a legal name can have more than one.
+      Listing rows as "法人" over-counted. Aggregating by name restores 强生 21 · 美敦力 14 · 波科 4 with the same device totals;
+    * the patent block printed a number and nothing about **what** we hold, so 52 was unreadable. The newest three now carry date · patent id · title,
+      and the top sentence ties devices, trials, clearances and patents together with their bases."""
+    from pathlib import Path as _P
+
+    root = _P(__file__).resolve().parents[1]
+    groups = (root / "medradar" / "radar" / "groups.py").read_text(encoding="utf-8")
+    pages = (root / "medradar" / "radar" / "pages.py").read_text(encoding="utf-8")
+
+    # Aggregation by name, DUNS kept for the premarket join.
+    assert "merged.setdefault(key" in groups
+    assert 'entry["duns"].append' in groups
+    assert 'sum(clearances.get(duns_id, 0)' in groups
+    # Patents show what they are.
+    assert '"latest": latest' in groups
+    assert "最近几件" in pages
+    # And the top sentence covers all four lines.
+    assert "批文在这张子集里为 0（没采到，不是没有）" in pages
+    assert "专利持有" in pages
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 
