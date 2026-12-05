@@ -15,10 +15,10 @@ python tools/group_regression.py --db /srv/medradar/reference_slim.db
 ```
 rendered 10 group pages
 1. basis_check: page vs store
-   116 check(s), 0 disagreement(s)
-2. first_party_audit: identifiers without links
-   pages 10 · bare identifiers 0
-PASS: both judgements hold for all 10 group pages
+   116 check(s), 0 disagreement(s)      (group pages only)
+2. first_party_audit: identifiers without links (every rendered page)
+   pages 20 · bare identifiers 0
+PASS: both judgements hold across 20 rendered pages (10 group + 10 legal entity)
 ```
 
 ## 两个判据分别是什么

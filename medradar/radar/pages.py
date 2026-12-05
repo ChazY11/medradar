@@ -5918,7 +5918,18 @@ def company_page(*, data: Mapping[str, Any], suggestions: Sequence[str] = (), al
 
     patent_rows = "".join(
         f'<tr><td>{esc((item.get("patent_date") or "—")[:10])}</td>'
-        f'<td>{esc(item.get("patent_id") or "")}</td>'
+        # Round 301. This printed `patent_id` as plain text, so the company page carried **8 bare patent
+        # numbers** per company while the group page had linked them since round 272. Measured by running
+        # `first_party_audit._counts` over four real company pages:
+        #
+        #     MEDTRONIC, INC.                NCT 8/0 · PMA 8/0 · patent 0/8     <- 8 bare
+        #     COVIDIEN LP                    NCT 9/0 · PMA 8/0 · patent 0/8
+        #     BOSTON SCIENTIFIC CORPORATION  NCT 13/0 · PMA 8/0 · patent 0/8
+        #     ZIMMER BIOMET                  NCT 21/0 · PMA 8/0 · patent 0/1
+        #
+        # The audit had only ever been run against the ten group pages, so the defect sat on the page a
+        # reader reaches *first* - the one they land on before they know a group exists.
+        f'<td>{_first_party_link("patent", item.get("patent_id") or "")}</td>'
         f'<td>{esc((item.get("title") or "")[:90])}</td></tr>'
         for item in (data.get("patent_recent") or [])[:8])
     patent_note = ""

@@ -57,7 +57,24 @@ def render(*, db: str, out: Path) -> int:
         store = Store(conn)
         for group in groups.GROUPS:
             html = pages.group_page(data=groups.summary(store, group))
-            (out / (group.key.replace(" ", "_") + ".html")).write_text(html, encoding="utf-8")
+            (out / ("group-" + group.key.replace(" ", "_") + ".html")).write_text(html, encoding="utf-8")
+        # Round 301. The company page was never audited, and it is where the reader lands **first** - before
+        # they know a group exists. Measured on four real pages the day this was added: each carried **8 bare
+        # patent numbers** while the group page had linked them since round 272.
+        #
+        #     MEDTRONIC, INC.  NCT 8/0 · PMA 8/0 · patent 0/8
+        #
+        # One legal entity per group, chosen as the one with the most devices where that is knowable, so the
+        # sample is the page a reader following the biggest entity would reach.
+        for group in groups.GROUPS:
+            entities = groups.summary(store, group).get("entities") or []
+            if not entities:
+                continue
+            name = str(entities[0].get("name") or "")
+            if not name:
+                continue
+            html = pages.company_page(data=pages._company_data(store, name, snapshot={}))
+            (out / ("company-" + group.key.replace(" ", "_") + ".html")).write_text(html, encoding="utf-8")
         return len(groups.GROUPS)
     finally:
         conn.close()
@@ -82,15 +99,29 @@ def main(argv: list[str] | None = None) -> int:
     except Exception as error:  # noqa: BLE001 - a broken render is cannot-say, not a failed check
         print("  cannot say: render failed (%s: %s)" % (type(error).__name__, error))
         return 3
-    print("  rendered %d group pages -> %s" % (count, target))
+    print("  rendered %d group pages and their biggest legal entity -> %s" % (count, target))
     print()
 
     pairs = [f"{p.stem}={p}" for p in sorted(target.glob("*.html"))]
+    # Round 301. The two judgements do not apply to the same set of pages, and pointing both at both is how a
+    # tool reports five defects that are not defects. Measured the first time company pages were added:
+    #
+    #     美敦力    failures   196,188 vs 277,123   <- one legal entity's MAUDE count vs the group's
+    #     捷迈邦美   devices      8,148 vs 133,737   <- that entity's devices vs the group's
+    #
+    # Both numbers are right; `basis_check` compares a page against **the group's** recomputation, so it only
+    # makes sense on group pages. `first_party_audit` asks whether a printed identifier has a link, which is a
+    # property of any page.
+    #
+    # **And the label must be the bare group key.** `basis_check` looks its pages up by `group.key`, so a
+    # `group-美敦力=…` label misses, falls back to HTTP, and the check silently reports a smaller number
+    # instead of failing - measured, 38 checks instead of 116.
+    group_pairs = [f"{p.stem.removeprefix('group-')}={p}" for p in sorted(target.glob("group-*.html"))]
     failures = 0
 
-    print("  1. basis_check: page vs store")
+    print("  1. basis_check: page vs store (group pages only)")
     code = subprocess.run([sys.executable, str(root / "tools" / "basis_check.py"), "--db", args.db]
-                          + [item for pair in pairs for item in ("--file", pair)],
+                          + [item for pair in group_pairs for item in ("--file", pair)],
                           cwd=str(root), capture_output=True, text=True)
     tail = [line for line in code.stdout.splitlines() if "check(s)" in line or "cannot say" in line]
     print("     " + (tail[-1].strip() if tail else "(no summary)"))
@@ -98,7 +129,7 @@ def main(argv: list[str] | None = None) -> int:
         failures += 1
     print()
 
-    print("  2. first_party_audit: identifiers without links")
+    print("  2. first_party_audit: identifiers without links (every rendered page)")
     bare_total = 0
     for pair in pairs:
         done = subprocess.run([sys.executable, str(root / "tools" / "first_party_audit.py"),
@@ -121,7 +152,8 @@ def main(argv: list[str] | None = None) -> int:
     if failures:
         print("  FAIL: %d check(s) did not hold" % failures)
         return 1
-    print("  PASS: both judgements hold for all %d group pages" % len(pairs))
+    print("  PASS: both judgements hold across %d rendered pages "
+          "(%d group + %d legal entity)" % (len(pairs), len(group_pairs), len(pairs) - len(group_pairs)))
     return 0
 
 
