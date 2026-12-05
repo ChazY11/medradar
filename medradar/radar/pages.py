@@ -759,7 +759,7 @@ def lineage_page(q: str = "") -> str:
     edges = (data.get("edges") or {}) if data else {}
     if not edges:
         return layout(title="器械血缘 · MedRadar",
-                      body=("<h1>器械血缘</h1>"
+                      body=(_crumbs([("首页", "/"), ("器械血缘", "")]) + "<h1>器械血缘</h1>"
                             + gap_note("lineage_not_built",
                                        extra='<br><span class="muted small">生成：tools/k510_lineage.py --write</span>')
                             + '<p class="small muted"><a href="/sources">← 数据覆盖</a></p>'),
@@ -790,7 +790,7 @@ def lineage_page(q: str = "") -> str:
                         + '</p>')
         except ValueError:
             age_note = f'<p class="small muted">生成时间读不出来：{esc(built)}</p>'
-    head = (f'<h1>器械血缘</h1>'
+    head = (_crumbs([("首页", "/"), ("器械血缘", "")]) + f'<h1>器械血缘</h1>'
             + age_note
             + f'<p class="verdict">语料里 {n(stats.get("readable"))} 份 510(k) 摘要，'
             f'其中 <b>{n(stats.get("filings_with_claims"))}</b> 份明确声称了前代器械，共 '

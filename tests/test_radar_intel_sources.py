@@ -18195,6 +18195,7 @@ def test_every_reader_facing_page_has_a_trail_back_or_is_on_the_known_gap_list()
 
     root = _P(__file__).resolve().parents[1]
     pages = (root / "medradar" / "radar" / "pages.py").read_text(encoding="utf-8")
+    tool = (root / "tools" / "basis_check.py").read_text(encoding="utf-8")
 
     # The two pages this round fixed.
     assert "def _bodyless_crumbs(" in pages
@@ -18209,6 +18210,9 @@ def test_every_reader_facing_page_has_a_trail_back_or_is_on_the_known_gap_list()
     assert '_crumbs([("首页", "/"), ("检索", "")])' in pages
     assert '_crumbs([("首页", "/"), ("数据覆盖", "")])' in pages
     known_without: set[str] = set()
+    # Round 88: /lineage carried a strong verdict but no trail, and its four numbers are checkable against the file's own `stats` block.
+    assert '_crumbs([("首页", "/"), ("器械血缘", "")])' in pages
+    assert "k510_lineage.json" in tool and "可解析边" in tool
     # Round 87 also unified the **style**: /company carried an older hand-written
     # `<p class="small muted"><a href="/">查询</a> › …</p>` while the other pages used `_crumbs`, so a page-by-page check could pass while the site had
     # two breadcrumb components. Both the group page and the entity page now call `_crumbs`.
