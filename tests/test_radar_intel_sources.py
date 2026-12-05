@@ -18478,6 +18478,29 @@ def test_the_spec_table_reproduces_the_device_page_and_only_recomputes_changes(t
     conn.close()
 
 
+def test_the_source_freshness_duration_is_explained_not_a_new_number():
+    """Programme round 98, found by the gate rather than by me: the deploy turned `selfcheck` from 0 failures to **1**, and the failing item was
+    `number census` — 「出现 1 个新的未解释数字」.
+
+    The number was `101.0` on `/sources`, the **duration of that source's last run in seconds**. It is a self-measurement, not a claim about the
+    world: it changes on every run, so the ratchet would go red every night for a value nobody can pin. The registry in `tools/number_census.py`
+    exists for exactly this class (「部署 N 天前」, 「样本 N 个」 are already there).
+
+    The pattern requires the ISO timestamp that follows the column, so it cannot swallow an unrelated number."""
+    from pathlib import Path as _P
+
+    root = _P(__file__).resolve().parents[1]
+    census = (root / "tools" / "number_census.py").read_text(encoding="utf-8")
+    assert "源健康表里的单次运行耗时" in census
+    assert r"\bOK\s+\d+\s+\d+(?:\.\d+)?\s+\d{4}-\d{2}-\d{2}T" in census
+
+    # 真实行必须被这个模式命中；相邻但不同的数字不行
+    import re
+    pattern = re.compile(r"\bOK\s+\d+\s+\d+(?:\.\d+)?\s+\d{4}-\d{2}-\d{2}T")
+    assert pattern.search("nih_reporter OK 0 101.0 2026-12-01T11:40:05 2026-12-02")
+    assert not pattern.search("openalex FAILED 2304 2026-12-05T")
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 
