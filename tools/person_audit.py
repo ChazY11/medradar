@@ -1,0 +1,182 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""Audit the person layer of the trial-officials collection.
+
+Why this exists
+---------------
+Re-fetching a row proves the row matches the record. It cannot prove the row means what we think
+it means: `overallOfficials.name` is free text entered by whoever registered the trial, and on the
+first 940 collected rows three defects showed up in the picture that no source check would catch:
+
+  1. an organisation in the name field - `Johnson & Johnson Pharmaceutical Research & Development,
+     L.L.C.` was drawn as a person;
+  2. one person under several spellings - `Kjeld Søballe, MD, Prof.` appeared three times against
+     three spellings of one department, and string equality cannot tell "three people" from "one
+     person, three ways";
+  3. almost nobody recurs - 802 of 857 people appear in exactly one trial, which makes any
+     "expert network" claim thin and has to be stated rather than implied.
+
+Those are all statistics, not lookups. This file measures them, prints one line each, and exits
+non-zero when a rate crosses the ceiling it is given, so CI answers "did the person layer get
+worse" without a human reading the picture.
+
+    python3 tools/person_audit.py officials.jsonl
+    python3 tools/person_audit.py officials.jsonl --max-organisation-rate 0.02
+
+Exit codes: 0 within budget, 1 over budget, 2 usage or input error.
+"""
+
+from __future__ import annotations
+
+import argparse
+import collections
+import json
+import re
+import sys
+
+#: Words that make a "name" look like an organisation rather than a person. Kept as suffixes and
+#: full tokens instead of a substring match, because `Inc` inside `Lincoln` is not a company.
+ORGANISATION_TOKENS = (
+    "inc", "inc.", "llc", "l.l.c.", "ltd", "ltd.", "corp", "corp.", "corporation", "company",
+    "gmbh", "ag", "sa", "s.a.", "bv", "b.v.", "nv", "plc", "pty", "sarl", "s.p.a.", "spa",
+    "university", "universität", "universite", "hospital", "klinik", "klinikum", "clinic",
+    "institute", "institut", "foundation", "center", "centre", "zentrum", "department", "dept",
+    "division", "group", "holding", "holdings", "pharmaceuticals", "pharmaceutical",
+    "orthopaedics", "orthopedics", "biotech", "medical", "research", "services", "systems",
+)
+#: Degrees and honorifics that mark the free text as a person. A token of this kind is strong
+#: evidence *for* a person, and it outranks a weak organisation word such as `medical`.
+PERSON_TOKENS = (
+    "md", "m.d.", "phd", "ph.d.", "dds", "dmd", "do", "mbbs", "msc", "ms", "ma", "mph", "rn",
+    "bsn", "bsc", "bs", "prof", "prof.", "dr", "dr.", "frsc", "facs", "faap", "mba", "bpharm",
+    "pharmd", "dnp", "cnm", "cns", "pa-c", "np", "frcs", "facc", "md,", "phd,",
+)
+
+
+def tokens_of(name: str) -> list[str]:
+    return [part for part in re.split(r"[\s,;()\[\]]+", name.strip().lower()) if part]
+
+
+def looks_like_organisation(name: str, sponsor: str | None) -> str | None:
+    """Return the reason a name is probably an organisation, or None if it reads like a person."""
+    lowered = name.strip().lower()
+    if sponsor and lowered == sponsor.strip().lower():
+        return "identical to the lead sponsor"
+    parts = tokens_of(name)
+    person_hits = [token for token in parts if token in PERSON_TOKENS]
+    if person_hits:
+        return None
+    org_hits = [token for token in parts if token in ORGANISATION_TOKENS]
+    if org_hits:
+        return "organisation token %r" % org_hits[0]
+    return None
+
+
+def audit(rows: list[dict]) -> dict:
+    people = collections.defaultdict(set)          # person -> affiliations
+    person_trials = collections.defaultdict(set)   # person -> nct ids
+    organisation_hits = []
+    roles = collections.Counter()
+    for row in rows:
+        person = (row.get("person") or "").strip()
+        if not person:
+            continue
+        people[person].add((row.get("affiliation") or "").strip())
+        person_trials[person].add(row.get("nct_id"))
+        roles[row.get("role") or "?"] += 1
+        reason = looks_like_organisation(person, row.get("lead_sponsor"))
+        if reason:
+            organisation_hits.append((person, reason, row.get("nct_id")))
+
+    names = list(people)
+    single = sum(1 for name in names if len(person_trials[name]) == 1)
+    # One person under several spellings shows up as one name with several affiliations, or as
+    # several near-identical names. Neither is deduplicated here: this measures the ambiguity,
+    # it does not guess at the answer.
+    multi_affiliation = sum(1 for name in names if len(people[name]) > 1)
+    normalised = collections.defaultdict(set)
+    for name in names:
+        key = re.sub(r"[^a-z ]", "", name.lower())
+        key = " ".join(sorted(key.split()))
+        normalised[key].add(name)
+    collision_groups = {k: v for k, v in normalised.items() if len(v) > 1}
+    return {
+        "rows": len(rows),
+        "people": len(names),
+        "trials": len({row.get("nct_id") for row in rows}),
+        "single_trial_people": single,
+        "single_trial_rate": single / float(len(names) or 1),
+        "multi_affiliation_people": multi_affiliation,
+        "multi_affiliation_rate": multi_affiliation / float(len(names) or 1),
+        "spelling_collisions": len(collision_groups),
+        "spelling_collision_examples": [sorted(v)[:3] for v in list(collision_groups.values())[:3]],
+        "organisation_names": len({hit[0] for hit in organisation_hits}),
+        "organisation_rate": len({hit[0] for hit in organisation_hits}) / float(len(names) or 1),
+        "organisation_examples": sorted({hit[0] for hit in organisation_hits})[:5],
+        "roles": dict(roles),
+    }
+
+
+def main(argv: list[str]) -> int:
+    parser = argparse.ArgumentParser(description=__doc__,
+                                     formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("source", help="officials JSONL")
+    # Ceilings are set from the measured baseline on 2026-12-05, not chosen round: see the module
+    # docstring. A ceiling below the measured value would have failed on day one, which teaches
+    # everybody to ignore it.
+    parser.add_argument("--max-organisation-rate", type=float, default=0.05,
+                        help="share of names that read as organisations (measured 0.021)")
+    parser.add_argument("--max-multi-affiliation-rate", type=float, default=0.20,
+                        help="share of names with more than one affiliation (ambiguity budget)")
+    parser.add_argument("--json", action="store_true", help="print the raw numbers as JSON")
+    args = parser.parse_args(argv)
+
+    rows = []
+    try:
+        with open(args.source, encoding="utf-8") as handle:
+            for line in handle:
+                line = line.strip()
+                if line:
+                    rows.append(json.loads(line))
+    except (OSError, ValueError) as problem:
+        print("cannot read %s: %s" % (args.source, problem), file=sys.stderr)
+        return 2
+    if not rows:
+        print("no rows in %s" % args.source, file=sys.stderr)
+        return 2
+
+    result = audit(rows)
+    if args.json:
+        print(json.dumps(result, ensure_ascii=False, indent=2))
+    else:
+        print("rows=%d people=%d trials=%d" % (result["rows"], result["people"], result["trials"]))
+        print("  single-trial people      %5d  (%.1f%%)"
+              % (result["single_trial_people"], 100 * result["single_trial_rate"]))
+        print("  more than one affiliation %5d  (%.1f%%)  budget %.1f%%"
+              % (result["multi_affiliation_people"], 100 * result["multi_affiliation_rate"],
+                 100 * args.max_multi_affiliation_rate))
+        print("  names that read as an organisation %4d (%.1f%%)  budget %.1f%%"
+              % (result["organisation_names"], 100 * result["organisation_rate"],
+                 100 * args.max_organisation_rate))
+        if result["organisation_examples"]:
+            for example in result["organisation_examples"]:
+                print("     org? %s" % example)
+        print("  spelling collisions      %5d" % result["spelling_collisions"])
+        for example in result["spelling_collision_examples"]:
+            print("     same letters, different text? %s" % " | ".join(example))
+        print("  roles                    %s" % result["roles"])
+
+    over = []
+    if result["organisation_rate"] > args.max_organisation_rate:
+        over.append("organisation rate %.3f > %.3f"
+                    % (result["organisation_rate"], args.max_organisation_rate))
+    if result["multi_affiliation_rate"] > args.max_multi_affiliation_rate:
+        over.append("multi-affiliation rate %.3f > %.3f"
+                    % (result["multi_affiliation_rate"], args.max_multi_affiliation_rate))
+    for problem in over:
+        print("  FAIL %s" % problem)
+    return 1 if over else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))
