@@ -278,14 +278,44 @@ def _patents(store, group: Group) -> dict[str, Any]:
     return {"held": len(held), "queries": rows, "latest": latest}
 
 
+def _union_totals(store, group: Group, entities: list[dict[str, Any]]) -> dict[str, int]:
+    """Group totals counted over the **union**, not by adding up the per-item distinct counts.
+
+    Round 74, measured: the group page printed 2,170 trials for 强生 and 90 clearances, while the union of the same rows holds **2,099** and **85**.
+    Summing `COUNT(DISTINCT x)` per query key (or per entity) double-counts anything that two of them share - a study matched by two search names, a
+    submission filed under two labelers. The per-item numbers in the tables are right; their total was not.
+    """
+    studies = clearances = 0
+    keys = group.query_keys
+    if keys:
+        marks = ",".join("?" for _ in keys)
+        try:
+            studies = int(store.conn.execute(
+                f"SELECT COUNT(DISTINCT nct_id) FROM trial WHERE query_key IN ({marks})", keys).fetchone()[0] or 0)
+        except Exception:  # noqa: BLE001 - a stated zero beats a crash
+            studies = 0
+    duns = [duns_id for item in entities for duns_id in item.get("duns") or []]
+    if duns:
+        marks = ",".join("?" for _ in duns)
+        try:
+            clearances = int(store.conn.execute(
+                f"SELECT COUNT(DISTINCT submission_number) FROM udi_premarket WHERE labeler_duns IN ({marks})",
+                duns).fetchone()[0] or 0)
+        except Exception:  # noqa: BLE001
+            clearances = 0
+    return {"studies": studies, "clearances": clearances}
+
+
 def summary(store, group: Group) -> dict[str, Any]:
     """The numbers the group page prints, each with the base it is counted on."""
     entities = _entities(store, group)
     queries = _queries(store, group)
     failures = _failures(store, entities)
-    clearances = sum(item["clearances"] for item in entities)
+    union = _union_totals(store, group, entities)
+    # Per-item numbers feed the tables; the totals come from the union (see `_union_totals`).
+    clearances = union["clearances"]
     devices = sum(item["devices"] for item in entities)
-    studies = sum(item["studies"] for item in queries)
+    studies = union["studies"]
     reported = sum(item["reported"] for item in queries)
     return {
         "group": group,
