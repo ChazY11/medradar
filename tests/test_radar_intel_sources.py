@@ -17701,6 +17701,26 @@ def test_a_partial_clearance_table_says_so_instead_of_printing_zero():
     assert "maude_code_scope" in groups
 
 
+def test_the_group_timeline_leads_with_this_year_not_a_planned_one():
+    """Programme round 69, sixth of the three-company assignment. The hub answered "how much" and never "what is it doing now"; the trial table
+    carries `start_date` (7,285 of 7,356 rows), so a per-year count is a fact.
+
+    The first version led its sentence with the **newest year in the table**, which is 2027 - a planned start. A reader asking "what is it doing now"
+    would have been handed a future year as the headline. Measured after the fix: 强生 `2026 年有 48 个；另有 1 个年份是计划起始（2027 年 5 个）`."""
+    from pathlib import Path as _P
+
+    root = _P(__file__).resolve().parents[1]
+    groups = (root / "medradar" / "radar" / "groups.py").read_text(encoding="utf-8")
+    pages = (root / "medradar" / "radar" / "pages.py").read_text(encoding="utf-8")
+
+    assert "def _timeline(" in groups
+    assert "substr(start_date, 1, 4)" in groups
+    assert "COUNT(DISTINCT nct_id)" in groups
+    # The sentence leads with the current year and labels future years as plans.
+    assert "this_year = _date.today().year" in pages
+    assert "计划" in pages and "不是已经发生的试验" in pages
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 

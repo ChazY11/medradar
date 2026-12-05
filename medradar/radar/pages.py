@@ -3765,6 +3765,38 @@ def _night_status_line(night: Mapping[str, Any]) -> str:
             '要等下一夜跑完才会更新。</p>')
 
 
+def _group_timeline_block(data: Mapping[str, Any]) -> str:
+    """Studies started per year for the group - the "what is it doing now" the hub was missing.
+
+    Round 69. Every year is a count of **distinct NCT ids** whose `start_date` falls in it; future years are planned starts and the caption says so.
+    A bar chart would be prettier and would also let a reader miss that the last two years are plans, so the years are printed as a row of numbers.
+    """
+    timeline = list(data.get("timeline") or [])
+    if not timeline:
+        return ('<section class="card"><h2>近几年起始的试验</h2>'
+                '<p class="muted">说不了：试验表里没有可用的起始日期。</p></section>')
+    cells = "".join(
+        f'<div class="stat"><b>{n(item["trials"])}</b><span>{esc(str(item["year"]))} 年</span></div>'
+        for item in timeline)
+    # Round 69: the first version led with the newest year in the table, which is 2027 - a **planned** start. A reader asks "what is it doing now",
+    # so the sentence leads with the current year (or the newest year that is not in the future) and the strip still shows the planned ones.
+    from datetime import date as _date
+
+    this_year = _date.today().year
+    actual = [item for item in timeline if int(str(item["year"])) <= this_year]
+    lead = actual[0] if actual else timeline[-1]
+    planned = [item for item in timeline if int(str(item["year"])) > this_year]
+    planned_note = (f'；另有 {len(planned)} 个年份是<b>计划</b>起始（'
+                    + "、".join(f'{esc(str(i["year"]))} 年 {n(i["trials"])} 个' for i in planned) + '）'
+                    if planned else "")
+    return ('<section class="card"><h2>近几年起始的试验</h2>'
+            f'<p>按试验的<b>起始日期</b>分年（同一年内按 NCT 去重）：<b>{esc(str(lead["year"]))}</b> 年有 '
+            f'<b>{n(lead["trials"])}</b> 个{planned_note}。</p>'
+            f'<div class="stats">{cells}</div>'
+            '<p class="small muted">起始日期晚于今天的年份是<b>计划起始</b>，不是已经发生的试验；'
+            '起始日期缺失的试验不计入这张表（试验表里 7,285/7,356 行有日期）。</p>'
+            '</section>')
+
 def _group_clearance_block(data: Mapping[str, Any]) -> str:
     """Clearances and failures for a group, with the coverage of the table that holds the clearances.
 
@@ -3827,6 +3859,7 @@ def group_page(*, data: Mapping[str, Any]) -> str:
               f'<h1>{esc(label)}</h1>'
               f'<p class="lede">{verdict}</p>'
               + (f'<p class="small muted">{esc(note)}</p>' if note else "")
+              + _group_timeline_block(data)
               + _group_clearance_block(data)
               + '<section class="card"><h2>法人（按器械数）</h2>'
               '<p class="small muted">FDA 按法人登记：每家各自报批、各自持有 DUNS。这里是<b>名称族</b>聚合，'

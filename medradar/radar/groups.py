@@ -163,6 +163,26 @@ def _queries(store, group: Group) -> list[dict[str, Any]]:
     return out
 
 
+def _timeline(store, group: Group, *, years: int = 6) -> list[dict[str, Any]]:
+    """Studies started per year, for the last few years, keyed the same way as the trial counts.
+
+    Round 69. The hub answers "how much does this group have"; the question a reader actually asks is "what is it doing now". The trial table carries
+    `start_date` (7,285 of 7,356 rows have one, range 1931-06..2028-07), so a per-year count is a fact, not a summary.
+
+    Future years are **planned** starts, and the page says so - a 2027 bar is not a study that happened.
+    """
+    marks = ",".join("?" for _ in group.query_keys)
+    try:
+        rows = store.conn.execute(
+            f"SELECT substr(start_date, 1, 4) AS year, COUNT(DISTINCT nct_id) AS n FROM trial"
+            f" WHERE query_key IN ({marks}) AND start_date IS NOT NULL AND start_date <> ''"
+            f" GROUP BY 1 ORDER BY 1 DESC", group.query_keys).fetchall()
+    except Exception:  # noqa: BLE001 - an older store without start_date still renders the rest
+        return []
+    clean = [(str(year), int(count or 0)) for year, count in rows if str(year or "").isdigit()]
+    return [{"year": year, "trials": count} for year, count in clean[:years]]
+
+
 def summary(store, group: Group) -> dict[str, Any]:
     """The numbers the group page prints, each with the base it is counted on."""
     entities = _entities(store, group)
@@ -184,5 +204,6 @@ def summary(store, group: Group) -> dict[str, Any]:
         "clearances": clearances,
         "clearance_coverage": clearance_coverage(store),
         "failures": failures,
+        "timeline": _timeline(store, group),
         "available": bool(entities or queries),
     }
