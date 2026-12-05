@@ -38,6 +38,33 @@ SHAPES = (
 )
 
 #: Pages worth auditing by default: the ones that render rows of records.
+#: Pages that must carry an outbound link, checked at page level rather than by shape.
+#:
+#: Round 313. `_first_party_url` handles **six** shapes; `SHAPES` above matches **four** - `product_code` and
+#: `udi_di` are unguarded. Adding `product_code` as a bare three-uppercase pattern was measured and rejected:
+#:
+#:     /code?code=NGY            bare=7    NGY×4 · CFR · FDA · UDI
+#:     /trials?q=medtronic       bare=5    RAS×2 · URO · FDA · UDI
+#:     /device?query=K213506     bare=109  ISO×24 · IRU×17 · DQG×16 · ELI×6 · DZE×5 · FDA×4 · CFA …
+#:
+#: A hundred-and-nine findings on one page, of which `ISO` alone is twenty-four, is not a guard - it is noise that
+#: would train a reader to ignore the tool. So the case that matters is asserted at the page level instead, where
+#: it has no false positives: a product-code page must reach the FDA's own classification record.
+PAGE_ASSERTIONS: tuple[tuple[str, str, str], ...] = (
+    ("/code", "fda.gov", "a product-code page must link to the FDA classification record"),
+)
+
+
+def _page_findings(page: str) -> list[dict[str, str]]:
+    """Page-level assertions - a fact about the page, not about an identifier shape."""
+    out: list[dict[str, str]] = []
+    for fragment, host, reason in PAGE_ASSERTIONS:
+        if not _matches(page, fragment) and not _matches(page, fragment + "*"):
+            continue
+        out.append({"page": page, "needs": host, "reason": reason})
+    return out
+
+
 DEFAULT_URLS = (
     "/",
     "/trials?q=medtronic",
@@ -195,8 +222,18 @@ def main(argv: list[str] | None = None) -> int:
         excused = _excused(page, counts)
         bare = sum(v["bare"] for k, v in counts.items() if k not in excused)
         bare_total += bare
+        # Round 313. Page-level assertions run here, where the rendered page is in hand. A missing outbound link
+        # is a finding even though no identifier shape accounts for it - a product-code page prints `GCJ` four
+        # times and it is the page's own subject, not a stray token.
+        missing = []
+        for finding in _page_findings(page):
+            if finding["needs"] not in html:
+                missing.append(finding)
+                bare_total += 1
+                failures.append("%s: must link to %s (%s)" % (page, finding["needs"], finding["reason"]))
         rows.append({"page": page, "state": "ok", "counts": counts,
                      "excused": sorted(excused), "unlinked": bare,
+                     "page_assertions_missing": missing,
                      "bytes": len(html)})
 
     if args.json:
