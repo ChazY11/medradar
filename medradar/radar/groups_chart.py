@@ -106,7 +106,11 @@ _SCRIPT = """
   var host = document.getElementById('groups-chart');
   if (!host || !data || !data.series || !data.series.length) { return; }
   var NS = 'http://www.w3.org/2000/svg';
-  var rowH = 26, gap = 8, labelW = 92, chartW = 460, axisH = 18;
+  // Round 306. `chartW` used to equal the whole drawing width, so the value label - placed at
+  // `labelW + w + 4` - ran past the viewBox and got clipped. Measured in a real browser: every full-length bar
+  // read 「98,」 「2,」 「1」 instead of its number. The bar and the label share the width now: `VALUE_W` is
+  // reserved for the widest number the dataset can produce (seven digits plus commas at font-size 11).
+  var rowH = 26, gap = 8, labelW = 92, chartW = 356, VALUE_W = 100, axisH = 18;
 
   data.metrics.forEach(function (metric) {
     var max = data.maxima[metric.key] || 0;
@@ -118,7 +122,7 @@ _SCRIPT = """
 
     var svg = document.createElementNS(NS, 'svg');
     var h = data.series.length * rowH + axisH;
-    svg.setAttribute('viewBox', '0 0 ' + (labelW + chartW + 8) + ' ' + h);
+    svg.setAttribute('viewBox', '0 0 ' + (labelW + chartW + VALUE_W) + ' ' + h);
     svg.setAttribute('width', '100%');
     svg.setAttribute('role', 'img');
     svg.setAttribute('aria-label', metric.title + '：十家相对大小（对数刻度）');

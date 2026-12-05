@@ -11855,13 +11855,20 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
         try:
             for group in _chart_groups.GROUPS:
                 data = _chart_groups.summary(store, group)
+                # Round 306, found by opening the page in a browser and reading the payload: five groups came
+                # through as `studies: 0, type: number`, so the chart drew them a zero-length bar labelled 0 -
+                # the same falsehood round 296 removed from the group page, leaking back in through the new
+                # page. 碧迪 / 雅培 / 西门子医疗 / 百特 / GE 医疗 have **twelve query keys between them and not
+                # one has ever been harvested**, so `None` (「— 未采集」) is the true value and 0 is not.
+                queries = data.get("queries") or []
+                harvested = any(item.get("searched") is not False for item in queries)
                 rows.append({
                     "key": group.key, "label": group.label,
                     "devices": data.get("devices"),
                     "clearances": data.get("clearances"),
                     "pma": (data.get("pma") or {}).get("numbers"),
                     "failures": (data.get("failures") or {}).get("total"),
-                    "studies": data.get("studies"),
+                    "studies": data.get("studies") if harvested else None,
                 })
         finally:
             store.close()

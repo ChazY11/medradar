@@ -103,3 +103,24 @@ def test_failures_per_device_spans_thirty_two_fold():
 def test_a_zero_still_draws_a_visible_stub():
     """`log(0 + 1) == 0`, so a zero would vanish without the floor - and zero here means something real."""
     assert "Math.max(1, (Math.log(value + 1)" in groups_chart._SCRIPT
+
+
+def test_the_value_label_has_room_inside_the_view_box():
+    """Every full-length bar used to read 「98,」 「2,」 「1」 - found by opening the page, not by counting rects.
+
+    The label sits at `labelW + w + 4`, and `w` reached the full `chartW`, so a full-length bar pushed its own
+    number past the viewBox. The browser said `svgs: 5, rects: 45` and was right about both; only the picture
+    showed the numbers were cut off.
+    """
+    script = groups_chart._SCRIPT
+    assert "VALUE_W" in script, "the reserved label width is gone again"
+    assert "(labelW + chartW + VALUE_W)" in script, "the viewBox no longer includes the label width"
+
+
+def test_the_reserved_width_fits_the_widest_number():
+    """Seven digits plus commas at font-size 11 is about 45 px; the reservation is 100."""
+    script = groups_chart._SCRIPT
+    import re as _re
+    match = _re.search(r"VALUE_W = (\d+)", script)
+    assert match, "VALUE_W has no literal value"
+    assert int(match.group(1)) >= 60, match.group(1)
