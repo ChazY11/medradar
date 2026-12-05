@@ -126,7 +126,12 @@ fi
 # Round 49: the operational scripts in `deploy/ops/` live outside the release too, and a stale copy of one of them is exactly the drift this
 # script exists to prevent. Installing them here means a new watch script cannot be forgotten on the next deploy.
 if [ -d "$RELEASE/deploy/ops" ]; then
-    for script in "$RELEASE"/deploy/ops/*.sh; do
+    # Round 81: this loop globbed `*.sh` only, so `radar_health.py` - the health probe the timer runs
+    # from `/srv/medradar/ops/` - was copied once by hand and never again. Measured 2026-12-05: the
+    # live copy and the Nov 30 release copy had the same md5, which looked like "in sync" and was
+    # actually "never updated". `tools/deploy_drift.py` lists that path, so drift would have caught it
+    # eventually; a deploy that silently skips a file the drift checker knows about is the worse deal.
+    for script in "$RELEASE"/deploy/ops/*.sh "$RELEASE"/deploy/ops/*.py; do
         [ -f "$script" ] || continue
         target="/srv/medradar/ops/$(basename "$script")"
         if ! cmp -s "$script" "$target" 2>/dev/null; then
