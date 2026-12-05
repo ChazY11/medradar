@@ -152,6 +152,12 @@ CHECKS: tuple[tuple[str, list[str], str, bool], ...] = (
     # Round 64: a bounded backfill added 4,081 trials and `/sources` kept showing 2,656, because the page reads **materialised** counts from
     # `store_stats` and only the nightly refreshes them. Nothing noticed; the site simply told yesterday's truth. This compares the snapshot with a
     # live count, tolerating a small drift only while the snapshot is fresh (the nightly writes while it reads).
+    # Round 73 (self-audit): the same defect - a page number computed on a different basis than the store number - appeared **four times** in nine
+    # rounds (rows vs studies, 1 vs 1,678, 115 vs 219 patents, 23 vs 21 legal names), each found by a person reading a page. Four different causes,
+    # one shape: fixing them one by one leaves the fifth to luck. This compares the rendered text against SQL for the quantities that already went
+    # wrong, and it does not share the page's code, because shared code shares mistakes.
+    ("basis check", [str(ROOT / "tools" / "basis_check.py")],
+     "页面上写的数与库里的数用了不同的口径——同一件事在页上和在库里不是一个数", True),
     ("stats parity", [str(ROOT / "tools" / "stats_parity.py")],
      "页面读到的数量与库里的实际数量不一致——页面在报告旧快照", True),
     ("source parity", [str(ROOT / "tools" / "source_parity.py")],
@@ -267,6 +273,7 @@ GUARDS: dict[str, str] = {
     "source freshness": "「这些数字还在更新」——某个源今天新坏掉时，页面上的数就停在旧值，而页面仍然 200",
     "source parity": "「页面把每个源都写出来了」——探针知道的源若在页面上消失，读者看到的就是一片没有缺口的覆盖",
     "stats parity": "「页面上这个数」就是库里的那个数——页面读的是物化快照，快照旧了，读者看到的就是昨天的真相",
+    "basis check": "「页面说 21 个法人，就是 21 个法人」——同一个量在页面上和在库里必须同一个口径，不能一个数行、一个数记录",
 
     "host audit": "「只在本机监听」这句话——每个公网监听端口都有解释",
     "link audit": "页面上的每个链接都能被路由接住，且参数名与路由一致",

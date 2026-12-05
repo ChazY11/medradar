@@ -111,13 +111,25 @@ def _entities(store, group: Group) -> list[dict[str, Any]]:
         group.entity_patterns).fetchall()
     # Round 72, measured: `udi_company` holds one row per **DUNS**, and a legal name can have more than one ("强生" showed 23 where the register has 21
     # names) - so listing rows as "法人" over-counted. Aggregate by name, keep every DUNS (premarket is keyed by DUNS), and report names.
+    # Round 73 (self-audit): merging by exact name still counted one company twice - the register holds both `Boston Scientific Corporation` and
+    # `BOSTON SCIENTIFIC CORPORATION`, so the page said **4** legal names where there are **3**. FDA case is an artefact of whoever typed the
+    # submission, not a second company. Merge on the upper-cased name and keep the most frequent spelling for display.
     merged: dict[str, dict[str, Any]] = {}
+    spellings: dict[str, dict[str, int]] = {}
     for duns, name, devices in rows:
-        key = str(name)
-        entry = merged.setdefault(key, {"name": key, "devices": 0, "duns": []})
+        key = str(name).upper().strip()
+        if not key:
+            continue
+        entry = merged.setdefault(key, {"name": str(name), "devices": 0, "duns": []})
         entry["devices"] += int(devices or 0)
+        seen = spellings.setdefault(key, {})
+        seen[str(name)] = seen.get(str(name), 0) + 1
         if duns:
             entry["duns"].append(str(duns))
+    for key, entry in merged.items():
+        # Display the spelling that appears most often (ties: the longer, which is usually the full legal form).
+        entry["name"] = sorted(spellings.get(key, {entry["name"]: 1}).items(),
+                               key=lambda item: (-item[1], -len(item[0])))[0][0]
     out = sorted(merged.values(), key=lambda item: -item["devices"])
 
     # Clearances and failures per entity, from the two tables that hold them by key rather than by a device JOIN.

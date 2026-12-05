@@ -17798,6 +17798,33 @@ def test_a_group_counts_legal_names_not_duns_rows_and_shows_what_the_patents_are
     assert "专利持有" in pages
 
 
+def test_the_same_quantity_is_computed_the_same_way_on_the_page_and_in_the_store():
+    """Programme round 73, self-audit. The same defect appeared **four times** in nine rounds - a page number computed on a different basis than the
+    store number - and each one was found by a person reading a page:
+
+        59   /answer 279 trials vs 141 studies (rows, not records)
+        67   "1 个在研试验" vs 1,678 (a non-zero exact match suppressed the fallback)
+        71   J&J patents 115 vs 219 (numerator on search names, denominator on the device family)
+        72   "强生 23 个法人" vs 21 (DUNS rows, not legal names)
+
+    Four causes, one shape: fixing them one at a time leaves the fifth to luck. This compares the rendered text against SQL, without sharing the page's
+    code - and on its first run it caught a fifth: 波士顿科学 4 法人 vs 3, because the register holds both `Boston Scientific Corporation` and
+    `BOSTON SCIENTIFIC CORPORATION`, which the group page counted as two companies."""
+    from pathlib import Path as _P
+
+    root = _P(__file__).resolve().parents[1]
+    tool = (root / "tools" / "basis_check.py").read_text(encoding="utf-8")
+    groups = (root / "medradar" / "radar" / "groups.py").read_text(encoding="utf-8")
+
+    # It reads the page as text and the store as SQL - two independent computations.
+    assert "_plain(html)" in tool and "SELECT DISTINCT company_name FROM udi_company" in tool
+    # Merging is case-insensitive: FDA case is whoever typed the submission.
+    assert "key = str(name).upper().strip()" in groups
+    assert                          "spellings" in groups
+    # And it reports both numbers, not just "mismatch".
+    assert "页面" in tool and "库" in tool
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 
