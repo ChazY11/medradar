@@ -71,6 +71,45 @@ def payload(rows: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
             "metrics": [{"key": key, "title": title, "unit": unit} for key, title, unit in METRICS]}
 
 
+def overlap(codes: Mapping[str, Sequence[str]]) -> dict[str, Any]:
+    """The pairwise shared-product-code matrix, plus the codes three or more groups stand on.
+
+    Round 308. `codes` maps a group label to the product codes its registered devices carry - read off
+    `udi_device.product_codes` (a JSON array) joined to the DUNS set `groups.py` produces. Measured on the
+    production store 2026-12-05: ten groups, 2.6 s, and the widest pair shares **176 codes** (捷迈邦美 × 史赛克).
+
+    **What this measures is breadth, not competition, and the caller must say so.** A product code is an FDA
+    regulatory category, not a market segment - `LLZ` is "System, Image Processing, Radiological", which holds
+    everything from an AI reading aid to a surgical navigation console. Measured: the firms with the most
+    devices under LLZ are MAZOR ROBOTICS (532) and BIOMET MICROFIXATION (297); the ten groups appear with a
+    handful each. So a shared-code count says both sides reach into the same category, and nothing about who
+    is winning in it.
+
+    `codes_per_pair` is the count; `by_code` carries the groups present on each multi-party code so the page can
+    show who, not just how many.
+    """
+    labels = [label for label in codes if codes[label]]
+    sets = {label: {str(code) for code in codes[label] if code} for label in labels}
+    matrix: dict[str, dict[str, int]] = {label: {} for label in labels}
+    for left in labels:
+        for right in labels:
+            matrix[left][right] = len(sets[left] & sets[right])
+    holders: dict[str, list[str]] = {}
+    for label in labels:
+        for code in sets[label]:
+            holders.setdefault(code, []).append(label)
+    shared = sorted(((len(who), code) for code, who in holders.items() if len(who) >= 3),
+                    key=lambda item: (-item[0], item[1]))
+    return {
+        "labels": labels,
+        "matrix": matrix,
+        "codes_total": {label: len(sets[label]) for label in labels},
+        "multi_party": [{"code": code, "groups": sorted(holders[code]), "count": count}
+                        for count, code in shared],
+        "multi_party_total": len(shared),
+    }
+
+
 def _fmt(value: Any) -> str:
     return "—" if value is None else f"{int(value):,}"
 
