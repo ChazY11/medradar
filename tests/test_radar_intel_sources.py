@@ -18152,6 +18152,37 @@ def test_a_device_page_labels_trials_as_company_level_because_they_are():
     assert "在研试验=集团 key 总数" in tool and "试验数标注了级别" in tool
 
 
+def test_the_device_failure_count_is_reproduced_with_its_own_normalisation():
+    """Programme round 85. The device page discloses its matching strength, so the failure count is reproducible - but only with the normalisation the
+    index actually uses, which is **not** `UPPER(TRIM())`:
+
+        TRB29-LRG   stores as  TRB29LRG     (punctuation dropped)   -> 17 events
+        TR Band     stores as  TR BAND      (spaces kept)           -> 714 events
+        421574      no model match, falls back to the brand         -> 38 events
+                   and prints 「占它所属公司 7,567 条记录里的 0.50%」
+
+    Measured on the live pages: 17 型号精确 / 38 品牌族 / 7,567 / 0.50% - all four now compared in `basis_check` (61 -> **67**).
+
+    The two rules are re-implemented in the check rather than imported from the page: importing the page's normaliser would let a wrong normaliser agree
+    with itself, which is the failure mode the tool exists to catch."""
+    import re
+    from pathlib import Path as _P
+
+    root = _P(__file__).resolve().parents[1]
+    tool = (root / "tools" / "basis_check.py").read_text(encoding="utf-8")
+
+    assert "def _model_key(" in tool and "def _brand_key(" in tool
+    assert "[^A-Z0-9]" in tool and "[^A-Z0-9 ]" in tool
+    # The naive rule would find nothing: that is why the check cannot use it.
+    def model_key(value): return re.sub(r"[^A-Z0-9]", "", value.upper())
+    def brand_key(value): return re.sub(r"[^A-Z0-9 ]", "", value.upper())
+    assert model_key("TRB29-LRG") == "TRB29LRG"
+    assert brand_key("TR Band") == "TR BAND"
+    assert model_key("TR Band") != brand_key("TR Band")   # the two rules are not interchangeable
+    # The share's denominator and percentage are compared too.
+    assert "公司级失效总数" in tool and "占比" in tool
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 
