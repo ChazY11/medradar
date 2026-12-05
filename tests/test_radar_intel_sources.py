@@ -18213,6 +18213,11 @@ def test_every_reader_facing_page_has_a_trail_back_or_is_on_the_known_gap_list()
     # Round 88: /lineage carried a strong verdict but no trail, and its four numbers are checkable against the file's own `stats` block.
     assert '_crumbs([("首页", "/"), ("器械血缘", "")])' in pages
     assert "k510_lineage.json" in tool and "可解析边" in tool
+    # Round 89: /areas and the field page under it - the busiest entry from the home hero - had no trail; both now do, and /areas' four numbers are
+    # compared with `specialty_stats` + `paper_field`.
+    assert '_crumbs([("首页", "/"), ("技术领域", "")])' in pages
+    assert '_crumbs([("首页", "/"), ("技术领域", "/areas"), (specialty, "")])' in pages
+    assert "/areas" in tool and "有论文的领域" in tool
     # Round 87 also unified the **style**: /company carried an older hand-written
     # `<p class="small muted"><a href="/">查询</a> › …</p>` while the other pages used `_crumbs`, so a page-by-page check could pass while the site had
     # two breadcrumb components. Both the group page and the entity page now call `_crumbs`.

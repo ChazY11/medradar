@@ -8469,7 +8469,9 @@ def areas_page(*, data: Mapping[str, Any]) -> str:
 「上升最快的词」也由同一趟夜间任务算（二十个领域约 3.3 秒），算于 {esc(_trend_stamp(trends, data.get("trend_status")))}；
 词频不是技术判断，点进领域看两栏明细。</p>
 """
-    return layout(title="技术领域分布 · MedRadar", body=body, active="areas")
+    # Round 89: 「›」 appeared 0 times on /areas - the page most of the home hero traffic lands on had no trail back.
+    return layout(title="技术领域分布 · MedRadar",
+                  body=_crumbs([("首页", "/"), ("技术领域", "")]) + body, active="areas")
 
 
 def _recent_publications_block(payload: Mapping[str, Any]) -> str:
@@ -8616,7 +8618,8 @@ def area_page(*, specialty: str, summary: Mapping[str, Any] | None,
         if str(data.get("lookup_gap") or "") == "specialty_stats_unreadable":
             return layout(
                 title="技术领域 · MedRadar",
-                body=(f'<h1>{esc(specialty)}</h1>'
+                body=(_crumbs([("首页", "/"), ("技术领域", "/areas"), (specialty, "")])
+                  + f'<h1>{esc(specialty)}</h1>'
                       + gap_note("specialty_stats_unreadable")
                       + '<p class="small muted"><a href="/areas">← 全部技术领域</a> · '
                         '<a href="/sources">物化表状态</a></p>'),
@@ -8639,7 +8642,8 @@ def area_page(*, specialty: str, summary: Mapping[str, Any] | None,
                     '或从 <a href="/areas">技术领域总表</a> 里点进去。</div>')
         return layout(
             title=f"{specialty} · MedRadar",
-            body=(f'<h1>{esc(specialty)}</h1>' + hint
+            body=(_crumbs([("首页", "/"), ("技术领域", "/areas"), (specialty, "")])
+                  + f'<h1>{esc(specialty)}</h1>' + hint
                   + '<p class="small muted"><a href="/areas">← 全部技术领域</a></p>'),
             active="areas")
 
@@ -8837,7 +8841,9 @@ def area_page(*, specialty: str, summary: Mapping[str, Any] | None,
 {table}
 <p class="small muted">数据更新于 {esc(str(summary.get("updated_at") or "未知")[:16])}。</p>
 """
-    return layout(title=f"{specialty} · MedRadar", body=body, active="areas")
+    # Round 89: the field page a reader reaches from /areas had no trail; it now names its parent list as well as the home page.
+    return layout(title=f"{specialty} · MedRadar",
+                  body=_crumbs([("首页", "/"), ("技术领域", "/areas"), (specialty, "")]) + body, active="areas")
 
 
 #: Trailing corporate suffixes people type and registries do not always spell. Normalisation only - ownership is never inferred.
