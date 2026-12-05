@@ -18231,6 +18231,8 @@ def test_every_reader_facing_page_has_a_trail_back_or_is_on_the_known_gap_list()
     # Round 92: /radar, the last page of the list - a trail plus its ledger numbers.
     assert '_crumbs([("首页", "/"), ("数据覆盖", "/sources"), ("实时雷达", "")])' in pages
     assert "radar.db" in tool and "后来变过的观测" in tool
+    # Round 92 closed the list: /compare was the last page with 「›」 at 0 of 12.
+    assert '_crumbs([("首页", "/"), ("公司对比", "")])' in pages
     # Round 87 also unified the **style**: /company carried an older hand-written
     # `<p class="small muted"><a href="/">查询</a> › …</p>` while the other pages used `_crumbs`, so a page-by-page check could pass while the site had
     # two breadcrumb components. Both the group page and the entity page now call `_crumbs`.
