@@ -171,3 +171,50 @@ def test_the_sentence_only_uses_numbers_from_its_facts():
 def test_a_reading_with_no_routes_says_zero_rather_than_nothing():
     html = _outside_verdict(_state(routes={}), 3.0)
     assert "0 条路由" in html
+
+# ------------------------------------------------- the monitor's view, and the gate
+
+def test_the_state_names_are_distinct():
+    """`stale` and `failing` and `unmeasured` are three things a monitor must not confuse."""
+    from medradar.radar.pages import _outside_sentence
+
+    _, _, name, _ = _outside_sentence({}, None)
+    assert name == "unmeasured"
+
+    _, _, name, _ = _outside_sentence({"routes": {"/": {"status": 200}}}, 1585.0)
+    assert name == "stale"
+
+    _, _, name, _ = _outside_sentence(
+        {"routes": {"/": {"status": 200}, "/ops": {"status": 503}}, "streak": 1}, 3.0)
+    assert name == "failing"
+
+    _, _, name, _ = _outside_sentence(
+        {"routes": {"/": {"status": 200}}, "streak": 0}, 3.0)
+    assert name == "answering"
+
+
+def test_the_gate_lets_a_monitor_read_it():
+    """Round 38 taught this the hard way with `/person`: a registered route is not a reachable one.
+
+    `PUBLIC_EXACT` and `PUBLIC_PREFIXES` decide what the alpha answers at all; a path outside them is
+    a 404 for everyone, which looks exactly like a broken endpoint.
+    """
+    from medradar.radar.alpha_gate import PUBLIC_EXACT, PUBLIC_PREFIXES
+
+    path = "/api/outside-beacon"
+    assert path in PUBLIC_EXACT or any(path.startswith(p) for p in PUBLIC_PREFIXES)
+
+
+def test_the_post_still_requires_its_token():
+    """Opening the read must not open the write."""
+    import inspect
+
+    from medradar.radar import api
+
+    source = inspect.getsource(api.build_router)
+    assert "beacon_not_configured" in source
+    assert "bad_beacon_token" in source
+    # and the GET carries no such check, which is the point
+    getter = source[source.index('@router.get("/outside-beacon")'):]
+    getter = getter[:getter.index('@router.post')]
+    assert "bad_beacon_token" not in getter

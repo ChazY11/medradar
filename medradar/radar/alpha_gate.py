@@ -67,7 +67,14 @@ PUBLIC_PAGES = frozenset({"/", "/device", "/device/", "/map", "/map/",
                           "/radar", "/radar/", "/radar/technology-map",
                           "/radar/technology-map/"})
 #: Exact non-page paths that the app itself needs.
-PUBLIC_EXACT = frozenset({"/favicon.svg", "/api/meta"})
+PUBLIC_EXACT = frozenset({
+    "/favicon.svg",
+    "/api/meta",
+    # Round 58: the outside observer's reading, so a monitor can poll it without parsing the
+    # page. Unauthenticated on purpose - it exposes this site's own availability, which is
+    # already public. The POST beside it keeps its token; only the read is open.
+    "/api/outside-beacon",
+})
 #: Liveness probe: no data, no database access. Unauthenticated so a proxy or an operator's
 #: monitoring check does not have to hold the alpha credentials.
 OPEN_PATHS = frozenset({"/healthz"})

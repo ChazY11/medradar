@@ -21,6 +21,7 @@ import json
 import os
 import threading
 import time
+from datetime import datetime
 from contextlib import contextmanager
 from pathlib import Path
 from typing import Any, Iterator, Mapping
@@ -649,6 +650,52 @@ def build_router(service: RadarService | None = None) -> APIRouter:
                     for item in items:
                         item["count"] = None
         return {"schema": SCHEMA, "count": len(items), "items": items}
+
+    @router.get("/outside-beacon")
+    def outside_beacon_state() -> dict[str, Any]:
+        """The last reading and what it means, as data.
+
+        The page states the same verdict; this exists so a monitor does not have to parse Chinese out
+        of HTML. `state` is the field to branch on - ``answering`` / ``failing`` / ``stale`` /
+        ``unmeasured`` - and the last two are deliberately not the same thing:
+
+        * ``stale`` means the observer stopped. It says nothing about the site, in either direction;
+        * ``unmeasured`` means there is no reading at all.
+
+        A monitor that treats `stale` as `answering` will be quiet through a real outage; one that
+        treats it as `failing` will page someone about a dead probe. The names are separate so that
+        choice is explicit.
+
+        Unauthenticated on purpose: it exposes the site's own availability, which is already public.
+        """
+        base = os.environ.get("MEDRADAR_RADAR_DIR", "").strip()
+        record: dict[str, Any] = {}
+        age_minutes = None
+        if base:
+            try:
+                record = json.loads((Path(base) / "outside_probe.json").read_text(encoding="utf-8"))
+            except (OSError, ValueError):
+                record = {}
+        if record.get("received_at"):
+            try:
+                moment = datetime.strptime(str(record["received_at"]), "%Y-%m-%dT%H:%M:%SZ")
+                age_minutes = (datetime.utcnow() - moment).total_seconds() / 60.0
+            except ValueError:
+                age_minutes = None
+        from .pages import _outside_sentence
+
+        sentence, passed, state_name, facts = _outside_sentence(record, age_minutes)
+        return {
+            "schema": SCHEMA,
+            "state": state_name,
+            "sentence": sentence,
+            "sentence_passed": passed,
+            "facts": facts,
+            "observer": record.get("observer"),
+            "received_at": record.get("received_at"),
+            "failing": record.get("failing"),
+            "age_minutes": None if age_minutes is None else round(age_minutes, 1),
+        }
 
     @router.post("/outside-beacon")
     def outside_beacon(payload: dict[str, Any],

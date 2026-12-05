@@ -3759,21 +3759,18 @@ def _domain_block(radar_dir: Any = None) -> str:
               '检查器是 <code>tools/domain_preflight.py</code>，它量的是解析与本机监听，不是「应该快了」。</p>')
 
 
-def _outside_verdict(state: Mapping[str, Any], age_minutes: float | None) -> str:
-    """One sentence saying whether the site is answering, from the only place that can see it.
+def _outside_state(state: Mapping[str, Any],
+                   age_minutes: float | None) -> tuple[dict[str, Any], str]:
+    """The beacon body reduced to the four facts a monitor needs, plus the state name.
 
-    The block below shows the readings; this says what they mean. Three states, and they are not
-    degrees of the same thing:
+    Split out of `_outside_verdict` because two callers want the same judgement in two forms: the
+    page wants a sentence, and a monitor wants a name it can branch on without parsing Chinese. The
+    names are the whole vocabulary - `answering`, `failing`, `stale`, `unmeasured` - and the first
+    three are not degrees of one another:
 
-    * **answering** - every route returned 2xx/3xx on the last pass;
-    * **not answering** - at least one route failed, and a streak says for how long;
-    * **not measured** - the reading is older than 20 minutes, which says the observer stopped. It
-      does not say the site is down, and the sentence must not imply that it does.
-
-    Built through `voice.say`, so this is the first sentence on the site whose numbers pass the same
-    guard a generated sentence would face - `total`, `ok`, `streak` and `minutes` are the whole
-    vocabulary it is allowed to use. If a template ever grew a number that is not in that dict, the
-    sentence would fall back rather than print it.
+    * `stale` is not `failing`. The observer going quiet and the site going down look identical in
+      the numbers, so they get different names and neither is inferred from the other.
+    * `unmeasured` is not `answering`. No reading at all is the absence of a verdict.
     """
     routes = state.get("routes") or {}
     readable = [item for item in routes.values() if isinstance(item, Mapping)]
@@ -3781,11 +3778,39 @@ def _outside_verdict(state: Mapping[str, Any], age_minutes: float | None) -> str
     ok = sum(1 for item in readable
              if isinstance(item.get("status"), int) and 200 <= item["status"] < 400)
     streak = int(state.get("streak") or 0)
-    failing = str(state.get("failing") or "")
     minutes = int(round(age_minutes)) if age_minutes is not None else None
 
+    if not state:
+        name = "unmeasured"
+    elif minutes is None or (age_minutes is not None and age_minutes > 20):
+        name = "stale"
+    elif streak > 0 or ok < total:
+        name = "failing"
+    else:
+        name = "answering"
+
     facts = {"total": total, "ok": ok, "streak": streak, "minutes": minutes}
-    if minutes is None or (age_minutes is not None and age_minutes > 20):
+    return facts, name
+
+
+def _outside_sentence(state: Mapping[str, Any],
+                      age_minutes: float | None) -> tuple[str, bool, str, dict[str, Any]]:
+    """The same judgement the page prints, as plain text a monitor can read.
+
+    Returns `(sentence, passed, state_name, facts)`. The page wraps the sentence in markup; the API
+    returns it as data. Both go through `voice.say`, so neither can print a figure the beacon body
+    does not contain - which matters more here than on a template, because the body was written by a
+    remote process.
+    """
+    facts, state_name = _outside_state(state, age_minutes)
+    total = facts["total"]
+    ok = facts["ok"]
+    streak = facts["streak"]
+    minutes = facts["minutes"]
+
+    if state_name == "unmeasured":
+        return "还没有站外读数，这一栏只能说不知道。", True, state_name, facts
+    if state_name == "stale":
         template = ("站外读数停在 {minutes} 分钟前——观测点自己停了，"
                     "这不等于站点挂了，也不等于它正常。")
     elif streak > 0:
@@ -3796,14 +3821,20 @@ def _outside_verdict(state: Mapping[str, Any], age_minutes: float | None) -> str
         template = "站外看：{total} 条路由里有 {ok} 条通过，最近一条读数在 {minutes} 分钟前。"
 
     sentence, passed = voice_say(template, facts,
-                                    fallback="站外读数已收到，但这句话里的数字对不上现场。")
-    if not passed:
-        # A fallback means the template named a figure the facts do not contain. Say that, rather
-        # than a sentence nobody can check.
-        return f'<p class="small"><b>{esc(sentence)}</b></p>'
-    where = f'（{esc(failing)}）' if failing and streak else ""
-    return f'<p class="small"><b>{esc(sentence)}</b>{where}</p>'
+                                 fallback="站外读数已收到，但这句话里的数字对不上现场。")
+    return sentence, passed, state_name, facts
 
+
+def _outside_verdict(state: Mapping[str, Any], age_minutes: float | None) -> str:
+    """One sentence saying whether the site is answering, from the only place that can see it.
+
+    The block below shows the readings; this says what they mean. The judgement and the wording live
+    in `_outside_sentence`, because the API wants the same sentence as data rather than markup.
+    """
+    sentence, passed, state_name, _facts = _outside_sentence(state, age_minutes)
+    failing = str(state.get("failing") or "")
+    where = f'（{esc(failing)}）' if failing and state_name == "failing" else ""
+    return f'<p class="small"><b>{esc(sentence)}</b>{where}</p>'
 
 def _outside_block(radar_dir: Any = None) -> str:
     """What the observer outside this box last measured, and whether the reading is still current.
