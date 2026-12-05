@@ -342,7 +342,7 @@ def landing(*, stats: Mapping[str, Any], examples: Sequence[tuple[str, str]],
         _group_chips = "".join(
             f'<a class="chip" href="/company?q={quote(group.key)}">{esc(group.label)}</a>'
             for group in _landing_groups.GROUPS)
-        top_ten = ('<h2>前十大美国医械</h2>'
+        top_ten = ('<h2 id="top-ten">前十大美国医械</h2>'
                    '<div class="card"><p class="muted small">这十家各自是一页集团页：法人按器械数、'
                    '510(k) 与 PMA 批文、失效记录、专利、在研试验，每一项都带能点开的原始记录。'
                    '集团页按<b>名称族</b>聚合，不是法定集团。</p>'
@@ -4175,6 +4175,25 @@ def group_page(*, data: Mapping[str, Any]) -> str:
                          f'{" · " + status if status else ""}</span>')
         return "<br>".join(parts)
 
+    # Round 281. Two gaps in this page's exits, both measured on the rendered HTML: the breadcrumb pointed
+    # at `/` rather than at the list the reader came from, and there was **no link to the other nine** - so
+    # moving from 美敦力 to 强生 meant going back to the landing page and finding the card again. Ten pages
+    # that each link home are ten dead ends arranged in a star; ten pages that link each other are a set.
+    _siblings = ""
+    try:
+        from . import groups as _sib
+
+        _others = "".join(
+            f'<a class="chip" href="/company?q={quote(g.key)}">{esc(g.label)}</a>'
+            for g in _sib.GROUPS if g.key != getattr(group, "key", None))
+        if _others:
+            _siblings = ('<p class="small muted">同一个十家里的另外九家：'
+                         f'<span class="examples">{_others}</span></p>')
+    except Exception:  # noqa: BLE001 - a page one row of chips short must still render
+        _siblings = ""
+    breadcrumb = (f'<p class="small muted"><a href="/">查询</a> › '
+                  f'<a href="/#top-ten">前十大美国医械</a> › {esc(label)}</p>')
+
     def _completeness(item: Mapping[str, Any]) -> str:
         """「已抓满」/「还差 N」/「官方未自报」 - three states, and the third is not a failure."""
         if item.get("complete"):
@@ -4314,8 +4333,8 @@ def group_page(*, data: Mapping[str, Any]) -> str:
 
     return layout(
         title=f"{label} · MedRadar", active="company",
-        body=(f'<p class="small muted"><a href="/">查询</a> › {esc(label)}</p>'
-              f'<h1>{esc(label)}</h1>'
+        body=(breadcrumb
+              + f'<h1>{esc(label)}</h1>'
               f'<p class="lede">{verdict}</p>'
               + (f'<p class="small muted">{esc(note)}</p>' if note else "")
               + '<section class="card"><h2>法人（按器械数）</h2>'
@@ -4345,6 +4364,7 @@ def group_page(*, data: Mapping[str, Any]) -> str:
                  f'title="在原始来源打开">投资者关系页 →</a>'
                  f'<span class="small"> {esc(str(data.get("ir_host") or ""))}</span>'
                  f'</p>' if ir_url else "")
+              + _siblings
               + '<p class="small muted"><a href="/">← 回到查询</a></p>'))
 
 def sources_page(*, meta: Mapping[str, Any], coverage: Mapping[str, Any] | None = None,
