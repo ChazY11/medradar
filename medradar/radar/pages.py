@@ -4258,7 +4258,10 @@ def map_page(*, payload: Mapping[str, Any], snapshot_at: str = "") -> str:
 <p class="small muted">时间语义：{esc((payload.get("time_semantics") or {}).get("statement_zh") or "")}</p>
 {''.join(cards) or gap_note("no_topic_evidence")}
 """
-    return layout(title="科技地图 · MedRadar", body=body, active="map")
+    # Round 90: 「›」 appeared 0 times on /map. The page already states its snapshot time, its confidence levels and its time semantics; the one thing
+    # missing was a way back up.
+    return layout(title="科技地图 · MedRadar",
+                  body=_crumbs([("首页", "/"), ("科技地图", "")]) + body, active="map")
 
 
 def topic_page(*, payload: Mapping[str, Any], topic_id: str,

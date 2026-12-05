@@ -18218,6 +18218,9 @@ def test_every_reader_facing_page_has_a_trail_back_or_is_on_the_known_gap_list()
     assert '_crumbs([("首页", "/"), ("技术领域", "")])' in pages
     assert '_crumbs([("首页", "/"), ("技术领域", "/areas"), (specialty, "")])' in pages
     assert "/areas" in tool and "有论文的领域" in tool
+    # Round 90: /map - the graphics page that states its snapshot time, confidence levels and time semantics, and still had no trail back.
+    assert '_crumbs([("首页", "/"), ("科技地图", "")])' in pages
+    assert "map_page.json" in tool and "图谱节点" in tool
     # Round 87 also unified the **style**: /company carried an older hand-written
     # `<p class="small muted"><a href="/">查询</a> › …</p>` while the other pages used `_crumbs`, so a page-by-page check could pass while the site had
     # two breadcrumb components. Both the group page and the entity page now call `_crumbs`.
