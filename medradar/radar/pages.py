@@ -54,6 +54,7 @@ import re
 from .gaps import GAP_TEXT
 from .people import looks_like_organisation, split_officials  # the officials column mixes the two
 from .person_svg import ROLE_LABEL, render_person_graph  # one person's trials, server-rendered
+from .voice import stray_numbers  # a sentence may only use the numbers it was built from
 from . import quiet
 
 
@@ -236,9 +237,20 @@ def _landing_verdict(stats: Mapping[str, Any]) -> str:
     if not shown:
         return ""
     parts = "、".join(f'<b>{n(value)}</b> {esc(label)}' for label, value in shown)
-    return ('<p class="verdict">这个库现在有 ' + parts +
-            '；输入一个 K 号、DI、DUNS、型号、品牌或公司名，一次查完它的批文、现场失效、'
-            '在研试验、专利与相关论文——全部来自本地数据，不联网。</p>')
+    sentence = ('这个库现在有 ' + parts +
+                '；输入一个 K 号、DI、DUNS、型号、品牌或公司名，一次查完它的批文、现场失效、'
+                '在研试验、专利与相关论文——全部来自本地数据，不联网。')
+    # The first constrained-generation site on the site: every number in that sentence has to be one
+    # of the counts it was built from, and `voice` is the same guard a generated sentence would face.
+    # `n()` formats with grouping, and `voice.allowed_numbers` admits the grouped form, so a passing
+    # sentence stays passing; the check exists to catch a template edited to say "合计 5,000 条" out
+    # of habit, which reads like a fact and is not one.
+    stray = stray_numbers(sentence, {label: value for label, value in shown})
+    if stray:
+        plain = "、".join(esc(label) for label, _ in shown)
+        return (f'<p class="verdict">这个库现在有 {plain} '
+                f'（数字读不出来，见下方的表）。</p>')
+    return f'<p class="verdict">{sentence}</p>'
 
 
 def landing(*, stats: Mapping[str, Any], examples: Sequence[tuple[str, str]],
