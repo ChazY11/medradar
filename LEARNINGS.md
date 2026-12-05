@@ -1,3 +1,65 @@
+## 2026-12-05 — A cache that looked broken because I measured it while something else was writing
+
+Round 37 set out to explain the technology map's 17-second cold build. The first measurement said:
+
+    technology_map  cold 21.44 s
+    technology_map  warm 15.06 s     <- "the cache never engages"
+
+Two conclusions followed from that second line, and both were wrong.
+
+It does engage. `open_graph(path, taxonomy, read_only=True)` is what the serving path uses, and with
+that flag the same call measures `_cut` at **11.63 s cold, 0.00 s warm**. My test script had opened
+the graph read-write, and `snapshot_cached` deliberately bypasses itself unless `store.read_only` -
+so I was measuring a different function than production runs.
+
+And the 15 seconds was not the cache being slow; it was **the scheduler writing `graph.db` during my
+run**. The cache key includes the file's `(mtime, size)`, so a write invalidates it - correctly, since
+the projection changed. Repeating the measurement without a writer present gave
+**0.75 / 1.22 / 1.24 / 0.82 s**.
+
+I had already written "the TTL change from round 4 never took effect" into a draft commit message
+before checking. That claim would have been a false accusation against working code.
+
+**The transferable part.** A latency figure taken on a box where another process is writing is a
+measurement of the write, not of the cache. Before concluding that a cache is broken, name the flag
+the serving path passes and check that nothing else is touching the file - and when a second reading
+disagrees with the first by an order of magnitude, the first thing to suspect is the conditions, not
+the code.
+
+## 2026-12-05 — A page tested at the function, and 404 for everyone
+
+Round 36 added `/person`. I verified it the way the earlier rounds had taught me: call `person_page`
+with real data, confirm the SVG, the NCT labels, the links, the organisation branch. Nine tests,
+green.
+
+Round 38's pre-merge sweep asked a different question - "can a request reach this page" - and the
+answer was no. `/person` was mounted on the router but absent from `alpha_gate.PUBLIC_PAGES`, and the
+gate returns **404 for unknown paths** rather than 401, with a comment explaining why: "so a page
+added without its allowlist entry is invisible rather than unauthorised". Invisible is exactly what
+it was. A second assertion in `test_radar_intel_sources.py` pinned the router's route list and failed
+too, and neither of them runs inside the tests I had chosen to run.
+
+**The transferable part.** Testing the rendering function proves the function, not the route. This
+project already has a check for the route (`test_the_pages_router_mounts_at_the_site_root`) and one
+for the gate; the mistake was running a subset chosen by the feature's name instead of by what had
+changed. A new page touches four things - handler, route, allowlist, tests - and a green suite over
+one of them says nothing about the other three.
+
+## 2026-12-05 — Re-serialising JSON is a silent rewrite
+
+Adding one entry to `config/radar/sources.json` produced a diff of **+154 −24**. I had used
+`json.load` → `json.dumps(indent=2)`, which is a round trip through a different formatter than the
+one the file was written with: every short array the authors had kept on one line was expanded,
+every `"record_types": ["regulatory_record"]` became four lines. The actual change was 20 lines.
+
+I reverted the file and inserted the entry as text, keeping the file's own style, and the diff became
+**+20**.
+
+**The transferable part.** In a repository where the review of a diff is the review of the change,
+re-formatting is not neutral - it hides the change inside itself and makes the reviewer read a
+formatter's opinion. Parse, modify, and serialise only when the file is generated; when it is
+hand-maintained, edit it as text.
+
 ## 2026-12-05 — A 4-second first byte that was the network, and a warm cycle that could not have helped
 
 Round 62 found an **uncommitted** edit sitting in `tools/warm_pages.py` since round 41: it added `("home", "/")` to the warm list, justified by
