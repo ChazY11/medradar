@@ -304,6 +304,46 @@ feat/intel-v2  OnUnitActiveSec=30min  1800s   FAIL —— 读者付冷构建
 **判据**：合完之后 `python tools/trail_gate.py --base http://127.0.0.1:8791` 必须 exit 0，
 `python tools/group_regression.py` 必须 PASS。**那两条不成立，就不是合完了。**
 
+## 专利采集：`--prefer-groups` 该不该进定时器（第 337 轮实测）
+
+**现在的定时器跑的是这条：**
+
+```
+/srv/medradar/intel/patent_window.sh
+  "$PY" "$REL/tools/google_patents.py" --top-companies "$1" --pages "$2" --max-requests "$3" \
+    --budget-report --skip-covered --stop-after-failures 1
+```
+
+**第 5 轮量出：不带 `--prefer-groups` 时，前十里有七家从没进过队列。** 带上的效果实测（零请求预算，只读）：
+
+```
+带 --prefer-groups:   skipped 5 covered companies · skipped 4 companies in cooldown
+                     attempted 1 · budget_hit true · wall 0.59s
+不带:                 skipped 12 companies in cooldown
+                     attempted 0 · budget_hit false · wall 0.55s
+```
+
+**成本几乎为零（0.59 s vs 0.55 s），覆盖 3/10 → 10/10。但有一个必须一起说的代价：**
+
+**`skipped 12 cooldown` 变成 `skipped 4 cooldown`**——轮转让 25 个名额全被十家占满，**脊柱那批公司（Biomet / Globex / Orthofix / Life Spine…）在自己的窗口里一分钟都轮不到。**
+
+**所以这个 flag 不是纯改进，是把采集重心从「脊柱样本」移到「十家」。**
+
+**判断留给部署的人，但前提写清楚**：产品的第二条要求是十家一家一页、每页可核查；**而专利那一栏对七家永远填不上，就不是可核查。**
+
+**要加的话，改的是一行：**
+
+```sh
+"$PY" "$REL/tools/google_patents.py" --top-companies "$1" --pages "$2" --max-requests "$3" \
+  --budget-report --skip-covered --stop-after-failures 1 --prefer-groups
+```
+
+**这一改在机器上，不在仓库里**（`/srv/medradar/intel/patent_window.sh`）。**本会话不改它**——那是运维动作，
+而且要等这边的分支先合并、部署，`--prefer-groups` 才存在于 `$REL` 里。
+
+**顺序是：合并 → 部署 → 改 `patent_window.sh` 那一行 → 观察一次 `patent_window.jsonl` 的 `mode` 与 `attempted`。**
+反过来做，flag 不存在，`google_patents.py` 会以非零退出，而 `slice()` 会把那只记成一次 `blocked`。
+
 ## 部署顺序
 
 ```bash
