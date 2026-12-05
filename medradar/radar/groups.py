@@ -292,6 +292,21 @@ def for_entity(name: str) -> Group | None:
     if not text:
         return None
     for group in GROUPS:
+        # Round 331. **A group's own display name must resolve to that group.** Measured on all ten: nine did and
+        # one did not - `Siemens Healthineers` matches neither `%SIEMENS HEALTHCARE%` nor `%SIEMENS MEDICAL%`, so
+        # `/company?q=Siemens%20Healthineers` fell through to a legal-entity page, and the `/groups` link to it
+        # (added in round 319) pointed one hop short of where it said it went.
+        #
+        # And the register does hold an entity with that name - `SELECT COUNT(*) FROM udi_company WHERE
+        # UPPER(company_name) LIKE '%SIEMENS HEALTHINEERS%'` returns **1** - so `for_entity` was failing to place
+        # a real row, not merely failing on an alias a reader might type.
+        #
+        # `english` and `label` are matched as whole strings rather than as wildcards, because they are the
+        # group's identity rather than a pattern over a register.
+        for identity in (group.english, group.label):
+            needle_identity = str(identity or "").strip().upper()
+            if needle_identity and needle_identity == text:
+                return group
         for pattern in group.entity_patterns:
             # `JOHNSON%` is a prefix and `%DEPUY%` a substring; strip the wildcards and match the literal.
             needle = pattern.strip("%").upper()
