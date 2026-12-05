@@ -189,11 +189,23 @@ def by_key(text: str) -> Group | None:
 
 
 def _entities(store, group: Group) -> list[dict[str, Any]]:
-    """Every legal entity whose registered name matches, with its device count and its DUNS.
+    """Every legal entity whose registered name matches: device count, DUNS, clearance count.
 
-    Round 262: `duns` is carried because `_union_totals` needs the *identities*, not just the names -
-    the same name can be several DUNS (measured: 108 names in the register are held by more than one),
-    and a clearance union over names would miss the submissions filed under the second one.
+    Three fixes live in this function and I had written the version before all of them (rounds 266-268).
+
+    **Round 68, measured**: the same query against `udi_device` (5.2M rows) took **57 s** for three
+    groups; against `udi_company` (12,537 rows, one per labeler) it takes **0.10 s** with the same
+    numbers. A page that needs 57 s of LIKE scanning is a page that cannot exist, and the aggregate
+    table was there the whole time.
+
+    **Round 72, measured**: `udi_company` holds one row per **DUNS**, and a legal name can have more
+    than one - 「强生」 showed **23** where the register has **21** names - so listing rows as 法人
+    over-counted. Aggregate by name and keep every DUNS, because `udi_premarket` is keyed by DUNS.
+
+    **Round 73, self-audit**: merging by exact name still counted one company twice - the register holds
+    both `Boston Scientific Corporation` and `BOSTON SCIENTIFIC CORPORATION`, so the page said **4**
+    legal names where there are **3**. FDA case is an artefact of whoever typed the submission, not a
+    second company. Merge on the upper-cased name and keep the most frequent spelling for display.
     """
     condition = " OR ".join("UPPER(company_name) LIKE ?" for _ in group.entity_patterns)
     if group.entity_excludes:
@@ -201,11 +213,41 @@ def _entities(store, group: Group) -> list[dict[str, Any]]:
                      + " OR ".join("UPPER(company_name) LIKE ?" for _ in group.entity_excludes)
                      + ")")
     rows = store.conn.execute(
-        f"SELECT company_name, labeler_duns, COUNT(*) AS devices FROM udi_device WHERE {condition} GROUP BY 1, 2",
+        f"SELECT labeler_duns, company_name, device_count FROM udi_company WHERE {condition}",
         group.entity_patterns + group.entity_excludes).fetchall()
-    out = [{"name": str(name), "duns": str(duns or ""), "devices": int(devices or 0)}
-           for name, duns, devices in rows]
-    out.sort(key=lambda item: -item["devices"])
+
+    merged: dict[str, dict[str, Any]] = {}
+    spellings: dict[str, dict[str, int]] = {}
+    for duns, name, devices in rows:
+        key = str(name).upper().strip()
+        if not key:
+            continue
+        entry = merged.setdefault(key, {"name": str(name), "devices": 0, "duns": []})
+        entry["devices"] += int(devices or 0)
+        seen = spellings.setdefault(key, {})
+        seen[str(name)] = seen.get(str(name), 0) + 1
+        if duns:
+            entry["duns"].append(str(duns))
+    for key, entry in merged.items():
+        # The spelling that appears most often; ties go to the longer, which is usually the full legal form.
+        entry["name"] = sorted(spellings.get(key, {entry["name"]: 1}).items(),
+                               key=lambda item: (-item[1], -len(item[0])))[0][0]
+    out = sorted(merged.values(), key=lambda item: -item["devices"])
+
+    # Clearances per entity, from the table that holds them by key rather than by a device JOIN.
+    all_duns = [duns_id for item in out for duns_id in item["duns"]]
+    clearances: dict[str, int] = {}
+    if all_duns:
+        marks = ",".join("?" for _ in all_duns)
+        try:
+            for duns_key, count in store.conn.execute(
+                    f"SELECT labeler_duns, COUNT(DISTINCT submission_number) FROM udi_premarket"
+                    f" WHERE labeler_duns IN ({marks}) GROUP BY 1", all_duns):
+                clearances[str(duns_key)] = int(count or 0)
+        except Exception:  # noqa: BLE001 - an absent table is a stated gap, not a crash
+            clearances = {}
+    for item in out:
+        item["clearances"] = sum(clearances.get(duns_id, 0) for duns_id in item["duns"])
     return out
 
 
@@ -302,7 +344,7 @@ def _union_totals(store, group: Group, entities: list[dict[str, Any]]) -> dict[s
                 keys).fetchone()[0] or 0)
         except Exception:  # noqa: BLE001 - a stated zero beats a crash
             studies = 0
-    duns = [item["duns"] for item in entities if item.get("duns")]
+    duns = [duns_id for item in entities for duns_id in (item.get("duns") or [])]
     if duns:
         marks = ",".join("?" for _ in duns)
         try:

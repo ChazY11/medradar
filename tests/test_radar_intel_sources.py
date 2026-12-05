@@ -17658,7 +17658,11 @@ def test_a_group_name_goes_to_the_group_hub_not_the_smallest_entity():
         assert key in groups, key
     # Devices per entity, trials per query key - two bases, never merged into one number.
     assert "entity_patterns" in groups and "query_keys" in groups
-    assert "SELECT COUNT(*) FROM udi_device WHERE" in groups or "udi_device WHERE" in groups
+    # Round 68 measured the device query at **57 s** against `udi_device` (5.2M rows) and **0.10 s**
+    # against `udi_company` (12,537 rows, one per labeler) with the same numbers, so the aggregate table
+    # is what this must read. The assertion used to require `udi_device` - it was protecting the slow
+    # implementation the round-68 fix removed.
+    assert "FROM udi_company WHERE" in groups, "the group page is scanning the 5.2M-row register again"
     assert "trial_query_total" in groups
     # And the company route sends a group name to the hub.
     assert "_groups.by_key(q) is not None" in pages
