@@ -580,6 +580,19 @@ else
   mark "basis cache warm" warn "预热失败——检查会在交互时段重算，不影响正确性"
 fi
 
+# Round 101, measured the hard way: 2026-12-06 the disk hit **98% (1.6 GB free)** and `selfcheck` went red on `disk headroom` - the next nightly
+# needs ~3 GB. The cause was not growth in data but three backup classes with no retention: 12 radar snapshots (6.7 GB), 9 data backups (4.4 GB),
+# 2 reference copies (6.6 GB). `prune_backups()` existed for the data class but had no CLI and nothing called it. This step runs after all three
+# backup timers (03:25 / 03:41 / 04:30) and keeps the newest few of each: 3 data, 2 radar, 1 reference.
+echo "[$(date -Is)] prune backups"
+if "$PY" "$REL/tools/prune_backups.py" --apply > $WORK/step_prune.log 2>&1; then
+  tail -1 $WORK/step_prune.log
+  mark "prune backups" ok "$(grep -oE '已删 [0-9]+ 份，释放约 [0-9]+ MB' $WORK/step_prune.log | head -1)"
+else
+  tail -3 $WORK/step_prune.log
+  mark "prune backups" warn "裁剪没跑——磁盘会继续长，下次自检的 disk headroom 会报红"
+fi
+
 RUN_DONE=1
 mark "done" ok "$(ls "$OUT"/*.json 2>/dev/null | wc -l) records"
 exit 0

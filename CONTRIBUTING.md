@@ -3,6 +3,24 @@
 Thanks for helping. The most valuable contributions are **not** code — they are the curated
 knowledge files that make the data trustworthy.
 
+## Where to talk, propose and claim
+
+The repository has a community now: [`docs/COMMUNITY.md`](docs/COMMUNITY.md) is the map, and
+[GitHub Discussions](https://github.com/ChazY11/medradar/discussions) is where the conversation
+happens.
+
+| You want to | Go to |
+| --- | --- |
+| Claim a large, multi-week problem | the issue itself — six `data-source` issues are open: [#182](https://github.com/ChazY11/medradar/issues/182) [#183](https://github.com/ChazY11/medradar/issues/183) [#184](https://github.com/ChazY11/medradar/issues/184) [#185](https://github.com/ChazY11/medradar/issues/185) [#186](https://github.com/ChazY11/medradar/issues/186) [#187](https://github.com/ChazY11/medradar/issues/187) |
+| Propose a **new public data feed** | Discussions → **Ideas**, using the pinned proposal template |
+| Ask "how do I run this / why is this number X" | Discussions → **Q&A** |
+| Report a **wrong published number** | a `data_correction` issue, not a discussion — a number needs a permalink |
+| Read every dead end already walked | Discussions → **Show and tell** → the negative-results thread |
+
+Claim by commenting with a **five-line plan**: what you build first, what you deliberately do not
+build, how you test it offline, what you expect to be hard. A maintainer replies within 72 hours.
+Specificity is the only signal that counts.
+
 ## Highest-impact contributions
 
 ### 1. Company / subsidiary aliases (`config/companies_*.json`)

@@ -18609,6 +18609,64 @@ def test_the_timeline_no_longer_claims_patents_have_no_date():
     assert "专利（归一化受让人 + 仅申请人行）" in tool
 
 
+def test_backups_are_pruned_to_a_fixed_count_not_left_to_accumulate(tmp_path):
+    """Programme round 101, and this one happened in production before the test existed: the disk hit **98% (1.6 GB free)** and `selfcheck` went red
+    on `disk headroom` — the nightly rebuild needs ~3 GB, so tonight would have died with ENOSPC while the site kept answering 200.
+
+    The cause was not data growth. Three backup classes had no retention at all:
+
+        data/radar/backups/radar-*.db          12 份 · 6.7 GB
+        var/backup/data/data-backup-*           9 份 · 4.4 GB
+        var/backup/reference/reference-*.db     2 份 · 6.6 GB
+
+    `medradar/data_pipeline/backup.py` already had `prune_backups()`, but it had **no CLI and no caller**, so it had never run. Reclaiming by hand
+    freed ~13 GB (98% -> 77%), and this test pins the tool that makes it automatic: the newest `keep` of each class survive, the rest are reported
+    and (with `--apply`) removed, and a missing folder is skipped rather than failing the step."""
+    import os
+    import sys
+    import time
+    from pathlib import Path as _P
+
+    root = _P(__file__).resolve().parents[1]
+    sys.path.insert(0, str(root))
+    from tools import prune_backups
+
+    base = tmp_path / "srv"
+    radar = base / "data" / "radar" / "backups"
+    data = base / "var" / "backup" / "data"
+    reference = base / "var" / "backup" / "reference"
+    for folder in (radar, data, reference):
+        folder.mkdir(parents=True)
+
+    # 每类造 4 份，时间递增
+    for index in range(4):
+        stamp = time.time() - (4 - index) * 60
+        (radar / f"radar-2026120{index}T194446141.db").write_bytes(b"x" * 10)
+        (data / f"data-backup-2026120{index}T192801Z-aaaa").mkdir()
+        (reference / f"reference-2026120{index}T185501Z.db").write_bytes(b"y" * 10)
+        for path in (radar / f"radar-2026120{index}T194446141.db",
+                     data / f"data-backup-2026120{index}T192801Z-aaaa",
+                     reference / f"reference-2026120{index}T185501Z.db"):
+            os.utime(path, (stamp, stamp))
+
+    planned = prune_backups.plan(base, keep_data=3, keep_radar=2, keep_reference=1)
+    assert len(planned["radar"]["kept"]) == 2 and len(planned["radar"]["removable"]) == 2
+    assert len(planned["data"]["kept"]) == 3 and len(planned["data"]["removable"]) == 1
+    assert len(planned["reference"]["kept"]) == 1 and len(planned["reference"]["removable"]) == 3
+    # 干跑不动磁盘
+    assert len(list(radar.glob("radar-*.db"))) == 4
+
+    exit_code = prune_backups.main(["--root", str(base), "--keep-data", "3", "--keep-radar", "2",
+                                    "--keep-reference", "1", "--apply"])
+    assert exit_code == 0
+    assert len(list(radar.glob("radar-*.db"))) == 2
+    assert len(list(data.glob("data-backup-*"))) == 3
+    assert len(list(reference.glob("reference-*.db"))) == 1
+    # 最新的一份必须在
+    newest = max(radar.glob("radar-*.db"), key=lambda item: item.stat().st_mtime)
+    assert newest.name == "radar-20261203T194446141.db"
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 
