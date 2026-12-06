@@ -293,11 +293,20 @@ def _landing_daily(limit: int = 5) -> str:
         score = item.get("importance")
         weight = f'<span class="small muted">重要性 {esc(score)}/5</span> · ' if isinstance(score, int) else ""
         source = (item.get("sources") or [{}])[0]
+        # Round 378. The front page carried the title, the summary and the score, and **not** the analysis - but the
+        # founder's reader is the one who opens `/` with ten minutes, not the one who navigates to `/daily`. The
+        # judgement is the part that makes a list readable in ten minutes, so it travels with the headline.
+        judgement = ""
+        if item.get("analysis"):
+            judgement += (f'<br><span class="small"><b>分析判断</b>：{esc(item.get("analysis"))}</span>')
+        if item.get("unknown"):
+            judgement += (f'<br><span class="small muted"><b>还不知道的</b>：{esc(item.get("unknown"))}</span>')
         rows.append(
             '<li class="intel-front-item">'
             f'<p class="daily-kind">{esc(_daily.KIND_LABEL.get(kind, kind))}</p>'
             f'<b>{esc(item.get("title"))}</b>'
             + (f'<br><span class="small">{esc(item.get("summary"))}</span>' if item.get("summary") else "")
+            + judgement
             + f'<br><span class="small muted">{weight}'
               f'<a href="{esc(source.get("url"))}" rel="noopener noreferrer" target="_blank">原文</a></span>'
               '</li>')
