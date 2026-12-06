@@ -1,5 +1,7 @@
 # Governance hardening — Phase 2, Workflow A
 
+> **历史记录（2026-11 阶段验收）**：本文里的测试数、行数、哈希、耗时都是**当时**的实测值，不代表当前状态。当前状态以 PROJECT_STATE.yaml 为准；数字对不上不一定是错，但不要引用它们描述现在。
+
 **Branch:** `governance/phase2-hardening` (based on PR #32 @ `8d7fd62`)
 **Status:** implemented, tested and committed on the branch. Not pushed, not
 merged, no branch protection applied, no repository settings changed.
