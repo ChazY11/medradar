@@ -1,5 +1,53 @@
 # KNOWN_ISSUES.md — broken, missing or unproven today
 
+
+## K-49 · 并发会话的部署会覆盖本会话的成果，且 `origin/main` 已被覆盖过一次
+
+**发现轮次**：round 388–390（2026-12-07 02:00–04:15 CST）
+**严重度**：P0 — 交付物在 1–2 分钟内消失，且没有任何一方收到通知
+
+### 发生了什么（三次，全部有 `deploy_history.jsonl` 时间戳）
+
+| # | 我方动作 | 时刻 | 对方动作 | 时刻 | 间隔 |
+| --- | --- | --- | --- | --- | --- |
+| 1 | deploy `224b5078` | 02:33:29 | deploy `51d49404` | 02:35:43 | **134 秒** |
+| 2 | deploy `9fa38202` | 04:07:30 | deploy `8867d8a3` | 04:08:56 | **86 秒** |
+| 3 | push `3b6ed1db` → origin/main | 03:15 | origin/main 变成 `8867d8a3` | 04:08 | 分支层面丢失 |
+
+**第 3 条最严重**：`git merge-base --is-ancestor 9fa38202 origin/main` 返回非零——我推到 `origin/main` 的提交
+**不再是它的祖先**。不是被新提交叠上去，是分支被重置或强推。
+
+### 根因
+
+1. **生产部署的 SHA 由另一个会话每次从它自己所在的分支打 tarball 决定**，不是由某条稳定分支决定。实测它先后从
+   `feat/s129-liveness-async`、`fix/s130-crawler-exports` 部署。
+2. **本会话一直在 `feat/intel-v2` / `integration/outside-and-map` 上工作**，这两条都不是对方部署的来源。round 388
+   已把自己合进 `origin/main` 并推送成功（`9d05c56f..3b6ed1db  HEAD -> main`），**仍然被覆盖**。
+3. `deploy_release.sh` 的 `RELEASE` 是硬编码单目录（`/srv/medradar/radar/releases/intel-v4-202611231850`），
+   每次原地解包覆盖，所以后一次部署必然抹掉前一次，无论两边代码是否有交集。
+
+### 为什么本会话无法自行解决
+
+- 改 `deploy_release.sh` 让它按 SHA 建独立 release 目录 → 只是让"谁赢"更晚发生，没解决两条线怎么合。
+- 持续重部署 → 每次都在 1–2 分钟内被覆盖，且浪费轮次。
+- 强行改 `main` → round 388 已试，分支被重置。
+
+**这需要人类决定**：要么指定唯一部署来源分支，要么让两个会话各自部署到不同 release 并明确哪个对外。
+
+### 建议（不是本会话能单方面执行的）
+
+1. **`deploy_release.sh` 改为按 SHA 建目录**并保留最近 N 个，`app` 符号链接指向最新——覆盖变成并存，至少可回溯。
+2. **指定一条部署来源分支**（例如 `main`），任何会话部署前先 `git fetch && git merge-base --is-ancestor`，不满足就
+   先合再部署，拒绝直接打 tarball。
+3. **部署前写一条带 SHA 的锁文件**，并发部署直接报错而不是静默覆盖。
+
+### 已保留的证据
+
+- `deploy_history.jsonl` 的三行时间戳
+- 本会话的提交全部在本地 `9fa38202`，可随时重新推送
+- 三次覆盖的对方 SHA：`51d49404` / `8867d8a3`
+
+
 ## K-27 · 三个来源长期失败，却一直被当作"已覆盖"（2026-12-06，round 113）
 
 新建 `tools/ops/source_registry.py` 后第一次跑就露出来：`radar.db.source_state` 里三个源处于连续失败状态，而站点与文档都没有人说过。
