@@ -82,6 +82,14 @@ def collect_endpoint(endpoint: str, date_field: str, *, days: int = 7, limit: in
     return WindowResult(endpoint=endpoint, rows=[], window_days=WINDOWS[-1], frontier=None)
 
 
+def _iso_date(value: str | None) -> str | None:
+    """把 `20260907` 或 `2026-09-07` 统一成 `YYYY-MM-DD`；认不出就返回原值。"""
+    text = str(value or "").strip()
+    if len(text) == 8 and text.isdigit():
+        return f"{text[:4]}-{text[4:6]}-{text[6:]}"
+    return text or None
+
+
 def _phase(published: str | None) -> str:
     if not published:
         return "backfill"
@@ -169,7 +177,9 @@ def _events_from_maude(rows: Iterable[dict], *, window: int) -> list[Event]:
                                source_type="openfda_maude", published_at=received,
                                quote=f"mdr_report_key={key} date_received={received}",
                                location="openFDA device/event")],
-            event_date=received, event_date_precision="day", source_published_at=received,
+            # MAUDE 的 `date_received` 是紧凑 `20260907`，其余源是 ISO `2026-11-20`。写库前统一成 ISO——
+            # 事件库里两种格式混放会让排序、延迟计算和页面展示各错一次（round 120 审计时发现）。
+            event_date=_iso_date(received), event_date_precision="day", source_published_at=received,
             status="completed", confidence=0.85, importance=0.60,
             discovery_phase=_phase(received),
             extra={"mdr_report_key": key, "window_days": window, "event_type_raw": kind},
