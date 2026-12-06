@@ -41,15 +41,20 @@ RUN_AT=$(date -Is)
 FAILED=0
 TOTAL=0
 
+# Sum every `<label> N` occurrence in a log. A run can report one per sub-source, and taking only the first under-counts.
+sum_of() {
+  grep -oE "$1[[:space:]]*[0-9]+" "$2" 2>/dev/null | grep -oE '[0-9]+$' | awk '{s+=$1} END {print s+0}'
+}
+
 record() {
   # record SOURCE OK STORED UPDATED NOTE
   "$PY" - "$OUT" "$RUN_AT" "$@" <<'PYEOF' 2>/dev/null || true
 import json, sys
-path, at, source, ok, stored, updated, note = sys.argv[1:8]
+path, at, source, ok, found, stored, updated, note = sys.argv[1:9]
 with open(path, "a", encoding="utf-8") as handle:
     handle.write(json.dumps({"at": at, "source": source, "ok": ok == "1",
-                             "stored": int(stored or 0), "updated": int(updated or 0),
-                             "note": note}, ensure_ascii=False) + "\n")
+                             "found": int(found or 0), "stored": int(stored or 0),
+                             "updated": int(updated or 0), "note": note}, ensure_ascii=False) + "\n")
 PYEOF
 }
 
@@ -59,12 +64,16 @@ step() {
   "$@" > "$WORK/$label.log" 2>&1
   status=$?
   tail -3 "$WORK/$label.log"
-  stored=$(grep -oE '"?新增"?[: ]+[0-9]+' "$WORK/$label.log" | head -1 | grep -oE '[0-9]+$' || echo 0)
-  updated=$(grep -oE '"?更新"?[: ]+[0-9]+' "$WORK/$label.log" | head -1 | grep -oE '[0-9]+$' || echo 0)
-  note=$(grep -oE '命中[: ]+[0-9]+|去重(后)?[ ]*[0-9]+ 条|覆盖 [0-9]+/[0-9]+' "$WORK/$label.log" | head -2 | tr '\n' ' ')
+  stored=$(sum_of '新增' "$WORK/$label.log")
+  updated=$(sum_of '更新' "$WORK/$label.log")
+  found=$(grep -oE '合计 [0-9]+ 命中' "$WORK/$label.log" | grep -oE '[0-9]+' | head -1 || echo 0)
+  [ "${found:-0}" -gt 0 ] || found=$(grep -oE '去重后 ([0-9]+) 条' "$WORK/$label.log" | grep -oE '[0-9]+' | head -1 || echo 0)
+  warn=$(grep -E '^[[:space:]]+!' "$WORK/$label.log" | head -1 | sed 's/^ *! *//' | cut -c1-60)
+  note="found=${found:-0} new=${stored} upd=${updated}"
+  [ -n "$warn" ] && note="$note · $warn"
   [ "$status" -eq 0 ] || FAILED=$((FAILED + 1))
   TOTAL=$((TOTAL + 1))
-  record "$label" "$([ "$status" -eq 0 ] && echo 1 || echo 0)" "$stored" "$updated" "$note"
+  record "$label" "$([ "$status" -eq 0 ] && echo 1 || echo 0)" "${found:-0}" "$stored" "$updated" "$note"
   return 0
 }
 
