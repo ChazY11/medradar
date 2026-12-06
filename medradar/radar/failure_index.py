@@ -314,20 +314,36 @@ def _coverage_uncached(reference) -> dict[str, Any]:
     except Exception as error:  # noqa: BLE001 - the reason travels
         return {"with_rows": None, "checked": None, "empty": None, "sweepable": None,
                 "register": None, "error": str(error) or type(error).__name__}
+    census_ok = True
     try:
         from .code_census import product_code_census, swept_codes
 
         sweepable = len(product_code_census(reference))
-        # `swept_codes` counts every code with a row in the index; `failure_sweep` only records the runs that
-        # wrote a row count, so it is not the same number (measured: 108 vs 946 on the live store).
+        # Round 341 (audit 10/20). **This comment described the wrong thing and cost a round to disprove.**
+        # `swept_codes` does not count "every code with a row in the index" - it returns the **census**, the codes
+        # that sit on a device with a clearance. Measured on the production store 2026-12-05:
+        #
+        #     product_code_census = 946      swept_codes = 946      index distinct product_code = 838
+        #
+        # so `checked` is 946 and `with_rows` is 838, and their difference is the 108 codes that were looked at and
+        # found empty. That is the arithmetic the page prints, and it is right; the old sentence sent a reader
+        # looking for 946 rows in a table that holds 838 distinct codes.
         checked = len(swept_codes(reference))
     except Exception:  # noqa: BLE001 - without the reachable set the count still stands
-        sweepable, checked = 0, 0
+        sweepable, checked, census_ok = 0, 0, False
     try:
         state = sweep_state(reference)
     except Exception:  # noqa: BLE001
         state = {}
-    checked = checked or int(state.get("swept") or 0) or with_rows
+    if census_ok:
+        checked = checked or int(state.get("swept") or 0) or with_rows
+    else:
+        # Round 341. **The degraded path was printing a self-contradiction.** `sweep_state`'s `swept` field holds
+        # 108 on this store - the number of codes checked and found *empty* - and `empty` holds 108 too, so
+        # falling back to it produced `checked = 108` beside `empty = 108`: 「已检查 108 个产品码，其中 108 个查了
+        # 没有」, i.e. every code checked came back empty. Measured by disabling the census on the production store
+        # 2026-12-05. Without the census the honest answer is 「cannot say」, not a pair that contradicts itself.
+        checked = None
     empty = int(state.get("empty") or 0)
     try:
         register = int(reference.conn.execute(

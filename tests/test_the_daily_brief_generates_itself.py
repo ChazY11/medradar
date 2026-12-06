@@ -1,0 +1,97 @@
+r"""The daily brief generates itself, and a deploy cannot forget how.
+
+Round 360. Founder requirement 5 is 自动生成每日情报页面 — a page that only appears when a human runs a command is not
+automatic.
+
+**Installed and measured on the box 2026-12-06:**
+
+    /srv/medradar/intel/daily_collect.py   755 root:root   (outside the release, like preprint_nightly.sh)
+    /srv/medradar/intel/daily_brief.sh     755 root:root   sets the DB path and reads the key from /srv/medradar/.env
+    medradar-daily.timer                   NEXT Mon 2026-12-07 07:01:28 CST   (OnCalendar 07:00, Persistent)
+    systemctl start medradar-daily.service -> Result: success, ExecMainStatus: 0
+    journal                                wrote .../2026-12-06.json · 12 items · linked 3 · 4/4 sources ok
+
+**Why outside the release.** The box serves one release directory and two branches deploy to it (K-38). A collector
+inside the release disappears the moment the other branch deploys. It lives at `/srv/medradar/intel/`, which is also
+where `preprint_nightly.sh` lives for the same reason.
+
+**And the bug this exposed.** `deploy/intel/` held four scripts - `fill_papers.sh`, `fill_patents.sh`,
+`harvest_papers.sh`, `pipeline.py` - and **no install loop copied any of them**; all four reached `/srv/medradar/intel/`
+by hand, with installed copies dated Nov 25 while the repo had moved on. That is the same defect rounds 81 and 82 fixed
+for `deploy/ops/`, in a neighbouring directory. `deploy_release.sh` now has a `deploy/intel/*.sh|*.py` loop, so the
+fifth script cannot be forgotten either.
+
+**The page still ships in the release.** The timer produces the JSON; `/daily` needs `medradar/radar/daily.py`, which
+only exists on the branch until the merge. So today the box accumulates dated briefs while production answers 404 -
+visible in K-38, not hidden.
+"""
+
+from __future__ import annotations
+
+import re
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+DEPLOY = ROOT / "tools" / "deploy_release.sh"
+
+
+def _deploy() -> str:
+    return DEPLOY.read_text(encoding="utf-8")
+
+
+def test_the_unit_and_timer_ship_in_the_repo():
+    """A unit installed by hand is a unit that disappears on the next rebuild."""
+    service = ROOT / "deploy" / "systemd" / "medradar-daily.service"
+    timer = ROOT / "deploy" / "systemd" / "medradar-daily.timer"
+    assert service.exists() and timer.exists()
+    assert "ExecStart=/srv/medradar/intel/daily_brief.sh" in service.read_text(encoding="utf-8")
+    assert "OnCalendar=*-*-* 07:00:00" in timer.read_text(encoding="utf-8")
+    assert "Persistent=true" in timer.read_text(encoding="utf-8"), "a missed 07:00 must still run"
+
+
+def test_the_runner_and_collector_ship_in_deploy_intel():
+    runner = (ROOT / "deploy" / "intel" / "daily_brief.sh").read_text(encoding="utf-8")
+    assert "DEEPSEEK_API_KEY" in runner
+    assert "--llm" in runner, "the runner must ask for the model, or the brief is rules-only"
+    assert (ROOT / "deploy" / "intel" / "daily_collect.py").exists()
+
+
+def test_the_runner_reads_the_key_from_the_root_only_file():
+    """The key is never an argument, never in the repo, never in a command line another user can read."""
+    runner = (ROOT / "deploy" / "intel" / "daily_brief.sh").read_text(encoding="utf-8")
+    assert "/srv/medradar/.env" in runner
+    assert not re.search(r"sk-[a-f0-9]{20,}", runner), "a literal key must never appear"
+
+
+def test_the_deploy_installs_deploy_intel():
+    """The loop that was missing: four scripts had no installer, so they were copied by hand."""
+    text = _deploy()
+    assert 'for script in "$RELEASE"/deploy/intel/*.sh "$RELEASE"/deploy/intel/*.py' in text
+    assert 'target="/srv/medradar/intel/$(basename "$script")"' in text
+
+
+def test_the_loop_sits_before_the_unit_installation():
+    text = _deploy()
+    assert text.index("deploy/intel/*.sh") < text.index("deploy/systemd/*.service")
+
+
+def test_timers_are_enabled_by_the_deploy():
+    """A unit installed but not enabled does nothing, and nothing else notices."""
+    text = _deploy()
+    assert 'systemctl enable --now "$name"' in text
+
+
+def test_the_repository_holds_no_key():
+    key_pattern = re.compile(r"sk-[a-f0-9]{20,}")
+    offenders = []
+    for path in ROOT.rglob("*"):
+        if not path.is_file() or path.suffix in {".pyc", ".png", ".jpg", ".gz", ".tgz", ".db"}:
+            continue
+        if ".git" in path.parts:
+            continue
+        try:
+            if key_pattern.search(path.read_text(encoding="utf-8", errors="ignore")):
+                offenders.append(str(path.relative_to(ROOT)))
+        except Exception:  # noqa: BLE001
+            continue
+    assert offenders == [], offenders

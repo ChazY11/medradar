@@ -44,9 +44,17 @@ ENDPOINT = "/device/event.json"
 #: 999 -> 200, 1000 -> 403 API_KEY_MISSING). One shared constant, one place to change.
 PAGE_SIZE = OPENFDA_MAX_LIMIT_WITHOUT_KEY
 WINDOW_DAYS = 30
-#: A window scope is allowed to run long, but never unbounded: a first run over the whole
-#: history is a backfill decision, not something a scheduled cycle should discover.
-MAX_ROWS_PER_SCOPE = 40_000
+#: openFDA refuses `skip` above 25,000: measured 2026-12-05, `skip=25000` answers 200 and
+#: `skip=25001` answers 400 with `"Skip value must 25000 or less."` The cap below used to be
+#: 40,000, which is 15,000 past the wall - so the "row cap reached, resume next cycle" guard could
+#: never fire, and a cursor that had once advanced past 25,000 returned 400 on every attempt
+#: forever. That is the whole of `openfda_maude`'s 580 consecutive failures with
+#: `watermark: null, last_success: null`: the guard was set beyond the limit it was guarding.
+#:
+#: The cap must stay under the skip ceiling so the guard fires *before* the API refuses, which
+#: ends the scope with `next_cursor=None` and lets the next cycle open a fresh window from the
+#: watermark instead of resuming a dead cursor.
+MAX_ROWS_PER_SCOPE = 20_000
 
 #: The fields that constitute one event's content. The ledger hashes exactly these, so a
 #: re-fetch of an unchanged report is idempotent and an FDA correction is a new version.

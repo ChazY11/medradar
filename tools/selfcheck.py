@@ -41,8 +41,14 @@ CHECKS: tuple[tuple[str, list[str], str, bool], ...] = (
     # (`Avail 1.4M`), `deploy_stamp.py` died with ENOSPC, the nightly was 26 minutes away, and nothing on the site said so.
     # Round 18: the 2.9 GB reference store had no current backup at all - found while switching to WAL. This asks "would a restore work today",
     # not "did a file get written": `--check` proves the newest copy is a readable SQLite database with the expected table and is not stale.
+    # Round 86: `--check` now also compares the snapshot's schema against the live store. Measured
+    # 2026-12-05, it returned `ok` for a two-day-old copy while the store had gained fifteen tables -
+    # so "the newest backup is recent and readable" was not the same claim as "the newest backup can
+    # restore this database". The sentence below says both, because a green light covering only the
+    # first one is how the gap survived.
     ("reference backup", [str(ROOT / "tools" / "backup_reference.py"), "--check", "--max-age-days", "10"],
-     "参考库没有可用备份或最新备份已过期——这个库能重建，但要 50 分钟且依赖 FDA 源文件在场", False),
+     "参考库没有可用备份、最新备份已过期，或它缺了当前库里的表——这个库能重建，但要 50 分钟且依赖 FDA 源文件在场",
+     False),
     ("disk headroom", [str(ROOT / "tools" / "disk_headroom.py"), "--min-free-gb", "3"],
      "磁盘余量低于夜间重建所需（约 3 GB）——站点仍然 200，但部署与夜间任务已经在 ENOSPC 上失败", False),
     ("ops doc", [str(ROOT / "tools" / "ops_doc.py"), "--root", str(ROOT), "--check"],
@@ -112,6 +118,12 @@ CHECKS: tuple[tuple[str, list[str], str, bool], ...] = (
     # trusted. The ones already recomputed by patent_audit / preprints_audit / remeasure are not repeated.
     ("number provenance", [str(ROOT / "tools" / "number_provenance.py")],
      "一个页面上的数追不到来源，或重算结果与页面不符", False),
+    # Round 213: `number census` asks whether a number can be traced; this asks whether an identifier can be
+    # *opened*. Measured on the box 2026-12-05, `/trials` carried 16 NCT numbers and zero links - every one a
+    # dead end for a reader who wanted the study. The tool counts identifiers inside and outside an `<a>` on the
+    # pages that render records, and excuses prose citations by name.
+    ("first-party links", [str(ROOT / "tools" / "first_party_audit.py")],
+     "页面上的标识符点不到原始记录（NCT / PMA / 510(k) / 专利号）——看见号却到不了那条记录", False),
     # Round 135: the two rules from CHECKLIST.md applied to the existing checks. The judgement is mine; what is verified is that each
     # review cites something that actually exists in the tool, and that no check is left unreviewed.
     ("checklist review", [str(ROOT / "tools" / "checklist_audit.py"), "--root", str(ROOT)],
@@ -321,6 +333,10 @@ GUARDS: dict[str, str] = {
     "caddy config": "域名上线时才会用到的那份反代配置——它是否已经合法并指向正确的端口",
     "budget constants": "「每晚 3 家，就是 276 晚」这类句子里的 3——页面、脚本、测试三方说的是同一个数",
     "remeasured claims": "「Cardinal Health 383,755 台器械、1 份批文」——一次性手测的数，每次自检重算一遍",
+    # Round 213. The page prints identifiers (NCT, PMA, 510(k), patent) and it printed them as text: measured
+    # 2026-12-05, `/trials?q=medtronic` held 16 NCT numbers and zero links. The sentence a reader takes for
+    # granted is "you can check this yourself" - which is false if the number cannot be opened.
+    "first-party links": "「你可以自己去核对」——看见一个号，就得能点开那条记录（散文里的引用除外）",
 }
 
 #: Checks that only mean something on the host itself, with the reason to print elsewhere.

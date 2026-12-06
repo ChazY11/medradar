@@ -95,6 +95,11 @@ Review("db open", "结构", "有", "PRAGMA user_version", "以服务的方式打
            "每个数带一条 SQL 与单位，重算后与页面上的数字比——不是用正则从正文里猜"),
     Review("checklist review", "结构", "有", "REVIEWS",
            "评审表本身是数据；它验的是「声称的依据是否存在于工具里」，不判读判断对不对"),
+    # Round 213: measured on the box, `/trials?q=medtronic` carried 16 NCT numbers and zero links - the
+    # reader could see which studies exist and could not open one. `number census` asks whether a number can
+    # be traced; this asks whether an identifier can be *reached*, which needs the HTML, not the database.
+    Review("first-party links", "结构", "有", "EXCUSED",
+           "剥掉每个 <a> 后数剩下的标识符（NCT/PMA/510(k)/专利）；散文里的引用按名字豁免，表里的裸号就是红"),
 )
 
 

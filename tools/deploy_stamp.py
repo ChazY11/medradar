@@ -11,7 +11,7 @@ because it looks authoritative.
     python3 tools/deploy_stamp.py --sha <commit> --root /srv/medradar/radar
 
 `--check` compares the stamp with `medradar/radar/build_info.py`'s version if present, and otherwise reports the
-stamp alone with the age of the release directory, so "unknown" is visible rather than implied.
+stamp alone with the age of the release code, so "unknown" is visible rather than implied.
 """
 
 from __future__ import annotations
@@ -47,14 +47,48 @@ def write_stamp(root: Path, sha: str) -> Path:
     return path
 
 
+def _newest_source_mtime(release: Path) -> float | None:
+    """The newest mtime among the release's own `.py` files, ignoring compiled caches.
+
+    Round 236. The age came from the **directory** mtime, and measured on the box 2026-12-05 that number
+    answers a different question than the one this tool asks:
+
+        release dir mtime     2026-12-05 15:34     (reported as "0.1 hours ago")
+        medradar/radar/pages.py   mtime  14:46
+        files touched in 2h    42       - most of them `__pycache__/*.pyc`, because the running service
+                                          imports the package and Python writes bytecode beside the source
+
+    A directory mtime changes whenever any entry inside it is created or removed, so a service compiling
+    its own modules makes its release look fresh forever. The tool reported `pass` for a release whose code
+    had not changed in twelve days. Measuring the newest `.py` answers what the tool means - how old is
+    the code that is running. No readable `.py` gives `None`, which is unknown rather than fresh.
+    """
+    newest: float | None = None
+    try:
+        for path in release.rglob("*.py"):
+            if "__pycache__" in path.parts:
+                continue
+            try:
+                stamp = path.stat().st_mtime
+            except OSError:
+                continue
+            if newest is None or stamp > newest:
+                newest = stamp
+    except OSError:
+        return None
+    return newest
+
+
 def check(root: Path) -> dict[str, object]:
-    """The stamp, plus how old the release directory is - two facts that disagree loudly when a deploy skipped it."""
+    """The stamp, plus how old the release's own code is - two facts that disagree loudly when a deploy
+    skipped it."""
     stamp = read_stamp(root)
     release = root / "app"
     age = None
     try:
         target = release.resolve()
-        age = time.time() - target.stat().st_mtime
+        newest = _newest_source_mtime(target)
+        age = (time.time() - newest) if newest is not None else None
     except OSError:
         target = None
     return {**stamp, "release": str(target) if target else "",
@@ -82,9 +116,9 @@ def main() -> int:
         age = state.get("release_age_seconds")
         age_text = "—" if age is None else f"{float(age) / 3600:.1f} 小时"
         print(f"  DEPLOYED_SHA: {state['sha']}")
-        print(f"  release:      {state['release']}  （目录 {age_text} 前更新）")
+        print(f"  release:      {state['release']}  （代码 {age_text} 前更新）")
         if state.get("stale"):
-            print(f"  警示：这个戳记比 release 目录旧 {STALE_AFTER_DAYS} 天以上——部署很可能没更新它。")
+            print(f"  警示：这个戳记比 release 的代码旧 {STALE_AFTER_DAYS} 天以上——部署很可能没更新它。")
             return 1
         return 0
     parser.print_help()

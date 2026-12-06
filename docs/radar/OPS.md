@@ -118,6 +118,14 @@ python3 <release>/tools/selfcheck.py --quick    # 跳过两个慢的探针
 
 | 单元 | 作用 | 仓库副本 |
 | --- | --- | --- |
+| `medradar-warm.service` | — | `deploy/ops/medradar-warm.service` |
+| `medradar-warm.timer` | — | `deploy/ops/medradar-warm.timer` |
+| `medradar-watchdog.service` | — | `deploy/ops/medradar-watchdog.service` |
+| `medradar-entry-probe.service` | — | `deploy/ops/medradar-entry-probe.service` |
+| `medradar-patent-window.service` | — | `deploy/ops/medradar-patent-window.service` |
+| `medradar-pma-project.service` | — | `deploy/ops/medradar-pma-project.service` |
+| `medradar-pma-project.timer` | — | `deploy/ops/medradar-pma-project.timer` |
+| `medradar-reference-backup.service` | — | `deploy/ops/medradar-reference-backup.service` |
 | `medradar-radar-web.service` | — | `deploy/systemd/medradar-radar-web.service` |
 | `medradar-radar-scheduler.service` | — | `deploy/systemd/medradar-radar-scheduler.service` |
 | `medradar-public-tunnel.service` | — | `deploy/systemd/medradar-public-tunnel.service` |
@@ -132,6 +140,7 @@ python3 <release>/tools/selfcheck.py --quick    # 跳过两个慢的探针
 | --- | --- |
 | `/srv/medradar/ops/radar_health.py` | `deploy/ops/radar_health.py` |
 | `/srv/medradar/radar/app/deploy/ops/Caddyfile.radar` | `deploy/ops/Caddyfile.radar` |
+| `/etc/polkit-1/rules.d/50-medradar-warm.rules` | `deploy/ops/50-medradar-warm.rules` |
 | `/etc/systemd/system/medradar-radar-web.service.d/cwd.conf` | `deploy/systemd/medradar-radar-web.service.d/cwd.conf` |
 | `/etc/systemd/system/medradar-radar-web.service.d/intel.conf` | `deploy/systemd/medradar-radar-web.service.d/intel.conf` |
 | `/etc/systemd/system/medradar-radar-web.service.d/quiet.conf` | `deploy/systemd/medradar-radar-web.service.d/quiet.conf` |
@@ -174,7 +183,7 @@ python3 <release>/tools/selfcheck.py --quick    # 跳过两个慢的探针
 
 - `tools/deploy_drift.py` —— 服务器上的文件与仓库不一致——重建会丢掉这些改动
 - `tools/deploy_stamp.py` —— DEPLOYED_SHA 比 release 旧一周以上——部署没更新戳记
-- `tools/backup_reference.py` —— 参考库没有可用备份或最新备份已过期——这个库能重建，但要 50 分钟且依赖 FDA 源文件在场
+- `tools/backup_reference.py` —— 参考库没有可用备份、最新备份已过期，或它缺了当前库里的表——这个库能重建，但要 50 分钟且依赖 FDA 源文件在场
 - `tools/disk_headroom.py` —— 磁盘余量低于夜间重建所需（约 3 GB）——站点仍然 200，但部署与夜间任务已经在 ENOSPC 上失败
 - `tools/ops_doc.py` —— OPS.md 的生成段与来源不一致
 - `tools/host_audit.py` —— 有对外监听不在白名单里
@@ -191,6 +200,7 @@ python3 <release>/tools/selfcheck.py --quick    # 跳过两个慢的探针
 - `tools/audit_evidence.py` —— 最新审计引用的数与库/文件不一致——审计的证据表本身就过期了
 - `tools/number_census_check.py` —— 页面上出现了新的、说不出从哪来的数字——要么给它来源，要么明确接受
 - `tools/number_provenance.py` —— 一个页面上的数追不到来源，或重算结果与页面不符
+- `tools/first_party_audit.py` —— 页面上的标识符点不到原始记录（NCT / PMA / 510(k) / 专利号）——看见号却到不了那条记录
 - `tools/checklist_audit.py` —— 评审表与代码不符，或有检查没被评审——缺评审就是缺口，不是通过
 - `tools/corrections_doc.py` —— 更正清单过期——说错的话改过了，但仓库里那份清单没跟上
 - `tools/claims_doc.py` —— 手写断言清单过期，或有断言写着「由某检查覆盖」而那个检查不存在

@@ -52,6 +52,8 @@ from typing import Any, Iterable, Iterator, Mapping, Sequence
 
 from ..data_pipeline.lock import PipelineLock, PipelineLocked  # reused single-writer lock
 from .records import (
+    ACCESS_BLOCKED,
+    ACCESS_ENABLED,
     ALL_CHANGE_STATES,
     CHANGE_FETCH_FAILED,
     CHANGE_NEW,
@@ -82,6 +84,11 @@ from .records import (
     version_id as make_version_id,
 )
 from .records import MappingResult, RawRecord, RecordOutcome
+
+#: After this many consecutive ACCESS_REFUSED failures a source stops being reported as FAILED and
+#: is recorded as blocked, because retrying cannot change a site's answer. Same threshold health.py
+#: uses before it calls a source FAILED, so the two agree on when a run of failures is a state.
+ACCESS_REFUSAL_BLOCKING_THRESHOLD = 3
 
 SCHEMA_VERSION = "radar-ledger-v3"
 RadarLocked = PipelineLocked
@@ -955,9 +962,14 @@ class ObservationLedger:
                 "UPDATE source_state SET last_checked_at=?, last_success_check_at=?,"
                 " consecutive_failures=0, first_success_at=COALESCE(first_success_at, ?),"
                 " first_successful_run_id=COALESCE(first_successful_run_id, ?),"
+                # A source that said no and later says yes is not blocked any more, and leaving the
+                # old verdict would outlive the fact. Only BLOCKED is cleared: a caller that set the
+                # state by hand keeps whatever it set.
+                " access_state=CASE WHEN access_state=? THEN ? ELSE access_state END,"
                 " last_observed_update_at=CASE WHEN ? THEN ? ELSE last_observed_update_at END,"
                 " updated_at=? WHERE source_id=?",
-                (now, now, now, run_id, 1 if observed_update else 0, now, now, source_id),
+                (now, now, now, run_id, ACCESS_BLOCKED, ACCESS_ENABLED,
+                 1 if observed_update else 0, now, now, source_id),
             )
 
     def note_source_failure(self, source_id: str, *, run_id: str | None, message: str,
@@ -980,6 +992,22 @@ class ObservationLedger:
                 " WHERE source_id=?",
                 (now, message[:500], now, now, source_id),
             )
+            if kind == "ACCESS_REFUSED":
+                # A refusal is a statement about the site, not a symptom of our code. Measured
+                # 2026-12-05: `draeger_official` answered 403 on every attempt since 2026-11-19 and
+                # the health page called it FAILED, so 561 rows accumulated against a condition no
+                # retry could change - while `gehealthcare_official`, whose refusal was known in
+                # advance, was correctly shown as BLOCKED_BY_ACCESS_POLICY the whole time.
+                #
+                # After three in a row (the same threshold health.py uses before it says FAILED)
+                # the source is recorded as blocked instead of broken. It keeps being tried on the
+                # 24 h non-retryable cadence, so a site that reopens is noticed without anyone
+                # editing a config - and `note_source_success` clears the verdict if it does.
+                self.con.execute(
+                    "UPDATE source_state SET access_state=?, updated_at=?"
+                    " WHERE source_id=? AND consecutive_failures >= ?",
+                    (ACCESS_BLOCKED, now, source_id, ACCESS_REFUSAL_BLOCKING_THRESHOLD),
+                )
 
     def failures(self, *, source: str | None = None, limit: int = 20) -> list[dict[str, Any]]:
         if source:

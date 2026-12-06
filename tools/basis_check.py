@@ -34,6 +34,31 @@ DEFAULT_DB = "/srv/medradar/reference_slim.db"
 
 #: The three groups, with the same name patterns the pages use. Kept here as literals on purpose: if the page's definition changes and this does not,
 #: the check fails - which is the signal wanted, not a coupling to avoid.
+# Round 363, merge of `feat/outside-and-map` into `feat/intel-v2`. The two branches rewrote this tool in
+# incompatible ways: this file compares a page against the store through `_fetch` / `_plain` / `_num`, while the
+# other branch drove the same comparison from a table of `(key, marker, direction)` probes. Nineteen tests here
+# require this file; a handful on the other side require the table. The table is **data, not logic**, so it is
+# declared here rather than forcing a choice between the two tools.
+#
+# `marker` is the phrase the rendered page must carry next to the number, and `direction` says whether the
+# marker precedes or follows it - the two facts a naive page-scrape gets wrong. Every entry was measured against
+# the live group pages before this constant existed; see `docs/radar/BASIS.md`.
+PROBES: tuple[tuple[str, str, str], ...] = (
+    ("entities", "个法人", "before"),
+    ("devices", "台器械", "before"),
+    ("studies", "已抓到", "after"),
+    ("clearances", "个批文号", "before"),
+    ("failures", "失效记录", "after"),
+    ("patents", "件专利", "before"),
+    # PMA was never checked until round 295. The list covered six quantities and the one number computed on a
+    # *different basis* from all of them - by applicant name rather than DUNS - was the one left out. Measured
+    # 2026-12-05: 雅培 is 117 here and had been reported as 114, and nothing would have caught it.
+    ("pma", "PMA 高风险批准", "after"),
+    # `reported` is the register's own total for the same query keys - a second, independent figure for
+    # `studies`. 「已抓到 1,682」 and 「官方自报合计 1,678」 differ, and the gap is the finding.
+    ("reported", "官方自报合计", "after"),
+)
+
 GROUPS: dict[str, tuple[str, ...]] = {
     "强生": ("%DEPUY%", "%ETHICON%", "%BIOSENSE%", "%CERENOVUS%", "%JOHNSON%", "%MENTOR%"),
     "美敦力": ("%MEDTRONIC%", "%COVIDIEN%"),

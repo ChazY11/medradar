@@ -100,6 +100,14 @@ entries:
     status: GREEN
     content: json
     synthetic: false
+  # Round 357. The intelligence desk's first record: quotes from Boston Scientific's 10-Q plus MedRadar's own
+  # analysis. Editorial source, reviewed in a diff like code - which is why it lives under `medradar/radar/intel/`
+  # and not under `data/`, which .gitignore excludes (the first commit silently skipped it there).
+  - path: medradar/radar/intel/events.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
   - path: docs/data/data_001/evidence/real-sync.json
     source_id: medradar_derived_artifacts
     status: GREEN

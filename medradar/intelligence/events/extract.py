@@ -224,6 +224,37 @@ def extract_acquisitions(
     return events
 
 
+#: 重大协议的对手方。8-K `item 1.01` 的正文几乎总以「entered into a … agreement with X」交代对方是谁，
+#: 但标题里只有申报人自己——round 123 实测：18 条 licensing 事件，**没有一条**有对手方。授权/合作情报的价值就在对方是谁。
+_COUNTERPARTY = re.compile(
+    # 备选顺序必须"长在前"：`(?:a|an|the)` 会先把 "an underwriting" 的 "a" 吃掉，留下 "n underwriting"。
+    r"(?:entered into|entering into|concluded|signed)\s+(?:an|a|the)?\s*"
+    # 真实文本常把协议简称塞在中间：`underwriting agreement (the "EUR Underwriting Agreement") with Barclays Bank PLC`。
+    r"(?P<kind>[\w\s\-]{2,40}?)\s*(?:agreement|arrangement|contract)\s*(?:\([^)]{0,90}\))?\s*"
+    r"(?:with|among|between)\s+"
+    r"(?P<party>[A-Z\u4e00-\u9fff][\w&.,'\- \u4e00-\u9fff]{2,70})",
+    re.IGNORECASE,
+)
+
+#: 修剪对手方名后面的目的状语与修饰语：`X for the sale of products`、`Y to develop catheters`、
+#: `Bank of America, N.A., as administrative agent` 里的 `as …` 都不是名字的一部分。
+_PARTY_TAIL = re.compile(
+    # 逗号前不一定有空格（"Barclays Bank PLC, Citigroup …"），所以逗号单独处理；
+    # 目的/修饰语（for / to / as / pursuant …）则要求前置空白，避免切坏 "N.A." 这类缩写。
+    r",\s+.*$|\s+(?:and|for|to|as|pursuant|whereby|which|in order)\s+.*$", re.IGNORECASE)
+
+
+def extract_counterparty(text: str) -> tuple[str, str] | None:
+    """从 8-K 正文里取（协议类型, 对手方）。取不到返回 None——不猜。"""
+    for match in _COUNTERPARTY.finditer(text or ""):
+        party = _PARTY_TAIL.sub("", match.group("party")).strip(" ,.;:")
+        kind = re.sub(r"\s+", " ", match.group("kind")).strip().lower()
+        if len(party) < 3 or party.lower().startswith(("the ", "us ", "its ")):
+            continue
+        return party, kind
+    return None
+
+
 def _sentence(paragraph: str, start: int, end: int) -> str:
     """The sentence around a match, so a quote can be pasted back into the source and found."""
     left = paragraph.rfind(". ", 0, start)

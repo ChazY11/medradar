@@ -733,18 +733,19 @@ def compare_markdown(companies: Sequence[Mapping[str, Any]]) -> str:
     for label, key in (("注册设备", "devices"), ("批文", "clearances"), ("失效记录", "failures"),
                        ("在研试验", "trials"), ("专利", "patents"), ("相关论文", "papers")):
         def _value(c: Mapping[str, Any]) -> str:
-            # Round 77: a group has no defined paper basis, and `or 0` printed 「相关论文 0」 into a downloadable file - "no research" about a company
-            # with thousands of papers. The page says 「— 不比较」; the file must say something equally honest.
             if c.get(key) is None:
+                # Round 290. `None` means "not compared on this basis" - a group has no paper basis - and
+                # `or 0` below wrote **0**, which says "no research" about a company with thousands.
                 return "—（不比较）"
-            if key == "patents" and c.get("patent_gap") == "group_partial_coverage":
-                # The group holds patents; they are a sample of what the source reports. 「未收录」 would say we have none, which is false.
-                return f"{int(c.get(key) or 0):,}（样本）"
             if _uncovered(c, key):
                 return "未收录"
             if key == "clearances" and not (c.get(key) or 0) and c.get("clearances_unlinked"):
                 # Same distinction as the page: no 510(k) in our table carries this DUNS.
                 return "0（未关联）"
+            if key == "patents" and c.get("patents_coverage") == "sample":
+                # A count drawn from the 980-patent sample read as a census: 178 looked like everything
+                # there is. The page has said 「在库里 980 件这个样本之内」 since round 271; the file did not.
+                return f"{c.get('patents') or 0:,}（样本）"
             return f"{c.get(key) or 0:,}"
 
         lines.append(f"| {label} | " + " | ".join(_value(c) for c in found) + " |")
@@ -824,9 +825,12 @@ def compare_csv(companies: Sequence[Mapping[str, Any]]) -> str:
             # An explicit coverage column, because a CSV has no room for the sentence: the number stays a
             # number and the truth travels beside it.
             "" if _uncovered(item, "patents") else (item.get("patents") or 0),
-            "no" if _uncovered(item, "patents") else "yes",
-            # Round 77: `papers` is `None` when the basis is undefined (a group has no paper basis). `or 0` wrote a zero into a **downloadable
-            # file**, which then travels without the page's 「— 不比较」 next to it. An empty cell says "no value", which is the truth.
+            # Round 290. A sample-based patent count must not claim `covered=yes`: 178 of a 980-patent
+            # sample is not a census, and a reader who sees `yes` beside 178 has been told it is one.
+            ("no" if item.get("patents_coverage") == "sample"
+             else "no" if _uncovered(item, "patents") else "yes"),
+            # Round 290. `None` is "not compared on this basis" - a group has no paper basis. `or 0` wrote
+            # 0, which in a downloaded file reads as "no research" rather than "not measured".
             "" if item.get("papers") is None else (item.get("papers") or 0),
             ";".join(item.get("product_codes") or []),
             # "Dental:8;Orthopedic:2" - the count matters, not only the name.

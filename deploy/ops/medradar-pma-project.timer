@@ -1,0 +1,12 @@
+[Unit]
+Description=Project PMA observations into the reference store every six hours
+
+[Timer]
+# Not OnBootSec=0: the projection runs after the first collection cycle has something to say, and a
+# boot-time run would race the scheduler's own start-up.
+OnBootSec=30min
+OnUnitActiveSec=6h
+Unit=medradar-pma-project.service
+
+[Install]
+WantedBy=timers.target

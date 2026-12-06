@@ -107,6 +107,20 @@ if [ -f "$RELEASE/deploy/preprint_nightly.sh" ]; then
     install -m 755 -o root -g root "$RELEASE/deploy/preprint_nightly.sh" /srv/medradar/intel/preprint_nightly.sh
     echo "      /srv/medradar/intel/preprint_nightly.sh"
 fi
+# Round 360: `deploy/intel/` held four scripts (fill_papers.sh, fill_patents.sh, harvest_papers.sh, pipeline.py)
+# that **no loop installed** - every one reached /srv/medradar/intel/ by hand, which is the same defect rounds 81
+# and 82 fixed for `deploy/ops/`. The daily brief joins them, and this loop is what makes a new intel script
+# impossible to forget. Measured 2026-12-06: the four installed copies dated from Nov 25 while the repo had moved.
+if [ -d "$RELEASE/deploy/intel" ]; then
+    for script in "$RELEASE"/deploy/intel/*.sh "$RELEASE"/deploy/intel/*.py; do
+        [ -f "$script" ] || continue
+        target="/srv/medradar/intel/$(basename "$script")"
+        if ! cmp -s "$script" "$target" 2>/dev/null; then
+            install -m 755 -o root -g root "$script" "$target"
+            echo "      $target"
+        fi
+    done
+fi
 if [ -d "$RELEASE/deploy/systemd" ]; then
     UNITS_CHANGED=0
     for unit in "$RELEASE"/deploy/systemd/*.service "$RELEASE"/deploy/systemd/*.timer; do
@@ -126,11 +140,46 @@ fi
 # Round 49: the operational scripts in `deploy/ops/` live outside the release too, and a stale copy of one of them is exactly the drift this
 # script exists to prevent. Installing them here means a new watch script cannot be forgotten on the next deploy.
 if [ -d "$RELEASE/deploy/ops" ]; then
-    for script in "$RELEASE"/deploy/ops/*.sh; do
+    # Round 81: this loop globbed `*.sh` only, so `radar_health.py` - the health probe the timer runs
+    # from `/srv/medradar/ops/` - was copied once by hand and never again. Measured 2026-12-05: the
+    # live copy and the Nov 30 release copy had the same md5, which looked like "in sync" and was
+    # actually "never updated". `tools/deploy_drift.py` lists that path, so drift would have caught it
+    # eventually; a deploy that silently skips a file the drift checker knows about is the worse deal.
+    for script in "$RELEASE"/deploy/ops/*.sh "$RELEASE"/deploy/ops/*.py; do
         [ -f "$script" ] || continue
         target="/srv/medradar/ops/$(basename "$script")"
         if ! cmp -s "$script" "$target" 2>/dev/null; then
             install -m 755 -o medradar -g medradar "$script" "$target"
+            echo "      $target"
+        fi
+    done
+fi
+# Round 82: `deploy/ops/` is not only scripts - it also holds the units for the warm timer, the
+# watchdog, the patent window and the PMA projection, plus the polkit rule that lets the web unit
+# start the warm one. None of that was copied by any loop: only `deploy/systemd/` was installed, and
+# `deploy/ops/*.service` reached `/etc/systemd/system/` by hand. Measured 2026-12-05:
+# `medradar-pma-project.service` - shipped in round 53 - was **never installed**, so the PMA
+# projection timer has never run in production. Two directories holding units is the defect; copying
+# both is the fix, and `deploy_drift.py` now watches the second one so the next omission is visible.
+if [ -d "$RELEASE/deploy/ops" ]; then
+    ops_units_changed=0
+    for unit in "$RELEASE"/deploy/ops/*.service "$RELEASE"/deploy/ops/*.timer; do
+        [ -f "$unit" ] || continue
+        target="/etc/systemd/system/$(basename "$unit")"
+        if ! cmp -s "$unit" "$target" 2>/dev/null; then
+            install -m 644 -o root -g root "$unit" "$target"
+            echo "      $target"
+            ops_units_changed=1
+        fi
+    done
+    if [ "$ops_units_changed" -eq 1 ]; then
+        systemctl daemon-reload
+    fi
+    for rule in "$RELEASE"/deploy/ops/*.rules; do
+        [ -f "$rule" ] || continue
+        target="/etc/polkit-1/rules.d/$(basename "$rule")"
+        if ! cmp -s "$rule" "$target" 2>/dev/null; then
+            install -m 644 -o root -g root "$rule" "$target"
             echo "      $target"
         fi
     done

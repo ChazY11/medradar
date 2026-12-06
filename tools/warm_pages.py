@@ -40,6 +40,11 @@ DEFAULT_PAGES: tuple[tuple[str, str], ...] = (
     ("answer", "/answer?" + urllib.parse.urlencode({"q": "Biomet"})),
     # Round 2 of the programme: measured after a restart on 2026-12-03, these were left out and a reader paid for it -
     # /radar 12.2 s, /trials 1.1 s, /code 0.55 s, /areas 0.49 s cold against 0.01-0.02 s warm.
+    # The 17-second page. Measured 2026-12-05: /api/radar/technology-map is 10.0 s cold and
+    # 0.75-1.25 s warm, and its snapshot cache expires every 600 s - so without this line one
+    # reader every ten minutes pays the whole rebuild, and on a single worker everyone behind
+    # them waits too. Warming it moves that cost to a timer.
+    ("techmap", "/api/radar/technology-map"),
     ("radar", "/radar"),
     ("trials", "/trials"),
     ("code", "/code?" + urllib.parse.urlencode({"code": "NKB"})),
@@ -73,6 +78,13 @@ def area_pages(reference: str | None = None) -> tuple[tuple[str, str], ...]:
 
 #: Warm is under this; above it the page is still paying first-touch cost.
 DEFAULT_BUDGET = 2.5
+
+#: Pages whose cold build is legitimately longer than the shared budget. The technology map rebuilds
+#: a 138k-node / 109k-edge projection on first call - measured 2026-12-05: **10.0 s cold, 0.75-1.25 s
+#: warm** - and the snapshot cache that makes it warm expires after 600 s. A 2.5 s budget would call
+#: that a warm-up failure when it is the work itself, so this page carries its own ceiling and the
+#: warm timer runs more often than the cache expires.
+PAGE_BUDGET: dict[str, float] = {"techmap": 30.0}
 
 
 def fetch(base: str, path: str, auth: str, timeout: float) -> tuple[int, float, int]:
@@ -144,7 +156,8 @@ def main(argv: list[str] | None = None) -> int:
         if load1 > args.busy_load:
             print(f"  说不了：盒子忙（load1 {load1:.2f} > {args.busy_load:.2f}）——负载下的延迟预算测的是负载，不是预热")
             return 3
-        slow = [row for row in rows if row["seconds"] > args.budget]
+        slow = [row for row in rows
+                if row["seconds"] > PAGE_BUDGET.get(row["page"], args.budget)]
         if slow:
             # Round 43, measured: the same command returned 1 and then 0 a minute apart. A single page over budget is usually the first request
             # after a restart paying the cold OS cache, not "the warm-up did not run" - so the slow pages are re-measured once before they are
@@ -155,7 +168,7 @@ def main(argv: list[str] | None = None) -> int:
             for row in slow:
                 status, seconds, size = fetch(args.base, row["path"], auth, args.timeout)
                 row.update({"status": status, "seconds": round(seconds, 2), "bytes": size})
-                if seconds > args.budget:
+                if seconds > PAGE_BUDGET.get(row["page"], args.budget):
                     still.append(row)
             if still:
                 print("  冷启动还没做完：" + "、".join(f'{row["page"]} {row["seconds"]}s' for row in still)
