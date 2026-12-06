@@ -383,3 +383,29 @@ def test_the_counterparty_of_a_material_agreement_is_extracted_without_its_purpo
 
     # 取不到就返回 None——不猜一个"看起来像公司"的名字
     assert extract_counterparty("The Company filed its quarterly report.") is None
+
+
+def test_the_scan_cli_survives_its_own_store_block(tmp_path):
+    """`--store` 跑完后还要读延迟：这两步必须在同一个连接里。
+
+    round 124 实测：`backfill_latency = store.latency_hours(...)` 比 `with EventStore(...)` 少缩进 4 格，
+    于是连接已关闭、每次带 `--store` 的运行都在末尾抛 `sqlite3.ProgrammingError: Cannot operate on a closed database`。
+    数据其实已经写进去了（upsert 在前），所以从"新增 N"这行缺失看不出来是崩溃——只是永远不打印。
+
+    这类缺陷只有真跑一次 CLI 才能抓到：单元测试直接调 store 不会经过那段缩进。
+    """
+    import subprocess
+    import sys
+    from pathlib import Path as _P
+
+    repo = _P(__file__).resolve().parents[1]
+    db = tmp_path / "cli.db"
+    proc = subprocess.run(
+        [sys.executable, str(repo / "tools" / "ops" / "scan_commercial_events.py"),
+         "--cik", "885725", "--since", "2026-11-01", "--limit", "2", "--store", str(db)],
+        capture_output=True, text=True, timeout=300, cwd=str(repo),
+    )
+    assert proc.returncode == 0, proc.stderr[-600:]
+    assert "事件库" in proc.stdout, proc.stdout[-600:]
+    assert "closed database" not in proc.stderr, proc.stderr[-600:]
+    assert db.exists() and db.stat().st_size > 0

@@ -273,7 +273,10 @@ def main(argv: list[str] | None = None) -> int:
             by_source = store.counts_by_source()
             by_type = store.counts_by_type()
             live_latency = store.latency_hours(phase="live")
-        backfill_latency = store.latency_hours(phase="backfill")
+            # round 124：这一行原先少缩进 4 格，落在 `with EventStore(...)` 之外——连接已关闭，
+            # 每次 `--store` 运行都在这里抛 sqlite3.ProgrammingError: Cannot operate on a closed database。
+            # 数据其实已经写进去了（upsert_many 在前），所以此前只看到"新增 N"打印缺失，看不出是崩溃。
+            backfill_latency = store.latency_hours(phase="backfill")
         print(f"  事件库 {args.store}: 新增 {counts['inserted']} · 更新 {counts['updated']}")
         print(f"    库内按来源: {by_source}")
         print(f"    库内按类型: {by_type}")

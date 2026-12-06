@@ -39,7 +39,6 @@ def main() -> int:
     index = 0
     while index < len(lines):
         line = lines[index]
-        out.append(line)
         if line.startswith("## "):
             heading = line[3:].strip()
             # 标题带日期前缀（`## 2026-12-05 — …`），所以用包含匹配而不是前缀匹配。
@@ -50,17 +49,22 @@ def main() -> int:
                 while end < len(lines) and not lines[end].startswith("## "):
                     end += 1
                 block = lines[index:end]
+                # round 124 事故：这里曾把标题行 push 进 out 后**直接跳到块尾**，块内正文从未写回，
+                # LEARNINGS.md 从 702 行掉到 490 行。现在把整块先写出去，再在块尾追加 Prevention。
+                trimmed = list(block)
                 if not re.search(r"(?i)prevent|预防|guardrail|lesson", "\n".join(block)):
-                    while out and out[-1] == "":
-                        out.pop()
+                    while trimmed and trimmed[-1].strip() == "":
+                        trimmed.pop()
+                    out.extend(trimmed)
                     out.append("")
                     out.append(f"**Prevention:** {PREVENTIONS[match]}")
                     out.append("")
                     added += 1
-                    if end < len(lines):
-                        out.append("")
+                else:
+                    out.extend(block)
                 index = end
                 continue
+        out.append(line)
         index += 1
 
     path.write_text("\n".join(out), encoding="utf-8")

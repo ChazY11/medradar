@@ -1,0 +1,10 @@
+[Unit]
+Description=MedRadar event discovery (four sources, small windows, idempotent)
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=medradar
+ExecStart=/bin/sh /srv/medradar/intel/scan_events.sh
+TimeoutStartSec=1800
+Nice=10
