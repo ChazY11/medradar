@@ -809,10 +809,6 @@ def summary(store, group: Group) -> dict[str, Any]:
         "clearance_sample": _clearance_sample(store, group),
         "reported": sum(item["reported"] for item in queries),
         "complete_keys": sum(1 for item in queries if item["complete"]),
-        "clearances": clearances,
-        "clearance_coverage": clearance_coverage(store),
-        "failures": failures,
-        "timeline": _timeline(store, group),
-        "patents": _patents(store, group),
+        # The page decides whether to render from this, so it has to survive every merge of this dict.
         "available": bool(entities or queries),
     }
