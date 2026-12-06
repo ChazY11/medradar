@@ -155,7 +155,7 @@ jobs:
     name: kernel
     runs-on: ubuntu-latest
     steps:
-      - name: Check out the repository (full history: drift resolves origin/main)
+      - name: "Check out the repository (full history: drift resolves origin/main)"
         uses: actions/checkout@v4
         with:
           fetch-depth: 0

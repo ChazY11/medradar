@@ -25,7 +25,7 @@ repository still cite the failures they came from (`tools/kernel/VENDORED.md`).
 
 ### Gate 14 is not in CI, and that is measured rather than forgotten
 
-`governance.yml` runs seven jobs - `state`, `views`, `frozen`, `licence`, `links`, `rule-audit`, `kernel` - and none of
+`governance.yml` runs eight jobs - `state`, `views`, `frozen`, `licence`, `links`, `tool-index`, `rule-audit`, `kernel` - and none of
 them can host this one. `tools/fda_id_check.py` opens the **3.74 GB** reference store to render the ten group pages
 before it checks anything, and a GitHub runner does not have it.
 
