@@ -99,6 +99,18 @@ def observation_counts(db: str) -> dict[str, int]:
         conn.close()
 
 
+def event_counts(db: str) -> dict[str, int]:
+    """事件库里每个来源产出了多少条事件（表不存在 = 0，不是错误）。"""
+    conn = sqlite3.connect(f"file:{db}?mode=ro", uri=True, timeout=60)
+    try:
+        return {str(row[0]): int(row[1]) for row in
+                conn.execute("SELECT source_id, COUNT(*) FROM intel_event GROUP BY 1")}
+    except sqlite3.Error:
+        return {}
+    finally:
+        conn.close()
+
+
 def load_sources(db: str) -> list[dict]:
     conn = sqlite3.connect(f"file:{db}?mode=ro", uri=True, timeout=60)
     conn.row_factory = sqlite3.Row
@@ -129,10 +141,11 @@ def main(argv: list[str] | None = None) -> int:
     real_counts = observation_counts(args.db)
     for row in rows:
         row["observations_total"] = real_counts.get(str(row["source_id"]), 0)
+    real_events = event_counts(args.db)
     by_id = {str(row["source_id"]): row for row in rows}
     registry: list[dict] = []
     for source_id, row in by_id.items():
-        produced = source_id in EVENT_SOURCES
+        produced = source_id in EVENT_SOURCES or real_events.get(source_id, 0) > 0
         state, why = classify(row, produced_events=produced)
         registry.append({
             "source_id": source_id,
@@ -145,6 +158,7 @@ def main(argv: list[str] | None = None) -> int:
             "state": state,
             "why": why,
             "events": bool(produced),
+            "event_rows": real_events.get(source_id, 0),
         })
 
     # 事件扫描器覆盖、但不在台账里的来源（SEC），单独列出，避免"不在台账 = 不存在"
@@ -154,8 +168,13 @@ def main(argv: list[str] | None = None) -> int:
         registry.append({
             "source_id": source_id, "label": "SEC EDGAR 申报正文（事件扫描器）",
             "cadence_hours": None, "observations": None, "last_success": None,
-            "last_failure": None, "failures": 0, "state": "CONNECTED",
-            "why": info["evidence"], "events": True, "adapter": info["adapter"], "covers": info["covers"],
+            "last_failure": None, "failures": 0,
+            # 有事件库里的行才算 OPERATIONAL；"扫描器存在"只值 CONNECTED。
+            "state": "OPERATIONAL" if real_events.get(source_id, 0) > 0 else "CONNECTED",
+            "why": ((f"事件库 {real_events.get(source_id, 0)} 条 · " + info["evidence"])
+                    if real_events.get(source_id, 0) else info["evidence"]),
+            "events": True, "event_rows": real_events.get(source_id, 0),
+            "adapter": info["adapter"], "covers": info["covers"],
         })
 
     counts: dict[str, int] = {}
@@ -169,11 +188,12 @@ def main(argv: list[str] | None = None) -> int:
 
     print(f"  数据源 {len(registry)} 个 · " + " · ".join(f"{k} {v}" for k, v in sorted(counts.items())))
     print()
-    print(f"    {'来源':<22}{'状态':<13}{'观测':>9}  {'最近成功':<17}{'依据'}")
+    print(f"    {'来源':<22}{'状态':<13}{'观测':>9}{'事件':>6}  {'最近成功':<17}{'依据'}")
     for item in sorted(registry, key=lambda r: (r["state"] != "OPERATIONAL", r["source_id"])):
         obs = "—" if item["observations"] is None else f"{item['observations']:,}"
         last = (item["last_success"] or "—")[:16]
-        print(f"    {item['source_id'][:21]:<22}{item['state']:<13}{obs:>9}  {last:<17}{item['why'][:52]}")
+        events = item.get("event_rows") or 0
+        print(f"    {item['source_id'][:21]:<22}{item['state']:<13}{obs:>9}{events:>6}  {last:<17}{item['why'][:52]}")
 
     print()
     print("  六大网络的覆盖（空 = 该网络今天没有可产出情报的来源）:")

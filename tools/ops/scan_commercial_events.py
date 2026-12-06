@@ -48,6 +48,26 @@ WATCHLIST = {
 }
 
 
+def _phase(published: str | None) -> str:
+    """披露时间距现在多久决定这是“实时发现”还是“历史回填”。
+
+    指令 §5/§10：**历史回填不得冒充实时**。第一次扫历史申报，事件发生在几个月前——那条记录的 discovery_phase 必须是 backfill，
+    否则“发现延迟中位 940 小时”会被读成“我们慢了 39 天”，而真相是我们今天才开始看。
+    """
+    if not published:
+        return "backfill"
+    from datetime import datetime, timezone
+
+    try:
+        moment = datetime.fromisoformat(str(published).replace("Z", "+00:00"))
+    except ValueError:
+        return "backfill"
+    if moment.tzinfo is None:
+        moment = moment.replace(tzinfo=timezone.utc)
+    age_hours = (datetime.now(timezone.utc) - moment).total_seconds() / 3600.0
+    return "live" if age_hours <= 48 else "backfill"
+
+
 def events_for_company(name: str, cik: int, since: str, limit: int) -> list[Event]:
     out: list[Event] = []
     for filing in edgar.filings(cik, since=since, limit=limit,
@@ -118,6 +138,8 @@ def events_for_company(name: str, cik: int, since: str, limit: int) -> list[Even
                     published_at=filing.filed,
                 )
             )
+    for event in out:
+        event.discovery_phase = _phase(event.source_published_at)
     return out
 
 
@@ -128,6 +150,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--since", default="2026-09-01", help="只取该日期之后的申报")
     parser.add_argument("--limit", type=int, default=40, help="每家公司最多看多少份申报")
     parser.add_argument("--out", default="", help="事件写入 JSONL 的路径")
+    parser.add_argument("--store", default="", help="写入事件库（radar.db 路径），跨运行幂等")
     args = parser.parse_args(argv)
 
     targets: list[tuple[str, int]] = []
@@ -158,6 +181,26 @@ def main(argv: list[str] | None = None) -> int:
         for stage in event.extra.get("status_history") or []:
             if len(event.extra["status_history"]) > 1:
                 print(f"        状态史: {stage['event_date']} {stage['status']}")
+
+    if args.store:
+        from medradar.intelligence.events.store import EventStore
+
+        with EventStore(args.store) as store:
+            counts = store.upsert_many(merged, source_id="sec_edgar")
+            by_source = store.counts_by_source()
+            by_type = store.counts_by_type()
+            live_latency = store.latency_hours(phase="live")
+        backfill_latency = store.latency_hours(phase="backfill")
+        print(f"  事件库 {args.store}: 新增 {counts['inserted']} · 更新 {counts['updated']}")
+        print(f"    库内按来源: {by_source}")
+        print(f"    库内按类型: {by_type}")
+        for label, values in (("实时发现（live）", live_latency), ("历史回填（backfill）", backfill_latency)):
+            if not values:
+                continue
+            middle = values[len(values) // 2]
+            print(f"    {label}: 中位 {middle:.1f} 小时 · 最短 {values[0]:.2f} · 最长 {values[-1]:.1f} · 样本 {len(values)}")
+        if not live_latency:
+            print("    说明：目前没有 live 样本——回填的延迟数字不代表雷达的实时能力")
 
     if args.out:
         path = Path(args.out)
