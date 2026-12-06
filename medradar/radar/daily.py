@@ -204,11 +204,21 @@ def _item(item: Mapping[str, Any]) -> str:
     score = item.get("importance")
     weight = f'<span class="small muted">重要性 {esc(score)}/5</span> · ' if isinstance(score, int) else ""
     summary = str(item.get("summary") or "")
+    # Founder rule 5: 每条判断标「分析判断」或「推断」，并给依据；不能证实的地方写进「还不知道的」. The label belongs
+    # on the page, not implied - a reader has to be able to tell a filed fact from the editor's inference without
+    # being told twice. Both fields come from the same model call that writes the summary, and both may be absent.
+    judgement = ""
+    if item.get("analysis"):
+        judgement += (f'<p class="small"><b>分析判断</b>：{esc(item.get("analysis"))} '
+                      '<span class="muted">（编辑推断，依据是标题与来源摘要，不是原文全文）</span></p>')
+    if item.get("unknown"):
+        judgement += f'<p class="small muted"><b>还不知道的</b>：{esc(item.get("unknown"))}</p>'
     return (
         f'<li class="daily-item daily-{esc(tone)}{" daily-repeat" if item.get("repeat_of") else ""}">'
         f'<p class="daily-kind">{esc(KIND_LABEL.get(kind, kind))}</p>'
         f'<h3>{esc(item.get("title"))}</h3>'
         + (f'<p class="small">{esc(summary)}</p>' if summary else "")
+        + judgement
         + entity
         + repeat
         + f'<p class="small muted">{weight}披露时间 {esc(item.get("published_raw") or "来源未给")}'

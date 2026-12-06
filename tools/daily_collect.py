@@ -623,12 +623,16 @@ def enrich_with_llm(items: list[dict[str, Any]], *, key: str, model: str,
                     "summary": (item.get("summary") or "")[:220],
                     "source": item.get("source", "")} for offset, item in enumerate(chunk)]
         instruction = (
-            "你是医疗器械行业情报编辑。对下面每一条，给出："
+            "你是医疗器械行业情报编辑。对下面每一条，给出五个字段："
             "kind（只能是 merger / approval / clinical / regulatory / clearance / trial / other 之一）、"
             "summary（25 个汉字以内的中文摘要，只写这条自己说了什么，不要推测影响）、"
-            "importance（1-5 的整数，5 最重要；并购与审批高于常规清关）。"
+            "importance（1-5 的整数，5 最重要；并购与审批高于常规清关）、"
+            "why（40 个汉字以内，**这条为什么值得一类研发人员知道**。必须能指回标题或摘要里的字，"
+            "不能引入标题没有的公司、数字或监管程序。这会被印成「分析判断」。）、"
+            "unknown（30 个汉字以内，**要判断它的影响还缺什么**——例如「未披露交易金额」「未说明产品是否已在中国注册」。"
+            "如果你从标题就能确定影响，写「」空串。这会被印成「还不知道的」。）。"
             "不要编造标题里没有的事实。只输出 JSON：{\"items\":[{\"i\":序号,\"kind\":\"…\","
-            "\"summary\":\"…\",\"importance\":整数}]}"
+            "\"summary\":\"…\",\"importance\":整数,\"why\":\"…\",\"unknown\":\"…\"}]}"
         )
         body = json.dumps({
             "model": model,
@@ -637,7 +641,7 @@ def enrich_with_llm(items: list[dict[str, Any]], *, key: str, model: str,
                 {"role": "user", "content": instruction + "\n\n" + json.dumps(payload, ensure_ascii=False)},
             ],
             "temperature": 0,
-            "max_tokens": 2000,
+            "max_tokens": 3000,
             "response_format": {"type": "json_object"},
         }).encode()
         request = urllib.request.Request(
@@ -669,6 +673,16 @@ def enrich_with_llm(items: list[dict[str, Any]], *, key: str, model: str,
             if kind in allowed:
                 target["kind"] = kind
                 target["kind_source"] = "model"
+            # Round 377. Founder rule 5: 每条判断标「分析判断」或「推断」，并给依据；不能证实的地方写进「还不知道的」.
+            # The brief carried titles and a 25-character summary and **no judgement at all**. These two fields are
+            # that judgement, kept in their own keys so the page can label them as such - a reader must be able to
+            # tell a reported fact from the editor's inference without being told twice.
+            why = str(answer.get("why") or "").strip()
+            if why:
+                target["analysis"] = why[:80]
+            gap = str(answer.get("unknown") or "").strip()
+            if gap:
+                target["unknown"] = gap[:60]
             summary = str(answer.get("summary") or "").strip()
             if summary:
                 target["summary"] = summary[:200]
