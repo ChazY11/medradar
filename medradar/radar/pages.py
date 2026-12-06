@@ -3714,10 +3714,6 @@ def _bodyless_totals(data: Any, abstracts: Mapping[str, Any], *, rows: Sequence[
             "unseen": max(0, total - downgraded - absent)}
 
 
-def _absent_only(abstracts: Mapping[str, Any]) -> Mapping[str, Any]:
-    """The subset that carries an absence marker - `lookup` already distinguishes, this keeps the call sites readable."""
-    return {key: value for key, value in abstracts.items()
-            if isinstance(value, Mapping) and value.get("no_abstract")}
 
 
 def _bodyless_summary_counts() -> dict[str, Any]:
@@ -10639,22 +10635,6 @@ def single_flight(cache: dict[str, Any], key: str, ttl: float, render: Any) -> s
 
 #: Rows + kind on every export response, so a checker can compare two numbers instead of parsing a CSV. Round 91: only the
 #: trials branch carried `X-Medradar-Rows`; the other five were unverifiable.
-def _attachment(body_text: str, fmt: str, filename: str, *, rows: int, kind: str, extra: dict[str, str] | None = None) -> Any:
-    from fastapi.responses import Response
-
-    headers = {
-        "Content-Disposition": f'attachment; filename="{filename}"',
-        "X-Medradar-Rows": str(int(rows)),
-        "X-Medradar-Kind": kind,
-    }
-    headers.update(extra or {})
-    return Response(
-        content=body_text.encode("utf-8"),
-        media_type={"md": "text/markdown; charset=utf-8",
-                    "csv": "text/csv; charset=utf-8",
-                    "json": "application/json; charset=utf-8"}.get(fmt, "text/plain"),
-        headers=headers,
-    )
 
 
 def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) -> Any:
