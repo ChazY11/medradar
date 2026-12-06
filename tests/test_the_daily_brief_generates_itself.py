@@ -110,3 +110,43 @@ def test_the_runner_reads_the_release_copy_not_a_duplicate():
     assert (ROOT / "tools" / "daily_collect.py").exists()
     assert not (ROOT / "deploy" / "intel" / "daily_collect.py").exists(), (
         "a second copy under deploy/ will drift from tools/")
+
+
+def test_a_stale_brief_says_how_old_it_is():
+    """The 07:00 timer is the only step with no human in it, and a failed run leaves no trace on the page.
+
+    Measured 2026-12-06: nothing on /daily compared its own date to the clock, so a reader looking for 「昨天发生了
+    什么」 would see yesterday's brief and no way to tell it was not today's.
+    """
+    from medradar.radar import daily
+
+    payload = {"date": "2026-12-04", "generated_at": "x", "method": "m", "sources": [],
+               "backfilled": False, "run_date": "2026-12-04",
+               "counts": {"items": 0, "linked_to_register": 0, "with_archive_reading": 0, "repeats": 0},
+               "items": []}
+    page = daily.page("2026-12-04", payload, dates=["2026-12-04"], today="2026-12-06")
+    assert "最新一份不是今天的" in page
+    assert "2026-12-04" in page and "2026-12-06" in page
+    assert "2</b> 天前" in page
+
+
+def test_todays_brief_carries_no_staleness_banner():
+    from medradar.radar import daily
+
+    payload = {"date": "2026-12-06", "generated_at": "x", "method": "m", "sources": [],
+               "backfilled": False, "run_date": "2026-12-06",
+               "counts": {"items": 0, "linked_to_register": 0, "with_archive_reading": 0, "repeats": 0},
+               "items": []}
+    page = daily.page("2026-12-06", payload, dates=["2026-12-06"], today="2026-12-06")
+    assert "最新一份不是今天的" not in page
+
+
+def test_the_banner_states_the_fact_and_not_a_cause():
+    """A dead source, a stopped timer and a full disk look identical from here, so the page claims none of them."""
+    from medradar.radar import daily
+
+    banner = daily._staleness_banner("2026-12-04", "2026-12-06")
+    assert "你正在读的不是今天的简报" in banner
+    assert "可能是采集失败，也可能是定时任务没有跑" in banner
+    for guess in ("定时器故障", "磁盘已满", "源已失效"):
+        assert guess not in banner

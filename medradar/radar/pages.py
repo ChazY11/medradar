@@ -319,6 +319,7 @@ def _landing_daily(limit: int = 5) -> str:
         f'<p class="small muted">这里不需要你输入任何关键词。<b>{esc(dates[0])}</b> 这一天：'
         f'{n(counts.get("items"))} 条，其中 {n(counts.get("linked_to_register"))} 条能挂到已建档的企业上。</p>'
         + backfill
+        + _daily._staleness_banner(dates[0])
         + '<ol class="daily-list" style="list-style:none;padding:0">' + "".join(rows) + '</ol>'
         + more
         + f'<p class="small"><a href="{day_url}">这一天的全部 →</a>'

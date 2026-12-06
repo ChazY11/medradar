@@ -236,7 +236,8 @@ def _sources_block(payload: Mapping[str, Any]) -> str:
 
 
 def page(date: str, payload: Mapping[str, Any] | None, *, dates: Sequence[str] = (),
-         layout: Any = None, crumbs: Any = None, root: Path | None = None) -> str:
+         layout: Any = None, crumbs: Any = None, root: Path | None = None,
+         today: str | None = None) -> str:
     """One day of the brief. A missing day is stated as missing."""
     from . import pages as _pages
 
@@ -277,6 +278,7 @@ def page(date: str, payload: Mapping[str, Any] | None, *, dates: Sequence[str] =
            if counts.get("repeats") else '')
         + '。不需要搜索，从上往下读就是这一天的行业动态。</p>'
         + _backfill_banner(payload)
+        + _staleness_banner(date, today)
         + '<p class="small muted">' + " · ".join(nav) + '</p>'
         + f'<p class="small muted">生成于 {esc(payload.get("generated_at"))}。'
         + esc(payload.get("method") or "") + '</p>'
@@ -309,6 +311,35 @@ def index(*, root: Path | None = None, layout: Any = None, crumbs: Any = None) -
         links = " · ".join(f'<a href="/daily/{esc(d)}">{esc(d)}</a>' for d in dates[:30])
         rendered = rendered.replace('</main>', f'<p class="small muted">历史：{links}</p></main>', 1)
     return rendered
+
+def _staleness_banner(newest: str, today: str | None = None) -> str:
+    """Say how old the newest brief is, when it is not today's.
+
+    The 07:00 timer is the only part of this pipeline with no human in it, and a failed run leaves no trace on the
+    page: `/daily` would keep rendering yesterday's brief with yesterday's date, and a reader scanning for 「昨天发生了
+    什么」 has no way to tell that the newest thing they can see is two days old. Measured 2026-12-06: nothing on the
+    page compared its own date to the clock.
+
+    States the **fact** and not a cause. The page cannot know why a run did not happen - a dead source, a stopped
+    timer and a full disk all look the same from here - and guessing would be the thing this project keeps having to
+    undo. It names the gap, the day the reader is in, and where to look.
+    """
+    current = today or dt.date.today().isoformat()
+    if not newest or newest >= current:
+        return ""
+    try:
+        gap = (dt.date.fromisoformat(current) - dt.date.fromisoformat(newest)).days
+    except ValueError:
+        gap = 0
+    age = "今天" if gap == 0 else (f"<b>{gap}</b> 天前" if gap > 1 else "昨天")
+    return (
+        '<div class="gap"><b>最新一份不是今天的。</b>'
+        f'盘上最新的是 <b>{esc(newest)}</b>（{age}），今天是 <b>{esc(current)}</b>——'
+        f'{esc(current)} 这一天的简报还没有生成。'
+        '<br>可能是采集失败，也可能是定时任务没有跑。页面上看不出是哪一种，'
+        '所以这里只报事实：<b>你正在读的不是今天的简报</b>。</div>'
+    )
+
 
 def _backfill_banner(payload: Mapping[str, Any]) -> str:
     """A day whose label is not the day it ran is a backfill, and says **which of its rows are real history**.
