@@ -35,6 +35,9 @@ import tempfile
 from pathlib import Path
 
 TREES = ("medradar", "tools", "docs", "deploy", "tests")
+#: 根目录的战略与规范文件也要进 release：DATA_STRATEGY.md 是会话恢复时的第一读物，AGENTS.md 是入口。
+#: 它们之前没被部署，于是服务器上的 release 里读不到战略——"持久化"只成立了一半。
+ROOT_DOCS = ("DATA_STRATEGY.md", "AGENTS.md", "CONSTITUTION.md", "PRODUCT_VISION.md")
 HOST = os.environ.get("MEDRADAR_DEPLOY_HOST", "tc")
 ROOT = os.environ.get("MEDRADAR_DEPLOY_ROOT", "/srv/medradar/radar")
 RELEASE = os.environ.get("MEDRADAR_DEPLOY_RELEASE", f"{ROOT}/releases/intel-v4-202611231850")
@@ -69,6 +72,10 @@ def build_tarball(target: Path, sha: str) -> None:
             if not path.exists():
                 raise SystemExit(f"缺少目录 {tree}/——这不是一个完整的发布树")
             archive.add(str(path), arcname=tree, filter=_skip_bytecode)
+        for doc in ROOT_DOCS:
+            path = Path(doc)
+            if path.is_file():
+                archive.add(str(path), arcname=doc)
         stamp = Path("DEPLOY_SHA")
         stamp.write_text(sha + "\n", encoding="utf-8")
         try:

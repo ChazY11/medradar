@@ -92,6 +92,13 @@ def _require_existing_ledger(args) -> int | None:
     一个能悄悄造出第二份情报库的命令，比它坏掉更危险——所以这里改成硬失败。
     """
     paths = radar_paths(args.data_dir)
+    # 更狠的一条：部署出来的 release 目录永远不是台账的家。在那里跑命令、又没显式给 --data-dir，
+    # 无论台账存在与否都拒绝——否则一次误操作就能让"静默第二库"复活（实测：清理后我在 release 里验证防护，
+    # 结果又建了一次）。
+    if not args.data_dir and "/releases/" in str(paths.root):
+        print(f"  拒绝执行：{paths.root} 在部署目录里，不是台账的家。")
+        print("  请用 --data-dir /srv/medradar/data/radar（或 export MEDRADAR_RADAR_DIR=/srv/medradar/data/radar）。")
+        return 2
     if paths.ledger.is_file():
         return None
     if args.data_dir:
