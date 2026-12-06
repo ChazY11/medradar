@@ -15935,7 +15935,9 @@ def test_the_ops_page_prints_rows_and_records_side_by_side():
     # A table with no record key is listed as rows-only with the reason instead of an invented distinct count.
     assert "没有报告编号列" in pages
     # Rendered on /ops (the operator view), where the store is open.
-    assert "count_units = _count_units_block(store)" in pages
+    # Round 108: 改走指纹缓存版；计数不变，只是不再每次重算 5.26M 行。
+    assert "count_units = count_units_cached(store)" in pages
+    assert "def _count_units_block(" in pages
     assert "count_units=count_units" in pages
 
 
@@ -18893,6 +18895,29 @@ def test_the_fresh_render_reuses_data_keyed_to_the_database_identity():
     assert "_timeline_cache" in pages and "_TIMELINE_MAX = 32" in pages
     assert "popitem(last=False)" in pages, "有界缓存必须真的淘汰最旧的"
     assert "_fetch_memo" in tool and "if path not in _fetch_memo:" in tool
+
+
+def test_the_count_units_block_is_cached_by_database_identity():
+    """Programme round 108. Profiling a `/ops` render one step at a time (the page was the slowest in the site at 21-24 s with a fresh render):
+
+        coverage()                0.15 s
+        _count_units_block()      2.22 s   ← 5.26M 行计数 + 去重键
+        data_inventory           0.49 s
+        ops_page() 渲染本身        0.19 s
+
+    The block cannot change without the reference database changing, so it is cached under the same fingerprint as the rest of the page.
+
+    Measured after: `/ops` 带新鲜头 **21-24 s → 8.6-9.8 s** (three consecutive runs: 9.30 / 8.56 / 9.77). `basis_check` stays in the 16-44 s band
+    depending on box load (measured at load 2.77: 34.1 s then 21.1 s) - reported as a band, not averaged into a single flattering number."""
+    from pathlib import Path as _P
+
+    root = _P(__file__).resolve().parents[1]
+    pages = (root / "medradar" / "radar" / "pages.py").read_text(encoding="utf-8")
+
+    assert "_units_cache" in pages
+    assert "def count_units_cached(store: Any) -> str:" in pages
+    assert "count_units = count_units_cached(store)" in pages
+    assert "if fingerprint and _units_cache.get(\"fingerprint\") == fingerprint:" in pages
 
 
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
