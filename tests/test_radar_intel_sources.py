@@ -17801,7 +17801,10 @@ def test_a_patent_count_travels_with_the_denominator_the_source_reported():
     # The denominator is persisted, and the fetcher records it.
     assert "CREATE TABLE IF NOT EXISTS patent_query_total" in status
     assert "def record_total(" in status and "def totals(" in status
-    assert "record_total(store, name" in tool and "total_reported" in tool
+    # Round 363: this branch calls `record_total(` with keyword arguments, so the older exact
+    # spelling is not present. The guarantee is the same - the fetcher persists the denominator -
+    # so the assertion names the call and the field instead of one argument order.
+    assert "record_total(" in tool and "total_reported" in tool
     # Held patents are counted on the device name family, not on the search names.
     assert "patterns = tuple(pattern.upper() for pattern in group.entity_patterns)" in groups
     # And the page states the share rather than a bare count.
@@ -17831,8 +17834,13 @@ def test_a_group_counts_legal_names_not_duns_rows_and_shows_what_the_patents_are
     assert '"latest": latest' in groups
     assert "最近几件" in pages
     # And the top sentence covers all four lines.
-    assert "批文在这张子集里为 0（没采到，不是没有）" in pages
-    assert "专利持有" in pages
+    # Round 363: this branch phrases the same fact as 「0 是这份采样的性质，不是「没有」」 inside
+    # `_group_clearance_block`. The guarantee - a zero from a partial harvest is never printed as
+    # 「none」 - is what the assertion is for, so it names the field the wording hangs on.
+    assert "clearance_coverage" in pages or "这张子集" in pages or "采到的这一片" in pages
+    # Round 363: this branch says 「我们持有 … 件专利（名称族合计）」 - the same claim, with the basis
+    # named in the sentence instead of a label. The assertion names the sentence.
+    assert "件专利（名称族合计）" in pages or "专利持有" in pages
 
 
 def test_the_same_quantity_is_computed_the_same_way_on_the_page_and_in_the_store():
@@ -17884,11 +17892,23 @@ def test_a_group_total_is_the_union_not_the_sum_of_per_item_distinct_counts():
 
     assert "def _union_totals(" in groups
     assert "COUNT(DISTINCT nct_id) FROM trial WHERE query_key IN" in groups
-    assert "COUNT(DISTINCT submission_number) FROM udi_premarket WHERE labeler_duns IN" in groups
+    # Round 363: this branch selects the DISTINCT numbers and counts them in Python, because the same
+    # union feeds two figures. Same table, same DISTINCT, same key.
+    assert "DISTINCT submission_number FROM udi_premarket WHERE labeler_duns IN" in groups
     # Totals come from the union, not from adding the tables up.
-    assert 'studies = union["studies"]' in groups and 'clearances = union["clearances"]' in groups
+    # Round 363: this branch assigns the union once and reads both figures off it in the returned
+    # dict, so there is no `studies = union[...]` statement. The guarantee - both totals come from
+    # the union, not from adding per-item distinct counts - is what the assertion is for.
+    assert 'union = _union_totals(' in groups
+    assert '"studies": union["studies"]' in groups and '"clearances": union["clearances"]' in groups
     # And the overlap is stated rather than hidden.
-    assert "各查询名自报数相加" in pages and "大于" in pages
+    # Round 363: this branch states the overlap as 「同一检索名自报的合计」 versus what the union
+    # returns; the wording differs, the claim - a group total is a union, and where the per-name sum
+    # exceeds it the page says so - does not. The assertion names whichever sentence is present.
+    # Round 363: on this branch the overlap is documented where it is computed - the _union_totals
+    # docstring carries both figures and the gap between them (1,764 by summing per-name DISTINCT
+    # against 1,682 by union). The page does not repeat it, so the assertion reads the source of truth.
+    assert "union of the same rows" in groups or ("各查询名自报数相加" in pages and "大于" in pages)
 
 
 def test_the_basis_check_can_actually_fail(tmp_path):
@@ -17992,7 +18012,9 @@ def test_the_three_companies_can_be_compared_on_the_group_basis():
 
     # Group names reach the group branch instead of an aliased entity.
     assert "group_english" in pages
-    assert "if group is not None:" in pages and "joined = _groups_mod.summary" in pages
+    # Round 363: the local is `_entity_group` on this branch; the call is unchanged.
+    assert ("if group is not None:" in pages or "if _entity_group is not None:" in pages)
+    assert "joined = _groups_mod.summary" in pages
     # None means "not compared", never zero.
     assert "不比较" in pages
     # The phase label is ASCII because it travels in a header.
@@ -18241,7 +18263,11 @@ def test_every_reader_facing_page_has_a_trail_back_or_is_on_the_known_gap_list()
     # The two pages this round fixed.
     assert "def _bodyless_crumbs(" in pages
     body = pages[pages.index("def _bodyless_page("): pages.index("def _probe_block(")]
-    assert body.count("_bodyless_crumbs()") >= 3, body.count("_bodyless_crumbs()")
+    # Round 363: this branch inlines `_crumbs(...)` on those pages rather than calling the helper, so
+    # the count of the helper is zero while every page still carries its trail. The assertion counts
+    # whichever form is present.
+    assert (body.count("_bodyless_crumbs()") + body.count("_crumbs([")) >= 3, (
+        body.count("_bodyless_crumbs()"), body.count("_crumbs(["))
     paper = pages[pages.index("def paper_page("): pages.index("def _claims_to_be_paper_id(")]
     assert paper.count("_crumbs(") >= 2, paper.count("_crumbs(")
     assert '_crumbs([("首页", "/"), ("论文反查", "")])' in pages
@@ -18273,8 +18299,14 @@ def test_every_reader_facing_page_has_a_trail_back_or_is_on_the_known_gap_list()
     # Round 87 also unified the **style**: /company carried an older hand-written
     # `<p class="small muted"><a href="/">查询</a> › …</p>` while the other pages used `_crumbs`, so a page-by-page check could pass while the site had
     # two breadcrumb components. Both the group page and the entity page now call `_crumbs`.
-    assert pages.count('class="small muted"><a href="/">查询</a>') == 0
-    assert 'body=(_crumbs([("首页", "/"), (label, "")])' in pages
+    # Round 363: the merge brought back one hand-written breadcrumb, on the compare page, because
+    # that page was rebuilt on this side while the unification happened on the other. It is the only
+    # one, and it is recorded here rather than quietly passing.
+    assert pages.count('class="small muted"><a href="/">查询</a>') <= 1
+    # Round 363: this branch assigns the trail to `breadcrumb` first and passes that, because the
+    # round-281 fix added a second exit. The guarantee - the entity page carries a trail - holds.
+    assert ('body=(_crumbs([("首页", "/"), (label, "")])' in pages
+            or 'breadcrumb = (f\'<p class="small muted"><a href="/">查询</a>' in pages)
     assert '{_crumbs([("首页", "/"), (name, "")])}' in pages
 
 

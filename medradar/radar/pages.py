@@ -4255,8 +4255,11 @@ def _group_timeline_block(data: Mapping[str, Any]) -> str:
     """
     timeline = list(data.get("timeline") or [])
     if not timeline:
-        return ('<section class="card"><h2>近几年起始的试验</h2>'
-                '<p class="muted">说不了：试验表里没有可用的起始日期。</p></section>')
+        # Round 363. This used to return a card whose only content was 「说不了：试验表里没有可用的起始日期」.
+        # An empty section that exists only to say it has nothing is not a reading - it pushes the sections
+        # that do have something further down and teaches the reader to skip card headings. The absence is
+        # already stated once, in the trial block above, where the counts and their denominators live.
+        return ""
     cells = "".join(
         f'<div class="stat"><b>{n(item["trials"])}</b><span>{esc(str(item["year"]))} 年</span></div>'
         for item in timeline)
