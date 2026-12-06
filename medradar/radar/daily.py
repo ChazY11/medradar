@@ -51,17 +51,13 @@ KIND_TONE = {
 #: The same labels keyed by the collector's source name, for the backfill banner.
 SOURCE_LABEL_BY_KEY = {
     "news": "行业媒体",
+    "hkex": "港交所披露易",
     "filing": "SEC 申报",
     "clearance": "FDA 清关",
     "trial": "临床试验注册",
 }
 
-SOURCE_LABEL = {
-    "news": "行业媒体",
-    "filing": "SEC 申报",
-    "clearance": "FDA 清关",
-    "trial": "临床试验注册",
-}
+SOURCE_LABEL = dict(SOURCE_LABEL_BY_KEY)
 
 
 def esc(value: Any) -> str:
@@ -228,7 +224,13 @@ def _sources_block(payload: Mapping[str, Any]) -> str:
         ok = bool(entry.get("ok"))
         mark = "✓" if ok else "✗"
         detail = (f'{n(entry.get("items"))} 条' if ok else esc(str(entry.get("error") or "失败")[:80]))
-        rows.append(f'<tr><td>{esc(SOURCE_LABEL.get(str(entry.get("source")), "离线自测"))}</td>'
+        # Round 376. The default was 「离线自测」, so the exchange row - a live feed, two filings fetched - printed as
+        # 「离线自测 ✓ 2 条」. A missing label is a missing label: print the key and let it look unfinished, rather
+        # than give the reader a confident sentence that is false. Same shape as 「没有专利表」 for a table that exists.
+        key = str(entry.get("source"))
+        name = SOURCE_LABEL.get(key)
+        label = esc(name) if name else f'<code>{esc(key)}</code>（未命名的源）'
+        rows.append(f'<tr><td>{label}</td>'
                     f'<td>{mark}</td><td class="small">{detail}</td></tr>')
     failed = [e for e in (payload.get("sources") or []) if not e.get("ok")]
     note = ""
