@@ -38,9 +38,11 @@ def cells(base: str) -> list[dict[str, str]]:
             page = fetch(path, base)
         except OSError:
             continue
-        for tag, inner in re.findall(r'<([a-zA-Z]+)[^>]*data-census="derived"[^>]*>(.*?)</\1>', page, re.S):
+        for tag, attrs, inner in re.findall(
+                r'<([a-zA-Z]+)([^>]*)data-census="derived"[^>]*>(.*?)</\1>', page, re.S):
             text = " ".join(html.unescape(re.sub(r"<[^>]+>", " ", inner)).split())
-            found.append({"page": path, "tag": tag, "text": text[:80]})
+            role = (re.search(r'class="([^"]*)"', attrs) or [None, ""])[1]
+            found.append({"page": path, "tag": tag, "role": role, "text": text[:80]})
     return found
 
 
@@ -54,7 +56,9 @@ def main(argv: list[str] | None = None) -> int:
     # Round 107: 数「格子种类」，不数「格子个数」。第 105 轮按个数做棘轮，部署后 `/preprints` 的列表从 50 行变成 52 行，
     # 总数 181 → 183 就报红——那不是盲区变大，是列表变长。把数字归一成 `#` 之后，一行和五十行算同一种格子。
     found = cells(args.base)
-    distinct = {(item["page"], item["tag"], re.sub(r"\d", "#", item["text"])) for item in found}
+    # Round 110: 种类必须按**结构**分，不按文字。第 107 轮按文字归一（数字→#），于是某个步骤备注换了个措辞
+    # （"0 drifted"）就被当成"盲区变大"——那是措辞变了，不是多了一类被藏起来的格子。标签 + class 才是那一格的身份。
+    distinct = {(item["page"], item["tag"], item["role"]) for item in found}
     by_page: dict[str, int] = {}
     for item in found:
         by_page[item["page"]] = by_page.get(item["page"], 0) + 1
@@ -99,8 +103,8 @@ def main(argv: list[str] | None = None) -> int:
         for page, old_count, count in grew:
             print(f"    {page}: {old_count} → {count}")
         print("  每一格都要有人确认它仍是测量，不是主张。")
-        for page, tag, text in sorted(distinct)[:5]:
-            print(f"    {page} · <{tag}> {text}")
+        for page, tag, role in sorted(distinct)[:5]:
+            print(f"    {page} · <{tag} class=\"{role}\">")
         return 1
     if len(distinct) > known:
         print(f"  总数上升但按页没有单页上升（{known} → {len(distinct)}）——请核对基线")

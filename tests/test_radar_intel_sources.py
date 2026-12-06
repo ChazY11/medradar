@@ -18864,6 +18864,8 @@ def test_the_checker_bypasses_the_page_cache_and_the_ratchet_is_per_page():
     assert "CACHE_BYPASS.reset(bypass)" in api, "旁路必须复位，否则同一个 worker 的下一个请求会继承它"
 
     assert "按页" in check and "grew" in check
+    # Round 110: 种类按结构分（标签 + class），不按文字——否则某个步骤备注换个措辞就算"盲区变大"（实测 "0 drifted" 触发过一次）
+    assert 'distinct = {(item["page"], item["tag"], item["role"]) for item in found}' in check
 
     import sys
     sys.path.insert(0, str(root))
