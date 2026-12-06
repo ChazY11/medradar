@@ -4328,7 +4328,7 @@ def _group_patent_block(data: Mapping[str, Any]) -> str:
             f'<table class="grid"><thead><tr><th>检索名</th><th>源上自报</th><th>已落库</th><th>自报数记于</th></tr></thead>'
             f'<tbody>{rows}</tbody></table>'
             + (('<p class="small muted">最近几件：</p><ul class="small">'
-                 + "".join(f'<li>{esc(str(item["date"]))} · <code>{esc(str(item["patent_id"]))}</code> · '
+                 + "".join(f'<li>{esc(str(item["date"]))} · {_first_party_link("patent", str(item.get("patent_id") or ""))} · '
                            f'{esc(str(item["title"])[:90])}</li>' for item in (patents.get("latest") or []))
                  + '</ul>') if patents.get("latest") else "")
             + f'{missing_note}</section>')

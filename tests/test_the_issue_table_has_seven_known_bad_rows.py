@@ -37,7 +37,7 @@ ISSUES = ROOT / "KNOWN_ISSUES.md"
 BACKSLASH = chr(92)
 
 #: Rows whose unescaped-pipe count does not match their section header, measured 2026-12-06.
-KNOWN_BAD = {"K-1", "K-3", "K-6", "K-17", "K-22", "K-23", "K-7"}
+KNOWN_BAD = {"K-1", "K-3", "K-6", "K-17", "K-7"}
 
 
 def _separators(row: str) -> int:
