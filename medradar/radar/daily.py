@@ -102,6 +102,29 @@ def _item(item: Mapping[str, Any]) -> str:
         entity = (f'<p class="small">关联档案：'
                   f'<a href="/company?q={esc(item.get("entity_name"))}">{esc(item.get("entity_name"))}</a>'
                   f' <span class="muted">DUNS {esc(item.get("entity_duns"))}</span></p>')
+        # Requirement 6: 将重要资讯关联现有企业、器械、专利和科研档案. A DUNS is an identifier; this is the archive's
+        # own reading of the company, so a reader can check the news against what we already hold.
+        context = item.get("entity_context") or {}
+        if context.get("devices") or context.get("name"):
+            name = str(context.get("name") or item.get("entity_name") or "")
+            extra = (f'注册表里名叫 <code>{esc(name)}</code> 的那个法人有 '
+                     f'<b>{n(context.get("devices"))}</b> 台器械 · '
+                     f'<b>{n(context.get("codes"))}</b> 个产品码')
+            # `udi_premarket` has no decision date, so this says what it can: how many premarket records exist and the
+            # highest submission number. It does not say 「最近一次清关」, which the table cannot support.
+            if context.get("premarket_rows"):
+                extra += (f' · 批文记录 <b>{n(context.get("premarket_rows"))}</b> 份，号最大 '
+                          f'<code>{esc(context.get("premarket_max"))}</code>（表里没有决定日期，所以不写「最近」）')
+            entity += f'<p class="small muted">档案读数：{extra}</p>'
+            # The scope of that number. Without it 「14 台」 reads as 「Abbott has 14 devices」, which is wrong by a
+            # factor of 300: measured 2026-12-06, seventeen rows sharing the prefix hold 4,457 between them.
+            if context.get("kindred_entities"):
+                entity += (f'<p class="small muted">同一前缀下另有 '
+                           f'<b>{n(context.get("kindred_entities"))}</b> 个法人、合计 '
+                           f'<b>{n(context.get("kindred_devices"))}</b> 台。'
+                           f'上面的数是那一个法人的，不是整个集团的。</p>')
+        if context.get("reason"):
+            entity += f'<p class="small muted">档案读数有缺口：{esc(context.get("reason"))}。</p>'
     also = ""
     if item.get("also_reported_by"):
         also = (f'<p class="small muted">同一事件另由 '

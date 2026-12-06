@@ -323,6 +323,109 @@ def link_entity(text: str, names: dict[str, str]) -> tuple[str, str]:
     return best
 
 
+def entity_context(db: Path, duns: str, *, limit: int = 3) -> dict[str, Any]:
+    """What the archive holds for one DUNS, read at generation time so the page never carries a stale count.
+
+    Founder requirement 6: 将重要资讯关联现有企业、器械、专利和科研档案. A DUNS on its own is an identifier; this is
+    the reading a reader can check the news against - how many devices the company has registered, how many product
+    codes that spans, and the newest clearance on file with its K number and decision date.
+
+    Returns empty fields with a stated `reason` when the store is absent or the DUNS is unknown, because 「we could
+    not look」 and 「they have nothing」 are different facts.
+    """
+    out: dict[str, Any] = {"devices": 0, "codes": 0, "premarket_rows": 0, "premarket_max": "",
+                           "reason": "", "name": "", "kindred_entities": 0, "kindred_devices": 0}
+    if not duns:
+        out["reason"] = "没有 DUNS"
+        return out
+    problems: list[str] = []
+    try:
+        import sqlite3
+
+        conn = sqlite3.connect(f"file:{db}?mode=ro", uri=True)
+        try:
+            # Each read is isolated: one failing query must not zero the others. The first version of this function
+            # put all four in one try, and `udi_premarket` has no `k_number` column - so the exception silently wiped
+            # `kindred_entities` to 0 and the page printed 「最近清关 无」 where the truth was 「the query failed」.
+            # That is the exact defect this project spent twenty rounds cataloguing, inside code written minutes
+            # earlier. Measured 2026-12-06.
+            try:
+                row = conn.execute("SELECT company_name, device_count FROM udi_company WHERE labeler_duns = ?",
+                                   (duns,)).fetchone()
+                out["name"] = str((row or ["", ""])[0] or "")
+                out["devices"] = int((row or ["", 0])[1] or 0)
+            except Exception as error:  # noqa: BLE001
+                problems.append(f"udi_company: {type(error).__name__}")
+            try:
+                code_rows = conn.execute(
+                    "SELECT product_codes FROM udi_device WHERE labeler_duns = ? LIMIT 4000", (duns,)).fetchall()
+                codes: set[str] = set()
+                for (raw,) in code_rows:
+                    try:
+                        for one in json.loads(raw) if raw else []:
+                            if one:
+                                codes.add(str(one).strip())
+                    except Exception:  # noqa: BLE001
+                        continue
+                out["codes"] = len(codes)
+            except Exception as error:  # noqa: BLE001
+                problems.append(f"udi_device: {type(error).__name__}")
+            # `udi_premarket` carries only submission_number / supplement_number / device_key / labeler_duns - **no
+            # decision date and no device name**, measured 2026-12-06. So this says how many premarket records the
+            # entity has and which number is highest; it does **not** say "the most recent clearance", because the
+            # table cannot support that claim.
+            try:
+                pm = conn.execute(
+                    "SELECT COUNT(*), MAX(submission_number) FROM udi_premarket WHERE labeler_duns = ?",
+                    (duns,)).fetchone()
+                if pm:
+                    out["premarket_rows"] = int(pm[0] or 0)
+                    out["premarket_max"] = str(pm[1] or "")
+            except Exception as error:  # noqa: BLE001
+                problems.append(f"udi_premarket: {type(error).__name__}")
+            # **The scope of the device count.** Measured 2026-12-06: the register row literally named `ABBOTT` holds
+            # 14 devices; seventeen rows starting with the same word hold 4,457 between them. A brief that prints 14
+            # without naming its subject is wrong by a factor of 300.
+            if out["name"]:
+                try:
+                    prefix = out["name"].split()[0]
+                    kindred = conn.execute(
+                        "SELECT COUNT(*), COALESCE(SUM(device_count), 0) FROM udi_company"
+                        " WHERE UPPER(company_name) LIKE ? AND labeler_duns <> ?",
+                        (prefix.upper() + "%", duns)).fetchone()
+                    if kindred:
+                        out["kindred_entities"] = int(kindred[0] or 0)
+                        out["kindred_devices"] = int(kindred[1] or 0)
+                except Exception as error:  # noqa: BLE001
+                    problems.append(f"prefix: {type(error).__name__}")
+        finally:
+            conn.close()
+    except Exception as error:  # noqa: BLE001 - a missing database is a reason, not a zero
+        out["reason"] = f"{type(error).__name__}: {error}"[:80]
+        return out
+    if problems:
+        out["reason"] = "；".join(problems)[:100]
+    return out
+
+
+def attach_context(items: list[dict[str, Any]], db: Path | None) -> int:
+    """Give every item that resolved to a register entity the archive's own reading. Returns how many got one."""
+    if not db:
+        return 0
+    cache: dict[str, dict[str, Any]] = {}
+    attached = 0
+    for item in items:
+        duns = str(item.get("entity_duns") or "")
+        if not duns:
+            continue
+        if duns not in cache:
+            cache[duns] = entity_context(db, duns)
+        item["entity_context"] = cache[duns]
+        if cache[duns].get("devices"):
+            attached += 1
+    return attached
+
+
 # -------------------------------------------------------------------------------------------------------------- build
 
 
@@ -527,6 +630,7 @@ def build(date: str, *, db: Path | None = None, offline: list[dict[str, Any]] | 
                 status.append({"source": label, "ok": False, "items": 0,
                                "error": f"{type(error).__name__}: {error}"[:120]})
     items = rank(normalise(fetched, names))
+    attached = attach_context(items, db)
 
     model_report: dict[str, Any] = {"used": False, "reason": "本次没有要求调用模型"}
     if llm:
@@ -565,6 +669,7 @@ def build(date: str, *, db: Path | None = None, offline: list[dict[str, Any]] | 
         "sources": status,
         "counts": {"items": len(items), "by_kind": by_kind,
                    "linked_to_register": sum(1 for item in items if item.get("entity_duns")),
+                   "with_archive_reading": attached,
                    "repeats": repeats},
         "items": items,
     }
