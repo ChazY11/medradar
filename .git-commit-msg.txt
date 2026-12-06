@@ -1,0 +1,18 @@
+fix(pages): three f-string constructs that only Python 3.12 can parse
+
+CI's py3.10 job reported "SyntaxError: unterminated string literal (detected at line 3021)", and the same error failed the 3.11 and 3.12 suites
+because the parser chokes before any test runs. Reproduced locally with a real 3.10 interpreter (uv ships one), which found three PEP 701
+constructs in `medradar/radar/pages.py` - legal only from Python 3.12:
+
+1. a nested f-string that reuses the outer quote, inside a join() generator
+2. the same shape with a Chinese separator character
+3. two expressions that put a backslash inside an f-string expression
+
+Each is now a named value or a small helper (`brand_rows`, `unlinked_names`, `own_tag`, `soon_tag`, `EMPTY_DASH`), so the rendered HTML is
+unchanged while the source parses on 3.10 / 3.11 / 3.12.
+
+Verified:
+    python3.10 -m compileall -q medradar tests tools   -> exit 0
+    pytest -k "code or page or nav or groups"          -> 157 passed (3.12)
+
+Also regenerates `tools/README.md`, whose tool index did not include this round's new tools.
