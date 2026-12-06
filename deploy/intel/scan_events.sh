@@ -15,7 +15,9 @@
 # Exit status is 0 unless every single source failed. A blocked source is a normal two hours (MassDevice answered 403 for weeks); the row says
 # so, and the next window tries again.
 set -u
-REL=${MEDRADAR_RELEASE:-/srv/medradar/radar/releases/intel-v4-202611231850}
+# 指向**稳定指针**而不是某次发布的目录名：`app-intel` 是 deploy_release.sh 维护的软链，
+# 写死 intel-v4-2026… 的版本名会在下一次发布后指向一个存在但不更新的旧树。
+REL=${MEDRADAR_RELEASE:-/srv/medradar/radar/releases/app-intel}
 PY=${MEDRADAR_PYTHON:-/srv/medradar/radar-venv/bin/python}
 RADAR=${MEDRADAR_RADAR_DIR:-/srv/medradar/data/radar}
 DB="$RADAR/radar.db"
