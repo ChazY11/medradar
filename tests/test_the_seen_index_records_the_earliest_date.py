@@ -149,3 +149,28 @@ def test_a_real_day_carries_no_banner():
                "counts": {"items": 0, "linked_to_register": 0, "with_archive_reading": 0, "repeats": 0},
                "items": []}
     assert "这是补录" not in daily.page("2026-12-06", payload, dates=["2026-12-06"])
+
+
+def test_the_banner_says_which_sources_can_answer_for_a_past_date():
+    """Measured 2026-12-06, one request each: ClinicalTrials from 2026-11-01 returns 10 studies and from 2026-12-06
+    returns 0, so it is date-aware; the SEC current listing and an outlet RSS are not. The first banner said
+    「源不提供按历史日期回放」 for all four, which understated what a backfill is worth."""
+    from medradar.radar import daily
+
+    payload = {"date": "2026-12-05", "generated_at": "x", "method": "m", "sources": [],
+               "backfilled": True, "run_date": "2026-12-06",
+               "date_aware_sources": ["trial", "clearance"],
+               "snapshot_only_sources": ["filing", "news"],
+               "counts": {"items": 0, "linked_to_register": 0, "with_archive_reading": 0, "repeats": 0},
+               "items": []}
+    page = daily.page("2026-12-05", payload, dates=["2026-12-05"])
+    assert "临床试验注册" in page and "FDA 清关" in page
+    assert "SEC 申报" in page and "行业媒体" in page
+    assert "是真的" in page and "当天的快照" in page
+
+
+def test_every_source_declares_whether_it_is_date_aware():
+    """A source with no declared answer would let the banner make a claim it cannot support."""
+    assert set(collect.DATE_AWARE) == set(collect.SOURCES)
+    assert collect.DATE_AWARE["trial"] is True
+    assert collect.DATE_AWARE["news"] is False

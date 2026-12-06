@@ -286,6 +286,16 @@ def source_clinicaltrials(since: str) -> list[dict[str, Any]]:
     return out
 
 
+#: Which sources can answer a question about a past date. `True` means the request itself is date-scoped, so a
+#: backfilled day returns what really happened then; `False` means the source only publishes a current window, so
+#: a backfilled day carries the snapshot taken on the run date. Measured 2026-12-06, one request each.
+DATE_AWARE = {
+    "trial": True,       # filter.advanced=AREA[StudyFirstPostDate]RANGE[<date>,MAX]
+    "clearance": True,   # decision_date sorted desc, narrowed by a cutoff in this file
+    "filing": False,     # EDGAR "current" listing, no date parameter
+    "news": False,       # the outlet publishes one current feed
+}
+
 SOURCES = {
     "news": source_medtech_dive,
     "filing": source_sec_8k,
@@ -643,10 +653,12 @@ def build(date: str, *, db: Path | None = None, offline: list[dict[str, Any]] | 
                 else:
                     items = function()  # type: ignore[call-arg]
                 fetched.extend(items)
-                status.append({"source": label, "ok": True, "items": len(items), "error": ""})
+                status.append({"source": label, "ok": True, "items": len(items), "error": "",
+                               "date_aware": DATE_AWARE.get(label, False)})
             except Exception as error:  # noqa: BLE001
                 status.append({"source": label, "ok": False, "items": 0,
-                               "error": f"{type(error).__name__}: {error}"[:120]})
+                               "error": f"{type(error).__name__}: {error}"[:120],
+                               "date_aware": DATE_AWARE.get(label, False)})
     items = rank(normalise(fetched, names))
     attached = attach_context(items, db)
 
@@ -686,6 +698,9 @@ def build(date: str, *, db: Path | None = None, offline: list[dict[str, Any]] | 
         "model": model_report,
         "sources": status,
         "backfilled": run_date != date,
+        # Split so a backfilled page can say which of its rows are real history.
+        "date_aware_sources": [k for k, v in DATE_AWARE.items() if v],
+        "snapshot_only_sources": [k for k, v in DATE_AWARE.items() if not v],
         "run_date": run_date,
         "counts": {"items": len(items), "by_kind": by_kind,
                    "linked_to_register": sum(1 for item in items if item.get("entity_duns")),

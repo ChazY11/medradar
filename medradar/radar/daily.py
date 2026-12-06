@@ -39,6 +39,14 @@ KIND_TONE = {
     "merger": "hot", "approval": "hot", "clinical": "warm",
     "regulatory": "warm", "clearance": "calm", "trial": "calm", "other": "calm",
 }
+#: The same labels keyed by the collector's source name, for the backfill banner.
+SOURCE_LABEL_BY_KEY = {
+    "news": "行业媒体",
+    "filing": "SEC 申报",
+    "clearance": "FDA 清关",
+    "trial": "临床试验注册",
+}
+
 SOURCE_LABEL = {
     "news": "行业媒体",
     "filing": "SEC 申报",
@@ -299,18 +307,40 @@ def index(*, root: Path | None = None, layout: Any = None, crumbs: Any = None) -
     return rendered
 
 def _backfill_banner(payload: Mapping[str, Any]) -> str:
-    """A day whose label is not the day it ran is a backfill, and must say so.
+    """A day whose label is not the day it ran is a backfill, and says **which of its rows are real history**.
 
-    Founder rule: 历史补录必须明标，不许冒充实时发现. The collector always reads the current feed - a past --date
-    labels the file without changing what the sources return - so a backfilled day's contents are **the snapshot
-    taken on the run date**, not what was published that day. Printing it without a banner claims a historical
-    record we do not have. Measured 2026-12-06: a backfilled 2026-12-05 shared 12 of its 13 titles with 2026-12-06.
+    Founder rule: 历史补录必须明标，不许冒充实时发现. The first version of this banner said 「源不提供按历史日期回放」
+    for all four sources. Measured 2026-12-06, one request each, that is true for two of them:
+
+        ClinicalTrials  from 2026-11-01 -> 10 studies · from 2026-12-06 -> 0    date-aware
+        openFDA 510(k)  newest 100 span 2026-11-13 .. 2026-11-22               date-filterable
+        SEC 8-K         current listing only, no date parameter                 not
+        MedTech Dive    one current feed                                        not
+
+    So a backfilled day is **partly** history: the trials and clearances on it really happened around the run date,
+    because those requests carry the date. The filings and news do not - they are whatever the source published when
+    we asked. Overstating the gap is as wrong as hiding it.
     """
     if not payload.get("backfilled"):
         return ""
     run = str(payload.get("run_date") or "")
-    return ('<div class="gap"><b>这是补录，不是当天发布的记录。</b>'
-            f'内容来自 <b>{esc(run)}</b> 这一次采集拿到的源快照，只是把文件名标成了这一天——'
-            '源不提供按历史日期回放，所以我们没有那一天真正发布过什么。'
-            '这份补录<b>不写进去重索引</b>，因此不会让之后真正的运行把内容误标成往期。</div>')
+    aware = payload.get("date_aware_sources") or []
+    snapshot = payload.get("snapshot_only_sources") or []
+    label = SOURCE_LABEL_BY_KEY
 
+    parts = ['<div class="gap"><b>这是补录，不是当天发布的日报。</b>']
+    parts.append(
+        f'这一次采集跑在 <b>{esc(run)}</b>，只是把文件名标成了这一天。')
+    if aware:
+        named = "、".join(label.get(k, k) for k in aware)
+        parts.append(
+            f'<br><b>{esc(named)}</b> 这两类是按日期检索的，所以它们那一天的行<b>是真的</b>——'
+            f'试验按首次登记日、清关按决定日划定范围。')
+    if snapshot:
+        named = "、".join(label.get(k, k) for k in snapshot)
+        parts.append(
+            f'<br><b>{esc(named)}</b> 只发布当前窗口，没有日期参数，所以这两类是 '
+            f'<b>{esc(run)}</b> 当天的快照，不是这一天发布的。')
+    parts.append(
+        '<br>这份补录<b>不写进去重索引</b>，因此不会让之后真正的运行把内容误标成往期。</div>')
+    return "".join(parts)
