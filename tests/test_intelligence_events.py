@@ -172,3 +172,64 @@ def test_a_cli_run_cannot_create_a_second_ledger_by_accident():
     assert "refusal = _require_existing_ledger(args)" in cli
     # 显式指定的目录仍允许（那是人的选择，不是默认值的副作用）
     assert "if args.data_dir:" in cli
+
+
+def test_the_event_store_is_idempotent_and_never_moves_first_seen(tmp_path):
+    """Round 115: 事件必须进库，且重复扫描不能造出第二份，也不能把"第一次看见"的时间往后挪。
+
+    `first_detected_at` 是整个延迟目标函数的分子。第二家媒体/第二次扫描发现同一笔交易时，它必须保持最早的那个值；
+    `last_verified_at` 才是会变的那一列。
+    """
+    from medradar.intelligence.events.extract import extract_acquisitions
+    from medradar.intelligence.events.store import EventStore
+
+    text = "On March 31, 2026, we entered into a definitive agreement to acquire 100 percent of Halcyon Robotics Ltd."
+    event = extract_acquisitions(text, acquirer_name="Example Holdings", source_url="https://example.invalid/a.htm",
+                                 source_type="sec_8k", published_at="2026-04-01")[0]
+    event.first_detected_at = "2026-04-02T00:00:00+00:00"
+
+    store = EventStore(tmp_path / "events.db")
+    try:
+        assert store.upsert(event, source_id="sec_edgar") == "inserted"
+        # 同一事件第二次出现（晚一天、多一条证据）
+        again = extract_acquisitions(text, acquirer_name="Example Holdings", source_url="https://example.invalid/b.htm",
+                                     source_type="sec_10q", published_at="2026-04-03")[0]
+        again.first_detected_at = "2026-04-09T00:00:00+00:00"
+        assert store.upsert(again, source_id="sec_edgar") == "updated"
+
+        rows = store.connection.execute(
+            "SELECT first_detected_at, last_verified_at, evidence_json FROM intel_event").fetchall()
+        assert len(rows) == 1, "同一 event_id 只能有一行"
+        assert rows[0]["first_detected_at"] == "2026-04-02T00:00:00+00:00", "首见时间不得后移"
+        assert rows[0]["last_verified_at"] is not None
+        assert rows[0]["evidence_json"].count("example.invalid") == 2, "两个来源的证据都要留着"
+    finally:
+        store.close()
+
+
+def test_backfill_is_not_counted_as_realtime_latency(tmp_path):
+    """历史回填的延迟不代表雷达的实时能力（指令 §10）。两者分开计。"""
+    from medradar.intelligence.events.extract import extract_acquisitions
+    from medradar.intelligence.events.store import EventStore
+
+    text = ("On January 5, 2026, we completed our acquisition of 100 percent of Lantern Medical, Inc.")
+    live = extract_acquisitions(text, acquirer_name="Example Holdings", source_url="u1", source_type="sec_8k",
+                                published_at="2026-01-06")[0]
+    live.first_detected_at = "2026-01-06T06:00:00+00:00"
+    live.discovery_phase = "live"
+
+    old = extract_acquisitions("On February 2, 2025, we completed our acquisition of 100 percent of Anchor Systems Ltd.",
+                               acquirer_name="Example Holdings", source_url="u2", source_type="sec_10q",
+                               published_at="2025-02-03")[0]
+    old.first_detected_at = "2026-12-06T00:00:00+00:00"
+    old.discovery_phase = "backfill"
+
+    store = EventStore(tmp_path / "events.db")
+    try:
+        store.upsert_many([live, old], source_id="sec_edgar")
+        assert store.latency_hours(phase="live") == [6.0]
+        backfill = store.latency_hours(phase="backfill")
+        assert backfill and backfill[0] > 24 * 300, "回填延迟应当极大，且与 live 分开"
+        assert store.counts_by_source() == {"sec_edgar": 2}
+    finally:
+        store.close()
