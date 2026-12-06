@@ -93,7 +93,15 @@ this case: 14,298 bytes with 142 CRLF on the working copy, 14,156 bytes with non
 both because it compares text. **Do not "optimise" such a check to bytes** - the checkout is LF and a Windows
 regeneration can be CRLF.
 
-**The common shape**: all three are a number about the wrong subject. Before quoting a measurement, ask what the
+**4. A triple quote written inside your own prose ends the docstring.** Recording a measurement that contains a
+`body = f` followed by three quote characters, or a test whose header quotes the anchor it checks, closes the
+string early and the file stops parsing - at a line the error message points to, which is *after* the real
+mistake. This happened four times in one session: a round-13 test header, the anchor tool twice, and the
+front-door test. Describe the literal instead of quoting it (write 「三引号」 rather than the characters), or use
+four quotes, and if a syntax error names a Chinese character that looks perfectly fine, suspect the docstring
+closed above it.
+
+**The common shape**: all four are a number about the wrong subject. Before quoting a measurement, ask what the
 instrument produced rather than what the code produced - the answer is in `LEARNINGS.md`'s 「一个数在对错的题目上」,
 which lists eleven more.
 

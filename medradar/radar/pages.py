@@ -116,6 +116,7 @@ def layout(*, title: str, body: str, active: str = "", meta: str = "") -> str:
         '<a class="skip" href="#content">跳到正文</a>'
         '<header><div class="wrap"><div class="brand"><i class="mark"></i>MedRadar'
         '<span>医疗器械情报</span></div><nav>'
+        + link("/intel", "情报台", "intel")
         + link("/", "设备查询", "device")
         + link("/paper", "论文反查", "paper")
         + link("/map", "科技地图", "map")
@@ -256,6 +257,53 @@ def _landing_verdict(stats: Mapping[str, Any]) -> str:
     return f'<p class="verdict">{sentence}</p>'
 
 
+def _landing_intel(limit: int = 3) -> str:
+    """What the desk holds, as the first thing on the front page.
+
+    Founder directive 002: the front door used to be a search box, so 「it required the reader to already know what
+    they were looking for」. This block answers 「今天发生了什么」 without a query, and the order of the whole page
+    changed with it - see where `landing` puts it.
+
+    **Two cases, and they are different.** With records it lists them. With none it says 「这一栏现在是空的」 and
+    names the file it reads, because an empty desk and a quiet news day are not the same fact and a reader cannot
+    tell them apart from silence.
+    """
+    from . import intel as _intel
+
+    try:
+        events, generated = _intel.load_events()
+    except Exception:  # noqa: BLE001 - a broken record file must not take the front page down
+        events, generated = [], ""
+    head = ('<section class="card intel-front"><h2>情报台 · 打开就能看的那几条</h2>')
+    if not events:
+        return (head
+                + '<p>这一栏现在是空的——<b>因为还没有可发布的记录，不是「今天没有新情报」</b>。'
+                '两者的区别很重要：一个是我们没写，一个是我们看了没发现。</p>'
+                '<p class="small muted">记录文件：<code>medradar/radar/intel/events.json</code>。</p>'
+                '</section>')
+    cards = []
+    for event in events[:limit]:
+        counts = event.get("status_summary") or {}
+        # Built before the f-string on purpose: `tools/link_audit.py` reads `pages.py` as text, and a href written as
+        # `/intel/{esc(event.get("id"))}` parses to the literal `/intel/{esc(event.get(` and is reported as a route
+        # that does not exist. As a bare placeholder it resolves to the `/intel/` prefix, which is the route.
+        event_url = f'/intel/{esc(event.get("id"))}'
+        cards.append(
+            '<article class="intel-front-item">'
+            f'<h3><a href="{event_url}">{esc(event.get("headline"))}</a></h3>'
+            f'<p>{esc(event.get("one_line"))}</p>'
+            f'<p class="small muted">首次读到 {esc(event.get("discovered_at"))}'
+            f' · 已完成交割 {n(counts.get("completed") or 0)}'
+            f' · 已签约未交割 {n(counts.get("signed_not_closed") or 0)}'
+            f' · 仅公告 {n(counts.get("announced_only") or 0)}</p>'
+            '</article>')
+    tail = ('<p class="small muted">每条事实都能点到一手来源；每条判断都标了它是判断。'
+            '记录文件生成于 ' + esc(generated) + '。'
+            f' <a href="/intel">全部情报 →</a></p>'
+            if generated else f' <a href="/intel">全部情报 →</a></p>')
+    return head + '<p class="small muted">这一块不需要你输入任何关键词。</p>' + "".join(cards) + tail + '</section>'
+
+
 def landing(*, stats: Mapping[str, Any], examples: Sequence[tuple[str, str]],
             counts_at: str | None = None, data: Mapping[str, Any] | None = None) -> str:
     """The front door. It used to describe the product; the newest publications are now on it.
@@ -350,6 +398,7 @@ def landing(*, stats: Mapping[str, Any], examples: Sequence[tuple[str, str]],
     except Exception:  # noqa: BLE001 - a landing page without this block is one block fewer
         top_ten = ""
     body = f"""
+{_landing_intel()}
 <section class="hero">
 <h1>查一台器械，看完它整个公开生命</h1>
 {_landing_verdict(stats)}
