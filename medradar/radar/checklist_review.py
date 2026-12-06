@@ -75,6 +75,9 @@ Review("db open", "结构", "有", "PRAGMA user_version", "以服务的方式打
     # Round 105: 第 104 轮的标记机制制造了一块 census 看不见的盲区（实测 183 格）。评审要回答的是"它凭什么算检查"：
     # 它不比数据，比的是**盲区的大小**，并把"变大"变成需要人点头的动作。
     Review("marked cells", "结构", "有", "盲区变大了", "基线是显式同意的产物"),
+    # Round 109: 它不比页面、不比库里的数，比的是**机器自身的状态**（WAL 大小、谁持有库文件）。评审要回答的正是这个：
+    # 一项不看数据的检查凭什么算检查——凭它盯的是一个会悄悄变坏、而页面仍然 200 的东西。
+    Review("db wal", "结构", "有", "WAL 超过", "阈值是实测定的：正常 0.0 MB，出事时 1033 MB"),
     Review("gap audit", "结构", "有", "COLLECTIONS", ""),
     # The review of the reviews. It selects by name from `CHECKS`, and the rule applies to it as much as to anything else - leaving it
     # out was the first thing the checker caught, on itself.

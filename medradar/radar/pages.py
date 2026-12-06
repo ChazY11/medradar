@@ -9292,6 +9292,38 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
     # cached under the same fingerprint as everything else here: data changes → fingerprint changes → recompute.
     _units_cache: dict[str, Any] = {"fingerprint": None, "value": ""}
 
+    # Round 109: `/radar` is the second most expensive page in a checker run - measured 3.18 s of 21.3 s - and six of its numbers are COUNTs over
+    # the ledger (`observation` 62k, `observation_change` 78k). They can only change when the ledger changes, so they are cached under the ledger's
+    # identity, the same `realpath + st_mtime_ns + st_size` fingerprint used for the reference database. `change_stream(limit=40)` stays live: it is
+    # the page's actual content, not a statistic about it.
+    _ledger_stats_cache: dict[str, Any] = {"fingerprint": None, "value": {}}
+
+    def ledger_stats_cached(ledger: Any) -> dict[str, Any]:
+        try:
+            stat = os.stat(service.paths.radar.ledger)
+            fingerprint = f"{os.path.realpath(service.paths.radar.ledger)}|{stat.st_mtime_ns}|{stat.st_size}"
+        except (AttributeError, OSError):
+            fingerprint = ""
+        if fingerprint and _ledger_stats_cache.get("fingerprint") == fingerprint:
+            return dict(_ledger_stats_cache.get("value") or {})
+        values: dict[str, Any] = {}
+        values["observations"] = int(ledger.raw("SELECT COUNT(*) AS n FROM observation")[0]["n"] or 0)
+        values["changes"] = int(ledger.raw(
+            "SELECT COUNT(*) AS n FROM observation_change "
+            "WHERE change_state IN ('NEW','UPDATED','REMOVED_OR_UNAVAILABLE')")[0]["n"] or 0)
+        values["sources"] = int(ledger.raw(
+            "SELECT COUNT(DISTINCT source) AS n FROM observation_change")[0]["n"] or 0)
+        values["new_rows"] = int(ledger.raw(
+            "SELECT COUNT(*) AS n FROM observation_change WHERE change_state = 'NEW'")[0]["n"] or 0)
+        values["updated_rows"] = int(ledger.raw(
+            "SELECT COUNT(*) AS n FROM observation_change WHERE change_state = 'UPDATED'")[0]["n"] or 0)
+        values["updated_observations"] = int(ledger.raw(
+            "SELECT COUNT(*) AS n FROM (SELECT observation_id FROM observation_change "
+            "WHERE change_state = 'UPDATED' GROUP BY observation_id)")[0]["n"] or 0)
+        if fingerprint:
+            _ledger_stats_cache.update({"fingerprint": fingerprint, "value": values})
+        return values
+
     def count_units_cached(store: Any) -> str:
         fingerprint = _reference_fingerprint()
         if fingerprint and _units_cache.get("fingerprint") == fingerprint:
@@ -11044,24 +11076,7 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
 
                 with service.ledger() as ledger:
                     feed = change_stream(ledger, limit=40)
-                    stats["observations"] = int(
-                        ledger.raw("SELECT COUNT(*) AS n FROM observation")[0]["n"] or 0)
-                    stats["changes"] = int(ledger.raw(
-                        "SELECT COUNT(*) AS n FROM observation_change "
-                        "WHERE change_state IN ('NEW','UPDATED','REMOVED_OR_UNAVAILABLE')"
-                    )[0]["n"] or 0)
-                    stats["sources"] = int(ledger.raw(
-                        "SELECT COUNT(DISTINCT source) AS n FROM observation_change"
-                    )[0]["n"] or 0)
-                    # Round 37: "changes" (60,857) sits next to "observations" (59,860) and reads as a contradiction until the split is named.
-                    # Measured on the live ledger: 59,860 NEW + 997 UPDATED, the updates coming from 858 observations that changed again.
-                    stats["new_rows"] = int(ledger.raw(
-                        "SELECT COUNT(*) AS n FROM observation_change WHERE change_state = 'NEW'")[0]["n"] or 0)
-                    stats["updated_rows"] = int(ledger.raw(
-                        "SELECT COUNT(*) AS n FROM observation_change WHERE change_state = 'UPDATED'")[0]["n"] or 0)
-                    stats["updated_observations"] = int(ledger.raw(
-                        "SELECT COUNT(*) AS n FROM (SELECT observation_id FROM observation_change "
-                        "WHERE change_state = 'UPDATED' GROUP BY observation_id)" )[0]["n"] or 0)
+                    stats.update(ledger_stats_cached(ledger))
             except Exception as error:  # noqa: BLE001 - no ledger is a state, and the page says so
                 quiet.note("render@4545", error)
                 feed = {"items": [], "note": f"读不到雷达台账：{type(error).__name__}"}

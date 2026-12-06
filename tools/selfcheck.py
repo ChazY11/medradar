@@ -220,6 +220,11 @@ CHECKS: tuple[tuple[str, list[str], str, bool], ...] = (
     # census stops reading those cells. That is a **blind spot**, and a blind spot that only grows is the same failure as a page nobody checks.
     # Measured when this was added: 183 distinct marked cells (/ops 36 · /preprints 150 · /sources 16). The count may change, but only with an
     # explicit `--update-baseline`, so widening it is a decision rather than an accident.
+    # Round 109: found by accident - a 12-05 11:18 `python -` probe never exited, burned 20 h 28 m of CPU and held a read snapshot on the reference
+    # database, which kept the WAL from being checkpointed: **1033 MB** of WAL, load 3.96. Killing it plus one `wal_checkpoint(TRUNCATE)` gave WAL
+    # 0.0 MB and load 0.95. Nothing watched for it, so a stray reader can quietly halve the box for a day; this makes it visible.
+    ("db wal", [str(ROOT / "tools" / "wal_health.py")],
+     "「参考库的读写不会被一个卡住的读事务拖住」——WAL 涨大或服务外有人在持有它，那时每页都慢而没人知道为什么", True),
     ("marked cells", [str(ROOT / "tools" / "marked_cells_check.py")],
      "标记为「测量值」的格子变多了——census 看不见它们，所以每一格都要有人确认它仍是测量", True),
     ("stall audit", [str(ROOT / "tools" / "stall_audit.py")],
@@ -273,6 +278,7 @@ GUARDS: dict[str, str] = {
     "export parity": "「本文件 N 条」与「页面说 N 条」是同一个 N",
     # Round 105: 第 104 轮让页面自己声明「这格是测量值」，census 从此不读它们——那句话的代价就是这块盲区。
     "marked cells": "「页面上每个数都能追到来源」——被标记的格子恰好追不到，所以盲区只允许在有人点头时变大",
+    "db wal": "「这台机器跑得不慢」——一个不问就退不出的读者会烧掉半个 CPU 并让 WAL 涨到 GB 级，而页面仍然 200",
     "gap audit": "每条「还没做 / 没有 / 缺失」都说了为什么，没有一句只是名字",
     # Round 46: four minutes of 500s that every hand check called fine, because none of them took the service's path to the store.
     "db open": "「页面能打开这个库」——服务用的是读写连接加 schema 读，只读探测通过不代表它通过",
