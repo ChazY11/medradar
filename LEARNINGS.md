@@ -1,3 +1,17 @@
+## 2026-12-06 — 用 `git reset --hard` 去"规范化行尾"，把一整个 round 的改动丢掉了
+
+Windows 工作区的 CRLF 让三个"生成物是否最新"的测试在本地红、在 CI 绿。我的处置是
+`git rm -r --cached . && git reset --hard`——行尾确实归一到 LF 了，同时**未提交的四处改动整片消失**
+（新的 `events_status.py` 之外的三个已跟踪文件回到旧版本，`selfcheck` 从 47 项退回 46 项）。
+
+发现方式很偶然：提交后 `git log -1` 显示的是别人的提交号，`selfcheck` 项数不是我以为的 47。改动本身有记录，
+用 `tools/ops/replay_round125.py` 重放回来了——但这是运气，不是流程。
+
+**Prevention:** 行尾问题只处理行尾——`git add --renormalize .`，或对具体文件做 CRLF→LF 转换；
+`git reset --hard`／`git checkout -- .` 在有任何未提交改动时都不该出现。要整树归一，先提交，再归一，
+然后确认 `git log -1` 的提交号和关键文件的存在性都还是自己刚才那次。
+
+
 ## A page-cached file tests the RAM, not the network (round 93)
 
 Measuring whether the second box could hold offsite backups, a 20 MB `dd` file transferred between the two servers in **3.8 s (4888 KB/s)**. I reported that
