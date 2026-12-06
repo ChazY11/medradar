@@ -520,3 +520,54 @@ def test_the_latency_report_refuses_to_measure_history_as_speed(tmp_path):
                             "--db", str(db), "--ledger", str(ledger), "--json"],
                            capture_output=True, text=True, timeout=120, cwd=str(repo))
     assert json.loads(proc2.stdout)["eligible_events"] == 0, "起点之后没有样本时必须是 0，不能拿回填顶"
+
+
+def test_a_research_grant_becomes_one_event_per_project_and_only_when_it_names_a_device():
+    """D 网络此前"有数据无事件"。把 NIH 资助变成事件，但两条规则必须先立住，否则雷达变成科研经费流水。
+
+    1. **器械相关才收**：NIH 资助池里大部分与器械无关（心理健康、行为干预）。过滤器是题目词表——这是过滤器，不是能力声明：
+       题目没写器械的器械项目会被漏掉，报告里必须这么写。
+    2. **同一课题只留一条**：`5R01MH134833-02` 与 `-03` 是同一件事的不同年度，不是两次立项。
+    """
+    from medradar.intelligence.events.research import event_from_grant, is_device_related, project_key
+
+    assert is_device_related("Prevention of catheter related infections via photoactive nitric oxide delivery device")
+    assert is_device_related("3D-bioprinting of probiotic bacterial interference catheters")
+    assert not is_device_related("Behavioral activation for adolescent depression")
+    assert not is_device_related("")
+
+    assert project_key("5R01MH134833-02") == project_key("5R01MH134833-03") == "5R01MH134833"
+    assert project_key("U01NS139877") == "U01NS139877"
+
+    item = {
+        "observation_id": "obs-1", "record_id": "nih:5R01DK132073-04", "record_type": "grant_award",
+        "title": "A wearable ultrasound patch for hemodialysis fistula monitoring",
+        "url": "https://reporter.nih.gov/project-details/1", "first_observed_at": "2026-12-01T00:00:00+00:00",
+        "payload": {
+            "agency": "National Institute of Diabetes and Digestive and Kidney Diseases",
+            "organization": "WASHINGTON UNIVERSITY", "project_num": "5R01DK132073-04",
+            "award_notice_date": "2025-12-04", "award_amount": 425280, "fiscal_year": 2026,
+            "project_start_date": "2025-12-01", "principal_investigators": ["DOE, JANE"],
+        },
+    }
+    event = event_from_grant(item)
+    assert event is not None
+    assert event.event_type == "investment"
+    assert event.extra["funding_kind"] == "nih_grant"
+    assert event.extra["award_amount_usd"] == 425280
+    assert event.event_date == "2025-12-04", "日期用公告日，不是我们抓到的日子"
+    assert event.confidence == 0.85
+    assert [e.role for e in event.entities] == ["subject", "counterparty"]
+    assert event.entities[0].name == "WASHINGTON UNIVERSITY"
+
+    # 金额未公布时也要留事件，但 importance 低——不假装它小，也不假装它大
+    unknown = dict(item)
+    unknown["payload"] = {**item["payload"], "award_amount": None}
+    low = event_from_grant(unknown)
+    assert low is not None and low.extra["award_amount_usd"] is None
+    assert low.importance < event.importance
+
+    # 缺机构或项目号 → 不造
+    broken = dict(item)
+    broken["payload"] = {**item["payload"], "organization": ""}
+    assert event_from_grant(broken) is None

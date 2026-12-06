@@ -104,6 +104,9 @@ PYEOF
 }
 
 step news "$PY" tools/ops/scan_news_leads.py --store "$DB"
+# Round 128: D 网络（科研）此前"有数据无事件"。NIH 资助记录在观测表里本来就采着，这一步把它变成事件——
+# 谁拿到钱、做什么器械方向。窗口不做日期过滤：观测表里最新的一批就是新的，重复的由事件 id 幂等吃掉。
+step nih_grants "$PY" tools/ops/scan_research.py --db "$DB" --limit 400 --store "$DB"
 split_openfda
 
 echo "[$(date -Is)] events done: $((TOTAL - FAILED))/$TOTAL sources ok"
