@@ -20,6 +20,329 @@ wanted (`stats.readable`, `filings_with_claims`, `edges`, `edges_resolving_in_co
 
 **Prevention**: when inspecting a JSON/DB structure, print **keys and counts only** (`{k: (type(v).__name__, len(v)) for k, v in d.items()}`), then read the
 one block that matters. The same rule applies to `SELECT *` on wide tables: select the columns, and `LIMIT` the rows.
+## 2026-12-05 — 31 条教训，只有 1 条点名了守它的测试
+
+第 323 轮，按「项目自己的文档也算被测对象」量的。
+
+同一个问题问了两次，第一次的答案是错的：
+
+**第一次（关键词扫）**：31 个条目，11 个正文里没出现 `test_` / `pytest` / `tools/` / `check` 之类的词——
+所以「11 条没有执行机制」。
+
+**第二次（把 11 条对到测试文件名）**：大部分其实有。
+
+```
+「The page capped at 10 and the export did not」  -> test_compare_export_does_not_lie.py
+「Three instruments, three lies…」                -> test_deploy_stamp_measures_code_not_directory.py
+                                                   test_ir_urls_were_probed_not_built.py
+「I overwrote four production rows…」             -> test_radar_backup.py
+「从 release 搬代码…」                             -> test_release.py
+```
+
+**所以「11 条没机制」是关于文本的计数，不是关于仓库的计数。** 那是 306、313、314、315、317 每一次都要做的
+同一个区分：这个数在数谁。
+
+**真正的缺口是另一件事：31 条里只有 1 条点名了守它的是哪个测试**（`test_deploy_reachability.py`）。
+测试大多存在，而条目没说哪一个守着它——**于是下一个人既不能确认它还被守着，也不能发现它已经没人守了。**
+
+**这一轮能钉死的不变量**：文档里点名的每一个 `tests/test_*.py` 和 `tools/*.py` 都必须存在。
+一条引用了已被删掉的测试的教训，比一条不引用测试的教训更糟——**因为它读起来像是有人守着。**
+
+`tests/test_learnings_names_only_real_files.py` 守这条。
+
+**还没做的**：给每个条目补一行「守它的是 X」。那需要逐条确认测试真的在测那件事，而不是名字像——
+31 条我这一轮没做完，也不打算靠猜补完。
+
+## 2026-12-06 — 一个数在对错的题目上（十轮审计的第三次确认）
+
+二十轮专项审计的前十轮，只找一件事：**页面上每一个数，能不能回答「你数的是谁」。**
+十轮里这个形状出现了十一次，而我每次都要重新学一遍。
+
+**已经记过的实例**（第 1 条正文里点过名，但一直没单独成条）：
+
+| 轮 | 数 | 它在数谁 | 我以为它在数谁 |
+| --- | --- | --- | --- |
+| 306 | （数字未记录，见第 1 条） | 渲染文本 | 数据 |
+| 313 | 3 个大写产品码的 bare 计数（109） | 页面里的 `ISO`/`IRU`/`DQG` | 产品码 |
+| 314 | `EXCUSED` 里 1 个谓词命中了全部路径 | 所有路径的前缀 | 一个路径的形状 |
+| 315 | 放过了 0 个 bare 的形状 | `counts[shape]` 缺省为 0 | 该形状的 bare 数 |
+| 317 | bare 68 -> 66（剥掉注释后） | 5 条注释里的字符串 | 可见内容 |
+| 323 | 「11 条没执行机制」 | 词频 | 仓库里的测试 |
+| 328 | 3 条分支全部误报 NO | 正则 `class="crumbs"` | `class="crumbs small muted"` |
+
+**十轮审计新增的三个**：
+
+| 轮 | 数 | 它在数谁 | 我以为它在数谁 |
+| --- | --- | --- | --- |
+| 1 | `已落库 0`（六页） | `patent_query_total` 里没有那一行 | 抓了 0 条 |
+| 2 | 0 行分组表 | `PATENT_NAMES` 为空 | 没有数据 |
+| 10 | `已检查 946 个` | `swept_codes` = 普查集（946） | 索引里的行（838） |
+
+**第 10 轮那次尤其值得记**：页面是对的，**是 `failure_index.py` 的注释说 `swept_codes`「数的是索引里有行的码」。**
+我信了那句注释，去找一张只有 838 个码的表里的 946 行，用掉一轮才推翻。**注释也是被测对象。**
+
+**而两次是关于我自己的，不是关于代码的**：
+
+- 第 4 轮：第一次计时读 156 秒，因为同时有别的只读工作在跑。干净的是 11.02 / 0.62。
+- 第 8 轮：一次改动失败四次，因为我在 1,200 行的文件里用 PowerShell 包 Python heredoc 改，
+  引号和锚点歧义是两个独立的错误源。
+
+**这一轮能钉死的不变量**：这张表里每一行都必须同时有轮号、一个数字、和「它在数谁」——
+三个都写全才叫一条读数，缺一个就是一句形容。`tests/test_a_count_names_its_subject.py` 守这条。
+
+**还没做的**：把这七条老实例逐条对回它当时的测试，确认测试测的是那件事而不是名字像。
+那是第 1 条条目已经记下的同一个缺口，这一轮不再重复记账。
+
+## 2026-12-05 — 从 release 搬代码，会把 release 之后分支上的一切都漏掉
+
+第 282 轮。上一轮我写下一条规则：搬函数之前先读那个文件的模块说明和每一条 `Round N` 注释。这一轮它
+立刻又救了一次，而这次的根因**不是**我没读注释——是我读的那个文件本身太旧。
+
+**发生了什么**：`_patents` 是从**部署的那份代码**里抄的——目录名是 `intel-v4-202611231850`，而
+`DEPLOYED_SHA` 指的是 `067305ea`（今天 07:33 的一个合并）。上游 `feat/intel-v2` 在第 81 轮给每个专利分母
+加了一个 `at` 字段——那个数**哪一天为真**——落在我抄的那个版本之后。所以我抄到的是一份**没有这个字段**的
+`_patents`，注释读得再仔细也读不到它，因为那段注释不在那个版本里。
+
+**怎么发现的**：核对 `MERGE_PLAN.md` 时比了上游和本分支的 `groups.py`。上游一行 `rows.append` 带 `at`，
+我的一行不带。两个文件的 `_patents` 逐键比下来，**唯一的差别就是 `"at"`**——而我这边多一个 `sample`。
+
+**量出来的距离**（2026-12-05 第 282 轮）：
+
+```
+部署的代码                067305ea，2026-12-05 07:33 —— 「Merge pull request #153 from
+                          ChazY11/feat/intel-v2」，pages.py 9,838 行、groups.py **3 组**、
+                          `_first_party_url` 出现 **0** 次
+那个提交在本分支之下吗      **不是祖先**；本分支领先它 **127** 个提交
+目录名说的事               目录叫 `intel-v4-202611231850`（11-23），而 `DEPLOYED_SHA` 指的是**今天**
+                          的合并——**目录名是一个时间点，戳记是另一个，两者差了两周**
+
+所以「release 比分支旧」不只是「旧 18 个提交」：部署的是一份 **3 组、零第一手链接**的状态，
+而分支是 **10 组、四种第一手形状**。从那份代码搬函数，搬来的是两周前的设计。
+```
+
+**规则（第 262 轮的规则要加一句）**：
+
+> 搬函数之前先读那个文件的模块说明和每一条 `Round N` 注释——**而且要从 `feat/intel-v2` 读，不是从
+> `/srv/medradar/radar/releases/` 读。** release 是一个时间点，分支是一条线；从时间点抄东西，抄不到那个
+> 时间点之后的修复。
+
+**为什么这个错容易犯**：release 目录是「正在生产的那份」，它读起来像是权威。而它恰恰是**最旧**的那份——
+比 merge base 还旧。判断哪份是新的，要看 `git rev-list --count <release 那一版>..feat/intel-v2`，不能看
+它「在不在线上」。
+
+**同一条根因的三种形态，现在都在这个文件里**：
+
+    第 262 轮   读对了文件，漏了它下面的 4 行修复        （_union_totals）
+    第 267 轮   读对了文件，只读了要搬的那几个函数        （Round 68/72/73 全在 _entities 里）
+    第 282 轮   读了注释，但注释来自一个落后 18 个提交的版本（_patents 的 at）
+
+## 2026-12-05 — Porting code is not copying functions; it is carrying what they were fixed to do
+
+Round 262. I moved `groups.py` from the deployed release into the branch to give the ten-group pages a
+patent block. I read the three functions I needed - `_patents`, `PATENT_NAMES`, and enough of `summary` to
+wire them - copied them, and moved on. The page then reported **1,764 trials for Medtronic**.
+
+The right number is **1,682**, and the deployed file says so in a docstring I did not read:
+
+    Round 74, measured: the group page printed 2,170 trials for 强生 and 90 clearances, while the union
+    of the same rows holds **2,099** and **85**. Summing `COUNT(DISTINCT x)` per query key (or per
+    entity) double-counts anything that two of them share.
+
+    trials       sum of per-query-key DISTINCT   1,764
+                 union of the same rows          1,682     <- 82 studies found by two search names
+    clearances   sum of per-DUNS DISTINCT          270
+                 union of the same rows            268     <- 2 submissions filed under two labelers
+
+`_union_totals` was four lines below the last function I looked at. It is the fix; I copied the code the fix
+was written against.
+
+**What made this findable**: the branch and the release express the same number two ways, so running both
+against the same store gives a diff for free. J&J came out **2,099 / 85** on the branch after the fix, and
+the deployed docstring quotes exactly those two. Two code paths, same numbers, no argument.
+
+**What would have made it preventable**: when copying a function out of a file, read that file's module-level
+docstring and every `Round N` comment in it first. A fix leaves two traces - the code that changed and the
+comment that explains what changed - and I only ever copy the first.
+
+**The pattern, now five times in this session**: a description and the thing it describes disagree, and the
+description is what gets read first.
+
+    K-5  the Caddyfile's comment promised a www redirect; the config did not contain one
+    217  a comment said "link by DUNS"; both branches wrote `?q=<name>`
+    236  the age was measured from a directory but labelled as the code's age
+    K-21 the mitigation's note said a recurrence would leave a trail; the trail went to a log
+         nobody read, and the retry had fired 15,247 times
+    262  the docstring said "count the union", and I copied the sum
+
+**The one-line version**: 搬函数之前先读那个文件的模块说明和它每一条 `Round N` 注释 - 修复留下两条痕迹，
+代码和解释，而我每次只搬代码。
+
+## 2026-12-05 — Delivery is not part of the fix in my head, only in the checklist
+
+Four rounds in a row found the same thing, each in a different place, each time **after** I had written
+"fixed":
+
+    81   `for script in deploy/ops/*.sh` - only `.sh`, so `radar_health.py` never shipped to
+         `/srv/medradar/ops/`. The live copy and the release copy had the **same md5**, which read
+         as "in sync" and was actually "never touched since November".
+
+    82   `deploy/ops/` also holds five units and a polkit rule. No loop copied them; they had been
+         installed by hand, one at a time. `medradar-pma-project.service` - shipped in round 53 - was
+         never installed, so the PMA projection timer has never run in production.
+
+    87   `tools/selfcheck.py` has no timer and no unit calls it. Forty-two checks, documented as a
+         command a maintainer types. Every check added to it, including round 85's schema comparison,
+         is only as live as somebody's memory.
+
+    94   The merge plan lived at `map-proto/MERGE_PLAN.md`, beside the worktree rather than in it, and
+         carried three different commit counts at once (48, 34, 80).
+
+**The common shape:** the change was correct in all four cases. The question "who runs this, and from
+where" was not asked, because it is not part of the change - it sits between writing the code and
+verifying the code, and neither side's checklist includes it.
+
+**Prevention, in the order that worked:**
+
+1. Ask the question out loud before claiming done: *does this exist somewhere other than my worktree?*
+   That single sentence, asked deliberately in round 94, found the fourth case immediately - the first
+   three were found by accident while doing something else.
+2. Where a file must travel, make the travelling checkable. `tests/test_deploy_reachability.py` requires
+   every file under `deploy/` to be matched by a glob, listed in the drift map, or named in an explicit
+   exception with a reason. A new file with no route turns the suite red.
+3. Do not test what moves. The merge plan's counts change with every commit; a test on them would be red
+   most of the time and green by coincidence, which teaches people to ignore it. Test instead that the
+   file is reachable and that it still warns the reader its numbers age.
+4. A checker compensating for a deployer is a smell, not a fix. `deploy_drift.py` knew about
+   `deploy/ops/radar_health.py` while `deploy_release.sh` silently skipped it - so the symptom was
+   watched and the cause was not.
+
+**What made these hard to see:** in three of the four, both sides showed green. Same md5, exit 0, a
+passing suite. A gap that both ends describe as fine is not visible from either end.
+
+## 2026-12-05 — A sentence I put in a commit message and later disproved
+
+Commit `f9e04745` ends with a parenthetical:
+
+> (Incidentally: `/ops` at 464 ms is far from the 4-14 s this round's predecessor measured under
+> load - worth knowing that the wide range was load, not the page.)
+
+That is wrong, and it sits in the history where a reader will find it without the correction. The
+history cannot be rewritten - forty commits later, a rebase to edit a sentence costs more than the
+sentence - so the correction goes here and in the next commit.
+
+What the measurements actually say:
+
+    2026-12-05, ten samples from tc2 (Nanjing -> Guangzhou):
+        3.63 / 1.31 / 3.59 / 1.55 / 2.33 / 2.02 / 1.41 / 1.12 / 502 / 21.72 s
+
+    2026-12-05, six samples on the host itself (127.0.0.1:8791):
+        14.89 / 0.06 / 0.07 / 0.08 / 0.01 / 0.06 s
+
+The 14.89 s is **local**. No wide-area hop is involved, so the wide range is the page and not the
+path: K-24's "4-14 s" reproduces on the box that serves it. The single 464 ms reading I generalised
+from was one sample of a distribution whose tail I had already been told about, in the entry I was
+responding to.
+
+Two failures, and the second is the worse one. A single sample described as representative is an
+ordinary mistake. Writing a conclusion about a distribution into a permanent record **while holding
+an unresolved question about it** is not: K-24 exists because nobody could explain the range, and I
+answered it with one number.
+
+**The transferable part.** A commit message is immutable evidence; it deserves the same standard as
+the code beside it. When a reading is a sample, say "one sample"; when the question it touches is
+open, do not close it in a parenthetical.
+
+## 2026-12-05 — Auditing templates with the generator's guard proves nothing
+
+Round 46 built `voice.say`, the check a generated sentence must pass: every number must belong to the
+facts. Round 47 tried to run it over the site's existing sentences, on the theory that a page whose
+verdict carried a figure the data could not account for would show up.
+
+It cannot work, and the attempt is worth recording so nobody runs it again.
+
+The first method was "a number that appears only inside the verdict, nowhere else on the page, is
+probably hand-written". Measured across ten pages: **twelve numbers appear only there** - 5,286,601
+and 27.1 on `/areas`, 985 on `/answer`, 138,327 and 108,778 on `/map`, and more. Every one of them
+is an aggregate: a total or a percentage that the page's table shows as detail and does not repeat
+as a total. The heuristic cannot tell an aggregate from an invention, so it reports a false positive
+on the most careful pages.
+
+The second method died on the same rock, one level down: those sentences are **templates**. Each
+figure in them comes from `n(some_count)` in the code that renders the page. Running them through
+`stray_numbers` and observing that they pass says only that the template was filled - not that it was
+filled correctly. **A guard on generated text cannot audit text that was not generated.**
+
+Two process mistakes as well, both mine: I matched `<p class="verdict">` while the site uses
+`class="verdict"` on several tags, so five pages looked like they had no verdict at all; and I picked
+my own page list, so my "10 of 14" was never comparable to `verdict_sweep`'s "15 of 16". A
+comparison is only a comparison when the two sides are the same list.
+
+**The transferable part.** A constraint is only meaningful against something that can violate it. Ask
+what class of input the checker is for before pointing it at the inputs you already have - a
+trivially-passing audit looks like a success and is the opposite of one.
+
+## 2026-12-05 — A cache that looked broken because I measured it while something else was writing
+
+Round 37 set out to explain the technology map's 17-second cold build. The first measurement said:
+
+    technology_map  cold 21.44 s
+    technology_map  warm 15.06 s     <- "the cache never engages"
+
+Two conclusions followed from that second line, and both were wrong.
+
+It does engage. `open_graph(path, taxonomy, read_only=True)` is what the serving path uses, and with
+that flag the same call measures `_cut` at **11.63 s cold, 0.00 s warm**. My test script had opened
+the graph read-write, and `snapshot_cached` deliberately bypasses itself unless `store.read_only` -
+so I was measuring a different function than production runs.
+
+And the 15 seconds was not the cache being slow; it was **the scheduler writing `graph.db` during my
+run**. The cache key includes the file's `(mtime, size)`, so a write invalidates it - correctly, since
+the projection changed. Repeating the measurement without a writer present gave
+**0.75 / 1.22 / 1.24 / 0.82 s**.
+
+I had already written "the TTL change from round 4 never took effect" into a draft commit message
+before checking. That claim would have been a false accusation against working code.
+
+**The transferable part.** A latency figure taken on a box where another process is writing is a
+measurement of the write, not of the cache. Before concluding that a cache is broken, name the flag
+the serving path passes and check that nothing else is touching the file - and when a second reading
+disagrees with the first by an order of magnitude, the first thing to suspect is the conditions, not
+the code.
+
+## 2026-12-05 — A page tested at the function, and 404 for everyone
+
+Round 36 added `/person`. I verified it the way the earlier rounds had taught me: call `person_page`
+with real data, confirm the SVG, the NCT labels, the links, the organisation branch. Nine tests,
+green.
+
+Round 38's pre-merge sweep asked a different question - "can a request reach this page" - and the
+answer was no. `/person` was mounted on the router but absent from `alpha_gate.PUBLIC_PAGES`, and the
+gate returns **404 for unknown paths** rather than 401, with a comment explaining why: "so a page
+added without its allowlist entry is invisible rather than unauthorised". Invisible is exactly what
+it was. A second assertion in `test_radar_intel_sources.py` pinned the router's route list and failed
+too, and neither of them runs inside the tests I had chosen to run.
+
+**The transferable part.** Testing the rendering function proves the function, not the route. This
+project already has a check for the route (`test_the_pages_router_mounts_at_the_site_root`) and one
+for the gate; the mistake was running a subset chosen by the feature's name instead of by what had
+changed. A new page touches four things - handler, route, allowlist, tests - and a green suite over
+one of them says nothing about the other three.
+
+## 2026-12-05 — Re-serialising JSON is a silent rewrite
+
+Adding one entry to `config/radar/sources.json` produced a diff of **+154 −24**. I had used
+`json.load` → `json.dumps(indent=2)`, which is a round trip through a different formatter than the
+one the file was written with: every short array the authors had kept on one line was expanded,
+every `"record_types": ["regulatory_record"]` became four lines. The actual change was 20 lines.
+
+I reverted the file and inserted the entry as text, keeping the file's own style, and the diff became
+**+20**.
+
+**The transferable part.** In a repository where the review of a diff is the review of the change,
+re-formatting is not neutral - it hides the change inside itself and makes the reviewer read a
+formatter's opinion. Parse, modify, and serialise only when the file is generated; when it is
+hand-maintained, edit it as text.
+
 ## 2026-12-05 — A 4-second first byte that was the network, and a warm cycle that could not have helped
 
 Round 62 found an **uncommitted** edit sitting in `tools/warm_pages.py` since round 41: it added `("home", "/")` to the warm list, justified by
@@ -341,3 +664,39 @@ Moving `code leaders` earlier put a `$PY` call inside the span `tools/check_nigh
 
 **Prevention.** An explicit sentinel now marks the boundary; the check stops there. The lesson generalises: a test that extracts part of a script
 must be given an explicit boundary, never an implicit one based on "the next step".
+
+## 2026-12-05 — A cap was set past the limit it was capping
+
+`openfda_maude` had been failing on every attempt since 2026-11-24: **580** consecutive failures, `watermark: null`, `last_success: null`. Round 60's
+audit read that as a blocked source and wrote down what it would take to unblock it ("an unblocked live sweep"). The ledger held the answer in one
+row: `sync_checkpoint` said `scope=window, cursor=25974`, and `MAX_ROWS_PER_SCOPE` was **40,000**. The guard is `if skip >= max_rows: end the scope,
+resume in a later cycle` — placed 15,000 rows past the wall, it could never fire, so every resume re-sent `skip=25974` and openFDA answered
+`400 Bad Request: "Skip value must 25000 or less."` (measured on 2026-12-05: `skip=25000` → 200, `skip=25001` → 400). A cap that exceeds the limit
+it caps is not a cap, it is a comment.
+
+**Prevention.** Every pagination ceiling is now justified against the API's own limit and measured, never chosen as a round number: 25,000 is the
+openFDA wall and the cap is 20,000, so the guard fires while the API still answers. The rule generalises to any guard: **a guard that has never
+fired is evidence about the guard, not about the condition** — before trusting that it would fire, show that it can. And the corollary that cost
+three months here: "the source is blocked" is a conclusion, so it needs the same evidence as any other, and the checkpoint row was one query away
+the whole time.
+
+## 2026-12-05 — A budget that counted heads let the worst entities through
+
+`person_audit` reported 16 of 992 names as organisations — **1.6%**, comfortably inside a 5% budget.
+Then the loaded table was ordered by how much evidence each name carries, and the first seven
+places were companies:
+
+    Johnson & Johnson Pharmaceutical Research & Development, L.L.C.   24 trials
+    Johnson & Johnson Pharmaceutical Research & Development, L.L.C.   13 trials
+    Janssen-Ortho Inc. Clinical Trial                                  11 trials
+    Ortho Biotech Products, L.P. Clinical Trial                         9 trials
+
+Both numbers are true and they answer different questions. 1.6% counts **names**; 7.8% counts
+**rows**; 45% counts **the twenty busiest entities**. A handful of wrong entities carry dozens of
+trials each, so they lead every "most active" ordering while the headcount budget reads green.
+
+**Prevention.** The audit now reports all three figures with three budgets — name share, row share,
+and share of the busiest twenty — and the row figure is the one that governs. Generalises to any
+entity-quality metric: **count what the entities do, not how many of them there are.** A small
+number of very active wrong things is exactly the failure mode a headcount is blind to, and it is
+the same mistake as counting rows instead of records: both count the wrong noun.

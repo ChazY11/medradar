@@ -1,0 +1,192 @@
+{
+  "schema": "medradar.intel.v1",
+  "generated_at": "2026-12-06T09:30:00Z",
+  "editor": "AGENT-EDITOR",
+  "method": "每条事实来自 SEC EDGAR 原文或本地 reference_slim.db 的读数；每条判断都标注它是判断。数字不写在这个文件里——它们由 intel.py 在渲染时从库里读，所以不会和库漂开。",
+  "events": [
+    {
+      "id": "bsx-scivita-tingsn-2026",
+      "headline": "波士顿科学一年内在心血管与内窥镜两条线上各买一家中国公司：一家已交割，一家尚未",
+      "one_line": "新光维（Scivita Medical）2026-08-24 完成交割，一次性内窥镜；江苏霆升（TingSN）2026-09-11 签约，心腔内超声导管，预计 2026 年四季度交割。",
+      "kind": "acquisition",
+      "region": "中国 / 全球",
+      "discovered_at": "2026-12-06",
+      "novelty": "FIRST_DISCOVERED_HISTORICAL",
+      "novelty_note": "这两件事分别发生在 2026-08 和 2026-09。MedRadar 是在 2026-12-06 才第一次读到它们的。这是历史补录，不是实时发现，页面上按补录标注。",
+      "importance": {
+        "score": 4,
+        "band": "HIGH",
+        "reasons": [
+          "两家标的都在中国，且都直接补进波士顿科学现有的两个事业部（内窥镜/泌尿、心血管）",
+          "其中一家已完成交割——技术已经归属，另一家只是签约，两者不能混为一谈",
+          "标的的产品码落在一次性内窥镜与心腔内超声两条具体技术路线上，可以对着注册表核"
+        ]
+      },
+      "primary_evidence": [
+        {
+          "label": "Boston Scientific 10-Q（2026-09-30 期，Note B — Acquisitions and Strategic Investments）",
+          "url": "https://www.sec.gov/Archives/edgar/data/885725/000088572526000070/bsx-20260930.htm",
+          "kind": "SEC EDGAR 原文",
+          "retrieved": "2026-12-06",
+          "access_note": "SEC 要求声明式 User-Agent；用默认 UA 会拿到 403「Undeclared Automated Tool」。用 MedRadar-Editor/1.0 取得 200。"
+        }
+      ],
+      "facts": [
+        {
+          "statement": "波士顿科学于 2026-08-24 完成收购 Scivita Medical Technology Co., Ltd. 100% 股权。",
+          "status": "COMPLETED",
+          "source": "10-Q Note B：\"On August 24, 2026, we completed our acquisition of 100 percent of Scivita Medical Technology Co., Ltd.\"",
+          "detail": "对价：交割时现金 $213 million（扣除所获现金后净额，并已就原有股权与交割调整），另有至多 $30 million 的商业化里程碑款。波士顿科学自 2024 年起已是其投资人，交割前持股约 1%。"
+        },
+        {
+          "statement": "Scivita Medical 做的是创新医用内窥镜及相关产品；波士顿科学称其组合补进现有 Endoscopy 与 Urology 两个事业部。",
+          "status": "COMPLETED",
+          "source": "10-Q Note B：\"focused on the development and commercialization of innovative medical endoscopes and related products … complements our existing Endoscopy and Urology portfolios\""
+        },
+        {
+          "statement": "波士顿科学于 2026-09-11 签订协议收购江苏霆升科技（Jiangsu TingSN Technology Co., Ltd）100% 股权，尚未交割。",
+          "status": "SIGNED_NOT_CLOSED",
+          "source": "10-Q Note B：\"On September 11, 2026, we entered into a definitive agreement to acquire 100 percent of Jiangsu TingSN Technology Co., Ltd (TingSN) … The transaction is expected to close during the fourth quarter of 2026\"",
+          "detail": "对价：现金约 $250 million 首付，另有至多 $75 million 视商业化与销售里程碑支付。预计 2026 年四季度交割，以惯例交割条件为准。"
+        },
+        {
+          "statement": "霆升做的是心导管类心血管与血管介入技术，含诊断用的血管内超声（IVUS）与心腔内超声（ICE）成像方案。",
+          "status": "SIGNED_NOT_CLOSED",
+          "source": "10-Q Note B：\"catheter-based medical technologies for cardiac and vascular interventions, including diagnostic intravascular and intracardiac ultrasound imaging solutions\""
+        },
+        {
+          "statement": "同一份 10-Q 里还有两笔已完成收购：Nalu Medical（2026-01-27 完成，约 $523 million 净额，慢痛微创，并入 Neuromodulation）与 Penumbra（2026-01-15 签约，$374/股约 $14.5 billion，2026-03-16 收到 FTC Second Request，2026-05-06 股东批准，预计 2027 年初完成，并入 Cardiovascular）。",
+          "status": "MIXED",
+          "source": "10-Q Note B 全文",
+          "detail": "列在这里是为了给两笔中国交易一个规模与节奏的对照：Penumbra 的 $14.5 billion 是 $213 million 的 68 倍，而它还没交割。"
+        }
+      ],
+      "entities": [
+        {
+          "role": "收购方",
+          "label": "波士顿科学",
+          "english": "Boston Scientific",
+          "group_key": "波士顿科学"
+        },
+        {
+          "role": "标的（已交割）",
+          "label": "新光维医疗",
+          "english": "Scivita Medical",
+          "duns": "544519831"
+        },
+        {
+          "role": "标的（已签约）",
+          "label": "江苏霆升",
+          "english": "Jiangsu TingSN Technology",
+          "duns": "603360725"
+        }
+      ],
+      "analysis": [
+        {
+          "claim": "这两笔不是「买进两个新领域」。注册表说得很清楚：新光维 19 个产品码里有 10 个、霆升 3 个码里有 2 个，波士顿科学本来就在同一批码下注册。",
+          "basis": "把三家的产品码取交集：波士顿科学 ∩ 新光维 = EOQ · FAJ · FCL · FET · FFL · FGB · GCJ · LQR · NTN · OCY（10 个）；波士顿科学 ∩ 霆升 = OBJ · IYO（2 个）。同码不等于同产品，但同码意味着同一监管类别。",
+          "confidence": "分析判断（基于注册表产品码交集，不是公司声明）"
+        },
+        {
+          "claim": "新光维真正新增的是 9 个码，其中 6 个落在妇科、骨科与放射——那是内窥镜和泌尿之外的第三、第四条线。",
+          "basis": "新光维独占的码：EOB 鼻咽镜 · FMH 标本容器 · HET 妇科腹腔镜 · HFB 妇科活检钳 · HIF 腹腔镜注气器 · HRX 关节镜 · IZI X 射线血管造影系统 · NMH 妇科腹腔镜（复用）· NWB 窄带光谱内镜附件。",
+          "confidence": "分析判断"
+        },
+        {
+          "claim": "霆升带来的监管码只有 1 个（IYN 脉冲多普勒），另两个码波士顿科学已有 51 台器械。所以「波士顿科学买到 ICE 技术」这句话，能证实的部分比听起来小得多。",
+          "basis": "霆升的码：OBJ 血管内超声导管（波士顿科学 20 台 · 霆升 1 台）· IYO 超声脉冲回波成像（31 台 · 1 台）· IYN 脉冲多普勒（0 台 · 1 台）。",
+          "confidence": "分析判断（同码下的器械数不能证明产品性能或客户重叠）"
+        },
+        {
+          "claim": "在同一批码里，两家强弱的方向不一样——有的码收购方占优，有的码标的占优。",
+          "basis": "FFL 输尿管取石篮 67 : 4、OCY 内镜导丝 45 : 1（收购方占优）；GCJ 腹腔镜 6 : 34、LQR 胆道取石 8 : 18（标的占优）；FCL 活检钳 19 : 19 打平。",
+          "confidence": "分析判断"
+        },
+        {
+          "claim": "「一次性 vs 可复用」这条区分仍然成立，但它不是产品码能证明的。",
+          "basis": "标的的器械品牌名里有 Single-use flexible ureteroscope、Single-use broncho videoscope、Single-use biopsy forceps；收购方在同一个 MNL 码下有 416 台 Accessories, Cleaning Brushes, For Endoscope——那是可复用镜体的清洁耗材。产品码相同，构造不同，而注册表没有字段区分一次性与可复用。",
+          "confidence": "推断（品牌名是厂家的自述，不是监管字段）"
+        }
+      ],
+      "unknowns": [
+        "霆升交割是否按期完成：10-Q 说的是「预计 2026 年四季度」，不是承诺；本页不把它当作已完成。",
+        "同码之内究竟有没有替代关系：产品码只标监管类别，标不出性能、价格与客户。两家在 GCJ 下都注册，不等于它们的镜体卖给同一批医院。",
+        "一次性与可复用的区分在注册表里没有字段，本页只能从品牌名推断——这是本页最弱的一环，也是下一步该补的数据。",
+        "两家标的在交割后的产品是否继续以原品牌注册：注册表里现在仍是各自原法人，收购不改变已发生的登记。",
+        "霆升的 ICE 导管与波士顿科学既有心血管产品在术式上的配合方式：需要临床文献或公司披露，本页没有。"
+      ],
+      "monitor": [
+        "霆升交割公告：10-Q 之后的 8-K 或下一季 10-Q 里有没有 \"completed our acquisition of … TingSN\"。",
+        "新光维（DUNS 544519831）在交割后新增的注册器械：会不会出现 HET/HFB/HRX/IZI 以外的新码。",
+        "霆升（DUNS 603360725）器械数从 2 台增长：ICE 导管是否进入量产注册。",
+        "波士顿科学在 IYN（脉冲多普勒）下出现第一台器械：那是霆升唯一独占的码。",
+        "Penumbra 的 FTC Second Request 进展：它是这一串交易里唯一有明确监管阻力的。"
+      ],
+      "china_angle": "两笔标的都在中国。新光维已交割，意味着一次性内窥镜的产能与注册记录进入一家美国公司的产品线；霆升尚未交割，所以「波士顿科学拥有中国 ICE 技术」这句话现在还不成立。",
+      "status_summary": {
+        "completed": 1,
+        "signed_not_closed": 1,
+        "announced_only": 0
+      },
+      "timeline": [
+        {
+          "date": "2026-01-15",
+          "label": "宣布收购 Penumbra 100% 股权",
+          "state": "happened",
+          "status": "ANNOUNCED_ONLY",
+          "note": "$374/股，公告时估值约 $14.5 billion"
+        },
+        {
+          "date": "2026-01-27",
+          "label": "Nalu Medical 交割完成",
+          "state": "happened",
+          "status": "COMPLETED",
+          "note": "约 $523 million 净额；波士顿科学自 2017 年已是投资人，交割前持股约 9%"
+        },
+        {
+          "date": "2026-03-16",
+          "label": "Penumbra 交易收到 FTC Second Request",
+          "state": "happened",
+          "status": "SIGNED_NOT_CLOSED",
+          "note": "反垄断审查的第二步要求，双方在配合"
+        },
+        {
+          "date": "2026-05-06",
+          "label": "Penumbra 股东批准收购",
+          "state": "happened",
+          "status": "SIGNED_NOT_CLOSED",
+          "note": "股东层面通过，监管层面未结"
+        },
+        {
+          "date": "2026-08-24",
+          "label": "新光维（Scivita Medical）交割完成",
+          "state": "happened",
+          "status": "COMPLETED",
+          "note": "$213 million 净额 + 至多 $30 million 商业化里程碑；波士顿科学自 2024 年已是投资人，交割前持股约 1%"
+        },
+        {
+          "date": "2026-09-11",
+          "label": "江苏霆升（TingSN）签约",
+          "state": "happened",
+          "status": "SIGNED_NOT_CLOSED",
+          "note": "现金约 $250 million + 至多 $75 million 里程碑；**这是签约，不是交割**"
+        },
+        {
+          "date": "2026-Q4",
+          "label": "霆升预计交割",
+          "state": "expected",
+          "status": "SIGNED_NOT_CLOSED",
+          "note": "10-Q 写的是「expected to close during the fourth quarter of 2026」，不是承诺"
+        },
+        {
+          "date": "2027 年初",
+          "label": "Penumbra 预计完成",
+          "state": "expected",
+          "status": "SIGNED_NOT_CLOSED",
+          "note": "仍待监管批准；FTC Second Request 未结"
+        }
+      ],
+      "timeline_note": "这八行全部来自同一份 10-Q（2026-09-30 期）。前六行是文件里写明已经发生的事，后两行是文件里写明的预计——**预计不是事实，本页把它们分开列**。"
+    }
+  ]
+}

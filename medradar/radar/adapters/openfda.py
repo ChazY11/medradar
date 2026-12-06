@@ -49,6 +49,19 @@ DEFAULT_BASE = "https://api.fda.gov"
 #: openFDA refuses limit=1000 from an unidentified client (measured 2026-11-21:
 #: 999 -> 200, 1000 -> 403 API_KEY_MISSING), so the shipped page size is 999.
 PAGE_SIZE = OPENFDA_MAX_LIMIT_WITHOUT_KEY
+#: openFDA refuses `skip` above 25,000 - measured 2026-12-05 on device/event: `skip=25000` answers
+#: 200 and `skip=25001` answers 400 `"Skip value must 25000 or less."`. The same ceiling applies to
+#: 510(k). `openfda` had no guard here: its paging stops when `skip + len(rows) < total` turns
+#: false, which happens to land under the wall only because no single product code has returned
+#: more than 25,000 rows yet. That is luck, and the failure mode when the luck runs out is exactly
+#: `openfda_maude`'s - 582 consecutive 400s, a cursor stranded past the wall, and a source that
+#: looks blocked rather than mis-guarded.
+#:
+#: `openfda_recall` already carries `MAX_SKIP = 24000`; this constant brings the sibling in line.
+#: When the cap is reached the page says so in its note and the code is left incomplete rather than
+#: silently skipped - a truncated harvest that reports its own truncation is a gap, an unmarked one
+#: is a lie.
+MAX_SKIP = 24_000
 WINDOW_DAYS = 45
 #: Record fields that constitute the *content* of a 510(k) row. The hash covers exactly
 #: these, so a re-fetch of unchanged data is idempotent and a real correction is a version.
@@ -136,6 +149,17 @@ class OpenFDAAdapter:
 
     def _code_page(self, ctx: CollectContext, code: str, cursor: str | None) -> Page:
         skip = int(cursor or 0)
+        if skip >= MAX_SKIP:
+            # Deep pagination is closed to us, so stop before the API refuses. Leaving the code
+            # incomplete out loud is the honest half of the trade: it is recorded in the note and
+            # in adapter_state, so /ops can show which codes were cut off and how far they got.
+            state = _state(ctx)
+            state["capped_codes"] = sorted({str(v) for v in (state.get("capped_codes") or [])}
+                                           | {code})
+            ctx.adapter_state["openfda"] = state
+            return Page(records=[], next_cursor=None, watermark=ctx.watermark,
+                        note=f"{code}: skip cap {MAX_SKIP} reached at {skip} rows; "
+                             f"the remainder of this product code is not collected")
         params = {
             "search": f'product_code:"{code}"',
             "limit": self.page_size,

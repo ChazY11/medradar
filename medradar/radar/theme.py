@@ -226,4 +226,44 @@ footer .wrap{max-width:1040px}
   table{font-size:9.5pt}
   thead th{position:static}
 }
+/* ---- MedRadar Daily and the intel desk (rounds 357-360) ---------------------------------------------------- */
+.daily-list{list-style:none;padding:0;margin:0}
+.daily-item{border-left:3px solid var(--line-strong,#cbd5e1);padding:10px 0 10px 14px;margin:0 0 14px}
+.daily-item.daily-hot{border-left-color:var(--accent,#0d7d72)}
+.daily-item.daily-calm{border-left-color:var(--line,#e2e8f0)}
+.daily-item.daily-repeat{opacity:.72}
+.daily-item h3{margin:2px 0 6px;font-size:1.05rem;line-height:1.35}
+.daily-kind{margin:0;font-size:.78rem;letter-spacing:.04em;text-transform:none;color:var(--muted,#64748b)}
+.daily-days{display:flex;flex-wrap:wrap;gap:4px;margin:8px 0 0;font-variant-numeric:tabular-nums}
+.daily-day{display:inline-block;min-width:44px;text-align:center;padding:2px 4px;border-radius:4px;
+  font-size:.78rem;text-decoration:none;border:1px solid transparent}
+.daily-day-on{background:var(--accent-soft,#e6f4f1);color:var(--accent-ink,#0a5c54);border-color:var(--accent,#0d7d72)}
+.daily-day-off{background:transparent;color:var(--muted,#94a3b8);border-color:var(--line,#e2e8f0);
+  text-decoration:line-through}
+.intel-front-item{border-left:3px solid var(--accent,#0d7d72);padding:6px 0 6px 12px;margin:0 0 12px}
+.intel-status{display:inline-block;font-size:.74rem;padding:1px 7px;border-radius:999px;margin-left:6px;
+  border:1px solid currentColor;white-space:nowrap}
+.intel-done{color:#0f766e}
+.intel-pending{color:#a16207}
+.intel-mixed{color:var(--muted,#64748b)}
+.intel-banner{background:#fff7ed;border:1px solid #fdba74;border-radius:8px;padding:10px 12px;margin:12px 0}
+.intel-timeline{list-style:none;padding:0;margin:8px 0 0}
+.intel-timeline li{position:relative;padding:0 0 14px 26px;border-left:2px solid var(--line,#e2e8f0);margin-left:6px}
+.intel-timeline li:last-child{border-left-color:transparent}
+.intel-tl-mark{position:absolute;left:-8px;top:0;background:var(--bg,#fff);line-height:1;font-size:1rem}
+.intel-tl-done .intel-tl-mark{color:var(--accent,#0d7d72)}
+.intel-tl-expected .intel-tl-mark{color:var(--muted,#94a3b8)}
+.intel-tl-expected{opacity:.78}
+.intel-tl-date{display:inline-block;min-width:96px;font-variant-numeric:tabular-nums;
+  color:var(--muted,#64748b);font-size:.86rem}
+.intel-tl-label{font-weight:600}
+.intel-toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin:10px 0 12px}
+.intel-toolbar label{display:flex;flex-direction:column;font-size:.8rem;color:var(--muted,#64748b);gap:2px}
+.intel-toolbar select,.intel-toolbar input{padding:3px 6px;border:1px solid var(--line-strong,#cbd5e1);
+  border-radius:6px;background:var(--bg,#fff);color:var(--fg,#0f172a)}
+tr.shared td{background:var(--accent-soft,#e6f4f1)}
+tr.only td{background:transparent;color:var(--muted,#64748b)}
+@media (prefers-color-scheme:dark){
+  .intel-banner{background:#2a1f10;border-color:#7c4a12}
+}
 """

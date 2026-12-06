@@ -43,7 +43,10 @@ DEFAULT_ITERATIONS = 240_000
 #: Pages the alpha exposes. React Router renders these; the document is the SPA index.
 PUBLIC_PAGES = frozenset({"/", "/device", "/device/", "/map", "/map/",
                           "/topic", "/topic/", "/company", "/company/",
-                          "/compare", "/compare/", "/download", "/paper", "/paper/", "/areas", "/areas/", "/area", "/area/",
+                            # Round 36: an expert page. A trial registration names people, and the
+                            # company page links each name here; without this line the link 404s.
+                            "/person", "/person/",
+                          "/daily", "/daily/", "/intel", "/intel/", "/compare", "/compare/", "/download", "/paper", "/paper/", "/areas", "/areas/", "/area", "/area/",
 # /search is a redirector the front page posts to; without it the one-box front door 401s.
 "/search", "/search/",
                   # Round 63: the four-lane answer page the one box can hand off to.
@@ -52,6 +55,11 @@ PUBLIC_PAGES = frozenset({"/", "/device", "/device/", "/map", "/map/",
                   "/ops", "/ops/",
                   # Round 177: a product code is the FDA's own analytic unit, so it got a page - and the gate must know it.
                   "/code", "/code/",
+                  # Round 305: the ten groups on one screen, drawn by the browser. **Without this line the page
+                  # answers 404 to everyone, credentials included** - the gate 404s unlisted paths on purpose,
+                  # so a page added without its allowlist entry is invisible rather than unauthorised. That is
+                  # how /areas answered 404 for twenty minutes after it was built and deployed.
+                  "/groups", "/groups/",
                   # The 510(k) lineage page: a read-only view of regulatory continuity claims.
                   "/lineage", "/lineage/",
                   # Who is developing what right now.
@@ -64,12 +72,19 @@ PUBLIC_PAGES = frozenset({"/", "/device", "/device/", "/map", "/map/",
                           "/radar", "/radar/", "/radar/technology-map",
                           "/radar/technology-map/"})
 #: Exact non-page paths that the app itself needs.
-PUBLIC_EXACT = frozenset({"/favicon.svg", "/api/meta"})
+PUBLIC_EXACT = frozenset({
+    "/favicon.svg",
+    "/api/meta",
+    # Round 58: the outside observer's reading, so a monitor can poll it without parsing the
+    # page. Unauthenticated on purpose - it exposes this site's own availability, which is
+    # already public. The POST beside it keeps its token; only the read is open.
+    "/api/outside-beacon",
+})
 #: Liveness probe: no data, no database access. Unauthenticated so a proxy or an operator's
 #: monitoring check does not have to hold the alpha credentials.
 OPEN_PATHS = frozenset({"/healthz"})
 #: Read-only API namespaces. Everything not listed here is invisible.
-PUBLIC_PREFIXES = ("/api/radar/",)
+PUBLIC_PREFIXES = ("/api/radar/", "/intel/", "/daily/")  # 情报台的单条报道路径；渲染器自己会 404 到索引页，不泄漏任何未发布记录
 #: Vite emits a flat build: index-<hash>.js / index-<hash>.css next to index.html.
 PUBLIC_ASSET = re.compile(r"^/index-[A-Za-z0-9_-]+\.(?:js|css)$")
 SAFE_METHODS = frozenset({"GET", "HEAD"})

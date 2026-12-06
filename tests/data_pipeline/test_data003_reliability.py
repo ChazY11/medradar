@@ -142,7 +142,18 @@ def test_activation_is_deferred_under_memory_pressure_and_retried(pipeline_env, 
     holder._next_check = 0.0
     holder._next_attempt_at = 0.0
     assert holder.get().snapshot_id == old_snapshot
-    assert holder.wait_for_reload(60)
+    # K-28: this test failed once in a 2,353-test run and passed alone and on the next run, because a
+    # memory-pressure test takes the machine's working set as an input. The timeout stays at 60 s - the
+    # two "fixes" that would make it reliable (a fake guard, a longer budget) both stop it testing what
+    # it names. What was missing is the diagnosis: on failure the assertion said only `False`, which
+    # cannot distinguish "still deferred because the fake guard is still in place" from "the reload
+    # thread died" from "the machine was slow". Capture the status at the deadline instead.
+    reloaded = holder.wait_for_reload(60)
+    assert reloaded, (
+        "the reload did not finish within 60 s; status at the deadline was %r "
+        "(a `deferred` state here means the fake guard outlived the undo, `error` means the "
+        "background thread failed, `pending`/`checking` means the machine was simply slow)"
+        % (holder.reload_status(),))
     assert holder.get().snapshot_id == new_snapshot
     assert holder.reload_status()["state"] == "idle"
 

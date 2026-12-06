@@ -449,6 +449,41 @@ def cmd_reproject(args) -> int:
     return 0
 
 
+def cmd_project_pma(args) -> int:
+    """Copy the ledger's PMA observations into `pma_approval`, the table pages read.
+
+    This is the incremental half of a two-path table: `tools/import_pma.py` supplies the 57,478-row
+    backfill once, and this supplies the change every cycle. Both use the same key, so both are
+    idempotent.
+
+    It lives behind the CLI rather than at a path in `tools/` because the scheduler box names its
+    release directories by commit hash - a projection that runs every cycle cannot live at a path
+    that changes with each deploy.
+    """
+    import json as _json
+
+    from .project import ProjectionError, project
+
+    try:
+        report = project(radar_paths(args.data_dir).root, args.db, dry_run=args.dry_run)
+    except ProjectionError as problem:
+        print(str(problem))
+        return 2
+    if args.json:
+        print(_json.dumps(report, ensure_ascii=False, indent=2))
+    else:
+        print("ledger: %d observations -> %d rows, %d rejected"
+              % (report["ledger_observations"], report["projected_rows"], report["rejected"]))
+        for example in report["rejected_examples"]:
+            print("  rejected %(official)s: %(reason)s" % example)
+        if report["dry_run"]:
+            print("dry run: table untouched")
+        else:
+            print("pma_approval %d -> %d (+%d)"
+                  % (report["table_rows_before"], report["table_rows_after"], report["new_rows"]))
+    return 1 if report["rejected"] else 0
+
+
 def cmd_rebuild_graph(args) -> int:
     """Rebuild graph.db from radar.db into a new file, then swap it in atomically.
 
@@ -908,6 +943,15 @@ def build_parser() -> argparse.ArgumentParser:
     rebuild.add_argument("--limit", type=int, default=5000)
     rebuild.add_argument("--json", action="store_true")
     rebuild.set_defaults(func=cmd_rebuild_graph)
+
+    project_cmd = sub.add_parser(
+        "project-pma",
+        help="copy openfda_pma observations from the ledger into pma_approval")
+    project_cmd.add_argument("--db", required=True,
+                             help="reference store holding pma_approval")
+    project_cmd.add_argument("--dry-run", action="store_true")
+    project_cmd.add_argument("--json", action="store_true")
+    project_cmd.set_defaults(func=cmd_project_pma)
 
     verify = sub.add_parser("verify", help="integrity, latency and graph audit")
     verify.add_argument("--json", action="store_true")

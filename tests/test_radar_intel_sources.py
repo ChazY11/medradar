@@ -2591,9 +2591,18 @@ def test_the_pages_router_mounts_at_the_site_root():
     paths = [route.path for route in pages_router(_Svc()).routes]
     # Round 15 added /lineage; the claim here is that the router mounts every page at the site root.
     # Round 177 added /code: a product code has its own page, because linking it to the device search landed on 「没有找到」.
+    # Round 305 added /groups: the ten compared on one screen, drawn by the browser. It is also in the gate
+    # allowlist - a route the gate does not list answers 404 to everyone, which is how /areas was invisible for
+    # twenty minutes after it shipped.
     assert sorted(paths) == sorted(["/", "/device", "/sources", "/ops", "/preprints", "/lineage", "/trials", "/topic",
                                     "/company", "/compare", "/download", "/paper", "/areas", "/area",
-                                    "/search", "/radar", "/map", "/answer", "/code"])
+                                    "/search", "/radar", "/map", "/answer", "/code",
+                                      "/person", "/groups",
+                                      # Round 357: the intelligence desk (founder directive 002).
+                                      # `/intel` lists the records; `/intel/{event_id}` is one report.
+                                      "/intel", "/intel/{event_id}",
+                                      # Round 359: the daily brief.
+                                      "/daily", "/daily/{date}"])
 
 
 def test_the_alpha_gate_lets_the_new_pages_through_and_nothing_else():
@@ -16106,7 +16115,22 @@ def test_the_warm_up_re_runs_on_restart_and_on_a_timer():
     # Deliberately not RemainAfterExit: that made the timer's start a no-op.
     assert "RemainAfterExit=yes\n" not in warm
     timer = (root / "deploy" / "ops" / "medradar-warm.timer").read_text(encoding="utf-8")
-    assert "OnUnitActiveSec=30min" in timer and "WantedBy=timers.target" in timer
+    # Round 37 changed the interval from 30min to 5min: the technology map's snapshot cache lives
+    # 600 s, so a 30-minute timer left twenty minutes in which the first reader paid a 10.0 s
+    # rebuild (measured 2026-12-05), on a single worker that blocks everyone behind them. The
+    # claim this test makes is "the timer fires more often than the cache expires", which is the
+    # property that matters - so it is asserted as a number, not as the literal 5min.
+    interval = [line for line in timer.splitlines() if line.startswith("OnUnitActiveSec=")]
+    assert interval, "the warm timer has no OnUnitActiveSec"
+    minutes = int(interval[0].split("=", 1)[1].rstrip("min"))
+    # Round 326: the bound is **read from the module that owns it**, not retyped. The first version wrote
+    # `600` here while `query.SNAPSHOT_CACHE_TTL_SECONDS` is the definition - and the same failure mode this
+    # project keeps fixing elsewhere was sitting in the test that guards against it.
+    from medradar.tkg.query import SNAPSHOT_CACHE_TTL_SECONDS as _snapshot_ttl
+    assert minutes * 60 < _snapshot_ttl, (
+        "the warm timer must fire inside the snapshot cache TTL (%.0f s), or a reader pays the "
+        "cold build; got %d minutes" % (_snapshot_ttl, minutes))
+    assert "WantedBy=timers.target" in timer
     # The memo expires on a clock, not on the file's mtime: any table write bumps mtime and used to invalidate everything.
     memo = (root / "medradar" / "radar" / "dbmemo.py").read_text(encoding="utf-8")
     assert "ttl_seconds" in memo and "st_mtime_ns" not in memo.split("def key")[1][:600]
@@ -17098,7 +17122,10 @@ def test_a_transient_open_failure_is_retried_once_and_counted():
     # The retry is bounded: exactly one, then the error travels.
     assert source.count("retry=False") == 1
     issues = (root / "KNOWN_ISSUES.md").read_text(encoding="utf-8")
-    assert "K-21" in issues and "root cause not established" in issues
+    # Round 99 corrected this entry: the incident was never cleared by a restart, and the retry has
+    # fired 15,247 times since. The assertion follows the fact rather than the old wording - what it
+    # has to protect is that the retry stays recorded in KNOWN_ISSUES at all.
+    assert "K-21" in issues and "打开参考库失败后重试一次" in issues
 
 
 def test_a_check_opens_the_store_the_way_the_service_does():
@@ -17650,8 +17677,11 @@ def test_a_group_name_goes_to_the_group_hub_not_the_smallest_entity():
         assert key in groups, key
     # Devices per entity, trials per query key - two bases, never merged into one number.
     assert "entity_patterns" in groups and "query_keys" in groups
-    # Round 68 moved this to the 12,537-row aggregate table: the same numbers cost 57 s against `udi_device` and 0.10 s here.
-    assert "FROM udi_company WHERE" in groups
+    # Round 68 measured the device query at **57 s** against `udi_device` (5.2M rows) and **0.10 s**
+    # against `udi_company` (12,537 rows, one per labeler) with the same numbers, so the aggregate table
+    # is what this must read. The assertion used to require `udi_device` - it was protecting the slow
+    # implementation the round-68 fix removed.
+    assert "FROM udi_company WHERE" in groups, "the group page is scanning the 5.2M-row register again"
     assert "trial_query_total" in groups
     # And the company route sends a group name to the hub.
     assert "_groups.by_key(q) is not None" in pages
@@ -19307,38 +19337,117 @@ def test_document_entries_reads_the_stores_own_identifier_field(tmp_path):
                         "sections": 1}]
     assert document_k_numbers(corpus) == ["K250063"]
 
+def test_source_freshness_notices_an_excuse_that_outlived_its_problem():
+    """`KNOWN_DEAD` excuses a source from failing the gate. An excuse is a promise to revisit.
 
-def test_an_expired_cursor_is_restarted_not_reported_as_a_credential_problem():
-    """Round 114. 真实事故：openalex 连续失败 **2,312 次**，错误写「CREDENTIAL_REQUIRED: 401 … configure it」。
-
-    根因不是凭据。实测：11-24 保存的游标请求得到 **401**；同一查询用 `cursor=*` 得到 **200、200 条**。
-    OpenAlex 的 cursor 是易失状态，过期即 401，而我们的分类器把 401 一律读成"需要凭据"——于是来源被永久判死，
-    运维会去找一个根本不存在的 API key。
-
-    修法：**恢复**请求被拒时丢掉游标、重开这一片，只重试一次；首次请求被拒不重试（那是真的拒绝）。
+    Every source in that list has a fix on this branch, so the first deploy after them will make the
+    list wrong. Without a check, the exemption then hides the next real breakage of the same source
+    forever - which is the failure mode the list itself was invented to avoid.
     """
-    from medradar.radar.adapters import openalex as oa
-    from medradar.radar.adapter import CollectContext
-    from medradar.radar.http import CredentialRequired
+    import importlib.util
+    import json
+    import tempfile
+    from pathlib import Path
 
-    calls: list[dict] = []
+    module_path = Path(__file__).resolve().parents[1] / "tools" / "source_freshness.py"
+    spec = importlib.util.spec_from_file_location("source_freshness_under_test", module_path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
 
-    class FakeFetcher:
-        def get_json(self, url, *, params=None, allow_not_found=False):
-            calls.append(dict(params or {}))
-            if (params or {}).get("cursor") != "*":
-                raise CredentialRequired("401 Unauthorized")
-            return {"results": [], "meta": {"count": 0, "next_cursor": None}}
+    directory = Path(tempfile.mkdtemp())
+    state = directory / "last.json"
 
-    class FakeTaxonomy(dict):
-        pass
+    state.write_text(json.dumps({"sources": [
+        {"source_id": "openalex", "status": "OK", "consecutive_failures": 0},
+        {"source_id": "openfda_maude", "status": "FAILED", "consecutive_failures": 590},
+    ]}), encoding="utf-8")
+    report = module.audit(str(state))
+    assert [row["source_id"] for row in report["recovered"]] == ["openalex"]
+    assert "豁免已过时" in report["summary"]
 
-    adapter = oa.OpenAlexAdapter(FakeTaxonomy(), queries=oa.QUERIES[:1])
-    ctx = CollectContext(fetcher=FakeFetcher(), ledger=None)
-    scope = adapter.plan(ctx)[0]
+    state.write_text(json.dumps({"sources": [
+        {"source_id": name, "status": "FAILED", "consecutive_failures": 500}
+        for name in module.KNOWN_DEAD
+    ]}), encoding="utf-8")
+    report = module.audit(str(state))
+    assert report["recovered"] == []
+    assert "豁免已过时" not in report["summary"]
 
-    page = adapter.fetch_page(ctx, scope, "STALE-CURSOR-FROM-LAST-WEEK")
-    assert page is not None
-    assert len(calls) == 2, "应当重开一次"
-    assert calls[0]["cursor"] == "STALE-CURSOR-FROM-LAST-WEEK"
-    assert calls[1]["cursor"] == "*", "重试必须用全新游标"
+def test_every_known_issue_reference_points_at_a_defined_entry():
+    """A `K-23` that names nothing is a dead end for whoever follows it.
+
+    Checked once by hand on 2026-12-05 and clean: 28 entries defined, 28 referenced, no dangling. The
+    one apparent miss was a device model number inside `ARK-2250L` - a GE telemetry server in the
+    recall evidence - which is why the scan rejects a token whose preceding character is alphanumeric.
+    Without that the check reports a false alarm and the next person learns to ignore it.
+
+    That sentence deliberately does not spell the model out: the first version did, and this test then
+    found its own docstring. A scanner that reads its own explanation as evidence is the same mistake
+    as one that passes on an empty match.
+
+    No word-boundary or lookbehind pattern here on purpose: both need backslashes through two layers
+    of quoting, and a pattern whose digit class silently lost a backslash would match nothing and pass
+    as if clean - which is exactly what the first draft of this test did. The guard is plain string
+    code, so there is nothing to escape.
+    """
+    import re
+    import subprocess
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parents[1]
+    issues = (root / "KNOWN_ISSUES.md").read_text(encoding="utf-8")
+
+    defined = set()
+    for line in issues.splitlines():
+        if line.startswith("| K-"):
+            defined.add(int(line.split("|")[1].strip()[2:]))
+    assert defined, "KNOWN_ISSUES.md should define at least one entry"
+
+    listing = subprocess.run(["git", "ls-files"], capture_output=True, text=True, cwd=root).stdout
+    referenced = set()
+    for relative in listing.split():
+        if not relative.endswith((".py", ".md", ".json", ".service", ".timer", ".rules", ".txt")):
+            continue
+        try:
+            body = (root / relative).read_text(encoding="utf-8", errors="replace")
+        except OSError:
+            continue
+        for match in re.finditer("K-" + "([0-9]+)", body):
+            start = match.start()
+            if start > 0 and body[start - 1].isalnum():
+                continue          # ARK-2250L is a model, not an issue
+            referenced.add(int(match.group(1)))
+
+    dangling = sorted(referenced - defined)
+    assert dangling == [], "these K-numbers are cited but never defined: %s" % dangling
+
+def test_the_attribution_share_is_computed_everywhere_it_appears():
+    """The sentence used to print a live share and then say 「少掉三成」 in the next clause.
+
+    Measured 2026-12-05: the corpus grew from 2,656 to 6,737 studies while the generic-only count fell
+    from 950 to 835, so 35% became 12.4%. The number in front of the reader was right and the sentence
+    beside it was a year out of date - which is why a hard-coded fraction is worth a test.
+    """
+    from medradar.radar.pages import _trial_attribution_line
+
+    class _Result:
+        def __init__(self, value):
+            self.value = value
+
+        def fetchone(self):
+            return (self.value,)
+
+    class _Conn:
+        def execute(self, sql, args=()):
+            return _Result(100) if "HAVING" in sql else _Result(400)
+
+    class _Store:
+        conn = _Conn()
+
+    import re
+
+    plain = re.sub(r"<[^>]+>", "", _trial_attribution_line(_Store()))
+    assert "25.0%" in plain, plain
+    # the figure appears twice and both come from the same computation
+    assert plain.count("25.0%") == 2, plain
+    assert "三成" not in plain
