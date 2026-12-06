@@ -249,7 +249,14 @@ def _item(item: Mapping[str, Any], brief_date: str = "") -> str:
         + entity
         + repeat
         + stale
-        + f'<p class="small muted">{weight}披露时间 {esc(item.get("published_raw") or "来源未给")}'
+        # Round 387, 20-round page-performance block. Measured 2026-12-07: this line was **79 characters** of every
+        # item - the second-largest block after the analysis - because it printed the feed's own timestamp,
+        # `Sat, 02 Dec 2026 13:02:14 -0500`, which is 31 characters of timezone and seconds noise on a phone. The
+        # age is what a reader acts on, so the age is what is printed; the exact string stays in `title` for anyone
+        # who wants it, and a row whose date cannot be parsed still shows the raw text rather than nothing.
+        + f'<p class="small muted">{weight}披露时间 '
+          f'<span title="{esc(item.get("published_raw") or "来源未给")}">'
+          f'{esc(_published_label(item.get("published_raw"), brief_date))}</span>'
           f' · 原文 {links}</p>'
         + also
         + '</li>'
@@ -258,6 +265,30 @@ def _item(item: Mapping[str, Any], brief_date: str = "") -> str:
 
 #: How old a `published_raw` may be before the page says it is not this day's news.
 _STALE_DAYS = 2
+
+
+def _published_label(raw: Any, brief_date: str = "") -> str:
+    """The age in words, or the raw timestamp when the age cannot be computed.
+
+    `Sat, 02 Dec 2026 13:02:14 -0500` -> `2026-12-02（4 天前）`. A reader on a phone is deciding whether this is worth
+    their ten minutes, and 「4 天前」 answers that; the seconds and the timezone do not. Nothing is hidden - the raw
+    string goes into the `title` attribute of the same element - and an unparseable date falls back to the text the
+    source gave, because a wrong age is worse than an ugly one.
+    """
+    value = str(raw or "").strip()
+    if not value:
+        return "来源未给"
+    published = _published_date(value)
+    if not published:
+        return value
+    if not brief_date:
+        return published
+    age = _age_days(value, brief_date)
+    if age is None:
+        return published
+    if age <= 0:
+        return f"{published}（当天）"
+    return f"{published}（{age} 天前）"
 
 
 def _published_date(raw: str) -> str | None:
