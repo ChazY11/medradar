@@ -125,6 +125,14 @@ def coverage(days: int = 30, *, root: Path | None = None,
         if day in briefed:
             payload = load(day, root) or {}
             counts = payload.get("counts") or {}
+            # Round 381. A backfilled day is not a day the monitoring ran. Measured 2026-12-06: the strip said
+            # 「2 天有简报」 for a window where 2026-12-05 held the 2026-12-06 snapshot under a different label -
+            # counting it as coverage claims a monitoring day we did not have.
+            if payload.get("backfilled"):
+                out.append({"date": day, "state": "backfilled",
+                            "items": int(counts.get("items") or 0),
+                            "repeats": int(counts.get("repeats") or 0)})
+                continue
             out.append({"date": day, "state": "briefed",
                         "items": int(counts.get("items") or 0),
                         "repeats": int(counts.get("repeats") or 0)})
@@ -139,18 +147,28 @@ def _coverage_block(days: int = 30, *, root: Path | None = None) -> str:
     if not rows:
         return ""
     briefed = sum(1 for row in rows if row["state"] == "briefed")
-    missing = len(rows) - briefed
+    backfilled = sum(1 for row in rows if row["state"] == "backfilled")
+    missing = len(rows) - briefed - backfilled
     cells = []
     for row in rows:
         if row["state"] == "briefed":
             cells.append(f'<a class="daily-day daily-day-on" href="/daily/{esc(row["date"])}"'
-                         f' title="{esc(row["date"])} · {n(row["items"])} 条">'
+                         f' title="{esc(row["date"])} · {n(row["items"])} 条">{esc(row["date"][5:])}</a>')
+        elif row["state"] == "backfilled":
+            cells.append(f'<a class="daily-day daily-day-backfill" href="/daily/{esc(row["date"])}"'
+                         f' title="{esc(row["date"])} · 补录：内容是采集当天的源快照，不是这一天发布的">'
                          f'{esc(row["date"][5:])}</a>')
         else:
             cells.append(f'<span class="daily-day daily-day-off"'
                          f' title="{esc(row["date"])} · 这一天没有采集过">{esc(row["date"][5:])}</span>')
-    note = (f'最近 {len(rows)} 天里，<b>{briefed}</b> 天有简报，<b>{missing}</b> 天<b>没有采集过</b>。'
-            '后者是「我们没跑」，不是「那天行业没事发生」——空白天数越多，这份简报的监测范围就越窄。')
+    # The backfill clause appears only when there is a backfilled day in the window: explaining a category that is
+    # empty is noise, and a reader who has to work out whether the sentence applies learns to skim it.
+    note = (f'最近 {len(rows)} 天里，<b>{briefed}</b> 天有简报'
+            + (f'、<b>{backfilled}</b> 天是<b>补录</b>' if backfilled else '')
+            + f'，<b>{missing}</b> 天<b>没有采集过</b>。')
+    if backfilled:
+        note += '补录那几天用的是采集当天的源快照，算不得「那天我们跑过」。'
+    note += '没有采集过的那些是「我们没跑」，不是「那天行业没事发生」——空白天数越多，这份简报的监测范围就越窄。'
     return ('<section class="card"><h2>监测范围</h2>'
             f'<p class="small muted">{note}</p>'
             f'<p class="daily-days">{"".join(cells)}</p></section>')
@@ -228,6 +246,28 @@ def _item(item: Mapping[str, Any]) -> str:
     )
 
 
+def _is_hollow(item: Mapping[str, Any]) -> bool:
+    """An item the model itself said carries no content, and scored as noise.
+
+    Measured 2026-12-06: four of seventeen rows read 「X 提交 8-K（重大事项）」, and the model wrote exactly the same
+    thing about each - 「未披露 8-K 具体内容」 in `unknown`, importance 1 or 2. SEC's Atom feed carries the form type
+    and nothing else, so the row is true and empty at once.
+
+    **The test is the model's own words, not a heuristic about titles.** It must have said it does not know the
+    content, and it must have scored the item at 2 or below. A 8-K the model could interpret - 「或涉临床与融资」 -
+    is not hollow, because a reader can act on it.
+    """
+    if str(item.get("kind")) not in ("other", "filing"):
+        return False
+    gap = str(item.get("unknown") or "")
+    if "未披露" not in gap and "未说明" not in gap:
+        return False
+    try:
+        return int(item.get("importance") or 3) <= 2
+    except (TypeError, ValueError):
+        return False
+
+
 def _sources_block(payload: Mapping[str, Any]) -> str:
     rows = []
     for entry in payload.get("sources") or []:
@@ -281,7 +321,24 @@ def page(date: str, payload: Mapping[str, Any] | None, *, dates: Sequence[str] =
         nav.append(f'<a href="/daily/{esc(earlier[0])}">前一天 {esc(earlier[0])} →</a>')
 
     if items:
-        listing = '<ol class="daily-list">' + "".join(_item(i) for i in items) + '</ol>'
+        # Round 380. A row the model itself said carries no content is not a row a reader needs to scroll past,
+        # one at a time. They are collected into a single sentence that names them and says why - the fact that a
+        # device company filed something material is kept, the four identical 「重大事项」 rows are not.
+        shown = [item for item in items if not _is_hollow(item)]
+        hollow = [item for item in items if _is_hollow(item)]
+        listing = '<ol class="daily-list">' + "".join(_item(i) for i in shown) + '</ol>'
+        if hollow:
+            names = "、".join(
+                str((item.get("entity_name") or item.get("title") or "")).split(" 提交")[0][:28]
+                for item in hollow[:8])
+            more = f"等 {len(hollow)} 家" if len(hollow) > 8 else f"{len(hollow)} 家"
+            listing += (
+                f'<div class="gap"><b>另外 {more}器械公司提交了 8-K，但只公告了「重大事项」。</b>'
+                f'SEC 的提要里没有正文，所以这些条目<b>没有可判断的内容</b>——'
+                f'不是它们不重要，是我们现在还读不到它们说了什么。'
+                f'<br>{esc(names)}。'
+                f'<br>要跟进就点原文；它们没有排进上面的列表，因为一行「重大事项」占的位置，'
+                f'读者读不到任何东西。</div>')
     else:
         listing = ('<div class="gap"><b>这一天没有采到条目。</b>'
                    '四个源都试过了，结果是上面那张表——空的原因是表里写的那个，不是「行业没事发生」。</div>')

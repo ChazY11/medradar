@@ -404,8 +404,33 @@ SOURCES = {
 # ------------------------------------------------------------------------------------------------------------- linking
 
 
+#: Legal-form suffixes the register keeps and a headline drops. Measured 2026-12-06: the register holds
+#: `BOSTON SCIENTIFIC CORPORATION` (DUNS 021717889) and the brief carried 「Boston Scientific wins FDA approval for IVL
+#: catheter」 - `link_entity` returned `("", "")`, so the largest device company in the day's news printed with
+#: 「关联档案: 无」 while `ABBOTT` matched and carried its reading.
+_CORPORATE_SUFFIXES: tuple[str, ...] = (
+    " CORPORATION", " CORPORATION.", " CORP", " CORP.", " INCORPORATED", " INC", " INC.",
+    " LLC", " L.L.C.", " LTD", " LTD.", " LIMITED", " CO", " CO.", " COMPANY",
+    " HOLDINGS", " GROUP", " GMBH", " AG", " S.A.", " SA", " PLC", " N.V.", " NV",
+)
+
+
+def _base_name(name: str) -> str:
+    """The name with one legal-form suffix removed, or the name unchanged."""
+    for suffix in _CORPORATE_SUFFIXES:
+        if name.endswith(suffix) and len(name) - len(suffix) >= 6:
+            return name[:-len(suffix)].strip().rstrip(",;:")
+    return name
+
+
 def register_names(db: Path) -> dict[str, str]:
-    """Company name -> DUNS, from the register the rest of the site reads. Empty when the store is absent."""
+    """Company name -> DUNS, from the register the rest of the site reads. Empty when the store is absent.
+
+    Two keys per company where a suffix applies: the name as registered, and the name with the legal form removed.
+    The short form is added **only when it is unambiguous** - 「ABBOTT」 and 「ABBOTT LABORATORIES」 are different
+    rows and collapsing them would attach one company's device count to another's headline. Where two register
+    rows share a short form, the short form is dropped and only the full names match.
+    """
     try:
         import sqlite3
 
@@ -415,19 +440,64 @@ def register_names(db: Path) -> dict[str, str]:
         conn.close()
     except Exception:  # noqa: BLE001 - no store means no linking, and the page says so
         return {}
-    return {str(name).strip().upper(): str(duns) for name, duns in rows if name}
+
+    full: dict[str, str] = {}
+    for name, duns in rows:
+        if not name:
+            continue
+        full.setdefault(str(name).strip().upper(), str(duns))
+
+    # Candidate short forms, and the full names that would produce each.
+    short_to_full: dict[str, set[str]] = {}
+    for name in full:
+        short = _base_name(name)
+        if short and short != name:
+            short_to_full.setdefault(short, set()).add(name)
+
+    names = dict(full)
+    for short, owners in short_to_full.items():
+        if short in names:
+            continue                                   # the register already has this exact name; keep it
+        if len(owners) == 1:
+            names[short] = full[next(iter(owners))]
+    return names
+
+
+def _spans(text: str, needle: str) -> bool:
+    """Is `needle` in `text` on word boundaries?
+
+    Round 379. A plain substring test matched `MEDICA` - a real register row - inside 「Mako Medical」, so a Labcorp
+    acquisition would have carried another company's device count. Two legal names that differ only by a suffix share
+    a prefix (`ABBOTT` / `ABBOTT LABORATORIES`), and a substring test cannot tell a name from a fragment of one. Word
+    boundaries can: a match must not be preceded or followed by a letter or digit.
+    """
+    start = text.find(needle)
+    while start != -1:
+        before = text[start - 1] if start else " "
+        after_at = start + len(needle)
+        after = text[after_at] if after_at < len(text) else " "
+        if not before.isalnum() and not after.isalnum():
+            return True
+        start = text.find(needle, start + 1)
+    return False
 
 
 def link_entity(text: str, names: dict[str, str]) -> tuple[str, str]:
-    """The longest register name appearing in the text, and its DUNS. Longest wins so `MEDTRONIC SOFAMOR DANEK`
-    is not shadowed by `MEDTRONIC`."""
+    """The longest register name appearing in the text on a word boundary, and its DUNS.
+
+    Longest wins so `MEDTRONIC SOFAMOR DANEK` is not shadowed by `MEDTRONIC`, and boundaries keep a name from being
+    found inside a longer unrelated word.
+    """
     upper = (text or "").upper()
     best = ("", "")
     for name, duns in names.items():
-        if len(name) < 6 or name not in upper:
+        if len(name) < 6:
             continue
-        if len(name) > len(best[0]):
-            best = (name, duns)
+        if len(name) <= len(best[0]):
+            continue
+        if not _spans(upper, name):
+            continue
+        best = (name, duns)
     return best
 
 
