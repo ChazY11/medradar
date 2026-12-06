@@ -65,6 +65,38 @@ unique match in the wrong function passes a uniqueness check. Exit `0` unique, `
 **Then edit one insertion at a time and re-import after each.** A `NameError` at render time costs a rebuild; an
 `anchor_check` costs 0.2 seconds.
 
+## Measuring
+
+Three instruments in this repository lie quietly, all measured the hard way in one session. Each one produced a number
+that looked wrong about the code and was wrong about the measurement.
+
+**1. PowerShell `>` does not pass bytes through.** `python tool.py --stdout > out.txt` writes UTF-16, so a 14,156-byte
+file becomes 27,466 bytes and a diff of the two looks like a 94% generator bug. It was the redirect. Use
+`subprocess.run(...).stdout`, or `Set-Content -Encoding UTF8` and check the byte count before believing a comparison.
+This corrupted three separate measurements in one session; two were caught only because the number was implausible.
+
+**2. `pytest -q` prints no summary line here.** Measured on a six-test file:
+
+```
+-q                                      no "passed" line at all
+-q --no-header                          no "passed" line at all
+-q --no-header -p no:cacheprovider      no "passed" line at all
+(no -q)                                 6 passed in 0.07s
+```
+
+So `python -m pytest -q | tail -1` shows dots and no count. To quote a number, drop `-q`, or count with
+`python -m pytest tests --collect-only -q`.
+
+**3. `Path.read_text()` normalises newlines; `read_bytes()` does not.** A file that is CRLF on disk and LF in git reads
+as LF through `read_text`, so a text comparison passes where a byte comparison fails. `tools/README.md` is exactly
+this case: 14,298 bytes with 142 CRLF on the working copy, 14,156 bytes with none in the blob, and `--check` passes on
+both because it compares text. **Do not "optimise" such a check to bytes** - the checkout is LF and a Windows
+regeneration can be CRLF.
+
+**The common shape**: all three are a number about the wrong subject. Before quoting a measurement, ask what the
+instrument produced rather than what the code produced - the answer is in `LEARNINGS.md`'s 「一个数在对错的题目上」,
+which lists eleven more.
+
 ## Hard rules
 
 - **CI must stay green** (7 jobs). A red pipeline is a P0, not a background annoyance.
