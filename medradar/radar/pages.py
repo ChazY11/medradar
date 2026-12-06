@@ -10584,6 +10584,46 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
         """Which clearance claims which earlier one. A regulatory claim of continuity, not ownership."""
         return HTMLResponse(cached(f"lineage:{q}", PAGE_TTL, lambda: lineage_page(q)))
 
+    # Founder directive 002, deliverable 5: the intelligence desk. `intelligence.py` already held the editorial
+    # vocabulary (ARCHIVE/CANDIDATE/INTELLIGENCE, FIRST_DISCOVERED_HISTORICAL) and fed `/radar`; what was missing was
+    # a reader-facing page that answers 「发生了什么、影响谁、依据在哪、哪些还不知道」 without a query.
+    @router.get("/intel", response_class=HTMLResponse)
+    def intel_index_view() -> Any:
+        """Every event record we hold, with what each one actually claims."""
+        from . import intel as _intel
+
+        def render() -> str:
+            events, generated = _intel.load_events()
+            return _intel.index_page(events, generated_at=generated)
+
+        return HTMLResponse(cached("intel:index", PAGE_TTL, render))
+
+    @router.get("/intel/{event_id}", response_class=HTMLResponse)
+    def intel_event_view(event_id: str) -> Any:
+        """One event as a report: facts with their status, entities read from the register, judgements marked."""
+        from . import intel as _intel
+
+        def render() -> str:
+            events, _ = _intel.load_events()
+            chosen = next((e for e in events if str(e.get("id")) == event_id), None)
+            if chosen is None:
+                return _intel.index_page(events, generated_at="", )
+            store = None
+            try:
+                store = _intel._store()
+            except Exception:  # noqa: BLE001 - the page has an honest block for "no register"
+                store = None
+            try:
+                return _intel.event_page(chosen, store=store)
+            finally:
+                if store is not None:
+                    try:
+                        store.close()
+                    except Exception:  # noqa: BLE001
+                        pass
+
+        return HTMLResponse(cached(f"intel:event:{event_id}", PAGE_TTL, render))
+
     @router.get("/preprints", response_class=HTMLResponse)
     def preprints_page(limit: int = Query(50, ge=1, le=200)) -> Any:
         """The bodyless records, listed. One page, one question: what do we know and cannot read?"""

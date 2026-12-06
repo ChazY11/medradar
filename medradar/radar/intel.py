@@ -1,0 +1,362 @@
+"""The intelligence desk: event records rendered as reports, with the numbers read live from the store.
+
+**Why this module exists.** `intelligence.py` (921 lines) already implements the editorial pipeline -
+ARCHIVE / CANDIDATE / INTELLIGENCE, derived novelty including `FIRST_DISCOVERED_HISTORICAL`, and the
+`_what_happened` / `_why_it_matters` / `_rd_attention` / `_uncertainty` fields. What it feeds is `/radar`, and that
+page says of itself:
+
+    「NEW」只说明这条记录是第一次出现在我们的台账里，不说明它是刚发生的新闻或监管决定
+
+So the material and the editorial vocabulary both exist, and the **product** is still a change log next to a search
+box. This module is the missing reader-facing layer: an event record plus a page that answers 「发生了什么、
+影响谁、依据在哪、哪些还不知道」 for a reader who arrived without a query.
+
+**Two rules this module enforces, both from the founder's editorial standard.**
+
+1. **A transaction's status is part of the fact.** 「完成交割」「已签约未交割」「仅公告」 are three different things
+   and the page prints them as three different things, each on its own row with its own source sentence. A record
+   cannot say 「波士顿科学收购了霆升」 because the 10-Q says the deal is expected to close in Q4 2026 and has not.
+
+2. **Numbers are not stored in the event file.** The record carries editorial content and identifiers (DUNS, group
+   key); every count - devices, product codes, clearances - is read from `reference_slim.db` at render time. A
+   hand-typed count in a JSON file drifts the first time the store is refreshed, which is the defect this repository
+   has spent twenty rounds cataloguing.
+
+**Backfill is labelled.** `novelty` is `FIRST_DISCOVERED_HISTORICAL` for the first record: the events happened in
+August and September 2026 and MedRadar read them in December. The page says so in a banner rather than implying it
+found them live.
+"""
+
+from __future__ import annotations
+
+import html
+import json
+import re
+from pathlib import Path
+from typing import Any, Mapping, Sequence
+
+from .paths import radar_paths
+
+STATUS_LABEL = {
+    "COMPLETED": ("已完成", "done"),
+    "SIGNED_NOT_CLOSED": ("已签约 · 未交割", "pending"),
+    "ANNOUNCED_ONLY": ("仅公告", "pending"),
+    "MIXED": ("混合（见分行）", "mixed"),
+}
+
+NOVELTY_LABEL = {
+    "NEW_EVENT": "新事件（源上标注在窗口内公开）",
+    "UPDATED_EVENT": "既有记录在窗口内发生了变化",
+    "FIRST_DISCOVERED_HISTORICAL": "历史补录——事件发生在更早，我们在这个日期才第一次读到",
+}
+
+
+def esc(value: Any) -> str:
+    return html.escape(str(value if value is not None else ""), quote=True)
+
+
+def n(value: Any) -> str:
+    try:
+        return f"{int(value):,}"
+    except (TypeError, ValueError):
+        return "—"
+
+
+def load_events(path: Path | None = None) -> tuple[list[dict[str, Any]], str]:
+    """The event records, and the file's own generation stamp. Never raises for an absent file.
+
+    **Two locations, in this order**, and the order matters:
+
+    1. `<package>/radar/intel/events.json` - the committed record. It is editorial source, reviewed in a diff like
+       code, so it lives in the package rather than under `data/`, which `.gitignore` excludes. The first version of
+       this module read `data/radar/intel_events.json` and the commit silently skipped it: the page worked on the
+       machine that had the file and would have 404'd everywhere else.
+    2. `<radar root>/intel_events.json` - an operator override on the box, so a deploy can add a record without a
+       code change. Absent in a clean checkout, which is why it is second.
+    """
+    candidates: list[Path] = []
+    if path is not None:
+        candidates.append(Path(path))
+    else:
+        candidates.append(Path(__file__).with_name("intel") / "events.json")
+        try:
+            candidates.append(radar_paths().root / "intel_events.json")
+        except Exception:  # noqa: BLE001 - no configured root is one candidate fewer
+            pass
+    for candidate in candidates:
+        try:
+            payload = json.loads(candidate.read_text(encoding="utf-8"))
+        except Exception:  # noqa: BLE001 - try the next location
+            continue
+        events = [item for item in (payload.get("events") or []) if isinstance(item, Mapping)]
+        return events, str(payload.get("generated_at") or "")
+    return [], ""
+
+
+def _store():
+    from .reference import open_reference
+
+    return open_reference()
+
+
+def entity_readings(store: Any, entity: Mapping[str, Any]) -> dict[str, Any]:
+    """Read one entity's register footprint: devices, product codes with their names, specialties.
+
+    An acquirer has no single DUNS - Boston Scientific files through several legal entities - so a `group_key` is
+    resolved through the same `groups.GROUPS` definition `/groups` uses. Reading only a DUNS would have printed
+    「定位不到」 for the one company the report is about.
+
+    Returns `available: False` with a reason rather than zeros when the identifier is absent - a company we cannot
+    place is not a company with no devices.
+    """
+    out: dict[str, Any] = {"available": False, "reason": "", "devices": 0, "codes": [], "brands": [],
+                           "scope": ""}
+    duns = str(entity.get("duns") or "")
+    group_key = str(entity.get("group_key") or "")
+
+    if not duns and group_key:
+        try:
+            from . import groups as _groups
+
+            group = next((g for g in _groups.GROUPS if g.key == group_key), None)
+            if group is None:
+                out["reason"] = f"集团定义里找不到 key={group_key}"
+                return out
+            members = _groups._entities(store, group)
+            duns_list = [str(d) for member in members for d in (member.get("duns") or [])]
+            out["scope"] = f"集团（{len(members)} 个法人合计）"
+        except Exception as error:  # noqa: BLE001
+            out["reason"] = f"集团读不出来：{type(error).__name__}"
+            return out
+        if not duns_list:
+            out["available"] = True
+            out["reason"] = "集团在这张注册表里没有法人"
+            return out
+    elif duns:
+        duns_list = [duns]
+    else:
+        out["reason"] = "这条记录既没有 DUNS 也没有集团 key，无法在注册表里定位"
+        return out
+
+    try:
+        marks = ",".join("?" * len(duns_list))
+        rows = store.conn.execute(
+            f"SELECT product_codes, brand_name FROM udi_device WHERE labeler_duns IN ({marks})",
+            tuple(duns_list)).fetchall()
+    except Exception as error:  # noqa: BLE001
+        out["reason"] = f"注册表读不出来：{type(error).__name__}"
+        return out
+    if not rows:
+        out["reason"] = f"注册表里没有这些法人的器械行（{len(duns_list)} 个 DUNS）"
+        out["available"] = True
+        return out
+    counts: dict[str, int] = {}
+    brands: list[str] = []
+    for product_codes, brand in rows:
+        try:
+            codes = json.loads(product_codes) if product_codes else []
+        except Exception:  # noqa: BLE001 - a bare string is still a code
+            codes = [product_codes]
+        for code in codes:
+            text = str(code or "").strip()
+            if text:
+                counts[text] = counts.get(text, 0) + 1
+        name = re.sub(r"\s+", " ", str(brand or "")).strip()
+        if name and name not in brands:
+            brands.append(name)
+    codes_out = []
+    for code, count in sorted(counts.items(), key=lambda pair: -pair[1]):
+        row = None
+        try:
+            row = store.conn.execute(
+                "SELECT device_name, medical_specialty, device_class FROM product_code_class"
+                " WHERE product_code = ?", (code,)).fetchone()
+        except Exception:  # noqa: BLE001
+            row = None
+        codes_out.append({
+            "code": code,
+            "count": count,
+            "device_name": str((row or ["", "", ""])[0] or ""),
+            "specialty": str((row or ["", "", ""])[1] or ""),
+            "device_class": (row or ["", "", ""])[2],
+        })
+    out.update({"available": True, "devices": len(rows), "codes": codes_out, "brands": brands[:10]})
+    return out
+
+
+def _badge(status: str) -> str:
+    label, tone = STATUS_LABEL.get(status, (status or "未知", "mixed"))
+    return f'<span class="intel-status intel-{esc(tone)}">{esc(label)}</span>'
+
+
+def _fact_row(fact: Mapping[str, Any]) -> str:
+    detail = str(fact.get("detail") or "")
+    return (
+        '<li class="intel-fact">'
+        f'<div class="intel-fact-head">{_badge(str(fact.get("status") or ""))}'
+        f'<span>{esc(fact.get("statement"))}</span></div>'
+        + (f'<p class="small">{esc(detail)}</p>' if detail else "")
+        + f'<p class="small muted">出处：{esc(fact.get("source"))}</p>'
+        '</li>'
+    )
+
+
+def _entity_block(entity: Mapping[str, Any], reading: Mapping[str, Any]) -> str:
+    label = esc(entity.get("label"))
+    role = esc(entity.get("role"))
+    scope = str(reading.get("scope") or "")
+    if not reading.get("available"):
+        body = (f'<p class="small muted">注册表里定位不到：{esc(reading.get("reason"))}。'
+                '这一栏留空，不填 0。</p>')
+    elif not reading.get("devices"):
+        body = f'<p class="small muted">{esc(reading.get("reason") or "注册表里没有器械行")}</p>'
+    else:
+        rows = "".join(
+            f'<tr><td><a href="/code?code={esc(item["code"])}"><code>{esc(item["code"])}</code></a></td>'
+            f'<td class="num">{n(item["count"])}</td>'
+            f'<td>{esc(item["device_name"])}</td>'
+            f'<td class="small muted">{esc(item["specialty"])}</td></tr>'
+            for item in reading["codes"][:10])
+        body = (f'<p class="small">{"（" + esc(scope) + "）" if scope else ""}'
+                f'注册表里 <b>{n(reading["devices"])}</b> 台器械、'
+                f'<b>{n(len(reading["codes"]))}</b> 个产品码：</p>'
+                '<table class="grid"><thead><tr><th>产品码</th><th>器械数</th>'
+                '<th>对应的器械类别</th><th>专科</th></tr></thead>'
+                f'<tbody>{rows}</tbody></table>')
+        brands = [b for b in reading.get("brands") or [] if b][:6]
+        if brands:
+            body += ('<p class="small muted">品牌名样本：'
+                     + " · ".join(f'<code>{esc(b)}</code>' for b in brands) + '</p>')
+    return (f'<div class="card intel-entity"><h3>{label}'
+            f' <span class="small muted">{role}</span></h3>{body}</div>')
+
+
+def _evidence_block(items: Sequence[Mapping[str, Any]]) -> str:
+    if not items:
+        return '<p class="small muted">这条记录没有登记一手来源。</p>'
+    rows = []
+    for item in items:
+        url = str(item.get("url") or "")
+        link = (f'<a href="{esc(url)}" rel="noopener">{esc(url)}</a>' if url else '<span class="muted">无链接</span>')
+        rows.append(
+            f'<li><b>{esc(item.get("kind"))}</b> · {esc(item.get("label"))}<br>{link}'
+            + (f'<br><span class="small muted">{esc(item.get("access_note"))}</span>'
+               if item.get("access_note") else "")
+            + '</li>')
+    return '<ul>' + "".join(rows) + '</ul>'
+
+
+def _list_block(title: str, items: Sequence[Any], *, note: str = "") -> str:
+    if not items:
+        return ""
+    body = "".join(f'<li>{esc(item)}</li>' for item in items)
+    return (f'<section class="card"><h2>{esc(title)}</h2>'
+            + (f'<p class="small muted">{esc(note)}</p>' if note else "")
+            + f'<ul>{body}</ul></section>')
+
+
+def _analysis_block(items: Sequence[Mapping[str, Any]]) -> str:
+    if not items:
+        return ""
+    rows = "".join(
+        f'<li><p><b>{esc(item.get("claim"))}</b></p>'
+        f'<p class="small">依据：{esc(item.get("basis"))}</p>'
+        f'<p class="small muted">{esc(item.get("confidence"))}</p></li>'
+        for item in items)
+    return ('<section class="card"><h2>判断</h2>'
+            '<p class="small muted">下面每一条都是判断，不是事实。依据写在同一段里，'
+            '不能证实的地方写进「未知」。</p>'
+            f'<ul>{rows}</ul></section>')
+
+
+def event_page(event: Mapping[str, Any], *, store: Any = None, layout: Any = None, crumbs: Any = None) -> str:
+    """One event as a report."""
+    from . import pages as _pages
+
+    layout = layout or _pages.layout
+    crumbs = crumbs or _pages._crumbs
+    event_id = str(event.get("id") or "")
+    novelty = str(event.get("novelty") or "")
+    banner = ""
+    if novelty == "FIRST_DISCOVERED_HISTORICAL":
+        banner = (f'<p class="intel-banner"><b>历史补录，不是实时发现。</b>'
+                  f'{esc(event.get("novelty_note"))}</p>')
+
+    readings: list[str] = []
+    if store is not None:
+        for entity in event.get("entities") or []:
+            readings.append(_entity_block(entity, entity_readings(store, entity)))
+    else:
+        readings.append('<p class="small muted">没有连上注册表，实体读数这一节没有数字可给。</p>')
+
+    body = (
+        crumbs([("首页", "/"), ("情报台", "/intel"), (str(event.get("headline"))[:20], "")])
+        + f'<p class="small muted">情报编号 <code>{esc(event_id)}</code>'
+        + f' · 类别 {esc(event.get("kind"))} · {esc(event.get("region"))}</p>'
+        + f'<h1>{esc(event.get("headline"))}</h1>'
+        + banner
+        + f'<p class="verdict">{esc(event.get("one_line"))}</p>'
+        + f'<p class="small muted">首次读到：{esc(event.get("discovered_at"))}'
+        + f' · 重要性 {esc((event.get("importance") or {}).get("band"))}'
+        + f'（{(event.get("importance") or {}).get("score")}）'
+        + f' · 补录说明：{esc(NOVELTY_LABEL.get(novelty, novelty))}</p>'
+        + '<section class="card"><h2>发生了什么</h2>'
+        + '<ul>' + "".join(_fact_row(f) for f in event.get("facts") or []) + '</ul>'
+        + '<p class="small muted">每条都带状态。已完成与已签约不是一件事：'
+        '签约之后仍可能不交割，所以本页不把签约写成收购完成。</p></section>'
+        + '<section class="card"><h2>涉及的实体与它们在注册表里的技术面</h2>'
+        + '<p class="small muted">下面的器械数、产品码都来自本地注册表，不是公司声明；'
+        '点产品码可以看该码下的器械与厂商。</p>'
+        + "".join(readings) + '</section>'
+        + _analysis_block(event.get("analysis") or [])
+        + _list_block("还不知道的", event.get("unknowns") or [],
+                      note="这些是本页无法证实的地方。不填、不猜，列出来供后续监测。")
+        + _list_block("接下来盯什么", event.get("monitor") or [],
+                      note="每条都是一个可以核对的具体信号，不是形容。")
+        + (f'<section class="card"><h2>中国视角</h2><p>{esc(event.get("china_angle"))}</p></section>'
+           if event.get("china_angle") else "")
+        + f'<section class="card"><h2>一手证据</h2>{_evidence_block(event.get("primary_evidence") or [])}</section>'
+        + '<p class="small muted"><a href="/intel">← 情报台</a></p>'
+    )
+    return layout(title=f'{event.get("headline")} · 情报台 · MedRadar', body=body, active="intel")
+
+
+def index_page(events: Sequence[Mapping[str, Any]], *, generated_at: str = "", layout: Any = None,
+               crumbs: Any = None) -> str:
+    """The desk: what we hold, how fresh it is, and what each record actually claims."""
+    from . import pages as _pages
+
+    layout = layout or _pages.layout
+    crumbs = crumbs or _pages._crumbs
+
+    if not events:
+        listing = ('<section class="card"><h2>还没有情报记录</h2>'
+                   '<p>情报台读的是 <code>data/radar/intel_events.json</code>。'
+                   '这个文件现在没有可发布的记录——<b>所以这一页是空的，不是「今天没有新闻」</b>。'
+                   '两者的区别很重要：一个是我们没写，一个是我们看了没发现。</p></section>')
+    else:
+        cards = []
+        for event in events:
+            counts = event.get("status_summary") or {}
+            cards.append(
+                '<article class="card intel-card">'
+                f'<h2><a href="/intel/{esc(event.get("id"))}">{esc(event.get("headline"))}</a></h2>'
+                f'<p>{esc(event.get("one_line"))}</p>'
+                f'<p class="small muted">首次读到 {esc(event.get("discovered_at"))}'
+                f' · 已完成 {n(counts.get("completed") or 0)}'
+                f' · 已签约未交割 {n(counts.get("signed_not_closed") or 0)}'
+                f' · 仅公告 {n(counts.get("announced_only") or 0)}</p>'
+                '</article>')
+        listing = "".join(cards)
+
+    body = (
+        crumbs([("首页", "/"), ("情报台", "")])
+        + '<h1>情报台</h1>'
+        + '<p class="verdict">这一页不需要你输入任何关键词。每条记录都回答四件事：'
+        '发生了什么、影响谁、依据在哪、还有什么不知道。</p>'
+        + '<p class="small muted">每条事实都能点到一手来源（先看 SEC 原文或监管文件）；'
+        '每条判断都标注它是判断。数字来自本地注册表，渲染时读，不写死在文件里。</p>'
+        + (f'<p class="small muted">记录文件生成于 {esc(generated_at)}。</p>' if generated_at else "")
+        + f'<section>{listing}</section>'
+    )
+    return layout(title="情报台 · MedRadar", body=body, active="intel")

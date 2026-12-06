@@ -1,0 +1,98 @@
+{
+  "schema": "medradar.intel.v1",
+  "generated_at": "2026-12-06T09:30:00Z",
+  "editor": "AGENT-EDITOR",
+  "method": "每条事实来自 SEC EDGAR 原文或本地 reference_slim.db 的读数；每条判断都标注它是判断。数字不写在这个文件里——它们由 intel.py 在渲染时从库里读，所以不会和库漂开。",
+  "events": [
+    {
+      "id": "bsx-scivita-tingsn-2026",
+      "headline": "波士顿科学一年内在心血管与内窥镜两条线上各买一家中国公司：一家已交割，一家尚未",
+      "one_line": "新光维（Scivita Medical）2026-08-24 完成交割，一次性内窥镜；江苏霆升（TingSN）2026-09-11 签约，心腔内超声导管，预计 2026 年四季度交割。",
+      "kind": "acquisition",
+      "region": "中国 / 全球",
+      "discovered_at": "2026-12-06",
+      "novelty": "FIRST_DISCOVERED_HISTORICAL",
+      "novelty_note": "这两件事分别发生在 2026-08 和 2026-09。MedRadar 是在 2026-12-06 才第一次读到它们的。这是历史补录，不是实时发现，页面上按补录标注。",
+      "importance": {"score": 4, "band": "HIGH", "reasons": [
+        "两家标的都在中国，且都直接补进波士顿科学现有的两个事业部（内窥镜/泌尿、心血管）",
+        "其中一家已完成交割——技术已经归属，另一家只是签约，两者不能混为一谈",
+        "标的的产品码落在一次性内窥镜与心腔内超声两条具体技术路线上，可以对着注册表核"
+      ]},
+      "primary_evidence": [
+        {
+          "label": "Boston Scientific 10-Q（2026-09-30 期，Note B — Acquisitions and Strategic Investments）",
+          "url": "https://www.sec.gov/Archives/edgar/data/885725/000088572526000070/bsx-20260930.htm",
+          "kind": "SEC EDGAR 原文",
+          "retrieved": "2026-12-06",
+          "access_note": "SEC 要求声明式 User-Agent；用默认 UA 会拿到 403「Undeclared Automated Tool」。用 MedRadar-Editor/1.0 取得 200。"
+        }
+      ],
+      "facts": [
+        {
+          "statement": "波士顿科学于 2026-08-24 完成收购 Scivita Medical Technology Co., Ltd. 100% 股权。",
+          "status": "COMPLETED",
+          "source": "10-Q Note B：\"On August 24, 2026, we completed our acquisition of 100 percent of Scivita Medical Technology Co., Ltd.\"",
+          "detail": "对价：交割时现金 $213 million（扣除所获现金后净额，并已就原有股权与交割调整），另有至多 $30 million 的商业化里程碑款。波士顿科学自 2024 年起已是其投资人，交割前持股约 1%。"
+        },
+        {
+          "statement": "Scivita Medical 做的是创新医用内窥镜及相关产品；波士顿科学称其组合补进现有 Endoscopy 与 Urology 两个事业部。",
+          "status": "COMPLETED",
+          "source": "10-Q Note B：\"focused on the development and commercialization of innovative medical endoscopes and related products … complements our existing Endoscopy and Urology portfolios\""
+        },
+        {
+          "statement": "波士顿科学于 2026-09-11 签订协议收购江苏霆升科技（Jiangsu TingSN Technology Co., Ltd）100% 股权，尚未交割。",
+          "status": "SIGNED_NOT_CLOSED",
+          "source": "10-Q Note B：\"On September 11, 2026, we entered into a definitive agreement to acquire 100 percent of Jiangsu TingSN Technology Co., Ltd (TingSN) … The transaction is expected to close during the fourth quarter of 2026\"",
+          "detail": "对价：现金约 $250 million 首付，另有至多 $75 million 视商业化与销售里程碑支付。预计 2026 年四季度交割，以惯例交割条件为准。"
+        },
+        {
+          "statement": "霆升做的是心导管类心血管与血管介入技术，含诊断用的血管内超声（IVUS）与心腔内超声（ICE）成像方案。",
+          "status": "SIGNED_NOT_CLOSED",
+          "source": "10-Q Note B：\"catheter-based medical technologies for cardiac and vascular interventions, including diagnostic intravascular and intracardiac ultrasound imaging solutions\""
+        },
+        {
+          "statement": "同一份 10-Q 里还有两笔已完成收购：Nalu Medical（2026-01-27 完成，约 $523 million 净额，慢痛微创，并入 Neuromodulation）与 Penumbra（2026-01-15 签约，$374/股约 $14.5 billion，2026-03-16 收到 FTC Second Request，2026-05-06 股东批准，预计 2027 年初完成，并入 Cardiovascular）。",
+          "status": "MIXED",
+          "source": "10-Q Note B 全文",
+          "detail": "列在这里是为了给两笔中国交易一个规模与节奏的对照：Penumbra 的 $14.5 billion 是 $213 million 的 68 倍，而它还没交割。"
+        }
+      ],
+      "entities": [
+        {"role": "收购方", "label": "波士顿科学", "english": "Boston Scientific", "group_key": "波士顿科学"},
+        {"role": "标的（已交割）", "label": "新光维医疗", "english": "Scivita Medical", "duns": "544519831"},
+        {"role": "标的（已签约）", "label": "江苏霆升", "english": "Jiangsu TingSN Technology", "duns": "603360725"}
+      ],
+      "analysis": [
+        {
+          "claim": "这两笔买的是两种不同的东西：一笔买产品线宽度，一笔买成像能力。",
+          "basis": "新光维在注册表里的产品码全部落在内窥镜上（腹腔镜、支气管镜、输尿管镜、活检钳等），是一次性内窥镜的组合；霆升只有两条器械，产品码是血管内超声导管与超声成像系统。",
+          "confidence": "分析判断（基于注册表产品码分布，不是公司声明）"
+        },
+        {
+          "claim": "新光维补的是「一次性」这条线，而不是再添一批可复用镜体。",
+          "basis": "它在注册表里的器械品牌名包含 Single-use flexible ureteroscope、Single-use broncho videoscope、Single-use biopsy forceps。波士顿科学的内窥镜事业部长期以可复用镜体为主。",
+          "confidence": "分析判断"
+        },
+        {
+          "claim": "霆升那笔如果交割，波士顿科学会同时拥有 ICE 导管与超声主机两侧的注册记录。",
+          "basis": "霆升的两个 DUNS 器械分别登记为 Catheter, Ultrasound, Intravascular（OBJ）与超声脉冲回波/多普勒成像系统（IYO/IYN）。",
+          "confidence": "分析判断（交割条件未满足前，这只是协议）"
+        }
+      ],
+      "unknowns": [
+        "霆升交割是否按期完成：10-Q 说的是「预计 2026 年四季度」，不是承诺；本页不把它当作已完成。",
+        "两家标的在交割后的产品是否继续以原品牌注册：注册表里现在仍是各自原法人，收购不改变已发生的登记。",
+        "新光维的一次性内窥镜与波士顿科学现有可复用镜体在客户处的替代关系：注册表只能证明产品存在，不能证明销售替代。",
+        "霆升的 ICE 导管与波士顿科学既有心血管产品在术式上的配合方式：需要临床文献或公司披露，本页没有。"
+      ],
+      "monitor": [
+        "霆升交割公告：10-Q 之后的 8-K 或下一季 10-Q 里有没有 \"completed our acquisition of … TingSN\"。",
+        "新光维（DUNS 544519831）在交割后新增的注册器械：产品码是否从内窥镜扩展到泌尿以外的领域。",
+        "霆升（DUNS 603360725）器械数从 2 台增长：ICE 导管是否进入量产注册。",
+        "Penumbra 的 FTC Second Request 进展：它是这一串交易里唯一有明确监管阻力的。"
+      ],
+      "china_angle": "两笔标的都在中国。新光维已交割，意味着一次性内窥镜的产能与注册记录进入一家美国公司的产品线；霆升尚未交割，所以「波士顿科学拥有中国 ICE 技术」这句话现在还不成立。",
+      "status_summary": {"completed": 1, "signed_not_closed": 1, "announced_only": 0}
+    }
+  ]
+}

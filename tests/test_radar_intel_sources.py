@@ -2597,7 +2597,10 @@ def test_the_pages_router_mounts_at_the_site_root():
     assert sorted(paths) == sorted(["/", "/device", "/sources", "/ops", "/preprints", "/lineage", "/trials", "/topic",
                                     "/company", "/compare", "/download", "/paper", "/areas", "/area",
                                     "/search", "/radar", "/map", "/answer", "/code",
-                                      "/person", "/groups"])
+                                      "/person", "/groups",
+                                      # Round 357: the intelligence desk (founder directive 002).
+                                      # `/intel` lists the records; `/intel/{event_id}` is one report.
+                                      "/intel", "/intel/{event_id}"])
 
 
 def test_the_alpha_gate_lets_the_new_pages_through_and_nothing_else():
