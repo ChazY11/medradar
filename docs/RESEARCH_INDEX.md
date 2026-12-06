@@ -1,5 +1,5 @@
 <!-- generated: do not edit by hand; regenerate with tools/governance/gen_views.py -->
-<!-- source-sha256: a9bf1852de829c79a9931d0cae0bcc9e3bcbdd103bc273685d245db32f2170a3 -->
+<!-- source-sha256: 6fc60419cc2006ff8c7f3646adce41248332d253b7a31c2da72fefdd8c159baf -->
 <!-- payload-sha256: 9d6f42a223c3eece9ebb6d4f65deafd809096436ee245abf7d4b3951f779d833 -->
 # Research index
 
