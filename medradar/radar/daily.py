@@ -35,6 +35,10 @@ KIND_LABEL = {
     "trial": "临床试验",
     "other": "其他",
 }
+#: The collector's kind order, repeated here so the front page can sort without importing a tool.
+KIND_ORDER = {"merger": 0, "approval": 1, "clinical": 2, "regulatory": 3,
+              "clearance": 4, "trial": 5, "other": 6}
+
 KIND_TONE = {
     "merger": "hot", "approval": "hot", "clinical": "warm",
     "regulatory": "warm", "clearance": "calm", "trial": "calm", "other": "calm",
