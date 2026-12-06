@@ -86,6 +86,59 @@ PUBLIC_EXACT = frozenset({
 })
 #: Liveness probe: no data, no database access. Unauthenticated so a proxy or an operator's
 #: monitoring check does not have to hold the alpha credentials.
+#: 爬虫 UA 片段。只列**确定会抓导出**的那批；匹配不到就照常放行，误伤比漏放更难解释。
+CRAWLER_TOKENS = (
+    "gptbot", "ccbot", "chatgpt-user", "claudebot", "anthropic-ai", "perplexitybot",
+    "bytespider", "amazonbot", "applebot", "googlebot", "bingbot", "yandexbot",
+    "semrushbot", "ahrefsbot", "dotbot", "petalbot", "mj12bot", "dataforseo",
+)
+
+ROBOTS_TXT = b"""# MedRadar \xe5\x85\xac\xe5\xbc\x80\xe8\xaf\xbb\xe5\x8f\x96\xef\xbc\x9a\xe9\xa1\xb5\xe9\x9d\xa2\xe5\x8f\xaf\xe4\xbb\xa5\xe8\xaf\xbb\xef\xbc\x8c\xe5\xaf\xbc\xe5\x87\xba\xe6\x8e\xa5\xe5\x8f\xa3\xe4\xb8\x8d\xe5\x8f\xaf\n"""
+ROBOTS_TXT = """User-agent: *
+# 页面可以读；导出与 API 不行——一次导出是几 MB、几秒的工作，抓它会把读者挤掉。
+Disallow: /download
+Disallow: /api/
+Crawl-delay: 2
+
+# 24 小时 14,771 次导出请求来自这一个 UA，单次最长 30 秒。不做读者，做负担。
+User-agent: GPTBot
+Disallow: /
+
+User-agent: CCBot
+Disallow: /
+""".encode("utf-8")
+
+EXPORT_REFUSED = """This is an export endpoint, not a page.
+
+Exports are generated per request and cost seconds of CPU each; automated crawlers
+were measured pulling 14,771 of them in 24 hours and starving the readers. Pages are
+open - /download and /api are not.
+
+If you are a human and you need the data, ask the operator for a copy.
+""".encode("utf-8")
+
+
+def _user_agent(scope: dict[str, Any]) -> str:
+    for key, value in scope.get("headers") or []:
+        if key.lower() == b"user-agent":
+            try:
+                return value.decode("latin-1")
+            except Exception:
+                return ""
+    return ""
+
+
+def _crawler_name(scope: dict[str, Any]) -> str:
+    """返回命中的爬虫片段（空串 = 不是爬虫）。**按 UA 判断，不按来源 IP**：爬虫会换 IP，UA 换起来贵。"""
+    ua = _user_agent(scope).lower()
+    if not ua:
+        return ""
+    for token in CRAWLER_TOKENS:
+        if token in ua:
+            return token
+    return ""
+
+
 OPEN_PATHS = frozenset({"/healthz"})
 #: Read-only API namespaces. Everything not listed here is invisible.
 # Round 392: the one stylesheet. Without this prefix every page loads unstyled, because the
@@ -381,6 +434,24 @@ class AlphaGate:
         path = str(scope.get("path") or "/")
         method = str(scope.get("method") or "GET").upper()
         address = _client_address(scope, trust_proxy=self.trust_proxy)
+        # ---------------------------------------------------------------- crawlers
+        # Round 130（硬化工期 2/30）：爬虫不是读者。
+        # 实测 2026-12-07：24 小时内 **14,771 次 `/download`** 全部来自同一个 GPTBot UA，单次最长 30 秒；
+        # 当时 `/robots.txt` 返回 404，没有任何东西告诉它停。每一次导出都占着一个工作线程，而这台机器的 web 进程
+        # 稳态就要 0.49 核（配额 0.60），于是 `/healthz` 连续超时 → watchdog 重启 → 读者拿到 502。
+        # 两件事一起做：给合规爬虫一份 robots.txt，并且**不依赖它守规矩**——导出接口直接对爬虫 UA 说不。
+        if path == "/robots.txt":
+            await self._plain(send, 200, ROBOTS_TXT, scope,
+                              extra_headers=((b"content-type", b"text/plain; charset=utf-8"),
+                                             (b"cache-control", b"public, max-age=3600")))
+            return
+        if path.startswith("/download") and _crawler_name(scope):
+            LOGGER.info("export refused to a crawler address=%s ua=%s", address, _user_agent(scope)[:60])
+            await self._plain(send, 403, EXPORT_REFUSED, scope,
+                              extra_headers=((b"content-type", b"text/plain; charset=utf-8"),
+                                             (b"cache-control", b"no-store")))
+            return
+
 
         if path in OPEN_PATHS:
             if method not in SAFE_METHODS:

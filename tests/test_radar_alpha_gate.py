@@ -156,3 +156,70 @@ def test_password_hashing_round_trips_and_rejects_malformed_hashes():
         pass
     else:  # pragma: no cover
         raise AssertionError("a short password must be rejected")
+
+
+def test_a_crawler_cannot_take_the_exports_and_robots_says_so_first():
+    """硬化工期 2/30：爬虫不是读者。
+
+    实测 2026-12-07：24 小时 **14,771 次 `/download`** 全部来自同一个 GPTBot UA，单次最长 30 秒；当时 `/robots.txt` 是 404。
+    每一次导出占一个工作线程，而这台机器 web 进程稳态就要 0.49 核（配额 0.60）——于是 `/healthz` 超时、watchdog 重启、
+    读者拿到 502。规则：给合规爬虫一份 robots.txt，**同时**不依赖它守规矩——导出接口对爬虫 UA 直接说不。
+    """
+    from medradar.radar.alpha_gate import ROBOTS_TXT
+
+    text = ROBOTS_TXT.decode("utf-8")
+    assert "Disallow: /download" in text, "robots.txt 必须点名导出接口"
+    assert "User-agent: GPTBot" in text and "Disallow: /" in text
+    assert "Crawl-delay" in text
+
+
+def test_the_export_refusal_only_hits_known_crawlers_and_leaves_readers_alone():
+    """按 UA 拒止，不按 IP：爬虫换 IP 便宜，读者被误伤却很难解释。"""
+    import asyncio
+
+    from medradar.radar.alpha_gate import AlphaGate, hash_password
+
+    seen: list[str] = []
+
+    async def app(scope, receive, send):
+        seen.append(str(scope.get("path")))
+        await send({"type": "http.response.start", "status": 200, "headers": [(b"content-type", b"text/plain")]})
+        await send({"type": "http.response.body", "body": b"ok"})
+
+    gate = AlphaGate(app, username="alpha", password_hash=hash_password("crawler test password", iterations=1000),
+                     secure_transport=False, auth_required=False)
+
+    def call(path: str, ua: str, query: bytes = b""):
+        messages: list[dict] = []
+
+        async def receive():
+            return {"type": "http.request", "body": b"", "more_body": False}
+
+        async def send(message):
+            messages.append(message)
+
+        # ASGI 把查询串放在 `query_string`，**不在** `path` 里——测试里塞进 path 会被 allowlist 判 404（本轮踩到）。
+        scope = {"type": "http", "method": "GET", "path": path, "query_string": query, "scheme": "http",
+                 "headers": [(b"user-agent", ua.encode())], "client": ("203.0.113.9", 1234)}
+        asyncio.run(gate(scope, receive, send))
+        status = next((m["status"] for m in messages if m["type"] == "http.response.start"), None)
+        body = b"".join(m.get("body", b"") for m in messages if m["type"] == "http.response.body")
+        return status, body
+
+    # 爬虫抓导出 → 403，且**没有**进到应用（没有占工作线程）
+    status, body = call("/download", "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; GPTBot/1.4; +https://openai.com/gptbot)",
+                        b"format=json&kind=device&q=Calibrate")
+    assert status == 403, status
+    assert b"export endpoint" in body
+    assert "/download" not in seen, "爬虫的请求不该进入应用"
+
+    # 真人抓同样的导出 → 照常进应用
+    status, _ = call("/download", "Mozilla/5.0 (Windows NT 10.0; Win64; x64)", b"format=json&kind=device&q=Calibrate")
+    assert status == 200, status
+    assert any(p.startswith("/download") for p in seen)
+
+    # robots.txt 任何 UA 都能读，且不进应用
+    before = len(seen)
+    status, body = call("/robots.txt", "Mozilla/5.0")
+    assert status == 200 and b"Disallow: /download" in body
+    assert len(seen) == before, "robots.txt 不该进入应用"

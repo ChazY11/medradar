@@ -1,5 +1,7 @@
 # Evidence Core v1 — append-only revision ledger behind `events` (ADR-001 option C)
 
+> **历史记录（2026-11 阶段验收）**：本文里的测试数、行数、哈希、耗时都是**当时**的实测值，不代表当前状态。当前状态以 PROJECT_STATE.yaml 为准；数字对不上不一定是错，但不要引用它们描述现在。
+
 - **Task:** REFOUNDATION-002 Phase 2 / `task-16` — implement option C as working, tested code.
 - **Branch:** `feature/evidence-core-v1`, based on `origin/main` `b2a14c0` (not pushed; main untouched).
 - **Deliverables:** `medradar/evidence_core/{__init__,migrations,ledger}.py`, modified `medradar/db.py` (`DB.upsert_events`, `DB.__init__`), `tests/test_evidence_core.py`, `tests/test_event_revision.py`, this document, and `_evidence/evidence_core/{run_evidence.py,evidence_core.json}`.
