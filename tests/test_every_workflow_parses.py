@@ -38,13 +38,27 @@ import re
 import sys
 from pathlib import Path
 
-import yaml
+try:  # 顶层 import 一个可选依赖，会让整个离线套件在缺 PyYAML 时 ImportError（CI 三个版本都这样红过）。
+    import yaml  # noqa: F401
+    _HAVE_YAML = True
+except ModuleNotFoundError:  # pragma: no cover - 依赖缺失时的路径
+    yaml = None
+    _HAVE_YAML = False
 
 ROOT = Path(__file__).resolve().parents[1]
 WORKFLOWS = ROOT / ".github" / "workflows"
 GATES = ROOT / "QUALITY_GATES.md"
 
 
+import pytest
+
+_NEEDS_YAML = pytest.mark.skipif(
+    not _HAVE_YAML,
+    reason="PyYAML 未安装：这一项靠它解析 workflow；其余检查不需要 YAML 解析器，应当继续跑",
+)
+
+
+@pytest.mark.skipif(not _HAVE_YAML, reason="PyYAML 未安装：这一项靠它解析 workflow")
 def test_every_workflow_parses_as_yaml():
     """This is the check that would have caught the P0: a file GitHub cannot load runs nothing."""
     broken = []
