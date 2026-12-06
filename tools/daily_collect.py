@@ -592,8 +592,16 @@ def apply_seen(items: list[dict[str, Any]], date: str, seen_path: Path) -> tuple
         if first and first < date:
             item["repeat_of"] = first
             repeats += 1
+    # **The earliest date wins, not the first one written.** Measured 2026-12-06: `seen.setdefault` kept
+    # whatever date happened to run first, so backfilling an earlier day could never take effect - the twelve
+    # events a backfilled 2026-12-05 shared with 2026-12-06 stayed tagged `2026-12-06`, and re-running 12-06 then
+    # reported **0 repeats** for a day whose whole content had already run. A key that records "first seen" must
+    # be able to move backwards, or the word "first" is doing no work.
     for item in items:
-        seen.setdefault(str(item.get("event_id") or ""), date)
+        key = str(item.get("event_id") or "")
+        existing = seen.get(key)
+        if existing is None or date < existing:
+            seen[key] = date
     try:
         seen_path.parent.mkdir(parents=True, exist_ok=True)
         seen_path.write_text(json.dumps(seen, ensure_ascii=False, indent=0), encoding="utf-8", newline="\n")

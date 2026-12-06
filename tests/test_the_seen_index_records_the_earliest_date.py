@@ -1,0 +1,106 @@
+r"""The seen-index records the **earliest** date an event ran, and it can move backwards.
+
+Round 366. The cross-date deduplication exists so that a story sitting on a feed for three days prints once. Its
+first version wrote the index with `setdefault`, which keeps whichever date happened to run first - and that makes the
+word "first" do no work.
+
+**Measured on the box 2026-12-06, with two real briefs:**
+
+    /srv/medradar/intel/daily_collect.py --date 2026-12-06   -> 12 items, 12 events indexed as 2026-12-06
+    /srv/medradar/intel/daily_collect.py --date 2026-12-05   -> 13 items, 12 of them already indexed
+
+    _seen.json  {"2026-12-06": 12, "2026-12-05": 1}
+    12-06 re-run -> **repeats: 0**
+
+Twelve of the thirteen events had already run, and the brief still reported nothing as a repeat, because their
+`first` was pinned to the date that ran first rather than the earliest date they existed. Backfilling history could
+never take effect.
+
+**The fix is one line of semantics**: write the date when it is earlier than what is stored, not when nothing is
+stored. Verified locally before deploying:
+
+    run 2026-12-06   -> {'abc': '2026-12-06'}
+    backfill 12-05   -> {'abc': '2026-12-05'}      moved backwards
+    re-run 12-06     -> repeat_of='2026-12-05', repeats=1
+
+This is instrument 1 from `AGENTS.md` in a new costume - a number about the wrong subject. `repeats: 0` looked like
+"nothing repeated" and was "the index cannot move".
+"""
+
+from __future__ import annotations
+
+import importlib.util
+import json
+import sys
+import tempfile
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+COLLECTOR = ROOT / "tools" / "daily_collect.py"
+
+_spec = importlib.util.spec_from_file_location("daily_collect_under_test", COLLECTOR)
+collect = importlib.util.module_from_spec(_spec)
+sys.modules["daily_collect_under_test"] = collect
+_spec.loader.exec_module(collect)
+
+
+def _item(event_id: str = "abc") -> dict:
+    return {"event_id": event_id, "title": "T", "kind": "approval", "sources": [], "also_reported_by": []}
+
+
+def _index(tmp: Path):
+    return tmp / "_seen.json"
+
+
+def test_a_backfill_moves_the_first_date_backwards():
+    """The date that matters is the earliest the event ran, not the first time we noticed."""
+    with tempfile.TemporaryDirectory() as raw:
+        seen = _index(Path(raw))
+        collect.apply_seen([_item()], "2026-12-06", seen)
+        assert json.loads(seen.read_text(encoding="utf-8"))["abc"] == "2026-12-06"
+
+        collect.apply_seen([_item()], "2026-12-05", seen)
+        assert json.loads(seen.read_text(encoding="utf-8"))["abc"] == "2026-12-05"
+
+
+def test_a_later_run_does_not_move_the_date_forwards():
+    with tempfile.TemporaryDirectory() as raw:
+        seen = _index(Path(raw))
+        collect.apply_seen([_item()], "2026-12-05", seen)
+        collect.apply_seen([_item()], "2026-12-06", seen)
+        assert json.loads(seen.read_text(encoding="utf-8"))["abc"] == "2026-12-05"
+
+
+def test_the_same_day_twice_is_not_a_repeat():
+    with tempfile.TemporaryDirectory() as raw:
+        seen = _index(Path(raw))
+        collect.apply_seen([_item()], "2026-12-06", seen)
+        items, repeats = collect.apply_seen([_item()], "2026-12-06", seen)
+        assert repeats == 0
+        assert "repeat_of" not in items[0]
+
+
+def test_a_later_day_marks_the_repeat_and_names_the_first():
+    with tempfile.TemporaryDirectory() as raw:
+        seen = _index(Path(raw))
+        collect.apply_seen([_item()], "2026-12-05", seen)
+        items, repeats = collect.apply_seen([_item()], "2026-12-06", seen)
+        assert repeats == 1
+        assert items[0]["repeat_of"] == "2026-12-05"
+
+
+def test_repeats_sort_after_new_items():
+    with tempfile.TemporaryDirectory() as raw:
+        seen = _index(Path(raw))
+        collect.apply_seen([_item("old")], "2026-12-05", seen)
+        ordered, _ = collect.apply_seen([_item("old"), _item("new")], "2026-12-06", seen)
+        assert ordered[0]["event_id"] == "new"
+        assert ordered[-1]["event_id"] == "old"
+
+
+def test_setdefault_is_not_used_for_the_index():
+    """The exact construct that caused this, asserted on the source so it cannot come back."""
+    source = COLLECTOR.read_text(encoding="utf-8")
+    body = source[source.index("def apply_seen"):]
+    assert "seen.setdefault(" not in body
+    assert "date < existing" in body
