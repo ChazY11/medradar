@@ -125,6 +125,14 @@ def coverage(days: int = 30, *, root: Path | None = None,
         if day in briefed:
             payload = load(day, root) or {}
             counts = payload.get("counts") or {}
+            # Round 381. A backfilled day is not a day the monitoring ran. Measured 2026-12-06: the strip said
+            # 「2 天有简报」 for a window where 2026-12-05 held the 2026-12-06 snapshot under a different label -
+            # counting it as coverage claims a monitoring day we did not have.
+            if payload.get("backfilled"):
+                out.append({"date": day, "state": "backfilled",
+                            "items": int(counts.get("items") or 0),
+                            "repeats": int(counts.get("repeats") or 0)})
+                continue
             out.append({"date": day, "state": "briefed",
                         "items": int(counts.get("items") or 0),
                         "repeats": int(counts.get("repeats") or 0)})
@@ -139,18 +147,28 @@ def _coverage_block(days: int = 30, *, root: Path | None = None) -> str:
     if not rows:
         return ""
     briefed = sum(1 for row in rows if row["state"] == "briefed")
-    missing = len(rows) - briefed
+    backfilled = sum(1 for row in rows if row["state"] == "backfilled")
+    missing = len(rows) - briefed - backfilled
     cells = []
     for row in rows:
         if row["state"] == "briefed":
             cells.append(f'<a class="daily-day daily-day-on" href="/daily/{esc(row["date"])}"'
-                         f' title="{esc(row["date"])} · {n(row["items"])} 条">'
+                         f' title="{esc(row["date"])} · {n(row["items"])} 条">{esc(row["date"][5:])}</a>')
+        elif row["state"] == "backfilled":
+            cells.append(f'<a class="daily-day daily-day-backfill" href="/daily/{esc(row["date"])}"'
+                         f' title="{esc(row["date"])} · 补录：内容是采集当天的源快照，不是这一天发布的">'
                          f'{esc(row["date"][5:])}</a>')
         else:
             cells.append(f'<span class="daily-day daily-day-off"'
                          f' title="{esc(row["date"])} · 这一天没有采集过">{esc(row["date"][5:])}</span>')
-    note = (f'最近 {len(rows)} 天里，<b>{briefed}</b> 天有简报，<b>{missing}</b> 天<b>没有采集过</b>。'
-            '后者是「我们没跑」，不是「那天行业没事发生」——空白天数越多，这份简报的监测范围就越窄。')
+    # The backfill clause appears only when there is a backfilled day in the window: explaining a category that is
+    # empty is noise, and a reader who has to work out whether the sentence applies learns to skim it.
+    note = (f'最近 {len(rows)} 天里，<b>{briefed}</b> 天有简报'
+            + (f'、<b>{backfilled}</b> 天是<b>补录</b>' if backfilled else '')
+            + f'，<b>{missing}</b> 天<b>没有采集过</b>。')
+    if backfilled:
+        note += '补录那几天用的是采集当天的源快照，算不得「那天我们跑过」。'
+    note += '没有采集过的那些是「我们没跑」，不是「那天行业没事发生」——空白天数越多，这份简报的监测范围就越窄。'
     return ('<section class="card"><h2>监测范围</h2>'
             f'<p class="small muted">{note}</p>'
             f'<p class="daily-days">{"".join(cells)}</p></section>')

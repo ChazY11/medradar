@@ -240,6 +240,7 @@ footer .wrap{max-width:1040px}
 .daily-day-on{background:var(--accent-soft,#e6f4f1);color:var(--accent-ink,#0a5c54);border-color:var(--accent,#0d7d72)}
 .daily-day-off{background:transparent;color:var(--muted,#94a3b8);border-color:var(--line,#e2e8f0);
   text-decoration:line-through}
+.daily-day-backfill{border-color:#b08968;background:#3a2f26;color:#e8d5b7}
 .intel-front-item{border-left:3px solid var(--accent,#0d7d72);padding:6px 0 6px 12px;margin:0 0 12px}
 .intel-status{display:inline-block;font-size:.74rem;padding:1px 7px;border-radius:999px;margin-left:6px;
   border:1px solid currentColor;white-space:nowrap}
