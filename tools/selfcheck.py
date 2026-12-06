@@ -99,8 +99,9 @@ CHECKS: tuple[tuple[str, list[str], str, bool], ...] = (
     # at the moment it was written, so checking a closed audit against today's database reports drift as though it were an error. Measured:
     # AUDIT_32 says 333 readable papers, the database now says 339, and the check went red for a night of acquisition. The doc is now chosen
     # as the newest `AUDIT_*.md`, so the check follows the audit that is actually being written.
-    ("audit evidence", [str(ROOT / "tools" / "audit_evidence.py")] + [
-        "--doc", str(sorted((ROOT / "docs" / "radar").glob("AUDIT_*.md"))[-1])],
+    # Round 111b: 这里曾经自己挑文档（`sorted(glob(...))[-1]`），而字典序里 `AUDIT_SIGNAL_111.md` 排在 `AUDIT_90.md` 之后，
+    # 于是自检把一个情报审计当成"最新十轮自审"去核对十轮的数。工具本身已经按数字挑，这里再挑一次就是第二个真相——不传 --doc。
+    ("audit evidence", [str(ROOT / "tools" / "audit_evidence.py")],
      "最新审计引用的数与库/文件不一致——审计的证据表本身就过期了", False),
     # Round 138 (audit 31 evidence, the other direction): not "does this number trace to a source" but "did a new untraced number
     # appear". 220 numbers on the three pages have no live source today - registering all of them would be a list nobody maintains,
