@@ -62,14 +62,46 @@ _THIRD_PARTY = re.compile(
 _STOP = re.compile(r"\s+(?:for|in|from|to|with|and|on|at|of)\s+", re.IGNORECASE)
 
 
+#: 申报正文里指代申报人自己的说法。它们不是第三方。
+_FILER_WORDS = {"the company", "we", "our company", "the registrant", "company", "us"}
+
+#: 叙述句的特征词：出现这些词说明抓到的是句子片段，不是公司名。
+_PROSE_WORDS = re.compile(
+    r"\b(?:reflects|reflect|primarily|including|includes|in the|of the|related to|as part of|amount|amounts|"
+    r"securities|shares|million|billion|net|total|approximately)\b", re.IGNORECASE)
+
+
+def _norm_for_filer(value: str) -> str:
+    return re.sub(r"\s+", " ", str(value or "").strip().lower().rstrip(".,;:"))
+
+
+def _looks_like_prose(value: str) -> bool:
+    """第三方收购方候选是否其实是句子片段：过长、含抽象词、或不像专名。"""
+    text = str(value or "").strip()
+    if not text or len(text) > 60:
+        return True
+    if _PROSE_WORDS.search(text):
+        return True
+    # 公司名一般不超过 6 个词
+    return len(text.split()) > 6
+
+
 def _clean_target(raw: str) -> str:
     """Trim trailing clauses a regex cannot tell apart from the name."""
     text = re.sub(r"\s+", " ", raw).strip(" ,.;:()")
     # 「acquisition of the remaining shares of Bolt Medical」抽到的目标是 "the remaining shares"——那是个短语，不是公司。
     # 见到这种股份描述就取 of 之后的真实实体名；整句语义（买下剩余股份）仍记在 extra 里。
-    shares = re.match(r"(?:the\s+)?(?:remaining\s+)?(?:shares|stake|equity interest|interest)\s+(?:of|in)\s+(.+)$", text, re.IGNORECASE)
+    # 股份/权益短语：`the remaining shares of X`、`all outstanding shares of X`、`the remaining 50 % interest of X`、
+    # `the stock of X`。抽出来的是短语不是公司名，所以取 of/in 之后的实体；取不出来就把整条丢掉（返回空），
+    # 而不是把 "the stock" 当成一家公司——那是把噪声写进情报库。
+    shares = re.match(
+        r"(?:all\s+(?:of\s+the\s+)?)?(?:the\s+)?(?:remaining\s+|outstanding\s+)*(?:[\d.]+\s*%\s+)?"
+        r"(?:shares|stake|stock|equity interests?|interest|equity)\s+(?:of|in)\s+(.+)$", text, re.IGNORECASE)
     if shares:
-        text = shares.group(1).strip()
+        return shares.group(1).strip(" ,.;:")
+    if re.match(r"^(?:the\s+)?(?:remaining\s+|outstanding\s+)*(?:[\d.]+\s*%\s+)?"
+                r"(?:shares|stake|stock|equity interests?|interest|equity)$", text, re.IGNORECASE):
+        return ""
     head = _STOP.split(text, maxsplit=1)[0]
     # A trailing hedge ("pursuant to", "as part of") never belongs to a company name.
     head = re.split(r"\s+(?:pursuant|as part of|subject to|which|that)\b", head, maxsplit=1)[0]
@@ -111,16 +143,26 @@ def extract_acquisitions(
             for match in pattern.finditer(paragraph):
                 target = _clean_target(match.group("target"))
                 if len(target) < 3:
-                    continue
+                    continue  # 只剩 "the stock" 这类短语时不报
+                # `phrase` 必须在使用之前定义：round 112 把它留在下面，导致 third 分支引用未定义变量，
+                # 美敦力整家公司的扫描直接崩掉（UnboundLocalError）。
+                phrase = match.group(0)
                 date_text = match.group("date") if "date" in match.groupdict() else ""
                 event_date, precision = _iso(date_text) if date_text else (None, "unknown")
                 pct = match.groupdict().get("pct")
                 acquirer = acquirer_name if kind != "third" else _clean_target(match.group("acquirer"))
-                if kind == "third" and not acquirer:
-                    continue
+                if kind == "third":
+                    # 实测（round 112，强生/BD 的申报）："the Company acquired X" 是申报人自己，不是第三方；
+                    # 而 "primarily reflects non-marketable securities acquired in the Exact Sciences acquisition" 这种叙述句
+                    # 会被当成一家叫 "primarily reflects non-marketable securities" 的公司。两条都得挡。
+                    if _norm_for_filer(acquirer) in _FILER_WORDS:
+                        kind = "filer"
+                        acquirer = acquirer_name
+                        status = status_from_phrase(phrase)
+                    elif _looks_like_prose(acquirer):
+                        continue
 
-                phrase = match.group(0)
-                status = status_from_phrase(phrase) if kind != "third" else status_from_phrase(phrase)
+                status = status_from_phrase(phrase)
                 if status == "unknown":
                     status = "signed" if kind == "signed" else ("completed" if kind == "completed" else "unknown")
 
@@ -144,7 +186,7 @@ def extract_acquisitions(
                     importance += 0.10
                 importance = round(min(0.95, importance), 2)
 
-                title_state = {"signed": "签署协议收购", "completed": "完成收购", "third": "收购"}.get(kind, "收购")
+                title_state = {"signed": "签署协议收购", "completed": "完成收购", "third": "收购", "filer": "收购"}.get(kind, "收购")
                 share = f"{pct}% " if pct else ""
                 events.append(
                     Event(

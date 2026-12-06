@@ -90,3 +90,64 @@ def test_status_vocabulary_prefers_the_most_specific_phrase():
     assert status_from_phrase("announced") == "announced"
     assert status_from_phrase("completed") == "completed"
     assert status_from_phrase("something else entirely") == "unknown"
+
+
+def test_8k_item_codes_classify_the_event_before_any_prose_is_read():
+    """商业信号的精度来自申报人自己的分类，而不是我们对他们句子的猜测。
+
+    8-K 的 item 代码是公司自己勾的：2.01 = 完成收购/资产处置，1.01 = 重大协议（授权、供应、联合开发），5.02 = 董监高变动。
+    先读代码、再读正文，意味着即使正文没抓到，事件类型仍然是对的。
+    """
+    from medradar.intelligence.events import edgar
+
+    assert edgar.classify_items("2.01,9.01")[0] == "acquisition"
+    assert edgar.classify_items("1.01,2.03,9.01")[0] == "licensing"
+    assert edgar.classify_items("5.02,9.01")[0] == "corporate_change"
+    assert edgar.classify_items("9.01")[0] == "other", "只有附件不算商业事件"
+    assert edgar.classify_items("1.01,2.01")[0] == "acquisition", "收购比协议更具体"
+
+
+def test_one_deal_progressing_through_states_stays_one_event():
+    """指令 §4：同一交易从签约到完成的状态变化要被识别，而不是变成两笔交易。
+
+    实测（round 112，波士顿科学）：Scivita 在 2026-03-31 是签约、2026-08-24 是完成，分处两份申报。
+    """
+    from medradar.intelligence.events.schema import link_deal_states
+
+    signed = _extract("On March 31, 2026, we entered into a definitive agreement to acquire 100 percent of Halcyon Robotics Ltd.")[0]
+    completed = _extract("On August 24, 2026, we completed our acquisition of 100 percent of Halcyon Robotics Ltd.")[0]
+    assert signed.event_id != completed.event_id, "日期不同，身份本来就不同"
+
+    linked = link_deal_states([signed, completed])
+    assert len(linked) == 1, "同一笔交易只能有一条"
+    current = linked[0]
+    assert current.status == "completed"
+    history = current.extra["status_history"]
+    assert [row["status"] for row in history] == ["signed", "completed"]
+    assert len(current.evidence) == 2, "两条证据都要留着"
+
+
+def test_a_narrative_phrase_is_not_a_company_name():
+    """实测（round 112）："primarily reflects non-marketable securities acquired in the Exact Sciences acquisition"
+    曾被当成一家叫 "primarily reflects non-marketable securities" 的公司。"""
+    text = "On December 31, 2025, primarily reflects non-marketable securities acquired in the Exact Sciences acquisition."
+    for event in _extract(text):
+        name = event.entities[0].name.lower()
+        assert "reflect" not in name and "securities" not in name, name
+
+
+def test_the_company_means_the_filer_not_a_third_party():
+    """强生/BD 的申报里写 "the Company acquired X"，那指的是申报人自己。"""
+    text = "On April 2, 2025, the Company completed the acquisition of 100 percent of Intra-Cellular Therapies, Inc."
+    events = _extract(text, acquirer="Johnson & Johnson")
+    assert events, "应当抽出来"
+    assert events[0].entities[0].name == "Johnson & Johnson", events[0].entities[0].name
+
+
+def test_a_share_phrase_never_becomes_the_target_name():
+    """`the remaining 50 % interest` / `the stock` 是短语，不是公司；还原不出来就不报。"""
+    text = "On March 31, 2025, we completed our acquisition of the remaining 50 % interest in Nihon Medi-Physics Co., Ltd."
+    event = _extract(text)[0]
+    assert event.entities[1].name.startswith("Nihon Medi-Physics"), event.entities[1].name
+
+    assert _extract("On March 31, 2025, we completed our acquisition of the stock.") == [], "只有短语时不得造事件"

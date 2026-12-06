@@ -43,10 +43,14 @@ EVENT_STATUSES = ("rumored", "announced", "signed", "regulatory_review", "comple
 #: 顺序即优先级：先看最具体的措辞。实测「announced our entry into a definitive agreement」先命中 "announced" 就被标成 announced，
 #: 但这句话明确说了已签署 definitive agreement——签约与"宣布要谈"是两件事，不能因为句子开头有个 announced 就降级。
 _STATUS_ALIASES = {
+    # 「agreement to acquire」是签约，「acquired」是完成——同一个动词，两个状态，所以短语在前、词干在后。
+    "agreement to acquire": "signed",
     "definitive agreement": "signed",
     "entered into": "signed",
     "signed": "signed",
     "announced": "announced",
+    "acquired": "completed",
+    "acquisition of": "completed",
     "completed": "completed",
     "closed": "completed",
     "terminated": "terminated",
@@ -169,6 +173,58 @@ def status_from_phrase(phrase: str) -> str:
         if needle in lowered:
             return status
     return "unknown"
+
+
+#: 状态强度：同一笔交易从"传闻"走到"完成"，用这个排序判断哪条是当前状态。
+_STATUS_RANK = {"rumored": 1, "announced": 2, "signed": 3, "regulatory_review": 4, "completed": 5, "terminated": 0, "unknown": 0}
+
+
+def link_deal_states(events: Iterable[Event]) -> list[Event]:
+    """把同一笔交易的不同阶段合成一条，并保留状态历史。
+
+    指令 §4 要求识别「同一交易从传闻、正式宣布、签约、监管批准到完成交割的状态变化」。实测（round 112，波士顿科学）就撞上了这个问题：
+    Scivita 在 2026-03-31 是**签约**，2026-08-24 是**完成**，两句话分别在两份申报里，抽取器各产一条事件——它们不是两笔交易。
+
+    这里按「收购方 + 标的（归一化）」聚合，与日期无关：
+    * 状态最强的那条作为**当前事件**（完成 > 监管审查 > 签约 > 宣布 > 传闻）；
+    * 其余阶段进入 `related_events`，同时把全过程写进 `extra["status_history"]`（日期 + 状态 + 证据链接）。
+    """
+    groups: dict[tuple[str, str], list[Event]] = {}
+    others: list[Event] = []
+    for event in events:
+        if event.event_type != "acquisition":
+            others.append(event)
+            continue
+        acquirer = next((e for e in event.entities if e.role == "acquirer"), None)
+        target = next((e for e in event.entities if e.role == "target"), None)
+        if acquirer is None or target is None:
+            others.append(event)
+            continue
+        groups.setdefault((_norm(acquirer.name), _norm(target.name)), []).append(event)
+
+    linked: list[Event] = []
+    for stages in groups.values():
+        stages.sort(key=lambda e: (e.event_date or ""))
+        current = max(stages, key=lambda e: (_STATUS_RANK.get(e.status, 0), e.event_date or ""))
+        history = [
+            {"event_date": stage.event_date, "status": stage.status,
+             "source": (stage.evidence[0].url if stage.evidence else ""),
+             "event_id": stage.event_id}
+            for stage in stages
+        ]
+        for stage in stages:
+            if stage is current:
+                continue
+            current.evidence.extend(stage.evidence)
+            if stage.event_id not in current.related_events:
+                current.related_events.append(stage.event_id)
+            current.first_detected_at = min(current.first_detected_at, stage.first_detected_at)
+        current.extra["status_history"] = history
+        # 有一句话就说过"完成"，比只有签约的传闻强；证据多的那条也更可信。
+        if len(stages) > 1:
+            current.confidence = round(min(0.95, current.confidence + 0.05), 2)
+        linked.append(current)
+    return linked + others
 
 
 def dedupe(events: Iterable[Event]) -> list[Event]:
