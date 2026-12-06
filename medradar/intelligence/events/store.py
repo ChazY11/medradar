@@ -25,6 +25,25 @@ from typing import Iterable, Sequence
 
 from .schema import Event
 
+#: 超过这个窗口才发现，就不是"实时发现"，而是回头补课。
+LIVE_WINDOW_HOURS = 48
+
+
+def phase_of_hours(hours: float) -> str:
+    """披露到发现的间隔 → 相位。唯一判据，写库与读库都用它。"""
+    return "live" if hours <= LIVE_WINDOW_HOURS else "backfill"
+
+
+def _moment(value: object) -> datetime | None:
+    if not value:
+        return None
+    try:
+        stamp = datetime.fromisoformat(str(value).replace("Z", "+00:00"))
+    except ValueError:
+        return None
+    return stamp if stamp.tzinfo else stamp.replace(tzinfo=timezone.utc)
+
+
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS intel_event (
     event_id             TEXT PRIMARY KEY,
@@ -145,13 +164,14 @@ class EventStore:
         """从公开披露到我们发现的间隔（小时）。这是目标函数本身，不是装饰。
 
         `phase="live"` 才是"雷达有多快"；`backfill` 是"我们回头补课用了多久"，两者混在一起算中位数等于自我欺骗（指令 §10）。
+
+        Round 126：相位**由两个时间戳导出**，不再读 `discovery_phase` 列。原来的写法把"发布至今多久"当相位，于是当初 42.8 小时
+        发现的实时事件，过两天再查就变成 `backfill`——我们最关心的那个数会随时间自己消失。判据改为
+        `first_detected_at - source_published_at <= LIVE_WINDOW_HOURS`，永远可复算，与查询时刻无关。
         """
         out: list[float] = []
         sql = "SELECT source_published_at, first_detected_at FROM intel_event WHERE source_published_at IS NOT NULL AND first_detected_at IS NOT NULL"
         params: tuple = ()
-        if phase:
-            sql += " AND discovery_phase = ?"
-            params = (phase,)
         for row in self.connection.execute(sql, params):
             try:
                 published = datetime.fromisoformat(str(row[0]).replace("Z", "+00:00"))
@@ -163,9 +183,30 @@ class EventStore:
             if detected.tzinfo is None:
                 detected = detected.replace(tzinfo=timezone.utc)
             hours = (detected - published).total_seconds() / 3600.0
-            if hours >= 0:
-                out.append(hours)
+            if hours < 0:
+                continue
+            if phase and phase_of_hours(hours) != phase:
+                continue
+            out.append(hours)
         return sorted(out)
+
+    def recompute_phases(self) -> int:
+        """把 `discovery_phase` 列按时间戳重算一遍。列仍给页面读，但**判据只有一处**（`phase_of_hours`）。"""
+        rows = self.connection.execute(
+            "SELECT event_id, source_published_at, first_detected_at FROM intel_event").fetchall()
+        changed = 0
+        for event_id, published_raw, detected_raw in rows:
+            published, detected = _moment(published_raw), _moment(detected_raw)
+            if published is None or detected is None:
+                phase = "backfill"
+            else:
+                phase = phase_of_hours((detected - published).total_seconds() / 3600.0)
+            self.connection.execute(
+                "UPDATE intel_event SET discovery_phase = ? WHERE event_id = ? AND discovery_phase != ?",
+                (phase, event_id, phase))
+            changed += 1
+        self.connection.commit()
+        return changed
 
     def close(self) -> None:
         self.connection.close()
