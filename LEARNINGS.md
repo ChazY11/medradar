@@ -22,18 +22,125 @@ wanted (`stats.readable`, `filings_with_claims`, `edges`, `edges_resolving_in_co
 one block that matters. The same rule applies to `SELECT *` on wide tables: select the columns, and `LIMIT` the rows.
 ## 2026-12-05 — 31 条教训，只有 1 条点名了守它的测试
 
-**Prevention:** 每条教训必须点名守它的那个测试；答不出来的，写进 `KNOWN_ISSUES.md` 并在下一轮补测试，不能只留故事。
+第 323 轮，按「项目自己的文档也算被测对象」量的。
 
+同一个问题问了两次，第一次的答案是错的：
+
+**第一次（关键词扫）**：31 个条目，11 个正文里没出现 `test_` / `pytest` / `tools/` / `check` 之类的词——
+所以「11 条没有执行机制」。
+
+**第二次（把 11 条对到测试文件名）**：大部分其实有。
+
+```
+「The page capped at 10 and the export did not」  -> test_compare_export_does_not_lie.py
+「Three instruments, three lies…」                -> test_deploy_stamp_measures_code_not_directory.py
+                                                   test_ir_urls_were_probed_not_built.py
+「I overwrote four production rows…」             -> test_radar_backup.py
+「从 release 搬代码…」                             -> test_release.py
+```
+
+**所以「11 条没机制」是关于文本的计数，不是关于仓库的计数。** 那是 306、313、314、315、317 每一次都要做的
+同一个区分：这个数在数谁。
+
+**真正的缺口是另一件事：31 条里只有 1 条点名了守它的是哪个测试**（`test_deploy_reachability.py`）。
+测试大多存在，而条目没说哪一个守着它——**于是下一个人既不能确认它还被守着，也不能发现它已经没人守了。**
+
+**这一轮能钉死的不变量**：文档里点名的每一个 `tests/test_*.py` 和 `tools/*.py` 都必须存在。
+一条引用了已被删掉的测试的教训，比一条不引用测试的教训更糟——**因为它读起来像是有人守着。**
+
+`tests/test_learnings_names_only_real_files.py` 守这条。
+
+**还没做的**：给每个条目补一行「守它的是 X」。那需要逐条确认测试真的在测那件事，而不是名字像——
+31 条我这一轮没做完，也不打算靠猜补完。
+
+**Prevention:** 每条教训必须点名守它的那个测试；答不出来的，写进 `KNOWN_ISSUES.md` 并在下一轮补测试，不能只留故事。
 
 ## 2026-12-06 — 一个数在对错的题目上（十轮审计的第三次确认）
 
-**Prevention:** 引用任何数字前先写清分子/分母、来源表与测量窗口；审计文档里的每个数都要能指回一条命令或一张表。
+二十轮专项审计的前十轮，只找一件事：**页面上每一个数，能不能回答「你数的是谁」。**
+十轮里这个形状出现了十一次，而我每次都要重新学一遍。
 
+**已经记过的实例**（第 1 条正文里点过名，但一直没单独成条）：
+
+| 轮 | 数 | 它在数谁 | 我以为它在数谁 |
+| --- | --- | --- | --- |
+| 306 | （数字未记录，见第 1 条） | 渲染文本 | 数据 |
+| 313 | 3 个大写产品码的 bare 计数（109） | 页面里的 `ISO`/`IRU`/`DQG` | 产品码 |
+| 314 | `EXCUSED` 里 1 个谓词命中了全部路径 | 所有路径的前缀 | 一个路径的形状 |
+| 315 | 放过了 0 个 bare 的形状 | `counts[shape]` 缺省为 0 | 该形状的 bare 数 |
+| 317 | bare 68 -> 66（剥掉注释后） | 5 条注释里的字符串 | 可见内容 |
+| 323 | 「11 条没执行机制」 | 词频 | 仓库里的测试 |
+| 328 | 3 条分支全部误报 NO | 正则 `class="crumbs"` | `class="crumbs small muted"` |
+
+**十轮审计新增的三个**：
+
+| 轮 | 数 | 它在数谁 | 我以为它在数谁 |
+| --- | --- | --- | --- |
+| 1 | `已落库 0`（六页） | `patent_query_total` 里没有那一行 | 抓了 0 条 |
+| 2 | 0 行分组表 | `PATENT_NAMES` 为空 | 没有数据 |
+| 10 | `已检查 946 个` | `swept_codes` = 普查集（946） | 索引里的行（838） |
+
+**第 10 轮那次尤其值得记**：页面是对的，**是 `failure_index.py` 的注释说 `swept_codes`「数的是索引里有行的码」。**
+我信了那句注释，去找一张只有 838 个码的表里的 946 行，用掉一轮才推翻。**注释也是被测对象。**
+
+**而两次是关于我自己的，不是关于代码的**：
+
+- 第 4 轮：第一次计时读 156 秒，因为同时有别的只读工作在跑。干净的是 11.02 / 0.62。
+- 第 8 轮：一次改动失败四次，因为我在 1,200 行的文件里用 PowerShell 包 Python heredoc 改，
+  引号和锚点歧义是两个独立的错误源。
+
+**这一轮能钉死的不变量**：这张表里每一行都必须同时有轮号、一个数字、和「它在数谁」——
+三个都写全才叫一条读数，缺一个就是一句形容。`tests/test_a_count_names_its_subject.py` 守这条。
+
+**还没做的**：把这七条老实例逐条对回它当时的测试，确认测试测的是那件事而不是名字像。
+那是第 1 条条目已经记下的同一个缺口，这一轮不再重复记账。
+
+**Prevention:** 引用任何数字前先写清分子/分母、来源表与测量窗口；审计文档里的每个数都要能指回一条命令或一张表。
 
 ## 2026-12-05 — 从 release 搬代码，会把 release 之后分支上的一切都漏掉
 
-**Prevention:** 不从 release 目录搬代码回仓库；要从分支 `git show`/`git checkout` 取，并在提交前 `git diff` 确认没有把发布版当源码。
+第 282 轮。上一轮我写下一条规则：搬函数之前先读那个文件的模块说明和每一条 `Round N` 注释。这一轮它
+立刻又救了一次，而这次的根因**不是**我没读注释——是我读的那个文件本身太旧。
 
+**发生了什么**：`_patents` 是从**部署的那份代码**里抄的——目录名是 `intel-v4-202611231850`，而
+`DEPLOYED_SHA` 指的是 `067305ea`（今天 07:33 的一个合并）。上游 `feat/intel-v2` 在第 81 轮给每个专利分母
+加了一个 `at` 字段——那个数**哪一天为真**——落在我抄的那个版本之后。所以我抄到的是一份**没有这个字段**的
+`_patents`，注释读得再仔细也读不到它，因为那段注释不在那个版本里。
+
+**怎么发现的**：核对 `MERGE_PLAN.md` 时比了上游和本分支的 `groups.py`。上游一行 `rows.append` 带 `at`，
+我的一行不带。两个文件的 `_patents` 逐键比下来，**唯一的差别就是 `"at"`**——而我这边多一个 `sample`。
+
+**量出来的距离**（2026-12-05 第 282 轮）：
+
+```
+部署的代码                067305ea，2026-12-05 07:33 —— 「Merge pull request #153 from
+                          ChazY11/feat/intel-v2」，pages.py 9,838 行、groups.py **3 组**、
+                          `_first_party_url` 出现 **0** 次
+那个提交在本分支之下吗      **不是祖先**；本分支领先它 **127** 个提交
+目录名说的事               目录叫 `intel-v4-202611231850`（11-23），而 `DEPLOYED_SHA` 指的是**今天**
+                          的合并——**目录名是一个时间点，戳记是另一个，两者差了两周**
+
+所以「release 比分支旧」不只是「旧 18 个提交」：部署的是一份 **3 组、零第一手链接**的状态，
+而分支是 **10 组、四种第一手形状**。从那份代码搬函数，搬来的是两周前的设计。
+```
+
+**规则（第 262 轮的规则要加一句）**：
+
+> 搬函数之前先读那个文件的模块说明和每一条 `Round N` 注释——**而且要从 `feat/intel-v2` 读，不是从
+> `/srv/medradar/radar/releases/` 读。** release 是一个时间点，分支是一条线；从时间点抄东西，抄不到那个
+> 时间点之后的修复。
+
+**为什么这个错容易犯**：release 目录是「正在生产的那份」，它读起来像是权威。而它恰恰是**最旧**的那份——
+比 merge base 还旧。判断哪份是新的，要看 `git rev-list --count <release 那一版>..feat/intel-v2`，不能看
+它「在不在线上」。
+
+**同一条根因的三种形态，现在都在这个文件里**：
+
+    第 262 轮   读对了文件，漏了它下面的 4 行修复        （_union_totals）
+    第 267 轮   读对了文件，只读了要搬的那几个函数        （Round 68/72/73 全在 _entities 里）
+    第 282 轮   读了注释，但注释来自一个落后 18 个提交的版本（_patents 的 at）
+
+**Prevention:** 不从 release 目录搬代码回仓库；从分支 `git show`/`git checkout` 取，并在提交前 `git diff` 确认没把发布版当源码。
 
 ## 2026-12-05 — Porting code is not copying functions; it is carrying what they were fixed to do
 
@@ -120,28 +227,137 @@ passing suite. A gap that both ends describe as fine is not visible from either 
 
 ## 2026-12-05 — A sentence I put in a commit message and later disproved
 
-**Prevention:** 提交说明里的每个断言都必须能在仓库或服务器上复现；复现不了的写「待验证」，不写结论。
+Commit `f9e04745` ends with a parenthetical:
 
+> (Incidentally: `/ops` at 464 ms is far from the 4-14 s this round's predecessor measured under
+> load - worth knowing that the wide range was load, not the page.)
+
+That is wrong, and it sits in the history where a reader will find it without the correction. The
+history cannot be rewritten - forty commits later, a rebase to edit a sentence costs more than the
+sentence - so the correction goes here and in the next commit.
+
+What the measurements actually say:
+
+    2026-12-05, ten samples from tc2 (Nanjing -> Guangzhou):
+        3.63 / 1.31 / 3.59 / 1.55 / 2.33 / 2.02 / 1.41 / 1.12 / 502 / 21.72 s
+
+    2026-12-05, six samples on the host itself (127.0.0.1:8791):
+        14.89 / 0.06 / 0.07 / 0.08 / 0.01 / 0.06 s
+
+The 14.89 s is **local**. No wide-area hop is involved, so the wide range is the page and not the
+path: K-24's "4-14 s" reproduces on the box that serves it. The single 464 ms reading I generalised
+from was one sample of a distribution whose tail I had already been told about, in the entry I was
+responding to.
+
+Two failures, and the second is the worse one. A single sample described as representative is an
+ordinary mistake. Writing a conclusion about a distribution into a permanent record **while holding
+an unresolved question about it** is not: K-24 exists because nobody could explain the range, and I
+answered it with one number.
+
+**The transferable part.** A commit message is immutable evidence; it deserves the same standard as
+the code beside it. When a reading is a sample, say "one sample"; when the question it touches is
+open, do not close it in a parenthetical.
+
+**Prevention:** 提交说明里的每个断言都必须能在仓库或服务器上复现；复现不了的写「待验证」，不写结论。
 
 ## 2026-12-05 — Auditing templates with the generator's guard proves nothing
 
-**Prevention:** 生成物用**独立于生成器**的检查器审计；拿同一套规则自证等于没查。
+Round 46 built `voice.say`, the check a generated sentence must pass: every number must belong to the
+facts. Round 47 tried to run it over the site's existing sentences, on the theory that a page whose
+verdict carried a figure the data could not account for would show up.
 
+It cannot work, and the attempt is worth recording so nobody runs it again.
+
+The first method was "a number that appears only inside the verdict, nowhere else on the page, is
+probably hand-written". Measured across ten pages: **twelve numbers appear only there** - 5,286,601
+and 27.1 on `/areas`, 985 on `/answer`, 138,327 and 108,778 on `/map`, and more. Every one of them
+is an aggregate: a total or a percentage that the page's table shows as detail and does not repeat
+as a total. The heuristic cannot tell an aggregate from an invention, so it reports a false positive
+on the most careful pages.
+
+The second method died on the same rock, one level down: those sentences are **templates**. Each
+figure in them comes from `n(some_count)` in the code that renders the page. Running them through
+`stray_numbers` and observing that they pass says only that the template was filled - not that it was
+filled correctly. **A guard on generated text cannot audit text that was not generated.**
+
+Two process mistakes as well, both mine: I matched `<p class="verdict">` while the site uses
+`class="verdict"` on several tags, so five pages looked like they had no verdict at all; and I picked
+my own page list, so my "10 of 14" was never comparable to `verdict_sweep`'s "15 of 16". A
+comparison is only a comparison when the two sides are the same list.
+
+**The transferable part.** A constraint is only meaningful against something that can violate it. Ask
+what class of input the checker is for before pointing it at the inputs you already have - a
+trivially-passing audit looks like a success and is the opposite of one.
+
+**Prevention:** 生成物用**独立于生成器**的检查器审计；拿同一套规则自证等于没查。
 
 ## 2026-12-05 — A cache that looked broken because I measured it while something else was writing
 
-**Prevention:** 测缓存/时效前先确认没有写者在跑（检查 load、库 mtime、进程），并把测量窗口写进结论。
+Round 37 set out to explain the technology map's 17-second cold build. The first measurement said:
 
+    technology_map  cold 21.44 s
+    technology_map  warm 15.06 s     <- "the cache never engages"
+
+Two conclusions followed from that second line, and both were wrong.
+
+It does engage. `open_graph(path, taxonomy, read_only=True)` is what the serving path uses, and with
+that flag the same call measures `_cut` at **11.63 s cold, 0.00 s warm**. My test script had opened
+the graph read-write, and `snapshot_cached` deliberately bypasses itself unless `store.read_only` -
+so I was measuring a different function than production runs.
+
+And the 15 seconds was not the cache being slow; it was **the scheduler writing `graph.db` during my
+run**. The cache key includes the file's `(mtime, size)`, so a write invalidates it - correctly, since
+the projection changed. Repeating the measurement without a writer present gave
+**0.75 / 1.22 / 1.24 / 0.82 s**.
+
+I had already written "the TTL change from round 4 never took effect" into a draft commit message
+before checking. That claim would have been a false accusation against working code.
+
+**The transferable part.** A latency figure taken on a box where another process is writing is a
+measurement of the write, not of the cache. Before concluding that a cache is broken, name the flag
+the serving path passes and check that nothing else is touching the file - and when a second reading
+disagrees with the first by an order of magnitude, the first thing to suspect is the conditions, not
+the code.
+
+**Prevention:** 测缓存/时效前先确认没有写者在跑（检查 load、库 mtime、进程），并把测量窗口写进结论。
 
 ## 2026-12-05 — A page tested at the function, and 404 for everyone
 
-**Prevention:** 页面级结论必须打真实路由（HTTP 200 + 关键内容），函数级测试只能证明函数，不能证明页面。
+Round 36 added `/person`. I verified it the way the earlier rounds had taught me: call `person_page`
+with real data, confirm the SVG, the NCT labels, the links, the organisation branch. Nine tests,
+green.
 
+Round 38's pre-merge sweep asked a different question - "can a request reach this page" - and the
+answer was no. `/person` was mounted on the router but absent from `alpha_gate.PUBLIC_PAGES`, and the
+gate returns **404 for unknown paths** rather than 401, with a comment explaining why: "so a page
+added without its allowlist entry is invisible rather than unauthorised". Invisible is exactly what
+it was. A second assertion in `test_radar_intel_sources.py` pinned the router's route list and failed
+too, and neither of them runs inside the tests I had chosen to run.
+
+**The transferable part.** Testing the rendering function proves the function, not the route. This
+project already has a check for the route (`test_the_pages_router_mounts_at_the_site_root`) and one
+for the gate; the mistake was running a subset chosen by the feature's name instead of by what had
+changed. A new page touches four things - handler, route, allowlist, tests - and a green suite over
+one of them says nothing about the other three.
+
+**Prevention:** 页面级结论必须打真实路由（HTTP 200 + 关键内容）；函数级测试只能证明函数，不能证明页面。
 
 ## 2026-12-05 — Re-serialising JSON is a silent rewrite
 
-**Prevention:** 改 JSON 前先记原字节摘要；比较用 `read_bytes()`（`read_text()` 会把 CRLF 归一，掩盖差异）。
+Adding one entry to `config/radar/sources.json` produced a diff of **+154 −24**. I had used
+`json.load` → `json.dumps(indent=2)`, which is a round trip through a different formatter than the
+one the file was written with: every short array the authors had kept on one line was expanded,
+every `"record_types": ["regulatory_record"]` became four lines. The actual change was 20 lines.
 
+I reverted the file and inserted the entry as text, keeping the file's own style, and the diff became
+**+20**.
+
+**The transferable part.** In a repository where the review of a diff is the review of the change,
+re-formatting is not neutral - it hides the change inside itself and makes the reviewer read a
+formatter's opinion. Parse, modify, and serialise only when the file is generated; when it is
+hand-maintained, edit it as text.
+
+**Prevention:** 改 JSON 前先记原字节摘要；比较用 `read_bytes()`（`read_text()` 会把 CRLF 归一，掩盖差异）。
 
 ## 2026-12-05 — A 4-second first byte that was the network, and a warm cycle that could not have helped
 
@@ -193,8 +409,22 @@ conclusion.
 
 ## 2026-12-05 — `tar --overwrite` never deletes, so a release quietly accumulates what you removed
 
-**Prevention:** 发布解包到暂存目录再整棵替换，并在发布后校验文件清单——`--overwrite` 不会删除已移除的文件。
+The digest work above found this by accident, and it matters far more than the digest did.
 
+`tar -xzf … --overwrite` **overwrites files but never removes** the ones the archive no longer contains. Every deploy therefore left behind whatever
+had been deleted from the repository since: stale modules, stale tests, stale fixtures. `deploy_drift` did not see it — it compares the twenty files
+it knows about, and a file that no longer exists upstream is not "drifted", it is simply not looked at, **and it is still importable**.
+
+Measured: `tests/` on the box held files the archive did not contain, and the release had been carrying dead code for many rounds while reporting
+`0 drifted` every time.
+
+Fix: extract into a scratch directory, then replace each tree whole (`rm -rf` + `mv`), plus carry the root markers (`DEPLOY_SHA`) explicitly because
+they live outside every tree. A failed extraction now leaves the running release untouched instead of half-overwritten.
+
+**The transferable part.** "Idempotent sync" is a claim about files that exist. For files that **stopped** existing, `--overwrite` is not sync at all,
+and a drift check that enumerates files inherits the same blind spot. Ask of every sync: what removes what is gone?
+
+**Prevention:** 发布解包到暂存目录再整棵替换，并在发布后校验文件清单——`--overwrite` 不会删除已移除的文件。
 
 ## 2026-12-05 — A script that overwrites itself mid-run, and a number taken under load
 

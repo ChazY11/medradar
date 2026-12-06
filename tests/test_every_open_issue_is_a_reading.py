@@ -57,9 +57,12 @@ def test_every_open_row_carries_a_command():
     assert offenders == [], f"open rows with no re-runnable reading: {offenders}"
 
 
-def test_the_file_still_has_all_forty_five_rows():
-    """K-37 (governance.yml P0) and K-38 (two branches, one release dir) moved this count; it is a reading."""
-    assert len(_rows()) == 45
+def test_the_file_still_has_all_forty_six_rows():
+    """K-37 / K-38 moved this count before; K-46 (round 124: one nightly field failure turns `night verdict` red) is the newest row.
+
+    The assertion is a ratchet, not a target: rows may be added, never silently dropped. Lowering it is the defect this guards against.
+    """
+    assert len(_rows()) == 46
 
 
 def test_k3_carries_the_current_numbers_and_its_expression():
