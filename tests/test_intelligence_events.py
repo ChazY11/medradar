@@ -447,3 +447,76 @@ def test_the_sweep_status_notices_a_source_that_stopped_and_tolerates_a_bom(tmp_
                             "--ledger", str(ledger), "--max-age-hours", "24"],
                            capture_output=True, text=True, timeout=120, cwd=str(repo))
     assert fresh.returncode == 0, "放宽到 24 小时后应当通过\n" + fresh.stdout
+
+
+def test_the_latency_report_refuses_to_measure_history_as_speed(tmp_path):
+    """把"我们多快"和"我们补了哪些课"分开，是 round 126 的全部意义。
+
+    生产实测（231 条事件）暴露出两件事：
+    1. `discovery_phase` 存的是"发布至今多久"，于是 42.8 小时发现的实时事件过两天再查就变成 backfill——
+       我们最关心的数会随时间自己消失。现在相位**由两个时间戳导出**（≤48h 即 live），与查询时刻无关。
+    2. 监控开始**之前**发布的披露，无论多快入库都是回填。把它们算进速度是错题：生产上 230 条的"中位 2766 小时"
+       说的不是雷达慢，而是我们刚开始盯。
+
+    所以该报告在监控起点之后没有样本时，必须说"说不了"，而不是给一个看起来很大的中位数。
+    """
+    import json
+    import subprocess
+    import sys
+    from datetime import datetime, timedelta, timezone
+    from pathlib import Path as _P
+
+    from medradar.intelligence.events.store import LIVE_WINDOW_HOURS, phase_of_hours
+
+    assert LIVE_WINDOW_HOURS == 48
+    assert phase_of_hours(42.8) == "live"
+    assert phase_of_hours(48.0) == "live"
+    assert phase_of_hours(48.1) == "backfill"
+
+    repo = _P(__file__).resolve().parents[1]
+    now = datetime.now(timezone.utc)
+    db = tmp_path / "events.db"
+    ledger = tmp_path / "events_scan.jsonl"
+
+    from medradar.intelligence.events.schema import Entity, Event, Evidence
+    from medradar.intelligence.events.store import EventStore
+
+    def make(published: datetime, detected: datetime, title: str) -> Event:
+        return Event(event_type="product_launch", title=title, summary="",
+                     entities=[Entity(name="A", role="subject")],
+                     evidence=[Evidence(url=f"u-{title}", source_type="news")],
+                     event_date=published.date().isoformat(), event_date_precision="day",
+                     source_published_at=published.isoformat(), first_detected_at=detected.isoformat(),
+                     status="announced", confidence=0.5, importance=0.5)
+
+    with EventStore(str(db)) as store:
+        # 监控开始之后发布、40 小时内发现 → 计入速度
+        store.upsert(make(now - timedelta(hours=50), now - timedelta(hours=10), "fresh"), source_id="news_mdo")
+        # 监控开始之前发布、三天后才入库 → 回填，不计入速度
+        store.upsert(make(now - timedelta(days=120), now - timedelta(days=117), "history"), source_id="sec_edgar")
+
+    ledger.write_text(json.dumps({"at": (now - timedelta(days=30)).isoformat(), "source": "news_mdo",
+                                  "ok": True, "found": 1, "stored": 1, "updated": 0, "note": ""}) + "\n",
+                      encoding="utf-8")
+
+    proc = subprocess.run([sys.executable, str(repo / "tools" / "ops" / "latency_report.py"),
+                           "--db", str(db), "--ledger", str(ledger), "--json"],
+                          capture_output=True, text=True, timeout=120, cwd=str(repo))
+    assert proc.returncode == 0, proc.stderr[-500:]
+    report = json.loads(proc.stdout)
+    assert report["events_total"] == 2
+    assert report["eligible_events"] == 1, report
+    assert report["eligible_median_hours"] == 40.0, report
+    # 两个样本时中位数取的是下位，所以断言落在按来源的桶上：回填那条必须是 72 小时（三天后才入库），
+    # 而它**没有**进 eligible 口径。
+    assert report["sources"]["sec_edgar"]["median_hours"] == 72.0, report["sources"]
+    assert report["sources"]["news_mdo"]["median_hours"] == 40.0, report["sources"]
+
+    # 监控起点之前发布的，一条都不进速度口径
+    ledger.write_text(json.dumps({"at": (now + timedelta(hours=1)).isoformat(), "source": "news_mdo",
+                                  "ok": True, "found": 0, "stored": 0, "updated": 0, "note": ""}) + "\n",
+                      encoding="utf-8")
+    proc2 = subprocess.run([sys.executable, str(repo / "tools" / "ops" / "latency_report.py"),
+                            "--db", str(db), "--ledger", str(ledger), "--json"],
+                           capture_output=True, text=True, timeout=120, cwd=str(repo))
+    assert json.loads(proc2.stdout)["eligible_events"] == 0, "起点之后没有样本时必须是 0，不能拿回填顶"
