@@ -356,3 +356,30 @@ def test_the_baseline_matcher_requires_same_parties_and_close_dates():
 
     other = [{"acquirer": "Medtronic", "target": "Vivasure", "event_date": "2026-01-10"}]
     assert ba.match(baseline, other) is None, "不同收购方不算命中"
+
+
+def test_the_counterparty_of_a_material_agreement_is_extracted_without_its_purpose_clause():
+    """Round 123. 8-K `item 1.01` 的价值在于"和谁签了什么"，而标题里只有申报人自己。
+
+    真实文本长这样（齐默巴奥米特 / 波科实测）：
+
+        entered into an underwriting agreement (the "EUR Underwriting Agreement") with Barclays Bank PLC, Citigroup …
+
+    括号里的简称、后面的银行列表、以及 `for the sale of products` / `to develop catheters` 这类目的状语都不是名字的一部分。
+    """
+    from medradar.intelligence.events.extract import extract_counterparty
+
+    party, kind = extract_counterparty(
+        'Entered into an underwriting agreement (the "EUR Underwriting Agreement") with Barclays Bank PLC, Citigroup Global Markets Limited.')
+    assert party == "Barclays Bank PLC", party
+    assert kind == "underwriting"
+
+    party, kind = extract_counterparty("We entered into a licensing agreement with 新光维医疗 to develop catheters.")
+    assert party == "新光维医疗"
+    assert kind == "licensing"
+
+    party, _ = extract_counterparty("The Company entered into a supply and distribution agreement with Cook Medical Holdings for three years.")
+    assert party == "Cook Medical Holdings", party
+
+    # 取不到就返回 None——不猜一个"看起来像公司"的名字
+    assert extract_counterparty("The Company filed its quarterly report.") is None

@@ -21,7 +21,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 from medradar.intelligence.events import edgar  # noqa: E402
-from medradar.intelligence.events.extract import extract_acquisitions  # noqa: E402
+from medradar.intelligence.events.extract import extract_acquisitions, extract_counterparty  # noqa: E402
 from medradar.intelligence.events.schema import (Entity, Event, Evidence, dedupe,  # noqa: E402
                                                  link_deal_states)
 
@@ -138,13 +138,61 @@ def events_for_company(name: str, cik: int, since: str, limit: int) -> list[Even
                     if found:
                         out.extend(found)
                         continue
-            # 没有可用正文时，仍按代码留下事件，但把"没有名字"写清楚
+            # Round 123：把「例行财报」和「重大人事/战略」分开。此前 25 条 corporate_change 全是 8-K `2.02`（季度业绩），
+            # importance 一律 0.35，用户看到的是流水账。现在按条款给价值，并标 `routine`，让下游能过滤。
+            codes = set(filing.item_codes())
+            if "2.02" in codes and not (codes & {"1.01", "2.01", "5.02"}):
+                routine, importance, tier = True, 0.20, "例行财报"
+            elif "5.02" in codes:
+                routine, importance, tier = False, 0.45, "高管变动"
+            elif "1.01" in codes:
+                routine, importance, tier = False, 0.70, "重大协议"
+            else:
+                routine, importance, tier = True, 0.30, "其他条款"
+
+            entities = [Entity(name=name, role="subject", raw=name)]
+            counterparty = None
+            if "1.01" in codes:
+                # Round 123 实测：`item 1.01` 是"签署重大确定性协议"的总称，**不等于技术授权**。真实样本里
+                # 齐默巴奥米特的 1.01 是与巴克莱/花旗的**承销协议**、波科的是**循环信贷协议**——都属融资，不是 licensing。
+                # 所以按正文里的协议种类改判类型，避免把债券发行报成"技术授权"。
+                try:
+                    probe = edgar.document_text(filing.url)
+                except Exception:  # noqa: BLE001
+                    probe = ""
+                low = (probe or "").lower()
+                if any(k in low for k in ("underwriting agreement", "credit agreement", "credit facility",
+                                          "indenture", "senior notes", "term loan", "revolving credit")):
+                    event_type = "investment"
+                    why = f"{why} · 融资类协议"
+                elif any(k in low for k in ("license agreement", "licensing agreement", "supply agreement",
+                                            "distribution agreement", "collaboration agreement",
+                                            "joint venture", "development agreement")):
+                    event_type = "licensing"
+                    why = f"{why} · 授权/合作类协议"
+                else:
+                    event_type = "corporate_change"
+                # 重大协议的对手方在正文里（"entered into a … agreement with X"），标题里只有申报人自己。
+                try:
+                    body = edgar.document_text(filing.url)
+                except Exception:  # noqa: BLE001
+                    body = ""
+                if body:
+                    found_party = extract_counterparty(body)
+                    if found_party:
+                        counterparty, agreement_kind = found_party
+                        entities.append(Entity(name=counterparty, role="counterparty", raw=counterparty))
+                        why = f"{why} · {agreement_kind} 协议"
+
+            title = f"{name} · 8-K item {filing.items or '?'}（{why}）"
+            if counterparty:
+                title = f"{name} 与 {counterparty} 签订协议 · 8-K item {filing.items}（{why}）"
             out.append(
                 Event(
                     event_type=event_type,
-                    title=f"{name} · 8-K item {filing.items or '?'}（{why}）",
-                    summary=f"{filing.form} 申报于 {filing.filed}；条款 {filing.items or '未列'}；正文未取或未解析出交易对象。",
-                    entities=[Entity(name=name, role="subject", raw=name)],
+                    title=title,
+                    summary=f"{filing.form} 申报于 {filing.filed}；条款 {filing.items or '未列'}；层级 {tier}。",
+                    entities=entities,
                     evidence=[Evidence(url=filing.url, source_type="sec_8k", published_at=filing.filed,
                                        quote=f"8-K items: {filing.items}", location="filing metadata")],
                     event_date=filing.filed,
@@ -152,8 +200,10 @@ def events_for_company(name: str, cik: int, since: str, limit: int) -> list[Even
                     source_published_at=filing.filed,
                     status="announced",
                     confidence=0.55,
-                    importance=0.35,
-                    extra={"items": filing.items, "classified_by": why, "accession": filing.accession},
+                    importance=importance,
+                    extra={"items": filing.items, "classified_by": why, "accession": filing.accession,
+                           "tier": tier, "routine": routine,
+                           "counterparty": counterparty},
                 )
             )
         elif filing.form in ("10-Q", "10-K", "6-K", "20-F"):
