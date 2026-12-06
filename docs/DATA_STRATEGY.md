@@ -94,6 +94,24 @@ DISCOVERED → VERIFIED → IMPLEMENTED → CONNECTED → OPERATIONAL
 
 ## 10. 当前阻塞（记录，不静默转向）
 
+### round 118-119 实测的中国通道（都是真打过去的结果，不是猜测）
+
+| 目标 | 结果 | 结论 |
+| --- | --- | --- |
+| `www1.hkexnews.hk` | **200 ✓** | 已接入（`hkex.py`），9/10 家可解析 |
+| `www.sse.com.cn` | 200，但公告接口各变体 `total=0` | 接口已变/需会话，**未接入** |
+| `www.cninfo.com.cn` | DNS 解析失败（`static./webapi.` 子域可解析） | 主站不可达 |
+| `www.szse.cn` | 连接被重置（WinError 10054） | 不可达 |
+| `www.nmpa.gov.cn` | HTTP **412**（含完整浏览器头仍 412） | 反爬 |
+| `www.vcbeat.net`（动脉网） | 连接失败 | 不可达 |
+| `www.qixieke.com`（器械之家） | 200，首页仅 **3** 条文章、无 sitemap/RSS | 静态源太薄 |
+| `www.cn-healthcare.com` / `www.yixiehui.com` | 200，静态 HTML **0** 条可用标题 | JS 渲染 |
+| `www.medsci.cn` | 200，52 条锚点全是 `{{item.title}}` 模板 | JS 渲染 |
+
+**恢复条件**：A 股需要 SSE 接口的最新参数或会话；深交所/cninfo 需要可用出口；中文媒体需要渲染（headless）或它们自己的 JSON 接口。
+在有这些之前，**不要假装覆盖了 A 股与中国国内监管**。
+
+
 | 阻塞 | 影响 | 替代路径 |
 | --- | --- | --- |
 | EPO OPS 凭据（K-25） | 专利族/转让/法律状态 | USPTO PatentsView、WIPO PATENTSCOPE、CNIPA 公开检索 |

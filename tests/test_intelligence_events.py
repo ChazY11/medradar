@@ -296,3 +296,37 @@ def test_an_unresolvable_stock_code_is_reported_not_swallowed():
                                     targets={"09997": "康基醫療"}, row_range=5)
     assert events == []
     assert "09997" in failures and "解析" in failures["09997"]
+
+
+def test_the_same_deal_in_chinese_and_english_is_one_event():
+    """创始人的验收案例，作为机制而不是特例。
+
+    英文申报写 `Scivita Medical Technology Co., Ltd.`（签约），中文报道写「新光维医疗」（完成）——同一笔交易。
+    不归一就会变成两条事件、两套状态、两次"发现"：去重失效、报表虚高、用户看到同一件事被报两遍。
+    """
+    from medradar.intelligence.events import entity_alias
+    from medradar.intelligence.events.extract import extract_acquisitions
+    from medradar.intelligence.events.schema import link_deal_states
+
+    assert entity_alias.canonical("Scivita Medical Technology Co., Ltd.") == entity_alias.canonical("新光维医疗")
+    assert entity_alias.canonical("Jiangsu TingSN Technology") == entity_alias.canonical("霆升科技")
+    # 未知名字不得被"音译"成任何已知实体——那会造假
+    assert entity_alias.canonical("Some Unknown Device Co") != entity_alias.canonical("某未知设备公司")
+
+    signed = extract_acquisitions(
+        "On March 31, 2026, we entered into a definitive agreement to acquire 100 percent of Scivita Medical Technology Co., Ltd.",
+        acquirer_name="Boston Scientific Corporation", source_url="https://sec.gov/a", source_type="sec_10q",
+        published_at="2026-04-01")[0]
+    completed = extract_acquisitions(
+        "On August 24, 2026, we completed our acquisition of 100 percent of 新光维医疗.",
+        acquirer_name="波士顿科学", source_url="https://hkex/b", source_type="sec_10q",
+        published_at="2026-08-25")[0]
+
+    assert completed.entities[1].name == "新光维医疗", "中文标的必须能被抽出"
+    assert signed.event_id != completed.event_id, "event_id 仍用字面名（改它会让库里已有事件漂移）"
+
+    merged = link_deal_states([signed, completed])
+    assert len(merged) == 1, "跨语言的同一笔交易只能有一条"
+    assert merged[0].status == "completed"
+    assert [row["status"] for row in merged[0].extra["status_history"]] == ["signed", "completed"]
+    assert len(merged[0].evidence) == 2, "中英两份证据都要留着"
