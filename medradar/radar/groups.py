@@ -610,21 +610,22 @@ def _pma(store, group: Group) -> dict[str, Any]:
     if not patterns:
         return {"numbers": 0, "latest": [], "available": True}
     condition = " OR ".join("UPPER(applicant) LIKE ?" for _ in patterns)
+    # Round 384, 20-round page-performance block. This used to run **two** full scans of `pma_approval` (57,478 rows)
+    # per group: one `COUNT(DISTINCT pma_number)` and one `GROUP BY ... ORDER BY ... LIMIT 3`. A leading-wildcard
+    # `LIKE '%MEDTRONIC%'` cannot use an index, so both are table scans, and ten groups paid twenty of them.
+    # Measured 2026-12-07: `_pma` was **0.260 s of a 0.661 s group summary**, and `/groups` cost **26.125 s cold**.
+    #
+    # The grouped result is both answers: its row count is the distinct-number total, and its first three rows are the
+    # latest. One scan, two figures.
     try:
-        numbers = int(store.conn.execute(
-            f"SELECT COUNT(DISTINCT pma_number) FROM pma_approval WHERE {condition}",
-            patterns).fetchone()[0] or 0)
+        rows = store.conn.execute(
+            f"SELECT pma_number, MAX(decision_date) AS d FROM pma_approval WHERE {condition}"
+            f" GROUP BY pma_number ORDER BY d DESC", patterns).fetchall()
     except Exception:  # noqa: BLE001 - an absent table is a stated gap
         return {"numbers": 0, "latest": [], "available": False}
-    latest: list[dict[str, Any]] = []
-    try:
-        for pma_number, decided in store.conn.execute(
-                f"SELECT pma_number, MAX(decision_date) AS d FROM pma_approval WHERE {condition}"
-                f" GROUP BY pma_number ORDER BY d DESC LIMIT 3", patterns):
-            latest.append({"pma_number": str(pma_number or ""), "date": str(decided or "")[:10]})
-    except Exception:  # noqa: BLE001 - one list fewer, never a broken page
-        latest = []
-    return {"numbers": numbers, "latest": latest, "available": True}
+    latest = [{"pma_number": str(number or ""), "date": str(decided or "")[:10]}
+              for number, decided in rows[:3]]
+    return {"numbers": len(rows), "latest": latest, "available": True}
 
 
 def _clearance_sample(store, group: Group, *, limit: int = 3) -> list[dict[str, Any]]:

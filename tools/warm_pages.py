@@ -46,6 +46,19 @@ DEFAULT_PAGES: tuple[tuple[str, str], ...] = (
     # them waits too. Warming it moves that cost to a timer.
     ("techmap", "/api/radar/technology-map"),
     ("radar", "/radar"),
+    # Round 384 of the programme (20-round page-performance block). Measured 2026-12-07, cold then warm:
+    #
+    #     /groups   26.125 s cold · 1.7-2.8 s warm     <- added below
+    #     /          0.199 s
+    #     /intel     0.219 s
+    #     /daily     0.055 s
+    #     /voices    0.051 s
+    #
+    # **Only `/groups` qualifies.** The other four are under a quarter second and warming them would be noise, and
+    # `test_the_warm_list_is_not_justified_by_a_number_from_another_region` already rejected an earlier attempt to add
+    # the homepage on the strength of a cross-region first-byte figure. The list earns its entries from this box's own
+    # measurements or it does not get them.
+    ("groups", "/groups"),
     ("trials", "/trials"),
     ("code", "/code?" + urllib.parse.urlencode({"code": "NKB"})),
     ("areas", "/areas"),
