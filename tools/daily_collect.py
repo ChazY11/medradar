@@ -66,12 +66,13 @@ TIMEOUT = 30
 #: policy change. Ties inside a tier are broken by the model importance.
 KIND_ORDER = {
     "merger": 0,
-    "approval": 1,
-    "clearance": 1,
-    "clinical": 2,
-    "regulatory": 3,
-    "trial": 4,
-    "other": 5,
+    "licensing": 1,
+    "approval": 2,
+    "clearance": 2,
+    "clinical": 3,
+    "regulatory": 4,
+    "trial": 5,
+    "other": 6,
 }
 KIND_LABEL = {
     "merger": "并购与交易",
@@ -296,12 +297,92 @@ def source_clinicaltrials(since: str) -> list[dict[str, Any]]:
 DATE_AWARE = {
     "trial": True,       # filter.advanced=AREA[StudyFirstPostDate]RANGE[<date>,MAX]
     "clearance": True,   # decision_date sorted desc, narrowed by a cutoff in this file
+    "hkex": True,        # collect(start=, end=) - a real window, so a backfilled day is really that day
     "filing": False,     # EDGAR "current" listing, no date parameter
     "news": False,       # the outlet publishes one current feed
 }
 
+def source_hkex(since: str, until: str | None = None) -> list[dict[str, Any]]:
+    """港交所披露易: a Chinese-language **primary** source for Chinese device makers.
+
+    Founder acceptance criterion says 全球, and until this function existed all four sources were American - MedTech
+    Dive, EDGAR, openFDA and ClinicalTrials. A Chinese R&D director reading a brief with no Chinese filing in it is
+    reading about somebody else's market.
+
+    Reuses `medradar.intelligence.events.hkex`, which already carries the measured network boundaries rather than
+    working around them: `www.nmpa.gov.cn` answers 412, `www.szse.cn` resets the connection, `www1.hkexnews.hk`
+    answers 200. So this covers **Hong Kong listed** device makers only - 微創、威高、啟明、沛嘉、歸創通橋、心通、康基、
+    愛康、春立、時代天使 - and A-share names (邁瑞、聯影、樂普) have no channel here yet. That boundary is printed on the
+    page, not buried.
+
+    `until` defaults to `since`, so a daily run asks for a one-day window.
+    """
+    from medradar.intelligence.events import hkex
+
+    # `announcements` documents 「`start`/`end` 用 YYYYMMDD」 and passes them straight through as `fromDate`/`toDate`.
+    # Round 375: passing ISO dates with dashes made the exchange ignore the window and answer with whatever it liked -
+    # measured 2026-12-06, a `2026-11-22 .. 2026-12-06` request returned a filing from **2025-11-02**. A window that is
+    # silently not applied is worse than no window: the brief would print a year-old notice as today's.
+    end = until or since
+    start_arg = since.replace("-", "")
+    end_arg = end.replace("-", "")
+    try:
+        events, status = hkex.collect(start=start_arg, end=end_arg)
+    except Exception as error:                      # noqa: BLE001 - a source must not take the brief down
+        raise RuntimeError(f"hkex: {type(error).__name__}: {error}") from error
+
+    out: list[dict[str, Any]] = []
+    for event in events:
+        title = str(getattr(event, "title", "") or "").strip()
+        if not title:
+            continue
+        kind = str(getattr(event, "kind", "") or "")
+        evidence = list(getattr(event, "evidence", None) or [])
+        url = str(getattr(evidence[0], "url", "") or "") if evidence else ""
+        published = str(getattr(evidence[0], "published_at", "") or "") if evidence else ""
+        # Belt and braces: the window is now passed in the format the exchange documents, and anything outside it is
+        # dropped here rather than trusted. A source that ignores its own window must not be able to put a year-old
+        # notice into today's brief - measured 2026-12-06, a request for 2026-11-22..2026-12-06 answered with a
+        # 2025-11-02 filing.
+        if published and not (since <= published[:10] <= end):
+            continue
+        # `normalise` builds the `sources` list itself from a flat `source`/`url` pair - every other source in this
+        # file returns that shape. Round 375: returning a pre-built `sources` list raised
+        # `KeyError: 'source'` at the first event and took the whole run down, because `normalise` reads it eagerly.
+        out.append({
+            "kind": _hkex_kind(kind),
+            "source": "港交所披露易",
+            "url": url,
+            "title": title,
+            "company": str(getattr(event, "company", "") or ""),
+            "published_raw": published[:10],
+            "identifier": f"hkex:{getattr(event, 'entity_key', '') or title}",
+        })
+    # The unresolved stock ids are recorded, not dropped: a target we could not resolve is a hole in coverage and the
+    # page has to be able to say so.
+    unresolved = [code for code, state in status.items() if "解析不出" in state]
+    if unresolved:
+        raise_coverage_note = ", ".join(unresolved)
+        for item in out:
+            item["coverage_note"] = f"未解析的港股代码: {raise_coverage_note}"
+    return out
+
+
+def _hkex_kind(kind: str) -> str:
+    """Map their event kinds onto this brief's vocabulary."""
+    return {
+        "acquisition": "merger",
+        "divestiture": "merger",
+        "investment": "merger",
+        "licensing": "licensing",
+        "regulatory_approval": "approval",
+        "corporate_change": "other",
+    }.get(kind, "other")
+
+
 SOURCES = {
     "news": source_medtech_dive,
+    "hkex": source_hkex,
     "filing": source_sec_8k,
     "clearance": source_openfda_510k,
     "trial": source_clinicaltrials,
@@ -650,10 +731,16 @@ def build(date: str, *, db: Path | None = None, offline: list[dict[str, Any]] | 
         since = date
         for label, function in SOURCES.items():
             try:
-                if label in ("clearance", "trial"):
-                    items = function(since)  # type: ignore[call-arg]
-                elif label == "filing":
+                # Round 375. This used to be a hardcoded tuple - `("clearance", "trial")` got the date, everything
+                # else was called with no arguments - so a newly registered date-aware source was called with zero
+                # arguments and answered `TypeError: source_hkex() missing 1 required positional argument`. Measured
+                # on the box 2026-12-06: the brief reported `hkex ok=False items=0` and kept rendering, which is the
+                # dangerous part - a source that never runs looks exactly like a source with nothing to say.
+                # The table now decides, so `DATE_AWARE` and the call site cannot disagree.
+                if label == "filing":
                     items = function(names)  # type: ignore[call-arg]
+                elif DATE_AWARE.get(label, False):
+                    items = function(since)  # type: ignore[call-arg]
                 else:
                     items = function()  # type: ignore[call-arg]
                 fetched.extend(items)

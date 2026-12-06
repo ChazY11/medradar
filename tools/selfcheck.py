@@ -242,6 +242,11 @@ CHECKS: tuple[tuple[str, list[str], str, bool], ...] = (
      "标记为「测量值」的格子变多了——census 看不见它们，所以每一格都要有人确认它仍是测量", True),
     ("stall audit", [str(ROOT / "tools" / "stall_audit.py")],
      "有管道连续 3 晚报告成功但数量没变——可能是源没有新内容，也可能是源停了", False),
+    # Round 125: the two-hour event sweep was installed and enabled, and **nothing reported whether it was actually sweeping**. A stopped sweep
+    # looks exactly like a quiet two hours, because event arrivals are sparse either way. This reads the sweep ledger and fails when a source has
+    # had no successful run within three cycles (6 h by default) - one missed cycle is lock contention, three is a stopped radar.
+    ("event sweeps", [str(ROOT / "tools" / "ops" / "events_status.py"), "--max-age-hours", "6"],
+     "两小时一次的事件扫描停了——某个源连续三个周期没有成功；事件本就稀疏，停摆与安静在别处长得一样", False),
     # Round 46, from four minutes of 500s that no hand check reproduced: every manual probe said the store was fine, because none of them took the
     # **service's** path (a write-capable open plus the schema check). This check takes exactly that path, as the user that runs it.
     ("db open", [str(ROOT / "tools" / "db_open_check.py")],
@@ -287,6 +292,9 @@ GUARDS: dict[str, str] = {
     # Round 18: the database every page reads had no backup; nothing on the site said so.
     "reference backup": "「这台部署能恢复」——参考库没有备份时，一次误删就要 50 分钟重建，而页面照样 200",
     "deploy drift": "部署本身：仓库里的文件与正在跑的服务是否同一份",
+    # Round 125: "events stopped arriving" is the same sentence a quiet two hours makes, so this guard names the claim that would be false
+    # if the sweep silently stopped.
+    "event sweeps": "「雷达每两小时扫一次四个来源」——停摆时页面仍说它在盯，而这句话是假的",
     "export audit": "/download 的每一份导出都只含身份列、不含正文——导出不会成为泄密口",
     "export parity": "「本文件 N 条」与「页面说 N 条」是同一个 N",
     # Round 105: 第 104 轮让页面自己声明「这格是测量值」，census 从此不读它们——那句话的代价就是这块盲区。

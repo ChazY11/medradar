@@ -28,6 +28,7 @@ from typing import Any, Mapping, Sequence
 
 KIND_LABEL = {
     "merger": "并购与交易",
+    "licensing": "技术授权",
     "approval": "审批与批准",
     "clinical": "临床与科研",
     "regulatory": "监管变化",
@@ -40,8 +41,8 @@ KIND_LABEL = {
 #: 变化. Round 374: an FDA 510(k) clearance **is** 新型医疗器械审批, so it shares the approval tier. It used to sit at
 #: 4, below `regulatory` at 3, which inverted the list: a new device reaching the US market ranked under a coverage
 #: policy change. Ties inside a tier are broken by the model importance.
-KIND_ORDER = {"merger": 0, "approval": 1, "clearance": 1, "clinical": 2,
-              "regulatory": 3, "trial": 4, "other": 5}
+KIND_ORDER = {"merger": 0, "licensing": 1, "approval": 2, "clearance": 2,
+              "clinical": 3, "regulatory": 4, "trial": 5, "other": 6}
 
 KIND_TONE = {
     "merger": "hot", "approval": "hot", "clinical": "warm",
