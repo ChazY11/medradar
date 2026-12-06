@@ -53,7 +53,9 @@ def test_the_runner_and_collector_ship_in_deploy_intel():
     runner = (ROOT / "deploy" / "intel" / "daily_brief.sh").read_text(encoding="utf-8")
     assert "DEEPSEEK_API_KEY" in runner
     assert "--llm" in runner, "the runner must ask for the model, or the brief is rules-only"
-    assert (ROOT / "deploy" / "intel" / "daily_collect.py").exists()
+    # Round 366: the collector is NOT shipped under deploy/intel - it lives in tools/ and the runner reads it from
+    # the release, so there is one copy and nothing to drift.
+    assert (ROOT / "tools" / "daily_collect.py").exists()
 
 
 def test_the_runner_reads_the_key_from_the_root_only_file():
@@ -95,3 +97,16 @@ def test_the_repository_holds_no_key():
         except Exception:  # noqa: BLE001
             continue
     assert offenders == [], offenders
+
+def test_the_runner_reads_the_release_copy_not_a_duplicate():
+    """Round 366. deploy/intel/daily_collect.py was a copy, and it diverged.
+
+    Measured 2026-12-06: a fix to 	ools/daily_collect.py passed every test and did not reach the box, because the
+    deploy installs deploy/intel/ and the runner executed that stale copy. Two files holding the same code is the
+    defect; one source of truth is the fix.
+    """
+    runner = (ROOT / "deploy" / "intel" / "daily_brief.sh").read_text(encoding="utf-8")
+    assert "/srv/medradar/radar/app/tools/daily_collect.py" in runner
+    assert (ROOT / "tools" / "daily_collect.py").exists()
+    assert not (ROOT / "deploy" / "intel" / "daily_collect.py").exists(), (
+        "a second copy under deploy/ will drift from tools/")
