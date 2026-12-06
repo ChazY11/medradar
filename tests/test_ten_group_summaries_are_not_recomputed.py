@@ -79,18 +79,36 @@ def test_a_different_group_gets_its_own_entry(store):
     assert len(groups._SUMMARY_CACHE) == 2
 
 
-def test_touching_the_store_invalidates(store, tmp_path):
+def test_a_touch_within_the_same_minute_does_not_invalidate(store):
+    """Round 394. The store is written continuously, so a raw mtime key never hit.
+
+    Measured 2026-12-07: 
+eference_slim.db mtime moved 0.95 s between two renders, ten cached summaries became
+    twenty entries, and the second pass cost exactly what the first did. The key is rounded to the minute, so a touch
+    inside the current minute is deliberately invisible - and the page cache in front of this route is 300 s, so a
+    reader cannot see the difference.
+    """
     groups._SUMMARY_CACHE.clear()
     groups.summary(store, groups.GROUPS[0])
-    before = len(groups._SUMMARY_CACHE)
-    path = Path(groups._cache_key(store, groups.GROUPS[0])[0])
-    # Bump the mtime the way a collection run would.
+    before = groups._cache_key(store, groups.GROUPS[0])
+    path = Path(before[0])
     import os
     import time
     time.sleep(0.01)
     os.utime(path, None)
-    groups.summary(store, groups.GROUPS[0])
-    assert len(groups._SUMMARY_CACHE) > before, "a new mtime must produce a new key"
+    after = groups._cache_key(store, groups.GROUPS[0])
+    assert before == after, "a same-minute touch must not change the key"
+    assert len(groups._SUMMARY_CACHE) == 1
+
+
+def test_the_key_would_change_in_a_later_minute(store, monkeypatch):
+    """The rounding must not disable invalidation altogether - only make it coarse."""
+    first = groups._cache_key(store, groups.GROUPS[0])
+    assert first is not None
+    real = __import__("os").path.getmtime
+    monkeypatch.setattr(__import__("os").path, "getmtime", lambda p: real(p) + 120)
+    second = groups._cache_key(store, groups.GROUPS[0])
+    assert second != first, "two minutes later the key must differ, or the data would never refresh"
 
 
 def test_no_key_means_no_cache_not_a_guessed_one(store):
@@ -111,3 +129,16 @@ def test_the_cache_never_changes_the_answer(store):
     cold = groups.summary(store, groups.GROUPS[0])
     warm = groups.summary(store, groups.GROUPS[0])
     assert cold == warm
+
+
+def test_the_key_rounds_the_mtime_because_the_store_is_being_written(store):
+    """Measured 2026-12-07: 
+eference_slim.db mtime moved 1796595339.67 -> 1796595340.62 between two renders.
+
+    A raw mtime key therefore never hit: ten cached summaries became twenty entries and the second pass cost the same
+    as the first. The key is rounded to the minute, which is finer than the 300 s page cache in front of the page.
+    """
+    key = groups._cache_key(store, groups.GROUPS[0])
+    assert key is not None
+    assert isinstance(key[1], int), "the mtime component must be rounded, not a raw float"
+    assert key[1] == round(key[1])

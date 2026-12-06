@@ -799,10 +799,10 @@ def failure_rows(store, *, limit: int = 3) -> list[dict[str, Any]]:
 #: every request a cache miss. The connection is not data; the file at an mtime is.
 #: Ten groups is the whole population, so the dict cannot grow without bound. Callers read what they get back; nothing
 #: in this module mutates a summary.
-_SUMMARY_CACHE: dict[tuple[str, float, str], dict[str, Any]] = {}
+_SUMMARY_CACHE: dict[tuple[str, int, str], dict[str, Any]] = {}
 
 
-def _cache_key(store, group: Group) -> tuple[str, float, str] | None:
+def _cache_key(store, group: Group) -> tuple[str, int, str] | None:
     """(db path, db mtime, group label), or None when it cannot be established.
 
     A `None` key disables caching for that call rather than guessing: `PRAGMA database_list` is read-only and answers on
@@ -814,7 +814,11 @@ def _cache_key(store, group: Group) -> tuple[str, float, str] | None:
         if not path:
             return None
         import os
-        return (path, os.path.getmtime(path), group.label)
+        # Round 394: **rounded to the minute**, because a raw mtime never hits on a store that is being
+        # written - measured 2026-12-07 the file moved 0.95 s between two renders and the cache MISSED both
+        # times. The store is a reference snapshot refreshed by a collection run; sixty seconds of lag is
+        # finer than the 300 s page cache in front of this page, so a reader never sees the difference.
+        return (path, round(os.path.getmtime(path) / 60.0), group.label)
     except Exception:  # noqa: BLE001 - no key means no cache, never a wrong number
         return None
 

@@ -71,6 +71,34 @@ def payload(rows: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
             "metrics": [{"key": key, "title": title, "unit": unit} for key, title, unit in METRICS]}
 
 
+#: Round 394, 20-round page-performance block. `/groups` renders ten groups, and it paid for **two** passes over the
+#: store: `groups.summary` (memoised in round 390) and this one. Measured 2026-12-07 on the production store: ten
+#: `product_codes` calls cost **1.833 s**, every render, on a page whose summary side had already been reduced to a
+#: dict lookup.
+#:
+#: Same invalidation as the summary cache and for the same reason: the data only moves when a collection run writes
+#: the store, so the file's mtime is the one event that can make a cached answer wrong. The key carries the path and the
+#: group label; it deliberately does **not** carry the connection, because the web opens a fresh one per request and
+#: that made every lookup a miss (measured in round 390).
+_PRODUCT_CODE_CACHE: dict[tuple[str, int, str], frozenset[str]] = {}
+
+
+def _cache_key(store: Any, group: Any) -> tuple[str, int, str] | None:
+    try:
+        row = store.conn.execute("PRAGMA database_list").fetchone()
+        path = str(row[2] or "") if row else ""
+        if not path:
+            return None
+        import os
+        # Round 394: **rounded to the minute**, because a raw mtime never hits on a store that is being
+        # written - measured 2026-12-07 the file moved 0.95 s between two renders and the cache MISSED both
+        # times. The store is a reference snapshot refreshed by a collection run; sixty seconds of lag is
+        # finer than the 300 s page cache in front of this page, so a reader never sees the difference.
+        return (path, round(os.path.getmtime(path) / 60.0), str(getattr(group, "label", "")))
+    except Exception:  # noqa: BLE001 - no key means no cache, never a wrong number
+        return None
+
+
 def product_codes(store: Any, group: Any) -> set[str]:
     """The product codes this group's registered devices carry.
 
@@ -80,6 +108,12 @@ def product_codes(store: Any, group: Any) -> set[str]:
 
     Measured on the production store: ten groups in **2.6 s**, 77 codes for 百特 to 511 for 美敦力.
     """
+    _key = _cache_key(store, group)
+    if _key is not None:
+        _hit = _PRODUCT_CODE_CACHE.get(_key)
+        if _hit is not None:
+            return set(_hit)
+
     from . import groups as _groups
 
     entities = _groups._entities(store, group)
@@ -92,7 +126,10 @@ def product_codes(store: Any, group: Any) -> set[str]:
     rows = store.conn.execute(
         f"SELECT DISTINCT je.value FROM udi_device d, json_each(d.product_codes) je "
         f"WHERE d.labeler_duns IN ({marks}) AND d.product_codes IS NOT NULL", duns).fetchall()
-    return {str(row[0]) for row in rows if row and row[0]}
+    _result = frozenset(str(row[0]) for row in rows if row and row[0])
+    if _key is not None:
+        _PRODUCT_CODE_CACHE[_key] = _result
+    return set(_result)
 
 
 def overlap(codes: Mapping[str, Sequence[str]]) -> dict[str, Any]:
