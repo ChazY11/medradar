@@ -17,7 +17,8 @@ Group=medradar
 Environment=HOME=/srv/medradar
 WorkingDirectory=/srv/medradar
 ExecStartPre=-/bin/sh -c 'for i in $(seq 1 30); do curl -sf -o /dev/null http://127.0.0.1:8791/healthz && exit 0; sleep 1; done'
-ExecStart=/srv/medradar/radar-venv/bin/python /srv/medradar/radar/releases/intel-v4-202611231850/tools/warm_pages.py
+ExecStart=/srv/medradar/radar-venv/bin/python /srv/medradar/radar/releases/intel-v4-202611231850/tools/warm_pages.py --jobs 4
+# Round 132：4 路并行。串行 18 页在冷态下要 3–6 分钟，而每次 web 重启都会杀掉重来——于是永远热不了。
 TimeoutStartSec=300
 Nice=10
 IOSchedulingClass=idle
