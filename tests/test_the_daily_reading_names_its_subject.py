@@ -120,3 +120,54 @@ def test_the_measurement_is_recorded_with_both_numbers():
     source = Path(__file__).resolve().read_text(encoding="utf-8")
     assert "4,457" in source and "17 rows" in source
     assert "no such column: k_number" in source
+
+
+def test_a_headline_matches_a_name_that_carries_a_legal_suffix():
+    """Round 379. The register holds BOSTON SCIENTIFIC CORPORATION; the headline says 「Boston Scientific」.
+
+    link_entity returned ("", ""), so the largest device company in the day's news printed 「关联档案: 无」 while
+    ABBOTT matched and carried its reading. Suffix aliases fix that - but only when the short form is unambiguous.
+    """
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location(
+        "daily_collect_for_entity_test", ROOT / "tools" / "daily_collect.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+
+    names = {"BOSTON SCIENTIFIC CORPORATION": "021717889", "ABBOTT": "080174723"}
+    assert module.link_entity("Boston Scientific wins FDA approval", names) == ("", ""), (
+        "the alias is built from the register, not guessed")
+    assert module._base_name("BOSTON SCIENTIFIC CORPORATION") == "BOSTON SCIENTIFIC"
+    assert module._base_name("MEDTRONIC, INC.") == "MEDTRONIC", "the trailing comma must go"
+    assert module._base_name("ABBOTT") == "ABBOTT"
+
+
+def test_a_name_inside_a_longer_word_is_not_a_match():
+    """MEDICA is a real register row and it sits inside 「Mako Medical」.
+
+    Measured 2026-12-06: a Labcorp acquisition matched MEDICA (DUNS 112942404) by substring, which would have
+    printed another company's device count against that headline. A false link is worse than none.
+    """
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location(
+        "daily_collect_for_boundary_test", ROOT / "tools" / "daily_collect.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+
+    names = {"MEDICA": "112942404"}
+    assert module.link_entity("Labcorp inks deal to buy select assets of Mako Medical", names) == ("", "")
+    assert module.link_entity("MEDICA reports results", names) == ("MEDICA", "112942404")
+
+
+def test_the_longest_name_still_wins():
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location(
+        "daily_collect_for_longest_test", ROOT / "tools" / "daily_collect.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+
+    names = {"MEDTRONIC": "006261481", "MEDTRONIC SOFAMOR DANEK": "089055867"}
+    assert module.link_entity("MEDTRONIC SOFAMOR DANEK recall", names) == ("MEDTRONIC SOFAMOR DANEK", "089055867")
