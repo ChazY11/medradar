@@ -160,9 +160,23 @@ SECURITY_HEADERS = (
 _ASSET_PATH = re.compile(r"^/assets/.+-[A-Za-z0-9_-]{6,}\.(?:js|css|woff2?|png|jpe?g|svg|webp)$")
 _STATIC_EXT = re.compile(r"^/[^/]+\.(?:svg|png|ico|webmanifest|txt|map)$")
 
+#: Round 392, 20-round page-performance block. `pages.py` moved its 16 KB stylesheet out of every page body to
+#: `/static/app.css?v=<digest>`, so a browser can fetch it once instead of on every navigation. Measured 2026-12-07:
+#: the route returned 200 with the right bytes and `cache-control: no-store` - this function's default - so the
+#: browser re-downloaded it on every page and the extraction bought nothing. The `?v=` token is a content digest, so
+#: a changed stylesheet changes the URL; that is what makes a year-long `immutable` safe.
+#:
+#: `private` rather than `public`, matching the two rules above: the alpha gate sits in front of every path, so a
+#: shared cache must not store the response for someone who has not authenticated.
+_STATIC_HASHED = re.compile(r"^/static/[^/]+\.[a-z]+$")
+
 
 def cache_policy(path: str) -> bytes:
+    # A query string is part of the request path and not part of the file name, so match on the stem.
+    path = path.split("?", 1)[0]
     if _ASSET_PATH.match(path):
+        return b"private, max-age=31536000, immutable"
+    if _STATIC_HASHED.match(path):
         return b"private, max-age=31536000, immutable"
     if _STATIC_EXT.match(path):
         return b"private, max-age=86400"
