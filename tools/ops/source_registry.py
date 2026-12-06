@@ -30,7 +30,8 @@ RADAR_DB = "/srv/medradar/data/radar/radar.db"
 #: 六大情报网络（指令 §3）与它们已声明接入的来源。缺口就是这里空着的行。
 NETWORKS = {
     "A 商业与战略": ["sec_edgar"],
-    "B 媒体与长尾": ["draeger_official", "philips_official"],
+    "B 媒体与长尾": ["draeger_official", "philips_official",
+                     "news_medtechdive", "news_mdo", "news_prnews_health"],
     "C 监管": ["openfda_device", "openfda_recall", "openfda_pma", "openfda_maude"],
     "D 科研与临床": ["crossref", "openalex", "europepmc", "pubmed", "nih_reporter", "preprints"],
     "E 知识产权": [],          # patents 走 bulk_patent 表（历史回填），没有增量源
@@ -39,6 +40,21 @@ NETWORKS = {
 
 #: 事件扫描器实际覆盖的来源（round 111-112 建的）。它不在台账里，因为还写 JSONL 而不是 radar.db。
 EVENT_SOURCES = {
+    "news_medtechdive": {
+        "adapter": "medradar/intelligence/events/news_rss.py + tools/ops/scan_news_leads.py",
+        "covers": "MedTech Dive 行业新闻 RSS（线索层，置信度 ≤0.5）",
+        "evidence": "round 116 实测：波士顿科学 IVL 导管获批、雅培 LAA 封堵器获批",
+    },
+    "news_mdo": {
+        "adapter": "medradar/intelligence/events/news_rss.py + tools/ops/scan_news_leads.py",
+        "covers": "Medical Design & Outsourcing RSS（线索层）",
+        "evidence": "round 116 实测：Velosity 完成收购 Lucid、nPhase 发布平台",
+    },
+    "news_prnews_health": {
+        "adapter": "medradar/intelligence/events/news_rss.py + tools/ops/scan_news_leads.py",
+        "covers": "PR Newswire 健康类 RSS（企业新闻稿，线索层）",
+        "evidence": "round 116：可达（20 item），本轮未抽出交易标题",
+    },
     "sec_edgar": {
         "adapter": "medradar/intelligence/events/edgar.py + tools/ops/scan_commercial_events.py",
         "covers": "10 家美国上市械企的 8-K/10-Q/10-K/6-K/20-F",
