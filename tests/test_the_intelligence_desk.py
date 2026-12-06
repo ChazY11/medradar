@@ -133,10 +133,19 @@ def test_the_sec_access_note_is_recorded():
 
 
 def test_judgements_are_labelled_as_judgements():
+    """Two strengths, and the weaker one says so.
+
+    分析判断 is a reading of the register. 推断 is weaker: it rests on a brand name, which is the
+    manufacturer's own wording rather than a regulatory field. Collapsing them into one label would let
+    「Single-use」 in a product name carry the same weight as a product-code count.
+    """
     event = _payload()["events"][0]
     assert event["analysis"]
-    for claim in event["analysis"]:
-        assert "分析判断" in claim["confidence"], claim
+    labels = [claim["confidence"] for claim in event["analysis"]]
+    for label in labels:
+        assert label.startswith(("分析判断", "推断")), label
+    assert any(label.startswith("分析判断") for label in labels)
+    assert any(label.startswith("推断") for label in labels), "the weakest inference must be marked as one"
 
 
 def test_unknowns_are_listed_rather_than_omitted():

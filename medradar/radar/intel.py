@@ -283,11 +283,45 @@ def event_page(event: Mapping[str, Any], *, store: Any = None, layout: Any = Non
                   f'{esc(event.get("novelty_note"))}</p>')
 
     readings: list[str] = []
+    raw: list[dict[str, Any]] = []
     if store is not None:
         for entity in event.get("entities") or []:
-            readings.append(_entity_block(entity, entity_readings(store, entity)))
+            reading = entity_readings(store, entity)
+            readings.append(_entity_block(entity, reading))
+            if reading.get("devices"):
+                raw.append({"label": str(entity.get("label")), "devices": reading["devices"],
+                            "codes": reading["codes"]})
     else:
         readings.append('<p class="small muted">没有连上注册表，实体读数这一节没有数字可给。</p>')
+
+    # The client-side half (founder directive: 不要全靠我们服务器渲染). The server keeps the SQL and the readable
+    # rows; the browser takes the re-sorting, the filtering and the overlap, none of which needed a request before
+    # because none of them existed. With JavaScript off this section degrades to its own <noscript> note and every
+    # per-entity table above stays complete.
+    from . import intel_client as _client
+
+    client_section = ""
+    client_script = ""
+    if raw:
+        client_section = (
+            '<section class="card"><h2>全部产品码（浏览器内排序与筛选）</h2>'
+            '<p class="small muted">上面三张表是服务端直出的，不改。这一张把三家的码并在一起，'
+            '排序、按专科筛、按关键词筛都在你的浏览器里做，不会再向服务器要一次。'
+            '数据已经嵌在这页里（gzip 后约 5.4 KB）。</p>'
+            + _client.controls_markup()
+            + '<table class="grid"><thead><tr><th>产品码</th><th>器械数</th>'
+              '<th>器械类别</th><th>专科</th><th>公司</th></tr></thead>'
+              '<tbody id="intel-codes-body"><tr><td colspan="5" class="muted small">'
+              '（需要 JavaScript 才会填这张表；上面三张服务端表不受影响。）</td></tr></tbody></table>'
+            '</section>'
+            + _client.overlap_markup()
+        )
+        client_script = (
+            '<script type="application/json" id="intel-codes">'
+            + _client.codes_payload(raw).replace("</", "<\\/")
+            + '</script>'
+            + '<script>' + _client.SCRIPT + '</script>'
+        )
 
     body = (
         crumbs([("首页", "/"), ("情报台", "/intel"), (str(event.get("headline"))[:20], "")])
@@ -308,6 +342,7 @@ def event_page(event: Mapping[str, Any], *, store: Any = None, layout: Any = Non
         + '<p class="small muted">下面的器械数、产品码都来自本地注册表，不是公司声明；'
         '点产品码可以看该码下的器械与厂商。</p>'
         + "".join(readings) + '</section>'
+        + client_section
         + _analysis_block(event.get("analysis") or [])
         + _list_block("还不知道的", event.get("unknowns") or [],
                       note="这些是本页无法证实的地方。不填、不猜，列出来供后续监测。")
@@ -317,6 +352,7 @@ def event_page(event: Mapping[str, Any], *, store: Any = None, layout: Any = Non
            if event.get("china_angle") else "")
         + f'<section class="card"><h2>一手证据</h2>{_evidence_block(event.get("primary_evidence") or [])}</section>'
         + '<p class="small muted"><a href="/intel">← 情报台</a></p>'
+        + client_script
     )
     return layout(title=f'{event.get("headline")} · 情报台 · MedRadar', body=body, active="intel")
 
