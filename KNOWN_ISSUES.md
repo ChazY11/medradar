@@ -15,7 +15,11 @@
 1. `source_state.observations_total` **全是 0**，而 `observation` 表里有 25,974 条 `openfda_maude`。用这一列判断覆盖，会把"采过 2.6 万条"的源说成"没采到"——注册表现在改成现查 `observation`。
 2. `cli run` 在**没有 `--data-dir` 也没有 `MEDRADAR_RADAR_DIR`** 时，目录解析退回"源码树的 data/radar"，于是从 release 目录执行一次命令就**静默新建了第二个台账**（`release/data/radar/radar.db`，30 MB），而真台账在 `/srv/medradar/data/radar`。命令打印"记了 200 条"，真库里一条没有。已加硬防护：没有现成台账时必须显式 `--data-dir`；误建的库已移到 `/tmp/stray-ledger-20261206/` 留证。
 
-**状态**：注册表与防护已修；三个源的失败原因未修（openalex 需逐 scope 核对查询构造，maude 需核对 window 查询串，draeger 已定性为 BLOCKED 并需找合法替代源）。
+**状态**：
+- **openalex 已修（round 114）**。根因是**游标过期**，不是凭据：11-24 保存的 cursor 请求得到 **401**，同一查询用 `cursor=*` 得到 **200**。
+  我们的分类器把 401 读成"需要凭据"，于是来源被永久判失败。修法是在**恢复**请求被拒时丢掉游标重开一片（只重试一次）。
+  实测：连续失败 **2,320 → 0**，最近成功 **从未 → 03:47:18**，结果 **FAILED → OK**，观测 **1,590 → 1,639**。
+- openfda_maude 的 `400 Bad Request`、draeger 的 `403` 仍未修。
 
 **恢复判据**：注册表里该源从 `DEGRADED/BLOCKED` 变为 `OPERATIONAL`，且最后一列"事件"为真。
 

@@ -134,7 +134,21 @@ class OpenAlexAdapter:
             params["mailto"] = self.contact
         if self.api_key:
             params["api_key"] = self.api_key
-        data = ctx.fetcher.get_json(SEARCH, params=params, allow_not_found=True) or {}
+        # Round 114：OpenAlex 的 cursor 会过期。实测：11-24 保存的游标 → **401 Unauthorized**；同一查询用 `cursor=*` → **200**。
+        # 我们的分类器把 401 读成"需要凭据"，于是来源被永久标记失败（连续 2,312 次），而真正该做的是丢掉过期游标、重开这一片。
+        # 游标本来就是易失状态，不是身份——所以这里只重试一次，且只针对"正在恢复"的请求。
+        try:
+            data = ctx.fetcher.get_json(SEARCH, params=params, allow_not_found=True) or {}
+        except Exception as error:  # noqa: BLE001 - 任何拒绝都先当成"游标可能过期"
+            resuming = bool(cursor) and cursor != "*"
+            if not resuming:
+                raise
+            from ..http import FetchError
+
+            if not isinstance(error, FetchError):
+                raise
+            params["cursor"] = "*"
+            data = ctx.fetcher.get_json(SEARCH, params=params, allow_not_found=True) or {}
         results = data.get("results") or []
         meta = data.get("meta") or {}
         records = [record for row in results if (record := _record(row))]
