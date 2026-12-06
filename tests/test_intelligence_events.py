@@ -571,3 +571,52 @@ def test_a_research_grant_becomes_one_event_per_project_and_only_when_it_names_a
     broken = dict(item)
     broken["payload"] = {**item["payload"], "organization": ""}
     assert event_from_grant(broken) is None
+
+
+def test_the_liveness_probe_does_not_compete_with_page_handlers_for_a_worker_thread():
+    """硬化工期第 1 轮：`/healthz` 必须是 async，否则它就是"服务死了"的假警报来源。
+
+    实测（生产）：连续 20 次 `/healthz` 最长 **10.0 秒**——因为它是普通 `def`，跑在 anyio 的工作线程池里，
+    而所有 worker token 都被重页查询占着。watchdog 连数三次就判死，3 小时重启 22 次、24 小时 542 次启停。
+    liveness 端点必须在**每个 worker 都忙**的时候仍能答，所以它只能待在事件循环上，且不碰任何可阻塞的东西。
+    """
+    import inspect
+
+    from medradar.product.api import create_app
+
+    app = create_app.__wrapped__ if hasattr(create_app, "__wrapped__") else create_app
+    # 从路由表里取 /healthz 的实际端点函数，而不是读源码文本——文本会骗人，路由表不会。
+    found = None
+    for route in _routes_of(create_app):
+        if getattr(route, "path", None) == "/healthz":
+            found = route.endpoint
+            break
+    assert found is not None, "路由表里没有 /healthz"
+    assert inspect.iscoroutinefunction(found), (
+        "/healthz 必须是 async def：普通 def 会占 anyio 工作线程，从而在重页并发时卡到 10 秒，"
+        "被 watchdog 判死并重启（实测 24 小时 542 次启停）")
+
+
+def _routes_of(create_app):
+    """尽量把应用的 APIRoute 取出来；拿不到就跳过（不假装测过）。"""
+    import itertools
+
+    from fastapi.routing import APIRoute
+
+    candidates = [create_app, getattr(create_app, "__wrapped__", None)]
+    try:
+        from medradar.product.api import build_app  # type: ignore[attr-defined]
+        candidates.append(build_app)
+    except Exception:
+        pass
+    for factory in candidates:
+        if factory is None:
+            continue
+        try:
+            app = factory()
+        except Exception:
+            continue
+        routes = getattr(getattr(app, "router", None), "routes", None) or []
+        if any(isinstance(r, APIRoute) for r in routes):
+            return routes
+    return []
