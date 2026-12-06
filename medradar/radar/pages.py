@@ -119,6 +119,7 @@ def layout(*, title: str, body: str, active: str = "", meta: str = "") -> str:
         '<span>医疗器械情报</span></div><nav>'
         + link("/daily", "每日情报", "daily")
         + link("/intel", "深度报道", "intel")
+        + link("/voices", "行业之声", "voices")
         + link("/", "设备查询", "device")
         + link("/paper", "论文反查", "paper")
         + link("/map", "科技地图", "map")
@@ -11168,6 +11169,27 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
     # vocabulary (ARCHIVE/CANDIDATE/INTELLIGENCE, FIRST_DISCOVERED_HISTORICAL) and fed `/radar`; what was missing was
     # a reader-facing page that answers 「发生了什么、影响谁、依据在哪、哪些还不知道」 without a query.
     # Round 359, founder directive: 先把第一份报纸印出来. /daily is the newest brief, /daily/<date> any day we kept.
+    @router.get("/voices", response_class=HTMLResponse)
+    def voices_index_view() -> Any:
+        """MedRadar Voices: what the industry's builders are thinking (founder directive 004)."""
+        from . import voices as _voices
+
+        def render() -> str:
+            return _voices.index()
+
+        return HTMLResponse(cached("voices:index", PAGE_TTL, render))
+
+    @router.get("/voices/{date}", response_class=HTMLResponse)
+    def voices_day_view(date: str) -> Any:
+        """One collection of MedRadar Voices."""
+        from . import voices as _voices
+
+        def render() -> str:
+            payload = _voices.load(date)
+            return _voices.page(date, payload, dates=_voices.available_dates())
+
+        return HTMLResponse(cached(f"voices:{date}", PAGE_TTL, render))
+
     @router.get("/daily", response_class=HTMLResponse)
     def daily_index_view() -> Any:
         """The newest day of the brief, plus every date on disk."""

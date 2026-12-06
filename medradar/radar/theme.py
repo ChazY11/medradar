@@ -240,7 +240,7 @@ footer .wrap{max-width:1040px}
 .daily-day-on{background:var(--accent-soft,#e6f4f1);color:var(--accent-ink,#0a5c54);border-color:var(--accent,#0d7d72)}
 .daily-day-off{background:transparent;color:var(--muted,#94a3b8);border-color:var(--line,#e2e8f0);
   text-decoration:line-through}
-.daily-day-backfill{border-color:#b08968;background:#3a2f26;color:#e8d5b7}
+.voice-card h3{margin:0 0 .2rem}.voice-item{margin:.9rem 0 0;padding-top:.7rem;border-top:1px solid #2a3440}.voice-item h4{margin:.2rem 0 .3rem;font-size:.98rem}.voice-points{list-style:none;padding:0;margin:.3rem 0}.voice-point{margin:.3rem 0;line-height:1.55}.voice-tag{display:inline-block;padding:0 .38rem;border-radius:.25rem;font-size:.72rem;font-weight:600;margin-right:.35rem;vertical-align:.08em}.voice-tag-fact{background:#1e3a2b;color:#8fd6a8}.voice-tag-opinion{background:#2a2f45;color:#a9b6f0}.voice-tag-prediction{background:#3a2f1e;color:#e0bd7a}.voice-tag-lead{background:#33222f;color:#e0a0c0}.voice-tag-analysis{background:#232b33;color:#9fb6c7;border:1px dashed #3d4b57}.voice-legend{list-style:none;padding:0;margin:.4rem 0 1rem}.voice-legend li{margin:.15rem 0}.daily-day-backfill{border-color:#b08968;background:#3a2f26;color:#e8d5b7}
 .intel-front-item{border-left:3px solid var(--accent,#0d7d72);padding:6px 0 6px 12px;margin:0 0 12px}
 .intel-status{display:inline-block;font-size:.74rem;padding:1px 7px;border-radius:999px;margin-left:6px;
   border:1px solid currentColor;white-space:nowrap}
