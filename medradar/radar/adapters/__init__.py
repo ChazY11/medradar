@@ -17,6 +17,7 @@ from .nih_reporter import NihReporterAdapter
 from .openalex import OpenAlexAdapter
 from .openfda import OpenFDAAdapter
 from .openfda_recall import OpenFDARecallAdapter
+from .pma import PmaAdapter
 from .philips import PhilipsAdapter
 from .preprints import PreprintAdapter
 from .pubmed import PubMedAdapter
@@ -26,6 +27,7 @@ FACTORIES: dict[str, Callable[[Any], Any]] = {
     "openfda_device": lambda taxonomy: OpenFDAAdapter(taxonomy),
     "openfda_recall": lambda taxonomy: OpenFDARecallAdapter(taxonomy),
     "openfda_maude": lambda taxonomy: MaudeAdapter(taxonomy),
+    "openfda_pma": lambda taxonomy: PmaAdapter(taxonomy),
     "pubmed": lambda taxonomy: PubMedAdapter(taxonomy),
     "europepmc": lambda taxonomy: EuropePmcAdapter(taxonomy),
     "crossref": lambda taxonomy: CrossrefAdapter(taxonomy),

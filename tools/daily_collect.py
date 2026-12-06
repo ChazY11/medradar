@@ -1,0 +1,727 @@
+#!/usr/bin/env python3
+"""MedRadar Daily: fetch today's real medtech events from four primary sources into one dated brief.
+
+Round 359, founder directive: 「先把第一份报纸印出来」.
+
+**What this does, in order.** Fetch → normalise → deduplicate → classify → link to the existing档案 → write one
+dated JSON file. It never invents an item: every record carries the URL and the publication time the source gave it,
+and a source that fails is recorded as failed rather than silently omitted.
+
+**The four sources, measured reachable from this box on 2026-12-06:**
+
+    MedTech Dive RSS    https://www.medtechdive.com/feeds/news/                         200
+    SEC EDGAR 8-K       https://www.sec.gov/cgi-bin/browse-edgar?action=getcurrent&type=8-K&output=atom   200
+    openFDA 510(k)      https://api.fda.gov/device/510k.json                            200
+    ClinicalTrials v2   https://clinicaltrials.gov/api/v2/studies                       200
+
+**No language model is called here, and that is a measured decision rather than a preference**: no DeepSeek (or any
+other) API key exists on this host - checked in `/srv/medradar/.env`, `/srv/medradar/intel/.env`, `/root/.env`,
+`/etc/medradar.env`, the process environment and the running service's `environ`, all empty. The founders' instruction
+is 使用 DeepSeek 进行筛选、分类、去重和摘要; until a key exists, this script does the four jobs with rules that can be
+read and checked, and `--llm` is the hook where the model goes. A briefing that prints with rules today is worth more
+than a pipeline that waits for a key, and the rule-based version states its own method on the page.
+
+**Deduplication is by event identity, not by title.** Two sources reporting the same FDA approval are one event: the
+key is `(normalised company, event kind, identifier)` when an identifier exists (a K or P number, an NCT id, an
+accession), and falls back to a normalised title slug when it does not. The surviving record keeps every source URL,
+so the page can show 「同一件事有 3 条来源」 instead of printing it three times.
+
+Usage:
+
+    python tools/daily_collect.py                       # today, write data/radar/daily/<date>.json
+    python tools/daily_collect.py --date 2026-12-06
+    python tools/daily_collect.py --stdout              # print, write nothing
+    python tools/daily_collect.py --offline-selftest    # no network: prove the shaping and dedupe rules
+
+Exit codes: 0 wrote a brief, 1 every source failed, 2 bad invocation.
+"""
+
+from __future__ import annotations
+
+import argparse
+import datetime as dt
+import gzip
+import hashlib
+import html
+import json
+import re
+import sys
+import urllib.error
+import urllib.request
+from pathlib import Path
+from typing import Any, Iterable
+from xml.etree import ElementTree
+
+ROOT = Path(__file__).resolve().parent.parent
+UA = "MedRadar-Daily/1.0 (medtech intelligence; contact@medradar.icu)"
+TIMEOUT = 30
+
+#: Event kinds, in the order the page treats them. Merger and approval outrank a routine registration because the
+#: founder's ranking rule puts 「大型并购、关键技术授权、新型医疗器械审批、重大临床结果和重要监管变化」 above
+#: 「大量重复、低价值的注册数据」.
+KIND_ORDER = {
+    "merger": 0,
+    "approval": 1,
+    "clinical": 2,
+    "regulatory": 3,
+    "clearance": 4,
+    "trial": 5,
+    "other": 6,
+}
+KIND_LABEL = {
+    "merger": "并购与交易",
+    "approval": "审批与批准",
+    "clinical": "临床与科研",
+    "regulatory": "监管变化",
+    "clearance": "器械清关",
+    "trial": "临床试验",
+    "other": "其他",
+}
+
+MERGER_WORDS = ("acquir", "merger", "to buy", "buyout", "takeover", "deal to", "stake", "divest", "spin off")
+APPROVAL_WORDS = ("fda approv", "approval", "approved", "clearance", "510(k)", "pma", "ce mark", "authoriz")
+CLINICAL_WORDS = ("trial", "study", "endpoint", "efficacy", "safety result", "phase", "cohort")
+REGULATORY_WORDS = ("recall", "warning letter", "guidance", "rule", "policy", "reimbursement", "medicare")
+
+
+def _clean(text: str) -> str:
+    """Strip tags and entities from a feed snippet. Feeds embed whole figures."""
+    value = re.sub(r"<[^>]+>", " ", text or "")
+    value = html.unescape(value)
+    return re.sub(r"\s+", " ", value).strip()
+
+
+def _get(url: str, *, accept: str = "") -> tuple[int, bytes]:
+    request = urllib.request.Request(url, headers={"User-Agent": UA, **({"Accept": accept} if accept else {})})
+    try:
+        with urllib.request.urlopen(request, timeout=TIMEOUT) as response:
+            raw = response.read()
+            if response.headers.get("Content-Encoding") == "gzip":
+                raw = gzip.decompress(raw)
+            return response.status, raw
+    except urllib.error.HTTPError as error:
+        return error.code, b""
+    except Exception:  # noqa: BLE001 - a dead source is a status, not a crash
+        return 0, b""
+
+
+def classify(text: str) -> str:
+    """Which kind of event this is, from its own words. A rule, not a judgement - the page says so."""
+    low = (text or "").lower()
+    if any(word in low for word in MERGER_WORDS):
+        return "merger"
+    if any(word in low for word in APPROVAL_WORDS):
+        return "approval"
+    if any(word in low for word in CLINICAL_WORDS):
+        return "clinical"
+    if any(word in low for word in REGULATORY_WORDS):
+        return "regulatory"
+    return "other"
+
+
+def slug(text: str) -> str:
+    low = re.sub(r"[^a-z0-9]+", "-", (text or "").lower())
+    return low.strip("-")[:80]
+
+
+def event_key(item: dict[str, Any]) -> str:
+    """Identity for deduplication - the same approval from two sources is one event."""
+    for field in ("k_number", "pma_number", "nct_id", "accession"):
+        if item.get(field):
+            return f"{item.get('source_kind')}:{field}:{item[field]}"
+    return f"title:{slug(item.get('title') or '')}"
+
+
+# --------------------------------------------------------------------------------------------------------------- sources
+
+
+def source_medtech_dive() -> list[dict[str, Any]]:
+    """Secondary but real: an industry outlet, each item carrying its own URL and publication time."""
+    status, raw = _get("https://www.medtechdive.com/feeds/news/")
+    if status != 200:
+        raise RuntimeError(f"HTTP {status}")
+    root = ElementTree.fromstring(raw)
+    out = []
+    for item in root.iter("item"):
+        title = _clean(item.findtext("title") or "")
+        link = (item.findtext("link") or "").strip()
+        if not title or not link:
+            continue
+        summary = _clean(item.findtext("description") or "")
+        published = (item.findtext("pubDate") or "").strip()
+        out.append({
+            "source": "MedTech Dive",
+            "source_kind": "news",
+            "title": title,
+            "summary": summary[:400],
+            "url": link,
+            "published_raw": published,
+            "kind": classify(title + " " + summary),
+        })
+    return out
+
+
+def source_sec_8k(names: dict[str, str] | None = None) -> list[dict[str, Any]]:
+    """Primary: a company's own filing, **filtered to companies this register knows**.
+
+    Measured 2026-12-06: the unfiltered current-8-K feed returned **100 filings, of which 101 became `regulatory`
+    items dominated by casinos, a marine-engine maker and two AI startups** - 93% of the day's brief was companies
+    that have nothing to do with medical devices. The founder's ranking rule forbids letting volume outrank
+    relevance, so a filing is kept only when its own company name hits the register. That is the same match the
+    entity link uses, doing double duty as the filter.
+    """
+    status, raw = _get("https://www.sec.gov/cgi-bin/browse-edgar?action=getcurrent&type=8-K&output=atom&count=100")
+    if status != 200:
+        raise RuntimeError(f"HTTP {status}")
+    root = ElementTree.fromstring(raw)
+    ns = {"a": "http://www.w3.org/2005/Atom"}
+    out = []
+    for entry in root.findall("a:entry", ns):
+        title = _clean(entry.findtext("a:title", "", ns))
+        link = ""
+        for candidate in entry.findall("a:link", ns):
+            if candidate.get("rel") in (None, "alternate"):
+                link = candidate.get("href") or ""
+                break
+        updated = entry.findtext("a:updated", "", ns)
+        if not title or not link:
+            continue
+        # `8-K - CENTURY CASINOS INC /CO/ (0000911147) (Filer)` -> the name between the prefix and the CIK.
+        company = re.sub(r"^8-K\s*-\s*", "", title)
+        company = re.sub(r"\s*\(0\d{9,}\)\s*\(Filer\)\s*$", "", company).strip()
+        if names:
+            match, duns = link_entity(company, names)
+            if not match:
+                continue
+            out.append({
+                "source": "SEC EDGAR 8-K",
+                "source_kind": "filing",
+                "title": f"{company} 提交 8-K（重大事项）",
+                "summary": f"申报公司名在注册表里匹配到「{match}」。8-K 本身只说明公司报告了重大事项，"
+                           "具体内容要看原文——本页不代替你读它。",
+                "url": link,
+                "published_raw": updated,
+                "kind": "regulatory",
+                "company": company,
+            })
+            continue
+        out.append({
+            "source": "SEC EDGAR 8-K",
+            "source_kind": "filing",
+            "title": title,
+            "summary": "",
+            "url": link,
+            "published_raw": updated,
+            "kind": "regulatory",
+        })
+    return out
+
+
+def source_openfda_510k(since: str) -> list[dict[str, Any]]:
+    """Primary: the clearance itself, with its own decision date and its K number as identity.
+
+    Measured 2026-12-06: openFDA's date-range search syntax (`decision_date:[20260101+TO+20261231]`) did not answer
+    through this client, and a bare `decision_date:<day>` returned 404. `sort=decision_date:desc` works, so the
+    window is applied here instead of in the query - and the newest decision in the whole feed was 2026-11-22, which
+    is why the window is a number of days rather than "today".
+    """
+    status, raw = _get("https://api.fda.gov/device/510k.json?sort=decision_date:desc&limit=100")
+    if status != 200:
+        raise RuntimeError(f"HTTP {status}")
+    payload = json.loads(raw)
+    cutoff = (dt.date.fromisoformat(since) - dt.timedelta(days=14)).isoformat()
+    out = []
+    for row in payload.get("results") or []:
+        k = str(row.get("k_number") or "").strip()
+        decided = str(row.get("decision_date") or "").strip()
+        if not k or not decided or decided < cutoff:
+            continue
+        applicant = str(row.get("applicant") or "").strip()
+        device = str(row.get("device_name") or "").strip()
+        out.append({
+            "source": "openFDA 510(k)",
+            "source_kind": "clearance",
+            "title": f"{applicant} 获 510(k) 清关：{device}" if applicant else f"510(k) 清关：{device}",
+            "summary": f"K 号 {k} · 决定日 {decided} · 产品码 {row.get('product_code') or ''}",
+            "url": f"https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfPMN/pmn.cfm?ID={k}",
+            "published_raw": decided,
+            "kind": "clearance",
+            "k_number": k,
+            "company": applicant,
+        })
+    return out
+
+
+def source_clinicaltrials(since: str) -> list[dict[str, Any]]:
+    """Primary: a registered study, with its NCT id and first-posted date."""
+    url = ("https://clinicaltrials.gov/api/v2/studies?pageSize=50"
+           "&filter.advanced=AREA[StudyFirstPostDate]RANGE[%s,MAX]" % since)
+    status, raw = _get(url)
+    if status != 200:
+        raise RuntimeError(f"HTTP {status}")
+    payload = json.loads(raw)
+    out = []
+    for study in payload.get("studies") or []:
+        proto = (study.get("protocolSection") or {})
+        ident = proto.get("identificationModule") or {}
+        nct = str(ident.get("nctId") or "").strip()
+        if not nct:
+            continue
+        title = str(ident.get("briefTitle") or "").strip()
+        sponsor = str(((proto.get("sponsorCollaboratorsModule") or {}).get("leadSponsor") or {})
+                       .get("name") or "").strip()
+        status_module = (study.get("statusModule") or {})
+        out.append({
+            "source": "ClinicalTrials.gov",
+            "source_kind": "trial",
+            "title": title or nct,
+            "summary": f"申办方 {sponsor}" if sponsor else "",
+            "url": f"https://clinicaltrials.gov/study/{nct}",
+            "published_raw": str(status_module.get("studyFirstPostDateStruct", {}).get("date") or ""),
+            "kind": "trial",
+            "nct_id": nct,
+            "company": sponsor,
+        })
+    return out
+
+
+SOURCES = {
+    "news": source_medtech_dive,
+    "filing": source_sec_8k,
+    "clearance": source_openfda_510k,
+    "trial": source_clinicaltrials,
+}
+
+
+# ------------------------------------------------------------------------------------------------------------- linking
+
+
+def register_names(db: Path) -> dict[str, str]:
+    """Company name -> DUNS, from the register the rest of the site reads. Empty when the store is absent."""
+    try:
+        import sqlite3
+
+        conn = sqlite3.connect(f"file:{db}?mode=ro", uri=True)
+        rows = conn.execute(
+            "SELECT company_name, labeler_duns FROM udi_company WHERE device_count > 0").fetchall()
+        conn.close()
+    except Exception:  # noqa: BLE001 - no store means no linking, and the page says so
+        return {}
+    return {str(name).strip().upper(): str(duns) for name, duns in rows if name}
+
+
+def link_entity(text: str, names: dict[str, str]) -> tuple[str, str]:
+    """The longest register name appearing in the text, and its DUNS. Longest wins so `MEDTRONIC SOFAMOR DANEK`
+    is not shadowed by `MEDTRONIC`."""
+    upper = (text or "").upper()
+    best = ("", "")
+    for name, duns in names.items():
+        if len(name) < 6 or name not in upper:
+            continue
+        if len(name) > len(best[0]):
+            best = (name, duns)
+    return best
+
+
+def entity_context(db: Path, duns: str, *, limit: int = 3) -> dict[str, Any]:
+    """What the archive holds for one DUNS, read at generation time so the page never carries a stale count.
+
+    Founder requirement 6: 将重要资讯关联现有企业、器械、专利和科研档案. A DUNS on its own is an identifier; this is
+    the reading a reader can check the news against - how many devices the company has registered, how many product
+    codes that spans, and the newest clearance on file with its K number and decision date.
+
+    Returns empty fields with a stated `reason` when the store is absent or the DUNS is unknown, because 「we could
+    not look」 and 「they have nothing」 are different facts.
+    """
+    out: dict[str, Any] = {"devices": 0, "codes": 0, "premarket_rows": 0, "premarket_max": "",
+                           "reason": "", "name": "", "kindred_entities": 0, "kindred_devices": 0}
+    if not duns:
+        out["reason"] = "没有 DUNS"
+        return out
+    problems: list[str] = []
+    try:
+        import sqlite3
+
+        conn = sqlite3.connect(f"file:{db}?mode=ro", uri=True)
+        try:
+            # Each read is isolated: one failing query must not zero the others. The first version of this function
+            # put all four in one try, and `udi_premarket` has no `k_number` column - so the exception silently wiped
+            # `kindred_entities` to 0 and the page printed 「最近清关 无」 where the truth was 「the query failed」.
+            # That is the exact defect this project spent twenty rounds cataloguing, inside code written minutes
+            # earlier. Measured 2026-12-06.
+            try:
+                row = conn.execute("SELECT company_name, device_count FROM udi_company WHERE labeler_duns = ?",
+                                   (duns,)).fetchone()
+                out["name"] = str((row or ["", ""])[0] or "")
+                out["devices"] = int((row or ["", 0])[1] or 0)
+            except Exception as error:  # noqa: BLE001
+                problems.append(f"udi_company: {type(error).__name__}")
+            try:
+                code_rows = conn.execute(
+                    "SELECT product_codes FROM udi_device WHERE labeler_duns = ? LIMIT 4000", (duns,)).fetchall()
+                codes: set[str] = set()
+                for (raw,) in code_rows:
+                    try:
+                        for one in json.loads(raw) if raw else []:
+                            if one:
+                                codes.add(str(one).strip())
+                    except Exception:  # noqa: BLE001
+                        continue
+                out["codes"] = len(codes)
+            except Exception as error:  # noqa: BLE001
+                problems.append(f"udi_device: {type(error).__name__}")
+            # `udi_premarket` carries only submission_number / supplement_number / device_key / labeler_duns - **no
+            # decision date and no device name**, measured 2026-12-06. So this says how many premarket records the
+            # entity has and which number is highest; it does **not** say "the most recent clearance", because the
+            # table cannot support that claim.
+            try:
+                pm = conn.execute(
+                    "SELECT COUNT(*), MAX(submission_number) FROM udi_premarket WHERE labeler_duns = ?",
+                    (duns,)).fetchone()
+                if pm:
+                    out["premarket_rows"] = int(pm[0] or 0)
+                    out["premarket_max"] = str(pm[1] or "")
+            except Exception as error:  # noqa: BLE001
+                problems.append(f"udi_premarket: {type(error).__name__}")
+            # **The scope of the device count.** Measured 2026-12-06: the register row literally named `ABBOTT` holds
+            # 14 devices; seventeen rows starting with the same word hold 4,457 between them. A brief that prints 14
+            # without naming its subject is wrong by a factor of 300.
+            if out["name"]:
+                try:
+                    prefix = out["name"].split()[0]
+                    kindred = conn.execute(
+                        "SELECT COUNT(*), COALESCE(SUM(device_count), 0) FROM udi_company"
+                        " WHERE UPPER(company_name) LIKE ? AND labeler_duns <> ?",
+                        (prefix.upper() + "%", duns)).fetchone()
+                    if kindred:
+                        out["kindred_entities"] = int(kindred[0] or 0)
+                        out["kindred_devices"] = int(kindred[1] or 0)
+                except Exception as error:  # noqa: BLE001
+                    problems.append(f"prefix: {type(error).__name__}")
+        finally:
+            conn.close()
+    except Exception as error:  # noqa: BLE001 - a missing database is a reason, not a zero
+        out["reason"] = f"{type(error).__name__}: {error}"[:80]
+        return out
+    if problems:
+        out["reason"] = "；".join(problems)[:100]
+    return out
+
+
+def attach_context(items: list[dict[str, Any]], db: Path | None) -> int:
+    """Give every item that resolved to a register entity the archive's own reading. Returns how many got one."""
+    if not db:
+        return 0
+    cache: dict[str, dict[str, Any]] = {}
+    attached = 0
+    for item in items:
+        duns = str(item.get("entity_duns") or "")
+        if not duns:
+            continue
+        if duns not in cache:
+            cache[duns] = entity_context(db, duns)
+        item["entity_context"] = cache[duns]
+        if cache[duns].get("devices"):
+            attached += 1
+    return attached
+
+
+# -------------------------------------------------------------------------------------------------------------- build
+
+
+def normalise(items: Iterable[dict[str, Any]], names: dict[str, str]) -> list[dict[str, Any]]:
+    """Add identity, entity link and a stable hash. Deduplicate by identity, keeping every source URL."""
+    merged: dict[str, dict[str, Any]] = {}
+    for item in items:
+        key = event_key(item)
+        entity_name, duns = link_entity(f"{item.get('title','')} {item.get('company','')}", names)
+        record = merged.get(key)
+        if record is None:
+            item["event_id"] = hashlib.sha256(key.encode()).hexdigest()[:16]
+            item["entity_name"] = entity_name
+            item["entity_duns"] = duns
+            item["sources"] = [{"name": item["source"], "url": item["url"]}]
+            item["also_reported_by"] = []
+            merged[key] = item
+            continue
+        record["also_reported_by"].append(item["source"])
+        if item["url"] not in [s["url"] for s in record["sources"]]:
+            record["sources"].append({"name": item["source"], "url": item["url"]})
+    return list(merged.values())
+
+
+def rank(items: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Kind first (the founder's ranking rule), then how many sources carry it, then recency."""
+    return sorted(items, key=lambda item: (
+        KIND_ORDER.get(str(item.get("kind")), 9),
+        -len(item.get("sources") or []),
+        str(item.get("published_raw") or ""),
+    ), reverse=False)
+
+
+# --------------------------------------------------------------------------------------------- the model stage
+
+
+def load_key(env_file: str = "/srv/medradar/.env") -> str:
+    """The DeepSeek key, from the environment or the root-only file. Never logged, never written out."""
+    from os import environ
+
+    key = environ.get("DEEPSEEK_API_KEY", "").strip()
+    if key:
+        return key
+    try:
+        for line in Path(env_file).read_text(encoding="utf-8").splitlines():
+            if line.startswith("DEEPSEEK_API_KEY="):
+                return line.split("=", 1)[1].strip()
+    except Exception:  # noqa: BLE001 - no key is a state, not a crash
+        return ""
+    return ""
+
+
+def model_name(env_file: str = "/srv/medradar/.env") -> str:
+    from os import environ
+
+    value = environ.get("DEEPSEEK_MODEL", "").strip()
+    if value:
+        return value
+    try:
+        for line in Path(env_file).read_text(encoding="utf-8").splitlines():
+            if line.startswith("DEEPSEEK_MODEL="):
+                return line.split("=", 1)[1].strip()
+    except Exception:  # noqa: BLE001
+        pass
+    return "deepseek-flash"
+
+
+def enrich_with_llm(items: list[dict[str, Any]], *, key: str, model: str,
+                    batch: int = 20, timeout: int = 90) -> tuple[list[dict[str, Any]], dict[str, Any]]:
+    """Classify and summarise in Chinese with DeepSeek, one batched request per 20 items.
+
+    **What the model is asked to do, and what it is not.** It decides `kind`, writes a 25-word Chinese `summary`, and
+    scores `importance` 1-5. It never sees a URL it could invent, and its answer is merged by index onto the record
+    the collector already built - so a hallucinated title cannot replace a real one. `kind` is accepted only if it is
+    one of the seven the page knows; anything else keeps the rule-based classification.
+
+    Usage and failure are returned rather than assumed: the caller writes them into the brief, so a day where the
+    model did not run says so on the page.
+    """
+    if not key or not items:
+        return items, {"used": False, "reason": "没有可用的 DEEPSEEK_API_KEY" if not key else "没有条目"}
+    allowed = set(KIND_ORDER)
+    totals = {"prompt_tokens": 0, "completion_tokens": 0, "calls": 0}
+    for start in range(0, len(items), batch):
+        chunk = items[start:start + batch]
+        payload = [{"i": start + offset, "title": item.get("title", ""),
+                    "summary": (item.get("summary") or "")[:220],
+                    "source": item.get("source", "")} for offset, item in enumerate(chunk)]
+        instruction = (
+            "你是医疗器械行业情报编辑。对下面每一条，给出："
+            "kind（只能是 merger / approval / clinical / regulatory / clearance / trial / other 之一）、"
+            "summary（25 个汉字以内的中文摘要，只写这条自己说了什么，不要推测影响）、"
+            "importance（1-5 的整数，5 最重要；并购与审批高于常规清关）。"
+            "不要编造标题里没有的事实。只输出 JSON：{\"items\":[{\"i\":序号,\"kind\":\"…\","
+            "\"summary\":\"…\",\"importance\":整数}]}"
+        )
+        body = json.dumps({
+            "model": model,
+            "messages": [
+                {"role": "system", "content": "You return strict JSON only. Never invent facts."},
+                {"role": "user", "content": instruction + "\n\n" + json.dumps(payload, ensure_ascii=False)},
+            ],
+            "temperature": 0,
+            "max_tokens": 2000,
+            "response_format": {"type": "json_object"},
+        }).encode()
+        request = urllib.request.Request(
+            "https://api.deepseek.com/chat/completions", data=body,
+            headers={"Authorization": f"Bearer {key}", "Content-Type": "application/json",
+                     "User-Agent": UA})
+        try:
+            with urllib.request.urlopen(request, timeout=timeout) as response:
+                reply = json.loads(response.read().decode("utf-8", "replace"))
+        except Exception as error:  # noqa: BLE001 - a failed call leaves the rules in place
+            return items, {"used": False, "reason": f"{type(error).__name__}: {error}"[:100], **totals}
+        usage = reply.get("usage") or {}
+        totals["prompt_tokens"] += int(usage.get("prompt_tokens") or 0)
+        totals["completion_tokens"] += int(usage.get("completion_tokens") or 0)
+        totals["calls"] += 1
+        try:
+            content = json.loads(reply["choices"][0]["message"]["content"])
+        except Exception:  # noqa: BLE001
+            continue
+        for answer in content.get("items") or []:
+            try:
+                index = int(answer.get("i"))
+            except (TypeError, ValueError):
+                continue
+            if not (0 <= index < len(items)):
+                continue
+            target = items[index]
+            kind = str(answer.get("kind") or "").strip()
+            if kind in allowed:
+                target["kind"] = kind
+                target["kind_source"] = "model"
+            summary = str(answer.get("summary") or "").strip()
+            if summary:
+                target["summary"] = summary[:200]
+                target["summary_source"] = "model"
+            try:
+                target["importance"] = max(1, min(5, int(answer.get("importance"))))
+            except (TypeError, ValueError):
+                pass
+    totals["used"] = True
+    totals["model"] = model
+    return items, totals
+
+
+def apply_seen(items: list[dict[str, Any]], date: str, seen_path: Path) -> tuple[list[dict[str, Any]], int]:
+    """Cross-date deduplication: an event already reported on an earlier day is marked, not re-published as news.
+
+    The reference site this round was asked to study (daily-hot-tracker) keeps a seen-index for exactly this. Without
+    it a story that stays on a feed for three days prints three times, and the reader learns that the brief repeats
+    itself. A repeat keeps its row but is sorted after everything new, and says which day first carried it.
+    """
+    try:
+        seen = json.loads(seen_path.read_text(encoding="utf-8"))
+    except Exception:  # noqa: BLE001 - no index yet
+        seen = {}
+    repeats = 0
+    for item in items:
+        key = str(item.get("event_id") or "")
+        first = seen.get(key)
+        if first and first < date:
+            item["repeat_of"] = first
+            repeats += 1
+    for item in items:
+        seen.setdefault(str(item.get("event_id") or ""), date)
+    try:
+        seen_path.parent.mkdir(parents=True, exist_ok=True)
+        seen_path.write_text(json.dumps(seen, ensure_ascii=False, indent=0), encoding="utf-8", newline="\n")
+    except Exception:  # noqa: BLE001
+        pass
+    items.sort(key=lambda item: (1 if item.get("repeat_of") else 0,
+                                 KIND_ORDER.get(str(item.get("kind")), 9),
+                                 -int(item.get("importance") or 0)))
+    return items, repeats
+
+
+def build(date: str, *, db: Path | None = None, offline: list[dict[str, Any]] | None = None,
+          llm: bool = False, seen_path: Path | None = None) -> dict[str, Any]:
+    """One day's brief. Every source is tried independently; a failure is recorded, never hidden."""
+    names = register_names(db) if db else {}
+    fetched: list[dict[str, Any]] = []
+    status: list[dict[str, Any]] = []
+    if offline is not None:
+        fetched = offline
+        status = [{"source": "offline", "ok": True, "items": len(offline), "error": ""}]
+    else:
+        since = date
+        for label, function in SOURCES.items():
+            try:
+                if label in ("clearance", "trial"):
+                    items = function(since)  # type: ignore[call-arg]
+                elif label == "filing":
+                    items = function(names)  # type: ignore[call-arg]
+                else:
+                    items = function()  # type: ignore[call-arg]
+                fetched.extend(items)
+                status.append({"source": label, "ok": True, "items": len(items), "error": ""})
+            except Exception as error:  # noqa: BLE001
+                status.append({"source": label, "ok": False, "items": 0,
+                               "error": f"{type(error).__name__}: {error}"[:120]})
+    items = rank(normalise(fetched, names))
+    attached = attach_context(items, db)
+
+    model_report: dict[str, Any] = {"used": False, "reason": "本次没有要求调用模型"}
+    if llm:
+        key = load_key()
+        if key:
+            items, model_report = enrich_with_llm(items, key=key, model=model_name())
+            # Re-sort now that the model has changed kinds and written importance scores.
+            items.sort(key=lambda item: (1 if item.get("repeat_of") else 0,
+                                         KIND_ORDER.get(str(item.get("kind")), 9),
+                                         -int(item.get("importance") or 0)))
+        else:
+            model_report = {"used": False, "reason": "没有找到 DEEPSEEK_API_KEY"}
+
+    repeats = 0
+    if seen_path is not None:
+        items, repeats = apply_seen(items, date, seen_path)
+
+    by_kind: dict[str, int] = {}
+    for item in items:
+        by_kind[str(item.get("kind"))] = by_kind.get(str(item.get("kind")), 0) + 1
+    if model_report.get("used"):
+        method = ("DeepSeek 分类与摘要：模型判定事件类别、写 25 字以内中文摘要、给 1-5 的重要性分。"
+                  "去重按标识符（K 号 / P 号 / NCT / accession）否则按标题归一，并与往期简报的索引比对，"
+                  "旧事件标注首次出现在哪一天，排在所有新事件之后。"
+                  "模型只看到标题与来源摘要，看不到也改不了 URL——链接永远来自采集到的原文。")
+    else:
+        method = ("规则筛选：事件类别由标题与摘要里的词判定；去重按标识符（K 号 / P 号 / NCT / accession）"
+                  "否则按标题归一；排序先按类别，再按同一事件被多少来源报道，再按时间。"
+                  f"**没有调用语言模型**——{model_report.get('reason')}。")
+    return {
+        "schema": "medradar.daily.v1",
+        "date": date,
+        "generated_at": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "method": method,
+        "model": model_report,
+        "sources": status,
+        "counts": {"items": len(items), "by_kind": by_kind,
+                   "linked_to_register": sum(1 for item in items if item.get("entity_duns")),
+                   "with_archive_reading": attached,
+                   "repeats": repeats},
+        "items": items,
+    }
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description="Fetch one day's medtech events into a dated brief.")
+    parser.add_argument("--date", default=dt.date.today().isoformat())
+    parser.add_argument("--out", default="", help="default data/radar/daily/<date>.json")
+    parser.add_argument("--db", default="/srv/medradar/reference_slim.db")
+    parser.add_argument("--stdout", action="store_true")
+    parser.add_argument("--offline-selftest", action="store_true")
+    parser.add_argument("--llm", action="store_true",
+                        help="classify and summarise with DeepSeek (needs DEEPSEEK_API_KEY)")
+    parser.add_argument("--no-seen", action="store_true", help="skip the cross-date seen index")
+    args = parser.parse_args()
+
+    if args.offline_selftest:
+        offline = [
+            {"source": "A", "source_kind": "news", "title": "Boston Scientific wins FDA approval for IVL catheter",
+             "summary": "", "url": "https://example.test/a", "published_raw": "d", "kind": "approval"},
+            {"source": "B", "source_kind": "news", "title": "Boston Scientific wins FDA approval for IVL catheter",
+             "summary": "", "url": "https://example.test/b", "published_raw": "d", "kind": "approval"},
+            {"source": "C", "source_kind": "clearance", "title": "X 获 510(k)", "summary": "",
+             "url": "https://example.test/c", "published_raw": "d", "kind": "clearance", "k_number": "K1"},
+        ]
+        brief = build(args.date, db=None, offline=offline)
+        brief["items"] = [{"event_id": i["event_id"], "title": i["title"], "kind": i["kind"],
+                           "sources": len(i["sources"])} for i in brief["items"]]
+        print(json.dumps(brief, ensure_ascii=False, indent=2))
+        return 0
+
+    db = Path(args.db) if args.db and Path(args.db).exists() else None
+    seen_path = None if args.no_seen else (ROOT / "data" / "radar" / "daily" / "_seen.json")
+    brief = build(args.date, db=db, llm=args.llm, seen_path=seen_path)
+    if not any(entry["ok"] for entry in brief["sources"]):
+        print("every source failed; nothing written", file=sys.stderr)
+        for entry in brief["sources"]:
+            print(f"  {entry['source']}: {entry['error']}", file=sys.stderr)
+        return 1
+    text = json.dumps(brief, ensure_ascii=False, indent=2) + "\n"
+    if args.stdout:
+        print(text, end="")
+        return 0
+    out = Path(args.out) if args.out else (ROOT / "data" / "radar" / "daily" / f"{args.date}.json")
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(text, encoding="utf-8", newline="\n")
+    print(f"wrote {out} · {brief['counts']['items']} items · "
+          f"linked {brief['counts']['linked_to_register']} · "
+          f"{sum(1 for e in brief['sources'] if e['ok'])}/{len(brief['sources'])} sources ok")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

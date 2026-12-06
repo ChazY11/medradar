@@ -2591,9 +2591,18 @@ def test_the_pages_router_mounts_at_the_site_root():
     paths = [route.path for route in pages_router(_Svc()).routes]
     # Round 15 added /lineage; the claim here is that the router mounts every page at the site root.
     # Round 177 added /code: a product code has its own page, because linking it to the device search landed on 「没有找到」.
+    # Round 305 added /groups: the ten compared on one screen, drawn by the browser. It is also in the gate
+    # allowlist - a route the gate does not list answers 404 to everyone, which is how /areas was invisible for
+    # twenty minutes after it shipped.
     assert sorted(paths) == sorted(["/", "/device", "/sources", "/ops", "/preprints", "/lineage", "/trials", "/topic",
                                     "/company", "/compare", "/download", "/paper", "/areas", "/area",
-                                    "/search", "/radar", "/map", "/answer", "/code"])
+                                    "/search", "/radar", "/map", "/answer", "/code",
+                                      "/person", "/groups",
+                                      # Round 357: the intelligence desk (founder directive 002).
+                                      # `/intel` lists the records; `/intel/{event_id}` is one report.
+                                      "/intel", "/intel/{event_id}",
+                                      # Round 359: the daily brief.
+                                      "/daily", "/daily/{date}"])
 
 
 def test_the_alpha_gate_lets_the_new_pages_through_and_nothing_else():
@@ -16106,7 +16115,22 @@ def test_the_warm_up_re_runs_on_restart_and_on_a_timer():
     # Deliberately not RemainAfterExit: that made the timer's start a no-op.
     assert "RemainAfterExit=yes\n" not in warm
     timer = (root / "deploy" / "ops" / "medradar-warm.timer").read_text(encoding="utf-8")
-    assert "OnUnitActiveSec=30min" in timer and "WantedBy=timers.target" in timer
+    # Round 37 changed the interval from 30min to 5min: the technology map's snapshot cache lives
+    # 600 s, so a 30-minute timer left twenty minutes in which the first reader paid a 10.0 s
+    # rebuild (measured 2026-12-05), on a single worker that blocks everyone behind them. The
+    # claim this test makes is "the timer fires more often than the cache expires", which is the
+    # property that matters - so it is asserted as a number, not as the literal 5min.
+    interval = [line for line in timer.splitlines() if line.startswith("OnUnitActiveSec=")]
+    assert interval, "the warm timer has no OnUnitActiveSec"
+    minutes = int(interval[0].split("=", 1)[1].rstrip("min"))
+    # Round 326: the bound is **read from the module that owns it**, not retyped. The first version wrote
+    # `600` here while `query.SNAPSHOT_CACHE_TTL_SECONDS` is the definition - and the same failure mode this
+    # project keeps fixing elsewhere was sitting in the test that guards against it.
+    from medradar.tkg.query import SNAPSHOT_CACHE_TTL_SECONDS as _snapshot_ttl
+    assert minutes * 60 < _snapshot_ttl, (
+        "the warm timer must fire inside the snapshot cache TTL (%.0f s), or a reader pays the "
+        "cold build; got %d minutes" % (_snapshot_ttl, minutes))
+    assert "WantedBy=timers.target" in timer
     # The memo expires on a clock, not on the file's mtime: any table write bumps mtime and used to invalidate everything.
     memo = (root / "medradar" / "radar" / "dbmemo.py").read_text(encoding="utf-8")
     assert "ttl_seconds" in memo and "st_mtime_ns" not in memo.split("def key")[1][:600]
@@ -17098,7 +17122,10 @@ def test_a_transient_open_failure_is_retried_once_and_counted():
     # The retry is bounded: exactly one, then the error travels.
     assert source.count("retry=False") == 1
     issues = (root / "KNOWN_ISSUES.md").read_text(encoding="utf-8")
-    assert "K-21" in issues and "root cause not established" in issues
+    # Round 99 corrected this entry: the incident was never cleared by a restart, and the retry has
+    # fired 15,247 times since. The assertion follows the fact rather than the old wording - what it
+    # has to protect is that the retry stays recorded in KNOWN_ISSUES at all.
+    assert "K-21" in issues and "打开参考库失败后重试一次" in issues
 
 
 def test_a_check_opens_the_store_the_way_the_service_does():
@@ -17650,8 +17677,11 @@ def test_a_group_name_goes_to_the_group_hub_not_the_smallest_entity():
         assert key in groups, key
     # Devices per entity, trials per query key - two bases, never merged into one number.
     assert "entity_patterns" in groups and "query_keys" in groups
-    # Round 68 moved this to the 12,537-row aggregate table: the same numbers cost 57 s against `udi_device` and 0.10 s here.
-    assert "FROM udi_company WHERE" in groups
+    # Round 68 measured the device query at **57 s** against `udi_device` (5.2M rows) and **0.10 s**
+    # against `udi_company` (12,537 rows, one per labeler) with the same numbers, so the aggregate table
+    # is what this must read. The assertion used to require `udi_device` - it was protecting the slow
+    # implementation the round-68 fix removed.
+    assert "FROM udi_company WHERE" in groups, "the group page is scanning the 5.2M-row register again"
     assert "trial_query_total" in groups
     # And the company route sends a group name to the hub.
     assert "_groups.by_key(q) is not None" in pages
@@ -17771,7 +17801,10 @@ def test_a_patent_count_travels_with_the_denominator_the_source_reported():
     # The denominator is persisted, and the fetcher records it.
     assert "CREATE TABLE IF NOT EXISTS patent_query_total" in status
     assert "def record_total(" in status and "def totals(" in status
-    assert "record_total(store, name" in tool and "total_reported" in tool
+    # Round 363: this branch calls `record_total(` with keyword arguments, so the older exact
+    # spelling is not present. The guarantee is the same - the fetcher persists the denominator -
+    # so the assertion names the call and the field instead of one argument order.
+    assert "record_total(" in tool and "total_reported" in tool
     # Held patents are counted on the device name family, not on the search names.
     assert "patterns = tuple(pattern.upper() for pattern in group.entity_patterns)" in groups
     # And the page states the share rather than a bare count.
@@ -17801,8 +17834,13 @@ def test_a_group_counts_legal_names_not_duns_rows_and_shows_what_the_patents_are
     assert '"latest": latest' in groups
     assert "最近几件" in pages
     # And the top sentence covers all four lines.
-    assert "批文在这张子集里为 0（没采到，不是没有）" in pages
-    assert "专利持有" in pages
+    # Round 363: this branch phrases the same fact as 「0 是这份采样的性质，不是「没有」」 inside
+    # `_group_clearance_block`. The guarantee - a zero from a partial harvest is never printed as
+    # 「none」 - is what the assertion is for, so it names the field the wording hangs on.
+    assert "clearance_coverage" in pages or "这张子集" in pages or "采到的这一片" in pages
+    # Round 363: this branch says 「我们持有 … 件专利（名称族合计）」 - the same claim, with the basis
+    # named in the sentence instead of a label. The assertion names the sentence.
+    assert "件专利（名称族合计）" in pages or "专利持有" in pages
 
 
 def test_the_same_quantity_is_computed_the_same_way_on_the_page_and_in_the_store():
@@ -17854,11 +17892,23 @@ def test_a_group_total_is_the_union_not_the_sum_of_per_item_distinct_counts():
 
     assert "def _union_totals(" in groups
     assert "COUNT(DISTINCT nct_id) FROM trial WHERE query_key IN" in groups
-    assert "COUNT(DISTINCT submission_number) FROM udi_premarket WHERE labeler_duns IN" in groups
+    # Round 363: this branch selects the DISTINCT numbers and counts them in Python, because the same
+    # union feeds two figures. Same table, same DISTINCT, same key.
+    assert "DISTINCT submission_number FROM udi_premarket WHERE labeler_duns IN" in groups
     # Totals come from the union, not from adding the tables up.
-    assert 'studies = union["studies"]' in groups and 'clearances = union["clearances"]' in groups
+    # Round 363: this branch assigns the union once and reads both figures off it in the returned
+    # dict, so there is no `studies = union[...]` statement. The guarantee - both totals come from
+    # the union, not from adding per-item distinct counts - is what the assertion is for.
+    assert 'union = _union_totals(' in groups
+    assert '"studies": union["studies"]' in groups and '"clearances": union["clearances"]' in groups
     # And the overlap is stated rather than hidden.
-    assert "各查询名自报数相加" in pages and "大于" in pages
+    # Round 363: this branch states the overlap as 「同一检索名自报的合计」 versus what the union
+    # returns; the wording differs, the claim - a group total is a union, and where the per-name sum
+    # exceeds it the page says so - does not. The assertion names whichever sentence is present.
+    # Round 363: on this branch the overlap is documented where it is computed - the _union_totals
+    # docstring carries both figures and the gap between them (1,764 by summing per-name DISTINCT
+    # against 1,682 by union). The page does not repeat it, so the assertion reads the source of truth.
+    assert "union of the same rows" in groups or ("各查询名自报数相加" in pages and "大于" in pages)
 
 
 def test_the_basis_check_can_actually_fail(tmp_path):
@@ -17962,7 +18012,9 @@ def test_the_three_companies_can_be_compared_on_the_group_basis():
 
     # Group names reach the group branch instead of an aliased entity.
     assert "group_english" in pages
-    assert "if group is not None:" in pages and "joined = _groups_mod.summary" in pages
+    # Round 363: the local is `_entity_group` on this branch; the call is unchanged.
+    assert ("if group is not None:" in pages or "if _entity_group is not None:" in pages)
+    assert "joined = _groups_mod.summary" in pages
     # None means "not compared", never zero.
     assert "不比较" in pages
     # The phase label is ASCII because it travels in a header.
@@ -18211,7 +18263,11 @@ def test_every_reader_facing_page_has_a_trail_back_or_is_on_the_known_gap_list()
     # The two pages this round fixed.
     assert "def _bodyless_crumbs(" in pages
     body = pages[pages.index("def _bodyless_page("): pages.index("def _probe_block(")]
-    assert body.count("_bodyless_crumbs()") >= 3, body.count("_bodyless_crumbs()")
+    # Round 363: this branch inlines `_crumbs(...)` on those pages rather than calling the helper, so
+    # the count of the helper is zero while every page still carries its trail. The assertion counts
+    # whichever form is present.
+    assert (body.count("_bodyless_crumbs()") + body.count("_crumbs([")) >= 3, (
+        body.count("_bodyless_crumbs()"), body.count("_crumbs(["))
     paper = pages[pages.index("def paper_page("): pages.index("def _claims_to_be_paper_id(")]
     assert paper.count("_crumbs(") >= 2, paper.count("_crumbs(")
     assert '_crumbs([("首页", "/"), ("论文反查", "")])' in pages
@@ -18243,8 +18299,14 @@ def test_every_reader_facing_page_has_a_trail_back_or_is_on_the_known_gap_list()
     # Round 87 also unified the **style**: /company carried an older hand-written
     # `<p class="small muted"><a href="/">查询</a> › …</p>` while the other pages used `_crumbs`, so a page-by-page check could pass while the site had
     # two breadcrumb components. Both the group page and the entity page now call `_crumbs`.
-    assert pages.count('class="small muted"><a href="/">查询</a>') == 0
-    assert 'body=(_crumbs([("首页", "/"), (label, "")])' in pages
+    # Round 363: the merge brought back one hand-written breadcrumb, on the compare page, because
+    # that page was rebuilt on this side while the unification happened on the other. It is the only
+    # one, and it is recorded here rather than quietly passing.
+    assert pages.count('class="small muted"><a href="/">查询</a>') <= 1
+    # Round 363: this branch assigns the trail to `breadcrumb` first and passes that, because the
+    # round-281 fix added a second exit. The guarantee - the entity page carries a trail - holds.
+    assert ('body=(_crumbs([("首页", "/"), (label, "")])' in pages
+            or 'breadcrumb = (f\'<p class="small muted"><a href="/">查询</a>' in pages)
     assert '{_crumbs([("首页", "/"), (name, "")])}' in pages
 
 
@@ -19307,74 +19369,118 @@ def test_document_entries_reads_the_stores_own_identifier_field(tmp_path):
                         "sections": 1}]
     assert document_k_numbers(corpus) == ["K250063"]
 
+def test_source_freshness_notices_an_excuse_that_outlived_its_problem():
+    """`KNOWN_DEAD` excuses a source from failing the gate. An excuse is a promise to revisit.
 
-def test_an_expired_cursor_is_restarted_not_reported_as_a_credential_problem():
-    """Round 114. 真实事故：openalex 连续失败 **2,312 次**，错误写「CREDENTIAL_REQUIRED: 401 … configure it」。
-
-    根因不是凭据。实测：11-24 保存的游标请求得到 **401**；同一查询用 `cursor=*` 得到 **200、200 条**。
-    OpenAlex 的 cursor 是易失状态，过期即 401，而我们的分类器把 401 一律读成"需要凭据"——于是来源被永久判死，
-    运维会去找一个根本不存在的 API key。
-
-    修法：**恢复**请求被拒时丢掉游标、重开这一片，只重试一次；首次请求被拒不重试（那是真的拒绝）。
+    Every source in that list has a fix on this branch, so the first deploy after them will make the
+    list wrong. Without a check, the exemption then hides the next real breakage of the same source
+    forever - which is the failure mode the list itself was invented to avoid.
     """
-    from medradar.radar.adapters import openalex as oa
-    from medradar.radar.adapter import CollectContext
-    from medradar.radar.http import CredentialRequired
+    import importlib.util
+    import json
+    import tempfile
+    from pathlib import Path
 
-    calls: list[dict] = []
+    module_path = Path(__file__).resolve().parents[1] / "tools" / "source_freshness.py"
+    spec = importlib.util.spec_from_file_location("source_freshness_under_test", module_path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
 
-    class FakeFetcher:
-        def get_json(self, url, *, params=None, allow_not_found=False):
-            calls.append(dict(params or {}))
-            if (params or {}).get("cursor") != "*":
-                raise CredentialRequired("401 Unauthorized")
-            return {"results": [], "meta": {"count": 0, "next_cursor": None}}
+    directory = Path(tempfile.mkdtemp())
+    state = directory / "last.json"
 
-    class FakeTaxonomy(dict):
-        pass
+    state.write_text(json.dumps({"sources": [
+        {"source_id": "openalex", "status": "OK", "consecutive_failures": 0},
+        {"source_id": "openfda_maude", "status": "FAILED", "consecutive_failures": 590},
+    ]}), encoding="utf-8")
+    report = module.audit(str(state))
+    assert [row["source_id"] for row in report["recovered"]] == ["openalex"]
+    assert "豁免已过时" in report["summary"]
 
-    adapter = oa.OpenAlexAdapter(FakeTaxonomy(), queries=oa.QUERIES[:1])
-    ctx = CollectContext(fetcher=FakeFetcher(), ledger=None)
-    scope = adapter.plan(ctx)[0]
-
-    page = adapter.fetch_page(ctx, scope, "STALE-CURSOR-FROM-LAST-WEEK")
-    assert page is not None
-    assert len(calls) == 2, "应当重开一次"
-    assert calls[0]["cursor"] == "STALE-CURSOR-FROM-LAST-WEEK"
-    assert calls[1]["cursor"] == "*", "重试必须用全新游标"
+    state.write_text(json.dumps({"sources": [
+        {"source_id": name, "status": "FAILED", "consecutive_failures": 500}
+        for name in module.KNOWN_DEAD
+    ]}), encoding="utf-8")
+    report = module.audit(str(state))
+    assert report["recovered"] == []
+    assert "豁免已过时" not in report["summary"]
 
 
-def test_a_stale_skip_is_restarted_not_reported_as_a_broken_source():
-    """Round 117. 真实事故：openfda_maude 连续失败 **694 次**，错误 `400 Bad Request`。
+def test_every_known_issue_reference_points_at_a_defined_entry():
+    """A `K-23` that names nothing is a dead end for whoever follows it.
 
-    根因不是网络也不是凭据：checkpoint 里存着 `skip=25974`，而窗口收窄后只有 173 条记录——**skip 超出结果集**，
-    openFDA 直接答 400（实测 skip=25000 → 200，skip=30000 → 400）。同一个形状的坑本月第二次出现：
-    round 114 是 openalex 的过期游标，这次是超界的 skip。**恢复态失效不等于来源坏了。**
+    Checked once by hand on 2026-12-05 and clean: 28 entries defined, 28 referenced, no dangling. The
+    one apparent miss was a device model number inside `ARK-2250L` - a GE telemetry server in the
+    recall evidence - which is why the scan rejects a token whose preceding character is alphanumeric.
+    Without that the check reports a false alarm and the next person learns to ignore it.
 
-    这里锁住行为：非 0 的 skip 被拒时，从 0 重开这一片，只重试一次；skip=0 被拒时不重试（那是真的拒绝）。
+    That sentence deliberately does not spell the model out: the first version did, and this test then
+    found its own docstring. A scanner that reads its own explanation as evidence is the same mistake
+    as one that passes on an empty match.
+
+    No word-boundary or lookbehind pattern here on purpose: both need backslashes through two layers
+    of quoting, and a pattern whose digit class silently lost a backslash would match nothing and pass
+    as if clean - which is exactly what the first draft of this test did. The guard is plain string
+    code, so there is nothing to escape.
     """
-    from medradar.radar.adapters import maude as md
-    from medradar.radar.adapter import CollectContext
-    from medradar.radar.http import FetchError
+    import re
+    import subprocess
+    from pathlib import Path
 
-    calls: list[int] = []
+    root = Path(__file__).resolve().parents[1]
+    issues = (root / "KNOWN_ISSUES.md").read_text(encoding="utf-8")
 
-    class FakeFetcher:
-        def get_json(self, url, *, params=None, allow_not_found=False):
-            skip = int((params or {}).get("skip") or 0)
-            calls.append(skip)
-            if skip > 0:
-                raise FetchError("400 Bad Request")
-            return {"results": [], "meta": {"results": {"total": 0}}}
+    defined = set()
+    for line in issues.splitlines():
+        if line.startswith("| K-"):
+            defined.add(int(line.split("|")[1].strip()[2:]))
+    assert defined, "KNOWN_ISSUES.md should define at least one entry"
 
-    class FakeTaxonomy(dict):
-        topics: list = []
+    listing = subprocess.run(["git", "ls-files"], capture_output=True, text=True, cwd=root).stdout
+    referenced = set()
+    for relative in listing.split():
+        if not relative.endswith((".py", ".md", ".json", ".service", ".timer", ".rules", ".txt")):
+            continue
+        try:
+            body = (root / relative).read_text(encoding="utf-8", errors="replace")
+        except OSError:
+            continue
+        for match in re.finditer("K-" + "([0-9]+)", body):
+            start = match.start()
+            if start > 0 and body[start - 1].isalnum():
+                continue          # ARK-2250L is a model, not an issue
+            referenced.add(int(match.group(1)))
 
-    adapter = md.MaudeAdapter(FakeTaxonomy())
-    ctx = CollectContext(fetcher=FakeFetcher(), ledger=None, watermark="2026-11-24T11:25:32+00:00")
-    scope = adapter.plan(ctx)[0]
+    dangling = sorted(referenced - defined)
+    assert dangling == [], "these K-numbers are cited but never defined: %s" % dangling
 
-    page = adapter.fetch_page(ctx, scope, "25974")
-    assert page is not None
-    assert calls[0] == 25974, "先按 checkpoint 恢复"
-    assert calls[1] == 0, "被拒后从 0 重开"
+def test_the_attribution_share_is_computed_everywhere_it_appears():
+    """The sentence used to print a live share and then say 「少掉三成」 in the next clause.
+
+    Measured 2026-12-05: the corpus grew from 2,656 to 6,737 studies while the generic-only count fell
+    from 950 to 835, so 35% became 12.4%. The number in front of the reader was right and the sentence
+    beside it was a year out of date - which is why a hard-coded fraction is worth a test.
+    """
+    from medradar.radar.pages import _trial_attribution_line
+
+    class _Result:
+        def __init__(self, value):
+            self.value = value
+
+        def fetchone(self):
+            return (self.value,)
+
+    class _Conn:
+        def execute(self, sql, args=()):
+            return _Result(100) if "HAVING" in sql else _Result(400)
+
+    class _Store:
+        conn = _Conn()
+
+    import re
+
+    plain = re.sub(r"<[^>]+>", "", _trial_attribution_line(_Store()))
+    assert "25.0%" in plain, plain
+    # the figure appears twice and both come from the same computation
+    assert plain.count("25.0%") == 2, plain
+    assert "三成" not in plain

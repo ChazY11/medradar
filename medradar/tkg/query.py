@@ -26,16 +26,29 @@ from typing import Any, Iterable, Mapping
 
 from .store import TKGStore, normalize_moment
 
-#: Serving process snapshot cache. A view request used to re-read and JSON-decode all 22k nodes
-#: and 17k edges; a phone opens several views, so the same snapshot was rebuilt concurrently.
-#: Keyed by file identity (path + mtime + size) and the two cutoffs, so a scheduler write
-#: invalidates it without any explicit signalling.
+#: Serving process snapshot cache, keyed by file identity (path + mtime + size) and the two
+#: cutoffs, so a scheduler write invalidates it without any explicit signalling.
+#:
+#: The TTL used to be 20 s, which was shorter than the thing it was caching. Measured on the
+#: production store 2026-12-05: rebuilding this snapshot takes **17.1 s** (138,417 nodes and
+#: 108,808 edges after the as-of cut), and *technology_map* on top of a warm snapshot takes 1.6 s.
+#: A 20 s entry therefore expired before the next request could benefit, so roughly every third
+#: request paid the full rebuild - and on a single-worker process that rebuild also stops every
+#: other request. The earlier note here said "22k nodes and 17k edges", which was true when it was
+#: written and is now six times too small; the numbers in a comment are a measurement with a date,
+#: not a fact.
+#:
+#: 600 s is two scheduler cycles. The answer cannot change faster than a cycle, so one cycle would
+#: already be correct; the second is headroom so that a rebuild landing just before a cycle boundary
+#: does not force another one immediately. It also stops the cache from expiring between two runs
+#: that could not have produced a different answer.
 _SNAPSHOT_CACHE: dict[tuple[Any, ...], tuple[float, dict[str, Any]]] = {}
 _SNAPSHOT_CACHE_LOCK = threading.Lock()
-SNAPSHOT_CACHE_TTL_SECONDS = 20.0
+SNAPSHOT_CACHE_TTL_SECONDS = 600.0
 #: Two entries is deliberate: the live cutoff plus one historical cutoff (the changes diff).
-#: Each entry is the whole graph in Python objects (~100 MB here); an unbounded cache would put
-#: the 4 GB host at risk for a caching win that only matters on repeat views.
+#: Each entry is the whole graph in Python objects - and that is now hundreds of megabytes, not
+#: the ~100 MB this note used to claim. Two entries on a 3.7 GB host that already runs a 2.9 GB
+#: SQLite store and a swap file is a real cost, so the count stays two and the TTL does the work.
 _SNAPSHOT_CACHE_MAX = 2
 
 

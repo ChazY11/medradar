@@ -21,11 +21,12 @@ import json
 import os
 import threading
 import time
+from datetime import datetime
 from contextlib import contextmanager
 from pathlib import Path
 from typing import Any, Iterator, Mapping
 
-from fastapi import APIRouter, HTTPException, Query, Response
+from fastapi import APIRouter, Header, HTTPException, Query, Response
 from fastapi.responses import HTMLResponse, JSONResponse
 
 from .graph import (
@@ -649,6 +650,99 @@ def build_router(service: RadarService | None = None) -> APIRouter:
                     for item in items:
                         item["count"] = None
         return {"schema": SCHEMA, "count": len(items), "items": items}
+
+    @router.get("/outside-beacon")
+    def outside_beacon_state() -> dict[str, Any]:
+        """The last reading and what it means, as data.
+
+        The page states the same verdict; this exists so a monitor does not have to parse Chinese out
+        of HTML. `state` is the field to branch on - ``answering`` / ``failing`` / ``stale`` /
+        ``unmeasured`` - and the last two are deliberately not the same thing:
+
+        * ``stale`` means the observer stopped. It says nothing about the site, in either direction;
+        * ``unmeasured`` means there is no reading at all.
+
+        A monitor that treats `stale` as `answering` will be quiet through a real outage; one that
+        treats it as `failing` will page someone about a dead probe. The names are separate so that
+        choice is explicit.
+
+        Unauthenticated on purpose: it exposes the site's own availability, which is already public.
+        """
+        base = os.environ.get("MEDRADAR_RADAR_DIR", "").strip()
+        record: dict[str, Any] = {}
+        age_minutes = None
+        if base:
+            try:
+                record = json.loads((Path(base) / "outside_probe.json").read_text(encoding="utf-8"))
+            except (OSError, ValueError):
+                record = {}
+        if record.get("received_at"):
+            try:
+                moment = datetime.strptime(str(record["received_at"]), "%Y-%m-%dT%H:%M:%SZ")
+                age_minutes = (datetime.utcnow() - moment).total_seconds() / 60.0
+            except ValueError:
+                age_minutes = None
+        from .pages import _outside_sentence
+
+        sentence, passed, state_name, facts = _outside_sentence(record, age_minutes)
+        return {
+            "schema": SCHEMA,
+            # `configured` distinguishes "nobody told this process where the radar directory is" from
+            # "the directory is set and has no beacon yet". Both produce state=unmeasured, and reading
+            # them as the same thing would hide a deployment mistake behind "no data yet".
+            "configured": bool(base),
+            "state": state_name,
+            "sentence": sentence,
+            "sentence_passed": passed,
+            "facts": facts,
+            "observer": record.get("observer"),
+            "received_at": record.get("received_at"),
+            "failing": record.get("failing"),
+            "age_minutes": None if age_minutes is None else round(age_minutes, 1),
+        }
+
+    @router.post("/outside-beacon")
+    def outside_beacon(payload: dict[str, Any],
+                       x_medradar_beacon: str | None = Header(None,
+                                                              alias="X-Medradar-Beacon")
+                       ) -> dict[str, Any]:
+        """One probe result from the outside observer, stored where `/ops` reads it.
+
+        This site cannot test its own availability: a connect to its own public IP takes the
+        loopback path, so an in-host probe measures the loopback and calls it the world. The
+        observer on the second box reaches the site over the internet and sees what a reader sees;
+        measured 2026-12-05, ~400 ms per route, so its verdict is the only one that is evidence.
+
+        Authenticated with a shared token. A beacon anyone can POST is a beacon that can report
+        "fine" while the site is down, which is worse than no beacon - so an unset token means the
+        endpoint refuses rather than accepts.
+
+        The body is stored verbatim apart from a received-at stamp. It is the observer's claim, not
+        ours; `/ops` labels it with who said it.
+        """
+        expected = os.environ.get("MEDRADAR_BEACON_TOKEN", "").strip()
+        if not expected:
+            raise HTTPException(503, detail={"code": "beacon_not_configured"})
+        if (x_medradar_beacon or "").strip() != expected:
+            raise HTTPException(403, detail={"code": "bad_beacon_token"})
+        if not isinstance(payload, Mapping):
+            raise HTTPException(400, detail={"code": "bad_beacon_body"})
+        base = os.environ.get("MEDRADAR_RADAR_DIR", "").strip()
+        if not base:
+            raise HTTPException(503, detail={"code": "radar_dir_unknown"})
+        record = dict(payload)
+        record["received_at"] = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+        target = Path(base) / "outside_probe.json"
+        # Atomic: a reader must never see half a beacon. Same directory, so the rename is atomic.
+        temporary = target.with_suffix(".json.tmp")
+        try:
+            temporary.write_text(json.dumps(record, ensure_ascii=False, sort_keys=True),
+                                 encoding="utf-8")
+            temporary.replace(target)
+        except OSError as error:
+            raise HTTPException(500, detail={"code": "beacon_not_stored",
+                                             "message": str(error)}) from error
+        return {"schema": SCHEMA, "stored": True, "received_at": record["received_at"]}
 
     @router.post("/watchlists")
     def create_watchlist(payload: dict[str, Any]) -> dict[str, Any]:

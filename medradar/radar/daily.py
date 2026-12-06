@@ -1,0 +1,298 @@
+"""MedRadar Daily: one dated page that answers 「昨天医疗器械行业发生了什么」 without a query.
+
+Round 359, founder directive: 「先把第一份报纸印出来」. `tools/daily_collect.py` fetches and shapes one day's events
+from four primary sources; this module renders them.
+
+**What the page must do, from the directive's first phase:**
+
+   1. 自动获取真实医疗器械行业资讯   - four sources, measured reachable, each item carrying its own URL
+   2. 使用 DeepSeek 进行筛选、分类、去重和摘要  - **not yet: no API key exists on the host.** The page says so in
+      its own method line rather than implying a model ran. Classification and dedupe are rules that can be read.
+   3. 优先呈现重要行业事件           - merger > approval > clinical > regulatory > clearance > trial
+   4. 提供真实来源、披露时间和原文链接 - every item prints its publication time and links its source(s)
+   5. 自动生成每日情报页面，并支持历史日期查询 - /daily is today, /daily/<date> is any day we kept
+   6. 将重要资讯关联现有企业、器械、专利和科研档案 - items carry an entity link when a register name appears
+
+**And the honesty rules the rest of the site already holds to.** A day with no items says the day is empty; a source
+that failed is listed as failed with its error rather than quietly omitted; an item reported by two outlets is one
+item with two sources; and the method line states that no model was called.
+"""
+
+from __future__ import annotations
+
+import datetime as dt
+import html
+import json
+from pathlib import Path
+from typing import Any, Mapping, Sequence
+
+KIND_LABEL = {
+    "merger": "并购与交易",
+    "approval": "审批与批准",
+    "clinical": "临床与科研",
+    "regulatory": "监管变化",
+    "clearance": "器械清关",
+    "trial": "临床试验",
+    "other": "其他",
+}
+KIND_TONE = {
+    "merger": "hot", "approval": "hot", "clinical": "warm",
+    "regulatory": "warm", "clearance": "calm", "trial": "calm", "other": "calm",
+}
+SOURCE_LABEL = {
+    "news": "行业媒体",
+    "filing": "SEC 申报",
+    "clearance": "FDA 清关",
+    "trial": "临床试验注册",
+}
+
+
+def esc(value: Any) -> str:
+    return html.escape(str(value if value is not None else ""), quote=True)
+
+
+def n(value: Any) -> str:
+    try:
+        return f"{int(value):,}"
+    except (TypeError, ValueError):
+        return "—"
+
+
+def daily_dir(root: Path | None = None) -> Path:
+    if root is not None:
+        return root
+    try:
+        from .paths import radar_paths
+
+        return radar_paths().root / "daily"
+    except Exception:  # noqa: BLE001
+        return Path("data/radar/daily")
+
+
+def available_dates(root: Path | None = None) -> list[str]:
+    """Every date we have a brief for, newest first."""
+    directory = daily_dir(root)
+    if not directory.is_dir():
+        return []
+    out = []
+    for path in directory.glob("*.json"):
+        stem = path.stem
+        if len(stem) == 10 and stem[4] == "-" and stem[7] == "-":
+            out.append(stem)
+    return sorted(out, reverse=True)
+
+
+def load(date: str, root: Path | None = None) -> dict[str, Any] | None:
+    path = daily_dir(root) / f"{date}.json"
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except Exception:  # noqa: BLE001 - an absent day is None, not an exception
+        return None
+
+
+def coverage(days: int = 30, *, root: Path | None = None,
+             today: str | None = None) -> list[dict[str, Any]]:
+    """The last `days` calendar days, each marked as briefed or never collected.
+
+    **Why this exists.** `/daily` listed only the dates that had a file, so a stretch of days we never ran looked
+    identical to a stretch of quiet days - the reader saw a short list and could not tell which. The founder's rule is
+    如实说明监测范围与更新状态; a monitoring window that hides its own gaps is not stating its range.
+
+    A day is `briefed` when a JSON exists, `missing` when it does not. `items` is the count that day carried, and
+    `repeats` how many of those were already reported earlier - both read from the file, never assumed.
+    """
+    try:
+        end = dt.date.fromisoformat(today) if today else dt.date.today()
+    except ValueError:
+        end = dt.date.today()
+    briefed = set(available_dates(root))
+    out: list[dict[str, Any]] = []
+    for offset in range(days):
+        day = (end - dt.timedelta(days=offset)).isoformat()
+        if day in briefed:
+            payload = load(day, root) or {}
+            counts = payload.get("counts") or {}
+            out.append({"date": day, "state": "briefed",
+                        "items": int(counts.get("items") or 0),
+                        "repeats": int(counts.get("repeats") or 0)})
+        else:
+            out.append({"date": day, "state": "missing", "items": 0, "repeats": 0})
+    return out
+
+
+def _coverage_block(days: int = 30, *, root: Path | None = None) -> str:
+    """A strip of the last 30 days. A gap says so instead of shrinking the list."""
+    rows = coverage(days, root=root)
+    if not rows:
+        return ""
+    briefed = sum(1 for row in rows if row["state"] == "briefed")
+    missing = len(rows) - briefed
+    cells = []
+    for row in rows:
+        if row["state"] == "briefed":
+            cells.append(f'<a class="daily-day daily-day-on" href="/daily/{esc(row["date"])}"'
+                         f' title="{esc(row["date"])} · {n(row["items"])} 条">'
+                         f'{esc(row["date"][5:])}</a>')
+        else:
+            cells.append(f'<span class="daily-day daily-day-off"'
+                         f' title="{esc(row["date"])} · 这一天没有采集过">{esc(row["date"][5:])}</span>')
+    note = (f'最近 {len(rows)} 天里，<b>{briefed}</b> 天有简报，<b>{missing}</b> 天<b>没有采集过</b>。'
+            '后者是「我们没跑」，不是「那天行业没事发生」——空白天数越多，这份简报的监测范围就越窄。')
+    return ('<section class="card"><h2>监测范围</h2>'
+            f'<p class="small muted">{note}</p>'
+            f'<p class="daily-days">{"".join(cells)}</p></section>')
+
+
+def _item(item: Mapping[str, Any]) -> str:
+    kind = str(item.get("kind") or "other")
+    tone = KIND_TONE.get(kind, "calm")
+    sources = item.get("sources") or []
+    links = " · ".join(
+        f'<a href="{esc(s.get("url"))}" rel="noopener">{esc(s.get("name"))}</a>'
+        for s in sources) or '<span class="muted">没有链接</span>'
+    entity = ""
+    if item.get("entity_name"):
+        entity = (f'<p class="small">关联档案：'
+                  f'<a href="/company?q={esc(item.get("entity_name"))}">{esc(item.get("entity_name"))}</a>'
+                  f' <span class="muted">DUNS {esc(item.get("entity_duns"))}</span></p>')
+        # Requirement 6: 将重要资讯关联现有企业、器械、专利和科研档案. A DUNS is an identifier; this is the archive's
+        # own reading of the company, so a reader can check the news against what we already hold.
+        context = item.get("entity_context") or {}
+        if context.get("devices") or context.get("name"):
+            name = str(context.get("name") or item.get("entity_name") or "")
+            extra = (f'注册表里名叫 <code>{esc(name)}</code> 的那个法人有 '
+                     f'<b>{n(context.get("devices"))}</b> 台器械 · '
+                     f'<b>{n(context.get("codes"))}</b> 个产品码')
+            # `udi_premarket` has no decision date, so this says what it can: how many premarket records exist and the
+            # highest submission number. It does not say 「最近一次清关」, which the table cannot support.
+            if context.get("premarket_rows"):
+                extra += (f' · 批文记录 <b>{n(context.get("premarket_rows"))}</b> 份，号最大 '
+                          f'<code>{esc(context.get("premarket_max"))}</code>（表里没有决定日期，所以不写「最近」）')
+            entity += f'<p class="small muted">档案读数：{extra}</p>'
+            # The scope of that number. Without it 「14 台」 reads as 「Abbott has 14 devices」, which is wrong by a
+            # factor of 300: measured 2026-12-06, seventeen rows sharing the prefix hold 4,457 between them.
+            if context.get("kindred_entities"):
+                entity += (f'<p class="small muted">同一前缀下另有 '
+                           f'<b>{n(context.get("kindred_entities"))}</b> 个法人、合计 '
+                           f'<b>{n(context.get("kindred_devices"))}</b> 台。'
+                           f'上面的数是那一个法人的，不是整个集团的。</p>')
+        if context.get("reason"):
+            entity += f'<p class="small muted">档案读数有缺口：{esc(context.get("reason"))}。</p>'
+    also = ""
+    if item.get("also_reported_by"):
+        also = (f'<p class="small muted">同一事件另由 '
+                f'{esc("、".join(str(x) for x in item["also_reported_by"]))} 报道。</p>')
+    # A repeat is not news. It keeps its row so the reader can see we did not lose it, but says when it first ran.
+    repeat = ""
+    if item.get("repeat_of"):
+        repeat = (f'<p class="small"><b>这不是今天的新事</b>——首次出现在 '
+                  f'<a href="/daily/{esc(item.get("repeat_of"))}">{esc(item.get("repeat_of"))}</a> 的简报里。</p>')
+    # The model's importance, when it ran. Shown as a number with its scale, never as a mood.
+    score = item.get("importance")
+    weight = f'<span class="small muted">重要性 {esc(score)}/5</span> · ' if isinstance(score, int) else ""
+    summary = str(item.get("summary") or "")
+    return (
+        f'<li class="daily-item daily-{esc(tone)}{" daily-repeat" if item.get("repeat_of") else ""}">'
+        f'<p class="daily-kind">{esc(KIND_LABEL.get(kind, kind))}</p>'
+        f'<h3>{esc(item.get("title"))}</h3>'
+        + (f'<p class="small">{esc(summary)}</p>' if summary else "")
+        + entity
+        + repeat
+        + f'<p class="small muted">{weight}披露时间 {esc(item.get("published_raw") or "来源未给")}'
+          f' · 原文 {links}</p>'
+        + also
+        + '</li>'
+    )
+
+
+def _sources_block(payload: Mapping[str, Any]) -> str:
+    rows = []
+    for entry in payload.get("sources") or []:
+        ok = bool(entry.get("ok"))
+        mark = "✓" if ok else "✗"
+        detail = (f'{n(entry.get("items"))} 条' if ok else esc(str(entry.get("error") or "失败")[:80]))
+        rows.append(f'<tr><td>{esc(SOURCE_LABEL.get(str(entry.get("source")), "离线自测"))}</td>'
+                    f'<td>{mark}</td><td class="small">{detail}</td></tr>')
+    failed = [e for e in (payload.get("sources") or []) if not e.get("ok")]
+    note = ""
+    if failed:
+        note = ('<p class="small"><b>有源没取到。</b>下面列出的失败项当天的内容缺失——'
+                '这不是「那天没有发生那类事件」。</p>')
+    return ('<section class="card"><h2>这一天的采集状态</h2>'
+            '<table class="grid"><thead><tr><th>源</th><th>状态</th><th>结果</th></tr></thead>'
+            f'<tbody>{"".join(rows)}</tbody></table>{note}</section>')
+
+
+def page(date: str, payload: Mapping[str, Any] | None, *, dates: Sequence[str] = (),
+         layout: Any = None, crumbs: Any = None, root: Path | None = None) -> str:
+    """One day of the brief. A missing day is stated as missing."""
+    from . import pages as _pages
+
+    layout = layout or _pages.layout
+    crumbs = crumbs or _pages._crumbs
+
+    if payload is None:
+        body = (crumbs([("首页", "/"), ("每日情报", "/daily"), (date, "")])
+                + f'<h1>每日情报 · {esc(date)}</h1>'
+                + '<div class="gap"><b>这一天没有生成过简报。</b>'
+                '文件不在盘上，所以这不是「那天没有值得报的事」，而是「我们没有在这一天采集过」。</div>'
+                + '<p class="small muted"><a href="/daily">← 回到最新一天</a></p>')
+        return layout(title=f"每日情报 {date} · MedRadar", body=body, active="daily")
+
+    items = payload.get("items") or []
+    counts = payload.get("counts") or {}
+    earlier = [d for d in dates if d < date]
+    later = [d for d in dates if d > date]
+    nav = []
+    if later:
+        nav.append(f'<a href="/daily/{esc(later[-1])}">← 后一天 {esc(later[-1])}</a>')
+    nav.append('<a href="/daily">最新</a>')
+    if earlier:
+        nav.append(f'<a href="/daily/{esc(earlier[0])}">前一天 {esc(earlier[0])} →</a>')
+
+    if items:
+        listing = '<ol class="daily-list">' + "".join(_item(i) for i in items) + '</ol>'
+    else:
+        listing = ('<div class="gap"><b>这一天没有采到条目。</b>'
+                   '四个源都试过了，结果是上面那张表——空的原因是表里写的那个，不是「行业没事发生」。</div>')
+
+    body = (
+        crumbs([("首页", "/"), ("每日情报", "/daily"), (date, "")])
+        + f'<h1>每日情报 · {esc(date)}</h1>'
+        + f'<p class="verdict">这一天我们采到 <b>{n(counts.get("items"))}</b> 条，'
+        + f'其中 <b>{n(counts.get("linked_to_register"))}</b> 条能挂到已建档的企业上'
+        + (f'，<b>{n(counts.get("repeats"))}</b> 条是往期已经报过的（排在后面并标注首次日期）'
+           if counts.get("repeats") else '')
+        + '。不需要搜索，从上往下读就是这一天的行业动态。</p>'
+        + '<p class="small muted">' + " · ".join(nav) + '</p>'
+        + f'<p class="small muted">生成于 {esc(payload.get("generated_at"))}。'
+        + esc(payload.get("method") or "") + '</p>'
+        + listing
+        + _sources_block(payload)
+        + _coverage_block(root=root)
+        + '<p class="small muted"><a href="/intel">深度报道与并购分析 →</a></p>'
+    )
+    return layout(title=f"每日情报 {date} · MedRadar", body=body, active="daily")
+
+
+def index(*, root: Path | None = None, layout: Any = None, crumbs: Any = None) -> str:
+    """`/daily`: the newest brief, plus every date we hold."""
+    dates = available_dates(root)
+    if not dates:
+        from . import pages as _pages
+
+        layout = layout or _pages.layout
+        crumbs = crumbs or _pages._crumbs
+        body = (crumbs([("首页", "/"), ("每日情报", "")])
+                + '<h1>每日情报</h1>'
+                + '<div class="gap"><b>还没有任何一天的简报。</b>'
+                '采集脚本还没有在这一台机器上跑过——所以这里是空的，不是「行业没有动态」。</div>'
+                + '<p class="small muted">生成命令：<code>python tools/daily_collect.py</code></p>')
+        return layout(title="每日情报 · MedRadar", body=body, active="daily")
+    newest = dates[0]
+    payload = load(newest, root)
+    rendered = page(newest, payload, dates=dates, layout=layout, crumbs=crumbs, root=root)
+    if len(dates) > 1:
+        links = " · ".join(f'<a href="/daily/{esc(d)}">{esc(d)}</a>' for d in dates[:30])
+        rendered = rendered.replace('</main>', f'<p class="small muted">历史：{links}</p></main>', 1)
+    return rendered

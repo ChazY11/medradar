@@ -203,6 +203,23 @@ class ResourceGuard:
         if snap.available_mb is None:
             return GuardDecision(True, "available memory unknown; the guard does not block", detail)
         needed = max(self.min_available_mb, (snap.total_mb or 0) * self.min_available_fraction)
+        # A model that wants more headroom than the host physically has is a different decision
+        # from a host that is merely busy. Measured 2026-12-05 on the 2 vCPU / 4 GB production box:
+        # the AI lane asks for 3,300 MB x 1.5 = **4,950 MB of headroom** against a **3,724 MB
+        # total**, so the guard could never pass no matter what was closed - while its message said
+        # "available memory is below the floor", which reads as "free something and retry". That
+        # sentence sends the operator to the wrong remedy, so the arithmetic is now checked against
+        # the machine before it is checked against the current reading.
+        if estimated_model_mb and estimated_model_mb * 1.5 > (snap.total_mb or 0):
+            detail["needed_mb"] = round(estimated_model_mb * 1.5, 1)
+            detail["total_mb"] = snap.total_mb
+            return GuardDecision(
+                False,
+                "the model needs about %d MB of headroom, more than this host's %d MB total: "
+                "freeing memory cannot help, the model has to be smaller"
+                % (round(estimated_model_mb * 1.5), round(snap.total_mb or 0)),
+                detail,
+            )
         needed = max(needed, estimated_model_mb * 1.5 if estimated_model_mb else needed)
         if snap.available_mb < needed:
             detail["needed_mb"] = round(needed, 1)

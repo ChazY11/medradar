@@ -34,9 +34,25 @@ from pathlib import Path
 #: Sources that were already dead when this check was written. Measured 2026-12-05. Each carries why, so the next session can tell "known" from
 #: "excused": the probe still reports them, the page still discloses the gap, and KNOWN_ISSUES K-23 tracks what each one needs.
 KNOWN_DEAD: dict[str, str] = {
-    "openalex": "2,296 consecutive failures, never succeeded - needs an API key or a new route (K-23)",
-    "openfda_maude": "572 consecutive failures, never succeeded - the bulk load is the only data; live sweep blocked (K-23)",
-    "draeger_official": "561 consecutive failures, last success 2026-11-19 - vendor page layout or access (K-23)",
+    # Every one of these says why, so "excused" is a reason and not a shrug: the probe still reports
+    # it, the page still discloses the gap, and KNOWN_ISSUES K-23 tracks it.
+    #
+    # The counts are the ones measured 2026-12-05 while chasing each source to its own last message.
+    # They are already stale: the ledger said 2,304 / 590 / 561 an hour later, because these keep
+    # climbing until the fixes are deployed - the running release is built from 2026-11-23 and has
+    # neither the BUDGET exclusion nor the ACCESS_REFUSED->BLOCKED rule. So read the number as "where
+    # it stood when the reason was written", not as a live count; the live count is on /sources.
+    "openalex": "2,304 consecutive failures, never succeeded - a counting bug charged a spent request "
+                "budget to the source's health (fixed on the branch, bac8e3e0), and the free tier now "
+                "returns whole windows (2424dccf); the remainder needs a key for `imaging_guidance` "
+                "only (K-25, K-23)",
+    "openfda_maude": "590 consecutive failures, 400 Bad Request on every window - the stranded-cursor "
+                     "shape, fixed on the branch (6abca3cf / ab1b01cb); the bulk load is still the "
+                     "only data until that deploys (K-23)",
+    "draeger_official": "561 consecutive failures, last success 2026-11-19 - the site refuses automated "
+                        "access (403). That is its answer, not our bug; it should read ACCESS_BLOCKED "
+                        "after three refusals, and that rule is on the branch, not in the release "
+                        "(K-23)",
 }
 
 DEFAULT_STATE = "/var/lib/medradar-radar-health/last.json"
@@ -91,6 +107,21 @@ def audit(state_path: str) -> dict:
     known = [row for row in broken if row["source_id"] in KNOWN_DEAD]
     fresh = [row for row in broken if row["source_id"] not in KNOWN_DEAD]
     healthy = [row for row in rows if not row["failed"]]
+    # An excuse outlives the problem it excuses unless something says otherwise, so this check must
+    # start saying "delete that entry" once a deploy lands - otherwise the exemption hides the next
+    # real breakage of the same source forever, which is the exact failure mode the list was invented
+    # to avoid.
+    #
+    # Two of the three can recover and one cannot, and the difference is worth stating because I wrote
+    # "every source in KNOWN_DEAD has a fix on the branch" and that was wrong for the third:
+    #   openalex        a counting bug charged a spent budget to the source; fixed -> will stop failing
+    #   openfda_maude   the window query returns 400; fixed -> will stop failing
+    #   draeger         the vendor answers 403. **That will not change.** The only thing the branch
+    #                   alters is the label - ACCESS_BLOCKED instead of a climbing FAILED - so
+    #                   `recovered` can never fire for it, and that is correct rather than a gap in
+    #                   this check.
+    recovered = [row for row in rows
+                 if row["source_id"] in KNOWN_DEAD and not row["failed"]]
 
     verdict = "fail" if fresh else "pass"
     return {
@@ -99,7 +130,11 @@ def audit(state_path: str) -> dict:
         "healthy": len(healthy),
         "known": known,
         "fresh_breakage": fresh,
+        "recovered": recovered,
         "summary": (f"{len(healthy)} 个源在正常更新 · {len(known)} 个已知失效（K-23）"
+                    + (f" · **{len(recovered)} 个豁免已过时**（"
+                       + ", ".join(r["source_id"] for r in recovered)
+                       + " 现在正常了，从 KNOWN_DEAD 删掉）" if recovered else "")
                     + (f" · **{len(fresh)} 个新坏掉**：{', '.join(r['source_id'] for r in fresh)}" if fresh else "")),
     }
 

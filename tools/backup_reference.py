@@ -79,6 +79,10 @@ def check(db: str = DEFAULT_DB, dest: str = DEFAULT_DEST, *, max_age_days: int =
         connection = _connect_ro(str(newest))
         try:
             rows = int(connection.execute("SELECT COUNT(*) FROM udi_device").fetchone()[0])
+            snapshot_tables = {
+                row[0] for row in connection.execute(
+                    "SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'")
+            }
             integrity = "ok"
         finally:
             connection.close()
@@ -91,7 +95,35 @@ def check(db: str = DEFAULT_DB, dest: str = DEFAULT_DEST, *, max_age_days: int =
     if age_days > max_age_days:
         return {"verdict": "fail", "reason": f"最新备份 {age_days:.1f} 天前（上限 {max_age_days} 天）",
                 "newest": newest.name, "age_days": round(age_days, 1), "rows": rows}
-    return {"verdict": "ok", "newest": newest.name, "age_days": round(age_days, 1), "rows": rows}
+
+    # K-12, measured 2026-12-05: this function returned `ok` for a two-day-old snapshot while the live
+    # store had gained **15 tables** since - `pma_approval`, `trial_official`, `company_spelling` and
+    # the FTS indexes. Counting rows in `udi_device` proves one table is readable; it says nothing about
+    # the ones that did not exist when this check was written. A backup that cannot restore the current
+    # schema is not a backup, so the schema is compared and a gap fails the check.
+    try:
+        source_connection = _connect_ro(db)
+        try:
+            source_tables = {
+                row[0] for row in source_connection.execute(
+                    "SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'")
+            }
+        finally:
+            source_connection.close()
+    except sqlite3.Error:
+        source_tables = set()
+
+    missing = sorted(source_tables - snapshot_tables) if source_tables else []
+    tables = {"source": len(source_tables), "snapshot": len(snapshot_tables), "missing": missing}
+
+    if missing:
+        return {"verdict": "fail",
+                "reason": (f"最新备份 {newest.name} 缺 {len(missing)} 张表，恢复不出当前 schema："
+                           + "、".join(missing[:6]) + ("…" if len(missing) > 6 else "")),
+                "newest": newest.name, "age_days": round(age_days, 1), "rows": rows, "tables": tables}
+
+    return {"verdict": "ok", "newest": newest.name, "age_days": round(age_days, 1), "rows": rows,
+            "tables": tables}
 
 
 def take(db: str, dest: str, *, keep: int = 2) -> dict[str, object]:
@@ -134,6 +166,27 @@ def take(db: str, dest: str, *, keep: int = 2) -> dict[str, object]:
         removed.append(old.name)
         old.unlink(missing_ok=True)
 
+    # K-12: three row counts were verified and fifteen tables were never looked at. Measured
+    # 2026-12-05: the 2026-12-03 snapshot reported `ok` while the live store had since gained
+    # `pma_approval`, `trial_official`, `company_spelling` and ten FTS tables - a backup that called
+    # itself verified was missing a third of the schema. Counting rows in three named tables cannot
+    # notice a table that did not exist when the check was written, so compare the schema instead.
+    source_tables: list[str] = []
+    snapshot_tables: list[str] = []
+    try:
+        src = sqlite3.connect("file:%s?mode=ro" % db, uri=True)
+        source_tables = sorted(row[0] for row in src.execute(
+            "SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'"))
+        src.close()
+        snap = sqlite3.connect("file:%s?mode=ro" % target, uri=True)
+        snapshot_tables = sorted(row[0] for row in snap.execute(
+            "SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'"))
+        snap.close()
+    except Exception:  # noqa: BLE001 - a schema comparison must never fail the backup itself
+        pass
+
+    missing = [name for name in source_tables if name not in snapshot_tables]
+
     return {
         "verdict": "ok",
         "file": target.name,
@@ -142,6 +195,10 @@ def take(db: str, dest: str, *, keep: int = 2) -> dict[str, object]:
         "counts": expected,
         "kept": [p.name for p in backups(target_dir)],
         "removed": removed,
+        # Should always read `missing: []`: the snapshot is a copy of this database taken by the
+        # online backup API, so a non-empty list means the copy is not what it claims to be.
+        "tables": {"source": len(source_tables), "snapshot": len(snapshot_tables),
+                   "missing": missing},
     }
 
 

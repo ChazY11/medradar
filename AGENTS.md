@@ -25,6 +25,7 @@ strategy file (directive §12).
 | What is broken today | `KNOWN_ISSUES.md` |
 | What must pass before a commit | `QUALITY_GATES.md` |
 | Nightly / deploy / probe operation | `docs/radar/OPS.md` (generated) |
+| The order to merge this branch in | `docs/radar/MERGE_PLAN.md` (re-read its counts; they age) |
 
 **Do not treat a plan, a prototype or an unverified claim as shipped.** If `PROJECT_STATE.yaml` and a page disagree, the page and the database
 win, and the state file is the bug.
@@ -44,6 +45,74 @@ win, and the state file is the bug.
 7. **COMMIT** — branch → PR → CI green → merge. `feat/intel-v2` is the working branch; `main` is the reference ref.
 8. **LEARN** — a failure worth remembering goes into `LEARNINGS.md` with prevention, and into a test when it can be automated.
 9. **CONTINUE** — next item from the backlog, or stop and write a checkpoint.
+
+## Editing a large file
+
+`medradar/radar/pages.py` is **12,090 lines** with **265 functions**, and it repeats itself: 12 branches open
+`body = f` + three quotes, 26 open `return {`, 193 open `<p class="small muted">`. **Any anchor shorter than a few
+lines is likely to be ambiguous, and it fails in two ways that both look like success:**
+
+- **two matches** — the edit lands on the first one, which may be a different function
+- **one match** — *uniqueness is not location*: a unique anchor can still sit 4,500 lines above the function it was
+  meant for
+
+Both happened here. In one round `"sample": sample}` matched `_patents`' return instead of `summary`'s; in another a
+body assignment that was unique in the file belonged to a `landing` page rather than the map, and only a `NameError`
+at render time caught it.
+
+**Before editing any file over ~500 lines, check the anchor:**
+
+```
+python tools/anchor_check.py medradar/radar/pages.py --anchor-file anchor.txt
+python tools/anchor_check.py medradar/radar/groups.py 'def summary(store, group: Group) -> dict[str, Any]:'
+python tools/anchor_check.py medradar/radar/pages.py --context 2 'return {'
+```
+
+It prints every match with its line number **and its enclosing function** — the second column is the point, because a
+unique match in the wrong function passes a uniqueness check. Exit `0` unique, `1` ambiguous, `2` absent.
+
+**Then edit one insertion at a time and re-import after each.** A `NameError` at render time costs a rebuild; an
+`anchor_check` costs 0.2 seconds.
+
+## Measuring
+
+Three instruments in this repository lie quietly, all measured the hard way in one session. Each one produced a number
+that looked wrong about the code and was wrong about the measurement.
+
+**1. PowerShell `>` does not pass bytes through.** `python tool.py --stdout > out.txt` writes UTF-16, so a 14,156-byte
+file becomes 27,466 bytes and a diff of the two looks like a 94% generator bug. It was the redirect. Use
+`subprocess.run(...).stdout`, or `Set-Content -Encoding UTF8` and check the byte count before believing a comparison.
+This corrupted three separate measurements in one session; two were caught only because the number was implausible.
+
+**2. `pytest -q` prints no summary line here.** Measured on a six-test file:
+
+```
+-q                                      no "passed" line at all
+-q --no-header                          no "passed" line at all
+-q --no-header -p no:cacheprovider      no "passed" line at all
+(no -q)                                 6 passed in 0.07s
+```
+
+So `python -m pytest -q | tail -1` shows dots and no count. To quote a number, drop `-q`, or count with
+`python -m pytest tests --collect-only -q`.
+
+**3. `Path.read_text()` normalises newlines; `read_bytes()` does not.** A file that is CRLF on disk and LF in git reads
+as LF through `read_text`, so a text comparison passes where a byte comparison fails. `tools/README.md` is exactly
+this case: 14,298 bytes with 142 CRLF on the working copy, 14,156 bytes with none in the blob, and `--check` passes on
+both because it compares text. **Do not "optimise" such a check to bytes** - the checkout is LF and a Windows
+regeneration can be CRLF.
+
+**4. A triple quote written inside your own prose ends the docstring.** Recording a measurement that contains a
+`body = f` followed by three quote characters, or a test whose header quotes the anchor it checks, closes the
+string early and the file stops parsing - at a line the error message points to, which is *after* the real
+mistake. This happened four times in one session: a round-13 test header, the anchor tool twice, and the
+front-door test. Describe the literal instead of quoting it (write 「三引号」 rather than the characters), or use
+four quotes, and if a syntax error names a Chinese character that looks perfectly fine, suspect the docstring
+closed above it.
+
+**The common shape**: all four are a number about the wrong subject. Before quoting a measurement, ask what the
+instrument produced rather than what the code produced - the answer is in `LEARNINGS.md`'s 「一个数在对错的题目上」,
+which lists eleven more.
 
 ## Hard rules
 

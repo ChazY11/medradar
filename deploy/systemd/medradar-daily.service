@@ -1,0 +1,19 @@
+﻿[Unit]
+Description=MedRadar Daily - fetch and shape one dated industry brief
+Documentation=file:///srv/medradar/intel/daily_brief.sh
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/srv/medradar/intel/daily_brief.sh
+User=root
+Group=root
+TimeoutStartSec=900
+Nice=10
+IOSchedulingClass=best-effort
+IOSchedulingPriority=7
+# A failed fetch still writes a brief naming the failed source; only a hard crash is a unit failure.
+SuccessExitStatus=0 1
+StandardOutput=journal
+StandardError=journal

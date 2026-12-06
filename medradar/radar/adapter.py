@@ -356,11 +356,20 @@ def run_source(adapter: SourceAdapter, ctx: CollectContext, *, resume: bool = Tr
                 scope_ok = False
                 errors.append({"phase": "fetch", "scope": scope.scope_id, "kind": kind,
                                "message": f"{type(error).__name__}: {error}"[:800]})
-                if not ctx.dry_run:
+                if not ctx.dry_run and kind != "BUDGET":
                     ledger.note_source_failure(source, run_id=ctx.run_id,
                                                message=f"{scope.scope_id}: {type(error).__name__}: {error}",
                                                kind=kind, retryable=retryable)
-                ctx.emit(f"[{source}] scope {scope.scope_id} failed: {kind}: {error}")
+                elif kind == "BUDGET":
+                    # A budget is this cycle's ceiling, not the source's health. Recording it as a
+                    # failure is how `openalex` reached **2,304 consecutive failures** while every
+                    # individual request was fine: measured 2026-12-05 on the production ledger, its
+                    # last message reads `BudgetExceeded: request budget exhausted (4)` - four
+                    # requests, not four errors. The scope stays unrecorded, so the next cycle
+                    # resumes it rather than the source looking broken.
+                    ctx.emit(f"[{source}] budget spent at {scope.scope_id}; the next cycle resumes")
+                else:
+                    ctx.emit(f"[{source}] scope {scope.scope_id} failed: {kind}: {error}")
                 break
 
             counters["pages"] += 1

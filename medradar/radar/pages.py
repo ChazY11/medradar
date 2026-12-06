@@ -45,6 +45,7 @@ from typing import Any, Mapping, Sequence
 # a dead constant with the live value (300.0) is the kind of thing a later reader "fixes" in good faith.
 
 from .theme import CSS  # the visual layer lives in `theme.py`, so a redesign is a reviewable CSS diff
+from .map_svg import render_technology_map  # the map picture is drawn from the same payload, not a second query
 
 
 _CSS = f"<style>{CSS}</style>"
@@ -52,6 +53,12 @@ _CSS = f"<style>{CSS}</style>"
 import re
 
 from .gaps import GAP_TEXT
+from .people import looks_like_organisation, split_officials  # the officials column mixes the two
+from .person_svg import ROLE_LABEL, render_person_graph  # one person's trials, server-rendered
+from .voice import share as voice_share  # a derived figure, computed rather than typed
+from .voice import ratio as voice_ratio  # a multiple, computed from two counts
+from .voice import say as voice_say  # a sentence that only uses the facts it was given
+from .voice import stray_numbers  # a sentence may only use the numbers it was built from
 from . import quiet
 
 
@@ -110,6 +117,8 @@ def layout(*, title: str, body: str, active: str = "", meta: str = "") -> str:
         '<a class="skip" href="#content">跳到正文</a>'
         '<header><div class="wrap"><div class="brand"><i class="mark"></i>MedRadar'
         '<span>医疗器械情报</span></div><nav>'
+        + link("/daily", "每日情报", "daily")
+        + link("/intel", "深度报道", "intel")
         + link("/", "设备查询", "device")
         + link("/paper", "论文反查", "paper")
         + link("/map", "科技地图", "map")
@@ -218,6 +227,85 @@ def _relative_age(stored: Mapping[str, Any]) -> str | None:
     return f"{int(seconds // 86400)} 天前"
 
 
+def _landing_verdict(stats: Mapping[str, Any]) -> str:
+    """The front page's answer, stated first and carrying its own numbers.
+
+    `verdict_sweep.py` counts `.verdict` blocks: **15 of 16 pages had one and the homepage did
+    not**. It was not short of numbers - they sat in a row of stat cards below the search box, so a
+    reader had to scroll past the form to find out what the site holds. The same figures stated
+    first is the difference between a form and an answer.
+
+    A value that could not be read arrives here as None and renders as an em dash through `n()`,
+    never as zero - the strip below already refuses to print "失效记录 0" about a corpus holding
+    348,742 of them, and the first sentence must not be the one place that slips.
+    """
+    shown = [(label, value) for label, value in stats.items() if value is not None][:4]
+    if not shown:
+        return ""
+    parts = "、".join(f'<b>{n(value)}</b> {esc(label)}' for label, value in shown)
+    sentence = ('这个库现在有 ' + parts +
+                '；输入一个 K 号、DI、DUNS、型号、品牌或公司名，一次查完它的批文、现场失效、'
+                '在研试验、专利与相关论文——全部来自本地数据，不联网。')
+    # The first constrained-generation site on the site: every number in that sentence has to be one
+    # of the counts it was built from, and `voice` is the same guard a generated sentence would face.
+    # `n()` formats with grouping, and `voice.allowed_numbers` admits the grouped form, so a passing
+    # sentence stays passing; the check exists to catch a template edited to say "合计 5,000 条" out
+    # of habit, which reads like a fact and is not one.
+    stray = stray_numbers(sentence, {label: value for label, value in shown})
+    if stray:
+        plain = "、".join(esc(label) for label, _ in shown)
+        return (f'<p class="verdict">这个库现在有 {plain} '
+                f'（数字读不出来，见下方的表）。</p>')
+    return f'<p class="verdict">{sentence}</p>'
+
+
+def _landing_intel(limit: int = 3) -> str:
+    """What the desk holds, as the first thing on the front page.
+
+    Founder directive 002: the front door used to be a search box, so 「it required the reader to already know what
+    they were looking for」. This block answers 「今天发生了什么」 without a query, and the order of the whole page
+    changed with it - see where `landing` puts it.
+
+    **Two cases, and they are different.** With records it lists them. With none it says 「这一栏现在是空的」 and
+    names the file it reads, because an empty desk and a quiet news day are not the same fact and a reader cannot
+    tell them apart from silence.
+    """
+    from . import intel as _intel
+
+    try:
+        events, generated = _intel.load_events()
+    except Exception:  # noqa: BLE001 - a broken record file must not take the front page down
+        events, generated = [], ""
+    head = ('<section class="card intel-front"><h2>情报台 · 打开就能看的那几条</h2>')
+    if not events:
+        return (head
+                + '<p>这一栏现在是空的——<b>因为还没有可发布的记录，不是「今天没有新情报」</b>。'
+                '两者的区别很重要：一个是我们没写，一个是我们看了没发现。</p>'
+                '<p class="small muted">记录文件：<code>medradar/radar/intel/events.json</code>。</p>'
+                '</section>')
+    cards = []
+    for event in events[:limit]:
+        counts = event.get("status_summary") or {}
+        # Built before the f-string on purpose: `tools/link_audit.py` reads `pages.py` as text, and a href written as
+        # `/intel/{esc(event.get("id"))}` parses to the literal `/intel/{esc(event.get(` and is reported as a route
+        # that does not exist. As a bare placeholder it resolves to the `/intel/` prefix, which is the route.
+        event_url = f'/intel/{esc(event.get("id"))}'
+        cards.append(
+            '<article class="intel-front-item">'
+            f'<h3><a href="{event_url}">{esc(event.get("headline"))}</a></h3>'
+            f'<p>{esc(event.get("one_line"))}</p>'
+            f'<p class="small muted">首次读到 {esc(event.get("discovered_at"))}'
+            f' · 已完成交割 {n(counts.get("completed") or 0)}'
+            f' · 已签约未交割 {n(counts.get("signed_not_closed") or 0)}'
+            f' · 仅公告 {n(counts.get("announced_only") or 0)}</p>'
+            '</article>')
+    tail = ('<p class="small muted">每条事实都能点到一手来源；每条判断都标了它是判断。'
+            '记录文件生成于 ' + esc(generated) + '。'
+            f' <a href="/intel">全部情报 →</a></p>'
+            if generated else f' <a href="/intel">全部情报 →</a></p>')
+    return head + '<p class="small muted">这一块不需要你输入任何关键词。</p>' + "".join(cards) + tail + '</section>'
+
+
 def landing(*, stats: Mapping[str, Any], examples: Sequence[tuple[str, str]],
             counts_at: str | None = None, data: Mapping[str, Any] | None = None) -> str:
     """The front door. It used to describe the product; the newest publications are now on it.
@@ -291,9 +379,31 @@ def landing(*, stats: Mapping[str, Any], examples: Sequence[tuple[str, str]],
             f'<th>领域</th></tr></thead><tbody>{rows}</tbody></table></div>')
     else:
         recent_block = ""
+    # Round 280. The ten group hubs existed and nothing linked to them. Measured on the live landing page
+    # 2026-12-05: **zero of the ten names appeared**, and no `href` pointed at a group - so the only way in
+    # was to guess that 「强生」 in the company box resolves to a group rather than to a legal entity. That is
+    # the round-70 dead end one level up: the page was reachable and nothing said so.
+    #
+    # The link goes through `/company?q=<key>` because that is the route that already resolves a group name
+    # (round 66: a `/group` route never registered on the live app).
+    try:
+        from . import groups as _landing_groups
+
+        _group_chips = "".join(
+            f'<a class="chip" href="/company?q={quote(group.key)}">{esc(group.label)}</a>'
+            for group in _landing_groups.GROUPS)
+        top_ten = ('<h2 id="top-ten">前十大美国医械</h2>'
+                   '<div class="card"><p class="muted small">这十家各自是一页集团页：法人按器械数、'
+                   '510(k) 与 PMA 批文、失效记录、专利、在研试验，每一项都带能点开的原始记录。'
+                   '集团页按<b>名称族</b>聚合，不是法定集团。</p>'
+                   f'<p class="examples">{_group_chips}</p></div>')
+    except Exception:  # noqa: BLE001 - a landing page without this block is one block fewer
+        top_ten = ""
     body = f"""
+{_landing_intel()}
 <section class="hero">
 <h1>查一台器械，看完它整个公开生命</h1>
+{_landing_verdict(stats)}
 <!-- Round 201: the lede used to sit *below* the form, so the first thing a reader met was an input box with no statement of what it
      answers. One sentence first, then one box. -->
 <p class="lede">输入 K 号、DI、DUNS、型号、品牌或公司名。批文正文、厂家自己写的规格、现场失效、在研试验、专利与相关论文，
@@ -331,6 +441,7 @@ def landing(*, stats: Mapping[str, Any], examples: Sequence[tuple[str, str]],
 <div class="grid">{cards}</div>
 {counts_note}
 {literature_note}
+{top_ten}
 {stamp}
 {recent_block}
 <h2>这个工具能回答什么</h2>
@@ -401,7 +512,9 @@ def _cjk_hint(query: str, *, action: str) -> str:
 def _identifier_chips(ref: Any) -> str:
     parts = []
     if ref.di:
-        parts.append(_chip(f"DI {ref.di}"))
+        # Round 231: a DI is what AccessGUDID keys on - one page per device, readable by a person.
+        # This is the call site the loose `udi_di` bound is safe at: the field is known to be a DI.
+        parts.append(_chip(f"DI {_first_party_link('udi_di', ref.di)}"))
     if ref.labeler_duns:
         parts.append(_chip(f"DUNS {ref.labeler_duns}"))
     for code in (ref.product_codes or [])[:4]:
@@ -798,7 +911,26 @@ def lineage_page(q: str = "") -> str:
             f'<b>{n(stats.get("edges"))}</b> 条边；<b>{n(stats.get("edges_resolving_in_corpus"))} 条'
             f'（{stats.get("resolution_percent")}%）</b>能连到语料里的另一份摘要，其余指向 2000 年之前、'
             '本语料没有收录的批文——<b>那条链到此为止，不是没有前代</b>。</p>'
-            '<p class="muted small">这是<b>申请人对 FDA 的等同性主张</b>：同一件事，加了这些改动。'
+            # Round 343 (audit 12/20). **The headline said every edge is an equivalence claim; 85% are not.**
+            # `stats["methods"]` holds the split and the page never printed it. Measured on
+            # `k510_lineage.json` 2026-12-06 by counting every `method` field across the 25,580 edge lists:
+            #
+            #     substantial_equivalence    7,886   (14.7%)   confidence: 7,457 high + 429 medium
+            #     mention                   45,618   (85.3%)   confidence: low, every one
+            #
+            # The per-chain view already distinguishes them - `mark` maps high/medium/low to 「等同性章节」/
+            # 「等同性章节（未见惯用语）」/「正文提及（弱）」 - so the detail was honest and only the sentence above it
+            # overstated. A reader who read the lede and left was told 53,504 equivalence claims when 7,886 are.
+            + (lambda se, me: (
+                f'<p class="muted small">其中 <b>{n(se)}</b> 条（{100 * se / (se + me):.0f}%）来自'
+                f'<b>等同性章节</b>——那才是申请人向 FDA 声明「与某个前代实质等同」的地方；'
+                f'另外 <b>{n(me)}</b> 条（{100 * me / (se + me):.0f}%）只是<b>正文里提到了</b>一个 K 号，'
+                f'可能是在讲测试方法、也可能在讲另一个产品，<b>不是等同性主张</b>。'
+                f'逐条链路那里每条都标了是哪种。</p>'
+                if (se or me) else ""))(
+                    int((stats.get("methods") or {}).get("substantial_equivalence") or 0),
+                    int((stats.get("methods") or {}).get("mention") or 0))
+            + '<p class="muted small">这是<b>申请人对 FDA 的等同性主张</b>：同一件事，加了这些改动。'
             '它不等于所有权，也不等于新颖性——两家公司可以声称同一个前代。</p>')
     form = ('<form class="card" method="get" action="/lineage">'
             '<label>按 K 号查一份批文的前代与后继：'
@@ -859,7 +991,11 @@ def lineage_page(q: str = "") -> str:
         deepest.append((depth_of(child), child))
     deepest.sort(reverse=True)
     top = [(d, c) for d, c in deepest if d >= 2][:15]
-    lines = "".join(f'<tr><td><code>{esc(c)}</code></td><td class="num">{d}</td></tr>' for d, c in top)
+    # Round 227: the audit found 16 bare K numbers on this page - the longest-chain table listed them as
+    # `<code>K133630</code>`, so a reader could see which submissions have the deepest pedigrees and could
+    # not open one. The form's own example (`K213440` in the sentence above) is prose and stays text.
+    lines = "".join(f'<tr><td>{_first_party_link("clearance", c)}</td>'
+                    f'<td class="num">{d}</td></tr>' for d, c in top)
     table = ('<div class="card"><h4>链路最长的 15 份（在已检查的前 6000 份里）</h4>'
              '<table><thead><tr><th>批文</th><th>链深</th></tr></thead>'
              f'<tbody>{lines}</tbody></table>'
@@ -1848,7 +1984,7 @@ def trials_page(limit: int = 50, direction: str = "", query: str = "", scope: st
         f'<td class="nw small">{esc(phase_label(phase))}</td>'
         f'<td class="num small">{esc(str(enrollment or ""))}</td>'
         f'<td class="small muted">{esc(str(countries or "")[:26])}</td>'
-        f'<td class="small muted">{esc(str(nct or ""))}</td></tr>'
+        f'<td class="small muted">{_first_party_link("trial", nct)}</td></tr>'
         for sponsor, title, start, status, phase, enrollment, countries, nct, _iv in active_rows)
     table = ('<div class="card"><h4>最近开招/进行中的试验（前 ' + n(len(active_rows)) + ' 条）</h4>'
              '<table><thead><tr><th>起始</th><th>申办方 / 标题</th><th>分期</th><th>入组</th>'
@@ -1920,6 +2056,7 @@ def ops_page(*, data: Mapping[str, Any], build: Mapping[str, Any] | None = None,
 {_materialised_block(materialised)}
 {_source_line("reference_slim.db 的 materialised_at / <表名>")}
 {_probe_block(probe)}
+{_outside_block()}
 {_source_line("tools/store_probe.py 的最近一次运行（release 内的 probe 摘要）")}
 {_inventory_block(inventory or [])}
 {_source_line("对每份数据的 stat()，不打开任何文件")}
@@ -2358,9 +2495,11 @@ def _same_name_family_block(query: str, others: Sequence[Mapping[str, Any]]) -> 
         name = str(item.get("name") or "")
         duns = str(item.get("duns") or "")
         if duns:
-            # Same name, different DUNS: link by DUNS so the reader lands on that exact entity rather than
-            # whichever one is biggest.
-            head = f'<a href="/company?q={quote(name)}">{esc(name)}</a>'
+            # Same name, different DUNS - and this branch used to say "link by DUNS" while writing the
+            # same `?q=<name>` as the other one, so the reader who clicked `MEDTRONIC, INC.` ran the
+            # matcher again and landed back on `MEDTRONIC SOFAMOR DANEK` (round 217). A DUNS is the
+            # identity FDA issues; the name is a label two entities can share.
+            head = f'<a href="/company?duns={quote(duns)}">{esc(name)}</a>'
         else:
             head = f'<a href="/company?q={quote(name)}">{esc(name)}</a>'
         tail = f' · DUNS {esc(duns)}' if duns else ""
@@ -2518,6 +2657,120 @@ def _device_verdict(head: Any, failures: Any, store: Any) -> str:
             '本公司在失效索引里没有可比的合计，所以这里只给绝对数，不给比例——没有分母的百分比是假的。</p>')
 
 
+def _person_data(store: Any, name: str) -> dict[str, Any]:
+    """One expert's registered trials, and whether the name is a person at all.
+
+    The name column is free text, so a query for "Johnson & Johnson Pharmaceutical Research &
+    Development, L.L.C." is a legitimate query with an illegitimate premise. `is_organisation` says
+    which it is, and the page renders differently rather than pretending: measured 2026-12-05, 46%
+    of the busiest twenty "people" in this table are organisations.
+    """
+    out: dict[str, Any] = {"found": False, "name": name, "trials": [], "sponsors": [],
+                           "roles": [], "is_organisation": None, "gap": None}
+    try:
+        has = store.conn.execute(
+            "SELECT 1 FROM sqlite_master WHERE type='table' AND name='trial_official'").fetchone()
+    except Exception as error:  # noqa: BLE001 - an unreadable schema is a stated gap
+        quiet.note("_person_data@schema", error)
+        out["gap"] = "officials_table_unreadable"
+        return out
+    if not has:
+        out["gap"] = "officials_not_imported"
+        return out
+    try:
+        rows = store.conn.execute(
+            "SELECT o.nct_id, o.role, o.affiliation, t.title, t.lead_sponsor, t.status,"
+            " t.phase, t.start_date"
+            " FROM trial_official o LEFT JOIN trial t ON t.nct_id = o.nct_id"
+            " WHERE o.person = ?"
+            " ORDER BY COALESCE(t.start_date,'') DESC, o.nct_id LIMIT 60", (name,)).fetchall()
+    except Exception as error:  # noqa: BLE001
+        quiet.note("_person_data@rows", error)
+        out["gap"] = "officials_table_unreadable"
+        return out
+
+    trials = [
+        {"nct_id": str(row[0] or ""), "role": str(row[1] or ""),
+         "affiliation": str(row[2] or ""), "title": str(row[3] or ""),
+         "sponsor": str(row[4] or ""), "status": str(row[5] or ""),
+         "phase": str(row[6] or ""), "start_date": str(row[7] or "")}
+        for row in rows]
+    out["trials"] = trials
+    out["found"] = bool(trials)
+    out["sponsors"] = list(dict.fromkeys(t["sponsor"] for t in trials if t["sponsor"]))
+    out["roles"] = list(dict.fromkeys(t["role"] for t in trials if t["role"]))
+    if not trials:
+        out["gap"] = "no_trial_names_this_person"
+        return out
+    # The verdict about the name itself. Passed the sponsor so a self-sponsored investigator is not
+    # mistaken for a department (see people.py for the two bugs that rule had).
+    sponsor = next((t["sponsor"] for t in trials if t["sponsor"]), None)
+    out["is_organisation"] = looks_like_organisation(name, sponsor)
+    return out
+
+
+def person_page(data: Mapping[str, Any]) -> str:
+    """One expert: the picture, then the table it was drawn from.
+
+    The picture is server-rendered SVG with no JavaScript, and every node is a link - so the page
+    prints, works with scripts off, and can be walked with the keyboard. `PRODUCT_VISION.md` asks
+    for exactly that and a force-directed canvas would satisfy none of it.
+    """
+    name = str(data.get("name") or "")
+    trials = data.get("trials") or []
+    if not trials:
+        return layout(
+            title="专家 · MedRadar",
+            body=gap_note(str(data.get("gap") or "no_trial_names_this_person"), where=name),
+            active="person")
+
+    sponsors = data.get("sponsors") or []
+    roles = data.get("roles") or []
+    role_text = "、".join(ROLE_LABEL.get(role, role) for role in roles) or "未标注角色"
+    org_reason = data.get("is_organisation")
+
+    if org_reason:
+        # Do not draw the graph: a picture is an assertion, and this name is not a person.
+        head = (
+            f'<h1>{esc(name)}</h1>'
+            f'<p class="verdict">这个「人」其实是一个机构名——{esc(org_reason)}。'
+            f'登记系统把申办方的部门填进了「研究负责人」的名字栏，'
+            f'所以这里不是一位专家，而是 {n(len(trials))} 条试验把同一个机构填进了人名列。</p>'
+            f'<p class="muted small">这些试验仍然列在下面，因为记录本身是真实的；'
+            f'只是不能把机构读成专家。<a href="/company?q={esc(quote(name))}">'
+            f'按公司查这个名字 →</a></p>')
+        picture = ""
+    else:
+        head = (
+            f'<h1>{esc(name)}</h1>'
+            f'<p class="verdict">{esc(name)} 在登记系统里出现在 {n(len(trials))} 个试验中，'
+            f'涉及 {n(len(sponsors))} 个申办方，角色是{esc(role_text)}。'
+            f'下面每一条线都对应一个试验号，可以点进去看原文。</p>'
+            f'<p class="muted small">这只是一条记录关系：试验的登记原文把这个名字写在了'
+            f'「研究负责人」栏。它不表示雇佣、代言或影响力——'
+            f'本页不把登记读成它没说的话。</p>')
+        picture = f'<div class="card">{render_person_graph(name, trials)}</div>'
+
+    rows = "".join(
+        f'<tr><td><a href="/trials?q={esc(quote(t.get("nct_id") or ""))}">'
+        f'{esc(t.get("nct_id") or "")}</a></td>'
+        f'<td>{esc((t.get("title") or "")[:78])}</td>'
+        f'<td>{esc(ROLE_LABEL.get(t.get("role") or "", t.get("role") or "—"))}</td>'
+        f'<td class="small">{esc((t.get("sponsor") or "—")[:34])}</td>'
+        f'<td class="small muted">{esc((t.get("start_date") or "")[:10])}</td></tr>'
+        for t in trials)
+
+    body = (
+        f'{head}'
+        f'<h2>这个名字与试验、申办方</h2>{picture}'
+        f'<div class="card"><table><thead><tr><th>试验号</th><th>标题</th>'
+        f'<th>角色</th><th>申办方</th><th>开始</th></tr></thead>'
+        f'<tbody>{rows}</tbody></table></div>'
+        f'<p class="muted small">来源：ClinicalTrials.gov 的 <code>overallOfficials</code> 字段，'
+        f'按试验号存了原始出处。名字是登记原文，没有做拼写归一。</p>')
+    return layout(title=f"{name} · 专家 · MedRadar", body=body, active="person")
+
+
 def _company_recent_trials(store: Any, company: str, *, limit: int = 5) -> str:
     """Open-if-needed wrapper around `_company_recent_trials_inner`, closing what it opened.
 
@@ -2579,10 +2832,15 @@ def _company_recent_trials_inner(store: Any, company: str, *, limit: int = 5) ->
     body = "".join(
         f'<tr><td>{esc(str(start)[:10])}</td><td>{esc(str(title or "")[:90])}</td>'
         f'<td class="small muted">{esc(str(phase or "—"))} · {esc(str(status or "—"))}</td>'
-        f'<td class="small muted">{esc(str(sponsor or ""))}</td></tr>'
+        f'<td class="small muted">{esc(str(sponsor or ""))}</td>'
+        # Round 201: `nct_id` was unpacked from the query and then never written into the row, so
+        # the table listed trials a reader could not look up. Every row now carries its registration
+        # number, linked to ClinicalTrials.gov - the one place the record is first-hand.
+        f'<td class="small">{_first_party_link("trial", nct_id)}</td></tr>'
         for title, status, phase, start, nct_id, sponsor in rows)
     return ('<h3 id="recent-trials">最近在做什么（按试验开始日期排）</h3>'
-            '<div class="card"><table><thead><tr><th>开始</th><th>试验</th><th>阶段 · 状态</th><th>申办方（登记写法）</th>'
+            '<div class="card"><table><thead><tr><th>开始</th><th>试验</th><th>阶段 · 状态</th>'
+            '<th>申办方（登记写法）</th><th>NCT</th>'
             f'</tr></thead><tbody>{body}</tbody></table></div>'
             '<p class="muted small">批文没有日期字段（<code>udi_premarket</code> 只有编号与器械键），所以「最近的批文」做不出来'
             '——不是没批文，是这份表没记时间。试验有开始日期，所以它排得出来。'
@@ -2733,7 +2991,9 @@ def code_page(code: str, store: Any = None) -> str:
                      + [(f"产品码 {want}", "")])
     return (
         crumbs +
-        f'<h1>产品码 {esc(want)}</h1>'
+        # Round 229: this page explains what a product code means, and the definition itself lives in
+        # FDA's classification database. The heading named the code without a way to reach it.
+        f'<h1>产品码 {_first_party_link("product_code", want)}</h1>'
         f'<p class="lede">{esc(rows.get("name") or "（分类库无此码）")}'
         f'{" · " + esc(rows["specialty"]) if rows.get("specialty") else ""}'
         f'{" · 21 CFR " + esc(rows["regulation"]) if rows.get("regulation") else ""}'
@@ -3020,7 +3280,7 @@ def device_dossier(timeline: Any, *, query: str, store: Any = None,
         rows = "".join(
             f'<tr><td>{esc(ref.brand_name or "—")}</td>'
             f'<td>{esc(ref.version_or_model or "—")}</td>'
-            f'<td class="muted small">{esc(ref.di or "—")}</td>'
+            f'<td class="muted small">{_first_party_link("udi_di", ref.di) or "—"}</td>'
             f'<td class="muted small">{esc(ref.matched_by)}</td></tr>'
             for ref in refs[:20])
         others = (f'<h2>同批匹配到的其他 {n(len(refs) - 1)} 台</h2>'
@@ -3068,7 +3328,10 @@ def device_dossier(timeline: Any, *, query: str, store: Any = None,
         level = "集团级（不等于这台设备）" if getattr(trials, "method", "") == "sponsor_group" else "精确"
         rows = "".join(
             f'<tr><td>{esc((item.get("start_date") or "—")[:10])}</td>'
-            f'<td>{esc(item.get("nct_id") or "")}</td>'
+            # Round 212: measured on the box, `/trials?q=medtronic` held **16 NCT numbers and zero
+            # links** - the largest unlinked identifier surface left on the site. Same helper the
+            # company page uses.
+            f'<td>{_first_party_link("trial", item.get("nct_id") or "")}</td>'
             f'<td>{esc((item.get("title") or "")[:88])}</td>'
             f'<td class="muted small">{esc(item.get("status") or "")}</td>'
             f'<td class="num">{n(item.get("enrollment") or 0)}</td></tr>'
@@ -3092,7 +3355,7 @@ def device_dossier(timeline: Any, *, query: str, store: Any = None,
     if patents and getattr(patents, "patents", 0):
         rows = "".join(
             f'<tr><td>{esc(item.get("patent_date") or "—")}</td>'
-            f'<td>{esc(item.get("patent_id") or "")}</td>'
+            f'<td>{_first_party_link("patent", item.get("patent_id") or "")}</td>'
             f'<td>{esc((item.get("title") or "")[:90])}</td></tr>'
             for item in (patents.recent or [])[:8])
         patent_html = (f'<div class="card"><h4>{n(patents.patents)} 件 · 受让人'
@@ -3107,7 +3370,10 @@ def device_dossier(timeline: Any, *, query: str, store: Any = None,
         level = "设备名匹配" if getattr(papers, "level", "") == "device" else "公司级匹配（不等于这台设备）"
         rows = "".join(
             f'<tr><td>{esc((item.get("year") or "—")[:10])}</td>'
-            f'<td>{esc(item.get("paper_id") or "")}</td>'
+            # Round 211: `_degraded_source_url` already knew how to turn a PMC id or a DOI into a
+        # resolvable URL; this table just never asked. Papers are cited as evidence, so an
+        # identifier a reader cannot open is the one thing this column must not be.
+        f'<td>{_paper_link(item.get("paper_id") or "")}</td>'
             f'<td>{esc((item.get("title") or "")[:90])}</td></tr>'
             for item in (papers.recent or [])[:8])
         terms = "、".join(esc(t) for t in (papers.terms or [])[:5])
@@ -3657,6 +3923,169 @@ def _domain_block(radar_dir: Any = None) -> str:
               '检查器是 <code>tools/domain_preflight.py</code>，它量的是解析与本机监听，不是「应该快了」。</p>')
 
 
+def _outside_state(state: Mapping[str, Any],
+                   age_minutes: float | None) -> tuple[dict[str, Any], str]:
+    """The beacon body reduced to the four facts a monitor needs, plus the state name.
+
+    Split out of `_outside_verdict` because two callers want the same judgement in two forms: the
+    page wants a sentence, and a monitor wants a name it can branch on without parsing Chinese. The
+    names are the whole vocabulary - `answering`, `failing`, `stale`, `unmeasured` - and the first
+    three are not degrees of one another:
+
+    * `stale` is not `failing`. The observer going quiet and the site going down look identical in
+      the numbers, so they get different names and neither is inferred from the other.
+    * `unmeasured` is not `answering`. No reading at all is the absence of a verdict.
+    """
+    routes = state.get("routes") or {}
+    readable = [item for item in routes.values() if isinstance(item, Mapping)]
+    total = len(readable)
+    ok = sum(1 for item in readable
+             if isinstance(item.get("status"), int) and 200 <= item["status"] < 400)
+    streak = int(state.get("streak") or 0)
+    minutes = int(round(age_minutes)) if age_minutes is not None else None
+
+    if not state:
+        name = "unmeasured"
+    elif minutes is None or (age_minutes is not None and age_minutes > 20):
+        name = "stale"
+    elif streak > 0 or ok < total:
+        name = "failing"
+    else:
+        name = "answering"
+
+    facts = {"total": total, "ok": ok, "streak": streak, "minutes": minutes}
+    return facts, name
+
+
+def _outside_sentence(state: Mapping[str, Any],
+                      age_minutes: float | None) -> tuple[str, bool, str, dict[str, Any]]:
+    """The same judgement the page prints, as plain text a monitor can read.
+
+    Returns `(sentence, passed, state_name, facts)`. The page wraps the sentence in markup; the API
+    returns it as data. Both go through `voice.say`, so neither can print a figure the beacon body
+    does not contain - which matters more here than on a template, because the body was written by a
+    remote process.
+    """
+    facts, state_name = _outside_state(state, age_minutes)
+    total = facts["total"]
+    ok = facts["ok"]
+    streak = facts["streak"]
+    minutes = facts["minutes"]
+
+    if state_name == "unmeasured":
+        return "还没有站外读数，这一栏只能说不知道。", True, state_name, facts
+    if state_name == "stale":
+        template = ("站外读数停在 {minutes} 分钟前——观测点自己停了，"
+                    "这不等于站点挂了，也不等于它正常。")
+    elif streak > 0:
+        template = "站外看：{total} 条路由里只有 {ok} 条通过，已经连续 {streak} 次没通过。"
+    elif ok == total:
+        template = "站外看：{total} 条路由全部通过，最近一条读数在 {minutes} 分钟前。"
+    else:
+        template = "站外看：{total} 条路由里有 {ok} 条通过，最近一条读数在 {minutes} 分钟前。"
+
+    sentence, passed = voice_say(template, facts,
+                                 fallback="站外读数已收到，但这句话里的数字对不上现场。")
+    return sentence, passed, state_name, facts
+
+
+def _outside_verdict(state: Mapping[str, Any], age_minutes: float | None) -> str:
+    """One sentence saying whether the site is answering, from the only place that can see it.
+
+    The block below shows the readings; this says what they mean. The judgement and the wording live
+    in `_outside_sentence`, because the API wants the same sentence as data rather than markup.
+    """
+    sentence, passed, state_name, _facts = _outside_sentence(state, age_minutes)
+    failing = str(state.get("failing") or "")
+    where = f'（{esc(failing)}）' if failing and state_name == "failing" else ""
+    return f'<p class="small"><b>{esc(sentence)}</b>{where}</p>'
+
+def _outside_block(radar_dir: Any = None) -> str:
+    """What the observer outside this box last measured, and whether the reading is still current.
+
+    The site cannot test its own availability - a connect to its own public IP takes the loopback path
+    - so `tools/entry_audit.py` records an operator-side verdict into `entry_probe.json`. That is a
+    one-off check. This block is the continuous one: the second box probes `/` and `/ops` every five
+    minutes over the internet and POSTs the result to `/api/outside-beacon`, which stores it beside
+    the ledger.
+
+    Two things it must not do: claim the numbers are ours (they are the observer's), and report a
+    stale reading as a live one. Measured cadence is 5 minutes, so a reading older than 20 minutes
+    means the observer stopped, and the block says that instead of showing yesterday's latency.
+    """
+    from pathlib import Path as _P
+
+    import json as _json
+    import os as _os
+    from datetime import datetime as _dt
+    from datetime import timezone as _tz
+
+    base = str(radar_dir or "").strip()
+    if base in ("", "."):
+        base = str(_os.environ.get("MEDRADAR_RADAR_DIR") or "").strip()
+    root = _P(base) if base and base != "." else None
+    state: dict = {}
+    if root is not None:
+        try:
+            state = _json.loads((root / "outside_probe.json").read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            state = {}
+    if not state:
+        return ('<p class="small muted">还没有站外持续观测。第二台机器每 5 分钟探测一次 '
+                '<code>/</code> 与 <code>/ops</code>，把结果 POST 到 '
+                '<code>/api/outside-beacon</code>；这条通路没通之前，本页只能说"不知道"。</p>')
+
+    received = str(state.get("received_at") or "")
+    age_minutes = None
+    if received:
+        try:
+            moment = _dt.strptime(received, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=_tz.utc)
+            age_minutes = (_dt.now(_tz.utc) - moment).total_seconds() / 60.0
+        except ValueError:
+            age_minutes = None
+    stale = age_minutes is not None and age_minutes > 20
+    observer = str(state.get("observer") or "站外观测点")
+
+    # The sentence first, then the detail behind it. `_outside_verdict` runs through `voice.say`, so
+    # every figure in it is one the beacon's own body contains.
+    verdict = _outside_verdict(state, age_minutes)
+    when = (f'（{esc(observer)}，看到的时间 '
+            f'{esc(received[:16].replace("T", " "))} UTC）') if received else f'（{esc(observer)}）'
+    head = verdict + f'<p class="small muted">站外观测{when}</p>' if not stale else (
+        verdict + f'<p class="small muted">站外观测{when}——读数超过 20 分钟没更新</p>')
+
+    routes = state.get("routes") or {}
+    rows = []
+    for name, item in routes.items():
+        if not isinstance(item, Mapping):
+            continue
+        status = item.get("status")
+        last = item.get("last_ms")
+        median = item.get("median_ms")
+        ok = isinstance(status, int) and 200 <= status < 400
+        mark = "ok" if ok else "FAIL"
+        rows.append(
+            f'<tr><td>{esc(str(name))}</td>'
+            f'<td class="small">{esc(str(status) if status is not None else "—")}</td>'
+            f'<td class="small muted">'
+            f'{("&lt; " if mark == "ok" else "")}{esc(str(last) if last is not None else "—")} ms</td>'
+            f'<td class="small muted">{esc(str(median) if median is not None else "—")} ms</td>'
+            f'<td class="small">{esc(mark)}</td></tr>')
+    table = (
+        '<div class="card"><table><thead><tr><th>路由</th><th>状态</th>'
+        '<th>最近</th><th>中位</th><th></th></tr></thead><tbody>'
+        + "".join(rows) + '</tbody></table></div>' if rows else "")
+
+    streak = state.get("streak")
+    failing = state.get("failing")
+    verdict = ""
+    if isinstance(streak, int) and streak > 0:
+        verdict = (f'<p class="small"><b>连续失败 {streak} 次</b>'
+                   f'{("（" + esc(str(failing)) + "）") if failing else ""}——'
+                   f'观测点已经会写 ALERT 文件，但还没有推送渠道。</p>')
+    return head + verdict + table
+
+
 def _entry_block(probe: Any = None, radar_dir: Any = None) -> str:
     """Where the stable public entry stands, as a state rather than a wish.
 
@@ -3826,8 +4255,11 @@ def _group_timeline_block(data: Mapping[str, Any]) -> str:
     """
     timeline = list(data.get("timeline") or [])
     if not timeline:
-        return ('<section class="card"><h2>近几年起始的试验</h2>'
-                '<p class="muted">说不了：试验表里没有可用的起始日期。</p></section>')
+        # Round 363. This used to return a card whose only content was 「说不了：试验表里没有可用的起始日期」.
+        # An empty section that exists only to say it has nothing is not a reading - it pushes the sections
+        # that do have something further down and teaches the reader to skip card headings. The absence is
+        # already stated once, in the trial block above, where the counts and their denominators live.
+        return ""
     cells = "".join(
         f'<div class="stat"><b>{n(item["trials"])}</b><span>{esc(str(item["year"]))} 年</span></div>'
         for item in timeline)
@@ -3899,7 +4331,7 @@ def _group_patent_block(data: Mapping[str, Any]) -> str:
             f'<table class="grid"><thead><tr><th>检索名</th><th>源上自报</th><th>已落库</th><th>自报数记于</th></tr></thead>'
             f'<tbody>{rows}</tbody></table>'
             + (('<p class="small muted">最近几件：</p><ul class="small">'
-                 + "".join(f'<li>{esc(str(item["date"]))} · <code>{esc(str(item["patent_id"]))}</code> · '
+                 + "".join(f'<li>{esc(str(item["date"]))} · {_first_party_link("patent", str(item.get("patent_id") or ""))} · '
                            f'{esc(str(item["title"])[:90])}</li>' for item in (patents.get("latest") or []))
                  + '</ul>') if patents.get("latest") else "")
             + f'{missing_note}</section>')
@@ -3940,6 +4372,7 @@ def group_page(*, data: Mapping[str, Any]) -> str:
     entities = data.get("entities") or []
     queries = data.get("queries") or []
     note = getattr(group, "note", "") or ""
+    ir_url = getattr(group, "ir_url", "") or ""
 
     if not data.get("available"):
         return layout(title=f"{label} · MedRadar", active="company",
@@ -3947,40 +4380,335 @@ def group_page(*, data: Mapping[str, Any]) -> str:
                             + gap_note("company_not_in_register")
                             + '<p class="small muted"><a href="/">← 回到查询</a></p>'))
 
-    # Round 72: the sentence described devices and trials and stopped. A reader deciding whether to trust this page needs the other two lines in the
-    # same breath, each with the base it is counted on - and patents need their denominator, because a bare count reads the same whether the company
-    # owns few or we harvested few.
-    patents = data.get("patents") or {}
-    held_patents = int(patents.get("held") or 0)
-    reported_patents = sum(int(q.get("reported") or 0) for q in (patents.get("queries") or []))
-    patent_phrase = (f"专利持有 <b>{n(held_patents)}</b> 件（源上自报 {n(reported_patents)} 件的"
-                     f" {held_patents / reported_patents * 100:.2f}%）" if reported_patents and held_patents
-                     else f"专利持有 <b>{n(held_patents)}</b> 件（自报总数未记下）")
-    clearances = int(data.get("clearances") or 0)
-    clearance_phrase = (f"批文 <b>{n(clearances)}</b> 个批文号" if clearances
-                        else "批文在这张子集里为 0（没采到，不是没有）")
+    # Round 225: five of the ten groups have no trial query key at all (K-32), and the sentence read
+    # 「试验按 0 个查询名检索，已抓到 0 个」 - a statement about the register, made when the truth is a
+    # statement about us. "We never searched" and "there are none" must not share a shape.
+    #
+    # Round 296 corrected the cause. Those five groups **do** have keys configured - 碧迪 4, 雅培 2,
+    # 西门子医疗 2, 百特 2, GE 医疗 2, twelve in all - and not one of them has ever been harvested, so
+    # 「还没有配置试验检索名」 was itself false. Three states now, and they do not share wording:
+    #
+    #     no keys at all          we do not know what to search for
+    #     keys, none harvested    we know, and have not           (12 keys across 5 groups, 2026-12-05)
+    #     keys, some harvested    the table, with 未搜过 on the missing rows
+    _unsearched = [item for item in queries if item.get("searched") is False]
+    no_query_note = ""
+    if not queries:
+        no_query_note = ('<p class="small muted"><b>这家还没有配置试验检索名</b>——所以下面的「0 个试验」'
+                         '的意思是<b>我们没查过</b>，不是「它没有在研试验」。'
+                         '试验按申办方名字检索，而登记时用的名字和法人名往往不同，'
+                         '没有配置检索名就抓不到。</p>')
     verdict = (f"{esc(label)}（{esc(english)}）在 FDA 注册表里是 <b>{len(entities)}</b> 个法人、"
                f"<b>{n(data.get('devices') or 0)}</b> 台器械；"
                f"试验按 <b>{len(queries)}</b> 个查询名检索，已抓到 <b>{n(data.get('studies') or 0)}</b> 个不同的试验"
-               f"（各查询名自报数相加 {n(data.get('reported') or 0)}，其中 {int(data.get('complete_keys') or 0)} 个查询名已抓满——"
-               '这个合计可能<b>大于</b>试验数，因为同一个试验能被多个查询名命中）；'
-               f"{clearance_phrase}；{patent_phrase}。")
-    # Round 70: clearances and failures were already computed per entity and then not shown, so the table answered one question out of three.
+               f"（官方自报合计 {n(data.get('reported') or 0)}，其中 {int(data.get('complete_keys') or 0)} 个查询名已抓满）。")
+    if _unsearched:
+        _names = "、".join(f'<code>{esc(str(item["key"]))}</code>' for item in _unsearched[:5])
+        verdict += (f'<br><b>其中 {len(_unsearched)} 个查询名我们从来没搜过</b>（{_names}'
+                    f'{"…" if len(_unsearched) > 5 else ""}）——它们在库里没有分母，'
+                    f'所以「已抓到 0」是<b>我们没问</b>，不是源上为 0。')
     entity_rows = "".join(
         f'<tr><td><a href="/company?q={quote(str(item["name"]))}">{esc(str(item["name"])[:60])}</a></td>'
-        f'<td class="num">{n(item["devices"])}</td>'
-        f'<td class="num">{n(item.get("clearances") or 0)}</td>'
-        f'<td class="num">{n((data.get("failures") or {}).get("per", {}).get(item["name"]) or 0)}</td></tr>'
-        for item in entities)
+        f'<td class="num">{n(item["devices"])}</td></tr>' for item in entities)
+    def _trial_sample(item: Mapping[str, Any]) -> str:
+        """Two or three NCT ids, each linked, each with its status.
+
+        Round 273: a count of 1,678 is not checkable; three NCT ids are. The status travels with the id
+        because the newest studies by start date are `NOT_YET_RECRUITING` with 2027 dates - a bare NCT
+        under a heading 「已抓试验」 reads as something that has happened.
+        """
+        recent = item.get("recent") or []
+        if not recent:
+            return "—"
+        key = str(item.get("key") or "").upper()
+        parts = []
+        for row in recent:
+            status = esc(str(row.get("status") or ""))
+            sponsor = str(row.get("sponsor") or "")
+            # Round 292. Measured 2026-12-05: **3,944 of 7,356 trial rows (54%)** have a `lead_sponsor` that
+            # does not contain the query key, because our search matches the sponsor field *and*
+            # collaborators *and* intervention names. The newest row for three of the groups is such a
+            # record - 美敦力's is 「Luciano A. Sposato」 with Medtronic as a *collaborator*, 波士顿科学's is
+            # 「Leipzig Heart Science」, 史赛克's is 「The Cleveland Clinic」. A reader clicking the sample met a
+            # stranger's name and had no way to know the match was legitimate; the column was in the table
+            # the whole time (`trial.lead_sponsor`) and the page never printed it.
+            mismatch = bool(sponsor and key and key not in sponsor.upper())
+            note = ""
+            if mismatch:
+                note = (f'<span class="small muted"> 申办方 {esc(sponsor[:34])}，'
+                        f'按 <code>{esc(key)}</code> 命中（合作方或器械名），不是它自己发起</span>')
+            parts.append(f'{_first_party_link("trial", row.get("nct") or "")}'
+                         f'<span class="small muted"> {esc(str(row.get("date") or ""))}'
+                         f'{" · " + status if status else ""}</span>'
+                         f'{note}')
+        return "<br>".join(parts)
+
+    # Round 281. Two gaps in this page's exits, both measured on the rendered HTML: the breadcrumb pointed
+    # at `/` rather than at the list the reader came from, and there was **no link to the other nine** - so
+    # moving from 美敦力 to 强生 meant going back to the landing page and finding the card again. Ten pages
+    # that each link home are ten dead ends arranged in a star; ten pages that link each other are a set.
+    _siblings = ""
+    try:
+        from . import groups as _sib
+
+        _others = "".join(
+            f'<a class="chip" href="/company?q={quote(g.key)}">{esc(g.label)}</a>'
+            for g in _sib.GROUPS if g.key != getattr(group, "key", None))
+        if _others:
+            _siblings = ('<p class="small muted">同一个十家里的另外九家：'
+                         f'<span class="examples">{_others}</span></p>')
+    except Exception:  # noqa: BLE001 - a page one row of chips short must still render
+        _siblings = ""
+    breadcrumb = (f'<p class="small muted"><a href="/">查询</a> › '
+                  f'<a href="/#top-ten">前十大美国医械</a> › {esc(label)}</p>')
+
+    def _completeness(item: Mapping[str, Any]) -> str:
+        """「已抓满」/「还差 N」/「官方未自报」 - three states, and the third is not a failure."""
+        if item.get("complete"):
+            return "已抓满"
+        reported = int(item.get("reported") or 0)
+        if not reported:
+            return "官方未自报"
+        return f"还差 {n(max(0, reported - int(item.get('fetched') or 0)))}"
+
     query_rows = "".join(
-        f'<tr><td><code>{esc(str(item["key"]))}</code></td>'
-        f'<td class="num">{n(item["studies"])}</td>'
-        f'<td class="num">{n(item["reported"])}</td>'
-        f'<td>{"已抓满" if item["complete"] else (f"还差 {n(max(0, item['reported'] - item['fetched']))}" if item["reported"] else "官方未自报")}</td></tr>'
+        # Round 296. A key that was never harvested now keeps its row and says so, instead of vanishing and
+        # leaving the card to claim the group had no keys at all. The two cells that would otherwise read
+        # 「0」 - studies and the source's own total - both show 未搜过, because the source never answered.
+        (f'<tr><td><code>{esc(str(item["key"]))}</code></td>'
+         f'<td class="num muted" colspan="2">未搜过</td>'
+         f'<td class="small muted" colspan="2">这个检索名在我们的采集里没有分母——'
+         f'是我们没问过，不是源上为 0</td></tr>'
+         if item.get("searched") is False else
+         f'<tr><td><code>{esc(str(item["key"]))}</code></td>'
+         f'<td class="num">{n(item["studies"])}</td>'
+         f'<td class="num">{n(item["reported"])}</td>'
+         f'<td>{_completeness(item)}</td>'
+         f'<td class="small">{_trial_sample(item)}</td></tr>')
         for item in queries)
+    # Round 256. The hub answers "how much does this group have"; the question a reader actually asks is
+    # "what is it doing now". `groups._timeline` computes it and was checked against the deployed page
+    # (Medtronic 2026 -> 55 both ways). **A future year is a planned start, not a study that happened** -
+    # the date range runs to 2028-07 - so the note names those years instead of letting a count of 4 read
+    # as activity.
+    _timeline = list(data.get("timeline") or [])
+    _this_year = int(str(__import__("datetime").datetime.now(__import__("datetime").timezone.utc).year))
+    timeline_html = ""
+    if _timeline:
+        def _is_planned(item: Mapping[str, Any]) -> bool:
+            year = str(item.get("year") or "")
+            return year.isdigit() and int(year) > _this_year
+
+        cells = "".join(
+            f'<div class="stat"><b>{n(int(item.get("trials") or 0))}</b>'
+            f'<span>{esc(str(item.get("year")))}{"（计划）" if _is_planned(item) else ""} 年</span></div>'
+            for item in _timeline)
+        planned_years = [str(item.get("year")) for item in _timeline if _is_planned(item)]
+        planned_note = (f'；另有 <b>{len(planned_years)}</b> 个年份是<b>计划</b>起始（'
+                        + "、".join(f"{esc(y)} 年" for y in planned_years) + '）' if planned_years else "")
+        # Round 256. `_timeline` is ordered newest first, so its head is the *planned* year and the
+        # sentence read 「2027 年有 4 个」 - leading with the smallest number and the one that has not
+        # happened. The lead is the newest year that has actually started; planned years go in the note,
+        # where the reader is told what they are.
+        _happened = [item for item in _timeline if not _is_planned(item)]
+        _lead = _happened[0] if _happened else _timeline[0]
+        timeline_html = (
+            '<section class="card"><h2>近几年起始的试验</h2>'
+            f'<p>按试验的<b>起始日期</b>分年（同一年内按 NCT 去重）：<b>{esc(str(_lead.get("year")))}</b> '
+            f'年有 <b>{n(int(_lead.get("trials") or 0))}</b> 个{planned_note}。</p>'
+            f'<div class="stats">{cells}</div>'
+            '<p class="small muted">起始日期晚于今天的年份是<b>计划起始</b>，不是已经发生的试验；'
+            '起始日期缺失的试验不计入这张表。</p></section>')
+    # Round 272. `summary()` returns fourteen keys and this page rendered nine of them; the four it did not
+    # were `clearances`, `clearance_coverage`, `failures` and `patents`. The data was finished and the
+    # reader could not see it - which for a hub whose job is 「可核查」 is the same as not having it.
+    #
+    # The two counts that come from a **slice** carry their slice, because 「0」 in either one means 「not in
+    # the part we harvested」, not 「the company has none」:
+    #   clearances  1,704 of 12,537 labelers are covered by udi_premarket (measured 2026-12-05)
+    #   failures    matched case-insensitively since round 270 - the exact-name join dropped 40% of events
+    _coverage = data.get("clearance_coverage") or {}
+    _coverage_note = ""
+    if _coverage.get("available"):
+        _coverage_note = (f'批文只覆盖了注册表里 <b>{n(int(_coverage.get("covered") or 0))}</b> / '
+                          f'{n(int(_coverage.get("labelers") or 0))} 家法人'
+                          f'（{n(int(_coverage.get("rows") or 0))} 行 / '
+                          f'{n(int(_coverage.get("submissions") or 0))} 个批文号）——'
+                          f'所以这里的 0 读作「不在我们抓到的这一片里」，不是「没有批文」。')
+    _failures_total = int((data.get("failures") or {}).get("total") or 0)
+    # Round 340 (audit 9/20). The paragraph below used to quote seven typed figures; three of them no longer
+    # matched the store. `summary()` now carries the rows it cites.
+    _failure_rows = [row for row in (data.get("failure_rows") or []) if row.get("devices")]
+    # The spread the paragraph quotes, from the same rows - so it cannot drift from the per-device figures
+    # printed beside it.
+    _rates = [row["per_device"] for row in _failure_rows if row.get("per_device") is not None]
+    _spread = (max(_rates) / min(_rates)) if len(_rates) > 1 and min(_rates) > 0 else None
+    # Round 274. 「批文 268 个」 was one number doing two jobs: all 268 are **K** numbers from
+    # `udi_premarket`, and 「批文」 reads as 510(k) plus PMA. Measured 2026-12-05, Medtronic's PMA half is
+    # **99 distinct numbers** (12,971 rows, because an approval is amended under one number). The two are
+    # named separately now, each with its own sample, because a reader comparing 268 with a competitor's
+    # 99 needs to know which is which.
+    _pma = data.get("pma") or {}
+    _pma_sample = "".join(
+        f'{_first_party_link("pma", item.get("pma_number") or "")}'
+        f'<span class="small muted"> {esc(str(item.get("date") or ""))}</span><br>'
+        for item in (_pma.get("latest") or []))
+    # Round 275. `udi_premarket` covers 1,704 of 12,537 labelers, and Boston Scientific's six DUNS are all
+    # outside it: measured 2026-12-05 every one returns 0 there while the group holds **83** PMA numbers. So
+    # a 0 in the 510(k) half is a fact about the slice, and saying it in a footnote at the bottom of the card
+    # is not the same as saying it where the 0 appears.
+    _clearance_count = int(data.get("clearances") or 0)
+    _clearance_gap = ""
+    if _clearance_count == 0:
+        _clearance_gap = ('这家的法人不在我们抓到的那 1,704 家里，'
+                          '<b>不是它没有 510(k)</b>。')
+    _k_sample = " ".join(
+        _first_party_link("clearance", item.get("submission_number") or "")
+        for item in (data.get("clearance_sample") or []))
+    counts_html = (
+        '<section class="card"><h2>批文与失效</h2>'
+        f'<p><b>510(k)</b> 批文 <b>{n(_clearance_count)}</b> 个批文号（法人去重合计）'
+        + (f'——{_clearance_gap}' if _clearance_gap else '；')
+        + (f'<b>510(k)</b> 样本（可点开）：{_k_sample}；' if _k_sample else "")
+        + (f'<b>PMA</b> 高风险批准 <b>{n(int(_pma.get("numbers") or 0))}</b> 个批文号'
+           f'（按申请人名称匹配）；' if _pma.get("available") else
+           '高风险批准表读不到，<b>PMA 这一半是空的</b>——那是我们的进度，不是它没有；')
+        + f'失效记录 <b>{n(_failures_total)}</b> 条（按物化表里这些法人的记录合计）。</p>'
+        # Round 276. The count has no sample and the reader is told why, in the same breath: the source
+        # hands out `mdr_report_key`, our two MAUDE tables keep five columns and neither is the key. Saying
+        # "we cannot open one" beats leaving a number that looks like the others.
+        + ('<p class="small muted">失效这条<b>点不开单条记录</b>：源上每条都带 '
+           '<code>mdr_report_key</code>，但我们的 <code>maude_code_scope</code> 只存了按公司汇总的数，'
+           '没留这个键——<b>这是采集的缺口，不是源没有</b>。补齐之后这里会有样本。</p>'
+           if _failures_total else "")
+        # Round 295. Two things about the clearance pair that the layout invited a reader to get wrong, and
+        # the numbers behind both were measurable:
+        #
+        #   1. 「个批文号」 is a count of ORIGINAL numbers, and each sits on many rows because a PMA is
+        #      amended repeatedly. Measured 2026-12-05 from `pma_approval` directly: 57,478 rows for 1,733
+        #      numbers (33.2 rows each), and the ten groups are far denser - 美敦力 102 numbers on
+        #      **12,995 rows (127.4 each)**, 波士顿科学 83 on 6,813 (82.1).
+        #   2. The two halves are computed on **different bases and are not additive**: 510(k) by
+        #      `udi_premarket.labeler_duns` (a legal entity), PMA by `pma_approval.applicant` (a name
+        #      pattern). They are also different regulatory programmes - a product goes through one or the
+        #      other - so 268 + 102 is not "370 clearances".
+        + ('<p class="small muted"><b>这两半不能相加。</b>510(k) 按 <code>labeler_duns</code>（法人）匹配，'
+           'PMA 按申请人名匹配；而且它们是<b>两个不同的上市通道</b>，一台器械走其中一个。'
+           '所以「268 + 102」不是「370 个批文」。另外<b>「个批文号」是原始批文号，不是记录数</b>——'
+           '每个号会被反复补充，我们表里 57,478 行只对应 1,733 个号（平均 33.2 行/号），'
+           '十家里最密的那个号有 127 行。要看某个号的全部补充件，点开它的 FDA 原文。</p>'
+           if (_clearance_count or _pma.get("numbers")) else "")
+        # Round 293. The company page has said this since before this branch existed; the group page - where
+        # the numbers sit side by side and a reader will compare them - did not. Measured on the production
+        # store 2026-12-05, the top rows of `maude_code_scope` beside what the same companies register:
+        #
+        #     MEDLINE INDUSTRIES, INC.   100,489 failures    252,243 devices    0.40 per device
+        #     CARDINAL HEALTH 200, LLC    57,390 failures    383,755 devices    0.15 per device
+        #     MEDTRONIC, INC.             59,695 failures     29,841 devices    2.00 per device
+        #
+        # A 13-fold spread that tracks how much a company registers (a distributor lists everything it
+        # ships - MEDLINE is 8.5x Medtronic's catalogue) rather than how often its devices fail. That is
+        # what 「不是故障率」 means concretely, and it is why this number is not a safety ranking.
+        + (f'<p class="small muted"><b>这不是故障率，也不能用来比谁更安全。</b>'
+           f'MAUDE 的品牌字段是上报人手写的自由文本，上报是自愿的——数字大小取决于有多少人在报、'
+           f'登记了多少台，不是失效倾向。量过：我们表里失效最多的三行是 '
+           + '、'.join(
+               f'<code>{esc(str(row.get("name") or "")[:40])}</code>'
+               f'（{n(int(row.get("events") or 0))} 条 / {n(int(row.get("devices") or 0))} 台'
+               + (f' = {row["per_device"]:.2f} 条/台' if row.get("per_device") is not None else '')
+               + '）'
+               for row in _failure_rows)
+           + (f'——<b>{_spread:.1f} 倍的跨度</b>' if _spread else '')
+           + '说明这个数反映的是登记口径和上报习惯，不是失效倾向。'
+           '分销商把经手的一切都登记了，所以它能排在最前面而不说明它的器械更容易失效。'
+           '要判断一台设备，看设备档案里按产品码统计的那一份。</p>'
+           if _failures_total else "")
+        + (f'<p class="small muted">PMA 样本（可点开）：{_pma_sample}</p>' if _pma_sample else "")
+        + (f'<p class="small muted">{_coverage_note}</p>' if _coverage_note else "")
+        + '</section>')
+
+    # And the patents, whose newest few are the one place on this page where a reader can open an original
+    # document: `patent_id` goes to patents.google.com through the same helper the rest of the site uses.
+    _patents = data.get("patents") or {}
+    _sample = int(_patents.get("sample") or 0)
+    _held = int(_patents.get("held") or 0)
+    # Round 333 (audit 1/20). `已落库` was printing `0` for search names that `patent_query_total` has **no row
+    # for at all** - measured 2026-12-05, that table holds two rows in total, both Boston Scientific. So six of
+    # the ten groups showed 「已落库 0」 beside their search names while the group total above said 178, 219, 157,
+    # 20 and 19. 「没有这一行」 and 「抓了 0 条」 are different facts and only one of them is a count.
+    #
+    # **A nonzero `fetched` is itself proof the row existed**, so the dash only appears when both `known` is
+    # falsy *and* nothing was fetched. Without that fallback a caller passing a payload without `known` - which
+    # an older shape does - would see 「未检索过」 beside a number it had just been given.
+    def _landed(item: Mapping[str, Any]) -> str:
+        count = int(item.get("fetched") or 0)
+        if item.get("known") or count:
+            return n(count)
+        return "— 未检索过"
+
+    _denominators = "".join(
+        f'<tr><td><code>{esc(str(item.get("name")))}</code></td>'
+        f'<td class="num">{n(int(item.get("reported") or 0)) if item.get("reported") else "—"}</td>'
+        f'<td class="num">{_landed(item)}</td>'
+        f'<td class="small muted">{esc(str(item.get("at") or "")[:10]) or "—"}</td></tr>'
+        for item in (_patents.get("queries") or []))
+    _latest = "".join(
+        f'<li>{esc(str(item.get("date") or "—"))[:10]} · '
+        f'{_first_party_link("patent", item.get("patent_id") or "")} · '
+        f'{esc((item.get("title") or "")[:80])}</li>'
+        for item in (_patents.get("latest") or []))
+    patent_html = (
+        '<section class="card"><h2>专利</h2>'
+        # `sample` is why this sentence can exist: 980 patents from 327 assignees is the whole of what we
+        # hold, so a group at 0 is absent from 980 rather than patent-free.
+        f'<p>我们持有 <b>{n(_held)}</b> 件专利（名称族合计，在库里 <b>{n(_sample)}</b> 件这个样本之内）。'
+        + ('<b>这个是 0，意思是「不在这 980 件里」，不是「这家没有专利」。</b>' if _held == 0 and _sample else "")
+        + '</p>'
+        # Round 294. 「在这个样本之内」 says how big the sample is and nothing about what is in it - and what
+        # is in it decides who can appear at all. Measured on the production store 2026-12-05:
+        #
+        #     980 patents, 327 assignees, patent_date 2005-08-25 .. 2026-09-09
+        #     662 of 980 (**68%**) sit under an assignee whose NAME contains SPINE, ORTHO, SYNTHES,
+        #       BIOMET or SOFAMOR - DePuy Spine 104, Sofamor Danek 120, Orthofix 81, Choice Spine 80,
+        #       Orthopediatrics 80, Globus Medical 40 ...
+        #     the six largest assignees alone are 498 of 980 (51%)
+        #
+        # So this is a **spine and orthopaedics sample**. A group at 0 is usually a group that does not sell
+        # spine implants - 雅培 / 西门子医疗 / GE 医疗 are all 0 here and none of them competes in that
+        # segment. Without the segment named, 「0 of 980」 reads as 「no patents」.
+        + ('<p class="small muted">这 980 件不是全行业的随机样本，而是<b>脊柱与骨科</b>那一块：'
+           '<b>662 件（68%）</b>的受让人名字里就带 <code>SPINE</code>、<code>ORTHO</code>、'
+           '<code>SYNTHES</code>、<code>BIOMET</code> 或 <code>SOFAMOR</code>，最大的六个受让人'
+           '（Biomet 120 · Sofamor Danek 120 · DePuy Spine 104 · Orthofix 81 · Choice Spine 80 · '
+           'Orthopediatrics 80）就占了 <b>498 件（51%）</b>。所以这里的数回答的是'
+           '「在这个领域有多少」，不是「这家有多少专利」——一个 0 通常意味着这家不做脊柱植入物，'
+           '不意味着它没有专利。</p>' if _sample else "")
+        + (f'<table class="grid"><thead><tr><th>检索名</th><th>源上自报</th><th>已落库</th>'
+           f'<th>这个数是哪天为真的</th></tr></thead>'
+           f'<tbody>{_denominators}</tbody></table>'
+           if _denominators else "")
+        # Round 334 (audit 2/20). **Three groups hold patents and show no table at all.** Measured 2026-12-05:
+        # `PATENT_NAMES` is defined for three groups and empty for seven; of those seven, 捷迈邦美 holds **157**,
+        # 史赛克 **20** and 百特 **19**. So the page printed 「我们持有 157 件专利」 and then nothing - no
+        # denominator, no note, not even a dash. An absent table is worse than a zero in it, because a zero is a
+        # number a reader can question and an absent table is silence.
+        + (f'<p class="small muted">这张分组表这一页没有：这个集团的检索名还没有定义，'
+           f'所以<b>「{n(_held)} 件」没有分母可对</b>。上一条的数按名称族在专利库里匹配，'
+           f'它是真的，只是拆不开。这不是「抓了 0 条」。</p>'
+           if _held and not _denominators else "")
+        + (f'<p class="small muted">最近几件：</p><ul class="small">{_latest}</ul>' if _latest else "")
+        # Round 334. The closing note only makes sense when there is a table to read it under; on the three groups
+        # with no search names, the note above already explained the absence and this one would describe a table
+        # that is not there.
+        + ('<p class="small muted">源上自报是空的地方，是我们没拿到分母（源站对这个地址返回 503），'
+           '不是它没报。<b>「— 未检索过」是这张表里从来没有过这个检索名的记录</b>——'
+           '不是抓了 0 条。上面「持有」那一栏是另一个量：按名称族在专利库里匹配到的行，'
+           '两者口径不同，不要相减。</p>' if _denominators else '')
+        + '</section>')
+
     return layout(
         title=f"{label} · MedRadar", active="company",
-        body=(_crumbs([("首页", "/"), (label, "")])
+        body=(breadcrumb
               + f'<h1>{esc(label)}</h1>'
               f'<p class="lede">{verdict}</p>'
               + (f'<p class="small muted">{esc(note)}</p>' if note else "")
@@ -3993,12 +4721,37 @@ def group_page(*, data: Mapping[str, Any]) -> str:
               f'<table class="grid"><thead><tr><th>法人</th><th>器械</th><th>批文号</th><th>失效</th></tr></thead>'
               f'<tbody>{entity_rows}</tbody></table>'
               '</section>'
-              '<section class="card"><h2>试验（按查询名）</h2>'
+              + counts_html
+              + patent_html
+              + '<section class="card"><h2>试验（按查询名）</h2>'
               '<p class="small muted">试验的申办方写的是「Medtronic」这种名字，从不是「MEDTRONIC SOFAMOR DANEK, INC.」。'
               '所以试验只能按<b>检索时用的公司名</b>归组，不能按法人归组——按法人算，真正报器械的那几家会是 0，读起来像「没有研究」。</p>'
-              f'<table class="grid"><thead><tr><th>查询名</th><th>已抓试验</th><th>官方自报</th><th>完整度</th></tr></thead>'
-              f'<tbody>{query_rows}</tbody></table></section>'
-              '<p class="small muted"><a href="/">← 回到查询</a></p>'))
+              # Round 292. The 54% is the number that makes the column above readable as a definition. Measured
+              # 2026-12-05: 3,944 of 7,356 rows have a `lead_sponsor` that does not contain the query key,
+              # because the register's search matches the sponsor field **and collaborators and intervention
+              # names**. Saying so once, here, is what stops 「已抓试验」 being read as 「它自己发起的试验」.
+              '<p class="small muted">检索命中不限于申办方：<b>7,356 行里 3,944 行（54%）的申办方并不含检索名</b>，'
+              '命中的是合作方或器械名。所以「已抓试验」是<b>这个名字出现过的试验</b>，不是「它自己发起的研究」；'
+              '样本里每一条都标了实际申办方，不属于它的会写明。</p>'
+              + (f'<table class="grid"><thead><tr><th>查询名</th><th>已抓试验</th>'
+                 f'<th>官方自报</th><th>完整度</th><th>样本试验（可点开）</th></tr></thead>'
+                 f'<tbody>{query_rows}</tbody></table>'
+                 if query_rows else no_query_note)
+              + '</section>'
+              + timeline_html
+              # Round 278. The company's own investor-relations page - the only source on this page that is
+              # not a government register, and the one the brief named. Each of the ten URLs was probed
+              # rather than built from the company name: `investors.gehealthcare.com` and
+              # `investors.baxter.com` do not resolve at all, so a constructed host would have shipped dead.
+              # Measured 2026-12-05, eight return 200 and two (GE HealthCare 403, Stryker 429) resolve but
+              # block a script - both fine in a browser, and the note says so instead of pretending.
+              + (f'<p class="small muted">公司自己的一手材料：'
+                 f'<a href="{esc(ir_url)}" rel="noopener noreferrer" target="_blank" '
+                 f'title="在原始来源打开">投资者关系页 →</a>'
+                 f'<span class="small"> {esc(str(data.get("ir_host") or ""))}</span>'
+                 f'</p>' if ir_url else "")
+              + _siblings
+              + '<p class="small muted"><a href="/">← 回到查询</a></p>'))
 
 def sources_page(*, meta: Mapping[str, Any], coverage: Mapping[str, Any] | None = None,
                  night: Mapping[str, Any] | None = None,
@@ -4294,6 +5047,40 @@ def map_page(*, payload: Mapping[str, Any], snapshot_at: str = "") -> str:
   <tbody>{''.join(rows) or '<tr><td colspan=3 class=muted>这个主题下还没有证据</td></tr>'}</tbody></table>
 </div>""")
 
+    # The picture is drawn from this payload alone. Asking the graph a second time for the same
+    # numbers would let the drawing disagree with the sentence above it, which is the defect the
+    # product exists to avoid - so an empty payload draws nothing rather than a half-filled map.
+    diagram = render_technology_map(topics, payload.get("topic_links"))
+    picture = (f'<div class="tech-map-wrap">{diagram}</div>'
+               f'<p class="small muted">图的读法：圆面积按「引用该主题的不同记录数」画，'
+               f'线粗是两个主题的共现次数，颜色是技术族。'
+               f'每个主题都能点进去看出处；这张图不排序公司、不画趋势。</p>') if diagram else ""
+    # Round 344 (audit 13/20). **The page told the reader not to confuse TOPIC_RELATED with CONFIRMED, then
+    # showed only TOPIC_RELATED.** Measured on `data/radar/map_page.json` 2026-12-06: 135 evidence rows across 48
+    # company-topic entries, **every one of them TOPIC_RELATED** - not a display bug, a real absence. Exactly **1**
+    # of those 48 carries a reported capability (`Philips` / `ai_clinical_decision_support`, caps = 1), so 1 of 16
+    # topics has anything that could be CONFIRMED.
+    #
+    # The graph behind it holds **57,490 CONFIRMED edges of 144,498 (39.8%)**, so the distinction is real and this
+    # page simply has none of the strong kind to show. `classify.py` explains why: 「hit on a regulatory record
+    # stays TOPIC_RELATED: a clearance is not an algorithm」. That is a good rule, it is nowhere on the page, and
+    # its absence left the warning abstract - a reader is told two things differ without being told that only one
+    # of them is here.
+    _caps = sum(int(item.get("reported_capabilities_total") or 0)
+                for topic in topics for item in (topic.get("companies") or []))
+    _entries = sum(len(topic.get("companies") or []) for topic in topics)
+    _with_caps = sum(1 for topic in topics for item in (topic.get("companies") or [])
+                     if int(item.get("reported_capabilities_total") or 0) > 0)
+    _confirmation_note = (
+        f'<p class="small muted"><b>这一页现在一条 CONFIRMED 都没有。</b>'
+        f'{n(_entries)} 个「公司在做某主题」条目里，只有 {n(_with_caps)} 家报了 {n(_caps)} 项'
+        f'<b>公司自报能力</b>——那才是能走到 CONFIRMED 的东西。其余全部是 <code>TOPIC_RELATED</code>：'
+        f'一个批文里有这个主题的词，不等于这台设备有这个能力，所以按规则它只能停在弱的那一级。'
+        f'要让这里出现 CONFIRMED，需要公司自己声称的能力，不是再多抓多少份批文。</p>'
+        if _entries else "")
+
+
+
     body = f"""
 <h1>科技地图：谁在做哪一块</h1>
 {_snapshot_age_line(snapshot_at)}
@@ -4303,7 +5090,9 @@ def map_page(*, payload: Mapping[str, Any], snapshot_at: str = "") -> str:
 <p class="verdict">这份地图有 <b>{n(len(topics))} 个技术主题</b>、<b>{n(counts.get("nodes"))} 个图谱节点</b>、
 <b>{n(counts.get("edges"))} 条关联</b>；每一条"某公司在做某主题"都挂着出处，可以点开核对。
 标着 <code>TOPIC_RELATED</code> 的是<b>按文本规则关联</b>的，比 <code>CONFIRMED</code> 弱——不要把两者当成一件事。</p>
+{_confirmation_note}
 <p class="small muted">时间语义：{esc((payload.get("time_semantics") or {}).get("statement_zh") or "")}</p>
+{picture}
 {''.join(cards) or gap_note("no_topic_evidence")}
 """
     # Round 90: 「›」 appeared 0 times on /map. The page already states its snapshot time, its confidence levels and its time semantics; the one thing
@@ -4516,6 +5305,131 @@ def _age_cell(stamp: Any) -> str:
             f'{"已过期 · " if stale else ""}{esc(phrase)}</span>')
 
 
+def _first_party_url(kind: str, identifier: str) -> str:
+    """Where a first-hand record actually lives, for the identifiers this project holds.
+
+    Round 201, measured on the box 2026-12-05. `/company?q=medtronic` answered 200 with 19,117 bytes
+    and real numbers - 14 legal entities, 98,258 devices, 1,764 trials, 270 approval numbers, 178
+    patents - and **zero external links**. Every `href` on the page was site navigation, and the
+    identifier columns (`K…`, `P…`, `NCT…`, patent ids) were rendered as plain text. The page footer
+    says 「每条结论都标了出处」, which was true of the bar for `_degraded_source_url` and false of
+    everything else.
+
+    Four shapes, and one of them is not like the others: **a PMA number is not one record.** Measured
+    through openFDA 2026-12-05, `pma_number:"P790017"` returns **87** results - the number identifies
+    an approval the FDA keeps amending. So the link goes to the number's page, where every supplement
+    is listed, and the text around it should not imply "one approval". A 510(k) number, by contrast,
+    is unique: `k_number:"K203456"` returns 1.
+
+    Returns "" for anything unrecognised, so a caller can fall back to plain text rather than emit
+    `href="#"` - a link that goes nowhere is worse than no link, because it looks checked.
+    """
+    text = str(identifier or "").strip()
+    if not text:
+        return ""
+    upper = text.upper()
+    if kind == "trial" and upper.startswith("NCT") and upper[3:].isdigit():
+        return "https://clinicaltrials.gov/study/" + upper
+    if kind == "patent":
+        # Google Patents is the readable copy for both US and foreign grants; measured 503 against
+        # this host on 2026-12-05 (rate limiting, not a wrong URL), so it is linked and not probed.
+        return "https://patents.google.com/patent/" + text
+    # Round 316. `PMC\d{6,9}` - **the same bound the audit uses**, so the two cannot drift apart. The first
+    # version accepted any digit count and happily built a URL for `PMC1`, which is not an id; a linker looser
+    # than the guard that checks it is how a page ends up with links to pages that do not exist.
+    if kind == "pmcid" and upper.startswith("PMC") and upper[3:].isdigit() and 6 <= len(upper[3:]) <= 9:
+        # Round 316. The seventh shape, and the one round 315's audit found unguarded: `/preprints` links
+        # seventy PMC ids (from elsewhere) while `/company?q=abbott` printed five as plain text and
+        # `/device?query=K213506` two more - on the deployed side *and* on the branch.
+        #
+        # Measured on the box 2026-12-05: `pmc.ncbi.nlm.nih.gov/articles/PMC10356446/` answers **200** and
+        # redirects to itself over `:443`; the body is a reCAPTCHA interstitial from this host, so the page
+        # cannot be read here. Same position as `patents.google.com` (503) and `accessdata.fda.gov` (anti-bot
+        # countdown) - **the right page for a person, unprobeable for a bot.** NCBI's own `/pmc/articles/PMC…`
+        # form redirects to this host, so the canonical one is used directly.
+        return "https://pmc.ncbi.nlm.nih.gov/articles/" + upper + "/"
+    if kind == "doi":
+        # A DOI is already the canonical identifier; `doi.org` is its resolver. Measured 2026-12-05:
+        # `doi.org/10.1155/2021/2192913` redirected to `hindawi.com/journals/jhe/2021/2192913/` before the
+        # publisher answered 403 to this host - resolution works, the publisher blocks the bot.
+        #
+        # Prefer `pmcid` where both exist: a PMC id points at open full text, a DOI at whatever the publisher
+        # allows.
+        return "https://doi.org/" + text
+    if kind == "pma" and upper[:1] in ("P", "N") and upper[1:].isdigit():
+        return ("https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfPMA/pma.cfm?id=" + upper)
+    if kind == "clearance" and upper.startswith("K") and upper[1:].isdigit():
+        return ("https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfPMN/pmn.cfm?ID=" + upper)
+    if kind == "product_code" and upper.isalpha() and len(upper) == 3:
+        # Round 229. A product code's definition, class and regulation live in FDA's classification
+        # database - measured through openFDA 2026-12-05: NGY is "Cannula, Trocar, Ophthalmic" class 1,
+        # FPA is "Set, Administration, Intravascular" class 2.
+        #
+        # **Exactly three letters, measured rather than assumed**: `product_code_class` holds 5,181
+        # codes, every one of them 3 characters, none containing a digit. A looser rule (`2 <= len <= 5`)
+        # looked reasonable and would have turned two-letter strings on a device page into links to a
+        # classification page that has nothing to do with them.
+        #
+        # The accessdata page answers this host with its anti-bot countdown (400), like the PMA and
+        # 510(k) pages - it is the right page for a person, which is who the link is for.
+        return ("https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfPCD/classification.cfm?ID="
+                + upper)
+    if kind == "udi_di" and upper.isalnum() and 10 <= len(upper) <= 20:
+        # Round 231. AccessGUDID answers one DI at a time and is readable by a person - measured
+        # 2026-12-05, `/devices/07615208305968` returned 200 and 50 KB titled
+        # "AccessGUDID - DEVICE: Resin Teeth / DCL / PE (07615208305968)".
+        #
+        # **The bound is loose, and safe only because of where it is called.** Measured on the register:
+        # 5,258,159 DIs, of which 4,724,332 are 14 characters (GS1) - but 10 to 17 all occur, and
+        # **609,156 of them, 11.6%, contain a non-digit** because HIBCC and ICCBBA issue alphanumeric
+        # DIs. A `len == 14 and isdigit()` rule would silently skip one DI in nine. A shape this loose
+        # must never be applied to arbitrary text, so this branch exists for the one call site that
+        # already knows the string is a DI, and the caller carries that responsibility.
+        return "https://accessgudid.nlm.nih.gov/devices/" + upper
+    if kind == "mdr" and upper.isdigit():
+        # Round 276. The fifth shape, and the one that does not exist in our data yet. Measured 2026-12-05:
+        # openFDA's `device/event.json` returns `mdr_report_key` and `report_number` (`'10'` for the first
+        # record), and MAUDE's detail page keys on that number - but **neither `maude_failure_index` nor
+        # `maude_code_scope` holds a report key**: their columns are
+        # `product_code, model_norm, brand_norm, event_type, date_received` and
+        # `company_key, codes, events, by_event, swept_codes, computed_at`. So the page can count a
+        # company's failure events and cannot open one, and that is a gap in our harvest rather than a
+        # property of the source.
+        #
+        # This branch exists so the fix has somewhere to land: when a harvest keeps the key, the sample
+        # renders itself. It is `isdigit()` because MAUDE's key is numeric - a report *number* like
+        # `MW5001234` is a different field and would need its own search, not this URL.
+        return ("https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfMAUDE/detail.cfm?mdrfoi__id="
+                + upper)
+    return ""
+
+
+def _paper_link(identifier: str) -> str:
+    """A paper id as a link when it is a PMC id or a DOI, plain text otherwise.
+
+    Papers reach these tables through `paper_term` and `paper_meta`, whose keys are sometimes a DOI and
+    sometimes a cache key like `biorxiv_10.64898_2026.11.05.764175`. `_degraded_source_url` already
+    resolves both shapes plus PMC ids; a key it does not recognise stays text rather than becoming a
+    dead link.
+    """
+    label = esc(str(identifier or ""))
+    url = _degraded_source_url(str(identifier or ""))
+    if not url:
+        return label
+    return (f'<a href="{esc(url)}" rel="noopener noreferrer" target="_blank"'
+            f' title="在原始来源打开">{label}</a>')
+
+
+def _first_party_link(kind: str, identifier: str, *, extra: str = "") -> str:
+    """The identifier as a link to its source, or as plain text when the shape is unknown."""
+    label = esc(str(identifier or ""))
+    url = _first_party_url(kind, identifier)
+    if not url:
+        return label
+    return (f'<a href="{esc(url)}" rel="noopener noreferrer" target="_blank"'
+            f' title="在原始来源打开">{label}</a>{extra}')
+
+
 def _degraded_source_url(identifier: str) -> str:
     """Where a downgraded record's identifier actually points. Empty when the shape is unknown.
 
@@ -4527,16 +5441,20 @@ def _degraded_source_url(identifier: str) -> str:
     text = str(identifier or "").strip()
     if not text:
         return ""
-    if text.upper().startswith("PMC") and text[3:].isdigit():
-        return f"https://pmc.ncbi.nlm.nih.gov/articles/{text}/"
+    # Round 316. **One owner for the PMC shape.** This function has resolved `PMC…` since round 191, and round
+    # 316 added the same shape to `_first_party_url`. Measured: this one had no length bound and would build a
+    # URL for `PMC1`, while the new one required 6-9 digits to match the audit's `PMC\d{6,9}`. Two definitions
+    # of one thing drift (round 262), so the bound lives in one place and this one delegates.
+    pmcid = _first_party_url("pmcid", text)
+    if pmcid:
+        return pmcid
     # `<server>_<doi with '/' written as '_'>` - only the first underscore after the server is the DOI slash.
     for server in ("biorxiv", "medrxiv"):
         prefix = server + "_"
         if text.lower().startswith(prefix):
-            doi = text[len(prefix):].replace("_", "/", 1)
-            return f"https://doi.org/{doi}"
+            return _first_party_url("doi", text[len(prefix):].replace("_", "/", 1))
     if text.startswith("10."):
-        return f"https://doi.org/{text.replace('_', '/', 1)}"
+        return _first_party_url("doi", text.replace("_", "/", 1))
     return ""
 
 
@@ -4617,9 +5535,14 @@ def _trial_attribution_line(store: Any) -> str:
     if not total or not only_generic:
         return ""
     share = only_generic * 100.0 / total
+    # The share is computed; the sentence used to say 「少掉三成」 next to it, which was true when the
+    # corpus was 2,656 studies and 35% of them were generic-only. Measured 2026-12-05 on the store: 835
+    # of 6,737 = 12.4%. A hard-coded fraction beside a live one is the kind of drift that survives
+    # review because the number in front of it is right.
     return (f'<p class="small"><b>归属：</b>其中 <b>{n(only_generic)} 条（{share:.1f}%）只被「泛词」命中</b>'
             f'（{esc("、".join(keys[:5]))} 这类不是公司名的检索词），'
-            '它们归不到某一家公司——把这些算进任何一家的管线都是错的，删掉又会不声不响地少掉三成。'
+            '它们归不到某一家公司——把这些算进任何一家的管线都是错的，'
+            f'删掉又会不声不响地少掉 {share:.1f}% 的语料。'
             f'下面可以只看<b>能归属</b>的试验：<a href="/trials?scope=attributable">只看能归属的</a>'
             f' · <a href="/trials">看全部</a>。</p>')
 
@@ -4740,8 +5663,8 @@ def _bodyless_page(payload: Mapping[str, Any], *, all_rows: Sequence[Mapping[str
     if not data.get("available"):
         return layout(
             title="只有元数据的论文 · MedRadar",
-            body=("<h1>只有元数据的论文</h1>"
-                  + _bodyless_crumbs()
+            body=(_crumbs([("首页", "/"), ("数据覆盖", "/sources"), ("只有元数据的论文", "")])
+                  + "<h1>只有元数据的论文</h1>"
                   + gap_note("corpus_absent")
                   + '<p class="small muted"><a href="/sources">← 数据覆盖</a></p>'),
             active="sources")
@@ -4850,8 +5773,8 @@ def _bodyless_page(payload: Mapping[str, Any], *, all_rows: Sequence[Mapping[str
     if scanned == 0:
         return layout(
             title="只有元数据的论文 · MedRadar",
-            body=("<h1>只有元数据的论文</h1>"
-                  + _bodyless_crumbs()
+            body=(_crumbs([("首页", "/"), ("数据覆盖", "/sources"), ("只有元数据的论文", "")])
+                  + "<h1>只有元数据的论文</h1>"
                   + gap_note("papers_corpus_empty",
                              extra=f'<br><span class="muted small">目录：{esc(str(data.get("corpus")))}</span>')
                   + '<p class="small muted"><a href="/sources">← 数据覆盖</a></p>'),
@@ -4953,8 +5876,16 @@ def _bodyless_page(payload: Mapping[str, Any], *, all_rows: Sequence[Mapping[str
              f'</tr></thead><tbody>{"".join(cells)}</tbody></table></div>' if cells else "")
     more = (f'<p class="small muted">显示前 {n(shown)} 条，共 {n(total)} 条。</p>'
             if shown < total else "")
+    # Round 328. **The trail back was a link at the bottom of the page, not a breadcrumb above it.**
+    # Measured on this line: `_bodyless_page` carried `layout(` three times and `_crumbs` none, so a reader who
+    # landed here from a search met an `<h1>` with no way up until the last line of a 130-record list. The
+    # unavailable branch had a manual 「← 数据覆盖」; the populated one had only that bottom link.
+    #
+    # Found by reading the other line, which repaired it as round 86 (`_bodyless_crumbs`). Both lines had the
+    # defect and only one had the fix - which is the argument for reading their diff, not just their file list.
+    crumbs = _crumbs([("首页", "/"), ("数据覆盖", "/sources"), ("只有元数据的论文", "")])
     return layout(title="只有元数据的论文 · MedRadar",
-                  body=('<h1>只有元数据的论文</h1>' + _bodyless_crumbs() + head + level_line + legend + table + more
+                  body=(crumbs + '<h1>只有元数据的论文</h1>' + head + level_line + legend + table + more
                         + _degraded_index_block()
                         + export_line
                         + '<p class="small muted"><a href="/sources">← 数据覆盖</a></p>'),
@@ -5212,7 +6143,10 @@ def company_page(*, data: Mapping[str, Any], suggestions: Sequence[str] = (), al
     stats = "".join([
         _card(data.get("devices"), "注册设备"),
         _card(data.get("clearances"), "批文"),
-        _card(data.get("failures"), "失效记录"),
+        _card(data.get("failures"), "失效记录",
+              # Round 246: the count covers at most 200 product codes; when the list was cut the number
+              # is a floor, and the card has to say so instead of printing it as a total.
+              "至少（只算了前 200 个产品码）" if data.get("failures_capped") else ""),
         _card(data.get("trials"), "在研试验",
               "集团级" if data.get("trial_method") == "group" else ""),
         _card(data.get("patents"), "专利",
@@ -5264,7 +6198,7 @@ def company_page(*, data: Mapping[str, Any], suggestions: Sequence[str] = (), al
 
     trial_rows = "".join(
         f'<tr><td>{esc((item.get("start_date") or "—")[:10])}</td>'
-        f'<td>{esc(item.get("nct_id") or "")}</td>'
+        f'<td>{_first_party_link("trial", item.get("nct_id") or "")}</td>'
         f'<td>{esc((item.get("title") or "")[:80])}</td>'
         f'<td class="num">{n(item.get("enrollment") or 0)}</td></tr>'
         for item in (data.get("trial_recent") or [])[:8])
@@ -5276,9 +6210,69 @@ def company_page(*, data: Mapping[str, Any], suggestions: Sequence[str] = (), al
                   f'<th>标题</th><th>入组</th></tr></thead><tbody>{trial_rows}</tbody></table></div>'
                   if trial_rows else gap_note(data.get("trial_gap") or "no_trial_for_this_sponsor", where=str(name)))
 
+    official_rows = "".join(
+        f'<tr><td><a href="/trials?q={esc(item.get("nct_id") or "")}">'
+        f'{esc(item.get("nct_id") or "")}</a></td>'
+        f'<td><a href="/person?q={esc(quote(item.get("person") or ""))}">{esc(item.get("person") or "")}</a></td>'
+        f'<td class="small muted">{esc((item.get("role") or "").replace("_", " ").lower())}</td>'
+        f'<td class="small muted">{esc(item.get("affiliation") or "—")}</td></tr>'
+        for item in (data.get("officials") or [])[:12])
+    official_html = (
+        f'<div class="card"><p class="muted small">试验登记里写明的负责人（'
+        f'<code>overallOfficials</code>）。每一行都能点回那个 NCT 核对原文；'
+        f'这<b>只说明此人在该试验里被登记为负责人</b>，不说明雇佣、推荐或影响力。</p>'
+        f'<table><thead><tr><th>试验</th><th>负责人</th><th>角色</th><th>单位</th></tr></thead>'
+        f'<tbody>{official_rows}</tbody></table></div>'
+        if official_rows
+        else gap_note(data.get("official_gap") or "officials_not_imported", where=str(name)))
+
+    _pma = data.get("pma") or {}
+    pma_share_note = ""
+    if _pma.get("share") is not None and _pma.get("library_total"):
+        # A derived figure stated as derived. 22.6% is 12,971 / 57,478 and appears in no row,
+        # so the sentence says what it is a share of; it makes no claim about rank, because this
+        # page does not know what other companies hold.
+        pma_share_note = (f'<p class="small">全库 <b>{n(_pma["library_total"])}</b> 个 PMA 号里，'
+                          f'这家占 <b>{_pma["share"]}%</b>。</p>')
+
+    pma_rows = "".join(
+        # Round 211: the table listed eight approval numbers as plain text. A PMA number is not
+        # one record - openFDA returns 87 rows for `pma_number:"P790017"` because the FDA keeps
+        # amending an approval - so the link goes to the number's page, where every supplement is
+        # listed alongside it.
+        f'<tr><td>{_first_party_link("pma", item.get("pma_number") or "")}'
+        f'{" " + esc(item["supplement"]) if item.get("supplement") else ""}</td>'
+        f'<td>{esc((item.get("trade_name") or "")[:70])}</td>'
+        f'<td>{esc((item.get("decision_date") or "")[:10])}</td>'
+        f'<td class="small muted">{esc(item.get("committee") or "—")}</td></tr>'
+        for item in ((data.get("pma") or {}).get("recent") or []))
+    pma_method = (data.get("pma") or {}).get("method")
+    pma_note = ""
+    if pma_rows and pma_method == "first-word":
+        pma_note = (f'<p class="muted small">按申请人名称里的「'
+                    f'{esc((data.get("pma") or {}).get("applicant") or "")}」做包含匹配——'
+                    f'这是同一集团下的多个法人，不是这一个实体的精确统计。'
+                    f'PMA 记录里没有 DUNS，无法像上面的注册表那样精确关联。</p>')
+    elif pma_rows:
+        pma_note = ('<p class="muted small">按申请人名称精确匹配。PMA 记录里没有 DUNS，'
+                    '所以这是名称对上，不是法人实体对上。</p>')
+    pma_html = (
+        f'<div class="card">{pma_note}<table><thead><tr><th>PMA</th><th>器械</th>'
+        f'<th>批准日</th><th>审评委员会</th></tr></thead><tbody>{pma_rows}</tbody></table></div>'
+        if pma_rows
+        else gap_note(data.get("pma_gap") or "pma_not_imported", where=str(name)))
+
     paper_rows = "".join(
         f'<tr><td>{esc(str(item.get("year") or "—")[:10])}</td>'
-        f'<td>{esc(item.get("paper_id") or "")}</td>'
+        # Round 316. This printed `paper_id` as plain text, so `/company?q=abbott` carried **five bare PMC
+        # ids** - measured on the deployed page: PMC13448854, PMC13182386, PMC13687593, PMC13788349,
+        # PMC13655711, each one a row in the 年份 / 编号 / 标题 table. `_paper_link` has resolved both PMC ids
+        # and DOIs since round 211 and the device page has used it since; this table never asked.
+        #
+        # Third instance of exactly this shape, after the patent ids three lines below (round 301) and the
+        # trials page's NCT column (round 314): **a table's own identifier column that does not go through the
+        # helper.** Papers are cited as evidence, so an id a reader cannot open defeats the column's purpose.
+        f'<td>{_paper_link(item.get("paper_id") or "")}</td>'
         f'<td>{esc((item.get("title") or "")[:90])}</td></tr>'
         for item in (data.get("paper_recent") or [])[:8])
     paper_note = ""
@@ -5292,7 +6286,18 @@ def company_page(*, data: Mapping[str, Any], suggestions: Sequence[str] = (), al
 
     patent_rows = "".join(
         f'<tr><td>{esc((item.get("patent_date") or "—")[:10])}</td>'
-        f'<td>{esc(item.get("patent_id") or "")}</td>'
+        # Round 301. This printed `patent_id` as plain text, so the company page carried **8 bare patent
+        # numbers** per company while the group page had linked them since round 272. Measured by running
+        # `first_party_audit._counts` over four real company pages:
+        #
+        #     MEDTRONIC, INC.                NCT 8/0 · PMA 8/0 · patent 0/8     <- 8 bare
+        #     COVIDIEN LP                    NCT 9/0 · PMA 8/0 · patent 0/8
+        #     BOSTON SCIENTIFIC CORPORATION  NCT 13/0 · PMA 8/0 · patent 0/8
+        #     ZIMMER BIOMET                  NCT 21/0 · PMA 8/0 · patent 0/1
+        #
+        # The audit had only ever been run against the ten group pages, so the defect sat on the page a
+        # reader reaches *first* - the one they land on before they know a group exists.
+        f'<td>{_first_party_link("patent", item.get("patent_id") or "")}</td>'
         f'<td>{esc((item.get("title") or "")[:90])}</td></tr>'
         for item in (data.get("patent_recent") or [])[:8])
     patent_note = ""
@@ -5429,11 +6434,17 @@ def company_page(*, data: Mapping[str, Any], suggestions: Sequence[str] = (), al
  · <a href="/download?kind=company&format=json&q={esc(name)}">JSON</a></p>
 <div class="grid">{stats}</div>
 
-<h2>1 · 它注册了哪些器械</h2><p class="muted small">来源：FDA UDI 设备注册表。点击品牌进入设备档案。{_brand_cut_note(data.get("brands") or [], data.get("brands_total"))}</p>
-{brand_html}
+<h2>1 · 它注册了哪些器械</h2><p class="muted small">来源：FDA UDI 设备注册表。点击品牌进入设备档案。{_brand_cut_note(data.get("brands") or [], data.get("brands_total"))}</p>{brand_html}
 {recent_trials_html}
 <p class="muted small">产品码（{n(len(codes))} 个，前 20）：
 {esc("、".join(codes[:20]) or "—")}</p>
+
+<h2>1b · 高风险批准（PMA）</h2>
+<p class="muted small">来源：openFDA <code>device/pma</code>。510(k) 覆盖中低风险器械，
+这里是被批准上市的高风险器械——植入物、起搏器、瓣膜、人工关节。
+「补遗」是批准之后的一次变更申请，同一个 PMA 号下会有很多条。</p>
+{pma_share_note}
+{pma_html}
 
 <h2>2 · 它在哪些技术方向上有公开证据</h2>
 <p class="muted small">来自科技地图：每个方向一条，点进去看具体出处。</p>
@@ -5460,6 +6471,9 @@ def company_page(*, data: Mapping[str, Any], suggestions: Sequence[str] = (), al
 「标题或申办方里出现这个词」，不分状态。</p>
 {trial_html}
 
+<h3>3b · 这些试验登记的研究负责人</h3>
+{official_html}
+
 <h2>4 · 相关论文</h2>
 {paper_html}
 
@@ -5469,19 +6483,27 @@ def company_page(*, data: Mapping[str, Any], suggestions: Sequence[str] = (), al
     # Round 65: when the reader typed a Chinese name the alias table resolved, say which English record the numbers belong to - the same sentence
     # /search has used since round 192, so the two entry points do not explain the same translation differently.
     alias_note = _alias_note(alias_from, str(name)) if alias_from else ""
-    # Round 70: the entity page was a dead end. A reader arriving from a search reaches one legal entity - correct per the register - and had no way
-    # to the group that owns it. The link names the group and its size so the choice is informed, not a blind jump.
-    entity_group = None
+    # Round 286. The entity page was a dead end: a reader arriving from a search lands on one legal
+    # entity - `MEDTRONIC, INC.` - and the question they actually have is about the group. `for_entity`
+    # has been in `groups.py` since round 269 and **nothing called it**, so my `/company` page rendered
+    # `MEDTRONIC, INC.` with zero mentions of 集团 and no way up. Measured 2026-12-05:
+    #
+    #     pages.py  for_entity : 0 occurrences
+    #     deployed line         : 1, inside a block its round 70 added for exactly this
+    #
+    # The link names the group and its size so the choice is informed rather than a bare arrow.
     try:
-        from . import groups as _groups_mod
+        from . import groups as _entity_groups
 
-        entity_group = _groups_mod.for_entity(str(name))
+        _entity_group = _entity_groups.for_entity(str(name))
     except Exception as error:  # noqa: BLE001 - one link fewer, never a broken page
         quiet.note("render@group-link", error)
-    if entity_group is not None:
-        alias_note += (f'<p class="small muted">这只是 <a href="/company?q={quote(entity_group.key)}">'
-                       f'{esc(entity_group.label)} 集团</a> 的一个法人——集团页把名下各家法人、'
-                       '试验与失效放在一起看。</p>')
+        _entity_group = None
+    if _entity_group is not None:
+        alias_note += (f'<p class="small muted">这只是 '
+                       f'<a href="/company?q={quote(_entity_group.key)}">'
+                       f'{esc(_entity_group.label)} 集团</a> 的一个法人——'
+                       f'集团页把名下各家法人、510(k)/PMA、失效与试验放在一起看。</p>')
     return layout(title=f"{name} · MedRadar", active="company",
                   meta=(f'<meta name="medradar-brands-shown" content="{len(data.get("brands") or [])}">'
                         f'<meta name="medradar-brands-total" content="{int(data.get("brands_total") or 0)}">'),
@@ -6673,7 +7695,37 @@ def _company_verdict(data: Mapping[str, Any]) -> str:
     return '<p class="verdict">' + "".join(lines) + "。</p>"
 
 
-def _company_data(store: Any, query: str, *, snapshot: Mapping[str, Any]) -> dict[str, Any]:
+def _prefix_extends(exact_name: str, exact_devices: int,
+                    bigger_name: str, bigger_devices: int) -> bool:
+    """Is the exact match a shell, and the containment match the same company spelled longer?
+
+    Round 209. Measured on the box 2026-12-05: `/company?q=abbott` lands on the row `ABBOTT` with **14**
+    devices, while `ABBOTT VASCULAR INC.` holds **1,876** - the reader asks about a company and gets an
+    empty registration. Across the whole store 12,344 names have an exact match and **28** of them are
+    this shape: the exact name is a prefix of a containment match at least twice its size (biomet 27 ->
+    42,132, steris 25 -> 12,015, merit medical 312 -> 12,775).
+
+    The two conditions are both load-bearing:
+
+    * **prefix** - the bigger name must *begin* with the exact one. Without this, `solutions` would
+      become `Aligned Medical Solutions` (6 -> 6,303), `medtech` would become `CG MedTech Co.,Ltd.`
+      (265 -> 19,857) and `tek corporation` would become `3M UNITEK CORPORATION` (1 -> 10,028). Those
+      are different companies that merely share a word.
+    * **twice the size** - a comparable pair is a judgement call the reader should make, not one this
+      function should make silently.
+    """
+    left = str(exact_name or "").strip().lower()
+    right = str(bigger_name or "").strip().lower()
+    if not left or left == right:
+        return False
+    starts_it = right.startswith(left + " ") or right.startswith(left + ",")
+    if not starts_it:
+        return False
+    return int(bigger_devices or 0) > 2 * int(exact_devices or 0)
+
+
+def _company_data(store: Any, query: str, *, snapshot: Mapping[str, Any],
+                  duns: str = "") -> dict[str, Any]:
     """Everything the company page shows, in one place, with each absence named."""
     from .papers_index import papers_for_tokens, tokens as tokenise
     from .patents_bulk import patents_for_assignee
@@ -6684,11 +7736,47 @@ def _company_data(store: Any, query: str, *, snapshot: Mapping[str, Any]) -> dic
     out: dict[str, Any] = {"query": query, "found": False}
     row = None
     try:
-        row = store.conn.execute(
-            "SELECT labeler_duns, company_name, device_count FROM udi_company "
-            "WHERE company_name = ? COLLATE NOCASE ORDER BY device_count DESC LIMIT 1",
-            (query,)).fetchone()
+        # Round 217: a name is not an identity. The "other entities" list on this page used to link by
+        # `?q=<name>`, which runs the matcher again and can land back on the same row the reader was
+        # trying to leave - `MEDTRONIC, INC.` and `MEDTRONIC SOFAMOR DANEK, INC.` both answer to the
+        # word "medtronic". A DUNS is the identity FDA issues, so it wins over any name when given.
+        if duns:
+            row = store.conn.execute(
+                "SELECT labeler_duns, company_name, device_count FROM udi_company "
+                "WHERE labeler_duns = ? ORDER BY device_count DESC LIMIT 1",
+                (duns,)).fetchone()
+            if row is not None:
+                out.update({"found": True, "labeler_duns": str(row[0] or ""),
+                            "company_name": str(row[1] or ""),
+                            "devices": int(row[2] or 0),
+                            "matched_by": "DUNS 精确匹配"})
         matched_by = "公司名精确匹配"
+        if row is None:
+            row = store.conn.execute(
+                "SELECT labeler_duns, company_name, device_count FROM udi_company "
+                "WHERE company_name = ? COLLATE NOCASE ORDER BY device_count DESC LIMIT 1",
+                (query,)).fetchone()
+        # Round 209, measured on the box 2026-12-05: an exact match can be a shell. `abbott` hits the
+        # row `ABBOTT` holding **14** devices, while `ABBOTT VASCULAR INC.` holds **1,876** - the
+        # reader asks about a company and lands on an empty registration. Exact-first is right when the
+        # two are comparable; it is wrong when the exact name is a *prefix* of a much larger legal
+        # name, because that is the same company spelled shorter.
+        #
+        # Measured across the whole store: 12,344 names have an exact match, and **28** of them are a
+        # prefix of a containment match at least twice their size - biomet 27 -> 42,132, steris 25 ->
+        # 12,015, merit medical 312 -> 12,775, abbott 14 -> 1,876. The rule leaves the generic words
+        # alone on purpose: `solutions`, `medtech` and `tek corporation` have containment matches
+        # (6,303 / 19,857 / 10,028) that do not *begin* with the exact name, so they keep the exact
+        # row - widening those would answer "Aligned Medical Solutions" for a search on "solutions".
+        if row is not None:
+            bigger = store.conn.execute(
+                "SELECT labeler_duns, company_name, device_count FROM udi_company "
+                "WHERE company_name LIKE ? ORDER BY device_count DESC LIMIT 1",
+                (f"%{query}%",)).fetchone()
+            if bigger is not None and bigger is not row:
+                if _prefix_extends(row[1], row[2], bigger[1], bigger[2]):
+                    row = bigger
+                    matched_by = "公司名前缀扩展匹配"
         if row is None:
             row = store.conn.execute(
                 "SELECT labeler_duns, company_name, device_count FROM udi_company "
@@ -6723,7 +7811,7 @@ def _company_data(store: Any, query: str, *, snapshot: Mapping[str, Any]) -> dic
             out["same_name_family"] = [{"name": name, "devices": count, "duns": row_duns}
                                        for row_duns, count in same if row_duns != duns]
             out["same_name_total"] = sum(count for _, count in same)
-    if matched_by == "公司名包含匹配":
+    if matched_by in ("公司名包含匹配", "公司名前缀扩展匹配"):
         try:
             others = [(str(row2[0]), int(row2[1] or 0)) for row2 in store.conn.execute(
                 "SELECT company_name, device_count FROM udi_company WHERE company_name LIKE ? COLLATE NOCASE"
@@ -6755,6 +7843,76 @@ def _company_data(store: Any, query: str, *, snapshot: Mapping[str, Any]) -> dic
     # We hold no independent 510(k) applicant index to check that against, so the distinction cannot be
     # resolved - only stated. Measured on AMERICAN BREAST CARE, L.P.: 40 registered devices, 0 linked.
     out["clearances_unlinked"] = (out["clearances"] == 0)
+
+    # PMA: the high-risk half of the device record. This deliberately does NOT join on DUNS the way
+    # `clearances` does - openFDA's PMA rows carry only an applicant name, no DUNS - so the match is
+    # on the name and the page has to say so. Exact first, then the first distinctive word, the same
+    # degradation `trials_for_sponsor` uses. Measured 2026-12-05: 57,478 rows, 813 applicants,
+    # Medtronic 12,971 / Boston Scientific 6,813 / Abbott 5,731.
+    pma: dict[str, Any] = {"count": 0, "recent": [], "method": None, "applicant": None}
+    pma_gap: str | None = "pma_not_imported"
+    try:
+        has_pma = store.conn.execute(
+            "SELECT 1 FROM sqlite_master WHERE type='table' AND name='pma_approval'").fetchone()
+    except Exception as error:  # noqa: BLE001 - an unreadable schema is a stated gap
+        quiet.note("_company_data@pma_schema", error)
+        has_pma = None
+        pma_gap = "pma_table_unreadable"
+    if has_pma:
+        pma_gap = "no_pma_for_this_applicant"
+        candidate = name
+        for attempt in ("exact", "first-word"):
+            if attempt == "first-word":
+                words = name.replace(",", " ").split()
+                candidate = words[0] if words and len(words[0]) >= 5 else ""
+                if not candidate:
+                    break
+            try:
+                if attempt == "exact":
+                    where = "UPPER(applicant) = UPPER(?)"
+                    argument = name
+                else:
+                    where = "UPPER(applicant) LIKE UPPER(?)"
+                    argument = "%" + candidate + "%"
+                total = int(store.conn.execute(
+                    "SELECT COUNT(DISTINCT pma_number) FROM pma_approval WHERE " + where,
+                    (argument,)).fetchone()[0] or 0)
+                if not total:
+                    continue
+                pma = {
+                    "count": total,
+                    "method": attempt,
+                    "applicant": candidate,
+                    "recent": [
+                        {"pma_number": str(row[0]), "supplement": str(row[1] or ""),
+                         "trade_name": str(row[2] or ""), "decision_date": str(row[3] or ""),
+                         "committee": str(row[4] or "")}
+                        for row in store.conn.execute(
+                            "SELECT pma_number, supplement_number, trade_name, decision_date,"
+                            " advisory_committee FROM pma_approval WHERE " + where +
+                            " ORDER BY decision_date DESC LIMIT 8", (argument,))],
+                }
+                pma_gap = None
+                break
+            except Exception as error:  # noqa: BLE001
+                quiet.note("_company_data@pma", error)
+                pma_gap = "pma_table_unreadable"
+                break
+    # How wide this company's slice of the high-risk record is. The figure the page prints
+    # - 22.6% - is in no row: it is 12,971 / 57,478, so it is computed through the same
+    # `voice.share` a generated sentence would face, and stored rather than formatted at
+    # render time so the page cannot drift from the count.
+    if pma and pma.get("count"):
+        try:
+            library = int(store.conn.execute(
+                "SELECT COUNT(DISTINCT pma_number) FROM pma_approval").fetchone()[0] or 0)
+        except Exception:  # noqa: BLE001 - a missing denominator is not an error
+            library = 0
+        if library:
+            pma["library_total"] = library
+            pma["share"] = voice_share(pma["count"], library)
+    out["pma"] = pma
+    out["pma_gap"] = pma_gap
     # How wide the patent lane is, so the note beside it is a number and not a memory of one. Measured
     # 2026-11-29: 148 assignees after a batch run grew it from 106.
     try:
@@ -6830,6 +7988,15 @@ def _company_data(store: Any, query: str, *, snapshot: Mapping[str, Any]) -> dic
             codes)
     else:
         out["failures"] = 0
+    # Round 246. The count above covers **at most 200 product codes** - `codes` is capped because a list
+    # is rendered from it. Measured 2026-12-05 on the 14 Medtronic entities their code counts are 141,
+    # 162, 153, 24, 70, 22, 26, 13, 21, 21, 3, 1, 5, 3: the largest is 162, no entity is truncated, and
+    # 196,188 is exact. That is luck rather than a property of the computation - a labeler with 300 codes
+    # would have its failure count silently undercounted by whatever the missing 100 carry, and the
+    # number would look exactly like this one. The list's cap is already recorded
+    # (`product_codes_capped`); the count needs its own flag, because a reader who sees 「196,188 条」
+    # has no way to know which codes produced it.
+    out["failures_capped"] = bool(codes) and bool(out.get("product_codes_capped"))
     try:
         # Round 175. The register files 181,161 devices (3.45%) under a brand name that is not a name - 「NA」 105,723, 「N/A」 52,912,
         # 「N.A.」 22,178 - and they appeared in the brand ranking as if they were products: the Medtronic page showed 「N/A 4,986」 and
@@ -6940,6 +8107,49 @@ def _company_data(store: Any, query: str, *, snapshot: Mapping[str, Any]) -> dic
     out["trial_exact"] = trial_exact
     out["trial_sponsor"] = trials.get("organization") or trials.get("sponsor") or name
     out["trial_gap"] = None if out["trials"] else "no_trial_for_this_sponsor"
+
+    # The people those trials name. The claim is exact and narrow - "this person is recorded as an
+    # official of this trial" - and every row keeps its NCT so a reader can re-check the record.
+    # Empty is a stated gap with a reason code, never a blank: `trial_official` only exists after
+    # tools/import_officials.py has run, and "no officials" must not look like "not imported".
+    officials: list[dict[str, Any]] = []
+    official_gap: str | None = "officials_not_imported"
+    recent_ids = [str(item.get("nct_id")) for item in (trials.get("recent") or [])
+                  if item.get("nct_id")]
+    try:
+        present = store.conn.execute(
+            "SELECT 1 FROM sqlite_master WHERE type='table' AND name='trial_official'").fetchone()
+    except Exception as error:  # noqa: BLE001 - an unreadable schema is a stated gap
+        quiet.note("_company_data@officials_schema", error)
+        present = None
+        official_gap = "officials_table_unreadable"
+    if present:
+        if not recent_ids:
+            official_gap = "no_trial_to_name_officials"
+        else:
+            marks = ",".join("?" for _ in recent_ids)
+            try:
+                officials = [
+                    {"nct_id": str(row[0]), "person": str(row[1]), "role": str(row[2] or ""),
+                     "affiliation": str(row[3] or "")}
+                    for row in store.conn.execute(
+                        f"SELECT nct_id, person, role, affiliation FROM trial_official"
+                        f" WHERE nct_id IN ({marks})"
+                        f" ORDER BY CASE role WHEN 'PRINCIPAL_INVESTIGATOR' THEN 0 ELSE 1 END,"
+                        f" person LIMIT 120", recent_ids)]
+                # The name column is free text and sponsors do file departments in it. The query
+                # above fetches deeper than the 24 shown so this filter cannot empty a list that
+                # has people in it: measured 2026-12-05, 661 of 681 sponsors have no organisation
+                # names at all, but Johnson & Johnson Pharmaceutical Research has 74 of 76.
+                officials, dropped = split_officials(officials, name)
+                officials = officials[:24]
+                out["officials_dropped_as_organisations"] = len(dropped)
+                official_gap = None if officials else "no_official_named_for_these_trials"
+            except Exception as error:  # noqa: BLE001
+                quiet.note("_company_data@officials", error)
+                official_gap = "officials_table_unreadable"
+    out["officials"] = officials
+    out["official_gap"] = official_gap
 
     patents = patents_for_assignee(store, name, limit=8, include_variants=True)
     out["patents"] = int(patents.get("patents") or 0)
@@ -7162,15 +8372,30 @@ def compare_page(*, companies: Sequence[Mapping[str, Any]],
             active="company")
 
     def cell(value: Any) -> str:
-        # Round 76: `None` means "not compared on this basis", and printing 0 there says "none" - the exact confusion this programme keeps fixing.
-        # A group has no defined paper basis, so its column shows a dash instead of a zero it cannot stand behind.
+        # Round 289. `None` means "not compared on this basis", and printing 0 there says "none" - the
+        # difference between "we did not compare this" and "there is nothing to compare" is the whole subject
+        # of this programme. A group has no defined paper basis, so its column shows a dash.
         if value is None:
             return '<td class="num muted" title="集团口径未定义，不参与对比">—</td>'
         return f'<td class="num">{n(value)}</td>'
 
+    # The PMA block is a dict on the company page; a comparison needs one comparable
+
+    # number. None means the table was unreadable - a different answer from zero.
+
+    for _item in found:
+
+        _pma = _item.get("pma") or {}
+
+        _item["pma_count"] = (int(_pma.get("count") or 0)
+
+                               if _pma and not _item.get("pma_gap") else None)
+
+
     metrics = [
         ("注册设备", "devices"), ("批文", "clearances"), ("失效记录", "failures"),
-        ("在研试验", "trials"), ("专利", "patents"), ("相关论文", "papers"),
+        ("在研试验", "trials"),
+        ("高风险批准", "pma_count"), ("专利", "patents"), ("相关论文", "papers"),
     ]
     def _header(item: Mapping[str, Any]) -> str:
         name = str(item.get("company_name") or "")
@@ -7193,10 +8418,22 @@ def compare_page(*, companies: Sequence[Mapping[str, Any]],
                   "clearances": "clearances_unlinked"}
 
     def _cell_for(item: Mapping[str, Any], key: str, top: Any) -> str:
-        # Round 76: `None` is "not compared on this basis" (a group has no defined paper basis). `or 0` turned that into a zero, which says "none" -
-        # the same lie the patent and clearance cells already guard against.
+
+        if key == "pma_count" and item.get("pma_count") is None:
+
+            # Not a zero: the table was unreadable, so this company was not measured.
+
+            # Printing 0 would put it in a comparison it did not take part in.
+
+            return ('<td class="num muted" title="PMA 表读不出来，这一列没有测到">'
+
+                    '—<span class="small"> 未测到</span></td>')
+        # Round 289. `None` is "not compared on this basis" - a group has no defined paper basis - and `or 0`
+        # below turns that into the same lie the PMA and clearance cells already guard against. The group
+        # rows set `papers: None` on purpose; this is what reads it.
         if item.get(key) is None:
-            return '<td class="num muted" title="集团口径未定义，不参与对比">—<span class="small"> 不比较</span></td>'
+            return ('<td class="num muted" title="集团口径未定义，不参与对比">'
+                    '—<span class="small"> 不比较</span></td>')
         value = item.get(key) or 0
         gap = gap_by_key.get(key)
         if key == "clearances" and int(value) == 0 and item.get("clearances_unlinked"):
@@ -8262,6 +9499,30 @@ def _compare_verdict(items: Sequence[Mapping[str, Any]], metrics: Sequence[tuple
     rows = [item for item in items if isinstance(item, Mapping) and item.get("found")]
     if len(rows) < 2:
         return ""
+    # Round 332. **A column that counts a group and a column that counts one legal entity are not two numbers
+    # of the same kind.** Measured on the deployed service 2026-12-05: `/compare?q=Medtronic,Abbott` printed
+    # 「美敦力（14 个法人）98,258 对 ABBOTT 14（7018.4 倍）」 and scored it as a win - the 7,018 was the ratio
+    # between a whole group and a single row of the register, not between two comparable things.
+    #
+    # Refusing to rank is the honest outcome, and it is a refusal with a reason rather than an empty section: the
+    # table below still prints both columns so a reader can see what each one counted.
+    levels = {str(item.get("level") or "") for item in rows}
+    if len(levels) > 1:
+        named = "、".join(
+            f"<b>{esc(str(item.get('company_name') or item.get('query') or '?')[:28])}</b>"
+            for item in rows if str(item.get("level") or "") != "group")
+        grouped = "、".join(
+            f"<b>{esc(str(item.get('company_name') or '?')[:28])}</b>"
+            for item in rows if str(item.get("level") or "") == "group")
+        group_queries = [str(item.get("query") or "") for item in rows
+                         if str(item.get("level") or "") == "group" and item.get("query")]
+        tail = ('要同口径对比，请两边都用集团名'
+                + (f'（{"、".join(group_queries)}）' if group_queries else '')
+                + '，或两边都用你在／公司页看到的同一个法人。</p>')
+        return (f'<p class="lede">这一屏<b>不评胜负</b>：{grouped} 是<b>整个集团</b>（它名下所有法人的合计），'
+                f'{named} 只是<b>注册表里的一行</b>。'
+                '两者的倍数差是口径差，不是规模差——把集团和单个法人并排比较，得到的任何比值都没有意义。'
+                + tail)
     scored: list[tuple[str, str, list[int]]] = []
     for label, key in metrics:
         values = [int(item.get(key) or 0) for item in rows]
@@ -8299,9 +9560,11 @@ def _compare_verdict(items: Sequence[Mapping[str, Any]], metrics: Sequence[tuple
     values = lopsided[2]
     lead = max(range(len(values)), key=lambda index: values[index])
     tail = min(range(len(values)), key=lambda index: values[index])
+    # Computed through `voice.ratio`, the same function a generated sentence would face, so
+    # the figure in "81.1 倍" is one the record can account for rather than one this line typed.
     if values[tail]:
         parts.append(f'差距最大的是<b>{esc(lopsided[0])}</b>：{esc(names[lead])} '
-                     f'<b>{values[lead]:,}</b> 对 {values[tail]:,}（{values[lead] / values[tail]:.1f} 倍）')
+                     f'<b>{values[lead]:,}</b> 对 {values[tail]:,}（{voice_ratio(values[lead], values[tail], places=1)} 倍）')
 
     if ties:
         parts.append(f"另有 <b>{ties} 项</b>两边相同")
@@ -8359,7 +9622,10 @@ def _areas_verdict(items: Sequence[Mapping[str, Any]], literature: Mapping[str, 
     top = max(rows, key=lambda item: int(item.get("devices") or 0))
     top_name = str(top.get("specialty") or top.get("name") or "")
     top_devices = int(top.get("devices") or 0)
-    share = top_devices * 100.0 / total_devices
+    # Computed through `voice.share` rather than by hand: 27.1 is in no row, it is
+    # 1,435,239 / 5,286,601, and the function that produces it is the one a generated
+    # sentence would face.
+    share = voice_share(top_devices, total_devices) or 0.0
 
     parts = [f'注册表把器械分成 <b>{fields} 个技术领域</b>，合计 <b>{n(total_devices)} 条</b>注册（同一台设备带多个产品码时在各自领域里都计一次，'
              '所以这不等于器械总数）']
@@ -9780,6 +11046,68 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
         """Which clearance claims which earlier one. A regulatory claim of continuity, not ownership."""
         return HTMLResponse(cached(f"lineage:{q}", PAGE_TTL, lambda: lineage_page(q)))
 
+    # Founder directive 002, deliverable 5: the intelligence desk. `intelligence.py` already held the editorial
+    # vocabulary (ARCHIVE/CANDIDATE/INTELLIGENCE, FIRST_DISCOVERED_HISTORICAL) and fed `/radar`; what was missing was
+    # a reader-facing page that answers 「发生了什么、影响谁、依据在哪、哪些还不知道」 without a query.
+    # Round 359, founder directive: 先把第一份报纸印出来. /daily is the newest brief, /daily/<date> any day we kept.
+    @router.get("/daily", response_class=HTMLResponse)
+    def daily_index_view() -> Any:
+        """The newest day of the brief, plus every date on disk."""
+        from . import daily as _daily
+
+        return HTMLResponse(cached("daily:index", PAGE_TTL, lambda: _daily.index()))
+
+    @router.get("/daily/{date}", response_class=HTMLResponse)
+    def daily_date_view(date: str) -> Any:
+        """One dated brief. A day we never collected says so instead of printing an empty industry."""
+        from . import daily as _daily
+
+        def render() -> str:
+            dates = _daily.available_dates()
+            payload = _daily.load(date)
+            if payload is None and date == "latest":
+                return _daily.index()
+            return _daily.page(date, payload, dates=dates)
+
+        return HTMLResponse(cached(f"daily:{date}", PAGE_TTL, render))
+
+    @router.get("/intel", response_class=HTMLResponse)
+    def intel_index_view() -> Any:
+        """Every event record we hold, with what each one actually claims."""
+        from . import intel as _intel
+
+        def render() -> str:
+            events, generated = _intel.load_events()
+            return _intel.index_page(events, generated_at=generated)
+
+        return HTMLResponse(cached("intel:index", PAGE_TTL, render))
+
+    @router.get("/intel/{event_id}", response_class=HTMLResponse)
+    def intel_event_view(event_id: str) -> Any:
+        """One event as a report: facts with their status, entities read from the register, judgements marked."""
+        from . import intel as _intel
+
+        def render() -> str:
+            events, _ = _intel.load_events()
+            chosen = next((e for e in events if str(e.get("id")) == event_id), None)
+            if chosen is None:
+                return _intel.index_page(events, generated_at="", )
+            store = None
+            try:
+                store = _intel._store()
+            except Exception:  # noqa: BLE001 - the page has an honest block for "no register"
+                store = None
+            try:
+                return _intel.event_page(chosen, store=store)
+            finally:
+                if store is not None:
+                    try:
+                        store.close()
+                    except Exception:  # noqa: BLE001
+                        pass
+
+        return HTMLResponse(cached(f"intel:event:{event_id}", PAGE_TTL, render))
+
     @router.get("/preprints", response_class=HTMLResponse)
     def preprints_page(limit: int = Query(50, ge=1, le=200)) -> Any:
         """The bodyless records, listed. One page, one question: what do we know and cannot read?"""
@@ -9863,9 +11191,36 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
 
         return HTMLResponse(cached(f"topic:{id}", PAGE_TTL, render))
 
+    @router.get("/person", response_class=HTMLResponse)
+    def person_view(q: str | None = Query(None, max_length=120)) -> Any:
+        if not q:
+            return HTMLResponse(layout(
+                title="专家 · MedRadar",
+                body='<h1>缺少专家姓名</h1><p class="muted small">从公司的负责人列表点进来，'
+                     '或者直接带上名字：<code>/person?q=姓名</code>。</p>'
+                     '<p><a href="/">← 查询</a></p>', active="person"))
+
+        def render() -> str:
+            from . import phases as _phases
+
+            with _phases.phase("store"):
+                store = _store()
+            if store is None:
+                return layout(title="设备库不存在 · MedRadar",
+                              body=gap_note("device_not_in_udi_register"), active="person")
+            try:
+                data = _person_data(store, q)
+            except Exception as error:  # noqa: BLE001 - a page must render something
+                quiet.note("person_view", error)
+                data = {"name": q, "trials": [], "gap": "officials_table_unreadable"}
+            return person_page(data)
+
+        return HTMLResponse(render())
+
     @router.get("/company", response_class=HTMLResponse)
     def company_view(q: str | None = Query(None, max_length=120),
-                     alias: str = Query("", max_length=40)) -> Any:
+                     alias: str = Query("", max_length=40),
+                     duns: str = Query("", max_length=20)) -> Any:
         if not q:
             return HTMLResponse(layout(
                 title="公司 · MedRadar",
@@ -9918,7 +11273,7 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
                 return layout(title="设备库不存在 · MedRadar",
                               body=gap_note("device_not_in_udi_register"), active="company")
             try:
-                data = _company_data(store, q, snapshot=_snapshot())
+                data = _company_data(store, q, snapshot=_snapshot(), duns=duns)
                 if alias_from:
                     data["alias_from"] = alias_from
                 # The rising term of the field this company registers most in, from the materialised table.
@@ -9994,39 +11349,73 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
                 with _phases.phase("names"):
                     names = _compare_names(store, raw, snapshot)
                     names, substitutions = _resolve_compare_names(store, names, snapshot)
-                    # Round 76: a group name must reach the group branch **as typed**. The alias table maps 强生 → "Johnson", which the register
-                    # matches to JOHNSON & JOHNSON SURGICAL VISION (a 3-device subsidiary) - the exact mis-landing round 66 fixed for /company and
-                    # which /compare reintroduced by resolving first. Group names are compared on the group's basis, so they skip the substitution.
-                    from . import groups as _groups_mod
-                    from .aliases import lookup as _alias_lookup
+                    # Round 289. A group name must reach the group branch **as typed**. The alias table
+                    # resolves 强生 to "Johnson", which then matched JOHNSON & JOHNSON SURGICAL VISION - a
+                    # 3-device subsidiary - so `/compare?q=美敦力,强生,波士顿科学` produced an empty page. That is
+                    # the round-66 mis-landing, reintroduced here by resolving before looking: reverse the
+                    # substitution for any name that is a group's alias.
+                    from . import groups as _cmp_groups
+                    from .aliases import lookup as _cmp_lookup
 
-                    # Reverse the substitution for group names: 强生 → alias "Johnson" → register entity. If a resolved name is what a group's
-                    # Chinese name maps to, put the **group name** back so the group branch below handles it. (Index-based restore failed because
-                    # `raw` is one comma-separated value while `names` is already split.)
-                    group_english = {}
-                    for g in _groups_mod.GROUPS:
-                        for hit in _alias_lookup(g.key):
-                            if hit.get("search_as"):
-                                group_english[str(hit["search_as"]).lower()] = g.key
-                    names = [group_english.get(str(name).strip().lower(), name) for name in names]
-                    for english in group_english:
-                        for key in [k for k in substitutions if str(k).lower() == english]:
-                            substitutions.pop(key, None)
+                    _group_english: dict[str, str] = {}
+                    for _g in _cmp_groups.GROUPS:
+                        try:
+                            for _hit in _cmp_lookup(_g.key):
+                                if _hit.get("search_as"):
+                                    _group_english[str(_hit["search_as"]).lower()] = _g.key
+                        except Exception:  # noqa: BLE001 - one alias fewer, never a broken comparison
+                            continue
+                    names = [_group_english.get(str(name).strip().lower(), name) for name in names]
+                    for _english in _group_english:
+                        for _key in [k for k in substitutions if str(k).lower() == _english]:
+                            substitutions.pop(_key, None)
                 data = []
                 for position, name in enumerate(names):
-                    # Round 76: the phase name travels in the `X-Render-Phases` header, and HTTP headers are latin-1 - a group name like 美敦力
-                    # raised UnicodeEncodeError and turned the page into a 500. Position is all this label needs to identify.
+                    # Round 289. The phase name travels in the `X-Render-Phases` header, and HTTP headers are
+                    # latin-1 - a Chinese group name raised UnicodeEncodeError and turned the page into a 500.
+                    # A position is all this label needs to be.
                     with _phases.phase(f"company:{position}"):
-                        # Round 76: a group name compares on the group's basis - the union of its legal entities - instead of falling through to
-                        # "not found", which is what `/compare?q=美敦力,强生` did. Papers are left out of a group comparison on purpose: there is no
-                        # defined group-level paper basis, and printing 0 would say "no research" about companies with thousands of papers.
-                        from . import groups as _groups_mod
+                        # A group name compares on the group's basis: the union of its legal entities. Without
+                        # this branch `by_key` was never consulted and the column said "not found", which is
+                        # what `/compare?q=美敦力,强生` did. Papers are left out - there is no defined
+                        # group-level paper basis, and 0 would say "no research" about companies with
+                        # thousands.
+                        from . import groups as _cmp_groups_mod
 
-                        group = _groups_mod.by_key(str(name))
-                        if group is not None:
-                            data.append(_group_company_data(store, group))
+                        _cmp_group = _cmp_groups_mod.by_key(str(name))
+                        if _cmp_group is not None:
+                            _joined = _cmp_groups_mod.summary(store, _cmp_group)
+                            data.append({
+                                "found": True,
+                                "company_name": f"{_cmp_group.label}（{len(_joined['entities'])} 个法人）",
+                                "query": str(name),
+                                "devices": _joined["devices"],
+                                "clearances": _joined["clearances"],
+                                "failures": _joined["failures"]["total"],
+                                "trials": _joined["studies"],
+                                "patents": _joined["patents"]["held"],
+                                "papers": None,
+                                # Round 332. The group branch counts on the union of its legal entities; the
+                                # entity branch counts one row of the register. A verdict cannot score across
+                                # those two, so each column says which it is and `_compare_verdict` reads it.
+                                "level": "group",
+                                # Round 290: the export cannot see that this count came from the
+                                # 980-patent sample unless the row says so, and a downloaded file that
+                                # says 178 without saying "of 980" is read as a census.
+                                "patents_coverage": "sample",
+                                # a zero clearance count keeps its existing explanation when the group sits
+                                # outside the harvested slice
+                                "clearances_unlinked": _joined["clearances"] == 0,
+                                "group": _cmp_group,
+                            })
                             continue
                         data.append(_company_data(store, name, snapshot=snapshot))
+                # Round 332. **Every column states which basis it was counted on.** Measured on the deployed
+                # service: `/compare?q=Medtronic,Abbott` printed 「美敦力（14 个法人）98,258 对 ABBOTT 14（7018.4
+                # 倍）」 - one column resolved to the group and the other to a single legal entity, and the
+                # verdict scored that as a win. `_compare_verdict` now refuses to rank columns counted on
+                # different bases, and it needs this field to see that they were.
+                data[-1]["level"] = "entity"
                 # A typed name that matched nothing is where a suggestion belongs: the page already says it
                 # did not take part, and every other column is still there to keep. Measured 2026-11-28:
                 # "Medtronic,Strykr" silently compared one company.
@@ -11124,6 +12513,76 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
                 active="map"), status_code=503)
         return HTMLResponse(map_page(payload=payload if isinstance(payload, Mapping) else {},
                                      snapshot_at=snapshot_at))
+
+    @router.get("/groups", response_class=HTMLResponse)
+    def groups_chart_view() -> Any:
+        # Round 305. The first graph on this site that exists. Round 304 measured **zero** `<svg>` and zero
+        # `<canvas>` on every page - `/map`'s own prose advertises a graph the deployed release cannot draw,
+        # because it has no `map_svg.py` at all.
+        #
+        # Three decisions, each measured:
+        #
+        #   the browser draws      `/compare` is the only live-computed page (0.52 s for four companies,
+        #                          ~0.15 s each uncached); layout is presentation, not query work
+        #   five metrics, five axes  devices run to six figures and PMA approvals to three, so one axis would
+        #                          make the PMA bar invisible - and ranking them together asserts a trade-off
+        #                          nobody measured
+        #   the table stays        with no JavaScript, or a crawler, the table is the page
+        from . import groups as _chart_groups
+        from .groups_chart import chart_page as _chart_page
+        from .groups_chart import overlap as _chart_overlap
+        from .groups_chart import product_codes as _chart_codes
+
+        store = _store()
+        if store is None:
+            return HTMLResponse(layout(title="前十家并排 · MedRadar", active="company",
+                                       body=gap_note("device_not_in_udi_register")), status_code=503)
+        rows: list[dict[str, Any]] = []
+        codes: dict[str, set[str]] = {}
+        try:
+            for group in _chart_groups.GROUPS:
+                data = _chart_groups.summary(store, group)
+                # Round 306, found by opening the page in a browser and reading the payload: five groups came
+                # through as `studies: 0, type: number`, so the chart drew them a zero-length bar labelled 0 -
+                # the same falsehood round 296 removed from the group page, leaking back in through the new
+                # page. 碧迪 / 雅培 / 西门子医疗 / 百特 / GE 医疗 have **twelve query keys between them and not
+                # one has ever been harvested**, so `None` (「— 未采集」) is the true value and 0 is not.
+                queries = data.get("queries") or []
+                harvested = any(item.get("searched") is not False for item in queries)
+                rows.append({
+                    "key": group.key, "label": group.label,
+                    "devices": data.get("devices"),
+                    "clearances": data.get("clearances"),
+                    "pma": (data.get("pma") or {}).get("numbers"),
+                    "failures": (data.get("failures") or {}).get("total"),
+                    "studies": data.get("studies") if harvested else None,
+                    # Round 329. The per-entity sentence on the chart page divides by this. `summary()` already
+                    # returns it; the row did not carry it, so the division had no denominator.
+                    "entities": data.get("entities_count"),
+                })
+                # Round 309. The overlap matrix needs each group's product codes, and that is a second pass over
+                # `udi_device` - measured 1.9 s for ten groups, so it rides along with the summary rather than
+                # being a second route with its own cache.
+                codes[group.label] = _chart_codes.product_codes(store, group)
+        finally:
+            store.close()
+        # Round 311. The depth table comes from a snapshot, not a request: one scan of `udi_device` is 21.8 s.
+        # `tools/build_overlap_snapshot.py` writes it beside `map_page.json` and the nightly refreshes it. An
+        # absent file is passed through as `None` so the page can say 「还没算过」 rather than render nothing -
+        # a reader must be able to tell 「nothing overlaps」 from 「nobody ran the tool」.
+        depth: dict[str, Any] | None = None
+        depth_at = ""
+        snapshot_path = Path(str(getattr(service.paths, "root", ""))) / "overlap_depth.json"
+        if snapshot_path.is_file():
+            try:
+                loaded = json.loads(snapshot_path.read_text(encoding="utf-8"))
+                if isinstance(loaded, Mapping):
+                    depth = dict(loaded)
+                    depth_at = str(loaded.get("snapshot_at") or "")
+            except (OSError, ValueError):
+                depth = None
+        return HTMLResponse(_chart_page(rows=rows, overlap_result=_chart_overlap(codes),
+                                        depth=depth, depth_at=depth_at))
 
     # Canonical requests, in the order a first reader is likely to need them. Each one goes through
     # cached(), so the page is rendered once at startup instead of on the first click.

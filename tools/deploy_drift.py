@@ -30,6 +30,22 @@ MANIFEST: dict[str, str] = {
     # Round 32: the Caddy config ships with the repo so the console click is followed by one install, and so the proxy
     # behaviour (pass-through of Authorization) is reviewable instead of typed on the box.
     "/srv/medradar/radar/app/deploy/ops/Caddyfile.radar": "deploy/ops/Caddyfile.radar",
+    # Round 82: `deploy/ops/` holds units too, and none of them were in this map - which is why
+    # `medradar-pma-project.service` could ship in round 53, never be installed, and look fine here.
+    # Written out rather than globbed so the list is reviewable, same as the rest of this map.
+    "/etc/systemd/system/medradar-warm.service": "deploy/ops/medradar-warm.service",
+    "/etc/systemd/system/medradar-warm.timer": "deploy/ops/medradar-warm.timer",
+    "/etc/systemd/system/medradar-watchdog.service": "deploy/ops/medradar-watchdog.service",
+    "/etc/systemd/system/medradar-entry-probe.service": "deploy/ops/medradar-entry-probe.service",
+    "/etc/systemd/system/medradar-patent-window.service":
+        "deploy/ops/medradar-patent-window.service",
+    "/etc/systemd/system/medradar-pma-project.service":
+        "deploy/ops/medradar-pma-project.service",
+    "/etc/systemd/system/medradar-pma-project.timer": "deploy/ops/medradar-pma-project.timer",
+    "/etc/systemd/system/medradar-reference-backup.service":
+        "deploy/ops/medradar-reference-backup.service",
+    "/etc/polkit-1/rules.d/50-medradar-warm.rules":
+        "deploy/ops/50-medradar-warm.rules",
     "/etc/systemd/system/medradar-radar-web.service": "deploy/systemd/medradar-radar-web.service",
     "/etc/systemd/system/medradar-radar-scheduler.service": "deploy/systemd/medradar-radar-scheduler.service",
     "/etc/systemd/system/medradar-public-tunnel.service": "deploy/systemd/medradar-public-tunnel.service",
