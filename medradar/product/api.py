@@ -613,6 +613,14 @@ def create_app(
     from starlette.middleware.gzip import GZipMiddleware
 
     app.add_middleware(GZipMiddleware, minimum_size=1024)
+
+    # Hardening round 3 (H-12): exports are CPU-heavy and were being piled up by a crawler - one queue turned a 7-second
+    # export into a 90-second timeout and a 502 for every reader. This sits as a Starlette middleware (not a wrapper
+    # around the returned app) so the object stays a FastAPI app: routes, `user_middleware` and TestClient keep working.
+    # It only ever looks at /download; pages, /api and /healthz pass straight through.
+    from ..radar.export_budget import ExportBudget
+
+    app.add_middleware(ExportBudget)
     app.state.holder = holder
     # Round 199 (program M1): start the build now, in the background, so the first request after a restart answers 503 「warming」 instead of
     # blocking for tens of seconds. `dataset()` calls this again if it is somehow not running, so a failed warm-up self-heals on the next hit.

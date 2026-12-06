@@ -223,3 +223,63 @@ def test_the_export_refusal_only_hits_known_crawlers_and_leaves_readers_alone():
     status, body = call("/robots.txt", "Mozilla/5.0")
     assert status == 200 and b"Disallow: /download" in body
     assert len(seen) == before, "robots.txt 不该进入应用"
+
+
+def test_a_second_export_is_refused_at_once_instead_of_queueing_behind_the_first():
+    """硬化工期第 3 轮（H-12）：导出串行化，后来的立刻拿到 429。
+
+    实测 2026-12-07：一个 device 导出 6.9–9.7 秒，单独跑时 `/healthz` 仍 0.03 秒——导出没堵事件循环；
+    把它变成 35 秒/90 秒/502 的是**堆积**（爬虫同时拉十几条）。所以第二个导出要立刻说不，而不是陪着等。
+    """
+    import asyncio
+
+    from medradar.radar.export_budget import ExportBudget
+
+    entered: list[str] = []
+
+    async def slow_app(scope, receive, send):
+        entered.append(str(scope.get("path")))
+        await asyncio.sleep(0.3)          # 模拟一次真导出
+        await send({"type": "http.response.start", "status": 200, "headers": []})
+        await send({"type": "http.response.body", "body": b"rows"})
+
+    budget = ExportBudget(slow_app)
+
+    async def call(path: str) -> tuple[int | None, bytes]:
+        messages: list[dict] = []
+
+        async def receive():
+            return {"type": "http.request", "body": b"", "more_body": False}
+
+        async def send(message):
+            messages.append(message)
+
+        scope = {"type": "http", "method": "GET", "path": path, "headers": [], "client": ("203.0.113.7", 1)}
+        await budget(scope, receive, send)
+        status = next((m["status"] for m in messages if m["type"] == "http.response.start"), None)
+        body = b"".join(m.get("body", b"") for m in messages if m["type"] == "http.response.body")
+        return status, body
+
+    async def two_exports():
+        first = asyncio.create_task(call("/download"))
+        await asyncio.sleep(0.05)          # 第一个已经在跑
+        second_status, second_body = await call("/download")
+        first_status, _ = await first
+        return first_status, second_status, second_body
+
+    first_status, second_status, second_body = asyncio.run(two_exports())
+    assert first_status == 200, first_status
+    assert second_status == 429, f"第二个导出应当立刻被拒，实际 {second_status}"
+    assert "上一次导出还在跑".encode() in second_body
+    assert entered.count("/download") == 1, "被拒的请求不该进入应用"
+
+    async def page_while_exporting():
+        busy = asyncio.create_task(call("/download"))
+        await asyncio.sleep(0.05)
+        page_status, _ = await call("/sources")
+        await busy
+        return page_status
+
+    assert asyncio.run(page_while_exporting()) == 200, "页面不该经过导出闸门"
+    stats = budget.stats()
+    assert stats["refused"] >= 1 and stats["served"] >= 2, stats
