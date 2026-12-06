@@ -255,6 +255,39 @@ def _list_block(title: str, items: Sequence[Any], *, note: str = "") -> str:
             + f'<ul>{body}</ul></section>')
 
 
+def _timeline_block(event: Mapping[str, Any]) -> str:
+    """When each step happened, and which steps are still expectations.
+
+    Founder requirement: 用户能够持续追踪一项重大企业事件. A reader following an acquisition needs the sequence, not a
+    summary - and needs to see where 「done」 stops and 「expected」 starts. The two are rendered with different marks
+    and the note says so, because a filing's `expected to close` is not a closing.
+    """
+    rows = event.get("timeline") or []
+    if not rows:
+        return ""
+    items = []
+    for row in rows:
+        state = str(row.get("state") or "happened")
+        status = str(row.get("status") or "")
+        label, tone = STATUS_LABEL.get(status, ("", "mixed"))
+        mark = "●" if state == "happened" else "○"
+        cls = "intel-tl-done" if state == "happened" else "intel-tl-expected"
+        note = str(row.get("note") or "")
+        items.append(
+            f'<li class="{cls}"><span class="intel-tl-mark">{mark}</span>'
+            f'<span class="intel-tl-date">{esc(row.get("date"))}</span>'
+            f'<span class="intel-tl-label">{esc(row.get("label"))}'
+            + (f' <span class="intel-status intel-{esc(tone)}">{esc(label)}</span>' if label else "")
+            + '</span>'
+            + (f'<p class="small muted">{esc(note)}</p>' if note else "")
+            + '</li>')
+    note = event.get("timeline_note") or ""
+    return ('<section class="card"><h2>事件时间线</h2>'
+            + (f'<p class="small muted">{esc(note)}</p>' if note else "")
+            + '<p class="small muted"><b>●</b> 已发生 · <b>○</b> 预计（尚未发生）</p>'
+            + '<ol class="intel-timeline">' + "".join(items) + '</ol></section>')
+
+
 def _analysis_block(items: Sequence[Mapping[str, Any]]) -> str:
     if not items:
         return ""
@@ -342,6 +375,7 @@ def event_page(event: Mapping[str, Any], *, store: Any = None, layout: Any = Non
         + '<p class="small muted">下面的器械数、产品码都来自本地注册表，不是公司声明；'
         '点产品码可以看该码下的器械与厂商。</p>'
         + "".join(readings) + '</section>'
+        + _timeline_block(event)
         + client_section
         + _analysis_block(event.get("analysis") or [])
         + _list_block("还不知道的", event.get("unknowns") or [],

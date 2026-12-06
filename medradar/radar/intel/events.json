@@ -127,7 +127,66 @@
         "completed": 1,
         "signed_not_closed": 1,
         "announced_only": 0
-      }
+      },
+      "timeline": [
+        {
+          "date": "2026-01-15",
+          "label": "宣布收购 Penumbra 100% 股权",
+          "state": "happened",
+          "status": "ANNOUNCED_ONLY",
+          "note": "$374/股，公告时估值约 $14.5 billion"
+        },
+        {
+          "date": "2026-01-27",
+          "label": "Nalu Medical 交割完成",
+          "state": "happened",
+          "status": "COMPLETED",
+          "note": "约 $523 million 净额；波士顿科学自 2017 年已是投资人，交割前持股约 9%"
+        },
+        {
+          "date": "2026-03-16",
+          "label": "Penumbra 交易收到 FTC Second Request",
+          "state": "happened",
+          "status": "SIGNED_NOT_CLOSED",
+          "note": "反垄断审查的第二步要求，双方在配合"
+        },
+        {
+          "date": "2026-05-06",
+          "label": "Penumbra 股东批准收购",
+          "state": "happened",
+          "status": "SIGNED_NOT_CLOSED",
+          "note": "股东层面通过，监管层面未结"
+        },
+        {
+          "date": "2026-08-24",
+          "label": "新光维（Scivita Medical）交割完成",
+          "state": "happened",
+          "status": "COMPLETED",
+          "note": "$213 million 净额 + 至多 $30 million 商业化里程碑；波士顿科学自 2024 年已是投资人，交割前持股约 1%"
+        },
+        {
+          "date": "2026-09-11",
+          "label": "江苏霆升（TingSN）签约",
+          "state": "happened",
+          "status": "SIGNED_NOT_CLOSED",
+          "note": "现金约 $250 million + 至多 $75 million 里程碑；**这是签约，不是交割**"
+        },
+        {
+          "date": "2026-Q4",
+          "label": "霆升预计交割",
+          "state": "expected",
+          "status": "SIGNED_NOT_CLOSED",
+          "note": "10-Q 写的是「expected to close during the fourth quarter of 2026」，不是承诺"
+        },
+        {
+          "date": "2027 年初",
+          "label": "Penumbra 预计完成",
+          "state": "expected",
+          "status": "SIGNED_NOT_CLOSED",
+          "note": "仍待监管批准；FTC Second Request 未结"
+        }
+      ],
+      "timeline_note": "这八行全部来自同一份 10-Q（2026-09-30 期）。前六行是文件里写明已经发生的事，后两行是文件里写明的预计——**预计不是事实，本页把它们分开列**。"
     }
   ]
 }
