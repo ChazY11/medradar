@@ -12736,7 +12736,7 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
         from . import groups as _chart_groups
         from .groups_chart import chart_page as _chart_page
         from .groups_chart import overlap as _chart_overlap
-        from .groups_chart import product_codes as _chart_codes
+        from . import groups_chart as _chart_codes
 
         store = _store()
         if store is None:
