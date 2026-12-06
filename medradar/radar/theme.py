@@ -75,7 +75,12 @@ nav{margin-left:auto;display:flex;gap:2px;flex-wrap:wrap;font-size:13.5px}
 nav a{padding:7px 11px;border-radius:9px;color:var(--fg-soft);white-space:nowrap}
 nav a:hover{background:var(--card-soft);text-decoration:none;color:var(--fg)}
 nav a.on{background:var(--accent-soft);color:var(--accent-ink);font-weight:650}
-@media (prefers-color-scheme:dark){nav a.on{color:var(--accent)}}
+@media (prefers-color-scheme:dark){nav a.on{color:var(--accent)}
+/* Round 385. Desktop keeps one row: the toggle is hidden and its children are flattened back into the nav flow
+   with `display:contents`, so nothing about the wide layout changed. */
+.nav-more{display:contents}
+.nav-more>summary{display:none}
+.nav-more-list{display:contents}}
 
 /* ---------------------------------------------------------------- headings */
 h1{font-size:clamp(24px,3.2vw,33px);line-height:1.24;letter-spacing:-.02em;margin:0 0 10px;
@@ -209,7 +214,20 @@ footer .wrap{max-width:1040px}
 @media(max-width:680px){
   body{font-size:15px}
   .wrap{padding:0 15px}
-  nav{margin-left:0;width:100%;overflow-x:auto;flex-wrap:nowrap;padding-bottom:2px}
+  /* Round 385. Measured 2026-12-07: twelve links in a `nowrap` scroller at 390 px gave each target about **32 px**,
+   under the 44 px a thumb needs, with nine of them off-screen behind a scrollbar nobody knew was there. Three stay
+   visible, the rest live behind <details> - no JavaScript, keyboard-operable, works with scripts blocked.
+   `min-height:44px` is the floor for a tap target; the panel wraps instead of scrolling so nothing is hidden twice. */
+nav{margin-left:0;width:100%;flex-wrap:wrap;gap:4px;padding-bottom:2px}
+nav a{padding:0 12px;min-height:44px;display:inline-flex;align-items:center}
+.nav-more{display:block;margin-left:auto}
+.nav-more>summary{display:inline-flex;align-items:center;min-height:44px;padding:0 12px;border-radius:9px;
+  cursor:pointer;color:var(--fg-soft);list-style:none}
+.nav-more>summary::-webkit-details-marker{display:none}
+.nav-more>summary::after{content:" ▾";font-size:.8em}
+.nav-more[open]>summary::after{content:" ▴"}
+.nav-more-list{display:none;width:100%;flex-wrap:wrap;gap:4px;padding-top:4px}
+.nav-more[open] .nav-more-list{display:flex}
   h1{font-size:23px}
   th,td{padding:7px 7px}
   table{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch}

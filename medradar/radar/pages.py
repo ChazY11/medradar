@@ -115,11 +115,20 @@ def layout(*, title: str, body: str, active: str = "", meta: str = "") -> str:
         "<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">"
         f"<title>{esc(title)}</title>{meta}{_CSS}</head><body>"
         '<a class="skip" href="#content">跳到正文</a>'
+        # Round 385, 20-round page-performance block. Measured 2026-12-07: the nav carried **twelve** links in one
+        # row, and the mobile rule was `overflow-x:auto; flex-wrap:nowrap` - so at 390 px every target was about
+        # **32 px wide**, under the 44 px a thumb needs, and nine of the twelve sat off-screen behind a scrollbar
+        # nobody knew was there. That is the 「最顶部的那些太密集」 the founder described.
+        #
+        # The first three are the intelligence surfaces - the ones the acceptance criterion depends on - and they
+        # stay visible. The rest go behind `<details>`: **no JavaScript**, works with the keyboard, and a browser that
+        # has not run a byte of script still collapses and expands it.
         '<header><div class="wrap"><div class="brand"><i class="mark"></i>MedRadar'
         '<span>医疗器械情报</span></div><nav>'
         + link("/daily", "每日情报", "daily")
         + link("/intel", "深度报道", "intel")
         + link("/voices", "行业之声", "voices")
+        + '<details class="nav-more"><summary>更多</summary><div class="nav-more-list">'
         + link("/", "设备查询", "device")
         + link("/paper", "论文反查", "paper")
         + link("/map", "科技地图", "map")
@@ -129,6 +138,7 @@ def layout(*, title: str, body: str, active: str = "", meta: str = "") -> str:
         + link("/trials", "在研试验", "trials")
         + link("/sources", "数据覆盖", "sources")
         + link("/radar", "实时雷达", "feed")
+        + "</div></details>"
         + "</nav></div></header>"
         f'<main class="wrap" id="content">{body}</main>'
         '<footer><div class="wrap">'
