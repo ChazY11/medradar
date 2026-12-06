@@ -319,9 +319,15 @@ def source_hkex(since: str, until: str | None = None) -> list[dict[str, Any]]:
     """
     from medradar.intelligence.events import hkex
 
+    # `announcements` documents 「`start`/`end` 用 YYYYMMDD」 and passes them straight through as `fromDate`/`toDate`.
+    # Round 375: passing ISO dates with dashes made the exchange ignore the window and answer with whatever it liked -
+    # measured 2026-12-06, a `2026-11-22 .. 2026-12-06` request returned a filing from **2025-11-02**. A window that is
+    # silently not applied is worse than no window: the brief would print a year-old notice as today's.
     end = until or since
+    start_arg = since.replace("-", "")
+    end_arg = end.replace("-", "")
     try:
-        events, status = hkex.collect(start=since, end=end)
+        events, status = hkex.collect(start=start_arg, end=end_arg)
     except Exception as error:                      # noqa: BLE001 - a source must not take the brief down
         raise RuntimeError(f"hkex: {type(error).__name__}: {error}") from error
 
@@ -331,14 +337,24 @@ def source_hkex(since: str, until: str | None = None) -> list[dict[str, Any]]:
         if not title:
             continue
         kind = str(getattr(event, "kind", "") or "")
-        evidence = list(getattr(event, "evidence", []) or [])
+        evidence = list(getattr(event, "evidence", None) or [])
         url = str(getattr(evidence[0], "url", "") or "") if evidence else ""
         published = str(getattr(evidence[0], "published_at", "") or "") if evidence else ""
+        # Belt and braces: the window is now passed in the format the exchange documents, and anything outside it is
+        # dropped here rather than trusted. A source that ignores its own window must not be able to put a year-old
+        # notice into today's brief - measured 2026-12-06, a request for 2026-11-22..2026-12-06 answered with a
+        # 2025-11-02 filing.
+        if published and not (since <= published[:10] <= end):
+            continue
+        # `normalise` builds the `sources` list itself from a flat `source`/`url` pair - every other source in this
+        # file returns that shape. Round 375: returning a pre-built `sources` list raised
+        # `KeyError: 'source'` at the first event and took the whole run down, because `normalise` reads it eagerly.
         out.append({
             "kind": _hkex_kind(kind),
+            "source": "港交所披露易",
+            "url": url,
             "title": title,
             "company": str(getattr(event, "company", "") or ""),
-            "sources": [{"name": "港交所披露易", "url": url}] if url else [{"name": "港交所披露易", "url": ""}],
             "published_raw": published[:10],
             "identifier": f"hkex:{getattr(event, 'entity_key', '') or title}",
         })

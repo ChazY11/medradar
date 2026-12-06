@@ -73,3 +73,22 @@ def test_the_dispatch_reads_the_same_table_it_declares():
     source = (ROOT / "tools" / "daily_collect.py").read_text(encoding="utf-8")
     assert 'label in ("clearance", "trial")' not in source
     assert "elif DATE_AWARE.get(label, False):" in source
+
+
+def test_the_window_is_passed_in_the_format_the_exchange_documents():
+    """nnouncements documents start/end 用 YYYYMMDD and forwards them as romDate/	oDate.
+
+    Round 375: ISO dates with dashes made the exchange ignore the window. Measured 2026-12-06, a request for
+    2026-11-22..2026-12-06 answered with a filing from **2025-11-02**. A window that is silently not applied is worse
+    than no window - the brief would print a year-old notice as today's news.
+    """
+    source = (ROOT / "tools" / "daily_collect.py").read_text(encoding="utf-8")
+    assert 'start_arg = since.replace("-", "")' in source
+    assert 'end_arg = end.replace("-", "")' in source
+
+
+def test_a_row_outside_the_window_is_dropped():
+    """Belt and braces: even with the right format, anything outside the window is filtered here."""
+    source = (ROOT / "tools" / "daily_collect.py").read_text(encoding="utf-8")
+    body = source[source.index("def source_hkex"):source.index("def _hkex_kind")]
+    assert "since <= published[:10] <= end" in body
