@@ -1,0 +1,209 @@
+"""MedRadar Daily: one dated page that answers 「昨天医疗器械行业发生了什么」 without a query.
+
+Round 359, founder directive: 「先把第一份报纸印出来」. `tools/daily_collect.py` fetches and shapes one day's events
+from four primary sources; this module renders them.
+
+**What the page must do, from the directive's first phase:**
+
+   1. 自动获取真实医疗器械行业资讯   - four sources, measured reachable, each item carrying its own URL
+   2. 使用 DeepSeek 进行筛选、分类、去重和摘要  - **not yet: no API key exists on the host.** The page says so in
+      its own method line rather than implying a model ran. Classification and dedupe are rules that can be read.
+   3. 优先呈现重要行业事件           - merger > approval > clinical > regulatory > clearance > trial
+   4. 提供真实来源、披露时间和原文链接 - every item prints its publication time and links its source(s)
+   5. 自动生成每日情报页面，并支持历史日期查询 - /daily is today, /daily/<date> is any day we kept
+   6. 将重要资讯关联现有企业、器械、专利和科研档案 - items carry an entity link when a register name appears
+
+**And the honesty rules the rest of the site already holds to.** A day with no items says the day is empty; a source
+that failed is listed as failed with its error rather than quietly omitted; an item reported by two outlets is one
+item with two sources; and the method line states that no model was called.
+"""
+
+from __future__ import annotations
+
+import datetime as dt
+import html
+import json
+from pathlib import Path
+from typing import Any, Mapping, Sequence
+
+KIND_LABEL = {
+    "merger": "并购与交易",
+    "approval": "审批与批准",
+    "clinical": "临床与科研",
+    "regulatory": "监管变化",
+    "clearance": "器械清关",
+    "trial": "临床试验",
+    "other": "其他",
+}
+KIND_TONE = {
+    "merger": "hot", "approval": "hot", "clinical": "warm",
+    "regulatory": "warm", "clearance": "calm", "trial": "calm", "other": "calm",
+}
+SOURCE_LABEL = {
+    "news": "行业媒体",
+    "filing": "SEC 申报",
+    "clearance": "FDA 清关",
+    "trial": "临床试验注册",
+}
+
+
+def esc(value: Any) -> str:
+    return html.escape(str(value if value is not None else ""), quote=True)
+
+
+def n(value: Any) -> str:
+    try:
+        return f"{int(value):,}"
+    except (TypeError, ValueError):
+        return "—"
+
+
+def daily_dir(root: Path | None = None) -> Path:
+    if root is not None:
+        return root
+    try:
+        from .paths import radar_paths
+
+        return radar_paths().root / "daily"
+    except Exception:  # noqa: BLE001
+        return Path("data/radar/daily")
+
+
+def available_dates(root: Path | None = None) -> list[str]:
+    """Every date we have a brief for, newest first."""
+    directory = daily_dir(root)
+    if not directory.is_dir():
+        return []
+    out = []
+    for path in directory.glob("*.json"):
+        stem = path.stem
+        if len(stem) == 10 and stem[4] == "-" and stem[7] == "-":
+            out.append(stem)
+    return sorted(out, reverse=True)
+
+
+def load(date: str, root: Path | None = None) -> dict[str, Any] | None:
+    path = daily_dir(root) / f"{date}.json"
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except Exception:  # noqa: BLE001 - an absent day is None, not an exception
+        return None
+
+
+def _item(item: Mapping[str, Any]) -> str:
+    kind = str(item.get("kind") or "other")
+    tone = KIND_TONE.get(kind, "calm")
+    sources = item.get("sources") or []
+    links = " · ".join(
+        f'<a href="{esc(s.get("url"))}" rel="noopener">{esc(SOURCE_LABEL.get("", "") or s.get("name"))}</a>'
+        for s in sources) or '<span class="muted">没有链接</span>'
+    entity = ""
+    if item.get("entity_name"):
+        entity = (f'<p class="small">关联档案：'
+                  f'<a href="/company?q={esc(item.get("entity_name"))}">{esc(item.get("entity_name"))}</a>'
+                  f' <span class="muted">DUNS {esc(item.get("entity_duns"))}</span></p>')
+    also = ""
+    if item.get("also_reported_by"):
+        also = (f'<p class="small muted">同一事件另由 '
+                f'{esc("、".join(str(x) for x in item["also_reported_by"]))} 报道。</p>')
+    summary = str(item.get("summary") or "")
+    return (
+        f'<li class="daily-item daily-{esc(tone)}">'
+        f'<p class="daily-kind">{esc(KIND_LABEL.get(kind, kind))}</p>'
+        f'<h3>{esc(item.get("title"))}</h3>'
+        + (f'<p class="small">{esc(summary)}</p>' if summary else "")
+        + entity
+        + f'<p class="small muted">披露时间 {esc(item.get("published_raw") or "来源未给")} · 来源 {links}</p>'
+        + also
+        + '</li>'
+    )
+
+
+def _sources_block(payload: Mapping[str, Any]) -> str:
+    rows = []
+    for entry in payload.get("sources") or []:
+        ok = bool(entry.get("ok"))
+        mark = "✓" if ok else "✗"
+        detail = (f'{n(entry.get("items"))} 条' if ok else esc(str(entry.get("error") or "失败")[:80]))
+        rows.append(f'<tr><td>{esc(SOURCE_LABEL.get(str(entry.get("source")), "离线自测"))}</td>'
+                    f'<td>{mark}</td><td class="small">{detail}</td></tr>')
+    failed = [e for e in (payload.get("sources") or []) if not e.get("ok")]
+    note = ""
+    if failed:
+        note = ('<p class="small"><b>有源没取到。</b>下面列出的失败项当天的内容缺失——'
+                '这不是「那天没有发生那类事件」。</p>')
+    return ('<section class="card"><h2>这一天的采集状态</h2>'
+            '<table class="grid"><thead><tr><th>源</th><th>状态</th><th>结果</th></tr></thead>'
+            f'<tbody>{"".join(rows)}</tbody></table>{note}</section>')
+
+
+def page(date: str, payload: Mapping[str, Any] | None, *, dates: Sequence[str] = (),
+         layout: Any = None, crumbs: Any = None) -> str:
+    """One day of the brief. A missing day is stated as missing."""
+    from . import pages as _pages
+
+    layout = layout or _pages.layout
+    crumbs = crumbs or _pages._crumbs
+
+    if payload is None:
+        body = (crumbs([("首页", "/"), ("每日情报", "/daily"), (date, "")])
+                + f'<h1>每日情报 · {esc(date)}</h1>'
+                + '<div class="gap"><b>这一天没有生成过简报。</b>'
+                '文件不在盘上，所以这不是「那天没有值得报的事」，而是「我们没有在这一天采集过」。</div>'
+                + '<p class="small muted"><a href="/daily">← 回到最新一天</a></p>')
+        return layout(title=f"每日情报 {date} · MedRadar", body=body, active="daily")
+
+    items = payload.get("items") or []
+    counts = payload.get("counts") or {}
+    earlier = [d for d in dates if d < date]
+    later = [d for d in dates if d > date]
+    nav = []
+    if later:
+        nav.append(f'<a href="/daily/{esc(later[-1])}">← 后一天 {esc(later[-1])}</a>')
+    nav.append('<a href="/daily">最新</a>')
+    if earlier:
+        nav.append(f'<a href="/daily/{esc(earlier[0])}">前一天 {esc(earlier[0])} →</a>')
+
+    if items:
+        listing = '<ol class="daily-list">' + "".join(_item(i) for i in items) + '</ol>'
+    else:
+        listing = ('<div class="gap"><b>这一天没有采到条目。</b>'
+                   '四个源都试过了，结果是上面那张表——空的原因是表里写的那个，不是「行业没事发生」。</div>')
+
+    body = (
+        crumbs([("首页", "/"), ("每日情报", "/daily"), (date, "")])
+        + f'<h1>每日情报 · {esc(date)}</h1>'
+        + f'<p class="verdict">这一天我们采到 <b>{n(counts.get("items"))}</b> 条，'
+        + f'其中 <b>{n(counts.get("linked_to_register"))}</b> 条能挂到已建档的企业上。'
+        + '不需要搜索，从上往下读就是这一天的行业动态。</p>'
+        + '<p class="small muted">' + " · ".join(nav) + '</p>'
+        + f'<p class="small muted">生成于 {esc(payload.get("generated_at"))}。'
+        + esc(payload.get("method") or "") + '</p>'
+        + listing
+        + _sources_block(payload)
+        + '<p class="small muted"><a href="/intel">深度报道与并购分析 →</a></p>'
+    )
+    return layout(title=f"每日情报 {date} · MedRadar", body=body, active="daily")
+
+
+def index(*, root: Path | None = None, layout: Any = None, crumbs: Any = None) -> str:
+    """`/daily`: the newest brief, plus every date we hold."""
+    dates = available_dates(root)
+    if not dates:
+        from . import pages as _pages
+
+        layout = layout or _pages.layout
+        crumbs = crumbs or _pages._crumbs
+        body = (crumbs([("首页", "/"), ("每日情报", "")])
+                + '<h1>每日情报</h1>'
+                + '<div class="gap"><b>还没有任何一天的简报。</b>'
+                '采集脚本还没有在这一台机器上跑过——所以这里是空的，不是「行业没有动态」。</div>'
+                + '<p class="small muted">生成命令：<code>python tools/daily_collect.py</code></p>')
+        return layout(title="每日情报 · MedRadar", body=body, active="daily")
+    newest = dates[0]
+    payload = load(newest, root)
+    rendered = page(newest, payload, dates=dates, layout=layout, crumbs=crumbs)
+    if len(dates) > 1:
+        links = " · ".join(f'<a href="/daily/{esc(d)}">{esc(d)}</a>' for d in dates[:30])
+        rendered = rendered.replace('</main>', f'<p class="small muted">历史：{links}</p></main>', 1)
+    return rendered

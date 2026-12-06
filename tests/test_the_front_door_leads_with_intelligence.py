@@ -44,10 +44,15 @@ def test_the_intelligence_block_comes_before_the_search_box():
 
 
 def test_the_nav_leads_with_the_desk():
+    """Round 359 renamed this: the daily brief is the front door now, the deeper reports are second.
+
+    Founder directive: 「用户不进行任何搜索，也能够在五分钟内了解值得关注的行业动态」 — so `/daily` is the first
+    link, and `/intel` (the long-form record) sits behind it.
+    """
     page = _home()
     nav = page[page.find("<nav>"):page.find("</nav>")]
-    assert nav.index("/intel") < nav.index('href="/"')
-    assert "情报台" in nav
+    assert nav.index('href="/daily"') < nav.index('href="/intel"') < nav.index('href="/"')
+    assert "每日情报" in nav and "深度报道" in nav
 
 
 def test_a_reader_needs_no_query_to_get_value():

@@ -46,7 +46,7 @@ PUBLIC_PAGES = frozenset({"/", "/device", "/device/", "/map", "/map/",
                             # Round 36: an expert page. A trial registration names people, and the
                             # company page links each name here; without this line the link 404s.
                             "/person", "/person/",
-                          "/intel", "/intel/", "/compare", "/compare/", "/download", "/paper", "/paper/", "/areas", "/areas/", "/area", "/area/",
+                          "/daily", "/daily/", "/intel", "/intel/", "/compare", "/compare/", "/download", "/paper", "/paper/", "/areas", "/areas/", "/area", "/area/",
 # /search is a redirector the front page posts to; without it the one-box front door 401s.
 "/search", "/search/",
                   # Round 63: the four-lane answer page the one box can hand off to.
@@ -84,7 +84,7 @@ PUBLIC_EXACT = frozenset({
 #: monitoring check does not have to hold the alpha credentials.
 OPEN_PATHS = frozenset({"/healthz"})
 #: Read-only API namespaces. Everything not listed here is invisible.
-PUBLIC_PREFIXES = ("/api/radar/", "/intel/")  # 情报台的单条报道路径；渲染器自己会 404 到索引页，不泄漏任何未发布记录
+PUBLIC_PREFIXES = ("/api/radar/", "/intel/", "/daily/")  # 情报台的单条报道路径；渲染器自己会 404 到索引页，不泄漏任何未发布记录
 #: Vite emits a flat build: index-<hash>.js / index-<hash>.css next to index.html.
 PUBLIC_ASSET = re.compile(r"^/index-[A-Za-z0-9_-]+\.(?:js|css)$")
 SAFE_METHODS = frozenset({"GET", "HEAD"})

@@ -2600,7 +2600,9 @@ def test_the_pages_router_mounts_at_the_site_root():
                                       "/person", "/groups",
                                       # Round 357: the intelligence desk (founder directive 002).
                                       # `/intel` lists the records; `/intel/{event_id}` is one report.
-                                      "/intel", "/intel/{event_id}"])
+                                      "/intel", "/intel/{event_id}",
+                                      # Round 359: the daily brief.
+                                      "/daily", "/daily/{date}"])
 
 
 def test_the_alpha_gate_lets_the_new_pages_through_and_nothing_else():

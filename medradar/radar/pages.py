@@ -116,7 +116,8 @@ def layout(*, title: str, body: str, active: str = "", meta: str = "") -> str:
         '<a class="skip" href="#content">跳到正文</a>'
         '<header><div class="wrap"><div class="brand"><i class="mark"></i>MedRadar'
         '<span>医疗器械情报</span></div><nav>'
-        + link("/intel", "情报台", "intel")
+        + link("/daily", "每日情报", "daily")
+        + link("/intel", "深度报道", "intel")
         + link("/", "设备查询", "device")
         + link("/paper", "论文反查", "paper")
         + link("/map", "科技地图", "map")
@@ -10636,6 +10637,28 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
     # Founder directive 002, deliverable 5: the intelligence desk. `intelligence.py` already held the editorial
     # vocabulary (ARCHIVE/CANDIDATE/INTELLIGENCE, FIRST_DISCOVERED_HISTORICAL) and fed `/radar`; what was missing was
     # a reader-facing page that answers 「发生了什么、影响谁、依据在哪、哪些还不知道」 without a query.
+    # Round 359, founder directive: 先把第一份报纸印出来. /daily is the newest brief, /daily/<date> any day we kept.
+    @router.get("/daily", response_class=HTMLResponse)
+    def daily_index_view() -> Any:
+        """The newest day of the brief, plus every date on disk."""
+        from . import daily as _daily
+
+        return HTMLResponse(cached("daily:index", PAGE_TTL, lambda: _daily.index()))
+
+    @router.get("/daily/{date}", response_class=HTMLResponse)
+    def daily_date_view(date: str) -> Any:
+        """One dated brief. A day we never collected says so instead of printing an empty industry."""
+        from . import daily as _daily
+
+        def render() -> str:
+            dates = _daily.available_dates()
+            payload = _daily.load(date)
+            if payload is None and date == "latest":
+                return _daily.index()
+            return _daily.page(date, payload, dates=dates)
+
+        return HTMLResponse(cached(f"daily:{date}", PAGE_TTL, render))
+
     @router.get("/intel", response_class=HTMLResponse)
     def intel_index_view() -> Any:
         """Every event record we hold, with what each one actually claims."""
