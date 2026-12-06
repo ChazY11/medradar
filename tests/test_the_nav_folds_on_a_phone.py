@@ -39,7 +39,14 @@ def _nav() -> str:
 
 
 def _css() -> str:
-    return "".join(re.findall(r"<style[^>]*>(.*?)</style>", _layout(), re.S))
+    """The stylesheet, read from where it now lives.
+
+    Round 392 moved it out of the page body into `/static/app.css` so a browser fetches it once instead of on every
+    page; the rules are unchanged, so these assertions are unchanged, only the accessor is.
+    """
+    assert "<style" not in _layout(), "the stylesheet should no longer be inlined"
+    from medradar.radar.pages import CSS
+    return CSS
 
 
 def test_three_links_stay_visible_and_the_rest_are_folded():

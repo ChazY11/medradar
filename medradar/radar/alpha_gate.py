@@ -88,7 +88,9 @@ PUBLIC_EXACT = frozenset({
 #: monitoring check does not have to hold the alpha credentials.
 OPEN_PATHS = frozenset({"/healthz"})
 #: Read-only API namespaces. Everything not listed here is invisible.
-PUBLIC_PREFIXES = ("/api/radar/", "/intel/", "/daily/", "/voices/")  # 情报台的单条报道路径；渲染器自己会 404 到索引页，不泄漏任何未发布记录
+# Round 392: the one stylesheet. Without this prefix every page loads unstyled, because the
+# gate 404s unlisted paths on purpose.
+PUBLIC_PREFIXES = ("/api/radar/", "/intel/", "/daily/", "/voices/", "/static/")  # 情报台的单条报道路径；渲染器自己会 404 到索引页，不泄漏任何未发布记录
 #: Vite emits a flat build: index-<hash>.js / index-<hash>.css next to index.html.
 PUBLIC_ASSET = re.compile(r"^/index-[A-Za-z0-9_-]+\.(?:js|css)$")
 SAFE_METHODS = frozenset({"GET", "HEAD"})

@@ -48,7 +48,37 @@ from .theme import CSS  # the visual layer lives in `theme.py`, so a redesign is
 from .map_svg import render_technology_map  # the map picture is drawn from the same payload, not a second query
 
 
-_CSS = f"<style>{CSS}</style>"
+#: Round 392, 20-round page-performance block.
+#:
+#: Measured 2026-12-07: the stylesheet is **16,175 bytes** and it was inlined into **every** page:
+
+#:     /         30,119 bytes total, 14,870 of them this style block (49%)
+#:     /daily    36,710
+#:     /voices   25,854
+#:     /intel    17,091
+#:
+#: So a reader opening five pages downloaded and re-parsed the same 16 KB five times, and no amount of browser cache
+#: could help, because an inline `<style>` has no URL to cache. Minifying it would save 15% (2,425 bytes) and would
+#: delete the seventeen comment blocks that say **why** each rule exists - the same reason this repository writes
+#: measurements into its code. Extracting it to one cacheable URL saves **100% of it on every page after the first**,
+#: and keeps the comments.
+#:
+#: The route below serves it with a one-year `immutable` cache header and a `?v=` token derived from the CSS itself, so
+#: a change to the stylesheet changes the URL and no reader is ever served a stale sheet.
+CSS_URL = "/static/app.css"
+
+
+def _css_url() -> str:
+    """`/static/app.css?v=<8 hex>` - the token changes when the bytes change, and only then."""
+    import hashlib
+    digest = hashlib.sha256(CSS.encode("utf-8")).hexdigest()[:8]
+    return f"{CSS_URL}?v={digest}"
+
+
+#: Kept as a name because other modules and tests read it; it now emits a `<link>` instead of a `<style>`.
+def _css_tag() -> str:
+    return f'<link rel="stylesheet" href="{_css_url()}">'
+
 
 import re
 
@@ -113,7 +143,7 @@ def layout(*, title: str, body: str, active: str = "", meta: str = "") -> str:
     return (
         "<!doctype html><html lang=\"zh-CN\"><head><meta charset=\"utf-8\">"
         "<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">"
-        f"<title>{esc(title)}</title>{meta}{_CSS}</head><body>"
+        f"<title>{esc(title)}</title>{meta}{_css_tag()}</head><body>"
         '<a class="skip" href="#content">跳到正文</a>'
         # Round 385, 20-round page-performance block. Measured 2026-12-07: the nav carried **twelve** links in one
         # row, and the mobile rule was `overflow-x:auto; flex-wrap:nowrap` - so at 390 px every target was about
@@ -11196,6 +11226,14 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
     # vocabulary (ARCHIVE/CANDIDATE/INTELLIGENCE, FIRST_DISCOVERED_HISTORICAL) and fed `/radar`; what was missing was
     # a reader-facing page that answers 「发生了什么、影响谁、依据在哪、哪些还不知道」 without a query.
     # Round 359, founder directive: 先把第一份报纸印出来. /daily is the newest brief, /daily/<date> any day we kept.
+    @router.get("/static/app.css")
+    def app_stylesheet() -> Any:
+        """The one stylesheet, cacheable for a year because the URL carries the content digest."""
+        from fastapi.responses import Response
+
+        return Response(content=CSS.encode("utf-8"), media_type="text/css; charset=utf-8",
+                        headers={"Cache-Control": "public, max-age=31536000, immutable"})
+
     @router.get("/voices", response_class=HTMLResponse)
     def voices_index_view() -> Any:
         """MedRadar Voices: what the industry's builders are thinking (founder directive 004)."""

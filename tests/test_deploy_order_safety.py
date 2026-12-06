@@ -76,7 +76,12 @@ def test_company_page_renders_with_both_new_tables_missing():
             "pma": {"count": 0, "recent": [], "method": None}, "pma_gap": "pma_not_imported",
             "officials": [], "official_gap": "officials_not_imported"}
     html = company_page(data=data)
-    assert len(html) > 5000, "the page must still be a page"
+    # Round 392 moved the 16 KB stylesheet out of every page body into a cacheable `/static/app.css`, so byte count
+    # stopped meaning "a real page": this one is now ~4 KB and perfectly correct. Assert the structure instead - a
+    # page has a doctype, a body and the site footer, and an error page that lost them is what the size was guarding.
+    assert html.startswith("<!doctype html>"), "the page must still be a page"
+    assert "<body>" in html and "</html>" in html
+    assert "每条结论都标了出处" in html, "the footer is part of the page"
     assert "pma_not_imported" in html
     assert "officials_not_imported" in html
     assert "Traceback" not in html

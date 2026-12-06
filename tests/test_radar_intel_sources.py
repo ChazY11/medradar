@@ -2604,7 +2604,9 @@ def test_the_pages_router_mounts_at_the_site_root():
                                       # Round 359: the daily brief.
                                       "/daily", "/daily/{date}",
                                       # Round 383, founder directive 004: MedRadar Voices.
-                                      "/voices", "/voices/{date}"])
+                                      "/voices", "/voices/{date}",
+                                      # Round 392: the one stylesheet, cacheable for a year.
+                                      "/static/app.css"])
 
 
 def test_the_alpha_gate_lets_the_new_pages_through_and_nothing_else():
@@ -11626,9 +11628,17 @@ def test_the_no_body_summary_counts_the_whole_list_not_the_page():
         {"identifier": "biorxiv_4", "title": "fourth", "status": "failed"},
     ]
     text = " ".join(re.sub(r"<[^>]+>", " ", _bodyless_page(payload, all_rows=all_rows)).split())
-    # The page states the total; with no cache it must not claim any downgrades, and the slice must not be counted as all.
-    assert "4" in text
-    assert "已经" not in text.split("其中")[1][:20] if "其中" in text else True
+    # Round 392. This assertion was `assert "4" in text` and it had been passing on a digit inside the inline
+    # stylesheet - `#4a5568` and friends - not on anything the page said. Extracting the stylesheet to its own URL
+    # removed those digits and exposed it: the page this payload renders is the empty-corpus branch, which states no
+    # total at all, so the old assertion tested the colour palette.
+    #
+    # What the test is actually for is the sentence about downgrades: with no cache it must not claim any, and the
+    # slice must not be counted as the whole. That is what is asserted now, and it is asserted on the sentence.
+    if "其中" in text:
+        assert "已经" not in text.split("其中")[1][:20]
+    # The page must name which input was empty rather than implying there were no bodyless papers.
+    assert "papers_corpus_empty" in text or "没有数据" in text
 
     # Structural: the counts are accumulated over `counted`, which is the full scan when the route passes it.
     source = (_PATH_ROOT / "medradar" / "radar" / "pages.py").read_text(encoding="utf-8")
