@@ -107,6 +107,20 @@ if [ -f "$RELEASE/deploy/preprint_nightly.sh" ]; then
     install -m 755 -o root -g root "$RELEASE/deploy/preprint_nightly.sh" /srv/medradar/intel/preprint_nightly.sh
     echo "      /srv/medradar/intel/preprint_nightly.sh"
 fi
+# Round 360: `deploy/intel/` held four scripts (fill_papers.sh, fill_patents.sh, harvest_papers.sh, pipeline.py)
+# that **no loop installed** - every one reached /srv/medradar/intel/ by hand, which is the same defect rounds 81
+# and 82 fixed for `deploy/ops/`. The daily brief joins them, and this loop is what makes a new intel script
+# impossible to forget. Measured 2026-12-06: the four installed copies dated from Nov 25 while the repo had moved.
+if [ -d "$RELEASE/deploy/intel" ]; then
+    for script in "$RELEASE"/deploy/intel/*.sh "$RELEASE"/deploy/intel/*.py; do
+        [ -f "$script" ] || continue
+        target="/srv/medradar/intel/$(basename "$script")"
+        if ! cmp -s "$script" "$target" 2>/dev/null; then
+            install -m 755 -o root -g root "$script" "$target"
+            echo "      $target"
+        fi
+    done
+fi
 if [ -d "$RELEASE/deploy/systemd" ]; then
     UNITS_CHANGED=0
     for unit in "$RELEASE"/deploy/systemd/*.service "$RELEASE"/deploy/systemd/*.timer; do
