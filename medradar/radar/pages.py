@@ -278,8 +278,11 @@ def _landing_daily(limit: int = 5) -> str:
     if not payload:
         return ""
     items = [item for item in (payload.get("items") or []) if not item.get("repeat_of")]
-    items.sort(key=lambda item: (-int(item.get("importance") or 0),
-                                 _daily.KIND_ORDER.get(str(item.get("kind")), 9)))
+    # Founder ranking rule: 「优先呈现大型并购、关键技术授权、新型医疗器械审批、重大临床结果和重要监管变化」 -
+    # an **ordered** list, so kind decides first and the model's importance breaks ties inside a kind. Measured
+    # 2026-12-06: sorting by importance first put two 4/5 approvals above a 3/5 merger, which inverts the rule.
+    items.sort(key=lambda item: (_daily.KIND_ORDER.get(str(item.get("kind")), 9),
+                                 -int(item.get("importance") or 0)))
     shown = items[:limit]
     if not shown:
         return ""
