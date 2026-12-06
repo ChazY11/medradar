@@ -97,6 +97,15 @@ SELFCHECK_HEADERS = {"X-Medradar-Selfcheck": "1", "X-Medradar-Fresh": "1",
                      "User-Agent": "medradar-basis-check"}
 
 
+def _store_fingerprint(db: str) -> str:
+    """库的指纹：路径 + mtime_ns + 大小。数据在运行中途变了，指纹就会变。"""
+    try:
+        stat = os.stat(db)
+    except OSError:
+        return "missing"
+    return f"{os.path.realpath(db)}|{stat.st_mtime_ns}|{stat.st_size}"
+
+
 def _fetch(base: str, path: str, timeout: float = 90.0) -> str | None:
     request = urllib.request.Request(base.rstrip("/") + path, headers=SELFCHECK_HEADERS)
     try:
@@ -187,6 +196,12 @@ def audit(base: str, db: str, *, pages: dict[str, str] | None = None) -> dict:
     catches a regression replaced a string in the raw HTML that the renderer never emits, so the "injection" did nothing and the check passed - a
     false reassurance that would have been worse than no check at all.
     """
+    # Round 110: a checker that compares a page with a database has to notice when the database moves underneath it. Round 109's first run after a
+    # deploy reported **7 mismatches** while `/srv/medradar/intel/pipeline.py all` was writing the reference store (mtime 09:13:20, the run started
+    # 09:13); the next two runs agreed on all 109. Those seven were the comparison's own fault: page and store were read at two different instants.
+    # So the run brackets itself with fingerprints and refuses to call a moving target a defect.
+    _start_fingerprint = _store_fingerprint(db)
+
     # Round 107: the same URL is fetched by more than one block (a device page is read by 批文, 规格, 专利, 披露 and 上限), and with the cache
     # bypass of round 106 every repeat costs a full fresh render - measured: a device page with 20 clearances takes ~5 s. Memoising per run turns
     # those repeats into a dictionary lookup without weakening anything: it is still one fresh render per URL per run, not a cached page.
@@ -847,6 +862,16 @@ def audit(base: str, db: str, *, pages: dict[str, str] | None = None) -> dict:
     conn.close()
 
     bad = [c for c in checks if not c["ok"]]
+    # Round 110: the run brackets itself with the store's fingerprint. Round 109's first run after a deploy reported **7 mismatches** while
+    # `/srv/medradar/intel/pipeline.py all` was writing the reference store (mtime 09:13:20, run started 09:13); the next two runs agreed on all
+    # 109. Those seven were the comparison's own fault - page and store read at two different instants - so a moving target is reported as
+    # "cannot conclude this round", never as a defect and never as a pass.
+    _end_fingerprint = _store_fingerprint(db)
+    if _start_fingerprint != _end_fingerprint:
+        return {"verdict": "moved", "checks": checks, "bad": bad, "skipped": skipped,
+                "summary": (f"这轮数据在动：库在比对过程中变了（{_start_fingerprint} → {_end_fingerprint}），"
+                            f"{len(checks)} 项比对不算——重跑一次"),
+                "reason": "the store changed during the run"}
     return {"verdict": "fail" if bad else "pass", "checks": checks, "bad": bad,
             # Round 94: the old line said only 「86 项一致」, which reads as success even when throttling had dropped four groups' worth of checks - the
         # count itself was varying 80-86 between identical runs. The group count is printed so a shrunken run is visible without diffing runs.
@@ -906,6 +931,9 @@ def main(argv: list[str] | None = None) -> int:
         print(f"  说不了：{result['reason']}")
         return 3
     print(f"  {result['summary']}")
+    if result["verdict"] == "moved":
+        # 不列 bad：那是同一个移动靶的副产品，列出来会被当成缺陷
+        return 3
     for item in result.get("skipped") or []:
         print(f"    没比：{item.get('group')} · {item.get('why')}")
     for item in result.get("bad", []):

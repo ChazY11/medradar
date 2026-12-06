@@ -18946,6 +18946,34 @@ def test_a_stray_reader_of_the_reference_db_is_made_visible():
     assert '"db wal"' in selfcheck
 
 
+def test_a_store_that_moves_mid_run_is_not_a_defect():
+    """Programme round 110, from a measurement in round 109 that I could easily have misread as seven bugs.
+
+    The first `basis_check` after that deploy reported **7 items where page and store disagreed**; the next two runs agreed on all 109. The reference
+    database's mtime was 09:13:20 and the run started 09:13 - `/srv/medradar/intel/pipeline.py all` was writing it. Page and store were read at two
+    different instants, so the comparison was comparing a moving target with itself.
+
+    The run now brackets itself with the store fingerprint and refuses to call that a defect **or** a pass:
+
+        A  跑的过程中 touch 库   → 退出码 3 · 「这轮数据在动：…109 项比对不算——重跑一次」
+        B  不动库               → 退出码 0 · 「109 项比对（30 组），109 项一致」
+
+    Exit 3 is the project's existing "cannot conclude" code, so `selfcheck` renders it as 说不了 rather than as a red."""
+    from pathlib import Path as _P
+
+    root = _P(__file__).resolve().parents[1]
+    tool = (root / "tools" / "basis_check.py").read_text(encoding="utf-8")
+
+    assert "def _store_fingerprint(db: str) -> str:" in tool
+    assert "_start_fingerprint = _store_fingerprint(db)" in tool
+    assert "_end_fingerprint = _store_fingerprint(db)" in tool
+    assert '"verdict": "moved"' in tool
+    assert "这轮数据在动" in tool
+    # moved 不能列 bad：那是同一个移动靶的副产品
+    assert 'if result["verdict"] == "moved":' in tool
+    assert "st_mtime_ns" in tool
+
+
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
     """Measured: 0 of 60 sampled filings from 1998-2009 have a PDF at any path shape.
 
