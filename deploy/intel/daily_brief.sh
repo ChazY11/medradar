@@ -3,6 +3,8 @@
 # a different branch does not remove it. This only produces the JSON; the page that reads it ships in the release.
 set -eu
 export MEDRADAR_REFERENCE_DB=/srv/medradar/reference_slim.db
+# Where runtime data lives, so the seen-index is not written inside the release.
+export MEDRADAR_RADAR_DIR=/srv/medradar/data/radar
 export DEEPSEEK_API_KEY="$(grep -m1 '^DEEPSEEK_API_KEY=' /srv/medradar/.env 2>/dev/null | cut -d= -f2-)"
 export DEEPSEEK_MODEL="$(grep -m1 '^DEEPSEEK_MODEL=' /srv/medradar/.env 2>/dev/null | cut -d= -f2-)"
 : "${DEEPSEEK_MODEL:=deepseek-flash}"

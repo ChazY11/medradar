@@ -44,6 +44,7 @@ import gzip
 import hashlib
 import html
 import json
+import os
 import re
 import sys
 import urllib.error
@@ -711,7 +712,16 @@ def main() -> int:
         return 0
 
     db = Path(args.db) if args.db and Path(args.db).exists() else None
-    seen_path = None if args.no_seen else (ROOT / "data" / "radar" / "daily" / "_seen.json")
+    # **The seen-index is operator data, not code.** Measured 2026-12-06: pointing the runner at the release copy
+    # of this file moved `ROOT` to `/srv/medradar/radar/releases/<release>/`, so the index was written inside the
+    # release and disappeared on the next deploy - silently, with the brief still rendering. `MEDRADAR_RADAR_DIR`
+    # is where the rest of the site keeps runtime data, so the index follows it and falls back to the repo path
+    # only when the variable is absent.
+    if args.no_seen:
+        seen_path = None
+    else:
+        radar_root = Path(os.environ.get("MEDRADAR_RADAR_DIR", "") or (ROOT / "data" / "radar"))
+        seen_path = radar_root / "daily" / "_seen.json"
     brief = build(args.date, db=db, llm=args.llm, seen_path=seen_path)
     if not any(entry["ok"] for entry in brief["sources"]):
         print("every source failed; nothing written", file=sys.stderr)
