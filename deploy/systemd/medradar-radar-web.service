@@ -49,7 +49,11 @@ RestartSec=5
 Nice=5
 MemoryHigh=448M
 MemoryMax=768M
-CPUQuota=60%
+# Round 129（工程修复期第一轮）：实测稳态就用掉 0.49 核，配额 0.60 核 = 82% 占用，**没有任何突发余量**。
+# 证据：cgroup `nr_throttled 140 / nr_periods 148`（95% 的周期被掐），限流累计 63.3 秒 vs 运行 37.2 秒；
+# 连打 20 次 /healthz 最长 10.0 秒，watchdog 判死并重启，3 小时重启 22 次——重启后 warm 又被拉起，
+# 冷页再次抢核，形成"重启→变冷→更慢→再重启"的闭环。给到 1.5 核，是让 0.49 的稳态之上留出一次突发。
+CPUQuota=150%
 TasksMax=48
 OOMPolicy=stop
 
