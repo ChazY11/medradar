@@ -3,5 +3,9 @@ Description=MedRadar watchdog - restart the web service when it stops answering
 After=medradar-radar-web.service
 
 [Service]
+# Round 129：判死阈值从脚本默认的 3 提到 6。watchdog 每分钟问一次 /healthz，3 次即 3 分钟——
+# 实测一次部署后的冷启动 warm 需要更久，于是每次重启都被判死一次，3 小时重启 22 次。
+# 6 次 = 6 分钟容忍：足以让一次冷 warm 走完，又不至于让真停摆无人处理。
+Environment=MEDRADAR_WATCHDOG_LIMIT=6
 Type=oneshot
 ExecStart=/usr/local/sbin/medradar_watchdog.sh
