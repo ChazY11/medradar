@@ -4386,6 +4386,18 @@ def _group_patent_block(data: Mapping[str, Any]) -> str:
     held = int(patents.get("held") or 0)
     queries = list(patents.get("queries") or [])
     if not queries and not held:
+        # Round 373. This said 「这台机器上没有专利表」 for **every** group, and the table is there:
+        # `bulk_patent_assignee` holds 2,260 rows over 980 patents, and `_patents` returns
+        # `{"held": 0, "sample": 980}` for 雅培 - the table exists and has no row whose `organization`
+        # matches that group's name family. 「This company has no matching row」 and 「this machine has no
+        # table」 are different facts with different next actions, and only one of them is true here.
+        sample = int(patents.get("sample") or 0)
+        if sample:
+            return ('<section class="card"><h2>专利</h2>'
+                    f'<p class="muted">库里有 <b>{n(sample)}</b> 件专利，但<b>没有一件的受让人</b>'
+                    '匹配这个集团的名字族。这是<b>覆盖面</b>的问题，机器并不缺表。</p>'
+                    '<p class="small muted">受让人是专利局登记的机构名，与 FDA 的法人名不是同一套写法；'
+                    '名字族没命中的集团，这一栏就给不出数。</p></section>')
         return ('<section class="card"><h2>专利</h2>'
                 '<p class="muted">说不了：这台机器上没有专利表。</p></section>')
 
