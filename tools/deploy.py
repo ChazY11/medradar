@@ -35,9 +35,9 @@ import tempfile
 from pathlib import Path
 
 TREES = ("medradar", "tools", "docs", "deploy", "tests")
-#: 根目录的战略与规范文件也要进 release：DATA_STRATEGY.md 是会话恢复时的第一读物，AGENTS.md 是入口。
-#: 它们之前没被部署，于是服务器上的 release 里读不到战略——"持久化"只成立了一半。
-ROOT_DOCS = ("DATA_STRATEGY.md", "AGENTS.md", "CONSTITUTION.md", "PRODUCT_VISION.md")
+#: 根目录文件不随 release 发布：`deploy_release.sh` 只整棵替换 medradar/tools/docs/deploy 四棵树。
+#: 战略正文因此放在 `docs/DATA_STRATEGY.md`（随 docs 树走），根目录那份是指针。实测过：加进 tar 也不会被复制到 release。
+ROOT_DOCS: tuple[str, ...] = ()
 HOST = os.environ.get("MEDRADAR_DEPLOY_HOST", "tc")
 ROOT = os.environ.get("MEDRADAR_DEPLOY_ROOT", "/srv/medradar/radar")
 RELEASE = os.environ.get("MEDRADAR_DEPLOY_RELEASE", f"{ROOT}/releases/intel-v4-202611231850")

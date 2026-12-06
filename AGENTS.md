@@ -5,7 +5,7 @@ history** can resume correctly from the repository alone.
 
 ## Read this first
 
-**`DATA_STRATEGY.md` decides what a round is for.** MedRadar is an industry-perception radar, not a database and not a test platform: the objective
+**`docs/DATA_STRATEGY.md` decides what a round is for.** MedRadar is an industry-perception radar, not a database and not a test platform: the objective
 function is *how fast we find a material change that was publicly disclosed*, not rows, tests, PRs or milliseconds. Founder directives 001 and 003 are
 persisted there. If this session has no chat history, that file — not the last commit message — says what to do next.
 
