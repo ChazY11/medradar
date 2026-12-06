@@ -520,3 +520,103 @@ def test_the_latency_report_refuses_to_measure_history_as_speed(tmp_path):
                             "--db", str(db), "--ledger", str(ledger), "--json"],
                            capture_output=True, text=True, timeout=120, cwd=str(repo))
     assert json.loads(proc2.stdout)["eligible_events"] == 0, "起点之后没有样本时必须是 0，不能拿回填顶"
+
+
+def test_a_research_grant_becomes_one_event_per_project_and_only_when_it_names_a_device():
+    """D 网络此前"有数据无事件"。把 NIH 资助变成事件，但两条规则必须先立住，否则雷达变成科研经费流水。
+
+    1. **器械相关才收**：NIH 资助池里大部分与器械无关（心理健康、行为干预）。过滤器是题目词表——这是过滤器，不是能力声明：
+       题目没写器械的器械项目会被漏掉，报告里必须这么写。
+    2. **同一课题只留一条**：`5R01MH134833-02` 与 `-03` 是同一件事的不同年度，不是两次立项。
+    """
+    from medradar.intelligence.events.research import event_from_grant, is_device_related, project_key
+
+    assert is_device_related("Prevention of catheter related infections via photoactive nitric oxide delivery device")
+    assert is_device_related("3D-bioprinting of probiotic bacterial interference catheters")
+    assert not is_device_related("Behavioral activation for adolescent depression")
+    assert not is_device_related("")
+
+    assert project_key("5R01MH134833-02") == project_key("5R01MH134833-03") == "5R01MH134833"
+    assert project_key("U01NS139877") == "U01NS139877"
+
+    item = {
+        "observation_id": "obs-1", "record_id": "nih:5R01DK132073-04", "record_type": "grant_award",
+        "title": "A wearable ultrasound patch for hemodialysis fistula monitoring",
+        "url": "https://reporter.nih.gov/project-details/1", "first_observed_at": "2026-12-01T00:00:00+00:00",
+        "payload": {
+            "agency": "National Institute of Diabetes and Digestive and Kidney Diseases",
+            "organization": "WASHINGTON UNIVERSITY", "project_num": "5R01DK132073-04",
+            "award_notice_date": "2025-12-04", "award_amount": 425280, "fiscal_year": 2026,
+            "project_start_date": "2025-12-01", "principal_investigators": ["DOE, JANE"],
+        },
+    }
+    event = event_from_grant(item)
+    assert event is not None
+    assert event.event_type == "investment"
+    assert event.extra["funding_kind"] == "nih_grant"
+    assert event.extra["award_amount_usd"] == 425280
+    assert event.event_date == "2025-12-04", "日期用公告日，不是我们抓到的日子"
+    assert event.confidence == 0.85
+    assert [e.role for e in event.entities] == ["subject", "counterparty"]
+    assert event.entities[0].name == "WASHINGTON UNIVERSITY"
+
+    # 金额未公布时也要留事件，但 importance 低——不假装它小，也不假装它大
+    unknown = dict(item)
+    unknown["payload"] = {**item["payload"], "award_amount": None}
+    low = event_from_grant(unknown)
+    assert low is not None and low.extra["award_amount_usd"] is None
+    assert low.importance < event.importance
+
+    # 缺机构或项目号 → 不造
+    broken = dict(item)
+    broken["payload"] = {**item["payload"], "organization": ""}
+    assert event_from_grant(broken) is None
+
+
+def test_the_liveness_probe_does_not_compete_with_page_handlers_for_a_worker_thread():
+    """硬化工期第 1 轮：`/healthz` 必须是 async，否则它就是"服务死了"的假警报来源。
+
+    实测（生产）：连续 20 次 `/healthz` 最长 **10.0 秒**——因为它是普通 `def`，跑在 anyio 的工作线程池里，
+    而所有 worker token 都被重页查询占着。watchdog 连数三次就判死，3 小时重启 22 次、24 小时 542 次启停。
+    liveness 端点必须在**每个 worker 都忙**的时候仍能答，所以它只能待在事件循环上，且不碰任何可阻塞的东西。
+    """
+    import inspect
+
+    from medradar.product.api import create_app
+
+    app = create_app.__wrapped__ if hasattr(create_app, "__wrapped__") else create_app
+    # 从路由表里取 /healthz 的实际端点函数，而不是读源码文本——文本会骗人，路由表不会。
+    found = None
+    for route in _routes_of(create_app):
+        if getattr(route, "path", None) == "/healthz":
+            found = route.endpoint
+            break
+    assert found is not None, "路由表里没有 /healthz"
+    assert inspect.iscoroutinefunction(found), (
+        "/healthz 必须是 async def：普通 def 会占 anyio 工作线程，从而在重页并发时卡到 10 秒，"
+        "被 watchdog 判死并重启（实测 24 小时 542 次启停）")
+
+
+def _routes_of(create_app):
+    """尽量把应用的 APIRoute 取出来；拿不到就跳过（不假装测过）。"""
+    import itertools
+
+    from fastapi.routing import APIRoute
+
+    candidates = [create_app, getattr(create_app, "__wrapped__", None)]
+    try:
+        from medradar.product.api import build_app  # type: ignore[attr-defined]
+        candidates.append(build_app)
+    except Exception:
+        pass
+    for factory in candidates:
+        if factory is None:
+            continue
+        try:
+            app = factory()
+        except Exception:
+            continue
+        routes = getattr(getattr(app, "router", None), "routes", None) or []
+        if any(isinstance(r, APIRoute) for r in routes):
+            return routes
+    return []
