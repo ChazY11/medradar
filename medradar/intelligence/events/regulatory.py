@@ -1,0 +1,196 @@
+"""监管增量：不是"我们有多少条历史注册记录"，而是"监管今天做了什么"。
+
+Round 117. Network C had a big historical table and no incremental perception. This module reads the regulator's own records for a **rolling
+window**, and it refuses to pretend the window is fresh when the source is behind:
+
+* openFDA's newest data trails the system clock by days. Measured this round: 510(k) `decision_date` has **3,035** records in 2026 and **500** in
+  Oct–Dec, but a "last 7 days" query answers **404 No matches** — because the frontier is a few days behind. So the window widens (7 → 30 → 90 → 365)
+  until rows appear, and the newest date actually seen is reported as `frontier`. A source that is 5 days behind says so instead of inventing a number.
+* Date columns come back as `YYYY-MM-DD` while the query syntax wants `YYYYMMDD`; mixing them silently returns 404, which reads like "no news".
+
+Every event here is a **regulator's own record** — 510(k) clearance, recall, MDR report — so confidence is high (0.85–0.9) and the evidence is the
+openFDA query URL plus the record's own identifier. That is the opposite of the RSS lead layer, where the ceiling is 0.45.
+"""
+from __future__ import annotations
+
+import json
+import urllib.error
+import urllib.parse
+import urllib.request
+from dataclasses import dataclass
+from datetime import date, datetime, timedelta, timezone
+from typing import Iterable
+
+from .schema import Entity, Event, Evidence
+
+USER_AGENT = "MedRadar research (founder@medradar.icu)"
+BASE = "https://api.fda.gov/device/{endpoint}.json"
+
+#: (endpoint, date field, event type, confidence, importance)
+SOURCES: tuple[tuple[str, str, str, float, float], ...] = (
+    ("510k", "decision_date", "regulatory_approval", 0.90, 0.55),
+    ("recall", "event_date_posted", "safety_event", 0.90, 0.70),
+    ("event", "date_received", "safety_event", 0.85, 0.60),
+)
+
+#: 窗口阶梯：先从最近的开始，取不到就放宽。宽到 365 天还没有数据，说明这个源这段时间真的没有增量（或已失效），要如实报告。
+WINDOWS = (7, 30, 90, 365)
+
+
+@dataclass
+class WindowResult:
+    endpoint: str
+    rows: list[dict]
+    window_days: int
+    frontier: str | None
+
+
+def _compact(day: date) -> str:
+    return day.strftime("%Y%m%d")
+
+
+def _query(endpoint: str, date_field: str, start: date, end: date, *, limit: int = 50,
+           timeout: float = 45.0) -> list[dict]:
+    """一次 openFDA 查询。返回空列表代表"这个窗口没有记录"，不是错误。"""
+    # openFDA 的日期范围语法里，`+TO+` 必须是**字面加号**。用 urlencode 会把它变成 `%2B`，服务端解析失败并答 **500**——
+    # 这个 500 与非空数据无关：实测同一窗口手写 `+` 返回 200，urlencode 返回 500。所以查询串手写，只对值做最小转义。
+    query = f"{date_field}:%5B{_compact(start)}+TO+{_compact(end)}%5D"
+    url = BASE.format(endpoint=endpoint) + f"?search={query}&limit={int(limit)}"
+    request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
+    try:
+        with urllib.request.urlopen(request, timeout=timeout) as response:
+            payload = json.loads(response.read())
+    except urllib.error.HTTPError as error:
+        if error.code == 404:  # openFDA 对"没有匹配"答 404
+            return []
+        raise RuntimeError(f"openFDA {endpoint}: HTTP {error.code}") from error
+    return list(payload.get("results") or [])
+
+
+def collect_endpoint(endpoint: str, date_field: str, *, days: int = 7, limit: int = 50,
+                     today: date | None = None) -> WindowResult:
+    """按窗口阶梯取数，返回记录与实际使用的窗口、以及数据前沿。"""
+    end = today or datetime.now(timezone.utc).date()
+    for window in (days, *[w for w in WINDOWS if w > days]):
+        start = end - timedelta(days=window)
+        rows = _query(endpoint, date_field, start, end, limit=limit)
+        if rows:
+            stamp = date_field
+            dates = sorted(str(row.get(stamp) or "") for row in rows)
+            return WindowResult(endpoint=endpoint, rows=rows, window_days=window,
+                                frontier=dates[-1] if dates and dates[-1] else None)
+    return WindowResult(endpoint=endpoint, rows=[], window_days=WINDOWS[-1], frontier=None)
+
+
+def _phase(published: str | None) -> str:
+    if not published:
+        return "backfill"
+    text = str(published).strip()
+    try:
+        # MAUDE 的 `date_received` 是紧凑格式 `20261006`，510(k)/召回是 `2026-11-19`——两种都要认，否则一律被当成 backfill。
+        moment = (datetime.strptime(text, "%Y%m%d") if len(text) == 8 and text.isdigit()
+                  else datetime.fromisoformat(text.replace("Z", "+00:00")))
+    except ValueError:
+        return "backfill"
+    if moment.tzinfo is None:
+        moment = moment.replace(tzinfo=timezone.utc)
+    return "live" if (datetime.now(timezone.utc) - moment).total_seconds() <= 48 * 3600 else "backfill"
+
+
+def _events_from_510k(rows: Iterable[dict], *, window: int) -> list[Event]:
+    out = []
+    for row in rows:
+        applicant = str(row.get("applicant") or "").strip()
+        device = str(row.get("device_name") or "").strip()
+        number = str(row.get("k_number") or "").strip()
+        decided = str(row.get("decision_date") or "").strip()
+        if not number or not decided:
+            continue
+        out.append(Event(
+            event_type="regulatory_approval",
+            title=f"{applicant} 获 510(k) 清关 {number}：{device[:60]}",
+            summary=f"FDA 510(k) clearance · {row.get('clearance_type') or ''} · {device[:120]}",
+            entities=[Entity(name=applicant or "（无申请人）", role="manufacturer", raw=applicant)],
+            evidence=[Evidence(url=BASE.format(endpoint="510k") + f"?search=k_number:{number}", source_type="openfda_510k",
+                               published_at=decided, quote=f"k_number={number} decision_date={decided}",
+                               location="openFDA device/510k")],
+            event_date=decided, event_date_precision="day", source_published_at=decided,
+            status="completed", confidence=0.90, importance=0.55,
+            discovery_phase=_phase(decided),
+            extra={"k_number": number, "window_days": window, "device_name": device},
+        ))
+    return out
+
+
+def _events_from_recall(rows: Iterable[dict], *, window: int) -> list[Event]:
+    out = []
+    for row in rows:
+        firm = str(row.get("recalling_firm") or "").strip()
+        product = str(row.get("product_description") or "").strip()
+        number = str(row.get("product_res_number") or row.get("res_event_number") or "").strip()
+        posted = str(row.get("event_date_posted") or row.get("event_date_initiated") or "").strip()
+        if not number or not posted:
+            continue
+        out.append(Event(
+            event_type="safety_event",
+            title=f"{firm} 召回 {product[:56]}（{number}）",
+            summary=f"FDA 召回 · 原因：{row.get('root_cause_description') or '未列'} · {product[:120]}",
+            entities=[Entity(name=firm or "（无企业名）", role="manufacturer", raw=firm)],
+            evidence=[Evidence(url=BASE.format(endpoint="recall") + f"?search=product_res_number:{number}",
+                               source_type="openfda_recall", published_at=posted,
+                               quote=f"product_res_number={number} event_date_posted={posted}",
+                               location="openFDA device/recall")],
+            event_date=posted, event_date_precision="day", source_published_at=posted,
+            status="completed", confidence=0.90, importance=0.70,
+            discovery_phase=_phase(posted),
+            extra={"recall_number": number, "window_days": window, "product": product,
+                   "root_cause": row.get("root_cause_description")},
+        ))
+    return out
+
+
+def _events_from_maude(rows: Iterable[dict], *, window: int) -> list[Event]:
+    out = []
+    for row in rows:
+        devices = row.get("device") or [{}]
+        device = devices[0] if isinstance(devices, list) and devices else {}
+        maker = str((device or {}).get("manufacturer_d_name") or "").strip()
+        key = str(row.get("mdr_report_key") or "").strip()
+        received = str(row.get("date_received") or "").strip()
+        if not key or not received:
+            continue
+        kind = str(row.get("event_type") or "").strip()
+        out.append(Event(
+            event_type="safety_event",
+            title=f"{maker or '（无厂商）'} MDR {key}（{kind or '不良事件'}）",
+            summary=f"FDA MAUDE 不良事件报告 · 类型 {kind or '未列'}",
+            entities=[Entity(name=maker or "（无厂商）", role="manufacturer", raw=maker)],
+            evidence=[Evidence(url=BASE.format(endpoint="event") + f"?search=mdr_report_key:{key}",
+                               source_type="openfda_maude", published_at=received,
+                               quote=f"mdr_report_key={key} date_received={received}",
+                               location="openFDA device/event")],
+            event_date=received, event_date_precision="day", source_published_at=received,
+            status="completed", confidence=0.85, importance=0.60,
+            discovery_phase=_phase(received),
+            extra={"mdr_report_key": key, "window_days": window, "event_type_raw": kind},
+        ))
+    return out
+
+
+_BUILDERS = {
+    "510k": _events_from_510k,
+    "recall": _events_from_recall,
+    "event": _events_from_maude,
+}
+
+
+def collect(*, days: int = 7, limit: int = 50, today: date | None = None) -> tuple[list[Event], list[WindowResult]]:
+    """取三张监管表的增量。返回（事件, 每个表的窗口与前沿）。"""
+    events: list[Event] = []
+    windows: list[WindowResult] = []
+    for endpoint, date_field, _type, _conf, _imp in SOURCES:
+        result = collect_endpoint(endpoint, date_field, days=days, limit=limit, today=today)
+        windows.append(result)
+        builder = _BUILDERS[endpoint]
+        events.extend(builder(result.rows, window=result.window_days))
+    return events, windows

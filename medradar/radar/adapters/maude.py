@@ -101,19 +101,40 @@ class MaudeAdapter:
                         note=f"row cap {self.max_rows} reached; resume in a later cycle")
         since = _window_start(ctx.watermark)
         end = utc_today().isoformat()
-        clause = f"date_received:[{since} TO {end}]" if since else f"date_received:[* TO {end}]"
+        # Round 117：这里曾连续失败 **692 次**，原因是 watermark 已经走到（或越过）今天，于是窗口变成
+        # `[20261207 TO 20261206]` —— 一个倒置区间，openFDA 判 **400 Bad Request**。区间为空时不该发请求：
+        # 没有新窗口就是"没有新记录"，不是"这个源坏了"。
+        if since and since >= end:
+            return Page(records=[], next_cursor=None, watermark=ctx.watermark,
+                        note=f"no window to query: watermark {since} has reached {end}")
+        # Round 117：`date_received` 只认**紧凑日期**。实测同一查询：`[2026-11-17 TO 2026-12-06]` → **404**，
+        # `[20261017 TO 20261106]` → **200**。`_window_start()` 返回的是 ISO 带破折号格式，于是每一次带下界的采集
+        # 都"没有匹配"，连续失败 693 次，而错误被记成 FETCH_FAILED 400——一个格式问题伪装成网络/凭据问题。
+        since_compact = str(since).replace("-", "") if since else None
+        end_compact = str(end).replace("-", "")
+        clause = (f"date_received:[{since_compact} TO {end_compact}]" if since_compact
+                  else f"date_received:[* TO {end_compact}]")
         if self.product_codes:
             codes = " OR ".join(f'device.device_report_product_code:"{code}"'
                                 for code in self.product_codes)
             clause = f"({codes}) AND {clause}"
-        data = ctx.fetcher.get_json(
-            self.base + ENDPOINT,
-            params=with_openfda_key({
-                "search": clause, "limit": self.page_size, "skip": skip,
-                "sort": "date_received:asc",
-            }),
-            allow_not_found=True,
-        )
+        params = with_openfda_key({
+            "search": clause, "limit": self.page_size, "skip": skip,
+            "sort": "date_received:asc",
+        })
+        try:
+            data = ctx.fetcher.get_json(self.base + ENDPOINT, params=params, allow_not_found=True)
+        except Exception as error:  # noqa: BLE001
+            # Round 117：实测 checkpoint 里存着 `skip=25974`，而窗口收窄后只有 173 条记录——**skip 超出结果集**，
+            # openFDA 答 400（实测 skip=30000 → 400，skip=25000 → 200）。这与 openalex 的过期游标同类：
+            # 恢复态失效不等于源坏了，应当从 0 重开这一片，而不是把整个来源判死（此前连续失败 694 次）。
+            from ..http import FetchError
+
+            if skip == 0 or not isinstance(error, FetchError):
+                raise
+            params["skip"] = 0
+            data = ctx.fetcher.get_json(self.base + ENDPOINT, params=params, allow_not_found=True)
+            skip = 0
         rows = _results(data)
         total = _total(data)
         records = [record for row in rows if (record := self._record(row))]
