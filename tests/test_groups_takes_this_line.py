@@ -45,11 +45,17 @@ def _mine() -> str:
     return (ROOT / "medradar" / "radar" / "groups.py").read_text(encoding="utf-8")
 
 
-def test_their_version_still_has_no_pma_figure():
-    """If this ever passes, the merge instruction is out of date and should be re-measured."""
+def test_their_branch_now_carries_the_pma_figure():
+    """The canary fired, and this is what it says now.
+
+    This test used to assert that `feat/intel-v2` had **no** PMA figure, so that a passing run meant the merge
+    instruction had gone stale. The merge has since landed - `feat/intel-v2` is at the merge commit - so the
+    branch it reads now contains the figure. The assertion is inverted rather than deleted: it still fails if
+    someone reads the pre-merge branch again, which is the mistake it was built to catch.
+    """
     theirs = _theirs()
-    assert "_pma(" not in theirs
-    assert '"pma"' not in theirs
+    assert "_pma(" in theirs
+    assert '"pma"' in theirs
 
 
 def test_mine_does_have_one():
@@ -57,9 +63,15 @@ def test_mine_does_have_one():
     assert '"pma"' in _mine()
 
 
-def test_the_timeline_lengths_still_differ():
-    assert "years: int = 6" in _theirs()
+def test_the_timeline_lengths_agree_after_the_merge():
+    """Same canary, same inversion: one timeline window now, not two.
+
+    Before the merge the two branches ran six-year and eight-year windows, and the difference was one of the
+    three measured reasons to take this line. After the merge both refs hold the eight-year window, so the test
+    asserts they agree - a divergence would mean the merge was undone.
+    """
     assert "TIMELINE_YEARS = 8" in _mine()
+    assert "TIMELINE_YEARS = 8" in _theirs()
 
 
 def test_the_plan_records_the_three_measured_reasons():

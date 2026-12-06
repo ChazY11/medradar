@@ -1,4 +1,4 @@
-﻿#!/bin/sh
+#!/bin/sh
 # MedRadar Daily: generate one dated industry brief. Lives outside the release, like preprint_nightly.sh, so a deploy of
 # a different branch does not remove it. This only produces the JSON; the page that reads it ships in the release.
 set -eu

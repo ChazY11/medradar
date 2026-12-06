@@ -1,4 +1,4 @@
-﻿[Unit]
+[Unit]
 Description=MedRadar Daily at 07:00 Asia/Shanghai
 
 [Timer]
