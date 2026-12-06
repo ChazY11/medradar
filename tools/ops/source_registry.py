@@ -41,6 +41,14 @@ NETWORKS = {
 
 #: 事件扫描器实际覆盖的来源（round 111-112 建的）。它不在台账里，因为还写 JSONL 而不是 radar.db。
 EVENT_SOURCES = {
+    "nih_reporter": {
+        "adapter": "medradar/intelligence/events/research.py + tools/ops/scan_research.py",
+        "covers": "NIH RePORTER 资助记录 → D 网络事件：谁拿到钱、做什么器械方向、金额多少",
+        # round 128 实测：800 条观测里 126 条题目点明器械，去重 80 条入库（新增 76）。
+        # 必须同时说清限制：题目没提器械的项目会被漏掉，这个过滤器不是全覆盖。
+        "evidence": "round 128 实测：入库 80 条（MIT 脑机接口电极 $489k、UCSD 神经影像 $1.22M、VA 多导睡眠 $0 未公布金额）；"
+                    "673 条题目未提器械被过滤——是过滤，不是没有",
+    },
     "hkex_news": {
         "adapter": "medradar/intelligence/events/hkex.py + tools/ops/scan_hkex.py",
         "covers": "港交所披露易：中国械企中文原始公告（微创、威高、启明、沛嘉、归创通桥等 10 家）",

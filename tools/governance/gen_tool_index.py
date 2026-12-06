@@ -69,7 +69,10 @@ def naming_corpus() -> str:
 def render() -> str:
     corpus = naming_corpus()
     files = sorted(p for p in TOOLS.glob("*.py") if p.name != "__init__.py")
-    packages = sorted(p.name for p in TOOLS.iterdir() if p.is_dir() and not p.name.startswith("."))
+    # `__pycache__` 只在跑过测试的机器上存在，不是工具包。少了这一条排除，本地生成会多一行、CI 不会，
+    # `--check` 于是本地红、CI 绿——两个答案说的是同一个工作区的两种状态，而不是代码有问题（round 128 实测）。
+    packages = sorted(p.name for p in TOOLS.iterdir()
+                      if p.is_dir() and not p.name.startswith(".") and p.name != "__pycache__")
     named = 0
     rows: list[tuple[str, str, str]] = []
     for path in files:
