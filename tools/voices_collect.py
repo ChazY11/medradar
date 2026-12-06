@@ -43,7 +43,6 @@ tag beside the sentence.
 from __future__ import annotations
 
 import argparse
-import hashlib
 import html
 import json
 import os
@@ -53,7 +52,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 from dataclasses import dataclass, field
-from datetime import date, datetime, timedelta, timezone
+from datetime import date, datetime, timedelta
 from pathlib import Path
 from typing import Any, Iterable, Mapping
 
