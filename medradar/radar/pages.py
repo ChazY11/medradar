@@ -270,6 +270,42 @@ def _landing_verdict(stats: Mapping[str, Any]) -> str:
     return f'<p class="verdict">{sentence}</p>'
 
 
+def _landing_freshness() -> str:
+    """The first sentence a reader meets: what this page holds, and which day it is from.
+
+    Round 386, 20-round page-performance block. The founder's complaint was 「打开不是最新的情报」 - and measured
+    2026-12-07 the page was 3,491 characters whose newest item was published 2026-12-04, with **nothing at all from
+    12-07**. The staleness note existed but arrived 470 characters in, below a curated deep record; a reader who
+    left after the first screen never learned that the page was yesterday's.
+
+    So the fact comes first, in one line, before any card. It names the newest day on disk, today's date, and the
+    weekday - because on a Sunday the sources are silent and that is a different sentence from a failed run.
+    """
+    import datetime as _dt
+
+    from . import daily as _daily
+
+    try:
+        dates = _daily.available_dates()
+    except Exception:  # noqa: BLE001 - a missing directory is a stated gap, never a broken front page
+        dates = []
+    today = _dt.date.today()
+    # The string form indexed to a single 「周」 for Monday - the day name needs a list.
+    weekday = ("周一", "周二", "周三", "周四", "周五", "周六", "周日")[today.weekday()]
+    if not dates:
+        return ('<div class="gap"><b>还没有任何一天的简报。</b>'
+                '盘上没有任何一份文件，所以这不是「行业没事发生」，是「我们还没有采集过」。</div>')
+    newest = dates[0]
+    if newest == today.isoformat():
+        return (f'<p class="verdict">今天是 <b>{esc(today.isoformat())}</b>（{esc(weekday)}），'
+                f'下面的简报就是今天的。</p>')
+    gap = (today - _dt.date.fromisoformat(newest)).days
+    return (f'<p class="verdict"><b>今天是 {esc(today.isoformat())}（{esc(weekday)}），'
+            f'但最新的一份简报是 {esc(newest)} 的——差 {gap} 天。</b>'
+            '下面的内容不是今天的新事；每一天自己都标了发布日期。'
+            '这个差距是采集没跑，不是行业停摆，页面上分不清是哪一种，所以只报事实。</p>')
+
+
 def _landing_daily(limit: int = 5) -> str:
     """The day's headlines on the front page.
 
@@ -488,7 +524,8 @@ def landing(*, stats: Mapping[str, Any], examples: Sequence[tuple[str, str]],
     except Exception:  # noqa: BLE001 - a landing page without this block is one block fewer
         top_ten = ""
     body = f"""
-{_landing_intel()}
+{_landing_freshness()}
+        {_landing_intel()}
         {_landing_daily()}
 <section class="hero">
 <h1>查一台器械，看完它整个公开生命</h1>
