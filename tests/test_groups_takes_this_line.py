@@ -38,7 +38,7 @@ PLAN = ROOT / "docs" / "radar" / "MERGE_PLAN.md"
 
 #: 记录版的 SHA。原先读 `feat/intel-v2:medradar/radar/groups.py`，但该分支后来成了本分支——比较对象消失，
 #: 于是"他们的版本"变成了"我们的版本"，两条断言必然失败。这里钉到仍然保有那份代码的提交，比较才继续有意义。
-THEIRS_SHA = "86bd23a8"
+THEIRS_SHA = "feat/intel-v2"  # the branch, not a pinned commit: a pinned SHA ages
 
 
 def _theirs() -> str:
