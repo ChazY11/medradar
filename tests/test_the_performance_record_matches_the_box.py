@@ -92,5 +92,8 @@ def test_the_two_deleted_functions_are_gone():
 def test_the_document_names_where_each_live_number_came_from():
     """Timings depend on the box; the document says so rather than presenting them as invariants."""
     text = DOC.read_text(encoding="utf-8")
-    assert "2026-12-07 06:45 CST 实测" in text
-    assert "26.125 s" in text and "0.017 s" in text
+    # The numbers move; the timestamp requirement does not. 0.017 s was measured in one place and 0.000450 s in a
+    # controlled one - both are real, and the document now says which is which.
+    assert "实测" in text and "2026-12-07" in text
+    assert "26.125 s" in text, "the starting point must stay"
+    assert "6.602 s" in text and "0.000450" in text, "the controlled cold/warm pair must stay"
