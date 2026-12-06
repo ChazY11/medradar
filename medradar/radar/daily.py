@@ -296,6 +296,43 @@ def _age_days(published_raw: str, brief_date: str) -> int | None:
         return None
 
 
+_WEEKDAY = ("周一", "周二", "周三", "周四", "周五", "周六", "周日")
+
+
+def _quiet_note(items: Sequence[Mapping[str, Any]], date: str) -> str:
+    """Say why a day is quiet, when it is.
+
+    Round 382. Measured 2026-12-06 - a **Sunday** - every one of thirteen rows was flagged 「这条不是 2026-12-06 的」,
+    because all four feeds stop at Friday: MedTech Dive's newest item is Fri 04 Dec, openFDA's newest 510(k) decision
+    is 2026-11-22, and ClinicalTrials has posted nothing since 12-05. Industry does not publish at the weekend.
+
+    Thirteen warnings stacked on a page do not read as "the sources are quiet"; they read as "this product is
+    broken". The explanation belongs once, at the top, in the same breath as the count - and the per-row flags stay,
+    because they are what a reader checks a claim against.
+
+    Returns an empty string unless the *newest* item in the brief is more than `_STALE_DAYS` old.
+    """
+    ages = [age for age in (_age_days(str(item.get("published_raw") or ""), date) for item in items)
+            if age is not None]
+    if not ages:
+        return ""
+    newest = min(ages)
+    if newest < _STALE_DAYS:
+        return ""
+    try:
+        weekday = _WEEKDAY[dt.date.fromisoformat(date).weekday()]
+    except ValueError:
+        weekday = ""
+    if newest >= _STALE_DAYS and weekday in ("周六", "周日"):
+        return (f'<div class="gap"><b>{esc(date)} 是{esc(weekday)}。四个源的新内容都停在最近一个工作日——'
+                f'行业不在周末发布公告，所以这一天没有「昨天的新事」可报。</b>'
+                f'下面这些是<b>这一周还没报过的</b>，最新的一条发布于 <b>{newest} 天前</b>；'
+                '每一条都标了它自己有多旧。</div>')
+    return (f'<div class="gap"><b>这一天没有真正的新事。</b>'
+            f'四个源里最新的一条发布于 <b>{newest} 天前</b>——所以下面这些是<b>还没报过的积压</b>，'
+            '不是今天发生的事。每一条都标了它自己有多旧。</div>')
+
+
 def _is_hollow(item: Mapping[str, Any]) -> bool:
     """An item the model itself said carries no content, and scored as noise.
 
@@ -402,6 +439,7 @@ def page(date: str, payload: Mapping[str, Any] | None, *, dates: Sequence[str] =
         + (f'，<b>{n(counts.get("repeats"))}</b> 条是往期已经报过的（排在后面并标注首次日期）'
            if counts.get("repeats") else '')
         + '。不需要搜索，从上往下读就是这一天的行业动态。</p>'
+        + _quiet_note(items, date)
         + _backfill_banner(payload)
         + _staleness_banner(date, today)
         + '<p class="small muted">' + " · ".join(nav) + '</p>'
