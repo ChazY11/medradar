@@ -115,6 +115,19 @@ def fetch(base: str, path: str, auth: str, timeout: float) -> tuple[int, float, 
         raise RuntimeError(f"服务不可达：{type(error).__name__}: {error}") from error
 
 
+def _safe_fetch(base: str, path: str, auth: str, timeout: float) -> tuple[int | str, float, int]:
+    """单页失败**不中止整轮**。
+
+    Round 132 实测：`fetch` 抛出的 RuntimeError 会一路冒到 `main` 的 except 里，打印「说不了」后 `return 3`——
+    于是**只要有一页慢到超时，整轮 warm 就放弃**（那 18 页里任何一页都可能）。warm 是后台任务，它的正确语义是
+    "能热的都热上，热的慢的记下来"，不是"一页不顺就全放弃"。
+    """
+    try:
+        return fetch(base, path, auth, timeout)
+    except Exception as problem:  # noqa: BLE001 - 任何一页的错误都不该终止整轮
+        return f"error:{type(problem).__name__}", 0.0, 0
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--base", default="http://127.0.0.1:8791")
@@ -130,6 +143,11 @@ def main(argv: list[str] | None = None) -> int:
                         help="exit 3 when load1 is above this: the budget cannot be measured on a loaded box")
     parser.add_argument("--timeout", type=float, default=180.0)
     parser.add_argument("--json", action="store_true")
+    # Round 132（硬化工期 4/30）：warm 一直是**串行**的，18 个页面在冷启动下每个 8–20 秒，跑满 3–6 分钟；
+    # 而每次 web 重启都会把它杀掉重来（实测 06:01 / 06:03 / 06:08 / 06:13 各起一次、每次被杀），于是页面永远在冷态，
+    # 读者拿到的永远是冷钱。并行是给 warm 用的，**不给 --check**：测量要串行才诚实（并发会把 2.5 秒预算测成负载）。
+    parser.add_argument("--jobs", type=int, default=1,
+                        help="同时抓几个页面（给 warm 用；--check 永远串行，测量不能被自己污染）")
     args = parser.parse_args(argv)
 
     auth = ""
@@ -143,10 +161,22 @@ def main(argv: list[str] | None = None) -> int:
     try:
         # Round 22: the twenty-one specialty pages are generated rather than listed, because the list is the database's, not mine.
         pages = tuple(DEFAULT_PAGES) + area_pages()
-        for name, path in pages:
-            status, seconds, size = fetch(args.base, path, auth, args.timeout)
-            rows.append({"page": name, "path": path, "status": status,
-                         "seconds": round(seconds, 2), "bytes": size})
+        jobs = 1 if args.check else max(1, int(args.jobs or 1))
+        if jobs > 1:
+            # 并行只缩短"全部变热"的墙钟时间；每个页面的耗时数字在并行下不再可比，所以 --check 永远走串行。
+            from concurrent.futures import ThreadPoolExecutor
+
+            with ThreadPoolExecutor(max_workers=jobs) as pool:
+                results = list(pool.map(lambda item: (item[0], item[1]) + _safe_fetch(args.base, item[1], auth, args.timeout),
+                                        pages))
+            for name, path, status, seconds, size in results:
+                rows.append({"page": name, "path": path, "status": status,
+                             "seconds": round(seconds, 2), "bytes": size})
+        else:
+            for name, path in pages:
+                status, seconds, size = _safe_fetch(args.base, path, auth, args.timeout)
+                rows.append({"page": name, "path": path, "status": status,
+                             "seconds": round(seconds, 2), "bytes": size})
     except RuntimeError as problem:
         print(f"  说不了：{problem}")
         return 3
@@ -159,6 +189,11 @@ def main(argv: list[str] | None = None) -> int:
             print(f"  [{mark}] {row['page']:<8} {row['seconds']:>5.2f}s  {row['bytes'] // 1024:>5}KB  {row['path']}")
 
     bad = [row for row in rows if row["status"] != 200]
+    # 全部页面都够不着 = 这台部署根本没起来，**不是**"预热没做好"。这个区别必须保留：一个只会喊 18 个 FAIL 的 warm
+    # 会让人以为页面慢，而真相是服务不在。退出码 3 让 selfcheck 把它记成"说不了"，而不是记成一次失败。
+    if bad and len(bad) == len(rows):
+        print("  说不了：服务不可达——每一页都够不着（warm 不能判断预热效果）")
+        return 3
     if bad:
         return 1
     if args.check:
