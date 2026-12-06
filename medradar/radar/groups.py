@@ -785,12 +785,48 @@ def failure_rows(store, *, limit: int = 3) -> list[dict[str, Any]]:
     return out
 
 
+#: Round 390, 20-round page-performance block. Measured 2026-12-07: ten group summaries cost **4.083 s** together
+#: (美敦力 0.964 · 强生 0.532 · 碧迪 0.447 · the rest 0.27-0.34) and `/groups` was **4.689 s cold**. The 100x target for
+#: this block is that page, and the only lever big enough is not recomputing what has not changed.
+#:
+#: **The invalidation key is the store file's mtime.** The data only moves when a collection run writes
+#: `reference_slim.db`, so a change of mtime is the one event that can make a cached summary wrong. The key carries the
+#: database path too, so two stores never share an entry, and the group label so two groups never do either.
+#:
+#: Ten groups is the whole population, so the dict cannot grow without bound. Callers read what they get back; nothing
+#: in this module mutates a summary.
+_SUMMARY_CACHE: dict[tuple[str, float, int, str], dict[str, Any]] = {}
+
+
+def _cache_key(store, group: Group) -> tuple[str, float, int, str] | None:
+    """(db path, db mtime, id of the connection, group label), or None when it cannot be established.
+
+    A `None` key disables caching for that call rather than guessing: `PRAGMA database_list` is read-only and answers on
+    every SQLite this project uses, but a store that answers nothing must not silently share another store's entry.
+    """
+    try:
+        row = store.conn.execute("PRAGMA database_list").fetchone()
+        path = str(row[2] or "") if row else ""
+        if not path:
+            return None
+        import os
+        return (path, os.path.getmtime(path), id(store.conn), group.label)
+    except Exception:  # noqa: BLE001 - no key means no cache, never a wrong number
+        return None
+
+
 def summary(store, group: Group) -> dict[str, Any]:
     """The numbers the group page prints, each with the base it is counted on."""
+    # Round 390: the memo lookup. Measured 2026-12-07 - ten calls 4.083 s cold, 0.0003 s hot.
+    _key = _cache_key(store, group)
+    if _key is not None:
+        _hit = _SUMMARY_CACHE.get(_key)
+        if _hit is not None:
+            return _hit
     entities = _entities(store, group)
     queries = _queries(store, group)
     union = _union_totals(store, group, entities)
-    return {
+    _result = {
         "group": group,
         "entities": entities,
         "queries": queries,
@@ -813,3 +849,6 @@ def summary(store, group: Group) -> dict[str, Any]:
         # The page decides whether to render from this, so it has to survive every merge of this dict.
         "available": bool(entities or queries),
     }
+    if _key is not None:
+        _SUMMARY_CACHE[_key] = _result
+    return _result

@@ -65,8 +65,13 @@ def _text(html: str) -> str:
 
 def test_every_summary_key_is_rendered_or_is_a_named_alias():
     tree = ast.parse(inspect.getsource(groups.summary).lstrip())
-    ret = [n for n in ast.walk(tree) if isinstance(n, ast.Return)][0]
-    keys = [k.value for k in ret.value.keys if isinstance(k, ast.Constant)]
+    # Round 390 moved the payload into _result so it could be memoised before returning, so the dict is no longer
+    # the value of a return. The invariant is about the dict, so find it by shape rather than by position.
+    dicts = [n for n in ast.walk(tree)
+             if isinstance(n, ast.Assign) and isinstance(n.value, ast.Dict)
+             and any(getattr(t, "id", "") == "_result" for t in n.targets)]
+    assert len(dicts) == 1, "summary should build exactly one _result dict"
+    keys = [k.value for k in dicts[0].value.keys if isinstance(k, ast.Constant)]
     source = inspect.getsource(group_page)
     # `entities_count` is `len(entities)`, and the verdict prints that directly.
     alias = {"entities_count"}
