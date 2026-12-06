@@ -793,13 +793,17 @@ def failure_rows(store, *, limit: int = 3) -> list[dict[str, Any]]:
 #: `reference_slim.db`, so a change of mtime is the one event that can make a cached summary wrong. The key carries the
 #: database path too, so two stores never share an entry, and the group label so two groups never do either.
 #:
+#:
+#: **The connection is deliberately NOT part of the key.** Measured 2026-12-07: `/groups` stayed at ~1.0 s with
+#: the cache in place, because the web opens a fresh connection per request and an `id(conn)` component made
+#: every request a cache miss. The connection is not data; the file at an mtime is.
 #: Ten groups is the whole population, so the dict cannot grow without bound. Callers read what they get back; nothing
 #: in this module mutates a summary.
-_SUMMARY_CACHE: dict[tuple[str, float, int, str], dict[str, Any]] = {}
+_SUMMARY_CACHE: dict[tuple[str, float, str], dict[str, Any]] = {}
 
 
-def _cache_key(store, group: Group) -> tuple[str, float, int, str] | None:
-    """(db path, db mtime, id of the connection, group label), or None when it cannot be established.
+def _cache_key(store, group: Group) -> tuple[str, float, str] | None:
+    """(db path, db mtime, group label), or None when it cannot be established.
 
     A `None` key disables caching for that call rather than guessing: `PRAGMA database_list` is read-only and answers on
     every SQLite this project uses, but a store that answers nothing must not silently share another store's entry.
@@ -810,7 +814,7 @@ def _cache_key(store, group: Group) -> tuple[str, float, int, str] | None:
         if not path:
             return None
         import os
-        return (path, os.path.getmtime(path), id(store.conn), group.label)
+        return (path, os.path.getmtime(path), group.label)
     except Exception:  # noqa: BLE001 - no key means no cache, never a wrong number
         return None
 
