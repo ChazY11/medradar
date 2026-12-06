@@ -294,6 +294,11 @@ def source_clinicaltrials(since: str) -> list[dict[str, Any]]:
 #: Which sources can answer a question about a past date. `True` means the request itself is date-scoped, so a
 #: backfilled day returns what really happened then; `False` means the source only publishes a current window, so
 #: a backfilled day carries the snapshot taken on the run date. Measured 2026-12-06, one request each.
+#: How far back the exchange window reaches from the brief date. The exchange publishes on its own schedule and
+#: a morning brief for a Monday has to carry the Friday filing. Repeat appearances across days are what the
+#: seen-index is for: day one prints it, day two marks it 往期 with its first date.
+HKEX_LOOKBACK_DAYS = 7
+
 DATE_AWARE = {
     "trial": True,       # filter.advanced=AREA[StudyFirstPostDate]RANGE[<date>,MAX]
     "clearance": True,   # decision_date sorted desc, narrowed by a cutoff in this file
@@ -323,8 +328,15 @@ def source_hkex(since: str, until: str | None = None) -> list[dict[str, Any]]:
     # Round 375: passing ISO dates with dashes made the exchange ignore the window and answer with whatever it liked -
     # measured 2026-12-06, a `2026-11-22 .. 2026-12-06` request returned a filing from **2025-11-02**. A window that is
     # silently not applied is worse than no window: the brief would print a year-old notice as today's.
+    # A brief published at 07:00 asks for its own date, and that date has barely started - so a same-day window
+    # answers 0 every morning. Measured 2026-12-06 on the box: hkex items=0 with the source healthy. The window
+    # therefore looks **back**, which is what a morning paper is for: Monday's brief has to carry Friday's filing.
     end = until or since
-    start_arg = since.replace("-", "")
+    try:
+        back = (dt.date.fromisoformat(since) - dt.timedelta(days=HKEX_LOOKBACK_DAYS)).isoformat()
+    except ValueError:
+        back = since
+    start_arg = back.replace("-", "")
     end_arg = end.replace("-", "")
     try:
         events, status = hkex.collect(start=start_arg, end=end_arg)
@@ -344,7 +356,7 @@ def source_hkex(since: str, until: str | None = None) -> list[dict[str, Any]]:
         # dropped here rather than trusted. A source that ignores its own window must not be able to put a year-old
         # notice into today's brief - measured 2026-12-06, a request for 2026-11-22..2026-12-06 answered with a
         # 2025-11-02 filing.
-        if published and not (since <= published[:10] <= end):
+        if published and not (back <= published[:10] <= end):
             continue
         # `normalise` builds the `sources` list itself from a flat `source`/`url` pair - every other source in this
         # file returns that shape. Round 375: returning a pre-built `sources` list raised

@@ -83,7 +83,9 @@ def test_the_window_is_passed_in_the_format_the_exchange_documents():
     than no window - the brief would print a year-old notice as today's news.
     """
     source = (ROOT / "tools" / "daily_collect.py").read_text(encoding="utf-8")
-    assert 'start_arg = since.replace("-", "")' in source
+    # Round 375: the window starts from the lookback date, not the brief date, because a 07:00 brief asks for a
+    # day that has barely started. Both are stripped of dashes for the exchange.
+    assert 'start_arg = back.replace("-", "")' in source
     assert 'end_arg = end.replace("-", "")' in source
 
 
@@ -91,4 +93,6 @@ def test_a_row_outside_the_window_is_dropped():
     """Belt and braces: even with the right format, anything outside the window is filtered here."""
     source = (ROOT / "tools" / "daily_collect.py").read_text(encoding="utf-8")
     body = source[source.index("def source_hkex"):source.index("def _hkex_kind")]
-    assert "since <= published[:10] <= end" in body
+    # Round 375: the guard compares against the lookback start, not the brief date - comparing against the brief
+    # date dropped every row the lookback had just fetched.
+    assert "back <= published[:10] <= end" in body
