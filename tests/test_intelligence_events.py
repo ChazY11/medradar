@@ -270,3 +270,29 @@ def test_a_news_headline_is_a_lead_and_a_stale_one_is_backfill():
     }])
     assert zh and zh[0].event_type == "acquisition", "中文标题也要能抽"
     assert zh[0].status == "completed"
+
+
+def test_a_chinese_filing_title_is_classified_by_meaning_not_by_one_character():
+    """Round 118. 港交所披露易的标题分类。
+
+    实测踩到的坑：「董事辭任；及委任執行董事、首席執行官及**授權代表**」被判成 `licensing`——「授權代表」是法定代表人，
+    不是技术许可。中文里一个词拆开就变意思，词表必须收具体组合，不能收单字。
+    """
+    from medradar.intelligence.events import hkex
+
+    assert hkex.classify_title("有關建議收購目標公司股權及建議根據一般授權發行新H股之須予披露交易")[0] == "acquisition"
+    assert hkex.classify_title("有關根據特別授權認購新股份及新可轉換債券的更新")[0] == "investment"
+    assert hkex.classify_title("董事辭任；及委任執行董事、首席執行官及授權代表")[0] == "corporate_change", \
+        "「授權代表」不是技术授权"
+    assert hkex.classify_title("建議根據特別授權認購新股份")[0] == "investment"
+    assert hkex.classify_title("股份發行人證券變動的月報表")is None, "例行报表不该产生事件"
+
+
+def test_an_unresolvable_stock_code_is_reported_not_swallowed():
+    """名单本身也要被验证：康基醫療 09997 在披露易检索不到（可能已私有化），必须报为失败而不是静默跳过。"""
+    from medradar.intelligence.events import hkex
+
+    events, failures = hkex.collect(start="20261201", end="20261206",
+                                    targets={"09997": "康基醫療"}, row_range=5)
+    assert events == []
+    assert "09997" in failures and "解析" in failures["09997"]

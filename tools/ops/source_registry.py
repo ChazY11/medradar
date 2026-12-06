@@ -29,7 +29,7 @@ RADAR_DB = "/srv/medradar/data/radar/radar.db"
 
 #: 六大情报网络（指令 §3）与它们已声明接入的来源。缺口就是这里空着的行。
 NETWORKS = {
-    "A 商业与战略": ["sec_edgar"],
+    "A 商业与战略": ["sec_edgar", "hkex_news"],
     "B 媒体与长尾": ["draeger_official", "philips_official",
                      "news_medtechdive", "news_mdo", "news_prnews_health"],
     "C 监管": ["openfda_device", "openfda_recall", "openfda_pma", "openfda_maude",
@@ -41,6 +41,11 @@ NETWORKS = {
 
 #: 事件扫描器实际覆盖的来源（round 111-112 建的）。它不在台账里，因为还写 JSONL 而不是 radar.db。
 EVENT_SOURCES = {
+    "hkex_news": {
+        "adapter": "medradar/intelligence/events/hkex.py + tools/ops/scan_hkex.py",
+        "covers": "港交所披露易：中国械企中文原始公告（微创、威高、启明、沛嘉、归创通桥等 10 家）",
+        "evidence": "round 118 实测：歸創通橋 建議收購目標公司股權（11-26）、啟明醫療 認購新股及可轉債（09-10/09-14/11-23）",
+    },
     "openfda_510k": {
         "adapter": "medradar/intelligence/events/regulatory.py + tools/ops/scan_regulatory.py",
         "covers": "FDA 510(k) 清关增量（含中国厂商进入美国市场）",
