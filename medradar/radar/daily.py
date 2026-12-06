@@ -95,7 +95,7 @@ def _item(item: Mapping[str, Any]) -> str:
     tone = KIND_TONE.get(kind, "calm")
     sources = item.get("sources") or []
     links = " · ".join(
-        f'<a href="{esc(s.get("url"))}" rel="noopener">{esc(SOURCE_LABEL.get("", "") or s.get("name"))}</a>'
+        f'<a href="{esc(s.get("url"))}" rel="noopener">{esc(s.get("name"))}</a>'
         for s in sources) or '<span class="muted">没有链接</span>'
     entity = ""
     if item.get("entity_name"):
@@ -106,14 +106,24 @@ def _item(item: Mapping[str, Any]) -> str:
     if item.get("also_reported_by"):
         also = (f'<p class="small muted">同一事件另由 '
                 f'{esc("、".join(str(x) for x in item["also_reported_by"]))} 报道。</p>')
+    # A repeat is not news. It keeps its row so the reader can see we did not lose it, but says when it first ran.
+    repeat = ""
+    if item.get("repeat_of"):
+        repeat = (f'<p class="small"><b>这不是今天的新事</b>——首次出现在 '
+                  f'<a href="/daily/{esc(item.get("repeat_of"))}">{esc(item.get("repeat_of"))}</a> 的简报里。</p>')
+    # The model's importance, when it ran. Shown as a number with its scale, never as a mood.
+    score = item.get("importance")
+    weight = f'<span class="small muted">重要性 {esc(score)}/5</span> · ' if isinstance(score, int) else ""
     summary = str(item.get("summary") or "")
     return (
-        f'<li class="daily-item daily-{esc(tone)}">'
+        f'<li class="daily-item daily-{esc(tone)}{" daily-repeat" if item.get("repeat_of") else ""}">'
         f'<p class="daily-kind">{esc(KIND_LABEL.get(kind, kind))}</p>'
         f'<h3>{esc(item.get("title"))}</h3>'
         + (f'<p class="small">{esc(summary)}</p>' if summary else "")
         + entity
-        + f'<p class="small muted">披露时间 {esc(item.get("published_raw") or "来源未给")} · 来源 {links}</p>'
+        + repeat
+        + f'<p class="small muted">{weight}披露时间 {esc(item.get("published_raw") or "来源未给")}'
+          f' · 原文 {links}</p>'
         + also
         + '</li>'
     )
@@ -174,8 +184,10 @@ def page(date: str, payload: Mapping[str, Any] | None, *, dates: Sequence[str] =
         crumbs([("首页", "/"), ("每日情报", "/daily"), (date, "")])
         + f'<h1>每日情报 · {esc(date)}</h1>'
         + f'<p class="verdict">这一天我们采到 <b>{n(counts.get("items"))}</b> 条，'
-        + f'其中 <b>{n(counts.get("linked_to_register"))}</b> 条能挂到已建档的企业上。'
-        + '不需要搜索，从上往下读就是这一天的行业动态。</p>'
+        + f'其中 <b>{n(counts.get("linked_to_register"))}</b> 条能挂到已建档的企业上'
+        + (f'，<b>{n(counts.get("repeats"))}</b> 条是往期已经报过的（排在后面并标注首次日期）'
+           if counts.get("repeats") else '')
+        + '。不需要搜索，从上往下读就是这一天的行业动态。</p>'
         + '<p class="small muted">' + " · ".join(nav) + '</p>'
         + f'<p class="small muted">生成于 {esc(payload.get("generated_at"))}。'
         + esc(payload.get("method") or "") + '</p>'

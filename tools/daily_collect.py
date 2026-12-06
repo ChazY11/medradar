@@ -356,7 +356,154 @@ def rank(items: list[dict[str, Any]]) -> list[dict[str, Any]]:
     ), reverse=False)
 
 
-def build(date: str, *, db: Path | None = None, offline: list[dict[str, Any]] | None = None) -> dict[str, Any]:
+# --------------------------------------------------------------------------------------------- the model stage
+
+
+def load_key(env_file: str = "/srv/medradar/.env") -> str:
+    """The DeepSeek key, from the environment or the root-only file. Never logged, never written out."""
+    from os import environ
+
+    key = environ.get("DEEPSEEK_API_KEY", "").strip()
+    if key:
+        return key
+    try:
+        for line in Path(env_file).read_text(encoding="utf-8").splitlines():
+            if line.startswith("DEEPSEEK_API_KEY="):
+                return line.split("=", 1)[1].strip()
+    except Exception:  # noqa: BLE001 - no key is a state, not a crash
+        return ""
+    return ""
+
+
+def model_name(env_file: str = "/srv/medradar/.env") -> str:
+    from os import environ
+
+    value = environ.get("DEEPSEEK_MODEL", "").strip()
+    if value:
+        return value
+    try:
+        for line in Path(env_file).read_text(encoding="utf-8").splitlines():
+            if line.startswith("DEEPSEEK_MODEL="):
+                return line.split("=", 1)[1].strip()
+    except Exception:  # noqa: BLE001
+        pass
+    return "deepseek-flash"
+
+
+def enrich_with_llm(items: list[dict[str, Any]], *, key: str, model: str,
+                    batch: int = 20, timeout: int = 90) -> tuple[list[dict[str, Any]], dict[str, Any]]:
+    """Classify and summarise in Chinese with DeepSeek, one batched request per 20 items.
+
+    **What the model is asked to do, and what it is not.** It decides `kind`, writes a 25-word Chinese `summary`, and
+    scores `importance` 1-5. It never sees a URL it could invent, and its answer is merged by index onto the record
+    the collector already built - so a hallucinated title cannot replace a real one. `kind` is accepted only if it is
+    one of the seven the page knows; anything else keeps the rule-based classification.
+
+    Usage and failure are returned rather than assumed: the caller writes them into the brief, so a day where the
+    model did not run says so on the page.
+    """
+    if not key or not items:
+        return items, {"used": False, "reason": "没有可用的 DEEPSEEK_API_KEY" if not key else "没有条目"}
+    allowed = set(KIND_ORDER)
+    totals = {"prompt_tokens": 0, "completion_tokens": 0, "calls": 0}
+    for start in range(0, len(items), batch):
+        chunk = items[start:start + batch]
+        payload = [{"i": start + offset, "title": item.get("title", ""),
+                    "summary": (item.get("summary") or "")[:220],
+                    "source": item.get("source", "")} for offset, item in enumerate(chunk)]
+        instruction = (
+            "你是医疗器械行业情报编辑。对下面每一条，给出："
+            "kind（只能是 merger / approval / clinical / regulatory / clearance / trial / other 之一）、"
+            "summary（25 个汉字以内的中文摘要，只写这条自己说了什么，不要推测影响）、"
+            "importance（1-5 的整数，5 最重要；并购与审批高于常规清关）。"
+            "不要编造标题里没有的事实。只输出 JSON：{\"items\":[{\"i\":序号,\"kind\":\"…\","
+            "\"summary\":\"…\",\"importance\":整数}]}"
+        )
+        body = json.dumps({
+            "model": model,
+            "messages": [
+                {"role": "system", "content": "You return strict JSON only. Never invent facts."},
+                {"role": "user", "content": instruction + "\n\n" + json.dumps(payload, ensure_ascii=False)},
+            ],
+            "temperature": 0,
+            "max_tokens": 2000,
+            "response_format": {"type": "json_object"},
+        }).encode()
+        request = urllib.request.Request(
+            "https://api.deepseek.com/chat/completions", data=body,
+            headers={"Authorization": f"Bearer {key}", "Content-Type": "application/json",
+                     "User-Agent": UA})
+        try:
+            with urllib.request.urlopen(request, timeout=timeout) as response:
+                reply = json.loads(response.read().decode("utf-8", "replace"))
+        except Exception as error:  # noqa: BLE001 - a failed call leaves the rules in place
+            return items, {"used": False, "reason": f"{type(error).__name__}: {error}"[:100], **totals}
+        usage = reply.get("usage") or {}
+        totals["prompt_tokens"] += int(usage.get("prompt_tokens") or 0)
+        totals["completion_tokens"] += int(usage.get("completion_tokens") or 0)
+        totals["calls"] += 1
+        try:
+            content = json.loads(reply["choices"][0]["message"]["content"])
+        except Exception:  # noqa: BLE001
+            continue
+        for answer in content.get("items") or []:
+            try:
+                index = int(answer.get("i"))
+            except (TypeError, ValueError):
+                continue
+            if not (0 <= index < len(items)):
+                continue
+            target = items[index]
+            kind = str(answer.get("kind") or "").strip()
+            if kind in allowed:
+                target["kind"] = kind
+                target["kind_source"] = "model"
+            summary = str(answer.get("summary") or "").strip()
+            if summary:
+                target["summary"] = summary[:200]
+                target["summary_source"] = "model"
+            try:
+                target["importance"] = max(1, min(5, int(answer.get("importance"))))
+            except (TypeError, ValueError):
+                pass
+    totals["used"] = True
+    totals["model"] = model
+    return items, totals
+
+
+def apply_seen(items: list[dict[str, Any]], date: str, seen_path: Path) -> tuple[list[dict[str, Any]], int]:
+    """Cross-date deduplication: an event already reported on an earlier day is marked, not re-published as news.
+
+    The reference site this round was asked to study (daily-hot-tracker) keeps a seen-index for exactly this. Without
+    it a story that stays on a feed for three days prints three times, and the reader learns that the brief repeats
+    itself. A repeat keeps its row but is sorted after everything new, and says which day first carried it.
+    """
+    try:
+        seen = json.loads(seen_path.read_text(encoding="utf-8"))
+    except Exception:  # noqa: BLE001 - no index yet
+        seen = {}
+    repeats = 0
+    for item in items:
+        key = str(item.get("event_id") or "")
+        first = seen.get(key)
+        if first and first < date:
+            item["repeat_of"] = first
+            repeats += 1
+    for item in items:
+        seen.setdefault(str(item.get("event_id") or ""), date)
+    try:
+        seen_path.parent.mkdir(parents=True, exist_ok=True)
+        seen_path.write_text(json.dumps(seen, ensure_ascii=False, indent=0), encoding="utf-8", newline="\n")
+    except Exception:  # noqa: BLE001
+        pass
+    items.sort(key=lambda item: (1 if item.get("repeat_of") else 0,
+                                 KIND_ORDER.get(str(item.get("kind")), 9),
+                                 -int(item.get("importance") or 0)))
+    return items, repeats
+
+
+def build(date: str, *, db: Path | None = None, offline: list[dict[str, Any]] | None = None,
+          llm: bool = False, seen_path: Path | None = None) -> dict[str, Any]:
     """One day's brief. Every source is tried independently; a failure is recorded, never hidden."""
     names = register_names(db) if db else {}
     fetched: list[dict[str, Any]] = []
@@ -380,19 +527,45 @@ def build(date: str, *, db: Path | None = None, offline: list[dict[str, Any]] | 
                 status.append({"source": label, "ok": False, "items": 0,
                                "error": f"{type(error).__name__}: {error}"[:120]})
     items = rank(normalise(fetched, names))
+
+    model_report: dict[str, Any] = {"used": False, "reason": "本次没有要求调用模型"}
+    if llm:
+        key = load_key()
+        if key:
+            items, model_report = enrich_with_llm(items, key=key, model=model_name())
+            # Re-sort now that the model has changed kinds and written importance scores.
+            items.sort(key=lambda item: (1 if item.get("repeat_of") else 0,
+                                         KIND_ORDER.get(str(item.get("kind")), 9),
+                                         -int(item.get("importance") or 0)))
+        else:
+            model_report = {"used": False, "reason": "没有找到 DEEPSEEK_API_KEY"}
+
+    repeats = 0
+    if seen_path is not None:
+        items, repeats = apply_seen(items, date, seen_path)
+
     by_kind: dict[str, int] = {}
     for item in items:
         by_kind[str(item.get("kind"))] = by_kind.get(str(item.get("kind")), 0) + 1
+    if model_report.get("used"):
+        method = ("DeepSeek 分类与摘要：模型判定事件类别、写 25 字以内中文摘要、给 1-5 的重要性分。"
+                  "去重按标识符（K 号 / P 号 / NCT / accession）否则按标题归一，并与往期简报的索引比对，"
+                  "旧事件标注首次出现在哪一天，排在所有新事件之后。"
+                  "模型只看到标题与来源摘要，看不到也改不了 URL——链接永远来自采集到的原文。")
+    else:
+        method = ("规则筛选：事件类别由标题与摘要里的词判定；去重按标识符（K 号 / P 号 / NCT / accession）"
+                  "否则按标题归一；排序先按类别，再按同一事件被多少来源报道，再按时间。"
+                  f"**没有调用语言模型**——{model_report.get('reason')}。")
     return {
         "schema": "medradar.daily.v1",
         "date": date,
         "generated_at": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
-        "method": ("规则筛选：事件类别由标题与摘要里的词判定；去重按标识符（K 号 / P 号 / NCT / accession）"
-                   "否则按标题归一；排序先按类别，再按同一事件被多少来源报道，再按时间。"
-                   "**没有调用语言模型**——本机没有 DeepSeek 或任何模型 API 的钥匙。"),
+        "method": method,
+        "model": model_report,
         "sources": status,
         "counts": {"items": len(items), "by_kind": by_kind,
-                   "linked_to_register": sum(1 for item in items if item.get("entity_duns"))},
+                   "linked_to_register": sum(1 for item in items if item.get("entity_duns")),
+                   "repeats": repeats},
         "items": items,
     }
 
@@ -404,6 +577,9 @@ def main() -> int:
     parser.add_argument("--db", default="/srv/medradar/reference_slim.db")
     parser.add_argument("--stdout", action="store_true")
     parser.add_argument("--offline-selftest", action="store_true")
+    parser.add_argument("--llm", action="store_true",
+                        help="classify and summarise with DeepSeek (needs DEEPSEEK_API_KEY)")
+    parser.add_argument("--no-seen", action="store_true", help="skip the cross-date seen index")
     args = parser.parse_args()
 
     if args.offline_selftest:
@@ -422,7 +598,8 @@ def main() -> int:
         return 0
 
     db = Path(args.db) if args.db and Path(args.db).exists() else None
-    brief = build(args.date, db=db)
+    seen_path = None if args.no_seen else (ROOT / "data" / "radar" / "daily" / "_seen.json")
+    brief = build(args.date, db=db, llm=args.llm, seen_path=seen_path)
     if not any(entry["ok"] for entry in brief["sources"]):
         print("every source failed; nothing written", file=sys.stderr)
         for entry in brief["sources"]:
