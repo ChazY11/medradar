@@ -23,7 +23,7 @@ MedRadar **不是**数据库，不是测试平台，不是自我优化的软件�
 | 没有中英文实体映射 | Scivita/TingSN/新光维/霆升 均无映射 |
 | 没有中文来源 | 12 个源里 0 个中文 |
 
-## 2. 六大情报网络（覆盖优先级）
+## 2. 七大情报网络（覆盖优先级）
 
 | 网络 | 内容 | 现状 |
 | --- | --- | --- |
@@ -33,6 +33,71 @@ MedRadar **不是**数据库，不是测试平台，不是自我优化的软件�
 | D 科研与临床 | ClinicalTrials、ChiCTR、ICTRP、PubMed、EPMC、OpenAlex、Crossref、bioRxiv/medRxiv | 已有 5 个（crossref/openalex/europepmc/pubmed/nih_reporter），缺 arXiv、ChiCTR、结果发布 |
 | E 知识产权 | EPO OPS、USPTO、WIPO、CNIPA、转让与法律状态 | Google Patents 503（K-25 等 EPO key）；**无转让/法律状态** |
 | F 产业活动 | MEDICA、CMEF、RSNA、HIMSS、技术转移、孵化器、采购、招聘 | 未开始 |
+| **G 行业人物与原创观点** | 企业创始人/CTO/研发负责人、生物医学工程师、临床医生与研究者、投资人、监管与质量专家、有原创采访能力的记者、专业播客与独立技术博客 | **CONNECTED**（round 383，`tools/voices_collect.py`）：7 个源实测可访问、6 条真实条目、19 条带标签要点 |
+
+
+## 2b. 网络 G — 行业人物与原创观点（创始人指令 004，2026-12-07）
+
+**理念来自 `Follow Builders, Not Influencers`**（https://github.com/zarazhangrui/follow-builders）：跟踪真正在做产品、
+持有原创观点的人，而不是搬运信息的账号。MedRadar 过去只盯企业、监管、论文、专利和媒体——这些告诉我们**世界发生了
+什么**；网络 G 回答另一个问题：**那些正在改变行业的人在想什么、在解决什么问题**。
+
+### 采集边界（实测，round 383）
+
+`follow-builders` 用 Supadata 取 YouTube 字幕、用 X 官方 API 取推文。两者都需要凭据，**本指令明确禁止未经授权购买
+服务或绕过平台限制**，所以网络 G **只走 RSS / Atom / Substack 公开 Feed**——每个源都是作者自己发布的。
+
+    源                                      HTTP  最近一条       30 天
+    thedevicefiles.substack.com/feed        200   2026-12-02     3
+    theotherconsultants.substack.com/feed   200   2026-12-01     1
+    medtech.blog/rss.xml                    200   2026-11-20     4
+    devicetalks.com/feed/                   200   2026-11-20     2
+    medicaldeviceacademy.com/feed/          200   2026-08-03     0   ← 四个月未更新
+    medicaldesignandoutsourcing.com/feed/   200   2026-09-17     0   ← 低频
+    medcitynews.com/feed/                   200   2026-12-06    30   （媒体，非个人）
+
+    medsider.com/feed                       404   站点 200，但 <link rel=alternate> 无声明
+    venturevalkyrie.com/feed                403   边缘拦截
+    greenlight.guru/feed                    404
+
+**来源生命周期按 §3 执行，不按名声收录。** 上表每一条都是实测 200 + 真内容；`medicaldeviceacademy` 四个月无更新，
+按指令「主动淘汰长期无价值来源」在报告里标为低频，而不是继续计入覆盖。
+
+### 五类标签（指令第 5 条，强制）
+
+每条抽出的句子必须带下列之一，页面上与句子并排显示：
+
+| 标签 | 含义 | 由谁判断 |
+| --- | --- | --- |
+| `fact` | 已可在源文核对的事实 | 模型，限源文明确陈述 |
+| `opinion` | 作者本人公开表达的观点 | 模型，作者引用自家产品时一律归此 |
+| `prediction` | 作者的预测与推测 | 模型 |
+| `lead` | 尚待验证的行业线索 | 模型 |
+| `analysis` | MedRadar 基于现有证据生成的分析 | **不由模型产出**，由我们另写 |
+
+**禁止**：把个人观点写成确定事实；把企业宣传包装成独立研究。提示词里写死「作者引用自己公司产品时标 opinion，
+不标 fact」，并要求正文只是节目导语时返回空数组——宁可空，不要凑。
+
+### 人物档案字段（指令要求，每人一份）
+
+`key` / `name` / `role`（公开职业身份）/ `organisation`（所属机构）/ `fields`（研究领域，取值见 `FIELDS`）/
+`feed`（公开内容渠道）/ `channel`（substack/blog/podcast/media）/ `about` / `interests`（利益关联，**只在源自己披露时填写**）/
+`access`（来源访问条件）/ `last_seen` / `items_30d`。
+
+### 阶段目标（是目标，不是完成声明）
+
+| 阶段 | 目标 | 现状 |
+| --- | --- | --- |
+| 一 | 验证 10 个优质原创源并建立真实增量采集 | **7 个已 VERIFIED 且有真条目**；3 个 404/403，未凑数 |
+| 二 | 覆盖 30 位代表性海外从业者及专业栏目 | 未开始 |
+| 三 | 扩展至 100 位以上原创内容生产者 | 未开始 |
+
+**不为了数量收录低质量营销账号。** 每个来源持续评估原创性、专业价值、更新频率、重复率与实际情报贡献，长期无价值
+的主动退役。
+
+### 技术领域优先级（创始人指定）
+
+医疗影像、生命监护、麻醉、呼吸、内窥镜、介入器械、医疗机器人、IVD、医疗AI —— 见 `FIELDS`，用于报告排序。
 
 ## 3. 数据源生命周期（指令 §6，强制）
 
