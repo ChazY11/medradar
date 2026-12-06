@@ -575,7 +575,8 @@ def enrich_with_llm(items: list[dict[str, Any]], *, key: str, model: str,
     return items, totals
 
 
-def apply_seen(items: list[dict[str, Any]], date: str, seen_path: Path) -> tuple[list[dict[str, Any]], int]:
+def apply_seen(items: list[dict[str, Any]], date: str, seen_path: Path,
+               run_date: str = "") -> tuple[list[dict[str, Any]], int]:
     """Cross-date deduplication: an event already reported on an earlier day is marked, not re-published as news.
 
     The reference site this round was asked to study (daily-hot-tracker) keeps a seen-index for exactly this. Without
@@ -587,22 +588,28 @@ def apply_seen(items: list[dict[str, Any]], date: str, seen_path: Path) -> tuple
     except Exception:  # noqa: BLE001 - no index yet
         seen = {}
     repeats = 0
-    for item in items:
-        key = str(item.get("event_id") or "")
-        first = seen.get(key)
-        if first and first < date:
-            item["repeat_of"] = first
-            repeats += 1
+    # **A backfill is not evidence that an event existed on that date.** The fetch always reads the current feed,
+    # so a past `--date` labels the file without changing what the sources return. Writing such a date into the
+    # index makes it look like the event was seen earlier than anyone actually saw it, and the next real run then
+    # reports its whole content as 往期. Record only real runs; a backfill is displayed and never indexed.
+    backfilled = bool(run_date) and run_date != date
+    if not backfilled:
+        for item in items:
+            key = str(item.get("event_id") or "")
+            first = seen.get(key)
+            if first and first < date:
+                item["repeat_of"] = first
+                repeats += 1
     # **The earliest date wins, not the first one written.** Measured 2026-12-06: `seen.setdefault` kept
     # whatever date happened to run first, so backfilling an earlier day could never take effect - the twelve
     # events a backfilled 2026-12-05 shared with 2026-12-06 stayed tagged `2026-12-06`, and re-running 12-06 then
     # reported **0 repeats** for a day whose whole content had already run. A key that records "first seen" must
     # be able to move backwards, or the word "first" is doing no work.
-    for item in items:
-        key = str(item.get("event_id") or "")
-        existing = seen.get(key)
-        if existing is None or date < existing:
-            seen[key] = date
+        for item in items:
+            key = str(item.get("event_id") or "")
+            existing = seen.get(key)
+            if existing is None or date < existing:
+                seen[key] = date
     try:
         seen_path.parent.mkdir(parents=True, exist_ok=True)
         seen_path.write_text(json.dumps(seen, ensure_ascii=False, indent=0), encoding="utf-8", newline="\n")
@@ -616,6 +623,8 @@ def apply_seen(items: list[dict[str, Any]], date: str, seen_path: Path) -> tuple
 
 def build(date: str, *, db: Path | None = None, offline: list[dict[str, Any]] | None = None,
           llm: bool = False, seen_path: Path | None = None) -> dict[str, Any]:
+    # The date this run actually happened, so the brief can say whether its label is its own date.
+    run_date = dt.date.today().isoformat()
     """One day's brief. Every source is tried independently; a failure is recorded, never hidden."""
     names = register_names(db) if db else {}
     fetched: list[dict[str, Any]] = []
@@ -655,7 +664,7 @@ def build(date: str, *, db: Path | None = None, offline: list[dict[str, Any]] | 
 
     repeats = 0
     if seen_path is not None:
-        items, repeats = apply_seen(items, date, seen_path)
+        items, repeats = apply_seen(items, date, seen_path, run_date)
 
     by_kind: dict[str, int] = {}
     for item in items:
@@ -676,6 +685,8 @@ def build(date: str, *, db: Path | None = None, offline: list[dict[str, Any]] | 
         "method": method,
         "model": model_report,
         "sources": status,
+        "backfilled": run_date != date,
+        "run_date": run_date,
         "counts": {"items": len(items), "by_kind": by_kind,
                    "linked_to_register": sum(1 for item in items if item.get("entity_duns")),
                    "with_archive_reading": attached,

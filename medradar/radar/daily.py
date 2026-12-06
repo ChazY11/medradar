@@ -264,6 +264,7 @@ def page(date: str, payload: Mapping[str, Any] | None, *, dates: Sequence[str] =
         + (f'，<b>{n(counts.get("repeats"))}</b> 条是往期已经报过的（排在后面并标注首次日期）'
            if counts.get("repeats") else '')
         + '。不需要搜索，从上往下读就是这一天的行业动态。</p>'
+        + _backfill_banner(payload)
         + '<p class="small muted">' + " · ".join(nav) + '</p>'
         + f'<p class="small muted">生成于 {esc(payload.get("generated_at"))}。'
         + esc(payload.get("method") or "") + '</p>'
@@ -296,3 +297,20 @@ def index(*, root: Path | None = None, layout: Any = None, crumbs: Any = None) -
         links = " · ".join(f'<a href="/daily/{esc(d)}">{esc(d)}</a>' for d in dates[:30])
         rendered = rendered.replace('</main>', f'<p class="small muted">历史：{links}</p></main>', 1)
     return rendered
+
+def _backfill_banner(payload: Mapping[str, Any]) -> str:
+    """A day whose label is not the day it ran is a backfill, and must say so.
+
+    Founder rule: 历史补录必须明标，不许冒充实时发现. The collector always reads the current feed - a past --date
+    labels the file without changing what the sources return - so a backfilled day's contents are **the snapshot
+    taken on the run date**, not what was published that day. Printing it without a banner claims a historical
+    record we do not have. Measured 2026-12-06: a backfilled 2026-12-05 shared 12 of its 13 titles with 2026-12-06.
+    """
+    if not payload.get("backfilled"):
+        return ""
+    run = str(payload.get("run_date") or "")
+    return ('<div class="gap"><b>这是补录，不是当天发布的记录。</b>'
+            f'内容来自 <b>{esc(run)}</b> 这一次采集拿到的源快照，只是把文件名标成了这一天——'
+            '源不提供按历史日期回放，所以我们没有那一天真正发布过什么。'
+            '这份补录<b>不写进去重索引</b>，因此不会让之后真正的运行把内容误标成往期。</div>')
+

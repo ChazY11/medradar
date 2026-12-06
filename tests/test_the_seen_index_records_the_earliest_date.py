@@ -104,3 +104,48 @@ def test_setdefault_is_not_used_for_the_index():
     body = source[source.index("def apply_seen"):]
     assert "seen.setdefault(" not in body
     assert "date < existing" in body
+
+
+def test_a_backfill_is_flagged_and_does_not_touch_the_index():
+    """The collector always reads the current feed, so a past --date labels the file without changing content.
+
+    Measured 2026-12-06: a backfilled 2026-12-05 shared 12 of 13 titles with 2026-12-06, and because it entered the
+    index the live page then reported 「12 条是往期已经报过的」 for a day where nothing was old.
+    """
+    with tempfile.TemporaryDirectory() as raw:
+        seen = _index(Path(raw))
+        collect.apply_seen([_item()], "2026-12-05", seen, run_date="2026-12-06")
+        assert not seen.exists() or json.loads(seen.read_text(encoding="utf-8")) == {}
+
+
+def test_a_backfill_does_not_mark_anything_as_a_repeat():
+    with tempfile.TemporaryDirectory() as raw:
+        seen = _index(Path(raw))
+        collect.apply_seen([_item("old")], "2026-12-05", seen, run_date="2026-12-05")
+        items, repeats = collect.apply_seen([_item("old")], "2026-12-06", seen, run_date="2026-12-06")
+        assert repeats == 1
+        backfilled, back_repeats = collect.apply_seen([_item("old")], "2026-12-04", seen, run_date="2026-12-06")
+        assert back_repeats == 0
+        assert "repeat_of" not in backfilled[0]
+
+
+def test_the_page_announces_a_backfill():
+    from medradar.radar import daily
+
+    payload = {"date": "2026-12-05", "generated_at": "x", "method": "m", "sources": [],
+               "backfilled": True, "run_date": "2026-12-06",
+               "counts": {"items": 0, "linked_to_register": 0, "with_archive_reading": 0, "repeats": 0},
+               "items": []}
+    page = daily.page("2026-12-05", payload, dates=["2026-12-05"])
+    assert "这是补录" in page
+    assert "2026-12-06" in page
+
+
+def test_a_real_day_carries_no_banner():
+    from medradar.radar import daily
+
+    payload = {"date": "2026-12-06", "generated_at": "x", "method": "m", "sources": [],
+               "backfilled": False, "run_date": "2026-12-06",
+               "counts": {"items": 0, "linked_to_register": 0, "with_archive_reading": 0, "repeats": 0},
+               "items": []}
+    assert "这是补录" not in daily.page("2026-12-06", payload, dates=["2026-12-06"])
