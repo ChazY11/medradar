@@ -174,7 +174,7 @@ def _coverage_block(days: int = 30, *, root: Path | None = None) -> str:
             f'<p class="daily-days">{"".join(cells)}</p></section>')
 
 
-def _item(item: Mapping[str, Any]) -> str:
+def _item(item: Mapping[str, Any], brief_date: str = "") -> str:
     kind = str(item.get("kind") or "other")
     tone = KIND_TONE.get(kind, "calm")
     sources = item.get("sources") or []
@@ -214,6 +214,15 @@ def _item(item: Mapping[str, Any]) -> str:
         also = (f'<p class="small muted">同一事件另由 '
                 f'{esc("、".join(str(x) for x in item["also_reported_by"]))} 报道。</p>')
     # A repeat is not news. It keeps its row so the reader can see we did not lose it, but says when it first ran.
+    # Round 382. Founder criterion: 「了解**昨天**发生了哪些重要变化」. Measured 2026-12-06: the brief titled
+    # 「每日情报 · 2026-12-06」 carried items published 2026-11-22, 2026-11-30, 2026-12-01 and 2026-12-04, and nothing
+    # on the page said so - a reader looking for yesterday read a fourteen-day-old notice as yesterday's. The age
+    # is printed beside the published time, because that is the sentence a reader checks it against.
+    age = _age_days(str(item.get("published_raw") or ""), brief_date) if brief_date else None
+    stale = ""
+    if age is not None and age >= _STALE_DAYS:
+        stale = (f'<p class="small"><b>这条不是 {esc(brief_date)} 的</b>——它发布于 {age} 天前，'
+                 '简报按它出现在源上的顺序收了进来。</p>')
     repeat = ""
     if item.get("repeat_of"):
         repeat = (f'<p class="small"><b>这不是今天的新事</b>——首次出现在 '
@@ -239,11 +248,52 @@ def _item(item: Mapping[str, Any]) -> str:
         + judgement
         + entity
         + repeat
+        + stale
         + f'<p class="small muted">{weight}披露时间 {esc(item.get("published_raw") or "来源未给")}'
           f' · 原文 {links}</p>'
         + also
         + '</li>'
     )
+
+
+#: How old a `published_raw` may be before the page says it is not this day's news.
+_STALE_DAYS = 2
+
+
+def _published_date(raw: str) -> str | None:
+    """The ISO date inside a feed's own timestamp, or None.
+
+    Two shapes arrive and both have to survive: openFDA gives `2026-12-04`, an RSS feed gives
+    `Wed, 02 Dec 2026 15:59:00 -0500`. Measured 2026-12-06: parsing only the first shape left eleven of fourteen rows
+    with no date at all, so the page could not tell a 14-day-old item from yesterday's.
+    """
+    value = (raw or "").strip()
+    if not value:
+        return None
+    head = value[:10]
+    try:
+        dt.date.fromisoformat(head)
+        return head
+    except ValueError:
+        pass
+    for shape in ("%a, %d %b %Y %H:%M:%S %z", "%a, %d %b %Y %H:%M:%S", "%d %b %Y %H:%M:%S %z",
+                  "%Y/%m/%d", "%d/%m/%Y"):
+        try:
+            return dt.datetime.strptime(value, shape).date().isoformat()
+        except ValueError:
+            continue
+    return None
+
+
+def _age_days(published_raw: str, brief_date: str) -> int | None:
+    """How many days before the brief an item was published. None when either date cannot be read."""
+    published = _published_date(published_raw)
+    if not published:
+        return None
+    try:
+        return (dt.date.fromisoformat(brief_date) - dt.date.fromisoformat(published)).days
+    except ValueError:
+        return None
 
 
 def _is_hollow(item: Mapping[str, Any]) -> bool:
@@ -326,7 +376,8 @@ def page(date: str, payload: Mapping[str, Any] | None, *, dates: Sequence[str] =
         # device company filed something material is kept, the four identical 「重大事项」 rows are not.
         shown = [item for item in items if not _is_hollow(item)]
         hollow = [item for item in items if _is_hollow(item)]
-        listing = '<ol class="daily-list">' + "".join(_item(i) for i in shown) + '</ol>'
+        listing = ('<ol class="daily-list">'
+                   + "".join(_item(i, date) for i in shown) + '</ol>')
         if hollow:
             names = "、".join(
                 str((item.get("entity_name") or item.get("title") or "")).split(" 提交")[0][:28]
