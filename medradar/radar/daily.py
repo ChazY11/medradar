@@ -228,6 +228,28 @@ def _item(item: Mapping[str, Any]) -> str:
     )
 
 
+def _is_hollow(item: Mapping[str, Any]) -> bool:
+    """An item the model itself said carries no content, and scored as noise.
+
+    Measured 2026-12-06: four of seventeen rows read 「X 提交 8-K（重大事项）」, and the model wrote exactly the same
+    thing about each - 「未披露 8-K 具体内容」 in `unknown`, importance 1 or 2. SEC's Atom feed carries the form type
+    and nothing else, so the row is true and empty at once.
+
+    **The test is the model's own words, not a heuristic about titles.** It must have said it does not know the
+    content, and it must have scored the item at 2 or below. A 8-K the model could interpret - 「或涉临床与融资」 -
+    is not hollow, because a reader can act on it.
+    """
+    if str(item.get("kind")) not in ("other", "filing"):
+        return False
+    gap = str(item.get("unknown") or "")
+    if "未披露" not in gap and "未说明" not in gap:
+        return False
+    try:
+        return int(item.get("importance") or 3) <= 2
+    except (TypeError, ValueError):
+        return False
+
+
 def _sources_block(payload: Mapping[str, Any]) -> str:
     rows = []
     for entry in payload.get("sources") or []:
@@ -281,7 +303,24 @@ def page(date: str, payload: Mapping[str, Any] | None, *, dates: Sequence[str] =
         nav.append(f'<a href="/daily/{esc(earlier[0])}">前一天 {esc(earlier[0])} →</a>')
 
     if items:
-        listing = '<ol class="daily-list">' + "".join(_item(i) for i in items) + '</ol>'
+        # Round 380. A row the model itself said carries no content is not a row a reader needs to scroll past,
+        # one at a time. They are collected into a single sentence that names them and says why - the fact that a
+        # device company filed something material is kept, the four identical 「重大事项」 rows are not.
+        shown = [item for item in items if not _is_hollow(item)]
+        hollow = [item for item in items if _is_hollow(item)]
+        listing = '<ol class="daily-list">' + "".join(_item(i) for i in shown) + '</ol>'
+        if hollow:
+            names = "、".join(
+                str((item.get("entity_name") or item.get("title") or "")).split(" 提交")[0][:28]
+                for item in hollow[:8])
+            more = f"等 {len(hollow)} 家" if len(hollow) > 8 else f"{len(hollow)} 家"
+            listing += (
+                f'<div class="gap"><b>另外 {more}器械公司提交了 8-K，但只公告了「重大事项」。</b>'
+                f'SEC 的提要里没有正文，所以这些条目<b>没有可判断的内容</b>——'
+                f'不是它们不重要，是我们现在还读不到它们说了什么。'
+                f'<br>{esc(names)}。'
+                f'<br>要跟进就点原文；它们没有排进上面的列表，因为一行「重大事项」占的位置，'
+                f'读者读不到任何东西。</div>')
     else:
         listing = ('<div class="gap"><b>这一天没有采到条目。</b>'
                    '四个源都试过了，结果是上面那张表——空的原因是表里写的那个，不是「行业没事发生」。</div>')
