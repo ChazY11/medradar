@@ -1,0 +1,196 @@
+#!/usr/bin/env python3
+"""数据源注册表：按指令 §6 的生命周期状态，用**实测**判定每个来源处在哪一步。
+
+    DISCOVERED → VERIFIED → IMPLEMENTED → CONNECTED → OPERATIONAL
+                                        ↘ DEGRADED / BLOCKED / RETIRED
+
+判定规则（写死在这里，避免"自我感觉良好"）：
+
+* **OPERATIONAL**：最近一次成功 + 观测数 > 0 + **本次运行有事件产出**；
+* **CONNECTED**：最近一次成功 + 观测数 > 0，但没有事件产出（采到了，还没抽出情报）；
+* **DEGRADED**：曾经成功过，但连续失败 ≥ 2，或最近成功已超过预期的两倍；
+* **BLOCKED**：注册了但从未成功过，且记录到失败原因；
+* **IMPLEMENTED**：代码在，但没有注册进台账、也没有观测（写完不等于采到）。
+
+用法（服务器上）：
+    python tools/ops/source_registry.py
+    python tools/ops/source_registry.py --json
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import sqlite3
+import sys
+from datetime import datetime, timezone
+from pathlib import Path
+
+RADAR_DB = "/srv/medradar/data/radar/radar.db"
+
+#: 六大情报网络（指令 §3）与它们已声明接入的来源。缺口就是这里空着的行。
+NETWORKS = {
+    "A 商业与战略": ["sec_edgar"],
+    "B 媒体与长尾": ["draeger_official", "philips_official"],
+    "C 监管": ["openfda_device", "openfda_recall", "openfda_pma", "openfda_maude"],
+    "D 科研与临床": ["crossref", "openalex", "europepmc", "pubmed", "nih_reporter", "preprints"],
+    "E 知识产权": [],          # patents 走 bulk_patent 表（历史回填），没有增量源
+    "F 产业活动": [],          # 完全空白
+}
+
+#: 事件扫描器实际覆盖的来源（round 111-112 建的）。它不在台账里，因为还写 JSONL 而不是 radar.db。
+EVENT_SOURCES = {
+    "sec_edgar": {
+        "adapter": "medradar/intelligence/events/edgar.py + tools/ops/scan_commercial_events.py",
+        "covers": "10 家美国上市械企的 8-K/10-Q/10-K/6-K/20-F",
+        "evidence": "round 112 实测：50 处命中 → 48 条事件（含 Scivita signed→completed 状态史）",
+    }
+}
+
+
+def _now() -> datetime:
+    return datetime.now(timezone.utc)
+
+
+def _age_hours(stamp: str | None) -> float | None:
+    if not stamp:
+        return None
+    try:
+        moment = datetime.fromisoformat(str(stamp).replace("Z", "+00:00"))
+    except ValueError:
+        return None
+    if moment.tzinfo is None:
+        moment = moment.replace(tzinfo=timezone.utc)
+    return (_now() - moment).total_seconds() / 3600.0
+
+
+def classify(row: dict, *, produced_events: bool) -> tuple[str, str]:
+    """(状态, 依据)。依据必须能被别人复核。"""
+    observations = int(row.get("observations_total") or 0)
+    failures = int(row.get("consecutive_failures") or 0)
+    last_success = row.get("last_success_check_at") or row.get("first_success_at")
+    cadence = float(row.get("cadence_hours") or 24)
+    age = _age_hours(last_success)
+
+    # 实测（round 113）：`source_state.observations_total` 全是 0，而 `observation` 表里有 25,974 条 openfda_maude。
+    # 那一列从来没被更新过——用它判断覆盖，会把"采过 2.6 万条"的源说成"没采到"。所以观测数一律现查 `observation`。
+    if not last_success:
+        if failures and observations == 0:
+            return "BLOCKED", f"从未成功，连续失败 {failures} 次：{(row.get('last_failure_message') or '')[:60]}"
+        if failures:
+            # 有历史数据但现在取不到：DEGRADED 比 BLOCKED 更准确——它曾经工作过，覆盖正在变旧。
+            return "DEGRADED", f"有 {observations:,} 条历史观测，但连续失败 {failures} 次，覆盖正在变旧"
+        return "IMPLEMENTED", "代码/注册在，但没有观测，也没有成功记录"
+    if failures >= 2:
+        return "DEGRADED", f"连续失败 {failures} 次（最近成功 {age:.1f} 小时前）"
+    if age is not None and age > cadence * 2 + 6:
+        return "DEGRADED", f"最近成功 {age:.1f} 小时前，超过预期周期 {cadence:.0f}h 的两倍"
+    if produced_events:
+        return "OPERATIONAL", f"观测 {observations:,} 条，且本次运行产出事件"
+    return "CONNECTED", f"观测 {observations:,} 条，但没有产出事件"
+
+
+def observation_counts(db: str) -> dict[str, int]:
+    """每个来源真实的观测条数（现查，不信 `source_state` 里那列）。"""
+    conn = sqlite3.connect(f"file:{db}?mode=ro", uri=True, timeout=120)
+    try:
+        return {str(row[0]): int(row[1]) for row in
+                conn.execute("SELECT source, COUNT(*) FROM observation GROUP BY 1")}
+    finally:
+        conn.close()
+
+
+def load_sources(db: str) -> list[dict]:
+    conn = sqlite3.connect(f"file:{db}?mode=ro", uri=True, timeout=60)
+    conn.row_factory = sqlite3.Row
+    try:
+        rows = [dict(r) for r in conn.execute(
+            "SELECT source_id, label, cadence_hours, access_state, access_reason, enabled, "
+            "observations_total, consecutive_failures, last_success_check_at, first_success_at, "
+            "last_failure_at, last_failure_message, last_observed_update_at, last_run_outcome "
+            "FROM source_state ORDER BY source_id")]
+    finally:
+        conn.close()
+    return rows
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(prog="source_registry", description=__doc__,
+                                     formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--db", default=RADAR_DB)
+    parser.add_argument("--json", action="store_true")
+    args = parser.parse_args(argv)
+
+    try:
+        rows = load_sources(args.db)
+    except sqlite3.Error as error:
+        print(f"  说不了：读不到台账（{type(error).__name__}: {error}）")
+        return 3
+
+    real_counts = observation_counts(args.db)
+    for row in rows:
+        row["observations_total"] = real_counts.get(str(row["source_id"]), 0)
+    by_id = {str(row["source_id"]): row for row in rows}
+    registry: list[dict] = []
+    for source_id, row in by_id.items():
+        produced = source_id in EVENT_SOURCES
+        state, why = classify(row, produced_events=produced)
+        registry.append({
+            "source_id": source_id,
+            "label": row.get("label") or "",
+            "cadence_hours": row.get("cadence_hours"),
+            "observations": int(row.get("observations_total") or 0),
+            "last_success": row.get("last_success_check_at") or row.get("first_success_at"),
+            "last_failure": row.get("last_failure_at"),
+            "failures": int(row.get("consecutive_failures") or 0),
+            "state": state,
+            "why": why,
+            "events": bool(produced),
+        })
+
+    # 事件扫描器覆盖、但不在台账里的来源（SEC），单独列出，避免"不在台账 = 不存在"
+    for source_id, info in EVENT_SOURCES.items():
+        if source_id in by_id:
+            continue
+        registry.append({
+            "source_id": source_id, "label": "SEC EDGAR 申报正文（事件扫描器）",
+            "cadence_hours": None, "observations": None, "last_success": None,
+            "last_failure": None, "failures": 0, "state": "CONNECTED",
+            "why": info["evidence"], "events": True, "adapter": info["adapter"], "covers": info["covers"],
+        })
+
+    counts: dict[str, int] = {}
+    for item in registry:
+        counts[item["state"]] = counts.get(item["state"], 0) + 1
+
+    if args.json:
+        print(json.dumps({"sources": registry, "counts": counts, "networks": NETWORKS},
+                        ensure_ascii=False, indent=2))
+        return 0
+
+    print(f"  数据源 {len(registry)} 个 · " + " · ".join(f"{k} {v}" for k, v in sorted(counts.items())))
+    print()
+    print(f"    {'来源':<22}{'状态':<13}{'观测':>9}  {'最近成功':<17}{'依据'}")
+    for item in sorted(registry, key=lambda r: (r["state"] != "OPERATIONAL", r["source_id"])):
+        obs = "—" if item["observations"] is None else f"{item['observations']:,}"
+        last = (item["last_success"] or "—")[:16]
+        print(f"    {item['source_id'][:21]:<22}{item['state']:<13}{obs:>9}  {last:<17}{item['why'][:52]}")
+
+    print()
+    print("  六大网络的覆盖（空 = 该网络今天没有可产出情报的来源）:")
+    present = {item["source_id"] for item in registry}
+    for network, sources in NETWORKS.items():
+        live = [s for s in sources if s in present]
+        states = {s: next(i["state"] for i in registry if i["source_id"] == s) for s in live}
+        operational = [s for s, state in states.items() if state == "OPERATIONAL"]
+        marker = "覆盖" if operational else ("有源但无事件" if live else "**空白**")
+        print(f"    {network:<14} {marker:<10} " + ("、".join(f"{s}({states[s]})" for s in live) if live else "—"))
+
+    gaps = [name for name, sources in NETWORKS.items()
+            if not any(next((i["state"] for i in registry if i["source_id"] == s), None) == "OPERATIONAL" for s in sources)]
+    print()
+    print(f"  今天能产出情报的网络 {len(NETWORKS) - len(gaps)}/{len(NETWORKS)}；缺口：" + ("、".join(gaps) if gaps else "无"))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

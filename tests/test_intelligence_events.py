@@ -151,3 +151,24 @@ def test_a_share_phrase_never_becomes_the_target_name():
     assert event.entities[1].name.startswith("Nihon Medi-Physics"), event.entities[1].name
 
     assert _extract("On March 31, 2025, we completed our acquisition of the stock.") == [], "只有短语时不得造事件"
+
+
+def test_a_cli_run_cannot_create_a_second_ledger_by_accident():
+    """Round 113: 一次真实事故。
+
+    在 release 目录里跑 `cli run --source openalex`（没有 `--data-dir`，SSH 里也没有 `MEDRADAR_RADAR_DIR`），
+    目录解析退回「源码树的 data/radar」，于是**静默新建了一个空台账** `release/data/radar/radar.db`（30 MB）。
+    命令打印「记了 200 条」，而真台账 `/srv/medradar/data/radar` 里一条都没有——两个情报库，一个真的一个假的。
+
+    能悄悄造出第二份情报库的命令比它坏掉更危险，所以现在：没有现成台账时必须显式 `--data-dir`。
+    """
+    from pathlib import Path as _P
+
+    root = _P(__file__).resolve().parents[1]
+    cli = (root / "medradar" / "radar" / "cli.py").read_text(encoding="utf-8")
+
+    assert "def _require_existing_ledger(args)" in cli
+    assert "拒绝执行" in cli, "必须硬失败并说清楚原因"
+    assert "refusal = _require_existing_ledger(args)" in cli
+    # 显式指定的目录仍允许（那是人的选择，不是默认值的副作用）
+    assert "if args.data_dir:" in cli

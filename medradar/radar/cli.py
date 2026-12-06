@@ -41,6 +41,11 @@ def _table(rows: list[list[str]], header: list[str]) -> str:
 
 def _open(args) -> tuple[Any, ObservationLedger, Any]:
     taxonomy = load_taxonomy()
+    # Round 113：`ensure()` 会**创建**目录与库。没有显式 --data-dir 时，这等于允许一条命令在任意工作目录里
+    # 悄悄造出第二个情报台账（实测发生过一次）。所以打开既有台账前先确认它存在。
+    refusal = _require_existing_ledger(args)
+    if refusal is not None:
+        raise SystemExit(refusal)
     paths = radar_paths(args.data_dir).ensure()
     ledger = ObservationLedger(paths.ledger)
     graph = open_graph(paths.graph, taxonomy)
@@ -76,6 +81,25 @@ def cmd_init(args) -> int:
     graph.store.close()
     ledger.close()
     return 0
+
+
+def _require_existing_ledger(args) -> int | None:
+    """没有现成台账时，必须显式给 --data-dir，否则拒绝执行。
+
+    Round 113 实测：从 release 目录跑 `cli run --source openalex`，没带 --data-dir、SSH 里也没有 MEDRADAR_RADAR_DIR，
+    目录解析退回"源码树的 data/radar"，于是**静默新建了一个空库**（release/data/radar/radar.db，30 MB），
+    而真台账在 /srv/medradar/data/radar。结果是：命令打印"记了 200 条"，真库里一条没有。
+    一个能悄悄造出第二份情报库的命令，比它坏掉更危险——所以这里改成硬失败。
+    """
+    paths = radar_paths(args.data_dir)
+    if paths.ledger.is_file():
+        return None
+    if args.data_dir:
+        return None  # 明确指定的新目录：允许 init 建库
+    print(f"  拒绝执行：{paths.ledger} 不存在。")
+    print("  没有显式 --data-dir，也没有 MEDRADAR_RADAR_DIR，目录解析会退回当前检出里的 data/radar——那会造出第二个台账。")
+    print("  要跑生产台账：加 --data-dir /srv/medradar/data/radar（或先 export MEDRADAR_RADAR_DIR）。")
+    return 2
 
 
 def cmd_run(args) -> int:

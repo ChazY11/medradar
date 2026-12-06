@@ -1,5 +1,25 @@
 # KNOWN_ISSUES.md — broken, missing or unproven today
 
+## K-27 · 三个来源长期失败，却一直被当作"已覆盖"（2026-12-06，round 113）
+
+新建 `tools/ops/source_registry.py` 后第一次跑就露出来：`radar.db.source_state` 里三个源处于连续失败状态，而站点与文档都没有人说过。
+
+| 来源 | 连续失败 | 最近成功 | 真实原因 |
+| --- | --- | --- | --- |
+| openalex | **2,312** | 从未记录 | 按 scope 报 `CREDENTIAL_REQUIRED: 401`；但 `cursor=*` 的全新请求实测 **200**，台账里的 checkpoint 来自 2026-11-24 |
+| openfda_maude | **685** | 从未记录 | `window: FetchError: 400 Bad Request` |
+| draeger_official | **562** | 2026-11-19 | `403 Forbidden`——站点拒绝自动访问，按指令记录拒绝、不绕过 |
+
+同一次运行还发现两件更基础的事：
+
+1. `source_state.observations_total` **全是 0**，而 `observation` 表里有 25,974 条 `openfda_maude`。用这一列判断覆盖，会把"采过 2.6 万条"的源说成"没采到"——注册表现在改成现查 `observation`。
+2. `cli run` 在**没有 `--data-dir` 也没有 `MEDRADAR_RADAR_DIR`** 时，目录解析退回"源码树的 data/radar"，于是从 release 目录执行一次命令就**静默新建了第二个台账**（`release/data/radar/radar.db`，30 MB），而真台账在 `/srv/medradar/data/radar`。命令打印"记了 200 条"，真库里一条没有。已加硬防护：没有现成台账时必须显式 `--data-dir`；误建的库已移到 `/tmp/stray-ledger-20261206/` 留证。
+
+**状态**：注册表与防护已修；三个源的失败原因未修（openalex 需逐 scope 核对查询构造，maude 需核对 window 查询串，draeger 已定性为 BLOCKED 并需找合法替代源）。
+
+**恢复判据**：注册表里该源从 `DEGRADED/BLOCKED` 变为 `OPERATIONAL`，且最后一列"事件"为真。
+
+
 Ordered by what hurts a reader most. Nothing here is "fine because it is documented"; it is here so it is not mistaken for working.
 
 ## P0
