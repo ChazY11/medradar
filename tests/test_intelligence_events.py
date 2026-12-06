@@ -233,3 +233,40 @@ def test_backfill_is_not_counted_as_realtime_latency(tmp_path):
         assert store.counts_by_source() == {"sec_edgar": 2}
     finally:
         store.close()
+
+
+def test_a_news_headline_is_a_lead_and_a_stale_one_is_backfill():
+    """Round 116: 行业媒体 RSS 是**线索层**，不是事实层。
+
+    两件事必须同时成立，否则这类来源会污染情报：
+    * 媒体标题的置信度上限 0.5（低于申报正文的 0.8–0.9），因为它是二手转述；
+    * 两个月前发布的报道今天才读到，是 **backfill**，不是 live——实测第一次写库时一律标 live，
+      于是「live 延迟中位 2,062 小时」被当成雷达慢，其实是在读旧闻。
+    """
+    from medradar.intelligence.events import news_rss
+
+    fresh = news_rss.lead_events([{
+        "source_id": "news_test", "title": "Acme Devices acquires Northwind Instruments",
+        "link": "https://example.invalid/a", "published": "2030-01-01T00:00:00+00:00", "summary": "",
+    }])
+    assert len(fresh) == 1
+    event = fresh[0]
+    assert event.event_type == "acquisition"
+    assert event.status == "completed", "acquires 是已完成，不是 announced"
+    assert event.confidence <= 0.5, "媒体标题不得被当成高置信事实"
+    assert event.entities[0].name == "Acme Devices"
+    assert event.entities[1].name == "Northwind Instruments"
+    assert event.extra["event_date_basis"].startswith("报道日期")
+
+    old = news_rss.lead_events([{
+        "source_id": "news_test", "title": "Acme Devices acquires Halcyon Robotics",
+        "link": "https://example.invalid/b", "published": "2020-03-04T00:00:00+00:00", "summary": "",
+    }])[0]
+    assert old.discovery_phase == "backfill", "旧报道不是实时发现"
+
+    zh = news_rss.lead_events([{
+        "source_id": "news_test", "title": "迈瑞医疗完成收购深圳某影像公司",
+        "link": "https://example.invalid/c", "published": "2030-01-02T00:00:00+00:00", "summary": "",
+    }])
+    assert zh and zh[0].event_type == "acquisition", "中文标题也要能抽"
+    assert zh[0].status == "completed"
