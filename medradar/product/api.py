@@ -1562,11 +1562,18 @@ def create_app(
 
     # ---------------------------------------------------------------- static UI
     @app.get("/healthz")
-    def healthz() -> Any:
+    async def healthz() -> Any:
         """Liveness only: no data, no database access, no filesystem path.
 
         The public alpha gate leaves this path unauthenticated on purpose, so a proxy or a
         systemd check can ask "is the process serving?" without being able to read anything.
+
+        Round 129 (hardening 1/30): **async, deliberately.** As a plain `def` this ran on anyio's worker
+        threadpool, the same pool the heavy page handlers occupy. Measured on the box: 20 sequential
+        /healthz calls had a worst case of **10.0 s**, because every worker token was held by a page
+        query, and the watchdog counted three of those as a dead service - 22 restarts in three hours.
+        A liveness probe must answer even when every worker is busy, so it stays on the event loop and
+        touches nothing that can block.
         """
         return {"status": "ok", "service": "medradar-radar-alpha"}
 
