@@ -45,6 +45,39 @@ WATCHLIST = {
     "Abbott": 1800,                     # ABBOTT LABORATORIES
     "Zimmer Biomet": 1136869,           # ZIMMER BIOMET HOLDINGS, INC.
     "Edwards Lifesciences": 1099800,    # Edwards Lifesciences Corp
+    # ---- round 122 扩容：+30 家，全部从 company_tickers.json 解析并核对 ----
+    # 扩容规则**与基准库无关**：名单来自"已知器械企业名"逐个解析，不用基准事件反推要盯谁（否则发现率是自己造的）。
+    # 基准库里那 28 家继续留在基准侧，不进监测名单。
+    "AxoGen": 805928,                   # Axogen, Inc.
+    "Inogen": 1294133,                  # Inogen Inc
+    "iRadimed": 1325618,                # IRADIMED CORP
+    "Lantheus": 1521036,                # Lantheus Holdings, Inc.
+    "LeMaitre Vascular": 1158895,       # LEMAITRE VASCULAR INC
+    "Mesa Laboratories": 724004,        # MESA LABORATORIES INC /CO/
+    "Orthofix Medical": 884624,         # Orthofix Medical Inc.
+    "OrthoPediatrics": 1425450,         # ORTHOPEDIATRICS CORP
+    "QuidelOrtho": 1906324,             # QuidelOrtho Corp
+    "Retractable Technologies": 946563, # RETRACTABLE TECHNOLOGIES INC
+    "Rockwell Medical": 1041024,        # ROCKWELL MEDICAL, INC.
+    "Sight Sciences": 1531177,          # Sight Sciences, Inc.
+    "STAAR Surgical": 718937,           # STAAR SURGICAL CO
+    "Tactile Systems": 1027838,         # TACTILE SYSTEMS TECHNOLOGY INC
+    "TransMedics": 1756262,             # TransMedics Group, Inc.
+    "Treace Medical": 1630627,          # TREACE MEDICAL CONCEPTS, INC.
+    "Utah Medical Products": 706698,    # UTAH MEDICAL PRODUCTS INC
+    "Varex Imaging": 1681622,           # Varex Imaging Corp
+    "Zomedica": 1684144,                # Zomedica Corp.
+    "Apyx Medical": 719135,             # Apyx Medical Corp
+    "Cerus": 1020214,                   # CERUS CORP
+    "Cytosorbents": 1175151,            # Cytosorbents Corp
+    "Establishment Labs": 1688757,      # ESTABLISHMENT LABS HOLDINGS INC.
+    "Koru Medical Systems": 704440,     # KORU Medical Systems, Inc.
+    "Neogen": 711377,                   # NEOGEN CORP
+    "Butterfly Network": 1804176,       # Butterfly Network, Inc.
+    "DarioHealth": 1533998,             # DarioHealth Corp.
+    "ClearPoint Neuro": 1285550,        # ClearPoint Neuro, Inc.
+    "Sensus Healthcare": 1494891,       # Sensus Healthcare, Inc.
+    "Profound Medical": 1628808,        # Profound Medical Corp.
 }
 
 
