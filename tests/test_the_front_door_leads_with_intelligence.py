@@ -213,3 +213,52 @@ def test_importance_breaks_ties_within_a_kind():
     finally:
         daily.available_dates, daily.load = od, ol
     assert html.index("HIGH") < html.index("LOW")
+
+
+def test_the_front_page_carries_the_judgement_with_the_headline():
+    """Round 378. The front page had the title, the summary and the score, and not the analysis.
+
+    The founder's reader is the one who opens / with ten minutes - the judgement is the part that makes a list
+    readable in that time, so it has to travel with the headline rather than live one click away.
+    """
+    from medradar.radar import daily, pages
+
+    payload = {
+        "date": "2026-12-06", "generated_at": "x", "method": "m", "sources": [],
+        "backfilled": False, "run_date": "2026-12-06",
+        "counts": {"items": 1, "linked_to_register": 0, "with_archive_reading": 0, "repeats": 0},
+        "items": [{"kind": "merger", "importance": 4, "title": "T", "summary": "S",
+                    "analysis": "A-REASON", "unknown": "U-GAP",
+                    "sources": [{"name": "S", "url": "https://x"}],
+                    "published_raw": "d", "also_reported_by": []}],
+    }
+    od, ol = daily.available_dates, daily.load
+    daily.available_dates = lambda root=None: ["2026-12-06"]
+    daily.load = lambda date, root=None: payload
+    try:
+        html = pages._landing_daily()
+    finally:
+        daily.available_dates, daily.load = od, ol
+
+    assert "分析判断" in html and "A-REASON" in html
+    assert "还不知道的" in html and "U-GAP" in html
+
+
+def test_the_front_page_omits_a_judgement_it_does_not_have():
+    from medradar.radar import daily, pages
+
+    payload = {"date": "2026-12-06", "generated_at": "x", "method": "m", "sources": [],
+               "backfilled": False, "run_date": "2026-12-06",
+               "counts": {"items": 1, "linked_to_register": 0, "with_archive_reading": 0, "repeats": 0},
+               "items": [{"kind": "merger", "importance": 4, "title": "T", "summary": "S",
+                           "sources": [{"name": "S", "url": "https://x"}],
+                           "published_raw": "d", "also_reported_by": []}]}
+    od, ol = daily.available_dates, daily.load
+    daily.available_dates = lambda root=None: ["2026-12-06"]
+    daily.load = lambda date, root=None: payload
+    try:
+        html = pages._landing_daily()
+    finally:
+        daily.available_dates, daily.load = od, ol
+    assert "分析判断" not in html
+    assert "还不知道的" not in html
