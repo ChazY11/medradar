@@ -32,7 +32,8 @@ NETWORKS = {
     "A 商业与战略": ["sec_edgar"],
     "B 媒体与长尾": ["draeger_official", "philips_official",
                      "news_medtechdive", "news_mdo", "news_prnews_health"],
-    "C 监管": ["openfda_device", "openfda_recall", "openfda_pma", "openfda_maude"],
+    "C 监管": ["openfda_device", "openfda_recall", "openfda_pma", "openfda_maude",
+                "openfda_510k"],
     "D 科研与临床": ["crossref", "openalex", "europepmc", "pubmed", "nih_reporter", "preprints"],
     "E 知识产权": [],          # patents 走 bulk_patent 表（历史回填），没有增量源
     "F 产业活动": [],          # 完全空白
@@ -40,6 +41,21 @@ NETWORKS = {
 
 #: 事件扫描器实际覆盖的来源（round 111-112 建的）。它不在台账里，因为还写 JSONL 而不是 radar.db。
 EVENT_SOURCES = {
+    "openfda_510k": {
+        "adapter": "medradar/intelligence/events/regulatory.py + tools/ops/scan_regulatory.py",
+        "covers": "FDA 510(k) 清关增量（含中国厂商进入美国市场）",
+        "evidence": "round 117 实测：Masimo / K2M / 青岛未来医疗 / 深圳益彩 / 深圳健超 的 510(k) 清关",
+    },
+    "openfda_recall": {
+        "adapter": "medradar/intelligence/events/regulatory.py + tools/ops/scan_regulatory.py",
+        "covers": "FDA 召回增量",
+        "evidence": "round 117 实测：Merit Medical 召回（2026-11-30，前沿 2026-12-02）",
+    },
+    "openfda_maude": {
+        "adapter": "medradar/intelligence/events/regulatory.py + tools/ops/scan_regulatory.py",
+        "covers": "FDA MAUDE 不良事件增量",
+        "evidence": "round 117 实测：90 天窗口有数据，前沿 2026-10-06",
+    },
     "news_medtechdive": {
         "adapter": "medradar/intelligence/events/news_rss.py + tools/ops/scan_news_leads.py",
         "covers": "MedTech Dive 行业新闻 RSS（线索层，置信度 ≤0.5）",

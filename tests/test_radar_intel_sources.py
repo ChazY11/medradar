@@ -19342,3 +19342,39 @@ def test_an_expired_cursor_is_restarted_not_reported_as_a_credential_problem():
     assert len(calls) == 2, "应当重开一次"
     assert calls[0]["cursor"] == "STALE-CURSOR-FROM-LAST-WEEK"
     assert calls[1]["cursor"] == "*", "重试必须用全新游标"
+
+
+def test_a_stale_skip_is_restarted_not_reported_as_a_broken_source():
+    """Round 117. 真实事故：openfda_maude 连续失败 **694 次**，错误 `400 Bad Request`。
+
+    根因不是网络也不是凭据：checkpoint 里存着 `skip=25974`，而窗口收窄后只有 173 条记录——**skip 超出结果集**，
+    openFDA 直接答 400（实测 skip=25000 → 200，skip=30000 → 400）。同一个形状的坑本月第二次出现：
+    round 114 是 openalex 的过期游标，这次是超界的 skip。**恢复态失效不等于来源坏了。**
+
+    这里锁住行为：非 0 的 skip 被拒时，从 0 重开这一片，只重试一次；skip=0 被拒时不重试（那是真的拒绝）。
+    """
+    from medradar.radar.adapters import maude as md
+    from medradar.radar.adapter import CollectContext
+    from medradar.radar.http import FetchError
+
+    calls: list[int] = []
+
+    class FakeFetcher:
+        def get_json(self, url, *, params=None, allow_not_found=False):
+            skip = int((params or {}).get("skip") or 0)
+            calls.append(skip)
+            if skip > 0:
+                raise FetchError("400 Bad Request")
+            return {"results": [], "meta": {"results": {"total": 0}}}
+
+    class FakeTaxonomy(dict):
+        topics: list = []
+
+    adapter = md.MaudeAdapter(FakeTaxonomy())
+    ctx = CollectContext(fetcher=FakeFetcher(), ledger=None, watermark="2026-11-24T11:25:32+00:00")
+    scope = adapter.plan(ctx)[0]
+
+    page = adapter.fetch_page(ctx, scope, "25974")
+    assert page is not None
+    assert calls[0] == 25974, "先按 checkpoint 恢复"
+    assert calls[1] == 0, "被拒后从 0 重开"
