@@ -60,14 +60,18 @@ TIMEOUT = 30
 #: Event kinds, in the order the page treats them. Merger and approval outrank a routine registration because the
 #: founder's ranking rule puts 「大型并购、关键技术授权、新型医疗器械审批、重大临床结果和重要监管变化」 above
 #: 「大量重复、低价值的注册数据」.
+#: Founder ranking rule, in order: 并购 > 关键技术授权 > 新型医疗器械审批 > 重大临床结果 > 重要监管变化.
+#: Round 374: an FDA 510(k) clearance **is** a 新型医疗器械审批, so it shares the approval tier. It used to sit at
+#: 4, below regulatory at 3, which inverted the list - a new device reaching the US market ranked under a coverage
+#: policy change. Ties inside a tier are broken by the model importance.
 KIND_ORDER = {
     "merger": 0,
     "approval": 1,
+    "clearance": 1,
     "clinical": 2,
     "regulatory": 3,
-    "clearance": 4,
-    "trial": 5,
-    "other": 6,
+    "trial": 4,
+    "other": 5,
 }
 KIND_LABEL = {
     "merger": "并购与交易",
