@@ -34,6 +34,8 @@ import time
 from collections import defaultdict, deque
 from typing import Any, Callable
 
+from .export_budget import ExportBudget
+
 LOGGER = logging.getLogger("medradar.radar.alpha")
 
 REALM = "MedRadar Radar Alpha"
@@ -642,6 +644,17 @@ def install_alpha_gate(app: Callable) -> Callable:
                      trust_proxy=trust_proxy, session_secret=secret,
                      trust_loopback=trust_loopback, public_entry=public_entry,
                      auth_required=not auth_off, public_per_minute=per_minute)
+
+
+def install_export_budget(app: Callable) -> Callable:
+    """把导出接口串行化。**在最外层包**，所以连鉴权与限流之前就生效。
+
+    硬化工期第 3 轮（H-12）实测：一个 device 导出自带 6.9–9.7 秒，单独跑时 `/healthz` 仍 0.03 秒——导出本身没堵事件循环；
+    把站点拖垮的是**堆积**（爬虫同时拉十几条，排在后面的变成 35 秒、90 秒，直到连接被砍、读者看到 502）。
+    一次只放一个导出，其余立刻 429 + Retry-After：这是诚实，不是限速噱头。页面、`/healthz`、API 完全不经过它。
+    """
+    return ExportBudget(app)
+
 
 
 def main(argv: list[str] | None = None) -> int:
