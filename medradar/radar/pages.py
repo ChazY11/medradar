@@ -9287,6 +9287,20 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
                 _timeline_cache.popitem(last=False)
         return value
 
+    # Round 108: `_count_units_block` is the single most expensive item in a `/ops` render - measured 2.22 s of a 3.05 s data phase, because it
+    # counts 5.26M device rows and the distinct keys behind them. Those counts cannot change without the reference database changing, so they are
+    # cached under the same fingerprint as everything else here: data changes → fingerprint changes → recompute.
+    _units_cache: dict[str, Any] = {"fingerprint": None, "value": ""}
+
+    def count_units_cached(store: Any) -> str:
+        fingerprint = _reference_fingerprint()
+        if fingerprint and _units_cache.get("fingerprint") == fingerprint:
+            return str(_units_cache.get("value") or "")
+        value = _count_units_block(store)
+        if fingerprint:
+            _units_cache.update({"fingerprint": fingerprint, "value": value})
+        return value
+
     def recent_publications_cached(store: Any) -> dict[str, Any]:
         fingerprint = _reference_fingerprint()
         fresh = (fingerprint and _recent_cache.get("fingerprint") == fingerprint
@@ -9644,7 +9658,7 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
                     data = build_coverage(store, corpus_dir=service.paths.corpus, service=service)
                     # Round 198: measured while the store is open, in the route - `ops_page` is a pure function of its data.
                     try:
-                        count_units = _count_units_block(store)
+                        count_units = count_units_cached(store)
                     except Exception as error:  # noqa: BLE001 - the page renders without it
                         quiet.note("render@ops_units", error)
                         count_units = ""
