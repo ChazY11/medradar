@@ -32,8 +32,14 @@ def _newest_audit() -> Path:
     the claim about today, and that is what this check exists to verify. Measured after pointing it at AUDIT_35: 7 numbers, 0 mismatches.
     """
     directory = ROOT / "docs" / "radar"
-    files = sorted(directory.glob("AUDIT_*.md"),
-                   key=lambda path: int(path.stem.split("_")[1]) if path.stem.split("_")[1].isdigit() else 0)
+    # Round 111: 这个检查核对的是**十轮自审**里那些可以重算的数（受让人、降级论文、夜间请求数）。新增了一份
+    # `AUDIT_SIGNAL_111.md` —— 情报方向的审计，不含这些数；它的 stem 不是纯数字，于是被当成"最新审计"，这里就报了
+    # 「报告里找不到这个数」。选择器必须只认纯数字的十轮自审：`AUDIT_90.md` 这种。
+    files = sorted(
+        (path for path in directory.glob("AUDIT_*.md")
+         if path.stem.split("_")[1].isdigit()),
+        key=lambda path: int(path.stem.split("_")[1]),
+    )
     return files[-1] if files else directory / "AUDIT_31.md"
 
 
