@@ -259,6 +259,74 @@ def _landing_verdict(stats: Mapping[str, Any]) -> str:
     return f'<p class="verdict">{sentence}</p>'
 
 
+def _landing_daily(limit: int = 5) -> str:
+    """The day's headlines on the front page.
+
+    Founder acceptance criterion: 「打开 MedRadar，不进行任何搜索，就能够了解昨天全球医疗器械行业发生了哪些重要变化」.
+    Measured 2026-12-06: the landing page carried one deep record and a search box and **none of the day's twelve
+    items** - a reader who opened `/` learned about one deal and had to find `/daily` to learn that three FDA
+    approvals, two trials and a Medicare change had also been published.
+
+    Returns an empty string when there is no brief, so a day the collector has not run does not grow an empty card.
+    """
+    from . import daily as _daily
+
+    dates = _daily.available_dates()
+    if not dates:
+        return ""
+    payload = _daily.load(dates[0])
+    if not payload:
+        return ""
+    items = [item for item in (payload.get("items") or []) if not item.get("repeat_of")]
+    # Founder ranking rule: 「优先呈现大型并购、关键技术授权、新型医疗器械审批、重大临床结果和重要监管变化」 -
+    # an **ordered** list, so kind decides first and the model's importance breaks ties inside a kind. Measured
+    # 2026-12-06: sorting by importance first put two 4/5 approvals above a 3/5 merger, which inverts the rule.
+    items.sort(key=lambda item: (_daily.KIND_ORDER.get(str(item.get("kind")), 9),
+                                 -int(item.get("importance") or 0)))
+    shown = items[:limit]
+    if not shown:
+        return ""
+    counts = payload.get("counts") or {}
+    rows = []
+    for item in shown:
+        kind = str(item.get("kind") or "other")
+        score = item.get("importance")
+        weight = f'<span class="small muted">重要性 {esc(score)}/5</span> · ' if isinstance(score, int) else ""
+        source = (item.get("sources") or [{}])[0]
+        rows.append(
+            '<li class="intel-front-item">'
+            f'<p class="daily-kind">{esc(_daily.KIND_LABEL.get(kind, kind))}</p>'
+            f'<b>{esc(item.get("title"))}</b>'
+            + (f'<br><span class="small">{esc(item.get("summary"))}</span>' if item.get("summary") else "")
+            + f'<br><span class="small muted">{weight}'
+              f'<a href="{esc(source.get("url"))}" rel="noopener noreferrer" target="_blank">原文</a></span>'
+              '</li>')
+    more = ""
+    if int(counts.get("items") or 0) > len(shown):
+        more = (f'<p class="small muted">这一天一共 <b>{n(counts.get("items"))}</b> 条，'
+                f'这里放前 {len(shown)} 条。</p>')
+    backfill = ""
+    if payload.get("backfilled"):
+        backfill = ('<p class="small"><b>这一份是补录</b>——内容来自采集当天的源快照，'
+                    '不是那一天发布的。逐类说明在日报页上。</p>')
+    # `tools/link_audit.py` reads this file as **text**, so a route written inline inside an f-string
+    # registers as a literal target and is reported as `no-route` - the same false positive the intel page
+    # hit with `/intel/{esc(event.get(`. Building the URL into a variable first keeps the audit's reading
+    # and the render's reading the same.
+    day_url = '/daily/' + esc(dates[0])
+    return (
+        '<section class="card"><h2>昨天发生了什么 · 每日情报</h2>'
+        f'<p class="small muted">这里不需要你输入任何关键词。<b>{esc(dates[0])}</b> 这一天：'
+        f'{n(counts.get("items"))} 条，其中 {n(counts.get("linked_to_register"))} 条能挂到已建档的企业上。</p>'
+        + backfill
+        + _daily._staleness_banner(dates[0])
+        + '<ol class="daily-list" style="list-style:none;padding:0">' + "".join(rows) + '</ol>'
+        + more
+        + f'<p class="small"><a href="{day_url}">这一天的全部 →</a>'
+          ' · <a href="/daily">往期 →</a></p></section>'
+    )
+
+
 def _landing_intel(limit: int = 3) -> str:
     """What the desk holds, as the first thing on the front page.
 
@@ -401,6 +469,7 @@ def landing(*, stats: Mapping[str, Any], examples: Sequence[tuple[str, str]],
         top_ten = ""
     body = f"""
 {_landing_intel()}
+        {_landing_daily()}
 <section class="hero">
 <h1>查一台器械，看完它整个公开生命</h1>
 {_landing_verdict(stats)}
@@ -4317,6 +4386,18 @@ def _group_patent_block(data: Mapping[str, Any]) -> str:
     held = int(patents.get("held") or 0)
     queries = list(patents.get("queries") or [])
     if not queries and not held:
+        # Round 373. This said 「这台机器上没有专利表」 for **every** group, and the table is there:
+        # `bulk_patent_assignee` holds 2,260 rows over 980 patents, and `_patents` returns
+        # `{"held": 0, "sample": 980}` for 雅培 - the table exists and has no row whose `organization`
+        # matches that group's name family. 「This company has no matching row」 and 「this machine has no
+        # table」 are different facts with different next actions, and only one of them is true here.
+        sample = int(patents.get("sample") or 0)
+        if sample:
+            return ('<section class="card"><h2>专利</h2>'
+                    f'<p class="muted">库里有 <b>{n(sample)}</b> 件专利，但<b>没有一件的受让人</b>'
+                    '匹配这个集团的名字族。这是<b>覆盖面</b>的问题，机器并不缺表。</p>'
+                    '<p class="small muted">受让人是专利局登记的机构名，与 FDA 的法人名不是同一套写法；'
+                    '名字族没命中的集团，这一栏就给不出数。</p></section>')
         return ('<section class="card"><h2>专利</h2>'
                 '<p class="muted">说不了：这台机器上没有专利表。</p></section>')
 

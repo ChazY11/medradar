@@ -76,7 +76,7 @@ unique match in the wrong function passes a uniqueness check. Exit `0` unique, `
 
 ## Measuring
 
-Three instruments in this repository lie quietly, all measured the hard way in one session. Each one produced a number
+Six instruments in this repository lie quietly, all measured the hard way in one session. Each one produced a number
 that looked wrong about the code and was wrong about the measurement.
 
 **1. PowerShell `>` does not pass bytes through.** `python tool.py --stdout > out.txt` writes UTF-16, so a 14,156-byte
@@ -110,7 +110,41 @@ front-door test. Describe the literal instead of quoting it (write 「三引号�
 four quotes, and if a syntax error names a Chinese character that looks perfectly fine, suspect the docstring
 closed above it.
 
-**The common shape**: all four are a number about the wrong subject. Before quoting a measurement, ask what the
+**5. `Set-Content -Encoding UTF8` writes a BOM, and a BOM kills a shell script.** Windows PowerShell's `UTF8` is
+UTF-8 **with** a byte-order mark (`EF BB BF`), not without. A file whose first bytes are `EF BB BF` followed by
+`#!/bin/sh` has no shebang on line one, so the kernel cannot find an interpreter and systemd reports the least
+informative status in its vocabulary:
+
+```
+/srv/medradar/intel/daily_brief.sh: line 1: ﻿#!/bin/sh: No such file or directory
+systemctl show medradar-daily.service -p Result -p ExecMainStatus --value
+  exit-code
+  203                      # SD_EXIT_EXEC - the binary could not be executed
+```
+
+Measured 2026-12-06: three files written the same way carried the BOM - `deploy/intel/daily_brief.sh`,
+`deploy/systemd/medradar-daily.service`, `deploy/systemd/medradar-daily.timer`. The timer was enabled, appeared in
+`systemctl list-timers` with a next run, and **would have failed at 07:00 every morning** with one journal line and
+no brief. It was live in production for four hours before a manual `systemctl start` surfaced it.
+
+The deploy copies `deploy/intel/*.sh` verbatim over the installed copy, so a clean hand-installed file is luck, not
+a guarantee. Use `-Encoding utf8NoBOM` (PowerShell 7) or write the bytes from Python, and
+`tests/test_no_shell_script_starts_with_a_bom.py` now fails if any `.sh`, `.service`, `.timer` or `.rules` under
+`deploy/` or `tools/` starts with a BOM or carries CRLF.
+
+**6. A unit that is installed, enabled and scheduled may still be unable to start.** `systemctl is-enabled` says
+`enabled`, `is-active` says `active`, `list-timers` shows a next run - and `ExecStart` fails every time. Nothing
+short of running it once proves otherwise:
+
+```
+systemctl start medradar-daily.service
+systemctl show medradar-daily.service -p Result -p ExecMainStatus --value
+```
+
+The founder's question — 「修了之后必须问：谁跑它、从哪儿跑」 — is answered by that pair of commands, not by the
+existence of the unit file.
+
+**The common shape**: all six are a number about the wrong subject. Before quoting a measurement, ask what the
 instrument produced rather than what the code produced - the answer is in `LEARNINGS.md`'s 「一个数在对错的题目上」,
 which lists eleven more.
 

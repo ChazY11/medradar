@@ -44,6 +44,7 @@ import gzip
 import hashlib
 import html
 import json
+import os
 import re
 import sys
 import urllib.error
@@ -59,14 +60,18 @@ TIMEOUT = 30
 #: Event kinds, in the order the page treats them. Merger and approval outrank a routine registration because the
 #: founder's ranking rule puts 「大型并购、关键技术授权、新型医疗器械审批、重大临床结果和重要监管变化」 above
 #: 「大量重复、低价值的注册数据」.
+#: Founder ranking rule, in order: 并购 > 关键技术授权 > 新型医疗器械审批 > 重大临床结果 > 重要监管变化.
+#: Round 374: an FDA 510(k) clearance **is** a 新型医疗器械审批, so it shares the approval tier. It used to sit at
+#: 4, below regulatory at 3, which inverted the list - a new device reaching the US market ranked under a coverage
+#: policy change. Ties inside a tier are broken by the model importance.
 KIND_ORDER = {
     "merger": 0,
     "approval": 1,
+    "clearance": 1,
     "clinical": 2,
     "regulatory": 3,
-    "clearance": 4,
-    "trial": 5,
-    "other": 6,
+    "trial": 4,
+    "other": 5,
 }
 KIND_LABEL = {
     "merger": "并购与交易",
@@ -284,6 +289,16 @@ def source_clinicaltrials(since: str) -> list[dict[str, Any]]:
         })
     return out
 
+
+#: Which sources can answer a question about a past date. `True` means the request itself is date-scoped, so a
+#: backfilled day returns what really happened then; `False` means the source only publishes a current window, so
+#: a backfilled day carries the snapshot taken on the run date. Measured 2026-12-06, one request each.
+DATE_AWARE = {
+    "trial": True,       # filter.advanced=AREA[StudyFirstPostDate]RANGE[<date>,MAX]
+    "clearance": True,   # decision_date sorted desc, narrowed by a cutoff in this file
+    "filing": False,     # EDGAR "current" listing, no date parameter
+    "news": False,       # the outlet publishes one current feed
+}
 
 SOURCES = {
     "news": source_medtech_dive,
@@ -574,7 +589,8 @@ def enrich_with_llm(items: list[dict[str, Any]], *, key: str, model: str,
     return items, totals
 
 
-def apply_seen(items: list[dict[str, Any]], date: str, seen_path: Path) -> tuple[list[dict[str, Any]], int]:
+def apply_seen(items: list[dict[str, Any]], date: str, seen_path: Path,
+               run_date: str = "") -> tuple[list[dict[str, Any]], int]:
     """Cross-date deduplication: an event already reported on an earlier day is marked, not re-published as news.
 
     The reference site this round was asked to study (daily-hot-tracker) keeps a seen-index for exactly this. Without
@@ -586,14 +602,28 @@ def apply_seen(items: list[dict[str, Any]], date: str, seen_path: Path) -> tuple
     except Exception:  # noqa: BLE001 - no index yet
         seen = {}
     repeats = 0
-    for item in items:
-        key = str(item.get("event_id") or "")
-        first = seen.get(key)
-        if first and first < date:
-            item["repeat_of"] = first
-            repeats += 1
-    for item in items:
-        seen.setdefault(str(item.get("event_id") or ""), date)
+    # **A backfill is not evidence that an event existed on that date.** The fetch always reads the current feed,
+    # so a past `--date` labels the file without changing what the sources return. Writing such a date into the
+    # index makes it look like the event was seen earlier than anyone actually saw it, and the next real run then
+    # reports its whole content as 往期. Record only real runs; a backfill is displayed and never indexed.
+    backfilled = bool(run_date) and run_date != date
+    if not backfilled:
+        for item in items:
+            key = str(item.get("event_id") or "")
+            first = seen.get(key)
+            if first and first < date:
+                item["repeat_of"] = first
+                repeats += 1
+    # **The earliest date wins, not the first one written.** Measured 2026-12-06: `seen.setdefault` kept
+    # whatever date happened to run first, so backfilling an earlier day could never take effect - the twelve
+    # events a backfilled 2026-12-05 shared with 2026-12-06 stayed tagged `2026-12-06`, and re-running 12-06 then
+    # reported **0 repeats** for a day whose whole content had already run. A key that records "first seen" must
+    # be able to move backwards, or the word "first" is doing no work.
+        for item in items:
+            key = str(item.get("event_id") or "")
+            existing = seen.get(key)
+            if existing is None or date < existing:
+                seen[key] = date
     try:
         seen_path.parent.mkdir(parents=True, exist_ok=True)
         seen_path.write_text(json.dumps(seen, ensure_ascii=False, indent=0), encoding="utf-8", newline="\n")
@@ -607,6 +637,8 @@ def apply_seen(items: list[dict[str, Any]], date: str, seen_path: Path) -> tuple
 
 def build(date: str, *, db: Path | None = None, offline: list[dict[str, Any]] | None = None,
           llm: bool = False, seen_path: Path | None = None) -> dict[str, Any]:
+    # The date this run actually happened, so the brief can say whether its label is its own date.
+    run_date = dt.date.today().isoformat()
     """One day's brief. Every source is tried independently; a failure is recorded, never hidden."""
     names = register_names(db) if db else {}
     fetched: list[dict[str, Any]] = []
@@ -625,10 +657,12 @@ def build(date: str, *, db: Path | None = None, offline: list[dict[str, Any]] | 
                 else:
                     items = function()  # type: ignore[call-arg]
                 fetched.extend(items)
-                status.append({"source": label, "ok": True, "items": len(items), "error": ""})
+                status.append({"source": label, "ok": True, "items": len(items), "error": "",
+                               "date_aware": DATE_AWARE.get(label, False)})
             except Exception as error:  # noqa: BLE001
                 status.append({"source": label, "ok": False, "items": 0,
-                               "error": f"{type(error).__name__}: {error}"[:120]})
+                               "error": f"{type(error).__name__}: {error}"[:120],
+                               "date_aware": DATE_AWARE.get(label, False)})
     items = rank(normalise(fetched, names))
     attached = attach_context(items, db)
 
@@ -646,7 +680,7 @@ def build(date: str, *, db: Path | None = None, offline: list[dict[str, Any]] | 
 
     repeats = 0
     if seen_path is not None:
-        items, repeats = apply_seen(items, date, seen_path)
+        items, repeats = apply_seen(items, date, seen_path, run_date)
 
     by_kind: dict[str, int] = {}
     for item in items:
@@ -667,6 +701,11 @@ def build(date: str, *, db: Path | None = None, offline: list[dict[str, Any]] | 
         "method": method,
         "model": model_report,
         "sources": status,
+        "backfilled": run_date != date,
+        # Split so a backfilled page can say which of its rows are real history.
+        "date_aware_sources": [k for k, v in DATE_AWARE.items() if v],
+        "snapshot_only_sources": [k for k, v in DATE_AWARE.items() if not v],
+        "run_date": run_date,
         "counts": {"items": len(items), "by_kind": by_kind,
                    "linked_to_register": sum(1 for item in items if item.get("entity_duns")),
                    "with_archive_reading": attached,
@@ -703,7 +742,16 @@ def main() -> int:
         return 0
 
     db = Path(args.db) if args.db and Path(args.db).exists() else None
-    seen_path = None if args.no_seen else (ROOT / "data" / "radar" / "daily" / "_seen.json")
+    # **The seen-index is operator data, not code.** Measured 2026-12-06: pointing the runner at the release copy
+    # of this file moved `ROOT` to `/srv/medradar/radar/releases/<release>/`, so the index was written inside the
+    # release and disappeared on the next deploy - silently, with the brief still rendering. `MEDRADAR_RADAR_DIR`
+    # is where the rest of the site keeps runtime data, so the index follows it and falls back to the repo path
+    # only when the variable is absent.
+    if args.no_seen:
+        seen_path = None
+    else:
+        radar_root = Path(os.environ.get("MEDRADAR_RADAR_DIR", "") or (ROOT / "data" / "radar"))
+        seen_path = radar_root / "daily" / "_seen.json"
     brief = build(args.date, db=db, llm=args.llm, seen_path=seen_path)
     if not any(entry["ok"] for entry in brief["sources"]):
         print("every source failed; nothing written", file=sys.stderr)

@@ -104,3 +104,112 @@ def test_the_block_caps_how_many_records_it_prints(monkeypatch):
     block = pages._landing_intel(limit=3)
     assert block.count("<article") == 3
     assert "标题0" in block and "标题2" in block and "标题3" not in block
+
+
+def test_the_front_page_shows_the_days_headlines_without_a_search():
+    """Founder acceptance criterion: 「打开 MedRadar，不进行任何搜索，就能够了解昨天……发生了哪些重要变化」.
+
+    Measured 2026-12-06: / carried one deep record and a search box and none of the day's twelve items, so a reader
+    who opened the front door could not see that three FDA approvals had been published that day.
+    """
+    from medradar.radar import daily, pages
+
+    payload = {
+        "date": "2026-12-06", "generated_at": "x", "method": "m",
+        "sources": [{"source": "news", "ok": True, "items": 10, "error": "", "date_aware": False}],
+        "backfilled": False, "run_date": "2026-12-06",
+        "counts": {"items": 12, "linked_to_register": 3, "with_archive_reading": 3, "repeats": 0},
+        "items": [
+            {"kind": "merger", "importance": 4, "title": "Labcorp buys Mako assets",
+             "summary": "Labcorp收购Mako部分资产",
+             "sources": [{"name": "MedTech Dive", "url": "https://x/1"}],
+             "published_raw": "d", "also_reported_by": []},
+            {"kind": "approval", "importance": 5, "title": "Abbott LAA occluder approved",
+             "summary": "雅培封堵器获批",
+             "sources": [{"name": "MedTech Dive", "url": "https://x/2"}],
+             "published_raw": "d", "also_reported_by": []},
+        ],
+    }
+    original_dates, original_load = daily.available_dates, daily.load
+    daily.available_dates = lambda root=None: ["2026-12-06"]
+    daily.load = lambda date, root=None: payload
+    try:
+        html = pages._landing_daily()
+    finally:
+        daily.available_dates, daily.load = original_dates, original_load
+
+    assert "昨天发生了什么" in html
+    assert "Abbott LAA occluder approved" in html
+    assert "Labcorp buys Mako assets" in html
+    # Round 370: the founder's ranking list is ordered, so the merger leads even though the approval scores higher.
+    assert html.index("Labcorp") < html.index("Abbott LAA"), (
+        "a merger outranks an approval regardless of the model's importance")
+    assert "/daily" in html
+
+
+def test_no_brief_means_no_empty_card():
+    from medradar.radar import daily, pages
+
+    original = daily.available_dates
+    daily.available_dates = lambda root=None: []
+    try:
+        assert pages._landing_daily() == ""
+    finally:
+        daily.available_dates = original
+
+
+def test_the_front_page_orders_by_kind_before_importance():
+    """Founder ranking rule: 「优先呈现大型并购、关键技术授权、新型医疗器械审批、重大临床结果和重要监管变化」.
+
+    That is an **ordered** list, so a merger outranks an approval even when the model scores the approval higher.
+    Measured 2026-12-06 on the live bundle: sorting by importance first put two 4/5 approvals above a 3/5 merger.
+    """
+    from medradar.radar import daily, pages
+
+    def item(kind, importance, title):
+        return {"kind": kind, "importance": importance, "title": title, "summary": "",
+                "sources": [{"name": "S", "url": "u"}], "published_raw": "d", "also_reported_by": []}
+
+    payload = {
+        "date": "2026-12-06", "generated_at": "x", "method": "m", "sources": [],
+        "backfilled": False, "run_date": "2026-12-06",
+        "counts": {"items": 5, "linked_to_register": 0, "with_archive_reading": 0, "repeats": 0},
+        "items": [
+            item("approval", 5, "APPROVAL-HIGH"),
+            item("merger", 1, "MERGER-LOW"),
+            item("regulatory", 5, "REGULATORY-HIGH"),
+            item("other", 5, "OTHER-HIGH"),
+        ],
+    }
+    od, ol = daily.available_dates, daily.load
+    daily.available_dates = lambda root=None: ["2026-12-06"]
+    daily.load = lambda date, root=None: payload
+    try:
+        html = pages._landing_daily(limit=5)
+    finally:
+        daily.available_dates, daily.load = od, ol
+
+    assert html.index("MERGER-LOW") < html.index("APPROVAL-HIGH"), "a merger outranks an approval"
+    assert html.index("APPROVAL-HIGH") < html.index("REGULATORY-HIGH")
+    assert html.index("REGULATORY-HIGH") < html.index("OTHER-HIGH"), "other always last"
+
+
+def test_importance_breaks_ties_within_a_kind():
+    from medradar.radar import daily, pages
+
+    def item(importance, title):
+        return {"kind": "approval", "importance": importance, "title": title, "summary": "",
+                "sources": [{"name": "S", "url": "u"}], "published_raw": "d", "also_reported_by": []}
+
+    payload = {"date": "2026-12-06", "generated_at": "x", "method": "m", "sources": [],
+               "backfilled": False, "run_date": "2026-12-06",
+               "counts": {"items": 2, "linked_to_register": 0, "with_archive_reading": 0, "repeats": 0},
+               "items": [item(2, "LOW"), item(5, "HIGH")]}
+    od, ol = daily.available_dates, daily.load
+    daily.available_dates = lambda root=None: ["2026-12-06"]
+    daily.load = lambda date, root=None: payload
+    try:
+        html = pages._landing_daily(limit=5)
+    finally:
+        daily.available_dates, daily.load = od, ol
+    assert html.index("HIGH") < html.index("LOW")

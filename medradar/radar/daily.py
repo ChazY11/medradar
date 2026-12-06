@@ -35,10 +35,26 @@ KIND_LABEL = {
     "trial": "临床试验",
     "other": "其他",
 }
+#: The collector's kind order, repeated here so the front page can sort without importing a tool.
+#: Founder ranking rule: the list is ordered - 并购 > 关键技术授权 > 新型医疗器械审批 > 重大临床结果 > 重要监管
+#: 变化. Round 374: an FDA 510(k) clearance **is** 新型医疗器械审批, so it shares the approval tier. It used to sit at
+#: 4, below `regulatory` at 3, which inverted the list: a new device reaching the US market ranked under a coverage
+#: policy change. Ties inside a tier are broken by the model importance.
+KIND_ORDER = {"merger": 0, "approval": 1, "clearance": 1, "clinical": 2,
+              "regulatory": 3, "trial": 4, "other": 5}
+
 KIND_TONE = {
     "merger": "hot", "approval": "hot", "clinical": "warm",
     "regulatory": "warm", "clearance": "calm", "trial": "calm", "other": "calm",
 }
+#: The same labels keyed by the collector's source name, for the backfill banner.
+SOURCE_LABEL_BY_KEY = {
+    "news": "行业媒体",
+    "filing": "SEC 申报",
+    "clearance": "FDA 清关",
+    "trial": "临床试验注册",
+}
+
 SOURCE_LABEL = {
     "news": "行业媒体",
     "filing": "SEC 申报",
@@ -224,7 +240,8 @@ def _sources_block(payload: Mapping[str, Any]) -> str:
 
 
 def page(date: str, payload: Mapping[str, Any] | None, *, dates: Sequence[str] = (),
-         layout: Any = None, crumbs: Any = None, root: Path | None = None) -> str:
+         layout: Any = None, crumbs: Any = None, root: Path | None = None,
+         today: str | None = None) -> str:
     """One day of the brief. A missing day is stated as missing."""
     from . import pages as _pages
 
@@ -264,6 +281,8 @@ def page(date: str, payload: Mapping[str, Any] | None, *, dates: Sequence[str] =
         + (f'，<b>{n(counts.get("repeats"))}</b> 条是往期已经报过的（排在后面并标注首次日期）'
            if counts.get("repeats") else '')
         + '。不需要搜索，从上往下读就是这一天的行业动态。</p>'
+        + _backfill_banner(payload)
+        + _staleness_banner(date, today)
         + '<p class="small muted">' + " · ".join(nav) + '</p>'
         + f'<p class="small muted">生成于 {esc(payload.get("generated_at"))}。'
         + esc(payload.get("method") or "") + '</p>'
@@ -296,3 +315,71 @@ def index(*, root: Path | None = None, layout: Any = None, crumbs: Any = None) -
         links = " · ".join(f'<a href="/daily/{esc(d)}">{esc(d)}</a>' for d in dates[:30])
         rendered = rendered.replace('</main>', f'<p class="small muted">历史：{links}</p></main>', 1)
     return rendered
+
+def _staleness_banner(newest: str, today: str | None = None) -> str:
+    """Say how old the newest brief is, when it is not today's.
+
+    The 07:00 timer is the only part of this pipeline with no human in it, and a failed run leaves no trace on the
+    page: `/daily` would keep rendering yesterday's brief with yesterday's date, and a reader scanning for 「昨天发生了
+    什么」 has no way to tell that the newest thing they can see is two days old. Measured 2026-12-06: nothing on the
+    page compared its own date to the clock.
+
+    States the **fact** and not a cause. The page cannot know why a run did not happen - a dead source, a stopped
+    timer and a full disk all look the same from here - and guessing would be the thing this project keeps having to
+    undo. It names the gap, the day the reader is in, and where to look.
+    """
+    current = today or dt.date.today().isoformat()
+    if not newest or newest >= current:
+        return ""
+    try:
+        gap = (dt.date.fromisoformat(current) - dt.date.fromisoformat(newest)).days
+    except ValueError:
+        gap = 0
+    age = "今天" if gap == 0 else (f"<b>{gap}</b> 天前" if gap > 1 else "昨天")
+    return (
+        '<div class="gap"><b>最新一份不是今天的。</b>'
+        f'盘上最新的是 <b>{esc(newest)}</b>（{age}），今天是 <b>{esc(current)}</b>——'
+        f'{esc(current)} 这一天的简报还没有生成。'
+        '<br>可能是采集失败，也可能是定时任务没有跑。页面上看不出是哪一种，'
+        '所以这里只报事实：<b>你正在读的不是今天的简报</b>。</div>'
+    )
+
+
+def _backfill_banner(payload: Mapping[str, Any]) -> str:
+    """A day whose label is not the day it ran is a backfill, and says **which of its rows are real history**.
+
+    Founder rule: 历史补录必须明标，不许冒充实时发现. The first version of this banner said 「源不提供按历史日期回放」
+    for all four sources. Measured 2026-12-06, one request each, that is true for two of them:
+
+        ClinicalTrials  from 2026-11-01 -> 10 studies · from 2026-12-06 -> 0    date-aware
+        openFDA 510(k)  newest 100 span 2026-11-13 .. 2026-11-22               date-filterable
+        SEC 8-K         current listing only, no date parameter                 not
+        MedTech Dive    one current feed                                        not
+
+    So a backfilled day is **partly** history: the trials and clearances on it really happened around the run date,
+    because those requests carry the date. The filings and news do not - they are whatever the source published when
+    we asked. Overstating the gap is as wrong as hiding it.
+    """
+    if not payload.get("backfilled"):
+        return ""
+    run = str(payload.get("run_date") or "")
+    aware = payload.get("date_aware_sources") or []
+    snapshot = payload.get("snapshot_only_sources") or []
+    label = SOURCE_LABEL_BY_KEY
+
+    parts = ['<div class="gap"><b>这是补录，不是当天发布的日报。</b>']
+    parts.append(
+        f'这一次采集跑在 <b>{esc(run)}</b>，只是把文件名标成了这一天。')
+    if aware:
+        named = "、".join(label.get(k, k) for k in aware)
+        parts.append(
+            f'<br><b>{esc(named)}</b> 这两类是按日期检索的，所以它们那一天的行<b>是真的</b>——'
+            f'试验按首次登记日、清关按决定日划定范围。')
+    if snapshot:
+        named = "、".join(label.get(k, k) for k in snapshot)
+        parts.append(
+            f'<br><b>{esc(named)}</b> 只发布当前窗口，没有日期参数，所以这两类是 '
+            f'<b>{esc(run)}</b> 当天的快照，不是这一天发布的。')
+    parts.append(
+        '<br>这份补录<b>不写进去重索引</b>，因此不会让之后真正的运行把内容误标成往期。</div>')
+    return "".join(parts)

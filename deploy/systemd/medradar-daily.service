@@ -1,4 +1,4 @@
-﻿[Unit]
+[Unit]
 Description=MedRadar Daily - fetch and shape one dated industry brief
 Documentation=file:///srv/medradar/intel/daily_brief.sh
 After=network-online.target

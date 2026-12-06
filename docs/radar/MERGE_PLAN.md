@@ -172,7 +172,7 @@ python tools/group_regression.py --db <store>        <<< 十组页的两个判�
 file                                  mine(+/-)     theirs(+/-)   怎么合
 medradar/radar/pages.py                1328/48        385/35      手工，见下
 medradar/radar/groups.py                613/20        223/5       **取我的**，见下
-tools/basis_check.py                    972/0         947/0       见下——互补，不是冲突
+tools/basis_check.py                    861/0         972/0       见下——互补，不是冲突
 tests/test_radar_intel_sources.py       141/4         926/1       取他们的**但保留我改的四处**，见下
 LEARNINGS.md                            319/0          22/0       取我的，末尾补他们的条目
 KNOWN_ISSUES.md                          26/14           2/0       取我的（14 行删除是我的修正）
