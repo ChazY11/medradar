@@ -90,6 +90,59 @@ def load(date: str, root: Path | None = None) -> dict[str, Any] | None:
         return None
 
 
+def coverage(days: int = 30, *, root: Path | None = None,
+             today: str | None = None) -> list[dict[str, Any]]:
+    """The last `days` calendar days, each marked as briefed or never collected.
+
+    **Why this exists.** `/daily` listed only the dates that had a file, so a stretch of days we never ran looked
+    identical to a stretch of quiet days - the reader saw a short list and could not tell which. The founder's rule is
+    如实说明监测范围与更新状态; a monitoring window that hides its own gaps is not stating its range.
+
+    A day is `briefed` when a JSON exists, `missing` when it does not. `items` is the count that day carried, and
+    `repeats` how many of those were already reported earlier - both read from the file, never assumed.
+    """
+    try:
+        end = dt.date.fromisoformat(today) if today else dt.date.today()
+    except ValueError:
+        end = dt.date.today()
+    briefed = set(available_dates(root))
+    out: list[dict[str, Any]] = []
+    for offset in range(days):
+        day = (end - dt.timedelta(days=offset)).isoformat()
+        if day in briefed:
+            payload = load(day, root) or {}
+            counts = payload.get("counts") or {}
+            out.append({"date": day, "state": "briefed",
+                        "items": int(counts.get("items") or 0),
+                        "repeats": int(counts.get("repeats") or 0)})
+        else:
+            out.append({"date": day, "state": "missing", "items": 0, "repeats": 0})
+    return out
+
+
+def _coverage_block(days: int = 30, *, root: Path | None = None) -> str:
+    """A strip of the last 30 days. A gap says so instead of shrinking the list."""
+    rows = coverage(days, root=root)
+    if not rows:
+        return ""
+    briefed = sum(1 for row in rows if row["state"] == "briefed")
+    missing = len(rows) - briefed
+    cells = []
+    for row in rows:
+        if row["state"] == "briefed":
+            cells.append(f'<a class="daily-day daily-day-on" href="/daily/{esc(row["date"])}"'
+                         f' title="{esc(row["date"])} · {n(row["items"])} 条">'
+                         f'{esc(row["date"][5:])}</a>')
+        else:
+            cells.append(f'<span class="daily-day daily-day-off"'
+                         f' title="{esc(row["date"])} · 这一天没有采集过">{esc(row["date"][5:])}</span>')
+    note = (f'最近 {len(rows)} 天里，<b>{briefed}</b> 天有简报，<b>{missing}</b> 天<b>没有采集过</b>。'
+            '后者是「我们没跑」，不是「那天行业没事发生」——空白天数越多，这份简报的监测范围就越窄。')
+    return ('<section class="card"><h2>监测范围</h2>'
+            f'<p class="small muted">{note}</p>'
+            f'<p class="daily-days">{"".join(cells)}</p></section>')
+
+
 def _item(item: Mapping[str, Any]) -> str:
     kind = str(item.get("kind") or "other")
     tone = KIND_TONE.get(kind, "calm")
@@ -171,7 +224,7 @@ def _sources_block(payload: Mapping[str, Any]) -> str:
 
 
 def page(date: str, payload: Mapping[str, Any] | None, *, dates: Sequence[str] = (),
-         layout: Any = None, crumbs: Any = None) -> str:
+         layout: Any = None, crumbs: Any = None, root: Path | None = None) -> str:
     """One day of the brief. A missing day is stated as missing."""
     from . import pages as _pages
 
@@ -216,6 +269,7 @@ def page(date: str, payload: Mapping[str, Any] | None, *, dates: Sequence[str] =
         + esc(payload.get("method") or "") + '</p>'
         + listing
         + _sources_block(payload)
+        + _coverage_block(root=root)
         + '<p class="small muted"><a href="/intel">深度报道与并购分析 →</a></p>'
     )
     return layout(title=f"每日情报 {date} · MedRadar", body=body, active="daily")
@@ -237,7 +291,7 @@ def index(*, root: Path | None = None, layout: Any = None, crumbs: Any = None) -
         return layout(title="每日情报 · MedRadar", body=body, active="daily")
     newest = dates[0]
     payload = load(newest, root)
-    rendered = page(newest, payload, dates=dates, layout=layout, crumbs=crumbs)
+    rendered = page(newest, payload, dates=dates, layout=layout, crumbs=crumbs, root=root)
     if len(dates) > 1:
         links = " · ".join(f'<a href="/daily/{esc(d)}">{esc(d)}</a>' for d in dates[:30])
         rendered = rendered.replace('</main>', f'<p class="small muted">历史：{links}</p></main>', 1)

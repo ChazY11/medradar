@@ -50,13 +50,17 @@ def test_the_timeline_has_both_states():
 
 
 def test_the_two_marks_are_different_in_the_rendered_page():
-    """● for what the filing states as done, ○ for what it states as pending."""
+    """● for what the filing states as done, ○ for what it states as pending.
+
+    Counts the `class="…"` attribute rather than the bare class name: the stylesheet also mentions both names, so a
+    substring count over the whole document reports seven of each and proves nothing.
+    """
     events, _ = intel.load_events()
     page = intel.event_page(events[0])
     assert 'class="intel-tl-done"' in page
     assert 'class="intel-tl-expected"' in page
-    assert page.count("intel-tl-done") == 6
-    assert page.count("intel-tl-expected") == 2
+    assert page.count('class="intel-tl-done"') == 6
+    assert page.count('class="intel-tl-expected"') == 2
 
 
 def test_every_row_carries_a_status_from_the_allowed_set():
