@@ -16830,7 +16830,9 @@ def test_the_radar_page_separates_history_from_news_and_explains_the_row_counts(
 
     assert "def _radar_verdict(" in pages
     assert "{_radar_verdict(stats, feed, items)}" in pages
-    assert "stats[\"new_rows\"]" in pages and "stats[\"updated_rows\"]" in pages
+    # Round 109: 六个计数搬进 ledger_stats_cached（按台账指纹缓存），键名不变
+    assert "values[\"new_rows\"]" in pages and "values[\"updated_rows\"]" in pages
+    assert "stats.update(ledger_stats_cached(ledger))" in pages
     # Row count is not record count, stated on the page that made it look contradictory.
     assert "多出来的是同一条观测的第二次记录" in pages
     # A NEW row is not automatically news.
@@ -18918,6 +18920,30 @@ def test_the_count_units_block_is_cached_by_database_identity():
     assert "def count_units_cached(store: Any) -> str:" in pages
     assert "count_units = count_units_cached(store)" in pages
     assert "if fingerprint and _units_cache.get(\"fingerprint\") == fingerprint:" in pages
+
+
+def test_a_stray_reader_of_the_reference_db_is_made_visible():
+    """Programme round 109, and this one was found by accident while measuring something else.
+
+    A `python -` probe started 2026-12-05 11:18 never exited. By the time I looked it had burned **20 h 28 m of CPU** (95.5 % of one core, on a
+    two-core box) and was holding a read snapshot on the reference database, which kept the WAL from being checkpointed:
+
+        WAL        1033.2 MB        →  0.0 MB      (one wal_checkpoint(TRUNCATE), busy=0)
+        load1      3.96             →  0.95
+        basis_check 54 s (冷)        →  21.7 / 21.8 / **8.1 s**
+
+    Nothing on the site showed it: every page still answered 200. So the state that matters - "is something holding the store, and has the WAL
+    grown" - is now a check with a measured threshold rather than a thing I happened to notice."""
+    from pathlib import Path as _P
+
+    root = _P(__file__).resolve().parents[1]
+    tool = (root / "tools" / "wal_health.py").read_text(encoding="utf-8")
+    selfcheck = (root / "tools" / "selfcheck.py").read_text(encoding="utf-8")
+
+    assert "WARN_MB = 200.0" in tool, "阈值要写死成一个数字，不能含糊"
+    assert "wal_checkpoint" in tool
+    assert "def holders(" in tool and "medradar.product.web" in tool, "服务自己持有库不算异常"
+    assert '"db wal"' in selfcheck
 
 
 def test_a_pre_digitisation_filing_is_never_requested(tmp_path):
