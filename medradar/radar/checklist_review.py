@@ -30,6 +30,10 @@ class Review:
 REVIEWS: tuple[Review, ...] = (
     Review("deploy drift", "结构", "有", "manifest", "按清单逐文件比哈希，不是按内容猜"),
     Review("deploy stamp", "结构", "有", "DEPLOYED_SHA", "读一个文件的一个字段"),
+    # Round 125: the two-hour sweep was installed and enabled, and nothing reported whether it swept. The judgement reads the ledger the sweep
+    # itself writes - a structural read (one JSONL row per source per run), not a guess from "events stopped arriving", because a quiet two
+    # hours and a stopped radar look identical from the outside.
+    Review("event sweeps", "结构", "有", "events_scan.jsonl", "读账本里每源最后一次成功的时刻，超过三个周期即判停摆"),
     # Round 13: found by a real ENOSPC on 2026-12-04 — the site answered 200 while deploy and nightly writes were already failing.
     Review("disk headroom", "结构", "有", "disk_usage", "读文件系统自己的余量，阈值低于夜间一次重建所需（约 3 GB）"),
     # Round 18: proven by looking, not by assuming - there was no backup at all.

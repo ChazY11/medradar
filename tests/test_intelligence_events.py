@@ -409,3 +409,41 @@ def test_the_scan_cli_survives_its_own_store_block(tmp_path):
     assert "事件库" in proc.stdout, proc.stdout[-600:]
     assert "closed database" not in proc.stderr, proc.stderr[-600:]
     assert db.exists() and db.stat().st_size > 0
+
+
+def test_the_sweep_status_notices_a_source_that_stopped_and_tolerates_a_bom(tmp_path):
+    """扫描停摆与"这两小时没有新事件"长得一样——所以必须由账本来区分。
+
+    round 125：账本由 `Set-Content -Encoding utf8` 写过一次，BOM 让 `utf-8` 读取时**第一行 JSON 解析失败并被丢弃**，
+    4 行只报 3 行，最新那个源凭空消失。这里锁住两件事：BOM 要能读，超过判据的源要被判为停摆（退出码 1）。
+    """
+    import json
+    import subprocess
+    import sys
+    from datetime import datetime, timedelta, timezone
+    from pathlib import Path as _P
+
+    repo = _P(__file__).resolve().parents[1]
+    ledger = tmp_path / "events_scan.jsonl"
+    now = datetime.now(timezone.utc)
+    rows = [
+        {"at": (now - timedelta(minutes=5)).isoformat(), "source": "sec_edgar", "ok": True,
+         "found": 2, "stored": 1, "updated": 0, "note": ""},
+        {"at": (now - timedelta(hours=9)).isoformat(), "source": "hkex_news", "ok": True,
+         "found": 0, "stored": 0, "updated": 0, "note": ""},
+        {"at": (now - timedelta(hours=1)).isoformat(), "source": "news", "ok": True,
+         "found": 0, "stored": 0, "updated": 0, "note": ""},
+    ]
+    ledger.write_text("\n".join(json.dumps(r) for r in rows) + "\n", encoding="utf-8-sig")
+
+    proc = subprocess.run([sys.executable, str(repo / "tools" / "ops" / "events_status.py"),
+                           "--ledger", str(ledger), "--max-age-hours", "6"],
+                          capture_output=True, text=True, timeout=120, cwd=str(repo))
+    assert "sec_edgar" in proc.stdout, "BOM 之后每一行都要能读出来\n" + proc.stdout
+    assert "hkex_news" in proc.stdout
+    assert proc.returncode == 1, "hkex_news 九小时没有成功，必须判为停摆\n" + proc.stdout
+
+    fresh = subprocess.run([sys.executable, str(repo / "tools" / "ops" / "events_status.py"),
+                            "--ledger", str(ledger), "--max-age-hours", "24"],
+                           capture_output=True, text=True, timeout=120, cwd=str(repo))
+    assert fresh.returncode == 0, "放宽到 24 小时后应当通过\n" + fresh.stdout
