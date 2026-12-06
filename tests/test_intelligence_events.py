@@ -330,3 +330,29 @@ def test_the_same_deal_in_chinese_and_english_is_one_event():
     assert merged[0].status == "completed"
     assert [row["status"] for row in merged[0].extra["status_history"]] == ["signed", "completed"]
     assert len(merged[0].evidence) == 2, "中英两份证据都要留着"
+
+
+def test_the_baseline_matcher_requires_same_parties_and_close_dates():
+    """发现率的分母必须可靠：匹配靠（归一化收购方 + 归一化标的 + 日期差 ≤60 天），不靠标题相似。
+
+    round 121 第一次度量：holdout 0/5——五条基准事件全部"未监测该企业"。这个结果只有在匹配器本身可信时才有意义，
+    所以这里锁住它：同标的但相隔一年不算命中；不同收购方不算命中；命中需要 canonical 归一（中英文都算同一家）。
+    """
+    import sys
+    from pathlib import Path as _P
+
+    sys.path.insert(0, str(_P(__file__).resolve().parents[1] / "tools" / "ops"))
+    import baseline_audit as ba
+
+    baseline = {"company": "Haemonetics", "target": "Vivasure Medical Limited", "event_date": "2026-01-09"}
+    events = [
+        {"acquirer": "Haemonetics", "target": "Vivasure", "event_date": "2026-01-10",
+         "source_published_at": "2026-01-10T00:00:00+00:00", "first_detected_at": "2026-01-11T00:00:00+00:00"},
+    ]
+    assert ba.match(baseline, events) is not None, "同一笔、日期相邻，应当命中"
+
+    far = [{"acquirer": "Haemonetics", "target": "Vivasure", "event_date": "2025-01-10"}]
+    assert ba.match(baseline, far) is None, "相隔一年不算同一个事件"
+
+    other = [{"acquirer": "Medtronic", "target": "Vivasure", "event_date": "2026-01-10"}]
+    assert ba.match(baseline, other) is None, "不同收购方不算命中"
