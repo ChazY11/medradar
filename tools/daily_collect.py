@@ -715,10 +715,16 @@ def build(date: str, *, db: Path | None = None, offline: list[dict[str, Any]] | 
         since = date
         for label, function in SOURCES.items():
             try:
-                if label in ("clearance", "trial"):
-                    items = function(since)  # type: ignore[call-arg]
-                elif label == "filing":
+                # Round 375. This used to be a hardcoded tuple - `("clearance", "trial")` got the date, everything
+                # else was called with no arguments - so a newly registered date-aware source was called with zero
+                # arguments and answered `TypeError: source_hkex() missing 1 required positional argument`. Measured
+                # on the box 2026-12-06: the brief reported `hkex ok=False items=0` and kept rendering, which is the
+                # dangerous part - a source that never runs looks exactly like a source with nothing to say.
+                # The table now decides, so `DATE_AWARE` and the call site cannot disagree.
+                if label == "filing":
                     items = function(names)  # type: ignore[call-arg]
+                elif DATE_AWARE.get(label, False):
+                    items = function(since)  # type: ignore[call-arg]
                 else:
                     items = function()  # type: ignore[call-arg]
                 fetched.extend(items)

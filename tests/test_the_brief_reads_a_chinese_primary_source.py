@@ -61,3 +61,15 @@ def test_their_event_kinds_map_onto_this_brief():
     assert daily_collect._hkex_kind("corporate_change") == "other"
     for kind in ("licensing", "merger", "approval", "other"):
         assert kind in daily_collect.KIND_ORDER
+
+
+def test_the_dispatch_reads_the_same_table_it_declares():
+    """Round 375: the call site hardcoded ("clearance", "trial") and called everything else with no arguments.
+
+    A newly registered date-aware source then answered TypeError: source_hkex() missing 1 required positional
+    argument, the brief logged ok=False items=0, and it kept rendering - a source that never runs looks exactly
+    like a source with nothing to say. The call site now asks DATE_AWARE, so the two cannot disagree.
+    """
+    source = (ROOT / "tools" / "daily_collect.py").read_text(encoding="utf-8")
+    assert 'label in ("clearance", "trial")' not in source
+    assert "elif DATE_AWARE.get(label, False):" in source
