@@ -109,6 +109,23 @@ jobs:
       - name: Verify relative Markdown links under docs/
         run: python tools/governance/check_links.py
 
+  tool-index:
+    # Round 352. The two tools this branch added - `anchor_check.py` and `fda_id_check.py` - went into a directory of
+    # 117 files with no index, reachable only by someone who already knew their names. `tools/README.md` is generated
+    # from the modules themselves, so this job fails when a tool is added, removed or renamed without regenerating
+    # it. Unlike gate 14 it needs nothing but the checkout: no reference store, no network.
+    name: tool-index
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Verify tools/README.md matches a fresh generation
+        run: python tools/governance/gen_tool_index.py --check
+
   rule-audit:
     name: rule-audit
     runs-on: ubuntu-latest
