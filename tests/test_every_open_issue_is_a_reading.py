@@ -57,8 +57,9 @@ def test_every_open_row_carries_a_command():
     assert offenders == [], f"open rows with no re-runnable reading: {offenders}"
 
 
-def test_the_file_still_has_all_thirty_six_rows():
-    assert len(_rows()) == 36
+def test_the_file_still_has_all_thirty_seven_rows():
+    """K-37 was added in round 356 for the governance.yml P0; the count moves with the file."""
+    assert len(_rows()) == 37
 
 
 def test_k3_carries_the_current_numbers_and_its_expression():

@@ -344,6 +344,55 @@ feat/intel-v2  OnUnitActiveSec=30min  1800s   FAIL —— 读者付冷构建
 **顺序是：合并 → 部署 → 改 `patent_window.sh` 那一行 → 观察一次 `patent_window.jsonl` 的 `mode` 与 `attempted`。**
 反过来做，flag 不存在，`google_patents.py` 会以非零退出，而 `slice()` 会把那只记成一次 `blocked`。
 
+## 合并前必须确认的一条：`governance` 变绿（第 356 轮实测）
+
+**这条不是建议，是这个分支上唯一一个还没闭环的 P0。**
+
+`.github/workflows/governance.yml` 的第 158 行有一个未加引号的 `: `：
+
+```yaml
+- name: Check out the repository (full history: drift resolves origin/main)
+```
+
+**YAML 不接受普通标量里的 `: `。** 第 38 行是同一句话，带引号。有人把「the gate」改成「drift」时把引号丢了。
+
+**证据（2026-12-06）**：
+
+```
+gh run list --limit 6
+  ".github/workflows/governance.yml"   conclusion: failure   ← 连续六次 push 全红
+  "ci"                                 conclusion: success
+
+gh run view 47588515563 --json jobs
+  conclusion: failure
+  jobs: 0                          ← GitHub 连加载都没做到
+```
+
+**`jobs: 0` 是唯一的签名。** 而运行名显示成文件路径而不是 `governance`——那是 `name:` 从未被读到的表现。
+`git show HEAD~10:.github/workflows/governance.yml` 也解析失败，所以至少十个 commit 如此。
+
+**所以 `state`、`views`、`frozen`、`licence`、`links`、`rule-audit`、`kernel` 一直没在 CI 跑过。**
+第 352 轮加的 `tool-index` 也进了这个死文件。
+
+**分支上已修（b68df774）**，五个 workflow 现在全部解析通过，`governance.yml` 报 8 个 job。
+**但 GitHub 上仍然是红的，因为本分支从未 push。**
+
+### 合并时的闭环读数
+
+```bash
+gh run list --workflow=.github/workflows/governance.yml --limit 1
+#   要看到 conclusion: success
+gh run view <那次运行的 id> --json jobs
+#   要看到 8 个 job，不是 0
+gh run list --limit 6
+#   不要再出现 ".github/workflows/governance.yml ... failure"
+```
+
+**三条都满足，K-37 才算闭环。** 只要 `jobs: 0` 还在，`QUALITY_GATES.md` 的 gate 3（「CI on GitHub · 7/7 jobs
+green」）说的是 `ci` 那一条，不覆盖 governance——**一个绿和一个红同时存在时，只引用绿的那个是半真话。**
+
+**防回归**：`tests/test_every_workflow_parses.py` 解析全部五个 workflow，并拒绝任何含 `: ` 的未加引号 `name:`。
+
 ## 部署顺序
 
 ```bash
