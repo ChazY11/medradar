@@ -356,3 +356,56 @@ def test_the_baseline_matcher_requires_same_parties_and_close_dates():
 
     other = [{"acquirer": "Medtronic", "target": "Vivasure", "event_date": "2026-01-10"}]
     assert ba.match(baseline, other) is None, "不同收购方不算命中"
+
+
+def test_the_counterparty_of_a_material_agreement_is_extracted_without_its_purpose_clause():
+    """Round 123. 8-K `item 1.01` 的价值在于"和谁签了什么"，而标题里只有申报人自己。
+
+    真实文本长这样（齐默巴奥米特 / 波科实测）：
+
+        entered into an underwriting agreement (the "EUR Underwriting Agreement") with Barclays Bank PLC, Citigroup …
+
+    括号里的简称、后面的银行列表、以及 `for the sale of products` / `to develop catheters` 这类目的状语都不是名字的一部分。
+    """
+    from medradar.intelligence.events.extract import extract_counterparty
+
+    party, kind = extract_counterparty(
+        'Entered into an underwriting agreement (the "EUR Underwriting Agreement") with Barclays Bank PLC, Citigroup Global Markets Limited.')
+    assert party == "Barclays Bank PLC", party
+    assert kind == "underwriting"
+
+    party, kind = extract_counterparty("We entered into a licensing agreement with 新光维医疗 to develop catheters.")
+    assert party == "新光维医疗"
+    assert kind == "licensing"
+
+    party, _ = extract_counterparty("The Company entered into a supply and distribution agreement with Cook Medical Holdings for three years.")
+    assert party == "Cook Medical Holdings", party
+
+    # 取不到就返回 None——不猜一个"看起来像公司"的名字
+    assert extract_counterparty("The Company filed its quarterly report.") is None
+
+
+def test_the_scan_cli_survives_its_own_store_block(tmp_path):
+    """`--store` 跑完后还要读延迟：这两步必须在同一个连接里。
+
+    round 124 实测：`backfill_latency = store.latency_hours(...)` 比 `with EventStore(...)` 少缩进 4 格，
+    于是连接已关闭、每次带 `--store` 的运行都在末尾抛 `sqlite3.ProgrammingError: Cannot operate on a closed database`。
+    数据其实已经写进去了（upsert 在前），所以从"新增 N"这行缺失看不出来是崩溃——只是永远不打印。
+
+    这类缺陷只有真跑一次 CLI 才能抓到：单元测试直接调 store 不会经过那段缩进。
+    """
+    import subprocess
+    import sys
+    from pathlib import Path as _P
+
+    repo = _P(__file__).resolve().parents[1]
+    db = tmp_path / "cli.db"
+    proc = subprocess.run(
+        [sys.executable, str(repo / "tools" / "ops" / "scan_commercial_events.py"),
+         "--cik", "885725", "--since", "2026-11-01", "--limit", "2", "--store", str(db)],
+        capture_output=True, text=True, timeout=300, cwd=str(repo),
+    )
+    assert proc.returncode == 0, proc.stderr[-600:]
+    assert "事件库" in proc.stdout, proc.stdout[-600:]
+    assert "closed database" not in proc.stderr, proc.stderr[-600:]
+    assert db.exists() and db.stat().st_size > 0

@@ -1,0 +1,15 @@
+[Unit]
+Description=Sweep the four event sources every two hours
+
+# Why two hours and not nightly: the objective is *hours between public disclosure and our discovery*. The nightly pass runs at 04:20, so a
+# disclosure published at 04:30 waits 24 hours for its first look. At this cadence the worst case is two hours, and the windows are small
+# enough (3 days, idempotent store) that a sweep costs seconds when nothing is new.
+
+[Timer]
+OnBootSec=3min
+OnUnitActiveSec=2h
+AccuracySec=2min
+Unit=medradar-events.service
+
+[Install]
+WantedBy=timers.target

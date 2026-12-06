@@ -3055,6 +3055,14 @@ def code_page(code: str, store: Any = None) -> str:
         f'<td class="num">{n(int(devices or 0))}</td></tr>'
         for rank, (name, devices) in enumerate(rows.get("leaders") or [], 1))
     specialty = str(rows.get("specialty") or "")
+    # Round 123：这里原来是**嵌套 f-string**——
+    #     f'<tbody>{"".join(f"<tr>…{…}</tr>" for …)}'
+    # 也就是外层 f-string 的表达式里又写了同引号的 f-string。这在 Python 3.12（PEP 701）合法，在 3.10/3.11 是
+    # `SyntaxError: unterminated string literal`——CI 的 py3.10 job 就是这么红的。拆成变量，语法回到 3.10 可解析。
+    brand_rows = "".join(
+        f"<tr><td><a href=/device?query={esc(str(name))}>{esc(str(name))}</a></td>"
+        f"<td class=num>{n(int(count or 0))}</td></tr>"
+        for name, count in (rows.get("brands") or []))
     crumbs = _crumbs([("首页", "/"), ("技术领域", "/areas")]
                      + ([(specialty, f"/area?name={esc(specialty)}")] if specialty else [])
                      + [(f"产品码 {want}", "")])
@@ -3087,11 +3095,28 @@ def code_page(code: str, store: Any = None) -> str:
         + (f'<h2>这个码下注册最多的公司</h2><div class="card"><table><thead><tr><th>#</th><th>公司</th><th>设备数</th>'
            f'</tr></thead><tbody>{leaders}</tbody></table></div>' if leaders else "")
         + (f'<h2>这个码下注册最多的品牌</h2><div class="card"><table><thead><tr><th>品牌</th><th>设备数</th></tr></thead>'
-           f'<tbody>{"".join(f"<tr><td><a href=/device?query={esc(str(name))}>{esc(str(name))}</a></td>"
-                             f"<td class=num>{n(int(count or 0))}</td></tr>" for name, count in (rows.get("brands") or []))}'
+           f'<tbody>{brand_rows}'
            f'</tbody></table></div><p class="small muted">点品牌进器械档案。品牌名是注册表的写法，'
            '写作 NA / N/A 的那些行没有品牌名，已排除。</p>' if rows.get("brands") else "")
     )
+
+
+#: 表格空值的统一写法。原来是 f-string 里带转义引号的表达式（3.12 允许，3.10/3.11 语法错误）。
+EMPTY_DASH = "<span class='muted'>—</span>"
+
+
+def soon_tag(year: object, this_year: object) -> str:
+    """「当年未满」小标。同样从 f-string 表达式里抽出来，避免反斜杠出现在表达式内（round 123）。"""
+    return '<span class="muted small"> · 当年未满</span>' if str(year) == this_year else ""
+
+
+def own_tag(company_name: object, own: str = "") -> str:
+    """「本公司」小标：把名字与当前页主体比较。抽成函数是因为它原先写成 f-string 里的带转义表达式，
+    Python 3.12 允许 f-string 表达式里出现反斜杠，3.10/3.11 直接语法错误（round 123，CI py3.10 job 红）。"""
+    if not own:
+        return ""
+    return ('<span class="muted small"> 本公司</span>'
+            if str(company_name or "").strip().casefold() == own else "")
 
 
 def _crumbs(items: list[tuple[str, str]]) -> str:
@@ -3151,7 +3176,7 @@ def _code_peers_block(peers: Mapping[str, Sequence[Mapping[str, Any]]], head: An
             f'<tr><td class="num">{n(item.get("rank"))}</td>'
             f'<td><a href="/company?q={esc(str(item.get("company_name")))}">'
             f'{esc(str(item.get("company_name"))[:52])}</a>'
-            f'{"<span class=\"muted small\"> 本公司</span>" if str(item.get("company_name")).strip().casefold() == own else ""}</td>'
+            f'{own_tag(item.get("company_name"), own)}</td>'
             f'<td class="num">{n(item.get("devices"))}</td></tr>'
             for item in rows)
         stamp = str((rows[0] or {}).get("computed_at") or "")
@@ -6450,7 +6475,7 @@ def company_page(*, data: Mapping[str, Any], suggestions: Sequence[str] = (), al
                          if int(item.get("n") or 0) == peak)
         rows = "".join(
             f'<tr><td>{esc(str(item.get("year")))}'
-            f'{"<span class=\"muted small\"> · 当年未满</span>" if str(item.get("year")) == this_year else ""}'
+            f'{soon_tag(item.get("year"), this_year)}'
             f'</td><td class="num">{n(item.get("n"))}</td>'
             f'<td class="num muted small">{100.0 * int(item.get("n") or 0) / total_years:.1f}%</td></tr>'
             for item in years)
@@ -8565,8 +8590,11 @@ def compare_page(*, companies: Sequence[Mapping[str, Any]],
 
     unlinked = [str(item.get("company_name") or "") for item in found
                 if int(item.get("clearances") or 0) == 0 and item.get("clearances_unlinked")]
+    # Round 123：`f'{'、'.join(…)}'` 同样是嵌套 f-string（外层 ' 里又用 '），只有 3.12 允许。
+    # 先算好名字串，再拼进外层 f-string，语法回到 3.10 可编译。
+    unlinked_names = "、".join(esc(name) for name in unlinked[:3])
     clearances_note = (f'<p class="small muted"><b>批文列的 0 标着「未关联」：</b>'
-                       f'{'、'.join(esc(name) for name in unlinked[:3])} 名下没有一条按 DUNS 关联到 510(k) 的记录'
+                       f'{unlinked_names} 名下没有一条按 DUNS 关联到 510(k) 的记录'
                        '——这是我们没有关联上来，不是它没有批文；我们手上没有独立的申请人索引可以核对。</p>'
                        ) if unlinked else ""
 
@@ -9834,7 +9862,7 @@ def areas_page(*, data: Mapping[str, Any]) -> str:
             f'<td class="num">{n(item.get("codes"))}</td>'
             f'<td class="num">{n(item.get("devices"))}</td>'
             f'<td class="num">{n(item.get("companies"))}</td>'
-            f'<td>{company_list or "<span class=\'muted\'>—</span>"}</td>'
+            f'<td>{company_list or EMPTY_DASH}</td>'
             f'<td>{lit_cell(str(item.get("specialty")))}</td>'
             f'<td class="num">{_recent_cell(str(item.get("specialty")))}</td>'
             f'<td>{_trend_cell(str(item.get("specialty")))}</td>'

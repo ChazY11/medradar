@@ -53,6 +53,8 @@ one block that matters. The same rule applies to `SELECT *` on wide tables: sele
 **还没做的**：给每个条目补一行「守它的是 X」。那需要逐条确认测试真的在测那件事，而不是名字像——
 31 条我这一轮没做完，也不打算靠猜补完。
 
+**Prevention:** 每条教训必须点名守它的那个测试；答不出来的，写进 `KNOWN_ISSUES.md` 并在下一轮补测试，不能只留故事。
+
 ## 2026-12-06 — 一个数在对错的题目上（十轮审计的第三次确认）
 
 二十轮专项审计的前十轮，只找一件事：**页面上每一个数，能不能回答「你数的是谁」。**
@@ -92,6 +94,8 @@ one block that matters. The same rule applies to `SELECT *` on wide tables: sele
 
 **还没做的**：把这七条老实例逐条对回它当时的测试，确认测试测的是那件事而不是名字像。
 那是第 1 条条目已经记下的同一个缺口，这一轮不再重复记账。
+
+**Prevention:** 引用任何数字前先写清分子/分母、来源表与测量窗口；审计文档里的每个数都要能指回一条命令或一张表。
 
 ## 2026-12-05 — 从 release 搬代码，会把 release 之后分支上的一切都漏掉
 
@@ -135,6 +139,8 @@ one block that matters. The same rule applies to `SELECT *` on wide tables: sele
     第 262 轮   读对了文件，漏了它下面的 4 行修复        （_union_totals）
     第 267 轮   读对了文件，只读了要搬的那几个函数        （Round 68/72/73 全在 _entities 里）
     第 282 轮   读了注释，但注释来自一个落后 18 个提交的版本（_patents 的 at）
+
+**Prevention:** 不从 release 目录搬代码回仓库；从分支 `git show`/`git checkout` 取，并在提交前 `git diff` 确认没把发布版当源码。
 
 ## 2026-12-05 — Porting code is not copying functions; it is carrying what they were fixed to do
 
@@ -252,6 +258,8 @@ answered it with one number.
 the code beside it. When a reading is a sample, say "one sample"; when the question it touches is
 open, do not close it in a parenthetical.
 
+**Prevention:** 提交说明里的每个断言都必须能在仓库或服务器上复现；复现不了的写「待验证」，不写结论。
+
 ## 2026-12-05 — Auditing templates with the generator's guard proves nothing
 
 Round 46 built `voice.say`, the check a generated sentence must pass: every number must belong to the
@@ -281,6 +289,8 @@ comparison is only a comparison when the two sides are the same list.
 what class of input the checker is for before pointing it at the inputs you already have - a
 trivially-passing audit looks like a success and is the opposite of one.
 
+**Prevention:** 生成物用**独立于生成器**的检查器审计；拿同一套规则自证等于没查。
+
 ## 2026-12-05 — A cache that looked broken because I measured it while something else was writing
 
 Round 37 set out to explain the technology map's 17-second cold build. The first measurement said:
@@ -309,6 +319,8 @@ the serving path passes and check that nothing else is touching the file - and w
 disagrees with the first by an order of magnitude, the first thing to suspect is the conditions, not
 the code.
 
+**Prevention:** 测缓存/时效前先确认没有写者在跑（检查 load、库 mtime、进程），并把测量窗口写进结论。
+
 ## 2026-12-05 — A page tested at the function, and 404 for everyone
 
 Round 36 added `/person`. I verified it the way the earlier rounds had taught me: call `person_page`
@@ -328,6 +340,8 @@ for the gate; the mistake was running a subset chosen by the feature's name inst
 changed. A new page touches four things - handler, route, allowlist, tests - and a green suite over
 one of them says nothing about the other three.
 
+**Prevention:** 页面级结论必须打真实路由（HTTP 200 + 关键内容）；函数级测试只能证明函数，不能证明页面。
+
 ## 2026-12-05 — Re-serialising JSON is a silent rewrite
 
 Adding one entry to `config/radar/sources.json` produced a diff of **+154 −24**. I had used
@@ -342,6 +356,8 @@ I reverted the file and inserted the entry as text, keeping the file's own style
 re-formatting is not neutral - it hides the change inside itself and makes the reviewer read a
 formatter's opinion. Parse, modify, and serialise only when the file is generated; when it is
 hand-maintained, edit it as text.
+
+**Prevention:** 改 JSON 前先记原字节摘要；比较用 `read_bytes()`（`read_text()` 会把 CRLF 归一，掩盖差异）。
 
 ## 2026-12-05 — A 4-second first byte that was the network, and a warm cycle that could not have helped
 
@@ -407,6 +423,8 @@ they live outside every tree. A failed extraction now leaves the running release
 
 **The transferable part.** "Idempotent sync" is a claim about files that exist. For files that **stopped** existing, `--overwrite` is not sync at all,
 and a drift check that enumerates files inherits the same blind spot. Ask of every sync: what removes what is gone?
+
+**Prevention:** 发布解包到暂存目录再整棵替换，并在发布后校验文件清单——`--overwrite` 不会删除已移除的文件。
 
 ## 2026-12-05 — A script that overwrites itself mid-run, and a number taken under load
 

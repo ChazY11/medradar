@@ -36,8 +36,13 @@ ROOT = Path(__file__).resolve().parents[1]
 PLAN = ROOT / "docs" / "radar" / "MERGE_PLAN.md"
 
 
+#: 记录版的 SHA。原先读 `feat/intel-v2:medradar/radar/groups.py`，但该分支后来成了本分支——比较对象消失，
+#: 于是"他们的版本"变成了"我们的版本"，两条断言必然失败。这里钉到仍然保有那份代码的提交，比较才继续有意义。
+THEIRS_SHA = "86bd23a8"
+
+
 def _theirs() -> str:
-    return subprocess.run(["git", "show", "feat/intel-v2:medradar/radar/groups.py"],
+    return subprocess.run(["git", "show", f"{THEIRS_SHA}:medradar/radar/groups.py"],
                           capture_output=True, cwd=str(ROOT)).stdout.decode("utf-8", "replace")
 
 

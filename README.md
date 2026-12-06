@@ -307,7 +307,7 @@ Next, and explicitly **not done**:
 
 <!-- BEGIN GENERATED: status -->
 <!-- generated: do not edit by hand; regenerate with tools/governance/gen_views.py -->
-<!-- source-sha256: a9bf1852de829c79a9931d0cae0bcc9e3bcbdd103bc273685d245db32f2170a3 -->
+<!-- source-sha256: 6fc60419cc2006ff8c7f3646adce41248332d253b7a31c2da72fefdd8c159baf -->
 <!-- payload-sha256: d834df4349fa2ba26e90edcd1b166c73a76fa53255b45a1a128ae3b3f979bba7 -->
 **Project status** — generated from [`PROJECT_STATE.yaml`](PROJECT_STATE.yaml) at `2026-12-05T06:00:00+08:00` by `python tools/governance/gen_views.py`; edit the state file, never this block.
 
