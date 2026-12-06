@@ -82,7 +82,29 @@ cd "$REL" || exit 1
 step sec_edgar "$PY" tools/ops/scan_commercial_events.py --watchlist --since "$(date -d '3 days ago' +%Y-%m-%d)" --limit 8 --store "$DB"
 step hkex_news "$PY" tools/ops/scan_hkex.py --days 3 --store "$DB"
 step openfda "$PY" tools/ops/scan_regulatory.py --days 3 --store "$DB"
+# Round 127: `openfda` is one ledger row covering three sub-sources, so its "cadence" hid which of them was late. The regulatory scanner
+# already prints one line per sub-source; record those as their own rows so the latency report can name the slow one instead of the group.
+split_openfda() {
+  at=$(date -Is)
+  for sub in openfda_510k openfda_recall openfda_maude; do
+    line=$(grep -E "^ *$sub " "$WORK/openfda.log" 2>/dev/null | head -1)
+    [ -n "$line" ] || continue
+    new=$(echo "$line" | grep -oE '新增 [0-9]+' | grep -oE '[0-9]+' || echo 0)
+    upd=$(echo "$line" | grep -oE '更新 [0-9]+' | grep -oE '[0-9]+' || echo 0)
+    "$PY" - "$OUT" "$at" "$sub" "$new" "$upd" <<'PYEOF' 2>/dev/null || true
+import json, sys
+path, at, source, stored, updated = sys.argv[1:6]
+with open(path, "a", encoding="utf-8") as handle:
+    handle.write(json.dumps({"at": at, "source": source, "ok": True,
+                             "found": int(stored) + int(updated), "stored": int(stored),
+                             "updated": int(updated), "note": f"sub-source of openfda: new={stored} upd={updated}"},
+                            ensure_ascii=False) + "\n")
+PYEOF
+  done
+}
+
 step news "$PY" tools/ops/scan_news_leads.py --store "$DB"
+split_openfda
 
 echo "[$(date -Is)] events done: $((TOTAL - FAILED))/$TOTAL sources ok"
 [ "$FAILED" -lt "$TOTAL" ] || exit 1
