@@ -19306,3 +19306,39 @@ def test_document_entries_reads_the_stores_own_identifier_field(tmp_path):
     assert entries == [{"k_number": "K250063", "status": "text", "text_chars": 123,
                         "sections": 1}]
     assert document_k_numbers(corpus) == ["K250063"]
+
+
+def test_an_expired_cursor_is_restarted_not_reported_as_a_credential_problem():
+    """Round 114. 真实事故：openalex 连续失败 **2,312 次**，错误写「CREDENTIAL_REQUIRED: 401 … configure it」。
+
+    根因不是凭据。实测：11-24 保存的游标请求得到 **401**；同一查询用 `cursor=*` 得到 **200、200 条**。
+    OpenAlex 的 cursor 是易失状态，过期即 401，而我们的分类器把 401 一律读成"需要凭据"——于是来源被永久判死，
+    运维会去找一个根本不存在的 API key。
+
+    修法：**恢复**请求被拒时丢掉游标、重开这一片，只重试一次；首次请求被拒不重试（那是真的拒绝）。
+    """
+    from medradar.radar.adapters import openalex as oa
+    from medradar.radar.adapter import CollectContext
+    from medradar.radar.http import CredentialRequired
+
+    calls: list[dict] = []
+
+    class FakeFetcher:
+        def get_json(self, url, *, params=None, allow_not_found=False):
+            calls.append(dict(params or {}))
+            if (params or {}).get("cursor") != "*":
+                raise CredentialRequired("401 Unauthorized")
+            return {"results": [], "meta": {"count": 0, "next_cursor": None}}
+
+    class FakeTaxonomy(dict):
+        pass
+
+    adapter = oa.OpenAlexAdapter(FakeTaxonomy(), queries=oa.QUERIES[:1])
+    ctx = CollectContext(fetcher=FakeFetcher(), ledger=None)
+    scope = adapter.plan(ctx)[0]
+
+    page = adapter.fetch_page(ctx, scope, "STALE-CURSOR-FROM-LAST-WEEK")
+    assert page is not None
+    assert len(calls) == 2, "应当重开一次"
+    assert calls[0]["cursor"] == "STALE-CURSOR-FROM-LAST-WEEK"
+    assert calls[1]["cursor"] == "*", "重试必须用全新游标"
