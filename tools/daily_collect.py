@@ -294,6 +294,11 @@ def source_clinicaltrials(since: str) -> list[dict[str, Any]]:
 #: Which sources can answer a question about a past date. `True` means the request itself is date-scoped, so a
 #: backfilled day returns what really happened then; `False` means the source only publishes a current window, so
 #: a backfilled day carries the snapshot taken on the run date. Measured 2026-12-06, one request each.
+#: How far back the exchange window reaches from the brief date. The exchange publishes on its own schedule and
+#: a morning brief for a Monday has to carry the Friday filing. Repeat appearances across days are what the
+#: seen-index is for: day one prints it, day two marks it 往期 with its first date.
+HKEX_LOOKBACK_DAYS = 7
+
 DATE_AWARE = {
     "trial": True,       # filter.advanced=AREA[StudyFirstPostDate]RANGE[<date>,MAX]
     "clearance": True,   # decision_date sorted desc, narrowed by a cutoff in this file
@@ -323,8 +328,15 @@ def source_hkex(since: str, until: str | None = None) -> list[dict[str, Any]]:
     # Round 375: passing ISO dates with dashes made the exchange ignore the window and answer with whatever it liked -
     # measured 2026-12-06, a `2026-11-22 .. 2026-12-06` request returned a filing from **2025-11-02**. A window that is
     # silently not applied is worse than no window: the brief would print a year-old notice as today's.
+    # A brief published at 07:00 asks for its own date, and that date has barely started - so a same-day window
+    # answers 0 every morning. Measured 2026-12-06 on the box: hkex items=0 with the source healthy. The window
+    # therefore looks **back**, which is what a morning paper is for: Monday's brief has to carry Friday's filing.
     end = until or since
-    start_arg = since.replace("-", "")
+    try:
+        back = (dt.date.fromisoformat(since) - dt.timedelta(days=HKEX_LOOKBACK_DAYS)).isoformat()
+    except ValueError:
+        back = since
+    start_arg = back.replace("-", "")
     end_arg = end.replace("-", "")
     try:
         events, status = hkex.collect(start=start_arg, end=end_arg)
@@ -344,7 +356,7 @@ def source_hkex(since: str, until: str | None = None) -> list[dict[str, Any]]:
         # dropped here rather than trusted. A source that ignores its own window must not be able to put a year-old
         # notice into today's brief - measured 2026-12-06, a request for 2026-11-22..2026-12-06 answered with a
         # 2025-11-02 filing.
-        if published and not (since <= published[:10] <= end):
+        if published and not (back <= published[:10] <= end):
             continue
         # `normalise` builds the `sources` list itself from a flat `source`/`url` pair - every other source in this
         # file returns that shape. Round 375: returning a pre-built `sources` list raised
@@ -611,12 +623,16 @@ def enrich_with_llm(items: list[dict[str, Any]], *, key: str, model: str,
                     "summary": (item.get("summary") or "")[:220],
                     "source": item.get("source", "")} for offset, item in enumerate(chunk)]
         instruction = (
-            "你是医疗器械行业情报编辑。对下面每一条，给出："
+            "你是医疗器械行业情报编辑。对下面每一条，给出五个字段："
             "kind（只能是 merger / approval / clinical / regulatory / clearance / trial / other 之一）、"
             "summary（25 个汉字以内的中文摘要，只写这条自己说了什么，不要推测影响）、"
-            "importance（1-5 的整数，5 最重要；并购与审批高于常规清关）。"
+            "importance（1-5 的整数，5 最重要；并购与审批高于常规清关）、"
+            "why（40 个汉字以内，**这条为什么值得一类研发人员知道**。必须能指回标题或摘要里的字，"
+            "不能引入标题没有的公司、数字或监管程序。这会被印成「分析判断」。）、"
+            "unknown（30 个汉字以内，**要判断它的影响还缺什么**——例如「未披露交易金额」「未说明产品是否已在中国注册」。"
+            "如果你从标题就能确定影响，写「」空串。这会被印成「还不知道的」。）。"
             "不要编造标题里没有的事实。只输出 JSON：{\"items\":[{\"i\":序号,\"kind\":\"…\","
-            "\"summary\":\"…\",\"importance\":整数}]}"
+            "\"summary\":\"…\",\"importance\":整数,\"why\":\"…\",\"unknown\":\"…\"}]}"
         )
         body = json.dumps({
             "model": model,
@@ -625,7 +641,7 @@ def enrich_with_llm(items: list[dict[str, Any]], *, key: str, model: str,
                 {"role": "user", "content": instruction + "\n\n" + json.dumps(payload, ensure_ascii=False)},
             ],
             "temperature": 0,
-            "max_tokens": 2000,
+            "max_tokens": 3000,
             "response_format": {"type": "json_object"},
         }).encode()
         request = urllib.request.Request(
@@ -657,6 +673,16 @@ def enrich_with_llm(items: list[dict[str, Any]], *, key: str, model: str,
             if kind in allowed:
                 target["kind"] = kind
                 target["kind_source"] = "model"
+            # Round 377. Founder rule 5: 每条判断标「分析判断」或「推断」，并给依据；不能证实的地方写进「还不知道的」.
+            # The brief carried titles and a 25-character summary and **no judgement at all**. These two fields are
+            # that judgement, kept in their own keys so the page can label them as such - a reader must be able to
+            # tell a reported fact from the editor's inference without being told twice.
+            why = str(answer.get("why") or "").strip()
+            if why:
+                target["analysis"] = why[:80]
+            gap = str(answer.get("unknown") or "").strip()
+            if gap:
+                target["unknown"] = gap[:60]
             summary = str(answer.get("summary") or "").strip()
             if summary:
                 target["summary"] = summary[:200]
