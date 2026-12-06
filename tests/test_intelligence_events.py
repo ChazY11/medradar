@@ -616,7 +616,14 @@ def _routes_of(create_app):
             app = factory()
         except Exception:
             continue
-        routes = getattr(getattr(app, "router", None), "routes", None) or []
-        if any(isinstance(r, APIRoute) for r in routes):
-            return routes
+        # 应用外面可能包着 ASGI 中间件（alpha gate、导出闸门），它们只有 `.app` 没有 `.routes`。
+        # 顺着 `.app` 往下找到真正持有路由表的那一层——否则"路由表里没有 /healthz"其实是"我找错了一层"。
+        for _ in range(6):
+            routes = getattr(getattr(app, "router", None), "routes", None)
+            if routes and any(isinstance(r, APIRoute) for r in routes):
+                return routes
+            inner = getattr(app, "app", None)
+            if inner is None:
+                break
+            app = inner
     return []
