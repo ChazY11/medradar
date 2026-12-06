@@ -19496,3 +19496,26 @@ def test_the_attribution_share_is_computed_everywhere_it_appears():
     # the figure appears twice and both come from the same computation
     assert plain.count("25.0%") == 2, plain
     assert "三成" not in plain
+
+
+def test_one_unreachable_page_does_not_abort_the_whole_warm_pass():
+    """硬化工期 4/30：单页失败只记录，不中止整轮。
+
+    实测 2026-12-07：`fetch` 抛出的 RuntimeError 会冒到 `main`，打印「说不了」后 `return 3`——**18 页里任何一页慢到超时，
+    整轮 warm 就放弃**。于是每次 restart 后的 warm 都半途而废，页面永远是冷的，读者永远付冷钱。
+    正确语义：能热的都热上，慢的记下来；只有**每一页都够不着**才算"服务不可达"（退出码 3）。
+    """
+    import subprocess
+    import sys
+    from pathlib import Path as _P
+
+    repo = _P(__file__).resolve().parents[1]
+    # 打到一个必定拒绝连接的端口：单页失败不该抛异常，而是返回一个 error 状态
+    code = ("import sys; sys.path.insert(0, r'%s');"
+            "from tools.warm_pages import _safe_fetch;"
+            "status, seconds, size = _safe_fetch('http://127.0.0.1:1', '/ops', '', 1.0);"
+            "print(status, seconds, size)") % str(repo)
+    proc = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, timeout=120, cwd=str(repo))
+    assert proc.returncode == 0, proc.stderr[-400:]
+    status = proc.stdout.strip().split()[0]
+    assert status.startswith("error:"), f"单页失败应返回 error 状态而不是抛异常，实际 {proc.stdout!r}"
