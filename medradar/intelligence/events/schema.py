@@ -200,7 +200,12 @@ def link_deal_states(events: Iterable[Event]) -> list[Event]:
         if acquirer is None or target is None:
             others.append(event)
             continue
-        groups.setdefault((_norm(acquirer.name), _norm(target.name)), []).append(event)
+        # Round 119：按**归一化实体**聚合，而不是按字面名。英文申报写 "Scivita Medical Technology Co., Ltd."，
+        # 中文报道写"新光维医疗"——那是同一家标的；不归一就会变成两条交易、两套状态、两次"发现"。
+        # 注意：`event_id` 仍用字面名（改它会让库里已有事件的 id 漂移），归一只用在**聚合层**。
+        from .entity_alias import canonical
+
+        groups.setdefault((canonical(acquirer.name), canonical(target.name)), []).append(event)
 
     linked: list[Event] = []
     for stages in groups.values():

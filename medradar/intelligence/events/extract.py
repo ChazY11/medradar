@@ -36,7 +36,7 @@ _FILER_SIGNED = re.compile(
     r"(?:a|an|the)\s+(?:definitive\s+)?(?:agreement|merger agreement)\s+"
     r"(?:to acquire|to purchase|for the acquisition of)\s+"
     r"(?:(?P<pct>\d{1,3})\s*(?:percent|%)\s+of\s+)?"
-    r"(?P<target>[A-Z][^.,;()]{2,90})",
+    r"(?P<target>[A-Z\u4e00-\u9fff][^.,;()]{2,90})",
     re.IGNORECASE,
 )
 
@@ -45,7 +45,7 @@ _FILER_COMPLETED = re.compile(
     rf"{_DATE}[, ]*(?:we|the Company|our company)\s+(?:completed|closed|consummated)\s+"
     r"(?:our\s+|the\s+)?(?:acquisition|purchase)\s+of\s+"
     r"(?:(?P<pct>\d{1,3})\s*(?:percent|%)\s+of\s+)?"
-    r"(?P<target>[A-Z][^.,;()]{2,90})",
+    r"(?P<target>[A-Z\u4e00-\u9fff][^.,;()]{2,90})",
     re.IGNORECASE,
 )
 
@@ -54,7 +54,7 @@ _THIRD_PARTY = re.compile(
     rf"{_DATE}[, ]*(?P<acquirer>[A-Z][\w&.,'\- ]{{2,60}}?)\s+"
     r"(?:acquired|completed the acquisition of)\s+"
     r"(?:(?P<pct>\d{1,3})\s*(?:percent|%)\s+of\s+)?"
-    r"(?P<target>[A-Z][^.,;()]{2,90})",
+    r"(?P<target>[A-Z\u4e00-\u9fff][^.,;()]{2,90})",
     re.IGNORECASE,
 )
 
