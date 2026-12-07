@@ -90,6 +90,44 @@ CLINICAL_WORDS = ("trial", "study", "endpoint", "efficacy", "safety result", "ph
 REGULATORY_WORDS = ("recall", "warning letter", "guidance", "rule", "policy", "reimbursement", "medicare")
 
 
+def _newest_of(items: list[dict[str, Any]]) -> str:
+    """The newest publication date among these rows, or "" when none carries one.
+
+    Not the same question as the row count: a source can hand back ten rows and every one of them be a week old. That
+    is what a stopped publication looks like from inside, and it is the fact round 406 puts on the page.
+    """
+    stamps = []
+    for item in items:
+        stamp = _day_of(str(item.get("published_raw") or ""))
+        if stamp:
+            stamps.append(stamp)
+    return max(stamps) if stamps else ""
+
+
+def _day_of(raw: str) -> str:
+    """A `YYYY-MM-DD` day from whatever a source publishes, or "" when it cannot be read.
+
+    Sources do not agree on a format: openFDA and ClinicalTrials send `2026-11-22`, MedTech Dive sends
+    `Wed, 02 Dec 2026 14:49:19 -0500`, the exchange sends `2026-12-01`. Measured 2026-12-07: without this, `news`
+    reported its own newest as the whole RFC-822 string, which compares as text against a date and always loses.
+    """
+    text = raw.strip()
+    if not text:
+        return ""
+    if len(text) >= 10 and text[4:5] == "-" and text[7:8] == "-":
+        return text[:10]
+    # RFC 822 / 1123: 「Wed, 02 Dec 2026 14:49:19 -0500」. `email.utils` handles the offsets and the weekday prefix.
+    try:
+        from email.utils import parsedate_to_datetime
+
+        parsed = parsedate_to_datetime(text)
+        if parsed is not None:
+            return parsed.date().isoformat()
+    except Exception:  # noqa: BLE001 - an unparseable date is unknown, never guessed
+        return ""
+    return ""
+
+
 def _clean(text: str) -> str:
     """Strip tags and entities from a feed snippet. Feeds embed whole figures."""
     value = re.sub(r"<[^>]+>", " ", text or "")
@@ -914,12 +952,19 @@ def build(date: str, *, db: Path | None = None, offline: list[dict[str, Any]] | 
                 else:
                     items = function()  # type: ignore[call-arg]
                 fetched.extend(items)
+                # Round 406. A comment above already names the shape - a source that never runs looks exactly like a
+                # source with nothing to say - and `ok`/`items` answer only half of it. Measured 2026-12-07: the
+                # openFDA 510(k) feed had published nothing since 2026-11-22, fifteen days, and the brief could not
+                # say so because the lane carried rows and therefore looked healthy. `newest` is the source's own
+                # latest publication date, which is a different fact from how many rows we read, and it is what lets
+                # the page tell a quiet source from a stopped one.
                 status.append({"source": label, "ok": True, "items": len(items), "error": "",
-                               "date_aware": DATE_AWARE.get(label, False)})
+                               "date_aware": DATE_AWARE.get(label, False),
+                               "newest": _newest_of(items)})
             except Exception as error:  # noqa: BLE001
                 status.append({"source": label, "ok": False, "items": 0,
                                "error": f"{type(error).__name__}: {error}"[:120],
-                               "date_aware": DATE_AWARE.get(label, False)})
+                               "date_aware": DATE_AWARE.get(label, False), "newest": ""})
     items = rank(normalise(fetched, names))
     attached = attach_context(items, db)
 

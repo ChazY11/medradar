@@ -386,7 +386,33 @@ def _is_hollow(item: Mapping[str, Any]) -> bool:
         return False
 
 
-def _sources_block(payload: Mapping[str, Any]) -> str:
+#: A source whose newest publication is older than this is called out. Three days covers a weekend push; beyond that
+#: the lane is either stopped or publishing on its own slow schedule, and either way the reader should know before
+#: reading its rows as today's news.
+STALE_SOURCE_DAYS = 3
+
+
+def _freshness_note(entry: Mapping[str, Any], day: str | None) -> str:
+    """`· 最新 2026-11-22（15 天前，这个源停了）`, or nothing when the entry carries no date.
+
+    Nothing is said when the date is unknown: a row with `newest: ""` means we could not read a date, which is a
+    different statement from "it is fresh" and must not be dressed as one.
+    """
+    newest = str(entry.get("newest") or "").strip()
+    if not newest:
+        return ""
+    age = _age_days(newest, day) if day else None
+    if age is None:
+        return f' · 最新 {esc(newest)}'
+    if age <= 0:
+        return f' · 最新 {esc(newest)}（就是这一天）'
+    if age > STALE_SOURCE_DAYS:
+        return (f' · 最新 <b>{esc(newest)}</b>（{age} 天前，'
+                f'<b>这一路已经不是当天的情报了</b>）')
+    return f' · 最新 {esc(newest)}（{age} 天前）'
+
+
+def _sources_block(payload: Mapping[str, Any], day: str | None = None) -> str:
     rows = []
     for entry in payload.get("sources") or []:
         ok = bool(entry.get("ok"))
@@ -398,8 +424,14 @@ def _sources_block(payload: Mapping[str, Any]) -> str:
         key = str(entry.get("source"))
         name = SOURCE_LABEL.get(key)
         label = esc(name) if name else f'<code>{esc(key)}</code>（未命名的源）'
+        # Round 407. `N 条` answers "did we read it" and says nothing about "is it still publishing". Measured
+        # 2026-12-07: the openFDA 510(k) feed had published nothing since 2026-11-22 - fifteen days - and still handed
+        # back ten rows, so this table showed it as healthy beside four live sources and the brief printed its rows as
+        # if they were current. The figure beside each source is now **its own newest publication date**, which is the
+        # fact that distinguishes a quiet source from a stopped one.
+        freshness = _freshness_note(entry, day)
         rows.append(f'<tr><td>{label}</td>'
-                    f'<td>{mark}</td><td class="small">{detail}</td></tr>')
+                    f'<td>{mark}</td><td class="small">{detail}{freshness}</td></tr>')
     failed = [e for e in (payload.get("sources") or []) if not e.get("ok")]
     note = ""
     if failed:
@@ -477,7 +509,7 @@ def page(date: str, payload: Mapping[str, Any] | None, *, dates: Sequence[str] =
         + f'<p class="small muted">生成于 {esc(payload.get("generated_at"))}。'
         + esc(payload.get("method") or "") + '</p>'
         + listing
-        + _sources_block(payload)
+        + _sources_block(payload, date)
         + _coverage_block(root=root)
         + '<p class="small muted"><a href="/intel">深度报道与并购分析 →</a></p>'
     )
