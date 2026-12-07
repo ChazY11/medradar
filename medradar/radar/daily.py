@@ -532,6 +532,7 @@ def page(date: str, payload: Mapping[str, Any] | None, *, dates: Sequence[str] =
            if counts.get("repeats") else '')
         + '。不需要搜索，从上往下读就是这一天的行业动态。</p>'
         + _quiet_note(items, date)
+        + _cold_lanes(payload, date)
         + _backfill_banner(payload)
         + _staleness_banner(date, today)
         + '<p class="small muted">' + " · ".join(nav) + '</p>'
@@ -566,6 +567,48 @@ def index(*, root: Path | None = None, layout: Any = None, crumbs: Any = None) -
         links = " · ".join(f'<a href="/daily/{esc(d)}">{esc(d)}</a>' for d in dates[:30])
         rendered = rendered.replace('</main>', f'<p class="small muted">历史：{links}</p></main>', 1)
     return rendered
+
+def _cold_lanes(payload: Mapping[str, Any], date: str) -> str:
+    """Name the sources that have gone cold, at the top of the page rather than two screens down.
+
+    Round 420. The paragraph above says 「四个源里最新的一条发布于 N 天前」, and that number is computed from the
+    **items** - so it answers "how old is the newest thing we printed", not "is one of the five lanes stopped".
+    Measured 2026-12-07: it read 「3 天前」 while the openFDA 510(k) feed had published nothing since 2026-11-22,
+    fourteen days. A reader who stops after the first paragraph learned a reassuring number and missed the fact that
+    a whole lane of the industry was invisible.
+
+    So the lanes are named here, with their own age and their own threshold. A reader who reads one paragraph now
+    knows which parts of the world this brief cannot see.
+    """
+    cold = []
+    for entry in payload.get("sources") or []:
+        if not entry.get("ok"):
+            continue
+        key = str(entry.get("source") or "")
+        # The publisher's own dataset date outranks the newest row, the same order `_freshness_note` uses.
+        reference = str(entry.get("dataset_updated") or entry.get("newest") or "").strip()
+        if not reference:
+            continue
+        age = _age_days(reference, date) if date else None
+        if age is None or age <= stale_after(key):
+            continue
+        label = SOURCE_LABEL.get(key) or key
+        cold.append(f'{esc(label)} <b>{age} 天</b>')
+
+    failed = [e for e in (payload.get("sources") or []) if not e.get("ok")]
+    if not cold and not failed:
+        return ""
+
+    parts = []
+    if cold:
+        parts.append('这一天的简报里有 <b>%d 路</b>已经不是当天的情报了：%s。'
+                     '它们的内容仍在下文，但请按各自的天数打折读——'
+                     '空着的那一块行业，不是没发生事，是我们这几周没看见。'
+                     % (len(cold), " · ".join(cold)))
+    if failed:
+        parts.append('另有 <b>%d 路</b>这次没取到。' % len(failed))
+    return '<p class="lede">' + " ".join(parts) + '</p>'
+
 
 def _staleness_banner(newest: str, today: str | None = None) -> str:
     """Say how old the newest brief is, when it is not today's.
