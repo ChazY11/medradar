@@ -15,8 +15,18 @@ Type=oneshot
 User=medradar
 Group=medradar
 Environment=HOME=/srv/medradar
+# Round 140：技术图谱预计算要按**部署真实路径**找图库。unit 不设这个变量时，`radar_paths(None)` 会解析到发布目录里的
+# `data/radar/graph.db`（不存在），于是日志写「图库不存在，跳过」——预计算静默失效，接口继续 503。实测原话：
+#   [map ] 图库不存在，跳过：/srv/medradar/radar/releases/intel-v4-.../data/radar/graph.db
+Environment=MEDRADAR_RADAR_DIR=/srv/medradar/data/radar
 WorkingDirectory=/srv/medradar
 ExecStartPre=-/bin/sh -c 'for i in $(seq 1 30); do curl -sf -o /dev/null http://127.0.0.1:8791/healthz && exit 0; sleep 1; done'
+# Round 140（硬化工期 12/30）：**让读者永远先拿到机器。**
+# 实测 2026-12-08：warm 一跑就是几分钟（4 路页面 + 技术图谱预计算 42.6 秒），期间 `/`、`/sources` 被打到 000；
+# 而 warm 是后台整理工作，它晚几秒没有任何人受损。`Nice` 与 idle 的 IO 调度把优先级让给 web 进程。
+Nice=10
+IOSchedulingClass=idle
+IOSchedulingPriority=7
 ExecStart=/srv/medradar/radar-venv/bin/python /srv/medradar/radar/releases/intel-v4-202611231850/tools/warm_pages.py --jobs 4
 # Round 132：4 路并行。串行 18 页在冷态下要 3–6 分钟，而每次 web 重启都会杀掉重来——于是永远热不了。
 TimeoutStartSec=300
