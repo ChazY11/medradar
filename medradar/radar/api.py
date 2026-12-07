@@ -207,6 +207,36 @@ _VIEW_JOBS_LOCK = threading.Lock()
 _VIEW_JOB_TIMEOUT_SECONDS = 600.0
 
 
+def _reap_orphan_view_jobs() -> None:
+    """服务启动时清掉上一世留下的 view/snapshot 子进程。
+
+    第 10 轮实测到的真实故障：一个子进程**活过了服务重启**，继续读 499 MB、写 232 MB，把站点拖到全 000，
+    而 `systemctl` 显示 active、重启计数 0——凶手是个孤儿。`PR_SET_PDEATHSIG` 在 `preexec_fn` 里没生效（实测重启后仍在），
+    所以退回到最可靠的一招：**新的我启动时，把旧的同类都收掉**。这个进程自己刚从 systemd 起来，任何还在跑的同类都必然是遗孤。
+    """
+    import os as _os
+    import signal as _signal
+
+    try:
+        me = _os.getpid()
+        for entry in _os.listdir("/proc"):
+            if not entry.isdigit() or int(entry) == me:
+                continue
+            try:
+                with open(f"/proc/{entry}/cmdline", "rb") as handle:
+                    command = handle.read().decode("utf-8", "replace")
+            except OSError:
+                continue
+            if "medradar.radar.view_job" not in command and "medradar.tkg.snapshot_job" not in command:
+                continue
+            try:
+                _os.kill(int(entry), _signal.SIGKILL)
+            except OSError:
+                pass
+    except OSError:
+        pass          # 没有 /proc 的平台（Windows/macOS 开发机）什么都不做
+
+
 def _map_payload_via_job(params: dict[str, Any], cache_dir: Path) -> dict[str, Any] | None:
     """技术图谱在**子进程**里算，父进程只读它写出的 JSON。
 
@@ -247,11 +277,20 @@ def _map_payload_via_job(params: dict[str, Any], cache_dir: Path) -> dict[str, A
                 # 第 10 轮实测：仅仅"移出进程"不够——子进程读 499 MB、写 232 MB，把 2 核机器拖到 healthz 间歇 000。
                 # GIL 冻结换成了资源饥饿。所以子进程以**最低优先级**跑：web 进程永远先拿到 CPU 与 IO。
                 def _deprioritise() -> None:            # 在子进程里执行（preexec_fn）
+                    """最低优先级 + **父死子亡**。
+
+                    第 10 轮实测到的真实故障：一个 view_job 子进程**活过了服务重启**，继续读 499 MB / 写 232 MB，
+                    把站点拖到全 000，而 `systemctl` 显示服务 active、重启计数 0 —— 查了三轮才发现凶手是个孤儿进程。
+                    `PR_SET_PDEATHSIG` 让内核在父进程消失时直接杀掉它，不依赖谁记得清理。
+                    """
                     try:
+                        import ctypes
                         import os as _os
+                        import signal as _signal
 
                         _os.nice(19)
-                    except Exception:  # noqa: BLE001
+                        ctypes.CDLL("libc.so.6", use_errno=True).prctl(1, _signal.SIGKILL)  # PR_SET_PDEATHSIG = 1
+                    except Exception:  # noqa: BLE001 - 平台不支持就退回纯 nice
                         pass
 
                 command = [_sys.executable, "-m", "medradar.radar.view_job",
@@ -389,6 +428,8 @@ def _cut(mode: str, at: str | None) -> tuple[str | None, str | None, str]:
 
 def build_router(service: RadarService | None = None) -> APIRouter:
     svc = service or RadarService()
+    # 启动即收孤：上一世的服务若被强杀，它的子进程可能还活着并占着 CPU/IO（第 10 轮的实测故障）。
+    _reap_orphan_view_jobs()
     router = APIRouter(prefix="/api/radar", tags=["radar"])
 
     #: The module-level view cache is shared by every service in the process, so its keys carry this
