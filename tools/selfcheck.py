@@ -367,7 +367,11 @@ HOST_ONLY = {"night verdict": "工作机上没有夜间账本",
 
 #: 这几项会连续请求重页/导出，实测把单 worker 占满：跑一次自检，站点 30 秒以上全部 20 秒超时。
 #: 它们是"深度"检查，不是"每分钟"检查——盒子忙的时候跳过并如实说"说不了"，比把产品拖死诚实。
-HEAVY_CHECKS = frozenset({"basis check", "export parity", "population match", "pages warm", "number census"})
+# 实测（部署后自检期间逐秒问站点）：闸门挡住前 5 项后，站点在头 28 秒恢复正常（0.005–0.04 秒），随后又掉到 20 秒超时——
+# 因为 `export audit` 跑了 **180 秒**（它打 /download）、`marked cells` 跑了 **75 秒**。所以"重"不是按名字猜的，
+# 是按实测秒数补进来的：两项都进闸门。
+HEAVY_CHECKS = frozenset({"basis check", "export parity", "population match", "pages warm", "number census",
+                          "export audit", "marked cells", "first-party links"})
 
 
 def _load1() -> float:
