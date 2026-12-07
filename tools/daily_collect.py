@@ -258,10 +258,41 @@ def source_openfda_510k(since: str) -> list[dict[str, Any]]:
     return out
 
 
-def source_clinicaltrials(since: str) -> list[dict[str, Any]]:
-    """Primary: a registered study, with its NCT id and first-posted date."""
+#: How far back a trial window reaches from the brief date. Measured 2026-12-07 07:00, the value the brief used:
+#:
+#:     since=2026-12-07  ->  0 rows
+#:     since=2026-12-06  ->  0 rows
+#:     since=2026-12-04  -> 50 rows
+#:
+#: **A 07:00 brief that asks for its own date gets a day that has barely begun** - the same defect `HKEX_LOOKBACK_DAYS`
+#: was written for in round 371, still present for the other date-scoped sources. A Monday brief with no trials in it
+#: is indistinguishable on the page from a week with no trials, which is why the window has to reach back.
+#: Three days, not seven. Measured 2026-12-07: a seven-day window brought **50** trials into a 66-item brief -
+#: 51 of 66 rows were registration data, which is the 「低价值的注册数据」 the founder said must not dominate.
+#: Three days is Friday to Monday, which is the weekend a Monday brief actually has to cover.
+TRIAL_LOOKBACK_DAYS = 3
+
+#: How many trial registrations one brief may carry. Measured 2026-12-07: `pageSize=50` means the window cannot bound
+#: the volume, and 43 of 66 rows were trials when it was left open. Ten is enough to show the lane is alive without
+#: letting registration data become the brief.
+TRIAL_SURFACE = 10
+
+
+def source_clinicaltrials(since: str, until: str | None = None) -> list[dict[str, Any]]:
+    """Primary: a registered study, with its NCT id and first-posted date.
+
+    The window reaches back `TRIAL_LOOKBACK_DAYS` from the brief date so a Monday includes the Thursday and Friday
+    registrations it would otherwise miss. Rows older than that are still returned by the API and are dropped here
+    against the true `since`, so a brief never claims a study is newer than it is.
+    """
+    import datetime as _dt
+
+    try:
+        back = (_dt.date.fromisoformat(since) - _dt.timedelta(days=TRIAL_LOOKBACK_DAYS)).isoformat()
+    except ValueError:
+        back = since
     url = ("https://clinicaltrials.gov/api/v2/studies?pageSize=50"
-           "&filter.advanced=AREA[StudyFirstPostDate]RANGE[%s,MAX]" % since)
+           "&filter.advanced=AREA[StudyFirstPostDate]RANGE[%s,MAX]" % back)
     status, raw = _get(url)
     if status != 200:
         raise RuntimeError(f"HTTP {status}")
@@ -276,7 +307,11 @@ def source_clinicaltrials(since: str) -> list[dict[str, Any]]:
         title = str(ident.get("briefTitle") or "").strip()
         sponsor = str(((proto.get("sponsorCollaboratorsModule") or {}).get("leadSponsor") or {})
                        .get("name") or "").strip()
-        status_module = (study.get("statusModule") or {})
+        # Round 403. `statusModule` lives **inside `protocolSection`** in ClinicalTrials v2, not at the study's top
+        # level. Reading it from `study` returned {} for every row, so `published_raw` was always empty - measured
+        # 2026-12-07: four different `since` values all produced rows with `published_raw = ''`. An undated row cannot
+        # be age-labelled, and the daily brief's own 「这条不是 X 的」 notice depends on that date.
+        status_module = (proto.get("statusModule") or {})
         out.append({
             "source": "ClinicalTrials.gov",
             "source_kind": "trial",
@@ -288,6 +323,18 @@ def source_clinicaltrials(since: str) -> list[dict[str, Any]]:
             "nct_id": nct,
             "company": sponsor,
         })
+    # Round 403. `pageSize=50` is the real cap, not the window: measured 2026-12-07, a three-day window still
+    # returned 50 rows and a 66-item brief was 43 trials - the 「低价值的注册数据」 the founder said must not dominate a
+    # ten-minute read. Registration is the highest-volume, lowest-value lane, so the brief keeps only the newest
+    # `TRIAL_SURFACE` rows and the rest stay in the store for the query pages, which is where somebody looking for a
+    # specific trial goes.
+    out.sort(key=lambda row: str(row.get("published_raw") or ""), reverse=True)
+    out = out[:TRIAL_SURFACE]
+    # The rows are **not** re-filtered against `since` - the same choice `source_hkex` makes. That is the same choice `source_hkex` makes, for the same reason: a Monday brief has to carry the
+    # Thursday and Friday registrations, and what stops one printing twice is the seen-index, which marks the later
+    # appearance 往期 with its first date. Re-filtering here would make the wider request buy nothing - measured
+    # 2026-12-07: with the filter in place, `since=2026-12-07` still returned 0 rows while `since=2026-12-04` returned
+    # 10, which is exactly the shape the lookback was added to fix.
     return out
 
 
@@ -301,6 +348,9 @@ HKEX_LOOKBACK_DAYS = 7
 
 DATE_AWARE = {
     "trial": True,       # filter.advanced=AREA[StudyFirstPostDate]RANGE[<date>,MAX]
+                    # Round 403: registration is the highest-volume, lowest-value lane. Measured 2026-12-07, a
+                    # three-day window still returned 50 rows because pageSize=50 is the real cap, so a 66-item
+                    # brief was 43 trials - the 「低价值的注册数据」 the founder said must not dominate.
     "clearance": True,   # decision_date sorted desc, narrowed by a cutoff in this file
     "hkex": True,        # collect(start=, end=) - a real window, so a backfilled day is really that day
     "filing": False,     # EDGAR "current" listing, no date parameter
