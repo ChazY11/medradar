@@ -16,7 +16,7 @@
 #     this file is being edited. Do not record branch-only capabilities here.
 
 schema: medradar.project_state.v2
-generated_at: "2026-12-05T06:00:00+08:00"
+generated_at: "2026-12-07T08:35:00+08:00"
 
 # Files that are RENDERED from this one and therefore are not independent claims.
 # They inherit this file's ref and scope, so a tool must not compare their numbers
@@ -37,12 +37,12 @@ project:
 
 git:
   ref: origin/main
-  head: be0f5e46ccd2fd1784933e8854035bb4c00091ad
-  short: be0f5e4
-  committed_at: "2026-12-04T12:25:05Z"
-  commit_subject: "Merge pull request #106 from ChazY11/feat/intel-v2"
-  observed_at: "2026-11-03T04:26:31+08:00"
-  tracked_files: 2061
+  head: 8887eb5677215cfb2c42457ed28b0948c2024f21
+  short: 8887eb5
+  committed_at: "2026-12-07T08:32:00+08:00"
+  commit_subject: "chore: regenerate the tool index"
+  observed_at: "2026-12-07T08:35:00+08:00"
+  tracked_files: 2408
   workflows:
     - ci
     - forecast-cycle

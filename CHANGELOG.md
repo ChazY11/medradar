@@ -5,13 +5,13 @@ This is a research tool; "fixed" means a documented behaviour changed.
 
 <!-- BEGIN GENERATED: unreleased -->
 <!-- generated: do not edit by hand; regenerate with tools/governance/gen_views.py -->
-<!-- source-sha256: 6fc60419cc2006ff8c7f3646adce41248332d253b7a31c2da72fefdd8c159baf -->
-<!-- payload-sha256: a2fb46dd6e1d6746f37c9d95d0d50a6a82f8dd8f2331cb80aa9be7b6108b4279 -->
+<!-- source-sha256: 8c684f3c7b83137f48c014692ce816ebd3a3c23583c34cf53a6e6123faa049b6 -->
+<!-- payload-sha256: d6d5e9477d685a965520e63b155b730ecffe4e13285afa46353bcc113aa23561 -->
 ## [Unreleased] — generated governance snapshot
 
-_Snapshot of [`PROJECT_STATE.yaml`](PROJECT_STATE.yaml) at `2026-12-05T06:00:00+08:00`. Regenerate with `python tools/governance/gen_views.py`; do not edit this block by hand._
+_Snapshot of [`PROJECT_STATE.yaml`](PROJECT_STATE.yaml) at `2026-12-07T08:35:00+08:00`. Regenerate with `python tools/governance/gen_views.py`; do not edit this block by hand._
 
-- **Observed main head:** `be0f5e4` (2026-12-04) — may lag main; stale-but-ancestor is a warning
+- **Observed main head:** `8887eb5` (2026-12-07) — may lag main; stale-but-ancestor is a warning
 - **Verified baseline:** `be0f5e46ccd2fd1784933e8854035bb4c00091ad`; release **0.5.0**
 - **Tests:** 2,329 passed, 2 skipped, 0 failed (2,331 collected)
 - **Capabilities:** 7 working, 6 draft, 1 retired
