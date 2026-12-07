@@ -593,7 +593,15 @@ def _cold_lanes(payload: Mapping[str, Any], date: str) -> str:
         if age is None or age <= stale_after(key):
             continue
         label = SOURCE_LABEL.get(key) or key
-        cold.append(f'{esc(label)} <b>{age} 天</b>')
+        # Round 422. **The date, not only the count.** 「14 天」 tells a reader who looks every morning that the lane
+        # is cold; it tells a reader who looks once a week nothing, because they cannot tell whether the number grew
+        # since last time or has been sitting at fourteen for a fortnight. Naming the day the lane last published
+        # answers that without a second piece of state: 「自 2026-11-23 起」 stays the same until the lane moves.
+        #
+        # `reference` is the publisher's own date when there is one, which is the sharper fact - openFDA says
+        # `meta.last_updated: 2026-11-23` while its newest decision is 2026-11-22, and the former is what tells a
+        # reader when to look again.
+        cold.append(f'{esc(label)} 自 <b>{esc(reference[:10])}</b> 起 <b>{age} 天</b>')
 
     failed = [e for e in (payload.get("sources") or []) if not e.get("ok")]
     if not cold and not failed:

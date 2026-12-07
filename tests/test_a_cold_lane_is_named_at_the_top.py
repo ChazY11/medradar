@@ -77,6 +77,16 @@ def test_the_dataset_date_outranks_the_newest_row():
     assert "14 天" in out, "the publisher's date is 14 days old even though a row is 1 day old"
 
 
+def test_the_day_the_lane_last_published_is_named():
+    """A weekly reader cannot tell whether the day count grew or has been sitting there; the start date can."""
+    out = _text({"sources": [
+        {"source": "clearance", "ok": True, "items": 10, "newest": "2026-11-22",
+         "dataset_updated": "2026-11-23"},
+    ]})
+    assert "自 2026-11-23 起" in out
+    assert "2026-11-22" not in out, "the publisher's date is the one that tells a reader when to look again"
+
+
 def test_the_sentence_is_placed_before_the_method_line():
     """A reader who stops after the opening must have seen it."""
     source = (ROOT / "medradar" / "radar" / "daily.py").read_text(encoding="utf-8")
