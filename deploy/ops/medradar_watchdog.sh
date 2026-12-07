@@ -10,6 +10,17 @@ if curl -sf -o /dev/null --max-time 8 "$URL"; then
   echo 0 > "$STATE"
   exit 0
 fi
+# Round 133（硬化工期 5/30）：**抢不到 CPU 不等于死了。**
+# 实测 2026-12-07：healthz 连续 6 分钟失败 → watchdog 重启 → SIGKILL 25 秒 → 读者看到 000；而重启后站点立刻回到
+# 0.003–0.075 秒。原因是这台 2 vCPU 的机器上同时跑着 web（配额 150%）、intel pipeline、cloudflared 与健康检查，
+# 一次重启修不好"CPU 被抢"，只会把正在服务的进程杀掉。所以：盒子忙的时候，失败**不计数**，并说清为什么。
+MAX_LOAD="${MEDRADAR_WATCHDOG_MAX_LOAD:-3.0}"
+LOAD1=$(awk '{print $1}' /proc/loadavg 2>/dev/null || echo 0)
+if awk -v l="$LOAD1" -v m="$MAX_LOAD" 'BEGIN{exit !(l > m)}'; then
+  logger -t medradar-watchdog "healthz failed but load1 ${LOAD1} > ${MAX_LOAD}: not counting (contention, not a wedge)"
+  exit 0
+fi
+
 n=$(( $(cat "$STATE" 2>/dev/null || echo 0) + 1 ))
 echo "$n" > "$STATE"
 logger -t medradar-watchdog "healthz failed $n/$LIMIT"
