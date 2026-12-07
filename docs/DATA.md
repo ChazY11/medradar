@@ -109,6 +109,7 @@
 | `sec_edgar_corpus` | SEC EDGAR 8-K 全文语料 | 公开时间取真实申报日；预申请、资格认定、临床暂停和拒绝受理独立分类 |
 | `fda_advisory_committee` | FDA Advisory Committee Calendar | ⚠️ **experimental / 当前不可用**：日历 `<tbody>` 由 Drupal/DataTables 在浏览器端渲染，静态 HTML 只有表头；解析 0 行时采集器返回 `status="empty"`（页面结构变化时为 `"source_changed"`）并写 warning，**绝不报 `ok`**。“截至日期”优先从 `<time datetime>` 元素解析；事件标 `estimated`，不进交易研究 |
 | `nmpa` | 本地 CSV 适配器 | 官网有 JS WAF 无法直接抓；详见缺口 1，未加载时报告显式写"不可用" |
+| `openfda_drug_enforcement` | openFDA `/drug/enforcement` | 事件日取 `recall_initiation_date`，公开日取 `report_date`（真实公报日，不用决定日冒充）；每周更新；一个 FDA 召回事件跨多条产品记录，行数不等于事件数；分页与官方 total 不一致时整轮拒写，返回 `partial`/`unavailable` 并说明原因 |
 
 时间口径：`event_date` 是事件发生日，`published_at` 是真实公开发布时间，`available_at` 是
 **回测允许使用**的时点。`available_at` 只能来自显式公开时间或真实 `published_at`，不再回退到
@@ -208,6 +209,11 @@ WHERE timestamp_quality = 'date'
     的日历 `<tbody>` 由 Drupal/DataTables 在浏览器端渲染，服务器返回的静态 HTML 只有 `<thead>`（实测 2026-11-02，
     HTTP 200 / 31,219 B，解析 0 行）。采集器现在在 0 行时返回 `status="empty"`（表结构消失时为 `"source_changed"`）
     并写 warning，不会假报 `ok`；在 FDA 提供静态或 JSON 端点前，AdCom 事件为 0，frontier 不含咨询委员会信号。
+13. **药品召回是周更，且晚于召回本身**：openFDA Enforcement Report 每周更新（`meta.last_updated`），
+    `report_date` 相对 `recall_initiation_date` 中位滞后 28 天、p90 55 天（2026-12-07 实测
+    `?search=report_date:[20250101 TO 20261231]&limit=1000` 的 1,000 行）。端点同日实测
+    `total=18,202`，同一 1,000 行样本**只对应 484 个 `event_id`**——行数是产品记录，
+    不是召回事件数；尚未分类的召回（`Not Yet Classified`）与企业新闻稿不在该端点内。
 
 ## 四、增长记录
 

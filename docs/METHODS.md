@@ -15,7 +15,7 @@ Every public act becomes one row in the `events` table:
 
 | Column | Meaning |
 |---|---|
-| `kind` | `510k` / `pma` / `device_recall` / `drug_approval` / `trial` / `advisory_committee` / `8k_catalyst` / `nmpa_registration` |
+| `kind` | `510k` / `pma` / `device_recall` / `drug_approval` / `drug_recall` / `trial` / `advisory_committee` / `8k_catalyst` / `nmpa_registration` |
 | `event_date` | date the act happened (decision date, approval date, trial first-posted date) |
 | `published_at` | when the source made it public; an openFDA decision date is **not** assumed to be public |
 | `first_seen_at` | when MedRadar first ingested it |
