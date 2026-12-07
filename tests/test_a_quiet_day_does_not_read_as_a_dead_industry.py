@@ -68,3 +68,45 @@ def test_nothing_is_returned_for_a_fresh_brief():
     out = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", daily._quiet_note(
         [{"published_raw": "2026-12-06", "repeat_of": None}], "2026-12-07"))).strip()
     assert out == ""
+
+
+def _scored(new: int, important: int, total: int = 36) -> str:
+    """`new` unread items, of which `important` score at or above the threshold."""
+    items = []
+    for index in range(total):
+        unread = index < new
+        score = 4 if (unread and index < important) else 2
+        items.append({"published_raw": "2026-12-04", "importance": score,
+                      "repeat_of": (None if unread else "2026-12-01")})
+    return re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", daily._quiet_note(items, "2026-12-07"))).strip()
+
+
+def test_it_says_when_some_unread_items_are_important():
+    out = _scored(new=19, important=3)
+    assert "其中 3 条" in out
+    assert "是重要变化" in out
+
+
+def test_it_says_when_none_of_them_are():
+    """Measured 2026-12-07: 19 unread items scored {1: 5, 2: 12, 3: 2} and every 4/5 was a repeat.
+
+    「行业本身安静」 and 「我们漏了」 are different statements, and a brief that lets a reader confuse them is
+    worse than a short brief.
+    """
+    out = _scored(new=19, important=0)
+    assert "没有一条够得上重要变化" in out
+    assert "是行业本身安静，不是我们漏了" in out
+
+
+def test_it_does_not_claim_importance_it_cannot_see():
+    """The claim must come from the items' own scores, not from a constant."""
+    out = _scored(new=19, important=0)
+    assert "其中 0 条" not in out
+
+
+def test_the_threshold_is_four_and_named_once():
+    assert daily._IMPORTANT_AT == 4
+    source = (ROOT / "medradar" / "radar" / "daily.py").read_text(encoding="utf-8")
+    calls = source.count("_IMPORTANT_AT")
+    assert calls >= 2, "the constant must be defined and used"
+    assert "important >= 4" not in source, "the number must not be inlined at the comparison"

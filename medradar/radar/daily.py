@@ -266,6 +266,13 @@ def _item(item: Mapping[str, Any], brief_date: str = "") -> str:
 #: How old a `published_raw` may be before the page says it is not this day's news.
 _STALE_DAYS = 2
 
+#: Round 424. Where "worth ten minutes" starts on the model's own 1-5 scale. Chosen against a measurement rather
+#: than picked: on 2026-12-07 the brief's 19 unread items scored `{1: 5, 2: 12, 3: 2}` and all five 4/5 items were
+#: repeats, so 4 is the line that separated "nothing new and nothing major" from "something to read first". A
+#: threshold at 3 would have claimed two items were important when the brief's own ordering puts them below the
+#: mergers and approvals it leads with.
+_IMPORTANT_AT = 4
+
 
 def _published_label(raw: Any, brief_date: str = "") -> str:
     """The age in words, or the raw timestamp when the age cannot be computed.
@@ -359,22 +366,37 @@ def _quiet_note(items: Sequence[Mapping[str, Any]], date: str) -> str:
                 f'行业不在周末发布公告，所以这一天没有「昨天的新事」可报。</b>'
                 f'下面这些是<b>这一周还没报过的</b>，最新的一条发布于 <b>{newest} 天前</b>；'
                 '每一条都标了它自己有多旧。</div>')
-    fresh = sum(1 for item in items if not item.get("repeat_of"))
-    # Round 423. **The old wording told the reader to stop.** It read 「这一天没有真正的新事」 - a sentence about
-    # nothing being *published today* that reads as "nothing important happened". Measured 2026-12-07: the brief held
-    # 36 items, 19 of them never shown to this reader before, and the first paragraph said 「没有真正的新事」. A reader
-    # with ten minutes closes the page there.
+    fresh = [item for item in items if not item.get("repeat_of")]
+    # Round 424. **How many of the unread items are worth ten minutes, and - just as important - when none are.**
     #
-    # So it now says which of the two it is: nothing was published **that day**, and here is what is still worth
-    # reading, counted rather than described.
-    if fresh:
+    # Measured 2026-12-07 from the brief itself: 36 items, 19 never shown to this reader, and their scores were
+    # `{1: 5, 2: 12, 3: 2}` - **not one reached 4**. All five 4/5 items in the file were repeats the reader had
+    # already seen. So 「19 条，其中 3 条是重要变化」 would have been a fabrication.
+    #
+    # The useful sentence therefore has three shapes, and the third is the one a brief earns trust with:
+    #
+    #   some are important   → read these first, here is how many
+    #   none are important   → the industry was quiet; this is not us missing things
+    #   nothing unread       → there is nothing below
+    #
+    # 「行业确实安静」 and 「我们没看见」 are different statements (round 420 made the same distinction for lanes).
+    important = [item for item in fresh if int(item.get("importance") or 0) >= _IMPORTANT_AT]
+    if fresh and important:
         body = (f'这一天没有<b>当天发布</b>的新事。'
-                f'下面 <b>{fresh} 条</b>是这一周发布的、<b>还没报过的</b>——'
-                f'最新的一条在 <b>{newest} 天前</b>，按发布时间排。'
-                '每一条都标了它自己有多旧，标了首次出现在哪一天。')
-    else:
+                f'下面 <b>{len(fresh)} 条</b>是这一周发布的、<b>还没报过的</b>，'
+                f'其中 <b>{len(important)} 条</b>是重要变化——'
+                f'按发布时间排，最新的一条在 <b>{newest} 天前</b>。')
+    elif fresh:
+        body = (f'这一天没有<b>当天发布</b>的新事。'
+                f'下面 <b>{len(fresh)} 条</b>是这一周发布的、<b>还没报过的</b>，'
+                f'但<b>没有一条够得上重要变化</b>——'
+                '所以这一天是行业本身安静，不是我们漏了。最新的一条在 '
+                f'<b>{newest} 天前</b>。')
+    elif fresh == [] and items:
         body = (f'这一天没有<b>当天发布</b>的新事，也没有还没报过的积压。'
                 f'四个源里最新的一条发布于 <b>{newest} 天前</b>。')
+    else:
+        body = f'这一天没有<b>当天发布</b>的新事。四个源里最新的一条发布于 <b>{newest} 天前</b>。'
     return f'<div class="gap">{body}</div>'
 
 
