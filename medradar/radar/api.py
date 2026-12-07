@@ -104,15 +104,49 @@ _VIEW_CACHE_MAX_ENTRIES = 16
 #: One heavy view build at a time. Concurrent first requests for the same (or different) views
 #: otherwise stampede the two CPU cores; the waiters then read the cache this lock populates.
 _VIEW_BUILD_LOCK = threading.Lock()
+#: 正在后台刷新的 key。Round 134：过期后先返回旧值、后台刷新，同一把 key 只起一个刷新线程。
+_VIEW_REFRESHING: set[tuple] = set()
 
 
 def _cached_view(key: tuple, compute, *, ttl: float | None = None) -> dict[str, Any]:
+    """Read-through cache that never makes a caller wait for a rebuild.
+
+    Round 134 (hardening 6/30), measured: an expired view cost the **whole process** 13.6 s, during which `/healthz` - an async route that
+    touches no database - could not answer at all. `probe_healthz.py` caught the loop idle, no cgroup throttling and the port listening, with
+    one worker inside `TKGQuery.snapshot_cached -> json.loads`: the C parser holds the GIL for the entire parse, so nothing else runs.
+
+    Two behaviours follow from that measurement:
+
+    * a **stale** value is served immediately and refreshed in the background - a caller gets a 60-second-old answer instead of a 13-second
+      wait, and the rebuild no longer sits on the request path;
+    * only the **first ever** request for a key still builds inline, because there is nothing to serve; that is stated rather than hidden.
+
+    The rebuild itself still holds the GIL - this change removes the wait, not the freeze. Keeping the freeze off the clock needs the parse moved
+    out of the process, which is the next round's work (K-51).
+    """
     import time as _time
 
     window = _VIEW_CACHE_TTL_SECONDS if ttl is None else float(ttl)
     now = _time.monotonic()
     hit = _VIEW_CACHE.get(key)
-    if hit is not None and now - hit[0] < window:
+    if hit is not None:
+        if now - hit[0] < window:
+            return hit[1]
+        # 过期：先给旧值，后台刷新。刷新同一把 key 只起一个线程，避免每次请求都重建。
+        if key not in _VIEW_REFRESHING:
+            _VIEW_REFRESHING.add(key)
+
+            def _refresh() -> None:
+                try:
+                    fresh = compute()
+                    with _VIEW_BUILD_LOCK:
+                        _put_view_locked(key, fresh)
+                except Exception:  # noqa: BLE001 - 刷新失败就让旧值继续服务
+                    pass
+                finally:
+                    _VIEW_REFRESHING.discard(key)
+
+            threading.Thread(target=_refresh, name="medradar-view-refresh", daemon=True).start()
         return hit[1]
     with _VIEW_BUILD_LOCK:
         now = _time.monotonic()
@@ -120,11 +154,22 @@ def _cached_view(key: tuple, compute, *, ttl: float | None = None) -> dict[str, 
         if hit is not None and now - hit[0] < window:
             return hit[1]
         value = compute()
-        if len(_VIEW_CACHE) >= _VIEW_CACHE_MAX_ENTRIES:
-            oldest = min(_VIEW_CACHE, key=lambda item: _VIEW_CACHE[item][0])
-            _VIEW_CACHE.pop(oldest, None)
-        _VIEW_CACHE[key] = (now, value)
+        _put_view_locked(key, value)   # 调用方已持锁
         return value
+
+
+def _put_view_locked(key: tuple, value: dict[str, Any]) -> None:
+    """写缓存。**调用方必须已持有 `_VIEW_BUILD_LOCK`。**
+
+    Round 134 的一个自伤：第一版让这个函数自己去取锁，而冷路径在持锁状态下调它，于是当场死锁——测试挂住就是它。
+    `threading.Lock` 不可重入，把"持锁"写进函数名比写进注释更可靠。
+    """
+    import time as _time
+
+    if len(_VIEW_CACHE) >= _VIEW_CACHE_MAX_ENTRIES:
+        oldest = min(_VIEW_CACHE, key=lambda item: _VIEW_CACHE[item][0])
+        _VIEW_CACHE.pop(oldest, None)
+    _VIEW_CACHE[key] = (_time.monotonic(), value)
 
 
 def _csv(value: str | None) -> list[str] | None:
