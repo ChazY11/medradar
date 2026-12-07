@@ -30,8 +30,29 @@ HEADING = "一个数在对错的题目上"
 
 
 def _section() -> str:
+    """The entry's own text, anchored on its heading line.
+
+    Round 400. `text.index(HEADING)` finds the first occurrence anywhere, and a later entry that quotes the phrase in
+    prose made this section start inside that other entry - the test then measured a fragment and reported three
+    missing markers. Anchoring on the heading line is what "the entry" means; a mention inside another entry is not.
+
+    This is the shape `LEARNINGS.md` already warns about: a check whose anchor appears in the text it checks.
+    """
     text = LEARNINGS.read_text(encoding="utf-8")
-    start = text.index(HEADING)
+    start = None
+    cursor = 0
+    while True:
+        line_end = text.find("\n", cursor)
+        if line_end < 0:
+            line_end = len(text)
+        line = text[cursor:line_end]
+        if line.startswith("## ") and HEADING in line:
+            start = cursor
+            break
+        cursor = line_end + 1
+        if cursor >= len(text):
+            break
+    assert start is not None, f"no heading line contains {HEADING!r}"
     nxt = text.index("\n## ", start)
     return text[start:nxt]
 

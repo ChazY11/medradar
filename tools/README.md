@@ -7,7 +7,7 @@ python tools/governance/gen_tool_index.py           # 重新生成
 python tools/governance/gen_tool_index.py --check   # 过期时 exit 1
 ```
 
-`tools/*.py` **124** 个，其中 **83** 个被某份文档或某个测试点名；**41** 个没有任何东西引用——它们仍然列出来，但那一列写着「否」，因为一个被点名却没人跑的工具和一个没被点名的工具都不是答案，而看不出区别最糟。
+`tools/*.py` **124** 个，其中 **84** 个被某份文档或某个测试点名；**40** 个没有任何东西引用——它们仍然列出来，但那一列写着「否」，因为一个被点名却没人跑的工具和一个没被点名的工具都不是答案，而看不出区别最糟。
 
 「点名」统计的是：`AGENTS.md`、`QUALITY_GATES.md`、`BACKLOG.md`、`docs/radar/AUDIT_20_ROUNDS.md`、`docs/radar/LINK_VERIFICATION.md`、`docs/radar/MERGE_PLAN.md`、`LEARNINGS.md`、`KNOWN_ISSUES.md`、`CONSTITUTION.md`，以及 `tests/test_*.py` 的全文。
 
@@ -96,7 +96,7 @@ python tools/governance/gen_tool_index.py --check   # 过期时 exit 1
 | `patent_audit.py` | Every patent number on the coverage page, re-derived from the database and compared. | **否** |
 | `patent_hygiene.py` | Find (and optionally drop) patent rows that contradict themselves. | 是 |
 | `patent_sources.py` | Which patent sources can this host actually reach, and what does each one need? | 是 |
-| `perf_audit.py` | Re-measure every number PERF_20_ROUNDS.md claims, and say which still hold. | **否** |
+| `perf_audit.py` | Re-measure every number PERF_20_ROUNDS.md claims, and say which still hold. | 是 |
 | `person_audit.py` | Audit the person layer of the trial-officials collection. | **否** |
 | `preprints_audit.py` | Re-derive the four numbers on `/preprints` from the files behind them and compare. | 是 |
 | `product_classes.py` | Fill product code -> device class from the FDA classification database. | **否** |
