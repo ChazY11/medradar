@@ -230,12 +230,25 @@ def source_openfda_510k(since: str) -> list[dict[str, Any]]:
     through this client, and a bare `decision_date:<day>` returned 404. `sort=decision_date:desc` works, so the
     window is applied here instead of in the query - and the newest decision in the whole feed was 2026-11-22, which
     is why the window is a number of days rather than "today".
+
+    **Round 403, measured again and found margin-zero.** On 2026-12-07 the feed's newest decision was *still*
+    2026-11-22 - the source had published nothing for fifteen days - and a fourteen-day cutoff lands on 2026-11-23,
+    one day too late:
+
+        since=2026-12-07  -> cutoff 2026-11-23  ->  0 rows
+        since=2026-12-06  -> cutoff 2026-11-22  ->  1 row
+        since=2026-12-01  -> cutoff 2026-11-17  -> 73 rows
+
+    So the window has to survive a source's publishing gap, not just cover the weekend. Thirty days does that and
+    still bounds the rows; the `published_raw` on every row is what keeps them from being read as today's news.
     """
     status, raw = _get("https://api.fda.gov/device/510k.json?sort=decision_date:desc&limit=100")
     if status != 200:
         raise RuntimeError(f"HTTP {status}")
     payload = json.loads(raw)
-    cutoff = (dt.date.fromisoformat(since) - dt.timedelta(days=14)).isoformat()
+    # Thirty days, not fourteen: measured 2026-12-07, a fourteen-day cutoff landed one day past the newest decision in
+    # a feed that had been silent for fifteen days, and the lane reported 0. See the docstring for the three readings.
+    cutoff = (dt.date.fromisoformat(since) - dt.timedelta(days=CLEARANCE_LOOKBACK_DAYS)).isoformat()
     out = []
     for row in payload.get("results") or []:
         k = str(row.get("k_number") or "").strip()
@@ -255,8 +268,19 @@ def source_openfda_510k(since: str) -> list[dict[str, Any]]:
             "k_number": k,
             "company": applicant,
         })
-    return out
+    # Newest first, then capped. The rest stay in the store for the query pages.
+    out.sort(key=lambda row: str(row.get("published_raw") or ""), reverse=True)
+    return out[:CLEARANCE_SURFACE]
 
+
+#: How far back a clearance window reaches from the brief date. Fourteen days was margin-zero against a source that
+#: publishes on its own schedule: measured 2026-12-07 the newest 510(k) decision was fifteen days old, and a fourteen-day
+#: cutoff missed it by one day, so the lane reported 0 rows next to four lanes with content.
+CLEARANCE_LOOKBACK_DAYS = 30
+
+#: How many clearances one brief may carry. Measured 2026-12-07: widening the window to thirty days let all
+#: \limit=100\ rows through, and a hundred clearances is not a brief - the same editorial choice as TRIAL_SURFACE.
+CLEARANCE_SURFACE = 10
 
 #: How far back a trial window reaches from the brief date. Measured 2026-12-07 07:00, the value the brief used:
 #:
