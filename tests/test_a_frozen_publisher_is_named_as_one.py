@@ -61,8 +61,15 @@ def test_a_frozen_publisher_is_named_as_the_publisher():
 
 
 def test_a_slow_publisher_keeps_its_own_wording():
-    """The exchange is behind but alive; the same sentence for both causes would erase the useful difference."""
-    out = _text([{"source": "hkex", "ok": True, "items": 2, "newest": "2026-12-01"}])
+    """Behind but alive gets one sentence; frozen upstream gets another. The two causes need different wording.
+
+    Round 409 corrected the subject: this test used to assert that the exchange at six days was called 「已经不是当天
+    的情报了」, which was the false alarm - measured 2026-12-07 the exchange produced three rows across thirty days and
+    publishes on company announcements, so six days is normal. `news` is the lane that genuinely keeps a weekday beat,
+    so it carries the assertion now, and the exchange case moved to `test_each_source_has_its_own_rhythm.py` where it
+    proves the opposite.
+    """
+    out = _text([{"source": "news", "ok": True, "items": 10, "newest": "2026-12-01"}])
     assert "这一路已经不是当天的情报了" in out
     assert "上游停了" not in out
 

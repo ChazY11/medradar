@@ -386,10 +386,28 @@ def _is_hollow(item: Mapping[str, Any]) -> bool:
         return False
 
 
-#: A source whose newest publication is older than this is called out. Three days covers a weekend push; beyond that
-#: the lane is either stopped or publishing on its own slow schedule, and either way the reader should know before
-#: reading its rows as today's news.
+#: How old a source's newest publication may be before the page calls it out — **per source, because they do not keep
+#: the same rhythm.** Round 409: a single global three-day threshold was my own false alarm. Measured 2026-12-07, an
+#: HKEX window reaching back thirty days returned **three rows, dated 2026-11-01 and 2026-11-06** — the exchange
+#: publishes on company announcements, not on a schedule, and calling it 「已经不是当天的情报了」 on day four told the
+#: reader to distrust a lane that was working exactly as designed.
+#:
+#: The numbers are the observed beats: the outlet and EDGAR publish every weekday, the two FDA/registry feeds publish
+#: daily when they publish at all, and the exchange can go a fortnight between filings without anything being wrong.
 STALE_SOURCE_DAYS = 3
+
+STALE_AFTER_DAYS: dict[str, int] = {
+    "news": 3,        # weekdays, one to five items a day
+    "filing": 3,      # EDGAR current filings, weekdays
+    "clearance": 5,   # daily when not frozen; five days still separates a long weekend from a stop
+    "trial": 7,       # registrations cluster on weekdays but a quiet week is ordinary
+    "hkex": 21,       # company-driven: three rows across the thirty days measured on 2026-12-07
+}
+
+
+def stale_after(key: str) -> int:
+    """The threshold for one source. Unknown keys get the conservative three days rather than no threshold."""
+    return STALE_AFTER_DAYS.get(key, STALE_SOURCE_DAYS)
 
 
 def _freshness_note(entry: Mapping[str, Any], day: str | None) -> str:
@@ -403,10 +421,11 @@ def _freshness_note(entry: Mapping[str, Any], day: str | None) -> str:
     # reported `meta.last_updated: 2026-11-23` while the brief ran on 12-07, and the weekday pattern settled it - 11-16
     # to 11-20 carried 10/15/17/13/26 decisions, and every day from 11-23 carried zero. So the lane is not slow, it is
     # frozen upstream, and saying which one is the difference between 「wait」 and 「find another source」.
+    limit = stale_after(str(entry.get("source") or ""))
     dataset = str(entry.get("dataset_updated") or "").strip()
     if dataset:
         frozen = _age_days(dataset, day) if day else None
-        if frozen is not None and frozen > STALE_SOURCE_DAYS:
+        if frozen is not None and frozen > limit:
             return (f' · <b>发布方自己最后更新 {esc(dataset)}（{frozen} 天前）——'
                     f'是上游停了，不是我们没读</b>')
     if not newest:
@@ -416,7 +435,7 @@ def _freshness_note(entry: Mapping[str, Any], day: str | None) -> str:
         return f' · 最新 {esc(newest)}'
     if age <= 0:
         return f' · 最新 {esc(newest)}（就是这一天）'
-    if age > STALE_SOURCE_DAYS:
+    if age > limit:
         return (f' · 最新 <b>{esc(newest)}</b>（{age} 天前，'
                 f'<b>这一路已经不是当天的情报了</b>）')
     return f' · 最新 {esc(newest)}（{age} 天前）'
