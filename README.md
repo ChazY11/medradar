@@ -130,7 +130,7 @@ claim it would enable.
 
 | Capability | What it does | Validation status | Entry |
 |---|---|---|---|
-| **Multi-source ingest** | openFDA device 510(k)/PMA/recall/classification, openFDA drug approvals, ClinicalTrials.gov v2, SEC EDGAR 8-K → one event schema; counts reproduce from live sources | **working** | [`medradar/collect_device.py`](medradar/collect_device.py) · [`collect_drug.py`](medradar/collect_drug.py) · [`clinical.py`](medradar/clinical.py) |
+| **Multi-source ingest** | openFDA device 510(k)/PMA/recall/classification, openFDA drug approvals, openFDA drug recalls (weekly), ClinicalTrials.gov v2, SEC EDGAR 8-K → one event schema; counts reproduce from live sources | **working** | [`medradar/collect_device.py`](medradar/collect_device.py) · [`collect_drug.py`](medradar/collect_drug.py) · [`collect_drug_recalls.py`](medradar/collect_drug_recalls.py) · [`clinical.py`](medradar/clinical.py) |
 | **Bitemporal event store** | `event_date` / `available_at` / `timestamp_quality` on every row, plus an append-only revision ledger behind `events` — explicitly **not** tamper-proofing | **working** | [`medradar/db.py`](medradar/db.py) · [`medradar/evidence_core/`](medradar/evidence_core/) |
 | **Entity resolution** | Company/subsidiary and technology-track keys plus product codes; 35.2 % of events carry a company key and 52.4 % a technology track. Unmatched events are counted and reported, never guessed | **partial** | [`config/`](config/) · [`docs/DATA.md`](docs/DATA.md) |
 | **Descriptive analytics** | Track heat (shrinkage-adjusted rate), mix shift (Jensen–Shannon), novelty (first occurrence) — descriptive, in-sample scores, not validated signals | **descriptive only** | [`medradar/analyze.py`](medradar/analyze.py) |
@@ -280,6 +280,11 @@ python experiments/reverse_rd_v2/run_v2.py --db data/medradar.sqlite --holdouts 
 8. **No causal claims.** Difference-in-differences and synthetic control are roadmap items, not results.
 9. **NMPA is deliberately not scraped** (WAF). Without a user-supplied CSV every China value is
    `null`, never zero.
+10. **Drug recalls are published weekly and lag the recall itself.** openFDA's Enforcement Report
+    refreshes weekly, and `report_date` trails `recall_initiation_date` by a median of 28 days
+    (p90: 55; measured 2026-12-07 over a 1,000-row sample). Unclassified recalls and
+    pre-classification press releases are not in this feed, and one FDA recall event covers
+    several product rows — row counts in this lane are product rows.
 
 The full argument and per-number provenance: [`docs/METHODS.md`](docs/METHODS.md) ·
 [`docs/CALIBRATION.md`](docs/CALIBRATION.md) · [`docs/ASSUMPTIONS.md`](docs/ASSUMPTIONS.md).
