@@ -158,6 +158,46 @@ def _cached_view(key: tuple, compute, *, ttl: float | None = None) -> dict[str, 
         return value
 
 
+def _cached_view_or_building(key: tuple, compute, *, ttl: float | None = None,
+                             cold_budget: float = 5.0) -> dict[str, Any] | None:
+    """冷缓存时**有预算地等**；超预算返回 None（调用方 503 + Retry-After），重建继续在后台做完。
+
+    Round 134，实测过的现场：一次冷建让整个进程停 **60 秒以上**（`json.loads` 持 GIL），`/healthz` 与所有页面一起 000，
+    而服务本身没重启。`stale-while-revalidate` 只解决"过期"，首次没有值可给时仍然把请求按在重建上。
+
+    三点是刻意的：
+    * **单飞**——同一把 key 只起一个构建线程。第一版每次调用各起一个，测试里 0.6 秒的重建跑成了 3 次；
+    * **预算**——`cold_budget` 秒内建完就照常返回（小库与测试夹具行为不变），超预算才 503；
+    * **不丢工作**——超预算的那次重建不会被取消，它建完写进缓存，下一个请求直接拿到。
+    """
+    window = _VIEW_CACHE_TTL_SECONDS if ttl is None else float(ttl)
+    hit = _VIEW_CACHE.get(key)
+    if hit is not None:
+        return _cached_view(key, compute, ttl=ttl)      # 新鲜直接给 / 过期给旧值并后台刷新
+    if key in _VIEW_REFRESHING:
+        return None                                     # 已经在建：不等第二遍，直接说不
+    _VIEW_REFRESHING.add(key)
+    finished = threading.Event()
+
+    def _build() -> None:
+        try:
+            fresh = compute()
+            with _VIEW_BUILD_LOCK:
+                _put_view_locked(key, fresh)
+        except Exception:  # noqa: BLE001 - 建不出来就让下一次请求再试
+            pass
+        finally:
+            _VIEW_REFRESHING.discard(key)
+            finished.set()
+
+    threading.Thread(target=_build, name="medradar-view-build", daemon=True).start()
+    if finished.wait(cold_budget):
+        got = _VIEW_CACHE.get(key)
+        if got is not None:
+            return got[1]
+    return None
+
+
 def _put_view_locked(key: tuple, value: dict[str, Any]) -> None:
     """写缓存。**调用方必须已持有 `_VIEW_BUILD_LOCK`。**
 
@@ -1066,9 +1106,15 @@ def build_router(service: RadarService | None = None) -> APIRouter:
 
         # Shallow copy: the handler annotates the payload per request, and a cached dict must
         # never carry one caller's annotations into another caller's response.
-        payload = dict(view(
-            ("technology-map", company_key, topic_key, branch_topic_key, known_at, valid_at,
-             max_products, max_evidence, product_offset, evidence_offset), compute))
+        # 冷缓存不阻塞：图谱重建持 GIL 数十秒，等它等于让整个服务停摆（K-51）。后台建，这里立刻说不。
+        _map_key = ("technology-map", company_key, topic_key, branch_topic_key, known_at, valid_at,
+                    max_products, max_evidence, product_offset, evidence_offset)
+        built = _cached_view_or_building(_map_key, compute)
+        if built is None:
+            raise HTTPException(status_code=503,
+                                detail="技术图谱正在后台重建，请 5 秒后重试；其他页面不受影响",
+                                headers={"Retry-After": "5"})
+        payload = dict(built)
         payload["requested_mode"] = label
         payload["page_limits"] = {
             "max_products": max_products, "max_evidence": max_evidence,

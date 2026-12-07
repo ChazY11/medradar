@@ -19598,3 +19598,46 @@ def test_an_expired_view_is_served_stale_while_it_refreshes():
         _time.sleep(0.01)
     assert len(calls) >= 2, "后台刷新没有发生"
     assert len(calls) <= 3, f"同一把 key 的刷新应当收敛，实际重建 {len(calls)} 次"
+
+
+def test_a_cold_view_waits_only_its_budget_then_answers_503():
+    """硬化工期 6/30：冷缓存**有预算地等**，超预算就交给后台并立刻 503。
+
+    实测 2026-12-07：technology-map 冷建让整个进程停 **60 秒以上**（`json.loads` 持 GIL），`/healthz` 与所有页面一起 000。
+    契约：预算内建完 → 照常返回（小库与测试夹具的行为不变）；超预算 → 返回 None（调用方 503 + Retry-After），
+    重建继续在后台做完，同一把 key 只建一次。
+    """
+    import time as _time
+
+    from medradar.radar import api as radar_api
+
+    # 预算内：照常返回
+    fast_key = ("test-cold-fast", _time.monotonic())
+    value = radar_api._cached_view_or_building(fast_key, lambda: {"value": 1}, cold_budget=2.0)
+    assert value == {"value": 1}, value
+
+    # 超预算：返回 None，且不等满整个重建时间
+    slow_key = ("test-cold-slow", _time.monotonic())
+    built: list[int] = []
+
+    def slow() -> dict[str, int]:
+        _time.sleep(0.6)
+        built.append(1)
+        return {"value": 7}
+
+    began = _time.monotonic()
+    first = radar_api._cached_view_or_building(slow_key, slow, cold_budget=0.1)
+    elapsed = _time.monotonic() - began
+    assert first is None, "超预算时该返回 None（调用方 503），而不是继续等"
+    assert elapsed < 0.5, f"超预算路径不该等满整个重建，实测 {elapsed:.2f}s"
+
+    # 后台建完之后可以直接给出值，且只建一次
+    deadline = _time.monotonic() + 5.0
+    got = None
+    while _time.monotonic() < deadline:
+        got = radar_api._cached_view_or_building(slow_key, slow, cold_budget=2.0)
+        if got is not None:
+            break
+        _time.sleep(0.05)
+    assert got == {"value": 7}, got
+    assert len(built) <= 2, f"同一把 key 的重建应当收敛，实际 {len(built)} 次"
