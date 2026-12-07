@@ -406,6 +406,11 @@ def _landing_daily(limit: int = 5) -> str:
         f'{n(counts.get("items"))} 条，其中 {n(counts.get("linked_to_register"))} 条能挂到已建档的企业上。</p>'
         + backfill
         + _daily._staleness_banner(dates[0])
+        # Round 421. The same sentence `/daily` carries since round 420, on the page the founder's reader actually
+        # opens first. Measured 2026-12-07: the front page said 「36 条，其中 16 条能挂到已建档的企业上」 while the
+        # openFDA 510(k) lane had published nothing for fourteen days, and nothing on `/` said so. A reader with ten
+        # minutes who reads the front page and stops would not learn that a whole lane of the industry was dark.
+        + _daily._cold_lanes(payload, dates[0])
         + '<ol class="daily-list" style="list-style:none;padding:0">' + "".join(rows) + '</ol>'
         + more
         + f'<p class="small"><a href="{day_url}">这一天的全部 →</a>'
