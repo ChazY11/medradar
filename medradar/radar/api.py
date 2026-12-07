@@ -1109,7 +1109,13 @@ def build_router(service: RadarService | None = None) -> APIRouter:
         # 冷缓存不阻塞：图谱重建持 GIL 数十秒，等它等于让整个服务停摆（K-51）。后台建，这里立刻说不。
         _map_key = ("technology-map", company_key, topic_key, branch_topic_key, known_at, valid_at,
                     max_products, max_evidence, product_offset, evidence_offset)
-        built = _cached_view_or_building(_map_key, compute)
+        try:
+            built = _cached_view_or_building(_map_key, compute)
+        except Exception as problem:
+            # 快照在子进程里重建（K-51/第 8 轮）：立刻 503，绝不在父进程里等那 12–35 秒。
+            if type(problem).__name__ != "SnapshotBuilding":
+                raise
+            built = None
         if built is None:
             raise HTTPException(status_code=503,
                                 detail="技术图谱正在后台重建，请 5 秒后重试；其他页面不受影响",

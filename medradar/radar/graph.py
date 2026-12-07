@@ -572,6 +572,8 @@ class TechnologyGraph:
         """
         reconstructed = valid_at is not None
         if reconstructed or known_at is None:
+            # Round 136：快照在子进程里重建时，`snapshot_cached` 会**立刻**抛 `SnapshotBuilding`（等它就是 GIL 冻结）。
+            # 这里不拦它，交给 API 层回 503 + Retry-After。
             return self.query.snapshot_cached(known_at=known_at, valid_at=valid_at), reconstructed
         known, _ = normalize_moment(known_at)
         nodes = self.query.latest_node_revisions(known, None)
