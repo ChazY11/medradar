@@ -396,8 +396,10 @@ def _quiet_note(items: Sequence[Mapping[str, Any]], date: str,
                 f'下面 <b>{len(fresh)} 条</b>是这一周发布的、<b>还没报过的</b>，'
                 f'但<b>没有一条够得上重要变化</b>，最新的一条在 <b>{newest} 天前</b>。')
         if cold:
+            # `cold` arrives already formatted and escaped by `cold_lane_notes` - escaping it again turned the bold
+            # tags into visible `&lt;b&gt;`, which is how this bug was caught.
             body += (f'所以这一天是行业本身安静——<b>但只对看得见的那几路成立</b>：'
-                     f'<b>{esc(" · ".join(cold))}</b> 没有数据，上面那个判断看不见它。')
+                     f'{" · ".join(cold)} 没有数据，上面那个判断看不见它。')
         else:
             body += '所以这一天是行业本身安静，不是我们漏了。'
     elif fresh == [] and items:
@@ -575,7 +577,7 @@ def page(date: str, payload: Mapping[str, Any] | None, *, dates: Sequence[str] =
         + (f'，<b>{n(counts.get("repeats"))}</b> 条是往期已经报过的（排在后面并标注首次日期）'
            if counts.get("repeats") else '')
         + '。不需要搜索，从上往下读就是这一天的行业动态。</p>'
-        + _quiet_note(items, date, cold_lane_labels(payload, date))
+        + _quiet_note(items, date, cold_lane_notes(payload, date))
         + _cold_lanes(payload, date)
         + _backfill_banner(payload)
         + _staleness_banner(date, today)
@@ -612,15 +614,18 @@ def index(*, root: Path | None = None, layout: Any = None, crumbs: Any = None) -
         rendered = rendered.replace('</main>', f'<p class="small muted">历史：{links}</p></main>', 1)
     return rendered
 
-def cold_lane_labels(payload: Mapping[str, Any], date: str) -> list[str]:
-    """The lanes that have gone cold, as plain labels. One rule, read by two sentences.
+def cold_lane_notes(payload: Mapping[str, Any], date: str) -> list[str]:
+    """The lanes that have gone cold, formatted once. One rule, read by two sentences.
 
-    Round 425. `_cold_lanes` renders them; `_quiet_note` needs to know **whether the verdict it just printed could
-    see them**. Without this, the page said 「没有一条够得上重要变化」 and, one line later, 「FDA 清关 自 2026-11-23
-    起 14 天」 - two true statements that a reader will join into a false one: that the industry was quiet **and** we
-    could see it.
+    Round 425 introduced this so `_quiet_note` could ask **whether the verdict it just printed could see them**;
+    round 426 gave it the same formatting `_cold_lanes` uses, so the front page can carry one sentence instead of
+    naming the same lane twice.
+
+    Returns prose fragments, not labels: 「FDA 清关 自 2026-11-23 起 14 天」. The date is the publisher's own when
+    there is one (`dataset_updated`), which is the sharper fact - openFDA says `meta.last_updated: 2026-11-23` while
+    its newest decision is 2026-11-22.
     """
-    labels = []
+    notes = []
     for entry in payload.get("sources") or []:
         if not entry.get("ok"):
             continue
@@ -631,8 +636,23 @@ def cold_lane_labels(payload: Mapping[str, Any], date: str) -> list[str]:
         age = _age_days(reference, date) if date else None
         if age is None or age <= stale_after(key):
             continue
-        labels.append(SOURCE_LABEL.get(key) or key)
-    return labels
+        label = SOURCE_LABEL.get(key) or key
+        notes.append(f'{esc(label)} 自 <b>{esc(reference[:10])}</b> 起 <b>{age} 天</b>')
+    return notes
+
+
+def cold_lane_labels(payload: Mapping[str, Any], date: str) -> list[str]:
+    """Just the names, for the code that needs to know *which* lanes rather than how old they are."""
+    return [str(entry.get("source") or "") for entry in (payload.get("sources") or [])
+            if entry.get("ok") and _lane_is_cold(entry, date)]
+
+
+def _lane_is_cold(entry: Mapping[str, Any], date: str) -> bool:
+    reference = str(entry.get("dataset_updated") or entry.get("newest") or "").strip()
+    if not reference:
+        return False
+    age = _age_days(reference, date) if date else None
+    return age is not None and age > stale_after(str(entry.get("source") or ""))
 
 
 def _cold_lanes(payload: Mapping[str, Any], date: str) -> str:
@@ -647,28 +667,7 @@ def _cold_lanes(payload: Mapping[str, Any], date: str) -> str:
     So the lanes are named here, with their own age and their own threshold. A reader who reads one paragraph now
     knows which parts of the world this brief cannot see.
     """
-    cold = []
-    for entry in payload.get("sources") or []:
-        if not entry.get("ok"):
-            continue
-        key = str(entry.get("source") or "")
-        # The publisher's own dataset date outranks the newest row, the same order `_freshness_note` uses.
-        reference = str(entry.get("dataset_updated") or entry.get("newest") or "").strip()
-        if not reference:
-            continue
-        age = _age_days(reference, date) if date else None
-        if age is None or age <= stale_after(key):
-            continue
-        label = SOURCE_LABEL.get(key) or key
-        # Round 422. **The date, not only the count.** 「14 天」 tells a reader who looks every morning that the lane
-        # is cold; it tells a reader who looks once a week nothing, because they cannot tell whether the number grew
-        # since last time or has been sitting at fourteen for a fortnight. Naming the day the lane last published
-        # answers that without a second piece of state: 「自 2026-11-23 起」 stays the same until the lane moves.
-        #
-        # `reference` is the publisher's own date when there is one, which is the sharper fact - openFDA says
-        # `meta.last_updated: 2026-11-23` while its newest decision is 2026-11-22, and the former is what tells a
-        # reader when to look again.
-        cold.append(f'{esc(label)} 自 <b>{esc(reference[:10])}</b> 起 <b>{age} 天</b>')
+    cold = cold_lane_notes(payload, date)
 
     failed = [e for e in (payload.get("sources") or []) if not e.get("ok")]
     if not cold and not failed:

@@ -135,8 +135,38 @@ def test_a_verdict_with_no_cold_lane_says_nothing_about_blindness():
 
 
 def test_the_cold_lane_rule_has_one_reader_not_two():
-    """`cold_lane_labels` is the one place the cold test lives; the rendered block must call it, not repeat it."""
+    """`cold_lane_notes` is the one place the cold test and its formatting live; `_cold_lanes` must call it."""
     source = (ROOT / "medradar" / "radar" / "daily.py").read_text(encoding="utf-8")
     body = source[source.index("def _cold_lanes("):]
     body = body[: body.index("\ndef ", 10)]
-    assert "stale_after(" in body or "cold_lane_labels(" in body
+    assert "cold_lane_notes(" in body
+    assert "stale_after(" not in body, "the threshold must not be re-read here"
+
+
+def test_the_lane_note_is_not_escaped_twice():
+    """`cold_lane_notes` already escapes the label and emits `<b>`; escaping again shows the tags as text.
+
+    Caught on the front page on 2026-12-07: the clause rendered 「FDA 清关 自 &lt;b&gt;2026-11-23&lt;/b&gt; 起」.
+    """
+    out = daily._quiet_note(
+        [{"published_raw": "2026-12-04", "importance": 2, "repeat_of": None}],
+        "2026-12-07",
+        daily.cold_lane_notes(
+            {"sources": [{"source": "clearance", "ok": True, "items": 10,
+                          "newest": "2026-11-22", "dataset_updated": "2026-11-23"}]},
+            "2026-12-07"))
+    assert "&lt;b&gt;" not in out
+    assert "<b>2026-11-23</b>" in out
+
+
+def test_the_lane_note_carries_the_date_into_the_verdict():
+    """So the front page can carry one sentence instead of naming the lane twice."""
+    out = daily._quiet_note(
+        [{"published_raw": "2026-12-04", "importance": 2, "repeat_of": None}],
+        "2026-12-07",
+        daily.cold_lane_notes(
+            {"sources": [{"source": "clearance", "ok": True, "items": 10,
+                          "newest": "2026-11-22", "dataset_updated": "2026-11-23"}]},
+            "2026-12-07"))
+    assert "2026-11-23" in out
+    assert "14 天" in out

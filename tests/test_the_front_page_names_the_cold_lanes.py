@@ -1,19 +1,17 @@
-r"""The front page must carry the cold-lane sentence too, not only `/daily`.
+r"""The front page must carry the verdict and the cold-lane fact, not only `/daily`.
 
-Round 421. Round 420 added `_cold_lanes` to `/daily` and left the front page saying 「36 条，其中 16 条能挂到已建档的
-企业上」 - a true and reassuring count - while the openFDA 510(k) lane had published nothing for fourteen days.
+Round 421 added the cold-lane sentence to `/`; round 426 folded it into the verdict, because naming the lane twice
+(e.g. 「36 条，其中 16 条…」 plus a separate paragraph) spends the page with the least room on a repetition.
 
-The founder's reader has ten minutes and opens `/`. If the fact that a lane is dark lives only one click away, the
-reader described in the acceptance criterion does not learn it.
+Measured 2026-12-07 before either round: `/` read 「36 条，其中 16 条能挂到已建档的企业上」 and nothing else. The
+founder's reader has ten minutes and opens `/`; a count with no verdict is not a brief.
 
-This file asserts the **placement**, because `_cold_lanes` itself is already covered by
-`test_a_cold_lane_is_named_at_the_top.py`. Local runs have no brief data (`daily.available_dates()` is empty on a
-machine without the store), so the rendered page cannot be checked here - the placement can.
+These tests assert the **placement and the wiring**, because local runs have no brief data
+(`daily.available_dates()` is empty on a machine without the store) and so cannot render the page.
 """
 
 from __future__ import annotations
 
-import re
 import sys
 from pathlib import Path
 
@@ -32,36 +30,46 @@ def _landing_body() -> str:
     return source[start:end]
 
 
-def test_the_front_page_calls_the_cold_lane_sentence():
+def test_the_front_page_carries_the_verdict():
     body = _landing_body()
-    assert "_daily._cold_lanes(payload, dates[0])" in body
+    assert "_daily._quiet_note(" in body
+
+
+def test_the_verdict_is_given_the_cold_lanes():
+    """Without them the page can say 「行业安静」 while a lane has been dark for a fortnight."""
+    body = _landing_body()
+    assert "_daily.cold_lane_notes(payload, dates[0])" in body
 
 
 def test_it_sits_before_the_item_list():
-    """A reader scrolling the card meets the warning before the headlines."""
+    """A reader scrolling the card meets the verdict before the headlines."""
     body = _landing_body()
-    cold = body.index("_cold_lanes(")
+    verdict = body.index("_daily._quiet_note(")
     listing = body.index("daily-list")
-    assert cold < listing
+    assert verdict < listing
 
 
 def test_the_payload_passed_is_the_one_the_page_already_loaded():
     """No second read of the brief file: the same `payload` the headlines come from."""
     body = _landing_body()
     assert "payload = _daily.load(dates[0])" in body
-    assert "_cold_lanes(payload" in body
+    assert "_quiet_note(items, dates[0]" in body
 
 
 def test_the_front_page_still_returns_nothing_without_a_brief():
-    """The guard order must not turn an empty day into a card with a warning and no content."""
+    """The guard order must not turn an empty day into a card with a verdict and no content."""
     body = _landing_body()
-    guard = body.index("if not payload:")
-    cold = body.index("_cold_lanes(")
-    assert guard < cold, "the empty-brief guard must come first"
+    assert body.index("if not payload:") < body.index("_daily._quiet_note(")
+
+
+def test_the_lane_is_named_once_on_the_front_page():
+    """Round 426: the verdict carries the lane, so a separate paragraph would repeat it."""
+    body = _landing_body()
+    assert "_daily._cold_lanes(" not in body
 
 
 def test_the_page_does_not_import_a_second_copy_of_the_rule():
-    """One rule, one place: the front page must call `daily._cold_lanes`, not re-derive the thresholds."""
+    """One rule, one place: the front page must not re-derive the thresholds."""
     body = _landing_body()
     assert "stale_after(" not in body
     assert "STALE_AFTER_DAYS" not in body

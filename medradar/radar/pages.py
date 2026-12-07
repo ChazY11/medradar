@@ -410,7 +410,12 @@ def _landing_daily(limit: int = 5) -> str:
         # opens first. Measured 2026-12-07: the front page said 「36 条，其中 16 条能挂到已建档的企业上」 while the
         # openFDA 510(k) lane had published nothing for fourteen days, and nothing on `/` said so. A reader with ten
         # minutes who reads the front page and stops would not learn that a whole lane of the industry was dark.
-        + _daily._cold_lanes(payload, dates[0])
+        # Round 426. The front page gets the verdict too, and the cold-lane sentence **inside** it - not both.
+        # Measured 2026-12-07: `/` read 「36 条，其中 16 条能挂到已建档的企业上」 and nothing else, so the reader the
+        # acceptance criterion describes learned a count and no verdict. `_quiet_note` now carries the blind-lane
+        # clause with the date, so naming the lane twice (once in the verdict, once in a separate paragraph) would be
+        # one sentence too many on the page with the least room.
+        + _daily._quiet_note(items, dates[0], _daily.cold_lane_notes(payload, dates[0]))
         + '<ol class="daily-list" style="list-style:none;padding:0">' + "".join(rows) + '</ol>'
         + more
         + f'<p class="small"><a href="{day_url}">这一天的全部 →</a>'
