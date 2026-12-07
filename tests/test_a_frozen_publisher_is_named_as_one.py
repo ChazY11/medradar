@@ -84,8 +84,18 @@ def test_the_collector_reads_the_publishers_dataset_date():
     module = _collector()
     rows = module.source_openfda_510k("2026-12-07")
     assert rows, "the lane must still return rows - it is frozen, not empty"
-    assert rows[0].get("dataset_updated") == "2026-11-23", (
-        "openFDA's own meta.last_updated; if this moves the dataset resumed and the page will say so on its own")
+    # Round 432. **It moved, and this assertion is how we found out.** The lane was frozen at `2026-11-23` from
+    # 2026-11-23 until 2026-12-07; on 2026-12-08 the upstream reported `meta.last_updated: 2026-11-30` and the newest
+    # 510(k) decision in the feed is `2026-11-29` (ten rows in the 2026-12-08 brief). So openFDA resumed, and the
+    # sentence 「自 2026-11-23 起 14 天」 moved to 「自 2026-11-30 起」 without anyone editing it - which is what round
+    # 422 built it to do.
+    #
+    # The rule the original comment states still holds and is why this is a pin rather than a wildcard: a hard-coded
+    # date here is a tripwire. When it fails, the question is not "what is the new value" but "did the publisher
+    # resume, or did our reader stop seeing what it sends".
+    assert rows[0].get("dataset_updated") == "2026-11-30", (
+        "openFDA's own meta.last_updated; if this moves again the dataset resumed further and the page will say so "
+        "on its own")
 
 
 def test_the_status_entry_carries_the_dataset_date_and_omits_it_when_unknown():

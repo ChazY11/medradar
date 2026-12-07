@@ -5416,6 +5416,28 @@ RISING_MIN_RECENT = _TREND_MIN_PAPERS
 PAGE_TTL = 300.0
 
 
+def _newest_brief_stamp() -> str:
+    """Identity of the newest brief on disk, for cache keys that must notice a new one at once.
+
+    Round 431. A time-based TTL says "this render is fresh enough for five minutes"; it cannot say "the content
+    behind it changed". Measured 2026-12-08: the daily wrote `2026-12-08.json` at 07:04:24 and the homepage still
+    reported 「2026-12-08 这一天的简报还没有生成」 at 07:05:43, because `"home"` was cached for 300 s regardless.
+
+    Returns the newest brief's `(name, mtime)` as a short string, or `"none"` when there is no brief at all - the
+    empty case must be its own key, not a shared one, or the first brief ever written would be invisible.
+    """
+    try:
+        from . import daily as _daily
+
+        dates = _daily.available_dates()
+        if not dates:
+            return "none"
+        path = _daily.daily_dir() / f"{dates[0]}.json"
+        return f"{dates[0]}:{int(path.stat().st_mtime)}"
+    except Exception:  # noqa: BLE001 - an unreadable directory means no key, and no key means no cache hit
+        return "none"
+
+
 def _trend_text(trend: Mapping[str, Any]) -> str:
     """The share, the multiple, the date and - when the window is small - the warning. One implementation.
 
@@ -10883,7 +10905,18 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
             return landing(stats=stats, examples=examples,
                            data=_landing_literature(store))
 
-        return HTMLResponse(cached("home", PAGE_TTL, render))
+        # Round 431. **The key carries the newest brief's mtime, so a new brief is visible at once.**
+        #
+        # Measured 2026-12-08: `medradar-daily` wrote `2026-12-08.json` at **07:04:24** (35 items, 5/5 sources ok),
+        # and at **07:05:43** the homepage still read 「盘上最新的是 2026-12-07（昨天）……2026-12-08 这一天的简报还
+        # 没有生成」. The render is cached under a fixed `"home"` key for `PAGE_TTL = 300 s`, so a reader arriving
+        # right after the daily run is told the opposite of the truth - and the founder's reader arrives at exactly
+        # that minute.
+        #
+        # A time-based TTL cannot know that the content changed. The brief's own file mtime can, and it is the same
+        # trick `groups._cache_key` uses for the store (round 394): put the identity in the key instead of waiting for
+        # the clock. One new entry per brief, so the cache does not grow.
+        return HTMLResponse(cached(f"home:{_newest_brief_stamp()}", PAGE_TTL, render))
 
     @router.get("/device", response_class=HTMLResponse)
     def device_page_view(query: str | None = Query(None, max_length=120),
