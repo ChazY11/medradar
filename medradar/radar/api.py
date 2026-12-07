@@ -251,8 +251,11 @@ def _map_payload_via_job(params: dict[str, Any], cache_dir: Path) -> dict[str, A
     import sys as _sys
     import time as _time
 
-    signature = hashlib.sha256(_json.dumps(params, sort_keys=True, ensure_ascii=False).encode("utf-8")).hexdigest()[:16]
-    target = cache_dir / f".technology-map.{signature}.json"
+    # 路径与签名只有一处定义：view_job.payload_path。预计算任务写同一个文件，这里才读得到。
+    from .view_job import payload_path as _payload_path
+
+    target = _payload_path(cache_dir / "graph.db", params)
+    signature = target.stem.rsplit(".", 1)[-1]
     if target.is_file():
         try:
             payload = _json.loads(target.read_text(encoding="utf-8"))
@@ -1231,8 +1234,12 @@ def build_router(service: RadarService | None = None) -> APIRouter:
         _map_key = ("technology-map", company_key, topic_key, branch_topic_key, known_at, valid_at,
                     max_products, max_evidence, product_offset, evidence_offset)
         # 第 9 轮：视图计算也交给子进程——它留在父进程就会冻住事件循环（实测 000 一片，503 拖到 19.7 秒）。
-        _map_params = {"max_products": max_products, "max_evidence": max_evidence,
-                       "product_offset": product_offset, "evidence_offset": evidence_offset}
+        # 参数以 view_job.DEFAULT_PARAMS 为基准：预计算与请求必须算同一个签名，否则产物读不到（第 11 轮实测）。
+        from .view_job import DEFAULT_PARAMS as _MAP_DEFAULTS
+
+        _map_params = dict(_MAP_DEFAULTS)
+        _map_params.update({"max_products": max_products, "max_evidence": max_evidence,
+                            "product_offset": product_offset, "evidence_offset": evidence_offset})
         if companies:
             _map_params["companies"] = _csv(companies)
         if topic_id:
