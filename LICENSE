@@ -19,8 +19,3 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
-
-Data notice: MedRadar consumes public-domain FDA openFDA endpoints,
-ClinicalTrials.gov, and (optionally) SEC EDGAR. Those datasets carry their own
-terms; MedRadar does not redistribute bulk source data. Nothing in this
-project is investment advice.
