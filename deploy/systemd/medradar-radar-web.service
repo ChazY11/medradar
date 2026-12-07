@@ -21,6 +21,9 @@ Environment=MEDRADAR_WEB_DIR=/srv/medradar/radar/app/web/dist
 # allowlist does not expose those routes.
 Environment=MEDRADAR_DATA_DIR=/srv/medradar/data/fda
 Environment=MEDRADAR_PUBLIC_ALPHA=1
+# Round 132：本机有 medradar-warm.service 负责预热，进程内那份重复的启动线程关掉——
+# py-spy 实测它在 _brand_table 里烧 88 秒 CPU，主线程等锁，/healthz 超时 8 秒。
+Environment=MEDRADAR_INPROCESS_WARMUP=0
 EnvironmentFile=-/etc/medradar/radar-alpha.env
 ExecStart=/srv/medradar/radar-venv/bin/python -m medradar.product.web --host 127.0.0.1 --port 8791 --no-reload --data-dir /srv/medradar/data/fda --radar-dir /srv/medradar/data/radar
 ExecStartPost=-/bin/sh -c 'for i in $(seq 1 30); do curl -sf -o /dev/null http://127.0.0.1:8791/healthz && exit 0; sleep 1; done'
