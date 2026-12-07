@@ -359,9 +359,23 @@ def _quiet_note(items: Sequence[Mapping[str, Any]], date: str) -> str:
                 f'行业不在周末发布公告，所以这一天没有「昨天的新事」可报。</b>'
                 f'下面这些是<b>这一周还没报过的</b>，最新的一条发布于 <b>{newest} 天前</b>；'
                 '每一条都标了它自己有多旧。</div>')
-    return (f'<div class="gap"><b>这一天没有真正的新事。</b>'
-            f'四个源里最新的一条发布于 <b>{newest} 天前</b>——所以下面这些是<b>还没报过的积压</b>，'
-            '不是今天发生的事。每一条都标了它自己有多旧。</div>')
+    fresh = sum(1 for item in items if not item.get("repeat_of"))
+    # Round 423. **The old wording told the reader to stop.** It read 「这一天没有真正的新事」 - a sentence about
+    # nothing being *published today* that reads as "nothing important happened". Measured 2026-12-07: the brief held
+    # 36 items, 19 of them never shown to this reader before, and the first paragraph said 「没有真正的新事」. A reader
+    # with ten minutes closes the page there.
+    #
+    # So it now says which of the two it is: nothing was published **that day**, and here is what is still worth
+    # reading, counted rather than described.
+    if fresh:
+        body = (f'这一天没有<b>当天发布</b>的新事。'
+                f'下面 <b>{fresh} 条</b>是这一周发布的、<b>还没报过的</b>——'
+                f'最新的一条在 <b>{newest} 天前</b>，按发布时间排。'
+                '每一条都标了它自己有多旧，标了首次出现在哪一天。')
+    else:
+        body = (f'这一天没有<b>当天发布</b>的新事，也没有还没报过的积压。'
+                f'四个源里最新的一条发布于 <b>{newest} 天前</b>。')
+    return f'<div class="gap">{body}</div>'
 
 
 def _is_hollow(item: Mapping[str, Any]) -> bool:

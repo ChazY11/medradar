@@ -65,10 +65,16 @@ def test_a_saturday_with_friday_content_stays_silent():
 
 
 def test_a_weekday_with_only_old_content_says_it_is_backlog():
-    """2026-12-08 is a Tuesday; if everything on it is a week old, that is backlog, not a weekend."""
+    """2026-12-08 is a Tuesday; if everything on it is a week old, that is backlog, not a weekend.
+
+    Round 423 corrected the subject: this test used to pin 「没有真正的新事」, which was true about the calendar and
+    false about the industry - the same brief held nineteen items the reader had never seen. It now pins the sentence
+    that says which of the two it is (「当天发布」) and counts what is still worth reading.
+    """
     html = _page("2026-12-08", [_item("2026-11-30")])
-    assert "没有真正的新事" in html
-    assert "积压" in html
+    assert "当天发布" in html
+    assert "没有真正的新事" not in html, "that wording told the reader to stop"
+    assert "还没报过的" in html
 
 
 def test_a_fresh_day_carries_neither_note():
