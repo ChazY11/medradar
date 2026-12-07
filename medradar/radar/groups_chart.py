@@ -24,6 +24,7 @@ browser - the table underneath is the page, and it carries every number the char
 from __future__ import annotations
 
 import json
+import threading
 from typing import Any, Mapping, Sequence
 
 #: Each bar is scaled against the largest of the ten for that metric, never against another metric.
@@ -82,6 +83,11 @@ def payload(rows: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
 #: that made every lookup a miss (measured in round 390).
 _PRODUCT_CODE_CACHE: dict[tuple[str, int, str], frozenset[str]] = {}
 
+#: Round 418. Serialises the computation, not just the cache write. `py-spy` caught two worker threads at the same
+#: line inside `product_codes`; this is what stops the second one repeating the first one's twenty queries and, in the
+#: worst case, exhausting the AnyIO worker pool for every other page.
+_CODES_LOCK = threading.Lock()
+
 
 def _cache_key(store: Any, group: Any) -> tuple[str, int, str] | None:
     try:
@@ -114,22 +120,43 @@ def product_codes(store: Any, group: Any) -> set[str]:
         if _hit is not None:
             return set(_hit)
 
-    from . import groups as _groups
+    # Round 418. **One computation per key, and only one.**
+    #
+    # A `py-spy dump` of the production process on 2026-12-07 caught the pile-up directly - two AnyIO worker threads
+    # at the same time, both here:
+    #
+    #     Thread 875230 (idle): product_codes (medradar/radar/groups_chart.py:128)
+    #     Thread 875585 (idle): product_codes (medradar/radar/groups_chart.py:128)
+    #
+    # The page's own `single_flight` guards the HTML, not this. So N concurrent readers each walked past the empty
+    # cache, each ran the ten `product_codes` queries (measured cold: 2.045 s), and all of them serialised on the
+    # store's single shared SQLite connection. One reader alone is ~9 s; ten queued behind each other is the 120 s
+    # timeout - and ten threads held for 120 s is the AnyIO pool exhausted, which is why `/` started timing out too.
+    #
+    # The lock is held across the compute on purpose: they share one connection, so parallel computation would gain
+    # nothing, and this way the second caller finds the cache filled instead of repeating the work.
+    with _CODES_LOCK:
+        if _key is not None:
+            _hit = _PRODUCT_CODE_CACHE.get(_key)
+            if _hit is not None:
+                return set(_hit)
 
-    entities = _groups._entities(store, group)
-    # `_entities` merges by upper-cased name and keeps **every** DUNS behind that name (round 72: a legal name
-    # can hold more than one). Taking only `duns[0]` would drop the rest and quietly narrow the network.
-    duns = [str(dun) for item in entities for dun in (item.get("duns") or []) if dun]
-    if not duns:
-        return set()
-    marks = ",".join("?" for _ in duns)
-    rows = store.conn.execute(
-        f"SELECT DISTINCT je.value FROM udi_device d, json_each(d.product_codes) je "
-        f"WHERE d.labeler_duns IN ({marks}) AND d.product_codes IS NOT NULL", duns).fetchall()
-    _result = frozenset(str(row[0]) for row in rows if row and row[0])
-    if _key is not None:
-        _PRODUCT_CODE_CACHE[_key] = _result
-    return set(_result)
+        from . import groups as _groups
+
+        entities = _groups._entities(store, group)
+        # `_entities` merges by upper-cased name and keeps **every** DUNS behind that name (round 72: a legal name
+        # can hold more than one). Taking only `duns[0]` would drop the rest and quietly narrow the network.
+        duns = [str(dun) for item in entities for dun in (item.get("duns") or []) if dun]
+        if not duns:
+            return set()
+        marks = ",".join("?" for _ in duns)
+        rows = store.conn.execute(
+            f"SELECT DISTINCT je.value FROM udi_device d, json_each(d.product_codes) je "
+            f"WHERE d.labeler_duns IN ({marks}) AND d.product_codes IS NOT NULL", duns).fetchall()
+        _result = frozenset(str(row[0]) for row in rows if row and row[0])
+        if _key is not None:
+            _PRODUCT_CODE_CACHE[_key] = _result
+        return set(_result)
 
 
 def overlap(codes: Mapping[str, Sequence[str]]) -> dict[str, Any]:
