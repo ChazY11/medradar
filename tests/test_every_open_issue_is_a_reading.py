@@ -62,7 +62,7 @@ def test_the_file_still_has_every_row_the_file_has():
 
     The assertion is a ratchet, not a target: rows may be added, never silently dropped. Lowering it is the defect this guards against.
     """
-    assert len(_rows()) == 55
+    assert len(_rows()) == 56
 
 
 def test_k3_carries_the_current_numbers_and_its_expression():
