@@ -52,6 +52,73 @@ SNAPSHOT_CACHE_TTL_SECONDS = 600.0
 _SNAPSHOT_CACHE_MAX = 2
 
 
+#: 落盘快照的格式版本。**改动快照结构就要 +1**，否则旧文件会被当成新结构读进来。
+_SNAPSHOT_DISK_VERSION = 1
+
+
+def _snapshot_disk_path(db_path: str, known: str | None, valid: str | None) -> Path | None:
+    """快照文件路径：与库同目录，名字带上两把时间刀，避免不同 as-of 互相覆盖。"""
+    try:
+        base = Path(db_path)
+        if not base.parent.is_dir():
+            return None
+        stamp = f"{known or 'now'}__{valid or known or 'now'}".replace(":", "").replace("+", "p").replace(" ", "T")
+        return base.parent / f".{base.stem}.snapshot.v{_SNAPSHOT_DISK_VERSION}.{stamp}.pickle"
+    except Exception:  # noqa: BLE001 - 拿不到路径就不要缓存，不能因此让快照失败
+        return None
+
+
+def _snapshot_disk_load(db_path: str, identity: tuple, known: str | None, valid: str | None) -> dict[str, Any] | None:
+    """读上次落盘的快照。**身份不匹配就当没有**——过期的东西绝不冒充当前。"""
+    path = _snapshot_disk_path(db_path, known, valid)
+    if path is None or not path.is_file():
+        return None
+    try:
+        import pickle
+
+        with path.open("rb") as handle:
+            payload = pickle.load(handle)
+        if not isinstance(payload, dict):
+            return None
+        if payload.get("version") != _SNAPSHOT_DISK_VERSION:
+            return None
+        if tuple(payload.get("identity") or ()) != tuple(identity):
+            return None
+        if (payload.get("known"), payload.get("valid")) != (known, valid):
+            return None
+        snapshot = payload.get("snapshot")
+        return snapshot if isinstance(snapshot, dict) else None
+    except Exception:  # noqa: BLE001 - 读坏了就重建，缓存不该让请求失败
+        return None
+
+
+def _snapshot_disk_store(db_path: str, identity: tuple, known: str | None, valid: str | None,
+                         snapshot: dict[str, Any]) -> None:
+    """原子写入（临时文件 + os.replace）：读者永远看不到半个快照。"""
+    path = _snapshot_disk_path(db_path, known, valid)
+    if path is None:
+        return
+    try:
+        import os
+        import pickle
+
+        payload = {"version": _SNAPSHOT_DISK_VERSION, "identity": tuple(identity),
+                   "known": known, "valid": valid, "snapshot": snapshot}
+        temporary = path.with_suffix(path.suffix + ".tmp")
+        with temporary.open("wb") as handle:
+            pickle.dump(payload, handle, protocol=pickle.HIGHEST_PROTOCOL)
+        os.replace(temporary, path)
+        # 只留最近的两个 as-of 文件：磁盘不是档案室。
+        siblings = sorted(path.parent.glob(f".{Path(db_path).stem}.snapshot.v*"), key=lambda item: item.stat().st_mtime)
+        for stale in siblings[:-2]:
+            try:
+                stale.unlink()
+            except OSError:
+                pass
+    except Exception:  # noqa: BLE001 - 写不进去只是慢一次，不是错误
+        pass
+
+
 def _file_identity(path: str) -> tuple[int, int] | None:
     try:
         stat = Path(path).stat()
@@ -194,7 +261,16 @@ class TKGQuery:
             hit = _SNAPSHOT_CACHE.get(key)
             if hit is not None and now - hit[0] < SNAPSHOT_CACHE_TTL_SECONDS:
                 return hit[1]
+        # Round 135（硬化工期 7/30）：先在**磁盘**上找上次建好的快照。
+        # 实测 2026-12-07：重建 12–25 秒（262,008 次 `json.loads`，节点 14.9 万 + 边 11.3 万），pickle 落盘后读回只要 **2.69 秒**。
+        # 缓存以 (库、文件身份、known_at、valid_at) 为键，身份变了就作废——它只是"同一次重建的加速"，绝不冒充新数据。
+        from_disk = _snapshot_disk_load(path, identity, known, valid)
+        if from_disk is not None:
+            with _SNAPSHOT_CACHE_LOCK:
+                _SNAPSHOT_CACHE[key] = (time.monotonic(), from_disk)
+            return from_disk
         value = self.snapshot(known_at=known_at, valid_at=valid_at)
+        _snapshot_disk_store(path, identity, known, valid, value)
         with _SNAPSHOT_CACHE_LOCK:
             if len(_SNAPSHOT_CACHE) >= _SNAPSHOT_CACHE_MAX:
                 oldest = min(_SNAPSHOT_CACHE, key=lambda item: _SNAPSHOT_CACHE[item][0])
