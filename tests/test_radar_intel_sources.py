@@ -19641,3 +19641,30 @@ def test_a_cold_view_waits_only_its_budget_then_answers_503():
         _time.sleep(0.05)
     assert got == {"value": 7}, got
     assert len(built) <= 2, f"同一把 key 的重建应当收敛，实际 {len(built)} 次"
+
+
+def test_the_snapshot_disk_cache_never_serves_a_different_identity(tmp_path):
+    """硬化工期 7/30：快照落盘只做"同一次重建的加速"，绝不冒充新数据。
+
+    实测 2026-12-07：重建 12–25 秒（262,008 次 `json.loads`），pickle 落盘后读回 **2.69 秒**。
+    但缓存必须对 (库、文件身份、known_at、valid_at) 敏感——身份变了还读旧文件，就是把旧答案当新答案卖。
+    """
+    from medradar.tkg import query as tkg
+
+    db = tmp_path / "graph.db"
+    db.write_bytes(b"stale")
+    identity = (1, 2, 3)
+    snapshot = {"nodes": [{"node_id": "a"}], "edges": []}
+
+    tkg._snapshot_disk_store(str(db), identity, None, None, snapshot)
+    assert tkg._snapshot_disk_load(str(db), identity, None, None) == snapshot
+
+    # 身份不同 → 必须当没有
+    assert tkg._snapshot_disk_load(str(db), (9, 9, 9), None, None) is None
+    # as-of 不同 → 必须当没有
+    assert tkg._snapshot_disk_load(str(db), identity, "2026-01-01T00:00:00Z", None) is None
+
+    # 坏文件 → 当没有，而不是抛异常
+    path = tkg._snapshot_disk_path(str(db), None, None)
+    path.write_bytes(b"not a pickle")
+    assert tkg._snapshot_disk_load(str(db), identity, None, None) is None
