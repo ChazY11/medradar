@@ -198,6 +198,67 @@ def _cached_view_or_building(key: tuple, compute, *, ttl: float | None = None,
     return None
 
 
+#: 视图子进程：同一把 key 只起一个，超时放弃（第 8 轮实测过子进程写 232 MB 时能跑 12 分钟，不该无限期占着）。
+_VIEW_JOBS: dict[str, tuple[float, Any]] = {}
+_VIEW_JOBS_LOCK = threading.Lock()
+_VIEW_JOB_TIMEOUT_SECONDS = 120.0
+
+
+def _map_payload_via_job(params: dict[str, Any], cache_dir: Path) -> dict[str, Any] | None:
+    """技术图谱在**子进程**里算，父进程只读它写出的 JSON。
+
+    第 9 轮的实测依据：`technology_map` 自己要在这 11.3 万条边上做 Python 计算，留在父进程就会冻住事件循环——
+    `/`、`/sources`、`/map` 一起 000，5 秒的 503 拖到 19.7 秒。子进程里算一次实测 **6.04 秒**、产物 1.1 MB。
+
+    返回值：算好了就是 payload；还在算或算失败就是 None（调用方回 503）。**父进程从不等待整段计算**，只等一个预算。
+    """
+    import hashlib
+    import json as _json
+    import subprocess as _subprocess
+    import sys as _sys
+    import time as _time
+
+    signature = hashlib.sha256(_json.dumps(params, sort_keys=True, ensure_ascii=False).encode("utf-8")).hexdigest()[:16]
+    target = cache_dir / f".technology-map.{signature}.json"
+    if target.is_file():
+        try:
+            payload = _json.loads(target.read_text(encoding="utf-8"))
+            if isinstance(payload, dict):
+                return payload
+        except Exception:  # noqa: BLE001 - 读坏了就重算
+            pass
+    with _VIEW_JOBS_LOCK:
+        running = _VIEW_JOBS.get(signature)
+        if running is not None and _time.monotonic() - running[0] > _VIEW_JOB_TIMEOUT_SECONDS:
+            try:
+                running[1].kill()
+            except Exception:  # noqa: BLE001
+                pass
+            running = None
+        if running is None:
+            try:
+                cache_dir.mkdir(parents=True, exist_ok=True)
+                process = _subprocess.Popen(
+                    [_sys.executable, "-m", "medradar.radar.view_job",
+                     "--data-dir", str(cache_dir.parent), "--view", "technology-map",
+                     "--params", _json.dumps(params, ensure_ascii=False), "--out", str(target)],
+                    stdout=_subprocess.DEVNULL, stderr=_subprocess.DEVNULL)
+                _VIEW_JOBS[signature] = (_time.monotonic(), process)
+            except Exception:  # noqa: BLE001 - 起不了子进程就让调用方 503
+                return None
+    try:
+        _VIEW_JOBS[signature][1].wait(timeout=10.0)
+    except Exception:  # noqa: BLE001 - 预算用完：让它继续算，本轮 503
+        return None
+    if target.is_file():
+        try:
+            payload = _json.loads(target.read_text(encoding="utf-8"))
+            return payload if isinstance(payload, dict) else None
+        except Exception:  # noqa: BLE001
+            return None
+    return None
+
+
 def _put_view_locked(key: tuple, value: dict[str, Any]) -> None:
     """写缓存。**调用方必须已持有 `_VIEW_BUILD_LOCK`。**
 
@@ -1109,8 +1170,21 @@ def build_router(service: RadarService | None = None) -> APIRouter:
         # 冷缓存不阻塞：图谱重建持 GIL 数十秒，等它等于让整个服务停摆（K-51）。后台建，这里立刻说不。
         _map_key = ("technology-map", company_key, topic_key, branch_topic_key, known_at, valid_at,
                     max_products, max_evidence, product_offset, evidence_offset)
+        # 第 9 轮：视图计算也交给子进程——它留在父进程就会冻住事件循环（实测 000 一片，503 拖到 19.7 秒）。
+        _map_params = {"max_products": max_products, "max_evidence": max_evidence,
+                       "product_offset": product_offset, "evidence_offset": evidence_offset}
+        if companies:
+            _map_params["companies"] = _csv(companies)
+        if topic_id:
+            _map_params["topics"] = _csv(topic_id)
+        if known_at:
+            _map_params["known_at"] = known_at
+        if valid_at:
+            _map_params["valid_at"] = valid_at
+        built = _map_payload_via_job(_map_params, Path(svc.paths.graph).parent)
         try:
-            built = _cached_view_or_building(_map_key, compute)
+            if built is None:
+                built = _cached_view_or_building(_map_key, compute)
         except Exception as problem:
             # 快照在子进程里重建（K-51/第 8 轮）：立刻 503，绝不在父进程里等那 12–35 秒。
             if type(problem).__name__ != "SnapshotBuilding":
