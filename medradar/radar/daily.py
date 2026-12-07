@@ -141,9 +141,10 @@ def coverage(days: int = 30, *, root: Path | None = None,
     return out
 
 
-def _coverage_block(days: int = 30, *, root: Path | None = None) -> str:
+def _coverage_block(days: int = 30, *, root: Path | None = None,
+                    today: str | None = None) -> str:
     """A strip of the last 30 days. A gap says so instead of shrinking the list."""
-    rows = coverage(days, root=root)
+    rows = coverage(days, root=root, today=today)
     if not rows:
         return ""
     briefed = sum(1 for row in rows if row["state"] == "briefed")

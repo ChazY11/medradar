@@ -629,8 +629,39 @@ def create_app(
         # /ops waited 30 s while the warm-up ran). Five seconds is enough for a first request to be served from a quiet CPU.
         import threading as _threading
 
+        #: Round 428. **A fixed five-second delay assumes the box is calm five seconds after a restart. Measured
+        #: 2026-12-08 05:40 it was not**: the warm-up's own reads put the machine at 86 % iowait, every page then
+        #: answered `000 · 40 s`, and the watchdog declined to restart it because `load1 > 3.0` reads as "contention,
+        #: not a wedge" - so the site stayed down until a human restarted it.
+        #:
+        #: One thread was measured doing the work: `tid 1125934`, **411 MB in 20 s**, holding ten descriptors on the
+        #: 3.5 GB reference store plus the 23 MB `events.jsonl.gz`. Ten GB over five minutes. On this 2-vCPU box with
+        #: a 3.5 GB store and 0.6 % of it resident, that is a self-inflicted outage, not a warm-up.
+        #:
+        #: So the delay is now a **gate**: wait for load to fall below `_WARM_MAX_LOAD` before starting, and give up
+        #: rather than pile on when it never does. Giving up is safe - `dataset()` calls `warm_async()` on the next
+        #: request, so the load still happens, just not while the box is already saturated.
+        _WARM_MAX_LOAD = 2.0
+        _WARM_GATE_SECONDS = 600.0
+        _WARM_POLL_SECONDS = 10.0
+
+        def _load1() -> float:
+            try:
+                return float(Path("/proc/loadavg").read_text(encoding="ascii").split()[0])
+            except Exception:  # noqa: BLE001 - no procfs means no gate, and the delay below still applies
+                return 0.0
+
         def _delayed_warm() -> None:
             time.sleep(5.0)
+            waited = 0.0
+            while waited < _WARM_GATE_SECONDS:
+                if _load1() <= _WARM_MAX_LOAD:
+                    break
+                time.sleep(_WARM_POLL_SECONDS)
+                waited += _WARM_POLL_SECONDS
+            else:
+                # The box never calmed down. Leave the build to the first real request rather than add to the pile.
+                return
             try:
                 holder.warm_async()
             except Exception:  # noqa: BLE001 - a failed warm-up self-heals on the next dataset() call

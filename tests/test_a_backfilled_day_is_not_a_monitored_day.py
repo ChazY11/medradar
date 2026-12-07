@@ -17,6 +17,10 @@ and the sentence reads
 
 The distinction matters more than the count: a reader who counts two briefed days will come back expecting a
 monitoring window twice as wide as it is.
+
+**Round 428**: these tests used to render the strip against the real clock, and the file rotted - it passed when
+2026-12-05 was inside a three-day window and failed the moment the date rolled to 2026-12-08, which is a test
+measuring the calendar rather than the code. Every call now names its own day.
 """
 
 from __future__ import annotations
@@ -56,7 +60,7 @@ def test_the_sentence_counts_three_states_and_only_one_of_them_is_coverage():
         root = Path(raw)
         _brief(root, "2026-12-06", backfilled=False)
         _brief(root, "2026-12-05", backfilled=True)
-        block = daily._coverage_block(5, root=root)
+        block = daily._coverage_block(5, root=root, today="2026-12-06")
         assert "天有简报" in block
         assert "1</b> 天是<b>补录</b>" in block
         assert "算不得" in block
@@ -66,7 +70,7 @@ def test_a_window_with_no_backfill_does_not_mention_it():
     with tempfile.TemporaryDirectory() as raw:
         root = Path(raw)
         _brief(root, "2026-12-06", backfilled=False)
-        block = daily._coverage_block(3, root=root)
+        block = daily._coverage_block(3, root=root, today="2026-12-06")
         assert "补录" not in block
 
 
@@ -75,7 +79,7 @@ def test_the_strip_marks_a_backfilled_day_differently():
         root = Path(raw)
         _brief(root, "2026-12-06", backfilled=False)
         _brief(root, "2026-12-05", backfilled=True)
-        block = daily._coverage_block(3, root=root)
+        block = daily._coverage_block(3, root=root, today="2026-12-06")
         assert "daily-day-on" in block
         assert "daily-day-backfill" in block
         assert "补录：内容是采集当天的源快照" in block
