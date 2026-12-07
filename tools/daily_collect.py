@@ -845,7 +845,17 @@ def enrich_with_llm(items: list[dict[str, Any]], *, key: str, model: str,
                 {"role": "user", "content": instruction + "\n\n" + json.dumps(payload, ensure_ascii=False)},
             ],
             "temperature": 0,
-            "max_tokens": 3000,
+            # Round 432. **3000 was too small and the loss was silent.** Measured 2026-12-08: the daily run spent
+            # `completion_tokens: 6000` across **two** calls — 3000 each, i.e. both hit the cap exactly — and not one
+            # of the 35 items ended up with a model `summary`, `analysis` or `importance`. `summary_source` was 0,
+            # `analysis` 0, `importance` 0, and `kind` had fallen back to `source_kind`. The brief still recorded
+            # `model: {used: True}`, so it claimed the editorial layer had run.
+            #
+            # Each item's answer asks for a 25-character Chinese summary, a 40-character analysis and a 30-character
+            # unknown, plus kind and score - well over 150 tokens of Chinese per item at 2-3 tokens per character.
+            # A ten-item chunk therefore needs more than 3000 and gets truncated mid-JSON, which fails to parse and
+            # used to vanish without a trace (see the `continue` below).
+            "max_tokens": 8000,
             "response_format": {"type": "json_object"},
         }).encode()
         request = urllib.request.Request(
@@ -863,7 +873,13 @@ def enrich_with_llm(items: list[dict[str, Any]], *, key: str, model: str,
         totals["calls"] += 1
         try:
             content = json.loads(reply["choices"][0]["message"]["content"])
-        except Exception:  # noqa: BLE001
+        except Exception as error:  # noqa: BLE001
+            # Round 432. **This used to `continue` and leave nothing behind**, so a truncated or malformed answer
+            # cost the whole chunk's editorial layer while `totals["used"]` still said True. Measured 2026-12-08:
+            # 35 items, zero summaries from the model, zero analyses, zero scores, and `used: True` in the file.
+            # A brief that says the model classified it must be able to prove it did.
+            totals["parse_failed"] = int(totals.get("parse_failed") or 0) + 1
+            totals["parse_error"] = f"{type(error).__name__}: {error}"[:120]
             continue
         for answer in content.get("items") or []:
             try:
@@ -894,8 +910,17 @@ def enrich_with_llm(items: list[dict[str, Any]], *, key: str, model: str,
             try:
                 target["importance"] = max(1, min(5, int(answer.get("importance"))))
             except (TypeError, ValueError):
-                pass
-    totals["used"] = True
+                # Round 432. Counted, not swallowed: an item the model answered without a usable score is a
+                # different thing from an item the model never saw, and the brief must be able to tell them apart.
+                totals["scored_missing"] = int(totals.get("scored_missing") or 0) + 1
+    # Round 432. `used` now means **the model's answer reached the brief**, not "we made an HTTP call". When every
+    # call parsed but no item took a summary, that is the same loss as a parse failure and it must read as one.
+    applied = sum(1 for item in items if item.get("summary_source") == "model")
+    totals["applied"] = applied
+    totals["used"] = applied > 0
+    if not totals["used"]:
+        totals["reason"] = ("model answered but nothing was applied"
+                           if not totals.get("parse_failed") else "model answer did not parse")
     totals["model"] = model
     return items, totals
 
