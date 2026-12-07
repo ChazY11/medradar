@@ -19668,3 +19668,37 @@ def test_the_snapshot_disk_cache_never_serves_a_different_identity(tmp_path):
     path = tkg._snapshot_disk_path(str(db), None, None)
     path.write_bytes(b"not a pickle")
     assert tkg._snapshot_disk_load(str(db), identity, None, None) is None
+
+
+def test_a_rebuild_never_happens_inside_the_serving_process():
+    """硬化工期 8/30（K-51）：重建必须在**子进程**里，父进程只等预算、然后读盘。
+
+    实测依据：父进程里建一次快照让整个进程停 35 秒，`json.loads` 持 GIL，连 async 的 `/healthz` 都答不出来；
+    我加的"预算内 503"被冻住的循环拖到 **12.9 秒**才发出。所以"正在建"必须是一个立刻可答的状态。
+    """
+    import inspect
+
+    from medradar.tkg import query as tkg
+    from medradar.tkg import snapshot_job
+
+    # 1) 有明确的"正在建"信号，而不是返回一个空 dict 或阻塞
+    assert issubclass(tkg.SnapshotBuilding, RuntimeError)
+
+    # 2) 子进程入口存在且可独立运行（--help 不崩）
+    import subprocess
+    import sys
+    from pathlib import Path
+
+    repo = Path(__file__).resolve().parents[1]
+    done = subprocess.run([sys.executable, "-m", "medradar.tkg.snapshot_job", "--help"],
+                          capture_output=True, text=True, timeout=120, cwd=str(repo))
+    assert done.returncode == 0, done.stderr[-300:]
+    assert "--db" in done.stdout
+
+    # 3) 服务的取值路径里**没有**同步的 snapshot() 调用——只有子进程和落盘读回
+    source = inspect.getsource(tkg.TKGQuery.snapshot_cached)
+    assert "_build_in_subprocess" in source, "父进程必须走子进程建"
+    # 不可缓存的路径（内存库、非只读、拿不到文件身份）仍然同步建——那是对的，它们从不进缓存。
+    # 要断言的是**缓存路径**已经不再同步建：不再出现 `value = self.snapshot(...)` 这一句。
+    assert "value = self.snapshot(" not in source, "缓存路径里不该再同步建快照"
+    assert snapshot_job.build_to_disk.__module__.endswith("snapshot_job")

@@ -52,6 +52,61 @@ SNAPSHOT_CACHE_TTL_SECONDS = 600.0
 _SNAPSHOT_CACHE_MAX = 2
 
 
+class SnapshotBuilding(RuntimeError):
+    """快照正在子进程里重建：调用方应当回 503 + Retry-After，而不是阻塞等待。
+
+    Round 136 的实测依据：父进程里等重建 = 整个事件循环被 `json.loads` 的 GIL 冻住，连这个 503 都发不出去。
+    所以"正在建"必须是一个**立刻可答**的状态，而不是一次等待。
+    """
+
+
+#: 起过的子进程（避免同一把 key 并发起多个）。值是 Popen，进程活着就说明还在建。
+_BUILD_PROCS: dict[tuple, Any] = {}
+_BUILD_PROCS_LOCK = threading.Lock()
+#: 父进程等子进程的预算。子进程建一次约 12–35 秒，这里只等一个短窗；超了就回 503，让它继续建。
+_BUILD_WAIT_SECONDS = 5.0
+
+
+def _build_in_subprocess(db_path: str, identity: tuple, known: str | None,
+                         valid: str | None) -> dict[str, Any] | None:
+    """起子进程建快照；预算内建成则从磁盘读回，否则返回 None（调用方 503）。
+
+    子进程持有它自己的 GIL，父进程的事件循环全程可跑——这是本轮唯一想要的效果。
+    """
+    import subprocess
+    import sys
+
+    from . import snapshot_job
+
+    key = (db_path, identity, known, valid)
+    started = False
+    with _BUILD_PROCS_LOCK:
+        process = _BUILD_PROCS.get(key)
+        if process is None or process.poll() is not None:
+            try:
+                process = subprocess.Popen(
+                    [sys.executable, "-m", "medradar.tkg.snapshot_job",
+                     "--db", db_path, *(["--known", known] if known else []),
+                     *(["--valid", valid] if valid else [])],
+                    stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                _BUILD_PROCS[key] = process
+                started = True
+            except Exception:  # noqa: BLE001 - 起不了子进程就退回到最保守的行为
+                return None
+    if started:
+        try:
+            process.wait(timeout=_BUILD_WAIT_SECONDS)
+        except Exception:  # noqa: BLE001 - 超预算：让它继续建，本轮先回 503
+            return None
+    else:
+        # 已经在建：也只用预算等一次，不等第二遍
+        try:
+            process.wait(timeout=_BUILD_WAIT_SECONDS)
+        except Exception:  # noqa: BLE001
+            return None
+    return _snapshot_disk_load(db_path, identity, known, valid)
+
+
 #: 落盘快照的格式版本。**改动快照结构就要 +1**，否则旧文件会被当成新结构读进来。
 _SNAPSHOT_DISK_VERSION = 1
 
@@ -269,8 +324,12 @@ class TKGQuery:
             with _SNAPSHOT_CACHE_LOCK:
                 _SNAPSHOT_CACHE[key] = (time.monotonic(), from_disk)
             return from_disk
-        value = self.snapshot(known_at=known_at, valid_at=valid_at)
-        _snapshot_disk_store(path, identity, known, valid, value)
+        # Round 136（硬化工期 8/30）：**不再在 web 进程里建**。
+        # 实测：一次重建让整个进程停 35 秒，连 async 的 /healthz 都答不出来，预算内该发出的 503 被拖到 12.9 秒。
+        # 现在起一个子进程去建并落盘，父进程只等一个短预算、然后从磁盘读 pickle（2.63 秒）。
+        value = _build_in_subprocess(path, identity, known, valid)
+        if value is None:
+            raise SnapshotBuilding(path)
         with _SNAPSHOT_CACHE_LOCK:
             if len(_SNAPSHOT_CACHE) >= _SNAPSHOT_CACHE_MAX:
                 oldest = min(_SNAPSHOT_CACHE, key=lambda item: _SNAPSHOT_CACHE[item][0])
