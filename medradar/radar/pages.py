@@ -421,6 +421,8 @@ def _landing_daily(limit: int = 5) -> str:
         # clause with the date, so naming the lane twice (once in the verdict, once in a separate paragraph) would be
         # one sentence too many on the page with the least room.
         + _daily._quiet_note(items, dates[0], _daily.cold_lane_notes(payload, dates[0]))
+        # Round 434. When two important items come from one company, the pair is a story and the list hides it.
+        + _daily._company_cluster_note(items)
         + '<ol class="daily-list" style="list-style:none;padding:0">' + "".join(rows) + '</ol>'
         + more
         + f'<p class="small"><a href="{day_url}">这一天的全部 →</a>'

@@ -338,6 +338,45 @@ def _age_days(published_raw: str, brief_date: str) -> int | None:
 _WEEKDAY = ("周一", "周二", "周三", "周四", "周五", "周六", "周日")
 
 
+def _company_cluster_note(items: Sequence[Mapping[str, Any]]) -> str:
+    """Name the company that had a day, when two of its items are important on the same day.
+
+    Round 434. Measured 2026-12-08: **Boston Scientific held two of the six 4/5 items** - 「offloads peripheral
+    embolization coils ahead of the Penumbra buy」(merger) and 「wins FDA approval for IVL catheter to challenge J&J」
+    (approval). Presented as two rows in a list of 35, they read as two unrelated facts. Together they are one
+    company doing two things at once, which is the thing a reader tracks.
+
+    **The score threshold is what keeps this honest.** A naive 「same name appears twice」 rule grouped
+    `Greenwave Technology Solutions` and `Iveda Solutions` under `SOLUTIONS` on the same day - two unrelated
+    companies, one false story. Requiring **both** items to reach `_IMPORTANT_AT` leaves Boston Scientific (2 × 4/5)
+    and drops Blue Belt (2 × 2-3/5 routine clearances), which is the distinction between a story and volume.
+
+    Returns an empty string unless some company has two important items **and** at least one of them is new.
+    """
+    groups: dict[str, list[Mapping[str, Any]]] = {}
+    for item in items:
+        name = str(item.get("entity_name") or item.get("company") or "").strip()
+        if not name:
+            continue
+        if int(item.get("importance") or 0) < _IMPORTANT_AT:
+            continue
+        groups.setdefault(name, []).append(item)
+
+    clusters = []
+    for name, group in groups.items():
+        if len(group) < 2:
+            continue
+        if all(item.get("repeat_of") for item in group):
+            continue
+        what = "；".join(str(item.get("summary") or item.get("title") or "").strip()[:40] for item in group)
+        clusters.append(f'<b>{esc(name.title())}</b> 一天之内 <b>{len(group)}</b> 条重要变化——{esc(what)}')
+    if not clusters:
+        return ""
+    return ('<div class="gap"><b>同一家企业的多条变化，合起来是一件事。</b>'
+            + "　".join(clusters)
+            + '　分开读是两条新闻，一起读是一次布局。</div>')
+
+
 def _important_note(items: Sequence[Mapping[str, Any]]) -> str:
     """How many items are worth ten minutes, and at which positions. Never a reordering.
 
@@ -621,6 +660,7 @@ def page(date: str, payload: Mapping[str, Any] | None, *, dates: Sequence[str] =
         + _important_note(items)
         + '。不需要搜索，从上往下读就是这一天的行业动态。</p>'
         + _quiet_note(items, date, cold_lane_notes(payload, date))
+        + _company_cluster_note(items)
         + _cold_lanes(payload, date)
         + _backfill_banner(payload)
         + _staleness_banner(date, today)
