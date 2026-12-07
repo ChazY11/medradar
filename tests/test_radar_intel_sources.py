@@ -19561,3 +19561,40 @@ def test_the_selfcheck_skips_its_heavy_checks_when_the_box_is_busy():
     # --deep（max_load=None）时闸门关闭：重项不会被"忙"这个理由跳过
     rows_deep = selfcheck.run_all(quick=True, skip=("night verdict",), max_load=None)
     assert not [r for r in rows_deep if r["status"] == "skip" and "盒子忙" in str(r.get("detail"))]
+
+
+def test_an_expired_view_is_served_stale_while_it_refreshes():
+    """硬化工期 6/30：过期视图不能把调用者卡在重建上。
+
+    实测 2026-12-07：一次过期重建让**整个进程**停 13.6 秒（`json.loads` 持 GIL），期间连不碰数据库的 `/healthz` 都答不出来；
+    `probe_healthz.py` 抓到主线程空闲、无 cgroup 限流、端口在听，而 healthz 8.05 秒无响应。
+    所以：过期的值**立刻**返回，重建挪到后台；同一把 key 只起一个刷新线程。
+    """
+    import time as _time
+
+    from medradar.radar import api as radar_api
+
+    calls: list[int] = []
+
+    def compute() -> dict[str, int]:
+        calls.append(1)
+        return {"value": len(calls)}
+
+    key = ("test-stale", _time.monotonic())
+    # 第一次：没有旧值，必须同步建（这是唯一还会等待的情形，要如实保留）
+    first = radar_api._cached_view(key, compute, ttl=0.0)
+    assert first["value"] == 1 and len(calls) == 1
+
+    # 立刻过期：第二次必须**马上**拿到旧值，不等重建
+    began = _time.monotonic()
+    second = radar_api._cached_view(key, compute, ttl=0.0)
+    elapsed = _time.monotonic() - began
+    assert second["value"] == 1, "过期的旧值应当被返回"
+    assert elapsed < 0.2, f"过期视图不该让调用者等待，实测 {elapsed:.2f}s"
+
+    # 后台刷新最终会把新值放进缓存；同一把 key 不应被重复刷新成多个线程
+    deadline = _time.monotonic() + 3.0
+    while len(calls) < 2 and _time.monotonic() < deadline:
+        _time.sleep(0.01)
+    assert len(calls) >= 2, "后台刷新没有发生"
+    assert len(calls) <= 3, f"同一把 key 的刷新应当收敛，实际重建 {len(calls)} 次"
