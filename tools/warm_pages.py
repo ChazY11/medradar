@@ -40,11 +40,25 @@ DEFAULT_PAGES: tuple[tuple[str, str], ...] = (
     ("answer", "/answer?" + urllib.parse.urlencode({"q": "Biomet"})),
     # Round 2 of the programme: measured after a restart on 2026-12-03, these were left out and a reader paid for it -
     # /radar 12.2 s, /trials 1.1 s, /code 0.55 s, /areas 0.49 s cold against 0.01-0.02 s warm.
-    # The 17-second page. Measured 2026-12-05: /api/radar/technology-map is 10.0 s cold and
-    # 0.75-1.25 s warm, and its snapshot cache expires every 600 s - so without this line one
-    # reader every ten minutes pays the whole rebuild, and on a single worker everyone behind
-    # them waits too. Warming it moves that cost to a timer.
-    ("techmap", "/api/radar/technology-map"),
+    #
+    # Round 428. **`techmap` used to be here and it is what took the site down.** Its justification was 「its snapshot
+    # cache expires every 600 s, so without this one reader every ten minutes pays the rebuild」 - reasonable, and the
+    # cache TTL and the file identity were both checked and found stable. But the cost of paying it on a timer, on
+    # this box, is not the page it warms:
+    #
+    #     `py-spy dump` -> tid 1136114 "medradar-view-build"
+    #       TechnologyGraph.technology_map (graph.py:665) -> _cut -> _snapshot_disk_load
+    #     199 MB read in 15 s, on the 243 MB `.graph.snapshot…pickle`, with ten descriptors on the 3.5 GB store
+    #
+    # and it does not even succeed:
+    #
+    #     06:27:18  medradar-warm starting
+    #     06:28:19  [FAIL] techmap  15.76s  0KB  /api/radar/technology-map
+    #
+    # A warm-up whose page fails still spends the reads, and those reads are what put the machine at 86 % iowait and
+    # made every other page answer `000 · 40 s`. So the trade this line offered - one timer pays, every reader saves -
+    # was really "one timer pays ten times over, and every reader waits anyway". It goes back to paying on first
+    # request, which is at most two readers an hour here.
     ("radar", "/radar"),
     # Round 384 of the programme (20-round page-performance block). Measured 2026-12-07, cold then warm:
     #
@@ -100,7 +114,7 @@ DEFAULT_BUDGET = 2.5
 #: warm** - and the snapshot cache that makes it warm expires after 600 s. A 2.5 s budget would call
 #: that a warm-up failure when it is the work itself, so this page carries its own ceiling and the
 #: warm timer runs more often than the cache expires.
-PAGE_BUDGET: dict[str, float] = {"techmap": 30.0}
+PAGE_BUDGET: dict[str, float] = {}
 
 
 def fetch(base: str, path: str, auth: str, timeout: float) -> tuple[int, float, int]:
