@@ -188,8 +188,8 @@
 | 字段 | 说明 |
 |---|---|
 | `event_id` | 确定性哈希，重复采集幂等 |
-| `source` | `openfda_device_510k` / `openfda_device_pma` / `openfda_device_recall` / `openfda_drug_drugsfda` / `ctgov` / `fda_advisory_committee` / `sec_edgar_8k` / `nmpa` |
-| `kind` | `510k` / `pma` / `device_recall` / `drug_approval` / `trial` / `advisory_committee` / `8k_catalyst` / `nmpa_registration` |
+| `source` | `openfda_device_510k` / `openfda_device_pma` / `openfda_device_recall` / `openfda_drug_drugsfda` / `openfda_drug_enforcement` / `ctgov` / `fda_advisory_committee` / `sec_edgar_8k` / `nmpa` |
+| `kind` | `510k` / `pma` / `device_recall` / `drug_approval` / `drug_recall` / `trial` / `advisory_committee` / `8k_catalyst` / `nmpa_registration` |
 | `event_date` | **事件发生日**（决策日/批准日/试验首次登记日），用于窗口统计 |
 | `published_at` | 来源公开发布时间；没有该字段时不允许用决定日补齐 |
 | `first_seen_at` | MedRadar 首次采集到该记录的时间 |

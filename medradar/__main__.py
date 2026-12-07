@@ -42,6 +42,7 @@ COLLECTORS = {
     "trials": ("medradar.clinical", "collect_trials"),
     "adcom": ("medradar.adcom", "collect"),
     "nmpa": ("medradar.nmpa", "collect"),
+    "drug_recalls": ("medradar.collect_drug_recalls", "collect"),
 }
 
 

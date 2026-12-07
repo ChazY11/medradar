@@ -1316,6 +1316,14 @@ entries:
     status: GREEN
     content: json
     synthetic: true
+  # Recorded (not fabricated) openFDA drug-enforcement rows, kept so the collector test
+  # replays real bytes. GREEN public-domain source; three rows, two of them one FDA
+  # recall event (event_id 87512) so the rows-are-not-records rule is tested on real data.
+  - path: tests/fixtures/drug/enforcement_page1.json
+    source_id: openfda_drug
+    status: GREEN
+    content: json
+    synthetic: false
   - path: tests/fixtures/metrics_sample.json
     source_id: synthetic_fixtures
     status: GREEN
