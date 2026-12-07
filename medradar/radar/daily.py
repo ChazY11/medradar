@@ -337,7 +337,8 @@ def _age_days(published_raw: str, brief_date: str) -> int | None:
 _WEEKDAY = ("周一", "周二", "周三", "周四", "周五", "周六", "周日")
 
 
-def _quiet_note(items: Sequence[Mapping[str, Any]], date: str) -> str:
+def _quiet_note(items: Sequence[Mapping[str, Any]], date: str,
+                cold: Sequence[str] = ()) -> str:
     """Say why a day is quiet, when it is.
 
     Round 382. Measured 2026-12-06 - a **Sunday** - every one of thirteen rows was flagged 「这条不是 2026-12-06 的」,
@@ -387,11 +388,18 @@ def _quiet_note(items: Sequence[Mapping[str, Any]], date: str) -> str:
                 f'其中 <b>{len(important)} 条</b>是重要变化——'
                 f'按发布时间排，最新的一条在 <b>{newest} 天前</b>。')
     elif fresh:
+        # Round 425. A verdict is only as good as what it could see. When a lane is cold, 「没有一条够得上重要变化」
+        # is a statement about **the lanes that answered** - and the page must say so, because the very next
+        # paragraph names the one that did not answer. Two true sentences in a row that a reader joins into a false
+        # one is the failure mode this clause exists to stop.
         body = (f'这一天没有<b>当天发布</b>的新事。'
                 f'下面 <b>{len(fresh)} 条</b>是这一周发布的、<b>还没报过的</b>，'
-                f'但<b>没有一条够得上重要变化</b>——'
-                '所以这一天是行业本身安静，不是我们漏了。最新的一条在 '
-                f'<b>{newest} 天前</b>。')
+                f'但<b>没有一条够得上重要变化</b>，最新的一条在 <b>{newest} 天前</b>。')
+        if cold:
+            body += (f'所以这一天是行业本身安静——<b>但只对看得见的那几路成立</b>：'
+                     f'<b>{esc(" · ".join(cold))}</b> 没有数据，上面那个判断看不见它。')
+        else:
+            body += '所以这一天是行业本身安静，不是我们漏了。'
     elif fresh == [] and items:
         body = (f'这一天没有<b>当天发布</b>的新事，也没有还没报过的积压。'
                 f'四个源里最新的一条发布于 <b>{newest} 天前</b>。')
@@ -567,7 +575,7 @@ def page(date: str, payload: Mapping[str, Any] | None, *, dates: Sequence[str] =
         + (f'，<b>{n(counts.get("repeats"))}</b> 条是往期已经报过的（排在后面并标注首次日期）'
            if counts.get("repeats") else '')
         + '。不需要搜索，从上往下读就是这一天的行业动态。</p>'
-        + _quiet_note(items, date)
+        + _quiet_note(items, date, cold_lane_labels(payload, date))
         + _cold_lanes(payload, date)
         + _backfill_banner(payload)
         + _staleness_banner(date, today)
@@ -603,6 +611,29 @@ def index(*, root: Path | None = None, layout: Any = None, crumbs: Any = None) -
         links = " · ".join(f'<a href="/daily/{esc(d)}">{esc(d)}</a>' for d in dates[:30])
         rendered = rendered.replace('</main>', f'<p class="small muted">历史：{links}</p></main>', 1)
     return rendered
+
+def cold_lane_labels(payload: Mapping[str, Any], date: str) -> list[str]:
+    """The lanes that have gone cold, as plain labels. One rule, read by two sentences.
+
+    Round 425. `_cold_lanes` renders them; `_quiet_note` needs to know **whether the verdict it just printed could
+    see them**. Without this, the page said 「没有一条够得上重要变化」 and, one line later, 「FDA 清关 自 2026-11-23
+    起 14 天」 - two true statements that a reader will join into a false one: that the industry was quiet **and** we
+    could see it.
+    """
+    labels = []
+    for entry in payload.get("sources") or []:
+        if not entry.get("ok"):
+            continue
+        key = str(entry.get("source") or "")
+        reference = str(entry.get("dataset_updated") or entry.get("newest") or "").strip()
+        if not reference:
+            continue
+        age = _age_days(reference, date) if date else None
+        if age is None or age <= stale_after(key):
+            continue
+        labels.append(SOURCE_LABEL.get(key) or key)
+    return labels
+
 
 def _cold_lanes(payload: Mapping[str, Any], date: str) -> str:
     """Name the sources that have gone cold, at the top of the page rather than two screens down.

@@ -110,3 +110,33 @@ def test_the_threshold_is_four_and_named_once():
     calls = source.count("_IMPORTANT_AT")
     assert calls >= 2, "the constant must be defined and used"
     assert "important >= 4" not in source, "the number must not be inlined at the comparison"
+
+
+def test_a_verdict_says_it_could_not_see_a_cold_lane():
+    """Round 425. 「没有一条够得上重要变化」 is a statement about the lanes that answered.
+
+    Measured 2026-12-07: the page said that, and one line later said 「FDA 清关 自 2026-11-23 起 14 天」. Two true
+    sentences, and a reader joins them into a false one - that the industry was quiet **and** that we could see it.
+    """
+    out = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", daily._quiet_note(
+        [{"published_raw": "2026-12-04", "importance": 2, "repeat_of": None}],
+        "2026-12-07", ["FDA 清关"]))).strip()
+    assert "只对看得见的那几路成立" in out
+    assert "FDA 清关" in out
+    assert "看不见它" in out
+
+
+def test_a_verdict_with_no_cold_lane_says_nothing_about_blindness():
+    out = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", daily._quiet_note(
+        [{"published_raw": "2026-12-04", "importance": 2, "repeat_of": None}],
+        "2026-12-07"))).strip()
+    assert "看不见它" not in out
+    assert "不是我们漏了" in out
+
+
+def test_the_cold_lane_rule_has_one_reader_not_two():
+    """`cold_lane_labels` is the one place the cold test lives; the rendered block must call it, not repeat it."""
+    source = (ROOT / "medradar" / "radar" / "daily.py").read_text(encoding="utf-8")
+    body = source[source.index("def _cold_lanes("):]
+    body = body[: body.index("\ndef ", 10)]
+    assert "stale_after(" in body or "cold_lane_labels(" in body
