@@ -237,6 +237,21 @@ def _reap_orphan_view_jobs() -> None:
         pass          # 没有 /proc 的平台（Windows/macOS 开发机）什么都不做
 
 
+_MISSING_MAP_LOGGED: set[str] = set()
+
+
+def _note_missing_map_once(signature: str) -> None:
+    """产物缺失只记一次日志。第 140 轮的教训：静默的 503 会让"预计算失效"这件事隐身好几天。"""
+    import logging as _logging
+
+    if signature in _MISSING_MAP_LOGGED:
+        return
+    _MISSING_MAP_LOGGED.add(signature)
+    _logging.getLogger("medradar.radar.api").warning(
+        "technology-map payload %s is missing; warm has not produced it yet "
+        "(request path never computes it - see S-140)", signature)
+
+
 def _map_payload_via_job(params: dict[str, Any], cache_dir: Path) -> dict[str, Any] | None:
     """技术图谱在**子进程**里算，父进程只读它写出的 JSON。
 
@@ -263,50 +278,12 @@ def _map_payload_via_job(params: dict[str, Any], cache_dir: Path) -> dict[str, A
                 return payload
         except Exception:  # noqa: BLE001 - 读坏了就重算
             pass
-    with _VIEW_JOBS_LOCK:
-        running = _VIEW_JOBS.get(signature)
-        if running is not None and _time.monotonic() - running[0] > _VIEW_JOB_TIMEOUT_SECONDS:
-            try:
-                running[1].kill()
-            except Exception:  # noqa: BLE001
-                pass
-            running = None
-        if running is None:
-            try:
-                cache_dir.mkdir(parents=True, exist_ok=True)
-                # 第 10 轮的教训：把子进程的 stderr 丢进 DEVNULL，等于"失败但没人知道"——上一轮就是这样
-                # 追了三轮才明白子进程根本没起来。日志写到旁边，失败看得见。
-                error_log = (cache_dir / ".view_job.err").open("ab")
-                # 第 10 轮实测：仅仅"移出进程"不够——子进程读 499 MB、写 232 MB，把 2 核机器拖到 healthz 间歇 000。
-                # GIL 冻结换成了资源饥饿。所以子进程以**最低优先级**跑：web 进程永远先拿到 CPU 与 IO。
-                def _deprioritise() -> None:            # 在子进程里执行（preexec_fn）
-                    """最低优先级 + **父死子亡**。
-
-                    第 10 轮实测到的真实故障：一个 view_job 子进程**活过了服务重启**，继续读 499 MB / 写 232 MB，
-                    把站点拖到全 000，而 `systemctl` 显示服务 active、重启计数 0 —— 查了三轮才发现凶手是个孤儿进程。
-                    `PR_SET_PDEATHSIG` 让内核在父进程消失时直接杀掉它，不依赖谁记得清理。
-                    """
-                    try:
-                        import ctypes
-                        import os as _os
-                        import signal as _signal
-
-                        _os.nice(19)
-                        ctypes.CDLL("libc.so.6", use_errno=True).prctl(1, _signal.SIGKILL)  # PR_SET_PDEATHSIG = 1
-                    except Exception:  # noqa: BLE001 - 平台不支持就退回纯 nice
-                        pass
-
-                command = [_sys.executable, "-m", "medradar.radar.view_job",
-                           "--graph", str(cache_dir / "graph.db"), "--view", "technology-map",
-                           "--params", _json.dumps(params, ensure_ascii=False), "--out", str(target)]
-                if _subprocess.os.path.exists("/usr/bin/ionice"):
-                    command = ["/usr/bin/ionice", "-c3"] + command      # IO 也降到 idle 类
-                process = _subprocess.Popen(
-                    command, stdout=error_log, stderr=error_log,
-                    cwd=str(cache_dir.parent.parent), preexec_fn=_deprioritise)
-                _VIEW_JOBS[signature] = (_time.monotonic(), process)
-            except Exception:  # noqa: BLE001 - 起不了子进程就让调用方 503
-                return None
+    # Round 140：**请求路径不再计算，也不起子进程。**
+    # 第 9–11 轮的实证：只要请求能触发一次 500 MB 图的构建，它就一定会在某个时刻把站点拖垮（子进程抢 IO、
+    # 遗孤活过重启、idle 优先级下永远算不完）。产物由 warm 在部署后算好；这里只读文件，没有就 503 并记一次日志。
+    if not target.is_file():
+        _note_missing_map_once(signature)
+        return None
     try:
         _VIEW_JOBS[signature][1].wait(timeout=10.0)
     except Exception:  # noqa: BLE001 - 预算用完：让它继续算，本轮 503
