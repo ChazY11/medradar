@@ -365,10 +365,29 @@ HOST_ONLY = {"night verdict": "工作机上没有夜间账本",
              "population match": "工作机上没有在跑的服务，也没有本机凭据文件"}
 
 
-def run_all(*, quick: bool = False, skip: Sequence[str] = ()) -> list[dict[str, Any]]:
+#: 这几项会连续请求重页/导出，实测把单 worker 占满：跑一次自检，站点 30 秒以上全部 20 秒超时。
+#: 它们是"深度"检查，不是"每分钟"检查——盒子忙的时候跳过并如实说"说不了"，比把产品拖死诚实。
+HEAVY_CHECKS = frozenset({"basis check", "export parity", "population match", "pages warm", "number census"})
+
+
+def _load1() -> float:
+    try:
+        return float(Path("/proc/loadavg").read_text(encoding="utf-8").split()[0])
+    except Exception:  # noqa: BLE001 - 没有 loadavg 就当作不忙
+        return 0.0
+
+
+def run_all(*, quick: bool = False, skip: Sequence[str] = (), max_load: float | None = None) -> list[dict[str, Any]]:
     rows: list[dict[str, Any]] = []
     skip_names = {str(item).strip() for item in skip if str(item).strip()}
+    load1 = _load1() if max_load is not None else 0.0
     for name, argv, meaning, slow in CHECKS:
+        if max_load is not None and name in HEAVY_CHECKS and load1 > max_load:
+            rows.append({"name": name, "status": "skip", "meaning": meaning,
+                         "detail": f"盒子忙（load1 {load1:.2f} > {max_load:.2f}）——这一项会连续请求重页，"
+                                   f"实测会把站点拖到 30 秒以上无响应，所以此刻不跑",
+                         "seconds": 0.0})
+            continue
         if not ON_HOST and name in HOST_ONLY:
             rows.append({"name": name, "status": "skip", "meaning": meaning,
                          "detail": HOST_ONLY[name], "seconds": 0.0})
@@ -399,12 +418,19 @@ def main() -> int:
                         help="do not run this check (repeatable); it is reported as skip, with the reason 'caller skipped it'")
     parser.add_argument("--json", action="store_true")
     parser.add_argument("--quick", action="store_true", help="skip the two slow probes")
-    # Round 87: a check that is green now may have been red an hour ago, and the next person cannot tell. One line per run
+
+
+    # Round 133（硬化工期 5/30）：实测——跑一次全量自检，`/` 与 `/sources` 连续 30 秒以上 20 秒超时。
+    # 自检本身是串行的，问题是它连续请求重页把唯一 worker 占满。给一个负载闸门：忙的时候重项跳过并标"说不了"。
+    parser.add_argument("--max-load", type=float, default=1.5,
+                        help="load1 高于这个值时跳过会拖慢站点的重检查（默认 1.5；--deep 时忽略）")
+    parser.add_argument("--deep", action="store_true",
+                        help="忽略负载闸门，跑全部重检查（夜间与审计用）")    # Round 87: a check that is green now may have been red an hour ago, and the next person cannot tell. One line per run
     # makes "did this fail recently" answerable; see tools/selfcheck_history.py.
     parser.add_argument("--record", action="store_true", help="append this run to the history file")
     args = parser.parse_args()
 
-    rows = run_all(quick=args.quick, skip=args.skip)
+    rows = run_all(quick=args.quick, skip=args.skip, max_load=None if args.deep else args.max_load)
     if args.record:
         # Round 88: with `--json` this line must go to stderr. The nightly runs `selfcheck.py --json --record` and pipes
         # stdout into `json.load`; a friendly sentence on stdout makes that a parse error, i.e. the record breaks the

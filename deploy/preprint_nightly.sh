@@ -504,7 +504,7 @@ echo "[$(date -Is)] selfcheck"
 # night's selfcheck fail, which that step recorded, which made the following night's verdict fail again. Measured: skipping that one check
 # turned 38 checks from "1 failure" into **0 failures, 1 skipped** - everything else was green and the loop was entirely self-referential.
 # The check stays in the interactive run, where a human wants it; the night says which check does not apply to its own moment.
-if "$PY" "$REL/tools/selfcheck.py" --json --record --skip "night verdict" > $WORK/selfcheck.json 2> $WORK/selfcheck.err; then
+if "$PY" "$REL/tools/selfcheck.py" --json --record --deep --skip "night verdict" > $WORK/selfcheck.json 2> $WORK/selfcheck.err; then
   mark "selfcheck" ok "$(grep -oE '"failed": [0-9]+' $WORK/selfcheck.json | head -1)"
 else
   tail -3 $WORK/selfcheck.err

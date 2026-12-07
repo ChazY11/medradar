@@ -19519,3 +19519,45 @@ def test_one_unreachable_page_does_not_abort_the_whole_warm_pass():
     assert proc.returncode == 0, proc.stderr[-400:]
     status = proc.stdout.strip().split()[0]
     assert status.startswith("error:"), f"单页失败应返回 error 状态而不是抛异常，实际 {proc.stdout!r}"
+
+
+def test_the_selfcheck_skips_its_heavy_checks_when_the_box_is_busy():
+    """硬化工期 5/30：自检不该把自己的站点打垮。
+
+    实测 2026-12-07：跑一次全量自检期间，`/` 与 `/sources` **连续 30 秒以上全部 20 秒超时**——自检本身是串行的，
+    问题是它连续请求重页（basis check 180s / export parity 76s / population match 60s）把唯一 worker 占满。
+    所以给负载闸门：盒子忙时跳过重检查并如实标"说不了"，而不是硬跑把产品拖死。
+
+    这个测试锁住三件事：重项清单存在、闸门在负载高时真的跳过、跳过时给的是"说不了"而不是"通过"。
+    """
+    import sys
+    from pathlib import Path as _P
+
+    repo = _P(__file__).resolve().parents[1]
+    sys.path.insert(0, str(repo / "tools"))
+    import selfcheck  # noqa: PLC0415
+
+    heavy = selfcheck.HEAVY_CHECKS
+    assert {"basis check", "export parity", "population match"} <= set(heavy), heavy
+    # 每一项都必须在真实检查表里（写错名字的"闸门"什么也挡不住）
+    names = {str(case[0]) for case in selfcheck.CHECKS}
+    assert set(heavy) <= names, set(heavy) - names
+
+    # 直接注入负载值：没有 /proc/loadavg 的平台（Windows/macOS）上 `_load1()` 返回 0，闸门不会触发，
+    # 那样测的就不是闸门而是它的输入。注入 9.9 才测得到"忙时跳过"。
+    original = selfcheck._load1
+    selfcheck._load1 = lambda: 9.9
+    try:
+        rows = selfcheck.run_all(quick=True, skip=("night verdict",), max_load=1.5)
+    finally:
+        selfcheck._load1 = original
+    # 有些重项在开发机上会**先**被"工作机没有在跑的服务"跳过，那与负载无关——只断言闸门自己的那条理由。
+    gated = set(heavy) - set(getattr(selfcheck, "HOST_ONLY", {}))
+    assert gated, "所有重项都是 host-only，这条断言就没有意义了"
+    skipped_heavy = [r for r in rows if r["name"] in gated and r["status"] == "skip"]
+    assert skipped_heavy, "负载闸门没有跳过任何重检查"
+    assert all("盒子忙" in str(r.get("detail")) for r in skipped_heavy), skipped_heavy[0]
+
+    # --deep（max_load=None）时闸门关闭：重项不会被"忙"这个理由跳过
+    rows_deep = selfcheck.run_all(quick=True, skip=("night verdict",), max_load=None)
+    assert not [r for r in rows_deep if r["status"] == "skip" and "盒子忙" in str(r.get("detail"))]
