@@ -71,6 +71,9 @@ DEFAULT_PAGES: tuple[tuple[str, str], ...] = (
 #: Round 22, measured: `/area?name=Orthopedic` renders in **2707 ms** the first time and 5 ms after the page cache holds it; `Dental` 677 ms
 #: cold. `/areas` was warmed but the twenty-one pages it links to were not, so every first reader of a specialty paid that. The names come from
 #: the database instead of a list nobody updates: `product_code_class` is the same table the page reads.
+#: Round 411: **kept, not called.** The measurement above is why it is out of the default list, not why it should be
+#: deleted - restoring the warm is one line, and the function carries the request building that made it work. A future
+#: box with more RAM may want it back.
 def area_pages(reference: str | None = None) -> tuple[tuple[str, str], ...]:
     import os
     import sqlite3
@@ -160,7 +163,23 @@ def main(argv: list[str] | None = None) -> int:
     rows = []
     try:
         # Round 22: the twenty-one specialty pages are generated rather than listed, because the list is the database's, not mine.
-        pages = tuple(DEFAULT_PAGES) + area_pages()
+        # Round 411. **The area pages are no longer warmed.** Measured 2026-12-07 on production, the same two pages
+        # at two moments:
+        #
+        #     11:54:53  area:Obstetrics/Gynecology  25.27 s      load 5.94 · iowait 76%
+        #     11:54:53  area:Ophthalmic             24.89 s
+        #     12:08:01  area:Obstetrics/Gynecology   3.71 s      load 2.72 · iowait 38%
+        #     12:08:01  area:Ophthalmic              2.81 s
+        #
+        # Same code, same data, 6.8x apart - so the 25 s was **disk contention**, not the page. And the contention was
+        # this warm cycle: twenty-five area pages, each paging a 3.5 GB database through 3.7 GB of RAM with 995 MB
+        # already swapped out. The warm-up was competing with itself: it kept the disk saturated, which made each page
+        # slow, which made the cycle longer, which kept the disk saturated.
+        #
+        # The index (`/areas`) stays - it is the way in. The individual specialty pages are deep links that a reader
+        # reaches from that index, and they pay one cold render of about 3 s when the disk is quiet. Warming all
+        # twenty-five to save that is the trade this measurement refuses.
+        pages = tuple(DEFAULT_PAGES)
         jobs = 1 if args.check else max(1, int(args.jobs or 1))
         if jobs > 1:
             # 并行只缩短"全部变热"的墙钟时间；每个页面的耗时数字在并行下不再可比，所以 --check 永远走串行。
