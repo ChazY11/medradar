@@ -140,7 +140,6 @@ python tools/governance/gen_tool_index.py --check   # 过期时 exit 1
 
 ## 子目录
 
-- `__pycache__/`
 - `data003/`
 - `governance/`
 - `homepage/`
