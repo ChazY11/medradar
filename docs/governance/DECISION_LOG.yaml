@@ -54,3 +54,10 @@ decisions:
     scope: ".github/workflows/governance.yml: add the `kernel` job, which runs the vendored tools/kernel/wkf.py read-only; tools/kernel/** itself is not a protected path and is recorded in tools/kernel/VENDORED.md"
     notes: "Additive, not a replacement: state, views, frozen, licence, links and rule-audit keep their present scope. The new job fails only on four conditions none of them checks — a CONSTITUTION rule that cites no existing failure, a resolved ledger entry that lost its before -> after, a --require floor that was lowered, and two current-state files disagreeing on the same metric. A stale PROJECT_STATE is a WARNING here by design, matching check_state's RC-0003 reasoning that a merge must not fail because a description lags. The job is read-only: it never records a ratchet floor into the repository it judges."
 
+  - id: GOV-0007
+    date: "2026-12-08"
+    title: "Tool index: a subdirectory counts only if it holds a module"
+    approved_by: ChazY11
+    source: "Owner instruction in the working session of 2026-12-08 (after issue #266) - the tool-index gate was red on clean main and on an outside contributor's first PR"
+    scope: "tools/governance/gen_tool_index.py: replace the any-non-dot-directory enumeration with _is_tool_package(); tools/README.md regenerated (one spurious `__pycache__/` bullet removed); two regression tests added in tests/test_the_tool_index_is_generated.py"
+    notes: "Cause, not symptom: the old rule let any directory present on the machine into the index, so running any tool before the check re-broke the gate. __init__.py was rejected as the discriminator because only 1 of the 7 listed subdirectories has one. No existing gate is weakened, and the rendered index is byte-identical across two runs."
