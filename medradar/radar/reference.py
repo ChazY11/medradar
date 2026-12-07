@@ -267,11 +267,42 @@ class UdiReference:
             self._conn = self._open_connection(current, retry=True)
         return self._conn
 
+    def _store_needs_schema(self, connection: sqlite3.Connection) -> bool:
+        """Does this store have no schema yet, so the DDL has to run?
+
+        Asks the file rather than the version probe. An empty or missing store answers yes; a store that already holds
+        `udi_device` answers no **even when the version probe failed**, which is what stops a busy moment from turning
+        into a write attempt.
+
+        Round 416. The probe returns `None` for both cases and they need opposite answers - see `_open_connection`.
+        """
+        try:
+            row = connection.execute(
+                "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'udi_device' LIMIT 1"
+            ).fetchone()
+        except sqlite3.Error:
+            return True
+        return row is None
+
     def _open_connection(self, current: int | None, *, retry: bool) -> sqlite3.Connection:
         try:
             connection = sqlite3.connect(str(self.path), timeout=300.0)
             connection.row_factory = sqlite3.Row
-            if current != SCHEMA_VERSION:
+            # Round 416. **`current is None` has two causes and they need opposite answers.**
+            #
+            # The version is `None` either because the store does not exist yet (a genuine first build, which must
+            # create the schema) or because the read-only probe failed while the store was busy (an unknown, which
+            # must not trigger a write). Treating both as "needs migration" sent every busy moment down the
+            # `executescript(_SCHEMA)` path, which needs the **write** lock, and produced
+            # `sqlite3.OperationalError: unable to open database file`.
+            #
+            # Measured 2026-12-07 14:26 from a full traceback: `/groups` → `groups.summary` → `groups._entities` →
+            # `reference.conn` → here → `executescript` → the error, while `/areas` answered the same store in 0.005 s
+            # because it never calls `_entities` and never takes this path. That is the whole difference between the
+            # one failing page and its three healthy neighbours.
+            #
+            # So: create or migrate only when the file is missing or has no schema in it. Ask the file, not the probe.
+            if current != SCHEMA_VERSION and self._store_needs_schema(connection):
                 connection.executescript(_SCHEMA)
                 connection.execute(f"PRAGMA user_version = {SCHEMA_VERSION}")
                 connection.commit()
