@@ -39,6 +39,14 @@ def compute_view(data_dir: str, view: str, params: dict) -> dict:
     graph_path = paths.graph
     if not graph_path.is_file():
         raise FileNotFoundError(str(graph_path))
+    # **我自己就是子进程**，所以快照就在这里建，不要走"再生一个子进程"的路：
+    # 第 9 轮实测踩过这个坑——view_job 冷缓存时抛 SnapshotBuilding 直接死掉，父进程于是回落到进程内计算，冻结原样复现。
+    from medradar.tkg.snapshot_job import build_to_disk
+
+    try:
+        build_to_disk(str(graph_path))
+    except Exception:  # noqa: BLE001 - 建不出来就让下面的 technology_map 自己报错，不要静默
+        pass
     graph = open_graph(graph_path, load_taxonomy(), read_only=True)
     try:
         allowed = {key: params[key] for key in (
