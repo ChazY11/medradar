@@ -21,6 +21,46 @@ import sys
 from pathlib import Path
 
 
+#: 页面默认参数。**api 与预计算必须用同一份**，否则产物与请求的签名对不上，等于白算。
+#: 页面默认参数。**api 与预计算必须用同一份**——第 11 轮实测踩过：handler 多带了 product_offset/evidence_offset，
+#: 签名于是与预计算产物对不上，产物白算、接口继续 503。
+DEFAULT_PARAMS: dict[str, object] = {"max_products": 25, "max_evidence": 10,
+                                     "product_offset": 0, "evidence_offset": 0}
+
+
+def _signature(params: dict) -> str:
+    import hashlib
+    import json as _json
+
+    return hashlib.sha256(_json.dumps(params, sort_keys=True, ensure_ascii=False).encode("utf-8")).hexdigest()[:16]
+
+
+def payload_path(graph_path: str | Path, params: dict) -> Path:
+    """产物的唯一权威路径。api 与预计算都从这里取，不各算一遍签名。"""
+    return Path(graph_path).parent / f".technology-map.{_signature(params)}.json"
+
+
+def ensure_payload(graph_path: str | Path, params: dict | None = None, *, force: bool = False) -> Path | None:
+    """确保产物存在（warm 任务在部署后调用）。存在且不强制就跳过；否则在本进程里算一次并落盘。
+
+    这里**刻意在调用者进程里算**：调用者是 warm 任务，不是 web 服务。第 10 轮的教训是"别在服务进程里算"，
+    不是"永远只能子进程算"。请求路径仍然只读文件。
+    """
+    import json as _json
+
+    params = dict(params or DEFAULT_PARAMS)
+    target = payload_path(graph_path, params)
+    if target.is_file() and not force:
+        return target
+    payload = compute_view(None, "technology-map", params, str(graph_path))
+    target.parent.mkdir(parents=True, exist_ok=True)
+    temporary = target.with_suffix(target.suffix + ".tmp")
+    with temporary.open("w", encoding="utf-8") as handle:
+        _json.dump(payload, handle, ensure_ascii=False)
+    os.replace(temporary, target)
+    return target
+
+
 def compute_view(data_dir: str | None, view: str, params: dict, graph_path: str | None = None) -> dict:
     """在子进程里算一次视图。**只支持 technology-map**：这一项是唯一实测会冻住整个服务的那一个。"""
     if view != "technology-map":

@@ -19702,3 +19702,30 @@ def test_a_rebuild_never_happens_inside_the_serving_process():
     # 要断言的是**缓存路径**已经不再同步建：不再出现 `value = self.snapshot(...)` 这一句。
     assert "value = self.snapshot(" not in source, "缓存路径里不该再同步建快照"
     assert snapshot_job.build_to_disk.__module__.endswith("snapshot_job")
+
+
+def test_the_map_payload_path_is_defined_once_and_the_warm_job_fills_it(tmp_path):
+    """硬化工期 11/30：产物路径只有一处定义，预计算与请求读同一个文件。
+
+    实测 2026-12-08：请求路径上的重建在这台机器上永远建不完（idle 优先级 10 分钟未完成），
+    `/api/radar/technology-map` 一直 503。改为**部署时**由 warm 进程算好；请求只读文件。
+    若两边各算一遍签名，产物与请求对不上，等于白算——所以这条测试钉住"路径同源"。
+    """
+    from medradar.radar import view_job
+
+    graph = tmp_path / "graph.db"
+    graph.write_bytes(b"x")
+    for params in (view_job.DEFAULT_PARAMS, {"max_products": 5, "max_evidence": 3}):
+        path = view_job.payload_path(graph, params)
+        assert path.parent == tmp_path
+        assert path.name.startswith(".technology-map.") and path.suffix == ".json"
+
+    # 同一份参数 → 同一个路径；不同参数 → 不同路径
+    assert view_job.payload_path(graph, view_job.DEFAULT_PARAMS) == view_job.payload_path(graph, dict(view_job.DEFAULT_PARAMS))
+    assert view_job.payload_path(graph, {"max_products": 5}) != view_job.payload_path(graph, {"max_products": 6})
+
+    # warm 任务确实负责这件事：读它的源码文件（tools/ 不在 sys.path 里，import 会失败——
+    # 本轮踩过：断言写成 import warm_pages，测试红了却测的不是产品行为）
+    repo = Path(__file__).resolve().parents[1]
+    source = (repo / "tools" / "warm_pages.py").read_text(encoding="utf-8")
+    assert "ensure_payload" in source, "warm 必须负责预计算 map 产物"
