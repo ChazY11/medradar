@@ -16,6 +16,7 @@ Exit 0 = every page answered 200, 3 = the service was unreachable (cannot say), 
 from __future__ import annotations
 
 import argparse
+import os
 import base64
 import json
 import sys
@@ -89,7 +90,6 @@ DEFAULT_PAGES: tuple[tuple[str, str], ...] = (
 #: deleted - restoring the warm is one line, and the function carries the request building that made it work. A future
 #: box with more RAM may want it back.
 def area_pages(reference: str | None = None) -> tuple[tuple[str, str], ...]:
-    import os
     import sqlite3
 
     path = reference or os.environ.get("MEDRADAR_REFERENCE_DB") or "/srv/medradar/reference_slim.db"
@@ -220,6 +220,23 @@ def main(argv: list[str] | None = None) -> int:
         for row in rows:
             mark = "ok  " if row["status"] == 200 else "FAIL"
             print(f"  [{mark}] {row['page']:<8} {row['seconds']:>5.2f}s  {row['bytes'] // 1024:>5}KB  {row['path']}")
+
+    # 第 11 轮：技术图谱的产物必须**在部署时**算好。
+    # 实测 2026-12-08：请求路径上的重建在这台被流水线占着的机器上永远建不完（idle 优先级 10 分钟未完成），
+    # 于是 `/api/radar/technology-map` 一直 503。warm 是独立进程、在部署后立刻跑，正是该干这件事的人。
+    try:
+        from medradar.radar.view_job import DEFAULT_PARAMS, ensure_payload
+        from medradar.radar.paths import radar_paths
+
+        graph_file = radar_paths(os.environ.get("MEDRADAR_RADAR_DIR")).graph
+        if Path(str(graph_file)).is_file():
+            started = time.time()
+            written = ensure_payload(graph_file, DEFAULT_PARAMS)
+            print(f"  [map ] technology-map payload {time.time()-started:.1f}s -> {written}")
+        else:
+            print(f"  [map ] 图库不存在，跳过：{graph_file}")
+    except Exception as problem:  # noqa: BLE001 - 预热失败不该让 warm 整体失败
+        print(f"  [map ] 说不了：{type(problem).__name__}: {problem}")
 
     bad = [row for row in rows if row["status"] != 200]
     # 全部页面都够不着 = 这台部署根本没起来，**不是**"预热没做好"。这个区别必须保留：一个只会喊 18 个 FAIL 的 warm
