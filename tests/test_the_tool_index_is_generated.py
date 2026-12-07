@@ -97,3 +97,39 @@ def test_the_two_new_gates_are_kept_distinct():
     source = Path(__file__).resolve().read_text(encoding="utf-8")
     assert "no 3.74 GB store, no network" in source
     assert "local because the data is not on a runner" in source
+
+
+def test_a_bytecode_cache_directory_does_not_make_the_gate_red():
+    """The gate was red on every pull request, including ones that never touched `tools/`.
+
+    Measured 2026-12-08: `gen_tool_index.py --check` exited 1 on a detached worktree at
+    `origin/main` `8fe0bb12` with no local changes, and on the branch of an outside contributor's
+    first PR. Cause: the subdirectory enumeration accepted "any directory that is not dot-prefixed",
+    so the index committed on `main` carried a bullet for `__pycache__/` that a bytecode-free CI
+    checkout never regenerates.
+
+    This test reproduces the condition rather than the file: create the cache directory, and the
+    check must still pass. Before the fix it would have failed here, which is the point.
+    """
+    cache = ROOT / "tools" / "__pycache__"
+    cache.mkdir(exist_ok=True)
+    try:
+        (cache / "junk.cpython-312.pyc").write_bytes(b"B")
+        code, out = _run("--check")
+        assert code == 0, out
+        assert "`__pycache__/`" not in INDEX.read_text(encoding="utf-8")
+    finally:
+        (cache / "junk.cpython-312.pyc").unlink(missing_ok=True)
+        cache.rmdir()
+
+
+def test_every_listed_subdirectory_actually_holds_a_module():
+    """The rule behind the fix: a subdirectory counts only if it carries a `.py` of its own."""
+    text = INDEX.read_text(encoding="utf-8")
+    listed = re.findall(r"^- `([A-Za-z0-9_]+)/`$", text, re.M)
+    assert listed, "the index lists no subdirectories at all"
+    for name in listed:
+        assert any((ROOT / "tools" / name).glob("*.py")), name
+    for path in (ROOT / "tools").iterdir():
+        if path.is_dir() and not path.name.startswith(".") and any(path.glob("*.py")):
+            assert path.name in listed, f"{path.name} holds modules but is missing from the index"
