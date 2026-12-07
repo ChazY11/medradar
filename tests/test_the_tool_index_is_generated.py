@@ -112,15 +112,24 @@ def test_a_bytecode_cache_directory_does_not_make_the_gate_red():
     check must still pass. Before the fix it would have failed here, which is the point.
     """
     cache = ROOT / "tools" / "__pycache__"
-    cache.mkdir(exist_ok=True)
+    created_here = not cache.exists()
+    junk = cache / "junk_for_this_test.cpython-312.pyc"
     try:
-        (cache / "junk.cpython-312.pyc").write_bytes(b"B")
+        cache.mkdir(exist_ok=True)
+        junk.write_bytes(b"B")
         code, out = _run("--check")
         assert code == 0, out
         assert "`__pycache__/`" not in INDEX.read_text(encoding="utf-8")
     finally:
-        (cache / "junk.cpython-312.pyc").unlink(missing_ok=True)
-        cache.rmdir()
+        # Leave the tree exactly as found. In a full-suite run the directory already exists and
+        # holds real bytecode, so a plain rmdir() fails on a non-empty directory - which is how
+        # this test first passed alone and failed in the suite. Only remove what this test added.
+        junk.unlink(missing_ok=True)
+        if created_here:
+            try:
+                cache.rmdir()
+            except OSError:
+                pass
 
 
 def test_every_listed_subdirectory_actually_holds_a_module():
