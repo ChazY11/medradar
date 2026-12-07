@@ -403,7 +403,12 @@ def _landing_daily(limit: int = 5) -> str:
     return (
         '<section class="card"><h2>昨天发生了什么 · 每日情报</h2>'
         f'<p class="small muted">这里不需要你输入任何关键词。<b>{esc(dates[0])}</b> 这一天：'
-        f'{n(counts.get("items"))} 条，其中 {n(counts.get("linked_to_register"))} 条能挂到已建档的企业上。</p>'
+        f'{n(counts.get("items"))} 条，其中 {n(counts.get("linked_to_register"))} 条能挂到已建档的企业上'
+        # Round 433. The count of important items travels with the count of items, on the page with the least room.
+        # Measured 2026-12-08: six items at 4/5, three of them unreported, at positions 1, 15 and 23 - behind a dozen
+        # routine clearances, because kind-first is the founder's ordering rule and it is not being changed.
+        f'{_daily._important_note(items)}'
+        '。</p>'
         + backfill
         + _daily._staleness_banner(dates[0])
         # Round 421. The same sentence `/daily` carries since round 420, on the page the founder's reader actually

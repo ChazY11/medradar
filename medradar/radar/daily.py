@@ -338,6 +338,37 @@ def _age_days(published_raw: str, brief_date: str) -> int | None:
 _WEEKDAY = ("周一", "周二", "周三", "周四", "周五", "周六", "周日")
 
 
+def _important_note(items: Sequence[Mapping[str, Any]]) -> str:
+    """How many items are worth ten minutes, and at which positions. Never a reordering.
+
+    Round 433. The brief's kind-first order is a founder directive, so a 4/5 regulatory item legitimately sits below
+    thirteen 2-3/5 clearances. What that costs is a reader who never reaches it. Measured 2026-12-08: six items at
+    4/5, three of them unreported, at positions **1, 15 and 23**.
+
+    So the count travels in the opening sentence. A reader with ten minutes can then jump; a reader who reads in order
+    loses nothing they had before.
+
+    Returns an empty string when nothing reaches the threshold, and says nothing about scores that do not exist - an
+    unscored brief must not be described as quiet (round 424's rule, applied to the same number).
+    """
+    if not items:
+        return ""
+    scored = [item for item in items if item.get("importance") is not None]
+    if not scored:
+        return ""
+    important = [item for item in items if int(item.get("importance") or 0) >= _IMPORTANT_AT]
+    if not important:
+        return ""
+    fresh = [item for item in important if not item.get("repeat_of")]
+    if not fresh:
+        return f'<b>{len(important)}</b> 条标了重要变化，但都是往期已经报过的，没有新的'
+    # Positions are 1-based and count only what a reader sees, which is the same `shown` list the page lists.
+    where = "、".join(str(position) for position, item in enumerate(items, start=1)
+                      if int(item.get("importance") or 0) >= _IMPORTANT_AT and not item.get("repeat_of"))
+    return (f'<b>{len(important)}</b> 条标了 <b>{_IMPORTANT_AT} 分及以上</b>的重要变化，'
+            f'其中 <b>{len(fresh)}</b> 条是新的（在第 {where} 位）')
+
+
 def _quiet_note(items: Sequence[Mapping[str, Any]], date: str,
                 cold: Sequence[str] = ()) -> str:
     """Say why a day is quiet, when it is.
@@ -577,6 +608,17 @@ def page(date: str, payload: Mapping[str, Any] | None, *, dates: Sequence[str] =
         + f'其中 <b>{n(counts.get("linked_to_register"))}</b> 条能挂到已建档的企业上'
         + (f'，<b>{n(counts.get("repeats"))}</b> 条是往期已经报过的（排在后面并标注首次日期）'
            if counts.get("repeats") else '')
+        # Round 433. **How many of them are worth the ten minutes, and where.** Measured 2026-12-08: the brief held
+        # six items at 4/5, and the ordering the founder's rule asks for (big mergers first, then approvals, then
+        # clearances, then regulatory) put three of them at positions **15, 23 and 27** - behind thirteen routine
+        # 2-3/5 clearances. The reader who stops after the first screen therefore meets one merger and a wall of
+        # device clearances, and never learns that J&J launched a surgical robot or that CGM Medicare coverage
+        # narrowed.
+        #
+        # The ordering is not changed: 「优先呈现大型并购、关键技术授权、新型医疗器械审批、重大临床结果和重要监管
+        # 变化」 is a directive, and kind-first is what it says. What the page owes the reader is **the count and the
+        # positions**, so the ten minutes can be spent on purpose instead of in order.
+        + _important_note(items)
         + '。不需要搜索，从上往下读就是这一天的行业动态。</p>'
         + _quiet_note(items, date, cold_lane_notes(payload, date))
         + _cold_lanes(payload, date)
