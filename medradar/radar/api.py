@@ -201,7 +201,10 @@ def _cached_view_or_building(key: tuple, compute, *, ttl: float | None = None,
 #: 视图子进程：同一把 key 只起一个，超时放弃（第 8 轮实测过子进程写 232 MB 时能跑 12 分钟，不该无限期占着）。
 _VIEW_JOBS: dict[str, tuple[float, Any]] = {}
 _VIEW_JOBS_LOCK = threading.Lock()
-_VIEW_JOB_TIMEOUT_SECONDS = 120.0
+#: 子进程的存活上限。第 9 轮设成 120 秒，实测把一条本来能完成的链**反复杀死**：
+#: 快照建 29–37 秒 + 视图算 6 秒，一旦与流水线抢核就超过 120 秒，父进程杀掉再起，永远建不完，map 一直 503。
+#: 600 秒是"慢但不至于无限"的上限；真正的进度判据是产物文件有没有出现，不是计时器。
+_VIEW_JOB_TIMEOUT_SECONDS = 600.0
 
 
 def _map_payload_via_job(params: dict[str, Any], cache_dir: Path) -> dict[str, Any] | None:
@@ -238,11 +241,27 @@ def _map_payload_via_job(params: dict[str, Any], cache_dir: Path) -> dict[str, A
         if running is None:
             try:
                 cache_dir.mkdir(parents=True, exist_ok=True)
+                # 第 10 轮的教训：把子进程的 stderr 丢进 DEVNULL，等于"失败但没人知道"——上一轮就是这样
+                # 追了三轮才明白子进程根本没起来。日志写到旁边，失败看得见。
+                error_log = (cache_dir / ".view_job.err").open("ab")
+                # 第 10 轮实测：仅仅"移出进程"不够——子进程读 499 MB、写 232 MB，把 2 核机器拖到 healthz 间歇 000。
+                # GIL 冻结换成了资源饥饿。所以子进程以**最低优先级**跑：web 进程永远先拿到 CPU 与 IO。
+                def _deprioritise() -> None:            # 在子进程里执行（preexec_fn）
+                    try:
+                        import os as _os
+
+                        _os.nice(19)
+                    except Exception:  # noqa: BLE001
+                        pass
+
+                command = [_sys.executable, "-m", "medradar.radar.view_job",
+                           "--graph", str(cache_dir / "graph.db"), "--view", "technology-map",
+                           "--params", _json.dumps(params, ensure_ascii=False), "--out", str(target)]
+                if _subprocess.os.path.exists("/usr/bin/ionice"):
+                    command = ["/usr/bin/ionice", "-c3"] + command      # IO 也降到 idle 类
                 process = _subprocess.Popen(
-                    [_sys.executable, "-m", "medradar.radar.view_job",
-                     "--data-dir", str(cache_dir.parent), "--view", "technology-map",
-                     "--params", _json.dumps(params, ensure_ascii=False), "--out", str(target)],
-                    stdout=_subprocess.DEVNULL, stderr=_subprocess.DEVNULL)
+                    command, stdout=error_log, stderr=error_log,
+                    cwd=str(cache_dir.parent.parent), preexec_fn=_deprioritise)
                 _VIEW_JOBS[signature] = (_time.monotonic(), process)
             except Exception:  # noqa: BLE001 - 起不了子进程就让调用方 503
                 return None

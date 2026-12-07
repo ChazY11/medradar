@@ -21,7 +21,7 @@ import sys
 from pathlib import Path
 
 
-def compute_view(data_dir: str, view: str, params: dict) -> dict:
+def compute_view(data_dir: str | None, view: str, params: dict, graph_path: str | None = None) -> dict:
     """在子进程里算一次视图。**只支持 technology-map**：这一项是唯一实测会冻住整个服务的那一个。"""
     if view != "technology-map":
         raise ValueError(f"unsupported view: {view}")
@@ -35,9 +35,11 @@ def compute_view(data_dir: str, view: str, params: dict) -> dict:
     from medradar.radar.taxonomy import load_taxonomy
     from medradar.radar.paths import radar_paths
 
-    paths = radar_paths(data_dir)
-    graph_path = paths.graph
-    if not graph_path.is_file():
+    # 第 10 轮踩的坑：调用方传 `--data-dir` 时少了一层，child 去找 `/srv/medradar/data/graph.db` 然后死掉。
+    # 图库路径由调用方直接给出，比让它猜目录可靠。
+    if graph_path is None:
+        graph_path = str(radar_paths(data_dir).graph)
+    if not Path(graph_path).is_file():
         raise FileNotFoundError(str(graph_path))
     # **我自己就是子进程**，所以快照就在这里建，不要走"再生一个子进程"的路：
     # 第 9 轮实测踩过这个坑——view_job 冷缓存时抛 SnapshotBuilding 直接死掉，父进程于是回落到进程内计算，冻结原样复现。
@@ -61,13 +63,16 @@ def compute_view(data_dir: str, view: str, params: dict) -> dict:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="medradar.radar.view_job")
-    parser.add_argument("--data-dir", required=True)
+    parser.add_argument("--data-dir", default=None)
+    parser.add_argument("--graph", default=None, help="图库文件路径（优先于 --data-dir）")
     parser.add_argument("--view", required=True)
     parser.add_argument("--params", default="{}")
     parser.add_argument("--out", required=True)
     args = parser.parse_args(argv)
     try:
-        payload = compute_view(args.data_dir, args.view, json.loads(args.params or "{}"))
+        if not args.graph and not args.data_dir:
+            parser.error("需要 --graph 或 --data-dir")
+        payload = compute_view(args.data_dir, args.view, json.loads(args.params or "{}"), args.graph)
         target = Path(args.out)
         temporary = target.with_suffix(target.suffix + ".tmp")
         with temporary.open("w", encoding="utf-8") as handle:
