@@ -371,7 +371,8 @@ HOST_ONLY = {"night verdict": "工作机上没有夜间账本",
 # 因为 `export audit` 跑了 **180 秒**（它打 /download）、`marked cells` 跑了 **75 秒**。所以"重"不是按名字猜的，
 # 是按实测秒数补进来的：两项都进闸门。
 HEAVY_CHECKS = frozenset({"basis check", "export parity", "population match", "pages warm", "number census",
-                          "export audit", "marked cells", "first-party links"})
+                          "export audit", "marked cells", "first-party links",
+                          "preprints numbers", "source parity"})
 
 
 def _load1() -> float:
