@@ -66,3 +66,10 @@ changes:
     paths:
       - .github/workflows/governance.yml
       - docs/governance/DATA_LICENSES.yaml
+  - change_id: RC-0007
+    date: "2026-12-08"
+    decision_id: GOV-0007
+    approved_by: ChazY11
+    reason: "gen_tool_index.py indexed the working tree instead of the modules: the subdirectory enumeration accepted any non-dot directory, so a local `__pycache__` became a bullet in the committed index and `--check` could never agree with a bytecode-free CI checkout. Measured 2026-12-08: exit 1 on a detached worktree at origin/main 8fe0bb12 with no local changes, and on the first outside contributor's PR (#265). A subdirectory now counts only if it holds a .py file of its own. No gate is weakened: the rendered index loses one spurious bullet and gains two regression tests."
+    paths:
+      - tools/governance/gen_tool_index.py
