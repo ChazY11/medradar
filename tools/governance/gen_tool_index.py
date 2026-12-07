@@ -66,10 +66,29 @@ def naming_corpus() -> str:
     return "\n".join(parts)
 
 
+def _is_tool_package(path: Path) -> bool:
+    """A subdirectory counts only if it holds a ``.py`` file of its own.
+
+    The gate was red on every pull request, including ones that never touched ``tools/``. Cause: this
+    enumeration used to be "any directory that is not dot-prefixed", which includes whatever the
+    machine happens to have - chief offender ``tools/__pycache__/``. The committed index therefore
+    carried a `__pycache__/` bullet while a CI checkout, which has no bytecode, regenerated a file
+    without it, so ``--check`` could never agree. Measured 2026-12-08: ``--check`` exited 1 on a
+    detached worktree at ``origin/main`` ``8fe0bb12`` with no local changes at all.
+
+    Requiring a real module is the fix rather than a name list: a cache dir holds only ``.pyc``, so
+    it drops out by the same rule that keeps an empty scratch directory out - and a contributor can
+    no longer turn the gate red by running a tool before running the check.
+    """
+    if not path.is_dir() or path.name.startswith("."):
+        return False
+    return any(path.glob("*.py"))
+
+
 def render() -> str:
     corpus = naming_corpus()
     files = sorted(p for p in TOOLS.glob("*.py") if p.name != "__init__.py")
-    packages = sorted(p.name for p in TOOLS.iterdir() if p.is_dir() and not p.name.startswith("."))
+    packages = sorted(p.name for p in TOOLS.iterdir() if _is_tool_package(p))
     named = 0
     rows: list[tuple[str, str, str]] = []
     for path in files:
