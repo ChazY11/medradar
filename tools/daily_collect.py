@@ -104,6 +104,20 @@ def _newest_of(items: list[dict[str, Any]]) -> str:
     return max(stamps) if stamps else ""
 
 
+def _dataset_date_of(items: list[dict[str, Any]]) -> str:
+    """The publisher's own dataset date, when any row carries one, else "".
+
+    Only openFDA reports this (`meta.last_updated`). It answers a question `_newest_of` cannot: a source can hand back
+    ten rows whose newest is two weeks old, and the reader needs to know whether that is because the publisher
+    stopped or because we asked for an old window.
+    """
+    for item in items:
+        value = str(item.get("dataset_updated") or "").strip()
+        if value:
+            return _day_of(value) or value
+    return ""
+
+
 def _day_of(raw: str) -> str:
     """A `YYYY-MM-DD` day from whatever a source publishes, or "" when it cannot be read.
 
@@ -288,6 +302,7 @@ def source_openfda_510k(since: str) -> list[dict[str, Any]]:
     # a feed that had been silent for fifteen days, and the lane reported 0. See the docstring for the three readings.
     cutoff = (dt.date.fromisoformat(since) - dt.timedelta(days=CLEARANCE_LOOKBACK_DAYS)).isoformat()
     out = []
+    dataset_updated = str((payload.get("meta") or {}).get("last_updated") or "")[:10]
     for row in payload.get("results") or []:
         k = str(row.get("k_number") or "").strip()
         decided = str(row.get("decision_date") or "").strip()
@@ -308,6 +323,13 @@ def source_openfda_510k(since: str) -> list[dict[str, Any]]:
         })
     # Newest first, then capped. The rest stay in the store for the query pages.
     out.sort(key=lambda row: str(row.get("published_raw") or ""), reverse=True)
+    # Round 408. Measured 2026-12-07: openFDA reports `meta.last_updated: 2026-11-23` while the brief ran on 12-07 -
+    # the dataset itself had been frozen for fourteen days. The weekday pattern makes it unambiguous: 11-16 to 11-20
+    # carry 10, 15, 17, 13 and 26 decisions, and every day from 11-23 onward carries zero. That is upstream, not ours,
+    # and it is a different statement from 「we read ten rows and they are old」: the rows are old because the publisher
+    # stopped, and no amount of polling changes it. Recorded so the page can say which.
+    for row in out[:CLEARANCE_SURFACE]:
+        row["dataset_updated"] = dataset_updated
     return out[:CLEARANCE_SURFACE]
 
 
@@ -960,11 +982,16 @@ def build(date: str, *, db: Path | None = None, offline: list[dict[str, Any]] | 
                 # the page tell a quiet source from a stopped one.
                 status.append({"source": label, "ok": True, "items": len(items), "error": "",
                                "date_aware": DATE_AWARE.get(label, False),
-                               "newest": _newest_of(items)})
+                               "newest": _newest_of(items),
+                               # Round 408: the publisher's own dataset date, when the source reports one. Different
+                               # from `newest` - that is the newest row we got, this is whether the publisher is still
+                               # updating. Measured 2026-12-07: openFDA's was 2026-11-23, fourteen days before the run.
+                               "dataset_updated": _dataset_date_of(items)})
             except Exception as error:  # noqa: BLE001
                 status.append({"source": label, "ok": False, "items": 0,
                                "error": f"{type(error).__name__}: {error}"[:120],
-                               "date_aware": DATE_AWARE.get(label, False), "newest": ""})
+                               "date_aware": DATE_AWARE.get(label, False), "newest": "",
+                               "dataset_updated": ""})
     items = rank(normalise(fetched, names))
     attached = attach_context(items, db)
 

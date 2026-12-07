@@ -399,6 +399,16 @@ def _freshness_note(entry: Mapping[str, Any], day: str | None) -> str:
     different statement from "it is fresh" and must not be dressed as one.
     """
     newest = str(entry.get("newest") or "").strip()
+    # Round 408. The publisher's own dataset date outranks the newest row for diagnosis: measured 2026-12-07, openFDA
+    # reported `meta.last_updated: 2026-11-23` while the brief ran on 12-07, and the weekday pattern settled it - 11-16
+    # to 11-20 carried 10/15/17/13/26 decisions, and every day from 11-23 carried zero. So the lane is not slow, it is
+    # frozen upstream, and saying which one is the difference between 「wait」 and 「find another source」.
+    dataset = str(entry.get("dataset_updated") or "").strip()
+    if dataset:
+        frozen = _age_days(dataset, day) if day else None
+        if frozen is not None and frozen > STALE_SOURCE_DAYS:
+            return (f' · <b>发布方自己最后更新 {esc(dataset)}（{frozen} 天前）——'
+                    f'是上游停了，不是我们没读</b>')
     if not newest:
         return ""
     age = _age_days(newest, day) if day else None
