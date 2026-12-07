@@ -1562,7 +1562,12 @@ def create_app(
                 except Exception:  # noqa: BLE001 - a warm-up must never take the app down
                     pass
 
-            threading.Thread(target=_warm, name="medradar-warmup", daemon=True).start()
+            # Round 132（硬化工期 4/30）：这个线程与 systemd 的 `medradar-warm` **重复**，而且时机最差——
+            # 它在页面最冷、`/healthz` 最需要答的时候抢同一份 CPU 与锁。py-spy 抓到的现场：`medradar-warmup`
+            # 线程在 `_brand_table` 里烧了 88 秒 CPU，主线程卡在 `futex_wait_queue`，`/healthz`（async、不碰库）超时 8 秒。
+            # 有 systemd warm unit 的部署把这个关掉（`MEDRADAR_INPROCESS_WARMUP=0`）；没有 unit 的部署保持默认开启。
+            if os.environ.get("MEDRADAR_INPROCESS_WARMUP", "1").strip().lower() not in ("0", "off", "no", "false"):
+                threading.Thread(target=_warm, name="medradar-warmup", daemon=True).start()
         except Exception as error:  # pragma: no cover - the workbench must still start
             app.state.radar_error = f"{type(error).__name__}: {error}"
     if setup is not None:
