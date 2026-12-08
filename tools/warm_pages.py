@@ -221,32 +221,9 @@ def main(argv: list[str] | None = None) -> int:
             mark = "ok  " if row["status"] == 200 else "FAIL"
             print(f"  [{mark}] {row['page']:<8} {row['seconds']:>5.2f}s  {row['bytes'] // 1024:>5}KB  {row['path']}")
 
-    # 第 12 轮：预计算用**子进程 + 与手动验证完全相同的上下文**跑。
-    # 为什么不用本进程 import：实测同一份代码，手动 `python - <<PY`（sys.path.insert 发布目录）成功 57.4 秒，
-    # 而在 warm_pages 里 import 就抛 `TaxonomyError: radar configuration is missing`——同一个包、同一个 venv，
-    # 差别在导入时的上下文。与其猜，不如让 unit 走那条**已被证明能成**的路径。
-    try:
-        import subprocess as _subprocess
-
-        release_root = str(Path(__file__).resolve().parents[1])
-        snippet = (
-            "import os, sys; "
-            f"sys.path.insert(0, {release_root!r}); "
-            "from medradar.radar.view_job import DEFAULT_PARAMS, ensure_payload; "
-            "from medradar.radar.paths import radar_paths; "
-            "print('[map ] payload ->', ensure_payload("
-            "radar_paths(os.environ.get('MEDRADAR_RADAR_DIR')).graph, DEFAULT_PARAMS))"
-        )
-        began = time.time()
-        done = _subprocess.run([sys.executable, "-c", snippet], capture_output=True, text=True, timeout=900)
-        for line in (done.stdout or "").splitlines():
-            print(f"  {line}")
-        if done.returncode != 0:
-            print(f"  [map ] 说不了：退出码 {done.returncode} · {(done.stderr or '').strip()[:300]}")
-        else:
-            print(f"  [map ] 用时 {time.time()-began:.1f}s")
-    except Exception as problem:  # noqa: BLE001 - 预热失败不该让 warm 整体失败
-        print(f"  [map ] 说不了：{type(problem).__name__}: {problem}")
+    # 第 13 轮：**预计算搬去了自己的 unit（medradar-map.service）。**
+    # 原因：warm 是 `PartOf=medradar-radar-web.service`，每次重启 web 都会 TERM 掉它，而预计算要 60 秒——
+    # 于是产物永远写不完、接口一直 503。产物生成与页面预热是两件事，生命周期不该绑在一起。
 
     bad = [row for row in rows if row["status"] != 200]
     # 全部页面都够不着 = 这台部署根本没起来，**不是**"预热没做好"。这个区别必须保留：一个只会喊 18 个 FAIL 的 warm

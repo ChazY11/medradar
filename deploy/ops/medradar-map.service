@@ -1,0 +1,27 @@
+[Unit]
+Description=MedRadar technology-map payload - computed once after a deploy, away from the request path
+# Round 141（硬化工期 13/30）：**刻意不写 `PartOf=medradar-radar-web.service`。**
+# 第 12 轮实测：地图预计算要 60 秒左右完成，而它原先挂在 warm 里，warm 又是 `PartOf=` web 的——
+# 于是每次重启 web 都会把正在生成的产物 TERM 掉，接口就一直 503。产物生成与页面预热是两件事，
+# 它们的生命周期不该绑在一起。
+After=medradar-radar-web.service
+Wants=medradar-radar-web.service
+
+[Service]
+Type=oneshot
+User=medradar
+Group=medradar
+Environment=HOME=/srv/medradar
+Environment=MEDRADAR_RADAR_DIR=/srv/medradar/data/radar
+# 与 web 服务同一份配置，放部署之外——发布替换会丢 `config/`（实测四轮）。
+Environment=MEDRADAR_RADAR_CONFIG_DIR=/etc/medradar/config/radar
+# 与 web 服务同一个工作目录：`resolve_config_dir()` 与相对路径都在这个前提下被验证过。
+WorkingDirectory=/srv/medradar
+# 实测冷算 31.7–77.3 秒（视机器争用而定），给足时间——默认 90 秒会在写到一半时判失败。
+TimeoutStartSec=900
+# 后台整理工作，让路给读者。
+Nice=10
+IOSchedulingClass=idle
+IOSchedulingPriority=7
+# 预计算本身是子进程：它读 499 MB 图库、写 232 MB 快照与 1.1 MB 产物，不该和 web 抢核。
+ExecStart=/srv/medradar/radar-venv/bin/python -c "import os, sys; sys.path.insert(0, '/srv/medradar/radar/releases/app-intel'); from medradar.radar.view_job import DEFAULT_PARAMS, ensure_payload, payload_path; from medradar.radar.paths import radar_paths; graph = radar_paths(os.environ.get('MEDRADAR_RADAR_DIR')).graph; out = ensure_payload(graph, DEFAULT_PARAMS); print('[map] payload ready:', out, flush=True)"

@@ -19724,8 +19724,16 @@ def test_the_map_payload_path_is_defined_once_and_the_warm_job_fills_it(tmp_path
     assert view_job.payload_path(graph, view_job.DEFAULT_PARAMS) == view_job.payload_path(graph, dict(view_job.DEFAULT_PARAMS))
     assert view_job.payload_path(graph, {"max_products": 5}) != view_job.payload_path(graph, {"max_products": 6})
 
-    # warm 任务确实负责这件事：读它的源码文件（tools/ 不在 sys.path 里，import 会失败——
-    # 本轮踩过：断言写成 import warm_pages，测试红了却测的不是产品行为）
+    # 第 13 轮：责任人从 warm 换成了**自己的 unit**——warm 是 `PartOf=medradar-radar-web.service`，
+    # 每次重启 web 都会 TERM 掉它，而预计算要 60 秒，于是产物永远写不完（实测：连续多轮 503）。
+    # 断言跟着设计走，指向真正的负责人，而不是继续断言一个已经不负责它的文件。
     repo = Path(__file__).resolve().parents[1]
-    source = (repo / "tools" / "warm_pages.py").read_text(encoding="utf-8")
-    assert "ensure_payload" in source, "warm 必须负责预计算 map 产物"
+    unit = (repo / "deploy" / "ops" / "medradar-map.service").read_text(encoding="utf-8")
+    assert "ensure_payload" in unit, "medradar-map.service 必须负责预计算 map 产物"
+    # 只看**指令行**：文件里那句"刻意不写 PartOf=... "是注释，不该被当成指令（本轮撞过，断言误伤了自己）。
+    directives = [line.strip() for line in unit.splitlines()
+                  if line.strip().startswith("PartOf=")]
+    assert directives == [], \
+        f"产物生成不能挂在 web 的生命周期上：重启 web 会杀掉正在写的产物（实际：{directives}）"
+    warm = (repo / "tools" / "warm_pages.py").read_text(encoding="utf-8")
+    assert "ensure_payload" not in warm, "warm 不再负责它——两处都做会互相抢同一份产物"
