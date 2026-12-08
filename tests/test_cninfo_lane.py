@@ -56,3 +56,33 @@ def test_the_lane_is_registered_and_scheduled():
     assert '"A 商业与战略": ["sec_edgar", "hkex_news", "cninfo_announcements"]' in registry, \
         "A 网络要包含这条中国来源"
     assert "scan_cninfo.py" in script, "要接进两小时扫描链"
+
+
+def test_the_lane_paginates_and_queries_by_company_name():
+    """第 175 轮：召回从 31 条提到 61 条（同 60 天窗口），靠两件事。
+
+    1. **翻页**：巨潮单页上限 30 条，只取第 1 页会在长窗口里截断（实测 page=1/2/3 返回不同 id）。
+    2. **按公司名检索**：`stock=` 参数在所有格式下都返回 0（300760,szse / szse_gem / sse,600000,shmb 全为 0），
+       只能按公司名全文检索。种子名单里的公司**不做标题器械词过滤**——漏掉「关于获得Ⅲ类证」这类标题正是缺口。
+
+    但"不做标题过滤"不等于"什么都收"：**公司在标题里必须出现**，否则全文检索会命中正文提到它的别家公告。
+    """
+    from pathlib import Path
+
+    import sys
+
+    root = Path(__file__).resolve().parents[1]
+    module = (root / "medradar" / "intelligence" / "events" / "cninfo.py").read_text(encoding="utf-8")
+
+    assert "page: int = 1" in module, "fetch 要能翻页"
+    assert "def _events_any_title(" in module, "按公司名检索时不按器械词过滤"
+    assert 'if name and name not in title:' in module, "但公司名必须出现在标题里"
+
+    sys.path.insert(0, str(root))
+    from medradar.intelligence.events.cninfo import SEED_COMPANIES
+
+    assert len(SEED_COMPANIES) >= 20, f"种子名单太少（{len(SEED_COMPANIES)} 家）"
+    assert "迈瑞医疗" in SEED_COMPANIES
+    # 名单放在代码里（与 DEVICE_TOKENS 同类的词表），不放 config——放 config 要走数据清单，
+    # 而 `check_licence --write-inventory` 在陈旧工作区上会删掉别的条目（实测）。
+    assert not (root / "config" / "radar" / "cninfo_companies.json").exists()
