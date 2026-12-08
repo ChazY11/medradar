@@ -583,14 +583,26 @@ def _query(reference, sql: str, args: Sequence[Any]) -> list[dict[str, Any]]:
         return [dict(row) for row in reference.conn.execute(sql, args)]
     except sqlite3.OperationalError as error:
         if "unable to open database file" in str(error):
-            # 丢掉缓存的连接再试一次——重连是唯一被证明有效的恢复手段（重启能清，说明问题在连接不在数据）。
-            _OPEN_RETRIES += 1
-            try:
-                reference._conn = None  # noqa: SLF001 - 这是本模块与 store 的既有约定
-                return [dict(row) for row in reference.conn.execute(sql, args)]
-            except Exception as retry_error:  # noqa: BLE001
-                _LAST_QUERY_ERRORS.append(f"retry {type(retry_error).__name__}: {retry_error}")
-                return []
+            # 丢掉缓存的连接再试——重连是唯一被证明有效的恢复手段（重启能清，说明问题在连接不在数据）。
+            # 第 155 轮实测：这个窗口是**秒级**的。同一分钟里 `db_watch.log` 记录到库的 mtime 在 16:30:33 变化，
+            # 而两次 CANTOPEN 落在 16:30:45 / 16:30:56（inode 全程不变 789943，不是文件被替换）。
+            # 一次重试撑不过秒级抖动，所以给一个有上限的退避：3 次、合计约 1.5 秒。
+            for delay in (0.15, 0.4, 0.9):
+                _OPEN_RETRIES += 1
+                time.sleep(delay)
+                try:
+                    reference._conn = None  # noqa: SLF001 - 本模块与 store 的既有约定
+                    return [dict(row) for row in reference.conn.execute(sql, args)]
+                except sqlite3.OperationalError as retry_error:  # noqa: PERF203
+                    if "unable to open database file" not in str(retry_error):
+                        _LAST_QUERY_ERRORS.append(f"retry {type(retry_error).__name__}: {retry_error}")
+                        return []
+                    last = retry_error
+                except Exception as retry_error:  # noqa: BLE001
+                    _LAST_QUERY_ERRORS.append(f"retry {type(retry_error).__name__}: {retry_error}")
+                    return []
+            _LAST_QUERY_ERRORS.append(f"gave up after {_OPEN_RETRIES} retries: {last}")
+            return []
         _LAST_QUERY_ERRORS.append(f"{type(error).__name__}: {error}")
         return []
     except Exception as error:  # noqa: BLE001 - a slim store may lack an optional column
