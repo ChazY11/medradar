@@ -422,7 +422,10 @@ def _landing_daily(limit: int = 5) -> str:
         # one sentence too many on the page with the least room.
         + _daily._quiet_note(items, dates[0], _daily.cold_lane_notes(payload, dates[0]))
         # Round 434. When two important items come from one company, the pair is a story and the list hides it.
-        + _daily._company_cluster_note(items)
+        # Passed the **unfiltered** list: `items` above drops repeats, and on 2026-12-08 that dropped one of Boston
+        # Scientific's two 4/5 items, so the same cluster appeared on `/daily` and vanished here. The function says
+        # how many of them are new instead of the caller deciding.
+        + _daily._company_cluster_note([item for item in (payload.get("items") or [])])
         + '<ol class="daily-list" style="list-style:none;padding:0">' + "".join(rows) + '</ol>'
         + more
         + f'<p class="small"><a href="{day_url}">这一天的全部 →</a>'

@@ -366,10 +366,18 @@ def _company_cluster_note(items: Sequence[Mapping[str, Any]]) -> str:
     for name, group in groups.items():
         if len(group) < 2:
             continue
-        if all(item.get("repeat_of") for item in group):
+        fresh_in_group = [item for item in group if not item.get("repeat_of")]
+        if not fresh_in_group:
             continue
         what = "；".join(str(item.get("summary") or item.get("title") or "").strip()[:40] for item in group)
-        clusters.append(f'<b>{esc(name.title())}</b> 一天之内 <b>{len(group)}</b> 条重要变化——{esc(what)}')
+        # Round 434b. **How many of the two are new.** The front page passes the non-repeat items and `/daily` passes
+        # all of them, so the same cluster read 「2 条」 on one page and vanished on the other - measured on
+        # 2026-12-08, where the Boston Scientific approval was a repeat and the merger was not. One rule, and the
+        # reader is told which half of the story they have already seen.
+        tally = (f'（其中 <b>{len(fresh_in_group)}</b> 条是新的）'
+                 if len(fresh_in_group) < len(group) else '')
+        clusters.append(f'<b>{esc(name.title())}</b> 一天之内 <b>{len(group)}</b> 条重要变化——'
+                        f'{esc(what)}{tally}')
     if not clusters:
         return ""
     return ('<div class="gap"><b>同一家企业的多条变化，合起来是一件事。</b>'

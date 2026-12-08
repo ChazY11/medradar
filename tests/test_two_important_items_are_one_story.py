@@ -66,15 +66,30 @@ def test_a_cluster_already_reported_is_not_repeated():
     assert out == ""
 
 
+def test_a_half_new_cluster_says_which_half():
+    """Round 434b. Measured 2026-12-08: the Boston Scientific approval was a repeat and the merger was not.
+
+    The front page passed non-repeats and `/daily` passed all items, so the same cluster read 「2 条」 on one page and
+    vanished on the other. One rule now, and the reader is told which half they have already seen.
+    """
+    out = _text([
+        _item("X CORP", "merger", 4),
+        _item("X CORP", "approval", 4, repeat="2026-12-01"),
+    ])
+    assert "2" in out
+    assert "其中 1 条是新的" in out
+
+
 def test_one_important_item_and_one_routine_is_not_a_cluster():
     """The threshold applies per item: a 4/5 plus a 2/5 is one story and one routine filing."""
     out = _text([_item("Y CORP", "merger", 4), _item("Y CORP", "clearance", 2)])
     assert out == ""
 
 
-def test_both_pages_carry_it():
+def test_both_pages_carry_it_and_pass_the_same_evidence():
     daily_src = (ROOT / "medradar" / "radar" / "daily.py").read_text(encoding="utf-8")
     pages_src = (ROOT / "medradar" / "radar" / "pages.py").read_text(encoding="utf-8")
     assert daily_src.count("def _company_cluster_note(") == 1
     assert "_company_cluster_note(items)" in daily_src
-    assert "_daily._company_cluster_note(items)" in pages_src
+    # The front page must pass the unfiltered list, or a repeat halves the cluster away.
+    assert '_company_cluster_note([item for item in (payload.get("items") or [])])' in pages_src
