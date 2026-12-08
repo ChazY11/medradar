@@ -19901,3 +19901,20 @@ def test_the_budgeted_scan_never_touches_the_shared_connection():
     assert "sqlite3.connect(f\"file:{reference.path}?mode=ro\"" in source, "预算扫描要自己开连接"
     assert "reference.conn.set_progress_handler(None, 0)" not in source, "共享连接上不该再装/卸 handler"
     assert "class _ScanHandle" in source, "私有连接要能交给 _query 用"
+
+
+def test_an_unmatched_identifier_leaves_a_reason_behind():
+    """硬化工期 25/30：解析不出结果时，解析器要留下"为什么"。
+
+    实测：`BK040066` 与某 DI 在 web 进程里 0 结果、缺口是纯净的 `device_not_in_udi_register`，
+    而同一句 SQL 在新连接里返回 1 行。三次部署都没能靠推理定论——**推理不能替代记录**。
+    现在只对"看起来像标识符、且一行都没查到"的输入记一行（写到 RADAR_DIR，超过 60KB 只留最近 200 行）。
+    诊断失败绝不影响解析：整块在 try/except 里。
+    """
+    from pathlib import Path
+
+    source = (Path(__file__).resolve().parents[1] / "medradar" / "radar" / "device_view.py").read_text(encoding="utf-8")
+
+    assert '.device_lookup.log' in source, "诊断要落在一个固定的、可查看的文件里"
+    assert "if not result and len(text) >= 6" in source, "只对标识符形状且 0 结果的输入记录"
+    assert "except Exception:  # noqa: BLE001 - 诊断失败不能影响解析" in source, "诊断不能把解析带挂"

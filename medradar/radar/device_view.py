@@ -499,6 +499,26 @@ def resolve(reference, query: str, *, limit: int = 25) -> list[DeviceRef]:
         seen.add(ref.device_key)
         unique.append(ref)
     result = unique[:limit]
+    # Round 153：**让解析器自己说出为什么没匹配上**。
+    # 实测：`BK040066` 与一个 DI 在 web 进程里 0 结果、缺口是纯净的 `device_not_in_udi_register`，
+    # 而同一句 SQL 在新连接里分别返回 1 行。三次部署都没能靠推理定论，于是留一条低频诊断：
+    # 只对"看起来像标识符、且一行都没查到"的输入记一行，写到 RADAR_DIR 下，最多 200 行。
+    if not result and len(text) >= 6 and text.replace(":", "").isalnum():
+        try:
+            import os as _os
+
+            _dir = _os.environ.get("MEDRADAR_RADAR_DIR") or "/srv/medradar/data/radar"
+            _path = Path(_dir) / ".device_lookup.log"
+            _line = (f"{time.strftime('%Y-%m-%dT%H:%M:%S')}\t{text}\t"
+                     f"submission_exists={submission_exists}\t"
+                     f"errors={_LAST_QUERY_ERRORS[-2:]}\n")
+            with _path.open("a", encoding="utf-8") as handle:
+                handle.write(_line)
+            if _path.stat().st_size > 60_000:
+                _keep = _path.read_text(encoding="utf-8").splitlines()[-200:]
+                _path.write_text("\n".join(_keep) + "\n", encoding="utf-8")
+        except Exception:  # noqa: BLE001 - 诊断失败不能影响解析
+            pass
     # 一条查询如果**一行都没查到、而且查询本身报过错**，那不是"注册表里没有"，是"我们查不了"。
     # 把原因挂上去，让页面说"说不了"，而不是接着下一句关于覆盖面的断言（第 149 轮的实测故障）。
     if not result and _LAST_QUERY_ERRORS:
