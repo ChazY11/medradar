@@ -67,8 +67,8 @@ def _with(dates: list[str]):
 def test_the_line_comes_before_every_card():
     source = (ROOT / "medradar" / "radar" / "pages.py").read_text(encoding="utf-8")
     body = source[source.index("def landing("):]
-    assert body.index("{_landing_freshness()}") < body.index("{_landing_intel()}")
-    assert body.index("{_landing_freshness()}") < body.index("{_landing_daily()}")
+    # Round 456: both blocks now sit behind _landing_lead(), so the strip must precede that call instead.
+    assert body.index("{_landing_freshness()}") < body.index("{_landing_lead()}")
 
 
 def test_a_day_late_is_stated_with_the_gap():
@@ -103,8 +103,19 @@ def test_the_weekday_is_a_name_not_a_prefix():
         assert wrong not in html
 
 
-def test_the_order_was_not_changed():
-    """The deep record still leads: the reorder cost 17 tests and bought a third of a screen."""
+def test_the_lead_is_a_rule_not_a_constant():
+    """Round 456. The earlier decision was 「the deep record still leads」, and its reason expired.
+
+    This file used to assert that order outright. That was right while the report was generated the same day.
+    Measured 2026-12-08 it was two days old and, since round 450, opens with 「这不是今天写的」 - an apology for
+    staleness printed above the news. The order is now decided by which block is about the newer day, so both
+    outcomes the two rounds wanted remain reachable.
+    """
     source = (ROOT / "medradar" / "radar" / "pages.py").read_text(encoding="utf-8")
-    body = source[source.index("def landing("):]
-    assert body.index("{_landing_intel()}") < body.index("{_landing_daily()}")
+    assert "def _landing_lead()" in source
+    assert "{_landing_lead()}" in source
+    lead = source[source.index("def _landing_lead()"):]
+    lead = lead[:lead.index(chr(10) + "def ")]
+    assert "return _landing_intel() + _landing_daily()" in lead
+    assert "return _landing_daily() + _landing_intel()" in lead
+    assert "report_day >= newest_brief" in lead

@@ -465,6 +465,49 @@ def _landing_daily(limit: int = 5) -> str:
     )
 
 
+def _landing_lead() -> str:
+    """Whichever of the two blocks is about the newer day goes first.
+
+    Round 456. **An earlier round fixed this order the other way, and its reason expired.**
+    `tests/test_the_front_page_says_which_day_it_is.py::test_the_order_was_not_changed` records that decision: 「The
+    deep record still leads: the reorder cost 17 tests and bought a third of a screen.」 At the time the report was
+    generated the same day, so leading with it was right.
+
+    Measured 2026-12-08 it was **two days old**, and since round 450 that block opens with
+    「这不是今天写的——最后一份记录是 2026-12-06（2 天前）」. A page whose purpose is 「不用搜索就能了解昨天发生了什么」
+    was opening with an apology for staleness above the news.
+
+    So the order is a rule, not a constant: the block about the newer day leads. A fresh deep report still goes
+    first, which is what the earlier round wanted; a stale one yields to the brief, which is what this one needs.
+    """
+    try:
+        newest_brief = _newest_brief_stamp().split(":", 1)[0]
+        report_day = str(_intel_generated_day() or "")
+        if newest_brief and report_day and report_day >= newest_brief:
+            return _landing_intel() + _landing_daily()
+    except Exception:  # noqa: BLE001 - if the comparison cannot be made, the brief is the safer lead
+        pass
+    return _landing_daily() + _landing_intel()
+
+
+def _intel_generated_day() -> str:
+    """The date the desk's record file was generated, or ``""`` when it cannot be read.
+
+    Round 456b. **Reuse the reader that already knows the two locations.** My first version guessed at
+    `data/radar/intel.json`, which does not exist - `intel.load_events` looks in
+    `<package>/radar/intel/events.json` first (the committed record) and at an operator override second, and documents
+    why in its own docstring. It returned `''` on the live box, which would have silently left the brief leading for
+    a reason that had nothing to do with freshness.
+    """
+    try:
+        from . import intel as _intel
+
+        _events, generated_at = _intel.load_events()
+        return str(generated_at or "")[:10]
+    except Exception:  # noqa: BLE001 - an unreadable record means no comparison
+        return ""
+
+
 def _landing_intel(limit: int = 3) -> str:
     """What the desk holds, as the first thing on the front page.
 
@@ -607,8 +650,7 @@ def landing(*, stats: Mapping[str, Any], examples: Sequence[tuple[str, str]],
         top_ten = ""
     body = f"""
 {_landing_freshness()}
-        {_landing_intel()}
-        {_landing_daily()}
+        {_landing_lead()}
 <section class="hero">
 <h1>查一台器械，看完它整个公开生命</h1>
 {_landing_verdict(stats)}
