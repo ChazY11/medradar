@@ -20097,3 +20097,30 @@ def test_the_procurement_observation_is_idempotent_on_the_unique_key():
 
     assert "WHERE source = ? AND source_record_id = ?" in source, "按唯一键判重"
     assert "SELECT 1 FROM observation WHERE observation_id = ?" not in source, "不得按摘要判重"
+
+
+def test_patent_events_read_only_the_real_applicant():
+    """第 162 轮：E 网络的第一条来源，它的全部诚实性都压在一个过滤条件上。
+
+    实测 2026-12-08：`bulk_patent_assignee` 的 2,325 行里，**1,366 行 `assignee_type='query_matched'` 是我们的检索词**，
+    不是权利人。它们让 `US12697326B2`（「Methods of treating hepatic encephalopathy」，权利人 Salix）同时挂上
+    Nuvasive、Medtronic、Globus。用这些行，这份雷达会说美敦力拥有一个肝性脑病专利。
+    """
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parents[1]
+    module = (root / "medradar" / "intelligence" / "events" / "patents_events.py").read_text(encoding="utf-8")
+
+    assert 'REAL_ASSIGNEE_TYPES = ("applicant",)' in module, "只认真受让人"
+    assert '"excluded_assignee_types": ["query_matched"]' in module, "被排除的类型要写进事件，便于复核"
+    assert "source_published_at=None" in module, "授权日不是首次公开时间，不制造延迟"
+
+
+def test_the_patent_lane_is_scheduled_too():
+    """E 和 F 一样：有采集器不等于有数据。第 162 轮之前 events_scan.jsonl 里没有任何一行 patent。"""
+    from pathlib import Path
+
+    script = (Path(__file__).resolve().parents[1] / "deploy" / "intel" / "scan_events.sh").read_text(encoding="utf-8")
+
+    assert "scan_patents.py" in script, "专利必须出现在两小时扫描链里"
+    assert "step patents" in script, "并且要作为一步被记账"
