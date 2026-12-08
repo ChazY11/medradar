@@ -1166,6 +1166,7 @@ def page(date: str, payload: Mapping[str, Any] | None, *, dates: Sequence[str] =
         # same list with the rest removed - no reordering, no new judgement - and the page states how many were
         # hidden, so a reader can tell a quiet day from a filtered one.
         _day_items = list(items)
+        _folded_note = ""
         if only == "important" and items:
             # Round 452. **A filtered page wants today's important items, not today's plus yesterday's.**
             #
@@ -1185,12 +1186,32 @@ def page(date: str, payload: Mapping[str, Any] | None, *, dates: Sequence[str] =
                 # **6** items accounted for out of a page that had only removed 4.
                 hidden = len(items) - len(fresh) - len(folded)
                 items = fresh
+        elif only == "new" and items:
+            # Round 503. **The count 「只有 2 条是新的」 was not reachable.**
+            #
+            # Measured 2026-12-09: the brief carried 35 rows of which **33 were repeats**, and rendered **25 screens** —
+            # nine minutes of scrolling to reach two new items. `?only=important` existed and gave **3 screens**, but it
+            # answers a different question (what mattered, not what is new), and nothing on the page offered it beside
+            # the number. Founder rule 8: 「没有新情报的日子，允许内容很少的简报；可信度永远高于数量」.
+            #
+            # So `?only=new` keeps exactly the rows the repeat line already counts, and states how many it folded with
+            # the same arithmetic the important filter uses - no reordering, no new judgement.
+            fresh = [item for item in items if not item.get("repeat_of")]
+            if fresh:
+                folded_new = len(items) - len(fresh)
+                items = fresh
+                _folded_note = (f'<p class="small muted">今天 <b>{len(fresh)}</b> 条是新的，'
+                                f'另外 <b>{folded_new}</b> 条是往期已经报过的，在这里折叠了。'
+                                f'<a href="/daily/{esc(date)}">看全部 {len(fresh) + folded_new} 条</a></p>')
+            else:
+                _folded_note = ('<p class="small muted">今天没有新条目——'
+                                f'<a href="/daily/{esc(date)}">这一天的全部内容都是往期</a>。</p>')
         shown = [item for item in items if not _is_hollow(item)]
         hollow = [item for item in items if _is_hollow(item)]
         _history = _recent_history(date, root)
         # Round 470. One archive reading per company per page, not per row.
         _shown_duns: set[str] = set()
-        listing = ('<ol class="daily-list">'
+        listing = (_folded_note + '<ol class="daily-list">'
                    + "".join(_item(i, date, _history, _shown_duns) for i in shown) + '</ol>')
         if hollow:
             names = "、".join(

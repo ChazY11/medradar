@@ -141,6 +141,7 @@ def test_the_index_offers_the_entry_point():
 def test_the_route_accepts_and_validates_it():
     source = (ROOT / "medradar" / "radar" / "pages.py").read_text(encoding="utf-8")
     assert 'only: str = Query("", max_length=16)' in source
-    assert 'only=only if only == "important" else ""' in source
+    # Round 503: `new` is a second filter on the same route, so the guard is a membership test now.
+    assert 'only if only in ("important", "new") else ""' in source
     # The cache key carries the filter, or a filtered page would be served to a reader who asked for the full one.
     assert 'cached(f"daily:{date}:{only}"' in source

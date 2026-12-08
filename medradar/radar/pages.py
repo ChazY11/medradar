@@ -11526,7 +11526,7 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
             payload = _daily.load(date)
             if payload is None and date == "latest":
                 return _daily.index()
-            return _daily.page(date, payload, dates=dates, only=only if only == "important" else "")
+            return _daily.page(date, payload, dates=dates, only=only if only in ("important", "new") else "")
 
         return HTMLResponse(cached(f"daily:{date}:{only}", PAGE_TTL, render))
 

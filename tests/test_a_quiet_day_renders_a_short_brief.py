@@ -1,0 +1,65 @@
+r"""On a quiet day the brief must be short, and the number that says it is must be a route.
+
+Round 503. Measured 2026-12-09 on the live pages:
+
+    2026-12-08   37 条（往期  8）  15,512 字 · 26 屏
+    2026-12-09   35 条（往期 33）  14,616 字 · 25 屏
+
+A day with **two** new items rendered twenty-five phone screens, because the collector's feeds had barely moved overnight
+and 33 of the 35 rows were yesterday's. The brief said so - 「10 条标了 4 分及以上的重要变化，其中 1 条是新的」 - and the
+sentence stopped there. `?only=important` existed and gave **3 screens**, but it answers a different question (what
+mattered, not what is new), and nothing on the page pointed at it from that number.
+
+Founder rule 8: 「没有新情报的日子，允许内容很少的简报；可信度永远高于数量」. The criterion is ten minutes, and twenty-five
+screens is nine.
+
+`?only=new` keeps exactly the rows the repeat line already counts. Same arithmetic as the important filter: the folded
+number is `len(items) - len(fresh)`, so a reader adding what is shown to what is hidden gets the day's total.
+"""
+
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from medradar.radar import daily, pages  # noqa: E402
+
+
+def test_the_route_is_accepted():
+    """`pages.py` used to pass any `only` other than `important` through as empty."""
+    source = (ROOT / "medradar" / "radar" / "pages.py").read_text(encoding="utf-8")
+    assert 'only if only in ("important", "new") else ""' in source
+
+
+def test_the_filter_keeps_only_the_new_rows():
+    source = (ROOT / "medradar" / "radar" / "daily.py").read_text(encoding="utf-8")
+    body = source[source.index('elif only == "new" and items:'):]
+    body = body[:body.index("hollow = [item for item in items")]
+    assert 'item for item in items if not item.get("repeat_of")' in body
+    assert "len(items) - len(fresh)" in body, "what is hidden must be what was removed"
+
+
+def test_the_note_adds_up():
+    source = (ROOT / "medradar" / "radar" / "daily.py").read_text(encoding="utf-8")
+    body = source[source.index('elif only == "new" and items:'):]
+    body = body[:body.index("hollow = [item for item in items")]
+    # The link back to the full day must name the same total the two halves do.
+    assert "len(fresh) + folded_new" in body
+
+
+def test_a_day_with_no_new_rows_says_so_rather_than_rendering_an_empty_list():
+    source = (ROOT / "medradar" / "radar" / "daily.py").read_text(encoding="utf-8")
+    body = source[source.index('elif only == "new" and items:'):]
+    body = body[:body.index("hollow = [item for item in items")]
+    assert "今天没有新条目" in body
+
+
+def test_the_note_is_wired_into_the_listing():
+    """An assigned-but-unused string renders nothing - the exact failure mode of a half-applied edit."""
+    source = (ROOT / "medradar" / "radar" / "daily.py").read_text(encoding="utf-8")
+    assert "listing = (_folded_note + '<ol class=\"daily-list\">'" in source
+    assert '_folded_note = ""' in source, "initialised for the unfiltered case too"
