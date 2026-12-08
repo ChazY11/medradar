@@ -846,6 +846,17 @@ def enrich_with_llm(items: list[dict[str, Any]], *, key: str, model: str,
         return items, {"used": False, "reason": "没有可用的 DEEPSEEK_API_KEY" if not key else "没有条目"}
     allowed = set(KIND_ORDER)
     totals = {"prompt_tokens": 0, "completion_tokens": 0, "calls": 0}
+    # Round 443b. **The record cannot be its own evidence, and one snapshot per call is not enough.**
+    #
+    # Measured 2026-12-08: `calls: 2` means two chunks, and an item that lands in both had `original_text` captured
+    # on the SECOND pass - by then the model had written its own summary, so 「Merit」, which the model invented and
+    # put in that summary, was found "in the source" and passed the grounding guard. The brief printed
+    # `还不知道的：Merit交易金额与审批条件未披露` with `unknown_dropped: None`.
+    #
+    # One snapshot per item, taken before any chunk is sent.
+    _pristine = {index: " ".join([str(row.get("title") or ""), str(row.get("summary") or ""),
+                                  str(row.get("source") or "")])
+                 for index, row in enumerate(items)}
     for start in range(0, len(items), batch):
         chunk = items[start:start + batch]
         payload = [{"i": start + offset, "title": item.get("title", ""),
@@ -923,8 +934,13 @@ def enrich_with_llm(items: list[dict[str, Any]], *, key: str, model: str,
             #
             # The record cannot be its own evidence. This snapshot is taken once, from the row as the collector built
             # it, and every grounding test compares against it.
-            original_text = " ".join([str(target.get("title") or ""), str(target.get("summary") or ""),
-                                      str(target.get("source") or "")])
+            #
+            # Round 443b: even that was not enough, because it was a snapshot **per call** - an item appearing in both
+            # chunks got its second snapshot after the first chunk's model summary had already been written. Use the
+            # one-per-item snapshot taken before any chunk was sent.
+            original_text = _pristine.get(index) or " ".join(
+                [str(target.get("title") or ""), str(target.get("summary") or ""),
+                 str(target.get("source") or "")])
             kind = str(answer.get("kind") or "").strip()
             if kind in allowed:
                 target["kind"] = kind

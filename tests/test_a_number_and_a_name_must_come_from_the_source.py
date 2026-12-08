@@ -72,14 +72,16 @@ def test_the_collector_drops_and_counts_an_ungrounded_field():
     assert 'totals["dropped_ungrounded"]' in text
 
 
-def test_the_record_is_not_its_own_evidence():
-    """Round 436b. The first run dropped only 1 of 2 fields, because the model's own summary already named `Merit`.
+def test_the_snapshot_is_per_item_not_per_call():
+    """Round 443b. `calls: 2` is two chunks, and an item in both got its second snapshot after the first chunk wrote.
 
-    `source_text` was read from `target["summary"]`, which the model had written moments earlier - so the invented
-    company was found "in the source" and passed. The snapshot must be taken before the record is touched.
+    Measured 2026-12-08: `还不知道的：Merit交易金额与审批条件未披露` reached the page with `unknown_dropped: None`,
+    because the model's own summary from chunk one carried `Merit` into the "source" of chunk two. The snapshot is now
+    taken once, for every item, before any chunk is sent.
     """
     text = (ROOT / "tools" / "daily_collect.py").read_text(encoding="utf-8")
-    capture = text.index("original_text = ")
-    model_summary = text.index('target["summary"] = summary')
-    assert capture < model_summary, "the snapshot must precede the model's writes"
-    assert "source_text = " not in text.split("def _ungrounded(")[0].split("original_text =")[1]
+    assert "_pristine = {index:" in text
+    capture = text.index("_pristine = {index:")
+    loop = text.index("for start in range(0, len(items), batch):")
+    assert capture < loop, "the snapshot must precede the chunk loop"
+    assert "original_text = _pristine.get(index)" in text
