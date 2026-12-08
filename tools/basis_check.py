@@ -214,13 +214,21 @@ def _store_numbers(conn: sqlite3.Connection, group: str, patterns: tuple[str, ..
 
     failures = 0
     try:
-        entity_names = sorted({str(row[0]) for row in conn.execute(
+        # Round 145：这一处**过时的是检查器，不是页面**。
+        # 页面的 `groups._failures` 在 programmes 第 269 轮已改成大小写不敏感——当时实测：登记表把同一家公司拼成
+        # `Covidien LP` 与 `COVIDIEN LP` 两种写法，精确匹配静默丢掉了 78,101 条事件。
+        # 这个检查器却还留着旧的精确匹配口径，于是它把**页面已经修好的那个 bug 重新推导了一遍**，再报页面错。
+        # 实测 2026-12-08（reference_slim.db）：
+        #     美敦力  精确 196,188   大小写不敏感 277,123   ← 页面印的正是 277,123
+        #     波士顿  精确  80,354   大小写不敏感  82,777   ← 页面印的正是  82,777
+        # 页面是参照，仪器才是需要更新的那一侧。
+        entity_names = sorted({str(row[0]).upper() for row in conn.execute(
             f"SELECT company_name FROM udi_company WHERE {condition}", patterns)})
         if entity_names:
             marks = ",".join("?" for _ in entity_names)
             failures = int(conn.execute(
-                f"SELECT COALESCE(SUM(events), 0) FROM maude_code_scope WHERE company_key IN ({marks})",
-                entity_names).fetchone()[0] or 0)
+                f"SELECT COALESCE(SUM(events), 0) FROM maude_code_scope "
+                f"WHERE UPPER(company_key) IN ({marks})", entity_names).fetchone()[0] or 0)
     except sqlite3.Error:
         failures = 0
 
