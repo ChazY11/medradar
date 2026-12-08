@@ -254,7 +254,11 @@ def source_sec_8k(names: dict[str, str] | None = None) -> list[dict[str, Any]]:
             out.append({
                 "source": "SEC EDGAR 8-K",
                 "source_kind": "filing",
-                "title": _filing_title(company, link),
+                        # Round 461c. **The title and the summary are read together, or the model judges a title against a
+                # template.** Measured after the first version: the title said 「重大协议：… At Market Issuance Sales
+                # Agreement」 while summary still said 「8-K 本身只说明公司报告了重大事项」, so the model wrote
+                # 「未披露发行规模与资金用途」 about a filing that states ,000,000 - and the row stayed hollow.
+                **_filing_read(company, link),
                 "summary": f"申报公司名在注册表里匹配到「{match}」。8-K 本身只说明公司报告了重大事项，"
                            "具体内容要看原文——本页不代替你读它。",
                 "url": link,
@@ -614,6 +618,46 @@ def _spans(text: str, needle: str) -> bool:
             return True
         start = text.find(needle, start + 1)
     return False
+
+
+def _filing_read(company: str, link: str) -> dict[str, str]:
+    """What the filing itself says: `{"title": ..., "summary": ...}`.
+
+    Round 461c. **The title and the summary must come from the same reading.** The first version replaced only the
+    title, and the model - judging a title against a template summary - wrote 「未披露发行规模与资金用途」 about a
+    filing whose body states ,000,000, so the row was still folded as hollow.
+    """
+    generic = {"title": f"{company} 提交 8-K（重大事项）",
+               "summary": f"申报公司名在注册表里匹配到「{company}」。8-K 本身只说明公司报告了重大事项，"
+                          "具体内容要看原文——本页不代替你读它。"}
+    try:
+        import sys as _sys
+        from pathlib import Path as _Path
+
+        _here = str(_Path(__file__).resolve().parent)
+        if _here not in _sys.path:
+            _sys.path.insert(0, _here)
+        import filing_text
+        import json as _json
+
+        folder = link.rsplit("/", 1)[0]
+        listing = filing_text.fetch(folder + "/index.json")
+        directory = (_json.loads(listing).get("directory") or {}).get("item") or []
+        candidates = [str(one.get("name") or "") for one in directory
+                      if str(one.get("name") or "").endswith(".htm")]
+        if not candidates:
+            return generic
+        document = folder + "/" + candidates[0]
+        readings = filing_text.operations_of_8k(filing_text.text_of(filing_text.fetch(document)))
+        if not readings:
+            return generic
+        head = readings[0]
+        field = head.split("（", 1)[0]
+        body = head.split("：", 1)[1] if "：" in head else ""
+        return {"title": f"{company} {field}：{body}"[:180],
+                "summary": f"读自 8-K 原文：{body}"[:300]}
+    except Exception:  # noqa: BLE001 - an unreadable filing keeps the honest generic pair
+        return generic
 
 
 def _filing_title(company: str, link: str) -> str:
