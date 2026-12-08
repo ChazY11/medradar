@@ -281,7 +281,7 @@ def _archive_block(item: Mapping[str, Any]) -> str:
         return ""
     name = str(context.get("name") or item.get("entity_name") or "")
     entity = f'<p class="small">关联档案：<span class="muted">DUNS {esc(item.get("entity_duns"))}</span></p>'
-    extra = (f'注册表里名叫 <code>{esc(name)}</code> 的那个法人有 '
+    extra = (f'注册表里名叫 <a href="/company?q={esc(name)}">{esc(name)}</a> 的那个法人有 '
              f'<b>{n(context.get("devices"))}</b> 台器械 · '
              f'<b>{n(context.get("codes"))}</b> 个产品码')
     if context.get("premarket_rows"):
