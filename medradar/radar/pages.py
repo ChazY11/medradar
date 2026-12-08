@@ -10849,7 +10849,16 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
         finally:
             if store is not None:
                 store.close()
-        if fingerprint:
+        # Round 150：**不要缓存"查失败"的结果。**
+        # 实测：一次瞬时失败产生的空时间线被缓存下来，之后每次请求都回同一条「注册表里没有这个号码」，
+        # 直到库指纹变化（下一次夜间）或服务重启。进程内 `resolve()` 返回 1 条、HTTP 回"没找到"，差的就是这层缓存。
+        # 真正的"没有"（`device_not_in_udi_register`）仍然缓存——那是稳定事实；带 `lookup_failed`
+        # 或 `name_scan_stopped_at_budget` 的空结果不缓存，下次请求重新查。
+        gaps = set(getattr(value, "gaps", ()) or ())
+        cacheable = bool(fingerprint) and not (
+            getattr(getattr(value, "refs", None), "lookup_error", None)
+            or gaps & {"lookup_failed", "name_scan_stopped_at_budget"})
+        if cacheable:
             _timeline_cache[key] = value
             while len(_timeline_cache) > _TIMELINE_MAX:
                 _timeline_cache.popitem(last=False)
