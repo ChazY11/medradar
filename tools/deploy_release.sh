@@ -69,7 +69,7 @@ echo "[1/5] 解包到 $RELEASE"
 # The tarball carries the four trees that make up a release. Refuse anything else: a tarball with a single file inside is
 # how "sync whole trees" quietly becomes "copy what I listed" again.
 CONTENTS=$(tar -tzf "$TARBALL" | awk -F/ '{print $1}' | sort -u | tr '\n' ' ')
-for tree in medradar tools docs deploy; do
+for tree in medradar tools docs deploy config; do
     case " $CONTENTS " in
         *" $tree "*) : ;;
         *) echo "deploy_release: 包里没有 $tree/（包内顶层：$CONTENTS）" >&2; exit 2 ;;
@@ -82,12 +82,12 @@ done
 STAGE=$(mktemp -d /tmp/medradar-stage.XXXXXX)
 trap 'rm -rf "$STAGE"' EXIT INT TERM
 tar -xzf "$TARBALL" -C "$STAGE"
-for tree in medradar tools docs deploy tests; do
+for tree in medradar tools docs deploy tests config; do
     [ -d "$STAGE/$tree" ] || continue
     rm -rf "$RELEASE/$tree"
     mv "$STAGE/$tree" "$RELEASE/$tree"
 done
-for tree in medradar tools docs deploy tests; do
+for tree in medradar tools docs deploy tests config; do
     [ -d "$RELEASE/$tree" ] && chown -R medradar:medradar "$RELEASE/$tree"
 done
 # The marker lives at the release root, not inside a tree: moving only the trees left it at its previous value once, which made the release
