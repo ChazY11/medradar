@@ -19938,3 +19938,7 @@ def test_a_transient_cannot_open_is_retried_not_reported_as_absent():
     assert '"unable to open database file" in str(error)' in source, "要认得这个具体的瞬态"
     assert "reference._conn = None" in source, "恢复手段是丢掉缓存连接后重连"
     assert "_OPEN_RETRIES" in source, "重连次数要能数得出来"
+    # 第 155 轮实测：抖动是**秒级**的（库 mtime 16:30:33 变化，CANTOPEN 落在 16:30:45/16:30:56），
+    # 一次重试撑不过去，所以要有上限的退避。
+    assert "for delay in (0.15, 0.4, 0.9):" in source, "重试要有退避、有上限"
+    assert "gave up after" in source, "放弃时也要留下原因，而不是一条空白 miss"
