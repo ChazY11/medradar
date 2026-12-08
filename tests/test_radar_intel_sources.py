@@ -19963,3 +19963,108 @@ def test_a_degraded_store_bypasses_the_page_cache():
     assert "def recently_degraded()" in device, "要有一个可查询的降级状态"
     assert "_DEGRADED_SECONDS = 60.0" in device, "窗口要明确写成秒数"
     assert "if _recently_degraded():" in pages, "页面要在降级时绕过缓存"
+def test_a_page_store_is_not_shared_across_threads():
+    """硬化工期 30/30（P0）：模块级共享的 SQLite 连接会让 /trials 直接 500。
+
+    实测 2026-12-08：`/trials?q=medtronic` 与 `/trials?q=stent` 都回 500，日志里是
+        sqlite3.ProgrammingError: SQLite objects created in a thread can only be used in that same thread.
+    FastAPI 把同步处理函数放在线程池里跑，而 `_reference_store()` 把 `UdiReference` 缓存成模块级对象：
+    线程 A 建的连接被线程 B 使用；更糟的是 `trials_page` 在 `finally` 里 `close()` 的正是这个共享对象。
+
+    这个缓存是第 473 轮为绕开"写入者持有时建不出连接"而加的，而那个现象的真因是 unit 沙箱让库**目录**只读
+    （K-37，第 157 轮已修）。开库实测 0.00 秒，缓存收益为零，所以每次新建。
+    """
+    from pathlib import Path
+
+    source = (Path(__file__).resolve().parents[1] / "medradar" / "radar" / "pages.py").read_text(encoding="utf-8")
+
+    # 要断言的是**不变量**，不是某一种实现：页面之间不得共享同一个 sqlite 连接对象。
+    # 主分支最终选了"每次新建、由调用方关闭"，并在注释里写明理由（Round 477b：跨线程不安全）；
+    # 按线程缓存同样满足这个不变量。两种都合法，所以检查的是"没有进程级连接状态"。
+    assert "global _REFERENCE_STORE\n" not in source, "不得再有进程级的参考库连接"
+    assert "global _SERVICE_STORE\n" not in source, "也不得有进程级的服务连接"
+    assert ("_REFERENCE_STORE_LOCAL = threading.local()" in source
+            or "return UdiReference(str(path))" in source), "要么按线程缓存，要么每次新建"
+
+
+def test_procurement_events_never_claim_to_be_live():
+    """第 159 轮：F 网络的第一条来源。这一步的诚实性全在一个字段上。
+
+    USAspending 是**当前快照**：我们是在事后去查的，所以 `discovery_phase` 必须是 `backfill`。
+    如果写成 live，延迟指标就会开始衡量我们自己的导入器——一个数字在对错的题目上。
+    同一模块里还有两条同源的规矩：Award Amount 是**承诺额**不是营收；`event_date` 只能来自
+    具名字段（period_start），不能凭空造一个签约日。
+    """
+    from pathlib import Path
+
+    source = (Path(__file__).resolve().parents[1] /
+              "medradar" / "intelligence" / "events" / "procurement.py").read_text(encoding="utf-8")
+
+    assert 'discovery_phase="backfill"' in source, "事后回捞就不能写 live"
+    assert '"amount_basis": "obligation_not_revenue"' in source, "金额口径要写在事件里"
+    assert '"date_basis"' in source, "日期取自哪个字段要能查"
+    assert 'event_date_precision="day" if date else "unknown"' in source, "没有日期就是 unknown，不是猜一个"
+
+
+def test_procurement_award_is_its_own_event_type():
+    """采购合同不是 acquisition（那是企业之间的股权交易），也不该塞进 other（other 无法按类型检索）。"""
+    from pathlib import Path
+
+    schema = (Path(__file__).resolve().parents[1] /
+              "medradar" / "intelligence" / "events" / "schema.py").read_text(encoding="utf-8")
+
+    assert '"procurement_award",' in schema, "F 网络需要自己的事件类型"
+    assert schema.index('"procurement_award",') < schema.index('"other",'), "加在 other 之前"
+
+
+def test_procurement_scanner_writes_both_layers():
+    """只写事件会让活着的源在台账上显示空白——第 159 轮实测到的就是这个。
+
+    台账按 `observation` 判活、按 `intel_event` 判情报；两层都要写，而且都要幂等。
+    """
+    from pathlib import Path
+
+    source = (Path(__file__).resolve().parents[1] / "tools" / "ops" / "scan_procurement.py").read_text(encoding="utf-8")
+
+    assert "record_observations(" in source, "观测层"
+    assert "upsert_many(" in source, "事件层"
+    assert "ensure_source(" in source, "不登记就永远不在台账里"
+    assert "note_source_success(" in source, "成功要记账"
+    assert '"processed"' in source, "processing_state 是 NOT NULL，写错了会让整批失败"
+
+
+def test_procurement_latency_is_unknown_not_a_round_number():
+    """第 160 轮：上一轮我自己写了一条"所有样本都恰好 12 小时"的延迟。
+
+    原因是把 `available_at`（我们取到快照的那天，对每一行都相同）当成了公开发布时刻。
+    300 条中标的履约期跨 2020–2026，延迟不可能恒定——**一个对所有行都一样、又不可能相同的数，
+    就是「一个数在对错的题目上」**。USAspending 不暴露首次公开时间，所以这一列必须是 None/unknown，
+    让延迟指标对这条车道回答"说不了"，而不是给一个假的中位数。
+    """
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parents[1]
+    events = (root / "medradar" / "intelligence" / "events" / "procurement.py").read_text(encoding="utf-8")
+    scanner = (root / "tools" / "ops" / "scan_procurement.py").read_text(encoding="utf-8")
+
+    assert "source_published_at=None" in events, "事件层不得用采集时刻冒充发布时刻"
+    assert 'available, "date" if available else "unknown",' not in scanner, "观测层不得把 available_at 写进 published_at"
+    assert "None, \"unknown\"," in scanner, "published_at 与精度都应是 unknown"
+
+
+def test_a_published_at_can_be_corrected_on_the_second_pass():
+    """第 160 轮：一个被修正的事实，必须能在重跑里真的被修正。
+
+    实测后果：采购车道第一版把采集时刻当发布时刻写进 181 条事件，延迟全部恰好 12 小时；
+    解析修好之后重跑，事件仍是那 181 条带旧发布时刻——因为 `intel_event` 的 UPDATE 语句里
+    **根本没有 `source_published_at` 这一列**。一条写错的记录就这样拥有了永久豁免权。
+    """
+    from pathlib import Path
+
+    source = (Path(__file__).resolve().parents[1] /
+              "medradar" / "intelligence" / "events" / "store.py").read_text(encoding="utf-8")
+
+    update = source[source.index("UPDATE intel_event SET status="):]
+    update = update[:update.index("WHERE event_id=?") + len("WHERE event_id=?")]
+    assert "source_published_at=CASE WHEN ? IS NULL THEN NULL ELSE ? END" in update, \
+        "第二次写入必须能覆盖发布时刻（包括把它改回 unknown）"
