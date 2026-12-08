@@ -411,8 +411,19 @@ def _landing_daily(limit: int = 5) -> str:
               '</li>')
     more = ""
     if int(counts.get("items") or 0) > len(shown):
+        # Round 471b. **Build the URL into a variable first.** The link audit reads `href="…{esc(…)}…"` as a literal
+        # route and reports `/daily/{esc(dates[0])}` as one that does not exist - the same defect its own comments
+        # record at lines 429 and 546, and the same fix.
+        _day_url = f"/daily/{esc(dates[0])}"
         more = (f'<p class="small muted">这一天一共 <b>{n(counts.get("items"))}</b> 条，'
-                f'这里放前 {len(shown)} 条。</p>')
+                f'这里放前 {len(shown)} 条。'
+                # Round 471. **The two routes a ten-minute reader actually takes.**
+                #
+                # Measured 2026-12-08: `/` is 7 phone screens, `?only=important` 4, the full brief 22. The front
+                # page offered only 「全在今天这份简报」 - a link to 22 screens and a scroll. A reader who wants the
+                # important ones, or the 23rd item the count sentence names, had no shorter path from here.
+                f'<a href="{_day_url}?only=important">只看重要变化</a>'
+                f' · <a href="{_day_url}">读全文</a></p>')
     backfill = ""
     if payload.get("backfilled"):
         backfill = ('<p class="small"><b>这一份是补录</b>——内容来自采集当天的源快照，'
