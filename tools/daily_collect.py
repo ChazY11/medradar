@@ -898,9 +898,33 @@ def enrich_with_llm(items: list[dict[str, Any]], *, key: str, model: str,
             # that judgement, kept in their own keys so the page can label them as such - a reader must be able to
             # tell a reported fact from the editor's inference without being told twice.
             why = str(answer.get("why") or "").strip()
+            gap = str(answer.get("unknown") or "").strip()
+            # Round 436. **The prompt says 「不能引入标题没有的公司、数字或监管程序」, and nothing checked.**
+            #
+            # Measured 2026-12-08 on the Boston Scientific merger, whose title is 「offloads peripheral embolization
+            # coils ahead of Penumbra buy」:
+            #
+            #     分析判断: 为145亿美元收购剥离资产，反映反垄断前置条件
+            #     还不知道的: 未披露Merit交易金额
+            #
+            # `145` appears nowhere in the title or the source summary, and `Merit` appears nowhere at all. Both were
+            # printed under 「分析判断」 and 「还不知道的」 as though they were facts the source supports. A judgement
+            # may synthesise - 「反映反垄断前置条件」 is a reading - but a **number** and a **company name** are
+            # claims, and a claim the source does not contain is the one failure this desk cannot publish.
+            #
+            # So each field is checked against what the source actually says, and an ungrounded field is dropped
+            # rather than printed. Dropping loses a sentence; printing it loses the reader's ability to trust the
+            # other thirty-four.
+            source_text = " ".join([str(target.get("title") or ""), str(target.get("summary") or ""),
+                                    str(target.get("source") or "")])
+            if why and _ungrounded(why, source_text):
+                totals["dropped_ungrounded"] = int(totals.get("dropped_ungrounded") or 0) + 1
+                why = ""
+            if gap and _ungrounded(gap, source_text):
+                totals["dropped_ungrounded"] = int(totals.get("dropped_ungrounded") or 0) + 1
+                gap = ""
             if why:
                 target["analysis"] = why[:80]
-            gap = str(answer.get("unknown") or "").strip()
             if gap:
                 target["unknown"] = gap[:60]
             summary = str(answer.get("summary") or "").strip()
@@ -923,6 +947,44 @@ def enrich_with_llm(items: list[dict[str, Any]], *, key: str, model: str,
                            if not totals.get("parse_failed") else "model answer did not parse")
     totals["model"] = model
     return items, totals
+
+
+def _ungrounded(claim: str, source_text: str) -> list[str]:
+    """Which facts in `claim` the source does not contain. Empty list means the claim is safe to print.
+
+    Round 436. Two kinds of token are **claims**, not judgement, and both must be traceable to the title or the
+    source summary:
+
+    * a **number** - `145` in 为145亿美元收购, when the title says nothing about a price. A number is checkable, so an
+      uncheckable one is a fabrication whatever the model meant.
+    * a **company-like name** - an ASCII word of four or more letters the source never uses, written with a capital,
+      such as `Merit` in 未披露Merit交易金额.
+
+    Prose that synthesises without them - 反映反垄断前置条件 - passes, because that is a reading of the source rather
+    than an addition to it.
+
+    Returns the offending tokens so a caller can record *what* was dropped, not just that something was.
+    """
+    import re as _re
+
+    haystack = source_text.upper()
+    bad: list[str] = []
+    for number in _re.findall(r"\d+(?:\.\d+)?", claim):
+        if number not in source_text:
+            bad.append(number)
+    # **No `\b`.** Measured 2026-12-08: 「未披露Merit交易金额」 is Chinese and Latin with no boundary between them, so
+    # `\bMerit\b` never matched and the very name this guard exists for passed through. The pattern is a plain ASCII
+    # run instead, and the length test below decides whether it looks like a name.
+    for word in _re.findall(r"[A-Za-z][A-Za-z0-9&.\-]*", claim):
+        if word.upper() in haystack:
+            continue
+        if len(word) < 3:
+            continue
+        # `J&J` is a company with two letters and an ampersand; `FDA` (3, no &) is an agency the source usually names.
+        if len(word) >= 4 or "&" in word:
+            if word[0].isupper() or word.isupper():
+                bad.append(word)
+    return bad
 
 
 def apply_seen(items: list[dict[str, Any]], date: str, seen_path: Path,
