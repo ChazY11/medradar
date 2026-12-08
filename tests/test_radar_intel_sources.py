@@ -19945,3 +19945,21 @@ def test_a_transient_cannot_open_is_retried_not_reported_as_absent():
     # 一次重试撑不过去，所以要有上限的退避。
     assert "for delay in (0.15, 0.4, 0.9):" in source, "重试要有退避、有上限"
     assert "gave up after" in source, "放弃时也要留下原因，而不是一条空白 miss"
+
+
+def test_a_degraded_store_bypasses_the_page_cache():
+    """硬化工期 29/30：store 打不开时，页面不能把那张「没有找到」缓存两分钟。
+
+    实测：`resolve` 已经不再缓存空结果（第 22 轮），但页面还有**第二层 120 秒响应缓存**。
+    CANTOPEN 窗口里渲染出来的 miss 会被它服务两分钟——同一批请求因此"没有新日志、却一直 miss"。
+    这层用一个 60 秒的降级窗口来处理：观察到失败就跳过缓存，逐次重渲染，窗口一过自然恢复。
+    """
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parents[1]
+    device = (root / "medradar" / "radar" / "device_view.py").read_text(encoding="utf-8")
+    pages = (root / "medradar" / "radar" / "pages.py").read_text(encoding="utf-8")
+
+    assert "def recently_degraded()" in device, "要有一个可查询的降级状态"
+    assert "_DEGRADED_SECONDS = 60.0" in device, "窗口要明确写成秒数"
+    assert "if _recently_degraded():" in pages, "页面要在降级时绕过缓存"
