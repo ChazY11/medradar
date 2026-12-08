@@ -123,8 +123,11 @@ def items_of_8k(text: str, *, limit: int = 6) -> list[tuple[str, str, str]]:
         # said nothing; joined, it carries the agreement and the $30,000,000.
         sentence = after[0]
         for following in after[1:4]:
-            tail = sentence.rsplit(" ", 1)[-1].rstrip(".,")
-            if tail not in _ABBREVIATIONS or len(sentence) > 300:
+            # Round 462c. **Measure the token, not its punctuation.** `rsplit(" ")[-1].rstrip(".,")` on
+            # 「(“B.」 gave `(“B` - three characters, so the join stopped one fragment early and the sentence still
+            # ended before the amount. Letters and digits only.
+            tail = re.sub(r"[^A-Za-z0-9]", "", sentence.rsplit(" ", 1)[-1])
+            if (tail not in _ABBREVIATIONS and len(tail) > 2) or len(sentence) > 400:
                 break
             sentence = (sentence + " " + following).strip()
         if sentence and (number, heading, sentence) not in out:

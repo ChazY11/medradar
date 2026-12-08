@@ -651,11 +651,40 @@ def _filing_read(company: str, link: str) -> dict[str, str]:
         readings = filing_text.operations_of_8k(filing_text.text_of(filing_text.fetch(document)))
         if not readings:
             return generic
+        import re as _re
+
         head = readings[0]
         field = head.split("（", 1)[0]
+        # Round 462. The figures a reader acts on, pulled forward so the 220-character payload window cannot hide them.
+        amounts: list[str] = []
+        for one in readings:
+            for found in _re.findall(r"[¥\$]\s?[\d,.]+\s*(?:million|billion|亿|万)?", one):
+                value = found.strip()
+                # Round 462d. **A par value is not a deal size.** Measured: the summary led with \.01
+                # (「par value \.01 per share」) ahead of the \,000,000 the row is about. Under a hundred thousand
+                # is a share price, a fee or a threshold, not an amount a reader acts on.
+                digits = _re.sub(r"[^0-9.]", "", value.split("million")[0].split("billion")[0]) or "0"
+                try:
+                    magnitude = float(digits)
+                except ValueError:
+                    magnitude = 0.0
+                if "million" in value:
+                    magnitude *= 1_000_000
+                elif "billion" in value:
+                    magnitude *= 1_000_000_000
+                if magnitude < 100_000:
+                    continue
+                if value and value not in amounts:
+                    amounts.append(value)
         body = head.split("：", 1)[1] if "：" in head else ""
         return {"title": f"{company} {field}：{body}"[:180],
-                "summary": f"读自 8-K 原文：{body}"[:300]}
+                # Round 462. **The figure has to be inside the first 220 characters, because that is all the
+                # model is shown.** Measured: _filing_read put the whole sentence in summary, the payload builder
+                # truncates to [:220], and Microbot's 「up to \,000,000」 sat past character 200 - so the model
+                # wrote 「未披露可募金额上限与资金用途」 about a filing that states it, and the row stayed hollow.
+                #
+                # So the amounts lead. ody follows for context and is cut to what remains.
+                "summary": (("读自 8-K 原文：" + ("、".join(amounts) + "。" if amounts else "") + body))[:300]}
     except Exception:  # noqa: BLE001 - an unreadable filing keeps the honest generic pair
         return generic
 
