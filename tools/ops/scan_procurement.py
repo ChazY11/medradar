@@ -133,7 +133,7 @@ def main(argv: list[str] | None = None) -> int:
     print(f"  采购 {len(rows)} 条 · 事件 {summary['events']} 条 · 承诺额合计 ${summary['obligation_usd']:,.0f} · "
           f"最大单笔 ${summary['largest']:,.0f} · 供应商 {summary['suppliers']} 家")
     for event in events[:5]:
-        who = event.entities[0].name if event.entities else ""
+        who = next((e.name for e in event.entities if e.role == "supplier"), "")
         print(f"    {event.event_date or '无日期'} [{event.event_type}] 重要性 {event.importance:.1f} · "
               f"{who[:30]} · {event.title[:60]}")
 

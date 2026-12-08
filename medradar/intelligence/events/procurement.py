@@ -84,6 +84,9 @@ def collect(db: str | Path, *, limit: int = 200, since: str | None = None) -> li
         date = str(row.get("period_start") or row.get("available_at") or "")[:10] or None
         category = str(row.get("product_category") or "").strip()
         entities = [
+            # 合同号进实体：同一供应商同一天可能拿到多份合同（实测 300 条观测只剩 214 条事件）。
+            Entity(name=str(row.get("procurement_id") or "")[:120].strip() or supplier,
+                   role="contract", raw=str(row.get("procurement_id") or "")),
             Entity(name=supplier, role="supplier", raw=supplier,
                    resolved_by="alias" if row.get("matched_alias") else "verbatim",
                    identifier=str(row.get("company_key") or "") or None),

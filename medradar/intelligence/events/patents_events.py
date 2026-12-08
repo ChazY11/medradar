@@ -136,6 +136,8 @@ def collect(db: str | Path, *, limit: int = 400, since: str | None = None,
             summary=(f"{owner} 于 {date or '日期未知'} 获得专利 {patent_id}：{title or '（无标题）'}。"
                      "受让人只取专利记录里的 applicant；检索词命中的行不代表所有权。")[:1200],
             entities=[
+                # 专利号进实体：否则同一权利人同一天授权的多件专利互相覆盖（实测 400 观测只剩 385 事件）。
+                Entity(name=patent_id, role="patent", raw=patent_id),
                 Entity(name=owner, role="owner", raw=owner,
                        resolved_by="alias" if row.get("organization_norm") else "verbatim"),
             ],

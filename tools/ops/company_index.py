@@ -94,11 +94,18 @@ def build(db: str | Path) -> dict:
             entities = json.loads(row.get("entities_json") or "[]")
         except json.JSONDecodeError:
             entities = []
+        # Round 171：**监管机构不是公司。** 原样计入会让「Health Canada」变成一家"跨 2 个网络的公司"。
         name = ""
         for entity in entities:
-            if isinstance(entity, dict) and str(entity.get("name") or "").strip():
-                name = str(entity["name"]).strip()
-                break
+            if not isinstance(entity, dict):
+                continue
+            candidate = str(entity.get("name") or "").strip()
+            if not candidate:
+                continue
+            if str(entity.get("role") or "").strip().lower() in ("regulator", "agency", "authority"):
+                continue
+            name = candidate
+            break
         if not name:
             skipped += 1
             continue
