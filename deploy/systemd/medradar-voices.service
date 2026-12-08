@@ -1,0 +1,35 @@
+[Unit]
+Description=MedRadar voices pass (network G: original thinking from device builders)
+After=network-online.target
+Wants=network-online.target
+Documentation=file:/srv/medradar/intel/voices_collect.py
+
+[Service]
+Type=oneshot
+User=medradar
+Group=medradar
+Environment=HOME=/srv/medradar
+Environment=PYTHONUNBUFFERED=1
+WorkingDirectory=/srv/medradar
+# Round 467. **A source that exists and never runs is not coverage.**
+#
+# Measured 2026-12-08: `/srv/medradar/data/radar/voices/` held exactly one file, `2026-12-07.json`, and
+# `grep -rl voices /etc/systemd/system/*.{service,timer}` returned nothing. The network G collector was built in round
+# 383, ran once by hand, and had no scheduler - so the strategy file's 「网络 G … CONNECTED」 described a capability,
+# not a running source, and `docs/DATA_STRATEGY.md` listed 「/voices 采集不在定时器上」 as an open item.
+#
+# Feeds are small and few; two hours is generous and the run writes one JSON.
+#
+# Round 467b. **Call the interpreter, not a wrapper that does not exist.** The first version named
+# `/srv/medradar/intel/voices_collect.sh`, which measured absent - `ls` returned nothing and the deploy copies
+# `deploy/intel/*.sh` verbatim, so nothing would have created it. A unit whose ExecStart is missing is the
+# 「installed, enabled, scheduled, cannot start」 shape from AGENTS.md, and it fails silently for as long as nobody
+# runs it once.
+ExecStart=/srv/medradar/radar-venv/bin/python /srv/medradar/intel/voices_collect.py --out /srv/medradar/data/radar/voices/$(date +%%Y-%%m-%%d).json
+TimeoutStartSec=2h
+Nice=10
+IOSchedulingClass=idle
+OOMPolicy=stop
+
+[Install]
+WantedBy=multi-user.target

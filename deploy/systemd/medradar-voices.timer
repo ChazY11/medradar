@@ -1,0 +1,13 @@
+[Unit]
+Description=Daily voices pass for MedRadar
+
+[Timer]
+# Round 467. 05:10, forty minutes clear of the preprint pass at 04:20 (which may run two hours, but at nice 10 and
+# IO idle) and before the 07:03 brief, so a fresh voice is available to the brief's own run.
+OnCalendar=*-*-* 05:10:00
+RandomizedDelaySec=900
+Persistent=true
+Unit=medradar-voices.service
+
+[Install]
+WantedBy=timers.target
