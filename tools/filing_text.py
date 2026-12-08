@@ -77,9 +77,28 @@ class Mention:
         return found
 
 
+#: Round 527. **A page's furniture is not the article.**
+#:
+#: Measured 2026-12-09 on the live brief: one row's 「原文读数」 printed
+#:
+#:     $62 FDA M&A Recalls Earnings Cybersecurity AI Cardiac Diabetes Diagnostics
+#:     window.siteName = 'MedTech Dive'; An article
+#:
+#: — a nav menu and an inline script, presented as the source's figures. `text_of` stripped tags but kept whatever sat
+#: inside `<script>`, `<style>`, `<nav>`, `<header>`, `<footer>` and `<aside>`, so `_body_figures` found a `$` in the
+#: chrome and quoted it. Removing those elements first is the fix; the regexes are non-greedy and case-insensitive
+#: because the outlet's markup is not ours to assume.
+_DROP_ELEMENTS = re.compile(
+    r"<(script|style|noscript|svg|nav|header|footer|aside|form)\b[^>]*>.*?</\1\s*>",
+    re.I | re.S)
+
+
 def text_of(raw: str) -> str:
     """The filing's readable text. Tags out, entities decoded, whitespace collapsed."""
-    without_tags = re.sub(r"<[^>]+>", " ", raw)
+    cleaned = _DROP_ELEMENTS.sub(" ", raw or "")
+    # An unclosed or self-closing script leaves its body behind; drop to end-of-input in that case rather than keep it.
+    cleaned = re.sub(r"<(script|style)\b[^>]*>.*$", " ", cleaned, flags=re.I | re.S)
+    without_tags = re.sub(r"<[^>]+>", " ", cleaned)
     decoded = html.unescape(without_tags)
     return re.sub(r"\s+", " ", decoded).strip()
 
