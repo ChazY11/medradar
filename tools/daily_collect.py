@@ -890,6 +890,19 @@ def link_entity(text: str, names: dict[str, str]) -> tuple[str, str]:
 
     Longest wins so `MEDTRONIC SOFAMOR DANEK` is not shadowed by `MEDTRONIC`, and boundaries keep a name from being
     found inside a longer unrelated word.
+
+    Round 520. **A category word is not a company name, and matching one attaches another firm's readings.**
+
+    Measured 2026-12-09 on the live front page. Moleculin Biotech's 8-K carried an 「关联档案」 block reading
+    「注册表里名叫 BIOTECH INCORPORATED 的那个法人有 17 台器械 · 1 个产品码」. The filing is Moleculin's; the devices
+    are **BIOTECH INCORPORATED's** — a different registrant whose name happens to be the second word of Moleculin's.
+    `entity_name` was `BIOTECH`, a seven-character substring of the title that passes the boundary test.
+
+    A reader cannot tell that apart from a correct link, and it is the worst kind of error this product can make: a
+    true fact about the wrong company, printed next to a true fact about the right one.
+
+    So a candidate must contain at least one token that is not a generic industry word. `MEDTRONIC`, `INSULET`,
+    `BIOCARDIA` all do; `BIOTECH`, `MEDICAL`, `DEVICES`, `HEALTH` do not, and cannot stand alone as a match.
     """
     upper = (text or "").upper()
     best = ("", "")
@@ -900,8 +913,37 @@ def link_entity(text: str, names: dict[str, str]) -> tuple[str, str]:
             continue
         if not _spans(upper, name):
             continue
+        if not _distinctive(name):
+            continue
         best = (name, duns)
     return best
+
+
+#: Round 520. Words that describe what a company does, not which company it is. A register name made only of these
+#: cannot be matched against prose, because it will find the wrong registrant — measured: `BIOTECH` inside
+#: 「Moleculin Biotech, Inc.」 pointed at BIOTECH INCORPORATED's seventeen devices.
+_GENERIC_NAME_WORDS = frozenset({
+    "BIOTECH", "BIOSCIENCE", "BIOSCIENCES", "BIOLOGICS", "BIOPHARMA", "BIOPHARMACEUTICAL",
+    "MEDICAL", "MEDICINE", "MEDICINES", "DEVICE", "DEVICES", "HEALTH", "HEALTHCARE", "HEALTHCARE",
+    "SURGICAL", "SURGERY", "DIAGNOSTIC", "DIAGNOSTICS", "THERAPEUTIC", "THERAPEUTICS",
+    "PHARMA", "PHARMACEUTICAL", "PHARMACEUTICALS", "LABS", "LAB", "LABORATORY", "LABORATORIES",
+    "SYSTEM", "SYSTEMS", "TECHNOLOGY", "TECHNOLOGIES", "TECH", "INDUSTRIES", "INDUSTRIAL",
+    "GROUP", "HOLDING", "HOLDINGS", "INTERNATIONAL", "GLOBAL", "AMERICA", "AMERICAN",
+    "PRODUCTS", "SERVICES", "SOLUTIONS", "RESEARCH", "SCIENTIFIC", "INSTRUMENTS", "EQUIPMENT",
+    "INC", "INCORPORATED", "CORP", "CORPORATION", "LTD", "LIMITED", "LLC", "CO", "COMPANY",
+    "GMBH", "AG", "SA", "NV", "BV", "PLC", "PTY", "KK",
+})
+
+
+def _distinctive(name: str) -> bool:
+    """True when at least one token of the register name identifies a company rather than an industry.
+
+    Measured 2026-12-09: `BIOTECH INCORPORATED` and `Moleculin Biotech, Inc.` share the token `BIOTECH`, which is the
+    whole of the first name and one word of the second. Only the second has `MOLECULIN`, so only that one may match.
+    """
+    tokens = [one for one in "".join(
+        ch if (ch.isalnum() or ch.isspace()) else " " for ch in name.upper()).split() if one]
+    return any(token not in _GENERIC_NAME_WORDS for token in tokens)
 
 
 def entity_context(db: Path, duns: str, *, limit: int = 3) -> dict[str, Any]:
