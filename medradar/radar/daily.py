@@ -357,6 +357,18 @@ def _judgement_block(item: Mapping[str, Any]) -> str:
         else:
             out += ('<p class="small muted"><b>还不知道的</b>：模型写的那句含标题里没有的 '
                     f'<b>{esc(dropped)}</b>，所以略去。</p>')
+    # Round 482. **The article's own sentences that carry a figure, printed as what they are.**
+    #
+    # Measured 2026-12-08 after round 481: the body figures reached the model, the judgement cited 145亿 and survived
+    # the guard - and the displayed summary was the model's own 28-character line, so `$750 million` never reached the
+    # reader. Folding them into `summary` does not work, because the model writes over it; so they are kept beside it.
+    #
+    # They stay in the outlet's language and wording on purpose: a figure a reader can check against the article is
+    # founder rule 6 (每一项具体事实可追溯一手来源), and translating it here would be a second hand between the source
+    # and the reader.
+    figures = str(item.get("source_figures") or "").strip()
+    if figures:
+        out += (f'<p class="small muted"><b>原文读数</b>（引自原文，未翻译）：{esc(figures)}</p>')
     return out
 
 

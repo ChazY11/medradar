@@ -210,6 +210,7 @@ def source_medtech_dive() -> list[dict[str, Any]]:
         # Round 481. **A headline is not a source.** When the feed gives us nothing but a translation of the title,
         # the article's own figure-bearing sentences are read and kept beside it. Bounded: one request per item, a
         # five-second pause between them for the outlet's `Crawl-delay`, and an empty string on any failure.
+        figures = ""
         if len(summary) < 120 and link.startswith("http"):
             figures = _body_figures(link)
             if figures:
@@ -219,6 +220,12 @@ def source_medtech_dive() -> list[dict[str, Any]]:
             "source_kind": "news",
             "title": title,
             "summary": summary[:400],
+            # Round 482. **Kept as its own field, because the model's summary overwrites `summary`.**
+            # Measured 2026-12-08 after round 481: the body figures reached the model, the judgement cited 145亿 and
+            # survived the guard - and the displayed summary was the model's own 28-character line, so the reader
+            # never saw `$750 million`. The figures are the article's own sentences, so the page prints them as what
+            # they are rather than folding them into a summary the model will replace.
+            "source_figures": figures[:300],
             "url": link,
             "published_raw": published,
             "kind": classify(title + " " + summary),
