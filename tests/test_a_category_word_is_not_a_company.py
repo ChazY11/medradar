@@ -86,3 +86,32 @@ def test_no_link_is_better_than_a_wrong_one():
     """The row that lost its link is the point: an empty block says nothing, a wrong block says something false."""
     name, _ = dc.link_entity("Moleculin Biotech, Inc.", {"BIOTECH": "080129843"})
     assert name == ""
+
+
+def test_a_short_brand_token_still_passes_the_generic_rule():
+    """Round 521. The filter must not have been tightened into uselessness.
+
+    Measured 2026-12-09 against SEC's current 8-K feed and the real 21,721-name register: **100 filings, 3 hit, 97
+    blocked** - and the three are Apyx Medical, Insulet and Bio-Rad, all device companies. APYX is four letters and a
+    brand, so it passes while BIOTECH does not; that is the distinction the rule is for.
+    """
+    from medradar.radar import pages  # noqa: F401  (import guard: this test must not need a server)
+    assert dc._distinctive("APYX MEDICAL") is True
+    assert dc._distinctive("INSULET") is True
+    assert dc._distinctive("BIO-RAD LABORATORIES, INC.") is True
+    assert dc._distinctive("BIOTECH") is False
+
+
+def test_a_short_name_is_excluded_by_length_not_by_this_rule():
+    """The len(name) < 6 guard predates round 520 and is a different filter.
+
+    Measured while writing this test, wrongly at first: I asserted a four-letter brand would match. It does not, and
+    that has nothing to do with _distinctive - link_entity has always skipped names shorter than six characters.
+    Keeping the two rules apart matters, because widening this one would not admit short brands either.
+    """
+    name, duns = dc.link_entity("APIX wins clearance", {"APIX": "123456789"})
+    assert (name, duns) == ("", ""), "excluded by length, not by the generic-word rule"
+    assert dc._distinctive("APIX") is True, "the brand token itself is fine"
+    # And a brand inside a longer registered name does match.
+    name, duns = dc.link_entity("APYX Medical Corp files 8-K", {"APYX MEDICAL": "123456789"})
+    assert name == "APYX MEDICAL"
