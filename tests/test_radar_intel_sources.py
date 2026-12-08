@@ -19985,3 +19985,49 @@ def test_a_page_store_is_not_shared_across_threads():
     assert "_SERVICE_STORE_LOCAL = threading.local()" in source, "服务级那一层同样按线程"
     assert "global _REFERENCE_STORE" not in source, "不得再有进程级连接状态"
     assert "global _SERVICE_STORE\n" not in source, "也不得有进程级的服务缓存"
+
+
+def test_procurement_events_never_claim_to_be_live():
+    """第 159 轮：F 网络的第一条来源。这一步的诚实性全在一个字段上。
+
+    USAspending 是**当前快照**：我们是在事后去查的，所以 `discovery_phase` 必须是 `backfill`。
+    如果写成 live，延迟指标就会开始衡量我们自己的导入器——一个数字在对错的题目上。
+    同一模块里还有两条同源的规矩：Award Amount 是**承诺额**不是营收；`event_date` 只能来自
+    具名字段（period_start），不能凭空造一个签约日。
+    """
+    from pathlib import Path
+
+    source = (Path(__file__).resolve().parents[1] /
+              "medradar" / "intelligence" / "events" / "procurement.py").read_text(encoding="utf-8")
+
+    assert 'discovery_phase="backfill"' in source, "事后回捞就不能写 live"
+    assert '"amount_basis": "obligation_not_revenue"' in source, "金额口径要写在事件里"
+    assert '"date_basis"' in source, "日期取自哪个字段要能查"
+    assert 'event_date_precision="day" if date else "unknown"' in source, "没有日期就是 unknown，不是猜一个"
+
+
+def test_procurement_award_is_its_own_event_type():
+    """采购合同不是 acquisition（那是企业之间的股权交易），也不该塞进 other（other 无法按类型检索）。"""
+    from pathlib import Path
+
+    schema = (Path(__file__).resolve().parents[1] /
+              "medradar" / "intelligence" / "events" / "schema.py").read_text(encoding="utf-8")
+
+    assert '"procurement_award",' in schema, "F 网络需要自己的事件类型"
+    assert schema.index('"procurement_award",') < schema.index('"other",'), "加在 other 之前"
+
+
+def test_procurement_scanner_writes_both_layers():
+    """只写事件会让活着的源在台账上显示空白——第 159 轮实测到的就是这个。
+
+    台账按 `observation` 判活、按 `intel_event` 判情报；两层都要写，而且都要幂等。
+    """
+    from pathlib import Path
+
+    source = (Path(__file__).resolve().parents[1] / "tools" / "ops" / "scan_procurement.py").read_text(encoding="utf-8")
+
+    assert "record_observations(" in source, "观测层"
+    assert "upsert_many(" in source, "事件层"
+    assert "ensure_source(" in source, "不登记就永远不在台账里"
+    assert "note_source_success(" in source, "成功要记账"
+    assert '"processed"' in source, "processing_state 是 NOT NULL，写错了会让整批失败"

@@ -34,6 +34,10 @@ EVENT_TYPES = (
     "patent",
     "research_breakthrough",
     "corporate_change",
+    # Round 159: F 产业活动的第一条有效事件类型。一个联邦采购合同是**有日期、有双方、可复核**的官方记录，
+    # 属于产业活动（谁在买、买什么、买多少），不属于 acquisition（那是企业之间的股权交易）。
+    # 加在词表末尾而不是复用 `other`，因为 `other` 无法按类型检索，而 F 网络的全部意义就是能被检索。
+    "procurement_award",
     "other",
 )
 
