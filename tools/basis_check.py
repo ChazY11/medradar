@@ -324,7 +324,10 @@ def audit(base: str, db: str, *, pages: dict[str, str] | None = None) -> dict:
             store = _store_numbers(conn, group=name, patterns=patterns)
 
             entity = re.search(r"是 (\d+) 个法人、\s*([\d,]+)\s*台器械", text)
-            patent = re.search(r"专利持有\s*([\d,]+)\s*件", text)
+            # Round 146：页面把这句话改成了「我们持有 219 件专利（名称族合计）」，而探针还在找「专利持有 N 件」——
+# 数字就在页面上，只是措辞变了，检查器于是报「页面上找不到这个数」。同一个数字换了说法不是不一致，
+# 所以两种措辞都接受；换成别的写法时，这条断言会以「找不到」暴露出来，而不是静默通过。
+            patent = re.search(r"(?:专利持有|我们持有)\s*([\d,]+)\s*件", text)
             studies = re.search(r"已抓到\s*([\d,]+)\s*个不同的试验", text)
             # Round 74: the page now says 「各查询名自报数相加 N」 because that sum can exceed the study count (a study matched by two names). Accept
             # either wording, so a future rephrasing that keeps the number still compares.
@@ -901,8 +904,11 @@ def audit(base: str, db: str, *, pages: dict[str, str] | None = None) -> dict:
                 ok = row_text.count("不比较") >= len(GROUPS)
                 why = "论文行印成了数字" if not ok else ""
             else:
-                ok = row_text.count("样本") >= len(GROUPS)
-                why = "专利行没有标出样本" if not ok else ""
+                # Round 146：导出里一列专利要么写「样本」（有样本、非全量），要么写「未收录」（这一家一个都没抓到）。
+                # 两种都是诚实标注；探针原先只认「样本」，于是把「未收录」判成说谎——而「未收录」正是页面注脚
+                # 明写过的口径（「未收录」不等于没有专利）。实测 2026-12-08 的 MD 导出：| 专利 | 未收录 | 未收录 | 未收录 |。
+                ok = row_text.count("样本") + row_text.count("未收录") >= len(GROUPS)
+                why = "专利行没有标出样本或未收录" if not ok else ""
             checks.append({"group": "导出 MD", "quantity": label, "page": row_text.strip()[:40],
                            "store": "", "ok": ok, **({} if ok else {"why": why})})
 

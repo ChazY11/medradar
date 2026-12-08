@@ -19814,3 +19814,19 @@ def test_the_basis_checker_counts_failures_the_way_the_page_does():
     assert 'str(row[0]).upper() for row in conn.execute' in source, "实体名要按页面口径大写"
     assert "WHERE UPPER(company_key) IN" in source, "SQL 必须大小写不敏感"
     assert "maude_code_scope WHERE company_key IN" not in source, "旧的精确匹配不应再出现"
+
+
+def test_the_basis_probe_reads_the_current_wording_of_two_rows():
+    """硬化工期 18/30：页面换了说法，探针要跟上——否则"数字就在页面上"会被读成"页面上找不到这个数"。
+
+    实测 2026-12-08（/company?q=强生 与 MD 导出）：
+        页面写「我们持有 219 件专利」     而探针找「专利持有 N 件」     -> 报"找不到"，而数字就在那里
+        MD 导出写「| 专利 | 未收录 | …」 而探针只认「样本」            -> 把诚实标注判成说谎
+    修后：100 项比对，100 项一致，退出码 0（修前 96/100）。
+    """
+    from pathlib import Path
+
+    source = (Path(__file__).resolve().parents[1] / "tools" / "basis_check.py").read_text(encoding="utf-8")
+
+    assert "我们持有" in source, "专利那一行现在写的是「我们持有 N 件专利」"
+    assert '"未收录"' in source or "未收录" in source, "MD 导出的专利列可能写「未收录」，要认它"
