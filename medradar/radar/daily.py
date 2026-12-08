@@ -858,7 +858,10 @@ def page(date: str, payload: Mapping[str, Any] | None, *, dates: Sequence[str] =
     # Round 451b. **Declared here, not inside `if items:`.** The count sentence that reports it is built on every
     # branch, so a brief with no items raised `UnboundLocalError: cannot access local variable 'hidden'` - measured
     # by the suite, on the one path (`payload` present, `items` empty) that a quiet day actually produces.
+    #
+    # Round 452c. `folded` had the same shape and the same failure; both are declared before any branch can skip them.
     hidden = 0
+    folded: list[Mapping[str, Any]] = []
 
     if payload is None:
         body = (crumbs([("首页", "/"), ("每日情报", "/daily"), (date, "")])
@@ -890,10 +893,24 @@ def page(date: str, payload: Mapping[str, Any] | None, *, dates: Sequence[str] =
         # same list with the rest removed - no reordering, no new judgement - and the page states how many were
         # hidden, so a reader can tell a quiet day from a filtered one.
         if only == "important" and items:
+            # Round 452. **A filtered page wants today's important items, not today's plus yesterday's.**
+            #
+            # Measured 2026-12-08: the filter kept **4** rows at 4/5, and **2 of them were repeats** -
+            # 「Boston Scientific wins FDA approval for IVL catheter」 was 4/5 on 12-06, 12-07 *and* 12-08, and
+            # 「Abbott, Dexcom face narrower than expected Medicare coverage」 likewise. A reader who asks for only
+            # the important things would get half a page of yesterday's.
+            #
+            # So the repeats are folded into one sentence, the way hollow rows already are: the fact that they were
+            # important is kept, the four rows are not.
             kept = [item for item in items if int(item.get("importance") or 0) >= _IMPORTANT_AT]
-            if kept:
-                hidden = len(items) - len(kept)
-                items = kept
+            fresh = [item for item in kept if not item.get("repeat_of")]
+            folded = [item for item in kept if item.get("repeat_of")]
+            if fresh:
+                # Round 452b. **The folded rows are counted once, not twice.** `len(items) - len(fresh)` counts them
+                # as hidden, and the folded sentence then names them again - a reader adding the two numbers got
+                # **6** items accounted for out of a page that had only removed 4.
+                hidden = len(items) - len(fresh) - len(folded)
+                items = fresh
         shown = [item for item in items if not _is_hollow(item)]
         hollow = [item for item in items if _is_hollow(item)]
         _history = _recent_history(date, root)
@@ -911,6 +928,12 @@ def page(date: str, payload: Mapping[str, Any] | None, *, dates: Sequence[str] =
                 f'<br>{esc(names)}。'
                 f'<br>要跟进就点原文；它们没有排进上面的列表，因为一行「重大事项」占的位置，'
                 f'读者读不到任何东西。</div>')
+        # Round 452. The repeats that were also important, folded the same way and named so the count adds up.
+        if folded:
+            names = "；".join(str(item.get("title") or "")[:44] for item in folded[:6])
+            listing += (f'<div class="gap"><b>另有 {len(folded)} 条往期报过的也标了 '
+                        f'{_IMPORTANT_AT} 分及以上。</b>它们不是今天新发生的，所以没有占上面的位置；'
+                        f'要看原文可以按标题搜到。<br>{esc(names)}。</div>')
     else:
         listing = ('<div class="gap"><b>这一天没有采到条目。</b>'
                    '四个源都试过了，结果是上面那张表——空的原因是表里写的那个，不是「行业没事发生」。</div>')

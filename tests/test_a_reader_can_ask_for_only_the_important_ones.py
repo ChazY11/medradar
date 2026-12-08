@@ -63,6 +63,42 @@ def test_a_filtered_page_links_back_to_the_full_one():
     assert 'href="/daily/2026-12-08"' in html
 
 
+def test_repeats_at_four_are_folded_not_shown():
+    """Round 452. Measured 2026-12-08: 2 of the 4 items at 4/5 were repeats already reported on 12-06 and 12-07.
+
+    A reader who asked for only the important things got half a page of yesterday's. The repeats are folded into one
+    sentence: the fact that they were important is kept, the rows are not.
+    """
+    payload = {"date": "2026-12-08", "counts": {"items": 5, "linked_to_register": 2, "repeats": 2},
+               "sources": [], "items": [
+                   _item(0, 4), _item(1, 4), _item(2, 2),
+                   {"event_id": "r1", "kind": "merger", "importance": 4, "repeat_of": "2026-12-01",
+                    "title": "往期一", "summary": ""},
+                   {"event_id": "r2", "kind": "merger", "importance": 4, "repeat_of": "2026-12-02",
+                    "title": "往期二", "summary": ""},
+               ]}
+    text = _text(daily.page("2026-12-08", payload, dates=["2026-12-08"], only="important"))
+    assert text.count("并购与交易") == 2, "only the fresh important rows are rendered"
+    assert "另有 2 条往期报过的" in text
+
+
+def test_the_numbers_add_up():
+    """Round 452b. The first version counted the folded rows as hidden AND named them, so 4 removed items read as 6."""
+    payload = {"date": "2026-12-08", "counts": {"items": 5, "linked_to_register": 2, "repeats": 2},
+               "sources": [], "items": [
+                   _item(0, 4), _item(1, 4), _item(2, 2),
+                   {"event_id": "r1", "kind": "merger", "importance": 4, "repeat_of": "2026-12-01",
+                    "title": "往期一", "summary": ""},
+                   {"event_id": "r2", "kind": "merger", "importance": 4, "repeat_of": "2026-12-02",
+                    "title": "往期二", "summary": ""},
+               ]}
+    text = _text(daily.page("2026-12-08", payload, dates=["2026-12-08"], only="important"))
+    rendered = text.count("并购与交易")
+    hidden = int(re.findall(r"其余 (\d+) 条已隐藏", text)[0])
+    folded = int(re.findall(r"另有 (\d+) 条往期报过的也标了", text)[0])
+    assert rendered + hidden + folded == 5
+
+
 def test_a_filter_that_would_empty_the_page_does_not_apply():
     """「今天没有重要的」 is a claim that needs the evidence visible."""
     payload = _payload(((i, 2) for i in range(6)))
