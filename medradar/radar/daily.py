@@ -393,6 +393,41 @@ def _company_cluster_note(items: Sequence[Mapping[str, Any]]) -> str:
             + '　分开读是两条新闻，一起读是一次布局。</div>')
 
 
+def _beyond_the_cut(items: Sequence[Mapping[str, Any]], shown: int) -> str:
+    """The important items the page does not render, as headlines a reader can act on.
+
+    Round 437. Measured 2026-12-08: `/` renders `items[:5]`, and the three new items at 4/5 sat at positions **1, 15
+    and 23**. The verdict therefore announced three important changes while the page carried one of them - and the
+    reader the acceptance criterion describes reads the front page and stops.
+
+    Each entry is a headline, the judgement if there is one, and a link to the full row on `/daily`. No summary and no
+    card: the point is that a ten-minute reader can **read** them here, not that this page repeats the brief.
+
+    Returns an empty string when every important item is already on the page, which is the common case on a quiet day.
+    """
+    if not items or shown <= 0:
+        return ""
+    beyond = [(position, item) for position, item in enumerate(items, start=1)
+              if position > shown
+              and int(item.get("importance") or 0) >= _IMPORTANT_AT
+              and not item.get("repeat_of")]
+    if not beyond:
+        return ""
+    rows = []
+    for position, item in beyond:
+        anchor = str(item.get("event_id") or "").strip()
+        link = (f'<a href="/daily#e{esc(anchor[:10])}">读全文 →</a>' if anchor else '')
+        judgement = (f'<br><span class="small"><b>分析判断</b>：{esc(item.get("analysis"))}</span>'
+                     if item.get("analysis") else '')
+        rows.append(f'<li><b>{esc(item.get("title"))}</b>{judgement}<br>'
+                    f'<span class="small muted">{esc(KIND_LABEL.get(str(item.get("kind") or "other"), ""))}'
+                    f' · 重要性 {esc(item.get("importance"))}/5 · {link}</span></li>')
+    return ('<div class="card"><p class="small muted"><b>下面这几条也够得上重要变化</b>，'
+            '但排在前面几条之后，所以没放在上面那几条里。'
+            f'一共 <b>{len(beyond)}</b> 条：</p>'
+            '<ul class="daily-list">' + "".join(rows) + '</ul></div>')
+
+
 def _important_note(items: Sequence[Mapping[str, Any]], shown: int | None = None) -> str:
     """How many items are worth ten minutes, and at which positions. Never a reordering.
 

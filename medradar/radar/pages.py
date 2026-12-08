@@ -431,6 +431,16 @@ def _landing_daily(limit: int = 5) -> str:
         # Scientific's two 4/5 items, so the same cluster appeared on `/daily` and vanished here. The function says
         # how many of them are new instead of the caller deciding.
         + _daily._company_cluster_note([item for item in (payload.get("items") or [])])
+        # Round 437. **The verdict says three things matter; this page carries one of them.**
+        #
+        # Measured 2026-12-08: the three new items at 4/5 sat at positions **1, 15 and 23** of 35, and this page
+        # renders `items[:5]`. So a reader who opens `/`, reads the verdict 「3 条标了 4 分及以上的重要变化」 and
+        # stops - which is what a ten-minute reader does - learns that two of them exist and never sees them. Telling
+        # someone the number of a thing you are not showing them is the same defect round 435 fixed for links.
+        #
+        # So the ones beyond the cut travel as headlines: title, the judgement, and a link to the full row. No card,
+        # no summary, so the page stays small; they are here to be read, not to repeat the list.
+        + _daily._beyond_the_cut(items, shown=limit)
         + '<ol class="daily-list" style="list-style:none;padding:0">' + "".join(rows) + '</ol>'
         + more
         + f'<p class="small"><a href="{day_url}">这一天的全部 →</a>'
