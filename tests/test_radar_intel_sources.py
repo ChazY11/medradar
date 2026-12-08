@@ -20034,12 +20034,15 @@ def test_procurement_scanner_writes_both_layers():
 
 
 def test_procurement_latency_is_unknown_not_a_round_number():
-    """第 160 轮：上一轮我自己写了一条"所有样本都恰好 12 小时"的延迟。
+    """第 160 轮抓到「300 条全是 12 小时」；第 173 轮把口径再推进一格。
 
-    原因是把 `available_at`（我们取到快照的那天，对每一行都相同）当成了公开发布时刻。
-    300 条中标的履约期跨 2020–2026，延迟不可能恒定——**一个对所有行都一样、又不可能相同的数，
-    就是「一个数在对错的题目上」**。USAspending 不暴露首次公开时间，所以这一列必须是 None/unknown，
-    让延迟指标对这条车道回答"说不了"，而不是给一个假的中位数。
+    第 160 轮的原因：把 `available_at`（我们取到快照那天，对每行相同）当成了公开发布时刻。
+    第 160 轮的结论是"USAspending 不暴露首次公开时间，所以这一列必须 None"——**这一半是对的**：
+    绝不能用取快照那天。但它漏掉了记录本身的 `payload.last_modified_date`（FPDS 记录修改时间），
+    那是比"说不了"更强的证据：真实公开时刻 ≤ 它，所以算出来的是延迟的**下界**。
+
+    所以现在钉三件事：① 不得用 available_at；② 用 last_modified 时必须标明它是下界；
+    ③ 观测层的 published_at 不写采集时刻。
     """
     from pathlib import Path
 
@@ -20047,10 +20050,10 @@ def test_procurement_latency_is_unknown_not_a_round_number():
     events = (root / "medradar" / "intelligence" / "events" / "procurement.py").read_text(encoding="utf-8")
     scanner = (root / "tools" / "ops" / "scan_procurement.py").read_text(encoding="utf-8")
 
-    assert "source_published_at=None" in events, "事件层不得用采集时刻冒充发布时刻"
+    assert 'source_published_at=str(row.get("available_at")' not in events, "不得用采集时刻冒充发布时刻"
+    assert "_fpds_modified(row)" in events, "用 FPDS 记录修改时间"
+    assert "lower_bound_from_fpds_last_modified" in events, "下界必须写在事件里"
     assert 'available, "date" if available else "unknown",' not in scanner, "观测层不得把 available_at 写进 published_at"
-    assert "None, \"unknown\"," in scanner, "published_at 与精度都应是 unknown"
-
 
 def test_a_published_at_can_be_corrected_on_the_second_pass():
     """第 160 轮：一个被修正的事实，必须能在重跑里真的被修正。
@@ -20113,7 +20116,8 @@ def test_patent_events_read_only_the_real_applicant():
 
     assert 'REAL_ASSIGNEE_TYPES = ("applicant",)' in module, "只认真受让人"
     assert '"excluded_assignee_types": ["query_matched"]' in module, "被排除的类型要写进事件，便于复核"
-    assert "source_published_at=None" in module, "授权日不是首次公开时间，不制造延迟"
+    # 第 173 轮修正：授权日**就是**授权文本公开的那天。第 162 轮写反了，导致 400 条事件被算成"算不了"。
+    assert "source_published_at=date," in module, "授权日要进事件"
 
 
 def test_the_patent_lane_is_scheduled_too():
