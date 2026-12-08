@@ -756,8 +756,34 @@ def _filing_read(company: str, link: str) -> dict[str, str]:
         if not candidates:
             return generic
         document = folder + "/" + candidates[0]
-        readings = filing_text.operations_of_8k(filing_text.text_of(filing_text.fetch(document)))
+        body = filing_text.text_of(filing_text.fetch(document))
+        readings = filing_text.operations_of_8k(body)
         if not readings:
+            # Round 505. **The filing had content and we printed 「重大事项」.**
+            #
+            # Measured 2026-12-09 on INSULET CORP's 8-K. `index.json` lists
+            # `exhibit991-boardappointmen.htm`, whose first line is
+            # 「Insulet Appoints Tara Bunch and Patrick Spence to its Board of Directors」 — a governance change a
+            # industry reader acts on. `operations_of_8k` looks for Item headings, and this body is an exhibit, so it
+            # returned nothing and the row fell back to the hollow sentence.
+            #
+            # The exhibit's own first sentence is content. It is not a summary we wrote and not a guess: it is the text
+            # the company filed. Bounded to the first 160 characters of it.
+            lead = " ".join(body.split())[:400]
+            # Strip the SEC SGML wrapper the exhibit body carries: `EX-99.1 2 exhibit991-boardappointmen.htm EX-99.1
+            # Document Exhibit 99.1` is filing machinery, not the company's sentence. Measured 2026-12-09 - without
+            # this the title read 「INSULET CORP 提交 8-K：EX-99.1 2 exhibit991-boardappointmen.htm EX-99.1 Document Ex」.
+            import re as _re0
+
+            lead = _re0.sub(r"^(?:\s*(?:EX-\d+\.\d+|\d+|[A-Za-z0-9_.-]+\.htm|Document|Exhibit\s*\d+\.\d+))+\s*", "",
+                            lead)
+            for stop in ("。", ". "):
+                if stop in lead:
+                    lead = lead.split(stop)[0] + ("。" if stop == "。" else ".")
+                    break
+            lead = lead.strip()
+            if len(lead) >= 40:
+                return {"title": f"{company} 提交 8-K：{lead[:60]}", "summary": lead[:160]}
             return generic
         import re as _re
 
