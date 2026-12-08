@@ -19918,6 +19918,9 @@ def test_an_unmatched_identifier_leaves_a_reason_behind():
     assert '.device_lookup.log' in source, "诊断要落在一个固定的、可查看的文件里"
     assert "if not result and len(text) >= 6" in source, "只对标识符形状且 0 结果的输入记录"
     assert "except Exception:  # noqa: BLE001 - 诊断失败不能影响解析" in source, "诊断不能把解析带挂"
+    # 第 156 轮：日志必须带上**路径与文件存在性**。此前只有异常字符串，于是"路径对不对、文件在不在"
+    # 只能靠猜；补上之后一次就排除了路径问题（实测 path=/srv/medradar/reference_slim.db exists=True）。
+    assert r"path={_path_hint}\texists=" in source, "诊断要记录路径与存在性"
 
 
 def test_a_transient_cannot_open_is_retried_not_reported_as_absent():
