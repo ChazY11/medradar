@@ -210,7 +210,62 @@ def _deal_stage(item: Mapping[str, Any]) -> str:
     return "源里没说明"
 
 
-def _item(item: Mapping[str, Any], brief_date: str = "") -> str:
+_RECENT_DAYS = 7
+
+
+def _recent_history(date: str, root: Path | None = None) -> dict[str, list[str]]:
+    """Which entities appeared in the previous week's briefs, and on which days.
+
+    Round 440. Measured 2026-12-08: **ABBOTT appeared on 7 rows across 4 briefs, every one of them 4/5**, and
+    `BOSTON SCIENTIFIC` on 4 rows including a 5/5. A reader of a single day's brief saw neither - each day's page is
+    an island, so the one thing an intelligence desk exists to notice (a company that keeps moving) was invisible.
+
+    Read from the brief files themselves, not stored on the items: the founder's rule is 数字不写死进文件，渲染时从
+    库里读, and a count written into the JSON at collection time is stale by the next run.
+
+    Returns `{entity_name: [date, ...]}` for the window ending the day *before* `date`, newest first. Days with no
+    brief are simply absent - this is a record of what we published, not a claim about the industry.
+    """
+    out: dict[str, list[str]] = {}
+    try:
+        directory = daily_dir(root)
+        if not directory.is_dir():
+            return out
+        earlier = [d for d in available_dates(root) if d < date][:_RECENT_DAYS]
+        for day in earlier:
+            payload = load(day, root)
+            if not payload:
+                continue
+            for item in payload.get("items") or []:
+                name = str(item.get("entity_name") or "").strip()
+                if name:
+                    out.setdefault(name, []).append(day)
+    except Exception:  # noqa: BLE001 - a missing history is one sentence fewer, not a broken page
+        return {}
+    return out
+
+
+def _recent_line(item: Mapping[str, Any], history: Mapping[str, list[str]]) -> str:
+    """「最近 N 天第 M 次」 for an entity we have written about before, else nothing.
+
+    Counts **days**, not rows: Abbott had seven rows across four briefs, and 「四天里四次」 is the honest sentence -
+    row count would read as seven separate events when several were the same story filed twice.
+    """
+    name = str(item.get("entity_name") or "").strip()
+    if not name:
+        return ""
+    days = history.get(name) or []
+    if not days:
+        return ""
+    unique = sorted(set(days), reverse=True)
+    if len(unique) < 2:
+        return ""
+    return (f'<p class="small muted">这家企业在前 {len(unique)} 份简报里也出现过'
+            f'（{esc(unique[0])} 最近）——这是持续变化，不是单日事件。</p>')
+
+
+def _item(item: Mapping[str, Any], brief_date: str = "",
+          history: Mapping[str, list[str]] | None = None) -> str:
     kind = str(item.get("kind") or "other")
     tone = KIND_TONE.get(kind, "calm")
     sources = item.get("sources") or []
@@ -292,6 +347,12 @@ def _item(item: Mapping[str, Any], brief_date: str = "") -> str:
     # exists for, on the one row where it matters most.
     stage = _deal_stage(item)
     stage_line = (f'<p class="small"><b>交割状态</b>：{esc(stage)}</p>' if stage else '')
+    # Round 440. The same company four days running is the story; one day's page cannot say it.
+    #
+    # The history is **passed in**, computed once per page. The first version called `_recent_history` here, which
+    # reads up to seven brief files - and `_item` runs once per row, so a 35-item page would have read 245 files to
+    # answer the same question 35 times.
+    recent_line = _recent_line(item, history or {})
     return (
         f'<li{anchor_attr} class="daily-item daily-{esc(tone)}{" daily-repeat" if item.get("repeat_of") else ""}">'
         f'<p class="daily-kind">{esc(KIND_LABEL.get(kind, kind))}</p>'
@@ -299,6 +360,7 @@ def _item(item: Mapping[str, Any], brief_date: str = "") -> str:
         + (f'<p class="small">{esc(summary)}</p>' if summary else "")
         + stage_line
         + judgement
+        + recent_line
         + entity
         + repeat
         + stale
@@ -733,8 +795,9 @@ def page(date: str, payload: Mapping[str, Any] | None, *, dates: Sequence[str] =
         # device company filed something material is kept, the four identical 「重大事项」 rows are not.
         shown = [item for item in items if not _is_hollow(item)]
         hollow = [item for item in items if _is_hollow(item)]
+        _history = _recent_history(date, root)
         listing = ('<ol class="daily-list">'
-                   + "".join(_item(i, date) for i in shown) + '</ol>')
+                   + "".join(_item(i, date, _history) for i in shown) + '</ol>')
         if hollow:
             names = "、".join(
                 str((item.get("entity_name") or item.get("title") or "")).split(" 提交")[0][:28]
