@@ -20068,3 +20068,32 @@ def test_a_published_at_can_be_corrected_on_the_second_pass():
     update = update[:update.index("WHERE event_id=?") + len("WHERE event_id=?")]
     assert "source_published_at=CASE WHEN ? IS NULL THEN NULL ELSE ? END" in update, \
         "第二次写入必须能覆盖发布时刻（包括把它改回 unknown）"
+
+
+def test_the_procurement_lane_is_scheduled_not_manual():
+    """第 161 轮：F 网络此前只有一个能手工跑通的采集器，**没有任何东西定时跑它**。
+
+    实测后果：第 159 轮回填了 181 条事件，然后数据停在那里——`events_scan.jsonl` 里没有一行 procurement。
+    一个只在你手动输入命令时才更新的源，不是雷达；它连延迟都没有，只有回填。
+    """
+    from pathlib import Path
+
+    script = (Path(__file__).resolve().parents[1] / "deploy" / "intel" / "scan_events.sh").read_text(encoding="utf-8")
+
+    assert "procurement_lane" in script, "采购必须出现在两小时扫描链里"
+    assert "step procurement procurement_lane" in script, "并且要作为一步被记账"
+    assert "MEDRADAR_HOME" in script, "采集器拿不到 HOME 会往只读发布目录写 data/ 并失败（实测 PermissionError）"
+
+
+def test_the_procurement_observation_is_idempotent_on_the_unique_key():
+    """第 161 轮实测：按内容摘要判重会撞 UNIQUE 约束。
+
+    采集器重跑后同一笔中标的金额/字段会变，摘要随之变化，于是按摘要找不到旧行、插入时撞上
+    `UNIQUE(observation.source, observation.source_record_id)`。幂等的键是库自己的唯一键。
+    """
+    from pathlib import Path
+
+    source = (Path(__file__).resolve().parents[1] / "tools" / "ops" / "scan_procurement.py").read_text(encoding="utf-8")
+
+    assert "WHERE source = ? AND source_record_id = ?" in source, "按唯一键判重"
+    assert "SELECT 1 FROM observation WHERE observation_id = ?" not in source, "不得按摘要判重"

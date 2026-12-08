@@ -107,6 +107,17 @@ step news "$PY" tools/ops/scan_news_leads.py --store "$DB"
 # Round 128: D 网络（科研）此前"有数据无事件"。NIH 资助记录在观测表里本来就采着，这一步把它变成事件——
 # 谁拿到钱、做什么器械方向。窗口不做日期过滤：观测表里最新的一批就是新的，重复的由事件 id 幂等吃掉。
 step nih_grants "$PY" tools/ops/scan_research.py --db "$DB" --limit 400 --store "$DB"
+# Round 161: F 网络（产业活动）此前只有一个能手工跑通的采集器，**没有任何东西定时跑它**——第 159 轮回填了 181 条，
+# 然后数据就停在那里。一个只在你手动输入命令时才更新的源，不是雷达。这里接进同一个两小时节拍：
+# 先采集 USAspending（30 天窗口，1 页，够便宜），再把它变成观测与事件。
+# 采集器必须拿到 MEDRADAR_HOME，否则它会往只读的发布目录里写 data/ 并失败（实测 PermissionError）。
+procurement_lane() {
+  MEDRADAR_HOME="${MEDRADAR_HOME:-$RADAR}" "$PY" -m medradar.intelligence.pipeline collect \
+    --source procurement --start-date "$(date -d '30 days ago' +%Y-%m-%d)" --max-pages 1
+  MEDRADAR_HOME="${MEDRADAR_HOME:-$RADAR}" "$PY" tools/ops/scan_procurement.py \
+    --intel-db "${MEDRADAR_HOME:-$RADAR}/data/medradar.sqlite" --limit 300 --store "$DB"
+}
+step procurement procurement_lane
 split_openfda
 
 echo "[$(date -Is)] events done: $((TOTAL - FAILED))/$TOTAL sources ok"
