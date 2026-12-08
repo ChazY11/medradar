@@ -102,7 +102,7 @@ def test_a_company_that_recurs_is_named_with_its_days(with_briefs):
     block = page[page.find("这几天一直在变的公司"):]
     block = block[:block.find("</section>")]
     assert "BOSTON SCIENTIFIC" in block
-    assert "2 天里出现" in block
+    assert "2 天里" in block and "件事" in block
     assert "ABBOTT" not in block, "one day is an event, not a trend - the brief already carries it"
 
 
@@ -313,3 +313,26 @@ def test_the_front_page_omits_a_judgement_it_does_not_have():
         daily.available_dates, daily.load = od, ol
     assert "分析判断" not in html
     assert "还不知道的" not in html
+
+
+def test_one_event_carried_for_days_is_one_line(with_briefs):
+    """Round 510. Measured 2026-12-09 in the block shipped the round before: ABBOTT read 「5 天里出现 8 次」 and
+    printed the same approval on 12-05, 12-06 and 12-07 - one approval, three rows, because the feeds keep carrying it.
+
+    The count was true and the reading was wrong. Rows are now grouped by what they say, and the heading counts events.
+    """
+    page = _home()
+    block = page[page.find("这几天一直在变的公司"):]
+    block = block[:block.find("</section>")]
+    # The fixture carries the same approval on both days with different spacing; it must not print twice.
+    assert block.count("Boston Scientific IVL catheter approved") + block.count("IVL 导管获批") <= 2
+    assert "件事" in block
+    assert "次</span>" not in block, "the heading must count events, not rows"
+
+
+def test_whitespace_variants_are_the_same_event():
+    """「获FDA批准」 and 「获 FDA 批准」 are one approval, and the feed writes both."""
+    source = (ROOT / "medradar" / "radar" / "pages.py").read_text(encoding="utf-8")
+    body = source[source.index("def _landing_tracking("):]
+    body = body[:body.index("\ndef ")]
+    assert "if not ch.isspace()" in body

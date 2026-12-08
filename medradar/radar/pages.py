@@ -554,30 +554,61 @@ def _landing_tracking(days: int = 5, limit: int = 4) -> str:
                 f'<p class="small muted">读了 {esc("、".join(read_dates))} 这 {len(read_dates)} 份简报，'
                 '没有一家公司在两天以上出现过。一天里出现一次是新闻，连着出现才是走势。</p></section>')
     recurring.sort(key=lambda kv: (-len(kv[1]["days"]), -int(kv[1]["count"]), str(kv[0])))
+
+    def _shape(row: Mapping[str, Any]) -> str:
+        """A key that is the same for the same event carried on different days.
+
+        Round 510. **Three days of one headline is not a trajectory.** Measured 2026-12-09 in the block shipped the
+        round before: ABBOTT read 「5 天里出现 8 次」 and printed
+        「12-05 雅培新一代左心耳封堵器获FDA批准 / 12-06 雅培新一代左心耳封堵器获FDA批准 / 12-07 …获 FDA 批准」 — one
+        approval, three rows, because the feeds keep carrying it. The count was true and the reading was wrong.
+
+        So rows are grouped by what they say, not by which day said it. The whitespace and space variants
+        (「获FDA批准」 vs 「获 FDA 批准」) are the same event and collapse together.
+        """
+        text = str(row.get("summary") or row.get("title") or "")
+        return "".join(ch for ch in text.lower() if not ch.isspace())[:40]
+
     rows = []
     for name, data in recurring[:limit]:
         day_map = data["days"]
         assert isinstance(day_map, dict)
         span = len(day_map)
-        pieces = []
+        # One entry per distinct event, carrying every day it ran: an approval that stayed on the feed for three days
+        # is one thing that happened, and the block's job is to show the shape of the week, not the feed's churn.
+        events: dict[str, dict[str, Any]] = {}
         for date in sorted(day_map):
-            entries = day_map[date]
-            head = entries[0]
-            title = str(head.get("title") or "")
-            summary = str(head.get("summary") or "")
-            label = _daily.SOURCE_LABEL.get(str(head.get("kind") or ""), "")
-            text = summary or title
-            extra = f" 等 {len(entries)} 条" if len(entries) > 1 else ""
-            # Round 508b. 	ools/link_audit.py reads this file as text, so a route written inline inside an f-string
-            # registers as the literal /daily/{esc(date)} and is reported as one that does not exist - the same trap
+            for row in day_map[date]:
+                key = _shape(row)
+                slot = events.setdefault(key, {"days": [], "row": row, "count": 0})
+                slot["count"] = int(slot["count"]) + 1
+                days_list = slot["days"]
+                assert isinstance(days_list, list)
+                if date not in days_list:
+                    days_list.append(date)
+        ordered = sorted(events.values(), key=lambda slot: (-len(slot["days"]), -int(slot["count"])))
+        pieces: list[str] = []
+        for slot in ordered[:4]:
+            row = slot["row"]
+            assert isinstance(row, Mapping)
+            days_list = slot["days"]
+            assert isinstance(days_list, list)
+            text = str(row.get("summary") or row.get("title") or "")
+            mark = "、".join(str(d)[5:] for d in days_list)
+            extra = f" 等 {int(slot['count'])} 条" if int(slot["count"]) > 1 else ""
+            # Round 508b. `tools/link_audit.py` reads this file as text, so a route written inline inside an f-string
+            # registers as the literal `/daily/{esc(date)}` and is reported as one that does not exist - the same trap
             # the file records at lines 429 and 546. Build it into a variable first.
-            day_url = '/daily/' + esc(date)
-            pieces.append(f'<li><span class="muted small">{esc(date[5:])}</span> '
+            first_day = str(days_list[0]) if days_list else ""
+            day_url = '/daily/' + esc(first_day)
+            pieces.append(f'<li><span class="muted small">{esc(mark)}</span> '
                           f'<a href="{day_url}">{esc(text[:60])}</a>{esc(extra)}</li>')
         rows.append(
             '<li style="margin:8px 0">'
             f'<a href="/company?q={esc(name)}"><b>{esc(name)}</b></a> '
-            f'<span class="muted">· {span} 天里出现 {n(int(data["count"]))} 次</span>'
+            # Round 510b. **「5 次」 was the row count, and a reader wants the event count.** One approval on the feed for
+            # three days is one thing; saying it appeared 5 times invites reading churn as activity.
+            f'<span class="muted">· {span} 天里 {n(len(events))} 件事</span>'
             f'<ul style="margin:4px 0 0 16px">{"".join(pieces)}</ul></li>')
     return ('<section class="card"><h2>这几天一直在变的公司</h2>'
             f'<p class="small muted">读的是 {esc("、".join(read_dates))} 这 {len(read_dates)} 份简报里挂到已建档企业的条目。'
