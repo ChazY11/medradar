@@ -90,3 +90,23 @@ def test_a_row_without_context_is_unchanged():
             "sources": [{"name": "n", "url": "https://example.test/K1"}]}
     html = daily._item(item, "2026-12-09", {}, set())
     assert "产品码 <b>" not in html
+
+
+def test_the_code_is_a_field_of_its_own():
+    """Round 532c. Measured 2026-12-09: ttach_product_codes found **0 of 10** clearances.
+
+    The 510(k) builder wrote the code into summary — 「K 号 K261750 · 决定日 2026-11-27 · 产品码 QIH」 — and the model
+    then replaced that summary with its own 25-character Chinese sentence. product_code was never a field, so
+    nothing survived. It is captured at collection time now, before anything else touches the row.
+    """
+    builder = COLLECTOR[COLLECTOR.index('"k_number": k,'):]
+    builder = builder[:builder.index('}')]
+    assert '"product_code"' in builder
+
+
+def test_the_field_wins_over_the_summary():
+    """A row may carry both; the field is the one the model cannot rewrite."""
+    items = [{"kind": "clearance", "product_code": "QIH",
+              "summary": "产品码 OLO 已过期"}]
+    dc.attach_product_codes(items, None)
+    assert items[0]["product_code"] == "QIH"

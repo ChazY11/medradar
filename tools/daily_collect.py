@@ -476,6 +476,13 @@ def source_openfda_510k(since: str) -> list[dict[str, Any]]:
             "published_raw": decided,
             "kind": "clearance",
             "k_number": k,
+            # Round 532c. **The code was written into summary, which the model then rewrites.**
+            #
+            # Measured 2026-12-09: ttach_product_codes found **0 of 10** clearances, because the summary the 510(k)
+            # builder wrote - 「K 号 K261750 · 决定日 2026-11-27 · 产品码 QIH」 - had been replaced by the model's own
+            # 25-character Chinese sentence, and product_code was never a field of its own. The code has to be
+            # captured at collection time, before anything else is allowed to touch the row.
+            "product_code": str(row.get("product_code") or "").strip().upper(),
             "company": applicant,
         })
     # Newest first, then capped. The rest stay in the store for the query pages.
@@ -1239,9 +1246,9 @@ def attach_product_codes(items: list[dict[str, Any]], db: Path | None) -> int:
     for item in items:
         if str(item.get("kind") or "") != "clearance":
             continue
-        code = ""
-        for key in ("product_code",):
-            code = str(item.get(key) or "").strip()
+        # Round 532c. The field first; the summary regex is only the fallback for rows built before 532c, because the
+        # model rewrites summary and takes the code with it.
+        code = str(item.get("product_code") or "").strip()
         if not code:
             # The code is inside the summary the 510(k) builder wrote; read it from there rather than re-fetching.
             import re as _re
