@@ -364,6 +364,8 @@ def _landing_daily(limit: int = 5) -> str:
     if not shown:
         return ""
     counts = payload.get("counts") or {}
+    # Round 441. Once per page, not once per row: the history reads up to seven brief files.
+    _history = _daily._recent_history(dates[0])
     rows = []
     for item in shown:
         kind = str(item.get("kind") or "other")
@@ -378,6 +380,17 @@ def _landing_daily(limit: int = 5) -> str:
             judgement += (f'<br><span class="small"><b>分析判断</b>：{esc(item.get("analysis"))}</span>')
         if item.get("unknown"):
             judgement += (f'<br><span class="small muted"><b>还不知道的</b>：{esc(item.get("unknown"))}</span>')
+        # Round 441. **The same two lines `/daily` prints, from the same two functions.**
+        #
+        # Round 440 added the history sentence to `/daily` only, and round 434 did the same with the company cluster:
+        # one rule, two row builders, second copy quietly missing. Measured after 440 deployed: 「这家企业在前」
+        # appeared 3 times on `/daily` and 0 times on `/`. This page is where the founder's reader actually is.
+        stage = _daily._deal_stage(item)
+        if stage:
+            judgement += f'<br><span class="small"><b>交割状态</b>：{esc(stage)}</span>'
+        recent = _daily._recent_line(item, _history or {})
+        if recent:
+            judgement += recent
         # Round 435. The anchor `_important_note` links to must exist on THIS page too - it renders
         # `items[:limit]`, so a position beyond five has no target here (and `_important_note` is told how many).
         _anchor = str(item.get("event_id") or "")[:10]
