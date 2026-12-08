@@ -378,9 +378,14 @@ def _landing_daily(limit: int = 5) -> str:
             judgement += (f'<br><span class="small"><b>分析判断</b>：{esc(item.get("analysis"))}</span>')
         if item.get("unknown"):
             judgement += (f'<br><span class="small muted"><b>还不知道的</b>：{esc(item.get("unknown"))}</span>')
+        # Round 435. The anchor `_important_note` links to must exist on THIS page too - it renders
+        # `items[:limit]`, so a position beyond five has no target here (and `_important_note` is told how many).
+        _anchor = str(item.get("event_id") or "")[:10]
+        _open = (f'<li id="e{esc(_anchor)}" class="intel-front-item">' if _anchor
+                 else '<li class="intel-front-item">')
         rows.append(
-            '<li class="intel-front-item">'
-            f'<p class="daily-kind">{esc(_daily.KIND_LABEL.get(kind, kind))}</p>'
+            _open
+            + f'<p class="daily-kind">{esc(_daily.KIND_LABEL.get(kind, kind))}</p>'
             f'<b>{esc(item.get("title"))}</b>'
             + (f'<br><span class="small">{esc(item.get("summary"))}</span>' if item.get("summary") else "")
             + judgement
@@ -407,7 +412,7 @@ def _landing_daily(limit: int = 5) -> str:
         # Round 433. The count of important items travels with the count of items, on the page with the least room.
         # Measured 2026-12-08: six items at 4/5, three of them unreported, at positions 1, 15 and 23 - behind a dozen
         # routine clearances, because kind-first is the founder's ordering rule and it is not being changed.
-        f'{_daily._important_note(items)}'
+        f'{_daily._important_note(items, shown=limit)}'
         '。</p>'
         + backfill
         + _daily._staleness_banner(dates[0])

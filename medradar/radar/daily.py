@@ -393,7 +393,7 @@ def _company_cluster_note(items: Sequence[Mapping[str, Any]]) -> str:
             + '　分开读是两条新闻，一起读是一次布局。</div>')
 
 
-def _important_note(items: Sequence[Mapping[str, Any]]) -> str:
+def _important_note(items: Sequence[Mapping[str, Any]], shown: int | None = None) -> str:
     """How many items are worth ten minutes, and at which positions. Never a reordering.
 
     Round 433. The brief's kind-first order is a founder directive, so a 4/5 regulatory item legitimately sits below
@@ -419,14 +419,25 @@ def _important_note(items: Sequence[Mapping[str, Any]]) -> str:
         return f'<b>{len(important)}</b> 条标了重要变化，但都是往期已经报过的，没有新的'
     # Positions are 1-based and count only what a reader sees, which is the same `shown` list the page lists.
     # Round 435: each position is a link to that item's anchor, so 「在第 15 位」 can be used rather than obeyed.
+    #
+    # Round 435b. **A link is only a link if the target is on the page.** The front page renders `items[:5]`, so
+    # 「在第 15、23 位」 pointed at anchors that the page never emitted - worse than plain text. `shown` is how many
+    # items the caller actually renders; positions beyond it stay as numbers and say where to read them.
     def _jump(item: Mapping[str, Any], position: int) -> str:
         anchor = str(item.get("event_id") or "").strip()
+        if shown is not None and position > shown:
+            return str(position)
         return (f'<a href="#e{esc(anchor[:10])}">{position}</a>' if anchor else str(position))
 
+    in_page = [position for position, item in enumerate(items, start=1)
+               if int(item.get("importance") or 0) >= _IMPORTANT_AT and not item.get("repeat_of")]
     where = "、".join(_jump(item, position) for position, item in enumerate(items, start=1)
                       if int(item.get("importance") or 0) >= _IMPORTANT_AT and not item.get("repeat_of"))
+    beyond = [position for position in in_page if shown is not None and position > shown]
+    hint = ('（第 %s 位不在这 %d 条里，<a href="/daily">全在今天这份简报</a>）'
+            % ("、".join(str(p) for p in beyond), shown) if beyond else "")
     return (f'<b>{len(important)}</b> 条标了 <b>{_IMPORTANT_AT} 分及以上</b>的重要变化，'
-            f'其中 <b>{len(fresh)}</b> 条是新的（在第 {where} 位）')
+            f'其中 <b>{len(fresh)}</b> 条是新的（在第 {where} 位）{hint}')
 
 
 def _quiet_note(items: Sequence[Mapping[str, Any]], date: str,

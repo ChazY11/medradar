@@ -66,7 +66,9 @@ def test_the_front_page_and_daily_use_the_same_function():
     daily_src = (ROOT / "medradar" / "radar" / "daily.py").read_text(encoding="utf-8")
     pages_src = (ROOT / "medradar" / "radar" / "pages.py").read_text(encoding="utf-8")
     assert daily_src.count("def _important_note(") == 1
-    assert "_daily._important_note(items)" in pages_src
+    # Round 435b: the front page renders `items[:limit]`, so it also passes how many are on the page - otherwise the
+    # note links to anchors that page never emitted.
+    assert "_daily._important_note(items, shown=limit)" in pages_src
 
 
 def test_the_order_is_not_touched():
