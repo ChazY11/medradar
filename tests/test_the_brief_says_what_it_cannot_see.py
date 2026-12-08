@@ -117,3 +117,23 @@ def test_the_split_is_silent_rather_than_wrong():
     payload = {"date": "2026-12-08", "sources": [{"source": "a_lane_we_do_not_know"}],
                "items": [{"source": "MedTech Dive"}]}
     assert "各路的条数" not in daily._coverage_note(payload)
+
+
+def test_a_single_outlet_lane_is_named_and_the_agencies_are_not():
+    """Round 498. All ten 「行业媒体」 rows came from MedTech Dive; a reader deserves to know it is one outlet.
+
+    The first version of this clause fired for **every** lane and told the reader that FDA 510(k), SEC 8-K and
+    ClinicalTrials.gov carry 「自己的编辑判断」. They are primary sources, not editorial. Narrowed to 
+ews.
+    """
+    payload = {"date": "2026-12-08",
+               "sources": [{"source": k} for k in ("news", "clearance", "trial", "filing", "hkex")],
+               "items": ([{"source": "MedTech Dive"}] * 10 + [{"source": "openFDA 510(k)"}] * 10
+                         + [{"source": "ClinicalTrials.gov"}] * 10 + [{"source": "SEC EDGAR 8-K"}] * 5
+                         + [{"source": "港交所披露易"}] * 2)}
+    text = daily._coverage_note(payload)
+    assert "全部来自一家" in text
+    assert "MedTech Dive" in text
+    # The agencies are primary sources; the sentence must not reach them.
+    for agency in ("openFDA", "SEC EDGAR", "ClinicalTrials"):
+        assert agency not in text.split("全部来自一家")[1].split("）")[0]

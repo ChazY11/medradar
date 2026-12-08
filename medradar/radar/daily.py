@@ -798,6 +798,28 @@ def _coverage_note(payload: Mapping[str, Any]) -> str:
     if all(lane in outlets for lane in lanes) and sum(tally.values()) > 0:
         split = "。各路的条数：" + "、".join(
             f"{esc(SOURCE_LABEL.get(k) or k)} <b>{n(tally[k])}</b>" for k in lanes)
+        # Round 498. **When a whole lane is one outlet, say so.**
+        #
+        # Measured 2026-12-08: all ten 「行业媒体」 rows came from MedTech Dive. Five candidate outlets were tested the
+        # same day and four could not be read - `massdevice.com/feed` **403**, `fiercebiotech.com/rss/xml` **403**,
+        # `medicaldevice-network.com/feed` returned an HTML block page (3,038 bytes, no `<item>`), and
+        # `fiercehealthcare.com/rss/xml` answered **200 with 25 items** but is healthcare business rather than devices.
+        # So the lane is single-outlet for a measured reason, not by preference.
+        #
+        # A reader is entitled to know that ten items carry one outlet's editorial judgement. The count alone does not
+        # say it.
+        by_lane: dict[str, set[str]] = {}
+        for row in (payload.get("items") or []):
+            outlet = str(row.get("source") or "")
+            for lane, name in outlets.items():
+                if outlet == name and lane in tally:
+                    by_lane.setdefault(lane, set()).add(outlet)
+        single = [k for k in lanes if k == "news"
+                  and len(by_lane.get(k) or ()) == 1 and tally.get(k, 0) > 1]
+        if single:
+            names = "、".join(sorted({next(iter(by_lane[k])) for k in single}))
+            split += (f"。其中行业媒体这几条全部来自一家（{esc(names)}）"
+                      f'——它写的是自己的编辑判断，不是行业共识')
     return ('<div class="gap"><b>这份简报只读下面这几路</b>（' + labels + '，共 <b>' + n(len(lanes)) + '</b> 路'
             + split + '）。'
             '它<b>看不见</b>欧盟、日本、中国大陆的监管数据库，也不读 PMA 批准、召回和产品注册；'
