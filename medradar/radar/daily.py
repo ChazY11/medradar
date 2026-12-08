@@ -619,7 +619,8 @@ def _coverage_note(payload: Mapping[str, Any]) -> str:
             '<a href="/sources">数据覆盖</a>那页写了库本身还缺什么。</div>')
 
 
-def _important_note(items: Sequence[Mapping[str, Any]], shown: int | None = None) -> str:
+def _important_note(items: Sequence[Mapping[str, Any]], shown: int | None = None,
+                    folded: int = 0) -> str:
     """How many items are worth ten minutes, and at which positions. Never a reordering.
 
     Round 433. The brief's kind-first order is a founder directive, so a 4/5 regulatory item legitimately sits below
@@ -662,6 +663,15 @@ def _important_note(items: Sequence[Mapping[str, Any]], shown: int | None = None
     beyond = [position for position in in_page if shown is not None and position > shown]
     hint = ('（第 %s 位不在这 %d 条里，<a href="/daily">全在今天这份简报</a>）'
             % ("、".join(str(p) for p in beyond), shown) if beyond else "")
+    # Round 453. **Same words, different sets.** On the full page 「4 条标了 4 分及以上」 counts every important item,
+    # repeats included; on `?only=important` the page has just removed the repeats, so the same phrase counts two.
+    # Both numbers are right and the sentence does not distinguish them - a reader comparing the two pages sees
+    # 4 then 2 and has no way to tell whether something changed or whether they are looking at different questions.
+    #
+    # So the filtered page says what it is: 「今天新出现的」, and names what was folded away.
+    if folded:
+        return (f'<b>{len(fresh)}</b> 条<b>今天新出现</b>的 <b>{_IMPORTANT_AT} 分及以上</b>变化'
+                f'（另有 <b>{folded}</b> 条往期报过的也在 {_IMPORTANT_AT} 分以上，已折叠在下面）')
     return (f'<b>{len(important)}</b> 条标了 <b>{_IMPORTANT_AT} 分及以上</b>的重要变化，'
             f'其中 <b>{len(fresh)}</b> 条是新的（在第 {where} 位）{hint}')
 
@@ -960,7 +970,7 @@ def page(date: str, payload: Mapping[str, Any] | None, *, dates: Sequence[str] =
         # The ordering is not changed: 「优先呈现大型并购、关键技术授权、新型医疗器械审批、重大临床结果和重要监管
         # 变化」 is a directive, and kind-first is what it says. What the page owes the reader is **the count and the
         # positions**, so the ten minutes can be spent on purpose instead of in order.
-        + _important_note(items)
+        + _important_note(items, folded=len(folded))
         + '。不需要搜索，从上往下读就是这一天的行业动态。</p>'
         + _quiet_note(items, date, cold_lane_notes(payload, date))
         + _company_cluster_note(items)

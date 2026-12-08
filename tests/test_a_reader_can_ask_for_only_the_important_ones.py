@@ -63,6 +63,26 @@ def test_a_filtered_page_links_back_to_the_full_one():
     assert 'href="/daily/2026-12-08"' in html
 
 
+def test_the_two_pages_do_not_use_the_same_words_for_different_sets():
+    """Round 453. 「4 条标了 4 分及以上」 on the full page and 「2 条…」 on the filtered one are both true.
+
+    Full page: every important item, repeats included. Filtered page: the page has just removed the repeats. A reader
+    comparing the two sees 4 then 2 and cannot tell whether something changed or whether the question did. So the
+    filtered page says 「今天新出现的」 and names what was folded.
+    """
+    payload = {"date": "2026-12-08", "counts": {"items": 5, "linked_to_register": 2, "repeats": 2}, "sources": [],
+               "items": [_item(0, 4), _item(1, 4), _item(2, 2),
+                         {"event_id": "r1", "kind": "merger", "importance": 4, "repeat_of": "2026-12-01",
+                          "title": "往期一", "summary": ""},
+                         {"event_id": "r2", "kind": "merger", "importance": 4, "repeat_of": "2026-12-02",
+                          "title": "往期二", "summary": ""}]}
+    filtered = _text(daily.page("2026-12-08", payload, dates=["2026-12-08"], only="important"))
+    full = _text(daily.page("2026-12-08", payload, dates=["2026-12-08"]))
+    assert "今天新出现" in filtered
+    assert "今天新出现" not in full
+    assert "已折叠在下面" in filtered
+
+
 def test_repeats_at_four_are_folded_not_shown():
     """Round 452. Measured 2026-12-08: 2 of the 4 items at 4/5 were repeats already reported on 12-06 and 12-07.
 
