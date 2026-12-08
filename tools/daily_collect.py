@@ -210,17 +210,21 @@ def source_medtech_dive() -> list[dict[str, Any]]:
         # Round 481. **A headline is not a source.** When the feed gives us nothing but a translation of the title,
         # the article's own figure-bearing sentences are read and kept beside it. Bounded: one request per item, a
         # five-second pause between them for the outlet's `Crawl-delay`, and an empty string on any failure.
-        # Round 483. **The condition is「does the description carry a figure」, not「is it short」.**
+        # Round 488. **No condition at all: every news item gets its body read.**
         #
-        # Measured 2026-12-08 the hard way. I had sized this on the *final* summary — 14 to 25 characters, because the
-        # model rewrites it — and written `len(summary) < 120`. At collection time the RSS description is **122 to 400
-        # characters** for 8 of the 10 items, so the guard skipped them and a brief run fetched twice instead of ten,
-        # landing one row. The reader was never slow and the outlet was never refusing: all five URLs tested by hand
-        # answered **200**.
+        # K-61 recorded 4 of 10 fetches returning "" inside a run and 400-500 characters outside it. Instrumenting the
+        # run showed **8 calls, not 10** - two items were skipped by the guard, and the day's top row was one of them.
+        # Measured why: MedTech Dive's RSS `<description>` is not a blurb, it is **404 characters of the article
+        # body** carrying 「planned $14.5 billion acquisition of Penumbra」, so `_FIGURE` matched and the fetch was
+        # skipped. But that same description says 「has agreed to buy … for $750 million」 **after character 400**, and
+        # `summary[:400]` had already cut it - so `_deal_stage` found no marker and the row read 「源里没说明」 while
+        # its own stored text carried 已签约未交割.
         #
-        # Measured after this change, on the same feed: **1 of 10 -> 6 of 10** rows carrying `source_figures`.
+        # Two guards were tried and both were wrong in the same direction: they decided, from a truncated string,
+        # whether the untruncated string was worth reading. Ten fetches at the outlet's own `Crawl-delay` cost two more
+        # requests than eight, and that is the whole price.
         figures = ""
-        if not _FIGURE.search(summary) and link.startswith("http"):
+        if link.startswith("http"):
             figures = _body_figures(link)
             if figures:
                 summary = (summary + " " + figures).strip()
