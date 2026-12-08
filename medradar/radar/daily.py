@@ -264,6 +264,34 @@ def _recent_line(item: Mapping[str, Any], history: Mapping[str, list[str]]) -> s
             f'（{esc(unique[0])} 最近）——这是持续变化，不是单日事件。</p>')
 
 
+def _judgement_block(item: Mapping[str, Any]) -> str:
+    """The three judgement lines a row carries: 分析判断, 还不知道的, and why a field was withheld.
+
+    Round 442b. **One function, because the second copy kept going missing.** Rounds 433, 434, 440 and 442 each added
+    a rule to `/daily`'s row renderer and left the front page's own builder behind - measured after 442 deployed:
+    the top row carried `analysis_dropped: 145` and `/` printed no notice while `/daily` would have. The front page
+    has its own `rows` loop, which is fine for layout; it is not fine for rules.
+
+    So the rules live here and both callers use it. Adding a fourth judgement line now means adding it once.
+    """
+    out = ""
+    if item.get("analysis"):
+        out += (f'<p class="small"><b>分析判断</b>：{esc(item.get("analysis"))} '
+                '<span class="muted">（编辑推断，依据是标题与来源摘要，不是原文全文）</span></p>')
+    if item.get("unknown"):
+        out += f'<p class="small muted"><b>还不知道的</b>：{esc(item.get("unknown"))}</p>'
+    # Round 442. **A withheld judgement says so.** Measured 2026-12-08: the guard dropped the top row's 分析判断
+    # because the model wrote 「为145亿美元收购」 and the title names no price - correct, but the reader then saw a
+    # top story with no judgement and no reason, which looks exactly like a model with nothing to say.
+    if item.get("analysis_dropped") and not item.get("analysis"):
+        out += ('<p class="small muted"><b>分析判断</b>：模型给过一条，但它引用了标题里没有的 '
+                f'<b>{esc(item.get("analysis_dropped"))}</b>，所以没有印出来。</p>')
+    if item.get("unknown_dropped") and not item.get("unknown"):
+        out += ('<p class="small muted"><b>还不知道的</b>：模型写的那句含标题里没有的 '
+                f'<b>{esc(item.get("unknown_dropped"))}</b>，所以略去。</p>')
+    return out
+
+
 def _item(item: Mapping[str, Any], brief_date: str = "",
           history: Mapping[str, list[str]] | None = None) -> str:
     kind = str(item.get("kind") or "other")
@@ -325,22 +353,8 @@ def _item(item: Mapping[str, Any], brief_date: str = "",
     # Founder rule 5: 每条判断标「分析判断」或「推断」，并给依据；不能证实的地方写进「还不知道的」. The label belongs
     # on the page, not implied - a reader has to be able to tell a filed fact from the editor's inference without
     # being told twice. Both fields come from the same model call that writes the summary, and both may be absent.
-    judgement = ""
-    if item.get("analysis"):
-        judgement += (f'<p class="small"><b>分析判断</b>：{esc(item.get("analysis"))} '
-                      '<span class="muted">（编辑推断，依据是标题与来源摘要，不是原文全文）</span></p>')
-    if item.get("unknown"):
-        judgement += f'<p class="small muted"><b>还不知道的</b>：{esc(item.get("unknown"))}</p>'
-    # Round 442. **A withheld judgement says so.** Measured 2026-12-08: the guard dropped the top row's 分析判断
-    # because the model wrote 「为145亿美元收购」 and the title names no price - correct, but the reader then saw a
-    # top story with no judgement and no reason, which looks exactly like a model with nothing to say. A field
-    # withheld for lack of evidence belongs with the other gaps, not in silence.
-    if item.get("analysis_dropped") and not item.get("analysis"):
-        judgement += ('<p class="small muted"><b>分析判断</b>：模型给过一条，但它引用了标题里没有的 '
-                      f'<b>{esc(item.get("analysis_dropped"))}</b>，所以没有印出来。</p>')
-    if item.get("unknown_dropped") and not item.get("unknown"):
-        judgement += ('<p class="small muted"><b>还不知道的</b>：模型写的那句含标题里没有的 '
-                      f'<b>{esc(item.get("unknown_dropped"))}</b>，所以略去。</p>')
+    # Round 442b. Shared with the front page so a fourth judgement line cannot go missing again.
+    judgement = _judgement_block(item)
     # Round 435. **An id, so ``「在第 1、15、23 位」`` can be clicked.**
     #
     # Round 433 put the positions of the important items in the opening sentence, which tells a reader with ten

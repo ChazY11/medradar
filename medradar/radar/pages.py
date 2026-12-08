@@ -375,11 +375,8 @@ def _landing_daily(limit: int = 5) -> str:
         # Round 378. The front page carried the title, the summary and the score, and **not** the analysis - but the
         # founder's reader is the one who opens `/` with ten minutes, not the one who navigates to `/daily`. The
         # judgement is the part that makes a list readable in ten minutes, so it travels with the headline.
-        judgement = ""
-        if item.get("analysis"):
-            judgement += (f'<br><span class="small"><b>分析判断</b>：{esc(item.get("analysis"))}</span>')
-        if item.get("unknown"):
-            judgement += (f'<br><span class="small muted"><b>还不知道的</b>：{esc(item.get("unknown"))}</span>')
+        # Round 442b. One block, shared with /daily - the second copy went missing four times.
+        judgement = _daily._judgement_block(item)
         # Round 441. **The same two lines `/daily` prints, from the same two functions.**
         #
         # Round 440 added the history sentence to `/daily` only, and round 434 did the same with the company cluster:

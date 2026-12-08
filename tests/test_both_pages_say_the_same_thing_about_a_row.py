@@ -64,3 +64,27 @@ def test_the_brief_and_the_front_page_share_the_functions():
     assert daily_src.count("def _deal_stage(") == 1
     assert daily_src.count("def _recent_line(") == 1
     assert daily_src.count("def _recent_history(") == 1
+
+
+def test_the_judgement_lines_come_from_one_shared_function():
+    """Round 442b. The second copy of the judgement block went missing in rounds 433, 434, 440 and 442.
+
+    Each time a rule was added to `/daily`'s row renderer and the front page's own builder was left behind. Measured
+    after 442 deployed: the top row carried `analysis_dropped: 145` and `/` printed no notice. So the block now lives
+    in one function and both callers use it - adding a fourth line is a one-place edit or it does not compile.
+    """
+    daily_src = (ROOT / "medradar" / "radar" / "daily.py").read_text(encoding="utf-8")
+    assert daily_src.count("def _judgement_block(") == 1
+    assert daily_src.count("judgement = _judgement_block(item)") == 1
+    assert "_daily._judgement_block(item)" in _front_page_body()
+    # Neither renderer may build the lines itself any more.
+    assert 'if item.get("analysis"):' not in _front_page_body()
+
+
+def test_a_dropped_field_is_explained_on_the_front_page_too():
+    """The measured case: `analysis_dropped: 145` on the day's most important row."""
+    from medradar.radar import daily as daily_module
+
+    item = {"event_id": "abc123", "kind": "merger", "importance": 4, "title": "X", "summary": "",
+            "analysis_dropped": "145"}
+    assert "模型给过一条" in daily_module._judgement_block(item)
