@@ -57,3 +57,15 @@ def test_the_page_already_states_what_it_cannot_see():
     note = daily[daily.index("def _coverage_note("):]
     note = note[:note.index("\ndef ")]
     assert "欧盟" in note and "日本" in note and "中国大陆" in note
+
+
+def test_a_feed_that_carries_the_wrong_subject_is_recorded():
+    """Round 479. MHRA returns a working 20-entry Atom and **0** of them are about devices.
+
+    A source with a feed is not a source with the right subject. Adding this one would not widen coverage - it would
+    put a dozen medicines-defect notices into a medical-device brief every day.
+    """
+    text = STRATEGY.read_text(encoding="utf-8")
+    assert "MHRA" in text
+    assert "20 条" in text and "0 条" in text
+    assert "药品" in text

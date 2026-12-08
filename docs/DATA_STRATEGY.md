@@ -47,11 +47,15 @@ MedRadar **不是**数据库，不是测试平台，不是自我优化的软件�
     NMPA 公告           nmpa.gov.cn/xxgk/ggtg/index.html                        412  ← 需要前置头，反爬
     巨潮资讯             cninfo.com.cn/new/disclosure/stock                      500
     EUDAMED API         ec.europa.eu/tools/eudamed/api/devices                  429  ← 限流
+    MHRA 组织 Atom       gov.uk/government/organisations/mhra…​.atom            200  ← **有 Feed，但全是药品**
+    TGA 器械 RSS         tga.gov.au/rss/medicines-and-devices                    403
+    Health Canada        canada.ca/…/medical-devices.html                        200  ← 无 Feed
 
-三个 200/近 200 的站点都**没有 RSS/Atom**（`ema.europa.eu/en/rss.xml` 404、`pmda.go.jp/rss/index.xml` 404）。
-PMDA 那页 12,928 字里有 15 处 `Device`，但没有一处是可解析的审批列表。
+**MHRA 这条是唯一「有 Feed 但不能用」的例子，值得单独记：**2026-12-08 取到的 Atom 有 **20 条**，
+按标题看 **0 条**与器械/植入/IVD 相关——它挂在 MHRA 整个机构名下，被药品公告占满。把它加进简报不会扩大
+覆盖，只会让每天的简报多出十几条药品缺陷通知。
 
-**所以非美覆盖只有三条路，每条都要人决定：**
+**所以「非美覆盖」只有三条路，每条都要人决定：**
 1. **HTML 抓取**——两个站点都能抓，但版面一改就**静默**开始返回零条，正是这份文件开头点名的失败形状；
 2. **买或申请 key**——EUDAMED/NMPA 都是限流或反爬，不是公开可循环采集；
 3. **等**——等它们自己发 Feed。
