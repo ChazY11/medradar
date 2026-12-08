@@ -109,3 +109,15 @@ def test_the_request_scoped_store_is_memoised_too():
     body = body[:body.index("\n    def ")]
     assert "_SERVICE_STORE is not None" in body
     assert body.count("UdiReference(str(path))") == 1
+
+
+def test_a_cached_connection_is_not_thread_bound():
+    """Round 477b. Round 474 cached the store and `/company` went 200 -> 500 within minutes:
+
+        sqlite3.ProgrammingError: SQLite objects created in a thread can only be used in that same thread.
+
+    The default `check_same_thread=True` exists to catch exactly that. It is lifted for this store because every use is
+    a read; the alternative puts the per-request open back.
+    """
+    source = (ROOT / "medradar" / "radar" / "reference.py").read_text(encoding="utf-8")
+    assert source.count("check_same_thread=False") >= 2, "both the store and its version probe"
