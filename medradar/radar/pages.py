@@ -1948,6 +1948,11 @@ def _night_summary(night: Mapping[str, Any]) -> str:
             f'<span class="small muted">{detail}</span></p></div>')
 
 
+#: Round 158: 连接按线程缓存。FastAPI 的线程池意味着进程级缓存会被跨线程使用，sqlite3 会直接拒绝。
+_REFERENCE_STORE_LOCAL = threading.local()
+_SERVICE_STORE_LOCAL = threading.local()
+
+
 def _reference_store():
     """Open the reference store from module level.
 
@@ -1963,8 +1968,20 @@ def _reference_store():
     path = _Path(_os.environ.get("MEDRADAR_REFERENCE_DB") or "/srv/medradar/reference_slim.db")
     if not path.is_file():
         return None
+    # Round 473 的账要留着：它当年把 store 缓存在进程级，本意是避免"写入者持有时每请求新建连接失败"——
+    # 那一轮实测出 **42,430** 次重试，`/trials` 连续五次 500。那个现象的真因是 unit 沙箱让库**目录**只读、
+    # SQLite 建不出 `-wal`（K-37，第 157 轮已修）。
+    #
+    # Round 158（P0）：**改成按线程 memoise**。进程级缓存自己引入了一个缺陷：FastAPI 在线程池里跑这些同步处理函数，
+    # `sqlite3` 拒绝跨线程使用同一连接——实测 `/trials?q=medtronic`、`/trials?q=stent` 都回 500：
+    #     sqlite3.ProgrammingError: SQLite objects created in a thread can only be used in that same thread.
+    # `threading.local` 同时满足两边：同线程复用，跨线程永不共用。
+    cached = getattr(_REFERENCE_STORE_LOCAL, "store", None)
+    if cached is not None and str(cached.path) == str(path):
+        return cached
     try:
-        return UdiReference(str(path))
+        _REFERENCE_STORE_LOCAL.store = UdiReference(str(path))
+        return _REFERENCE_STORE_LOCAL.store
     except Exception:  # noqa: BLE001 - a store that will not open is a gap, not a crash
         return None
 
@@ -10950,10 +10967,16 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
         return single_flight(cache, key, ttl, render)
 
     def _store():
+        # Round 158（P0）：同 `_reference_store()`，按线程 memoise。进程级缓存曾让 `/`、`/sources`、`/device`
+        # 全部 500（跨线程使用 sqlite3 连接）。
         path = service.paths.reference
         if not path.is_file():
             return None
-        return UdiReference(str(path))
+        cached = getattr(_SERVICE_STORE_LOCAL, "store", None)
+        if cached is not None and str(cached.path) == str(path):
+            return cached
+        _SERVICE_STORE_LOCAL.store = UdiReference(str(path))
+        return _SERVICE_STORE_LOCAL.store
 
     # Round 449. Both are closed over `service`, so nothing outside this function can call them - which is why the
     # start-up warm-up in `product/api.py` had no way to fill the masthead cache before the first reader arrived.
@@ -11178,7 +11201,15 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
         # one `x-response-time-ms` cannot: a company name resolves in 0.00-0.10 s yet the page took 3.4-8.2 s.
         from . import phases as _phases
 
-        body = cached(f"device:{query}:{limit}:{from_}:{alias}", 120.0, render)
+        # Round 157：**降级窗口内不缓存**。这一层是 120 秒响应缓存，而 store 打不开的窗口里渲染出来的是一张
+        # 「没有找到」——缓存它等于把一次失败放大成两分钟关于覆盖面的假事实。
+        # `recently_degraded()` 在观察到 CANTOPEN 后 60 秒内为真，此期间每次请求重新渲染。
+        from .device_view import recently_degraded as _recently_degraded
+
+        if _recently_degraded():
+            body = render()
+        else:
+            body = cached(f"device:{query}:{limit}:{from_}:{alias}", 120.0, render)
         response = HTMLResponse(body)
         detail = _phases.header()
         if detail:
