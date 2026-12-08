@@ -20031,3 +20031,40 @@ def test_procurement_scanner_writes_both_layers():
     assert "ensure_source(" in source, "不登记就永远不在台账里"
     assert "note_source_success(" in source, "成功要记账"
     assert '"processed"' in source, "processing_state 是 NOT NULL，写错了会让整批失败"
+
+
+def test_procurement_latency_is_unknown_not_a_round_number():
+    """第 160 轮：上一轮我自己写了一条"所有样本都恰好 12 小时"的延迟。
+
+    原因是把 `available_at`（我们取到快照的那天，对每一行都相同）当成了公开发布时刻。
+    300 条中标的履约期跨 2020–2026，延迟不可能恒定——**一个对所有行都一样、又不可能相同的数，
+    就是「一个数在对错的题目上」**。USAspending 不暴露首次公开时间，所以这一列必须是 None/unknown，
+    让延迟指标对这条车道回答"说不了"，而不是给一个假的中位数。
+    """
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parents[1]
+    events = (root / "medradar" / "intelligence" / "events" / "procurement.py").read_text(encoding="utf-8")
+    scanner = (root / "tools" / "ops" / "scan_procurement.py").read_text(encoding="utf-8")
+
+    assert "source_published_at=None" in events, "事件层不得用采集时刻冒充发布时刻"
+    assert 'available, "date" if available else "unknown",' not in scanner, "观测层不得把 available_at 写进 published_at"
+    assert "None, \"unknown\"," in scanner, "published_at 与精度都应是 unknown"
+
+
+def test_a_published_at_can_be_corrected_on_the_second_pass():
+    """第 160 轮：一个被修正的事实，必须能在重跑里真的被修正。
+
+    实测后果：采购车道第一版把采集时刻当发布时刻写进 181 条事件，延迟全部恰好 12 小时；
+    解析修好之后重跑，事件仍是那 181 条带旧发布时刻——因为 `intel_event` 的 UPDATE 语句里
+    **根本没有 `source_published_at` 这一列**。一条写错的记录就这样拥有了永久豁免权。
+    """
+    from pathlib import Path
+
+    source = (Path(__file__).resolve().parents[1] /
+              "medradar" / "intelligence" / "events" / "store.py").read_text(encoding="utf-8")
+
+    update = source[source.index("UPDATE intel_event SET status="):]
+    update = update[:update.index("WHERE event_id=?") + len("WHERE event_id=?")]
+    assert "source_published_at=CASE WHEN ? IS NULL THEN NULL ELSE ? END" in update, \
+        "第二次写入必须能覆盖发布时刻（包括把它改回 unknown）"

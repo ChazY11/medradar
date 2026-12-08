@@ -66,13 +66,23 @@ def record_observations(store_db: str | Path, rows: list[dict[str, Any]], *, run
             ).fetchone()
             if exists:
                 updated += 1
+                # 源仍然报告这笔中标 → 观测回到 active。**不跳过**：跳过会让一条被标记 removed 的记录永远停在
+                # removed，而事实是它再次被看到。同时把 published_at 纠正为 unknown——第一版写进去的采集时刻是错的，
+                # 而"修正一条已存在的错误"必须发生在重跑里，否则错误会一直躺着。
                 connection.execute(
-                    "UPDATE observation SET last_checked_at = ?, last_checked_run_id = ? WHERE observation_id = ?",
+                    "UPDATE observation SET last_checked_at = ?, last_checked_run_id = ?,"
+                    " observation_status = CASE WHEN observation_status = 'removed' THEN 'active'"
+                    " ELSE observation_status END,"
+                    " published_at = NULL, published_at_precision = 'unknown'"
+                    " WHERE observation_id = ?",
                     (now, run_id, observation_id),
                 )
                 continue
             period_start = str(row.get("period_start") or "")[:10] or None
-            available = str(row.get("available_at") or "")[:10] or None
+            # **不要把采集时刻当作公开发布时刻。** 第一版这么干，结果是 300 条样本的延迟全部恰好 12 小时
+            # （`available_at` 是"我们取到这份快照的那天"，对每一行都相同），而中标的履约期跨 2020–2026——
+            # 一个对每行都一样、又不可能相同的数，就是"一个数在对错的题目上"。
+            # USAspending 不暴露合同首次公开的时间，所以这一列只能是 unknown，让延迟指标如实说"说不了"。
             connection.execute(
                 """INSERT INTO observation (
                        observation_id, source, source_record_id, record_type, official_identifier, title,
@@ -88,7 +98,7 @@ def record_observations(store_db: str | Path, rows: list[dict[str, Any]], *, run
                     "USAspending is a current snapshot: the award existed before we looked",
                     "HISTORICAL_BACKFILL",
                     period_start, "date" if period_start else "unknown",
-                    available, "date" if available else "unknown",
+                    None, "unknown",
                     None, "unknown", now, run_id,
                     digest, digest, 1, "active",
                     # processing_state 也是 NOT NULL：观测写入后要进处理队列，这里明确标成已处理，

@@ -110,7 +110,10 @@ def collect(db: str | Path, *, limit: int = 200, since: str | None = None) -> li
             )],
             event_date=date,
             event_date_precision="day" if date else "unknown",
-            source_published_at=str(row.get("available_at") or "") or None,
+            # **不要用采集时刻充当公开发布时刻。** 第一版用了 `available_at`（"我们取到快照的那天"），
+            # 结果 300 条事件的延迟全部恰好 12 小时，而履约期跨 2020–2026。USAspending 不暴露首次公开时间，
+            # 所以这里是 None：延迟指标对这条车道应当回答"说不了"，而不是给一个对所有行都相同的数。
+            source_published_at=None,
             status="completed",
             confidence=_CONFIDENCE,
             importance=_importance(value),

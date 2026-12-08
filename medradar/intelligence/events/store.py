@@ -122,11 +122,16 @@ class EventStore:
         # 同一笔事件的第二次发现：证据并集，置信度取高，**首见时间不后移**。
         merged_evidence = _merge_json_list(existing["evidence_json"], payload["evidence"], key="url")
         self.connection.execute(
+            # Round 160: `source_published_at` 必须能被修正。它原来不在 SET 里，于是第一次写进去的发布时刻永久生效——
+            # 实测后果：采购车道把采集时刻当发布时刻写入，181 条事件的延迟全部恰好 12 小时；修好解析后重跑仍是旧值。
+            # 规则：本次读到的就是本事实；读不到（NULL）说明源没有给出，旧值不该活得比它久。
             "UPDATE intel_event SET status=?, title=?, summary=?, event_date=COALESCE(event_date, ?),"
+            " source_published_at=CASE WHEN ? IS NULL THEN NULL ELSE ? END,"
             " discovery_phase=?, last_verified_at=?, confidence=?, importance=?, evidence_json=?, related_events_json=?,"
             " extra_json=?, updated_at=? WHERE event_id=?",
             (
                 payload["status"], payload["title"], payload["summary"], payload["event_date"],
+                payload["source_published_at"], payload["source_published_at"],
                 payload["discovery_phase"], now,
                 max(float(existing["confidence"] or 0), float(payload["confidence"] or 0)),
                 max(float(existing["importance"] or 0), float(payload["importance"] or 0)),
