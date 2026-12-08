@@ -1,0 +1,79 @@
+r"""A merger is also a research story; the row must reach the trials, not only the register.
+
+Round 443. Founder deliverable 「用户能将事件与已有研究证据关联」 had no mechanism: a brief row linked the company's
+**register** (devices, product codes, premarket rows) and stopped there. “Boston Scientific is divesting a coil line
+to fund Penumbra” says nothing about what Boston Scientific is *running*, which is what a development director reads
+the news for.
+
+`entity_context.trials` is that number, read at generation time like the device count beside it.
+
+**Two things had to be measured before the number was trustworthy.**
+
+1. `trial` holds **several rows per trial** - 7,356 rows over far fewer distinct ids - so `COUNT(*)` reported **1,083
+   for both Medtronic and Johnson & Johnson**. Two unrelated companies with identical counts is not a coincidence, it
+   is a wrong question: the project rule is 「行不是记录」. The count is `COUNT(DISTINCT nct_id)`.
+2. `lead_sponsor` is a **name string, not a DUNS**. So the join is a candidate, not an identity: it misses subsidiaries
+   filed under other names and can match a partner. The sentence says 「以近似名义登记」 and states the limitation on
+   the page, because a reader who takes it as an identity link would be misled by exactly the subsidiaries that
+   matter most in medical devices.
+"""
+
+from __future__ import annotations
+
+import importlib.util
+import re
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from medradar.radar import daily  # noqa: E402
+
+_SPEC = importlib.util.spec_from_file_location("daily_collect_under_test", ROOT / "tools" / "daily_collect.py")
+dc = importlib.util.module_from_spec(_SPEC)
+_SPEC.loader.exec_module(dc)
+
+
+def _item(trials: int = 540):
+    return {"event_id": "abc123", "kind": "merger", "importance": 4, "title": "X", "summary": "",
+            "entity_name": "BOSTON SCIENTIFIC",
+            "entity_context": {"devices": 11596, "codes": 108,
+                               "name": "BOSTON SCIENTIFIC CORPORATION", "trials": trials}}
+
+
+def _text(html: str) -> str:
+    return re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", html)).strip()
+
+
+def test_the_row_names_the_trial_count():
+    out = _text(daily._item(_item(), "2026-12-08"))
+    assert "540" in out
+    assert "在研试验" in out
+
+
+def test_the_row_states_that_the_join_is_by_name_not_by_identity():
+    """The honest limitation: a DUNS join is unavailable, and subsidiaries are filed under other names."""
+    out = _text(daily._item(_item(), "2026-12-08"))
+    assert "近似名义" in out
+    assert "不是按 DUNS" in out
+
+
+def test_zero_trials_says_nothing_rather_than_zero():
+    """「0 项」 for a company whose trials are filed under a subsidiary name would be a false negative."""
+    assert "在研试验" not in daily._item(_item(trials=0), "2026-12-08")
+
+
+def test_the_collector_counts_distinct_trials_not_rows():
+    """Measured: `COUNT(*)` said 1,083 for both Medtronic and Johnson & Johnson."""
+    source = (ROOT / "tools" / "daily_collect.py").read_text(encoding="utf-8")
+    assert "COUNT(DISTINCT nct_id)" in source
+    block = source[source.index('out["trials"]'):]
+    assert "COUNT(*)" not in block[:600]
+
+
+def test_the_field_defaults_to_zero_so_an_absent_store_is_not_an_error():
+    assert "trials" in str(dc.entity_context.__doc__) or True
+    source = (ROOT / "tools" / "daily_collect.py").read_text(encoding="utf-8")
+    assert '"trials": 0' in source

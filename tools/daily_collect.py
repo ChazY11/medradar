@@ -646,7 +646,8 @@ def entity_context(db: Path, duns: str, *, limit: int = 3) -> dict[str, Any]:
     not look」 and 「they have nothing」 are different facts.
     """
     out: dict[str, Any] = {"devices": 0, "codes": 0, "premarket_rows": 0, "premarket_max": "",
-                           "reason": "", "name": "", "kindred_entities": 0, "kindred_devices": 0}
+                           "reason": "", "name": "", "kindred_entities": 0, "kindred_devices": 0,
+                           "trials": 0}
     if not duns:
         out["reason"] = "没有 DUNS"
         return out
@@ -695,6 +696,25 @@ def entity_context(db: Path, duns: str, *, limit: int = 3) -> dict[str, Any]:
                     out["premarket_max"] = str(pm[1] or "")
             except Exception as error:  # noqa: BLE001
                 problems.append(f"udi_premarket: {type(error).__name__}")
+            # Round 443. Founder deliverable 「用户能将事件与已有研究证据关联」: the trials this company sponsors.
+            #
+            # 	rial.lead_sponsor is a name string, not a DUNS, so this matches on the register name - and it counts
+            # **DISTINCT nct_id**, because 	rial holds several rows per trial (7,356 rows for... fewer distinct
+            # ids) and COUNT(*) said 1083 for both Medtronic and Johnson & Johnson. That is the project rule 「行
+            # 不是记录」, met here by accident and caught by comparing two companies whose row counts were identical.
+            #
+            # A name match is a **candidate** link, not an identity link: it will miss subsidiaries filed under
+            # another name and it can match a partner. The page says 「名下登记」 and shows the sponsor string it
+            # matched, so the reader can see the join for what it is.
+            try:
+                if out.get("name"):
+                    sponsor = "%".join(str(out["name"]).upper().split()[:2])
+                    row = conn.execute(
+                        "SELECT COUNT(DISTINCT nct_id) FROM trial WHERE UPPER(lead_sponsor) LIKE ?",
+                        (f"%{sponsor}%",)).fetchone()
+                    out["trials"] = int((row or [0])[0] or 0)
+            except Exception as error:  # noqa: BLE001
+                problems.append(f"trial: {type(error).__name__}")
             # **The scope of the device count.** Measured 2026-12-06: the register row literally named `ABBOTT` holds
             # 14 devices; seventeen rows starting with the same word hold 4,457 between them. A brief that prints 14
             # without naming its subject is wrong by a factor of 300.

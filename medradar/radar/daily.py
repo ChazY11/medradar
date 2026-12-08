@@ -319,6 +319,17 @@ def _item(item: Mapping[str, Any], brief_date: str = "",
                 extra += (f' · 批文记录 <b>{n(context.get("premarket_rows"))}</b> 份，号最大 '
                           f'<code>{esc(context.get("premarket_max"))}</code>（表里没有决定日期，所以不写「最近」）')
             entity += f'<p class="small muted">档案读数：{extra}</p>'
+            # Round 443. Founder deliverable 「用户能将事件与已有研究证据关联」. The registry count above says how much
+            # hardware the company has on file; this says how much research it is running.
+            #
+            # `trial.lead_sponsor` is a **name**, not a DUNS, so this is a candidate join: it misses subsidiaries
+            # filed under other names and can match a partner. The sentence says 「名下登记」 and the count is
+            # `COUNT(DISTINCT nct_id)` - `trial` holds several rows per trial, and `COUNT(*)` reported 1,083 for both
+            # Medtronic and Johnson & Johnson, which is how the distinction was caught.
+            if context.get("trials"):
+                entity += (f'<p class="small muted">ClinicalTrials.gov 上以近似名义登记的在研试验 '
+                           f'<b>{n(context.get("trials"))}</b> 项'
+                           '<span class="muted">（按申办方名称匹配，不是按 DUNS——子公司可能记在别的名字下）</span>。</p>')
             # The scope of that number. Without it 「14 台」 reads as 「Abbott has 14 devices」, which is wrong by a
             # factor of 300: measured 2026-12-06, seventeen rows sharing the prefix hold 4,457 between them.
             if context.get("kindred_entities"):
