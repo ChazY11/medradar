@@ -175,6 +175,41 @@ def _coverage_block(days: int = 30, *, root: Path | None = None,
             f'<p class="daily-days">{"".join(cells)}</p></section>')
 
 
+#: Kinds where a deal stage is meaningful. An approval or a clearance has no 交割.
+_DEAL_KINDS = frozenset({"merger", "licensing", "divestiture"})
+
+#: Round 439. Founder rule 4. Order matters, and the order was measured: 「Acme in talks to buy Beta」 matched 「to
+#: buy」 and was labelled 已签约未交割 when nothing had been signed. Precedence is **已交割 → 仅公告 → 已签约未交割**,
+#: because a completed deal may quote the agreement it closed and talks may quote the deal they are discussing, but
+#: neither may be described as further along than the words support.
+_DEAL_STAGE_MARKERS: tuple[tuple[str, tuple[str, ...]], ...] = (
+    ("已交割", ("completes", "completed", "closes", "closed", "closing", "完成交割", "交割完成", "已完成",
+                "完成收购", "完成出售", "完成剥离")),
+    ("仅公告", ("in talks", "explores", "exploring", "considering", "weighs", "磋商", "洽谈", "考虑",
+                "正在谈判", "接洽")),
+    ("已签约未交割", ("agrees to", "agreed to", "definitive agreement", "signs", "signed", "to acquire",
+                      "to buy", "to sell", "to divest", "拟收购", "拟出售", "拟剥离", "签署", "达成协议",
+                      "收购协议", "购买协议")),
+)
+
+
+def _deal_stage(item: Mapping[str, Any]) -> str:
+    """已完成交割 / 已签约未交割 / 仅公告 / 源里没说明 - decided from the source's own words, never guessed.
+
+    Founder rule 4 says the three states 不得混为一谈. A title with none of these markers gets 「源里没说明」 rather
+    than the most likely reading: an unknown status printed as a known one is the error the rule forbids.
+
+    Returns an empty string for kinds with no deal stage, so a 510(k) clearance does not carry a 交割状态 line.
+    """
+    if str(item.get("kind") or "") not in _DEAL_KINDS:
+        return ""
+    text = " ".join([str(item.get("title") or ""), str(item.get("summary") or "")]).lower()
+    for label, markers in _DEAL_STAGE_MARKERS:
+        if any(marker.lower() in text for marker in markers):
+            return label
+    return "源里没说明"
+
+
 def _item(item: Mapping[str, Any], brief_date: str = "") -> str:
     kind = str(item.get("kind") or "other")
     tone = KIND_TONE.get(kind, "calm")
@@ -249,11 +284,20 @@ def _item(item: Mapping[str, Any], brief_date: str = "") -> str:
     # re-render.
     anchor = str(item.get("event_id") or "").strip()
     anchor_attr = f' id="e{esc(anchor[:10])}"' if anchor else ""
+    # Round 439. Founder rule 4: 每条事实带状态：已完成交割 / 已签约未交割 / 仅公告——三者不得混为一谈.
+    #
+    # Measured 2026-12-08: no item in the brief carried a status, and the day's most important row was
+    # 「Boston Scientific offloads peripheral embolization coils ahead of Penumbra buy」. A reader could not tell
+    # whether that deal had closed, was signed but not closed, or was merely announced - the one distinction the rule
+    # exists for, on the one row where it matters most.
+    stage = _deal_stage(item)
+    stage_line = (f'<p class="small"><b>交割状态</b>：{esc(stage)}</p>' if stage else '')
     return (
         f'<li{anchor_attr} class="daily-item daily-{esc(tone)}{" daily-repeat" if item.get("repeat_of") else ""}">'
         f'<p class="daily-kind">{esc(KIND_LABEL.get(kind, kind))}</p>'
         f'<h3>{esc(item.get("title"))}</h3>'
         + (f'<p class="small">{esc(summary)}</p>' if summary else "")
+        + stage_line
         + judgement
         + entity
         + repeat
