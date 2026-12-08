@@ -5457,6 +5457,11 @@ RISING_MIN_RECENT = _TREND_MIN_PAPERS
 #: (a policy value typed many times) one round later.
 PAGE_TTL = 300.0
 
+#: Round 449. Set inside create_app; the start-up warm-up calls them so the masthead cache is not empty
+#: when the first reader arrives.
+_store_for_warmup = None
+_counts_for_warmup = None
+
 #: Round 445. How long a clean masthead reading is reused. See `_counts`: the `papers` query alone is 2.07 s over
 #: 1,786,476 rows behind a covering index, and the first request after a restart paid 6.57 s for it.
 _COUNTS_TTL = 600.0
@@ -10881,6 +10886,13 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
         if not path.is_file():
             return None
         return UdiReference(str(path))
+
+    # Round 449. Both are closed over `service`, so nothing outside this function can call them - which is why the
+    # start-up warm-up in `product/api.py` had no way to fill the masthead cache before the first reader arrived.
+    # Publishing them here is the smallest way to keep one implementation and still let the app warm it.
+    global _store_for_warmup, _counts_for_warmup
+    _store_for_warmup = _store
+    _counts_for_warmup = lambda s: _counts(s)  # noqa: E731 - the lambda closes over the def below
 
     def _counts(store) -> dict[str, int]:
         # Round 445. **The front page's headline numbers cost 2.2 s on a cold render, and one of them cannot be

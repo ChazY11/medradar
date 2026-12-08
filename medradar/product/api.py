@@ -622,6 +622,34 @@ def create_app(
 
     app.add_middleware(ExportBudget)
     app.state.holder = holder
+    # Round 449. **The masthead cache started empty, so it helped the second reader and not the first.**
+    #
+    # Round 445 measured the deploy-time first request at 0.645 s and I took that as fixed; re-measured 2026-12-08
+    # across two restarts it is **6.81 s**, then 0.007 s. The earlier reading was a cache already filled by an earlier
+    # request in the same process - the first reader after every restart still paid for
+    # `COUNT(DISTINCT paper_id) FROM paper_term` (2.07 s) and the rest.
+    #
+    # So the cache is filled **before** anyone arrives: a daemon thread waits for the start-up work to settle, opens
+    # the store the same way a request would, and calls `_counts` once. A failure here is silent on purpose - `_counts`
+    # caches only clean readings, so a warm-up that cannot read leaves the cache empty and the first request behaves
+    # exactly as it does today.
+    try:
+        import threading as _threading_warm
+
+        def _warm_masthead() -> None:
+            time.sleep(8.0)
+            try:
+                from ..radar import pages as _pages
+
+                store = _pages._store_for_warmup() if hasattr(_pages, "_store_for_warmup") else None
+                if store is not None:
+                    _pages._counts_for_warmup(store)
+            except Exception:  # noqa: BLE001 - a cold cache is the status quo, not a failure
+                pass
+
+        _threading_warm.Thread(target=_warm_masthead, name="masthead-warm", daemon=True).start()
+    except Exception:  # noqa: BLE001 - never stop the app from starting
+        pass
     # Round 199 (program M1): start the build now, in the background, so the first request after a restart answers 503 「warming」 instead of
     # blocking for tens of seconds. `dataset()` calls this again if it is somehow not running, so a failed warm-up self-heals on the next hit.
     try:
