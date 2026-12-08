@@ -863,8 +863,19 @@ def _filing_read(company: str, link: str) -> dict[str, str]:
             _CONTACT = ("investor and media contact", "investor contact", "media contact", "for immediate release",
                         "forward-looking statements", "about ", "contacts:", "investor relations",
                         "this press release", "safe harbor")
+            # Round 535b. **Skipping the contact block landed on the dateline.**
+            #
+            # Measured straight after 535: VERU's title became
+            # 「ET – MIAMI, FL – December 8, 2026 – Veru Inc」 — the wire dateline, which is the same kind of furniture as
+            # the contact block and tells a reader even less. A dateline is a place followed by a date followed by a
+            # dash; that shape is what gets skipped, not the words around it.
+            import re as _re2
+
+            _DATELINE = _re2.compile(r"(^|–\s*)[A-Z][A-Za-z .]{2,24},\s*[A-Z]{2}\s*[–-]\s*[A-Z][a-z]+\s+\d{1,2},\s*\d{4}")
             for sentence in [one.strip() for one in body.split(". ") if one.strip()][:6]:
                 if any(mark in sentence.lower()[:120] for mark in _CONTACT):
+                    continue
+                if _DATELINE.search(sentence[:120]):
                     continue
                 lead = sentence[:400]
                 break

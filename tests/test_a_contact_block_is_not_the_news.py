@@ -75,3 +75,18 @@ def test_the_skip_list_is_narrow_and_named():
 def test_at_most_six_sentences_are_tried():
     """A filing whose whole opening is boilerplate must fall through rather than scan the document."""
     assert "[:6]" in SOURCE[SOURCE.index("_CONTACT = ("):][:2000]
+
+
+def test_a_wire_dateline_is_skipped_too():
+    """Round 535b. Skipping the contact block landed on the dateline.
+
+    Measured straight after 535: VERU's title became 「ET – MIAMI, FL – December 8, 2026 – Veru Inc」. A dateline is a
+    place, a date and a dash — that shape is what gets skipped, not the words around it.
+    """
+    import re
+    source = (ROOT / "tools" / "daily_collect.py").read_text(encoding="utf-8")
+    assert "_DATELINE" in source
+    pattern = re.compile(r"(^|–\s*)[A-Z][A-Za-z .]{2,24},\s*[A-Z]{2}\s*[–-]\s*[A-Z][a-z]+\s+\d{1,2},\s*\d{4}")
+    assert pattern.search("ET – MIAMI, FL – December 8, 2026 – Veru Inc. today announced")
+    assert pattern.search("MIAMI, FL – December 8, 2026 – Veru Inc. today announced")
+    assert not pattern.search("Veru Inc. today announced positive results from its Phase 3 trial.")
