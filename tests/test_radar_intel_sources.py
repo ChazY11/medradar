@@ -20274,3 +20274,30 @@ def test_the_company_index_is_written_not_printed():
     assert "CREATE TABLE IF NOT EXISTS company_index" in tool
     assert "ON CONFLICT(company_key) DO UPDATE" in tool, "幂等：同一家公司重复写不新增行"
     assert "company_index.py --write" in script, "每轮扫描后刷新索引"
+
+
+def test_mhra_is_the_first_non_us_regulatory_lane():
+    """第 170 轮：C 网络此前**全部是美国 FDA**（41,660 条观测、73 条事件，一条外国监管都没有）。
+
+    MHRA 是第一条非美国监管来源。实测 2026-12-09：GOV.UK 搜索 API 返回 3,225 条 MHRA 结果，
+    其中 1,479 条 `medical_safety_alert`、724 条与 device 相关；首轮 60 天窗口取到 11 条观测 → 10 条事件。
+
+    两条必须守住的规矩：
+    1. **它给的是真实发布时间**（GOV.UK 的 `public_timestamp`），所以这条车道能算发现延迟；
+       USAspending 与专利授权只能说"说不了"。
+    2. **不从标题里猜公司**。一条通告说的是器械，从散文里抽厂商是另一个问题、另一种错误率；
+       实体只放监管机构，器械名留在标题里让人看。
+    """
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parents[1]
+    module = (root / "medradar" / "intelligence" / "events" / "mhra.py").read_text(encoding="utf-8")
+    script = (root / "deploy" / "intel" / "scan_events.sh").read_text(encoding="utf-8")
+    registry = (root / "tools" / "ops" / "source_registry.py").read_text(encoding="utf-8")
+
+    assert "filter_organisations" in module and "medicines-and-healthcare-products-regulatory-agency" in module
+    assert '"safety_event"' in module, "安全通告是 safety_event，不是批准"
+    assert 'Entity(name="MHRA", role="regulator"' in module, "实体是监管机构，不从标题猜公司"
+    assert "source_published_at=published" in module, "真实发布时间要进事件，否则不能算延迟"
+    assert "scan_mhra.py" in script, "要接进两小时扫描链"
+    assert '"mhra_alerts"' in registry, "要进台账"
