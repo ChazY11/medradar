@@ -29,6 +29,9 @@ BASE = "https://api.fda.gov/device/{endpoint}.json"
 #: (endpoint, date field, event type, confidence, importance)
 SOURCES: tuple[tuple[str, str, str, float, float], ...] = (
     ("510k", "decision_date", "regulatory_approval", 0.90, 0.55),
+    # Round 165: PMA（上市前批准及其补充）此前**有观测、没有事件**——台账里 999 条 openfda_pma 观测、0 条事件。
+    # 它是 C 网络里最重的一类信号：III 类器械进入市场的那一次批准。重要性高于 510(k)（后者是中低风险通道）。
+    ("pma", "decision_date", "regulatory_approval", 0.90, 0.65),
     ("recall", "event_date_posted", "safety_event", 0.90, 0.70),
     ("event", "date_received", "safety_event", 0.85, 0.60),
 )
@@ -130,6 +133,39 @@ def _events_from_510k(rows: Iterable[dict], *, window: int) -> list[Event]:
     return out
 
 
+def _events_from_pma(rows: Iterable[dict], *, window: int) -> list[Event]:
+    """PMA 决定 → regulatory_approval 事件。补充（S 号）也是事件：换适应症、换型号都算一次监管变化。"""
+    out = []
+    for row in rows:
+        applicant = str(row.get("applicant") or "").strip()
+        trade = str(row.get("trade_name") or "").strip()
+        number = str(row.get("pma_number") or "").strip()
+        supplement = str(row.get("supplement_number") or "").strip()
+        decided = str(row.get("decision_date") or "").strip()
+        code = str(row.get("decision_code") or "").strip()
+        if not number or not decided:
+            continue
+        label = f"{number}" + (f"/{supplement}" if supplement else "")
+        out.append(Event(
+            event_type="regulatory_approval",
+            title=f"{applicant} 获 PMA 批准 {label}：{trade[:60]}",
+            summary=(f"FDA PMA decision {code or '（未给决定码）'} · {trade[:120]}"
+                     + (f" · 补充 {supplement}" if supplement else "")),
+            entities=[Entity(name=applicant or "（无申请人）", role="manufacturer", raw=applicant)],
+            evidence=[Evidence(url=BASE.format(endpoint="pma") + f"?search=pma_number:{number}",
+                               source_type="openfda_pma",
+                               published_at=decided,
+                               quote=f"pma_number={number} decision_date={decided} decision_code={code}",
+                               location="openFDA device/pma")],
+            event_date=decided, event_date_precision="day", source_published_at=decided,
+            status="completed", confidence=0.90, importance=0.65,
+            discovery_phase=_phase(decided),
+            extra={"pma_number": number, "supplement_number": supplement or None,
+                   "decision_code": code or None, "window_days": window, "trade_name": trade},
+        ))
+    return out
+
+
 def _events_from_recall(rows: Iterable[dict], *, window: int) -> list[Event]:
     out = []
     for row in rows:
@@ -189,6 +225,7 @@ def _events_from_maude(rows: Iterable[dict], *, window: int) -> list[Event]:
 
 _BUILDERS = {
     "510k": _events_from_510k,
+    "pma": _events_from_pma,
     "recall": _events_from_recall,
     "event": _events_from_maude,
 }
