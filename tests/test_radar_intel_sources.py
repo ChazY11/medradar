@@ -19794,3 +19794,23 @@ def test_the_ledger_tools_own_usage_is_success():
     done = subprocess.run([sys.executable, str(tool), "definitely-not-a-command"],
                           capture_output=True, text=True, timeout=120)
     assert done.returncode == 2, "未知子命令应当返回 2"
+
+
+def test_the_basis_checker_counts_failures_the_way_the_page_does():
+    """硬化工期 17/30：检查器必须用页面**现在**的口径，而不是它当年修掉的旧口径。
+
+    实测 2026-12-08（reference_slim.db，同一个 GROUP）：
+        美敦力  精确匹配 196,188   大小写不敏感 277,123   ← 页面印 277,123
+        波士顿  精确匹配  80,354   大小写不敏感  82,777   ← 页面印  82,777
+    页面的 `groups._failures` 在 programmes 第 269 轮改成大小写不敏感（登记表把同一家公司拼成
+    `Covidien LP` / `COVIDIEN LP` 两种写法，精确匹配丢了 78,101 条）。检查器当时没跟上，
+    于是它把页面已经修好的 bug 重新推导了一遍，再报页面错——**仪器过时会被读成产品出错**。
+    """
+    from pathlib import Path
+
+    source = (Path(__file__).resolve().parents[1] / "tools" / "basis_check.py").read_text(encoding="utf-8")
+
+    # 实体名必须大写，且 SQL 必须对 company_key 用 UPPER(...)：两者缺一，精确匹配就又回来了
+    assert 'str(row[0]).upper() for row in conn.execute' in source, "实体名要按页面口径大写"
+    assert "WHERE UPPER(company_key) IN" in source, "SQL 必须大小写不敏感"
+    assert "maude_code_scope WHERE company_key IN" not in source, "旧的精确匹配不应再出现"
