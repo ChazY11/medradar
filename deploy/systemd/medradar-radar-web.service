@@ -75,7 +75,14 @@ ProtectControlGroups=yes
 RestrictSUIDSGID=yes
 LockPersonality=yes
 RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
-ReadWritePaths=/srv/medradar/data/radar
+# 参考库所在的**目录**必须可写，因为 SQLite 的 WAL 模式要在库文件旁边创建 `<db>-wal` 与 `<db>-shm`。
+# 只放行库文件本身（`ReadWritePaths=.../reference_slim.db`）看起来更紧，实测却是九个轮次的故障根源：
+# 该目录在 `ProtectSystem=strict` 下是只读的，于是 openat("reference_slim.db-wal", O_RDWR|O_CREAT)
+# 返回 EROFS，SQLite 把它报成 `unable to open database file`，页面再把这次失败说成「注册表里没有这个号码」。
+# 实测 2026-12-08：`nsenter -t <pid> -m -- findmnt -T /srv/medradar` → `ro`，
+# 同 namespace 内 touch 报 Read-only file system；而 sandbox 外的 CLI 一切正常。
+# 更紧的后续方案见 KNOWN_ISSUES K-37：把库搬进 /srv/medradar/data/radar 并统一 MEDRADAR_REFERENCE_DB。
+ReadWritePaths=/srv/medradar/data/radar /srv/medradar
 
 [Install]
 WantedBy=multi-user.target

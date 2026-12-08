@@ -11203,7 +11203,15 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
         # one `x-response-time-ms` cannot: a company name resolves in 0.00-0.10 s yet the page took 3.4-8.2 s.
         from . import phases as _phases
 
-        body = cached(f"device:{query}:{limit}:{from_}:{alias}", 120.0, render)
+        # Round 157：**降级窗口内不缓存**。页面这一层是 120 秒响应缓存，而 store 打不开的窗口里渲染出来的
+        # 是一张「没有找到」——缓存它等于把一次失败放大成两分钟关于覆盖面的假事实。
+        # `recently_degraded()` 在观察到 CANTOPEN 后 60 秒内为真，此期间每次请求重新渲染。
+        from .device_view import recently_degraded as _recently_degraded
+
+        if _recently_degraded():
+            body = render()
+        else:
+            body = cached(f"device:{query}:{limit}:{from_}:{alias}", 120.0, render)
         response = HTMLResponse(body)
         detail = _phases.header()
         if detail:

@@ -576,6 +576,17 @@ class _ScanHandle:
 #: 那是一句关于覆盖面的假声明。这里仍然返回 `[]`（很多调用点依赖它），但把原因留下来供上层判断。
 _LAST_QUERY_ERRORS: list[str] = []
 
+#: 观察到 `unable to open database file` 之后的降级窗口（秒）。存在理由：页面还有一层 120 秒的响应缓存，
+#: CANTOPEN 窗口里渲染出来的那张「没有找到」会被缓存并服务两分钟——**一次失败被放大成两分钟的假事实**。
+#: 命中这里时，页面走"不缓存"的路，每个请求重新渲染，窗口一过自然恢复。
+_DEGRADED_UNTIL = 0.0
+_DEGRADED_SECONDS = 60.0
+
+
+def recently_degraded() -> bool:
+    """这段时间内 store 打不开过：调用方应跳过缓存，而不是把一次失败存两分钟。"""
+    return time.monotonic() < _DEGRADED_UNTIL
+
 
 #: `unable to open database file` 触发的重连次数。这是 `reference.py` 里记着的一次未定性生产故障
 #: （第 45 轮：20:59:40 起每个需要**新连接**的页面都报这个错，持续四分钟，重启才清；schema、权限、fd、磁盘都正常）。
@@ -615,6 +626,8 @@ def _query(reference, sql: str, args: Sequence[Any]) -> list[dict[str, Any]]:
                     return []
             # 记录**这一次调用**重试了几次。第一版写的是全局累计值，日志于是出现
             # 「gave up after 348 retries」——而这一次只试了 3 次。一个数在对错的题目上。
+            global _DEGRADED_UNTIL
+            _DEGRADED_UNTIL = time.monotonic() + _DEGRADED_SECONDS
             _LAST_QUERY_ERRORS.append(f"gave up after {attempts} retries: {last}")
             return []
         _LAST_QUERY_ERRORS.append(f"{type(error).__name__}: {error}")
