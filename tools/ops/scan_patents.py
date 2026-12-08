@@ -47,7 +47,7 @@ def record_observations(store_db: str | Path, events: list[Any], *, run_id: str)
         for event in events:
             extra = dict(event.extra or {})
             patent_id = str(extra.get("patent_id") or "")
-            owner = event.entities[0].name if event.entities else ""
+            owner = next((e.name for e in event.entities if e.role == "owner"), "")
             if not patent_id or not owner:
                 continue
             record_id = f"{patent_id}:{owner}"
@@ -111,7 +111,7 @@ def main(argv: list[str] | None = None) -> int:
     summary = patents_events.summarize(events)
     print(f"  专利事件 {summary['events']} 条 · 权利人 {summary['owners']} 家 · 最新授权日 {summary['newest']}")
     for event in events[:5]:
-        who = event.entities[0].name if event.entities else ""
+        who = next((e.name for e in event.entities if e.role == "owner"), "")
         print(f"    {event.event_date or '无日期'} [{event.event_type}] {who[:30]} · {event.title[:56]}")
 
     if not args.store or args.dry:

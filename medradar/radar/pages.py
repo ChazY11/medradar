@@ -566,8 +566,18 @@ def _landing_tracking(days: int = 5, limit: int = 4) -> str:
         So rows are grouped by what they say, not by which day said it. The whitespace and space variants
         (「获FDA批准」 vs 「获 FDA 批准」) are the same event and collapse together.
         """
-        text = str(row.get("summary") or row.get("title") or "")
-        return "".join(ch for ch in text.lower() if not ch.isspace())[:40]
+        # Round 510c. **Group by the source's headline, not by the model's Chinese summary.**
+        #
+        # Measured 2026-12-09 with summary as the key: the same Medicare coverage decision printed three times as
+        # 「Medicare CGM覆盖扩展不及预期」 / 「CGM的Medicare覆盖扩围窄于预期」 / 「CGM 联邦医保覆盖扩容窄于预期」, and
+        # Boston Scientific's IVL approval split into two groups the same way. The model writes a fresh summary each
+        # day, so the summary cannot be an event's identity.
+        #
+        # The title is the outlet's own words and does not move: 「Boston Scientific wins FDA approval for IVL catheter
+        # to challenge J&J」 is byte-identical on 12-06, 12-07, 12-08 and 12-09. Grouping on it collapsed both
+        # duplicates when measured.
+        text = str(row.get("title") or row.get("summary") or "")
+        return "".join(ch for ch in text.lower() if not ch.isspace())[:60]
 
     rows = []
     for name, data in recurring[:limit]:
