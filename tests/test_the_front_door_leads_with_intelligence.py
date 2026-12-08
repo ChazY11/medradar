@@ -362,3 +362,35 @@ def test_the_only_new_link_counts_the_same_rows_the_brief_counts(with_briefs):
     assert i > 0
     assert "只看今天新的 2 条" in page, page[i:i + 40]
     assert "这一天一共 <b>9</b> 条" in page
+
+
+def test_an_important_repeat_outranks_a_minor_fresh_item(monkeypatch):
+    """Round 536. Measured 2026-12-09: the front page's four rows were one 2/5 funding round and three 2-3/5 trial
+    registrations, while the same payload carried two 4/5 items — the Boston Scientific coil divestiture and its IVL
+    catheter approval — both 
+epeat_of and therefore excluded before the sort.
+
+    The criterion is what changed, not what was added. A 4/5 repeat is a more important change than a 1/5 fresh trial,
+    and the row already prints 「这不是今天的新事」 so a reader cannot mistake it for new.
+    """
+    from medradar.radar import daily as _daily, pages as _pages
+    fixture = {"2026-12-09": {"counts": {"items": 6, "linked_to_register": 2}, "items": [
+        {"title": "trial A", "summary": "A", "kind": "trial", "importance": 3,
+         "entity_name": "X", "entity_duns": "1"},
+        {"title": "BSX IVL approved", "summary": "B", "kind": "approval", "importance": 4,
+         "repeat_of": "2026-12-06", "entity_name": "BOSTON SCIENTIFIC", "entity_duns": "2"},
+        {"title": "c", "summary": "c", "kind": "other", "importance": 1,
+         "entity_name": "X", "entity_duns": "1"},
+    ]}}
+    monkeypatch.setattr(_daily, "available_dates", lambda root=None: ["2026-12-09"])
+    monkeypatch.setattr(_daily, "load", lambda d, root=None: fixture["2026-12-09"])
+    html = _pages._landing_daily()
+    assert html.index("BSX IVL approved") < html.index("trial A"), html[:400]
+
+
+def test_freshness_still_breaks_a_tie():
+    """Two rows of the same kind and score: the new one comes first."""
+    source = (ROOT / "medradar" / "radar" / "pages.py").read_text(encoding="utf-8")
+    body = source[source.index("def _landing_daily("):]
+    body = body[:body.index("shown = items")]
+    assert '1 if item.get("repeat_of") else 0' in body

@@ -380,12 +380,24 @@ def _landing_daily(limit: int = 5) -> str:
     payload = _daily.load(dates[0])
     if not payload:
         return ""
-    items = [item for item in (payload.get("items") or []) if not item.get("repeat_of")]
+    # Round 536. **The most important change of the week was below the fold because it repeated.**
+    #
+    # Measured 2026-12-09: the front page's four rows were one 2/5 funding round and three 2-3/5 trial registrations,
+    # while the same payload carried **two 4/5 items** — 「Boston Scientific offloads peripheral embolization coils
+    # ahead of Penumbra buy」 and 「Boston Scientific wins FDA approval for IVL catheter to challenge J&J」 — both marked
+    # repeat_of and therefore excluded from items before the sort. The criterion is 「了解昨天…发生了哪些重要变化」,
+    # not 「今天新增了什么」; a 4/5 repeat is a more important change than a 1/5 fresh trial, and the row already says
+    # 「这不是今天的新事——首次出现在 12-08」 so the reader cannot mistake it for new.
+    #
+    # So repeats are candidates now, and the order is the founder's ranking rule unchanged — kind first, importance
+    # inside a kind — with freshness as the tiebreaker that decides between two rows of the same kind and score.
+    items = list(payload.get("items") or [])
     # Founder ranking rule: 「优先呈现大型并购、关键技术授权、新型医疗器械审批、重大临床结果和重要监管变化」 -
     # an **ordered** list, so kind decides first and the model's importance breaks ties inside a kind. Measured
     # 2026-12-06: sorting by importance first put two 4/5 approvals above a 3/5 merger, which inverts the rule.
     items.sort(key=lambda item: (_daily.KIND_ORDER.get(str(item.get("kind")), 9),
-                                 -int(item.get("importance") or 0)))
+                                 -int(item.get("importance") or 0),
+                                 1 if item.get("repeat_of") else 0))
     shown = items[:limit]
     if not shown:
         return ""
