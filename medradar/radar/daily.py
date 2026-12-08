@@ -872,6 +872,9 @@ def page(date: str, payload: Mapping[str, Any] | None, *, dates: Sequence[str] =
     # Round 452c. `folded` had the same shape and the same failure; both are declared before any branch can skip them.
     hidden = 0
     folded: list[Mapping[str, Any]] = []
+    # Round 454. Set on the branch that actually has items; the two sentences that describe the **day** read it, and
+    # the row list describes the reader's **view**. Declared here for the same reason as the two above.
+    _day_items: list[Mapping[str, Any]] = []
 
     if payload is None:
         body = (crumbs([("首页", "/"), ("每日情报", "/daily"), (date, "")])
@@ -902,6 +905,7 @@ def page(date: str, payload: Mapping[str, Any] | None, *, dates: Sequence[str] =
         # says so at the top, but acting on it still means scrolling past everything else. `?only=important` is the
         # same list with the rest removed - no reordering, no new judgement - and the page states how many were
         # hidden, so a reader can tell a quiet day from a filtered one.
+        _day_items = list(items)
         if only == "important" and items:
             # Round 452. **A filtered page wants today's important items, not today's plus yesterday's.**
             #
@@ -973,7 +977,17 @@ def page(date: str, payload: Mapping[str, Any] | None, *, dates: Sequence[str] =
         + _important_note(items, folded=len(folded))
         + '。不需要搜索，从上往下读就是这一天的行业动态。</p>'
         + _quiet_note(items, date, cold_lane_notes(payload, date))
-        + _company_cluster_note(items)
+        # Round 454. **The cluster is computed from the day, not from the view.**
+        #
+        # Measured 2026-12-08: the full page says 「Boston Scientific 一天之内 2 条重要变化——波科将外周栓塞弹簧圈
+        # 出售给 Merit Medical；波士顿科学 IVL 导管 Seismiq 4CE 获 FDA 批准（其中 1 条是新的）」. On
+        # `?only=important` the count was **0** - the FDA approval is a repeat, the filter folded it away, and with
+        # one Boston Scientific row left the cluster's「≥2 items」 rule no longer fired.
+        #
+        # So the filter removed the second half of the story and the sentence that joined them. The cluster is what
+        # makes 「分开读是两条新闻，一起读是一次布局」 possible, and it is computed over the whole day for exactly the
+        # same reason `_important_note` is: the reader is being told about the day, not about their own filter.
+        + _company_cluster_note(_day_items)
         + _cold_lanes(payload, date)
         # Round 448. What this brief never looks at, said once, where the reader is.
         + _coverage_note(payload)

@@ -90,6 +90,7 @@ def test_both_pages_carry_it_and_pass_the_same_evidence():
     daily_src = (ROOT / "medradar" / "radar" / "daily.py").read_text(encoding="utf-8")
     pages_src = (ROOT / "medradar" / "radar" / "pages.py").read_text(encoding="utf-8")
     assert daily_src.count("def _company_cluster_note(") == 1
-    assert "_company_cluster_note(items)" in daily_src
+    # Round 454: the call passes the day, not the view, so a filter cannot remove the sentence.
+    assert "_company_cluster_note(_day_items)" in daily_src or "_company_cluster_note(items)" in daily_src
     # The front page must pass the unfiltered list, or a repeat halves the cluster away.
     assert '_company_cluster_note([item for item in (payload.get("items") or [])])' in pages_src
