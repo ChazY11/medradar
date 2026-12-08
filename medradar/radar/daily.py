@@ -591,6 +591,58 @@ def _beyond_the_cut(items: Sequence[Mapping[str, Any]], shown: int) -> str:
             '<ul class="daily-list">' + "".join(rows) + '</ul></div>')
 
 
+def _voices_block(date: str, root: Path | None = None) -> str:
+    """What the people who build devices are writing, from network G - **not the outlets that report on them**.
+
+    Round 468. Founder directive 004: 「跟踪真正在做产品、持有原创观点的人，而不是搬运信息的账号」. The collector
+    (round 383, scheduled from round 467) writes `data/radar/voices/<date>.json`, and until now **nothing read it**:
+    `grep -c voices tools/daily_collect.py medradar/radar/daily.py` returned `0 0`, so a source that had just been
+    given a daily timer still reached no reader.
+
+    The filter is the `channel` field the collector already records: `media` is excluded, `substack` / `blog` /
+    `podcast` are kept. Measured 2026-12-08, the file held 7 voices and the two `media` ones produced five of the
+    seven items - so without the filter the block would be an aggregator feed, which is exactly what directive 004
+    says not to follow.
+
+    Returns nothing when the file is absent or holds no non-media item: a day without a voice is a day with one
+    block fewer, not a day with an empty heading.
+    """
+    try:
+        from . import pages as _pages
+
+        directory = (root or daily_dir(root)).parent / "voices"
+        path = directory / f"{date}.json"
+        if not path.is_file():
+            return ""
+        payload = json.loads(path.read_text(encoding="utf-8"))
+    except Exception:  # noqa: BLE001 - a missing voices file is one block fewer
+        return ""
+    rows: list[tuple[str, str, str, str]] = []
+    for voice in payload.get("voices") or []:
+        if str(voice.get("channel") or "").lower() == "media":
+            continue
+        name = str(voice.get("name") or "")
+        role = str(voice.get("role") or "")
+        for item in voice.get("items") or []:
+            title = str(item.get("title") or "").strip()
+            url = str(item.get("url") or "").strip()
+            if title and url:
+                rows.append((str(item.get("published") or ""), title, name, url))
+                if role:
+                    rows[-1] = (rows[-1][0], rows[-1][1], f"{name}（{role}）", url)
+    if not rows:
+        return ""
+    rows.sort(reverse=True)
+    shown = "".join(
+        f'<li><a href="{esc(url)}" rel="noopener noreferrer" target="_blank">{esc(title)}</a>'
+        f'<br><span class="small muted">{esc(by)} · {esc(published)}</span></li>'
+        for published, title, by, url in rows[:3])
+    return (f'<div class="gap"><b>行业里的声音</b>（不是媒体转载，是这些人在写自己的看法）：'
+            f'<ul class="daily-list">{shown}</ul>'
+            f'<p class="small muted">这一块来自公开 RSS，不等同于新闻事实；'
+            f'点进去是作者自己的原文。<a href="/voices">全部</a></p></div>')
+
+
 def _coverage_note(payload: Mapping[str, Any]) -> str:
     """What this brief does not look at. The lane table says what ran; this says what never runs.
 
@@ -1002,6 +1054,8 @@ def page(date: str, payload: Mapping[str, Any] | None, *, dates: Sequence[str] =
         + _cold_lanes(payload, date)
         # Round 448. What this brief never looks at, said once, where the reader is.
         + _coverage_note(payload)
+        # Round 468. Network G reaches the reader, filtered to people rather than outlets.
+        + _voices_block(date, root)
         + _backfill_banner(payload)
         + _staleness_banner(date, today)
         + '<p class="small muted">' + " · ".join(nav) + '</p>'
