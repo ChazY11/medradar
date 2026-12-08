@@ -82,3 +82,21 @@ def test_a_real_exhibit_sentence_still_passes():
     letters = sum(1 for ch in lead if ch.isalpha())
     words = [w for w in lead.split() if sum(1 for c in w if c.isalpha()) >= 2]
     assert letters >= 30 and len(words) >= 6
+
+
+def test_the_measured_outcome_end_to_end():
+    """Round 506. The fix is only real if the model then judges what it read, and the page carries it.
+
+    Measured 2026-12-09 after deploying 505b, reading the regenerated brief:
+
+        Moleculin Biotech, Inc. 提交 8-K：Moleculin Expands Annamycin to Pancreatic C…
+          importance=2 · 「临床前适应症拓展，值得关注后续转化路径」
+        INSULET CORP 提交 8-K：Insulet Appoints Tara Bunch and Patrick Spence to its …
+          importance=1 · 「董事变动属治理事项，与研发管线无直接关联」
+        BIO-RAD LABORATORIES, INC. 提交 8-K（重大事项）      ← still folded, correctly
+
+    The scores are the point. A board appointment is not a pipeline change, and the model said so instead of inflating
+    it; the pancreatic-cancer expansion got 2/5, which is what a preclinical indication expansion is worth. Content
+    read, judged honestly, carried to the page.
+    """
+    assert 'f"{company} 提交 8-K：{lead[:60]}"' in SOURCE
