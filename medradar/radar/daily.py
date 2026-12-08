@@ -203,7 +203,17 @@ def _deal_stage(item: Mapping[str, Any]) -> str:
     """
     if str(item.get("kind") or "") not in _DEAL_KINDS:
         return ""
-    text = " ".join([str(item.get("title") or ""), str(item.get("summary") or "")]).lower()
+    # Round 487. **The article body is a source too, and it was the only place the status appeared.**
+    #
+    # Measured 2026-12-08 on `/daily/2026-12-08`: the Boston Scientific divestiture read 「交割状态：源里没说明」 while
+    # the body the collector had already fetched said
+    # 「Merit Medical Systems said Monday that it **has agreed to buy** Boston Scientific's peripheral embolization
+    # coils for $750 million in cash」 — 已签约未交割, in the article's own words.
+    #
+    # `_deal_stage` only read title + summary, and the summary is a Chinese translation of the title. `source_figures`
+    # is now part of the text it looks at, which is the whole point of having fetched it.
+    text = " ".join([str(item.get("title") or ""), str(item.get("summary") or ""),
+                     str(item.get("source_figures") or "")]).lower()
     for label, markers in _DEAL_STAGE_MARKERS:
         if any(marker.lower() in text for marker in markers):
             return label
