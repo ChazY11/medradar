@@ -118,6 +118,10 @@ procurement_lane() {
     --intel-db "${MEDRADAR_HOME:-$RADAR}/data/medradar.sqlite" --limit 300 --store "$DB"
 }
 step procurement procurement_lane
+# Round 162: E 网络（知识产权）此前**没有任何来源**——参考库里有 990 件授权，没人把它们变成事件，
+# 而增量的上游（Google Patents XHR）当下返回 503。这里先用已有数据兑现它，并且只认 `applicant`：
+# `query_matched` 行是**我们的检索词**，不是权利人（实测 1,366 行，会把 Salix 的专利算到 Medtronic 头上）。
+step patents "$PY" tools/ops/scan_patents.py --limit 400 --store "$DB"
 split_openfda
 
 echo "[$(date -Is)] events done: $((TOTAL - FAILED))/$TOTAL sources ok"
