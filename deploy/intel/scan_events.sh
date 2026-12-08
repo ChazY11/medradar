@@ -84,9 +84,16 @@ step hkex_news "$PY" tools/ops/scan_hkex.py --days 3 --store "$DB"
 step openfda "$PY" tools/ops/scan_regulatory.py --days 3 --store "$DB"
 # Round 127: `openfda` is one ledger row covering three sub-sources, so its "cadence" hid which of them was late. The regulatory scanner
 # already prints one line per sub-source; record those as their own rows so the latency report can name the slow one instead of the group.
-split_openfda() {
+split_openfda
+
+# Round 167: 公司的跨源索引。雷达的产品问题不是"多少行"，而是**"哪家公司在不止一个网络上动了"**。
+# 实测 2026-12-08：294 家公司有事件，只有 5 家出现在 ≥2 个网络（Boston Scientific 横跨 A/B/C/E/F 共 21 条）。
+# 这个数字此前只存在于一次终端输出里；现在每轮扫描后写进 company_index 表，站点与台账读同一份。
+step company_index "$PY" tools/ops/company_index.py --write() {
   at=$(date -Is)
-  for sub in openfda_510k openfda_recall openfda_maude; do
+  # Round 165: `openfda_pma` 加入分项记账——它此前有 999 条观测、0 条事件（PMA 决定没被抽成事件），
+  # 现在它产出的每一次批准都要能被单独看见，否则"PMA 有没有新批"这个问题的答案还是靠猜。
+  for sub in openfda_510k openfda_recall openfda_maude openfda_pma; do
     line=$(grep -E "^ *$sub " "$WORK/openfda.log" 2>/dev/null | head -1)
     [ -n "$line" ] || continue
     new=$(echo "$line" | grep -oE '新增 [0-9]+' | grep -oE '[0-9]+' || echo 0)
