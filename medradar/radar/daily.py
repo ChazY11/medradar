@@ -757,10 +757,23 @@ def _coverage_note(payload: Mapping[str, Any]) -> str:
     if not lanes:
         return ""
     labels = "、".join(esc(SOURCE_LABEL.get(k) or k) for k in lanes)
+    # Round 494. **The count was right about the news lanes and silent about the sixth source.**
+    #
+    # Measured 2026-12-08 on the live page: this sentence said 「共 5 路」 and listed five, and directly below it the page
+    # printed 「行业里的声音」 - the network G block that has been collected daily since round 467. A reader counting
+    # sources saw five and then a sixth one that the sentence had not mentioned.
+    #
+    # Voices are not a news lane and folding them into the number would overstate the wire: they are authors' own
+    # RSS, opinion rather than reporting. So they are named separately, with what they are.
+    voices = _voices_block(str(payload.get("date") or ""))
+    extra = ""
+    if voices:
+        extra = ('<br>另有一路<b>行业声音</b>：都是作者自己发布的公开 RSS，不是媒体转载，'
+                 '也不计入上面那几路——它们是观点，不是新闻事实。')
     return ('<div class="gap"><b>这份简报只读下面这几路</b>（' + labels + '，共 <b>' + n(len(lanes)) + '</b> 路）。'
             '它<b>看不见</b>欧盟、日本、中国大陆的监管数据库，也不读 PMA 批准、召回和产品注册；'
             '上面没有的东西，不代表那里没发生事。'
-            '<a href="/sources">数据覆盖</a>那页写了库本身还缺什么。</div>')
+            '<a href="/sources">数据覆盖</a>那页写了库本身还缺什么。' + extra + '</div>')
 
 
 def _important_note(items: Sequence[Mapping[str, Any]], shown: int | None = None,

@@ -78,3 +78,17 @@ def test_an_empty_payload_says_nothing():
 def test_daily_prints_it():
     source = (ROOT / "medradar" / "radar" / "daily.py").read_text(encoding="utf-8")
     assert "+ _coverage_note(payload)" in source
+
+
+def test_the_sixth_source_is_named_not_counted():
+    """Round 494. Measured: the sentence said 「共 5 路」 and the page printed a sixth block right below it.
+
+    Voices are authors' own RSS - opinion, not reporting - so folding them into the wire count would overstate it.
+    They are named separately instead, and said to be outside the count.
+    """
+    source = (ROOT / "medradar" / "radar" / "daily.py").read_text(encoding="utf-8")
+    note = source[source.index("def _coverage_note("):]
+    note = note[:note.index("\ndef ")]
+    assert "_voices_block" in note, "the count must know the voices block exists"
+    assert "不计入上面那几路" in note
+    assert "观点，不是新闻事实" in note
