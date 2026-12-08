@@ -115,10 +115,43 @@ def _age_hours(stamp: str | None) -> float | None:
     return (_now() - moment).total_seconds() / 3600.0
 
 
+#: 源明确说"不"的信号。这类失败**不会因为重试变好**：403 是拒绝自动访问，401 是要凭据。
+#: 实测 2026-12-08：`draeger_official` 连续失败 **565** 次（403 Refused），`openalex` **16** 次
+#: （401 CredentialRequired），而台账把两者都记成 DEGRADED——那不是真相：DEGRADED 的意思是
+#: "曾经能用、覆盖在变旧"，而这两个是"永远不可能靠重试恢复"。一个永不恢复的源应当记 BLOCKED 并说清缺什么。
+_PERMANENT_REFUSALS = (
+    ("403", "被拒绝（HTTP 403）：源不接受自动访问"),
+    ("refused", "被拒绝：源不接受自动访问"),
+    ("401", "需要凭据（HTTP 401）"),
+    ("credential", "需要凭据"),
+    ("unauthorized", "需要凭据"),
+)
+
+
+def _permanent_refusal(row: dict) -> str | None:
+    message = str(row.get("last_failure_message") or "").lower()
+    if not message:
+        return None
+    for token, reason in _PERMANENT_REFUSALS:
+        if token in message:
+            return reason
+    return None
+
+
 def classify(row: dict, *, produced_events: bool) -> tuple[str, str]:
     """(状态, 依据)。依据必须能被别人复核。"""
     observations = int(row.get("observations_total") or 0)
     failures = int(row.get("consecutive_failures") or 0)
+    refusal = _permanent_refusal(row)
+    if refusal:
+        # 「连续失败 565 次」会让读者以为我们在猛敲。实测 2026-12-08：draeger 的重试间隔是**每天一次**
+        # （失败记录 07:42/07:44/07:49 逐日），565 因此是 565 天，不是 565 次连击。
+        # 一个数字必须连带说明它的节拍，否则它读起来就是另一个意思。
+        last_attempt = row.get("last_failure_at") or row.get("last_checked_at")
+        since = _age_hours(last_attempt)
+        pace = f"最近一次 {since:.1f} 小时前" if since is not None else "最近一次时间未知"
+        return "BLOCKED", (f"{refusal}；{pace}，累计失败 {failures} 次（按节拍重试，不是连击）；"
+                           f"已有观测 {observations:,} 条——历史数据还在，只是不再增长")
     last_success = row.get("last_success_check_at") or row.get("first_success_at")
     cadence = float(row.get("cadence_hours") or 24)
     age = _age_hours(last_success)
