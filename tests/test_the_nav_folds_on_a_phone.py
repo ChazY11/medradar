@@ -52,15 +52,23 @@ def _css() -> str:
 def test_three_links_stay_visible_and_the_rest_are_folded():
     nav = _nav()
     head, _, tail = nav.partition("<details")
-    assert len(re.findall(r"<a ", head)) == 3, "the three intelligence surfaces stay out of the disclosure"
+    # Round 509: 行业之声 left the nav on founder instruction - the block carried no event a reader could act on,
+    # so the visible surface count went 3 -> 2. The disclosure itself is unchanged.
+    assert len(re.findall(r"<a ", head)) == 2, "the intelligence surfaces stay out of the disclosure"
     assert len(re.findall(r"<a ", tail)) == 9
 
 
-def test_the_three_visible_ones_are_the_intelligence_surfaces():
+def test_the_visible_ones_are_the_intelligence_surfaces():
+    """Round 509, founder instruction: 「首页行业之声换成别的吧，说实话这方面真的没有什么信息」.
+
+    The nav is the front page's own list of what this product offers. A slot labelled 行业之声 kept pushing opinion
+    posts that carry no event; it came out. /voices still answers for anyone who asks.
+    """
     nav = _nav()
     head = nav.partition("<details")[0]
-    for label in ("每日情报", "深度报道", "行业之声"):
+    for label in ("每日情报", "深度报道"):
         assert label in head, label
+    assert "行业之声" not in head
 
 
 def test_the_disclosure_needs_no_script():

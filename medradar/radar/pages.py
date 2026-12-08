@@ -157,7 +157,13 @@ def layout(*, title: str, body: str, active: str = "", meta: str = "") -> str:
         '<span>医疗器械情报</span></div><nav>'
         + link("/daily", "每日情报", "daily")
         + link("/intel", "深度报道", "intel")
-        + link("/voices", "行业之声", "voices")
+        # Round 509, founder instruction: 「首页行业之声换成别的吧，说实话这方面真的没有什么信息」.
+        #
+        # Measured 2026-12-09 by reading the five items the collector returned: 「The Injector Clicked. What Can the
+        # Device Actually Confirm?」, 「A Warning…」 — opinion posts with no event in them and no date on which
+        # something happened. The nav is the front page's own list of what this product offers; a link labelled
+        # 行业之声 would keep pushing it. `/voices` still answers for anyone who asks, and the collector still runs;
+        # what stopped is the claim that it is worth a slot beside the brief.
         + '<details class="nav-more"><summary>更多</summary><div class="nav-more-list">'
         + link("/", "设备查询", "device")
         + link("/paper", "论文反查", "paper")
