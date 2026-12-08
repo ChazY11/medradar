@@ -830,6 +830,20 @@ def landing(*, stats: Mapping[str, Any], examples: Sequence[tuple[str, str]],
             '<h2>最近发表</h2>'
             f'<p class="muted small">所跟踪领域里发表日期最新的 {n(len(recent))} 篇。'
             f'这是"我们手上的论文里最新的"，不是全部新论文；出版日期在未来的期刊预填记录已排除。'
+            # Round 530, closing the display half of K-63. **The reader was told which fields, not what those fields
+            # return.** Measured 2026-12-09: of the eight newest, six had nothing to do with devices —
+            # 「Cultivating rumen methanogens…」 (Microbiology), 「Fuelling the calcium pumps in pancreatic diseases」
+            # (Clinical Toxicology), two Medical Genetics papers. Checked, the specialty list is right: all twenty
+            # fields ARE the twenty device queries, and Microbiology is 「culture medium OR microbial identification
+            # device」 — a literal PubMed search that also matches a paper merely mentioning culture medium.
+            #
+            # Tightening the queries changes what the lane collects, which is a sourcing decision for the founder. What
+            # the page owes a reader meanwhile is to say the queries are literal: an IVD/实验室医学 field will return
+            # papers about the technique, not only about the instrument.
+            '这些领域是用器械相关检索词查 PubMed 得到的——'
+            '体外诊断与检验医学那几路（微生物、临床化学、血液学、病理、毒理、遗传）'
+            '是「培养基」「鉴定仪」「测序试剂」这类词，'
+            '所以里面会出现只提到方法、不涉及某台器械的论文。'
             f'{scope}{more}</p>'
             f'<div class="card"><table><thead><tr><th>发表日期</th><th>标题</th>'
             f'<th>领域</th></tr></thead><tbody>{rows}</tbody></table></div>')
