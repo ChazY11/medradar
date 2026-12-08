@@ -138,6 +138,15 @@ step company_index "$PY" tools/ops/company_index.py --write
 # 比没有指标更坏。判据只有一处（`phase_of_hours`），所以每次扫描后按时间戳重算。
 step phases "$PY" -c "import sys; sys.path.insert(0, '.'); from medradar.intelligence.events.store import EventStore; s = EventStore('$DB'); n = s.recompute_phases(); s.close(); print(f'相位重算 {n} 行')"
 
+# Round 172：目标函数是「公开披露到我们发现的延迟」。这个数此前靠人手工算，每次口径还可能不同
+# （第 169 轮重算相位后 live 从 87 掉到 7）。现在每轮写一行进账本，才能看趋势、也才看得见"多少算不了"。
+# Round 172：目标函数是「公开披露到我们发现的延迟」。这个数此前只在有人手工查的时候存在——无法看趋势，也无法发现它悄悄变坏
+# （第 169 轮重算相位后 live 从 87 掉到 7）。这里每轮 --record 一行进账本。
+# 直接调用、不用 step 包装：报告不是"源"，用 step 会多记一行 found=0 的空行（实测出现过两行 latency）。
+echo "[$(date -Is)] latency"
+"$PY" tools/ops/latency_report.py --db "$DB" --ledger "$OUT" --record > "$WORK/latency.log" 2>&1 || echo "    ! 延迟报告失败（不影响本轮扫描）"
+grep -E "监控起点|中位|说不了" "$WORK/latency.log" 2>/dev/null | head -3
+
 echo "[$(date -Is)] events done: $((TOTAL - FAILED))/$TOTAL sources ok"
 [ "$FAILED" -lt "$TOTAL" ] || exit 1
 exit 0

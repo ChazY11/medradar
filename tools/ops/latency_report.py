@@ -113,6 +113,9 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--json", action="store_true")
     parser.add_argument("--fix-phases", action="store_true",
                         help="把 discovery_phase 列按时间戳重算（列只给页面读，判据始终导出）")
+    parser.add_argument("--record", action="store_true",
+                        help="把这轮的读数追加一行进账本，供看趋势。必须带样本数："
+                             "不带样本量的中位数读起来就是「我们很实时」，而事实上可能九成算不出来")
     args = parser.parse_args(argv)
 
     try:
@@ -186,6 +189,25 @@ def main(argv: list[str] | None = None) -> int:
         with EventStore(args.db) as store:
             touched = store.recompute_phases()
         summary["phases_recomputed"] = touched
+
+    if args.record:
+        # 只记两个数：可测的样本与算不了的比例。目标函数是延迟，但**不可测的比例同样是指标**。
+        unmeasurable = summary["events_total"] - summary["with_timestamps"]
+        row = {
+            "at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+            "source": "latency",
+            "ok": True,
+            "found": summary["eligible_events"],
+            "stored": 0,
+            "updated": 0,
+            "note": (f"监控起点后 {summary['eligible_events']} 条 · 中位 {summary['eligible_median_hours']}h"
+                     f" · 算不了 {unmeasurable}/{summary['events_total']}"),
+        }
+        try:
+            with open(args.ledger, "a", encoding="utf-8") as handle:
+                handle.write(json.dumps(row, ensure_ascii=False) + "\n")
+        except OSError as error:
+            print(f"    账本写不进去（{type(error).__name__}）——本轮读数仍然有效，只是没留痕")
 
     if args.json:
         print(json.dumps(summary, ensure_ascii=False, indent=2))
