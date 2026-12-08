@@ -81,6 +81,9 @@ cd "$REL" || exit 1
 
 step sec_edgar "$PY" tools/ops/scan_commercial_events.py --watchlist --since "$(date -d '3 days ago' +%Y-%m-%d)" --limit 8 --store "$DB"
 step hkex_news "$PY" tools/ops/scan_hkex.py --days 3 --store "$DB"
+# Round 174: A 网络此前只有 SEC（美国）与披露易（香港）。巨潮是第一条中国 A 股来源——
+# 中国械企在 510(k) 里频繁出现，而它们在自家交易所公告了什么，我们此前完全看不到。
+step cninfo "$PY" tools/ops/scan_cninfo.py --days 14 --limit 30 --store "$DB"
 step openfda "$PY" tools/ops/scan_regulatory.py --days 3 --store "$DB"
 # Round 127: `openfda` is one ledger row covering three sub-sources, so its cadence hid which of them was late.
 # The scanner already prints one line per sub-source; record those as their own rows so the latency report can name the slow one.
