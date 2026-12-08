@@ -759,8 +759,19 @@ def _is_hollow(item: Mapping[str, Any]) -> bool:
     **The test is the model's own words, not a heuristic about titles.** It must have said it does not know the
     content, and it must have scored the item at 2 or below. A 8-K the model could interpret - 「或涉临床与融资」 -
     is not hollow, because a reader can act on it.
+
+    Round 465. **A row whose body has been read is no longer hollow, whatever the model says about one remaining
+    gap.** Measured 2026-12-08 after the collector began reading 8-K bodies: the Microbot row carried
+    「Microbot 签3000万美元场内发行协议」 in `summary` and 「未说明资金投向与消耗速度」 in `unknown` - a real filing
+    with one open question - and this function still called it hollow, so it was folded into 「另外 3 家器械公司提交了
+    8-K … 我们读不到它们说了什么」 and the reader never saw the amount.
+
+    So the row must also still *say* it is a bare form: its title has to carry 「（重大事项）」. A row with its own
+    reading is rendered, and its `unknown` appears beside it as the gap it is.
     """
     if str(item.get("kind")) not in ("other", "filing"):
+        return False
+    if "（重大事项）" not in str(item.get("title") or ""):
         return False
     gap = str(item.get("unknown") or "")
     if "未披露" not in gap and "未说明" not in gap:
