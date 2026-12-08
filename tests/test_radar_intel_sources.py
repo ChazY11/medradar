@@ -19866,3 +19866,20 @@ def test_a_failed_lookup_is_never_cached_as_a_fact():
     assert "lookup_failed" in source, "缓存判断里必须出现这个缺口"
     assert "name_scan_stopped_at_budget" in source, "扫描被截断同样不是事实"
     assert "cacheable = bool(fingerprint) and not (" in source, "缓存必须由「无失败缺口」决定"
+
+
+def test_a_submission_number_that_exists_is_found_even_with_an_unusual_prefix():
+    """硬化工期 23/30：前缀是形状猜测，表才是事实。
+
+    实测 2026-12-08：`udi_premarket.submission_number = 'BK040066'` 真实存在（指向 `di:29120017573344`，
+    该器械也在库里；全库 5,634 个批文号 100% 有器械关联、零悬空指针），而 `/device?query=BK040066`
+    回「注册表里没有这个号码」——因为解析器只认 `K` 开头的形状。**一句关于覆盖面的假话。**
+    """
+    from pathlib import Path
+
+    source = (Path(__file__).resolve().parents[1] / "medradar" / "radar" / "device_view.py").read_text(encoding="utf-8")
+
+    assert "SELECT 1 FROM udi_premarket WHERE submission_number = ?" in source, \
+        "查表必须是第一步：表里有就按批文号解析，不看前缀"
+    # 形状分支要保留（形状对但表里没有时仍值得走一次，兼容旧行为）
+    assert 'upper.startswith("K") and upper[1:].isdigit()' in source
