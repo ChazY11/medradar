@@ -60,3 +60,14 @@ def test_the_dropped_elements_are_named():
     source = (ROOT / "tools" / "filing_text.py").read_text(encoding="utf-8")
     for element in ("script", "style", "nav", "header", "footer", "aside", "form"):
         assert element in source, element
+
+
+def test_site_chrome_phrases_are_removed_from_a_body():
+    """Round 527b. Measured on the live page: 「An article from Dive Brief …」, 「Skip to main content CONTINUE …」 and
+    「… CONTINUE TO SITE ➞ Informa TechTarget | BioPharma Di…」 all survived the tag-level filter, because they sit in
+    ordinary paragraphs rather than in <nav>. They have to be recognised by their words."""
+    source = (ROOT / "tools" / "daily_collect.py").read_text(encoding="utf-8")
+    body = source[source.index("def _body_figures("):]
+    body = body[:body.index("\ndef ")]
+    for phrase in ("CONTINUE TO SITE", "An article from ", "Skip to main content", "Informa TechTarget"):
+        assert phrase in body, phrase

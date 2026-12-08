@@ -312,6 +312,20 @@ def _body_figures(url: str, *, limit: int = 3, timeout: float = 25.0) -> str:
         if len(raw) < 400:
             return ""
         body = filing_text.text_of(raw)
+        # Round 527b. **The site's own sentences are not the article's.**
+        #
+        # `text_of` now drops `<nav>`, `<script>` and friends, which removed the menu and the inline JS. What survived
+        # and was measured on the live page the same hour: 「An article from Dive Brief …」, 「Skip to main content
+        # CONTINUE …」, 「… | MedTech Dive Skip to main content」. Those are chrome inside ordinary `<p>`/`<a>` tags, so a
+        # tag-level filter cannot see them; they have to be recognised by their words.
+        #
+        # Only whole chrome phrases are removed, so a sentence that merely mentions a site name survives.
+        for phrase in ("An article from ", "Dive Brief: ", "Dive Brief ", "Skip to main content",
+                       "CONTINUE READING", "CONTINUE TO SITE", "Advertisement", "Sign up for ",
+                       "Subscribe to ", "Informa TechTarget", "BioPharma Dive", "➞"):
+            body = body.replace(phrase, " ")
+        body = body.replace("| MedTech Dive", " ").replace(" - MedTech Dive", " ")
+        body = " ".join(body.split())
         kept: list[str] = []
         for sentence in filing_text.split_sentences(body):
             if 40 <= len(sentence) <= 300 and _FIGURE.search(sentence):
