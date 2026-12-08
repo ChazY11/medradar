@@ -241,8 +241,16 @@ def _item(item: Mapping[str, Any], brief_date: str = "") -> str:
                       '<span class="muted">（编辑推断，依据是标题与来源摘要，不是原文全文）</span></p>')
     if item.get("unknown"):
         judgement += f'<p class="small muted"><b>还不知道的</b>：{esc(item.get("unknown"))}</p>'
+    # Round 435. **An id, so ``「在第 1、15、23 位」`` can be clicked.**
+    #
+    # Round 433 put the positions of the important items in the opening sentence, which tells a reader with ten
+    # minutes that something is worth scrolling for - and then makes them scroll through thirteen routine clearances
+    # to find it. `event_id` is already stable and unique in the brief, so the anchor costs nothing and survives a
+    # re-render.
+    anchor = str(item.get("event_id") or "").strip()
+    anchor_attr = f' id="e{esc(anchor[:10])}"' if anchor else ""
     return (
-        f'<li class="daily-item daily-{esc(tone)}{" daily-repeat" if item.get("repeat_of") else ""}">'
+        f'<li{anchor_attr} class="daily-item daily-{esc(tone)}{" daily-repeat" if item.get("repeat_of") else ""}">'
         f'<p class="daily-kind">{esc(KIND_LABEL.get(kind, kind))}</p>'
         f'<h3>{esc(item.get("title"))}</h3>'
         + (f'<p class="small">{esc(summary)}</p>' if summary else "")
@@ -410,7 +418,12 @@ def _important_note(items: Sequence[Mapping[str, Any]]) -> str:
     if not fresh:
         return f'<b>{len(important)}</b> 条标了重要变化，但都是往期已经报过的，没有新的'
     # Positions are 1-based and count only what a reader sees, which is the same `shown` list the page lists.
-    where = "、".join(str(position) for position, item in enumerate(items, start=1)
+    # Round 435: each position is a link to that item's anchor, so 「在第 15 位」 can be used rather than obeyed.
+    def _jump(item: Mapping[str, Any], position: int) -> str:
+        anchor = str(item.get("event_id") or "").strip()
+        return (f'<a href="#e{esc(anchor[:10])}">{position}</a>' if anchor else str(position))
+
+    where = "、".join(_jump(item, position) for position, item in enumerate(items, start=1)
                       if int(item.get("importance") or 0) >= _IMPORTANT_AT and not item.get("repeat_of"))
     return (f'<b>{len(important)}</b> 条标了 <b>{_IMPORTANT_AT} 分及以上</b>的重要变化，'
             f'其中 <b>{len(fresh)}</b> 条是新的（在第 {where} 位）')
