@@ -336,3 +336,6 @@ def test_whitespace_variants_are_the_same_event():
     body = source[source.index("def _landing_tracking("):]
     body = body[:body.index("\ndef ")]
     assert "if not ch.isspace()" in body
+    # Round 510c: the key is the outlet's headline, not the model's summary. Measured - with summary as the key the
+    # same Medicare decision printed three times under three different Chinese wordings.
+    assert 'row.get("title") or row.get("summary")' in body
