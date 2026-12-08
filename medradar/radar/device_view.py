@@ -587,7 +587,12 @@ def _query(reference, sql: str, args: Sequence[Any]) -> list[dict[str, Any]]:
             # 第 155 轮实测：这个窗口是**秒级**的。同一分钟里 `db_watch.log` 记录到库的 mtime 在 16:30:33 变化，
             # 而两次 CANTOPEN 落在 16:30:45 / 16:30:56（inode 全程不变 789943，不是文件被替换）。
             # 一次重试撑不过秒级抖动，所以给一个有上限的退避：3 次、合计约 1.5 秒。
+            # 第 155 轮进一步实测：CANTOPEN 与 `intel/pipeline.py all` 的写入阶段相关——
+            # 该进程在跑时（PID 1342497，库 mtime 16:54:04），同一时刻 medradar 用户用 CLI 打开这个库只需 0.0 秒，
+            # 而 web 进程连续多分钟打不开。所以这是"写入期间的窗口"，不是权限或磁盘问题。
+            attempts = 0
             for delay in (0.15, 0.4, 0.9):
+                attempts += 1
                 _OPEN_RETRIES += 1
                 time.sleep(delay)
                 try:
@@ -601,7 +606,9 @@ def _query(reference, sql: str, args: Sequence[Any]) -> list[dict[str, Any]]:
                 except Exception as retry_error:  # noqa: BLE001
                     _LAST_QUERY_ERRORS.append(f"retry {type(retry_error).__name__}: {retry_error}")
                     return []
-            _LAST_QUERY_ERRORS.append(f"gave up after {_OPEN_RETRIES} retries: {last}")
+            # 记录**这一次调用**重试了几次。第一版写的是全局累计值，日志于是出现
+            # 「gave up after 348 retries」——而这一次只试了 3 次。一个数在对错的题目上。
+            _LAST_QUERY_ERRORS.append(f"gave up after {attempts} retries: {last}")
             return []
         _LAST_QUERY_ERRORS.append(f"{type(error).__name__}: {error}")
         return []
