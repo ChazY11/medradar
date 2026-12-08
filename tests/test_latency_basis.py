@@ -86,3 +86,30 @@ def test_the_media_lane_keeps_real_publication_times():
     assert len(events) == 1
     assert events[0].source_published_at == "2026-12-08T15:27:07-05:00"
     assert events[0].event_type == "product_launch"
+
+
+def test_a_media_item_is_identified_by_its_own_link():
+    """第 177 轮：`notice` 实体原来存的是 **feed 名**，于是同一 feed 的所有条目拿到同一个 `event_id`
+    并互相覆盖——实测 news_mpo 10 条观测只剩 1 条事件。这与 MHRA / Health Canada 是同一个坑。
+
+    同时修掉两个更小的问题：
+    * 标题里的 HTML 实体要还原（`&#8217;` 是弯引号）；
+    * `"ct "` 会把 `Project Operational` 判成器械（实测假阳性），必须写成 `ct scanner` / `ct scan`。
+    """
+    from medradar.intelligence.events.rss_media import is_device_headline, parse
+
+    assert is_device_headline("Providers Need a Tool to Better Project Operational Costs") is False
+    assert is_device_headline("CT scanner wins clearance") is True
+
+    feed = {"source_id": "news_t", "name": "Trade", "url": "http://x", "device_only": "1"}
+    xml = ("<rss><channel>"
+           "<item><title>A&#8217;s device line</title><link>http://x/a</link>"
+           "<pubDate>Tue, 08 Dec 2026 15:27:07 -05</pubDate></item>"
+           "<item><title>B device line</title><link>http://x/b</link>"
+           "<pubDate>Tue, 08 Dec 2026 15:27:07 -05</pubDate></item>"
+           "</channel></rss>")
+    events = parse(xml, feed=feed)
+    assert len(events) == 2
+    # 两条同 feed、同日的事件必须各有各的身份
+    assert events[0].event_id != events[1].event_id
+    assert "&#" not in events[0].title, "标题里的实体要还原"

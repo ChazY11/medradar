@@ -31,7 +31,7 @@ RADAR_DB = "/srv/medradar/data/radar/radar.db"
 NETWORKS = {
     "A 商业与战略": ["sec_edgar", "hkex_news", "cninfo_announcements"],
     "B 媒体与长尾": ["draeger_official", "philips_official",
-                     "news_medtechdive", "news_mdo", "news_prnews_health", "news_medcity", "news_devicetalks"],
+                     "news_medtechdive", "news_mdo", "news_prnews_health", "news_devicetalks", "news_mpo", "news_odt"],
     "C 监管": ["openfda_device", "openfda_recall", "openfda_pma", "openfda_maude",
                 "openfda_510k", "mhra_alerts"],
     "D 科研与临床": ["crossref", "openalex", "europepmc", "pubmed", "nih_reporter", "preprints"],
@@ -41,10 +41,16 @@ NETWORKS = {
 
 #: 事件扫描器实际覆盖的来源（round 111-112 建的）。它不在台账里，因为还写 JSONL 而不是 radar.db。
 EVENT_SOURCES = {
-    "news_medcity": {
+    "news_mpo": {
         "adapter": "medradar/intelligence/events/rss_media.py + tools/ops/scan_rss_media.py",
-        "covers": "MedCity News RSS → B 网络（健康科技媒体）；标题须含器械词",
-        "evidence": "round 176 实测：feed 200、30 条条目；标题器械过滤后 1 条；pubDate 是真实发布时间",
+        "covers": "MPO Magazine RSS → B 网络（器械制造/设计媒体，feed 本身只谈器械）",
+        "evidence": "round 177 实测：feed 200、10 条条目全部收（device_only 不再按标题器械词过滤）；"
+                    "pubDate 是真实发布时间",
+    },
+    "news_odt": {
+        "adapter": "medradar/intelligence/events/rss_media.py + tools/ops/scan_rss_media.py",
+        "covers": "Orthopedic Design & Technology RSS → B 网络（骨科器械媒体）",
+        "evidence": "round 177 实测：feed 200、10 条条目全部收；样本含「J&J 的 DePuy Synthes 拆分」",
     },
     "news_devicetalks": {
         "adapter": "medradar/intelligence/events/rss_media.py + tools/ops/scan_rss_media.py",

@@ -30,16 +30,26 @@ from typing import Any, Iterable
 from .schema import Event, Entity, Evidence
 
 #: feed 清单。`source_id` 决定台账里的一行；`name` 是给人看的媒体名。
+#: `device_only` 表示"这个媒体本身就只报道器械"。对这类 feed **不再按标题器械词过滤**——
+#: 第 177 轮实测：MedCity News 的 30 条标题里**没有一条**是器械新闻（健康 IT/支付/药物），
+#: 而它唯一"通过"筛的是 `Project Operational` 里的 `ct ` 造成的假阳性。
+#: 一个不覆盖器械的媒体留在名单里，只会稀释 B 网络；换掉它，并把过滤规则交给 feed 的性质决定。
 FEEDS: tuple[dict[str, str], ...] = (
-    {"source_id": "news_medcity", "name": "MedCity News", "url": "https://medcitynews.com/feed/"},
-    {"source_id": "news_devicetalks", "name": "DeviceTalks", "url": "https://www.devicetalks.com/feed/"},
+    {"source_id": "news_devicetalks", "name": "DeviceTalks", "url": "https://www.devicetalks.com/feed/",
+     "device_only": "1"},
+    {"source_id": "news_mpo", "name": "MPO Magazine",
+     "url": "https://www.mpo-mag.com/feed/", "device_only": "1"},
+    {"source_id": "news_odt", "name": "Orthopedic Design & Technology",
+     "url": "https://www.odtmag.com/feed/", "device_only": "1"},
 )
 
 #: 器械词：与 `cninfo.py` 同一套判据思路，宁可窄一点——B 网络的噪声主要是"不是器械"。
 DEVICE_TOKENS = (
     "device", "devices", "implant", "catheter", "stent", "surgical", "robot", "robotic",
     "diagnostic", "imaging", "monitor", "pacemaker", "insulin pump", "prosthe", "endoscop",
-    "wearable", "sensor", "ivd", "assay", "ultrasound", "mri", "ct ", "ventilator", "dialys",
+    # `"ct "` 会把 `Project Operational` 判成器械（实测假阳性），必须写成完整的 `ct scan` / `ct scanner`。
+    "wearable", "sensor", "ivd", "assay", "ultrasound", "mri", "ct scanner", "ct scan",
+    "ventilator", "dialys",
 )
 
 #: 产品类词 → product_launch；其余 → corporate_change。
@@ -55,10 +65,13 @@ _TAG = {
 
 
 def _text(item: str, tag: str) -> str:
+    import html as _html
+
     match = _TAG[tag].search(item)
     if not match:
         return ""
-    return re.sub(r"<[^>]+>", "", match.group(1)).strip()
+    # RSS 里 `&#8217;` 是弯引号、`&#038;` 是 &：不还原，事件标题里就留着实体（实测第 177 轮）。
+    return _html.unescape(re.sub(r"<[^>]+>", "", match.group(1)).strip())
 
 
 def _published(raw: str) -> datetime | None:
@@ -92,13 +105,18 @@ def parse(xml: str, *, feed: dict[str, str], limit: int = 30) -> list[Event]:
         title = _text(chunk, "title")
         link = _text(chunk, "link")
         moment = _published(_text(chunk, "pubDate"))
-        if not title or not link or not is_device_headline(title):
+        if not title or not link:
+            continue
+        if not feed.get("device_only") and not is_device_headline(title):
             continue
         out.append(Event(
             event_type=classify(title),
             title=f"{feed['name']}：{title}"[:300],
             summary=(f"行业媒体 {feed['name']} · {title}")[:1200],
-            entities=[Entity(name=feed["name"], role="notice", raw=link)],
+            # 标识必须是**这一条**的，不是这个 feed 的：用 feed 名会让同一 feed 的所有条目拿到同一个
+            # `event_id` 并互相覆盖（实测第 177 轮：10 条观测只剩 1 条事件）。这与 MHRA/Health Canada 是同一个坑。
+            entities=[Entity(name=link.rstrip("/").rsplit("/", 1)[-1][:120] or title[:120],
+                             role="notice", raw=link)],
             evidence=[Evidence(
                 url=link,
                 source_type=feed["source_id"],
