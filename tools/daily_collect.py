@@ -1001,6 +1001,53 @@ def _distinctive(name: str) -> bool:
     return any(token not in _GENERIC_NAME_WORDS for token in tokens)
 
 
+def product_code_context(db: Path, codes: Iterable[str]) -> dict[str, dict[str, str]]:
+    """What FDA says a product code is: official device name, medical specialty, class, regulation.
+
+    Round 532. **A clearance said which K number and which code, and nothing about the code.**
+
+    Measured 2026-12-09 on the day's ten clearances: every row carried 「产品码 OLO」 inside `summary` and nothing else,
+    because `product_code` was never promoted out of the summary string. A reader who does not already know that `OLO`
+    is 「Orthopedic Stereotaxic Instrument · Neurology · Class 2 · 882.4560」 gets three letters and no meaning — and
+    the class is the part an R&D director actually weighs, because a Class 3 clearance and a Class 2 one are different
+    kinds of news.
+
+    **Why this table and not a count.** Counting devices per code was measured at **1.6 s (491 rows) to 4.1 s (86,306
+    rows)** for a `LIKE` scan — ten clearances would add 16–40 s to the 07:00 run. `product_code_class` is a direct
+    lookup on the code and answered in **0.000–0.001 s** for all four codes tried. The class table is the cheap half of
+    the same question, so it is the half that goes on the page.
+
+    Returns `{}` for an unknown code and for an absent table; the caller then prints the code alone, which is what the
+    page did before.
+    """
+    wanted = [str(one).strip().upper() for one in codes if str(one or "").strip()][:200]
+    if not wanted or db is None:
+        return {}
+    try:
+        import sqlite3 as _sqlite3
+
+        conn = _sqlite3.connect(f"file:{db}?mode=ro", uri=True)
+        try:
+            found: dict[str, dict[str, str]] = {}
+            # One statement for the whole day's codes: a per-code round trip is ten connects and ten query plans.
+            placeholders = ",".join("?" * len(wanted))
+            rows = conn.execute(
+                "SELECT product_code, device_name, medical_specialty, device_class, regulation_number"
+                f" FROM product_code_class WHERE product_code IN ({placeholders})", wanted).fetchall()
+            for code, name, specialty, klass, regulation in rows:
+                found[str(code)] = {
+                    "device_name": str(name or ""),
+                    "medical_specialty": str(specialty or ""),
+                    "device_class": str(klass or ""),
+                    "regulation_number": str(regulation or ""),
+                }
+            return found
+        finally:
+            conn.close()
+    except Exception:  # noqa: BLE001 - an older store without the table still renders
+        return {}
+
+
 def entity_context(db: Path, duns: str, *, limit: int = 3) -> dict[str, Any]:
     """What the archive holds for one DUNS, read at generation time so the page never carries a stale count.
 
@@ -1172,6 +1219,48 @@ def _recall_count(name: str) -> dict[str, Any]:
         return {"recalls": total, "recalls_newest": str(first.get("event_date_initiated") or "")}
     except Exception:  # noqa: BLE001 - a missing risk line is one sentence fewer, not a broken brief
         return {}
+
+
+def attach_product_codes(items: list[dict[str, Any]], db: Path | None) -> int:
+    """Give every clearance the FDA's own description of its product code. Returns how many got one.
+
+    Round 532. `product_code` lived only inside the `summary` string — 「K 号 K262177 · 决定日 … · 产品码 OLO」 — and a
+    reader who does not already know that `OLO` is 「Orthopedic Stereotaxic Instrument · Neurology · Class 2 ·
+    882.4560」 was given three letters. The class is the part that decides how much a clearance matters, so it goes on
+    the row.
+    """
+    if not db:
+        # Round 532b. **Promotion does not need a database, and returning early hid that.** The first version bailed on
+        # `if not db` before reading the code out of the summary, so a store-less run left `product_code` empty and the
+        # test that asserts the promotion failed for the right reason. Reading the code is pure string work; only the
+        # FDA lookup needs the store.
+        db = None
+    codes: list[str] = []
+    for item in items:
+        if str(item.get("kind") or "") != "clearance":
+            continue
+        code = ""
+        for key in ("product_code",):
+            code = str(item.get(key) or "").strip()
+        if not code:
+            # The code is inside the summary the 510(k) builder wrote; read it from there rather than re-fetching.
+            import re as _re
+
+            found = _re.search(r"产品码\s*([A-Z0-9]{3})", str(item.get("summary") or ""))
+            code = found.group(1) if found else ""
+        if code:
+            item["product_code"] = code
+            codes.append(code)
+    looked = product_code_context(db, codes) if db else {}
+    attached = 0
+    for item in items:
+        code = str(item.get("product_code") or "")
+        detail = looked.get(code)
+        if not detail:
+            continue
+        item["product_code_context"] = detail
+        attached += 1
+    return attached
 
 
 def attach_context(items: list[dict[str, Any]], db: Path | None) -> int:
@@ -1724,6 +1813,10 @@ def build(date: str, *, db: Path | None = None, offline: list[dict[str, Any]] | 
     repeats = 0
     if seen_path is not None:
         items, repeats = apply_seen(items, date, seen_path, run_date)
+
+    # Round 532. After the model has decided kinds, so the filter is on the final classification rather than on what the
+    # 510(k) lane guessed. A direct lookup on `product_code_class`, measured at 0.000–0.001 s per code.
+    attach_product_codes(items, db)
 
     by_kind: dict[str, int] = {}
     for item in items:

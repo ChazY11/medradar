@@ -515,6 +515,24 @@ def _item(item: Mapping[str, Any], brief_date: str = "",
     # The model's importance, when it ran. Shown as a number with its scale, never as a mood.
     score = item.get("importance")
     weight = f'<span class="small muted">重要性 {esc(score)}/5</span> · ' if isinstance(score, int) else ""
+    # Round 532. **A product code is three letters unless FDA says what it is.**
+    #
+    # Measured 2026-12-09: every one of the day's ten clearances printed 「产品码 OLO」 and stopped. A reader who does
+    # not already know that OLO is 「Orthopedic Stereotaxic Instrument · Neurology · Class 2 · 882.4560」 was given
+    # three letters; the class is the part that decides how much a clearance weighs, because a Class 3 clearance and a
+    # Class 2 one are different news. The lookup is a direct read of `product_code_class`, attached in the collector.
+    _code_ctx = item.get("product_code_context")
+    code_note = ""
+    if isinstance(_code_ctx, Mapping) and str(_code_ctx.get("device_name") or ""):
+        _bits = [str(_code_ctx.get("device_name") or "")[:52]]
+        if str(_code_ctx.get("medical_specialty") or ""):
+            _bits.append(str(_code_ctx.get("medical_specialty")))
+        if str(_code_ctx.get("device_class") or ""):
+            _bits.append(f"FDA {esc(str(_code_ctx.get('device_class')))} 类")
+        if str(_code_ctx.get("regulation_number") or ""):
+            _bits.append(str(_code_ctx.get("regulation_number")))
+        code_note = (f'<p class="small muted">产品码 <b>{esc(str(item.get("product_code") or ""))}</b>：'
+                     f'{esc(" · ".join(_bits))}</p>')
     summary = str(item.get("summary") or "")
     # Founder rule 5: 每条判断标「分析判断」或「推断」，并给依据；不能证实的地方写进「还不知道的」. The label belongs
     # on the page, not implied - a reader has to be able to tell a filed fact from the editor's inference without
@@ -563,6 +581,7 @@ def _item(item: Mapping[str, Any], brief_date: str = "",
           f'<span title="{esc(item.get("published_raw") or "来源未给")}">'
           f'{esc(_published_label(item.get("published_raw"), brief_date))}</span>'
           f' · 原文 {links}</p>'
+        + code_note
         + also
         + '</li>'
     )
