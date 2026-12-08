@@ -52,3 +52,37 @@ def test_the_fpds_helper_returns_aware_timestamps_or_nothing():
     # 拿不到就是 None，不猜
     assert _fpds_modified({"payload": None}) is None
     assert _fpds_modified({"payload": "not json"}) is None
+
+
+def test_the_media_lane_keeps_real_publication_times():
+    """第 176 轮：B 网络三个抓取器合计只有 13 条事件，而行业媒体 RSS 里带**真实的 `pubDate`**。
+
+    实测 2026-12-09 探测：MedCity News 200/30 条、DeviceTalks 200/3 条；GDELT 对本出口 IP 持续 429（限流按 IP），
+    MassDevice / Fierce* 403 / 522。所以这条车道只收能取到的，并且**明确记下**哪些不行。
+
+    两个必须守住的规矩（都有实测代价）：
+    1. `pubDate` 是发布时间，不是取数时间——它进 `source_published_at`，相位由它导出。
+    2. RSS 里 `-05`（缺分钟）是合法写法，但 `parsedate_to_datetime` 会读成 `-00:05`，**时间因此偏 5 小时**。
+    """
+    import sys
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parents[1]
+    sys.path.insert(0, str(root))
+    from medradar.intelligence.events.rss_media import _published, is_device_headline, parse
+
+    # 1) 时区偏移必须被读懂
+    assert _published("Tue, 08 Dec 2026 15:27:07 -05").utcoffset().total_seconds() == -5 * 3600
+    assert _published("Tue, 08 Dec 2026 15:27:07 -0500").utcoffset().total_seconds() == -5 * 3600
+
+    # 2) 器械词过滤：健康科技媒体大量报道药物与支付
+    assert is_device_headline("Surgical robot wins FDA clearance") is True
+    assert is_device_headline("Insurer raises premiums for 2027") is False
+
+    # 3) 解析出的发布时间进事件
+    xml = ("<rss><channel><item><title>Robotic catheter wins clearance</title><link>http://a</link>"
+           "<pubDate>Tue, 08 Dec 2026 15:27:07 -05</pubDate></item></channel></rss>")
+    events = parse(xml, feed={"source_id": "news_test", "name": "Test", "url": "http://x"})
+    assert len(events) == 1
+    assert events[0].source_published_at == "2026-12-08T15:27:07-05:00"
+    assert events[0].event_type == "product_launch"
