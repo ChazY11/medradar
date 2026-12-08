@@ -71,3 +71,22 @@ def test_site_chrome_phrases_are_removed_from_a_body():
     body = body[:body.index("\ndef ")]
     for phrase in ("CONTINUE TO SITE", "An article from ", "Skip to main content", "Informa TechTarget"):
         assert phrase in body, phrase
+
+
+def test_the_measured_chrome_run_is_removed():
+    """Round 528. Read the bytes of the Relief Cardiovascular page and the leading run was:
+
+        Relief Cardiovascular raises \ for heart failure clinical trials | MedTech Dive Skip to main content
+        CONTINUE TO SITE => Informa TechTarget | BioPharma Dive Healthcare Dive Xtelligent Health IT Explore our
+        brands An Informa TechTarget Publication People also ask Loading questions... An article from Dive Brief
+        Relief Cardiovascular raises \ for ...
+
+    A title, a brand menu, a people-also-ask widget, the headline again, then the article. Measured after stripping:
+    body stays **5,963 characters** and opens with the headline followed by 「The Series B …」.
+    """
+    source = (ROOT / "tools" / "daily_collect.py").read_text(encoding="utf-8")
+    body = source[source.index("def _body_figures("):]
+    body = body[:body.index("\ndef ")]
+    for phrase in ("| MedTech Dive", "| Healthcare Dive", "Xtelligent", "Explore our brands",
+                   "An Informa TechTarget Publication", "People also ask", "Loading questions"):
+        assert phrase in body, phrase

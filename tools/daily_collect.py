@@ -320,9 +320,24 @@ def _body_figures(url: str, *, limit: int = 3, timeout: float = 25.0) -> str:
         # tag-level filter cannot see them; they have to be recognised by their words.
         #
         # Only whole chrome phrases are removed, so a sentence that merely mentions a site name survives.
+        # Round 528. **The rest of the chrome, measured from the bytes rather than guessed.**
+        #
+        # Read `/srv/medradar/r.html` for the Relief Cardiovascular piece and the leading 240 characters are:
+        #
+        #     Relief Cardiovascular raises $62M for heart failure clinical trials | MedTech Dive Skip to main content
+        #     CONTINUE TO SITE ➞ Informa TechTarget | BioPharma Dive Healthcare Dive Xtelligent Health IT Explore our
+        #     brands An Informa TechTarget Publication People also ask Loading questions... An article from Dive Brief
+        #     Relief Cardiovascular raises $62M for …
+        #
+        # A `<title>`, a brand menu, a "people also ask" widget, then the headline again, then the article. Every one of
+        # those is inside an ordinary element, so only the words identify them.
         for phrase in ("An article from ", "Dive Brief: ", "Dive Brief ", "Skip to main content",
                        "CONTINUE READING", "CONTINUE TO SITE", "Advertisement", "Sign up for ",
-                       "Subscribe to ", "Informa TechTarget", "BioPharma Dive", "➞"):
+                       "Subscribe to ", "Informa TechTarget", "BioPharma Dive", "➞",
+                       "| MedTech Dive", "| Healthcare Dive", "| BioPharma Dive",
+                       "Healthcare Dive", "Xtelligent Health IT", "Xtelligent Healthcare",
+                       "Xtelligent", "Explore our brands", "An Informa TechTarget Publication",
+                       "People also ask", "Loading questions...", "Loading questions"):
             body = body.replace(phrase, " ")
         body = body.replace("| MedTech Dive", " ").replace(" - MedTech Dive", " ")
         body = " ".join(body.split())
