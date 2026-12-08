@@ -92,3 +92,28 @@ def test_the_sixth_source_is_named_not_counted():
     assert "_voices_block" in note, "the count must know the voices block exists"
     assert "不计入上面那几路" in note
     assert "观点，不是新闻事实" in note
+
+
+def test_the_lane_split_is_printed_when_it_resolves():
+    """Round 497. Measured 2026-12-08: all five lanes yielded, 10/10/10/5/2 = 37.
+
+    「共 5 路」 reads as though the five were equal. Two Hong Kong items out of thirty-seven is the number that lets a
+    reader calibrate how US-centric the brief is.
+    """
+    payload = {"date": "2026-12-08",
+               "sources": [{"source": k} for k in ("news", "clearance", "trial", "filing", "hkex")],
+               "items": ([{"source": "MedTech Dive"}] * 10 + [{"source": "openFDA 510(k)"}] * 10
+                         + [{"source": "ClinicalTrials.gov"}] * 10 + [{"source": "SEC EDGAR 8-K"}] * 5
+                         + [{"source": "港交所披露易"}] * 2)}
+    text = daily._coverage_note(payload)
+    assert "各路的条数" in text
+    assert ">10<" in text and ">5<" in text and ">2<" in text
+
+
+def test_the_split_is_silent_rather_than_wrong():
+    """Lane keys and outlet names are different spaces. Pairing them naively printed 「行业媒体 0」 on a brief where
+    every lane had yielded, so an unresolved key means no split at all - a wrong number is worse than none.
+    """
+    payload = {"date": "2026-12-08", "sources": [{"source": "a_lane_we_do_not_know"}],
+               "items": [{"source": "MedTech Dive"}]}
+    assert "各路的条数" not in daily._coverage_note(payload)

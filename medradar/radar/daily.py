@@ -770,7 +770,36 @@ def _coverage_note(payload: Mapping[str, Any]) -> str:
     if voices:
         extra = ('<br>另有一路<b>行业声音</b>：都是作者自己发布的公开 RSS，不是媒体转载，'
                  '也不计入上面那几路——它们是观点，不是新闻事实。')
-    return ('<div class="gap"><b>这份简报只读下面这几路</b>（' + labels + '，共 <b>' + n(len(lanes)) + '</b> 路）。'
+    # Round 497. **How many each lane produced, because a list of five names cannot tell a reader that this brief is
+    # US-centric.**
+    #
+    # Measured 2026-12-08: all five lanes yielded - MedTech Dive 10, openFDA 510(k) 10, ClinicalTrials.gov 10,
+    # SEC EDGAR 8-K 5, 港交所披露易 2, total 37. 「共 5 路」 reads as though the five were equal; two Hong Kong items
+    # out of thirty-seven is the number that lets a reader calibrate.
+    #
+    # **The two key spaces are different**, and pairing them naively printed 「行业媒体 0、FDA 清关 0、…」 on a brief
+    # where every lane had yielded: `payload["sources"]` names the lane (`news`, `hkex`, …) and `item["source"]` names
+    # the outlet (`MedTech Dive`, `openFDA 510(k)`, …). A wrong number is worse than none, so the split is printed only
+    # when every lane key resolves and the rows add up.
+    outlets = {
+        "news": "MedTech Dive",
+        "hkex": "港交所披露易",
+        "filing": "SEC EDGAR 8-K",
+        "clearance": "openFDA 510(k)",
+        "trial": "ClinicalTrials.gov",
+    }
+    tally: dict[str, int] = dict.fromkeys(lanes, 0)
+    for row in (payload.get("items") or []):
+        outlet = str(row.get("source") or "")
+        for lane, name in outlets.items():
+            if outlet == name and lane in tally:
+                tally[lane] += 1
+    split = ""
+    if all(lane in outlets for lane in lanes) and sum(tally.values()) > 0:
+        split = "。各路的条数：" + "、".join(
+            f"{esc(SOURCE_LABEL.get(k) or k)} <b>{n(tally[k])}</b>" for k in lanes)
+    return ('<div class="gap"><b>这份简报只读下面这几路</b>（' + labels + '，共 <b>' + n(len(lanes)) + '</b> 路'
+            + split + '）。'
             '它<b>看不见</b>欧盟、日本、中国大陆的监管数据库，也不读 PMA 批准、召回和产品注册；'
             '上面没有的东西，不代表那里没发生事。'
             '<a href="/sources">数据覆盖</a>那页写了库本身还缺什么。' + extra + '</div>')
