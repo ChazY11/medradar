@@ -1264,6 +1264,39 @@ def _ungrounded(claim: str, source_text: str) -> list[str]:
     # 万/亿/million/billion. This is a comparison of magnitudes, not a loosening of the rule: `145` still fails when
     # the source has no 145 in any form.
     scrubbed = source_text.replace(",", "")
+    #: Round 480. **The same amount in two languages, and the digits move.**
+    #:
+    #: Measured 2026-12-08 on the day's top story. The model wrote 「为145亿美元收购」; the MedTech Dive article the row
+    #: cites says, in 52,323 characters of body text, 「Boston Scientific's planned **$14.5 billion** acquisition of
+    #: Penumbra」. `145 * 10^8` and `14.5 * 10^9` are the same money, and round 466's normalisation compared
+    #: `14500000000` against the literal `14.5` in the source - so the guard dropped a **correct** judgement and the
+    #: page read 「模型给过一条，但它引用了标题里没有的 145」.
+    #:
+    #: A Chinese amount is `number × scale`; English is `number × scale` too. So both sides are reduced to a plain
+    #: value and compared as values, not as digit strings.
+    _SCALES = {"亿": 100_000_000, "万亿元": 1_000_000_000_000, "万亿": 1_000_000_000_000,
+               "万": 10_000, "billion": 1_000_000_000, "bn": 1_000_000_000,
+               "million": 1_000_000, "mn": 1_000_000, "thousand": 1_000}
+
+    def _amounts(text: str) -> set[float]:
+        """Every number in `text`, scaled by the unit that follows it, plus the bare number."""
+        found: set[float] = set()
+        lowered = text.lower()
+        for match in _re.finditer(r"(\d[\d,]*(?:\.\d+)?)\s*(万亿元|万亿|亿|万|billion|bn|million|mn|thousand)?",
+                                  lowered):
+            raw = match.group(1).replace(",", "")
+            try:
+                value = float(raw)
+            except ValueError:
+                continue
+            unit = (match.group(2) or "").strip()
+            found.add(round(value * _SCALES.get(unit, 1), 2))
+            if unit:
+                # A unit may sit on the other side of the comparison instead, so keep the bare number too.
+                found.add(round(value, 2))
+        return found
+
+    source_amounts = _amounts(source_text)
     for number in _re.findall(r"\d+(?:\.\d+)?", claim):
         if number in source_text or number in scrubbed:
             continue
@@ -1272,10 +1305,12 @@ def _ungrounded(claim: str, source_text: str) -> list[str]:
         except ValueError:
             bad.append(number)
             continue
-        # A token written in 万 is 10,000 of the unit it counts, so `3000` must be compared as `3000*10000` against a
-        # source that writes `30,000,000`. Either direction may carry the 万, so both are tried.
-        variants = {magnitude, magnitude * 10_000, magnitude / 10_000, magnitude * 100_000_000}
-        if any(f"{value:.0f}" in scrubbed or f"{value:g}" in scrubbed for value in variants if value == int(value)):
+        # The unit that follows this token in the claim decides its scale; without one, try each in turn.
+        after = claim[claim.index(number) + len(number):][:6].lower() if number in claim else ""
+        unit = next((u for u in _SCALES if after.startswith(u) or (u in after[:3])), "")
+        variants = {round(magnitude * _SCALES.get(unit, 1), 2)} if unit else {
+            round(magnitude * scale, 2) for scale in (1, 10_000, 100_000_000, 1_000_000_000)}
+        if variants & source_amounts:
             continue
         bad.append(number)
     # **No `\b`.** Measured 2026-12-08: 「未披露Merit交易金额」 is Chinese and Latin with no boundary between them, so
