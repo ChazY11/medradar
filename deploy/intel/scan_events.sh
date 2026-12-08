@@ -112,6 +112,9 @@ split_openfda
 # Round 170: C 网络此前全部是美国 FDA。MHRA 是第一条非美国监管来源，且给的是真实发布时间。
 step mhra "$PY" tools/ops/scan_mhra.py --days 14 --limit 50 --store "$DB"
 # Round 170/171: C 网络此前全部是美国 FDA。MHRA 是第一条非美国监管来源，且给的是真实发布时间。
+# Round 176: B 网络此前只有三个各自写死的抓取器（合计 13 条事件）。行业媒体 RSS 带真实 pubDate，
+# 这一路能算延迟。GDELT 对本出口 IP 持续 429（限流按 IP），MassDevice/Fierce 403/522——都不用。
+step rss_media "$PY" tools/ops/scan_rss_media.py --limit 30 --store "$DB"
 step news "$PY" tools/ops/scan_news_leads.py --store "$DB"
 # Round 128: D 网络（科研）此前"有数据无事件"。NIH 资助记录在观测表里本来就采着，这一步把它变成事件——
 # 谁拿到钱、做什么器械方向。窗口不做日期过滤：观测表里最新的一批就是新的，重复的由事件 id 幂等吃掉。
