@@ -846,7 +846,7 @@ def _sources_block(payload: Mapping[str, Any], day: str | None = None) -> str:
             f'<tbody>{"".join(rows)}</tbody></table>{note}</section>')
 
 
-def page(date: str, payload: Mapping[str, Any] | None, *, dates: Sequence[str] = (),
+def page(date: str, payload: Mapping[str, Any] | None, *, dates: Sequence[str] = (), only: str = "",
          layout: Any = None, crumbs: Any = None, root: Path | None = None,
          today: str | None = None) -> str:
     """One day of the brief. A missing day is stated as missing."""
@@ -854,6 +854,11 @@ def page(date: str, payload: Mapping[str, Any] | None, *, dates: Sequence[str] =
 
     layout = layout or _pages.layout
     crumbs = crumbs or _pages._crumbs
+
+    # Round 451b. **Declared here, not inside `if items:`.** The count sentence that reports it is built on every
+    # branch, so a brief with no items raised `UnboundLocalError: cannot access local variable 'hidden'` - measured
+    # by the suite, on the one path (`payload` present, `items` empty) that a quiet day actually produces.
+    hidden = 0
 
     if payload is None:
         body = (crumbs([("首页", "/"), ("每日情报", "/daily"), (date, "")])
@@ -878,6 +883,17 @@ def page(date: str, payload: Mapping[str, Any] | None, *, dates: Sequence[str] =
         # Round 380. A row the model itself said carries no content is not a row a reader needs to scroll past,
         # one at a time. They are collected into a single sentence that names them and says why - the fact that a
         # device company filed something material is kept, the four identical 「重大事项」 rows are not.
+        # Round 451. **A reader with ten minutes sometimes wants only the ten minutes' worth.**
+        #
+        # Measured 2026-12-08: this brief held 35 items of which **2** reached 4/5, at positions 1 and 23. The page
+        # says so at the top, but acting on it still means scrolling past everything else. `?only=important` is the
+        # same list with the rest removed - no reordering, no new judgement - and the page states how many were
+        # hidden, so a reader can tell a quiet day from a filtered one.
+        if only == "important" and items:
+            kept = [item for item in items if int(item.get("importance") or 0) >= _IMPORTANT_AT]
+            if kept:
+                hidden = len(items) - len(kept)
+                items = kept
         shown = [item for item in items if not _is_hollow(item)]
         hollow = [item for item in items if _is_hollow(item)]
         _history = _recent_history(date, root)
@@ -906,6 +922,11 @@ def page(date: str, payload: Mapping[str, Any] | None, *, dates: Sequence[str] =
         + f'其中 <b>{n(counts.get("linked_to_register"))}</b> 条能挂到已建档的企业上'
         + (f'，<b>{n(counts.get("repeats"))}</b> 条是往期已经报过的（排在后面并标注首次日期）'
            if counts.get("repeats") else '')
+        # Round 451. A filtered page must say it is filtered, or a quiet-looking day is indistinguishable from one
+        # where the reader hid the rest themselves.
+        + (f'。<b>你正在只看重要变化</b>，其余 <b>{n(hidden)}</b> 条已隐藏'
+           f'（<a href="/daily/{esc(date)}">看全部</a>）'
+           if hidden else '')
         # Round 433. **How many of them are worth the ten minutes, and where.** Measured 2026-12-08: the brief held
         # six items at 4/5, and the ordering the founder's rule asks for (big mergers first, then approvals, then
         # clearances, then regulatory) put three of them at positions **15, 23 and 27** - behind thirteen routine
@@ -956,6 +977,12 @@ def index(*, root: Path | None = None, layout: Any = None, crumbs: Any = None) -
     if len(dates) > 1:
         links = " · ".join(f'<a href="/daily/{esc(d)}">{esc(d)}</a>' for d in dates[:30])
         rendered = rendered.replace('</main>', f'<p class="small muted">历史：{links}</p></main>', 1)
+    # Round 451. The entry point for the filter, beside the date list rather than inside the verdict - a reader who
+    # wants it comes looking for a control, not a sentence.
+    rendered = rendered.replace(
+        '</main>',
+        '<p class="small muted"><a href="/daily/' + esc(newest) + '?only=important">只看重要变化</a>'
+        '（同一份简报，去掉其余条目；顶部会写明隐藏了多少条）</p></main>', 1)
     return rendered
 
 def cold_lane_notes(payload: Mapping[str, Any], date: str) -> list[str]:

@@ -11387,7 +11387,7 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
         return HTMLResponse(cached("daily:index", PAGE_TTL, lambda: _daily.index()))
 
     @router.get("/daily/{date}", response_class=HTMLResponse)
-    def daily_date_view(date: str) -> Any:
+    def daily_date_view(date: str, only: str = Query("", max_length=16)) -> Any:
         """One dated brief. A day we never collected says so instead of printing an empty industry."""
         from . import daily as _daily
 
@@ -11396,9 +11396,9 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
             payload = _daily.load(date)
             if payload is None and date == "latest":
                 return _daily.index()
-            return _daily.page(date, payload, dates=dates)
+            return _daily.page(date, payload, dates=dates, only=only if only == "important" else "")
 
-        return HTMLResponse(cached(f"daily:{date}", PAGE_TTL, render))
+        return HTMLResponse(cached(f"daily:{date}:{only}", PAGE_TTL, render))
 
     @router.get("/intel", response_class=HTMLResponse)
     def intel_index_view() -> Any:
