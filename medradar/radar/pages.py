@@ -10854,8 +10854,14 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
         # 直到库指纹变化（下一次夜间）或服务重启。进程内 `resolve()` 返回 1 条、HTTP 回"没找到"，差的就是这层缓存。
         # 真正的"没有"（`device_not_in_udi_register`）仍然缓存——那是稳定事实；带 `lookup_failed`
         # 或 `name_scan_stopped_at_budget` 的空结果不缓存，下次请求重新查。
+        # Round 152：**只缓存"查到了什么"的时间线，空结果一律不缓存。**
+        # 实测：部署后第一次 `/device?query=BK040066` 落在库还没就绪的窗口里，得到一条纯净的空结果
+        # （缺口只有 `device_not_in_udi_register`、没有任何失败标记），于是它被当作事实缓存下来，
+        # 之后每次请求都回「注册表里没有这个号码」——而库里那一行一直在（BK040066=1、K213506=3、DI=1，525 万行设备）。
+        # 真"没有"的代价是每次重查（冷态约 2.5 秒）；假"没有"的代价是一个用户查不到已知器械。
+        # 对一个雷达产品，这两者不等价，所以这一层只缓存正结果。
         gaps = set(getattr(value, "gaps", ()) or ())
-        cacheable = bool(fingerprint) and not (
+        cacheable = bool(fingerprint) and bool(getattr(value, "refs", None)) and not (
             getattr(getattr(value, "refs", None), "lookup_error", None)
             or gaps & {"lookup_failed", "name_scan_stopped_at_budget"})
         if cacheable:
