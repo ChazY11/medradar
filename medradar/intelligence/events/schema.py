@@ -99,6 +99,18 @@ class Evidence:
         return asdict(self)
 
 
+#: 哪些角色**定义"同一件事"**。第 171 轮实测：这张表原来只有 acquirer/target（为并购案写的），
+#: 而实际事件用的是 owner / supplier / buyer / manufacturer / subject —— 于是同一天的不同事件被塌成一条：
+#: 专利 400 条观测只留下 250 条事件、Health Canada 3 条召回只剩 2 条。
+#:
+#: **为什么不放 regulator**：监管机构是同一条车道里所有事件的共同参与方，把它算进身份反而会把同日通告压成一条。
+IDENTIFYING_ROLES = (
+    "acquirer", "target",
+    "owner", "subject", "supplier", "buyer", "counterparty",
+    "manufacturer", "applicant", "assignee", "product", "notice", "contract", "patent",
+)
+
+
 @dataclass
 class Event:
     """One thing that happened in the world, and what we know about it."""
@@ -145,7 +157,7 @@ class Event:
         Built from what makes two reports *the same event*: the type, the normalised parties, and the event date. Wording, source and language are
         deliberately excluded - ten outlets covering one deal is one event (directive §4).
         """
-        parties = sorted(f"{e.role}:{_norm(e.name)}" for e in self.entities if e.role in ("acquirer", "target"))
+        parties = sorted(f"{e.role}:{_norm(e.name)}" for e in self.entities if e.role in IDENTIFYING_ROLES)
         basis = "|".join([self.event_type, self.event_date or "unknown-date", *parties])
         return "ev_" + hashlib.sha256(basis.encode("utf-8")).hexdigest()[:24]
 
