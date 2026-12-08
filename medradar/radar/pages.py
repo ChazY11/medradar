@@ -1948,6 +1948,22 @@ def _night_summary(night: Mapping[str, Any]) -> str:
             f'<span class="small muted">{detail}</span></p></div>')
 
 
+<<<<<<< Updated upstream
+=======
+#: Round 473 added a shared store here because a connection opened per request could not be made while a writer held
+#: the file - that took /trials down for 42,430 retries. Round 158 removed the sharing: **the real cause was the unit's
+#: sandbox**, `ProtectSystem=strict` made the database's directory read-only so SQLite could not create `-wal`, and
+#: `ReadWritePaths` now allows it (K-37). A shared connection has its own defect - FastAPI runs these handlers in a
+#: threadpool, and `sqlite3` refuses a connection used from another thread (`/trials?q=` returned 500 five times out of
+#: five). Opening per request costs 0.00 s, so the cache bought nothing and broke requests.
+_REFERENCE_STORE_LOCAL = threading.local()
+
+#: Round 474 added a process-wide store here; round 158 made it **thread-local** because FastAPI runs these handlers in a
+#: threadpool and `sqlite3` refuses a connection used from another thread (that took `/`, `/sources` and `/device` to 500).
+_SERVICE_STORE_LOCAL = threading.local()
+
+
+>>>>>>> Stashed changes
 def _reference_store():
     """Open the reference store from module level.
 
@@ -1963,8 +1979,21 @@ def _reference_store():
     path = _Path(_os.environ.get("MEDRADAR_REFERENCE_DB") or "/srv/medradar/reference_slim.db")
     if not path.is_file():
         return None
+<<<<<<< Updated upstream
     try:
         return UdiReference(str(path))
+=======
+    # Round 158（P0）：**按线程 memoise**。原来缓存在模块级，FastAPI 的线程池让线程 A 的连接被线程 B 使用，
+    # `/trials?q=medtronic` 与 `/trials?q=stent` 都因此回 500：
+    #     sqlite3.ProgrammingError: SQLite objects created in a thread can only be used in that same thread.
+    # 用 `threading.local` 后，同线程内仍是同一个对象（第 473 轮的收益保留），跨线程不再共用。
+    try:
+        cached = getattr(_REFERENCE_STORE_LOCAL, "store", None)
+        if cached is not None and str(cached.path) == str(path):
+            return cached
+        _REFERENCE_STORE_LOCAL.store = UdiReference(str(path))
+        return _REFERENCE_STORE_LOCAL.store
+>>>>>>> Stashed changes
     except Exception:  # noqa: BLE001 - a store that will not open is a gap, not a crash
         return None
 
@@ -10950,10 +10979,38 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
         return single_flight(cache, key, ttl, render)
 
     def _store():
+<<<<<<< Updated upstream
         path = service.paths.reference
         if not path.is_file():
             return None
         return UdiReference(str(path))
+=======
+        # Round 474. **The same connection per request, one layer down.**
+        #
+        # Round 473 fixed `_reference_store()` after `/trials` returned 500 five times out of five while its neighbours
+        # answered 200. This is the same defect in the store every other page uses: measured 2026-12-08 on the running
+        # service, `/proc/<pid>/fd` held **9 descriptors to `reference_slim.db`** and ten `/areas` requests later it
+        # held **8** - so each request opened one and Python's collector closed an older one. It never crashed, because
+        # the pages that use this closure open the file while nothing is writing and the retry in `reference.py` covers
+        # the busy moments; it did mean a 3.7 GB store was reopened for every reader.
+        #
+        # Round 158（P0）：**按线程 memoise，而不是按进程**。
+        # 第 473/474 轮加 memoise 的理由是"写入者持有时每请求新建会失败"——那个现象的真因是 unit 沙箱让库
+        # **目录**只读，SQLite 建不出 `-wal`（K-37，第 157 轮已修，`ReadWritePaths` 现在含该目录）。
+        # 但把连接缓存在**进程级**引入了另一个真实缺陷：FastAPI 把同步处理函数放在线程池里跑，
+        # `sqlite3` 拒绝跨线程使用同一连接——实测 `/`、`/sources`、`/device` 全部 500：
+        #     sqlite3.ProgrammingError: SQLite objects created in a thread can only be used in that same thread.
+        # `threading.local` 同时满足两边：同一线程内复用（写入窗口的收益保留），跨线程永不共用。
+        global _SERVICE_STORE_LOCAL
+        path = service.paths.reference
+        if not path.is_file():
+            return None
+        cached = getattr(_SERVICE_STORE_LOCAL, "store", None)
+        if cached is not None and str(cached.path) == str(path):
+            return cached
+        _SERVICE_STORE_LOCAL.store = UdiReference(str(path))
+        return _SERVICE_STORE_LOCAL.store
+>>>>>>> Stashed changes
 
     # Round 449. Both are closed over `service`, so nothing outside this function can call them - which is why the
     # start-up warm-up in `product/api.py` had no way to fill the masthead cache before the first reader arrived.

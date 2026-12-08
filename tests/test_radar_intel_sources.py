@@ -19963,3 +19963,25 @@ def test_a_degraded_store_bypasses_the_page_cache():
     assert "def recently_degraded()" in device, "要有一个可查询的降级状态"
     assert "_DEGRADED_SECONDS = 60.0" in device, "窗口要明确写成秒数"
     assert "if _recently_degraded():" in pages, "页面要在降级时绕过缓存"
+
+
+def test_a_page_store_is_not_shared_across_threads():
+    """硬化工期 30/30（P0）：模块级共享的 SQLite 连接会让 /trials 直接 500。
+
+    实测 2026-12-08：`/trials?q=medtronic` 与 `/trials?q=stent` 都回 500，日志里是
+        sqlite3.ProgrammingError: SQLite objects created in a thread can only be used in that same thread.
+    FastAPI 把同步处理函数放在线程池里跑，而 `_reference_store()` 把 `UdiReference` 缓存成模块级对象：
+    线程 A 建的连接被线程 B 使用；更糟的是 `trials_page` 在 `finally` 里 `close()` 的正是这个共享对象。
+
+    这个缓存是第 473 轮为绕开"写入者持有时建不出连接"而加的，而那个现象的真因是 unit 沙箱让库**目录**只读
+    （K-37，第 157 轮已修）。开库实测 0.00 秒，缓存收益为零，所以每次新建。
+    """
+    from pathlib import Path
+
+    source = (Path(__file__).resolve().parents[1] / "medradar" / "radar" / "pages.py").read_text(encoding="utf-8")
+
+    # 正确的形状是**按线程**缓存：同线程复用（第 473 轮的收益保留），跨线程永不共用。
+    assert "_REFERENCE_STORE_LOCAL = threading.local()" in source, "缓存必须按线程"
+    assert "_SERVICE_STORE_LOCAL = threading.local()" in source, "服务级那一层同样按线程"
+    assert "global _REFERENCE_STORE" not in source, "不得再有进程级连接状态"
+    assert "global _SERVICE_STORE\n" not in source, "也不得有进程级的服务缓存"
