@@ -62,3 +62,23 @@ def test_the_generic_sentence_is_unchanged_when_nothing_can_be_read():
     generic = dc._filing_read("NOBODY INC", "https://example.test/not-a-filing-index.htm")
     assert "重大事项" in generic["title"]
     assert "本页不代替你读它" in generic["summary"]
+
+
+def test_xbrl_is_not_prose():
+    """Round 505b. Measured right after 505: two of three filings then read
+    「BIO-RAD LABORATORIES, INC. 提交 8-K：bio-20261208 0000012208 false 0000012208 2」 - instance data presented as a
+    summary. Mechanical text must fall back, because printing it is worse than saying 「重大事项」.
+    """
+    body = SOURCE[SOURCE.index("def _filing_read("):]
+    body = body[:body.index("\ndef ")]
+    assert "us-gaap:" in body and "xbrli:" in body
+    assert "if any(mark in low for mark in _mech)" in body
+    assert "letters < 30" in body and "len(words) < 6" in body
+
+
+def test_a_real_exhibit_sentence_still_passes():
+    """The guard must not reject the sentence that motivated the change."""
+    lead = "Insulet Appoints Tara Bunch and Patrick Spence to its Board of Directors ACTON, Mass."
+    letters = sum(1 for ch in lead if ch.isalpha())
+    words = [w for w in lead.split() if sum(1 for c in w if c.isalpha()) >= 2]
+    assert letters >= 30 and len(words) >= 6

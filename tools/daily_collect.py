@@ -775,8 +775,23 @@ def _filing_read(company: str, link: str) -> dict[str, str]:
             # this the title read 「INSULET CORP 提交 8-K：EX-99.1 2 exhibit991-boardappointmen.htm EX-99.1 Document Ex」.
             import re as _re0
 
-            lead = _re0.sub(r"^(?:\s*(?:EX-\d+\.\d+|\d+|[A-Za-z0-9_.-]+\.htm|Document|Exhibit\s*\d+\.\d+))+\s*", "",
-                            lead)
+            lead = _re0.sub(r"^(?:\s*(?:EX-\d+\.\d+|EXHIBIT\s*\d+\.\d+|EX-\d+|\d+|[A-Za-z0-9_.-]+\.htm"
+                            r"|Document|Exhibit\s*\d+\.\d+|EX-\d+\.\d+\s+\d+))+\s*", "", lead, flags=_re0.I)
+            # Round 505b. **Mechanical text is not content, and printing it is worse than saying 「重大事项」.**
+            #
+            # Measured 2026-12-09 right after 505: of the day's three filings, INSULET read
+            # 「Insulet Appoints Tara Bunch and Patrick Spence to its Board of Directors」 and the other two read
+            # 「BIO-RAD LABORATORIES, INC. 提交 8-K：bio-20261208 0000012208 false 0000012208 2」 — XBRL instance data.
+            # A reader would take that for our summary of the filing.
+            #
+            # So the candidate must look like prose before it is used: XBRL markers disqualify it, and so does a
+            # lead that is mostly digits, punctuation or single tokens.
+            _mech = ("us-gaap:", "xbrli:", "false", "true", "iso4217", "dei:", "0000")
+            low = lead.lower()
+            letters = sum(1 for ch in lead if ch.isalpha())
+            words = [w for w in lead.split() if sum(1 for c in w if c.isalpha()) >= 2]
+            if any(mark in low for mark in _mech) or letters < 30 or len(words) < 6:
+                return generic
             for stop in ("。", ". "):
                 if stop in lead:
                     lead = lead.split(stop)[0] + ("。" if stop == "。" else ".")
