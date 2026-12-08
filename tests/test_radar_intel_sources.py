@@ -20158,3 +20158,34 @@ def test_the_patent_prior_is_recomputed_not_maxed():
 
     assert "UPDATE intel_event SET importance = ?" in source, "重要性要能被重算覆盖"
     assert "重要性按档位纠正" in source, "纠正了多少条要打出来"
+
+
+def test_a_refusal_is_blocked_and_says_what_is_missing():
+    """第 164 轮：两个源在说「不」，台账却把它们记成 DEGRADED。
+
+    实测 2026-12-08：`draeger_official` 连续失败 565 次（403 Refused），`openalex` 16 次（401 CredentialRequired）。
+    DEGRADED 的意思是「曾经能用、覆盖在变旧」——对这两个不成立：它们**永远不可能靠重试恢复**。
+    记成 BLOCKED 才有意义，而且必须说清缺什么（一个凭据 / 一次人工确认），否则读者只知道它坏了、不知道该做什么。
+    """
+    from pathlib import Path
+
+    source = (Path(__file__).resolve().parents[1] / "tools" / "ops" / "source_registry.py").read_text(encoding="utf-8")
+
+    assert "_PERMANENT_REFUSALS" in source, "要有永久拒绝的识别"
+    assert '"被拒绝（HTTP 403）：源不接受自动访问"' in source
+    assert '"需要凭据（HTTP 401）"' in source
+    assert 'return "BLOCKED", (f"{refusal}' in source, "永久拒绝要归到 BLOCKED"
+
+
+def test_the_failure_count_carries_its_pace():
+    """「连续失败 565 次」会让读者以为我们在猛敲。
+
+    实测：draeger 的重试间隔是**每天一次**（失败记录 07:42 / 07:44 / 07:49 逐日），565 是 565 天。
+    一个数字必须连带说明它的节拍，否则它读起来就是另一个意思。
+    """
+    from pathlib import Path
+
+    source = (Path(__file__).resolve().parents[1] / "tools" / "ops" / "source_registry.py").read_text(encoding="utf-8")
+
+    assert "最近一次" in source, "要说明最近一次失败在多久之前"
+    assert "按节拍重试，不是连击" in source, "要把'累计'和'连击'分开说"
