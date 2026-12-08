@@ -5457,6 +5457,11 @@ RISING_MIN_RECENT = _TREND_MIN_PAPERS
 #: (a policy value typed many times) one round later.
 PAGE_TTL = 300.0
 
+#: Round 445. How long a clean masthead reading is reused. See `_counts`: the `papers` query alone is 2.07 s over
+#: 1,786,476 rows behind a covering index, and the first request after a restart paid 6.57 s for it.
+_COUNTS_TTL = 600.0
+_COUNTS_CACHE: tuple[float, dict[str, int]] | None = None
+
 
 def _newest_brief_stamp() -> str:
     """Identity of the newest brief on disk, for cache keys that must notice a new one at once.
@@ -10878,6 +10883,23 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
         return UdiReference(str(path))
 
     def _counts(store) -> dict[str, int]:
+        # Round 445. **The front page's headline numbers cost 2.2 s on a cold render, and one of them cannot be
+        # indexed away.** Measured 2026-12-08 on the live store:
+        #
+        #     SELECT COUNT(DISTINCT paper_id) FROM paper_term   2.068 s   ->  5,772
+        #     SELECT COUNT(*) FROM udi_device                   0.080 s   ->  5,258,159
+        #
+        # and the first request after a restart therefore took **6.57 s** against **0.016 s** for the second. The
+        # `papers` query already uses `COVERING INDEX idx_paper_term_paper` - the cost is 1.79M index entries, which
+        # no further index removes. A `GROUP BY` subquery is the same 1.75 s.
+        #
+        # These are a masthead: 「5,258,159 台器械」 does not need to be true to the second, and a reader arriving
+        # in the first second after a deploy should not wait six for it. Cached for `_COUNTS_TTL`, so at most one
+        # render per window pays and the rest are free.
+        global _COUNTS_CACHE
+        now = time.time()
+        if _COUNTS_CACHE and now - _COUNTS_CACHE[0] < _COUNTS_TTL:
+            return dict(_COUNTS_CACHE[1])
         out = {"devices": 0, "failures": 0, "trials": 0, "papers": 0, "patents": 0}
         if store is None:
             return out
@@ -10897,6 +10919,11 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
                 # holding 348,742 of them. `n(None)` renders an em dash and the strip says why.
                 out[key] = None
                 out.setdefault("_unreadable", {})[key] = str(error) or type(error).__name__
+        # Only a clean reading is cached. A dict carrying `_unreadable` or a `None` is the reason the strip prints an
+        # em dash, and freezing that for ten minutes would turn a transient read failure into a stated fact.
+        if store is not None and not out.get("_unreadable") and all(isinstance(out.get(k), int) for k in
+                                                                   ("devices", "failures", "trials", "papers", "patents")):
+            _COUNTS_CACHE = (now, dict(out))
         return out
 
     @router.get("/", response_class=HTMLResponse)
