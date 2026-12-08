@@ -85,6 +85,90 @@ pma_approval 最新决定    2026-11-20   （57,478 行）
 在拿到其中一条之前，简报在「全球」这一点上是**部分覆盖**，页面已经照实写（`_coverage_note` 列出看不见的
 欧盟、日本、中国大陆监管库）。**不要因为加了一个源有 200 响应就宣称覆盖扩大。**
 
+
+## 2e. 文献那 20 路查询，各自捞回来的是什么
+
+**2026-12-09 量的。** 20 个领域都用 `QUERIES` 里的字面 PubMed 检索词查（`medradar/radar/paper_passes.py`），
+`paper_field` 一共 2,671 行关联。按「标题里带不带器械词」粗判相关性：
+
+| 领域 | 论文 | 标题带器械词 | 比例 |
+| --- | ---: | ---: | ---: |
+| Dental | 119 | 110 | **92%** |
+| Ear, Nose, Throat | 122 | 100 | **82%** |
+| Physical Medicine | 123 | 78 | 63% |
+| Ophthalmic | 123 | 73 | 59% |
+| Cardiovascular | 137 | 68 | 50% |
+| Gastroenterology, Urology | 126 | 55 | 44% |
+| Immunology | 120 | 52 | 43% |
+| General, Plastic Surgery | 160 | 67 | 42% |
+| General Hospital | 130 | 54 | 42% |
+| Orthopedic | 122 | 49 | 40% |
+| Obstetrics/Gynecology | 122 | 35 | 29% |
+| Clinical Chemistry | 122 | 34 | 28% |
+| Pathology | 125 | 31 | 25% |
+| Medical Genetics | 135 | 27 | **20%** |
+| Radiology | 131 | 26 | **20%** |
+| Microbiology | 127 | 26 | **20%** |
+| Anesthesiology | 189 | 31 | **16%** |
+| Clinical Toxicology | 130 | 18 | **14%** |
+| Neurology | 128 | 17 | **13%** |
+| Hematology | 129 | 14 | **11%** |
+
+**这不是领域配错了。** 20 个领域全部是器械相关的检索词——Microbiology 是「culture medium OR microbial
+identification device」，Hematology 是「blood cell analyser OR coagulation test」。问题是**字面检索会命中只提到那个
+词的论文**。
+
+**六路最弱的，抽三条标题看就明白了：**
+
+```
+Hematology        Coronavirus Infection Across COVID-19 Pandemic Periods
+                  Leptospira interrogans causes thrombocytopenia
+                  Severe Immune-Mediated Steroid-Refractory Thrombocytopenia
+
+Neurology         Precision neurostimulation in Parkinson's disease: a systematic review
+                  Management of Neuropathic Pain in Patients With Spinal Cord Injury
+                  Service capacity and regional equity of CAAE-accredited epilepsy centers
+
+Clinical Toxicology  Fuelling the calcium pumps in pancreatic diseases
+                     Increased Hepatitis D Testing in Canada
+                     High Prevalence of Weight-Related Comorbidities
+
+Anesthesiology    Standardized Performance Assessment Methodology
+                  The state of anesthesia service delivery in sub-Saharan Africa
+                  Engineering metal-organic framework nanoplatforms
+
+Radiology         Image-guided same-session conversion of non-tunneled central venous…
+                  Real-world evaluation of radiologic AI: 5-year outcomes
+                  Percutaneous mechanical aspiration for cardiac vegetations
+
+Microbiology      Digging in the dirt — quantification of bacteria in hybrid…
+                  Cultivating rumen methanogens to reduce methane emissions
+                  Agnostic Identification of Sepsis-Associated Bacteria
+```
+
+**这六路要么是临床医学、要么是检验方法学。** 对一位器械研发总监，它们的信息量接近 0。
+
+### 试过但不行的方法
+
+| 方法 | 结果 |
+| --- | --- |
+| 按 `paper_term` 抓器械词过滤 | **16.79 秒**（1.8M 行），而且「瘤胃产甲烷菌」还是进来了——太慢且不准 |
+| 按 `paper_field.specialty IN (二十个)` 过滤 | **空操作**——20 个领域本来就在 `QUERIES` 里，一行都没排除，已撤回 |
+| 页面加一句说清检索词是什么 | **已上线**（round 530）——读者知道为什么「瘤胃」在那儿 |
+
+### 等人类决定的事
+
+**收紧查询 = 改变「我们抓什么」，是采购决定，不是代码决定。** 三个选项：
+
+1. **保留 20 路**：文献面最宽，但首页八条里六条与器械无关（当前状态）
+2. **只留前 14 路（≥25%）**：Dental 92% 到 Pathology 25%，去掉六路最弱的，文献面收窄 30%
+3. **改检索词加器械限定**：例如 Hematology 从「blood cell analyser OR coagulation test」改成
+   「(blood cell analyser OR coagulation test) AND (device OR instrument OR analyser)」——但 PubMed 的
+   `AND` 会大量减少命中，每一路都要重新量命中数
+
+**在决定之前，页面那句诚实的话是唯一正确的做法：说清检索词是什么，不让读者以为我们抓错了。**
+
+
 ## 2b. 网络 G — 行业人物与原创观点（创始人指令 004，2026-12-07）
 **理念来自 `Follow Builders, Not Influencers`**（https://github.com/zarazhangrui/follow-builders）：跟踪真正在做产品、
 持有原创观点的人，而不是搬运信息的账号。MedRadar 过去只盯企业、监管、论文、专利和媒体——这些告诉我们**世界发生了
