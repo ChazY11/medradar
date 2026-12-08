@@ -19766,3 +19766,31 @@ def test_a_string_quantity_does_not_take_the_whole_basis_check_down():
     # 真正钉住回归的是这一句：显示函数对任意输入都不抛
     for value in (187953, "187,953", "—", None, 0, 3.5, True):
         assert isinstance(basis_check._display(value), str)
+
+
+def test_the_ledger_tools_own_usage_is_success():
+    """硬化工期 16/30：打印用法就是成功，不是失败。
+
+    实测 2026-12-02..07：`preprint_nightly.sh` 的金丝雀是
+        "$PY" "$LOG" --help
+    `nightly_log.py` 把一切未知参数（含 `--help`）当作错误返回 2，于是金丝雀**连续六晚**判定
+    "ledger writer unreachable"，而写入器本身完全正常。连锁后果：夜间任务把自己标成 aborted →
+    `night verdict` 红 → 那一晚的 `store_stats --refresh` 也没跑 → `stats parity` 也红。
+    一个错误的退出码，最后表现为三项独立的红。
+    """
+    import subprocess
+    import sys
+    from pathlib import Path
+
+    repo = Path(__file__).resolve().parents[1]
+    tool = repo / "tools" / "nightly_log.py"
+
+    for flag in ("--help", "-h", "help"):
+        done = subprocess.run([sys.executable, str(tool), flag], capture_output=True, text=True, timeout=120)
+        assert done.returncode == 0, f"{flag} 应当是成功（实际 {done.returncode}）"
+        assert "nightly" in (done.stdout or "").lower()
+
+    # 未知子命令仍然要报错：修好 usage 不等于什么都放过
+    done = subprocess.run([sys.executable, str(tool), "definitely-not-a-command"],
+                          capture_output=True, text=True, timeout=120)
+    assert done.returncode == 2, "未知子命令应当返回 2"
