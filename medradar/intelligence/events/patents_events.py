@@ -19,7 +19,9 @@ reads **`applicant` only**, and 32 grants that have no applicant row are deliber
 Award-style honesty rules
 --------------------------
 * `discovery_phase='backfill'`: the grants existed before we looked.
-* `source_published_at=None`: a grant date is not a publication timestamp; claiming one would manufacture a latency.
+* `source_published_at=patent_date`: **a granted patent is published on its grant date** - that is the day the document became
+  public, so it is a real publication timestamp, not a fetch date. Round 173 corrected round 159 here: the earlier version
+  refused to fill it and 400 events therefore counted as "latency unmeasurable" when they were measurable all along.
 * `event_type='patent'` (already in the closed vocabulary) and `status='completed'` (a grant is done).
 """
 
@@ -150,8 +152,9 @@ def collect(db: str | Path, *, limit: int = 400, since: str | None = None,
             )],
             event_date=date,
             event_date_precision="day" if date else "unknown",
-            # 授权日不是"首次公开时间"；我们没有那个时间戳，所以不填，也不制造延迟。
-            source_published_at=None,
+            # 第 173 轮修正：授权日**就是**授权文本公开的那一天，这是真实的发布时间，不是取数时间。
+            # 第 159 轮拒绝填它，于是 400 条事件被算成"算不了延迟"——它们本来算得了。
+            source_published_at=date,
             status="completed",
             confidence=_CONFIDENCE,
             # 单件专利对竞争格局的影响有限；真正的信号是"某公司在某方向的连续申请"，那需要后续聚合。

@@ -48,6 +48,29 @@ def _money(value: float | None) -> str:
     return f"${float(value):,.0f}"
 
 
+def _fpds_modified(row: dict) -> str | None:
+    """FPDS 记录的最后修改时间（`payload.last_modified_date`，形如 `2026-07-06 11:34:37`）。
+
+    返回 ISO 形式（空格换成 `T` 并补 UTC），拿不到就返回 None——**不猜**。
+    """
+    import json as _json
+
+    payload = row.get("payload")
+    if not payload:
+        return None
+    try:
+        data = _json.loads(payload) if isinstance(payload, str) else dict(payload)
+    except (ValueError, TypeError):
+        return None
+    raw = str(data.get("last_modified_date") or "").strip()
+    if len(raw) < 10:
+        return None
+    stamp = raw.replace(" ", "T")
+    # 只有"带日期时间但没写时区"才补 Z；写错会得到 `2026-07-06T11:34:37`（无时区），
+    # 与第一次发现时间相减会抛 offset-naive/aware（第 172 轮踩过）。
+    return stamp if ("+" in stamp or stamp.endswith("Z")) else stamp + "Z"
+
+
 def _rows(db: str | Path, *, limit: int, since: str | None) -> list[dict[str, Any]]:
     path = Path(db)
     if not path.is_file():
@@ -56,7 +79,7 @@ def _rows(db: str | Path, *, limit: int, since: str | None) -> list[dict[str, An
     connection.row_factory = sqlite3.Row
     try:
         sql = ("SELECT procurement_id, buyer, buyer_subagency, supplier, company_key, product_category, "
-               "contract_value, period_start, period_end, source_url, available_at, matched_alias "
+               "contract_value, period_start, period_end, source_url, available_at, matched_alias, payload "
                "FROM procurement_awards")
         args: list[Any] = []
         if since:
@@ -116,7 +139,11 @@ def collect(db: str | Path, *, limit: int = 200, since: str | None = None) -> li
             # **不要用采集时刻充当公开发布时刻。** 第一版用了 `available_at`（"我们取到快照的那天"），
             # 结果 300 条事件的延迟全部恰好 12 小时，而履约期跨 2020–2026。USAspending 不暴露首次公开时间，
             # 所以这里是 None：延迟指标对这条车道应当回答"说不了"，而不是给一个对所有行都相同的数。
-            source_published_at=None,
+            # 第 173 轮：改用 FPDS 记录的**最后修改时间**（payload.last_modified_date）。
+            # 它不是"首次公开时间"，但它是这条记录在源里存在的时间点；真实公开时刻 ≤ 它，
+            # 所以算出来的延迟是我们真实延迟的**下界**（"我们最多慢了多少"），这一点写进 extra 供复核。
+            # 仍**不**使用 `available_at`（我们取快照那天）——那是第 160 轮造出"300 条全是 12 小时"的原因。
+            source_published_at=_fpds_modified(row),
             status="completed",
             confidence=_CONFIDENCE,
             importance=_importance(value),
@@ -128,6 +155,7 @@ def collect(db: str | Path, *, limit: int = 200, since: str | None = None) -> li
                 "company_key": row.get("company_key"),
                 "product_category": category or None,
                 "date_basis": "period_start" if row.get("period_start") else "available_at",
+            "latency_basis": "lower_bound_from_fpds_last_modified" if _fpds_modified(row) else None,
                 "amount_basis": "obligation_not_revenue",
             },
         ))
