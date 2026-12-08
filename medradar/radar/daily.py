@@ -426,8 +426,25 @@ def _item(item: Mapping[str, Any], brief_date: str = "",
     kind = str(item.get("kind") or "other")
     tone = KIND_TONE.get(kind, "calm")
     sources = item.get("sources") or []
+    # Round 501. **Three filings, three links, one name.** Measured 2026-12-09 on the 歸創通橋 row: three HKEX
+    # documents about one event, so the page printed 「港交所披露易 · 港交所披露易 · 港交所披露易」. The links are
+    # right - each goes to a different PDF - and the labels are what a reader cannot use. Numbered when a name repeats,
+    # so three documents look like three documents.
+    _counts: dict[str, int] = {}
+    for _s in sources:
+        _name = str(_s.get("name") or "")
+        _counts[_name] = _counts.get(_name, 0) + 1
+    _seen: dict[str, int] = {}
+
+    def _label(s: Mapping[str, Any]) -> str:
+        name = str(s.get("name") or "")
+        if _counts.get(name, 0) < 2:
+            return esc(name)
+        _seen[name] = _seen.get(name, 0) + 1
+        return f"{esc(name)}（{_seen[name]}/{_counts[name]}）"
+
     links = " · ".join(
-        f'<a href="{esc(s.get("url"))}" rel="noopener">{esc(s.get("name"))}</a>'
+        f'<a href="{esc(s.get("url"))}" rel="noopener">{_label(s)}</a>'
         for s in sources) or '<span class="muted">没有链接</span>'
     entity = ""
     if item.get("entity_name"):
@@ -455,8 +472,19 @@ def _item(item: Mapping[str, Any], brief_date: str = "",
             shown_duns.add(_duns)
     also = ""
     if item.get("also_reported_by"):
-        also = (f'<p class="small muted">同一事件另由 '
-                f'{esc("、".join(str(x) for x in item["also_reported_by"]))} 报道。</p>')
+        # Round 501. **Deduplicate the names, because the list is of documents, not of outlets.**
+        #
+        # Measured 2026-12-09 on `/daily/2026-12-09`: the 歸創通橋 row carried three `sources` — three separate HKEX
+        # filings about one event, dated 12-07, 12-07 and 12-08 — and the page printed
+        # 「原文 港交所披露易 · 港交所披露易 · 港交所披露易」 followed by
+        # 「同一事件另由 港交所披露易、港交所披露易 报道」. Merging the filings into one event is right; printing the
+        # outlet's name once per document is not, and a reader cannot tell three filings from one.
+        names: list[str] = []
+        for value in item["also_reported_by"]:
+            name = str(value)
+            if name not in names:
+                names.append(name)
+        also = f'<p class="small muted">同一事件另由 {esc("、".join(names))} 报道。</p>'
     # A repeat is not news. It keeps its row so the reader can see we did not lose it, but says when it first ran.
     # Round 382. Founder criterion: 「了解**昨天**发生了哪些重要变化」. Measured 2026-12-06: the brief titled
     # 「每日情报 · 2026-12-06」 carried items published 2026-11-22, 2026-11-30, 2026-12-01 and 2026-12-04, and nothing
