@@ -221,20 +221,30 @@ def main(argv: list[str] | None = None) -> int:
             mark = "ok  " if row["status"] == 200 else "FAIL"
             print(f"  [{mark}] {row['page']:<8} {row['seconds']:>5.2f}s  {row['bytes'] // 1024:>5}KB  {row['path']}")
 
-    # 第 11 轮：技术图谱的产物必须**在部署时**算好。
-    # 实测 2026-12-08：请求路径上的重建在这台被流水线占着的机器上永远建不完（idle 优先级 10 分钟未完成），
-    # 于是 `/api/radar/technology-map` 一直 503。warm 是独立进程、在部署后立刻跑，正是该干这件事的人。
+    # 第 12 轮：预计算用**子进程 + 与手动验证完全相同的上下文**跑。
+    # 为什么不用本进程 import：实测同一份代码，手动 `python - <<PY`（sys.path.insert 发布目录）成功 57.4 秒，
+    # 而在 warm_pages 里 import 就抛 `TaxonomyError: radar configuration is missing`——同一个包、同一个 venv，
+    # 差别在导入时的上下文。与其猜，不如让 unit 走那条**已被证明能成**的路径。
     try:
-        from medradar.radar.view_job import DEFAULT_PARAMS, ensure_payload
-        from medradar.radar.paths import radar_paths
+        import subprocess as _subprocess
 
-        graph_file = radar_paths(os.environ.get("MEDRADAR_RADAR_DIR")).graph
-        if Path(str(graph_file)).is_file():
-            started = time.time()
-            written = ensure_payload(graph_file, DEFAULT_PARAMS)
-            print(f"  [map ] technology-map payload {time.time()-started:.1f}s -> {written}")
+        release_root = str(Path(__file__).resolve().parents[1])
+        snippet = (
+            "import os, sys; "
+            f"sys.path.insert(0, {release_root!r}); "
+            "from medradar.radar.view_job import DEFAULT_PARAMS, ensure_payload; "
+            "from medradar.radar.paths import radar_paths; "
+            "print('[map ] payload ->', ensure_payload("
+            "radar_paths(os.environ.get('MEDRADAR_RADAR_DIR')).graph, DEFAULT_PARAMS))"
+        )
+        began = time.time()
+        done = _subprocess.run([sys.executable, "-c", snippet], capture_output=True, text=True, timeout=900)
+        for line in (done.stdout or "").splitlines():
+            print(f"  {line}")
+        if done.returncode != 0:
+            print(f"  [map ] 说不了：退出码 {done.returncode} · {(done.stderr or '').strip()[:300]}")
         else:
-            print(f"  [map ] 图库不存在，跳过：{graph_file}")
+            print(f"  [map ] 用时 {time.time()-began:.1f}s")
     except Exception as problem:  # noqa: BLE001 - 预热失败不该让 warm 整体失败
         print(f"  [map ] 说不了：{type(problem).__name__}: {problem}")
 

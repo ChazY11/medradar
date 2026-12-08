@@ -12,6 +12,10 @@ Wants=medradar-radar-web.service
 # "active (exited)", so the periodic timer's start was a no-op (measured: the journal had no new lines after a timer tick). The web unit now
 # starts this one explicitly after start, and the timer re-runs it every 30 minutes.
 Type=oneshot
+# Round 140：默认的 90 秒启动超时不够——技术图谱预计算实测 57.4 秒，加上 4 路页面预热就会超时，
+# systemd 于是把 warm 判为 failed（实测：`Job for medradar-warm.service failed because a timeout was exceeded`），
+# 产物没写成，接口继续 503。给足时间，并且让它失败也看得见（下面的 Restart 不适用 oneshot，靠日志）。
+TimeoutStartSec=900
 User=medradar
 Group=medradar
 Environment=HOME=/srv/medradar
@@ -19,6 +23,13 @@ Environment=HOME=/srv/medradar
 # `data/radar/graph.db`（不存在），于是日志写「图库不存在，跳过」——预计算静默失效，接口继续 503。实测原话：
 #   [map ] 图库不存在，跳过：/srv/medradar/radar/releases/intel-v4-.../data/radar/graph.db
 Environment=MEDRADAR_RADAR_DIR=/srv/medradar/data/radar
+# Round 140：配置目录显式给出来。`resolve_config_dir()` 默认会找包内的 `medradar/_config`，那份在这个部署里不存在；
+# 正身在发布根的 `config/radar/`。显式指定比依赖默认值可靠——这正是本轮 57.4 秒成功、随后又失败的原因。
+Environment=MEDRADAR_RADAR_CONFIG_DIR=/srv/medradar/radar/releases/app-intel/config
+# Round 140：**保持 /srv/medradar**。实测两次：
+#   WorkingDirectory=/srv/medradar        → [map ] technology-map payload 57.4s -> …（成功）
+#   WorkingDirectory=/srv/medradar/radar/app → TaxonomyError: radar configuration is missing …（失败）
+# 改目录是想"对齐 web 服务"，结果反而把能跑的弄坏了——测量胜过类比。
 WorkingDirectory=/srv/medradar
 ExecStartPre=-/bin/sh -c 'for i in $(seq 1 30); do curl -sf -o /dev/null http://127.0.0.1:8791/healthz && exit 0; sleep 1; done'
 # Round 140（硬化工期 12/30）：**让读者永远先拿到机器。**
