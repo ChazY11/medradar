@@ -99,3 +99,13 @@ def test_the_reason_is_written_down_where_the_connection_is_opened():
     body = _body()
     assert "Round 473" in body
     assert "42,430" in body
+
+
+def test_the_request_scoped_store_is_memoised_too():
+    """Round 474. The same defect one layer down: /proc/<pid>/fd held 9 descriptors, then 8 after ten requests."""
+    source = PAGES.read_text(encoding="utf-8")
+    assert "_SERVICE_STORE" in source
+    body = source[source.index("    def _store():"):]
+    body = body[:body.index("\n    def ")]
+    assert "_SERVICE_STORE is not None" in body
+    assert body.count("UdiReference(str(path))") == 1

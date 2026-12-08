@@ -1952,6 +1952,9 @@ def _night_summary(night: Mapping[str, Any]) -> str:
 #: while a writer holds the file, which is what took /trials down for 42,430 retries.
 _REFERENCE_STORE = None
 
+#: Round 474. The store every request-scoped page shares, memoised the same way.
+_SERVICE_STORE = None
+
 
 def _reference_store():
     """The reference store for module-level page functions, **opened once per process**.
@@ -10975,10 +10978,26 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
         return single_flight(cache, key, ttl, render)
 
     def _store():
+        # Round 474. **The same connection per request, one layer down.**
+        #
+        # Round 473 fixed `_reference_store()` after `/trials` returned 500 five times out of five while its neighbours
+        # answered 200. This is the same defect in the store every other page uses: measured 2026-12-08 on the running
+        # service, `/proc/<pid>/fd` held **9 descriptors to `reference_slim.db`** and ten `/areas` requests later it
+        # held **8** - so each request opened one and Python's collector closed an older one. It never crashed, because
+        # the pages that use this closure open the file while nothing is writing and the retry in `reference.py` covers
+        # the busy moments; it did mean a 3.7 GB store was reopened for every reader.
+        #
+        # Memoised by path, so a deployment that points `service.paths.reference` at a different file still gets a
+        # store for that file. Readers see committed writes through their own connection, so a cached store does not go
+        # stale the way a cached *result* would - which is why the page cache above exists separately.
+        global _SERVICE_STORE
         path = service.paths.reference
         if not path.is_file():
             return None
-        return UdiReference(str(path))
+        if _SERVICE_STORE is not None and str(_SERVICE_STORE.path) == str(path):
+            return _SERVICE_STORE
+        _SERVICE_STORE = UdiReference(str(path))
+        return _SERVICE_STORE
 
     # Round 449. Both are closed over `service`, so nothing outside this function can call them - which is why the
     # start-up warm-up in `product/api.py` had no way to fill the masthead cache before the first reader arrived.
