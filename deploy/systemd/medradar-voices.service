@@ -25,7 +25,10 @@ WorkingDirectory=/srv/medradar
 # `deploy/intel/*.sh` verbatim, so nothing would have created it. A unit whose ExecStart is missing is the
 # 「installed, enabled, scheduled, cannot start」 shape from AGENTS.md, and it fails silently for as long as nobody
 # runs it once.
-ExecStart=/srv/medradar/radar-venv/bin/python /srv/medradar/intel/voices_collect.py --out /srv/medradar/data/radar/voices/$(date +%%Y-%%m-%%d).json
+# Round 467c. **systemd does not run the command through a shell**, so \ arrived as a
+# literal argument - measured 2026-12-08: unrecognized arguments: +%%Y-%%m-%%d).json, exit 2, Failed to start.
+# The collector already dates its own output; the unit says nothing about the filename.
+ExecStart=/srv/medradar/radar-venv/bin/python /srv/medradar/intel/voices_collect.py
 TimeoutStartSec=2h
 Nice=10
 IOSchedulingClass=idle

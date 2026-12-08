@@ -64,6 +64,15 @@ def test_the_schedule_does_not_collide_with_the_others():
 
 
 def test_the_output_path_is_a_dated_file():
+    """Round 467c. **systemd does not run ExecStart through a shell**, so a `date` substitution arrives literally.
+
+    Measured 2026-12-08: `voices_collect.py: error: unrecognized arguments: +%Y-%m-%d).json`, exit 2, `Failed to start`.
+    The collector already dates its own output, so the unit names no filename at all.
+    """
     service = SERVICE.read_text(encoding="utf-8")
-    assert "--out" in service
-    assert "data/radar/voices/" in service
+    directive = [line for line in service.splitlines() if line.startswith("ExecStart=")][0]
+    assert "--out" not in directive, "no shell, no substitution - let the collector date its own file"
+    assert "$(" not in directive
+    # And the collector's own default must land in the dated voices directory.
+    collector = COLLECTOR.read_text(encoding="utf-8")
+    assert '"voices"' in collector and '"date"' in collector
