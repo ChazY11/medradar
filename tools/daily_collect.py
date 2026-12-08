@@ -926,12 +926,25 @@ def enrich_with_llm(items: list[dict[str, Any]], *, key: str, model: str,
             # So each field is checked against what the source actually says, and an ungrounded field is dropped
             # rather than printed. Dropping loses a sentence; printing it loses the reader's ability to trust the
             # other thirty-four.
-            if why and _ungrounded(why, original_text):
-                totals["dropped_ungrounded"] = int(totals.get("dropped_ungrounded") or 0) + 1
-                why = ""
-            if gap and _ungrounded(gap, original_text):
-                totals["dropped_ungrounded"] = int(totals.get("dropped_ungrounded") or 0) + 1
-                gap = ""
+            if why:
+                bad = _ungrounded(why, original_text)
+                if bad:
+                    totals["dropped_ungrounded"] = int(totals.get("dropped_ungrounded") or 0) + 1
+                    # Round 442. **Say that a judgement existed and why it is absent.**
+                    #
+                    # The guard was right to drop it - measured 2026-12-08, the day's most important row lost its
+                    # 分析判断 because the model wrote 「为145亿美元收购」 and the title names no price. But a reader
+                    # then saw a top story with no judgement and no reason, which is indistinguishable from the
+                    # model having nothing to say. The founder's rule is 不能证实的地方写进「还不知道的」; a field
+                    # withheld for that reason belongs in the same place as one that could not be filled.
+                    target["analysis_dropped"] = ", ".join(bad)[:60]
+                    why = ""
+            if gap:
+                bad = _ungrounded(gap, original_text)
+                if bad:
+                    totals["dropped_ungrounded"] = int(totals.get("dropped_ungrounded") or 0) + 1
+                    target["unknown_dropped"] = ", ".join(bad)[:60]
+                    gap = ""
             if why:
                 target["analysis"] = why[:80]
             if gap:

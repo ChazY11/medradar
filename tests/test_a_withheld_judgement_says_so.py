@@ -1,0 +1,73 @@
+r"""A judgement withheld for lack of evidence says so; it must not read as a judgement that never existed.
+
+Round 442. Round 436's guard drops a model field whose numbers or company names the source does not contain. It was
+right to drop it - measured 2026-12-08, the day's most important row lost its 分析判断 because the model wrote
+「为145亿美元收购」 and the title names no price.
+
+But the reader then saw a top story with **no judgement and no reason**, which is indistinguishable from a model that
+had nothing to say. The founder's rule 5 is 不能证实的地方写进「还不知道的」 - a field withheld for exactly that reason
+belongs in the same place as one that could not be filled, not in silence.
+
+So the collector records *which* token failed (`analysis_dropped` / `unknown_dropped`) and the page prints it:
+
+    分析判断：模型给过一条，但它引用了标题里没有的 145，所以没有印出来。
+
+Two properties matter and are asserted here: the notice appears **only** when there is no real field (a printed
+judgement must never carry an apology beside it), and the dropped token is **shown**, so a reader can check the claim.
+"""
+
+from __future__ import annotations
+
+import re
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from medradar.radar import daily  # noqa: E402
+
+
+def _base(**extra):
+    item = {"event_id": "abc123", "kind": "merger", "importance": 4,
+            "title": "X offloads Y", "summary": ""}
+    item.update(extra)
+    return item
+
+
+def _text(html: str) -> str:
+    return re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", html)).strip()
+
+
+def test_a_dropped_judgement_says_it_was_dropped_and_why():
+    out = _text(daily._item(_base(analysis_dropped="145"), "2026-12-08"))
+    assert "模型给过一条" in out
+    assert "145" in out
+    assert "没有印出来" in out
+
+
+def test_a_dropped_gap_says_the_same():
+    out = _text(daily._item(_base(unknown_dropped="Merit"), "2026-12-08"))
+    assert "Merit" in out
+    assert "略去" in out
+
+
+def test_a_printed_judgement_never_carries_the_apology():
+    """If the field survived the guard it is printed plainly; an apology beside it would cast doubt on a good field."""
+    out = _text(daily._item(_base(analysis="真实的判断", analysis_dropped="145"), "2026-12-08"))
+    assert "真实的判断" in out
+    assert "模型给过一条" not in out
+
+
+def test_a_clean_row_says_nothing_about_drops():
+    out = _text(daily._item(_base(analysis="真实的判断", unknown="缺金额"), "2026-12-08"))
+    assert "模型给过" not in out
+    assert "略去" not in out
+
+
+def test_the_collector_records_which_token_failed():
+    source = (ROOT / "tools" / "daily_collect.py").read_text(encoding="utf-8")
+    assert 'target["analysis_dropped"]' in source
+    assert 'target["unknown_dropped"]' in source
+    assert '", ".join(bad)' in source

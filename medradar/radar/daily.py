@@ -331,6 +331,16 @@ def _item(item: Mapping[str, Any], brief_date: str = "",
                       '<span class="muted">（编辑推断，依据是标题与来源摘要，不是原文全文）</span></p>')
     if item.get("unknown"):
         judgement += f'<p class="small muted"><b>还不知道的</b>：{esc(item.get("unknown"))}</p>'
+    # Round 442. **A withheld judgement says so.** Measured 2026-12-08: the guard dropped the top row's 分析判断
+    # because the model wrote 「为145亿美元收购」 and the title names no price - correct, but the reader then saw a
+    # top story with no judgement and no reason, which looks exactly like a model with nothing to say. A field
+    # withheld for lack of evidence belongs with the other gaps, not in silence.
+    if item.get("analysis_dropped") and not item.get("analysis"):
+        judgement += ('<p class="small muted"><b>分析判断</b>：模型给过一条，但它引用了标题里没有的 '
+                      f'<b>{esc(item.get("analysis_dropped"))}</b>，所以没有印出来。</p>')
+    if item.get("unknown_dropped") and not item.get("unknown"):
+        judgement += ('<p class="small muted"><b>还不知道的</b>：模型写的那句含标题里没有的 '
+                      f'<b>{esc(item.get("unknown_dropped"))}</b>，所以略去。</p>')
     # Round 435. **An id, so ``「在第 1、15、23 位」`` can be clicked.**
     #
     # Round 433 put the positions of the important items in the opening sentence, which tells a reader with ten
