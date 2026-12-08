@@ -441,14 +441,20 @@ def _landing_daily(limit: int = 5) -> str:
         # route and reports `/daily/{esc(dates[0])}` as one that does not exist - the same defect its own comments
         # record at lines 429 and 546, and the same fix.
         _day_url = f"/daily/{esc(dates[0])}"
+        # Round 514. **The route a quiet day needs was the one the front page did not offer.**
+        #
+        # Measured 2026-12-09: 35 items, of which **33 were repeats**, so the front page's four rows were mostly
+        # yesterday's and the line under them offered 「只看重要变化」 and 「读全文」 — 3 and 25 screens. The route
+        # that answers 「what is actually new today」 is `?only=new`, built in round 503, and it was **not linked from
+        # here at all**. A reader with ten minutes had to guess the parameter or read 25 screens.
+        fresh_count = sum(1 for row in (payload.get("items") or []) if not row.get("repeat_of"))
+        fresh_link = ""
+        if fresh_count and fresh_count < int(counts.get("items") or 0):
+            fresh_link = f' · <a href="{_day_url}?only=new">只看今天新的 {n(fresh_count)} 条</a>'
         more = (f'<p class="small muted">这一天一共 <b>{n(counts.get("items"))}</b> 条，'
                 f'这里放前 {len(shown)} 条。'
-                # Round 471. **The two routes a ten-minute reader actually takes.**
-                #
-                # Measured 2026-12-08: `/` is 7 phone screens, `?only=important` 4, the full brief 22. The front
-                # page offered only 「全在今天这份简报」 - a link to 22 screens and a scroll. A reader who wants the
-                # important ones, or the 23rd item the count sentence names, had no shorter path from here.
                 f'<a href="{_day_url}?only=important">只看重要变化</a>'
+                + fresh_link +
                 f' · <a href="{_day_url}">读全文</a></p>')
     backfill = ""
     if payload.get("backfilled"):

@@ -39,11 +39,13 @@ def _home() -> str:
 #: `data/radar/daily` on the box; measured locally it returns "". So the fixture supplies two days, the way the brief's
 #: own tests supply a payload - the block is a function of those files and nothing else.
 _BRIEFS = {
-    "2026-12-09": {"date": "2026-12-09", "items": [
+    "2026-12-09": {"date": "2026-12-09", "counts": {"items": 9, "linked_to_register": 3}, "items": [
         {"title": "Boston Scientific offloads coils ahead of Penumbra buy", "summary": "波科剥离栓塞弹簧圈业务",
          "kind": "merger", "importance": 4, "entity_name": "BOSTON SCIENTIFIC", "entity_duns": "021717889"},
         {"title": "Abbott wins clearance", "summary": "雅培获清关", "kind": "clearance", "importance": 3,
          "entity_name": "ABBOTT", "entity_duns": "000000001"},
+        {"title": "Moleculin files 8-K", "summary": "Moleculin 提交 8-K", "kind": "other", "importance": 2,
+         "repeat_of": "2026-12-06"},
     ]},
     "2026-12-08": {"date": "2026-12-08", "items": [
         {"title": "Boston Scientific IVL catheter approved", "summary": "IVL 导管获批", "kind": "approval",
@@ -339,3 +341,21 @@ def test_whitespace_variants_are_the_same_event():
     # Round 510c: the key is the outlet's headline, not the model's summary. Measured - with summary as the key the
     # same Medicare decision printed three times under three different Chinese wordings.
     assert 'row.get("title") or row.get("summary")' in body
+
+
+def test_the_front_page_offers_the_only_new_route(with_briefs):
+    """Round 514. Measured 2026-12-09: 35 items, 33 repeats, and the line under the rows offered
+    「只看重要变化」 (3 screens) and 「读全文」 (25) - never ?only=new, which is the route that answers the question a
+    quiet day raises. It was built in round 503 and not linked from the front page at all."""
+    page = _home()
+    assert "?only=new" in page
+    assert "只看今天新的" in page
+
+
+def test_the_only_new_link_counts_the_same_rows_the_brief_counts(with_briefs):
+    """The fixture's 2026-12-09 carries two fresh rows and one repeat, so the link must say 2 of 3 and the day 9."""
+    page = _home()
+    i = page.find("只看今天新的")
+    assert i > 0
+    assert "只看今天新的 2 条" in page, page[i:i + 40]
+    assert "这一天一共 <b>9</b> 条" in page
