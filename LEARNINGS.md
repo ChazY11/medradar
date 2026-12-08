@@ -850,3 +850,25 @@ and share of the busiest twenty — and the row figure is the one that governs. 
 entity-quality metric: **count what the entities do, not how many of them there are.** A small
 number of very active wrong things is exactly the failure mode a headcount is blind to, and it is
 the same mistake as counting rows instead of records: both count the wrong noun.
+
+### 2026-12-09 — 一条看起来像错的，是对的
+
+**看到的**：简报里有一条「SYNOPSYS INC 业绩公告」。新思科技是芯片设计软件公司。第一反应是又一个名字撞匹配，像当天的 `BIOTECH` 一样。
+
+**查了什么**：
+
+```
+link_entity('SYNOPSYS INC 业绩公告…', names)  → ('SYNOPSYS', '161499579')
+SELECT COUNT(*) FROM udi_device WHERE labeler_duns = '161499579'  → 11
+  Simpleware ScanIP Medical | Radiological PACS-dedicated management
+```
+
+**结论**：新思科技通过 Simpleware ScanIP Medical 有 11 条器械注册——那是影像处理软件（SaMD）。**不是撞匹配，是真注册人。**
+
+**而且模型也已经判对了**：重要性 **1/5**，判断写「属 EDA 厂商财报，非器械情报，参考价值有限」。
+
+**教训**：同一天里两种「看起来不对的公司名」需要不同的结论。`BIOTECH` 是**注册表里的类别词**撞上了另一家的名字，那 17 台器械属于别人；`SYNOPSYS` 是**这家公司自己**有器械注册，那 11 台属于它。
+
+**判据不是「名字像不像器械公司」，是「这个 DUNS 名下有没有器械」。** 前者靠直觉，后者一条 SQL。
+
+**预防**：怀疑一条企业关联时，先按 DUNS 查 `udi_device` 计数，再判断是撞匹配还是真注册人。名字直觉只能提出问题，DUNS 才能回答。
