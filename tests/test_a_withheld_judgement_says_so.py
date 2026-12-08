@@ -82,7 +82,7 @@ def test_a_contradicted_gap_gets_its_own_sentence():
     """
     out = _text(daily._judgement_block({"kind": "merger", "title": "X", "summary": "",
                                         "unknown_dropped": "源里写着金额，模型仍说未披露"}))
-    assert "但源里明明有金额" in out
+    assert "这两句自相矛盾" in out
     assert "含标题里没有的" not in out
 
 

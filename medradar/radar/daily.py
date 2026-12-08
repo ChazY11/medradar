@@ -362,8 +362,17 @@ def _judgement_block(item: Mapping[str, Any]) -> str:
         # its own branch rather than being formatted as a token.
         dropped = str(item.get("unknown_dropped") or "")
         if dropped.startswith("源里写着金额"):
-            out += ('<p class="small muted"><b>还不知道的</b>：模型写「未披露金额」，'
-                    '但源里明明有金额，所以没有印出来。</p>')
+            # Round 492. **Name the contradiction instead of describing it.**
+            #
+            # Measured 2026-12-08 on the live page: the row's 分析判断 says 「剥离外周弹簧圈是为145亿美元收购Penumbra
+            # 铺路」 and the very next line read 「模型写「未披露金额」，但源里明明有金额，所以没有印出来」. Read
+            # together, the row contradicts itself: it cites the amount, then explains that the amount was withheld.
+            # What was withheld is the model's *gap* field, and the sentence never said whose claim it was.
+            #
+            # The figures are now in `source_figures`, so the two halves can be shown side by side.
+            cited = "，而它自己的判断里就引用了金额" if item.get("analysis") else ""
+            out += ('<p class="small muted"><b>还不知道的</b>：模型写「未披露金额」'
+                    f'{cited}——这两句自相矛盾，所以略去。</p>')
         else:
             out += ('<p class="small muted"><b>还不知道的</b>：模型写的那句含标题里没有的 '
                     f'<b>{esc(dropped)}</b>，所以略去。</p>')
@@ -398,6 +407,11 @@ def _judgement_block(item: Mapping[str, Any]) -> str:
             if value and value not in amounts:
                 amounts.append(value)
         short = figures if len(figures) <= 150 else figures[:150].rstrip() + "…"
+        # Round 492. The lifted amount is already on this line; do not print it twice by keeping the sentence's own
+        # copy at the front. Measured: 「原文读数：14.5 billion planned 14.5 billion acquisition」.
+        for value in amounts[:4]:
+            if short.startswith(value):
+                short = short[len(value):].lstrip(" ,;:、")
         if amounts:
             out += (f'<p class="small muted"><b>原文读数</b>：<b>{esc("、".join(amounts[:4]))}</b>'
                     f'　<span class="muted">{esc(short)}</span></p>')
