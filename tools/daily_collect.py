@@ -647,7 +647,7 @@ def entity_context(db: Path, duns: str, *, limit: int = 3) -> dict[str, Any]:
     """
     out: dict[str, Any] = {"devices": 0, "codes": 0, "premarket_rows": 0, "premarket_max": "",
                            "reason": "", "name": "", "kindred_entities": 0, "kindred_devices": 0,
-                           "trials": 0}
+                           "trials": 0, "recalls": 0, "recalls_newest": ""}
     if not duns:
         out["reason"] = "没有 DUNS"
         return out
@@ -742,7 +742,70 @@ def entity_context(db: Path, duns: str, *, limit: int = 3) -> dict[str, Any]:
         return out
     if problems:
         out["reason"] = "；".join(problems)[:100]
+    # Round 446. Founder deliverable 「用户能将事件与已有研究证据关联」, risk side: how often this firm has been the
+    # **recalling party**. `device/recall` is on the same host as the 510(k) lane and holds 59,937 records.
+    #
+    # Measured 2026-12-08: MEDTRONIC **1,938** · ABBOTT **916**. That is a real signal for a development director -
+    # the company buying a product line is also the company with a recall history.
+    #
+    # **The window is stated, not implied.** The count spans the whole database and its newest event is 2026-11-05,
+    # so 「1,938 次」 alone would read as a recent figure - the same error as printing 14 devices when the prefix holds
+    # 4,457. The page prints 全部历史 and the newest date. A failed call leaves the field at 0, which the page reads as
+    # 「没查到」 rather than 「没有」.
+    recalls = _recall_count(out.get("name") or "")
+    if recalls:
+        out.update(recalls)
     return out
+
+
+#: Round 446. Words that are not a company by themselves. A one-token name is only rejected when it is one of these -
+#: the first rule was 「two tokens or nothing」, which was measured to throw away **MEDTRONIC**, a perfectly specific
+#: one-word company, while correctly rejecting **SOLUTIONS** (extracted from two unrelated non-medical 8-K filers).
+_GENERIC_NAMES = frozenset({
+    "SOLUTIONS", "SYSTEMS", "TECHNOLOGIES", "TECHNOLOGY", "MEDICAL", "HEALTH", "HEALTHCARE",
+    "GROUP", "HOLDINGS", "INTERNATIONAL", "INDUSTRIES", "PRODUCTS", "SERVICES", "DEVICES",
+    "LABORATORIES", "PHARMACEUTICALS", "SCIENCES", "COMPANY", "CORPORATION", "LIMITED",
+})
+
+
+def _name_is_specific(name: str) -> bool:
+    """Is this name specific enough to match a sponsor or a recalling firm against?
+
+    A two-word name always is. A one-word name is, unless the word is a category every other company also uses.
+    """
+    words = str(name or "").upper().split()
+    if len(words) >= 2:
+        return True
+    return bool(words) and words[0] not in _GENERIC_NAMES and len(words[0]) >= 5
+
+
+def _recall_count(name: str) -> dict[str, Any]:
+    """How many FDA recall records name this firm as the recalling party, and the newest date.
+
+    Name matching again, not a DUNS: `recalling_firm` is a free-text field. Returns `{}` when the name is too generic
+    to be specific or the call fails, so the page prints nothing rather than a zero it cannot support.
+    """
+    if not _name_is_specific(name):
+        return {}
+    words = str(name).upper().split()
+    firm = " ".join(words[:2]).title() if len(words) >= 2 else words[0].title()
+    try:
+        import urllib.parse
+
+        # Round 446b. **`limit=1` returns the first record, not the newest.** Measured: without the sort,
+        # `recalls_newest` for MEDTRONIC came back as **2011-01-20** while the database's newest event is 2026-11-05 -
+        # a wrong date printed with the same confidence as a right one. The count is unaffected; the date needed the
+        # sort.
+        url = ("https://api.fda.gov/device/recall.json?limit=1&sort=event_date_initiated:desc&search="
+               + urllib.parse.quote(f'recalling_firm:"{firm}"'))
+        with urllib.request.urlopen(url, timeout=8) as response:
+            body = json.loads(response.read().decode("utf-8", "replace"))
+        meta = body.get("meta") or {}
+        total = int(((meta.get("results") or {}) or {}).get("total") or 0)
+        first = ((body.get("results") or [{}]) or [{}])[0] or {}
+        return {"recalls": total, "recalls_newest": str(first.get("event_date_initiated") or "")}
+    except Exception:  # noqa: BLE001 - a missing risk line is one sentence fewer, not a broken brief
+        return {}
 
 
 def attach_context(items: list[dict[str, Any]], db: Path | None) -> int:

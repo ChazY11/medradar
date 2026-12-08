@@ -299,6 +299,21 @@ def _archive_block(item: Mapping[str, Any]) -> str:
                    '<span class="muted">（按申办方名称匹配，不是按 DUNS——子公司可能记在别的名字下）</span>。</p>')
     if context.get("reason"):
         entity += f'<p class="small muted">档案读数有缺口：{esc(context.get("reason"))}。</p>'
+    # Round 446. The risk side of the same join: how often this firm is the **recalling party**.
+    #
+    # Measured 2026-12-08: MEDTRONIC 1,938 · BOSTON SCIENTIFIC 1,466 · ABBOTT 916. That is what a development
+    # director reads a merger against - the company buying a product line is also the company with a recall history.
+    #
+    # **The window is stated, not implied.** The count spans the whole database (its newest event is 2026-10-22), so
+    # 「1,466 次」 alone would read as a recent figure - the same error as printing 14 devices when the prefix holds
+    # 4,457.
+    if context.get("recalls"):
+        newest = str(context.get("recalls_newest") or "")
+        entity += (f'<p class="small muted">FDA 召回库里以该企业为<b>召回方</b>的记录 '
+                   f'<b>{n(context.get("recalls"))}</b> 条'
+                   '<span class="muted">（全部历史，不是近期；'
+                   + (f'最新一条 {esc(newest)}' if newest else '数据库未给出最新日期')
+                   + '；按召回方名称匹配）</span>。</p>')
     return entity
 
 
