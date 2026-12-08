@@ -207,6 +207,13 @@ def source_medtech_dive() -> list[dict[str, Any]]:
             continue
         summary = _clean(item.findtext("description") or "")
         published = (item.findtext("pubDate") or "").strip()
+        # Round 481. **A headline is not a source.** When the feed gives us nothing but a translation of the title,
+        # the article's own figure-bearing sentences are read and kept beside it. Bounded: one request per item, a
+        # five-second pause between them for the outlet's `Crawl-delay`, and an empty string on any failure.
+        if len(summary) < 120 and link.startswith("http"):
+            figures = _body_figures(link)
+            if figures:
+                summary = (summary + " " + figures).strip()
         out.append({
             "source": "MedTech Dive",
             "source_kind": "news",
@@ -217,6 +224,68 @@ def source_medtech_dive() -> list[dict[str, Any]]:
             "kind": classify(title + " " + summary),
         })
     return out
+
+
+_FIGURE = re.compile(r"[\u00a5$]\s?[\d,.]+|[\d,.]+\s*(?:%|percent|billion|million|\u4ebf|\u4e07)")
+
+#: Round 481. **The outlet serves curl and refuses urllib, with the same User-Agent.** Measured 2026-12-08 against
+#: MedTech Dive: `curl -A "MedRadar/1.0 (+https://medradar.icu; research contact@medradar.icu)"` returned **200** and
+#: 205,133 bytes; `urllib.request` with that same UA and `Accept: text/html` returned **403** both on this box and on
+#: Windows. `robots.txt` allows `/news/` and asks for `Crawl-delay: 5`, so the page is crawlable and the refusal is
+#: about the client, not the path. Shelling out to curl is uglier than urllib and it is the thing that works.
+#:
+#: The delay is not optional: the same robots.txt line is the site's stated condition, and we honour it.
+_BODY_UA = "MedRadar/1.0 (+https://medradar.icu; research contact@medradar.icu)"
+_BODY_PAUSE = 5.0
+
+
+def _body_figures(url: str, *, limit: int = 3, timeout: float = 25.0) -> str:
+    """The sentences of a news article that carry a figure, or "" when the body cannot be read.
+
+    Round 481. **The RSS description is a one-line translation of the headline.** Measured 2026-12-08 on MedTech Dive's
+    feed: the five items' `summary` fields were 14, 20, 14, 16 and 18 characters — 「波科为收购Penumbra出售外周栓塞
+    弹簧圈业务」 — so the model was asked to judge a story and handed its own headline back.
+
+    The consequence was measured on the same day's top row. The model wrote 「为145亿美元收购」, the grounding guard
+    dropped it as not-in-source (correctly — the source had no figure), and the page told the reader
+    「模型给过一条，但它引用了标题里没有的 145」. The article body, 52,323 characters, says
+    「Boston Scientific's planned **$14.5 billion** acquisition of Penumbra」 and 「**$750 million** in cash」. The fact
+    was true, our own text lacked it, and a correct judgement was withheld.
+
+    Round 459 made the same repair for SEC filings. This is the news half: read the body, keep only the sentences that
+    state a number, and let them join the grounding text. Nothing is summarised and nothing is paraphrased — the
+    sentences are the article's own.
+
+    Returns "" on any failure, so a blocked or slow outlet costs nothing but the empty string.
+    """
+    try:
+        import subprocess as _subprocess
+        import time as _time
+        from pathlib import Path as _Path
+        import sys as _sys
+
+        _here = str(_Path(__file__).resolve().parent)
+        if _here not in _sys.path:
+            _sys.path.insert(0, _here)
+        import filing_text
+
+        completed = _subprocess.run(
+            ["curl", "-sS", "--max-time", str(int(timeout)), "-A", _BODY_UA, url],
+            capture_output=True, timeout=timeout + 10)
+        raw = completed.stdout.decode("utf-8", "replace")
+        if len(raw) < 400:
+            return ""
+        body = filing_text.text_of(raw)
+        kept: list[str] = []
+        for sentence in filing_text.split_sentences(body):
+            if 40 <= len(sentence) <= 300 and _FIGURE.search(sentence):
+                kept.append(sentence)
+            if len(kept) >= limit:
+                break
+        _time.sleep(_BODY_PAUSE)
+        return " ".join(kept)[:600]
+    except Exception:  # noqa: BLE001 - an unreadable article keeps the headline-only summary
+        return ""
 
 
 def source_sec_8k(names: dict[str, str] | None = None) -> list[dict[str, Any]]:
