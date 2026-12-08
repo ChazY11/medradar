@@ -100,6 +100,19 @@ for marker in DEPLOY_SHA; do
 done
 
 echo "[2/5] 安装 release 之外的副本"
+# Round 142（硬化工期 14/30）：**分类配置必须装到发布之外**。
+# 第 12–13 轮的教训：`config/` 住在 release 里会被整树替换抹掉；放 /etc 下才活得下来。可当时那份是**手工**装的，
+# 换机或重建就会丢，而丢失的症状是接口 503 + `TaxonomyError`，看上去和代码 bug 一模一样。安装这一步归部署。
+if [ -d "$RELEASE/config/radar" ]; then
+    install -d -m 0755 -o medradar -g medradar /etc/medradar/config/radar
+    for doc in "$RELEASE"/config/radar/*.json; do
+        [ -f "$doc" ] || continue
+        install -m 0644 -o medradar -g medradar "$doc" /etc/medradar/config/radar/
+        echo "      /etc/medradar/config/radar/$(basename "$doc")"
+    done
+else
+    echo "      ! 发布里没有 config/radar —— 分类体系不会更新（接口会 503）" >&2
+fi
 # Round 47, found by the script's own check on its first real use: the release carried the new `deploy/preprint_nightly.sh` while the **installed**
 # copy at /srv/medradar/intel/ still ran the old one, so `deploy_drift` reported one file that would be lost on a rebuild. The deploy therefore
 # installs the files that live outside the release before it claims to be done.
