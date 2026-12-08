@@ -72,6 +72,7 @@ def test_todays_item_carries_no_age_notice():
 
 def test_the_page_passes_the_date_through():
     source = (ROOT / "medradar" / "radar" / "daily.py").read_text(encoding="utf-8")
-    # Round 440 changed the call to carry the page's history as a third argument; the date must still travel.
-    assert "_item(i, date, _history)" in source or "_item(i, date)" in source, \
+    # Round 440 added the page's history as a third argument and round 470 a fourth; the date must still travel.
+    assert any(call in source for call in ("_item(i, date, _history, _shown_duns)", "_item(i, date, _history)",
+                                           "_item(i, date)")), \
         "the caller must hand the brief date to _item"

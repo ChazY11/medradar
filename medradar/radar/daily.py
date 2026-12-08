@@ -361,7 +361,8 @@ def _judgement_block(item: Mapping[str, Any]) -> str:
 
 
 def _item(item: Mapping[str, Any], brief_date: str = "",
-          history: Mapping[str, list[str]] | None = None) -> str:
+          history: Mapping[str, list[str]] | None = None,
+          shown_duns: set[str] | None = None) -> str:
     kind = str(item.get("kind") or "other")
     tone = KIND_TONE.get(kind, "calm")
     sources = item.get("sources") or []
@@ -376,6 +377,22 @@ def _item(item: Mapping[str, Any], brief_date: str = "",
         # Requirement 6: 将重要资讯关联现有企业、器械、专利和科研档案. A DUNS is an identifier; this is the archive's
         # own reading of the company, so a reader can check the news against what we already hold.
     entity = _archive_block(item)
+    # Round 470. **The same four sentences, printed twice for the same company.**
+    #
+    # Measured 2026-12-08 on `/daily`: 33 rows, **12 archive blocks**, and two companies - DUNS 021717889 and
+    # 015299627 - each carried theirs in full twice. One of those blocks is ~200 visible characters, so the page
+    # repeated ~400 characters of identical text to a reader who has ten minutes.
+    #
+    # The second occurrence keeps the fact and drops the repetition: a pointer to the first row, which is the same
+    # discipline the hollow rows and the important-count already follow. Nothing is lost, because the first row on
+    # the page still carries the whole reading.
+    _duns = str(item.get("entity_duns") or "")
+    if entity and _duns and shown_duns is not None:
+        if _duns in shown_duns:
+            entity = (f'<p class="small muted">关联档案同上（DUNS {esc(_duns)}，'
+                      '这一页上面已经列过这家企业的读数）。</p>')
+        else:
+            shown_duns.add(_duns)
     also = ""
     if item.get("also_reported_by"):
         also = (f'<p class="small muted">同一事件另由 '
@@ -1006,8 +1023,10 @@ def page(date: str, payload: Mapping[str, Any] | None, *, dates: Sequence[str] =
         shown = [item for item in items if not _is_hollow(item)]
         hollow = [item for item in items if _is_hollow(item)]
         _history = _recent_history(date, root)
+        # Round 470. One archive reading per company per page, not per row.
+        _shown_duns: set[str] = set()
         listing = ('<ol class="daily-list">'
-                   + "".join(_item(i, date, _history) for i in shown) + '</ol>')
+                   + "".join(_item(i, date, _history, _shown_duns) for i in shown) + '</ol>')
         if hollow:
             names = "、".join(
                 str((item.get("entity_name") or item.get("title") or "")).split(" 提交")[0][:28]
