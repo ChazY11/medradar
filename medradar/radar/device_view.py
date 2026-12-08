@@ -570,9 +570,29 @@ class _ScanHandle:
 _LAST_QUERY_ERRORS: list[str] = []
 
 
+#: `unable to open database file` 触发的重连次数。这是 `reference.py` 里记着的一次未定性生产故障
+#: （第 45 轮：20:59:40 起每个需要**新连接**的页面都报这个错，持续四分钟，重启才清；schema、权限、fd、磁盘都正常）。
+#: 它当时只加了"重试一次"。五次部署都在追它的一个症状，所以这里也把它当成**可重试的瞬态**，
+#: 而不是把它变成一句"注册表里没有这个号码"。
+_OPEN_RETRIES = 0
+
+
 def _query(reference, sql: str, args: Sequence[Any]) -> list[dict[str, Any]]:
+    global _OPEN_RETRIES
     try:
         return [dict(row) for row in reference.conn.execute(sql, args)]
+    except sqlite3.OperationalError as error:
+        if "unable to open database file" in str(error):
+            # 丢掉缓存的连接再试一次——重连是唯一被证明有效的恢复手段（重启能清，说明问题在连接不在数据）。
+            _OPEN_RETRIES += 1
+            try:
+                reference._conn = None  # noqa: SLF001 - 这是本模块与 store 的既有约定
+                return [dict(row) for row in reference.conn.execute(sql, args)]
+            except Exception as retry_error:  # noqa: BLE001
+                _LAST_QUERY_ERRORS.append(f"retry {type(retry_error).__name__}: {retry_error}")
+                return []
+        _LAST_QUERY_ERRORS.append(f"{type(error).__name__}: {error}")
+        return []
     except Exception as error:  # noqa: BLE001 - a slim store may lack an optional column
         _LAST_QUERY_ERRORS.append(f"{type(error).__name__}: {error}")
         return []

@@ -19918,3 +19918,23 @@ def test_an_unmatched_identifier_leaves_a_reason_behind():
     assert '.device_lookup.log' in source, "诊断要落在一个固定的、可查看的文件里"
     assert "if not result and len(text) >= 6" in source, "只对标识符形状且 0 结果的输入记录"
     assert "except Exception:  # noqa: BLE001 - 诊断失败不能影响解析" in source, "诊断不能把解析带挂"
+
+
+def test_a_transient_cannot_open_is_retried_not_reported_as_absent():
+    """硬化工期 26/30：CANTOPEN 是可重试的瞬态，不是"注册表里没有"。
+
+    `reference.py` 自己记着这次未定性的生产故障（第 45 轮：20:59:40 起每个需要新连接的页面都报
+    `unable to open database file`，持续四分钟，schema/权限/fd/磁盘全部正常，重启才清）。
+    它当时给 store 加了"重试一次"，但页面这条链上没人做这件事——于是同样的瞬态被
+    `_query` 吞成 `[]`，再被页面说成「注册表里没有这个号码」。第 25 轮的诊断日志第一次把它照出来：
+
+        2026-12-08T16:06:20  K213506  submission_exists=False
+                             errors=['OperationalError: unable to open database file', ...]
+    """
+    from pathlib import Path
+
+    source = (Path(__file__).resolve().parents[1] / "medradar" / "radar" / "device_view.py").read_text(encoding="utf-8")
+
+    assert '"unable to open database file" in str(error)' in source, "要认得这个具体的瞬态"
+    assert "reference._conn = None" in source, "恢复手段是丢掉缓存连接后重连"
+    assert "_OPEN_RETRIES" in source, "重连次数要能数得出来"
