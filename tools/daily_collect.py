@@ -854,6 +854,20 @@ def _filing_read(company: str, link: str) -> dict[str, str]:
             words = [w for w in lead.split() if sum(1 for c in w if c.isalpha()) >= 2]
             if any(mark in low for mark in _mech) or letters < 30 or len(words) < 6:
                 return generic
+            # Round 535. **A press release's first line is who to call, not what happened.**
+            #
+            # Measured 2026-12-09 on VERU INC.'s 8-K: the row read 「Veru提交8-K，含投资者联系人与业绩」, because the
+            # exhibit's opening sentence is 「Investor and Media Contact: Samuel Fisch Executive Director…」.
+            # A contact block is filing furniture — the same class as the SEC SGML wrapper stripped in 505 — and a
+            # reader learns nothing from it. Short sentences of that shape are skipped; the next one is used.
+            _CONTACT = ("investor and media contact", "investor contact", "media contact", "for immediate release",
+                        "forward-looking statements", "about ", "contacts:", "investor relations",
+                        "this press release", "safe harbor")
+            for sentence in [one.strip() for one in body.split(". ") if one.strip()][:6]:
+                if any(mark in sentence.lower()[:120] for mark in _CONTACT):
+                    continue
+                lead = sentence[:400]
+                break
             for stop in ("。", ". "):
                 if stop in lead:
                     lead = lead.split(stop)[0] + ("。" if stop == "。" else ".")
