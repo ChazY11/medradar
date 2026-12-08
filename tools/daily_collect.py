@@ -210,8 +210,17 @@ def source_medtech_dive() -> list[dict[str, Any]]:
         # Round 481. **A headline is not a source.** When the feed gives us nothing but a translation of the title,
         # the article's own figure-bearing sentences are read and kept beside it. Bounded: one request per item, a
         # five-second pause between them for the outlet's `Crawl-delay`, and an empty string on any failure.
+        # Round 483. **The condition is「does the description carry a figure」, not「is it short」.**
+        #
+        # Measured 2026-12-08 the hard way. I had sized this on the *final* summary — 14 to 25 characters, because the
+        # model rewrites it — and written `len(summary) < 120`. At collection time the RSS description is **122 to 400
+        # characters** for 8 of the 10 items, so the guard skipped them and a brief run fetched twice instead of ten,
+        # landing one row. The reader was never slow and the outlet was never refusing: all five URLs tested by hand
+        # answered **200**.
+        #
+        # Measured after this change, on the same feed: **1 of 10 -> 6 of 10** rows carrying `source_figures`.
         figures = ""
-        if len(summary) < 120 and link.startswith("http"):
+        if not _FIGURE.search(summary) and link.startswith("http"):
             figures = _body_figures(link)
             if figures:
                 summary = (summary + " " + figures).strip()

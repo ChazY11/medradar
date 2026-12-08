@@ -74,7 +74,7 @@ def test_a_failed_fetch_costs_the_empty_string():
 
 def test_the_news_builder_uses_it_only_when_the_feed_gave_nothing():
     """Guarded by length, so an outlet that ships a real description is not fetched twice."""
-    assert "if len(summary) < 120 and link.startswith" in SOURCE
+    assert "if not _FIGURE.search(summary) and link.startswith" in SOURCE
     assert "_body_figures(link)" in SOURCE
 
 
