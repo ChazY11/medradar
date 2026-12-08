@@ -699,7 +699,24 @@ def _intel_generated_day() -> str:
 
 
 def _landing_intel(limit: int = 3) -> str:
-    """What the desk holds, as the first thing on the front page.
+    """**NOT ON ANY READER PATH SINCE ROUND 508. Nothing calls this.**
+
+    Round 519 checked, on the lesson of round 518: a block removed from one call site is not removed, and an empty
+    return looks exactly like a deletion. Measured 2026-12-09, `grep _landing_intel` across `medradar/radar/*.py` returns
+    **this definition and nothing else** — unlike `_voices_block`, which still had a live caller in `page()` that only
+    looked dead because the 05:10 file was missing. So this one is genuinely unreferenced.
+
+    It is kept because it is the record of what the front page used to lead with, and because `/intel` still answers:
+    the nav's 「深度报道」 goes there, and the one report in it (Boston Scientific's two divestitures, 2026-12-06) is
+    real work with SEC citations. What the founder removed in round 508 — 「深度报告也换一下」 — was its **place on the
+    front page**, three days stale above the news, not the report.
+
+    **Do not re-wire this without reading that instruction.** The replacement is `_landing_tracking`, which is built
+    from the briefs on disk and cannot go stale the way a hand-written record does.
+
+    ---
+
+    What the desk holds, as the first thing on the front page.
 
     Founder directive 002: the front door used to be a search box, so 「it required the reader to already know what
     they were looking for」. This block answers 「今天发生了什么」 without a query, and the order of the whole page

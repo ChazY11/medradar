@@ -59,3 +59,31 @@ def test_the_reason_is_recorded_where_the_call_was():
     """A future session must be able to see why it was removed without reading an issue tracker."""
     assert "Round 518" in DAILY
     assert "05:10" in DAILY
+
+
+def test_the_intel_block_is_also_unreferenced():
+    """Round 519, the second half of the founder's instruction: 「深度报告也换一下」.
+
+    Checked with the lesson of round 518 in hand — a removed block that still has a caller looks deleted for exactly as
+    long as its data is absent. Measured 2026-12-09: grep _landing_intel across medradar/radar/*.py returns the
+    definition and nothing else, unlike _voices_block, which had a live caller in page().
+    """
+    pages_source = (ROOT / "medradar" / "radar" / "pages.py").read_text(encoding="utf-8")
+    calls = [line.strip() for line in pages_source.splitlines()
+             if "_landing_intel(" in line and "def _landing_intel" not in line
+             and not line.strip().startswith("#")]
+    assert calls == [], calls
+
+
+def test_the_route_it_pointed_at_still_answers():
+    """The founder removed its place on the front page, not the report."""
+    pages_source = (ROOT / "medradar" / "radar" / "pages.py").read_text(encoding="utf-8")
+    assert 'link("/intel", "深度报道", "intel")' in pages_source
+
+
+def test_the_docstring_warns_a_future_session():
+    pages_source = (ROOT / "medradar" / "radar" / "pages.py").read_text(encoding="utf-8")
+    body = pages_source[pages_source.index("def _landing_intel("):]
+    body = body[:body.index(chr(34) * 3, body.index(chr(34) * 3) + 3)]
+    assert "NOT ON ANY READER PATH" in body
+    assert "Do not re-wire this" in body
