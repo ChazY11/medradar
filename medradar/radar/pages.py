@@ -1948,23 +1948,48 @@ def _night_summary(night: Mapping[str, Any]) -> str:
             f'<span class="small muted">{detail}</span></p></div>')
 
 
+#: Round 473. The one store every module-level page shares. A connection opened per request cannot be made
+#: while a writer holds the file, which is what took /trials down for 42,430 retries.
+_REFERENCE_STORE = None
+
+
 def _reference_store():
-    """Open the reference store from module level.
+    """The reference store for module-level page functions, **opened once per process**.
 
     `_store()` inside `pages_router` closes over `service`; a module-level page function cannot call it. Rounds 15, 20 and
     21 each shipped a page that assumed otherwise, and each time the test passed because it monkeypatched a name that does
     not exist at module scope. This reads the same environment variable the deployment sets.
+
+    Round 473. **A new connection per request is what took `/trials` down.** Measured 2026-12-08 18:34-18:44:
+    `/trials` answered **500 five times out of five** in 0.51 s each at load 0.50, while `/areas`, `/sources`, `/voices`
+    and `/` read the same store and answered **200 in 0.05 s**. The difference is here: those pages hold the store the
+    service opened at startup, and the four call sites that use this function opened a **fresh** `UdiReference` on every
+    request.
+
+    `reference.py`'s own comment at line 264 records the whole mechanism from a production failure in round 45: 「the
+    store was written while the service held it open, and from 20:59:40 every page that needed a **new** connection
+    failed with `sqlite3.OperationalError: unable to open database file`」, and 「A restart cleared it」. Measured this
+    round: `medradar-intel-pipeline.service` had been writing for **31 minutes** and the retry trail beside that comment
+    held **42,430** entries, the counter past 226. So it was not the schema version (3 = 3), not permissions, not disk
+    (11 GB free) and not a lock held by the web process (no `.db` descriptor open) - it was the writer, and only the
+    pages that had to *open* the file felt it.
+
+    So the connection is opened once and reused, which is what every healthy neighbour already does.
     """
     import os as _os
     from pathlib import Path as _Path
 
+    global _REFERENCE_STORE
     from .reference import UdiReference
 
     path = _Path(_os.environ.get("MEDRADAR_REFERENCE_DB") or "/srv/medradar/reference_slim.db")
     if not path.is_file():
         return None
+    if _REFERENCE_STORE is not None and str(_REFERENCE_STORE.path) == str(path):
+        return _REFERENCE_STORE
     try:
-        return UdiReference(str(path))
+        _REFERENCE_STORE = UdiReference(str(path))
+        return _REFERENCE_STORE
     except Exception:  # noqa: BLE001 - a store that will not open is a gap, not a crash
         return None
 
