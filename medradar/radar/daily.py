@@ -340,8 +340,23 @@ def _judgement_block(item: Mapping[str, Any]) -> str:
         out += ('<p class="small muted"><b>分析判断</b>：模型给过一条，但它引用了标题里没有的 '
                 f'<b>{esc(item.get("analysis_dropped"))}</b>，所以没有印出来。</p>')
     if item.get("unknown_dropped") and not item.get("unknown"):
-        out += ('<p class="small muted"><b>还不知道的</b>：模型写的那句含标题里没有的 '
-                f'<b>{esc(item.get("unknown_dropped"))}</b>，所以略去。</p>')
+        # Round 469. **Two different reasons were sharing one sentence.**
+        #
+        # Round 436 drops a gap that cites a token the source does not contain; round 463 drops one that contradicts a
+        # figure the source states. Both wrote into `unknown_dropped`, and this template reads 「模型写的那句含标题里
+        # 没有的 <b>X</b>」 - so the measured page read:
+        #
+        #   还不知道的：模型写的那句含标题里没有的 源里写着金额，模型仍说未披露 ，所以略去。
+        #
+        # which is a sentence spliced into another sentence. The contradiction reason is its own sentence, so it gets
+        # its own branch rather than being formatted as a token.
+        dropped = str(item.get("unknown_dropped") or "")
+        if dropped.startswith("源里写着金额"):
+            out += ('<p class="small muted"><b>还不知道的</b>：模型写「未披露金额」，'
+                    '但源里明明有金额，所以没有印出来。</p>')
+        else:
+            out += ('<p class="small muted"><b>还不知道的</b>：模型写的那句含标题里没有的 '
+                    f'<b>{esc(dropped)}</b>，所以略去。</p>')
     return out
 
 

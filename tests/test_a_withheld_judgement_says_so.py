@@ -14,6 +14,14 @@ So the collector records *which* token failed (`analysis_dropped` / `unknown_dro
 
 Two properties matter and are asserted here: the notice appears **only** when there is no real field (a printed
 judgement must never carry an apology beside it), and the dropped token is **shown**, so a reader can check the claim.
+
+**Round 469 added a second reason and this file grew a branch for it.** Round 463's guard drops a gap that contradicts
+a figure the source states; both reasons wrote into `unknown_dropped`, and the template reads 「模型写的那句含标题里
+没有的 X」 - so the live page said:
+
+    还不知道的：模型写的那句含标题里没有的 源里写着金额，模型仍说未披露 ，所以略去。
+
+A sentence spliced into another sentence. The contradiction reason now has its own sentence.
 """
 
 from __future__ import annotations
@@ -64,6 +72,25 @@ def test_a_clean_row_says_nothing_about_drops():
     out = _text(daily._item(_base(analysis="真实的判断", unknown="缺金额"), "2026-12-08"))
     assert "模型给过" not in out
     assert "略去" not in out
+
+
+def test_a_contradicted_gap_gets_its_own_sentence():
+    """Round 469. Two reasons shared one template and produced a sentence spliced into another.
+
+    Measured on the live page: 「还不知道的：模型写的那句含标题里没有的 源里写着金额，模型仍说未披露 ，所以略去。」
+    The round-463 contradiction reason is a sentence, not a token, and must not be formatted as one.
+    """
+    out = _text(daily._judgement_block({"kind": "merger", "title": "X", "summary": "",
+                                        "unknown_dropped": "源里写着金额，模型仍说未披露"}))
+    assert "但源里明明有金额" in out
+    assert "含标题里没有的" not in out
+
+
+def test_a_dropped_token_is_still_shown_as_a_token():
+    out = _text(daily._judgement_block({"kind": "merger", "title": "X", "summary": "",
+                                        "unknown_dropped": "Merit"}))
+    assert "含标题里没有的" in out
+    assert "Merit" in out
 
 
 def test_the_collector_records_which_token_failed():
