@@ -591,6 +591,34 @@ def _beyond_the_cut(items: Sequence[Mapping[str, Any]], shown: int) -> str:
             '<ul class="daily-list">' + "".join(rows) + '</ul></div>')
 
 
+def _coverage_note(payload: Mapping[str, Any]) -> str:
+    """What this brief does not look at. The lane table says what ran; this says what never runs.
+
+    Round 448. Measured 2026-12-08: the brief reads **five** lanes - MedTech Dive, SEC EDGAR, openFDA 510(k),
+    ClinicalTrials.gov, HKEX - and neither `/daily` nor `/sources` said so. `/sources` has a 「知道什么、不知道什么」
+    block, but it describes the **database's** limits (which product codes were swept, which assignees' patents were
+    fetched), not the brief's lane coverage.
+
+    That matters more than it sounds: a reader who sees 「35 条」 has no way to know the brief cannot see Europe,
+    Japan, or mainland China at all, and does not read PMA approvals, recalls, or new registrations. Silence about
+    those is not a judgement that nothing happened there - and this page's whole discipline is that 「我们没看见」 and
+    「没发生」 are different statements.
+
+    The numbers that can be measured are measured: the lane count from the payload, and the oldest
+    `dataset_updated` across the openFDA family - which is **one upstream**, measured 2026-12-08 as
+    `510(k) 2026-11-30 · pma 2026-11-30 · registrationlisting 2026-11-30 · udi 2026-12-01 · recall 2026-12-05`.
+    Listing them as separate lanes would suggest independent recoveries.
+    """
+    lanes = [str(e.get("source") or "") for e in (payload.get("sources") or []) if e.get("source")]
+    if not lanes:
+        return ""
+    labels = "、".join(esc(SOURCE_LABEL.get(k) or k) for k in lanes)
+    return ('<div class="gap"><b>这份简报只读下面这几路</b>（' + labels + '，共 <b>' + n(len(lanes)) + '</b> 路）。'
+            '它<b>看不见</b>欧盟、日本、中国大陆的监管数据库，也不读 PMA 批准、召回和产品注册；'
+            '上面没有的东西，不代表那里没发生事。'
+            '<a href="/sources">数据覆盖</a>那页写了库本身还缺什么。</div>')
+
+
 def _important_note(items: Sequence[Mapping[str, Any]], shown: int | None = None) -> str:
     """How many items are worth ten minutes, and at which positions. Never a reordering.
 
@@ -893,6 +921,8 @@ def page(date: str, payload: Mapping[str, Any] | None, *, dates: Sequence[str] =
         + _quiet_note(items, date, cold_lane_notes(payload, date))
         + _company_cluster_note(items)
         + _cold_lanes(payload, date)
+        # Round 448. What this brief never looks at, said once, where the reader is.
+        + _coverage_note(payload)
         + _backfill_banner(payload)
         + _staleness_banner(date, today)
         + '<p class="small muted">' + " · ".join(nav) + '</p>'
