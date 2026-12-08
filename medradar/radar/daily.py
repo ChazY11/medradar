@@ -1297,8 +1297,17 @@ def page(date: str, payload: Mapping[str, Any] | None, *, dates: Sequence[str] =
         + _cold_lanes(payload, date)
         # Round 448. What this brief never looks at, said once, where the reader is.
         + _coverage_note(payload)
-        # Round 468. Network G reaches the reader, filtered to people rather than outlets.
-        + _voices_block(date, root)
+        # Round 518. **The removal in round 508 was incomplete, and it would have healed itself back tomorrow.**
+        #
+        # Round 508 took `_voices_block` out of `_coverage_note`, where the block was first noticed, and out of the nav.
+        # This call site — a second, separate one in `page()` — was left in place. Measured 2026-12-09 at 03:44 it read
+        # as done: the live `/daily/2026-12-09` showed 「行业里的声音」 **0 times**. It looked that way for one reason
+        # only — `_voices_block('2026-12-09')` returned **0 characters**, because the 05:10 voices timer had not run yet
+        # and the file did not exist.
+        #
+        # So at 05:10 every morning the collector would write the file and the block the founder had removed would
+        # reappear on the reader's page, with no code change to blame. The function is kept (it documents what the lane
+        # was and the `/voices` route still answers) but nothing on the reader's path calls it.
         + _backfill_banner(payload)
         + _staleness_banner(date, today)
         + '<p class="small muted">' + " · ".join(nav) + '</p>'

@@ -88,6 +88,13 @@ def test_the_author_is_named_with_their_role():
         assert "独立作者" in out
 
 
-def test_the_brief_prints_it():
+def test_the_brief_used_to_print_it_and_no_longer_does():
+    """Round 518, superseding round 468.
+
+    The block reached the reader from round 468 until the founder removed it in 508: 「首页行业之声换成别的吧，说实话这
+    方面真的没有什么信息」. The function stays because /voices still answers and the collector still runs; what this
+    file used to assert - that the brief prints it - is now the thing that must not hold.
+    """
     source = (ROOT / "medradar" / "radar" / "daily.py").read_text(encoding="utf-8")
-    assert "+ _voices_block(date, root)" in source
+    assert "+ _voices_block(date, root)" not in source
+    assert "def _voices_block(" in source
