@@ -310,7 +310,18 @@ def resolve(reference, query: str, *, limit: int = 25) -> list[DeviceRef]:
         for row in rows:
             refs.append(_to_ref(row, matched_by))
 
-    if upper.startswith("K") and upper[1:].isdigit():
+    # Round 151：**先问表里有没有这个批文号，再按前缀猜形状**。
+    # 原来的条件只认 `K` 开头加数字，而 `udi_premarket.submission_number = 'BK040066'` 真实存在
+    # （指向 `di:29120017573344`，该器械也在库里；全库 5,634 个批文号 100% 有器械关联、零悬空）。
+    # `/device?query=BK040066` 于是走到文本分支、回「注册表里没有这个号码」——一句假话。
+    # 前缀是形状猜测，表才是事实；这一次查表只有 20k 行的索引查找。
+    submission_exists = bool(_query(
+        reference,
+        "SELECT 1 FROM udi_premarket WHERE submission_number = ? LIMIT 1",
+        (upper,)))
+    if submission_exists:
+        add(_rows_for_submission(reference, upper), "submission_number")
+    elif upper.startswith("K") and upper[1:].isdigit():
         add(_rows_for_submission(reference, upper), "submission_number")
     elif upper.isdigit():
         if len(upper) >= 12:
