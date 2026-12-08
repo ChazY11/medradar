@@ -940,8 +940,19 @@ def cold_lane_notes(payload: Mapping[str, Any], date: str) -> list[str]:
     its newest decision is 2026-11-22.
     """
     notes = []
+    failed = []
     for entry in payload.get("sources") or []:
+        # Round 447. **A lane that FAILED is named here too, and ahead of the cold ones.**
+        #
+        # Measured 2026-12-08 by making one lane fail in a rendered payload: SEC 申报 ✗ HTTP 503 from sec.gov
+        # appeared in the sources table two screens down, and the top of the page said nothing. A failed lane is
+        # strictly worse than a cold one - a cold lane still delivered what its publisher had, a failed one delivered
+        # nothing today - and the rule from round 421 is that a lane the reader cannot see must be named at the top.
         if not entry.get("ok"):
+            key = str(entry.get("source") or "")
+            label = SOURCE_LABEL.get(key) or key
+            why = str(entry.get("error") or "没有跑成")[:60]
+            failed.append(f'{esc(label)} <b>今天没采到</b>（{esc(why)}）')
             continue
         key = str(entry.get("source") or "")
         reference = str(entry.get("dataset_updated") or entry.get("newest") or "").strip()
@@ -952,7 +963,9 @@ def cold_lane_notes(payload: Mapping[str, Any], date: str) -> list[str]:
             continue
         label = SOURCE_LABEL.get(key) or key
         notes.append(f'{esc(label)} 自 <b>{esc(reference[:10])}</b> 起 <b>{age} 天</b>')
-    return notes
+    # Round 447. **Failures first, whatever order the payload lists them in** - they are the reason to distrust every
+    # count that follows, and the sentence is read top-down.
+    return failed + notes
 
 
 def cold_lane_labels(payload: Mapping[str, Any], date: str) -> list[str]:
