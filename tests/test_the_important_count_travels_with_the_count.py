@@ -68,7 +68,10 @@ def test_the_front_page_and_daily_use_the_same_function():
     assert daily_src.count("def _important_note(") == 1
     # Round 435b: the front page renders `items[:limit]`, so it also passes how many are on the page - otherwise the
     # note links to anchors that page never emitted.
-    assert "_daily._important_note(items, shown=limit)" in pages_src
+    # Round 495: the front page filters repeats out of items, so it hands over the visible rows plus the repeats at
+    # the threshold - otherwise it reports the filtered count as the total.
+    assert "_daily._important_note(_landing_important(items, payload), shown=limit)" in pages_src
+    assert "def _landing_important(" in pages_src
 
 
 def test_the_order_is_not_touched():

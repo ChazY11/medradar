@@ -336,6 +336,26 @@ def _landing_freshness() -> str:
             '这个差距是采集没跑，不是行业停摆，页面上分不清是哪一种，所以只报事实。</p>')
 
 
+def _landing_important(items: list[dict], payload: dict) -> list[dict]:
+    """The rows _important_note should count on the front page.
+
+    Round 495. **The front page filtered repeats out and then reported the filtered count as the total.** Measured
+    2026-12-08: / said 「6 条标了 4 分及以上的重要变化，其中 6 条是新的」 while /daily said 「11 条…其中 6 条是新的」
+    and ?only=important listed 11. Both pages were internally consistent - / builds items without repeats - but
+    the sentence read as though only six important items existed.
+
+    _important_note already knows how to say this: give it the rows the reader can see plus the number it folded
+    away, and it prints 「今天新出现的」 and names the folded ones. So the repeats at 4/5 are counted from the full
+    payload and passed as the folded number.
+    """
+    from . import daily as _daily
+
+    threshold = _daily._IMPORTANT_AT
+    repeats = [row for row in (payload.get("items") or [])
+               if row.get("repeat_of") and int(row.get("importance") or 0) >= threshold]
+    return list(items) + repeats
+
+
 def _landing_daily(limit: int = 5) -> str:
     """The day's headlines on the front page.
 
@@ -440,7 +460,7 @@ def _landing_daily(limit: int = 5) -> str:
         # Round 433. The count of important items travels with the count of items, on the page with the least room.
         # Measured 2026-12-08: six items at 4/5, three of them unreported, at positions 1, 15 and 23 - behind a dozen
         # routine clearances, because kind-first is the founder's ordering rule and it is not being changed.
-        f'{_daily._important_note(items, shown=limit)}'
+        f'{_daily._important_note(_landing_important(items, payload), shown=limit)}'
         '。</p>'
         + backfill
         + _daily._staleness_banner(dates[0])
