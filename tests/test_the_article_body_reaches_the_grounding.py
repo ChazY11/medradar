@@ -76,3 +76,15 @@ def test_the_news_builder_uses_it_only_when_the_feed_gave_nothing():
     """Guarded by length, so an outlet that ships a real description is not fetched twice."""
     assert "if len(summary) < 120 and link.startswith" in SOURCE
     assert "_body_figures(link)" in SOURCE
+
+
+def test_redirects_are_followed():
+    """Round 482b. **The feed's links are pre-redirect.**
+
+    Measured 2026-12-08: `/news/jj-launches-monarch-…-/` answers **301** to `…/876523/`, and without `-L` curl returns
+    0 bytes — so 9 of the day's 10 articles looked like pages with no figures when they had simply not been followed.
+    With `-L` the same five-article sample went **1/5 → 4/5**.
+    """
+    body = SOURCE[SOURCE.index("def _body_figures("):]
+    body = body[:body.index("\ndef ")]
+    assert '"-sSL"' in body, "curl must follow the outlet's redirects"

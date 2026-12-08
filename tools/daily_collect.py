@@ -277,7 +277,11 @@ def _body_figures(url: str, *, limit: int = 3, timeout: float = 25.0) -> str:
         import filing_text
 
         completed = _subprocess.run(
-            ["curl", "-sS", "--max-time", str(int(timeout)), "-A", _BODY_UA, url],
+            # Round 482b. **The feed's links are pre-redirect.** Measured 2026-12-08: /news/jj-launches-monarch-...-/
+            # answers **301** to .../876523/, and without -L curl returns 0 bytes - so 9 of the day's 10 articles
+            # looked like "this page has no figures" when they had simply not been followed. With -L the same page
+            # is 204,500 bytes and carries 「Auris Health, which J&J bought for .4 billion in 2019」.
+            ["curl", "-sSL", "--max-time", str(int(timeout)), "-A", _BODY_UA, url],
             capture_output=True, timeout=timeout + 10)
         raw = completed.stdout.decode("utf-8", "replace")
         if len(raw) < 400:
