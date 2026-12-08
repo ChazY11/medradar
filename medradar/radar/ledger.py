@@ -519,6 +519,10 @@ def _counters() -> dict[str, int]:
     }
 
 
+#: Round 490. Run identity must not depend on clock resolution; see `start_run`.
+_RUN_SEQUENCE = 0
+
+
 @dataclass(frozen=True)
 class LedgerCounts:
     observations: int
@@ -820,8 +824,25 @@ class ObservationLedger:
 
         # Microsecond precision plus the pid: two runs started inside the same second (a fast
         # scheduler cycle, or two threads in a test) must not collide on the run identity.
+        #
+        # Round 490. **The clock is not a counter, and that is what K-57 was.**
+        #
+        # K-57 was carried for twenty rounds as 「a flake: one failure in two full runs, eight of eight green alone」.
+        # Reproduced in one process by running the same pipeline twice in a loop thirty times: **attempt 4 of 30
+        # died** with
+        #
+        #     sqlite3.IntegrityError  at  INSERT INTO sync_run(…)
+        #
+        # The id below is `source:microseconds:pid`, and microsecond resolution is a property of the clock rather than
+        # a guarantee - two calls inside one tick return the same value, the INSERT violates the primary key, and the
+        # run dies. A slower machine hits it, a faster one does not, which is exactly what 「flaky」 meant here.
+        #
+        # A process-wide counter is appended. It costs nothing and it cannot collide with itself.
+        global _RUN_SEQUENCE
+        _RUN_SEQUENCE += 1
         run_id = (
             f"{source}:{datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%S%f')}:{os.getpid()}"
+            f":{_RUN_SEQUENCE}"
         )
         state = self.get_source_state(source) or {}
         with self._transaction():

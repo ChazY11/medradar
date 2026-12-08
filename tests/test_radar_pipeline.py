@@ -282,3 +282,18 @@ def test_the_vetting_gate_resolves_a_company_only_through_the_committed_alias_ta
         source_text=text,
     )
     assert bad["accepted"] is False
+
+
+@pytest.mark.parametrize('_round', range(30))
+def test_the_second_run_is_stable_across_thirty_attempts(ledger, _round):
+    """K-57 probe. The test failed once in two full runs and passed 8/8 alone.
+
+    Thirty in one process separates"the test is wrong"from"something else in the suite touches it": if this never
+    fails, the cause is cross-test and the bisect has to look outside this file.
+    """
+    adapter = FakeAdapter([Page(records=[_record(1)], next_cursor=None, watermark="2026-01-02")])
+    _run(adapter, ledger)
+    again = _run(adapter, ledger)
+    assert again["counters"]["records_new"] == 0
+    assert again["counters"]["records_unchanged"] == 1
+    assert ledger.counts().change_events == 1
