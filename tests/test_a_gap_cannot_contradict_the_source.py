@@ -67,3 +67,19 @@ def test_the_guard_is_wired_at_the_exit_and_records_why():
     assert "_contradicted_gap(gap, original_text)" in source
     assert "dropped_contradicted" in source
     assert "源里写着金额，模型仍说未披露" in source
+
+
+def test_the_summary_spread_comes_last_in_the_dict():
+    """Round 464. A later key wins in a dict literal: the explicit summary overwrote the read one.
+
+    Measured: the model was handed 「8-K 本身只说明公司报告了重大事项」 while the title said 「重大协议」, wrote
+    「未披露可发行规模」, and the round-463 guard saw no figure in `original_text` and stayed silent - correctly,
+    because the input really had none.
+    """
+    source = (ROOT / "tools" / "daily_collect.py").read_text(encoding="utf-8")
+    spread = source.index("**_filing_read(")
+    # Only this dict literal - the next `out.append({` is the branch that has no register match and keeps an empty
+    # summary on purpose.
+    closing = source.index("})", spread)
+    tail = source[spread:closing]
+    assert '"summary":' not in tail, "the literal summary must not follow the spread"

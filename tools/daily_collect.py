@@ -258,13 +258,17 @@ def source_sec_8k(names: dict[str, str] | None = None) -> list[dict[str, Any]]:
                 # template.** Measured after the first version: the title said 「重大协议：… At Market Issuance Sales
                 # Agreement」 while summary still said 「8-K 本身只说明公司报告了重大事项」, so the model wrote
                 # 「未披露发行规模与资金用途」 about a filing that states ,000,000 - and the row stayed hollow.
-                **_filing_read(company, link),
-                "summary": f"申报公司名在注册表里匹配到「{match}」。8-K 本身只说明公司报告了重大事项，"
-                           "具体内容要看原文——本页不代替你读它。",
+                # Round 464. **A later key wins in a dict literal, so the literal summary overwrote the read one.**
+                # Measured: `_filing_read` set both `title` and `summary`, the spread put them in, and the explicit
+                # `"summary":` two lines below replaced it with the template - so the model was handed
+                # 「8-K 本身只说明公司报告了重大事项」 while the title said 「重大协议」, wrote 「未披露可发行规模」, and
+                # the exit guard from round 463 saw no figure in `original_text` and correctly stayed silent. The
+                # guard was right; the input was empty. The spread now comes last.
                 "url": link,
                 "published_raw": updated,
                 "kind": "regulatory",
                 "company": company,
+                **_filing_read(company, link),
             })
             continue
         out.append({
