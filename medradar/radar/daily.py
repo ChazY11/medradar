@@ -497,8 +497,21 @@ def _item(item: Mapping[str, Any], brief_date: str = "",
                  '简报按它出现在源上的顺序收了进来。</p>')
     repeat = ""
     if item.get("repeat_of"):
+        # Round 502. **An old event with a new document is not the same as an old event with nothing new.**
+        #
+        # Measured 2026-12-09: 33 of 35 rows were repeats, and one of them was the 歸創通橋 acquisition at 4/5 — first
+        # seen on 12-06, and this morning carrying **three** HKEX filings, the newest dated 12-08. The page printed
+        # 「（1/3）（2/3）（3/3）」 beside 「原文」 and said 「这不是今天的新事」 above it, and never connected the two: a
+        # reader who stopped at the repeat line would not learn there was a filing from yesterday.
+        #
+        # The count is printed, not "one of these is new" — comparing against what the previous brief held is a
+        # different change, and claiming which document is new without that comparison would be a guess.
+        docs = len(item.get("sources") or [])
+        more = (f'这一条这次带了 <b>{docs}</b> 份来源文件（见下面的「原文」），'
+                '往期条文里没有的文件就是这一天的增量。') if docs > 1 else ''
         repeat = (f'<p class="small"><b>这不是今天的新事</b>——首次出现在 '
-                  f'<a href="/daily/{esc(item.get("repeat_of"))}">{esc(item.get("repeat_of"))}</a> 的简报里。</p>')
+                  f'<a href="/daily/{esc(item.get("repeat_of"))}">{esc(item.get("repeat_of"))}</a> 的简报里。'
+                  + more + '</p>')
     # The model's importance, when it ran. Shown as a number with its scale, never as a mood.
     score = item.get("importance")
     weight = f'<span class="small muted">重要性 {esc(score)}/5</span> · ' if isinstance(score, int) else ""

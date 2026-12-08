@@ -77,3 +77,21 @@ def test_two_different_outlets_are_each_named_once():
     assert "（1/" not in html
     tail = html.split("同一事件另由")[1].split("报道")[0]
     assert "A" in tail and "B" in tail
+
+
+def test_a_repeat_with_several_documents_says_so():
+    """Round 502. Measured 2026-12-09: 33 of 35 rows were repeats, and the 4/5 HK deal carried three filings while
+    the page said only 「这不是今天的新事」 - a reader who stopped there never learned a 12-08 filing had arrived.
+    """
+    item = dict(THREE, repeat_of="2026-12-06")
+    html = _render(item)
+    assert "这不是今天的新事" in html
+    assert "这次带了" in html and ">3<" in html
+
+
+def test_a_repeat_with_one_document_stays_quiet():
+    item = dict(THREE, repeat_of="2026-12-06",
+                sources=[{"name": "X", "url": "https://a/1"}], also_reported_by=[])
+    html = _render(item)
+    assert "这不是今天的新事" in html
+    assert "这次带了" not in html
