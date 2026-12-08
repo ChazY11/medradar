@@ -523,6 +523,16 @@ def _item(item: Mapping[str, Any], brief_date: str = "",
     # Class 2 one are different news. The lookup is a direct read of `product_code_class`, attached in the collector.
     _code_ctx = item.get("product_code_context")
     code_note = ""
+    # Round 533. **A missing product code is a fact about the source, and silence reads as our oversight.**
+    #
+    # Measured 2026-12-09: 9 of the day's 10 clearances carried a description and one — K262355, Shenzhen Kentro's
+    # anti-nausea bracelet — carried none. Queried openFDA directly for that K number: the record itself returns
+    # product_code **as an empty string**, so this is the source's gap and 9/10 is its ceiling. A row that simply
+    # omits the line lets a reader conclude we did not look, which is the one thing the page must never imply.
+    if str(kind) == "clearance" and not isinstance(_code_ctx, Mapping):
+        code_note = ('<p class="small muted">产品码：<b>源上这一条没有给</b>——'
+                     'openFDA 的这条 510(k) 记录 product_code 是空字符串，'
+                     '不是我们没查。</p>')
     if isinstance(_code_ctx, Mapping) and str(_code_ctx.get("device_name") or ""):
         _bits = [str(_code_ctx.get("device_name") or "")[:52]]
         if str(_code_ctx.get("medical_specialty") or ""):

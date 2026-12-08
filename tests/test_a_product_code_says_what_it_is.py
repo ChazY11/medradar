@@ -110,3 +110,28 @@ def test_the_field_wins_over_the_summary():
               "summary": "产品码 OLO 已过期"}]
     dc.attach_product_codes(items, None)
     assert items[0]["product_code"] == "QIH"
+
+
+def test_a_missing_code_says_it_came_from_the_source():
+    """Round 533. Measured 2026-12-09: 9 of 10 clearances had a description and K262355 had none.
+
+    Queried openFDA directly for that K number and the record itself returns product_code **as an empty string** —
+    the source's gap, and 9/10 is its ceiling. A row that omits the line lets a reader conclude we did not look.
+    """
+    from medradar.radar import daily
+    item = {"kind": "clearance", "title": "X 获 510(k) 清关：Y",
+            "summary": "K 号 K1 · 决定日 2026-11-27 · 产品码 ", "k_number": "K1",
+            "published_raw": "2026-11-27",
+            "sources": [{"name": "openFDA 510(k)", "url": "https://example.test/K1"}]}
+    html = daily._item(item, "2026-12-09", {}, set())
+    assert "源上这一条没有给" in html
+    assert "不是我们没查" in html
+
+
+def test_the_note_is_only_for_clearances():
+    """A merger row has no product code and must not be told it is missing one."""
+    from medradar.radar import daily
+    item = {"kind": "merger", "title": "A buys B", "summary": "S", "published_raw": "2026-12-08",
+            "sources": [{"name": "n", "url": "https://example.test/1"}]}
+    html = daily._item(item, "2026-12-09", {}, set())
+    assert "源上这一条没有给" not in html
