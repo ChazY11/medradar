@@ -15,6 +15,12 @@ WorkingDirectory=/srv/medradar
 ExecStart=/bin/sh /srv/medradar/intel/preprint_nightly.sh
 # Round 199: measured 2026-12-03 - the night was killed at 05:34, exactly 1h after 04:34, mid paper-pass, so the last steps
 # (code leaders / code stats) never ran. The default is 1h; the pass alone takes longer on a slow source night.
+# Round 455. **A stop the design asks for is not a failure.**
+# The script traps TERM and exits 143 on purpose (its own comments: 「a night killed by the timeout still
+# produces them」), because the pass is idempotent per specialty and resumes tomorrow. systemd called that
+# Result=timeout and 「Failed to start」 every night - measured 2026-12-08, 04:30:39 -> 06:30:40,
+# ExecMainStatus=143. Declaring 143 a success makes the log say what happened.
+SuccessExitStatus=143
 TimeoutStartSec=2h
 Nice=10
 IOSchedulingClass=idle
