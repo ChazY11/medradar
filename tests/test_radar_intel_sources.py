@@ -19865,7 +19865,8 @@ def test_a_failed_lookup_is_never_cached_as_a_fact():
 
     assert "lookup_failed" in source, "缓存判断里必须出现这个缺口"
     assert "name_scan_stopped_at_budget" in source, "扫描被截断同样不是事实"
-    assert "cacheable = bool(fingerprint) and not (" in source, "缓存必须由「无失败缺口」决定"
+    assert "cacheable = bool(fingerprint) and bool(getattr(value, \"refs\", None))" in source, \
+        "空结果一律不缓存：启动窗口里的空会被当成事实"
 
 
 def test_a_submission_number_that_exists_is_found_even_with_an_unusual_prefix():
