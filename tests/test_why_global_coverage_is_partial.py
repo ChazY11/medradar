@@ -69,3 +69,17 @@ def test_a_feed_that_carries_the_wrong_subject_is_recorded():
     assert "MHRA" in text
     assert "20 条" in text and "0 条" in text
     assert "药品" in text
+
+
+def test_recalls_are_absent_for_timeliness_not_access():
+    """Round 499. Measured 2026-12-08: the recall endpoint answers, and its newest event_date_posted is 2026-12-02.
+
+    Six days old cannot be 「昨天发生了什么」. The data is already used per company in the archive block, so what is
+    missing is timeliness, not access - and the note says which field to query, because event_date returns a 404 that
+    reads like 「no recalls」.
+    """
+    text = STRATEGY.read_text(encoding="utf-8")
+    assert "2d 召回为什么没有单独一路" in text
+    assert "2026-12-02" in text
+    assert "event_date_posted" in text
+    assert "404 No matches found" in text

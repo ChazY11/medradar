@@ -20189,3 +20189,88 @@ def test_the_failure_count_carries_its_pace():
 
     assert "最近一次" in source, "要说明最近一次失败在多久之前"
     assert "按节拍重试，不是连击" in source, "要把'累计'和'连击'分开说"
+
+
+def test_a_chinese_deal_word_is_a_deal():
+    """Round 500. **The word lists were English-only, and this file writes Chinese titles itself.**
+
+    Measured 2026-12-08: 11 of 37 items were other, including 「Microbot Medical Inc. 重大协议：…」 - a title built by
+    this collector, containing 「重大协议」, classified other because no Chinese term was in any list. The Hong Kong
+    lane is Chinese by nature and was hit hardest.
+
+    Measured after: the fallback rule puts **3** of the day's rows back where they belong, other **21 -> 18**, and one
+    of the three is the day's top story - its Chinese summary carries 「收购」.
+    """
+    import importlib.util as _u
+    import sys as _s
+
+    from pathlib import Path as _Path
+
+    ROOT = _Path(__file__).resolve().parents[1]
+    if str(ROOT / "tools") not in _s.path:
+        _s.path.insert(0, str(ROOT / "tools"))
+    _spec = _u.spec_from_file_location("dc_for_classify", ROOT / "tools" / "daily_collect.py")
+    dc = _u.module_from_spec(_spec)
+    _spec.loader.exec_module(dc)
+
+    assert dc.classify("Microbot Medical Inc. 重大协议：On December 1, 2026") == "merger"
+    assert dc.classify("歸創通橋：有關建議進一步收購目標公司股權之須予披露交易") == "merger"
+    assert dc.classify("波科为收购Penumbra剥离栓塞弹簧圈业务") == "merger"
+    # And nothing became a deal that was not one.
+    assert dc.classify("INSULET CORP 提交 8-K（重大事项）") == "other"
+    assert dc.classify("J&J launches Monarch robotic surgery platform for urology in US") == "other"
+
+
+def test_pma_decisions_become_events():
+    """第 165 轮：`openfda_pma` 有 999 条观测、**0 条事件**——PMA 决定从来没有被抽成事件。
+
+    它是 C 网络里最重的一类信号：III 类器械进入市场的那一次批准。补充（S 号）也算事件——
+    换适应症、换型号都是一次监管变化。实测：加入后一次 90 天窗口的扫描产出 `新增 13 · 更新 3`，
+    整轮 `live 延迟中位 0.3 小时 · 样本 3`。
+    """
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parents[1]
+    module = (root / "medradar" / "intelligence" / "events" / "regulatory.py").read_text(encoding="utf-8")
+    script = (root / "deploy" / "intel" / "scan_events.sh").read_text(encoding="utf-8")
+
+    assert '("pma", "decision_date", "regulatory_approval"' in module, "PMA 要作为一个监管源"
+    assert "def _events_from_pma(" in module, "要有 PMA 的事件构造器"
+    assert '"pma": _events_from_pma,' in module, "要注册进 _BUILDERS"
+    assert '"supplement_number": supplement or None' in module, "补充号要进事件，便于区分新批与改型"
+    assert "openfda_pma" in script, "台账要能单独看到 PMA 的新增"
+
+
+def test_the_company_index_folds_variants_and_never_fuzzes():
+    """第 167 轮：同一家公司在库里是好几个"公司"。
+
+    实测 2026-12-08：事件里 404 种写法，规范化后 383 种；Orthopediatrics 有 5 种写法，Medos 有 3 种
+    （`Srl` / `Sàrl` / `Sarl`）。不折叠，一家公司的事件永远碰不到一起；**折叠过头**（模糊匹配）
+    会把两家不同公司并成一家，那比不合并更糟——报出来的事件属于别人。
+    所以只折：大小写、重音、标点、以及一份**封闭的法人后缀表**。
+    """
+    import sys
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parents[1]
+    sys.path.insert(0, str(root / "tools" / "ops"))
+    from company_index import fold  # noqa: E402
+
+    assert fold("Orthopediatrics Corporation") == fold("Orthopediatrics, Corp.")
+    assert fold("Medos International Sàrl") == fold("Medos International Sarl")
+    assert fold("BOSTON SCIENTIFIC CORP") == fold("Boston Scientific")
+    assert fold("Medtronic") != fold("Medacta"), "不模糊：两家不同公司必须保持不同"
+    assert fold("") == ""
+
+
+def test_the_company_index_is_written_not_printed():
+    """跨源数字此前只存在于一次终端输出里。现在写进 `company_index`，站点与台账读同一份。"""
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parents[1]
+    tool = (root / "tools" / "ops" / "company_index.py").read_text(encoding="utf-8")
+    script = (root / "deploy" / "intel" / "scan_events.sh").read_text(encoding="utf-8")
+
+    assert "CREATE TABLE IF NOT EXISTS company_index" in tool
+    assert "ON CONFLICT(company_key) DO UPDATE" in tool, "幂等：同一家公司重复写不新增行"
+    assert "company_index.py --write" in script, "每轮扫描后刷新索引"
