@@ -84,7 +84,18 @@ KIND_LABEL = {
     "other": "其他",
 }
 
-MERGER_WORDS = ("acquir", "merger", "to buy", "buyout", "takeover", "deal to", "stake", "divest", "spin off")
+MERGER_WORDS = ("acquir", "merger", "to buy", "buyout", "takeover", "deal to", "stake", "divest", "spin off",
+                # Round 500. **The word lists were English-only, and the collector writes Chinese titles itself.**
+                #
+                # Measured 2026-12-08: **11 of 37 items were `other`**, and one of them was
+                # 「Microbot Medical Inc. 重大协议：On December 1, 2026, …」 — a title this file builds, containing the
+                # phrase 「重大协议」, classified as `other` because no Chinese term was in any list. A material
+                # agreement belongs in 并购与交易, where a reader looks for deals.
+                #
+                # The Hong Kong lane is Chinese by nature and was hit hardest; 微創醫療's 「復牌進度」 sat in `other`
+                # for the same reason.
+                "重大协议", "重大協議", "收购", "收購", "合并", "合併", "剥离", "剝離", "出售", "签署", "簽署",
+                "并购", "併購", "股权", "股權", "作价", "作價")
 APPROVAL_WORDS = ("fda approv", "approval", "approved", "clearance", "510(k)", "pma", "ce mark", "authoriz")
 CLINICAL_WORDS = ("trial", "study", "endpoint", "efficacy", "safety result", "phase", "cohort")
 REGULATORY_WORDS = ("recall", "warning letter", "guidance", "rule", "policy", "reimbursement", "medicare")

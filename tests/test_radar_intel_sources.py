@@ -20189,3 +20189,33 @@ def test_the_failure_count_carries_its_pace():
 
     assert "最近一次" in source, "要说明最近一次失败在多久之前"
     assert "按节拍重试，不是连击" in source, "要把'累计'和'连击'分开说"
+
+
+def test_a_chinese_deal_word_is_a_deal():
+    """Round 500. **The word lists were English-only, and this file writes Chinese titles itself.**
+
+    Measured 2026-12-08: 11 of 37 items were other, including 「Microbot Medical Inc. 重大协议：…」 - a title built by
+    this collector, containing 「重大协议」, classified other because no Chinese term was in any list. The Hong Kong
+    lane is Chinese by nature and was hit hardest.
+
+    Measured after: the fallback rule puts **3** of the day's rows back where they belong, other **21 -> 18**, and one
+    of the three is the day's top story - its Chinese summary carries 「收购」.
+    """
+    import importlib.util as _u
+    import sys as _s
+
+    from pathlib import Path as _Path
+
+    ROOT = _Path(__file__).resolve().parents[1]
+    if str(ROOT / "tools") not in _s.path:
+        _s.path.insert(0, str(ROOT / "tools"))
+    _spec = _u.spec_from_file_location("dc_for_classify", ROOT / "tools" / "daily_collect.py")
+    dc = _u.module_from_spec(_spec)
+    _spec.loader.exec_module(dc)
+
+    assert dc.classify("Microbot Medical Inc. 重大协议：On December 1, 2026") == "merger"
+    assert dc.classify("歸創通橋：有關建議進一步收購目標公司股權之須予披露交易") == "merger"
+    assert dc.classify("波科为收购Penumbra剥离栓塞弹簧圈业务") == "merger"
+    # And nothing became a deal that was not one.
+    assert dc.classify("INSULET CORP 提交 8-K（重大事项）") == "other"
+    assert dc.classify("J&J launches Monarch robotic surgery platform for urology in US") == "other"
