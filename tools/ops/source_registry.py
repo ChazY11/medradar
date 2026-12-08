@@ -29,7 +29,7 @@ RADAR_DB = "/srv/medradar/data/radar/radar.db"
 
 #: 六大情报网络（指令 §3）与它们已声明接入的来源。缺口就是这里空着的行。
 NETWORKS = {
-    "A 商业与战略": ["sec_edgar", "hkex_news"],
+    "A 商业与战略": ["sec_edgar", "hkex_news", "cninfo_announcements"],
     "B 媒体与长尾": ["draeger_official", "philips_official",
                      "news_medtechdive", "news_mdo", "news_prnews_health"],
     "C 监管": ["openfda_device", "openfda_recall", "openfda_pma", "openfda_maude",
@@ -41,6 +41,14 @@ NETWORKS = {
 
 #: 事件扫描器实际覆盖的来源（round 111-112 建的）。它不在台账里，因为还写 JSONL 而不是 radar.db。
 EVENT_SOURCES = {
+    "cninfo_announcements": {
+        "adapter": "medradar/intelligence/events/cninfo.py + tools/ops/scan_cninfo.py",
+        "covers": "巨潮资讯网 A 股公告 → A 网络里第一条中国来源（SEC 美国、披露易香港之外）",
+        "evidence": "round 174 实测：POST cninfo hisAnnouncement/query，2.5 个月全站 12,057 条；"
+                    "searchkey=医疗器械 命中 391 条；60 天窗口收 31 条器械公告（康泰医学注册证变更、"
+                    "东方生物获注册证、圣湘生物、乐心股份、浩欧博），其中 live 5 条；"
+                    "announcementTime 是交易所披露时间，所以这条车道能算延迟",
+    },
     "mhra_alerts": {
         "adapter": "medradar/intelligence/events/mhra.py + tools/ops/scan_mhra.py",
         "covers": "英国 MHRA 医疗器械安全通告 → C 网络里第一条非美国来源",
