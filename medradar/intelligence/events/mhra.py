@@ -110,7 +110,11 @@ def events_from_rows(rows: Iterable[dict[str, Any]], *, window: int = 7) -> list
             title=f"MHRA：{title}"[:300],
             summary=(f"英国 MHRA 医疗器械安全通告 · {title}. "
                      "这是监管机构的安全事件，不是批准。")[:1200],
-            entities=[Entity(name="MHRA", role="regulator", raw="Medicines and Healthcare products Regulatory Agency")],
+            entities=[
+                Entity(name="MHRA", role="regulator", raw="Medicines and Healthcare products Regulatory Agency"),
+                # 同一天可能有多条通告；身份需要"哪一条"的标识，取自 GOV.UK 的链接 slug，不从标题猜。
+                Entity(name=link.rsplit("/", 1)[-1][:120] or title[:120], role="notice", raw=link),
+            ],
             evidence=[Evidence(
                 url=BASE + link if link.startswith("/") else link,
                 source_type="mhra",
