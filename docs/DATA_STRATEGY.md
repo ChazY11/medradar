@@ -29,15 +29,37 @@ MedRadar **不是**数据库，不是测试平台，不是自我优化的软件�
 | --- | --- | --- |
 | **A 商业与战略** | SEC 8-K/10-Q/10-K/6-K/20-F、巨潮、披露易、IR、新闻稿、并购审查 | **SEC 已 IMPLEMENTED 并 CONNECTED**（round 112）；中文四类未开始 |
 | B 媒体与长尾 | Reuters、MedTech Dive、MassDevice、Fierce、动脉网、器械之家、GDELT | 未开始（`draeger_official`/`philips_official` 两个厂商站是仅有先例） |
-| C 监管 | FDA、NMPA、EUDAMED、MHRA、TGA、PMDA、MFDS、ANVISA | FDA 历史库有；**实时监管变化监测没有** |
+| C 监管 | FDA、NMPA、EUDAMED、MHRA、TGA、PMDA、MFDS、ANVISA | FDA 历史库有；**实时监管变化监测没有**；非美源的可达性见 §2c |
 | D 科研与临床 | ClinicalTrials、ChiCTR、ICTRP、PubMed、EPMC、OpenAlex、Crossref、bioRxiv/medRxiv | 已有 5 个（crossref/openalex/europepmc/pubmed/nih_reporter），缺 arXiv、ChiCTR、结果发布 |
 | E 知识产权 | EPO OPS、USPTO、WIPO、CNIPA、转让与法律状态 | Google Patents 503（K-25 等 EPO key）；**无转让/法律状态** |
 | F 产业活动 | MEDICA、CMEF、RSNA、HIMSS、技术转移、孵化器、采购、招聘 | 未开始 |
 | **G 行业人物与原创观点** | 企业创始人/CTO/研发负责人、生物医学工程师、临床医生与研究者、投资人、监管与质量专家、有原创采访能力的记者、专业播客与独立技术博客 | **CONNECTED**（round 383，`tools/voices_collect.py`）：7 个源实测可访问、6 条真实条目、19 条带标签要点 |
 
 
-## 2b. 网络 G — 行业人物与原创观点（创始人指令 004，2026-12-07）
+## 2c. 非美监管源的可达性（实测，2026-12-08）
 
+判据说的是「全球」，而简报今天只读美国（FDA/ClinicalTrials/SEC）与香港（披露易）。这一节记下**为什么**不能
+只靠再加一个 RSS 就补上，每一条都是当轮 `curl` 的结果，不是推测。
+
+    源                  URL                                                    HTTP
+    PMDA 英文评审页      pmda.go.jp/english/review-services/reviews/0002.html    200  ← 无 Feed
+    EMA medicines       ema.europa.eu/en/medicines                              200  ← 无 Feed
+    NMPA 公告           nmpa.gov.cn/xxgk/ggtg/index.html                        412  ← 需要前置头，反爬
+    巨潮资讯             cninfo.com.cn/new/disclosure/stock                      500
+    EUDAMED API         ec.europa.eu/tools/eudamed/api/devices                  429  ← 限流
+
+三个 200/近 200 的站点都**没有 RSS/Atom**（`ema.europa.eu/en/rss.xml` 404、`pmda.go.jp/rss/index.xml` 404）。
+PMDA 那页 12,928 字里有 15 处 `Device`，但没有一处是可解析的审批列表。
+
+**所以非美覆盖只有三条路，每条都要人决定：**
+1. **HTML 抓取**——两个站点都能抓，但版面一改就**静默**开始返回零条，正是这份文件开头点名的失败形状；
+2. **买或申请 key**——EUDAMED/NMPA 都是限流或反爬，不是公开可循环采集；
+3. **等**——等它们自己发 Feed。
+
+在拿到其中一条之前，简报在「全球」这一点上是**部分覆盖**，页面已经照实写（`_coverage_note` 列出看不见的
+欧盟、日本、中国大陆监管库）。**不要因为加了一个源有 200 响应就宣称覆盖扩大。**
+
+## 2b. 网络 G — 行业人物与原创观点（创始人指令 004，2026-12-07）
 **理念来自 `Follow Builders, Not Influencers`**（https://github.com/zarazhangrui/follow-builders）：跟踪真正在做产品、
 持有原创观点的人，而不是搬运信息的账号。MedRadar 过去只盯企业、监管、论文、专利和媒体——这些告诉我们**世界发生了
 什么**；网络 G 回答另一个问题：**那些正在改变行业的人在想什么、在解决什么问题**。
