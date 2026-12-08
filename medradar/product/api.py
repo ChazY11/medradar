@@ -637,7 +637,12 @@ def create_app(
         import threading as _threading_warm
 
         def _warm_masthead() -> None:
-            time.sleep(8.0)
+            # Round 450b. **Two seconds, not eight.** The eight was borrowed from `dataset-warm-delay`, which loads a
+            # 1-2 GB dataset and must not compete with the first render. This one runs five COUNTs, and measured
+            # 2026-12-08 the heaviest is **0.119 s** once pages are warm - the warm-up's own read is what warms them.
+            # Waiting eight seconds meant the deploy's own latency probe, and any reader in that window, still paid
+            # the **4.8 s** cold cost.
+            time.sleep(2.0)
             try:
                 from ..radar import pages as _pages
 

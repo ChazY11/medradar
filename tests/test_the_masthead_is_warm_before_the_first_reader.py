@@ -55,7 +55,9 @@ def test_the_hooks_are_published_from_inside_create_app():
 def test_a_start_up_thread_fills_the_cache():
     source = _api_src()
     assert "masthead-warm" in source
-    assert "time.sleep(8.0)" in source
+    # Round 450b: two seconds, not eight - the warm-up runs five COUNTs (0.119 s each once warm), not a 1-2 GB
+    # dataset load, and waiting eight seconds left the deploy's own probe paying 4.8 s.
+    assert "time.sleep(2.0)" in source
     assert "_counts_for_warmup(store)" in source
 
 
