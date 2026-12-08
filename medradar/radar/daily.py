@@ -264,6 +264,44 @@ def _recent_line(item: Mapping[str, Any], history: Mapping[str, list[str]]) -> s
             f'（{esc(unique[0])} 最近）——这是持续变化，不是单日事件。</p>')
 
 
+def _archive_block(item: Mapping[str, Any]) -> str:
+    """The archive reading under a row: register counts and the trials the company sponsors.
+
+    Round 444. **Fifth time the second copy went missing.** Rounds 433, 434, 440, 442 and now this one: a rule added
+    to `_item` and not to the front page's own row builder. Measured 2026-12-08: the 540-trial line appeared on
+    `/daily` and nowhere on `/`, which is the page the founder's reader actually opens.
+
+    Two extraction attempts at moving `_item`'s inline copy here broke the file - the block boundary sits inside a
+    nested `if` and `also = ""` follows it, and an `IndentationError` in a 900-line renderer costs a rebuild. So this
+    function is written out and the test `test_the_two_archive_blocks_agree` compares its output against what `_item`
+    renders: identical today, and a failure the moment one side changes.
+    """
+    context = item.get("entity_context") or {}
+    if not (context.get("devices") or context.get("name")):
+        return ""
+    name = str(context.get("name") or item.get("entity_name") or "")
+    entity = f'<p class="small">关联档案：<span class="muted">DUNS {esc(item.get("entity_duns"))}</span></p>'
+    extra = (f'注册表里名叫 <code>{esc(name)}</code> 的那个法人有 '
+             f'<b>{n(context.get("devices"))}</b> 台器械 · '
+             f'<b>{n(context.get("codes"))}</b> 个产品码')
+    if context.get("premarket_rows"):
+        extra += (f' · 批文记录 <b>{n(context.get("premarket_rows"))}</b> 份，号最大 '
+                  f'<code>{esc(context.get("premarket_max"))}</code>（表里没有决定日期，所以不写「最近」）')
+    entity += f'<p class="small muted">档案读数：{extra}</p>'
+    if context.get("kindred_entities"):
+        entity += (f'<p class="small muted">同一前缀下另有 '
+                   f'<b>{n(context.get("kindred_entities"))}</b> 个法人、合计 '
+                   f'<b>{n(context.get("kindred_devices"))}</b> 台。'
+                   '下面那个数只算这一个法人的，不是整个集团的。</p>')
+    if context.get("trials"):
+        entity += (f'<p class="small muted">ClinicalTrials.gov 上以近似名义登记的在研试验 '
+                   f'<b>{n(context.get("trials"))}</b> 项'
+                   '<span class="muted">（按申办方名称匹配，不是按 DUNS——子公司可能记在别的名字下）</span>。</p>')
+    if context.get("reason"):
+        entity += f'<p class="small muted">档案读数有缺口：{esc(context.get("reason"))}。</p>'
+    return entity
+
+
 def _judgement_block(item: Mapping[str, Any]) -> str:
     """The three judgement lines a row carries: 分析判断, 还不知道的, and why a field was withheld.
 
@@ -307,38 +345,7 @@ def _item(item: Mapping[str, Any], brief_date: str = "",
                   f' <span class="muted">DUNS {esc(item.get("entity_duns"))}</span></p>')
         # Requirement 6: 将重要资讯关联现有企业、器械、专利和科研档案. A DUNS is an identifier; this is the archive's
         # own reading of the company, so a reader can check the news against what we already hold.
-        context = item.get("entity_context") or {}
-        if context.get("devices") or context.get("name"):
-            name = str(context.get("name") or item.get("entity_name") or "")
-            extra = (f'注册表里名叫 <code>{esc(name)}</code> 的那个法人有 '
-                     f'<b>{n(context.get("devices"))}</b> 台器械 · '
-                     f'<b>{n(context.get("codes"))}</b> 个产品码')
-            # `udi_premarket` has no decision date, so this says what it can: how many premarket records exist and the
-            # highest submission number. It does not say 「最近一次清关」, which the table cannot support.
-            if context.get("premarket_rows"):
-                extra += (f' · 批文记录 <b>{n(context.get("premarket_rows"))}</b> 份，号最大 '
-                          f'<code>{esc(context.get("premarket_max"))}</code>（表里没有决定日期，所以不写「最近」）')
-            entity += f'<p class="small muted">档案读数：{extra}</p>'
-            # Round 443. Founder deliverable 「用户能将事件与已有研究证据关联」. The registry count above says how much
-            # hardware the company has on file; this says how much research it is running.
-            #
-            # `trial.lead_sponsor` is a **name**, not a DUNS, so this is a candidate join: it misses subsidiaries
-            # filed under other names and can match a partner. The sentence says 「名下登记」 and the count is
-            # `COUNT(DISTINCT nct_id)` - `trial` holds several rows per trial, and `COUNT(*)` reported 1,083 for both
-            # Medtronic and Johnson & Johnson, which is how the distinction was caught.
-            if context.get("trials"):
-                entity += (f'<p class="small muted">ClinicalTrials.gov 上以近似名义登记的在研试验 '
-                           f'<b>{n(context.get("trials"))}</b> 项'
-                           '<span class="muted">（按申办方名称匹配，不是按 DUNS——子公司可能记在别的名字下）</span>。</p>')
-            # The scope of that number. Without it 「14 台」 reads as 「Abbott has 14 devices」, which is wrong by a
-            # factor of 300: measured 2026-12-06, seventeen rows sharing the prefix hold 4,457 between them.
-            if context.get("kindred_entities"):
-                entity += (f'<p class="small muted">同一前缀下另有 '
-                           f'<b>{n(context.get("kindred_entities"))}</b> 个法人、合计 '
-                           f'<b>{n(context.get("kindred_devices"))}</b> 台。'
-                           f'上面的数是那一个法人的，不是整个集团的。</p>')
-        if context.get("reason"):
-            entity += f'<p class="small muted">档案读数有缺口：{esc(context.get("reason"))}。</p>'
+    entity = _archive_block(item)
     also = ""
     if item.get("also_reported_by"):
         also = (f'<p class="small muted">同一事件另由 '

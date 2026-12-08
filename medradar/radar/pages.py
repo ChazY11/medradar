@@ -388,6 +388,12 @@ def _landing_daily(limit: int = 5) -> str:
         recent = _daily._recent_line(item, _history or {})
         if recent:
             judgement += recent
+        # Round 444. **The archive reading, on the page the founder's reader actually opens.**
+        #
+        # Fifth time the second copy went missing (433, 434, 440, 442, this one): the 540-trial line was on `/daily`
+        # and nowhere on `/`. `_archive_block` is a fresh single source, and a test compares it against what `_item`
+        # renders so the two cannot drift without failing.
+        archive = _daily._archive_block(item)
         # Round 435. The anchor `_important_note` links to must exist on THIS page too - it renders
         # `items[:limit]`, so a position beyond five has no target here (and `_important_note` is told how many).
         _anchor = str(item.get("event_id") or "")[:10]
@@ -399,6 +405,7 @@ def _landing_daily(limit: int = 5) -> str:
             f'<b>{esc(item.get("title"))}</b>'
             + (f'<br><span class="small">{esc(item.get("summary"))}</span>' if item.get("summary") else "")
             + judgement
+            + archive
             + f'<br><span class="small muted">{weight}'
               f'<a href="{esc(source.get("url"))}" rel="noopener noreferrer" target="_blank">原文</a></span>'
               '</li>')

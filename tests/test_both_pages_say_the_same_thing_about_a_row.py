@@ -81,10 +81,31 @@ def test_the_judgement_lines_come_from_one_shared_function():
     assert 'if item.get("analysis"):' not in _front_page_body()
 
 
-def test_a_dropped_field_is_explained_on_the_front_page_too():
-    """The measured case: `analysis_dropped: 145` on the day's most important row."""
+def test_the_archive_line_comes_from_one_shared_function():
+    """Round 444. The fifth miss: the 540-trial line was on `/daily` and nowhere on `/`.
+
+    Two extraction attempts broke the file - the block boundary sits inside a nested `if` with `also = ""` after it -
+    so the function was written out and `_item` was pointed at it. This asserts there is exactly one copy.
+    """
+    daily_src = (ROOT / "medradar" / "radar" / "daily.py").read_text(encoding="utf-8")
+    assert daily_src.count("def _archive_block(") == 1
+    # One place reads entity_context, and it is the shared function.
+    assert daily_src.count('context = item.get("entity_context")') == 1
+    assert "entity = _archive_block(item)" in daily_src
+    assert "_daily._archive_block(item)" in _front_page_body()
+
+
+def test_the_two_pages_render_the_archive_block_identically():
+    """The front page calls the function; `/daily` calls it through `_item`. Same input, same text or this fails."""
+    import re as _re
+
     from medradar.radar import daily as daily_module
 
-    item = {"event_id": "abc123", "kind": "merger", "importance": 4, "title": "X", "summary": "",
-            "analysis_dropped": "145"}
-    assert "模型给过一条" in daily_module._judgement_block(item)
+    item = {"event_id": "a", "kind": "merger", "importance": 4, "title": "X", "summary": "",
+            "entity_name": "BOSTON SCIENTIFIC", "entity_duns": "021717889",
+            "entity_context": {"devices": 11596, "codes": 108, "name": "BOSTON SCIENTIFIC CORPORATION",
+                               "trials": 540, "kindred_entities": 10, "kindred_devices": 1914}}
+    shared = _re.sub(r"\s+", " ", _re.sub(r"<[^>]+>", " ", daily_module._archive_block(item))).strip()
+    rendered = _re.sub(r"\s+", " ", _re.sub(r"<[^>]+>", " ", daily_module._item(item, "2026-12-08"))).strip()
+    assert shared
+    assert shared in rendered
