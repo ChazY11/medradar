@@ -36,7 +36,7 @@ NETWORKS = {
                 "openfda_510k"],
     "D 科研与临床": ["crossref", "openalex", "europepmc", "pubmed", "nih_reporter", "preprints"],
     "E 知识产权": [],          # patents 走 bulk_patent 表（历史回填），没有增量源
-    "F 产业活动": [],          # 完全空白
+    "F 产业活动": ["usaspending_procurement"],   # round 159：联邦采购兑现了第一条真实事件
 }
 
 #: 事件扫描器实际覆盖的来源（round 111-112 建的）。它不在台账里，因为还写 JSONL 而不是 radar.db。
