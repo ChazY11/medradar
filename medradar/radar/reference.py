@@ -237,9 +237,7 @@ class UdiReference:
         if not self.path.exists():
             return None
         try:
-            # Round 477b. The version probe is created during __init__ and may be read from another thread once
-            # the store is cached; a read-only probe has nothing to serialise.
-            probe = sqlite3.connect(f"file:{self.path}?mode=ro", uri=True, timeout=5, check_same_thread=False)
+            probe = sqlite3.connect(f"file:{self.path}?mode=ro", uri=True, timeout=5)
         except sqlite3.Error:
             return None
         try:
@@ -288,19 +286,7 @@ class UdiReference:
 
     def _open_connection(self, current: int | None, *, retry: bool) -> sqlite3.Connection:
         try:
-            # Round 477b. **A cached connection is shared across threads, and SQLite refuses that by default.**
-            #
-            # Round 474 memoised the store so a request would stop opening a new connection to a 3.7 GB file. Measured
-            # 2026-12-08 19:34, immediately after that deploy, `/company` went from 200 with 8,940 characters to
-            # **500**, and so did `/device`:
-            #
-            #     sqlite3.ProgrammingError: SQLite objects created in a thread can only be used in that same thread.
-            #     The object was created in thread id 125921483388608 and this is thread id 125921364444864.
-            #
-            # The default `check_same_thread=True` exists to catch exactly what I did. Lifting it is safe here because
-            # every use of this store is a **read**: no page writes through it, and SQLite serialises what remains.
-            # The alternative - giving each thread its own connection - would put the per-request open back.
-            connection = sqlite3.connect(str(self.path), timeout=300.0, check_same_thread=False)
+            connection = sqlite3.connect(str(self.path), timeout=300.0)
             connection.row_factory = sqlite3.Row
             # Round 416. **`current is None` has two causes and they need opposite answers.**
             #

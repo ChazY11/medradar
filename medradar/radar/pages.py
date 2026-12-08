@@ -1948,51 +1948,23 @@ def _night_summary(night: Mapping[str, Any]) -> str:
             f'<span class="small muted">{detail}</span></p></div>')
 
 
-#: Round 473. The one store every module-level page shares. A connection opened per request cannot be made
-#: while a writer holds the file, which is what took /trials down for 42,430 retries.
-_REFERENCE_STORE = None
-
-#: Round 474. The store every request-scoped page shares, memoised the same way.
-_SERVICE_STORE = None
-
-
 def _reference_store():
-    """The reference store for module-level page functions, **opened once per process**.
+    """Open the reference store from module level.
 
     `_store()` inside `pages_router` closes over `service`; a module-level page function cannot call it. Rounds 15, 20 and
     21 each shipped a page that assumed otherwise, and each time the test passed because it monkeypatched a name that does
     not exist at module scope. This reads the same environment variable the deployment sets.
-
-    Round 473. **A new connection per request is what took `/trials` down.** Measured 2026-12-08 18:34-18:44:
-    `/trials` answered **500 five times out of five** in 0.51 s each at load 0.50, while `/areas`, `/sources`, `/voices`
-    and `/` read the same store and answered **200 in 0.05 s**. The difference is here: those pages hold the store the
-    service opened at startup, and the four call sites that use this function opened a **fresh** `UdiReference` on every
-    request.
-
-    `reference.py`'s own comment at line 264 records the whole mechanism from a production failure in round 45: 「the
-    store was written while the service held it open, and from 20:59:40 every page that needed a **new** connection
-    failed with `sqlite3.OperationalError: unable to open database file`」, and 「A restart cleared it」. Measured this
-    round: `medradar-intel-pipeline.service` had been writing for **31 minutes** and the retry trail beside that comment
-    held **42,430** entries, the counter past 226. So it was not the schema version (3 = 3), not permissions, not disk
-    (11 GB free) and not a lock held by the web process (no `.db` descriptor open) - it was the writer, and only the
-    pages that had to *open* the file felt it.
-
-    So the connection is opened once and reused, which is what every healthy neighbour already does.
     """
     import os as _os
     from pathlib import Path as _Path
 
-    global _REFERENCE_STORE
     from .reference import UdiReference
 
     path = _Path(_os.environ.get("MEDRADAR_REFERENCE_DB") or "/srv/medradar/reference_slim.db")
     if not path.is_file():
         return None
-    if _REFERENCE_STORE is not None and str(_REFERENCE_STORE.path) == str(path):
-        return _REFERENCE_STORE
     try:
-        _REFERENCE_STORE = UdiReference(str(path))
-        return _REFERENCE_STORE
+        return UdiReference(str(path))
     except Exception:  # noqa: BLE001 - a store that will not open is a gap, not a crash
         return None
 
@@ -10978,26 +10950,10 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
         return single_flight(cache, key, ttl, render)
 
     def _store():
-        # Round 474. **The same connection per request, one layer down.**
-        #
-        # Round 473 fixed `_reference_store()` after `/trials` returned 500 five times out of five while its neighbours
-        # answered 200. This is the same defect in the store every other page uses: measured 2026-12-08 on the running
-        # service, `/proc/<pid>/fd` held **9 descriptors to `reference_slim.db`** and ten `/areas` requests later it
-        # held **8** - so each request opened one and Python's collector closed an older one. It never crashed, because
-        # the pages that use this closure open the file while nothing is writing and the retry in `reference.py` covers
-        # the busy moments; it did mean a 3.7 GB store was reopened for every reader.
-        #
-        # Memoised by path, so a deployment that points `service.paths.reference` at a different file still gets a
-        # store for that file. Readers see committed writes through their own connection, so a cached store does not go
-        # stale the way a cached *result* would - which is why the page cache above exists separately.
-        global _SERVICE_STORE
         path = service.paths.reference
         if not path.is_file():
             return None
-        if _SERVICE_STORE is not None and str(_SERVICE_STORE.path) == str(path):
-            return _SERVICE_STORE
-        _SERVICE_STORE = UdiReference(str(path))
-        return _SERVICE_STORE
+        return UdiReference(str(path))
 
     # Round 449. Both are closed over `service`, so nothing outside this function can call them - which is why the
     # start-up warm-up in `product/api.py` had no way to fill the masthead cache before the first reader arrived.
@@ -11222,15 +11178,7 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
         # one `x-response-time-ms` cannot: a company name resolves in 0.00-0.10 s yet the page took 3.4-8.2 s.
         from . import phases as _phases
 
-        # Round 157：**降级窗口内不缓存**。页面这一层是 120 秒响应缓存，而 store 打不开的窗口里渲染出来的
-        # 是一张「没有找到」——缓存它等于把一次失败放大成两分钟关于覆盖面的假事实。
-        # `recently_degraded()` 在观察到 CANTOPEN 后 60 秒内为真，此期间每次请求重新渲染。
-        from .device_view import recently_degraded as _recently_degraded
-
-        if _recently_degraded():
-            body = render()
-        else:
-            body = cached(f"device:{query}:{limit}:{from_}:{alias}", 120.0, render)
+        body = cached(f"device:{query}:{limit}:{from_}:{alias}", 120.0, render)
         response = HTMLResponse(body)
         detail = _phases.header()
         if detail:
