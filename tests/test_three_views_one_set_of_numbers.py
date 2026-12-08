@@ -58,8 +58,8 @@ def test_the_front_page_counts_the_repeats_too():
 def test_the_front_page_actually_calls_the_helper():
     """Without this the test above passes on a page that no longer uses it - measured, by reverting the call site."""
     source = (ROOT / "medradar" / "radar" / "pages.py").read_text(encoding="utf-8")
-    assert "_daily._important_note(_landing_important(items, payload), shown=limit)" in source
-    assert "_daily._important_note(items, shown=limit)" not in source
+    assert "_daily._important_note(_landing_important(items, payload), shown=limit, date=dates[0])" in source
+    assert "_daily._important_note(items, shown=limit" not in source
 
 
 def test_the_front_page_and_the_brief_report_the_same_total():

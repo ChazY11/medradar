@@ -63,3 +63,23 @@ def test_the_note_is_wired_into_the_listing():
     source = (ROOT / "medradar" / "radar" / "daily.py").read_text(encoding="utf-8")
     assert "listing = (_folded_note + '<ol class=\"daily-list\">'" in source
     assert '_folded_note = ""' in source, "initialised for the unfiltered case too"
+
+
+def test_the_new_count_is_a_link():
+    """Round 504. **A count with no door.** Round 503 added ?only=new; the next read of the live page still said
+    「其中 2 条是新的」 with nothing to click.
+    """
+    items = [{"title": "a", "importance": 5, "kind": "merger"},
+             {"title": "b", "importance": 4, "kind": "merger"},
+             {"title": "c", "importance": 4, "kind": "merger", "repeat_of": "2026-12-06"}]
+    html = daily._important_note(items, date="2026-12-09")
+    assert "/daily/2026-12-09?only=new" in html
+    assert "条是新的</a>" in html
+
+
+def test_without_a_date_it_says_the_number_and_stops():
+    """A caller with no date cannot build the route, so it must not invent one."""
+    items = [{"title": "a", "importance": 5, "kind": "merger"}]
+    html = daily._important_note(items)
+    assert "?only=new" not in html
+    assert "条是新的" in html

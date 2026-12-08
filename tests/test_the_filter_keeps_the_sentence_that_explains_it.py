@@ -68,4 +68,4 @@ def test_only_the_rows_come_from_the_view():
     """The two questions are now distinguishable by name, not by remembering which list was narrowed."""
     source = (ROOT / "medradar" / "radar" / "daily.py").read_text(encoding="utf-8")
     assert "_company_cluster_note(_day_items)" in source
-    assert "_important_note(items, folded=len(folded))" in source
+    assert "_important_note(items, folded=len(folded), date=date)" in source

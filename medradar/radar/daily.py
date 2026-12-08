@@ -869,7 +869,7 @@ def _coverage_note(payload: Mapping[str, Any]) -> str:
 
 
 def _important_note(items: Sequence[Mapping[str, Any]], shown: int | None = None,
-                    folded: int = 0) -> str:
+                    folded: int = 0, date: str = "") -> str:
     """How many items are worth ten minutes, and at which positions. Never a reordering.
 
     Round 433. The brief's kind-first order is a founder directive, so a 4/5 regulatory item legitimately sits below
@@ -921,8 +921,16 @@ def _important_note(items: Sequence[Mapping[str, Any]], shown: int | None = None
     if folded:
         return (f'<b>{len(fresh)}</b> 条<b>今天新出现</b>的 <b>{_IMPORTANT_AT} 分及以上</b>变化'
                 f'（另有 <b>{folded}</b> 条往期报过的也在 {_IMPORTANT_AT} 分以上，已折叠在下面）')
+    # Round 504. **The number was not a route.** Round 503 added `?only=new`; measured the next read of the live page,
+    # the sentence still said 「其中 2 条是新的」 and a reader had no way to act on it — the same defect as 503 one
+    # level up: a count with no door. The significant figure is the one worth linking, so it links.
+    _new_url = f"/daily/{esc(date)}?only=new" if date else ""
+    if _new_url:
+        new_bit = f'其中 <a href="{_new_url}"><b>{len(fresh)}</b> 条是新的</a>'
+    else:
+        new_bit = f'其中 <b>{len(fresh)}</b> 条是新的'
     return (f'<b>{len(important)}</b> 条标了 <b>{_IMPORTANT_AT} 分及以上</b>的重要变化，'
-            f'其中 <b>{len(fresh)}</b> 条是新的（在第 {where} 位）{hint}')
+            f'{new_bit}（在第 {where} 位）{hint}')
 
 
 def _quiet_note(items: Sequence[Mapping[str, Any]], date: str,
@@ -1257,7 +1265,7 @@ def page(date: str, payload: Mapping[str, Any] | None, *, dates: Sequence[str] =
         # The ordering is not changed: 「优先呈现大型并购、关键技术授权、新型医疗器械审批、重大临床结果和重要监管
         # 变化」 is a directive, and kind-first is what it says. What the page owes the reader is **the count and the
         # positions**, so the ten minutes can be spent on purpose instead of in order.
-        + _important_note(items, folded=len(folded))
+        + _important_note(items, folded=len(folded), date=date)
         + '。不需要搜索，从上往下读就是这一天的行业动态。</p>'
         + _quiet_note(items, date, cold_lane_notes(payload, date))
         # Round 454. **The cluster is computed from the day, not from the view.**
