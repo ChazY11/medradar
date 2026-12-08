@@ -707,8 +707,13 @@ def entity_context(db: Path, duns: str, *, limit: int = 3) -> dict[str, Any]:
             # another name and it can match a partner. The page says 「名下登记」 and shows the sponsor string it
             # matched, so the reader can see the join for what it is.
             try:
-                if out.get("name"):
-                    sponsor = "%".join(str(out["name"]).upper().split()[:2])
+                # **A one-word name is not a name.** Measured 2026-12-08: an 8-K row whose extracted entity was
+                # SOLUTIONS (from 「Greenwave Technology Solutions」 and 「Iveda Solutions」, two unrelated non-medical
+                # companies) matched **51** trials by LIKE '%SOLUTIONS%' - sponsors that have nothing to do with it.
+                # Requiring two tokens turns 「SOLUTIONS」 into no claim at all and keeps 「MICROPORT ORTHOPEDICS」.
+                words = str(out.get("name") or "").upper().split()
+                if len(words) >= 2:
+                    sponsor = "%".join(words[:2])
                     row = conn.execute(
                         "SELECT COUNT(DISTINCT nct_id) FROM trial WHERE UPPER(lead_sponsor) LIKE ?",
                         (f"%{sponsor}%",)).fetchone()

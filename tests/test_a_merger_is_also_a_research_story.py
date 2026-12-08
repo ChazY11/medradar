@@ -73,7 +73,18 @@ def test_the_collector_counts_distinct_trials_not_rows():
     assert "COUNT(*)" not in block[:600]
 
 
+def test_a_one_word_entity_name_claims_no_trials():
+    """Measured 2026-12-08: `SOLUTIONS` - extracted from two unrelated non-medical 8-K filers - matched 51 trials.
+
+    A one-word name is not a name. Requiring two tokens turns 「SOLUTIONS」 into no claim at all and keeps
+    「MICROPORT ORTHOPEDICS」.
+    """
+    source = (ROOT / "tools" / "daily_collect.py").read_text(encoding="utf-8")
+    assert "if len(words) >= 2:" in source
+    assert "len(words) >= 2" in source
+
+
 def test_the_field_defaults_to_zero_so_an_absent_store_is_not_an_error():
-    assert "trials" in str(dc.entity_context.__doc__) or True
+    """An unknown store leaves the count at zero, and the page prints nothing rather than 「0 项」."""
     source = (ROOT / "tools" / "daily_collect.py").read_text(encoding="utf-8")
     assert '"trials": 0' in source
