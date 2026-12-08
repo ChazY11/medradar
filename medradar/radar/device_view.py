@@ -509,8 +509,15 @@ def resolve(reference, query: str, *, limit: int = 25) -> list[DeviceRef]:
 
             _dir = _os.environ.get("MEDRADAR_RADAR_DIR") or "/srv/medradar/data/radar"
             _path = Path(_dir) / ".device_lookup.log"
+            # 第 156 轮：把**路径与文件存在性**也记下来。在此之前日志只有异常字符串，
+            # 而我们已经逐个排除了 churn、CWD 被删、权限、磁盘、内存/OOM、fd 耗尽、文件被替换——
+            # 剩下的只有"进程内部认为自己打不开某个具体路径"，那就必须把那个路径记出来。
+            import os as _os2
+
+            _path_hint = getattr(reference, "path", None)
             _line = (f"{time.strftime('%Y-%m-%dT%H:%M:%S')}\t{text}\t"
                      f"submission_exists={submission_exists}\t"
+                     f"path={_path_hint}\texists={_os2.path.exists(str(_path_hint)) if _path_hint else None}\t"
                      f"errors={_LAST_QUERY_ERRORS[-2:]}\n")
             with _path.open("a", encoding="utf-8") as handle:
                 handle.write(_line)
