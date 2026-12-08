@@ -33,7 +33,7 @@ NETWORKS = {
     "B 媒体与长尾": ["draeger_official", "philips_official",
                      "news_medtechdive", "news_mdo", "news_prnews_health"],
     "C 监管": ["openfda_device", "openfda_recall", "openfda_pma", "openfda_maude",
-                "openfda_510k"],
+                "openfda_510k", "mhra_alerts"],
     "D 科研与临床": ["crossref", "openalex", "europepmc", "pubmed", "nih_reporter", "preprints"],
     "E 知识产权": ["uspto_patents"],   # round 162：只认真 applicant，检索词命中的行不代表所有权
     "F 产业活动": ["usaspending_procurement"],   # round 159：联邦采购兑现了第一条真实事件
@@ -41,6 +41,13 @@ NETWORKS = {
 
 #: 事件扫描器实际覆盖的来源（round 111-112 建的）。它不在台账里，因为还写 JSONL 而不是 radar.db。
 EVENT_SOURCES = {
+    "mhra_alerts": {
+        "adapter": "medradar/intelligence/events/mhra.py + tools/ops/scan_mhra.py",
+        "covers": "英国 MHRA 医疗器械安全通告 → C 网络里第一条非美国来源",
+        "evidence": "round 170 实测：GOV.UK 搜索 API 3,225 条 MHRA 结果（1,479 条 medical_safety_alert、"
+                    "724 条与 device 相关）；首轮 60 天窗口 观测 11 · 事件 10 · live 1（最新 2026-12-08）；"
+                    "时间戳是 GOV.UK 的 public_timestamp，真实发布时间",
+    },
     "uspto_patents": {
         "adapter": "medradar/intelligence/events/patents_events.py + tools/ops/scan_patents.py",
         "covers": "专利授权 → E 知识产权事件：谁被授予了什么专利、什么时候",
