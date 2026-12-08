@@ -1254,9 +1254,30 @@ def _ungrounded(claim: str, source_text: str) -> list[str]:
 
     haystack = source_text.upper()
     bad: list[str] = []
+    # Round 466. **The same amount is written several ways, and a substring test only knows one.**
+    #
+    # Measured 2026-12-08 on the Microbot row: the source said `$30,000,000` and the model wrote 「3000万美元」, so the
+    # guard took the token `3000`, failed to find it inside `30,000,000` - the commas - and dropped the whole
+    # analysis. The page then read 「模型给过一条，但它引用了标题里没有的 3000」 about a title carrying the number.
+    #
+    # So a numeric token passes if any of its written forms appears: as written, without separators, and scaled by
+    # 万/亿/million/billion. This is a comparison of magnitudes, not a loosening of the rule: `145` still fails when
+    # the source has no 145 in any form.
+    scrubbed = source_text.replace(",", "")
     for number in _re.findall(r"\d+(?:\.\d+)?", claim):
-        if number not in source_text:
+        if number in source_text or number in scrubbed:
+            continue
+        try:
+            magnitude = float(number)
+        except ValueError:
             bad.append(number)
+            continue
+        # A token written in 万 is 10,000 of the unit it counts, so `3000` must be compared as `3000*10000` against a
+        # source that writes `30,000,000`. Either direction may carry the 万, so both are tried.
+        variants = {magnitude, magnitude * 10_000, magnitude / 10_000, magnitude * 100_000_000}
+        if any(f"{value:.0f}" in scrubbed or f"{value:g}" in scrubbed for value in variants if value == int(value)):
+            continue
+        bad.append(number)
     # **No `\b`.** Measured 2026-12-08: 「未披露Merit交易金额」 is Chinese and Latin with no boundary between them, so
     # `\bMerit\b` never matched and the very name this guard exists for passed through. The pattern is a plain ASCII
     # run instead, and the length test below decides whether it looks like a name.
