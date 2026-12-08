@@ -19830,3 +19830,22 @@ def test_the_basis_probe_reads_the_current_wording_of_two_rows():
 
     assert "我们持有" in source, "专利那一行现在写的是「我们持有 N 件专利」"
     assert '"未收录"' in source or "未收录" in source, "MD 导出的专利列可能写「未收录」，要认它"
+
+
+def test_a_page_that_did_not_render_is_unknown_not_a_mismatch():
+    """硬化工期 19/30：取到 200 不等于取到了那一页；那一刻该说"说不了"，不是"六项不符"。
+
+    实测 2026-12-08 部署窗口：`basis_check` 报 15 项不符，而 `selfcheck` 同一时刻说「说不了：导出取不到（compare csv）」。
+    同一件事两种诚实，读起来像两个问题。根因是**只看 HTTP 拿没拿到，不看内容是不是那一页**：
+    错误页/限流页带着 200 回来，每个探针于是"找不到这个数"，被记成页面错。
+    """
+    from pathlib import Path
+
+    source = (Path(__file__).resolve().parents[1] / "tools" / "basis_check.py").read_text(encoding="utf-8")
+
+    # 单公司页：没有「个法人」「台器械」就不算渲染出来
+    assert '"个法人" not in text or "台器械" not in text' in source
+    assert "页面没有渲染出这一家公司" in source
+
+    # 导出：第一行没有逗号就不是 CSV
+    assert '"导出不是 CSV（限流或错误页）"' in source

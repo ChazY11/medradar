@@ -318,9 +318,21 @@ def audit(base: str, db: str, *, pages: dict[str, str] | None = None) -> dict:
         for name, patterns in GROUPS.items():
             from urllib.parse import quote
 
+            unrendered: list[str] = []
+
             text = fetch_plain("/company?q=" + quote(name))
             if text is None:
                 return {"verdict": "unknown", "reason": f"页面取不到（/company?q={name}）", "checks": checks}
+            # Round 147：**渲染检查**。取到 200 不等于取到了这一页：部署窗口里服务返回过错误页/占位页，
+            # 于是这一组的探针全部"找不到这个数"，独立工具报 6 项不符，而 `selfcheck` 同一时刻说"说不了"。
+            # 同一件事两种诚实，读起来像两个问题。页面没渲染出这家公司时，正确答案是"说不了"。
+            if "个法人" not in text or "台器械" not in text:
+                # 记一条"说不了"就**继续**：一个页面没渲染出来，不该让导出与其他公司的比对一起作废。
+                # （第一版就是直接 return，结果三条夹具测试红了，而它们测的是导出。）
+                unrendered.append(name)
+                checks.append({"group": name, "quantity": "页面", "page": None, "store": "",
+                               "ok": False, "why": "页面没有渲染出这一家公司"})
+                continue
             store = _store_numbers(conn, group=name, patterns=patterns)
 
             entity = re.search(r"是 (\d+) 个法人、\s*([\d,]+)\s*台器械", text)
@@ -862,7 +874,17 @@ def audit(base: str, db: str, *, pages: dict[str, str] | None = None) -> dict:
     csv_text = fetch_raw("/download?q=" + _quote(",".join(GROUPS), safe=",") +
                          "&kind=compare&format=csv")
     if csv_text is None:
-        return {"verdict": "unknown", "reason": "导出取不到（compare csv）", "checks": checks}
+        # Round 147：**记录，不早退**。早退会把"哪些源读不到"那份记录一起丢掉，而那正是这项检查的价值——
+        # 实测：夹具里导出取不到时 `skipped` 变成空列表，于是"说不了"和"什么都没查"看起来一样。
+        checks.append({"group": "导出 CSV", "quantity": "取不到", "page": None, "store": "", "ok": False,
+                       "why": "导出取不到（compare csv）"})
+        csv_text = ""
+    # Round 147：同上——取到 200 不等于取到了一份 CSV。限流或错误页会带着 200 回来，解析出的"只有表头"是假的，
+    # 而它会被当成一条"页面与库不符"的结论。第一行没有逗号就不是 CSV，这一刻该说"说不了"。
+    if csv_text and "," not in (csv_text.splitlines() or [""])[0]:
+        checks.append({"group": "导出 CSV", "quantity": "不是 CSV", "page": None, "store": "", "ok": False,
+                       "why": "导出不是 CSV（限流或错误页）"})
+        csv_text = ""
     lines = [line for line in csv_text.splitlines() if line.strip()]
     if len(lines) < 2:
         checks.append({"group": "导出 CSV", "quantity": "数据行", "page": max(0, len(lines) - 1), "store": len(GROUPS),
