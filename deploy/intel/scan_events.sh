@@ -82,14 +82,9 @@ cd "$REL" || exit 1
 step sec_edgar "$PY" tools/ops/scan_commercial_events.py --watchlist --since "$(date -d '3 days ago' +%Y-%m-%d)" --limit 8 --store "$DB"
 step hkex_news "$PY" tools/ops/scan_hkex.py --days 3 --store "$DB"
 step openfda "$PY" tools/ops/scan_regulatory.py --days 3 --store "$DB"
-# Round 127: `openfda` is one ledger row covering three sub-sources, so its "cadence" hid which of them was late. The regulatory scanner
-# already prints one line per sub-source; record those as their own rows so the latency report can name the slow one instead of the group.
-split_openfda
-
-# Round 167: 公司的跨源索引。雷达的产品问题不是"多少行"，而是**"哪家公司在不止一个网络上动了"**。
-# 实测 2026-12-08：294 家公司有事件，只有 5 家出现在 ≥2 个网络（Boston Scientific 横跨 A/B/C/E/F 共 21 条）。
-# 这个数字此前只存在于一次终端输出里；现在每轮扫描后写进 company_index 表，站点与台账读同一份。
-step company_index "$PY" tools/ops/company_index.py --write() {
+# Round 127: `openfda` is one ledger row covering three sub-sources, so its cadence hid which of them was late.
+# The scanner already prints one line per sub-source; record those as their own rows so the latency report can name the slow one.
+split_openfda() {
   at=$(date -Is)
   # Round 165: `openfda_pma` 加入分项记账——它此前有 999 条观测、0 条事件（PMA 决定没被抽成事件），
   # 现在它产出的每一次批准都要能被单独看见，否则"PMA 有没有新批"这个问题的答案还是靠猜。
@@ -109,6 +104,7 @@ with open(path, "a", encoding="utf-8") as handle:
 PYEOF
   done
 }
+split_openfda
 
 step news "$PY" tools/ops/scan_news_leads.py --store "$DB"
 # Round 128: D 网络（科研）此前"有数据无事件"。NIH 资助记录在观测表里本来就采着，这一步把它变成事件——
@@ -129,8 +125,17 @@ step procurement procurement_lane
 # 而增量的上游（Google Patents XHR）当下返回 503。这里先用已有数据兑现它，并且只认 `applicant`：
 # `query_matched` 行是**我们的检索词**，不是权利人（实测 1,366 行，会把 Salix 的专利算到 Medtronic 头上）。
 step patents "$PY" tools/ops/scan_patents.py --limit 400 --store "$DB"
-split_openfda
+
+# Round 167: 公司的跨源索引——294 家公司有事件，只有 5 家跨 ≥2 个网络（Boston Scientific 横跨 A/B/C/E/F 共 21 条）。
+step company_index "$PY" tools/ops/company_index.py --write
+
+# Round 169（审计发现）：`discovery_phase` 会**陈旧**。第 160 轮让 `source_published_at` 可被修正之后，
+# 已存事件的相位仍停在被修正之前的值——实测：重算前 live 87 条，重算后 **7 条**，
+# 其中 nih_reporter 的 "live" 样本中位延迟 4,336 小时（181 天）。一个把半年前的事算成"实时发现"的指标，
+# 比没有指标更坏。判据只有一处（`phase_of_hours`），所以每次扫描后按时间戳重算。
+step phases "$PY" -c "import sys; sys.path.insert(0, '.'); from medradar.intelligence.events.store import EventStore; s = EventStore('$DB'); n = s.recompute_phases(); s.close(); print(f'相位重算 {n} 行')"
 
 echo "[$(date -Is)] events done: $((TOTAL - FAILED))/$TOTAL sources ok"
 [ "$FAILED" -lt "$TOTAL" ] || exit 1
 exit 0
+
