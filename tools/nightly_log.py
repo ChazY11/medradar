@@ -137,6 +137,18 @@ def main(argv: list[str] | None = None) -> int:
         mark(args[1], args[2] in ("ok", "true", "1"), note, run=run, path=path,
              counts=counts or None, dry="--dry" in args, status=args[2])
         return 0
+    if command in ("--help", "-h", "help"):
+        # Round 144: printing the usage **is** success. This returned 2 for every unknown argument,
+        # including `--help`, and `preprint_nightly.sh`'s canary probes exactly that:
+        #
+        #     log_writer_ok() { MEDRADAR_RADAR_DIR=... "$PY" "$LOG" --help >/dev/null 2>&1; }
+        #
+        # So the canary concluded "ledger writer unreachable" **every night for six nights** (measured
+        # 2026-12-02 .. 2026-12-07 in nightly_fallback.log) while the writer worked perfectly. The nightly
+        # then marked its own run aborted, `night verdict` failed, and because the run never completed,
+        # `store_stats --refresh` never ran either - one wrong exit code surfaced as three separate red checks.
+        print(__doc__)
+        return 0
     print(__doc__)
     return 2
 
