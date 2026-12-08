@@ -40,6 +40,15 @@ from typing import Iterable
 #: Sentences longer than this are cut at the boundary rather than returned whole; a 10-Q paragraph can run 900 chars.
 MAX_SENTENCE = 700
 
+#: Round 460b. Full stops that end an abbreviation, not a sentence.
+_ABBREVIATIONS = frozenset((
+    "Inc", "Ltd", "Co", "Corp", "LLC", "L.L.C", "U.S", "U.K", "No", "Mr", "Ms", "Dr", "St",
+    "Jan", "Feb", "Mar", "Apr", "Jun", "Jul", "Aug", "Sep", "Sept", "Oct", "Nov", "Dec",
+    "approx", "est", "vs", "e.g", "i.e",
+))
+
+_SPLIT = re.compile(r"(?<=[.!?])\s+(?=[A-Z(])")
+
 _UA = "MedRadar research contact@medradar.icu"
 
 _COMPLETED = ("completed our acquisition", "we completed the acquisition", "completed the acquisition",
@@ -82,13 +91,95 @@ def fetch(url: str, *, timeout: float = 90.0) -> str:
         return response.read().decode("utf-8", "replace")
 
 
-_SPLIT = re.compile(r"(?<=[.!?])\s+(?=[A-Z(])")
+_ITEM = re.compile(r"Item\s+(\d+\.\d{2})\s+([A-Z][^.]{0,120})\.?\s")
+
+
+def items_of_8k(text: str, *, limit: int = 6) -> list[tuple[str, str, str]]:
+    """An 8-K's Item headings and the first sentence after each: ``(number, heading, first_sentence)``.
+
+    Round 460. The brief's filing lane reads EDGAR's *index*, so today's rows read
+    「Microbot Medical Inc. 提交 8-K（重大事项）」 and the page folds them into a paragraph admitting
+    「SEC 的提要里没有正文，所以这些条目没有可判断的内容」. Measured 2026-12-08, the body of exactly that filing
+    (`.../000149315226055704/form8-k.htm`, 46,363 bytes, 9,192 characters) says:
+
+        Item 1.01 Entry Into a Material Definitive Agreement
+        「On December 1, 2026, Microbot Medical Inc. … entered into an At Market Issuance Sales Agreement …
+         having an aggregate offering price of up to $30,000,000」
+
+    So 「我们读不到」 was true of the index and false of the filing. This function is the difference: the Item number,
+    its standard heading, and the filing's own first sentence - nothing that is not in the document.
+    """
+    out: list[tuple[str, str, str]] = []
+    for match in _ITEM.finditer(text):
+        number = match.group(1)
+        heading = re.sub(r"\s+", " ", match.group(2)).strip(" .")
+        after = split_sentences(text[match.end():match.end() + 700])
+        if not after:
+            continue
+        # Round 460c. **An abbreviation at the end of a "sentence" means the split was wrong, not the sentence short.**
+        # 「Inc.」「Ltd.」「Co.」 can close a sentence or sit inside one, and no rule distinguishes them from the text
+        # alone - so the repair belongs here, at the consumer: keep taking the next sentence while the one we have
+        # ends in an abbreviation. Measured on the real 8-K, Item 1.01 came back as 「…Microbot Medical Inc.」 and
+        # said nothing; joined, it carries the agreement and the $30,000,000.
+        sentence = after[0]
+        for following in after[1:4]:
+            tail = sentence.rsplit(" ", 1)[-1].rstrip(".,")
+            if tail not in _ABBREVIATIONS or len(sentence) > 300:
+                break
+            sentence = (sentence + " " + following).strip()
+        if sentence and (number, heading, sentence) not in out:
+            out.append((number, heading, sentence))
+        if len(out) >= limit:
+            break
+    return out
+
+
+def operations_of_8k(text: str, *, limit: int = 6) -> list[str]:
+    """Short factual readings of an 8-K body: the standard Item readings, in one place.
+
+    Only the Items whose meaning is defined by the form itself. Anything else returns nothing rather than a guess -
+    an Item 8.01 「Other Events」 can be about anything, and paraphrasing it here would be inventing.
+    """
+    readings: list[str] = []
+    for number, heading, sentence in items_of_8k(text, limit=limit):
+        if number == "1.01":
+            readings.append(f"重大协议（Item 1.01）：{sentence}")
+        elif number == "2.02":
+            readings.append(f"业绩公告（Item 2.02）：{sentence}")
+        elif number == "2.03":
+            readings.append(f"新增债务义务（Item 2.03）：{sentence}")
+        elif number == "5.02":
+            readings.append(f"高管变动（Item 5.02）：{sentence}")
+        elif number == "8.01":
+            readings.append(f"其他事项（Item 8.01）：{sentence}")
+        elif number == "1.02":
+            readings.append(f"终止重大协议（Item 1.02）：{sentence}")
+    return readings
 
 
 def split_sentences(text: str) -> list[str]:
-    """Sentences, split on a full stop followed by a capital. A 10-Q paragraph is one long line otherwise."""
-    parts = _SPLIT.split(text)
-    return [part.strip() for part in parts if part.strip()]
+    """Sentences, split on a full stop followed by a capital - with abbreviations left alone.
+
+    Round 460b. A naive split cuts 「Scivita Medical Technology Co., Ltd.」 in half, which is worse than not splitting
+    at all: measured on a real 8-K, Item 1.01's first sentence came back as 「On December 1, 2026, Microbot Medical
+    Inc.」 and said nothing. `Inc.`, `Ltd.`, `Co.`, `Corp.`, `U.S.`, `No.` and a bare initial all end with a period and
+    are followed by a capital in ordinary filing prose.
+    """
+    parts: list[str] = []
+    start = 0
+    for match in _SPLIT.finditer(text):
+        head = text[start:match.start()]
+        tail = head.rsplit(" ", 1)[-1].rstrip(".")
+        # Round 460d. **No single-letter exemption.** The first version skipped a split when the word before the full
+        # stop was one capital letter, intending to protect 「J. Smith」 - and then 「We did A. Then we did B.」 came
+        # back as one sentence, measured by its own test. Initials are rare in filing prose; a one-letter sentence end
+        # is not, and the list above already covers every abbreviation that actually occurs.
+        if tail in _ABBREVIATIONS:
+            continue
+        parts.append(head.strip())
+        start = match.start()
+    parts.append(text[start:].strip())
+    return [part for part in parts if part]
 
 
 def sentences_around(text: str, keyword: str, *, others: Iterable[str] = (), limit: int = 6) -> list[str]:

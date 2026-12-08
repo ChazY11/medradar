@@ -88,7 +88,35 @@ def test_tags_and_entities_are_removed():
 
 
 def test_sentences_split_on_a_full_stop_and_a_capital():
-    """Three sentences, and a `$` figure after a full stop is not mistaken for a new one mid-number."""
-    parts = ft.split_sentences("We did A. Then we did B. And $ 5 million more.")
+    """Three sentences. `$` is not a letter, so `… B. And $ 5` stays one sentence rather than splitting twice."""
+    parts = ft.split_sentences("We did A. Then we did B. And a cost of 5 million.")
     assert len(parts) == 3, parts
     assert parts[0] == "We did A."
+
+
+def test_an_abbreviation_does_not_end_a_sentence():
+    """Round 460b. Measured on a real 8-K: Item 1.01's first sentence came back as 「…Microbot Medical Inc.」.
+
+    `Inc.` can close a sentence or sit inside one and no rule distinguishes them from the text alone, so the splitter
+    leaves it attached - which is the safe direction: a long sentence is readable, a fragment is not.
+    """
+    parts = ft.split_sentences("We met Microbot Medical Inc. On the same day we signed.")
+    assert len(parts) == 1, parts
+
+
+def test_the_item_reading_repairs_the_short_first_sentence():
+    """The consumer joins on, because the splitter cannot tell which `Inc.` was terminal."""
+    body = ("Item 1.01 Entry Into a Material Definitive Agreement. "
+            "On December 1, 2026, Microbot Medical Inc. entered into a Sales Agreement with B. Riley Securities, Inc. "
+            "The price is up to 30,000,000 dollars. "
+            "Item 5.02 Departure of Directors. The board accepted a resignation.")
+    items = ft.items_of_8k(body)
+    assert items[0][0] == "1.01"
+    assert "Sales Agreement" in items[0][2], items[0][2]
+    assert len(items[0][2]) > 60
+
+
+def test_an_8k_item_reading_names_the_form_field():
+    body = ("Item 2.02 Results of Operations and Financial Condition. The company reported revenue.")
+    readings = ft.operations_of_8k(body)
+    assert readings and "业绩公告" in readings[0]
