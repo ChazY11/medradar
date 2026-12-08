@@ -1169,6 +1169,14 @@ def enrich_with_llm(items: list[dict[str, Any]], *, key: str, model: str,
                     totals["dropped_ungrounded"] = int(totals.get("dropped_ungrounded") or 0) + 1
                     target["unknown_dropped"] = ", ".join(bad)[:60]
                     gap = ""
+                # Round 463. **A gap that contradicts the source is not a gap.** The four pipe fixes above all
+                # moved the input and left the model saying 「未披露可募金额」 over `$30,000,000`; this is the check at
+                # the exit. The reason is recorded in `unknown_dropped` so the page can say why the field is empty,
+                # rather than printing nothing and looking as though the model had nothing to say.
+                if gap and _contradicted_gap(gap, original_text):
+                    totals["dropped_contradicted"] = int(totals.get("dropped_contradicted") or 0) + 1
+                    target["unknown_dropped"] = "源里写着金额，模型仍说未披露"[:60]
+                    gap = ""
             if why:
                 target["analysis"] = why[:80]
             if gap:
@@ -1193,6 +1201,33 @@ def enrich_with_llm(items: list[dict[str, Any]], *, key: str, model: str,
                            if not totals.get("parse_failed") else "model answer did not parse")
     totals["model"] = model
     return items, totals
+
+
+#: Round 463. Words that make a 「未披露」 claim *about money*. Only these are checked against the source, because
+#: 「未披露是否已在中国注册」 is a real gap the source often cannot fill, and dropping it would lose information.
+_MONEY_WORDS = ("金额", "规模", "价格", "对价", "美元", "亿", "万", "募资", "融资额", "交易额")
+_MONEY_FIGURE = re.compile(r"[¥$]\s?[\d,.]+|[\d,.]+\s*(?:亿美元|万元|亿元|million|billion)")
+
+
+def _contradicted_gap(gap: str, source_text: str) -> bool:
+    """True when a gap claims money was not disclosed while the source states a figure.
+
+    Round 463. **The output-side guard K-58 asked for.** Measured 2026-12-08 over four rounds of piping work: the
+    collector read Microbot's 8-K body, led the summary with the thirty-million-dollar figure, and the model still
+    wrote 「未披露可募资金额与资金用途」 - so the row stayed importance 2, was folded as hollow, and the reader never
+    saw a filing that states its own number. Every pipe fix moved the input closer and the output did not move, which
+    is the signal that the defect is the claim, not the wire.
+
+    Scope is deliberately narrow: only a gap that talks about **money** is checked, and only against a **figure in
+    the source**. 「未披露是否已在中国注册」 survives, because the source usually cannot answer it and dropping it
+    would remove a real gap.
+    """
+    claim = str(gap or "")
+    if not claim or not any(word in claim for word in _MONEY_WORDS):
+        return False
+    if "未披露" not in claim and "未说明" not in claim and "未知" not in claim:
+        return False
+    return bool(_MONEY_FIGURE.search(str(source_text or "")))
 
 
 def _ungrounded(claim: str, source_text: str) -> list[str]:
