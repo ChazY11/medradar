@@ -191,7 +191,10 @@ def test_the_front_page_shows_the_days_headlines_without_a_search():
     finally:
         daily.available_dates, daily.load = original_dates, original_load
 
-    assert "昨天发生了什么" in html
+    # Round 517: the heading now names the day the block is about. This fixture is 2026-12-06, which is not
+    # yesterday relative to whatever day the suite runs, so it gets the counted wording.
+    assert "每日情报" in html
+    assert "2026-12-06" in html
     assert "Abbott LAA occluder approved" in html
     assert "Labcorp buys Mako assets" in html
     # Round 370: the founder's ranking list is ordered, so the merger leads even though the approval scores higher.

@@ -465,8 +465,32 @@ def _landing_daily(limit: int = 5) -> str:
     # hit with `/intel/{esc(event.get(`. Building the URL into a variable first keeps the audit's reading
     # and the render's reading the same.
     day_url = '/daily/' + esc(dates[0])
+    # Round 517. **The heading was a constant and the date beside it was not.**
+    #
+    # Measured 2026-12-09 on the live front page, three sentences in a row: 「今天是 2026-12-09，下面的简报就是今天的」
+    # then 「昨天发生了什么 · 每日情报」 then 「2026-12-09 这一天：35 条」. Today, yesterday, today. The heading was
+    # written when the brief was always the previous day's; a brief generated on its own date is not about yesterday,
+    # and a reader is told two different things about the same block.
+    #
+    # The relative word now comes from the date. A scheduled 07:03 run on day D produces D's file, so it says 今天; a
+    # file for an earlier day says how many days back; anything that cannot be compared says the date itself.
+    try:
+        from datetime import date as _date
+
+        _brief_day = _date.fromisoformat(str(dates[0]))
+        _gap = (_date.today() - _brief_day).days
+    except Exception:  # noqa: BLE001 - an unparseable date gets the plain wording
+        _gap = None
+    if _gap == 0:
+        _heading = "这一天发生了什么 · 每日情报"
+    elif _gap == 1:
+        _heading = "昨天发生了什么 · 每日情报"
+    elif _gap is not None and _gap > 1:
+        _heading = f"{_gap} 天前的这一天 · 每日情报"
+    else:
+        _heading = f"{esc(dates[0])} · 每日情报"
     return (
-        '<section class="card"><h2>昨天发生了什么 · 每日情报</h2>'
+        f'<section class="card"><h2>{_heading}</h2>'
         f'<p class="small muted">这里不需要你输入任何关键词。<b>{esc(dates[0])}</b> 这一天：'
         f'{n(counts.get("items"))} 条，其中 {n(counts.get("linked_to_register"))} 条能挂到已建档的企业上'
         # Round 433. The count of important items travels with the count of items, on the page with the least room.
