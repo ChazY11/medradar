@@ -28,6 +28,11 @@ WorkingDirectory=/srv/medradar
 # Round 467c. **systemd does not run the command through a shell**, so \ arrived as a
 # literal argument - measured 2026-12-08: unrecognized arguments: +%%Y-%%m-%%d).json, exit 2, Failed to start.
 # The collector already dates its own output; the unit says nothing about the filename.
+# Round 467d. **The unit runs as medradar and writes into /srv/medradar/data/radar/voices, which the deploy
+# does not create** (data/ is excluded from the tarball). Measured 2026-12-08: the run fetched everything,
+# then failed with PermissionError: /srv/medradar/data/radar/voices/2026-12-08.json because the directory was
+# root:root from round 383. One chown fixes it and a rebuild does not undo it, because nothing here owns the path:
+#   chown -R medradar:medradar /srv/medradar/data/radar/voices
 ExecStart=/srv/medradar/radar-venv/bin/python /srv/medradar/intel/voices_collect.py
 TimeoutStartSec=2h
 Nice=10

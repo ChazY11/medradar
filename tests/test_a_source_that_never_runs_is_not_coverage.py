@@ -76,3 +76,18 @@ def test_the_output_path_is_a_dated_file():
     # And the collector's own default must land in the dated voices directory.
     collector = COLLECTOR.read_text(encoding="utf-8")
     assert '"voices"' in collector and '"date"' in collector
+
+
+def test_the_directory_belongs_to_the_service_user():
+    """Round 467d. **The unit ran, fetched, and then could not write.** Measured 2026-12-08:
+
+        PermissionError: [Errno 13] Permission denied: /srv/medradar/data/radar/voices/2026-12-08.json
+
+    The directory was 
+oot:root from a hand-made run in round 383, and the unit runs as medradar. Nothing in the
+    deploy creates or owns this path - data/ is excluded from the tarball - so the fix is an operator chown, and
+    this test exists to keep the requirement written down next to the unit that depends on it.
+    """
+    service = SERVICE.read_text(encoding="utf-8")
+    assert "User=medradar" in service
+    assert "/srv/medradar/data/radar/voices" in service, "the path the operator must own is named in the unit"
