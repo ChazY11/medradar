@@ -90,9 +90,24 @@ class _NoopFetcher:
 
 @pytest.fixture()
 def ledger(tmp_path: Path) -> ObservationLedger:
+    # Round 458. **Clear the process-wide taxonomy cache, because nothing else does.**
+    #
+    # load_taxonomy is @lru_cache(maxsize=4) and its clear_cache() is defined in 	axonomy.py and called by
+    # **nobody** - measured 2026-12-08 with a repository-wide grep. So whichever test first asks for the default
+    # config directory decides what every later test sees, for the whole process. This test failed once in two full
+    # runs and passed 8 of 8 alone (K-57), which is the shape a process-wide cache produces.
+    #
+    # Clearing it here makes this file independent of its neighbours whatever the real interaction is, and costs a
+    # re-read of four small files per test.
+    from medradar.radar import taxonomy as _taxonomy
+
+    _taxonomy.clear_cache()
     handle = ObservationLedger(tmp_path / "radar.db")
-    yield handle
-    handle.close()
+    try:
+        yield handle
+    finally:
+        handle.close()
+        _taxonomy.clear_cache()
 
 
 def test_a_completed_run_records_records_and_advances_the_watermark(ledger: ObservationLedger):

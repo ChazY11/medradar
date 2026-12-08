@@ -175,7 +175,7 @@ medradar/radar/groups.py                757/21        223/5       **取我的**�
 tools/basis_check.py                   1030/0         972/0       见下——互补，不是冲突
 tests/test_radar_intel_sources.py       2069/204         926/1       取他们的**但保留我改的四处**，见下
 LEARNINGS.md                            477/0          22/0       取我的，末尾补他们的条目
-KNOWN_ISSUES.md                          129/10           2/0       取我的（14 行删除是我的修正）
+KNOWN_ISSUES.md                          130/10           2/0       取我的（14 行删除是我的修正）
 tools/selfcheck.py                       83/6            7/0       手工，两处都小
 medradar/radar/export.py                 32/5           27/4       取他们的（27>15）
 docs/radar/OPS.md                        14/1            1/0       取我的
