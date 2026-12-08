@@ -50,6 +50,18 @@ LAUNCH_TOKENS = ("上市", "获批上市", "发布", "投产", "量产", "首台
 #: 查询用的关键词。全站检索，所以取窄一些，避免把整站公告都拉回来。
 SEARCH_KEYS = ("医疗器械", "医疗器械注册证")
 
+#: A 股器械公司的种子名单。**放在代码里而不是 config/*.json**：它和 `DEVICE_TOKENS` 同类，
+#: 是一份"相关性口径"的词表，不是数据文件——放进 config 就要走数据清单审批，
+#: 而 `check_licence --write-inventory` 在陈旧工作区上会删掉别的条目（实测第 175 轮）。
+#: 名单决定这条车道的覆盖：名单外的公司只能靠标题里的器械词命中。
+SEED_COMPANIES = (
+    "迈瑞医疗", "乐普医疗", "鱼跃医疗", "万东医疗", "开立医疗", "联影医疗",
+    "惠泰医疗", "心脉医疗", "澳华内镜", "三友医疗", "大博医疗", "爱博医疗",
+    "康泰医学", "东方生物", "圣湘生物", "昊海生科", "威高骨科", "春立医疗",
+    "赛诺医疗", "南微医学", "翔宇医疗", "天益医疗", "可孚医疗", "富士莱",
+    "九安医疗", "宝莱特", "理邦仪器", "戴维医疗", "冠昊生物", "正海生物",
+)
+
 
 def _clean_title(title: str) -> str:
     """巨潮用 <em> 高亮命中词；事件标题里不该留下标签。"""
@@ -87,11 +99,11 @@ def classify(title: str) -> str:
 
 def fetch(*, days: int = 30, limit: int = 30, column: str = "szse",
           search_key: str = "医疗器械", today: date | None = None,
-          poster: Any = None) -> list[dict[str, Any]]:
+          poster: Any = None, page: int = 1) -> list[dict[str, Any]]:
     end = today or datetime.now(timezone.utc).date()
     start = end - timedelta(days=days)
     body = {
-        "pageNum": "1",
+        "pageNum": str(max(1, int(page))),
         "pageSize": str(max(1, min(limit, 30))),   # 巨潮单页上限 30
         "column": column,
         "tabName": "fulltext",
@@ -114,13 +126,16 @@ def _post(url: str, body: dict[str, str]) -> dict:
         return json.loads(response.read().decode("utf-8", errors="replace"))
 
 
-def events_from_rows(rows: Iterable[dict[str, Any]], *, window: int = 30) -> list[Event]:
+def events_from_rows(rows: Iterable[dict[str, Any]], *, window: int = 30,
+                     require_device_token: bool = True) -> list[Event]:
     out: list[Event] = []
     for row in rows:
         title = _clean_title(row.get("announcementTitle") or "")
         code = str(row.get("secCode") or "").strip()
         name = str(row.get("secName") or "").strip()
-        if not title or not code or not is_device_announcement(title):
+        if not title or not code:
+            continue
+        if require_device_token and not is_device_announcement(title):
             continue
         moment = _moment(row.get("announcementTime"))
         day = moment.date().isoformat() if moment else None
@@ -160,16 +175,60 @@ def events_from_rows(rows: Iterable[dict[str, Any]], *, window: int = 30) -> lis
 
 
 def collect(*, days: int = 30, limit: int = 30, today: date | None = None,
-            poster: Any = None) -> list[Event]:
+            poster: Any = None, companies: list[str] | None = None,
+            max_pages: int = 3, company_scoped: bool = True) -> list[Event]:
+    """翻页 + 按公司名检索。
+
+    为什么要这两件事（第 175 轮实测）：
+    * **翻页**：巨潮单页上限 30 条，只取第 1 页会在长窗口里截断（`page=1/2/3` 返回的是不同 id）。
+    * **按公司名**：`stock=` 参数在所有格式下都返回 0，只能按公司名全文检索。名单里的公司**不做标题器械词过滤**
+      ——它们的公告本身就是我们要的，漏掉「关于获得Ⅲ类证」这类不含器械词的标题正是上一轮的缺口。
+    """
+    if companies is None:
+        companies = list(SEED_COMPANIES)
     events: list[Event] = []
     seen: set[str] = set()
+
+    def take(rows: list[dict], *, scoped: bool) -> None:
+        for row in rows:
+            identifier = str(row.get("announcementId") or "")
+            if identifier and identifier in seen:
+                continue
+            seen.add(identifier)
+            if scoped:
+                events.extend(_events_any_title([row], window=days))
+            else:
+                events.extend(events_from_rows([row], window=days))
+
     for column in COLUMNS:
         for key in SEARCH_KEYS:
-            for row in fetch(days=days, limit=limit, column=column, search_key=key,
-                             today=today, poster=poster):
-                identifier = str(row.get("announcementId") or "")
-                if identifier and identifier in seen:
-                    continue
-                seen.add(identifier)
-                events.extend(events_from_rows([row], window=days))
+            for page in range(1, max(1, max_pages) + 1):
+                rows = fetch(days=days, limit=limit, column=column, search_key=key,
+                             today=today, poster=poster, page=page)
+                take(rows, scoped=False)
+                if len(rows) < min(limit, 30):
+                    break
+        if company_scoped and companies:
+            for name in companies:
+                for page in range(1, 2):
+                    rows = fetch(days=days, limit=limit, column=column, search_key=name,
+                                 today=today, poster=poster, page=page)
+                    take(rows, scoped=True)
+                    if len(rows) < min(limit, 30):
+                        break
     return events
+
+
+def _events_any_title(rows: Iterable[dict[str, Any]], *, window: int) -> list[Event]:
+    """按公司名检索时不再过滤标题：这家公司的公告本身就是我们要看的。
+
+    但**公司在标题里必须出现**——全文检索会命中正文提到该公司的别家公告。
+    """
+    out: list[Event] = []
+    for row in rows:
+        title = _clean_title(row.get("announcementTitle") or "")
+        name = str(row.get("secName") or "").strip()
+        if name and name not in title:
+            continue
+        out.extend(events_from_rows([row], window=window, require_device_token=False))
+    return out

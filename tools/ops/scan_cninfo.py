@@ -86,9 +86,11 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--days", type=int, default=30)
     parser.add_argument("--limit", type=int, default=30)
     parser.add_argument("--dry", action="store_true")
+    parser.add_argument("--pages", type=int, default=3, help="每页 30 条，长窗口要翻页")
+
     args = parser.parse_args(argv)
 
-    events = cninfo.collect(days=args.days, limit=args.limit)
+    events = cninfo.collect(days=args.days, limit=args.limit, max_pages=args.pages)
     live = sum(1 for e in events if e.discovery_phase == "live")
     kinds: dict[str, int] = {}
     for event in events:
