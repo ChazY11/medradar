@@ -19849,3 +19849,20 @@ def test_a_page_that_did_not_render_is_unknown_not_a_mismatch():
 
     # 导出：第一行没有逗号就不是 CSV
     assert '"导出不是 CSV（限流或错误页）"' in source
+
+
+def test_a_failed_lookup_is_never_cached_as_a_fact():
+    """硬化工期 22/30：查失败的结果不许进时间线缓存。
+
+    实测 2026-12-08：进程内 `resolve("70681490225747")` 返回 1 条，而 `/device?query=70681490225747`
+    回「注册表里没有这个号码」——差别在 `timeline_cached`：一次瞬时失败产生的空时间线被缓存，
+    之后每个请求都读到同一份空结果，直到库指纹变化或服务重启。**缓存把一次失败固化成了事实。**
+    真正的"没有"仍然缓存（`device_not_in_udi_register` 是稳定事实），带失败缺口的不缓存。
+    """
+    from pathlib import Path
+
+    source = (Path(__file__).resolve().parents[1] / "medradar" / "radar" / "pages.py").read_text(encoding="utf-8")
+
+    assert "lookup_failed" in source, "缓存判断里必须出现这个缺口"
+    assert "name_scan_stopped_at_budget" in source, "扫描被截断同样不是事实"
+    assert "cacheable = bool(fingerprint) and not (" in source, "缓存必须由「无失败缺口」决定"
