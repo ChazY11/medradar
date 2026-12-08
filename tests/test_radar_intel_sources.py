@@ -19737,3 +19737,32 @@ def test_the_map_payload_path_is_defined_once_and_the_warm_job_fills_it(tmp_path
         f"产物生成不能挂在 web 的生命周期上：重启 web 会杀掉正在写的产物（实际：{directives}）"
     warm = (repo / "tools" / "warm_pages.py").read_text(encoding="utf-8")
     assert "ensure_payload" not in warm, "warm 不再负责它——两处都做会互相抢同一份产物"
+
+
+def test_a_string_quantity_does_not_take_the_whole_basis_check_down():
+    """硬化工期 15/30：一个用于显示的数量如果是字符串，不许让整项检查崩掉。
+
+    实测 2026-12-08（服务器）：`tools/basis_check.py` 在
+        page = f"{item['page']:,}"
+    抛 `ValueError: Cannot specify ',' with 's'`，因为导出对照那几行把从 CSV 里读到的值（字符串）
+    塞进了 `page`。后果不是"少显示一行"，而是 `selfcheck` 把 **整项** 记为失败、其他行的结论全被吞掉。
+    """
+    import sys
+    from pathlib import Path
+
+    repo = Path(__file__).resolve().parents[1]
+    sys.path.insert(0, str(repo / "tools"))
+    try:
+        import basis_check
+    finally:
+        sys.path.pop(0)
+
+    assert basis_check._display(187953) == "187,953"
+    assert basis_check._display("187,953") == "187,953"
+    assert basis_check._display("—") == "—"
+    assert basis_check._display(0) == "0"
+    assert basis_check._display(None) == "None"
+
+    # 真正钉住回归的是这一句：显示函数对任意输入都不抛
+    for value in (187953, "187,953", "—", None, 0, 3.5, True):
+        assert isinstance(basis_check._display(value), str)

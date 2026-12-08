@@ -147,6 +147,20 @@ def _plain(html: str) -> str:
     return re.sub(r"\s+", " ", text)
 
 
+def _display(value: object) -> str:
+    """把数量显示成人读的样子：整数加千分位，其它原样。
+
+    存在的理由是一个真实崩溃：`f"{'187,953':,}"` 抛 `ValueError: Cannot specify ',' with 's'`，
+    而那一个字符串把**整项检查**打挂了——`selfcheck` 只看到异常，其他行的结论全被吞掉。
+    显示函数不该对类型严格到这种程度。
+    """
+    if isinstance(value, bool):
+        return str(value)
+    if isinstance(value, int):
+        return f"{value:,}"
+    return str(value)
+
+
 def _num(text: str) -> int:
     return int(str(text).replace(",", ""))
 
@@ -962,8 +976,13 @@ def main(argv: list[str] | None = None) -> int:
     for item in result.get("skipped") or []:
         print(f"    没比：{item.get('group')} · {item.get('why')}")
     for item in result.get("bad", []):
-        page = "—" if item["page"] is None else f"{item['page']:,}"
-        print(f"    {item['group']} · {item['quantity']}：页面 {page} · 库 {item['store']:,}"
+        # Round 143: `page` is usually an int from `_num`, but the export-comparison rows carry the value they
+        # parsed out of a CSV, which can be a string. `f"{'187,953':,}"` raises `ValueError: Cannot specify ','
+        # with 's'` - measured on the box, and it took the **whole check** down: selfcheck recorded the check as
+        # a failure with that exception as its detail, so a formatting accident on one row hid every other row's
+        # verdict. A display helper is the wrong place to be strict about types.
+        page = "—" if item["page"] is None else _display(item["page"])
+        print(f"    {item['group']} · {item['quantity']}：页面 {page} · 库 {_display(item['store'])}"
               + (f" · {item['why']}" if item.get("why") else ""))
     return 0 if result["verdict"] == "pass" else 1
 
