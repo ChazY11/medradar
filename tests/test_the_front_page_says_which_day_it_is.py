@@ -104,18 +104,18 @@ def test_the_weekday_is_a_name_not_a_prefix():
 
 
 def test_the_lead_is_a_rule_not_a_constant():
-    """Round 456. The earlier decision was 「the deep record still leads」, and its reason expired.
+    """Round 456 fixed the order by comparison; round 508 removed one of the two things it compared.
 
-    This file used to assert that order outright. That was right while the report was generated the same day.
-    Measured 2026-12-08 it was two days old and, since round 450, opens with 「这不是今天写的」 - an apology for
-    staleness printed above the news. The order is now decided by which block is about the newer day, so both
-    outcomes the two rounds wanted remain reachable.
+    Round 456's reasoning was right for its situation: the deep record was generated the same day, so leading with it
+    was right, and a date comparison let it yield when it went stale. Measured 2026-12-09 it had been stale for three
+    days and the comparison kept losing, so the front page opened with an apology. The founder's instruction was
+    「深度报告也换一下」, and the replacement is built from the briefs on disk - it cannot go stale the way a hand-written
+    record does, so the rule is now a constant and says so.
     """
     source = (ROOT / "medradar" / "radar" / "pages.py").read_text(encoding="utf-8")
     assert "def _landing_lead()" in source
     assert "{_landing_lead()}" in source
     lead = source[source.index("def _landing_lead()"):]
     lead = lead[:lead.index(chr(10) + "def ")]
-    assert "return _landing_intel() + _landing_daily()" in lead
-    assert "return _landing_daily() + _landing_intel()" in lead
-    assert "report_day >= newest_brief" in lead
+    assert "return _landing_daily() + _landing_tracking()" in lead
+    assert "report_day >= newest_brief" not in lead

@@ -806,11 +806,13 @@ def _coverage_note(payload: Mapping[str, Any]) -> str:
     #
     # Voices are not a news lane and folding them into the number would overstate the wire: they are authors' own
     # RSS, opinion rather than reporting. So they are named separately, with what they are.
-    voices = _voices_block(str(payload.get("date") or ""))
+    # Round 508, founder instruction: 「首页行业之声换成别的吧，说实话这方面真的没有什么信息」.
+    #
+    # Measured 2026-12-09 by reading what came back: the five items were opinion posts - 「The Injector Clicked. What
+    # Can the Device Actually Confirm?」, 「A Warning…」 - none of them an event a reader could act on, and none with a
+    # date on which something happened. The block is gone from the reader's path. The /voices route still answers for
+    # anyone who asks for it, and the collector still runs; what stopped is presenting it as part of the day's news.
     extra = ""
-    if voices:
-        extra = ('<br>另有一路<b>行业声音</b>：都是作者自己发布的公开 RSS，不是媒体转载，'
-                 '也不计入上面那几路——它们是观点，不是新闻事实。')
     # Round 497. **How many each lane produced, because a list of five names cannot tell a reader that this brief is
     # US-centric.**
     #

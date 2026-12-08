@@ -80,18 +80,17 @@ def test_daily_prints_it():
     assert "+ _coverage_note(payload)" in source
 
 
-def test_the_sixth_source_is_named_not_counted():
-    """Round 494. Measured: the sentence said 「共 5 路」 and the page printed a sixth block right below it.
+def test_the_voices_block_is_no_longer_on_the_reader_path():
+    """Round 508, founder instruction: 「首页行业之声换成别的吧，说实话这方面真的没有什么信息」.
 
-    Voices are authors' own RSS - opinion, not reporting - so folding them into the wire count would overstate it.
-    They are named separately instead, and said to be outside the count.
+    Measured 2026-12-09 by reading what came back: five opinion posts, none an event a reader could act on. The block
+    came out of the coverage note. The /voices route still answers, and the collector still runs - what stopped is
+    presenting opinion as part of the day's news.
     """
     source = (ROOT / "medradar" / "radar" / "daily.py").read_text(encoding="utf-8")
     note = source[source.index("def _coverage_note("):]
     note = note[:note.index("\ndef ")]
-    assert "_voices_block" in note, "the count must know the voices block exists"
-    assert "不计入上面那几路" in note
-    assert "观点，不是新闻事实" in note
+    assert "_voices_block(" not in note
 
 
 def test_the_lane_split_is_printed_when_it_resolves():

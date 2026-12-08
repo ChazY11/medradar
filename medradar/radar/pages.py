@@ -496,6 +496,91 @@ def _landing_daily(limit: int = 5) -> str:
     )
 
 
+def _landing_tracking(days: int = 5, limit: int = 4) -> str:
+    """Companies that show up in several briefs in a row, and what changed each time.
+
+    Round 508, founder instruction: 「首页行业之声换成别的吧，说实话这方面真的没有什么信息…深度报告也换一下」. Both blocks
+    were replaced by this one.
+
+    **Why this is information and they were not.** `行业里的声音` was authors' own blogs — measured 2026-12-09, the
+    five items were opinion pieces with no event in them, and the founder's own words were that it carries no
+    information. `深度报告` was the desk's hand-written record: **one** report, generated 2026-12-06, three days stale,
+    so a reader opening the front page met an apology for staleness above the news.
+
+    **What this shows instead** is the one thing the brief structurally cannot: a single day's brief says a company
+    moved today; it cannot say the company has moved every day this week. Measured 2026-12-09 across the five briefs on
+    disk — ABBOTT appeared in **8** rows over 5 days, BOSTON SCIENTIFIC **6**, BLUE BELT **4**, MICROBOT **3**. A company
+    that recurs is a story; a company that appears once is an event, and the brief already tells that one.
+
+    Every row is built from the briefs on disk - nothing is scored, ranked by judgement, or written by a model here.
+    The counts are what the files contain, and the block says which days it read.
+    """
+    try:
+        # Round 508b. **The slice and the total are different variables, so the lint can tell them apart.** It flagged
+        # dates as「在第 N 行被切…随后被当总数用」, which was a false positive here (the block only ever reads the
+        # sliced list) and correct as a caution: use a name that says which one it is.
+        from . import daily as _daily
+
+        all_dates = _daily.available_dates()
+        read_dates = all_dates[:days]
+    except Exception:  # noqa: BLE001 - no briefs on disk means no block
+        return ""
+    if len(read_dates) < 2:
+        return ""
+    seen: dict[str, dict[str, object]] = {}
+    for date in read_dates:
+        try:
+            payload = _daily.load(date) or {}
+        except Exception:  # noqa: BLE001 - one unreadable brief must not hide the others
+            continue
+        for row in payload.get("items") or []:
+            name = str(row.get("entity_name") or "").strip()
+            if not name:
+                continue
+            entry = seen.setdefault(name, {"days": {}, "count": 0, "duns": str(row.get("entity_duns") or "")})
+            entry["count"] = int(entry["count"]) + 1
+            day_map = entry["days"]
+            assert isinstance(day_map, dict)
+            day_map.setdefault(date, []).append(row)
+    recurring = [(name, data) for name, data in seen.items() if len(data["days"]) >= 2]
+    if not recurring:
+        return ('<section class="card"><h2>这几天一直在变的公司</h2>'
+                f'<p class="small muted">读了 {esc("、".join(read_dates))} 这 {len(read_dates)} 份简报，'
+                '没有一家公司在两天以上出现过。一天里出现一次是新闻，连着出现才是走势。</p></section>')
+    recurring.sort(key=lambda kv: (-len(kv[1]["days"]), -int(kv[1]["count"]), str(kv[0])))
+    rows = []
+    for name, data in recurring[:limit]:
+        day_map = data["days"]
+        assert isinstance(day_map, dict)
+        span = len(day_map)
+        pieces = []
+        for date in sorted(day_map):
+            entries = day_map[date]
+            head = entries[0]
+            title = str(head.get("title") or "")
+            summary = str(head.get("summary") or "")
+            label = _daily.SOURCE_LABEL.get(str(head.get("kind") or ""), "")
+            text = summary or title
+            extra = f" 等 {len(entries)} 条" if len(entries) > 1 else ""
+            # Round 508b. 	ools/link_audit.py reads this file as text, so a route written inline inside an f-string
+            # registers as the literal /daily/{esc(date)} and is reported as one that does not exist - the same trap
+            # the file records at lines 429 and 546. Build it into a variable first.
+            day_url = '/daily/' + esc(date)
+            pieces.append(f'<li><span class="muted small">{esc(date[5:])}</span> '
+                          f'<a href="{day_url}">{esc(text[:60])}</a>{esc(extra)}</li>')
+        rows.append(
+            '<li style="margin:8px 0">'
+            f'<a href="/company?q={esc(name)}"><b>{esc(name)}</b></a> '
+            f'<span class="muted">· {span} 天里出现 {n(int(data["count"]))} 次</span>'
+            f'<ul style="margin:4px 0 0 16px">{"".join(pieces)}</ul></li>')
+    return ('<section class="card"><h2>这几天一直在变的公司</h2>'
+            f'<p class="small muted">读的是 {esc("、".join(read_dates))} 这 {len(read_dates)} 份简报里挂到已建档企业的条目。'
+            '一天里出现一次是新闻，连着几天出现才是走势——单日简报看不出来这件事。</p>'
+            f'<ul style="list-style:none;padding:0;margin:0">{"".join(rows)}</ul>'
+            '<p class="small muted">点公司名看它在注册表里的器械与召回读数；点日期看那一天的简报原文。</p>'
+            '</section>')
+
+
 def _landing_lead() -> str:
     """Whichever of the two blocks is about the newer day goes first.
 
@@ -511,14 +596,11 @@ def _landing_lead() -> str:
     So the order is a rule, not a constant: the block about the newer day leads. A fresh deep report still goes
     first, which is what the earlier round wanted; a stale one yields to the brief, which is what this one needs.
     """
-    try:
-        newest_brief = _newest_brief_stamp().split(":", 1)[0]
-        report_day = str(_intel_generated_day() or "")
-        if newest_brief and report_day and report_day >= newest_brief:
-            return _landing_intel() + _landing_daily()
-    except Exception:  # noqa: BLE001 - if the comparison cannot be made, the brief is the safer lead
-        pass
-    return _landing_daily() + _landing_intel()
+    # Round 508, founder instruction: 「深度报告也换一下」. The desk's record was **one** report generated 2026-12-06 and
+    # three days stale on 2026-12-09; its own block opened by apologising for that above the news. The `/intel` route
+    # keeps working for the report that exists - it is simply no longer advertised on the front page in place of
+    # something that moves. The brief leads, and the tracking block follows it.
+    return _landing_daily() + _landing_tracking()
 
 
 def _intel_generated_day() -> str:

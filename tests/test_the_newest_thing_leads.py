@@ -47,14 +47,21 @@ def test_the_template_calls_the_rule_not_a_fixed_pair():
 
 
 def test_the_rule_can_put_either_block_first():
+    """Round 508, founder instruction: 「深度报告也换一下」.
+
+    Before this, the lead compared two blocks and picked the newer one. The desk's record was **one** report generated
+    2026-12-06 and three days stale on 2026-12-09, so the comparison kept handing the front page to a block that opened
+    by apologising for staleness. Both non-brief blocks were replaced by 「这几天一直在变的公司」, which is built from the
+    briefs on disk and cannot be stale in the same way, so there is nothing left to compare.
+    """
     body = _lead_body()
-    assert "return _landing_intel() + _landing_daily()" in body
-    assert "return _landing_daily() + _landing_intel()" in body
+    assert "return _landing_daily() + _landing_tracking()" in body
+    assert "_landing_intel()" not in body
 
 
-def test_the_comparison_is_by_date():
+def test_the_comparison_is_gone_with_the_block_it_compared():
     body = _lead_body()
-    assert "report_day >= newest_brief" in body
+    assert "_intel_generated_day" not in body
 
 
 def test_the_freshness_strip_still_comes_first():
@@ -64,10 +71,9 @@ def test_the_freshness_strip_still_comes_first():
 
 
 def test_the_rule_degrades_to_the_brief():
-    """If the dates cannot be compared, the brief leads - the block that is about yesterday is the safer default."""
+    """The brief is the block that is about yesterday; it leads, unconditionally."""
     body = _lead_body()
-    assert "except Exception:" in body
-    assert body.rstrip().endswith("return _landing_daily() + _landing_intel()")
+    assert body.rstrip().endswith("return _landing_daily() + _landing_tracking()")
 
 
 def test_it_reads_the_record_through_the_reader_that_knows_where_it_is():

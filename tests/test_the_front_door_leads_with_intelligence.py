@@ -35,12 +35,46 @@ def _home() -> str:
                          examples=[("K213506", "按 K 号"), ("Medtronic", "按公司")])
 
 
-def test_the_intelligence_block_comes_before_the_search_box():
+#: Round 508b. **The front page cannot be tested without briefs, and this checkout has none.** `_landing_tracking` reads
+#: `data/radar/daily` on the box; measured locally it returns "". So the fixture supplies two days, the way the brief's
+#: own tests supply a payload - the block is a function of those files and nothing else.
+_BRIEFS = {
+    "2026-12-09": {"date": "2026-12-09", "items": [
+        {"title": "Boston Scientific offloads coils ahead of Penumbra buy", "summary": "波科剥离栓塞弹簧圈业务",
+         "kind": "merger", "importance": 4, "entity_name": "BOSTON SCIENTIFIC", "entity_duns": "021717889"},
+        {"title": "Abbott wins clearance", "summary": "雅培获清关", "kind": "clearance", "importance": 3,
+         "entity_name": "ABBOTT", "entity_duns": "000000001"},
+    ]},
+    "2026-12-08": {"date": "2026-12-08", "items": [
+        {"title": "Boston Scientific IVL catheter approved", "summary": "IVL 导管获批", "kind": "approval",
+         "importance": 4, "entity_name": "BOSTON SCIENTIFIC", "entity_duns": "021717889"},
+    ]},
+}
+
+
+@pytest.fixture()
+def with_briefs(monkeypatch):
+    from medradar.radar import daily as _daily
+
+    monkeypatch.setattr(_daily, "available_dates", lambda root=None: sorted(_BRIEFS, reverse=True))
+    monkeypatch.setattr(_daily, "load", lambda date, root=None: _BRIEFS.get(date))
+    return _BRIEFS
+
+
+def test_the_value_block_comes_before_the_search_box(with_briefs):
+    """Round 508, founder instruction: 「首页行业之声换成别的吧，说实话这方面真的没有什么信息…深度报告也换一下」.
+
+    This test used to look for `intel-front` — the desk's record block — above the search box. That block is gone from
+    the front page: it was one report generated 2026-12-06, three days stale on 2026-12-09. **The intent is what
+    survives**: a reader must meet something that moves before meeting an input box. That is now 「这几天一直在变的
+    公司」, built from the briefs on disk.
+    """
     page = _home()
-    block = page.find("intel-front")
+    block = page.find("这几天一直在变的公司")
     hero = page.find('class="hero"')
-    assert block > 0 and hero > 0
-    assert block < hero, "the reader must meet intelligence before an input box"
+    assert block > 0, "the tracking block must be on the front page"
+    assert hero > 0
+    assert block < hero, "the reader must meet information before an input box"
 
 
 def test_the_nav_leads_with_the_desk():
@@ -55,28 +89,45 @@ def test_the_nav_leads_with_the_desk():
     assert "每日情报" in nav and "深度报道" in nav
 
 
-def test_a_reader_needs_no_query_to_get_value():
+def test_the_tracking_block_reports_what_it_read(with_briefs):
+    """A reader must be able to tell how many briefs were read and which days they were."""
     page = _home()
-    block = page[page.find("intel-front"):page.find('class="hero"')]
-    assert "不需要你输入任何关键词" in block
-    events, _ = intel.load_events()
-    if events:
-        assert events[0]["headline"][:12] in block
+    assert "2026-12-09" in page and "2026-12-08" in page
+    assert "2 份简报" in page
 
 
-def test_each_record_on_the_front_names_its_status_counts():
+def test_a_company_that_recurs_is_named_with_its_days(with_briefs):
+    """BOSTON SCIENTIFIC is in both days; ABBOTT in one. Only the recurring one is a trend."""
     page = _home()
-    block = page[page.find("intel-front"):page.find('class="hero"')]
-    assert "已完成交割" in block and "已签约未交割" in block and "仅公告" in block
+    block = page[page.find("这几天一直在变的公司"):]
+    block = block[:block.find("</section>")]
+    assert "BOSTON SCIENTIFIC" in block
+    assert "2 天里出现" in block
+    assert "ABBOTT" not in block, "one day is an event, not a trend - the brief already carries it"
 
 
-def test_the_front_links_to_the_record_and_to_the_desk():
+def test_without_briefs_the_block_is_absent_rather_than_empty():
+    """Measured locally: this checkout has no `data/radar/daily`, so `_landing_tracking()` returns ""."""
+    assert pages._landing_tracking() == ""
+
+
+def test_the_front_page_carries_a_deal_state_on_a_deal_row(with_briefs):
+    """Founder rule 4 lives on the front page, not only behind a link.
+
+    It does not print all four states on every page - it prints the one the row's own words support. The fixture's deal
+    reads 「offloads coils ahead of Penumbra buy」, which says neither completed nor signed, so the honest value is
+    「源里没说明」. Asserting all four would be asserting a page that invents states.
+    """
     page = _home()
-    block = page[page.find("intel-front"):page.find('class="hero"')]
-    events, _ = intel.load_events()
-    if events:
-        assert f'/intel/{events[0]["id"]}' in block
-    assert 'href="/intel"' in block
+    assert "交割状态" in page
+    assert "源里没说明" in page
+
+
+def test_the_front_links_to_a_company_and_to_a_day(with_briefs):
+    """What replaced 「record + desk」: a company a reader can follow, and the days the block read."""
+    page = _home()
+    assert 'href="/company?q=' in page
+    assert 'href="/daily/' in page
 
 
 def test_an_empty_desk_is_not_reported_as_a_quiet_day(monkeypatch):
