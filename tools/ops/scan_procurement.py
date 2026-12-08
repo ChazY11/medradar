@@ -61,8 +61,12 @@ def record_observations(store_db: str | Path, rows: list[dict[str, Any]], *, run
             payload = json.dumps(row, ensure_ascii=False, sort_keys=True, default=str)
             digest = hashlib.sha256(f"{SOURCE_ID}|{award}|{payload}".encode("utf-8")).hexdigest()
             observation_id = digest[:32]
+            # 幂等的键是**库自己的唯一键** `(source, source_record_id)`，不是内容摘要。
+            # 实测（第 161 轮）：采集器重跑后同一笔中标的金额/字段可能变，摘要随之变化，于是按摘要找不到旧行，
+            # 插入时撞上 UNIQUE 约束——`INTEGRITY ERROR: observation.source, observation.source_record_id`。
             exists = connection.execute(
-                "SELECT 1 FROM observation WHERE observation_id = ?", (observation_id,)
+                "SELECT observation_id FROM observation WHERE source = ? AND source_record_id = ?",
+                (SOURCE_ID, award),
             ).fetchone()
             if exists:
                 updated += 1
@@ -70,12 +74,12 @@ def record_observations(store_db: str | Path, rows: list[dict[str, Any]], *, run
                 # removed，而事实是它再次被看到。同时把 published_at 纠正为 unknown——第一版写进去的采集时刻是错的，
                 # 而"修正一条已存在的错误"必须发生在重跑里，否则错误会一直躺着。
                 connection.execute(
-                    "UPDATE observation SET last_checked_at = ?, last_checked_run_id = ?,"
+                    "UPDATE observation SET last_checked_at = ?, last_checked_run_id = ?, content_hash = ?,"
                     " observation_status = CASE WHEN observation_status = 'removed' THEN 'active'"
                     " ELSE observation_status END,"
                     " published_at = NULL, published_at_precision = 'unknown'"
                     " WHERE observation_id = ?",
-                    (now, run_id, observation_id),
+                    (now, run_id, digest, exists[0]),
                 )
                 continue
             period_start = str(row.get("period_start") or "")[:10] or None
