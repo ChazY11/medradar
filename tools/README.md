@@ -7,7 +7,7 @@ python tools/governance/gen_tool_index.py           # 重新生成
 python tools/governance/gen_tool_index.py --check   # 过期时 exit 1
 ```
 
-`tools/*.py` **127** 个，其中 **86** 个被某份文档或某个测试点名；**41** 个没有任何东西引用——它们仍然列出来，但那一列写着「否」，因为一个被点名却没人跑的工具和一个没被点名的工具都不是答案，而看不出区别最糟。
+`tools/*.py` **127** 个，其中 **87** 个被某份文档或某个测试点名；**40** 个没有任何东西引用——它们仍然列出来，但那一列写着「否」，因为一个被点名却没人跑的工具和一个没被点名的工具都不是答案，而看不出区别最糟。
 
 「点名」统计的是：`AGENTS.md`、`QUALITY_GATES.md`、`BACKLOG.md`、`docs/radar/AUDIT_20_ROUNDS.md`、`docs/radar/LINK_VERIFICATION.md`、`docs/radar/MERGE_PLAN.md`、`LEARNINGS.md`、`KNOWN_ISSUES.md`、`CONSTITUTION.md`，以及 `tests/test_*.py` 的全文。
 
@@ -59,7 +59,7 @@ python tools/governance/gen_tool_index.py --check   # 过期时 exit 1
 | `export_sizes.py` | How much data the public entry will hand out, measured rather than assumed. | **否** |
 | `fda_id_check.py` | Every K and P number on the ten group pages, resolved through openFDA. | 是 |
 | `field_trends.py` | Materialise the top rising term per field, so /areas can show it without paying for it. | **否** |
-| `filing_text.py` | Read an SEC filing's **text**, not its XBRL numbers. | **否** |
+| `filing_text.py` | Read an SEC filing's **text**, not its XBRL numbers. | 是 |
 | `fill_abstracts.py` | Fill abstracts for records whose full text we could not get. | 是 |
 | `final_audit.py` | End-to-end audit: re-run the record's load-bearing scripts and check every claim-bearing artifact. | **否** |
 | `first_party_audit.py` | Which identifiers does a page show, and which of them actually open the record? | 是 |

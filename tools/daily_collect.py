@@ -254,7 +254,7 @@ def source_sec_8k(names: dict[str, str] | None = None) -> list[dict[str, Any]]:
             out.append({
                 "source": "SEC EDGAR 8-K",
                 "source_kind": "filing",
-                "title": f"{company} 提交 8-K（重大事项）",
+                "title": _filing_title(company, link),
                 "summary": f"申报公司名在注册表里匹配到「{match}」。8-K 本身只说明公司报告了重大事项，"
                            "具体内容要看原文——本页不代替你读它。",
                 "url": link,
@@ -614,6 +614,53 @@ def _spans(text: str, needle: str) -> bool:
             return True
         start = text.find(needle, start + 1)
     return False
+
+
+def _filing_title(company: str, link: str) -> str:
+    """What the filing actually says, read from its body - or the honest generic title when the body cannot be read.
+
+    Round 461. Round 460 built `tools/filing_text.py` and measured a real 8-K: the brief's row said
+    「Microbot Medical Inc. 提交 8-K（重大事项）」 while the body's Item 1.01 said 「entered into an At Market Issuance
+    Sales Agreement … up to $30,000,000」. The page then folded these rows into a paragraph admitting
+    「SEC 的提要里没有正文，所以这些条目没有可判断的内容」 - true of the index, false of the filing.
+
+    So the body is fetched here, once per filing. Three fetches a run, 46 KB to 2 MB each, 30 s each; a failure keeps
+    the generic title rather than inventing one.
+    """
+    try:
+        import sys as _sys
+        from pathlib import Path as _Path
+
+        # The collector may be run from any directory; iling_text sits beside it.
+        _here = str(_Path(__file__).resolve().parent)
+        if _here not in _sys.path:
+            _sys.path.insert(0, _here)
+        import filing_text
+
+        # Round 461b. **The directory, not the document stem.** The index URL is
+        # `.../<accession>/<accession>-index.htm`, so stripping `-index.htm` leaves `.../<accession>/<accession>` and
+        # appending `/index.json` produced a 404 - measured on all three of the day's filings, each of which then fell
+        # back to the generic title and looked like a parser failure rather than a URL mistake.
+        folder = link.rsplit("/", 1)[0]
+        listing = filing_text.fetch(folder + "/index.json")
+        import json as _json
+
+        directory = (_json.loads(listing).get("directory") or {}).get("item") or []
+        candidates = [str(one.get("name") or "") for one in directory
+                      if str(one.get("name") or "").endswith(".htm")]
+        if not candidates:
+            return f"{company} 提交 8-K（重大事项）"
+        document = folder + "/" + candidates[0]
+        readings = filing_text.operations_of_8k(filing_text.text_of(filing_text.fetch(document)))
+        if not readings:
+            return f"{company} 提交 8-K（重大事项）"
+        # The form's own Item number, spoken as the event rather than as the form field.
+        head = readings[0]
+        field = head.split("（", 1)[0]
+        body = head.split("：", 1)[1] if "：" in head else ""
+        return f"{company} {field}：{body}"[:180]
+    except Exception:  # noqa: BLE001 - an unreadable filing keeps the honest generic title
+        return f"{company} 提交 8-K（重大事项）"
 
 
 def link_entity(text: str, names: dict[str, str]) -> tuple[str, str]:
