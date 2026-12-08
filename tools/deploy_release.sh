@@ -244,6 +244,22 @@ else
     FAILED=1
 fi
 
+# Round 438. **Is the running process running the files we just unpacked?**
+#
+# Three rounds in one session ended with a correct build on disk and the previous build serving readers, because
+# every check answered a different question: `/proc/<pid>/root/...` shows the file on disk, a fresh interpreter
+# imports the file on disk, and `systemctl is-active` says nothing about which bytes are in memory. The one check that
+# catches it is a timestamp comparison - the process started before the newest source was written, so it cannot be
+# running it.
+if [ -f "$RELEASE/tools/deploy_freshness.py" ]; then
+    if ( cd "$RELEASE" && "$PYTHON" tools/deploy_freshness.py --root "$RELEASE" --unit "$SERVICE" ) | sed 's/^/      /'; then
+        :
+    else
+        echo "      新鲜度：进程跑的不是刚部署的代码——重启 $SERVICE，别让读者看上一版" >&2
+        FAILED=1
+    fi
+fi
+
 # Round 48: a latency figure without its conditions is not a measurement. Measured the hard way this round: the first external request after a
 # deploy read **6.2 s**, and it was my own `selfcheck` loading the box - the isolated reading was 0.069 s. Every deploy now prints the conditions
 # beside the number, so a claim of "0.05 s" can be checked against what the box was doing when it was taken.
