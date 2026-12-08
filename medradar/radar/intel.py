@@ -427,6 +427,40 @@ def index_page(events: Sequence[Mapping[str, Any]], *, generated_at: str = "", l
         + '<p class="small muted">每条事实都能点到一手来源（先看 SEC 原文或监管文件）；'
         '每条判断都标注它是判断。数字来自本地注册表，渲染时读，不写死在文件里。</p>'
         + (f'<p class="small muted">记录文件生成于 {esc(generated_at)}。</p>' if generated_at else "")
+        # Round 450. **A three-day-old report must say it is three days old.**
+        #
+        # Measured 2026-12-08: this page held one report, generated `2026-12-06T09:30:00Z`. It printed that timestamp
+        # and nothing else - no age, no statement that the industry has moved since, and no pointer to where today's
+        # events are. Founder rule 5 (历史补录必须明标，不许冒充实时发现) is exactly about this shape, and a reader who
+        # lands here has no way to tell a live desk from an archive.
+        + _age_note(generated_at)
         + f'<section>{listing}</section>'
     )
     return layout(title="情报台 · MedRadar", body=body, active="intel")
+
+
+def _age_note(generated_at: str) -> str:
+    """How old this desk's records are, and where the newest events actually are.
+
+    Returns an empty string when the age cannot be computed - an unreadable timestamp is a gap, and inventing
+    「几天前」 for it would be the same error as inventing a number.
+    """
+    stamp = str(generated_at or "").strip()
+    if not stamp:
+        return ""
+    try:
+        from datetime import datetime, timezone
+
+        when = datetime.fromisoformat(stamp.replace("Z", "+00:00"))
+        # Round 450b. **Compare dates, not elapsed seconds.** `(now - when).days` on a 1.6-day gap returns 1, so a
+        # record from 2026-12-06 printed as 「1 天前」 when read on 2026-12-08 - the reader counts two days because two
+        # calendar days have passed. Truncation is the same class of error as the wrong-subject measurements.
+        age = (datetime.now(timezone.utc).date() - when.date()).days
+    except Exception:  # noqa: BLE001 - an unparseable stamp says nothing rather than something wrong
+        return ""
+    if age <= 0:
+        return '<p class="small muted">这是今天的记录。每日动态在 <a href="/daily">每日情报</a>。</p>'
+    return (f'<p class="small muted"><b>这不是今天写的</b>——最后一份记录是 '
+            f'<b>{esc(when.date().isoformat())}</b>（{age} 天前）。'
+            '这期间行业发生的事不在这页上，在 <a href="/daily">每日情报</a>；'
+            '深度报道只在有值得写的事时才增补，不是每天一份。</p>')
