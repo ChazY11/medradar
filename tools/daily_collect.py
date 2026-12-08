@@ -341,6 +341,21 @@ def _body_figures(url: str, *, limit: int = 3, timeout: float = 25.0) -> str:
             body = body.replace(phrase, " ")
         body = body.replace("| MedTech Dive", " ").replace(" - MedTech Dive", " ")
         body = " ".join(body.split())
+        # Round 528b. **Cut to where the article actually starts, structurally rather than by word list.**
+        #
+        # Measured after 528 on the live page: one row still read
+        # 「$62 Relief Cardiovascular raises $62M for heart failure clinical trials | An Publication Relief Ca…」.
+        # Stripping brand names one at a time leaves fragments of the names it only partly matched, and the next outlet
+        # will have different ones.
+        #
+        # The structure is constant though: these pages print the headline, then a run of chrome, then **the headline
+        # again** before the body. So if the opening reappears inside the first 600 characters, the body starts at that
+        # second occurrence. No word list, and nothing per-outlet to maintain.
+        _head = body[:60].strip()
+        if len(_head) >= 25:
+            _again = body.find(_head, 1, 600)
+            if _again > 0:
+                body = body[_again:].strip()
         kept: list[str] = []
         for sentence in filing_text.split_sentences(body):
             if 40 <= len(sentence) <= 300 and _FIGURE.search(sentence):

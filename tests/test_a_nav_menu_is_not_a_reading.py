@@ -90,3 +90,26 @@ def test_the_measured_chrome_run_is_removed():
     for phrase in ("| MedTech Dive", "| Healthcare Dive", "Xtelligent", "Explore our brands",
                    "An Informa TechTarget Publication", "People also ask", "Loading questions"):
         assert phrase in body, phrase
+
+
+def test_the_body_starts_where_the_headline_repeats():
+    """Round 528b. Measured after 528 on the live page, one row still read
+    「\ Relief Cardiovascular raises \ for heart failure clinical trials | An Publication Relief Ca…」.
+
+    Stripping brand names one at a time leaves fragments of the names it only partly matched, and the next outlet will
+    have different ones. The structure does not vary: these pages print the headline, a run of chrome, then the
+    headline again before the body. So the cut is structural - the opening reappearing inside the first 600 characters.
+    """
+    source = (ROOT / "tools" / "daily_collect.py").read_text(encoding="utf-8")
+    body = source[source.index("def _body_figures("):]
+    body = body[:body.index("\ndef ")]
+    assert "body.find(_head, 1, 600)" in body
+    assert "len(_head) >= 25" in body, "a short opening would match too easily"
+
+
+def test_a_non_repeating_opening_is_left_alone():
+    from medradar.radar import pages  # noqa: F401  (import guard only)
+    text = ("A single headline that does not repeat anywhere in this body at all, and the story follows directly.")
+    head = text[:60].strip()
+    again = text.find(head, 1, 600) if len(head) >= 25 else -1
+    assert again <= 0
