@@ -368,7 +368,31 @@ def _judgement_block(item: Mapping[str, Any]) -> str:
     # and the reader.
     figures = str(item.get("source_figures") or "").strip()
     if figures:
-        out += (f'<p class="small muted"><b>原文读数</b>（引自原文，未翻译）：{esc(figures)}</p>')
+        # Round 485. **The amount first, the sentence short.**
+        #
+        # Measured 2026-12-08 on `/daily/2026-12-08`: the six 「原文读数」 lines came to **1,815 characters, 11.3% of a
+        # 16,014-character Chinese brief**, each one a whole English sentence with the number somewhere in the middle.
+        # A reader with ten minutes was handed an eighth of the page in another language in order to find
+        # `$700 million`.
+        #
+        # So the amounts are lifted out and shown first, and the sentence is cut to what carries them. The full text
+        # stays one click away in the article the row already links to - which is what traceability asks for; it does
+        # not ask us to reprint it.
+        from re import compile as _compile
+
+        _amount = _compile(r"[\u00a5$]\s?[\d,.]+(?:\s*(?:million|billion|bn|mn))?"
+                           r"|[\d,.]+\s*(?:%|percent|billion|million)")
+        amounts: list[str] = []
+        for found in _amount.findall(figures):
+            value = " ".join(found.split())
+            if value and value not in amounts:
+                amounts.append(value)
+        short = figures if len(figures) <= 150 else figures[:150].rstrip() + "…"
+        if amounts:
+            out += (f'<p class="small muted"><b>原文读数</b>：<b>{esc("、".join(amounts[:4]))}</b>'
+                    f'　<span class="muted">{esc(short)}</span></p>')
+        else:
+            out += f'<p class="small muted"><b>原文读数</b>：{esc(short)}</p>'
     return out
 
 

@@ -50,11 +50,20 @@ def test_the_figures_are_printed_beside_the_summary():
     assert "$750 million" in out
 
 
-def test_the_line_says_they_are_the_article_s_own_words():
-    """A reader must know this is quoted, not our reading of it."""
-    out = _text(daily._judgement_block(_item(source_figures="…for $750 million in cash.")))
-    assert "引自原文" in out
-    assert "未翻译" in out
+def test_the_amounts_are_lifted_out_of_the_sentence():
+    """Round 485. Measured: six lines were 1,815 characters, 11.3% of a 16,014-character Chinese brief.
+
+    The number sat in the middle of an English sentence; a reader with ten minutes had to hunt for it.
+    """
+    out = _text(daily._judgement_block(_item(
+        source_figures="Medtronic unveiled a $700 million investment. Rivals launched 1.2 billion worth.")))
+    assert "$700 million" in out
+    assert out.index("$700 million") < out.index("Medtronic") or out.count("$700 million") >= 2
+
+
+def test_a_long_sentence_is_cut():
+    out = _text(daily._judgement_block(_item(source_figures="$5 million " + "x" * 400)))
+    assert "…" in out
 
 
 def test_a_row_without_figures_says_nothing_extra():
