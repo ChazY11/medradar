@@ -48,6 +48,7 @@ import os
 import re
 import sys
 import urllib.error
+import urllib.parse
 import urllib.request
 from pathlib import Path
 from typing import Any, Iterable
@@ -487,8 +488,18 @@ def source_clinicaltrials(since: str, until: str | None = None) -> list[dict[str
         back = (_dt.date.fromisoformat(since) - _dt.timedelta(days=TRIAL_LOOKBACK_DAYS)).isoformat()
     except ValueError:
         back = since
-    url = ("https://clinicaltrials.gov/api/v2/studies?pageSize=50"
-           "&filter.advanced=AREA[StudyFirstPostDate]RANGE[%s,MAX]" % back)
+    # Round 525. **The trial lane was carrying drug trials into a device brief.**
+    #
+    # Measured 2026-12-09: of the day's two `trial` items, one was 「Comparison of Monitoring Systems During Sleep」 and
+    # the other was Amimestrocel's phase II/III in diabetic nephropathy - a cell therapy. Measured against the API
+    # without a filter, **4 of the newest 5 studies were `DRUG`**; with the device condition the newest were **5 of 5
+    # device**. The page is a device product, and a drug trial is not a device R&D signal.
+    #
+    # **The two conditions go in one `filter.advanced`, joined by AND.** A second `filter.advanced` parameter answered
+    # **HTTP 400** — measured, and it would have taken the whole lane down at 07:00 with no brief-side warning beyond a
+    # failed source. `urllib.parse.quote` encodes the brackets, which the API accepts.
+    url = ("https://clinicaltrials.gov/api/v2/studies?pageSize=50&filter.advanced="
+           + urllib.parse.quote(f"AREA[StudyFirstPostDate]RANGE[{back},MAX] AND AREA[InterventionType]DEVICE"))
     status, raw = _get(url)
     if status != 200:
         raise RuntimeError(f"HTTP {status}")
