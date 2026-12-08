@@ -67,6 +67,19 @@ def test_a_short_agency_acronym_is_not_a_company_name():
 
 def test_the_collector_drops_and_counts_an_ungrounded_field():
     text = (ROOT / "tools" / "daily_collect.py").read_text(encoding="utf-8")
-    assert "_ungrounded(why, source_text)" in text
-    assert "_ungrounded(gap, source_text)" in text
+    assert "_ungrounded(why, original_text)" in text
+    assert "_ungrounded(gap, original_text)" in text
     assert 'totals["dropped_ungrounded"]' in text
+
+
+def test_the_record_is_not_its_own_evidence():
+    """Round 436b. The first run dropped only 1 of 2 fields, because the model's own summary already named `Merit`.
+
+    `source_text` was read from `target["summary"]`, which the model had written moments earlier - so the invented
+    company was found "in the source" and passed. The snapshot must be taken before the record is touched.
+    """
+    text = (ROOT / "tools" / "daily_collect.py").read_text(encoding="utf-8")
+    capture = text.index("original_text = ")
+    model_summary = text.index('target["summary"] = summary')
+    assert capture < model_summary, "the snapshot must precede the model's writes"
+    assert "source_text = " not in text.split("def _ungrounded(")[0].split("original_text =")[1]

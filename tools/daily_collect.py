@@ -889,6 +889,17 @@ def enrich_with_llm(items: list[dict[str, Any]], *, key: str, model: str,
             if not (0 <= index < len(items)):
                 continue
             target = items[index]
+            # Round 436b. **Capture what the source said before the model touches the record.**
+            #
+            # Measured 2026-12-08, first run of the guard: `dropped_ungrounded` was 1 and the merged item still read
+            # `还不知道的: 未披露Merit交易金额与剥离业务收入`. The reason is an ordering bug - `source_text` was built
+            # from `target["summary"]`, and the model's own summary (「波士顿科学拟剥离外周栓塞弹簧圈给Merit」) had
+            # **already been written** by the time the check ran, so `Merit` was found "in the source" and passed.
+            #
+            # The record cannot be its own evidence. This snapshot is taken once, from the row as the collector built
+            # it, and every grounding test compares against it.
+            original_text = " ".join([str(target.get("title") or ""), str(target.get("summary") or ""),
+                                      str(target.get("source") or "")])
             kind = str(answer.get("kind") or "").strip()
             if kind in allowed:
                 target["kind"] = kind
@@ -915,12 +926,10 @@ def enrich_with_llm(items: list[dict[str, Any]], *, key: str, model: str,
             # So each field is checked against what the source actually says, and an ungrounded field is dropped
             # rather than printed. Dropping loses a sentence; printing it loses the reader's ability to trust the
             # other thirty-four.
-            source_text = " ".join([str(target.get("title") or ""), str(target.get("summary") or ""),
-                                    str(target.get("source") or "")])
-            if why and _ungrounded(why, source_text):
+            if why and _ungrounded(why, original_text):
                 totals["dropped_ungrounded"] = int(totals.get("dropped_ungrounded") or 0) + 1
                 why = ""
-            if gap and _ungrounded(gap, source_text):
+            if gap and _ungrounded(gap, original_text):
                 totals["dropped_ungrounded"] = int(totals.get("dropped_ungrounded") or 0) + 1
                 gap = ""
             if why:
