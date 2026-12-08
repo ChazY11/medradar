@@ -20124,3 +20124,37 @@ def test_the_patent_lane_is_scheduled_too():
 
     assert "scan_patents.py" in script, "专利必须出现在两小时扫描链里"
     assert "step patents" in script, "并且要作为一步被记账"
+
+
+def test_patent_relevance_is_tiered_and_never_dropped():
+    """第 163 轮：E 车道 250 条事件里只有 84 条能解析到公司登记表，其余 166 条要不要丢？
+
+    实测分档：registry 84 · title_keyword 67→38（去重后按事件算） · 其余 128。
+    而"其余"里含 `Medos International Saárl`——DePuy Synthes 的子公司，名字带变音符号，
+    正是**不能凭一份 24 家名单就丢弃**的理由：丢了就是漏报。
+    所以三档都留在库里，用 importance 分出轻重（0.6 / 0.35 / 0.15），档位写进 extra 供复核。
+    """
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parents[1]
+    module = (root / "medradar" / "intelligence" / "events" / "patents_events.py").read_text(encoding="utf-8")
+
+    assert "def industry_tier(" in module, "要有显式的相关性分档"
+    assert '"industry_match": tier' in module, "档位要写进事件，便于复核与过滤"
+    assert "_TIER_IMPORTANCE" in module, "档位要影响 importance，而不是只写一个标签"
+    assert "def _fold(" in module, "变音符号要折叠，否则真公司会被当成噪音"
+    assert "return \"unverified\"" in module, "第三档要留，不能返回 None 就直接丢"
+
+
+def test_the_patent_prior_is_recomputed_not_maxed():
+    """第 163 轮实测：`upsert` 用 max() 保历史高分（对置信度是对的，证据在累加），
+    但 importance 是**事件的分类**——按档位重算之后，unverified 一档仍停在 0.30，而我给的是 0.15。
+
+    所以本车道自己纠正：重算后显式 UPDATE，不动 store 的通用语义。
+    """
+    from pathlib import Path
+
+    source = (Path(__file__).resolve().parents[1] / "tools" / "ops" / "scan_patents.py").read_text(encoding="utf-8")
+
+    assert "UPDATE intel_event SET importance = ?" in source, "重要性要能被重算覆盖"
+    assert "重要性按档位纠正" in source, "纠正了多少条要打出来"

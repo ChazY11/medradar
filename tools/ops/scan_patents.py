@@ -122,9 +122,24 @@ def main(argv: list[str] | None = None) -> int:
     run_id = f"{SOURCE_ID}:{_now()}"
     counts = record_observations(args.store, events, run_id=run_id)
     print(f"  观测层: 新增 {counts['inserted']} · 已存在 {counts['updated']}")
+    merged = dedupe(events)
     with EventStore(args.store) as store:
-        result = store.upsert_many(dedupe(events), source_id=SOURCE_ID)
+        result = store.upsert_many(merged, source_id=SOURCE_ID)
         print(f"  事件层: 新增 {result['inserted']} · 更新 {result['updated']}")
+        # 重要性是**事件的分类**，不是累积的证据：`upsert` 用 max() 保住历史高分（对置信度是对的，
+        # 因为证据是在累加），但对一个按档位重算的先验就成了"旧值永久生效"。
+        # 实测（第 163 轮）：重新生成后 unverified 一档仍是 0.30，而我给的是 0.15。
+        # 这里显式纠正本车道自己的事件，不动 store 的通用语义。
+        fixed = 0
+        for event in merged:
+            changed = store.connection.execute(
+                "UPDATE intel_event SET importance = ? WHERE event_id = ? AND importance != ?",
+                (event.importance, event.event_id, event.importance),
+            ).rowcount
+            fixed += changed
+        store.connection.commit()
+        if fixed:
+            print(f"  重要性按档位纠正: {fixed} 条")
 
     from medradar.radar.ledger import ObservationLedger
 

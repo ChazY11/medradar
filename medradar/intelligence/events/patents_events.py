@@ -34,6 +34,49 @@ from .schema import Event, Entity, Evidence
 #: 只有这些类型代表"专利记录里的受让人"。`query_matched` 是检索词，不是权利人（见模块文档）。
 REAL_ASSIGNEE_TYPES = ("applicant",)
 
+#: 相关性分档的第三档用词：标题里出现了器械方向的关键词。**这是弱证据，所以在事件里标明它弱**，
+#: 而不是把这一档当成已确认的行业公司。
+_DEVICE_WORDS = (
+    "catheter", "stent", "implant", "surgical", "endoscop", "prosthe", "ablation", "ultrasound",
+    "ventilat", "defibrillat", "pacemaker", "dialys", "infusion", "orthoped", "spinal", "arthroscop",
+    "laparoscop", "biopsy", "syringe", "needle", "guidewire", "cochlear", "hearing aid", "glucose",
+    "insulin pump", "patient", "medical", "clinical", "diagnos", "therapy", "treatment", "electrode",
+)
+
+
+def _fold(value: str) -> str:
+    """去掉变音符号与非字母数字，用来把 `Medos International Saárl` 这类写法折叠成可比较的形式。"""
+    import unicodedata
+
+    decomposed = unicodedata.normalize("NFKD", str(value or ""))
+    stripped = "".join(ch for ch in decomposed if not unicodedata.combining(ch))
+    return " ".join("".join(ch if ch.isalnum() else " " for ch in stripped).split()).casefold()
+
+
+def industry_tier(owner: str, title: str, summary: str, registry: object | None) -> str:
+    """三档相关性。**任何一档都不丢**：丢会漏掉真公司，留则噪音可度量。
+
+    实测 2026-12-08 在 250 条专利事件上的分布：registry 84 · title_keyword 67 · 其余 99。
+    而"其余"里含 `Medos International Saárl`（DePuy Synthes 的子公司）——名字有变音，
+    正是不能凭一个名单就丢弃的理由。
+    """
+    if registry is not None:
+        for candidate in (owner, _fold(owner)):
+            try:
+                key, _, _ = registry.resolve(candidate)
+            except Exception:  # noqa: BLE001 - 登记表的问题不该让整批失败
+                key = None
+            if key:
+                return "registry"
+    text = f"{title} {summary}".casefold()
+    if any(word in text for word in _DEVICE_WORDS):
+        return "title_keyword"
+    return "unverified"
+
+
+#: 每一档给不同的 importance：这是"影响竞争格局"的先验，不是事实本身。
+_TIER_IMPORTANCE = {"registry": 0.6, "title_keyword": 0.35, "unverified": 0.15}
+
 _CONFIDENCE = 0.85
 
 
@@ -71,6 +114,14 @@ def collect(db: str | Path, *, limit: int = 400, since: str | None = None,
     finally:
         connection.close()
 
+    registry = None
+    try:
+        from ...config import load_companies
+
+        registry = load_companies("device")
+    except Exception:  # noqa: BLE001 - 没有登记表时退回标题关键词档，不致命
+        registry = None
+
     for row in rows:
         owner = str(row.get("organization") or "").strip()
         patent_id = str(row.get("patent_id") or "").strip()
@@ -78,6 +129,7 @@ def collect(db: str | Path, *, limit: int = 400, since: str | None = None,
         date = str(row.get("patent_date") or "")[:10] or None
         if not owner or not patent_id:
             continue
+        tier = industry_tier(owner, title, f"{title} {patent_id}", registry)
         events.append(Event(
             event_type="patent",
             title=f"{owner} 获得专利授权 {patent_id}"[:300],
@@ -101,11 +153,13 @@ def collect(db: str | Path, *, limit: int = 400, since: str | None = None,
             status="completed",
             confidence=_CONFIDENCE,
             # 单件专利对竞争格局的影响有限；真正的信号是"某公司在某方向的连续申请"，那需要后续聚合。
-            importance=0.3,
+            # 重要性按相关性分档，档位写进 extra 供复核（见 industry_tier 的说明）。
+            importance=_TIER_IMPORTANCE[tier],
             discovery_phase="backfill",
             extra={
                 "patent_id": patent_id,
                 "assignee_type": "applicant",
+                "industry_match": tier,
                 "date_basis": "patent_date",
                 "excluded_assignee_types": ["query_matched"],
             },
