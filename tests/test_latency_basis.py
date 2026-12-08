@@ -113,3 +113,23 @@ def test_a_media_item_is_identified_by_its_own_link():
     # 两条同 feed、同日的事件必须各有各的身份
     assert events[0].event_id != events[1].event_id
     assert "&#" not in events[0].title, "标题里的实体要还原"
+
+
+def test_each_openfda_sub_source_records_its_own_success():
+    """第 179 轮：`openfda_maude` 连续失败 3 次后恢复正常，台账却一直显示 DEGRADED。
+
+    原因：成功只记在 `openfda` 这一行上，子源（510k / recall / maude / pma）只写进 jsonl 账本，
+    从不更新 `source_state`。**一个恢复了的源永远显示"坏了"，比坏掉本身更误导人**——
+    它会让下一个人去排查一个已经不存在的问题。
+
+    实测：修前 `openfda_maude  DEGRADED  失败 3 · 最近成功 66.7 小时前`；
+    修后 `OPERATIONAL  失败 0 · 最近成功 23:36`，全库 DEGRADED 归零。
+    """
+    from pathlib import Path
+
+    scanner = (Path(__file__).resolve().parents[1] / "tools" / "ops"
+               / "scan_regulatory.py").read_text(encoding="utf-8")
+
+    assert "ObservationLedger" in scanner, "扫描器要自己写台账"
+    assert "for source_id in sorted(buckets)" in scanner, "逐个桶（子源）记成功，而不是只记 openfda"
+    assert "note_source_success(source_id" in scanner

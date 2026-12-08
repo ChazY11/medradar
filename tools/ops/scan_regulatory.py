@@ -11,6 +11,7 @@
 from __future__ import annotations
 
 import argparse
+from datetime import datetime, timezone
 import sys
 from pathlib import Path
 
@@ -53,6 +54,23 @@ def main(argv: list[str] | None = None) -> int:
             print(f"  事件库 {args.store}:")
             for source_id, counts in sorted(buckets.items()):
                 print(f"    {source_id:<22} 新增 {counts['inserted']} · 更新 {counts['updated']}")
+            # Round 179：**成功的信号必须记到产出它的那个源上。**
+            # 实测：`openfda_maude` 连续失败 3 次后恢复正常（16 条更新），台账却仍是 DEGRADED、
+            # 失败计数仍是 3、最近成功停在 66.7 小时前——因为成功只记在 `openfda` 这一行，
+            # 子源只写进 jsonl 账本，从不更新 `source_state`。恢复了的源永远显示坏了，比坏掉更误导人。
+            from medradar.radar.ledger import ObservationLedger
+
+            run_id = f"openfda:{datetime.now(timezone.utc).isoformat(timespec='seconds')}"
+            with ObservationLedger(args.store) as ledger:
+                for source_id in sorted(buckets):
+                    ledger.ensure_source(
+                        source_id, label=f"openFDA {source_id.split('_')[-1]}（C 网络·监管）",
+                        adapter_version="tools/ops/scan_regulatory.py@179",
+                        cadence_hours=2, access_state="ENABLED",
+                        access_reason="openFDA API, no key required")
+                    ledger.note_source_success(source_id, run_id=run_id, observed_update=True)
+                print(f"  台账: 已记 {len(buckets)} 个子源成功（{', '.join(sorted(buckets))}）")
+
             live = store.latency_hours(phase="live")
             if live:
                 print(f"    live 延迟中位 {live[len(live)//2]:.1f} 小时 · 样本 {len(live)}")
