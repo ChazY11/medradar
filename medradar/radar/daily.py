@@ -894,7 +894,20 @@ def _important_note(items: Sequence[Mapping[str, Any]], shown: int | None = None
         return ""
     fresh = [item for item in important if not item.get("repeat_of")]
     if not fresh:
-        return f'<b>{len(important)}</b> 条标了重要变化，但都是往期已经报过的，没有新的'
+        # Round 512. **A quiet day is not the same message as a dead one, and the page can say where to look.**
+        #
+        # Measured 2026-12-09: the front page opened with 「4 条标了重要变化，但都是往期已经报过的，没有新的」 — true, and
+        # a dead end. Directly below it the new 「这几天一直在变的公司」 block showed ABBOTT carrying a Medicare coverage
+        # decision for five consecutive days. The two sentences were about the same files and did not refer to each
+        # other, so a reader with ten minutes was told there was nothing new and left to scroll.
+        #
+        # The pointer is only added when a date is known, because a link to nowhere is worse than a sentence.
+        tail = ""
+        if date:
+            tail = (' ——但<b>不是没事发生</b>：下面「这几天一直在变的公司」列的是连续几天都在动的企业，'
+                    '那是走势，不是今天的新闻')
+        return (f'<b>{len(important)}</b> 条标了 {_IMPORTANT_AT} 分及以上，但都是往期已经报过的，今天没有新的'
+                + tail)
     # Positions are 1-based and count only what a reader sees, which is the same `shown` list the page lists.
     # Round 435: each position is a link to that item's anchor, so 「在第 15 位」 can be used rather than obeyed.
     #

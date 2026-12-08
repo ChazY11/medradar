@@ -83,3 +83,21 @@ def test_without_a_date_it_says_the_number_and_stops():
     html = daily._important_note(items)
     assert "?only=new" not in html
     assert "条是新的" in html
+
+
+def test_a_quiet_day_points_at_the_tracking_block():
+    """Round 512. Measured 2026-12-09: the front page opened with 「4 条…都是往期已经报过的，没有新的」 - true, and a
+    dead end. Directly below it 「这几天一直在变的公司」 showed ABBOTT on a five-day run. The two did not refer to each
+    other, so a reader with ten minutes was told there was nothing and left to scroll.
+    """
+    items = [{"title": "a", "importance": 4, "kind": "merger", "repeat_of": "2026-12-06"}]
+    text = daily._important_note(items, date="2026-12-09")
+    assert "这几天一直在变的公司" in text
+    assert "今天没有新的" in text
+
+
+def test_without_a_date_the_pointer_is_not_invented():
+    """A caller with no date cannot name the block safely, so it says only what it knows."""
+    items = [{"title": "a", "importance": 4, "kind": "merger", "repeat_of": "2026-12-06"}]
+    text = daily._important_note(items)
+    assert "这几天一直在变的公司" not in text
