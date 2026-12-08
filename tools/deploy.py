@@ -34,7 +34,12 @@ import tarfile
 import tempfile
 from pathlib import Path
 
-TREES = ("medradar", "tools", "docs", "deploy", "tests")
+TREES = ("medradar", "tools", "docs", "deploy", "tests", "config")
+#: Round 140（硬化工期 12/30）：**`config` 是这一行新加的，理由是实测的。**
+#: `config/radar/topics.json` 是分类体系的正身，`load_taxonomy()` 读它。原先这行没有 `config`，于是每次 deploy 之后的
+#: release 里都没有配置，凡走 taxonomy 的路径都抛：
+#:   TaxonomyError: radar configuration is missing: .../medradar/_config/radar/topics.json
+#: 实测差别：手动跑技术图谱预计算能成（CWD 在检出目录，能读到 config/），systemd unit 跑就失败（发布里没有 config/）。
 #: 根目录文件不随 release 发布：`deploy_release.sh` 只整棵替换 medradar/tools/docs/deploy 四棵树。
 #: 战略正文因此放在 `docs/DATA_STRATEGY.md`（随 docs 树走），根目录那份是指针。实测过：加进 tar 也不会被复制到 release。
 ROOT_DOCS: tuple[str, ...] = ()
