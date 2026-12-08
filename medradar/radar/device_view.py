@@ -29,6 +29,7 @@ that silently made requests would be unreproducible.
 
 from __future__ import annotations
 
+import sqlite3
 import time
 
 import json
@@ -451,23 +452,33 @@ def resolve(reference, query: str, *, limit: int = 25) -> list[DeviceRef]:
                 # (zzzznotarealbrand) spent 6.6 s in these two statements. They are now given a budget
                 # and abandoned when it runs out, and the page says the search was cut short instead of
                 # pretending the name is absent.
+                # Round 152：**预算扫描用自己的一条连接。**
+                # 原来它在 `reference.conn` 上装 progress handler，而那条连接是 web 进程共享的：
+                # 一个请求装上 handler 后，**另一个线程的短查询**也会被同一个 deadline 判死，
+                # `_query` 把异常吞成 `[]`，于是 DI / K 号查询间歇性回"没找到"——而同一个函数在进程内跑是对的。
+                # 这是第 21–23 轮三次不同症状背后的同一个根因。
                 _scan_deadline = time.monotonic() + SCAN_BUDGET_SECONDS
+                _scan_conn = None
                 try:
-                    reference.conn.set_progress_handler(
+                    _scan_conn = sqlite3.connect(f"file:{reference.path}?mode=ro", uri=True, timeout=5)
+                    _scan_conn.row_factory = sqlite3.Row
+                    _scan_conn.set_progress_handler(
                         lambda: 1 if time.monotonic() > _scan_deadline else 0, 10_000)
                     # Round 25: the `company_name LIKE` scan is gone. Its only unique contribution was four spellings, now resolved by
                     # `company_spelling` above; keeping it would re-buy those 1,391 devices at ~700 ms per query. The brand scan stays - it is
                     # the fallback for a brand that is not a registered labeler, and the trigram index answers it when the term is long enough.
-                    add(_query(reference,
+                    add(_query(_ScanHandle(_scan_conn) if _scan_conn is not None else reference,
                                "SELECT * FROM udi_device WHERE brand_name LIKE ? LIMIT ?",
                                (f"%{text}%", limit)), "brand_name")
                 except Exception:  # noqa: BLE001 - an aborted scan is a stated gap, not a crash
                     scan_truncated = True
                 finally:
-                    try:
-                        reference.conn.set_progress_handler(None, 0)
-                    except Exception:  # noqa: BLE001
-                        pass
+                    # 私有连接用完即关：共享连接上从此不再安装任何 progress handler。
+                    if _scan_conn is not None:
+                        try:
+                            _scan_conn.close()
+                        except Exception:  # noqa: BLE001
+                            pass
 
     if not refs and not cjk:
         # Last resort for a letter-only query: a model or catalog number written in a different case
@@ -518,6 +529,19 @@ def _prefix_bounds(text: str) -> tuple[str, str] | None:
     if ord(last) >= 0x10FFFF:
         return None
     return text, text[:-1] + chr(ord(last) + 1)
+
+
+class _ScanHandle:
+    """把一条**私有连接**包装成 `_query` 能用的形状（它只需要 `.conn`）。
+
+    存在的理由是一次真实竞态：预算扫描把 progress handler 装在 web 进程共享的连接上，
+    另一个线程的短查询被同一个 deadline 判死后，`_query` 把异常吞成 `[]`——查询失败变成了"没有"。
+    """
+
+    __slots__ = ("conn",)
+
+    def __init__(self, conn) -> None:  # noqa: ANN001 - sqlite3.Connection
+        self.conn = conn
 
 
 #: 最近一次 `_query` 的失败原因。**吞掉异常等于把"查不了"说成"没有"**——

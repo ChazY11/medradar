@@ -19883,3 +19883,20 @@ def test_a_submission_number_that_exists_is_found_even_with_an_unusual_prefix():
         "查表必须是第一步：表里有就按批文号解析，不看前缀"
     # 形状分支要保留（形状对但表里没有时仍值得走一次，兼容旧行为）
     assert 'upper.startswith("K") and upper[1:].isdigit()' in source
+
+
+def test_the_budgeted_scan_never_touches_the_shared_connection():
+    """硬化工期 24/30：预算扫描必须用**自己的连接**。
+
+    实测 2026-12-08 的三次不同症状（DI 查不到、缓存把假阴性冻住、K 号间歇 404）背后是同一个根因：
+    预算扫描把 `set_progress_handler` 装在 web 进程**共享**的 `reference.conn` 上，
+    另一个线程的短查询被同一个 deadline 判死，`_query` 把异常吞成 `[]`——**查询失败变成了"没有"**。
+    进程内调同一函数永远正常，因为那里只有一个线程、一条连接。
+    """
+    from pathlib import Path
+
+    source = (Path(__file__).resolve().parents[1] / "medradar" / "radar" / "device_view.py").read_text(encoding="utf-8")
+
+    assert "sqlite3.connect(f\"file:{reference.path}?mode=ro\"" in source, "预算扫描要自己开连接"
+    assert "reference.conn.set_progress_handler(None, 0)" not in source, "共享连接上不该再装/卸 handler"
+    assert "class _ScanHandle" in source, "私有连接要能交给 _query 用"
