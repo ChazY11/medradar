@@ -145,3 +145,33 @@ def test_the_route_accepts_and_validates_it():
     assert 'only if only in ("important", "new") else ""' in source
     # The cache key carries the filter, or a filtered page would be served to a reader who asked for the full one.
     assert 'cached(f"daily:{date}:{only}"' in source
+
+
+def test_a_day_whose_important_items_are_all_repeats_still_filters():
+    """Round 537. Measured 2026-12-09: ?only=important returned **33 rows** - the unfiltered page.
+
+    Today's two 4/5 items are both repeats, so resh was empty and the items = fresh assignment never ran, because
+    it sat inside if fresh:. A reader who asked for the important ones got the whole day, and the page said nothing
+    about having ignored the request.
+
+    The folded rows ARE the answer to that question - they are what cleared the threshold - so they are what the page
+    keeps.
+    """
+    from medradar.radar import daily as _daily
+    payload = {"items": [
+        {"title": "A", "summary": "a", "kind": "merger", "importance": 4,
+         "repeat_of": "2026-12-06", "published_raw": "2026-12-08"},
+        {"title": "B", "summary": "b", "kind": "approval", "importance": 4,
+         "repeat_of": "2026-12-04", "published_raw": "2026-12-08"},
+        {"title": "C", "summary": "c", "kind": "trial", "importance": 2, "published_raw": "2026-12-09"},
+        {"title": "D", "summary": "d", "kind": "other", "importance": 1, "published_raw": "2026-12-09"},
+    ], "counts": {"items": 4, "linked_to_register": 0}}
+    html = _daily.page("2026-12-09", payload, dates=["2026-12-09"], only="important")
+    assert html.count("class=\"daily-item") == 2, html.count("class=\"daily-item")
+
+
+def test_the_branch_is_reachable_in_the_source():
+    from pathlib import Path
+    source = (Path(__file__).resolve().parents[1] / "medradar" / "radar" / "daily.py").read_text(encoding="utf-8")
+    assert "elif folded:" in source
+    assert "items = folded" in source

@@ -1238,6 +1238,18 @@ def page(date: str, payload: Mapping[str, Any] | None, *, dates: Sequence[str] =
                 # **6** items accounted for out of a page that had only removed 4.
                 hidden = len(items) - len(fresh) - len(folded)
                 items = fresh
+            elif folded:
+                # Round 537. **When every important item is a repeat, `only=important` filtered nothing.**
+                #
+                # Measured 2026-12-09: `?only=important` returned **33 rows** — the unfiltered page — because the branch
+                # above only reassigned `items` inside `if fresh:`, and today's two 4/5 items are both repeats, so
+                # `fresh` was empty and the assignment never ran. A reader who asked for the important ones got the
+                # whole day, which is the opposite of the request and silent about it.
+                #
+                # The folded rows ARE the answer to that question: they are what cleared the threshold. Keeping them
+                # (and dropping the rest) is the same arithmetic, one branch over.
+                hidden = len(items) - len(folded)
+                items = folded
         elif only == "new" and items:
             # Round 503. **The count 「只有 2 条是新的」 was not reachable.**
             #
