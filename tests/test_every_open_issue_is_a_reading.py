@@ -64,7 +64,7 @@ def test_the_file_still_has_every_row_the_file_has():
     """
     # 60 after K-37 (round 155: while `intel/pipeline.py all` runs, the web process cannot open the
     # reference store and the device page reports that as "not in the register").
-    assert len(_rows()) == 64
+    assert len(_rows()) == 65
 
 
 def test_k3_carries_the_current_numbers_and_its_expression():
