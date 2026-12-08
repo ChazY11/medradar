@@ -394,3 +394,30 @@ def test_freshness_still_breaks_a_tie():
     body = source[source.index("def _landing_daily("):]
     body = body[:body.index("shown = items")]
     assert '1 if item.get("repeat_of") else 0' in body
+
+
+def test_a_visible_repeat_is_not_counted_as_folded(with_briefs):
+    """Round 538. **Round 536 made this function count a row twice.**
+
+    Measured 2026-12-09 on the live front page: 「**4** 条标了 4 分及以上」 while the payload held **2** items at 4/5.
+    Both are repeats, 536 made them candidates for the visible list, and _landing_important then appended the same
+    two again — so the sentence said four. The repeats are still appended, because _important_note has to know what
+    was folded away; what must not happen is a visible row being counted as folded. Identity is the event id.
+    """
+    rows = [
+        {"event_id": "a", "title": "A", "kind": "merger", "importance": 4, "repeat_of": "2026-12-08"},
+        {"event_id": "b", "title": "B", "kind": "approval", "importance": 4, "repeat_of": "2026-12-06"},
+        {"event_id": "c", "title": "C", "kind": "trial", "importance": 2},
+    ]
+    got = pages._landing_important(rows[:2], {"items": rows})
+    assert len(got) == 2, [r["event_id"] for r in got]
+
+
+def test_a_repeat_outside_the_visible_rows_is_still_appended():
+    """The note needs the folded count; dropping every repeat would make it say zero were folded."""
+    rows = [
+        {"event_id": "a", "title": "A", "kind": "trial", "importance": 2},
+        {"event_id": "b", "title": "B", "kind": "merger", "importance": 4, "repeat_of": "2026-12-06"},
+    ]
+    got = pages._landing_important(rows[:1], {"items": rows})
+    assert len(got) == 2, [r["event_id"] for r in got]

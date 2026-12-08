@@ -357,8 +357,18 @@ def _landing_important(items: list[dict], payload: dict) -> list[dict]:
     from . import daily as _daily
 
     threshold = _daily._IMPORTANT_AT
+    # Round 538. **Round 536 handed this function rows that already contain the repeats, and it counted them twice.**
+    #
+    # Measured 2026-12-09 on the live front page: 「**4** 条标了 4 分及以上」 while the payload held **2** items at 4/5.
+    # Both 4/5 rows are repeats, 536 made them candidates for the visible list, and this function then appended the
+    # same two again — so the sentence said four.
+    #
+    # The repeats are still needed here, because `_important_note` has to know what was folded away. What it must not
+    # do is count a row that is in the visible list as folded. Identity is the event id, which is stable per row.
+    seen_ids = {str(row.get("event_id") or "") for row in items}
     repeats = [row for row in (payload.get("items") or [])
-               if row.get("repeat_of") and int(row.get("importance") or 0) >= threshold]
+               if row.get("repeat_of") and int(row.get("importance") or 0) >= threshold
+               and str(row.get("event_id") or "") not in seen_ids]
     return list(items) + repeats
 
 
