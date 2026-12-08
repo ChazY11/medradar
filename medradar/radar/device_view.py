@@ -477,6 +477,14 @@ def resolve(reference, query: str, *, limit: int = 25) -> list[DeviceRef]:
         seen.add(ref.device_key)
         unique.append(ref)
     result = unique[:limit]
+    # 一条查询如果**一行都没查到、而且查询本身报过错**，那不是"注册表里没有"，是"我们查不了"。
+    # 把原因挂上去，让页面说"说不了"，而不是接着下一句关于覆盖面的断言（第 149 轮的实测故障）。
+    if not result and _LAST_QUERY_ERRORS:
+        try:
+            result.lookup_error = _LAST_QUERY_ERRORS[-1]
+        except AttributeError:
+            pass
+        _LAST_QUERY_ERRORS.clear()
     # The caller needs to know the search was cut short, and a list cannot carry that, so the answer
     # carries it as an attribute rather than in a second return value that every caller would ignore.
     try:
@@ -501,10 +509,17 @@ def _prefix_bounds(text: str) -> tuple[str, str] | None:
     return text, text[:-1] + chr(ord(last) + 1)
 
 
+#: 最近一次 `_query` 的失败原因。**吞掉异常等于把"查不了"说成"没有"**——
+#: 第 149 轮实测：DI 与 K 号都在库里（各 1 行），`/device?query=<DI>` 却回「注册表里没有这个号码」，
+#: 那是一句关于覆盖面的假声明。这里仍然返回 `[]`（很多调用点依赖它），但把原因留下来供上层判断。
+_LAST_QUERY_ERRORS: list[str] = []
+
+
 def _query(reference, sql: str, args: Sequence[Any]) -> list[dict[str, Any]]:
     try:
         return [dict(row) for row in reference.conn.execute(sql, args)]
-    except Exception:  # noqa: BLE001 - a slim store may lack an optional column
+    except Exception as error:  # noqa: BLE001 - a slim store may lack an optional column
+        _LAST_QUERY_ERRORS.append(f"{type(error).__name__}: {error}")
         return []
 
 
@@ -880,6 +895,12 @@ def build(reference, query: str, *, corpus_root: str | Path | None = None,
     if getattr(timeline.refs, "scan_truncated", False):
         # The scan stopped at its budget, so "not found" would be a claim this search cannot support.
         timeline.gaps.append("name_scan_stopped_at_budget")
+    if not timeline.refs and getattr(timeline.refs, "lookup_error", None):
+        # Round 149：查询本身失败了。此时说「不在注册表里」是一句关于覆盖面的假声明——
+        # 实测：DI 与 K 号都在 udi_device / udi_premarket 里（各 1 行），页面却回「注册表里没有这个号码」。
+        timeline.gaps.append("lookup_failed")
+        timeline.lookup_error = str(getattr(timeline.refs, "lookup_error"))
+        return timeline
     if not timeline.refs:
         timeline.gaps.append(GAP_NOT_IN_INDEX)
         return timeline
