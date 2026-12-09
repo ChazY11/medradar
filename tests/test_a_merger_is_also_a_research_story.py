@@ -72,8 +72,10 @@ def test_zero_trials_does_not_read_as_zero():
     """
     out = daily._item(_item(trials=0), "2026-12-08")
     assert "<b>0</b> 项" not in out, "must not claim the company has no trials"
-    assert "没有匹配到" in out, "and must not be silent either - silence reads as 'sponsors nothing'"
-    assert "不是「这家没有试验」" in out
+    assert "没匹配到" in out, "and must not be silent either - silence reads as 'sponsors nothing'"
+    # Round 570: the double negative 「不是「这家没有试验」」 was dropped for a shorter sentence, because nine rows
+    # printed it verbatim. What carries the meaning now is 「没匹配到」 itself.
+    assert "子公司可能登记在别的名字下" in out
 
 
 def test_the_collector_counts_distinct_trials_not_rows():

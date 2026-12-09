@@ -75,7 +75,8 @@ def test_zero_does_not_claim_a_clean_record():
     """
     out = daily._archive_block(_item(recalls=0))
     assert "<b>0</b> 条" in out, "zero is a measurement and should be printed as one"
-    assert "不是「这家从没被召回过」" in out, "and it must not read as a clean record"
+    # Round 570: shortened from a double negative to a plain qualifier - it is printed on every clean record.
+    assert "子公司可能记在别的名字下" in out, "and it must not read as a clean record"
 
 
 def test_a_one_word_company_is_specific_unless_it_is_a_category_word():

@@ -339,20 +339,17 @@ def _archive_block(item: Mapping[str, Any], shown_duns: set[str] | None = None) 
                    f'<b>{n(context.get("trials"))}</b> 项'
                    '<span class="muted">（按申办方名称匹配，不是按 DUNS——子公司可能记在别的名字下）</span>。</p>')
     elif "trials" in context and context.get("name"):
-        # Round 568. **Zero trials and "we never looked" both printed nothing, and the page cannot tell them apart.**
+        # Round 570. **Round 568's sentence was correct and, printed nine times, unreadable.**
         #
-        # Measured 2026-12-09 on `/`: five rows, three of them carried a ClinicalTrials line (540, and two others) and
-        # Blue Belt Technologies carried none. A reader sees 「档案读数：56 台器械 · 1 个产品码」 and then the recall
-        # count, and concludes the company sponsors nothing. What actually happened is that the sponsor-name match
-        # returned 0 — and the founder's fifth rule says a place that cannot be proven goes into 「还不知道的」, not
-        # into silence.
+        # Measured 2026-12-09 on `/daily/2026-12-09`: 9 of 33 rows matched nothing, and each carried the same 74
+        # characters — 「…这是「按这个名字查不到」，不是「这家没有试验」；子公司可能登记在别的名字下。」 —
+        # **666 identical characters** for a reader who has ten minutes. Worse, 「不是「这家没有试验」」 is a double
+        # negative; it takes two passes to parse and says what 「没匹配到」 already said.
         #
-        # The collector already distinguishes the two: `trials` is 0 when the query ran and found nothing, and absent
-        # only when the row had no name to query with. This branch is the first case, and it says what 0 means and
-        # what it does not.
-        entity += ('<p class="small muted">ClinicalTrials.gov 上按申办方名称'
-                   '<b>没有匹配到</b>在研试验——这是「按这个名字查不到」，不是「这家没有试验」；'
-                   '<span class="muted">子公司可能登记在别的名字下。</span></p>')
+        # What survives is the fact and the likeliest cause. The proof that this is a match failure rather than an
+        # absence is the phrase 「没匹配到」 itself.
+        entity += ('<p class="small muted">按申办方名称<b>没匹配到</b>在研试验'
+                   '<span class="muted">（子公司可能登记在别的名字下）。</span></p>')
     elif context.get("name"):
         # Third case: the key is absent, which means the collector never ran the query for this row — a brief written
         # before the field existed, or a row with no usable name. Saying 「没有匹配到」 here would be a claim we did
@@ -391,10 +388,8 @@ def _archive_block(item: Mapping[str, Any], shown_duns: set[str] | None = None) 
         #
         # The three-way split matches `trials`: a key that is present and 0 is a real measurement, a missing key is
         # a query that never ran.
-        entity += ('<p class="small muted">FDA 召回库里以该企业为<b>召回方</b>的记录 '
-                   '<b>0</b> 条'
-                   '<span class="muted">（全部历史；按召回方名称匹配——这是「这个名字下没有」，'
-                   '不是「这家从没被召回过」，子公司可能记在别的名字下）</span>。</p>')
+        entity += ('<p class="small muted">FDA 召回库里以该企业为<b>召回方</b>的记录 <b>0</b> 条'
+                   '<span class="muted">（全部历史，按召回方名称匹配；子公司可能记在别的名字下）。</span></p>')
     elif context.get("name"):
         entity += ('<p class="small muted">这一条的召回检索<span class="muted">还没跑过</span>，'
                    '所以这里不写「0 条」。</p>')
