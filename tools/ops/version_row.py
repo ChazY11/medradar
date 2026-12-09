@@ -1,54 +1,104 @@
-"""The `observation_version` row that a direct observation write owes its ledger.
+"""The two rows a direct observation write owes its ledger.
 
-Round 581. **Six `scan_*.py` writers inserted into `observation` and never into `observation_version`.**
+Round 581/582. **Six `scan_*.py` writers inserted into `observation` and neither of the tables that describe it.**
 
-They set `latest_version_id` to the content digest — which is the right *intent*, since the ledger already builds
-version ids as `observation_id + 32 hex characters` — but never inserted the row that id points at. Measured
-2026-12-09 in production:
+Round 581 added the `observation_version` row. This round found two defects in that fix and one it missed:
 
-    observation                       68,171
-    latest_version_id -> missing row   1,200   (1.76%)
-    of which: uspto_patents 800, usaspending_procurement 300, cninfo 62, mhra 11, ...
+1. **The version id was wrong.** I copied the writer's `digest` (64 chars) as `version_id`. The ledger's own rule
+   (`medradar/radar/records.py`) is `sha256(f"{observation_id}|{digest}")[:32]`. Measured after round 581: 68,316
+   version rows of length 32 and **1,200 of length 64** — mine. An id in the wrong shape still joins, which is why
+   `ledger_integrity` passed; it just does not match anything the ledger would ever generate.
+2. **No `observation_change` row.** `_insert_change` writes one per version, and 68,316 change rows exist for 68,171
+   observations — but **none of the 1,200** reconstructable ones had any. `ledger_integrity`'s `orphan_changes` check
+   asks the opposite question (a change row with no observation), so a missing change row is invisible to it.
+3. The change row needs eighteen columns, most of which the caller already has in the observation it just inserted.
 
-`radar_health.py` reported `ledger_integrity FAIL / CRITICAL` on every run because of it, and the observation table
-declares `latest_version_id NOT NULL`, so the row cannot simply be pointed at nothing. The version row has to exist.
+So this module reads the observation row back and derives both rows from it. The caller supplies identity only;
+nothing is duplicated at six call sites, and the hash formulas are the ledger's, spelled out here because
+`_change_id` is private.
 
-**The payload is reconstructed, and says so.** These writers keep the fields they mined (title, url, dates) and not
-the upstream document, so the JSON here is built from the observation row itself and carries `"reconstructed": true`
-with the reason. A reader — or an audit — can therefore tell a synthesised payload from one captured at the source.
-
-Why a shared function rather than twelve lines in each file: the six writers differ in which fields they pass to
-`INSERT INTO observation`, but the version row is identical, and six copies of it would drift the way the archive
-block and the judgement block did.
+**The payload is reconstructed, and says so.** These writers keep the fields they mined and not the upstream
+document, so `payload` carries `"reconstructed": true` with the reason. An audit can therefore tell a synthesised
+payload from one captured at the source.
 """
 
 from __future__ import annotations
 
+import hashlib
 import json
-from typing import Any, Mapping
+from typing import Any
+
+_MISSING = object()
 
 
-def insert_version_row(connection: Any, *, observation_id: str, version_id: str, captured_at: str,
-                       run_id: str, source_id: str, record: Mapping[str, Any]) -> None:
-    """Write the one version row for a freshly inserted observation.
+def version_id_for(observation_id: str, digest: str) -> str:
+    """The ledger's version identity — `records.version_id`, which is 32 hex characters."""
+    return hashlib.sha256(f"{observation_id}|{digest}".encode("utf-8")).hexdigest()[:32]
 
-    `record` is the field map the caller already assembled for the observation; it becomes the payload so that
-    nothing is claimed that was not stored. `adapter_version` names this writer so a later audit can tell which
-    code path produced the row.
+
+def change_id_for(observation_id: str, state: str, observed_at: str) -> str:
+    """The ledger's change identity — `ledger._change_id`, which is private there."""
+    return hashlib.sha256(f"{observation_id}|{state}|{observed_at}".encode()).hexdigest()[:32]
+
+
+def insert_version_row(connection: Any, *, observation_id: str, digest: str, captured_at: str,
+                       run_id: str, extra: dict[str, Any] | None = None) -> str:
+    """Write the version row and the NEW change row for one freshly inserted observation.
+
+    Reads the observation back rather than trusting the caller, so the change row carries what was actually stored.
+    Returns the version id, which the caller has already written into `observation.latest_version_id`.
     """
-    payload = dict(record)
-    payload["reconstructed"] = True
-    payload["note"] = ("payload rebuilt from the observation row: this writer stores the mined fields, "
-                       "not the upstream document")
+    row = connection.execute(
+        "SELECT source, source_record_id, record_type, title, source_url, event_at, event_at_precision,"
+        " published_at, published_at_precision, source_updated_at, first_observed_at, discovery_phase,"
+        " content_hash FROM observation WHERE observation_id = ?", (observation_id,)).fetchone()
+    if row is None:
+        # The observation was rolled back or never committed. Writing a version for it would be the same lie in a
+        # new place; say nothing and let the caller's counter stay honest.
+        return ""
+    (source, source_record_id, record_type, title, url, event_at, event_at_prec,
+     published, published_prec, source_updated, first_observed, phase, content_hash) = row
+
+    version = version_id_for(observation_id, digest)
+
+    payload = {
+        "source": source,
+        "source_record_id": source_record_id,
+        "record_type": record_type,
+        "title": title or "",
+        "url": url or "",
+        "event_date": event_at,
+        "published_at": published,
+        "first_observed_at": first_observed,
+        "discovery_phase": phase or "",
+        "content_hash": content_hash,
+        "reconstructed": True,
+        "note": ("payload rebuilt from the observation row: this writer stores the mined fields, "
+                 "not the upstream document"),
+    }
+    if extra:
+        payload.update(extra)
     text = json.dumps(payload, ensure_ascii=False, sort_keys=True, default=str)
+
     connection.execute(
         """INSERT INTO observation_version (
                version_id, observation_id, version_seq, captured_at, change_state, content_hash,
                payload, payload_bytes, changed_fields, source_updated_at, run_id, adapter_version)
            VALUES (?,?,?,?,?,?,?,?,?,?,?,?)""",
-        (version_id, observation_id, 1, captured_at, "NEW", version_id,
-         text, len(text.encode("utf-8")), None, None, run_id, f"scan-{source_id}-1"),
+        (version, observation_id, 1, captured_at, "NEW", content_hash,
+         text, len(text.encode("utf-8")), None, source_updated, run_id, f"scan-{source}-1"),
     )
+    connection.execute(
+        """INSERT INTO observation_change (
+               change_id, observation_id, source, change_state, observed_at, version_id,
+               previous_version_id, changed_fields, first_observed_at, event_at, event_at_precision,
+               published_at, published_at_precision, record_type, title, url, run_id, discovery_phase)
+           VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
+        (change_id_for(observation_id, "NEW", captured_at), observation_id, source, "NEW", captured_at,
+         version, None, None, first_observed, event_at, event_at_prec or "unknown",
+         published, published_prec or "unknown", record_type, title, url, run_id, phase),
+    )
+    return version
 
 
-__all__ = ["insert_version_row"]
+__all__ = ["insert_version_row", "version_id_for", "change_id_for"]

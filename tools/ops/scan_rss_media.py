@@ -72,14 +72,10 @@ def record_observations(store_db: str | Path, source_id: str, events: list, *, r
                     None, "unknown", now, run_id, digest, digest, 1, "ACTIVE", PROC_PUBLISHED,
                 ),
             )
-            # Round 581. The version row the ledger was promised. See tools/ops/version_row.py.
+            # Round 581/582. The two rows the ledger was promised. See tools/ops/version_row.py.
             insert_version_row(
-                connection, observation_id=digest[:32], version_id=digest, captured_at=now,
-                run_id=run_id, source_id=source_id,
-                record={"source": source_id, "title": event.title[:300],
-                        "event_date": event.event_date,
-                        "source_published_at": event.source_published_at,
-                        "discovery_phase": event.discovery_phase.upper()})
+                connection, observation_id=digest[:32], digest=digest, captured_at=now,
+                run_id=run_id)
             inserted += 1
         connection.commit()
     finally:
