@@ -28,7 +28,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
-from medradar.intelligence.events.store import LIVE_WINDOW_HOURS, phase_of_hours  # noqa: E402
+from medradar.intelligence.events.window import LIVE_WINDOW_HOURS, phase_of_hours  # noqa: E402
 
 #: 这些源的披露时间由监管流程决定，不是我们发现得慢。标注出来，避免把结构性滞后算成雷达的问题。
 STRUCTURALLY_LATE = {
