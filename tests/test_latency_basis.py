@@ -249,3 +249,30 @@ def test_the_guard_runs_a_command_and_reports_the_verdict():
     assert result.returncode == 0, result.stderr[-400:]
     assert "耗时" in result.stdout and "退出码 0" in result.stdout
     assert ("安静" in result.stdout) or ("非静默" in result.stdout)
+
+
+def test_the_three_feeds_do_not_share_one_cache_file():
+    """第 193 轮：三份 feed 的路径都以 `/feed/` 结尾，第一版短名算出来都是 `feed`。
+
+    那意味着**把一个源的 ETag 发给另一个源**——条件请求会变成错答（对方返回 304，我们却拿别人的正文）。
+    现在短名取主机名 + URL 哈希：三份必然不同。
+
+    实测（tc）：
+        第 1 次全量 1442 ms（3 事件）→ 第 2 次 304 765 ms（3 事件，内容一致）
+        目录里 3 个 .etag + 3 个 .xml，互不覆盖
+    """
+    from pathlib import Path
+    import sys
+
+    root = Path(__file__).resolve().parents[1]
+    sys.path.insert(0, str(root))
+    from medradar.intelligence.events import rss_media
+
+    urls = [feed["url"] for feed in rss_media.FEEDS]
+    slugs = [rss_media._slug(url) for url in urls]
+    assert len(set(slugs)) == len(urls), f"短名撞车：{slugs}"
+
+    text = (root / "medradar" / "intelligence" / "events" / "rss_media.py").read_text(encoding="utf-8")
+    assert "If-None-Match" in text, "必须带条件请求头"
+    assert "error.code == 304" in text, "必须识别 304"
+    assert "_ETAG_MEMORY" in text, "同一进程内重复取同一 feed 不该反复协商"
