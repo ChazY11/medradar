@@ -103,6 +103,12 @@ def collect(base: str, *, db: str = "") -> dict[str, dict]:
 def write_markdown(shots: dict[str, dict], path: Path) -> None:
     lines = ["# 页面快照", "",
              "由 `tools/ops/page_snapshot.py` 生成；`--compare` 用它做逐字节对照。", ""]
+    fingerprint = (shots.get("__data__") or {}).get("fingerprint")
+    if fingerprint:
+        # HTML 注释而不是 `##`：`##` 会被 read_markdown 当成一个页面，读回来是个空页。
+        lines.append(f"<!-- data-events={fingerprint.get('events')} "
+                     f"data-newest={fingerprint.get('newest_detected') or ''} -->")
+        lines.append("")
     for page, shot in shots.items():
         if page.startswith("__"):
             continue  # 内部键（数据指纹）不是页面，写得进去但读不出来（第 205 轮踩到 KeyError: 'status'）
@@ -121,7 +127,16 @@ def read_markdown(path: Path) -> dict[str, dict]:
     shots: dict[str, dict] = {}
     current: str | None = None
     body: list[str] = []
+    fingerprint: dict | None = None
     for line in path.read_text(encoding="utf-8").splitlines():
+        if line.startswith("<!-- data-events="):
+            fields = dict(token.split("=", 1) for token in line.strip("<!-> ").split() if "=" in token)
+            try:
+                fingerprint = {"events": int(fields.get("data-events", "-1")),
+                               "newest_detected": fields.get("data-newest", "")}
+            except ValueError:
+                fingerprint = None
+            continue
         if line.startswith("## "):
             if current is not None:
                 shots[current] = {"text": "\n".join(body)}
@@ -135,7 +150,12 @@ def read_markdown(path: Path) -> dict[str, dict]:
             body.append(line)
     if current is not None:
         shots[current] = {"text": "\n".join(body)}
-    return {page: {"text": shot["text"].strip()} for page, shot in shots.items() if not page.startswith("__")}
+    if fingerprint is not None:
+        shots["__data__"] = {"fingerprint": fingerprint}
+    # **不要**在这里过滤 `__`：指纹要随快照一起读回来，过滤掉就等于没存（第 206 轮）。
+    # 页面循环各自跳过 `__`，那是消费侧的责任。
+    return {page: ({"text": shot["text"].strip()} if "text" in shot else shot)
+            for page, shot in shots.items()}
 
 
 def compare(before: dict[str, dict], after: dict[str, dict]) -> int:

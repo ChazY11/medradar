@@ -30,3 +30,27 @@ def test_the_snapshot_records_its_data_state():
     text = (ROOT / "tools" / "ops" / "page_snapshot.py").read_text(encoding="utf-8")
     assert "数据在这段时间变了" in text, "对比时必须能解释「差异属预期」"
     assert "__data__" in text, "指纹要随快照一起存"
+
+
+def test_the_fingerprint_survives_a_write_and_read_round_trip():
+    """第 206 轮：指纹写进文件必须读得回来。
+
+    第 205 轮存了但读不回来——`read_markdown` 的返回把 `__` 开头的键过滤掉了，
+    「存了等于没存」。这条测试钉住往返：写 → 读 → 指纹仍在，且页面集合不受影响。
+    """
+    from pathlib import Path
+    import tempfile
+
+    module = _module()
+    shots = {
+        "/": {"status": 200, "bytes": 10, "chars": 9, "sha256": "abc", "text": "hello"},
+        "__data__": {"fingerprint": {"events": 1362, "newest_detected": "2026-12-09T12:00:00Z"}},
+    }
+    with tempfile.TemporaryDirectory() as directory:
+        path = Path(directory) / "snap.md"
+        module.write_markdown(shots, path)
+        text = path.read_text(encoding="utf-8")
+        back = module.read_markdown(path)
+    assert "data-events=1362" in text, "指纹必须写进文件"
+    assert back["__data__"]["fingerprint"]["events"] == 1362, "读回来必须是同一个数"
+    assert [key for key in back if not key.startswith("__")] == ["/"], "页面集合不受内部键影响"
