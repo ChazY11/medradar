@@ -48,9 +48,18 @@ def _structural(text: str) -> list[str]:
         if opened != closed:
             problems.append(f"{open_word}/{close_word} 数量不等：{opened} vs {closed}")
     # `if ... then ... fi`: `then` is the reliable marker, since `if` also appears in `elif`.
-    thens, fis = _count("then"), _count("fi")
-    if thens != fis:
-        problems.append(f"then/fi 数量不等：{thens} vs {fis}")
+    # **But `elif` brings a `then` of its own.** A valid `if/elif/else/fi` has two `then` and one `fi`, and this
+    # counted that as a defect. Measured 2026-12-09 on valid shell:
+    #
+    #     _structural("if [ 1 = 1 ]; then\n echo a\nelif [ 2 = 2 ]; then\n echo b\nfi\n")
+    #       -> ['then/fi 数量不等：2 vs 1']
+    #
+    # Found because round 593 added the first `elif` this file ever had, and the check is right to guard syntax —
+    # it is wrong about this one construct. `elif` counts are subtracted rather than ignored, so a genuine extra
+    # `then` (an `elif` without its `then`) still shows up.
+    thens, elifs, fis = _count("then"), _count("elif"), _count("fi")
+    if thens - elifs != fis:
+        problems.append(f"then/fi 数量不等：{thens} then - {elifs} elif vs {fis} fi")
     # A line ending in `\\` is a normal continuation and there is no way to call it wrong from here - the first version flagged every
     # continuation in the file (143, 144, 157, 158, 186) as a defect. Only a `\\` followed by nothing at all is a real error.
     dangling = [str(number) for number, line in enumerate(stripped_lines[:-1], 1)

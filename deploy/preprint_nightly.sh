@@ -437,10 +437,19 @@ mark "rising terms" ok "$(grab 'done: [0-9]+ rows' $WORK/step_rising.log)"
 # The units that make this product public and fresh lived only on this host until round 186. This compares every
 # live file against its copy in the release; a difference means the next rebuild from source would lose it.
 echo "[$(date -Is)] deploy drift"
-"$PY" "$REL/tools/deploy_drift.py" --root "$REL" > $WORK/step_drift.log 2>&1 || true
+"$PY" "$REL/tools/deploy_drift.py" --root "$REL" > $WORK/step_drift.log 2>&1
+drift_rc=$?
 tail -3 $WORK/step_drift.log
 DRIFT=$(grep -oE '[0-9]+ drifted' $WORK/step_drift.log | head -1)
-if [ "${DRIFT%% *}" = "0" ]; then
+# Round 593. **Same shape as the quiet-swallows step, one step over.**
+#
+# `|| true` hid the exit code, and the branch below tests `$DRIFT` — which is empty when the tool did not run.
+# Empty is not "0", so a failed run fell into the else and printed 「 — 服务器上的文件与仓库不一致」: a warning
+# about drift, produced by a tool that never measured drift. The probe and the thing probed said different
+# things and the reader could not tell which.
+if [ "$drift_rc" -ne 0 ]; then
+  mark "deploy drift" warn "deploy_drift.py 退出 $drift_rc，这次没有量到 drift（不是「有 drift」）"
+elif [ "${DRIFT%% *}" = "0" ]; then
   mark "deploy drift" ok "0 drifted"
 else
   mark "deploy drift" warn "$DRIFT — 服务器上的文件与仓库不一致"
