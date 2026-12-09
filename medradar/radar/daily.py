@@ -1677,7 +1677,7 @@ def page(date: str, payload: Mapping[str, Any] | None, *, dates: Sequence[str] =
     # Round 565. **The page's most useful judgement was inside the fold.**
     #
     # Measured on the 2026-12-09 page as a reader: opening `/daily` and scanning, the first thing I need is whether
-    # anything is new today. The page knows — and said it only in the collapsed 编辑说明:
+    # anything mattered today. The page knows — and said it only in the collapsed 编辑说明:
     #
     #     「4 条标了 4 分及以上，但都是往期已经报过的，今天没有新的」
     #
@@ -1686,14 +1686,42 @@ def page(date: str, payload: Mapping[str, Any] | None, *, dates: Sequence[str] =
     #
     # The line splits the two kinds of prose the fold holds. Method — how the brief was collected, what the sources
     # cannot see, when it was generated — belongs inside; round 546 was right about that. The **verdict** does not.
-    # So when every row is a repeat, the fact is stated here, in the same breath as the counts, and the fold keeps
-    # the explanation of what that means.
+    #
+    # Round 565b. **The first condition was wrong and the live page said so.**
+    #
+    # I read that sentence as "every row is a repeat" and keyed the line on `fresh_n == 0`. The page reported 33 rows
+    # with 18 repeats, so 15 *were* new — just not important. The sentence is scoped to 重要变化, and so is the
+    # reader's question: a routine clearance published this morning does not mean the day had news. The condition is
+    # now the one the sentence states: no row at or above `_IMPORTANT_AT` that is also fresh.
+    _imp_n = sum(1 for _i in items if _score(_i) >= _IMPORTANT_AT)
+    _imp_fresh = sum(1 for _i in items
+                     if _score(_i) >= _IMPORTANT_AT and not _i.get("repeat_of"))
     _fresh_n = sum(1 for _i in items if not _i.get("repeat_of"))
     _quiet_line = ""
-    if items and _fresh_n == 0:
+    if not items:
+        _quiet_line = ""
+    elif _fresh_n == 0:
+        # Nothing new at all. The stronger statement, and it subsumes "nothing important is new".
         _quiet_line = (
             f'<p class="quietline"><b>今天没有新事</b>——{n(len(items))} 条都是往期已经报过的，'
             '每条标了首次出现的日期。顺序是类别优先，不是新闻先后。</p>')
+    elif _imp_n == 0:
+        # Something arrived, none of it scored above the threshold. Saying so stops the reader hunting for a
+        # signal the model never gave.
+        #
+        # Round 565c: 「另有」 rather than 「其余」. The filter bar uses 「其余 N 条已隐藏」 for a different fact — rows
+        # this view removed — and one word serving two meanings is what a reader (and a test) cannot tell apart.
+        _quiet_line = (
+            f'<p class="quietline"><b>今天没有标到 {n(_IMPORTANT_AT)} 分及以上的事</b>——'
+            f'{n(_fresh_n)} 条新收的都在低档，另有 {n(len(items) - _fresh_n)} 条是往期。'
+            '下面按类别排，不是按新闻先后。</p>')
+    elif _imp_fresh == 0:
+        # Round 565b: the case the 2026-12-09 page is actually in — important rows exist, none of them is new.
+        _quiet_line = (
+            f'<p class="quietline"><b>今天没有重要的新事</b>——{n(len(items))} 条里 '
+            f'{n(_imp_n)} 条标了 {n(_IMPORTANT_AT)} 分及以上，但都是往期报过的；'
+            f'{n(_fresh_n)} 条今天新收的，都不在重要档。'
+            '下面按类别排，不是按新闻先后。</p>')
     # Round 547. The selector sits with the counts, above the list, and is answered by the browser.
     _filter_line = _filter_bar(items, total=_count(counts.get("items"), len(items)),
                                hidden=hidden, only=only, date=date)

@@ -120,11 +120,18 @@ def test_the_numbers_add_up():
 
 
 def test_a_filter_that_would_empty_the_page_does_not_apply():
-    """「今天没有重要的」 is a claim that needs the evidence visible."""
+    """「今天没有重要的」 is a claim that needs the evidence visible.
+
+    Round 565c. **This assertion used 「其余」 as a proxy for "the filter hid rows", and that word means two things.**
+    A row-level sentence about repeats said 「其余 N 条是往期」 and tripped it, even though no filter note was printed
+    and the payload was exactly as requested. The proxy is now the filter bar's own wording; the page-side sentence
+    was changed to 「另有」 so one word no longer carries two facts.
+    """
     payload = _payload(((i, 2) for i in range(6)))
     only = _text(daily.page("2026-12-08", payload, dates=["2026-12-08"], only="important"))
     assert only.count("并购与交易") == 6
-    assert "其余" not in only
+    assert "已按视图筛选" not in only
+    assert "其余" not in only, "neither the filter note nor a row sentence may say 其余"
 
 
 def test_an_unknown_filter_value_changes_nothing():
