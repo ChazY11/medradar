@@ -373,9 +373,20 @@ details.editor-notes[open]>summary{margin-bottom:8px}
 .editor-notes-body{border-left:2px solid var(--line-strong);padding-left:14px}
 .editor-notes-body>*:first-child{margin-top:0}
 .editor-notes-body>*:last-child{margin-bottom:0}
+/* Round 555. **The date strip was 26px tall — the smallest targets on the page that a reader uses every day.**
+   `ux-audit.mjs` reported `tinyTargets = 7` on `/daily`, and six of them were these: `padding: 2px 4px` around a
+   12.48px label gives a 26px box. width had a floor of 44px; height had none.
+
+   `inline-flex` is what makes `min-height` apply at all — on an `inline` box it is ignored — and it also centres the
+   label in the taller box without touching the font size or the tabular figures. 46x42 fits six dates in the 311px a
+   phone gives the list, so the strip stays one row. */
 .daily-days{display:flex;flex-wrap:wrap;gap:4px;margin:8px 0 0;font-variant-numeric:tabular-nums}
-.daily-day{display:inline-block;min-width:44px;text-align:center;padding:2px 4px;border-radius:4px;
+.daily-day{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:30px;
+  padding:2px 4px;border-radius:4px;
   font-size:.78rem;text-decoration:none;border:1px solid transparent}
+@media(max-width:560px){
+  .daily-day{min-width:46px;min-height:42px;font-size:.82rem}
+}
 .daily-day-on{background:var(--accent-soft,#e6f4f1);color:var(--accent-ink,#0a5c54);border-color:var(--accent,#0d7d72)}
 .daily-day-off{background:transparent;color:var(--muted,#94a3b8);border-color:var(--line,#e2e8f0);
   text-decoration:line-through}

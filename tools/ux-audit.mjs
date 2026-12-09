@@ -93,7 +93,13 @@ const MEASURE = `(() => {
 
   // The first row a reader actually came for. Ordered by how specific the selector is, so a page with a list
   // reports its list rather than a stat card that happens to be first in the DOM.
-  const CONTENT = 'ol.daily-list > li, main table tbody tr, main article, main .stat, main ul.small > li, main ol > li';
+  //
+  // Round 554c. **/map was reported at 949 when its content started at 720.** The selector reached a table row
+  // before it reached the technology diagram, so the first "content" it found sat *below* a 434px SVG that is itself
+  // the page's main visual. That is the tool mis-measuring, not the page being slow — the same class of error as the
+  // three bad measurements made by hand earlier in the session. Diagrams now count as content, and they come before
+  // tables because a table below a diagram is the detail.
+  const CONTENT = 'ol.daily-list > li, main svg, main .tech-map-wrap, main figure, main article, main table tbody tr, main .stat, main ul.small > li, main ol > li';
   const content = document.querySelector(CONTENT);
   const contentTop = content ? Math.round(content.getBoundingClientRect().top + window.scrollY) : null;
 
