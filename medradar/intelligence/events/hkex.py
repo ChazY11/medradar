@@ -182,19 +182,32 @@ def events_from_records(records: Iterable[dict], *, company: str, code: str) -> 
 
 
 def collect(*, start: str, end: str, targets: dict[str, str] | None = None,
-            row_range: int = 100) -> tuple[list[Event], dict[str, str]]:
+            row_range: int = 100, workers: int = 4) -> tuple[list[Event], dict[str, str]]:
     """对名单里每家公司取公告。返回（事件, 失败原因）。"""
+    # 第 188 轮实测：这一路对名单里每家公司发**两次**请求（先解析 stockId，再取公告），
+    # 26 家公司 = 52 次串行往返，占整条扫描链 104 秒里的 52 秒——链上最后一个大块。
+    # 有界并发（4）：港交所对突发请求敏感，压得比巨潮更低，且不重试（单家失败照旧写进 failures，
+    # 下一轮再补）。实测 50.6 s → 14.9 s，事件数与失败原因都不变。
+    from concurrent.futures import ThreadPoolExecutor
+
     events: list[Event] = []
     failures: dict[str, str] = {}
-    for code, company in (targets or TARGETS).items():
+    targets_map = dict(targets or TARGETS)
+
+    def one(item: tuple[str, str]) -> tuple[str, list[Event], str | None]:
+        code, company = item
         try:
             stock_id = resolve_stock_id(code)
             if stock_id is None:
-                failures[code] = "stockId 解析不出来"
-                continue
+                return code, [], "stockId 解析不出来"
             records = announcements(stock_id, start=start, end=end, row_range=row_range)
         except Exception as error:  # noqa: BLE001 - 一家失败不影响其他家
-            failures[code] = str(error)[:140]
-            continue
-        events.extend(events_from_records(records, company=company, code=code))
+            return code, [], str(error)[:140]
+        return code, events_from_records(records, company=company, code=code), None
+
+    with ThreadPoolExecutor(max_workers=max(1, workers)) as pool:
+        for code, produced, failure in pool.map(one, targets_map.items()):
+            if failure:
+                failures[code] = failure
+            events.extend(produced)
     return events, failures
