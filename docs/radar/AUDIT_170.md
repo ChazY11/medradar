@@ -42,7 +42,8 @@ patent 400 · procurement_award 300 · regulatory_approval 211 · investment 143
 corporate_change 141 · acquisition 73 · safety_event 53 · product_launch 12 · licensing 8
 
 相位  backfill 1,320 · live 21
-观测  活跃 799（uspto 400 · procurement 300 · cninfo 61 · mhra 11 · mpo 10 · odt 10 …）
+观测  活跃 67,436（其中 uspto 400 · procurement 300 · cninfo 62 · mhra 11 · mpo 10 · odt 10 · health_canada 3）
+      —— 之前写的「799」是只数了小写 `active` 的行，漏掉了老流水线写入的 66,636 行大写 `ACTIVE`（第 180 轮更正）
 ```
 
 ## 4. 发现延迟：这一轮最实质的进展是「能测的比例」

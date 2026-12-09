@@ -46,7 +46,12 @@ def test_it_prints_the_date_so_the_claim_can_be_checked():
 def test_the_age_counts_calendar_days_not_truncated_seconds():
     """Measured: `(now - when).days` on a 1.6-day gap returned 1, printing 「1 天前」 for a two-day-old record."""
     out = _text(intel._age_note("2026-12-06T09:30:00Z"))
-    assert "2 天前" in out
+    # 断言的是**行为**（按日历天算，不按被截断的秒数算），不是"今天是几号"。
+    # 原来写死 `2 天前`：只要时钟前进一天，这条测试就无故变红（第 180 轮实测：变成了 3 天前）。
+    from datetime import date, datetime, timezone
+
+    expected = (datetime.now(timezone.utc).date() - date(2026, 12, 6)).days
+    assert f"{expected} 天前" in out, out
 
 
 def test_it_points_at_where_the_live_events_are():
