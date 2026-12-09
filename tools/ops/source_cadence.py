@@ -11,9 +11,34 @@
 from __future__ import annotations
 
 import argparse
+from pathlib import Path
 import sys
 
 from medradar.intelligence.events import cadence
+
+
+def read_config(path: Path) -> dict | None:
+    """读 `name = 3` 形式的配置。**只用极简解析**：不依赖 `tomllib`（3.11+），也不引第三方库。
+
+    `.toml` 而不是 `.json`：仓库的 licence 治理要求 `.json` 数据文件登记清单，
+    而这是一个配置文件，不是数据。
+    """
+    try:
+        text = path.read_text(encoding="utf-8")
+    except OSError:
+        return None
+    config: dict = {}
+    for line in text.splitlines():
+        line = line.split("#", 1)[0].strip()
+        if not line or "=" not in line:
+            continue
+        key, _, value = line.partition("=")
+        key, value = key.strip(), value.strip()
+        try:
+            config[key] = int(value)
+        except ValueError:
+            continue
+    return config or None
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -24,6 +49,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--every", type=int, default=3)
     parser.add_argument("--repeat", type=int, default=1)
     parser.add_argument("--reset", default="")
+    parser.add_argument("--plan", action="store_true", help="按配置预览本轮每个源跑不跑（**不推进计数**）")
+    parser.add_argument("--config", default="deploy/intel/cadence.toml")
     args = parser.parse_args(argv)
 
     path = cadence.store_path(args.base or None)
@@ -42,6 +69,20 @@ def main(argv: list[str] | None = None) -> int:
         state = cadence.load(path)
         state.pop(args.reset, None)
         print(f"  已清零 {args.reset} · 写入{'成功' if cadence.save(path, state) else '失败'}")
+        return 0
+
+    if args.plan:
+        config_path = Path(args.config)
+        config = read_config(config_path)
+        if config is None:
+            print(f"  配置读不出来：{config_path}")
+            return 2
+        print(f"  计划（预览，不推进计数）· 配置 {config_path}")
+        for name, every in sorted(config.items()):
+            if name.startswith("_"):
+                continue
+            decision, note = cadence.peek(name, every=int(every), path=path)
+            print(f"    {'跑  ' if decision else '跳过'} · {note}")
         return 0
 
     if args.check:
