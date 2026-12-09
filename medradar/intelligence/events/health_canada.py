@@ -56,6 +56,42 @@ def _phase(published: str | None) -> str:
     return "live" if (datetime.now(timezone.utc) - moment).total_seconds() <= 48 * 3600 else "backfill"
 
 
+
+def _parsed_cache_path(cache_path: str | Path) -> Path:
+    return Path(str(cache_path) + ".parsed")
+
+
+def _load_parsed(cache_path: Path) -> list[dict[str, Any]] | None:
+    """读「已解析」的副本。
+
+    为什么要它（第 190 轮实测）：16 MB 原文 `json.loads` 要 **约 550 ms**，而条件请求只省了网络；
+    字节从 16 MB 降到 0 之后，解析成了唯一的成本。把解析结果按原文的 mtime 绑定存一份，
+    原文没变就直接用，不再解析。
+    """
+    parsed = _parsed_cache_path(cache_path)
+    if not parsed.is_file():
+        return None
+    try:
+        if parsed.stat().st_mtime < cache_path.stat().st_mtime:
+            return None  # 原文更新过，解析结果过期
+        import pickle
+
+        with parsed.open("rb") as handle:
+            value = pickle.load(handle)  # noqa: S301 - 本机缓存文件，内容由本进程写入
+        return value if isinstance(value, list) else None
+    except (OSError, ValueError, EOFError, pickle.UnpicklingError):  # type: ignore[name-defined]
+        return None
+
+
+def _store_parsed(cache_path: Path, rows: list[dict[str, Any]]) -> None:
+    try:
+        import pickle
+
+        with _parsed_cache_path(cache_path).open("wb") as handle:
+            pickle.dump(rows, handle, protocol=pickle.HIGHEST_PROTOCOL)
+    except OSError:
+        pass  # 写不进去只意味着下次还要解析一遍
+
 def fetch(*, url: str = DATASET, getter: Any = None,
           cache_path: str | Path | None = None, max_age_hours: float = 6.0) -> list[dict[str, Any]]:
     """The whole open-data file. One request; the caller decides how much of it to turn into events.
@@ -70,10 +106,17 @@ def fetch(*, url: str = DATASET, getter: Any = None,
         if path.is_file():
             age_hours = (time.time() - path.stat().st_mtime) / 3600.0
             if age_hours <= max_age_hours:
+                # 先试「已解析」的副本：原文没变就不必再 json.loads 一遍（16 MB ≈ 550 ms）。
+                parsed_rows = _load_parsed(path)
+                if parsed_rows is not None:
+                    return parsed_rows
                 try:
-                    return json.loads(path.read_text(encoding="utf-8", errors="replace"))
+                    rows = json.loads(path.read_text(encoding="utf-8", errors="replace"))
                 except (json.JSONDecodeError, OSError):
-                    pass  # 缓存坏了就重新取，不在这里纠缠
+                    rows = None  # 缓存坏了就重新取，不在这里纠缠
+                if rows is not None:
+                    _store_parsed(path, rows)
+                    return rows
     # 第 189 轮实测：这个文件 **16 MB**，而它支持条件请求——
     #   GET + If-None-Match: "6b176e49-f346cd" → 304 · 0 字节 · 0.05 秒
     # 缓存过期后先问"变了吗"，没变就不下载。ETag 存在缓存旁边的 `.etag` 文件里；
@@ -97,11 +140,22 @@ def fetch(*, url: str = DATASET, getter: Any = None,
             # 没变：复用本地副本，并把时间戳刷新——否则下一轮又要问一次（问也无害，但没必要）。
             path = Path(cache_path)
             if path.is_file():
+                # **先读解析缓存，再 touch**：顺序反了就是自废武功——`touch()` 把原文 mtime 刷新得
+                # 比 pickle 新，`_load_parsed` 立刻判定过期（实测：304 路径 418 ms，比不做缓存还慢）。
+                parsed_rows = _load_parsed(path)
+                if parsed_rows is not None:
+                    return parsed_rows
                 try:
                     path.touch()
-                    return json.loads(path.read_text(encoding="utf-8", errors="replace"))
-                except (json.JSONDecodeError, OSError):
+                except OSError:
                     pass
+                try:
+                    rows = json.loads(path.read_text(encoding="utf-8", errors="replace"))
+                except (json.JSONDecodeError, OSError):
+                    rows = None
+                if rows is not None:
+                    _store_parsed(path, rows)
+                    return rows
         raise
     if etag_path is not None and fresh_etag:
         try:
@@ -115,6 +169,7 @@ def fetch(*, url: str = DATASET, getter: Any = None,
             path = Path(cache_path)
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text(payload, encoding="utf-8")
+            _store_parsed(path, rows)
         except OSError:
             pass  # 缓存写不进去不影响这次的结果
     return rows
