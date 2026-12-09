@@ -316,6 +316,23 @@ details.repeat-detail[open]>summary{opacity:1;margin-bottom:8px}
 .repeat-detail-body{border-left:2px solid var(--line);padding-left:12px;margin-left:2px}
 .repeat-detail-body>*:first-child{margin-top:0}
 
+/* Round 547. The selector is answered in the browser, so it has to look like something you can press — the site had
+   no button style at all before this, because it had no buttons. 44px minimum height is the touch target rule the nav
+   already follows (round 385). */
+.daily-filter{display:flex;flex-wrap:wrap;gap:7px;align-items:center;margin:0 0 16px}
+.daily-filter button{font:inherit;font-size:.85rem;min-height:38px;padding:7px 12px;cursor:pointer;
+  border:1px solid var(--line-strong);border-radius:999px;background:var(--card);color:var(--fg-soft);
+  display:inline-flex;align-items:center;gap:5px;transition:background .12s,color .12s,border-color .12s}
+.daily-filter button:hover{border-color:var(--accent);color:var(--accent)}
+.daily-filter button[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent);
+  color:var(--accent-ink);font-weight:600}
+.daily-filter button b{font-variant-numeric:tabular-nums;font-weight:700}
+.daily-filter-count{margin-left:auto;font-size:.82rem;font-variant-numeric:tabular-nums}
+@media (max-width:640px){
+  .daily-filter button{min-height:44px;font-size:.88rem}
+  .daily-filter-count{display:none}
+}
+
 /* The disclosure itself: present, keyboard-operable, and quiet enough not to compete with the news. */
 details.editor-notes{margin:2px 0 14px;padding:0;border:0;background:transparent}
 details.editor-notes>summary{cursor:pointer;display:inline-flex;align-items:center;gap:5px;

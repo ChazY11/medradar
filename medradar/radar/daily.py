@@ -619,6 +619,16 @@ def _item(item: Mapping[str, Any], brief_date: str = "",
     # happened; everything that explains it — the judgement, the gap, the evidence, the archive reading, the metadata —
     # opens in place. Nothing is removed and no row is omitted: `?only=new` still counts them and the tally at the top
     # still says how many there are.
+    # Round 547. **The filter was a round trip.** `?only=important` and `?only=new` are server routes, so every press
+    # of either one costs a request, a render and a 33-row transfer — for a selector that only shows and hides rows
+    # the browser already holds. The server routes stay (a shared link must work, and a crawler must see them); what
+    # changes is that the same page also carries the two facts the filter needs, so a browser can answer it locally.
+    #
+    # `data-imp` is the model's own 1-5 score and `data-fresh` is "not a repeat" — the exact two predicates the server
+    # filters on. Nothing is derived twice: if the two ever disagree, that is a bug with one cause.
+    _imp = int(item.get("importance") or 0)
+    _fresh = "0" if item.get("repeat_of") else "1"
+    _data = f' data-imp="{_imp}" data-fresh="{_fresh}"'
     _head = (f'<p class="daily-kind">{esc(KIND_LABEL.get(kind, kind))}</p>'
              f'<h3>{esc(item.get("title"))}</h3>'
              + (f'<p class="small">{esc(summary)}</p>' if summary else ""))
@@ -636,12 +646,12 @@ def _item(item: Mapping[str, Any], brief_date: str = "",
              + sponsor_note
              + also)
     if item.get("repeat_of") and _body.strip():
-        return (f'<li{anchor_attr} class="daily-item daily-{esc(tone)} daily-repeat">'
+        return (f'<li{anchor_attr} class="daily-item daily-{esc(tone)} daily-repeat"{_data}>'
                 '<details class="repeat-detail">'
                 f'<summary>{_head}</summary>'
                 f'<div class="repeat-detail-body">{_body}</div>'
                 '</details></li>')
-    return (f'<li{anchor_attr} class="daily-item daily-{esc(tone)}">'
+    return (f'<li{anchor_attr} class="daily-item daily-{esc(tone)}"{_data}>'
             + _head + _body + '</li>'
             )
 
@@ -1217,6 +1227,107 @@ def _sources_block(payload: Mapping[str, Any], day: str | None = None) -> str:
             f'<tbody>{"".join(rows)}</tbody></table>{note}</section>')
 
 
+def _filter_bar(items: list[dict], *, total: int, hidden: int, only: str, date: str) -> str:
+    """The three-way selector, answered by the browser instead of the server.
+
+    **Round 547 — the measured cost of the round trip it replaces.**
+
+    `?only=important` and `?only=new` are server routes. Before this change, pressing either one on the live page sent a
+    request, rebuilt 33 rows and transferred them, to show or hide rows the browser already held. The routes stay —
+    a shared link must open on the same view and a crawler must see it — but the same page now also answers the
+    question locally, because `_item` writes the two facts the filter needs onto every row (`data-imp`, `data-fresh`).
+
+    **It renders nothing when the server has already filtered.** In that case the list holds only the surviving rows,
+    so a client filter would compute against a partial set and disagree with the page's own count. `len(items) < total`
+    is that test, and it is why `_filter_bar` takes both numbers rather than deriving one.
+
+    With script blocked, every row is visible and the bar is inert — which is exactly what the server sends anyway.
+    """
+    # Round 547b. **"其余 0 条不在这一页" is not a sentence.**
+    #
+    # The first version had two branches, keyed on `only` and on the row count separately, so three different states
+    # collapsed into two outputs: an unrecognised `?only=` (which the page ignores and renders in full) announced a
+    # filter that had not happened, and a filter that removed nothing announced that it had removed nothing. Both were
+    # measured as failures of the existing tests, which is what those tests were for.
+    #
+    # The real question is not "was a parameter passed" but "is this page shorter than the day". That is `filtered`.
+    filtered = len(items) < total
+    if filtered and hidden > 0:
+        return (f'<p class="small muted">已按视图筛选，其余 <b>{n(hidden)}</b> 条不在这一页。'
+                f'<a href="/daily/{esc(date)}">看全部 {n(total)} 条</a></p>')
+    if filtered:
+        # The page is shorter than the day but the count says nothing was hidden — a degenerate case; say nothing
+        # rather than print "其余 0 条".
+        return ""
+    # Anything else — no parameter, or a value this page does not recognise — is the full day, so the selector belongs
+    # on it. An unknown `?only=` must render byte-identically to no parameter at all; that is what makes it harmless.
+    threshold = _IMPORTANT_AT
+    important = sum(1 for row in items if int(row.get("importance") or 0) >= threshold)
+    fresh = sum(1 for row in items if not row.get("repeat_of"))
+    def button(mode: str, label: str, count: int, current: bool) -> str:
+        state = ' aria-pressed="true"' if current else ' aria-pressed="false"'
+        return (f'<button type="button" data-mode="{mode}"{state}>'
+                f'{label} <b>{n(count)}</b></button>')
+    return ('<div class="daily-filter" id="daily-filter"'
+            f' data-total="{n(total)}" data-threshold="{n(threshold)}">'
+            + button("all", "全部", total, True)
+            + button("important", "只看重要", important, False)
+            + button("new", "只看今天新的", fresh, False)
+            + '<span class="daily-filter-count muted" id="daily-filter-count">'
+            + f'{n(total)} 条</span></div>')
+
+
+#: Round 547. **The first script this project ships, and it is deliberately the smallest thing that pays for itself.**
+#:
+#: Measured before writing it: `https://medradar.icu/` loaded **0 external and 0 inline scripts**. That stays true —
+#: `layout()` only emits a `<script>` when a page passes one, and only `/daily/<date>` does. Everything else this site
+#: does (the nav disclosure, the editor notes, the repeat rows, the evidence sentences) is `<details>`, so it works
+#: with script blocked and needs no JavaScript at all.
+#:
+#: What this does: show and hide 33 rows that are already in the DOM, and keep the URL honest with `replaceState`.
+#: No fetch, no framework, no listener on anything but one bar.
+_DAILY_JS = r"""
+(function(){
+  var list=document.getElementById('daily-list');
+  var bar=document.getElementById('daily-filter');
+  if(!list||!bar)return;
+  var rows=[].slice.call(list.children);
+  var total=+(bar.dataset.total||0);
+  // The server already filtered: rows and total disagree, so a local filter would answer from a partial list.
+  if(!total||rows.length<total)return;
+  var need=+(bar.dataset.threshold||4);
+  var out=document.getElementById('daily-filter-count');
+  var buttons=[].slice.call(bar.querySelectorAll('button[data-mode]'));
+  function apply(mode){
+    var shown=0;
+    for(var i=0;i<rows.length;i++){
+      var li=rows[i];
+      var imp=+(li.dataset.imp||0);
+      var fresh=li.dataset.fresh==='1';
+      var keep=mode==='all'||(mode==='important'&&imp>=need)||(mode==='new'&&fresh);
+      li.hidden=!keep;
+      if(keep)shown++;
+    }
+    if(out)out.textContent=shown+' 条';
+    for(var j=0;j<buttons.length;j++){
+      buttons[j].setAttribute('aria-pressed',buttons[j].dataset.mode===mode?'true':'false');
+    }
+  }
+  bar.addEventListener('click',function(e){
+    var b=e.target.closest?e.target.closest('button[data-mode]'):null;
+    if(!b)return;
+    var mode=b.dataset.mode;
+    apply(mode);
+    try{
+      var u=new URL(location.href);
+      if(mode==='all')u.searchParams.delete('only');else u.searchParams.set('only',mode);
+      history.replaceState(null,'',u);
+    }catch(err){}
+  });
+})();
+"""
+
+
 def _editor_notes(*blocks: str, headline: str = "", warning: str = "") -> str:
     """The prose about the page, folded so the reader meets the intelligence first.
 
@@ -1359,7 +1470,7 @@ def page(date: str, payload: Mapping[str, Any] | None, *, dates: Sequence[str] =
         _history = _recent_history(date, root)
         # Round 470. One archive reading per company per page, not per row.
         _shown_duns: set[str] = set()
-        listing = (_folded_note + '<ol class="daily-list">'
+        listing = (_folded_note + '<ol class="daily-list" id="daily-list">'
                    + "".join(_item(i, date, _history, _shown_duns) for i in shown) + '</ol>')
         if hollow:
             names = "、".join(
@@ -1398,6 +1509,9 @@ def page(date: str, payload: Mapping[str, Any] | None, *, dates: Sequence[str] =
         + (f' · 你正在只看重要变化，其余 <b>{n(hidden)}</b> 条已隐藏'
            f'（<a href="/daily/{esc(date)}">看全部</a>）' if hidden else '')
         + '</p>')
+    # Round 547. The selector sits with the counts, above the list, and is answered by the browser.
+    _filter_line = _filter_bar(items, total=int(counts.get("items") or len(items)),
+                               hidden=hidden, only=only, date=date)
     _warn_line = ''
     if _cold:
         _warn_line = ('<p class="alertline">⚠ <b>' + n(len(_cold)) + ' 路</b>已停更：'
@@ -1438,6 +1552,7 @@ def page(date: str, payload: Mapping[str, Any] | None, *, dates: Sequence[str] =
         crumbs([("首页", "/"), ("每日情报", "/daily"), (date, "")])
         + f'<h1>每日情报 · {esc(date)}</h1>'
         + _notes
+        + _filter_line
         # These two stay outside the disclosure: a backfilled day and a stale newest-file change what the reader is
         # looking at, and both are rare, so neither costs a line on a normal day.
         + _backfill_banner(payload)
@@ -1448,7 +1563,9 @@ def page(date: str, payload: Mapping[str, Any] | None, *, dates: Sequence[str] =
         + _coverage_block(root=root)
         + '<p class="small muted"><a href="/intel">深度报道与并购分析 →</a></p>'
     )
-    return layout(title=f"每日情报 {date} · MedRadar", body=body, active="daily")
+    # Round 547. The only page that ships a script. `layout` emits nothing when `scripts` is empty, so every other
+    # page on the site stays byte-identical to what it was before this round.
+    return layout(title=f"每日情报 {date} · MedRadar", body=body, active="daily", scripts=_DAILY_JS)
 
 
 def index(*, root: Path | None = None, layout: Any = None, crumbs: Any = None) -> str:

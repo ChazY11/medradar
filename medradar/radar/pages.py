@@ -130,11 +130,16 @@ def gap_note(code: str, *, extra: str = "", where: str = "") -> str:
             f'<code>{esc(code)}</code>{extra}{action}</div>')
 
 
-def layout(*, title: str, body: str, active: str = "", meta: str = "") -> str:
+def layout(*, title: str, body: str, active: str = "", meta: str = "", scripts: str = "") -> str:
     """`meta` carries machine-readable counts into <head>, so a checker can compare numbers instead of prose.
 
     Round 43 put `<meta name="medradar-count">` in the body of the trials view; this lifts it to a proper place in <head>
     for every page that has a count worth checking.
+
+    Round 547 adds `scripts`: a page that needs a behaviour the browser can do better than a round trip passes its own
+    inline module here. It is empty by default, so every other page stays byte-identical and script-free — measured
+    before this change, `https://medradar.icu/` loaded **0 external scripts and 0 inline scripts**, and that stays true
+    everywhere the behaviour is not needed.
     """
     def link(path: str, label: str, key: str) -> str:
         cls = ' class="on"' if key == active else ""
@@ -182,7 +187,9 @@ def layout(*, title: str, body: str, active: str = "", meta: str = "") -> str:
         "每条结论都标了出处；没有数据的部分会说明为什么没有，而不是留空。"
         + (f'<div class="small muted" style="margin-top:6px">{esc(_build_footer())}</div>'
            if _build_footer() else "")
-        + "</div></footer></body></html>"
+        + "</div></footer>"
+        + (f"<script>{scripts}</script>" if scripts.strip() else "")
+        + "</body></html>"
     )
 
 

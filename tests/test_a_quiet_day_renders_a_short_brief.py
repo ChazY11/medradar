@@ -59,9 +59,15 @@ def test_a_day_with_no_new_rows_says_so_rather_than_rendering_an_empty_list():
 
 
 def test_the_note_is_wired_into_the_listing():
-    """An assigned-but-unused string renders nothing - the exact failure mode of a half-applied edit."""
+    """An assigned-but-unused string renders nothing - the exact failure mode of a half-applied edit.
+
+    Round 547 gave the list an `id` so the client-side filter can find it. The assertion is written against the two
+    halves separately rather than one exact string, because the id is an implementation detail of the filter and this
+    test is about the note being concatenated at all.
+    """
     source = (ROOT / "medradar" / "radar" / "daily.py").read_text(encoding="utf-8")
-    assert "listing = (_folded_note + '<ol class=\"daily-list\">'" in source
+    assert "_folded_note + '<ol class=\"daily-list\"" in source
+    assert 'id="daily-list"' in source, "the client filter needs to find the list"
     assert '_folded_note = ""' in source, "initialised for the unfiltered case too"
 
 
