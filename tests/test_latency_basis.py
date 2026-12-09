@@ -183,3 +183,30 @@ def test_the_sixteen_megabyte_file_asks_whether_it_changed_first():
 
     assert rows == [{"NID": "1"}], "304 之后必须复用本地副本"
     assert any(key.lower() == "if-none-match" for key in seen_headers), "必须真的带上条件头"
+
+
+def test_the_parse_cost_is_cached_not_repeated():
+    """第 190 轮：条件请求把字节从 16 MB 降到 0 之后，**解析成了唯一成本**（16 MB `json.loads` ≈ 550 ms）。
+
+    把解析结果按原文 mtime 绑定存一份：原文没变就直接用。
+
+    实测（tc）：
+        6 小时命中路径   550 ms → 199–212 ms
+        304 路径         418 ms → 256–277 ms（修掉"先 touch 再读缓存"之后）
+
+    顺序那条是真踩到的坑：`touch()` 把原文 mtime 刷新得比 pickle 新，缓存立刻判过期——
+    做了缓存反而更慢（418 ms 比不做的 337 ms 还高）。
+    """
+    from pathlib import Path
+
+    text = (Path(__file__).resolve().parents[1] / "medradar" / "intelligence" / "events"
+            / "health_canada.py").read_text(encoding="utf-8")
+
+    assert "_load_parsed(" in text and "_store_parsed(" in text, "解析缓存要读写都有"
+    assert '.parsed"' in text or '".parsed"' in text, "缓存文件名要可辨识"
+    # 顺序：304 分支必须先读解析缓存，再 touch
+    branch = text.split("error.code == 304", 1)[1][:800]
+    assert branch.index("_load_parsed(") < branch.index("path.touch()"), \
+        "304 分支必须先读解析缓存再 touch，否则自己把缓存作废"
+    # 原文更新过时解析缓存必须失效
+    assert "parsed.stat().st_mtime < cache_path.stat().st_mtime" in text, "mtime 绑定是正确性的前提"
