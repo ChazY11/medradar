@@ -40,6 +40,9 @@ fi
 RUN_AT=$(date -Is)
 FAILED=0
 TOTAL=0
+# 被节奏闸门跳过的源数（第 202 轮）。不计入 TOTAL，但**必须出现在汇总行里**——
+# 否则一个被永久跳过的源在 "9/9 ok" 里等于不存在，而那正是「静默少采」。
+SKIPPED=0
 
 # Sum every `<label> N` occurrence in a log. A run can report one per sub-source, and taking only the first under-counts.
 sum_of() {
@@ -73,7 +76,7 @@ cadence_gate() {
   note=$(tail -1 "$WORK/cadence.log" 2>/dev/null || echo "")
   case "$code" in
     0) return 0 ;;
-    3) echo "[$(date -Is)] cadence skip: $name · $note"; return 3 ;;
+    3) SKIPPED=$((SKIPPED + 1)); echo "[$(date -Is)] cadence skip: $name · $note"; return 3 ;;
     *) echo "[$(date -Is)] cadence gate failed: $name (exit $code)"; return 0 ;;  # 闸门自身坏了就照跑，不能因治理而丢数据
   esac
 }
@@ -173,7 +176,7 @@ echo "[$(date -Is)] latency"
 "$PY" tools/ops/latency_report.py --db "$DB" --ledger "$OUT" --record > "$WORK/latency.log" 2>&1 || echo "    ! 延迟报告失败（不影响本轮扫描）"
 grep -E "监控起点|中位|说不了" "$WORK/latency.log" 2>/dev/null | head -3
 
-echo "[$(date -Is)] events done: $((TOTAL - FAILED))/$TOTAL sources ok"
+echo "[$(date -Is)] events done: $((TOTAL - FAILED))/$TOTAL sources ok · ${SKIPPED} skipped by cadence (${TOTAL} ran, ${SKIPPED} not due)"
 [ "$FAILED" -lt "$TOTAL" ] || exit 1
 exit 0
 
