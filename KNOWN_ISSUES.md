@@ -242,6 +242,41 @@ Swap used     923 MB            ← 已经在换页
 MemoryHigh=448M、MemoryMax=768M。2 worker 合计 **790 MB > 805 MB 的 MemoryMax**，余量 15 MB。
 开下去会在一次流量峰值里被 OOM 杀掉，而页面上看不出来——读者只会看到一次 502。
 
+### 内存的构成（round 559 实测，逐页拆开）
+
+生产进程 447 MB，看着像泄漏。逐步排除之后它不是：
+
+| 假设 | 测法 | 结果 |
+| --- | --- | --- |
+| 泄漏 | 静置 2 分钟每 15 秒记一次 Rss | 349 -> 344 MB，**不涨**；再打 20 次 /daily，仍 344 |
+| SQLite 缓存 | PRAGMA cache_size / mmap_size | -2000（2 MB） / 0（关闭）；WAL 只有 **4.1 KB** |
+| 大文件被加载 | /proc/pid/smaps 的文件映射 | 合计 **15 MB**（python、libc、pydantic_core） |
+| 那个 235 MB 的 pickle | 查 fd 与映射 | **没有被打开** |
+| malloc arena 残留 | MALLOC_ARENA_MAX=2 对照 | 392 -> 389 MB，**无效**；PYTHONMALLOC=malloc 更差（429） |
+
+真实构成，用同一个实例逐页打点量出来：
+
+`
+启动后（create_app，真实数据）        244 MB
+/            +12      /areas    +27
+/daily       +34      /company   +5
+/intel       +20      /lineage   +9
+/preprints   +22      /groups    +0
+/trials      +26      /ops       +3
+                      /radar /sources /map  +0
+────────────────────────────────────────
+最终                                 392 MB
+`
+
+**244 MB 的基础 + 每页 5~34 MB 的留存 = 392 MB。不是哪一页特别坏，是每页都留下二三十兆。**
+
+单页 HTML 只有 60 KB，留下 20 MB 说明渲染时的中间结构没有被还回去。
+
+### 所以开 2 worker 的前提写清楚了
+
+不是加内存就行，是**先把 244 MB 的基础降下来**——否则 2 worker 是 780 MB 起步。
+留档的脚本：/srv/medradar/data/radar/memprobe-20261209.py
+
 ### 已交付但没有启用的能力
 
 medradar/product/web.py 现在有 --workers N（round 558）。改之前 uvicorn.run(app, ...) 拿到的是
