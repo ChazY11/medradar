@@ -181,6 +181,12 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
 
     modules = all_modules()
+    missing = [part for part in (".github", "deploy") if not (ROOT / part).exists()]
+    if missing:
+        # 第 183 轮实测：同一个提交，在仓库检出上算 15,529 行「走不到」，在发布目录算 18,924 行——
+        # 因为发布目录没有 `.github/`，CI 按路径调用的脚本就不再被认作入口。**同一个数配不同的题，比没有数更糟。**
+        print(f"  ! 这不是完整检出：缺 {', '.join(missing)}；"
+              f"「走不到」会偏大（CI/部署入口算不出来）。结论请在仓库检出上取。")
     seen, _ = reachable()
     unreachable = {name: path for name, path in modules.items() if name not in seen}
     maybe = mentioned_in_strings(modules, set(unreachable))
@@ -190,6 +196,11 @@ def main(argv: list[str] | None = None) -> int:
     soft = sum(lines_of(p) for name, p in unreachable.items() if name in maybe)
 
     report = {
+        "runner_root": str(ROOT),
+        "complete_checkout": not missing,
+        "missing_parts": missing,
+        "entrypoints": list(ENTRYPOINTS),
+        "scheduler_referenced": [Path(p).name for p in scripts_referenced_by_schedulers()],
         "modules": len(modules),
         "total_lines": total,
         "reachable_modules": len(seen),
