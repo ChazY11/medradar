@@ -92,10 +92,6 @@ from .voice import stray_numbers  # a sentence may only use the numbers it was b
 from . import quiet
 
 
-def esc(value: Any) -> str:
-    return html.escape(str(value if value is not None else ""), quote=True)
-
-
 #: Round 549b. **`esc` escapes the characters, not the scheme.**
 #:
 #: Measured against the real renderer: a source whose `url` was `javascript:alert(3)` produced
@@ -129,14 +125,6 @@ def _slug(text: str) -> str:
     """A filename fragment: readable, no shell or header metacharacters."""
     cleaned = "".join(ch if (ch.isalnum() or ch in "-_") else "-" for ch in str(text or ""))
     return (cleaned.strip("-")[:60] or "query").lower()
-
-
-def n(value: Any) -> str:
-    try:
-        return f"{int(value):,}"
-    except (TypeError, ValueError) as error:
-        quiet.note("n@154", error)
-        return "—"
 
 
 def gap_note(code: str, *, extra: str = "", where: str = "") -> str:
@@ -5863,6 +5851,7 @@ def topic_page(*, payload: Mapping[str, Any], topic_id: str,
 #: number appears without the block around it. Measured 2026-11-28: Orthopedic has 40 recent papers and its
 #: top term is "centrifuge 3/40" - which then appeared as the headline on every Orthopedic company page.
 from .paper_passes import TREND_MIN_PAPERS as _TREND_MIN_PAPERS  # noqa: E402 - module constant reused
+from .text_utils import esc, n  # noqa: F401 - re-export：外部按旧路径导入仍然可用
 
 TREND_SMALL_WINDOW = _TREND_MIN_PAPERS  # one source: paper_passes.TREND_MIN_PAPERS
 

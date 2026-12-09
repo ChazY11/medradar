@@ -25,6 +25,7 @@ import html
 import json
 from pathlib import Path
 from typing import Any, Mapping, Sequence
+from .text_utils import esc, n  # noqa: F401 - re-export：外部按旧路径导入仍然可用
 
 KIND_LABEL = {
     "merger": "并购与交易",
@@ -60,10 +61,6 @@ SOURCE_LABEL_BY_KEY = {
 SOURCE_LABEL = dict(SOURCE_LABEL_BY_KEY)
 
 
-def esc(value: Any) -> str:
-    return html.escape(str(value if value is not None else ""), quote=True)
-
-
 def safe_href(value: Any) -> str:
     """An href that is safe inside `href="..."`, or `#` when the scheme is not one this site emits.
 
@@ -84,13 +81,6 @@ def safe_href(value: Any) -> str:
     if raw[:24].lower().lstrip().startswith(("http://", "https://", "//", "/")):
         return esc(raw)
     return "#"
-
-
-def n(value: Any) -> str:
-    try:
-        return f"{int(value):,}"
-    except (TypeError, ValueError):
-        return "—"
 
 
 def daily_dir(root: Path | None = None) -> Path:
