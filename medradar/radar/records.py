@@ -166,6 +166,21 @@ RECORD_TYPES = (
     "exchange_announcement",
     "medical_safety_alert",
     "patent_grant",
+    # Round 601b. **The sixth one, found in the data rather than in the source.**
+    #
+    # The regression test scans `scan_*.py` for `RECORD_TYPE = "..."`, which is how the first five were found. It
+    # could not see this one because `scan_rss_media.py` passes the literal on line 67 instead of declaring a
+    # constant. Queried instead against the ledger itself, 2026-12-10:
+    #
+    #     SELECT record_type, COUNT(*) FROM observation GROUP BY record_type
+    #       regulatory_record 41660 · publication 19882 · grant_award 5402 · patent_grant 800 ·
+    #       procurement_award 302 · exchange_announcement 62 · press_release 41 · **media_article 24** ·
+    #       medical_safety_alert 12 · device_recall 3
+    #
+    # 24 rows across news_devicetalks / news_medcity / news_mpo / news_odt — the 「行业媒体」 lane, which is ten of
+    # the fifty-odd items in a typical brief. It belongs here as its own type: a third-party outlet's article is
+    # not a vendor's press release, and collapsing them would make 「who said this」 unanswerable.
+    "media_article",
 )
 
 RUN_RUNNING = "RUNNING"

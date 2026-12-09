@@ -23,6 +23,11 @@ from medradar.intelligence.events.schema import dedupe  # noqa: E402
 from medradar.radar.records import PROC_PUBLISHED  # noqa: E402
 from version_row import insert_version_row  # same directory; these scripts run as files
 
+#: Round 601b. Declared, not inlined: `tools/ops/scan_*.py` are the writers this ledger has to agree with, and
+#: the regression test that checks that agreement reads this constant. Line 67 used to pass the literal, which
+#: made `media_article` invisible to the check for as long as it has existed — while 24 rows sat in the ledger.
+RECORD_TYPE = "media_article"
+
 
 def _now() -> str:
     return datetime.now(timezone.utc).isoformat(timespec="seconds")
@@ -64,7 +69,7 @@ def record_observations(store_db: str | Path, source_id: str, events: list, *, r
                        content_hash, latest_version_id, version_count, observation_status, processing_state)
                    VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
                 (
-                    digest[:32], source_id, link, "media_article", None, event.title[:300],
+                    digest[:32], source_id, link, RECORD_TYPE, None, event.title[:300],
                     link, now, now, "LIVE", None,
                     event.discovery_phase.upper(), event.event_date,
                     "date" if event.event_date else "unknown",
