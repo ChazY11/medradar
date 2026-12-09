@@ -83,7 +83,7 @@ def fetch(url: str, timeout: float = 60.0) -> tuple[int, str]:
         return error.code, error.read().decode("utf-8", errors="replace")
 
 
-def collect(base: str) -> dict[str, dict]:
+def collect(base: str, *, db: str = "") -> dict[str, dict]:
     shots: dict[str, dict] = {}
     for page in PAGES:
         status, body = fetch(base.rstrip("/") + page)
@@ -95,13 +95,23 @@ def collect(base: str) -> dict[str, dict]:
             "sha256": hashlib.sha256(text.encode("utf-8")).hexdigest()[:16],
             "text": text,
         }
+    if db:
+        shots["__data__"] = {"fingerprint": data_fingerprint(db)}
     return shots
 
 
 def write_markdown(shots: dict[str, dict], path: Path) -> None:
     lines = ["# 页面快照", "",
              "由 `tools/ops/page_snapshot.py` 生成；`--compare` 用它做逐字节对照。", ""]
+    fingerprint = (shots.get("__data__") or {}).get("fingerprint")
+    if fingerprint:
+        # HTML 注释而不是 `##`：`##` 会被 read_markdown 当成一个页面，读回来是个空页。
+        lines.append(f"<!-- data-events={fingerprint.get('events')} "
+                     f"data-newest={fingerprint.get('newest_detected') or ''} -->")
+        lines.append("")
     for page, shot in shots.items():
+        if page.startswith("__"):
+            continue  # 内部键（数据指纹）不是页面，写得进去但读不出来（第 205 轮踩到 KeyError: 'status'）
         lines.append(f"## {page}")
         lines.append("")
         lines.append(f"status={shot['status']} bytes={shot['bytes']} chars={shot['chars']} sha={shot['sha256']}")
@@ -117,7 +127,16 @@ def read_markdown(path: Path) -> dict[str, dict]:
     shots: dict[str, dict] = {}
     current: str | None = None
     body: list[str] = []
+    fingerprint: dict | None = None
     for line in path.read_text(encoding="utf-8").splitlines():
+        if line.startswith("<!-- data-events="):
+            fields = dict(token.split("=", 1) for token in line.strip("<!-> ").split() if "=" in token)
+            try:
+                fingerprint = {"events": int(fields.get("data-events", "-1")),
+                               "newest_detected": fields.get("data-newest", "")}
+            except ValueError:
+                fingerprint = None
+            continue
         if line.startswith("## "):
             if current is not None:
                 shots[current] = {"text": "\n".join(body)}
@@ -131,12 +150,25 @@ def read_markdown(path: Path) -> dict[str, dict]:
             body.append(line)
     if current is not None:
         shots[current] = {"text": "\n".join(body)}
-    return {page: {"text": shot["text"].strip()} for page, shot in shots.items()}
+    if fingerprint is not None:
+        shots["__data__"] = {"fingerprint": fingerprint}
+    # **不要**在这里过滤 `__`：指纹要随快照一起读回来，过滤掉就等于没存（第 206 轮）。
+    # 页面循环各自跳过 `__`，那是消费侧的责任。
+    return {page: ({"text": shot["text"].strip()} if "text" in shot else shot)
+            for page, shot in shots.items()}
 
 
 def compare(before: dict[str, dict], after: dict[str, dict]) -> int:
     failures = 0
+    # 数据指纹不一致时，内容差异属预期——必须说出来，否则"3 页不同"分不清是回归还是长数据。
+    was = before.get("__data__", {}).get("fingerprint")
+    now = after.get("__data__", {}).get("fingerprint")
+    if was and now and was.get("events") != now.get("events"):
+        print(f"    ! 数据在这段时间变了（事件 {was.get('events')} → {now.get('events')}，"
+              f"最新发现 {now.get('newest_detected') or '—'}）：内容差异属预期，不能当作回归")
     for page in dict.fromkeys([*before, *after]):
+        if page.startswith("__"):
+            continue
         # 两侧都再过一次规范化：这样**护栏升级之后旧基线仍然可用**
         # （实测第 182 轮：给正则加了静态资源指纹之后，旧基线里还留着 `?v=b44679bb`，对比全是假报警）。
         was = normalise(before.get(page, {}).get("text") or "")
@@ -164,15 +196,38 @@ def compare(before: dict[str, dict], after: dict[str, dict]) -> int:
     return failures
 
 
+def data_fingerprint(db: str) -> dict:
+    """记录抓取时刻的事件库状态（行数 + 最新发现时间）。
+
+    为什么需要它（第 204 轮实测）：部署后立刻用 20 分钟前的快照对比，得到「3 页不同」——
+    不是回归，而是这段时间扫描链插入了新事件，页面内容本来就该变。没有这个指纹，
+    「0 页不同」与「N 页不同」都无法解释：你分不清是代码改了还是数据长了。
+    """
+    import sqlite3
+
+    try:
+        connection = sqlite3.connect(f"file:{db}?mode=ro", uri=True)
+        count, newest = connection.execute(
+            "SELECT COUNT(*), MAX(COALESCE(first_detected_at, '')) FROM intel_event").fetchone()
+        connection.close()
+        return {"events": count or 0, "newest_detected": newest or ""}
+    except (sqlite3.Error, OSError):
+        return {"events": -1, "newest_detected": ""}
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="page_snapshot")
     parser.add_argument("--base", default="http://127.0.0.1:8791")
     parser.add_argument("--save", default="")
     parser.add_argument("--compare", default="")
+    parser.add_argument("--db", default="/srv/medradar/data/radar/radar.db",
+                        help="事件库：抓取时记录数据指纹，用来解释内容差异是否属预期")
     args = parser.parse_args(argv)
 
-    shots = collect(args.base)
+    shots = collect(args.base, db=args.db)
     for page, shot in shots.items():
+        if page.startswith("__"):
+            continue
         print(f"    {shot['status']} {page:22s} {shot['bytes']:>8} 字节 · sha {shot['sha256']}")
 
     if args.save:
@@ -181,7 +236,7 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.compare:
         before = read_markdown(Path(args.compare))
-        after = {page: {"text": shot["text"]} for page, shot in shots.items()}
+        after = {page: {"text": shot["text"]} for page, shot in shots.items() if not page.startswith("__")}
         failures = compare(before, after)
         print(f"  对比结果：{failures} 页不同")
         return 1 if failures else 0
