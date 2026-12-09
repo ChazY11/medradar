@@ -107,7 +107,12 @@ step hkex_news "$PY" tools/ops/scan_hkex.py --days 3 --store "$DB"
 # Round 174: A 网络此前只有 SEC（美国）与披露易（香港）。巨潮是第一条中国 A 股来源——
 # 中国械企在 510(k) 里频繁出现，而它们在自家交易所公告了什么，我们此前完全看不到。
 step cninfo "$PY" tools/ops/scan_cninfo.py --days 14 --limit 30 --store "$DB"
-step openfda "$PY" tools/ops/scan_regulatory.py --days 3 --store "$DB"
+# 第 205 轮实测：openFDA 的数据集**上游滞后约 40 天**（`sort=date_received:desc` 返回的最新记录是
+# 2026-10-30，而当天是 2026-12-09）。所以 3 天窗口里**永远没有数据**——四个 openfda 子源因此在
+# 判定上「有产出但事件全旧」，被新鲜度规则降为 DEGRADED。
+# 用 60 天窗口重跑同一天：maude +35、510k +229、pma +164、recall +96（18 秒，store 幂等不会重复计数）。
+# 窗口放宽的代价是「多一次翻页」，收益是不再漏掉上游滞后的那一段。
+step openfda "$PY" tools/ops/scan_regulatory.py --days 60 --store "$DB"
 # Round 127: `openfda` is one ledger row covering three sub-sources, so its cadence hid which of them was late.
 # The scanner already prints one line per sub-source; record those as their own rows so the latency report can name the slow one.
 split_openfda() {
