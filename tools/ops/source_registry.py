@@ -19,6 +19,7 @@
 from __future__ import annotations
 
 import argparse
+import os
 import json
 import sqlite3
 import sys
@@ -234,10 +235,41 @@ def event_cadence(db: str) -> dict[str, tuple[float, int]]:
     return out
 
 
+def latest_event_date(db: str) -> dict[str, str]:
+    """每个源**我们库里最新的事件日期**（用于和上游对照）。"""
+    try:
+        connection = sqlite3.connect(f"file:{db}?mode=ro", uri=True)
+        rows = connection.execute(
+            "SELECT source_id, MAX(COALESCE(source_published_at, event_date)) "
+            "FROM intel_event GROUP BY source_id").fetchall()
+        connection.close()
+    except sqlite3.Error:
+        return {}
+    return {str(source_id): str(newest)[:10] for source_id, newest in rows if newest}
+
+
+def upstream_latest_dates() -> dict[str, str]:
+    """读 `upstream_latest.py` 写的缓存；没有缓存就返回空（判定退回按节拍算）。"""
+    import json
+
+    root = Path(os.environ.get("MEDRADAR_RADAR_DIR", "/srv/medradar/data/radar"))
+    try:
+        raw = json.loads((root / "cache" / "upstream_latest.json").read_text(encoding="utf-8") or "{}")
+    except (OSError, json.JSONDecodeError):
+        return {}
+    out: dict[str, str] = {}
+    for source_id, entry in raw.items():
+        if isinstance(entry, dict) and entry.get("latest"):
+            out[str(source_id)] = str(entry["latest"])[:10]
+    return out
+
+
 def classify(row: dict, *, produced_events: bool,
              event_age_hours: float | None = None,
              expected_gap_days: float | None = None,
-             distinct_dates: int = 0) -> tuple[str, str]:
+             distinct_dates: int = 0,
+             our_latest: str | None = None,
+             upstream_latest: str | None = None) -> tuple[str, str]:
     """(状态, 依据)。依据必须能被别人复核。"""
     observations = int(row.get("observations_total") or 0)
     failures = int(row.get("consecutive_failures") or 0)
@@ -268,6 +300,15 @@ def classify(row: dict, *, produced_events: bool,
         return "DEGRADED", f"连续失败 {failures} 次（最近成功 {age:.1f} 小时前）"
     if age is not None and age > cadence * 2 + 6:
         return "DEGRADED", f"最近成功 {age:.1f} 小时前，超过预期周期 {cadence:.0f}h 的两倍"
+    # 第 217 轮：**先问「是否追平上游」，再问「距今多久」**。
+    # 起因（ENG-215 实测）：openfda_510k 判 DEGRADED（10 天），而上游 decision_date 最新也是
+    # 2026-11-29，我们库里同样是 2026-11-29——追平了。FDA 的 510(k)/PMA 是**成批公布**的：
+    # 一批几十条、然后一周多空档，中位间隔算出 1 天、窗口 4 天，批间空档就判陈旧。
+    # 对这类源，正确的问句是「我们有没有上游最后一个记录」，不是「距今多久」。
+    if our_latest and upstream_latest and str(our_latest)[:10] >= str(upstream_latest)[:10]:
+        return "OPERATIONAL", (f"已追平上游（我们 {str(our_latest)[:10]} · 上游 {str(upstream_latest)[:10]}）"
+                               f"——上游自己没有更新的记录，不是我们漏采")
+
     if produced_events:
         # 第 203 轮：OPERATIONAL 不能只要求「有事件」，还要要求**事件是新的**。
         # 反例实测：uspto_patents 每轮都产出 20 条，但那些行来自一张 91 天没更新的本地表
@@ -352,6 +393,8 @@ def main(argv: list[str] | None = None) -> int:
     real_events = event_counts(args.db)
     event_ages = latest_event_age_hours(args.db)
     cadences = event_cadence(args.db)
+    ours_latest = latest_event_date(args.db)
+    upstreams = upstream_latest_dates()
     by_id = {str(row["source_id"]): row for row in rows}
     registry: list[dict] = []
     for source_id, row in by_id.items():
@@ -359,7 +402,9 @@ def main(argv: list[str] | None = None) -> int:
         gap_days, distinct = cadences.get(source_id, (0.0, 0))
         state, why = classify(row, produced_events=produced,
                               event_age_hours=event_ages.get(source_id),
-                              expected_gap_days=gap_days, distinct_dates=distinct)
+                              expected_gap_days=gap_days, distinct_dates=distinct,
+                              our_latest=ours_latest.get(source_id),
+                              upstream_latest=upstreams.get(source_id))
         registry.append({
             "source_id": source_id,
             "label": row.get("label") or "",

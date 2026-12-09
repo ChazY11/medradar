@@ -90,3 +90,41 @@ def test_the_grace_is_one_day_not_a_loose_allowance():
     state, why = module.classify(_row(), produced_events=True,
                                  event_age_hours=9 * 24, expected_gap_days=1, distinct_dates=30)
     assert state == "DEGRADED", why
+
+
+def test_catching_up_with_the_upstream_beats_the_clock():
+    """回归断言，数字来自 ENG-216 的真实探测：
+
+        openfda_510k  我们 2026-11-29 · 上游 2026-11-29  → 必须 OPERATIONAL
+        openfda_pma   我们 2026-11-27 · 上游 2026-11-27  → 必须 OPERATIONAL
+        openfda_maude 我们 2026-10-10 · 上游 2026-10-30  → 必须 DEGRADED（真差 20 天）
+    """
+    module = _registry()
+    for ours, theirs in (("2026-11-29", "2026-11-29"), ("2026-11-27", "2026-11-27")):
+        state, why = module.classify(_row(), produced_events=True,
+                                     event_age_hours=10 * 24, expected_gap_days=1, distinct_dates=30,
+                                     our_latest=ours, upstream_latest=theirs)
+        assert state == "OPERATIONAL", f"{ours} vs {theirs} 是追平，不该降级：{why}"
+        assert "追平上游" in why, "理由必须写清「追平」，否则读者以为是新鲜"
+
+
+def test_being_behind_the_upstream_still_degrades():
+    module = _registry()
+    state, why = module.classify(_row(), produced_events=True,
+                                 event_age_hours=60 * 24, expected_gap_days=1, distinct_dates=10,
+                                 our_latest="2026-10-10", upstream_latest="2026-10-30")
+    assert state == "DEGRADED", why
+
+
+def test_without_an_upstream_probe_the_rule_falls_back_to_the_measured_rhythm():
+    """探测失败（如 openfda_recall 的 HTTP 500）不能把源判成「健康」，也不能判成坏——
+    退回按实测节拍算。"""
+    module = _registry()
+    state, _ = module.classify(_row(), produced_events=True,
+                               event_age_hours=2 * 24, expected_gap_days=1, distinct_dates=30,
+                               our_latest="2026-12-02", upstream_latest=None)
+    assert state == "OPERATIONAL", "没有上游探测时应按节拍判定，而不是拒绝判定"
+    state, _ = module.classify(_row(), produced_events=True,
+                               event_age_hours=60 * 24, expected_gap_days=1, distinct_dates=30,
+                               our_latest="2026-10-10", upstream_latest=None)
+    assert state == "DEGRADED"

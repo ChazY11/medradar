@@ -28,6 +28,11 @@ GUARDED = {
     "Path": r"from pathlib import Path\b|import pathlib\b",
     "pickle": r"import pickle\b",
     "ThreadPoolExecutor": r"import .*ThreadPoolExecutor",
+    # 第 217 轮补：`os` 是第五个被漏掉的名字（source_registry 里用 os.environ 却没导入）。
+    # 只查「用到就一定要导入」的那几个——不追求通用未定义名分析（误报率高）。
+    "os": r"^import os\b|^import os,",
+    "json": r"^import json\b|import json,",
+    "statistics": r"^import statistics\b|from statistics import",
 }
 
 
@@ -43,9 +48,13 @@ def test_no_module_uses_path_without_importing_it():
     for path in _python_files():
         text = path.read_text(encoding="utf-8", errors="replace")
         for name, import_pattern in GUARDED.items():
-            if not re.search(rf"\b{name}\(", text):
+            # 只认**裸名字**调用：`snapshot.statistics(...)` 是对象方法，不是模块
+            # （第 217 轮实测：memory_probe.py 就这么被误报）。
+            if not re.search(rf"(?<![.\w]){name}\(", text):
                 continue
-            if re.search(import_pattern, text):
+            # 必须带 re.M：`^import json` 只在文件首行匹配，否则每个文件都会误报
+            # （第 217 轮实测：admin.py 与 memory_probe.py 明明导入了，却被告发）。
+            if re.search(import_pattern, text, re.M):
                 continue
             try:
                 ast.parse(text)
