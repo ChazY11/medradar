@@ -367,7 +367,21 @@ details.repeat-detail[open]>summary{opacity:1;margin-bottom:8px}
 /* Round 547. The selector is answered in the browser, so it has to look like something you can press — the site had
    no button style at all before this, because it had no buttons. 44px minimum height is the touch target rule the nav
    already follows (round 385). */
+/* Round 557. Search and sort over rows the page already holds. Both are inside `.daily-filter-tools[hidden]`
+   until the script runs, so a browser without JavaScript sees the page exactly as it was. */
 .daily-filter{display:flex;flex-wrap:wrap;gap:7px;align-items:center;margin:0 0 16px}
+.daily-filter-modes{display:flex;flex-wrap:wrap;gap:7px;align-items:center}
+.daily-filter-tools{display:flex;flex-wrap:wrap;gap:6px;align-items:center;width:100%}
+.daily-filter-tools input[type="search"]{font:inherit;font-size:.88rem;flex:1 1 160px;min-width:0;
+  min-height:38px;padding:7px 11px;border:1px solid var(--line-strong);border-radius:8px;
+  background:var(--card);color:var(--fg)}
+.daily-filter-tools input[type="search"]:focus{outline:2px solid var(--accent);outline-offset:1px;border-color:var(--accent)}
+.daily-filter-tools select{font:inherit;font-size:.86rem;min-height:38px;padding:7px 9px;
+  border:1px solid var(--line-strong);border-radius:8px;background:var(--card);color:var(--fg-soft)}
+@media(max-width:560px){
+  .daily-filter-tools input[type="search"],
+  .daily-filter-tools select{min-height:44px}
+}
 .daily-filter button{font:inherit;font-size:.85rem;min-height:38px;padding:7px 12px;cursor:pointer;
   border:1px solid var(--line-strong);border-radius:999px;background:var(--card);color:var(--fg-soft);
   display:inline-flex;align-items:center;gap:5px;transition:background .12s,color .12s,border-color .12s}

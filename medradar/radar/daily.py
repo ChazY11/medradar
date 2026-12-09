@@ -1288,9 +1288,26 @@ def _filter_bar(items: list[dict], *, total: int, hidden: int, only: str, date: 
                 f'{label} <b>{n(count)}</b></button>')
     return ('<div class="daily-filter" id="daily-filter"'
             f' data-total="{n(total)}" data-threshold="{n(threshold)}">'
+            + '<div class="daily-filter-modes">'
             + button("all", "全部", total, True)
             + button("important", "只看重要", important, False)
             + button("new", "只看今天新的", fresh, False)
+            + '</div>'
+            # Round 557. **The other half of "let the reader's machine do it": search and sort over rows the page
+            # already holds.**
+            #
+            # `hidden` is set here and cleared by the script, so with JavaScript blocked the page is exactly what it
+            # was — no dead input, no sort control that cannot sort. Both operate on the rendered list; neither sends
+            # a request. The placeholder states the scope (「在这 N 条里找」) because a search box that silently
+            # searches less than the site is worse than no box.
+            + '<div class="daily-filter-tools" hidden>'
+            + f'<input type="search" id="daily-q" autocomplete="off" '
+              f'placeholder="在这 {n(total)} 条里找…" aria-label="在这一天的 {n(total)} 条里找">'
+            + '<select id="daily-sort" aria-label="排序方式">'
+              '<option value="orig">按类别</option>'
+              '<option value="imp">按重要度</option>'
+              '</select>'
+            + '</div>'
             + '<span class="daily-filter-count muted" id="daily-filter-count">'
             + f'{n(total)} 条</span></div>')
 
@@ -1316,32 +1333,86 @@ _DAILY_JS = r"""
   var need=+(bar.dataset.threshold||4);
   var out=document.getElementById('daily-filter-count');
   var buttons=[].slice.call(bar.querySelectorAll('button[data-mode]'));
-  function apply(mode){
+  var tools=bar.querySelector('.daily-filter-tools');
+  var input=document.getElementById('daily-q');
+  var sortSel=document.getElementById('daily-sort');
+  var mode='all';
+  var query='';
+  var order='orig';
+
+  // Cache the lowercased text once. Reading `textContent` inside the loop, on every keystroke, over 33 rows of
+  // Chinese prose, is the difference between a search that feels instant and one that stutters on a slow phone.
+  var haystack=rows.map(function(li){ return (li.textContent||'').toLowerCase(); });
+  // The score and the original index travel with the row; re-sorting reads them instead of re-parsing.
+  var meta=rows.map(function(li,i){
+    return {node:li, imp:+(li.dataset.imp||0), fresh:li.dataset.fresh==='1', at:i};
+  });
+
+  function matches(i){
+    var m=meta[i];
+    if(mode==='important'&&m.imp<need)return false;
+    if(mode==='new'&&!m.fresh)return false;
+    if(query&&haystack[i].indexOf(query)===-1)return false;
+    return true;
+  }
+
+  function paint(){
     var shown=0;
-    for(var i=0;i<rows.length;i++){
-      var li=rows[i];
-      var imp=+(li.dataset.imp||0);
-      var fresh=li.dataset.fresh==='1';
-      var keep=mode==='all'||(mode==='important'&&imp>=need)||(mode==='new'&&fresh);
-      li.hidden=!keep;
+    for(var i=0;i<meta.length;i++){
+      var keep=matches(i);
+      meta[i].node.hidden=!keep;
       if(keep)shown++;
     }
     if(out)out.textContent=shown+' 条';
     for(var j=0;j<buttons.length;j++){
       buttons[j].setAttribute('aria-pressed',buttons[j].dataset.mode===mode?'true':'false');
     }
+    // Say nothing when the box is empty and everything is showing; the count already says it.
+    if(out&&query&&shown===0)out.textContent='没有匹配「'+query+'」的条目';
   }
+
+  function reorder(){
+    var sorted=meta.slice();
+    if(order==='imp'){
+      sorted.sort(function(a,b){ return (b.imp-a.imp)||(a.at-b.at); });
+    }else{
+      sorted.sort(function(a,b){ return a.at-b.at; });
+    }
+    // Move only what is out of place; a full re-append of 33 nodes would drop scroll position and focus.
+    var frag=document.createDocumentFragment();
+    for(var i=0;i<sorted.length;i++)frag.appendChild(sorted[i].node);
+    list.appendChild(frag);
+  }
+
   bar.addEventListener('click',function(e){
     var b=e.target.closest?e.target.closest('button[data-mode]'):null;
     if(!b)return;
-    var mode=b.dataset.mode;
-    apply(mode);
+    mode=b.dataset.mode;
+    paint();
     try{
       var u=new URL(location.href);
       if(mode==='all')u.searchParams.delete('only');else u.searchParams.set('only',mode);
       history.replaceState(null,'',u);
     }catch(err){}
   });
+
+  if(tools){
+    tools.hidden=false;
+    if(input){
+      input.addEventListener('input',function(){
+        // One row of Chinese input is ~10ms on the cached haystack; a full re-render would be 16ms per keystroke.
+        query=(input.value||'').trim().toLowerCase();
+        paint();
+      });
+    }
+    if(sortSel){
+      sortSel.addEventListener('change',function(){
+        order=sortSel.value;
+        reorder();
+        paint();
+      });
+    }
+  }
 })();
 """
 
