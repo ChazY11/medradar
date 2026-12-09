@@ -376,6 +376,28 @@ def _archive_block(item: Mapping[str, Any], shown_duns: set[str] | None = None) 
                    '<span class="muted">（全部历史，不是近期；'
                    + (f'最新一条 {esc(newest)}' if newest else '数据库未给出最新日期')
                    + '；按召回方名称匹配）</span>。</p>')
+    elif "recalls" in context and context.get("name"):
+        # Round 569. **「No recalls on file」 is the best thing a reader can learn about a company, and it printed
+        # nothing.**
+        #
+        # Round 568 fixed the same shape for `trials`; this is the other field the collector defaults to 0 and the
+        # renderer treats as absence. Measured 2026-12-09 on `/`: five rows, every one carrying a recall count
+        # (1,466 / 33 / 7) — but the branch prints only when the count is non-zero, so a clean record and an unrun
+        # query look identical: no line at all.
+        #
+        # A development director reading a merger wants that line either way. The risk reading is 「this firm has
+        # 1,466 recalls」; the reassurance reading is 「zero, and here is the window it was measured over」. Silence
+        # gives neither, and the founder's fifth rule says an unprovable place goes into 「还不知道的」.
+        #
+        # The three-way split matches `trials`: a key that is present and 0 is a real measurement, a missing key is
+        # a query that never ran.
+        entity += ('<p class="small muted">FDA 召回库里以该企业为<b>召回方</b>的记录 '
+                   '<b>0</b> 条'
+                   '<span class="muted">（全部历史；按召回方名称匹配——这是「这个名字下没有」，'
+                   '不是「这家从没被召回过」，子公司可能记在别的名字下）</span>。</p>')
+    elif context.get("name"):
+        entity += ('<p class="small muted">这一条的召回检索<span class="muted">还没跑过</span>，'
+                   '所以这里不写「0 条」。</p>')
     return entity
 
 

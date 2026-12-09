@@ -65,8 +65,17 @@ def test_the_window_is_never_implied():
     assert "按召回方名称匹配" in out
 
 
-def test_zero_says_nothing_rather_than_zero():
-    assert "FDA 召回库" not in daily._archive_block(_item(recalls=0))
+def test_zero_does_not_claim_a_clean_record():
+    """Round 569. The guard is the same as round 568's for trials: a bare 「0 条」 would read as 「never recalled」,
+    when the name match is what returned nothing — a subsidiary files under its own name.
+
+    What changed is silence. Measured 2026-12-09 on `/`: every visible row carried a recall count (1,466 / 33 / 7);
+    a row with a clean record printed no line at all, which is indistinguishable from a query that never ran. The
+    page now says zero *and* the window, which is the reassurance reading a reader wants for a merger.
+    """
+    out = daily._archive_block(_item(recalls=0))
+    assert "<b>0</b> 条" in out, "zero is a measurement and should be printed as one"
+    assert "不是「这家从没被召回过」" in out, "and it must not read as a clean record"
 
 
 def test_a_one_word_company_is_specific_unless_it_is_a_category_word():
