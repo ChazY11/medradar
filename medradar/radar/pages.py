@@ -4767,9 +4767,27 @@ def _entry_note(history: Sequence[Mapping[str, Any]] | None = None) -> str:
     except Exception:  # noqa: BLE001 - no measurement, fall back to the relay wording
         _dom = {}
     if _dom.get("ready"):
+        # Round 544b. **The warning above and this sentence contradicted each other.**
+        #
+        # Round 544 added 「⚠ 这是 N 天前的测量，没有定时任务在刷新它」 to 条款 3, and the paragraph right below it still
+        # said 「可以直接发给同事」. Measured on the live page straight after the deploy: both lines, three lines apart.
+        # A reader cannot act on 「send it to a colleague」 and 「nobody has checked this in a week」 at the same time.
+        #
+        # So the invitation is conditional on the same measurement being recent. The address itself is worth printing
+        # either way; what is withdrawn is the assurance.
+        _checked = str(_dom.get("checked_at") or "")
+        _stale = True
+        try:
+            from datetime import datetime as _dt, timezone as _tz
+
+            _stale = (_dt.now(_tz.utc) - _dt.fromisoformat(_checked.replace("Z", "+00:00"))).days >= 3
+        except Exception:  # noqa: BLE001 - unreadable stamp is treated as stale
+            _stale = True
+        _aside = ('（最后一次实测是 ' + esc(_checked[:10]) + '，此后没有刷新——发出去之前先点一下确认它还在。）'
+                  if _stale else '（稳定地址，证书自动续期）——可以直接发给同事。')
         return (f'<p class="small muted">公网入口：<b>https://{esc(str(_dom.get("domain") or "medradar.icu"))}</b>'
-                '（稳定地址，证书自动续期）——可以直接发给同事。'
-                '免费档中继仍在跑，但只作备用。<a href="/ops">入口状态 →</a></p>')
+                + _aside
+                + '免费档中继仍在跑，但只作备用。<a href="/ops">入口状态 →</a></p>')
     if not stamps:
         return ('<p class="small muted">公网入口：免费档中继，地址会轮换——'
                 '不要把它当成可长期引用的链接。<a href="/ops">入口状态 →</a></p>')

@@ -63,3 +63,27 @@ def test_the_measurement_date_is_still_printed():
     block = _block()
     assert "测量于" in block
     assert "_checked[:16]" in block
+
+
+def test_the_invitation_is_withdrawn_when_the_measurement_is_stale():
+    """Round 544b. **The warning and the invitation contradicted each other, three lines apart.**
+
+    Round 544 added 「⚠ 这是 N 天前的测量，没有定时任务在刷新它」 to 条款 3, and the paragraph under it still read
+    「（稳定地址，证书自动续期）——可以直接发给同事」. Measured on the live page straight after the deploy: both lines.
+    A reader cannot act on 「send it to a colleague」 and 「nobody has checked this in a week」 at the same time.
+
+    The address is printed either way; what is withdrawn is the assurance.
+    """
+    start = SOURCE.index('if _dom.get("ready"):')
+    block = SOURCE[start:start + 1800]
+    assert "_stale" in block
+    assert "可以直接发给同事" in block
+    assert "先点一下确认它还在" in block
+    # the two are alternatives, not both printed
+    assert "if _stale else" in block
+
+
+def test_an_unreadable_stamp_is_treated_as_stale():
+    start = SOURCE.index('if _dom.get("ready"):')
+    block = SOURCE[start:start + 1800]
+    assert "unreadable stamp is treated as stale" in block
