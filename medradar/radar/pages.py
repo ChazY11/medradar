@@ -5511,7 +5511,19 @@ def sources_page(*, meta: Mapping[str, Any], coverage: Mapping[str, Any] | None 
             f'<td class="small"><code>{esc(str(item.get("url") or ""))}</code></td></tr>'
             for item in (tunnel_state.get("history") or []))
         tunnel_block = (
-            '<h2>公网入口</h2>'
+            # Round 589. **Two pages disagreed about the front door, and the one readers open was the wrong one.**
+            #
+            # Measured 2026-12-09: `/ops` renders `_domain_block()` and says 「稳定地址：medradar.icu——已就绪」,
+            # because `domain_state.json` carries `ready: true` with 80 and 443 listening. This page never read
+            # that file, so it opened with 「当前地址：https://3ed9f601cf416a.app.lhr.life」 and two paragraphs
+            # about how the relay rotates every twenty minutes. Both addresses answer, but measured over the same
+            # minute the relay took **7.93 s** and the domain **0.052 s** — the page was handing the slow one to
+            # the reader as the address, and burying the fast one behind a maintainer-only route.
+            #
+            # The domain block goes first and keeps its own 「稳定地址」 heading; the relay stays below it, because
+            # it is a real fallback and the rotation numbers are still true for it.
+            _domain_block()
+            + '<h2>公网入口</h2>'
             f'<p class="small">当前地址：<code>{esc(str(tunnel_state.get("url")))}</code></p>'
             '<p class="muted small">隧道是<b>出站</b> ssh 连接（localhost.run 免费档），'
             '中继在自己的域名上终结 TLS 再转发到本机 8791。免费档会周期性换子域，'
