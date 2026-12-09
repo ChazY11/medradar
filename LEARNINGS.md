@@ -1,3 +1,47 @@
+## 2026-12-09 — 我想为症状改创始人的排序规则，四个测试拦住了
+
+2026-12-09 的简报有 6 条 FDA 召回：Datascope 的 Cardiosave IABP（自动充气失败报警）、Abbott 的 GLP 离心模块、
+RayOne 人工晶体等。它们排在**第 17、18、19、23、24、25 位**，而 10 条 510(k) 清关排在 4–13 位。首页只显示 5 条，
+一条召回都看不到。
+
+我的判断：KIND_ORDER 里 clearance 和 pproval 同级（都是 2），而 
+egulatory 是 4，所以一条 importance 3
+的 IABP 召回排在 importance 2 的清关之后。我把 clearance 降到 5，让召回浮上来。改完两处表格一致、页面排序如我所愿。
+
+**跑测试，4 条红了**，都来自 	est_the_ranking_tiers_follow_the_founder_list.py：
+
+    test_clearance_shares_the_approval_tier
+    test_clearance_outranks_regulatory
+    test_the_whole_list_is_in_the_founders_order
+    test_a_clearance_sorts_before_a_regulatory_change_whatever_the_scores
+
+读那个文件的头，Round 374 写得很清楚：
+
+> The list, verbatim: 「优先呈现大型并购、关键技术授权、新型医疗器械审批、重大临床结果和重要监管变化」
+>
+> KIND_ORDER had clearance at 4 and 
+egulatory at 3, so **an FDA clearance for a new device ranked below a
+> Medicare coverage policy change** — the list inverted for exactly the category the founder names third.
+
+**510(k) 就是「新型医疗器械审批」。** 每一次 clearance 都是「这个新器械可以上市」。它和 PMA 同级是对的。
+
+而我以为属于「低价值的注册数据」的 510(k)，在代码里另有一处说得更准：
+
+    #  Round 403: registration is the highest-volume, lowest-value lane. Measured 2026-12-07, a three-day window
+    #  still returned 50 rows because pageSize=50 is the real cap, so a 66-item brief was 43 trials
+
+**「低价值的注册数据」指的是 	rial（ClinicalTrials 注册），不是 510(k)。**
+
+所以 6 条召回排 17–25 位**不是缺陷，是规则的正常结果**。我改的是症状，代价是推翻创始人明确写下、并且已经
+被一次真实倒置教训过的规则。
+
+**回滚了。** 两个表格恢复原值，测试全绿（3957 passed）。
+
+判断链上我错在这一步：看到「重要的事排在后面」就断定排序错了，没有先问**这条排序规则是谁定的、为什么**。
+clearance 和 pproval 同级这个事实，在文件里有一条 2026-12-06 的测量撑着（SteriLance 足跟安全采血针的
+510(k) 排在两条监管变化之下）——我改之前没读它。
+
+
 ## 2026-12-08 — 守卫的误伤率是 1/103，而我把那 1 条查清楚了才没有去改它
 
 要判断「_ungrounded 丢判断」是不是太严，先量它丢多少：四天的简报，**103 条里判断被丢 1 条**（12-05 到 12-08：
