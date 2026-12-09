@@ -272,6 +272,51 @@ MemoryHigh=448M、MemoryMax=768M。2 worker 合计 **790 MB > 805 MB 的 MemoryM
 
 单页 HTML 只有 60 KB，留下 20 MB 说明渲染时的中间结构没有被还回去。
 
+### round 560：把 318 MB 移出了启动窗口，但没有消除它
+
+生产 unit 设了 MEDRADAR_INPROCESS_WARMUP=0，也跑着外部 medradar-warm.service。那个变量只关掉了一条预热路径：
+
+`
+MEDRADAR_INPROCESS_WARMUP=0
+  ├─ medradar-warmup 线程（radar 页面预热）   ✓ 被关掉（L1633）
+  └─ dataset-warm 线程（加载整个 Dataset）    ✗ 仍在跑（L703 的 _delayed_warm）
+`
+
+逐秒观测证实：启动后**平了 14 秒**，然后 18 秒内爬 318 MB。14 秒正是 	ime.sleep(5.0) 加负载闸门轮询。
+现在两条路径都看这个变量。
+
+**改后逐秒（同一 unit，同一机器）：**
+
+`
+t+ 2s  109 MB     t+14s  148 MB     t+30s  148 MB
+t+ 8s  120 MB     t+20s  148 MB     t+60s  150 MB   ← 稳定，不再爬
+MemoryCurrent 447 -> 205 MB
+`
+
+**但这不是终结，只是推迟。**预热服务会打 /device? 和 /company?，两个都碰 dataset，所以 90 秒后：
+
+`
+t+10s  452 MB      /api/meta 200
+t+90s  457 MB      MemoryCurrent 448 MB   ← 回到原样
+`
+
+**真正的稳态大头是 _load_initial()，实测拆开：**
+
+`
+start                    11 MB
+import load_dataset      17 MB
+load_dataset            201 MB   (+184)   events 91,663 条 与 events_by_id 91,663 条 —— 同一批数据两遍
+device_index()          332 MB   (+131)   _load_initial 里无条件调用
+`
+
+**两条具体的、可验证的优化线索：**
+
+1. events list 与 events_by_id dict 装的是同一批 91,663 条记录。只留 dict 是数据结构改动，风险中等
+2. device_index() 131 MB，在冷启动时无条件建。只有 Device Explorer 需要它
+
+**这一轮改动的真实价值**：一个**手动重启**（不走预热服务）现在稳态在 150 MB 而不是 372 MB；
+启动窗口里不再有 318 MB 的爬升和首屏抢 CPU。**有预热流量时，稳态不变。**
+
 ### 所以开 2 worker 的前提写清楚了
 
 不是加内存就行，是**先把 244 MB 的基础降下来**——否则 2 worker 是 780 MB 起步。
