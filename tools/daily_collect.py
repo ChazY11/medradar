@@ -1622,7 +1622,24 @@ def enrich_with_llm(items: list[dict[str, Any]], *, key: str, model: str,
             "你是医疗器械行业情报编辑。对下面每一条，给出五个字段："
             "kind（只能是 merger / approval / clinical / regulatory / clearance / trial / other 之一）、"
             "summary（25 个汉字以内的中文摘要，只写这条自己说了什么，不要推测影响）、"
-            "importance（1-5 的整数，5 最重要；并购与审批高于常规清关）、"
+            # Round 575. **The scoring rule named two kinds and left the rest to chance.**
+            #
+            # The old text was one clause: 「并购与审批高于常规清关」. Measured 2026-12-09: the brief carried six FDA
+            # recalls — an intra-aortic balloon pump whose inflation alarm can fail, a GLP centrifuge module, an
+            # intraocular lens — and the model scored **3, 3, 3, 2, 2, 2**. The reason is in the instruction: it said
+            # where mergers and approvals sit relative to routine clearances and said nothing about a device already
+            # on the market being pulled. 「regulatory」 had no anchor, so the model treated it as neither.
+            #
+            # This is why round 574's fix was wrong in kind: demoting `clearance` in `KIND_ORDER` would have moved the
+            # rows without asking who assigns the number. The number comes from here.
+            #
+            # The added clause gives an anchor with a boundary, not an instruction to inflate: the top band is for a
+            # failure that can hurt a patient or stop therapy, the low band for a label or instruction correction.
+            # That is FDA's own distinction between a device that may cause harm and one whose paperwork is wrong.
+            "importance（1-5 的整数，5 最重要）。参照：并购与审批高于常规清关；"
+            "召回、安全通告、停用令这类**已上市器械的风险**，按后果给分——"
+            "标题写明失效可能伤害患者或中断治疗的给 4 或 5，只是标签或说明书更正的给 2 或 3，"
+            "不因为是「监管」一类就压到低分、也不因为写了「召回」就一律给高分。"
             "why（40 个汉字以内，**这条为什么值得一类研发人员知道**。必须能指回标题或摘要里的字，"
             "不能引入标题没有的公司、数字或监管程序。这会被印成「分析判断」。）、"
             "unknown（30 个汉字以内，**要判断它的影响还缺什么**——例如「未披露交易金额」「未说明产品是否已在中国注册」。"
