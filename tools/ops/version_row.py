@@ -98,6 +98,16 @@ def insert_version_row(connection: Any, *, observation_id: str, digest: str, cap
          version, None, None, first_observed, event_at, event_at_prec or "unknown",
          published, published_prec or "unknown", record_type, title, url, run_id, phase),
     )
+    # Round 582b. **The pointer, not just the row.**
+    #
+    # Measured in an empty store after round 582: the version row was written with the ledger's 32-character id
+    # (`8816133f…`) and `observation.latest_version_id` still held the writer's 64-character digest
+    # (`3a58a924…ef6ba2fd…`), because the INSERT that set it runs before this function and nothing updated it after.
+    # `ledger_integrity` then reported one orphan version: a version row whose id no observation points at.
+    #
+    # So the update belongs here: this function is the only place that knows the correct id.
+    connection.execute("UPDATE observation SET latest_version_id = ? WHERE observation_id = ?",
+                       (version, observation_id))
     return version
 
 
