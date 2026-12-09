@@ -22,6 +22,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from medradar.intelligence.events import health_canada  # noqa: E402
 from medradar.intelligence.events.schema import dedupe  # noqa: E402
 from medradar.radar.records import PROC_PUBLISHED  # noqa: E402
+from version_row import insert_version_row  # same directory; these scripts run as files
 
 SOURCE_ID = "health_canada"
 RECORD_TYPE = "device_recall"
@@ -74,9 +75,17 @@ def record_observations(store_db: str | Path, events: list, *, run_id: str) -> d
                     event.discovery_phase.upper(), event.event_date,
                     "date" if event.event_date else "unknown",
                     event.source_published_at, "date" if event.source_published_at else "unknown",
-                    None, "unknown", now, run_id, digest, None, 0, "ACTIVE", PROC_PUBLISHED,
+                    None, "unknown", now, run_id, digest, digest, 1, "ACTIVE", PROC_PUBLISHED,
                 ),
             )
+            # Round 581. The version row the ledger was promised. See tools/ops/version_row.py.
+            insert_version_row(
+                connection, observation_id=digest[:32], version_id=digest, captured_at=now,
+                run_id=run_id, source_id=SOURCE_ID,
+                record={"source": SOURCE_ID, "title": event.title[:300],
+                        "event_date": event.event_date,
+                        "source_published_at": event.source_published_at,
+                        "discovery_phase": event.discovery_phase.upper()})
             inserted += 1
         connection.commit()
     finally:

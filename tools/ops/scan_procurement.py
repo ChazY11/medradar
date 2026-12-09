@@ -34,6 +34,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from medradar.intelligence.events import procurement  # noqa: E402
 from medradar.intelligence.events.schema import dedupe, link_deal_states  # noqa: E402
 from medradar.radar.records import PROC_PUBLISHED  # noqa: E402
+from version_row import insert_version_row  # same directory; these scripts run as files
 
 SOURCE_ID = "usaspending_procurement"
 RECORD_TYPE = "procurement_award"
@@ -105,12 +106,20 @@ def record_observations(store_db: str | Path, rows: list[dict[str, Any]], *, run
                     period_start, "date" if period_start else "unknown",
                     None, "unknown",
                     None, "unknown", now, run_id,
-                    digest, None, 0, "ACTIVE",
+                    digest, digest, 1, "ACTIVE",
                     # processing_state 也是 NOT NULL：观测写入后要进处理队列，这里明确标成已处理，
                     # 而不是让下游以为还有 1,082 条待处理。
                     PROC_PUBLISHED,
                 ),
             )
+            # Round 581. The version row the ledger was promised. See tools/ops/version_row.py.
+            insert_version_row(
+                connection, observation_id=digest[:32], version_id=digest, captured_at=now,
+                run_id=run_id, source_id=SOURCE_ID,
+                record={"source": SOURCE_ID, "title": event.title[:300],
+                        "event_date": event.event_date,
+                        "source_published_at": event.source_published_at,
+                        "discovery_phase": event.discovery_phase.upper()})
             inserted += 1
         connection.commit()
     finally:
