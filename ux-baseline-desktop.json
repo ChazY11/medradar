@@ -1,5 +1,5 @@
 {
-  "at": "2026-12-09T11:15:34.905Z",
+  "at": "2026-12-09T13:38:23.266Z",
   "base": "https://medradar.icu",
   "width": 1440,
   "height": 900,
@@ -7,7 +7,7 @@
     {
       "path": "/",
       "screens": 7.2,
-      "docHeight": 6463,
+      "docHeight": 6444,
       "firstContent": 352,
       "firstContentBelowFold": false,
       "viewportHeight": 900,
@@ -15,16 +15,11 @@
       "horizScroll": false,
       "docScrollWidth": 1425,
       "viewportWidth": 1440,
-      "tinyTargets": 5,
-      "tinyExamples": [
-        "ABBOTT",
-        "BOSTON SCIENTI",
-        "BIOCARDIA, INC",
-        "MICROBOT MEDIC"
-      ],
+      "tinyTargets": 0,
+      "tinyExamples": [],
       "tinyInTable": 16,
-      "interactive": 18,
-      "visibleMinutes": 10.4,
+      "interactive": 24,
+      "visibleMinutes": 10.3,
       "foldedChars": 924,
       "foldedShare": 13,
       "fontSizes": 12,
@@ -33,7 +28,7 @@
     {
       "path": "/daily",
       "screens": 16.6,
-      "docHeight": 14949,
+      "docHeight": 14927,
       "firstContent": 458,
       "firstContentBelowFold": false,
       "viewportHeight": 900,
@@ -48,7 +43,7 @@
       "tinyInTable": 0,
       "interactive": 36,
       "visibleMinutes": 20.1,
-      "foldedChars": 12097,
+      "foldedChars": 12087,
       "foldedShare": 50,
       "fontSizes": 12,
       "scripts": 1
@@ -102,7 +97,7 @@
     {
       "path": "/sources",
       "screens": 14.3,
-      "docHeight": 12889,
+      "docHeight": 12850,
       "firstContent": 598,
       "firstContentBelowFold": false,
       "viewportHeight": 900,
@@ -114,7 +109,7 @@
       "tinyExamples": [],
       "tinyInTable": 4,
       "interactive": 0,
-      "visibleMinutes": 21.9,
+      "visibleMinutes": 21.7,
       "foldedChars": 38,
       "foldedShare": 0,
       "fontSizes": 8,
