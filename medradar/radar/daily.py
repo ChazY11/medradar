@@ -1895,7 +1895,22 @@ def page(date: str, payload: Mapping[str, Any] | None, *, dates: Sequence[str] =
                                hidden=hidden, only=only, date=date)
     _warn_line = ''
     if _cold:
-        _warn_line = ('<p class="alertline">⚠ <b>' + n(len(_cold)) + ' 路</b>已停更：'
+        # Round 596. **「已停更」 reads as our fault, and for every lane in this list it is not.**
+        #
+        # Measured 2026-12-10 00:41 on production:
+        #
+        #     ⚠ 3 路已停更：FDA 清关 自 2026-11-30 起 9 天 · 加拿大卫生部 自 2026-12-03 起 6 天 ·
+        #       FDA 召回 自 2026-12-04 起 5 天　内容仍在下文，请按天数打折读。
+        #
+        # Checked against `source_state`: openfda_recall was checked at 2026-12-09T16:42:36 and succeeded, with
+        # `consecutive_failures = 0`. Health Canada and openfda_510k the same. These lanes are not stopped - they
+        # ran, and the publisher had nothing new. `cold_lane_notes` already separates a failed lane (「今天没采到」,
+        # with the reason) from a cold one; only this heading merged the two back together.
+        #
+        # 「已停更」 says the collection stopped. `源没有新发布` says what happened. A reader deciding whether to trust
+        # the numbers below needed that distinction and was being handed the wrong half of it.
+        _warn_line = ('<p class="alertline">⚠ <b>' + n(len(_cold)) + ' 路</b>最近没有新数据（源没有新发布，'
+                      '不是采集停了）：'
                       + " · ".join(_cold)
                       + '　内容仍在下文，请按天数打折读。</p>')
     _notes = _editor_notes(
