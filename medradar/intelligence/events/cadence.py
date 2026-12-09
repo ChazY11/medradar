@@ -69,3 +69,21 @@ def should_run(name: str, *, every: int, path: Path) -> tuple[bool, str]:
             + ("**跑**" if decision else "跳过")
             + ("" if saved else "（计数器写不进去：本次判定只对这一次有效）"))
     return decision, note
+
+
+def peek(name: str, *, every: int, path: Path) -> tuple[bool, str]:
+    """只回答"**如果**现在推进一轮，会不会跑"，不写任何状态。
+
+    预览必需：`--plan` 要能反复看而不消耗轮次，否则看一眼就把节奏打乱。
+    """
+    if every <= 1:
+        return True, f"{name}：每轮都跑"
+    state = load(path)
+    entry = state.get(name) if isinstance(state.get(name), dict) else {}
+    try:
+        current = int(entry.get("round", 0))
+    except (TypeError, ValueError):
+        current = 0
+    nxt = current + 1
+    decision = (nxt % every) == 0
+    return decision, f"{name}：将进入第 {nxt} 轮 / 每 {every} 轮 → {'跑' if decision else '跳过'}"
