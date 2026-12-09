@@ -297,10 +297,15 @@ nav a{padding:0 12px;min-height:44px;display:inline-flex;align-items:center}
   background:color-mix(in srgb,var(--warn) 10%,transparent);color:var(--fg-soft);
   border-left:3px solid var(--warn)}
 
-/* The evidence sentence, folded. Round 546c: 146 characters of English was 86px of a 377px row on a phone. */
+/* The evidence sentence, folded. Round 546c: 146 characters of English was 86px of a 377px row on a phone.
+   Round 548b: measured at 390px, the 「原句」 control was **28x18px** — eight of them on the page, and a thumb cannot
+   hit 18px reliably. The padding grows the target to 30px without moving the text: negative margins cancel the box
+   it adds, so line rhythm and the inline flow are unchanged. `display:inline-block` is what makes height apply at all;
+   on an inline box it is ignored. */
 details.reading-src{display:inline;margin:0;padding:0;border:0;background:transparent}
-details.reading-src>summary{cursor:pointer;display:inline;font-size:inherit;color:var(--accent);
-  font-weight:500;text-decoration:underline;text-underline-offset:2px;list-style:none}
+details.reading-src>summary{cursor:pointer;display:inline-block;font-size:inherit;color:var(--accent);
+  font-weight:500;text-decoration:underline;text-underline-offset:2px;list-style:none;
+  padding:7px 9px;margin:-7px -4px -7px -9px;min-height:30px;line-height:1}
 details.reading-src>summary::-webkit-details-marker{display:none}
 details.reading-src>summary::after{content:""}
 details.reading-src[open]>summary{color:var(--muted);text-decoration:none}
