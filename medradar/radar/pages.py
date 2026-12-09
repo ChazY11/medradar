@@ -369,8 +369,13 @@ def _landing_freshness() -> str:
                 '盘上没有任何一份文件，所以这不是「行业没事发生」，是「我们还没有采集过」。</div>')
     newest = dates[0]
     if newest == today.isoformat():
-        return (f'<p class="verdict">今天是 <b>{esc(today.isoformat())}</b>（{esc(weekday)}），'
-                f'下面的简报就是今天的。</p>')
+        # Round 551b. **Measured at 390px: this banner was 73px, two lines, and the card heading below it already
+        # said which day it was about.** 「今天是 2026-12-09（周三），下面的简报就是今天的。」 wrapped after 「今天
+        # 的。」 and cost a fifth of the first screen before the reader saw anything.
+        #
+        # The facts worth keeping are the date and the weekday — a Sunday reads differently from a failed run, which
+        # is why the weekday was there. Both fit on one line when the sentence stops explaining itself.
+        return (f'<p class="verdict">今天是 <b>{esc(today.isoformat())}</b>（{esc(weekday)}）· 这一天的简报。</p>')
     gap = (today - _dt.date.fromisoformat(newest)).days
     return (f'<p class="verdict"><b>今天是 {esc(today.isoformat())}（{esc(weekday)}），'
             f'但最新的一份简报是 {esc(newest)} 的——差 {gap} 天。</b>'

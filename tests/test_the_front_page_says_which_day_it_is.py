@@ -85,9 +85,20 @@ def test_it_says_the_page_cannot_tell_why():
 
 
 def test_a_fresh_day_says_so_without_alarm():
-    html = _with([__import__("datetime").date.today().isoformat()])
-    assert "就是今天的" in html
-    assert "差" not in html
+    """Round 551b. **The assertion was a phrase, and the phrase got shorter.**
+
+    The old banner read 「今天是 2026-12-09（周三），下面的简报就是今天的。」 — measured at 390px, **73px, two lines**,
+    on the page whose heading below it already names the day. It now reads 「…（周三）· 这一天的简报。」 and fits one
+    line.
+
+    What the test is for is unchanged and is what it should check: a fresh day says which day it is, and it does so
+    without the gap wording that only belongs on a stale one.
+    """
+    today = __import__("datetime").date.today().isoformat()
+    html = _with([today])
+    assert today in html
+    assert "简报" in html
+    assert "差" not in html, "a fresh day must not carry the stale-gap wording"
 
 
 def test_no_files_at_all_is_a_stated_gap_not_a_blank_page():
