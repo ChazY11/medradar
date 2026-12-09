@@ -5721,12 +5721,22 @@ def map_page(*, payload: Mapping[str, Any], snapshot_at: str = "") -> str:
     _entries = sum(len(topic.get("companies") or []) for topic in topics)
     _with_caps = sum(1 for topic in topics for item in (topic.get("companies") or [])
                      if int(item.get("reported_capabilities_total") or 0) > 0)
+    # Round 554b. **Same sentence, same facts, 118px to ~60px.**
+    #
+    # `ux-audit.mjs` after the fold still measured `/map firstContent = 969` against a 900px limit, and the two blocks
+    # left above the map are both warnings that must stay visible: the snapshot is three days old, and this one says
+    # what the confidence labels mean. Neither can move into a disclosure — a reader who skips them reads
+    # `TOPIC_RELATED` as if it were verified.
+    #
+    # What can change is how many lines they take. The old text repeated 「CONFIRMED」 three times and spent a clause
+    # explaining why a clearance mentioning a topic is not evidence of the capability; the same three facts fit in
+    # two sentences. No number and no caveat is removed.
     _confirmation_note = (
         f'<p class="small muted"><b>这一页现在一条 CONFIRMED 都没有。</b>'
-        f'{n(_entries)} 个「公司在做某主题」条目里，只有 {n(_with_caps)} 家报了 {n(_caps)} 项'
-        f'<b>公司自报能力</b>——那才是能走到 CONFIRMED 的东西。其余全部是 <code>TOPIC_RELATED</code>：'
-        f'一个批文里有这个主题的词，不等于这台设备有这个能力，所以按规则它只能停在弱的那一级。'
-        f'要让这里出现 CONFIRMED，需要公司自己声称的能力，不是再多抓多少份批文。</p>'
+        f'{n(_entries)} 个条目里，只有 {n(_with_caps)} 家报了 {n(_caps)} 项<b>公司自报能力</b>——'
+        f'只有那一种能走到 CONFIRMED。其余是 <code>TOPIC_RELATED</code>：'
+        f'批文里出现这个主题的词，不等于这台设备有这个能力。'
+        f'要让这里出现 CONFIRMED，需要公司自己声称，不是多抓批文。</p>'
         if _entries else "")
 
 

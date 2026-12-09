@@ -49,9 +49,17 @@ def test_the_page_says_it_has_no_confirmed_rows():
 
 
 def test_the_rule_that_explains_why_is_on_the_page():
-    """A clearance is not an algorithm - the rule that makes every row TOPIC_RELATED."""
+    """A clearance is not an algorithm - the rule that makes every row TOPIC_RELATED.
+
+    Round 554b tightened the sentence from 「一个批文里有这个主题的词，不等于这台设备有这个能力」 to
+    「批文里出现这个主题的词，不等于这台设备有这个能力」 to buy a line on a phone screen, where the block sits above
+    content that must stay visible. The rule is identical; the assertion now checks the rule's three parts rather than
+    one phrasing of it, so a future tightening does not have to choose between two words and a red test.
+    """
     source = _source()
-    assert "一个批文里有这个主题的词，不等于这台设备有这个能力" in source
+    assert "批文" in source
+    assert "不等于这台设备有这个能力" in source
+    assert "TOPIC_RELATED" in source
 
 
 def test_the_counts_are_computed_not_typed():
