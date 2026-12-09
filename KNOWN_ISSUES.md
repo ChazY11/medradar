@@ -409,6 +409,55 @@ systemctl set-property medradar-radar-web.service MemoryHigh=900M
 MemoryCurrent 742 MB 与进程 RSS 合计 284 MB 的差是 page cache（读过 3.5 GB 库里的一部分），可回收，
 所以 MemoryHigh=900M 留出的余量比数字看起来大。
 
+### round 572 · 简报只读了 23 个源里的 5 个
+
+**判据说的是全球。** 页面自己也承认：「它看不见欧盟、日本、中国大陆的监管数据库」。但实测发现它连**自己已经在采集**的两个监管机构都没读。
+
+2026-12-09 在生产库上数最近 7 天的 observation：
+
+`
+cninfo_announcements   62   (中国 A 股公告)
+mhra_alerts            11   (英国 MHRA 医疗器械安全通告)
+health_canada           3   (加拿大器械召回)
+`
+
+而 daily_collect.SOURCES 只有五个：行业媒体、港交所、SEC、openFDA 510(k)、ClinicalTrials——**四个是美国。**
+
+**英国 MHRA 的 11 条里包括：胰岛素泵过量/不足输注的安全通告、Steriflush 预充注射器停用。加拿大的 3 条是器械召回。这些 7 天里一条都没进过简报。**
+
+本轮把两个源接进简报：SOURCES 5 → 7，DATE_AWARE 同步。7 路来源，38 条（原 33），往期标记 18 条。
+
+### 两个过滤决定，都有数字
+
+mhra.collect() 有两个参数会改变结果：
+
+| 参数 | 条数（14 天） | 说明 |
+| --- | --- | --- |
+| query=device | 3 | 把胰岛素泵和预充注射器漏掉了——两条标题里都没有 device |
+| query=" | 8 | 全都要，但其中 3 条是「Class 3/4 Medicines Recall」药品缺陷 |
+
+所以窗口放宽、用**标题前缀**过滤：MHRA 自己的命名里，药品通告一律以「Class N Medicines」开头。8 → 4 条器械。
+
+### 一次自己造成的错误：改对了数据，但先说错了话
+
+我手动重跑简报时**没有设 MEDRADAR_RADAR_DIR**：
+
+`python
+radar_root = Path(os.environ.get(MEDRADAR_RADAR_DIR, ") or (ROOT / data / radar))
+`
+
+于是 seen_path 落到 
+eleases/intel-v4-.../data/radar/daily/_seen.json——一个空文件。pply_seen 读到空，判定「全都不是往期」，写出的 38 条里 
+epeat_of 是 **0**。
+
+**页面因此说「0 条往期」，而实际有 18 条。**
+
+发现路径：pply_seen 单独调用返回 18，生成的 JSON 里是 0 —— 函数对、数据错，那中间一定有第二个 seen 路径。ind / -name _seen.json -mmin -15 找到两个文件，一个 1294 字节、一个 6190 字节。
+
+处置：用生产的 seen 重算并写回（18 条），误写的那个改名归档保留证据，PAGE_TTL=300 所以要重启服务才看得到。
+
+**「谁跑它、从哪儿跑」的第 8 次：环境变量。** 定时器由 systemd 带 MEDRADAR_RADAR_DIR 启动，手敲命令没有。
+
 ### 已交付但没有启用的能力
 
 medradar/product/web.py 现在有 --workers N（round 558）。改之前 uvicorn.run(app, ...) 拿到的是
