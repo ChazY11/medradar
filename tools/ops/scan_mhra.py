@@ -73,7 +73,7 @@ def record_observations(store_db: str | Path, events: list, *, run_id: str) -> d
                     event.discovery_phase.upper(), event.event_date,
                     "date" if event.event_date else "unknown",
                     event.source_published_at, "date" if event.source_published_at else "unknown",
-                    None, "unknown", now, run_id, digest, digest, 1, "ACTIVE", PROC_PUBLISHED,
+                    None, "unknown", now, run_id, digest, None, 0, "ACTIVE", PROC_PUBLISHED,
                 ),
             )
             inserted += 1

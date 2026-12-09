@@ -105,7 +105,7 @@ def record_observations(store_db: str | Path, rows: list[dict[str, Any]], *, run
                     period_start, "date" if period_start else "unknown",
                     None, "unknown",
                     None, "unknown", now, run_id,
-                    digest, digest, 1, "ACTIVE",
+                    digest, None, 0, "ACTIVE",
                     # processing_state 也是 NOT NULL：观测写入后要进处理队列，这里明确标成已处理，
                     # 而不是让下游以为还有 1,082 条待处理。
                     PROC_PUBLISHED,

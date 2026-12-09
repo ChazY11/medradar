@@ -86,7 +86,7 @@ def record_observations(store_db: str | Path, events: list[Any], *, run_id: str)
                     "HISTORICAL_BACKFILL",
                     event.event_date, "date" if event.event_date else "unknown",
                     None, "unknown", None, "unknown", now, run_id,
-                    digest, digest, 1, "ACTIVE", PROC_PUBLISHED,
+                    digest, None, 0, "ACTIVE", PROC_PUBLISHED,
                 ),
             )
             inserted += 1
