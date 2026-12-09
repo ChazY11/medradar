@@ -155,7 +155,13 @@ const MEASURE = `(() => {
   const exempt = targets.filter(el => hasSiblingText(el));
   const counted = targets.filter(el => !hasSiblingText(el));
   const tiny = counted.filter(el => el.getBoundingClientRect().height < 28);
+  // A link whose ::after expends its hit area counts as fixed: the box stays 17px, the target does not.
+  const expanded = (el) => {
+    const cs = getComputedStyle(el, '::after');
+    return cs && cs.position === 'absolute';
+  };
   const tableLinks = [...document.querySelectorAll('main td a, main th a')]
+    .filter(el => !expanded(el))
     .filter(el => el.getBoundingClientRect().height > 0)
     .filter(el => el.getBoundingClientRect().height < 28);
   void exempt;

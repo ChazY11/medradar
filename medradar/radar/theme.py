@@ -159,6 +159,20 @@ button:active{transform:translateY(1px)}
 
 .card{border:1px solid var(--line);border-radius:var(--radius);padding:18px 20px;margin:0 0 16px;
   background:var(--card);box-shadow:var(--shadow)}
+/* Round 555d. **A table link is 17px tall and a 44px row would stop the table being a table.**
+   `ux-audit.mjs` counted 54 of them on `/trials` and 69 on `/map` — the NCT numbers, topic names and company links a
+   reader touches most on those pages. Raising the row height is not an option: a 100-row table would double, and the
+   density is the point of a table.
+
+   So the *hit area* grows and the row does not. A pseudo-element inset by 8px vertically and 4px horizontally gives
+   a 33px-tall target overlapping its neighbours' padding rather than its neighbours' text — the cells are 7px apart
+   horizontally and 9px vertically, so the expanded areas touch without stealing each other's taps. `position:relative`
+   on the link is what anchors the pseudo-element to it. */
+@media(max-width:560px){
+  table td a, table th a{position:relative}
+  table td a::after, table th a::after{content:"";position:absolute;inset:-8px -4px}
+}
+
 /* Round 555c. A card heading that is a link is a destination, and it was 17px tall.
    `ux-audit.mjs` on /map found 16 of them — one per topic card, each the only way into a topic page from this view.
    `display:inline-block` is what lets the padding apply; the negative margin keeps the heading's own spacing so the
