@@ -591,8 +591,19 @@ def _landing_daily(limit: int = 5) -> str:
         #
         # So the ones beyond the cut travel as headlines: title, the judgement, and a link to the full row. No card,
         # no summary, so the page stays small; they are here to be read, not to repeat the list.
-        + _daily._beyond_the_cut(items, shown=limit)
+        #
+        # Round 576. **The block was above the list it says it comes after.**
+        #
+        # Measured 2026-12-09 at 1440×900 (viewport 798px): the section card began at y=158 and the five main rows at
+        # **y=1046**. Between them sat `_beyond_the_cut` — 678px tall, seven fully rendered rows — whose own opening
+        # sentence reads 「下面这几条也够得上重要变化，**但排在前面几条之后**，所以没放在上面那几条里」. It said it came after
+        # and it appeared before, and it pushed every one of the five rows the reader is here for below the fold.
+        # A page whose first screen carries only the second-tier items is the same failure as not showing them.
+        #
+        # So it moves below the list. The reader now meets the five ranked rows first, then the note that names the
+        # others, then the links. Same content, same sentence, correct order.
         + '<ol class="daily-list" style="list-style:none;padding:0">' + "".join(rows) + '</ol>'
+        + _daily._beyond_the_cut(items, shown=limit)
         + more
         + f'<p class="small"><a href="{day_url}">这一天的全部 →</a>'
           ' · <a href="/daily">往期 →</a></p></section>'
