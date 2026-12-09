@@ -19456,8 +19456,15 @@ def test_every_known_issue_reference_points_at_a_defined_entry():
 
     defined = set()
     for line in issues.splitlines():
+        # KNOWN_ISSUES.md 用两种写法：表格行 `| K-35 | … |` 与带正文的标题 `### K-68 · …`。
+        # 第一版只认表格行，于是**已经定义在标题里的 K-68 被判成「引用了但没定义」**——
+        # 测试比它检查的东西更窄（第 204 轮 CI 红的原因）。
         if line.startswith("| K-"):
             defined.add(int(line.split("|")[1].strip()[2:]))
+        elif line.startswith(("### K-", "- K-", "* K-")):
+            head = line.lstrip("#-* ").split()[0]
+            if head.startswith("K-") and head[2:].isdigit():
+                defined.add(int(head[2:]))
     assert defined, "KNOWN_ISSUES.md should define at least one entry"
 
     listing = subprocess.run(["git", "ls-files"], capture_output=True, text=True, cwd=root).stdout
