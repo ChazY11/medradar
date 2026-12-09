@@ -7,7 +7,7 @@ python tools/governance/gen_tool_index.py           # 重新生成
 python tools/governance/gen_tool_index.py --check   # 过期时 exit 1
 ```
 
-`tools/*.py` **127** 个，其中 **87** 个被某份文档或某个测试点名；**40** 个没有任何东西引用——它们仍然列出来，但那一列写着「否」，因为一个被点名却没人跑的工具和一个没被点名的工具都不是答案，而看不出区别最糟。
+`tools/*.py` **127** 个，其中 **89** 个被某份文档或某个测试点名；**38** 个没有任何东西引用——它们仍然列出来，但那一列写着「否」，因为一个被点名却没人跑的工具和一个没被点名的工具都不是答案，而看不出区别最糟。
 
 「点名」统计的是：`AGENTS.md`、`QUALITY_GATES.md`、`BACKLOG.md`、`docs/radar/AUDIT_20_ROUNDS.md`、`docs/radar/LINK_VERIFICATION.md`、`docs/radar/MERGE_PLAN.md`、`LEARNINGS.md`、`KNOWN_ISSUES.md`、`CONSTITUTION.md`，以及 `tests/test_*.py` 的全文。
 
@@ -48,9 +48,9 @@ python tools/governance/gen_tool_index.py --check   # 过期时 exit 1
 | `deploy_stamp.py` | Record which commit is actually deployed, and check it against the release tree. | 是 |
 | `device_view.py` | Query one device's full public life: clearance, document sections, failures, gaps. | 是 |
 | `disk_headroom.py` | Will the next write fit? | 是 |
-| `domain_preflight.py` | Preflight for the stable entry: is medradar.icu actually pointing here, and are the two ports open? | **否** |
+| `domain_preflight.py` | Preflight for the stable entry: is medradar.icu actually pointing here, and are the two ports open? | 是 |
 | `entry_audit.py` | Probe the public entry from **outside** and record the answer where the site can read it. | 是 |
-| `entry_first_ok.py` | Record when a relay address first answered after it was issued. | **否** |
+| `entry_first_ok.py` | Record when a relay address first answered after it was issued. | 是 |
 | `entry_plan_audit.py` | Do the reverse-proxy config and the promotion commands describe the same deployment? | 是 |
 | `entry_probe_check.py` | Is the recorded external measurement of our entry still current? | 是 |
 | `entry_promote.py` | Promote the public entry from the free relay to a stable address - or refuse, with the one step that is missing. | 是 |

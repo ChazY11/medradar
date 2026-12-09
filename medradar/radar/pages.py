@@ -4296,13 +4296,40 @@ def _clause_progress(lane: Mapping[str, Any], bodyless: Mapping[str, Any]) -> st
     except Exception:  # noqa: BLE001 - no measurement, say so rather than guess
         _state = {}
     if _state.get("ready"):
+        # Round 544. **A claim with no one keeping it true.**
+        #
+        # Measured 2026-12-09: `domain_state.json` was last written **2026-12-01T22:34:30Z**, eight days earlier, and
+        # nothing refreshes it. The two-minute `medradar-entry-probe.timer` runs `entry_first_ok.py`, which records when
+        # a relay URL first answers — a different file and a different question. Only a manual `domain_preflight.py`
+        # writes this one.
+        #
+        # So 「已达成」 rested on a measurement that would keep saying yes after the entry went down. The certificate
+        # runs to 2027-03-01 and Caddy renews it, so the claim was true when checked — the defect is that the page could
+        # not tell a fresh measurement from a week-old one. The stamp is printed either way; what was missing is the
+        # reader being told when it has stopped being maintained.
+        _checked = str(_state.get("checked_at") or "")
+        _age_days: int | None = None
+        try:
+            from datetime import datetime as _dt, timezone as _tz
+
+            _when = _dt.fromisoformat(_checked.replace("Z", "+00:00"))
+            _age_days = (_dt.now(_tz.utc) - _when).days
+        except Exception:  # noqa: BLE001 - an unparseable stamp is reported as such
+            _age_days = None
+        if _age_days is None:
+            _fresh = '这条测量的时间读不出来，所以它现在是否仍成立，我们不知道。'
+        elif _age_days >= 3:
+            _fresh = (f'⚠ 这是 <b>{_age_days} 天前</b>的测量，没有定时任务在刷新它——'
+                      '入口今天是否仍是这样，本站没有实测。')
+        else:
+            _fresh = ''
         rows.append(
             '<tr><td>条款 3 · 公网入口</td>'
             f'<td class="num">{esc(str(_state.get("domain") or "medradar.icu"))}</td>'
             '<td class="num">已达成</td>'
             f'<td class="small">HTTPS 实测 443 通、匿名 401 转公开只读；测量于 '
-            f'{esc(str(_state.get("checked_at") or "")[:16].replace("T", " "))}，'
-            '<a href="/ops">逐条实测</a></td></tr>')
+            f'{esc(_checked[:16].replace("T", " "))}，'
+            f'<a href="/ops">逐条实测</a>{("<br>" + _fresh) if _fresh else ""}</td></tr>')
     else:
         rows.append(
             '<tr><td>条款 3 · 公网入口</td>'
