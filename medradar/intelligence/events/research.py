@@ -82,8 +82,17 @@ def observations(db: str, *, source: str = SOURCE_ID, limit: int = 500) -> list[
         rows = conn.execute(
             "SELECT o.observation_id, o.source_record_id, o.record_type, o.title, o.source_url, o.first_observed_at,"
             " (SELECT payload FROM observation_version v WHERE v.observation_id = o.observation_id"
-            "  ORDER BY v.version_seq DESC LIMIT 1)"
-            " FROM observation o WHERE o.source = ? ORDER BY o.first_observed_at DESC LIMIT ?",
+            "  ORDER BY v.version_seq DESC LIMIT 1) AS p"
+            # 第 208 轮：**按公告日排，不按采集时间排**。
+    # 实测（tc 2026-12-09）：这条道有 5,402 条观测、近 3 天进了 110 条，采集完全正常，
+    # 但事件停在 2026-09-17 达 83 天。原因不是上游没数据——全库 `award_notice_date` 最新到 **2026-11-18**，
+    # 有 5 条记录的公告日比事件的最后一条还新。它们采集于 2026-11-24，而旧排序取的是
+    # `first_observed_at DESC` 的前 N 条；窗口被 2026-12-08 采集的「无日期」记录（最近 120 条里 104 条）
+    # 占满，那 5 条**永远排不进去**——不管跑多少轮、limit 调多大。这是个死循环，不是慢。
+    " FROM observation o WHERE o.source = ?"
+    " ORDER BY COALESCE(json_extract(p, '$.award_notice_date'),"
+    "                   json_extract(p, '$.project_start_date'), '') DESC,"
+    "          o.first_observed_at DESC LIMIT ?",
             (source, int(limit)),
         ).fetchall()
     finally:
