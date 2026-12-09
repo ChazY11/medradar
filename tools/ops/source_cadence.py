@@ -51,6 +51,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--reset", default="")
     parser.add_argument("--plan", action="store_true", help="按配置预览本轮每个源跑不跑（**不推进计数**）")
     parser.add_argument("--config", default="deploy/intel/cadence.toml")
+    parser.add_argument("--gate", default="",
+                        help="给壳脚本用的闸门：读配置决定这个源本轮跑不跑。退出码 0=跑 · 3=跳过")
     args = parser.parse_args(argv)
 
     path = cadence.store_path(args.base or None)
@@ -70,6 +72,13 @@ def main(argv: list[str] | None = None) -> int:
         state.pop(args.reset, None)
         print(f"  已清零 {args.reset} · 写入{'成功' if cadence.save(path, state) else '失败'}")
         return 0
+
+    if args.gate:
+        config = read_config(Path(args.config)) or {}
+        every = int(config.get(args.gate, 1))
+        decision, note = cadence.should_run(args.gate, every=every, path=path)
+        print(f"  {note}")
+        return 0 if decision else 3
 
     if args.plan:
         config_path = Path(args.config)

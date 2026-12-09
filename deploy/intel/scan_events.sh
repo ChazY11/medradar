@@ -58,6 +58,26 @@ with open(path, "a", encoding="utf-8") as handle:
 PYEOF
 }
 
+# 节奏闸门（第 201 轮）：配置里写了的源按「每 N 轮一次」跑，没写的每轮都跑。
+#
+# 为什么放在壳里而不是各个扫描器内部：**链是唯一决定 "这一轮跑什么" 的地方**。放在各扫描器里，
+# 12 个车道要各自实现一遍，而且没有任何一张表能回答"这一轮跳过了谁"。
+# 判定本身仍然只有一份实现（tools/ops/source_cadence.py → medradar/.../cadence.py）。
+#
+# 退出码 0 = 跑，3 = 跳过；其它码照旧视为失败（不要把它当成"跳过"吞掉）。
+cadence_gate() {
+  name=$1
+  "$PY" "$REL/tools/ops/source_cadence.py" --gate "$name" \
+      --config "$REL/deploy/intel/cadence.toml" >> "$WORK/cadence.log" 2>&1
+  code=$?
+  note=$(tail -1 "$WORK/cadence.log" 2>/dev/null || echo "")
+  case "$code" in
+    0) return 0 ;;
+    3) echo "[$(date -Is)] cadence skip: $name · $note"; return 3 ;;
+    *) echo "[$(date -Is)] cadence gate failed: $name (exit $code)"; return 0 ;;  # 闸门自身坏了就照跑，不能因治理而丢数据
+  esac
+}
+
 step() {
   label=$1; shift
   echo "[$(date -Is)] $label"
@@ -115,10 +135,10 @@ step mhra "$PY" tools/ops/scan_mhra.py --days 14 --limit 50 --store "$DB"
 # Round 176: B 网络此前只有三个各自写死的抓取器（合计 13 条事件）。行业媒体 RSS 带真实 pubDate，
 # 这一路能算延迟。GDELT 对本出口 IP 持续 429（限流按 IP），MassDevice/Fierce 403/522——都不用。
 step rss_media "$PY" tools/ops/scan_rss_media.py --limit 30 --store "$DB"
-step news "$PY" tools/ops/scan_news_leads.py --store "$DB"
+cadence_gate news_mdo && step news "$PY" tools/ops/scan_news_leads.py --store "$DB"
 # Round 128: D 网络（科研）此前"有数据无事件"。NIH 资助记录在观测表里本来就采着，这一步把它变成事件——
 # 谁拿到钱、做什么器械方向。窗口不做日期过滤：观测表里最新的一批就是新的，重复的由事件 id 幂等吃掉。
-step nih_grants "$PY" tools/ops/scan_research.py --db "$DB" --limit 400 --store "$DB"
+cadence_gate nih_grants && step nih_grants "$PY" tools/ops/scan_research.py --db "$DB" --limit 400 --store "$DB"
 # Round 161: F 网络（产业活动）此前只有一个能手工跑通的采集器，**没有任何东西定时跑它**——第 159 轮回填了 181 条，
 # 然后数据就停在那里。一个只在你手动输入命令时才更新的源，不是雷达。这里接进同一个两小时节拍：
 # 先采集 USAspending（30 天窗口，1 页，够便宜），再把它变成观测与事件。
@@ -133,7 +153,7 @@ step procurement procurement_lane
 # Round 162: E 网络（知识产权）此前**没有任何来源**——参考库里有 990 件授权，没人把它们变成事件，
 # 而增量的上游（Google Patents XHR）当下返回 503。这里先用已有数据兑现它，并且只认 `applicant`：
 # `query_matched` 行是**我们的检索词**，不是权利人（实测 1,366 行，会把 Salix 的专利算到 Medtronic 头上）。
-step patents "$PY" tools/ops/scan_patents.py --limit 400 --store "$DB"
+cadence_gate uspto_patents && step patents "$PY" tools/ops/scan_patents.py --limit 400 --store "$DB"
 
 # Round 167: 公司的跨源索引——294 家公司有事件，只有 5 家跨 ≥2 个网络（Boston Scientific 横跨 A/B/C/E/F 共 21 条）。
 step company_index "$PY" tools/ops/company_index.py --write
