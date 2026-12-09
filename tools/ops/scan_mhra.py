@@ -20,6 +20,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 from medradar.intelligence.events import mhra  # noqa: E402
 from medradar.intelligence.events.schema import dedupe  # noqa: E402
+from medradar.radar.records import PROC_PUBLISHED  # noqa: E402
 
 SOURCE_ID = "mhra_alerts"
 RECORD_TYPE = "medical_safety_alert"
@@ -51,7 +52,7 @@ def record_observations(store_db: str | Path, events: list, *, run_id: str) -> d
                 updated += 1
                 connection.execute(
                     "UPDATE observation SET last_checked_at = ?, last_checked_run_id = ?, content_hash = ?,"
-                    " observation_status = CASE WHEN observation_status = 'removed' THEN 'active'"
+                    " observation_status = CASE WHEN observation_status = 'removed' THEN 'ACTIVE'"
                     " ELSE observation_status END WHERE observation_id = ?",
                     (now, run_id, digest, exists[0]),
                 )
@@ -72,7 +73,7 @@ def record_observations(store_db: str | Path, events: list, *, run_id: str) -> d
                     event.discovery_phase.upper(), event.event_date,
                     "date" if event.event_date else "unknown",
                     event.source_published_at, "date" if event.source_published_at else "unknown",
-                    None, "unknown", now, run_id, digest, digest, 1, "active", "processed",
+                    None, "unknown", now, run_id, digest, digest, 1, "ACTIVE", PROC_PUBLISHED,
                 ),
             )
             inserted += 1

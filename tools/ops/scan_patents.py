@@ -23,6 +23,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 from medradar.intelligence.events import patents_events  # noqa: E402
 from medradar.intelligence.events.schema import dedupe  # noqa: E402
+from medradar.radar.records import PROC_PUBLISHED  # noqa: E402
 
 SOURCE_ID = "uspto_patents"
 RECORD_TYPE = "patent_grant"
@@ -62,7 +63,7 @@ def record_observations(store_db: str | Path, events: list[Any], *, run_id: str)
                 updated += 1
                 connection.execute(
                     "UPDATE observation SET last_checked_at = ?, last_checked_run_id = ?, content_hash = ?,"
-                    " observation_status = CASE WHEN observation_status = 'removed' THEN 'active'"
+                    " observation_status = CASE WHEN observation_status = 'removed' THEN 'ACTIVE'"
                     " ELSE observation_status END, published_at = NULL, published_at_precision = 'unknown'"
                     " WHERE observation_id = ?",
                     (now, run_id, digest, exists[0]),
@@ -85,7 +86,7 @@ def record_observations(store_db: str | Path, events: list[Any], *, run_id: str)
                     "HISTORICAL_BACKFILL",
                     event.event_date, "date" if event.event_date else "unknown",
                     None, "unknown", None, "unknown", now, run_id,
-                    digest, digest, 1, "active", "processed",
+                    digest, digest, 1, "ACTIVE", PROC_PUBLISHED,
                 ),
             )
             inserted += 1

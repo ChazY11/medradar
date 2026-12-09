@@ -33,6 +33,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 from medradar.intelligence.events import procurement  # noqa: E402
 from medradar.intelligence.events.schema import dedupe, link_deal_states  # noqa: E402
+from medradar.radar.records import PROC_PUBLISHED  # noqa: E402
 
 SOURCE_ID = "usaspending_procurement"
 RECORD_TYPE = "procurement_award"
@@ -75,7 +76,7 @@ def record_observations(store_db: str | Path, rows: list[dict[str, Any]], *, run
                 # 而"修正一条已存在的错误"必须发生在重跑里，否则错误会一直躺着。
                 connection.execute(
                     "UPDATE observation SET last_checked_at = ?, last_checked_run_id = ?, content_hash = ?,"
-                    " observation_status = CASE WHEN observation_status = 'removed' THEN 'active'"
+                    " observation_status = CASE WHEN observation_status = 'removed' THEN 'ACTIVE'"
                     " ELSE observation_status END,"
                     " published_at = NULL, published_at_precision = 'unknown'"
                     " WHERE observation_id = ?",
@@ -104,10 +105,10 @@ def record_observations(store_db: str | Path, rows: list[dict[str, Any]], *, run
                     period_start, "date" if period_start else "unknown",
                     None, "unknown",
                     None, "unknown", now, run_id,
-                    digest, digest, 1, "active",
+                    digest, digest, 1, "ACTIVE",
                     # processing_state 也是 NOT NULL：观测写入后要进处理队列，这里明确标成已处理，
                     # 而不是让下游以为还有 1,082 条待处理。
-                    "processed",
+                    PROC_PUBLISHED,
                 ),
             )
             inserted += 1
