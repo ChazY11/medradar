@@ -26,12 +26,9 @@ from typing import Iterable, Sequence
 from .schema import Event
 
 #: 超过这个窗口才发现，就不是"实时发现"，而是回头补课。
-LIVE_WINDOW_HOURS = 48
+from .window import LIVE_WINDOW_HOURS, phase_of_hours  # noqa: F401 - 判据唯一来源在 window.py
 
 
-def phase_of_hours(hours: float) -> str:
-    """披露到发现的间隔 → 相位。唯一判据，写库与读库都用它。"""
-    return "live" if hours <= LIVE_WINDOW_HOURS else "backfill"
 
 
 def _moment(value: object) -> datetime | None:
