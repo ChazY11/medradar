@@ -146,6 +146,26 @@ RECORD_TYPES = (
     # to the device register. Collapsing it into an existing type would lose that distinction in
     # every filter that reads record_type.
     "grant_award",
+    # Round 600. **Four more scanners write types this tuple never learned, and one of them already cost 9.46 h.**
+    #
+    # Measured 2026-12-10 06:00 on production, every five minutes:
+    #
+    #     [scheduler] cycle error: ValueError: unknown record_type: 'procurement_award'
+    #
+    # `runtime_state.cycle_counter` stopped at 2026-12-09T12:36:18Z (20:36 CST) and `radar_health.py` reported
+    # `scheduler_heartbeat FAIL / CRITICAL: Sources are not being polled`. The `medradar-events.timer` path kept
+    # running (9/9 sources ok) because it writes observations directly, so the pages looked alive while the
+    # scheduler's own cycle had not completed once in nine hours.
+    #
+    # The regression test that now guards this (`test_every_record_type_the_scanners_write_is_accepted_by_the_ledger`)
+    # found the other four in the same pass — `device_recall`, `exchange_announcement`, `medical_safety_alert`,
+    # `patent_grant`. Those scanners happen not to route through `RawRecord` yet, which is the only reason they had
+    # not produced the same outage. A registry that any writer can silently disagree with is not a registry.
+    "procurement_award",
+    "device_recall",
+    "exchange_announcement",
+    "medical_safety_alert",
+    "patent_grant",
 )
 
 RUN_RUNNING = "RUNNING"

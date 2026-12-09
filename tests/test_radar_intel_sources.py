@@ -20328,3 +20328,25 @@ def test_mhra_is_the_first_non_us_regulatory_lane():
     assert "source_published_at=published" in module, "真实发布时间要进事件，否则不能算延迟"
     assert "scan_mhra.py" in script, "要接进两小时扫描链"
     assert '"mhra_alerts"' in registry, "要进台账"
+
+
+def test_every_record_type_the_scanners_write_is_accepted_by_the_ledger():
+    """Round 600. Measured 2026-12-10 06:00: the scheduler died every five minutes for 9.46 h with
+    `ValueError: unknown record_type: 'procurement_award'` — `scan_procurement.py` had been writing that type since
+    round 47, and `records.RECORD_TYPES` never learned it. The pages stayed alive because the `medradar-events`
+    path writes observations directly, so nothing a reader could see reported the outage; the only visible symptom
+    was `radar_health.py` reporting `scheduler_heartbeat FAIL`, which nobody had looked at.
+    """
+    import re
+    from pathlib import Path as _P
+
+    from medradar.radar.records import RECORD_TYPES
+
+    root = _P(__file__).resolve().parents[1]
+    emitted = set()
+    for path in (root / "tools" / "ops").glob("scan_*.py"):
+        for m in re.finditer(r'RECORD_TYPE\s*=\s*["\']([a-z_]+)["\']', path.read_text(encoding="utf-8")):
+            emitted.add(m.group(1))
+    assert emitted, "no scan_* script declares a RECORD_TYPE"
+    missing = sorted(emitted - set(RECORD_TYPES))
+    assert not missing, f"scanners write record types the ledger rejects: {missing}"
