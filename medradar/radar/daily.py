@@ -1548,7 +1548,22 @@ def page(date: str, payload: Mapping[str, Any] | None, *, dates: Sequence[str] =
         warning=_warn_line,
     )
 
-    body = (
+    # Round 548. **One page, two column widths, and the reader sees the join.**
+    #
+    # Measured in Chrome at 1440x900 on the live page:
+    #
+    #   h1 / .daily-filter / #daily-list / li    996 px      (the 1040px wrap, minus padding)
+    #   .dayline / .alertline                    559 px      (`.small.muted{max-width:var(--measure)}`)
+    #   every prose paragraph inside a row       559 px
+    #
+    # 559px is the right *reading* measure — about 37 Chinese characters at 15px. What was wrong is that the headline,
+    # the selector and the list ran the full 996px while every sentence under them stopped at 559, so the page had a
+    # ragged right edge with **437px of dead space** beside the text it belonged to, and the news rows were 78% wider
+    # than the words in them.
+    #
+    # The reading column is now one width and centred; the two cards below it (collection status, coverage) keep the
+    # full wrap because they are tables and a table at 559px is a table that scrolls sideways.
+    _reading = (
         crumbs([("首页", "/"), ("每日情报", "/daily"), (date, "")])
         + f'<h1>每日情报 · {esc(date)}</h1>'
         + _notes
@@ -1559,6 +1574,9 @@ def page(date: str, payload: Mapping[str, Any] | None, *, dates: Sequence[str] =
         + _staleness_banner(date, today)
         + '<p class="small muted">' + " · ".join(nav) + '</p>'
         + listing
+    )
+    body = (
+        f'<div class="reading">{_reading}</div>'
         + _sources_block(payload, date)
         + _coverage_block(root=root)
         + '<p class="small muted"><a href="/intel">深度报道与并购分析 →</a></p>'

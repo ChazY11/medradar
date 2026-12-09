@@ -322,6 +322,13 @@ details.repeat-detail[open]>summary{opacity:1;margin-bottom:8px}
 .repeat-detail-body{border-left:2px solid var(--line);padding-left:12px;margin-left:2px}
 .repeat-detail-body>*:first-child{margin-top:0}
 
+/* Round 548. The reading column is one width and centred; the cards below it keep the full wrap.
+   Measured before this: 996px rows carrying 559px sentences, 437px of dead space on the right of every paragraph. */
+.reading{max-width:var(--measure);margin:0 auto}
+.reading>h1{max-width:none}
+.reading .daily-item{padding-left:14px}
+@media (max-width:760px){.reading{max-width:none}}
+
 /* Round 547. The selector is answered in the browser, so it has to look like something you can press — the site had
    no button style at all before this, because it had no buttons. 44px minimum height is the touch target rule the nav
    already follows (round 385). */
