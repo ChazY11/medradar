@@ -49,3 +49,41 @@ def test_the_fingerprint_cache_refuses_to_run_without_a_builder():
         assert "compute" in str(error)
     else:  # pragma: no cover
         raise AssertionError("没有 compute 时必须明确报错，而不是返回 None")
+
+
+def test_lru_evicts_the_oldest_and_touching_counts_as_use():
+    """容量语义 ≠ 时间语义。`_timeline_cache` 用的是容量（popitem(last=False)），
+    拿 TTL 顶替会让「该留的被扔」——所以单独一个 LruCache。"""
+    from medradar.radar.page_cache import LruCache
+
+    cache = LruCache(capacity=2)
+    cache.put("a", 1)
+    cache.put("b", 2)
+    assert cache.get("a") == 1          # 触碰 a，使它成为最新
+    cache.put("c", 3)                   # 淘汰最旧的 b
+    assert cache.get("b") is None
+    assert cache.get("a") == 1
+    assert cache.stats()["evictions"] == 1
+
+
+def test_fingerprint_ttl_needs_both_conditions():
+    """`_recent_cache` 是「指纹 + 1 小时」双条件：只对指纹的话，数据没变但很久之后仍会用旧值。"""
+    from medradar.radar.page_cache import FingerprintTtlCache
+
+    now = [0.0]
+    cache = FingerprintTtlCache(lambda: "k1", ttl_seconds=60, clock=lambda: now[0])
+
+    assert cache.get(lambda: "v1") == "v1"
+    now[0] = 59
+    assert cache.get(lambda: "v2") == "v1", "新鲜窗内应命中"
+    now[0] = 61
+    assert cache.get(lambda: "v2") == "v2", "过了新鲜窗必须重算"
+    assert cache.stats()["recomputes"] == 2
+
+
+def test_the_four_cache_semantics_are_separate_types():
+    """四种语义四个类型：TTL / 容量 / 指纹 / 指纹+TTL。混用是行为变化的来源。"""
+    from medradar.radar import page_cache
+
+    for name in ("PageCache", "LruCache", "FingerprintCache", "FingerprintTtlCache"):
+        assert hasattr(page_cache, name), f"缺 {name}"
