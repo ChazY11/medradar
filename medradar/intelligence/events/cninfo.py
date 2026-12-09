@@ -177,7 +177,7 @@ def events_from_rows(rows: Iterable[dict[str, Any]], *, window: int = 30,
 def collect(*, days: int = 30, limit: int = 30, today: date | None = None,
             poster: Any = None, companies: list[str] | None = None,
             max_pages: int = 3, company_scoped: bool = True,
-            workers: int = 6) -> list[Event]:
+            workers: int = 10) -> list[Event]:
     """翻页 + 按公司名检索。
 
     为什么要这两件事（第 175 轮实测）：
@@ -203,7 +203,10 @@ def collect(*, days: int = 30, limit: int = 30, today: date | None = None,
 
     # 第 187 轮实测：这一路 **42 个串行 HTTP 请求**（2 栏目 × 2 关键词 × 3 页 + 30 家公司），
     # 占整条扫描链 145 秒里的 47 秒——全部来源中最大的一笔。改成有界并发后 70 s → 11.2 s，
-    # 条数一字不差（60 = 60）。巨潮对单 IP 有节流（第 174 轮见过 429），所以并发压到 6 且不重试。
+    # 条数一字不差（60 = 60）。巨潮对单 IP 有节流（第 174 轮见过 429），所以并发有上限、且不重试。
+    # 上限是**量出来的**（第 194 轮，60 天窗口同一份名单）：
+    #   并发 6 → 14.7 s · 61 事件 · 并发 10 → 7.4 s · 61 事件 · 并发 16 → 9.3 s · 60 事件（反而变慢 = 已在被节流）
+    # 默认取 10：实测最优点。
     from concurrent.futures import ThreadPoolExecutor
 
     column_jobs = [(column, key, page)

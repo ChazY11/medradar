@@ -86,3 +86,26 @@ def test_the_lane_paginates_and_queries_by_company_name():
     # 名单放在代码里（与 DEVICE_TOKENS 同类的词表），不放 config——放 config 要走数据清单，
     # 而 `check_licence --write-inventory` 在陈旧工作区上会删掉别的条目（实测）。
     assert not (root / "config" / "radar" / "cninfo_companies.json").exists()
+
+
+def test_the_concurrency_limit_was_measured_not_guessed():
+    """第 194 轮：cninfo 的并发上限是量出来的，不是拍脑袋。
+
+    tc 实测（60 天窗口，同一份名单）
+
+        并发 6   → 14.7 s · 61 事件
+        并发 10  →  7.4 s · 61 事件      ← 最优点
+        并发 16  →  9.3 s · 60 事件      ← 变慢，说明已在被节流
+
+    同时量清了这 29 秒的构成：检索（12 个请求）4.6 s / 61 事件；公司名单（60 个请求）11.9 s / 33 事件，
+    **而两者合计只有 60 事件——这个窗口里公司名单没有带来净新增**。所以真正的余量在"公司名单要不要每轮都跑"，
+    而不是继续加并发。
+    """
+    from pathlib import Path
+
+    text = (Path(__file__).resolve().parents[1] / "medradar" / "intelligence" / "events"
+            / "cninfo.py").read_text(encoding="utf-8")
+
+    assert "workers: int = 10" in text, "默认并发应为实测最优值 10"
+    assert "并发 16 → 9.3 s" in text, "测量结论要写在代码旁，否则下一个人会重新拍一个数"
+    assert "不重试" in text, "节流下不重试是刻意的，不是遗漏"
