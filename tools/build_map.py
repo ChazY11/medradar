@@ -29,22 +29,37 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--radar", default=DEFAULT_RADAR)
     parser.add_argument("--out", default=DEFAULT_OUT)
-    parser.add_argument("--max-products", type=int, default=8)
-    parser.add_argument("--max-evidence", type=int, default=3)
-    parser.add_argument("--timeout-note", default="")
+    # `--max-products` / `--max-evidence` / `--timeout-note` are gone. The first two defaulted to 8 and 3 while
+    # `view_job.DEFAULT_PARAMS` — the parameters the page and the precompute must share, per that module's own
+    # comment — are 25 and 10. A signature mismatch is invisible: the payload is built, the page asks for a
+    # different shape, and the result is work that never gets read. `--timeout-note` was declared and never
+    # referenced anywhere, which is the second half of the same problem.
     args = parser.parse_args()
 
-    from medradar.radar.api import RadarService, build_router
+    from medradar.radar.paths import radar_paths
+    from medradar.radar.view_job import DEFAULT_PARAMS, ensure_payload
 
-    service = RadarService(args.radar)
-    endpoints = {route.path: route.endpoint for route in build_router(service).routes}
-    endpoint = endpoints.get("/api/radar/technology-map")
-    if endpoint is None:
-        print("the technology-map endpoint is not registered", file=sys.stderr)
+    # Round 591. **The nightly called the API endpoint, and the endpoint answered 503 to itself.**
+    #
+    # Measured in `journalctl -u medradar-preprint.service` on 2026-12-09 05:00:05:
+    #
+    #     File ".../medradar/radar/api.py", line 1238, in technology_map
+    #     fastapi.exceptions.HTTPException: 503: 技术图谱正在后台重建，请 5 秒后重试；其他页面不受影响
+    #
+    # `endpoint()` is `technology_map()`, which starts a subprocess build and waits `_BUILD_WAIT_SECONDS = 5.0`
+    # before raising `SnapshotBuilding` — and a build takes 12-35 s. So the nightly lost that race every time the
+    # snapshot was cold, wrote nothing, and `/map` kept showing 2026-12-06 04:48 for three days while the page
+    # correctly said 「已过期——夜间任务可能没有在跑」.
+    #
+    # `ensure_payload` is the path `medradar-map.service` already uses: `compute_view` calls `build_to_disk` first
+    # and only then opens the graph, so the snapshot is built *before* it is needed. It runs in this process on
+    # purpose — this is a nightly, not the web server.
+    graph = str(radar_paths(args.radar).graph)
+    target = ensure_payload(graph, DEFAULT_PARAMS, force=True)
+    if target is None:
+        print("the technology-map payload could not be built", file=sys.stderr)
         return 2
-    payload = endpoint(mode="public", max_products=args.max_products,
-                       max_evidence=args.max_evidence,
-                       product_offset=0, evidence_offset=0)
+    payload = json.loads(Path(target).read_text(encoding="utf-8"))
     out = Path(args.out)
     out.parent.mkdir(parents=True, exist_ok=True)
     tmp = out.with_suffix(".tmp")
