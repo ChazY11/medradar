@@ -5731,17 +5731,42 @@ def map_page(*, payload: Mapping[str, Any], snapshot_at: str = "") -> str:
 
 
 
+    # Round 554. **The fourth page with the same shape, found this time by a tool rather than by looking.**
+    #
+    # `tools/ux-audit.mjs` at 390x844 reported `/map firstContent = 1154` — the first topic row sat **310px below the
+    # fold** — with 635 characters of prose above it. The breakdown: crumbs 19 + h1 29 + snapshot age 58 + export links
+    # 39 + verdict **145** + the no-CONFIRMED note 118 + time semantics 58, then 434px of the map container's own
+    # heading before the first row.
+    #
+    # Two of those are warnings a reader must act on and stay exactly where they are: the snapshot is three days old,
+    # and 「这一页现在一条 CONFIRMED 都没有」 says what the confidence labels mean. The other two — the counts and the
+    # time-semantics statement — are about the page rather than about the industry, so they fold, with the counts kept
+    # on one line outside because they are the fastest way to know the size of the thing.
+    from . import daily as _daily
+
+    _map_line = (f'<p class="dayline"><b>{n(len(topics))}</b> 个技术主题 · '
+                 f'<b>{n(counts.get("nodes"))}</b> 个图谱节点 · '
+                 f'<b>{n(counts.get("edges"))}</b> 条关联</p>')
+    _map_notes = (
+        '<p class="verdict">这份地图有 '
+        f'<b>{n(len(topics))} 个技术主题</b>、<b>{n(counts.get("nodes"))} 个图谱节点</b>、'
+        f'<b>{n(counts.get("edges"))} 条关联</b>；每一条"某公司在做某主题"都挂着出处，可以点开核对。'
+        '标着 <code>TOPIC_RELATED</code> 的是<b>按文本规则关联</b>的，比 <code>CONFIRMED</code> 弱——'
+        '不要把两者当成一件事。</p>'
+        + '<p class="small muted">导出：'
+          '<a href="/download?kind=map&format=md">Markdown</a>'
+          ' · <a href="/download?kind=map&format=csv">CSV</a>'
+          ' · <a href="/download?kind=map&format=json">JSON</a>'
+          ' —— 每一条都带确认级别，可以直接发给同事核对。</p>'
+        + f'<p class="small muted">时间语义：{esc((payload.get("time_semantics") or {}).get("statement_zh") or "")}</p>'
+    )
+
     body = f"""
 <h1>科技地图：谁在做哪一块</h1>
 {_snapshot_age_line(snapshot_at)}
-<p class="small muted">导出：<a href="/download?kind=map&format=md">Markdown</a>
- · <a href="/download?kind=map&format=csv">CSV</a>
- · <a href="/download?kind=map&format=json">JSON</a> —— 每一条都带确认级别，可以直接发给同事核对。</p>
-<p class="verdict">这份地图有 <b>{n(len(topics))} 个技术主题</b>、<b>{n(counts.get("nodes"))} 个图谱节点</b>、
-<b>{n(counts.get("edges"))} 条关联</b>；每一条"某公司在做某主题"都挂着出处，可以点开核对。
-标着 <code>TOPIC_RELATED</code> 的是<b>按文本规则关联</b>的，比 <code>CONFIRMED</code> 弱——不要把两者当成一件事。</p>
+{_map_line}
 {_confirmation_note}
-<p class="small muted">时间语义：{esc((payload.get("time_semantics") or {}).get("statement_zh") or "")}</p>
+<div class="reading">{_daily._editor_notes(_map_notes)}</div>
 {picture}
 {''.join(cards) or gap_note("no_topic_evidence")}
 """

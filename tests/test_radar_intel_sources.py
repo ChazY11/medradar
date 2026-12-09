@@ -16296,7 +16296,15 @@ def test_the_verdict_ratchet_covers_map_and_preprints():
     pages = (_P(__file__).resolve().parents[1] / "medradar" / "radar" / "pages.py").read_text(encoding="utf-8").replace("\r\n", "\n")
 
     # /map: the counts sentence is the page's answer, not a caption.
-    assert '<p class="verdict">这份地图有 <b>{n(len(topics))} 个技术主题</b>' in pages
+    #
+    # Round 554 moved this verdict into `_map_notes` so it could share one disclosure with the export links and the
+    # time-semantics line, and split the sentence across two source lines while doing it. The assertion is about
+    # `map_page` still stating the counts in a `.verdict` block, not about where the line breaks fall.
+    _map_body = pages[pages.index("def map_page("):]
+    _map_body = _map_body[:_map_body.index("\ndef ")]
+    assert 'class="verdict"' in _map_body, "the verdict block must stay on /map"
+    assert "这份地图有" in _map_body
+    assert "个技术主题" in _map_body
     # /preprints: the "345 records we cannot read" sentence comes from the shared template and is now the verdict.
     assert '<p class="verdict">{render_sentence("total", total=total)}' in pages
 
