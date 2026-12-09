@@ -74,4 +74,4 @@ def test_the_pointed_at_row_is_named_by_duns():
 def test_the_page_wires_the_set():
     source = (ROOT / "medradar" / "radar" / "daily.py").read_text(encoding="utf-8")
     assert "_shown_duns: set[str] = set()" in source
-    assert "_item(i, date, _history, _shown_duns)" in source
+    assert "_item(i, date, _history, _shown_duns" in source

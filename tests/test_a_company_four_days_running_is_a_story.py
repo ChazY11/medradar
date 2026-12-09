@@ -62,7 +62,7 @@ def test_duplicate_rows_on_one_day_count_once():
 def test_the_page_computes_it_once_and_passes_it_down():
     source = (ROOT / "medradar" / "radar" / "daily.py").read_text(encoding="utf-8")
     assert "_history = _recent_history(date, root)" in source
-    assert "_item(i, date, _history, _shown_duns)" in source or "_item(i, date, _history)" in source
+    assert "_item(i, date, _history, _shown_duns" in source or "_item(i, date, _history)" in source
     # The row renderer must not do the reading itself.
     body = source[source.index("def _item("):]
     body = body[: body.index("\ndef ", 10)]

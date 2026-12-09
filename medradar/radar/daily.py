@@ -524,7 +524,8 @@ def _judgement_block(item: Mapping[str, Any]) -> str:
 
 def _item(item: Mapping[str, Any], brief_date: str = "",
           history: Mapping[str, list[str]] | None = None,
-          shown_duns: set[str] | None = None) -> str:
+          shown_duns: set[str] | None = None,
+          shown_codes: set[str] | None = None) -> str:
     kind = str(item.get("kind") or "other")
     tone = KIND_TONE.get(kind, "calm")
     # Round 550b. **`sources` is a list of mappings, and a list from disk is not a list of mappings.**
@@ -650,15 +651,32 @@ def _item(item: Mapping[str, Any], brief_date: str = "",
                      'openFDA 的这条 510(k) 记录 product_code 是空字符串，'
                      '不是我们没查。</p>')
     if isinstance(_code_ctx, Mapping) and str(_code_ctx.get("device_name") or ""):
-        _bits = [str(_code_ctx.get("device_name") or "")[:52]]
-        if str(_code_ctx.get("medical_specialty") or ""):
-            _bits.append(str(_code_ctx.get("medical_specialty")))
-        if str(_code_ctx.get("device_class") or ""):
-            _bits.append(f"FDA {esc(str(_code_ctx.get('device_class')))} 类")
-        if str(_code_ctx.get("regulation_number") or ""):
-            _bits.append(str(_code_ctx.get("regulation_number")))
-        code_note = (f'<p class="small muted">产品码 <b>{esc(str(item.get("product_code") or ""))}</b>：'
-                     f'{esc(" · ".join(_bits))}</p>')
+        # Round 571. **The same dictionary sentence, printed once per row that shares a code.**
+        #
+        # Measured 2026-12-09 by counting identical paragraphs across `/daily/2026-12-09`: two rows carried
+        # 「产品码 QIH：Automated Radiological Image Processing Software · Radiology · FDA 2 类 · …」 and two more
+        # carried the OLO sentence. Unlike the per-row facts (「这不是今天的新事」, the importance line), this text is a
+        # **dictionary lookup** — the same code always resolves to the same five fields — so printing it twice teaches
+        # the reader nothing and costs 76 characters the second time.
+        #
+        # Round 571 splits it the way `shown_duns` splits the archive block: the first row that names a code spells it
+        # out, later rows say 「说明同上」 and leave the code as a link-free label.
+        _code = str(item.get("product_code") or "")
+        if _code and shown_codes is not None and _code in shown_codes:
+            code_note = (f'<p class="small muted">产品码 <b>{esc(_code)}</b>'
+                         '<span class="muted">（说明同上）。</span></p>')
+        else:
+            if _code and shown_codes is not None:
+                shown_codes.add(_code)
+            _bits = [str(_code_ctx.get("device_name") or "")[:52]]
+            if str(_code_ctx.get("medical_specialty") or ""):
+                _bits.append(str(_code_ctx.get("medical_specialty")))
+            if str(_code_ctx.get("device_class") or ""):
+                _bits.append(f"FDA {esc(str(_code_ctx.get('device_class')))} 类")
+            if str(_code_ctx.get("regulation_number") or ""):
+                _bits.append(str(_code_ctx.get("regulation_number")))
+            code_note = (f'<p class="small muted">产品码 <b>{esc(_code)}</b>：'
+                         f'{esc(" · ".join(_bits))}</p>')
     summary = str(item.get("summary") or "")
     # Round 540. **A trial's title names the study, not the company doing it.**
     #
@@ -1715,8 +1733,10 @@ def page(date: str, payload: Mapping[str, Any] | None, *, dates: Sequence[str] =
         _history = _recent_history(date, root)
         # Round 470. One archive reading per company per page, not per row.
         _shown_duns: set[str] = set()
+        #: Round 571. Product-code descriptions are a dictionary lookup; the second row naming a code says 同上.
+        _shown_codes: set[str] = set()
         listing = (_folded_note + '<ol class="daily-list" id="daily-list">'
-                   + "".join(_item(i, date, _history, _shown_duns) for i in shown) + '</ol>')
+                   + "".join(_item(i, date, _history, _shown_duns, _shown_codes) for i in shown) + '</ol>')
         if hollow:
             names = "、".join(
                 str((item.get("entity_name") or item.get("title") or "")).split(" 提交")[0][:28]
