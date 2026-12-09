@@ -736,10 +736,10 @@ def _landing_tracking(days: int = 5, limit: int = 4) -> str:
             first_day = str(days_list[0]) if days_list else ""
             day_url = '/daily/' + esc(first_day)
             pieces.append(f'<li><span class="muted small">{esc(mark)}</span> '
-                          f'<a href="{day_url}">{esc(text[:60])}</a>{esc(extra)}</li>')
+                          f'<a class="track-hit" href="{day_url}">{esc(text[:60])}</a>{esc(extra)}</li>')
         rows.append(
             '<li style="margin:8px 0">'
-            f'<a href="/company?q={esc(name)}"><b>{esc(name)}</b></a> '
+            f'<a class="track-hit" href="/company?q={esc(name)}"><b>{esc(name)}</b></a> '
             # Round 510b. **「5 次」 was the row count, and a reader wants the event count.** One approval on the feed for
             # three days is one thing; saying it appeared 5 times invites reading churn as activity.
             f'<span class="muted">· {span} 天里 {n(len(events))} 件事</span>'

@@ -276,6 +276,12 @@ nav a{padding:0 12px;min-height:44px;display:inline-flex;align-items:center}
 }
 /* ---- MedRadar Daily and the intel desk (rounds 357-360) ---------------------------------------------------- */
 .daily-list{list-style:none;padding:0;margin:0}
+/* Round 583. **A 20px link is a fine mouse target and a bad finger target.**
+ * Measured 2026-12-09 at 390x844: the tracking block carried five links at 20px, against a 28px
+ * touch minimum and a limit of six - one new company would have turned a pass into a violation.
+ * Padding grows the hit area; the matching negative margin keeps the visual rhythm identical, so the
+ * block does not get taller and no text moves. */
+.track-hit{display:inline-block;padding:5px 0;margin:-5px 0}
 .daily-item{border-left:3px solid var(--line-strong,#cbd5e1);padding:10px 0 10px 14px;margin:0 0 14px}
 .daily-item.daily-hot{border-left-color:var(--accent,#0d7d72)}
 .daily-item.daily-calm{border-left-color:var(--line,#e2e8f0)}
