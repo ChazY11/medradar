@@ -380,7 +380,6 @@ class Dataset:
     data_dir: Path
     manifest: dict[str, Any]
     events: list[Event]
-    events_by_id: dict[str, Event]
     applicants: list[dict[str, Any]]
     categories: list[Category]
     registry: Registry
@@ -404,6 +403,17 @@ class Dataset:
     _org_events: dict[str, list[Event]] = field(default_factory=dict)
     _attributed_events: list[Event] = field(default_factory=list)
     _lock: threading.Lock = field(default_factory=threading.Lock)
+    #: Round 561. **A second copy of all 91,663 events, built whether or not anyone asks for one.**
+    #:
+    #: Measured 2026-12-09 with load_dataset in isolation: the call costs **184 MB**, and the only reader of this
+    #: mapping is resolve_event -- one call site, for a deep link like /events/K231234. resolve_event already falls back
+    #: to a linear scan when the mapping misses, so the index buys a fast path on a rare path and charges 90 MB for
+    #: every deploy, every restart and every worker.
+    #:
+    #: It is now built on first use (see the events_by_id property), so only the process that actually serves a deep
+    #: link pays for it. Declared here rather than beside events because a defaulted field cannot precede a required
+    #: one in a dataclass, and applicants has no default.
+    _events_by_id: dict[str, Event] | None = field(default=None, repr=False, compare=False)
 
     # ------------------------------------------------------------------ meta
     @property
@@ -448,6 +458,20 @@ class Dataset:
         }
 
     # ------------------------------------------------------------------ lookups
+    @property
+    def events_by_id(self) -> dict[str, Event]:
+        """Event id -> event, built on first use.
+
+        Round 561. The eager version cost 90 MB of a 448 MB `MemoryHigh` for a single call site. Kept as a property
+        rather than removed so every existing reader keeps working and the fast path still exists — it just is not
+        paid for by processes that never serve a deep link.
+        """
+        index = self._events_by_id
+        if index is None:
+            index = {event.event_id: event for event in self.events}
+            self._events_by_id = index
+        return index
+
     def organization(self, key: str):
         return self.registry.organization(key)
 
@@ -1400,7 +1424,7 @@ def load_dataset(
                 event.device_class = value
 
     events.sort(key=lambda event: event.event_id)
-    events_by_id = {event.event_id: event for event in events}
+    # Round 561: the id index is now built on first resolve_event, not here. It cost 90 MB for one call site.
     report("events_sorted", request_count, request_count)
 
     org_events: dict[str, list[Event]] = {}
@@ -1430,7 +1454,6 @@ def load_dataset(
         data_dir=base,
         manifest=manifest,
         events=events,
-        events_by_id=events_by_id,
         applicants=applicants,
         categories=category_list,
         registry=registry,
