@@ -685,6 +685,27 @@ def create_app(
                 return 0.0
 
         def _delayed_warm() -> None:
+            # Round 560. **`MEDRADAR_INPROCESS_WARMUP=0` only turned off half the warm-up, and the other half was
+            # 318 MB.**
+            #
+            # Measured 2026-12-09 on the production unit, which sets that variable and also runs an external
+            # `medradar-warm.service`. RSS once per second from the moment `main()` starts:
+            #
+            #     t+ 2s   54 MB    t+16s   77 MB    t+24s  237 MB
+            #     t+14s   54 MB    t+20s  148 MB    t+32s  372 MB   <- stops
+            #     t+40s  372 MB
+            #
+            # Flat for fourteen seconds, then a 318 MB climb in eighteen. Fourteen seconds is `time.sleep(5.0)` below
+            # plus the load-gate polling; the climb is `warm_async()` building the whole workbench dataset. On this box
+            # the workbench is a footnote — the reader-facing pages are radar pages — so the service paid 318 MB of a
+            # 448 MB `MemoryHigh` for a code path its traffic rarely touches.
+            #
+            # The variable's name says "in-process warm-up", so it now covers both paths: the `_warm` thread below
+            # (radar pages) and this one (workbench dataset). Giving up here is safe by design — `dataset()` calls
+            # `warm_async()` itself when a request needs the data, so the build still happens, just when someone
+            # wants it, and the first such request pays what every request would otherwise have paid at boot.
+            if os.environ.get("MEDRADAR_INPROCESS_WARMUP", "1").strip().lower() in ("0", "off", "no", "false"):
+                return
             time.sleep(5.0)
             waited = 0.0
             while waited < _WARM_GATE_SECONDS:
