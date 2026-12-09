@@ -1002,7 +1002,7 @@ def _coverage_note(payload: Mapping[str, Any]) -> str:
 
 
 def _important_note(items: Sequence[Mapping[str, Any]], shown: int | None = None,
-                    folded: int = 0, date: str = "") -> str:
+                    folded: int = 0, date: str = "", has_tracking: bool = False) -> str:
     """How many items are worth ten minutes, and at which positions. Never a reordering.
 
     Round 433. The brief's kind-first order is a founder directive, so a 4/5 regulatory item legitimately sits below
@@ -1033,10 +1033,33 @@ def _important_note(items: Sequence[Mapping[str, Any]], shown: int | None = None
         # other, so a reader with ten minutes was told there was nothing new and left to scroll.
         #
         # The pointer is only added when a date is known, because a link to nowhere is worse than a sentence.
+        # Round 566. **「下面」 was true on one page and false on the other.**
+        #
+        # Round 512 wrote this pointer for /, where the 「这几天一直在变的公司」 block sits directly below the
+        # sentence. _important_note is shared, and on /daily there is no such block — measured 2026-12-09:
+        # the /daily 编辑说明 said 「下面「这几天一直在变的公司」…」 and document.querySelectorAll('h1,h2,h3')
+        # contained no heading of that name. A pointer to nothing is the one thing round 512's own comment said
+        # it must never be.
+        #
+        # /daily is the day, and a multi-day trend is not the day's business, so the block stays on /. The
+        # sentence there points at where it actually is instead of at 「下面」.
+        # Round 566. **「下面」 was true on one page and false on the other.**
+        #
+        # Round 512 wrote this pointer for `/`, where the 「这几天一直在变的公司」 block sits directly below the
+        # sentence. `_important_note` is shared, and on `/daily` there is no such block — measured 2026-12-09:
+        # the /daily 编辑说明 said 「下面「这几天一直在变的公司」…」 while `querySelectorAll('h1,h2,h3')` over the
+        # page listed no heading of that name. Round 512's own comment says a link to nowhere is worse than a
+        # sentence, and this was worse than either.
+        #
+        # `/daily` is one day; a multi-day trend is not that day's business, so the block stays on `/`. What the
+        # sentence can do on `/daily` is say where the block actually is.
         tail = ""
-        if date:
+        if date and has_tracking:
             tail = (' ——但<b>不是没事发生</b>：下面「这几天一直在变的公司」列的是连续几天都在动的企业，'
                     '那是走势，不是今天的新闻')
+        elif date:
+            tail = (' ——但<b>不是没事发生</b>：连续几天都在动的企业列在'
+                    '<a href="/">首页</a>的「这几天一直在变的公司」里，那是走势，不是今天的新闻')
         return (f'<b>{len(important)}</b> 条标了 {_IMPORTANT_AT} 分及以上，但都是往期已经报过的，今天没有新的'
                 + tail)
     # Positions are 1-based and count only what a reader sees, which is the same `shown` list the page lists.

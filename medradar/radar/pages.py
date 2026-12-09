@@ -562,7 +562,7 @@ def _landing_daily(limit: int = 5) -> str:
         # Round 433. The count of important items travels with the count of items, on the page with the least room.
         # Measured 2026-12-08: six items at 4/5, three of them unreported, at positions 1, 15 and 23 - behind a dozen
         # routine clearances, because kind-first is the founder's ordering rule and it is not being changed.
-        f'{_daily._important_note(_landing_important(items, payload), shown=limit, date=dates[0])}'
+        f'{_daily._important_note(_landing_important(items, payload), shown=limit, date=dates[0], has_tracking=True)}'
         '。</p>'
         # Round 421. The same sentence `/daily` carries since round 420, on the page the founder's reader actually
         # opens first. Measured 2026-12-07: the front page said 「36 条，其中 16 条能挂到已建档的企业上」 while the

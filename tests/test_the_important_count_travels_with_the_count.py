@@ -70,7 +70,7 @@ def test_the_front_page_and_daily_use_the_same_function():
     # note links to anchors that page never emitted.
     # Round 495: the front page filters repeats out of items, so it hands over the visible rows plus the repeats at
     # the threshold - otherwise it reports the filtered count as the total.
-    assert "_daily._important_note(_landing_important(items, payload), shown=limit, date=dates[0])" in pages_src
+    assert "_daily._important_note(_landing_important(items, payload), shown=limit, date=dates[0]" in pages_src
     assert "def _landing_important(" in pages_src
 
 
