@@ -138,6 +138,16 @@ button:active{transform:translateY(1px)}
 .grid{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;margin:0 0 10px}
 @media(max-width:900px){.grid{grid-template-columns:repeat(3,1fr)}}
 @media(max-width:560px){.grid{grid-template-columns:repeat(2,1fr)}}
+/* Round 552. **`.stats` had no rule at all, so every card in it stacked full-width.**
+   Measured on `/company?q=ABBOTT` at 390px: three year cards — 「1 / 2027 年」「38 / 2026 年」「46 / 2025 年」 — each
+   311px wide and 75px tall, **225px of a 844px screen for three digits**. `.grid` next to it has been a grid since it
+   was written; `.stats` is the container two other pages use and it was simply never given a layout.
+
+   `auto-fit` with a 92px floor puts three on a phone and five on a tablet without a media query, and a single card
+   stretches rather than leaving a hole. */
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(92px,1fr));gap:10px;margin:0 0 16px}
+.stats:empty{display:none}
+
 .stat{border:1px solid var(--line);border-radius:var(--radius);padding:14px 15px;background:var(--card);
   min-width:0;transition:border-color .15s,box-shadow .15s}
 .stat:hover{border-color:var(--line-strong);box-shadow:var(--shadow)}
