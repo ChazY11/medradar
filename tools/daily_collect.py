@@ -501,6 +501,12 @@ def source_openfda_510k(since: str) -> list[dict[str, Any]]:
 #: publishes on its own schedule: measured 2026-12-07 the newest 510(k) decision was fifteen days old, and a fourteen-day
 #: cutoff missed it by one day, so the lane reported 0 rows next to four lanes with content.
 CLEARANCE_LOOKBACK_DAYS = 30
+#: Round 572. Measured 2026-12-09: MHRA produced 11 alerts in the last 7 days, Health Canada 3. Five days of lookback
+#: is enough to cover a weekend without re-printing a fortnight of the same notices every morning; the brief's own
+#: repeat detection then keeps them from reappearing a second time.
+MHRA_LOOKBACK_DAYS = 7
+MHRA_SURFACE = 20
+HEALTH_CANADA_LOOKBACK_DAYS = 7
 
 #: How many clearances one brief may carry. Measured 2026-12-07: widening the window to thirty days let all
 #: \limit=100\ rows through, and a hundred clearances is not a brief - the same editorial choice as TRIAL_SURFACE.
@@ -613,6 +619,11 @@ DATE_AWARE = {
     "hkex": True,        # collect(start=, end=) - a real window, so a backfilled day is really that day
     "filing": False,     # EDGAR "current" listing, no date parameter
     "news": False,       # the outlet publishes one current feed
+    # Round 572. Both collect(days=N) honour a real window and carry the regulator's own published date, so a
+    # backfilled day returns what was published then - measured 2026-12-09: MHRA 8 alerts over 14 days, Health Canada
+    # 3 rows, each with public_timestamp / Last updated.
+    "mhra": True,
+    "health_canada": True,
 }
 
 def source_hkex(since: str, until: str | None = None) -> list[dict[str, Any]]:
@@ -700,12 +711,105 @@ def _hkex_kind(kind: str) -> str:
     }.get(kind, "other")
 
 
+def _regulator_items(events: Sequence[Any], *, label: str, prefix: str,
+                     kind: str = "regulatory") -> list[dict[str, Any]]:
+    """Turn regulator events into brief rows. Shared so MHRA and Health Canada cannot drift.
+
+    Round 572. **The brief carried five lanes, and four of them were American.**
+
+    Measured 2026-12-09 on the production database: the radar collects **23 sources**, and `daily_collect.SOURCES` used
+    five of them — industry media, HKEX, EDGAR, openFDA 510(k), ClinicalTrials. Meanwhile `observation` held, in the
+    last seven days:
+
+        cninfo_announcements   62   (China, A-share filings)
+        mhra_alerts            11   (UK MHRA medical-safety alerts)
+        health_canada           3   (Canada device recalls)
+
+    and none of them had ever appeared in a brief. The page's own 编辑说明 says 「它看不见欧盟、日本、中国大陆的监管
+    数据库」 — true, and misleading about scale: it also did not see the two regulators worth 14 alerts that week which
+    it *was* already collecting. The founder's criterion says 全球; a brief with no non-American regulator in it is
+    not global, and the data to fix that was already in the store.
+
+    The events come from the same `medradar.intelligence.events` modules the radar scheduler uses, so the network
+    boundaries, tolerances and dedup keys are theirs, not a second copy.
+
+    Round 572b. **MHRA's `medical_safety_alert` format covers medicines as well as devices.**
+
+    Measured 2026-12-09: asking for 14 days without a text query returned 8 alerts, 3 of them 「Class 3/4 Medicines
+    Recall」 — a tablet defect that says nothing about a device. `query="device"` was worse in the other direction: it
+    cut 8 to 3 and dropped the insulin-pump and prefilled-syringe notices, because neither title contains the word.
+
+    So the window stays wide and the **title prefix** filters, because MHRA's own naming is what distinguishes them:
+    a medicines notice always opens with 「Class N Medicines」.
+    """
+    _MEDICINES_PREFIX = "Class "  # followed by the class digit and 「Medicines」, e.g. 「Class 4 Medicines Defect」
+    out: list[dict[str, Any]] = []
+    for event in events or []:
+        title = str(getattr(event, "title", "") or "").strip()
+        # MHRA prefixes its own titles with 「MHRA：」; strip that before the check, then decide.
+        _bare = title.split("：", 1)[-1] if "：" in title else title
+        if _bare.startswith(_MEDICINES_PREFIX) and "Medicines" in _bare[:40]:
+            continue
+        evidence = getattr(event, "evidence", None) or []
+        url = ""
+        if evidence:
+            url = str(getattr(evidence[0], "url", "") or "")
+        if not title or not url:
+            continue
+        day = str(getattr(event, "event_date", "") or "")[:10]
+        out.append({
+            "kind": kind,
+            "source": label,
+            "url": url,
+            "title": title,
+            "company": "",
+            "published_raw": day,
+            "identifier": f"{prefix}:{url}",
+        })
+    return out
+
+
+def source_mhra(since: str, until: str | None = None) -> list[dict[str, Any]]:
+    """英国 MHRA 医疗器械安全通告, via the radar's own collector.
+
+    `days` is measured from the brief's own date, and looks **back** the same way the HKEX lane does: a 07:00 brief
+    asks for a window that has barely started, so a same-day-only query answers 0 every morning.
+    """
+    from medradar.intelligence.events import mhra as _mhra
+
+    try:
+        span = (dt.date.fromisoformat(until or since) - dt.date.fromisoformat(since)).days
+    except ValueError:
+        span = 0
+    days = max(MHRA_LOOKBACK_DAYS, span + 1)
+    # query="" on purpose: ilter_format=medical_safety_alert already selects the alert type, and the
+    # keyword filter only removed the notices whose titles happen not to use the word (see 572b above).
+    events = _mhra.collect(days=days, limit=MHRA_SURFACE, query="")
+    return _regulator_items(events, label="英国 MHRA", prefix="mhra")
+
+
+def source_health_canada(since: str, until: str | None = None) -> list[dict[str, Any]]:
+    """加拿大卫生部器械召回, via the radar's own collector."""
+    from medradar.intelligence.events import health_canada as _hc
+
+    try:
+        span = (dt.date.fromisoformat(until or since) - dt.date.fromisoformat(since)).days
+    except ValueError:
+        span = 0
+    days = max(HEALTH_CANADA_LOOKBACK_DAYS, span + 1)
+    events = _hc.collect(days=days)
+    return _regulator_items(events, label="加拿大卫生部", prefix="hc")
+
+
 SOURCES = {
     "news": source_medtech_dive,
     "hkex": source_hkex,
     "filing": source_sec_8k,
     "clearance": source_openfda_510k,
     "trial": source_clinicaltrials,
+    # Round 572: the two non-American regulators the radar was already collecting and the brief never showed.
+    "mhra": source_mhra,
+    "health_canada": source_health_canada,
 }
 
 
