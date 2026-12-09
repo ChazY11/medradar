@@ -25,6 +25,7 @@
 from __future__ import annotations
 
 import time
+from collections import OrderedDict
 from typing import Any, Callable
 
 
@@ -89,3 +90,73 @@ class FingerprintCache:
 
     def stats(self) -> dict[str, Any]:
         return {"recomputes": self.recomputes, "key": self._key}
+
+
+class LruCache:
+    """按**容量**淘汰的缓存——对应 `_timeline_cache` 的语义（`popitem(last=False)`）。
+
+    为什么不能拿 `PageCache` 顶替：TTL 与容量是两种不同的上限。一个按时间、一个按条数；
+    用错会让「该留的被扔」（容量语义）或「满而不淘汰」（时间语义）。
+    """
+
+    def __init__(self, capacity: int) -> None:
+        if capacity < 1:
+            raise ValueError("容量至少为 1")
+        self.capacity = int(capacity)
+        self._store: "OrderedDict[str, Any]" = OrderedDict()
+        self.evictions = 0
+
+    def get(self, key: str, default: Any = None) -> Any:
+        if key not in self._store:
+            return default
+        self._store.move_to_end(key)   # 访问即变新
+        return self._store[key]
+
+    def put(self, key: str, value: Any) -> None:
+        if key in self._store:
+            self._store.move_to_end(key)
+        self._store[key] = value
+        while len(self._store) > self.capacity:
+            self._store.popitem(last=False)   # 淘汰最旧
+            self.evictions += 1
+
+    def __len__(self) -> int:
+        return len(self._store)
+
+    def stats(self) -> dict[str, int]:
+        return {"size": len(self._store), "capacity": self.capacity, "evictions": self.evictions}
+
+
+class FingerprintTtlCache:
+    """**指纹 + 新鲜窗**双条件——对应 `_recent_cache`（`fingerprint` + `at` + 1 小时）。
+
+    单个 `FingerprintCache` 会丢掉时间这一维：数据没变但缓存已经很久，就该重算
+    （参考库可能被替换、行可能被删，指纹只覆盖了文件身份）。
+    """
+
+    def __init__(self, fingerprint: Callable[[], str], ttl_seconds: float = 3600.0,
+                 *, clock: Callable[[], float] = time.time) -> None:
+        self._fingerprint = fingerprint
+        self.ttl = float(ttl_seconds)
+        self._clock = clock
+        self._key: str | None = None
+        self._at = 0.0
+        self._value: Any = None
+        self.recomputes = 0
+
+    def get(self, compute: Callable[[], Any] | None = None) -> Any:
+        key = self._fingerprint()
+        fresh = (self._key is not None and key == self._key
+                 and self._clock() - self._at < self.ttl)
+        if fresh:
+            return self._value
+        if compute is None:
+            raise ValueError("首次或过期后需要 compute 回调")
+        self._value = compute()
+        self._key = key
+        self._at = self._clock()
+        self.recomputes += 1
+        return self._value
+
+    def stats(self) -> dict[str, Any]:
+        return {"recomputes": self.recomputes, "key": self._key, "at": self._at}
