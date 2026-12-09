@@ -1722,6 +1722,13 @@ def page(date: str, payload: Mapping[str, Any] | None, *, dates: Sequence[str] =
 
     items = payload.get("items") or []
     counts = payload.get("counts") or {}
+    # Round 599b. **`shown` was only bound inside `if items:`, and `_filter_bar` reads it outside.**
+    #
+    # Measured the moment `data-total` started using `len(shown)`: a brief with no items raised
+    # `UnboundLocalError: cannot access local variable 'shown'`. `hidden` had the same shape before — a comment at
+    # the call site records it — and was given a default for exactly this reason. An empty brief renders with
+    # `total=0`, and `_DAILY_JS` already refuses to enable local filtering when `total` is zero.
+    shown: list[Mapping[str, Any]] = []
     earlier = [d for d in dates if d < date]
     later = [d for d in dates if d > date]
     nav = []
@@ -1938,7 +1945,24 @@ def page(date: str, payload: Mapping[str, Any] | None, *, dates: Sequence[str] =
             f'{n(_fresh_n)} 条今天新收的，都不在重要档。'
             '下面按类别排，不是按新闻先后。</p>')
     # Round 547. The selector sits with the counts, above the list, and is answered by the browser.
-    _filter_line = _filter_bar(items, total=_count(counts.get("items"), len(items)),
+    #
+    # Round 599. **`data-total` said 53 while the list held 51 rows, and the script's own guard then disabled
+    # search and sort permanently.**
+    #
+    # Measured 2026-12-10 01:37 on `/daily/2026-12-09`:
+    #
+    #     data-total="53"   liCount: 51   toolsHidden: true   scriptLen: 3322
+    #
+    # `_DAILY_JS` opens with `if(!total||rows.length<total)return;` — the guard exists so a locally-filtered page
+    # cannot answer from a partial list. It is right about `?only=` (the server really did drop rows). It is wrong
+    # about the two **hollow** rows: they were never `<li>`s in this list, they are named in the sentence below it,
+    # so `rows.length` stops at 51 for a full-day page and the guard fired on every load. The consequence was not
+    # cosmetic — 「按重要度」 never appeared, which is the one control that surfaces the six 4-5/5 rows sitting at
+    # positions 14-19, five and a half screens down.
+    #
+    # `total` is now the number of rows actually rendered. The guard keeps its meaning: with `?only=important`
+    # `hidden` is non-zero and the bar does not offer local filtering over a truncated list.
+    _filter_line = _filter_bar(items, total=len(shown) if only in ("", "all") else _count(counts.get("items"), len(items)),
                                hidden=hidden, only=only, date=date)
     _warn_line = ''
     if _cold:
