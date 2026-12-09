@@ -365,6 +365,27 @@ def _landing_freshness() -> str:
         # is why the weekday was there. Both fit on one line when the sentence stops explaining itself.
         return (f'<p class="verdict">今天是 <b>{esc(today.isoformat())}</b>（{esc(weekday)}）· 这一天的简报。</p>')
     gap = (today - _dt.date.fromisoformat(newest)).days
+    # Round 595. **Every reader between midnight and 04:30 was told 「采集没跑」, and the nightly had not run yet.**
+    #
+    # Measured 2026-12-10 at 00:31 on production:
+    #
+    #     今天是 2026-12-10（周四），但最新的一份简报是 2026-12-09 的——差 1 天。…这个差距是采集没跑，
+    #     不是行业停摆，页面上分不清是哪一种，所以只报事实。
+    #
+    # `medradar-preprint.timer` fires at 04:31. So for four and a half hours every night the page accused the
+    # collection of not running, while the sentence right next to it claimed to be reporting only facts. The gap
+    # of one day is the normal state of this product for most of the clock, not a fault.
+    #
+    # What is worth saying at 00:31 is when today's brief arrives. What is worth saying after the timer's hour is
+    # that it did not. The two are different sentences and only the second is a fault.
+    import datetime as _dtt
+
+    now = _dtt.datetime.now()
+    opens_at = _dtt.time(4, 30)
+    if gap == 1 and now.time() < opens_at:
+        return (f'<p class="verdict">今天是 <b>{esc(today.isoformat())}</b>（{esc(weekday)}），'
+                f'今天的简报 <b>04:30 之后</b>生成——现在是 {now:%H:%M}，'
+                f'下面先显示 {esc(newest)} 那一天。每一天自己都标了发布日期。</p>')
     return (f'<p class="verdict"><b>今天是 {esc(today.isoformat())}（{esc(weekday)}），'
             f'但最新的一份简报是 {esc(newest)} 的——差 {gap} 天。</b>'
             '下面的内容不是今天的新事；每一天自己都标了发布日期。'
