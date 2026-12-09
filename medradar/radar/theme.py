@@ -300,6 +300,22 @@ details.reading-src>summary::after{content:""}
 details.reading-src[open]>summary{color:var(--muted);text-decoration:none}
 details.reading-src>span{display:block;margin-top:4px;padding-left:10px;border-left:2px solid var(--line-strong)}
 
+/* Round 546d. A repeat keeps its headline and summary; the explanation opens in place. 18 of 33 rows at 390px were
+   ~6 screens of news the reader had already been told about. */
+.daily-item.daily-repeat{opacity:1;border-left-color:var(--line)}
+details.repeat-detail{margin:0;padding:0;border:0;background:transparent}
+details.repeat-detail>summary{cursor:pointer;list-style:none;opacity:.78}
+details.repeat-detail>summary::-webkit-details-marker{display:none}
+details.repeat-detail>summary:hover{opacity:1}
+details.repeat-detail>summary h3{display:inline}
+/* A quiet marker after the summary so the row reads as "there is more here" rather than "this is all there is". */
+details.repeat-detail>summary::after{content:" ▸ 展开这条的读数与依据";display:block;margin-top:5px;
+  font-size:.78rem;color:var(--accent);font-weight:500}
+details.repeat-detail[open]>summary::after{content:" ▴ 收起";opacity:.7}
+details.repeat-detail[open]>summary{opacity:1;margin-bottom:8px}
+.repeat-detail-body{border-left:2px solid var(--line);padding-left:12px;margin-left:2px}
+.repeat-detail-body>*:first-child{margin-top:0}
+
 /* The disclosure itself: present, keyboard-operable, and quiet enough not to compete with the news. */
 details.editor-notes{margin:2px 0 14px;padding:0;border:0;background:transparent}
 details.editor-notes>summary{cursor:pointer;display:inline-flex;align-items:center;gap:5px;

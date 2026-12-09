@@ -609,31 +609,41 @@ def _item(item: Mapping[str, Any], brief_date: str = "",
     # reads up to seven brief files - and `_item` runs once per row, so a 35-item page would have read 245 files to
     # answer the same question 35 times.
     recent_line = _recent_line(item, history or {})
-    return (
-        f'<li{anchor_attr} class="daily-item daily-{esc(tone)}{" daily-repeat" if item.get("repeat_of") else ""}">'
-        f'<p class="daily-kind">{esc(KIND_LABEL.get(kind, kind))}</p>'
-        f'<h3>{esc(item.get("title"))}</h3>'
-        + (f'<p class="small">{esc(summary)}</p>' if summary else "")
-        + stage_line
-        + judgement
-        + recent_line
-        + entity
-        + repeat
-        + stale
-        # Round 387, 20-round page-performance block. Measured 2026-12-07: this line was **79 characters** of every
-        # item - the second-largest block after the analysis - because it printed the feed's own timestamp,
-        # `Sat, 02 Dec 2026 13:02:14 -0500`, which is 31 characters of timezone and seconds noise on a phone. The
-        # age is what a reader acts on, so the age is what is printed; the exact string stays in `title` for anyone
-        # who wants it, and a row whose date cannot be parsed still shows the raw text rather than nothing.
-        + f'<p class="small muted">{weight}披露时间 '
-          f'<span title="{esc(item.get("published_raw") or "来源未给")}">'
-          f'{esc(_published_label(item.get("published_raw"), brief_date))}</span>'
-          f' · 原文 {links}</p>'
-        + code_note
-        + sponsor_note
-        + also
-        + '</li>'
-    )
+    # Round 546d. **Eighteen of the thirty-three rows were repeats, fully expanded, and they were 6 screens of the 21.**
+    #
+    # Measured in Chrome at 390px: a fresh row was 312px and a repeat row was not much less, because the repeat marker
+    # was one extra line rather than a different presentation. 18 x ~330px is **5,940px = 7 screens** of news the
+    # reader has already been told about — the page says 「18 条往期」 at the top and then makes them scroll it anyway.
+    #
+    # A repeat keeps its headline, its Chinese summary and its date, so a reader scanning the page still sees what has
+    # happened; everything that explains it — the judgement, the gap, the evidence, the archive reading, the metadata —
+    # opens in place. Nothing is removed and no row is omitted: `?only=new` still counts them and the tally at the top
+    # still says how many there are.
+    _head = (f'<p class="daily-kind">{esc(KIND_LABEL.get(kind, kind))}</p>'
+             f'<h3>{esc(item.get("title"))}</h3>'
+             + (f'<p class="small">{esc(summary)}</p>' if summary else ""))
+    _body = (stage_line
+             + judgement
+             + recent_line
+             + entity
+             + repeat
+             + stale
+             + f'<p class="small muted">{weight}披露时间 '
+               f'<span title="{esc(item.get("published_raw") or "来源未给")}">'
+               f'{esc(_published_label(item.get("published_raw"), brief_date))}</span>'
+               f' · 原文 {links}</p>'
+             + code_note
+             + sponsor_note
+             + also)
+    if item.get("repeat_of") and _body.strip():
+        return (f'<li{anchor_attr} class="daily-item daily-{esc(tone)} daily-repeat">'
+                '<details class="repeat-detail">'
+                f'<summary>{_head}</summary>'
+                f'<div class="repeat-detail-body">{_body}</div>'
+                '</details></li>')
+    return (f'<li{anchor_attr} class="daily-item daily-{esc(tone)}">'
+            + _head + _body + '</li>'
+            )
 
 
 #: How old a `published_raw` may be before the page says it is not this day's news.
