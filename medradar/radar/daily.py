@@ -1088,9 +1088,39 @@ def _coverage_note(payload: Mapping[str, Any]) -> str:
             names = "、".join(sorted({next(iter(by_lane[k])) for k in single}))
             split += (f"。其中行业媒体这几条全部来自一家（{esc(names)}）"
                       f'——它写的是自己的编辑判断，不是行业共识')
+    # Round 597. **The sentence said the brief does not read recalls, directly under a list that named FDA 召回.**
+    #
+    # Measured 2026-12-10 01:05 on `/daily/2026-12-09`:
+    #
+    #     这份简报只读下面这几路（行业媒体、港交所披露易、SEC 申报、FDA 清关、临床试验注册、英国 MHRA、
+    #     加拿大卫生部、FDA 召回、巨潮资讯（中国），共 9 路）。它看不见欧盟、日本、中国大陆的监管数据库，
+    #     也不读 PMA 批准、召回和产品注册；
+    #
+    # The first half is generated from `payload["sources"]` and lists FDA 召回. The second half was written in round
+    # 448 when the brief read five lanes (MedTech Dive, SEC EDGAR, openFDA 510(k), ClinicalTrials.gov, HKEX) and
+    # none of them was a recall feed — so 「不读…召回」 was true then and is false now. This is the failure mode the
+    # docstring itself warns about, pointed the other way: writing 「我们没看见」 about something we do see.
+    #
+    # Each claim is now tested against the lanes actually present. A lane that is missing is named; a lane that is
+    # there is not.
+    _have = {str(k) for k in lanes}
+    _absent: list[str] = []
+    # The keys are the short lane names the payload carries, measured 2026-12-10 on the live JSON:
+    # news · hkex · filing · clearance · trial · mhra · health_canada · recall · cninfo. The first version of this
+    # test used `openfda_recall` / `openfda_device`, which are the *ledger* source ids, not these — so it would have
+    # kept claiming 「不读召回」 with `recall` sitting in the very list above it.
+    if "pma" not in _have:
+        _absent.append("PMA 批准")
+    if "recall" not in _have:
+        _absent.append("召回")
+    if "clearance" not in _have:
+        _absent.append("产品注册")
+    _blind = ""
+    if _absent:
+        _blind = "，也不读 " + "、".join(_absent)
     return ('<div class="gap"><b>这份简报只读下面这几路</b>（' + labels + '，共 <b>' + n(len(lanes)) + '</b> 路'
             + split + '）。'
-            '它<b>看不见</b>欧盟、日本、中国大陆的监管数据库，也不读 PMA 批准、召回和产品注册；'
+            f'它<b>看不见</b>欧盟、日本、中国大陆的监管数据库{_blind}；'
             '上面没有的东西，不代表那里没发生事。'
             '<a href="/sources">数据覆盖</a>那页写了库本身还缺什么。' + extra + '</div>')
 

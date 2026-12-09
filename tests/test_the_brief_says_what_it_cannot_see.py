@@ -54,9 +54,36 @@ def test_it_names_the_regions_this_brief_cannot_see():
 
 
 def test_it_names_the_fda_products_this_brief_does_not_read():
+    """Round 597. **This asserted three products for a fixture that carries one of them.**
+
+    _payload() is news / hkex / filing / **clearance** / trial — and clearance is the 510(k) lane, which is
+    exactly 「产品注册」. So the test demanded the page say 「不读产品注册」 while the payload's own fourth lane was
+    the product-registration feed. It passed only because the sentence was hardcoded; the moment the claim was
+    derived from the lanes it went red, which is the test catching its own stale premise.
+
+    The claims are now checked against the same fixture, one clause at a time.
+    """
     out = _text(daily._coverage_note(_payload()))
-    for product in ("PMA", "召回", "产品注册"):
-        assert product in out
+    absent = out.split("也不读")[1].split("；")[0] if "也不读" in out else ""
+    assert "PMA" in absent          # not in this payload
+    assert "召回" in absent          # not in this payload
+    assert "产品注册" not in absent   # clearance IS in this payload
+    # And the lane that really is missing is named when it is missing.
+    without = _text(daily._coverage_note(_payload("news", "hkex", "filing", "trial")))
+    assert "产品注册" in without.split("也不读")[1].split("；")[0]
+
+
+def test_a_lane_the_brief_does_read_is_not_named_as_one_it_does_not():
+    """Round 597. Measured 2026-12-10: the sentence said 「也不读 PMA 批准、召回和产品注册」 directly under a
+    list that named FDA 召回. The product list was hardcoded in round 448, when the brief read five lanes and none
+    of them was a recall feed. Each claim is now tested against the lanes the payload actually carries."""
+    with_recall = _text(daily._coverage_note(_payload("news", "hkex", "filing", "clearance", "trial", "recall")))
+    assert "召回" not in with_recall.split("也不读")[1].split("；")[0] if "也不读" in with_recall else True
+    assert "PMA" in with_recall
+    # And with every product present the clause disappears instead of naming nothing.
+    full = _text(daily._coverage_note(_payload("news", "recall", "pma", "clearance")))
+    assert "也不读" not in full
+    assert "不代表那里没发生事" in full
 
 
 def test_it_says_absence_is_not_evidence():
