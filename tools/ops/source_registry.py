@@ -201,8 +201,43 @@ def latest_event_age_hours(db: str) -> dict[str, float]:
     return ages
 
 
+def event_cadence(db: str) -> dict[str, tuple[float, int]]:
+    """每个源的**实测发布节拍**：(不同事件日期的中位间隔天, 日期个数)。
+
+    为什么不用 `source_state.cadence_hours`：那是**我们多久扫一次**，不是**上游多久出一条**。
+    两者差一个数量级时（health_canada 我们每天扫、它 85 天才有一条），用它判新鲜必然误报。
+    """
+    import statistics
+    from datetime import date
+
+    try:
+        connection = sqlite3.connect(f"file:{db}?mode=ro", uri=True)
+        rows = connection.execute(
+            "SELECT source_id, substr(COALESCE(source_published_at, event_date), 1, 10) d "
+            "FROM intel_event WHERE d IS NOT NULL AND d != '' GROUP BY source_id, 2").fetchall()
+        connection.close()
+    except sqlite3.Error:
+        return {}
+
+    grouped: dict[str, set[str]] = {}
+    for source_id, day in rows:
+        grouped.setdefault(str(source_id), set()).add(str(day))
+
+    out: dict[str, tuple[float, int]] = {}
+    for source_id, days in grouped.items():
+        stamps = sorted(date.fromisoformat(d) for d in days if len(d) == 10)
+        if len(stamps) < 2:
+            out[source_id] = (0.0, len(stamps))
+            continue
+        gaps = [(stamps[i + 1] - stamps[i]).days for i in range(len(stamps) - 1)]
+        out[source_id] = (float(statistics.median(gaps)), len(stamps))
+    return out
+
+
 def classify(row: dict, *, produced_events: bool,
-             event_age_hours: float | None = None) -> tuple[str, str]:
+             event_age_hours: float | None = None,
+             expected_gap_days: float | None = None,
+             distinct_dates: int = 0) -> tuple[str, str]:
     """(状态, 依据)。依据必须能被别人复核。"""
     observations = int(row.get("observations_total") or 0)
     failures = int(row.get("consecutive_failures") or 0)
@@ -240,14 +275,21 @@ def classify(row: dict, *, produced_events: bool,
         # 于是它每轮都通过「本次运行产出事件」这一条，被判 OPERATIONAL。
         # **这正是「回填当实时」**：看着健康，实际冻结。新鲜窗取 `max(cadence*3, 72h)`——
         # 专利按周出、监管按天出，窗口比周期宽三倍仍能抓住「按月不动」的源。
-        window = max(cadence * 3, 72.0)
+        # 第 213 轮：窗口改成**该源实测的发布节拍**，而不是扫描周期。
+        # 试算（docs/radar/FRESHNESS_DRYRUN_212.md）证明固定 72h 会冤枉周更/月更的源：
+        # health_canada 85 天节拍、6 天前有数据，却被判 DEGRADED；而 maude 1 天节拍、60 天没数据，
+        # 换窗口后依然是 DEGRADED。**误报消失，真问题留下。**
+        if distinct_dates < 3 or not expected_gap_days:
+            return "UNMEASURED", (f"只有 {distinct_dates} 个不同的事件日期，算不出发布节拍——"
+                                  f"既不能算健康，也不能算坏；任务变成「先积累到 3 个日期」")
+        window = max(expected_gap_days * 3, 7.0) * 24.0
         if event_age_hours is None:
             return "OPERATIONAL", f"观测 {observations:,} 条，且本次运行产出事件（事件日期未取到，无法核对新鲜度）"
         if event_age_hours > window:
             return "DEGRADED", (f"有 {observations:,} 条观测，但事件最新一条在 {event_age_hours / 24:.0f} 天前，"
                                 f"超过新鲜窗 {window:.0f}h——**产出的可能是旧快照，不是新披露**")
         return "OPERATIONAL", (f"观测 {observations:,} 条，且最新事件在 {event_age_hours:.0f} 小时内"
-                               f"（新鲜窗 {window:.0f}h）")
+                               f"（按实测节拍 {expected_gap_days:.0f} 天算，窗口 {window / 24:.0f} 天）")
     return "CONNECTED", f"观测 {observations:,} 条，但没有产出事件"
 
 
@@ -305,12 +347,15 @@ def main(argv: list[str] | None = None) -> int:
         row["observations_total"] = real_counts.get(str(row["source_id"]), 0)
     real_events = event_counts(args.db)
     event_ages = latest_event_age_hours(args.db)
+    cadences = event_cadence(args.db)
     by_id = {str(row["source_id"]): row for row in rows}
     registry: list[dict] = []
     for source_id, row in by_id.items():
         produced = source_id in EVENT_SOURCES or real_events.get(source_id, 0) > 0
+        gap_days, distinct = cadences.get(source_id, (0.0, 0))
         state, why = classify(row, produced_events=produced,
-                              event_age_hours=event_ages.get(source_id))
+                              event_age_hours=event_ages.get(source_id),
+                              expected_gap_days=gap_days, distinct_dates=distinct)
         registry.append({
             "source_id": source_id,
             "label": row.get("label") or "",
