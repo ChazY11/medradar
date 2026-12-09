@@ -379,7 +379,23 @@ markn "maude scope" "$(st "$ST")" "$(grab '"companies": [0-9]+' "$WORK/step_scop
 # to the field whose query found it. Every part is bounded and idempotent - a paper already in the corpus
 # is skipped, and a link is a no-op the second time.
 echo "[$(date -Is)] radar observation pass"
-"$PY" -m medradar radar run --source europepmc --no-ai > $WORK/step_radar.log 2>&1
+# Round 601. **Every other step in this file passes the ledger directory; this one did not, so it never ran.**
+#
+# Measured 2026-12-10 06:31:28 in the nightly's own log:
+#
+#     [radar observation pass]
+#       拒绝执行：/srv/medradar/radar/releases/intel-v4-202611231850/data/radar 在部署目录里，不是台账的家。
+#       请用 --data-dir /srv/medradar/data/radar（或 export MEDRADAR_RADAR_DIR=/srv/medradar/data/radar）。
+#
+# `radar run` defaults to a directory relative to the *release*, and the guard that protects the ledger refuses
+# it — correctly. `specialty stats`, `basis cache warm` and the rest of this file already prefix the same
+# variable; this line was the one that did not, so the step aborted in its first second every night and
+# `mark "radar run"` reported the exit code instead of a count.
+#
+# This is what 「修了之后必须问：谁跑它、从哪儿跑」means concretely: the command is right, the working
+# directory is wrong, and nothing says so unless you read the step's own log.
+MEDRADAR_RADAR_DIR=${MEDRADAR_RADAR_DIR:-/srv/medradar/data/radar} \
+  "$PY" -m medradar radar run --source europepmc --no-ai > $WORK/step_radar.log 2>&1
 radar_rc=$?
 tail -2 $WORK/step_radar.log
 # Round 594. **A failed run and a run that found nothing both read `ok`, and this one also printed 「0 0」.**
