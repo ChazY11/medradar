@@ -79,11 +79,26 @@ def test_a_contradicted_gap_gets_its_own_sentence():
 
     Measured on the live page: 「还不知道的：模型写的那句含标题里没有的 源里写着金额，模型仍说未披露 ，所以略去。」
     The round-463 contradiction reason is a sentence, not a token, and must not be formatted as one.
+
+    Round 564 changed the wording, not the rule. The old sentence explained to the reader *why a field had been
+    dropped* — an internal reason — and on 2026-12-09 the Boston Scientific row printed 「这两句自相矛盾，所以略去。」
+    directly above 「原文读数：$14.5 billion」. It now says where the number actually is. What this test guards is
+    unchanged: the contradiction must be its own sentence, never spliced into the generic token template.
     """
     out = _text(daily._judgement_block({"kind": "merger", "title": "X", "summary": "",
                                         "unknown_dropped": "源里写着金额，模型仍说未披露"}))
-    assert "这两句自相矛盾" in out
-    assert "含标题里没有的" not in out
+    assert "未披露金额" in out
+    assert "不采用" in out
+    assert "含标题里没有的" not in out, "must not be formatted as a token"
+
+
+def test_a_contradicted_gap_points_at_the_source_figures_when_there_are_any():
+    """The page must not say an amount is undisclosed while printing it two lines below."""
+    out = _text(daily._judgement_block({"kind": "merger", "title": "X", "summary": "",
+                                        "unknown_dropped": "源里写着金额，模型仍说未披露",
+                                        "source_figures": "a $14.5 billion acquisition of Penumbra"}))
+    assert "原文读数" in out, "the sentence must point at the figures it has"
+    assert "自相矛盾" not in out, "a reader does not need the internal reason a field was dropped"
 
 
 def test_a_dropped_token_is_still_shown_as_a_token():

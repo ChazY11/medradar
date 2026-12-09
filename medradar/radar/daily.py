@@ -382,9 +382,26 @@ def _judgement_block(item: Mapping[str, Any]) -> str:
             # What was withheld is the model's *gap* field, and the sentence never said whose claim it was.
             #
             # The figures are now in `source_figures`, so the two halves can be shown side by side.
-            cited = "，而它自己的判断里就引用了金额" if item.get("analysis") else ""
-            out += ('<p class="small muted"><b>还不知道的</b>：模型写「未披露金额」'
-                    f'{cited}——这两句自相矛盾，所以略去。</p>')
+            #
+            # Round 564. **Round 492 named the contradiction to the reader; that was still a log line.**
+            #
+            # Measured 2026-12-09 on the Boston Scientific row: the sentence printed 「模型写「未披露金额」，而它自己的
+            # 判断里就引用了金额——这两句自相矛盾，所以略去。」 and the line directly below it was
+            # 「原文读数：$14.5 billion」. So the page said the amount was undisclosed and then disclosed it.
+            #
+            # The guard is right — `_contradicted_gap` caught that the model's gap field named an absence the source
+            # contradicts — but what a reader needs is not the reason the field was dropped. It is where the number
+            # actually is. When the source figures are present they are printed below as 原文读数, so this sentence
+            # points at them. Without them there is nothing to point at, and it says only that the model's line
+            # contradicts the source and is not used.
+            has_figures = bool(str(item.get("source_figures") or "").strip())
+            if has_figures:
+                head = (f'<p class="small muted"><b>还不知道的</b>：模型这一条判「未披露金额」，'
+                        '但原文里有金额——以下面的<b>原文读数</b>为准，模型这句不采用。</p>')
+            else:
+                head = ('<p class="small muted"><b>还不知道的</b>：模型这一条判「未披露金额」，'
+                        '与原文矛盾，所以不采用。</p>')
+            out += head
         else:
             out += ('<p class="small muted"><b>还不知道的</b>：模型写的那句含标题里没有的 '
                     f'<b>{esc(dropped)}</b>，所以略去。</p>')
@@ -526,13 +543,21 @@ def _item(item: Mapping[str, Any], brief_date: str = "",
     # is printed beside the published time, because that is the sentence a reader checks it against.
     age = _age_days(str(item.get("published_raw") or ""), brief_date) if brief_date else None
     stale = ""
-    if age is not None and age >= _STALE_DAYS:
+    # Round 564. **Two sentences, one fact.** Measured on the 2026-12-09 page: the Boston Scientific row printed
+    #
+    #     这不是今天的新事——首次出现在 2026-12-08 的简报里。
+    #     这条不是 2026-12-09 的——它发布于 2 天前，简报按它出现在源上的顺序收了进来。
+    #
+    # two lines apart. They come from separate conditions that happen to be true together, and both mean 「not new
+    # today」. A repeat is by definition older than the brief, so when `repeat_of` is set this sentence adds nothing —
+    # the published age is already beside the timestamp below. It stays for the case it was written for: a row that is
+    # *not* a repeat but was published days ago, which is the one a reader would otherwise misread as yesterday's.
+    if age is not None and age >= _STALE_DAYS and not item.get("repeat_of"):
         stale = (f'<p class="small"><b>这条不是 {esc(brief_date)} 的</b>——它发布于 {age} 天前，'
                  '简报按它出现在源上的顺序收了进来。</p>')
     repeat = ""
     if item.get("repeat_of"):
         # Round 502. **An old event with a new document is not the same as an old event with nothing new.**
-        #
         # Measured 2026-12-09: 33 of 35 rows were repeats, and one of them was the 歸創通橋 acquisition at 4/5 — first
         # seen on 12-06, and this morning carrying **three** HKEX filings, the newest dated 12-08. The page printed
         # 「（1/3）（2/3）（3/3）」 beside 「原文」 and said 「这不是今天的新事」 above it, and never connected the two: a
