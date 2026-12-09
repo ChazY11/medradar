@@ -372,7 +372,7 @@ details.repeat-detail[open]>summary{opacity:1;margin-bottom:8px}
 .daily-filter{display:flex;flex-wrap:wrap;gap:7px;align-items:center;margin:0 0 16px}
 .daily-filter-modes{display:flex;flex-wrap:wrap;gap:7px;align-items:center}
 .daily-filter-tools{display:flex;flex-wrap:wrap;gap:6px;align-items:center;width:100%}
-.daily-filter-tools input[type="search"]{font:inherit;font-size:.88rem;flex:1 1 160px;min-width:0;
+.daily-filter-tools input[type="search"]{font:inherit;font-size:.86rem;flex:1 1 160px;min-width:0;
   min-height:38px;padding:7px 11px;border:1px solid var(--line-strong);border-radius:8px;
   background:var(--card);color:var(--fg)}
 .daily-filter-tools input[type="search"]:focus{outline:2px solid var(--accent);outline-offset:1px;border-color:var(--accent)}
