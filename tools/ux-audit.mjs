@@ -173,7 +173,16 @@ const MEASURE = `(() => {
     screens: +(de.scrollHeight / vh).toFixed(1),
     docHeight: de.scrollHeight,
     firstContent: contentTop,
+    // Round 577. **This field has been computed since the tool was written and never read.**
+    //
+    // The LIMITS.firstContent limit is 900 and it was the only opening-screen check. It is a hardcoded pixel count.
+    // On a 1440x900 window the real viewport is **798px** (scrollbar, browser chrome), so a first row at 850 passed
+    // the audit while sitting 52px below the fold. Worse, on 2026-12-09 the front page's first headline was at
+    // **1046px** — past both numbers — and nothing noticed, because the audit only ran when someone remembered.
+    //
+    // The boolean is what the metric always meant: is the row the reader came for inside the opening screen?
     firstContentBelowFold: contentTop !== null && contentTop > vh,
+    viewportHeight: vh,
     proseBefore: proseAbove(contentTop),
     horizScroll: de.scrollWidth > vw + 1,
     docScrollWidth: de.scrollWidth,
@@ -236,6 +245,19 @@ function violations(report) {
       const value = page[key];
       if (value === null || value === undefined) continue;
       if (value > limit) out.push({ path: page.path, metric: key, value, limit });
+    }
+    // Round 577. **The opening screen has a real boundary and the pixel limit did not use it.**
+    //
+    // `LIMITS.firstContent` is 900px; the measured viewport on a 1440x900 window is 798px. Anything between the two
+    // passed. This check uses the viewport itself, which is the thing a reader's screen actually is, and it is the
+    // condition the field `firstContentBelowFold` has encoded since the first version without anyone reading it.
+    if (page.firstContentBelowFold) {
+      out.push({
+        path: page.path,
+        metric: "firstContentBelowFold",
+        value: page.firstContent,
+        limit: page.viewportHeight ?? "viewport",
+      });
     }
     if (page.horizScroll) out.push({ path: page.path, metric: "horizScroll", value: true, limit: false });
   }
