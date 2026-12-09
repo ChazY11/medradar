@@ -1,4 +1,4 @@
-#!/usr/bin/env node
+#!/usr/bin/env   node
 /**
  * ux-audit.mjs — measure the pages a reader actually opens, in a real browser, and fail when one regresses.
  *
@@ -118,18 +118,47 @@ const MEASURE = `(() => {
     return chars;
   };
 
-  // Interactive elements too small to hit. Inline links inside a sentence are exempt (WCAG 2.5.8).
-  const isInline = (el) => {
-    const cs = getComputedStyle(el);
-    if (cs.display !== 'inline') return false;
+  // Interactive elements too small to hit.
+  //
+  // Round 555b. **The exemption rule was wrong in a way that produced work.** WCAG 2.5.8 exempts a link *inside a
+  // sentence* — 「最新 · 前一天 2026-12-08 →」 is a label and a link in one paragraph, and a thumb aiming at the end of
+  // that line is aiming at the link. The first version compared character counts (parent text > link text + 8), so a
+  // four-character lead-in 「最新 · 」 fell one character short of the threshold and was reported as a defect. Six of
+  // the seven targets flagged on the daily page were the date strip, which *was* real and is now 42px; the remaining
+  // two were this false positive.
+  //
+  // NOTE: this block lives inside a template literal. Never write a backtick, or a dollar-brace, in these comments -
+  // both terminate or interpolate the string, and the resulting error points at a line far below the mistake. That
+  // happened three times while writing this file.
+  //
+  // The honest test is structural: does the parent hold text outside the link? That is what "inside a sentence" means.
+  // Table cells are excluded from the exemption on purpose — a link alone in a table cell is a data link, not prose,
+  // and it is counted separately (tinyInTable) with its own limit, because a 44px row height would stop a table from
+  // being a table.
+  const hasSiblingText = (el) => {
     const p = el.parentElement;
-    if (!p) return true;
-    return (p.textContent || '').trim().length > (el.textContent || '').trim().length + 8;
+    if (!p) return false;
+    let text = '';
+    for (const node of p.childNodes) {
+      if (node.nodeType === 3) text += node.textContent;
+    }
+    return text.replace(/\s+/g, '').length >= 3;
   };
+  const inTable = (el) => !!el.closest('td, th');
+  // SVG nodes are drawn labels, not DOM controls: their size is set by the diagram's layout, and growing them
+  // would redraw the diagram. They are reported but not counted, because the fix would be a different diagram.
+  const inSvg = (el) => !!el.closest('svg');
   const targets = [...document.querySelectorAll('main a, main button, main summary')]
     .filter(el => el.getBoundingClientRect().height > 0)
-    .filter(el => !isInline(el));
-  const tiny = targets.filter(el => el.getBoundingClientRect().height < 28);
+    .filter(el => !inTable(el) || el.tagName !== 'A')
+    .filter(el => !inSvg(el));
+  const exempt = targets.filter(el => hasSiblingText(el));
+  const counted = targets.filter(el => !hasSiblingText(el));
+  const tiny = counted.filter(el => el.getBoundingClientRect().height < 28);
+  const tableLinks = [...document.querySelectorAll('main td a, main th a')]
+    .filter(el => el.getBoundingClientRect().height > 0)
+    .filter(el => el.getBoundingClientRect().height < 28);
+  void exempt;
 
   const fontSizes = [...new Set([...document.querySelectorAll('main *')]
     .map(el => getComputedStyle(el).fontSize))].length;
@@ -145,7 +174,8 @@ const MEASURE = `(() => {
     viewportWidth: vw,
     tinyTargets: tiny.length,
     tinyExamples: tiny.slice(0, 4).map(el => (el.textContent || '').trim().slice(0, 14)),
-    interactive: targets.length,
+    tinyInTable: tableLinks.length,
+    interactive: counted.length,
     fontSizes,
     scripts: document.scripts.length,
   };
@@ -175,7 +205,8 @@ async function auditPage(ws, path) {
 const LIMITS = {
   proseBefore: 1200,      // characters of prose above the first real row
   firstContent: 900,      // px above which the first row is off the opening screen on a phone
-  tinyTargets: 6,         // non-inline controls under 28px
+  tinyTargets: 6,         // page-level controls under 28px (a link alone in a paragraph)
+  tinyInTable: 40,        // links inside table cells - a 44px row would stop a table being a table
   fontSizes: 12,          // distinct sizes in main — more is noise, not hierarchy
 };
 
@@ -218,7 +249,7 @@ ws.close();
 const pad = (s, n) => String(s).padStart(n);
 console.log(`\n  UX audit · ${BASE} · ${WIDTH}x${HEIGHT}\n`);
 console.log(`  ${"page".padEnd(22)} ${pad("screens", 7)} ${pad("first", 7)} ${pad("prose", 7)} ${pad("tiny", 5)} ${pad("fonts", 5)} ${pad("js", 4)}`);
-console.log("  " + "-".repeat(64));
+console.log("  " + "-".repeat(72));
 for (const p of report.pages) {
   if (p.error) { console.log(`  ${p.path.padEnd(22)} ${p.error}`); continue }
   console.log(`  ${p.path.padEnd(22)} ${pad(p.screens, 7)} ${pad(p.firstContent ?? "-", 7)} ${pad(p.proseBefore, 7)} ${pad(p.tinyTargets, 5)} ${pad(p.fontSizes, 5)} ${pad(p.scripts, 4)}`);

@@ -159,6 +159,12 @@ button:active{transform:translateY(1px)}
 
 .card{border:1px solid var(--line);border-radius:var(--radius);padding:18px 20px;margin:0 0 16px;
   background:var(--card);box-shadow:var(--shadow)}
+/* Round 555c. A card heading that is a link is a destination, and it was 17px tall.
+   `ux-audit.mjs` on /map found 16 of them — one per topic card, each the only way into a topic page from this view.
+   `display:inline-block` is what lets the padding apply; the negative margin keeps the heading's own spacing so the
+   card's rhythm does not change. Widths are already 100px+, so only the height needed fixing. */
+.card h4 a{display:inline-block;padding:6px 0;margin:-6px 0}
+
 .card h4{margin:0 0 8px}
 
 .chip{display:inline-block;font-size:12px;padding:3px 10px;border:1px solid var(--line);
