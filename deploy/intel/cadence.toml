@@ -1,0 +1,15 @@
+# 按节奏跑：源 = 每 N 轮跑一次。
+# 判定逻辑在 medradar/intelligence/events/cadence.py，本文件只给数字。
+#
+# 依据（第 197-198 轮实测产出率，近 7 天零新增天数）：
+#   uspto_patents 91 天 · nih_reporter 83 天 · news_mdo 89 天
+#   每两小时跑它们不产生任何发现，降频不损失延迟。
+# cninfo 的「公司名单」在 60 天窗口里几乎无净增（第 194 轮），所以每 3 轮跑一次。
+#
+# **不在这里的源 = 每轮都跑**：hkex / cninfo 检索 / sec_edgar / openfda 每周都有新增，
+# 降频会直接抬高发现延迟——而延迟是这个产品唯一的目标函数。
+
+cninfo_companies = 3
+uspto_patents = 24
+nih_grants = 24
+news_mdo = 12
