@@ -28,6 +28,7 @@ What it refuses to do
 from __future__ import annotations
 
 import json
+import urllib.error
 import urllib.request
 import time
 from datetime import datetime, timedelta, timezone
@@ -73,9 +74,41 @@ def fetch(*, url: str = DATASET, getter: Any = None,
                     return json.loads(path.read_text(encoding="utf-8", errors="replace"))
                 except (json.JSONDecodeError, OSError):
                     pass  # 缓存坏了就重新取，不在这里纠缠
-    request = urllib.request.Request(url, headers={"User-Agent": "MedRadar/1.0 (regulatory monitoring)"})
-    with urllib.request.urlopen(request, timeout=180) as response:  # noqa: S310 - fixed host, https
-        payload = response.read().decode("utf-8", errors="replace")
+    # 第 189 轮实测：这个文件 **16 MB**，而它支持条件请求——
+    #   GET + If-None-Match: "6b176e49-f346cd" → 304 · 0 字节 · 0.05 秒
+    # 缓存过期后先问"变了吗"，没变就不下载。ETag 存在缓存旁边的 `.etag` 文件里；
+    # 拿不到 ETag 或服务端不认，就退回整份下载（行为与以前完全一致）。
+    etag_path = Path(str(cache_path) + ".etag") if cache_path is not None else None
+    headers = {"User-Agent": "MedRadar/1.0 (regulatory monitoring)"}
+    if etag_path is not None and etag_path.is_file():
+        try:
+            stored = etag_path.read_text(encoding="utf-8").strip()
+        except OSError:
+            stored = ""
+        if stored:
+            headers["If-None-Match"] = stored
+    request = urllib.request.Request(url, headers=headers)
+    try:
+        with urllib.request.urlopen(request, timeout=180) as response:  # noqa: S310 - fixed host, https
+            payload = response.read().decode("utf-8", errors="replace")
+            fresh_etag = response.headers.get("ETag") or ""
+    except urllib.error.HTTPError as error:
+        if error.code == 304 and cache_path is not None:
+            # 没变：复用本地副本，并把时间戳刷新——否则下一轮又要问一次（问也无害，但没必要）。
+            path = Path(cache_path)
+            if path.is_file():
+                try:
+                    path.touch()
+                    return json.loads(path.read_text(encoding="utf-8", errors="replace"))
+                except (json.JSONDecodeError, OSError):
+                    pass
+        raise
+    if etag_path is not None and fresh_etag:
+        try:
+            etag_path.parent.mkdir(parents=True, exist_ok=True)
+            etag_path.write_text(fresh_etag, encoding="utf-8")
+        except OSError:
+            pass  # 记不住 ETag 只是少一次 304，不影响结果
     rows = json.loads(payload)
     if cache_path is not None:
         try:

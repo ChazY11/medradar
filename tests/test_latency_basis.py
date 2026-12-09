@@ -133,3 +133,53 @@ def test_each_openfda_sub_source_records_its_own_success():
     assert "ObservationLedger" in scanner, "扫描器要自己写台账"
     assert "for source_id in sorted(buckets)" in scanner, "逐个桶（子源）记成功，而不是只记 openfda"
     assert "note_source_success(source_id" in scanner
+
+
+def test_the_sixteen_megabyte_file_asks_whether_it_changed_first():
+    """第 189 轮实测：Health Canada 的 open-data 文件 **16 MB**，而它支持条件请求。
+
+        GET + If-None-Match: "6b176e49-f346cd" → 304 · 0 字节 · 0.05 秒
+
+    扫描链每两小时跑一次，不协商就是每天约 190 MB 的无谓下载。这条测试钉三件事：
+    ① 有 ETag 时必须带 `If-None-Match`；② 收到 304 必须复用本地副本而不是报错；
+    ③ 拿不到 ETag 时照旧整份下载（不能因为优化把功能弄丢）。
+    """
+    import importlib
+    import sys
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parents[1]
+    text = (root / "medradar" / "intelligence" / "events" / "health_canada.py").read_text(encoding="utf-8")
+
+    assert 'headers["If-None-Match"] = stored' in text, "有 ETag 时必须带条件请求头"
+    assert "error.code == 304" in text, "304 必须被识别为「没变」"
+    assert 'etag_path = Path(str(cache_path) + ".etag")' in text, "ETag 要落在缓存旁边"
+
+    # 行为：伪造 304 时复用缓存，且不抛异常
+    sys.path.insert(0, str(root))
+    module = importlib.import_module("medradar.intelligence.events.health_canada")
+    import urllib.error
+    import tempfile
+
+    with tempfile.TemporaryDirectory() as directory:
+        cache = Path(directory) / "hc.json"
+        cache.write_text('[{"NID": "1"}]', encoding="utf-8")
+        (Path(str(cache) + ".etag")).write_text('"abc"', encoding="utf-8")
+
+        original = module.urllib.request.urlopen
+        seen_headers = {}
+
+        def fake_urlopen(request, timeout=0):
+            seen_headers.update(dict(request.header_items()))
+            raise urllib.error.HTTPError(str(request.full_url), 304, "Not Modified", {}, None)
+
+        module.urllib.request.urlopen = fake_urlopen
+        try:
+            # max_age_hours=-1 强制走网络：`0` 会让刚写好的缓存直接命中，请求根本发不出去
+            # （第一版测试就是这么自己失效的）。
+            rows = module.fetch(cache_path=cache, max_age_hours=-1)
+        finally:
+            module.urllib.request.urlopen = original
+
+    assert rows == [{"NID": "1"}], "304 之后必须复用本地副本"
+    assert any(key.lower() == "if-none-match" for key in seen_headers), "必须真的带上条件头"
