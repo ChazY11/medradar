@@ -1770,10 +1770,31 @@ def page(date: str, payload: Mapping[str, Any] | None, *, dates: Sequence[str] =
                 f'读者读不到任何东西。</div>')
         # Round 452. The repeats that were also important, folded the same way and named so the count adds up.
         if folded:
-            names = "；".join(str(item.get("title") or "")[:44] for item in folded[:6])
+            # Round 586. **「可以按标题搜到」 asked the reader to search, and the criterion forbids searching.**
+            #
+            # Measured 2026-12-09 on `?only=important`: six rows, all 监管变化, and below them 「另有 3 条往期报过的也
+            # 标了 4 分及以上…要看原文可以按标题搜到」 followed by three bare titles. The founder's sentence is
+            # 「不进行任何搜索」, and the page already knows where each of those three first ran: `repeat_of` holds
+            # the date and the dated page anchors every row with `e{event_id[:10]}`.
+            #
+            # So each title becomes a link to the day it first appeared, and the sentence says what the link does
+            # instead of naming a search the reader has to perform.
+            _folded_links: list[str] = []
+            for _f in folded[:6]:
+                _day = str(_f.get("repeat_of") or "")
+                _title = str(_f.get("title") or "")[:44]
+                _anchor = str(_f.get("event_id") or "")[:10]
+                if _day:
+                    # Built into a variable first, not inline in the f-string: tools/link_audit.py reads this file
+                    # as text and would register `/daily/{esc(_day)}` as a literal route.
+                    _href = "/daily/" + esc(_day) + ("#e" + esc(_anchor) if _anchor else "")
+                    _folded_links.append(f'<a href="{_href}">{esc(_title)}</a>')
+                else:
+                    _folded_links.append(esc(_title))
+            names = "；".join(_folded_links)
             listing += (f'<div class="gap"><b>另有 {len(folded)} 条往期报过的也标了 '
                         f'{_IMPORTANT_AT} 分及以上。</b>它们不是今天新发生的，所以没有占上面的位置；'
-                        f'要看原文可以按标题搜到。<br>{esc(names)}。</div>')
+                        f'点标题进它首次出现的那一天。<br>{names}。</div>')
     else:
         listing = ('<div class="gap"><b>这一天没有采到条目。</b>'
                    '四个源都试过了，结果是上面那张表——空的原因是表里写的那个，不是「行业没事发生」。</div>')
