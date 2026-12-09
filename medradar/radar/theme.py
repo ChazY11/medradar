@@ -369,15 +369,30 @@ details.repeat-detail[open]>summary{opacity:1;margin-bottom:8px}
    already follows (round 385). */
 /* Round 557. Search and sort over rows the page already holds. Both are inside `.daily-filter-tools[hidden]`
    until the script runs, so a browser without JavaScript sees the page exactly as it was. */
+/* Round 563. **Three rows for one control strip, because a `width:100%` child pushed the count off the line.**
+   Measured at 1440px: the bar was **111px** tall in three rows — modes (307px, y=325), tools (602px, y=370), and the
+   count alone at y=415 with `margin-left: 572px`. The count says 「33 条」, which is one word on a line of its own.
+
+   Cause: `.daily-filter-tools` was given `width:100%` so it would own its line on a phone. On a wide screen that made
+   it a full-width flex item, and `margin-left:auto` then pushed the count to the next line. The search field also took
+   `flex:1 1 160px`, so it grew to 501px to search 33 rows.
+
+   Wide screens get one row: the two groups sit inline at their natural width and the count keeps its `auto` margin.
+   The phone breakpoint below still stacks them, which is what the original rule was for. */
 .daily-filter{display:flex;flex-wrap:wrap;gap:7px;align-items:center;margin:0 0 16px}
 .daily-filter-modes{display:flex;flex-wrap:wrap;gap:7px;align-items:center}
-.daily-filter-tools{display:flex;flex-wrap:wrap;gap:6px;align-items:center;width:100%}
-.daily-filter-tools input[type="search"]{font:inherit;font-size:.86rem;flex:1 1 160px;min-width:0;
+.daily-filter-tools{display:flex;flex-wrap:nowrap;gap:6px;align-items:center;flex:0 1 auto;width:auto}
+.daily-filter-tools input[type="search"]{font:inherit;font-size:.86rem;flex:0 1 280px;width:280px;min-width:0;
   min-height:38px;padding:7px 11px;border:1px solid var(--line-strong);border-radius:8px;
   background:var(--card);color:var(--fg)}
 .daily-filter-tools input[type="search"]:focus{outline:2px solid var(--accent);outline-offset:1px;border-color:var(--accent)}
 .daily-filter-tools select{font:inherit;font-size:.86rem;min-height:38px;padding:7px 9px;
   border:1px solid var(--line-strong);border-radius:8px;background:var(--card);color:var(--fg-soft)}
+@media(max-width:900px){
+  /* Below this the modes alone need most of the line, so the tools take their own and the count follows them. */
+  .daily-filter-tools{flex:1 1 100%;width:100%;flex-wrap:wrap}
+  .daily-filter-tools input[type="search"]{flex:1 1 160px;width:auto}
+}
 @media(max-width:560px){
   .daily-filter-tools input[type="search"],
   .daily-filter-tools select{min-height:44px}
