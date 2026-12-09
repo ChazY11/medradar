@@ -159,12 +159,11 @@ python3 <release>/tools/selfcheck.py --quick    # 跳过两个慢的探针
 2. `specialty stats`
 3. `store probe`
 4. `query audit`
-5. `radar run`
-6. `paper index`
-7. `field links`
-8. `field trends`
-9. `rising terms`
-10. `done`
+5. `paper index`
+6. `field links`
+7. `field trends`
+8. `rising terms`
+9. `done`
 
 ### 每份数据的用途（从 data_inventory 读出）
 

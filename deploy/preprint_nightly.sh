@@ -379,9 +379,24 @@ markn "maude scope" "$(st "$ST")" "$(grab '"companies": [0-9]+' "$WORK/step_scop
 # to the field whose query found it. Every part is bounded and idempotent - a paper already in the corpus
 # is skipped, and a link is a no-op the second time.
 echo "[$(date -Is)] radar observation pass"
-"$PY" -m medradar radar run --source europepmc --no-ai > $WORK/step_radar.log 2>&1 || true
+"$PY" -m medradar radar run --source europepmc --no-ai > $WORK/step_radar.log 2>&1
+radar_rc=$?
 tail -2 $WORK/step_radar.log
-mark "radar run" ok "$(grep -cE '^europepmc' $WORK/step_radar.log 2>/dev/null || echo 0) source line(s)"
+# Round 594. **A failed run and a run that found nothing both read `ok`, and this one also printed 「0 0」.**
+#
+# `|| true` hid the exit code. Then `grep -cE '^europepmc' ... || echo 0`: `grep -c` prints `0` *and* exits 1 when
+# it matches no line, so the fallback appended a second `0` and the ledger row read `ok  0 0 source line(s)`.
+# Neither number was a measurement of anything — the first is the match count, the second is the fallback firing.
+#
+# The other 27 `mark ... ok` lines in this file have the same shape (a `grab` from a log that a `|| true` command
+# wrote), but they are latent: the 2026-12-09 run finished with every step reporting. This one is fixed because it
+# is the only one that was already producing visible nonsense.
+if [ "$radar_rc" -ne 0 ]; then
+  mark "radar run" warn "radar run 退出 $radar_rc，这一路有没有采到东西无法判断（不是「采到 0 条」）"
+else
+  radar_lines=$(grep -cE '^europepmc' $WORK/step_radar.log 2>/dev/null || true)
+  mark "radar run" ok "${radar_lines:-0} source line(s)"
+fi
 
 # Which PMCIDs the ledger has observed but the corpus does not hold. Capped at forty: the Open Access
 # mirror is fast but this runs on the same night as everything else.
