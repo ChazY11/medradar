@@ -31,6 +31,7 @@ from __future__ import annotations
 import html
 import urllib.parse
 from typing import Any, Iterable, Mapping, Sequence
+from .text_utils import esc  # noqa: F401 - re-export：外部按旧路径导入仍然可用
 
 WIDTH = 1000.0
 MARGIN_X = 40.0
@@ -50,10 +51,6 @@ ROLE_LABEL = {
     "STUDY_CHAIR": "研究主席",
     "STUDY_DIRECTOR": "研究负责人",
 }
-
-
-def esc(value: Any) -> str:
-    return html.escape(str(value if value is not None else ""), quote=True)
 
 
 def _sponsor_label(name: str, limit: int = 26) -> str:
