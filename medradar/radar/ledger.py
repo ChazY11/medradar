@@ -1077,7 +1077,7 @@ class ObservationLedger:
             version = make_version_id(obs_id, digest)
             with self._transaction():
                 self.con.execute(
-                    "INSERT INTO observation(observation_id, source, source_record_id, record_type,"
+                    "INSERT OR IGNORE INTO observation(observation_id, source, source_record_id, record_type,"
                     " official_identifier, title, source_url, first_observed_at, ingested_at,"
                     " observation_origin, backfill_reason, discovery_phase, event_at,"
                     " event_at_precision, published_at, published_at_precision, source_updated_at,"
@@ -1096,7 +1096,7 @@ class ObservationLedger:
                      work_key),
                 )
                 self.con.execute(
-                    "INSERT INTO observation_version(version_id, observation_id, version_seq,"
+                    "INSERT OR IGNORE INTO observation_version(version_id, observation_id, version_seq,"
                     " captured_at, change_state, content_hash, payload, payload_bytes, changed_fields,"
                     " source_updated_at, run_id, adapter_version) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)",
                     (version, obs_id, 1, seen, CHANGE_NEW, digest, payload_text,
