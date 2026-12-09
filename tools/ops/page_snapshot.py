@@ -39,16 +39,26 @@ PAGES: tuple[str, ...] = (
     "/patents",
     "/procurement",
     "/daily",
-    "/ops",
+    # `/ops` **故意不在这里**：它是实时看板，页面上有样本计数、隧道地址、运行时刻——
+    # 这些每几分钟就变一次，纳入等价性对比只会制造假报警（实测：样本 438 → 441 就让整页"不同"）。
+    # 需要守护它的行为，靠 tests/ 里的断言，不靠快照。
     "/about",
 )
 
 _WS = re.compile(r"\s+")
 _VOLATILE = (
     re.compile(r'name="csrf-token" content="[^"]*"'),
+    # 静态资源的构建指纹：每次部署都会变（实测首次对比就是它让 6 页"不同"），而它与页面内容无关。
+    re.compile(r'(/static/[^"\s?]+)\?v=[0-9a-f]+'),
     re.compile(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})"),
+    # 表格里的运行时刻（`2026-12-09 09:49`）：/ops 的步骤表用它，跨两次抓取必然差一小时。
+    re.compile(r"\d{4}-\d{2}-\d{2} \d{2}:\d{2}"),
     re.compile(r"[0-9a-f]{32,64}"),
     re.compile(r"in \d+\.\d+ ?ms"),
+    # 相对时间（「6 小时前」）：跨两次抓取必然变，与页面内容无关。
+    re.compile(r"\d+ ?(?:秒|分钟|小时|天|周|个月|年)前"),
+    # 运行时状态（隧道地址）：每次重连都换域名，实测 /ops 就是因此"不同"。
+    re.compile(r"https://[a-z0-9]{8,}\.app\.lhr\.life"),
     re.compile(r"\d+ 毫秒"),
 )
 
@@ -123,8 +133,10 @@ def read_markdown(path: Path) -> dict[str, dict]:
 def compare(before: dict[str, dict], after: dict[str, dict]) -> int:
     failures = 0
     for page in dict.fromkeys([*before, *after]):
-        was = before.get(page, {}).get("text")
-        now = after.get(page, {}).get("text")
+        # 两侧都再过一次规范化：这样**护栏升级之后旧基线仍然可用**
+        # （实测第 182 轮：给正则加了静态资源指纹之后，旧基线里还留着 `?v=b44679bb`，对比全是假报警）。
+        was = normalise(before.get(page, {}).get("text") or "")
+        now = normalise(after.get(page, {}).get("text") or "")
         if was is None:
             print(f"    + {page}: 基线里没有（新增页面）")
             continue
