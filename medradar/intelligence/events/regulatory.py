@@ -215,7 +215,11 @@ def _events_from_maude(rows: Iterable[dict], *, window: int) -> list[Event]:
                                location="openFDA device/event")],
             # MAUDE 的 `date_received` 是紧凑 `20260907`，其余源是 ISO `2026-11-20`。写库前统一成 ISO——
             # 事件库里两种格式混放会让排序、延迟计算和页面展示各错一次（round 120 审计时发现）。
-            event_date=_iso_date(received), event_date_precision="day", source_published_at=received,
+            # 第 198 轮：`received` 是 FDA 的紧凑日期（`20261006`），与所有其它源的 `2026-10-06`
+            # 不一致——库里混着两种形状，任何按日期排序/比较/算天数的地方都会静默出错
+            # （第 197 轮就因此把 maude 算成「64 天前」）。**统一成 ISO。**
+            event_date=_iso_date(received), event_date_precision="day",
+            source_published_at=_iso_date(received),
             status="completed", confidence=0.85, importance=0.60,
             discovery_phase=_phase(received),
             extra={"mdr_report_key": key, "window_days": window, "event_type_raw": kind},

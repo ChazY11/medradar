@@ -90,6 +90,24 @@ def main(argv: list[str] | None = None) -> int:
             item["source_id"], item["events"], item[f"last_{args.days}d"],
             item["last_published"] or "—",
             "—" if item["days_since_last"] is None else item["days_since_last"]))
+    # 日期形状不一致检查：库里混着 `20261006` 与 `2026-10-06` 时，任何按日期排序/算天数的地方
+    # 都会静默出错（第 197 轮把 maude 算成"64 天前"就是这么来的）。**让工具自己报警。**
+    odd = []
+    connection = sqlite3.connect(f"file:{args.db}?mode=ro", uri=True)
+    for source_id, value in connection.execute(
+            "SELECT DISTINCT source_id, source_published_at FROM intel_event "
+            "WHERE source_published_at IS NOT NULL AND source_published_at != ''"):
+        text = str(value)
+        if len(text) >= 10 and text[4:5] == "-":
+            continue
+        if text.isdigit() and len(text) == 8:
+            odd.append((source_id, text))
+    connection.close()
+    if odd:
+        print(f"  ! 日期形状不是 ISO 的源：{len(odd)} 处，例如 {odd[:3]}")
+    else:
+        print("  日期形状检查：全部为 ISO（YYYY-MM-DD…）")
+
     idle = [item for item in rows if item[f"last_{args.days}d"] == 0]
     print(f"  近 {args.days} 天零新增的源：{len(idle)} 个"
           + (f"（{', '.join(i['source_id'] for i in idle)}）" if idle else ""))
