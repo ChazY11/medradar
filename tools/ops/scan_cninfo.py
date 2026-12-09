@@ -88,10 +88,13 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--limit", type=int, default=30)
     parser.add_argument("--dry", action="store_true")
     parser.add_argument("--pages", type=int, default=3, help="每页 30 条，长窗口要翻页")
+    parser.add_argument("--workers", type=int, default=6,
+                        help="有界并发；巨潮对单 IP 有节流，压到 6 且不重试")
 
     args = parser.parse_args(argv)
 
-    events = cninfo.collect(days=args.days, limit=args.limit, max_pages=args.pages)
+    events = cninfo.collect(days=args.days, limit=args.limit, max_pages=args.pages,
+                            workers=args.workers)
     live = sum(1 for e in events if e.discovery_phase == "live")
     kinds: dict[str, int] = {}
     for event in events:
