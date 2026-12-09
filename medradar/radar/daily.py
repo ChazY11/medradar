@@ -2112,6 +2112,23 @@ def _staleness_banner(newest: str, today: str | None = None) -> str:
         gap = (dt.date.fromisoformat(current) - dt.date.fromisoformat(newest)).days
     except ValueError:
         gap = 0
+    # Round 596b. **Before 04:30 this block named two causes, and neither of them had happened yet.**
+    #
+    # Measured 2026-12-10 00:52 on `/`, between the verdict line and the list:
+    #
+    #     最新一份不是今天的。盘上最新的是 2026-12-09（昨天），今天是 2026-12-10——2026-12-10 这一天的
+    #     简报还没有生成。可能是采集失败，也可能是定时任务没有跑。页面上看不出是哪一种，所以这里只报事实…
+    #
+    # 115 px, saying what `_landing_freshness` had already said one element above it (「今天的简报 04:30 之后
+    # 生成——现在是 00:52」). Two sentences about one fact, and the second one reintroduced a cause the first had
+    # ruled out: at 00:52 neither a failed collection nor a missing timer can be true, because the timer is set
+    # for 04:31.
+    #
+    # `/daily` carries no "today" of its own — its heading is the date — so this banner is about `/`, where the
+    # verdict line already answers it. Returning nothing before the timer's hour removes 115 px from the first
+    # screen and stops the page contradicting itself.
+    if gap == 1 and dt.datetime.now().time() < dt.time(4, 30):
+        return ""
     age = "今天" if gap == 0 else (f"<b>{gap}</b> 天前" if gap > 1 else "昨天")
     return (
         '<div class="gap"><b>最新一份不是今天的。</b>'
