@@ -463,7 +463,13 @@ def _item(item: Mapping[str, Any], brief_date: str = "",
           shown_duns: set[str] | None = None) -> str:
     kind = str(item.get("kind") or "other")
     tone = KIND_TONE.get(kind, "calm")
-    sources = item.get("sources") or []
+    # Round 550b. **`sources` is a list of mappings, and a list from disk is not a list of mappings.**
+    #
+    # Measured: a payload whose `sources` was `[None]` raised `AttributeError: 'NoneType' object has no attribute
+    # 'get'` from the label loop below, which runs inside `_item` — so one null in one row took the whole page down,
+    # exactly like the score defect one round earlier. A `null` element is a plausible artefact: three lanes merge
+    # their link lists, and a merge that appends without filtering can carry one.
+    sources = [s for s in (item.get("sources") or []) if isinstance(s, Mapping)]
     # Round 501. **Three filings, three links, one name.** Measured 2026-12-09 on the 歸創通橋 row: three HKEX
     # documents about one event, so the page printed 「港交所披露易 · 港交所披露易 · 港交所披露易」. The links are
     # right - each goes to a different PDF - and the labels are what a reader cannot use. Numbered when a name repeats,
@@ -1379,6 +1385,28 @@ def _score(item: Mapping[str, Any]) -> int:
         return 0
 
 
+def _count(value: Any, fallback: int = 0) -> int:
+    """A count from the brief file as an int, or `fallback` when it is not one.
+
+    Round 550b. **This one was mine, one round old.** `_filter_bar(... total=int(counts.get("items") or len(items)))`
+    raised `ValueError: invalid literal for int() with base 10: '三十三'` — a `counts` block whose number is a word.
+    `n()` next to it already tolerated that, which is why the header rendered and only the round-547 selector broke;
+    the two were reading the same value through different guards.
+
+    Every count on this page comes from the same file, so every one of them goes through this.
+    """
+    if isinstance(value, bool):
+        return fallback
+    if isinstance(value, float):
+        # A count of 3.7 is not a count. Truncating it would print 「3 条」 beside a list of four rows, which is the
+        # inconsistency this function exists to prevent; the caller's fallback is the honest answer.
+        return int(value) if value.is_integer() else fallback
+    try:
+        return int(value)
+    except (TypeError, ValueError):
+        return fallback
+
+
 def _editor_notes(*blocks: str, headline: str = "", warning: str = "") -> str:
     """The prose about the page, folded so the reader meets the intelligence first.
 
@@ -1561,7 +1589,7 @@ def page(date: str, payload: Mapping[str, Any] | None, *, dates: Sequence[str] =
            f'（<a href="/daily/{esc(date)}">看全部</a>）' if hidden else '')
         + '</p>')
     # Round 547. The selector sits with the counts, above the list, and is answered by the browser.
-    _filter_line = _filter_bar(items, total=int(counts.get("items") or len(items)),
+    _filter_line = _filter_bar(items, total=_count(counts.get("items"), len(items)),
                                hidden=hidden, only=only, date=date)
     _warn_line = ''
     if _cold:

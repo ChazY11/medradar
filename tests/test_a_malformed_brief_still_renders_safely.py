@@ -191,3 +191,56 @@ def test_a_garbage_date_still_renders():
 def test_an_empty_payload_does_not_print_the_word_none():
     text = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", _render([])))
     assert " None " not in text
+
+
+# ---------------------------------------------------------------- round 550: nulls and words where numbers go
+
+def test_a_null_link_is_dropped_not_fatal():
+    """`sources: [None]` raised AttributeError from the label loop inside `_item`, taking the page down."""
+    html = _render([_row(sources=[None])])
+    assert "daily-list" in html
+
+
+def test_a_null_link_does_not_hide_the_real_ones():
+    html = _render([_row(sources=[None, {"name": "keep", "url": "https://x/1"}])])
+    assert 'href="https://x/1"' in html
+
+
+def test_a_count_that_is_a_word_does_not_break_the_selector():
+    """`int(counts["items"])` in the round-547 selector: ValueError on 「三十三」 while `n()` beside it coped."""
+    html = _render([_row()], counts={"items": "三十三", "linked_to_register": "十三"})
+    assert "daily-list" in html
+
+
+@pytest.mark.parametrize("value,expect", [
+    (3, 3), ("4", 4), (" 5 ", 5), ("三十三", 0), (None, 0), (True, 0), (3.7, 0), ("", 0), (-1, -1), ([1], 0),
+])
+def test_count_converts_or_falls_back(value, expect):
+    assert daily._count(value, 0) == expect
+
+
+def _collector():
+    import importlib.util as _u
+
+    spec = _u.spec_from_file_location("dc_agree", ROOT / "tools" / "daily_collect.py")
+    module = _u.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def test_the_renderer_and_the_collector_agree_on_a_score():
+    """Two guards on the same value must not disagree about what a bad score means."""
+    dc = _collector()
+    for value in (3, "4", " 5 ", "高", None, True, False, 3.7, "", -1, 99, [1]):
+        row = {"importance": value}
+        assert daily._score(row) == dc._as_score(row), value
+
+
+def test_the_collector_sorts_without_raising_on_a_bad_score():
+    """`apply_seen` sorts rows read back from earlier files, which is where a pre-guard score would live."""
+    dc = _collector()
+    rows = [{"kind": "other", "importance": "高"}, {"kind": "other", "importance": 5}]
+    ordered = sorted(rows, key=lambda item: (1 if item.get("repeat_of") else 0,
+                                             dc.KIND_ORDER.get(str(item.get("kind")), 9),
+                                             -dc._as_score(item)))
+    assert ordered[0]["importance"] == 5

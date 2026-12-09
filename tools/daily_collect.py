@@ -1735,6 +1735,31 @@ def _deal_stage(item: Mapping[str, Any]) -> str:
     return "源里没说明"
 
 
+def _as_score(item: Mapping[str, Any]) -> int:
+    """The model's 1-5 importance, or 0. Mirrors daily._score, but this module cannot import it.
+
+    Round 550. **enrich_with_llm has guarded the write since round 432; the two sorts did not.**
+
+    Measured: int(item.get("importance") or 0) sat in both sort keys — one in pply_seen, one after the model
+    call. enrich_with_llm wraps its own assignment in 	ry/except and counts a missing score, so a *newly collected*
+    row cannot carry a non-number. But pply_seen sorts the whole day **including rows read back from an earlier
+    brief file**, and a file written before round 432 (or edited by hand, or corrupted) is exactly the case the
+    renderer's guard was added for. One such row makes the 07:00 brief raise before it is written, which is worse than
+    a missing score: the day has no brief at all.
+
+    Anything that is not a whole number scores 0 — the same place daily._score puts it, so the two agree on order.
+    """
+    raw = item.get("importance")
+    if isinstance(raw, bool):
+        return 0
+    if isinstance(raw, int):
+        return max(0, min(5, raw))
+    try:
+        return max(0, min(5, int(str(raw).strip())))
+    except (TypeError, ValueError):
+        return 0
+
+
 def apply_seen(items: list[dict[str, Any]], date: str, seen_path: Path,
                run_date: str = "") -> tuple[list[dict[str, Any]], int]:
     """Cross-date deduplication: an event already reported on an earlier day is marked, not re-published as news.
@@ -1777,7 +1802,7 @@ def apply_seen(items: list[dict[str, Any]], date: str, seen_path: Path,
         pass
     items.sort(key=lambda item: (1 if item.get("repeat_of") else 0,
                                  KIND_ORDER.get(str(item.get("kind")), 9),
-                                 -int(item.get("importance") or 0)))
+                                 -_as_score(item)))
     return items, repeats
 
 
@@ -1838,7 +1863,7 @@ def build(date: str, *, db: Path | None = None, offline: list[dict[str, Any]] | 
             # Re-sort now that the model has changed kinds and written importance scores.
             items.sort(key=lambda item: (1 if item.get("repeat_of") else 0,
                                          KIND_ORDER.get(str(item.get("kind")), 9),
-                                         -int(item.get("importance") or 0)))
+                                         -_as_score(item)))
         else:
             model_report = {"used": False, "reason": "没有找到 DEEPSEEK_API_KEY"}
 
