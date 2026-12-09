@@ -20030,7 +20030,11 @@ def test_procurement_scanner_writes_both_layers():
     assert "upsert_many(" in source, "事件层"
     assert "ensure_source(" in source, "不登记就永远不在台账里"
     assert "note_source_success(" in source, "成功要记账"
-    assert '"processed"' in source, "processing_state 是 NOT NULL，写错了会让整批失败"
+    # 第 180 轮：这里原来钉的是字面量 `"processed"`，而它不在 `records.PROCESSING_STATES` 里——
+    # 引擎只查 `processing_state='PUBLISHED'`，于是这条车道写进去的观测在产品面上根本看不见。
+    # 断言改成"必须用仓库常量"。
+    assert "PROC_PUBLISHED" in source, "processing_state 要用仓库常量（引擎只认 PROCESSING_STATES 里的值）"
+    assert "'processed'" not in source and '"processed"' not in source, "不得再写非法值"
 
 
 def test_procurement_latency_is_unknown_not_a_round_number():
