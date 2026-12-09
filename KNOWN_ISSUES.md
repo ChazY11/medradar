@@ -486,6 +486,65 @@ epeat_of 是 **0**。
 旧逻辑 (352 > 900) = false；新逻辑 (352 > 200) = true
 `
 
+### K-64 · 1,200 行观测的 latest_version_id 指向不存在的版本（P0，未修）
+
+**2026-12-09 发现。`medradar-radar-health.service` 是 `failed`，而我一直只看「16/16 页面 200」。**
+
+```
+systemctl list-units medradar-* --all
+  ● medradar-radar-health.service  loaded  failed  failed
+
+radar_health.py --json
+  layers.product.checks[0] = { "id": "ledger_integrity", "status": "FAIL", "severity": "CRITICAL",
+    "detail": "The stored history contradicts itself; no derived view can be trusted until this is explained.",
+    "observed": { "problems": [ { "kind": "latest_version_missing", "count": 1200 } ] } }
+```
+
+查库确认（`radar.db`，只读）：
+
+```
+observation 总行数                       68,171
+latest_version_id 指向不存在的版本         1,200   （1.76%）
+latest_version_id 为 NULL                     0
+```
+
+9 个源，全部观测都无版本行：
+
+| 源 | observation | 有 version |
+| --- | --- | --- |
+| uspto_patents | 800 | 0 |
+| usaspending_procurement | 300 | 0 |
+| cninfo_announcements | 62 | 0 |
+| mhra_alerts | 11 | 0 |
+| news_mpo / news_odt | 10 / 10 | 0 |
+| health_canada | 3 | 0 |
+| news_devicetalks / news_medcity | 3 / 1 | 0 |
+
+其余 12 个源（openfda_maude 26,921 · crossref 14,916 · openfda_recall 6,996 · …）全部有版本行，一个不缺。
+
+一条孤儿的实际字段：
+
+```
+observation_id    = b06394b2840c47682112263968767034                          (32 字符)
+latest_version_id = b06394b2840c47682112263968767034e1c5338c47f971d5d02f7c28ebd3  (64 = obs_id + 32)
+version_count     = 1
+content_hash      = 2f85f954…       （有）
+processing_state  = PUBLISHED
+```
+
+`ledger.record()`（ledger.py L1156-1179）把 INSERT `observation_version` 与 UPDATE
+`observation.latest_version_id` 放在**同一个事务**里，所以正常路径不会留下孤儿。那 9 个适配器必然走了别的
+写入路径，或者插入后的版本行被删过。**根因未定**——不要在下一次会话里直接「清理」这 1,200 行：先查清是
+「写错了」还是「删错了」，因为后者意味着别处也在删。
+
+影响面已核实：这 9 个源里，`openfda_recall`（第 30 轮新增的召回车道）**不在**孤儿名单里，简报的召回条目
+读得到 payload；`mhra_alerts`、`cninfo` 在名单里，但第 29 轮起简报读它们走的是
+`medradar.intelligence.events` 的实时 `collect()`，不读 `observation_version`。所以简报内容不受影响，
+受影响的是任何从 version 表取正文的下游。
+
+**教训：「页面 200」不是健康。**这个探针从某一刻起就是 `failed`，而我连续多轮汇报
+`16 / 16 页面 200 · 外部 200`，把它当成了绿灯。
+
 ### 已交付但没有启用的能力
 
 medradar/product/web.py 现在有 --workers N（round 558）。改之前 uvicorn.run(app, ...) 拿到的是
