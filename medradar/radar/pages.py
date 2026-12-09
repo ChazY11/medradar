@@ -4600,12 +4600,24 @@ def _domain_block(radar_dir: Any = None) -> str:
     dns_ok = bool(state.get("dns_points_here"))
     steps = "".join(f'<li>{esc(str(item.get("where")))}：{esc(str(item.get("what")))}</li>'
                     for item in state.get("steps") or [])
+    # Round 589b. **One sentence served both states, so it contradicted whichever one it was in.**
+    #
+    # Measured 2026-12-09 with `ready: true` in `domain_state.json`:
+    #
+    #     稳定地址：medradar.icu 已就绪 ——域名指向本机，443 在监听。
+    #     中继仍然可用，但它每二十分钟换一次地址——域名上线后这一条才算补上。
+    #
+    # 「已就绪」 and 「域名上线后这一条才算补上」 in the same paragraph. The clause was written when
+    # `ready` was always false, and it stayed after the flag started being true.
+    tail = ("中继仍然可用，但每二十分钟换一次地址——它现在是备用入口，不是入口。"
+            if ready else
+            "中继仍然可用，但它每二十分钟换一次地址——域名上线后这一条才算补上。")
     return ('<h3 id="domain">稳定地址：' + esc(domain) + '</h3>'
             f'<p class="small">'
             f'{"<b>已就绪</b>——域名指向本机，443 在监听。" if ready else ""}'
             f'{"<b>" + esc(domain) + " 还没有指向本机</b>（当前解析：" + esc("、".join(state.get("addresses") or []) or "无 A 记录") + "）；" if not dns_ok else ""}'
             f'{"443 未监听。" if not state.get("listening_443") else ""}'
-            f'中继仍然可用，但它每二十分钟换一次地址——域名上线后这一条才算补上。</p>'
+            f'{tail}</p>'
             + (f'<p class="small muted">还差两步，都在控制台里：</p><ol class="small muted">{steps}</ol>' if not ready else "")
             + f'<p class="muted small">检查时间 {esc(str(state.get("checked_at") or "")[:16].replace("T", " "))}；'
               '检查器是 <code>tools/domain_preflight.py</code>，它量的是解析与本机监听，不是「应该快了」。</p>')
