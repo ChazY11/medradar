@@ -1747,7 +1747,28 @@ def page(date: str, payload: Mapping[str, Any] | None, *, dates: Sequence[str] =
             else:
                 _folded_note = ('<p class="small muted">今天没有新条目——'
                                 f'<a href="/daily/{esc(date)}">这一天的全部内容都是往期</a>。</p>')
-        shown = [item for item in items if not _is_hollow(item)]
+        # Round 587. **「重要」 and 「昨天」 are two different questions, and the order answered neither.**
+        #
+        # Measured 2026-12-09 on `?only=important`: six rows cleared the 4-point bar, and one of them was an MHRA
+        # notice published **six days** earlier, another an FDA recall from **five days** earlier — sitting at
+        # positions 3 and 4, above two rows from the day itself. The page knew: each of those two carried 「这条不是
+        # 2026-12-09 的——它发布于 6 天前」. Saying it while ordering it first is the same mistake as the round-576
+        # block that said 「排在前面几条之后」 above the list.
+        #
+        # The criterion is 「昨天…发生了哪些重要变化」. A source that first reaches us five days late is real news and
+        # must stay — but it is not what happened yesterday, and `repeat_of` cannot separate the two kinds: both
+        # rows are new to us.
+        #
+        # So the order gets a second key. Today's rows keep the founder's KIND_ORDER untouched; rows with an older
+        # published date follow, in their own unchanged order. An unparseable date stays with today on purpose —
+        # not knowing when something happened is not evidence that it happened long ago.
+        def _is_today(item: Mapping[str, Any]) -> bool:
+            age = _age_days(str(item.get("published_raw") or ""), date)
+            return age is None or age <= 0
+
+        _visible = [item for item in items if not _is_hollow(item)]
+        shown = ([item for item in _visible if _is_today(item)]
+                 + [item for item in _visible if not _is_today(item)])
         hollow = [item for item in items if _is_hollow(item)]
         _history = _recent_history(date, root)
         # Round 470. One archive reading per company per page, not per row.
