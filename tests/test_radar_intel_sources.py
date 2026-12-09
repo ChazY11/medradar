@@ -18284,8 +18284,12 @@ def test_every_reader_facing_page_has_a_trail_back_or_is_on_the_known_gap_list()
     assert paper.count("_crumbs(") >= 2, paper.count("_crumbs(")
     assert '_crumbs([("首页", "/"), ("论文反查", "")])' in pages
 
-    # Round 87 emptied the ratchet: /trials, /answer and /sources now carry their own trails, so nothing may be added back.
-    assert "head = narrowed + _crumbs(" in pages
+    # Round 87 emptied the ratchet: /trials, /answer and /sources now carry their own trails, so nothing may be added
+    # back. Round 553 wrapped the /trials `head` expression in parentheses so it could carry the folded method
+    # blocks, which changed the shape of the line without touching what it does; the assertion is about the page
+    # having a trail and its narrowing note, not about the punctuation between them.
+    assert "head = (narrowed + _crumbs(" in pages
+    assert '_crumbs([("首页", "/"), ("在研试验", "")])' in pages
     assert '_crumbs([("首页", "/"), ("检索", "")])' in pages
     assert '_crumbs([("首页", "/"), ("数据覆盖", "")])' in pages
     known_without: set[str] = set()

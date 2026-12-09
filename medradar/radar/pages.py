@@ -2423,20 +2423,38 @@ def trials_page(limit: int = 50, direction: str = "", query: str = "", scope: st
                     f'从 {n(_rows_before_scope)} 条在研试验里留下 <b>{n(_scope_kept)}</b> 条，'
                     '条件是这个试验至少被一个<b>公司名</b>检索词命中过——泛词命中的那些不在这里。'
                     '<a href="/trials">看全部</a></p>') + narrowed
-    head = narrowed + _crumbs([("首页", "/"), ("在研试验", "")]) + (f'<h1>谁此刻在做什么</h1>'
-            f'<p class="lede">临床试验登记库里，正在招募或进行中的器械试验。'
-            f'这是"研发方向"最直接的证据：比专利早、比批文早，而且写着谁在做。</p>'
-            f'<p class="small muted"><b>覆盖口径：</b>这些是<b>按 {n(keys)} 个公司名检索</b>得到的 '
-            f'{n(total)} 条试验（起始日期 {esc(str(span[0] or "?"))} 至 {esc(str(span[1] or "?"))}），'
-            f'其中 <b>{n(active)}</b> 条仍在招募或进行中。'
-            '<b>这不是全部器械试验</b>——没搜过的公司不在里面，这里的"没有"只代表"没查过"。'
-            + (f'<br>下表已按试验号去重：库里同一个试验会因被多条检索命中而存多行，'
-               f'这一屏合并了 <b>{n(dupes_collapsed)}</b> 行重复——所以条数会少于库里的行数，那是同一个试验，不是漏了。'
-               if dupes_collapsed > 0 else '')
-            + '</p>'
-            f'<p class="small muted">状态分布：{status_line}</p>'
-            + _trial_coverage_line(store)
-            + _trial_attribution_line(store))
+    # Round 553. **Third page, same defect: the explanation stood in front of the content.**
+    #
+    # Measured at 390x844 on the live `/trials`: the first screen was 130px of stats card, 20px of breadcrumbs, 40px of
+    # heading, then **~400px of three explanatory paragraphs** — coverage scope, status distribution, attribution. The
+    # first trial row began around 590px, so a reader on a phone met no trial at all on the screen where they arrived.
+    # The page is **14.1 screens** long.
+    #
+    # `/daily` (round 546) and `/` (round 551) got this split already. Same rule here: keep the one sentence that says
+    # what the page is, fold the three that say how it was built. Nothing is dropped — 「这不是全部器械试验」, the
+    # deduplication note and the status counts are all still printed, one tap away, and they are the sentences a
+    # sceptical reader opens first anyway.
+    from . import daily as _daily
+
+    lede_line = (f'<p class="lede">临床试验登记库里，正在招募或进行中的器械试验。'
+                 f'这是"研发方向"最直接的证据：比专利早、比批文早，而且写着谁在做。</p>')
+    method_blocks = (
+        f'<p class="small muted"><b>覆盖口径：</b>这些是<b>按 {n(keys)} 个公司名检索</b>得到的 '
+        f'{n(total)} 条试验（起始日期 {esc(str(span[0] or "?"))} 至 {esc(str(span[1] or "?"))}），'
+        f'其中 <b>{n(active)}</b> 条仍在招募或进行中。'
+        '<b>这不是全部器械试验</b>——没搜过的公司不在里面，这里的"没有"只代表"没查过"。'
+        + (f'<br>下表已按试验号去重：库里同一个试验会因被多条检索命中而存多行，'
+           f'这一屏合并了 <b>{n(dupes_collapsed)}</b> 行重复——所以条数会少于库里的行数，那是同一个试验，不是漏了。'
+           if dupes_collapsed > 0 else '')
+        + '</p>'
+        f'<p class="small muted">状态分布：{status_line}</p>'
+        + _trial_coverage_line(store)
+        + _trial_attribution_line(store)
+    )
+    head = (narrowed + _crumbs([("首页", "/"), ("在研试验", "")])
+            + '<h1>谁此刻在做什么</h1>'
+            + lede_line
+            + _daily._editor_notes(method_blocks))
 
     # Two more cuts, both with their rule printed: a keyword bucket is free-text matching, not an official product code,
     # and the share it does not classify is stated rather than dropped.
