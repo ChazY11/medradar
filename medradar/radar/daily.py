@@ -544,6 +544,28 @@ def _item(item: Mapping[str, Any], brief_date: str = "",
         code_note = (f'<p class="small muted">产品码 <b>{esc(str(item.get("product_code") or ""))}</b>：'
                      f'{esc(" · ".join(_bits))}</p>')
     summary = str(item.get("summary") or "")
+    # Round 540. **A trial's title names the study, not the company doing it.**
+    #
+    # Measured 2026-12-09: the day carried ten device trials and **none of them were linked to a register entity**, so
+    # none carried an 关联档案 block. The row for 「Efficacy Verification of a Personalised SNM System」 printed the
+    # study name, the NCT number and a judgement — and never named INOPASE Pty Ltd, although the collector had it in
+    # `company` all along. A device R&D director's first question about a trial is who is running it; the answer was
+    # collected and not shown.
+    #
+    # It is stated, not linked: a sponsor name that misses the register produces no `/company` page, and a link to a
+    # page that says 「没有这家公司」 is worse than the name alone.
+    sponsor_note = ""
+    if str(kind) in ("trial", "clinical"):
+        _sponsor = str(item.get("company") or "").strip()
+        _linked = str(item.get("entity_duns") or "").strip()
+        if _sponsor:
+            if _linked:
+                sponsor_note = ('<p class="small muted">申办方 '
+                                f'<a href="/company?q={esc(_sponsor)}">{esc(_sponsor)}</a>'
+                                f' <span class="muted">DUNS {esc(str(item.get("entity_duns")))}</span></p>')
+            else:
+                sponsor_note = (f'<p class="small muted">申办方 <b>{esc(_sponsor)}</b>'
+                                '——这个申办方在器械注册表里没有匹配，所以没有档案读数可给。</p>')
     # Founder rule 5: 每条判断标「分析判断」或「推断」，并给依据；不能证实的地方写进「还不知道的」. The label belongs
     # on the page, not implied - a reader has to be able to tell a filed fact from the editor's inference without
     # being told twice. Both fields come from the same model call that writes the summary, and both may be absent.
@@ -592,6 +614,7 @@ def _item(item: Mapping[str, Any], brief_date: str = "",
           f'{esc(_published_label(item.get("published_raw"), brief_date))}</span>'
           f' · 原文 {links}</p>'
         + code_note
+        + sponsor_note
         + also
         + '</li>'
     )
