@@ -507,6 +507,16 @@ CLEARANCE_LOOKBACK_DAYS = 30
 MHRA_LOOKBACK_DAYS = 7
 MHRA_SURFACE = 20
 HEALTH_CANADA_LOOKBACK_DAYS = 7
+#: Round 573. Measured 2026-12-09: 29 recall rows in the last 7 days, i.e. ~4 a day — but the rows cluster: AVID
+#: Medical filed 3 in one day and Abbott 2, so the raw count overstates the number of *distinct events*.
+#:
+#: Reading the query is only half the lane. The store returns 40 rows over 8 days, and appending all of them would
+#: take the brief from 38 items to 78 — a page that answers 「昨天发生了什么」 with 40 recall notices is not a brief.
+#: So: **one row per firm per day** (a company with four recalls has one problem, not four), and at most
+#: RECALL_SURFACE firms. Six is chosen against the day's other lanes — ten 510(k) clearances already sit at the
+#: low-value end, and recalls are the risk reading a merger is judged against.
+RECALL_LOOKBACK_DAYS = 7
+RECALL_SURFACE = 6
 
 #: How many clearances one brief may carry. Measured 2026-12-07: widening the window to thirty days let all
 #: \limit=100\ rows through, and a hundred clearances is not a brief - the same editorial choice as TRIAL_SURFACE.
@@ -624,6 +634,8 @@ DATE_AWARE = {
     # 3 rows, each with public_timestamp / Last updated.
     "mhra": True,
     "health_canada": True,
+    # The store carries irst_observed_at, so a backfilled day returns what had been seen by then.
+    "recall": True,
 }
 
 def source_hkex(since: str, until: str | None = None) -> list[dict[str, Any]]:
@@ -788,6 +800,94 @@ def source_mhra(since: str, until: str | None = None) -> list[dict[str, Any]]:
     return _regulator_items(events, label="英国 MHRA", prefix="mhra")
 
 
+def source_openfda_recall(since: str, until: str | None = None) -> list[dict[str, Any]]:
+    """FDA 器械召回, read from the radar's own observation store.
+
+    Round 573. **The brief listed a firm's lifetime recall count and never told you a new one had been filed.**
+
+    Every archive block prints 「FDA 召回库里以该企业为召回方的记录 N 条（全部历史，不是近期…）」 — a cumulative figure
+    from the register join. Meanwhile `openfda_recall` sat in `observation` with **29 rows in the last seven days**
+    that the brief had never read: Cardiosave IABP balloon pumps, RayOne intraocular lenses, ButterflyBVM
+    resuscitators. A development director reading about a company's risk profile gets the history and not the event.
+
+    This lane reads the stored payload rather than re-fetching, because the scheduler already writes `recalling_firm`,
+    `reason_for_recall`, `product_code` and `root_cause_description` into `observation_version.payload`. Reading it
+    costs one indexed query; re-fetching would duplicate the scheduler's work and its rate limits.
+
+    **Returns `[]` when the store is not where `MEDRADAR_RADAR_DIR` says it is** — the failure mode of round 572, where
+    a manual run without that variable wrote a seen-index to the release directory. A source that silently answers
+    wrong is worse than one that answers nothing, and the coverage banner reports an empty lane.
+    """
+    import sqlite3 as _sqlite3
+
+    root = Path(os.environ.get("MEDRADAR_RADAR_DIR", "") or (ROOT / "data" / "radar"))
+    store = root / "radar.db"
+    if not store.is_file():
+        return []
+    try:
+        back = (dt.date.fromisoformat(since) - dt.timedelta(days=RECALL_LOOKBACK_DAYS)).isoformat()
+    except ValueError:
+        back = since
+    sql = (
+        "SELECT o.official_identifier, o.first_observed_at, o.source_url, v.payload"
+        " FROM observation o"
+        " JOIN observation_version v ON v.version_id = o.latest_version_id"
+        " WHERE o.source = 'openfda_recall' AND o.first_observed_at >= ?"
+        " ORDER BY o.first_observed_at DESC LIMIT ?"
+    )
+    out: list[dict[str, Any]] = []
+    _seen_firms: set[str] = set()
+    try:
+        conn = _sqlite3.connect(f"file:{store}?mode=ro", uri=True)
+        try:
+            rows = conn.execute(sql, (back, RECALL_SURFACE * 8)).fetchall()
+        finally:
+            conn.close()
+    except Exception:  # noqa: BLE001 - a lane that cannot read its store reports nothing, never a guess
+        return []
+    for oid, seen_at, url, payload in rows:
+        try:
+            data = json.loads(payload) if isinstance(payload, str) else (payload or {})
+        except Exception:  # noqa: BLE001
+            continue
+        if not isinstance(data, dict):
+            continue
+        firm = str(data.get("recalling_firm") or "").strip()
+        # One row per firm: a company with four recalls in a week has one problem, and a brief that lists all four
+        # teaches the reader nothing the first row did not. The key is the firm name as FDA writes it.
+        _firm_key = firm.upper()
+        if _firm_key and _firm_key in _seen_firms:
+            continue
+        # `product_description` is a multi-line serialisation — 「GENERAL PACK;\nModel/Catalog Number: …」.
+        # The first line is the product; the rest is model codes, which the page does not need to identify it.
+        product = str(data.get("product_description") or "").split("\n")[0].strip().rstrip(";").strip()
+        reason = str(data.get("reason_for_recall") or "").strip()
+        if not product:
+            continue
+        if _firm_key:
+            _seen_firms.add(_firm_key)
+        if len(_seen_firms) > RECALL_SURFACE:
+            break
+        # Keep the reader-facing string short: FDA's reason text runs to several hundred characters.
+        if len(reason) > 90:
+            reason = reason[:90].rstrip() + "…"
+        title = f"FDA 召回：{product}"[:300]
+        if firm:
+            title = f"FDA 召回：{firm} — {product}"[:300]
+        out.append({
+            "kind": "regulatory",
+            "source": "FDA 召回",
+            "url": str(url or ""),
+            "title": title,
+            "company": firm,
+            "summary": (f"召回原因：{reason}" if reason else ""),
+            "published_raw": str(seen_at or "")[:10],
+            "identifier": f"recall:{oid or title}",
+            "product_code": str(data.get("product_code") or ""),
+        })
+    return out
+
+
 def source_health_canada(since: str, until: str | None = None) -> list[dict[str, Any]]:
     """加拿大卫生部器械召回, via the radar's own collector."""
     from medradar.intelligence.events import health_canada as _hc
@@ -810,6 +910,8 @@ SOURCES = {
     # Round 572: the two non-American regulators the radar was already collecting and the brief never showed.
     "mhra": source_mhra,
     "health_canada": source_health_canada,
+    # Round 573: the event, not just the lifetime count the archive block already shows.
+    "recall": source_openfda_recall,
 }
 
 

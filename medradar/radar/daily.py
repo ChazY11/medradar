@@ -59,6 +59,7 @@ SOURCE_LABEL_BY_KEY = {
     #: Round 572. The radar collected these two all along; the brief did not read them.
     "mhra": "英国 MHRA",
     "health_canada": "加拿大卫生部",
+    "recall": "FDA 召回",
 }
 
 SOURCE_LABEL = dict(SOURCE_LABEL_BY_KEY)
