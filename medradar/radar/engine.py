@@ -315,6 +315,34 @@ def advance(
                 " The remaining work is committed as pending and the next advance() continues it.")
         except Exception:  # pragma: no cover - logging must never fail the pipeline
             pass
+    # Round 603. **The graph stage collected twenty real error strings on every cycle and printed none of them.**
+    #
+    # Measured 2026-12-10 07:34 on production, every cycle:
+    #
+    #     [graph] materialized 0 observation(s): 0 new assertion(s), 0 duplicate(s), 400 error(s)
+    #
+    # `graph.materialize()` catches per-record exceptions and keeps up to 20 of them in `errors` — it does keep the
+    # text, `f"{type(error).__name__}: {error}"[:400]` — then logs only `len(errors)`. `engine.advance()` extends
+    # them into `materialized["errors"]` and truncates back to 20, and returns them, and `scheduler` stores the whole
+    # dict in `runtime_state.last_cycle`. So the reasons were being written to the database, truncated, and never
+    # shown: a count of 400 with no way to learn what any of them was.
+    #
+    # That is the same shape as the nightly's swallowed exits (rounds 592-594): a number that is about the wrong
+    # subject, because the subject happened to be discarded. The graph stage is what turns observations into
+    # product-level assertions, so its failures are exactly the ones this project cannot afford to keep quiet.
+    if materialized.get("errors"):
+        errors = materialized["errors"]
+        for entry in errors[:3]:
+            try:
+                log(f"[graph] error on {entry.get('observation_id')}: {entry.get('error')}")
+            except Exception:  # pragma: no cover - logging must never fail the pipeline
+                break
+        if len(errors) > 3:
+            try:
+                log(f"[graph] ... {len(errors) - 3} more error(s) not printed here; "
+                    f"the full list is in runtime_state.last_cycle.advanced.graph.errors")
+            except Exception:  # pragma: no cover
+                pass
     return {
         "reclassified": reclassified,
         "graph": materialized,
