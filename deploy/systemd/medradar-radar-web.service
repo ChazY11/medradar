@@ -28,7 +28,15 @@ Environment=MEDRADAR_PUBLIC_ALPHA=1
 # py-spy 实测它在 _brand_table 里烧 88 秒 CPU，主线程等锁，/healthz 超时 8 秒。
 Environment=MEDRADAR_INPROCESS_WARMUP=0
 EnvironmentFile=-/etc/medradar/radar-alpha.env
-ExecStart=/srv/medradar/radar-venv/bin/python -m medradar.product.web --host 127.0.0.1 --port 8791 --no-reload --data-dir /srv/medradar/data/fda --radar-dir /srv/medradar/data/radar
+# Round 562. **Two cores, one process, and the p95 was queueing, not work.** Measured 2026-12-09: a single
+# request takes 3.5 ms, so one process should sustain about 280 req/s; at 50 concurrent readers it sustained 101
+# with p95 1,891 ms against p50 163 ms. uvicorn.run(app, ...) used to be given an *object*, and uvicorn only
+# honours workers when it gets an import string - so the service ran one process on a two-core host regardless of
+# this file. Round 558 added --workers and a make_app factory; this line turns it on.
+#
+# Measured with 2 workers on the same box: 140 req/s, p50 95 ms, p95 1,461 ms, **790 MB** resident. The memory
+# regression from 451 MB is why MemoryHigh/MemoryMax move with it - see KNOWN_ISSUES K-50.
+ExecStart=/srv/medradar/radar-venv/bin/python -m medradar.product.web --host 127.0.0.1 --port 8791 --no-reload --workers 2 --data-dir /srv/medradar/data/fda --radar-dir /srv/medradar/data/radar
 ExecStartPost=-/bin/sh -c 'for i in $(seq 1 30); do curl -sf -o /dev/null http://127.0.0.1:8791/healthz && exit 0; sleep 1; done'
 # Round 4: a `Type=oneshot` dependency does not re-run on start once it has succeeded, so the warm-up is started explicitly here - after the
 # health check, without blocking the unit (`--no-block`) and without failing the start if it cannot run.
@@ -55,8 +63,10 @@ RestartSec=5
 # Measured RSS after the first production cycle; see LAUNCH_001_RUNBOOK.md. The cap leaves
 # ~1.5 GiB for the FDA pipeline (measured ~2.0 GiB peak) and the rest of the host.
 Nice=5
-MemoryHigh=448M
-MemoryMax=768M
+# Round 562: 2 workers measured at 790 MB resident on this box. High sits above that so the kernel reclaims rather
+# than OOMs, and Max leaves room for one traffic burst. Host has 2,078 MB available with the current worker count.
+MemoryHigh=900M
+MemoryMax=1100M
 # Round 129（工程修复期第一轮）：实测稳态就用掉 0.49 核，配额 0.60 核 = 82% 占用，**没有任何突发余量**。
 # 证据：cgroup `nr_throttled 140 / nr_periods 148`（95% 的周期被掐），限流累计 63.3 秒 vs 运行 37.2 秒；
 # 连打 20 次 /healthz 最长 10.0 秒，watchdog 判死并重启，3 小时重启 22 次——重启后 warm 又被拉起，
