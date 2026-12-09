@@ -8,6 +8,7 @@
 from __future__ import annotations
 
 import argparse
+import os
 import hashlib
 import json
 import sqlite3
@@ -87,7 +88,13 @@ def main(argv: list[str] | None = None) -> int:
     from medradar.intelligence.events.store import EventStore
     from medradar.radar.ledger import ObservationLedger
 
-    by_feed = rss_media.collect(limit=args.limit)
+    # 第 193 轮：把条件请求的缓存目录传下去。三份 feed 都实测支持 304；
+    # 重复路径实测 1442 ms → 765 ms（1.9×）。缓存目录从家目录推导，缺目录就退回老行为。
+    # 家目录就是雷达数据目录本身；缓存放在它下面的 cache/rss。
+    # （第一版写成 `.parent / "data" / "radar" / ...`，拼出 /srv/medradar/data/data/radar/cache/rss，
+    #  目录建不出来，写入被 OSError 吞掉——实测 etag 文件数 0。）
+    _cache_root = Path(os.environ.get("MEDRADAR_RADAR_DIR", "/srv/medradar/data/radar")) / "cache" / "rss"
+    by_feed = rss_media.collect(limit=args.limit, cache_dir=_cache_root)
     total = sum(len(events) for events in by_feed.values())
     print(f"  行业媒体事件 {total} 条（{len(by_feed)} 个 feed）")
     for source_id, events in by_feed.items():

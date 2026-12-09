@@ -22,6 +22,9 @@ B 网络此前只有三个各自写死的抓取器，产出的量很小（实测
 from __future__ import annotations
 
 import re
+from pathlib import Path
+
+import urllib.error
 import urllib.request
 from datetime import datetime, timezone
 from email.utils import parsedate_to_datetime
@@ -138,21 +141,82 @@ def parse(xml: str, *, feed: dict[str, str], limit: int = 30) -> list[Event]:
     return out
 
 
-def fetch(url: str, *, getter: Any = None) -> str:
+#: 第 193 轮：三份 feed 都实测支持条件请求（304 · 0 字节）。
+#: ETag 存在 `cache_dir/<slug>.etag`，正文存在 `cache_dir/<slug>.xml`；
+#: 304 时复用本地副本。`cache_dir=None`（默认）就退回老行为，不缓存、不协商。
+_ETAG_MEMORY: dict[str, str] = {}
+
+
+def _slug(url: str) -> str:
+    """按完整 URL 取稳定短名。
+
+    **踩过的坑**：第一版用 `url.rsplit("/", 2)[-2]`，而三份 feed 的路径都以 `/feed/` 结尾，
+    于是三个源算出来都是 `feed` —— etag 与本地副本会互相覆盖，等于把一个源的缓存发给另一个源。
+    现在取主机名 + URL 的短哈希，三份必然不同。
+    """
+    import hashlib
+
+    digest = hashlib.sha256(url.encode("utf-8")).hexdigest()[:10]
+    host = url.split("//", 1)[-1].split("/", 1)[0].replace("www.", "")
+    return "".join(ch if ch.isalnum() or ch == "-" else "-" for ch in host)[:40] + "-" + digest
+
+
+def fetch(url: str, *, getter: Any = None, cache_dir: str | Path | None = None) -> str:
     if getter is not None:
         return getter(url)
-    request = urllib.request.Request(url, headers={"User-Agent": "MedRadar/1.0 (media monitoring)"})
-    with urllib.request.urlopen(request, timeout=45) as response:  # noqa: S310 - fixed hosts, https
-        return response.read().decode("utf-8", errors="replace")
+    headers = {"User-Agent": "MedRadar/1.0 (media monitoring)"}
+    etag = _ETAG_MEMORY.get(url, "")
+    body_path = etag_path = None
+    if cache_dir is not None:
+        base = Path(cache_dir) / _slug(url)
+        body_path = base.with_suffix(".xml")
+        etag_path = base.with_suffix(".etag")
+        if not etag and etag_path.is_file():
+            try:
+                etag = etag_path.read_text(encoding="utf-8").strip()
+            except OSError:
+                etag = ""
+        if etag:
+            headers["If-None-Match"] = etag
+
+    request = urllib.request.Request(url, headers=headers)
+    try:
+        with urllib.request.urlopen(request, timeout=45) as response:  # noqa: S310 - fixed hosts, https
+            payload = response.read().decode("utf-8", errors="replace")
+            fresh = response.headers.get("ETag") or ""
+    except urllib.error.HTTPError as error:
+        if error.code == 304 and body_path is not None and body_path.is_file():
+            try:
+                return body_path.read_text(encoding="utf-8", errors="replace")
+            except OSError:
+                pass
+        raise
+
+    if fresh:
+        _ETAG_MEMORY[url] = fresh
+        if etag_path is not None:
+            try:
+                etag_path.parent.mkdir(parents=True, exist_ok=True)
+                etag_path.write_text(fresh, encoding="utf-8")
+            except OSError:
+                pass
+    if body_path is not None:
+        try:
+            body_path.parent.mkdir(parents=True, exist_ok=True)
+            body_path.write_text(payload, encoding="utf-8")
+        except OSError:
+            pass
+    return payload
 
 
 def collect(*, limit: int = 30, getter: Any = None,
-            feeds: Iterable[dict[str, str]] | None = None) -> dict[str, list[Event]]:
+            feeds: Iterable[dict[str, str]] | None = None,
+            cache_dir: str | Path | None = None) -> dict[str, list[Event]]:
     """按 feed 返回事件，便于逐个登记台账（一个 feed 一行）。"""
     result: dict[str, list[Event]] = {}
     for feed in (feeds or FEEDS):
         try:
-            xml = fetch(feed["url"], getter=getter)
+            xml = fetch(feed["url"], getter=getter, cache_dir=cache_dir)
         except Exception:  # noqa: BLE001 - 单个 feed 失败不该让整轮失败
             result[feed["source_id"]] = []
             continue
