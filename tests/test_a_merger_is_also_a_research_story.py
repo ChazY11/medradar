@@ -60,9 +60,20 @@ def test_the_row_states_that_the_join_is_by_name_not_by_identity():
     assert "不是按 DUNS" in out
 
 
-def test_zero_trials_says_nothing_rather_than_zero():
-    """「0 项」 for a company whose trials are filed under a subsidiary name would be a false negative."""
-    assert "在研试验" not in daily._item(_item(trials=0), "2026-12-08")
+def test_zero_trials_does_not_read_as_zero():
+    """「0 项」 for a company whose trials are filed under a subsidiary name would be a false negative.
+
+    Round 568. **Silence had the same defect in the other direction.** Measured 2026-12-09 on `/`: five rows, three
+    carried a ClinicalTrials line and Blue Belt Technologies carried none, so a reader sees 「56 台器械 · 1 个产品码」
+    and the recall count and concludes the company sponsors nothing. The founder's fifth rule puts an unprovable
+    place into 「还不知道的」; it does not leave it blank.
+
+    The guard is unchanged — the page still must not claim zero — but it now says the match failed and why.
+    """
+    out = daily._item(_item(trials=0), "2026-12-08")
+    assert "<b>0</b> 项" not in out, "must not claim the company has no trials"
+    assert "没有匹配到" in out, "and must not be silent either - silence reads as 'sponsors nothing'"
+    assert "不是「这家没有试验」" in out
 
 
 def test_the_collector_counts_distinct_trials_not_rows():
