@@ -486,7 +486,7 @@ epeat_of 是 **0**。
 旧逻辑 (352 > 900) = false；新逻辑 (352 > 200) = true
 `
 
-### K-64 · 1,200 行观测的 latest_version_id 指向不存在的版本（P0，未修）
+### K-68 · 1,200 行观测的 latest_version_id 指向不存在的版本（P0，根因已定，未修）
 
 **2026-12-09 发现。`medradar-radar-health.service` 是 `failed`，而我一直只看「16/16 页面 200」。**
 
@@ -534,7 +534,7 @@ processing_state  = PUBLISHED
 
 `ledger.record()`（ledger.py L1156-1179）把 INSERT `observation_version` 与 UPDATE
 `observation.latest_version_id` 放在**同一个事务**里，所以正常路径不会留下孤儿。那 9 个适配器必然走了别的
-写入路径，或者插入后的版本行被删过。**根因未定**——不要在下一次会话里直接「清理」这 1,200 行：先查清是
+写入路径，或者插入后的版本行被删过。**根因已定（2026-12-09 同日）**：这 9 个源由 	ools/ops/scan_*.py 六个脚本直写，它们执行 INSERT INTO observation 而**不经过** ledger.record()，所以从不写 observation_version，却仍然把 latest_version_id 设成一个拼出来的 id。走 ledger.record() 的 12 个源一个孤儿都没有，这就是对照。**下一步**：让那六个脚本要么改走 ledger.record()，要么诚实地把 latest_version_id 置 NULL、ersion_count 置 0——指向一个不存在的行是撒谎，置 NULL 是说实话。不要直接「清理」这 1,200 行：先查清是
 「写错了」还是「删错了」，因为后者意味着别处也在删。
 
 影响面已核实：这 9 个源里，`openfda_recall`（第 30 轮新增的召回车道）**不在**孤儿名单里，简报的召回条目
