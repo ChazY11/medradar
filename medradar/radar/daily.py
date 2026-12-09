@@ -421,7 +421,9 @@ def _judgement_block(item: Mapping[str, Any]) -> str:
     # because the model wrote 「为145亿美元收购」 and the title names no price - correct, but the reader then saw a
     # top story with no judgement and no reason, which looks exactly like a model with nothing to say.
     if item.get("analysis_dropped") and not item.get("analysis"):
-        out += ('<p class="small muted"><b>分析判断</b>：模型给过一条，但它引用了标题里没有的 '
+        # Round 598b. Same wording problem as the retraction block: 「模型」 is how this page is built, not what it
+        # is, and the reader's first person everywhere else is 「我们」.
+        out += ('<p class="small muted"><b>分析判断</b>：我们原先写过一条，但它引用了标题里没有的 '
                 f'<b>{esc(item.get("analysis_dropped"))}</b>，所以没有印出来。</p>')
     if item.get("unknown_dropped") and not item.get("unknown"):
         # Round 469. **Two different reasons were sharing one sentence.**
@@ -471,16 +473,31 @@ def _judgement_block(item: Mapping[str, Any]) -> str:
             #
             # So the retraction gets its own label. 「这一句不采用」 is what actually happened, and it is the kind of
             # statement that makes the rest of the page easier to trust.
+            # Round 598. **The retraction named a sentence the reader could not see, and named our tooling.**
+            #
+            # Measured 2026-12-10 01:19 on the front page, reading the Boston Scientific card in order:
+            #
+            #     分析判断：剥离与145亿美元收购绑定，属并购前置条件（编辑推断，依据是标题与来源摘要…）
+            #     这一句不采用：模型判「未披露金额」，但原文里有金额——以下面的原文读数为准。
+            #     原文读数：$14.5 billion 原句
+            #
+            # The sentence being retracted is not anywhere on the page - the guard removed it before rendering - so
+            # 「这一句不采用」 pointed at nothing the reader could find. And 「模型」 is how this page is built, not
+            # what it is: everywhere else the first person is 「我们」 (「它看不见欧盟…」, 「我们没看见」).
+            #
+            # The value round 579 wanted is real - a page that corrects itself is easier to trust - so the label
+            # stays. What changes is that it now says what the reader can verify: our line said one thing, the
+            # source says another, and here is the source's.
             if has_figures:
-                head = (f'<p class="small muted"><b>这一句不采用</b>：模型判「未披露金额」，'
-                        '但原文里有金额——以下面的<b>原文读数</b>为准。</p>')
+                head = ('<p class="small muted"><b>这一句不采用</b>：我们原先写「未披露金额」，'
+                        '原文里写的是下面这个数——以原文为准。</p>')
             else:
-                head = ('<p class="small muted"><b>这一句不采用</b>：模型判「未披露金额」，'
-                        '与原文矛盾。</p>')
+                head = ('<p class="small muted"><b>这一句不采用</b>：我们原先写「未披露金额」，'
+                        '原文里没有这个说法。</p>')
             out += head
         else:
-            out += ('<p class="small muted"><b>这一句不采用</b>：模型写的那句含标题里没有的 '
-                    f'<b>{esc(dropped)}</b>。</p>')
+            out += ('<p class="small muted"><b>这一句不采用</b>：我们原先写的那句里，'
+                    f'<b>{esc(dropped)}</b> 在标题里没有。</p>')
     # Round 482. **The article's own sentences that carry a figure, printed as what they are.**
     #
     # Measured 2026-12-08 after round 481: the body figures reached the model, the judgement cited 145亿 and survived

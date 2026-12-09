@@ -49,10 +49,17 @@ def _text(html: str) -> str:
 
 
 def test_a_dropped_judgement_says_it_was_dropped_and_why():
+    """Round 598. The requirement is three facts — there was a judgement, it named X, and it is not printed.
+
+    The wording used to be asserted literally (「模型给过一条」), which locked a word the reader should never have
+    seen: 「模型」 is how this page is built, not what it is, and every other first-person on the page is 「我们」.
+    The assertion now checks the facts and lets the voice change.
+    """
     out = _text(daily._item(_base(analysis_dropped="145"), "2026-12-08"))
-    assert "模型给过一条" in out
-    assert "145" in out
-    assert "没有印出来" in out
+    assert "分析判断" in out          # there was a judgement
+    assert "145" in out                # it named this
+    assert "没有印出来" in out          # and it is withheld
+    assert "模型" not in out            # the reader is not shown our tooling
 
 
 def test_a_dropped_gap_says_the_same():
@@ -111,7 +118,7 @@ def test_a_contradicted_gap_points_at_the_source_figures_when_there_are_any():
 def test_a_dropped_token_is_still_shown_as_a_token():
     out = _text(daily._judgement_block({"kind": "merger", "title": "X", "summary": "",
                                         "unknown_dropped": "Merit"}))
-    assert "含标题里没有的" in out
+    assert "标题里没有" in out
     assert "Merit" in out
 
 
