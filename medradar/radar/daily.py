@@ -339,10 +339,10 @@ def _judgement_block(item: Mapping[str, Any]) -> str:
     """
     out = ""
     if item.get("analysis"):
-        out += (f'<p class="small"><b>分析判断</b>：{esc(item.get("analysis"))} '
+        out += (f'<p class="small daily-judgement"><b>分析判断</b>：{esc(item.get("analysis"))} '
                 '<span class="muted">（编辑推断，依据是标题与来源摘要，不是原文全文）</span></p>')
     if item.get("unknown"):
-        out += f'<p class="small muted"><b>还不知道的</b>：{esc(item.get("unknown"))}</p>'
+        out += f'<p class="small muted daily-evidence"><b>还不知道的</b>：{esc(item.get("unknown"))}</p>'
     # Round 442. **A withheld judgement says so.** Measured 2026-12-08: the guard dropped the top row's 分析判断
     # because the model wrote 「为145亿美元收购」 and the title names no price - correct, but the reader then saw a
     # top story with no judgement and no reason, which looks exactly like a model with nothing to say.
@@ -413,10 +413,10 @@ def _judgement_block(item: Mapping[str, Any]) -> str:
             if short.startswith(value):
                 short = short[len(value):].lstrip(" ,;:、")
         if amounts:
-            out += (f'<p class="small muted"><b>原文读数</b>：<b>{esc("、".join(amounts[:4]))}</b>'
+            out += (f'<p class="small muted daily-evidence"><b>原文读数</b>：<b>{esc("、".join(amounts[:4]))}</b>'
                     f'　<span class="muted">{esc(short)}</span></p>')
         else:
-            out += f'<p class="small muted"><b>原文读数</b>：{esc(short)}</p>'
+            out += f'<p class="small muted daily-evidence"><b>原文读数</b>：{esc(short)}</p>'
     return out
 
 
@@ -1191,6 +1191,41 @@ def _sources_block(payload: Mapping[str, Any], day: str | None = None) -> str:
             f'<tbody>{"".join(rows)}</tbody></table>{note}</section>')
 
 
+def _editor_notes(*blocks: str, headline: str = "", warning: str = "") -> str:
+    """The prose about the page, folded so the reader meets the intelligence first.
+
+    **Round 546 — measured on a real phone, not in a test.**
+
+    Driven through Chrome at 390x844 against `https://medradar.icu/daily/2026-12-09`:
+
+        first news item top     1007 px      the reader scrolled 1.2 screens before any news
+        prose above the list     677 px      verdict 218 · lede 96 · gap 247 · method 116
+        page height           18,375 px      21.8 screens
+
+    Every one of those paragraphs is worth keeping — the counts, the coverage gaps, how the model was used. None of them
+    is what a reader came for, and on a phone they pushed the first item past the fold entirely. So the prose moves
+    into one disclosure that states what is inside and opens in place. **Nothing is deleted**; the words are the same
+    words, one click away.
+
+    Two things stay outside, because a reader has to be able to act on them without knowing to open a drawer:
+
+    - `headline` — the day's counts, one line
+    - `warning`  — a lane that has gone cold, a backfilled day, a filtered view
+
+    Those are passed in already shortened by the caller. Everything else goes in.
+    """
+    inner = "".join(block for block in blocks if block)
+    out = headline
+    if warning:
+        out += warning
+    if inner.strip():
+        out += ('<details class="editor-notes">'
+                '<summary>编辑说明 · 这一天是怎么来的，哪里还空着</summary>'
+                '<div class="editor-notes-body">' + inner + '</div>'
+                '</details>')
+    return out
+
+
 def page(date: str, payload: Mapping[str, Any] | None, *, dates: Sequence[str] = (), only: str = "",
          layout: Any = None, crumbs: Any = None, root: Path | None = None,
          today: str | None = None) -> str:
@@ -1322,61 +1357,66 @@ def page(date: str, payload: Mapping[str, Any] | None, *, dates: Sequence[str] =
         listing = ('<div class="gap"><b>这一天没有采到条目。</b>'
                    '四个源都试过了，结果是上面那张表——空的原因是表里写的那个，不是「行业没事发生」。</div>')
 
-    body = (
-        crumbs([("首页", "/"), ("每日情报", "/daily"), (date, "")])
-        + f'<h1>每日情报 · {esc(date)}</h1>'
-        + f'<p class="verdict">这一天我们采到 <b>{n(counts.get("items"))}</b> 条，'
+    # Round 546. **The prose was 677px of a 844px phone screen, and the first item started at 1007px.**
+    #
+    # Split into what a reader must see to act (one line of counts, one line per warning) and what explains the page.
+    # The explanation is not deleted and not paraphrased — same words, inside one disclosure. Founder rules 5 and 8 are
+    # about the page *saying* the limits, not about saying them before the news.
+    _cold = cold_lane_notes(payload, date)
+    _count_line = (
+        '<p class="dayline">'
+        f'<b>{n(counts.get("items"))}</b> 条 · '
+        f'<b>{n(sum(1 for _i in items if int(_i.get("importance") or 0) >= _IMPORTANT_AT))}</b> 条重要 · '
+        f'<b>{n(sum(1 for _i in items if _i.get("repeat_of")))}</b> 条往期 · '
+        f'<b>{n(len(payload.get("sources") or []))}</b> 路来源'
+        + (f' · 你正在只看重要变化，其余 <b>{n(hidden)}</b> 条已隐藏'
+           f'（<a href="/daily/{esc(date)}">看全部</a>）' if hidden else '')
+        + '</p>')
+    _warn_line = ''
+    if _cold:
+        _warn_line = ('<p class="alertline">⚠ <b>' + n(len(_cold)) + ' 路</b>已停更：'
+                      + " · ".join(_cold)
+                      + '　内容仍在下文，请按天数打折读。</p>')
+    _notes = _editor_notes(
+        f'<p class="verdict">这一天我们采到 <b>{n(counts.get("items"))}</b> 条，'
         + f'其中 <b>{n(counts.get("linked_to_register"))}</b> 条能挂到已建档的企业上'
         + (f'，<b>{n(counts.get("repeats"))}</b> 条是往期已经报过的（排在后面并标注首次日期）'
            if counts.get("repeats") else '')
-        # Round 451. A filtered page must say it is filtered, or a quiet-looking day is indistinguishable from one
-        # where the reader hid the rest themselves.
         + (f'。<b>你正在只看重要变化</b>，其余 <b>{n(hidden)}</b> 条已隐藏'
            f'（<a href="/daily/{esc(date)}">看全部</a>）'
            if hidden else '')
-        # Round 433. **How many of them are worth the ten minutes, and where.** Measured 2026-12-08: the brief held
-        # six items at 4/5, and the ordering the founder's rule asks for (big mergers first, then approvals, then
-        # clearances, then regulatory) put three of them at positions **15, 23 and 27** - behind thirteen routine
-        # 2-3/5 clearances. The reader who stops after the first screen therefore meets one merger and a wall of
-        # device clearances, and never learns that J&J launched a surgical robot or that CGM Medicare coverage
-        # narrowed.
-        #
-        # The ordering is not changed: 「优先呈现大型并购、关键技术授权、新型医疗器械审批、重大临床结果和重要监管
-        # 变化」 is a directive, and kind-first is what it says. What the page owes the reader is **the count and the
-        # positions**, so the ten minutes can be spent on purpose instead of in order.
         + _important_note(items, folded=len(folded), date=date)
-        + '。不需要搜索，从上往下读就是这一天的行业动态。</p>'
-        + _quiet_note(items, date, cold_lane_notes(payload, date))
-        # Round 454. **The cluster is computed from the day, not from the view.**
-        #
-        # Measured 2026-12-08: the full page says 「Boston Scientific 一天之内 2 条重要变化——波科将外周栓塞弹簧圈
-        # 出售给 Merit Medical；波士顿科学 IVL 导管 Seismiq 4CE 获 FDA 批准（其中 1 条是新的）」. On
-        # `?only=important` the count was **0** - the FDA approval is a repeat, the filter folded it away, and with
-        # one Boston Scientific row left the cluster's「≥2 items」 rule no longer fired.
-        #
-        # So the filter removed the second half of the story and the sentence that joined them. The cluster is what
-        # makes 「分开读是两条新闻，一起读是一次布局」 possible, and it is computed over the whole day for exactly the
-        # same reason `_important_note` is: the reader is being told about the day, not about their own filter.
-        + _company_cluster_note(_day_items)
-        + _cold_lanes(payload, date)
-        # Round 448. What this brief never looks at, said once, where the reader is.
-        + _coverage_note(payload)
+        + '。不需要搜索，从上往下读就是这一天的行业动态。</p>',
+        _quiet_note(items, date, _cold),
+        _company_cluster_note(_day_items),
+        _cold_lanes(payload, date),
         # Round 518. **The removal in round 508 was incomplete, and it would have healed itself back tomorrow.**
         #
         # Round 508 took `_voices_block` out of `_coverage_note`, where the block was first noticed, and out of the nav.
-        # This call site — a second, separate one in `page()` — was left in place. Measured 2026-12-09 at 03:44 it read
-        # as done: the live `/daily/2026-12-09` showed 「行业里的声音」 **0 times**. It looked that way for one reason
-        # only — `_voices_block('2026-12-09')` returned **0 characters**, because the 05:10 voices timer had not run yet
-        # and the file did not exist.
+        # The second, separate call site in `page()` was left in place. Measured 2026-12-09 at 03:44 it read as done:
+        # the live `/daily/2026-12-09` showed 「行业里的声音」 **0 times**. It looked that way for one reason only —
+        # `_voices_block('2026-12-09')` returned **0 characters**, because the 05:10 voices timer had not run yet and
+        # the file did not exist.
         #
         # So at 05:10 every morning the collector would write the file and the block the founder had removed would
         # reappear on the reader's page, with no code change to blame. The function is kept (it documents what the lane
         # was and the `/voices` route still answers) but nothing on the reader's path calls it.
+        _coverage_note(payload),
+        f'<p class="small muted">生成于 {esc(payload.get("generated_at"))}。'
+        + esc(payload.get("method") or "") + '</p>',
+        headline=_count_line,
+        warning=_warn_line,
+    )
+
+    body = (
+        crumbs([("首页", "/"), ("每日情报", "/daily"), (date, "")])
+        + f'<h1>每日情报 · {esc(date)}</h1>'
+        + _notes
+        # These two stay outside the disclosure: a backfilled day and a stale newest-file change what the reader is
+        # looking at, and both are rare, so neither costs a line on a normal day.
         + _backfill_banner(payload)
         + _staleness_banner(date, today)
         + '<p class="small muted">' + " · ".join(nav) + '</p>'
-        + f'<p class="small muted">生成于 {esc(payload.get("generated_at"))}。'
-        + esc(payload.get("method") or "") + '</p>'
         + listing
         + _sources_block(payload, date)
         + _coverage_block(root=root)

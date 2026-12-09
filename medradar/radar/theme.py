@@ -252,6 +252,51 @@ nav a{padding:0 12px;min-height:44px;display:inline-flex;align-items:center}
 .daily-item.daily-repeat{opacity:.72}
 .daily-item h3{margin:2px 0 6px;font-size:1.05rem;line-height:1.35}
 .daily-kind{margin:0;font-size:.78rem;letter-spacing:.04em;text-transform:none;color:var(--muted,#64748b)}
+/* ---- round 546: one reading scale, and the headline at the top of it ---------------------------------------- */
+/*
+ * **Measured in Chrome at 390x844 against the live page, not inferred from the stylesheet.**
+ *
+ *   h3 (the news headline)   16.8px  rgb(100,116,139)   <- the muted grey
+ *   body                     15px    rgb(15,23,42)
+ *   every prose block        12.5px  (summary, judgement, gap, reading, metadata)
+ *   one list item            363px   x 33 items = 21.8 screens
+ *
+ * Two defects came out of that measurement:
+ *
+ * 1. `.daily-item h3` set `font-size` and nothing else, so the colour came from the global `h3{color:var(--muted)}`.
+ *    **The loudest sentence in the row was rendered in the quietest colour on the page** - a headline lighter than
+ *    the 12.5px text beneath it. The global rule stays as it is (section headings on /sources and /ops depend on it);
+ *    only the news row is corrected.
+ *
+ * 2. Five kinds of sentence shared one size: the judgement a reader pays for, the evidence it rests on, the stated
+ *    gap, the source reading and the bookkeeping. Equal weight is not neutrality, it is a wall. Three levels now.
+ */
+.daily-item h3{margin:1px 0 7px;font-size:1.12rem;line-height:1.34;color:var(--fg);font-weight:700;
+  letter-spacing:-.011em}
+.daily-item .daily-judgement{margin:0 0 6px;font-size:.92rem;line-height:1.62;color:var(--fg-soft)}
+.daily-item .daily-evidence{margin:0 0 5px;font-size:.86rem;line-height:1.56;color:var(--muted)}
+.daily-item .small{font-size:.86rem;line-height:1.56}
+.daily-item .small.muted{color:var(--muted)}
+
+/* The day's counts and any lane warning, above the fold and outside the disclosure. */
+.dayline{margin:6px 0 10px;font-size:.9rem;color:var(--fg-soft);font-variant-numeric:tabular-nums}
+.dayline b{color:var(--fg);font-weight:700}
+.alertline{margin:0 0 12px;padding:9px 13px;border-radius:var(--radius-sm);font-size:.86rem;line-height:1.55;
+  background:color-mix(in srgb,var(--warn) 10%,transparent);color:var(--fg-soft);
+  border-left:3px solid var(--warn)}
+
+/* The disclosure itself: present, keyboard-operable, and quiet enough not to compete with the news. */
+details.editor-notes{margin:2px 0 14px;padding:0;border:0;background:transparent}
+details.editor-notes>summary{cursor:pointer;display:inline-flex;align-items:center;gap:5px;
+  font-size:.83rem;color:var(--muted);font-weight:500;padding:5px 0;list-style:none}
+details.editor-notes>summary::-webkit-details-marker{display:none}
+details.editor-notes>summary::before{content:"▸";font-size:.8em;transition:transform .15s}
+details.editor-notes[open]>summary::before{transform:rotate(90deg)}
+details.editor-notes>summary:hover{color:var(--accent)}
+details.editor-notes[open]>summary{margin-bottom:8px}
+.editor-notes-body{border-left:2px solid var(--line-strong);padding-left:14px}
+.editor-notes-body>*:first-child{margin-top:0}
+.editor-notes-body>*:last-child{margin-bottom:0}
 .daily-days{display:flex;flex-wrap:wrap;gap:4px;margin:8px 0 0;font-variant-numeric:tabular-nums}
 .daily-day{display:inline-block;min-width:44px;text-align:center;padding:2px 4px;border-radius:4px;
   font-size:.78rem;text-decoration:none;border:1px solid transparent}

@@ -76,8 +76,25 @@ def test_an_empty_payload_says_nothing():
 
 
 def test_daily_prints_it():
+    """Round 546. **The assertion was about the shape of the call, not the call.**
+
+    It required the literal + _coverage_note(payload), because the block used to be concatenated onto the body
+    string. Round 546 moved it into the arguments of _editor_notes, where it is folded into the disclosure - the
+    function is still called on every page load, by the same code path, with the same payload. The test went red for a
+    refactor that changed nothing a reader sees, which is the test's bug, not the page's: what has to hold is that the
+    page asks for the note, not that the call is spelled with a plus.
+    """
+    from medradar.radar import daily
+
     source = (ROOT / "medradar" / "radar" / "daily.py").read_text(encoding="utf-8")
-    assert "+ _coverage_note(payload)" in source
+    page_body = source[source.index("def page("):]
+    page_body = page_body[:page_body.index("\ndef ")]
+    assert "_coverage_note(payload)" in page_body, "page() must still ask for the coverage note"
+    # And the note is reachable from the rendered HTML, folded or not.
+    html = daily.page("2026-12-09", {"date": "2026-12-09", "counts": {}, "items": [],
+                                       "sources": [{"source": "news", "ok": True, "items": 1}],
+                                       "generated_at": "2026-12-09T00:00:00Z"}, dates=["2026-12-09"])
+    assert "/sources" in html
 
 
 def test_the_voices_block_is_no_longer_on_the_reader_path():
