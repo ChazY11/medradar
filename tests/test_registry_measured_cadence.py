@@ -65,3 +65,28 @@ def test_the_window_is_the_measured_gap_not_the_scan_cadence():
     monthly, _ = module.classify(_row(cadence_hours=24), produced_events=True,
                                  event_age_hours=20 * 24, expected_gap_days=30, distinct_dates=8)
     assert daily == "DEGRADED" and monthly == "OPERATIONAL"
+
+
+def test_the_window_has_one_day_of_grace_and_the_boundary_is_decided():
+    """边界必须有一个确定的答案：差一天之内算新鲜，超过才算陈旧。
+
+    起因：`openfda_recall` 节拍 1 天 → 窗口 7 天，而它最新事件恰好 7–8 天前，卡在线两侧，
+    一次跑判 OPERATIONAL、下一次判 DEGRADED。**边界模糊的状态牌没有意义。**
+    日期精度只到天，所以宽限一天；判定用 `>`，等于窗口算新鲜。
+    """
+    module = _registry()
+    # 窗口 = (max(1*3, 7) + 1) * 24 = 192 小时
+    inside, _ = module.classify(_row(), produced_events=True,
+                                event_age_hours=192, expected_gap_days=1, distinct_dates=30)
+    outside, _ = module.classify(_row(), produced_events=True,
+                                 event_age_hours=192.1, expected_gap_days=1, distinct_dates=30)
+    assert inside == "OPERATIONAL", "等于窗口应算新鲜（边界内含）"
+    assert outside == "DEGRADED", "超过窗口一小时就该降级"
+
+
+def test_the_grace_is_one_day_not_a_loose_allowance():
+    """宽限只有一天：窗口 7 天→8 天，不能变成「随便几天都算新鲜」。"""
+    module = _registry()
+    state, why = module.classify(_row(), produced_events=True,
+                                 event_age_hours=9 * 24, expected_gap_days=1, distinct_dates=30)
+    assert state == "DEGRADED", why
