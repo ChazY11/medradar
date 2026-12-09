@@ -169,6 +169,12 @@ const MEASURE = `(() => {
   const fontSizes = [...new Set([...document.querySelectorAll('main *')]
     .map(el => getComputedStyle(el).fontSize))].length;
 
+  // Round 578. Characters behind a closed <details> element. Measured on the dated brief 2026-12-09: 12,097 of
+  // 24,140 — half the brief. A fold is where the page puts the part a reader may not need; a page that keeps 50%
+  // there is one where the reader's ten minutes may be spent opening things, or not spent at all.
+  const foldedChars = [...document.querySelectorAll('details:not([open])')]
+    .reduce((sum, d) => sum + (d.textContent || "").length, 0);
+
   return {
     screens: +(de.scrollHeight / vh).toFixed(1),
     docHeight: de.scrollHeight,
@@ -191,6 +197,24 @@ const MEASURE = `(() => {
     tinyExamples: tiny.slice(0, 4).map(el => (el.textContent || '').trim().slice(0, 14)),
     tinyInTable: tableLinks.length,
     interactive: counted.length,
+    // Round 578. **The acceptance criterion is a duration and the audit measured pixels.**
+    //
+    // The founder's test is 「假设一家医疗器械企业的研发总监每天早晨只有10分钟时间…不进行任何搜索」. Measured
+    // 2026-12-09 at 1440x900: the front page carried **6,244 visible characters** (10.4 min at 600 chars/min) and
+    // 924 more folded away (11.9 min if opened). The filtered view carried 4,276 (7.1 min). Nobody had ever put
+    // that number on the report, so no change could be judged against it.
+    //
+    // 600 chars/min is the conservative end of Chinese reading speed for prose; the number is a floor, not a target.
+    // Folding counts separately because a reader who does not open a fold never spends that time — but a page whose
+    // folds are 50% of its text (the dated brief measured 12,097 of 24,140) is one where the interesting half is
+    // hidden.
+    visibleMinutes: +((document.body.innerText || "").length / 600).toFixed(1),
+    foldedChars: foldedChars,
+    foldedShare: (() => {
+      const vis = (document.body.innerText || "").length;
+      const folded = foldedChars;
+      return vis + folded ? +(100 * folded / (vis + folded)).toFixed(0) : 0;
+    })(),
     fontSizes,
     scripts: document.scripts.length,
   };
@@ -289,11 +313,11 @@ ws.close();
 // ---------------------------------------------------------------- output
 const pad = (s, n) => String(s).padStart(n);
 console.log(`\n  UX audit · ${BASE} · ${WIDTH}x${HEIGHT}\n`);
-console.log(`  ${"page".padEnd(22)} ${pad("screens", 7)} ${pad("first", 7)} ${pad("prose", 7)} ${pad("tiny", 5)} ${pad("fonts", 5)} ${pad("js", 4)}`);
+console.log(`  ${"page".padEnd(22)} ${pad("screens", 7)} ${pad("first", 7)} ${pad("prose", 7)} ${pad("min", 6)} ${pad("fold%", 6)} ${pad("tiny", 5)} ${pad("fonts", 5)} ${pad("js", 4)}`);
 console.log("  " + "-".repeat(72));
 for (const p of report.pages) {
   if (p.error) { console.log(`  ${p.path.padEnd(22)} ${p.error}`); continue }
-  console.log(`  ${p.path.padEnd(22)} ${pad(p.screens, 7)} ${pad(p.firstContent ?? "-", 7)} ${pad(p.proseBefore, 7)} ${pad(p.tinyTargets, 5)} ${pad(p.fontSizes, 5)} ${pad(p.scripts, 4)}`);
+  console.log(`  ${p.path.padEnd(22)} ${pad(p.screens, 7)} ${pad(p.firstContent ?? "-", 7)} ${pad(p.proseBefore, 7)} ${pad(p.visibleMinutes ?? "-", 6)} ${pad(p.foldedShare ?? "-", 6)} ${pad(p.tinyTargets, 5)} ${pad(p.fontSizes, 5)} ${pad(p.scripts, 4)}`);
 }
 
 const bad = violations(report);
@@ -325,6 +349,15 @@ if (BASELINE && existsSync(BASELINE)) {
     }
     if (p.proseBefore > b.proseBefore + 300) {
       regressed.push(`${p.path}: proseBefore ${b.proseBefore} -> ${p.proseBefore}`);
+    }
+    // Round 578. **The acceptance criterion is a duration, so growth in reading time is a regression.**
+    //
+    // An absolute limit would be wrong here: the dated brief is 20.1 minutes because it carries 44 items, and the
+    // sources page is 21.9 because it is a reference document. Both are legitimate. What is not legitimate is either
+    // one **getting longer** without anyone deciding to. A 20% rise against the recorded baseline is the threshold,
+    // the same slack the screens check uses.
+    if (b.visibleMinutes && p.visibleMinutes > b.visibleMinutes * 1.2 + 0.5) {
+      regressed.push(`${p.path}: visibleMinutes ${b.visibleMinutes} -> ${p.visibleMinutes}`);
     }
   }
   console.log();
