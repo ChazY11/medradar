@@ -17,7 +17,7 @@ import json
 from pathlib import Path
 from typing import Any, Mapping, Sequence
 
-from .daily import esc, n
+from .daily import esc, n, safe_href
 
 #: Tag order is display order: what was stated, what was claimed, what was guessed, what is unverified, then ours.
 TAG_ORDER = ("fact", "opinion", "prediction", "lead", "analysis")
@@ -88,7 +88,7 @@ def _voice_card(voice: Mapping[str, Any]) -> str:
         if not points:
             continue
         listed.append(
-            f'<div class="voice-item"><h4><a href="{esc(item.get("url"))}" rel="noopener noreferrer" '
+            f'<div class="voice-item"><h4><a href="{safe_href(item.get("url"))}" rel="noopener noreferrer nofollow" '
             f'target="_blank">{esc(item.get("title"))}</a></h4>'
             f'<p class="small muted">{esc(item.get("published") or "来源未给日期")}</p>'
             f'<ul class="voice-points">{"".join(points)}</ul></div>')

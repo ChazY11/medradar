@@ -64,6 +64,28 @@ def esc(value: Any) -> str:
     return html.escape(str(value if value is not None else ""), quote=True)
 
 
+def safe_href(value: Any) -> str:
+    """An href that is safe inside `href="..."`, or `#` when the scheme is not one this site emits.
+
+    Round 549b. **`esc` escapes the characters, not the scheme.** Measured against the real renderer: a source whose
+    `url` was `javascript:alert(3)` produced `<a href="javascript:alert(3)" rel="noopener">` — `html.escape` turns
+    `"` into `&quot;` and leaves `javascript:` alone, because it is a perfectly good string. Titles and summaries were
+    already escaped (`&lt;script&gt;`, `&lt;img`); the link was the one hole left in that payload.
+
+    Every URL printed here arrives from SEC, FDA, ClinicalTrials or an outlet's RSS, and a feed's `url` field is as
+    attacker-controlled as any other field in it. A scheme allow-list is the only version of this that holds.
+
+    `pages.safe_href` is the same rule; the two modules each own an `esc` and cannot import from each other without a
+    cycle, so the predicate is stated in both and pinned by one test that imports both.
+    """
+    raw = str(value or "").strip()
+    if not raw:
+        return "#"
+    if raw[:24].lower().lstrip().startswith(("http://", "https://", "//", "/")):
+        return esc(raw)
+    return "#"
+
+
 def n(value: Any) -> str:
     try:
         return f"{int(value):,}"
@@ -460,7 +482,7 @@ def _item(item: Mapping[str, Any], brief_date: str = "",
         return f"{esc(name)}（{_seen[name]}/{_counts[name]}）"
 
     links = " · ".join(
-        f'<a href="{esc(s.get("url"))}" rel="noopener">{_label(s)}</a>'
+        f'<a href="{safe_href(s.get("url"))}" rel="noopener nofollow">{_label(s)}</a>'
         for s in sources) or '<span class="muted">没有链接</span>'
     entity = ""
     if item.get("entity_name"):
@@ -626,7 +648,7 @@ def _item(item: Mapping[str, Any], brief_date: str = "",
     #
     # `data-imp` is the model's own 1-5 score and `data-fresh` is "not a repeat" — the exact two predicates the server
     # filters on. Nothing is derived twice: if the two ever disagree, that is a bug with one cause.
-    _imp = int(item.get("importance") or 0)
+    _imp = _score(item)
     _fresh = "0" if item.get("repeat_of") else "1"
     _data = f' data-imp="{_imp}" data-fresh="{_fresh}"'
     _head = (f'<p class="daily-kind">{esc(KIND_LABEL.get(kind, kind))}</p>'
@@ -750,7 +772,7 @@ def _company_cluster_note(items: Sequence[Mapping[str, Any]]) -> str:
         name = str(item.get("entity_name") or item.get("company") or "").strip()
         if not name:
             continue
-        if int(item.get("importance") or 0) < _IMPORTANT_AT:
+        if _score(item) < _IMPORTANT_AT:
             continue
         groups.setdefault(name, []).append(item)
 
@@ -793,7 +815,7 @@ def _beyond_the_cut(items: Sequence[Mapping[str, Any]], shown: int) -> str:
         return ""
     beyond = [(position, item) for position, item in enumerate(items, start=1)
               if position > shown
-              and int(item.get("importance") or 0) >= _IMPORTANT_AT
+              and _score(item) >= _IMPORTANT_AT
               and not item.get("repeat_of")]
     if not beyond:
         return ""
@@ -977,7 +999,7 @@ def _important_note(items: Sequence[Mapping[str, Any]], shown: int | None = None
     scored = [item for item in items if item.get("importance") is not None]
     if not scored:
         return ""
-    important = [item for item in items if int(item.get("importance") or 0) >= _IMPORTANT_AT]
+    important = [item for item in items if _score(item) >= _IMPORTANT_AT]
     if not important:
         return ""
     fresh = [item for item in important if not item.get("repeat_of")]
@@ -1009,9 +1031,9 @@ def _important_note(items: Sequence[Mapping[str, Any]], shown: int | None = None
         return (f'<a href="#e{esc(anchor[:10])}">{position}</a>' if anchor else str(position))
 
     in_page = [position for position, item in enumerate(items, start=1)
-               if int(item.get("importance") or 0) >= _IMPORTANT_AT and not item.get("repeat_of")]
+               if _score(item) >= _IMPORTANT_AT and not item.get("repeat_of")]
     where = "、".join(_jump(item, position) for position, item in enumerate(items, start=1)
-                      if int(item.get("importance") or 0) >= _IMPORTANT_AT and not item.get("repeat_of"))
+                      if _score(item) >= _IMPORTANT_AT and not item.get("repeat_of"))
     beyond = [position for position in in_page if shown is not None and position > shown]
     hint = ('（第 %s 位不在这 %d 条里，<a href="/daily">全在今天这份简报</a>）'
             % ("、".join(str(p) for p in beyond), shown) if beyond else "")
@@ -1080,7 +1102,7 @@ def _quiet_note(items: Sequence[Mapping[str, Any]], date: str,
     #   nothing unread       → there is nothing below
     #
     # 「行业确实安静」 and 「我们没看见」 are different statements (round 420 made the same distinction for lanes).
-    important = [item for item in fresh if int(item.get("importance") or 0) >= _IMPORTANT_AT]
+    important = [item for item in fresh if _score(item) >= _IMPORTANT_AT]
     if fresh and important:
         body = (f'这一天没有<b>当天发布</b>的新事。'
                 f'下面 <b>{len(fresh)} 条</b>是这一周发布的、<b>还没报过的</b>，'
@@ -1262,7 +1284,7 @@ def _filter_bar(items: list[dict], *, total: int, hidden: int, only: str, date: 
     # Anything else — no parameter, or a value this page does not recognise — is the full day, so the selector belongs
     # on it. An unknown `?only=` must render byte-identically to no parameter at all; that is what makes it harmless.
     threshold = _IMPORTANT_AT
-    important = sum(1 for row in items if int(row.get("importance") or 0) >= threshold)
+    important = sum(1 for row in items if _score(row) >= threshold)
     fresh = sum(1 for row in items if not row.get("repeat_of"))
     def button(mode: str, label: str, count: int, current: bool) -> str:
         state = ' aria-pressed="true"' if current else ' aria-pressed="false"'
@@ -1326,6 +1348,35 @@ _DAILY_JS = r"""
   });
 })();
 """
+
+
+def _score(item: Mapping[str, Any]) -> int:
+    """The model's 1-5 importance, or **0** when the value is not a number.
+
+    **Round 549 — this was a page-killing boundary, not a theoretical one.**
+
+    Measured against the real renderer: a payload whose `importance` was the string 「高」 instead of `3` raised
+
+        ValueError: invalid literal for int() with base 10: '高'
+
+    from `_item`, which is called once per row, so **one bad row took the whole `/daily/<date>` page to a 500** — and
+    the brief file was already written, so every reader on that day saw nothing. There were **12** call sites spelling
+    `int(item.get("importance") or 0)` and all twelve had the same hole.
+
+    The model is asked for 1-5 and normally returns it. 「Normally」 is not a contract, and a value coming back from a
+    language model is untrusted input exactly like a filename is. Anything that is not a whole number scores 0, which
+    sorts last and counts as not-important — the same place an unparseable score would have gone.
+    """
+    raw = item.get("importance")
+    if isinstance(raw, bool):
+        # `bool` is an `int` in Python and `True` would silently score 1.
+        return 0
+    if isinstance(raw, int):
+        return max(0, min(5, raw))
+    try:
+        return max(0, min(5, int(str(raw).strip())))
+    except (TypeError, ValueError):
+        return 0
 
 
 def _editor_notes(*blocks: str, headline: str = "", warning: str = "") -> str:
@@ -1424,7 +1475,7 @@ def page(date: str, payload: Mapping[str, Any] | None, *, dates: Sequence[str] =
             #
             # So the repeats are folded into one sentence, the way hollow rows already are: the fact that they were
             # important is kept, the four rows are not.
-            kept = [item for item in items if int(item.get("importance") or 0) >= _IMPORTANT_AT]
+            kept = [item for item in items if _score(item) >= _IMPORTANT_AT]
             fresh = [item for item in kept if not item.get("repeat_of")]
             folded = [item for item in kept if item.get("repeat_of")]
             if fresh:
@@ -1503,7 +1554,7 @@ def page(date: str, payload: Mapping[str, Any] | None, *, dates: Sequence[str] =
     _count_line = (
         '<p class="dayline">'
         f'<b>{n(counts.get("items"))}</b> 条 · '
-        f'<b>{n(sum(1 for _i in items if int(_i.get("importance") or 0) >= _IMPORTANT_AT))}</b> 条重要 · '
+        f'<b>{n(sum(1 for _i in items if _score(_i) >= _IMPORTANT_AT))}</b> 条重要 · '
         f'<b>{n(sum(1 for _i in items if _i.get("repeat_of")))}</b> 条往期 · '
         f'<b>{n(len(payload.get("sources") or []))}</b> 路来源'
         + (f' · 你正在只看重要变化，其余 <b>{n(hidden)}</b> 条已隐藏'

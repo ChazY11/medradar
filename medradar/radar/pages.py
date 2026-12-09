@@ -96,6 +96,35 @@ def esc(value: Any) -> str:
     return html.escape(str(value if value is not None else ""), quote=True)
 
 
+#: Round 549b. **`esc` escapes the characters, not the scheme.**
+#:
+#: Measured against the real renderer: a source whose `url` was `javascript:alert(3)` produced
+#:
+#:     <a href="javascript:alert(3)" rel="noopener">危险链接</a>
+#:
+#: `html.escape` turns `"` into `&quot;` and leaves `javascript:` untouched, because it is a perfectly good string.
+#: A reader who clicks that row runs whatever the URL says. Titles and summaries were already safe - both were
+#: confirmed escaped to `&lt;script&gt;` / `&lt;img` - so the link was the one hole left in that payload.
+#:
+#: The threat is a poisoned feed: every URL this site prints comes from SEC, FDA, ClinicalTrials or an outlet's RSS,
+#: and a `url` field is as attacker-controlled as any other field in a feed. Allowing a scheme list rather than
+#: escaping the string is the only version of this that holds.
+#:
+#: Absolute `http`/`https`, protocol-relative `//`, and site-relative `/...` are what this site actually emits.
+#: Anything else — `javascript:`, `data:`, `vbscript:`, a bare `file:` — returns `#`, so the row still renders, still
+#: says what it says, and cannot run anything.
+def safe_href(value: Any) -> str:
+    """An href that is safe to put inside `href="..."`, or `#` when the scheme is not one we emit."""
+    raw = str(value or "").strip()
+    if not raw:
+        return "#"
+    lowered = raw[:24].lower().lstrip()
+    if lowered.startswith(("http://", "https://", "//", "/")):
+        return esc(raw)
+    # A scheme, but not one of ours. Anything before the first `:` that is not a path separator is a scheme.
+    return "#"
+
+
 def _slug(text: str) -> str:
     """A filename fragment: readable, no shell or header metacharacters."""
     cleaned = "".join(ch if (ch.isalnum() or ch in "-_") else "-" for ch in str(text or ""))
@@ -374,7 +403,7 @@ def _landing_important(items: list[dict], payload: dict) -> list[dict]:
     # do is count a row that is in the visible list as folded. Identity is the event id, which is stable per row.
     seen_ids = {str(row.get("event_id") or "") for row in items}
     repeats = [row for row in (payload.get("items") or [])
-               if row.get("repeat_of") and int(row.get("importance") or 0) >= threshold
+               if row.get("repeat_of") and _daily._score(row) >= threshold
                and str(row.get("event_id") or "") not in seen_ids]
     return list(items) + repeats
 
@@ -413,7 +442,7 @@ def _landing_daily(limit: int = 5) -> str:
     # an **ordered** list, so kind decides first and the model's importance breaks ties inside a kind. Measured
     # 2026-12-06: sorting by importance first put two 4/5 approvals above a 3/5 merger, which inverts the rule.
     items.sort(key=lambda item: (_daily.KIND_ORDER.get(str(item.get("kind")), 9),
-                                 -int(item.get("importance") or 0),
+                                 -_daily._score(item),
                                  1 if item.get("repeat_of") else 0))
     shown = items[:limit]
     if not shown:
@@ -462,7 +491,7 @@ def _landing_daily(limit: int = 5) -> str:
             + judgement
             + archive
             + f'<br><span class="small muted">{weight}'
-              f'<a href="{esc(source.get("url"))}" rel="noopener noreferrer" target="_blank">原文</a></span>'
+              f'<a href="{safe_href(source.get("url"))}" rel="noopener noreferrer nofollow" target="_blank">原文</a></span>'
               '</li>')
     more = ""
     if int(counts.get("items") or 0) > len(shown):
