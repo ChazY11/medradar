@@ -8,6 +8,7 @@
 from __future__ import annotations
 
 import argparse
+import os
 import hashlib
 import json
 import sqlite3
@@ -88,13 +89,20 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--limit", type=int, default=30)
     parser.add_argument("--dry", action="store_true")
     parser.add_argument("--pages", type=int, default=3, help="每页 30 条，长窗口要翻页")
+    parser.add_argument("--company-every", type=int, default=3,
+                        help="公司名单每 N 轮跑一次（实测 60 天窗口无净增，却占三分之二时间）")
     parser.add_argument("--workers", type=int, default=10,
                         help="有界并发；巨潮对单 IP 有节流，压到 6 且不重试")
 
     args = parser.parse_args(argv)
 
     events = cninfo.collect(days=args.days, limit=args.limit, max_pages=args.pages,
-                            workers=args.workers)
+                            workers=args.workers,
+                            company_every=args.company_every,
+                            cadence_path=(Path(os.environ.get("MEDRADAR_RADAR_DIR", "/srv/medradar/data/radar"))
+                                          / "cache" / "cadence.json"))
+    if cninfo.LAST_CADENCE_NOTE:
+        print(f"  {cninfo.LAST_CADENCE_NOTE}")
     live = sum(1 for e in events if e.discovery_phase == "live")
     kinds: dict[str, int] = {}
     for event in events:
@@ -129,3 +137,5 @@ def main(argv: list[str] | None = None) -> int:
 
 if __name__ == "__main__":
     sys.exit(main())
+    if cninfo.LAST_CADENCE_NOTE:
+        print(f"  {cninfo.LAST_CADENCE_NOTE}")
