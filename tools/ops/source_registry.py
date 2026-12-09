@@ -169,7 +169,40 @@ def _permanent_refusal(row: dict) -> str | None:
     return None
 
 
-def classify(row: dict, *, produced_events: bool) -> tuple[str, str]:
+def latest_event_age_hours(db: str) -> dict[str, float]:
+    """每个源**最新一条事件**距今多少小时。取不到日期的源不出现在结果里。
+
+    为什么不用「本次运行产出条数」：那个数无法区分「从上游取到新的」与「从本地旧表重发」。
+    `source_published_at`（或 `event_date`）才是情报的新鲜度。
+    """
+    from datetime import datetime, timezone
+
+    try:
+        connection = sqlite3.connect(f"file:{db}?mode=ro", uri=True)
+        rows = connection.execute(
+            "SELECT source_id, MAX(COALESCE(source_published_at, event_date)) "
+            "FROM intel_event GROUP BY source_id").fetchall()
+        connection.close()
+    except sqlite3.Error:
+        return {}
+    now = datetime.now(timezone.utc)
+    ages: dict[str, float] = {}
+    for source_id, newest in rows:
+        if not newest:
+            continue
+        text = str(newest)[:19].replace("T", " ")
+        for fmt in ("%Y-%m-%d %H:%M:%S", "%Y-%m-%d %H:%M", "%Y-%m-%d"):
+            try:
+                moment = datetime.strptime(text, fmt).replace(tzinfo=timezone.utc)
+            except ValueError:
+                continue
+            ages[str(source_id)] = max(0.0, (now - moment).total_seconds() / 3600.0)
+            break
+    return ages
+
+
+def classify(row: dict, *, produced_events: bool,
+             event_age_hours: float | None = None) -> tuple[str, str]:
     """(状态, 依据)。依据必须能被别人复核。"""
     observations = int(row.get("observations_total") or 0)
     failures = int(row.get("consecutive_failures") or 0)
@@ -201,7 +234,20 @@ def classify(row: dict, *, produced_events: bool) -> tuple[str, str]:
     if age is not None and age > cadence * 2 + 6:
         return "DEGRADED", f"最近成功 {age:.1f} 小时前，超过预期周期 {cadence:.0f}h 的两倍"
     if produced_events:
-        return "OPERATIONAL", f"观测 {observations:,} 条，且本次运行产出事件"
+        # 第 203 轮：OPERATIONAL 不能只要求「有事件」，还要要求**事件是新的**。
+        # 反例实测：uspto_patents 每轮都产出 20 条，但那些行来自一张 91 天没更新的本地表
+        # （`bulk_patent` 最新 2026-09-09，上游 google_patents 已 297 次 503、patentsview DNS 不通），
+        # 于是它每轮都通过「本次运行产出事件」这一条，被判 OPERATIONAL。
+        # **这正是「回填当实时」**：看着健康，实际冻结。新鲜窗取 `max(cadence*3, 72h)`——
+        # 专利按周出、监管按天出，窗口比周期宽三倍仍能抓住「按月不动」的源。
+        window = max(cadence * 3, 72.0)
+        if event_age_hours is None:
+            return "OPERATIONAL", f"观测 {observations:,} 条，且本次运行产出事件（事件日期未取到，无法核对新鲜度）"
+        if event_age_hours > window:
+            return "DEGRADED", (f"有 {observations:,} 条观测，但事件最新一条在 {event_age_hours / 24:.0f} 天前，"
+                                f"超过新鲜窗 {window:.0f}h——**产出的可能是旧快照，不是新披露**")
+        return "OPERATIONAL", (f"观测 {observations:,} 条，且最新事件在 {event_age_hours:.0f} 小时内"
+                               f"（新鲜窗 {window:.0f}h）")
     return "CONNECTED", f"观测 {observations:,} 条，但没有产出事件"
 
 
@@ -258,11 +304,13 @@ def main(argv: list[str] | None = None) -> int:
     for row in rows:
         row["observations_total"] = real_counts.get(str(row["source_id"]), 0)
     real_events = event_counts(args.db)
+    event_ages = latest_event_age_hours(args.db)
     by_id = {str(row["source_id"]): row for row in rows}
     registry: list[dict] = []
     for source_id, row in by_id.items():
         produced = source_id in EVENT_SOURCES or real_events.get(source_id, 0) > 0
-        state, why = classify(row, produced_events=produced)
+        state, why = classify(row, produced_events=produced,
+                              event_age_hours=event_ages.get(source_id))
         registry.append({
             "source_id": source_id,
             "label": row.get("label") or "",
