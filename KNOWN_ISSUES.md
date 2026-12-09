@@ -201,3 +201,68 @@ Ordered by what hurts a reader most. Nothing here is "fine because it is documen
 | K-35 | **Our two MAUDE tables keep no report key, so the largest number on every group page cannot be opened - and the fix is one column, not a re-harvest.** Measured 2026-12-05 from the box: `maude_failure_index` holds 348,742 rows with columns `product_code, model_norm, brand_norm, event_type, date_received`, and `maude_code_scope` holds 12,284 rows with `company_key, codes, events, by_event, swept_codes, computed_at`. Neither has a key, so 美敦力's **277,123** failure events are a number a reader cannot follow - the only count on that page with no route, after patents/NCT/PMA/510(k) all got one in rounds 272-275. **The source hands the key out with every record**: `device.device_report_product_code:"NGY"` returns 200 with `mdr_report_key` and `report_number`, and five product codes sampled (NGY 383, FPA **416,415**, NKB 24,924, JAK 5,301, MSH 195) gave **25 of 25 keys numeric**. The recipe is therefore concrete: search on `device.device_report_product_code` (not `product_code`, which answers **404 No matches**), keep `mdr_report_key`, and link `cfMAUDE/detail.cfm?mdrfoi__id=<key>` - `_first_party_url("mdr", ...)` already builds that URL and is `isdigit()`-guarded because `report_number` is a different shape (`2028159-2020-00371`) that the detail page cannot resolve. The page states the gap in place until the column exists | `curl "https://api.fda.gov/device/event.json?search=device.device_report_product_code:%22NGY%22&limit=1"` → 200 · `SELECT` the columns of both MAUDE tables → no key · 5 codes, 25 keys, all numeric |
 | K-36 | **The deployed device page prints 42 bare identifiers across six queries, and the audit had excused the biggest of them as prose.** `EXCUSED` matched by page *prefix*, and its `/device` entry was written for the landing page's sentence 「…can be searched by K213506」; because `/device` is a prefix of every device URL, 510(k) was excused on all of them. Measured against the live service 2026-12-05: `/device?query=K213506` **510k 0/20**, `query=INFUSE` 510k 0/5, `query=CARDINAL HEALTH` 510k 0/1 + **NCT 0/5**, `query=Medline Industries, Inc.` 510k 0/1 + NCT 0/5, `query=830350380` 510k 0/1 + NCT 0/1, `query=X1209255` 510k 0/2 + NCT 0/1 — **42 bare, 0 linked**. Every entry now carries a cap: a citation is one identifier, and a page above its cap is reported. With the cap, `/device?query=K213506` exits **1** and `/` still exits **0**. The branch links these through `_first_party_link`, so this is a deployed-vs-branch gap rather than an open bug — but until the branch merges, the live page has no route to a 510(k) or a study | `python tools/first_party_audit.py --url "/device?query=K213506"` → **exit 1, 510k 0/20** · `--url "/"` → exit 0, 510k 1/1 · six device queries, 42 bare, 0 linked |
 | K-37 | **While `intel/pipeline.py all` is running, the web process cannot open the reference store at all - and the page reports that as "not in the register".** Measured 2026-12-08 16:54-16:58: the store's mtime moved at 16:54:04 with inode 789943 unchanged, `db_watch.log` shows 无人持有 between minutes, the `medradar` user opens the same file from a CLI in **0.00 s** and reads the row, while `/device?query=...` answers a miss for every identifier for minutes (`OperationalError: unable to open database file`, recorded by the round-25 instrument in `RADAR_DIR/.device_lookup.log`). Rerun: `pgrep -af 'pipeline.py all'` while requesting a known DI. Not permissions, not disk, not file replacement; the window is around the pipeline's writes. Round 155 gave the page a 3-attempt backoff retry (0.15/0.4/0.9 s) so second-scale windows no longer surface, and an honest `gave up after N retries` for longer ones. |
+
+## K-50 · 2 核主机已经过载，--workers 能加但不该加（2026-12-09，round 558）
+
+**发现轮次**：round 558（2026-12-09 13:30 CST）
+**严重度**：P1 — 不是故障，是一条**边界**：再加并发只会让所有人更慢
+
+### 实测
+
+50 并发、300 请求、单条路径 /daily（62,875 字节，gzip 13,479）：
+
+| 配置 | 吞吐 | p50 | p95 | 内存 |
+| --- | --- | --- | --- | --- |
+| 生产（1 worker） | 101 req/s | 163 ms | 1,891 ms | 450 MB |
+| 测试（2 worker，端口 8792） | 140 req/s | 95 ms | 1,461 ms | 392 + 398 = **790 MB** |
+| 单请求（无并发） | — | 3.5 ms | — | — |
+
+单请求 3.5 ms 意味着一个进程理论上能到约 280 req/s，实测 101，且 p95 是 p50 的 12 倍——**这个 gap 是排队，不是计算。**
+
+### 为什么 2 worker 只快了 25% 而不是 2 倍
+
+同一时刻主机上的负载：
+
+`
+load          3.66（2 核）      ← 1.8 倍过载
+CPUQuota      150%（1.5 核）
+scan_hkex.py  22.9%             ← 采集任务
+artex          5.9%
+YDService      3.7%
+intel pipeline 1.7%
+radar watch    1.4%
+Swap used     923 MB            ← 已经在换页
+`
+
+**这台 2 核 / 3.7 GB 的机器上跑着 6 个常驻服务**（web、workbench、intel pipeline、watch、scheduler、tunnel）。
+加 worker 抢的是同一批核。
+
+### 为什么现在没开
+
+MemoryHigh=448M、MemoryMax=768M。2 worker 合计 **790 MB > 805 MB 的 MemoryMax**，余量 15 MB。
+开下去会在一次流量峰值里被 OOM 杀掉，而页面上看不出来——读者只会看到一次 502。
+
+### 已交付但没有启用的能力
+
+medradar/product/web.py 现在有 --workers N（round 558）。改之前 uvicorn.run(app, ...) 拿到的是
+**app 对象**，uvicorn 只在拿到 import string 时才会 fork，所以这台机器一直只用了一个核，unit 文件里改也没用。
+现在传的是 medradar.product.web:make_app，配置走环境变量。
+
+**要启用，需要同时：**
+
+1. MemoryMax=1200M（主机干净时 available 2,089 MB）
+2. 确认采集任务不在同一时刻跑
+3. 或者——更好的方向——**继续把计算下放到客户端**（round 547/557 已做筛选、搜索、排序，全部零请求）
+
+### 谁跑它、从哪儿跑
+
+- 测量脚本：/tmp/loadtest.py（concurrent.futures + urllib，50 并发 300 请求）
+- 单元：deploy/systemd/medradar-radar-web.service，CPUQuota=150%
+- 判定命令：systemctl show medradar-radar-web -p MemoryCurrent -p MemoryHigh -p MemoryMax
+
+### 测量纪律的一条记录
+
+第一次测 2 worker 时，测试实例和生产实例**同时**在压测，主机 load 冲到 3.66，两个数字互相干扰。
+排查路径是 ps -eo pcpu --sort=-pcpu 看到 3 个 python 各占 45%——才发现是自己在和自己抢。
+停掉测试实例、等 load 从 2.62 回落到 1.61 之后重测，结论才稳定。**同一台机器上不能同时测两个配置。**
+
