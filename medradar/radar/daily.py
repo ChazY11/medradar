@@ -1674,6 +1674,26 @@ def page(date: str, payload: Mapping[str, Any] | None, *, dates: Sequence[str] =
         + (f' · 你正在只看重要变化，其余 <b>{n(hidden)}</b> 条已隐藏'
            f'（<a href="/daily/{esc(date)}">看全部</a>）' if hidden else '')
         + '</p>')
+    # Round 565. **The page's most useful judgement was inside the fold.**
+    #
+    # Measured on the 2026-12-09 page as a reader: opening `/daily` and scanning, the first thing I need is whether
+    # anything is new today. The page knows — and said it only in the collapsed 编辑说明:
+    #
+    #     「4 条标了 4 分及以上，但都是往期已经报过的，今天没有新的」
+    #
+    # which is the answer to the founder's criterion for that morning. A ten-minute reader does not open a disclosure
+    # called 「这一天是怎么来的，哪里还空着」 to find out whether today mattered.
+    #
+    # The line splits the two kinds of prose the fold holds. Method — how the brief was collected, what the sources
+    # cannot see, when it was generated — belongs inside; round 546 was right about that. The **verdict** does not.
+    # So when every row is a repeat, the fact is stated here, in the same breath as the counts, and the fold keeps
+    # the explanation of what that means.
+    _fresh_n = sum(1 for _i in items if not _i.get("repeat_of"))
+    _quiet_line = ""
+    if items and _fresh_n == 0:
+        _quiet_line = (
+            f'<p class="quietline"><b>今天没有新事</b>——{n(len(items))} 条都是往期已经报过的，'
+            '每条标了首次出现的日期。顺序是类别优先，不是新闻先后。</p>')
     # Round 547. The selector sits with the counts, above the list, and is answered by the browser.
     _filter_line = _filter_bar(items, total=_count(counts.get("items"), len(items)),
                                hidden=hidden, only=only, date=date)
@@ -1732,6 +1752,7 @@ def page(date: str, payload: Mapping[str, Any] | None, *, dates: Sequence[str] =
         crumbs([("首页", "/"), ("每日情报", "/daily"), (date, "")])
         + f'<h1>每日情报 · {esc(date)}</h1>'
         + _notes
+        + _quiet_line
         + _filter_line
         # These two stay outside the disclosure: a backfilled day and a stale newest-file change what the reader is
         # looking at, and both are rare, so neither costs a line on a normal day.

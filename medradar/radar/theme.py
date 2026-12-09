@@ -321,6 +321,13 @@ nav a{padding:0 12px;min-height:44px;display:inline-flex;align-items:center}
 .daily-item .daily-evidence{margin:0 0 5px;font-size:.86rem;line-height:1.56;color:var(--muted)}
 
 /* The day's counts and any lane warning, above the fold and outside the disclosure. */
+/* Round 565. The verdict, kept out of the fold. It answers the only question a reader has on arrival — is anything
+   new today — and until now it existed only inside 编辑说明, behind a disclosure about how the brief was built.
+   Quieter than the day's counts, louder than the method prose that stays folded. */
+.quietline{margin:0 0 14px;padding:9px 13px;border-radius:var(--radius-sm);font-size:.88rem;line-height:1.6;
+  background:var(--card-soft);color:var(--fg-soft);border-left:3px solid var(--accent)}
+.quietline b{color:var(--fg);font-weight:700}
+
 .dayline{margin:6px 0 10px;font-size:.9rem;color:var(--fg-soft);font-variant-numeric:tabular-nums}
 .dayline b{color:var(--fg);font-weight:700}
 .alertline{margin:0 0 12px;padding:9px 13px;border-radius:var(--radius-sm);font-size:.86rem;line-height:1.55;
