@@ -282,7 +282,11 @@ def classify(row: dict, *, produced_events: bool,
         if distinct_dates < 3 or not expected_gap_days:
             return "UNMEASURED", (f"只有 {distinct_dates} 个不同的事件日期，算不出发布节拍——"
                                   f"既不能算健康，也不能算坏；任务变成「先积累到 3 个日期」")
-        window = max(expected_gap_days * 3, 7.0) * 24.0
+        # 第 214 轮定清边界：窗口含**一天宽限**，并且判定用 `>`（等于窗口算新鲜）。
+        # 起因：openfda_recall 节拍 1 天 → 窗口 7 天，而它最新事件恰好 7–8 天前，卡在同一条线两侧，
+        # 一次跑判 OPERATIONAL、下一次判 DEGRADED。**边界模糊的状态牌没有意义**——它会让
+        # 「今天覆盖 4/6、明天 3/6」变成噪声。宽限一天，是因为日期精度只到天。
+        window = (max(expected_gap_days * 3, 7.0) + 1.0) * 24.0
         if event_age_hours is None:
             return "OPERATIONAL", f"观测 {observations:,} 条，且本次运行产出事件（事件日期未取到，无法核对新鲜度）"
         if event_age_hours > window:
