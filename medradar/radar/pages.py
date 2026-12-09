@@ -547,8 +547,23 @@ def _landing_daily(limit: int = 5) -> str:
         _heading = f"{_gap} 天前的这一天 · 每日情报"
     else:
         _heading = f"{esc(dates[0])} · 每日情报"
-    return (
-        f'<section class="card"><h2>{_heading}</h2>'
+    # Round 551. **The front page still put 133 characters of explanation in front of the first item.**
+    #
+    # Round 546 folded `/daily`'s prose and left this page alone — and this is the page the founder's reader opens
+    # first. Measured at 390x844 on the live site: header 120px, date line 100px, card heading 60px, **prose 240px**,
+    # so the first news row started below the fold on a phone. The same measurement on `/daily` after 546 put its
+    # first row at 418px.
+    #
+    # Same split here: one line of counts outside the disclosure, the sentences inside it. Nothing is deleted —
+    # 「4 条标了 4 分及以上」, 「不是没事发生」 and the cold-lane clause are all still printed, one tap away, and the
+    # two warnings (backfill, stale newest file) stay outside because they change what the reader is looking at.
+    _count_line = (
+        '<p class="dayline">'
+        f'<b>{n(counts.get("items"))}</b> 条 · '
+        f'<b>{n(sum(1 for _i in items if _daily._score(_i) >= _daily._IMPORTANT_AT))}</b> 条重要 · '
+        f'<b>{n(len(payload.get("sources") or []))}</b> 路来源'
+        '</p>')
+    _prose = (
         f'<p class="small muted">这里不需要你输入任何关键词。<b>{esc(dates[0])}</b> 这一天：'
         f'{n(counts.get("items"))} 条，其中 {n(counts.get("linked_to_register"))} 条能挂到已建档的企业上'
         # Round 433. The count of important items travels with the count of items, on the page with the least room.
@@ -556,23 +571,19 @@ def _landing_daily(limit: int = 5) -> str:
         # routine clearances, because kind-first is the founder's ordering rule and it is not being changed.
         f'{_daily._important_note(_landing_important(items, payload), shown=limit, date=dates[0])}'
         '。</p>'
-        + backfill
-        + _daily._staleness_banner(dates[0])
         # Round 421. The same sentence `/daily` carries since round 420, on the page the founder's reader actually
         # opens first. Measured 2026-12-07: the front page said 「36 条，其中 16 条能挂到已建档的企业上」 while the
-        # openFDA 510(k) lane had published nothing for fourteen days, and nothing on `/` said so. A reader with ten
-        # minutes who reads the front page and stops would not learn that a whole lane of the industry was dark.
-        # Round 426. The front page gets the verdict too, and the cold-lane sentence **inside** it - not both.
-        # Measured 2026-12-07: `/` read 「36 条，其中 16 条能挂到已建档的企业上」 and nothing else, so the reader the
-        # acceptance criterion describes learned a count and no verdict. `_quiet_note` now carries the blind-lane
-        # clause with the date, so naming the lane twice (once in the verdict, once in a separate paragraph) would be
-        # one sentence too many on the page with the least room.
+        # openFDA 510(k) lane had published nothing for fourteen days, and nothing on `/` said so.
         + _daily._quiet_note(items, dates[0], _daily.cold_lane_notes(payload, dates[0]))
         # Round 434. When two important items come from one company, the pair is a story and the list hides it.
-        # Passed the **unfiltered** list: `items` above drops repeats, and on 2026-12-08 that dropped one of Boston
-        # Scientific's two 4/5 items, so the same cluster appeared on `/daily` and vanished here. The function says
-        # how many of them are new instead of the caller deciding.
         + _daily._company_cluster_note([item for item in (payload.get("items") or [])])
+    )
+    return (
+        f'<section class="card"><h2>{_heading}</h2>'
+        + _count_line
+        + backfill
+        + _daily._staleness_banner(dates[0])
+        + _daily._editor_notes(_prose)
         # Round 437. **The verdict says three things matter; this page carries one of them.**
         #
         # Measured 2026-12-08: the three new items at 4/5 sat at positions **1, 15 and 23** of 35, and this page
