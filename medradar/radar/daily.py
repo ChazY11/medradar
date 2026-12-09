@@ -1757,7 +1757,7 @@ def page(date: str, payload: Mapping[str, Any] | None, *, dates: Sequence[str] =
         _coverage_note(payload),
         f'<p class="small muted">生成于 {esc(payload.get("generated_at"))}。'
         + esc(payload.get("method") or "") + '</p>',
-        headline=_count_line,
+        headline=_count_line + _quiet_line,
         warning=_warn_line,
     )
 
@@ -1780,7 +1780,6 @@ def page(date: str, payload: Mapping[str, Any] | None, *, dates: Sequence[str] =
         crumbs([("首页", "/"), ("每日情报", "/daily"), (date, "")])
         + f'<h1>每日情报 · {esc(date)}</h1>'
         + _notes
-        + _quiet_line
         + _filter_line
         # These two stay outside the disclosure: a backfilled day and a stale newest-file change what the reader is
         # looking at, and both are rare, so neither costs a line on a normal day.
