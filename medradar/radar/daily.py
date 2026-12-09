@@ -60,6 +60,7 @@ SOURCE_LABEL_BY_KEY = {
     "mhra": "英国 MHRA",
     "health_canada": "加拿大卫生部",
     "recall": "FDA 召回",
+    "cninfo": "巨潮资讯（中国）",
 }
 
 SOURCE_LABEL = dict(SOURCE_LABEL_BY_KEY)

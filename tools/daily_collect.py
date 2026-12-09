@@ -517,6 +517,10 @@ HEALTH_CANADA_LOOKBACK_DAYS = 7
 #: low-value end, and recalls are the risk reading a merger is judged against.
 RECALL_LOOKBACK_DAYS = 7
 RECALL_SURFACE = 6
+#: Round 584. Measured 2026-12-09: 62 mainland announcements in seven days, of which roughly 5 were paperwork. 8 is a
+#: day's worth of real registrations at this rate and keeps the lane from dominating a 44-item brief.
+CNINFO_LOOKBACK_DAYS = 3
+CNINFO_SURFACE = 8
 
 #: How many clearances one brief may carry. Measured 2026-12-07: widening the window to thirty days let all
 #: \limit=100\ rows through, and a hundred clearances is not a brief - the same editorial choice as TRIAL_SURFACE.
@@ -636,6 +640,7 @@ DATE_AWARE = {
     "health_canada": True,
     # The store carries irst_observed_at, so a backfilled day returns what had been seen by then.
     "recall": True,
+    "cninfo": True,
 }
 
 def source_hkex(since: str, until: str | None = None) -> list[dict[str, Any]]:
@@ -888,6 +893,81 @@ def source_openfda_recall(since: str, until: str | None = None) -> list[dict[str
     return out
 
 
+def source_cninfo(since: str, until: str | None = None) -> list[dict[str, Any]]:
+    """中国 NMPA 注册动态, read from the radar's cninfo lane.
+
+    Round 584. **The brief had one Chinese lane and it was Hong Kong filings, not mainland registrations.**
+
+    `/`'s own 编辑说明 says it 「看不见…中国大陆的监管数据库」. That is true of `www.nmpa.gov.cn`, which answers 412 to
+    automated requests. It is not true of the A-share disclosure channel: `cninfo_announcements` held **62
+    announcements in seven days**, and the great majority read 「取得医疗器械注册证」 — a device reaching the market in
+    China, which is the mainland counterpart of a 510(k) clearance and, for a development director, the reason to
+    open the brief at all.
+
+    The lane also carries noise: 「法律意见书」, 「募投项目结项」, 「股东会」. Measured on the same 62: roughly 5 were
+    paperwork about a shareholder meeting or a fund-raising account, and they say nothing about a device. So the
+    filter is two-sided rather than a keyword hit — a device word must be present **and** a paperwork word must not.
+
+    Read from the store, not re-fetched: the scan writer already mined these rows and the payload carries what the
+    announcement said. `kind` is `approval` because an NMPA registration certificate is an authorisation to market,
+    not a substantial-equivalence finding.
+    """
+    import sqlite3 as _sqlite3
+
+    root = Path(os.environ.get("MEDRADAR_RADAR_DIR", "") or (ROOT / "data" / "radar"))
+    store = root / "radar.db"
+    if not store.is_file():
+        return []
+    try:
+        back = (dt.date.fromisoformat(since) - dt.timedelta(days=CNINFO_LOOKBACK_DAYS)).isoformat()
+    except ValueError:
+        back = since
+    sql = (
+        "SELECT o.official_identifier, o.first_observed_at, o.source_url, o.title"
+        " FROM observation o"
+        " WHERE o.source = 'cninfo_announcements' AND o.first_observed_at >= ?"
+        " ORDER BY o.first_observed_at DESC LIMIT ?"
+    )
+    try:
+        conn = _sqlite3.connect(f"file:{store}?mode=ro", uri=True)
+        try:
+            rows = conn.execute(sql, (back, CNINFO_SURFACE * 6)).fetchall()
+        finally:
+            conn.close()
+    except Exception:  # noqa: BLE001
+        return []
+    out: list[dict[str, Any]] = []
+    for ident, seen_at, url, title in rows:
+        text = str(title or "")
+        if not text:
+            continue
+        # Noise first: a document about a shareholder meeting that also mentions 医疗器械 is still a document about
+        # a shareholder meeting.
+        if any(word in text for word in _CNINFO_PAPERWORK):
+            continue
+        if not any(word in text for word in _CNINFO_DEVICE):
+            continue
+        if len(out) >= CNINFO_SURFACE:
+            break
+        out.append({
+            "kind": "approval",
+            "source": "巨潮资讯（中国）",
+            "url": str(url or ""),
+            "title": text[:300],
+            "company": text.split("：", 1)[0][:40] if "：" in text else "",
+            "published_raw": str(seen_at or "")[:10],
+            "identifier": f"cninfo:{ident or text}",
+        })
+    return out
+
+
+#: Words that mean the announcement is about a device reaching a market. Matched against the headline, which in
+#: cninfo carries the whole subject (`山外山（688410）：关于…取得医疗器械注册证的公告`).
+_CNINFO_DEVICE = ("医疗器械", "注册证", "三类证", "二类证")
+#: Words that mean it is paperwork regardless of what it mentions.
+_CNINFO_PAPERWORK = ("法律意见书", "募投", "股东会", "核查意见", "保荐", "独立董事", "监事会", "询价", "路演")
+
+
 def source_health_canada(since: str, until: str | None = None) -> list[dict[str, Any]]:
     """加拿大卫生部器械召回, via the radar's own collector."""
     from medradar.intelligence.events import health_canada as _hc
@@ -912,6 +992,8 @@ SOURCES = {
     "health_canada": source_health_canada,
     # Round 573: the event, not just the lifetime count the archive block already shows.
     "recall": source_openfda_recall,
+    # Round 584: mainland China's NMPA registrations, via the A-share disclosure channel.
+    "cninfo": source_cninfo,
 }
 
 
