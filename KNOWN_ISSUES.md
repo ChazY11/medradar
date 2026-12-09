@@ -364,6 +364,51 @@ device_index()          +131 MB
 不是加内存就行，是**先把 244 MB 的基础降下来**——否则 2 worker 是 780 MB 起步。
 留档的脚本：/srv/medradar/data/radar/memprobe-20261209.py
 
+### round 562：开了，但第一步就被一个看不见的 drop-in 吞掉了
+
+按上一轮的数据，2 worker 需要把 MemoryHigh 从 448 提到 900、MemoryMax 从 768 提到 1100。
+改 unit、daemon-reload、
+estart，然后：
+
+`
+ExecStart 有 --workers 2            ✓
+MemoryMax 1153433600 = 1100 MB      ✓
+MemoryHigh 469762048 =  448 MB      ← 没变
+`
+
+MemoryHigh=900M 明明在文件里，systemctl show 却报 448。原因：
+
+`
+DropInPaths: ... /etc/systemd/system.control/medradar-radar-web.service.d/50-MemoryHigh.conf
+             [Service]
+             MemoryHigh=469762048
+`
+
+**这是 systemctl set-property 在 12 月 8 日 17:59 写的**，放在 system.control 下，优先级高于 unit 文件。
+手工改 unit 永远不会赢。正确的是用同一个命令改它：
+
+`
+systemctl set-property medradar-radar-web.service MemoryHigh=900M
+`
+
+**「修了之后必须问：谁跑它、从哪儿跑」——这条作业的第 7 次。答案不在 unit 文件里。**
+
+### 2 worker 的实测（同一台机器，50 并发 300 请求）
+
+| | 1 worker | 2 worker | |
+| --- | --- | --- | --- |
+| 吞吐 | 101 req/s | **165 req/s** | +63% |
+| p50 | 163 ms | **92 ms** | -44% |
+| p95 | 1,891 ms | **1,220 ms** | -35% |
+| p99 | 2,124 ms | 1,355 ms | |
+| 成功率 | 300/300 | 300/300 | |
+| MemoryCurrent | 447 MB | **742 MB** | High 900 有余量 |
+
+连续 3 轮压测，内存 742 → 745 → 746 MB，**不累积**。
+
+MemoryCurrent 742 MB 与进程 RSS 合计 284 MB 的差是 page cache（读过 3.5 GB 库里的一部分），可回收，
+所以 MemoryHigh=900M 留出的余量比数字看起来大。
+
 ### 已交付但没有启用的能力
 
 medradar/product/web.py 现在有 --workers N（round 558）。改之前 uvicorn.run(app, ...) 拿到的是
