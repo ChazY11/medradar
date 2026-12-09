@@ -456,16 +456,30 @@ def _judgement_block(item: Mapping[str, Any]) -> str:
             # points at them. Without them there is nothing to point at, and it says only that the model's line
             # contradicts the source and is not used.
             has_figures = bool(str(item.get("source_figures") or "").strip())
+            # Round 579. **Two different kinds of honesty shared one label, and the label named the wrong one.**
+            #
+            # Measured 2026-12-09 on the Boston Scientific row, read as a reader reads it:
+            #
+            #     还不知道的：模型这一条判「未披露金额」，但原文里有金额——以下面的原文读数为准，模型这句不采用。
+            #     原文读数：$14.5 billion 原句
+            #
+            # 「还不知道的」 is the founder's fifth rule for 不能证实的地方 — a gap in what we know. What followed it
+            # was not a gap: it was a correction of our own earlier sentence. Putting a retraction under the gap
+            # label tells the reader we do not know something at the exact moment we are telling them we do, and it
+            # buries the more valuable fact — that the page caught itself.
+            #
+            # So the retraction gets its own label. 「这一句不采用」 is what actually happened, and it is the kind of
+            # statement that makes the rest of the page easier to trust.
             if has_figures:
-                head = (f'<p class="small muted"><b>还不知道的</b>：模型这一条判「未披露金额」，'
-                        '但原文里有金额——以下面的<b>原文读数</b>为准，模型这句不采用。</p>')
+                head = (f'<p class="small muted"><b>这一句不采用</b>：模型判「未披露金额」，'
+                        '但原文里有金额——以下面的<b>原文读数</b>为准。</p>')
             else:
-                head = ('<p class="small muted"><b>还不知道的</b>：模型这一条判「未披露金额」，'
-                        '与原文矛盾，所以不采用。</p>')
+                head = ('<p class="small muted"><b>这一句不采用</b>：模型判「未披露金额」，'
+                        '与原文矛盾。</p>')
             out += head
         else:
-            out += ('<p class="small muted"><b>还不知道的</b>：模型写的那句含标题里没有的 '
-                    f'<b>{esc(dropped)}</b>，所以略去。</p>')
+            out += ('<p class="small muted"><b>这一句不采用</b>：模型写的那句含标题里没有的 '
+                    f'<b>{esc(dropped)}</b>。</p>')
     # Round 482. **The article's own sentences that carry a figure, printed as what they are.**
     #
     # Measured 2026-12-08 after round 481: the body figures reached the model, the judgement cited 145亿 and survived

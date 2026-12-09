@@ -56,9 +56,16 @@ def test_a_dropped_judgement_says_it_was_dropped_and_why():
 
 
 def test_a_dropped_gap_says_the_same():
+    """The row must name the word it withheld, under a label that says what happened.
+
+    Round 579: the label changed from 「还不知道的」 to 「这一句不采用」. A retraction of our own sentence is not a gap
+    in what we know, and putting it under the gap label told the reader we did not know something at the moment we
+    were telling them we did. The requirement this test guards is unchanged — name the dropped word.
+    """
     out = _text(daily._item(_base(unknown_dropped="Merit"), "2026-12-08"))
     assert "Merit" in out
-    assert "略去" in out
+    assert "这一句不采用" in out
+    assert "还不知道的</b>：模型" not in daily._item(_base(unknown_dropped="Merit"), "2026-12-08")
 
 
 def test_a_printed_judgement_never_carries_the_apology():
