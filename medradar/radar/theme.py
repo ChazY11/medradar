@@ -279,10 +279,16 @@ nav a{padding:0 12px;min-height:44px;display:inline-flex;align-items:center}
      tracking is a legible label for a two-word section heading and a hostile one for a sentence. Section headings on
      /sources and /ops keep the uppercase - it is the news headline that is a sentence. */
   text-transform:none}
-.daily-item .daily-judgement{margin:0 0 6px;font-size:.92rem;line-height:1.62;color:var(--fg-soft)}
-.daily-item .daily-evidence{margin:0 0 5px;font-size:.86rem;line-height:1.56;color:var(--muted)}
+/* Round 546e. **The base rule came last, so it beat the two rules that were meant to override it.**
+   `.daily-item .small` and `.daily-item .daily-judgement` are both two classes (specificity 0,2,0), so source order
+   decides - and the base declaration was written third. Measured in Chrome: the judgement rendered at **13.76px**, the
+   same as the gap and the evidence, which is exactly the flat wall the round was meant to break.
+   Base first, then the two overrides. The measurement that caught it was reading computed style per class on the live
+   page; reading the stylesheet would have shown the right numbers in the wrong order. */
 .daily-item .small{font-size:.86rem;line-height:1.56}
 .daily-item .small.muted{color:var(--muted)}
+.daily-item .daily-judgement{margin:0 0 6px;font-size:.95rem;line-height:1.62;color:var(--fg-soft)}
+.daily-item .daily-evidence{margin:0 0 5px;font-size:.86rem;line-height:1.56;color:var(--muted)}
 
 /* The day's counts and any lane warning, above the fold and outside the disclosure. */
 .dayline{margin:6px 0 10px;font-size:.9rem;color:var(--fg-soft);font-variant-numeric:tabular-nums}
