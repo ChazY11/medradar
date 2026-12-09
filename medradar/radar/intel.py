@@ -36,6 +36,7 @@ from pathlib import Path
 from typing import Any, Mapping, Sequence
 
 from .paths import radar_paths
+from .text_utils import esc, n  # noqa: F401 - re-export：外部按旧路径导入仍然可用
 
 STATUS_LABEL = {
     "COMPLETED": ("已完成", "done"),
@@ -49,17 +50,6 @@ NOVELTY_LABEL = {
     "UPDATED_EVENT": "既有记录在窗口内发生了变化",
     "FIRST_DISCOVERED_HISTORICAL": "历史补录——事件发生在更早，我们在这个日期才第一次读到",
 }
-
-
-def esc(value: Any) -> str:
-    return html.escape(str(value if value is not None else ""), quote=True)
-
-
-def n(value: Any) -> str:
-    try:
-        return f"{int(value):,}"
-    except (TypeError, ValueError):
-        return "—"
 
 
 def load_events(path: Path | None = None) -> tuple[list[dict[str, Any]], str]:

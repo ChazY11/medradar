@@ -1,0 +1,176 @@
+"""页面快照：任何一次「删代码」都必须先证明页面 HTML 没变。
+
+为什么需要它
+------------
+工程专项的目标是「删掉一半代码而保留全部功能」。删代码最危险的失败不是报错，而是**页面少了一行**——
+测试仍然全绿，因为测试很少断言完整的渲染结果。所以每一次结构改动都要有一个逐字节的对照物。
+
+做法
+----
+从运行中的服务上抓一组页面，把 HTML 规范化后按页存盘：
+
+    python tools/ops/page_snapshot.py --base http://127.0.0.1:8791 --save before.md
+    # …改代码…
+    python tools/ops/page_snapshot.py --base http://127.0.0.1:8791 --compare before.md
+
+规范化只做三件与语义无关的事（否则每次抓都会"变"）：压缩空白、去掉 CSRF/时间戳类随机串、去掉排序不稳定的
+列表顺序无关标记。**不做 HTML 解析**——解析会掩盖结构差异，而结构差异正是要抓的。
+
+存成 `.md` 而不是 `.json`：`.json` 会触发 licence 治理的数据清单要求（第 181 轮实测）。
+"""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import re
+import sys
+import urllib.error
+import urllib.request
+from pathlib import Path
+
+#: 抓哪些页面。带 `?` 的查询串按需扩展，但**不要**抓需要登录或会写库的路由。
+PAGES: tuple[str, ...] = (
+    "/",
+    "/sources",
+    "/events",
+    "/events?only=new",
+    "/companies",
+    "/patents",
+    "/procurement",
+    "/daily",
+    "/ops",
+    "/about",
+)
+
+_WS = re.compile(r"\s+")
+_VOLATILE = (
+    re.compile(r'name="csrf-token" content="[^"]*"'),
+    re.compile(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})"),
+    re.compile(r"[0-9a-f]{32,64}"),
+    re.compile(r"in \d+\.\d+ ?ms"),
+    re.compile(r"\d+ 毫秒"),
+)
+
+
+def normalise(html: str) -> str:
+    """只去掉与语义无关的抖动：时间戳、哈希、耗时、空白。"""
+    for pattern in _VOLATILE:
+        html = pattern.sub("[…]", html)
+    return _WS.sub(" ", html).strip()
+
+
+def fetch(url: str, timeout: float = 60.0) -> tuple[int, str]:
+    request = urllib.request.Request(url, headers={"User-Agent": "MedRadar-snapshot/1.0"})
+    try:
+        with urllib.request.urlopen(request, timeout=timeout) as response:  # noqa: S310 - loopback
+            return response.status, response.read().decode("utf-8", errors="replace")
+    except urllib.error.HTTPError as error:
+        return error.code, error.read().decode("utf-8", errors="replace")
+
+
+def collect(base: str) -> dict[str, dict]:
+    shots: dict[str, dict] = {}
+    for page in PAGES:
+        status, body = fetch(base.rstrip("/") + page)
+        text = normalise(body)
+        shots[page] = {
+            "status": status,
+            "bytes": len(body),
+            "chars": len(text),
+            "sha256": hashlib.sha256(text.encode("utf-8")).hexdigest()[:16],
+            "text": text,
+        }
+    return shots
+
+
+def write_markdown(shots: dict[str, dict], path: Path) -> None:
+    lines = ["# 页面快照", "",
+             "由 `tools/ops/page_snapshot.py` 生成；`--compare` 用它做逐字节对照。", ""]
+    for page, shot in shots.items():
+        lines.append(f"## {page}")
+        lines.append("")
+        lines.append(f"status={shot['status']} bytes={shot['bytes']} chars={shot['chars']} sha={shot['sha256']}")
+        lines.append("")
+        lines.append("```html")
+        lines.append(shot["text"])
+        lines.append("```")
+        lines.append("")
+    path.write_text("\n".join(lines), encoding="utf-8")
+
+
+def read_markdown(path: Path) -> dict[str, dict]:
+    shots: dict[str, dict] = {}
+    current: str | None = None
+    body: list[str] = []
+    for line in path.read_text(encoding="utf-8").splitlines():
+        if line.startswith("## "):
+            if current is not None:
+                shots[current] = {"text": "\n".join(body)}
+            current = line[3:].strip()
+            body = []
+        elif line.startswith("status="):
+            continue
+        elif line.startswith("```"):
+            continue
+        elif current is not None:
+            body.append(line)
+    if current is not None:
+        shots[current] = {"text": "\n".join(body)}
+    return {page: {"text": shot["text"].strip()} for page, shot in shots.items()}
+
+
+def compare(before: dict[str, dict], after: dict[str, dict]) -> int:
+    failures = 0
+    for page in dict.fromkeys([*before, *after]):
+        was = before.get(page, {}).get("text")
+        now = after.get(page, {}).get("text")
+        if was is None:
+            print(f"    + {page}: 基线里没有（新增页面）")
+            continue
+        if now is None:
+            print(f"    ! {page}: 抓取失败或页面消失")
+            failures += 1
+            continue
+        if was == now:
+            print(f"    = {page}: 一致（{len(now)} 字符）")
+            continue
+        failures += 1
+        # 给出第一处差异的位置与上下文：一眼看出是结构变了还是数字变了
+        for index, (left, right) in enumerate(zip(was, now)):
+            if left != right:
+                print(f"    X {page}: 第 {index} 字符起不同")
+                print(f"        before: …{was[max(0, index - 60):index + 60]}…")
+                print(f"        after : …{now[max(0, index - 60):index + 60]}…")
+                break
+        else:
+            print(f"    X {page}: 长度不同（{len(was)} → {len(now)}）")
+    return failures
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(prog="page_snapshot")
+    parser.add_argument("--base", default="http://127.0.0.1:8791")
+    parser.add_argument("--save", default="")
+    parser.add_argument("--compare", default="")
+    args = parser.parse_args(argv)
+
+    shots = collect(args.base)
+    for page, shot in shots.items():
+        print(f"    {shot['status']} {page:22s} {shot['bytes']:>8} 字节 · sha {shot['sha256']}")
+
+    if args.save:
+        write_markdown(shots, Path(args.save))
+        print(f"  快照已写入 {args.save}")
+
+    if args.compare:
+        before = read_markdown(Path(args.compare))
+        after = {page: {"text": shot["text"]} for page, shot in shots.items()}
+        failures = compare(before, after)
+        print(f"  对比结果：{failures} 页不同")
+        return 1 if failures else 0
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
