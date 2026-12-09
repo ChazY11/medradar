@@ -210,3 +210,42 @@ def test_the_parse_cost_is_cached_not_repeated():
         "304 分支必须先读解析缓存再 touch，否则自己把缓存作废"
     # 原文更新过时解析缓存必须失效
     assert "parsed.stat().st_mtime < cache_path.stat().st_mtime" in text, "mtime 绑定是正确性的前提"
+"""第 192 轮：测量闸门——别在别人的扫描里读自己的数。
+
+三次实测代价（同一个形状：一个数配错了题）：
+
+| 场合 | 读到的 | 真相 |
+|---|---|---|
+| 第 186 轮 | `import ledger` 88–196 ms | 扫描链正在跑；空闲后 77 ms |
+| 第 191 轮 | 引擎可见 13,365 → **12,965（−400）** | 读的时候扫描正在写库；静态读仍是 13,365 |
+| 第 183 轮 | 「走不到」15,529 / 18,924 | 两个不同目录的检出（缺 `.github/`） |
+"""
+
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def test_the_guard_knows_which_processes_make_a_measurement_invalid():
+    """会写库或占满 CPU 的进程必须被认出来；否则闸门形同虚设。"""
+    tool = (ROOT / "tools" / "ops" / "measure_guard.py").read_text(encoding="utf-8")
+
+    for marker in ("scan_events.sh", "scan_cninfo.py", "scan_hkex.py", "company_index.py"):
+        assert marker in tool, f"忙碌标记缺 {marker}"
+    assert "getloadavg" in tool, "负载也要看，不能只看进程名"
+    assert "非静默测量" in tool, "等不到安静时必须显式声明，而不是假装安静"
+    assert "不可与空闲时的数直接比较" in tool, "要写清这个数不能怎么用"
+
+
+def test_the_guard_runs_a_command_and_reports_the_verdict():
+    """行为：跑命令、给耗时、给安静判定；参数里用 `--` 分隔。"""
+    import subprocess
+    import sys
+
+    result = subprocess.run(
+        [sys.executable, str(ROOT / "tools" / "ops" / "measure_guard.py"),
+         "--wait", "1", "--", sys.executable, "-c", "print('ok')"],
+        capture_output=True, text=True, timeout=120, cwd=str(ROOT))
+    assert result.returncode == 0, result.stderr[-400:]
+    assert "耗时" in result.stdout and "退出码 0" in result.stdout
+    assert ("安静" in result.stdout) or ("非静默" in result.stdout)
