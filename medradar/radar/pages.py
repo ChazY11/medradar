@@ -713,7 +713,23 @@ def _landing_tracking(days: int = 5, limit: int = 4) -> str:
             assert isinstance(days_list, list)
             text = str(row.get("summary") or row.get("title") or "")
             mark = "、".join(str(d)[5:] for d in days_list)
-            extra = f" 等 {int(slot['count'])} 条" if int(slot["count"]) > 1 else ""
+            # Round 580. **The outer sentence counts events and the inner one counted rows, in the same block.**
+            #
+            # Measured 2026-12-09, read on the front page:
+            #
+            #     ABBOTT · 5 天里 2 件事
+            #     12-05、12-06、12-07、12-08、12-09  Medicare CGM覆盖扩展不及预期  等 5 条
+            #     12-05、12-06、12-07                雅培新一代左心耳封堵器获FDA批准  等 3 条
+            #
+            # The block says two events; the two lines say five and three. A reader doing the arithmetic gets eight,
+            # and 「等 5 条」 reads as 「four more besides this one」 when it means 「this same headline ran five times」.
+            # `mark` already lists every date the event appeared on, so the count added nothing except the wrong
+            # impression — the same mistake Round 510b fixed one level up (「5 次」 was the row count).
+            #
+            # What is worth saying is the case `mark` cannot show: more rows than days, i.e. the same event filed
+            # twice on one day.
+            _dupes = int(slot["count"]) - len(days_list)
+            extra = f'（其中 {_dupes} 条是同一天的第二条）' if _dupes > 0 else ""
             # Round 508b. `tools/link_audit.py` reads this file as text, so a route written inline inside an f-string
             # registers as the literal `/daily/{esc(date)}` and is reported as one that does not exist - the same trap
             # the file records at lines 429 and 546. Build it into a variable first.
