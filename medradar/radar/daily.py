@@ -286,7 +286,7 @@ def _recent_line(item: Mapping[str, Any], history: Mapping[str, list[str]]) -> s
             f'（{esc(unique[0])} 最近）——这是持续变化，不是单日事件。</p>')
 
 
-def _archive_block(item: Mapping[str, Any]) -> str:
+def _archive_block(item: Mapping[str, Any], shown_duns: set[str] | None = None) -> str:
     """The archive reading under a row: register counts and the trials the company sponsors.
 
     Round 444. **Fifth time the second copy went missing.** Rounds 433, 434, 440, 442 and now this one: a rule added
@@ -297,11 +297,30 @@ def _archive_block(item: Mapping[str, Any]) -> str:
     nested `if` and `also = ""` follows it, and an `IndentationError` in a 900-line renderer costs a rebuild. So this
     function is written out and the test `test_the_two_archive_blocks_agree` compares its output against what `_item`
     renders: identical today, and a failure the moment one side changes.
+
+    Round 567. **The sixth time, and the subject was round 470's de-duplication.**
+
+    Round 470 stopped the same company's archive block from printing twice on `/daily`, by threading a `shown_duns`
+    set through `_item`. Measured 2026-12-09 on `/`: the front page showed Boston Scientific twice, and both rows
+    carried the identical six-paragraph block — 「关联档案：DUNS 021717889」, 11,596 台器械, the kindred-entity
+    sentence, 540 trials, 1,466 recalls — because `_landing_daily` calls this function directly and it has no set.
+    
+    `/daily` verified clean the same minute: 021717889 and 015299627 each showed one full block and one pointer.
+    So the rule existed, worked, and was missing from the page the founder's reader opens — the same shape as
+    rounds 433 through 444, now applied to round 470.
+    
+    The set lives here, on the shared function, instead of in each row builder.
     """
     context = item.get("entity_context") or {}
     if not (context.get("devices") or context.get("name")):
         return ""
     name = str(context.get("name") or item.get("entity_name") or "")
+    _duns = str(item.get("entity_duns") or "")
+    if _duns and shown_duns is not None:
+        if _duns in shown_duns:
+            return (f'<p class="small muted">关联档案同上（DUNS {esc(_duns)}，'
+                    '这一页上面已经列过这家企业的读数）。</p>')
+        shown_duns.add(_duns)
     entity = f'<p class="small">关联档案：<span class="muted">DUNS {esc(item.get("entity_duns"))}</span></p>'
     extra = (f'注册表里名叫 <a href="/company?q={esc(name)}">{esc(name)}</a> 的那个法人有 '
              f'<b>{n(context.get("devices"))}</b> 台器械 · '

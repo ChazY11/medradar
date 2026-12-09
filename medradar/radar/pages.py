@@ -443,6 +443,11 @@ def _landing_daily(limit: int = 5) -> str:
     counts = payload.get("counts") or {}
     # Round 441. Once per page, not once per row: the history reads up to seven brief files.
     _history = _daily._recent_history(dates[0])
+    #: Round 567. One set per page, so the second row for the same company points at the first instead of repeating
+    #: six paragraphs. `/daily` has had this since round 470 and the front page never did — measured 2026-12-09: two
+    #: Boston Scientific rows, both carrying DUNS 021717889, 11,596 台器械, the kindred-entity sentence, 540 trials
+    #: and 1,466 recalls. The set now lives inside `_archive_block`, the one function both pages call.
+    _shown_duns: set[str] = set()
     rows = []
     for item in shown:
         kind = str(item.get("kind") or "other")
@@ -470,7 +475,7 @@ def _landing_daily(limit: int = 5) -> str:
         # Fifth time the second copy went missing (433, 434, 440, 442, this one): the 540-trial line was on `/daily`
         # and nowhere on `/`. `_archive_block` is a fresh single source, and a test compares it against what `_item`
         # renders so the two cannot drift without failing.
-        archive = _daily._archive_block(item)
+        archive = _daily._archive_block(item, _shown_duns)
         # Round 435. The anchor `_important_note` links to must exist on THIS page too - it renders
         # `items[:limit]`, so a position beyond five has no target here (and `_important_note` is told how many).
         _anchor = str(item.get("event_id") or "")[:10]

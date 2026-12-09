@@ -92,7 +92,7 @@ def test_the_archive_line_comes_from_one_shared_function():
     # One place reads entity_context, and it is the shared function.
     assert daily_src.count('context = item.get("entity_context")') == 1
     assert "entity = _archive_block(item)" in daily_src
-    assert "_daily._archive_block(item)" in _front_page_body()
+    assert "_daily._archive_block(item" in _front_page_body()
 
 
 def test_the_two_pages_render_the_archive_block_identically():
