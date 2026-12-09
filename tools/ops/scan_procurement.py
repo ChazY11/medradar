@@ -90,7 +90,7 @@ def record_observations(store_db: str | Path, rows: list[dict[str, Any]], *, run
             # 一个对每行都一样、又不可能相同的数，就是"一个数在对错的题目上"。
             # USAspending 不暴露合同首次公开的时间，所以这一列只能是 unknown，让延迟指标如实说"说不了"。
             connection.execute(
-                """INSERT INTO observation (
+                """INSERT OR IGNORE INTO observation (
                        observation_id, source, source_record_id, record_type, official_identifier, title,
                        source_url, first_observed_at, ingested_at, observation_origin, backfill_reason,
                        discovery_phase, event_at, event_at_precision, published_at, published_at_precision,

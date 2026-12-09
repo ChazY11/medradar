@@ -20350,3 +20350,20 @@ def test_every_record_type_the_scanners_write_is_accepted_by_the_ledger():
     assert emitted, "no scan_* script declares a RECORD_TYPE"
     missing = sorted(emitted - set(RECORD_TYPES))
     assert not missing, f"scanners write record types the ledger rejects: {missing}"
+
+
+def test_every_scan_writer_survives_a_racing_insert():
+    """Round 601c. Measured 2026-12-10 06:51:24: IntegrityError: UNIQUE constraint failed:
+    observation.source, observation.source_record_id took down a scheduler cycle. The scan_* scripts all do
+    SELECT-then-INSERT, which is not atomic; 
+adar watch and scan_events.sh are on independent timers.
+    """
+    from pathlib import Path as _P
+
+    root = _P(__file__).resolve().parents[1]
+    bare = []
+    for path in (root / "tools" / "ops").glob("scan_*.py"):
+        text = path.read_text(encoding="utf-8")
+        if "INSERT INTO observation" in text and "INSERT OR IGNORE INTO observation" not in text:
+            bare.append(path.name)
+    assert not bare, f"scan writers can crash on a concurrent identical row: {bare}"
