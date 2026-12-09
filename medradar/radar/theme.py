@@ -381,6 +381,12 @@ details.repeat-detail[open]>summary{opacity:1;margin-bottom:8px}
 @media(max-width:560px){
   .daily-filter-tools input[type="search"],
   .daily-filter-tools select{min-height:44px}
+  /* Round 557b. **The empty-result message was rendered into a hidden element.**
+     The count was hidden below 640px in round 547 to save a line, which was right when it only ever said 「33 条」 —
+     the list says that. It stopped being right when the same element became the only place a search reports
+     「没有匹配「X」的条目」: on a phone, typing a term with no hits made the list go blank and said nothing at all.
+     Shown again on small screens, small and after the tools, where it reads as a result rather than a caption. */
+  .daily-filter-count{display:inline-block;margin-left:auto;font-size:.8rem}
 }
 .daily-filter button{font:inherit;font-size:.85rem;min-height:38px;padding:7px 12px;cursor:pointer;
   border:1px solid var(--line-strong);border-radius:999px;background:var(--card);color:var(--fg-soft);
@@ -392,7 +398,7 @@ details.repeat-detail[open]>summary{opacity:1;margin-bottom:8px}
 .daily-filter-count{margin-left:auto;font-size:.78rem;font-variant-numeric:tabular-nums}
 @media (max-width:640px){
   .daily-filter button{min-height:44px;font-size:.88rem}
-  .daily-filter-count{display:none}
+  /* Round 557b removed `display:none` here: the count became the only place a local search reports "no match". */
 }
 
 /* The disclosure itself: present, keyboard-operable, and quiet enough not to compete with the news. */
