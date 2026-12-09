@@ -413,8 +413,24 @@ def _judgement_block(item: Mapping[str, Any]) -> str:
             if short.startswith(value):
                 short = short[len(value):].lstrip(" ,;:、")
         if amounts:
-            out += (f'<p class="small muted daily-evidence"><b>原文读数</b>：<b>{esc("、".join(amounts[:4]))}</b>'
-                    f'　<span class="muted">{esc(short)}</span></p>')
+            # Round 546c. **The English sentence is evidence, not reading matter — and it was 23% of the row.**
+            #
+            # Measured in Chrome on a 390px phone: one list item was 377px, of which the 「原文读数」 line was **86px
+            # and 146 characters of English** — four lines in a Chinese brief. The amount had already been lifted to
+            # the front of the line in round 485; what stayed behind was the sentence it came from.
+            #
+            # A reader needs the number and a way to check it. The way to check it is the primary-source link the row
+            # already carries, one line below. So the sentence collapses to a control that says what is inside. Above
+            # 60 characters, which is where it starts costing a line; below that it stays inline because folding two
+            # words is worse than printing them.
+            if len(figures) > 60:
+                out += ('<div class="small muted daily-evidence"><b>原文读数</b>：'
+                        f'<b>{esc("、".join(amounts[:4]))}</b> '
+                        '<details class="reading-src"><summary>原句</summary>'
+                        f'<span class="muted">{esc(figures)}</span></details></div>')
+            else:
+                out += (f'<p class="small muted daily-evidence"><b>原文读数</b>：<b>{esc("、".join(amounts[:4]))}</b>'
+                        f'　<span class="muted">{esc(short)}</span></p>')
         else:
             out += f'<p class="small muted daily-evidence"><b>原文读数</b>：{esc(short)}</p>'
     return out

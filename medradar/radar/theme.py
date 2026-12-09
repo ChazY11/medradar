@@ -272,7 +272,13 @@ nav a{padding:0 12px;min-height:44px;display:inline-flex;align-items:center}
  *    gap, the source reading and the bookkeeping. Equal weight is not neutrality, it is a wall. Three levels now.
  */
 .daily-item h3{margin:1px 0 7px;font-size:1.12rem;line-height:1.34;color:var(--fg);font-weight:700;
-  letter-spacing:-.011em}
+  letter-spacing:-.011em;
+  /* Round 546b. **The global `h3` sets `text-transform:uppercase` and `.daily-item h3` never undid it.**
+     Measured in Chrome: the DOM held 「FDA names finalists for home innovation challenge」 and the screen showed
+     「FDA NAMES FINALISTS FOR HOME INNOVATION CHALLENGE」 across three lines on a 390px phone. All-caps with 0.07em
+     tracking is a legible label for a two-word section heading and a hostile one for a sentence. Section headings on
+     /sources and /ops keep the uppercase - it is the news headline that is a sentence. */
+  text-transform:none}
 .daily-item .daily-judgement{margin:0 0 6px;font-size:.92rem;line-height:1.62;color:var(--fg-soft)}
 .daily-item .daily-evidence{margin:0 0 5px;font-size:.86rem;line-height:1.56;color:var(--muted)}
 .daily-item .small{font-size:.86rem;line-height:1.56}
@@ -284,6 +290,15 @@ nav a{padding:0 12px;min-height:44px;display:inline-flex;align-items:center}
 .alertline{margin:0 0 12px;padding:9px 13px;border-radius:var(--radius-sm);font-size:.86rem;line-height:1.55;
   background:color-mix(in srgb,var(--warn) 10%,transparent);color:var(--fg-soft);
   border-left:3px solid var(--warn)}
+
+/* The evidence sentence, folded. Round 546c: 146 characters of English was 86px of a 377px row on a phone. */
+details.reading-src{display:inline;margin:0;padding:0;border:0;background:transparent}
+details.reading-src>summary{cursor:pointer;display:inline;font-size:inherit;color:var(--accent);
+  font-weight:500;text-decoration:underline;text-underline-offset:2px;list-style:none}
+details.reading-src>summary::-webkit-details-marker{display:none}
+details.reading-src>summary::after{content:""}
+details.reading-src[open]>summary{color:var(--muted);text-decoration:none}
+details.reading-src>span{display:block;margin-top:4px;padding-left:10px;border-left:2px solid var(--line-strong)}
 
 /* The disclosure itself: present, keyboard-operable, and quiet enough not to compete with the news. */
 details.editor-notes{margin:2px 0 14px;padding:0;border:0;background:transparent}

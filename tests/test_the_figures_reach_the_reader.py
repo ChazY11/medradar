@@ -61,9 +61,27 @@ def test_the_amounts_are_lifted_out_of_the_sentence():
     assert out.index("$700 million") < out.index("Medtronic") or out.count("$700 million") >= 2
 
 
-def test_a_long_sentence_is_cut():
-    out = _text(daily._judgement_block(_item(source_figures="$5 million " + "x" * 400)))
-    assert "…" in out
+def test_a_long_sentence_is_folded_rather_than_cut():
+    """Round 546c. **The rule changed from truncate to fold, and the assertion kept testing truncation.**
+
+    Measured in Chrome at 390px: the 「原文读数」 line was **86px of a 377px row** — four lines of English in a Chinese
+    brief. Round 485 had already lifted the amount to the front of the line; what stayed behind was the sentence.
+
+    Truncating it with an ellipsis loses the evidence. Folding keeps every character and costs one control, so the row
+    is shorter *and* more checkable than before — which is why this asserts both halves: the sentence sits behind a
+    disclosure, and the whole sentence is still there.
+    """
+    long_sentence = "$5 million " + "x" * 400
+    out = _text(daily._judgement_block(_item(source_figures=long_sentence)))
+    assert "原句" in out, out[:120]
+    assert "x" * 400 in out.replace(" ", ""), "the whole sentence must survive the fold"
+
+
+def test_a_short_sentence_stays_inline():
+    """Folding two words is worse than printing them."""
+    out = _text(daily._judgement_block(_item(source_figures="$750 million cash")))
+    assert "原句" not in out
+    assert "750 million" in out
 
 
 def test_a_row_without_figures_says_nothing_extra():
