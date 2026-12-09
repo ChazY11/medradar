@@ -26,6 +26,7 @@ A 网络（商业与战略）此前只有 `sec_edgar`（美国）与 `hkex_news`
 from __future__ import annotations
 
 import json
+from pathlib import Path
 import re
 import urllib.parse
 import urllib.request
@@ -177,7 +178,8 @@ def events_from_rows(rows: Iterable[dict[str, Any]], *, window: int = 30,
 def collect(*, days: int = 30, limit: int = 30, today: date | None = None,
             poster: Any = None, companies: list[str] | None = None,
             max_pages: int = 3, company_scoped: bool = True,
-            workers: int = 10) -> list[Event]:
+            workers: int = 10, company_every: int = 3,
+            cadence_path: str | Path | None = None) -> list[Event]:
     """翻页 + 按公司名检索。
 
     为什么要这两件事（第 175 轮实测）：
@@ -213,9 +215,20 @@ def collect(*, days: int = 30, limit: int = 30, today: date | None = None,
                    for column in COLUMNS
                    for key in SEARCH_KEYS
                    for page in range(1, max(1, max_pages) + 1)]
+    # 第 196 轮：公司名单（60 个请求、占三分之二时间、这个窗口无净增）改成按节奏跑。
+    # 判定逻辑在 `.cadence`，**单独在服务器上验证过**（skip,skip,run 循环）后才接进来；
+    # 局部名一律带 cadence_ 前缀——第 195 轮就是 `seen` 撞上 `take` 闭包里的 `seen` 而崩。
+    cadence_decision = True
+    cadence_note = ""
+    if company_scoped and cadence_path is not None:
+        from . import cadence as _cadence
+
+        cadence_decision, cadence_note = _cadence.should_run(
+            "cninfo_companies", every=company_every, path=Path(cadence_path))
+
     company_jobs = [(column, name, 1)
                     for column in COLUMNS
-                    for name in (companies or ())] if company_scoped else []
+                    for name in (companies or ())] if (company_scoped and cadence_decision) else []
 
     def run(job):
         column, key, page = job
@@ -230,6 +243,9 @@ def collect(*, days: int = 30, limit: int = 30, today: date | None = None,
     with ThreadPoolExecutor(max_workers=max(1, workers)) as pool:
         for rows, scoped in pool.map(run, column_jobs + company_jobs):
             take(rows, scoped=scoped)
+    if cadence_note:
+        global LAST_CADENCE_NOTE
+        LAST_CADENCE_NOTE = cadence_note
     return events
 
 
