@@ -856,6 +856,41 @@ def _landing_intel(limit: int = 3) -> str:
     return head + '<p class="small muted">这一块不需要你输入任何关键词。</p>' + "".join(cards) + tail + '</section>'
 
 
+def _recent_age_note(recent: Sequence[Mapping[str, Any]]) -> str:
+    """How stale the newest paper is, when that is worth saying.
+
+    `recent` is ordered newest-first, so the first row sets the number. Anything published today or yesterday says
+    nothing -- that is what the heading already claims. An unparseable date says nothing either: an unknown age is
+    not evidence of an old one, the same rule the daily ordering uses.
+    """
+    if not recent:
+        return ""
+    import datetime as dt
+
+    newest = str(recent[0].get("published_at") or "")[:10]
+    if not newest:
+        return ""
+    try:
+        published = dt.date.fromisoformat(newest)
+    except ValueError:
+        return ""
+    from .watermark import utc_today
+
+    try:
+        today = dt.date.fromisoformat(str(utc_today())[:10])
+    except ValueError:
+        return ""
+    age = (today - published).days
+    if age <= 1:
+        return ""
+    return ("<br><b>\u6700\u65b0\u4e00\u6279\u7684\u53d1\u8868\u65e5\u671f\u662f "
+            + esc(newest) + "\uff0c\u8ddd\u4eca " + str(age) + " \u5929\u3002</b>"
+            "\u8bba\u6587\u8f66\u9053\u4e00\u76f4\u5728\u8dd1\uff0c\u4f46\u5f00\u653e\u83b7\u53d6"
+            "\u5168\u6587\u6bd4\u6b63\u5f0f\u53d1\u8868\u665a\u51e0\u4e2a\u6708\u5165\u5e93\uff0c"
+            "\u6240\u4ee5\u5e93\u91cc\u5b58\u8fdb\u6765\u7684\u591a\u662f\u51e0\u4e2a\u6708\u524d"
+            "\u7684\u6587\u7ae0\u2014\u2014\u8fd9\u4e0d\u662f\u91c7\u96c6\u505c\u4e86\u3002")
+
+
 def landing(*, stats: Mapping[str, Any], examples: Sequence[tuple[str, str]],
             counts_at: str | None = None, data: Mapping[str, Any] | None = None) -> str:
     """The front door. It used to describe the product; the newest publications are now on it.
@@ -934,7 +969,8 @@ def landing(*, stats: Mapping[str, Any], examples: Sequence[tuple[str, str]],
             # Tightening the queries changes what the lane collects, which is a sourcing decision for the founder. What
             # the page owes a reader meanwhile is to say the queries are literal: an IVD/实验室医学 field will return
             # papers about the technique, not only about the instrument.
-            '这些领域是用器械相关检索词查 PubMed 得到的——'
+            + _recent_age_note(recent)
+            + '这些领域是用器械相关检索词查 PubMed 得到的——'
             '体外诊断与检验医学那几路（微生物、临床化学、血液学、病理、毒理、遗传）'
             '是「培养基」「鉴定仪」「测序试剂」这类词，'
             '所以里面会出现只提到方法、不涉及某台器械的论文。'
