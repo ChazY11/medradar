@@ -1759,16 +1759,23 @@ def page(date: str, payload: Mapping[str, Any] | None, *, dates: Sequence[str] =
         # must stay — but it is not what happened yesterday, and `repeat_of` cannot separate the two kinds: both
         # rows are new to us.
         #
-        # So the order gets a second key. Today's rows keep the founder's KIND_ORDER untouched; rows with an older
-        # published date follow, in their own unchanged order. An unparseable date stays with today on purpose —
-        # not knowing when something happened is not evidence that it happened long ago.
-        def _is_today(item: Mapping[str, Any]) -> bool:
+        # So the order gets a second key. Rows from the brief's own day and the day before keep the founder's
+        # KIND_ORDER untouched; rows older than that follow, in their own unchanged order. An unparseable date stays
+        # with the recent ones on purpose — not knowing when something happened is not evidence that it happened
+        # long ago.
+        #
+        # **Round 587b: the first version used `age <= 0` and moved nothing.** With the brief dated 2026-12-09, all
+        # six rows measured ages 5, 5, 6, 5, 5 and **1** — not one was zero, so every row took the `False` branch
+        # and the two lists came out in the same order. The page looked unchanged and the sort was a no-op. The
+        # criterion says 「昨天」, not 「今天」: a brief generated this morning covers the last day, so age 1 is
+        # inside it and age 5 is not.
+        def _recent(item: Mapping[str, Any]) -> bool:
             age = _age_days(str(item.get("published_raw") or ""), date)
-            return age is None or age <= 0
+            return age is None or age <= 1
 
         _visible = [item for item in items if not _is_hollow(item)]
-        shown = ([item for item in _visible if _is_today(item)]
-                 + [item for item in _visible if not _is_today(item)])
+        shown = ([item for item in _visible if _recent(item)]
+                 + [item for item in _visible if not _recent(item)])
         hollow = [item for item in items if _is_hollow(item)]
         _history = _recent_history(date, root)
         # Round 470. One archive reading per company per page, not per row.
