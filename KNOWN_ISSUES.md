@@ -317,6 +317,48 @@ device_index()          332 MB   (+131)   _load_initial 里无条件调用
 **这一轮改动的真实价值**：一个**手动重启**（不走预热服务）现在稳态在 150 MB 而不是 372 MB；
 启动窗口里不再有 318 MB 的爬升和首屏抢 CPU。**有预热流量时，稳态不变。**
 
+### round 561：一次被测量推翻的假设
+
+上一轮写的两条线索，一条是对的、一条是错的，而错的那条我原本写成了「90 MB」。
+
+**错的：events_by_id 是 events 的第二份拷贝。**
+
+我按 91,663 条 × 约 1 KB 估了 90 MB。实测：
+
+`
+after load_dataset        196 MB
+_events_by_id is None:    True      <- 惰性生效，索引没建
+after device_index()      327 MB
+events_by_id 建成后        331 MB    (+4)
+`
+
+**4 MB。** 因为 dict 里装的是**指针**，Event 对象已经存在于 events 里；91,663 个引用加 dict 开销就是这个量级。我拿「记录数 × 单条大小」去估一个索引的大小，题目就错了。
+
+改动保留了——它同时省掉启动时 91,663 次 dict 构建，代码也更干净——但**它不是内存问题的答案**。
+
+**对的：device_index() 131 MB。**
+
+`
+after load_dataset        196 MB
+after device_index()      327 MB    (+131)
+`
+
+它在 _load_initial 里**无条件**调用，注释写明了理由：只有索引建好才发布 dataset，否则 device_index 之后第一次 Device Explorer 请求会阻塞在索引构建上。**这是一个有意的权衡，只是在一个 448 MB MemoryHigh 的机器上，它占了 29%。**
+
+数据集里另一处值得看：_attributed_events: list 91,590 —— 又一份近 9 万条的列表，但同样是引用，代价小。
+
+**所以生产的 451 MB 是：**
+
+`
+load_dataset            196 MB
+device_index()          +131 MB
+运行时 + 页面缓存        约 124 MB
+─────────────────────────────
+                        451 MB
+`
+
+**下一个目标是那 131 MB，而不是 events_by_id。**
+
 ### 所以开 2 worker 的前提写清楚了
 
 不是加内存就行，是**先把 244 MB 的基础降下来**——否则 2 worker 是 780 MB 起步。
