@@ -1,0 +1,44 @@
+[Unit]
+Description=MedRadar patent window probe (cheap, frequent, stops at the first refusal)
+Documentation=file:///srv/medradar/radar/app/deploy/intel/patent_window.sh
+After=network-online.target
+Wants=network-online.target
+
+# Round 620. **This unit ran on the box for weeks and was not in the repository.**
+#
+# `systemctl list-timers` listed it, `pages.py` read `patent_window.jsonl`, and `deploy/` produced neither the
+# script nor this unit. A rebuilt host would have lost the probe with one fewer line in `list-timers` as the
+# only symptom. Same class as the BOM in `daily_brief.sh`: present and working, but not installed by anything.
+#
+# The script it runs follows `/srv/medradar/radar/app` rather than naming a release directory, so this unit keeps
+# working across deploys. That was the second defect: the copy on the box had the release path baked in.
+#
+# No `MemoryMax`: the probe hands its work to `tools/google_patents.py` in short slices and the measured cost is
+# a few hundred milliseconds of shell plus one Python import. A cap here would be a number about nothing.
+
+[Service]
+Type=oneshot
+User=medradar
+Group=medradar
+WorkingDirectory=/srv/medradar/radar/app
+Environment=HOME=/srv/medradar
+Environment=MEDRADAR_RADAR_DIR=/srv/medradar/data/radar
+EnvironmentFile=-/etc/medradar/radar.env
+UMask=0027
+ExecStart=/bin/sh /srv/medradar/radar/app/deploy/intel/patent_window.sh
+# The script stops at the first refusal; five minutes is already longer than the worst measured probe.
+TimeoutStartSec=300
+Nice=10
+IOSchedulingClass=idle
+IOSchedulingPriority=7
+NoNewPrivileges=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectSystem=strict
+ProtectHome=yes
+ProtectKernelTunables=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+ReadWritePaths=/srv/medradar/data
+TasksMax=32

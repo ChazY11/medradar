@@ -1,0 +1,13 @@
+[Unit]
+Description=Probe the patent source window every 15 minutes
+Documentation=file:///srv/medradar/radar/app/deploy/intel/patent_window.sh
+
+[Timer]
+# Fifteen minutes is the measurement, not a preference: measured 2026-12-02 the door answered 200 at 02:52 and
+# then 500/503 minutes later, so a probe closer together than this would spend requests to learn the same thing.
+OnBootSec=5min
+OnUnitActiveSec=15min
+Unit=medradar-patent-window.service
+
+[Install]
+WantedBy=timers.target
