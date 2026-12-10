@@ -1250,6 +1250,58 @@ def _text_side_by_side(mine: Mapping[str, str], theirs: Mapping[str, str],
     return head + table + note
 
 
+def _decision_page_block(k_number: str) -> str:
+    """Identity facts from the FDA decision page, for filings whose PDF carries no text.
+
+    Round 736. Measured 2026-12-10: **1,123 corpus PDFs have no content stream at all** (round 729), and OCR on
+    that cohort returns empty (round 729 again). The decision page is not empty — `pmn.cfm?ID=K081917` states
+    the device name, applicant, product code, summary type and any NCT numbers, and a 100-sample measurement put
+    the hit rate at 33 % (round 731).
+
+    The source is named on the page because it is **not** the clearance PDF: a reader must not think these
+    fields came from the document whose text we could not read. It also does not answer any parameter question —
+    identity only.
+    """
+    import os as _os
+
+    key = str(k_number or "").strip().upper()
+    if not key:
+        return ""
+    path = _os.environ.get("MEDRADAR_REFERENCE_DB") or "/srv/medradar/reference_slim.db"
+    try:
+        import sqlite3 as _sqlite3
+
+        connection = _sqlite3.connect(path, timeout=30)
+        try:
+            row = connection.execute(
+                "SELECT device_name, applicant, product_code, regulation, summary_type, nct_numbers"
+                " FROM fda_510k_page WHERE k_number = ?", (key,)).fetchone()
+        finally:
+            connection.close()
+    except Exception:  # noqa: BLE001 - an absent table must not cost the card
+        return ""
+    if not row:
+        return ""
+    name, applicant, code, regulation, summary_type, ncts = row
+    cells = [
+        ("器械名", name),
+        ("申请人", applicant),
+        ("产品码", code),
+        ("法规号", regulation),
+        ("摘要类型", summary_type),
+        ("临床试验", ncts),
+    ]
+    body = "".join(
+        f'<tr><td class="nw muted small">{esc(label)}</td><td class="small">{esc(str(value or "—"))}</td></tr>'
+        for label, value in cells)
+    return ('<h3 id="s1-decision-page">FDA 决定页（不是批文 PDF）</h3>'
+            '<p class="muted small">这份批文的 PDF <b>没有可读文字层</b>，所以上面那些原文段落拿不到。'
+            '下面这些字段来自 <b>FDA 的 510(k) 决定页</b>——<b>不是从批文里抽的</b>，'
+            '所以它只回答「这台器械是什么、谁做的、走哪条法规、有没有登记临床试验」，'
+            '<b>不回答任何技术参数</b>。</p>'
+            f'<table><tbody>{body}</tbody></table>')
+
+
 def _generation_diff_block(number: str, summary: Any) -> str:
     """What changed between this clearance and the predecessor it names — or which of three gaps applies.
 
@@ -1709,7 +1761,7 @@ def _clearance_block(number: str, summary: Any, specs: Mapping[str, Any] | None,
         # link.** Its own comment above says the date belongs here too; the origin file belongs here for
         # the same reason: 「we could not split this」 must not also mean 「you cannot check it」.
         return (f'<div class="card"><h4>{head}{tail} {_original_pdf_link(number)}</h4>'
-                + gap_note(summary.gap) + "</div>")
+                + gap_note(summary.gap) + _decision_page_block(number) + "</div>")
     sections = summary.sections or {}
     rows = "".join(
         f'<tr><td class="num">{n(len(text))}</td><td>{esc(name)}</td></tr>'
