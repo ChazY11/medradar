@@ -1061,3 +1061,40 @@ Classification Name: 21 CFR 866.1645 Fully Automated Short-Term Incubation Cycle
 
 **顺带一个教训**：我这一轮先加模式、后验证页面，中间隔了一次部署。如果我先在 `K183524` 上读完页面再决定改什么，
 会发现「1 个章节」这个现象和模式无关。
+
+
+---
+
+## 2026-12-10 · 75 份 Portfolio 全部打开，页面从 0 个章节到最多 10 个
+
+上一轮提取工具把文字写进了 `sections`，却没写进 `.txt`，而页面的版本重算读 `.txt`——于是模式加对了、
+页面没变。这一轮补上那一行：
+
+```
+提取后同时写 510k_summary_<K>.txt  ← 页面读的就是它
+```
+
+`K183524` 的 `.txt` 从「请用 Acrobat 打开」变成 3,839 字符的真摘要，页面随之变成 3 个章节
+（`applicant_identity` / `device_names` / `predicate_device`，其中 `predicate_device` 带着前代批文号
+**K172731**）。
+
+然后跑全量：
+
+```
+疑似 Portfolio 共 76 份 · extracted 75 · no_sections 1
+```
+
+`K180232` 从 0 个章节到 **10 个**：
+
+```
+356  applicant_identity   ·  347 regulatory_info  ·  126 device_names
+1,213 predicate_device    ·  1,228 intended_use  ·  504 sterilization
+  60 biocompatibility     ·  246 performance_data ·  202 substantial_equivalence
+ 382 conclusion
+```
+
+**这是这条线上第一次真正的交付**：76 份文件的内容**从来就在那里**，只是在容器里，而我们三层（提取 / 存储 /
+读取）各差一步。三轮才走完：`pdfdetach` 能取 → 取出的文字要成为 `.txt` → 页面才会用它重算。
+
+**磁盘要盯**：`7.1 G` 剩余（88%），PDF 缓存在 `/srv/medradar/intel/pdf_cache`。76 份约 40 MB，不成问题，但
+如果以后扩到全库扫描件，缓存要设上限。
