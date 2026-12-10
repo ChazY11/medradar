@@ -1137,3 +1137,36 @@ pdftotext → 5 个字符
 
 **同一轮里同一个 bug 出现在两个工具里**（Portfolio 提取器、OCR 工具），因为它们是同一周写的、都只想着
 `sections`。**下次写任何「把外部内容变成章节」的工具，第一行就该问：页面读的是哪个文件。**
+
+
+---
+
+## 2026-12-10 · OCR 有了 owner，而它第一次跑就 `PermissionError`
+
+新 unit `medradar-ocr-summary.service` + `.timer`（四次日跑，每次 120 份 × 2 页）。部署后立刻手动触发，
+1 分 45 秒后 **failed / exit-code 1**：
+
+```
+PermissionError: [Errno 13] Permission denied: '/srv/medradar/intel/pdf_cache/K101626.pdf'
+```
+
+根因不是磁盘满、不是 OOM（515 MB 峰值，`MemoryMax=900M`）、不是网络：
+
+```
+drwxr-xr-x 2 root root      /srv/medradar/intel/pdf_cache     ← 我手动跑的时候用 root 建的
+drwxrwxrwx 2 medradar medradar  /srv/medradar/intel/corpus510k   ← 语料目录是对的
+```
+
+`chown -R medradar:medradar` + `chmod 750` 之后立刻恢复：`sudo -u medradar touch` 可写，unit 状态
+`activating`，缓存从 84 个文件长到 98 个。
+
+**这是「谁跑它、从哪儿跑」的第三问：以谁的身份跑。** 前两问（有没有 unit、unit 能不能启动）都通过了——
+enabled、list-timers 有下次运行、手动 `systemctl start` 也真的开始跑了——但它跑到第 13 份才撞上权限墙，
+因为前 12 份的 PDF 已经在我手动测试时缓存好了（root 属主、可读即可）。
+
+**教训**：一个 unit 第一次真跑时，**缓存目录、输出目录、临时目录的属主都要按 unit 的 `User=` 检查**，不能只
+检查它自己的目录。`PrivateTmp=yes` 让 `/tmp` 免于这个问题，但 `/srv/medradar/intel/pdf_cache` 是我手工造的，
+systemd 不管它。
+
+**当前状态**：`需要 OCR 的共 545 份 · 本次处理 120`，四次日跑各 120 份，约一天半覆盖完。每份结果写
+`sections` **和** `.txt`，`text_source="ocr"` 标在页面上。
