@@ -46,15 +46,38 @@ def _run(cmd: list[str], cwd: Path) -> tuple[int, str]:
     return done.returncode, (done.stdout or "") + (("\n" + done.stderr) if done.stderr else "")
 
 
+def _ledger(repo: Path) -> Path:
+    return repo / "logs" / "agent" / "merges.jsonl"
+
+
 def _merged_today(repo: Path) -> int:
-    """数今天由本机合并的 PR（用 git log 的 squash 提交者时间近似）。"""
-    _, out = _run(["git", "log", "--since=midnight", "--oneline", "--grep=Merge pull request"], repo)
-    count = len([line for line in out.splitlines() if line.strip()])
-    if count:
-        return count
-    # 本仓库用 squash 合并，提交信息是 "title (#N)"；用它兜底。
-    _, out = _run(["git", "log", "--since=midnight", "--oneline"], repo)
-    return len([line for line in out.splitlines() if "(#" in line])
+    """数今天**本机**合并了几次。
+
+    第一版数的是 `git log --since=midnight` 里的 squash 提交——把人和其它会话合的也算进来了，
+    结果实测第一次 dry-run 就报 `daily merge quota reached (6)`，而本机一次都没合过。
+    **一个数在对错的题目上。** 正确的口径是「本机自己的合并账本」。
+    """
+    path = _ledger(repo)
+    if not path.is_file():
+        return 0
+    today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    count = 0
+    for line in path.read_text(encoding="utf-8").splitlines():
+        try:
+            row = json.loads(line)
+        except json.JSONDecodeError:
+            continue
+        if str(row.get("at", "")).startswith(today):
+            count += 1
+    return count
+
+
+def _record_merge(repo: Path, pr: int) -> None:
+    path = _ledger(repo)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("a", encoding="utf-8") as handle:
+        handle.write(json.dumps({"at": datetime.now(timezone.utc).isoformat().replace("+00:00", "Z"),
+                                 "pr": pr}, ensure_ascii=False) + "\n")
 
 
 def check_ready(repo: Path, pr: int) -> tuple[bool, str]:
@@ -125,6 +148,7 @@ def merge(repo: Path, pr: int, *, apply: bool = False) -> dict[str, Any]:
     code, out = _run(["gh", "pr", "merge", str(pr), "--squash", "--delete-branch=false"], repo)
     if code != 0:
         return {"merged": False, "reason": f"gh pr merge failed: {out.strip()[:300]}", "pr": pr}
+    _record_merge(repo, pr)
     return {"merged": True, "reason": "merged", "pr": pr}
 
 
