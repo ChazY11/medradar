@@ -89,6 +89,42 @@ SECTION_HEADINGS: Mapping[str, tuple[str, ...]] = {
 SNIPPET_LIMIT = 1200
 
 
+#: 指令想覆盖、但**在真实官方文件里从不用作段落标题**的概念（ENG-224 实测三份文件）：
+#:
+#:   Technological Characteristics   三份文件出现 0 次（老的 510(k) 模板才用这个词）
+#:   Substantial Equivalence         只出现在叙述句里：「FDA's issuance of a substantial
+#:                                   equivalence determination does not mean …」
+#:   Clinical Studies / Clinical Data 只出现在「please see Section X」这类句子中
+#:   Materials                       只出现在「Sheath and dilator materials」与项目符号里
+#:
+#: 把它们当成标题去匹配，会切出**假段落**——正是指令 §10 禁止的「用低质量匹配制造功能强大的假象」。
+#: 所以：`SECTION_HEADINGS` 只放真的会当标题的写法；这张表单独记「概念存在但无标题」，
+#: 覆盖率的分子分母都按**真实标题**算，不按概念算。
+#: 证据分级（指令 §6）。**只有官方文件能到 Level A**，而且只有当我们确实持有该文件时才算。
+#: 这里给的是「文件类型 → 级别 + 依据」的机械映射；判断不了就写 unclassified，不拔高。
+EVIDENCE_LEVELS: Mapping[str, tuple[str, str]] = {
+    "510k_summary": ("A", "FDA 510(k) Summary 原文（官方直接证据，含厂商自述的技术特征与性能测试）"),
+    "pma_ssed": ("A", "FDA Summary of Safety and Effectiveness Data 原文（官方直接证据）"),
+    "pma_supplement": ("A", "FDA PMA 补充批准文件原文"),
+    "denovo": ("A", "FDA De Novo 决定文件原文"),
+    "label": ("A", "FDA 批准的标签/说明书原文"),
+    "unknown": ("unclassified", "提交类型未识别，无法定级——不猜"),
+}
+
+
+def evidence_level(submission_kind: str) -> tuple[str, str]:
+    """返回 (级别, 依据)。**未知类型返回 unclassified**，不默认成 A。"""
+    return EVIDENCE_LEVELS.get(submission_kind, EVIDENCE_LEVELS["unknown"])
+
+
+CONCEPTS_WITHOUT_HEADING: Mapping[str, str] = {
+    "technological_characteristics": "实测三份文件 0 次（旧版 510(k) 模板用词）",
+    "substantial_equivalence": "只出现在叙述句，不作标题",
+    "clinical_studies": "只出现在「see Section X」这类句子",
+    "materials": "只出现在正文短语与项目符号，不作标题",
+}
+
+
 @dataclass(frozen=True)
 class Document:
     product_id: str
@@ -271,6 +307,10 @@ def trace(connection: sqlite3.Connection, product_id: str) -> list[dict[str, Any
             "text_state": row[6], "fetched_at": row[7],
             "section_name": row[8], "heading_text": row[9],
             "char_start": row[10], "char_end": row[11], "snippet": row[12],
+            # 证据分级跟着「文件类型」走，不跟段落走：同一份官方文件里每段都是 Level A，
+            # 级别描述的是「这条证据的来源权威性」，不是「这段文字有多重要」。
+            "evidence_level": evidence_level(row[2])[0],
+            "evidence_basis": evidence_level(row[2])[1],
         })
     return out
 
@@ -283,6 +323,11 @@ def coverage(connection: sqlite3.Connection) -> dict[str, Any]:
     sections = connection.execute("SELECT COUNT(*) FROM fda_document_section").fetchone()[0]
     names = [row[0] for row in connection.execute(
         "SELECT DISTINCT section_name FROM fda_document_section ORDER BY 1")]
+    heading_targets = len(SECTION_HEADINGS) - len(
+        [n for n in CONCEPTS_WITHOUT_HEADING if n in SECTION_HEADINGS])
     return {"documents": documents, "with_text": with_text,
             "sections": sections, "section_names": names,
-            "targets_covered": f"{len(names)}/{len(SECTION_HEADINGS)}"}
+            # 分母只算「真的会当标题」的写法，不把 4 个从不用作标题的概念算进来
+            "headings_covered": f"{len([n for n in names if n not in CONCEPTS_WITHOUT_HEADING])}"
+                                f"/{heading_targets}",
+            "concepts_without_heading": sorted(CONCEPTS_WITHOUT_HEADING)}

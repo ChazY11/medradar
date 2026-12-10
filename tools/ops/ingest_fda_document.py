@@ -79,11 +79,11 @@ def main(argv: list[str] | None = None) -> int:
         try:
             if args.trace:
                 rows = store.trace(connection, args.trace)
-                print(f"  {args.trace}: {len(rows)} 行")
+                print(f"  {args.trace}: {len(rows)} 行（[A] = 官方文件原文，Level A 直接证据）")
                 for row in rows:
                     head = f"{row['submission_kind']:12s} {row['section_name'] or '（无段落）':28s}"
                     span = f"[{row['char_start']}-{row['char_end']}]" if row['section_name'] else ""
-                    print(f"    {head} {span}")
+                    print(f"    [{row['evidence_level']}] {head} {span}")
                     if row["snippet"]:
                         print(f"      {row['snippet'][:110].replace(chr(10), ' ')}")
             else:
