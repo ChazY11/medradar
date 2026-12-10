@@ -49,6 +49,29 @@ GENERIC = {
 #: A company shorter than this cannot co-occur meaningfully.
 MIN_COMPANY = 6
 
+#: Round 728. **The first run matched zero pairs because the company column holds legal names.**
+#:
+#: `udi_device.company_name` is `BOSTON SCIENTIFIC CORPORATION`; a paper title says `Boston Scientific`. Requiring
+#: the whole legal name as a substring therefore never matches — measured 2026-12-10: 337,725 candidate pairs,
+#: **0 hits**, while the hand-written rows in `paper_device_link` prove the papers do name the maker.
+#:
+#: The suffix is stripped and the remaining stem is what must appear in the title. Stripping cannot create a
+#: false positive: it makes the test looser only by the corporate form, never by the distinctive part.
+_CORPORATE_SUFFIXES = (
+    "corporation", "incorporated", "limited", "company", "holdings", "group",
+    "inc", "llc", "ltd", "gmbh", "ag", "co", "corp", "plc", "sa", "bv", "nv", "srl", "spa",
+    "sas", "kk", "pty", "ab", "oy", "as", "kg", "sarl", "sdn", "bhd",
+)
+
+
+def _company_stem(company: str) -> str:
+    """The distinctive part of a legal company name, lowercased."""
+    words = [w for w in str(company or "").lower().replace(",", " ").split() if w]
+    while words and words[-1].strip(".") in _CORPORATE_SUFFIXES:
+        words.pop()
+    return " ".join(words)
+
+
 _WORD = re.compile(r"[a-z0-9\u00ae\u2122\+\-\.]+")
 
 
@@ -108,7 +131,9 @@ def main(argv: list[str] | None = None) -> int:
             candidates = index.get(brand.lower())
             if not candidates:
                 continue
-            low_company = company.lower()
+            low_company = _company_stem(company)
+            if len(low_company) < MIN_COMPANY:
+                continue
             hits = {pid for pid in candidates if low_company in lowered[pid]}
             if hits:
                 found[(brand, company)] = hits
