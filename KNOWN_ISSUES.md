@@ -1937,3 +1937,59 @@ if not args.since:
 
 unit 里的 `--until` 已删。**这是本轮的第二件事，它没有改善任何用户可见的东西**，但它让一个每周任务不再
 永远做 70 秒无用功，也避免了一种更坏的写法（`ExecStart=/bin/sh -c`，那会让 unit 的参数不再一眼可见）。
+
+
+---
+
+## 2026-12-10 · 上一轮担心的磁盘风险不存在；真正的债是那个工具没有 owner
+
+上一轮我写「每份 PDF 0.3–2.6 MB，2,811 份会是 1–7 GB，`pdf_cache` 需要上限」。实测：
+
+```
+磁盘                      59G 总 · 50G 用 · 7.0G 剩 · 88%
+pdf_cache                 168M / 204 文件
+corpus510k                1.8G
+```
+
+**`pdf_cache` 只有 168 MB。** 因为 `ocr_scanned_summaries.py` 与 `extract_portfolio_summaries.py` 共用一个
+缓存目录，而 backfill 用的是 `documents.DocumentStore`——它下完就存 sidecar，**不往 `pdf_cache` 留 PDF**。
+上轮那个「1–7 GB」是把两条链混在一起算的，**又一次量错了对象。**
+
+真实的空间分布：
+
+```
+data/radar              6.2G   主库
+var/backup              5.2G   data 3 份 1.7G + reference 1 份 3.5G
+reference_slim.db       3.5G
+intel                   2.4G   corpus 1.8G + pdf_cache 168M
+release-gate/001        1.5G   2026-11-19 的部署校验产物
+pilot001-audit          315M   2026-11-19~24 的试点审计产物
+```
+
+**而 `tools/prune_backups.py` 的 docstring 已经把这件事写清楚了，写在 12 月 6 日**：
+
+> 为什么需要它：`medradar/data_pipeline/backup.py` 里早就有 `prune_backups()`，但它没有 CLI，也没有任何定时器
+> 调用它……实测 2026-12-06：磁盘 98%（余 1.6 GB）……**手工救一次不够，得让它自己裁。**
+
+那个工具写好了、测过了、**从来没有被调用**。今天干跑：
+
+```
+data       保留 3 份（keep=3）· 可删 0 份
+radar      保留 2 份（keep=2）· 可删 0 份
+reference  保留 1 份（keep=1）· 可删 0 份
+```
+
+**「可删 0 份」是对的**——三类都在保留份数内。所以这次没有资产可回收，也就没有可回收的错误：**债不是「没裁」，
+是「没有人会去裁」**。下一天夜间重建多写一份副本时，被裁掉的会是那天该裁的那一份，而不是无人管。
+
+新 unit `medradar-prune-backups.service` + `.timer`（每天 05:10，在 04:30 备份之后、04:40 EPO 之前）：
+`--apply` 写在 `ExecStart` 里，否则它每天都会报「可删 0 份」而一个字节也不释放。实测：
+
+```
+Result: success
+已删 0 份，释放约 0 MB
+timer: 下次 Fri 2026-12-11 05:13:13 CST
+```
+
+**`release-gate/001`（1.5G）与 `pilot001-audit`（315M）是 11 月的历史产物**，合计 1.8 GB。它们不在
+`prune_backups` 的三类里，也不属于任何 unit 的职责——**删或不删是人的决定，不是我的**，记在这里。
