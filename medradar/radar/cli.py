@@ -1019,6 +1019,19 @@ def build_parser() -> argparse.ArgumentParser:
     research_audit.add_argument("--days", type=int, default=30)
     research_audit.add_argument("--json", action="store_true")
     research_audit.set_defaults(func=cmd_research_audit)
+
+    # Round 730 (EVOLUTION-002 R11). L5's first layer: which of the changes we found belong to one R&D
+    # direction. The words are published with every result, because a reader is entitled to know what
+    # "relevant to patient monitoring" was taken to mean.
+    specialty = sub.add_parser(
+        "specialty-digest",
+        help="events in one R&D direction, matched by a published word list")
+    specialty.add_argument("--specialty", default="all",
+                           help="patient_monitoring | respiratory_anesthesia | cardiovascular | all")
+    specialty.add_argument("--days", type=int, default=7)
+    specialty.add_argument("--limit", type=int, default=20)
+    specialty.add_argument("--json", action="store_true")
+    specialty.set_defaults(func=cmd_specialty_digest)
     return parser
 
 
@@ -1118,6 +1131,35 @@ def cmd_research_audit(args) -> int:
             print(f"  {kind:<22s}{count:>6d}")
         queue = stats["queue"]
         print(f"队列：{queue.get('by_state', {})} · 活跃节点 {queue.get('live_nodes')}")
+    return 0
+
+
+def cmd_specialty_digest(args) -> int:
+    """One R&D direction, one window, and the words that decided it."""
+    from .specialties import BY_KEY, SPECIALTIES, digests
+
+    paths = radar_paths(args.data_dir)
+    keys = None if args.specialty == "all" else [args.specialty]
+    if keys and keys[0] not in BY_KEY:
+        print(f"unknown specialty {keys[0]!r}; known: {', '.join(s.key for s in SPECIALTIES)}")
+        return 2
+    results = digests(paths.ledger, days=args.days, limit=args.limit, keys=keys)
+    if args.json:
+        print(json.dumps([result.as_dict() for result in results], indent=2, ensure_ascii=False))
+        return 0
+    for result in results:
+        print(f"\n== {result.specialty.label} · 近 {result.window_days} 天 · "
+              f"扫描 {result.scanned} 条 · 命中 {result.count} 条 ==")
+        print(f"   问题：{result.specialty.question}")
+        if not result.items:
+            print("   这个窗口里没有匹配到——是「没有匹配」，不是「这个方向没有变化」。")
+            continue
+        for item in result.items:
+            words = "/".join(item["matched_words"])
+            print(f"   {item['date'] or item['detected_at'][:10]} [{item['event_type']}] "
+                  f"{item['title'][:90]}  ({words})")
+        print(f"   分布：{result.by_type()}")
+    print("\n词表随结果公布：匹配只按标题，不做重要性评分。")
     return 0
 
 
