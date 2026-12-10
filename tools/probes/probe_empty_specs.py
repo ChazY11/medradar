@@ -83,7 +83,10 @@ def probe_one(sections: dict[str, str]) -> tuple[collections.Counter, list[tuple
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="probe_empty_specs")
     parser.add_argument("--corpus", default="/srv/medradar/intel/corpus510k")
-    parser.add_argument("--limit", type=int, default=0, help="只看前 N 份（0 = 全部）")
+    parser.add_argument("--limit", type=int, default=0,
+                        help="处理 N 份**有 sections 的**摘要后停止（0 = 全部）。"
+                             "按字母序取前 N 个文件是错的：`K0xxxxx` 与 `K99xxxx` 大多没有 sections，"
+                             "所以 `--limit 300` 会报告「看过 0」。")
     parser.add_argument("--show-recoverable", action="store_true",
                         help="打印那些「本该被保留却被丢掉」的值（这类才是真缺口）")
     args = parser.parse_args(argv)
@@ -94,8 +97,6 @@ def main(argv: list[str] | None = None) -> int:
         return 1
 
     files = sorted(corpus.glob("510k_summary_*.json"))
-    if args.limit:
-        files = files[: args.limit]
 
     checked = with_specs = empty_clean = empty_with_numbers = 0
     total = collections.Counter()
@@ -110,6 +111,8 @@ def main(argv: list[str] | None = None) -> int:
         sections = payload.get("sections") or {}
         if not sections:
             continue
+        if args.limit and checked >= args.limit:
+            break
         checked += 1
         k_number = sidecar.stem.replace("510k_summary_", "")
         if S.specs_from_sections(k_number, sections).parameters:
