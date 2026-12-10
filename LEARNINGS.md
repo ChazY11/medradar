@@ -924,3 +924,23 @@ SELECT COUNT(*) FROM udi_device WHERE labeler_duns = '161499579'  → 11
 **判据不是「名字像不像器械公司」，是「这个 DUNS 名下有没有器械」。** 前者靠直觉，后者一条 SQL。
 
 **预防**：怀疑一条企业关联时，先按 DUNS 查 `udi_device` 计数，再判断是撞匹配还是真注册人。名字直觉只能提出问题，DUNS 才能回答。
+
+## 2026-12-10 — Reset --hard ate uncommitted work, three times in one night
+
+**发生了什么**（222 / 228 / 231 轮各一次）：改完文件、还没 `git add` 就执行 `git checkout -b … origin/main` 与
+`git reset --hard origin/main`，**未提交的改动被清空**。`git status` 显示干净、`git commit` 报 `nothing to commit`；
+231 轮那次更隐蔽——文件提交了、PR 合了，但**同一次编辑的 `LEARNINGS.md` 被 reset 吃掉，直到核对 main 才发现**。
+
+**另有一次同源的定位错误**（229 轮）：按「含 ENG-229 注释」定位给 `build()` 加守卫，第一处匹配落在 **dataclass 字段**上，
+把 `try:` 插进类体，导入直接 `NameError: _reference_path`。
+
+**为什么危险**：三次都不是逻辑错，而是「看起来成功了」——工作区干净、`ast.parse` 通过（替换其实是 no-op）、
+相关测试全绿（改错的那块没被覆盖）。只有 CI 与核对 main 才暴露。
+
+**预防**：
+
+- **改完立刻 `git add && git commit`**，再切分支；`reset --hard` 只用于确认干净状态，绝不夹在编辑与提交之间。
+- 提交后**核对 `git log --stat` 里出现了所有预期文件**，不要因为「commit 成功」就认为文件进去了。
+- 定位插入点时锚点必须带上**它后面那一行**（本次改成「注释后紧跟 `for number in sorted(submissions):`」才唯一且正确）；
+  `anchor_check.py` 只回答「唯一吗」，不回答「是你要的那块」。
+- 任何 `replace()` 之后断言**替换次数**，不要用 `ast.parse` 当验收——它对 no-op 也通过。
