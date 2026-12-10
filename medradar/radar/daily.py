@@ -1977,23 +1977,54 @@ def page(date: str, payload: Mapping[str, Any] | None, *, dates: Sequence[str] =
     # page belongs to a repeat when the day is quiet, and naming a row the reader already saw last week is not
     # what this line is for. Measured 2026-12-10: max(items) returned a 4/5 repeat, so a score < 4 guard
     # never fired.
-    _best = None
+    # Round 690. **One row was not enough on a day with three of them.**
+    #
+    # Measured 2026-12-10 in `/srv/medradar/data/radar/daily/2026-12-10.json`: 53 items, 7 fresh, and the fresh
+    # rows sorted to **three distinct 3-point signals** —
+    #
+    #     3 · merger      Medtronic leads $38M investment in heart failure startup Berlin Heals
+    #     3 · regulatory  MHRA: do not use heated or frozen tummy belts for baby colic
+    #     3 · regulatory  States are writing their own playbook as federal health AI rules remain murky
+    #
+    # The page named exactly one of them. A director with ten minutes read 「今天最值得读的一条」, and the other
+    # two — an MHRA safety notice and a US state-level regulatory shift — stayed buried under the category sort
+    # further down. The line exists to stop a quiet day looking empty; one row does that for the day, not for
+    # the reader.
+    #
+    # Three, not all seven: the low-scoring fresh rows are routine 8-K filings (`NEPHROS INC 提交 8-K`) and
+    # naming them beside a $38 M investment would flatten the difference in importance the scores exist to draw.
+    _TOP_SIGNALS = 3
+    _best: list[dict[str, Any]] = []
     if items and _quiet_line and _imp_fresh == 0:
         _fresh_rows = [_i for _i in items if not _i.get("repeat_of")] or list(items)
-        _best = max(_fresh_rows, key=lambda _i: (_score(_i),
-                                                 str(_i.get("published_raw") or _i.get("event_date") or "")))
-    if _best is not None:
+        _ranked = sorted(_fresh_rows, key=lambda _i: (-_score(_i),
+                                                     str(_i.get("published_raw") or _i.get("event_date") or "")))
+        # Only rows that tie the day's best score. A 2-point row does not belong under a heading that calls it
+        # the most worth reading.
+        if _ranked:
+            _top_score = _score(_ranked[0])
+            _best = [row for row in _ranked if _score(row) >= _top_score][:_TOP_SIGNALS]
+    if _best:
         # The daily item's fields are 	itle (English) and 	itle_zh when the editor supplied one; there
         # is no headline key on this structure.
-        _best_headline = str(_best.get("title") or "").strip()
-        _best_zh = str(_best.get("title_zh") or _best.get("title_cn") or "").strip()
-        _best_kind = str(_best.get("kind") or _best.get("event_type") or "").strip()
-        if _best_headline:
+        _rendered = []
+        for _row in _best:
+            _headline = str(_row.get("title") or "").strip()
+            if not _headline:
+                continue
+            _zh = str(_row.get("title_zh") or _row.get("title_cn") or "").strip()
+            _kind = str(_row.get("kind") or _row.get("event_type") or "").strip()
+            _rendered.append(
+                f'{" · " + esc(_kind) if _kind else ""}<br>'
+                f'<b>{esc(_headline[:160])}</b>'
+                + (f'<br><span class="muted small">{esc(_zh[:120])}</span>' if _zh else ""))
+        if _rendered:
+            _score_top = _score(_best[0])
+            _heading = ("今天最值得读的一条" if len(_rendered) == 1
+                        else f"今天最值得读的 {n(len(_rendered))} 条")
             _quiet_line += (
-                f'<p class="leadline"><b>今天最值得读的一条（{n(_score(_best))} 分）</b>'
-                f'{" · " + esc(_best_kind) if _best_kind else ""}<br>'
-                f'<b>{esc(_best_headline[:160])}</b>'
-                + (f'<br><span class="muted small">{esc(_best_zh[:120])}</span>' if _best_zh else "")
+                f'<p class="leadline"><b>{_heading}（{n(_score_top)} 分）</b>'
+                + "<hr>".join(_rendered)
                 + '</p>')
     # Round 547. The selector sits with the counts, above the list, and is answered by the browser.
     #
