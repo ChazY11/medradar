@@ -1183,7 +1183,13 @@ def official_documents(reference, submission_id: str, *,
 
 
 def _reference_path(reference) -> str:
-    """从 reference 句柄里取底层数据库路径——取不到就抛，让调用方看到真实原因。"""
+    """从 reference 句柄里取底层数据库路径——取不到就抛，让调用方看到真实原因。
+
+    ENG-243 实测：生产的 `UdiReference` **没有** `path`/`db_path` 属性（它把路径留在 `__init__`
+    的局部里，只暴露 `conn`），于是 `_title_paper_links()`/`official_documents()` 每次都静默返回空——
+    页面上「官方文件段落 0 · 标题级直接研究 0」，看起来像「没有数据」，其实是**读不到库**。
+    所以这里补第三条路：向连接问自己的文件名（`PRAGMA database_list`）。
+    """
     for attribute in ("path", "db_path", "filename"):
         value = getattr(reference, attribute, None)
         if isinstance(value, str) and value:
@@ -1191,6 +1197,15 @@ def _reference_path(reference) -> str:
         uri = getattr(value, "uri", None)
         if isinstance(uri, str) and uri:
             return uri
+    connection = getattr(reference, "conn", None)
+    if connection is not None:
+        try:
+            for row in connection.execute("PRAGMA database_list"):
+                # (seq, name, file)：name='main' 的那条是主库
+                if len(row) >= 3 and str(row[1]) == "main" and row[2]:
+                    return str(row[2])
+        except Exception:
+            pass
     raise RuntimeError("reference 句柄没有可用的数据库路径")
 
 
