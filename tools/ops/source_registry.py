@@ -440,7 +440,14 @@ def main(argv: list[str] | None = None) -> int:
     by_id = {str(row["source_id"]): row for row in rows}
     registry: list[dict] = []
     for source_id, row in by_id.items():
-        produced = source_id in EVENT_SOURCES or real_events.get(source_id, 0) > 0
+        # 覆盖率必须走映射：适配器按族抓（openfda_device），抽取器按通道发（openfda_510k/pma）。
+        # 直接用 source_id 查事件表会得出「6,945 条观测、0 条事件」的假缺口（2026-12-10 生产实测）。
+        event_targets = event_sources_for(source_id)
+        mapped_events = sum(real_events.get(target, 0) for target in event_targets)
+        row["event_sources"] = list(event_targets)
+        row["events_via_mapping"] = mapped_events
+        row["observation_source_mapped"] = event_targets != (source_id,)
+        produced = source_id in EVENT_SOURCES or mapped_events > 0
         gap_days, distinct = cadences.get(source_id, (0.0, 0))
         bulk_total, bulk_recent, bulk_newest = profiles.get(source_id, (None, None, ""))
         state, why = classify(row, produced_events=produced,
@@ -517,3 +524,57 @@ def main(argv: list[str] | None = None) -> int:
 
 if __name__ == "__main__":
     sys.exit(main())
+
+#: 观测名 → 事件名。**适配器按"族"抓取，抽取器按"通道"发事件**，两者命名不同。
+#:
+#: 2026-12-10 在生产的 radar.db 上实测：
+#:
+#:     observation(source=openfda_device) 6,945 条
+#:     intel_event(source_id=openfda_510k)   310 条
+#:     intel_event(source_id=openfda_pma)    221 条
+#:
+#: 直接拿这两个名字对比，会得出「openfda_device 有 6,945 条观测、**0 条事件**」的结论，
+#: 进而去做一条根本不缺的「device 事件车道」。**那就是一个数在对错的题目上**：
+#: 观测在适配器名下，事件在抽取器名下，缺的是**映射**，不是**能力**。
+#: 所以把映射写在代码里，让任何覆盖率判断都必须经过它。
+EVENT_SOURCES_BY_OBSERVATION: dict[str, tuple[str, ...]] = {
+    "openfda_device": ("openfda_510k", "openfda_pma"),
+}
+
+
+def event_sources_for(observation_source: str) -> tuple[str, ...]:
+    """某个观测源的事件应当记在哪些 source_id 名下。未列出的默认同名。"""
+    return EVENT_SOURCES_BY_OBSERVATION.get(observation_source, (observation_source,))
+
+
+def observation_event_coverage(db: str) -> list[dict]:
+    """每个观测源的覆盖率，**按映射后的名字**统计，并显式标出是否真的缺事件。
+
+    返回每行：observations / events / event_sources / phantom_gap。
+    `phantom_gap=False` 且 `observations>0` 说明这一源是有事件的，别再去做「补车道」。
+    """
+    import sqlite3
+
+    con = sqlite3.connect(f"file:{db}?mode=ro", uri=True)
+    try:
+        observations = dict(con.execute(
+            "SELECT source, COUNT(*) FROM observation GROUP BY 1").fetchall())
+        events = dict(con.execute(
+            "SELECT source_id, COUNT(*) FROM intel_event GROUP BY 1").fetchall())
+    finally:
+        con.close()
+
+    rows: list[dict] = []
+    for source, observed in sorted(observations.items(), key=lambda item: -item[1]):
+        targets = event_sources_for(source)
+        produced = sum(events.get(target, 0) for target in targets)
+        rows.append({
+            "observation_source": source,
+            "observations": observed,
+            "event_sources": list(targets),
+            "events": produced,
+            # 只有「有观测、且映射后的事件仍为 0」才算真的缺事件。
+            "phantom_gap": observed > 0 and produced == 0,
+            "mapped": targets != (source,),
+        })
+    return rows
