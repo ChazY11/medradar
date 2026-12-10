@@ -7,7 +7,7 @@ python tools/governance/gen_tool_index.py           # 重新生成
 python tools/governance/gen_tool_index.py --check   # 过期时 exit 1
 ```
 
-`tools/*.py` **137** 个，其中 **98** 个被某份文档或某个测试点名；**39** 个没有任何东西引用——它们仍然列出来，但那一列写着「否」，因为一个被点名却没人跑的工具和一个没被点名的工具都不是答案，而看不出区别最糟。
+`tools/*.py` **138** 个，其中 **98** 个被某份文档或某个测试点名；**40** 个没有任何东西引用——它们仍然列出来，但那一列写着「否」，因为一个被点名却没人跑的工具和一个没被点名的工具都不是答案，而看不出区别最糟。
 
 「点名」统计的是：`AGENTS.md`、`QUALITY_GATES.md`、`BACKLOG.md`、`docs/radar/AUDIT_20_ROUNDS.md`、`docs/radar/LINK_VERIFICATION.md`、`docs/radar/MERGE_PLAN.md`、`LEARNINGS.md`、`KNOWN_ISSUES.md`、`CONSTITUTION.md`，以及 `tests/test_*.py` 的全文。
 
@@ -32,6 +32,7 @@ python tools/governance/gen_tool_index.py --check   # 过期时 exit 1
 | `build_lineage.py` | Build `k510_lineage` from the archived 510(k) text. | 是 |
 | `build_map.py` | Snapshot the technology map so the page can answer in milliseconds. | 是 |
 | `build_overlap_snapshot.py` | Write the overlap-depth snapshot `/groups` reads. | 是 |
+| `build_paper_links.py` | Link papers to devices by **product name AND company name in the same title**. | **否** |
 | `bulk_patents.py` | Load ODP bulk patent tables into the device register, then report what is queryable. | **否** |
 | `caddy_config_check.py` | The Caddyfile for medradar.icu must be valid **before** the day it is needed. | **否** |
 | `call_sites.py` | List every public function a module exports and whether anything outside it calls that function. | 是 |
