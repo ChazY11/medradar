@@ -4110,6 +4110,11 @@ def device_dossier(timeline: Any, *, query: str, store: Any = None,
                       '已经按型号、品牌和公司名查过，也没有匹配。'
                       '如果手上是完整注册名（英文），可以直接输入；'
                       '中文公司名会先经别名表转换，再由公司名反查设备。</div>')
+        # ENG-248 实测：`?query=FARAPULSE` 只说「没有找到」，而库里躺着 10 条标题级研究——
+        # UDI 里没有这个品牌名（器械按 FARAWAVE/FARADRIVE 注册）。
+        # 「注册表没有这个名字」不等于「我们没有关于它的证据」，所以先把它有的摆出来。
+        brand_evidence = _official_and_direct_html(timeline)
+
         body = (f'<h1>没有找到「{esc(query)}」</h1>'
                 '<p class="lede">可以输入 K 号、DI、DUNS、型号、品牌或公司名。</p>'
                 + shape_note
@@ -4132,7 +4137,8 @@ def device_dossier(timeline: Any, *, query: str, store: Any = None,
                 + '<p class="small muted">例如：'
                   '<a href="/device?query=X1209255">X1209255</a> · '
                   '<a href="/device?query=K213506">K213506</a> · '
-                  '<a href="/device?query=Medtronic">Medtronic</a></p>')
+                  '<a href="/device?query=Medtronic">Medtronic</a></p>'
+                + brand_evidence)
         return layout(title="没有找到 · MedRadar", body=body, active="device")
 
     head = refs[0]
