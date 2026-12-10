@@ -82,7 +82,7 @@ def _anchors(page: str) -> set[str]:
     return set(re.findall(r'id="([^"]+)"', page))
 
 
-def check_device(base: str, device: str, timeout: float) -> list[str]:
+def check_device(base: str, device: str, timeout: float, db: str = "") -> list[str]:
     """Return a list of failures; an empty list means this device passed."""
     failures: list[str] = []
     try:
@@ -119,6 +119,53 @@ def check_device(base: str, device: str, timeout: float) -> list[str]:
             why = _text(why_cell).strip()
             if len(why) < 6:
                 failures.append(f"{device}: 第 {index} 行状态「{state}」没有说明")
+    failures.extend(check_content(html, device, db))
+    return failures
+
+
+def check_content(html: str, device: str, db: str) -> list[str]:
+    """Content, not structure: when we hold a decision-page row, its device name must be on the page.
+
+    Round 739. Round 729's own note said this harness 「只查结构，不查内容对不对」, and round 736 proved content had
+    changed — `K100152`'s predecessors went from bare K numbers to 「REPLACE HA COATED IMPLANT … · Nobel Biocare」.
+    A structural check cannot see that; it would pass just as happily on the old page.
+
+    Two assertions, both derived from the database rather than from anything written into this file:
+
+    * a predecessor with a `fda_510k_page` row must have its name visible in the lineage block;
+    * the device's own row, when it exists, must have its name visible in §1.
+
+    Names are truncated to 24 characters before matching because the page truncates too and because some decision
+    pages list a dozen model numbers.
+    """
+    import sqlite3
+    import os
+
+    failures: list[str] = []
+    if not db or not os.path.exists(db):
+        return failures
+    plain = _text(html)
+    try:
+        connection = sqlite3.connect(db, timeout=30)
+        try:
+            own = connection.execute(
+                "SELECT device_name FROM fda_510k_page WHERE k_number = ?", (device.upper(),)).fetchone()
+            parents = connection.execute(
+                "SELECT p.k_number, p.device_name FROM k510_lineage l JOIN fda_510k_page p"
+                " ON p.k_number = l.predicate_k WHERE l.subject_k = ? LIMIT 3", (device.upper(),)).fetchall()
+        finally:
+            connection.close()
+    except Exception as error:  # noqa: BLE001 - an unreadable db is reported, not hidden
+        return [f"{device}: 读库失败 {type(error).__name__}"]
+
+    if own and own[0]:
+        mark = str(own[0])[:24]
+        if mark not in plain:
+            failures.append(f"{device}: 决定页有器械名「{mark}」但页面上没有")
+    for k_number, name in parents:
+        mark = str(name or "")[:24]
+        if mark and mark not in plain:
+            failures.append(f"{device}: 前代 {k_number} 有器械名「{mark}」但链路里没有")
     return failures
 
 
@@ -127,12 +174,14 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--base", default="http://127.0.0.1:8791")
     parser.add_argument("--device", action="append", default=[])
     parser.add_argument("--timeout", type=float, default=300.0)
+    parser.add_argument("--db", default="/srv/medradar/reference_slim.db",
+                        help="reference db; a content assertion needs it, structure checks do not")
     args = parser.parse_args(argv)
     devices = args.device or ["K263827", "K203293", "K231029", "K100037", "K242952"]
 
     total = 0
     for device in devices:
-        failures = check_device(args.base, device, args.timeout)
+        failures = check_device(args.base, device, args.timeout, args.db)
         total += len(failures)
         if failures:
             print(f"  FAIL {device}")
