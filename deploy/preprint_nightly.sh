@@ -75,7 +75,16 @@ grab() { grep -oE "$1" "$2" 2>/dev/null | head -1 | tr -d '\n'; }
 # `st()` maps the exit status to the word the ledger takes; callers must capture $? before doing anything else.
 st() { if [ "${1:-0}" -eq 0 ]; then echo ok; else echo fail; fi; }
 # The number inside a "key": N pair, for notes that read as prose rather than as JSON.
-num() { grab "$1" "$2" | tr -dc '0-9'; }
+#
+# Round 658. **`tr -dc '0-9'` deletes the decimal point, and the ledger then reports a value that is off by 100×.**
+# Measured 2026-12-10 on `/ops`: `disk preflight` read `free_gb 768 +429` on a 59 GB disk with 7.4 GB free, while
+# `tools/disk_headroom.py` itself reported `7.44 GB free of 63.3 GB`. The tool and the number were both right;
+# `num` turned `7.68` into `768` and `+4.29` into `+429`. Nobody could have told that from the page — 768 GB free
+# is not impossible on a server, so the reading looked plausible rather than absurd.
+#
+# Keeping `.` is the whole fix: `sed` drops everything that is not a digit or a dot. `grab` already matched the
+# full `[0-9.]+` token, so the dot was there all along; only this filter removed it.
+num() { grab "$1" "$2" | sed 's/[^0-9.]//g'; }
 
 # Two crawls must never run at once.
 #
