@@ -1250,6 +1250,33 @@ def _text_side_by_side(mine: Mapping[str, str], theirs: Mapping[str, str],
     return head + table + note
 
 
+def _k_label(k_number: str, *, limit: int = 44) -> str:
+    """`K123456` plus what the decision page says it is, when it says anything.
+
+    Round 738. Measured 2026-12-10: the lineage blocks printed bare K numbers — 「声称前代 K052560、K100221」 —
+    while `fda_510k_page` holds the device name and applicant for 44 of them (133 as the background run
+    progresses). A K number identifies nothing to a reader; a device name identifies everything.
+
+    Truncation is deliberate: some decision-page names list every model number (`REPLACE HA COATED IMPLANT,
+    MODELS 35102, 35132, …`), and a lineage line is not the place for a 12-model list. The full name is on the
+    device page's own §1 block for clearances that have one.
+    """
+    code = str(k_number or "").strip().upper()
+    if not code:
+        return ""
+    record = _decision_page_record(code)
+    if not record:
+        return f'<code>{esc(code)}</code>'
+    name = str(record.get("device_name") or "").strip()
+    applicant = str(record.get("applicant") or "").strip()
+    if not name:
+        return f'<code>{esc(code)}</code>'
+    shown = name if len(name) <= limit else name[:limit].rstrip() + "…"
+    tail = f' · {esc(applicant[:26])}' if applicant else ""
+    return (f'<code>{esc(code)}</code> '
+            f'<span class="small">{esc(shown)}{tail}</span>')
+
+
 def _decision_page_record(k_number: str) -> dict[str, str] | None:
     """The decision-page row for this clearance, or None. Same table and same reader as the block above."""
     import os as _os
@@ -1366,7 +1393,7 @@ def _generation_diff_block(number: str, summary: Any) -> str:
         parent = str(row.get("predicate_k") or "")
         evidence = str(row.get("evidence") or "").strip()
         cards.append(
-            f'<li><b>{esc(parent)}</b>'
+            f'<li><b>{_k_label(parent)}</b>'
             + (f'<br><span class="muted small">「{esc(evidence[:140])}」</span>' if evidence else "")
             + "</li>")
     head = ('<h3 id="s1-diff">与上一代相比的技术变化</h3>'
@@ -1482,7 +1509,7 @@ def _successors_block(k_number: str) -> str:
     for row in rows[:12]:
         subject = str(row.get("subject_k") or "")
         evidence = str(row.get("evidence") or "").strip()
-        link = f'<a href="/device?query={esc(subject)}">{esc(subject)}</a>'
+        link = f'<a href="/device?query={esc(subject)}">{_k_label(subject)}</a>'
         quoted = (f'<br><span class="muted small">「{esc(evidence[:150])}」</span>'
                   if evidence else
                   '<span class="muted small">（夜间链，无原文句）</span>')
