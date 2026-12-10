@@ -79,4 +79,7 @@ def test_a_timeline_of_only_planned_years_still_renders():
 
 def test_no_timeline_means_no_block():
     text = _render([])
-    assert "近几年起始的试验" not in text
+    # Round 716: the /company split note names this section in prose (「上面三节（近几年起始的试验、
+    # 专利、批文与失效）」), so the phrase being present no longer means the block rendered. The
+    # subject is the block: assert its heading is absent.
+    assert "近几年起始的试验</h2>" not in text

@@ -225,6 +225,12 @@ def advance(
     published = 0
     queued = 0
     admitted = 0
+    # Round 715. Decided once per call, not per batch: the model directory does not appear mid-run.
+    ai_ready = bool(enqueue_ai) and ai_model_path() is not None
+    ai_refused = ""
+    if enqueue_ai and not ai_ready:
+        ai_refused = ("no local model directory was found. Set MEDRADAR_AI_MODEL to a directory "
+                      "containing config.json; nothing was downloaded and nothing was queued.")
     materialized = {"pending": 0, "materialized": 0, "assertions_created": 0,
                     "assertions_duplicate": 0, "errors": []}
     mapper = RuleMapper(taxonomy)
@@ -273,7 +279,11 @@ def advance(
             published += 1
             batch_work += 1
 
-        if enqueue_ai:
+        # Round 715. **Do not queue work nothing can do.** Without a model these rows sat in PENDING
+        # forever, every later advance() re-queued whatever the #405 repair had just cleaned up, and
+        # the observation's own state was rewritten to AI_PENDING for a step that never ran. The
+        # observation keeps its state and stays visible; only the queue entry is withheld.
+        if enqueue_ai and ai_ready:
             for row in ledger.raw(
                 "SELECT observation_id, latest_version_id FROM observation"
                 " WHERE processing_state='PUBLISHED' AND observation_status='ACTIVE' LIMIT ?",
@@ -348,6 +358,8 @@ def advance(
         "graph": materialized,
         "published": published,
         "ai_queued": queued,
+        "ai_ready": ai_ready,
+        "ai_refused": ai_refused,
         "admitted": admitted,
         "batches": batches,
         "converged": converged,
@@ -356,6 +368,35 @@ def advance(
         "elapsed_seconds": elapsed,
         "backlog": backlog,
     }
+
+
+def ai_model_path() -> str | None:
+    """The local model directory this host could load, or ``None``.
+
+    Round 715. **The enqueue step never asked whether a model existed, and that is what made the
+    backlog invalid.**
+
+    Measured 2026-12-10 on production (1.24 GB ``radar.db``)::
+
+        runtime_state.ai_state = {"state": "unavailable",
+            "reason": "no local model directory was found. Set MEDRADAR_AI_MODEL ...",
+            "queue": {"backlog": 74144, "by_state": {"DEFERRED": 10, "PENDING": 74134, "SKIPPED": 8227}}}
+
+    The worker knew all along - it claims tasks, finds no model, and defers them. The enqueue side
+    did not ask, so every ``advance()`` refilled the queue with work that could never run, and
+    ``pipeline_backlog.ai_queue`` reported 81,991 (every published observation) instead of the 10 rows
+    actually queued. PR #405 repaired the data once; the code path that rebuilds it was reverted.
+
+    This never downloads anything: ``default_model_path()`` only looks for a ``config.json`` in the
+    usual places and returns None when there is none.
+    """
+    try:
+        from .ai.worker import default_model_path
+
+        found = default_model_path()
+        return str(found) if found else None
+    except Exception:  # noqa: BLE001 - a missing model is a state, not a crash
+        return None
 
 
 def pipeline_backlog(ledger: ObservationLedger, *, enqueue_ai: bool = True) -> dict[str, int]:
@@ -375,17 +416,24 @@ def pipeline_backlog(ledger: ObservationLedger, *, enqueue_ai: bool = True) -> d
     publish = int(ledger.con.execute(
         "SELECT COUNT(*) FROM observation WHERE processing_state IN ('RAW','CLASSIFIED','LINKED')"
     ).fetchone()[0])
-    ai_queue = int(ledger.con.execute(
-        "SELECT COUNT(*) FROM observation WHERE processing_state='PUBLISHED'"
-        " AND observation_status='ACTIVE'"
-    ).fetchone()[0])
+    # Round 715. **This counted the whole published corpus and called it a queue.**
+    #
+    # `observation.processing_state='PUBLISHED'` is where every record rests after publishing; it is not
+    # a pending-AI marker. Measured 2026-12-10: the queue held 10 rows and this returned 81,991, so
+    # `converged = ... and backlog["total"] == 0` could never be true with `enqueue_ai=True`.
+    # The queue is the queue: PENDING plus DEFERRED rows in `processing_queue`.
+    ai_queue = int(ledger.queue_summary().get("backlog") or 0)
     admission = ledger.admission_backlog(ADMISSION_VERSION, rules_digest=rules_digest())
     return {
         "mapping": mapping,
         "publish": publish,
         "ai_queue": ai_queue,
         "admission": admission,
-        "total": mapping + publish + admission + (ai_queue if enqueue_ai else 0),
+        # With no model the queued rows are not work this host owes: counting them made every
+        # advance() report PARTIAL forever and hid the fact that discovery had finished.
+        "total": mapping + publish + admission + (
+            ai_queue if (enqueue_ai and ai_model_path() is not None) else 0),
+        "ai_ready": ai_model_path() is not None,
     }
 
 

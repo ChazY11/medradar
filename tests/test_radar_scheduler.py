@@ -94,7 +94,13 @@ def test_a_failed_source_cycle_does_not_report_a_quiet_period(scheduler, monkeyp
     assert "did not observe a quiet period" in result.ingested["statement"]
 
 
-def test_ai_is_deferred_under_pressure_while_discovery_still_runs(scheduler):
+
+
+def test_ai_is_deferred_under_pressure_while_discovery_still_runs(scheduler, monkeypatch):
+    # Round 715: dvance() no longer queues AI work when no model directory exists, because on
+    # production that path refilled a queue nothing could drain. This test is about the **memory
+    # guard** deciding to defer, not about the enqueue gate, so it declares a model and gets a queue.
+    monkeypatch.setattr("medradar.radar.engine.ai_model_path", lambda: "/models/declared-for-this-test")
     class Deny:
         def evaluate(self, *_args, **_kwargs):
             from medradar.radar.resources import GuardDecision
@@ -156,6 +162,8 @@ def test_the_watch_loop_runs_a_bounded_number_of_cycles(scheduler):
 
 
 def test_the_cycle_degrades_gracefully_when_the_ai_worker_cannot_start(scheduler, monkeypatch):
+    # Round 715: a declared model, so the queue fills and _spawn_worker is the thing that fails.
+    monkeypatch.setattr("medradar.radar.engine.ai_model_path", lambda: "/models/declared-for-this-test")
     class Allow:
         def evaluate(self, *_args, **_kwargs):
             from medradar.radar.resources import GuardDecision

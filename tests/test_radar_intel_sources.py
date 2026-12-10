@@ -11151,7 +11151,8 @@ def test_the_two_pages_state_why_their_trial_counts_differ():
     source = (_PATH_ROOT / "medradar/radar/pages.py").read_text(encoding="utf-8")
     # Two pages have this heading; the company one is followed by its {trial_html} placeholder. Taking the first
     # occurrence read the device dossier instead (found by the test failing after the edit landed in the wrong place).
-    start = source.index("<h2>3 · 在研试验</h2>\n<p")
+        # Round 716: the heading carries id="s3" so the question ledger can link to it; match the text.
+    start = source.index("3 · 在研试验</h2>\n<p")
     end = source.index("<h2>4 · 相关论文</h2>", start)
     section = source[start:end]
 
