@@ -113,7 +113,9 @@ SECTION_MIN_CHARS = 40
 #:     1  the patterns as first written
 #:     2  pre-2013 lettered headings + European `2 Device name :` numbering + the 29-shift decode
 #:     3  `B. Device Name:` / `C. Predicate Device:` — measured on the summary inside `K183524.pdf`
-SECTION_PARSER_VERSION = 3
+#:     4  bare-number European headings (`2 Device name :`) and `Section XI.` labels — measured on `K101791`
+#:        (ROSA Surgical Device, 20,201 characters that produced no sections) and `K101039` (Shimadzu)
+SECTION_PARSER_VERSION = 4
 
 #: Lines that are form instructions rather than a manufacturer's statement.
 _FORM_SCAFFOLDING = re.compile(
@@ -123,10 +125,17 @@ _FORM_SCAFFOLDING = re.compile(
 )
 
 _HEADING_RE = re.compile(
-    # Optional numbering: "1." or "B." - the pre-2013 lettered format (21 CFR 807.92) numbers its
-    # headings A, B, C, and the earlier version of this regex only accepted digits, so a 2010
-    # summary produced no sections at all.
-    r"^\s*(?:(?:\d{1,2}|[A-Z])[.)]\s*)?(?P<heading>"
+    # Optional numbering, in the three forms measured on real filings:
+    #   `1.` / `B.`  — the OMB form and the pre-2013 lettered list (21 CFR 807.92)
+    #   `2 Device name :` — the **European template**, no separator at all. Measured 2026-12-10 on `K101791`
+    #     (ROSA Surgical Device, MedTech S.A.): `2 Device name :`, `3 Predicate devices`, `4 Description`,
+    #     `6 Performance data`, `7 Substantial equivalence`. Without the bare-number form that 20,201-character
+    #     summary produced no sections — the text was readable and every heading was invisible.
+    #   `Section XI.` — a roman-numeral label. Measured on `K101039` (Shimadzu): `Section XI. INDICATION FOR USE`.
+    #
+    # A bare number is only a heading when a known heading word follows, because the alternation below is what
+    # must match next; `2 of 3` and `4 5 mm` cannot.
+    r"^\s*(?:(?:(?:\d{1,2}|[A-Z])[.)]|(?:\d{1,2}|Section\s+[IVXLC]+\.?))\s+)?(?P<heading>"
     + "|".join(p for _, p in SECTION_PATTERNS)
     + r")\s*(?:\((?:[A-Za-z][A-Za-z .]{0,14})\))?\s*:?[ \t]*(?P<inline>.*)$",
     re.IGNORECASE | re.MULTILINE,
