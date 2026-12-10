@@ -10353,6 +10353,21 @@ def _device_evidence_timeline(timeline: Any, store: Any, limit: int = 10) -> str
     if published:
         events.append((published, "注册", f"这台设备进入 UDI 注册表（{esc(str(getattr(head, 'device_key', ''))[:22])}）"))
 
+    # Round 651. **The clearance date was on the page and missing from the timeline.**
+    #
+    # Measured 2026-12-10 on `/device?query=K133006`: the header of section 1 read 「批准 2014-04-17」 while this
+    # block said 「没有一条带日期的证据」. The docstring above still claims "clearances (the table stores no FDA
+    # decision date)" — that was true before round 611 added `DocumentSummary.decision_date`, which section 1
+    # now renders. The timeline was never updated, so for a device whose only dated fact is its clearance, the
+    # page contradicted itself on one screen.
+    for number, clearance in (getattr(timeline, "clearances", None) or {}).items():
+        day = str(getattr(clearance, "decision_date", "") or "")[:10]
+        if not day:
+            continue
+        device_label = str(getattr(clearance, "index_device_name", "") or "").strip()
+        label = f"FDA 批准 {esc(str(number))}"
+        events.append((day, "批文", f"{label}——{esc(device_label[:60])}" if device_label else label))
+
     # One bounded query: the failure index stores one row per (product code, model, event type, date), so this returns dates, not a count.
     model = str(getattr(head, "version_or_model", "") or "")
     failure_dates = 0
