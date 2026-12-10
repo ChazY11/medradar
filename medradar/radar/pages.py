@@ -27,6 +27,7 @@ Design rules, learned from what went wrong
 
 from __future__ import annotations
 
+import datetime as _date_dt  # module-level: `_dt` below is a function-local alias and is not visible here
 import threading
 
 import os
@@ -1198,6 +1199,28 @@ def _clearance_block(number: str, summary: Any, specs: Mapping[str, Any] | None)
             extras.append(esc(summary.index_device_name))
         if getattr(summary, 'index_applicant', None):
             extras.append(esc(summary.index_applicant))
+        # Round 652. FDA's decision code and how long the review took, both from the same index that supplied
+        # the approval date. `SN` (substantially **not** equivalent) is the most useful row on the page for a
+        # competitor study: it says this route was tried and refused. Measured 2026-12-10 over 129,462 rows:
+        # SESE 126,486 · SN 991 · SESK 499 · DENG 495 · SESU 434 · SEKD 252 · ST 226 · SESD 34 · SESP 30 · PT 14.
+        #
+        # Appended **after** `extras` is assigned above — the first version put this above the assignment and the
+        # list was rebuilt, silently dropping both values.
+        _codes = {"SESE": "实质等同", "SESK": "实质等同（特殊控制）", "SESU": "实质等同（器械未在美国上市）",
+                  "SEKD": "实质等同（器械已销毁）", "SESD": "实质等同（器械已停产）", "SESP": "实质等同（儿科）",
+                  "SN": "实质不等（被拒）", "DENG": "不批准", "ST": "转 PMA", "PT": "暂批"}
+        _code = str(getattr(summary, "decision_code", "") or "").strip().upper()
+        if _code:
+            extras.append(f'<b>{esc(_codes.get(_code, _code))}</b>')
+        _recv = str(getattr(summary, "date_received", "") or "")[:10]
+        _dec = str(getattr(summary, "decision_date", "") or "")[:10]
+        if _recv and _dec:
+            try:
+                _days = (_date_dt.date.fromisoformat(_dec) - _date_dt.date.fromisoformat(_recv)).days
+            except ValueError:
+                _days = None
+            if _days is not None and _days >= 0:
+                extras.append(f'受理 {esc(_recv)}（{_days} 天）')
         tail = f' <span class="muted small">· {" · ".join(extras)}</span>' if extras else ''
         return (f'<div class="card"><h4>{head}{tail}</h4>'
                 + gap_note(summary.gap) + "</div>")
