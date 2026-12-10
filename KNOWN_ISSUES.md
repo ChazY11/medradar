@@ -5811,3 +5811,64 @@ K100123 「Acumed Wrist Arthrodesis Plate System」
 3. 命中之后**还要求公司名共现**（`_company_stem`，R14 已实现）。
 
 **三条同时满足才写链接。** 并且先干跑报数，`--apply` 才写——R14 已经证明这个开关救了 102 条错行。
+
+
+---
+
+## 2026-12-10 · R16：闸门装上了，挡下 17,757 个，剩下的仍然不是产品名
+
+### 按上一轮写死的三条闸门做
+
+```
+通过闸门   16 个名字
+被闸门挡下 17,757 个
+命中        26 对（16 个名字 × 5,862 篇）
+```
+
+### 幸存者
+
+```
+3 篇  K113122 「pipeline」      Automated Pipeline for Robust Cat Activity Detection…
+3 篇  K150654 「cholesterol」   Can we trust published evidence on point-of-care tests for chol…
+3 篇  K201761 「s and」         Establishing a Remote Patient Monitoring Infrastructure…
+2 篇  K210007 「face mask」     A novel nasal cannula versus conventional face mask…
+2 篇  K210916 「velocity」      Fully Automated Valve Segmentation for Blood Flow Assessment…
+2 篇  K251200 「vital signs」   Performance of Continuous Digital Monitoring of Vital Signs…
+```
+
+**`pipeline`（9 个字符、单字、不在通用词表里）技术上完全满足闸门，而它不是产品名。**
+
+### 所以问题不在闸门
+
+三条闸门是**词形**规则，而「`pipeline` 是不是一台器械的名字」不是词形问题。
+
+**真正的原因在样本总体**：
+
+* 我们手上的 5,862 篇论文集中在**远程患者监护、可穿戴、心血管影像**；
+* 我们手上的 5 万份批文是**全科器械**——牙科、骨科、IVD、耗材。
+
+**两个集合本来就不是同一批产品。** 26 对里没有一对是可信的，不是因为我们找错了词，是因为
+**这两个语料之间真正共享的产品，在这 5,862 篇里可能一篇都没有。**
+
+### 三次尝试的同一形状，到这里可以定论
+
+| 轮 | 词表 | 规模 | 结果 |
+| --- | --- | --- | --- |
+| R13 | `brand_token` | 654,423 | 命中 100 % 论文（`with`/`case`/`patient`） |
+| R14 | `udi_device.brand_name` | 337,725 对 | 3 对，全是公司级或通用词 |
+| R15/R16 | 批文产品名 + 词形闸门 | 16,375 → 16 | **26 对，幸存者 `pipeline`/`face mask`** |
+
+**三次我都在词表上找原因。第三次之后才看清：词表换了三种，噪声换了三种，而没有一个数字变好——
+那就不是词表的问题。**
+
+### 这一轮交付了什么
+
+**没有交付链接，交付的是一个终止决定**，以及把第 4 项能力的「论文」一半改成**如实呈现已有的人工关联**。
+
+`paper_device_link` 仍是 105 行。**这 105 行是人工的、可信的；任何自动扩产出的版本都会比它差。**
+
+### 一句必须写进产品的话
+
+**「这台器械有没有论文直接研究它」，在这个语料上，我们只能回答「我们手上有 N 篇，判据是什么」，
+不能回答「有没有」。** 后一个问题需要的是把论文语料从 5,862 篇扩到与该器械领域匹配的规模——
+**那是采集工程，不是匹配工程。**
