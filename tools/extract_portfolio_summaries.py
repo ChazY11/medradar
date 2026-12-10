@@ -68,9 +68,14 @@ PREFERRED = ("510ksummary", "summary", "ifu")
 
 def _is_portfolio(payload: dict) -> bool:
     """The container announces itself in the text it does have."""
-    return (int(payload.get("text_chars") or 0) <= 200
-            and not payload.get("sections")
-            and payload.get("status") == "text")
+    text_chars = int(payload.get("text_chars") or 0)
+    if payload.get("status") != "text":
+        return False
+    # A container announces itself by its short text, whether or not a previous run already stored sections
+    # from an attachment (round 634: those runs left the .txt holding the notice).
+    if payload.get("text_source") == "portfolio_pdf":
+        return True
+    return text_chars <= 200 and not payload.get("sections")
 
 
 def _cached_pdf(url: str, cache: Path) -> Path | None:
@@ -133,7 +138,7 @@ def extract_one(sidecar: Path, *, cache: Path, dry: bool) -> str:
         payload = json.loads(sidecar.read_text(encoding="utf-8"))
     except (OSError, ValueError):
         return "skipped"
-    if payload.get("sections"):
+    if payload.get("sections") and payload.get("text_source") != "portfolio_pdf":
         return "skipped"
     if not _is_portfolio(payload):
         return "not_portfolio"
@@ -184,6 +189,17 @@ def extract_one(sidecar: Path, *, cache: Path, dry: bool) -> str:
         payload["text_chars"] = len(text)
         payload["sections_parser_version"] = SECTION_PARSER_VERSION
         sidecar.write_text(json.dumps(payload, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+        # Round 634. **The extracted text has to become the `.txt`, not only the stored `sections`.**
+        #
+        # Measured 2026-12-10: round 633 wrote the 3,839-character summary into `sections` and left
+        # `510k_summary_K183524.txt` holding the Acrobat notice. The page's version-3 recompute reads the
+        # `.txt`, found the notice, got nothing, and kept the old single block — so the new patterns never
+        # reached that page. Two stores, one of them stale, and the reader sees the stale one.
+        text_path = sidecar.with_suffix(".txt")
+        text_backup = text_path.with_suffix(text_path.suffix + BACKUP_SUFFIX)
+        if text_path.is_file() and not text_backup.exists():
+            shutil.copy2(text_path, text_backup)
+        text_path.write_text(text, encoding="utf-8")
     return "extracted"
 
 
