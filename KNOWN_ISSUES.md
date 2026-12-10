@@ -7095,3 +7095,67 @@ TypeError: components_from_sections() missing 1 required positional argument: 's
 
 按实测前 20 个高频词逐个看原句，判断哪些是部件、哪些不是，扩 `COMPONENT_TERMS`，
 然后重测覆盖率。**规则与 R39 相同：宁可少加，不可错加。**
+
+
+---
+
+## 2026-12-10 · R41：组件词覆盖 31.5% → 34.0%，十个词是按原句判的，四个被否
+
+### 十个加进去的词，各自的原句
+
+```
+strip     108 「UTI Test Strips」                    coating   91 「Plasma Spray Coating」
+adhesive   68 「An adhesive combines the upper…」     chamber   67 「humidification chamber」
+mesh       53 「Surgical mesh」                      cartridge 32 「reagent cartridge」
+lancet     10 「test strip, lancet and lancing…」     gasket     1 「Gasket - The gasket maintains…」
+software  383 （功能模块）                            algorithm 59 （功能模块）
+```
+
+**后两个是「功能模块」不是「部件」**——而第 3 问问的正是「由哪些功能模块**和**关键部件组成」，
+所以它们属于这个问题的另一半，不是放宽了口径。
+
+### 四个被否掉的词，理由比这十个更重要
+
+```
+spring 1,178  「Silver Spring, MD」   ← FDA 自己的地址
+cap      516  「scapula」              ← 骨头
+seal     137  「diaphyseal»            ← 骨头
+bladder   34  「prostate, bladder」    ← 解剖部位，不是器械
+```
+
+**前三个来自我测量脚本里的裸子串搜索**（`w in low`），而模块自己的匹配器是
+`rf"\b{re.escape(term)}"`——**前缀带词边界，从来没匹配过它们**。
+
+**所以「cap 516 次」这个数是对的，但它量的不是「cap 作为部件出现 516 次」，
+而是「cap 这三个字母在语料里出现 516 次」。**
+
+### 生产实测
+
+```
+扩表后：扫 4,000 份 · 有组件词 1,358（34.0%）· 词表 62
+新增词命中: software 425 · strip 89 · coating 85 · chamber 71 · algorithm 67
+```
+
+**+98 份，+2.5 个点。**
+
+页面抽查 `K100133`：
+
+```
+关键部件（原文里出现的词）
+  software · device_description · 「AirStrip RPM is a software application that interfaces w…」
+这不是物料清单（BOM）：公开摘要不列 BOM，两个词在同句出现不代表它们属于同一装配…
+```
+
+**免责声明一字未动，新词带着自己的原句进来。**
+
+### 这一轮的账
+
+**交付**：词表 52 → 62（10 加 4 否，各有理由），覆盖 31.5% → 34.0%，一台真机页面验证。
+
+**没交付**：更大的覆盖。**下一个约束是词表本身的判断成本**——每个候选词都要读原句，
+而 4,000 份里还能挖出的高频候选已经不多。
+
+### 一条给自己的规矩
+
+**频率表不是判断，它是「出现过哪些词」的清单。** 这一轮 4 个最高频候选里 3 个是假的
+（地址、两块骨头），**如果按频率前四加进去，覆盖会涨，涨的全是噪声。**
