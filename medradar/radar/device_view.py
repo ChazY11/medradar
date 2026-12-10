@@ -869,6 +869,14 @@ _CORPUS_IDENTITY = (
     re.compile(r"^Re:\s*(K\d{6})\s*$", re.M | re.I),
 )
 
+#: How a summary names the company that filed it, for documents whose splitter found no `applicant_identity`
+#: section. Round 650. The parsed section is preferred; these are the fallback.
+_CORPUS_APPLICANT = (
+    re.compile(r"^\s*Applicant:\s*" + _IDENTITY_VALUE + _IDENTITY_BOUNDARY, re.M | re.I),
+    re.compile(r"^\s*Submitter:\s*" + _IDENTITY_VALUE + _IDENTITY_BOUNDARY, re.M | re.I),
+    re.compile(r"^\s*Applicant Name:\s*" + _IDENTITY_VALUE + _IDENTITY_BOUNDARY, re.M | re.I),
+)
+
 
 def _corpus_identity(corpus_root: str | Path | None, k_number: str) -> dict[str, Any] | None:
     """What a stored 510(k) summary says about its own identity, or None.
@@ -914,6 +922,41 @@ def _corpus_identity(corpus_root: str | Path | None, k_number: str) -> dict[str,
             head = "".join(handle.readline() for _ in range(60))
     except OSError:
         return info
+
+    # Round 650. **The page said 「厂商未知」 while the summary's first line held the company.**
+    #
+    # Measured 2026-12-10 on `/device?query=K133006`: the header read `K133006` / `厂商未知`, and
+    # `applicant_identity` in the same sidecar read
+    #
+    #     G.N.S neoLaser Ltd.
+    #     Ha'Eshel St. 7, 38900, Caesarea ISRAEL, P0 Box 3203
+    #     Contact: Gil Shapira, CEO
+    #
+    # `_ref_from_corpus` builds the DeviceRef from this dict with `company_name=info.get("applicant")`, but this
+    # function never set `applicant` — the key did not exist, so the lookup was `None` for every corpus-only
+    # clearance. A reader evaluating a competitor could not see who makes it.
+    #
+    # Taken from the parsed `applicant_identity` section rather than by scanning `head`: the section is the
+    # parser's answer to exactly this question, it is already in memory (the sidecar was read above), and the
+    # first line of it is the applicant name by construction. `head` is the fallback for documents whose splitter
+    # found no sections.
+    applicant = None
+    _sections = sidecar.get("sections") or {}
+    _identity = str(_sections.get("applicant_identity") or "").strip()
+    if _identity:
+        _first = next((ln.strip() for ln in _identity.splitlines() if ln.strip()), "")
+        if _first and _name_is_plausible(_first):
+            applicant = _first[:120]
+    if applicant is None and head:
+        # No sections: the same label-driven shapes used for the device name, but anchored on the company
+        # wording a summary uses above its address block.
+        for pattern in _CORPUS_APPLICANT:
+            if match := pattern.search(head):
+                candidate = match.group(1).strip()
+                if _name_is_plausible(candidate):
+                    applicant = candidate[:120]
+                    break
+    info["applicant"] = applicant
 
     name = None
     for pattern in _CORPUS_IDENTITY[:2]:
