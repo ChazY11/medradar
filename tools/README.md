@@ -7,7 +7,7 @@ python tools/governance/gen_tool_index.py           # 重新生成
 python tools/governance/gen_tool_index.py --check   # 过期时 exit 1
 ```
 
-`tools/*.py` **133** 个，其中 **92** 个被某份文档或某个测试点名；**41** 个没有任何东西引用——它们仍然列出来，但那一列写着「否」，因为一个被点名却没人跑的工具和一个没被点名的工具都不是答案，而看不出区别最糟。
+`tools/*.py` **133** 个，其中 **93** 个被某份文档或某个测试点名；**40** 个没有任何东西引用——它们仍然列出来，但那一列写着「否」，因为一个被点名却没人跑的工具和一个没被点名的工具都不是答案，而看不出区别最糟。
 
 「点名」统计的是：`AGENTS.md`、`QUALITY_GATES.md`、`BACKLOG.md`、`docs/radar/AUDIT_20_ROUNDS.md`、`docs/radar/LINK_VERIFICATION.md`、`docs/radar/MERGE_PLAN.md`、`LEARNINGS.md`、`KNOWN_ISSUES.md`、`CONSTITUTION.md`，以及 `tests/test_*.py` 的全文。
 
@@ -19,7 +19,7 @@ python tools/governance/gen_tool_index.py --check   # 过期时 exit 1
 | `answer_audit.py` | Does /answer show what the code computed, and does the code agree with the database? | 是 |
 | `audit_evidence.py` | Round 139: check that the numbers AUDIT_31 cites still match the database and the files. | 是 |
 | `audit_objectives.py` | Audit the mission objective against the repository, and emit evidence rather than assertions. | **否** |
-| `backfill_510k_corpus.py` | Backfill the 510(k) summary corpus for a date range. | **否** |
+| `backfill_510k_corpus.py` | Backfill the 510(k) summary corpus for a date range. | 是 |
 | `backfill_daily_entity_names.py` | 把 `intel_event.entities_json` 的 subject 补进已有的 `daily/<date>.json` 的 `entity_name`。 | **否** |
 | `backfill_shifted_summaries.py` | Recover the 510(k) summaries whose text arrived through a broken font, and rewrite their sidecars. | 是 |
 | `backup_reference.py` | One verified copy of the reference store, taken with SQLite's online backup API. | 是 |

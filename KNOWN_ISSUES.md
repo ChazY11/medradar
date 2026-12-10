@@ -1850,3 +1850,36 @@ docstring 的理由是测得的：**120 份最新里 58 份（48%）返 404**，
 
 **这不是「还没修」，是「从没试过」**——和 `applicant` 那个键（第 47 轮）、时间轴那条 lane（第 48 轮）是同一类：
 代码按一条**曾经成立过的理由**建了结构，而那个理由覆盖的范围比它当时测的更大。
+
+
+---
+
+## 2026-12-10 · statement backfill 有了 unit，装好后第一次 `systemctl start` 就失败
+
+新 unit `medradar-backfill-statements.service` + `.timer`（每周日 03:10，在 OCR 四轮与备份之外）。
+
+部署后：
+
+```
+/etc/systemd/system/medradar-backfill-statements.service  2835 B  ✅ 装上
+systemctl list-timers  →  下次 Sun 2026-12-13 03:23:42 CST  ✅ 排上了
+systemctl start        →  failed · exit-code
+  backfill_510k_corpus.py: error: --since and --until are required unless --report is given
+```
+
+**装了、enabled、`list-timers` 有下次运行、而 `ExecStart` 缺一个参数。** 这是 AGENTS.md 第 6 号仪器第二次
+在同一天生效——第一次是 OCR unit（`PermissionError`）。
+
+修法：补 `--until 2099-12-31`，并写明为什么是一个远未来日期而不是固定某天：集合是有限的，但 FDA 每天都在
+批，写死一个日期会在那天之后静默停止采集。
+
+再跑：
+
+```
+is-active: activating    Result: success
+window 2026 / 2027 / … / 2032 …   ← 正在枚举年份窗口
+```
+
+**副作用值得记下**：`--until 2099-12-31` 会让索引枚举跑到 2099，每多一个年份窗口约 1 秒，**多花约 70 秒**。
+正确写法是让 shell 传当天日期（`--until $(date +%F)`），但那需要 `ExecStart=/bin/sh -c ...`，本轮没做。
+70 秒换一个不会静默停采的边界，这个交换在每周一次的任务上可以接受，但它是个已知的钝角。
