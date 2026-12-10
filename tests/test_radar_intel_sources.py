@@ -7639,7 +7639,9 @@ def test_the_device_page_puts_its_own_numbers_before_the_field_chatter():
     peers = source.index("{_code_peers_block(")
     assert cards < field < peers, "the device's own counts must come first"
     # And still above the numbered sections, which are the deep dive.
-    assert cards < source.index("<h2>1 · 批文与规格</h2>")
+    # Round 711: the section headings now carry id="sN" so the 17-question ledger can link to them.
+    # The claim being tested is the ORDER, so match the heading text, not the tag spelling.
+    assert cards < source.index("1 · 批文与规格</h2>")
 
 
 def test_the_map_says_how_old_its_snapshot_is():
@@ -16240,7 +16242,9 @@ def test_the_device_page_puts_its_own_record_before_field_context():
 
     # The context blocks are no longer emitted before the evidence sections.
     head = pages[pages.index("def device_dossier("):]
-    first_section = head.index("<h2>1 · 批文与规格</h2>")
+    # Round 711: the heading now carries id="s1" so the question ledger can link to it; the claim here
+    # is about ORDER, so match the text and not the tag spelling.
+    first_section = head.index("1 · 批文与规格</h2>")
     assert head.index("_field_topics_line(timeline, store)") > first_section
     assert head.index("_code_peers_block(code_peers") > first_section
     # And they are labelled as background rather than presented as the device's evidence.

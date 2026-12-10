@@ -220,7 +220,7 @@ def ledger_html(rows: list[dict[str, Any]]) -> str:
                          for state, n in sorted(counts.items(), key=lambda kv: -kv[1]))
     body = "".join(
         f'<tr><td>{esc_question(row["question"])}</td>'
-        f'<td class="small muted">{esc_question(row["where"])}</td>'
+        f'<td class="small muted">{where_html(row["where"])}</td>'
         f'<td class="small" style="color:{_STATE_STYLE.get(row["state"], ("", ""))[0]}">'
         f'<b>{_STATE_STYLE.get(row["state"], ("", row["state"]))[1]}</b></td>'
         f'<td class="small muted">{row["why"]}</td></tr>'
@@ -264,7 +264,35 @@ def ledger_html(rows: list[dict[str, Any]]) -> str:
             f'<tbody>{body}</tbody></table></div>')
 
 
+#: §N → the id on that section's `<h2>` in the device dossier.
+_SECTION_IDS = {"§1": "s1", "§2": "s2", "§3": "s3", "§4": "s4", "§5": "s5"}
+
+
 def esc_question(value: Any) -> str:
     """Minimal escaping — the question strings are ours, but `why` can carry section output."""
     text = str(value or "")
     return (text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;"))
+
+
+def where_html(value: Any) -> str:
+    """The 「在哪一节」 cell, with its §N turned into a link to that section.
+
+    Round 711. **Sixteen rows said where the answer is, and none of them could take you there.**
+
+    Measured 2026-12-10 on `/device?query=K263827`: every row's `where` reads like 「§1 批文与规格」 or
+    「§5 相关论文」, and the page is about 500 lines long — so a reader who wants to check 「公开技术参数 → 我们没取到」
+    has to scroll and find the section themselves. The ledger's whole job is to say what the page contains, and
+    the one action it implies (go there) was not available.
+
+    Only the leading `§N` becomes a link; the rest of the string is kept verbatim, because those words name the
+    section's *content* (「（摘要正文）」, 「（材料与工艺原文摘录）」) and a reader needs them to know what to expect.
+    A `where` with no § prefix is returned as plain text — this must not invent a link that goes nowhere
+    (round 710: eleven such links).
+    """
+    text = str(value or "")
+    head = text[:2]
+    target = _SECTION_IDS.get(head)
+    if not target:
+        return esc_question(text)
+    return (f'<a href="#{target}">{esc_question(head)}</a>'
+            + esc_question(text[2:]))

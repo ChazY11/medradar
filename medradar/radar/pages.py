@@ -4809,7 +4809,7 @@ def device_dossier(timeline: Any, *, query: str, store: Any = None,
 
 {_device_evidence_timeline(timeline, store)}
 {_official_and_direct_html(timeline)}
-<h2>1 · 批文与规格</h2>
+<h2 id="s1">1 · 批文与规格</h2>
 <p class="small muted">导出：<a href="/download?kind=device&format=md&q={esc(query)}">Markdown</a>
  · <a href="/download?kind=device&format=csv&q={esc(query)}">CSV</a>
  · <a href="/download?kind=device&format=json&q={esc(query)}">JSON</a>
@@ -4818,18 +4818,18 @@ def device_dossier(timeline: Any, *, query: str, store: Any = None,
 不是第三方测得，引用前请对照原件。</p>
 {clearance_html}
 
-<h2>2 · 现场失效</h2>
+<h2 id="s2">2 · 现场失效</h2>
 <p class="muted small">来源：MAUDE 失效记录。匹配强度决定这条数字有多可信。</p>
 {_maude_coverage_line(store)}
 {failure_html}
 
-<h2>3 · 在研试验</h2>
+<h2 id="s3">3 · 在研试验</h2>
 <p class="muted small">来源：ClinicalTrials.gov。这是"正在做什么"，不是"做成了什么"。</p>
 {trial_split_note}
 {trial_cap_note}
 {trial_html}
 
-<h2>4 · 专利</h2>
+<h2 id="s4">4 · 专利</h2>
 <p class="muted small">{_patent_source_line(patents)}</p>
 {patent_html}
 <p class="muted small"><b>这些专利与这台器械的关系，只有公司级。</b>
@@ -4837,7 +4837,7 @@ def device_dossier(timeline: Any, *, query: str, store: Any = None,
 <b>不是</b>「这些专利用在了这台器械上」。后者属于内部设计信息，
 公开资料里没有，我们不会从公司、产品类别或附图去推。</p>
 
-<h2>5 · 相关论文</h2>
+<h2 id="s5">5 · 相关论文</h2>
 <p class="muted small">来源：已归档全文。提到名称不等于研究这台设备。</p>
 {direct_rows}
 {paper_html}
@@ -8168,7 +8168,7 @@ def company_page(*, data: Mapping[str, Any], suggestions: Sequence[str] = (), al
 {_company_rank_block(data.get("code_ranks") or {}, len(codes))}
 
 {field_block}
-<h2>3 · 在研试验</h2>
+<h2 id="s3">3 · 在研试验</h2>
 <p class="muted small">来源：ClinicalTrials.gov。这是"正在做什么"，不是"做成了什么"。
 <!-- Round 66: /answer reports 274 for 「Biomet」 and this section reports 200, and both were right by their own rule -
      one counts any trial whose title or sponsor contains the word, the other the trials fetched under this name's query
