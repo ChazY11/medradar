@@ -119,15 +119,25 @@ def main(argv: list[str] | None = None) -> int:
             return 0
 
         moved = 0
+        # Round 624. **The order was wrong and it crashed the first `--apply` on the live ledger.**
+        #
+        # Measured 2026-12-10 on `/srv/medradar/data/radar/radar.db`: 2,000 rows, 66 to rewrite, 66 real
+        # duplicates to drop — and the run died at the first `UPDATE` with
+        # `UNIQUE constraint failed: intel_event.event_id`.
+        #
+        # The old loop rewrote first and deleted second. But a row that is *already correct* still occupies its
+        # id, and a row queued for rewriting into that id hits the constraint. Deleting the real duplicates
+        # first frees the ids the rewrites are moving into. Both loops stay inside one transaction, so a
+        # failure still leaves the ledger untouched.
+        removed = 0
+        for old_id in collisions:
+            connection.execute("DELETE FROM intel_event WHERE event_id = ?", (old_id,))
+            removed += 1
         for old_id, new_id in plans:
             if old_id in collisions:
                 continue
             connection.execute("UPDATE intel_event SET event_id = ? WHERE event_id = ?", (new_id, old_id))
             moved += 1
-        removed = 0
-        for old_id in collisions:
-            connection.execute("DELETE FROM intel_event WHERE event_id = ?", (old_id,))
-            removed += 1
         connection.commit()
         print(f"  已改写 {moved} 条 · 删除真重复 {removed} 条")
         return 0
