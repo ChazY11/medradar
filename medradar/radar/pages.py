@@ -2351,16 +2351,32 @@ def _delta_cells(row: Mapping[str, Any]) -> str:
     """
     from .delta_view import classify
 
+    # Round 659b. **A step's count can be a decimal, and `n()` truncates it.**
+    #
+    # `n()` renders `f"{int(value):,}"` — right for row counts, wrong for `free_gb 7.68`, which came out as `7`.
+    # Global `n()` stays as it is (471 call sites, nearly all of them integers); this table formats its own.
+    # The decimal case only became visible after the nightly's `num()` stopped eating the point, so a reader
+    # watching the ledger would have seen `768` → `7` and had no way to tell that 7.68 was the truth.
+    def _step_number(value: Any) -> str:
+        try:
+            number = float(value)
+        except (TypeError, ValueError):
+            return n(value)
+        if number.is_integer():
+            return n(int(number))
+        return f"{number:,.2f}".rstrip("0").rstrip(".")
+
     parts = []
     for item in classify(row.get("counts"), row.get("change")):
         key, value = item["key"], item["value"]
         if item["kind"] == "flat":
-            parts.append(f'{esc(key)} {n(value)} <span class="muted">持平</span>')
+            parts.append(f'{esc(key)} {_step_number(value)} <span class="muted">持平</span>')
         elif item["kind"] == "moved" and item["delta"] is not None:
             sign = "+" if item["delta"] > 0 else "\u2212"
-            parts.append(f'{esc(key)} {n(value)} <span class="muted">{sign}{n(abs(item["delta"]))}</span>')
+            parts.append(f'{esc(key)} {_step_number(value)} '
+                         f'<span class="muted">{sign}{_step_number(abs(item["delta"]))}</span>')
         elif item["kind"] == "uncomparable":
-            parts.append(f'{esc(key)} {n(value)} <span class="muted">无上次可比</span>')
+            parts.append(f'{esc(key)} {_step_number(value)} <span class="muted">无上次可比</span>')
         else:
             parts.append(f'{esc(key)} —')
     return " · ".join(parts)
@@ -2382,11 +2398,23 @@ def _night_deltas(night: Mapping[str, Any]) -> str:
                          f'<td class="small">{_delta_cells(row)}</td></tr>')
     compared = rows[0].get("compared_with") or ""
     return ('<h3>每一步产出了什么</h3>'
+            # Round 659. **One order-of-magnitude jump needs a note, or it reads as an incident.**
+            #
+            # `disk preflight` reported `free_gb 768` until 2026-12-10, because the nightly's `num()` shell helper
+            # used `tr -dc '0-9'` and deleted the decimal point (`7.68` → `768`, `+4.29` → `+429`). The fix is in
+            # `deploy/preprint_nightly.sh`, but the ledger keeps history: the next night writes `7.68`, and the
+            # 「相对上次的变化」 column will show a drop of about 760 GB on a 59 GB disk with no explanation — the
+            # reader's reasonable conclusion is that something ate the disk.
             '<table><thead><tr><th>步骤</th><th>本次计数与相对上次的变化</th></tr></thead>'
             f'<tbody>{"".join(html_rows)}</tbody></table>'
-            f'<p class="small muted">对比上一次运行{f"（{esc(str(compared))}）" if compared else ""}。'
+            f'<p class="small muted">对比上一次运行{f"（{esc(str(compared))}" + "）" if compared else ""}。'
             '「持平」意味着这一步跑了但数量没变——可能是源没有新数据，也可能是源已经不动了；'
-            '这一页区分不了这两者，但把「持平」写出来比显示一个勾要诚实。</p>')
+            '这一页区分不了这两者，但把「持平」写出来比显示一个勾要诚实。</p>'
+            '<p class="small muted"><b>2026-12-10 之前带小数的计数是错的。</b>'
+            '夜间脚本里的取数函数用 <code>tr -dc \'0-9\'</code> 去掉小数点，'
+            '<code>7.68</code> 被记成 <code>768</code>、<code>+4.29</code> 记成 <code>+429</code>，'
+            '所以那一栏的「相对上次变化」会在修复后出现一次约 100 倍的跳变。'
+            '那不是磁盘出事了，是那一格以前多印了两位数字。整数计数（行数、篇数）不受影响。</p>')
 
 
 def _night_summary(night: Mapping[str, Any]) -> str:
