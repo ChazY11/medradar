@@ -17052,7 +17052,7 @@ def test_the_device_timeline_formats_dates_and_refuses_degenerate_model_keys():
     # contradicted the card above it on the same screen. What still holds is that patents stay off the axis for a
     # scope reason, not an absence one.
     assert "批文用 FDA 的决定日期" in html
-    assert "专利有日期" in html
+    assert "专利也有日期" in html
 
     # A degenerate key is refused: `NA` matches millions of unrelated rows.
     for model in ("NA", "1", "UNKNOWN"):
@@ -18716,7 +18716,10 @@ def test_the_timeline_no_longer_claims_patents_have_no_date():
     # Round 651: 「批文确实没有日期可放」 was true until round 611 gave `DocumentSummary` a `decision_date`, and
     # this round put it on the axis. Asserting that sentence now would pin a statement the page has outgrown.
     assert "批文确实没有日期可放" not in pages
-    assert "专利有日期（`bulk_patent.patent_date`" in pages
+    # Round 672: the page no longer prints the table name at the reader. `bulk_patent.patent_date` is an
+    # implementation detail; a reader needs to know the date exists and is company-level, not which column holds
+    # it. The sentence now reads 「专利也有日期（§4 每张专利卡片上的「公开日」就是它）」.
+    assert "专利也有日期" in pages
     # 检查按 SQL 复现规则，不复用页面函数
     assert "organization_norm = ? AND assignee_type = 'applicant'" in tool
     assert "专利（归一化受让人 + 仅申请人行）" in tool

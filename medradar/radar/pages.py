@@ -10698,7 +10698,7 @@ def _device_evidence_timeline(timeline: Any, store: Any, limit: int = 10) -> str
             # them on a device's axis would attribute group-level evidence to one device. Clearances genuinely have no date - the 510(k) sidecars
             # carry only `device_description` and `indications`.
             '批文用 FDA 的决定日期（§1 卡片上那个）。'
-            '专利有日期（`bulk_patent.patent_date`，§4 的「公开日」就是它），但它属于<b>公司</b>而不是这台设备，'
+            '专利也有日期（§4 每张专利卡片上的「公开日」就是它），但它属于<b>公司</b>而不是这台设备，'
             '放到这台设备的轴上会把公司级证据算成单台器械的证据，所以留在 §4。两者不在轴上，都不是没有发生。</p>'
             f'<div class="card"><table><thead><tr><th>日期</th><th>来源</th><th>发生了什么</th></tr></thead>'
             f'<tbody>{rows}</tbody></table></div>{gap}')
