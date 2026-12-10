@@ -53,7 +53,11 @@ UNITS: dict[str, tuple[str, str]] = {
     # electrical
     "v": ("V", "voltage"), "mv": ("mV", "voltage"), "kv": ("kV", "voltage"),
     "ma": ("mA", "current"), "µa": ("µA", "current"), "ua": ("µA", "current"),
-    "w": ("W", "power"), "mw": ("mW", "power"),
+    "w": ("W", "power"), "mw": ("mW", "power"), "kw": ("kW", "power"),
+    # Round 648: 220 Watts was invisible because only the symbol was listed. Manufacturers write the
+    # word out as often as the symbol, and K250657 states its maximum output that way.
+    "watt": ("W", "power"), "watts": ("W", "power"),
+    "kilowatt": ("kW", "power"), "kilowatts": ("kW", "power"),
     "hz": ("Hz", "frequency"), "khz": ("kHz", "frequency"), "mhz": ("MHz", "frequency"),
     "ghz": ("GHz", "frequency"), "bps": ("bps", "rate"),
     # temperature
@@ -121,7 +125,7 @@ PLAUSIBLE: dict[str, tuple[float, float]] = {
     # electrical
     "V": (0.001, 100000.0), "mV": (0.0001, 100000.0), "kV": (0.001, 500.0),
     "mA": (0.0001, 20000.0), "µA": (0.0001, 1000000.0),
-    "W": (0.0001, 20000.0), "mW": (0.0001, 100000.0),
+    "W": (0.0001, 20000.0), "mW": (0.0001, 100000.0), "kW": (0.0001, 200.0),
     "Hz": (0.01, 1000000.0), "kHz": (0.001, 1000.0), "MHz": (0.0001, 200.0),
     "GHz": (0.00001, 20.0), "bps": (1.0, 1000000000.0),
     # temperature, negative allowed
@@ -229,7 +233,18 @@ def _has_spec_cue(clause: str) -> bool:
 #: and "DO NOT SEND YOUR COMPLETED FORM TO THE PRA STAFF EMAIL ADDRESS" both yielded parameters
 #: ("22.9 cm", "79 h"). They are the two largest junk classes and both are exactly matchable.
 BOILERPLATE_MARKERS = (
-    "page ", " of 1", " of 2", " of 3", " of 4", " of 5", " of 6", " of 7", " of 8", " of 9",
+    # Round 648. **`" of 2"` matched `"output of 220 Watts"`.**
+    #
+    # Measured 2026-12-10 on `K250657` (`indications`): the clause
+    #
+    #     Both offer monopolar and bipolar modes at approximately 350 kHz and a maximum power output of
+    #     220 Watts.
+    #
+    # was dropped as page furniture because `"of 2"` is a prefix of `"of 220"` — so a real frequency and a
+    # real power output were filtered out by a page-number marker. Every entry here now ends with a space,
+    # and the page-number forms carry their own `"page "` prefix (already in the list), so `1 of 12` is still
+    # caught while `output of 220` is not.
+    "page ", " of 1 ", " of 2 ", " of 3 ", " of 4 ", " of 5 ", " of 6 ", " of 7 ", " of 8 ", " of 9 ",
     "do not send", "omb ", "paperwork reduction", "form approved", "pra ", "expiration date",
     "according to the paperwork", "public reporting burden", "table of contents",
     "confidential", "all rights reserved", "fda form", "cdrh", "rev. ", "version ",
