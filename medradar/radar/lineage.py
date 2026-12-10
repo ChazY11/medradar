@@ -109,6 +109,15 @@ def connect(path: str) -> sqlite3.Connection:
     connection = sqlite3.connect(path, timeout=60)
     connection.row_factory = sqlite3.Row
     connection.executescript(SCHEMA)
+    # Round 720b. **CREATE TABLE IF NOT EXISTS cannot add a column to a table that already exists.**
+    # The production table was created by round 704 without a `source` column, so folding the nightly pass
+    # failed with "table k510_lineage has no column named source" on the real database while passing every
+    # test on a freshly created one. Migrate in place rather than asking a human to drop a table.
+    columns = {str(row[1]) for row in connection.execute("PRAGMA table_info(k510_lineage)")}
+    if "source" not in columns:
+        connection.execute(
+            "ALTER TABLE k510_lineage ADD COLUMN source TEXT NOT NULL DEFAULT 'corpus510k'")
+        connection.commit()
     return connection
 
 
