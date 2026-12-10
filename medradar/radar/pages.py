@@ -1303,7 +1303,10 @@ def _clearance_block(number: str, summary: Any, specs: Mapping[str, Any] | None,
             if _days is not None and _days >= 0:
                 extras.append(f'受理 {esc(_recv)}（{_days} 天）')
         tail = f' <span class="muted small">· {" · ".join(extras)}</span>' if extras else ''
-        return (f'<div class="card"><h4>{head}{tail}</h4>'
+        # Round 717b. **The gap branch is the one most readers hit, and it was the branch without the
+        # link.** Its own comment above says the date belongs here too; the origin file belongs here for
+        # the same reason: 「we could not split this」 must not also mean 「you cannot check it」.
+        return (f'<div class="card"><h4>{head}{tail} {_original_pdf_link(number)}</h4>'
                 + gap_note(summary.gap) + "</div>")
     sections = summary.sections or {}
     rows = "".join(
