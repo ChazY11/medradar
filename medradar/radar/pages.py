@@ -1268,6 +1268,34 @@ def _pdf_link_record(k_number: str) -> dict[str, Any] | None:
     return (_PDF_LINK_CACHE.get("index") or {}).get(value)
 
 
+def _section_coverage_note(summary: Any) -> str:
+    """Say how much of the document the section table actually covers.
+
+    Round 719. **The 章节构成 table read like an outline of the whole document and covered 57 % of it.**
+    Measured 2026-12-10 on the sidecars: `K263827` has 16,974 characters and seven sections summing to
+    9,655 — **7,319 characters (43 %) sit outside every heading**, because `split_sections()` keeps only
+    text under headings it recognised. `K100037` covers 96 %; the share varies by document.
+
+    Two honest options existed: invent offsets by summing section lengths — which would put a reader at the
+    wrong place in the PDF and is exactly the substitution this project forbids — or state what the table
+    covers. This is the second. A reader who wants the missing 43 % can open the file, which the card links.
+    """
+    sections = getattr(summary, "sections", None) or {}
+    total = int(getattr(summary, "text_chars", 0) or 0)
+    if not sections or total <= 0:
+        return ""
+    covered = sum(len(value) for value in sections.values())
+    share = covered / total if total else 0.0
+    if share >= 0.98:
+        return ('<p class="muted small">这张表覆盖全文 '
+                f'{covered:,} / {total:,} 字符（{share:.0%}）。</p>')
+    return ('<p class="muted small">这张表<b>只覆盖全文的一部分</b>：'
+            f'{covered:,} / {total:,} 字符（<b>{share:.0%}</b>）。'
+            f'剩下 <b>{total - covered:,}</b> 字符在标题之外（前言、表格、页脚），'
+            '分段器只保留它认得的标题下面的正文——<b>那些内容没有丢，只是没有段名</b>，'
+            '在原件 PDF 里都能读到。</p>')
+
+
 def _original_pdf_link(k_number: Any, *, label: str = "原件 PDF") -> str:
     """Link to the FDA file this page's text was extracted from, **and say whether it was checked**.
 
@@ -1428,9 +1456,14 @@ def _clearance_block(number: str, summary: Any, specs: Mapping[str, Any] | None,
   {_shifted_text_note(summary)}
   <div class="small muted">章节构成</div>
   <table><thead><tr><th>字符</th><th>章节</th></tr></thead><tbody>{rows}</tbody></table>
+  {_section_coverage_note(summary)}
   {spec_html}
   {materials_html}
   <h3 id="s1-text">原文</h3>
+  {_original_pdf_link(number, label="原件 PDF（按段名在这一份里搜）")}
+  <p class="muted small">下面每段是<b>厂家原文摘录</b>，不是我们的转述。分段器不保存字符偏移，
+  所以这里<b>不给区间</b>——用段名在打开的 PDF 里搜。上方 A 级段落给了精确区间，因为它读的是
+  存了偏移的那张表（<code>fda_document_section</code>）。</p>
   {details or '<p class="muted small">没有可读章节。</p>'}
 </div>"""
 
