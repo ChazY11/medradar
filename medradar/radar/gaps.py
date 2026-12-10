@@ -24,6 +24,16 @@ GAP_TEXT: dict[str, str] = {
     "document_not_published_by_fda": "FDA 没有公布这份文件的正文",
     "document_present_but_unreadable": "文件在，但正文不可读",
     "section_absent_from_document": "这份文件里没有这一章节——不是我们没提取，是原文就没有",
+    #: ENG-249：这两个 code 由 specs/material 侧新引入，CI 的「每个 code 都必须有解释」检查
+    #: 立刻抓到它们会让页面只显示一个裸 code——那比不说还糟。
+    "no_material_statement_in_summary": (
+        "这份摘要里没有材料声明——FDA 的 510(k) 摘要与 PMA SSED 都**不要求**逐项列出材料，"
+        "所以缺这一项常见于合规文件本身，不是我们漏抓。另外，材料信息更常出现在标签（Labeling）里。"
+    ),
+    "no_sections_to_read": (
+        "这份文件没有可读章节——正文要么没解出文字流，要么整篇没有可识别的章节标题。"
+        "上面若有字数说明，那就是「有字但分不出章节」；若字数为 0，则是文本层本身就没有。"
+    ),
     "sections_present_but_not_split": (
         "这份文件有正文（下面给了字数），但我们没能把它分成章节——卡在我们的分段器，"
         "不是原文没有内容。常见的三种原因：扫描件的 OCR 把标题打散了；厂家用的是欧洲模板"
