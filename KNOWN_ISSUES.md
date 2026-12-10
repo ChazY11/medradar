@@ -5730,3 +5730,84 @@ AZURION   22 行 · MITRACLIP 13 行 · FREESTYLE LIBRE 7 行
 
 **R13 教过一次：覆盖 100% 可以毫无信息。这一轮是同一形状的第二次：337,725 个候选对剩 3 个，
 而那 3 个恰好示范了两种禁止的包装。**
+
+
+---
+
+## 2026-12-10 · R15：产品名从批文里长出来了（17,773 个），而它们匹配论文时又长出了 `device`
+
+### 找到了那个干净字段
+
+`submission_identity` 段落本身就是 `Device Name <产品名>`：
+
+```
+K212378  Device Name Arsenal Ankle Plating System
+K122826  Page I of I Device Name PreView® Forward-Looking IVUS Catheter and Laptop System
+K173219  Device Name CAMPYLOBACTER CHEK
+```
+
+**这是 R14 缺的那张词表的来源**——从我们已有的 510(k) 正文长出来，不是从 UDI 品牌列猜。
+
+### 抽取需要截断，因为字段没有边界
+
+600 份抽样里 38 % 含「Device Name」，而朴素捕获会越过字段：
+
+```
+K173372  ExactechGPS Total Shoulder Application Regulation Number: 21 CFR 882.4
+K212336  K182834 (Predicate Device) CS-series-FP with optional CA-100S (This Su…
+K230559  / Manufacturer Primary Predicate K161719 Salter Labs Bubble Humidifier
+```
+
+所以捕获在下一个字段标签处停（`regulation / manufacturer / predicate / model / classification /
+product code / 21 CFR / primary / established name / trade name / applicant / address / this submission`），
+首字符是 K 号或数字的直接丢弃，括号不闭合的丢弃。**每行还存来源段与原句**，错的抽取看得见。
+
+### 全量结果
+
+```
+扫 51,320 份 · 抽到产品名 17,773（35%）· 不同产品名 16,375
+product_name 表：17,773 行
+```
+
+样本质量（多数可用）：
+
+```
+K212378 「Arsenal Ankle Plating System」
+K100124 「FASTx™ Sternal Intraosseous Device」
+K100137 「SIDEKICK® Circular Fixator System: Struts and Hinges」
+K100123 「Acumed Wrist Arthrodesis Plate System」
+```
+
+### 然后拿它去匹配论文，第三次长出通用词
+
+```
+118 篇  K102608 「device」      e.g. Use of Cellular-Enabled Remote Patient Monitoring Device…
+109 篇  K170209 「impact」      e.g. Organisational Impact of a Remote Patient Monitoring System…
+  8 篇  K173294 「magnesium」
+  8 篇  K192968 「identify」
+  4 篇  K232809 「description」
+  3 篇  K101751 「unique」
+```
+
+**来源**：有的 `submission_identity` 捕获只剩下一个词（字段本身就是单词，或截断规则把它切到一个词）。
+
+### 三次同一形状
+
+| 轮 | 词表 | 结果 |
+| --- | --- | --- |
+| R13 | `brand_token`（654,423） | 命中 100% 论文，全是 `with`/`case`/`patient` |
+| R14 | `udi_device.brand_name`（337,725 对） | 3 个命中，全是公司级或通用词 |
+| R15 | 批文产品名（16,375 个） | 头部是 `device`(118)、`impact`(109) |
+
+**根因一次比一次清楚：自动长出来的词汇表，永远含通用词，而匹配端从不过问「这个词能不能识别一台器械」。**
+所以过滤不能放在词表里（每个来源都要重新想一遍），**必须放在匹配端，而且必须是一条能被量出来的规则**。
+
+### 下一轮必须先做的事（写死，不靠记性）
+
+给匹配端加**特异性闸门**：
+
+1. 名字至少 **2 个词**，或单字长度 ≥ 8 且不在通用词表里；
+2. 名字不落在通用词表（`device / impact / system / test / identify / description / unique / magnesium …`）；
+3. 命中之后**还要求公司名共现**（`_company_stem`，R14 已实现）。
+
+**三条同时满足才写链接。** 并且先干跑报数，`--apply` 才写——R14 已经证明这个开关救了 102 条错行。
