@@ -41,12 +41,25 @@ from medradar.radar.documents import derive_510k_pdf_url  # noqa: E402
 UA = "medradar-pdf-link-check/1 (+https://medradar.icu)"
 
 
-def _pending(db: str, limit: int, fresh_days: int) -> list[str]:
-    """Distinct K numbers from the register with no fresh check row."""
+def _pending(db: str, limit: int, fresh_days: int, order: str = "newest") -> list[str]:
+    """Distinct K numbers from the register with no fresh check row.
+
+    Round 718b. **The first version had no ORDER BY, and the first 60 rows it returned were all
+    K000xxx** — the year-2000 prefix, which is exactly the cohort FDA never posted. It recorded 60/60
+    404 and looked like the URL rule was broken, while a random 24-sample of the same population had
+    resolved 21. The rule was fine; the sample was a sorted prefix.
+
+    
+ewest (default) checks the modern cohort first, because that is what the device pages actually
+    show. 
+andom exists so a measured rate is not a rate about one decade.
+    """
+    clause = "ORDER BY submission_number DESC" if order == "newest" else (
+        "ORDER BY RANDOM()" if order == "random" else "")
     con = sqlite3.connect(db, timeout=60)
     rows = con.execute(
         "SELECT DISTINCT UPPER(submission_number) FROM udi_premarket"
-        " WHERE submission_number LIKE 'K%'"
+        f" WHERE submission_number LIKE 'K%' {clause}"
     ).fetchall()
     con.close()
     ref = fda_documents.connect(db)
@@ -94,6 +107,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--sleep", type=float, default=0.4, help="seconds between requests")
     parser.add_argument("--timeout", type=float, default=45.0)
     parser.add_argument("--fresh-days", type=int, default=30, help="re-check older than this")
+    parser.add_argument("--order", choices=("newest", "random", "none"), default="newest",
+                        help="which cohort to check first")
     parser.add_argument("--summary", action="store_true", help="print the recorded distribution")
     args = parser.parse_args(argv)
 
@@ -113,7 +128,7 @@ def main(argv: list[str] | None = None) -> int:
                 print(f"  可打开率: {ok / total:.1%}")
             return 0
 
-        targets = _pending(args.db, 10**9 if args.all else args.limit, args.fresh_days)
+        targets = _pending(args.db, 10**9 if args.all else args.limit, args.fresh_days, args.order)
         print(f"  待核验 {len(targets):,} 个 K 号", flush=True)
         counts: dict[int, int] = {}
         for index, k_number in enumerate(targets, 1):
