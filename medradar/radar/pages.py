@@ -1308,7 +1308,7 @@ def _clearance_block(number: str, summary: Any, specs: Mapping[str, Any] | None,
             mats_rows = _mention_rows(mats)
             proc_rows = _mention_rows(procs)
             materials_html = (
-                '<div class="small muted">材料与工艺（原文摘录）</div>'
+                '<div class="small muted" id="s1-materials">材料与工艺（原文摘录）</div>'
                 '<p class="muted small">下面是厂家在摘要里自己写的句子，'
                 '<b>「词」那一列是我们用来定位它的</b>，不是我们归纳出的成分表。'
                 '公开摘要不写内部设计、BOM 或工艺参数，看到什么就引什么。</p>'
@@ -1326,7 +1326,7 @@ def _clearance_block(number: str, summary: Any, specs: Mapping[str, Any] | None,
                     "、".join(esc(f"{item['value']} {item['unit']}") for item in items[:6]))
                 for quantity, items in list(by_qty.items())[:8])
             spec_html = (
-                '<h3>厂家自己写的规格</h3>'
+                '<h3 id="s1-specs">厂家自己写的规格</h3>'
                 '<p class="muted small">从 510(k) 正文提取，不是第三方测得。'
                 f'本次提取 {n(specs.get("count"))} 条，'
                 f'丢弃 {n(specs.get("rejected_implausible"))} 条物理上不可能的数值。</p>'
@@ -1344,7 +1344,7 @@ def _clearance_block(number: str, summary: Any, specs: Mapping[str, Any] | None,
   <table><thead><tr><th>字符</th><th>章节</th></tr></thead><tbody>{rows}</tbody></table>
   {spec_html}
   {materials_html}
-  <h3>原文</h3>
+  <h3 id="s1-text">原文</h3>
   {details or '<p class="muted small">没有可读章节。</p>'}
 </div>"""
 

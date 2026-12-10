@@ -292,6 +292,18 @@ def where_html(value: Any) -> str:
     text = str(value or "")
     head = text[:2]
     target = _SECTION_IDS.get(head)
+    # Round 714. **Seven of the sixteen rows point at §1, and §1 is 11,818 characters.**
+    #
+    # Measured 2026-12-10: the ledger's §1 rows name three different sub-blocks — 「（摘要正文）」,
+    # 「（材料与工艺原文摘录）」, 「规格」 — and all of them landed at the top of the section. A reader who asked
+    # 「公开技术参数」 arrived at the clearance card and had to find the specs table themselves, inside a section
+    # four screens long. The parenthetical was already telling them which block; now the link goes there.
+    if target == "s1":
+        for needle, sub in (("摘要正文", "s1-text"), ("材料与工艺", "s1-materials"),
+                            ("规格", "s1-specs"), ("血缘", "s1")):
+            if needle in text:
+                target = sub
+                break
     if not target:
         return esc_question(text)
     return (f'<a href="#{target}">{esc_question(head)}</a>'
