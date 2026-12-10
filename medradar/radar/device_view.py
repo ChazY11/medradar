@@ -465,8 +465,19 @@ def resolve(reference, query: str, *, limit: int = 25,
     # three characters or more - not only identifier-shaped input: `DCTclock` has no digit and used to skip this entirely, then pay ~800 ms
     # for a scan of 5,258,159 rows. If the index exists and answers "nothing", no substring of this column can match, so the scan below is
     # skipped rather than repeated to prove the same absence.
+    # Round 644. **A letter-only query is a name, not a model number.**
+    #
+    # Measured 2026-12-10 on `/device?query=Micra`: the page resolved to `CARDINAL HEALTH` /
+    # `SBA24MICRA` (a Cardinal Health 200 LLC product) instead of Medtronic's Micra pacemaker, and the papers
+    # section then listed 「命中词：cardinal、cardinalhealth、sba24micra」 — the tokens were right for that device,
+    # and it was the wrong device.
+    #
+    # The cause is this branch running before the brand search: `_model_fts` matched `SBA24MICRA` against the
+    # query `Micra`, `refs` became non-empty, and every name path below is guarded by `if not refs:`. A model
+    # number contains a digit; a brand name usually does not. So the model index is asked first only when the
+    # query is identifier-shaped, exactly as the case-insensitive fallback below already does.
     model_fts_usable = False
-    if not refs:
+    if not refs and any(ch.isdigit() for ch in text):
         fts_rows, model_fts_usable = _model_fts(reference, text, limit)
         if fts_rows:
             add(fts_rows, "version_or_model")
