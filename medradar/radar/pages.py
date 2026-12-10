@@ -1147,6 +1147,9 @@ def _identifier_chips(ref: Any) -> str:
     return "".join(parts)
 
 
+from .questions import ledger_html, question_rows  # noqa: E402 - circular-safe: questions imports nothing
+
+
 def _matched_by_label(value: str | None) -> str:
     """How this device was found, in words a reader can act on.
 
@@ -4692,6 +4695,9 @@ def device_dossier(timeline: Any, *, query: str, store: Any = None,
 
     gaps = "".join(gap_note(code) for code in dict.fromkeys(timeline.gaps or []))
 
+    # Round 685. The 17-question ledger, built from the objects this page already holds. It opens no query
+    # of its own; `questions.py` only counts what the sections produced.
+    _question_ledger = ledger_html(question_rows(timeline, failures, trials, patents, papers))
     body = f"""
 {_device_crumbs(head)}
 <h1>{esc(head.brand_name or head.version_or_model or query)}</h1>
@@ -4706,6 +4712,7 @@ def device_dossier(timeline: Any, *, query: str, store: Any = None,
      past two sections about other things to learn whether this device is cleared. -->
 {_device_verdict(head, failures, store)}
 <div class="grid" style="margin-top:12px">{summary_cards}</div>
+{_question_ledger}
 {zero_notes_html}
 {shelf}
 

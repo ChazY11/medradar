@@ -1,0 +1,188 @@
+"""The 17 questions a competitor analysis asks, answered on one screen.
+
+Why this exists
+---------------
+`/device` grew section by section: clearances, failures, trials, patents, papers, gaps. Each section was written
+when its data became available, and a reader who wanted to know "how complete is this page" had to scroll about
+fourteen screens and count. Measured 2026-12-10 on `/device?query=K263827`: eleven h2 headings, five of them
+numbered, plus 「哪些信息仍未知」 and 「无法回答的部分」 — accurate, and impossible to see at once.
+
+This module answers a different question from any single section: **given this device, which of the questions an
+engineer would ask have an answer here, which do not, and why.** It reads only objects the page already built;
+it opens no query of its own.
+
+The honest part
+---------------
+A row saying 「有」 must point at the section that holds it, and a row saying 「没有」 must say whether the blank is
+our gap or the world's. Three states, not two:
+
+* **有** — the section has content.
+* **我们没取到** — the data exists publicly and our chain is broken (a clearance with no linked UDI row, a
+  sponsor name never searched). The reader can wait for us.
+* **公开资料里没有** — no public source carries this for any device (internal design, whether a patent is used in
+  a product). The reader must look elsewhere.
+
+Collapsing the last two into one 「没有」 is the defect this file exists to prevent: they lead a reader to opposite
+next actions.
+"""
+
+from __future__ import annotations
+
+from typing import Any
+
+
+def _has(value: Any) -> bool:
+    """True when a section actually produced something. A zero and a `None` are both empty here."""
+    if value is None:
+        return False
+    if isinstance(value, (int, float)):
+        return value > 0
+    try:
+        return len(value) > 0
+    except TypeError:
+        return bool(value)
+
+
+def _clearance_text(timeline: Any) -> bool:
+    """Whether any clearance carries a parsed summary section."""
+    official = getattr(timeline, "official", None) or {}
+    for _number, sections in (official or {}).items():
+        if sections:
+            return True
+    return False
+
+
+def question_rows(timeline: Any, failures: Any, trials: Any, patents: Any, papers: Any) -> list[dict[str, Any]]:
+    """One row per question: what it is, where it is answered, and which kind of blank it is.
+
+    Order follows the list the founder wrote, so a reader comparing the page against that list finds them in the
+    same order. `where` is the section heading a reader can scroll to; an empty string means the page has no
+    section for it.
+    """
+    clearances = getattr(timeline, "clearances", None) or {}
+    specs = getattr(timeline, "specs", None) or {}
+    materials = getattr(timeline, "materials", None) or {}
+    areas = getattr(timeline, "areas", None) or {}
+
+    spec_count = sum(len(v or []) for v in specs.values())
+    material_count = sum(len(v or []) for v in materials.values())
+    has_text = _clearance_text(timeline)
+    decision_codes = {getattr(s, "decision_code", None) for s in clearances.values()}
+    decision_codes.discard(None)
+    has_predicate = any(getattr(s, "predicate", None) for s in clearances.values())
+
+    failure_events = getattr(failures, "events", None)
+    trial_count = int(getattr(trials, "trials", 0) or 0)
+    patent_count = int(getattr(patents, "patents", 0) or 0)
+    paper_count = int(getattr(papers, "papers", 0) or 0)
+    direct_papers = int(getattr(papers, "direct", 0) or 0)
+
+    rows: list[dict[str, Any]] = []
+
+    def add(question: str, where: str, state: str, why: str = "") -> None:
+        rows.append({"question": question, "where": where, "state": state, "why": why})
+
+    # 1–2. Both live in the clearance summary text; the page has one section for them (§1).
+    add("产品是什么、解决什么临床问题", "§1 批文与规格",
+        "有" if has_text else ("我们没取到" if clearances else "我们没取到"),
+        "" if has_text else "没有读到 510(k) 摘要正文——这台器械没有关联批文，或摘要未公开")
+    add("核心工作原理", "§1 批文与规格（摘要正文）",
+        "有" if has_text else "我们没取到",
+        "" if has_text else "原理写在摘要正文里；正文没有，就没有可读的来源")
+    # 3. Modules and parts — the page quotes material/process clauses, it does not draw a BOM.
+    add("由哪些功能模块和关键部件组成", "§1（材料与工艺原文摘录）",
+        "部分" if material_count else "公开资料里没有",
+        "" if material_count else "公开摘要不列部件清单；BOM 属内部资料")
+    # 4. Route — FDA's own classification, not our inference.
+    add("采用什么技术路线", "器械类别 + 同法规号下的其他器械名",
+        "部分" if areas else "我们没取到",
+        "" if areas else "产品码分类库里没有这个码")
+    # 5. Published parameters.
+    add("公开技术参数", "§1 规格",
+        "有" if spec_count else "我们没取到",
+        f"{spec_count} 条" if spec_count else "摘要里没有带单位的数值")
+    # 6. Generation change — the predicate claim.
+    add("与上一代相比的技术变化", "§1 血缘",
+        "有" if has_predicate else ("公开资料里没有" if clearances else "我们没取到"),
+        "" if has_predicate else "这份批文没有声称前代，也没有别的批文声称它是前代")
+    # 7. Materials and processes.
+    add("新材料 / 新结构 / 新算法 / 新工艺", "§1（材料与工艺原文摘录）",
+        "部分" if material_count else "我们没取到",
+        f"{material_count} 条原文摘录" if material_count else "摘要里没有出现材料或工艺词")
+    # 8–9. Papers, split by whether they study the device or its principle.
+    add("哪些论文直接研究它", "§5 相关论文",
+        "有" if direct_papers else "我们没取到",
+        f"{direct_papers} 篇标题级" if direct_papers else "已入库的论文里没有提到这个名称")
+    add("哪些论文解释其基础原理", "§5 相关论文",
+        "部分" if paper_count else "我们没取到",
+        f"共 {paper_count} 篇，其中标题级 {direct_papers} 篇" if paper_count else "已入库的论文里没有提到这个名称")
+    # 10. Patents — company-level only, and the row says so.
+    add("哪些专利可能相关", "§4 专利",
+        "部分" if patent_count else "我们没取到",
+        f"{patent_count} 件，<b>公司级</b>受让人匹配，不是这台器械的专利" if patent_count
+        else "这个受让人名下没有命中")
+    # 11. The one that is unavailable for every device, not just this one.
+    add("是否有证据证明专利实际应用于它", "§4 专利",
+        "公开资料里没有",
+        "专利与产品的对应关系属于企业内部设计信息；公开资料里没有任何来源能证明某件专利用在某台器械上")
+    # 12–13. Trials and what FDA relied on.
+    add("临床前实验、性能测试与临床试验", "§3 在研试验",
+        "部分" if trial_count else "我们没取到",
+        f"{trial_count} 项，<b>按申办方</b>检索，不等于这台设备自己的试验" if trial_count
+        else "这个申办方名下没有命中")
+    add("FDA 依据什么证据批准", "§1 批文与规格（摘要正文）",
+        "有" if (has_text or decision_codes) else "我们没取到",
+        ("决定代码：" + "、".join(sorted(str(c) for c in decision_codes))) if decision_codes else "")
+    # 14. Failures.
+    add("公开故障召回与技术风险", "§2 现场失效",
+        "部分" if _has(failure_events) else "我们没取到",
+        f"{failure_events} 条" if _has(failure_events)
+        else "已扫过的窗口里没有匹配记录——不等于没有发生")
+    # 15. Competitors — three lanes, each with its own limit.
+    add("采用不同技术路线的直接竞品", "同一产品码下还有谁 + 同法规号下的其他器械名",
+        "部分" if areas else "我们没取到",
+        "同产品码的对手已列全；跨技术路线需要人判断，页面只给候选")
+    # 16. What is still unknown — the page's own gap summary.
+    gaps = getattr(timeline, "gaps", None) or []
+    add("哪些技术信息仍未知", "哪些信息仍未知",
+        "有", f"{len(gaps)} 条已声明的空缺" if gaps else "五节都有内容")
+
+    return rows
+
+
+_STATE_STYLE = {
+    "有": ("var(--ok)", "有"),
+    "部分": ("var(--warn, #b45309)", "部分"),
+    "我们没取到": ("var(--bad)", "我们没取到"),
+    "公开资料里没有": ("var(--muted, #6b7280)", "公开资料里没有"),
+}
+
+
+def ledger_html(rows: list[dict[str, Any]]) -> str:
+    """The table. Placed near the top, because its whole point is to be seen before the sections."""
+    if not rows:
+        return ""
+    counts: dict[str, int] = {}
+    for row in rows:
+        counts[row["state"]] = counts.get(row["state"], 0) + 1
+    summary = " · ".join(f"{_STATE_STYLE.get(state, ('', state))[1]} {n}"
+                         for state, n in sorted(counts.items(), key=lambda kv: -kv[1]))
+    body = "".join(
+        f'<tr><td>{esc_question(row["question"])}</td>'
+        f'<td class="small muted">{esc_question(row["where"])}</td>'
+        f'<td class="small" style="color:{_STATE_STYLE.get(row["state"], ("", ""))[0]}">'
+        f'<b>{_STATE_STYLE.get(row["state"], ("", row["state"]))[1]}</b></td>'
+        f'<td class="small muted">{row["why"]}</td></tr>'
+        for row in rows)
+    return ('<div class="card"><h4>17 个问题，这一页答了哪几条</h4>'
+            f'<p class="small muted">{summary} —— '
+            '<b>「我们没取到」与「公开资料里没有」是两件事</b>：前者可以等我们补，后者要换个地方找。'
+            '这张表只汇总下面各节已经产出的内容，自己不生成任何事实。</p>'
+            '<table><thead><tr><th>问题</th><th>在哪一节</th><th>状态</th><th>为什么</th></tr></thead>'
+            f'<tbody>{body}</tbody></table></div>')
+
+
+def esc_question(value: Any) -> str:
+    """Minimal escaping — the question strings are ours, but `why` can carry section output."""
+    text = str(value or "")
+    return (text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;"))
