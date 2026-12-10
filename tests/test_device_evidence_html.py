@@ -119,7 +119,6 @@ def test_the_not_found_page_still_shows_brand_level_evidence():
     改前：页面只说「没有找到」；改后：把品牌级证据一并摆出来。
     """
     source = (ROOT / "medradar" / "radar" / "pages.py").read_text(encoding="utf-8")
-    marker = source.index("没有找到「{esc(query)}」")
-    window = source[marker:marker + 2600]
-    assert "brand_evidence" in window, "空结果页必须带上我们已有的品牌级证据"
-    assert "_official_and_direct_html(timeline)" in window
+    assert "brand_evidence = _official_and_direct_html(timeline)" in source, (
+        "空结果页必须先算出我们已有的品牌级证据")
+    assert "+ brand_evidence)" in source, "并把它拼进页面 body"
