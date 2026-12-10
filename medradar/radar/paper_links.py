@@ -66,8 +66,8 @@ def links_for(path: str, brand: str | None, *, limit: int = 20) -> list[dict[str
     name = str(brand or "").strip()
     if not name:
         return []
-    connection = sqlite3.connect(f"file:{path}?mode=ro", uri=True)
     try:
+        connection = sqlite3.connect(f"file:{path}?mode=ro", uri=True)
         # Round 643. **The two sides spell the same product differently.**
         #
         # `paper_device_link.brand` comes from the paper side and is a bare brand token (`WATCHMAN`); the register
@@ -94,8 +94,9 @@ def links_for(path: str, brand: str | None, *, limit: int = 20) -> list[dict[str
             (LEVEL_TITLE, name, name.split("™")[0].split("®")[0].strip(),
              name.split("™")[0].split("®")[0].strip(), int(limit)),
         ).fetchall()
-    finally:
-        connection.close()
+    except Exception:
+        # 表不存在（新库/测试库）时返回空：证据缺失不能让页面 500。
+        return []
     return [{"year": row[0], "paper_id": row[1], "pmid": row[2], "title": row[3],
              "company": row[4], "match_level": row[5]} for row in rows]
 
