@@ -77,8 +77,17 @@ SECTION_PATTERNS: tuple[tuple[str, str], ...] = (
     ("submission_identity", r"(?:510\s*\(?\s*k\s*\)?\s*number|purpose\s+for\s+submission)"),
     ("measurand", r"measurand|analyte"),
     ("test_type", r"type\s+of\s+test"),
+    # Round 633. **Measured on the summary inside `K183524.pdf`**, whose lettered list reads
+    # `B. Device Name:` / `C. Predicate Device:` / `D. 510(k) Summary:`.
+    #
+    # Without these two the extracted text (3,808 characters) fell entirely into `applicant_identity` as one
+    # 3,660-character block: the answer was there and unreadable. The existing `device_names` pattern only
+    # accepted 「Proprietary and Established Names」 / 「Trade or Proprietary Names」 — the OMB form's own
+    # wording, not the manufacturer's.
+    ("device_names", r"proprietary\s+(?:and|&)\s+established\s+names?|trade\s+or\s+proprietary\s+names?"
+                     r"|(?:formal\s*/\s*trade|trade\s*/\s*device|device)\s+name"),
+    ("predicate_device", r"predicate\s+devices?(?!\s+[a-z])"),
     ("applicant_identity", r"applicant|submitter|establishment\s+registration"),
-    ("device_names", r"proprietary\s+(?:and|&)\s+established\s+names?|trade\s+or\s+proprietary\s+names?"),
     ("regulatory_info", r"regulatory\s+information|device\s+class(?:ification)?"),
     ("intended_use", r"intended\s+use"),
 )
@@ -103,7 +112,8 @@ SECTION_MIN_CHARS = 40
 #:
 #:     1  the patterns as first written
 #:     2  pre-2013 lettered headings + European `2 Device name :` numbering + the 29-shift decode
-SECTION_PARSER_VERSION = 2
+#:     3  `B. Device Name:` / `C. Predicate Device:` — measured on the summary inside `K183524.pdf`
+SECTION_PARSER_VERSION = 3
 
 #: Lines that are form instructions rather than a manufacturer's statement.
 _FORM_SCAFFOLDING = re.compile(
