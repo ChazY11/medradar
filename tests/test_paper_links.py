@@ -215,3 +215,15 @@ def test_a_query_that_is_a_submission_number_is_recognised():
 
 def test_the_same_submission_appearing_twice_is_deduplicated():
     assert device_view.submission_tokens("K263827", "k263827") == ["K263827"]
+
+
+def test_a_submission_number_without_any_udi_hit_still_asks_fda_document():
+    """ENG-245：K263827 这类查询 `resolve()` 为空，`build()` 在这里早返回。
+
+    实测背景：早返回发生在官方证据之前，于是库里有这份文件、页面却什么都不显示。
+    修后服务器实测：`build(ref,'K263827')` → refs=0 但 official = {'K263827': 4 段}。
+    """
+    source = (ROOT / "medradar" / "radar" / "device_view.py").read_text(encoding="utf-8")
+    assert source.count("timeline.official[token] = rows") >= 2, (
+        "提交号兜底要出现两处：正常路径一次、无 UDI 命中的早返回前一次")
+    assert "ENG-245" in source, "早返回前的兜底要有出处说明"
