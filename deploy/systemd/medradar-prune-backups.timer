@@ -1,0 +1,17 @@
+[Unit]
+Description=MedRadar backup pruning, daily after the backup
+
+[Timer]
+# 05:10 is after the 04:30 backup writes its newest copy and after the 04:40 EPO sweep, so the run sees the day's
+# new copy as one of the ones to keep rather than as one to delete.
+#
+# Daily, not weekly: the backup runs daily, so the interval the keep-counts describe is days. A weekly prune would
+# let seven copies accumulate between runs, which for `radar` (2 × 659 MB) is 4.6 GB of headroom on a disk that
+# has 7.0 GB free.
+OnCalendar=*-*-* 05:10:00
+RandomizedDelaySec=600
+Persistent=true
+Unit=medradar-prune-backups.service
+
+[Install]
+WantedBy=timers.target

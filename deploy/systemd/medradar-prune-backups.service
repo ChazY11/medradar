@@ -1,0 +1,55 @@
+[Unit]
+Description=MedRadar backup pruning (keep the newest copies, delete the rest)
+Documentation=file:///srv/medradar/radar/app/KNOWN_ISSUES.md
+After=medradar-backup.service
+
+# Round 656. **Who runs it, and from where.**
+#
+# `tools/prune_backups.py` says it itself, and that sentence is the whole reason this unit exists:
+#
+#     为什么需要它：`medradar/data_pipeline/backup.py` 里早就有 `prune_backups()`，但它没有 CLI，也没有任何
+#     定时器调用它，于是 `var/backup/data` 涨到 9 份、`var/backup/reference` 留了 2 份 3.5 G 的库副本、
+#     `data/radar/backups` 每天再写一个 659 MB 的雷达库快照。实测 2026-12-06：磁盘 98%（余 1.6 GB），而夜间
+#     重建需要约 3 GB——**自检当场报红**，靠手工删副本才救回来。**手工救一次不够，得让它自己裁。**
+#
+# The tool was written, tested and never called. Measured 2026-12-10: 磁盘 88%（余 7.0 GB）, and the tool's own
+# dry run reports `可删 0 份` for all three classes — which is *correct*: `data` keeps 3 (has 3), `radar` keeps 2
+# (has 2), `reference` keeps 1 (has 1). So the pruning is not behind; it has simply never had an owner, and the
+# next time a nightly rebuild adds a copy it will be the one that gets pruned because nothing else was.
+#
+# One run a day, after the 04:30 backup has written its newest copy, so the interval it keeps is the newest N days
+# rather than N days starting tomorrow.
+
+[Service]
+Type=oneshot
+User=medradar
+Group=medradar
+WorkingDirectory=/srv/medradar/radar/app
+Environment=HOME=/srv/medradar
+Environment=PYTHONUNBUFFERED=1
+Environment=MEDRADAR_RADAR_DIR=/srv/medradar/data/radar
+EnvironmentFile=-/etc/medradar/radar.env
+UMask=0027
+# `--apply` is the point: the tool defaults to a dry run, so a unit without it would report the same
+# `可删 0 份` every day and never free a byte.
+ExecStart=/srv/medradar/radar-venv/bin/python tools/prune_backups.py --apply
+TimeoutStartSec=30min
+Nice=19
+IOSchedulingClass=idle
+IOSchedulingPriority=7
+NoNewPrivileges=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectSystem=strict
+ProtectHome=yes
+ProtectKernelTunables=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+# It deletes under three places and writes nothing: `var/backup/{data,reference}` and `data/radar/backups`.
+ReadWritePaths=/srv/medradar/var/backup /srv/medradar/data/radar/backups
+# `du`-style arithmetic over a handful of large files; one `shutil.rmtree` at a time.
+MemoryHigh=300M
+MemoryMax=500M
+CPUQuota=50%
+TasksMax=16
