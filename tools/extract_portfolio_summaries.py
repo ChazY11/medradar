@@ -75,6 +75,8 @@ def _is_portfolio(payload: dict) -> bool:
     # from an attachment (round 634: those runs left the .txt holding the notice).
     if payload.get("text_source") == "portfolio_pdf":
         return True
+    # A container's text is short whatever label a previous tool gave it: K183332 says ocr and holds the
+    # 90-byte notice.
     return text_chars <= 200 and not payload.get("sections")
 
 
@@ -140,6 +142,12 @@ def extract_one(sidecar: Path, *, cache: Path, dry: bool) -> str:
         return "skipped"
     if payload.get("sections") and payload.get("text_source") != "portfolio_pdf":
         return "skipped"
+    # Round 638. A sidecar marked 	ext_source: "ocr" whose .txt is the 90-byte portfolio notice was
+    # written by an OCR run that read the container's cover page and nothing else (K183332). The label is not
+    # evidence; _is_portfolio decides from the text.
+    # Round 638. A sidecar marked with an `ocr` text source whose `.txt` is the 90-byte portfolio notice was
+    # written by an OCR run that read the container's cover page and nothing else (K183332). The label is not
+    # evidence; `_is_portfolio` decides from the text.
     if not _is_portfolio(payload):
         return "not_portfolio"
 

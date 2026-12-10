@@ -74,8 +74,19 @@ def _needs_ocr(payload: dict, text_path: Path | None = None) -> bool:
     if payload.get("status") != "text":
         return False
     if payload.get("text_source") == "ocr":
-        # A previous run read it; re-running would burn the same minutes for the same bytes.
-        return False
+        # A previous run *claimed* to read it. Round 638: **that claim can be false.** Measured 2026-12-10 on
+        # `K183332`, whose `.txt` is the 90-byte PDF-portfolio notice and whose sidecar says
+        # `text_source: "ocr"` — an earlier version of this tool set the field before it had any text to write.
+        # Trusting the label skips that file forever. So the label is checked against what was actually stored:
+        # under 200 bytes is not a reading of anything.
+        if text_path is not None:
+            try:
+                if text_path.stat().st_size >= 200:
+                    return False
+            except OSError:
+                return False
+        else:
+            return False
     if not (payload.get("pdf") or {}).get("has_text_layer"):
         return True
     # Claimed a text layer: check whether the text is actually readable, using the same ASCII rule as
