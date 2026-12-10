@@ -47,6 +47,21 @@ GAP_SECTION_ABSENT = "section_absent_from_document"
 #: 2026-12-10: 4,737 sidecars (11.1% of the corpus) have no sections, and two thirds of them carry more than
 #: 5,000 characters of real text.
 GAP_SECTIONS_NOT_SPLIT = "sections_present_but_not_split"
+#: Round 627. **The text layer came out as binary noise, so no heading pattern will ever match it.**
+#:
+#: Measured 2026-12-10 across the 818 summaries that survived the +29 decode but still yielded no sections:
+#:
+#:     370  still noise after decoding   (raw text is `ä¾ Öî¼7¬Ûê\x90y…` — the PDF stream, not the font)
+#:     362  same class, caught by the length filter
+#:      53  a real summary whose headings are not in our patterns   <- the only group regex can help
+#:      27  an administrative-change letter, which has no sections  <- returning empty is correct
+#:       6  too short to be a summary
+#:
+#: So 732 of 818 are not 「卡在我们的分段器」 at all: the text was never readable. Saying the splitter failed
+#: sends a reader (and a future maintainer) looking for heading patterns that could not possibly work.
+GAP_TEXT_UNREADABLE = "text_layer_is_not_readable"
+#: Below this share of letters the text is binary noise rather than prose.
+_UNREADABLE_LETTER_SHARE = 0.45
 GAP_NOT_IN_INDEX = "device_not_in_udi_register"
 GAP_NO_FAILURE_INDEX = "product_code_not_swept"
 GAP_NO_PRODUCT_CODE = "device_has_no_product_code"
@@ -1032,6 +1047,36 @@ def summarise_document(corpus_root: str | Path | None, k_number: str) -> Documen
                 k_number, status=status, text_source=payload.get("text_source"),
                 text_chars=0, gap=GAP_SECTION_ABSENT, **extra,
             )
+        # Round 627. **「有正文」is not the same as 「正文可读」.**
+        #
+        # Measured 2026-12-10: of the 818 summaries that produced no sections, 732 hold binary noise — the raw
+        # text of K102000 is ä¾ Öî¼7¬Ûê\x90y…, which is an undecoded PDF stream, not prose with unusual
+        # headings. Telling that reader 「卡在我们的分段器」 names the wrong cause and sends the next maintainer
+        # to look for heading patterns that cannot help. Only 53 of the 818 are a real summary with headings we
+        # do not recognise.
+        letter_share = 0.0
+        try:
+            root = Path(corpus_root) if corpus_root else None
+            if root is None:
+                letter_share = 1.0
+            else:
+                sample = (root / f"510k_summary_{k_number}.txt").read_text(
+                    encoding="utf-8", errors="replace")[:4000]
+                # **ASCII letters, not `isalpha()`.** The noise in these files is full of Latin-1 letters
+                # (ä, ¾, Ö), so a Unicode-aware count reads binary garbage as prose: measured on
+                # K102000 the isalpha share is high enough to pass, while the ASCII share is not.
+                ascii_letters = sum(1 for ch in sample if ch.isascii() and ch.isalpha())
+                letter_share = (ascii_letters / len(sample)) if sample else 1.0
+        except OSError:
+            # An unreadable file is not evidence that the text is noise; fall through to the splitter gap.
+            letter_share = 1.0
+        # No lower bound: a share of **zero** is the worst case, not an excluded one. `ä¾Öî¼` repeated has no
+        # ASCII letters at all, and an earlier `0 < share` guard let exactly that through.
+        if letter_share < _UNREADABLE_LETTER_SHARE:
+            return DocumentSummary(
+                k_number, status=status, text_source=payload.get("text_source"),
+                text_chars=text_chars, gap=GAP_TEXT_UNREADABLE, **extra,
+            )
         return DocumentSummary(
             k_number, status=status, text_source=payload.get("text_source"),
             text_chars=text_chars, gap=GAP_SECTIONS_NOT_SPLIT, **extra,
@@ -1931,6 +1976,7 @@ __all__ = [
     "GAP_PATENT_CREDENTIAL",
     "GAP_SECTION_ABSENT",
     "GAP_SECTIONS_NOT_SPLIT",
+    "GAP_TEXT_UNREADABLE",
     "PatentHistory",
     "TrialHistory",
     "build",

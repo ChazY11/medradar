@@ -29,6 +29,14 @@ GAP_TEXT: dict[str, str] = {
         "不是原文没有内容。常见的三种原因：扫描件的 OCR 把标题打散了；厂家用的是欧洲模板"
         "（「2 Device name :」这类编号）；PDF 字体编码错乱。原文可以在下面的链接里自己读。"
     ),
+    #: Round 627. 732 of the 818 summaries that yielded no sections hold binary noise — an undecoded PDF
+    #: stream, not prose with unusual headings. Saying the splitter failed sends the reader to look for the
+    #: wrong cause.
+    "text_layer_is_not_readable": (
+        "这份文件的正文读出来是二进制噪声，不是文字——是 PDF 的文本流没解开，不是它没有摘要，"
+        "也不是分段器认不出标题。换一种读法（重新下载并解析 PDF 流）才有可能拿到内容；"
+        "在此之前，这一页拿不到这份文件的章节。"
+    ),
     # --- field experience
     "product_code_not_swept": "这台设备的产品码还没有扫过失效记录（是我们的进度，不是它没有失效）",
     "device_has_no_product_code": "这台设备在注册表里没有产品码，无法确定该扫哪个类别",
