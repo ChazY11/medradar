@@ -97,5 +97,25 @@ def render_evidence_blocks(timeline: Any) -> str:
     papers: list[dict[str, Any]] = []
     for history in (getattr(timeline, "papers", None) or {}).values():
         papers.extend(getattr(history, "direct", None) or [])
+    # Round 702. **Two `<h3>` appeared on the page with no parent `<h2>`.**
+    #
+    # Measured 2026-12-10 with `tools/read_page.py --blocks` on `/device?query=K263827`: the outline read
+    #
+    #     <h2>1 · 批文与规格            ← first h2 on the page
+    #     …
+    #     <h3>官方文件段落（Level A）    ← but these two came BEFORE it
+    #     <h3>标题级直接研究（Level B）
+    #
+    # An h3 without an h2 above it is a heading that belongs to nothing — a reader scanning the outline sees two
+    # level-3 sections that appear to be children of the 17-question card, and the level A/B distinction (which
+    # is the evidence grading the founder asked to be visible) reads as a stray sub-list rather than as a
+    # section. The two blocks are one thing: what official documents and title-level papers say, at levels A and
+    # B. So they get one heading and keep their own as h3.
     blocks = [render_official_sections(official), render_direct_papers(papers)]
-    return "\n".join(block for block in blocks if block)
+    inner = "\n".join(block for block in blocks if block)
+    if not inner:
+        return ""
+    return ('<h2>官方证据：文件原文与直接研究</h2>'
+            '<p class="muted small">这一节把<b>A 级</b>（FDA 文件里的原句）与<b>B 级</b>（论文标题里出现这台器械）'
+            '分开列。两块都不是「这台器械的完整技术资料」——A 级只到文件段落，B 级只到标题。</p>'
+            + inner)
