@@ -300,3 +300,31 @@ def test_maude_plans_a_recent_lane_before_the_history_lane():
     assert scopes[0] == "recent", scopes
     assert "window" in scopes
     assert adapter.RECENT_DAYS == 90
+
+
+def test_coverage_rule_catches_a_corpus_that_stops_years_ago():
+    """ENG-252：`max(event_at)` 会骗人，按年分布不会。
+
+    实测反例：maude 曾有 26,921 条 observation、`max(event_at)=2021-04-24`（只比"现在"旧 5 年，
+    看起来像"落后几天"），而近两年一条都没有、主数据停在 2015 年。
+    """
+    from tools.ops import source_registry as registry
+
+    row = {"source_id": "openfda_maude", "consecutive_failures": 0,
+           "last_success_check_at": "2026-12-10T00:00:00", "observations_total": 26921}
+    state, why = registry.classify(
+        row, produced_events=True,
+        bulk_total=26921, bulk_recent=0, bulk_newest_year="2015")
+    assert state == "DEGRADED", (state, why)
+    assert "近两年 0 条" in why and "2015" in why
+
+
+def test_the_coverage_rule_does_not_fire_when_recent_rows_exist():
+    from tools.ops import source_registry as registry
+
+    row = {"source_id": "openfda_maude", "consecutive_failures": 0,
+           "last_success_check_at": "2026-12-10T00:00:00", "observations_total": 26921}
+    state, why = registry.classify(
+        row, produced_events=True,
+        bulk_total=33643, bulk_recent=3391, bulk_newest_year="2026")
+    assert state != "DEGRADED" or "近两年 0 条" not in why, why
