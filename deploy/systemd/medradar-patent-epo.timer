@@ -1,0 +1,15 @@
+[Unit]
+Description=Daily MedRadar EPO patent sweep
+Documentation=file:///srv/medradar/radar/app/docs/radar/OPEN_SOURCE_EPO_VERDICT.md
+
+[Timer]
+# The European Publication Server publishes weekly, on Wednesdays. Daily is deliberate: a missed run (host
+# reboot, EPO 503) costs one day rather than one week, and a run that finds nothing new costs nothing — the
+# store is idempotent on (source, source_record_id).
+OnCalendar=*-*-* 04:40:00
+RandomizedDelaySec=1800
+Persistent=true
+Unit=medradar-patent-epo.service
+
+[Install]
+WantedBy=timers.target
