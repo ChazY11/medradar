@@ -147,3 +147,29 @@ def test_coverage_counts_headings_not_concepts(tmp_path):
     assert cov["headings_covered"].split("/")[0] == "1", cov
     assert "materials" in cov["concepts_without_heading"]
     connection.close()
+
+
+def test_an_official_document_is_level_a_and_an_unknown_kind_is_not():
+    """指令 §6：只有官方文件能到 Level A；识别不了的类型必须写 unclassified，不默认 A。"""
+    assert store.evidence_level("510k_summary")[0] == "A"
+    assert store.evidence_level("pma_ssed")[0] == "A"
+    level, basis = store.evidence_level("something-we-cannot-name")
+    assert level == "unclassified", level
+    assert "不猜" in basis
+
+
+def test_the_four_layers_carry_their_evidence_level(tmp_path):
+    db = tmp_path / "ref.db"
+    connection = store.connect(db)
+    document = store.Document(
+        product_id="P1", submission_kind="pma_ssed", source_url="u",
+        sha256="3" * 64, bytes=1, pages=1, text_chars=10,
+        text_state="extracted", title="P1", fetched_at=store._now())
+    did = store.store_document(connection, document)
+    store.store_sections(connection, did, [{
+        "section_name": "principles_of_operation", "heading_text": "Principles of Operation",
+        "char_start": 0, "char_end": 30, "body": "The device expands the vessel mechanically."}])
+    rows = store.trace(connection, "P1")
+    assert rows[0]["evidence_level"] == "A"
+    assert "官方" in rows[0]["evidence_basis"]
+    connection.close()
