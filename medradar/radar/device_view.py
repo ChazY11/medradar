@@ -1929,6 +1929,20 @@ def render(timeline: DeviceTimeline, *, section_chars: int = 900,
         else:
             lines.append(f"  论文索引未构建（{GAP_NO_PAPER_SOURCE}）")
 
+    # ENG-239：标题级直接研究单独一节。它与上面「全文提及」是两种主张，各带各的数，
+    # 绝不合并成一个「N 篇」——合并会让读者以为 37 篇都在研究这台器械。
+    direct_rows = [(key, row) for key, history in (timeline.papers or {}).items()
+                   for row in (getattr(history, "direct", None) or [])]
+    if timeline.papers:
+        lines.append("")
+        lines.append("标题级直接研究（Level B · 论文标题里出现这台器械名，检索时带厂商名）")
+        if direct_rows:
+            for key, row in direct_rows[:12]:
+                lines.append(f"      {row.get('year') or '?'}  {row.get('paper_id')}  {(row.get('title') or '')[:70]}")
+        else:
+            lines.append("      0 篇（这一档目前为空——不等于没有相关研究，只是标题级尚未命中）")
+
+
     if timeline.official:
         lines.append("")
         lines.append("官方文件段落（Level A · 厂商写在 FDA 文件里的话，不是我们的总结）")
