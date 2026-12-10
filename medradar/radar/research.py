@@ -177,9 +177,17 @@ def _specs_section(radar: sqlite3.Connection, subject: str) -> Section:
         return _section("specs", "技术参数", UNKNOWN, gap="radar.db 没有 spec_counts 表，未测量提取覆盖率")
     row = radar.execute("SELECT sections, specs, rejected, computed_at FROM spec_counts"
                         " WHERE identifier = ?", (subject,)).fetchone()
+    if subject.startswith("P"):
+        # Round 732. Measured 2026-12-11: 51,572 rows in spec_counts, **every identifier starts with K**, and
+        # 24,461 of them (47.4%) carry unit-bearing values. The extractor reads 510(k) summaries; a PMA SSED is a
+        # different document and has no lane. Saying "还没有跑过" implied it would run, which was a false promise
+        # about every PMA record we have produced.
+        return _section("specs", "技术参数", UNKNOWN,
+                        gap="参数提取目前只覆盖 510(k) 摘要（51,572 台，47.4% 提到带单位数值）；"
+                            "PMA SSED 是另一种文档，提取器还没有这一路——不是这台器械没有参数")
     if row is None:
         return _section("specs", "技术参数", UNKNOWN,
-                        gap="spec_counts 里没有这个提交号的行——提取器还没有跑过它，"
+                        gap="spec_counts 里没有这个 K 号的行——本语料没有覆盖这份摘要，"
                             "不是「这台器械没有参数」")
     if not int(row["specs"]):
         return _section("specs", "技术参数", ABSENT,
