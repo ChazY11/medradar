@@ -240,7 +240,19 @@ class TechnologyGraph:
                 "record": "node", "node_type": NODE_EVIDENCE, "node_id": f"ev:{version_id}",
                 "attrs": evidence,
                 "valid_from": valid_from,
-                "idempotency_key": f"evidence:{version_id}",
+                # Round 723. **The key names the observation as well as the version.**
+                #
+                # Evidence identity is (observation, version), and a version id is derived from the two together:
+                # one without the other cannot tell two assertions apart. Round 721 moved 1,357 observations onto
+                # their canonical id and deliberately left their stored version ids alone (they are ids, not
+                # derivations to rewrite), so the evidence attrs changed while this key stayed the same. Measured
+                # 2026-12-11: `materialize` reported 20 idempotency conflicts per cycle and those records stayed
+                # invisible to the graph - permanently, because graph history is append-only by its own triggers
+                # and the conflict recurs on every pass.
+                #
+                # The answer is a key that distinguishes the two assertions; the old assertion stays in history as
+                # what was recorded when the id was different, which is what an append-only store is for.
+                "idempotency_key": f"evidence:{observation_id}:{version_id}",
                 **base,
                 "confidence": 1.0,
             },

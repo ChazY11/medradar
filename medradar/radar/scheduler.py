@@ -202,6 +202,19 @@ class RadarScheduler:
         elapsed = (_now_dt() - moment).total_seconds()
         failures = int(state.get("consecutive_failures") or 0)
         if failures:
+            # Round 724. **A source that named its own retry moment outranks any cadence we could derive.**
+            # `note_source_failure` records `retry_after_at` from the response's `Retry-After`; until that moment
+            # the source is not due, whatever the failure count would otherwise suggest.
+            latest_failure = self.ledger.failures(source=source_id, limit=1)
+            if latest_failure:
+                asked = latest_failure[0].get("retry_after_at")
+                if asked:
+                    from .records import parse_moment
+
+                    moment = parse_moment(str(asked))
+                    if moment is not None and _now_dt() < moment:
+                        self._log(f"[scheduler] {source_id} deferred until {asked} (the source asked for it)")
+                        return False
             # A failure that cannot succeed by retrying is not made better by retrying sooner. Measured
             # 2026-11-28: openalex needs a credential (401, retryable=0) and draeger refuses automated
             # access (403, retryable=0); the old rule shrank the interval as failures grew, so the

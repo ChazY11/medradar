@@ -33,6 +33,7 @@ from __future__ import annotations
 import hashlib
 import time
 from dataclasses import dataclass, field
+from datetime import datetime, timedelta, timezone
 from typing import Any, Mapping, Protocol, Sequence, runtime_checkable
 
 from .http import (
@@ -357,9 +358,24 @@ def run_source(adapter: SourceAdapter, ctx: CollectContext, *, resume: bool = Tr
                 errors.append({"phase": "fetch", "scope": scope.scope_id, "kind": kind,
                                "message": f"{type(error).__name__}: {error}"[:800]})
                 if not ctx.dry_run and kind != "BUDGET":
+                    # Round 724. **The source said when to come back; carry that instead of deriving a cadence.**
+                    #
+                    # `http.py` already honours `Retry-After` inside a run. Nothing carried it past the run, so the
+                    # scheduler retried a rate limit on the generic rule, which shortens the interval as failures
+                    # accumulate (24 h / 732 -> 15 minutes). Measured 2026-12-11: openalex answered 429 with
+                    # `retry-after: 13315` and the ledger held 732 consecutive failures, every one of them a retry
+                    # the source had already refused. `source_failure.retry_after_at` exists for this and was NULL.
+                    retry_after_at = None
+                    wait = getattr(error, "retry_after", None)
+                    if wait:
+                        retry_after_at = (datetime.now(timezone.utc)
+                                          + timedelta(seconds=float(wait))).isoformat(timespec="seconds")
+                        ctx.emit(f"[{source}] {scope.scope_id}: source asked for {float(wait):.0f}s; "
+                                 f"not retrying before {retry_after_at}")
                     ledger.note_source_failure(source, run_id=ctx.run_id,
                                                message=f"{scope.scope_id}: {type(error).__name__}: {error}",
-                                               kind=kind, retryable=retryable)
+                                               kind=kind, retryable=retryable,
+                                               retry_after_at=retry_after_at)
                 elif kind == "BUDGET":
                     # A budget is this cycle's ceiling, not the source's health. Recording it as a
                     # failure is how `openalex` reached **2,304 consecutive failures** while every
