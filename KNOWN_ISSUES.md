@@ -3173,3 +3173,57 @@ probe removed    -> RED (good)   （把 _has_cond 改成 False）
 
 **这一轮没有新的用户可见功能。** 它做的是把上一轮那条功能钉住，免得下一个改动把它悄悄弄坏——而上一轮它确实
 坏过一次，是在部署之后才发现的。
+
+
+---
+
+## 2026-12-10 · 一个后台任务的「14 failed」是上一轮的结果
+
+这一轮开场读到一条迟到的后台完成通知：
+
+```
+pwsh-d1adec6b82754ccd finished: 14 failed, 4128 passed in 530.78s
+```
+
+**那是第 78 轮启动的那次全套测试**——在 `/trials` 的 `condition` 改动还在工作树里、还没回滚的时候跑的。
+它现在才回来，而我差一点把它当成「当前基线有 14 个红」。
+
+重跑当前状态：
+
+```
+1 failed, 4143 passed   ← 只有一个真红
+```
+
+**一个后台任务的输出有它的时间戳，而我读到的是它的内容。** 这是这个会话里第三次关于「测量的对象」的错：
+`4128 passed` 指的是**那个时刻的那棵树**，不是现在这棵。
+
+### 那一个真红
+
+`test_studies_matched_only_by_a_generic_word_are_named_as_unattributable` 断言缓存键的字面：
+
+```python
+assert 'cached(f"trials:{limit}:{dir}:{q}:{scope}"' in pages
+```
+
+第 682 轮给这个键加了 `:condition`，**同一个字面在三个测试里各被钉了一次**，我改了两处。第三处在
+`test_radar_intel_sources.py` L15941。
+
+改成「每个筛选参数都在键里」而不是「键长这样」：
+
+```python
+assert 'cached(f"trials:' in pages       # 注意：这里原来的写法在 Python 里是未闭合字符串
+for _part in ("{limit}", "{dir}", "{q}", "{scope}", "{condition}"):
+    assert _part in pages, f"the trials cache key is missing {_part}"
+```
+
+**第一次替换写坏了**：`assert "cached(f"trials:" in pages` 里的双引号提前闭合，`SyntaxError: unterminated
+string literal`——**又一次「描述一个含引号的字面，写得比自己以为的更脆」。** 用 `chr(34).join([...])` 绕开。
+
+### 收尾
+
+```
+4144 passed, 7 skipped, 297 subtests passed in 529.69s
+```
+
+**这一轮没有用户可见改善。** 它做的是把上一轮留下的两个红修掉，让基线回到可以继续做功能的状态。
+17 问总览没有动——那需要另开一轮。
