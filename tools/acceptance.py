@@ -193,7 +193,7 @@ def check_content(html: str, device: str, db: str, corpus: str = "") -> list[str
                     failures.append(f"{device}: 批文自述 {nct} 但页面上没有")
     except Exception:  # noqa: BLE001 - a missing sidecar is not a page defect
         pass
-    return failures
+    return failures, True
 
 
 def main(argv: list[str] | None = None) -> int:
