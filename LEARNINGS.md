@@ -1051,3 +1051,63 @@ SyntaxError: unterminated string literal (detected at line 5)
 前五次分别记在 AGENTS.md 第 4 号陷阱和本文件。**这已经是稳定复现的第六次**，不是偶发。
 超过三行的 Python 一定用 write 工具落成 `.py` 文件再 `python` 跑；一次 edit 工具调用能做的事，
 不要交给引号规则。
+
+
+---
+
+## 2026-12-10 · 那 732 份是扫描件，`pdftotext` 也说没有文字
+
+`K102000` 的 sidecar 一直写着 `has_text_layer: true`，`streams_found: 5 · streams_decoded: 5` ——
+所有内容流都解开了。所以问题不在解压。
+
+下载那份 PDF 直接看：
+
+```
+Creator:   PFU ScanSnap Manager 5.1.51 #S1500
+Producer:  Adobe PDF Scan Library 3.2
+Pages:     4
+
+pdftotext（独立的另一个实现）→ 4 个字符
+```
+
+**是扫描件，没有文字层。** 我们那 854 字符是扫描仪字体的残片（`ä¾ Öî¼7¬Ûê\x90y…`），不是文字。
+
+根因在 `medradar/radar/pdf.py`：
+
+```python
+if len(text) < min_chars:
+    result.reason = "text_too_short"
+    return result
+result.has_text_layer = True        ← 长度被当成了「有文字层」的证明
+```
+
+854 > 200，于是通过。改成加一道**可读性**判据（ASCII 字母占比 ≥ 45%），不过关时
+`reason = "no_readable_text"` 且 `has_text_layer` 保持 False。实测噪声占比 0.152、正常文本 0.824。
+
+**这一层修的是下一次采集**；已经存下的 732 份 sidecar 仍是旧结论。页面在上一轮已经用渲染层的
+`GAP_TEXT_UNREADABLE` 兜住了，所以读者今天看到的是对的措辞。两层都要有：渲染层不撒谎，采集层不再产生假数据。
+
+---
+
+## 2026-12-10 · 扫描件能 OCR，代价是 5.7 小时
+
+`tesseract 5.3.4` 在这台机器上，`pdftoppm` 也在。对 `K102000` 第 2 页 OCR（150 dpi, `--psm 6`, 6.05 秒）：
+
+```
+Re: K102000
+Trade/Device Name: Imagys
+Regulation Number: 21 CFR 892.2050
+Regulation Name: Picture archiving and communications system
+Regulatory Class: II
+Product Code: LLZ
+```
+
+**那正是 17 个问题里第 1 个的答案，而且带着 FDA 自己的分类。** 产品名 `Imagys`、厂家 `Keosys S.A.S.`
+（法国），之前这一页只有一个 K 号和一句「二进制噪声」。
+
+成本：200 dpi 14 秒/页，150 dpi 6 秒/页。732 份 × 4 页 = 5.7 小时；只跑前 2 页 = 2.8 小时。
+一次 `server_exec` 跑不完，必须切成 `--limit N` 分批，或者装成 systemd unit。
+
+**下一轮**：写 `tools/ocr_scanned_summaries.py`，对 `status=text` 且 `text_was_shifted` 或
+`no_readable_text` 的 sidecar 做 OCR，`--limit` 分批、`--dry`、`--pages` 控制页数，把结果写回
+`sections` 并标记 `text_source="ocr"`。先跑 20 份验证，再分批推。
