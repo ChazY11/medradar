@@ -1586,9 +1586,21 @@ def _clearance_block(number: str, summary: Any, specs: Mapping[str, Any] | None,
                     f'<td class="muted small">{share}</td>'
                     f'<td>{values}{rest}</td></tr>')
             spec_rows = "".join(rows)
-            sections = specs.get("document_sections") or []
-            where = ("　提取自：" + "、".join(f"<code>{esc(str(s))}</code>" for s in sections)
+            sections = [str(s) for s in (specs.get("document_sections") or [])]
+            where = ("　提取自：" + "、".join(f"<code>{esc(s)}</code>" for s in sections)
                      if sections else "")
+            # Round 724b. **337 values, and 94 % of them are dosing concentrations from intended_use.**
+            #
+            # Measured 2026-12-10 on K231029: concentration 189 (56 %) + time 133 (39 %), both taken from
+            # intended_use, which describes how the product is used — "25 mg/mL for 240 min" is an
+            # instruction, not a device specification. Presenting the total under 「厂家自己写的规格」 would be
+            # the same substitution the founder forbids (同类参数包装成目标参数), so the block says where the
+            # numbers came from and what that section means.
+            if "intended_use" in sections:
+                where += ('<br><b>注意</b>：其中来自 <code>intended_use</code> 的数值是<b>用法与剂量</b>'
+                          '（如「25 mg/mL，240 分钟」），<b>不是器械本身的规格</b>；'
+                          '只有来自 <code>device_description</code> / <code>performance_data</code> 的才是。'
+                          '两者不能相加当作「技术参数数量」。')
             spec_html = (
                 '<h3 id="s1-specs">厂家自己写的规格</h3>'
                 '<p class="muted small">从 510(k) 正文提取，不是第三方测得。'
