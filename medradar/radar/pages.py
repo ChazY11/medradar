@@ -1185,7 +1185,21 @@ def _clearance_block(number: str, summary: Any, specs: Mapping[str, Any] | None)
     if summary is None:
         return ""
     if summary.gap:
-        return (f'<div class="card"><h4>{esc(number)}</h4>'
+        # Round 611b. **The date belongs on the gap branch too, and that is the branch most readers hit.**
+        #
+        # Measured 2026-12-10 on `/device?query=K101791`: the first version of this round added the decision date
+        # only to the fully-split card at the bottom of this function, so this page — a 20,077-character summary
+        # whose headings our splitter could not find, i.e. exactly the page that has the least to offer — showed
+        # just the bare number. 「We could not split this」 must not also mean 「we know nothing about it」: the
+        # index knows the approval date, the FDA device name and the applicant regardless of what the splitter did.
+        head = esc(number)
+        extras = [f'批准 {esc(summary.decision_date)}'] if getattr(summary, 'decision_date', None) else []
+        if getattr(summary, 'index_device_name', None):
+            extras.append(esc(summary.index_device_name))
+        if getattr(summary, 'index_applicant', None):
+            extras.append(esc(summary.index_applicant))
+        tail = f' <span class="muted small">· {" · ".join(extras)}</span>' if extras else ''
+        return (f'<div class="card"><h4>{head}{tail}</h4>'
                 + gap_note(summary.gap) + "</div>")
     sections = summary.sections or {}
     rows = "".join(
