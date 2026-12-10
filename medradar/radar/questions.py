@@ -221,9 +221,19 @@ def question_rows(timeline: Any, failures: Any, trials: Any, patents: Any, paper
         "部分" if trial_count else "我们没取到",
         f"{trial_count} 项，<b>按申办方</b>检索，不等于这台设备自己的试验" if trial_count
         else "这个申办方名下没有命中")
+    # Round 750. **「我们没取到」 with no explanation — and only random sampling found it.**
+    #
+    # Measured 2026-12-10: six devices drawn at random from `udi_device` all failed the acceptance harness on this
+    # row alone — state 「我们没取到」, `why` empty. The five hand-picked devices never showed it because they all
+    # have clearance text. A bare 「我们没取到」 is the one thing the ledger's own rule forbids: a state without a
+    # reason. The reason here is specific and worth stating — both sources are empty, which is not the same as
+    # 「there is no evidence」.
     add("FDA 依据什么证据批准", "§1 批文与规格（摘要正文）" if has_text else "§1 批文与规格",
         "有" if (has_text or decision_codes) else "我们没取到",
-        ("决定代码：" + "、".join(sorted(str(c) for c in decision_codes))) if decision_codes else "")
+        ("决定代码：" + "、".join(sorted(str(c) for c in decision_codes))) if decision_codes
+        else ("" if has_text else
+              "这一栏的两个来源都空：摘要正文没读到，也没有决定代码。"
+              "<b>不是「没有证据」</b>——是我们这两处都没取到。"))
     # 14. Failures.
     add("公开故障召回与技术风险", "§2 现场失效",
         "部分" if _has(failure_events) else "我们没取到",
