@@ -1680,6 +1680,18 @@ def render(timeline: DeviceTimeline, *, section_chars: int = 900,
         else:
             lines.append(f"  论文索引未构建（{GAP_NO_PAPER_SOURCE}）")
 
+    if timeline.official:
+        lines.append("")
+        lines.append("官方文件段落（Level A · 厂商写在 FDA 文件里的话，不是我们的总结）")
+        for number, rows in sorted(timeline.official.items()):
+            lines.append(f"  {number}  {len(rows)} 段")
+            for row in rows[:6]:
+                name = row.get("section_name") or "?"
+                level = row.get("evidence_level") or "unclassified"
+                span = f"[{row.get('char_start')}-{row.get('char_end')}]"
+                snippet = " ".join(str(row.get("snippet") or "").split())[:section_chars]
+                lines.append(f"      [{level}] {name:24} {span}  {snippet}")
+
     if timeline.specs:
         lines.append("")
         lines.append("规格（厂家在 510(k) 里自己写的，不是第三方测得）")

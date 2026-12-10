@@ -96,3 +96,36 @@ def test_build_calls_official_documents_for_each_submission():
     source = (ROOT / "medradar" / "radar" / "device_view.py").read_text(encoding="utf-8")
     assert "official_documents(reference, number)" in source, "build 必须真的调用它"
     assert "timeline.official[number] = rows" in source, "结果必须挂到 timeline 上"
+
+
+def test_render_prints_level_a_sections_with_their_span():
+    """ENG-230：数据到 timeline 还不够，页面必须真的把它印出来。
+
+    改前：`render()` 里没有 official 相关内容（Level A 到不了读者）。
+    改后：能印出 [A] 段落名 [字符区间] 原文片段。
+    """
+    timeline = device_view.DeviceTimeline(query="FARAPULSE")
+    timeline.refs = [device_view.DeviceRef(
+        device_key="udi:1", di="DI1", brand_name="FARAPULSE", version_or_model=None,
+        catalog_number=None, company_name="Boston Scientific", labeler_duns=None,
+        product_codes=["QIM"], gmdn_name=None, publish_date=None, matched_by="brand_fts")]
+    timeline.official = {"P230030": [{
+        "section_name": "principles_of_operation", "heading_text": "Mechanism of Action",
+        "char_start": 5618, "char_end": 17311,
+        "snippet": "AGENT DCB provides mechanical expansion of a diseased vessel",
+        "evidence_level": "A", "evidence_basis": "FDA PMA SSED 原文",
+    }]}
+    text = device_view.render(timeline)
+    assert "官方文件段落（Level A" in text, text[:400]
+    assert "[A]" in text and "principles_of_operation" in text
+    assert "[5618-17311]" in text, "必须能追到字符区间"
+    assert "mechanical expansion" in text, "必须印原文，不是我们的总结"
+
+
+def test_render_says_nothing_about_official_when_there_is_nothing():
+    timeline = device_view.DeviceTimeline(query="x")
+    timeline.refs = [device_view.DeviceRef(
+        device_key="udi:1", di=None, brand_name="x", version_or_model=None,
+        catalog_number=None, company_name=None, labeler_duns=None,
+        product_codes=[], gmdn_name=None, publish_date=None, matched_by="brand_fts")]
+    assert "官方文件段落" not in device_view.render(timeline)
