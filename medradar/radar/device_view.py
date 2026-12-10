@@ -1654,7 +1654,23 @@ def paper_history(reference, ref: DeviceRef, *, limit: int = 5,
             return PaperHistory(available=True, papers=int(result["papers"]),
                                 recent=result["recent"], terms=result["terms"], level=level,
                                 direct=_title_paper_links(reference, ref, limit=limit))
-        if level == "device" and result.get("generic_terms"):
+        # Round 639. **A name is not 「only generic words」 just because some of its words are generic.**
+        #
+        # Measured 2026-12-10 on `/device?query=K263827` (`FARA DRIVE+ Steerable Sheath`), whose page said
+        # 「这个名称里只有通用词（如 spinal、system），无法定位到具体论文」. What `papers_for_tokens` actually
+        # returns for that name:
+        #
+        #     tokens         ['fara', 'drive', 'steerable', 'sheath']
+        #     distinctive    ['fara']                          ← 0 papers in the corpus, but a real name
+        #     generic        ['drive', 'steerable', 'sheath']
+        #     papers         0
+        #
+        # `fara` is a discriminating term; the corpus simply does not contain it. So the honest answer is
+        # 「corpus 里没有出现」, not 「这个名字没有可检索的词」 — the second sentence tells the reader their
+        # product name is too generic to search, which is false and blames them.
+        #
+        # The generic gap is only correct when **nothing** usable came back at this level.
+        if level == "device" and result.get("generic_terms") and not result.get("terms"):
             generic_seen = list(result["generic_terms"])
             continue
     generic_seen = locals().get("generic_seen") or []
