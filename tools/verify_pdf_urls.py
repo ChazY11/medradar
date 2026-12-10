@@ -54,7 +54,11 @@ ewest (default) checks the modern cohort first, because that is what the device 
     show. 
 andom exists so a measured rate is not a rate about one decade.
     """
-    clause = "ORDER BY submission_number DESC" if order == "newest" else (
+    # Round 718c. **Lexicographic DESC put 1999 first**: K99xxxx sorts above K26xxxx, so both the
+    # 60-row and the 150-row run measured only the 1990s cohort, where FDA posted almost nothing.
+    # Order by the numeric year instead.
+    clause = ("ORDER BY CAST(SUBSTR(UPPER(submission_number),2) AS INTEGER) DESC"
+              if order == "newest" else (
         "ORDER BY RANDOM()" if order == "random" else "")
     con = sqlite3.connect(db, timeout=60)
     rows = con.execute(
