@@ -263,12 +263,19 @@ class Parameter:
     quantity: str
     sentence: str
     document: str = ""
+    #: Round 725. **Which section the clause came from.**
+    #:
+    #: Without it the page could not tell a device dimension from a dosing instruction: measured 2026-12-10,
+    #: `K231029` reported 337 parameters and 322 of them (concentration 189, time 133) came from
+    #: `intended_use` — 「25 mg/mL for 240 min」 is how the product is used, not what it is. They were
+    #: displayed under 「厂家自己写的规格」, which is the substitution the founder forbids.
+    section: str = ""
     assertion: str = ASSERTION
 
     def to_dict(self) -> dict[str, Any]:
         return {"value": self.value, "unit": self.unit, "quantity": self.quantity,
                 "sentence": self.sentence, "document": self.document,
-                "assertion": self.assertion}
+                "section": self.section, "assertion": self.assertion}
 
 
 @dataclass
@@ -395,8 +402,12 @@ def specs_from_sections(identifier: str, sections: Mapping[str, str]) -> DeviceS
             continue
         result.document_sections.append(name)
         diagnostics: dict[str, Any] = {}
-        result.parameters.extend(
-            extract_parameters(body, document=identifier, diagnostics=diagnostics))
+        found = extract_parameters(body, document=identifier, diagnostics=diagnostics)
+        # Round 725. Tag each value with the section it came from. `extract_parameters` only knows the body it
+        # was handed, so the section name is known here and nowhere else — which is why it was missing.
+        for parameter in found:
+            parameter.section = name
+        result.parameters.extend(found)
         result.rejected += int(diagnostics.get("rejected") or 0)
         result.rejected_examples.extend(diagnostics.get("rejected_examples") or [])
     grouped: dict[str, list[dict[str, Any]]] = {}

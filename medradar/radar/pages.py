@@ -1569,6 +1569,16 @@ def _clearance_block(number: str, summary: Any, specs: Mapping[str, Any] | None,
             # the remainder is stated. Each value keeps its own source sentence in a `title`, because a number
             # without the clause it came from cannot be checked (round 720's lesson in the lineage table).
             total = int(specs.get("count") or 0)
+            # Round 725. **Split the total by where each value came from, because they are not the same thing.**
+            #
+            # `K231029` measured 2026-12-10: 337 values, of which concentration 189 and time 133 both came from
+            # `intended_use` — dosing instructions. Only the values from `device_description` /
+            # `performance_data` / `bench_testing` describe the device. Adding the two kinds into one number
+            # under one heading is 同类参数包装成目标参数, so the heading states both counts.
+            _USAGE_SECTIONS = ("intended_use", "indications")
+            spec_n = sum(1 for items in by_qty.values() for item in items
+                         if str(item.get("section") or "") not in _USAGE_SECTIONS)
+            usage_n = total - spec_n
             rows = []
             for quantity, items in sorted(by_qty.items(), key=lambda kv: -len(kv[1])):
                 shown = items[:12]
@@ -1604,7 +1614,8 @@ def _clearance_block(number: str, summary: Any, specs: Mapping[str, Any] | None,
             spec_html = (
                 '<h3 id="s1-specs">厂家自己写的规格</h3>'
                 '<p class="muted small">从 510(k) 正文提取，不是第三方测得。'
-                f'本次提取 <b>{n(total)}</b> 条，'
+                f'本次提取 <b>{n(total)}</b> 条，其中<b>器械规格 {n(spec_n)} 条</b>'
+                f'、<b>用法与剂量 {n(usage_n)} 条</b>，'
                 f'丢弃 <b>{n(specs.get("rejected_implausible"))}</b> 条物理上不可能的数值。'
                 f'按<b>量</b>归组，每组给出条数与占比；鼠标停在数值上可以看到它的原文句。{where}</p>'
                 '<table><thead><tr><th>量</th><th>条数</th><th>占比</th><th>数值（至多 12 条）</th></tr></thead>'
