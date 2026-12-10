@@ -1405,3 +1405,60 @@ Abbott 的 DRA，但它们一个是治疗器械一个是通路器械，同名公
 
 **剩下 4 条不能答的，只有一条有工程出路**（#9：`§5` 现在把「直接研究」和「基础原理」混在一个数字里，
 可以按论文标题里是否出现品牌名分开）。#7、#11、#15 都是证据可得性问题，不是代码问题。
+
+
+---
+
+## 2026-12-10 · #9 补上：「标题提到」和「正文提及」分开了；而 105 条最强证据被一个 early return 丢掉
+
+`PaperHistory.direct` 的注释从 ENG-238 起就写着「与 recent（全文提及）是两种主张，页面分开显示，不合并成「N 篇」」——
+**而页面从来没读过这个字段**。两处都要修：
+
+**① 页面没渲染。** 加了一段「N 篇标题直接提到这台设备」，并写明与「正文提及」不可相加。
+
+**② 更严重：`direct` 只在 `papers > 0` 的分支里赋值。** 实测 `/device?query=MITRACLIP`：
+
+```
+paper_device_link  match_level='title'   MITRACLIP 14 条
+页面显示                                  「已入库的论文里没有提到这个名称」
+```
+
+因为 `MITRACLIP` 的**全文**提及是 0 篇，走了 `papers == 0` 的 gap 分支，而 `direct=_title_paper_links(...)`
+写在 `papers > 0` 的 return 里。**语料里最强的那类证据被一个 early return 丢掉了。**
+
+修法：`_direct_links = _title_paper_links(...)` 提到函数开头算一次，四个 return 分支全部带上。
+
+部署后 `/device?query=MITRACLIP`：
+
+```
+5 篇标题直接提到这台设备
+2026 41315113  Resolution of severe SAM-related mitral regurgitation in sigmoid septum by MitraClip…
+2026 41857799  Comprehensive Nursing Management of Anticoagulation and Heart Failure Surveillance…
+2026 41882890  Impact of Change in the Left Ventricular Ejection Fraction…
+2026 41973195  Clinical Outcomes of Percutaneous Mitral Valve Repair with Mitraclip…
+2026 42099479  When to prefer MitraClip over cardiac surgery.
+```
+
+**从「没有提到这个名称」到 5 篇直接研究。**
+
+---
+
+## 2026-12-10 · 那 105 条 title-level 里只有 14 条能到页面，因为 gudid 用的名字不同
+
+`paper_device_link` 里 105 条 `match_level='title'` 的品牌分布：
+
+```
+WATCHMAN         20 条   gudid 里有 0 台
+MICRA            18 条   gudid 里有 0 台
+FREESTYLE LIBRE  16 条   gudid 里有 0 台
+MITRACLIP        14 条   gudid 里有 13 台     ← 唯一能连上的
+POLARX           12 条   gudid 里有 0 台
+AMPLATZER        11 条   gudid 里有 0 台
+FARAPULSE        10 条   gudid 里有 0 台
+```
+
+9 个品牌里 8 个在 `udi_device.brand_name` 里查不到同名字符串（`WATCHMAN` 注册时可能写成 `WATCHMAN FLX`，
+`FARAPULSE` 可能写作 `FARAPULSE PFA SYSTEM`）。所以 #9 的渲染做对了，**但数据只覆盖 1/9 的品牌**。
+
+**这不是渲染问题，也不是抓取问题**：`paper_device_link` 的 `brand` 来自论文侧的品牌词，`udi_device.brand_name`
+来自 UDI 注册，两者拼写体系不同。要让它们对上需要一层品牌别名表——那是数据工程，不是这一轮能做的。
