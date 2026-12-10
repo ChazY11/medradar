@@ -697,12 +697,27 @@ def source_hkex(since: str, until: str | None = None) -> list[dict[str, Any]]:
         # `normalise` builds the `sources` list itself from a flat `source`/`url` pair - every other source in this
         # file returns that shape. Round 375: returning a pre-built `sources` list raised
         # `KeyError: 'source'` at the first event and took the whole run down, because `normalise` reads it eagerly.
+        # Round 621. **`getattr(event, "company", "")` is always empty for this source.**
+        #
+        # Measured 2026-12-10: `hkex.events_from_records` puts the company in `entities` with
+        # `role="subject"` and never sets an attribute called `company`, so `daily/2026-12-10.json`
+        # carried `company=""` for every HKEX row — including `歸創通橋：有關建議收購目標公司股權…`,
+        # an `importance=4` acquisition notice whose subject we hold. The page therefore showed the
+        # news with no way to reach the company.
+        _companies = [str(getattr(e, "name", "") or "").strip()
+                      for e in (getattr(event, "entities", None) or [])
+                      if str(getattr(e, "role", "")) == "subject"]
+        _company = next((c for c in _companies if c), "")
         out.append({
             "kind": _hkex_kind(kind),
             "source": "港交所披露易",
             "url": url,
             "title": title,
-            "company": str(getattr(event, "company", "") or ""),
+            # The listing name, from the announcement itself. Not a resolved registry entity: this
+            # issuer is not in the US UDI register, so `entity_context` stays empty and the page must
+            # say「we have the name but no device readings for it」rather than staying silent.
+            "company": _company,
+            "entity_name": _company,
             "published_raw": published[:10],
             "identifier": f"hkex:{getattr(event, 'entity_key', '') or title}",
         })

@@ -318,7 +318,23 @@ def _archive_block(item: Mapping[str, Any], shown_duns: set[str] | None = None) 
     """
     context = item.get("entity_context") or {}
     if not (context.get("devices") or context.get("name")):
-        return ""
+        # Round 621. **A named company with no device readings is not the same as no company.**
+        #
+        # Measured 2026-12-10: 33 of 53 rows on `/daily` had no archive block, including
+        # `歸創通橋：有關建議收購目標公司股權之須予披露交易` (importance 4). We hold the listing name —
+        # `hkex.events_from_records` puts it in `entities` as `role="subject"` — but this issuer is not in
+        # the US UDI register, so there are no device readings to print. Staying silent made 「这家公司
+        # 我们查过，没有器械读数」indistinguishable from 「我们不知道这条新闻说的是哪家公司」.
+        #
+        # The sentence therefore names the company and says which register does not hold it. It does not
+        # link to `/company`: that page would say 「没有这家公司」, which is a stronger claim than we can make
+        # about an issuer that simply files in Hong Kong.
+        named = str(item.get("entity_name") or item.get("company") or "").strip()
+        if not named:
+            return ""
+        return (f'<p class="small muted">关联档案：<b>{esc(named)}</b>'
+                '——这家公司不在美国 UDI 器械注册表里，所以没有器械读数可给。'
+                '这不是「查不到」，是我们查的那张表不覆盖它。</p>')
     name = str(context.get("name") or item.get("entity_name") or "")
     _duns = str(item.get("entity_duns") or "")
     if _duns and shown_duns is not None:
