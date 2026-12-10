@@ -1684,3 +1684,46 @@ clinical 31 · boilerplate 24 · ambiguous 14 · implausible 3 · ok 0
 
 **探针自己也有一个「量错对象」的 bug 并当场修掉**：`--limit 500` 原本取字母序前 500 个文件，而 `K0xxxxx` 与
 `K99xxxx` 大多没有 sections，于是输出「看过 0」。现在 `--limit` 数的是**实际读过有 sections 的份数**。
+
+
+---
+
+## 2026-12-10 · 页面第一行写着「厂商未知」，而摘要第一行就是公司名
+
+`/device?query=K133006` 的顶部：
+
+```
+K133006
+厂商未知
+```
+
+而同一份 sidecar 的 `applicant_identity`：
+
+```
+G.N.S neoLaser Ltd.
+Ha'Eshel St. 7, 38900, Caesarea ISRAEL, P0 Box 3203
+Contact: Gil Shapira, CEO
+```
+
+链路：`_ref_from_corpus` 用 `company_name=info.get("applicant")` 构造 `DeviceRef`，而 `_corpus_identity`
+**从来没有设过 `applicant` 这个键** —— 它的 `info` 只有 `identifier / status / text_chars / has_sections / url`。
+所以对每一份「注册表里没有、只有语料」的批文，`info.get("applicant")` 都是 `None`，页头永远显示「厂商未知」。
+
+修法：从**已解析的 `applicant_identity` section** 取第一行（那是分段器对这个问题的答案，且 sidecar 已在内存里，
+零额外 IO）；没有 sections 的文档才退回到标签驱动的 `_CORPUS_APPLICANT`（`Applicant:` / `Submitter:` /
+`Applicant Name:`）。
+
+部署后：
+
+```
+K133006 · G.N.S neoLaser Ltd.
+面包屑：首页 › G.N.S neoLaser Ltd. › 这台器械
+```
+
+**对一个要研究竞品的工程师，第一行不知道是谁做的，等于这一页没开始。** 而这个信息一直在文件里。
+
+**同时确认 #5 的两次改动生效**：`K133006` 的规格从 27 条变成 **32 条**（`power 8 W、20 W、5 mW、1 mW` 那几条
+是第 45 轮加 `watt`/`watts` 之后才被读到的）。
+
+**顺带查清一件事**：`_is_boilerplate` 与 `_is_clinical_statistics` **只被 `specs.py` 自己调用**（L333/L336），
+没有在 trials / patents / papers 别处静默过滤的风险。所以第 45–46 轮那个 class 的缺陷范围就是 specs 一条线。
