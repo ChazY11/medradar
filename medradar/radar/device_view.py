@@ -228,6 +228,9 @@ class DeviceTimeline:
     trials: dict[str, TrialHistory] = field(default_factory=dict)
     papers: dict[str, PaperHistory] = field(default_factory=dict)
     specs: dict[str, dict[str, Any]] = field(default_factory=dict)
+    #: ENG-229：官方文件段落（Level A），按提交编号分组。
+    #: 此前 official_documents() 定义有、测试有，但 build/render 从不调用——Level A 到不了页面。
+    official: dict[str, list[dict[str, Any]]] = field(default_factory=dict)
     #: Product code -> FDA classification for this device, and the specialties those codes fall in.
     #: A dossier could describe clearances, failures, trials and papers without ever saying what kind
     #: of device it is looking at; this is that missing sentence.
@@ -251,6 +254,7 @@ class DeviceTimeline:
             "trials": {key: value.to_dict() for key, value in self.trials.items()},
             "papers": {key: value.to_dict() for key, value in self.papers.items()},
             "specs": self.specs,
+            "official": self.official,
             "areas": self.areas,
             "field_specialty": self.field_specialty,
             "field_topics": self.field_topics,
@@ -1390,6 +1394,19 @@ def build(reference, query: str, *, corpus_root: str | Path | None = None,
                 number = str(row.get("submission_number") or "").strip().upper()
                 if number:
                     submissions.add(number)
+
+            # build() 也常被测试用「轻量 reference 句柄」调用（没有数据库路径）；CI 实测：
+            # 不守卫会让既有用例 RuntimeError。有路径才查，没有就整块跳过；
+            # official_documents() 单独调用时仍抛错（那是调用方的错）。
+            try:
+                _reference_path(reference)
+            except RuntimeError:
+                pass
+            else:
+                for number in sorted(submissions):
+                    rows = official_documents(reference, number)
+                    if rows:
+                        timeline.official[number] = rows
 
     with _phases.phase("clearances"):
         for number in sorted(submissions):

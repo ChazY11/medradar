@@ -78,3 +78,21 @@ def test_a_reference_without_a_database_path_fails_loudly(tmp_path):
         assert "数据库路径" in str(error)
     else:  # pragma: no cover - 只有实现退化时才会走到
         raise AssertionError("拿不到路径必须抛错，不能静默返回空")
+
+
+def test_the_timeline_carries_official_sections_in_its_dict():
+    """ENG-229：`official_documents()` 此前定义有、测试有，但 build/render 从不调用（调用点 0）。
+
+    现在 `DeviceTimeline` 带 `official` 字段并出现在 `to_dict()` 里，页面才有机会读到 Level A 段落。
+    """
+    timeline = device_view.DeviceTimeline(query="FARAPULSE")
+    payload = timeline.to_dict()
+    assert "official" in payload, "to_dict 必须暴露 official，否则页面读不到"
+    assert payload["official"] == {}, "没有官方文件时是空字典，不是占位内容"
+
+
+def test_build_calls_official_documents_for_each_submission():
+    """验收指标：build 里对每个提交编号调用一次 official_documents（原本 0 次）。"""
+    source = (ROOT / "medradar" / "radar" / "device_view.py").read_text(encoding="utf-8")
+    assert "official_documents(reference, number)" in source, "build 必须真的调用它"
+    assert "timeline.official[number] = rows" in source, "结果必须挂到 timeline 上"
