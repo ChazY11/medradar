@@ -1,4 +1,4 @@
-# KNOWN_ISSUES.md — broken, missing or unproven today
+﻿# KNOWN_ISSUES.md — broken, missing or unproven today
 
 
 ## K-49 · 并发会话的部署会覆盖本会话的成果，且 `origin/main` 已被覆盖过一次
@@ -8043,3 +8043,61 @@ fda_510k_page   54 行（全部带产品码）
 **交付**：这条支线的**终局覆盖率**（0.41% / 0.8%）与一个明确的停止判断。
 
 **没交付**：无新代码。**这一轮的价值是让「还要不要继续投」变成一个已经算完的问题。**
+
+### K-69 · 542,605 行"变更"没有父记录，且每批重跑都在增加
+
+**发现轮次**：EVOLUTION-002 R1（2026-12-11 04:20 CST）
+**严重度**：P0 — `/radar` 与 `/ops` 上任何"观察到多少变化"的数字都建在这张表上
+**证据**：`docs/radar/LEDGER_IDENTITY_TRUTH.md`
+**生产修复**：2026-12-11 04:39–04:41 已执行，`ledger_integrity` 从 FAIL 变为 PASS（见下）
+
+### 现象（生产 `radar.db`，只读实测）
+
+```
+observation_change           626,629 行 · 其中 542,605 行（86.6%）找不到父 observation
+observation_status_history   623,674 行 · 其中 542,605 行找不到父 observation
+observation_version           84,504 行 · 其中     500 行找不到父 observation
+ledger_integrity             FAIL / CRITICAL（radar-health 因此 failed）
+```
+
+孤儿行全部 `run_id = reclassify:radar-rules-2026.11.3`、`change_state = NEW`、集中在 **500 个**
+observation id 上（usaspending 300 · uspto 200），每个 id 名下有 685–1,352 行重复。
+
+### 根因（两处，缺一不可）
+
+1. **两套 id 公式**：六个 `tools/ops/scan_*.py` 用 `sha256(source|record_id|payload)[:32]` 当身份，
+   台账用 `sha256(source|record_id)[:32]`。实测 **1,357 / 82,426 行（1.6%）**携带台账算不出的 id。
+2. **`INSERT OR IGNORE` 不检查 `rowcount`**：身份决策失败被静默跳过，随后 version/change/status
+   按不存在的 id 写了行；下一批同样 500 条又因为"没有 mapping"被选中，再写一遍。
+
+**这不是历史遗留数据问题，是一个还在生效的写入缺陷。** 行数随批次数增长，不随事件数增长。
+
+### 已修（代码）
+
+* `tools/ops/version_row.py::canonical_observation_id` —— 身份的唯一出处，六个直写器改为导入它；
+* `medradar/radar/ledger.py::LedgerIdentityConflict` —— `INSERT OR IGNORE` 被丢弃时报错并回滚；
+* `tools/ops/repair_observation_ids.py` —— 先删无父历史、再迁移身份、后验证；
+* `tests/test_observation_identity_is_source_and_record.py` —— 7 条测试，含"修复后守卫必须装回"。
+
+### 生产修复结果（已执行）
+
+```
+deleted orphans   observation_change 542,605 · status 542,605 · version 500 · mapping 500 · admission 500
+moved             1,357 observations + 7,103 child rows
+after             non-canonical ids 0 · orphan child rows 0 · guards reinstated 16
+ledger_integrity  PASS（"No orphan version, orphan change, broken version chain or drifted first-observed"）
+/radar            82,435 observations · 84,833 changes（此前 626,629，差额 86.6% 是伪历史）
+```
+
+### 顺带发现，未修
+
+* 修复事务持锁 1 分 52 秒，`openalex` 适配器当场 `adapter crashed: OperationalError: database is locked`。
+  **调度器遇到锁不重试**，这是一个独立的健壮性缺陷。
+* `graph.db` 是否也有非规范 id，未查。
+
+### 运维教训（同一轮踩到）
+
+本轮第一次的修改写在共享克隆 `D:/DEPPSKK/medradar` 里，**另一个会话在同一目录 `git checkout` +
+`git reset --hard origin/main` 两次（reflog HEAD@{2}/{3}），八处未提交修改全部丢失**，只能重做。
+**预防：改代码一律在独立 worktree（`git worktree add`）里做，且每个可验证的小步立刻提交。**
+

@@ -21,7 +21,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from medradar.intelligence.events import rss_media  # noqa: E402
 from medradar.intelligence.events.schema import dedupe  # noqa: E402
 from medradar.radar.records import PROC_PUBLISHED  # noqa: E402
-from version_row import insert_version_row  # same directory; these scripts run as files
+from version_row import canonical_observation_id, insert_version_row  # same directory; these scripts run as files
 
 #: Round 601b. Declared, not inlined: `tools/ops/scan_*.py` are the writers this ledger has to agree with, and
 #: the regression test that checks that agreement reads this constant. Line 67 used to pass the literal, which
@@ -47,6 +47,8 @@ def record_observations(store_db: str | Path, source_id: str, events: list, *, r
             payload = json.dumps({"title": event.title, "at": event.source_published_at},
                                  ensure_ascii=False, sort_keys=True)
             digest = hashlib.sha256(f"{source_id}|{link}|{payload}".encode("utf-8")).hexdigest()
+            # Round 721. Identity is `source|record_id`; the payload is the content hash.
+            obs_id = canonical_observation_id(source_id, link)
             exists = connection.execute(
                 "SELECT observation_id FROM observation WHERE source = ? AND source_record_id = ?",
                 (source_id, link),
@@ -69,7 +71,7 @@ def record_observations(store_db: str | Path, source_id: str, events: list, *, r
                        content_hash, latest_version_id, version_count, observation_status, processing_state)
                    VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
                 (
-                    digest[:32], source_id, link, RECORD_TYPE, None, event.title[:300],
+                    obs_id, source_id, link, RECORD_TYPE, None, event.title[:300],
                     link, now, now, "LIVE", None,
                     event.discovery_phase.upper(), event.event_date,
                     "date" if event.event_date else "unknown",
@@ -79,7 +81,7 @@ def record_observations(store_db: str | Path, source_id: str, events: list, *, r
             )
             # Round 581/582. The two rows the ledger was promised. See tools/ops/version_row.py.
             insert_version_row(
-                connection, observation_id=digest[:32], digest=digest, captured_at=now,
+                connection, observation_id=obs_id, digest=digest, captured_at=now,
                 run_id=run_id)
             inserted += 1
         connection.commit()

@@ -523,6 +523,41 @@ def _counters() -> dict[str, int]:
 _RUN_SEQUENCE = 0
 
 
+class LedgerIdentityConflict(RuntimeError):
+    """A record is already stored under an id this ledger would not derive.
+
+    Round 721. `observation_id` is `sha256(f"{source}|{source_record_id}")[:32]` and nothing else: the payload
+    is the content hash, not part of identity. Six `tools/ops/scan_*.py` writers derived it from
+    `sha256(f"{source}|{record_id}|{payload}")` instead, so when the reclassifier asked the ledger to record one of
+    those records, `existing` was `None` here, `INSERT OR IGNORE` was discarded by the table's
+    `UNIQUE(source, source_record_id)`, and the version/change/status rows were written under an id no observation
+    row has. Because the stored row never got the reclassifier's mapping, the same 500 records were re-processed
+    on every batch and appended another 500 orphan change rows each time:
+
+        measured on production 2026-12-11   observation_change 626,629 rows, 542,605 of them orphaned (86.6%),
+                                            623,674 orphan status rows, 500 orphan versions,
+                                            ledger_integrity = FAIL, and it could never clear.
+
+    `INSERT OR IGNORE` is the wrong verb when the insert is the identity decision: an ignored insert is
+    indistinguishable from a successful one, and this ledger then builds history on the assumption that it
+    succeeded. So the write now checks `rowcount`, rolls back, and names both ids. A writer that disagrees with
+    the ledger about identity is a defect to fix at the writer, not a row to skip quietly.
+    """
+
+
+def _refuse_identity_conflict(con: sqlite3.Connection, record: "RawRecord", obs_id: str) -> None:
+    stored = con.execute(
+        "SELECT observation_id FROM observation WHERE source=? AND source_record_id=?",
+        (record.source, record.source_record_id),
+    ).fetchone()
+    raise LedgerIdentityConflict(
+        f"{record.source}/{record.source_record_id}: the ledger derives observation_id={obs_id} but the stored "
+        f"row's id is {(stored[0] if stored else None)!r}. Identity is sha256('source|source_record_id')[:32]; "
+        f"a writer deriving it from the payload is the defect. Repair with "
+        f"`python tools/ops/repair_observation_ids.py --apply`, then re-run the collector."
+    )
+
+
 @dataclass(frozen=True)
 class LedgerCounts:
     observations: int
@@ -1076,7 +1111,7 @@ class ObservationLedger:
         if existing is None:
             version = make_version_id(obs_id, digest)
             with self._transaction():
-                self.con.execute(
+                written = self.con.execute(
                     "INSERT OR IGNORE INTO observation(observation_id, source, source_record_id, record_type,"
                     " official_identifier, title, source_url, first_observed_at, ingested_at,"
                     " observation_origin, backfill_reason, discovery_phase, event_at,"
@@ -1095,6 +1130,11 @@ class ObservationLedger:
                      STATUS_ACTIVE, CHANGE_NEW, seen, run_id, PROC_RAW, seen, site_domain,
                      work_key),
                 )
+                if written.rowcount == 0:
+                    # The INSERT was discarded by UNIQUE(source, source_record_id): a row exists under an id
+                    # this ledger would not derive. Writing version/change/status rows now would attach
+                    # history to an observation that does not exist - see LedgerIdentityConflict.
+                    _refuse_identity_conflict(self.con, record, obs_id)
                 self.con.execute(
                     "INSERT OR IGNORE INTO observation_version(version_id, observation_id, version_seq,"
                     " captured_at, change_state, content_hash, payload, payload_bytes, changed_fields,"
