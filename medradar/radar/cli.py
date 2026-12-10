@@ -19,6 +19,10 @@ from .health import detection_latency, source_status, system_status
 from .ledger import ObservationLedger
 from .paths import radar_paths
 from .records import ORIGIN_BACKFILLED, ORIGIN_LIVE, PHASE_LABELS_EN
+from .research import ensure_research_tables, research_subject, save_report
+from .research_tasks import candidates as research_candidates
+from .research_tasks import statistics as research_statistics
+from . import research_queue
 from .scheduler import RadarScheduler, build_fetcher
 from .taxonomy import TaxonomyError, load_taxonomy
 
@@ -986,7 +990,135 @@ def build_parser() -> argparse.ArgumentParser:
     digest.add_argument("--dry-run", action="store_true",
                         help="build the digest but send nothing (the default without a channel)")
     digest.set_defaults(func=cmd_digest)
+
+    # Round 725. L3: discovery -> research task -> research record. Two commands, deliberately separate:
+    # enqueue decides what deserves research (and refuses to queue anything when no node is alive),
+    # run executes one batch and writes an evidence-backed record.
+    research_enqueue = sub.add_parser(
+        "research-enqueue",
+        help="turn events that name a submission number into research tasks")
+    research_enqueue.add_argument("--limit", type=int, default=20)
+    research_enqueue.add_argument("--days", type=int, default=30)
+    research_enqueue.add_argument("--node", default="tc-scheduler",
+                                  help="node id that owns the queue lease (a heartbeat is written)")
+    research_enqueue.add_argument("--json", action="store_true")
+    research_enqueue.set_defaults(func=cmd_research_enqueue)
+
+    research_run = sub.add_parser(
+        "research-run",
+        help="claim one batch of research tasks and write an evidence-backed record for each")
+    research_run.add_argument("--limit", type=int, default=3)
+    research_run.add_argument("--node", default="tc-scheduler")
+    research_run.add_argument("--reference", default="/srv/medradar/reference_slim.db")
+    research_run.add_argument("--json", action="store_true")
+    research_run.set_defaults(func=cmd_research_run)
+
+    research_audit = sub.add_parser(
+        "research-audit",
+        help="how much of the event stream is research-addressable, and what the queue holds")
+    research_audit.add_argument("--days", type=int, default=30)
+    research_audit.add_argument("--json", action="store_true")
+    research_audit.set_defaults(func=cmd_research_audit)
     return parser
+
+
+def cmd_research_enqueue(args) -> int:
+    """Events -> research tasks. Refuses to queue when nothing can consume the queue."""
+    paths = radar_paths(args.data_dir)
+    ensure_research_tables(paths.ledger)
+    items = research_candidates(paths.ledger, limit=args.limit, since_days=args.days)
+    research_queue.heartbeat(str(paths.ledger), args.node, note="research-enqueue")
+    queued, already, refused = [], [], []
+    for item in items:
+        outcome = research_queue.enqueue(
+            str(paths.ledger), kind="device_research", subject=item["subject"],
+            label=item["title"][:200], mode="live", priority=item["priority"],
+            payload={"event_id": item["event_id"], "event_type": item["event_type"],
+                     "event_date": item["event_date"], "source_id": item["source_id"]},
+            dedupe_key=f"device_research|{item['subject']}|live")
+        (queued if outcome.reason == "queued" else already if outcome.ok else refused).append(
+            {"subject": item["subject"], "reason": outcome.reason})
+    backlog = research_queue.backlog(str(paths.ledger))
+    result = {"candidates": len(items), "queued": len(queued), "already_queued": len(already),
+              "refused": len(refused), "backlog": backlog, "refusals": refused[:5]}
+    if args.json:
+        print(json.dumps(result, indent=2, ensure_ascii=False))
+    else:
+        print(f"候选事件 {result['candidates']} 条 → 新任务 {result['queued']} · "
+              f"已存在 {result['already_queued']} · 被拒 {result['refused']}")
+        for row in backlog.get("by_state", {}).items():
+            print(f"  {row[0]:<10s}{row[1]:>6d}")
+        print(f"活跃研究节点：{backlog.get('live_nodes')}")
+        if refused:
+            print(f"被拒原因：{refused[0]['reason'][:120]}")
+    return 0
+
+
+def cmd_research_run(args) -> int:
+    """Claim and execute. One record per task, written whether or not the evidence was there."""
+    paths = radar_paths(args.data_dir)
+    ensure_research_tables(paths.ledger)
+    reports = []
+    for _ in range(max(0, int(args.limit))):
+        claimed = research_queue.claim(str(paths.ledger), node_id=args.node)
+        if not claimed.ok or not claimed.task:
+            break
+        task = claimed.task
+        try:
+            record = research_subject(paths.ledger, args.reference, task["subject"],
+                                      title=task.get("label") or "")
+            report_id = save_report(paths.ledger, record, task_id=task["task_id"], kind="device")
+            research_queue.report(str(paths.ledger), task_id=task["task_id"], node_id=args.node,
+                                  ok=True, result={"report_id": report_id,
+                                                   "facts": record.facts_count,
+                                                   "gaps": record.gaps_count,
+                                                   "evidence": record.evidence_count})
+            reports.append({"subject": task["subject"], "report_id": report_id,
+                            "facts": record.facts_count, "gaps": record.gaps_count,
+                            "evidence": record.evidence_count})
+        except Exception as error:  # noqa: BLE001 - a failed task must not stop the batch
+            research_queue.report(str(paths.ledger), task_id=task["task_id"], node_id=args.node,
+                                  ok=False, error=f"{type(error).__name__}: {error}"[:400])
+            reports.append({"subject": task["subject"], "error": f"{type(error).__name__}: {error}"[:200]})
+            # Round 725. **Stop the batch on a failure.** `report(ok=False)` returns the task to PENDING, so the
+            # next `claim()` hands back the same row - measured on production: one broken task consumed all three
+            # attempts of a `--limit 3` batch and the other 19 tasks never ran. The failure is the batch's
+            # finding; draining the queue behind it only hides which task is broken.
+            print(f"  失败即停：{task['subject']} · {type(error).__name__}: {error}"[:300])
+            break
+    if args.json:
+        print(json.dumps({"reports": reports,
+                          "backlog": research_queue.backlog(str(paths.ledger))},
+                         indent=2, ensure_ascii=False))
+    else:
+        print(f"本轮研究 {len(reports)} 条")
+        for row in reports:
+            if "error" in row:
+                print(f"  {row['subject']}: 失败 {row['error']}")
+            else:
+                print(f"  {row['subject']}: 事实 {row['facts']} · 缺口 {row['gaps']} · "
+                      f"证据 {row['evidence']} → {row['report_id']}")
+        backlog = research_queue.backlog(str(paths.ledger))
+        print(f"队列：{backlog.get('by_state', {})} · 活跃节点 {backlog.get('live_nodes')}")
+    return 0
+
+
+def cmd_research_audit(args) -> int:
+    """The number that bounds L3: how many events name something a research record can be keyed on."""
+    paths = radar_paths(args.data_dir)
+    stats = research_statistics(paths.ledger, since_days=args.days)
+    stats["queue"] = research_queue.backlog(str(paths.ledger))
+    if args.json:
+        print(json.dumps(stats, indent=2, ensure_ascii=False))
+    else:
+        print(f"窗口 {stats['window_days']} 天：事件 {stats['events']:,} 条，"
+              f"其中 {stats['with_subject']:,} 条（{stats['addressable_rate']:.1%}）"
+              f"提到可研究的提交号，涉及 {stats['subjects']:,} 个提交号")
+        for kind, count in sorted(stats["by_kind"].items(), key=lambda kv: -kv[1]):
+            print(f"  {kind:<22s}{count:>6d}")
+        queue = stats["queue"]
+        print(f"队列：{queue.get('by_state', {})} · 活跃节点 {queue.get('live_nodes')}")
+    return 0
 
 
 def main(argv: list[str] | None = None) -> int:

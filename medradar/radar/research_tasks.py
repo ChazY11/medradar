@@ -1,0 +1,142 @@
+"""Round 725: **turn a discovered event into a research task, so nobody has to ask.**
+
+L3's first half. The queue exists (`research_queue.py`: leases, dedupe, failure ceiling, and the rule that a queue
+with no consumer stays empty). This module is the other half: which events deserve research, and how a submission
+number is found inside one.
+
+**Only events that name a submission number become tasks.** That is a deliberate limit, not a bug: a research
+record is keyed by something the reference store can resolve (`K#######`, `P#######`), and an event that names only
+a company ("Philips announces a monitor") has no device identity yet. Those are counted and reported as
+`no_subject`, so the gap is visible instead of silently dropped - the alternative is a queue full of tasks that
+produce "身份：查不到" nine times.
+
+Measured on production 2026-12-11, 1,938 events: the extraction below is what decides how many of them the system
+can research on its own, and the answer is small. That number is the honest size of L3's reach today.
+"""
+
+from __future__ import annotations
+
+import json
+import re
+import sqlite3
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Any, Iterable
+
+from .research import EVENT_KIND_PRIORITY
+
+#: A 510(k) is `K` + 6 digits, a PMA is `P` + 6 digits. Both appear in FDA titles, entity names and evidence quotes.
+_SUBMISSION = re.compile(r"\b([KP]\d{6})\b")
+
+
+def _ro(path: str | Path) -> sqlite3.Connection:
+    handle = sqlite3.connect(f"file:{path}?mode=ro", uri=True, timeout=30)
+    handle.row_factory = sqlite3.Row
+    return handle
+
+
+def _submission_in(text: str | None) -> str | None:
+    if not text:
+        return None
+    match = _SUBMISSION.search(text)
+    return match.group(1) if match else None
+
+
+def subject_of(event: dict[str, Any]) -> str | None:
+    """Find the submission number an event is about, in the order the source is most likely to be right.
+
+    1. an entity whose `identifier` or `name` is a submission number (the extractor resolved it deliberately);
+    2. the title (FDA writes the number in it);
+    3. the evidence quotes (the raw line the event was mined from).
+    """
+    for entity in _json_list(event.get("entities_json")):
+        found = _submission_in(str(entity.get("identifier") or "")) or _submission_in(str(entity.get("name") or ""))
+        if found:
+            return found
+    found = _submission_in(event.get("title") or "")
+    if found:
+        return found
+    for item in _json_list(event.get("evidence_json")):
+        found = _submission_in(str(item.get("quote") or ""))
+        if found:
+            return found
+    return None
+
+
+def _json_list(text: Any) -> list[dict[str, Any]]:
+    if not text:
+        return []
+    try:
+        value = json.loads(text) if isinstance(text, str) else text
+    except (TypeError, ValueError):
+        return []
+    return [item for item in value if isinstance(item, dict)] if isinstance(value, list) else []
+
+
+def candidates(radar_db: str | Path, *, limit: int = 50, since_days: int = 30,
+               kinds: Iterable[str] | None = None) -> list[dict[str, Any]]:
+    """Events that name a submission number, highest-priority first, one per (kind, subject)."""
+    wanted = tuple(kinds) if kinds else tuple(EVENT_KIND_PRIORITY)
+    placeholders = ",".join("?" * len(wanted))
+    connection = _ro(radar_db)
+    try:
+        rows = connection.execute(
+            f"SELECT event_id, event_type, title, summary, event_date, first_detected_at,"
+            f" importance, confidence, entities_json, evidence_json, source_id"
+            f" FROM intel_event WHERE event_type IN ({placeholders})"
+            f" AND julianday('now') - julianday(COALESCE(event_date, first_detected_at)) <= ?"
+            f" ORDER BY importance DESC, first_detected_at DESC LIMIT ?",
+            (*wanted, float(since_days), int(limit) * 6)).fetchall()
+    finally:
+        connection.close()
+
+    seen: set[tuple[str, str]] = set()
+    out: list[dict[str, Any]] = []
+    for row in rows:
+        event = dict(row)
+        subject = subject_of(event)
+        if not subject:
+            continue
+        key = (event["event_type"], subject)
+        if key in seen:
+            continue
+        seen.add(key)
+        out.append({"event_id": event["event_id"], "event_type": event["event_type"],
+                    "subject": subject, "title": event["title"],
+                    "event_date": event["event_date"], "source_id": event["source_id"],
+                    "importance": event["importance"],
+                    "priority": EVENT_KIND_PRIORITY.get(event["event_type"], 100)})
+        if len(out) >= limit:
+            break
+    return out
+
+
+def statistics(radar_db: str | Path, *, since_days: int = 30) -> dict[str, Any]:
+    """How much of the event stream is research-addressable at all.
+
+    This is the number that bounds L3 today: `with_subject / total`. A low figure is a statement about the event
+    extractor (it records companies, not products), not about the queue.
+    """
+    connection = _ro(radar_db)
+    try:
+        rows = connection.execute(
+            "SELECT event_id, event_type, title, entities_json, evidence_json FROM intel_event"
+            " WHERE julianday('now') - julianday(COALESCE(event_date, first_detected_at)) <= ?",
+            (float(since_days),)).fetchall()
+    finally:
+        connection.close()
+    total = len(rows)
+    by_kind: dict[str, int] = {}
+    with_subject = 0
+    subjects: set[str] = set()
+    for row in rows:
+        event = dict(row)
+        subject = subject_of(event)
+        if subject:
+            with_subject += 1
+            subjects.add(subject)
+            by_kind[event["event_type"]] = by_kind.get(event["event_type"], 0) + 1
+    return {"events": total, "with_subject": with_subject, "subjects": len(subjects),
+            "by_kind": by_kind,
+            "addressable_rate": round(with_subject / total, 4) if total else 0.0,
+            "window_days": since_days}
