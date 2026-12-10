@@ -27,6 +27,19 @@ LEVEL_A_HEADING = "官方文件段落（Level A）"
 LEVEL_B_HEADING = "标题级直接研究（Level B）"
 
 
+def _pdf_href(product_id: Any) -> str:
+    """The original document URL for a 510(k) identifier, or "" when the identifier cannot be used."""
+    value = str(product_id or "").strip().upper()
+    if not value.startswith("K"):
+        return ""
+    try:
+        from .documents import derive_510k_pdf_url
+
+        return derive_510k_pdf_url(value) or ""
+    except Exception:  # noqa: BLE001 - a missing URL must not cost the block
+        return ""
+
+
 def _escape(text: Any) -> str:
     return html.escape(str(text if text is not None else ""), quote=True)
 
@@ -49,11 +62,18 @@ def render_official_sections(official: Mapping[str, list[dict[str, Any]]] | None
             span = f"{row.get('char_start')}-{row.get('char_end')}"
             level = row.get("evidence_level") or "unclassified"
             basis = row.get("evidence_basis") or ""
+            # Round 717. **The span was stated and the file was not linked.** `char_start`/`char_end`
+            # only mean something if the reader can open the document and look; without the URL the
+            # citation was a claim about a document we happen to hold.
+            source = _pdf_href(product_id)
+            where = (f'<a href="{_escape(source)}" rel="noreferrer noopener" target="_blank">'
+                     f'原件 PDF</a>' if source else "")
             parts.append(
                 f'<li><span class="evidence-level" title="{_escape(basis)}">[{_escape(level)}]</span> '
                 f"<strong>{_escape(row.get('section_name'))}</strong> "
-                f'<code>{_escape(product_id)} · {_escape(span)}</code><br>'
-                f'<span class="snippet">{_escape(snippet)}</span></li>')
+                f'<code>{_escape(product_id)} · {_escape(span)}</code>'
+                + (f" · {where}" if where else "")
+                + f'<br><span class="snippet">{_escape(snippet)}</span></li>')
             shown += 1
         if shown >= MAX_SECTIONS:
             break

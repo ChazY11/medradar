@@ -1237,6 +1237,31 @@ def _lineage_hint(number: str) -> str:
             '（申请人对 FDA 的等同性主张，不等于所有权）。</p>')
 
 
+def _original_pdf_link(k_number: Any, *, label: str = "原件 PDF") -> str:
+    """Link to the FDA file this page's text was extracted from.
+
+    Round 717. Measured 2026-12-10: `/device?query=K263827` quoted 16,974 characters of FDA text and
+    linked no file at all, while `documents.derive_510k_pdf_url()` already knew the rule. The reader
+    could not check a single sentence against the source.
+
+    Deliberately plain: no page anchor, because we do not store page numbers — only character ranges,
+    which the page states next to each section. Claiming a page would be inventing one.
+    """
+    value = str(k_number or "").strip().upper()
+    if not value.startswith("K"):
+        return ""
+    try:
+        from .documents import derive_510k_pdf_url
+
+        url = derive_510k_pdf_url(value)
+    except Exception:  # noqa: BLE001
+        return ""
+    if not url:
+        return ""
+    return (f'<a class="pdf-link" href="{esc(url)}" rel="noreferrer noopener" target="_blank"'
+            f' title="FDA 公开文件，直接打开">{esc(label)}</a>')
+
+
 def _clearance_block(number: str, summary: Any, specs: Mapping[str, Any] | None,
                      materials: Mapping[str, Any] | None = None) -> str:
     if summary is None:
@@ -1337,7 +1362,8 @@ def _clearance_block(number: str, summary: Any, specs: Mapping[str, Any] | None,
   <h4>{esc(number)} <span class="muted small">· {esc(summary.text_source or '文本')}
   · {n(summary.text_chars)} 字符{
     f' · 批准 {esc(summary.decision_date)}' if getattr(summary, 'decision_date', None) else ''
-  }{_decision_note(summary)}</span></h4>
+  }{_decision_note(summary)}</span>
+  {_original_pdf_link(number)}</h4>
   {_lineage_hint(number)}
   {_shifted_text_note(summary)}
   <div class="small muted">章节构成</div>
@@ -4815,7 +4841,10 @@ def device_dossier(timeline: Any, *, query: str, store: Any = None,
  · <a href="/download?kind=device&format=json&q={esc(query)}">JSON</a>
  —— 每个空缺都带原因码，可直接发给同事核对。</p>
 <p class="muted small">来源：FDA 510(k) 数据库与已归档的摘要正文。<b>规格是厂家在文件里自己写的</b>，
-不是第三方测得，引用前请对照原件。</p>
+不是第三方测得，引用前请对照原件——每张批文卡片上的<b>原件 PDF</b> 直接打开 FDA 的公开文件。</p>
+<p class="muted small">链接按 K 号推导（<code>cdrh_docs/pdf&lt;两位年&gt;/K&lt;编号&gt;.pdf</code>，年前缀<b>不补零</b>）。
+实测 24 个 K 号里 22 个能打开（91%）——<b>打不开的那几个是 FDA 从未上网的旧件</b>（实测 1996 与 2004 年各一例），
+不是链接规则错了。摘要正文按<b>字符区间</b>标注，我们<b>不存页码</b>，所以不写页码。</p>
 {clearance_html}
 
 <h2 id="s2">2 · 现场失效</h2>

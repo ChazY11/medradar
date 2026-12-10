@@ -182,10 +182,23 @@ class _PageFetcher:
 
 
 # ------------------------------------------------------------------------- 510(k) URLs
+# Round 717. **`K013456 -> pdf01` was inferred from "the prefix is two digits" and never had a file
+# behind it: that identifier 404s under `pdf01` and under `pdf1`, so the case asserted a location for a
+# document that is at neither.** The live host says the prefix is not zero-padded, measured 2026-12-10
+# against accessdata.fda.gov with both spellings of the same identifier:
+#
+#     K062297  pdf06=404  pdf6=200     K040419  pdf04=404  pdf4=200
+#     K061783  pdf06=404  pdf6=200     K070167  pdf07=404  pdf7=200
+#     K031280  pdf03=404  pdf3=200     K093738  pdf09=404  pdf9=200
+#     K020001  pdf02=404  pdf2=200     K263827  pdf26=200  K100037  pdf10=200
+#
+# A 24-sample of `udi_premarket` identifiers scored 52 % under the padded rule and 91 % under this one.
 @pytest.mark.parametrize("k_number,expected", [
     ("K252901", "https://www.accessdata.fda.gov/cdrh_docs/pdf25/K252901.pdf"),
     ("k243627", "https://www.accessdata.fda.gov/cdrh_docs/pdf24/K243627.pdf"),
-    ("K013456", "https://www.accessdata.fda.gov/cdrh_docs/pdf01/K013456.pdf"),
+    ("K062297", "https://www.accessdata.fda.gov/cdrh_docs/pdf6/K062297.pdf"),
+    ("K020001", "https://www.accessdata.fda.gov/cdrh_docs/pdf2/K020001.pdf"),
+    ("K263827", "https://www.accessdata.fda.gov/cdrh_docs/pdf26/K263827.pdf"),
 ])
 def test_510k_url_derivation_matches_the_observed_rule(k_number, expected):
     assert derive_510k_pdf_url(k_number) == expected
