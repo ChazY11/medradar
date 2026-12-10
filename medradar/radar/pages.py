@@ -1277,6 +1277,61 @@ def _k_label(k_number: str, *, limit: int = 44) -> str:
             f'<span class="small">{esc(shown)}{tail}</span>')
 
 
+def _stated_trial_block(k_number: str, summary: Any) -> str:
+    """The trials the clearance text itself names — the strongest link in this product, and the rarest.
+
+    Round 742. Measured 2026-12-10 over all 51,572 sidecars: **56 clearances (0.1 %) state an NCT number** in
+    their own text, 74 distinct NCTs, and **4 of those trials are in our `trial` table**. That is a tiny
+    coverage and the best evidence grade there is: no keyword match, no company-level approximation, no
+    inference — the document says which trial it ran.
+
+    Rendered as one line, not a section, because four devices do not justify a section. When the corpus grows
+    the same line appears on more pages without another change.
+    """
+    import re as _re
+
+    sections = getattr(summary, "sections", None) or {}
+    if not sections:
+        return ""
+    body = " ".join(str(value or "") for value in sections.values())
+    ncts = sorted(set(_re.findall(r"NCT\d{8}", body)))[:6]
+    if not ncts:
+        return ""
+    import os as _os
+
+    path = _os.environ.get("MEDRADAR_REFERENCE_DB") or "/srv/medradar/reference_slim.db"
+    try:
+        import sqlite3 as _sqlite3
+
+        connection = _sqlite3.connect(path, timeout=30)
+        try:
+            placeholders = ",".join("?" for _ in ncts)
+            rows = connection.execute(
+                f"SELECT nct_id, title, lead_sponsor, status FROM trial WHERE nct_id IN ({placeholders})",
+                ncts).fetchall()
+        finally:
+            connection.close()
+    except Exception:  # noqa: BLE001
+        rows = []
+    found = {row[0]: row for row in rows}
+    items = []
+    for nct in ncts:
+        row = found.get(nct)
+        if row:
+            title = str(row[1] or "")[:90]
+            sponsor = str(row[2] or "")
+            status = str(row[3] or "")
+            items.append(f'<li><b>{esc(nct)}</b> 「{esc(title)}」'
+                         f'<span class="muted small"> · {esc(sponsor)} · {esc(status)}</span></li>')
+        else:
+            items.append(f'<li><b>{esc(nct)}</b>'
+                         f'<span class="muted small"> · 这个号我们库里没有对应试验</span></li>')
+    return ('<div class="small">'
+            '<b>这份批文正文自己写下的试验号</b>'
+            '<span class="muted small">（批文自述，不是我们匹配的）</span>'
+            f'<ul class="official">{"".join(items)}</ul></div>')
+
+
 def _decision_page_record(k_number: str) -> dict[str, str] | None:
     """The decision-page row for this clearance, or None. Same table and same reader as the block above."""
     import os as _os
@@ -1814,7 +1869,7 @@ def _clearance_block(number: str, summary: Any, specs: Mapping[str, Any] | None,
         # link.** Its own comment above says the date belongs here too; the origin file belongs here for
         # the same reason: 「we could not split this」 must not also mean 「you cannot check it」.
         return (f'<div class="card"><h4>{head}{tail} {_original_pdf_link(number)}</h4>'
-                + gap_note(summary.gap) + _decision_page_block(number) + "</div>")
+                + gap_note(summary.gap) + _decision_page_block(number) + _stated_trial_block(number, summary) + "</div>")
     sections = summary.sections or {}
     rows = "".join(
         f'<tr><td class="num">{n(len(text))}</td><td>{esc(name)}</td></tr>'
@@ -1957,6 +2012,7 @@ def _clearance_block(number: str, summary: Any, specs: Mapping[str, Any] | None,
   }{_decision_note(summary)}</span>
   {_original_pdf_link(number)}</h4>
   {_lineage_hint(number)}
+  {_stated_trial_block(number, summary)}
   {_shifted_text_note(summary)}
   <div class="small muted">章节构成</div>
   <table><thead><tr><th>字符</th><th>章节</th></tr></thead><tbody>{rows}</tbody></table>
