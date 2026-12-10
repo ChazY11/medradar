@@ -4266,9 +4266,25 @@ def device_dossier(timeline: Any, *, query: str, store: Any = None,
             "（占 5,258,159 台的 0.33%），所以这是<b>注册表没把批文连过来</b>，不是「它没有批文」。"
             f'同一家公司名下还有 <a href="/company?q={esc(getattr(head, "company_name", ""))}">批文可查</a>。')
     if not spec_count:
-        zero_notes.append(
-            "规格 0：规格是从 510(k) 摘要正文里读出来的（40,731 份语料）；这台器械没有关联批文，所以没有可读的摘要——"
-            "<b>这一栏为 0 不等于厂家没写规格</b>，是这条链断了。")
+        # Round 670. **This sentence contradicted the card directly above it.**
+        #
+        # Measured 2026-12-10 on `/device?query=K263827`: the card read 「1 批文」 and this note read 「这台器械没有
+        # 关联批文，所以没有可读的摘要」. Both were printed from the same page. `clearances` had one entry (the
+        # summary we do hold) while `spec_count` was zero, and the note explained the zero with a cause that was
+        # false for this device — it has a clearance, the splitter just found nothing measurable in it.
+        #
+        # The two causes are different and now say so: no clearance at all (the chain is broken upstream) versus
+        # a clearance whose text yields no value (the chain arrives, the extractor reads nothing).
+        if not len(timeline.clearances):
+            zero_notes.append(
+                "规格 0：规格是从 510(k) 摘要正文里读出来的（40,731 份语料）；"
+                "这台器械没有关联批文，所以没有可读的摘要——"
+                "<b>这一栏为 0 不等于厂家没写规格</b>，是这条链断了。")
+        else:
+            zero_notes.append(
+                "规格 0：这台器械<b>有</b>批文，摘要正文也读到了，但从里面没有抽出可量化的参数"
+                "（功率、频率、尺寸、压力等）——<b>这一栏为 0 不等于厂家没写规格</b>，"
+                "是这份摘要里没有带单位的数值，或者数值在未被分段的那部分正文里。")
     # Round 103, measured on the trial table: **8** query keys are truncated by the 200-row fetch cap, and the worst is `COLLEGE` with
     # 自报 13,919 / 已抓 200. The device page printed such a count as if it were the total. The constitution says the cap must be stated
     # (「试验 200 上限 vs 自报 1,679」), so when the search itself reported more than we fetched, the page says so.
