@@ -944,3 +944,63 @@ SELECT COUNT(*) FROM udi_device WHERE labeler_duns = '161499579'  → 11
 - 定位插入点时锚点必须带上**它后面那一行**（本次改成「注释后紧跟 `for number in sorted(submissions):`」才唯一且正确）；
   `anchor_check.py` 只回答「唯一吗」，不回答「是你要的那块」。
 - 任何 `replace()` 之后断言**替换次数**，不要用 `ast.parse` 当验收——它对 no-op 也通过。
+
+
+---
+
+## 2026-12-10 · 一个工具的三行代码，让「已发布」变成「没生效」
+
+`tools/ops/recompute_event_ids.py` 是 Round 171 建的正确工具：重算 `event_id`，`--dry` 只打印计划，
+`--apply` 才写，而且明确写了「**Rewrite, never delete-and-rescan**」——因为窗口化的源只回看几天，删了旧行
+就永久丢了。
+
+它在生产上跑过一次，此后一直「存在且可用」。
+
+实测这一轮第一次在真库上 `--apply`：
+
+```
+事件 2000 条 · 要改写身份 66 条 · 真重复要删 66 条 · 读不出 0 条
+sqlite3.IntegrityError: UNIQUE constraint failed: intel_event.event_id
+  line 125  connection.execute("UPDATE intel_event SET event_id = ? ...", (new_id, old_id))
+```
+
+**`--dry` 通过了。统计是对的（66 / 66）。坏的只有执行顺序：先 `UPDATE` 后 `DELETE`，而一行已经正确的
+记录仍然占着那个 id。**
+
+改成先删后改，跑通：`已改写 13 条 · 删除真重复 66 条`，再 `--dry` 显示 `要改写 0 · 真重复 0`。
+
+**教训不是「顺序要小心」，是 `--dry` 通过不等于 `--apply` 能跑。** 一个只在 dry 模式下被验证过的工具，
+和一个从未被运行过的工具，在「能否交付」这个问题上是一样的。这类工具的价值全在执行那一半。
+
+**预防**：`tests/test_recomputing_event_ids_frees_the_id_first.py` 四条用例（顺序、dry 不写、最早发现者
+胜出、二次运行幂等），都用真 SQLite 而不是 mock——因为 bug 就在 SQLite 的唯一约束里。
+
+---
+
+## 2026-12-10 · 我自己的折叠统计错了 15 倍，而它差点成为「根因」
+
+上一轮为了修 `/company?q=歸創通橋` 的「6 条」（实际 4 个事件），我按 `type|date|subject` 折叠统计，
+得到 **2,000 行里 994 行多余（50%）**，并据此写下「那是系统性的」。
+
+这一轮 `recompute_event_ids.py --dry` 给出的真数字是 **66 条**。
+
+差别在键：我的键是 `type|date|subject`，工具用的是**完整的 identifying parties**（acquirer/target/
+owner/supplier/buyer/manufacturer/subject/product）。`subject` 为空时，我的键退化成 `type|date|`，
+把 `regulatory_approval|2026-11-10|` 下 **8 个不同产品**的审批折成 1 个。
+
+所以 994 里的大部分不是重复，是**我的规则在制造重复**。上一轮我已经发现并修了「subject 为空不折叠」，
+但**没有回头重算那个规模数字**，而是把它写进了 KNOWN_ISSUES 当作结论。
+
+**预防**：改了一条统计规则，就必须重跑那个统计。一个数字在规则被修好之后不会自己变对。
+
+---
+
+## 2026-12-10 · heredoc 里包代码块，第五次
+
+用 `pwsh -c @"..."@` 写一个含三反引号代码块的 Python 字符串时，here-string 会提前收尾，报
+`unterminated triple-quoted string literal`，而 **exit code 是 0 或 1 但文件没改**——这次 `LEARNINGS.md`
+的追加就静默失败了，只有输出里那行 `SyntaxError` 说明它没发生。
+
+同一形状已经五次（AGENTS.md 第 4 号陷阱 + `LEARNINGS.md` 的「一个数在对错的题目上」）。
+**写超过三行的 Python，就用 write 工具落一个 `.py` 文件，再 `python file.py`。** 不要和 here-string 的引号
+规则搏斗。
