@@ -27,6 +27,7 @@ Design rules, learned from what went wrong
 
 from __future__ import annotations
 
+import datetime as _date_dt  # module-level: `_dt` below is a function-local alias and is not visible here
 import threading
 
 import os
@@ -1198,6 +1199,28 @@ def _clearance_block(number: str, summary: Any, specs: Mapping[str, Any] | None)
             extras.append(esc(summary.index_device_name))
         if getattr(summary, 'index_applicant', None):
             extras.append(esc(summary.index_applicant))
+        # Round 652. FDA's decision code and how long the review took, both from the same index that supplied
+        # the approval date. `SN` (substantially **not** equivalent) is the most useful row on the page for a
+        # competitor study: it says this route was tried and refused. Measured 2026-12-10 over 129,462 rows:
+        # SESE 126,486 · SN 991 · SESK 499 · DENG 495 · SESU 434 · SEKD 252 · ST 226 · SESD 34 · SESP 30 · PT 14.
+        #
+        # Appended **after** `extras` is assigned above — the first version put this above the assignment and the
+        # list was rebuilt, silently dropping both values.
+        _codes = {"SESE": "实质等同", "SESK": "实质等同（特殊控制）", "SESU": "实质等同（器械未在美国上市）",
+                  "SEKD": "实质等同（器械已销毁）", "SESD": "实质等同（器械已停产）", "SESP": "实质等同（儿科）",
+                  "SN": "实质不等（被拒）", "DENG": "不批准", "ST": "转 PMA", "PT": "暂批"}
+        _code = str(getattr(summary, "decision_code", "") or "").strip().upper()
+        if _code:
+            extras.append(f'<b>{esc(_codes.get(_code, _code))}</b>')
+        _recv = str(getattr(summary, "date_received", "") or "")[:10]
+        _dec = str(getattr(summary, "decision_date", "") or "")[:10]
+        if _recv and _dec:
+            try:
+                _days = (_date_dt.date.fromisoformat(_dec) - _date_dt.date.fromisoformat(_recv)).days
+            except ValueError:
+                _days = None
+            if _days is not None and _days >= 0:
+                extras.append(f'受理 {esc(_recv)}（{_days} 天）')
         tail = f' <span class="muted small">· {" · ".join(extras)}</span>' if extras else ''
         return (f'<div class="card"><h4>{head}{tail}</h4>'
                 + gap_note(summary.gap) + "</div>")
@@ -1230,7 +1253,7 @@ def _clearance_block(number: str, summary: Any, specs: Mapping[str, Any] | None)
   <h4>{esc(number)} <span class="muted small">· {esc(summary.text_source or '文本')}
   · {n(summary.text_chars)} 字符{
     f' · 批准 {esc(summary.decision_date)}' if getattr(summary, 'decision_date', None) else ''
-  }</span></h4>
+  }{_decision_note(summary)}</span></h4>
   {_lineage_hint(number)}
   {_shifted_text_note(summary)}
   <div class="small muted">章节构成</div>
@@ -1239,6 +1262,35 @@ def _clearance_block(number: str, summary: Any, specs: Mapping[str, Any] | None)
   <h3>原文</h3>
   {details or '<p class="muted small">没有可读章节。</p>'}
 </div>"""
+
+
+def _decision_note(summary: Any) -> str:
+    """Round 652. FDA's decision code and the receipt-to-decision interval, for the fully-split card.
+
+    The gap branch got these first; a device whose summary *did* split is the common case, so leaving them out of
+    this branch would have shown the two most decision-relevant facts only on the pages that failed to parse.
+
+    `SN` (substantially **not** equivalent) is the most useful row for a competitor study — it says the route was
+    tried and refused. Measured 2026-12-10 over the 129,462-row index: SESE 126,486 · SN 991 · SESK 499 ·
+    DENG 495 · SESU 434 · SEKD 252 · ST 226 · SESD 34 · SESP 30 · PT 14.
+    """
+    codes = {"SESE": "实质等同", "SESK": "实质等同（特殊控制）", "SESU": "实质等同（器械未在美国上市）",
+             "SEKD": "实质等同（器械已销毁）", "SESD": "实质等同（器械已停产）", "SESP": "实质等同（儿科）",
+             "SN": "实质不等（被拒）", "DENG": "不批准", "ST": "转 PMA", "PT": "暂批"}
+    parts: list[str] = []
+    code = str(getattr(summary, "decision_code", "") or "").strip().upper()
+    if code:
+        parts.append(f'<b>{esc(codes.get(code, code))}</b>')
+    received = str(getattr(summary, "date_received", "") or "")[:10]
+    decided = str(getattr(summary, "decision_date", "") or "")[:10]
+    if received and decided:
+        try:
+            days = (_date_dt.date.fromisoformat(decided) - _date_dt.date.fromisoformat(received)).days
+        except ValueError:
+            days = None
+        if days is not None and days >= 0:
+            parts.append(f'受理 {esc(received)}（{days} 天）')
+    return ("".join(f' · {part}' for part in parts))
 
 
 def _shifted_text_note(summary: Any) -> str:
@@ -10353,6 +10405,21 @@ def _device_evidence_timeline(timeline: Any, store: Any, limit: int = 10) -> str
     if published:
         events.append((published, "注册", f"这台设备进入 UDI 注册表（{esc(str(getattr(head, 'device_key', ''))[:22])}）"))
 
+    # Round 651. **The clearance date was on the page and missing from the timeline.**
+    #
+    # Measured 2026-12-10 on `/device?query=K133006`: the header of section 1 read 「批准 2014-04-17」 while this
+    # block said 「没有一条带日期的证据」. The docstring above still claims "clearances (the table stores no FDA
+    # decision date)" — that was true before round 611 added `DocumentSummary.decision_date`, which section 1
+    # now renders. The timeline was never updated, so for a device whose only dated fact is its clearance, the
+    # page contradicted itself on one screen.
+    for number, clearance in (getattr(timeline, "clearances", None) or {}).items():
+        day = str(getattr(clearance, "decision_date", "") or "")[:10]
+        if not day:
+            continue
+        device_label = str(getattr(clearance, "index_device_name", "") or "").strip()
+        label = f"FDA 批准 {esc(str(number))}"
+        events.append((day, "批文", f"{label}——{esc(device_label[:60])}" if device_label else label))
+
     # One bounded query: the failure index stores one row per (product code, model, event type, date), so this returns dates, not a count.
     model = str(getattr(head, "version_or_model", "") or "")
     failure_dates = 0
@@ -10419,7 +10486,7 @@ def _device_evidence_timeline(timeline: Any, store: Any, limit: int = 10) -> str
     shown = events[:limit]
     rows = "".join(f'<tr><td class="nw small">{esc(day)}</td><td class="small">{esc(kind)}</td>'
                    f'<td class="small">{label}</td></tr>' for day, kind, label in shown)
-    kinds = ", ".join(f"{kind} {sum(1 for item in events if item[1] == kind)}" for kind in ("注册", "失效", "试验", "论文")
+    kinds = ", ".join(f"{kind} {sum(1 for item in events if item[1] == kind)}" for kind in ("注册", "批文", "失效", "试验", "论文")
                       if any(item[1] == kind for item in events))
     gap = ""
     if not failure_dates:
@@ -10431,7 +10498,7 @@ def _device_evidence_timeline(timeline: Any, store: Any, limit: int = 10) -> str
             # §4 prints it as 公开日. Patents are still kept off this axis, but for the honest reason: they belong to the **company**, and putting
             # them on a device's axis would attribute group-level evidence to one device. Clearances genuinely have no date - the 510(k) sidecars
             # carry only `device_description` and `indications`.
-            '批文确实没有日期可放——510(k) 摘要只存「器械描述」与「适应症」两节，没有决定日期。'
+            '批文用 FDA 的决定日期（§1 卡片上那个）。'
             '专利有日期（`bulk_patent.patent_date`，§4 的「公开日」就是它），但它属于<b>公司</b>而不是这台设备，'
             '放到这台设备的轴上会把公司级证据算成单台器械的证据，所以留在 §4。两者不在轴上，都不是没有发生。</p>'
             f'<div class="card"><table><thead><tr><th>日期</th><th>来源</th><th>发生了什么</th></tr></thead>'

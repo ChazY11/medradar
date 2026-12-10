@@ -142,6 +142,16 @@ class DocumentSummary:
     #: FDA's own device_name for this number. Used only when the letter head could not be read.
     index_device_name: str | None = None
     index_applicant: str | None = None
+    #: Round 652. FDA's decision code, from the same index — `SESE` substantially equivalent, `SN` substantially
+    #: **not** equivalent, and eight rarer forms. Measured 2026-12-10 over the 129,462 rows: SESE 126,486,
+    #: SN 991, SESK 499, DENG 495, SESU 434, SEKD 252, ST 226, SESD 34, SESP 30, PT 14.
+    #:
+    #: This is the machine-readable answer to 「FDA 依据什么证据批准」, which §1 otherwise answers only by
+    #: quoting the summary's prose. A `SN` is the most useful row on the page for a competitor study: it says
+    #: this route was tried and refused.
+    decision_code: str | None = None
+    #: Receipt date, so a reader can see how long the review took. 100% populated in the same index.
+    date_received: str | None = None
     #: Round 626. The text after the FDA cover letter arrived through a broken font and was recovered by
     #: `pdf_shift`. **The recovery is not lossless**: letters, spaces and punctuation come back, digits do not —
     #: they used a different font whose mapping is lost, not shifted. A page showing this text must say so, or a
@@ -161,6 +171,8 @@ class DocumentSummary:
             "decision_date": self.decision_date,
             "index_device_name": self.index_device_name,
             "index_applicant": self.index_applicant,
+            "decision_code": self.decision_code,
+            "date_received": self.date_received,
         }
 
 
@@ -869,6 +881,14 @@ _CORPUS_IDENTITY = (
     re.compile(r"^Re:\s*(K\d{6})\s*$", re.M | re.I),
 )
 
+#: How a summary names the company that filed it, for documents whose splitter found no `applicant_identity`
+#: section. Round 650. The parsed section is preferred; these are the fallback.
+_CORPUS_APPLICANT = (
+    re.compile(r"^\s*Applicant:\s*" + _IDENTITY_VALUE + _IDENTITY_BOUNDARY, re.M | re.I),
+    re.compile(r"^\s*Submitter:\s*" + _IDENTITY_VALUE + _IDENTITY_BOUNDARY, re.M | re.I),
+    re.compile(r"^\s*Applicant Name:\s*" + _IDENTITY_VALUE + _IDENTITY_BOUNDARY, re.M | re.I),
+)
+
 
 def _corpus_identity(corpus_root: str | Path | None, k_number: str) -> dict[str, Any] | None:
     """What a stored 510(k) summary says about its own identity, or None.
@@ -914,6 +934,41 @@ def _corpus_identity(corpus_root: str | Path | None, k_number: str) -> dict[str,
             head = "".join(handle.readline() for _ in range(60))
     except OSError:
         return info
+
+    # Round 650. **The page said 「厂商未知」 while the summary's first line held the company.**
+    #
+    # Measured 2026-12-10 on `/device?query=K133006`: the header read `K133006` / `厂商未知`, and
+    # `applicant_identity` in the same sidecar read
+    #
+    #     G.N.S neoLaser Ltd.
+    #     Ha'Eshel St. 7, 38900, Caesarea ISRAEL, P0 Box 3203
+    #     Contact: Gil Shapira, CEO
+    #
+    # `_ref_from_corpus` builds the DeviceRef from this dict with `company_name=info.get("applicant")`, but this
+    # function never set `applicant` — the key did not exist, so the lookup was `None` for every corpus-only
+    # clearance. A reader evaluating a competitor could not see who makes it.
+    #
+    # Taken from the parsed `applicant_identity` section rather than by scanning `head`: the section is the
+    # parser's answer to exactly this question, it is already in memory (the sidecar was read above), and the
+    # first line of it is the applicant name by construction. `head` is the fallback for documents whose splitter
+    # found no sections.
+    applicant = None
+    _sections = sidecar.get("sections") or {}
+    _identity = str(_sections.get("applicant_identity") or "").strip()
+    if _identity:
+        _first = next((ln.strip() for ln in _identity.splitlines() if ln.strip()), "")
+        if _first and _name_is_plausible(_first):
+            applicant = _first[:120]
+    if applicant is None and head:
+        # No sections: the same label-driven shapes used for the device name, but anchored on the company
+        # wording a summary uses above its address block.
+        for pattern in _CORPUS_APPLICANT:
+            if match := pattern.search(head):
+                candidate = match.group(1).strip()
+                if _name_is_plausible(candidate):
+                    applicant = candidate[:120]
+                    break
+    info["applicant"] = applicant
 
     name = None
     for pattern in _CORPUS_IDENTITY[:2]:
@@ -1039,6 +1094,8 @@ def summarise_document(corpus_root: str | Path | None, k_number: str) -> Documen
         "decision_date": entry.get("decision_date"),
         "index_device_name": entry.get("device_name"),
         "index_applicant": entry.get("applicant"),
+        "decision_code": entry.get("decision_code"),
+        "date_received": entry.get("date_received"),
     }
     payload = _sidecar(corpus_root, k_number)
     if payload is None:

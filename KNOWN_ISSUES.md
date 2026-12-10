@@ -1589,3 +1589,141 @@ mass      3.5 kg、8 kg、3 kg
 
 **全库规模**：44,632 份有章节的 sidecar 里，12,577 份（28%）正文含带物理单位的数值。之前只有那些数值恰好落在六个
 章节名里的设备被读到过。
+
+
+---
+
+## 2026-12-10 · `" of 2"` 匹配了 `"output of 220 Watts"`，一条规格都没提出来
+
+抽样 20 份有 `performance_data` 的设备验证噪声率，结果 **0/20 出现统计计数** —— 所有抽取的量都是物理量
+（length / mass / power / voltage / frequency / temperature / pressure / volume / current / gauge）。
+上半段的怀疑不成立，改动安全。
+
+但抽样同时暴露了另一件事：`K250657`（`gi2000 Electrosurgical Generator`）提取出 0 条，而它的
+`indications` 里明明写着：
+
+```
+Both offer monopolar and bipolar modes at approximately 350 kHz and a maximum power output of 220 Watts.
+```
+
+逐层查：
+
+```
+PATTERN.search('350 kHz')        → 350 kHz          ← 正则会匹配
+normalise_unit('khz')            → ('kHz','frequency')
+_is_clinical_statistics(clause)  → False
+_is_boilerplate(clause)          → **True**          ← 被这里丢掉
+implausibility(...)              → None
+```
+
+`BOILERPLATE_MARKERS` 里有 `" of 2"`（页码 `2 of 12` 的片段），而 **`"output of 220 Watts"` 里含 `"of 2"`**。
+一条真实规格被一个页码标记过滤了，而且 `rejected` 计数为 0——因为它走的是「跳过」而不是「拒绝」，
+所以连「丢弃了多少条」都看不出来。
+
+修法两处：
+
+1. `BOILERPLATE_MARKERS` 的 `" of N"` 全部加尾随空格；页码形态本来就有 `"page "` 前缀兜着，所以
+   `1 of 12` 仍被过滤，`output of 220` 不再被误伤。
+2. `UNITS` 只有 `w`/`mw` 两个符号，**没有 `watt`/`watts`** ——厂家写全称和写符号一样常见。补
+   `watt`/`watts`/`kw`/`kilowatt`/`kilowatts`，并给 `kW` 补 `PLAUSIBLE` 区间（否则新加的单位会被
+   「物理上不可能」丢掉）。
+
+部署后 `/device?query=K250657`：
+
+```
+厂家自己写的规格 — 本次提取 4 条，丢弃 0 条
+frequency  350 kHz、350 kHz
+power      220 W、110 W
+```
+
+**那是电外科发生器的核心参数**（工作频率与两档输出功率），而这一页之前是空的。
+
+**这一轮的模式值得记**：上一轮我加的 `intended_use` 让 `K133006` 出了 27 条；这一轮才发现**同一份语料里
+还有一个更早的过滤器在挡住另一批**。抽样不只是为了验证「我刚做的改动有没有噪声」，它也顺手暴露了
+「原本就在那里的东西为什么是空的」。
+
+
+---
+
+## 2026-12-10 · 那 9,338 份「有数值却 0 条」的规格，一份可救的都没有
+
+第 45 轮发现 `" of 2"` 会吃掉 `"output of 220 Watts"`，那种缺陷**不报错、不进 `rejected`、页面只显示「0 条」**。
+这一轮写探针把这一类的存量一次列出来。
+
+全库（44,632 份有章节的 sidecar）：
+
+```
+抽出规格             23,451
+0 条 · 正文无数值    19,578   正确：那份摘要没写参数
+0 条 · 正文有数值     9,338   ← 待查
+```
+
+`K242531` 有 349 个可匹配数值却是 0 条，逐层查：
+
+```
+boilerplate  2
+clinical   347     ← 全是 `72.9%` 这类临床结果
+ok           0
+```
+
+`_is_clinical_statistics` 过滤是对的。抽 30 份统计原因分布：
+
+```
+clinical 31 · boilerplate 24 · ambiguous 14 · implausible 3 · ok 0
+```
+
+**没有一份有 `ok > 0`。** 也就是说那 9,338 份的「0 条」**全部是正确的**——它们的数字是临床结局、页面模板、
+物理上不可能的制品、或没有说明对象的裸百分比。
+
+**这条结论本身有价值**：`规格 0` 在那 9,338 页面上是「这份摘要确实没写参数」，不是「我们没读出来」。
+而第 45 轮修的那两个缺陷（`" of 2"` 前缀、缺 `watt`/`watts`）在此之前一直被误当成前者。
+
+探针落在 `tools/probes/probe_empty_specs.py`，`--show-recoverable` 会打印每一个「本该保留却被丢掉」的值。
+**它是回归信号**：改 `UNITS` / `PLAUSIBLE` / `BOILERPLATE_MARKERS` / `_is_clinical_statistics` / `SPEC_SECTIONS`
+前后跑一次，`ok` 从 0 变成非 0 就说明改坏了。
+
+**探针自己也有一个「量错对象」的 bug 并当场修掉**：`--limit 500` 原本取字母序前 500 个文件，而 `K0xxxxx` 与
+`K99xxxx` 大多没有 sections，于是输出「看过 0」。现在 `--limit` 数的是**实际读过有 sections 的份数**。
+
+
+---
+
+## 2026-12-10 · 页面第一行写着「厂商未知」，而摘要第一行就是公司名
+
+`/device?query=K133006` 的顶部：
+
+```
+K133006
+厂商未知
+```
+
+而同一份 sidecar 的 `applicant_identity`：
+
+```
+G.N.S neoLaser Ltd.
+Ha'Eshel St. 7, 38900, Caesarea ISRAEL, P0 Box 3203
+Contact: Gil Shapira, CEO
+```
+
+链路：`_ref_from_corpus` 用 `company_name=info.get("applicant")` 构造 `DeviceRef`，而 `_corpus_identity`
+**从来没有设过 `applicant` 这个键** —— 它的 `info` 只有 `identifier / status / text_chars / has_sections / url`。
+所以对每一份「注册表里没有、只有语料」的批文，`info.get("applicant")` 都是 `None`，页头永远显示「厂商未知」。
+
+修法：从**已解析的 `applicant_identity` section** 取第一行（那是分段器对这个问题的答案，且 sidecar 已在内存里，
+零额外 IO）；没有 sections 的文档才退回到标签驱动的 `_CORPUS_APPLICANT`（`Applicant:` / `Submitter:` /
+`Applicant Name:`）。
+
+部署后：
+
+```
+K133006 · G.N.S neoLaser Ltd.
+面包屑：首页 › G.N.S neoLaser Ltd. › 这台器械
+```
+
+**对一个要研究竞品的工程师，第一行不知道是谁做的，等于这一页没开始。** 而这个信息一直在文件里。
+
+**同时确认 #5 的两次改动生效**：`K133006` 的规格从 27 条变成 **32 条**（`power 8 W、20 W、5 mW、1 mW` 那几条
+是第 45 轮加 `watt`/`watts` 之后才被读到的）。
+
+**顺带查清一件事**：`_is_boilerplate` 与 `_is_clinical_statistics` **只被 `specs.py` 自己调用**（L333/L336），
+没有在 trials / patents / papers 别处静默过滤的风险。所以第 45–46 轮那个 class 的缺陷范围就是 specs 一条线。
