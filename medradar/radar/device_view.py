@@ -294,7 +294,38 @@ def _model_fts(reference, text: str, limit: int) -> list[Mapping[str, Any]]:
     return [dict(row) for row in rows], True
 
 
-def resolve(reference, query: str, *, limit: int = 25) -> list[DeviceRef]:
+def _ref_from_corpus(corpus_root: str | Path | None, k_number: str) -> DeviceRef | None:
+    """A `DeviceRef` for a clearance we hold the summary of but the register does not list.
+
+    Round 605. The register and the corpus answer different questions and only one of them was being asked.
+    A row here means: we have the FDA's own summary for this K number, and we did **not** find it in the UDI
+    register. Every field except the number itself therefore comes from the summary, and `matched_by` says so —
+    a reader can tell which of the two sources produced the row.
+
+    `device_key` is synthesised as `510k:<number>` because there is no UDI row to borrow a key from. That prefix
+    is also what `build()` uses to recognise these refs when it collects submissions.
+    """
+    info = _corpus_identity(corpus_root, k_number)
+    if info is None:
+        return None
+    product_codes = [str(info["product_code"])] if info.get("product_code") else []
+    return DeviceRef(
+        device_key=f"510k:{k_number}",
+        di=None,
+        brand_name=info.get("device_name"),
+        version_or_model=None,
+        catalog_number=None,
+        company_name=info.get("applicant"),
+        labeler_duns=None,
+        product_codes=product_codes,
+        gmdn_name=None,
+        publish_date=None,
+        matched_by="cdrh_docs_summary",
+    )
+
+
+def resolve(reference, query: str, *, limit: int = 25,
+            corpus_root: str | Path | None = None) -> list[DeviceRef]:
     """Find devices by K number, DI, DUNS, model/catalog number, or company name.
 
     The match order is deliberate: an exact identifier first, then a model number, then a name.
@@ -324,6 +355,19 @@ def resolve(reference, query: str, *, limit: int = 25) -> list[DeviceRef]:
         add(_rows_for_submission(reference, upper), "submission_number")
     elif upper.startswith("K") and upper[1:].isdigit():
         add(_rows_for_submission(reference, upper), "submission_number")
+        # Round 605. **A clearance the register does not list is not a clearance we do not have.**
+        #
+        # Measured 2026-12-10: `udi_premarket` holds 5,624 K numbers (newest 「K994390」, i.e. 1999) while
+        # `corpus510k` holds 39,727 parsed FDA summaries — 36,719 of them unreachable from this function. The page
+        # answered 「没有找到」 for K260001 and K263860, both of which have their full clearance letter on disk.
+        #
+        # Only tried for a K-shaped identifier, and only after the register said nothing, so a register hit is
+        # still answered by the register. `_ref_from_corpus` returns None when the corpus has no summary either,
+        # which keeps the honest 「不在注册表里」 gap for numbers we genuinely lack.
+        if not refs:
+            corpus_ref = _ref_from_corpus(corpus_root, upper)
+            if corpus_ref is not None:
+                refs.append(corpus_ref)
     elif upper.isdigit():
         if len(upper) >= 12:
             add(_query(reference, "SELECT * FROM udi_device WHERE di = ? LIMIT ?",
@@ -680,6 +724,107 @@ def _sidecar(corpus_root: str | Path | None, k_number: str) -> dict[str, Any] | 
         return None
 
 
+#: Round 605. device_key for a clearance known only from the corpus. The prefix is the marker uild()
+#: uses to tell those refs apart from register rows, so it is defined once and read in both places.
+_CORPUS_KEY_PREFIX = "510k:"
+
+#: The first lines of a stored 510(k) summary that carry identity. Measured 2026-12-10 on
+#: `510k_summary_K260001.txt`: 「Re: K260001」, 「Trade/Device Name: Mint ACE Pump」,
+#: 「Regulation Number: 21 CFR 880.5730」, 「Regulatory Class: Class II」, 「Product Code: QFG」.
+_CORPUS_IDENTITY = (
+    re.compile(r"^Trade/Device Name:\s*(.+)$", re.M | re.I),
+    re.compile(r"^Device Trade Name:\s*(.+)$", re.M | re.I),
+    re.compile(r"^Product Code:\s*(.+)$", re.M | re.I),
+    re.compile(r"^Regulation Number:\s*(.+)$", re.M | re.I),
+    re.compile(r"^Regulatory Class:\s*(.+)$", re.M | re.I),
+    re.compile(r"^Applicant:\s*(.+)$", re.M | re.I),
+    re.compile(r"^Re:\s*(K\d{6})\s*$", re.M | re.I),
+)
+
+
+def _corpus_identity(corpus_root: str | Path | None, k_number: str) -> dict[str, Any] | None:
+    """What a stored 510(k) summary says about its own identity, or None.
+
+    Round 605. **The corpus was 39,727 summaries and `resolve()` never looked at it.**
+
+    Measured 2026-12-10 on production:
+
+        /srv/medradar/intel/corpus510k   39,727 K numbers, 1.4 GB, 99.3% of texts over 2 KB
+        udi_premarket (what resolve() reads)  5,624 K numbers, newest 「K994390」 — 1999
+        intersection                     3,008
+        has a summary but the page cannot find it   36,719
+
+    `build()` already passed `corpus_root` down — to `summarise_document()`, which is only reached for a clearance
+    the *register* already knows about. `resolve()` ran before that and only ever asked `udi_premarket`. So 91% of
+    the documents we had already downloaded and parsed were unreachable by the query a reader actually types:
+    `/device?query=K260001` answered 「没有找到」 while a 37,831-character FDA clearance letter for K260001 sat on
+    disk.
+
+    This reads only the first few kilobytes — the identity block at the top of the letter — because the rest is
+    already covered by `summarise_document()`.
+    """
+    if not corpus_root:
+        return None
+    root = Path(corpus_root)
+    sidecar = _sidecar(root, k_number)
+    if sidecar is None:
+        return None
+    status = str(sidecar.get("status") or "")
+    if status == "not_published":
+        return None
+
+    info: dict[str, Any] = {
+        "identifier": k_number,
+        "status": status,
+        "text_chars": int(sidecar.get("text_chars") or 0),
+        "has_sections": bool(sidecar.get("sections")),
+        "url": sidecar.get("url"),
+    }
+    text_path = root / f"510k_summary_{k_number}.txt"
+    try:
+        with text_path.open(encoding="utf-8", errors="replace") as handle:
+            head = "".join(handle.readline() for _ in range(60))
+    except OSError:
+        return info
+
+    if match := _CORPUS_IDENTITY[0].search(head):
+        info["device_name"] = match.group(1).strip()[:120]
+    elif match := _CORPUS_IDENTITY[1].search(head):
+        info["device_name"] = match.group(1).strip()[:120]
+    if match := _CORPUS_IDENTITY[2].search(head):
+        info["product_code"] = match.group(1).strip()[:24]
+    if match := _CORPUS_IDENTITY[3].search(head):
+        info["regulation_number"] = match.group(1).strip()[:40]
+    if match := _CORPUS_IDENTITY[4].search(head):
+        info["device_class"] = match.group(1).strip()[:20]
+    if match := _CORPUS_IDENTITY[5].search(head):
+        info["applicant"] = match.group(1).strip()[:120]
+    else:
+        # No 「Applicant:」 line in a 510(k) summary — the addressee block is the applicant, and the first line
+        # after the letter's date is the recipient's name. Measured on `510k_summary_K260001.txt`:
+        #
+        #     U.S. Food & Drug Administration / 10903 New Hampshire Avenue / ... / Silver Spring, MD 20993
+        #     September 11, 2026          <- the date
+        #     Beta Bionics, Inc.          <- the applicant
+        #     Douglas Ferguson            <- a person
+        #     11 Hughes / Irvine, California 92618
+        #     Re: K260001
+        #
+        # A previous version walked backwards from 「Re:」 and took the nearest line that was not a date or a
+        # street number, which is `Irvine, California 92618`. The date is the reliable anchor; the applicant is
+        # the line after it.
+        lines = [ln.strip() for ln in head.splitlines()]
+        for index, line in enumerate(lines):
+            if not re.match(r"^[A-Z][a-z]+ \d{1,2},? \d{4}$", line):
+                continue
+            for candidate in lines[index + 1:index + 3]:
+                if candidate and not re.match(r"^\d", candidate) and "@" not in candidate:
+                    info["applicant"] = candidate[:120]
+                    break
+            break
+    return info
+
+
 def summarise_document(corpus_root: str | Path | None, k_number: str) -> DocumentSummary:
     """The sections for one clearance, or the reason there are none."""
     payload = _sidecar(corpus_root, k_number)
@@ -1005,7 +1150,7 @@ def build(reference, query: str, *, corpus_root: str | Path | None = None,
     timeline = DeviceTimeline(query=query)
     timeline.detail_scope = "all" if detail_for is None else f"first:{int(detail_for)}"
     with _phases.phase("resolve"):
-        timeline.refs = resolve(reference, query, limit=limit)
+        timeline.refs = resolve(reference, query, limit=limit, corpus_root=corpus_root)
     if getattr(timeline.refs, "scan_truncated", False):
         # The scan stopped at its budget, so "not found" would be a claim this search cannot support.
         timeline.gaps.append("name_scan_stopped_at_budget")
@@ -1022,6 +1167,15 @@ def build(reference, query: str, *, corpus_root: str | Path | None = None,
     submissions: set[str] = set()
     with _phases.phase("submissions"):
         for ref in timeline.refs:
+            # Round 605. A ref that came from the corpus has no UDI row to look a submission number up in —
+            # its `device_key` is the synthesised `510k:<number>`, which is itself the submission number.
+            # Without this branch the corpus ref would resolve and then produce an empty clearance list,
+            # which is the 「we have the document but show you nothing」 failure this round exists to remove.
+            if ref.device_key.startswith(_CORPUS_KEY_PREFIX):
+                number = ref.device_key[len(_CORPUS_KEY_PREFIX):].strip().upper()
+                if number:
+                    submissions.add(number)
+                continue
             for row in _query(
                 reference,
                 "SELECT submission_number FROM udi_premarket WHERE device_key = ?",
