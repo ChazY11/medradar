@@ -1113,3 +1113,45 @@ Product Code: LLZ
 **下一轮**：写 `tools/ocr_scanned_summaries.py`，对 `status=text` 且 `text_was_shifted` 或
 `no_readable_text` 的 sidecar 做 OCR，`--limit` 分批、`--dry`、`--pages` 控制页数，把结果写回
 `sections` 并标记 `text_source="ocr"`。先跑 20 份验证，再分批推。
+
+
+---
+
+## 2026-12-10 · 我追了三轮「给分段器加正则」，方向是错的
+
+三轮的路线是：818 份解码后无章节 → 分五类 → 说 53 份是「摘要但标题不认识」→ 想加模式。这一轮把 3,282 份
+`has_text_layer=True` 但无章节的也细分了：
+
+```
+1,750  通篇可读
+1,108  前半可读后半乱码（自定义 CID 字体，不可恢复）
+  280  通篇噪声（可 OCR）
+  144  太短
+```
+
+然后抽查那 1,750 里的 `K212428`（7,021 字符）和 `K202063`（13,209 字符）：
+
+**两份都只有 FDA 覆盖信，没有厂家摘要。**
+
+```
+K212428: Dear Diamond Wallace: We have reviewed your Section 510(k) premarket notification…
+K202063: Page 2 … controls provisions of the Act. Although this letter refers to your product…
+```
+
+`_HEADING_RE` 在 `K212428` 上命中 **0** 个标题——不是模式不够，是**那 7,021 字符里没有任何章节可言**。厂家的
+510(k) Summary 压根没在这份 PDF 里（FDA 只把决定信归档了）。
+
+**所以「加正则」解决不了这一批。** 它们缺的是**另一份文件**，不是更好的正则。而 `K202063` 唯一命中的
+`Indications for Use` 后面跟的是 `Form Approved: OMB No. 0910-01`，被 `_FORM_SCAFFOLDING` 正常过滤——那也是
+对的。
+
+**教训不是「先看原文再改代码」（那已经写在 LEARNINGS 里），是更深一层：我连着两轮把「分类」当成了
+「诊断」。** 分类告诉你 53 份长什么样，不告诉你它们为什么那样。真正需要的一句话是「这 7,021 字符里有没有
+一个标题」，而我只是 grep 了 `Device Description` 就下了结论——那正好是「一个数在对错的题目上」的第十四例。
+
+**现在的判断**（有证据）：那 3,282 份里，能靠改分段器救回来的接近零。真正的出路只有两条，而且都不是正则：
+
+* **OCR**（631 份扫描件：78 新判据 + 553 旧判据误判）——已验证可行，6 秒/页
+* **重新抓取**（那些只有决定信的 filing，如果 FDA 有单独的 Summary 文件，就是另一个 URL）
+
+**在没验证「FDA 有没有那张 Summary」之前，不要再动 `SECTION_PATTERNS`。**
