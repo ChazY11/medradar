@@ -391,16 +391,37 @@ def _brand_fts(reference, text: str, limit: int) -> tuple[list[Mapping[str, Any]
             attempts.append(shorter)
     indexed_any = False
     for candidate in attempts:
+        # Round 666. **After degrading, prefer the row that still contains the words we dropped.**
+        #
+        # Round 665 made `MICRA AV` return rows at all, by degrading to `MICRA` — but it returned the family's
+        # first row (`Micra™ VR2`) for a query that said `AV`. Those are different devices with different
+        # indications (rate-responsive pacing versus fixed-rate), so answering the wrong one is worse than
+        # answering none: the page then shows a real UDI record for a device the reader did not ask about.
+        #
+        # The fix keeps the discarded words and, among the family rows, prefers those whose `brand_name` contains
+        # them. `AV` appears in `Micra™ AV2` and not in `Micra™ VR2`, so the AV query lands on AV2. **This is not
+        # an inference about the device** — it is a re-ranking of rows the registry already returned, using words
+        # the reader typed.
+        dropped = term[len(candidate):].strip().lower().split()
         try:
             duck = '"' + candidate.replace('"', '""') + '"'
+            # Fetch a wider page than the caller asked for: the re-ranking needs candidates to choose between,
+            # and `LIMIT 2` would only ever see the first two rows of a family that has several members.
             rows = reference.conn.execute(
                 "SELECT d.* FROM udi_device d JOIN udi_brand_fts f ON f.rowid = d.rowid "
-                "WHERE udi_brand_fts MATCH ? LIMIT ?", (duck, int(limit))).fetchall()
+                "WHERE udi_brand_fts MATCH ? LIMIT ?", (duck, max(int(limit) * 8, 32))).fetchall()
         except Exception:  # noqa: BLE001 - no index available: the caller keeps its scan
             return [], False
         indexed_any = True
-        if rows:
-            return [dict(row) for row in rows], True
+        if not rows:
+            continue
+        records = [dict(row) for row in rows]
+        if dropped:
+            preferred = [row for row in records
+                         if all(word in str(row.get("brand_name") or "").lower() for word in dropped)]
+            if preferred:
+                return preferred[:int(limit)], True
+        return records[:int(limit)], True
     return [], indexed_any
 
 
