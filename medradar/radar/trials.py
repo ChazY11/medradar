@@ -58,6 +58,11 @@ CREATE TABLE IF NOT EXISTS trial (
     enrollment      INTEGER,
     interventions   TEXT,
     countries       TEXT,
+    -- Round 679. The indication. ClinicalTrials.gov publishes it as conditionsModule.conditions and the
+    -- parser never read it, so 「which competitors run trials in the same indication」 was unanswerable even
+    -- though the field was in every response we already fetched. Added to the CREATE and via an ALTER below so
+    -- an existing database gains the column without a rebuild.
+    condition       TEXT,
     PRIMARY KEY (query_key, nct_id)
 );
 CREATE INDEX IF NOT EXISTS idx_trial_key ON trial(query_key);
@@ -120,6 +125,13 @@ def reported_total(reference, name: str) -> dict[str, Any] | None:
 
 def ensure_tables(reference) -> None:
     reference.conn.executescript(TRIAL_TABLE)
+    # Round 679. An existing 	rial table predates the condition column; CREATE TABLE IF NOT EXISTS does
+    # nothing to it, so the column arrives here. SQLite has no ADD COLUMN IF NOT EXISTS, so the duplicate-column
+    # error is the expected outcome on the second run and is swallowed by design.
+    try:
+        reference.conn.execute("ALTER TABLE trial ADD COLUMN condition TEXT")
+    except Exception:  # noqa: BLE001 - column already present, or a store that does not allow ALTER
+        pass
     reference.conn.commit()
 
 
@@ -166,6 +178,12 @@ def _flatten(record: dict[str, Any], query_key: str) -> tuple[Any, ...] | None:
             if name not in countries:
                 countries.append(name)
     enrolment = _dig(protocol, "designModule", "enrollmentInfo", "count")
+    # Round 679. The indication was in every response and never read. conditions is a list of plain strings
+    # (["Bradycardia", "Heart Failure"]); keep the first eight so one broad trial cannot make a cell into a
+    # paragraph, joined the same way interventions and countries are.
+    conditions = [str(item).strip()
+                  for item in (_dig(protocol, "conditionsModule", "conditions") or [])
+                  if str(item).strip()]
     return (
         query_key,
         str(nct_id),
@@ -179,6 +197,7 @@ def _flatten(record: dict[str, Any], query_key: str) -> tuple[Any, ...] | None:
         int(enrolment) if isinstance(enrolment, (int, float)) else None,
         " | ".join(interventions[:8]) or None,
         ", ".join(countries[:8]) or None,
+        "; ".join(conditions[:8]) or None,
     )
 
 
@@ -235,7 +254,7 @@ def import_trials(reference, sponsors: Iterable[str], *, fetcher=None,
                 reference.conn.executemany(
                     "INSERT OR REPLACE INTO trial (query_key, nct_id, lead_sponsor, title, "
                     "status, phase, study_type, start_date, completion_date, enrollment, "
-                    "interventions, countries) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)", rows)
+                    "interventions, countries, condition) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)", rows)
                 reference.conn.commit()
                 stats.rows_written += len(rows)
             token = data.get("nextPageToken")
