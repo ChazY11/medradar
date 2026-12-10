@@ -194,13 +194,35 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("--base", default="http://127.0.0.1:8791")
     parser.add_argument("--device", action="append", default=[])
+    # Round 749. **Five hand-picked devices are not a sample.**
+    #
+    # Measured 2026-12-10 (round 739 and again at 747): the five devices this harness checked were chosen because
+    # they exercise particular blocks, so a pass proves those five render — not that the page works. Round 731
+    # already learned this the hard way: one list gave 0 %, 6 % and 33 % depending on its order.
+    parser.add_argument("--sample", type=int, default=0,
+                        help="take this many device keys at random from the register instead of --device")
+    parser.add_argument("--seed", type=int, default=0, help="seed for --sample, so a failure is reproducible")
     parser.add_argument("--timeout", type=float, default=300.0)
     parser.add_argument("--corpus", default="/srv/medradar/intel/corpus510k",
                         help="sidecar corpus; the trial-name assertion reads it")
     parser.add_argument("--db", default="/srv/medradar/reference_slim.db",
                         help="reference db; a content assertion needs it, structure checks do not")
     args = parser.parse_args(argv)
-    devices = args.device or ["K263827", "K203293", "K231029", "K100037", "K242952"]
+    devices = list(args.device)
+    if args.sample:
+        import random
+        import sqlite3
+
+        connection = sqlite3.connect(args.db, timeout=60)
+        try:
+            keys = [row[0] for row in connection.execute(
+                "SELECT DISTINCT device_key FROM udi_device WHERE device_key IS NOT NULL LIMIT 60000")]
+        finally:
+            connection.close()
+        random.seed(args.seed)
+        devices.extend(random.sample(keys, min(args.sample, len(keys))))
+    if not devices:
+        devices = ["K263827", "K203293", "K231029", "K100037", "K242952"]
 
     total = 0
     for device in devices:
