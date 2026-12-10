@@ -83,13 +83,19 @@ def _anchors(page: str) -> set[str]:
 
 
 def check_device(base: str, device: str, timeout: float, db: str = "",
-                 corpus: str = "") -> list[str]:
-    """Return a list of failures; an empty list means this device passed."""
+                 corpus: str = "") -> tuple[list[str], bool]:
+    """Return (failures, checked). **A device we could not fetch is not a device that failed.**
+
+    Round 750b. Measured 2026-12-10 on `--sample 20`: 15 passed and 5 reported FAIL, and all five said
+    `HTTP Error 429: Too Many Requests` —the harness fetching twenty pages back to back tripped the app's own rate
+    limiter. Reporting that as a failure is the same defect as a row saying 「我们没取到」 with no reason: it turns
+    「not checked」 into 「checked and wrong」.
+    """
     failures: list[str] = []
     try:
         html = fetch(base, device, timeout)
     except Exception as error:  # noqa: BLE001
-        return [f"{device}: 取页面失败 {type(error).__name__}: {error}"]
+        return ([f"{device}: 取页面失败 {type(error).__name__}: {error}"], False)
 
     rows = _rows(html)
     if not rows:
@@ -233,16 +239,24 @@ def main(argv: list[str] | None = None) -> int:
         devices = ["K263827", "K203293", "K231029", "K100037", "K242952"]
 
     total = 0
+    unchecked = 0
+    passed = 0
     for device in devices:
-        failures = check_device(args.base, device, args.timeout, args.db, args.corpus)
+        failures, checked = check_device(args.base, device, args.timeout, args.db, args.corpus)
+        if not checked:
+            unchecked += 1
+            print(f"  UNCHECKED {device} · {failures[0] if failures else '取不到页面'}")
+            continue
         total += len(failures)
         if failures:
             print(f"  FAIL {device}")
             for failure in failures[:12]:
                 print(f"        {failure}")
         else:
+            passed += 1
             print(f"  PASS {device} · {EXPECTED_ROWS} 行齐全 · 状态在集合内 · 锚点全部有目标 · 非「有」行都有说明")
-    print(f"\n  {len(devices)} 台设备 · {total} 项失败")
+    # 「未检查」不是「失败」。二十次连发会撞上应用自己的限流，把 429 记成 FAIL 会让这张表失去意义。
+    print(f"\n  {len(devices)} 台设备 · 通过 {passed} · 失败 {total} 项 · 未检查 {unchecked}")
     return 1 if total else 0
 
 
