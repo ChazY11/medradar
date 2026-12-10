@@ -227,3 +227,25 @@ def test_a_submission_number_without_any_udi_hit_still_asks_fda_document():
     assert source.count("timeline.official[token] = rows") >= 2, (
         "提交号兜底要出现两处：正常路径一次、无 UDI 命中的早返回前一次")
     assert "ENG-245" in source, "早返回前的兜底要有出处说明"
+
+
+def test_brand_mapping_uses_head_tokens_not_substrings():
+    """ENG-246：UDI 品牌名带 ™ 和型号后缀，朴素子串匹配会造假阳性。
+
+    实测：`LINQ` 的包含匹配命中 `Blinq`，`MICRA` 命中 `CHEMSTRIP MICRAL`——
+    这两个都不是同一台器械。规则改为「论文品牌 == UDI 品牌开头的 token 串」。
+    """
+    from tools.ops.build_brand_links import head_matches
+
+    assert head_matches("WATCHMAN", "WATCHMAN FLX™")[0] is True
+    assert head_matches("MICRA", "Micra™ AV")[0] is True
+    assert head_matches("POLARX", "POLARx™ FIT")[0] is True
+    assert head_matches("LINQ", "Blinq")[0] is False, "子串不是身份"
+    assert head_matches("MICRA", "CHEMSTRIP MICRAL URINE TEST STRIPS")[0] is False
+    assert head_matches("FARAPULSE", "FARAWAVE Catheter")[0] is False, "不同名字就是不同器械"
+
+
+def test_brand_mapping_evidence_is_reviewable():
+    from tools.ops.build_brand_links import head_matches
+    ok, evidence = head_matches("WATCHMAN", "WATCHMAN FLX™")
+    assert ok and evidence == "WATCHMAN vs WATCHMAN", "映射要留下可比对的证据串"
