@@ -90,3 +90,25 @@ def test_an_empty_document_is_recorded_as_empty_not_as_success(tmp_path):
     store.store_document(connection, document)
     assert store.coverage(connection)["with_text"] == 0
     connection.close()
+
+
+def test_a_two_column_table_row_is_a_section():
+    """510(k) Summary 常用两列表格，`pdftotext -layout` 保留列间距：
+    标题与右侧内容之间是**空格而不是冒号**（ENG-222 实测：K263827 第一版只切出 1 段，
+    补上这条规则后切出 4 段：predicate_device ×2 / sterilization / performance_testing）。
+    """
+    text = (
+        "Predicate Device   FARADRIVE\u2122 Steerable Sheath (M004PF21M402)\n"
+        "The subject device is a steerable sheath with the same intended use.\n"
+        "Sterilization    Identical    Both subject and predicate are EO sterilised.\n"
+    )
+    sections = store.find_sections(text)
+    names = [s["section_name"] for s in sections]
+    assert "predicate_device" in names, names
+    assert "sterilization" in names, names
+
+
+def test_two_spaces_are_not_enough_without_content():
+    """标题后只有空格没有内容（不足 20 字符）不算段落——避免目录页/页眉误判。"""
+    sections = store.find_sections("Sterilization    \nnext line without heading\n")
+    assert [s["section_name"] for s in sections] == []
