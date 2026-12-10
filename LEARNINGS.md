@@ -1010,6 +1010,8 @@ owner/supplier/buyer/manufacturer/subject/product）。`subject` 为空时，我
 
 ---
 
+**Prevention**：**不把 Python 源码塞进 PowerShell here-string。** 要写多行脚本，先用 write 落成本地 `.py` 文件再执行；here-string 只用于不含反引号、不含 em dash 的单行命令。写完后必须核对 `git diff --stat` 里出现了目标文件，因为这种失败**退出码可能是 0**。
+
 ## 2026-12-10 · 「卡在我们的分段器」对 732 份文件是假话
 
 上一轮把 818 份「+29 解码成功但分段器仍读不出章节」的摘要按原因分了类，实测：
@@ -1039,6 +1041,8 @@ Unicode 感知的计数会把二进制读成散文：`K102000` 的 `isalpha` 占
 
 ---
 
+**Prevention**：把「我们读不出」拆成三类分别计数：**解码失败 / 解码成功但无文字（扫描件）/ 有文字但分段器没命中章节**。任何「卡在分段器」的说法必须先给出三类各多少份；只有第三类才是分段器的问题。
+
 ## 2026-12-10 · PowerShell here-string 吃掉 Python 引号，第六次
 
 `pwsh -c @" ... "@` 里放含三反引号代码块或含 `—` 的 Python 字符串，here-string 会提前收尾：
@@ -1056,6 +1060,8 @@ SyntaxError: unterminated string literal (detected at line 5)
 
 
 ---
+
+**Prevention**：同一机制的第二次发作——**脚本一律走文件**（write → 执行），不在命令行里拼多行 Python。若必须用 here-string，先断言产物长度或 `git diff --stat` 非空，再继续；只看到 SyntaxError 而没有文件变化，就说明这次改动没发生。
 
 ## 2026-12-10 · 那 732 份是扫描件，`pdftotext` 也说没有文字
 
@@ -1091,6 +1097,8 @@ result.has_text_layer = True        ← 长度被当成了「有文字层」的�
 
 ---
 
+**Prevention**：对每一份「读不出文字」的文件落一条 `text_state` 证据（`empty` 必须来自 pdftotext 真的返回空，而不是解析器抛错），并记录页数与字节数；把「扫描件」当作**逐份实测标签**，不是整批推断。
+
 ## 2026-12-10 · 扫描件能 OCR，代价是 5.7 小时
 
 `tesseract 5.3.4` 在这台机器上，`pdftoppm` 也在。对 `K102000` 第 2 页 OCR（150 dpi, `--psm 6`, 6.05 秒）：
@@ -1116,6 +1124,8 @@ Product Code: LLZ
 
 
 ---
+
+**Prevention**：OCR 只在**已证明没有文字层**（pdftotext 返回空）且该文件值得时才跑；批量前先跑 3 份算出每页秒数再外推（实测 6.05 秒/页 → 3,282 份约 5.7 小时）。把「要不要跑」变成一次可审的计算，而不是一次通宵。
 
 ## 2026-12-10 · 我追了三轮「给分段器加正则」，方向是错的
 
@@ -1155,3 +1165,5 @@ K202063: Page 2 … controls provisions of the Act. Although this letter refers 
 * **重新抓取**（那些只有决定信的 filing，如果 FDA 有单独的 Summary 文件，就是另一个 URL）
 
 **在没验证「FDA 有没有那张 Summary」之前，不要再动 `SECTION_PATTERNS`。**
+
+**Prevention**：给解析器加规则之前，先把未被规则覆盖的样本**按可机读特征分层**（有无文字层 / 页数 / 首段是否像标题），用分层结果判断「是规则漏了」还是「原文根本不是那种结构」。连续两轮想加正则而未分层统计，就停下重新分层——三轮的方向错误比一次慢更贵。
