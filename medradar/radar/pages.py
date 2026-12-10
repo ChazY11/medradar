@@ -7035,6 +7035,104 @@ def _wrong_box_hint(text: str) -> str:
             f'<a href="/device?query={quote(text)}">按「{esc(shape)}」查这台设备</a>。</div>')
 
 
+def _news_mentions_for(name: str, ledger: Any = None) -> dict[str, Any]:
+    """How many brief items name this company, and the newest three headlines.
+
+    Round 622. **「没有这家公司」is a true statement about the device register and a false one about us.**
+
+    Measured 2026-12-10: `/company?q=歸創通橋` answered 「没有这家公司」with `company_not_in_register`, while
+    `/daily` carried two items about that issuer — including an `importance=4/5` acquisition notice. The
+    register genuinely does not hold it (it files in Hong Kong; we read the US UDI register), but a reader who
+    arrives from the brief has just been told the company does not exist in a product that had told them about
+    it that morning.
+
+    The count and the headlines come from `intel_event.entities_json`, matched on the entity **name** rather
+    than the headline, because a headline mentions many things and only one of them is the subject. Returns an
+    empty dict when the ledger cannot be read — the missing sentence is better than a wrong number.
+    """
+    cleaned = str(name or "").strip()
+    if len(cleaned) < 2:
+        return {}
+    if ledger is None:
+        try:
+            from .paths import radar_paths
+
+            ledger = radar_paths().ledger
+        except Exception:  # noqa: BLE001 - a missing path is a deployment fact
+            return {}
+    import sqlite3
+
+    try:
+        connection = sqlite3.connect(f"file:{ledger}?mode=ro", uri=True, timeout=5)
+    except sqlite3.Error:
+        return {}
+    try:
+        rows = list(connection.execute(
+            """SELECT title, event_date, source_id, importance
+               FROM intel_event
+               WHERE entities_json LIKE ?
+               ORDER BY event_date DESC LIMIT 40""",
+            (f'%"name": "{cleaned}"%',)))
+    except sqlite3.Error:
+        return {}
+    finally:
+        connection.close()
+
+    if not rows:
+        return {}
+    dates = [str(r[1] or "")[:10] for r in rows if str(r[1] or "").strip()]
+    # The ledger stores the collector's technical key (`hkex_news`, `openfda_maude`); the page says
+    # 「港交所披露易」. `daily.py` already owns that mapping — reuse it rather than growing a second one that
+    # would drift the first time a source is renamed.
+    try:
+        from .daily import SOURCE_LABEL_BY_KEY
+
+        labels = SOURCE_LABEL_BY_KEY
+    except Exception:  # noqa: BLE001 - a label is a nicety, the count is the point
+        labels = {}
+
+    def _label(key: str) -> str:
+        text = str(key or "")
+        for candidate in (text, text.split("_")[0]):
+            if candidate in labels:
+                return str(labels[candidate])
+        return text
+
+    return {
+        "_name": cleaned,
+        "count": len(rows),
+        "recent": [{"title": str(r[0] or "")[:110], "date": str(r[1] or "")[:10],
+                    "source": _label(str(r[2] or ""))} for r in rows[:3]],
+        "newest": max(dates) if dates else "",
+    }
+
+
+def _mentions_block(mentions: Mapping[str, Any] | None) -> str:
+    """「这个注册表没有它，但我们的简报提到过它」—— the sentence that separates two different facts.
+
+    Round 622. A reader reaches `/company?q=X` from a brief row about X. If the register does not hold X, the
+    page used to end at 「没有这家公司」, which turns our coverage boundary into a claim about the world. Naming
+    the count and the newest headlines is not a consolation prize: it tells the reader where the name came
+    from and that the company is real enough to have been reported on.
+    """
+    if not mentions or not mentions.get("count"):
+        return ""
+    rows = "".join(
+        f'<li><span class="muted small">{esc(item.get("date") or "日期未知")} · '
+        f'{esc(item.get("source") or "")}</span> {esc(item.get("title") or "")}</li>'
+        for item in (mentions.get("recent") or [])[:3])
+    newest = str(mentions.get("newest") or "")
+    return ('<div class="card"><h4>但我们的每日情报提到过这个名字</h4>'
+            f'<p class="small">库里有 <b>{n(mentions.get("count"))}</b> 条简报的实体匹配到'
+            f'「{esc(str(mentions.get("_name") or ""))}」'
+            + (f'，最近一条 {esc(newest)}' if newest else '')
+            + '。这说明它是一家真实存在的公司，只是不在我们读的这张美国 UDI 注册表里'
+            '（港交所、欧盟等地的发行人不在其中）。</p>'
+            f'<ul class="small">{rows}</ul>'
+            '<p class="small muted">上面的行来自每日简报，不是器械档案——'
+            '要看它在美国登记了什么，需要它的英文法定名称。</p></div>')
+
+
 def company_page(*, data: Mapping[str, Any], suggestions: Sequence[str] = (), alias_from: str = "") -> str:
     """One company: how much it has registered, filed, failed, is trialling, owns, and publishes."""
     name = data.get("company_name") or data.get("query") or ""
@@ -7050,6 +7148,7 @@ def company_page(*, data: Mapping[str, Any], suggestions: Sequence[str] = (), al
                   # the shape and can say so instead of "no company by that name".
                   + _wrong_box_hint(missing)
                   + gap_note("company_not_in_register")
+                  + _mentions_block(_news_mentions_for(missing, data.get("_ledger")))
                   + _suggestion_block(suggestions)
                   + '<p class="small muted"><a href="/">← 回到查询</a></p>'),
             active="company")
@@ -12303,6 +12402,15 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
                 data = _company_data(store, q, snapshot=_snapshot(), duns=duns)
                 if alias_from:
                     data["alias_from"] = alias_from
+                # Round 622. The 未找到 branch needs the ledger to say 「this register has not got it, but the
+                # brief mentioned it」. The path is resolved here and underscored because it is plumbing, not a
+                # fact about the company; `company_page` reads it and nothing else does.
+                try:
+                    from .paths import radar_paths
+
+                    data["_ledger"] = radar_paths().ledger
+                except Exception as error:  # noqa: BLE001 - the sentence is optional, the page is not
+                    quiet.note("render@3861", error)
                 # The rising term of the field this company registers most in, from the materialised table.
                 try:
                     from .paper_passes import field_trends
