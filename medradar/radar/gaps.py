@@ -73,6 +73,11 @@ GAP_TEXT: dict[str, str] = {
     "summary_not_in_corpus": "这份批文的摘要不在本语料里——所以我们不知道它有没有主张等同性。"
                              "这不是「没有前代」，是「没读到」",
     "no_such_k_number": "这不是一个 K 号的写法（K 后面跟六位数字，例如 K000001）",
+    # Round 726 (EVOLUTION-002 R8). The research pages read `research_report`; a 404 there is about our queue,
+    # not about the product, and the sentence says which.
+    "research_report_absent": ("这个提交号还没有研究记录——研究任务由发现的监管事件触发，"
+                               "要么这条事件还没被发现，要么它还没被研究任务覆盖。"
+                               "查 /research 看已生成的记录，或跑 `radar research-enqueue` 把新事件入队"),
     "no_claiming_successor": "语料里没有别的摘要声称它是前代——可能它确实是新一代，也可能后继在 2000 年之前，"
                              "而本语料从 2000 年开始",
     "patent_source_needs_credential": "专利源需要凭据（EPO 账号审核中）",

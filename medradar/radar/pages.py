@@ -15060,6 +15060,37 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
 
         return HTMLResponse(render())
 
+    # Round 726 (EVOLUTION-002 R8). The research records produced by `radar research-run` had nowhere to be
+    # read. Two routes, both read-only over `radar.db`; the bodies live in `research_pages.py` so no existing
+    # page function is touched. Measured before this: `research_report` held 5 rows and `/research` answered 404.
+    @router.get("/research", response_class=HTMLResponse)
+    def research_index_view() -> Any:
+        from . import research_pages
+
+        def render() -> str:
+            return layout(
+                title="研究记录 · MedRadar",
+                body=research_pages.index_body(service.paths.ledger),
+                active="feed",
+                meta='<meta name="medradar-page" content="research-index">',
+            )
+
+        return HTMLResponse(cached("research:index", PAGE_TTL, render))
+
+    @router.get("/research/{subject}", response_class=HTMLResponse)
+    def research_detail_view(subject: str) -> Any:
+        from . import research_pages
+
+        body = research_pages.detail_body(service.paths.ledger, subject)
+        if body is None:
+            return HTMLResponse(
+                layout(title="没有这份研究记录 · MedRadar",
+                       body=(f"<h1>没有 {esc(subject)} 的研究记录</h1>"
+                             + gap_note("research_report_absent")),
+                       active="feed"),
+                status_code=404)
+        return HTMLResponse(layout(title=f"{subject} 研究记录 · MedRadar", body=body, active="feed"))
+
     @router.get("/radar", response_class=HTMLResponse)
     def radar_view() -> Any:
         def render() -> str:
