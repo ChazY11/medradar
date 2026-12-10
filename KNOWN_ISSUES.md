@@ -4660,3 +4660,117 @@ s1-text       ← <h3>原文</h3>
 
 **那条检查在第 109 轮已经写进测试了，但它只扫源码里的字面。** 这一轮的两次都是**运行时决定**的（`spec_count` 为 0、
 节名含子串），静态扫描看不见。**所以「部署后回读页面」仍然是最后一道，不能被测试替代。**
+
+
+---
+
+## 2026-12-10 · PR #405 修的是数据，修的不是会重新长出那堆数据的代码
+
+创始人问的是：「最新 main 的 engine.py 中仍未找到模型可用性守卫，合并提交只包含队列清理脚本。
+必须核查生产与主分支代码是否一致，并验证再次部署后不会重新产生无效积压。」
+
+**三件事，逐条核过。**
+
+### 一、生产与主分支
+
+```
+生产 DEPLOYED_SHA = d59bf809（本次部署前为 293eeeda）
+```
+
+部署前生产落后 main 两个提交（`293eeeda` vs `593cd7d6`），差别只是文档。**代码一致。**
+
+### 二、engine.py 里为什么没有守卫——它是被**主动**撤掉的
+
+`git show 6af2c45f` 的提交信息里，PR #405 自己写了四行：
+
+```
+* fix(pipeline): do not queue enrichment when no local model exists - restored 81,991 observations
+* fix(scheduler): with no local model report deferred, not idle
+* revert(engine): keep enqueueing by design; the fix is telling the truth in ai_state, not skipping the queue
+* revert: keep the scheduler's own semantics; this PR ships only the data repair that was actually run
+```
+
+**守卫写过，又被撤了，理由写得很明确**：让 `ai_state` 说实话，而不是跳过队列。
+
+而那句理由在生产上确实成立——`runtime_state.ai_state` 写着：
+
+```json
+{"state":"unavailable",
+ "reason":"no local model directory was found. Set MEDRADAR_AI_MODEL ...",
+ "queue":{"backlog":74144,"by_state":{"DEFERRED":10,"PENDING":74134,"SKIPPED":8227}}}
+```
+
+**worker 一直都知道没有模型。** 它的守卫在 `ai/worker.py:181`，claim 之后发现没模型就 defer。所以「没有守卫」
+这个观察是准的，但**守卫不在工人那一端是缺的，而是在入队那一端是缺的**。
+
+### 三、所以再次部署会重新产生积压——会
+
+两条路径，都是实测出来的：
+
+**入队端**（`engine.py:276`）：
+
+```python
+if enqueue_ai:
+    for row in ledger.raw("SELECT ... WHERE processing_state='PUBLISHED' AND observation_status='ACTIVE' LIMIT ?"):
+        ledger.enqueue_task(...); ledger.set_processing_state(row["observation_id"], PROC_AI_PENDING)
+```
+
+**每次 `advance()` 都把最多 `limit` 条 PUBLISHED 记录重新入队并改成 AI_PENDING。** #405 那次数据修复把队列全标成
+SKIPPED、把 81,991 条观测还原成 PUBLISHED——**而那段代码第二天就会把它们重新推回 PENDING。**
+「再次部署会不会重新产生」的答案是：**会，而且不用部署，下一个周期就会。**
+
+**度量端**（`pipeline_backlog`）：
+
+```python
+ai_queue = COUNT(*) FROM observation WHERE processing_state='PUBLISHED' AND observation_status='ACTIVE'
+```
+
+**它数的是「发布过的全部记录」（81,991），不是队列（10）。** 所以即使队列被清空，这个数仍然报 81,991，
+而 `converged = ... and backlog["total"] == 0` 在 `enqueue_ai=True` 下**永远不可能成立**。
+
+### 改了什么
+
+* `engine.ai_model_path()`：问 `default_model_path()` 本机有没有可加载的模型目录（只找 `config.json`，不下载）。
+* `engine.advance()`：每次调用决定一次 `ai_ready`；为 False 时**跳过入队循环**，并在返回值里给出
+  `ai_ready` / `ai_refused`（沿用 worker 已经写下的那句理由）。
+* `engine.pipeline_backlog()`：`ai_queue` 改读 `ledger.queue_summary()`（真实队列），
+  且排不掉的队列**不计入 `total`**——发现这一步可以如实报告「已经做完」。
+
+### 生产实测（部署 d59bf809 之后，真跑一次 advance）
+
+```
+队列 before: {"by_state":{"DEFERRED":10,"SKIPPED":82361},"backlog":10,"running":0,"total":82371}
+
+  ai_queued    = 0
+  ai_ready     = False
+  ai_refused   = 'no local model directory was found. Set MEDRADAR_AI_MODEL ...'
+  reclassified = 5        ← 发现与分类照常进行，没有被 AI 挡住
+  published    = 0
+
+队列 after : {"by_state":{"DEFERRED":10,"SKIPPED":82361},"backlog":10,"running":0,"total":82371}
+
+PENDING 增量: 0   （必须是 0）
+队列 backlog 增量: 0   （必须是 0）
+```
+
+**`backlog.ai_queue` 从 81,991 变成 10，`total` 从 83,346 变成 1,355（只剩真实的 mapping 工作），
+而队列一条都没有多出来。**
+
+### 测试
+
+`tests/test_ai_enqueue_gate.py` 四条：无模型不入队、有模型会入队（否则第一条可能因为「从来不入队」而假绿）、
+backlog 数队列不数语料、有队列时数字对得上。
+
+两个调度器测试原本借用 `advance()` 的入队副作用来建队列，现在改为显式声明一个模型——**它们测的是内存守卫和
+worker 起不来，不是入队闸门**。
+
+另有两个更早的断言因为**自己描述的标记变了**而失败（`/company` 的分界说明现在会用散文提到「近几年起始的试验」；
+在研试验的 h2 现在带 `id="s3"`）。两处都改成匹配标记、保留原本要守的那件事。
+
+### 这一轮的定性
+
+**#405 是一次正确但只做了一半的修复。** 它修了数据，提交信息也把剩下的那一半写清楚了——
+「keep enqueueing by design」是个决定，而那个决定的代价是**第二天早上队列会回到 74,134**。
+
+**「再次部署会不会重新产生」这个问题，只有把入队端和度量端都看一遍才能回答；只读 `engine.py` 会得出「没有守卫」，
+只读 `ai_state` 会得出「已经如实报告了」。两者都对，而积压还在长。**
