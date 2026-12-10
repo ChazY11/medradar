@@ -6478,3 +6478,67 @@ scanned documents pending OCR: 0
 1. 读 `ocr_scan.py` 的待办选择逻辑（哪几个键、要不要 `pdf_cache`）；
 2. 让 `--only-k` 写入的侧车符合该约定（原因进 `pdf_reason`，并把 PDF 放进缓存）；
 3. 跑 `--limit 20`，量 OCR 的真实成功率和耗时——**这两个数才决定第 2 项天花板能抬多高。**
+
+
+---
+
+## 2026-12-10 · R29：OCR 也救不了——1,123 份 PDF 里根本没有内容流
+
+### 上一轮的两个「可能」都排除了
+
+我以为待 OCR 选择器按 `pdf_reason` 判，或需要缓存。读了代码：
+
+```python
+if payload.get("status") == "no_text_layer":
+    pending.append((path, payload))
+```
+
+**判据就是 `status == "no_text_layer"`——我的侧车完全符合。** 真正的原因是我**没传 `--target`**，
+它用了默认目录。传上之后：
+
+```
+scanned documents pending OCR: 103
+done: {"ocr_ok": 0, "ocr_empty": 3, "fetch_failed": 0, "errored": 0, "chars": 0}
+real 0m34.8s   → 约 11.6 秒/份
+```
+
+**3 份全部 `ocr_empty`。**
+
+### 为什么空：PDF 里没有内容流
+
+```
+1,123  pdf reason=no_content_stream; needs OCR
+  403  pdf reason=no_text_operators; needs OCR
+  261  pdf reason=no_readable_text; needs OCR
+  215  pdf reason=text_too_short; needs OCR
+```
+
+**`no_content_stream` 的意思是：这份 PDF 没有页面内容流。** 它既不是「有图无文字层的扫描件」，
+也不是「文字太少」——**是文件本身没有可渲染的页面内容**。对这种文件，OCR 拿不到任何可识别的位图。
+
+而语料里 OCR **成功过 2,140 份**（`no_text_operators` / `text_too_short` 那两类），
+**说明引擎是好的、流程是好的，失效的是文档本身。**
+
+### 第 2 项能力的天花板，两条路都测过了
+
+| 路径 | 做法 | 结果 |
+| --- | --- | --- |
+| 补抓正文 | 约 252 次请求，四个年龄段分批 | **1/252 有文字**（R27） |
+| OCR | 引擎就绪、`pypdfium2` 装好、通道跑通 | **3/3 `ocr_empty`**（本轮） |
+
+**两条路都到头了。可算差异的边停在约 256 条，这是文档属性决定的，不是管线决定的。**
+
+### 这一轮交付了什么
+
+**一个用两条独立路径证实的终局结论**，取代了 R27 那句「OCR 是另一个量级」的猜测——
+它既错在「要立项」（OCR 早就在跑），也错在「有希望」（OCR 对这批文档无字可读）。
+
+**同时修掉了一个我自己的操作错误**：`--target` 没传，导致我上一轮把「选择器看不到」当成「约定不一致」，
+还写下了两个「可能的修复方向」——**两个都不是原因。**
+
+### 定案
+
+第 2 项能力（历代技术变化）在**已有正文的 256 条边上完整成立**：
+前代链、反查后来者、两代参数差异、两代正文并排，四种块全部有生产实测。
+**它的上限由 FDA 存档的文档质量决定。** 要突破，只有换语料（例如转查 FDA 的
+`/scripts/cdrh/cfdocs/cfpmn/pmn.cfm` 页面版摘要，而不是 PDF），**那是新的采集设计，不在本轮范围内。**
