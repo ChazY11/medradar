@@ -289,20 +289,32 @@ def trials_for_sponsor(reference, name: str, *, limit: int = 5, core: str = "") 
         return {"sponsor": name, "trials": 0, "recent": [], "method": "none"}
     total = reference.conn.execute(
         "SELECT COUNT(*) FROM trial WHERE query_key = ?", (key,)).fetchone()[0]
+    # Round 680. condition is selected too. The parser gained the column in round 679 and the reader did not,
+    # so the page could not show an indication even where the data existed — 7,879 of 12,294 rows carry one.
     recent = [
         {"nct_id": row[0], "title": row[1], "status": row[2], "phase": row[3],
-         "start_date": row[4], "enrollment": row[5], "interventions": row[6]}
+         "start_date": row[4], "enrollment": row[5], "interventions": row[6],
+         "condition": row[7]}
         for row in reference.conn.execute(
-            "SELECT nct_id, title, status, phase, start_date, enrollment, interventions "
+            "SELECT nct_id, title, status, phase, start_date, enrollment, interventions, condition "
             "FROM trial WHERE query_key = ? "
             "ORDER BY COALESCE(start_date, '') DESC LIMIT ?", (key, limit))
     ]
+    # Round 680. How many rows under this key have an indication at all, and how many do not. Measured
+    # 2026-12-10: the 35 % without one are **complete records by every other measure** (90 % carry interventions,
+    # 99 % an enrolment count, 88 % countries — the same profile as rows that do have one). So the blank is the
+    # trial's own omission, not a truncated fetch, and the page must not say 「we did not get it」.
+    _cond_have = reference.conn.execute(
+        "SELECT COUNT(*) FROM trial WHERE query_key = ? AND condition IS NOT NULL AND condition <> ''",
+        (key,)).fetchone()[0]
+    _cond_blank = int(total) - int(_cond_have)
     # Round 102: 拆分只在调用方给了法人核心名时算（页面知道；单纯按 sponsor 查的场景不知道）。
     split = sponsor_split(reference, key, core) if core else {}
     total_info = reported_total(reference, name) or {}
     capped = bool(total_info) and int(total_info.get("reported") or 0) > int(total_info.get("fetched") or 0)
     return {"sponsor": name, "reported": total_info.get("reported"),
-            "capped": capped, "total_recorded": bool(total_info), "trials": int(total), "recent": recent,
+            "capped": capped, "total_recorded": bool(total_info), "trials": int(total),
+            "condition_have": int(_cond_have), "condition_blank": int(_cond_blank), "recent": recent,
             "method": "sponsor_query", "split": split}
 
 

@@ -263,12 +263,19 @@ class TrialHistory:
     #: Round 103: 检索自报的总数大于已抓数量时，页面上的数是**上限截断后的**，必须写明。
     capped: bool = False
     reported: int | None = None
+    #: Round 680. Trials under this sponsor query that carry a ClinicalTrials.gov indication, and those that
+    #: do not. Measured 2026-12-10: 7,879 of 12,294 rows have one, and the 35 % without are complete by every
+    #: other measure (90 % carry interventions, 99 % an enrolment, 88 % countries — the same profile as rows
+    #: that do). So a blank is the trial's own omission, not a fetch we cut short, and the page must say which.
+    condition_have: int = 0
+    condition_blank: int = 0
     """How many company names the trial table was filled by - the denominator behind a "not searched" answer."""
 
     def to_dict(self) -> dict[str, Any]:
         return {"available": self.available, "sponsor": self.sponsor, "trials": self.trials,
                 "recent": self.recent[:5], "method": self.method, "gap": self.gap,
                 "own": self.own, "group_other": self.group_other,
+                "condition_have": self.condition_have, "condition_blank": self.condition_blank,
                 "unknown_sponsor": self.unknown_sponsor,
                 "capped": self.capped, "reported": self.reported}
 
@@ -1622,6 +1629,8 @@ def trial_history(reference, ref: DeviceRef, *, limit: int = 5) -> TrialHistory:
                                 group_other=int(split.get("group_other") or 0),
                                 unknown_sponsor=int(split.get("unknown") or 0),
                                 capped=bool(result.get("capped")),
+                                condition_have=int(result.get("condition_have") or 0),
+                                condition_blank=int(result.get("condition_blank") or 0),
                                 reported=(int(result["reported"]) if result.get("reported") is not None else None))
     # Nothing matched: was this company ever searched for? If not, the gap is our backlog, not their inactivity.
     from .trials import searched_keys

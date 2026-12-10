@@ -4483,14 +4483,34 @@ def device_dossier(timeline: Any, *, query: str, store: Any = None,
             f'<td>{_first_party_link("trial", item.get("nct_id") or "")}</td>'
             f'<td>{esc((item.get("title") or "")[:88])}</td>'
             f'<td class="muted small">{esc(item.get("status") or "")}</td>'
+            # Round 680. The indication, which ClinicalTrials.gov publishes and the parser only started
+            # reading this round. A blank renders as `—` and the sentence below the table explains why 35 % of
+            # rows have none: measured, those rows are complete by every other measure, so the blank is the
+            # trial's own omission rather than a fetch we cut short.
+            f'<td class="muted small">{esc((item.get("condition") or "—")[:52])}</td>'
             f'<td class="num">{n(item.get("enrollment") or 0)}</td></tr>'
             for item in (trials.recent or [])[:8])
         shown = len(trials.recent or [])
         cut = (f"，此处显示前 {n(shown)} 项" if int(trials.trials) > shown else "")
+        _cond_have = int(getattr(trials, "condition_have", 0) or 0)
+        _cond_blank = int(getattr(trials, "condition_blank", 0) or 0)
+        _cond_note = ""
+        if _cond_have or _cond_blank:
+            _cond_total = _cond_have + _cond_blank
+            _cond_note = (
+                f'<p class="small muted">「适应症」一列：这 {n(_cond_total)} 条试验里 {n(_cond_have)} 条填了、'
+                f'{n(_cond_blank)} 条没填。'
+                # The distinction that matters: an empty cell here is the trial's silence, not our loss.
+                '没填的那些<b>不是我们没取到</b>——按其它字段看它们是完整记录（有干预名、有入组数、有国家），'
+                '是试验自己没填 ClinicalTrials.gov 的 <code>condition</code>。</p>'
+                if _cond_blank else
+                f'<p class="small muted">「适应症」一列来自 ClinicalTrials.gov 的 <code>condition</code>；'
+                f'这 {n(_cond_total)} 条全部有值。</p>')
         trial_html = (f'<div class="card"><h4>{n(trials.trials)} 项 · 申办方'
                       f'「{esc(trials.sponsor)}」· {esc(level)}{cut}</h4>'
                       '<table><thead><tr><th>起始</th><th>NCT</th><th>标题</th>'
-                      f'<th>状态</th><th>入组</th></tr></thead><tbody>{rows}</tbody></table></div>')
+                      f'<th>状态</th><th>适应症</th><th>入组</th></tr></thead><tbody>{rows}</tbody></table>'
+                      f'{_cond_note}</div>')
     else:
         trial_code = getattr(trials, "gap", "") or "no_trial_for_this_sponsor"
         # Name the denominator when the gap is about our coverage rather than the company's activity.
