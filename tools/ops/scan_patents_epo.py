@@ -208,7 +208,8 @@ def main(argv: list[str] | None = None) -> int:
     run_id = f"{SOURCE_ID}:{datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')}"
     counts = record_observations(args.store, events, run_id=run_id,
                               source_id=SOURCE_ID, record_type=RECORD_TYPE)
-    print(f"  观测层: 新增 {counts['inserted']} · 已存在 {counts['updated']}")
+    print(f"  观测层: 新增 {counts['inserted']} · 已存在 {counts['updated']}"
+          f" · 主键跳过 {counts.get('skipped', 0)}")
     return 0
 
 

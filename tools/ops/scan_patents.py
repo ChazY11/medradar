@@ -43,7 +43,7 @@ def record_observations(store_db: str | Path, events: list[Any], *, run_id: str,
     if not events:
         return {"inserted": 0, "updated": 0}
     now = _now()
-    inserted = updated = 0
+    inserted = updated = skipped = 0
     real = ("applicant",)
     marks = ",".join("?" * len(real))
     connection = sqlite3.connect(str(store_db), timeout=60)
@@ -59,7 +59,7 @@ def record_observations(store_db: str | Path, events: list[Any], *, run_id: str,
             record_id = f"{patent_id}:{owner}"
             payload = json.dumps({**extra, "owner": owner, "date": event.event_date},
                                  ensure_ascii=False, sort_keys=True)
-            digest = hashlib.sha256(f"{SOURCE_ID}|{record_id}|{payload}".encode("utf-8")).hexdigest()
+            digest = hashlib.sha256(f"{source}|{record_id}|{payload}".encode("utf-8")).hexdigest()
             exists = connection.execute(
                 "SELECT observation_id FROM observation WHERE source = ? AND source_record_id = ?",
                 (source, record_id),
@@ -74,7 +74,7 @@ def record_observations(store_db: str | Path, events: list[Any], *, run_id: str,
                     (now, run_id, digest, exists[0]),
                 )
                 continue
-            connection.execute(
+            written = connection.execute(
                 """INSERT OR IGNORE INTO observation (
                        observation_id, source, source_record_id, record_type, official_identifier, title,
                        source_url, first_observed_at, ingested_at, observation_origin, backfill_reason,
@@ -94,6 +94,12 @@ def record_observations(store_db: str | Path, events: list[Any], *, run_id: str,
                     digest, digest, 1, "ACTIVE", PROC_PUBLISHED,
                 ),
             )
+            # Round 615. `INSERT OR IGNORE` can skip the row, and this counter used to increment anyway:
+            # measured 2026-12-10, 「新增 20」 against a table holding zero, because `digest` hashed under a
+            # different source than the row's `source` column and every id collided with an existing row.
+            if not written:
+                skipped += 1
+                continue
             # Round 581/582. The two rows the ledger was promised. See tools/ops/version_row.py.
             insert_version_row(
                 connection, observation_id=digest[:32], digest=digest, captured_at=now,
@@ -103,7 +109,7 @@ def record_observations(store_db: str | Path, events: list[Any], *, run_id: str,
     finally:
         connection.close()
         reference.close()
-    return {"inserted": inserted, "updated": updated}
+    return {"inserted": inserted, "updated": updated, "skipped": skipped}
 
 
 def main(argv: list[str] | None = None) -> int:
