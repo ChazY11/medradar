@@ -6220,6 +6220,26 @@ def group_page(*, data: Mapping[str, Any]) -> str:
               + _siblings
               + '<p class="small muted"><a href="/">← 回到查询</a></p>'))
 
+def _ai_enrichment_note() -> str:
+    """富化是否启用——必须出现在「数据覆盖」页上（ENG-256）。
+
+    实测背景：这台机器没有本地 Qwen3-0.6B，`ai/worker.py` 报 `state: "unavailable"` 且拒绝下载。
+    在 255 轮之前，8 万条观测因此被搬进一个没人消费的队列，而页面上**一个字都没有**——
+    运营者只能读代码才知道富化没开。这条注释就是补上这句话。
+    """
+    try:
+        from medradar.radar.ai.worker import default_model_path
+        ready = default_model_path() is not None
+    except Exception:
+        ready = False
+    if ready:
+        return ""
+    return ('<div class="gap"><b>AI 富化未启用：本机没有本地模型。</b> '
+            '不会自动下载，也不会调用付费服务。发现与事件发布不受影响——'
+            '观测保持在 <code>PUBLISHED</code>，不会排进一个没人消费的队列。'
+            '要启用富化，把模型目录指给环境变量 <code>MEDRADAR_AI_MODEL</code>。</div>')
+
+
 def sources_page(*, meta: Mapping[str, Any], coverage: Mapping[str, Any] | None = None,
                  night: Mapping[str, Any] | None = None,
                  endpoints: Sequence[Mapping[str, Any]] | None = None,
@@ -6475,6 +6495,7 @@ def sources_page(*, meta: Mapping[str, Any], coverage: Mapping[str, Any] | None 
 两者都已注明不可重试，调度器改为最多每 24 小时试一次，而不是每 5 分钟写一条失败。
 </p></div>
 """
+    body = _ai_enrichment_note() + body
     return layout(title="数据覆盖 · MedRadar", body=_crumbs([("首页", "/"), ("数据覆盖", "")]) + body + _source_output_block(night or {}), active="sources")
 
 

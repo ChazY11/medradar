@@ -328,3 +328,22 @@ def test_the_coverage_rule_does_not_fire_when_recent_rows_exist():
         row, produced_events=True,
         bulk_total=33643, bulk_recent=3391, bulk_newest_year="2026")
     assert state != "DEGRADED" or "近两年 0 条" not in why, why
+
+
+def test_the_coverage_page_says_when_enrichment_is_off(monkeypatch):
+    """ENG-256：富化未启用时必须写在「数据覆盖」页上，而不是只藏在代码里。
+
+    实测背景：本机没有本地模型，worker 报 unavailable；255 轮之前 8 万条观测被搬进
+    一个没人消费的队列，而页面一个字都没有。
+    """
+    from medradar.radar import pages
+    from medradar.radar.ai import worker as ai_worker
+
+    monkeypatch.setattr(ai_worker, "default_model_path", lambda: None)
+    note = pages._ai_enrichment_note()
+    assert "AI 富化未启用" in note
+    assert "MEDRADAR_AI_MODEL" in note, "必须告诉读者怎么启用"
+    assert "PUBLISHED" in note, "必须说清观测停在哪个状态"
+
+    monkeypatch.setattr(ai_worker, "default_model_path", lambda: "/models/qwen")
+    assert pages._ai_enrichment_note() == "", "有模型时不该出现这条提示"
