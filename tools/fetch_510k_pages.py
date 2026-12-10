@@ -97,6 +97,26 @@ def parse(html: str) -> dict[str, str] | None:
     return out
 
 
+def _flush(db: str, rows: list[tuple]) -> int:
+    """Write one batch now. Returns how many rows were offered."""
+    if not rows:
+        return 0
+    connection = sqlite3.connect(db, timeout=120)
+    try:
+        connection.executescript(SCHEMA)
+        with connection:
+            connection.executemany(
+                "INSERT INTO fda_510k_page(k_number, device_name, applicant, product_code, regulation,"
+                " summary_type, nct_numbers, fetched_at) VALUES(?,?,?,?,?,?,?,?)"
+                " ON CONFLICT(k_number) DO UPDATE SET device_name=excluded.device_name,"
+                " applicant=excluded.applicant, product_code=excluded.product_code,"
+                " regulation=excluded.regulation, summary_type=excluded.summary_type,"
+                " nct_numbers=excluded.nct_numbers, fetched_at=excluded.fetched_at", rows)
+    finally:
+        connection.close()
+    return len(rows)
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("--db", required=True)
@@ -104,6 +124,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--only-k", help="file of K numbers, one per line")
     parser.add_argument("--sample", type=int, default=0, help="random sample of predecessors missing text")
     parser.add_argument("--apply", action="store_true")
+    parser.add_argument("--flush-every", type=int, default=200,
+                        help="write this many rows as they arrive, so an interrupted run keeps its work")
     parser.add_argument("--sleep", type=float, default=0.3)
     args = parser.parse_args(argv)
 
@@ -145,23 +167,25 @@ def main(argv: list[str] | None = None) -> int:
             pass
         if index % 20 == 0 or index == len(wanted):
             print(f"  {index}/{len(wanted)} · 200 {ok} · 解析出器械名 {parsed}", flush=True)
+        # Round 752. **1,316 parsed rows sat in memory for an hour, one Ctrl-C away from gone.**
+        #
+        # Measured 2026-12-10 at 6,700/11,659: the rows accumulated in a list and were written once at the end, so
+        # the whole run's value lived in a process that had to survive to its last request. That is a risk no
+        # long crawl needs to carry. Flushing every `--flush-every` rows costs one small transaction each time and
+        # makes an interrupted run worth what it fetched.
+        if args.apply and len(rows) >= args.flush_every:
+            written = _flush(args.db, rows)
+            print(f"  flushed {written} 行（累计已落库）", flush=True)
+            rows.clear()
         time.sleep(max(0.0, args.sleep))
 
     print(f"  页面 200 {ok}/{len(wanted)} · 解析出器械名 {parsed}（{parsed / max(len(wanted), 1):.0%}）")
     if not args.apply:
         print("  干跑：未写入。加 --apply 写入 fda_510k_page")
         return 0
+    _flush(args.db, rows)
     connection = sqlite3.connect(args.db, timeout=120)
     try:
-        connection.executescript(SCHEMA)
-        with connection:
-            connection.executemany(
-                "INSERT INTO fda_510k_page(k_number, device_name, applicant, product_code, regulation,"
-                " summary_type, nct_numbers, fetched_at) VALUES(?,?,?,?,?,?,?,?)"
-                " ON CONFLICT(k_number) DO UPDATE SET device_name=excluded.device_name,"
-                " applicant=excluded.applicant, product_code=excluded.product_code,"
-                " regulation=excluded.regulation, summary_type=excluded.summary_type,"
-                " nct_numbers=excluded.nct_numbers, fetched_at=excluded.fetched_at", rows)
         total = connection.execute("SELECT COUNT(*) FROM fda_510k_page").fetchone()[0]
         print(f"  fda_510k_page 合计 {total:,} 行")
     finally:
