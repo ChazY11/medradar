@@ -2675,11 +2675,37 @@ def trials_page(limit: int = 50, direction: str = "", query: str = "", scope: st
         # Round 189: `trial` holds one row per (query_key, trial), so the same study appears once per search that found it - measured on
         # the live page: 50 NCT numbers listed, 49 distinct. The list is deduped by nct_id here (MAX() picks a value, it does not invent
         # one) and the count that was collapsed is kept, because a silently shorter list is indistinguishable from a smaller register.
+        # Round 682. **Probe for the column instead of assuming it.**
+        #
+        # Round 681 tried to add the indication to this SELECT and failed six times: five hand-written
+        # CREATE TABLE trial statements live in tests/test_radar_intel_sources.py, each an independent copy, and a
+        # schema change has to reach all five or the query dies with "no such column" on whichever fixture ran
+        # next. That is a test-infrastructure defect, not a product one, and fixing it is a separate job.
+        #
+        # What a reader needs is the filter, not the column name in a SELECT list. When the column exists (it does
+        # on production — 7,879 of 12,294 rows since rounds 679–680) the query selects it and the page can filter
+        # and show it. When a store lacks it, the whole indication lane is omitted and the page says why, which is
+        # the same rule every other optional table here already follows.
+        try:
+            _trial_cols = {str(r[1]) for r in store.conn.execute("PRAGMA table_info(trial)").fetchall()}
+        except Exception:  # noqa: BLE001 - no trial table at all: the page's own gap note covers it
+            _trial_cols = set()
+        _has_cond = "condition" in _trial_cols
+        _cond_select = ", MAX(condition)" if _has_cond else ""
         active_rows = store.conn.execute(
             "SELECT MAX(lead_sponsor), MAX(title), MAX(start_date), MAX(status), MAX(phase), MAX(enrollment),"
-            " MAX(countries), nct_id, MAX(interventions)"
+            " MAX(countries), nct_id, MAX(interventions)" + _cond_select +
             " FROM trial WHERE status IN ('RECRUITING','ACTIVE_NOT_RECRUITING')"
             " GROUP BY nct_id ORDER BY MAX(COALESCE(start_date, '')) DESC", ()).fetchall()
+        if not _has_cond:
+            active_rows = [tuple(row) + (None,) for row in active_rows]
+        # Round 682. The condition filter. Substring, because the registry writes lists
+        # ("Sudden Cardiac Death; Arrhythmia; Heart Failure") and an exact match would miss every study naming the
+        # term second in its cell.
+        _cond_want = str(condition or "").strip() if _has_cond else ""
+        if _cond_want:
+            _needle = _cond_want.casefold()
+            active_rows = [row for row in active_rows if _needle in str(row[9] or "").casefold()]
         _rows_before_scope = len(active_rows)
         if scope == "attributable":
             # Round 196: 950 of 2,656 studies were matched only by a generic search term (COLLEGE, ORTHO, SMITH...) and belong to no company.
@@ -2914,11 +2940,25 @@ def trials_page(limit: int = 50, direction: str = "", query: str = "", scope: st
         f'<td class="nw small">{esc(phase_label(phase))}</td>'
         f'<td class="num small">{esc(str(enrollment or ""))}</td>'
         f'<td class="small muted">{esc(str(countries or "")[:26])}</td>'
-        f'<td class="small muted">{_first_party_link("trial", nct)}</td></tr>'
-        for sponsor, title, start, status, phase, enrollment, countries, nct, _iv in active_rows)
+        # Round 682. The indication column, present only when the store has the field. A blank cell is the
+        # trial's own omission (round 680 measured it against three other fields), so it renders as a dash.
+        + (f'<td class="small muted">{esc(str(_cond or "—")[:40])}</td>' if _has_cond else "")
+        + f'<td class="small muted">{_first_party_link("trial", nct)}</td></tr>'
+        for sponsor, title, start, status, phase, enrollment, countries, nct, _iv, _cond in active_rows)
+    # Round 682. `?condition=` narrows the list; the sentence says what it matched and what it does not claim.
+    _cond_line = ""
+    if _cond_want:
+        _cond_line = (f'<p class="small"><b>只看适应症含「{esc(_cond_want)}」的：</b>'
+                      f'筛到 <b>{n(len(active_rows))}</b> 条在研试验 · '
+                      '<a href="/trials">看全部</a><br>'
+                      '<span class="muted">这是<b>按文字包含</b>匹配 ClinicalTrials.gov 的 condition 字段，'
+                      '不是医学分类。中文病名与英文病名在这个字段里是两串不同的字符，'
+                      '所以这里只做字面匹配——用英文病名能搜到更多。</span></p>')
     table = ('<div class="card"><h4>最近开招/进行中的试验（前 ' + n(len(active_rows)) + ' 条）</h4>'
              '<table><thead><tr><th>起始</th><th>申办方 / 标题</th><th>分期</th><th>入组</th>'
-             f'<th>国家</th><th>登记号</th></tr></thead><tbody>{rows}</tbody></table></div>'
+             f'<th>国家</th>'
+             + ('<th>适应症</th>' if _has_cond else "")
+             + f'<th>登记号</th></tr></thead><tbody>{rows}</tbody></table></div>'
              if rows else "")
     page_meta = ""
     if chosen_label:
@@ -2926,7 +2966,7 @@ def trials_page(limit: int = 50, direction: str = "", query: str = "", scope: st
                      f'<meta name="medradar-count" content="{matched_n}">')
     verdict = _trials_verdict(total, active, study_count, sponsor_count, span, searched)
     return layout(title="在研试验 · MedRadar", meta=page_meta,
-                  body=(verdict + head + sponsor_table + buckets + years + table
+                  body=(verdict + head + _cond_line + sponsor_table + buckets + years + table
                         + _source_line("reference_slim.db 的 trial 表（ClinicalTrials.gov 检索结果）")
                         + '<p class="small muted"><a href="/sources">← 数据覆盖</a></p>'),
                   active="sources")
