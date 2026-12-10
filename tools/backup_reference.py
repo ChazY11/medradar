@@ -126,6 +126,43 @@ def check(db: str = DEFAULT_DB, dest: str = DEFAULT_DEST, *, max_age_days: int =
             "tables": tables}
 
 
+def schema_digest(db: str) -> str:
+    """当前库的 schema 指纹（表/索引/视图定义的有序哈希）。
+
+    第 270 轮实测：每周备份是正常的（`medradar-reference-backup.timer` 周日 02:53 跑过），
+    但库在那一周里**新增了 9 张表**（`fda_510k_page`、`fda_document` …），
+    于是最新备份"时间很近、读得出来、却恢复不出当前 schema"。
+    **时间新鲜 ≠ 能恢复。** 所以真正该触发的条件是 schema 变了，而不是过了一周。
+    """
+    import hashlib
+
+    con = _connect_ro(db)
+    try:
+        rows = con.execute(
+            "SELECT type, name, COALESCE(sql, '') FROM sqlite_master "
+            "WHERE name NOT LIKE 'sqlite_%' ORDER BY type, name").fetchall()
+    finally:
+        con.close()
+    return hashlib.sha256("\n".join(f"{kind}|{name}|{sql}" for kind, name, sql in rows)
+                          .encode("utf-8")).hexdigest()
+
+
+def newest_schema_differs(db: str, dest: str) -> tuple[bool, str]:
+    """最新备份的 schema 与当前库是否不同（不同 = 需要重新取一份）。"""
+    existing = backups(Path(dest))
+    if not existing:
+        return True, "还没有任何备份"
+    newest = existing[-1]
+    try:
+        theirs = schema_digest(str(newest))
+    except sqlite3.Error as error:
+        return True, f"最新备份读不出 schema（{type(error).__name__}）"
+    ours = schema_digest(db)
+    if theirs != ours:
+        return True, f"schema 变了：备份 {theirs[:12]} ≠ 当前 {ours[:12]}"
+    return False, f"schema 一致（{ours[:12]}）"
+
+
 def take(db: str, dest: str, *, keep: int = 2) -> dict[str, object]:
     source_path = Path(db)
     if not source_path.is_file():
@@ -208,12 +245,23 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--dest", default=DEFAULT_DEST)
     parser.add_argument("--keep", type=int, default=2)
     parser.add_argument("--max-age-days", type=int, default=10)
+    parser.add_argument("--if-schema-changed", action="store_true",
+                        help="只在 schema 与最新备份不同时才取新副本（给定时器用）")
     parser.add_argument("--check", action="store_true", help="only report whether a usable backup exists")
     parser.add_argument("--json", action="store_true")
     args = parser.parse_args(argv)
 
     if args.check:
         result = check(args.db, args.dest, max_age_days=args.max_age_days)
+    elif args.if_schema_changed:
+        needed, why = newest_schema_differs(args.db, args.dest)
+        if not needed:
+            result = {"verdict": "ok", "skipped": True, "reason": why}
+        else:
+            started = datetime.now(timezone.utc)
+            result = take(args.db, args.dest, keep=args.keep)
+            result["seconds"] = round((datetime.now(timezone.utc) - started).total_seconds(), 1)
+            result["trigger"] = why
     else:
         started = datetime.now(timezone.utc)
         result = take(args.db, args.dest, keep=args.keep)
@@ -222,7 +270,9 @@ def main(argv: list[str] | None = None) -> int:
     if args.json:
         print(json.dumps(result, ensure_ascii=False))
     elif result.get("verdict") == "ok":
-        if args.check:
+        if result.get("skipped"):
+            print(f"  skipped: {result['reason']}")
+        elif args.check:
             print(f"  ok: {result['newest']} · {result['age_days']} 天前 · {result.get('rows', 0):,} 行")
         else:
             print(f"  wrote {result['file']} · {result['bytes'] / 1e9:.2f} GB · {result['seconds']}s · "
