@@ -198,8 +198,15 @@ def find_sections(text: str) -> list[dict[str, Any]]:
             if not lowered.startswith(heading):
                 continue
             rest = probe_line[len(heading):]
-            # 标题后面必须是「冒号」或行尾——否则是句子恰巧以这个词开头
-            if rest and not rest.lstrip().startswith(":"):
+            # 三种合法形态，其余一律不算段落：
+            #   1) 标题独行                    「Principles of Operation」
+            #   2) 标题 + 冒号 + 同行正文      「Device Description: The device is …」
+            #   3) 表格单元格：标题后接 2 个以上空格 + 右侧内容
+            #      「 Predicate Device   FARADRIVE™ Steerable Sheath (M004PF21M402)」
+            # 第 3 种是 ENG-222 实测补的：510(k) Summary 常用两列表格，`pdftotext -layout`
+            # 会保留列间距，标题与内容之间就是空格而不是冒号。
+            looks_like_cell = bool(rest) and len(rest) - len(rest.lstrip()) >= 2 and len(rest.strip()) >= 20
+            if rest and not rest.lstrip().startswith(":") and not looks_like_cell:
                 continue
             start = offsets[index]
             body_start = start + len(line) - len(rest.lstrip(":").lstrip()) if rest else start + len(line) + 1
