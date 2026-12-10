@@ -280,3 +280,23 @@ def test_a_brand_the_udi_register_never_names_still_shows_its_papers():
     source = (ROOT / "medradar" / "radar" / "device_view.py").read_text(encoding="utf-8")
     assert 'timeline.papers[f"brand:{query}"]' in source, "无 UDI 命中时必须挂品牌级论文"
     assert "ENG-248" in source
+
+
+def test_maude_plans_a_recent_lane_before_the_history_lane():
+    """ENG-250 实测：上游 26,849,547 条，我方 26,921 条（0.1%）；升序回填需 1,341 轮才到今天。
+
+    对一个雷达产品，「昨天发生了什么」必须优先于「1998 年发生了什么」，
+    所以车道顺序是 `recent` 在前、`window` 在后，且近期车道倒序取最新。
+    """
+    from medradar.radar.adapters import maude as adapter
+
+    class _Ctx:
+        watermark = None
+
+    class _Taxonomy:
+        topics = []
+
+    scopes = [scope.scope_id for scope in adapter.MaudeAdapter(taxonomy=_Taxonomy()).plan(_Ctx())]
+    assert scopes[0] == "recent", scopes
+    assert "window" in scopes
+    assert adapter.RECENT_DAYS == 90
