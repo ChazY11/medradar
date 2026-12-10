@@ -83,3 +83,44 @@ def test_the_new_code_has_a_sentence():
     text = GAP_TEXT[GAP_TEXT_UNREADABLE]
     assert "二进制" in text
     assert "PDF" in text
+
+
+# ------------------------------------------------- PDF Portfolio is a third cause (round 632)
+PORTFOLIO_NOTICE = (
+    "For the best experience, open this PDF portfolio in\n"
+    "Acrobat X or Adobe Reader X, or later.\n"
+)
+
+
+def test_a_portfolio_is_not_a_decoding_failure(tmp_path):
+    """Measured 2026-12-10: 76 of the 78 text-less sidecars hold exactly this 90-character notice.
+
+    `pdftoppm` renders precisely that page, so OCR returns the sentence and nothing else — the summary is a
+    different PDF *inside* the container. Reporting it as 「文本流没解开」 names a cause that is not theirs.
+    """
+    from medradar.radar.device_view import GAP_DOCUMENT_IS_A_PORTFOLIO
+
+    _document(tmp_path, "K183524", PORTFOLIO_NOTICE)
+    assert summarise_document(tmp_path, "K183524").gap == GAP_DOCUMENT_IS_A_PORTFOLIO
+
+
+def test_noise_is_still_not_a_portfolio(tmp_path):
+    """The two causes must not collapse: one is a container, the other is a bad text layer."""
+    _document(tmp_path, "K102000", NOISE * 20)
+    assert summarise_document(tmp_path, "K102000").gap == GAP_TEXT_UNREADABLE
+
+
+def test_a_long_document_mentioning_a_portfolio_is_not_one(tmp_path):
+    """A real summary may discuss portfolios; only the short notice page is the container itself."""
+    _document(tmp_path, "K999001", PORTFOLIO_NOTICE + (PROSE * 40))
+    assert summarise_document(tmp_path, "K999001").gap != "document_is_a_portfolio"
+
+
+def test_the_portfolio_code_has_a_sentence():
+    from medradar.radar.device_view import GAP_DOCUMENT_IS_A_PORTFOLIO
+    from medradar.radar.gaps import GAP_TEXT
+
+    assert GAP_DOCUMENT_IS_A_PORTFOLIO in GAP_TEXT
+    text = GAP_TEXT[GAP_DOCUMENT_IS_A_PORTFOLIO]
+    assert "Portfolio" in text or "容器" in text
+    assert "Acrobat" in text or "容器" in text

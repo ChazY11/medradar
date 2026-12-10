@@ -60,6 +60,21 @@ GAP_SECTIONS_NOT_SPLIT = "sections_present_but_not_split"
 #: So 732 of 818 are not 「卡在我们的分段器」 at all: the text was never readable. Saying the splitter failed
 #: sends a reader (and a future maintainer) looking for heading patterns that could not possibly work.
 GAP_TEXT_UNREADABLE = "text_layer_is_not_readable"
+#: Round 632. **Some FDA filings are PDF *Portfolios* — a container of attachments, not a document.**
+#:
+#: Measured 2026-12-10: of the 78 sidecars with `has_text_layer: false`, **76 hold the same 90 characters**:
+#:
+#:     For the best experience, open this PDF portfolio in
+#:     Acrobat X or Adobe Reader X, or later.
+#:
+#: `pdftoppm` renders exactly that one page, so OCR returns the sentence and nothing else — the actual 510(k)
+#: summary is a *different PDF inside the container*. Telling those readers 「正文读出来是二进制噪声，是 PDF 的
+#: 文本流没解开」 names a cause that is not theirs: nothing failed to decode, the content is one level down.
+GAP_DOCUMENT_IS_A_PORTFOLIO = "document_is_a_portfolio"
+#: The Portfolio notice is a fixed sentence; matching it is more reliable than guessing from the length alone.
+_PORTFOLIO_HINT = "pdf portfolio"
+#: Below this many characters a "text" document is the Portfolio notice rather than content.
+_PORTFOLIO_MAX_CHARS = 200
 #: Below this share of letters the text is binary noise rather than prose.
 _UNREADABLE_LETTER_SHARE = 0.45
 GAP_NOT_IN_INDEX = "device_not_in_udi_register"
@@ -1097,6 +1112,18 @@ def summarise_document(corpus_root: str | Path | None, k_number: str) -> Documen
             letter_share = 1.0
         # No lower bound: a share of **zero** is the worst case, not an excluded one. `ä¾Öî¼` repeated has no
         # ASCII letters at all, and an earlier `0 < share` guard let exactly that through.
+        # Round 632. The Portfolio notice is not noise and not an unrecognised heading — it is a container we
+        # never opened. Checking it first keeps the three causes from being reported as each other.
+        try:
+            _folio = (Path(corpus_root) / f"510k_summary_{k_number}.txt").read_text(
+                encoding="utf-8", errors="replace") if corpus_root else ""
+        except OSError:
+            _folio = ""
+        if len(_folio) <= _PORTFOLIO_MAX_CHARS and _PORTFOLIO_HINT in _folio.lower():
+            return DocumentSummary(
+                k_number, status=status, text_source=payload.get("text_source"),
+                text_chars=text_chars, gap=GAP_DOCUMENT_IS_A_PORTFOLIO, **extra,
+            )
         if letter_share < _UNREADABLE_LETTER_SHARE:
             return DocumentSummary(
                 k_number, status=status, text_source=payload.get("text_source"),
@@ -2016,6 +2043,7 @@ __all__ = [
     "GAP_SECTION_ABSENT",
     "GAP_SECTIONS_NOT_SPLIT",
     "GAP_TEXT_UNREADABLE",
+    "GAP_DOCUMENT_IS_A_PORTFOLIO",
     "PatentHistory",
     "TrialHistory",
     "build",

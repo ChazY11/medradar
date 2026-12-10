@@ -29,6 +29,13 @@ GAP_TEXT: dict[str, str] = {
         "不是原文没有内容。常见的三种原因：扫描件的 OCR 把标题打散了；厂家用的是欧洲模板"
         "（「2 Device name :」这类编号）；PDF 字体编码错乱。原文可以在下面的链接里自己读。"
     ),
+    #: Round 632. 76 of the 78 text-less sidecars hold the same 90 characters: an instruction to open the PDF
+    #: portfolio in Acrobat. The summary is a different PDF *inside* the container; nothing failed to decode.
+    "document_is_a_portfolio": (
+        "这份文件是 PDF Portfolio（一个装着附件的容器），不是一份普通 PDF。"
+        "FDA 用它发布时，正文在容器里的另一个 PDF 里，而这一页拿到的是那句"
+        "「请用 Acrobat 打开」的提示。不是文本流没解开，是我们没有往容器里再走一层。"
+    ),
     #: Round 627. 732 of the 818 summaries that yielded no sections hold binary noise — an undecoded PDF
     #: stream, not prose with unusual headings. Saying the splitter failed sends the reader to look for the
     #: wrong cause.
