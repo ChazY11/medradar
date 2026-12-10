@@ -13,6 +13,7 @@ Everything here runs on a temporary ledger; no network and no production data.
 """
 
 from __future__ import annotations
+from datetime import datetime, timedelta, timezone
 
 import json
 from pathlib import Path
@@ -293,7 +294,10 @@ def test_the_grade_is_not_a_constant_across_a_realistic_mix():
         "record_type": "publication",
         "title": "Accuracy of non-invasive blood pressure monitoring in critically ill adults",
         "payload": {"abstract": "We evaluated agreement against the reference standard in ICU patients."},
-        "published_at": "2026-11-10", "published_at_precision": "date",
+        # 新鲜窗 30 天（assessment.py）。写死 2026-11-10 在 2026-12-10 是第 31 天，
+        # HIGH 会掉成 MEDIUM —— 日期是变量，不是事实。
+        "published_at": (datetime.now(timezone.utc) - timedelta(days=2)).date().isoformat(),
+        "published_at_precision": "date",
     }, taxonomy=taxonomy)
     stale = assess_observation({
         "record_type": "publication",
