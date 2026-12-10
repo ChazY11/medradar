@@ -3080,3 +3080,51 @@ python -m pytest          →  4142 passed, 7 skipped, 297 subtests passed (8:57
 
 **「同一个问题三次修复失败即停」在本轮是正确的执行——但真正省时间的不是停，是第六次之前就该停。**
 第一次看到 `no such column` 时我就该数「有几个夹具」，而不是修一个跑一次。
+
+
+---
+
+## 2026-12-10 · 同一件事第二天成了：**探测列**，而不是改五个夹具
+
+上一轮六次修复失败、回滚。这一轮换了做法，**一次通过**：
+
+### 换的是哪一句
+
+上一轮假设「`condition` 列一定在」，于是 `SELECT MAX(condition)` 在五个手写夹具上全部炸。
+这一轮**先探测**：
+
+```python
+_trial_cols = {str(r[1]) for r in store.conn.execute("PRAGMA table_info(trial)").fetchall()}
+_has_cond = "condition" in _trial_cols
+_cond_select = ", MAX(condition)" if _has_cond else ""
+```
+
+缺列时补一个 `None` 占位保持 10 元组形状，整条适应症车道**省略并在页面上说明**——和这个仓库里其它
+可选表的规则一致。**夹具不用改，功能照样上。**
+
+### 又踩了两个
+
+**1. PowerShell here-string 把反引号当转义符。** 我的 Python 脚本注释里写了 `` `condition` ``，通过
+`pwsh -c @"..."@` 传入时被吃掉，`pages.py` 当场语法错在注释中间那行。**这是「PowerShell 没有 heredoc」的第
+四种形态**（前三种：`<<` 保留字、`>` 写 UTF-16、`Set-Content` 带 BOM）。**含反引号的内容一律写文件再执行。**
+
+**2. 部署后 `/trials` 500：`NameError: name 'condition' is not defined`。** 因为第 681 轮的回滚把 `trials_page`
+的 `condition` 参数一起撤了，而这一轮只加了过滤逻辑。**两处（签名 + 路由转发）漏了，测试没覆盖到是因为
+`-k trial` 的夹具调用的是 `trials_page(20)`，没有传 condition，所以函数体没走到那个分支。**
+
+部署后 4 页全 200。
+
+### 页面
+
+```
+只看适应症含「Bradycardia」的： 筛到 7 条在研试验 · 看全部
+这是按文字包含匹配 ClinicalTrials.gov 的 condition 字段，不是医学分类。
+中文病名与英文病名在这个字段里是两串不同的字符，所以这里只做字面匹配——用英文病名能搜到更多。
+```
+
+**`#15` 第三条腿落地**：`/device` 的试验表有适应症列（第 680 轮），`/trials?condition=` 能按病名筛（这一轮）。
+从「谁在这个病上做试验」这个问题的角度，产品第一次能答。
+
+### 两次的差别只有一句
+
+**上一轮问的是「怎么写进 SQL」，这一轮问的是「没有这一列时该怎样」。** 前者要改五个地方，后者要改零个。
