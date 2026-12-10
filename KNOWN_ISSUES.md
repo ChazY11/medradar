@@ -580,3 +580,42 @@ eleases/intel-v4-* 的符号链接，而 deploy_release.sh 会**替换** release
 patents_epo.py 还在，正是因为它在 12:20 那次部署的 tarball 里。
 
 **这一条对所有 	ools/ 和 medradar/ 下的新文件都成立**，不只是这个脚本。
+
+---
+
+## 2026-12-10 · EPO 车道入库被 insert_version_row 的 UNIQUE 挡住（第三次尝试，停下来记录）
+
+**现状**：	ools/ops/scan_patents_epo.py --dry 完全可用（一周 sitemap → 4,813 份 → 解析 363 → 20 份器械，
+Alcon / Coloplast / OrbusNeich / SHIMADZU / Boston Scientific Scimed / Stryker 全是真实器械企业）。
+但带 --store 入库时抛：
+
+```
+sqlite3.IntegrityError: UNIQUE constraint failed:
+  observation_version.observation_id, observation_version.content_hash
+  File tools/ops/version_row.py, line 83, in insert_version_row
+```
+
+**已排除的**（都实测过，不是猜）：
+
+- 20 份事件的 patent_id:owner 键**全部唯一**（20/20）。
+- 
+ecord_observations 的 source_id / 
+ecord_type 参数**确实生效**：用单条探针
+  （TEST-EP1）跑，epo_publication_server 从 0 → 1，探针行 source 正确。
+- 库里没有 EPO 的孤儿 observation_version（30 行的 observation_id 全在 observation 里有对应行）。
+
+**已确认的残留**：30 行 observation.source = uspto_patents 却带
+observation_version.run_id = epo_publication_server:2026-12-10T04:28:09Z。那是第一次尝试留下的
+（当时 
+ecord_observations 的 source 还是硬编码）。它们**不能删**（observation_change 是 append-only，
+触发器拒绝 DELETE），**不能改 source**（UPDATE 被拒：observation identity and first_observed_at are
+immutable），只能标记 observation_status='removed'。
+
+**未验证的根因**（不猜）：insert_version_row 里的 INSERT INTO observation_version 没有 OR IGNORE，
+而 
+ecord_observations 的 INSERT OR IGNORE INTO observation 有。如果新 id 恰好与那 30 行之一相同，
+observation 会静默跳过、ersion 会硬失败。**要验证需要打印失败那一条的 observation_id 与库里已有行比对**，
+而当前 traceback 只给了列名不给值。
+
+**下一次的做法**（不再试第三次）：先给 insert_version_row 加 INSERT OR IGNORE，并在异常里带上
+observation_id 与 content_hash 的实际值。一个只报列名不报值的唯一约束错误，本身就是这个 bug 难查的原因。
