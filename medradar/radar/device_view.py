@@ -297,6 +297,10 @@ class DeviceTimeline:
     trials: dict[str, TrialHistory] = field(default_factory=dict)
     papers: dict[str, PaperHistory] = field(default_factory=dict)
     specs: dict[str, dict[str, Any]] = field(default_factory=dict)
+    #: Round 661. Question 7 — 「新材料/新结构/新算法/新工艺」 — quoted per clearance. Measured 2026-12-10:
+    #: 11,379 of 45,929 summaries (24 %) contain a material term, so this question is not unreachable; the
+    #: process terms are rarer (1,340, 2 %) and are kept apart for that reason.
+    materials: dict[str, dict[str, Any]] = field(default_factory=dict)
     #: ENG-229：官方文件段落（Level A），按提交编号分组。
     #: 此前 official_documents() 定义有、测试有，但 build/render 从不调用——Level A 到不了页面。
     official: dict[str, list[dict[str, Any]]] = field(default_factory=dict)
@@ -323,6 +327,7 @@ class DeviceTimeline:
             "trials": {key: value.to_dict() for key, value in self.trials.items()},
             "papers": {key: value.to_dict() for key, value in self.papers.items()},
             "specs": self.specs,
+            "materials": self.materials,
             "official": self.official,
             "areas": self.areas,
             "field_specialty": self.field_specialty,
@@ -1909,6 +1914,18 @@ def build(reference, query: str, *, corpus_root: str | Path | None = None,
                 found = specs_from_sections(number, summary.sections).to_dict()
                 if found.get("count") or found.get("rejected_implausible"):
                     timeline.specs[number] = found
+
+        # Round 661. Same shape as specs: quoted per clearance, only when the summary states something. A summary
+        # that never says what the device is made of gets no entry, and the page's own gap text says so.
+        with _phases.phase("materials"):
+            from .materials import materials_from_sections
+
+            for number, summary in timeline.clearances.items():
+                if not summary.sections:
+                    continue
+                found = materials_from_sections(number, summary.sections).to_dict()
+                if found.get("mentions"):
+                    timeline.materials[number] = found
 
         # Only the devices whose sections someone will read. See `detail_for`.
     detailed = timeline.refs if detail_for is None else timeline.refs[:max(0, int(detail_for))]

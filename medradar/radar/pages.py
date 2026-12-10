@@ -1182,7 +1182,8 @@ def _lineage_hint(number: str) -> str:
             '（申请人对 FDA 的等同性主张，不等于所有权）。</p>')
 
 
-def _clearance_block(number: str, summary: Any, specs: Mapping[str, Any] | None) -> str:
+def _clearance_block(number: str, summary: Any, specs: Mapping[str, Any] | None,
+                     materials: Mapping[str, Any] | None = None) -> str:
     if summary is None:
         return ""
     if summary.gap:
@@ -1233,6 +1234,34 @@ def _clearance_block(number: str, summary: Any, specs: Mapping[str, Any] | None)
         f"<pre>{esc(text)}</pre></details>"
         for name, text in list(sections.items())[:8])
     spec_html = ""
+    # Round 661. Question 7 — 材料与工艺 — quoted, not tabulated. A summary says 「fabricated from efrofilcon A,
+    # which in the dry state may be machined and polished」; turning that into 「材料 = efrofilcon A」 would be a
+    # BOM claim the document does not make, and 「含硅」 from 「silicone hydrogel」 looks like a field value.
+    # So each row is the manufacturer's own clause plus the term that matched. 11,379 of 45,929 summaries have
+    # one (24 %); the rest stay silent and the page says nothing rather than guessing from the device category.
+    materials_html = ""
+    if materials:
+        mentions = materials.get("mentions") or []
+        mats = [m for m in mentions if m.get("kind") == "material"]
+        procs = [m for m in mentions if m.get("kind") == "process"]
+        if mentions:
+            def _mention_rows(items):
+                return "".join(
+                    f'<tr><td class="nw"><code>{esc(str(m.get("term")))}</code></td>'
+                    f'<td class="small">{esc(str(m.get("sentence")))}</td></tr>'
+                    for m in items[:10])
+            mats_rows = _mention_rows(mats)
+            proc_rows = _mention_rows(procs)
+            materials_html = (
+                '<div class="small muted">材料与工艺（原文摘录）</div>'
+                '<p class="muted small">下面是厂家在摘要里自己写的句子，'
+                '<b>左边的词是我们用来定位它的</b>，不是我们归纳出的成分表。'
+                '公开摘要不写内部设计、BOM 或工艺参数，看到什么就引什么。</p>'
+                + (f'<table><thead><tr><th>词</th><th>原句</th></tr></thead><tbody>{mats_rows}</tbody></table>'
+                   if mats_rows else '')
+                + (f'<div class="small muted">加工方式</div>'
+                   f'<table><thead><tr><th>词</th><th>原句</th></tr></thead><tbody>{proc_rows}</tbody></table>'
+                   if proc_rows else ''))
     if specs:
         by_qty = specs.get("by_quantity") or {}
         if by_qty:
@@ -1259,6 +1288,7 @@ def _clearance_block(number: str, summary: Any, specs: Mapping[str, Any] | None)
   <div class="small muted">章节构成</div>
   <table><thead><tr><th>字符</th><th>章节</th></tr></thead><tbody>{rows}</tbody></table>
   {spec_html}
+  {materials_html}
   <h3>原文</h3>
   {details or '<p class="muted small">没有可读章节。</p>'}
 </div>"""
@@ -4194,7 +4224,8 @@ def device_dossier(timeline: Any, *, query: str, store: Any = None,
                   f'<th>DI</th><th>匹配方式</th></tr></thead><tbody>{rows}</tbody></table></div>')
 
     clearance_html = "".join(
-        _clearance_block(number, summary, (timeline.specs or {}).get(number))
+        _clearance_block(number, summary, (timeline.specs or {}).get(number),
+                         (timeline.materials or {}).get(number))
         for number, summary in timeline.clearances.items()) or gap_note(
         "no_clearance_linked_to_this_device")
 
