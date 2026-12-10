@@ -111,13 +111,21 @@ def report(corpus: Path) -> int:
     print(f"  documents: {total:,} · with sections: {with_text:,} "
           f"({with_text * 100 / total:.1f}%)" if total else "  documents: 0")
     print()
-    print(f"  {'year':<6}{'disk':>8}{'FDA':>8}{'gap':>8}{'not_pub':>10}")
+    # Round 608. **The year column is the K-number prefix, which is the SUBMISSION year — not the decision date.**
+    #
+    # `--since/--until` filter `decision_date`, and FDA's K prefix is the year the application arrived. They differ
+    # by one to two years, so the gap column here is only meaningful when read against `FDA_TOTALS` below — which
+    # is also keyed by K prefix, not by decision year. Two numbers about the same subject, or the reader draws a
+    # wrong conclusion: measured 2026-12-10, `K243348` was fetched under `--since 2026-01-01` and appears in the
+    # 「2024」 row.
+    print("  by K-number prefix (submission year — NOT decision date; --since/--until filter decision_date):")
+    print(f"  {'K-prefix':<9}{'disk':>8}{'FDA':>8}{'gap':>8}{'not_pub':>10}")
     for year in sorted(by_year):
         have = by_year[year]
         fda = FDA_TOTALS_2026_12_10.get(int(year))
         gap = f"{fda - have:,}" if fda else "—"
         fda_text = f"{fda:,}" if fda else "—"
-        print(f"  {year:<6}{have:>8,}{fda_text:>8}{gap:>8}{not_published[year]:>10,}")
+        print(f"  {year:<9}{have:>8,}{fda_text:>8}{gap:>8}{not_published[year]:>10,}")
     return 0
 
 
