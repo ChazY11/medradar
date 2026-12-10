@@ -1791,3 +1791,62 @@ K133006 · 文本 · 14,838 字符 · 批准 2014-04-17 · 实质等同 · 受�
 **另外两个手误**：`dt` 与 `datetime` 在 `pages.py` 都**不是模块级**（`import datetime as _dt` 在某个函数里），
 所以用了新加的模块级别名 `_date_dt`。这类 `NameError` 只在特定分支触发，测试没覆盖到——本地直接用真
 `DocumentSummary` 渲染一次才抓到。
+
+
+---
+
+## 2026-12-10 · `Statement` 类批文有文件，而 2,811 份从未被请求过
+
+索引 129,462 条的 `statement_or_summary`：
+
+```
+Summary      94,502
+Statement    26,005
+（空）         8,955
+```
+
+而语料里 `Statement` 只有 **1 份**（`K262470`）。查它：
+
+```
+K262470  status=text  text_chars=7,509  sections=1（device_names 7,138 字符）
+Trade/Device Name: Dual-Channel TENS & EMS Muscle Stimulator (Models TS1111, TS4111)
+Regulation Number: 21 CFR 890.5850 · Regulation Name: Powered Muscle Stimulator
+Regulatory Class: Class II · Product Code: NGX, NUH, NYY
+Dated: September 30, 2026
+```
+
+**所以 `Statement` 不是「没有文件」，是「有决定信但没有摘要」。** 而决定信里恰好是 17 问第 1 条的答案：
+产品名、法规号、分类、产品码。
+
+页面也正常工作：
+
+```
+K262470 · 文本 · 7,509 字符 · 批准 2026-10-30 · 实质等同 · 受理 2026-07-17（105 天）
+章节构成：7,138 device_names
+```
+
+**为什么从没采过。** `collect_510k_index()` 默认加一个 filter：
+
+```python
+if only_published_summary:
+    clauses.append('statement_or_summary:"Summary"')
+```
+
+docstring 的理由是测得的：**120 份最新里 58 份（48%）返 404**，所以按源自己的字段过滤能省一半请求。
+**但那 48% 的 404 与 `Statement` 是两件事**——`K262470` 在同样的 URL 形状下有文件、可读、能解析。
+把两者混在一起，26,005 份里在采集范围内的 **2,811 份**（`decision_date >= 2010-06-01`）就从未被请求。
+
+修法：`--include-statements` 传给 `collect_510k_index(only_published_summary=False)`。
+
+部署后实测（2025-01-01 起）：
+
+```
+默认：                 6,071 filings with a published summary
+--include-statements： 6,332 filings
+差值：                   261 份 Statement
+```
+
+**全库 2010 之后是 2,811 份**，每一份都能让那台器械的页面从「查不到」变成有产品名、法规号与产品码。
+
+**这不是「还没修」，是「从没试过」**——和 `applicant` 那个键（第 47 轮）、时间轴那条 lane（第 48 轮）是同一类：
+代码按一条**曾经成立过的理由**建了结构，而那个理由覆盖的范围比它当时测的更大。
