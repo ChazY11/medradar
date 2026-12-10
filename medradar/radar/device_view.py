@@ -229,6 +229,10 @@ class PaperHistory:
     recent: list[dict[str, Any]] = field(default_factory=list)
     terms: list[str] = field(default_factory=list)
     level: str = "none"
+    #: ENG-238：标题级直接研究（paper_device_link, match_level='title'）。
+    #: 与 recent（全文提及）是两种主张，页面分开显示，不合并成「N 篇」。
+    direct: list[dict[str, Any]] = field(default_factory=list)
+    direct_level: str = "title"
     gap: str | None = None
 
     def to_dict(self) -> dict[str, Any]:
@@ -1460,6 +1464,19 @@ def prefetch_paper_terms(reference, refs, *, limit: int = 5) -> dict[tuple[tuple
     return out
 
 
+def _title_paper_links(reference, ref, *, limit: int = 5):
+    """标题级直接研究（contract 在 paper_links 模块里）。拿不到库路径就返回空。"""
+    try:
+        from medradar.radar import paper_links
+        path = _reference_path(reference)
+    except Exception:
+        return []
+    try:
+        return paper_links.links_for(path, getattr(ref, "brand_name", None), limit=limit)
+    except Exception:
+        return []
+
+
 def paper_history(reference, ref: DeviceRef, *, limit: int = 5,
                   memo: dict[tuple[tuple[str, ...], int], Any] | None = None) -> PaperHistory:
     """Harvested papers that name this device, or failing that, its manufacturer.
@@ -1507,7 +1524,8 @@ def paper_history(reference, ref: DeviceRef, *, limit: int = 5,
             return PaperHistory(available=False, gap=GAP_NO_PAPER_SOURCE)
         if result["papers"]:
             return PaperHistory(available=True, papers=int(result["papers"]),
-                                recent=result["recent"], terms=result["terms"], level=level)
+                                recent=result["recent"], terms=result["terms"], level=level,
+                                direct=_title_paper_links(reference, ref, limit=limit))
         if level == "device" and result.get("generic_terms"):
             generic_seen = list(result["generic_terms"])
             continue
