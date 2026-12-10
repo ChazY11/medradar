@@ -180,6 +180,20 @@ def run_round(repo: Path, objective: str, max_steps: int, log_dir: Path) -> dict
     max_tokens = int(os.environ.get("AGENT_MAX_TOKENS_PER_ROUND", "600000"))
 
     nudge_at = max(1, max_steps - 2)
+    recorded = False
+
+    def record_once() -> None:
+        nonlocal recorded
+        if recorded:
+            return
+        recorded = True
+        transcript.append(f"\n## usage\n{json.dumps(usage, ensure_ascii=False)}")
+        _record_usage(log_dir, usage, final)
+        print(f"  usage: in={usage['prompt_tokens']} out={usage['completion_tokens']} "
+              f"cached={usage['cached_tokens']} tools={usage['tool_calls']} steps={usage['steps']}",
+              flush=True)
+        flush()
+
     for step in range(1, max_steps + 1):
         # 第 267 轮实测：这个 agent 很少自己收口——最近 5 轮的 `finish_round` 出现次数是 **0**，
         # 于是一轮跑满 40 步、usage.jsonl 里却不留记录（成本账本滞后于真实消耗）。
@@ -192,8 +206,17 @@ def run_round(repo: Path, objective: str, max_steps: int, log_dir: Path) -> dict
             transcript.append(f"\n## nudge at step {step}: ask for finish_round")
             flush()
         print(f"  step {step}: calling model ({len(messages)} messages)", flush=True)
-        response = _post({"model": MODEL, "messages": messages, "tools": TOOLS,
-                          "tool_choice": "auto", "max_tokens": 8192})
+        try:
+            response = _post({"model": MODEL, "messages": messages, "tools": TOOLS,
+                              "tool_choice": "auto", "max_tokens": 8192})
+        except Exception as error:
+            # 第 267 轮实测：27 个轮次文件只有 2 条 usage —— 大多数轮次是被异常（含服务重启）打断的，
+            # 而那条路径原本不记账。异常要落成一条「失败的轮次」，而不是凭空消失。
+            transcript.append(f"\n## model call failed at step {step}: {type(error).__name__}: {error}")
+            final = {"summary": f"model call failed: {type(error).__name__}",
+                     "verified": False, "evidence": str(error)[:300]}
+            record_once()
+            return final
         reported = response.get("usage") or {}
         usage["steps"] += 1
         usage["prompt_tokens"] += int(reported.get("prompt_tokens") or 0)
@@ -206,9 +229,7 @@ def run_round(repo: Path, objective: str, max_steps: int, log_dir: Path) -> dict
             transcript.append(f"\n## budget exhausted ({total} tokens > {max_tokens})")
             final = {"summary": f"stopped by token budget ({total} > {max_tokens})",
                      "verified": False, "evidence": f"usage={json.dumps(usage)}"}
-            transcript.append(f"\n## usage\n{json.dumps(usage, ensure_ascii=False)}")
-            _record_usage(log_dir, usage, final)
-            flush()
+            record_once()
             return final
 
         message = (response.get("choices") or [{}])[0].get("message") or {}
@@ -260,12 +281,7 @@ def run_round(repo: Path, objective: str, max_steps: int, log_dir: Path) -> dict
                          "changed": str(args.get("changed", "")),
                          "remaining": str(args.get("remaining", ""))}
                 transcript.append(f"\n## finish_round\n{json.dumps(final, ensure_ascii=False)}")
-                transcript.append(f"\n## usage\n{json.dumps(usage, ensure_ascii=False)}")
-                _record_usage(log_dir, usage, final)
-                print(f"  usage: in={usage['prompt_tokens']} out={usage['completion_tokens']} "
-                      f"cached={usage['cached_tokens']} tools={usage['tool_calls']} "
-                      f"steps={usage['steps']}", flush=True)
-                flush()
+                record_once()
                 return final
             else:
                 result = f"unknown tool {name!r}"
@@ -276,12 +292,7 @@ def run_round(repo: Path, objective: str, max_steps: int, log_dir: Path) -> dict
 
     # 步数耗尽同样是「这一轮花了多少」的事实，必须记账——否则最贵的那些轮次恰好没有记录。
     final["summary"] = final.get("summary") or "step budget exhausted without finish_round"
-    transcript.append(f"\n## usage\n{json.dumps(usage, ensure_ascii=False)}")
-    _record_usage(log_dir, usage, final)
-    print(f"  usage: in={usage['prompt_tokens']} out={usage['completion_tokens']} "
-          f"cached={usage['cached_tokens']} tools={usage['tool_calls']} steps={usage['steps']}",
-          flush=True)
-    flush()
+    record_once()
     return final
 
 
