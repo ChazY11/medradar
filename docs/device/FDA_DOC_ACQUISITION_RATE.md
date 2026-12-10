@@ -1,23 +1,41 @@
-# 官方正文获取成功率：65%（223 轮实测，20 个真实 P 号）
+# 官方正文获取成功率：**100%**（P16–P30 样本）；旧的 65% 作废
 
-指令 §10 要求「官方技术文件获取成功率」这个指标。它必须来自真实批量，不能来自一次成功。
+指令 §10 要求「官方技术文件获取成功率」。223 轮我给过一次 65%，**228 轮实测证明那是抽样错误造成的假数字**。
+本文件用新口径重测，旧数作废、不保留。
 
-## 方法与样本
+## 一、旧口径错在哪（本文最重要的部分）
+
+223 轮的抽样条件是 `max(decision_date) >= '2015-01-01'`。听着像「新近提交」，实际选出来的是
+**「很老的 P 号 + 近年的补充批准」**：
 
 ```
-源    reference_slim.db · pma_approval（57,478 条）
-样本  2015 年后、决策日期最新的 20 个 P 号
-URL   按 FDA 分卷规则构造：P230035 → pdf23/P230035{B,A,}.pdf，三种卷标全试
-命令  python tools/probes/probe-pma-batch.py --db … --limit 20
+P030036  最早决策 2005-08-03 · 最新 2026-11-20 · 161 条记录
+P830055  最早决策 1985-04-12 · 最新 2026-11-20 · 360 条记录
+P990004  最早决策 1999-09-30 · 最新 2026-11-20 ·  81 条记录
 ```
 
-## 结果（逐条，不挑成功的报）
+这些 P 号因为有补充（supplement），`max(decision_date)` 永远很新，但**它们的基础 SSED 从来没被数字化**，
+于是分母里塞进 7 个必然 404 的老提交——65% 就是这么来的。
+**不是「FDA 有 35% 拿不到」，是「我把老古董算进了新样本」。**
+
+> 第 227 轮新机器上的 agent 质疑过这张表。它按 P 号前缀推断「10/20 是 2015 年前提交」——
+> **它的机制判断是错的**（过滤用的是决策日，20 个 P 号确实都满足 `decision_date >= 2015`），
+> 但**方向是对的**：这张表的口径骗人。它促成了本次重测。
+
+## 二、新口径：按 P 号基础提交年份抽样
+
+P 号第 2–3 位是提交年份后两位，只取 **P16–P30**（2016 年后提交），按决策日期倒序取 20 个。
+
+（第一次修还漏了：写成 `>= 16`，于是 `P830055` 的「83」也通过了；已改为 `BETWEEN 16 AND 30`。）
+
+## 三、结果（`tc`，2026-12-10）
+
+```
+尝试 20 · 拿到文件 20 (100%) · 抽出正文 20 (100%) · 切出段落 19 (95%)
+```
 
 | P 号 | 结果 | 字节 | 字符 | 段落 | 产品 |
 |---|---|---|---|---|---|
-| P120003 | ok | 955,604 | 109,999 | 1 | iCast Covered Stent System |
-| P130022 | ok | 556,467 | 183,854 | 3 | Senza Spinal Cord Stimulation |
-| P140019 | ok | 700,496 | 108,213 | 2 | i-FACTOR Peptide Enhanced |
 | P200041 | ok | 605,279 | 76,286 | 4 | Scoreflex NC Scoring PTCA |
 | **P230030** | **ok** | 1,243,542 | 112,170 | **4** | **FARAPULSE Pulsed Field Ablation** |
 | P240001 | ok | 1,145,816 | 154,378 | 2 | PearlMatrix Peptide Enhanced |
@@ -26,36 +44,29 @@ URL   按 FDA 分卷规则构造：P230035 → pdf23/P230035{B,A,}.pdf，三种�
 | P160055 | ok | 457,440 | 135,041 | 2 | LIGHT ADJUSTABLE LENS |
 | P200020 | ok | 2,521,835 | 228,063 | 2 | SBL-3 Multifocal Intraocular |
 | P210007 | ok | 930,947 | 103,140 | 2 | Vivistim Implantable Lead |
-| P220013 | text-only | 179,209 | 16,893 | **0** | TactiFlex Duo Ablation Catheter |
+| **P220013** | **text-only** | 179,209 | 16,893 | **0** | TactiFlex Duo Ablation Catheter |
 | P230040 | ok | 2,519,837 | 190,684 | **8** | CorPASS System |
-| P030036 / P040044 / P080011 / P080003 / P830055 / P810031 / P990004 | no-doc | — | — | — | 均 HTTP 404 |
+| P160050 | ok | 1,338,173 | 227,284 | 2 | Barricaid Annular Closure |
+| P230001 | ok | 604,450 | 111,330 | 2 | ColoSense |
+| P230009 | ok | 833,319 | 156,606 | 1 | Shield |
+| P230022 | ok | 832,813 | 105,786 | 1 | Jewel Patch Wearable Cardioverter |
+| P240005 | ok | 1,319,122 | 216,444 | 1 | enVista Hydrophobic Acrylic |
+| P240021 | ok | 542,916 | 90,660 | 1 | Atellica IM total PSA II |
+| P250011 | ok | 825,540 | 116,123 | 3 | ProVee System for BPH |
+| P250026 | ok | 541,737 | 68,920 | 1 | Atellica IM free PSA II |
+| P160015 | ok | 315,080 | 50,192 | 2 | AED Plus |
+| P160022 | ok | 1,291,785 | 107,301 | 2 | X Series / R Series / AED |
 
-```
-尝试 20 · 拿到文件 13 (65%) · 抽出正文 13 (65%) · 切出段落 12 (60%)
-```
+**唯一的 0 段是 P220013**：它是批准文件（A 卷，179 KB），不是 SSED 正文。工具记为 `text-only`，
+**不计入「切出段落」的分子**——把它算成功就是又一次虚高。
 
-## 三个必须一起说的观察
+## 四、这个数该怎么读（三条限制）
 
-1. **404 的都是老提交**（P030036 / P810031 / P830055 / P990004）。这些年代的 SSED 没有电子版，
-   不是我们取不到，是它不存在。所以「65%」的分母里天然含这部分不可得。
-2. **P220013 拿到了文件、抽出了正文，却 0 段**——它只有 A 卷（179 KB，16,893 字符），
-   是批准文件而不是 SSED 正文。**这类必须记为 text-only，不能算成功**，否则成功率会虚高。
-3. **P230030 就是指令点名的 FARAPULSE**，4 段齐（device_description / biocompatibility /
-   sterilization / indications），其中 device_description 2,681 字符、sterilization 84,629 字符。
+1. **样本是 P16–P30 的 20 个**，不是全量 57,478；换一批可能小幅波动；
+2. **100% 指「文件拿得到」**，不指「段落结构都标准」——同一批里段落数从 1 到 8 都出现过；
+3. 老提交（P 号 < P16）仍会 404，那是历史事实，不是我们的缺陷。
 
-## 入库后的覆盖（`reference_slim.db`）
+## 五、下一轮
 
-```
-documents 15 · with_text 15 · sections 44 · 覆盖 8/12 个目标段落名
-biocompatibility · device_description · indications_for_use · limitations
-performance_testing · predicate_device · principles_of_operation · sterilization
-```
-
-还没覆盖到的 4 个：`technological_characteristics` · `substantial_equivalence`（510(k) 用词）·
-`clinical_studies`（部分文件写成 "Clinical Data"）· `materials`（常出现在表格里）。
-
-## 下一轮
-
-1. **把 44 段接进证据分级**：这些是 Level A（官方直接证据）；
-2. 补 4 个缺失段落名的写法变体（先看真实文件里怎么写的，不猜）；
-3. 把 `text-only`（拿到文件但没有 SSED 正文）单独统计，从成功率的分子里剔除——这条要写进工具。
+1. 把 `official_documents()` 接进 `build()` / `render()`（目前定义有、测试有、**调用点 0**，Level A 到不了页面）；
+2. 回写 `VERIFY_DEVICE_INTEL_220.md` 里「没有建表、没有入库」的过期结论。
