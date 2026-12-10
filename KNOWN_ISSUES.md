@@ -2204,3 +2204,51 @@ silicone   The non-ionic lens material, (efrofilcon A) is a group 2, daily wear 
 
 **这一轮的错误值得记**：我连续几轮把 #7 归入「不可得」，**而没有先数一遍语料里有多少份写了材料**。那是一次
 没做的测量被当成了结论，而它有 24 % 的答案。
+
+
+---
+
+## 2026-12-10 · #11 的答案不是「没有数据」，是「这种证据不存在于公开资料」
+
+上一轮的教训是「先数再下结论」，所以这一轮先数：
+
+```
+bulk_patent: 991 行 · 列 patent_id / title / patent_date / patent_type
+             —— **没有 abstract**，最强只能拿 title 匹配
+品牌词 9 个（WATCHMAN / MICRA / FARAPULSE / MITRACLIP / AMPLATZER / POLARX / AZURION / LINQ / FREESTYLE LIBRE）
+在 991 条 title 里命中：**0**
+```
+
+**0 命中的原因是覆盖，不是不存在。** 那 991 条是**骨科专项抽样**：
+
+```
+MEDTRONIC SOFAMOR DANEK 126 · Biomet Orthopedics 120 · DEPUY SPINE 104
+GLOBUS MEDICAL 92 · MEDTRONIC, INC. 92 · Zimmer 89 · ORTHOFIX 81 · KYOCERA 80 …
+331 个 org，title 样本全是 spine / joint / arthrodesis
+```
+
+九个心血管品牌在这张表里没有专利，因为这张表根本不收心血管。
+
+**但即使把库做大，`#11` 仍然答不了。** 「某件专利被这台产品实际使用」是内部信息——它出现在
+授权谈判、诉讼和拆解报告里，不在专利库里。**能做到的上限是「这家公司在这个技术方向持有专利」，
+那是 C 级证据，必须标成 C 级。**
+
+所以这一轮改的是措辞，不是数据：
+
+```
+4 · 专利
+来源：专利数据库按受让人匹配。
+9 件 · 受让人「Boston Scientific Corporation」
+…
+
+这些专利与这台器械的关系，只有公司级。
+按受让人匹配说明的是「这家公司在某个技术方向持有专利」，
+不是「这些专利用在了这台器械上」。后者属于内部设计信息，
+公开资料里没有，我们不会从公司、产品类别或附图去推。
+```
+
+**一个读者看到「9 件专利」时最容易犯的错，就是把它们当成这台器械的专利。** 那不是阅读疏忽——页面
+从没说过它们不是。**现在说了。**
+
+**17 问的账**：#11 从「不能」变成「已说明为什么不能」。#15（不同技术路线的竞品）只剩一个明确的阻塞
+（GUDID 无 K 号，已确认）。
