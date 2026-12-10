@@ -1,0 +1,138 @@
+"""What each 510(k) says its predecessor was, and where it says it.
+
+Why this exists
+---------------
+`/device` has always printed one of two sentences about lineage:
+
+    血缘：这份批文没有声称前代，也没有别的批文声称它是前代。
+
+and there was **no table behind that sentence** — `data_inventory.py` listed a `k510_lineage` artifact as
+"夜间重建", but `reference_slim.db` never had the table. So the page asserted a negative it had not checked:
+it is the same defect as round 43's patent date and round 96's 「没有适应症字段」, a claim about absence made
+without a query.
+
+What it stores
+--------------
+One row per (subject, claimed predicate)::
+
+    subject_k       the clearance whose text claims it
+    predicate_k     the K number the text names
+    section_name    which section the name was found in (predicate_device / predicate_comparison)
+    evidence        the sentence containing the name, trimmed — so a reader can check the extraction
+    extracted_at    when we read it
+
+Deliberately absent: `char_start` / `char_end`. Round 719 measured that `split_sections()` does not record
+offsets and that its sections cover 57 % of `K263827` — 84 % of `K100037`. Summing section lengths would
+place a reader at the wrong character in the PDF, so this table stores the sentence instead of a position.
+The sentence is checkable; a wrong offset is not.
+
+Deliberately excluded: a predicate number equal to the subject's own. Measured on the corpus, 447 K numbers
+were extracted from 229 documents, and a share of them were the subject quoting its own clearance date
+(「cleared in K130027」 inside K102996's own section is different; 「The following table presents a
+comparison」 naming K242952 inside K242952 is self-reference).
+"""
+
+from __future__ import annotations
+
+import re
+import sqlite3
+from typing import Any, Iterable, Mapping
+
+SCHEMA = """
+CREATE TABLE IF NOT EXISTS k510_lineage (
+    subject_k       TEXT NOT NULL,
+    predicate_k     TEXT NOT NULL,
+    section_name    TEXT NOT NULL,
+    evidence        TEXT,
+    extracted_at    TEXT NOT NULL,
+    PRIMARY KEY (subject_k, predicate_k)
+);
+CREATE INDEX IF NOT EXISTS k510_lineage_predicate ON k510_lineage(predicate_k);
+"""
+
+#: `K` followed by exactly six digits, not embedded in a longer token.
+_K_NUMBER = re.compile(r"(?<![A-Z0-9])K(\d{6})(?![0-9])")
+
+#: Sections whose text can name a predecessor. `predicate_comparison` is the table form; `predicate_device`
+#: is the prose form. Both are already produced by `documents.split_sections`.
+PREDICATE_SECTIONS = ("predicate_device", "predicate_comparison")
+
+
+def extract(text: str, subject_k: str, section_name: str) -> list[dict[str, str]]:
+    """Every K number in `text` that is not the subject itself, with the sentence it appeared in.
+
+    The sentence is kept because it is the only thing a reader can check: we have no offsets (see the module
+    docstring), so a bare number would be an unfalsifiable claim.
+    """
+    subject = str(subject_k or "").strip().upper()
+    found: dict[str, dict[str, str]] = {}
+    body = str(text or "")
+    for match in _K_NUMBER.finditer(body):
+        predicate = f"K{match.group(1)}"
+        if predicate == subject or predicate in found:
+            continue
+        start = max(0, body.rfind(".", 0, match.start()) + 1)
+        end = body.find(".", match.end())
+        sentence = body[start:end + 1 if end >= 0 else len(body)]
+        sentence = re.sub(r"\s+", " ", sentence).strip()[:300]
+        found[predicate] = {"subject_k": subject, "predicate_k": predicate,
+                            "section_name": section_name, "evidence": sentence}
+    return list(found.values())
+
+
+def connect(path: str) -> sqlite3.Connection:
+    connection = sqlite3.connect(path, timeout=60)
+    connection.row_factory = sqlite3.Row
+    connection.executescript(SCHEMA)
+    return connection
+
+
+def replace_subject(connection: sqlite3.Connection, subject_k: str,
+                    rows: Iterable[Mapping[str, Any]], *, extracted_at: str) -> int:
+    """Replace one subject's rows wholesale, so a re-run cannot leave a stale edge behind."""
+    subject = str(subject_k).strip().upper()
+    with connection:
+        connection.execute("DELETE FROM k510_lineage WHERE subject_k = ?", (subject,))
+        count = 0
+        for row in rows:
+            connection.execute(
+                "INSERT OR REPLACE INTO k510_lineage(subject_k, predicate_k, section_name, evidence,"
+                " extracted_at) VALUES(?,?,?,?,?)",
+                (subject, str(row["predicate_k"]), str(row["section_name"]),
+                 row.get("evidence"), extracted_at))
+            count += 1
+    return count
+
+
+def predecessors(connection: sqlite3.Connection, subject_k: str) -> list[dict[str, Any]]:
+    """What this clearance claims as its predecessor."""
+    try:
+        rows = connection.execute(
+            "SELECT predicate_k, section_name, evidence FROM k510_lineage WHERE subject_k = ?"
+            " ORDER BY predicate_k", (str(subject_k).strip().upper(),)).fetchall()
+    except sqlite3.OperationalError:
+        return []
+    return [dict(row) for row in rows]
+
+
+def successors(connection: sqlite3.Connection, predicate_k: str) -> list[dict[str, Any]]:
+    """Which later clearances claim this one as their predecessor."""
+    try:
+        rows = connection.execute(
+            "SELECT subject_k, section_name, evidence FROM k510_lineage WHERE predicate_k = ?"
+            " ORDER BY subject_k", (str(predicate_k).strip().upper(),)).fetchall()
+    except sqlite3.OperationalError:
+        return []
+    return [dict(row) for row in rows]
+
+
+def coverage(connection: sqlite3.Connection) -> dict[str, Any]:
+    """How much of the corpus this table actually describes — never report edges without this."""
+    try:
+        row = connection.execute(
+            "SELECT COUNT(*) AS edges, COUNT(DISTINCT subject_k) AS subjects,"
+            " COUNT(DISTINCT predicate_k) AS predicates FROM k510_lineage").fetchone()
+    except sqlite3.OperationalError:
+        return {"edges": 0, "subjects": 0, "predicates": 0}
+    return {"edges": int(row["edges"]), "subjects": int(row["subjects"]),
+            "predicates": int(row["predicates"])}
