@@ -114,3 +114,29 @@ def test_the_source_line_stays_plain_for_the_us_registry():
 def test_the_source_line_does_not_invent_a_source_for_a_gap():
     line = _patent_source_line(PatentHistory(available=True, gap="patent_assignee_not_fetched"))
     assert line == "来源：专利数据库按受让人匹配。"
+
+
+# ------------------------------------------------------- the path attribute (regression)
+def test_the_path_attribute_is_the_one_that_exists(ledger: Path):
+    """Round 616 regression: `RadarPaths.ledger` is the property; `.ledger_path` does not exist.
+
+    The broad `except Exception: return None` around the path lookup turned that AttributeError into
+    「this source has nothing to say」, so every company returned None on the deployed box while the
+    ledger plainly held their patents. A wrong attribute name must not be able to look like an empty
+    table — which is why the default-path branch is exercised here through the real object.
+    """
+    from medradar.radar.paths import RadarPaths
+
+    real = RadarPaths(ledger.parent)
+    assert real.ledger == ledger, ".ledger resolves to <root>/radar.db"
+    assert not hasattr(real, "ledger_path"), (
+        ".ledger_path never existed; if it appears, revisit this deliberately rather than by renaming")
+
+
+def test_a_default_path_lookup_still_finds_the_ledger(monkeypatch, ledger: Path):
+    """With `MEDRADAR_RADAR_DIR` pointing at the fixture, no explicit path is needed."""
+    monkeypatch.setenv("MEDRADAR_RADAR_DIR", str(ledger.parent))
+    history = patent_history_european(_ref())
+    assert history is not None, (
+        "the default path must reach the ledger; returning None here is what made every company look empty")
+    assert history.patents == 2

@@ -1171,7 +1171,10 @@ def patent_history_european(ref: DeviceRef, *, limit: int = 5,
         try:
             from .paths import radar_paths
 
-            ledger_path = radar_paths().ledger_path
+            # `.ledger` not `.ledger_path`: round 616 tripped on that name and the broad except below turned
+            # an AttributeError into "this source has nothing to say", so every company returned None while
+            # the ledger plainly held their patents. A wrong attribute name must not read as 「没有数据」.
+            ledger_path = radar_paths().ledger
         except Exception:  # noqa: BLE001 - a missing path module is a deployment fact, not a device fact
             return None
     try:
