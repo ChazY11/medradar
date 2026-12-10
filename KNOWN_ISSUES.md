@@ -910,3 +910,42 @@ Product Code: LLZ
 那是 17 个问题里第 1 个的答案（产品是什么），而且带 FDA 自己的分类。成本 732 × 4 页 × 6 秒 ≈ 5.7 小时，
 必须分批或用 systemd unit。**在 OCR 跑起来之前，这 732 份页面上仍然只有「二进制噪声」这句说明——那是对
 现状的诚实描述，但不是内容。**
+
+
+---
+
+## 2026-12-10 · 298 份 sidecar 存着一个现在不成立的答案
+
+`backfill_shifted_summaries.py --recompute` 跑完全库：
+
+```
+看过 48,534 份
+  reparsed       298      ← 不需要解码，现在的分段器直接能读出章节
+  no_text      1,038
+  empty_after  3,062
+  skipped     44,136
+```
+
+`K101057` 从「无章节」变成 7 个：
+
+```
+1,192  regulatory_info       Class II · Legally Marketed Equivalent Device: TissueLink Solid Cylinder…
+  507  intended_use
+  287  sterilization
+1,748  predicate_comparison  ← 17 个问题里的第 6（与上一代相比的技术变化）
+4,091  conclusion
+   60  submission_identity
+  492  indications
+```
+
+**这些 sidecar 从来没有解析问题。** `SECTION_PATTERNS` 后来加过 pre-2013 的字母编号格式和欧洲模板，而
+`sections` 是采集时写死的——于是库里存着一个**今天已经不成立的答案**。
+
+**这就是为什么「重跑那个统计」这句话要扩成「重跑那个计算」。** `sections` 是一个缓存，缓存的失效条件是
+解析器变了，而没人记过这件事。
+
+**还剩 3,062 份 `empty_after`**：那些重算后仍然空。这一轮的分类给出了它们的构成（974 只有决定信、1,108 后半
+是自定义 CID 字体、280 通篇噪声可 OCR、144 太短），其中只有 280 份 OCR 有救，631 份含新判据识别的扫描件。
+
+**下一步不是加正则**，是把 78 + 553 份扫描件 OCR（已验证 6 秒/页），以及确认那 1,750 份里 974 份只有决定信
+的，是不是该换一个抓取源。
