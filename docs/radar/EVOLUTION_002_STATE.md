@@ -83,7 +83,20 @@
 
 | R17 | `human.db.watchlist` 一直是 0 行 | 原因在 `_clean_filter`：只认供给端字段（scope/source/q…），没有「我的方向」这个键。加 `specialty`：`ledger.feed(search_any=…)` 做 OR，保存时校验、读取时 400，词表与 `/watch` 同一份 | 生产：三条订阅落库（**患者监护 181 · 呼吸与麻醉 24 · 心血管介入 7**，全语料粗匹配、未做窗口与精度核）；`specialty=cardiovascular` total 7；拼错的键 HTTP **400** 而不是返回全量 |
 
-**共 40 个 commit / 17 个 PR（#420 #421 #423 #424 #425 #426 #428 #431 #432 #434 #435 #436 #438 #440 #441 #444 + 文档），每个 PR 带测量与测试。**
+| R18 | 台账被锁被记成「源坏了」；且 #434 悄悄回退了 R727 | ① `is_ledger_busy` 进 `ledger.py`，scope 循环在分类前先判断：不写失败行、run 落 DEFERRED（真损坏如 `no such table` 仍是失败）；② `git show ce3e166a` 证明我的 #434（基于 #428 之前的旧点、且自带旧 `adapter.py`）把 R727 覆盖掉了，已恢复 | 发布包内 `rate_limited_until` ×4、`is_ledger_busy` ×2；46 条 adapter/scheduler 用例同跑通过；`DEPLOYED_SHA=9507bbbe` |
+
+**共 44 个 commit / 18 个 PR（#420 #421 #423 #424 #425 #426 #428 #431 #432 #434 #435 #436 #438 #440 #441 #444 #447 + 文档），每个 PR 带测量与测试。**
+
+### 一条分支卫生的教训（R18 现场，代价是线上的一个已修 bug 复活）
+
+`#434` 的 squash 里带着 `medradar/radar/adapter.py` 的**旧副本**：那条分支从 #428 合并**之前**的点分出，
+自己又改了 `adapter.py`，于是合并时把 R727（rate limit 关掉整个源）覆盖回旧版。
+结果是「已修的 bug 在线上复活」——从 06:48 的部署起，openalex 又每轮打 12 个请求。
+
+**检测器本来就有**（`tests/test_a_rate_limit_closes_the_source_not_the_scope.py` 在合并后的树上直接失败）。
+所以教训不是「写测试」，而是：**改完先按 main 合并后的结果跑一遍全套测试再合并**；
+以及**分支不要带自己没改过的文件副本**（`git checkout origin/main -- <file>` 会把它变成一次隐式回退）。
+
 
 ### 第二次被部署盖掉（R17 现场）
 
