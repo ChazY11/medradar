@@ -1,0 +1,110 @@
+# EVOLUTION-002 · 主动情报能力台账（R1–R4 基线）
+
+**这份文件是给「下一个会话」看的。** 它记录五层主动性各自的**实测状态**、本轮系列做过的每一件可验证的事、
+以及卡在哪。它不重复 `docs/DATA_STRATEGY.md`（战略）与 `KNOWN_ISSUES.md`（缺陷），只回答三个问题：
+**现在有什么、缺什么、下一轮该做什么。**
+
+写于 2026-12-11 05:00 CST，EVOLUTION-002 R4。
+
+---
+
+## 一、起点：仓库与生产不是一回事
+
+| 层 | 文件说 | 生产实测（2026-12-11 04:20–05:00） |
+| --- | --- | --- |
+| 站点 | 9 页 → 200 | `/` `/radar` 200；`medradar-radar-web` active |
+| 采集 | 「连续调度」 | `medradar-radar-scheduler` **failed 2 小时**（stop-sigterm 超时被杀后没再起来）→ 已恢复并 `enable` |
+| 台账 | 「历史自洽」 | `ledger_integrity = FAIL`：542,605 行无父变更（见 R1）→ 已修，现 PASS |
+| 观测 | 82,426 | 82,435（+9 来自 pubmed 一轮） |
+| 变更 | 「60,857」 | **84,833**（修复后真实数；此前 626,629 的 86.6% 是伪历史） |
+| 事件 | 1,938 | 1,938；类型 9 种，最新 `event_date` 2027-01-01（未来日期，未修） |
+| 研究队列 | 「有 leases / 幂等上报」 | **表在代码里，生产库里一张都没有**（`research_task` / `research_node` 不存在） |
+| Watchlist | 「可用」 | 表存在，**0 行** —— 没有任何研发方向在被跟踪 |
+| 图谱 | 174,500 节点 / 152,180 边 | 一致；其中 **2,400 节点 + 204 边引用已不存在的观测**（append-only，不能删） |
+
+## 二、五层主动性矩阵（实测优先，文档其次）
+
+图例：**IMPLEMENTED** 代码在 · **CONNECTED** 生产跑过 · **OPERATIONAL** 连续跑且有产出 · **PARTIAL** ·
+**NOT CONNECTED** 代码在但生产没跑 · **BLOCKED** 有明确外部原因 · **NOT IMPLEMENTED**
+
+| 层 | 能力 | 状态 | 证据 / 缺口 |
+| --- | --- | --- | --- |
+| **L1** | 器械档案 16 问 | PARTIAL · OPERATIONAL | `/device?query=K263827` 200；`spec_counts` 51,572 行（覆盖 46%，2026-12-10 实测 23,706/40,731） |
+| L1 | 前代链与反查 | OPERATIONAL | `k510_lineage` 54,518 边 / 26,185 台；前代带名率 **0.41%**（R60 终局测量，73% 前代无决定页） |
+| L1 | 原始 PDF 链接 | OPERATIONAL | `pdf_link_check` 5,626 行：**82.0% 可达**，18% 是 FDA 从未公开 |
+| L1 | 产品级专利 | PARTIAL | C1 公司级受让人 271 / 991 件；C2 文本命中做不到（`bulk_patent` 无摘要）；D 无法证实 |
+| L1 | 产品级论文 | PARTIAL · 人工 | `paper_device_link` 105 行人工；自动关联三次失败已终止（语料不重叠） |
+| **L2** | 观测采集（23 源） | OPERATIONAL | 82,435 观测；`source_state` 23 行 |
+| L2 | 监管变化感知 | PARTIAL | openFDA 四路 ENABLED；**MAUDE 近期道 2,055 行**（2026-12-10 验证） |
+| L2 | 文献感知 | **BLOCKED** | `openalex` 732 连败，全部 429「free daily budget 用尽，需 API key」；适配器**忽略 `Retry-After`**（R5 修） |
+| L2 | 厂商站 | BLOCKED | `draeger_official` 567 连败（403 拒自动化）；`gehealthcare_official` 从未成功 |
+| L2 | 事件抽取 | PARTIAL | 1,938 事件；专利+510(k) 占 711；D 网络（论文/临床）几乎不进事件表 |
+| L2 | 延迟指标 | PARTIAL | `tools/ops/latency_report.py` 在；**未来日期未清**，口径已定义（`docs/DATA_STRATEGY.md` §6） |
+| L2 | 漏报基准 | **NOT IMPLEMENTED** | 基准库未建立 → 「发现率」无法计算（只能报「发现了什么」） |
+| **L3** | 研究队列（租约/去重/幂等） | **OPERATIONAL**（R6） | 生产库已建 `research_task` / `research_node` / `research_report`；20 条任务入队、5 条执行完毕 |
+| L3 | 事件→自动研究 | **OPERATIONAL**（R7） | 30 天 319 条事件里 **195 条（61.1%）** 带提交号（188 个不同提交号），全部 `regulatory_approval` |
+| L3 | 研究成果（九节三态） | **OPERATIONAL**（R7） | `research_report` 5 份：P010031（事实 6/缺口 6/证据 3）· P110028（4/6/3）· P170038（11/5/4）· P840001 · P250022 |
+| L3 | 成果进产品页 | **NOT IMPLEMENTED** | 报告已落库，`/device` 还没读它——R8 的第一件事 |
+| L3 | 常驻研究循环 | PARTIAL | 现在靠 `research-run` 批跑；尚未进 systemd timer，跑不跑取决于谁调 |
+| **L4** | 图谱投影 | OPERATIONAL | 174,500 节点 / 152,180 边；materialize 每批 400 观测、0 错误（R3 后） |
+| L4 | 跨源语义关系等级 | PARTIAL | 边带 confirmation（confirmed/candidate）+ evidence_id；**无「已证实/候选/假设」三档在页面上的一屏呈现** |
+| L4 | 专利↔论文↔临床↔审批链路 | **NOT IMPLEMENTED** | 只有单跳（document→company/product/topic），没有跨源链 |
+| **L5** | Watchlist | NOT CONNECTED | `human.db.watchlist` **0 行** |
+| L5 | 日报 | PARTIAL | `medradar-daily.timer` 07:00；最近一次成功 2026-12-10 07:00 |
+| L5 | 按研发方向的情报推送 | **NOT IMPLEMENTED** | 无订阅、无分领域筛选、无「本周期无重要变化」的诚实空态 |
+
+## 三、R1–R7 做了什么（每轮一个可验证结果）
+
+| 轮 | 问题 | 结论与改动 | 证据 |
+| --- | --- | --- | --- |
+| R1 | 台账自相矛盾 542,605 行 | 两套 `observation_id` 公式 + `INSERT OR IGNORE` 不看 `rowcount`；修写入端 + 迁移 1,357 行 + 删 1,086,710 行伪历史 | 生产：`ledger_integrity` FAIL→**PASS**；`/radar` 84,833 变更；`observation_mapping` 现在**每台观测都有**（82,509 行，0 台缺） |
+| R2 | 记录被静默丢弃 | A→B→A 触发 `UNIQUE(observation_id, content_hash)`，异常吃掉整条记录；`records_failed` 仍为 0（它数的是抓取失败） | 生产 `last_cycle`：europepmc 3 条 + preprints 4 条 RECORD_ERROR/轮 |
+| R3 | 图谱 20 条幂等冲突/轮 | evidence 幂等键只含 version id，观测换 id 后内容变、键不变 → append-only 存储永久拒绝；键改为 `evidence:{observation_id}:{version_id}` | 部署后 materialize 连续 11 批 **0 error**；遗留 2,400 节点 + 204 边引用旧 id（append-only 不能删，只能记账） |
+| R4 | 五层到底做到哪一步 | 本文（实测矩阵） | 见 §二 |
+| R5 | openalex 732 次连败 | 适配器不记 `retry-after: 13315`，调度器按「失败越多间隔越短」规则 **每 15 分钟**重试一次永不可能成功的请求；现在记录 `retry_after_at` 并按它延后，日志写明「deferred until T」 | 生产 openalex 直连实测 429 + `retry-after: 13315`、`x-ratelimit-remaining: 0` |
+| R6 | 研究队列在生产不存在 | 队列代码有租约/去重/失败上限，却没有任何入口。建表 + `research-enqueue` / `research-run` / `research-audit` 三个命令 | 生产：20 条任务入队、5 条执行完成，`research_report` 5 份 |
+| R7 | 事件无法变成研究 | **可研究率 61.1%**：30 天 319 条事件里 195 条带提交号（188 个不同提交号）；九节三态记录首次落库 | P010031（事实 6/缺口 6/证据 3）· P110028（4/6/3）· P170038（11/5/4）· P840001 · P250022 |
+
+**共 12 个 commit / 5 个 PR（#420 #421 #423 #424 #425），每个 PR 带测量与测试。**
+**本系列为自审（无独立子智能体交叉复核）。**
+
+### R7 现场样本（P010031 · Medtronic CRT-D）
+
+```
+[present] 身份        P010031 · Medtronic Cardiac Rhythm Disease Management · CONCERTO/INSYNC SENTRY/…
+[unknown] 监管依据    既没有 pdf_link_check 行，也没有已归档正文；无法判断是「未核」还是「未公开」
+[unknown] 技术参数    spec_counts 里没有这个提交号的行——提取器还没跑过它，不是「这台器械没有参数」
+[absent ] 前代与后来者 本批文没有声称前代（台账里无行，不等于事实没有）
+[absent ] 失效与召回   product_code NIK 在 MAUDE 索引里 0 行
+[absent ] 专利        我们的专利语料不覆盖该受让人（语料集中在脊柱/骨科）——不是这家公司没有专利
+[absent ] 论文        人工关联表里没有该品牌/企业；自动关联已证明不可行（语料不重叠）
+[present] 情报事件    2026-11-11 [regulatory_approval] Medtronic … 获 PMA 批准 P010031/S935
+[present] 待答问题    1. 监管依据：…
+```
+
+**这一份记录的价值不在「写得好」，而在它把「不知道」写成了可执行的缺口。**
+六节 `absent/unknown` 每一条都指得出表和列，下一轮就能按缺口去补数据，而不是重新猜。
+
+## 四、下一轮优先级（按产品价值，不按工程量）
+
+1. **R8 · 研究成果进产品页**：`research_report` 已落库，但 `/device` 还没读它。**报告不进页面 = 工程师看不到 = 没交付。**
+2. **R9 · 研究循环常驻**：`research-run` 现在靠人调；接 systemd timer（例如每 30 分钟 3 条），并把
+   「研究完成率 / 平均缺口数 / 单份资源成本」记进 `/ops`。
+3. **R10 · L5 立起来**：患者监护 / 呼吸麻醉 / 心血管介入三条 watchlist + 第一份分领域简报；
+   没有重要变化时明写「本周期没有」。
+4. **R11 · 调度器抗锁**：一次 1m52s 的修复事务让 `openalex` 直接 `adapter crashed: database is locked`；
+   单写者契约有 `PipelineLock`，但调度器与 CLI 都没用。
+5. **R12 · 漏报基准 v0**：10 条真实历史事件（波科两笔 + 8 条），只量「发现/未发现」，不量准确率。
+
+### 需要 Founder 决定的两件事
+
+1. **OpenAlex API key**：没有 key 时共享 IP 每日预算是 0、每天 0 点重置。现在系统会诚实延后，
+   但文献网络仍缺这一路（另有 crossref / europepmc / pubmed / preprints / nih_reporter 在跑）。
+2. **Draeger / GE HealthCare 厂商站**：分别 567 次 403、从未成功。是放弃这一路，还是走「人工订阅 + 落库」？
+
+## 五、纪律（本系列自我约束）
+
+* 每个数字都要能指到一次查询或一次测量；查不到写查不到。
+* 不改 Founder 定的战略（主动 > 被动；证据 > 覆盖；诚实空态 > 凑数）。
+* 不重建其他 Agent 负责的系统（多节点、Orca、MCP 传输、部署）。
+* 代码一律在独立 worktree 改；共享克隆 `D:/DEPPSKK/medradar` **不可信**（R1 曾在那里丢掉 8 处未提交修改）。

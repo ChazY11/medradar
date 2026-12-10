@@ -1,0 +1,386 @@
+"""研究任务 → 研究档案：把一条事件变成一份带证据的产品研究记录（L3 的最小闭环）。
+
+**为什么不是「再写一个报告生成器」。** 队列（`research_queue.py`）已经有租约、幂等与失败上限，
+缺的是**取到一条任务之后做什么**。本模块只做一件事：对一个提交号（K 号 / PMA 号），
+把台账与参考库里**已经存在的**证据按固定九节整理成一份记录，每节必须自带三态之一：
+
+```
+present  有证据，且证据指得到行（表 + 键 + 数量）
+absent   查过，确定没有（例如「这份批文没有声称前代」）
+unknown  查不了，并写明为什么（例如「该器械没有 product_code，MAUDE 无法定位」）
+```
+
+**它不做什么：** 不推断 BOM、工艺、算法；不把公司级专利说成产品级；不把「没查到」写成「没有」。
+九节的顺序就是工程师阅读的顺序：身份 → 这是什么 → 凭什么批准 → 规格 → 前代与后来者 → 失效 →
+专利 → 论文 → 待答问题。
+
+**一节都没有证据时，整份记录仍然是结果**：它的价值是「这台产品我们知道什么、不知道什么」，
+而不是「我们又生成了一段文字」。`facts_count` / `gaps_count` 落库，供后续统计「研究完成率」。
+"""
+
+from __future__ import annotations
+
+import json
+import sqlite3
+from dataclasses import dataclass, field
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Any, Iterable, Sequence
+
+RESEARCH_SCHEMA = """
+CREATE TABLE IF NOT EXISTS research_report (
+    report_id     TEXT PRIMARY KEY,
+    task_id       TEXT,
+    kind          TEXT NOT NULL,
+    subject       TEXT NOT NULL,
+    title         TEXT,
+    generated_at  TEXT NOT NULL,
+    sections      TEXT NOT NULL,
+    facts_count   INTEGER NOT NULL,
+    gaps_count    INTEGER NOT NULL,
+    evidence_count INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS research_report_subject ON research_report(subject, generated_at);
+"""
+
+PRESENT, ABSENT, UNKNOWN = "present", "absent", "unknown"
+
+#: 事件类型 → 研究优先级。数字越小越先研究：审批与上市说明「有新产品」，
+#: 失效说明「已有产品可能改设计」，并购说明「技术路线可能换手」。
+EVENT_KIND_PRIORITY = {
+    "regulatory_approval": 10,
+    "product_launch": 20,
+    "safety_event": 30,
+    "acquisition": 40,
+    "licensing": 50,
+    "corporate_change": 60,
+    "investment": 70,
+    "patent": 80,
+    "procurement_award": 90,
+}
+
+
+def _now() -> str:
+    return datetime.now(timezone.utc).isoformat(timespec="seconds")
+
+
+def _ro(path: str | Path) -> sqlite3.Connection:
+    handle = sqlite3.connect(f"file:{path}?mode=ro", uri=True, timeout=30)
+    handle.row_factory = sqlite3.Row
+    return handle
+
+
+def ensure_research_tables(db: str | Path) -> None:
+    connection = sqlite3.connect(str(db))
+    try:
+        connection.executescript(RESEARCH_SCHEMA)
+        connection.commit()
+    finally:
+        connection.close()
+
+
+# --------------------------------------------------------------------------- sections
+@dataclass
+class Section:
+    """One section of a research record. `status` is the whole point: present/absent/unknown."""
+
+    section_id: str
+    title: str
+    status: str
+    facts: list[str] = field(default_factory=list)
+    evidence: list[dict[str, Any]] = field(default_factory=list)
+    gap: str = ""
+
+    def as_dict(self) -> dict[str, Any]:
+        return {"id": self.section_id, "title": self.title, "status": self.status,
+                "facts": self.facts, "evidence": self.evidence, "gap": self.gap}
+
+
+def _section(section_id: str, title: str, status: str, *, facts: Iterable[str] = (),
+             evidence: Iterable[dict[str, Any]] = (), gap: str = "") -> Section:
+    return Section(section_id, title, status, list(facts), list(evidence), gap)
+
+
+def _count_rows(store: sqlite3.Connection, sql: str, args: Sequence[Any]) -> int:
+    return int(store.execute(sql, tuple(args)).fetchone()[0])
+
+
+def _identity_section(store: sqlite3.Connection, subject: str) -> Section:
+    """Submitter, device name, product code - the minimum that makes the rest of the record addressable."""
+    evidence: list[dict[str, Any]] = []
+    facts: list[str] = []
+
+    pma = store.execute(
+        "SELECT pma_number, applicant, trade_name, generic_name, product_code, decision_date,"
+        " device_class FROM pma_approval WHERE pma_number = ? LIMIT 1", (subject,)).fetchone()
+    if pma:
+        facts.append(f"{pma['pma_number']} · {pma['applicant'] or '申请人不明'} · "
+                     f"{pma['trade_name'] or pma['generic_name'] or '商品名不明'} · "
+                     f"{pma['decision_date'] or '日期不明'}")
+        evidence.append({"table": "pma_approval", "key": pma["pma_number"],
+                         "fields": ["applicant", "trade_name", "product_code", "decision_date"]})
+
+    name = store.execute("SELECT k_number, name, section FROM product_name WHERE k_number = ?",
+                         (subject,)).fetchone()
+    if name:
+        facts.append(f"产品名（批文 §{name['section']}）：{name['name']}")
+        evidence.append({"table": "product_name", "key": name["k_number"]})
+
+    if not facts:
+        return _section("identity", "身份", UNKNOWN,
+                        gap=f"{subject} 在 pma_approval 与 product_name 中都没有行——"
+                            f"这个提交号可能不是器械提交号，或参考库尚未收录它")
+    return _section("identity", "身份", PRESENT, facts=facts, evidence=evidence)
+
+
+def _regulatory_section(store: sqlite3.Connection, radar: sqlite3.Connection, subject: str) -> Section:
+    """Is the clearance document reachable, and has its text been read?
+
+    Both answers live in the reference store, not in the ledger: `pdf_link_check`, `fda_document` and
+    `fda_document_section` were measured on production 2026-12-11 as reference-store tables, and `spec_counts` as a
+    ledger table. Getting that split wrong is how a section reports `unknown` about a document that was read.
+    """
+    link = store.execute("SELECT url, http_status, content_bytes, checked_at, note"
+                         " FROM pdf_link_check WHERE k_number = ?", (subject,)).fetchone() \
+        if _has_table(store, "pdf_link_check") else None
+    sections = _count_rows(
+        store, "SELECT count(*) FROM fda_document_section s JOIN fda_document d"
+               " ON d.document_id = s.document_id WHERE d.product_id = ?", (subject,)) \
+        if _has_table(store, "fda_document_section") and _has_table(store, "fda_document") else 0
+    facts: list[str] = []
+    evidence: list[dict[str, Any]] = []
+    if link:
+        facts.append(f"原件 {link['url']} · HTTP {link['http_status']} · "
+                     f"{link['content_bytes'] or 0:,} 字节 · 核于 {link['checked_at']}")
+        evidence.append({"table": "pdf_link_check", "key": subject})
+        if link["http_status"] != 200:
+            facts.append("原件不可取——这是 FDA 未公开，不是我们的链接规则错")
+    if sections:
+        facts.append(f"已归档正文段落 {sections} 段（fda_document_section）")
+        evidence.append({"table": "fda_document_section", "key": subject, "rows": sections})
+    if not link and not sections:
+        return _section("regulatory_basis", "监管依据", UNKNOWN,
+                        gap="既没有 pdf_link_check 行，也没有已归档正文；"
+                            "无法判断这是「未核」还是「未公开」")
+    status = PRESENT if (link and link["http_status"] == 200) or sections else ABSENT
+    gap = "" if status == PRESENT else "原件不可达且无正文段落：可用于确认批准事实，无法用于技术阅读"
+    return _section("regulatory_basis", "监管依据", status, facts=facts, evidence=evidence, gap=gap)
+
+
+def _has_table(connection: sqlite3.Connection, name: str) -> bool:
+    return connection.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name=?",
+                              (name,)).fetchone() is not None
+
+
+def _specs_section(radar: sqlite3.Connection, subject: str) -> Section:
+    if not _has_table(radar, "spec_counts"):
+        return _section("specs", "技术参数", UNKNOWN, gap="radar.db 没有 spec_counts 表，未测量提取覆盖率")
+    row = radar.execute("SELECT sections, specs, rejected, computed_at FROM spec_counts"
+                        " WHERE identifier = ?", (subject,)).fetchone()
+    if row is None:
+        return _section("specs", "技术参数", UNKNOWN,
+                        gap="spec_counts 里没有这个提交号的行——提取器还没有跑过它，"
+                            "不是「这台器械没有参数」")
+    if not int(row["specs"]):
+        return _section("specs", "技术参数", ABSENT,
+                        facts=[f"分段 {row['sections']} 段 · 提取到 0 条 · 丢弃 {row['rejected']} 条"
+                               f"（算于 {row['computed_at']}）"],
+                        gap="有正文但没找到带单位的数值：不是没有参数，是提取器没在正文里找到",
+                        evidence=[{"table": "spec_counts", "key": subject}])
+    return _section("specs", "技术参数", PRESENT,
+                    facts=[f"分段 {row['sections']} 段 · 提取到 {row['specs']} 条规格 · "
+                           f"丢弃 {row['rejected']} 条（算于 {row['computed_at']}）"],
+                    evidence=[{"table": "spec_counts", "key": subject, "rows": int(row["specs"])}])
+
+
+def _lineage_section(store: sqlite3.Connection, subject: str) -> Section:
+    if not _has_table(store, "k510_lineage"):
+        return _section("lineage", "前代与后来者", UNKNOWN, gap="参考库没有 k510_lineage 表")
+    predicates = store.execute("SELECT predicate_k, section_name FROM k510_lineage"
+                               " WHERE subject_k = ? ORDER BY predicate_k", (subject,)).fetchall()
+    successors = store.execute("SELECT subject_k FROM k510_lineage"
+                               " WHERE predicate_k = ? ORDER BY subject_k", (subject,)).fetchall()
+    facts = [f"本批文声称前代 {len(predicates)} 台：" + ", ".join(r["predicate_k"] for r in predicates[:8])
+             if predicates else "本批文没有声称前代（台账里无行，不等于事实没有）",
+             f"后来者：{len(successors)} 份批文把本器械当先前代"]
+    if successors:
+        facts.append("反查：" + ", ".join(r["subject_k"] for r in successors[:8]))
+    status = PRESENT if predicates or successors else ABSENT
+    gap = "" if status is PRESENT else "前代链缺失的常见原因是前代本身没有决定页（实测 73%）"
+    return _section("lineage", "前代与后来者", status, facts=facts,
+                    evidence=[{"table": "k510_lineage", "key": subject,
+                               "predicates": len(predicates), "successors": len(successors)}], gap=gap)
+
+
+def _failures_section(store: sqlite3.Connection, product_code: str | None) -> Section:
+    if not _has_table(store, "maude_failure_index"):
+        return _section("failures", "失效与召回", UNKNOWN, gap="参考库没有 maude_failure_index 表")
+    if not product_code:
+        return _section("failures", "失效与召回", UNKNOWN,
+                        gap="没有 product_code，无法在 MAUDE 索引里定位该器械的失效记录")
+    total = _count_rows(store, "SELECT count(*) FROM maude_failure_index WHERE product_code = ?",
+                        (product_code,))
+    latest = store.execute("SELECT max(date_received) FROM maude_failure_index WHERE product_code = ?",
+                           (product_code,)).fetchone()[0]
+    if not total:
+        return _section("failures", "失效与召回", ABSENT,
+                        gap=f"product_code {product_code} 在 MAUDE 索引里 0 行")
+    return _section("failures", "失效与召回", PRESENT,
+                    facts=[f"product_code {product_code} 的失效记录 {total:,} 条，最新 {latest or '日期不明'}",
+                           "这是产品代码级（同类别所有厂商），不是该器械单独的事故率"],
+                    evidence=[{"table": "maude_failure_index", "key": product_code, "rows": total}])
+
+
+def _papers_section(store: sqlite3.Connection, brand: str | None, company: str | None) -> Section:
+    if not _has_table(store, "paper_device_link"):
+        return _section("papers", "论文", UNKNOWN, gap="参考库没有 paper_device_link 表")
+    if not brand and not company:
+        return _section("papers", "论文", UNKNOWN, gap="没有品牌名或企业名，无法检索产品级论文")
+    rows = store.execute(
+        "SELECT brand, company, pmid, title, year, match_level FROM paper_device_link"
+        " WHERE (? IS NOT NULL AND brand = ?) OR (? IS NOT NULL AND company = ?)"
+        " ORDER BY year DESC LIMIT 10", (brand, brand, company, company)).fetchall()
+    total = _count_rows(store,
+                        "SELECT count(*) FROM paper_device_link"
+                        " WHERE (? IS NOT NULL AND brand = ?) OR (? IS NOT NULL AND company = ?)",
+                        (brand, brand, company, company))
+    if not total:
+        return _section("papers", "论文", ABSENT,
+                        gap="人工关联表里没有该品牌/企业；自动关联已证明不可行（语料不重叠），"
+                            "这是已知边界不是本轮失败")
+    facts = [f"论文关联 {total} 条（人工判据，title 级）"] + [
+        f"{row['year'] or '年份不明'} · {row['brand']} · {row['title'][:80]}" for row in rows[:5]]
+    return _section("papers", "论文", PRESENT, facts=facts,
+                    evidence=[{"table": "paper_device_link", "key": brand or company, "rows": total}])
+
+
+def _patents_section(store: sqlite3.Connection, company: str | None) -> Section:
+    if not company:
+        return _section("patents", "专利", UNKNOWN, gap="没有企业名，无法做受让人级检索")
+    if not _has_table(store, "bulk_patent_assignee"):
+        return _section("patents", "专利", UNKNOWN,
+                        gap="参考库没有 bulk_patent_assignee 表：只能做公司级受让人匹配，不能做产品级")
+    # `organization_norm` is the normalised applicant; the raw column is `organization`. Measured 2026-12-11:
+    # 2,510 assignee rows, and a query against an invented column name is how this section first reported
+    # `unknown` about a table that exists.
+    total = _count_rows(
+        store,
+        "SELECT count(DISTINCT patent_id) FROM bulk_patent_assignee WHERE upper(organization) = ?"
+        " OR upper(organization_norm) = ?",
+        (company.upper(), company.upper()))
+    if not total:
+        return _section("patents", "专利", ABSENT,
+                        gap=f"我们的专利语料不覆盖 {company}（语料集中在脊柱/骨科）——"
+                            f"不是这家公司没有专利")
+    return _section("patents", "专利", PRESENT,
+                    facts=[f"公司级受让人匹配 {total} 件（C1 级：说明这家公司有这些专利，"
+                           f"不说明覆盖这台器械）"],
+                    evidence=[{"table": "bulk_patent_assignee", "key": company, "rows": total}])
+
+
+def _events_section(radar: sqlite3.Connection, subject: str) -> Section:
+    if not _has_table(radar, "intel_event"):
+        return _section("events", "情报事件", UNKNOWN, gap="radar.db 没有 intel_event 表")
+    rows = radar.execute(
+        "SELECT event_type, event_date, title, source_id FROM intel_event"
+        " WHERE title LIKE ? OR title LIKE ? ORDER BY event_date DESC LIMIT 10",
+        (f"%{subject}%", f"%{subject.replace('-', '')}%")).fetchall()
+    if not rows:
+        return _section("events", "情报事件", ABSENT, gap="事件台账里没有提到这个提交号的行")
+    facts = [f"{row['event_date'] or '日期不明'} [{row['event_type']}] {row['title'][:90]}"
+             for row in rows[:6]]
+    return _section("events", "情报事件", PRESENT, facts=facts,
+                    evidence=[{"table": "intel_event", "key": subject, "rows": len(rows)}])
+
+
+def _open_questions(sections: Sequence[Section]) -> Section:
+    """What this record could not answer, written as questions rather than as prose."""
+    gaps = [f"{section.title}：{section.gap}" for section in sections
+            if section.status != PRESENT and section.gap]
+    if not gaps:
+        return _section("open_questions", "待答问题", ABSENT,
+                        gap="本轮九节都有证据；深度问题（结构变化、工艺、算法）不在本记录范围")
+    return _section("open_questions", "待答问题", PRESENT,
+                    facts=[f"{index + 1}. {gap}" for index, gap in enumerate(gaps)],
+                    evidence=[])
+
+
+@dataclass
+class ResearchRecord:
+    subject: str
+    title: str
+    sections: list[Section]
+
+    @property
+    def facts_count(self) -> int:
+        return sum(len(section.facts) for section in self.sections if section.section_id != "open_questions")
+
+    @property
+    def gaps_count(self) -> int:
+        return sum(1 for section in self.sections if section.status != PRESENT)
+
+    @property
+    def evidence_count(self) -> int:
+        return sum(len(section.evidence) for section in self.sections)
+
+    def as_dict(self) -> dict[str, Any]:
+        return {"subject": self.subject, "title": self.title,
+                "sections": [section.as_dict() for section in self.sections],
+                "facts_count": self.facts_count, "gaps_count": self.gaps_count,
+                "evidence_count": self.evidence_count}
+
+
+def research_subject(radar_db: str | Path, reference_db: str | Path, subject: str,
+                     *, title: str = "") -> ResearchRecord:
+    """Build the nine sections for one submission number. Reads only; writes nothing."""
+    store = _ro(reference_db)
+    radar = _ro(radar_db)
+    try:
+        identity = _identity_section(store, subject)
+        product_code = None
+        pma = store.execute("SELECT product_code, applicant, trade_name FROM pma_approval"
+                            " WHERE pma_number = ? LIMIT 1", (subject,)).fetchone()
+        if pma:
+            product_code = pma["product_code"]
+            company = pma["applicant"]
+            brand = pma["trade_name"]
+        else:
+            company = brand = None
+            row = store.execute("SELECT name FROM product_name WHERE k_number = ?", (subject,)).fetchone()
+            brand = row["name"] if row else None
+
+        sections = [
+            identity,
+            _regulatory_section(store, radar, subject),
+            _specs_section(radar, subject),
+            _lineage_section(store, subject),
+            _failures_section(store, product_code),
+            _patents_section(store, company),
+            _papers_section(store, brand, company),
+            _events_section(radar, subject),
+        ]
+        sections.append(_open_questions(sections))
+        return ResearchRecord(subject=subject, title=title or f"{subject} 研究记录", sections=sections)
+    finally:
+        store.close()
+        radar.close()
+
+
+def save_report(db: str | Path, record: ResearchRecord, *, task_id: str = "", kind: str = "device",
+                generated_at: str | None = None) -> str:
+    connection = sqlite3.connect(str(db))
+    try:
+        connection.executescript(RESEARCH_SCHEMA)
+        report_id = f"{kind}:{record.subject}:{(generated_at or _now())}"
+        payload = record.as_dict()
+        with connection:
+            connection.execute(
+                "INSERT OR REPLACE INTO research_report(report_id, task_id, kind, subject, title,"
+                " generated_at, sections, facts_count, gaps_count, evidence_count)"
+                " VALUES(?,?,?,?,?,?,?,?,?,?)",
+                (report_id, task_id or None, kind, record.subject, record.title,
+                 generated_at or _now(), json.dumps(payload["sections"], ensure_ascii=False),
+                 record.facts_count, record.gaps_count, record.evidence_count))
+        return report_id
+    finally:
+        connection.close()
