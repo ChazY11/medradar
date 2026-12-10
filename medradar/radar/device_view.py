@@ -1012,6 +1012,49 @@ def summarise_document(corpus_root: str | Path | None, k_number: str) -> Documen
 
 
 # ------------------------------------------------------------------- failures
+def official_documents(reference, submission_id: str, *,
+                       limit: int = 12) -> list[dict[str, Any]]:
+    """某个提交编号（K/P/DEN）的**官方文件段落**，带证据等级。
+
+    这是指令 §6 的 Level A 通路在器械视图里的入口：文件 → 段落 → 原文片段 → 等级 + 依据。
+    与 `failure_history` / `patent_history` / `trial_history` 同一形状：**没有数据就返回空列表**，
+    不抛异常、不编造占位内容。
+
+    注意：`DeviceRef` 目前只有 UDI 侧标识（device_key / di），不带 FDA 提交编号；
+    调用方必须显式给出 `submission_id`。把 UDI 产品关联到提交编号是下一步的实体工作，
+    这里不做猜测性匹配——猜错会把别人的段落挂到这款产品上。
+    """
+    identifier = str(submission_id or "").strip().upper()
+    if not identifier:
+        return []
+    # 路径解析**不在** try 里：句柄给不出库路径是调用方的错，必须让它看到。
+    path = _reference_path(reference)
+    try:
+        from medradar.radar import fda_documents
+        connection = fda_documents.connect(path)
+    except Exception:
+        return []
+    try:
+        rows = fda_documents.trace(connection, identifier)
+    except Exception:
+        return []
+    finally:
+        connection.close()
+    return [row for row in rows if row.get("section_name")][:int(limit)]
+
+
+def _reference_path(reference) -> str:
+    """从 reference 句柄里取底层数据库路径——取不到就抛，让调用方看到真实原因。"""
+    for attribute in ("path", "db_path", "filename"):
+        value = getattr(reference, attribute, None)
+        if isinstance(value, str) and value:
+            return value
+        uri = getattr(value, "uri", None)
+        if isinstance(uri, str) and uri:
+            return uri
+    raise RuntimeError("reference 句柄没有可用的数据库路径")
+
+
 def failure_history(reference, ref: DeviceRef) -> FailureHistory:
     """Model-exact first, then the brand family, and say which one answered."""
     from .failure_index import failures_for_brand, failures_for_model
