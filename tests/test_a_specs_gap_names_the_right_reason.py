@@ -64,14 +64,32 @@ def _specs(radar: Path, reference: Path, subject: str) -> Section:
     return next(section for section in record.sections if section.section_id == "specs")
 
 
-def test_a_pma_says_the_lane_does_not_exist_and_quotes_the_measured_coverage(tmp_path):
+def test_a_pma_without_an_archived_ssed_says_the_lane_exists_and_the_document_does_not(tmp_path):
+    """Round 734 built the PMA lane, so "no lane" is no longer an honest reason for a missing row."""
     radar = _radar(tmp_path, [("K231029", 5, 337, 7)])
     reference = _reference(tmp_path)
     specs = _specs(radar, reference, "P010031")
     assert specs.status == UNKNOWN
-    assert "PMA SSED" in specs.gap
-    assert "51,572" in specs.gap and "47.4%" in specs.gap
-    assert "还没有这一路" in specs.gap
+    assert "没有归档在本库" in specs.gap
+    assert "参数提取通道存在" in specs.gap
+
+
+def test_a_pma_with_a_row_reports_a_lower_bound_and_says_so(tmp_path):
+    """Snippet sections are truncated at 1,200 characters, so the count is a floor, not a total."""
+    radar = _radar(tmp_path, [("P120003", 1, 9, 0)])
+    reference = _reference(tmp_path)
+    specs = _specs(radar, reference, "P120003")
+    assert specs.status == "present"
+    assert "下界" in specs.facts[1]
+    assert "1,200" in specs.facts[1]
+
+
+def test_a_pma_whose_snippets_yielded_nothing_is_absent_not_unknown(tmp_path):
+    radar = _radar(tmp_path, [("P200041", 4, 0, 0)])
+    reference = _reference(tmp_path)
+    specs = _specs(radar, reference, "P200041")
+    assert specs.status == ABSENT
+    assert "没有带单位的数值" in specs.gap
 
 
 def test_a_k_number_outside_the_corpus_is_a_coverage_statement(tmp_path):
