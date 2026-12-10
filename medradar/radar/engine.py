@@ -124,6 +124,14 @@ def _ingest_statement(report: IngestReport) -> str:
     )
 
 
+def _is_ledger_busy(error: BaseException) -> bool:
+    """Kept as a name here because the engine is where a lock used to be blamed on the source; one definition
+    lives in `ledger.is_ledger_busy`."""
+    from .ledger import is_ledger_busy
+
+    return is_ledger_busy(error)
+
+
 def ingest(
     adapters: Sequence[Any],
     ledger: ObservationLedger,
@@ -163,6 +171,26 @@ def ingest(
         try:
             result = run_source(adapter, ctx, resume=resume)
         except Exception as error:  # noqa: BLE001 - an adapter crash is contained here
+            if _is_ledger_busy(error):
+                # Round 738. The source did not fail; we could not write. Recording a failure here would be (a) a
+                # claim about a source we never asked, (b) another write, to the database that is already locked -
+                # the error path raising the error it handles. Wait, say so, and let the next cycle try.
+                result = {
+                    "source": adapter.source_id,
+                    "status": "DEFERRED",
+                    "outcome": "DEFERRED_LEDGER_BUSY",
+                    "counters": {},
+                    "errors": [{"phase": "adapter", "kind": "LEDGER_BUSY",
+                                "message": str(error)[:400]}],
+                    "deferred_reason": "the ledger was busy (another writer held the lock); nothing is claimed "
+                                       "about this source",
+                }
+                try:
+                    log(f"[{adapter.source_id}] deferred: ledger busy ({error}); no failure recorded")
+                except Exception:  # pragma: no cover
+                    pass
+                report.sources.append(result)
+                continue
             ledger.note_source_failure(
                 adapter.source_id, run_id=None,
                 message=f"adapter crashed: {type(error).__name__}: {error}",

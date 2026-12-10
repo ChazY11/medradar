@@ -558,6 +558,21 @@ def _refuse_identity_conflict(con: sqlite3.Connection, record: "RawRecord", obs_
     )
 
 
+def is_ledger_busy(error: BaseException) -> bool:
+    """Is this SQLite telling us another writer holds the lock?
+
+    Matched on the message because sqlite3 gives no error code here: `OperationalError` covers "database is
+    locked" (SQLITE_BUSY), "database table is locked" and "database is busy", and all three mean the same thing
+    to us - wait, do not record. A genuine breakage ("no such table") is not busy and must stay a failure.
+    """
+    import sqlite3 as _sqlite3
+
+    if not isinstance(error, _sqlite3.OperationalError):
+        return False
+    text = str(error).lower()
+    return "locked" in text or "busy" in text
+
+
 @dataclass(frozen=True)
 class LedgerCounts:
     observations: int
