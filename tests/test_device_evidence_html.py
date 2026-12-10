@@ -1,0 +1,83 @@
+"""设备页两块证据 HTML：级别分开、0 也写出来、缺数据不 500。
+
+ENG-241 的背景：生产设备页实测 `官方文件段落 × 0 · 标题级直接研究 × 0`——
+`build()` 已经算出 `official` 与 `papers[..].direct`，但 `pages.py` 不读这两个字段，
+所以 Level A/B 只存在于 CLI 视图里。这个模块先把 HTML 做成可单测的纯函数。
+"""
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+
+from medradar.radar import device_evidence_html as view  # noqa: E402
+
+
+def _timeline(official=None, direct=None):
+    class _History:
+        def __init__(self, rows):
+            self.direct = rows
+
+    class _Timeline:
+        pass
+
+    timeline = _Timeline()
+    timeline.official = official or {}
+    timeline.papers = {"udi:1": _History(direct or [])}
+    return timeline
+
+
+def test_level_a_block_carries_level_span_and_snippet():
+    html = view.render_official_sections({"P230030": [{
+        "section_name": "principles_of_operation", "char_start": 5618, "char_end": 17311,
+        "snippet": "AGENT DCB provides mechanical expansion", "evidence_level": "A",
+        "evidence_basis": "FDA PMA SSED 原文"}]})
+    assert "官方文件段落（Level A）" in html
+    assert "[A]" in html and "principles_of_operation" in html
+    assert "5618-17311" in html, "字符区间是读者核对的唯一坐标"
+    assert "mechanical expansion" in html
+
+
+def test_level_a_is_silent_when_there_is_nothing():
+    assert view.render_official_sections({}) == ""
+
+
+def test_level_b_writes_an_honest_zero():
+    html = view.render_direct_papers([])
+    assert "标题级直接研究（Level B）" in html
+    assert "0 篇" in html, "这一档为 0 也是信息，不能靠省略表达"
+
+
+def test_level_b_links_pubmed_when_a_pmid_exists():
+    html = view.render_direct_papers([{"year": "2026", "pmid": "41397490",
+                                       "title": "Watchman FLX versus Amplatzer amulet"}])
+    assert "pubmed.ncbi.nlm.nih.gov/41397490" in html
+    assert "Watchman FLX versus Amplatzer amulet" in html
+
+
+def test_the_two_levels_are_separate_headings_never_one_count():
+    html = view.render_evidence_blocks(_timeline(
+        official={"P1": [{"section_name": "device_description", "char_start": 1, "char_end": 9,
+                          "snippet": "x" * 40, "evidence_level": "A"}]},
+        direct=[{"year": "2026", "pmid": "1", "title": "t"}]))
+    assert html.count("官方文件段落（Level A）") == 1
+    assert html.count("标题级直接研究（Level B）") == 1
+    assert "共" not in html, "两块不能合并出一个总数"
+
+
+def test_a_timeline_without_the_new_fields_does_not_raise():
+    class _Bare:
+        pass
+
+    html = view.render_evidence_blocks(_Bare())
+    assert "标题级直接研究（Level B）" in html, "缺字段时 Level B 仍要如实写 0"
+    assert "官方文件段落" not in html, "没有官方文件就整块不出现"
+
+
+def test_html_is_escaped():
+    html = view.render_direct_papers([{"year": "2026", "pmid": "1",
+                                       "title": "<script>alert(1)</script>"}])
+    assert "<script>" not in html, "论文标题来自外部，必须转义"
+    assert "&lt;script&gt;" in html
