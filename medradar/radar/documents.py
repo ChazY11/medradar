@@ -121,6 +121,10 @@ class DocumentRecord:
     sections: dict[str, str] = field(default_factory=dict)
     from_cache: bool = False
     note: str | None = None
+    #: Round 625. True when the text after the FDA cover letter arrived through a broken font and was recovered by
+    #: `pdf_shift`. Recorded because the recovery is not lossless: letters come back, digits do not (they used a
+    #: different font whose mapping is gone, not shifted). A page that shows a decoded sentence must say so.
+    text_was_shifted: bool = False
 
     @property
     def text(self) -> str:
@@ -139,6 +143,8 @@ class DocumentRecord:
             "pdf": self.pdf.summary() if self.pdf else None,
             "from_cache": self.from_cache,
             "note": self.note,
+            # Carried out to the sidecar so the page can say 「这段文字是恢复出来的，数字缺失」.
+            "text_was_shifted": self.text_was_shifted,
         }
 
 
@@ -285,7 +291,19 @@ def fetch_510k_summary(fetcher, k_number: str, *, store: DocumentStore | None = 
     record.pdf = parsed
     if parsed.has_text_layer:
         record.status = "text"
-        record.sections = split_sections(parsed.text)
+        # Round 625. **Some summaries come through a font whose ToUnicode map is wrong, and the shift is
+        # reversible.** Measured 2026-12-10 on `510k_summary_K263827.txt` (FARA DRIVE+ Steerable Sheath): every
+        # letter after `Enclosure` was exactly +29 in ASCII, so `7KH GHYLFH` is `The device` and the device
+        # description — the answer to 「这个产品是什么，怎么工作的」 — was in the file all along. The page told
+        # the reader 「PDF 字体编码错乱」 and stopped there.
+        #
+        # Decoding happens before splitting, so the splitter sees ordinary headings. `decoded` is carried on the
+        # record (see `pdf_shift`) because a decoded sentence has holes where the digits were: those digits used a
+        # different font whose mapping is lost, not shifted. A reader must be told.
+        from .pdf_shift import decode_document
+
+        recovered, record.text_was_shifted = decode_document(parsed.text)
+        record.sections = split_sections(recovered)
     else:
         record.status = "no_text_layer"
         record.note = f"pdf reason={parsed.reason}; needs OCR"
