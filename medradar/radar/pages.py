@@ -4767,6 +4767,7 @@ def device_dossier(timeline: Any, *, query: str, store: Any = None,
 
 {_unknown_summary_block(clearances=timeline.clearances, failures=failures,
                         trials=trials, patents=patents, papers=papers)}
+{gaps}
 
 <!-- Round 6 (programme): these two blocks are about the field and the code, not about this device, and they used to sit above the
      device's own record - measured on /device?query=K213506, the field word-cloud started at character 409 and 「1 · 批文与规格」 at 1008, so a
@@ -4777,7 +4778,7 @@ def device_dossier(timeline: Any, *, query: str, store: Any = None,
 {_field_topics_line(timeline, store)}
 {_code_peers_block(code_peers or {}, head, code_peers_gap)}
 
-{f'<h2>无法回答的部分</h2>{gaps}' if gaps else ''}
+
 
 {others}
 """
