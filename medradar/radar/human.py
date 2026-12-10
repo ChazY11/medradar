@@ -90,9 +90,11 @@ def _now() -> str:
 
 def _clean_filter(value: Any) -> dict[str, Any]:
     """Only the fields the feed understands, so a saved filter cannot smuggle anything else."""
+    #: `specialty` is the one key that is not a supply-side facet: it names a *reader's* field, and the feed
+    #: turns it into the word list that field publishes (`medradar/radar/specialties.py`).
     allowed = {"scope", "source", "topic", "company", "record_type", "confirmation",
                "change_state", "published_from", "published_to", "observed_from",
-               "observed_to", "min_confidence", "q", "order"}
+               "observed_to", "min_confidence", "q", "order", "specialty"}
     if not isinstance(value, Mapping):
         return {}
     out: dict[str, Any] = {}
@@ -145,7 +147,17 @@ class HumanStore:
             raise ValueError("a watchlist needs a name")
         if len(name) > 80:
             raise ValueError("the name is longer than 80 characters")
-        payload = json.dumps(_clean_filter(filt), ensure_ascii=False, sort_keys=True)
+        cleaned = _clean_filter(filt)
+        specialty = cleaned.get("specialty")
+        if specialty:
+            # A saved direction must exist: silently dropping it widened a subscription to the whole feed
+            # (measured 2026-12-11: a misspelt key returned total 321, identical to no filter).
+            from .specialties import BY_KEY
+
+            if str(specialty) not in BY_KEY:
+                raise ValueError(
+                    f"unknown specialty {specialty!r}; known: {', '.join(sorted(BY_KEY))}")
+        payload = json.dumps(cleaned, ensure_ascii=False, sort_keys=True)
         now = _now()
         if watchlist_id:
             row = self.con.execute("SELECT id FROM watchlist WHERE id = ?", (watchlist_id,)).fetchone()
