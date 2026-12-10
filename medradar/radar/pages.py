@@ -1251,9 +1251,61 @@ def _generation_diff_block(number: str, summary: Any) -> str:
     if mine == 0:
         return head + ('<p class="muted small"><b>这一代自己的正文里没有可比的带单位数值</b>，'
                        '所以两代无法按量对齐。不是「没有变化」。</p>')
+
+    # Round 732. **The block explained the gap but never computed anything.** Measured after round 731: the
+    # function `lineage.generation_diff` was written and unit-tested, and no page called it — so the sentence
+    # 「本页只能确认这一代写了什么」 was true of the code, not of the data. Round 731's record called this
+    # 「未验证」; the accurate word was 「未实现」.
+    #
+    # The predecessor's sidecar is read through `device_view._sidecar`, which already exists — not a new reader
+    # (round 705's lesson: I rebuilt a table that already existed and was 13× thinner).
+    corpus = _os.environ.get("MEDRADAR_CORPUS") or "/srv/medradar/intel/corpus510k"
+    diff_rows: list[str] = []
+    compared: list[str] = []
+    their_total = 0
+    try:
+        from . import lineage as _lineage
+        from .device_view import _sidecar
+        from .specs import specs_from_sections
+
+        for row in parents[:4]:
+            parent = str(row.get("predicate_k") or "")
+            document = _sidecar(corpus, parent)
+            if not document:
+                continue
+            theirs = specs_from_sections(parent, document.get("sections") or {}).to_dict()
+            other = int(theirs.get("count") or 0)
+            if not other:
+                continue
+            compared.append(parent)
+            their_total += other
+            delta = _lineage.generation_diff(theirs.get("by_quantity") or {},
+                                             here.get("by_quantity") or {})
+            for kind, label in (("changed", "变了"), ("new", "本代新增"), ("gone", "本代没有")):
+                for item in delta.get(kind) or []:
+                    diff_rows.append(
+                        f'<tr><td class="nw">{esc(label)}</td>'
+                        f'<td class="nw"><code>{esc(str(item.get("quantity")))}</code></td>'
+                        f'<td class="small">{esc(str(item.get("value")))}</td></tr>')
+    except Exception:  # noqa: BLE001 - a missing corpus must not cost the section
+        compared, diff_rows = [], []
+
+    if compared and diff_rows:
+        return head + (
+            f'<p class="muted small">与 <b>{"、".join(esc(c) for c in compared)}</b> 逐项对比'
+            f'（这一代 {n(mine)} 条，上一代 {n(their_total)} 条）。'
+            '「变了」是同一个量在两边都有但取值不同；「本代新增」是上一代没有这个量；'
+            '「本代没有」是上一代有这个量而这一代没有。<b>这不是性能优劣的判断。</b></p>'
+            '<table><thead><tr><th>类别</th><th>量</th><th>值</th></tr></thead>'
+            f'<tbody>{"".join(diff_rows[:24])}</tbody></table>')
+    if compared:
+        return head + (f'<p class="muted small">读过 <b>{"、".join(esc(c) for c in compared)}</b> 的正文，'
+                       '两代的带单位数值在「量」上没有可对齐的差别——'
+                       '<b>这仍不等于「没有变化」</b>：两代可能改的是定性描述而不是参数。</p>')
     return head + ('<p class="muted small">这一代有 <b>'
-                   f'{n(mine)}</b> 条参数；上一代的正文若不在已归档的 51,320 份侧车里，'
-                   '差异就算不出来。<b>本页只能确认这一代写了什么，不能确认变了什么。</b></p>')
+                   f'{n(mine)}</b> 条参数；上面这些前代的正文不在已归档的侧车语料里，'
+                   '所以差异算不出来。<b>本页只能确认这一代写了什么，不能确认变了什么——'
+                   '这是「我们没有它的正文」，不是「没有变化」。</b></p>')
 
 
 def _successors_block(k_number: str) -> str:
