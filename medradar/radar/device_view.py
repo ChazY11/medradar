@@ -217,6 +217,17 @@ class PatentHistory:
     recent: list[dict[str, Any]] = field(default_factory=list)
     method: str = "none"
     gap: str | None = None
+    #: Round 664. How many records the patent source returns for this **search name**, and how many the
+    #: harvester has actually taken. Both come from `patent_query_total`, which `/ops` has been reading since
+    #: it existed. Measured 2026-12-10: `Boston Scientific reported=125,037 fetched=10` — the 「9 件」 on a
+    #: device page is ten fetched rows out of 125,037, and 「this company holds few patents」 and 「we took a
+    #: small sample」 are opposite conclusions about a competitor.
+    #:
+    #: **`reported` is a name-match count, not a portfolio size.** It counts what the source returns for this
+    #: search string; subsidiaries, spelling variants and unrelated companies sharing the name all land in it.
+    #: Any page printing it must say so, or it becomes one more number about the wrong subject.
+    reported: int | None = None
+    fetched: int | None = None
     #: The European Publication Server answer, kept separate rather than merged into `patents`. A count that
     #: mixes granted US patents with European applications is a number about nothing.
     european: "PatentHistory | None" = None
@@ -1349,7 +1360,8 @@ def patent_history(reference, ref: DeviceRef, *, limit: int = 5,
             if result["patents"]:
                 return PatentHistory(available=True, organization=str(candidate),
                                      patents=int(result["patents"]), recent=result["recent"],
-                                     method=str(result["method"]), european=european)
+                                     method=str(result["method"]), european=european,
+                                     reported=result.get("reported"), fetched=result.get("fetched"))
             searched_for_any += int(result.get("searched_for") or 0)
 
     if european is not None:

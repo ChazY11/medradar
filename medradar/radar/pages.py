@@ -1440,14 +1440,20 @@ def _patent_source_line(patents: Any) -> str:
     #     DEPUY SPINE, LLC               reported=124,922  fetched=80
     #     Boston Scientific              reported=125,037  fetched=10   ← the 「9 件」 on this page
     #
-    # `reported` is what the source says this assignee holds; `fetched` is what the harvester has taken. For
-    # Boston Scientific that is 10 of 125,037 — 0.008 %. A reader shown 「9 件」 has no way to tell a small
-    # portfolio from a small sample, and those are opposite conclusions about a competitor.
-    #
-    # No number is printed here on purpose: the per-assignee ratio lives in `/ops` (「专利抓取」), and writing
-    # `fetched=80` into this sentence would make the page wrong the first time the nightly budget changes.
-    # `PatentHistory` carries no `fetched` field today; until it does, the sentence names the fact and points
-    # at the measurement rather than restating it from memory.
+    # Round 664 gave `PatentHistory` the two numbers, so the sentence can now state the ratio itself instead of
+    # pointing elsewhere. What it must **not** say is 「这家公司有 125,037 件专利」: `reported` is how many records
+    # the source returns for this **search name**, and a name match collects subsidiaries, spelling variants and
+    # unrelated companies that happen to share it. Calling that a portfolio size would be one more number about
+    # the wrong subject.
+    _reported = getattr(patents, "reported", None)
+    _fetched = getattr(patents, "fetched", None)
+    if _reported and _fetched is not None:
+        return (f"来源：专利数据库按受让人匹配。<b>这是抽样，不是这个受让人的全部专利</b>——"
+                f"源对这个检索名返回 {_reported:,} 条记录，我们取回了 {_fetched:,} 条；"
+                f"下面列的是取回部分里最近的几件。"
+                "<span class=\"muted\">那 "
+                f"{_reported:,} 是<b>按名字命中的记录数</b>（子公司、拼写变体、同名他司都在里面），"
+                "不是这家公司在全球持有的专利总数。</span>")
     return ("来源：专利数据库按受让人匹配。"
             "<b>这是抽样，不是这个受让人的全部专利</b>——"
             "抓取按每晚固定预算推进，每家只取了最近的一批；"

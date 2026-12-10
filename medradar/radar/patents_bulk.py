@@ -358,8 +358,29 @@ def patents_for_assignee(reference, name: str, *, limit: int = 10,
     searched = reference.conn.execute(
         "SELECT COUNT(DISTINCT patent_id) FROM bulk_patent_assignee "
         "WHERE organization_norm = ? AND assignee_type = 'query_matched'", (key,)).fetchone()[0]
+    # Round 664. **The denominator was already stored and never read back to the page.**
+    #
+    # `patent_query_total` has held `reported` and `fetched` per search name since the harvester started writing
+    # them, and only `/ops` read them. Measured 2026-12-10: `Boston Scientific reported=125,037 fetched=10`, so
+    # the 「9 件」 on a device page is 10 fetched rows out of 125,037 the source reports — a reader cannot tell
+    # that from the count alone, and 「this company holds few patents」 and 「we took a small sample」 are opposite
+    # conclusions about a competitor.
+    #
+    # **`reported` is not the company's worldwide patent count.** It is how many records the source returns for
+    # this **search string**, which is a name match — subsidiaries, spelling variants and unrelated companies that
+    # share the name all land in it. The page must say that; printing it as 「公司有 125,037 件专利」 would be a
+    # textbook 「一个数在对错的题目上」.
+    reported = fetched = None
+    try:
+        row = reference.conn.execute(
+            "SELECT reported, fetched FROM patent_query_total WHERE assignee = ?", (name,)).fetchone()
+        if row:
+            reported, fetched = int(row[0] or 0), int(row[1] or 0)
+    except Exception:  # noqa: BLE001 - a store without the table simply has no denominator
+        pass
     return {"organization": name, "patents": int(total), "recent": recent,
             "searched_for": int(searched), "variants": variants,
+            "reported": reported, "fetched": fetched,
             "method": ("applicant_with_variants" if variants
                        else "disambiguated_assignee" if total else "no_applicant_row")}
 
