@@ -4314,16 +4314,35 @@ def device_dossier(timeline: Any, *, query: str, store: Any = None,
             '「集团级」意味着这是整个集团的试验数，不是这一法人。</p>')
 
     if not getattr(patents, "patents", 0):
-        # Round 100: 批文 and 规格 already explained their zero in this block; 专利 did not, and `card()` deliberately drops a note on a zero
-        # ("0 失效记录 · 品牌族匹配" is noise), so the reason existed only sixty lines further down in §4.
+        # Round 100: 批文 and 规格 already explained their zero in this block; 专利 did not, and `card()` deliberately hides a zero note, so the reason existed only sixty lines further down in §4.
+        #
+        # Round 671. **Three of the four gap codes fell through to the one sentence that blames the company.**
+        #
+        # `device_view` defines four codes; this dictionary matched one exactly and one by a spelling that does
+        # not exist:
+        #
+        #     GAP_NO_PATENT_MATCH    = "no_patent_for_this_assignee"     → matched
+        #     GAP_NO_PATENT_SOURCE   = "patent_bulk_tables_absent"      → dict said "patent_tables_absent" ✗
+        #     GAP_PATENT_NOT_FETCHED = "patent_assignee_not_fetched"    → absent ✗
+        #     GAP_PATENT_CREDENTIAL  = "patent_source_needs_credential" → absent ✗
+        #
+        # All three landed on 「专利表里没有这个受让人的记录」 — a statement about the company, printed for three
+        # conditions that are all statements about **us**: the tables were never imported, we never searched this
+        # name, or the source needs a credential this deployment does not have. 「我们没搜」 written as 「它没有」
+        # is exactly the substitution the evidence discipline forbids.
         _gap = str(getattr(patents, "gap", "") or "")
         zero_notes.append(
             {
                 "no_patent_for_this_assignee":
                     "专利 0：这个公司名我们搜过，专利库按受让人没有命中。"
                     "<b>这不是它没有专利</b>——是这次检索没有返回。",
-                "patent_tables_absent":
+                "patent_bulk_tables_absent":
                     "专利 0：专利表没有导入，所以这一栏<b>不知道</b>，不是「没有」。",
+                "patent_assignee_not_fetched":
+                    "专利 0：<b>这个公司名我们还没有搜过</b>，所以这一栏是空的——"
+                    "空的不是它的专利，是我们的检索。",
+                "patent_source_needs_credential":
+                    "专利 0：这条来源需要凭据才能查，这个部署里没有配置，所以这一栏<b>不知道</b>。",
             }.get(_gap, "专利 0：专利表里没有这个受让人的记录。"))
 
     zero_notes_html = "".join(f'<p class="small muted">{item}</p>' for item in zero_notes)
