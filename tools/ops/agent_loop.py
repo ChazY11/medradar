@@ -179,7 +179,18 @@ def run_round(repo: Path, objective: str, max_steps: int, log_dir: Path) -> dict
              "steps": 0, "tool_calls": 0}
     max_tokens = int(os.environ.get("AGENT_MAX_TOKENS_PER_ROUND", "600000"))
 
+    nudge_at = max(1, max_steps - 2)
     for step in range(1, max_steps + 1):
+        # 第 267 轮实测：这个 agent 很少自己收口——最近 5 轮的 `finish_round` 出现次数是 **0**，
+        # 于是一轮跑满 40 步、usage.jsonl 里却不留记录（成本账本滞后于真实消耗）。
+        # 所以在步数将尽时**明确要求它收口**，而不是等它自觉。
+        if step == nudge_at:
+            messages.append({"role": "user", "content": (
+                "Step budget is nearly exhausted. Stop exploring and call finish_round NOW with what "
+                "you actually have: summary, changed, verified (true only if you ran the check), "
+                "evidence with the command output, and remaining. Do not call any other tool.")})
+            transcript.append(f"\n## nudge at step {step}: ask for finish_round")
+            flush()
         print(f"  step {step}: calling model ({len(messages)} messages)", flush=True)
         response = _post({"model": MODEL, "messages": messages, "tools": TOOLS,
                           "tool_choice": "auto", "max_tokens": 8192})

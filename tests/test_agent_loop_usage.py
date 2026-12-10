@@ -73,3 +73,30 @@ def test_a_bare_gh_pr_merge_is_refused(tmp_path):
     result = agent_loop._shell(tmp_path, "gh pr merge 42 --squash", None)
     assert result.startswith("refused:"), result
     assert "gh pr merge" in result
+
+
+def test_the_loop_asks_for_finish_round_before_the_budget_runs_out(monkeypatch, tmp_path):
+    """第 267 轮实测：这个 agent 最近 5 轮里 finish_round 出现 0 次，成本记不上账。
+
+    所以步数将尽时必须**明确要求**它收口——而不是等它自觉。
+    """
+    seen: list[list[dict]] = []
+    call = {"id": "1", "function": {"name": "run_shell", "arguments": json.dumps({"cmd": "true"})}}
+
+    def fake_post(payload):
+        seen.append(list(payload["messages"]))
+        return {"choices": [{"message": {"content": "", "tool_calls": [call]}}],
+                "usage": {"prompt_tokens": 10, "completion_tokens": 5}}
+
+    monkeypatch.setattr(agent_loop, "_post", fake_post)
+    monkeypatch.setattr(agent_loop, "_context", lambda repo: "state")
+    monkeypatch.setenv("AGENT_MAX_TOKENS_PER_ROUND", "99999999")
+
+    agent_loop.run_round(tmp_path, "objective", max_steps=5, log_dir=tmp_path / "l")
+
+    nudges = [m for messages in seen for m in messages
+              if m.get("role") == "user" and "finish_round NOW" in str(m.get("content"))]
+    assert nudges, "步数将尽时必须出现收口要求"
+    # 提醒出现在第 3 次调用（max_steps-2）之后的上下文里
+    assert any("finish_round NOW" in str(m.get("content"))
+               for m in seen[2]), "第 3 次调用前应当已经注入提醒"
