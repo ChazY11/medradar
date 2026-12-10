@@ -625,12 +625,19 @@ def resolve(reference, query: str, *, limit: int = 25,
             # is the only shape that still pays for a full scan.
             bounds = _prefix_bounds(text)
             if bounds:
+                # Round 668. **A prefix hit is not an exact hit, and the column now says which.**
+                #
+                # _prefix_bounds builds a half-open range (>= x AND < y) — a real prefix test, not a
+                # narrowing, so the previous round's worry was wrong. But 「注册表里有一个名字以你输入的字符串
+                # 开头」 and 「注册表里有这个名字」 are still two different facts: MICRA VR lands on Micra™ VR2
+                # by prefix, and a reader who is deciding whether the register knows 「MICRA VR」 deserves to see
+                # that it only knows a longer name beginning with it.
                 add(_query(reference,
                            "SELECT * FROM udi_device WHERE brand_name >= ? AND brand_name < ? "
-                           "LIMIT ?", (bounds[0], bounds[1], limit)), "brand_name")
+                           "LIMIT ?", (bounds[0], bounds[1], limit)), "brand_name_prefix")
                 add(_query(reference,
                            "SELECT * FROM udi_device WHERE company_name >= ? AND company_name < ? "
-                           "LIMIT ?", (bounds[0], bounds[1], limit)), "company_name")
+                           "LIMIT ?", (bounds[0], bounds[1], limit)), "company_name_prefix")
             if not refs and not cjk:
                 # Round 25: the device table holds **four** company spellings that `udi_company` does not (measured: 12,392 distinct against
                 # 12,537 rows, and the four are alternate spellings of labelers already there). The old code found them with a

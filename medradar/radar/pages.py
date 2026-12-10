@@ -1163,7 +1163,14 @@ def _matched_by_label(value: str | None) -> str:
         used = text.split(":", 1)[1]
         return f"品牌（按「{used}」收窄——你输入的名字比注册表长）"
     return {
-        "brand_name": "品牌名", "version_or_model": "型号", "catalog_number": "目录号",
+        "brand_name": "品牌名（精确）",
+        # Round 668. A prefix range is a real prefix test, but it still answers a slightly different question
+        # than an exact hit: `MICRA VR` lands on `Micra™ VR2` because the registered name *begins with* what was
+        # typed. Saying so costs four characters and stops the page from implying the register knows the shorter
+        # name.
+        "brand_name_prefix": "品牌名（注册名以它开头）",
+        "company_name_prefix": "公司名（注册名以它开头）",
+        "version_or_model": "型号", "catalog_number": "目录号",
         "company_name": "公司名", "labeler_duns": "DUNS", "di": "DI",
         "submission_number": "批文号", "cdrh_docs_summary": "CDRH 文档摘要",
     }.get(text, text)
