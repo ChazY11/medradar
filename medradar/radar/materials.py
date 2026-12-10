@@ -180,6 +180,24 @@ COMPONENT_TERMS: dict[str, str] = {
     # implants and fixation
     "screw": "screw", "plate": "plate", "rod": "rod", "cage": "cage", "spacer": "spacer",
     "liner": "liner", "insert": "insert", "suture": "suture", "patch": "patch", "graft": "graft",
+    # Round 741. **Ten words judged one by one against their own sentences, not by frequency.**
+    #
+    # Measured 2026-12-10 on 2,500 sidecars: the vocabulary covered 31.5 % of documents. These ten were the
+    # highest-frequency candidates whose example sentence shows a real constituent —
+    #   `strip` 108 「UTI Test Strips」 · `coating` 91 「Plasma Spray Coating」 · `adhesive` 68 「An adhesive
+    #   combines the upper…」 · `chamber` 67 「humidification chamber」 · `mesh` 53 「Surgical mesh」 ·
+    #   `cartridge` 32 「reagent cartridge」 · `lancet` 10 「test strip, lancet and lancing device」 ·
+    #   `gasket` 1 「Gasket - The gasket maintains…」 — plus two functional modules the question asks about,
+    #   `software` 383 and `algorithm` 59.
+    #
+    # **Four candidates with higher counts were rejected**, and the reason matters: `spring` 1,178 is 「Silver
+    # Spring, MD」, the FDA address; `cap` 516 is 「scapula」; `seal` 137 is 「diaphyseal」; `bladder` 34 is
+    # anatomy, not device. The first three came from a plain substring count in my measuring script — the
+    # module's own matcher is `\b`-anchored at the start and never matched them. **A frequency table is not a
+    # judgement; it is a list of words that occur.**
+    "strip": "strip", "coating": "coating", "adhesive": "adhesive", "chamber": "chamber",
+    "mesh": "mesh", "cartridge": "cartridge", "lancet": "lancet", "gasket": "gasket",
+    "software": "software", "algorithm": "algorithm",
 }
 
 
