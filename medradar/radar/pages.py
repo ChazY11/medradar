@@ -1451,7 +1451,7 @@ def _patent_source_line(patents: Any) -> str:
     return ("来源：专利数据库按受让人匹配。"
             "<b>这是抽样，不是这个受让人的全部专利</b>——"
             "抓取按每晚固定预算推进，每家只取了最近的一批；"
-            "实际取回多少、源报告多少，在 <a href=\"/ops\">运维状态的「专利抓取」</a> 里。")
+            "实际取回多少、源报告多少，在 <a href='/ops'>运维状态的「专利抓取」</a> 里。")
 
 
 def _maude_coverage_note(state: Mapping[str, Any]) -> str:
