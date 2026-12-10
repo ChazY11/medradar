@@ -238,8 +238,22 @@ def ledger_html(rows: list[dict[str, Any]]) -> str:
     # the device itself** — company-level instead of device-level, a body mention instead of a title, one swept
     # window instead of the register. That is a single sentence a reader can hold, and the `why` column carries
     # which grade each row actually reached.
-    return ('<div class="card"><h4>17 个问题，这一页答了哪几条</h4>'
-            f'<p class="small muted">{summary} —— '
+    # Round 693. **The heading said 17 and the table had 16 rows.**
+    #
+    # Counted the founder's own list in the objective statement — comma-separated, it is **sixteen** questions:
+    # what it is · how it works · modules and parts · technical route · published parameters · change from the
+    # previous generation · new material/structure/algorithm/process · papers studying it · papers on its
+    # principle · related patents · evidence a patent is used in it · preclinical and clinical testing · what FDA
+    # relied on · failures and recalls · competitors on a different route · what is still unknown.
+    #
+    # 「17 问」 was my own miscount, repeated in this session's notes from round 82 onward. A reader who counts the
+    # rows finds sixteen under a heading that promises seventeen and has no way to know whether one is missing.
+    # **A heading that names a number the body does not deliver is a defect even when the body is right** — the
+    # reader's next thought is 「which one was dropped」.
+    #
+    # So the heading no longer carries a count. The sentence under it says how many rows there are, computed.
+    return ('<div class="card"><h4>这些问题，这一页答了哪几条</h4>'
+            f'<p class="small muted">共 {len(rows)} 条 —— {summary} —— '
             '<b>「我们没取到」与「公开资料里没有」是两件事</b>：前者可以等我们补，后者要换个地方找。</p>'
             '<p class="small muted"><b>「部分」= 有内容，但证据等级低于这台设备本身</b>：'
             '可能是公司级而不是器械级（专利、试验）、正文提及而不是标题级（论文）、'
