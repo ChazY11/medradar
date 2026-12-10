@@ -11679,13 +11679,23 @@ def area_page(*, specialty: str, summary: Mapping[str, Any] | None,
         if years:
             keys = sorted(years)
             total_year = sum(years.values()) or 1
-            top_key = max(years, key=lambda k: years[k])
-            share = 100.0 * years[top_key] / total_year
+            # Round 692. **Same `max()` as `export.py`, a second copy of it, and this round found it by asking
+            # 「那一句在页面上还有一份吗」.**
+            #
+            # Two years can tie for the most reports; `max()` names one, and 「其中 X 年占 N%」 then reads as a
+            # fact about a single year. Round 691 fixed the exported Markdown because an export has no list to
+            # re-sort — but the page needs the same fix even though it prints 「最近几年：…」 right beside it,
+            # because a reader who scans one clause should not have to reconstruct it from the other.
+            _top_count = max(int(v or 0) for v in years.values())
+            _leaders = sorted(str(k) for k, v in years.items() if int(v or 0) == _top_count)
+            share = 100.0 * _top_count / total_year
             listed = " · ".join(f"{k} {n(years[k])}" for k in keys[-6:])
+            _which = ("、".join(_leaders) + " 年并列，各占"
+                      if len(_leaders) > 1 else _leaders[0] + " 年占")
             failures_block += (
                 f'<p class="muted small">报告日期 {esc(keys[0])}–{esc(keys[-1])}，'
                 f'最近几年：{listed}。'
-                f'其中 {esc(top_key)} 年占 {share:.0f}%——'
+                f'其中 {esc(_which)} {share:.0f}%——'
                 '<b>因为我们的失效索引扫的是最近的报告文件</b>，所以近年偏多；'
                 '这不是该领域变得更危险了。</p>')
     elif shape.get("error"):
