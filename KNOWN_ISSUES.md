@@ -8101,3 +8101,45 @@ ledger_integrity  PASS（"No orphan version, orphan change, broken version chain
 `git reset --hard origin/main` 两次（reflog HEAD@{2}/{3}），八处未提交修改全部丢失**，只能重做。
 **预防：改代码一律在独立 worktree（`git worktree add`）里做，且每个可验证的小步立刻提交。**
 
+### K-70 · 变更身份精确到秒，同一秒内同一状态两次变更会撞键
+
+**发现轮次**：EVOLUTION-002 R2（2026-12-11 04:50 CST）
+**严重度**：P2 — 迄今实测命中 **0 次**，但撞上时是一整条记录丢失（异常会中止整次写入）
+**证据**：`medradar/radar/ledger.py::_change_id`
+
+### 现象
+
+`observation_change` 的主键是
+
+```python
+_change_id(obs_id, state, observed_at) = sha256(f"{obs_id}|{state}|{observed_at}")[:32]
+```
+
+`observed_at` 是秒级 ISO 时间戳。同一条观测、同一状态、同一秒内发生两次变更时，第二次的 change_id 与第一次相同，
+`INSERT` 撞主键 → `IntegrityError` → **整次写入被回滚**（不是只丢一条变更）。
+
+生产实测（2026-12-11，`radar.db`）：
+
+```
+同一观测+同一秒出现多条 change 的组合数     11     ← 这 11 组的状态都不同（NEW vs UPDATED），键不同，没撞
+同一观测变更数 > 1 的观测数                 2,731
+单台观测最多变更数                          8
+同一观测+同一状态+同一秒                     0     ← 迄今未发生
+```
+
+所以这不是当前故障，是一个**潜伏缺陷**：日增量重跑、回填并发、或某个适配器在同一秒内标记两次 UPDATED，
+都会踩到，而症状是「记录没进去、计数仍是 0」。
+
+### 为什么本轮没改
+
+改 `_change_id` 的公式会同步影响六个直写器（`tools/ops/version_row.py::change_id_for` 复制了同一个公式），
+而两份公式不一致正是 R1 那场 542,605 行事故的根因。这个改动必须**一处定义、两处导入**一起做，
+并且要接受「历史 change_id 不变、新 id 用新公式」的混合状态——需要一次单独的设计与迁移，
+不该塞进一个已经在修两条 P0 的分支里。
+
+### 修法（下一轮可直接执行）
+
+1. `_change_id` 增加 `version` 参数：`sha256(f"{obs_id}|{state}|{version}|{observed_at}")[:32]`；
+   `version_row.change_id_for` 同步，直写器传自制的版本 id；
+2. 历史不迁移（append-only 触发器不允许 UPDATE）；
+3. 测试：同一秒内两次 UPDATED 是两条 change 行，两条都在。
