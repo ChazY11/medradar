@@ -13228,9 +13228,14 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
                         "专利": counts.get("patents", 0),
                         "论文索引": counts.get("papers", 0),
                     }
-                    return landing(stats=stats, examples=examples,
-                                   counts_at=_relative_age(stored),
-                                   data=_landing_literature(store))
+                    # Round 740: **both** paths of this render must serve the two-column screen. The first version
+                    # only changed the slow path, and production has the materialised counts, so it took this
+                    # branch and kept serving the old landing - measured: `/` was 17,586 bytes of the previous
+                    # page while the router, asked in-process, returned the new one.
+                    from .front import first_screen, radar_counters
+
+                    return first_screen(counters=list(stats.items())
+                                        + radar_counters(service.paths.ledger))
                 counts = _counts(store)
                 corpus_docs = 0
                 try:
@@ -13252,8 +13257,13 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
                 if store is not None:
                     store.close()
             # No timestamp: these were counted just now.
-            return landing(stats=stats, examples=examples,
-                           data=_landing_literature(store))
+            # Round 740, founder decision: the first screen is two columns - what the industry published, and
+            # what it did. R19 measured why: the default feed was ~87% literature while the device intelligence
+            # lived on the event page, and neither column could show the other. The literature counts stay (they
+            # are the deployment's own numbers); the radar counts join them so the masthead and the columns agree.
+            from .front import first_screen, radar_counters
+
+            return first_screen(counters=list(stats.items()) + radar_counters(service.paths.ledger))
 
         # Round 431. **The key carries the newest brief's mtime, so a new brief is visible at once.**
         #

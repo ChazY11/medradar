@@ -711,6 +711,64 @@ def build_router(service: RadarService | None = None) -> APIRouter:
             ),
         }
 
+    @router.get("/events")
+    def events(days: int = Query(1, ge=1, le=3650),
+               limit: int = Query(20, ge=1, le=200),
+               event_type: str | None = None) -> dict[str, Any]:
+        """Recent intelligence events, newest first, with the per-type counts the reader asked for.
+
+        `event_date` is the world's date and `first_detected_at` is ours. Both are returned: the first screen
+        sorts by when it happened, and a reader who wonders "when did you see it" gets that number too rather
+        than a page that quietly conflates the two.
+        """
+        import json as _json
+
+        types = [value for value in (event_type or "").split(",") if value]
+        since = f"-{int(days)} days"
+        sql = ("SELECT event_id, event_type, title, event_date, first_detected_at, source_id,"
+               " importance, confidence, evidence_json FROM intel_event"
+               " WHERE COALESCE(event_date, first_detected_at) >= datetime('now', ?)")
+        params: list[Any] = [since]
+        if types:
+            sql += " AND event_type IN (" + ",".join("?" * len(types)) + ")"
+            params.extend(types)
+        sql += " ORDER BY COALESCE(event_date, first_detected_at) DESC LIMIT ?"
+        params.append(int(limit))
+
+        with svc.ledger() as ledger:
+            rows = ledger.raw(sql, tuple(params))
+            counts = ledger.raw(
+                "SELECT event_type, count(*) AS n FROM intel_event"
+                " WHERE COALESCE(event_date, first_detected_at) >= datetime('now', ?)"
+                " GROUP BY event_type ORDER BY n DESC", (since,))
+
+        labels = {
+            "regulatory_approval": "批文", "safety_event": "安全", "patent": "专利",
+            "procurement_award": "采购", "investment": "融资", "corporate_change": "公司变动",
+            "acquisition": "并购", "product_launch": "上市", "licensing": "授权",
+        }
+        items = []
+        for row in rows:
+            url = ""
+            try:
+                for item in _json.loads(row.get("evidence_json") or "[]"):
+                    if isinstance(item, dict) and item.get("url"):
+                        url = str(item["url"])
+                        break
+            except (TypeError, ValueError):
+                url = ""
+            items.append({
+                "event_id": row["event_id"], "event_type": row["event_type"],
+                "label": labels.get(row["event_type"], row["event_type"]),
+                "title": row["title"], "date": (row.get("event_date") or "")[:10],
+                "detected_at": row.get("first_detected_at"), "source": row.get("source_id"),
+                "importance": row.get("importance"), "confidence": row.get("confidence"),
+                "url": url,
+            })
+        return {"schema": SCHEMA, "window_days": int(days), "count": len(items),
+                "by_type": {row["event_type"]: int(row["n"]) for row in counts},
+                "total": sum(int(row["n"]) for row in counts), "items": items}
+
     @router.get("/feed/admission-summary")
     def admission_summary(days: int = Query(30, ge=1, le=3650)) -> dict[str, Any]:
         with svc.ledger() as ledger:
