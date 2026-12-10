@@ -1589,3 +1589,55 @@ mass      3.5 kg、8 kg、3 kg
 
 **全库规模**：44,632 份有章节的 sidecar 里，12,577 份（28%）正文含带物理单位的数值。之前只有那些数值恰好落在六个
 章节名里的设备被读到过。
+
+
+---
+
+## 2026-12-10 · `" of 2"` 匹配了 `"output of 220 Watts"`，一条规格都没提出来
+
+抽样 20 份有 `performance_data` 的设备验证噪声率，结果 **0/20 出现统计计数** —— 所有抽取的量都是物理量
+（length / mass / power / voltage / frequency / temperature / pressure / volume / current / gauge）。
+上半段的怀疑不成立，改动安全。
+
+但抽样同时暴露了另一件事：`K250657`（`gi2000 Electrosurgical Generator`）提取出 0 条，而它的
+`indications` 里明明写着：
+
+```
+Both offer monopolar and bipolar modes at approximately 350 kHz and a maximum power output of 220 Watts.
+```
+
+逐层查：
+
+```
+PATTERN.search('350 kHz')        → 350 kHz          ← 正则会匹配
+normalise_unit('khz')            → ('kHz','frequency')
+_is_clinical_statistics(clause)  → False
+_is_boilerplate(clause)          → **True**          ← 被这里丢掉
+implausibility(...)              → None
+```
+
+`BOILERPLATE_MARKERS` 里有 `" of 2"`（页码 `2 of 12` 的片段），而 **`"output of 220 Watts"` 里含 `"of 2"`**。
+一条真实规格被一个页码标记过滤了，而且 `rejected` 计数为 0——因为它走的是「跳过」而不是「拒绝」，
+所以连「丢弃了多少条」都看不出来。
+
+修法两处：
+
+1. `BOILERPLATE_MARKERS` 的 `" of N"` 全部加尾随空格；页码形态本来就有 `"page "` 前缀兜着，所以
+   `1 of 12` 仍被过滤，`output of 220` 不再被误伤。
+2. `UNITS` 只有 `w`/`mw` 两个符号，**没有 `watt`/`watts`** ——厂家写全称和写符号一样常见。补
+   `watt`/`watts`/`kw`/`kilowatt`/`kilowatts`，并给 `kW` 补 `PLAUSIBLE` 区间（否则新加的单位会被
+   「物理上不可能」丢掉）。
+
+部署后 `/device?query=K250657`：
+
+```
+厂家自己写的规格 — 本次提取 4 条，丢弃 0 条
+frequency  350 kHz、350 kHz
+power      220 W、110 W
+```
+
+**那是电外科发生器的核心参数**（工作频率与两档输出功率），而这一页之前是空的。
+
+**这一轮的模式值得记**：上一轮我加的 `intended_use` 让 `K133006` 出了 27 条；这一轮才发现**同一份语料里
+还有一个更早的过滤器在挡住另一批**。抽样不只是为了验证「我刚做的改动有没有噪声」，它也顺手暴露了
+「原本就在那里的东西为什么是空的」。
