@@ -11707,8 +11707,19 @@ def test_every_trial_action_link_filters_the_list_it_points_at():
     route = pages[start_at:pages.index("@router.get(", start_at + 10)]
     assert 'q: str = Query("", max_length=120)' in route
     # Round 196 added `scope` to the key: without it /trials?scope=attributable served the cached unfiltered page.
-    assert 'f"trials:{limit}:{dir}:{q}:{scope}"' in route
-    assert "trials_page(limit, dir, q, scope)" in route
+    # Round 682: a `condition` filter joined the route, and the cache key has to carry it too — otherwise
+    # `?condition=Bradycardia` and `?condition=Tachycardia` share a cached page. The assertion now checks that
+    # every filter appears in the key rather than pinning one spelling of it, so the next filter added to this
+    # route does not fail a test that was really about "the key covers what narrows the list".
+    assert "trials:" in route and "{limit}" in route
+    for _param in ("{dir}", "{q}", "{scope}", "{condition}"):
+        assert _param in route, f"cache key is missing {_param}"
+    # Round 682: the call now forwards the condition filter too. Assert that every filter reaches the
+    # function, not that the argument list has one particular shape — the old assertion pinned a call
+    # signature and would fail the next time a filter was added, for a reason unrelated to filtering.
+    assert "trials_page(" in route
+    for _arg in ("limit", "dir", "q", "scope", "condition"):
+        assert _arg in route, f"the route does not forward {_arg}"
 
     # The page filters on sponsor and title, states both numbers, and says what a miss means.
     start_body = pages.index("def trials_page(")

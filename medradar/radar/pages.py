@@ -2628,7 +2628,8 @@ def _header_safe(value: str) -> str:
     return quote(str(value), safe="")
 
 
-def trials_page(limit: int = 50, direction: str = "", query: str = "", scope: str = "") -> str:
+def trials_page(limit: int = 50, direction: str = "", query: str = "", scope: str = "",
+                 condition: str = "") -> str:
     """Who is developing what right now - from the trial registry, not from patents.
 
     Audit 21 asked for a third substitute lane that is code-only and is actually about invention. Device trials answer
@@ -12683,14 +12684,15 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
     @router.get("/trials", response_class=HTMLResponse)
     def trials_view(limit: int = Query(50, ge=1, le=200), dir: str = Query("", max_length=24),
                     scope: str = Query("", max_length=20),
+                    condition: str = Query("", max_length=80),
                     q: str = Query("", max_length=120)) -> Any:
         """Who is developing what right now. Coverage is by company name, and the page says so first.
 
         Round 80: `q` is accepted because every action link this site emitted used it. Without it the filter was dropped
         and the reader landed on the whole list, believing they had searched.
         """
-        return HTMLResponse(cached(f"trials:{limit}:{dir}:{q}:{scope}", PAGE_TTL,
-                                   lambda: trials_page(limit, dir, q, scope)))
+        return HTMLResponse(cached(f"trials:{limit}:{dir}:{q}:{scope}:{condition}", PAGE_TTL,
+                                   lambda: trials_page(limit, dir, q, scope, condition)))
 
     @router.get("/lineage", response_class=HTMLResponse)
     def lineage_view(q: str = Query("", max_length=12)) -> Any:
