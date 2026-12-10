@@ -1214,3 +1214,52 @@ K101039:             Section XI. INDICATION FOR USE
 
 **`K183332` 另办**：它的 `.txt` 只有 90 字节的 Portfolio 提示页，却被标成 `text_source="ocr"` ——
 `_needs_ocr` 因此永久跳过它。应交给 `tools/extract_portfolio_summaries.py`，那是容器不是扫描件。
+
+
+---
+
+## 2026-12-10 · 「标了 ocr 就是做过」这条不成立了，而 `K183332` 换来一个新答案
+
+第 34 轮结尾说 `K183332` 被 `text_source="ocr"` 永久跳过。这一轮让两个工具都去查**证据而不是标签**：
+
+* `_needs_ocr`：标了 `ocr` 但 `.txt` 小于 200 字节 → 重新考虑（那次「OCR」什么也没读到）
+* 提取器：不再因 `ocr` 标签提前跳过，交给 `_is_portfolio` 从文本判断
+
+`K183332` 于是被交给提取器。容器里有三个附件（`510kSummary` / `IFU` / `Letter.SE`），第 1 个提取出来
+**5,690 字符可读**：
+
+```
+BRAXX Biotech Co. Ltd
+Traditional 510(k) Notification:
+Esophageal Brachytherapy Applicator
+Section 5 510(k) Summary
+```
+
+**那是产品身份——食管近距离放疗施源器，BRAXX Biotech。** 但 `split_sections` 返回空，而这次不是正则的错：
+
+```
+5,683 字符 · _HEADING_RE 命中 0
+含 device description / indications / substantial equivalence 的行：0 条
+
+可见的只有：Section 5. 510(k) Summary
+后半段落：  3RSXODWLRQ（Population 的 +29 移位）· 3HUIRUPDQFH（Performance）
+```
+
+**这份摘要不用 21 CFR 807.92 的标题体系**，它用 `Section 5.1`、`5.2` 这样的编号，而后半段落又是 +29 移位
+（`3RSXODWLRQ` 解出来是 `Population`）。所以它是**不标准结构 + 局部移位**，两者叠加。
+
+**本轮做到的**：`K183332` 不再被永久跳过；提取器多了一条对 `ocr` 标签的怀疑。**没做到的**：那份摘要仍然
+没有章节——它缺的不是一个模式，是一份**按章节写的**摘要。
+
+**这条线到此为止的判断**：600 余份「无章节」里，能被正则救回的已经救完（版本 2/3/4 共补了 298 + 1,149 +
+75 + 1 + 若干）。剩下的按证据分三类，各有各的出路，**没有一类是「再加一个模式」**：
+
+| 类别 | 数量（实测） | 出路 |
+| --- | --- | --- |
+| PDF Portfolio | 76 | 已解决（提取内嵌 `510kSummary`） |
+| 真扫描件 | ~545 + 553 | OCR，unit 每 6 小时跑 120 份 |
+| 只有决定信 / 不标准结构 / CID 字体 | 约 2,700 | **无解**：内容不在那里，或编码不可逆 |
+
+**下一轮不该再找模式。** 该回到那两条验收线本身：判据 002（每天早晨 10 分钟）和最终判据（工程师是否愿意
+先打开它）。这一段已经连续 15 轮在修文档解析，而用户的动作是「查一个竞品型号」——那个动作的上游还有
+17 个问题里的 13 个没有页面。
