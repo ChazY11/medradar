@@ -40,12 +40,17 @@ def paper_brands_for(path: str, udi_brand: str | None, *, limit: int = 8) -> lis
     wanted = _tokens(udi_brand)
     if not wanted:
         return []
-    connection = sqlite3.connect(f"file:{path}?mode=ro", uri=True)
     try:
-        rows = connection.execute(
-            "SELECT paper_brand, udi_brand FROM paper_brand_link").fetchall()
-    finally:
-        connection.close()
+        connection = sqlite3.connect(f"file:{path}?mode=ro", uri=True)
+        try:
+            rows = connection.execute(
+                "SELECT paper_brand, udi_brand FROM paper_brand_link").fetchall()
+        finally:
+            connection.close()
+    except Exception:
+        # 映射表还没建（新库/测试库）：返回空，让调用方退回原始品牌。
+        # **不抛错**——证据缺失不该让整页 500，这与其它证据块的口径一致。
+        return []
     found: list[str] = []
     for paper_brand, mapped_brand in rows:
         head = _tokens(mapped_brand)[:len(_tokens(paper_brand))]
