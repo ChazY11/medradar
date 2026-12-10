@@ -55,3 +55,53 @@ tc import：15 个文件 / 39 段 / 0 孤儿，三个 Level A 查询全部 200
 3. **tc 磁盘清理**：`var/backup` 5.2G（保留最近 3 份）· journald 500M（压到 200M）· `release-gate/001` 1.5G
    —— 合计可回收约 5.8G，89% → 约 78%。**清理是可回收动作，需创始人确认后执行**（不确认不动生产文件）；
 4. **tc2 的第二条活**：现在只有探针。可以接 offsite 备份（tc → tc2），但需要两机之间建立 SSH 信任，未做。
+
+## 五、主力机的装配步骤（照抄即可，2026-12-10 实测）
+
+换一台机器重新做「主力」时，按顺序执行；每一步后面都写了**为什么**和**踩过的坑**。
+
+### 1. 仓库与工具链
+
+```bash
+git clone https://github.com/ChazY11/medradar.git && cd medradar
+python3 -m venv .venv && .venv/bin/python -m pip install -q -e ".[dev]"
+sudo -n apt-get install -y -qq poppler-utils          # pdftotext：PDF → 文本
+```
+
+> 坑：系统自带 `python3` 里**没有 pytest**。第一次冒烟就撞上
+> `/usr/bin/python3: No module named pytest`，验证链是断的。服务必须指向 `.venv/bin/python`，
+> 并且把 `.venv/bin` 放进 PATH——否则模型敲 `python -m pytest` 仍然落到系统解释器。
+
+### 2. 常驻工程师（systemd --user）
+
+```bash
+loginctl enable-linger medradar          # 不 login 也能跑
+mkdir -p ~/.config/systemd/user
+# 单元见 deploy/systemd 的同名文件；关键是这三行：
+#   EnvironmentFile=/home/medradar/.config/medradar/deepseek.systemd.env
+#   Environment=PATH=/home/medradar/medradar/.venv/bin:/usr/local/bin:/usr/bin:/bin
+#   ExecStart=/home/medradar/medradar/.venv/bin/python …/tools/ops/agent_loop.py --rounds 0
+systemctl --user enable --now medradar-agent
+```
+
+> 坑：`EnvironmentFile` **不接受 `export` 前缀**（那是 shell 语法）。写成 `export KEY=…` 时
+> systemd 只会认为变量名是 `export KEY`，进程里 `DEEPSEEK_API_KEY is not set`，而服务看起来是 active。
+> 两份文件分工：`deepseek.env`（带 export，给交互 shell）与 `deepseek.systemd.env`（`KEY=value`，给 systemd），
+> 权限都是 0600。
+
+### 3. 凭据边界（都不进仓库）
+
+```
+~/.config/medradar/deepseek.systemd.env   0600   模型密钥
+~/.config/gh/hosts.yml                           gh 登录（token 经 stdin 传，落盘后立刻删除临时文件）
+```
+
+### 4. 合并闸门
+
+`tools/ops/agent_merge.py`：模型只能 `merge_pr(pr)` 请求，判定在代码里（CI 全绿 + 至少 10 条检查、
+不碰 `.github/`/`deploy/`/`tools/deploy.py`/`CONSTITUTION.md`/`docs/DATA_STRATEGY.md`、
+diff ≤ 800 行、不删测试、不减少 assert、每天 ≤ 6 次）。`run_shell` 同时拦裸 `gh pr merge` 防绕过。
+
+### 5. 记一笔：这一轮的方向
+
+`docs/AGENT_OBJECTIVE.md` 决定它每轮做什么，**不是提交信息**。两轮没有可验证产出就该停下写 checkpoint。
