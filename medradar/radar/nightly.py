@@ -39,7 +39,30 @@ def _step_deltas(rows: list[dict[str, Any]], run_id: str) -> list[dict[str, Any]
         if run not in seen_runs:
             seen_runs.append(run)
     older = [run for run in seen_runs if run != run_id]
-    last_other = older[-1] if older else None
+    # Round 660. **The baseline must be a run that measured the same steps.**
+    #
+    # Measured 2026-12-10 on `/ops`: 40 of 41 steps read 「无上次可比」. The ledger held 21 runs; the two most
+    # recent were
+    #
+    #     2026-12-09T20:32:01+00:00    3 steps
+    #     2026-12-09T22:01:48+00:00   41 steps   ← the run being displayed
+    #
+    # `older[-1]` picked the 3-step one, so the intersection was 2 steps out of 41 and the 「相对上次的变化」
+    # column — the whole reason that table exists — had nothing to compare against. A partial run is a run that
+    # was interrupted or started dry; it is real evidence about that night and poor evidence about the pipeline.
+    #
+    # Rule: prefer the most recent run whose step count is at least half of this one's. If no run qualifies (a
+    # first night, or a ledger of interrupted runs only), fall back to the previous entry so the column still says
+    # 「无上次可比」 for an honest reason rather than for a structural one.
+    _step_counts: dict[str, int] = {}
+    for row in rows:
+        _step_counts[str(row.get("run"))] = _step_counts.get(str(row.get("run")), 0) + 1
+    _this_steps = _step_counts.get(str(run_id), 0)
+    if _this_steps:
+        _comparable = [run for run in older if _step_counts.get(run, 0) * 2 >= _this_steps]
+    else:
+        _comparable = older
+    last_other = (_comparable or older or [None])[-1]
     # Round 75: a rehearsal is not evidence about acquisition (round 62's rule), and it is not evidence about a stall
     # either. Measured tonight: three dry runs in a row with identical counts (stored 0, restricted 6) made `stall audit`
     # report a stalled pipeline on a night that never really ran.
@@ -51,10 +74,17 @@ def _step_deltas(rows: list[dict[str, Any]], run_id: str) -> list[dict[str, Any]
             continue
         clean = {}
         for key, value in counts.items():
+            # Round 660b. **int() rejects a decimal, and the key then disappears from the baseline.**
+            #
+            # disk preflight reports ree_gb 7.68. int(7.68) raises nothing — it truncates to 7 — but a
+            # *string* such as "7.68" raises ValueError, and this loop then continues, so that key is
+            # never in previous and every night reads 无上次可比 for it. A count that can be fractional is a
+            # count; only the rendering decides how many digits to show.
             try:
-                clean[str(key)] = int(value)
+                number = float(value)
             except (TypeError, ValueError):
                 continue
+            clean[str(key)] = int(number) if number.is_integer() else number
         if not clean:
             continue
         if row.get("run") == run_id:
@@ -69,10 +99,17 @@ def _step_deltas(rows: list[dict[str, Any]], run_id: str) -> list[dict[str, Any]
             continue
         clean = {}
         for key, value in counts.items():
+            # Round 660b. **int() rejects a decimal, and the key then disappears from the baseline.**
+            #
+            # disk preflight reports ree_gb 7.68. int(7.68) raises nothing — it truncates to 7 — but a
+            # *string* such as "7.68" raises ValueError, and this loop then continues, so that key is
+            # never in previous and every night reads 无上次可比 for it. A count that can be fractional is a
+            # count; only the rendering decides how many digits to show.
             try:
-                clean[str(key)] = int(value)
+                number = float(value)
             except (TypeError, ValueError):
                 continue
+            clean[str(key)] = int(number) if number.is_integer() else number
         if clean:
             history.setdefault(str(row.get("step")), []).append(clean)
 
