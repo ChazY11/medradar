@@ -46,8 +46,8 @@ from medradar.radar.pdf_shift import decode_document  # noqa: E402
 BACKUP_SUFFIX = ".bak-before-626"
 
 
-def patch_one(sidecar: Path, *, dry: bool) -> str:
-    """`'skipped' | 'no_text' | 'not_shifted' | 'empty_after' | 'recovered'`."""
+def patch_one(sidecar: Path, *, dry: bool, recompute: bool = False) -> str:
+    """`'skipped' | 'no_text' | 'not_shifted' | 'empty_after' | 'recovered' | 'reparsed'`."""
     try:
         payload = json.loads(sidecar.read_text(encoding="utf-8"))
     except (OSError, ValueError):
@@ -64,9 +64,18 @@ def patch_one(sidecar: Path, *, dry: bool) -> str:
         return "no_text"
 
     recovered, decoded = decode_document(raw)
-    if not decoded:
-        return "not_shifted"
     sections = split_sections(recovered)
+
+    # Round 630. **350 sidecars were written before `SECTION_PATTERNS` grew its pre-2013 and European
+    # entries**, so they hold `sections: {}` about text that splits perfectly well today. Measured
+    # 2026-12-10: of the 4,398 sidecars with no sections, 350 re-split into 2–7 sections with **no**
+    # decoding at all (`K101057` → 7, `K100533` → 5). They were never a parser problem; they were a
+    # stale-result problem, and the fix is to recompute rather than to keep an empty answer.
+    if not sections and not decoded:
+        if not recompute:
+            return "not_shifted"
+        return "empty_after"
+
     if not sections:
         return "empty_after"
 
@@ -75,9 +84,11 @@ def patch_one(sidecar: Path, *, dry: bool) -> str:
         if not backup.exists():
             shutil.copy2(sidecar, backup)
         payload["sections"] = sections
-        payload["text_was_shifted"] = True
+        if decoded:
+            payload["text_was_shifted"] = True
+        payload["sections_recomputed"] = True
         sidecar.write_text(json.dumps(payload, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
-    return "recovered"
+    return "recovered" if decoded else "reparsed"
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -85,6 +96,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--corpus", default="/srv/medradar/intel/corpus510k")
     parser.add_argument("--limit", type=int, default=0, help="最多处理多少份（0 = 全部）")
     parser.add_argument("--dry", action="store_true")
+    parser.add_argument("--recompute", action="store_true",
+                        help="也重算那些不解码但现在分段器能读出的（Round 630：350 份）")
     parser.add_argument("--only", default="", help="只处理这一个 K 号（调试用）")
     args = parser.parse_args(argv)
 
@@ -105,13 +118,13 @@ def main(argv: list[str] | None = None) -> int:
     counts: dict[str, int] = {}
     recovered_names: list[str] = []
     for path in files:
-        outcome = patch_one(path, dry=args.dry)
+        outcome = patch_one(path, dry=args.dry, recompute=args.recompute)
         counts[outcome] = counts.get(outcome, 0) + 1
-        if outcome == "recovered":
+        if outcome in ("recovered", "reparsed"):
             recovered_names.append(path.stem.replace("510k_summary_", ""))
 
     print(f"  看过 {len(files):,} 份")
-    for key in ("recovered", "not_shifted", "no_text", "empty_after", "skipped"):
+    for key in ("recovered", "reparsed", "not_shifted", "no_text", "empty_after", "skipped"):
         if counts.get(key):
             print(f"    {key:14} {counts[key]:,}")
     if recovered_names:
