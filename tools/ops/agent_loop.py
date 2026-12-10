@@ -43,7 +43,9 @@ from typing import Any
 API_URL = os.environ.get("DEEPSEEK_BASE_URL", "https://api.deepseek.com/v1").rstrip("/")
 MODEL = os.environ.get("MEDRADAR_AGENT_MODEL", "deepseek-flash")
 TIMEOUT = 180
-FORBIDDEN = ("git push origin main", "git push --force", "git push -f", "git reset --hard origin/main")
+FORBIDDEN = ("git push origin main", "git push --force", "git push -f", "git reset --hard origin/main",
+             # 合并必须走 merge_pr 闸门（CI/受保护路径/规模/删测试/配额），裸命令等于绕过。
+             "gh pr merge")
 
 TOOLS = [
     {"type": "function", "function": {
@@ -62,6 +64,12 @@ TOOLS = [
         "parameters": {"type": "object", "properties": {
             "cmd": {"type": "string"}, "cwd": {"type": "string"}},
             "required": ["cmd"]}}},
+    {"type": "function", "function": {
+        "name": "merge_pr",
+        "description": "Ask the gate to merge a PR you opened. The gate re-checks CI, protected paths, "
+                       "diff size, deleted tests and the daily quota; it can refuse.",
+        "parameters": {"type": "object", "properties": {"pr": {"type": "integer"}},
+                       "required": ["pr"]}}},
     {"type": "function", "function": {
         "name": "finish_round", "description": "End this round. Be honest: verified=false if you did "
                                                "not actually run the check you claim.",
@@ -229,6 +237,11 @@ def run_round(repo: Path, objective: str, max_steps: int, log_dir: Path) -> dict
                 result = f"wrote {path.relative_to(repo)} ({len(str(args.get('content', '')))} chars)"
             elif name == "run_shell":
                 result = _shell(repo, str(args.get("cmd", "")), args.get("cwd"))
+            elif name == "merge_pr":
+                from tools.ops import agent_merge as _merge
+
+                result = _merge.merge(repo, int(args.get("pr") or 0), apply=True)
+                result_text = json.dumps(result, ensure_ascii=False)
             elif name == "finish_round":
                 final = {"summary": str(args.get("summary", "")),
                          "verified": bool(args.get("verified", False)),

@@ -66,3 +66,10 @@ def test_a_bad_cwd_returns_an_error_instead_of_crashing_the_round(tmp_path):
     # 平台差异：Linux 抛 FileNotFoundError，Windows 抛 NotADirectoryError —— 断言「被捕获」而不是异常类名。
     assert result.startswith("error: "), result
     assert "cwd_used=" in result and "the repository root is" in result, result
+
+
+def test_a_bare_gh_pr_merge_is_refused(tmp_path):
+    """裸 `gh pr merge` 会绕过闸门（CI/受保护路径/规模/删测试/配额），必须直接拒绝。"""
+    result = agent_loop._shell(tmp_path, "gh pr merge 42 --squash", None)
+    assert result.startswith("refused:"), result
+    assert "gh pr merge" in result
