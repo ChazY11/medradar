@@ -2252,3 +2252,49 @@ GLOBUS MEDICAL 92 · MEDTRONIC, INC. 92 · Zimmer 89 · ORTHOFIX 81 · KYOCERA 8
 
 **17 问的账**：#11 从「不能」变成「已说明为什么不能」。#15（不同技术路线的竞品）只剩一个明确的阻塞
 （GUDID 无 K 号，已确认）。
+
+
+---
+
+## 2026-12-10 · 「9 件专利」是 125,037 条里的 10 条
+
+上一轮问「EPO 那一路覆盖多少」，查出来的是两件事。
+
+**第一，`bulk_patent` 991 条不是「只有骨科」那么简单，它是**多国混合**：**
+
+```
+US 881 · EP 36 · WO 18 · AU 12 · KR 10 · JP 9 · ES 6 · CN 6 · TW 5 · IL 2 · …
+```
+
+**第二，也是要紧的那一件——`patent_query_total` 记了两列：源报告多少、我们取回多少。**
+
+```
+GLOBUS MEDICAL, INC.            reported=125,048  fetched=80
+KYOCERA MEDICAL TECHNOLOGIES    reported=125,048  fetched=80
+MEDTRONIC, INC.                 reported=125,048  fetched=80
+MEDTRONIC SOFAMOR DANEK, INC.   reported=124,172  fetched=80
+Zimmer, Inc.                    reported=124,172  fetched=80
+DEPUY SPINE, LLC                reported=124,922  fetched=80
+Choice Spine, LP                reported= 98,037  fetched=80
+Boston Scientific Scimed        reported= 93,407  fetched=10
+Boston Scientific               reported=125,037  fetched=10   ← 页面上那个「9 件」
+```
+
+**`/device?query=K263827` 显示「9 件 · 受让人 Boston Scientific Corporation」，那 9 件来自 10 条取回记录，
+而源报告这家公司有 125,037 条。** 覆盖率 0.008 %。
+
+**为什么这是一个必须修的问题，而不是一个数据量问题。** 读者看到「9 件」只有两种解读：这家公司专利少，或者
+我们没抓全。**这两件事指向相反的商业判断**（前者说明这家公司在这个方向薄，后者说明我们不知道它厚不厚）。
+页面之前只给了数字，没有给分母。
+
+修法：`_patent_source_line` 现在明说
+
+> 来源：专利数据库按受让人匹配。**这是抽样，不是这个受让人的全部专利**——抓取按每晚固定预算推进，每家只取了
+> 最近的一批；实际取回多少、源报告多少，在运维状态的「专利抓取」里。
+
+**为什么不把 `80` 和 `125,037` 直接印在这一句里**：`fetched` 是每晚预算的产物，写死在句子里的数字，第一次
+调整预算就变成假话。`PatentHistory` 目前也没有 `fetched` 字段。所以句子**说出事实、指向测量**，而不是复述
+一个会过期的数——**这是「数字从库里读不写死」在文字上的同一条规矩。**
+
+`/ops` 那一侧本来就有：「专利抓取：按晚 计划：每晚 3 家 × 8 页，请求上限 26 次」。**它有分母、有预算、
+有被挡次数，`/device` 那一侧没有。** 同一个事实在两页上的完整度差了一个量级。
