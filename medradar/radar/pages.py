@@ -3815,6 +3815,48 @@ def _crumbs(items: list[tuple[str, str]]) -> str:
     return '<p class="crumbs small muted">' + " › ".join(parts) + "</p>"
 
 
+def _unknown_summary_block(*, clearances, failures, trials, patents, papers) -> str:
+    """#16. 一页之内把「还不知道的」汇总出来，而不是让读者在五节里各找一遍。
+
+    Measured 2026-12-10 on /device?query=K263827: the page has five sections and every one of them can end in a
+    gap reason code — only_generic_words_in_this_name in 相关论文, 
+o_failure_in_swept_window in 现场失效, and so
+    on. A reader who wants to know what this page does **not** know has to walk all five and read the fine print in
+    each. That is the one question the founder's list puts last (#16 「哪些技术信息仍未知」) and the one the page
+    answered worst: you could only find out by reading everything.
+
+    This block is a **summary of stated gaps only**. It never infers an unknown from silence: a source with no gap
+    and no rows is already described by its own section, and inventing a reason for it here would be a claim this
+    function cannot support.
+    """
+    items: list[tuple[str, str]] = []
+
+    # The clearance text: one entry per K number, because a device can have several and they fail differently.
+    for number, summary in (clearances or {}).items():
+        gap = getattr(summary, "gap", None)
+        if gap:
+            items.append((f"批文 {number} 的正文", str(gap)))
+
+    for label, history in (("故障与召回", failures), ("在研试验", trials),
+                           ("专利", patents), ("论文", papers)):
+        gap = getattr(history, "gap", None) if history is not None else None
+        if gap:
+            items.append((label, str(gap)))
+
+    if not items:
+        return ('<h2>哪些信息仍未知</h2>'
+                '<div class="card"><p class="small">这一页的五节都有内容，没有一项因为读不到而空着。'
+                '这不等于全部已知——公开资料里没有的东西，我们也不会出现在任何一节里。</p></div>')
+
+    rows = "".join(
+        f'<tr><td>{esc(where)}</td><td class="small">{gap_note(code)}</td></tr>'
+        for where, code in items)
+    return ('<h2>哪些信息仍未知</h2>'
+            '<div class="card"><p class="small muted">下面是这一页<b>因为读不到而没有内容</b>的部分，'
+            '每一条都带原因码。汇总只收各节自己已经声明的空缺，不从沉默推断。</p>'
+            f'<table><thead><tr><th>哪一节</th><th>为什么空着</th></tr></thead><tbody>{rows}</tbody></table></div>')
+
+
 def _code_peers_block(peers: Mapping[str, Sequence[Mapping[str, Any]]], head: Any,
                       gap: str = "") -> str:
     """Who else registers under this device's product codes, and how big they are.
@@ -4273,6 +4315,9 @@ def device_dossier(timeline: Any, *, query: str, store: Any = None,
 <h2>5 · 相关论文</h2>
 <p class="muted small">来源：已归档全文。提到名称不等于研究这台设备。</p>
 {paper_html}
+
+{_unknown_summary_block(clearances=timeline.clearances, failures=failures,
+                        trials=trials, patents=patents, papers=papers)}
 
 <!-- Round 6 (programme): these two blocks are about the field and the code, not about this device, and they used to sit above the
      device's own record - measured on /device?query=K213506, the field word-cloud started at character 409 and 「1 · 批文与规格」 at 1008, so a
