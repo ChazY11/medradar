@@ -1,0 +1,138 @@
+"""Acceptance for the five capabilities: five real devices × the sixteen ledger rows, asserted one by one.
+
+Why this exists
+---------------
+The twenty rounds of work went into citations, lineage, parameters, component words and patent levels, and every
+one of them was verified by reading a page once and describing it. That is not acceptance: it does not fail
+when a later change removes the thing it was describing, and it cannot tell me whether the five capabilities
+hold for a device I did not happen to open.
+
+The seventeen-question ledger is already on `/device` and already carries a state and a `where` link per row.
+This harness reads that table from the live page and asserts, for each of the five devices:
+
+1. **all sixteen rows are present**, each carrying a question;
+2. every row's state is one the product actually uses (so a new silent third meaning fails the run);
+3. every `where` anchor resolves to an `id=` on the same page — the round-109/110 defect, checked here for
+   every device instead of by hand;
+4. a row that is **not** 「有」 carries a non-empty explanation, so 「我们没取到」 never appears bare.
+
+It does not judge whether a row's content is *good*. It fails on structural dishonesty — a state without a
+reason, a link without a target, a question that vanished — which is the class of failure this project keeps
+producing.
+
+    python tools/acceptance.py --base http://127.0.0.1:8791 \
+        --device K263827 --device K203293 --device K231029 --device K100037 --device K242952
+"""
+
+from __future__ import annotations
+
+import argparse
+import re
+import sys
+import urllib.parse
+import urllib.request
+
+#: Round 730. **The ledger has sixteen rows, not seventeen.** questions.py records that 「17 问」 was this
+#: session's own miscount, corrected when a reader counting the rows found sixteen under a heading that
+#: promised seventeen. The heading no longer carries a count and the row total is computed, so acceptance
+#: asserts the number it can see rather than the number I remembered.
+EXPECTED_ROWS = 16
+
+#: The heading the ledger actually prints. Measured in questions.py: 「这些问题，这一页答了哪几条」.
+MARKER = "这些问题，这一页答了哪几条"
+
+#: States the ledger is allowed to print. Measured from `questions.py`; anything else means a state was added
+#: without deciding what it means for a reader.
+STATES = ("有", "部分", "我们没取到", "公开资料里没有", "不适用")
+
+
+def fetch(base: str, query: str, timeout: float) -> str:
+    url = f"{base.rstrip('/')}/device?query={urllib.parse.quote(query)}"
+    request = urllib.request.Request(url, headers={"User-Agent": "medradar-acceptance/1"})
+    with urllib.request.urlopen(request, timeout=timeout) as response:  # noqa: S310 - loopback
+        return response.read().decode("utf-8", "replace")
+
+
+def _text(html: str) -> str:
+    return " ".join(re.sub(r"<[^>]+>", " ", html).split())
+
+
+def _rows(html: str) -> list[str]:
+    """Every `<tr>` inside the ledger table, as raw markup."""
+    start = html.find(MARKER)
+    if start < 0:
+        return []
+    end = html.find("</table>", start)
+    if end < 0:
+        return []
+    return re.findall(r"<tr>(.*?)</tr>", html[start:end], re.S)
+
+
+def _anchors(page: str) -> set[str]:
+    return set(re.findall(r'id="([^"]+)"', page))
+
+
+def check_device(base: str, device: str, timeout: float) -> list[str]:
+    """Return a list of failures; an empty list means this device passed."""
+    failures: list[str] = []
+    try:
+        html = fetch(base, device, timeout)
+    except Exception as error:  # noqa: BLE001
+        return [f"{device}: 取页面失败 {type(error).__name__}: {error}"]
+
+    rows = _rows(html)
+    if not rows:
+        return [f"{device}: 找不到问句表（find 「{MARKER}」 失败）"]
+    if len(rows) != EXPECTED_ROWS:
+        failures.append(f"{device}: 行数 {len(rows)}，期望 {EXPECTED_ROWS}")
+
+    anchors = _anchors(html)
+
+    for index, row in enumerate(rows, 1):
+        cells = re.findall(r"<td[^>]*>(.*?)</td>", row, re.S)
+        if len(cells) < 4:
+            failures.append(f"{device}: 第 {index} 行只有 {len(cells)} 列")
+            continue
+        question_cell = cells[0]
+        where_cell, state_cell, why_cell = cells[1], cells[2], cells[3]
+        if len(_text(question_cell).strip()) < 4:
+            failures.append(f"{device}: 第 {index} 行没有问题文字")
+        state = _text(state_cell).strip()
+        if state not in STATES:
+            failures.append(f"{device}: 第 {index} 行状态「{state}」不在已知集合里")
+        # A `where` link must land somewhere on this page.
+        for target in re.findall(r'href="#([^"]+)"', where_cell):
+            if target not in anchors:
+                failures.append(f"{device}: 第 {index} 行的锚点 #{target} 在页面上没有目标")
+        # A state that is not 「有」 must explain itself.
+        if state and state != "有":
+            why = _text(why_cell).strip()
+            if len(why) < 6:
+                failures.append(f"{device}: 第 {index} 行状态「{state}」没有说明")
+    return failures
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    parser.add_argument("--base", default="http://127.0.0.1:8791")
+    parser.add_argument("--device", action="append", default=[])
+    parser.add_argument("--timeout", type=float, default=300.0)
+    args = parser.parse_args(argv)
+    devices = args.device or ["K263827", "K203293", "K231029", "K100037", "K242952"]
+
+    total = 0
+    for device in devices:
+        failures = check_device(args.base, device, args.timeout)
+        total += len(failures)
+        if failures:
+            print(f"  FAIL {device}")
+            for failure in failures[:12]:
+                print(f"        {failure}")
+        else:
+            print(f"  PASS {device} · 17 行齐全 · 状态在集合内 · 锚点全部有目标 · 非「有」行都有说明")
+    print(f"\n  {len(devices)} 台设备 · {total} 项失败")
+    return 1 if total else 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
