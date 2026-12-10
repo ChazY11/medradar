@@ -1232,12 +1232,32 @@ def _clearance_block(number: str, summary: Any, specs: Mapping[str, Any] | None)
     f' · 批准 {esc(summary.decision_date)}' if getattr(summary, 'decision_date', None) else ''
   }</span></h4>
   {_lineage_hint(number)}
+  {_shifted_text_note(summary)}
   <div class="small muted">章节构成</div>
   <table><thead><tr><th>字符</th><th>章节</th></tr></thead><tbody>{rows}</tbody></table>
   {spec_html}
   <h3>原文</h3>
   {details or '<p class="muted small">没有可读章节。</p>'}
 </div>"""
+
+
+def _shifted_text_note(summary: Any) -> str:
+    """Round 626. 这段正文是从错乱的字体编码里恢复出来的，而数字恢复不了。
+
+    Measured 2026-12-10 on 510k_summary_K263827.txt: after the FDA cover letter every letter was shifted by
+    exactly +29 in ASCII (6+29=S, W+29=	), which is reversible — the device description came back
+    intact. **The digits did not**: they were drawn with a different font whose mapping is lost rather than
+    shifted, so Mississauga, Ontario L4W5P6 reads Mississauga Ontario LW.
+
+    A reader who is not told will read that as the manufacturer's typo, or worse, as a real address. The
+    sentence names what came back and what did not, and points at the archived original.
+    """
+    if not getattr(summary, "text_was_shifted", False):
+        return ""
+    return ('<p class="small muted">这段正文是从错乱的字体编码里恢复出来的：字母、空格和标点回来了，'
+            '<b>数字没有</b>——这些文件里数字用的是另一套字体，映射是丢失而不是移位。'
+            '所以下面原文里的 <code>CFR Part</code> 后面本该有编号、邮编只剩字母。'
+            '需要准确数值时，请对照归档的原件。</p>')
 
 
 def _area_line(timeline: Any) -> str:

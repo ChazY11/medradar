@@ -112,6 +112,11 @@ class DocumentSummary:
     #: FDA's own device_name for this number. Used only when the letter head could not be read.
     index_device_name: str | None = None
     index_applicant: str | None = None
+    #: Round 626. The text after the FDA cover letter arrived through a broken font and was recovered by
+    #: `pdf_shift`. **The recovery is not lossless**: letters, spaces and punctuation come back, digits do not —
+    #: they used a different font whose mapping is lost, not shifted. A page showing this text must say so, or a
+    #: reader will take `L4W5P6` printed as `LW` for a typo by the manufacturer.
+    text_was_shifted: bool = False
 
     def to_dict(self, *, section_chars: int = 1200) -> dict[str, Any]:
         return {
@@ -1033,7 +1038,9 @@ def summarise_document(corpus_root: str | Path | None, k_number: str) -> Documen
         )
     return DocumentSummary(
         k_number, status=status, text_source=payload.get("text_source"),
-        text_chars=int(payload.get("text_chars") or 0), sections=sections, **extra,
+        text_chars=int(payload.get("text_chars") or 0), sections=sections,
+        # Round 626. The flag travels with the stored summary so the page can say the digits are missing.
+        text_was_shifted=bool(payload.get("text_was_shifted")), **extra,
     )
 
 
