@@ -105,3 +105,17 @@ def test_dry_run_never_merges(monkeypatch, tmp_path):
     result = agent_merge.merge(tmp_path, 9, apply=False)
     assert result["merged"] is False and "dry-run" in result["reason"]
     assert called["n"] == 0, "dry-run 不许真的调用 gh pr merge"
+
+def test_the_quota_counts_only_this_node(tmp_path):
+    """配额只数本机账本，不数别人合进 main 的提交。
+
+    实测踩过：第一版数 `git log --since=midnight` 里的 squash 提交，把人和其它会话的也算了，
+    第一次 dry-run 就误报 `quota reached (6)`，而本机一次都没合过。
+    """
+    assert agent_merge._merged_today(tmp_path) == 0
+    ledger = tmp_path / "logs" / "agent" / "merges.jsonl"
+    ledger.parent.mkdir(parents=True)
+    ledger.write_text("{\"at\": \"2000-01-01T00:00:00Z\", \"pr\": 1}\n", encoding="utf-8")
+    assert agent_merge._merged_today(tmp_path) == 0, "历史日期不算今天"
+    agent_merge._record_merge(tmp_path, 2)
+    assert agent_merge._merged_today(tmp_path) == 1
