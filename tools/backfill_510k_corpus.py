@@ -64,9 +64,15 @@ from medradar.radar.http import HostPolicy, PoliteFetcher  # noqa: E402
 DEFAULT_CORPUS = "/srv/medradar/intel/corpus510k"
 USER_AGENT = "MedRadar/0.1 (+https://github.com/ChazY11/medradar; research)"
 
-#: FDA's own counts, measured 2026-12-10 through `api.fda.gov/device/510k.json` with
-#: `decision_date:[YYYY-01-01+TO+YYYY-12-31]`. Kept here so `--report` can show a gap without calling the API,
-#: and labelled with the date because a count without one ages into a lie.
+#: FDA's own counts **by decision year**, measured 2026-12-10 through `api.fda.gov/device/510k.json` with
+#: `decision_date:[YYYY-01-01+TO+YYYY-12-31]`.
+#:
+#: Round 610: `--report` no longer subtracts these from its per-prefix counts. That subtraction compared a
+#: submission year against a decision year — measured 2026-12-10, a `--since 2023-01-01` run reported
+#: `skipped cached 3,145` (everything already present) while the table still showed a 「2023 gap」 of 1,530,
+#: because those filings carry K22 and K23 prefixes and land in two other rows. The numbers stay because they
+#: are the only authoritative statement of how many clearances FDA decided in each year, and `--index-only`
+#: reports the same quantity live for any window. Labelled with the date because a count without one ages.
 FDA_TOTALS_2026_12_10 = {
     2019: 2918, 2020: 2923, 2021: 3023, 2022: 3209,
     2023: 3346, 2024: 3129, 2025: 3225, 2026: 3107,
@@ -111,21 +117,23 @@ def report(corpus: Path) -> int:
     print(f"  documents: {total:,} · with sections: {with_text:,} "
           f"({with_text * 100 / total:.1f}%)" if total else "  documents: 0")
     print()
-    # Round 608. **The year column is the K-number prefix, which is the SUBMISSION year — not the decision date.**
+    # Round 610. **The gap column was removed, not fixed.**
     #
-    # `--since/--until` filter `decision_date`, and FDA's K prefix is the year the application arrived. They differ
-    # by one to two years, so the gap column here is only meaningful when read against `FDA_TOTALS` below — which
-    # is also keyed by K prefix, not by decision year. Two numbers about the same subject, or the reader draws a
-    # wrong conclusion: measured 2026-12-10, `K243348` was fetched under `--since 2026-01-01` and appears in the
-    # 「2024」 row.
-    print("  by K-number prefix (submission year — NOT decision date; --since/--until filter decision_date):")
-    print(f"  {'K-prefix':<9}{'disk':>8}{'FDA':>8}{'gap':>8}{'not_pub':>10}")
+    # It compared two different subjects. `disk` here is keyed by the K-number prefix (the submission year);
+    # `FDA_TOTALS` was measured with `decision_date:[YYYY-01-01+TO+YYYY-12-31]` (the decision year). Measured
+    # 2026-12-10: a run of `--since 2023-01-01 --until 2023-12-31` reported `skipped cached 3,145` — every
+    # filing already present — while this table still showed 「2023 gap 1,530」, because those filings carry K22
+    # and K23 prefixes and land in two other rows. The column read like a backlog and was an artefact.
+    #
+    # The sidecar carries no `decision_date` (`identifier, status, text_chars, bytes, char_count, http_status,
+    # from_cache, kind, note, pdf, sections, url`), and the URL only encodes the prefix, so nothing in the corpus
+    # can be grouped by decision year. Rather than keep a number that cannot be right, the table now reports only
+    # what it can prove: how many documents exist per K prefix, and how many of those are `not_published`.
+    # Use `--index-only` against a window when a real gap is needed — the API returns the decision-year count.
+    print("  by K-number prefix (submission year — NOT decision date):")
+    print(f"  {'K-prefix':<9}{'documents':>10}{'not_published':>15}")
     for year in sorted(by_year):
-        have = by_year[year]
-        fda = FDA_TOTALS_2026_12_10.get(int(year))
-        gap = f"{fda - have:,}" if fda else "—"
-        fda_text = f"{fda:,}" if fda else "—"
-        print(f"  {year:<9}{have:>8,}{fda_text:>8}{gap:>8}{not_published[year]:>10,}")
+        print(f"  {year:<9}{by_year[year]:>10,}{not_published[year]:>15,}")
     return 0
 
 
