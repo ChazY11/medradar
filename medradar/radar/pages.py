@@ -4428,10 +4428,31 @@ def device_dossier(timeline: Any, *, query: str, store: Any = None,
     # competitor set (leadless versus wired) needs indication overlap, and we would otherwise let them believe the
     # page had it.
     if _total_trials:
-        trial_split_note += (
-            '<p class="small muted">这张试验表<b>没有适应症字段</b>（采集时没有取 ClinicalTrials.gov 的 '
-            '<code>condition</code>），标题写的是器械名而不是病种。所以「谁在同一个适应症上做试验」'
-            '这一栏答不了——<b>不是没有这样的试验，是我们没有这个字段</b>。</p>')
+        # Round 699. **This sentence was written in round 678, when it was true, and the field arrived in 679.**
+        #
+        # The page kept saying 「这张试验表没有适应症字段」 for twenty rounds after `condition` was added to the
+        # trial table and backfilled (7,879 of 12,294 rows). A reader following the page's own advice — that the
+        # cross-route competitor question 「答不了」 — would not look for the filter that `?condition=` now
+        # provides. Stale text is worse than missing text: it actively closes a door that has since opened.
+        #
+        # What is still true is narrower: the column exists and is 64 % populated, and the 36 % blank is the
+        # trial's own omission (measured in round 680 against three other fields). And this table shows only the
+        # device's sponsor's trials, so indication overlap still needs the `/trials?condition=` filter.
+        _cond_have = int(getattr(trials, "condition_have", 0) or 0)
+        _cond_blank = int(getattr(trials, "condition_blank", 0) or 0)
+        if _cond_have or _cond_blank:
+            trial_split_note += (
+                f'<p class="small muted">这张试验表的<b>适应症</b>一列来自 ClinicalTrials.gov 的 '
+                f'<code>condition</code>：这 {n(_cond_have + _cond_blank)} 条里 {n(_cond_have)} 条有值、'
+                f'{n(_cond_blank)} 条没有（没填是试验自己的省略，不是我们丢的）。'
+                '要问「谁在同一个适应症上做试验」，用 '
+                '<a href="/trials?condition=…">按适应症筛在研试验</a>——'
+                '下面这张表只列这个申办方的试验，覆盖不到别家。</p>')
+        else:
+            trial_split_note += (
+                '<p class="small muted">这张试验表<b>没有适应症字段</b>（采集时没有取 ClinicalTrials.gov 的 '
+                '<code>condition</code>），标题写的是器械名而不是病种。所以「谁在同一个适应症上做试验」'
+                '这一栏答不了——<b>不是没有这样的试验，是我们没有这个字段</b>。</p>')
 
     if not getattr(patents, "patents", 0):
         # Round 100: 批文 and 规格 already explained their zero in this block; 专利 did not, and `card()` deliberately hides a zero note, so the reason existed only sixty lines further down in §4.
