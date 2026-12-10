@@ -3456,3 +3456,52 @@ K100221  卡片 10 条 · 表格 10 条
 
 **下一轮要做的**：不再用字符位置判首屏。要么用 Chrome 实测像素（第 546 轮的做法，重），要么**先把折叠块删掉
 再数字符**（轻，但只对「有没有被折起来」这一类问题有效，不知道真实换行后的高度）。
+
+
+---
+
+## 2026-12-10 · 安静日只有一条「最值得读」，而那天有三条同分
+
+`/daily` 的「今天最值得读的一条」是为安静日准备的：那一天 53 条里 8 条标了 4 分以上，**但全是往期**；7 条今天
+新收的最高只到 3 分。若不点出那条，一个只有十分钟的读者读完整屏会以为「今天没事」。
+
+查 `2026-12-10.json`：
+
+```
+53 条 · 新收 7
+新收（降序）:
+  3 分 · merger      Medtronic leads $38M investment in heart failure startup Berlin Heals
+  3 分 · regulatory  MHRA：Do not use heated or frozen tummy belts for baby colic（烧伤风险）
+  3 分 · regulatory  States are writing their own playbook as federal health AI rules remain murky
+  2 分 · other       Oura joins ARPA-H project …
+  2 分 · other       NEPHROS INC 提交 8-K
+  2 分 · other       STERIS plc 提交 8-K
+  1 分 · other       AIM ImmunoTech Inc. 提交 8-K
+```
+
+**三条并列 3 分，页面只印了一条。** 另外两条——一条 MHRA 烧伤风险警告、一条美国州级 AI 监管动向——被埋在下面
+的分类排序里。
+
+### 改法
+
+`max()` 换成一个**并列取全**的排序：取当天最高分，把**所有同分的**都列出来，最多三条。
+
+**为什么是「同分」而不是「前三条」**：一个 2 分的 8-K 申报和一笔 $38M 投资并排放在「最值得读」下面，会把评分
+本来要拉开的重要性差又抹平。只列并列最高，标题才配得上那三个字。
+
+**为什么最多三条**：并列再多也不该把这个位置变成第二份列表。
+
+部署后：
+
+```
+今天最值得读的 3 条（3 分）
+  · regulatory  MHRA：Do not use heated or frozen tummy belts for baby colic: risk of serious burns
+  · merger      Medtronic leads $38M investment in heart failure startup Berlin Heals
+  · regulatory  States are writing their own playbook as federal health AI rules remain murky
+```
+
+**一个只有十分钟的研发总监现在一次看到：一条安全警告、一笔战略投资、一条监管规则的变化方向。** 那是三条不同
+性质的信号，而之前他只能看到其中一条。
+
+**这一轮的形状**：`max()` 是「挑出最好的那一个」，而那一天的问题是「最好的不只有一个」。**一个只返回单个值的
+聚合函数，在一个本来就允许并列的字段上，会静默丢掉其余全部。**
