@@ -1508,3 +1508,41 @@ sba24micra」。`sba24micra` 含 `micra` 是对的，但 `cardinal` 不含——
 
 **FARAPULSE 是个干净的「查不到」**：gudid 里 0 台（`LIKE '%FARAPULSE%'` 返回 0），所以它的 10 条 title-level
 论文到不了任何设备页。那是注册表没收录这个品牌，不是我们的 bug。
+
+
+---
+
+## 2026-12-10 · `Micra` 曾解析到 Cardinal Health 的产品，因为型号索引抢在品牌名之前
+
+实测 `/device?query=Micra`：
+
+```
+修前: CARDINAL HEALTH · SBA24MICRA · 相关论文「24 篇，命中词 cardinal、cardinalhealth、sba24micra」
+修后: MEDTRONIC, INC. · Micra™ · 型号 MC1VR01US · 产品码 PNJ · 5 篇标题直接提到
+```
+
+**上一轮我判断这是「token 选择问题」，那是错的。** 词选是对的——`cardinal`、`cardinalhealth`、`sba24micra`
+确实是 `CARDINAL HEALTH / SBA24MICRA` 那台设备的正确标识。**错的是解析到了另一台设备。**
+
+根因在 `resolve()` 的**顺序**：
+
+```python
+if not refs:
+    fts_rows, model_fts_usable = _model_fts(reference, text, limit)   # 型号 FTS
+    if fts_rows:
+        add(fts_rows, "version_or_model")
+...
+if not refs:                       # 品牌名搜索在这里
+    ...
+```
+
+`_model_fts('Micra')` 在 `version_or_model` 里命中了 `SBA24MICRA`（子串），`refs` 变成非空，于是**下面每一个
+`if not refs:` 保护的名称路径全部跳过**。品牌名搜索从来没跑。
+
+**规则**：型号里有数字，品牌名通常没有。所以型号索引只在查询**含数字**时先问——那正是这个函数末尾
+`identifier_shaped` 已经对 COLLATE NOCASE 兜底做过的事，只是 FTS 这一支漏了。
+
+改完 L613 的纯字母兜底仍然在（品牌名无匹配时才查型号），所以 recall 不变。
+
+**这也是一个「一个数在对错的题目上」的新变体**：`24 篇` 这个数字对 `SBA24MICRA` 是准确的，只是它答的是
+另一个问题。读者看到的是「Micra 的论文」，拿到的是「某根 Cardinal 导管耗材的论文」。
