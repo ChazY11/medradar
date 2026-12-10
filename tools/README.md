@@ -7,7 +7,7 @@ python tools/governance/gen_tool_index.py           # 重新生成
 python tools/governance/gen_tool_index.py --check   # 过期时 exit 1
 ```
 
-`tools/*.py` **136** 个，其中 **98** 个被某份文档或某个测试点名；**38** 个没有任何东西引用——它们仍然列出来，但那一列写着「否」，因为一个被点名却没人跑的工具和一个没被点名的工具都不是答案，而看不出区别最糟。
+`tools/*.py` **137** 个，其中 **98** 个被某份文档或某个测试点名；**39** 个没有任何东西引用——它们仍然列出来，但那一列写着「否」，因为一个被点名却没人跑的工具和一个没被点名的工具都不是答案，而看不出区别最糟。
 
 「点名」统计的是：`AGENTS.md`、`QUALITY_GATES.md`、`BACKLOG.md`、`docs/radar/AUDIT_20_ROUNDS.md`、`docs/radar/LINK_VERIFICATION.md`、`docs/radar/MERGE_PLAN.md`、`LEARNINGS.md`、`KNOWN_ISSUES.md`、`CONSTITUTION.md`，以及 `tests/test_*.py` 的全文。
 
@@ -115,6 +115,7 @@ python tools/governance/gen_tool_index.py --check   # 过期时 exit 1
 | `query_audit.py` | Find the queries that scan a big table, by exercising the pages and reading their plans. | 是 |
 | `quiet_report.py` | Turn the swallow log into "which silent path actually fires, and how often". | 是 |
 | `read_page.py` | Read a rendered page as blocks, not as one flattened line. | 是 |
+| `rebuild_spec_counts.py` | Recompute `spec_counts` from the corpus — it is five days stale and the extractor changed under it. | **否** |
 | `refresh_fts.py` | Keep the trigram indexes in step with `udi_device`. | **否** |
 | `remeasure.py` | Re-measure the numbers that were measured once by hand. | 是 |
 | `rising_terms.py` | Materialise the top rising terms per field into ``field_rising``. | 是 |

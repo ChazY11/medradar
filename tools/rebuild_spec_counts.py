@@ -1,0 +1,108 @@
+"""Recompute `spec_counts` from the corpus — it is five days stale and the extractor changed under it.
+
+Measured 2026-12-10:
+
+    spec_counts.computed_at = 2026-12-05 for all 40,731 rows   (rounds 648 and 661 changed the rules after)
+    sample of 500 rows where specs = 0:  re-running `extract_parameters` on the same section text yields
+                                         specs for 189 of them (38 %)
+
+So the table is not describing the extractor's current behaviour; it is describing the extractor as it was on
+05 December. Quoting 「34 % of summaries have a parameter」 from it understates the product.
+
+This rebuilds only the counts (`sections`, `specs`, `rejected`, `computed_at`, `file_mtime`). It does not touch
+any other table and it does not re-fetch anything: the section text is the sidecar corpus already on disk.
+
+    python tools/rebuild_spec_counts.py --db /srv/medradar/data/radar/radar.db \
+        --corpus /srv/medradar/intel/corpus510k --limit 500
+    python tools/rebuild_spec_counts.py --db ... --report
+"""
+
+from __future__ import annotations
+
+import argparse
+import glob
+import json
+import os
+import sqlite3
+import sys
+from datetime import datetime, timezone
+
+sys.path.insert(0, str(__import__("pathlib").Path(__file__).resolve().parents[1]))
+
+from medradar.radar import specs as spec_rules  # noqa: E402
+
+
+def _count(connection: sqlite3.Connection) -> tuple[int, int]:
+    total = int(connection.execute("SELECT COUNT(*) FROM spec_counts").fetchone()[0])
+    with_specs = int(connection.execute(
+        "SELECT COUNT(*) FROM spec_counts WHERE specs > 0").fetchone()[0])
+    return total, with_specs
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    parser.add_argument("--db", required=True)
+    parser.add_argument("--corpus", default="/srv/medradar/intel/corpus510k")
+    parser.add_argument("--limit", type=int, default=0, help="0 = every sidecar on disk")
+    parser.add_argument("--report", action="store_true")
+    args = parser.parse_args(argv)
+
+    connection = sqlite3.connect(args.db, timeout=120)
+    try:
+        total, with_specs = _count(connection)
+        if args.report:
+            print(f"  spec_counts {total:,} 行 · 有规格 {with_specs:,}（{with_specs / total:.0%}）")
+            for row in connection.execute(
+                    "SELECT substr(computed_at,1,10) d, COUNT(*) n FROM spec_counts"
+                    " GROUP BY 1 ORDER BY 2 DESC LIMIT 4"):
+                print(f"     computed_at {row[0]}: {row[1]:,}")
+            return 0
+
+        files = sorted(glob.glob(os.path.join(args.corpus, "*.json")))
+        if args.limit:
+            files = files[:args.limit]
+        stamp = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+        updated = gained = lost = 0
+        for index, path in enumerate(files, 1):
+            stem = os.path.basename(path).replace("510k_summary_", "").rsplit(".", 1)[0].upper()
+            try:
+                document = json.load(open(path, encoding="utf-8"))
+            except Exception:  # noqa: BLE001 - one unreadable sidecar is not the run
+                continue
+            sections = document.get("sections") or {}
+            text = "\n".join(str(value) for value in sections.values())
+            result = spec_rules.extract_parameters(text, document=stem)
+            if isinstance(result, dict):
+                found = int(result.get("count") or 0)
+                rejected = int(result.get("rejected_implausible") or 0)
+            else:
+                found, rejected = len(result or []), 0
+            previous = connection.execute(
+                "SELECT specs FROM spec_counts WHERE identifier = ?", (stem,)).fetchone()
+            before = int(previous[0]) if previous else 0
+            connection.execute(
+                "INSERT INTO spec_counts(identifier, sections, specs, rejected, computed_at, file_mtime)"
+                " VALUES(?,?,?,?,?,?) ON CONFLICT(identifier) DO UPDATE SET"
+                " sections=excluded.sections, specs=excluded.specs, rejected=excluded.rejected,"
+                " computed_at=excluded.computed_at, file_mtime=excluded.file_mtime",
+                (stem, len(sections), found, rejected, stamp,
+                 os.path.getmtime(path) if os.path.exists(path) else None))
+            updated += 1
+            if found and not before:
+                gained += 1
+            elif before and not found:
+                lost += 1
+            if index % 2000 == 0:
+                connection.commit()
+                print(f"  {index}/{len(files)} · 新增 {gained:,} · 丢失 {lost:,}", flush=True)
+        connection.commit()
+        total, with_specs = _count(connection)
+        print(f"  更新 {updated:,} 行 · 新增 {gained:,} · 丢失 {lost:,}")
+        print(f"  覆盖率: {with_specs:,} / {total:,}（{with_specs / total:.0%}）")
+        return 0
+    finally:
+        connection.close()
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
