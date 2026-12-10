@@ -334,6 +334,14 @@ nav a{padding:0 12px;min-height:44px;display:inline-flex;align-items:center}
   background:var(--card-soft);color:var(--fg-soft);border-left:3px solid var(--accent)}
 .quietline b{color:var(--fg);font-weight:700}
 
+/* Round 646. On a quiet day the page's first two blocks are both negative (「今天没有重要的新事」 and
+   「3 路最近没有新数据」), and a director with ten minutes stops reading there — while the same page holds a
+   $38M investment in a heart-failure startup. This is the one row worth opening, so it gets the accent as a
+   left border and one step more weight than the explanation above it. */
+.leadline{margin:0 0 16px;padding:10px 14px;border-radius:var(--radius-sm);font-size:.93rem;line-height:1.5;
+  background:color-mix(in srgb,var(--accent) 7%,var(--card-soft));border-left:3px solid var(--accent)}
+.leadline b{color:var(--fg);font-weight:700}
+
 .dayline{margin:6px 0 10px;font-size:.9rem;color:var(--fg-soft);font-variant-numeric:tabular-nums}
 .dayline b{color:var(--fg);font-weight:700}
 .alertline{margin:0 0 12px;padding:9px 13px;border-radius:var(--radius-sm);font-size:.86rem;line-height:1.55;

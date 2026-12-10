@@ -1960,6 +1960,35 @@ def page(date: str, payload: Mapping[str, Any] | None, *, dates: Sequence[str] =
             f'{n(_imp_n)} 条标了 {n(_IMPORTANT_AT)} 分及以上，但都是往期报过的；'
             f'{n(_fresh_n)} 条今天新收的，都不在重要档。'
             '下面按类别排，不是按新闻先后。</p>')
+    # Round 646. **When the day is quiet, say what is worth reading anyway.**
+    #
+    # Measured 2026-12-10 on `/daily`: the first two blocks a reader sees are
+    #
+    #     今天没有重要的新事——53 条里 8 条标了 4 分及以上，但都是往期报过的
+    #     ⚠ 3 路最近没有新数据…请按天数打折读
+    #
+    # Both true, both negative, and together they say 「go away」 — while the same page holds
+    # `Medtronic leads $38M investment in heart failure startup Berlin Heals`, a real industry signal.
+    # A director with ten minutes reads the first two lines, concludes there is nothing, and closes the tab.
+    #
+    # So after the honest explanation, name the single highest-scoring row on the page and why it scored. It is
+    # already in `items`; this only stops hiding it behind a category sort.
+    _best = None
+    if items:
+        _best = max(items, key=lambda _i: (_score(_i), str(_i.get("published_raw") or _i.get("event_date") or "")))
+    if _best is not None and _score(_best) < _IMPORTANT_AT:
+        # The daily item's fields are 	itle (English) and 	itle_zh when the editor supplied one; there
+        # is no headline key on this structure.
+        _best_headline = str(_best.get("title") or "").strip()
+        _best_zh = str(_best.get("title_zh") or _best.get("title_cn") or "").strip()
+        _best_kind = str(_best.get("kind") or _best.get("event_type") or "").strip()
+        if _best_headline:
+            _quiet_line += (
+                f'<p class="leadline"><b>今天最值得读的一条（{n(_score(_best))} 分）</b>'
+                f'{" · " + esc(_best_kind) if _best_kind else ""}<br>'
+                f'<b>{esc(_best_headline[:160])}</b>'
+                + (f'<br><span class="muted small">{esc(_best_zh[:120])}</span>' if _best_zh else "")
+                + '</p>')
     # Round 547. The selector sits with the counts, above the list, and is answered by the browser.
     #
     # Round 599. **`data-total` said 53 while the list held 51 rows, and the script's own guard then disabled
