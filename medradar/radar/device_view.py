@@ -504,8 +504,22 @@ def resolve(reference, query: str, *, limit: int = 25,
         add(_query(reference,
                    "SELECT * FROM udi_device WHERE catalog_number = ? COLLATE NOCASE LIMIT ?",
                    (text, limit)), "catalog_number")
+    # Round 645. **A brand that is named inside a model name beats the company whose name contains it.**
+    #
+    # Measured 2026-12-10: `/device?query=LINQ` resolved to `Hetaida / K5202US / Linqing HeTaiDa Medical`
+    # (`matched_by=company_name`) instead of Medtronic's `Reveal LINQ` implantable monitor — because the company
+    # branch below runs first and `Linqing HeTaiDa Medical` contains `Linq`. Same class as the `Micra` case
+    # (round 644): a name path answered before the one the reader meant.
+    #
+    # A prefix scan cannot fix this — the register spells it `Reveal LINQ™`, which does not start with `LINQ` —
+    # so the trigram index is asked here, before the company table. `_brand_fts` answers in single-digit
+    # milliseconds and is already used further down; asking it earlier costs nothing when it misses.
+    brand_usable = False
+    if not refs and not cjk:
+        brand_rows, brand_usable = _brand_fts(reference, text, limit)
+        if brand_rows:
+            add(brand_rows, "brand_name")
     if not refs:
-        # A name is resolved through the company table first, which is 12,537 rows and indexed,
         # then through the indexed labeler_duns. Measured: `company_name LIKE '%medtronic%'` on the
         # device table is a full scan of 5.2M rows and took a large part of the 24 s a company query
         # used to need. The like-scan stays as a fallback for a brand that is not a registered labeler.
@@ -568,9 +582,9 @@ def resolve(reference, query: str, *, limit: int = 25,
                             break
                 except Exception:  # noqa: BLE001 - a store without the table keeps the old behaviour below
                     pass
-            brand_usable = False
-            if not refs and not cjk:
-                # Round 24: the trigram index answers the brand column in single-digit milliseconds, so ask it before spending the scan budget.
+            # The trigram lookup already ran above (round 645) and `brand_usable` carries its verdict; asking
+            # again would overwrite it with a second identical answer at the same cost.
+            if not refs and not cjk and not brand_usable:
                 brand_rows, brand_usable = _brand_fts(reference, text, limit)
                 if brand_rows:
                     add(brand_rows, "brand_name")
