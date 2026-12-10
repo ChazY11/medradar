@@ -5712,7 +5712,7 @@ def _group_timeline_block(data: Mapping[str, Any]) -> str:
     planned_note = (f'；另有 {len(planned)} 个年份是<b>计划</b>起始（'
                     + "、".join(f'{esc(str(i["year"]))} 年 {n(i["trials"])} 个' for i in planned) + '）'
                     if planned else "")
-    return ('<section class="card"><h2>近几年起始的试验</h2>'
+    return ('<section class="card"><h2 id="g-trials">近几年起始的试验</h2>'
             f'<p>按试验的<b>起始日期</b>分年（同一年内按 NCT 去重）：<b>{esc(str(lead["year"]))}</b> 年有 '
             f'<b>{n(lead["trials"])}</b> 个{planned_note}。</p>'
             f'<div class="stats">{cells}</div>'
@@ -5737,7 +5737,7 @@ def _group_patent_block(data: Mapping[str, Any]) -> str:
         # table」 are different facts with different next actions, and only one of them is true here.
         sample = int(patents.get("sample") or 0)
         if sample:
-            return ('<section class="card"><h2>专利</h2>'
+            return ('<section class="card"><h2 id="g-patents">专利</h2>'
                     f'<p class="muted">库里有 <b>{n(sample)}</b> 件专利，但<b>没有一件的受让人</b>'
                     '匹配这个集团的名字族。这是<b>覆盖面</b>的问题，机器并不缺表。</p>'
                     '<p class="small muted">受让人是专利局登记的机构名，与 FDA 的法人名不是同一套写法；'
@@ -5797,7 +5797,7 @@ def _group_clearance_block(data: Mapping[str, Any]) -> str:
     failures = data.get("failures") or {}
     events = int(failures.get("total") or 0)
     if not coverage.get("available"):
-        return ('<section class="card"><h2>批文与失效</h2>'
+        return ('<section class="card"><h2 id="g-clearances">批文与失效</h2>'
                 '<p class="muted">说不了：这台机器上没有批文表或失效表。</p></section>')
 
     if clearances:
@@ -6180,7 +6180,7 @@ def group_page(*, data: Mapping[str, Any]) -> str:
               # Naming the split is cheaper and more honest than renaming six headings: it says the unit out loud
               # once, at the point where it changes, and leaves both halves' titles short.
               + '<section class="card"><h2>法人（按器械数）</h2>'
-              '<p class="small muted"><b>这一节是两组内容的分界。</b>上面三节（近几年起始的试验、专利、批文与失效）'
+              '<p class="small muted"><b>这一节是两组内容的分界。</b>上面三节（<a href="#g-trials">近几年起始的试验</a>、<a href="#g-patents">专利</a>、<a href="#g-clearances">批文与失效</a>）'
               '按<b>整个名称族</b>合计一次；从这一节往下，同样的三个名字按<b>单个法人</b>分别给数——'
               '<b>标题相同、口径不同</b>，所以它们不是重复的两段，是同一件事在两种单位下的数。</p>'
               '<p class="small muted">FDA 按法人登记：每家各自报批、各自持有 DUNS。这里列的是<b>名称族</b>聚合，'
