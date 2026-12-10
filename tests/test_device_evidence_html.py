@@ -81,3 +81,32 @@ def test_html_is_escaped():
                                        "title": "<script>alert(1)</script>"}])
     assert "<script>" not in html, "论文标题来自外部，必须转义"
     assert "&lt;script&gt;" in html
+
+
+def test_the_dossier_page_includes_the_two_evidence_blocks():
+    """ENG-242：`pages.py` 的 device_dossier 必须把两块 HTML 放进页面。
+
+    改前：生产 `/device?query=…` 里「官方文件段落 × 0 · 标题级直接研究 × 0」——
+    数据算出来了，页面不读，功能等于不存在。
+    """
+    from medradar.radar import pages
+
+    assert hasattr(pages, "_official_and_direct_html"), "页面必须有这个转发函数"
+
+    class _Timeline:
+        official = {"P230030": [{"section_name": "device_description", "char_start": 1,
+                                 "char_end": 9, "snippet": "s" * 40, "evidence_level": "A"}]}
+        papers = {}
+
+    html = pages._official_and_direct_html(_Timeline())
+    assert "官方文件段落（Level A）" in html
+    assert "标题级直接研究（Level B）" in html
+
+
+def test_the_helper_survives_a_timeline_without_the_new_fields():
+    from medradar.radar import pages
+
+    class _Bare:
+        pass
+
+    assert "Level B" in pages._official_and_direct_html(_Bare())

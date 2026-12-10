@@ -4245,6 +4245,7 @@ def device_dossier(timeline: Any, *, query: str, store: Any = None,
 {shelf}
 
 {_device_evidence_timeline(timeline, store)}
+{_official_and_direct_html(timeline)}
 <h2>1 · 批文与规格</h2>
 <p class="small muted">导出：<a href="/download?kind=device&format=md&q={esc(query)}">Markdown</a>
  · <a href="/download?kind=device&format=csv&q={esc(query)}">CSV</a>
@@ -10243,6 +10244,19 @@ def order_area_items(items: Sequence[Mapping[str, Any]], order: str, *,
     if order == "trend":
         return sorted(rows, key=lambda item: (-_lift(item), -int(item.get("devices") or 0)))
     return sorted(rows, key=lambda item: -int(item.get("devices") or 0))
+
+
+def _official_and_direct_html(timeline: Any) -> str:
+    """ENG-242：Level A（官方文件段落）与 Level B（标题级直接研究）两块 HTML。
+
+    只做一层转发：真正的渲染在 `device_evidence_html` 里（纯函数、有 7 条测试）。
+    缺字段时返回空串，页面不会因为证据缺失而 500。
+    """
+    try:
+        from .device_evidence_html import render_evidence_blocks
+        return render_evidence_blocks(timeline)
+    except Exception:
+        return ""
 
 
 def _device_evidence_timeline(timeline: Any, store: Any, limit: int = 10) -> str:
