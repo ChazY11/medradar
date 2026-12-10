@@ -2338,3 +2338,50 @@ patent_query_total.assignee   = 'Boston Scientific'
 
 **最后半句是本轮最重要的一半。** `reported` 是「这个名字在源里命中多少条记录」，不是「这家公司有多少专利」——
 把它印成「公司有 125,037 件专利」就是新一个「一个数在对错的题目上」。**分母有用，但必须先说清它是谁的分母。**
+
+
+---
+
+## 2026-12-10 · 长名字查不到短品牌，而那是四个查询里的两个
+
+上一轮在 `patent_query_total` 上撞到「同一个实体两个名字」。这一轮把同一个怀疑用到另两处，结果一好一坏。
+
+**`paper_device_link` 那一处是对的。** 它存的 `brand` 值全是短名：
+
+```
+WATCHMAN 20 · MICRA 18 · FREESTYLE LIBRE 16 · MITRACLIP 14 · POLARX 12 · AMPLATZER 11 · FARAPULSE 10
+```
+
+而页面拿到的是带后缀的（`WATCHMAN FLX™ Pro`），所以 `? LIKE lower(brand) || '%'` 方向正确。**第 43 轮那次修是对
+的，不是碰巧。**
+
+**`_brand_fts` 那一处是坏的。** 它用 FTS5 trigram `MATCH`，找的是**整个词**：
+
+```
+WATCHMAN            → 3 行   ✅
+WATCHMAN FLX        → 3 行   ✅
+WATCHMAN FLX Pro    → 0 行   ❌   （注册表里没有 Pro 这个形态）
+MICRA               → 3 行   ✅
+MICRA AV            → 0 行   ❌   （注册表写的是 Micra™ AV2，不是 Micra AV）
+FREESTYLE LIBRE 3   → 3 行   ✅
+```
+
+**六个查询里两个返回空，而两个都是「用户写的名字比注册表长」。**
+
+修法：全名查不到就逐步去掉尾部一个词重试（每次要求至少三字符），第一个有结果的胜出。部署后：
+
+```
+WATCHMAN FLX Pro  → 2 行  WATCHMAN FLX™
+MICRA AV          → 2 行  Micra™ VR2
+```
+
+`/device?query=MICRA AV` 的面包屑现在是 `首页 › MEDTRONIC, INC. › 产品码 PNJ › Micra™ VR2`——**之前这一页会说
+「厂商未知」。**
+
+**必须同时说清这个修法的边界**：`MICRA AV` 降级到 `MICRA` 之后，返回的是**家族里的第一个**
+（`Micra™ VR2`），不是 `Micra™ AV2`。**这不是「找到了你要的型号」，是「找到了这个品牌家族」。** 页面显示的是
+它实际解析到的那台器械的 UDI 记录，读者能看到型号是 `MC2VR01`——**所以没有说谎，但也没有更聪明。** 真正的
+型号消歧要做的是「在家族里按型号前缀再筛一次」，那是另一个改动。
+
+**为什么降级是对的而不是危险的**：它和品牌搜索在别处一直用的前缀规则是**同一条规则**（长名匹配短名），只是
+把它应用到一个「查询词比库里多几个词」的情形上。**没有一处推断这台器械是什么。**
