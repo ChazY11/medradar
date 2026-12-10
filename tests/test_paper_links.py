@@ -249,3 +249,23 @@ def test_brand_mapping_evidence_is_reviewable():
     from tools.ops.build_brand_links import head_matches
     ok, evidence = head_matches("WATCHMAN", "WATCHMAN FLX™")
     assert ok and evidence == "WATCHMAN vs WATCHMAN", "映射要留下可比对的证据串"
+
+
+def test_a_udi_brand_translates_to_its_paper_brand(tmp_path):
+    """ENG-247：UDI 品牌带 ™ 与型号后缀，论文侧只写短名。翻译表解决这一步。"""
+    from medradar.radar import paper_links
+
+    db = tmp_path / "ref.db"
+    connection = sqlite3.connect(db)
+    connection.executescript(
+        "CREATE TABLE paper_brand_link (paper_brand TEXT, udi_brand TEXT, match_rule TEXT,"
+        " evidence TEXT);"
+        "INSERT INTO paper_brand_link VALUES"
+        " ('WATCHMAN','WATCHMAN FLX™ Pro','head_tokens','WATCHMAN vs WATCHMAN'),"
+        " ('MICRA','Micra™ AV2','head_tokens','MICRA vs MICRA');")
+    connection.commit()
+    connection.close()
+
+    assert paper_links.paper_brands_for(str(db), "WATCHMAN FLX™ Pro") == ["WATCHMAN"]
+    assert paper_links.paper_brands_for(str(db), "Micra™ AV2") == ["MICRA"]
+    assert paper_links.paper_brands_for(str(db), "Blinq") == [], "子串不是身份"

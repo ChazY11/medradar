@@ -1624,7 +1624,14 @@ def _title_paper_links(reference, ref, *, limit: int = 5):
     except Exception:
         return []
     try:
-        return paper_links.links_for(path, getattr(ref, "brand_name", None), limit=limit)
+        brand = getattr(ref, "brand_name", None)
+        # ENG-247：UDI 品牌带 ™ 与型号后缀（WATCHMAN FLX™ Pro），论文侧只写 WATCHMAN。
+        # 先查 paper_brand_link 翻译，翻译不到再退回原始品牌（那样多半是 0，但不会静默猜）。
+        candidates = paper_links.paper_brands_for(path, brand) or [brand]
+        rows: list[dict] = []
+        for candidate in candidates:
+            rows.extend(paper_links.links_for(path, candidate, limit=limit))
+        return rows[:limit]
     except Exception:
         return []
 

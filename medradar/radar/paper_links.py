@@ -16,10 +16,44 @@ ENG-237 实测：直接往 1,400 行的 `device_view.py` 里插这个查询，�
 
 from __future__ import annotations
 
+import re
 import sqlite3
 from typing import Any
 
 LEVEL_TITLE = "title"
+
+_NOISE = re.compile(r"[™®©]")
+
+
+def _tokens(text: str | None) -> list[str]:
+    cleaned = _NOISE.sub(" ", str(text or "")).upper()
+    return [token for token in re.split(r"[^0-9A-Z]+", cleaned) if token]
+
+
+def paper_brands_for(path: str, udi_brand: str | None, *, limit: int = 8) -> list[str]:
+    """把 UDI 品牌名翻成论文品牌名（`paper_brand_link`）。
+
+    ENG-247：UDI 品牌带 `™` 与型号后缀（`WATCHMAN FLX™ Pro`），论文侧只写 `WATCHMAN`。
+    规则与建表时一致——**论文品牌等于 UDI 品牌开头的连续 token 串**；
+    子串不算（`LINQ` 不会翻成 `Blinq`）。查不到就返回空，调用方自行决定退化成什么。
+    """
+    wanted = _tokens(udi_brand)
+    if not wanted:
+        return []
+    connection = sqlite3.connect(f"file:{path}?mode=ro", uri=True)
+    try:
+        rows = connection.execute(
+            "SELECT paper_brand, udi_brand FROM paper_brand_link").fetchall()
+    finally:
+        connection.close()
+    found: list[str] = []
+    for paper_brand, mapped_brand in rows:
+        head = _tokens(mapped_brand)[:len(_tokens(paper_brand))]
+        if head and head == _tokens(paper_brand) and _tokens(mapped_brand)[:len(wanted)] == wanted:
+            if paper_brand not in found:
+                found.append(str(paper_brand))
+    return found[:limit]
+
 
 
 def links_for(path: str, brand: str | None, *, limit: int = 20) -> list[dict[str, Any]]:
