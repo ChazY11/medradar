@@ -134,6 +134,15 @@ def main(argv: list[str] | None = None) -> int:
             low_company = _company_stem(company)
             if len(low_company) < MIN_COMPANY:
                 continue
+            # Round 728b. **A brand equal to its own maker is a company, not a product.**
+            #
+            # Measured with the suffix fix in place: 337,725 candidate pairs produced three survivors —
+            # `Cochlear × COCHLEAR LIMITED` (90 papers), `TARGET × TARGET CORPORATION` (10), `AMPLITUDE ×
+            # AMPLITUDE SAS` (2). The first is a company-level match wearing `match_level='title_cooccurrence'`,
+            # the other two are English words that happen to be registered as brands. Writing any of them would
+            # be 「把公司级包装成产品级」 and 「关键词命中包装成直接研究」 at once.
+            if brand.lower() == low_company or brand.lower() in GENERIC:
+                continue
             hits = {pid for pid in candidates if low_company in lowered[pid]}
             if hits:
                 found[(brand, company)] = hits
