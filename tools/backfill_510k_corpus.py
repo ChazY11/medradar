@@ -36,6 +36,22 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
+#: Round 607. **A five-hour job whose progress cannot be read is a black box.**
+#:
+#: Measured 2026-12-10: the first backfill ran 36 minutes writing to `/tmp/backfill-2026.log` and the file stayed at
+#: **0 lines**. Python block-buffers stdout when it is a pipe or a file, so every `emit=` line sat in a 8 KiB buffer
+#: that had not filled yet. The only way to tell the run was alive was `ps` and counting files on disk — and the
+#: count I was watching (`K26` prefixes) was the wrong number, because a 510(k) number's prefix is the
+#: **submission** year while `--since/--until` filter the **decision** date. So a healthy run looked stalled.
+#:
+#: Line-buffering costs one syscall per line and removes both problems: `tail -f` works, and the progress line
+#: carries the field names so the next reader does not have to guess what a number counts.
+try:
+    sys.stdout.reconfigure(line_buffering=True)  # type: ignore[attr-defined]
+    sys.stderr.reconfigure(line_buffering=True)  # type: ignore[attr-defined]
+except (AttributeError, ValueError):  # pragma: no cover - older interpreter or a closed stream
+    pass
+
 from medradar.radar.documents import DocumentStore  # noqa: E402
 from medradar.radar.fda_corpus import (  # noqa: E402
     DEFAULT_REQUESTS_PER_SECOND,

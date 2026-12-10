@@ -836,6 +836,30 @@ def _corpus_identity(corpus_root: str | Path | None, k_number: str) -> dict[str,
             if _name_is_plausible(candidate):
                 name = candidate[:120]
                 break
+    if name is None:
+        # Round 607. **A third shape: the name sits alone on the line after 「Re: K…」.**
+        #
+        # Measured 2026-12-10 on `510k_summary_K243979.txt`:
+        #
+        #     Re: K243979
+        #     Aptiva APS IgA Reagent
+        #
+        # There is no 「Trade/Device Name:」 label anywhere in that letter, so every label-driven pattern misses and
+        # the page fell back to the bare number. The line after 「Re:」 is the name — but so is a paragraph of
+        # statute in the files that leaked boilerplate (K263850), which is why `_name_is_plausible` runs here too
+        # and why the candidate must be a single line of ordinary length.
+        lines = [ln.strip() for ln in head.splitlines()]
+        for index, line in enumerate(lines):
+            if not re.match(r"^Re:\s*K\d{6}\s*$", line, re.I):
+                continue
+            # Exactly one candidate: the line immediately after 「Re:」. Widening this to two lines let the
+            # fallback skip the rejected statute line and pick up 「Product Code: XYZ」 as the device name —
+            # a field label with no forbidden word in it, so the plausibility check could not catch it.
+            if index + 1 < len(lines):
+                candidate = lines[index + 1]
+                if _name_is_plausible(candidate) and not candidate.lower().startswith(("dear", "re:")):
+                    name = candidate[:120]
+            break
     if name:
         info["device_name"] = name
     if match := _CORPUS_IDENTITY[2].search(head):

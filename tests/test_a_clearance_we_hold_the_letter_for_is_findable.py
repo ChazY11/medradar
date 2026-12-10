@@ -180,3 +180,53 @@ def test_a_truncated_name_fragment_is_rejected_not_guessed():
     assert device_view._name_is_plausible("") is False
     assert device_view._name_is_plausible(None) is False
     assert device_view._name_is_plausible("Mint ACE Pump") is True
+
+
+#: Round 607. The fourth shape: no 「Trade/Device Name:」 label at all, the name sits alone after 「Re: K…」.
+#: Measured 2026-12-10 on 510k_summary_K243979.txt — the page showed only the number.
+BARE_NAME_HEAD = """U.S. Food & Drug Administration
+February 6, 2026
+Inova Diagnostics, inc.
+Edward Brehm
+Staff Regulatory Affairs Specialist
+9900 Old Grove Rd
+San Diego, California 92131
+Re: K243979
+Aptiva APS IgA Reagent
+Dear Edward Brehm:
+We have reviewed your section 510(k) premarket notification
+Regulatory Class: Class II
+Product Code: GIM
+"""
+
+
+def test_a_name_without_a_label_is_read_from_the_line_after_re(tmp_path: Path):
+    root = tmp_path / "corpus510k"
+    root.mkdir()
+    (root / "510k_summary_K243979.txt").write_text(BARE_NAME_HEAD, encoding="utf-8")
+    (root / "510k_summary_K243979.json").write_text(
+        '{"identifier": "K243979", "status": "text", "text_chars": 59168, '
+        '"sections": {"indications": "x"}}', encoding="utf-8")
+
+    info = device_view._corpus_identity(root, "K243979")
+    assert info is not None
+    assert info["device_name"] == "Aptiva APS IgA Reagent"
+    assert info["applicant"] == "Inova Diagnostics, inc."
+    assert info["product_code"] == "GIM"
+
+
+def test_the_bare_name_fallback_still_refuses_statute(tmp_path: Path):
+    root = tmp_path / "corpus510k"
+    root.mkdir()
+    (root / "510k_summary_K999999.txt").write_text(
+        "Re: K999999\n"
+        "product submissions. The general controls provisions of the Act include requirements\n"
+        "Product Code: XYZ\n",
+        encoding="utf-8")
+    (root / "510k_summary_K999999.json").write_text(
+        '{"identifier": "K999999", "status": "text", "text_chars": 1000, "sections": {}}',
+        encoding="utf-8")
+    info = device_view._corpus_identity(root, "K999999")
+    assert info is not None
+    assert "device_name" not in info, "the fallback must apply the same plausibility check as the label path"
+    assert info["product_code"] == "XYZ"
