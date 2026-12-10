@@ -1202,6 +1202,54 @@ def _matched_by_label(value: str | None) -> str:
     }.get(text, text)
 
 
+def _text_side_by_side(mine: Mapping[str, str], theirs: Mapping[str, str],
+                       parent: str) -> str:
+    """Same-named sections from two generations, side by side, **excerpted and never summarised**.
+
+    Round 733. The parameter diff says which numbers moved; it cannot say when the wording changed while the
+    numbers did not — and for most clearances the wording is the only change there is. So the two texts are put
+    next to each other and the reader compares.
+
+    Three deliberate limits:
+
+    * **excerpt only.** The first 320 characters of each side, because a full summary pair is thousands of
+      characters and this sits inside §1. 「完整原文」 is one click away via each card's original PDF.
+    * **identical sections are stated, not hidden.** A section whose text did not change is one row that says
+      so — omitting it would make 「four sections compared」 look like 「everything changed」.
+    * **no diff highlighting and no summary.** Marking which words changed is a judgement about salience, and
+      the product has no basis for it. The reader sees two paragraphs; that is the deliverable.
+    """
+    if not mine or not theirs:
+        return ""
+    rows = []
+    unchanged = 0
+    for name in sorted(set(mine) & set(theirs)):
+        a = " ".join(str(mine.get(name) or "").split())
+        b = " ".join(str(theirs.get(name) or "").split())
+        if not a or not b:
+            continue
+        if a == b:
+            unchanged += 1
+            continue
+        rows.append(
+            f'<tr><td class="nw"><code>{esc(name)}</code></td>'
+            f'<td class="small">{esc(b[:320])}{"…" if len(b) > 320 else ""}</td>'
+            f'<td class="small">{esc(a[:320])}{"…" if len(a) > 320 else ""}</td></tr>')
+        if len(rows) >= 6:
+            break
+    if not rows and not unchanged:
+        return ""
+    head = ('<div class="small muted" style="margin-top:10px">同名字段的正文并排</div>'
+            f'<p class="muted small">与 <b>{esc(parent)}</b> 的正文里<b>同名</b>的段落，各取前 320 字符并排。'
+            '<b>这是摘录并排，不是我们总结的变化</b>——没有高亮差异、没有一句话结论，'
+            '因为「哪句更重要」是判断，产品没有依据替读者做。完整原文见两张批文卡片上的原件 PDF。</p>')
+    table = (f'<table><thead><tr><th>段</th><th>上一代 {esc(parent)}</th><th>这一代</th></tr></thead>'
+             f'<tbody>{"".join(rows)}</tbody></table>' if rows else "")
+    note = (f'<p class="muted small">另有 <b>{unchanged}</b> 个同名段落的正文<b>完全相同</b>。</p>'
+            if unchanged else "")
+    return head + table + note
+
+
 def _generation_diff_block(number: str, summary: Any) -> str:
     """What changed between this clearance and the predecessor it names — or which of three gaps applies.
 
@@ -1263,6 +1311,8 @@ def _generation_diff_block(number: str, summary: Any) -> str:
     diff_rows: list[str] = []
     compared: list[str] = []
     their_total = 0
+    their_sections: dict[str, str] = {}
+    compared_parent = ""
     try:
         from . import lineage as _lineage
         from .device_view import _sidecar
@@ -1279,6 +1329,9 @@ def _generation_diff_block(number: str, summary: Any) -> str:
                 continue
             compared.append(parent)
             their_total += other
+            if not their_sections:
+                their_sections = document.get("sections") or {}
+                compared_parent = parent
             delta = _lineage.generation_diff(theirs.get("by_quantity") or {},
                                              here.get("by_quantity") or {})
             for kind, label in (("changed", "变了"), ("new", "本代新增"), ("gone", "本代没有")):
@@ -1297,7 +1350,9 @@ def _generation_diff_block(number: str, summary: Any) -> str:
             '「变了」是同一个量在两边都有但取值不同；「本代新增」是上一代没有这个量；'
             '「本代没有」是上一代有这个量而这一代没有。<b>这不是性能优劣的判断。</b></p>'
             '<table><thead><tr><th>类别</th><th>量</th><th>值</th></tr></thead>'
-            f'<tbody>{"".join(diff_rows[:24])}</tbody></table>')
+            f'<tbody>{"".join(diff_rows[:24])}</tbody></table>'
+            + _text_side_by_side(getattr(summary, "sections", None) or {}, their_sections,
+                                 compared_parent))
     if compared:
         return head + (f'<p class="muted small">读过 <b>{"、".join(esc(c) for c in compared)}</b> 的正文，'
                        '两代的带单位数值在「量」上没有可对齐的差别——'
