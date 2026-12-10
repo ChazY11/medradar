@@ -1575,7 +1575,13 @@ def _clearance_block(number: str, summary: Any, specs: Mapping[str, Any] | None,
             # `intended_use` — dosing instructions. Only the values from `device_description` /
             # `performance_data` / `bench_testing` describe the device. Adding the two kinds into one number
             # under one heading is 同类参数包装成目标参数, so the heading states both counts.
-            _USAGE_SECTIONS = ("intended_use", "indications")
+            # Round 725b. **indications is a mixed section and must not be classified automatically.**
+            #
+            # Measured after the first deploy: K203293 reported 「器械规格 0 条 / 用法与剂量 6 条」 because its
+            # length values came from indications, which the first version counted as usage. But indications
+            # also states device geometry ("vessels 2-10 mm"). Only intended_use unambiguously means dosing, so
+            # only it is separated; anything else is counted as specification and the reader can see its section.
+            _USAGE_SECTIONS = ("intended_use",)
             spec_n = sum(1 for items in by_qty.values() for item in items
                          if str(item.get("section") or "") not in _USAGE_SECTIONS)
             usage_n = total - spec_n
