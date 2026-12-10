@@ -6249,7 +6249,14 @@ def sources_page(*, meta: Mapping[str, Any], coverage: Mapping[str, Any] | None 
             # The domain block goes first and keeps its own 「稳定地址」 heading; the relay stays below it, because
             # it is a real fallback and the rotation numbers are still true for it.
             _domain_block()
-            + '<h2>公网入口</h2>'
+            # Round 706. **Two consecutive `<h2>公网入口` on the same page.**
+            #
+            # Measured 2026-12-10 with `read_page.py --heads` on `/ops`: `_domain_block()` ends with a
+            # `<h2>公网入口</h2>` (the address readers use), and this block opened with the same heading one line
+            # later (the relay behind it). Read in order the page says 「公网入口」 twice with nothing between
+            # them, which looks like a duplicated section — and the second one is the **fallback**, which is the
+            # opposite of what the heading implies.
+            + '<h3>隧道入口（备用）</h3>'
             f'<p class="small">当前地址：<code>{esc(str(tunnel_state.get("url")))}</code></p>'
             '<p class="muted small">隧道是<b>出站</b> ssh 连接（localhost.run 免费档），'
             '中继在自己的域名上终结 TLS 再转发到本机 8791。免费档会周期性换子域，'
@@ -6265,7 +6272,7 @@ def sources_page(*, meta: Mapping[str, Any], coverage: Mapping[str, Any] | None 
                f'<tbody>{history_rows}</tbody></table></div>' if history_rows else
                '<p class="muted small">还没有记录到地址变更。</p>'))
     elif tunnel:
-        tunnel_block = ('<h2>公网入口</h2>'
+        tunnel_block = ('<h3>隧道入口（备用）</h3>'
                         + gap_note("public_url_absent"))
     else:
         tunnel_block = ""
