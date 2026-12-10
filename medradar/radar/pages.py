@@ -3918,6 +3918,38 @@ def code_page(code: str, store: Any = None) -> str:
                 "AND brand_name IS NOT NULL AND UPPER(TRIM(brand_name)) NOT IN "
                 "('NA', 'N/A', 'N.A.', '', '-', 'NONE', 'UNKNOWN', 'NULL') "
                 "GROUP BY brand_name, company_name ORDER BY n DESC LIMIT 40", (like,)).fetchall()]
+        # Round 677. **The same regulation number, under different device names — the only form
+        # 「不同技术路线」 takes in public data.**
+        #
+        # Measured 2026-12-10: 722 of 1,966 regulation numbers carry more than one device_name (36 %). Most of
+        # that is subdivision inside one category (878.4800, orthopaedic implants, has 102 names). But some pairs
+        # name genuinely different principles, and the sharpest is 870.3610:
+        #
+        #     DXY  Implantable Pacemaker Pulse-Generator
+        #     PNJ  Leadless Pacemaker
+        #
+        # Wired versus leadless. A reader studying Micra is looking at exactly this fork, and nothing on the page
+        # said the other branch existed.
+        #
+        # **This block does not claim the two are different technologies.** Deciding which sibling names are a
+        # different route and which are spelling variants is a judgement the register cannot make, and the
+        # discipline forbids dressing a keyword difference as a technical one. It lists the siblings with their
+        # names and codes, and says who decides.
+        rows["sibling_codes"] = []
+        try:
+            _reg = store.conn.execute(
+                "SELECT regulation_number FROM product_code_class WHERE UPPER(product_code) = ? LIMIT 1",
+                (want,)).fetchone()
+            if _reg and _reg[0]:
+                rows["regulation"] = rows.get("regulation") or str(_reg[0])
+                rows["sibling_codes"] = [
+                    (str(r[0]), str(r[1] or ""), str(r[2] or ""))
+                    for r in store.conn.execute(
+                        "SELECT product_code, device_name, device_class FROM product_code_class "
+                        "WHERE regulation_number = ? AND UPPER(product_code) <> ? "
+                        "ORDER BY product_code LIMIT 20", (_reg[0], want)).fetchall()]
+        except Exception:  # noqa: BLE001 - no classification table means no siblings, not a broken page
+            rows["sibling_codes"] = []
         rows["longer_codes"] = [
             str(r[0]) for r in store.conn.execute(
                 "SELECT product_code FROM product_code_class WHERE UPPER(product_code) LIKE ? "
@@ -3996,6 +4028,14 @@ def code_page(code: str, store: Any = None) -> str:
            f'<tbody>{brand_rows}'
            f'</tbody></table></div><p class="small muted">点品牌进器械档案。品牌名是注册表的写法，'
            '写作 NA / N/A 的那些行没有品牌名，已排除。</p>' if rows.get("brands") else "")
+        + (f'<h2>同一个法规号下的其他器械名</h2>'
+           f'<p class="small muted">21 CFR {esc(str(rows.get("regulation") or ""))} 这一条法规下，FDA 还分了'
+           f'{n(len(rows["sibling_codes"]))} 个别的器械名。'
+           '<b>「器械名不同」不等于「技术路线不同」</b>——有的是细分，有的是换个说法。'
+           '哪几个是真正的路线分叉，需要懂这个领域的人判断；这一页只把同一条法规下的名字列全。</p>'
+           '<div class="card"><table><thead><tr><th>产品码</th><th>FDA 的器械名</th><th>分级</th></tr></thead>'
+           f'<tbody>{"".join(chr(60) + "tr" + chr(62) + "<td>" + _first_party_link("product_code", c) + "</td>" + "<td class=small>" + esc(nm) + "</td>" + "<td class=small>" + esc("Class " + cl if cl else "—") + "</td></tr>" for c, nm, cl in rows["sibling_codes"])}</tbody>'
+           f'</table></div>' if rows.get("sibling_codes") else "")
     )
 
 
