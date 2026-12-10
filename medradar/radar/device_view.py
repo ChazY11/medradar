@@ -728,16 +728,36 @@ def _sidecar(corpus_root: str | Path | None, k_number: str) -> dict[str, Any] | 
 #: uses to tell those refs apart from register rows, so it is defined once and read in both places.
 _CORPUS_KEY_PREFIX = "510k:"
 
-#: The first lines of a stored 510(k) summary that carry identity. Measured 2026-12-10 on
-#: `510k_summary_K260001.txt`: 「Re: K260001」, 「Trade/Device Name: Mint ACE Pump」,
-#: 「Regulation Number: 21 CFR 880.5730」, 「Regulatory Class: Class II」, 「Product Code: QFG」.
+#: The first lines of a stored 510(k) summary that carry identity.
+#:
+#: Round 606b. **These must not be anchored to the start of a line, and the value must be bounded.**
+#:
+#: Measured 2026-12-10 on `510k_summary_K263827.txt` — two shapes exist in the same corpus:
+#:
+#:     K260001 (one field per line)
+#:         Re: K260001
+#:         Trade/Device Name: Mint ACE Pump
+#:         Regulation Number: 21 CFR 880.5730
+#:
+#:     K263827 (the whole block on one line)
+#:         Re: K263827 Trade/Device Name: FARA DRIVE+™ Steerable Sheath Regulation Number: 21 CFR 870.1280
+#:
+#: The first version anchored on `^` and captured to end of line, so on the second shape it found nothing for the
+#: name — the page then showed only 「K263827」 instead of the product — and would have captured the regulation
+#: number as part of the name had the anchor matched. Each value now stops at the next known field label.
+_IDENTITY_BOUNDARY = (
+    r"(?=\s+(?:Trade/Device Name|Device Trade Name|Regulation Number|Regulation Name|"
+    r"Regulatory Class|Product Code|Dated|Received|Applicant|Re)\s*:"
+    r"|\s*$)"
+)
+
 _CORPUS_IDENTITY = (
-    re.compile(r"^Trade/Device Name:\s*(.+)$", re.M | re.I),
-    re.compile(r"^Device Trade Name:\s*(.+)$", re.M | re.I),
-    re.compile(r"^Product Code:\s*(.+)$", re.M | re.I),
-    re.compile(r"^Regulation Number:\s*(.+)$", re.M | re.I),
-    re.compile(r"^Regulatory Class:\s*(.+)$", re.M | re.I),
-    re.compile(r"^Applicant:\s*(.+)$", re.M | re.I),
+    re.compile(r"Trade/Device Name:\s*(.+?)" + _IDENTITY_BOUNDARY, re.M | re.I),
+    re.compile(r"Device Trade Name:\s*(.+?)" + _IDENTITY_BOUNDARY, re.M | re.I),
+    re.compile(r"Product Code:\s*(.+?)" + _IDENTITY_BOUNDARY, re.M | re.I),
+    re.compile(r"Regulation Number:\s*(.+?)" + _IDENTITY_BOUNDARY, re.M | re.I),
+    re.compile(r"Regulatory Class:\s*(.+?)" + _IDENTITY_BOUNDARY, re.M | re.I),
+    re.compile(r"Applicant:\s*(.+?)" + _IDENTITY_BOUNDARY, re.M | re.I),
     re.compile(r"^Re:\s*(K\d{6})\s*$", re.M | re.I),
 )
 

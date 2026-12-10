@@ -97,3 +97,40 @@ def test_the_ref_carries_the_prefix_build_recognises(corpus: Path):
 def test_no_corpus_root_means_no_ref():
     assert device_view._corpus_identity(None, "K260001") is None
     assert device_view._ref_from_corpus(None, "K260001") is None
+
+
+#: Round 606b. Measured on the real corpus: the identity block exists in two shapes.
+#: K260001 puts one field per line; K263827 puts the whole thing on the 「Re:」 line, which the first version
+#: of the pattern missed because it anchored on ^. The page then showed only the number instead of the product.
+K263827_HEAD = """U.S. Food & Drug Administration 10903 New Hampshire Avenue Doc ID# 04017.09.02 Silver Spring, MD 20993
+November 23, 2026
+Boston Scientific Corporation
+Ezgi Tas
+Senior Regulatory Affairs Specialist
+5825 Explorer Drive
+Mississauga, Ontario L4W5P6
+Re: K263827 Trade/Device Name: FARA DRIVE+ Steerable Sheath Regulation Number: 21 CFR 870.1280
+Regulation Name: Steerable catheter
+Regulatory Class: Class II
+Product Code: DRA
+Dated: October 26, 2026
+Received: October 26, 2026
+"""
+
+
+def test_the_identity_block_is_read_when_the_whole_thing_is_on_one_line(tmp_path: Path):
+    root = tmp_path / "corpus510k"
+    root.mkdir()
+    (root / "510k_summary_K263827.txt").write_text(K263827_HEAD, encoding="utf-8")
+    (root / "510k_summary_K263827.json").write_text(
+        '{"identifier": "K263827", "status": "text", "text_chars": 17497, '
+        '"sections": {"indications": "x"}}', encoding="utf-8")
+
+    info = device_view._corpus_identity(root, "K263827")
+    assert info is not None
+    assert info["device_name"] == "FARA DRIVE+ Steerable Sheath", (
+        "the name must stop at the next field label — otherwise it swallows the regulation number")
+    assert info["product_code"] == "DRA"
+    assert info["regulation_number"] == "21 CFR 870.1280"
+    assert info["device_class"] == "Class II"
+    assert info["applicant"] == "Boston Scientific Corporation"
