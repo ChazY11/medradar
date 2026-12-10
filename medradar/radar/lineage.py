@@ -75,6 +75,20 @@ def extract(text: str, subject_k: str, section_name: str) -> list[dict[str, str]
         end = body.find(".", match.end())
         sentence = body[start:end + 1 if end >= 0 else len(body)]
         sentence = re.sub(r"\s+", " ", sentence).strip()[:300]
+        # Round 720. **Evidence that does not contain the claim is not evidence.**
+        #
+        # Measured on the first build: `K242952` recorded predicate `K933125` with the sentence
+        # 「The following table presents a comparison of the similarities and differences between…」 —
+        # a table preamble. The number sat in an unpunctuated table cell, so `rfind(".")` walked back
+        # past it into the paragraph above. A reader following that sentence finds no `K933125` in it,
+        # which makes the row uncheckable and therefore worse than absent.
+        #
+        # The window is only used when the sentence boundary fails; when it does fire, the number is
+        # guaranteed inside the stored text.
+        if predicate not in sentence:
+            window_start = max(0, match.start() - 120)
+            window_end = min(len(body), match.end() + 180)
+            sentence = re.sub(r"\s+", " ", body[window_start:window_end]).strip()[:300]
         found[predicate] = {"subject_k": subject, "predicate_k": predicate,
                             "section_name": section_name, "evidence": sentence}
     return list(found.values())
