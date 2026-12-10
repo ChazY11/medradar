@@ -169,8 +169,17 @@ def main() -> int:
     if args.report:
         return report(corpus)
 
-    if not args.since or not args.until:
-        parser.error("--since and --until are required unless --report is given")
+    # Round 655. **`--until` is not a decision a caller should have to make.**
+    #
+    # The guard below used to require both bounds. That is right for `--since` — the tool cannot guess where a
+    # backfill should start — but the upper bound has exactly one sensible default: today. Requiring it forced the
+    # unit to hard-code `--until 2099-12-31`, which makes the index enumerator walk 73 empty year windows after
+    # today (measured 2026-12-10: `window 2088 … 2097`, about 1 s each) on every weekly run, forever, to collect
+    # filings that do not exist yet.
+    if not args.until:
+        args.until = date.today().isoformat()
+    if not args.since:
+        parser.error("--since is required unless --report is given")
     if args.since < SUMMARY_PDF_FLOOR:
         print(f"  note: FDA publishes no summary PDF before {SUMMARY_PDF_FLOOR}; "
               f"clamping --since from {args.since}", file=sys.stderr)

@@ -38,12 +38,13 @@ Environment=MEDRADAR_REFERENCE_DB=/srv/medradar/reference_slim.db
 Environment=MEDRADAR_CORPUS_DIR=/srv/medradar/intel/corpus510k
 EnvironmentFile=-/etc/medradar/radar.env
 UMask=0027
-# `--until` is required by the tool (`--since`/`--until` are mandatory unless `--report`), and the first
-# version omitted it — so the unit installed, enabled, showed a next run, and failed with
-# `--since and --until are required`. That is the sixth instrument in AGENTS.md answering 「谁跑它」 with
-# `systemctl start` rather than with the existence of the unit file. A far-future bound is deliberate: the set
-# is finite and FDA keeps deciding, so a fixed end date would silently stop collecting on that day.
-ExecStart=/srv/medradar/radar-venv/bin/python tools/backfill_510k_corpus.py --since 2010-06-01 --until 2099-12-31 --include-statements
+# The first version omitted `--until`, so the unit installed, enabled, showed a next run, and failed with
+# `--since and --until are required` — the sixth instrument in AGENTS.md answering 「谁跑它」 with
+# `systemctl start` rather than with the existence of the unit file. The next attempt passed
+# `--until 2099-12-31`, which ran but made the enumerator walk 73 empty year windows after today on every
+# invocation (measured: `window 2088 … 2097`, about 1 s each). The tool now defaults `--until` to today, so
+# neither the omission nor the far-future bound is needed here.
+ExecStart=/srv/medradar/radar-venv/bin/python tools/backfill_510k_corpus.py --since 2010-06-01 --include-statements
 TimeoutStartSec=6h
 Nice=15
 IOSchedulingClass=idle
