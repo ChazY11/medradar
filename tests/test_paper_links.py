@@ -328,3 +328,20 @@ def test_the_coverage_rule_does_not_fire_when_recent_rows_exist():
         row, produced_events=True,
         bulk_total=33643, bulk_recent=3391, bulk_newest_year="2026")
     assert state != "DEGRADED" or "近两年 0 条" not in why, why
+
+
+def test_enrichment_is_skipped_when_no_local_model_is_present(monkeypatch):
+    """ENG-255：没有本地模型时，不许把观测改成 AI_PENDING。
+
+    实测：生产机 `default_model_path()` 返回 None，worker 报 `unavailable` 且拒绝下载；
+    而 engine 每轮仍把 PUBLISHED 改成 AI_PENDING，74,134 条任务永远 PENDING、
+    8 万条状态空转，事件表一条没多。
+    """
+    from medradar.radar import engine
+    from medradar.radar.ai import worker as ai_worker
+
+    monkeypatch.setattr(ai_worker, "default_model_path", lambda: None)
+    assert engine._ai_enrichment_available() is False
+
+    monkeypatch.setattr(ai_worker, "default_model_path", lambda: "/tmp/model")
+    assert engine._ai_enrichment_available() is True

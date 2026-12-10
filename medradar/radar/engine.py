@@ -273,7 +273,12 @@ def advance(
             published += 1
             batch_work += 1
 
-        if enqueue_ai:
+        # ENG-255 实测：这台机器上 `default_model_path()` 返回 None（没有本地 Qwen3-0.6B），
+        # worker 报 `state: "unavailable"` 且**拒绝下载**；而这里仍然每轮把 PUBLISHED 改成
+        # AI_PENDING、投递任务——结果 74,134 条任务永远 PENDING，8 万条观测状态空转，
+        # 事件表却一条没多。**不可用的富化不该改变任何行的状态。**
+        ai_ready = _ai_enrichment_available()
+        if enqueue_ai and ai_ready:
             for row in ledger.raw(
                 "SELECT observation_id, latest_version_id FROM observation"
                 " WHERE processing_state='PUBLISHED' AND observation_status='ACTIVE' LIMIT ?",
@@ -284,6 +289,15 @@ def advance(
                 ledger.set_processing_state(row["observation_id"], PROC_AI_PENDING)
                 queued += 1
                 batch_work += 1
+
+        if enqueue_ai and not ai_ready:
+            # 只在确实有人要求富化、但环境不具备时记录一次，避免每轮刷屏。
+            # 用 `materialized["errors"]`（该函数既有的诊断出口），不要新造变量——
+            # 第一次就因为在错误的作用域里 append 触发 NameError，被服务器实测抓住。
+            if len(materialized["errors"]) < 20:
+                materialized["errors"].append(
+                    "ai_enrichment_unavailable: no local model directory; observations stay "
+                    "PUBLISHED instead of waiting in a queue nobody drains")
 
         batch_admitted = apply_admissions(ledger, limit=limit)
         admitted += batch_admitted
@@ -387,6 +401,20 @@ def pipeline_backlog(ledger: ObservationLedger, *, enqueue_ai: bool = True) -> d
         "admission": admission,
         "total": mapping + publish + admission + (ai_queue if enqueue_ai else 0),
     }
+
+
+def _ai_enrichment_available() -> bool:
+    """本地富化模型是否就位。**不可用时如实返回 False，绝不触发下载。**
+
+    ENG-255：`ai/worker.py` 的 `default_model_path()` 在没有 `MEDRADAR_AI_MODEL` 且
+    常见目录都没有模型时返回 `None`；worker 本身报 `unavailable` 并只领取任务。
+    这层判断放在**投递之前**，因为把 8 万行状态改掉却永远等不到消费者，比不富化更糟。
+    """
+    try:
+        from medradar.radar.ai.worker import default_model_path
+        return default_model_path() is not None
+    except Exception:
+        return False
 
 
 def apply_admissions(ledger: ObservationLedger, *, limit: int = 500) -> int:
