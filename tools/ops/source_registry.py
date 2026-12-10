@@ -248,6 +248,33 @@ def latest_event_date(db: str) -> dict[str, str]:
     return {str(source_id): str(newest)[:10] for source_id, newest in rows if newest}
 
 
+def observation_year_profile(db: str, *, recent_years: int = 2) -> dict[str, tuple[int, int, str]]:
+    """每个源的 observation 覆盖画像：`(总条数, 近 N 年条数, 最新事件年)`。
+
+    ENG-252 实测为什么需要它：`openfda_maude` 在 `intel_event` 里有 83 条、最新 2026-10-11，
+    看事件表一切正常；而 `observation` 的 33,643 条里 **90% 是 2014 年及以前**。
+    只看事件表/`max(date)` 完全看不到这件事——「一个数在对错的题目上」的又一例。
+    """
+    import datetime as _dt
+
+    cutoff = f"{_dt.date.today().year - recent_years}-01-01"
+    try:
+        connection = sqlite3.connect(f"file:{db}?mode=ro", uri=True)
+        try:
+            rows = connection.execute(
+                "SELECT source, COUNT(*), "
+                "       SUM(CASE WHEN event_at >= ? THEN 1 ELSE 0 END), "
+                "       MAX(substr(event_at, 1, 4)) "
+                "FROM observation WHERE event_at IS NOT NULL AND event_at <> '' "
+                "GROUP BY source", (cutoff,)).fetchall()
+        finally:
+            connection.close()
+    except sqlite3.Error:
+        return {}
+    return {str(source): (int(total or 0), int(recent or 0), str(newest or ""))
+            for source, total, recent, newest in rows}
+
+
 def upstream_latest_dates() -> dict[str, str]:
     """读 `upstream_latest.py` 写的缓存；没有缓存就返回空（判定退回按节拍算）。"""
     import json
@@ -265,6 +292,10 @@ def upstream_latest_dates() -> dict[str, str]:
 
 
 def classify(row: dict, *, produced_events: bool,
+             bulk_total: int | None = None,
+             bulk_recent: int | None = None,
+             bulk_newest_year: str = "",
+
              event_age_hours: float | None = None,
              expected_gap_days: float | None = None,
              distinct_dates: int = 0,
@@ -305,6 +336,15 @@ def classify(row: dict, *, produced_events: bool,
     # 2026-11-29，我们库里同样是 2026-11-29——追平了。FDA 的 510(k)/PMA 是**成批公布**的：
     # 一批几十条、然后一周多空档，中位间隔算出 1 天、窗口 4 天，批间空档就判陈旧。
     # 对这类源，正确的问句是「我们有没有上游最后一个记录」，不是「距今多久」。
+    # ENG-252：**先问覆盖率，再问最新一条**。
+    # 反例：maude 有 33,643 条 observation，`max(event_at)=2026-10-29` 看着正常，
+    # 但近两年只有 10%，90% 停在 2014 年及以前。上一轮之前这个数是 **0 条**，
+    # 而看事件表/最大日期完全发现不了。所以：有大量历史数据但**近两年一条都没有**，判 DEGRADED。
+    if bulk_total and bulk_total >= 1000 and bulk_recent == 0:
+        where = f"，主数据停在 {bulk_newest_year} 年" if bulk_newest_year else ""
+        return "DEGRADED", (f"有 {bulk_total:,} 条观测，但近两年 0 条{where}——"
+                            f"这是**回填没扫到近年**，不是上游没有新数据")
+
     if our_latest and upstream_latest and str(our_latest)[:10] >= str(upstream_latest)[:10]:
         return "OPERATIONAL", (f"已追平上游（我们 {str(our_latest)[:10]} · 上游 {str(upstream_latest)[:10]}）"
                                f"——上游自己没有更新的记录，不是我们漏采")
@@ -395,12 +435,17 @@ def main(argv: list[str] | None = None) -> int:
     cadences = event_cadence(args.db)
     ours_latest = latest_event_date(args.db)
     upstreams = upstream_latest_dates()
+    # ENG-252：observation 的年度画像——事件表看不见的那一半事实。
+    profiles = observation_year_profile(args.db)
     by_id = {str(row["source_id"]): row for row in rows}
     registry: list[dict] = []
     for source_id, row in by_id.items():
         produced = source_id in EVENT_SOURCES or real_events.get(source_id, 0) > 0
         gap_days, distinct = cadences.get(source_id, (0.0, 0))
+        bulk_total, bulk_recent, bulk_newest = profiles.get(source_id, (None, None, ""))
         state, why = classify(row, produced_events=produced,
+                              bulk_total=bulk_total, bulk_recent=bulk_recent,
+                              bulk_newest_year=bulk_newest,
                               event_age_hours=event_ages.get(source_id),
                               expected_gap_days=gap_days, distinct_dates=distinct,
                               our_latest=ours_latest.get(source_id),
