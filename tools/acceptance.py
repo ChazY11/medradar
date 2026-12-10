@@ -58,14 +58,24 @@ def _text(html: str) -> str:
 
 
 def _rows(html: str) -> list[str]:
-    """Every `<tr>` inside the ledger table, as raw markup."""
+    """Every `<tr>` in the ledger's **body**, as raw markup.
+
+    Round 730b. **The first version counted the header row and reported 17 rows for a 16-row table.** Measured
+    on the first production run: all five devices failed with `行数 17，期望 16` and `第 1 行只有 0 列` — the
+    `<tr>` inside `<thead>` has `<th>` cells, so it had zero `<td>`. A harness that fails every device for its
+    own parsing bug is worse than no harness: it teaches the reader to ignore it.
+    """
     start = html.find(MARKER)
     if start < 0:
         return []
     end = html.find("</table>", start)
     if end < 0:
         return []
-    return re.findall(r"<tr>(.*?)</tr>", html[start:end], re.S)
+    block = html[start:end]
+    body_at = block.find("</thead>")
+    if body_at >= 0:
+        block = block[body_at:]
+    return re.findall(r"<tr>(.*?)</tr>", block, re.S)
 
 
 def _anchors(page: str) -> set[str]:
