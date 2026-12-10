@@ -6123,8 +6123,25 @@ def group_page(*, data: Mapping[str, Any]) -> str:
               + _group_timeline_block(data)
               + _group_patent_block(data)
               + _group_clearance_block(data)
+              # Round 703. **Three headings above this point repeat three below it.**
+              #
+              # Measured 2026-12-10 with `tools/read_page.py --heads` on `/company?q=Medtronic`, nine h2 in order:
+              #
+              #     近几年起始的试验 · 专利 · 批文与失效 · 法人（按器械数） · 批文与失效 · 专利 ·
+              #     试验（按查询名） · 近几年起始的试验
+              #
+              # The same three names appear twice, once above this heading and once below, with nothing but
+              # 「法人（按器械数）」 between them. A reader scrolling hits 「专利」 twice and concludes the page
+              # rendered a section twice — or that one of them is stale. What actually changes is the **unit**:
+              # above, the whole name family counted once (集团级); below, one legal entity at a time.
+              #
+              # Naming the split is cheaper and more honest than renaming six headings: it says the unit out loud
+              # once, at the point where it changes, and leaves both halves' titles short.
               + '<section class="card"><h2>法人（按器械数）</h2>'
-              '<p class="small muted">FDA 按法人登记：每家各自报批、各自持有 DUNS。这里是<b>名称族</b>聚合，'
+              '<p class="small muted"><b>这一节是两组内容的分界。</b>上面三节（近几年起始的试验、专利、批文与失效）'
+              '按<b>整个名称族</b>合计一次；从这一节往下，同样的三个名字按<b>单个法人</b>分别给数——'
+              '<b>标题相同、口径不同</b>，所以它们不是重复的两段，是同一件事在两种单位下的数。</p>'
+              '<p class="small muted">FDA 按法人登记：每家各自报批、各自持有 DUNS。这里列的是<b>名称族</b>聚合，'
               '不是法定集团——相加出来的总数只在这张表的语境里成立。</p>'
               f'<table class="grid"><thead><tr><th>法人</th><th>器械</th><th>批文号</th><th>失效</th></tr></thead>'
               f'<tbody>{entity_rows}</tbody></table>'
