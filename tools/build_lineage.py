@@ -38,12 +38,23 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--db", required=True)
     parser.add_argument("--limit", type=int, default=0, help="0 = every file")
     parser.add_argument("--report", action="store_true")
+    parser.add_argument("--from-json", default="",
+                        help="fold an existing k510_lineage.json into the table")
     args = parser.parse_args(argv)
 
     connection = lineage.connect(args.db)
     try:
         if args.report:
             print("  ", json.dumps(lineage.coverage(connection), ensure_ascii=False))
+            print("   by_source:", json.dumps(lineage.by_source(connection), ensure_ascii=False))
+            return 0
+
+        if args.from_json:
+            payload = json.load(open(args.from_json, encoding="utf-8"))
+            stamp = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+            result = lineage.import_json(connection, payload, extracted_at=stamp)
+            print("  import:", json.dumps(result, ensure_ascii=False))
+            print("  by_source:", json.dumps(lineage.by_source(connection), ensure_ascii=False))
             return 0
 
         files = sorted(glob.glob(os.path.join(args.corpus, "*.json")))
@@ -60,12 +71,18 @@ def main(argv: list[str] | None = None) -> int:
             sections = document.get("sections") or {}
             subject = _subject_from_path(path)
             rows: list[dict[str, str]] = []
+            seen_sections = 0
             for name in lineage.PREDICATE_SECTIONS:
                 text = sections.get(name) or ""
                 if not text:
                     continue
+                seen_sections += 1
                 with_text += 1
                 rows.extend(lineage.extract(text, subject, name))
+            # Round 720. Record the scan even when it found nothing, so the page can tell
+            # 「读过了，它没声称」 apart from 「我们还没读这一份」.
+            lineage.record_scan(connection, subject, predicate_sections=seen_sections,
+                                edges=len(rows), scanned_at=stamp)
             if rows:
                 with_rows += 1
                 total_rows += lineage.replace_subject(connection, subject, rows, extracted_at=stamp)

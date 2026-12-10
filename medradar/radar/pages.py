@@ -1203,38 +1203,72 @@ def _matched_by_label(value: str | None) -> str:
 
 
 def _lineage_hint(number: str) -> str:
-    """This clearance's place in a lineage, right where a reader already is.
+    """This clearance's place in a lineage — with the three states kept apart.
 
-    Round 20 audit: the lineage lane existed but could only be reached by typing a K number into /lineage. A capability
-    nobody can find is not a capability - and this one is the substitute for the patent lane that a missing key blocks.
+    Rounds 20 and 720. The lane existed but read `k510_lineage.json` and, on a miss, printed
+
+        血缘：这份批文没有声称前代，也没有别的批文声称它是前代。
+
+    That sentence is a **negative claim made without a query that could support it**: the table held
+    3,967 edges from the sidecar corpus while the nightly pass holds 53,504, and `K263827` — whose own text
+    says `510k# K262165` — matched neither. Absence of a row has three possible causes and only one of
+    them is 「it claimed nothing」:
+
+    1. edges exist                       → show them, with the sentence where we have one
+    2. `k510_lineage_scan` has the row   → we read this text; it named no usable predecessor
+    3. neither                           → we have not read this document at all, and the page says so
     """
-    from .paper_abstract import default_radar_dir
+    import os as _os
 
     key = str(number or "").strip().upper()
     if not key:
         return ""
+    path = _os.environ.get("MEDRADAR_REFERENCE_DB") or "/srv/medradar/reference_slim.db"
     try:
-        import json as _json
+        from . import lineage
 
-        data = _json.loads((Path(default_radar_dir()) / "k510_lineage.json").read_text(encoding="utf-8"))
-    except (OSError, ValueError):
+        connection = lineage.connect(path)
+        try:
+            parents = lineage.predecessors(connection, key)
+            children = lineage.successors(connection, key)
+            scan = lineage.scanned(connection, key)
+        finally:
+            connection.close()
+    except Exception:  # noqa: BLE001 - an unreadable table must not cost the card
         return ""
-    edges = (data or {}).get("edges") or {}
-    parents = edges.get(key) or []
-    children = sum(1 for other, items in edges.items()
-                   if any(str(item.get("parent")) == key for item in items))
-    if not parents and not children:
-        return (f'<p class="small muted">血缘：这份批文没有声称前代，也没有别的批文声称它是前代。'
-                f'<a href="/lineage?q={esc(key)}">在器械血缘里细看</a></p>')
-    bits = []
-    if parents:
-        chain = "、".join(f'<code>{esc(str(item.get("parent")))}</code>' for item in parents[:4])
-        bits.append(f'声称前代 {len(parents)} 个：{chain}')
-    if children:
-        bits.append(f'有 {children} 份批文把它当作前代')
-    return (f'<p class="small muted">血缘：{"；".join(bits)}。'
-            f'<a href="/lineage?q={esc(key)}">看它的链路</a>' 
-            '（申请人对 FDA 的等同性主张，不等于所有权）。</p>')
+
+    link = f'<a href="/lineage?q={esc(key)}">在器械血缘里细看</a>'
+
+    if parents or children:
+        bits = []
+        if parents:
+            shown = []
+            for row in parents[:4]:
+                code = f'<code>{esc(str(row.get("predicate_k")))}</code>'
+                source = str(row.get("source") or "")
+                shown.append(code + ("" if row.get("evidence") else
+                                     f'<span class="muted small">（{esc(source)}，无原文句）</span>'))
+            more = f' 等 {len(parents)} 个' if len(parents) > 4 else ""
+            bits.append(f'声称前代 {len(parents)} 个：{"、".join(shown)}{more}')
+        if children:
+            bits.append(f'有 {len(children)} 份批文把它当作前代'
+                        f'（如 <code>{esc(str(children[0].get("subject_k")))}</code>）')
+        evidence = next((row.get("evidence") for row in parents if row.get("evidence")), "")
+        quoted = (f'<br><span class="muted small">原文：「{esc(evidence[:180])}」</span>'
+                  if evidence else "")
+        return (f'<p class="small muted">血缘：{"；".join(bits)}。{link}'
+                f'（申请人对 FDA 的等同性主张，不等于所有权。）{quoted}</p>')
+
+    if scan:
+        return (f'<p class="small muted">血缘：我们读过这份正文的 '
+                f'<b>{int(scan.get("predicate_sections") or 0)}</b> 个前代段落，'
+                f'<b>没有可用的前代编号</b>——正文没写，或写的是产品名而不是 K 号。'
+                f'这不是「它没有前代」，是「这份文件里没有可抽的编号」。{link}</p>')
+
+    return ('<p class="small muted">血缘：<b>这张表还没读到这一份</b>——'
+            '它的正文不在已归档的 51,320 份 510(k) 侧车语料里，所以前代链查不出来。'
+            '<b>这不等于「它没有声称前代」</b>，是我们还没有它的正文。'
+            f'{link}</p>')
 
 
 #: Process-level cache of `pdf_link_check`, refreshed every ten minutes. One read per page render would

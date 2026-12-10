@@ -45,9 +45,20 @@ CREATE TABLE IF NOT EXISTS k510_lineage (
     section_name    TEXT NOT NULL,
     evidence        TEXT,
     extracted_at    TEXT NOT NULL,
+    source          TEXT NOT NULL DEFAULT 'corpus510k',
     PRIMARY KEY (subject_k, predicate_k)
 );
 CREATE INDEX IF NOT EXISTS k510_lineage_predicate ON k510_lineage(predicate_k);
+
+-- Round 720. **Absence of an edge cannot distinguish "we read it and it claimed nothing" from
+-- "we never read it".** Without this table the page has to guess, and guessing in the direction of
+-- 「没有声称前代」 is the exact defect this lane exists to fix.
+CREATE TABLE IF NOT EXISTS k510_lineage_scan (
+    subject_k           TEXT PRIMARY KEY,
+    predicate_sections  INTEGER NOT NULL,
+    edges               INTEGER NOT NULL,
+    scanned_at          TEXT NOT NULL
+);
 """
 
 #: `K` followed by exactly six digits, not embedded in a longer token.
@@ -116,6 +127,61 @@ def replace_subject(connection: sqlite3.Connection, subject_k: str,
                  row.get("evidence"), extracted_at))
             count += 1
     return count
+
+
+def record_scan(connection: sqlite3.Connection, subject_k: str, *, predicate_sections: int,
+                edges: int, scanned_at: str) -> None:
+    """Remember that this subject was looked at, whatever the result was."""
+    connection.execute(
+        "INSERT INTO k510_lineage_scan(subject_k, predicate_sections, edges, scanned_at)"
+        " VALUES(?,?,?,?) ON CONFLICT(subject_k) DO UPDATE SET"
+        " predicate_sections=excluded.predicate_sections, edges=excluded.edges,"
+        " scanned_at=excluded.scanned_at",
+        (str(subject_k).strip().upper(), int(predicate_sections), int(edges), scanned_at))
+
+
+def scanned(connection: sqlite3.Connection, subject_k: str) -> dict[str, Any] | None:
+    """Did we read this subject's text, and how many predicate sections did it have?"""
+    try:
+        row = connection.execute(
+            "SELECT predicate_sections, edges, scanned_at FROM k510_lineage_scan WHERE subject_k = ?",
+            (str(subject_k).strip().upper(),)).fetchone()
+    except sqlite3.OperationalError:
+        return None
+    return dict(row) if row else None
+
+
+def import_json(connection: sqlite3.Connection, data: Mapping[str, Any], *,
+                extracted_at: str) -> dict[str, int]:
+    """Fold `k510_lineage.json` into the table without overwriting a row that carries evidence."""
+    edges = (data or {}).get("edges") or {}
+    inserted = skipped = 0
+    with connection:
+        for subject, items in edges.items():
+            key = str(subject).strip().upper()
+            for item in items or []:
+                parent = str((item or {}).get("parent") or "").strip().upper()
+                if not parent or parent == key:
+                    continue
+                cursor = connection.execute(
+                    "INSERT OR IGNORE INTO k510_lineage(subject_k, predicate_k, section_name,"
+                    " evidence, extracted_at, source) VALUES(?,?,?,?,?,?)",
+                    (key, parent, "nightly", None, extracted_at, "nightly_json"))
+                if cursor.rowcount:
+                    inserted += 1
+                else:
+                    skipped += 1
+    return {"inserted": inserted, "already_present": skipped}
+
+
+def by_source(connection: sqlite3.Connection) -> dict[str, int]:
+    """Edges per source. Never quote one source's edge count as the total."""
+    try:
+        rows = connection.execute(
+            "SELECT source, COUNT(*) n FROM k510_lineage GROUP BY 1 ORDER BY 2 DESC").fetchall()
+    except sqlite3.OperationalError:
+        return {}
+    return {str(row[0]): int(row[1]) for row in rows}
 
 
 def predecessors(connection: sqlite3.Connection, subject_k: str) -> list[dict[str, Any]]:

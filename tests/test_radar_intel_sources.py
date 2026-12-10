@@ -9454,38 +9454,75 @@ def test_the_tunnel_history_says_how_long_a_shared_link_lives(tmp_path, monkeypa
 
 
 def test_a_clearance_page_shows_its_place_in_the_lineage(tmp_path, monkeypatch):
-    """Audit 21. The lineage lane existed from round 15 but could only be reached by typing a K number into /lineage. A
-    capability nobody can find is not a capability - and this one is the substitute for the patent lane a key blocks."""
-    import json as _json
+    """Audit 21. The lineage lane existed from round 15 but could only be reached by typing a K number into
+    /lineage. A capability nobody can find is not a capability - and this one is the substitute for the patent
+    lane that a missing fetch leaves empty.
+
+    Round 720: the lane reads `k510_lineage` in the reference database, not the nightly JSON, because the JSON
+    carries no evidence sentence and no index. The test seeds the table it now reads.
+    """
     import re
 
-    from medradar.radar.pages import _lineage_hint
+    from medradar.radar import lineage
+    from medradar.radar import pages as pages_module
 
-    radar = tmp_path / "radar"
-    radar.mkdir()
-    monkeypatch.setenv("MEDRADAR_RADAR_DIR", str(radar))
-    (radar / "k510_lineage.json").write_text(_json.dumps({
-        "stats": {}, "edges": {
-            "K213440": [{"parent": "K182600", "method": "substantial_equivalence", "confidence": "high"}],
-            "K220001": [{"parent": "K213440", "method": "substantial_equivalence", "confidence": "high"}]}},
-        ensure_ascii=False), encoding="utf-8")
+    database = tmp_path / "reference.db"
+    connection = lineage.connect(str(database))
+    lineage.replace_subject(connection, "K213440", [
+        {"predicate_k": "K182600", "section_name": "predicate_device",
+         "evidence": "The predicate device is the K182600 guidewire."},
+    ], extracted_at="2026-12-10T00:00:00Z")
+    lineage.replace_subject(connection, "K220001", [
+        {"predicate_k": "K213440", "section_name": "predicate_device",
+         "evidence": "Substantially equivalent to K213440."},
+    ], extracted_at="2026-12-10T00:00:00Z")
+    connection.commit()
+    connection.close()
+    monkeypatch.setenv("MEDRADAR_REFERENCE_DB", str(database))
 
     def text(k):
-        return " ".join(re.sub(r"<[^>]+>", " ", _lineage_hint(k)).split())
+        return " ".join(re.sub(r"<[^>]+>", " ", pages_module._lineage_hint(k)).split())
 
     both = text("K213440")
     assert "声称前代 1 个" in both and "K182600" in both
     assert "有 1 份批文把它当作前代" in both
     assert "不等于所有权" in both                    # the claim's nature travels with it
-    assert '/lineage?q=K213440' in _lineage_hint("K213440")   # and the way deeper is one click
+    assert '/lineage?q=K213440' in pages_module._lineage_hint("K213440")   # deeper is one click
+    # And the sentence we extracted travels with the edge, so the claim is checkable.
+    assert "The predicate device is the K182600 guidewire." in both
 
-    # A filing with no relatives says so, and still offers the page - not an empty line.
-    orphan = text("K999999")
-    assert "没有声称前代" in orphan and "在器械血缘里细看" in orphan
-    assert _lineage_hint("") == ""
-    # A missing lineage file must not break the clearance block.
-    (radar / "k510_lineage.json").unlink()
-    assert _lineage_hint("K213440") == ""
+
+def test_a_clearance_with_no_readable_text_says_so_instead_of_claiming_no_lineage(tmp_path, monkeypatch):
+    """Round 720. Absence of an edge has three causes and only one of them is 「it claimed nothing」.
+
+    Measured in round 705: `K263827` printed 「这份批文没有声称前代」 while its own text says
+    `510k# K262165` — the document simply was not in the sidecar corpus the extraction reads.
+    """
+    import re
+
+    from medradar.radar import lineage
+    from medradar.radar import pages as pages_module
+
+    database = tmp_path / "reference.db"
+    connection = lineage.connect(str(database))
+    # One subject we did read and which named nothing usable.
+    lineage.record_scan(connection, "K999001", predicate_sections=2, edges=0,
+                        scanned_at="2026-12-10T00:00:00Z")
+    connection.commit()
+    connection.close()
+    monkeypatch.setenv("MEDRADAR_REFERENCE_DB", str(database))
+
+    read_but_silent = " ".join(re.sub(r"<[^>]+>", " ",
+                                      pages_module._lineage_hint("K999001")).split())
+    assert "读过这份正文" in read_but_silent
+    assert "没有可用的前代编号" in read_but_silent
+    assert "没有声称前代" not in read_but_silent
+
+    never_read = " ".join(re.sub(r"<[^>]+>", " ",
+                                 pages_module._lineage_hint("K999002")).split())
+    assert "还没读到这一份" in never_read
+    assert "不等于「它没有声称前代」" in never_read
+
 
 
 def test_the_trials_page_states_its_coverage_before_its_table(tmp_path, monkeypatch):
