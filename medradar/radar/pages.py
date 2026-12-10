@@ -6180,7 +6180,7 @@ def group_page(*, data: Mapping[str, Any]) -> str:
               # Naming the split is cheaper and more honest than renaming six headings: it says the unit out loud
               # once, at the point where it changes, and leaves both halves' titles short.
               + '<section class="card"><h2>法人（按器械数）</h2>'
-              '<p class="small muted"><b>这一节是两组内容的分界。</b>上面三节（<a href="#g-trials">近几年起始的试验</a>、<a href="#g-patents">专利</a>、<a href="#g-clearances">批文与失效</a>）'
+              '<p class="small muted"><b>这一节是两组内容的分界。</b>上面三节（近几年起始的试验、专利、批文与失效）'
               '按<b>整个名称族</b>合计一次；从这一节往下，同样的三个名字按<b>单个法人</b>分别给数——'
               '<b>标题相同、口径不同</b>，所以它们不是重复的两段，是同一件事在两种单位下的数。</p>'
               '<p class="small muted">FDA 按法人登记：每家各自报批、各自持有 DUNS。这里列的是<b>名称族</b>聚合，'
