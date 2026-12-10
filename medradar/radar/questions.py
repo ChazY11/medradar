@@ -123,11 +123,12 @@ def question_rows(timeline: Any, failures: Any, trials: Any, patents: Any, paper
     add("产品是什么、解决什么临床问题", "§1 批文与规格",
         "有" if has_text else ("我们没取到" if clearances else "我们没取到"),
         "" if has_text else "没有读到 510(k) 摘要正文——这台器械没有关联批文，或摘要未公开")
-    add("核心工作原理", "§1 批文与规格（摘要正文）",
+    add("核心工作原理", "§1 批文与规格（摘要正文）" if has_text else "§1 批文与规格",
         "有" if has_text else "我们没取到",
         "" if has_text else "原理写在摘要正文里；正文没有，就没有可读的来源")
     # 3. Modules and parts — the page quotes material/process clauses, it does not draw a BOM.
-    add("由哪些功能模块和关键部件组成", "§1（材料与工艺原文摘录）",
+    add("由哪些功能模块和关键部件组成",
+        "§1（材料与工艺原文摘录）" if material_count else "§1 批文与规格",
         "部分" if material_count else "公开资料里没有",
         (f"{material_count} 条原文摘录只提到材料或工艺词，<b>不构成部件清单</b>——"
          "公开摘要从不逐件列模块；BOM 属内部资料")
@@ -139,7 +140,13 @@ def question_rows(timeline: Any, failures: Any, trials: Any, patents: Any, paper
          "同法规号下还有哪些器械名已列出，哪两个名字算不同路线需要人判断")
         if areas else "产品码分类库里没有这个码")
     # 5. Published parameters.
-    add("公开技术参数", "§1 规格",
+    #
+    # Round 714b. **The link must not point at a block that did not render.** `spec_html` is emitted only when
+    # `specs["by_quantity"]` is non-empty, so the anchor `s1-specs` does not exist on a device whose specs were
+    # extracted but never grouped by quantity — measured 2026-12-10 on `K263827` and `K100037`, both of which had
+    # the anchor in the ledger and no target on the page. When there is nothing there, the row points at the
+    # section, which always exists.
+    add("公开技术参数", "§1 规格" if spec_count else "§1 批文与规格",
         "有" if spec_count else "我们没取到",
         f"{spec_count} 条" if spec_count else "摘要里没有带单位的数值")
     # 6. Generation change — the predicate claim.
@@ -147,7 +154,8 @@ def question_rows(timeline: Any, failures: Any, trials: Any, patents: Any, paper
         "有" if has_predicate else ("公开资料里没有" if clearances else "我们没取到"),
         "" if has_predicate else "这份批文没有声称前代，也没有别的批文声称它是前代")
     # 7. Materials and processes.
-    add("新材料 / 新结构 / 新算法 / 新工艺", "§1（材料与工艺原文摘录）",
+    add("新材料 / 新结构 / 新算法 / 新工艺",
+        "§1（材料与工艺原文摘录）" if material_count else "§1 批文与规格",
         "部分" if material_count else "我们没取到",
         (f"{material_count} 条<b>原文摘录</b>——是厂家自己写的句子，不是我们归纳的成分表或工艺路线；"
          "摘录里的词是我们用来定位它的，不是结论")
@@ -179,7 +187,7 @@ def question_rows(timeline: Any, failures: Any, trials: Any, patents: Any, paper
         "部分" if trial_count else "我们没取到",
         f"{trial_count} 项，<b>按申办方</b>检索，不等于这台设备自己的试验" if trial_count
         else "这个申办方名下没有命中")
-    add("FDA 依据什么证据批准", "§1 批文与规格（摘要正文）",
+    add("FDA 依据什么证据批准", "§1 批文与规格（摘要正文）" if has_text else "§1 批文与规格",
         "有" if (has_text or decision_codes) else "我们没取到",
         ("决定代码：" + "、".join(sorted(str(c) for c in decision_codes))) if decision_codes else "")
     # 14. Failures.
@@ -299,8 +307,9 @@ def where_html(value: Any) -> str:
     # 「公开技术参数」 arrived at the clearance card and had to find the specs table themselves, inside a section
     # four screens long. The parenthetical was already telling them which block; now the link goes there.
     if target == "s1":
-        for needle, sub in (("摘要正文", "s1-text"), ("材料与工艺", "s1-materials"),
-                            ("规格", "s1-specs"), ("血缘", "s1")):
+        # 精确匹配，不用子串：§1 批文与规格 里也有「规格」两个字，子串匹配会把它当成规格表。
+        for needle, sub in (("（摘要正文）", "s1-text"), ("材料与工艺原文摘录", "s1-materials"),
+                            ("§1 规格", "s1-specs")):
             if needle in text:
                 target = sub
                 break
