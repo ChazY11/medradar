@@ -24,6 +24,11 @@ GAP_TEXT: dict[str, str] = {
     "document_not_published_by_fda": "FDA 没有公布这份文件的正文",
     "document_present_but_unreadable": "文件在，但正文不可读",
     "section_absent_from_document": "这份文件里没有这一章节——不是我们没提取，是原文就没有",
+    "sections_present_but_not_split": (
+        "这份文件有正文（下面给了字数），但我们没能把它分成章节——卡在我们的分段器，"
+        "不是原文没有内容。常见的三种原因：扫描件的 OCR 把标题打散了；厂家用的是欧洲模板"
+        "（「2 Device name :」这类编号）；PDF 字体编码错乱。原文可以在下面的链接里自己读。"
+    ),
     # --- field experience
     "product_code_not_swept": "这台设备的产品码还没有扫过失效记录（是我们的进度，不是它没有失效）",
     "device_has_no_product_code": "这台设备在注册表里没有产品码，无法确定该扫哪个类别",

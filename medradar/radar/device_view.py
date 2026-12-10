@@ -42,6 +42,11 @@ from typing import Any, Iterable, Mapping, Sequence
 GAP_DOCUMENT_NOT_PUBLISHED = "document_not_published_by_fda"
 GAP_DOCUMENT_UNREADABLE = "document_present_but_unreadable"
 GAP_SECTION_ABSENT = "section_absent_from_document"
+#: Round 609. The document has text; the headings were not found. Kept separate from GAP_SECTION_ABSENT because
+#: that one is a claim about the manufacturer and this one is a claim about our own splitter. Measured
+#: 2026-12-10: 4,737 sidecars (11.1% of the corpus) have no sections, and two thirds of them carry more than
+#: 5,000 characters of real text.
+GAP_SECTIONS_NOT_SPLIT = "sections_present_but_not_split"
 GAP_NOT_IN_INDEX = "device_not_in_udi_register"
 GAP_NO_FAILURE_INDEX = "product_code_not_swept"
 GAP_NO_PRODUCT_CODE = "device_has_no_product_code"
@@ -909,9 +914,31 @@ def summarise_document(corpus_root: str | Path | None, k_number: str) -> Documen
                                gap=GAP_DOCUMENT_UNREADABLE)
     sections = {str(key): str(value) for key, value in (payload.get("sections") or {}).items()}
     if not sections:
+        text_chars = int(payload.get("text_chars") or 0)
+        # Round 609. **「原文就没有」was being said about files that plainly have the text.**
+        #
+        # Measured 2026-12-10 on `/device?query=K101791`, a 20,077-character clearance letter:
+        #
+        #     没有数据，原因：这份文件里没有这一章节——不是我们没提取，是原文就没有
+        #     section_absent_from_document
+        #
+        # The letter exists, was downloaded, and yields twenty thousand characters. What failed is
+        # `split_sections()`: that particular filing is a French manufacturer's summary on a European template
+        # (「2 Device name :」, 「3 Predicate devices」) and none of the nineteen heading patterns match. Telling the
+        # reader the source has no such section is a claim about the manufacturer that we cannot support, and it
+        # is the one thing the founder's rules forbid outright: 查不到不许说成不存在.
+        #
+        # Split into two facts that are both true:
+        #   text_chars == 0  -> there really is no text (an image-only PDF we could not read)  -> GAP_SECTION_ABSENT
+        #   text_chars >  0  -> we have the text and could not find the headings               -> GAP_SECTIONS_NOT_SPLIT
+        if text_chars <= 0:
+            return DocumentSummary(
+                k_number, status=status, text_source=payload.get("text_source"),
+                text_chars=0, gap=GAP_SECTION_ABSENT,
+            )
         return DocumentSummary(
             k_number, status=status, text_source=payload.get("text_source"),
-            text_chars=int(payload.get("text_chars") or 0), gap=GAP_SECTION_ABSENT,
+            text_chars=text_chars, gap=GAP_SECTIONS_NOT_SPLIT,
         )
     return DocumentSummary(
         k_number, status=status, text_source=payload.get("text_source"),
@@ -1562,6 +1589,7 @@ __all__ = [
     "GAP_NOT_IN_INDEX",
     "GAP_PATENT_CREDENTIAL",
     "GAP_SECTION_ABSENT",
+    "GAP_SECTIONS_NOT_SPLIT",
     "PatentHistory",
     "TrialHistory",
     "build",

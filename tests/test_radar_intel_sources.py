@@ -1378,13 +1378,30 @@ def test_a_missing_document_is_reported_with_its_reason_not_as_empty(tmp_path):
 
 
 def test_a_document_with_text_but_no_sections_says_so(tmp_path):
-    from medradar.radar.device_view import GAP_SECTION_ABSENT, summarise_document
+    """Round 609. The gap this asserts changed, because the old one made a claim about the manufacturer.
+
+    Measured 2026-12-10 on `/device?query=K101791`, a 20,077-character clearance letter:
+
+        没有数据，原因：这份文件里没有这一章节——不是我们没提取，是原文就没有
+
+    The letter has the text. What failed is `split_sections()` — that filing is a European-template summary
+    (「2 Device name :」) and matches none of the nineteen heading patterns. Reporting 「原文就没有」 tells the
+    reader something false about the manufacturer, so the two outcomes are now two codes:
+
+        text_chars == 0  -> GAP_SECTION_ABSENT        (there is no text; an image-only PDF)
+        text_chars  > 0  -> GAP_SECTIONS_NOT_SPLIT    (the text is here; our splitter missed the headings)
+
+    This test is the second case: the fixture carries text and no sections.
+    """
+    from medradar.radar.device_view import GAP_SECTIONS_NOT_SPLIT, summarise_document
 
     corpus = _corpus(tmp_path, sections={})
     summary = summarise_document(corpus, "K250063")
     assert summary.sections == {}
-    assert summary.gap == GAP_SECTION_ABSENT
+    assert summary.gap == GAP_SECTIONS_NOT_SPLIT
     assert summary.text_chars == 900        # the text exists, the splitter found no headings
+    assert summary.gap != "section_absent_from_document", (
+        "the source does have content; only our splitting failed")
 
 
 def test_an_unmatched_device_is_named_not_silently_absent(tmp_path):
