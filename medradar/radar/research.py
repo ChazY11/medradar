@@ -177,14 +177,25 @@ def _specs_section(radar: sqlite3.Connection, subject: str) -> Section:
         return _section("specs", "技术参数", UNKNOWN, gap="radar.db 没有 spec_counts 表，未测量提取覆盖率")
     row = radar.execute("SELECT sections, specs, rejected, computed_at FROM spec_counts"
                         " WHERE identifier = ?", (subject,)).fetchone()
-    if subject.startswith("P"):
-        # Round 732. Measured 2026-12-11: 51,572 rows in spec_counts, **every identifier starts with K**, and
-        # 24,461 of them (47.4%) carry unit-bearing values. The extractor reads 510(k) summaries; a PMA SSED is a
-        # different document and has no lane. Saying "还没有跑过" implied it would run, which was a false promise
-        # about every PMA record we have produced.
+    if row is None and subject.startswith("P"):
+        # Round 734. The lane now exists (`tools/ops/spec_counts_pma.py`), so "no lane" is no longer the reason
+        # when a row is missing: this submission simply has no archived SSED here. Measured 2026-12-11: 11 PMA
+        # SSEDs archived, all 11 written to spec_counts, 17 values in total.
         return _section("specs", "技术参数", UNKNOWN,
-                        gap="参数提取目前只覆盖 510(k) 摘要（51,572 台，47.4% 提到带单位数值）；"
-                            "PMA SSED 是另一种文档，提取器还没有这一路——不是这台器械没有参数")
+                        gap="这份 PMA 的 SSED 没有归档在本库（已归档 11 份，全部已跑过提取）。"
+                            "参数提取通道存在，缺的是文档本身")
+    if row is not None and subject.startswith("P"):
+        # A PMA row comes from snippet sections truncated to 1,200 characters by the extracting node, so the count
+        # is a lower bound and the section has to say so - 17 values across 11 devices against 9.5 per device in
+        # the 510(k) lane is a statement about the sync format, not about the device.
+        return _section("specs", "技术参数", PRESENT if int(row["specs"]) else ABSENT,
+                        facts=[f"从 {row['sections']} 段已归档段落抽到 {row['specs']} 条规格"
+                               f"（丢弃 {row['rejected']} 条，算于 {row['computed_at']}）"
+                               + ("" if int(row["specs"]) else "——段落被截断到 1,200 字，全文在主节点"),
+                               "段落截断在 1,200 字：这个数是**下界**，不是这台器械的参数总量"],
+                        evidence=[{"table": "spec_counts", "key": subject,
+                                   "rows": int(row["specs"])}],
+                        gap="" if int(row["specs"]) else "截断后的段落里没有带单位的数值")
     if row is None:
         return _section("specs", "技术参数", UNKNOWN,
                         gap="spec_counts 里没有这个 K 号的行——本语料没有覆盖这份摘要，"
