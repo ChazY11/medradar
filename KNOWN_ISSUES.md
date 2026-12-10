@@ -1727,3 +1727,67 @@ K133006 · G.N.S neoLaser Ltd.
 
 **顺带查清一件事**：`_is_boilerplate` 与 `_is_clinical_statistics` **只被 `specs.py` 自己调用**（L333/L336），
 没有在 trials / patents / papers 别处静默过滤的风险。所以第 45–46 轮那个 class 的缺陷范围就是 specs 一条线。
+
+
+---
+
+## 2026-12-10 · 索引不是 5 条，是 129,462 条——而我第 37 轮数错了
+
+上一轮末尾我怀疑 `publish_date` 没填。查下去发现了一件更要紧的事：
+
+```
+510k_index.json   31,060,176 B
+顶层键            generated_at / source / window / total_declared / records
+total_declared    129,462
+records           129,462 条，100% 有 decision_date
+```
+
+**我第 37 轮说「510k_index.json 只有 5 条」——那是我数了顶层键。** 真实记录在 `records` 下，`_load_index`
+也一直正确读的是 `records`。所以那一轮我据此得出的「#15 竞品对比做不了，因为只有 1 台关联批文」**理由错了**
+（结论可能仍对，但不是我说的那个原因）。
+
+**这是「一个数在对错的题目上」的第四次，同一段代码内。**
+
+`K133006` 在索引里：
+
+```json
+{"decision_date": "2014-04-17", "device_name": "NEOV DIODE LASER FAMILY",
+ "applicant": "G.N.S Neolaser , Ltd.", "product_code": "GEX",
+ "date_received": "2013-09-25", "decision_code": "SESE", "statement_or_summary": "Summary"}
+```
+
+`DocumentSummary` 只用了前三个。**`decision_code` 与 `date_received` 一直没上页面。**
+
+---
+
+## 2026-12-10 · 17 问第 13 条：FDA 依据什么证据批准——现在有机器可读的答案
+
+`decision_code` 在 129,462 条里的分布：
+
+```
+SESE  126,486   实质等同
+SN        991   实质不等（被拒）
+SESK      499   实质等同（特殊控制）
+DENG      495   不批准
+SESU      434   实质等同（器械未在美国上市）
+SEKD      252 · ST 226 · SESD 34 · SESP 30 · PT 14
+```
+
+**`SN` 991 条对一个研究竞品的工程师是最有用的一类**：它说这条路被试过并被拒了。而页面之前只能靠 §1 里
+摘要正文的措辞去猜。
+
+`date_received` 同样 100% 有。抽样 20,000 份算受理到批准的天数：**中位 103 天 · 最短 0 · 最长 1,365 天**。
+
+页面上现在是：
+
+```
+K133006 · 文本 · 14,838 字符 · 批准 2014-04-17 · 实质等同 · 受理 2013-09-25（204 天）
+```
+
+**修的过程中犯了一个错并当场修正**：第一版把这段只加在 `if summary.gap:` 分支里——也就是**只有解析失败的页面
+才有这两个字段**，而解析成功的页面（多数）没有。部署后 `K133006` 页面上找不到「实质等同」，才发现。
+现在两个分支都有，抽成 `_decision_note(summary)`。
+
+**另外两个手误**：`dt` 与 `datetime` 在 `pages.py` 都**不是模块级**（`import datetime as _dt` 在某个函数里），
+所以用了新加的模块级别名 `_date_dt`。这类 `NameError` 只在特定分支触发，测试没覆盖到——本地直接用真
+`DocumentSummary` 渲染一次才抓到。
