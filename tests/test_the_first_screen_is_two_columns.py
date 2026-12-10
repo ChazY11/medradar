@@ -21,7 +21,7 @@ from medradar.radar.front import first_screen
 
 
 def _page() -> str:
-    return first_screen(counters=[("设备", 5_200_000), ("事件", 1_938)])
+    return first_screen(counters=[("设备注册", 5_200_000), ("事件", 1_938)])
 
 
 def test_the_shell_is_served_without_javascript():
