@@ -2795,3 +2795,49 @@ K263827  →  源对这个检索名返回 125,037 条记录，我们取回了 10
   （`870.3610` 只有 `DXY` 与 `PNJ`），所以「不同路线」在注册表里表现为**不同产品码**，而那需要人来判断哪两个码是竞争关系。
 
 **所以 #15 的诚实表述是**：「同产品码下的竞品已列全（/code 那一页），跨产品码的技术路线对比需要人判断，我们不猜。」
+
+
+---
+
+## 2026-12-10 · 品牌名单上的每个名字都缺一个「谁做的」
+
+上一轮把 `/device` 的「同类规模」接上了 `/code?code=DRA`。接上之后那一页长这样：
+
+```
+这个码下注册最多的品牌
+  品牌                    设备数
+  AuST Steerable Sheath   103
+  Livewire™                39
+  Magellan™                12
+  FlexCath Advance™         6
+```
+
+**一个研究可调弯鞘的工程师看到 `Livewire™ 39`，需要知道那是谁的。** 页面没说，而 `udi_device` 的
+`company_name` 就在相邻一列。
+
+**不能在读时算。** 实测按 `product_codes` 展开分组要扫 5.2 M 行、**8.1 秒**——而 `/code` 页读 `code_stats`
+快照只要 0.2 秒，那是第 180 轮专门为这页建的。
+
+所以改在**建快照时**：`tools/build_code_stats.py` 的 `brands` 之外多收一个 `brand_companies`（每个品牌下各家
+公司的台数），输出时取**持有该品牌最多台数**的那家。取最多而不是第一条，是为了让答案在每次重建之间稳定——
+拼写变体与并购会让一个品牌落在两三个法人名下（DRA 里 `Livewire™` 就分成 `ST. JUDE MEDICAL CARDIOVASCULAR
+DIVISION` 31 台与 `ST. JUDE MEDICAL, INC.` 8 台）。
+
+重建（45.4 秒，扫 5,224,817 行）后：
+
+```
+品牌                    设备数  公司
+AuST Steerable Sheath   103     CENTERPOINT SYSTEMS LLC
+Livewire™                39     ST. JUDE MEDICAL CARDIOVASCULAR DIVISION
+Magellan™                12     HANSEN MEDICAL, INC.
+FlexCath Advance™         6     MEDTRONIC, INC.
+DLP®                      5     MEDTRONIC, INC.
+FlexCath Contour™         4     MEDTRONIC, INC.
+MITRACLIP                 2     ABBOTT VASCULAR INC.
+```
+
+**这一列让「同类」变成「竞品」。** 之前读者知道这个码下有 187 台器械、10 个品牌；现在他知道那 10 个品牌分属
+Centerpoint、St. Jude、Hansen、Medtronic、Abbott —— **那是他能在会上说出口的一句话。**
+
+**兼容**：旧快照的 `brands_json` 没有 `company` 字段，页面用 `len(item) >= 3 and item[2]` 判断，**只有当至少一行
+有公司时才画那一列**——空列会让读者以为注册表里没有任何一家公司，那是另一个假命题。
