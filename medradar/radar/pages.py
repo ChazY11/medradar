@@ -2193,7 +2193,16 @@ def _tunnel_block(history: Sequence[Mapping[str, Any]] | None = None) -> str:
         parts.append("<b>所以这个地址不能当成\u300c发给别人的链接\u300d</b>："
                      "对方二十分钟内再看就打不开了。要一个能长期引用的入口，需要 443 放行或一个域名"
                      "（见 docs/radar/PUBLIC_ACCESS.md）。")
-    return ('<h2>公网入口</h2>'
+    # Round 707. **This is the relay, and it was headed with the same h2 as the address readers use.**
+    #
+    # Measured 2026-12-10 on `/ops`: two consecutive `<h2>公网入口</h2>`. The first (this function) is the free-tier
+    # relay whose address rotates every ~20 minutes — the block that says 「不能当成发给别人的链接」. The second
+    # is `_domain_block()`, the stable `https://medradar.icu`. Same heading, and the **fallback comes first**,
+    # so a reader scanning the outline meets 「公网入口」 twice and reads the rotating one as the entrance.
+    #
+    # Round 706 demoted `tunnel_block`, which was a third copy — the one that renders when the domain is not
+    # ready. This is the one that was actually first on the page.
+    return ('<h3>隧道入口（免费档，地址会轮换）</h3>'
             f'<p class="small muted">{" ".join(parts)}</p>'
             + _source_line("data/radar/public_url_history.tsv"))
 
