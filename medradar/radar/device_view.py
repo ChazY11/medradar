@@ -1049,21 +1049,30 @@ def summarise_document(corpus_root: str | Path | None, k_number: str) -> Documen
     # So when the answer is empty and the recorded parser version is older than this one, recompute here.
     # Cost is one regex pass over text we are about to read anyway; the alternative is a number that stays
     # wrong until a human remembers.
-    if not sections:
-        stored_version = int(payload.get("sections_parser_version") or 0)
-        from .documents import SECTION_PARSER_VERSION, split_sections
+    # Round 633. **A non-empty answer can be just as stale as an empty one.**
+    #
+    # Measured 2026-12-10 on `K183524`: version 2 could not see `B. Device Name:`, so the whole 3,808-character
+    # summary landed in one `applicant_identity` block; version 3 splits the same text into seven sections. The
+    # earlier `if not sections:` guard meant the recompute never ran for that file — the fix reached the code and
+    # never reached the page.
+    _stored_version = int(payload.get("sections_parser_version") or 0)
+    from .documents import SECTION_PARSER_VERSION
+
+    if _stored_version < SECTION_PARSER_VERSION and status == "text":
+        from .documents import split_sections
         from .pdf_shift import decode_document
 
-        if stored_version < SECTION_PARSER_VERSION and status == "text":
-            try:
-                root = Path(corpus_root) if corpus_root else None
-                if root is not None:
-                    raw = (root / f"510k_summary_{k_number}.txt").read_text(
-                        encoding="utf-8", errors="replace")
-                    recovered, _decoded = decode_document(raw)
-                    sections = split_sections(recovered)
-            except OSError:
-                sections = {}
+        try:
+            root = Path(corpus_root) if corpus_root else None
+            if root is not None:
+                raw = (root / f"510k_summary_{k_number}.txt").read_text(
+                    encoding="utf-8", errors="replace")
+                recovered, _decoded = decode_document(raw)
+                refreshed = split_sections(recovered)
+                if refreshed:
+                    sections = refreshed
+        except OSError:
+            pass
     if not sections:
         text_chars = int(payload.get("text_chars") or 0)
         # Round 609. **「原文就没有」was being said about files that plainly have the text.**
