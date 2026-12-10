@@ -10865,7 +10865,17 @@ def _device_evidence_timeline(timeline: Any, store: Any, limit: int = 10) -> str
     if not failure_dates:
         gap = ('<p class="small muted">失效一条带日期的记录都没有：要么这台设备没有被匹配到失效报告，'
                '要么型号归一后对不上——两种情况在「现场失效」一节里分开写。</p>')
-    return (f'<h2>证据时间轴</h2>'
+    # Round 695. **Two or more dates are a timeline; one is a fact, and a fact does not need a chapter.**
+    #
+    # Measured 2026-12-10 on `/device?query=K263827`: the page held nine h2 and this one carried exactly one row
+    # (`2026-11-23 批文 FDA 批准 K263827`), which §1 already prints as 「批准 2026-11-23」 in its card. A heading
+    # that announces one entry gives the reader a section to scroll past, and it also pushes the five numbered
+    # sections further down — the opposite of why round 41 built the axis (hold five blocks in one view).
+    #
+    # So: two or more events keep the heading, because then the axis really is doing the joining. One or none
+    # renders without a heading, as a line of context above §1.
+    _head = '<h2>证据时间轴</h2>' if len(events) > 1 else ''
+    return (f'{_head}'
             f'<p class="small muted">按日期倒序，共 {len(events)} 条（{esc(kinds)}）；本表显示最近 {len(shown)} 条。'
             # Round 101, measured: the old sentence said 「专利没有抓授权日」, and that is false - `bulk_patent.patent_date` exists (980 rows) and
             # §4 prints it as 公开日. Patents are still kept off this axis, but for the honest reason: they belong to the **company**, and putting
