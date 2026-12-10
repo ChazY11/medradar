@@ -161,3 +161,42 @@ def test_render_says_zero_when_there_is_no_title_level_research():
     timeline.papers = {"udi:2": device_view.PaperHistory(available=True, papers=9, level="device")}
     text = device_view.render(timeline)
     assert "0 篇" in text or "0 条" in text, "诚实的 0 必须写出来，不能省略这一节"
+
+
+def test_a_reference_with_only_a_connection_is_enough(tmp_path):
+    """ENG-243：生产 `UdiReference` 只有 `conn`，没有 `path`。
+
+    改前：`_reference_path()` 只找 path/db_path/filename → 抛错 → 页面两块证据永远为空，
+    看起来像「没有数据」。改后：向连接问 `PRAGMA database_list`。
+    """
+    db = tmp_path / "ref.db"
+    connection = sqlite3.connect(db)
+    connection.executescript(
+        "CREATE TABLE paper_device_link (brand TEXT, company TEXT, paper_id TEXT, pmid TEXT,"
+        " title TEXT, year TEXT, match_level TEXT, source TEXT, query TEXT, fetched_at TEXT);"
+        "INSERT INTO paper_device_link VALUES"
+        " ('WATCHMAN','Boston Scientific','1','1','t','2026','title','e','q','now');")
+    connection.commit()
+
+    class _ConnOnly:
+        def __init__(self, conn):
+            self.conn = conn
+
+    class _Ref:
+        brand_name = "WATCHMAN"
+
+    rows = device_view._title_paper_links(_ConnOnly(connection), _Ref())
+    assert len(rows) == 1, "只有 conn 的句柄也必须能读到"
+    connection.close()
+
+
+def test_a_reference_with_neither_path_nor_connection_still_raises():
+    class _Opaque:
+        pass
+
+    try:
+        device_view._reference_path(_Opaque())
+    except RuntimeError as error:
+        assert "数据库路径" in str(error)
+    else:
+        raise AssertionError("什么都没有时必须抛错，不能静默")
