@@ -940,6 +940,24 @@ def landing(*, stats: Mapping[str, Any], examples: Sequence[tuple[str, str]],
     _blank = [label for label, value in stats.items() if value is None]
     counts_note = (f'<p class="small muted">上面 {len(_blank)} 项暂时读不出来（显示为 —）：'
                    f'{esc("、".join(_blank))}。这是"没读到"，不是"是 0"。</p>') if _blank else ""
+    # Round 705. **Six numbers side by side, from six different tables, with nothing saying so.**
+    #
+    # Measured 2026-12-10 with `tools/read_page.py --stats` on `/`:
+    #
+    #     5,258,159 设备注册 · 40,731 批文语料 · 348,742 失效记录 ·
+    #        10,258 在研试验 ·    991 专利   ·   5,862 论文索引
+    #
+    # They come from six independent sources — the UDI register, the 510(k) sidecars, the MAUDE index, the
+    # ClinicalTrials import, `bulk_patent`, `papers_index` — and not one of them is a subset of another. A row of
+    # numbers side by side is read as one dataset (round 704, `/daily`'s `8+46=54`); here the misreading is
+    # worse, because 「5,258,159 设备」 next to 「40,731 批文」 invites 「only 0.8 % have an approval?」 — which is
+    # true and is exactly the 0.33 % coverage fact `/device` already states in its own zero notes.
+    #
+    # One sentence, under the row, before the reader does that division:
+    _scope_note = ('<p class="small muted">这六个数字来自<b>六张不同的表</b>（注册表、510(k) 语料、MAUDE、'
+                   'ClinicalTrials、专利库、论文索引），<b>互不包含、不能相除</b>。'
+                   '尤其是「设备注册」与「批文语料」：只有 <b>0.33%</b> 的注册设备带得到批文关联，'
+                   '所以两者之比不是覆盖率，是注册表本身的性质。</p>') if len(stats) >= 2 else ""
     # A cached number is a claim about the past; say when it was taken.
     stamp = (f'<p class="small muted" style="margin:6px 0 0">库存计数更新于 {esc(counts_at)}，'
              f'不是每一次请求都重算。</p>' if counts_at else "")
@@ -1062,6 +1080,7 @@ def landing(*, stats: Mapping[str, Any], examples: Sequence[tuple[str, str]],
   <a href="/map">科技地图</a>。</p>
 </details>
 <div class="grid">{cards}</div>
+{_scope_note}
 {counts_note}
 {literature_note}
 {top_ten}
