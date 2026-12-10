@@ -269,3 +269,14 @@ def test_a_udi_brand_translates_to_its_paper_brand(tmp_path):
     assert paper_links.paper_brands_for(str(db), "WATCHMAN FLX™ Pro") == ["WATCHMAN"]
     assert paper_links.paper_brands_for(str(db), "Micra™ AV2") == ["MICRA"]
     assert paper_links.paper_brands_for(str(db), "Blinq") == [], "子串不是身份"
+
+
+def test_a_brand_the_udi_register_never_names_still_shows_its_papers():
+    """ENG-248 实测：`?query=FARAPULSE` 页面只说「没有找到」，而库里有 10 条标题级研究。
+
+    UDI 里没有 FARAPULSE（器械按 FARAWAVE/FARADRIVE 注册）≠ 我们没有关于它的证据。
+    修后：无 UDI 命中时把品牌级论文挂到 `timeline.papers['brand:<query>']`，页面就能显示。
+    """
+    source = (ROOT / "medradar" / "radar" / "device_view.py").read_text(encoding="utf-8")
+    assert 'timeline.papers[f"brand:{query}"]' in source, "无 UDI 命中时必须挂品牌级论文"
+    assert "ENG-248" in source
