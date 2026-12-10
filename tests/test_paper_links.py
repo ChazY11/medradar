@@ -200,3 +200,18 @@ def test_a_reference_with_neither_path_nor_connection_still_raises():
         assert "数据库路径" in str(error)
     else:
         raise AssertionError("什么都没有时必须抛错，不能静默")
+
+
+def test_a_query_that_is_a_submission_number_is_recognised():
+    """ENG-244：查询本身就是 K/P/DEN 号时，必须能纳入 submissions 去查官方证据。
+
+    实测背景：`udi_premarket` 里没有 P230030，submissions 为空 → 官方证据永远 0；
+    修后服务器实测 `build(ref,'P230030').official` 有 4 段（device_description, Level A）。
+    """
+    assert device_view.submission_tokens("p230030") == ["P230030"]
+    assert device_view.submission_tokens("K263827", "DEMEGUT", "X1") == ["K263827"]
+    assert device_view.submission_tokens("DEMEGUT", "") == [], "非提交号一律不猜"
+
+
+def test_the_same_submission_appearing_twice_is_deduplicated():
+    assert device_view.submission_tokens("K263827", "k263827") == ["K263827"]

@@ -1592,6 +1592,19 @@ def prefetch_paper_terms(reference, refs, *, limit: int = 5) -> dict[tuple[tuple
     return out
 
 
+_SUBMISSION_TOKEN = re.compile(r"^(?:K|P|DEN)\d{6}$")
+
+
+def submission_tokens(*candidates):
+    """精确挑出 K/P/DEN 提交号（不做模糊匹配）。"""
+    seen = []
+    for candidate in candidates:
+        token = str(candidate or "").strip().upper()
+        if _SUBMISSION_TOKEN.match(token) and token not in seen:
+            seen.append(token)
+    return seen
+
+
 def _title_paper_links(reference, ref, *, limit: int = 5):
     """标题级直接研究（contract 在 paper_links 模块里）。拿不到库路径就返回空。"""
     try:
@@ -1732,6 +1745,20 @@ def build(reference, query: str, *, corpus_root: str | Path | None = None,
                     rows = official_documents(reference, number)
                     if rows:
                         timeline.official[number] = rows
+
+    # ENG-244 实测：udi_premarket 里没有 P230030，于是 submissions 为空、官方证据永远是 0——
+    # 不是读不到，是根本没人去问 fda_document。这里按**精确提交号**补一次（幂等）。
+    for token in submission_tokens(query, *[ref.device_key for ref in timeline.refs]):
+        if token in timeline.official:
+            continue
+        try:
+            _reference_path(reference)
+        except RuntimeError:
+            break
+        rows = official_documents(reference, token)
+        if rows:
+            timeline.official[token] = rows
+            submissions.add(token)
 
     with _phases.phase("clearances"):
         for number in sorted(submissions):
