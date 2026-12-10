@@ -1462,3 +1462,49 @@ FARAPULSE        10 条   gudid 里有 0 台
 
 **这不是渲染问题，也不是抓取问题**：`paper_device_link` 的 `brand` 来自论文侧的品牌词，`udi_device.brand_name`
 来自 UDI 注册，两者拼写体系不同。要让它们对上需要一层品牌别名表——那是数据工程，不是这一轮能做的。
+
+
+---
+
+## 2026-12-10 · 注册名带 `™`/`®`，论文侧不带——105 条里的大多数现在能到页面了
+
+`links_for` 原来只做 `lower(brand) = lower(?)` 精确匹配。两边拼法本来就不同：
+
+```
+paper_device_link.brand   WATCHMAN           ← 论文侧的品牌词，光秃秃
+udi_device.brand_name     WATCHMAN FLX™ Pro  ← 注册侧写全了型号
+```
+
+实测 8 个品牌里 7 个在 gudid 里**有**设备，只是名字带符号和变体：
+
+```
+WATCHMAN    31 台  WATCHMAN FLX™ Pro / WATCHMAN FLX™ / WATCHMAN® / WATCHMAN® Access System
+MICRA        7 台  Micra™ / Micra™ AV / Micra™ AV2
+POLARX       4 台  POLARx™ / POLARx™ FIT
+AMPLATZER  183 台  Amplatzer™ / AMPLATZER™ / Amplatzer Piccolo™
+LINQ        26 台  Reveal LINQ™ / LINQ II™
+AZURION     22 台  Azurion
+FREESTYLE  210 台  FREESTYLE®(Medtronic 38) / FreeStyle(Abbott 10) / FreeStyle InsuLinx
+FARAPULSE    0 台  （gudid 里真的没有）
+```
+
+修法：SQL 加第三条条件 `? LIKE lower(brand) || '%'`（**注册名以论文侧品牌词开头**），并先去掉注册名里的
+`™`/`®` 再比。
+
+**只用前缀，不用子串**：子串会把 Medtronic 的 `FREESTYLE®`（38 台髋关节植入物）连到 Abbott 的
+`FreeStyle`（血糖仪）——不同公司的不同产品。
+
+部署后实测：
+
+```
+/device?query=WATCHMAN FLX   5 篇标题直接提到  「Watchman FLX versus Amplatzer amulet for LAA occlusion…」
+/device?query=Amplatzer      5 篇标题直接提到  「Watchman FLX versus Amplatzer amulet…」「Real-world outcomes of L…」
+/device?query=Azurion        1 篇标题直接提到  「Feasibility and Usability of Head-Mounted Display AR…」
+```
+
+**`/device?query=Micra` 暴露了另一类问题**：它显示「24 篇 · 设备名匹配，命中词：cardinal、cardinalhealth、
+sba24micra」。`sba24micra` 含 `micra` 是对的，但 `cardinal` 不含——那是 `version_or_model` 里带进了别的词，
+属于 token 选择的问题，不是 `links_for` 的问题。**下一类要修的是「哪些 token 该进查询」，不是匹配方式。**
+
+**FARAPULSE 是个干净的「查不到」**：gudid 里 0 台（`LIKE '%FARAPULSE%'` 返回 0），所以它的 10 条 title-level
+论文到不了任何设备页。那是注册表没收录这个品牌，不是我们的 bug。
