@@ -1,0 +1,19 @@
+[Unit]
+Description=MedRadar 510(k) scan OCR, four times a day
+
+[Timer]
+# Four runs, spread so a failed run costs hours rather than a day. `Persistent=true` means a reboot does not
+# lose the day's work: the sweep is idempotent, so an extra run after boot is harmless.
+#
+# 00:20, 06:20, 12:20, 18:20 UTC+8 offsets are not used here — the box runs Asia/Shanghai, and these hours sit
+# outside the 04:30 backup and the 04:40 EPO sweep so the disk and the CPU are not contended.
+OnCalendar=*-*-* 02:20:00
+OnCalendar=*-*-* 08:20:00
+OnCalendar=*-*-* 14:20:00
+OnCalendar=*-*-* 20:20:00
+RandomizedDelaySec=600
+Persistent=true
+Unit=medradar-ocr-summary.service
+
+[Install]
+WantedBy=timers.target
