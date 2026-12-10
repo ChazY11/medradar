@@ -1194,16 +1194,34 @@ class ObservationLedger:
 
         fields = fields or (["status"] if was_removed else [])
         version = make_version_id(obs_id, digest)
-        seq = int(existing["version_count"]) + 1
+        # Round 722. **A record that returns to a content it already had is a revert, not a new version.**
+        #
+        # `make_version_id` is a function of (observation, content hash), so A -> B -> A derives the version id
+        # `A` already has, and the plain INSERT raised `UNIQUE constraint failed:
+        # observation_version.observation_id, observation_version.content_hash`. Measured on the 2026-12-10T17:24Z
+        # cycle: europepmc 3 records and preprints 4 records dropped this way, with `records_failed` still 0
+        # because the failure is classified RECORD_ERROR - the source read healthy while the records were lost.
+        #
+        # The content is the version, so the existing row is reused: the observation moves back to it, the change
+        # row still records the transition (previous_version_id is what it moved from), and `version_count`
+        # counts stored payloads rather than transitions.
+        stored_version = self.one(
+            "SELECT version_id FROM observation_version WHERE observation_id=? AND content_hash=?",
+            (obs_id, digest),
+        )
+        seq = int(existing["version_count"]) + (0 if stored_version else 1)
         with self._transaction():
-            self.con.execute(
-                "INSERT INTO observation_version(version_id, observation_id, version_seq,"
-                " captured_at, change_state, content_hash, payload, payload_bytes, changed_fields,"
-                " source_updated_at, run_id, adapter_version) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)",
-                (version, obs_id, seq, seen, CHANGE_UPDATED, digest, payload_text,
-                 len(payload_text.encode("utf-8")), _json(fields), record.source_updated_at,
-                 run_id, adapter_version),
-            )
+            if stored_version:
+                version = stored_version["version_id"]
+            else:
+                self.con.execute(
+                    "INSERT INTO observation_version(version_id, observation_id, version_seq,"
+                    " captured_at, change_state, content_hash, payload, payload_bytes, changed_fields,"
+                    " source_updated_at, run_id, adapter_version) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)",
+                    (version, obs_id, seq, seen, CHANGE_UPDATED, digest, payload_text,
+                     len(payload_text.encode("utf-8")), _json(fields), record.source_updated_at,
+                     run_id, adapter_version),
+                )
             self.con.execute(
                 "UPDATE observation SET content_hash=?, latest_version_id=?, version_count=?,"
                 " observation_status=?, current_change_state=?, last_change_at=?, last_checked_at=?,"
