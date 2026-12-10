@@ -134,3 +134,49 @@ def test_the_identity_block_is_read_when_the_whole_thing_is_on_one_line(tmp_path
     assert info["regulation_number"] == "21 CFR 870.1280"
     assert info["device_class"] == "Class II"
     assert info["applicant"] == "Boston Scientific Corporation"
+
+
+#: Round 606c. Two real files put statute text where the device name belongs — the PDF text layer emitted the
+#: boilerplate first. Measured 2026-12-10 on the freshly backfilled corpus:
+#:
+#:     K263850  「Trade/Device Name:」 then a newline, then 「product submissions. The general controls …」
+#:     K263887  「Trade/Device Name: CORIOGRAPH Pre -」 then the same paragraph
+#:
+#: A wrong device name is worse than no name: the reader cannot tell it is wrong. The page therefore falls back to
+#: the K number, which is at least true.
+BAD_NAME_HEAD = """U.S. Food & Drug Administration 10903 New Hampshire Avenue
+November 28, 2026
+Blue Belt Technologies, Inc.
+Samantha Zanetti
+Re: K263850 Trade/Device Name:
+product submissions. The general controls provisions of the Act include requirements for annual registration,
+listing of devices, good manufacturing practice, labeling, and prohibitions against misbranding and
+Regulatory Class: Class II
+Product Code: DRA
+"""
+
+
+def test_statute_text_is_never_shown_as_a_device_name(tmp_path: Path):
+    root = tmp_path / "corpus510k"
+    root.mkdir()
+    (root / "510k_summary_K263850.txt").write_text(BAD_NAME_HEAD, encoding="utf-8")
+    (root / "510k_summary_K263850.json").write_text(
+        '{"identifier": "K263850", "status": "text", "text_chars": 20000, '
+        '"sections": {"indications": "x"}}', encoding="utf-8")
+
+    info = device_view._corpus_identity(root, "K263850")
+    assert info is not None
+    assert "device_name" not in info, (
+        "the boilerplate paragraph is not a device name — showing it would be a fabricated product identity")
+    # The fields that ARE readable must still come through.
+    assert info["product_code"] == "DRA"
+    assert info["device_class"] == "Class II"
+
+
+def test_a_truncated_name_fragment_is_rejected_not_guessed():
+    assert device_view._name_is_plausible("CORIOGRAPH Pre -") is True, "a short brand fragment is legitimate"
+    assert device_view._name_is_plausible("product submissions. The general controls") is False
+    assert device_view._name_is_plausible("requirements for annual registration") is False
+    assert device_view._name_is_plausible("") is False
+    assert device_view._name_is_plausible(None) is False
+    assert device_view._name_is_plausible("Mint ACE Pump") is True

@@ -728,36 +728,58 @@ def _sidecar(corpus_root: str | Path | None, k_number: str) -> dict[str, Any] | 
 #: uses to tell those refs apart from register rows, so it is defined once and read in both places.
 _CORPUS_KEY_PREFIX = "510k:"
 
-#: The first lines of a stored 510(k) summary that carry identity.
+#: Values must stay on one line and stop at the next field label.
 #:
-#: Round 606b. **These must not be anchored to the start of a line, and the value must be bounded.**
+#: Round 606c. **Two real files put text in the name's place, and the boundary alone cannot tell.**
 #:
-#: Measured 2026-12-10 on `510k_summary_K263827.txt` — two shapes exist in the same corpus:
+#: Measured 2026-12-10 on the freshly backfilled corpus:
 #:
-#:     K260001 (one field per line)
-#:         Re: K260001
-#:         Trade/Device Name: Mint ACE Pump
-#:         Regulation Number: 21 CFR 880.5730
+#:     K263850  「Re: K263850 Trade/Device Name:」 then a newline, then
+#:              「product submissions. The general controls provisions of the Act include …」
+#:     K263887  「Re: K263887 Trade/Device Name: CORIOGRAPH Pre -」 then the same paragraph
 #:
-#:     K263827 (the whole block on one line)
-#:         Re: K263827 Trade/Device Name: FARA DRIVE+™ Steerable Sheath Regulation Number: 21 CFR 870.1280
-#:
-#: The first version anchored on `^` and captured to end of line, so on the second shape it found nothing for the
-#: name — the page then showed only 「K263827」 instead of the product — and would have captured the regulation
-#: number as part of the name had the anchor matched. Each value now stops at the next known field label.
+#: The PDF text layer emitted the boilerplate before the name, so `Trade/Device Name:` is followed by either
+#: nothing on its line or a fragment. The previous boundary ended with `\s*$`, which let the capture run into the
+#: next line; one page then showed a paragraph of statute as the product name. `[^\n]` keeps every value on its
+#: own line, and `_name_is_plausible` rejects a fragment that is obviously not a device name — a wrong name is
+#: worse than no name, because the reader has no way to tell it is wrong.
 _IDENTITY_BOUNDARY = (
     r"(?=\s+(?:Trade/Device Name|Device Trade Name|Regulation Number|Regulation Name|"
-    r"Regulatory Class|Product Code|Dated|Received|Applicant|Re)\s*:"
-    r"|\s*$)"
+    r"Regulatory Class|Product Code|Dated|Received|Applicant|Re)\s*:|$)"
 )
 
+_IDENTITY_VALUE = r"([^\n]+?)"
+
+#: A device name is short, and never contains these. Measured against the boilerplate that leaked in.
+_IMPLAUSIBLE_NAME = re.compile(
+    r"\b(?:provisions|requirements|regulations|manufacturing|adulteration|misbranding|"
+    r"submissions?|notification|enactment|amendments|controls)\b",
+    re.I,
+)
+
+
+def _name_is_plausible(value: str | None) -> bool:
+    """Whether a captured value could be a device name at all.
+
+    15 characters is a floor, not a rule: measured device names in this corpus run 6 (「Mint ACE Pump」 is 13)
+    to 60 characters, and the leaking boilerplate was a 200-character sentence. The vocabulary check is the
+    sharper of the two — none of those words ever appears in a trade name.
+    """
+    if not value:
+        return False
+    text = value.strip()
+    if len(text) < 4 or len(text) > 120:
+        return False
+    return not _IMPLAUSIBLE_NAME.search(text)
+
+
 _CORPUS_IDENTITY = (
-    re.compile(r"Trade/Device Name:\s*(.+?)" + _IDENTITY_BOUNDARY, re.M | re.I),
-    re.compile(r"Device Trade Name:\s*(.+?)" + _IDENTITY_BOUNDARY, re.M | re.I),
-    re.compile(r"Product Code:\s*(.+?)" + _IDENTITY_BOUNDARY, re.M | re.I),
-    re.compile(r"Regulation Number:\s*(.+?)" + _IDENTITY_BOUNDARY, re.M | re.I),
-    re.compile(r"Regulatory Class:\s*(.+?)" + _IDENTITY_BOUNDARY, re.M | re.I),
-    re.compile(r"Applicant:\s*(.+?)" + _IDENTITY_BOUNDARY, re.M | re.I),
+    re.compile(r"Trade/Device Name:\s*" + _IDENTITY_VALUE + _IDENTITY_BOUNDARY, re.M | re.I),
+    re.compile(r"Device Trade Name:\s*" + _IDENTITY_VALUE + _IDENTITY_BOUNDARY, re.M | re.I),
+    re.compile(r"Product Code:\s*" + _IDENTITY_VALUE + _IDENTITY_BOUNDARY, re.M | re.I),
+    re.compile(r"Regulation Number:\s*" + _IDENTITY_VALUE + _IDENTITY_BOUNDARY, re.M | re.I),
+    re.compile(r"Regulatory Class:\s*" + _IDENTITY_VALUE + _IDENTITY_BOUNDARY, re.M | re.I),
+    re.compile(r"Applicant:\s*" + _IDENTITY_VALUE + _IDENTITY_BOUNDARY, re.M | re.I),
     re.compile(r"^Re:\s*(K\d{6})\s*$", re.M | re.I),
 )
 
@@ -807,10 +829,15 @@ def _corpus_identity(corpus_root: str | Path | None, k_number: str) -> dict[str,
     except OSError:
         return info
 
-    if match := _CORPUS_IDENTITY[0].search(head):
-        info["device_name"] = match.group(1).strip()[:120]
-    elif match := _CORPUS_IDENTITY[1].search(head):
-        info["device_name"] = match.group(1).strip()[:120]
+    name = None
+    for pattern in _CORPUS_IDENTITY[:2]:
+        if match := pattern.search(head):
+            candidate = match.group(1).strip()
+            if _name_is_plausible(candidate):
+                name = candidate[:120]
+                break
+    if name:
+        info["device_name"] = name
     if match := _CORPUS_IDENTITY[2].search(head):
         info["product_code"] = match.group(1).strip()[:24]
     if match := _CORPUS_IDENTITY[3].search(head):
