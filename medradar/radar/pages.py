@@ -13632,7 +13632,30 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
                             radar_dir=getattr(service.paths, "radar", None),
                             precomputed=precomputed)
 
-        return HTMLResponse(cached("ops", PAGE_TTL, render))
+        body = cached("ops", PAGE_TTL, render)
+        # Round 735 (EVOLUTION-002 R16). L3 is a timer now, and an operator should not have to SSH to learn whether it
+        # is alive. Appended at `</body>` rather than threaded through `ops_page(...)`: that function takes eleven
+        # arguments and a new one means editing its body too, in a 12,000-line file. One read of `research_*`.
+        try:
+            from .research_pages import reports as _research_reports
+
+            rows = _research_reports(str(service.paths.ledger), limit=500)
+            if rows:
+                newest = rows[0]
+                block = (
+                    '<div class="card" style="margin:16px 0;padding:10px 12px">'
+                    f'<b>研究循环（L3）</b>：已生成 <b>{len(rows)}</b> 份记录 · '
+                    f'最新 {html.escape(str(newest.get("generated_at") or ""))} · '
+                    f'平均 事实 {sum(int(r["facts_count"]) for r in rows) / len(rows):.1f} / '
+                    f'缺口 {sum(int(r["gaps_count"]) for r in rows) / len(rows):.1f} · '
+                    '<a href="/research">看记录</a> · <a href="/watch">看方向</a>'
+                    '<div class="small muted">由 medradar-research.timer 每 30 分钟生成；'
+                    '队列在台账 research_task 里，失败上限 3 次。</div></div>')
+                if "</body>" in body:
+                    body = body.replace("</body>", block + "</body>", 1)
+        except Exception:  # noqa: BLE001 - an operator page must render even when L3 is empty
+            pass
+        return HTMLResponse(body)
 
     @router.get("/trials", response_class=HTMLResponse)
     def trials_view(limit: int = Query(50, ge=1, le=200), dir: str = Query("", max_length=24),
