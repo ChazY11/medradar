@@ -34,7 +34,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from medradar.intelligence.events import procurement  # noqa: E402
 from medradar.intelligence.events.schema import dedupe, link_deal_states  # noqa: E402
 from medradar.radar.records import PROC_PUBLISHED  # noqa: E402
-from version_row import insert_version_row  # same directory; these scripts run as files
+from version_row import canonical_observation_id, insert_version_row  # same directory; these scripts run as files
 
 SOURCE_ID = "usaspending_procurement"
 RECORD_TYPE = "procurement_award"
@@ -62,7 +62,8 @@ def record_observations(store_db: str | Path, rows: list[dict[str, Any]], *, run
                 continue
             payload = json.dumps(row, ensure_ascii=False, sort_keys=True, default=str)
             digest = hashlib.sha256(f"{SOURCE_ID}|{award}|{payload}".encode("utf-8")).hexdigest()
-            observation_id = digest[:32]
+            # Round 721. Identity is `source|record_id`; the payload is the content hash.
+            obs_id = canonical_observation_id(SOURCE_ID, award)
             # 幂等的键是**库自己的唯一键** `(source, source_record_id)`，不是内容摘要。
             # 实测（第 161 轮）：采集器重跑后同一笔中标的金额/字段可能变，摘要随之变化，于是按摘要找不到旧行，
             # 插入时撞上 UNIQUE 约束——`INTEGRITY ERROR: observation.source, observation.source_record_id`。
@@ -114,7 +115,7 @@ def record_observations(store_db: str | Path, rows: list[dict[str, Any]], *, run
             )
             # Round 581/582. The two rows the ledger was promised. See tools/ops/version_row.py.
             insert_version_row(
-                connection, observation_id=digest[:32], digest=digest, captured_at=now,
+                connection, observation_id=obs_id, digest=digest, captured_at=now,
                 run_id=run_id)
             inserted += 1
         connection.commit()

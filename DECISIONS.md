@@ -1,3 +1,29 @@
+## 2026-12-11 — A derived row written for an identity that does not exist is deleted, once, with a copy
+
+**Decision.** `observation_change` / `observation_status_history` / `observation_version` rows whose `observation_id`
+matches no observation are deleted, and the 1,357 observations keyed by a payload-derived id are moved to the id the
+ledger derives. One transaction, guards suspended inside it and reinstated before commit
+(`tools/ops/repair_observation_ids.py`). Measured before: 542,605 orphan change rows, 623,674 orphan status rows,
+500 orphan versions, `ledger_integrity = FAIL`.
+
+**Why deletion and not labelling.** These rows are not evidence of a change in the world; they are evidence that a
+loop ran. All 542,605 carry one `run_id` (`reclassify:radar-rules-2026.11.3`), one `change_state` (`NEW`), and repeat
+the same record ~1,352 times, against 500 observations the ledger could not see. Keeping them "for the audit" would
+keep every derived count wrong forever, and the audit they would support is this file.
+
+**What is kept.** No row with an observation is touched. The 1,357 observations keep `first_observed_at`, their
+payloads, their versions and their change rows; only the id changes, and the repair refuses to move one onto an id
+that already exists rather than overwrite it.
+
+**Rejected.** (a) An `observation_alias` table: it would leave 542,605 rows that every count has to remember to
+exclude, and the ledger's `ledger_integrity` check would have to be taught that "orphan" sometimes means "alias",
+which is a check that can no longer fail. (b) Dropping and recreating the table: the same 1.2 GB database is read
+by the live site.
+
+**Cost accepted.** `trg_obs_identity_immutable` and the append-only `DELETE` triggers are suspended for the duration
+of one transaction. That is why the CLI refuses to run without `--allow-append-only-rewrite` and a backup: the guard
+is a decision to override, not a switch to flip.
+
 ## 2026-12-04 — The reference store runs in WAL, because a reader must not block the night
 
 **Decision.** `reference_slim.db` is in `journal_mode=WAL` (was `delete`). Switched during a 46 s stop of the web unit, since the change needs

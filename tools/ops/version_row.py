@@ -32,6 +32,29 @@ from typing import Any
 _MISSING = object()
 
 
+def canonical_observation_id(source: str, source_record_id: str) -> str:
+    """The ledger's observation identity — `records.observation_id`, spelled out for direct writers.
+
+    **Round 721. Six writers derived their own id from `sha256(source|record_id|payload)[:32]`.** The ledger
+    derives it from `sha256(source|record_id)[:32]` — the payload is the *content hash*, not part of identity.
+    Two derivations mean the ledger can never find those rows: `record_observation()` computes the canonical id,
+    finds nothing, and its `INSERT OR IGNORE` is silently discarded by `UNIQUE(source, source_record_id)`.
+
+    Measured on production `radar.db` 2026-12-11: 1,357 of 82,426 observations carried a non-canonical id
+    (uspto_patents 830 · usaspending_procurement 304 · epo_publication_server 121 · cninfo_announcements 63 ·
+    mhra_alerts 12 · news_mpo 10 · news_odt 10 · health_canada 3 · news_devicetalks 3 · news_medcity 1).
+    The first `reclassify:radar-rules-2026.11.3` pass then wrote a version, a change row and a status row under
+    each canonical id it could not see, and wrote them again on every pass because the observation stayed stale:
+    **542,605 orphan change rows, 623,674 orphan status rows, 500 orphan versions**, and `ledger_integrity=FAIL`
+    that could never clear. The count grew with every batch, not with every event.
+
+    One definition, imported by every direct writer, is the fix. `tools/ops/repair_observation_ids.py` migrated
+    the rows that were written the other way; the ledger now refuses to write history for a row it cannot see
+    (`ledger.LedgerIdentityConflict`).
+    """
+    return hashlib.sha256(f"{source}|{source_record_id}".encode("utf-8")).hexdigest()[:32]
+
+
 def version_id_for(observation_id: str, digest: str) -> str:
     """The ledger's version identity — `records.version_id`, which is 32 hex characters."""
     return hashlib.sha256(f"{observation_id}|{digest}".encode("utf-8")).hexdigest()[:32]
@@ -130,4 +153,4 @@ def insert_version_row(connection: Any, *, observation_id: str, digest: str, cap
     return version
 
 
-__all__ = ["insert_version_row", "version_id_for", "change_id_for"]
+__all__ = ["insert_version_row", "version_id_for", "change_id_for", "canonical_observation_id"]
