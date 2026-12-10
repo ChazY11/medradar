@@ -560,11 +560,17 @@ def _patents(store, group: Group) -> dict[str, Any]:
             for _suffix in (" INC", " LLC", " LTD", " CORP", " CORPORATION", " GMBH", " SRL", " LP", " PLC"):
                 if _norm.endswith(_suffix):
                     _norm = _norm[: -len(_suffix)].strip()
+            # Shortest stored name wins, not longest. Measured after the first deploy of this round: `Medtronic`
+            # resolved to `MEDTRONIC SOFAMOR DANEK, INC.` (124,172) because that name is longer — so the bare
+            # group name picked up a subsidiary's denominator, and `Medtronic Sofamor Danek` got the same number.
+            # Two different search names must not print one row's count. The closest match is the **shortest**
+            # stored name that contains the normalised query, because a longer one adds words the reader did not
+            # type.
             row = store.conn.execute(
                 "SELECT reported, fetched FROM patent_query_total "
                 "WHERE upper(replace(replace(assignee, ',', ' '), '.', ' ')) LIKE ? "
                 "   OR ? LIKE '%' || upper(assignee) || '%' "
-                "ORDER BY length(assignee) DESC LIMIT 1",
+                "ORDER BY length(assignee) ASC LIMIT 1",
                 (f"%{_norm}%", _norm)).fetchone()
             if row:
                 known = True
