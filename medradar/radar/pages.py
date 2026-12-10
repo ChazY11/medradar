@@ -4368,6 +4368,27 @@ def device_dossier(timeline: Any, *, query: str, store: Any = None,
             f'写的是集团其它法人的有 <b>{n(_other)}</b> 条——'
             '「集团级」意味着这是整个集团的试验数，不是这一法人。</p>')
 
+    # Round 678. **The trials table has no condition field, and a reader looking for competitors by indication
+    # would assume it does.**
+    #
+    # Measured 2026-12-10: `trial` has `query_key / nct_id / lead_sponsor / title / status / phase / study_type /
+    # start_date / completion_date / enrollment / interventions / countries` — **no `condition`**, which
+    # ClinicalTrials.gov does publish and our collector never asked for. What the titles carry is the device, not
+    # the indication:
+    #
+    #     NCT02536118  Micra Transcatheter Pacing System Post-Approval Registry
+    #     NCT04253184  Micra AV Transcatheter Pacing System Post-Approval Registry
+    #
+    # So 「which competitors run trials in the same indication」 cannot be answered from this table. Writing it
+    # down matters because the number 855 invites exactly that question: a reader who wants the cross-route
+    # competitor set (leadless versus wired) needs indication overlap, and we would otherwise let them believe the
+    # page had it.
+    if _total_trials:
+        trial_split_note += (
+            '<p class="small muted">这张试验表<b>没有适应症字段</b>（采集时没有取 ClinicalTrials.gov 的 '
+            '<code>condition</code>），标题写的是器械名而不是病种。所以「谁在同一个适应症上做试验」'
+            '这一栏答不了——<b>不是没有这样的试验，是我们没有这个字段</b>。</p>')
+
     if not getattr(patents, "patents", 0):
         # Round 100: 批文 and 规格 already explained their zero in this block; 专利 did not, and `card()` deliberately hides a zero note, so the reason existed only sixty lines further down in §4.
         #
