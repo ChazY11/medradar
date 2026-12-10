@@ -2665,3 +2665,54 @@ Micra™ AV2（品牌（按「MICRA」收窄——你输入的名字比注册表
 
 **这一轮的形状**：我要找的缺陷不在。**但我在同一个取证动作里看到了另一个**——因为我把整段打印出来了，而不是只看
 我预期的那一处。**「逐条打印」这个动作本身捞到了东西，只是不是我以为的那件。**
+
+
+---
+
+## 2026-12-10 · `/company` 说「源限制流」的那四个名字，分母在库里
+
+`/company?q=Medtronic` 的检索名表原本：
+
+```
+检索名                 源上自报  已落库  自报数记于
+Medtronic              —         0       尚未记下
+Medtronic Vascular     —         0       尚未记下
+Covidien               —         0       尚未记下
+Medtronic Sofamor Danek —        0       尚未记下
+```
+
+而 `patent_query_total` 里：
+
+```
+MEDTRONIC, INC.               reported=125,048  fetched=80
+MEDTRONIC SOFAMOR DANEK, INC. reported=124,172  fetched=80
+```
+
+**搜索名是 `Medtronic`，表里的 key 是 `MEDTRONIC, INC.`**——采集器按它**发出去的那个字符串**记账，大写、带逗号、
+带法定后缀。`WHERE assignee = ?` 匹配不到，`known` 保持 False，于是页面告诉读者
+「源最近对这些名字返回 503」——**一句真话，说的是另一个问题，印在有数字的地方上。**
+
+**这和 664 轮 `Boston Scientific` / `Boston Scientific Corporation` 是同一个形状。** 这条规则被反复重新学到：
+**一张由采集器写的表，key 是采集器的字符串，不是页面碰巧给这家公司起的名字。** 两边归一化——去标点、去法定后缀、
+大写——再比较。
+
+**第一次修完又错了一次。** 我用了 `ORDER BY length(assignee) DESC`，于是 `Medtronic` 拿到了
+`MEDTRONIC SOFAMOR DANEK, INC.` 的 124,172：
+
+```
+Medtronic               124,172  80     ← 子公司的分母
+Medtronic Sofamor Danek 124,172  80     ← 它自己的
+```
+
+**两个不同的搜索名印出同一个数**——比没有数更坏，因为它看起来像有。改成 `ASC`（**最短**的包含查询的存储名胜出，
+因为更长的名字多了读者没打的词）：
+
+```
+Medtronic               125,048  80
+Medtronic Vascular      —        0
+Covidien                —        0
+Medtronic Sofamor Danek 124,172  80
+```
+
+**两个各有各的分母，两个确实是「没有」。** 那两句现在同时成立——而在此之前，「没有」和「我们有但取了别人那条」
+长得一模一样。
