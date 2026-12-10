@@ -1473,6 +1473,36 @@ def _original_pdf_link(k_number: Any, *, label: str = "原件 PDF") -> str:
             f' title="按 K 号推导的地址，尚未核验">{esc(label)}（未核验）</a>')
 
 
+def _rejected_block(specs: Any) -> str:
+    """The values this extractor threw away, why, and what the count does not cover.
+
+    Round 727. The page printed 「丢弃 7 条物理上不可能的数值」 and nothing else, so a reader could not see
+    which seven, nor check whether the rule that removed them was right. `DeviceSpecs.to_dict()` has carried
+    `rejected_examples` (value, unit, why, sentence) all along; no renderer used it.
+
+    **The count is narrower than 「everything we dropped」 and the block says so.** Measured in `specs.py`: a
+    clause rejected as boilerplate (`_is_boilerplate`) or as clinical statistics (`_is_clinical_statistics`)
+    leaves the loop with a bare `continue` — it is not counted and not listed. So `rejected_implausible` means
+    「physically impossible or an unqualified percentage」, not 「all exclusions」, and a reader comparing two
+    devices needs that distinction.
+    """
+    examples = (specs or {}).get("rejected_examples") or []
+    note = ('<p class="muted small">这个数字<b>只覆盖两类</b>：物理上不可能的数值，以及没有限定语的裸百分比。'
+            '<b>样板文（页码、OMB 声明）与临床统计被排除时不计入此数</b>，也没有逐条记录——'
+            '所以它是「因不可能而丢弃」的条数，不是「所有被排除」的条数。</p>')
+    if not examples:
+        return note
+    rows = "".join(
+        f'<tr><td class="nw"><code>{esc(str(item.get("value")))} {esc(str(item.get("unit")))}</code></td>'
+        f'<td class="small">{esc(str(item.get("why")))}</td>'
+        f'<td class="small muted">{esc(str(item.get("sentence")))[:180]}</td></tr>'
+        for item in examples[:8])
+    return (note
+            + '<div class="small muted">被丢掉的数值（逐条）</div>'
+            + '<table><thead><tr><th>值</th><th>为什么</th><th>原句</th></tr></thead>'
+            + f'<tbody>{rows}</tbody></table>')
+
+
 def _clearance_block(number: str, summary: Any, specs: Mapping[str, Any] | None,
                      materials: Mapping[str, Any] | None = None) -> str:
     if summary is None:
@@ -1651,7 +1681,8 @@ def _clearance_block(number: str, summary: Any, specs: Mapping[str, Any] | None,
                 f'丢弃 <b>{n(specs.get("rejected_implausible"))}</b> 条物理上不可能的数值。'
                 f'按<b>量</b>归组，每组给出条数与占比；鼠标停在数值上可以看到它的原文句。{where}</p>'
                 '<table><thead><tr><th>量</th><th>条数</th><th>占比</th><th>数值（至多 12 条）</th></tr></thead>'
-                f"<tbody>{spec_rows}</tbody></table>")
+                f"<tbody>{spec_rows}</tbody></table>"
+                + _rejected_block(specs))
     return f"""
 <div class="card">
   <h4>{esc(number)} <span class="muted small">· {esc(summary.text_source or '文本')}
