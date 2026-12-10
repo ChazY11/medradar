@@ -1670,7 +1670,7 @@ def _deploy_block(state: Mapping[str, Any]) -> str:
     if state.get("unknown"):
         parts.append(esc(str(state["unknown"])))
     body = "；".join(parts) + "。"
-    return ('<h2>部署版本</h2><p class="small muted">'
+    return ('<h2 id="deploy">部署版本</h2><p class="small muted">'
             + body
             + "这个数字来自 <code>DEPLOYED_SHA</code>，不是猜的。</p>")
 
@@ -1690,7 +1690,7 @@ def _patent_daily_block(series: Sequence[Mapping[str, Any]]) -> str:
     total_ok = sum(int(item.get("ok") or 0) for item in series)
     note = ("最近有成功的抓取——源对这台机器重新开放了，可以扩量。"
             if total_ok else "这些天没有一次成功：源仍在拒绝这台机器，扩大批次没有意义。")
-    return ('<h2>专利抓取：近几天</h2>'
+    return ('<h2 id="patent-days">专利抓取：近几天</h2>'
             '<p class="small muted">夜间会试一小批（3 家、遇 2 次连续失败即停），所以"源恢复了"不需要人记得去试。</p>'
             '<div class="card"><table><thead><tr><th>日期</th><th>尝试</th><th>失败</th><th>成功</th></tr></thead>'
             f'<tbody>{rows}</tbody></table></div>'
@@ -2301,7 +2301,7 @@ def _history_block(history: Mapping[str, Any] | None) -> str:
     commits = int(history.get("commits") or 0)
     if commits > 1:
         line += f'<br><span class="small muted">这段里部署过 {n(commits)} 个不同提交</span>'
-    return (f'<h2>最近几晚（运维快照）</h2><p class="small" style="color:{tone}">{line}</p>'
+    return (f'<h2 id="nights">最近几晚（运维快照）</h2><p class="small" style="color:{tone}">{line}</p>'
             + _source_line("data/radar/ops_history.jsonl"))
 
 
@@ -3121,7 +3121,7 @@ def _night_block(night: Mapping[str, Any]) -> str:
             '<p class="gap"><b>这次运行没有跑完</b>：账本里没有 done 这一步，'
             '说明它被中断了（手动结束、超时或机器重启）。下面是它中断前做完的部分。</p>'
             if night.get("interrupted") else "")
-        night_block = ('<h2>最近一次夜间任务</h2>'
+        night_block = ('<h2 id="night">最近一次夜间任务</h2>'
                        f'<p class="muted small">开始于 {esc(str(night.get("run")))}，'
                        f'共 {n(night.get("count"))} 步。每一步都故意吞掉自己的失败——'
                        '抓不到源是正常的一夜，不是故障——所以这里列出每一步到底做了什么。</p>'
@@ -3129,7 +3129,7 @@ def _night_block(night: Mapping[str, Any]) -> str:
                        '<div class="card"><table><thead><tr><th>步骤</th><th>结果</th>'
                        f'<th>产出</th><th>时间</th></tr></thead><tbody>{night_rows}</tbody></table></div>')
     elif night:
-        night_block = ('<h2>最近一次夜间任务</h2>'
+        night_block = ('<h2 id="night">最近一次夜间任务</h2>'
                        '<p class="muted small">还没有记录过夜间任务。'
                        '第一次记录会在下一个 04:20 之后出现。</p>')
     else:
@@ -3196,7 +3196,7 @@ def _inventory_block(rows: Sequence[Mapping[str, Any]]) -> str:
     elif missing:
         note = ('<p class="small muted">有的路径不在：那份数据没有生成，或者不在这台机器上。'
                 '这不是「没有数据」，是「没有那份文件」。</p>')
-    return ('<h2>数据库存</h2>'
+    return ('<h2 id="store">数据库存</h2>'
             '<p class="muted small">每份数据的体积、文件数与最后更新。只读 stat，不打开数据库，'
             '所以这张表不会锁住任何东西。</p>'
             '<div class="card"><table><thead><tr><th>数据</th><th>体积 / 文件数</th>'
@@ -8827,7 +8827,7 @@ def _selfcheck_map_block() -> str:
         rows.append(f'<tr><td class="small">{esc(name)}</td>'
                     '<td class="small muted">（还没有写下它守护哪句话）</td></tr>')
 
-    return ('<h2>每项检查守护的是哪句话</h2>'
+    return ('<h2 id="selfcheck-map">每项检查守护的是哪句话</h2>'
             '<p class="muted small">检查通过只说明"没发现问题"。这张表回答另一个问题：'
             '<b>如果这条检查不存在，我会相信哪一句不该相信的话</b>。'
             '写"部署本身"的，守的不是页面上的某句话；写"还没有写下"的，是这张表自己的缺口。</p>'
@@ -8855,7 +8855,7 @@ def _claims_block() -> str:
         rows.append(f'<tr><td class="small">{esc(claim.text)}</td>'
                     f'<td class="small muted">{esc(claim.where)}</td><td>{guard}</td></tr>')
     covered = sum(1 for claim in CLAIMS if claim.covered_by)
-    return ('<h2>我写下来的话，谁在盯着</h2>'
+    return ('<h2 id="claims">我写下来的话，谁在盯着</h2>'
             f'<p class="muted small">共 {n(len(CLAIMS))} 条手写断言，其中 <b>{n(covered)}</b> 条有检查重算，'
             f'<b>{n(len(CLAIMS) - covered)}</b> 条只有说明。算出来的话有代码重算；写下来的话没有——这张表把它们列出来，'
             '「没有」就是没有。</p>'
@@ -9245,7 +9245,7 @@ def _precomputed_block(rows: Sequence[Mapping[str, Any]], explained: Mapping[str
         f'<td class="small">{_why(row)}</td>'
         f'<td class="small muted">{esc(str(row["purpose"]))}</td></tr>'
         for row in rows)
-    return (f'<h2>预计算表的新旧（最差：{verdict}）</h2>'
+    return (f'<h2 id="precomputed">预计算表的新旧（最差：{verdict}）</h2>'
             '<p class="muted small">这些表由夜间任务重建，页面直接读它们。'
             '<b>没有时间戳的表，我们不知道它有多旧</b>——那不是"没问题"，是"说不了"。</p>'
             '<div class="card"><table><thead><tr><th>表</th><th>行数</th><th>多久以前算的</th><th>为什么旧（或没有解释）</th>'
@@ -11013,11 +11013,11 @@ def _ops_index() -> str:
     tonight = [("最近一次夜间任务", "#night"), ("最近几晚（运维快照）", "#nights"),
                ("部署版本", "#deploy"), ("数据库存", "#store")]
     this_week = [("专利抓取：按晚", "#patent-nights"), ("专利抓取：近几天", "#patent-days"),
-                 ("按周看：这条路还在工作吗", "#patent-week"), ("窗口探测：这扇门多久开一次", "#window"),
+                 ("按周看：这条路还在工作吗", "#patent-weeks"), ("窗口探测：这扇门多久开一次", "#patent-window"),
                  ("预计算表的新旧（最差：太旧）", "#precomputed")]
     once = [("计数口径：行数 ≠ 记录数", "#count-units"), ("每项检查守护的是哪句话", "#selfcheck-map"),
             ("七个结论，各一个数，各一个来源", "#health"), ("我写下来的话，谁在盯着", "#claims"),
-            ("公网入口", "#entry"), ("自检怎么跑", "")]
+            ("公网入口", "#domain"), ("自检怎么跑", "")]
     rows = []
     for label, items in (("今晚", tonight), ("这一周", this_week), ("一次性的说明", once)):
         links = " · ".join(
