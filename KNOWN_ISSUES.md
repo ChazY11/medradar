@@ -5526,3 +5526,57 @@ K231029 · 无部件块（它的正文里没有这些词）
 第一次跑 `components_from_sections` 报 `Mention.__init__() missing 1 required positional argument`——
 我以为 `Mention` 是 `(term, kind, section, sentence)`，实际是 `(term, kind, category, section, sentence)`。
 **没读结构就写构造调用**，一次运行就暴露了，比我臆想的字段顺序更早。
+
+
+---
+
+## 2026-12-10 · R12：被丢掉的数值，逐条列出来——以及这个数字不覆盖什么
+
+### 起点：数据一直有，页面只印了条数
+
+`DeviceSpecs.to_dict()` 早就带 `rejected_examples`（`value` / `unit` / `why` / `sentence`），
+**没有任何渲染器用过它。** 页面只写「丢弃 7 条物理上不可能的数值」。
+
+读者看不到是哪 7 条，也就**无法判断丢得对不对**。
+
+### 现在逐条列
+
+```
+K231029  被丢掉的数值（逐条）
+   500 %   500 % is outside the physically possible 0-100 %
+           「…Criteria 0.05 Results pass Comparison All these three devices comply with ASTM D6319…」
+```
+
+`K203293` 丢弃 0 条，所以没有这张表——**「没有丢弃」和「没显示」在页面上现在是两件事。**
+
+### 一件更重要的事：那个数字比它听起来窄
+
+读 `specs.py` 的拒绝路径，有两处是**裸 `continue`**：
+
+```python
+if not strong_spec and _is_clinical_statistics(clause):
+    continue          # ← 不计入 rejected，不记 example
+if _is_boilerplate(clause):
+    continue          # ← 同样
+```
+
+所以 `rejected_implausible` 的语义是「**因物理上不可能或裸百分比而丢弃**」，
+**不是「所有被排除」**。样板文（页码、OMB 声明）与临床统计被排除时**既不计数也不留痕**。
+
+页面现在明写：
+
+> 这个数字**只覆盖两类**：物理上不可能的数值，以及没有限定的裸百分比。
+> **样板文（页码、OMB 声明）与临床统计被排除时不计入此数**，也没有逐条记录——
+> 所以它是「因不可能而丢弃」的条数，不是「所有被排除」的条数。
+
+**一个说不清边界的数字，会被当成它不覆盖的那个意思来读。**
+
+### 这一轮让什么变可能了
+
+一个工程师现在能回答：**「你说物理上不可能，是哪几个？为什么？」**
+`500 %` 出现在 ASTM D6319 的对比表里，被判为不可能——**读者可以不同意这个判断，并且能看见依据。**
+
+### 遗留
+
+`why` 的文案是英文（`implausibility()` 里写死），与页面其余中文混排。**这不是数据问题，是文案问题，
+记在案，不与本轮功能混在一起做。**
