@@ -2887,3 +2887,40 @@ DXY      Implantable Pacemaker Pulse-Generator  Class 3
 **这一轮也顺手确认了一件事**：`product_code_class.regulation_number` 是这条链的唯一入口——`device_view` 的
 `_area_line` 已经在用它渲染「器械类别」，但**从没把它当成「同一法规下的兄弟」来用**。数据在那里放了多少轮，
 没人知道。
+
+
+---
+
+## 2026-12-10 · `trial` 表没有 `condition`，而 855 这个数字在邀请那个问题
+
+上一轮说要去查 `trial.condition`，看能不能算出「同适应症的跨路线竞品」。查完：
+
+```
+trial 的列: query_key / nct_id / lead_sponsor / title / status / phase / study_type /
+            start_date / completion_date / enrollment / interventions / countries
+```
+
+**没有 `condition`。** ClinicalTrials.gov 有这个字段，采集时没有取。而标题写的是器械名：
+
+```
+NCT02536118  Micra Transcatheter Pacing System Post-Approval Registry
+NCT04253184  Micra AV Transcatheter Pacing System Post-Approval Registry
+```
+
+而 `title` 里那些适应症词（`ATRIAL FIBRILLATION 261`、`HEART FAILURE 156`、`TACHY 54`）属于**全部 11,240 条**，
+不是这台器械的——从标题里挖适应症会把别人的试验算成它的。
+
+**所以「同适应症」算不了。** 而 `/device` 上那个 `855 在研试验` 正在邀请那个问题：一个研究 Micra 的工程师看到
+855，自然会想「这些试验和谁在同一条适应症上竞争」。**页面之前没有告诉他这一栏答不了。**
+
+加一句：
+
+> 这张试验表**没有适应症字段**（采集时没有取 ClinicalTrials.gov 的 `condition`），标题写的是器械名而不是病种。
+> 所以「谁在同一个适应症上做试验」这一栏答不了——**不是没有这样的试验，是我们没有这个字段**。
+
+**这是本轮的形状**：不是修一个错，是**在一个看起来能回答的问题前放一块牌子**。而牌子上的第二句是关键——
+「不是没有…是我们没有这个字段」——**它把「数据里不存在」与「我们没采」分开了**，而这两件事对读者的下一步动作
+完全不同：前者要换思路，后者可以等我们去补。
+
+**`#15` 的账再改一次**：同码竞品（含公司与台数）已通，跨码路线只给候选，**同适应症竞品缺字段**。三条里两条有内容、
+一条明确标缺——比笼统说「部分支持」有用。
