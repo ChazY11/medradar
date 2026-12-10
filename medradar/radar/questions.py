@@ -112,7 +112,14 @@ def question_rows(timeline: Any, failures: Any, trials: Any, patents: Any, paper
     trial_count = int(getattr(trials, "trials", 0) or 0)
     patent_count = int(getattr(patents, "patents", 0) or 0)
     paper_count = int(getattr(papers, "papers", 0) or 0)
-    direct_papers = int(getattr(papers, "direct", 0) or 0)
+    # ENG-238 把 `PaperHistory.direct` 定为**标题级论文的列表**（有 PMID 与标题），
+    # 而这里原先假定它是整数，于是生产 `/device?query=WATCHMAN` 直接 500：
+    #   TypeError: int() argument must be a string ... not 'list'
+    # 修法：列表取长度、整数原样用——**同一字段的两种历史形态都要能读**，
+    # 因为下一个人不该知道它是哪一版改的。
+    _direct_raw = getattr(papers, "direct", 0)
+    direct_papers = (len(_direct_raw) if isinstance(_direct_raw, (list, tuple))
+                     else int(_direct_raw or 0))
 
     rows: list[dict[str, Any]] = []
 
