@@ -107,13 +107,17 @@ def test_the_source_line_names_the_european_server():
 def test_the_source_line_stays_plain_for_the_us_registry():
     line = _patent_source_line(
         PatentHistory(available=True, organization="Medtronic", patents=12, method="assignee_exact"))
-    assert line == "来源：专利数据库按受让人匹配。"
+    # Round 663: the sentence also says the count is a sample.
+    assert line.startswith("来源：专利数据库按受让人匹配。")
+    assert "这是抽样" in line
     assert "欧洲" not in line
 
 
 def test_the_source_line_does_not_invent_a_source_for_a_gap():
     line = _patent_source_line(PatentHistory(available=True, gap="patent_assignee_not_fetched"))
-    assert line == "来源：专利数据库按受让人匹配。"
+    # Round 663: the sentence also says the count is a sample.
+    assert line.startswith("来源：专利数据库按受让人匹配。")
+    assert "这是抽样" in line
 
 
 # ------------------------------------------------------- the path attribute (regression)

@@ -1430,7 +1430,28 @@ def _patent_source_line(patents: Any) -> str:
     # And even with a larger library the question would not be answerable: whether a patent is *practised* by a
     # product is internal information. What a reader can be given is 「this company holds patents in this
     # direction」 — which is C-level at best, and must be labelled as such.
-    return "来源：专利数据库按受让人匹配。"
+    # Round 663. **「9 件」 is a sample, and the page never said so.**
+    #
+    # Measured 2026-12-10 against `patent_query_total` in `reference_slim.db`:
+    #
+    #     GLOBUS MEDICAL, INC.           reported=125,048  fetched=80
+    #     MEDTRONIC, INC.                reported=125,048  fetched=80
+    #     MEDTRONIC SOFAMOR DANEK, INC.  reported=124,172  fetched=80
+    #     DEPUY SPINE, LLC               reported=124,922  fetched=80
+    #     Boston Scientific              reported=125,037  fetched=10   ← the 「9 件」 on this page
+    #
+    # `reported` is what the source says this assignee holds; `fetched` is what the harvester has taken. For
+    # Boston Scientific that is 10 of 125,037 — 0.008 %. A reader shown 「9 件」 has no way to tell a small
+    # portfolio from a small sample, and those are opposite conclusions about a competitor.
+    #
+    # No number is printed here on purpose: the per-assignee ratio lives in `/ops` (「专利抓取」), and writing
+    # `fetched=80` into this sentence would make the page wrong the first time the nightly budget changes.
+    # `PatentHistory` carries no `fetched` field today; until it does, the sentence names the fact and points
+    # at the measurement rather than restating it from memory.
+    return ("来源：专利数据库按受让人匹配。"
+            "<b>这是抽样，不是这个受让人的全部专利</b>——"
+            "抓取按每晚固定预算推进，每家只取了最近的一批；"
+            "实际取回多少、源报告多少，在 <a href=\"/ops\">运维状态的「专利抓取」</a> 里。")
 
 
 def _maude_coverage_note(state: Mapping[str, Any]) -> str:
