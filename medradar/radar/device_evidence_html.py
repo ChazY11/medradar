@@ -102,6 +102,24 @@ def render_direct_papers(papers: Iterable[Mapping[str, Any]] | None, *,
                 f'rel="noopener">{_escape(paper_id)}</a>') if paper_id else ""
         parts.append(f"<li>{_escape(year)} · {link} · {_escape(title)}</li>")
     parts.append("</ul>")
+    # Round 748. **These rows have a provenance the block never stated: twenty hand-written queries.**
+    #
+    # Measured 2026-12-10: all 105 rows in `paper_device_link` carry `match_level='title'` and a `query` value of
+    # the form `"PRODUCT" AND "Company"`. A reader seeing 「5 篇」 read it as a running search; it is one query,
+    # typed once. The sentence below names the query and says the coverage is a sample — because the credibility
+    # of a sample depends on the reader knowing it is one.
+    queries = []
+    for row in rows:
+        value = str(row.get("query") or "").strip()
+        if value and value not in queries:
+            queries.append(value)
+    if queries:
+        shown = "、".join(f"<code>{_escape(one)}</code>" for one in queries[:3])
+        more = f" 等 {len(queries)} 条" if len(queries) > 3 else ""
+        parts.append(
+            f'<p class="muted small">这 {len(rows)} 条来自当初手写的一次检索{more}：{shown}。'
+            '它证明这些论文的<b>标题</b>里出现了这个产品名与厂商名，'
+            '<b>不证明我们把这个产品的论文搜全了</b>——这是一次抽样，不是一次全量检索。</p>')
     if len(rows) > MAX_PAPERS:
         parts.append(f'<p class="muted">另 {len(rows) - MAX_PAPERS} 篇未列出</p>')
     return "\n".join(parts)

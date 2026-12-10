@@ -86,7 +86,7 @@ def links_for(path: str, brand: str | None, *, limit: int = 20) -> list[dict[str
         # match would join `FREESTYLE` (Medtronic hip implants, 38 devices) to Abbott's `FreeStyle` glucose meter,
         # which is a different product from a different company.
         rows = connection.execute(
-            "SELECT year, paper_id, pmid, title, company, match_level"
+            "SELECT year, paper_id, pmid, title, company, match_level, query"
             " FROM paper_device_link"
             " WHERE match_level = ? AND (lower(brand) = lower(?)"
             "   OR lower(brand) = lower(?) OR ? LIKE lower(brand) || '%')"
@@ -97,8 +97,13 @@ def links_for(path: str, brand: str | None, *, limit: int = 20) -> list[dict[str
     except Exception:
         # 表不存在（新库/测试库）时返回空：证据缺失不能让页面 500。
         return []
+    # Round 747. **The row carries the search that produced it, and the page never showed it.**
+    #
+    # All 105 rows in paper_device_link came from twenty hand-written PRODUCT AND Company queries; the
+    # query column has held them all along. A reader seeing 「5 篇标题级」 reads it as a running search, not as
+    # 「someone typed one query once」. Returning it lets the block say which one, and say that it is a sample.
     return [{"year": row[0], "paper_id": row[1], "pmid": row[2], "title": row[3],
-             "company": row[4], "match_level": row[5]} for row in rows]
+             "company": row[4], "match_level": row[5], "query": row[6]} for row in rows]
 
 
 def counts_by_level(path: str) -> dict[str, int]:
