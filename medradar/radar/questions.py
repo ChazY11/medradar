@@ -129,11 +129,15 @@ def question_rows(timeline: Any, failures: Any, trials: Any, patents: Any, paper
     # 3. Modules and parts — the page quotes material/process clauses, it does not draw a BOM.
     add("由哪些功能模块和关键部件组成", "§1（材料与工艺原文摘录）",
         "部分" if material_count else "公开资料里没有",
-        "" if material_count else "公开摘要不列部件清单；BOM 属内部资料")
+        (f"{material_count} 条原文摘录只提到材料或工艺词，<b>不构成部件清单</b>——"
+         "公开摘要从不逐件列模块；BOM 属内部资料")
+        if material_count else "公开摘要不列部件清单；BOM 属内部资料")
     # 4. Route — FDA's own classification, not our inference.
     add("采用什么技术路线", "器械类别 + 同法规号下的其他器械名",
         "部分" if areas else "我们没取到",
-        "" if areas else "产品码分类库里没有这个码")
+        ("FDA 只给了分类（专业 + 器械名 + 法规号），<b>没有给「技术路线」这个维度</b>——"
+         "同法规号下还有哪些器械名已列出，哪两个名字算不同路线需要人判断")
+        if areas else "产品码分类库里没有这个码")
     # 5. Published parameters.
     add("公开技术参数", "§1 规格",
         "有" if spec_count else "我们没取到",
@@ -145,7 +149,9 @@ def question_rows(timeline: Any, failures: Any, trials: Any, patents: Any, paper
     # 7. Materials and processes.
     add("新材料 / 新结构 / 新算法 / 新工艺", "§1（材料与工艺原文摘录）",
         "部分" if material_count else "我们没取到",
-        f"{material_count} 条原文摘录" if material_count else "摘要里没有出现材料或工艺词")
+        (f"{material_count} 条<b>原文摘录</b>——是厂家自己写的句子，不是我们归纳的成分表或工艺路线；"
+         "摘录里的词是我们用来定位它的，不是结论")
+        if material_count else "摘要里没有出现材料或工艺词")
     # 8–9. Papers, split by whether they study the device or its principle.
     add("哪些论文直接研究它", "§5 相关论文",
         "有" if direct_papers else "我们没取到",
@@ -179,7 +185,9 @@ def question_rows(timeline: Any, failures: Any, trials: Any, patents: Any, paper
     # 14. Failures.
     add("公开故障召回与技术风险", "§2 现场失效",
         "部分" if _has(failure_events) else "我们没取到",
-        f"{failure_events} 条" if _has(failure_events)
+        (f"{failure_events} 条，来自<b>已扫过的产品码窗口</b>——"
+         "MAUDE 按产品码与型号/品牌归档，写作方式不同就会漏，所以这是下界不是全量")
+        if _has(failure_events)
         else "已扫过的窗口里没有匹配记录——不等于没有发生")
     # 15. Competitors — three lanes, each with its own limit.
     add("采用不同技术路线的直接竞品", "同一产品码下还有谁 + 同法规号下的其他器械名",
@@ -217,10 +225,27 @@ def ledger_html(rows: list[dict[str, Any]]) -> str:
         f'<b>{_STATE_STYLE.get(row["state"], ("", row["state"]))[1]}</b></td>'
         f'<td class="small muted">{row["why"]}</td></tr>'
         for row in rows)
+    # Round 688. **「部分」 was carrying eight different meanings, and the word said none of them.**
+    #
+    # Counted across the sixteen rows: material/process (quoted clauses but no composition table), technical route
+    # (a classification but no cross-route judgement), papers (body mentions but no title-level study), patents
+    # (company-level assignee match, not device-level), trials (sponsor-level search, not the device's own),
+    # failures (a swept window, not the whole registry), competitors (same code listed, cross-route needs a
+    # person). Measured 2026-12-10 on `/device?query=K111958`: three of the sixteen rows said 「部分」 and each
+    # meant something different — 3 of 16 is small, but the word was doing seven jobs.
+    #
+    # They do share one shape, and naming it is enough: **there is content, and its evidence grade is weaker than
+    # the device itself** — company-level instead of device-level, a body mention instead of a title, one swept
+    # window instead of the register. That is a single sentence a reader can hold, and the `why` column carries
+    # which grade each row actually reached.
     return ('<div class="card"><h4>17 个问题，这一页答了哪几条</h4>'
             f'<p class="small muted">{summary} —— '
-            '<b>「我们没取到」与「公开资料里没有」是两件事</b>：前者可以等我们补，后者要换个地方找。'
-            '这张表只汇总下面各节已经产出的内容，自己不生成任何事实。</p>'
+            '<b>「我们没取到」与「公开资料里没有」是两件事</b>：前者可以等我们补，后者要换个地方找。</p>'
+            '<p class="small muted"><b>「部分」= 有内容，但证据等级低于这台设备本身</b>：'
+            '可能是公司级而不是器械级（专利、试验）、正文提及而不是标题级（论文）、'
+            '扫过的一个窗口而不是全部注册表（失效），或者有分类但没有跨路线判断（技术路线、竞品）。'
+            '每一行缺的是哪一级，写在最后一列。</p>'
+            '<p class="small muted">这张表只汇总下面各节已经产出的内容，自己不生成任何事实。</p>'
             '<table><thead><tr><th>问题</th><th>在哪一节</th><th>状态</th><th>为什么</th></tr></thead>'
             f'<tbody>{body}</tbody></table></div>')
 
