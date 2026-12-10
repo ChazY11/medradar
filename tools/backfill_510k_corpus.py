@@ -52,7 +52,7 @@ try:
 except (AttributeError, ValueError):  # pragma: no cover - older interpreter or a closed stream
     pass
 
-from medradar.radar.documents import DocumentStore  # noqa: E402
+from medradar.radar.documents import DocumentStore, fetch_510k_summary  # noqa: E402
 from medradar.radar.fda_corpus import (  # noqa: E402
     DEFAULT_REQUESTS_PER_SECOND,
     SUMMARY_PDF_FLOOR,
@@ -161,6 +161,12 @@ def main() -> int:
     # that with 「48 % of the 120 newest filings returned 404」. A `Statement` filing is not a 404 — `K262470`
     # resolves at the same URL shape as a summary and reads fine. Its page shows the trade name, the
     # regulation number, the regulatory class and the product code, which is question 1 of the 17.
+    # Round 734. **The corpus grows by date range, so a specific gap cannot be filled.**
+    #
+    # Measured 2026-12-10: `k510_lineage` names 29,589 distinct predecessors, and **11,911 of them have no
+    # sidecar** — which is why only 256 of 4,000 lineage edges can be diffed. The date-range mode cannot
+    # target those 11,911; a file of K numbers can.
+    parser.add_argument("--only-k", help="file of K numbers, one per line; fetch exactly these")
     parser.add_argument("--include-statements", action="store_true",
                         help="also request `Statement` filings, which carry a clearance letter but no summary")
     args = parser.parse_args()
@@ -168,6 +174,34 @@ def main() -> int:
     corpus = Path(args.corpus)
     if args.report:
         return report(corpus)
+
+    if args.only_k:
+        # A targeted fill, through the same `fetch_510k_summary` + `DocumentStore` the date mode uses — no
+        # second writer, no second sidecar shape (round 705's lesson: I once rebuilt a table that already
+        # existed, 13× thinner).
+        wanted = [ln.strip().upper() for ln in Path(args.only_k).read_text(encoding="utf-8").splitlines()
+                  if ln.strip()]
+        corpus.mkdir(parents=True, exist_ok=True)
+        store = DocumentStore(corpus)
+        fetcher = fetcher_for(args.max_requests)
+        print(f"  --only-k: {len(wanted):,} 个 K 号，取自 {args.only_k}")
+        print(f"  corpus: {corpus}")
+        ok = empty = 0
+        for index_no, k_number in enumerate(wanted, 1):
+            try:
+                record = fetch_510k_summary(fetcher, k_number, store=store)
+                chars = int(getattr(record, "text_chars", 0) or 0)
+            except Exception as error:  # noqa: BLE001 - one filing is not the run
+                chars = 0
+                print(f"     {k_number}: {type(error).__name__}", flush=True)
+            if chars:
+                ok += 1
+            else:
+                empty += 1
+            if index_no % 20 == 0 or index_no == len(wanted):
+                print(f"  {index_no}/{len(wanted)} · 有正文 {ok} · 无正文 {empty}", flush=True)
+        print(f"  完成：有正文 {ok} · 无正文 {empty}")
+        return 0
 
     # Round 655. **`--until` is not a decision a caller should have to make.**
     #
