@@ -117,3 +117,12 @@ def test_paper_history_survives_a_reference_without_a_path():
         pass
 
     assert device_view._title_paper_links(_Opaque(), _Ref()) == []
+
+
+def test_to_dict_exposes_direct_separately_from_mentions():
+    """页面要分开显示：direct（标题级）与 recent（全文提及）不能合并成一个数。"""
+    history = device_view.PaperHistory(
+        available=True, papers=12, direct=[{"year": "2026", "paper_id": "1", "title": "t"}])
+    payload = history.to_dict()
+    assert payload["direct"] and payload["direct_level"] == "title"
+    assert payload["papers"] == 12, "全文提及的计数不能被 direct 覆盖"

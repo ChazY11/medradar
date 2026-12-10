@@ -237,7 +237,7 @@ class PaperHistory:
 
     def to_dict(self) -> dict[str, Any]:
         return {"available": self.available, "papers": self.papers, "recent": self.recent[:5],
-                "terms": self.terms[:8], "level": self.level, "gap": self.gap}
+                "terms": self.terms[:8], "level": self.level, "direct": self.direct[:10], "direct_level": self.direct_level, "gap": self.gap}
 
 
 @dataclass
