@@ -54,3 +54,15 @@ def test_a_round_that_runs_out_of_steps_still_records_usage(monkeypatch, tmp_pat
     assert outcome["verified"] is False
     rows = [json.loads(line) for line in (log_dir / "usage.jsonl").read_text().splitlines()]
     assert len(rows) == 1 and rows[0]["steps"] == 2 and rows[0]["tool_calls"] == 2
+
+
+def test_a_bad_cwd_returns_an_error_instead_of_crashing_the_round(tmp_path):
+    """模型猜错 cwd 时，循环必须活下来并让它自己纠正。
+
+    实测：模型把 cwd 设成 /srv/medradar/repo（另一台机器的路径），
+    subprocess 抛 FileNotFoundError，而当时只捕获了 TimeoutExpired → 整轮崩溃。
+    """
+    result = agent_loop._shell(tmp_path, "true", "/srv/medradar/repo")
+    # 平台差异：Linux 抛 FileNotFoundError，Windows 抛 NotADirectoryError —— 断言「被捕获」而不是异常类名。
+    assert result.startswith("error: "), result
+    assert "cwd_used=" in result and "the repository root is" in result, result

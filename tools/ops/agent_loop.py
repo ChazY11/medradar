@@ -101,6 +101,12 @@ def _shell(repo: Path, cmd: str, cwd: str | None) -> str:
                               text=True, timeout=600)
     except subprocess.TimeoutExpired:
         return "timeout after 600s"
+    except OSError as error:
+        # 实测：模型会把 cwd 猜成别的机器上的路径（例如 /srv/medradar/repo），
+        # 而 subprocess 的 FileNotFoundError 不在 TimeoutExpired 里——不捕获就会**崩掉整轮**。
+        # 返回一条可读的错误，让模型自己纠正，而不是让循环停摆。
+        return (f"error: {type(error).__name__}: {error}; cwd_used={workdir}; "
+                f"the repository root is {repo}")
     out = (done.stdout or "") + (("\n[stderr]\n" + done.stderr) if done.stderr else "")
     return f"exit={done.returncode}\n{out[-12000:]}"
 
