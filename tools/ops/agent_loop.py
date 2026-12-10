@@ -224,6 +224,14 @@ def run_round(repo: Path, objective: str, max_steps: int, log_dir: Path) -> dict
         details = reported.get("prompt_tokens_details") or {}
         usage["cached_tokens"] += int(details.get("cached_tokens") or 0)
         total = usage["prompt_tokens"] + usage["completion_tokens"]
+        # 轮次结束才写 usage.jsonl（那是账本），但一轮可能跑 10 分钟以上——
+        # 期间「花了多少」必须看得见，否则只能事后追。这行把当前轮累计写到 inflight 文件。
+        try:
+            (log_dir / "inflight.json").write_text(
+                json.dumps({"at": _now(), **usage, "step": step}, ensure_ascii=False),
+                encoding="utf-8")
+        except OSError:
+            pass
         if total > max_tokens:
             print(f"  budget: {total} tokens > {max_tokens}; closing the round", flush=True)
             transcript.append(f"\n## budget exhausted ({total} tokens > {max_tokens})")

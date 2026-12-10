@@ -120,3 +120,21 @@ def test_a_model_failure_still_leaves_a_usage_row(monkeypatch, tmp_path):
     assert "model call failed" in outcome["summary"]
     rows = [json.loads(line) for line in (log_dir / "usage.jsonl").read_text().splitlines()]
     assert len(rows) == 1 and rows[0]["verified"] is False
+
+def test_the_inflight_file_shows_the_current_round_cost(monkeypatch, tmp_path):
+    """轮次跑十几分钟期间，「花了多少」必须看得见，而不是只能事后追。"""
+    call = {"id": "1", "function": {"name": "run_shell", "arguments": json.dumps({"cmd": "true"})}}
+
+    def fake_post(payload):
+        return {"choices": [{"message": {"content": "", "tool_calls": [call]}}],
+                "usage": {"prompt_tokens": 100, "completion_tokens": 10}}
+
+    monkeypatch.setattr(agent_loop, "_post", fake_post)
+    monkeypatch.setattr(agent_loop, "_context", lambda repo: "state")
+    monkeypatch.setenv("AGENT_MAX_TOKENS_PER_ROUND", "99999999")
+    log_dir = tmp_path / "l"
+
+    agent_loop.run_round(tmp_path, "objective", max_steps=3, log_dir=log_dir)
+    inflight = json.loads((log_dir / "inflight.json").read_text())
+    assert inflight["prompt_tokens"] == 300, inflight     # 3 步 × 100
+    assert inflight["steps"] == 3 and inflight["step"] == 3
