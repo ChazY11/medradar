@@ -1,0 +1,38 @@
+"""成本记账：没有它，「一直跑」就无法回答「花了多少」。"""
+
+from __future__ import annotations
+
+import json
+
+from tools.ops import agent_loop
+
+
+def test_usage_is_recorded_per_round(tmp_path):
+    log_dir = tmp_path / "agent"
+    outcome = {"summary": "did a thing", "verified": True}
+    agent_loop._record_usage(log_dir, {"prompt_tokens": 1200, "completion_tokens": 300,
+                                       "cached_tokens": 900, "steps": 4, "tool_calls": 7}, outcome)
+    rows = [json.loads(line) for line in (log_dir / "usage.jsonl").read_text().splitlines()]
+    assert len(rows) == 1
+    row = rows[0]
+    assert row["prompt_tokens"] == 1200 and row["completion_tokens"] == 300
+    assert row["cached_tokens"] == 900 and row["tool_calls"] == 7 and row["steps"] == 4
+    assert row["verified"] is True and "did a thing" in row["summary"]
+
+
+def test_budget_stops_a_runaway_round(monkeypatch, tmp_path):
+    """超过 token 上限必须收口，而不是继续烧。"""
+    call = {"id": "1", "function": {"name": "run_shell",
+                                     "arguments": json.dumps({"cmd": "true"})}}
+    spend = {"prompt_tokens": 500_000, "completion_tokens": 100_000}
+    responses = [
+        {"choices": [{"message": {"content": "", "tool_calls": [call]}}], "usage": spend},
+        {"choices": [{"message": {"content": "", "tool_calls": []}}], "usage": spend},
+    ]
+    monkeypatch.setenv("AGENT_MAX_TOKENS_PER_ROUND", "600000")
+    monkeypatch.setattr(agent_loop, "_post", lambda payload: responses.pop(0))
+    monkeypatch.setattr(agent_loop, "_context", lambda repo: "state")
+
+    outcome = agent_loop.run_round(tmp_path, "objective", max_steps=5, log_dir=tmp_path / "l")
+    assert outcome["verified"] is False
+    assert "token budget" in outcome["summary"], outcome
