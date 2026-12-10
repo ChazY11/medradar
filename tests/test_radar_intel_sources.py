@@ -17047,7 +17047,11 @@ def test_the_device_timeline_formats_dates_and_refuses_degenerate_model_keys():
     # Clearances and patents have no dates here; the block says so instead of leaving a silent gap.
     # Round 101: 旧措辞说「专利没有抓授权日」，而 `bulk_patent.patent_date` 是有的（980 行，§4 印成公开日）。
     # 断言改成"仍然解释为什么不在轴上"，而不是"仍然是那句不成立的话"。
-    assert "批文确实没有日期可放" in html
+    # Round 651: the first two lines changed. Clearances **do** have a date now — `DocumentSummary.decision_date`
+    # exists since round 611 and §1 renders it as 「批准 YYYY-MM-DD」, so the block asserting 「批文确实没有日期可放」
+    # contradicted the card above it on the same screen. What still holds is that patents stay off the axis for a
+    # scope reason, not an absence one.
+    assert "批文用 FDA 的决定日期" in html
     assert "专利有日期" in html
 
     # A degenerate key is refused: `NA` matches millions of unrelated rows.
@@ -18709,7 +18713,9 @@ def test_the_timeline_no_longer_claims_patents_have_no_date():
 
     # 注释里引用了那句旧话，所以判的是**渲染出来的那一句**，不是全文
     assert "专利没有抓授权日——所以它们不在轴上" not in pages, "那句不成立的话必须删掉"
-    assert "510(k) 摘要只存「器械描述」与「适应症」两节" in pages
+    # Round 651: 「批文确实没有日期可放」 was true until round 611 gave `DocumentSummary` a `decision_date`, and
+    # this round put it on the axis. Asserting that sentence now would pin a statement the page has outgrown.
+    assert "批文确实没有日期可放" not in pages
     assert "专利有日期（`bulk_patent.patent_date`" in pages
     # 检查按 SQL 复现规则，不复用页面函数
     assert "organization_norm = ? AND assignee_type = 'applicant'" in tool
