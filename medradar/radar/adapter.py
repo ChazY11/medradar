@@ -330,6 +330,10 @@ def run_source(adapter: SourceAdapter, ctx: CollectContext, *, resume: bool = Tr
     if ctx.limit:
         counters["limit"] = int(ctx.limit)
 
+    ledger_busy = False
+    #: R727: a rate limit that names a time closes the *source*, not just the scope. Reverted once by a stale
+    #: branch (#434); restored here with the test that catches it.
+    rate_limited_until: str | None = None
     for scope in scopes:
         checkpoint = checkpoints.get(scope.scope_id) or {}
         cursor = checkpoint.get("cursor") if checkpoint else None
@@ -353,6 +357,20 @@ def run_source(adapter: SourceAdapter, ctx: CollectContext, *, resume: bool = Tr
                 scope_ok = False
                 break
             except Exception as error:  # noqa: BLE001
+                from .ledger import is_ledger_busy
+
+                if is_ledger_busy(error):
+                    # Round 738. **The source did not fail; we could not write.** Recording it would be a claim about
+                    # a source we never asked, made by writing to the database that is already locked - the error
+                    # path raising the error it handles. Measured 2026-12-11 04:39-04:41: a 1m52s repair made
+                    # openalex report `adapter crashed: database is locked`, and `_is_due` then backed off a
+                    # healthy source on evidence about our own lock.
+                    ledger_busy = True
+                    scope_ok = False
+                    errors.append({"phase": "fetch", "scope": scope.scope_id, "kind": "LEDGER_BUSY",
+                                   "message": f"{type(error).__name__}: {error}"[:800]})
+                    ctx.emit(f"[{source}] ledger busy at {scope.scope_id}; deferring without a failure record")
+                    break
                 kind, retryable = classify_exception(error)
                 scope_ok = False
                 errors.append({"phase": "fetch", "scope": scope.scope_id, "kind": kind,
@@ -376,6 +394,13 @@ def run_source(adapter: SourceAdapter, ctx: CollectContext, *, resume: bool = Tr
                                                message=f"{scope.scope_id}: {type(error).__name__}: {error}",
                                                kind=kind, retryable=retryable,
                                                retry_after_at=retry_after_at)
+                    if retry_after_at:
+                        # Measured 2026-12-11 05:08-05:19: openalex said `retry-after: 13315` and the run went on to
+                        # eleven more scopes anyway, one a minute, each answered the same way. The scopes are queries
+                        # against one budget, so the first answer that names a time applies to all of them.
+                        rate_limited_until = retry_after_at
+                        ctx.emit(f"[{source}] stopping the run: the source asked for {rate_limited_until}")
+                        break
                 elif kind == "BUDGET":
                     # A budget is this cycle's ceiling, not the source's health. Recording it as a
                     # failure is how `openalex` reached **2,304 consecutive failures** while every
@@ -465,7 +490,7 @@ def run_source(adapter: SourceAdapter, ctx: CollectContext, *, resume: bool = Tr
             counters["scopes_failed"] += 1
             scope_watermarks.pop(scope.scope_id, None)
             scope_inclusive.pop(scope.scope_id, None)
-        if interrupted:
+        if interrupted or rate_limited_until:
             break
 
     elapsed = round(time.perf_counter() - started, 2)
@@ -474,6 +499,9 @@ def run_source(adapter: SourceAdapter, ctx: CollectContext, *, resume: bool = Tr
 
     if ctx.dry_run:
         status = RUN_PARTIAL
+    elif ledger_busy:
+        # Deferred outranks partial/failed: nothing was learned about the source, so nothing may be said about it.
+        status = RUN_DEFERRED
     elif interrupted:
         status = RUN_INTERRUPTED
     elif counters["scopes_failed"] and counters["scopes_completed"]:
