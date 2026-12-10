@@ -347,3 +347,35 @@ def test_the_coverage_page_says_when_enrichment_is_off(monkeypatch):
 
     monkeypatch.setattr(ai_worker, "default_model_path", lambda: "/models/qwen")
     assert pages._ai_enrichment_note() == "", "有模型时不该出现这条提示"
+
+
+def test_question_rows_accepts_the_list_form_of_direct_papers():
+    """ENG-258：`PaperHistory.direct` 是**列表**，而 questions.py 假定它是整数。
+
+    生产实测：`/device?query=WATCHMAN` 500，栈底是
+    `TypeError: int() argument must be a string ... not 'list'`（questions.py:115）。
+    这个测试固定两种形态都要能读：列表取长度、整数原样用。
+    """
+    from medradar.radar import questions
+
+    class _Papers:
+        papers = 37
+        direct = [{"year": "2026", "paper_id": "1", "title": "t"}]
+
+    class _Empty:
+        papers = 0
+        direct = []
+
+    class _IntForm:
+        papers = 5
+        direct = 3
+
+    for holder, expected in ((_Papers(), 1), (_Empty(), 0), (_IntForm(), 3)):
+        rows = questions.question_rows(timeline=None, failures=None, trials=None,
+                                        patents=None, papers=holder)
+        text = " ".join(str(row) for row in rows)
+        assert isinstance(rows, list) and text is not None
+        assert "TypeError" not in text
+        # 长度语义写进一条行里，能读到
+        assert any(str(expected) in str(row.get("why", "")) or str(expected) in str(row)
+                   for row in rows), (expected, rows[:3])
