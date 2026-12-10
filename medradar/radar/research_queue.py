@@ -1,4 +1,4 @@
-"""研究任务队列：让算力节点**领取**任务而不是被动收推送。
+﻿"""研究任务队列：让算力节点**领取**任务而不是被动收推送。
 
 为什么单独一张表而不是复用 `processing_queue`
 --------------------------------------------
@@ -69,7 +69,7 @@ def _iso(moment: datetime | None = None) -> str:
 
 
 def connect(db: str) -> sqlite3.Connection:
-    connection = sqlite3.connect(db)
+    connection = sqlite3.connect(db, timeout=30)  # a writer may hold the lock: wait, do not fail the task
     connection.row_factory = sqlite3.Row
     connection.executescript(SCHEMA)
     return connection
@@ -221,3 +221,4 @@ def backlog(db: str) -> dict[str, Any]:
                 "live_nodes": live_nodes(db)}
     finally:
         connection.close()
+

@@ -1,0 +1,24 @@
+[Unit]
+Description=Research pass every 30 minutes (discovery -> understanding, not only collection)
+
+# Why 30 minutes and not nightly.
+#
+# The product's claim is not "we collected the industry" but "the system researched what it found before anyone
+# asked". Measured 2026-12-11: 319 events in a 30-day window, of which 195 name a submission number (61.1%) - so a
+# day of discovery produces roughly six researchable events. A nightly pass would leave a Monday morning discovery
+# unresearched for eighteen hours; at this cadence the worst case is half an hour, and a pass with nothing due
+# costs one query against SQLite because `research-enqueue` finds no new dedupe keys.
+#
+# The queue refuses to accept work when no node has reported a heartbeat inside 15 minutes (`research_queue.py`
+# rule 1, learned from AI_PENDING 81,991 / AI_DONE 0). This timer IS the node: each pass writes its own heartbeat.
+
+[Timer]
+OnBootSec=10min
+OnUnitActiveSec=30min
+AccuracySec=2min
+# A missed pass is not worth a burst: one catch-up run, not eighteen.
+Persistent=false
+Unit=medradar-research.service
+
+[Install]
+WantedBy=timers.target
