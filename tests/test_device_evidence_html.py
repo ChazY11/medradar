@@ -110,3 +110,16 @@ def test_the_helper_survives_a_timeline_without_the_new_fields():
         pass
 
     assert "Level B" in pages._official_and_direct_html(_Bare())
+
+
+def test_the_not_found_page_still_shows_brand_level_evidence():
+    """ENG-248：注册表没有的名字，不等于我们没有证据。
+
+    FARAPULSE 在 UDI 里 0 行（按 FARAWAVE/FARADRIVE 注册），但库里有 10 条标题级研究。
+    改前：页面只说「没有找到」；改后：把品牌级证据一并摆出来。
+    """
+    source = (ROOT / "medradar" / "radar" / "pages.py").read_text(encoding="utf-8")
+    marker = source.index("没有找到「{esc(query)}」")
+    window = source[marker:marker + 2600]
+    assert "brand_evidence" in window, "空结果页必须带上我们已有的品牌级证据"
+    assert "_official_and_direct_html(timeline)" in window
