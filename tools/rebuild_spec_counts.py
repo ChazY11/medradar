@@ -70,13 +70,18 @@ def main(argv: list[str] | None = None) -> int:
             except Exception:  # noqa: BLE001 - one unreadable sidecar is not the run
                 continue
             sections = document.get("sections") or {}
-            text = "\n".join(str(value) for value in sections.values())
-            result = spec_rules.extract_parameters(text, document=stem)
-            if isinstance(result, dict):
-                found = int(result.get("count") or 0)
-                rejected = int(result.get("rejected_implausible") or 0)
-            else:
-                found, rejected = len(result or []), 0
+            # Round 723. **The first rebuild concatenated every section and over-counted by 31 %.**
+            #
+            # Measured on 400 documents this tool had just credited with specs: only 276 (69 %) still had
+            # them under `specs_from_sections`, the function the page actually calls. The rest came from
+            # `indications` (107 of the 400), `submission_identity`, `applicant_identity`, `conclusion` and
+            # `intended_use` — sections where a number with a unit is a clinical statistic, not a parameter.
+            #
+            # Using the page's own function makes the table and the page one number. A count that disagrees
+            # with the page is worse than no count: it gets quoted in a report and contradicted on screen.
+            result = spec_rules.specs_from_sections(stem, sections).to_dict()
+            found = int(result.get("count") or 0)
+            rejected = int(result.get("rejected_implausible") or 0)
             previous = connection.execute(
                 "SELECT specs FROM spec_counts WHERE identifier = ?", (stem,)).fetchone()
             before = int(previous[0]) if previous else 0
