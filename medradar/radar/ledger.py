@@ -1521,6 +1521,9 @@ class ObservationLedger:
         record_types: Sequence[str] | None = None,
         phases: Sequence[str] | None = None,
         search: str | None = None,
+        #: Any of these words in the title or identifier is enough - OR, not AND. A saved direction is a set of
+        #: words, and `search` cannot express that: measured, one `search` term is one LIKE.
+        search_any: Sequence[str] | None = None,
         order: str = "observed",
         tiers: Sequence[str] | None = None,
         admission_version: str | None = None,
@@ -1558,6 +1561,11 @@ class ObservationLedger:
         if search:
             where.append("(o.title LIKE ? OR o.official_identifier LIKE ?)")
             params.extend([f"%{search}%", f"%{search}%"])
+        if search_any:
+            terms = [term for term in search_any if term]
+            if terms:
+                where.append("(" + " OR ".join("o.title LIKE ?" for _ in terms) + ")")
+                params.extend([f"%{term}%" for term in terms])
         facet_conditions: list[str] = []
         if organizations:
             joins.append("JOIN observation_facet f_org ON f_org.observation_id = o.observation_id AND f_org.kind='organization'")

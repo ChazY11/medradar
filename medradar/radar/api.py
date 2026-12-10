@@ -630,6 +630,7 @@ def build_router(service: RadarService | None = None) -> APIRouter:
         scope: str = Query("latest", pattern="^(latest|observed|archive|review)$"),
         admission_days: int = Query(30, ge=1, le=3650),
         tier: str | None = None,
+        specialty: str | None = None,
     ) -> dict[str, Any]:
         states = _csv(change_state)
         invalid = [state for state in (states or []) if state not in (
@@ -662,7 +663,8 @@ def build_router(service: RadarService | None = None) -> APIRouter:
                 record_types=_csv(record_type), phases=phases,
                 published_from=published_from, published_to=published_to,
                 observed_from=observed_from, observed_to=observed_to,
-                search=q, order=resolved_order,
+                search=q, search_any=_specialty_words_strict(specialty) or None,
+                order=resolved_order,
                 tiers=tiers if admission_live else None,
                 admission_version=ADMISSION_VERSION if admission_live else None,
                 scope=scope if admission_live else None,
@@ -851,6 +853,34 @@ def build_router(service: RadarService | None = None) -> APIRouter:
         }
 
     # ------------------------------------------------------------ watchlists
+    def _specialty_words_strict(value: Any) -> list[str]:
+        """Like `_specialty_words`, but an unknown key is an error - for the read path, where the caller can
+        still be told. A saved filter is validated when it is written instead."""
+        if not value:
+            return []
+        from .specialties import BY_KEY
+
+        specialty = BY_KEY.get(str(value))
+        if specialty is None:
+            raise HTTPException(400, detail={"code": "unknown_specialty", "value": str(value),
+                                             "allowed": sorted(BY_KEY)})
+        return list(specialty.words)
+
+    def _specialty_words(value: Any) -> list[str]:
+        """A saved direction becomes the words that direction publishes, and nothing else.
+
+        Returning `[]` for an unknown key is deliberate: a typo in a filter must not silently widen a
+        subscription to the whole feed - an empty list means "no direction filter", which the feed treats as
+        "everything", and that would be the opposite of what the reader asked for. So an unknown key is reported
+        by the endpoint instead (see `list_watchlists`), not smoothed over here.
+        """
+        if not value:
+            return []
+        from .specialties import BY_KEY
+
+        specialty = BY_KEY.get(str(value))
+        return list(specialty.words) if specialty else []
+
     def _feed_kwargs(filt: Mapping[str, Any], *, limit: int, offset: int = 0) -> dict[str, Any]:
         """Translate a saved filter into the same arguments the feed route uses."""
         scope = str(filt.get("scope") or "latest")
@@ -878,6 +908,7 @@ def build_router(service: RadarService | None = None) -> APIRouter:
             "observed_from": filt.get("observed_from"),
             "observed_to": filt.get("observed_to"),
             "search": filt.get("q"),
+            "search_any": _specialty_words(filt.get("specialty")),
             "order": order,
             "tiers": tiers,
             "admission_version": ADMISSION_VERSION,
