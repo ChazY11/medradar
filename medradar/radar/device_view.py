@@ -1096,32 +1096,128 @@ def failure_history(reference, ref: DeviceRef) -> FailureHistory:
 
 
 # ---------------------------------------------------------------------- patents
-def patent_history(reference, ref: DeviceRef, *, limit: int = 5) -> PatentHistory:
+def patent_history(reference, ref: DeviceRef, *, limit: int = 5,
+                   ledger_path: str | Path | None = None) -> PatentHistory:
     """Patents held by this device's company, from the bulk tables if they were imported.
 
     The company name is tried first, then the brand, because a large group files under the
     subsidiary that makes the device and the disambiguated assignee is usually that subsidiary.
+
+    Round 616. **Two patent sources now, and the European one has no bulk table at all.**
+
+    `bulk_patent` (991 rows, title only) says nothing for most companies, and the previous code
+    returned `patent_assignee_not_fetched` —「我们没抓过」— which is a statement about us, not about the
+    company. Since round 615 the EPO Publication Server writes real device patents into the ledger
+    (`source='epo_publication_server'`, 20 active at the time of writing, each with applicant, IPC,
+    claim count and figure count), so that is consulted when the bulk table yields nothing.
     """
     from .patents_bulk import patents_for_assignee, tables_present
 
+    searched_for_any = 0
+    if tables_present(reference):
+        for candidate in (ref.company_name, ref.brand_name):
+            if not candidate:
+                continue
+            result = patents_for_assignee(reference, candidate, limit=limit)
+            if result["patents"]:
+                return PatentHistory(available=True, organization=str(candidate),
+                                     patents=int(result["patents"]), recent=result["recent"],
+                                     method=str(result["method"]))
+            searched_for_any += int(result.get("searched_for") or 0)
+
+    european = patent_history_european(ref, limit=limit, ledger_path=ledger_path)
+    if european is not None:
+        return european
+
     if not tables_present(reference):
         return PatentHistory(available=False, gap=GAP_NO_PATENT_SOURCE)
-    searched_for_any = 0
-    for candidate in (ref.company_name, ref.brand_name):
-        if not candidate:
-            continue
-        result = patents_for_assignee(reference, candidate, limit=limit)
-        if result["patents"]:
-            return PatentHistory(available=True, organization=str(candidate),
-                                 patents=int(result["patents"]), recent=result["recent"],
-                                 method=str(result["method"]))
-        searched_for_any += int(result.get("searched_for") or 0)
     # The table has rows but no applicant row for this company. If we did search for the name and
     # the documents name somebody else as applicant, that is a finding. If we never searched, it is
     # our backlog - 263 patents over 92 assignees is a sample of the register, and "absent from our
     # table" must not read as "this company holds no patents".
     gap = GAP_NO_PATENT_MATCH if searched_for_any else GAP_PATENT_NOT_FETCHED
     return PatentHistory(available=True, gap=gap)
+
+
+#: How many applicants the EPO query will try per device. A group files under subsidiaries, so the company
+#: name and the brand both get a turn; more than this would turn a page render into a table scan.
+_EPO_APPLICANT_ATTEMPTS = 3
+
+
+def patent_history_european(ref: DeviceRef, *, limit: int = 5,
+                            ledger_path: str | Path | None = None) -> PatentHistory | None:
+    """Device patents this company published at the EPO, from the ledger. None when there is nothing to say.
+
+    Round 616. Why this is a separate function rather than a branch inside `patent_history`: the two sources
+    answer different questions and must stay distinguishable in the UI. `bulk_patent` is a US registry sample
+    keyed by assignee string; this is the European Publication Server keyed by the applicant **as printed on
+    the publication**. A reader who sees 「欧洲 N 件」 needs to know it came from publications, not grants of
+    a US patent, and `method` carries that.
+
+    The ledger stores `source_record_id` as `{patent_id}:{owner}`, so the applicant is matched by suffix. A
+    LIKE with a leading wildcard cannot use an index, which is why the attempt count is capped and why this
+    runs only after the bulk table has already failed to answer.
+
+    Returns None — not an empty history — when the ledger cannot be read or holds no EPO rows at all. The
+    caller then falls back to whatever the bulk tables said, so an unreadable ledger degrades to the old
+    behaviour instead of claiming the company holds no patents.
+    """
+    import sqlite3
+
+    candidates = [str(c) for c in (ref.company_name, ref.brand_name) if c]
+    if not candidates:
+        return None
+    if ledger_path is None:
+        try:
+            from .paths import radar_paths
+
+            ledger_path = radar_paths().ledger_path
+        except Exception:  # noqa: BLE001 - a missing path module is a deployment fact, not a device fact
+            return None
+    try:
+        connection = sqlite3.connect(f"file:{ledger_path}?mode=ro", uri=True, timeout=5)
+    except sqlite3.Error:
+        return None
+    try:
+        total = connection.execute(
+            "SELECT COUNT(*) FROM observation WHERE source = 'epo_publication_server'"
+        ).fetchone()[0]
+        if not total:
+            return None
+        for candidate in candidates[:_EPO_APPLICANT_ATTEMPTS]:
+            rows = connection.execute(
+                """SELECT official_identifier, title, event_at
+                   FROM observation
+                   WHERE source = 'epo_publication_server'
+                     AND observation_status = 'ACTIVE'
+                     AND source_record_id LIKE ?
+                   ORDER BY event_at DESC LIMIT ?""",
+                (f"%:{candidate}", limit),
+            ).fetchall()
+            if not rows:
+                continue
+            count = connection.execute(
+                """SELECT COUNT(*) FROM observation
+                   WHERE source = 'epo_publication_server'
+                     AND observation_status = 'ACTIVE'
+                     AND source_record_id LIKE ?""",
+                (f"%:{candidate}",),
+            ).fetchone()[0]
+            return PatentHistory(
+                available=True,
+                organization=candidate,
+                patents=int(count),
+                # `patent_date` not `date`: the page's patent table already reads that key, and two sources
+                # feeding one table must not disagree about the field name.
+                recent=[{"patent_id": row[0], "title": row[1], "patent_date": row[2]}
+                        for row in rows],
+                method="epo_publication_server",
+            )
+    except sqlite3.Error:
+        return None
+    finally:
+        connection.close()
+    return None
 
 
 # ---------------------------------------------------------------------- trials
@@ -1347,13 +1443,17 @@ def paper_history(reference, ref: DeviceRef, *, limit: int = 5,
 def build(reference, query: str, *, corpus_root: str | Path | None = None,
           limit: int = 25, failures: bool = True, patents: bool = True,
           trials: bool = True, papers: bool = True, specs: bool = True,
-          detail_for: int | None = None) -> DeviceTimeline:
+          detail_for: int | None = None,
+          observations_db: str | Path | None = None) -> DeviceTimeline:
     """One device, its whole public life.
 
     ``detail_for`` limits the per-device sections (failures, papers) to the first N devices. The
     dossier page reads only ``refs[0]``'s sections - it computed ten to twenty-five of them and threw
     all but one away, which was most of a five-second cold page. The scope is recorded on the result
     so a caller can never mistake an uncomputed section for an empty one.
+
+    ``observations_db`` is the ledger (`radar.db`) the European patent rows live in. Defaults to
+    `paths.radar_paths().ledger_path`, so no caller has to know it; pass a path in tests.
     """
     from . import phases as _phases
 
@@ -1446,7 +1546,7 @@ def build(reference, query: str, *, corpus_root: str | Path | None = None,
                 if key and key in by_company:
                     timeline.patents[ref.device_key] = by_company[key]
                     continue
-                history = patent_history(reference, ref)
+                history = patent_history(reference, ref, ledger_path=observations_db)
                 timeline.patents[ref.device_key] = history
                 if key:
                     by_company[key] = history

@@ -1,0 +1,116 @@
+"""Round 616: 页面的专利一节现在有两个来源，而它们不是同一件事。
+
+`bulk_patent` 是美国注册表按受让人字符串匹配的样本（991 行，只有标题）。
+EPO Publication Server 的观测是按公布文本上的申请人匹配（带 IPC、权利要求数、附图数），
+且**同时包含申请公布 A1 和授权 B1**。
+
+所以「12 件专利」在两种来源下意思不同，不加标签就是让读者按更强的那个理解。
+"""
+
+import sqlite3
+from pathlib import Path
+
+import pytest
+
+from medradar.radar.device_view import DeviceRef, PatentHistory, patent_history_european
+from medradar.radar.pages import _patent_source_line
+
+
+def _ref(company: str = "Alcon Inc.", brand: str = "FARADrive") -> DeviceRef:
+    return DeviceRef(device_key="k1", brand_name=brand, company_name=company,
+                     di=None, version_or_model=None, catalog_number=None, labeler_duns=None,
+                     product_codes=[], gmdn_name=None, publish_date=None, matched_by="test")
+
+
+@pytest.fixture()
+def ledger(tmp_path: Path) -> Path:
+    """A ledger with just the columns this query touches, plus three EPO rows."""
+    path = tmp_path / "radar.db"
+    connection = sqlite3.connect(path)
+    connection.execute("""CREATE TABLE observation (
+        observation_id TEXT PRIMARY KEY, source TEXT, source_record_id TEXT,
+        record_type TEXT, official_identifier TEXT, title TEXT,
+        event_at TEXT, ingested_at TEXT, observation_status TEXT)""")
+    rows = [
+        ("EP4523656NWB1:Alcon Inc.", "EP4523656NWB1", "Alcon Inc. · EP4523656NWB1 · MODULAR INTRAOCULAR LENS DESIGNS", "2026-12-09"),
+        ("EP4523700NWB1:Alcon Inc.", "EP4523700NWB1", "Alcon Inc. · EP4523700NWB1 · LENS INJECTOR", "2026-12-02"),
+        ("EP4548881NWB1:Coloplast A/S", "EP4548881NWB1", "Coloplast A/S · EP4548881NWB1 · REAR-TIP EXTENDER", "2026-12-09"),
+    ]
+    for i, (rec, ident, title, when) in enumerate(rows):
+        connection.execute("INSERT INTO observation VALUES (?,?,?,?,?,?,?,?,?)",
+                           (f"id{i}", "epo_publication_server", rec, "patent_grant", ident, title,
+                            when, "2026-12-10T00:00:00+00:00", "ACTIVE"))
+    connection.commit()
+    connection.close()
+    return path
+
+
+def test_a_company_with_european_publications_gets_them(ledger: Path):
+    history = patent_history_european(_ref(), ledger_path=ledger)
+    assert history is not None
+    assert history.patents == 2
+    assert history.organization == "Alcon Inc."
+    assert history.method == "epo_publication_server"
+    assert {item["patent_id"] for item in history.recent} == {"EP4523656NWB1", "EP4523700NWB1"}
+
+
+def test_the_recent_rows_carry_the_key_the_page_table_reads(ledger: Path):
+    """The patent table reads `patent_date`; a second source must not introduce a second field name."""
+    history = patent_history_european(_ref(), ledger_path=ledger)
+    assert history is not None
+    assert all("patent_date" in item for item in history.recent)
+    assert all("date" not in item for item in history.recent)
+
+
+def test_newest_first(ledger: Path):
+    history = patent_history_european(_ref(), ledger_path=ledger)
+    assert history is not None
+    dates = [item["patent_date"] for item in history.recent]
+    assert dates == sorted(dates, reverse=True)
+
+
+def test_a_company_absent_from_the_ledger_is_none_not_an_empty_history(ledger: Path):
+    """None means 「this source has nothing to say」; the caller then falls back to the bulk tables.
+
+    An empty `PatentHistory(patents=0)` would be indistinguishable from 「we looked and found none」,
+    which is the overclaim this whole file exists to prevent.
+    """
+    assert patent_history_european(_ref(company="Nobody Ltd", brand="Nothing"), ledger_path=ledger) is None
+
+
+def test_an_unreadable_ledger_is_none_not_a_claim(ledger: Path):
+    assert patent_history_european(_ref(), ledger_path="/nonexistent/radar.db") is None
+
+
+def test_a_ledger_with_no_epo_rows_is_none(tmp_path: Path):
+    path = tmp_path / "empty.db"
+    connection = sqlite3.connect(path)
+    connection.execute("""CREATE TABLE observation (
+        observation_id TEXT PRIMARY KEY, source TEXT, source_record_id TEXT,
+        record_type TEXT, official_identifier TEXT, title TEXT,
+        event_at TEXT, ingested_at TEXT, observation_status TEXT)""")
+    connection.commit()
+    connection.close()
+    assert patent_history_european(_ref(), ledger_path=path) is None
+
+
+# --------------------------------------------------------------------- the label
+def test_the_source_line_names_the_european_server():
+    line = _patent_source_line(
+        PatentHistory(available=True, organization="Alcon Inc.", patents=2,
+                      method="epo_publication_server"))
+    assert "欧洲专利公布服务器" in line
+    assert "已公开" in line and "已授权" in line, (
+        "an A1 application is published, not granted; the count must not read as a grant count")
+
+
+def test_the_source_line_stays_plain_for_the_us_registry():
+    line = _patent_source_line(
+        PatentHistory(available=True, organization="Medtronic", patents=12, method="assignee_exact"))
+    assert line == "来源：专利数据库按受让人匹配。"
+    assert "欧洲" not in line
+
+
+def test_the_source_line_does_not_invent_a_source_for_a_gap():
+    line = _patent_source_line(PatentHistory(available=True, gap="patent_assignee_not_fetched"))
+    assert line == "来源：专利数据库按受让人匹配。"

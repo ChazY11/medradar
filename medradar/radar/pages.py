@@ -1268,6 +1268,21 @@ def _area_line(timeline: Any) -> str:
             f'<ul class="small" style="margin:4px 0 0 18px">{"".join(parts)}</ul>')
 
 
+def _patent_source_line(patents: Any) -> str:
+    """Where the patent count came from. Round 616: two sources now, and they mean different things.
+
+    Measured 2026-12-10. `bulk_patent` is a US registry sample keyed by the assignee string on a granted
+    patent — 991 rows, title only. The EPO Publication Server rows are publications keyed by the applicant
+    **as printed**, with IPC, claim count and figure count, and they include applications (A1) as well as
+    grants (B1). 「12 件专利」 means something different in each case, and an unlabelled count lets the
+    reader assume the stronger meaning.
+    """
+    if getattr(patents, "method", "") == "epo_publication_server":
+        return ("来源：欧洲专利公布服务器（EPO Publication Server），按公布文本上的申请人匹配。"
+                "含申请公布（A1）与授权（B1）两类，所以「已公开」不等于「已授权」。")
+    return "来源：专利数据库按受让人匹配。"
+
+
 def _maude_coverage_note(state: Mapping[str, Any]) -> str:
     """The one sentence, from data the company lookup already read. See _maude_coverage_line."""
     return _coverage_sentence(state)
@@ -3905,7 +3920,19 @@ def device_dossier(timeline: Any, *, query: str, store: Any = None,
     _trial_method = getattr(trials, "method", "")
     trial_note = {"sponsor_group": "集团级", "sponsor_query": "公司级"}.get(_trial_method, "")
     paper_note = ("公司级" if getattr(papers, "level", "") == "company" else "")
-    patent_note = "含其他写法" if (patents and getattr(patents, "variants", None)) else ""
+    # Round 616. **A patent count with no source label is a claim about the wrong subject.**
+    #
+    # There are now two patent sources and they answer different questions: `bulk_patent` is a US registry
+    # sample keyed by assignee string, while the European Publication Server rows are publications keyed by
+    # the applicant **as printed**. A reader who sees 「12 专利」 must know which of the two it is, because
+    #「12 件美国授权」and「12 件欧洲公开」are not the same claim about a company's position.
+    _patent_method = getattr(patents, "method", "") if patents else ""
+    if _patent_method == "epo_publication_server":
+        patent_note = "欧洲公开"
+    elif _patent_method:
+        patent_note = "含其他写法" if (patents and getattr(patents, "variants", None)) else ""
+    else:
+        patent_note = ""
 
     summary_cards = "".join([
         card(len(timeline.clearances), "批文"),
@@ -4055,13 +4082,21 @@ def device_dossier(timeline: Any, *, query: str, store: Any = None,
                               where=str(getattr(trials, "sponsor", "") or getattr(trials, "organization", "") or ""))
 
     if patents and getattr(patents, "patents", 0):
+        # Round 616. **「受让人」is the wrong word for a European publication.** A US `bulk_patent` row is
+        # keyed by the assignee recorded against a granted patent; an EPO row is keyed by the applicant
+        # **as printed on the publication**, which for an application is not the same relationship and for
+        # a grant is the proprietor. Naming the wrong one tells the reader the count means something it
+        # does not.
+        if getattr(patents, "method", "") == "epo_publication_server":
+            whose = f'申请人「{esc(patents.organization)}」'
+        else:
+            whose = f'受让人「{esc(patents.organization)}」'
         rows = "".join(
             f'<tr><td>{esc(item.get("patent_date") or "—")}</td>'
             f'<td>{_first_party_link("patent", item.get("patent_id") or "")}</td>'
             f'<td>{esc((item.get("title") or "")[:90])}</td></tr>'
             for item in (patents.recent or [])[:8])
-        patent_html = (f'<div class="card"><h4>{n(patents.patents)} 件 · 受让人'
-                       f'「{esc(patents.organization)}」</h4>'
+        patent_html = (f'<div class="card"><h4>{n(patents.patents)} 件 · {whose}</h4>'
                        '<table><thead><tr><th>公开日</th><th>公开号</th><th>标题</th></tr></thead>'
                        f'<tbody>{rows}</tbody></table></div>')
     else:
@@ -4158,7 +4193,7 @@ def device_dossier(timeline: Any, *, query: str, store: Any = None,
 {trial_html}
 
 <h2>4 · 专利</h2>
-<p class="muted small">来源：专利数据库按受让人匹配。</p>
+<p class="muted small">{_patent_source_line(patents)}</p>
 {patent_html}
 
 <h2>5 · 相关论文</h2>
