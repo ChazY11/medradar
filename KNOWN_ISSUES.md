@@ -3273,3 +3273,60 @@ string literal`——**又一次「描述一个含引号的字面，写得比自
 
 **一处刻意的措辞**：「哪些技术信息仍未知」那一行的状态是「有」——**因为这一页确实有一节专门列空缺**。
 一个「已知的未知」是一条被回答了的元问题，而把它标成「没有」会让整表读起来比实际更糟。
+
+
+---
+
+## 2026-12-10 · 汇总表把「payload 的字段数」当成了「发现数」
+
+第 685 轮的 17 问总览上线后，我只验了 `K263827`。这一轮去验第二台（`K133006`，有 32 条规格）：
+
+```
+卡片：32 规格条目
+表格：公开技术参数 | §1 规格 | 有 | 8 条
+```
+
+**同一屏上两个数，差 4 倍。**
+
+原因：
+
+```python
+spec_count = sum(len(v or []) for v in specs.values())
+```
+
+而 `timeline.specs[number]` 是 `to_dict()` 的载荷，**不是列表**：
+
+```
+specs[number]     = {"count": 32, "items": [...], "rejected_implausible": 0}
+materials[number] = {"mentions": [...], ...}
+```
+
+`len()` 数的是**字典的键数**（3 或 2），不是它里面的发现数。页面自己的写法是对的
+（`sum(b.get("count") or 0 ...)`），而我在新文件里另起了一套更糟的约定。
+
+修法：两个小函数读对应的字段，字典以外的形状退回 `len()`：
+
+```python
+def _count_of(value):     # specs
+    if isinstance(value, dict):
+        return int(value.get("count") or 0) or len(value.get("items") or [])
+    return len(value or [])
+
+def _mentions_of(value):  # materials
+    if isinstance(value, dict):
+        return len(value.get("mentions") or [])
+    return len(value or [])
+```
+
+部署后：
+
+```
+K133006  卡片 32 条 · 表格 32 条
+K100221  卡片 10 条 · 表格 10 条
+```
+
+**这一轮的教训是「一张只负责汇总的表，也必须逐个字段核对」。** 它不生成事实，所以它最容易被认为不会错——
+而恰恰因为它不生成事实，**任何读错的地方都会变成「页面说两件事」**，比单独一个错数更难发现。
+
+**上一轮我写了一句话**：「它只数各节已经产出的东西……所以它不可能和下面的章节矛盾，除非那些章节自己矛盾。」
+**那句话是错的。** 它不会和章节**在数据上**矛盾，但它可以和章节**在自己怎么读数据上**矛盾——而这一轮就是。
