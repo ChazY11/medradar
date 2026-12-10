@@ -1903,12 +1903,27 @@ def page(date: str, payload: Mapping[str, Any] | None, *, dates: Sequence[str] =
     # The explanation is not deleted and not paraphrased — same words, inside one disclosure. Founder rules 5 and 8 are
     # about the page *saying* the limits, not about saying them before the news.
     _cold = cold_lane_notes(payload, date)
+    # Round 704. **`53 条 · 8 条重要 · 46 条往期` — and 8 + 46 is 54.**
+    #
+    # Measured 2026-12-10 on `/daily`: the three numbers sit in one line with `·` between them, so a reader adds
+    # them. They do not sum: 「重要」 counts rows scoring ≥ 4 and 「往期」 counts rows that appeared in an earlier
+    # brief — **a row can be both**, and that day 7 of the 8 important ones were repeats. The line was not wrong;
+    # it was unaddable, and a reader who adds it concludes the page lost a row.
+    #
+    # Two numbers need to say they overlap. One clause does it:
+    _important_n = sum(1 for _i in items if _score(_i) >= _IMPORTANT_AT)
+    _repeat_n = sum(1 for _i in items if _i.get("repeat_of"))
+    _both_n = sum(1 for _i in items if _score(_i) >= _IMPORTANT_AT and _i.get("repeat_of"))
     _count_line = (
         '<p class="dayline">'
         f'<b>{n(counts.get("items"))}</b> 条 · '
-        f'<b>{n(sum(1 for _i in items if _score(_i) >= _IMPORTANT_AT))}</b> 条重要 · '
-        f'<b>{n(sum(1 for _i in items if _i.get("repeat_of")))}</b> 条往期 · '
+        f'<b>{n(_important_n)}</b> 条重要 · '
+        f'<b>{n(_repeat_n)}</b> 条往期 · '
         f'<b>{n(len(payload.get("sources") or []))}</b> 路来源'
+        # The overlap, stated only when it exists — on a day with no repeats the clause is noise.
+        + (f'<span class="small muted">（重要与往期<b>有 {n(_both_n)} 条重叠</b>——'
+           '既在今天这一页，也在往期报过；两个数不能相加）</span>'
+           if _both_n else '')
         + (f' · 你正在只看重要变化，其余 <b>{n(hidden)}</b> 条已隐藏'
            f'（<a href="/daily/{esc(date)}">看全部</a>）' if hidden else '')
         + '</p>')
