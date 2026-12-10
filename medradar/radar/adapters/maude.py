@@ -56,6 +56,9 @@ WINDOW_DAYS = 30
 #: watermark instead of resuming a dead cursor.
 MAX_ROWS_PER_SCOPE = 20_000
 
+#: 近期车道的窗口天数。ENG-250：90 天足够覆盖 FDA 的录入滞后，且一轮能取完。
+RECENT_DAYS = 90
+
 #: The fields that constitute one event's content. The ledger hashes exactly these, so a
 #: re-fetch of an unchanged report is idempotent and an FDA correction is a new version.
 _FIELDS = (
@@ -95,20 +98,29 @@ class MaudeAdapter:
 
     # --------------------------------------------------------------------- plan
     def plan(self, ctx: CollectContext) -> list[Scope]:
-        # One window scope: the feed is ordered by date_received, so a single resumable
-        # cursor is enough and a per-product-code sweep would multiply the same rows.
-        return [Scope("window")]
+        # ENG-250 实测：上游 MAUDE 共 **26,849,547** 条，我方 26,921 条（0.1%）。
+        # 原策略只按 `date_received` **升序**从 1997 往回扫、每轮上限 20,000 行，
+        # 算下来还需要 **1,341 轮**才能扫到今天——对一个雷达产品，这等于永远看不到现在。
+        # 所以分成两条车道：**近期车道先跑**（最近 90 天，倒序），历史回填照旧慢推。
+        return [Scope("recent"), Scope("window")]
 
     # -------------------------------------------------------------------- fetch
     def fetch_page(self, ctx: CollectContext, scope: Scope, cursor: str | None) -> Page:
-        if scope.scope_id != "window":
+        if scope.scope_id not in ("window", "recent"):
             raise ValueError(f"unknown scope {scope.scope_id!r}")
         skip = int(cursor or 0)
         if skip >= self.max_rows:
             return Page(records=[], next_cursor=None, watermark=ctx.watermark,
                         note=f"row cap {self.max_rows} reached; resume in a later cycle")
+        if scope.scope_id == "recent":
+            # 近期车道：窗口固定在最近 RECENT_DAYS 天、**倒序**取最新的报告。
+            # 它不推进水位（水位属于历史回填），只保证「昨天发生的」今天就在库里。
+            end = utc_today().isoformat()
+            since = (utc_today() - timedelta(days=RECENT_DAYS)).isoformat()
+            descending = True
         since = _window_start(ctx.watermark)
         end = utc_today().isoformat()
+        descending = False
         # Round 117：这里曾连续失败 **692 次**，原因是 watermark 已经走到（或越过）今天，于是窗口变成
         # `[20261207 TO 20261206]` —— 一个倒置区间，openFDA 判 **400 Bad Request**。区间为空时不该发请求：
         # 没有新窗口就是"没有新记录"，不是"这个源坏了"。
@@ -128,7 +140,8 @@ class MaudeAdapter:
             clause = f"({codes}) AND {clause}"
         params = with_openfda_key({
             "search": clause, "limit": self.page_size, "skip": skip,
-            "sort": "date_received:asc",
+            # 近期车道倒序取最新；历史回填保持升序（否则水位会倒退）。
+            "sort": "date_received:desc" if descending else "date_received:asc",
         })
         try:
             data = ctx.fetcher.get_json(self.base + ENDPOINT, params=params, allow_not_found=True)
@@ -151,8 +164,9 @@ class MaudeAdapter:
         return Page(
             records=records,
             next_cursor=next_cursor,
-            watermark=_max_received(rows) or ctx.watermark,
-                watermark_inclusive=bool(_max_received(rows)),
+            # 近期车道**不碰水位**：水位属于历史回填的进度，近期车道只补最新。
+            watermark=None if descending else (_max_received(rows) or ctx.watermark),
+                watermark_inclusive=(not descending) and bool(_max_received(rows)),
             note=f"MAUDE date_received window since {since or 'unbounded'}: "
                  f"{len(rows)} of {total} rows",
         )
