@@ -3538,6 +3538,20 @@ def _device_crumbs(head: Any) -> str:
     if code:
         trail.append((f"产品码 {code}", f"/code?code={esc(code)}"))
     trail.append((str(getattr(head, "brand_name", "") or "这台器械"), ""))
+    # Round 669. **The header must carry the match strength too, not just the table of siblings.**
+    #
+    # Round 667-668 taught the 「同批匹配到的其他 N 台」 table to say whether a row was a substring hit, a prefix
+    # hit, or a family narrowed by the words the reader typed. Measured 2026-12-10 on `/device?query=MICRA AV`: the
+    # breadcrumb read `首页 › MEDTRONIC, INC. › 产品码 PNJ › Micra™ AV2` with nothing about how it got there — and
+    # that is the device the reader is actually looking at. The sibling table was honest while the headline was
+    # silent, which is the wrong way round.
+    #
+    # Only printed when the match was weaker than exact, so the common case stays clean.
+    _matched = str(getattr(head, "matched_by", "") or "")
+    if _matched.startswith("brand_name:") or _matched in {"brand_name", "brand_name_prefix"}:
+        label = _matched_by_label(_matched)
+        if label and label != "—":
+            trail[-1] = (f'{trail[-1][0]}（{label}）', "")
     return _crumbs(trail)
 
 
