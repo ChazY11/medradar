@@ -840,3 +840,37 @@ sidecar 走，页面必须标注「这段文字是恢复出来的，数字缺失
 的。要看到效果必须回填 sidecar 的 `sections`（读现有 `.txt`，解码，重算，写回，带 `.bak`）。那是下一轮。
 
 **回填前不要声称这一页修好了。** 代码对了，数据还是旧的。
+
+
+**2026-12-10 更新：回填完成，页面真的变了。**
+
+`tools/backfill_shifted_summaries.py` 跑完全库：
+
+```
+看过 48,534 份
+  recovered      1,149     ← 恢复了
+  not_shifted    2,542
+  no_text        1,038
+  empty_after      818     ← 解码了，但分段器仍读不出章节
+  skipped       42,987
+恢复的样本: K133701, K140685, K140847, K141324, K141326, K141521, K141588, K141596 …
+```
+
+`/device?query=K141324` 从「卡在我们的分段器」变成：
+
+```
+章节构成
+153    regulatory_info       Classification Name Drape Surgical · Product Code KKX · Review Panel General Plastic Surgery
+4,820  intended_use          Statement HONGYU Disposable Surgical Drapes are devices made of synthetic material...
+359    conclusion
+2,751  applicant_identity
+```
+
+**我的规模估计又错了一次**：抽样 400 份得到 9%，据此推算「约 4,274 份」。真数字是 **1,149**。
+
+差别在判据：抽样时我用「控制空格密度 > 2%」，那会把**任何**用 `\x03` 当空格的 PDF 都算进去，而工具的判据是
+「解码后 `split_sections` 真的产出章节」。前者是「看起来像」，后者是「确实有用」。
+
+1,149 / 5,548 = 21%，不是 9% × 全库。**抽样时量的东西必须和最终交付的东西是同一件事。**
+
+**仍然空着的 818 份**（解码成功但分段仍空）是下一层：那些文档的结构不在 `_HEADING_RE` 的十九种模式里。
