@@ -151,6 +151,18 @@ def main() -> int:
                         help="only read the store back and print coverage; fetches nothing")
     parser.add_argument("--index-only", action="store_true",
                         help="enumerate the index but do not download any document")
+    # Round 653. **`Statement` filings were never requested, and they have documents.**
+    #
+    # Measured 2026-12-10 over the 129,462-row index: `statement_or_summary` is `Summary` 94,502,
+    # `Statement` 26,005, empty 8,955 — and the corpus held exactly **one** `Statement` row (`K262470`,
+    # 7,509 readable characters, `sections` = 1). Of the 26,005, **2,811** have a decision date on or after
+    # `SUMMARY_PDF_FLOOR` (2010-06-01), so they are in range and simply were never asked for:
+    # `collect_510k_index` filters on `statement_or_summary:"Summary"` by default, and the docstring justifies
+    # that with 「48 % of the 120 newest filings returned 404」. A `Statement` filing is not a 404 — `K262470`
+    # resolves at the same URL shape as a summary and reads fine. Its page shows the trade name, the
+    # regulation number, the regulatory class and the product code, which is question 1 of the 17.
+    parser.add_argument("--include-statements", action="store_true",
+                        help="also request `Statement` filings, which carry a clearance letter but no summary")
     args = parser.parse_args()
 
     corpus = Path(args.corpus)
@@ -175,9 +187,11 @@ def main() -> int:
     print("  enumerating the index...")
     index = collect_510k_index(
         fetcher, since=args.since, until=args.until, limit=args.limit,
+        only_published_summary=not args.include_statements,
         emit=lambda msg: print(f"  {msg}"),
     )
-    print(f"  index: {len(index):,} filings with a published summary")
+    print(f"  index: {len(index):,} filings"
+          + ("" if args.include_statements else " with a published summary"))
     if args.index_only:
         print("  --index-only: stopping before any document is fetched")
         return 0
