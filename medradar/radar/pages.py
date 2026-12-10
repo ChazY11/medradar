@@ -3030,6 +3030,7 @@ def ops_page(*, data: Mapping[str, Any], build: Mapping[str, Any] | None = None,
              if data.get("updated_at") else "")
     body = f"""
 <h1>运维状态</h1>
+{_ops_index()}
 {_ops_verdict(night or {}, probe or {}, build or {})}
 {_access_health_block(radar_dir)}
 {_night_summary(night or {})}
@@ -10988,6 +10989,45 @@ def _device_evidence_timeline(timeline: Any, store: Any, limit: int = 10) -> str
             '放到这台设备的轴上会把公司级证据算成单台器械的证据，所以留在 §4。两者不在轴上，都不是没有发生。</p>'
             f'<div class="card"><table><thead><tr><th>日期</th><th>来源</th><th>发生了什么</th></tr></thead>'
             f'<tbody>{rows}</tbody></table></div>{gap}')
+
+
+def _ops_index() -> str:
+    """Which of the twenty sections to read first, and on what cadence.
+
+    Round 709. Measured 2026-12-10 with `read_page.py --heads` on `/ops`: **twenty `h2` sections flat**, from
+    「计数口径」 to 「自检怎么跑」, with nothing saying which ones a person checks every night and which are
+    one-time explanations. The longest is 15,154 characters (「每项检查守护的是哪句话」) and the two that answer
+    「is anything broken」 are 4,672 and 1,964 — so the page's own length argues for reading it in the wrong order.
+
+    A table of contents is the cheapest honest fix: it changes no section and adds one screen, and it lets the
+    reader pick a cadence instead of scrolling. Three groups, by how often the answer changes:
+
+    * **今晚** — what the last nightly run did, and whether the last check was green;
+    * **这一周** — the patent crawl's pace and the window probe, which move over days;
+    * **一次性的说明** — the counting rules, the claims, the self-check map: true until someone edits them.
+
+    The anchors are the section ids already on the page (`_selfcheck_map_block` etc. emit `id=` on several); the
+    rest are matched by their exact heading text through a fragment the browser resolves by id only, so any
+    heading without an id is listed as plain text rather than as a link that would go nowhere.
+    """
+    tonight = [("最近一次夜间任务", "#night"), ("最近几晚（运维快照）", "#nights"),
+               ("部署版本", "#deploy"), ("数据库存", "#store")]
+    this_week = [("专利抓取：按晚", "#patent-nights"), ("专利抓取：近几天", "#patent-days"),
+                 ("按周看：这条路还在工作吗", "#patent-week"), ("窗口探测：这扇门多久开一次", "#window"),
+                 ("预计算表的新旧（最差：太旧）", "#precomputed")]
+    once = [("计数口径：行数 ≠ 记录数", "#count-units"), ("每项检查守护的是哪句话", "#selfcheck-map"),
+            ("七个结论，各一个数，各一个来源", "#health"), ("我写下来的话，谁在盯着", "#claims"),
+            ("公网入口", "#entry"), ("自检怎么跑", "")]
+    rows = []
+    for label, items in (("今晚", tonight), ("这一周", this_week), ("一次性的说明", once)):
+        links = " · ".join(
+            (f'<a href="{esc(href)}">{esc(text)}</a>' if href else esc(text))
+            for text, href in items)
+        rows.append(f'<tr><th>{esc(label)}</th><td class="small">{links}</td></tr>')
+    return ('<div class="card"><h2 id="index">这一页怎么读</h2>'
+            '<p class="small muted">二十节全部平铺在这一页上，按<b>多久会变一次</b>分三组。'
+            '先看「今晚」那四节——它们每天都会变；其余是说明，读到需要时再看。</p>'
+            f'<table class="grid"><tbody>{"".join(rows)}</tbody></table></div>')
 
 
 def _ops_verdict(night: Mapping[str, Any], probe: Mapping[str, Any], build: Mapping[str, Any]) -> str:
