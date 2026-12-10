@@ -126,3 +126,38 @@ def test_to_dict_exposes_direct_separately_from_mentions():
     payload = history.to_dict()
     assert payload["direct"] and payload["direct_level"] == "title"
     assert payload["papers"] == 12, "全文提及的计数不能被 direct 覆盖"
+
+
+def test_render_prints_title_level_research_apart_from_mentions():
+    """ENG-239：页面必须把「标题级直接研究」与「全文提及」分两处显示，各带各的数。
+
+    改前：render 只印全文提及（或「没有论文提到这个名称」），direct 数据到不了读者。
+    改后：多一节「标题级直接研究（Level B）」，印 PMID 与标题；两节的数不能互相顶替。
+    """
+    timeline = device_view.DeviceTimeline(query="WATCHMAN")
+    timeline.refs = [device_view.DeviceRef(
+        device_key="udi:1", di=None, brand_name="WATCHMAN", version_or_model=None,
+        catalog_number=None, company_name="Boston Scientific", labeler_duns=None,
+        product_codes=["M350"], gmdn_name=None, publish_date=None, matched_by="brand_fts")]
+    timeline.papers = {"udi:1": device_view.PaperHistory(
+        available=True, papers=37, level="device", terms=["watchman"],
+        recent=[{"year": "2026", "paper_id": "40000000", "title": "A mention-only paper"}],
+        direct=[{"year": "2026", "paper_id": "41397490",
+                 "title": "Watchman FLX versus Amplatzer amulet"}]),
+    }
+    text = device_view.render(timeline)
+    assert "标题级直接研究" in text, text[:600]
+    assert "41397490" in text, "必须印 PMID/ID，读者才能打开"
+    assert "Watchman FLX versus Amplatzer amulet" in text
+    assert "40000000" in text, "全文提及那一节仍要存在，两节并列"
+
+
+def test_render_says_zero_when_there_is_no_title_level_research():
+    timeline = device_view.DeviceTimeline(query="VIVID")
+    timeline.refs = [device_view.DeviceRef(
+        device_key="udi:2", di=None, brand_name="VIVID", version_or_model=None,
+        catalog_number=None, company_name="GE HealthCare", labeler_duns=None,
+        product_codes=[], gmdn_name=None, publish_date=None, matched_by="brand_fts")]
+    timeline.papers = {"udi:2": device_view.PaperHistory(available=True, papers=9, level="device")}
+    text = device_view.render(timeline)
+    assert "0 篇" in text or "0 条" in text, "诚实的 0 必须写出来，不能省略这一节"
