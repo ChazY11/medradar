@@ -1023,3 +1023,41 @@ K101791  sections_present_but_not_split「有文件正文…卡在我们的分�
 
 **OCR 工具留着**：`K101039`（5,013 字符）和 `K101791`（20,077 字符，法国模板）是另外两类，前者待查，
 后者是真的「标题不认识」。但 76 份 Portfolio 不在 OCR 能解决的范围内。
+
+
+---
+
+## 2026-12-10 · Portfolio 能打开，但打开的文本没有落成 `.txt`
+
+`tools/extract_portfolio_summaries.py` 在 `K183524` 上成功：`pdfdetach -list` 列出三个附件，
+`K183524.510kSummary.Final_Sent001.pdf` 提取出来是 3,839 字符可读文本：
+
+```
+VITEK® 2 AST-GN Delafloxacin
+Traditional 510(k) Submission
+510(k) SUMMARY
+Submitter's Name: bioMérieux, Inc.
+Address: 595 Anglum Road, Hazelwood, MO 63042
+B. Device Name:
+Formal/Trade Name: VITEK® 2 AST-GN Delafloxacin
+Classification Name: 21 CFR 866.1645 Fully Automated Short-Term Incubation Cycle Antimicrobial
+                     Susceptibility System
+```
+
+**这是 17 个问题里第 1 个的完整答案，而这一页之前只有一句「我们没有往容器里再走一层」候选。**
+
+另外补了版本 3 的两个模式（`B. Device Name:`、`C. Predicate Device:`），本地用真实结构验证：同样的文本
+从 1 个 3,660 字符的大块变成 **7 个章节**，含 `device_names` 和 `predicate_device`。
+
+**但页面上 `K183524` 仍然只显示 1 个章节。** 根因：
+
+* 提取工具把文字写进了 sidecar 的 `sections`，**没有写进 `.txt`**；
+* 版本重算读的是 `.txt`，而那份 `.txt` 还是那句 Acrobat 提示；
+* 于是重算得到空结果，保留原来的单块。
+
+**所以「版本机制」对 Portfolio 这一类是无效的**——它假设 `.txt` 是真相的来源，而 Portfolio 的 `.txt` 从头到尾
+就是那句提示。真正的修法是提取时**同时写出内嵌 PDF 的文本到 `.txt`**（并在 sidecar 记
+`text_source="portfolio_pdf"`）。那是下一轮的第一步，一行代码，但没有它，版本 3 的模式加得再对也到不了这一页。
+
+**顺带一个教训**：我这一轮先加模式、后验证页面，中间隔了一次部署。如果我先在 `K183524` 上读完页面再决定改什么，
+会发现「1 个章节」这个现象和模式无关。
