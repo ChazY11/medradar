@@ -4523,10 +4523,25 @@ def device_dossier(timeline: Any, *, query: str, store: Any = None,
             f'{n(census.get(code) or 0)} 台</span></span>'
             for code in codes if census.get(code))
         if rows:
+            # Round 675. **「同类规模 1 台」 was the count of clearance-linked devices, and the reader had no way
+            # to reach the other 186.**
+            #
+            # Measured 2026-12-10 on `/device?query=K263827` (product code DRA): this line said 「DRA 1 台」, while
+            # `/code?code=DRA` — built from `code_stats` over the whole register — says 187 devices, 13 companies,
+            # and lists the ten brands that share the code (`AuST Steerable Sheath 103`, `Livewire™ 39`,
+            # `Magellan™ 12`, `FlexCath Advance™ 6`, …). Those are the competitor set the reader is looking for.
+            #
+            # The two numbers answer different questions and both are honest: this one counts only devices with a
+            # clearance link (0.33 % of the register), `/code` counts every registered device. Printing one without
+            # a way to the other leaves the reader believing the category has one device in it.
+            _first_code = next((c for c in codes if census.get(c)), "")
+            _link = (f' <a href="/code?code={esc(_first_code)}">{esc(_first_code)} 这个码下的完整名单</a>'
+                     if _first_code else "")
             shelf = (
                 '<p class="small muted" style="margin-top:8px">同类规模：这些产品码下已关联 510(k) 批文的'
                 f'设备台数 —— {rows}。'
-                '<b>只统计带批文的设备</b>，不等于整个注册表的全部同类产品。</p>')
+                '<b>只统计带批文的设备</b>（全库 0.33%），不等于整个注册表的全部同类产品；'
+                f'整个码下的注册台数、公司与品牌名单在{_link}。</p>')
     except Exception as error:  # noqa: BLE001 - a census that fails is a line fewer, not a broken page
         quiet.note("device_dossier@795", error)
         shelf = ""
