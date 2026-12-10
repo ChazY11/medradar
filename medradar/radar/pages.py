@@ -3074,8 +3074,21 @@ def ops_page(*, data: Mapping[str, Any], build: Mapping[str, Any] | None = None,
 </p></div>
 """
     # Round 198: rows-vs-records sits above the tables it describes, not in a footnote.
+    #
+    # Round 708. **But it was placed above the page's own `<h1>`.** Measured 2026-12-10 with
+    # `read_page.py --heads` on `/ops`: the outline opened with
+    #
+    #     h2  计数口径：行数 ≠ 记录数       1443 chars
+    #     h1  运维状态                     729 chars
+    #
+    # — a section heading before the page title it belongs to. The intent (「above the tables it describes」) is
+    # right and is kept: the block still precedes every table. What it must not precede is the title, which is
+    # what the browser's outline, a screen reader's heading list, and `--heads` all read first. Inserting right
+    # after `<h1>` satisfies both: title, then the caveat, then the tables.
     if count_units:
-        body = count_units + body
+        _h1_end = body.find("</h1>")
+        body = (body[:_h1_end + 5] + count_units + body[_h1_end + 5:]
+                if _h1_end >= 0 else count_units + body)
     # Round 91: the page a reader trusts most had no trail back. It is the one that explains 「行数 ≠ 记录数」, so its own numbers are now checked
     # too - see the ops-table block in tools/basis_check.py.
     return layout(title="运维状态 · MedRadar",
