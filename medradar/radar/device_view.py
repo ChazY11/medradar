@@ -365,14 +365,43 @@ def _brand_fts(reference, text: str, limit: int) -> tuple[list[Mapping[str, Any]
     term = str(text or "").strip()
     if len(term) < 3:
         return [], False
-    try:
-        duck = '"' + term.replace('"', '""') + '"'
-        rows = reference.conn.execute(
-            "SELECT d.* FROM udi_device d JOIN udi_brand_fts f ON f.rowid = d.rowid "
-            "WHERE udi_brand_fts MATCH ? LIMIT ?", (duck, int(limit))).fetchall()
-    except Exception:  # noqa: BLE001 - no index available: the caller keeps its scan
-        return [], False
-    return [dict(row) for row in rows], True
+    # Round 665. **A longer name does not find a shorter registered brand.**
+    #
+    # Measured 2026-12-10 through the trigram index over `udi_device.brand_name` (5.2 M rows, 339,101 distinct):
+    #
+    #     WATCHMAN           → 3 rows   （WATCHMAN™ TruSeal™ Access System）
+    #     WATCHMAN FLX       → 3 rows   （WATCHMAN FLX™）
+    #     WATCHMAN FLX Pro   → 0 rows   ← the registry has no 「Pro」 form
+    #     MICRA              → 3 rows   （Micra™ VR2 / Micra™ AV2）
+    #     MICRA AV           → 0 rows   ← the registry writes 「Micra™ AV2」, not 「Micra AV」
+    #     FREESTYLE LIBRE 3  → 3 rows
+    #
+    # FTS `MATCH` looks for the whole term, so dropping a word from the query is the only way to find an entry
+    # whose registered name is shorter or differently suffixed. Each step removes the last word and requires at
+    # least three characters, so `WATCHMAN FLX Pro` degrades to `WATCHMAN FLX` and then to `WATCHMAN`; the first
+    # step that answers wins and the caller sees rows rather than 「nothing」. **The narrowing is not a guess about
+    # the device** — it is the same prefix rule the brand search already uses everywhere else, applied to a query
+    # that arrived with more words than the registry stores.
+    attempts = [term]
+    words = term.split()
+    while len(words) > 1:
+        words = words[:-1]
+        shorter = " ".join(words)
+        if len(shorter) >= 3:
+            attempts.append(shorter)
+    indexed_any = False
+    for candidate in attempts:
+        try:
+            duck = '"' + candidate.replace('"', '""') + '"'
+            rows = reference.conn.execute(
+                "SELECT d.* FROM udi_device d JOIN udi_brand_fts f ON f.rowid = d.rowid "
+                "WHERE udi_brand_fts MATCH ? LIMIT ?", (duck, int(limit))).fetchall()
+        except Exception:  # noqa: BLE001 - no index available: the caller keeps its scan
+            return [], False
+        indexed_any = True
+        if rows:
+            return [dict(row) for row in rows], True
+    return [], indexed_any
 
 
 def _model_fts(reference, text: str, limit: int) -> list[Mapping[str, Any]]:
