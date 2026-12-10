@@ -874,3 +874,39 @@ sidecar 走，页面必须标注「这段文字是恢复出来的，数字缺失
 1,149 / 5,548 = 21%，不是 9% × 全库。**抽样时量的东西必须和最终交付的东西是同一件事。**
 
 **仍然空着的 818 份**（解码成功但分段仍空）是下一层：那些文档的结构不在 `_HEADING_RE` 的十九种模式里。
+
+
+---
+
+## 2026-12-10 · 已修：`has_text_layer` 曾经只要「够长」就是 true
+
+`K102000` 的 sidecar 写着 `has_text_layer: true`，而那四个页面是 `ScanSnap` 扫出来的——**没有文字层**，
+`pdftotext` 独立验证只给 4 个字符。我们那 854 字符是扫描仪字体的残片。
+
+根因在 `medradar/radar/pdf.py`：长度过了 200 就判有文字层。现在多一道可读性判据（ASCII 字母占比 ≥ 45%），
+不过关时 `reason = "no_readable_text"`。
+
+**真 PDF 验证**（部署后从 FDA 下载）：
+
+```
+K131335  has_text_layer=False  reason='no_readable_text'  11,920 字符 · ASCII 占比 0.270
+K263827  has_text_layer=True   reason=None                 16,974 字符 · ASCII 占比 0.616
+```
+
+**这一层修的是下一次采集。** 已经存下的 732 份 sidecar 仍是旧结论（`has_text_layer: true` + 噪声文本），
+页面靠上一轮的 `GAP_TEXT_UNREADABLE` 兜住，所以读者看到的是对的措辞。
+
+**还有一步没做，而它是这 732 份唯一的出路**：OCR。`tesseract 5.3.4` 在机器上，对 `K102000` 第 2 页
+（150 dpi、`--psm 6`）6 秒出结果：
+
+```
+Re: K102000
+Trade/Device Name: Imagys
+Regulation Number: 21 CFR 892.2050
+Regulation Name: Picture archiving and communications system
+Product Code: LLZ
+```
+
+那是 17 个问题里第 1 个的答案（产品是什么），而且带 FDA 自己的分类。成本 732 × 4 页 × 6 秒 ≈ 5.7 小时，
+必须分批或用 systemd unit。**在 OCR 跑起来之前，这 732 份页面上仍然只有「二进制噪声」这句说明——那是对
+现状的诚实描述，但不是内容。**
