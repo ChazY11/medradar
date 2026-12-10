@@ -29,12 +29,31 @@ def links_for(path: str, brand: str | None, *, limit: int = 20) -> list[dict[str
         return []
     connection = sqlite3.connect(f"file:{path}?mode=ro", uri=True)
     try:
+        # Round 643. **The two sides spell the same product differently.**
+        #
+        # `paper_device_link.brand` comes from the paper side and is a bare brand token (`WATCHMAN`); the register
+        # spells the model out (`WATCHMAN FLX™ Pro`, `WATCHMAN FLX™`, `WATCHMAN®`, `WATCHMAN® Access System`).
+        # An exact match therefore found nothing for 8 of the 9 brands in that table — measured 2026-12-10:
+        #
+        #     WATCHMAN        20 title-level links   exact match in udi_device: 0
+        #     MICRA           18                     exact: 0
+        #     FREESTYLE LIBRE 16                     exact: 0
+        #     POLARX          12                     exact: 0
+        #     AMPLATZER       11                     exact: 0
+        #     FARAPULSE       10                     exact: 0
+        #
+        # The register's own strings are what a reader typed into the device page, so the link has to be made
+        # from **this** side: a register brand that starts with the paper-side token. Prefix only — a substring
+        # match would join `FREESTYLE` (Medtronic hip implants, 38 devices) to Abbott's `FreeStyle` glucose meter,
+        # which is a different product from a different company.
         rows = connection.execute(
             "SELECT year, paper_id, pmid, title, company, match_level"
             " FROM paper_device_link"
-            " WHERE lower(brand) = lower(?) AND match_level = ?"
+            " WHERE match_level = ? AND (lower(brand) = lower(?)"
+            "   OR lower(brand) = lower(?) OR ? LIKE lower(brand) || '%')"
             " ORDER BY year DESC, paper_id LIMIT ?",
-            (name, LEVEL_TITLE, int(limit)),
+            (LEVEL_TITLE, name, name.split("™")[0].split("®")[0].strip(),
+             name.split("™")[0].split("®")[0].strip(), int(limit)),
         ).fetchall()
     finally:
         connection.close()
