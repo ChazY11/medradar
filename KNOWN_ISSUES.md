@@ -6412,3 +6412,69 @@ OCR 一份要秒级到十秒级、要校对、要判断可信度。**这不是�
 **它的上限由 OCR 决定，不由代码决定。** 所以在 OCR 立项之前，
 把轮次放回还有空间的地方：第 4 项论文一半的替代路径，或把 `prescription` 类的
 「我们没取到」逐条落成可执行清单。
+
+
+---
+
+## 2026-12-10 · R28：OCR 早就在跑（2,140 份），我上一轮说它「是另一个量级」是错的
+
+### R27 的结论错了一半
+
+R27 我写「要抬高差异天花板只有一个办法：OCR，**那是另一个量级的工程**」。实测：
+
+```
+语料里 OCR 过的侧车: 2,140
+  引擎: tesseract 5.3.4（1,640）· tesseract v5.4.0（259）· None（241）
+服务器: tesseract /usr/bin/tesseract · pdftoppm /usr/bin/pdftoppm
+tools/ocr_scan.py 存在，带 --target/--limit/--rate/--probe
+```
+
+**OCR 不是要新建的东西，它已经处理了 2,140 份。** 我又一次在没查仓库的情况下宣布某件事需要立项——
+和第 705 轮把已有 53,504 条边的血缘重建成 3,967 条是同一个毛病。
+
+### 这一轮把 OCR 通道打通到「能跑」
+
+`pypdfium2` 未装 → 装上（Apache-2.0/BSD，工具自己选的就是它，不是 AGPL 的 PyMuPDF）：
+
+```
+engine: /usr/bin/tesseract · version: tesseract 5.3.4
+scanned documents pending OCR: 0
+```
+
+**引擎与光栅器都可用，但选择器看不到我 R25–R27 抓进来的约 250 份。**
+
+### 差在哪，已经定位到两个具体点
+
+我抓的侧车：
+
+```json
+{"status":"no_text_layer","pdf_reason":null,"text_chars":0,
+ "note":"pdf reason=no_content_stream; needs OCR"}
+```
+
+语料里 OCR 成功的那些：
+
+```
+('text', 'pdf reason=no_content_stream; needs OCR'): 1,025
+('text', 'pdf reason=no_text_operators; needs OCR'):   399
+```
+
+**约定是：原因进 `pdf_reason`，OCR 成功后 `status` 变成 `text`；我把原因写进了 `note`，`pdf_reason` 留空。**
+所以选择器按 `pdf_reason` 找待办时，我的 250 份对它不存在。
+
+第二个可能：选择器要求 PDF 已在 `pdf_cache` 里可直接光栅化，而我抓的那批没进缓存。
+
+**这两个都要读 `ocr_scan.py` 的选择逻辑才能确定，本轮没有时间读完。**
+
+### 这一轮交付了什么
+
+**一个被推翻的结论**：OCR 不是立项级工程，是已有能力；缺的是**状态约定对齐**（`note` → `pdf_reason`）
+与可能的一步缓存写入。**同时 `pypdfium2` 已安装在生产 venv，通道就绪。**
+
+**没交付**：一份 OCR 出来的正文。
+
+### 下一步
+
+1. 读 `ocr_scan.py` 的待办选择逻辑（哪几个键、要不要 `pdf_cache`）；
+2. 让 `--only-k` 写入的侧车符合该约定（原因进 `pdf_reason`，并把 PDF 放进缓存）；
+3. 跑 `--limit 20`，量 OCR 的真实成功率和耗时——**这两个数才决定第 2 项天花板能抬多高。**
