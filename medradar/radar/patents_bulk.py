@@ -372,8 +372,19 @@ def patents_for_assignee(reference, name: str, *, limit: int = 10,
     # textbook 「一个数在对错的题目上」.
     reported = fetched = None
     try:
+        # Round 664b. **The harvester keys the row by the name it searched, and that is not always the name the
+        # page has.** Measured 2026-12-10: `patent_query_total` holds `Boston Scientific` while
+        # `/device?query=K263827` resolves to `Boston Scientific Corporation`, so an exact match returned nothing
+        # and the page fell back to its vaguer sentence — the numbers existed the whole time.
+        #
+        # Both directions of the prefix test, because the registry sometimes carries the suffix and sometimes the
+        # search name does. A `LIKE` on an index-less table with nine rows costs nothing.
         row = reference.conn.execute(
-            "SELECT reported, fetched FROM patent_query_total WHERE assignee = ?", (name,)).fetchone()
+            "SELECT reported, fetched FROM patent_query_total "
+            "WHERE lower(assignee) = lower(?) OR ? LIKE lower(assignee) || '%' "
+            "   OR lower(assignee) LIKE lower(?) || '%' "
+            "ORDER BY length(assignee) DESC LIMIT 1",
+            (name, name.lower(), name.lower())).fetchone()
         if row:
             reported, fetched = int(row[0] or 0), int(row[1] or 0)
     except Exception:  # noqa: BLE001 - a store without the table simply has no denominator
