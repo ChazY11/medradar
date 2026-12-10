@@ -21,6 +21,7 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+import time
 import urllib.parse
 import urllib.request
 
@@ -32,18 +33,39 @@ DEVICES = (
     ("FARAPULSE", "Boston Scientific"),
     ("WATCHMAN", "Boston Scientific"),
     ("AGENT DCB", "Boston Scientific"),
-    ("LIGHT ADJUSTABLE LENS", "RxSight"),
-    ("VIVISTIM", "MicroTransponder"),
-    ("SIMPLE SCREEN", "Exact Sciences"),
+    ("POLARX", "Boston Scientific"),
+    ("MICRA", "Medtronic"),
+    ("LINQ", "Medtronic"),
+    ("MITRACLIP", "Abbott"),
+    ("AMPLATZER", "Abbott"),
+    ("FREESTYLE LIBRE", "Abbott"),
+    ("CARESCAPE", "GE HealthCare"),
+    ("VIVID", "GE HealthCare"),
+    ("AZURION", "Philips"),
+    ("INTELLIVUE", "Philips"),
+    ("EPIQ", "Philips"),
 )
 
 
-def search(query: str, page_size: int = 25) -> dict:
+def search(query: str, page_size: int = 25, *, attempts: int = 3) -> dict:
+    """一次检索，失败重试三次（1s/3s/7s 退避）。
+
+    ENG-233 实测：不加退避时同一份样本两次跑出三个不同结果（Timeout / HTTPError / 0 命中），
+    所以「跑一次的数」不能当基线——必须先让探针自己稳定下来。
+    """
     url = f"{BASE}?" + urllib.parse.urlencode({
         "query": query, "format": "json", "pageSize": page_size, "resultType": "lite"})
-    request = urllib.request.Request(url, headers={"User-Agent": UA})
-    with urllib.request.urlopen(request, timeout=60) as response:
-        return json.load(response)
+    last: Exception | None = None
+    for attempt in range(attempts):
+        try:
+            request = urllib.request.Request(url, headers={"User-Agent": UA})
+            with urllib.request.urlopen(request, timeout=90) as response:
+                return json.load(response)
+        except Exception as error:                 # 超时 / 429 / 5xx 都重试
+            last = error
+            if attempt + 1 < attempts:
+                time.sleep((2 ** attempt) + 0.5)
+    raise last if last else RuntimeError("search failed")
 
 
 def probe(brand: str, company: str) -> dict:
