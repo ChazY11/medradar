@@ -5479,3 +5479,50 @@ K203293: 器械规格 6 条 / 用法与剂量 0 条   ← 对
 现在页面直接写这两个数，**而且每条数值带 `title`＝它的原文句，读者可以点开 PDF 核对。**
 
 **「数字对不对」和「数字说的是不是那件事」是两个问题。R9 解决了前一个，R10 解决后一个。**
+
+
+---
+
+## 2026-12-10 · R11：关键部件词——每个词配它自己的原句，并明说这不是 BOM
+
+### 为什么复用 `materials.py` 而不是新建模块
+
+`materials.py` 已经有整套机制：词表 → 逐句扫描 → `Mention(term, kind, category, section, sentence)` →
+同一张表渲染。R5 的教训（我建了一张比已有表薄 13 倍的平行表）之后，这一轮先看有没有现成的通道——**有。**
+
+所以加的是 `COMPONENT_TERMS` + `components_from_sections()`，**同一个 `MaterialHistory` 形状、同一张表**。
+读者比较「材料」和「部件」时不用学两种版式。
+
+### 提取到什么（生产实测）
+
+```
+K263827 · handle · device_description
+   「The FARADRIVE Steerable Sheath is used to facilitate access to the vasculature…
+     The handle is furnished with a rotating Actuator Kno…」
+K203293 · electrode · device_description
+   「The Abbott Medical Grounding Pad is a dispersive electrode that is designed for…
+     non-sterile and disposable device.」
+K231029 · 无部件块（它的正文里没有这些词）
+```
+
+### 一条必须写在块里的界线
+
+> 下面是摘要里**确实出现过**的部件词，每个词配它所在的原句。**这不是物料清单（BOM）**：
+> 公开摘要不列 BOM，两个词在同句出现不代表它们属于同一装配，出现在前代对比里的词也可能指前代而不是这台。
+> 词是我们用来定位的，句子是厂家的。
+
+三件事分开写清了：**词是我们的**、**句子是厂家的**、**同句不等于同一装配**。
+
+### 这一轮让什么变可能了
+
+创始人第 3 问「由哪些功能模块和关键部件组成」，此前页面只能回答「N 条原文摘录只提到材料或工艺词，
+**不构成部件清单**」。现在它给出**这台器械的摘要里真实出现过的部件词**，每个带段名与原句，
+**并且明确说这仍然不是 BOM。**
+
+**「给不出 BOM」和「给不出部件词」是两件事。** 前者是这个行业的公开资料边界，后者是我们此前没做。
+
+### 一个我自己的错
+
+第一次跑 `components_from_sections` 报 `Mention.__init__() missing 1 required positional argument`——
+我以为 `Mention` 是 `(term, kind, section, sentence)`，实际是 `(term, kind, category, section, sentence)`。
+**没读结构就写构造调用**，一次运行就暴露了，比我臆想的字段顺序更早。
