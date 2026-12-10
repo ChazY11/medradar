@@ -288,18 +288,29 @@ def test_a_single_patient_study_cannot_be_high():
 
 
 def test_the_grade_is_not_a_constant_across_a_realistic_mix():
+    """Round 604. **The "fresh" fixture was a fixed calendar date, so the test rotted.**
+
+    Measured 2026-12-10: `published_at="2026-11-10"` is 30 days old and grades MEDIUM, while the assertion expects
+    HIGH. Swept the window: 28 days → HIGH, 30 days → MEDIUM. The boundary is between 29 and 30 days, and the
+    fixture sat just inside it the day it was written and just outside it a month later — a red test that says
+    nothing about the code. Founder rule 9 is about product numbers, but the reason is the same: a hardcoded
+    date is a number about the wrong subject as soon as the clock moves.
+    """
+    import datetime as _dt
+
+    today = _dt.date.today()
     taxonomy = load_taxonomy(str(CONFIG_DIR))
     fresh = assess_observation({
         "record_type": "publication",
         "title": "Accuracy of non-invasive blood pressure monitoring in critically ill adults",
         "payload": {"abstract": "We evaluated agreement against the reference standard in ICU patients."},
-        "published_at": "2026-11-10", "published_at_precision": "date",
+        "published_at": (today - _dt.timedelta(days=20)).isoformat(), "published_at_precision": "date",
     }, taxonomy=taxonomy)
     stale = assess_observation({
         "record_type": "publication",
         "title": "Accuracy of non-invasive blood pressure monitoring in critically ill adults",
         "payload": {"abstract": "We evaluated agreement against the reference standard in ICU patients."},
-        "published_at": "2019-01-10", "published_at_precision": "date",
+        "published_at": (today - _dt.timedelta(days=400)).isoformat(), "published_at_precision": "date",
     }, taxonomy=taxonomy)
     assert fresh.dimensions["importance"] == IMPORTANCE_HIGH
     assert stale.dimensions["importance"] == IMPORTANCE_LOW

@@ -150,3 +150,76 @@
 - 没有测 EPO OPS 凭据是否可用（指令 §4 要求检查但不得泄露）。
 - 没有测企业官网的可访问性（Boston Scientific / Medtronic 的 IFU 与规格表）。
 - 上面四项都属于阶段二/三，不能靠读代码回答。
+
+---
+
+## 九、数据源实测（2026-12-10 补充，`tools/probes/`）
+
+§8 写「没有打开任何一份 FDA 文件，不知道解析难度」。这一轮测了。四个脚本留在 `tools/probes/`，
+只测量不写库。
+
+### openFDA 元数据层：全部可用
+
+| 端点 | 命中总数 | 实测最新 |
+| --- | --- | --- |
+| `device/510k` 按申请人 Boston Scientific | **880** | K262205 (2026-11-25) BodyGuardian · K263827 (2026-11-23) FARADRIVE+ |
+| `device/510k` 全库 | **176,902** | K263887 (2026-11-29) CORIOGRAPH |
+| `device/pma` 按申请人 Boston Scientific | **6,813** | P900056 · P230035 (2026-11-13) AGENT DCB |
+| `device/classification` | **7,106** | JED · ECG |
+| `device/udi` 按 brand_name 查 FARAPULSE | **404 No matches** | — |
+
+**最后一行是个约束**：openFDA 的 `udi` 索引里查不到 FARAPULSE。UDI 数据要走 AccessGUDID 或
+本地那 5,258,159 行 `udi_device`，不能指望这个端点。
+
+### 技术文件 PDF：4/4 下载成功
+
+目录规则一致：`https://www.accessdata.fda.gov/cdrh_docs/pdf<YY>/<编号>.pdf`
+
+| 文件 | 字节 | PDF 版本 | 页数 |
+| --- | --- | --- | --- |
+| K262205 | 858,284 | 1.7 | ~10 |
+| K263827 | 1,294,374 | 1.7 | ~8 |
+| P230035（PMA，含 SSED） | 1,321,693 | 1.6 | ~49 |
+| K213506（旧号，验规则） | 1,245,204 | 1.4 | ~12 |
+
+### 正文提取：可读，而且正是指令要的段落
+
+服务器有 `gs`（Ghostscript）和 `tesseract`；Python 侧**没有** pypdf/PyPDF2/fitz/pdfminer/pdfplumber。
+用 `gs -sDEVICE=txtwrite` 即可，不需要安装任何东西。
+
+```
+P230035 (PMA,  49 页)  251,066 字符 · 2,486 行 · 十二个技术段落命中 7
+  Device Description · Bench Testing×3 · Biocompatibility×9 · Sterilization×10 ·
+  Clinical Studies×2 · Materials · Indications for Use×2
+
+K263827 (510k,  8 页)   22,329 字符 · 268 行 · 命中 8
+  Principles of Operation · Substantial Equivalence×2 · Performance Testing×2 ·
+  Sterilization×6 · Materials×3 · Predicate Device×16 · Indications for Use×3
+```
+
+K263827 抽出的原文片段，就是十六个问题里第 2 项与第 13 项的答案：
+
+> principles of operation and mechanism of action. Differences between the subject and predicate
+> devices do not raise new or different questions of safety and effectiveness. The results of
+> verification and validation activities support substantial equivalence of the…
+
+### 结论
+
+**「官方技术文件」这条路是通的，不需要新建采集框架**：openFDA 给编号与元数据，`cdrh_docs` 给 PDF，
+`gs` 给文本。缺的只是把这三步接起来、把段落定位到页码、把每条结论记住出处。
+
+§5 那张表里第 2、3、4、13 项的「不能」，从这一轮起是**能力问题**而不是**数据不可得**问题。
+
+---
+
+## 十、修正 §3 与 §5 的两处判断
+
+**`openfda_device` 的 6,945 行不是「采过 510(k)」**——实测它们全部是 1976–1980 年代的记录
+（K760971 POSITIVE DISPLACEMENT SPIROMETER、K770907、K772016、K780064、K782145…），`published_at`
+全部为 `NULL`，且**没有一条 Boston Scientific**。审计当初只看了行数，看错了。510(k) 这一路
+从来没有真正采过。
+
+**`udi_premarket` 只有 20,112 行，占 `udi_device` 的 0.38%。** 它的 `device_key` 与 `udi_device`
+**100% join 得上**（20,112/20,112），所以桥是好的，是样本太小。Boston Scientific 在 `udi_device` 里
+有 12,862 条，落在这 2 万条里的**恰好是 0**。所以「产品 → K 号」这条路要走 FDA API 按申请人查，
+不能依赖这张桥表——除非把它补全。

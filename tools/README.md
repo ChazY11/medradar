@@ -148,5 +148,6 @@ python tools/governance/gen_tool_index.py --check   # 过期时 exit 1
 - `homepage/`
 - `kernel/`
 - `ops/`
+- `probes/`
 - `site/`
 - `validation/`
