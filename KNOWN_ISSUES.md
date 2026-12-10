@@ -2716,3 +2716,39 @@ Medtronic Sofamor Danek 124,172  80
 
 **两个各有各的分母，两个确实是「没有」。** 那两句现在同时成立——而在此之前，「没有」和「我们有但取了别人那条」
 长得一模一样。
+
+
+---
+
+## 2026-12-10 · 同一个「更长优先」在第二张表里活着
+
+第 70 轮在 `/company` 修掉 `ORDER BY length(assignee) DESC`（长名优先 → 父名拿到子公司的分母）。这一轮去查
+`/device` 的 §4 用的是哪个分母：
+
+```
+K263827  →  源对这个检索名返回 125,037 条记录，我们取回了 10 条
+```
+
+`125,037` 是 `Boston Scientific`，不是 `Boston Scientific Scimed` 的 `93,407`。**答案是对的，但靠的不是规矩：**
+
+```python
+# patents_bulk.py 原来
+"ORDER BY length(assignee) DESC LIMIT 1"
+```
+
+`DESC` 还在——**和 `/company` 里那个被我改掉的一模一样。**
+
+**为什么这里没出事。** 查询名是 `Boston Scientific Corporation`，而匹配条件是
+`? LIKE lower(assignee) || '%'`（页面名以存储名开头）。`'boston scientific corporation'` 不以
+`'boston scientific scimed'` 开头，所以 `Scimed` 那一行根本不进候选，只有 `Boston Scientific` 匹配。**DESC 在只有
+一个候选时不影响结果。**
+
+**那就是它的危险之处**：`DESC` 在一个候选时正确，在两个候选时选错。第 70 轮的 `Medtronic` 有两个候选
+（`MEDTRONIC, INC.` 与 `MEDTRONIC SOFAMOR DANEK, INC.`），于是选错。**这里只是恰好只有一个。**
+
+改成 `ASC`，与 `/company` 一致。部署后 `K263827` 仍是 `125,037 / 10`——**行为未变，因为本来就没踩到。**
+
+**这一轮没有改善任何用户可见的东西。** 它做的是一件更小的事：**让两处做同一个决定的代码用同一条规则**，
+免得下一次有人只读其中一处，以为 `DESC` 是有意的。
+
+**规则写下来了**：更长的存储名多了读者没打的词，所以「最接近的匹配是最短的那个包含查询的名字」。
