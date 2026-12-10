@@ -4218,6 +4218,30 @@ def device_dossier(timeline: Any, *, query: str, store: Any = None,
     if european and getattr(european, "patents", 0) and getattr(european, "method", "") == "epo_publication_server":
         patent_html += _patent_card(european)
 
+    # Round 642. **#9: 「直接研究这台设备」和「解释它的基础原理」是两种主张，页面必须分开。**
+    #
+    # `PaperHistory.direct` 的注释从 ENG-238 起就写着「与 recent（全文提及）是两种主张，页面分开显示，不合并
+    # 成「N 篇」」——**而页面从来没读过这个字段**。所以一个读者看到「3 篇 · 设备名匹配」时，无法知道那是三篇
+    # 论文的**标题里**出现了这个设备名（直接研究），还是三篇正文顺带提了一句（背景）。
+    #
+    # 这两件事对一个要研究竞品的工程师用处完全不同：前者要读，后者只说明这个领域有人在做。
+    #
+    # 标题级匹配是 `paper_device_link.match_level='title'`，是 A/B 级证据；全文提及是 C 级。分开列，各自说清。
+    direct_rows = ""
+    _direct = list(getattr(papers, "direct", None) or []) if papers else []
+    if _direct:
+        direct_cells = "".join(
+            f'<tr><td>{esc((item.get("year") or "—")[:10])}</td>'
+            f'<td>{_paper_link(item.get("paper_id") or "")}</td>'
+            f'<td>{esc((item.get("title") or "")[:90])}</td></tr>'
+            for item in _direct[:8])
+        direct_rows = (
+            f'<div class="card"><h4>{n(len(_direct))} 篇标题直接提到这台设备</h4>'
+            '<p class="muted small">匹配方式：论文<b>标题</b>里出现品牌名或型号——这类论文大概率就是在研究它。'
+            '与下面「正文提及」的数字不可相加，两者口径不同。</p>'
+            '<table><thead><tr><th>年份</th><th>编号</th><th>标题</th></tr></thead>'
+            f'<tbody>{direct_cells}</tbody></table></div>')
+
     if papers and getattr(papers, "papers", 0):
         level = "设备名匹配" if getattr(papers, "level", "") == "device" else "公司级匹配（不等于这台设备）"
         rows = "".join(
@@ -4314,6 +4338,7 @@ def device_dossier(timeline: Any, *, query: str, store: Any = None,
 
 <h2>5 · 相关论文</h2>
 <p class="muted small">来源：已归档全文。提到名称不等于研究这台设备。</p>
+{direct_rows}
 {paper_html}
 
 {_unknown_summary_block(clearances=timeline.clearances, failures=failures,
