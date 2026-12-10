@@ -3505,3 +3505,62 @@ K100221  卡片 10 条 · 表格 10 条
 
 **这一轮的形状**：`max()` 是「挑出最好的那一个」，而那一天的问题是「最好的不只有一个」。**一个只返回单个值的
 聚合函数，在一个本来就允许并列的字段上，会静默丢掉其余全部。**
+
+
+---
+
+## 2026-12-10 · `max()` 在导出文件里丢并列，而导出的读者没法重排
+
+第 690 轮在 `/daily` 上修了一处 `max()` 丢并列（三条 3 分只印一条）。这一轮顺着同一个形状扫了
+`medradar/radar/*.py` 里所有 `max(... key=...)` 与 `ORDER BY … LIMIT 1`。
+
+### 扫到的两处
+
+**`code_leader` 的并列没有丢。** `BTL`、`DRE`、`JJX`、`JOJ`、`KLE`、`OAS`、`OMP`、`OWB` 各有 5 家并列 1 台，而
+`code_leader` 里 5 家都在。`DRA` 只有一行是因为 builder 用 `udi_premarket` JOIN（只算有批文关联的设备，第 72 轮
+已记），不是并列丢失。
+
+**`export.py` 的「最多的一年」丢了。** `area_markdown` 里：
+
+```python
+top_key = max(years, key=lambda k: int(years[k] or 0))
+share = 100.0 * int(years[top_key] or 0) / total_year
+lines.append(f"> 报告日期 {keys[0]}–{keys[-1]}，其中 {top_key} 年占 {share:.0f}%——…")
+```
+
+**两个年份可以并列最多，而 `max()` 只说一个。** 这句话的用意是说明年份分布的形状（「近年偏多」），
+而在两个年份持平时点名一个，**把一句关于趋势的话变成了一处假精确**。
+
+### 为什么导出文件比页面更需要修
+
+页面上的读者看到「2026 年占 38%」可以去别处对照；**导出的 Markdown 会被转发给同事，接收者手里只有那一个
+数字，没有列表可重排。** 一处并列丢失在页面上是瑕疵，在导出文件里是**唯一的说法**。
+
+### 改与验证
+
+```python
+_top_count = max(int(v or 0) for v in years.values())
+_leaders = sorted(k for k, v in years.items() if int(v or 0) == _top_count)
+share = 100.0 * _top_count / total_year
+if len(_leaders) > 1:
+    _which = "、".join(_leaders) + " 年并列，各占"
+else:
+    _which = _leaders[0] + " 年占"
+```
+
+**措辞也分了两支**：单一年说「2026 年占 38%」，并列说「2025、2026 年并列，各占 38%」——「各占」用在一年上
+是错的，而第一版就是这么写的，靠假数据跑了一遍才看见。
+
+实测（`kind=area&name=Cardiovascular`）：
+
+```
+报告日期 2015–2026，其中 2026 年占 38%（并列时按合计给出）——…
+```
+
+**这一年的数据本身没有并列**（2026 是唯一最高），所以输出与旧行为一致——**改了的是那一句在并列时会不会说谎，
+而不是这一天的数字。**
+
+### 一处顺手记下的：找 URL 花了 20 步
+
+`/download?kind=area` 一直 400，参数名是 `name` 不是 `q`。**「修了之后必须问：谁跑它、从哪儿跑」——这一轮
+的答案是「`/download?kind=area&format=md&name=<领域名>`」，而它花的时间比改代码多。**
