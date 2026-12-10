@@ -21,6 +21,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import socket
 import sys
 import time
@@ -49,7 +50,13 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--timeout", type=float, default=6.0)
     parser.add_argument("--vantage", default="", help="where this ran, e.g. 办公网 / 另一台 VPS")
     parser.add_argument("--write", action="store_true", help="record the result for the page to read")
-    parser.add_argument("--out", default="out/entry_probe.json")
+    # 第 269 轮实测：这个工具默认写 `out/entry_probe.json`，而页面与 entry_probe_check 读的是
+    # `<MEDRADAR_RADAR_DIR or /srv/medradar/data/radar>/entry_probe.json`。
+    # **写的地方没人读**，于是站外实测永远停在 9.9 天前，selfcheck 报「已过期」。
+    # 默认值改成与读者同一个目录；--out 仍可显式覆盖（想把记录先落本地再拷过去时用）。
+    parser.add_argument("--radar-dir", default=os.environ.get("MEDRADAR_RADAR_DIR")
+                        or "/srv/medradar/data/radar")
+    parser.add_argument("--out", default=None)
     parser.add_argument("--json", action="store_true")
     args = parser.parse_args(argv)
 
@@ -83,7 +90,7 @@ def main(argv: list[str] | None = None) -> int:
             print("  稳定入口还不可行：80 与 443 都不通——挡在实例防火墙，不在系统里")
 
     if args.write:
-        path = Path(args.out)
+        path = Path(args.out) if args.out else Path(args.radar_dir) / "entry_probe.json"
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
         print(f"  已记录：{path}")
