@@ -40,6 +40,17 @@ from dataclasses import dataclass, field
 #: almost certainly a scan stub ("Page 1 of 12") or a cover sheet.
 MIN_PLAUSIBLE_CHARS = 200
 
+#: Round 628. Share of **ASCII letters** below which the extracted text is binary noise, not prose.
+#:
+#: Measured 2026-12-10 on `K102000.pdf` — a ScanSnap scan, `Producer: Adobe PDF Scan Library 3.2`, four pages,
+#: and all 5 of its content streams decompress. It yields 854 characters of `ä¾ Öî¼7¬Ûê\x90y…`, which the
+#: length check read as proof of a text layer, so the sidecar recorded `has_text_layer: true` about a document
+#: with no text at all. An independent implementation agrees: `pdftotext` returns **4 characters**.
+#:
+#: ASCII, not `isalpha()`: this noise carries Latin-1 letters (`ä`, `¾`, `Ö`) and a Unicode-aware count would
+#: read binary as prose.
+MIN_READABLE_LETTER_SHARE = 0.45
+
 #: Nested object streams (/ObjStm) are one compression level deep in practice. Two levels
 #: covers a PDF 1.5 content stream without letting a malformed file drive unbounded work.
 MAX_NESTING_DEPTH = 2
@@ -119,6 +130,24 @@ def extract_text(data: bytes, *, min_chars: int = MIN_PLAUSIBLE_CHARS) -> PdfTex
     if len(text) < min_chars:
         result.text = text
         result.reason = "text_too_short"
+        return result
+    # Round 628. **Length is not evidence of a text layer.**
+    #
+    # Measured 2026-12-10 on `K102000.pdf` — a **ScanSnap scan**, `Producer: Adobe PDF Scan Library 3.2`, four
+    # pages. Its five content streams all decompress (5/5) and yield 854 characters, so the old check passed and
+    # the sidecar recorded `has_text_layer: true`. What those 854 characters are:
+    #
+    #     ä¾ Öî¼7¬Ûê\x90y\x86%!nFÀ\x96>ã ¾\x95ïúV£m«é¶ú…
+    #
+    # An independent implementation agrees there is no text: `pdftotext` returns **4 characters** for the same
+    # file. The characters we get come from the scanner's fonts, not from a text layer.
+    #
+    # The share must be **ASCII letters**, not `isalpha()`: this noise is full of Latin-1 letters (`ä`, `¾`, `Ö`)
+    # and a Unicode-aware count reads binary as prose.
+    ascii_letters = sum(1 for ch in text if ch.isascii() and ch.isalpha())
+    if ascii_letters / len(text) < MIN_READABLE_LETTER_SHARE:
+        result.text = text
+        result.reason = "no_readable_text"
         return result
     result.text = text
     result.has_text_layer = True
