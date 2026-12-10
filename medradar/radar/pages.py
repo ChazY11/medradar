@@ -1417,6 +1417,19 @@ def _patent_source_line(patents: Any) -> str:
                 "欧洲专利公布服务器按公布文本上的申请人匹配（第二张卡，"
                 "含申请公布 A1 与授权 B1，所以「已公开」不等于「已授权」）。"
                 "两张卡的数字不可相加——一个是美国授权，一个是欧洲公开。")
+    # Round 662. **Question 11 — 「是否有证据证明专利实际应用于它」 — has no data source, and the page must
+    # say so instead of letting a count answer a different question.**
+    #
+    # Measured 2026-12-10: the `bulk_patent` table holds 991 rows with columns `patent_id / title / patent_date /
+    # patent_type` — **no abstract**, so the strongest available link is a brand name inside a title. Searching
+    # the nine brand names this corpus actually tracks (`WATCHMAN`, `MICRA`, `FARAPULSE`, `MITRACLIP`,
+    # `AMPLATZER`, `POLARX`, `AZURION`, `LINQ`, `FREESTYLE LIBRE`) against those 991 titles returns **0**. The
+    # reason is coverage, not absence: the sample is orthopaedic (MEDTRONIC SOFAMOR DANEK 126, Biomet 120,
+    # DEPUY SPINE 104, … 331 orgs, all spine/joint titles).
+    #
+    # And even with a larger library the question would not be answerable: whether a patent is *practised* by a
+    # product is internal information. What a reader can be given is 「this company holds patents in this
+    # direction」 — which is C-level at best, and must be labelled as such.
     return "来源：专利数据库按受让人匹配。"
 
 
@@ -4446,6 +4459,10 @@ def device_dossier(timeline: Any, *, query: str, store: Any = None,
 <h2>4 · 专利</h2>
 <p class="muted small">{_patent_source_line(patents)}</p>
 {patent_html}
+<p class="muted small"><b>这些专利与这台器械的关系，只有公司级。</b>
+按受让人匹配说明的是「这家公司在某个技术方向持有专利」，
+<b>不是</b>「这些专利用在了这台器械上」。后者属于内部设计信息，
+公开资料里没有，我们不会从公司、产品类别或附图去推。</p>
 
 <h2>5 · 相关论文</h2>
 <p class="muted small">来源：已归档全文。提到名称不等于研究这台设备。</p>
