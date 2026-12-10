@@ -37,6 +37,9 @@ from datetime import datetime, timezone
 BASE = "https://www.ebi.ac.uk/europepmc/webservices/rest/search"
 UA = "Mozilla/5.0 (compatible; MedRadar-device-intel/0.2)"
 
+#: 两台之间的等待秒数。ENG-235 实测：不等待时第 4 台起 HTTPError（Europe PMC 限流）。
+THROTTLE = 5.0
+
 #: ENG-234 用过的 14 台，跨 5 家厂商。`VIVID` / `LINQ` 这类通用词留在样本里是**故意的**：
 #: 它们的标题级命中为 0，正好用来检验我们不会把噪声写进库。
 DEVICES = (
@@ -135,12 +138,44 @@ def store(connection, brand: str, company: str, rows: list[dict], query: str) ->
     return written
 
 
+
+def measure_abstracts(brand: str, company: str, *, page_size: int = 100) -> dict:
+    """量「摘要里提到器械名」的信噪比——**量过才允许加 match_level='abstract'**。
+
+    与标题级的区别要有数：若摘要级命中远多于标题级但抽样里多是「对照/参考文献提及」，
+    那就和全文命中一样是噪声，不该入 level。
+    """
+    query = f'"{brand}" AND "{company}"'
+    url = f"{BASE}?" + urllib.parse.urlencode({
+        "query": query, "format": "json", "pageSize": page_size, "resultType": "core"})
+    request = urllib.request.Request(url, headers={"User-Agent": UA})
+    with urllib.request.urlopen(request, timeout=90) as response:
+        payload = json.load(response)
+    records = (payload.get("resultList") or {}).get("result") or []
+    title_hits = abstract_hits = 0
+    sample = []
+    needle = brand.lower()
+    for record in records:
+        title = str(record.get("title") or "")
+        abstract = str(record.get("abstractText") or "")
+        in_title = needle in title.lower()
+        in_abstract = needle in abstract.lower()
+        title_hits += 1 if in_title else 0
+        if in_abstract and not in_title:
+            abstract_hits += 1
+            if len(sample) < 2:
+                sample.append((str(record.get("id") or ""), " ".join(abstract.split())[:110]))
+    return {"brand": brand, "returned": len(records), "title": title_hits,
+            "abstract_only": abstract_hits, "sample": sample}
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="ingest_paper_links")
     parser.add_argument("--db", required=True)
     parser.add_argument("--limit", type=int, default=len(DEVICES))
     parser.add_argument("--dry", action="store_true")
     parser.add_argument("--query", default="", help="回看某台器械已入库的链接")
+    parser.add_argument("--abstracts", action="store_true", help="量摘要级信噪比，不写库")
     args = parser.parse_args(argv)
 
     if args.query:
@@ -155,6 +190,22 @@ def main(argv: list[str] | None = None) -> int:
             print(f"    {year or '?'}  {paper_id}  {title[:88]}")
         return 0
 
+    if args.abstracts:
+        print(f"  {'器械':22s} {'返回':>5s} {'标题级':>6s} {'仅摘要级':>8s}")
+        for brand, company in DEVICES[:args.limit]:
+            try:
+                stats = measure_abstracts(brand, company)
+            except Exception as error:
+                print(f"  {brand:22s} 失败 {type(error).__name__}")
+                time.sleep(THROTTLE)
+                continue
+            print(f"  {stats['brand']:22s} {stats['returned']:>5} {stats['title']:>6} "
+                  f"{stats['abstract_only']:>8}")
+            for pid, snippet in stats["sample"]:
+                print(f"      {pid}  {snippet}")
+            time.sleep(THROTTLE)
+        return 0
+
     connection = None if args.dry else connect(args.db)
     total = 0
     try:
@@ -165,6 +216,7 @@ def main(argv: list[str] | None = None) -> int:
                 print(f"  {brand:22s} 检索失败：{type(error).__name__}")
                 continue
             written = store(connection, brand, company, rows, query) if connection else len(rows)
+            time.sleep(THROTTLE)
             total += written
             print(f"  {brand:22s} 标题级 {len(rows):2d} 条 · 新入库 {written if connection else '—'}")
     finally:
