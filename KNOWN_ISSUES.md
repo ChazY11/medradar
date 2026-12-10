@@ -1546,3 +1546,46 @@ if not refs:                       # 品牌名搜索在这里
 
 **这也是一个「一个数在对错的题目上」的新变体**：`24 篇` 这个数字对 `SBA24MICRA` 是准确的，只是它答的是
 另一个问题。读者看到的是「Micra 的论文」，拿到的是「某根 Cardinal 导管耗材的论文」。
+
+
+---
+
+## 2026-12-10 · #5 公开技术参数：`K133006` 从「没有这一节」到 27 条
+
+`SPEC_SECTIONS` 只读六个章节名：
+
+```
+device_description, indications, principles_of_operation,
+specifications, technical_description, measurand
+```
+
+实测 `K133006`（G.N.S neoLaser 的激光系统）：
+
+```
+device_description   1,676 字符 · 3 个带单位数值   (980nm, 1064nm, 1470nm)
+intended_use         3,783 字符 · 26 个             (810nm, 808nm, 1064nm, …)
+performance_data     4,777 字符
+```
+
+**那 26 个在 `intended_use` 里，而它不在元组中。** 页面上于是完全没有「厂家自己写的规格」这一节。
+
+加上 `intended_use`、`performance_data`、`bench_testing` 之后：
+
+```
+厂家自己写的规格 — 本次提取 27 条，丢弃 0 条
+length    810 nm、808 nm、1064 nm、980 nm、1470 nm、0.7 mm
+time      2.5 s、30 s
+power     5 mW、1 mW
+voltage   240 V
+frequency 63 Hz、60 Hz
+mass      3.5 kg、8 kg、3 kg
+```
+
+**那是 17 问第 5 条的答案**，而这一页之前一个字都没有。
+
+`performance_data` 尤其重要：厂家的**台架实测**（爆破压力、流量、拉伸强度）就在那里，而那正是「公开技术参数」想问的。
+加入它的风险是「统计计数被当成规格读」，由 `extract_parameters` 的物理不可能性过滤兜住，而且它会报告丢弃了多少条
+（这一份是 0 条）。
+
+**全库规模**：44,632 份有章节的 sidecar 里，12,577 份（28%）正文含带物理单位的数值。之前只有那些数值恰好落在六个
+章节名里的设备被读到过。
