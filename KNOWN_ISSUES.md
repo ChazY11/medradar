@@ -2385,3 +2385,41 @@ MICRA AV          → 2 行  Micra™ VR2
 
 **为什么降级是对的而不是危险的**：它和品牌搜索在别处一直用的前缀规则是**同一条规则**（长名匹配短名），只是
 把它应用到一个「查询词比库里多几个词」的情形上。**没有一处推断这台器械是什么。**
+
+
+---
+
+## 2026-12-10 · 降级到家族之后，还要在家族里选对那一台
+
+第 62 轮让 `MICRA AV` 有了结果，但结果是 `Micra™ VR2`——**那是一台不同的器械**（频率响应 vs 心率响应，适应症不同）。
+对一个研究竞品的工程师，答错比不答更坏：页面会显示一台真实存在、但不是他要的那台器械的 UDI 记录。
+
+修法：记住降级时**丢掉了哪些词**，在家族返回行里优先那些 `brand_name` 仍包含这些词的行。
+
+```python
+dropped = term[len(candidate):].strip().lower().split()      # 'MICRA AV' 降级到 'MICRA' → ['av']
+...
+rows = ... MATCH ? LIMIT max(limit * 8, 32)                   # 取宽一页，才有可挑的
+preferred = [row for row in records
+             if all(word in row['brand_name'].lower() for word in dropped)]
+```
+
+部署后：
+
+```
+MICRA AV           → ['Micra™ AV2', 'Micra™ AV']      ← 原来是 VR2
+MICRA AV2          → ['Micra™ AV2']
+MICRA VR           → ['Micra™ VR2']
+WATCHMAN FLX Pro   → ['WATCHMAN FLX™ Pro', …]         ← 第 62 轮全名也是 0 行
+```
+
+`/device?query=MICRA AV` 现在是 `首页 › MEDTRONIC, INC. › 产品码 PNJ › Micra™ AV2`，型号 `MC2AVR1`；
+`/device?query=MICRA VR` 是 `Micra™ VR2`，型号 `MC2VR01`。**两台器械、两个型号、各自正确。**
+
+**一个意外收获值得记：`LIMIT` 是第 62 轮那个 0 的另一半原因。** 当时我用 `LIMIT 3` 试 `WATCHMAN FLX Pro`，
+得到 0 行；这一轮把内部取数放大到 `max(limit*8, 32)`，**同一个查询找到了 `WATCHMAN FLX™ Pro`**。所以第 62 轮
+那个「注册表里没有 Pro 这个形态」的结论**是错的**——它在，只是我的取数窗口太窄。**又一次：一个空结果的成因，
+比它看起来的多。**
+
+**为什么这不是推断**：`dropped` 里的词是**用户自己打的**，`preferred` 只是把注册表已经返回的行重新排序。
+没有一处从产品类别、前代器械或附图去猜这台器械是什么。
