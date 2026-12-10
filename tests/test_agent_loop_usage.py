@@ -36,3 +36,21 @@ def test_budget_stops_a_runaway_round(monkeypatch, tmp_path):
     outcome = agent_loop.run_round(tmp_path, "objective", max_steps=5, log_dir=tmp_path / "l")
     assert outcome["verified"] is False
     assert "token budget" in outcome["summary"], outcome
+
+def test_a_round_that_runs_out_of_steps_still_records_usage(monkeypatch, tmp_path):
+    """最贵的往往是没收口的轮次：步数耗尽也必须留下花费记录。"""
+    call = {"id": "1", "function": {"name": "run_shell",
+                                    "arguments": json.dumps({"cmd": "true"})}}
+    spend = {"prompt_tokens": 1000, "completion_tokens": 200}
+    monkeypatch.setattr(agent_loop, "_post",
+                        lambda payload: {"choices": [{"message": {"content": "",
+                                                                  "tool_calls": [call]}}],
+                                         "usage": spend})
+    monkeypatch.setattr(agent_loop, "_context", lambda repo: "state")
+    monkeypatch.setenv("AGENT_MAX_TOKENS_PER_ROUND", "999999999")
+
+    log_dir = tmp_path / "l"
+    outcome = agent_loop.run_round(tmp_path, "objective", max_steps=2, log_dir=log_dir)
+    assert outcome["verified"] is False
+    rows = [json.loads(line) for line in (log_dir / "usage.jsonl").read_text().splitlines()]
+    assert len(rows) == 1 and rows[0]["steps"] == 2 and rows[0]["tool_calls"] == 2

@@ -145,7 +145,9 @@ def run_round(repo: Path, objective: str, max_steps: int, log_dir: Path) -> dict
         {"role": "user", "content": (
             f"## Objective for this round\n{objective}\n\n"
             f"## Repository state\n{_context(repo)}\n\n"
-            "Start by reading whatever you need, make the change, run the real check, then finish_round.")},
+            "Start by reading whatever you need, make the change, run the real check, then finish_round. "
+            "As soon as you have the evidence the objective asks for, call finish_round in that same "
+            "turn - do not keep exploring after the evidence exists.")},
     ]
     transcript: list[str] = [f"# round started {_now()}"]
     log_dir.mkdir(parents=True, exist_ok=True)
@@ -242,7 +244,13 @@ def run_round(repo: Path, objective: str, max_steps: int, log_dir: Path) -> dict
             flush()
             messages.append({"role": "tool", "tool_call_id": call.get("id"), "content": result[:20000]})
 
+    # 步数耗尽同样是「这一轮花了多少」的事实，必须记账——否则最贵的那些轮次恰好没有记录。
     final["summary"] = final.get("summary") or "step budget exhausted without finish_round"
+    transcript.append(f"\n## usage\n{json.dumps(usage, ensure_ascii=False)}")
+    _record_usage(log_dir, usage, final)
+    print(f"  usage: in={usage['prompt_tokens']} out={usage['completion_tokens']} "
+          f"cached={usage['cached_tokens']} tools={usage['tool_calls']} steps={usage['steps']}",
+          flush=True)
     flush()
     return final
 
