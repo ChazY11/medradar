@@ -639,3 +639,28 @@ patent_history 现在是「USPTO 优先，EPO 兜底」。实测后果：
 **这不是缺陷，是我把两个不同的问题做成了二选一。**「这家公司在美国注册表里有几件授权」和「这家公司在欧洲公布了哪些技术」是两个可以同时为真的答案，读者要的是两个数字，不是一个优先级。
 
 **下一次**：PatentHistory 加一个 european: PatentHistory | None 字段（或改成 sources: list[...]），页面在卡片下并排列出两个来源和各自的条数。渲染那两行 _patent_source_line 已经能分辨来源，只需要让它被调用两次。
+
+
+---
+
+## 2026-12-10 · medradar-patent-window.timer 在服务器上跑着，但仓库里没有这个文件
+
+systemctl list-timers 会列出它（每 5 分钟），/etc/systemd/system/ 里也有，但
+deploy/systemd/ 下**没有**对应的 .service 和 .timer。也就是说：换一台机器部署，这个定时任务就消失了，
+而消失的方式是**什么都不报**——list-timers 里少一行，没人会注意到。
+
+同一类问题的第二次出现。第一次是 deploy/intel/daily_brief.sh 的 BOM（AGENTS.md 第 5 号陷阱）：
+文件在服务器上存在且能跑，但它不是从仓库装的，所以「重建」会丢。
+
+**本轮的 EPO sweep 是从反面撞上这件事的**：它头三次运行都死得没有 traceback，因为它是从 SSH 会话里
+
+ohup 起的，会话结束就被清理。没有任何东西「拥有」那个任务——而那正是创始人问的
+「谁跑它、从哪儿跑」。修法不是 setsid，是写 deploy/systemd/medradar-patent-epo.service +
+.timer 进仓库，让它归 systemd。
+
+**要做的**：把 medradar-patent-window 的 unit 抄进 deploy/systemd/，或者确认它已被别的 unit 取代后
+从服务器上停掉。**在此之前，任何「定时任务清单」的结论都只对这台机器成立。**
+
+**顺带一条实测**：systemctl start <oneshot> 会阻塞到任务结束。EPO sweep 有 TimeoutStartSec=2h，
+所以那条命令把我的 SSH 调用挂到了 600 秒超时——但服务是 systemd 起的，连接断了它照样跑完
+（Finished … Consumed 16.369s CPU time, 41.2M memory peak）。前台命令会死，systemd 跑的命令不会。
