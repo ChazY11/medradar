@@ -1534,6 +1534,32 @@ def _clearance_block(number: str, summary: Any, specs: Mapping[str, Any] | None,
     # So each row is the manufacturer's own clause plus the term that matched. 11,379 of 45,929 summaries have
     # one (24 %); the rest stay silent and the page says nothing rather than guessing from the device category.
     materials_html = ""
+    # Round 726. **Component words, computed here from the sections this card already holds.**
+    #
+    # `materials.py` gained `components_from_sections` (same shape, same table, different vocabulary) rather
+    # than a new module: a reader comparing 「材料」 and 「部件」 should not meet two layouts. It is computed
+    # inline so the timeline needs no new field — the sections are already on `summary`.
+    components_html = ""
+    try:
+        if getattr(summary, "sections", None):
+            from .materials import components_from_sections
+
+            found = components_from_sections(number, summary.sections)
+            if found.mentions:
+                rows = "".join(
+                    f'<tr><td class="nw"><code>{esc(str(m.term))}</code></td>'
+                    f'<td class="muted small">{esc(str(m.section))}</td>'
+                    f'<td class="small">{esc(str(m.sentence))}</td></tr>'
+                    for m in found.mentions[:12])
+                components_html = (
+                    '<div class="small muted" id="s1-components">关键部件（原文里出现的词）</div>'
+                    '<p class="muted small">下面是摘要里<b>确实出现过</b>的部件词，每个词配它所在的原句。'
+                    '<b>这不是物料清单（BOM）</b>：公开摘要不列 BOM，两个词在同句出现不代表它们属于同一装配，'
+                    '出现在前代对比里的词也可能指前代而不是这台。词是我们用来定位的，句子是厂家的。</p>'
+                    '<table><thead><tr><th>词</th><th>段</th><th>原句</th></tr></thead>'
+                    f'<tbody>{rows}</tbody></table>')
+    except Exception:  # noqa: BLE001 - a component word must never cost the card
+        components_html = ""
     if materials:
         mentions = materials.get("mentions") or []
         mats = [m for m in mentions if m.get("kind") == "material"]
@@ -1640,6 +1666,7 @@ def _clearance_block(number: str, summary: Any, specs: Mapping[str, Any] | None,
   {_section_coverage_note(summary)}
   {spec_html}
   {materials_html}
+  {components_html}
   <h3 id="s1-text">原文</h3>
   {_original_pdf_link(number, label="原件 PDF（按段名在这一份里搜）")}
   <p class="muted small">下面每段是<b>厂家原文摘录</b>，不是我们的转述。分段器不保存字符偏移，

@@ -154,4 +154,83 @@ def materials_from_sections(identifier: str, sections: Mapping[str, str]) -> Mat
     return MaterialHistory(available=True, mentions=mentions, terms=seen_terms)
 
 
-__all__ = ["MaterialHistory", "Mention", "MATERIAL_TERMS", "PROCESS_TERMS", "materials_from_sections"]
+#: Round 726. **Component nouns, and the line this must not cross.**
+#:
+#: The founder's third question is 「由哪些功能模块和关键部件组成」. A 510(k) summary names parts in prose
+#: (「the catheter has a radiopaque tip and a single lumen shaft」) and never publishes a bill of materials.
+#: So this table extracts **words the summary used**, each with the sentence it appeared in — it does not
+#: produce a parts list, a part count, or a hierarchy. Two components joined by 「and」 in one sentence are
+#: not thereby two components of one assembly; a part mentioned in a predicate comparison may belong to the
+#: predicate, not this device.
+#:
+#: `questions.py` labels the result accordingly, and the page says 「这些是原文里出现的词，不是 BOM」.
+COMPONENT_TERMS: dict[str, str] = {
+    # delivery and access
+    "handle": "handle", "hub": "hub", "shaft": "shaft", "sheath": "sheath", "catheter": "catheter",
+    "guidewire": "guidewire", "guide wire": "guidewire", "dilator": "dilator", "introducer": "introducer",
+    "cannula": "cannula", "needle": "needle", "trocar": "trocar", "obturator": "obturator",
+    "stylet": "stylet", "guide": "guide", "lumen": "lumen", "tip": "tip", "port": "port",
+    # active and sensing
+    "balloon": "balloon", "valve": "valve", "pump": "pump", "electrode": "electrode",
+    "sensor": "sensor", "transducer": "transducer", "motor": "motor", "battery": "battery",
+    "cable": "cable", "connector": "connector", "circuit": "circuit", "processor": "processor",
+    "display": "display", "housing": "housing", "membrane": "membrane", "reservoir": "reservoir",
+    "syringe": "syringe", "plunger": "plunger", "adapter": "adapter", "filter": "filter",
+    "coil": "coil", "anchor": "anchor", "clip": "clip", "clamp": "clamp",
+    # implants and fixation
+    "screw": "screw", "plate": "plate", "rod": "rod", "cage": "cage", "spacer": "spacer",
+    "liner": "liner", "insert": "insert", "suture": "suture", "patch": "patch", "graft": "graft",
+}
+
+
+def _component_re() -> dict[str, re.Pattern[str]]:
+    return {term: re.compile(rf"\b{re.escape(term)}", re.I) for term in COMPONENT_TERMS}
+
+
+_COMPONENT_RE = _component_re()
+
+
+def components_from_sections(identifier: str, sections: Mapping[str, str]) -> MaterialHistory:
+    """Every clause that names a component, with the term that matched and the sentence it came from.
+
+    Same shape as `materials_from_sections` on purpose: the page renders both with the same table, and a
+    reader comparing 「材料」 and 「部件」 should not have to learn two layouts.
+
+    What it is not: a bill of materials. See `COMPONENT_TERMS`.
+    """
+    if not sections:
+        return MaterialHistory(available=False, gap="no_sections_to_read")
+
+    order = ("device_description", "principles_of_operation", "technical_description",
+             "specifications", "intended_use")
+    seen_terms: list[str] = []
+    per_term: dict[str, int] = {}
+    mentions: list[Mention] = []
+
+    for section in order:
+        body = sections.get(section) or ""
+        if not body:
+            continue
+        for sentence in _SENTENCE_SPLIT.split(body):
+            clause = sentence.strip()
+            if len(clause) < 12:
+                continue
+            for term in COMPONENT_TERMS:
+                if not _COMPONENT_RE[term].search(clause):
+                    continue
+                if per_term.get(term, 0) >= MAX_PER_TERM:
+                    continue
+                if term not in seen_terms:
+                    seen_terms.append(term)
+                per_term[term] = per_term.get(term, 0) + 1
+                mentions.append(Mention(term=term, kind="component",
+                                        category=COMPONENT_TERMS[term],
+                                        section=section, sentence=clause[:MAX_QUOTE]))
+
+    if not mentions:
+        return MaterialHistory(available=True, gap="no_component_word_in_summary")
+    return MaterialHistory(available=True, mentions=mentions, terms=seen_terms)
+
+
+__all__ = ["MaterialHistory", "Mention", "MATERIAL_TERMS", "PROCESS_TERMS", "COMPONENT_TERMS",
+           "materials_from_sections", "components_from_sections"]
