@@ -698,3 +698,51 @@ deploy/systemd/ 里没有。同一类问题的第三例。
 
 **判据**：任何「定时任务清单」的结论，在用 ls deploy/systemd/ 和 systemctl list-timers
 对过一次之前，都只对这台机器成立。
+
+
+---
+
+## 2026-12-10 · /daily 上 33 条没有企业档案链接，而数据层其实有实体
+
+**测量**（daily/2026-12-10.json 的 53 条）：
+
+```
+entity_name   20/53 (37%)      ← 有档案链接
+entity_duns   20/53 (37%)
+analysis      53/53 (100%)
+summary       53/53 (100%)
+published_raw 53/53 (100%)
+```
+
+**没有 entity_name 的 33 条按 kind**：regulatory 9 · other 7 · trial 6 · approval 5 · clinical 3 ·
+clearance 2 · merger 1。其中 **3 条 importance=4**，最该有档案：
+
+```
+[merger]     imp=4  歸創通橋：有關建議進一步收購目標公司股權之須予披露交易   company=''
+[regulatory] imp=4  MHRA：Steriflush prefilled syringes…              company=''
+[regulatory] imp=4  MHRA：Safe use of insulin pumps…                  company=''
+```
+
+MHRA 那两条是产品警告，不对应某家公司，没有档案是对的。**歸創通橋 是港股上市公司公告**，
+它有档案（hkex 源在 SOURCE_LABEL_BY_KEY 里），只是没连上。
+
+**根因不在数据层。** 查 intel_event（12-09 起 13 条）：
+
+```
+entities_json 为空: 0
+role 分布: subject 10 · contract 2 · supplier 2 · buyer 2 · regulator 1 · notice 1
+```
+
+**每条都有实体，subject 有 10 个。** 所以 ring 断在「entities_json → entity_name」这一步，
+不是采集失败。daily.py 只在 L267/L281/L595/L904 读 entity_name，没有任何地方从
+entities_json 生成它。
+
+**下一次**：在 daily 的数据生成里，把 entities_json 中 
+ole=subject（其次 contract/supplier）
+的那个名字写进 entity_name，并保留它是从哪条实体来的。**不要**在渲染层从标题抽——歸創通橋：
+这种冒号格式只覆盖港股公告，会让一半来源看起来比另一半更可信。
+
+**顺带纠正我自己一个测量错误**：本轮我先用「英文长标题且无中文」当「论文」，得到 paperLike: 23
+（44%），据此说「第 5 条之后全是论文」。实际 kind 分布是 trial 7 + clinical 3 = **10 条（19%）**，
+那 23 里混进了 MHRA 的 4 条英文警告和 MedTech Dive 的 7 条英文新闻。**「论文 44%」是错的**，页面
+没有我以为的那么差。
