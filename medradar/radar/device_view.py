@@ -150,10 +150,18 @@ class FailureHistory:
 
 @dataclass
 class PatentHistory:
-    """What the bulk patent tables say about this device's owner.
+    """What the patent sources say about this device's owner.
 
     ``available=False`` means the tables were never imported - a different fact from "the
     assignee holds no patents", and the two must not render the same.
+
+    Round 617. **There are two sources and they answer two different questions, so there is a field for each.**
+
+    Before this, `patent_history` returned the US bulk-table answer the moment it found one and never ran the
+    European query at all. Measured 2026-12-10: `Alcon Inc.` had 1 European device publication in the ledger and
+    `/device?query=Alcon` showed only 「来源：专利数据库按受让人匹配」 — the European figure existed and no reader
+    could reach it. 「在美国注册表里有几件授权」and「在欧洲公布了哪些技术」are both true at once; a priority
+    ordering silently discarded one of them.
     """
 
     available: bool = False
@@ -162,11 +170,15 @@ class PatentHistory:
     recent: list[dict[str, Any]] = field(default_factory=list)
     method: str = "none"
     gap: str | None = None
+    #: The European Publication Server answer, kept separate rather than merged into `patents`. A count that
+    #: mixes granted US patents with European applications is a number about nothing.
+    european: "PatentHistory | None" = None
 
     def to_dict(self) -> dict[str, Any]:
         return {"available": self.available, "organization": self.organization,
                 "patents": self.patents, "recent": self.recent[:5],
-                "method": self.method, "gap": self.gap}
+                "method": self.method, "gap": self.gap,
+                "european": self.european.to_dict() if self.european else None}
 
 
 @dataclass
@@ -1113,6 +1125,10 @@ def patent_history(reference, ref: DeviceRef, *, limit: int = 5,
     """
     from .patents_bulk import patents_for_assignee, tables_present
 
+    # Round 617. The two sources are now both consulted and both reported. The US table no longer short-circuits
+    # the European query: 「几件美国授权」and「哪些欧洲公开」are answers to different questions.
+    european = patent_history_european(ref, limit=limit, ledger_path=ledger_path)
+
     searched_for_any = 0
     if tables_present(reference):
         for candidate in (ref.company_name, ref.brand_name):
@@ -1122,11 +1138,12 @@ def patent_history(reference, ref: DeviceRef, *, limit: int = 5,
             if result["patents"]:
                 return PatentHistory(available=True, organization=str(candidate),
                                      patents=int(result["patents"]), recent=result["recent"],
-                                     method=str(result["method"]))
+                                     method=str(result["method"]), european=european)
             searched_for_any += int(result.get("searched_for") or 0)
 
-    european = patent_history_european(ref, limit=limit, ledger_path=ledger_path)
     if european is not None:
+        # Nothing in the US table, something at the EPO: the European answer is the whole answer, and its own
+        # `method` says where it came from so the page labels it correctly.
         return european
 
     if not tables_present(reference):

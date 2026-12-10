@@ -140,3 +140,65 @@ def test_a_default_path_lookup_still_finds_the_ledger(monkeypatch, ledger: Path)
     assert history is not None, (
         "the default path must reach the ledger; returning None here is what made every company look empty")
     assert history.patents == 2
+
+
+# ------------------------------------------------- two sources side by side (round 617)
+def test_both_sources_are_reported_not_one_of_them():
+    """The US table answering must not discard the European answer.
+
+    Measured 2026-12-10: `Alcon Inc.` had one European device publication in the ledger while
+    `/device?query=Alcon` showed only 「来源：专利数据库按受让人匹配」— the European figure existed and no
+    reader could reach it.
+    """
+    us = PatentHistory(available=True, organization="Alcon Inc.", patents=12, method="assignee_exact")
+    epo = PatentHistory(available=True, organization="Alcon Inc.", patents=1,
+                        method="epo_publication_server")
+    us.european = epo
+    assert us.patents == 12, "the US count is unchanged"
+    assert us.european is not None and us.european.patents == 1, "and the European count is still there"
+    payload = us.to_dict()
+    assert payload["patents"] == 12
+    assert payload["european"]["patents"] == 1
+    assert payload["european"]["method"] == "epo_publication_server"
+
+
+def test_the_two_counts_are_never_added():
+    """`to_dict` keeps them apart; a merged total would describe neither source."""
+    us = PatentHistory(available=True, organization="X", patents=12, method="assignee_exact")
+    us.european = PatentHistory(available=True, organization="X", patents=1,
+                                method="epo_publication_server")
+    payload = us.to_dict()
+    assert payload["patents"] != 13, "a granted US patent and a European application are not one number"
+
+
+def test_the_source_line_names_both_when_both_answered():
+    us = PatentHistory(available=True, organization="Alcon Inc.", patents=12, method="assignee_exact")
+    us.european = PatentHistory(available=True, organization="Alcon Inc.", patents=1,
+                                method="epo_publication_server")
+    line = _patent_source_line(us)
+    assert "两处" in line
+    assert "不可相加" in line, "the reader must be told the two figures are not a total"
+
+
+def test_the_european_card_says_published_not_granted():
+    from medradar.radar.pages import _patent_card
+
+    epo = PatentHistory(available=True, organization="Alcon Inc.", patents=1,
+                        method="epo_publication_server",
+                        recent=[{"patent_id": "EP4523656NWB1", "title": "MODULAR IOL",
+                                 "patent_date": "2026-12-09"}])
+    html = _patent_card(epo)
+    assert "欧洲公开" in html
+    assert "申请人「Alcon Inc.」" in html
+    assert "受让人" not in html, "the EPO row is keyed by the applicant as printed, not by an assignee"
+    assert "EP4523656NWB1" in html
+
+
+def test_the_us_card_keeps_the_assignee_wording():
+    from medradar.radar.pages import _patent_card
+
+    us = PatentHistory(available=True, organization="Medtronic", patents=12, method="assignee_exact",
+                       recent=[{"patent_id": "US123", "title": "LEAD", "patent_date": "2025-01-02"}])
+    html = _patent_card(us)
+    assert "受让人「Medtronic」" in html
+    assert "欧洲" not in html

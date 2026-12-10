@@ -1268,6 +1268,33 @@ def _area_line(timeline: Any) -> str:
             f'<ul class="small" style="margin:4px 0 0 18px">{"".join(parts)}</ul>')
 
 
+def _patent_card(history: Any) -> str:
+    """One card per patent source. Round 617: there are two, and the reader needs both numbers.
+
+    Before this the European answer was attached to the US answer as a `european` field and nothing rendered
+    it, so `Alcon Inc.` showed 「N 件 · 受让人」and its single European publication stayed invisible. A card
+    per source keeps the counts apart: a number that adds a granted US patent to a European application
+    describes neither.
+    """
+    if getattr(history, "method", "") == "epo_publication_server":
+        whose = f'申请人「{esc(history.organization)}」'
+        head = f'{n(history.patents)} 件 · {whose}'
+        note = "欧洲公开"
+    else:
+        whose = f'受让人「{esc(history.organization)}」'
+        head = f'{n(history.patents)} 件 · {whose}'
+        note = ""
+    rows = "".join(
+        f'<tr><td>{esc(item.get("patent_date") or "—")}</td>'
+        f'<td>{_first_party_link("patent", item.get("patent_id") or "")}</td>'
+        f'<td>{esc((item.get("title") or "")[:90])}</td></tr>'
+        for item in (history.recent or [])[:8])
+    tag = f'<span class="muted small">· {esc(note)}</span> ' if note else ""
+    return (f'<div class="card"><h4>{tag}{head}</h4>'
+            '<table><thead><tr><th>公开日</th><th>公开号</th><th>标题</th></tr></thead>'
+            f'<tbody>{rows}</tbody></table></div>')
+
+
 def _patent_source_line(patents: Any) -> str:
     """Where the patent count came from. Round 616: two sources now, and they mean different things.
 
@@ -1280,6 +1307,14 @@ def _patent_source_line(patents: Any) -> str:
     if getattr(patents, "method", "") == "epo_publication_server":
         return ("来源：欧洲专利公布服务器（EPO Publication Server），按公布文本上的申请人匹配。"
                 "含申请公布（A1）与授权（B1）两类，所以「已公开」不等于「已授权」。")
+    # Round 617. When both sources answered there are two cards below, and a single-source line would describe
+    # only one of them. Say so instead of naming the US table and leaving the European card unexplained.
+    european = getattr(patents, "european", None)
+    if european and getattr(european, "patents", 0):
+        return ("来源：两处。美国专利库按受让人匹配（第一张卡）；"
+                "欧洲专利公布服务器按公布文本上的申请人匹配（第二张卡，"
+                "含申请公布 A1 与授权 B1，所以「已公开」不等于「已授权」）。"
+                "两张卡的数字不可相加——一个是美国授权，一个是欧洲公开。")
     return "来源：专利数据库按受让人匹配。"
 
 
@@ -4087,21 +4122,18 @@ def device_dossier(timeline: Any, *, query: str, store: Any = None,
         # **as printed on the publication**, which for an application is not the same relationship and for
         # a grant is the proprietor. Naming the wrong one tells the reader the count means something it
         # does not.
-        if getattr(patents, "method", "") == "epo_publication_server":
-            whose = f'申请人「{esc(patents.organization)}」'
-        else:
-            whose = f'受让人「{esc(patents.organization)}」'
-        rows = "".join(
-            f'<tr><td>{esc(item.get("patent_date") or "—")}</td>'
-            f'<td>{_first_party_link("patent", item.get("patent_id") or "")}</td>'
-            f'<td>{esc((item.get("title") or "")[:90])}</td></tr>'
-            for item in (patents.recent or [])[:8])
-        patent_html = (f'<div class="card"><h4>{n(patents.patents)} 件 · {whose}</h4>'
-                       '<table><thead><tr><th>公开日</th><th>公开号</th><th>标题</th></tr></thead>'
-                       f'<tbody>{rows}</tbody></table></div>')
+        patent_html = _patent_card(patents)
     else:
         patent_html = gap_note(getattr(patents, "gap", "") or "patent_bulk_tables_absent",
                                where=str(getattr(refs[0], "company_name", "") or "") if refs else "")
+
+    # Round 617. **The European answer is a second card, not a fallback.** Measured 2026-12-10: `Alcon Inc.`
+    # had one European publication in the ledger while the page showed only the US table's figure. The two
+    # counts answer 「几件美国授权」and 「哪些欧洲公开」; whichever one the US table produced, the reader is owed
+    # the other as well.
+    european = getattr(patents, "european", None) if patents else None
+    if european and getattr(european, "patents", 0) and getattr(european, "method", "") == "epo_publication_server":
+        patent_html += _patent_card(european)
 
     if papers and getattr(papers, "papers", 0):
         level = "设备名匹配" if getattr(papers, "level", "") == "device" else "公司级匹配（不等于这台设备）"
