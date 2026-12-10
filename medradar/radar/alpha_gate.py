@@ -1,4 +1,4 @@
-"""Access gate for the public Radar alpha.
+﻿"""Access gate for the public Radar alpha.
 
 This is the only thing standing between the internet and a read-only intelligence database, so
 it is deliberately small, explicit and testable:
@@ -81,7 +81,10 @@ PUBLIC_PAGES = frozenset({"/", "/device", "/device/", "/map", "/map/",
                   # existed and `/research` answered **404**, because this gate 404s an unlisted path on purpose
                   # ("invisible rather than unauthorised"). The subject pages are matched by prefix, so a new
                   # record needs no gate change.
-                  "/research", "/research/"})
+                  "/research", "/research/",
+                  # Round 731 (R12): the R&D-direction briefs. Same trap as /research one round earlier: the
+                  # routes exist, the gate does not list them, and every reader gets a 404.
+                  "/watch", "/watch/"})
 #: Exact non-page paths that the app itself needs.
 PUBLIC_EXACT = frozenset({
     "/favicon.svg",
@@ -150,7 +153,7 @@ OPEN_PATHS = frozenset({"/healthz"})
 #: Read-only API namespaces. Everything not listed here is invisible.
 # Round 392: the one stylesheet. Without this prefix every page loads unstyled, because the
 # gate 404s unlisted paths on purpose.
-PUBLIC_PREFIXES = ("/api/radar/", "/intel/", "/daily/", "/voices/", "/static/", "/research/")  # 情报台的单条报道路径；渲染器自己会 404 到索引页，不泄漏任何未发布记录
+PUBLIC_PREFIXES = ("/api/radar/", "/intel/", "/daily/", "/voices/", "/static/", "/research/", "/watch/")  # 情报台的单条报道路径；渲染器自己会 404 到索引页，不泄漏任何未发布记录
 #: Vite emits a flat build: index-<hash>.js / index-<hash>.css next to index.html.
 PUBLIC_ASSET = re.compile(r"^/index-[A-Za-z0-9_-]+\.(?:js|css)$")
 SAFE_METHODS = frozenset({"GET", "HEAD"})
@@ -675,3 +678,4 @@ def main(argv: list[str] | None = None) -> int:
 
 if __name__ == "__main__":
     raise SystemExit(main())
+

@@ -49,9 +49,10 @@
 | **L4** | 图谱投影 | OPERATIONAL | 174,500 节点 / 152,180 边；materialize 每批 400 观测、0 错误（R3 后） |
 | L4 | 跨源语义关系等级 | PARTIAL | 边带 confirmation（confirmed/candidate）+ evidence_id；**无「已证实/候选/假设」三档在页面上的一屏呈现** |
 | L4 | 专利↔论文↔临床↔审批链路 | **NOT IMPLEMENTED** | 只有单跳（document→company/product/topic），没有跨源链 |
-| **L5** | Watchlist | NOT CONNECTED | `human.db.watchlist` **0 行** |
+| **L5** | Watchlist | NOT CONNECTED | `human.db.watchlist` **0 行**；过滤器只认供给端字段（scope/source/q…），不含研发方向 |
 | L5 | 日报 | PARTIAL | `medradar-daily.timer` 07:00；最近一次成功 2026-12-10 07:00 |
-| L5 | 按研发方向的情报推送 | **NOT IMPLEMENTED** | 无订阅、无分领域筛选、无「本周期无重要变化」的诚实空态 |
+| L5 | 按研发方向的情报推送 | **OPERATIONAL（R11/R12）** | 三个方向（患者监护 / 呼吸与麻醉 / 心血管介入）各带**公布词表**；`/watch` 与 `/watch/<key>` 上线；30 天窗口实测精度：监护 2/2、心血管 10/10（修正前 2/5、7/8） |
+| L5 | 方向≠重要 | **BY DESIGN** | 页面不评分、不排序成「重要」；排序只用事件自身 importance 与日期，口径写在 `/watch` 页脚 |
 
 ## 三、R1–R7 做了什么（每轮一个可验证结果）
 
@@ -68,7 +69,11 @@
 
 | R9 | openalex 一轮花 12 个请求在同一个已被拒绝的预算上 | RATE_LIMITED + `Retry-After` → 整源停止，不再走下一个 scope；日志写明哪一条关的源 | 生产实测：05:08–05:22 每 scope 一行、共 12 行；R9 后同一运行只发一次 |
 
-**共 20 个 commit / 9 个 PR（#420 #421 #423 #424 #425 #426 #428 + 文档），每个 PR 带测量与测试。**
+| R10 | 研究循环靠人手调 | `medradar-research.service/.timer`（30 分钟、oneshot、`MemoryMax=640M`、`ReadWritePaths` 只给台账目录）；队列自己的「无活跃节点不入队」规则被复用为节点心跳 | 生产：05:41:56 自动跑一轮，6 条新任务、4 份记录、1 秒；队列 DONE 9 / PENDING 17 |
+| R11 | 没有「与我这个方向有关」的判断 | `specialties.py`：三个方向 + 公布词表 + 排除项；`radar specialty-digest` | 30 天 319 条事件：监护 5→2 条（精度 40%→100%）、心血管 8→10 条（75%→100%）、呼吸 2 条（口径未定）。见 `docs/radar/SPECIALTY_MATCHING.md` |
+| R12 | 方向简报只有终端输出 | `/watch` 与 `/watch/<key>`；路由与 alpha 白名单同轮加 | `curl`：`/watch` 200 · `/watch/cardiovascular` 200（扫 48 命中 1）· `/watch/nope` 404 · `/research` 200 未受影响 |
+
+**共 25 个 commit / 12 个 PR（#420 #421 #423 #424 #425 #426 #428 + 文档），每个 PR 带测量与测试。**
 
 ### 一条必须写下来的部署事实（R8 现场踩到）
 
@@ -99,8 +104,10 @@
 
 ## 四、下一轮优先级（按产品价值，不按工程量）
 
-1. **R10 · 研究循环常驻**：`research-run` 现在靠人调；接 systemd timer（例如每 30 分钟 3 条），并把
-   「研究完成率 / 平均缺口数 / 单份资源成本」记进 `/ops`。**这是 L3 从「能跑」到「在跑」的唯一差别。**
+1. **R13 · 简报要能送到人手里**：`/watch/<key>` 有了，但没人会每天来点它。把「方向简报」接进
+   `medradar-daily` 的投递链路（或独立一个早报），并明确「本周期无重要变化」的空态。**这才是 L5 的最后一步。**
+2. **R14 · watchlist 真的按方向过滤**：`human.db.watchlist` 仍是 0 行，因为过滤器不认方向；
+   给 `_clean_filter` 加 `specialty` 并让 feed 真的执行它，再落三行真实订阅。
 3. **R11 · L5 立起来**：患者监护 / 呼吸麻醉 / 心血管介入三条 watchlist + 第一份分领域简报；
    没有重要变化时明写「本周期没有」。
 4. **R12 · 调度器抗锁**：一次 1m52s 的修复事务让 `openalex` 直接 `adapter crashed: database is locked`；

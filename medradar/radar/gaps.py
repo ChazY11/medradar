@@ -78,6 +78,10 @@ GAP_TEXT: dict[str, str] = {
     "research_report_absent": ("这个提交号还没有研究记录——研究任务由发现的监管事件触发，"
                                "要么这条事件还没被发现，要么它还没被研究任务覆盖。"
                                "查 /research 看已生成的记录，或跑 `radar research-enqueue` 把新事件入队"),
+    # Round 731 (EVOLUTION-002 R12). A direction key that is not in `specialties.SPECIALTIES`.
+    "specialty_unknown": ("没有这个研发方向。现在有三个：patient_monitoring（患者监护）、"
+                          "respiratory_anesthesia（呼吸与麻醉）、cardiovascular（心血管介入）。"
+                          "方向是一份写死并随结果公布词表的判断，不是任意搜索词——加方向要连词表一起加"),
     "no_claiming_successor": "语料里没有别的摘要声称它是前代——可能它确实是新一代，也可能后继在 2000 年之前，"
                              "而本语料从 2000 年开始",
     "patent_source_needs_credential": "专利源需要凭据（EPO 账号审核中）",

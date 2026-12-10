@@ -15091,6 +15091,34 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
                 status_code=404)
         return HTMLResponse(layout(title=f"{subject} 研究记录 · MedRadar", body=body, active="feed"))
 
+    # Round 731 (EVOLUTION-002 R12). The R&D-direction briefs: which of the changes we found belong to one
+    # field, with the words that decided it. Read-only over radar.db, bodies in `watch_pages.py`.
+    @router.get("/watch", response_class=HTMLResponse)
+    def watch_index_view() -> Any:
+        from . import watch_pages
+
+        def render() -> str:
+            return layout(title="研发方向简报 · MedRadar",
+                          body=watch_pages.index_body(str(service.paths.ledger)),
+                          active="feed",
+                          meta='<meta name="medradar-page" content="watch-index">')
+
+        return HTMLResponse(cached("watch:index", PAGE_TTL, render))
+
+    @router.get("/watch/{key}", response_class=HTMLResponse)
+    def watch_detail_view(key: str) -> Any:
+        from . import watch_pages
+
+        body = watch_pages.detail_body(str(service.paths.ledger), key)
+        if body is None:
+            return HTMLResponse(
+                layout(title="没有这个方向 · MedRadar",
+                       body=(f"<h1>没有 {esc(key)} 这个研发方向</h1>"
+                             + gap_note("specialty_unknown")),
+                       active="feed"),
+                status_code=404)
+        return HTMLResponse(layout(title=f"{key} · 研发方向简报 · MedRadar", body=body, active="feed"))
+
     @router.get("/radar", response_class=HTMLResponse)
     def radar_view() -> Any:
         def render() -> str:
