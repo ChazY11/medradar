@@ -127,6 +127,18 @@ SYSTEM = (
 )
 
 
+def _record_usage(log_dir: Path, usage: dict[str, int], final: dict[str, Any]) -> None:
+    """每轮一行 JSONL，便于事后算「单份有效研究的资源成本」。"""
+    try:
+        log_dir.mkdir(parents=True, exist_ok=True)
+        row = {"at": _now(), **usage, "verified": bool(final.get("verified")),
+               "summary": str(final.get("summary", ""))[:300]}
+        with (log_dir / "usage.jsonl").open("a", encoding="utf-8") as handle:
+            handle.write(json.dumps(row, ensure_ascii=False) + "\n")
+    except OSError:
+        pass
+
+
 def run_round(repo: Path, objective: str, max_steps: int, log_dir: Path) -> dict[str, Any]:
     messages: list[dict[str, Any]] = [
         {"role": "system", "content": SYSTEM},
@@ -146,11 +158,32 @@ def run_round(repo: Path, objective: str, max_steps: int, log_dir: Path) -> dict
         except OSError:
             pass
     final: dict[str, Any] = {"summary": "", "verified": False, "evidence": ""}
+    # 成本记账：没人看着的时候，「一直跑」必须能回答「花了多少」。
+    usage = {"prompt_tokens": 0, "completion_tokens": 0, "cached_tokens": 0,
+             "steps": 0, "tool_calls": 0}
+    max_tokens = int(os.environ.get("AGENT_MAX_TOKENS_PER_ROUND", "600000"))
 
     for step in range(1, max_steps + 1):
         print(f"  step {step}: calling model ({len(messages)} messages)", flush=True)
         response = _post({"model": MODEL, "messages": messages, "tools": TOOLS,
                           "tool_choice": "auto", "max_tokens": 8192})
+        reported = response.get("usage") or {}
+        usage["steps"] += 1
+        usage["prompt_tokens"] += int(reported.get("prompt_tokens") or 0)
+        usage["completion_tokens"] += int(reported.get("completion_tokens") or 0)
+        details = reported.get("prompt_tokens_details") or {}
+        usage["cached_tokens"] += int(details.get("cached_tokens") or 0)
+        total = usage["prompt_tokens"] + usage["completion_tokens"]
+        if total > max_tokens:
+            print(f"  budget: {total} tokens > {max_tokens}; closing the round", flush=True)
+            transcript.append(f"\n## budget exhausted ({total} tokens > {max_tokens})")
+            final = {"summary": f"stopped by token budget ({total} > {max_tokens})",
+                     "verified": False, "evidence": f"usage={json.dumps(usage)}"}
+            transcript.append(f"\n## usage\n{json.dumps(usage, ensure_ascii=False)}")
+            _record_usage(log_dir, usage, final)
+            flush()
+            return final
+
         message = (response.get("choices") or [{}])[0].get("message") or {}
         calls = message.get("tool_calls") or []
         messages.append({"role": "assistant", "content": message.get("content") or "",
@@ -165,6 +198,7 @@ def run_round(repo: Path, objective: str, max_steps: int, log_dir: Path) -> dict
             continue
 
         for call in calls:
+            usage["tool_calls"] += 1
             name = (call.get("function") or {}).get("name")
             raw_args = (call.get("function") or {}).get("arguments") or "{}"
             try:
@@ -194,6 +228,11 @@ def run_round(repo: Path, objective: str, max_steps: int, log_dir: Path) -> dict
                          "changed": str(args.get("changed", "")),
                          "remaining": str(args.get("remaining", ""))}
                 transcript.append(f"\n## finish_round\n{json.dumps(final, ensure_ascii=False)}")
+                transcript.append(f"\n## usage\n{json.dumps(usage, ensure_ascii=False)}")
+                _record_usage(log_dir, usage, final)
+                print(f"  usage: in={usage['prompt_tokens']} out={usage['completion_tokens']} "
+                      f"cached={usage['cached_tokens']} tools={usage['tool_calls']} "
+                      f"steps={usage['steps']}", flush=True)
                 flush()
                 return final
             else:
