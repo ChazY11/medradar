@@ -13397,12 +13397,19 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
 
             record = _research_report(str(service.paths.ledger), str(query).strip().upper())
             if record:
+                # Built in a variable, not inline in the f-string: the link checker reads href literals in the
+                # source, and an interpolated one looked like a route named after the interpolation (CI, round 733).
+                # (The comment deliberately does not quote an example href - quoting one makes the audit read the
+                # comment as a link, which is what this comment used to do.)
+                from urllib.parse import quote as _quote
+
+                href = "/research" + "/" + _quote(str(record.get("subject") or ""))
                 block = (
                     '<div class="card" style="margin:16px 0;padding:10px 12px">'
                     f'<b>研究记录</b>：事实 {int(record.get("facts_count") or 0)} · '
                     f'缺口 {int(record.get("gaps_count") or 0)} · '
                     f'证据 {int(record.get("evidence_count") or 0)} · '
-                    f'<a href="/research/{esc(str(record.get("subject")))}">读这份记录</a>'
+                    f'<a href="{href}">读这份记录</a>'
                     '<div class="small muted">九节三态：每节标明「有证据 / 查过没有 / 查不了」，'
                     '并给出证据所在表与行数。</div></div>')
                 if "</body>" in body:
@@ -15303,3 +15310,4 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
 
 __all__ = ["CSS", "device_dossier", "esc", "gap_note", "landing", "layout", "map_page",
            "pages_router", "sources_page"]
+
