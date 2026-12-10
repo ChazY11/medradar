@@ -64,8 +64,45 @@ def question_rows(timeline: Any, failures: Any, trials: Any, patents: Any, paper
     materials = getattr(timeline, "materials", None) or {}
     areas = getattr(timeline, "areas", None) or {}
 
-    spec_count = sum(len(v or []) for v in specs.values())
-    material_count = sum(len(v or []) for v in materials.values())
+    # Round 685b. **`len()` on these values counts dictionary keys, not findings.**
+    #
+    # `timeline.specs[number]` and `timeline.materials[number]` are `to_dict()` payloads, not lists:
+    #
+    #     specs[number]     = {"count": N, "items": [...], "rejected_implausible": ...}
+    #     materials[number] = {"mentions": [...], ...}
+    #
+    # So `len(v)` is 3 or 2 — the number of fields in the payload — and the first version of this file told a
+    # reader that `K133006` had 「8 条」 parameters when the card above it said 32. Measured 2026-12-10 on
+    # `/device?query=K133006`: the page printed both numbers and they disagreed, which is the worst outcome for
+    # a table whose only job is to summarise the sections honestly.
+    #
+    # The page's own expression is the correct one (`sum(b.get("count"))`), so this mirrors it rather than
+    # inventing a second convention.
+    def _count_of(value: Any) -> int:
+        if isinstance(value, dict):
+            try:
+                return int(value.get("count") or 0) or len(value.get("items") or [])
+            except (TypeError, ValueError):
+                return 0
+        try:
+            return len(value or [])
+        except TypeError:
+            return 0
+
+    def _mentions_of(value: Any) -> int:
+        if isinstance(value, dict):
+            mentions = value.get("mentions")
+            try:
+                return len(mentions or [])
+            except TypeError:
+                return 0
+        try:
+            return len(value or [])
+        except TypeError:
+            return 0
+
+    spec_count = sum(_count_of(v) for v in specs.values())
+    material_count = sum(_mentions_of(v) for v in materials.values())
     has_text = _clearance_text(timeline)
     decision_codes = {getattr(s, "decision_code", None) for s in clearances.values()}
     decision_codes.discard(None)
