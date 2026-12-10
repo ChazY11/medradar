@@ -1822,6 +1822,24 @@ def build(reference, query: str, *, corpus_root: str | Path | None = None,
             rows = official_documents(reference, token)
             if rows:
                 timeline.official[token] = rows
+        # ENG-248 实测：`?query=FARAPULSE` 页面只说「没有找到」，而库里躺着 10 条
+        # 标题级研究——UDI 里没有这个品牌名（器械按 FARAWAVE/FARADRIVE 注册）。
+        # 「数据库没收这个名字」不等于「我们没有关于它的证据」，所以这里把品牌级
+        # 论文挂到 papers 上，让页面能显示它确实有的东西。
+        try:
+            path = _reference_path(reference)
+        except RuntimeError:
+            path = ""
+        if path:
+            from medradar.radar import paper_links
+            brand_rows: list[dict] = []
+            for candidate in ([query] + paper_links.paper_brands_for(path, query))[:2]:
+                brand_rows.extend(paper_links.links_for(path, candidate, limit=6))
+            if brand_rows:
+                timeline.papers[f"brand:{query}"] = PaperHistory(
+                    available=True, papers=len(brand_rows), level="brand",
+                    direct=brand_rows[:6],
+                )
         timeline.gaps.append(GAP_NOT_IN_INDEX)
         return timeline
 
