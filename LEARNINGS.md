@@ -1004,3 +1004,50 @@ owner/supplier/buyer/manufacturer/subject/product）。`subject` 为空时，我
 同一形状已经五次（AGENTS.md 第 4 号陷阱 + `LEARNINGS.md` 的「一个数在对错的题目上」）。
 **写超过三行的 Python，就用 write 工具落一个 `.py` 文件，再 `python file.py`。** 不要和 here-string 的引号
 规则搏斗。
+
+
+---
+
+## 2026-12-10 · 「卡在我们的分段器」对 732 份文件是假话
+
+上一轮把 818 份「+29 解码成功但分段器仍读不出章节」的摘要按原因分了类，实测：
+
+```
+370  解码后仍是噪声    原文是 `ä¾ Öî¼7¬Ûê\x90y…` —— 没解开的 PDF 文本流
+362  同一类（被长度判据分到别处）
+ 53  真的是一份摘要，标题不在我们的十九种模式里     ← 只有这些值得加正则
+ 27  行政变更通知信，本来就没有章节                 ← 返回空是对的
+  6  太短，不可能是摘要
+```
+
+**所以 818 份里 732 份根本不是「卡在我们的分段器」。** 它们的正文从来没可读过——`K102000` 的原始文本是
+`ä¾ Öî¼7¬Ûê\x90y\x86%!nFÀ\x96>ã`，那是二进制，不是带奇怪标题的散文。
+
+那句话把一个**读取失败**说成了一个**我们没做好的事**。它有两个代价：读者去别处找内容（而这里确实没有），
+下一个维护者去加标题正则（而正则对二进制无效）。
+
+`GAP_TEXT_UNREADABLE` 现在覆盖这一类，措辞是「正文读出来是二进制噪声，不是文字——是 PDF 的文本流没解开」。
+
+**判据必须是 ASCII 字母占比，不是 `isalpha()`。** 这些噪声里全是 Latin-1 字母（`ä`、`¾`、`Ö`），
+Unicode 感知的计数会把二进制读成散文：`K102000` 的 `isalpha` 占比高到能通过 45% 的线，ASCII 占比不能。
+
+**而且不能有下限。** 第一版写的是 `if 0 < letter_share < 0.45`，于是 `ä¾Öî¼` 重复 400 次（ASCII 占比
+**恰好 0**）被排除在新分支之外——最坏的情况被条件语句挡在门外。测试
+`test_latin1_letters_do_not_count_as_prose` 就是为此而写。
+
+---
+
+## 2026-12-10 · PowerShell here-string 吃掉 Python 引号，第六次
+
+`pwsh -c @" ... "@` 里放含三反引号代码块或含 `—` 的 Python 字符串，here-string 会提前收尾：
+
+```
+SyntaxError: unterminated string literal (detected at line 5)
+  new = '        # No lower bound: a share of **zero** is the worst case, not an excluded one — ä¾Öî¼ ...
+```
+
+而**命令的其余部分照常执行**，所以输出里混着「已改」和 SyntaxError，文件其实没改。
+
+前五次分别记在 AGENTS.md 第 4 号陷阱和本文件。**这已经是稳定复现的第六次**，不是偶发。
+超过三行的 Python 一定用 write 工具落成 `.py` 文件再 `python` 跑；一次 edit 工具调用能做的事，
+不要交给引号规则。
