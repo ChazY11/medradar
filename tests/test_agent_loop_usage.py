@@ -100,3 +100,23 @@ def test_the_loop_asks_for_finish_round_before_the_budget_runs_out(monkeypatch, 
     # 提醒出现在第 3 次调用（max_steps-2）之后的上下文里
     assert any("finish_round NOW" in str(m.get("content"))
                for m in seen[2]), "第 3 次调用前应当已经注入提醒"
+
+def test_a_model_failure_still_leaves_a_usage_row(monkeypatch, tmp_path):
+    """第 267 轮实测：27 个轮次文件只有 2 条 usage。
+
+    大多数轮次是被异常（含服务重启/网络错误）打断的，而那条路径原本不记账——
+    于是「花了多少」永远少算。异常必须落成一条失败的轮次。
+    """
+    def boom(payload):
+        raise OSError("network unreachable")
+
+    monkeypatch.setattr(agent_loop, "_post", boom)
+    monkeypatch.setattr(agent_loop, "_context", lambda repo: "state")
+    monkeypatch.setenv("AGENT_MAX_TOKENS_PER_ROUND", "99999999")
+
+    log_dir = tmp_path / "l"
+    outcome = agent_loop.run_round(tmp_path, "objective", max_steps=3, log_dir=log_dir)
+    assert outcome["verified"] is False
+    assert "model call failed" in outcome["summary"]
+    rows = [json.loads(line) for line in (log_dir / "usage.jsonl").read_text().splitlines()]
+    assert len(rows) == 1 and rows[0]["verified"] is False
