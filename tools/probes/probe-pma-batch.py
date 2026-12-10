@@ -37,10 +37,16 @@ def candidate_urls(pma_number: str) -> list[str]:
 
 def sample_numbers(db: str, limit: int) -> list[tuple[str, str]]:
     """取决策日期最新的 P 号（新近的提交更可能有公开 SSED）。"""
+    # ENG-228：**按 P 号的基础提交年份抽样**，不按 decision_date。
+    # 旧口径（max(decision_date) >= 2015）选出来的是「老 P 号 + 近年补充」——
+    # 实测 P030036 有 161 条记录、最新决策 2026-11-20，但它 2005 年提交，
+    # 电子版 SSED 从来不存在，于是分母被 404 撑大，那个 65% 标签是错的。
+    # P 号第 2–3 位是提交年份后两位，这里只取 P16 及以后。
     connection = sqlite3.connect(f"file:{db}?mode=ro", uri=True)
     rows = connection.execute(
         "SELECT pma_number, COALESCE(trade_name,'') FROM pma_approval"
-        " WHERE pma_number LIKE 'P%' AND decision_date >= '2015-01-01'"
+        " WHERE pma_number LIKE 'P%'"
+        "   AND CAST(substr(pma_number, 2, 2) AS INTEGER) BETWEEN 16 AND 30"
         " GROUP BY pma_number ORDER BY MAX(decision_date) DESC LIMIT ?",
         (int(limit),),
     ).fetchall()
@@ -56,7 +62,7 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
 
     numbers = sample_numbers(args.db, args.limit)
-    print(f"  样本 {len(numbers)} 个 P 号（2015 年后、决策日期最新）")
+    print(f"  样本 {len(numbers)} 个 P 号（基础提交年份 P16–P30，按决策日期倒序）")
     print(f"  {'PMA':10s} {'状态':10s} {'字节':>10s} {'字符':>8s} {'段落':>4s}  说明")
     fetched = with_text = with_sections = 0
     connection = store.connect(args.db) if args.store else None
