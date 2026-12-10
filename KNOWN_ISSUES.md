@@ -664,3 +664,37 @@ ohup 起的，会话结束就被清理。没有任何东西「拥有」那个任
 **顺带一条实测**：systemctl start <oneshot> 会阻塞到任务结束。EPO sweep 有 TimeoutStartSec=2h，
 所以那条命令把我的 SSH 调用挂到了 600 秒超时——但服务是 systemd 起的，连接断了它照样跑完
 （Finished … Consumed 16.369s CPU time, 41.2M memory peak）。前台命令会死，systemd 跑的命令不会。
+
+
+---
+
+## 2026-12-10 · 已解决：medradar-patent-window 现在归仓库（但还有第二个）
+
+**做了**：deploy/intel/patent_window.sh（92 行）+ deploy/systemd/medradar-patent-window.service
++ .timer 进仓库。同时修掉脚本里第二个缺陷：REL 原本硬编码
+
+eleases/intel-v4-202611231850，下次部署就会让它去一个不再是 pp 的目录里找
+	ools/google_patents.py。现在用 
+eadlink -f /srv/medradar/radar/app。
+
+**验证方式不是「文件存在」，是「删掉再部署它能回来」**：
+
+```
+mv /etc/systemd/system/medradar-patent-window.service /tmp/pw.service.bak
+systemctl daemon-reload   →  存在: no
+sh tools/deploy_release.sh --tarball /tmp/release.tgz --sha 827a8ecb
+  →  /etc/systemd/system/medradar-patent-window.service
+     systemd daemon-reload
+回到: 15:17:11 · timer: active
+```
+
+deploy_release.sh 的 L137-150 本来就装 deploy/systemd/*.service 和 *.timer（含
+daemon-reload），L120-132 装 deploy/intel/*.sh。所以之前那两条「服务器有、仓库没有」
+不是部署脚本的漏洞，是**文件从来没进过仓库**。
+
+**仍然存在的第二个**：systemctl list-timers 'medradar-*' 列出 **13** 个定时器，仓库里只有
+**12** 组 unit 文件。差的那个是 medradar-backup.timer／.service——它在跑（每天 04:30），但
+deploy/systemd/ 里没有。同一类问题的第三例。
+
+**判据**：任何「定时任务清单」的结论，在用 ls deploy/systemd/ 和 systemctl list-timers
+对过一次之前，都只对这台机器成立。
