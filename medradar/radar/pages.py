@@ -4134,7 +4134,13 @@ def device_dossier(timeline: Any, *, query: str, store: Any = None,
     # `Boston Scientific Scimed, Inc.`. The reader could not tell 「this company publishes nothing in Europe」
     # from 「we looked up the wrong string」. The names are listed as a **name coincidence only** — we have no
     # evidence of a corporate relationship, so calling it a subsidiary would be an inference sold as a fact.
+    #
+    # `european` has to be bound before the near misses are read: they live on the European history whenever
+    # the US table produced the answer, and reading `patents.near_misses` alone found nothing on that page.
+    european = getattr(patents, "european", None) if patents else None
     _misses = [str(x) for x in (getattr(patents, "near_misses", None) or []) if x]
+    if not _misses and european is not None:
+        _misses = [str(x) for x in (getattr(european, "near_misses", None) or []) if x]
     if _misses:
         patent_html += ('<div class="card"><h4>EPO 上另有名字相近的申请人，我们没有合并</h4>'
                         '<p class="muted small">这些名字的开头与我们会查的公司名相同，'
@@ -4147,7 +4153,6 @@ def device_dossier(timeline: Any, *, query: str, store: Any = None,
     # had one European publication in the ledger while the page showed only the US table's figure. The two
     # counts answer 「几件美国授权」and 「哪些欧洲公开」; whichever one the US table produced, the reader is owed
     # the other as well.
-    european = getattr(patents, "european", None) if patents else None
     if european and getattr(european, "patents", 0) and getattr(european, "method", "") == "epo_publication_server":
         patent_html += _patent_card(european)
 
