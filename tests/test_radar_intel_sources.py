@@ -2636,15 +2636,24 @@ def test_the_pages_router_mounts_at_the_site_root():
                                       # Round 383, founder directive 004: MedRadar Voices.
                                       "/voices", "/voices/{date}",
                                       # Round 392: the one stylesheet, cacheable for a year.
-                                      "/static/app.css"])
+                                      "/static/app.css",
+                                      # Round 726 (EVOLUTION-002 R8): the research records. Listed here because
+                                      # this test's point is that a page is a routing decision AND a gate
+                                      # decision - `/research` was deployed with both routes present and
+                                      # answered 404 for exactly one reason, an allowlist that did not name it.
+                                      "/research", "/research/{subject}"])
 
 
 def test_the_alpha_gate_lets_the_new_pages_through_and_nothing_else():
     from medradar.radar.alpha_gate import path_allowed
 
-    for allowed in ("/", "/device", "/device/", "/sources", "/sources/"):
+    for allowed in ("/", "/device", "/device/", "/sources", "/sources/",
+                    # Round 726: a research record, and the index it is reached from.
+                    "/research", "/research/", "/research/P010031"):
         assert path_allowed(allowed) is True, allowed
-    for blocked in ("/review", "/export", "/user/login", "/api/docs", "/openapi.json"):
+    for blocked in ("/review", "/export", "/user/login", "/api/docs", "/openapi.json",
+                    # The prefix must not become a traversal or a lookalike.
+                    "/research/..", "/researchx"):
         assert path_allowed(blocked) is False, blocked
 
 
