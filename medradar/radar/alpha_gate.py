@@ -76,7 +76,12 @@ PUBLIC_PAGES = frozenset({"/", "/device", "/device/", "/map", "/map/",
                           # Round 81: "/radar/live" was listed here and had no route - a dead pointer in the page and a
                           # dead entry in the gate. Removed from both; the page now says there is no second view.
                           "/radar", "/radar/", "/radar/technology-map",
-                          "/radar/technology-map/"})
+                          "/radar/technology-map/",
+                  # Round 726 (EVOLUTION-002 R8): the research records. Measured before this line: the routes
+                  # existed and `/research` answered **404**, because this gate 404s an unlisted path on purpose
+                  # ("invisible rather than unauthorised"). The subject pages are matched by prefix, so a new
+                  # record needs no gate change.
+                  "/research", "/research/"})
 #: Exact non-page paths that the app itself needs.
 PUBLIC_EXACT = frozenset({
     "/favicon.svg",
@@ -145,7 +150,7 @@ OPEN_PATHS = frozenset({"/healthz"})
 #: Read-only API namespaces. Everything not listed here is invisible.
 # Round 392: the one stylesheet. Without this prefix every page loads unstyled, because the
 # gate 404s unlisted paths on purpose.
-PUBLIC_PREFIXES = ("/api/radar/", "/intel/", "/daily/", "/voices/", "/static/")  # 情报台的单条报道路径；渲染器自己会 404 到索引页，不泄漏任何未发布记录
+PUBLIC_PREFIXES = ("/api/radar/", "/intel/", "/daily/", "/voices/", "/static/", "/research/")  # 情报台的单条报道路径；渲染器自己会 404 到索引页，不泄漏任何未发布记录
 #: Vite emits a flat build: index-<hash>.js / index-<hash>.css next to index.html.
 PUBLIC_ASSET = re.compile(r"^/index-[A-Za-z0-9_-]+\.(?:js|css)$")
 SAFE_METHODS = frozenset({"GET", "HEAD"})
