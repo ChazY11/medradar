@@ -61,12 +61,35 @@ PDFTOPPM = "/usr/bin/pdftoppm"
 TESSERACT = "/usr/bin/tesseract"
 
 
-def _needs_ocr(payload: dict) -> bool:
-    if payload.get("sections"):
+def _needs_ocr(payload: dict, text_path: Path | None = None) -> bool:
+    """True when the stored text cannot be read as prose, whatever `has_text_layer` claims.
+
+    Round 635. The first version trusted `pdf.has_text_layer`, and that flag was wrong for **553** documents:
+    the old length-only check in `pdf.py` called 433 bytes of `\\x14\\xc3\\x93!\\xc3\\x87…` a text layer.
+    Measured 2026-12-10 on `K100011` (`Creator: ScandAll PRO`, five pages, `pdftotext` returns 5 characters),
+    whose page currently shows 「二进制噪声」. So the decision is made from the text itself.
+    """
+    if payload.get("sections") and payload.get("text_source") != "ocr":
         return False
     if payload.get("status") != "text":
         return False
-    return not (payload.get("pdf") or {}).get("has_text_layer")
+    if payload.get("text_source") == "ocr":
+        # A previous run read it; re-running would burn the same minutes for the same bytes.
+        return False
+    if not (payload.get("pdf") or {}).get("has_text_layer"):
+        return True
+    # Claimed a text layer: check whether the text is actually readable, using the same ASCII rule as
+    # `device_view`.
+    if text_path is None:
+        return False
+    try:
+        sample = text_path.read_text(encoding="utf-8", errors="replace")[:4000]
+    except OSError:
+        return False
+    if len(sample) < 200:
+        return True
+    letters = sum(1 for ch in sample if ch.isascii() and ch.isalpha())
+    return (letters / len(sample)) < 0.45
 
 
 def _cached_pdf(url: str, cache: Path) -> Path | None:
@@ -114,7 +137,7 @@ def ocr_one(sidecar: Path, *, cache: Path, pages: int, dpi: int, dry: bool) -> s
         payload = json.loads(sidecar.read_text(encoding="utf-8"))
     except (OSError, ValueError):
         return "skipped"
-    if not _needs_ocr(payload):
+    if not _needs_ocr(payload, sidecar.with_suffix(".txt")):
         return "skipped"
 
     pdf = _cached_pdf(str(payload.get("url") or ""), cache)
@@ -186,7 +209,7 @@ def main(argv: list[str] | None = None) -> int:
             payload = json.loads(sidecar.read_text(encoding="utf-8"))
         except (OSError, ValueError):
             continue
-        if _needs_ocr(payload):
+        if _needs_ocr(payload, sidecar.with_suffix(".txt")):
             candidates.append(sidecar)
     if not candidates:
         print("  没有需要 OCR 的文件")
