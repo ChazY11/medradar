@@ -47,7 +47,8 @@ def build(db: str, *, dry_run: bool = False) -> dict[str, object]:
             continue
         scanned += 1
         for code in codes:
-            entry = stats.setdefault(code, {"devices": 0, "companies": set(), "brands": {}})
+            entry = stats.setdefault(code, {"devices": 0, "companies": set(), "brands": {},
+                                            "brand_companies": {}})
             entry["devices"] = int(entry["devices"]) + 1
             if company:
                 entry["companies"].add(str(company))  # type: ignore[union-attr]
@@ -55,13 +56,35 @@ def build(db: str, *, dry_run: bool = False) -> dict[str, object]:
             if name and name.upper() not in JUNK:
                 brands = entry["brands"]
                 brands[name] = int(brands.get(name, 0)) + 1  # type: ignore[index]
+                # Round 676. **A brand list without companies leaves the reader doing a second search.**
+                #
+                # `/code?code=DRA` prints `Livewire™ 39` and stops. A reader deciding who competes in steerable
+                # sheaths has to know that name belongs to St. Jude Medical, and nothing on the page says so —
+                # measured 2026-12-10, `udi_device` has it in the adjacent column and the partition takes the same
+                # pass. Grouping it at read time costs 8.1 s over 5.2 M rows, so it belongs in this snapshot.
+                #
+                # A brand can appear under more than one company (spelling variants, acquisitions). Keep the one
+                # that holds the most devices for that brand rather than the first seen, so the answer is stable
+                # across rebuilds instead of depending on row order.
+                if company:
+                    owners = entry["brand_companies"]
+                    slot = owners.setdefault(name, {})
+                    slot[str(company)] = int(slot.get(str(company), 0)) + 1  # type: ignore[union-attr]
     build_seconds = round(time.time() - started, 1)
 
     payload = []
     for code, entry in stats.items():
         brands = sorted(entry["brands"].items(), key=lambda kv: -kv[1])[:12]  # type: ignore[union-attr]
+        # Round 676: attach the dominant company per brand, choosing the owner with the most devices for that
+        # brand. Brands absent from `brand_companies` (no company name on any row) get `null` rather than a guess.
+        owners: dict[str, dict[str, int]] = entry.get("brand_companies") or {}  # type: ignore[assignment]
+        brand_rows = []
+        for b, c in brands:
+            slot = owners.get(b) or {}
+            owner = max(slot.items(), key=lambda kv: kv[1])[0] if slot else None
+            brand_rows.append({"brand": b, "devices": c, "company": owner})
         payload.append((code, int(entry["devices"]), len(entry["companies"]),  # type: ignore[arg-type]
-                        json.dumps([{"brand": b, "devices": c} for b, c in brands], ensure_ascii=False)))
+                        json.dumps(brand_rows, ensure_ascii=False)))
     summary = {"codes": len(payload), "rows_scanned": scanned, "seconds": build_seconds, "dry_run": dry_run}
     if dry_run:
         for code, devices, companies, brands_json in payload[:5]:

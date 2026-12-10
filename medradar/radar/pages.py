@@ -3896,7 +3896,10 @@ def code_page(code: str, store: Any = None) -> str:
         if stat is not None:
             rows["devices"] = int(stat[0] or 0)
             rows["companies"] = int(stat[1] or 0)
-            rows["brands"] = [(str(item.get("brand") or ""), int(item.get("devices") or 0))
+            # Round 676. Each row is now (brand, devices, company). The third element is None for snapshots
+            # built before this round — the page then shows the brand without an owner rather than inventing one.
+            rows["brands"] = [(str(item.get("brand") or ""), int(item.get("devices") or 0),
+                               (str(item.get("company")) if item.get("company") else None))
                               for item in json.loads(stat[2] or "[]")]
             rows["built_at"] = str(stat[3] or "")
             rows["from_stats"] = True
@@ -3906,11 +3909,15 @@ def code_page(code: str, store: Any = None) -> str:
             rows["companies"] = int(store.conn.execute(
                 "SELECT count(DISTINCT company_name) FROM udi_device WHERE UPPER(product_codes) LIKE ?",
                 (like,)).fetchone()[0] or 0)
-            rows["brands"] = store.conn.execute(
-                "SELECT brand_name, count(*) FROM udi_device WHERE UPPER(product_codes) LIKE ? "
+            # Fallback path (no snapshot): the company column is already in this table, so ask for it. The
+            # dominant owner per brand is the one this grouping returns first only because the query groups by
+            # both columns and orders by count — so take the first row per brand below rather than the max.
+            rows["brands"] = [(r[0], r[1], r[2]) for r in store.conn.execute(
+                "SELECT brand_name, count(*) AS n, company_name FROM udi_device "
+                "WHERE UPPER(product_codes) LIKE ? "
                 "AND brand_name IS NOT NULL AND UPPER(TRIM(brand_name)) NOT IN "
                 "('NA', 'N/A', 'N.A.', '', '-', 'NONE', 'UNKNOWN', 'NULL') "
-                "GROUP BY brand_name ORDER BY 2 DESC LIMIT 12", (like,)).fetchall()
+                "GROUP BY brand_name, company_name ORDER BY n DESC LIMIT 40", (like,)).fetchall()]
         rows["longer_codes"] = [
             str(r[0]) for r in store.conn.execute(
                 "SELECT product_code FROM product_code_class WHERE UPPER(product_code) LIKE ? "
@@ -3942,10 +3949,17 @@ def code_page(code: str, store: Any = None) -> str:
     #     f'<tbody>{"".join(f"<tr>…{…}</tr>" for …)}'
     # 也就是外层 f-string 的表达式里又写了同引号的 f-string。这在 Python 3.12（PEP 701）合法，在 3.10/3.11 是
     # `SyntaxError: unterminated string literal`——CI 的 py3.10 job 就是这么红的。拆成变量，语法回到 3.10 可解析。
+    # Round 676. Each row may carry a company (3-tuple) or not (2-tuple, from a snapshot built before this
+    # round). The owner column is rendered only when at least one row has one — an empty column across ten rows
+    # would imply the register holds no company for any of them, which is a different and false statement.
+    _brand_items = rows.get("brands") or []
+    _has_owner = any(len(item) >= 3 and item[2] for item in _brand_items)
     brand_rows = "".join(
-        f"<tr><td><a href=/device?query={esc(str(name))}>{esc(str(name))}</a></td>"
-        f"<td class=num>{n(int(count or 0))}</td></tr>"
-        for name, count in (rows.get("brands") or []))
+        (f"<tr><td><a href=/device?query={esc(str(item[0]))}>{esc(str(item[0]))}</a></td>"
+         f"<td class=num>{n(int(item[1] or 0))}</td>"
+         + (f"<td class=small>{esc(str(item[2]))}</td>" if _has_owner else "")
+         + "</tr>")
+        for item in _brand_items)
     crumbs = _crumbs([("首页", "/"), ("技术领域", "/areas")]
                      + ([(specialty, f"/area?name={esc(specialty)}")] if specialty else [])
                      + [(f"产品码 {want}", "")])
@@ -3977,7 +3991,8 @@ def code_page(code: str, store: Any = None) -> str:
            '夜间任务会建表，之后这一页读一行就够。</p>')
         + (f'<h2>这个码下注册最多的公司</h2><div class="card"><table><thead><tr><th>#</th><th>公司</th><th>设备数</th>'
            f'</tr></thead><tbody>{leaders}</tbody></table></div>' if leaders else "")
-        + (f'<h2>这个码下注册最多的品牌</h2><div class="card"><table><thead><tr><th>品牌</th><th>设备数</th></tr></thead>'
+        + (f'<h2>这个码下注册最多的品牌</h2><div class="card"><table><thead><tr><th>品牌</th><th>设备数</th>'
+           f'{"<th>公司</th>" if _has_owner else ""}</tr></thead>'
            f'<tbody>{brand_rows}'
            f'</tbody></table></div><p class="small muted">点品牌进器械档案。品牌名是注册表的写法，'
            '写作 NA / N/A 的那些行没有品牌名，已排除。</p>' if rows.get("brands") else "")
