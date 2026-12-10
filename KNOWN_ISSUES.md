@@ -949,3 +949,33 @@ Product Code: LLZ
 
 **下一步不是加正则**，是把 78 + 553 份扫描件 OCR（已验证 6 秒/页），以及确认那 1,750 份里 974 份只有决定信
 的，是不是该换一个抓取源。
+
+
+---
+
+## 2026-12-10 · 已修：`sections` 现在带着算它的代码版本
+
+上一轮找到 298 份 sidecar 存着 `sections: {}`，而当前的分段器不用解码就能把它们分成 2–7 个章节。根因不是
+解析能力，是**缓存的失效条件没被记录**——`SECTION_PATTERNS` 后来长过（pre-2013 字母编号、欧洲模板），
+存下来的答案不会自己更新，也没有任何东西说「该回填了」。
+
+现在 `SECTION_PARSER_VERSION = 2` 跟着答案走：
+
+* 采集写 sidecar 时写 `sections_parser_version`；
+* 回填工具也写；
+* `summarise_document` 读到空答案且版本落后时**现场重算**（一次正则，成本可忽略）。
+
+**实测**（部署后，把一份真 sidecar 的版本号去掉）：
+
+```
+去掉版本号后: sections=7 个  ['conclusion', 'indications', 'intended_use', 'predicate_comparison']
+```
+
+**从此加标题模式不需要人记得跑回填。** 版本号不匹配就重算，这是唯一能让「加一个模式」在 48,534 份文档上
+自动生效的机制。
+
+**以后改 `SECTION_PATTERNS`、`_HEADING_RE`、`SECTION_MIN_CHARS` 或 `_FORM_SCAFFOLDING` 时，把
+`SECTION_PARSER_VERSION` 加一，并在常量上方的注释里写清这一版加了什么。**
+
+**仍空着的 3,062 份**（重算后仍无章节）这一轮已经分过类：974 只有决定信、1,108 后半是自定义 CID 字体
+（不可逆）、280 通篇噪声（可 OCR）、144 太短。**版本机制救不了它们——它们缺的是内容，不是解析。**
