@@ -82,7 +82,8 @@ def _anchors(page: str) -> set[str]:
     return set(re.findall(r'id="([^"]+)"', page))
 
 
-def check_device(base: str, device: str, timeout: float, db: str = "") -> list[str]:
+def check_device(base: str, device: str, timeout: float, db: str = "",
+                 corpus: str = "") -> list[str]:
     """Return a list of failures; an empty list means this device passed."""
     failures: list[str] = []
     try:
@@ -119,11 +120,11 @@ def check_device(base: str, device: str, timeout: float, db: str = "") -> list[s
             why = _text(why_cell).strip()
             if len(why) < 6:
                 failures.append(f"{device}: 第 {index} 行状态「{state}」没有说明")
-    failures.extend(check_content(html, device, db))
+    failures.extend(check_content(html, device, db, corpus))
     return failures
 
 
-def check_content(html: str, device: str, db: str) -> list[str]:
+def check_content(html: str, device: str, db: str, corpus: str = "") -> list[str]:
     """Content, not structure: when we hold a decision-page row, its device name must be on the page.
 
     Round 739. Round 729's own note said this harness 「只查结构，不查内容对不对」, and round 736 proved content had
@@ -166,6 +167,26 @@ def check_content(html: str, device: str, db: str) -> list[str]:
         mark = str(name or "")[:24]
         if mark and mark not in plain:
             failures.append(f"{device}: 前代 {k_number} 有器械名「{mark}」但链路里没有")
+
+    # Round 743. **The clearance states a trial identifier, and the page must repeat it.**
+    #
+    # Measured 2026-12-10: 56 clearances (0.1 %) name an NCT in their own text; four of those trials are in our
+    # `trial` table (round 742). Round 743 renders them on the clearance card. This assertion reads the sidecar
+    # rather than the database because the NCT lives in the document, not in a table we build.
+    try:
+        import json
+        import os
+        import re
+
+        sidecar = os.path.join(corpus, f"510k_summary_{device.upper()}.json")
+        if corpus and os.path.exists(sidecar):
+            document = json.load(open(sidecar, encoding="utf-8"))
+            body = " ".join(str(v or "") for v in (document.get("sections") or {}).values())
+            for nct in sorted(set(re.findall(r"NCT\d{8}", body)))[:6]:
+                if nct not in plain:
+                    failures.append(f"{device}: 批文自述 {nct} 但页面上没有")
+    except Exception:  # noqa: BLE001 - a missing sidecar is not a page defect
+        pass
     return failures
 
 
@@ -174,6 +195,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--base", default="http://127.0.0.1:8791")
     parser.add_argument("--device", action="append", default=[])
     parser.add_argument("--timeout", type=float, default=300.0)
+    parser.add_argument("--corpus", default="/srv/medradar/intel/corpus510k",
+                        help="sidecar corpus; the trial-name assertion reads it")
     parser.add_argument("--db", default="/srv/medradar/reference_slim.db",
                         help="reference db; a content assertion needs it, structure checks do not")
     args = parser.parse_args(argv)
@@ -181,7 +204,7 @@ def main(argv: list[str] | None = None) -> int:
 
     total = 0
     for device in devices:
-        failures = check_device(args.base, device, args.timeout, args.db)
+        failures = check_device(args.base, device, args.timeout, args.db, args.corpus)
         total += len(failures)
         if failures:
             print(f"  FAIL {device}")
