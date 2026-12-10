@@ -1,0 +1,92 @@
+"""正文存储层：段落标题只在**行首**才算数，段落体必须能带出处查回来。
+
+ENG-221 在 `tc` 上实测到的问题与修法：
+* 第一次实现要求标题**独行**，P230035（PMA SSED）只切出 1 段——因为官方文件里多是
+  「Device Description: 正文…」这种**同行**写法；
+* 第二版放宽为「行首标题 + 可选冒号 + 同行正文」，同一份文件切出 **6 段**（Device Description
+  2,661 字符 / Principles of Operation 11,654 字符 / Biocompatibility / Sterilization /
+  Indications / Limitations），逐段带 `[char_start-char_end]`。
+"""
+from __future__ import annotations
+
+import sqlite3
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+
+from medradar.radar import fda_documents as store  # noqa: E402
+
+
+SAMPLE = """FDA 510(k) Summary
+Device Description: The device is a 0.014 inch guidewire with a hydrophilic coating,
+intended for crossing stenoses in peripheral arteries.
+
+3. Principles of Operation
+The guidewire transmits torque from the proximal handle to the distal tip.
+
+Our materials: this sentence starts with a known word but is not a heading because
+it keeps going as prose rather than a line-initial label with a colon.
+"""
+
+
+def test_a_heading_with_an_inline_body_is_a_section():
+    sections = store.find_sections(SAMPLE)
+    names = [s["section_name"] for s in sections]
+    assert "device_description" in names, names
+    body = next(s for s in sections if s["section_name"] == "device_description")["body"]
+    assert "0.014 inch guidewire" in body, "段落体必须包含标题后的同行正文"
+
+
+def test_a_numbered_heading_is_still_a_heading():
+    sections = store.find_sections(SAMPLE)
+    assert "principles_of_operation" in [s["section_name"] for s in sections]
+
+
+def test_prose_that_merely_contains_a_known_word_is_not_a_section():
+    """「Our materials: …」在句首出现已知词，但它是句子不是段落标题。"""
+    sections = store.find_sections(SAMPLE)
+    assert "materials" not in [s["section_name"] for s in sections]
+
+
+def test_a_document_without_sections_returns_nothing_rather_than_guessing():
+    assert store.find_sections("nothing here but a paragraph about vessel preparation.") == []
+
+
+def test_the_four_layers_come_back_together(tmp_path):
+    db = tmp_path / "ref.db"
+    connection = store.connect(db)
+    document = store.Document(
+        product_id="K999999", submission_kind="510k_summary",
+        source_url="https://example.invalid/K999999.pdf",
+        sha256="0" * 64, bytes=123, pages=3, text_chars=len(SAMPLE),
+        text_state="extracted", title="K999999", fetched_at=store._now(),
+    )
+    document_id = store.store_document(connection, document)
+    store.store_sections(connection, document_id, store.find_sections(SAMPLE))
+
+    rows = store.trace(connection, "K999999")
+    assert rows, "四层查回不能为空"
+    first = rows[0]
+    for layer in ("product_id", "document_id", "section_name", "snippet"):
+        assert first[layer], f"缺 {layer}"
+    assert first["char_start"] < first["char_end"]
+
+    again = store.store_document(connection, document)
+    assert again == document_id, "同一 product+kind+sha256 必须幂等"
+    connection.close()
+
+
+def test_an_empty_document_is_recorded_as_empty_not_as_success(tmp_path):
+    db = tmp_path / "ref.db"
+    connection = store.connect(db)
+    document = store.Document(
+        product_id="P000001", submission_kind="pma_ssed",
+        source_url="https://example.invalid/P000001.pdf",
+        sha256="1" * 64, bytes=10, pages=None, text_chars=0,
+        text_state="empty", title="P000001", fetched_at=store._now(),
+    )
+    store.store_document(connection, document)
+    assert store.coverage(connection)["with_text"] == 0
+    connection.close()
