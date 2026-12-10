@@ -119,3 +119,19 @@ def test_the_quota_counts_only_this_node(tmp_path):
     assert agent_merge._merged_today(tmp_path) == 0, "历史日期不算今天"
     agent_merge._record_merge(tmp_path, 2)
     assert agent_merge._merged_today(tmp_path) == 1
+
+
+def test_the_merge_ledger_lives_at_the_repo_toplevel_not_the_cwd(monkeypatch, tmp_path):
+    """第 266 轮实测：在 worktree 里合并时账本会写错地方，配额因此可被绕过。"""
+    toplevel = tmp_path / "toplevel"
+    nested = toplevel / "some" / "worktree"
+    nested.mkdir(parents=True)
+    monkeypatch.delenv("AGENT_LEDGER_ROOT", raising=False)
+    monkeypatch.setattr(agent_merge, "_run",
+                        lambda cmd, cwd: (0, f"{toplevel}\n"))
+    assert agent_merge._ledger(nested) == toplevel / "logs" / "agent" / "merges.jsonl"
+
+
+def test_the_ledger_root_can_be_pinned_by_env(monkeypatch, tmp_path):
+    monkeypatch.setenv("AGENT_LEDGER_ROOT", str(tmp_path))
+    assert agent_merge._ledger(tmp_path / "elsewhere") == tmp_path / "logs" / "agent" / "merges.jsonl"

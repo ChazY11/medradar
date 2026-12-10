@@ -47,6 +47,19 @@ def _run(cmd: list[str], cwd: Path) -> tuple[int, str]:
 
 
 def _ledger(repo: Path) -> Path:
+    """合并账本的位置**不能依赖 cwd**。
+
+    第 266 轮实测：常驻 agent 在 Orca 的 worktree 里干活，如果它在那里合并，
+    账本会写到那个 worktree 的 `logs/agent/merges.jsonl`，而 `repo/logs/...` 仍是 0 条——
+    **配额就能靠换目录绕过**，审计也看不到真实次数。
+    所以先问 git「这个仓库的顶层在哪」，再把账本钉在顶层。
+    """
+    override = os.environ.get("AGENT_LEDGER_ROOT", "").strip()
+    if override:
+        return Path(override) / "logs" / "agent" / "merges.jsonl"
+    code, out = _run(["git", "rev-parse", "--show-toplevel"], repo)
+    if code == 0 and out.strip():
+        return Path(out.strip().splitlines()[0]) / "logs" / "agent" / "merges.jsonl"
     return repo / "logs" / "agent" / "merges.jsonl"
 
 
