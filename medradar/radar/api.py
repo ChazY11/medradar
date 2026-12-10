@@ -406,6 +406,73 @@ def _cut(mode: str, at: str | None) -> tuple[str | None, str | None, str]:
     return None, at, "public_time_reconstruction"
 
 
+def build_research_router(service: RadarService) -> APIRouter:
+    """研究节点接口：心跳 / 领取 / 回传 / 积压（PROACTIVE-001）。
+
+    **鉴权是硬要求**：令牌来自 `MEDRADAR_RESEARCH_TOKEN`；未配置时一律 503。
+    研究节点经 SSH 本地转发访问（ssh -L 127.0.0.1:18791:127.0.0.1:8791），
+    所以 8791 仍然只绑 127.0.0.1，公网看不到这些接口。
+    """
+    import os as _os
+
+    from medradar.radar import research_queue as _queue
+
+    router = APIRouter(prefix="/api/radar/research", tags=["research"])
+    token = str(_os.environ.get("MEDRADAR_RESEARCH_TOKEN") or "").strip()
+    db_path = str(service.paths.ledger)
+
+    def _guard(provided: str | None) -> None:
+        if not token:
+            raise HTTPException(status_code=503,
+                                detail="research endpoints disabled: MEDRADAR_RESEARCH_TOKEN is unset")
+        if (provided or "") != token:
+            raise HTTPException(status_code=401, detail="bad research token")
+
+    @router.get("/backlog")
+    def backlog(x_research_token: str | None = Header(default=None)) -> JSONResponse:
+        _guard(x_research_token)
+        return JSONResponse(_queue.backlog(db_path))
+
+    @router.post("/heartbeat")
+    async def heartbeat(request: Request,
+                        x_research_token: str | None = Header(default=None)) -> JSONResponse:
+        _guard(x_research_token)
+        body = await request.json()
+        node = str(body.get("node_id") or "").strip()
+        if not node:
+            raise HTTPException(status_code=400, detail="node_id is required")
+        _queue.heartbeat(db_path, node, note=str(body.get("note") or ""))
+        return JSONResponse({"ok": True, "live_nodes": _queue.live_nodes(db_path)})
+
+    @router.post("/claim")
+    async def claim(request: Request,
+                    x_research_token: str | None = Header(default=None)) -> JSONResponse:
+        _guard(x_research_token)
+        body = await request.json()
+        node = str(body.get("node_id") or "").strip()
+        if not node:
+            raise HTTPException(status_code=400, detail="node_id is required")
+        outcome = _queue.claim(db_path, node_id=node,
+                               lease_minutes=int(body.get("lease_minutes") or 30))
+        if not outcome.ok:
+            return JSONResponse({"ok": False, "reason": outcome.reason}, status_code=204)
+        return JSONResponse(outcome.as_dict())
+
+    @router.post("/report")
+    async def report(request: Request,
+                     x_research_token: str | None = Header(default=None)) -> JSONResponse:
+        _guard(x_research_token)
+        body = await request.json()
+        outcome = _queue.report(db_path, task_id=str(body.get("task_id") or ""),
+                                node_id=str(body.get("node_id") or ""),
+                                result=body.get("result"),
+                                ok=bool(body.get("ok", True)),
+                                error=str(body.get("error") or ""))
+        return JSONResponse(outcome.as_dict(), status_code=200 if outcome.ok else 404)
+
+    return router
+
+
 def build_router(service: RadarService | None = None) -> APIRouter:
     svc = service or RadarService()
     # 启动即收孤：上一世的服务若被强杀，它的子进程可能还活着并占着 CPU/IO（第 10 轮的实测故障）。

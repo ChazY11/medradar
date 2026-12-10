@@ -1628,6 +1628,10 @@ def create_app(
             radar_service = RadarService(resolved_radar)
             radar_router = build_router(radar_service)
             app.include_router(radar_router)
+            # PROACTIVE-001 研究节点接口：令牌缺失时一律 503，挂上不改变现有行为。
+            from ..radar.api import build_research_router
+
+            app.include_router(build_research_router(radar_service))
             # Reader-facing pages are mounted at the site root, before the SPA catch-all below.
             # A device dossier under /api/... is a page nobody finds; this is the entry a person
             # types, links and shares. The page layer reads the technology map through the same
