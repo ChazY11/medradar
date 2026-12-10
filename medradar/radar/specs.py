@@ -354,7 +354,21 @@ def extract_parameters(text: str, *, document: str = "",
 #: Sections most likely to state a parameter. ``device_description`` is the manufacturer's own
 #: description; the others give the operating context. Reading only these keeps a number from an
 #: unrelated boilerplate paragraph out of the result.
-SPEC_SECTIONS = ("device_description", "indications", "principles_of_operation",
+#:
+#: Round 647. **Two sections that carry most of the numbers were missing.**
+#:
+#: Measured 2026-12-10 on `K133006` (a laser system): `device_description` holds 3 values
+#: (`980nm`, `1064nm`, `1470nm`) and `intended_use` holds **26** (`810nm`, `808nm`, …) — and the page showed
+#: no specification block at all, because `intended_use` was not in this tuple. Across the corpus, 12,577 of
+#: 44,632 summaries with sections contain a value with a physical unit; only the ones whose numbers happened to
+#: land in these six section names were ever read.
+#:
+#: `performance_data` matters more than its name suggests: it is where a manufacturer states the measured
+#: bench results (burst pressure, flow rate, tensile strength), which is exactly what 「公开技术参数」 asks for.
+#: The risk of adding it — statistical counts read as specifications — is bounded by `extract_parameters`,
+#: which already rejects values that are physically impossible and reports how many it dropped.
+SPEC_SECTIONS = ("device_description", "intended_use", "indications", "performance_data",
+                 "bench_testing", "principles_of_operation",
                  "specifications", "technical_description", "measurand")
 
 def specs_from_sections(identifier: str, sections: Mapping[str, str]) -> DeviceSpecs:
