@@ -215,6 +215,41 @@ def successors(connection: sqlite3.Connection, predicate_k: str) -> list[dict[st
     return [dict(row) for row in rows]
 
 
+def generation_diff(old_by_quantity: Mapping[str, list], new_by_quantity: Mapping[str, list]
+                    ) -> dict[str, list[dict[str, str]]]:
+    """Align two generations by 量 and say what changed. Pure: takes two `by_quantity` mappings.
+
+    Measured 2026-12-10 before writing this: of 4,000 lineage edges, only **256 have both documents on disk**
+    and 46 of those yield parameters on both sides. So this function runs on a small set — and the honest
+    reason for the smallness is document coverage, not the diff.
+
+    A 量 present on one side only is `new` or `gone`, **not** `changed` — a parameter the predecessor never
+    stated is not a parameter that moved. Values are compared as `value unit` strings: `8 Fr` and `8.0 Fr` are
+    reported as different, because normalising them here would claim a precision the documents do not show.
+    """
+    out: dict[str, list[dict[str, str]]] = {"changed": [], "new": [], "gone": []}
+    for quantity in sorted(set(old_by_quantity) | set(new_by_quantity)):
+        old = {f"{i.get('value')} {i.get('unit')}".strip() for i in (old_by_quantity.get(quantity) or [])}
+        new = {f"{i.get('value')} {i.get('unit')}".strip() for i in (new_by_quantity.get(quantity) or [])}
+        if quantity not in (old_by_quantity or {}):
+            out["new"].extend({"quantity": quantity, "value": v} for v in sorted(new))
+            continue
+        if quantity not in (new_by_quantity or {}):
+            out["gone"].extend({"quantity": quantity, "value": v} for v in sorted(old))
+            continue
+        # Round 731. **Reporting the same 量 three times contradicts itself.** The first version put
+        # `length 8 Fr → 9 Fr` under `changed` *and* `9 Fr` under `new` *and* `8 Fr` under `gone` — a reader
+        # would see one change described as an addition, a removal and a change at once. A 量 present on both
+        # sides with no shared value is **one** entry: the change.
+        if old and new and not (old & new):
+            out["changed"].append({"quantity": quantity,
+                                   "value": f"{'、'.join(sorted(old))} → {'、'.join(sorted(new))}"})
+            continue
+        out["new"].extend({"quantity": quantity, "value": v} for v in sorted(new - old))
+        out["gone"].extend({"quantity": quantity, "value": v} for v in sorted(old - new))
+    return out
+
+
 def coverage(connection: sqlite3.Connection) -> dict[str, Any]:
     """How much of the corpus this table actually describes — never report edges without this."""
     try:

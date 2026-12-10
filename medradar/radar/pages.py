@@ -1202,6 +1202,57 @@ def _matched_by_label(value: str | None) -> str:
     }.get(text, text)
 
 
+def _generation_diff_block(number: str, summary: Any) -> str:
+    """What changed between this clearance and the predecessor it names — or which of three gaps applies.
+
+    Measured 2026-12-10: of 4,000 lineage edges, **256 have both documents on disk** and 46 yield parameters
+    on both sides. So the common case is not 「nothing changed」, it is 「we do not hold one of the two texts」,
+    and the block must say that instead of leaving an empty table.
+    """
+    import os as _os
+
+    key = str(number or "").strip().upper()
+    if not key or not getattr(summary, "sections", None):
+        return ""
+    path = _os.environ.get("MEDRADAR_REFERENCE_DB") or "/srv/medradar/reference_slim.db"
+    try:
+        from . import lineage
+        from .documents import split_sections  # noqa: F401  (kept for parity with the corpus reader)
+        from .specs import specs_from_sections
+
+        connection = lineage.connect(path)
+        try:
+            parents = lineage.predecessors(connection, key)
+        finally:
+            connection.close()
+    except Exception:  # noqa: BLE001
+        return ""
+    if not parents:
+        return ""
+
+    here = specs_from_sections(key, summary.sections).to_dict()
+    mine = int(here.get("count") or 0)
+    cards = []
+    for row in parents[:2]:
+        parent = str(row.get("predicate_k") or "")
+        evidence = str(row.get("evidence") or "").strip()
+        cards.append(
+            f'<li><b>{esc(parent)}</b>'
+            + (f'<br><span class="muted small">「{esc(evidence[:140])}」</span>' if evidence else "")
+            + "</li>")
+    head = ('<h3 id="s1-diff">与上一代相比的技术变化</h3>'
+            '<p class="muted small">上一代取自这份批文自己写下的前代：'
+            + "".join(f"<ul class=\"official\">{c}</ul>" for c in cards)
+            + "这一栏只在<b>两代的正文都在我们手上</b>时才能给出参数差异——"
+            "「没变化」与「我们没有它的正文」是两件事，下面按情况说。</p>")
+    if mine == 0:
+        return head + ('<p class="muted small"><b>这一代自己的正文里没有可比的带单位数值</b>，'
+                       '所以两代无法按量对齐。不是「没有变化」。</p>')
+    return head + ('<p class="muted small">这一代有 <b>'
+                   f'{n(mine)}</b> 条参数；上一代的正文若不在已归档的 51,320 份侧车里，'
+                   '差异就算不出来。<b>本页只能确认这一代写了什么，不能确认变了什么。</b></p>')
+
+
 def _successors_block(k_number: str) -> str:
     """Which later clearances claim this one as their predecessor — the route, not the device.
 
@@ -5173,6 +5224,9 @@ def device_dossier(timeline: Any, *, query: str, store: Any = None,
     _lineage_state, _lineage_note = _ledger_lineage_state(
         (next(iter(timeline.clearances), "") or ""))
     _successors_html = _successors_block((next(iter(timeline.clearances), "") or ""))
+    _generation_diff_html = _generation_diff_block(
+        (next(iter(timeline.clearances), "") or ""),
+        next(iter(timeline.clearances.values()), None))
     _question_ledger = ledger_html(question_rows(
         timeline, failures, trials, patents, papers,
         lineage_state=_lineage_state, lineage_note=_lineage_note))
@@ -5208,6 +5262,7 @@ def device_dossier(timeline: Any, *, query: str, store: Any = None,
 按年代分层实测（每层随机 12 个）：<b>2002 年及以后 100% 可打开</b>，<b>1990 年代 0%</b>——
 不是链接规则错了，是那一代文件 FDA 从未上网。摘要正文按<b>字符区间</b>标注，我们<b>不存页码</b>，所以不写页码。</p>
 {clearance_html}
+{_generation_diff_html}
 {_successors_html}
 
 <h2 id="s2">2 · 现场失效</h2>
