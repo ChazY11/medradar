@@ -1810,6 +1810,27 @@ def _patent_card(history: Any) -> str:
             f'<tbody>{rows}</tbody></table></div>')
 
 
+def _patent_tier_line() -> str:
+    """Round 729. **State which level of evidence a patent list actually is, before any count.**
+
+    Measured 2026-12-10 (kept in `docs/radar/DELIVERY_20.md`):
+
+    | level | what it is | size | verdict |
+    | --- | --- | --- | --- |
+    | C1 company assignee | the patent's assignee is this device's maker | 271 assignees / 991 patents | possible, but it says 「this company holds these」, **not** 「they cover this device」 |
+    | C2 title text hit | a product name inside a patent title | 151 candidates, all extraction debris (`s and`, `or system`) | impossible: `bulk_patent` has titles only, no abstracts |
+    | D practised by the product | the patent is used in this device | 0 | unprovable from public data — 「无法证实」, not 「没有」 |
+
+    A bare 「N 件专利」 lets the reader assume D. This line sits in front of the count so the number cannot be
+    read as the stronger claim.
+    """
+    return ('<b>级别</b>：C1 <b>公司级受让人匹配</b>——这些专利属于这家公司，'
+            '<b>不说明它们覆盖这台器械</b>。'
+            '专利标题里出现产品名的那一档（C2）我们的语料做不到（只有标题、无摘要）；'
+            '「专利实际应用于这台产品」（D）在公开资料里<b>无法证实</b>——'
+            '这是「无法证实」，不是「没有」。')
+
+
 def _patent_source_line(patents: Any) -> str:
     """Where the patent count came from. Round 616: two sources now, and they mean different things.
 
@@ -5201,6 +5222,7 @@ def device_dossier(timeline: Any, *, query: str, store: Any = None,
 {trial_html}
 
 <h2 id="s4">4 · 专利</h2>
+<p class="muted small">{_patent_tier_line()}</p>
 <p class="muted small">{_patent_source_line(patents)}</p>
 {patent_html}
 <p class="muted small"><b>这些专利与这台器械的关系，只有公司级。</b>
