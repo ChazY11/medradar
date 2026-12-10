@@ -44,7 +44,7 @@
 | **L3** | 研究队列（租约/去重/幂等） | **OPERATIONAL**（R6） | 生产库已建 `research_task` / `research_node` / `research_report`；20 条任务入队、5 条执行完毕 |
 | L3 | 事件→自动研究 | **OPERATIONAL**（R7） | 30 天 319 条事件里 **195 条（61.1%）** 带提交号（188 个不同提交号），全部 `regulatory_approval` |
 | L3 | 研究成果（九节三态） | **OPERATIONAL**（R7） | `research_report` 5 份：P010031（事实 6/缺口 6/证据 3）· P110028（4/6/3）· P170038（11/5/4）· P840001 · P250022 |
-| L3 | 成果进产品页 | **NOT IMPLEMENTED** | 报告已落库，`/device` 还没读它——R8 的第一件事 |
+| L3 | 成果进产品页 | **OPERATIONAL**（R8） | `/research` 200（5 条记录互链）· `/research/P010031` 200（九节）· `/research/K999999` 404 带原因；第一版部署后仍 404，是 alpha 白名单没加，不是路由没注册 |
 | L3 | 常驻研究循环 | PARTIAL | 现在靠 `research-run` 批跑；尚未进 systemd timer，跑不跑取决于谁调 |
 | **L4** | 图谱投影 | OPERATIONAL | 174,500 节点 / 152,180 边；materialize 每批 400 观测、0 错误（R3 后） |
 | L4 | 跨源语义关系等级 | PARTIAL | 边带 confirmation（confirmed/candidate）+ evidence_id；**无「已证实/候选/假设」三档在页面上的一屏呈现** |
@@ -63,6 +63,7 @@
 | R4 | 五层到底做到哪一步 | 本文（实测矩阵） | 见 §二 |
 | R5 | openalex 732 次连败 | 适配器不记 `retry-after: 13315`，调度器按「失败越多间隔越短」规则 **每 15 分钟**重试一次永不可能成功的请求；现在记录 `retry_after_at` 并按它延后，日志写明「deferred until T」 | 生产 openalex 直连实测 429 + `retry-after: 13315`、`x-ratelimit-remaining: 0` |
 | R6 | 研究队列在生产不存在 | 队列代码有租约/去重/失败上限，却没有任何入口。建表 + `research-enqueue` / `research-run` / `research-audit` 三个命令 | 生产：20 条任务入队、5 条执行完成，`research_report` 5 份 |
+| R8 | 研究成果没有页面 | 九节记录只在表里，`/research` 404。两个页面 + 一个原因码；部署后仍 404，**根因是 alpha 网关把未列入白名单的路径故意 404**（「隐形优于未授权」），把 `/research` 与 `/research/` 加进去才对 | `curl` 实测：列表 200 · 详情 200（5,012 B）· 未知提交号 404 带下一步 |
 | R7 | 事件无法变成研究 | **可研究率 61.1%**：30 天 319 条事件里 195 条带提交号（188 个不同提交号）；九节三态记录首次落库 | P010031（事实 6/缺口 6/证据 3）· P110028（4/6/3）· P170038（11/5/4）· P840001 · P250022 |
 
 **共 12 个 commit / 5 个 PR（#420 #421 #423 #424 #425），每个 PR 带测量与测试。**
