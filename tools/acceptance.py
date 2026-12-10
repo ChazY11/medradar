@@ -27,6 +27,7 @@ producing.
 from __future__ import annotations
 
 import argparse
+import time
 import re
 import sys
 import urllib.parse
@@ -207,6 +208,12 @@ def main(argv: list[str] | None = None) -> int:
     # already learned this the hard way: one list gave 0 %, 6 % and 33 % depending on its order.
     parser.add_argument("--sample", type=int, default=0,
                         help="take this many device keys at random from the register instead of --device")
+    # Round 751. **Fifty back-to-back fetches trip the app's own rate limiter, and 49 of 50 came back 429.**
+    #
+    # The three-state report stayed honest (0 failures, 49 unchecked) — but a sampler that can only check one device
+    # is not a sampler. The fetch tools in this repository have paced themselves for the same reason; the harness
+    # now does too.
+    parser.add_argument("--sleep", type=float, default=1.2, help="seconds between page fetches")
     parser.add_argument("--seed", type=int, default=0, help="seed for --sample, so a failure is reproducible")
     parser.add_argument("--timeout", type=float, default=300.0)
     parser.add_argument("--corpus", default="/srv/medradar/intel/corpus510k",
@@ -241,7 +248,9 @@ def main(argv: list[str] | None = None) -> int:
     total = 0
     unchecked = 0
     passed = 0
-    for device in devices:
+    for index, device in enumerate(devices):
+        if index and args.sleep:
+            time.sleep(max(0.0, args.sleep))
         failures, checked = check_device(args.base, device, args.timeout, args.db, args.corpus)
         if not checked:
             unchecked += 1
