@@ -4630,7 +4630,21 @@ def device_dossier(timeline: Any, *, query: str, store: Any = None,
             f'<tbody>{direct_cells}</tbody></table></div>')
 
     if papers and getattr(papers, "papers", 0):
-        level = "设备名匹配" if getattr(papers, "level", "") == "device" else "公司级匹配（不等于这台设备）"
+        # Round 687. **「设备名匹配」 reads as 「we matched this device」, and it is a substring hit in full text.**
+        #
+        # Measured 2026-12-10 on `/device?query=K111958` (TETRIC EVOCERAM BULK FILL, a resin composite): the card
+        # said 「1 篇 · 设备名匹配」 and the paper was *Linear and Angular Deviations of Complete-Arch Digital
+        # Implant Impressions* — a dental impression study that happens to mention the brand name in its body.
+        # Nothing about it studies this product. The sentence above the table already said 「提到名称不等于研究
+        # 这台设备」, but the **number and its label** are what a reader scans, and 「设备名匹配」 implies a match
+        # to the device rather than to a string.
+        #
+        # The title-level lane (`papers.direct`) is the one that means 「studies it」; it is rendered separately
+        # above and says so. This lane is full-text mention, which is C-grade evidence at best — so it is labelled
+        # by what it is.
+        level = ("正文提到品牌名（不是标题级）"
+                 if getattr(papers, "level", "") == "device"
+                 else "公司级匹配（不等于这台设备）")
         rows = "".join(
             f'<tr><td>{esc((item.get("year") or "—")[:10])}</td>'
             # Round 211: `_degraded_source_url` already knew how to turn a PMC id or a DOI into a

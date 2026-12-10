@@ -150,9 +150,15 @@ def question_rows(timeline: Any, failures: Any, trials: Any, patents: Any, paper
     add("哪些论文直接研究它", "§5 相关论文",
         "有" if direct_papers else "我们没取到",
         f"{direct_papers} 篇标题级" if direct_papers else "已入库的论文里没有提到这个名称")
+    # Round 687. The count alone was ambiguous: `K111958` printed 「共 1 篇，其中标题级 0 篇」 and the one paper
+    # was a dental-impression study that names the brand in passing — nothing about it explains this product's
+    # principle, and the row implied otherwise by calling the lane 「解释其基础原理」 at all. The text now says
+    # which lane the number comes from.
     add("哪些论文解释其基础原理", "§5 相关论文",
         "部分" if paper_count else "我们没取到",
-        f"共 {paper_count} 篇，其中标题级 {direct_papers} 篇" if paper_count else "已入库的论文里没有提到这个名称")
+        (f"共 {paper_count} 篇<b>正文提及</b>（标题级 {direct_papers} 篇）——正文提到不等于解释原理，"
+         "这几篇需要人读标题判断")
+        if paper_count else "已入库的论文里没有提到这个名称")
     # 10. Patents — company-level only, and the row says so.
     add("哪些专利可能相关", "§4 专利",
         "部分" if patent_count else "我们没取到",
