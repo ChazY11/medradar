@@ -785,3 +785,58 @@ ecompute_event_ids.py --apply 跑通：**已改写 13 条 · 删除真重复 66 
 （
 egulatory_approval|2026-11-10| 有 8 个不同产品）。**真数字是 66。** 备份在
 /srv/medradar/data/radar/radar.db.bak-before-624。
+
+
+---
+
+## 2026-12-10 · 4,274 份 510(k) 摘要的「产品是什么」一直在文件里，只是移位了
+
+`/device?query=K263827`（FARA DRIVE+ Steerable Sheath）一直说：
+
+```
+这份文件有正文（下面给了字数），但我们没能把它分成章节——卡在我们的分段器，不是原文没有内容。
+... PDF 字体编码错乱。                              sections_present_but_not_split
+```
+
+那句话对了一半。`Enclosure` 之后的正文是：
+
+```
+)$5$'5,9(                        → FARA DRIVE
+6WHHUDEOH 6KHDWK                 → Steerable Sheath
+%RVWRQ 6FLHQWLILF &RUSRUDWLRQ    → Boston Scientific Corporation
+```
+
+每个字母正好 **+29**（`6`+29=`S`，`W`+29=`t`，`H`+29=`e`）。打印字体的 ToUnicode 映射错了，产生的
+是一个可逆的 Caesar 移位。
+
+**解码后，同一个文件从 0 个 section 变成 7 个**：
+
+```
+['applicant_identity', 'device_description', 'indications', 'intended_use',
+ 'performance_data', 'predicate_comparison', 'sterilization']
+```
+
+`device_description` 里就是答案：
+
+> The FARADRIVE Steerable Sheath is used to facilitate access to the vasculature and into the chambers of the
+> heart. The handle is furnished with a rotating Actuator Knob that enables a single plane unidirectional
+> deflection and has the ability to actively straighten the distal end of the FARADRIVE Sheath curve when
+> rotated.
+
+这句话直接回答 17 个问题里的第 1（产品是什么）、2（原理）、3（部件：Actuator Knob / hemostasis valve /
+three-way stopcock / distal vent holes / dilator）、4（机械能 + transseptal）、6（predicate comparison 表）。
+
+**规模**：抽样 400 份，36 份（9%）带移位特征 → 全库 47,496 份里约 **4,274 份**。和此前测的
+「3,729 份有正文但分不出章节」高度吻合。
+
+**恢复的是字母、空格、标点；恢复不了的是数字**——数字用另一套字体，映射是丢失而不是移位。
+`CFR Part 870.1280` 解出来是 `CFR Part`，`K263827` 是 `K`。所以 `DocumentRecord.text_was_shifted` 会跟着
+sidecar 走，页面必须标注「这段文字是恢复出来的，数字缺失」。
+
+**本轮做到哪一步**：`medradar/radar/pdf_shift.py` + `documents.py` 在分段前解码 + 6 条测试，已部署，
+真文件验证 0→7 个 section。
+
+**没做到**：**页面还没变。** `sections` 是采集时写进 sidecar 的，而 `510k_summary_K263827.json` 是旧代码写
+的。要看到效果必须回填 sidecar 的 `sections`（读现有 `.txt`，解码，重算，写回，带 `.bak`）。那是下一轮。
+
+**回填前不要声称这一页修好了。** 代码对了，数据还是旧的。
