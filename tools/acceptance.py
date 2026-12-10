@@ -220,7 +220,15 @@ def main(argv: list[str] | None = None) -> int:
         finally:
             connection.close()
         random.seed(args.seed)
-        devices.extend(random.sample(keys, min(args.sample, len(keys))))
+        # Round 749b. **`udi_device.device_key` is stored as `di:0019…`; the page wants the bare digits.**
+        #
+        # Measured 2026-12-10 on the first sampled run: all eight keys came back 「没有找到」 because
+        # `/device?query=di:00190376358130` is not a query the page resolves — the bare `00190376358130` renders a
+        # full device page with the sixteen-row ledger. Every sample would have failed for my input format, not for
+        # the product. Fifth time this session that a "failure" was the instrument.
+        devices.extend(
+            key.split(":", 1)[-1].strip()
+            for key in random.sample(keys, min(args.sample, len(keys))))
     if not devices:
         devices = ["K263827", "K203293", "K231029", "K100037", "K242952"]
 
