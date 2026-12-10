@@ -4333,13 +4333,27 @@ def device_dossier(timeline: Any, *, query: str, store: Any = None,
     # sample keyed by assignee string, while the European Publication Server rows are publications keyed by
     # the applicant **as printed**. A reader who sees 「12 专利」 must know which of the two it is, because
     #「12 件美国授权」and「12 件欧洲公开」are not the same claim about a company's position.
+    # Round 700. **The card said 「9 专利」 with no qualifier, while §4 and the ledger both said 公司级.**
+    #
+    # Measured 2026-12-10, the six cards on `/device?query=K263827`:
+    #
+    #     1 批文 · 0 规格条目 · 0 失效记录 · 855 在研试验 公司级 · 9 专利 · 0 相关论文
+    #
+    # `855 在研试验` carries 「公司级」 because trials come from a sponsor query; `9 专利` carries nothing even
+    # though its rows are assignee-level, which the ledger row and §4 both state. A reader skimming the top takes
+    # 9 as a fact about this device — the same overstatement this file's own comment (round 84, on trials)
+    # forbids. The patent lane now says which lane it is; the source label (`欧洲公开`, `含其他写法`) appends
+    # rather than replaces, because those answer a different question.
     _patent_method = getattr(patents, "method", "") if patents else ""
+    _patent_scope = "公司级" if getattr(patents, "patents", 0) else ""
     if _patent_method == "epo_publication_server":
-        patent_note = "欧洲公开"
+        patent_note = " · ".join(x for x in (_patent_scope, "欧洲公开") if x)
     elif _patent_method:
-        patent_note = "含其他写法" if (patents and getattr(patents, "variants", None)) else ""
+        patent_note = " · ".join(
+            x for x in (_patent_scope,
+                        "含其他写法" if (patents and getattr(patents, "variants", None)) else "") if x)
     else:
-        patent_note = ""
+        patent_note = _patent_scope
 
     summary_cards = "".join([
         card(len(timeline.clearances), "批文"),

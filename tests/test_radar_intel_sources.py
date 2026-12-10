@@ -18704,8 +18704,11 @@ def test_a_zero_patent_card_is_explained_where_the_other_zeros_are():
     assert "专利 0：专利表没有导入" in pages
     # 设计：0 不加标注（否则「0 失效记录 · 品牌族匹配」是噪音）
     assert 'if note and n(value) != "0" else ""' in pages
-    # 卡片仍保留「含其他写法」这个**非零**时的限定
-    assert 'patent_note = "含其他写法" if (patents and getattr(patents, "variants", None)) else ""' in pages
+    # Round 700: the note now carries the lane as well as the source label, and it is built by joining parts
+    # rather than by one literal assignment. Assert the behaviour a reader depends on — the card says 公司级
+    # when there are patents, and the source label appends rather than replaces.
+    assert '"公司级" if getattr(patents, "patents", 0) else ""' in pages
+    assert "含其他写法" in pages and "欧洲公开" in pages
 
 
 def test_the_timeline_no_longer_claims_patents_have_no_date():
