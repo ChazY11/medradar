@@ -533,9 +533,39 @@ def _patents(store, group: Group) -> dict[str, Any]:
         # same group. Both were true of different quantities and neither said which.
         known = False
         try:
+            # Round 673. **The denominator was in the table under a different spelling of the same company.**
+            #
+            # Measured 2026-12-10 on `/company?q=Medtronic`: all four search names printed 「自报 — · 已落库 0 ·
+            # 尚未记下」, while `patent_query_total` held
+            #
+            #     MEDTRONIC, INC.               reported=125,048  fetched=80
+            #     MEDTRONIC SOFAMOR DANEK, INC. reported=124,172  fetched=80
+            #
+            # The harvester keys its row by the exact string it sent to the source — upper-cased, with the legal
+            # suffix and a comma — while this page searches with `Medtronic`. `WHERE assignee = ?` matched nothing,
+            # `known` stayed False, and the page told the reader 「源最近对这些名字返回 503」: a true sentence about
+            # a different problem, printed over numbers that existed.
+            #
+            # Same shape as round 664's `Boston Scientific` / `Boston Scientific Corporation`. The rule that keeps
+            # being relearned: **a row written by a collector is keyed by the collector's string, not by whatever
+            # the page happens to call the company.** Normalise both sides — strip the legal suffix and the
+            # punctuation, compare case-insensitively — and prefer the longest stored name so a specific row wins
+            # over a general one.
+            _norm = " ".join(
+                str(name).upper()
+                .replace(",", " ")
+                .replace(".", " ")
+                .replace("  ", " ")
+                .split())
+            for _suffix in (" INC", " LLC", " LTD", " CORP", " CORPORATION", " GMBH", " SRL", " LP", " PLC"):
+                if _norm.endswith(_suffix):
+                    _norm = _norm[: -len(_suffix)].strip()
             row = store.conn.execute(
-                "SELECT reported, fetched FROM patent_query_total WHERE assignee = ?",
-                (name,)).fetchone()
+                "SELECT reported, fetched FROM patent_query_total "
+                "WHERE upper(replace(replace(assignee, ',', ' '), '.', ' ')) LIKE ? "
+                "   OR ? LIKE '%' || upper(assignee) || '%' "
+                "ORDER BY length(assignee) DESC LIMIT 1",
+                (f"%{_norm}%", _norm)).fetchone()
             if row:
                 known = True
                 reported, fetched = int(row[0] or 0), int(row[1] or 0)
