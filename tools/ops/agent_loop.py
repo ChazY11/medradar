@@ -136,9 +136,19 @@ def run_round(repo: Path, objective: str, max_steps: int, log_dir: Path) -> dict
             "Start by reading whatever you need, make the change, run the real check, then finish_round.")},
     ]
     transcript: list[str] = [f"# round started {_now()}"]
+    log_dir.mkdir(parents=True, exist_ok=True)
+    round_log = log_dir / f"round-{_now().replace(':', '')}.md"
+
+    def flush() -> None:
+        """每步落盘：无人值守时，'正在做什么' 必须能在磁盘上看到，而不是只在进程内存里。"""
+        try:
+            round_log.write_text("\n".join(transcript) + "\n", encoding="utf-8")
+        except OSError:
+            pass
     final: dict[str, Any] = {"summary": "", "verified": False, "evidence": ""}
 
     for step in range(1, max_steps + 1):
+        print(f"  step {step}: calling model ({len(messages)} messages)", flush=True)
         response = _post({"model": MODEL, "messages": messages, "tools": TOOLS,
                           "tool_choice": "auto", "max_tokens": 8192})
         message = (response.get("choices") or [{}])[0].get("message") or {}
@@ -146,6 +156,7 @@ def run_round(repo: Path, objective: str, max_steps: int, log_dir: Path) -> dict
         messages.append({"role": "assistant", "content": message.get("content") or "",
                          "tool_calls": calls})
         transcript.append(f"\n## step {step}\nassistant: {(message.get('content') or '')[:1500]}")
+        flush()
 
         if not calls:
             transcript.append("no tool calls -> asking for finish_round")
@@ -183,19 +194,17 @@ def run_round(repo: Path, objective: str, max_steps: int, log_dir: Path) -> dict
                          "changed": str(args.get("changed", "")),
                          "remaining": str(args.get("remaining", ""))}
                 transcript.append(f"\n## finish_round\n{json.dumps(final, ensure_ascii=False)}")
-                log_dir.mkdir(parents=True, exist_ok=True)
-                (log_dir / f"round-{_now().replace(':', '')}.md").write_text(
-                    "\n".join(transcript) + "\n", encoding="utf-8")
+                flush()
                 return final
             else:
                 result = f"unknown tool {name!r}"
             transcript.append(f"tool {name}: {result[:1500]}")
+            print(f"  step {step}: {name} -> {result[:120]}", flush=True)
+            flush()
             messages.append({"role": "tool", "tool_call_id": call.get("id"), "content": result[:20000]})
 
     final["summary"] = final.get("summary") or "step budget exhausted without finish_round"
-    log_dir.mkdir(parents=True, exist_ok=True)
-    (log_dir / f"round-{_now().replace(':', '')}.md").write_text(
-        "\n".join(transcript) + "\n", encoding="utf-8")
+    flush()
     return final
 
 
