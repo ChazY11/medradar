@@ -1559,17 +1559,43 @@ def _clearance_block(number: str, summary: Any, specs: Mapping[str, Any] | None,
     if specs:
         by_qty = specs.get("by_quantity") or {}
         if by_qty:
-            spec_rows = "".join(
-                "<tr><td>{}</td><td>{}</td></tr>".format(
-                    esc(quantity),
-                    "、".join(esc(f"{item['value']} {item['unit']}") for item in items[:6]))
-                for quantity, items in list(by_qty.items())[:8])
+            # Round 724. **Grouped by 量 already, but the grouping hid most of the data.**
+            #
+            # Measured 2026-12-10 on `K231029`: 337 extracted parameters, five quantities, and the page showed
+            # six values per quantity across eight quantities — five numbers on screen. `by_quantity` was
+            # itself capped at 20 per group in `specs.py`, so 282 values never reached any renderer.
+            #
+            # Now every quantity is listed with its real count and its share, values up to 12 per group, and
+            # the remainder is stated. Each value keeps its own source sentence in a `title`, because a number
+            # without the clause it came from cannot be checked (round 720's lesson in the lineage table).
+            total = int(specs.get("count") or 0)
+            rows = []
+            for quantity, items in sorted(by_qty.items(), key=lambda kv: -len(kv[1])):
+                shown = items[:12]
+                values = "、".join(
+                    f'<span title="{esc(str(item.get("sentence") or ""))[:400]}">'
+                    f'{esc(str(item["value"]) + " " + str(item["unit"]))}'
+                    f'</span>'
+                    for item in shown)
+                rest = (f' <span class="muted small">另有 {len(items) - len(shown)} 条</span>'
+                        if len(items) > len(shown) else "")
+                share = f"{len(items) / total:.0%}" if total else ""
+                rows.append(
+                    f'<tr><td class="nw">{esc(quantity)}</td>'
+                    f'<td class="num">{n(len(items))}</td>'
+                    f'<td class="muted small">{share}</td>'
+                    f'<td>{values}{rest}</td></tr>')
+            spec_rows = "".join(rows)
+            sections = specs.get("document_sections") or []
+            where = ("　提取自：" + "、".join(f"<code>{esc(str(s))}</code>" for s in sections)
+                     if sections else "")
             spec_html = (
                 '<h3 id="s1-specs">厂家自己写的规格</h3>'
                 '<p class="muted small">从 510(k) 正文提取，不是第三方测得。'
-                f'本次提取 {n(specs.get("count"))} 条，'
-                f'丢弃 {n(specs.get("rejected_implausible"))} 条物理上不可能的数值。</p>'
-                '<table><thead><tr><th>量</th><th>数值</th></tr></thead>'
+                f'本次提取 <b>{n(total)}</b> 条，'
+                f'丢弃 <b>{n(specs.get("rejected_implausible"))}</b> 条物理上不可能的数值。'
+                f'按<b>量</b>归组，每组给出条数与占比；鼠标停在数值上可以看到它的原文句。{where}</p>'
+                '<table><thead><tr><th>量</th><th>条数</th><th>占比</th><th>数值（至多 12 条）</th></tr></thead>'
                 f"<tbody>{spec_rows}</tbody></table>")
     return f"""
 <div class="card">

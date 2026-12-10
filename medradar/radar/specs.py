@@ -402,7 +402,12 @@ def specs_from_sections(identifier: str, sections: Mapping[str, str]) -> DeviceS
     grouped: dict[str, list[dict[str, Any]]] = {}
     for parameter in result.parameters:
         grouped.setdefault(parameter.quantity, []).append(parameter.to_dict())
-    result.by_quantity = {key: value[:20] for key, value in grouped.items()}
+    # Round 724. **The 20-per-quantity cap deleted 282 of `K231029`'s 337 values before any page saw
+    # them.** Measured 2026-12-10: `count=337` but the groups summed to 55 (9 + 4 + 20 + 20 + 2). The
+    # page then took 6 per group and 8 groups, so a device with 337 public parameters displayed five
+    # numbers. Truncation belongs where the reader is — the page can page or collapse. The data layer
+    # keeps what was extracted.
+    result.by_quantity = {key: value[:600] for key, value in grouped.items()}
     result.rejected_examples = result.rejected_examples[:8]
     return result
 
