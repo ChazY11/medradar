@@ -598,9 +598,22 @@ def area_markdown(specialty: str, summary: Mapping[str, Any],
         if years:
             keys = sorted(years)
             total_year = sum(int(v or 0) for v in years.values()) or 1
-            top_key = max(years, key=lambda k: int(years[k] or 0))
-            share = 100.0 * int(years[top_key] or 0) / total_year
-            lines.append(f"> 报告日期 {keys[0]}–{keys[-1]}，其中 {top_key} 年占 {share:.0f}%——"
+            # Round 691. **Two years can tie for the most reports, and `max()` names one of them.**
+            #
+            # The sentence is about the shape of the year distribution — 「近年偏多」 is the point it makes — and
+            # naming a single year when two are level turns a statement about a trend into a false precision.
+            # Found by sweeping every `max(...)` and `ORDER BY … LIMIT 1` on the reader path after round 690:
+            # `/daily` named one of three tied signals, and this one had the same shape in an exported file, where
+            # a reader cannot re-sort anything to check.
+            _top_count = max(int(v or 0) for v in years.values())
+            _leaders = sorted(k for k, v in years.items() if int(v or 0) == _top_count)
+            share = 100.0 * _top_count / total_year
+            if len(_leaders) > 1:
+                _which = "、".join(_leaders) + " 年并列，各占"
+            else:
+                _which = _leaders[0] + " 年占"
+            lines.append(f"> 报告日期 {keys[0]}–{keys[-1]}，其中 {_which} {share:.0f}%"
+                         "（并列时按合计给出）——"
                          "因为我们的失效索引扫的是最近的报告文件，所以近年偏多；"
                          "这不是该领域变得更危险了。")
         lines.append("")
