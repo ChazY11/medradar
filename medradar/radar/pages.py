@@ -4176,7 +4176,7 @@ def _code_peers_block(peers: Mapping[str, Sequence[Mapping[str, Any]]], head: An
         # A table that exists and cannot be read is not "no peers"; tools/store_probe.py found this path
         # returning {} for both.
         if gap:
-            return ('<h2>同一产品码下还有谁</h2>'
+            return ('<h3>同一产品码下还有谁</h3>'
                     '<div class="gap"><b>这张表暂时读不出来。</b>'
                     '「每个产品码下注册最多的公司」由夜间任务重算，'
                     f'当前按页面的列读不出来（{esc(gap[:70])}），所以这里没有内容——'
@@ -4186,7 +4186,7 @@ def _code_peers_block(peers: Mapping[str, Sequence[Mapping[str, Any]]], head: An
         # (measured 2026-11-29 on EBH: 1,305 registered devices, 0 of them linked to a 510(k)).
         if codes:
             listed = "、".join(esc(code) for code in codes[:3])
-            return ('<h2>同一产品码下还有谁</h2>'
+            return ('<h3>同一产品码下还有谁</h3>'
                     '<div class="gap"><b>这个产品码下没有可比的对象。</b>'
                     f'{listed} 在注册表里有设备，但其中没有一台关联到 510(k) 批文，'
                     '所以「每个码下注册最多的公司」和「同类规模」都算不出来——'
@@ -4209,7 +4209,7 @@ def _code_peers_block(peers: Mapping[str, Sequence[Mapping[str, Any]]], head: An
             f'<span class="muted small"> 算于 {esc(stamp or "未知")}</span></h4>'
             f'<table><thead><tr><th>#</th><th>公司</th><th>设备数</th></tr></thead>'
             f'<tbody>{cells}</tbody></table></div>')
-    return ('<h2>同一产品码下还有谁</h2>'
+    return ('<h3>同一产品码下还有谁</h3>'
             '<p class="muted small">按注册设备数排前几位。这是"注册了什么"，不是销量、不是市场份额；'
             '同一台设备带多个产品码时会在各码下分别计入。</p>'
             + "".join(blocks))
@@ -4773,8 +4773,9 @@ def device_dossier(timeline: Any, *, query: str, store: Any = None,
      device's own record - measured on /device?query=K213506, the field word-cloud started at character 409 and 「1 · 批文与规格」 at 1008, so a
      reader holding a K number read about somebody else's literature before learning what approved this device. -->
 <h2>背景：这个领域和这个产品码</h2>
-<p class="muted small">下面两块是<b>背景</b>，不是这台器械的证据：左边/上面是领域内论文用词的分布，
-右边/下面是同一产品码下注册设备最多的公司。判断这台器械请看上面五节。</p>
+<p class="muted small">这一节是<b>背景</b>，不是这台器械的证据。两块内容：
+<b>这个领域的文献在谈什么</b>（论文里出现的词，不是技术判断），
+与<b>同一产品码下还有谁</b>（注册设备最多的公司）。判断这台器械请看上面五节。</p>
 {_field_topics_line(timeline, store)}
 {_code_peers_block(code_peers or {}, head, code_peers_gap)}
 
