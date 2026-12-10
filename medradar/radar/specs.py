@@ -391,7 +391,17 @@ def extract_parameters(text: str, *, document: str = "",
 #: which already rejects values that are physically impossible and reports how many it dropped.
 SPEC_SECTIONS = ("device_description", "intended_use", "indications", "performance_data",
                  "bench_testing", "principles_of_operation",
-                 "specifications", "technical_description", "measurand")
+                 # Round 740. **`sterilization` was excluded and it states real device limits.**
+                 #
+                 # Measured 2026-12-10 on the 27,614 documents with no parameters: 3,001 sampled, and the excluded
+                 # section that most often carries a number-with-unit is `sterilization` (101 of them). Running the
+                 # extractor on that section alone yields parameters for **754** documents — `270 °F`, `13,860 s`,
+                 # `0.77 mm`, `118.6 L` — values the manufacturer states about the device.
+                 #
+                 # Deliberately **not** added: `substantial_equivalence` (153) and `predicate_comparison` (54). Those
+                 # numbers describe the *predecessor*; folding them in would attribute another device's parameters
+                 # to this one, which is the substitution the founder forbids.
+                 "specifications", "technical_description", "measurand", "sterilization")
 
 def specs_from_sections(identifier: str, sections: Mapping[str, str]) -> DeviceSpecs:
     result = DeviceSpecs(identifier=identifier)
