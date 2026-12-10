@@ -619,3 +619,23 @@ observation 会静默跳过、ersion 会硬失败。**要验证需要打印失�
 
 **下一次的做法**（不再试第三次）：先给 insert_version_row 加 INSERT OR IGNORE，并在异常里带上
 observation_id 与 content_hash 的实际值。一个只报列名不报值的唯一约束错误，本身就是这个 bug 难查的原因。
+
+
+---
+
+## 2026-12-10 · 欧洲专利能查到，但页面上被美国批量表挡住（本轮的局限）
+
+patent_history 现在是「USPTO 优先，EPO 兜底」。实测后果：
+
+```
+库里有:  Alcon 1 件 · Coloplast 2 件 · SHIMADZU 1 件 · Boston Scientific 1 件
+命令行:  patent_history_european() 对这三家全部返回正确结果
+页面上:  /device?query=Alcon            → 「来源：专利数据库按受让人匹配」（USPTO）
+         /device?query=K263827          → 同上
+```
+
+原因：ulk_patent 里这几家都有记录，patent_history 第一次循环就 return 了，根本走不到 EPO 分支。
+
+**这不是缺陷，是我把两个不同的问题做成了二选一。**「这家公司在美国注册表里有几件授权」和「这家公司在欧洲公布了哪些技术」是两个可以同时为真的答案，读者要的是两个数字，不是一个优先级。
+
+**下一次**：PatentHistory 加一个 european: PatentHistory | None 字段（或改成 sources: list[...]），页面在卡片下并排列出两个来源和各自的条数。渲染那两行 _patent_source_line 已经能分辨来源，只需要让它被调用两次。
