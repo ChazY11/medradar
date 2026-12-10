@@ -1,4 +1,4 @@
-"""The source-adapter contract and the incremental run engine.
+﻿"""The source-adapter contract and the incremental run engine.
 
 An adapter answers three questions and nothing else:
 
@@ -330,6 +330,7 @@ def run_source(adapter: SourceAdapter, ctx: CollectContext, *, resume: bool = Tr
     if ctx.limit:
         counters["limit"] = int(ctx.limit)
 
+    rate_limited_until: str | None = None
     for scope in scopes:
         checkpoint = checkpoints.get(scope.scope_id) or {}
         cursor = checkpoint.get("cursor") if checkpoint else None
@@ -376,6 +377,17 @@ def run_source(adapter: SourceAdapter, ctx: CollectContext, *, resume: bool = Tr
                                                message=f"{scope.scope_id}: {type(error).__name__}: {error}",
                                                kind=kind, retryable=retryable,
                                                retry_after_at=retry_after_at)
+                    if retry_after_at:
+                        # Round 727. **A refusal that names a time applies to the whole source, not this scope.**
+                        #
+                        # Measured 2026-12-11 05:08-05:19: openalex said `retry-after: 13315` and the run went on to
+                        # the next eleven scopes anyway, one a minute, each answered the same way and each writing
+                        # its own failure row. Twelve wasted requests per run for a source that had already said
+                        # "not before midnight". The scopes are queries against one budget; the answer belongs to
+                        # the source.
+                        rate_limited_until = retry_after_at
+                        ctx.emit(f"[{source}] stopping the run: the source asked for {rate_limited_until}")
+                        break
                 elif kind == "BUDGET":
                     # A budget is this cycle's ceiling, not the source's health. Recording it as a
                     # failure is how `openalex` reached **2,304 consecutive failures** while every
@@ -465,7 +477,9 @@ def run_source(adapter: SourceAdapter, ctx: CollectContext, *, resume: bool = Tr
             counters["scopes_failed"] += 1
             scope_watermarks.pop(scope.scope_id, None)
             scope_inclusive.pop(scope.scope_id, None)
-        if interrupted:
+        # Round 727. A rate limit that named a time stops the *source*, not just this scope: the next scope is the
+        # same budget, and measured 2026-12-11 openalex spent twelve requests a run on answers it already had.
+        if interrupted or rate_limited_until:
             break
 
     elapsed = round(time.perf_counter() - started, 2)
@@ -530,3 +544,4 @@ def _max_moment(values: Sequence[str | None]) -> str | None:
     """Lexicographic max is chronological max for the ISO forms used as watermarks."""
     candidates = [str(v) for v in values if v]
     return max(candidates) if candidates else None
+
