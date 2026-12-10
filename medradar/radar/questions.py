@@ -52,7 +52,7 @@ def _clearance_text(timeline: Any) -> bool:
     return False
 
 
-def question_rows(timeline: Any, failures: Any, trials: Any, patents: Any, papers: Any) -> list[dict[str, Any]]:
+def question_rows(timeline: Any, failures: Any, trials: Any, patents: Any, papers: Any, lineage_state: str = "", lineage_note: str = "") -> list[dict[str, Any]]:
     """One row per question: what it is, where it is answered, and which kind of blank it is.
 
     Order follows the list the founder wrote, so a reader comparing the page against that list finds them in the
@@ -157,9 +157,21 @@ def question_rows(timeline: Any, failures: Any, trials: Any, patents: Any, paper
         "有" if spec_count else "我们没取到",
         f"{spec_count} 条" if spec_count else "摘要里没有带单位的数值")
     # 6. Generation change — the predicate claim.
-    add("与上一代相比的技术变化", "§1 血缘",
-        "有" if has_predicate else ("公开资料里没有" if clearances else "我们没取到"),
-        "" if has_predicate else "这份批文没有声称前代，也没有别的批文声称它是前代")
+    #
+    # Round 721. **This row asserted a negative the page could not support.** It printed
+    # 「这份批文没有声称前代，也没有别的批文声称它是前代」 whenever `has_predicate` was falsy, while the
+    # card beside it now distinguishes three states: edges exist / we read the text and it named no usable
+    # predecessor / we have not read the document at all. Measured 2026-12-10: `K263827`'s own text says
+    # `510k# K262165`, and this row still called that 「没有声称前代」.
+    #
+    # `lineage_state` and `lineage_note` come from the caller, which reads `k510_lineage`; when they are
+    # absent the old wording is kept so no other caller changes behaviour.
+    if lineage_state:
+        add("与上一代相比的技术变化", "§1 血缘", lineage_state, lineage_note)
+    else:
+        add("与上一代相比的技术变化", "§1 血缘",
+            "有" if has_predicate else ("公开资料里没有" if clearances else "我们没取到"),
+            "" if has_predicate else "这份批文没有声称前代，也没有别的批文声称它是前代")
     # 7. Materials and processes.
     add("新材料 / 新结构 / 新算法 / 新工艺",
         "§1（材料与工艺原文摘录）" if material_count else "§1 批文与规格",

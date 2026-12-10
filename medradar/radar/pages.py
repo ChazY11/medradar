@@ -1202,6 +1202,45 @@ def _matched_by_label(value: str | None) -> str:
     }.get(text, text)
 
 
+def _ledger_lineage_state(k_number: str) -> tuple[str, str]:
+    """The 17-question ledger's lineage row: (state, note), from `k510_lineage`, never asserted blind.
+
+    Round 721. Three states, matching the card: edges / read-and-silent / never read. Returns ("", "") when
+    the table cannot be opened, so the caller falls back to the older wording instead of inventing one.
+    """
+    import os as _os
+
+    key = str(k_number or "").strip().upper()
+    if not key:
+        return ("", "")
+    path = _os.environ.get("MEDRADAR_REFERENCE_DB") or "/srv/medradar/reference_slim.db"
+    try:
+        from . import lineage
+
+        connection = lineage.connect(path)
+        try:
+            parents = lineage.predecessors(connection, key)
+            children = lineage.successors(connection, key)
+            scan = lineage.scanned(connection, key)
+        finally:
+            connection.close()
+    except Exception:  # noqa: BLE001
+        return ("", "")
+    if parents or children:
+        bits = []
+        if parents:
+            bits.append(f"声称前代 {len(parents)} 个（{parents[0].get('predicate_k')} 等）")
+        if children:
+            bits.append(f"{len(children)} 份批文把它当作前代")
+        return ("有", "；".join(bits))
+    if scan:
+        return ("我们没取到",
+                f"读过这份正文的 {int(scan.get('predicate_sections') or 0)} 个前代段落，没有可用的前代编号"
+                "——正文写的是产品名而不是 K 号；不是「它没有前代」")
+    return ("我们没取到",
+            "这张表还没读到这一份——正文不在已归档的侧车语料里；不是「它没有声称前代」")
+
+
 def _lineage_hint(number: str) -> str:
     """This clearance's place in a lineage — with the three states kept apart.
 
@@ -4941,7 +4980,14 @@ def device_dossier(timeline: Any, *, query: str, store: Any = None,
 
     # Round 685. The 17-question ledger, built from the objects this page already holds. It opens no query
     # of its own; `questions.py` only counts what the sections produced.
-    _question_ledger = ledger_html(question_rows(timeline, failures, trials, patents, papers))
+    # Round 721b. The ledger's lineage row must use the same three states the card does, or the page
+    # contradicts itself: measured 2026-12-10, `K263827`'s card said 「这张表还没读到这一份」 while this
+    # table still said 「这份批文没有声称前代」.
+    _lineage_state, _lineage_note = _ledger_lineage_state(
+        (next(iter(timeline.clearances), "") or ""))
+    _question_ledger = ledger_html(question_rows(
+        timeline, failures, trials, patents, papers,
+        lineage_state=_lineage_state, lineage_note=_lineage_note))
     body = f"""
 {_device_crumbs(head)}
 <h1>{esc(head.brand_name or head.version_or_model or query)}</h1>
