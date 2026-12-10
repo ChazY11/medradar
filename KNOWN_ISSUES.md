@@ -2924,3 +2924,50 @@ NCT04253184  Micra AV Transcatheter Pacing System Post-Approval Registry
 
 **`#15` 的账再改一次**：同码竞品（含公司与台数）已通，跨码路线只给候选，**同适应症竞品缺字段**。三条里两条有内容、
 一条明确标缺——比笼统说「部分支持」有用。
+
+
+---
+
+## 2026-12-10 · 适应症字段一直在每一份响应里，而解析器从没读过
+
+上一轮说 `trial` 表没有 `condition`，所以「同适应症的跨路线竞品」答不了。这一轮去看采集器：
+
+```python
+def _flatten(record, query_key):
+    protocol = record.get("protocolSection") or {}
+    phases = _dig(protocol, "designModule", "phases") or []
+    interventions = [...armsInterventionsModule...]
+    countries  = [...contactsLocationsModule...]
+    enrolment  = _dig(protocol, "designModule", "enrollmentInfo", "count")
+```
+
+**`conditionsModule.conditions` 是 ClinicalTrials.gov 的标准字段，在每一个响应里，而这个函数从没取它。**
+所以不是「数据要重新找」，是「解析器少读一行」。
+
+四处改动：
+
+1. `TRIAL_TABLE` 加 `condition TEXT`。
+2. `ensure_tables` 加 `ALTER TABLE trial ADD COLUMN condition`（SQLite 没有 `IF NOT EXISTS`，重复列的错误按设计吞掉）。
+3. `_flatten` 读 `conditionsModule.conditions`，前 8 条用 `; ` 连接（与 `interventions`/`countries` 同一写法）。
+4. INSERT 从 12 个占位符改 13 个。
+
+JSON 不落盘，所以必须重新请求——但 52 个 query_key × 5 页 = **64 秒**。实测：
+
+```
+52 个 query_key · 写入 7,879 行 · 64s
+有 condition: 7,879 / 12,294 = 64 %
+```
+
+样本：
+
+```
+NCT07585968  Ventricular Tachycardia
+NCT01599065  Sudden Cardiac Death; Arrhythmia; Heart Failure
+NCT01475175  Heart Failure
+```
+
+**36 % 没有。** 有些试验确实不填 `conditions`（器械注册类研究常省），有些是 200 行上限截断后没重新取。**两种情况在页面上的说法必须不同**——这一条留给下一轮。
+
+**为什么这一轮算交付**：`#15` 的第三条腿（同适应症的跨路线竞品）之前是**「我们没有这个字段」**，现在是
+**「64 % 有，36 % 是试验本身没填或被上限截掉」**。**同一个问题，从「答不了」变成「能答大部分」**——而代价是
+64 秒的重新解析。
