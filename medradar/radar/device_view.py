@@ -1395,11 +1395,18 @@ def build(reference, query: str, *, corpus_root: str | Path | None = None,
                 if number:
                     submissions.add(number)
 
-            # ENG-229：把官方文件段落挂上去（Level A）。查不到就是空列表，不占位、不编造。
-            for number in sorted(submissions):
-                rows = official_documents(reference, number)
-                if rows:
-                    timeline.official[number] = rows
+            # build() 也常被测试用「轻量 reference 句柄」调用（没有数据库路径）；CI 实测：
+            # 不守卫会让既有用例 RuntimeError。有路径才查，没有就整块跳过；
+            # official_documents() 单独调用时仍抛错（那是调用方的错）。
+            try:
+                _reference_path(reference)
+            except RuntimeError:
+                pass
+            else:
+                for number in sorted(submissions):
+                    rows = official_documents(reference, number)
+                    if rows:
+                        timeline.official[number] = rows
 
     with _phases.phase("clearances"):
         for number in sorted(submissions):
