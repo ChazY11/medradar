@@ -89,6 +89,25 @@ SECTION_HEADINGS: Mapping[str, tuple[str, ...]] = {
 SNIPPET_LIMIT = 1200
 
 
+#: 指令想覆盖、但**在真实官方文件里从不用作段落标题**的概念（ENG-224 实测三份文件）：
+#:
+#:   Technological Characteristics   三份文件出现 0 次（老的 510(k) 模板才用这个词）
+#:   Substantial Equivalence         只出现在叙述句里：「FDA's issuance of a substantial
+#:                                   equivalence determination does not mean …」
+#:   Clinical Studies / Clinical Data 只出现在「please see Section X」这类句子中
+#:   Materials                       只出现在「Sheath and dilator materials」与项目符号里
+#:
+#: 把它们当成标题去匹配，会切出**假段落**——正是指令 §10 禁止的「用低质量匹配制造功能强大的假象」。
+#: 所以：`SECTION_HEADINGS` 只放真的会当标题的写法；这张表单独记「概念存在但无标题」，
+#: 覆盖率的分子分母都按**真实标题**算，不按概念算。
+CONCEPTS_WITHOUT_HEADING: Mapping[str, str] = {
+    "technological_characteristics": "实测三份文件 0 次（旧版 510(k) 模板用词）",
+    "substantial_equivalence": "只出现在叙述句，不作标题",
+    "clinical_studies": "只出现在「see Section X」这类句子",
+    "materials": "只出现在正文短语与项目符号，不作标题",
+}
+
+
 @dataclass(frozen=True)
 class Document:
     product_id: str
@@ -283,6 +302,11 @@ def coverage(connection: sqlite3.Connection) -> dict[str, Any]:
     sections = connection.execute("SELECT COUNT(*) FROM fda_document_section").fetchone()[0]
     names = [row[0] for row in connection.execute(
         "SELECT DISTINCT section_name FROM fda_document_section ORDER BY 1")]
+    heading_targets = len(SECTION_HEADINGS) - len(
+        [n for n in CONCEPTS_WITHOUT_HEADING if n in SECTION_HEADINGS])
     return {"documents": documents, "with_text": with_text,
             "sections": sections, "section_names": names,
-            "targets_covered": f"{len(names)}/{len(SECTION_HEADINGS)}"}
+            # 分母只算「真的会当标题」的写法，不把 4 个从不用作标题的概念算进来
+            "headings_covered": f"{len([n for n in names if n not in CONCEPTS_WITHOUT_HEADING])}"
+                                f"/{heading_targets}",
+            "concepts_without_heading": sorted(CONCEPTS_WITHOUT_HEADING)}
