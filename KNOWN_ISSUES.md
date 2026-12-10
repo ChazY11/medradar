@@ -1337,3 +1337,40 @@ no_paper_mentions_this_device
 * 而 #7/#11 需要新材料/工艺/专利实施证据，那些**公开资料里可能根本不存在**，做了也可能只是把推测包装成事实。
 
 **所以下一轮做 #15，不做 #7 和 #11。** 后者不是工程问题，是证据可得性问题。
+
+
+---
+
+## 2026-12-10 · #15「不同技术路线的竞品」做不了，卡在关联而不是代码
+
+上一轮决定做 #15，理由是「数据已经在库里」。查完发现**理由错了**：
+
+```
+510k_index.json     5 条（不是我以为的 42,518 —— 那是 sidecar 数量，我记错）
+udi_device DRA      187 台：MEDTRONIC 的 DLP、ABBOTT 的 MITRACLIP 与 STEERABLE GUIDE CATHETER
+页面显示 DRA 第一名   1 台：CENTERPOINT SYSTEMS LLC
+```
+
+187 和 1 之间的差不是 bug，是 `_code_peers_block` 的统计口径：它只数**已关联 510(k) 批文**的设备，而
+L3846 自己就写着「这两项只统计已关联批文的设备」。DRA 的 187 台里，只有 1 台关联到了批文。
+
+**为什么关联不上**：`udi_device` 的列是 `device_key / di / brand_name / company_name / labeler_duns /
+version_or_model / catalog_number / product_codes / gmdn_name / publish_date` —— **没有 K 号**。GUDID 本身不带
+510(k) 编号，要做这个关联得靠厂家名 + 产品名 + 日期的模糊匹配，或者 FDA 的另一种导出。
+
+**所以 #15 的真实状态**：
+* 「同一产品码下还有谁」这一段**已经在页面上**，并且**诚实**（它说自己只数有关联批文的设备，见 L3846）；
+* 真正的「不同技术路线对比」需要两类信息之一：**同品码设备的描述文本**（要关联到批文）或**人工标注的技术路线**；
+* 前者卡在 GUDID 无 K 号，后者是推断，纪律不允许包装成事实。
+
+**这是这 17 轮里第一次遇到「做不了是因为源数据不包含这个键」而不是「我们的代码错了」。** 前三类（Portfolio、
+扫描件、标题模式）都是我们的问题；这一类不是。
+
+**如果一定要做 #15，代价是**：为 187 台 DRA 设备逐一做 `brand_name + company_name` 对 `550k` 摘要的模糊匹配，
+然后用 `device_description` 的首句。那会产生**大量假阳性**（`MITRACLIP` 和 `STEERABLE GUIDE CATHETER` 都是
+Abbott 的 DRA，但它们一个是治疗器械一个是通路器械，同名公司+同品码不构成竞品关系）。**纪律明说不得把关键词
+命中包装成直接关系**，所以那条路是关着的。
+
+**下一轮改做能做的**：17 问里 #16「哪些技术信息仍未知」现在是「部分——每个空缺带原因码但没有汇总」。那是**纯
+渲染工作**，数据全在 `DocumentSummary.gap` / `FailureHistory.gap` / `PatentHistory.gap` / `PaperHistory.gap` /
+`TrialHistory.gap` 里，而读者要在五节里各找一遍才知道哪些不知道。**汇总是真实的体验改善，且不虚构任何事实。**
