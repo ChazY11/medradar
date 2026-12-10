@@ -1210,3 +1210,51 @@ FTS 的相关性，不是用户的意图。
 **`K263827` 查不到是独立缺陷**：回滚后仍无结果，说明 `udi_premarket` 里没有这个批文号，而 `_ref_from_corpus`
 也没能构造出 ref。`/device?query=K263827` 之前能显示页面（第 21 轮读过它），所以要么那条路径后来变了，要么
 我当时读的是缓存。**下一轮查这个，它比 `LINQ` 严重——一个能查的批文号现在查不到。**
+
+
+---
+
+## 2026-12-10 · 判据 002：安静日的顶部不再是两句「没有」
+
+`/daily` 之前让读者先看到两个负面块：
+
+```
+今天没有重要的新事——53 条里 8 条标了 4 分及以上，但都是往期报过的；7 条今天新收的，都不在重要档
+⚠ 3 路最近没有新数据…请按天数打折读
+```
+
+两句都真，两句都赶人。**一个有 10 分钟的研发总监读完这两行就关标签页了**，而同一页里有
+`Medtronic leads $38M investment in heart failure startup Berlin Heals`。
+
+现在中间插一条：
+
+```
+今天最值得读的一条（3 分）· regulatory
+States are writing their own playbook as federal health AI rules remain murky
+```
+
+它取的是**新鲜行**里分数最高的一条（`_imp_fresh == 0` 时才有意义，且 `_best` 从 `not repeat_of` 里选）。
+我第一次写的条件是 `max(items)` + `score < 4`，从来不触发——因为那天页面上最高分 4 分是**往期**行，
+`max` 取到它，`< 4` 就是 False。**naming a row the reader already saw last week is not what this is for.**
+
+---
+
+## 2026-12-10 · 上一轮我报的「`K263827` 查不到」不存在
+
+上一轮我写「`K263827` 查不到是独立缺陷，比 `LINQ` 严重」。查完：
+
+```
+页面 /device?query=K263827:  FARA DRIVE+™ Steerable Sheath · 有「章节构成」   ✅ 正常
+
+resolve(ref, 'K263827')                          → 0 台
+resolve(ref, 'K263827', corpus_root='.../corpus510k') → 1 台  by=cdrh_docs_summary
+```
+
+**我测试时少传了 `corpus_root`。** `_ref_from_corpus` 需要它才能从语料构造 ref，而页面调用时传了。
+
+**这是「一个数在对错的题目上」的第三次，在同一段代码里**：第 41 轮我把 `Micra` 的误解析归因成 token 选择
+（错），第 42 轮我把子串搜索提前导致三个查询变错（部署后才发现），第 43 轮我把自己的测试代码的缺参当成
+产品缺陷并写进了 LEARNINGS。
+
+**共同的形状**：我在**一个不完整的调用**上得出关于产品的结论，而不是在**用户实际走的那条路**上验证。
+页面能查到的东西，我的脚本说查不到——那一刻正确答案是「我的脚本错了」，不是「产品坏了」。
