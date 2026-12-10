@@ -1291,7 +1291,7 @@ def _clearance_block(number: str, summary: Any, specs: Mapping[str, Any] | None,
             materials_html = (
                 '<div class="small muted">材料与工艺（原文摘录）</div>'
                 '<p class="muted small">下面是厂家在摘要里自己写的句子，'
-                '<b>左边的词是我们用来定位它的</b>，不是我们归纳出的成分表。'
+                '<b>「词」那一列是我们用来定位它的</b>，不是我们归纳出的成分表。'
                 '公开摘要不写内部设计、BOM 或工艺参数，看到什么就引什么。</p>'
                 + (f'<table><thead><tr><th>词</th><th>原句</th></tr></thead><tbody>{mats_rows}</tbody></table>'
                    if mats_rows else '')
@@ -5135,8 +5135,9 @@ def _clause_progress(lane: Mapping[str, Any], bodyless: Mapping[str, Any]) -> st
     payload = f'<p class="small">{pace}</p>' if pace else ""
     return ('<h2 id="clauses">三条条款，现在到哪了</h2>'
             + payload
-            + '<p class="muted small">这个项目承诺补齐三个短板。下面一行一个，右边写着「还差什么」——'
-            '不是百分比，是具体缺的那件事。</p>'
+            + '<p class="muted small">这个项目承诺补齐三个短板。一行一条，'
+            '最右一列「还差什么」——不是百分比，是具体缺的那件事。'
+            '<span class="muted">（窄屏上表格会堆叠，那一列会移到每条下面，标签不变。）</span></p>'
             '<div class="card"><table><thead>'
             '<tr><th>条款</th><th>主指标</th><th>次指标</th><th>还差什么</th></tr></thead>'
             f'<tbody>{"".join(rows)}</tbody></table></div>')
