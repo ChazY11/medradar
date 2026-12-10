@@ -379,3 +379,70 @@ def test_question_rows_accepts_the_list_form_of_direct_papers():
         # 长度语义写进一条行里，能读到
         assert any(str(expected) in str(row.get("why", "")) or str(expected) in str(row)
                    for row in rows), (expected, rows[:3])
+
+
+def test_sync_device_docs_round_trips_and_is_idempotent(tmp_path):
+    """ENG-259：主力机的产出搬进生产库，且**不碰别人的行**。
+
+    事故背景：第一版把 `document_id`（主机本地自增键）一起搬，`INSERT OR REPLACE`
+    撞主键触发 `ON DELETE CASCADE`，删掉了 K263827 / P120003 及其段落（15→13 文件）。
+    业务键必须是 `(product_id, submission_kind, source_url)`。
+    """
+    import sqlite3
+
+    from tools.ops import sync_device_docs as sync
+
+    source = tmp_path / "worker.db"
+    connection = sqlite3.connect(source)
+    connection.executescript(
+        "CREATE TABLE fda_document (document_id INTEGER PRIMARY KEY, product_id TEXT NOT NULL,"
+        " submission_kind TEXT NOT NULL, source_url TEXT NOT NULL, sha256 TEXT NOT NULL,"
+        " bytes INTEGER NOT NULL, pages INTEGER, text_chars INTEGER NOT NULL DEFAULT 0,"
+        " text_state TEXT NOT NULL DEFAULT 'unknown', title TEXT, fetched_at TEXT NOT NULL,"
+        " licence_note TEXT);"
+        "CREATE TABLE fda_document_section (section_id INTEGER PRIMARY KEY,"
+        " document_id INTEGER NOT NULL, section_name TEXT NOT NULL, heading_text TEXT,"
+        " char_start INTEGER NOT NULL, char_end INTEGER NOT NULL, snippet TEXT NOT NULL);"
+        "INSERT INTO fda_document VALUES (1,'P230035','pma_ssed','https://x','abc',100,3,50,"
+        " 'extracted','t','now','pd');"
+        "INSERT INTO fda_document_section VALUES"
+        " (1,1,'device_description','Device Description',10,60,'snippet text');")
+    connection.commit()
+    connection.close()
+
+    rows = sync.export(str(source), "P230035")
+    assert [row["kind"] for row in rows].count("document") == 1
+    assert [row["kind"] for row in rows].count("section") == 1, rows
+    assert "document_id" not in rows[1], "导出不得携带主机本地自增键"
+
+    target = tmp_path / "prod.db"
+    connection = sqlite3.connect(target)
+    connection.executescript(
+        "CREATE TABLE fda_document (document_id INTEGER PRIMARY KEY AUTOINCREMENT,"
+        " product_id TEXT NOT NULL, submission_kind TEXT NOT NULL, source_url TEXT NOT NULL,"
+        " sha256 TEXT NOT NULL, bytes INTEGER NOT NULL, pages INTEGER,"
+        " text_chars INTEGER NOT NULL DEFAULT 0, text_state TEXT NOT NULL DEFAULT 'unknown',"
+        " title TEXT, fetched_at TEXT NOT NULL, licence_note TEXT);"
+        "CREATE TABLE fda_document_section (section_id INTEGER PRIMARY KEY AUTOINCREMENT,"
+        " document_id INTEGER NOT NULL, section_name TEXT NOT NULL, heading_text TEXT,"
+        " char_start INTEGER NOT NULL, char_end INTEGER NOT NULL, snippet TEXT NOT NULL);"
+        "INSERT INTO fda_document (document_id, product_id, submission_kind, source_url, sha256,"
+        " bytes, pages, text_chars, text_state, title, fetched_at, licence_note)"
+        " VALUES (1,'K263827','510k_summary','https://k','kkk',9,1,9,'extracted','k','now','pd');"
+        "INSERT INTO fda_document_section (document_id, section_name, heading_text,"
+        " char_start, char_end, snippet) VALUES (1,'device_description','D',1,9,'keep me');")
+    connection.commit()
+    connection.close()
+
+    assert sync.import_lines(str(target), rows, apply=False)["written_documents"] == 0, "dry 不许写库"
+    assert sync.import_lines(str(target), rows, apply=True)["written_documents"] == 1
+    assert sync.import_lines(str(target), rows, apply=True)["written_documents"] == 1, "幂等"
+
+    check = sqlite3.connect(target)
+    assert check.execute("SELECT COUNT(*) FROM fda_document").fetchone()[0] == 2
+    assert check.execute("SELECT snippet FROM fda_document_section WHERE document_id = 1"
+                         " AND section_name = 'device_description'").fetchone()[0] == "keep me"
+    assert check.execute("SELECT COUNT(*) FROM fda_document_section s JOIN fda_document d"
+                         " ON d.document_id = s.document_id WHERE d.product_id = 'P230035'"
+                         ).fetchone()[0] == 1
+    check.close()
