@@ -82,6 +82,13 @@ def parse(html: str) -> dict[str, str] | None:
             continue
         value = found.group(1).strip() if key != "nct_numbers" else found.group(1)
         out[key] = value[:200]
+    # Round 735. **pplicant swallowed the street address.** Measured on the first 33 rows:
+    # Resmed, Ltd. 14040 Danie…, Cook, Inc. 925 S. Curry …. The page has no Applicant Address label to stop
+    # at, so the capture ran into the address line. A house number followed by a capitalised word is where the
+    # company name ends; nothing else in these fields starts with a bare number.
+    applicant = out.get("applicant")
+    if applicant:
+        out["applicant"] = re.split(r"\s+\d{1,5}\s", applicant)[0].strip(" ,.")[:120] or None
     if not out.get("device_name"):
         return None
     ncts = sorted(set(re.findall(r"NCT\d{8}", body)))
