@@ -421,6 +421,15 @@ entries:
     status: GREEN
     content: json
     synthetic: false
+  # Round 739 (EVOLUTION-002 R20). The missed-detection baseline sample: ten publicly known industry events,
+  # compiled by hand from public knowledge for one purpose - asking whether our corpus holds them. Grade C in
+  # the file itself (no primary source checked per row), and the file says so; the measurement it feeds is
+  # reproducible by query. Not source data, not synthetic: it is a curated list, like the audits below.
+  - path: docs/radar/RECALL_BASELINE_V0.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
   - path: docs/radar/INTEL_SOURCES.md
     source_id: medradar_derived_artifacts
     status: GREEN

@@ -1,0 +1,95 @@
+{
+  "schema": "medradar.recall_baseline.v0",
+  "compiled_at": "2026-12-11",
+  "provenance": {
+    "grade": "C",
+    "statement": "每条是公开已知的行业事件，由本轮会话凭公开知识整理；**没有逐条回到一手公告核对原文**。所以本文件不是事实来源，而是一份待核的样本清单：它只用于问一个可回答的问题——我们库里有没有它。任何一条在下结论前都必须先核一手来源。"
+  },
+  "match_rule": {
+    "window_before_days": 90,
+    "window_after_days": 540,
+    "how": "observation 或 intel_event 的 title 同时命中 company_any 与 product_any 中的一个词；命中后取最早一条的 first_observed_at 与事件日期之差作为发现时延（正数=晚于事件）。"
+  },
+  "events": [
+    {
+      "id": "bsx-axonics-2024",
+      "date": "2024-01-08",
+      "kind": "acquisition",
+      "company_any": ["Boston Scientific", "BSX"],
+      "product_any": ["Axonics"],
+      "what": "Boston Scientific 宣布收购 Axonics（骶神经调控）"
+    },
+    {
+      "id": "bsx-silkroad-2024",
+      "date": "2024-06-18",
+      "kind": "acquisition",
+      "company_any": ["Boston Scientific", "BSX"],
+      "product_any": ["Silk Road", "ENROUTE"],
+      "what": "Boston Scientific 宣布收购 Silk Road Medical（颈动脉介入）"
+    },
+    {
+      "id": "medtronic-hawkone-2024",
+      "date": "2024-09-01",
+      "kind": "safety_event",
+      "company_any": ["Medtronic"],
+      "product_any": ["HawkOne", "atherectomy"],
+      "what": "Medtronic HawkOne 定向旋切导管召回/安全通告"
+    },
+    {
+      "id": "philips-respironics-2021",
+      "date": "2021-06-14",
+      "kind": "safety_event",
+      "company_any": ["Philips", "Respironics"],
+      "product_any": ["ventilator", "CPAP", "BiPAP", "DreamStation"],
+      "what": "Philips Respironics 睡眠呼吸设备降噪泡沫大规模召回"
+    },
+    {
+      "id": "abbott-heartmate3-2024",
+      "date": "2024-03-01",
+      "kind": "safety_event",
+      "company_any": ["Abbott"],
+      "product_any": ["HeartMate"],
+      "what": "Abbott HeartMate 3 左心室辅助装置的召回/安全通告"
+    },
+    {
+      "id": "masimo-rad97-2024",
+      "date": "2024-05-01",
+      "kind": "safety_event",
+      "company_any": ["Masimo"],
+      "product_any": ["Rad-97", "Radical", "pulse oximeter"],
+      "what": "Masimo 脉搏血氧设备召回/安全通告"
+    },
+    {
+      "id": "getinge-hamilton-2024",
+      "date": "2024-02-01",
+      "kind": "safety_event",
+      "company_any": ["Getinge", "Hamilton"],
+      "product_any": ["ventilator", "HAMILTON-C", "HAMILTON-T"],
+      "what": "Getinge/Hamilton 呼吸机安全通告"
+    },
+    {
+      "id": "medtronic-minimed780g-2023",
+      "date": "2023-04-21",
+      "kind": "regulatory_approval",
+      "company_any": ["Medtronic", "MiniMed"],
+      "product_any": ["780G", "MiniMed"],
+      "what": "Medtronic MiniMed 780G 胰岛素闭环系统获得 FDA 批准"
+    },
+    {
+      "id": "edwards-pascal-2022",
+      "date": "2022-09-01",
+      "kind": "regulatory_approval",
+      "company_any": ["Edwards"],
+      "product_any": ["PASCAL", "mitral"],
+      "what": "Edwards PASCAL 经导管二尖瓣修复系统获批/上市"
+    },
+    {
+      "id": "ge-carescape-2023",
+      "date": "2023-03-01",
+      "kind": "safety_event",
+      "company_any": ["GE HealthCare", "GE Healthcare", "General Electric"],
+      "product_any": ["CARESCAPE", "monitor"],
+      "what": "GE HealthCare CARESCAPE 监护平台的安全通告"
+    }
+  ]
+}
