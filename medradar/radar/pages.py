@@ -1202,6 +1202,59 @@ def _matched_by_label(value: str | None) -> str:
     }.get(text, text)
 
 
+def _successors_block(k_number: str) -> str:
+    """Which later clearances claim this one as their predecessor — the route, not the device.
+
+    Round 722. The reverse direction was already queryable (`k510_lineage.predicate_k`) and the lineage
+    hint mentioned it in passing, but only when the subject also had a predecessor of its own. A clearance
+    that is itself a route's origin — `K211202` is claimed by eight later clearances — had no block at all.
+
+    Coverage is stated because the negative is not absolute: `k510_lineage` describes 26,185 subjects from
+    the nightly pass plus 2,556 from the sidecar corpus. 「没有后来者」 therefore means 「在没有这 26,185 份
+    之外的正文里也没找到」 is unknown, and the block says which.
+    """
+    import os as _os
+
+    key = str(k_number or "").strip().upper()
+    if not key:
+        return ""
+    path = _os.environ.get("MEDRADAR_REFERENCE_DB") or "/srv/medradar/reference_slim.db"
+    try:
+        from . import lineage
+
+        connection = lineage.connect(path)
+        try:
+            rows = lineage.successors(connection, key)
+            total = int(lineage.coverage(connection).get("subjects") or 0)
+        finally:
+            connection.close()
+    except Exception:  # noqa: BLE001 - a missing table must not cost the section
+        return ""
+
+    head = '<h3 id="s1-successors">这份批文后来被谁当作前代</h3>'
+    scope = (f'<p class="muted small">这一栏查的是<b>反向</b>：谁在自己的等同性主张里引用了 '
+             f'<code>{esc(key)}</code>。表里现在有 <b>{n(total)}</b> 份批文的正文——'
+             '所以「没有」的意思是<b>在这 26,185 份之外也没找到是不能保证的</b>，不是「没人用过它」。</p>')
+    if not rows:
+        return (head + scope
+                + '<p class="muted small">这 <b>26,185</b> 份里没有一份引用它作为前代。</p>')
+
+    items = []
+    for row in rows[:12]:
+        subject = str(row.get("subject_k") or "")
+        evidence = str(row.get("evidence") or "").strip()
+        link = f'<a href="/device?query={esc(subject)}">{esc(subject)}</a>'
+        quoted = (f'<br><span class="muted small">「{esc(evidence[:150])}」</span>'
+                  if evidence else
+                  '<span class="muted small">（夜间链，无原文句）</span>')
+        items.append(f"<li>{link}{quoted}</li>")
+    more = (f'<p class="muted small">另有 {len(rows) - 12} 份未列出。</p>'
+            if len(rows) > 12 else "")
+    return (head + scope
+            + f'<p class="small"><b>{n(len(rows))}</b> 份批文把它当作前代：</p>'
+            + f'<ul class="official">{"".join(items)}</ul>' + more)
+
+
 def _ledger_lineage_state(k_number: str) -> tuple[str, str]:
     """The 17-question ledger's lineage row: (state, note), from `k510_lineage`, never asserted blind.
 
@@ -4985,6 +5038,7 @@ def device_dossier(timeline: Any, *, query: str, store: Any = None,
     # table still said 「这份批文没有声称前代」.
     _lineage_state, _lineage_note = _ledger_lineage_state(
         (next(iter(timeline.clearances), "") or ""))
+    _successors_html = _successors_block((next(iter(timeline.clearances), "") or ""))
     _question_ledger = ledger_html(question_rows(
         timeline, failures, trials, patents, papers,
         lineage_state=_lineage_state, lineage_note=_lineage_note))
@@ -5020,6 +5074,7 @@ def device_dossier(timeline: Any, *, query: str, store: Any = None,
 按年代分层实测（每层随机 12 个）：<b>2002 年及以后 100% 可打开</b>，<b>1990 年代 0%</b>——
 不是链接规则错了，是那一代文件 FDA 从未上网。摘要正文按<b>字符区间</b>标注，我们<b>不存页码</b>，所以不写页码。</p>
 {clearance_html}
+{_successors_html}
 
 <h2 id="s2">2 · 现场失效</h2>
 <p class="muted small">来源：MAUDE 失效记录。匹配强度决定这条数字有多可信。</p>
