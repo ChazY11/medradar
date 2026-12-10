@@ -1,0 +1,62 @@
+[Unit]
+Description=MedRadar 510(k) Statement-filing backfill (clearance letters with no summary)
+Documentation=file:///srv/medradar/radar/app/KNOWN_ISSUES.md
+After=network-online.target
+Wants=network-online.target
+
+# Round 654. **Who runs it, and from where.**
+#
+# Round 653 found that `collect_510k_index()` filters on `statement_or_summary:"Summary"` by default, so the
+# 26,005 filings FDA marks as `Statement` were never requested — and the corpus held exactly one of them
+# (`K262470`, 7,509 readable characters). A `Statement` filing is not a missing document: it carries the
+# clearance letter, which states the trade name, the regulation number, the regulatory class and the product
+# code. That is question 1 of the 17, and the page renders it correctly when the document is on disk.
+#
+# 2,811 of the 26,005 have a decision date on or after `SUMMARY_PDF_FLOOR` (2010-06-01), so they are in range.
+# This unit asks for them.
+#
+# Why a unit and not a session: the same reason as `medradar-ocr-summary`. A backfill that only advances while
+# someone is watching is not a backfill. Each run is idempotent — a sidecar already on disk is `skipped cached`
+# — so re-running costs a directory scan.
+#
+# Budget: the index window is 2010-06-01 onward, which is 6,332 filings including the statements; the store
+# already holds ~48,500 sidecars, so only the missing ones cost a request. At 4 requests/second the first run is
+# the long one. `TimeoutStartSec=6h` covers it; later runs are minutes.
+#
+# **`--include-statements` is the whole point.** Without it `collect_510k_index` re-applies the summary filter
+# and the unit would fetch nothing, which is the failure mode this deployment is meant to end.
+
+[Service]
+Type=oneshot
+User=medradar
+Group=medradar
+WorkingDirectory=/srv/medradar/radar/app
+Environment=HOME=/srv/medradar
+Environment=PYTHONUNBUFFERED=1
+Environment=MEDRADAR_RADAR_DIR=/srv/medradar/data/radar
+Environment=MEDRADAR_REFERENCE_DB=/srv/medradar/reference_slim.db
+Environment=MEDRADAR_CORPUS_DIR=/srv/medradar/intel/corpus510k
+EnvironmentFile=-/etc/medradar/radar.env
+UMask=0027
+ExecStart=/srv/medradar/radar-venv/bin/python tools/backfill_510k_corpus.py --since 2010-06-01 --include-statements
+TimeoutStartSec=6h
+Nice=15
+IOSchedulingClass=idle
+IOSchedulingPriority=7
+NoNewPrivileges=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectSystem=strict
+ProtectHome=yes
+ProtectKernelTunables=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+# Writes sidecars and their `.txt` under the corpus, and caches downloaded PDFs under `pdf_cache`. Both live
+# under /srv/medradar/intel. Nothing else is written.
+ReadWritePaths=/srv/medradar/intel
+# One PDF at a time: the fetcher is rate-limited to 4 requests/second, and the parser holds one document.
+MemoryHigh=600M
+MemoryMax=800M
+CPUQuota=100%
+TasksMax=32

@@ -1,0 +1,18 @@
+[Unit]
+Description=MedRadar 510(k) Statement-filing backfill, weekly
+
+[Timer]
+# Weekly, not daily. The set is finite (2,811 filings in range) and only grows by a few filings a week, so a
+# daily run would spend most of its time scanning the corpus directory to conclude 「skipped cached」.
+#
+# 03:10 sits outside the 02:20/08:20/14:20/20:20 OCR runs, the 04:30 backup and the 04:40 EPO sweep. The first
+# run is the long one (up to a few hours at 4 requests/second); every later run is minutes.
+#
+# `Persistent=true` so a reboot does not lose the week. Idempotent, so an extra run after boot is harmless.
+OnCalendar=Sun *-*-* 03:10:00
+RandomizedDelaySec=1800
+Persistent=true
+Unit=medradar-backfill-statements.service
+
+[Install]
+WantedBy=timers.target
