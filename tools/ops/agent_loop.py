@@ -1,0 +1,245 @@
+"""自主轮次驱动：让一台机器在没有人的时候也能按仓库纪律推进一轮。
+
+为什么自己写而不套现成 CLI
+--------------------------
+实测过两条路，都堵住了（2026-12-10 记录）：
+* `opencode run -m deepseek/...` 在 init 之后静默挂起（90 秒无输出，退出码 124）；
+* `codex exec` 0.175 强制 `wire_api = "responses"`，而 DeepSeek 只提供 chat completions。
+
+而 DeepSeek 的 chat completions **支持 function calling**（已实测返回 `tool_calls`）。
+所以这个驱动只用一条稳定协议：模型给 JSON 工具调用，我们执行、把结果喂回去，直到它 `finish_round`。
+
+设计约束（每条都对应一次真实事故）
+----------------------------------
+1. **绝不推 main**：`run_shell` 拦截 `git push … main` 与 `git push --force`，直接返回拒绝理由。
+2. **密钥不进仓库**：本文件不读写任何密钥；密钥只由运行环境 `DEEPSEEK_API_KEY` 提供。
+3. **每轮可复核**：每轮写一份 `logs/agent/round-<时间>.md`（提示、工具调用、输出、退出原因）。
+4. **步数上限**：`--max-steps`（默认 40），防止模型在同一个错误上无限打转烧钱。
+5. **失败不装成功**：`finish_round` 必须带 `verified`（是否真的跑过验证）与 `evidence` 字段。
+
+用法：
+    export DEEPSEEK_API_KEY=…        # 只在环境里
+    python tools/ops/agent_loop.py --repo /home/medradar/medradar \\
+        --objective-file docs/AGENT_OBJECTIVE.md --rounds 1 --max-steps 12
+
+    # 常驻（由 systemd 拉起，见 deploy/systemd/medradar-agent.service）
+    python tools/ops/agent_loop.py --repo … --objective-file … --rounds 0
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import subprocess
+import sys
+import time
+import urllib.error
+import urllib.request
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Any
+
+API_URL = os.environ.get("DEEPSEEK_BASE_URL", "https://api.deepseek.com/v1").rstrip("/")
+MODEL = os.environ.get("MEDRADAR_AGENT_MODEL", "deepseek-flash")
+TIMEOUT = 180
+FORBIDDEN = ("git push origin main", "git push --force", "git push -f", "git reset --hard origin/main")
+
+TOOLS = [
+    {"type": "function", "function": {
+        "name": "read_file", "description": "Read a UTF-8 file (max 2000 lines).",
+        "parameters": {"type": "object", "properties": {
+            "path": {"type": "string"}, "offset": {"type": "integer"}, "limit": {"type": "integer"}},
+            "required": ["path"]}}},
+    {"type": "function", "function": {
+        "name": "write_file", "description": "Create or replace a file with full content.",
+        "parameters": {"type": "object", "properties": {
+            "path": {"type": "string"}, "content": {"type": "string"}},
+            "required": ["path", "content"]}}},
+    {"type": "function", "function": {
+        "name": "run_shell", "description": "Run a shell command in the repo (600s max). "
+                                            "git push to main and force-push are refused.",
+        "parameters": {"type": "object", "properties": {
+            "cmd": {"type": "string"}, "cwd": {"type": "string"}},
+            "required": ["cmd"]}}},
+    {"type": "function", "function": {
+        "name": "finish_round", "description": "End this round. Be honest: verified=false if you did "
+                                               "not actually run the check you claim.",
+        "parameters": {"type": "object", "properties": {
+            "summary": {"type": "string"}, "changed": {"type": "string"},
+            "verified": {"type": "boolean"}, "evidence": {"type": "string"},
+            "remaining": {"type": "string"}},
+            "required": ["summary", "verified", "evidence"]}}},
+]
+
+
+def _now() -> str:
+    return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def _post(payload: dict[str, Any]) -> dict[str, Any]:
+    key = os.environ.get("DEEPSEEK_API_KEY", "").strip()
+    if not key:
+        raise SystemExit("DEEPSEEK_API_KEY is not set")
+    request = urllib.request.Request(
+        f"{API_URL}/chat/completions",
+        data=json.dumps(payload).encode("utf-8"),
+        headers={"Authorization": f"Bearer {key}", "Content-Type": "application/json"},
+        method="POST")
+    with urllib.request.urlopen(request, timeout=TIMEOUT) as response:
+        return json.loads(response.read().decode("utf-8"))
+
+
+def _shell(repo: Path, cmd: str, cwd: str | None) -> str:
+    lowered = " ".join(cmd.lower().split())
+    for pattern in FORBIDDEN:
+        if pattern in lowered:
+            return f"refused: '{pattern}' is not allowed from the autonomous loop (branch + PR only)"
+    workdir = (repo / cwd) if cwd else repo
+    try:
+        done = subprocess.run(cmd, shell=True, cwd=str(workdir), capture_output=True,
+                              text=True, timeout=600)
+    except subprocess.TimeoutExpired:
+        return "timeout after 600s"
+    out = (done.stdout or "") + (("\n[stderr]\n" + done.stderr) if done.stderr else "")
+    return f"exit={done.returncode}\n{out[-12000:]}"
+
+
+def _context(repo: Path) -> str:
+    parts = []
+    for name in ("AGENTS.md", "docs/DATA_STRATEGY.md", "KNOWN_ISSUES.md"):
+        path = repo / name
+        if path.is_file():
+            text = path.read_text(encoding="utf-8", errors="replace")
+            parts.append(f"### {name} (first 6000 chars)\n{text[:6000]}")
+    for cmd in ("git log --oneline -8", "git status --porcelain", "git rev-parse --abbrev-ref HEAD"):
+        parts.append(f"### $ {cmd}\n{_shell(repo, cmd, None)}")
+    return "\n\n".join(parts)
+
+
+SYSTEM = (
+    "You are the resident engineer of the MedRadar repository on a Linux box. "
+    "Work in ONE round: pick the highest-value verifiable improvement, implement it, verify it with real "
+    "commands, then call finish_round. Rules that outrank convenience: never push to main, never delete "
+    "tests or weaken assertions, never fabricate a number, never write secrets into the repository, and "
+    "never claim a check you did not run. If you cannot verify something, say so in evidence and set "
+    "verified=false. Prefer small, complete changes over large speculative ones."
+)
+
+
+def run_round(repo: Path, objective: str, max_steps: int, log_dir: Path) -> dict[str, Any]:
+    messages: list[dict[str, Any]] = [
+        {"role": "system", "content": SYSTEM},
+        {"role": "user", "content": (
+            f"## Objective for this round\n{objective}\n\n"
+            f"## Repository state\n{_context(repo)}\n\n"
+            "Start by reading whatever you need, make the change, run the real check, then finish_round.")},
+    ]
+    transcript: list[str] = [f"# round started {_now()}"]
+    log_dir.mkdir(parents=True, exist_ok=True)
+    round_log = log_dir / f"round-{_now().replace(':', '')}.md"
+
+    def flush() -> None:
+        """每步落盘：无人值守时，'正在做什么' 必须能在磁盘上看到，而不是只在进程内存里。"""
+        try:
+            round_log.write_text("\n".join(transcript) + "\n", encoding="utf-8")
+        except OSError:
+            pass
+    final: dict[str, Any] = {"summary": "", "verified": False, "evidence": ""}
+
+    for step in range(1, max_steps + 1):
+        print(f"  step {step}: calling model ({len(messages)} messages)", flush=True)
+        response = _post({"model": MODEL, "messages": messages, "tools": TOOLS,
+                          "tool_choice": "auto", "max_tokens": 8192})
+        message = (response.get("choices") or [{}])[0].get("message") or {}
+        calls = message.get("tool_calls") or []
+        messages.append({"role": "assistant", "content": message.get("content") or "",
+                         "tool_calls": calls})
+        transcript.append(f"\n## step {step}\nassistant: {(message.get('content') or '')[:1500]}")
+        flush()
+
+        if not calls:
+            transcript.append("no tool calls -> asking for finish_round")
+            messages.append({"role": "user",
+                             "content": "Call finish_round now with what you actually verified."})
+            continue
+
+        for call in calls:
+            name = (call.get("function") or {}).get("name")
+            raw_args = (call.get("function") or {}).get("arguments") or "{}"
+            try:
+                args = json.loads(raw_args)
+            except json.JSONDecodeError:
+                args = {}
+            if name == "read_file":
+                path = repo / str(args.get("path", ""))
+                try:
+                    lines = path.read_text(encoding="utf-8", errors="replace").splitlines()
+                    offset = int(args.get("offset") or 1)
+                    limit = int(args.get("limit") or 2000)
+                    result = "\n".join(lines[offset - 1: offset - 1 + limit])
+                except Exception as error:  # noqa: BLE001 - the model must see the failure
+                    result = f"error: {type(error).__name__}: {error}"
+            elif name == "write_file":
+                path = repo / str(args.get("path", ""))
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_text(str(args.get("content", "")), encoding="utf-8")
+                result = f"wrote {path.relative_to(repo)} ({len(str(args.get('content', '')))} chars)"
+            elif name == "run_shell":
+                result = _shell(repo, str(args.get("cmd", "")), args.get("cwd"))
+            elif name == "finish_round":
+                final = {"summary": str(args.get("summary", "")),
+                         "verified": bool(args.get("verified", False)),
+                         "evidence": str(args.get("evidence", "")),
+                         "changed": str(args.get("changed", "")),
+                         "remaining": str(args.get("remaining", ""))}
+                transcript.append(f"\n## finish_round\n{json.dumps(final, ensure_ascii=False)}")
+                flush()
+                return final
+            else:
+                result = f"unknown tool {name!r}"
+            transcript.append(f"tool {name}: {result[:1500]}")
+            print(f"  step {step}: {name} -> {result[:120]}", flush=True)
+            flush()
+            messages.append({"role": "tool", "tool_call_id": call.get("id"), "content": result[:20000]})
+
+    final["summary"] = final.get("summary") or "step budget exhausted without finish_round"
+    flush()
+    return final
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(prog="agent_loop")
+    parser.add_argument("--repo", required=True)
+    parser.add_argument("--objective-file", required=True)
+    parser.add_argument("--rounds", type=int, default=1, help="0 = run forever")
+    parser.add_argument("--max-steps", type=int, default=40)
+    parser.add_argument("--sleep", type=int, default=60, help="seconds between rounds")
+    args = parser.parse_args(argv)
+
+    repo = Path(args.repo).resolve()
+    objective_path = (repo / args.objective_file) if not Path(args.objective_file).is_absolute() \
+        else Path(args.objective_file)
+    log_dir = repo / "logs" / "agent"
+
+    round_index = 0
+    while True:
+        round_index += 1
+        objective = objective_path.read_text(encoding="utf-8") if objective_path.is_file() else ""
+        if not objective.strip():
+            print(f"  objective file is empty: {objective_path}", flush=True)
+            return 2
+        print(f"  === round {round_index} @ {_now()} ===", flush=True)
+        try:
+            outcome = run_round(repo, objective, args.max_steps, log_dir)
+        except Exception as error:  # noqa: BLE001 - a broken round must not kill the loop
+            print(f"  round failed: {type(error).__name__}: {error}", flush=True)
+            outcome = {"summary": f"crashed: {type(error).__name__}", "verified": False}
+        print(f"  verified={outcome.get('verified')} · {str(outcome.get('summary'))[:200]}", flush=True)
+        if args.rounds and round_index >= args.rounds:
+            return 0
+        time.sleep(max(5, args.sleep))
+
+
+if __name__ == "__main__":
+    sys.exit(main())
