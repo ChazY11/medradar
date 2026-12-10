@@ -775,3 +775,13 @@ daily/*.json）、/events、以及任何按 event_id 数事件的地方。
 **下一轮**：查清旧公式是什么、哪几轮用过它，然后要么写一次性的迁移（新 id 写新行 + 旧行标 superseded，
 不改旧 id），要么在 intel_event 上建一个按 (type, date, subject) 唯一的视图，让所有读取路径共享同一个
 折叠规则。**在动它之前，任何「N 条事件」的数字都只对具体那条查询成立。**
+
+
+**2026-12-10 更新：已根治，且我上一轮报的规模是错的。**
+
+ecompute_event_ids.py --apply 跑通：**已改写 13 条 · 删除真重复 66 条**，表从 2,000 行到 1,934 行，
+再 --dry 显示「要改写 0 · 真重复 0」。/company?q=歸創通橋 现在是 count=4 合并=0。
+我上一轮写的「994 行多余」是按 	ype|date|subject 折出来的，而那个键在 subject 为空时会误合并
+（
+egulatory_approval|2026-11-10| 有 8 个不同产品）。**真数字是 66。** 备份在
+/srv/medradar/data/radar/radar.db.bak-before-624。
