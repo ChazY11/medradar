@@ -25,6 +25,26 @@ import sqlite3
 import sys
 
 
+def all_states(db: str) -> dict[str, int]:
+    """`observation.processing_state` 的**全量分布**（含 AI_DONE）。
+
+    ENG-254 校准：`PUBLISHED` 是一个**瞬时状态**——`engine.py` 先发布（事件在此刻写出），
+    随后把同一行改成 `AI_PENDING` 去排队富化。所以「PUBLISHED 从 16,209 掉到 400」
+    **不是事件丢失**：`intel_event` 一直是 1,935。我上一轮把瞬时状态当成了成果，用错了仪器。
+    真正该看的是这一行：`AI_DONE` 为 0 就说明富化**从来没完成过**。
+    """
+    connection = sqlite3.connect(f"file:{db}?mode=ro", uri=True)
+    try:
+        rows = connection.execute(
+            "SELECT processing_state, COUNT(*) FROM observation GROUP BY 1").fetchall()
+        events = connection.execute("SELECT COUNT(*) FROM intel_event").fetchone()[0]
+    finally:
+        connection.close()
+    out = {str(state or "?"): int(count or 0) for state, count in rows}
+    out["__events__"] = int(events or 0)
+    return out
+
+
 def backlog(db: str) -> tuple[list[tuple[str, int, int]], tuple[int, int]]:
     """返回 (每个源的 (源, 待处理, 已发布), (全局待处理, 全局已发布))。"""
     connection = sqlite3.connect(f"file:{db}?mode=ro", uri=True)
@@ -53,8 +73,17 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--top", type=int, default=10)
     args = parser.parse_args(argv)
 
+    states = all_states(args.db)
+    events = states.pop("__events__", 0)
+    print("  observation 状态全量: " + " · ".join(f"{k} {v:,}" for k, v in
+                                                  sorted(states.items(), key=lambda kv: -kv[1])))
+    print(f"  intel_event（真事件，页面读它）: {events:,}")
+    if states.get("AI_DONE", 0) == 0 and states.get("AI_PENDING", 0):
+        print("  ⚠ AI_DONE 为 0：富化**从来没有完成过**，队列只增不减——这是结构性死路，不是积压")
+    print()
+
     per_source, (pending, published) = backlog(args.db)
-    print(f"  AI_PENDING 合计 {pending:,} · PUBLISHED 合计 {published:,}")
+    print(f"  AI_PENDING 合计 {pending:,} · 当前 PUBLISHED（瞬时态）{published:,}")
     print(f"  {'源':26s} {'待处理':>8s} {'已发布':>8s}")
     for source, waiting, done in per_source[:args.top]:
         print(f"  {source:26s} {waiting:>8,} {done:>8,}")
