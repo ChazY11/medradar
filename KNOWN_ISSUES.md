@@ -2155,3 +2155,52 @@ disk preflight  free_gb 768 −175     ← 有对比了
 
 **`免费`的一列数字变成有用的了**：同一页、同一份账本，38 个 step 从「无法比较」变成「持平 / 变大 / 变小」。
 那才是这一整张表存在的原因——**它原来在报告自己读不出基线。**
+
+
+---
+
+## 2026-12-10 · #7「新材料/新结构/新工艺」不是不可得，是我没有抽
+
+前面几轮我一直把 #7 归到「证据可得性问题」那一类，理由是「公开摘要不写内部设计」。测完发现那个理由不成立：
+
+```
+45,929 份有章节的 sidecar
+含材料词   11,379  (24 %)
+含工艺词    1,340  ( 2 %)
+
+titanium 3,679 · stainless 2,988 · coating 1,732 · silicone 1,715 · polymer 1,703
+polyurethane 1,098 · PEEK 1,079 · ceramic 739 · cobalt 671 · nitinol 550
+molded 702 · braided 479 · extruded 120 · annealed 61 · laser-cut 38
+```
+
+**四份之一**的摘要里写着材料。而句子是具体的。`K100221`（隐形眼镜）：
+
+> The IntelliWave® Silicone Hydrogel Soft Contact Lenses are fabricated from **efrofilcon A**, which in the dry
+> (unhydrated) state may be **machined and polished**.
+> The non-ionic lens material, (efrofilcon A) is a group 2, daily wear **silicone hydrogel** contact lens…
+
+材料名、加工方式、结构（`cross linked`）都在同一段里。
+
+**新模块 `medradar/radar/materials.py`：只摘句，不建表。**
+
+一个读者需要知道的是「厂家怎么说的」，不是「我们归纳出的成分」。所以每一行是**原文句子**加**用来匹配它的词**，
+并且页面写明「左边的词是我们用来定位它的，不是我们归纳出的成分表」。把
+`silicone hydrogel` 变成 `含硅` 字段，看起来像 BOM 条目而不是 BOM，纪律不允许。
+
+工艺词单独一节，因为只有 2 %——把两者混在一张表里会暗示一个文档没说过的制造路线。
+
+**页面（`/device?query=K100221`）**：
+
+```
+材料与工艺（原文摘录）
+silicone   The IntelliWave® Silicone Hydrogel Soft Contact Lenses are fabricated from efrofilcon A,
+           which in the dry (unhydrated) state may be machined and polished.
+hydrogel   （同句）
+silicone   The non-ionic lens material, (efrofilcon A) is a group 2, daily wear silicone hydrogel…
+```
+
+**17 问的账要改**：#7 从「不能」变成「能（材料 24 % / 工艺 2 %）」。**剩下真正不可得的只有 #11（专利是否实际
+应用于产品）——公开资料里没有这种证据，做了就是把推测包装成事实。**
+
+**这一轮的错误值得记**：我连续几轮把 #7 归入「不可得」，**而没有先数一遍语料里有多少份写了材料**。那是一次
+没做的测量被当成了结论，而它有 24 % 的答案。
