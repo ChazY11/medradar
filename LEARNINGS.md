@@ -97,6 +97,8 @@ clearance 和 pproval 同级这个事实，在文件里有一条 2026-12-06 的
 而代码一直是对的。AGENTS.md 列的六个「会骗人的仪器」之外，这三个属于同一类：
 **先问这条命令数的是什么，再引用它数出来的数。**
 
+**预防**：凡是「统计/遍历」类命令，先在 3 条数据的样本上验证它数得对，再上真实数据；`2>&1 | Select-Object` 会把 stderr 混进计数、`grep -c` 在无匹配时返回 1、`while read` 里嵌 heredoc 会吃掉 stdin——这三个都在本仓库真实坑过。需要遍历时优先 `python` 单进程跑完（一次解释器启动），而不是 shell 循环套多次 `python -c`。
+
 **Prevention:**
 - 数出现次数一律 `grep -o … | wc -l`，不写 `grep -c`；
 - 循环里要跑 Python 就把清单先落文件，绝不在 `while read` 里 heredoc；
