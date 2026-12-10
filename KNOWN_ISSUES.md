@@ -1098,3 +1098,42 @@ Classification Name: 21 CFR 866.1645 Fully Automated Short-Term Incubation Cycle
 
 **磁盘要盯**：`7.1 G` 剩余（88%），PDF 缓存在 `/srv/medradar/intel/pdf_cache`。76 份约 40 MB，不成问题，但
 如果以后扩到全库扫描件，缓存要设上限。
+
+
+---
+
+## 2026-12-10 · 那 553 份不是 Portfolio，是真扫描件；OCR 读出来了
+
+抽样 8 份「`has_text_layer=True` 但文本是噪声」的，全部 `pdfdetach -list → 0 embedded files`——**不是容器**。
+用 `pdftotext` 独立验证 `K100011`：
+
+```
+Creator: ScandAll PRO V1.7 · Producer: Adobe PDF Scan Library 2.3 · 5 页
+pdftotext → 5 个字符
+我们存的  → 433 字节的 \x14\xc3\x93!\xc3\x87…
+```
+
+**真扫描件。** 所以 OCR 是唯一的路，`pdfdetach` 无效。
+
+**修了两个 bug 才让它跑起来**，都是同一个形状：
+
+1. **OCR 结果只写 `sections` 不写 `.txt`** —— 和上一轮 Portfolio 提取器一模一样。页面读 `.txt`，所以结果到不了读者。
+2. **`_needs_ocr` 信任 `has_text_layer`** —— 那个标志对这 553 份是错的。改成看**文本本身**的 ASCII 字母占比。
+
+修完后 `K100011`：
+
+```
+.txt: 433 字节噪声 → 5,763 字节可读文本
+页面上: 0 个章节 → 8 个
+  applicant_identity 310 · regulatory_info 93 · predicate_device 54 · submission_identity 57
+  device_description 731 · indications 2,427 · biocompatibility 884 · conclusion 762
+  规格: flow 15 L/min（从 OCR 文本提取）
+```
+
+**`indications` 2,427 字符是 17 个问题里第 1 个（解决什么临床问题）的答案**，而这一页之前只有「二进制噪声」。
+
+**规模与成本**：553 份 × 2 页 × 6 秒 ≈ 1.8 小时。必须分批（每轮 100 份 ≈ 20 分钟）。缓存目录
+`/srv/medradar/intel/pdf_cache` 会增长，磁盘现在剩 7.1 G。
+
+**同一轮里同一个 bug 出现在两个工具里**（Portfolio 提取器、OCR 工具），因为它们是同一周写的、都只想着
+`sections`。**下次写任何「把外部内容变成章节」的工具，第一行就该问：页面读的是哪个文件。**
