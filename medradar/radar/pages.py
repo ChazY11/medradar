@@ -7068,10 +7068,10 @@ def _news_mentions_for(name: str, ledger: Any = None) -> dict[str, Any]:
         return {}
     try:
         rows = list(connection.execute(
-            """SELECT title, event_date, source_id, importance
+            """SELECT title, event_date, source_id, importance, event_type, entities_json
                FROM intel_event
                WHERE entities_json LIKE ?
-               ORDER BY event_date DESC LIMIT 40""",
+               ORDER BY event_date DESC LIMIT 60""",
             (f'%"name": "{cleaned}"%',)))
     except sqlite3.Error:
         return {}
@@ -7080,7 +7080,45 @@ def _news_mentions_for(name: str, ledger: Any = None) -> dict[str, Any]:
 
     if not rows:
         return {}
-    dates = [str(r[1] or "")[:10] for r in rows if str(r[1] or "").strip()]
+    # Round 623. **`event_id` is immutable, and rows written by an older formula are still in the table.**
+    #
+    # Measured 2026-12-10: `ev_03b9f24d…` and `ev_1d1ab39c…` recompute under the current
+    # `sha256(type|date|parties)` to `ev_83189c61…` and `ev_4a6f39fa…` — two pairs of the same announcement,
+    # stored twice because the hash basis changed between collection runs. `/company?q=歸創通橋` therefore
+    # printed 「6 条」 for four announcements and listed the same headline twice. A count a reader can see is a
+    # count they will check.
+    #
+    # The rows are not rewritten: `event_id` is the ledger's identity and moving it would break every reference
+    # that already points at it. Collapsing happens at read time, keyed on (type, date, subject entity) — the
+    # same three components the id is built from.
+    subjects: dict[str, str] = {}
+    for row in rows:
+        try:
+            entities = json.loads(row[5] or "[]")
+        except ValueError:
+            entities = []
+        name = next((str(e.get("name") or "") for e in entities
+                     if str(e.get("role")) == "subject"), "")
+        subjects[f"{row[4]}|{row[1]}|{name}"] = str(row[0] or "")
+
+    if not subjects:
+        return {}
+    kept = []
+    seen: set[str] = set()
+    for row in rows:
+        try:
+            entities = json.loads(row[5] or "[]")
+        except ValueError:
+            entities = []
+        name = next((str(e.get("name") or "") for e in entities
+                     if str(e.get("role")) == "subject"), "")
+        key = f"{row[4]}|{row[1]}|{name}"
+        if key in seen:
+            continue
+        seen.add(key)
+        kept.append(row)
+
+    dates = [str(r[1] or "")[:10] for r in kept if str(r[1] or "").strip()]
     # The ledger stores the collector's technical key (`hkex_news`, `openfda_maude`); the page says
     # 「港交所披露易」. `daily.py` already owns that mapping — reuse it rather than growing a second one that
     # would drift the first time a source is renamed.
@@ -7100,9 +7138,10 @@ def _news_mentions_for(name: str, ledger: Any = None) -> dict[str, Any]:
 
     return {
         "_name": cleaned,
-        "count": len(rows),
+        "count": len(kept),
+        "duplicates_collapsed": len(rows) - len(kept),
         "recent": [{"title": str(r[0] or "")[:110], "date": str(r[1] or "")[:10],
-                    "source": _label(str(r[2] or ""))} for r in rows[:3]],
+                    "source": _label(str(r[2] or ""))} for r in kept[:3]],
         "newest": max(dates) if dates else "",
     }
 
@@ -7126,6 +7165,8 @@ def _mentions_block(mentions: Mapping[str, Any] | None) -> str:
             f'<p class="small">库里有 <b>{n(mentions.get("count"))}</b> 条简报的实体匹配到'
             f'「{esc(str(mentions.get("_name") or ""))}」'
             + (f'，最近一条 {esc(newest)}' if newest else '')
+            + (f'（另合并了 {n(mentions.get("duplicates_collapsed"))} 条重复采集）'
+               if mentions.get("duplicates_collapsed") else '')
             + '。这说明它是一家真实存在的公司，只是不在我们读的这张美国 UDI 注册表里'
             '（港交所、欧盟等地的发行人不在其中）。</p>'
             f'<ul class="small">{rows}</ul>'

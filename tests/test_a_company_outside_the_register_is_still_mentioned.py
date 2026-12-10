@@ -25,16 +25,17 @@ def ledger(tmp_path: Path) -> Path:
     connection = sqlite3.connect(path)
     connection.execute("""CREATE TABLE intel_event (
         event_id TEXT PRIMARY KEY, title TEXT, event_date TEXT, source_id TEXT,
-        importance REAL, entities_json TEXT)""")
+        importance REAL, entities_json TEXT, event_type TEXT)""")
     rows = [
         ("ev1", "歸創通橋：有關建議收購目標公司股權之須予披露交易", "2026-12-09", "hkex_news", 0.75,
-         '[{"name": "歸創通橋", "role": "subject"}, {"name": "及建議根據一般授權", "role": "target"}]'),
+         '[{"name": "歸創通橋", "role": "subject"}, {"name": "及建議根據一般授權", "role": "target"}]',
+         "acquisition"),
         ("ev2", "歸創通橋：董事會成員名單與其角色和職能", "2026-12-07", "hkex_news", 0.35,
-         '[{"name": "歸創通橋", "role": "subject"}]'),
+         '[{"name": "歸創通橋", "role": "subject"}]', "corporate_change"),
         ("ev3", "Medtronic leads $38M investment", "2026-12-09", "news", 0.6,
-         '[{"name": "Medtronic", "role": "subject"}]'),
+         '[{"name": "Medtronic", "role": "subject"}]', "merger"),
     ]
-    connection.executemany("INSERT INTO intel_event VALUES (?,?,?,?,?,?)", rows)
+    connection.executemany("INSERT INTO intel_event VALUES (?,?,?,?,?,?,?)", rows)
     connection.commit()
     connection.close()
     return path
@@ -101,3 +102,82 @@ def test_the_headline_is_escaped(ledger: Path):
     html = _mentions_block(mentions)
     assert "<img src=x" not in html
     assert "<script>" not in html
+
+
+# ------------------------------------------------ rows written by an older formula (round 623)
+def test_the_same_announcement_stored_twice_is_counted_once(tmp_path: Path):
+    """`event_id` is immutable, so rows hashed by an older formula are still in the table.
+
+    Measured 2026-12-10: `ev_03b9f24d…` and `ev_1d1ab39c…` recompute under the current
+    `sha256(type|date|parties)` to `ev_83189c61…` and `ev_4a6f39fa…`. Two announcements appeared as four rows,
+    so `/company?q=歸創通橋` printed 「6 条」 and listed the same headline twice — a count a reader can see is a
+    count they will check.
+    """
+    path = tmp_path / "radar.db"
+    connection = sqlite3.connect(path)
+    connection.execute("""CREATE TABLE intel_event (
+        event_id TEXT PRIMARY KEY, title TEXT, event_date TEXT, source_id TEXT,
+        importance REAL, entities_json TEXT, event_type TEXT)""")
+    same = '[{"name": "歸創通橋", "role": "subject"}]'
+    connection.executemany("INSERT INTO intel_event VALUES (?,?,?,?,?,?,?)", [
+        ("ev_A", "歸創通橋：有關建議進一步收購", "2026-12-08", "hkex_news", 0.75, same, "acquisition"),
+        ("ev_B", "歸創通橋：有關建議進一步收購", "2026-12-08", "hkex_news", 0.75, same, "acquisition"),
+        ("ev_C", "歸創通橋：董事會成員名單", "2026-12-07", "hkex_news", 0.35, same, "corporate_change"),
+    ])
+    connection.commit()
+    connection.close()
+
+    mentions = _news_mentions_for("歸創通橋", path)
+    assert mentions["count"] == 2, "two announcements, four rows"
+    assert mentions["duplicates_collapsed"] == 1
+    titles = [item["title"] for item in mentions["recent"]]
+    assert len(titles) == len(set(titles)), "the same headline must not be listed twice"
+
+
+def test_a_different_date_is_a_different_announcement(tmp_path: Path):
+    """Two announcements can share a headline and differ only by date; those are two events.
+
+    Measured 2026-12-10 the ledger holds `有關建議收購…新H股` for both 2026-11-06 and 2026-11-26. Collapsing on
+    the title alone would have reported one.
+    """
+    path = tmp_path / "radar.db"
+    connection = sqlite3.connect(path)
+    connection.execute("""CREATE TABLE intel_event (
+        event_id TEXT PRIMARY KEY, title TEXT, event_date TEXT, source_id TEXT,
+        importance REAL, entities_json TEXT, event_type TEXT)""")
+    same = '[{"name": "歸創通橋", "role": "subject"}]'
+    connection.executemany("INSERT INTO intel_event VALUES (?,?,?,?,?,?,?)", [
+        ("ev_A", "歸創通橋：有關建議收購", "2026-11-26", "hkex_news", 0.75, same, "acquisition"),
+        ("ev_B", "歸創通橋：有關建議收購", "2026-11-06", "hkex_news", 0.75, same, "acquisition"),
+    ])
+    connection.commit()
+    connection.close()
+
+    mentions = _news_mentions_for("歸創通橋", path)
+    assert mentions["count"] == 2, "two dates, two filings"
+    assert mentions["duplicates_collapsed"] == 0
+
+
+def test_a_different_event_type_is_a_different_event(tmp_path: Path):
+    path = tmp_path / "radar.db"
+    connection = sqlite3.connect(path)
+    connection.execute("""CREATE TABLE intel_event (
+        event_id TEXT PRIMARY KEY, title TEXT, event_date TEXT, source_id TEXT,
+        importance REAL, entities_json TEXT, event_type TEXT)""")
+    same = '[{"name": "X Medical", "role": "subject"}]'
+    connection.executemany("INSERT INTO intel_event VALUES (?,?,?,?,?,?,?)", [
+        ("ev_A", "X files", "2026-12-08", "sec", 0.6, same, "merger"),
+        ("ev_B", "X files", "2026-12-08", "sec", 0.6, same, "corporate_change"),
+    ])
+    connection.commit()
+    connection.close()
+    assert _news_mentions_for("X Medical", path)["count"] == 2
+
+
+def test_the_collapsed_number_is_named_on_the_page(tmp_path: Path):
+    """The reader is told when the count already excludes duplicates — otherwise 2 and 2 look identical."""
+    from medradar.radar.pages import _mentions_block
+
+    html = _mentions_block({"_name": "X", "count": 2, "duplicates_collapsed": 2,
+                            "newest": "2026-12-09", "recent": []})
+    assert "合并了 2 条重复采集" in html
