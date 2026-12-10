@@ -1118,9 +1118,10 @@ Product Code: LLZ
 成本：200 dpi 14 秒/页，150 dpi 6 秒/页。732 份 × 4 页 = 5.7 小时；只跑前 2 页 = 2.8 小时。
 一次 `server_exec` 跑不完，必须切成 `--limit N` 分批，或者装成 systemd unit。
 
-**下一轮**：写 `tools/ocr_scanned_summaries.py`，对 `status=text` 且 `text_was_shifted` 或
-`no_readable_text` 的 sidecar 做 OCR，`--limit` 分批、`--dry`、`--pages` 控制页数，把结果写回
-`sections` 并标记 `text_source="ocr"`。先跑 20 份验证，再分批推。
+**下一轮**：一个 OCR 回填工具（**还没建**，所以这里不写路径——`test_learnings_names_only_real_files`
+会检查 LEARNINGS 里提到的工具都真实存在，那是对的，本文件因此不点名一个不存在的文件）。它要对
+`status=text` 且 `no_readable_text` 的 sidecar 做 OCR，带 `--limit` 分批、`--dry`、`--pages` 控制页数，
+把结果写回 `sections` 并标 `text_source="ocr"`。先跑 20 份验证，再分批推。
 
 
 ---
