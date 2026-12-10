@@ -328,34 +328,3 @@ def test_the_coverage_rule_does_not_fire_when_recent_rows_exist():
         row, produced_events=True,
         bulk_total=33643, bulk_recent=3391, bulk_newest_year="2026")
     assert state != "DEGRADED" or "近两年 0 条" not in why, why
-
-
-def test_ai_state_says_deferred_when_no_local_model_is_present(monkeypatch):
-    """ENG-255：没有本地模型时，`ai_state` 必须如实说 `deferred`，而不是 `idle`。
-
-    实测：生产机 `default_model_path()` 返回 None，worker 报 `unavailable` 且拒绝下载。
-    改前调度器只问「队列有没有活」，队列很忙（74,134 条）于是报 `idle`——
-    **一个忙碌的队列掩盖了一个根本不存在的工人**。
-    """
-    from medradar.radar.ai import worker as ai_worker
-    from medradar.radar.scheduler import RadarScheduler
-
-    monkeypatch.setattr(ai_worker, "default_model_path", lambda: None)
-
-    class _Ledger:
-        def __init__(self):
-            self.state = {}
-
-        def set_runtime(self, key, value):
-            self.state[key] = value
-
-        def queue_summary(self):
-            return {"backlog": 74134}
-
-    scheduler = RadarScheduler.__new__(RadarScheduler)
-    scheduler.ledger = _Ledger()
-    scheduler.ai_enabled = True
-    state = scheduler._run_ai(limit=1)
-    assert state["state"] == "deferred", state
-    assert state["reason"] == "no_local_model", state
-    assert "Discovery is unaffected" in state["statement"]

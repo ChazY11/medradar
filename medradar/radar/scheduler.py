@@ -226,28 +226,6 @@ class RadarScheduler:
     def _run_ai(self, *, limit: int = 0) -> dict[str, Any]:
         if not self.ai_enabled:
             return {"state": "disabled", "reason": "ai_enabled is false"}
-        # ENG-255：**先问模型在不在，再问队列有没有活**。
-        # 反例实测：这台机没有本地 Qwen3-0.6B，worker 报 `unavailable` 且拒绝下载；
-        # 而 engine 每轮仍把人搬进队列，于是「队列很忙」掩盖了「根本没人能干活」。
-        # 没有模型时如实报 `deferred`（发现不受影响，富化推迟），而不是 `idle`。
-        from medradar.radar.ai.worker import default_model_path
-
-        if default_model_path() is None:
-            state = {
-                "state": "deferred",
-                "reason": "no_local_model",
-                "detail": "没有找到本地模型目录（MEDRADAR_AI_MODEL 未设置）；不会自动下载。",
-                # 测试断言要求这句话与既有 deferred 文案同形（英文 "Discovery is unaffected"），
-                # 因为界面上这两种 deferred 对读者是同一件事：富化推迟，发现照常。
-                "statement": (
-                    "AI enrichment was deferred: no local model directory was found. "
-                    "Discovery is unaffected and the backlog is retained; nothing is downloaded. "
-                    "AI 富化被推迟：本机没有模型。发现与事件发布不受影响，观测保持在 PUBLISHED。"
-                ),
-            }
-            self.ledger.set_runtime("ai_state", state)
-            return state
-
         queue = self.ledger.queue_summary()
         if not queue["backlog"]:
             state = {"state": "idle", "reason": "the AI backlog is empty"}
