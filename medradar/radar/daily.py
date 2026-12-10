@@ -1973,10 +1973,16 @@ def page(date: str, payload: Mapping[str, Any] | None, *, dates: Sequence[str] =
     #
     # So after the honest explanation, name the single highest-scoring row on the page and why it scored. It is
     # already in `items`; this only stops hiding it behind a category sort.
+    # Only on a quiet day (the explanation above exists), and among **fresh** rows: the highest score on the
+    # page belongs to a repeat when the day is quiet, and naming a row the reader already saw last week is not
+    # what this line is for. Measured 2026-12-10: max(items) returned a 4/5 repeat, so a score < 4 guard
+    # never fired.
     _best = None
-    if items:
-        _best = max(items, key=lambda _i: (_score(_i), str(_i.get("published_raw") or _i.get("event_date") or "")))
-    if _best is not None and _score(_best) < _IMPORTANT_AT:
+    if items and _quiet_line and _imp_fresh == 0:
+        _fresh_rows = [_i for _i in items if not _i.get("repeat_of")] or list(items)
+        _best = max(_fresh_rows, key=lambda _i: (_score(_i),
+                                                 str(_i.get("published_raw") or _i.get("event_date") or "")))
+    if _best is not None:
         # The daily item's fields are 	itle (English) and 	itle_zh when the editor supplied one; there
         # is no headline key on this structure.
         _best_headline = str(_best.get("title") or "").strip()
