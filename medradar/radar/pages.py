@@ -1147,6 +1147,28 @@ def _identifier_chips(ref: Any) -> str:
     return "".join(parts)
 
 
+def _matched_by_label(value: str | None) -> str:
+    """How this device was found, in words a reader can act on.
+
+    Round 667. matched_by used to be one of eleven raw identifiers (rand_name, di, labeler_duns, …) printed
+    as-is. _brand_fts now appends the string that actually matched when it had to degrade one: MICRA AV becomes
+    MICRA inside the index, then re-ranks back to Micra AV2 using the word the reader typed. That ref otherwise
+    looks identical to a direct hit, and the two mean different things — **a direct hit says the registry knows this
+    name; a degraded hit says we narrowed a family with the words in the query.** They deserve different words.
+    """
+    text = str(value or "").strip()
+    if not text:
+        return "—"
+    if text.startswith("brand_name:"):
+        used = text.split(":", 1)[1]
+        return f"品牌（按「{used}」收窄——你输入的名字比注册表长）"
+    return {
+        "brand_name": "品牌名", "version_or_model": "型号", "catalog_number": "目录号",
+        "company_name": "公司名", "labeler_duns": "DUNS", "di": "DI",
+        "submission_number": "批文号", "cdrh_docs_summary": "CDRH 文档摘要",
+    }.get(text, text)
+
+
 def _lineage_hint(number: str) -> str:
     """This clearance's place in a lineage, right where a reader already is.
 
@@ -4263,7 +4285,7 @@ def device_dossier(timeline: Any, *, query: str, store: Any = None,
             f'<tr><td>{esc(ref.brand_name or "—")}</td>'
             f'<td>{esc(ref.version_or_model or "—")}</td>'
             f'<td class="muted small">{_first_party_link("udi_di", ref.di) or "—"}</td>'
-            f'<td class="muted small">{esc(ref.matched_by)}</td></tr>'
+            f'<td class="muted small">{esc(_matched_by_label(ref.matched_by))}</td></tr>'
             for ref in refs[:20])
         others = (f'<h2>同批匹配到的其他 {n(len(refs) - 1)} 台</h2>'
                   '<div class="card"><table><thead><tr><th>品牌</th><th>型号</th>'

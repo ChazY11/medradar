@@ -355,7 +355,7 @@ class DeviceTimeline:
 SCAN_BUDGET_SECONDS = 1.0
 
 
-def _brand_fts(reference, text: str, limit: int) -> tuple[list[Mapping[str, Any]], bool]:
+def _brand_fts(reference, text: str, limit: int) -> tuple[list[Mapping[str, Any]], bool, str | None]:
     """The same trick for `brand_name`, which has 339,101 distinct values over 5.2M rows.
 
     `brand_name LIKE '%x%'` is a scan of the whole column (~700 ms measured). The trigram index answers in single-digit milliseconds and, like
@@ -364,7 +364,7 @@ def _brand_fts(reference, text: str, limit: int) -> tuple[list[Mapping[str, Any]
     """
     term = str(text or "").strip()
     if len(term) < 3:
-        return [], False
+        return [], False, None
     # Round 665. **A longer name does not find a shorter registered brand.**
     #
     # Measured 2026-12-10 through the trigram index over `udi_device.brand_name` (5.2 M rows, 339,101 distinct):
@@ -411,7 +411,7 @@ def _brand_fts(reference, text: str, limit: int) -> tuple[list[Mapping[str, Any]
                 "SELECT d.* FROM udi_device d JOIN udi_brand_fts f ON f.rowid = d.rowid "
                 "WHERE udi_brand_fts MATCH ? LIMIT ?", (duck, max(int(limit) * 8, 32))).fetchall()
         except Exception:  # noqa: BLE001 - no index available: the caller keeps its scan
-            return [], False
+            return [], False, None
         indexed_any = True
         if not rows:
             continue
@@ -420,9 +420,9 @@ def _brand_fts(reference, text: str, limit: int) -> tuple[list[Mapping[str, Any]
             preferred = [row for row in records
                          if all(word in str(row.get("brand_name") or "").lower() for word in dropped)]
             if preferred:
-                return preferred[:int(limit)], True
-        return records[:int(limit)], True
-    return [], indexed_any
+                return preferred[:int(limit)], True, candidate
+        return records[:int(limit)], True, candidate
+    return [], indexed_any, None
 
 
 def _model_fts(reference, text: str, limit: int) -> list[Mapping[str, Any]]:
@@ -649,9 +649,15 @@ def resolve(reference, query: str, *, limit: int = 25,
             brand_usable = False
             if not refs and not cjk:
                 # Round 24: the trigram index answers the brand column in single-digit milliseconds, so ask it before spending the scan budget.
-                brand_rows, brand_usable = _brand_fts(reference, text, limit)
+                brand_rows, brand_usable, brand_used = _brand_fts(reference, text, limit)
                 if brand_rows:
-                    add(brand_rows, "brand_name")
+                    # Round 667. Tell the page **which string actually matched**. A degraded query
+                    # (`MICRA AV` → `MICRA`, then re-ranked back to `Micra™ AV2`) becomes identical to a direct
+                    # hit once the ref is built, and the difference matters to a reader: one means the registry
+                    # knows this name, the other means we narrowed a family using the words they typed.
+                    add(brand_rows,
+                        f"brand_name:{brand_used}"
+                        if brand_used and brand_used.lower() != text.lower() else "brand_name")
             if not refs and not cjk and not brand_usable:
                 # Round 25: when the index has already answered this column for a term of three characters or more, its "nothing" is a
                 # reliable "nothing" - scanning 5.26 M rows to re-prove the same absence cost 2.9 s on `Zzznotarealbrand` (measured in a script,
