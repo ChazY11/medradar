@@ -52,7 +52,8 @@ def _clearance_text(timeline: Any) -> bool:
     return False
 
 
-def question_rows(timeline: Any, failures: Any, trials: Any, patents: Any, papers: Any, lineage_state: str = "", lineage_note: str = "") -> list[dict[str, Any]]:
+def question_rows(timeline: Any, failures: Any, trials: Any, patents: Any, papers: Any, lineage_state: str = "", lineage_note: str = "",
+        decision_page: Mapping[str, Any] | None = None) -> list[dict[str, Any]]:
     """One row per question: what it is, where it is answered, and which kind of blank it is.
 
     Order follows the list the founder wrote, so a reader comparing the page against that list finds them in the
@@ -127,9 +128,23 @@ def question_rows(timeline: Any, failures: Any, trials: Any, patents: Any, paper
         rows.append({"question": question, "where": where, "state": state, "why": why})
 
     # 1–2. Both live in the clearance summary text; the page has one section for them (§1).
-    add("产品是什么、解决什么临床问题", "§1 批文与规格",
-        "有" if has_text else ("我们没取到" if clearances else "我们没取到"),
-        "" if has_text else "没有读到 510(k) 摘要正文——这台器械没有关联批文，或摘要未公开")
+    # Round 737. **The first question was answered 「我们没取到」 for filings whose PDF has no text layer, even
+    # where the FDA decision page states the device name, applicant and product code.**
+    #
+    # Measured 2026-12-10: 1,123 corpus PDFs have no content stream; 11 of the 103 `no_text_layer` clearances do
+    # have a decision page carrying identity facts (round 736). Those facts answer the question — 「这台器械是
+    # 什么、谁做的」 — and the source is named so nobody thinks the parameters came with it.
+    if decision_page:
+        _name = str(decision_page.get("device_name") or "").strip()
+        _code = str(decision_page.get("product_code") or "").strip()
+        add("产品是什么、解决什么临床问题", "§1 FDA 决定页", "部分",
+            f"批文 PDF 无文字层，但 FDA 决定页给出了器械名「{_name}」"
+            + (f"、产品码 {_code}" if _code else "")
+            + "——<b>只有身份信息，没有临床问题与参数</b>")
+    else:
+        add("产品是什么、解决什么临床问题", "§1 批文与规格",
+            "有" if has_text else ("我们没取到" if clearances else "我们没取到"),
+            "" if has_text else "没有读到 510(k) 摘要正文——这台器械没有关联批文，或摘要未公开")
     add("核心工作原理", "§1 批文与规格（摘要正文）" if has_text else "§1 批文与规格",
         "有" if has_text else "我们没取到",
         "" if has_text else "原理写在摘要正文里；正文没有，就没有可读的来源")

@@ -1250,6 +1250,32 @@ def _text_side_by_side(mine: Mapping[str, str], theirs: Mapping[str, str],
     return head + table + note
 
 
+def _decision_page_record(k_number: str) -> dict[str, str] | None:
+    """The decision-page row for this clearance, or None. Same table and same reader as the block above."""
+    import os as _os
+
+    key = str(k_number or "").strip().upper()
+    if not key:
+        return None
+    path = _os.environ.get("MEDRADAR_REFERENCE_DB") or "/srv/medradar/reference_slim.db"
+    try:
+        import sqlite3 as _sqlite3
+
+        connection = _sqlite3.connect(path, timeout=30)
+        try:
+            row = connection.execute(
+                "SELECT device_name, applicant, product_code, regulation, summary_type, nct_numbers"
+                " FROM fda_510k_page WHERE k_number = ?", (key,)).fetchone()
+        finally:
+            connection.close()
+    except Exception:  # noqa: BLE001
+        return None
+    if not row:
+        return None
+    keys = ("device_name", "applicant", "product_code", "regulation", "summary_type", "nct_numbers")
+    return {name: str(value or "") for name, value in zip(keys, row)}
+
+
 def _decision_page_block(k_number: str) -> str:
     """Identity facts from the FDA decision page, for filings whose PDF carries no text.
 
@@ -5391,7 +5417,8 @@ def device_dossier(timeline: Any, *, query: str, store: Any = None,
         next(iter(timeline.clearances.values()), None))
     _question_ledger = ledger_html(question_rows(
         timeline, failures, trials, patents, papers,
-        lineage_state=_lineage_state, lineage_note=_lineage_note))
+        lineage_state=_lineage_state, lineage_note=_lineage_note,
+        decision_page=_decision_page_record((next(iter(timeline.clearances), "") or ""))))
     body = f"""
 {_device_crumbs(head)}
 <h1>{esc(head.brand_name or head.version_or_model or query)}</h1>
