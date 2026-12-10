@@ -15938,7 +15938,11 @@ def test_studies_matched_only_by_a_generic_word_are_named_as_unattributable():
     # The filtered view reports its own count before the display limit.
     assert "_scope_kept = len(active_rows)" in pages
     # And the scope is part of the cache key - without it the filtered view served the unfiltered page.
-    assert 'cached(f"trials:{limit}:{dir}:{q}:{scope}"' in pages
+    # Round 683: the cache key now also carries `condition`. Same rule as the earlier assertion in this
+    # file — check that the key covers every filter rather than pinning one spelling of the format string.
+    assert chr(34).join(["cached(f", "trials:"]) in pages
+    for _part in ("{limit}", "{dir}", "{q}", "{scope}", "{condition}"):
+        assert _part in pages, f"the trials cache key is missing {_part}"
 
 
 def test_the_harvester_stops_deriving_category_words_from_company_names():
