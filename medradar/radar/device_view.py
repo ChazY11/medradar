@@ -1736,6 +1736,17 @@ def build(reference, query: str, *, corpus_root: str | Path | None = None,
         timeline.lookup_error = str(getattr(timeline.refs, "lookup_error"))
         return timeline
     if not timeline.refs:
+        # ENG-245 实测：K263827 这类**没有 UDI 命中**的提交号在这里就早返回，
+        # 于是官方证据永远不查——库里有这份文件，页面却什么都不显示。
+        # 早返回前按精确提交号补一次（幂等，查不到就什么都不加）。
+        for token in submission_tokens(query):
+            try:
+                _reference_path(reference)
+            except RuntimeError:
+                break
+            rows = official_documents(reference, token)
+            if rows:
+                timeline.official[token] = rows
         timeline.gaps.append(GAP_NOT_IN_INDEX)
         return timeline
 
