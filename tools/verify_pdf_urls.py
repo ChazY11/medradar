@@ -56,7 +56,16 @@ def _pending(db: str, limit: int, fresh_days: int, order: str = "newest") -> lis
     # 60-row and the 150-row run measured only the 1990s cohort, where FDA posted almost nothing.
     # Order by the numeric year instead.
     if order == "newest":
-        clause = "ORDER BY CAST(SUBSTR(UPPER(submission_number),2) AS INTEGER) DESC"
+        # Round 718d. **Three attempts at this order, all wrong in the same direction.** The K number is
+        # YYNNNN: sorting by the whole number puts 1999 (994388) above 2026 (263827), and sorting by
+        # YY puts it above too, because 99 > 26. The year needs the century: 76-99 is 1976-1999 and
+        # 00-26 is 2000-2026.
+        clause = (
+            "ORDER BY CASE WHEN CAST(SUBSTR(UPPER(submission_number),2,2) AS INTEGER) >= 76"
+            " THEN 1900 + CAST(SUBSTR(UPPER(submission_number),2,2) AS INTEGER)"
+            " ELSE 2000 + CAST(SUBSTR(UPPER(submission_number),2,2) AS INTEGER) END DESC,"
+            " CAST(SUBSTR(UPPER(submission_number),4) AS INTEGER) DESC"
+        )
     elif order == "random":
         clause = "ORDER BY RANDOM()"
     else:
