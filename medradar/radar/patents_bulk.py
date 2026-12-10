@@ -383,7 +383,16 @@ def patents_for_assignee(reference, name: str, *, limit: int = 10,
             "SELECT reported, fetched FROM patent_query_total "
             "WHERE lower(assignee) = lower(?) OR ? LIKE lower(assignee) || '%' "
             "   OR lower(assignee) LIKE lower(?) || '%' "
-            "ORDER BY length(assignee) DESC LIMIT 1",
+            # Round 674. **Shortest wins, for the same reason `/company` needed it.**
+            #
+            # This was `DESC` — the longest stored name containing the query. Round 673 measured what that does on
+            # `/company?q=Medtronic`: the bare group name picked up `MEDTRONIC SOFAMOR DANEK, INC.`'s denominator
+            # (124,172 instead of `MEDTRONIC, INC.`'s 125,048), and two different search names printed one row's
+            # count. It happens to be harmless for `Boston Scientific Corporation` today, because that string is
+            # longer than both stored rows and neither `? LIKE lower(assignee) || '%'` branch matches the shorter
+            # one — but that is luck, not a rule. The rule: a longer stored name adds words the reader did not
+            # type, so the closest match is the shortest one that contains the query.
+            "ORDER BY length(assignee) ASC LIMIT 1",
             (name, name.lower(), name.lower())).fetchone()
         if row:
             reported, fetched = int(row[0] or 0), int(row[1] or 0)
