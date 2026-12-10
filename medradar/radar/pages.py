@@ -10434,7 +10434,7 @@ def _device_evidence_timeline(timeline: Any, store: Any, limit: int = 10) -> str
     shown = events[:limit]
     rows = "".join(f'<tr><td class="nw small">{esc(day)}</td><td class="small">{esc(kind)}</td>'
                    f'<td class="small">{label}</td></tr>' for day, kind, label in shown)
-    kinds = ", ".join(f"{kind} {sum(1 for item in events if item[1] == kind)}" for kind in ("注册", "失效", "试验", "论文")
+    kinds = ", ".join(f"{kind} {sum(1 for item in events if item[1] == kind)}" for kind in ("注册", "批文", "失效", "试验", "论文")
                       if any(item[1] == kind for item in events))
     gap = ""
     if not failure_dates:
@@ -10446,7 +10446,7 @@ def _device_evidence_timeline(timeline: Any, store: Any, limit: int = 10) -> str
             # §4 prints it as 公开日. Patents are still kept off this axis, but for the honest reason: they belong to the **company**, and putting
             # them on a device's axis would attribute group-level evidence to one device. Clearances genuinely have no date - the 510(k) sidecars
             # carry only `device_description` and `indications`.
-            '批文确实没有日期可放——510(k) 摘要只存「器械描述」与「适应症」两节，没有决定日期。'
+            '批文用 FDA 的决定日期（§1 卡片上那个）。'
             '专利有日期（`bulk_patent.patent_date`，§4 的「公开日」就是它），但它属于<b>公司</b>而不是这台设备，'
             '放到这台设备的轴上会把公司级证据算成单台器械的证据，所以留在 §4。两者不在轴上，都不是没有发生。</p>'
             f'<div class="card"><table><thead><tr><th>日期</th><th>来源</th><th>发生了什么</th></tr></thead>'
