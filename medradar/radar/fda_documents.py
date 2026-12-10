@@ -49,6 +49,18 @@ CREATE TABLE IF NOT EXISTS fda_document (
     UNIQUE (product_id, submission_kind, sha256)
 );
 
+-- Round 718. Whether a derived PDF URL resolves. `http_status` is the real code we saw; 0 means the
+-- request itself failed (DNS, timeout, TLS), which must not be read as "the file does not exist".
+CREATE TABLE IF NOT EXISTS pdf_link_check (
+    k_number        TEXT PRIMARY KEY,
+    url             TEXT NOT NULL,
+    http_status     INTEGER NOT NULL,
+    content_bytes   INTEGER,
+    content_type    TEXT,
+    checked_at      TEXT NOT NULL,
+    note            TEXT
+);
+
 CREATE TABLE IF NOT EXISTS fda_document_section (
     section_id      INTEGER PRIMARY KEY,
     document_id     INTEGER NOT NULL REFERENCES fda_document(document_id) ON DELETE CASCADE,
@@ -147,6 +159,33 @@ def connect(path: str | Path) -> sqlite3.Connection:
     connection.executescript(SCHEMA)
     connection.commit()
     return connection
+
+
+def record_link_check(connection: sqlite3.Connection, *, k_number: str, url: str,
+                      http_status: int, content_bytes: int | None = None,
+                      content_type: str | None = None, note: str | None = None) -> None:
+    """Upsert one probe result. Re-running replaces the row; the table is a cache, not a log."""
+    connection.execute(
+        "INSERT INTO pdf_link_check(k_number, url, http_status, content_bytes, content_type,"
+        " checked_at, note) VALUES(?,?,?,?,?,?,?)"
+        " ON CONFLICT(k_number) DO UPDATE SET url=excluded.url, http_status=excluded.http_status,"
+        " content_bytes=excluded.content_bytes, content_type=excluded.content_type,"
+        " checked_at=excluded.checked_at, note=excluded.note",
+        (str(k_number).strip().upper(), url, int(http_status), content_bytes,
+         content_type, _now(), note),
+    )
+
+
+def link_index(connection: sqlite3.Connection) -> dict[str, dict[str, Any]]:
+    """Every recorded check, keyed by K number. Small: one row per distinct 510(k)."""
+    try:
+        rows = connection.execute(
+            "SELECT k_number, url, http_status, content_bytes, checked_at FROM pdf_link_check").fetchall()
+    except sqlite3.OperationalError:
+        return {}
+    return {str(row[0]).upper(): {"url": row[1], "http_status": int(row[2]),
+                                  "content_bytes": row[3], "checked_at": row[4]}
+            for row in rows}
 
 
 def _now() -> str:

@@ -1237,15 +1237,54 @@ def _lineage_hint(number: str) -> str:
             '（申请人对 FDA 的等同性主张，不等于所有权）。</p>')
 
 
+#: Process-level cache of `pdf_link_check`, refreshed every ten minutes. One read per page render would
+#: put a 5,000-row scan behind every clearance card; zero reads would make the tool pointless.
+_PDF_LINK_CACHE: dict[str, Any] = {"at": 0.0, "index": {}}
+
+
+def _pdf_link_record(k_number: str) -> dict[str, Any] | None:
+    """The recorded probe for this K number, or None when nobody has asked the host yet."""
+    import os as _os
+    import time as _time
+
+    value = str(k_number or "").strip().upper()
+    if not value:
+        return None
+    now = _time.time()
+    if now - float(_PDF_LINK_CACHE.get("at") or 0.0) > 600:
+        path = (_os.environ.get("MEDRADAR_REFERENCE_DB")
+                or "/srv/medradar/reference_slim.db")
+        try:
+            from . import fda_documents
+
+            connection = fda_documents.connect(path)
+            try:
+                _PDF_LINK_CACHE["index"] = fda_documents.link_index(connection)
+            finally:
+                connection.close()
+        except Exception:  # noqa: BLE001 - an unreadable cache must not cost the page
+            _PDF_LINK_CACHE["index"] = {}
+        _PDF_LINK_CACHE["at"] = now
+    return (_PDF_LINK_CACHE.get("index") or {}).get(value)
+
+
 def _original_pdf_link(k_number: Any, *, label: str = "原件 PDF") -> str:
-    """Link to the FDA file this page's text was extracted from.
+    """Link to the FDA file this page's text was extracted from, **and say whether it was checked**.
 
-    Round 717. Measured 2026-12-10: `/device?query=K263827` quoted 16,974 characters of FDA text and
-    linked no file at all, while `documents.derive_510k_pdf_url()` already knew the rule. The reader
-    could not check a single sentence against the source.
+    Round 717 shipped the link. Round 718 adds the answer to 「点之前它到底在不在」, because a 24-sample
+    measured on the same day resolved only 91 % of the time: one link in eleven was dead, and the reader
+    discovered that by clicking. `tools/verify_pdf_urls.py` records the real status per K number, and
+    this function renders four distinct states — never collapsing them into one blue link:
 
-    Deliberately plain: no page anchor, because we do not store page numbers — only character ranges,
-    which the page states next to each section. Claiming a page would be inventing one.
+    | recorded | rendered |
+    | --- | --- |
+    | 200 and a PDF | 原件 PDF · 已核 N KB |
+    | 404 / 410 | 原件不在 FDA 公开目录（已查，HTTP 404）— **no link at all** |
+    | other code | 原件核验失败（HTTP n，不等于不存在）— no link |
+    | 0 or absent | 原件 PDF（未核验）— link stays, but labelled |
+
+    `http_status = 0` means the request failed (DNS, timeout, TLS). That is not a 404 and must never be
+    rendered as 「不存在」: 「查不到就说查不到并说清卡在哪」 cuts both ways.
     """
     value = str(k_number or "").strip().upper()
     if not value.startswith("K"):
@@ -1258,8 +1297,26 @@ def _original_pdf_link(k_number: Any, *, label: str = "原件 PDF") -> str:
         return ""
     if not url:
         return ""
+
+    record = _pdf_link_record(value)
+    status = int(record.get("http_status") or 0) if record else None
+
+    if status in (404, 410):
+        return ('<span class="muted small">原件不在 FDA 公开目录'
+                f'（已查，HTTP {status}）</span>')
+    if status is not None and status != 200:
+        detail = f"HTTP {status}" if status else "请求失败（不是 404）"
+        return f'<span class="muted small">原件核验失败（{detail}）</span>'
+
+    if status == 200:
+        size = record.get("content_bytes") if record else None
+        tail = (f' · 已核 {int(size) // 1024} KB' if size else " · 已核")
+        return (f'<a class="pdf-link" href="{esc(url)}" rel="noreferrer noopener" target="_blank"'
+                f' title="FDA 公开文件，已核验可打开">{esc(label)}</a>'
+                f'<span class="muted small">{tail}</span>')
+
     return (f'<a class="pdf-link" href="{esc(url)}" rel="noreferrer noopener" target="_blank"'
-            f' title="FDA 公开文件，直接打开">{esc(label)}</a>')
+            f' title="按 K 号推导的地址，尚未核验">{esc(label)}（未核验）</a>')
 
 
 def _clearance_block(number: str, summary: Any, specs: Mapping[str, Any] | None,
