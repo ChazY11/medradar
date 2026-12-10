@@ -1024,6 +1024,31 @@ def summarise_document(corpus_root: str | Path | None, k_number: str) -> Documen
         return DocumentSummary(k_number, status=status,
                                gap=GAP_DOCUMENT_UNREADABLE, **extra)
     sections = {str(key): str(value) for key, value in (payload.get("sections") or {}).items()}
+    # Round 631. **A stored `sections: {}` may be an answer, not an absence.**
+    #
+    # Measured 2026-12-10: 298 sidecars held an empty answer about text the current patterns split into 2–7
+    # sections without decoding anything (`K101057` → 7, including a 1,748-character predicate comparison).
+    # The patterns had grown after those files were written; a stored answer does not update itself, and
+    # nothing said a backfill was due.
+    #
+    # So when the answer is empty and the recorded parser version is older than this one, recompute here.
+    # Cost is one regex pass over text we are about to read anyway; the alternative is a number that stays
+    # wrong until a human remembers.
+    if not sections:
+        stored_version = int(payload.get("sections_parser_version") or 0)
+        from .documents import SECTION_PARSER_VERSION, split_sections
+        from .pdf_shift import decode_document
+
+        if stored_version < SECTION_PARSER_VERSION and status == "text":
+            try:
+                root = Path(corpus_root) if corpus_root else None
+                if root is not None:
+                    raw = (root / f"510k_summary_{k_number}.txt").read_text(
+                        encoding="utf-8", errors="replace")
+                    recovered, _decoded = decode_document(raw)
+                    sections = split_sections(recovered)
+            except OSError:
+                sections = {}
     if not sections:
         text_chars = int(payload.get("text_chars") or 0)
         # Round 609. **「原文就没有」was being said about files that plainly have the text.**

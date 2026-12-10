@@ -40,7 +40,7 @@ try:
 except (AttributeError, ValueError):  # pragma: no cover
     pass
 
-from medradar.radar.documents import split_sections  # noqa: E402
+from medradar.radar.documents import SECTION_PARSER_VERSION, split_sections  # noqa: E402
 from medradar.radar.pdf_shift import decode_document  # noqa: E402
 
 BACKUP_SUFFIX = ".bak-before-626"
@@ -87,6 +87,7 @@ def patch_one(sidecar: Path, *, dry: bool, recompute: bool = False) -> str:
         if decoded:
             payload["text_was_shifted"] = True
         payload["sections_recomputed"] = True
+        payload["sections_parser_version"] = SECTION_PARSER_VERSION
         sidecar.write_text(json.dumps(payload, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     return "recovered" if decoded else "reparsed"
 

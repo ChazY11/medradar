@@ -30,9 +30,13 @@ PROSE = "Device Description\nThe device is a catheter used to access vessels and
 
 
 def _document(root, k_number: str, text: str) -> None:
+    """Written as *current* — Round 631 recomputes any sidecar whose parser version is behind."""
+    from medradar.radar.documents import SECTION_PARSER_VERSION
+
     (root / f"510k_summary_{k_number}.txt").write_text(text, encoding="utf-8")
     (root / f"510k_summary_{k_number}.json").write_text(json.dumps({
         "identifier": k_number, "status": "text", "text_chars": len(text), "sections": {},
+        "sections_parser_version": SECTION_PARSER_VERSION,
     }), encoding="utf-8")
 
 

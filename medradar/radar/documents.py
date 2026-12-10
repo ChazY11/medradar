@@ -89,6 +89,22 @@ SECTION_PATTERNS: tuple[tuple[str, str], ...] = (
 #: almost never the real section.
 SECTION_MIN_CHARS = 40
 
+#: Round 631. **`sections` is a cache, and until now nothing recorded when it went stale.**
+#:
+#: Measured 2026-12-10: 298 sidecars held `sections: {}` about text that the current `SECTION_PATTERNS` splits
+#: into 2–7 sections without any decoding at all (`K101057` → 7, including a 1,748-character predicate
+#: comparison). The patterns had grown — pre-2013 lettered headings, the European template — after those
+#: sidecars were written, and a stored answer does not update itself. Nobody had run the backfill, because
+#: nothing said one was needed.
+#:
+#: So the version travels with the answer. Bump it whenever `SECTION_PATTERNS`, `_HEADING_RE`,
+#: `SECTION_MIN_CHARS` or `_FORM_SCAFFOLDING` changes, and a reader that sees a mismatch recomputes instead of
+#: trusting a number computed by code that no longer exists.
+#:
+#:     1  the patterns as first written
+#:     2  pre-2013 lettered headings + European `2 Device name :` numbering + the 29-shift decode
+SECTION_PARSER_VERSION = 2
+
 #: Lines that are form instructions rather than a manufacturer's statement.
 _FORM_SCAFFOLDING = re.compile(
     r"(form approved|omb no\.|paperwork reduction|please type in|textbox will be left blank|"
@@ -216,6 +232,9 @@ class DocumentStore:
         meta_path, text_path = self._paths(record.kind, record.identifier)
         payload = record.summary()
         payload["sections"] = record.sections
+        # Round 631. The version of the code that produced `sections` travels with it, so a reader can tell a
+        # current answer from one computed by patterns that have since changed. See SECTION_PARSER_VERSION.
+        payload["sections_parser_version"] = SECTION_PARSER_VERSION
         payload["text_chars"] = len(record.text)
         meta_path.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
         if record.text:
