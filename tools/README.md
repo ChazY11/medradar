@@ -7,7 +7,7 @@ python tools/governance/gen_tool_index.py           # 重新生成
 python tools/governance/gen_tool_index.py --check   # 过期时 exit 1
 ```
 
-`tools/*.py` **135** 个，其中 **96** 个被某份文档或某个测试点名；**39** 个没有任何东西引用——它们仍然列出来，但那一列写着「否」，因为一个被点名却没人跑的工具和一个没被点名的工具都不是答案，而看不出区别最糟。
+`tools/*.py` **135** 个，其中 **97** 个被某份文档或某个测试点名；**38** 个没有任何东西引用——它们仍然列出来，但那一列写着「否」，因为一个被点名却没人跑的工具和一个没被点名的工具都不是答案，而看不出区别最糟。
 
 「点名」统计的是：`AGENTS.md`、`QUALITY_GATES.md`、`BACKLOG.md`、`docs/radar/AUDIT_20_ROUNDS.md`、`docs/radar/LINK_VERIFICATION.md`、`docs/radar/MERGE_PLAN.md`、`LEARNINGS.md`、`KNOWN_ISSUES.md`、`CONSTITUTION.md`，以及 `tests/test_*.py` 的全文。
 
@@ -144,7 +144,7 @@ python tools/governance/gen_tool_index.py --check   # 过期时 exit 1
 | `update_state_cycle39.py` | Update STATE and BACKLOG for cycle 39 (static figure layout check). | **否** |
 | `update_state_final.py` | Final state update: record the completion position and close the consolidation task. | **否** |
 | `verdict_sweep.py` | Does every page put an answer in front of the reader? | 是 |
-| `verify_pdf_urls.py` | Ask the FDA host whether each derived 510(k) PDF URL exists, and record the answer. | **否** |
+| `verify_pdf_urls.py` | Ask the FDA host whether each derived 510(k) PDF URL exists, and record the answer. | 是 |
 | `voices_collect.py` | MedRadar Voices — collect original thinking from people who build medical devices. | 是 |
 | `wal_health.py` | WAL 大小与"谁持着参考库"：一个僵持的读者会把 WAL 顶大、并把 CPU 烧掉。 | 是 |
 | `warm_pages.py` | Touch the expensive pages once, right after a deploy, so the first reader does not pay for a cold box. | 是 |
