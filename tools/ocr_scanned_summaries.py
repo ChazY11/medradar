@@ -143,7 +143,20 @@ def ocr_one(sidecar: Path, *, cache: Path, pages: int, dpi: int, dry: bool) -> s
         payload["sections_parser_version"] = SECTION_PARSER_VERSION
         payload["ocr_pages"] = pages
         payload["ocr_dpi"] = dpi
+        payload["text_chars"] = len(text)
         sidecar.write_text(json.dumps(payload, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+        # Round 635. **The reading has to become the `.txt`, not only the stored `sections`.**
+        #
+        # Round 634 found this for the Portfolio extractor: the page's version recompute reads the `.txt`, so a
+        # result that lands only in `sections` never reaches the reader. Measured 2026-12-10 on `K100011`: a
+        # `ScandAll PRO` scan whose `.txt` held 433 bytes of `\\x14\\xc3\\x93!\\xc3\\x87…`; OCR of page 1 gives
+        # `510(k) Summary / 510(k) Owner: Fisher & Paykel Healthcare Ltd / 15 Maurice Paykel Place, East Tamaki,
+        # Auckland 2013, New Zealand.` Writing that to `.txt` is what makes it usable.
+        text_path = sidecar.with_suffix(".txt")
+        text_backup = text_path.with_suffix(text_path.suffix + BACKUP_SUFFIX)
+        if text_path.is_file() and not text_backup.exists():
+            shutil.copy2(text_path, text_backup)
+        text_path.write_text(text, encoding="utf-8")
     return "ocred"
 
 
