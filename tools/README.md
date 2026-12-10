@@ -7,7 +7,7 @@ python tools/governance/gen_tool_index.py           # 重新生成
 python tools/governance/gen_tool_index.py --check   # 过期时 exit 1
 ```
 
-`tools/*.py` **132** 个，其中 **90** 个被某份文档或某个测试点名；**42** 个没有任何东西引用——它们仍然列出来，但那一列写着「否」，因为一个被点名却没人跑的工具和一个没被点名的工具都不是答案，而看不出区别最糟。
+`tools/*.py` **132** 个，其中 **91** 个被某份文档或某个测试点名；**41** 个没有任何东西引用——它们仍然列出来，但那一列写着「否」，因为一个被点名却没人跑的工具和一个没被点名的工具都不是答案，而看不出区别最糟。
 
 「点名」统计的是：`AGENTS.md`、`QUALITY_GATES.md`、`BACKLOG.md`、`docs/radar/AUDIT_20_ROUNDS.md`、`docs/radar/LINK_VERIFICATION.md`、`docs/radar/MERGE_PLAN.md`、`LEARNINGS.md`、`KNOWN_ISSUES.md`、`CONSTITUTION.md`，以及 `tests/test_*.py` 的全文。
 
@@ -93,7 +93,7 @@ python tools/governance/gen_tool_index.py --check   # 过期时 exit 1
 | `number_census_check.py` | Round 138, part 2: fetch the three pages and run the census ratchet - the form self-check can call. | 是 |
 | `number_provenance.py` | Round 137: where each number on the pages comes from, recomputed rather than asserted. | **否** |
 | `ocr_scan.py` | OCR the scanned 510(k) Summaries that the stdlib PDF reader cannot see. | **否** |
-| `ocr_scanned_summaries.py` | OCR the scanned 510(k) summaries whose PDFs carry no text layer. | **否** |
+| `ocr_scanned_summaries.py` | OCR the scanned 510(k) summaries whose PDFs carry no text layer. | 是 |
 | `odp_setup.py` | Install and validate a USPTO ODP API key, then lock the response schema. | **否** |
 | `ops_doc.py` | Generate the parts of `docs/radar/OPS.md` that a machine already knows. | 是 |
 | `ops_patents.py` | Fill the patent tables from EPO OPS instead of USPTO bulk files. | 是 |

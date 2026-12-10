@@ -979,3 +979,47 @@ Product Code: LLZ
 
 **仍空着的 3,062 份**（重算后仍无章节）这一轮已经分过类：974 只有决定信、1,108 后半是自定义 CID 字体
 （不可逆）、280 通篇噪声（可 OCR）、144 太短。**版本机制救不了它们——它们缺的是内容，不是解析。**
+
+
+---
+
+## 2026-12-10 · 76 份「扫描件」其实是 PDF Portfolio，OCR 也读不出
+
+`tools/ocr_scanned_summaries.py` 建好、部署、跑了两份（`K183524`、`K183613`），都是 `no_sections`。
+手动看：
+
+```
+pdfinfo K183524.pdf → Creator: Adobe Acrobat Pro 2017 · Pages: 1
+
+tesseract 第 1 页 →
+  For the best experience, open this PDF portfolio in
+  Acrobat X or Adobe Reader X, or later.
+```
+
+**那是 PDF Portfolio** —— 一个装着附件的容器。`pdftoppm` 只能渲染那一句提示，真正的 510(k) Summary 是容器
+**里面**的另一个 PDF。
+
+然后量了 78 份「无文字层」的文本长度：
+
+```
+76  ≤120（Portfolio 提示页）   K183524(90), K183613(90), K180232(90), K183660(90), K190786(90)
+ 2  >600                       K101039(5013), K101791(20077)
+```
+
+**76 of 78 是 Portfolio，不是扫描件。** 所以「扫描件可 OCR」这个判断对它们不成立——它们缺的不是 OCR，是往
+容器里再走一层。
+
+新增 `GAP_DOCUMENT_IS_A_PORTFOLIO`，检测靠那句固定提示 + 长度 ≤200。三个页面现在三种措辞：
+
+```
+K183524  document_is_a_portfolio      「PDF Portfolio（一个装着附件的容器）…是我们没有往容器里再走一层」
+K102000  text_layer_is_not_readable   「正文读出来是二进制噪声…」
+K101791  sections_present_but_not_split「有文件正文…卡在我们的分段器…」
+```
+
+**这是同一条纪律的第三次应用**：一个空结果有三种原因（容器没打开 / 文本层坏了 / 标题不认识），而三种原因的
+下一步动作完全不同——第一种要解 Portfolio，第二种要重新解析流，第三种才是加模式。**把它们印成同一句话，
+读者和下一个维护者都会走错方向。**
+
+**OCR 工具留着**：`K101039`（5,013 字符）和 `K101791`（20,077 字符，法国模板）是另外两类，前者待查，
+后者是真的「标题不认识」。但 76 份 Portfolio 不在 OCR 能解决的范围内。
