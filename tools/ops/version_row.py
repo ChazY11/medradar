@@ -26,6 +26,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import sqlite3
 from typing import Any
 
 _MISSING = object()
@@ -80,14 +81,32 @@ def insert_version_row(connection: Any, *, observation_id: str, digest: str, cap
         payload.update(extra)
     text = json.dumps(payload, ensure_ascii=False, sort_keys=True, default=str)
 
-    connection.execute(
-        """INSERT INTO observation_version (
-               version_id, observation_id, version_seq, captured_at, change_state, content_hash,
-               payload, payload_bytes, changed_fields, source_updated_at, run_id, adapter_version)
-           VALUES (?,?,?,?,?,?,?,?,?,?,?,?)""",
-        (version, observation_id, 1, captured_at, "NEW", content_hash,
-         text, len(text.encode("utf-8")), None, source_updated, run_id, f"scan-{source}-1"),
-    )
+    # Round 614. **A unique-constraint error that names its columns and not its values cannot be investigated.**
+    #
+    # Measured 2026-12-10: `scan_patents_epo.py --store` died with
+    #
+    #     sqlite3.IntegrityError: UNIQUE constraint failed:
+    #       observation_version.observation_id, observation_version.content_hash
+    #
+    # and nothing else. `record_observations` uses `INSERT OR IGNORE` for `observation` but this writer used a
+    # plain `INSERT`, so when the observation already existed the first insert was silently skipped while this one
+    # raised — and the raised message did not say *which* row, so three attempts could not tell a duplicate from a
+    # collision. `OR IGNORE` makes the two writers agree: a version row that already exists is not an error, it is
+    # the same version. The exception now carries both values so the next reader starts with facts.
+    try:
+        connection.execute(
+            """INSERT OR IGNORE INTO observation_version (
+                   version_id, observation_id, version_seq, captured_at, change_state, content_hash,
+                   payload, payload_bytes, changed_fields, source_updated_at, run_id, adapter_version)
+               VALUES (?,?,?,?,?,?,?,?,?,?,?,?)""",
+            (version, observation_id, 1, captured_at, "NEW", content_hash,
+             text, len(text.encode("utf-8")), None, source_updated, run_id, f"scan-{source}-1"),
+        )
+    except sqlite3.IntegrityError as error:
+        raise sqlite3.IntegrityError(
+            f"observation_version rejected observation_id={observation_id} "
+            f"content_hash={str(content_hash)[:16]}… version_id={version} run_id={run_id}: {error}"
+        ) from error
     connection.execute(
         """INSERT INTO observation_change (
                change_id, observation_id, source, change_state, observed_at, version_id,
