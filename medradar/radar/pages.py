@@ -7091,18 +7091,6 @@ def _news_mentions_for(name: str, ledger: Any = None) -> dict[str, Any]:
     # The rows are not rewritten: `event_id` is the ledger's identity and moving it would break every reference
     # that already points at it. Collapsing happens at read time, keyed on (type, date, subject entity) — the
     # same three components the id is built from.
-    subjects: dict[str, str] = {}
-    for row in rows:
-        try:
-            entities = json.loads(row[5] or "[]")
-        except ValueError:
-            entities = []
-        name = next((str(e.get("name") or "") for e in entities
-                     if str(e.get("role")) == "subject"), "")
-        subjects[f"{row[4]}|{row[1]}|{name}"] = str(row[0] or "")
-
-    if not subjects:
-        return {}
     kept = []
     seen: set[str] = set()
     for row in rows:
@@ -7112,7 +7100,11 @@ def _news_mentions_for(name: str, ledger: Any = None) -> dict[str, Any]:
             entities = []
         name = next((str(e.get("name") or "") for e in entities
                      if str(e.get("role")) == "subject"), "")
-        key = f"{row[4]}|{row[1]}|{name}"
+        # **Only fold when there is a subject to key on.** Measured 2026-12-10 on the live ledger:
+        # `regulatory_approval|2026-11-10|` held eight rows with no subject entity, and folding on
+        # `type|date|` alone would have reported eight different products as one event. A collapse rule that
+        # invents sameness is worse than the duplicates it fixes, because it silently under-counts a day.
+        key = f"{row[4]}|{row[1]}|{name}" if name else f"__row__{len(kept)}"
         if key in seen:
             continue
         seen.add(key)

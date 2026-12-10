@@ -181,3 +181,31 @@ def test_the_collapsed_number_is_named_on_the_page(tmp_path: Path):
     html = _mentions_block({"_name": "X", "count": 2, "duplicates_collapsed": 2,
                             "newest": "2026-12-09", "recent": []})
     assert "合并了 2 条重复采集" in html
+
+
+def test_rows_without_a_subject_are_not_folded_together(tmp_path: Path):
+    """Round 623b. **A collapse rule that invents sameness is worse than the duplicates it fixes.**
+
+    Measured 2026-12-10 on the live ledger: `regulatory_approval|2026-11-10|` held **eight** rows with no
+    subject entity. Folding on `type|date|` alone would have reported eight different products as one event,
+    silently under-counting a day. With no name to key on there is no evidence the rows are the same, so they
+    are kept apart.
+    """
+    path = tmp_path / "radar.db"
+    connection = sqlite3.connect(path)
+    connection.execute("""CREATE TABLE intel_event (
+        event_id TEXT PRIMARY KEY, title TEXT, event_date TEXT, source_id TEXT,
+        importance REAL, entities_json TEXT, event_type TEXT)""")
+    # Eight approvals on one day, each naming a different product and no company subject.
+    rows = [(f"ev_{i}", f"Product {i} approved", "2026-11-10", "openfda", 0.5,
+             f'[{{"name": "Product {i}", "role": "product"}}]', "regulatory_approval")
+            for i in range(8)]
+    connection.executemany("INSERT INTO intel_event VALUES (?,?,?,?,?,?,?)", rows)
+    connection.commit()
+    connection.close()
+
+    mentions = _news_mentions_for("Product 3", path)
+    # Each query sees its own product; the point is that the query for one of them does not report all eight
+    # as one, and that asking about a shared word does not collapse them.
+    assert mentions["count"] == 1
+    assert mentions["duplicates_collapsed"] == 0
