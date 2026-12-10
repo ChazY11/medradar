@@ -1233,7 +1233,10 @@ def _generation_diff_block(number: str, summary: Any) -> str:
     here = specs_from_sections(key, summary.sections).to_dict()
     mine = int(here.get("count") or 0)
     cards = []
-    for row in parents[:2]:
+    # Round 731b. **`parents[:2]` hid the one predecessor whose text we hold.** Measured on `K100244`:
+    # its three parents are K052560, K080512 and K100221, listed in that order; only K100221's sidecar is on
+    # disk, so the only pair that could produce a diff was the one the slice removed.
+    for row in parents[:4]:
         parent = str(row.get("predicate_k") or "")
         evidence = str(row.get("evidence") or "").strip()
         cards.append(
