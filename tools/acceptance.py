@@ -139,7 +139,7 @@ def main(argv: list[str] | None = None) -> int:
             for failure in failures[:12]:
                 print(f"        {failure}")
         else:
-            print(f"  PASS {device} · 17 行齐全 · 状态在集合内 · 锚点全部有目标 · 非「有」行都有说明")
+            print(f"  PASS {device} · {EXPECTED_ROWS} 行齐全 · 状态在集合内 · 锚点全部有目标 · 非「有」行都有说明")
     print(f"\n  {len(devices)} 台设备 · {total} 项失败")
     return 1 if total else 0
 
