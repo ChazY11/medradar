@@ -3549,9 +3549,17 @@ def _device_crumbs(head: Any) -> str:
     # Only printed when the match was weaker than exact, so the common case stays clean.
     _matched = str(getattr(head, "matched_by", "") or "")
     if _matched.startswith("brand_name:") or _matched in {"brand_name", "brand_name_prefix"}:
-        label = _matched_by_label(_matched)
-        if label and label != "—":
-            trail[-1] = (f'{trail[-1][0]}（{label}）', "")
+        # Round 669b. The breadcrumb is a trail, not a paragraph. `_matched_by_label` returns a full sentence
+        # (`品牌（按「MICRA」收窄——你输入的名字比注册表长）`) and wrapping that in the crumb's own parentheses
+        # produced `Micra™ AV2（品牌（按「MICRA」收窄——…））` — two sets of brackets and a clause in the middle
+        # of a navigation element. A short form says the same thing in the space a crumb has.
+        if _matched.startswith("brand_name:"):
+            _short = f'按「{_matched.split(":", 1)[1]}」收窄'
+        elif _matched == "brand_name_prefix":
+            _short = "注册名以它开头"
+        else:
+            _short = "包含匹配"
+        trail[-1] = (f'{trail[-1][0]} · {_short}', "")
     return _crumbs(trail)
 
 
