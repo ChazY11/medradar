@@ -1,0 +1,46 @@
+[Unit]
+Description=MedRadar research pass (discovered events -> research tasks -> evidence-backed records)
+Documentation=file:///srv/medradar/radar/app/docs/radar/EVOLUTION_002_STATE.md
+After=network-online.target
+# Deliberately independent of the scheduler: research reads the ledger and writes only research_* tables, so a
+# research pass must not be able to stop discovery, and a discovery fault must not stop research.
+
+[Service]
+Type=oneshot
+User=medradar
+Group=medradar
+WorkingDirectory=/srv/medradar/radar/app
+Environment=HOME=/srv/medradar
+Environment=PYTHONUNBUFFERED=1
+Environment=PYTHONDONTWRITEBYTECODE=1
+Environment=MEDRADAR_RADAR_DIR=/srv/medradar/data/radar
+Environment=MEDRADAR_RADAR_CONFIG_DIR=/etc/medradar/config/radar
+Environment=MEDRADAR_REFERENCE_DB=/srv/medradar/reference_slim.db
+# Round 729. Two steps, in this order, because they answer different questions:
+#   enqueue  what deserves research  (events that name a submission number; cheap, SQLite only)
+#   run      what we can say about it (nine sections, reads the reference store read-only)
+# The limits are per pass, not per day: a pass that finds nothing is a pass that costs one query.
+ExecStartPre=-/bin/sh -c 'cd /srv/medradar/radar/app && /srv/medradar/radar-venv/bin/python -m medradar radar research-enqueue --limit 20 --days 14 --node medradar-research'
+ExecStart=/bin/sh -c 'cd /srv/medradar/radar/app && /srv/medradar/radar-venv/bin/python -m medradar radar research-run --limit 4 --node medradar-research'
+TimeoutStartSec=600
+Nice=10
+IOSchedulingClass=best-effort
+IOSchedulingPriority=7
+MemoryHigh=384M
+MemoryMax=640M
+CPUQuota=60%
+TasksMax=64
+OOMPolicy=stop
+
+NoNewPrivileges=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectSystem=strict
+ProtectHome=yes
+ProtectKernelTunables=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+# Read-only everywhere except the two directories the pass writes: the ledger directory (research_* tables) and
+# nothing else. `reference_slim.db` is opened read-only by the code itself as well.
+ReadWritePaths=/srv/medradar/data/radar

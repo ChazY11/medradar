@@ -1,4 +1,4 @@
-"""研究任务 → 研究档案：把一条事件变成一份带证据的产品研究记录（L3 的最小闭环）。
+﻿"""研究任务 → 研究档案：把一条事件变成一份带证据的产品研究记录（L3 的最小闭环）。
 
 **为什么不是「再写一个报告生成器」。** 队列（`research_queue.py`）已经有租约、幂等与失败上限，
 缺的是**取到一条任务之后做什么**。本模块只做一件事：对一个提交号（K 号 / PMA 号），
@@ -71,7 +71,7 @@ def _ro(path: str | Path) -> sqlite3.Connection:
 
 
 def ensure_research_tables(db: str | Path) -> None:
-    connection = sqlite3.connect(str(db))
+    connection = sqlite3.connect(str(db), timeout=30)
     try:
         connection.executescript(RESEARCH_SCHEMA)
         connection.commit()
@@ -368,7 +368,7 @@ def research_subject(radar_db: str | Path, reference_db: str | Path, subject: st
 
 def save_report(db: str | Path, record: ResearchRecord, *, task_id: str = "", kind: str = "device",
                 generated_at: str | None = None) -> str:
-    connection = sqlite3.connect(str(db))
+    connection = sqlite3.connect(str(db), timeout=30)
     try:
         connection.executescript(RESEARCH_SCHEMA)
         report_id = f"{kind}:{record.subject}:{(generated_at or _now())}"
@@ -384,3 +384,4 @@ def save_report(db: str | Path, record: ResearchRecord, *, task_id: str = "", ki
         return report_id
     finally:
         connection.close()
+
