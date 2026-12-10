@@ -228,6 +228,9 @@ class DeviceTimeline:
     trials: dict[str, TrialHistory] = field(default_factory=dict)
     papers: dict[str, PaperHistory] = field(default_factory=dict)
     specs: dict[str, dict[str, Any]] = field(default_factory=dict)
+    #: ENG-229：官方文件段落（Level A），按提交编号分组。
+    #: 此前 official_documents() 定义有、测试有，但 build/render 从不调用——Level A 到不了页面。
+    official: dict[str, list[dict[str, Any]]] = field(default_factory=dict)
     #: Product code -> FDA classification for this device, and the specialties those codes fall in.
     #: A dossier could describe clearances, failures, trials and papers without ever saying what kind
     #: of device it is looking at; this is that missing sentence.
@@ -251,6 +254,7 @@ class DeviceTimeline:
             "trials": {key: value.to_dict() for key, value in self.trials.items()},
             "papers": {key: value.to_dict() for key, value in self.papers.items()},
             "specs": self.specs,
+            "official": self.official,
             "areas": self.areas,
             "field_specialty": self.field_specialty,
             "field_topics": self.field_topics,
@@ -1390,6 +1394,12 @@ def build(reference, query: str, *, corpus_root: str | Path | None = None,
                 number = str(row.get("submission_number") or "").strip().upper()
                 if number:
                     submissions.add(number)
+
+            # ENG-229：把官方文件段落挂上去（Level A）。查不到就是空列表，不占位、不编造。
+            for number in sorted(submissions):
+                rows = official_documents(reference, number)
+                if rows:
+                    timeline.official[number] = rows
 
     with _phases.phase("clearances"):
         for number in sorted(submissions):
