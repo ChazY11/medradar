@@ -1168,3 +1168,45 @@ K202063: Page 2 … controls provisions of the Act. Although this letter refers 
 **在没验证「FDA 有没有那张 Summary」之前，不要再动 `SECTION_PATTERNS`。**
 
 **Prevention**：给解析器加规则之前，先把未被规则覆盖的样本**按可机读特征分层**（有无文字层 / 页数 / 首段是否像标题），用分层结果判断「是规则漏了」还是「原文根本不是那种结构」。连续两轮想加正则而未分层统计，就停下重新分层——三轮的方向错误比一次慢更贵。
+
+
+---
+
+## 2026-12-10 · 我把 `_brand_fts` 提前，换来四个更糟的结果，然后回滚
+
+上一轮末尾我写「下一轮检查 `resolve()` 里还有没有别的先问型号再问品牌的路径」。找到了一个：`LINQ` 解析到
+`Hetaida / Linqing HeTaiDa Medical`（公司名含 `Linq`），而不是 Medtronic 的 `Reveal LINQ`。
+
+于是我把 `_brand_fts`（品牌名 trigram 搜索）从 L574 提到公司名分支之前。部署后实测：
+
+```
+LINQ       → WavelinQ (TVA MEDICAL)              ← 还是错，WavelinQ 也含 linq
+Medtronic  → Medtronic (brand) · STRYKER         ← 品牌名含 Medtronic 的第三方设备
+Abbott     → Audit MicroControls (AALTO)         ← 同样
+K263827    → （无结果）                           ← 批文号查不到了
+```
+
+**四个查询里三个变错，一个变成查不到。** 立即 `git revert` 并部署回滚版。
+
+回滚后：
+
+```
+K263827    （无结果）     ← 仍无结果，所以那不是我的回归，是独立问题
+Micra      → Micra™ MEDTRONIC            ✅
+Medtronic  → INFINITY™ MEDTRONIC SOFAMOR ✅
+LINQ       → Hetaida (Linqing)           ← 回到原来那个已知缺陷
+```
+
+**根因**：`_brand_fts` 是**子串**匹配。把它提到前面，等于让「任何品牌名里含这个字符串的设备」抢在所有
+更精确的匹配之前——包括批文号。`LINQ` 的子串在 gudid 里有 `WavelinQ`、`Reveal LINQ` 等多个，谁排第一是
+FTS 的相关性，不是用户的意图。
+
+**这条线到此停止**（同一问题第二次尝试，第二次失败）。真要做，需要的不是调顺序，而是**按匹配类型分级**：
+批文号 > DI/DUNS > 型号精确 > 品牌名精确 > 品牌名前缀 > 品牌名子串 > 公司名 > 型号子串。现在这个函数是
+一串 `if not refs:`，天然只能表达「先到先得」，表达不了「先到但更弱的不该压过后来的更强的」。
+
+**那是一次重构，不是一次修补。** 记在这里交下一轮或人类决策。
+
+**`K263827` 查不到是独立缺陷**：回滚后仍无结果，说明 `udi_premarket` 里没有这个批文号，而 `_ref_from_corpus`
+也没能构造出 ref。`/device?query=K263827` 之前能显示页面（第 21 轮读过它），所以要么那条路径后来变了，要么
+我当时读的是缓存。**下一轮查这个，它比 `LINQ` 严重——一个能查的批文号现在查不到。**
