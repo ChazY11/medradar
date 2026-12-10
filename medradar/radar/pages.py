@@ -1253,7 +1253,7 @@ def _clearance_block(number: str, summary: Any, specs: Mapping[str, Any] | None)
   <h4>{esc(number)} <span class="muted small">· {esc(summary.text_source or '文本')}
   · {n(summary.text_chars)} 字符{
     f' · 批准 {esc(summary.decision_date)}' if getattr(summary, 'decision_date', None) else ''
-  }</span></h4>
+  }{_decision_note(summary)}</span></h4>
   {_lineage_hint(number)}
   {_shifted_text_note(summary)}
   <div class="small muted">章节构成</div>
@@ -1262,6 +1262,35 @@ def _clearance_block(number: str, summary: Any, specs: Mapping[str, Any] | None)
   <h3>原文</h3>
   {details or '<p class="muted small">没有可读章节。</p>'}
 </div>"""
+
+
+def _decision_note(summary: Any) -> str:
+    """Round 652. FDA's decision code and the receipt-to-decision interval, for the fully-split card.
+
+    The gap branch got these first; a device whose summary *did* split is the common case, so leaving them out of
+    this branch would have shown the two most decision-relevant facts only on the pages that failed to parse.
+
+    `SN` (substantially **not** equivalent) is the most useful row for a competitor study — it says the route was
+    tried and refused. Measured 2026-12-10 over the 129,462-row index: SESE 126,486 · SN 991 · SESK 499 ·
+    DENG 495 · SESU 434 · SEKD 252 · ST 226 · SESD 34 · SESP 30 · PT 14.
+    """
+    codes = {"SESE": "实质等同", "SESK": "实质等同（特殊控制）", "SESU": "实质等同（器械未在美国上市）",
+             "SEKD": "实质等同（器械已销毁）", "SESD": "实质等同（器械已停产）", "SESP": "实质等同（儿科）",
+             "SN": "实质不等（被拒）", "DENG": "不批准", "ST": "转 PMA", "PT": "暂批"}
+    parts: list[str] = []
+    code = str(getattr(summary, "decision_code", "") or "").strip().upper()
+    if code:
+        parts.append(f'<b>{esc(codes.get(code, code))}</b>')
+    received = str(getattr(summary, "date_received", "") or "")[:10]
+    decided = str(getattr(summary, "decision_date", "") or "")[:10]
+    if received and decided:
+        try:
+            days = (_date_dt.date.fromisoformat(decided) - _date_dt.date.fromisoformat(received)).days
+        except ValueError:
+            days = None
+        if days is not None and days >= 0:
+            parts.append(f'受理 {esc(received)}（{days} 天）')
+    return ("".join(f' · {part}' for part in parts))
 
 
 def _shifted_text_note(summary: Any) -> str:
