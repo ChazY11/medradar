@@ -564,3 +564,19 @@ K26 json 进度指标与 data-total 与 <li> 计数）。
 **影响**：不影响补采本身，只影响读表的人。在 2026-12-10 之前读那三行数字会得出「2024 年只采到 11 件」
 的错误结论——真实情况是 2024 批准的那批申请分散在 K23/K24 前缀里。
 
+---
+
+## 2026-12-10 · cp 到 /srv/medradar/radar/app/tools/ 不是交付，下次部署会把它清掉
+
+pp 是指向 
+eleases/intel-v4-* 的符号链接，而 deploy_release.sh 会**替换** release 目录里的文件。
+所以手动 cp 进去的脚本能跑一次，然后在下一次部署时消失。
+
+实测：12:20 我把 scan_patents_epo.py cp 进 pp/tools/ops/，--dry 跑通（周 sitemap → 30 份器械专利）。
+12:32 release 目录被改，文件没了。再跑就是 No such file or directory，而这次运行还带着 --store，
+于是「采集失败」看起来像「采集成功但没入库」。
+
+**正确顺序**：改本地 → 跑测试 → **提交** → 打包 → deploy_release.sh → 在服务器上跑。
+patents_epo.py 还在，正是因为它在 12:20 那次部署的 tarball 里。
+
+**这一条对所有 	ools/ 和 medradar/ 下的新文件都成立**，不只是这个脚本。

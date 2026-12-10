@@ -34,8 +34,12 @@ def _now() -> str:
     return datetime.now(timezone.utc).isoformat(timespec="seconds")
 
 
-def record_observations(store_db: str | Path, events: list[Any], *, run_id: str) -> dict[str, int]:
+def record_observations(store_db: str | Path, events: list[Any], *, run_id: str,
+                        source_id: str | None = None,
+                        record_type: str | None = None) -> dict[str, int]:
     """Idempotent on the store's own unique key `(source, source_record_id)` - not on a content digest."""
+    source = source_id or SOURCE_ID
+    kind = record_type or RECORD_TYPE
     if not events:
         return {"inserted": 0, "updated": 0}
     now = _now()
@@ -58,7 +62,7 @@ def record_observations(store_db: str | Path, events: list[Any], *, run_id: str)
             digest = hashlib.sha256(f"{SOURCE_ID}|{record_id}|{payload}".encode("utf-8")).hexdigest()
             exists = connection.execute(
                 "SELECT observation_id FROM observation WHERE source = ? AND source_record_id = ?",
-                (SOURCE_ID, record_id),
+                (source, record_id),
             ).fetchone()
             if exists:
                 updated += 1
@@ -79,7 +83,7 @@ def record_observations(store_db: str | Path, events: list[Any], *, run_id: str)
                        content_hash, latest_version_id, version_count, observation_status, processing_state)
                    VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
                 (
-                    digest[:32], SOURCE_ID, record_id, RECORD_TYPE, patent_id,
+                    digest[:32], source, record_id, kind, patent_id,
                     (f"{owner} · {patent_id}" + (f" · {event.title}" if event.title else ""))[:300],
                     event.evidence[0].url if event.evidence else None,
                     now, now, "BACKFILLED",
