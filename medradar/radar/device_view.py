@@ -1618,6 +1618,16 @@ def paper_history(reference, ref: DeviceRef, *, limit: int = 5,
     """
     from .papers_index import papers_for_tokens
 
+    # Round 642. **`direct` is computed once, before any early return.**
+    #
+    # `_title_paper_links` is a different question from `papers_for_tokens`: it asks whether a paper's *title*
+    # names this device, while the token search asks whether its *full text* mentions the name. Measured
+    # 2026-12-10 on `/device?query=MITRACLIP`: 14 title-level links in `paper_device_link`, and the page said
+    # 「已入库的论文里没有提到这个名称」 — because that sentence came from the `papers == 0` branch, and `direct`
+    # was only assigned inside the branch that runs *when* `papers > 0`. So the strongest evidence the corpus held
+    # about that device was dropped by an early return.
+    _direct_links = _title_paper_links(reference, ref, limit=limit)
+
     device_terms: list[str] = []
     company_terms: list[str] = []
     for values, bucket, minimum in ((ref.brand_name, device_terms, 4),
@@ -1649,11 +1659,11 @@ def paper_history(reference, ref: DeviceRef, *, limit: int = 5,
             result = papers_for_tokens(reference, terms, limit=limit)
             cache[cache_key] = result
         if not result["available"]:
-            return PaperHistory(available=False, gap=GAP_NO_PAPER_SOURCE)
+            return PaperHistory(available=False, gap=GAP_NO_PAPER_SOURCE, direct=_direct_links)
         if result["papers"]:
             return PaperHistory(available=True, papers=int(result["papers"]),
                                 recent=result["recent"], terms=result["terms"], level=level,
-                                direct=_title_paper_links(reference, ref, limit=limit))
+                                direct=_direct_links)
         # Round 639. **A name is not 「only generic words」 just because some of its words are generic.**
         #
         # Measured 2026-12-10 on `/device?query=K263827` (`FARA DRIVE+ Steerable Sheath`), whose page said
@@ -1675,9 +1685,10 @@ def paper_history(reference, ref: DeviceRef, *, limit: int = 5,
             continue
     generic_seen = locals().get("generic_seen") or []
     if generic_seen:
-        return PaperHistory(available=True, gap=GAP_NO_PAPER_GENERIC, terms=generic_seen)
+        return PaperHistory(available=True, gap=GAP_NO_PAPER_GENERIC, terms=generic_seen,
+                            direct=_direct_links)
     # Nothing matched at either level: the name may simply not occur in the harvested corpus.
-    return PaperHistory(available=True, gap=GAP_NO_PAPER_MATCH)
+    return PaperHistory(available=True, gap=GAP_NO_PAPER_MATCH, direct=_direct_links)
 
 
 # ---------------------------------------------------------------------- build
