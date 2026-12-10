@@ -106,6 +106,12 @@ class DocumentSummary:
     text_chars: int = 0
     sections: dict[str, str] = field(default_factory=dict)
     gap: str | None = None
+    #: Round 611. The clearance's decision date, from the downloaded index — the sidecar has no date of any kind.
+    #: None means the index does not know this number, which is different from 「approved without a date」.
+    decision_date: str | None = None
+    #: FDA's own device_name for this number. Used only when the letter head could not be read.
+    index_device_name: str | None = None
+    index_applicant: str | None = None
 
     def to_dict(self, *, section_chars: int = 1200) -> dict[str, Any]:
         return {
@@ -117,6 +123,9 @@ class DocumentSummary:
                 key: value[:section_chars] for key, value in self.sections.items()
             },
             "gap": self.gap,
+            "decision_date": self.decision_date,
+            "index_device_name": self.index_device_name,
+            "index_applicant": self.index_applicant,
         }
 
 
@@ -901,17 +910,73 @@ def _corpus_identity(corpus_root: str | Path | None, k_number: str) -> dict[str,
     return info
 
 
+#: Round 611. The downloaded 510(k) index: `k_number -> {decision_date, device_name, applicant, …}`.
+#:
+#: Measured 2026-12-10: `/srv/medradar/intel/510k_index.json` holds **129,462** clearances (every one the API
+#: declares for 1990-2026), 29.6 MB, refreshed in 152 requests / 185 seconds by `tools/fetch_510k_index.py`.
+#:
+#: It answers two things the corpus cannot. First, the **decision date** — the sidecars carry no date at all, so
+#: `/device` used to say 「批文确实没有日期可放」 and the nightly report could not group by approval year. Second,
+#: a **fallback device name** for the filings whose letter head our regex cannot read (the European template, the
+#: Caesar-shifted font, the image-only scan). The name in the letter still wins when it parses, because that is
+#: what the manufacturer wrote; the index is FDA's database field and is used only when ours is absent.
+_INDEX_FILENAME = "510k_index.json"
+_index_cache: dict[str, Any] | None = None
+_index_loaded_from: str | None = None
+
+
+def _load_index(corpus_root: str | Path | None) -> dict[str, Any]:
+    """The index next to the corpus, read once per process.
+
+    Cached by path so a redeploy (a new release directory, same corpus) does not re-read 29 MB on every request.
+    Returns an empty dict when the file is absent — every caller treats a miss as 「the index has nothing to say」,
+    never as 「this clearance has no date」.
+    """
+    global _index_cache, _index_loaded_from
+    if not corpus_root:
+        return {}
+    path = Path(corpus_root).parent / _INDEX_FILENAME
+    key = str(path)
+    if _index_cache is not None and _index_loaded_from == key:
+        return _index_cache
+    try:
+        payload = json.loads(path.read_text(encoding="utf-8"))
+        records = payload.get("records") or {}
+        _index_cache = records if isinstance(records, dict) else {}
+    except (OSError, ValueError):
+        _index_cache = {}
+    _index_loaded_from = key
+    return _index_cache
+
+
+def index_entry(corpus_root: str | Path | None, k_number: str) -> dict[str, Any] | None:
+    """One clearance's row from the downloaded index, or None."""
+    entry = _load_index(corpus_root).get(str(k_number).strip().upper())
+    return entry if isinstance(entry, dict) else None
+
+
 def summarise_document(corpus_root: str | Path | None, k_number: str) -> DocumentSummary:
-    """The sections for one clearance, or the reason there are none."""
+    """The sections for one clearance, or the reason there are none.
+
+    Round 611: every return now carries the index row (decision date, FDA device name and applicant) because a
+    reader who is told 「this summary was not split」 still wants to know when it was approved and what it was
+    called. Those three facts come from 510k_index.json, not from the sidecar.
+    """
+    entry = index_entry(corpus_root, k_number) or {}
+    extra = {
+        "decision_date": entry.get("decision_date"),
+        "index_device_name": entry.get("device_name"),
+        "index_applicant": entry.get("applicant"),
+    }
     payload = _sidecar(corpus_root, k_number)
     if payload is None:
-        return DocumentSummary(k_number, gap=GAP_DOCUMENT_NOT_PUBLISHED)
+        return DocumentSummary(k_number, gap=GAP_DOCUMENT_NOT_PUBLISHED, **extra)
     status = str(payload.get("status") or "")
     if status == "not_published":
-        return DocumentSummary(k_number, status=status, gap=GAP_DOCUMENT_NOT_PUBLISHED)
+        return DocumentSummary(k_number, status=status, gap=GAP_DOCUMENT_NOT_PUBLISHED, **extra)
     if status != "text":
         return DocumentSummary(k_number, status=status,
-                               gap=GAP_DOCUMENT_UNREADABLE)
+                               gap=GAP_DOCUMENT_UNREADABLE, **extra)
     sections = {str(key): str(value) for key, value in (payload.get("sections") or {}).items()}
     if not sections:
         text_chars = int(payload.get("text_chars") or 0)
@@ -934,15 +999,15 @@ def summarise_document(corpus_root: str | Path | None, k_number: str) -> Documen
         if text_chars <= 0:
             return DocumentSummary(
                 k_number, status=status, text_source=payload.get("text_source"),
-                text_chars=0, gap=GAP_SECTION_ABSENT,
+                text_chars=0, gap=GAP_SECTION_ABSENT, **extra,
             )
         return DocumentSummary(
             k_number, status=status, text_source=payload.get("text_source"),
-            text_chars=text_chars, gap=GAP_SECTIONS_NOT_SPLIT,
+            text_chars=text_chars, gap=GAP_SECTIONS_NOT_SPLIT, **extra,
         )
     return DocumentSummary(
         k_number, status=status, text_source=payload.get("text_source"),
-        text_chars=int(payload.get("text_chars") or 0), sections=sections,
+        text_chars=int(payload.get("text_chars") or 0), sections=sections, **extra,
     )
 
 

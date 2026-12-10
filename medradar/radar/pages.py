@@ -1214,7 +1214,9 @@ def _clearance_block(number: str, summary: Any, specs: Mapping[str, Any] | None)
     return f"""
 <div class="card">
   <h4>{esc(number)} <span class="muted small">· {esc(summary.text_source or '文本')}
-  · {n(summary.text_chars)} 字符</span></h4>
+  · {n(summary.text_chars)} 字符{
+    f' · 批准 {esc(summary.decision_date)}' if getattr(summary, 'decision_date', None) else ''
+  }</span></h4>
   {_lineage_hint(number)}
   <div class="small muted">章节构成</div>
   <table><thead><tr><th>字符</th><th>章节</th></tr></thead><tbody>{rows}</tbody></table>
