@@ -4127,6 +4127,22 @@ def device_dossier(timeline: Any, *, query: str, store: Any = None,
         patent_html = gap_note(getattr(patents, "gap", "") or "patent_bulk_tables_absent",
                                where=str(getattr(refs[0], "company_name", "") or "") if refs else "")
 
+    # Round 618. **「我们查过这个名字，EPO 上没有」and「EPO 上有一个名字相近的申请人」are different facts.**
+    #
+    # Measured 2026-12-10: `/device?query=K263827` (FARADRIVE+, Boston Scientific) showed no European row at all,
+    # because the UDI register says `Boston Scientific Corporation` and the EPO publication prints
+    # `Boston Scientific Scimed, Inc.`. The reader could not tell 「this company publishes nothing in Europe」
+    # from 「we looked up the wrong string」. The names are listed as a **name coincidence only** — we have no
+    # evidence of a corporate relationship, so calling it a subsidiary would be an inference sold as a fact.
+    _misses = [str(x) for x in (getattr(patents, "near_misses", None) or []) if x]
+    if _misses:
+        patent_html += ('<div class="card"><h4>EPO 上另有名字相近的申请人，我们没有合并</h4>'
+                        '<p class="muted small">这些名字的开头与我们会查的公司名相同，'
+                        '但我们<b>没有证据</b>证明它们与这家公司是同一法人（可能是子公司、前身，'
+                        '也可能是无关企业）。所以它们的专利不计入上面的数字。'
+                        '如果其中一个是你要找的，请直接搜那个名字。</p>'
+                        '<ul>' + "".join(f'<li>{esc(name)}</li>' for name in _misses[:8]) + '</ul></div>')
+
     # Round 617. **The European answer is a second card, not a fallback.** Measured 2026-12-10: `Alcon Inc.`
     # had one European publication in the ledger while the page showed only the US table's figure. The two
     # counts answer 「几件美国授权」and 「哪些欧洲公开」; whichever one the US table produced, the reader is owed

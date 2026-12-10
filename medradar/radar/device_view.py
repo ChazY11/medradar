@@ -173,12 +173,18 @@ class PatentHistory:
     #: The European Publication Server answer, kept separate rather than merged into `patents`. A count that
     #: mixes granted US patents with European applications is a number about nothing.
     european: "PatentHistory | None" = None
+    #: Round 618. EPO applicants whose name **starts with the same word** as this company's, on whose
+    #: relationship to it we have no evidence. Reported, never merged: measured 2026-12-10, UDI calls the
+    #: company `Boston Scientific Corporation` while the EPO prints `Boston Scientific Scimed, Inc.`; calling
+    #: those one entity is an inference, and omitting them is a claim we cannot support.
+    near_misses: list[str] = field(default_factory=list)
 
     def to_dict(self) -> dict[str, Any]:
         return {"available": self.available, "organization": self.organization,
                 "patents": self.patents, "recent": self.recent[:5],
                 "method": self.method, "gap": self.gap,
-                "european": self.european.to_dict() if self.european else None}
+                "european": self.european.to_dict() if self.european else None,
+                "near_misses": self.near_misses[:8]}
 
 
 @dataclass
@@ -1232,12 +1238,65 @@ def patent_history_european(ref: DeviceRef, *, limit: int = 5,
                 recent=[{"patent_id": row[0], "title": row[1], "patent_date": row[2]}
                         for row in rows],
                 method="epo_publication_server",
+                near_misses=_near_miss_applicants(connection, candidates, limit=6),
             )
+
+        # Nothing matched the register's spelling. Round 618: **a silent miss reads as 「this company has no
+        # European publications」, the one claim we may not make without looking.** Measured 2026-12-10: the UDI
+        # register says `Boston Scientific Corporation`, the EPO prints `Boston Scientific Scimed, Inc.`, and
+        # `/device?query=K263827` showed no European row at all. `patents=0` plus a gap keeps the caller from
+        # treating this as an answer while still carrying the names we did see.
+        misses = _near_miss_applicants(connection, candidates, limit=6)
+        if misses:
+            return PatentHistory(available=True, patents=0, gap=GAP_NO_PATENT_MATCH,
+                                 near_misses=misses)
     except sqlite3.Error:
         return None
     finally:
         connection.close()
     return None
+
+
+def _near_miss_applicants(connection, candidates: list[str], *, limit: int = 6) -> list[str]:
+    """EPO applicants whose name starts with the same word as one of ours, and that we did not count.
+
+    Round 618. **This exists because a silent miss is the worst outcome available to us.**
+
+    Measured 2026-12-10: the UDI register calls the company `Boston Scientific Corporation`, while the EPO
+    publication prints `Boston Scientific Scimed, Inc.`. An exact-name query therefore returns nothing, and
+    before this the page simply showed no European row — indistinguishable from 「this company has no European
+    publications」, which is the one thing the founder's rules forbid (查不到不许说成不存在).
+
+    The match is by **first word only**, and the result is labelled a name coincidence, not a corporate
+    relationship: `Boston Scientific Scimed, Inc.` may be a subsidiary, a predecessor, or an unrelated legal
+    entity, and we have no evidence which. Merging them would be an inference presented as a fact; omitting
+    them is a claim we cannot support. Naming them with that caveat is the only honest option.
+    """
+    firsts: list[str] = []
+    for candidate in candidates:
+        parts = candidate.split()
+        token = parts[0] if parts else ""
+        # Four characters minimum: a shorter token matches half the register and would list noise.
+        if len(token) >= 4 and token not in firsts:
+            firsts.append(token)
+    found: list[str] = []
+    try:
+        for token in firsts[:2]:
+            for row in connection.execute(
+                """SELECT DISTINCT source_record_id FROM observation
+                   WHERE source = 'epo_publication_server'
+                     AND observation_status = 'ACTIVE'
+                     AND source_record_id LIKE ?
+                   LIMIT 200""",
+                (f"%:{token}%",),
+            ):
+                record = str(row[0] or "")
+                owner = record.split(":", 1)[1] if ":" in record else ""
+                if owner and owner not in candidates and owner not in found:
+                    found.append(owner)
+    except sqlite3.Error:
+        return []
+    return found[:limit]
 
 
 # ---------------------------------------------------------------------- trials

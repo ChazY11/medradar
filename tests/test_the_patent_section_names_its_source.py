@@ -202,3 +202,79 @@ def test_the_us_card_keeps_the_assignee_wording():
     html = _patent_card(us)
     assert "受让人「Medtronic」" in html
     assert "欧洲" not in html
+
+
+# ------------------------------------------- near misses: a different string, not a different fact (round 618)
+def test_an_absent_name_is_none_when_no_near_miss_exists(ledger: Path):
+    """No match and no name coincidence: None, so the caller falls back to the old behaviour."""
+    assert patent_history_european(_ref(company="Nobody Ltd", brand="Nothing"), ledger_path=ledger) is None
+
+
+def test_a_near_miss_is_reported_rather_than_looking_like_absence(tmp_path: Path):
+    """Round 618. The register and the EPO print different names for the same group.
+
+    Measured 2026-12-10: UDI says `Boston Scientific Corporation`, the EPO prints
+    `Boston Scientific Scimed, Inc.`. An exact query returns nothing, and before this the page showed no
+    European row — which reads as 「this company has no European publications」, the one claim we may not
+    make without looking.
+    """
+    path = tmp_path / "radar.db"
+    connection = sqlite3.connect(path)
+    connection.execute("""CREATE TABLE observation (
+        observation_id TEXT PRIMARY KEY, source TEXT, source_record_id TEXT,
+        record_type TEXT, official_identifier TEXT, title TEXT,
+        event_at TEXT, ingested_at TEXT, observation_status TEXT)""")
+    connection.execute("INSERT INTO observation VALUES (?,?,?,?,?,?,?,?,?)",
+                       ("id0", "epo_publication_server", "EP4582029NWB1:Boston Scientific Scimed, Inc.",
+                        "patent_grant", "EP4582029NWB1", "MODULAR VALVE", "2026-12-09",
+                        "2026-12-10T00:00:00+00:00", "ACTIVE"))
+    connection.commit()
+    connection.close()
+
+    history = patent_history_european(_ref(company="Boston Scientific Corporation", brand="FARADrive"),
+                                     ledger_path=path)
+    assert history is not None, "a name coincidence must not be silent"
+    assert history.patents == 0, "we did not count them — no evidence they are the same legal entity"
+    assert history.near_misses == ["Boston Scientific Scimed, Inc."]
+    assert history.gap, "patents=0 with a gap, so the caller cannot read this as an answer"
+    assert history.to_dict()["near_misses"] == ["Boston Scientific Scimed, Inc."]
+
+
+def test_a_short_first_word_does_not_sweep_the_register(tmp_path: Path):
+    """A three-letter token would match half the register; the helper requires four characters.
+
+    `XYZ` is three, so it is not used as a probe and no near miss is reported. `ACME` would be four and would
+    match — which is why this test uses a three-letter name rather than asserting that four is too short.
+    """
+    path = tmp_path / "radar.db"
+    connection = sqlite3.connect(path)
+    connection.execute("""CREATE TABLE observation (
+        observation_id TEXT PRIMARY KEY, source TEXT, source_record_id TEXT,
+        record_type TEXT, official_identifier TEXT, title TEXT,
+        event_at TEXT, ingested_at TEXT, observation_status TEXT)""")
+    connection.execute("INSERT INTO observation VALUES (?,?,?,?,?,?,?,?,?)",
+                       ("id0", "epo_publication_server", "EP1:XYZ Medical Ltd",
+                        "patent_grant", "EP1", "T", "2026-12-09", "2026-12-10T00:00:00+00:00", "ACTIVE"))
+    connection.commit()
+    connection.close()
+    history = patent_history_european(_ref(company="XYZ Corporation", brand="Q"), ledger_path=path)
+    assert history is None, (
+        "a three-letter token must not be used as a probe, so with no exact match there is nothing to report")
+
+
+def test_a_four_letter_first_word_is_used(tmp_path: Path):
+    """The other side of the same boundary: four characters is enough to be worth reporting."""
+    path = tmp_path / "radar.db"
+    connection = sqlite3.connect(path)
+    connection.execute("""CREATE TABLE observation (
+        observation_id TEXT PRIMARY KEY, source TEXT, source_record_id TEXT,
+        record_type TEXT, official_identifier TEXT, title TEXT,
+        event_at TEXT, ingested_at TEXT, observation_status TEXT)""")
+    connection.execute("INSERT INTO observation VALUES (?,?,?,?,?,?,?,?,?)",
+                       ("id0", "epo_publication_server", "EP1:ACME Medical Ltd",
+                        "patent_grant", "EP1", "T", "2026-12-09", "2026-12-10T00:00:00+00:00", "ACTIVE"))
+    connection.commit()
+    connection.close()
+    history = patent_history_european(_ref(company="ACME Corporation", brand="Q"), ledger_path=path)
+    assert history is not None
+    assert history.near_misses == ["ACME Medical Ltd"]
