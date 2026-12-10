@@ -1163,11 +1163,15 @@ def _matched_by_label(value: str | None) -> str:
         used = text.split(":", 1)[1]
         return f"品牌（按「{used}」收窄——你输入的名字比注册表长）"
     return {
-        "brand_name": "品牌名（精确）",
-        # Round 668. A prefix range is a real prefix test, but it still answers a slightly different question
-        # than an exact hit: `MICRA VR` lands on `Micra™ VR2` because the registered name *begins with* what was
-        # typed. Saying so costs four characters and stops the page from implying the register knows the shorter
-        # name.
+        # Round 668b. **「精确」 was a lie one commit old.** `_brand_fts` is an FTS5 trigram `MATCH`, i.e. a
+        # substring test: `MICRA` finds `Micra™ VR2`, `Micra™ AV2` and `Micra™` alike. Calling that 「精确」
+        # would be a new false claim in the very column that exists to stop false claims. The three wordings
+        # correspond to the three code paths, in increasing strength:
+        #
+        #   brand_name        子串命中（FTS trigram，`MICRA` → `Micra™ VR2`）
+        #   brand_name_prefix 半开区间前缀（`>= x AND < y`，注册名以输入开头）
+        #   brand_name:<s>    前缀降级后又按丢掉的词重排（`MICRA AV` → `MICRA` → `Micra™ AV2`）
+        "brand_name": "品牌名（包含这段文字）",
         "brand_name_prefix": "品牌名（注册名以它开头）",
         "company_name_prefix": "公司名（注册名以它开头）",
         "version_or_model": "型号", "catalog_number": "目录号",
