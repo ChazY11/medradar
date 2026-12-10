@@ -1170,3 +1170,47 @@ systemd 不管它。
 
 **当前状态**：`需要 OCR 的共 545 份 · 本次处理 120`，四次日跑各 120 份，约一天半覆盖完。每份结果写
 `sections` **和** `.txt`，`text_source="ocr"` 标在页面上。
+
+
+---
+
+## 2026-12-10 · 两种编号格式，20,201 字符从零章节到四个
+
+那 3 份被 `text_source=ocr` 挡住的 sidecar 各不相同：
+
+```
+K183332  .txt=90 B      Portfolio 提示页，但被标记成 ocr（旧工具的痕迹）
+K101039  .txt=5,035 B   Shimadzu，ASCII 占比 0.745
+K101791  .txt=20,212 B  ROSA Surgical Device（MedTech S.A），占比 0.760
+```
+
+后两份**文本完全可读**——之前的 OCR 写对了 `.txt`，缺的是标题模式。看它们的标题：
+
+```
+K101791（欧洲模板）:  2 Device name :   3 Predicate devices   4 Description
+                     6 Performance data  7 Substantial equivalence
+                     ← 裸数字，没有 `.` 或 `)`
+
+K101039:             Section XI. INDICATION FOR USE
+                     ← 罗马数字前缀
+```
+
+`_HEADING_RE` 只接受 `(?:\d{1,2}|[A-Z])[.)]` ——**必须有分隔符**。所以两种真实格式都隐形。
+
+改成三种形式并存：`1.` / `B.`、裸数字 `2 `、`Section XI.`。安全边界靠「后面必须跟已知标题词」——交替
+串本身就是下一段，`2 of 3`、`4 5 mm`、`Page 2 of 45` 匹配不到（已用反例验证）。
+
+`SECTION_PARSER_VERSION` → 4。部署后 `K101791` 现场重算：
+
+```
+3,589   device_names           Rosa Surgical Device · 21 CFR 882.4560 · Stereotaxic Instrument · Product Code HAW
+2,920   predicate_device
+2,190   performance_data
+10,549  substantial_equivalence
+```
+
+那是 17 个问题里第 1 个的完整答案（产品名、分类、法规号、产品码），来自一份 20,201 字符、之前显示
+「卡在我们的分段器」的法国模板摘要。
+
+**`K183332` 另办**：它的 `.txt` 只有 90 字节的 Portfolio 提示页，却被标成 `text_source="ocr"` ——
+`_needs_ocr` 因此永久跳过它。应交给 `tools/extract_portfolio_summaries.py`，那是容器不是扫描件。
