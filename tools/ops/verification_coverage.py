@@ -123,7 +123,12 @@ def coverage(db: str, *, stale_hours: float = STALE_HEAD_HOURS,
             # 判成陈旧，这正是 R35 早已修过的错误类别（一个全局阈值去量不同节拍的源）。
             cadence = cadences.get(str(row["source_id"]))
             limit = max(stale_hours, float(cadence) * 2.5) if cadence else stale_hours
-            if row["never_verified"] == row["events"]:
+            from medradar.intelligence.events.retired import is_retired
+
+            if is_retired(str(row["source_id"])):
+                # 退役源没有生产者，头部自然会旧；把它报成「没人看」等于把决定当成事故。
+                verdict = "RETIRED"
+            elif row["never_verified"] == row["events"]:
                 verdict = "NEVER-VERIFIED"
             elif age is None:
                 verdict = "NO-STAMP"
@@ -170,6 +175,7 @@ def coverage(db: str, *, stale_hours: float = STALE_HEAD_HOURS,
         "never_verified": sum(row["never_verified"] for row in rows),
         "stale_head": [row["source"] for row in rows if row["verdict"] == "STALE-HEAD"],
         "quiet_upstream": [row["source"] for row in rows if row["verdict"] == "QUIET-UPSTREAM"],
+        "retired": [row["source"] for row in rows if row["verdict"] == "RETIRED"],
         "never_verified_sources": [row["source"] for row in rows if row["verdict"] == "NEVER-VERIFIED"],
         "rows": rows,
     }
@@ -199,6 +205,8 @@ def main(argv: list[str] | None = None) -> int:
     if report["quiet_upstream"]:
         print(f"  上游安静（扫描在跑、最近一次报 0）：{report['quiet_upstream']}"
               f"——这不是事故，源自己没新东西。")
+    if report.get("retired"):
+        print(f"  已退役（无生产者，头部旧是自然的）：{report['retired']}")
     if report["stale_head"]:
         print(f"\n  **头部陈旧**：{report['stale_head']}"
               f"\n  尾部陈旧是窗口的正常结果（三天窗口够不到五天前的公告）；头部陈旧才是「这条流停了」。")
