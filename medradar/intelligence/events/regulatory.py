@@ -58,7 +58,15 @@ def _query(endpoint: str, date_field: str, start: date, end: date, *, limit: int
     # openFDA 的日期范围语法里，`+TO+` 必须是**字面加号**。用 urlencode 会把它变成 `%2B`，服务端解析失败并答 **500**——
     # 这个 500 与非空数据无关：实测同一窗口手写 `+` 返回 200，urlencode 返回 500。所以查询串手写，只对值做最小转义。
     query = f"{date_field}:%5B{_compact(start)}+TO+{_compact(end)}%5D"
-    url = BASE.format(endpoint=endpoint) + f"?search={query}&limit={int(limit)}"
+    # Round 742 (R32). **Sort by the date field, descending.**
+    #
+    # Measured 2026-12-11: `openfda_maude` was 18 days behind its own source (upstream newest 2026-10-30, ours
+    # 2026-10-12). The 90-day window asked for 50 rows with no sort, so openFDA returned the fifty records it
+    # happened to pick - which ended at 2026-10-06. We were reading an arbitrary page of a wide window and
+    # calling its last row the frontier. With `sort=date_received:desc` the same window starts at the newest
+    # record, so the frontier is real and the window can be widened without losing the present.
+    sort = f"&sort={date_field}:desc"
+    url = BASE.format(endpoint=endpoint) + f"?search={query}&limit={int(limit)}{sort}"
     request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
     try:
         with urllib.request.urlopen(request, timeout=timeout) as response:
