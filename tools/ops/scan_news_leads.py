@@ -19,6 +19,26 @@ from medradar.intelligence.events import news_rss  # noqa: E402
 from medradar.intelligence.events.schema import dedupe, link_deal_states  # noqa: E402
 
 
+def tally(bucket: dict[str, int], outcome: str) -> dict[str, int]:
+    """把 `EventStore.upsert` 的返回值计进桶里，**不假设只有两种结果**。
+
+    第 313 轮实测（生产）：`upsert` 除了 `inserted` / `updated` 还会返回 `verified`
+    （内容没变、只推 `last_verified_at`）。原代码写死 `{"inserted": 0, "updated": 0}` 再
+    `bucket[counts] += 1`，于是一条"已存在且未变"的新闻就抛 `KeyError: 'verified'`——
+    整个 leads 车道 `ok=False`，而账本里只留 `found=0`，看不出是崩了。
+    """
+    bucket[outcome] = bucket.get(outcome, 0) + 1
+    return bucket
+
+
+def describe(bucket: dict[str, int]) -> str:
+    """按实际出现的结果拼一句话，顺序固定（新增 → 更新 → 其他）。"""
+    order = ["inserted", "updated", "verified"]
+    parts = [f"{name} {bucket[name]}" for name in order if bucket.get(name)]
+    parts += [f"{name} {value}" for name, value in sorted(bucket.items()) if name not in order and value]
+    return " · ".join(parts) or "无变化"
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="scan_news_leads")
     parser.add_argument("--store", default="", help="写入 radar.db（跨运行幂等）")
@@ -45,12 +65,10 @@ def main(argv: list[str] | None = None) -> int:
             by_source: dict[str, dict[str, int]] = {}
             for event in merged:
                 source_id = str(event.extra.get("feed") or "news_unknown")
-                counts = store.upsert(event, source_id=source_id)
-                bucket = by_source.setdefault(source_id, {"inserted": 0, "updated": 0})
-                bucket[counts] += 1
+                tally(by_source.setdefault(source_id, {}), store.upsert(event, source_id=source_id))
             print(f"  事件库 {args.store}:")
             for source_id, counts in sorted(by_source.items()):
-                print(f"    {source_id:<22} 新增 {counts['inserted']} · 更新 {counts['updated']}")
+                print(f"    {source_id:<22} {describe(counts)}")
             live = store.latency_hours(phase="live")
             if live:
                 print(f"    live 延迟中位 {live[len(live)//2]:.1f} 小时 · 样本 {len(live)}")
