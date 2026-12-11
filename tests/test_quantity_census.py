@@ -114,9 +114,12 @@ def test_two_values_in_separate_sentences_are_not_said_clear():
     assert disambiguated(html, ["946", "5,229"]) == ""
 
 
-def test_two_values_in_separate_sentences_are_not_said_clear():
-    """两个数分处两句、各自没有对比词时，不能拼成「说清」。"""
+def test_two_different_nouns_in_one_sentence_without_contrast_stay_ambiguous():
+    """同一句里两个数、两个不同名词、没有任何对比词时，必须返回空串。
+
+    这是「14 个法人 vs 22 个 DUNS」那类含混的另一种形状：数字同句出现，但
+    没有「注册表里有 / 还差 / 分别」这类词把两个口径说清，仍需人读。"""
     from tools.ops.quantity_census import disambiguated
 
-    html = "<p><b>946</b> 个产品码。注册表里有 <b>5,229</b> 个</p>"
-    assert disambiguated(html, ["946", "5,229"]) == ""
+    html = "<p><b>14</b> 个法人，<b>22</b> 个 DUNS</p>"
+    assert disambiguated(html, ["14", "22"]) == ""
