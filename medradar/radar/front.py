@@ -49,6 +49,7 @@ _STYLE = """
 .feed .pill{display:inline-block;padding:1px 7px;border-radius:999px;background:var(--accent-soft);
   color:var(--accent-ink);font-size:11.5px}
 @media (prefers-color-scheme:dark){.feed .pill{color:var(--accent)}}
+.feed .pill.dup{background:transparent;border:1px dashed var(--line);color:var(--muted)}
 .skel{height:12px;border-radius:6px;background:linear-gradient(90deg,var(--line),transparent,var(--line));
   background-size:200% 100%;animation:sk 1.2s linear infinite;margin:9px 0}
 @keyframes sk{0%{background-position:200% 0}100%{background-position:-200% 0}}
@@ -139,6 +140,9 @@ _SCRIPT = """
     return `<li><span class="t">${it.url
       ? `<a href="${esc(it.url)}" rel="noopener">${esc(it.title)}</a>` : esc(it.title)}</span>
     <span class="meta"><span class="pill">${esc(it.label || it.event_type || "事件")}</span>
+    ${it.title_collisions > 1
+      ? `<span class="pill dup" title="还有 ${it.title_collisions - 1} 条事件与它同标题，标题分不开它们">&#215;${it.title_collisions}</span>`
+      : ""}
     ${identity(it)}
     ${world ? `<span>${esc(world)}</span>` : ""}
     ${seen ? `<span class="muted">发现于 ${esc(seen)}</span>` : ""}
