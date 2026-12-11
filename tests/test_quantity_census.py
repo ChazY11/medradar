@@ -178,6 +178,18 @@ def test_contrast_word_before_both_values_still_counts_as_said_clear():
     assert disambiguated(html, ["946", "5,229"])
 
 
+def test_contrast_word_after_both_values_still_counts_as_said_clear():
+    """对比词出现在两个值**之后**、且三者同句时，仍算说清。
+
+    disambiguated() 用 `any(marker in sentence)` 判断，与对比词在值前还是值后无关。
+    若有人把判断改成「对比词必须夹在两值之间」或「对比词必须在值前」，这种已说清的
+    句子会被误报为含混，含混清单虚高，人就得重读一遍本来已经说清的数字。"""
+    from tools.ops.quantity_census import disambiguated
+
+    html = "<p><b>946</b> 个产品码与 <b>5,229</b> 个注册名分别扫过</p>"
+    assert disambiguated(html, ["946", "5,229"])
+
+
 def test_two_different_nouns_in_one_sentence_without_contrast_stay_ambiguous():
     """同一句里两个数、两个不同名词、没有任何对比词时，必须返回空串。
 
