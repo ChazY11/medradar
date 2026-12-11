@@ -1,0 +1,215 @@
+#!/usr/bin/env python3
+"""Turn a dossier title into a harvest query that can actually match.
+
+**为什么需要这一步。** 论文车道对 402 份档案几乎为空，而实测证明不是库里没有论文，是**查询形状不对**。
+PMA 标题给的是「一个公司全称 + 一串品牌」，采集器却拿这两样拼成 `"品牌" AND "公司"`：
+
+    实测 2026-12-11，europepmc：
+      "Amplia" AND "Medtronic Cardiac Rhythm Disease Management"   hits = 0    <- 采集器当前的形状
+      "Trilogy" AND "JenaValve"                                     hits = 132  <- 品牌首词 + 公司短名
+      "Trilogy Transcatheter Heart Valve"                           hits = 16
+      "Amplia MRI" AND "Medtronic"                                  hits = 13
+
+两条结构性错误：品牌是**列表**（`A; B; C`），公司是**事业部全称**（`Medtronic Cardiac Rhythm Disease Management`）。
+把列表整体当品牌、把事业部当公司，两个都必须精确命中才返回结果，于是**永远 0**。
+
+这个工具只做字符串手术与查询推导，默认不联网：`--probe` 才会真的问 europepmc 并报命中数。
+
+用法：
+    python tools/ops/paper_query.py
+    python tools/ops/paper_query.py --probe --limit 12
+    python tools/ops/paper_query.py --json
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import re
+import sqlite3
+import sys
+import time
+
+DEFAULT_RADAR = "/srv/medradar/data/radar/radar.db"
+
+#: 两种标题，都必须认：
+#:   "JenaValve Technology, Inc. 获 PMA 批准 P250024/S005：Trilogy Transcatheter Heart Valve System"
+#:   "Blue Belt Technologies, Inc. 获 510(k) 清关 K263850：REAL INTELLIGENCE™ CORI™ XT"
+#: 实测 2026-12-11：只认 PMA 时，510(k) 标题落到 `split("获")` 兜底，公司短名变成 "Boston"/"Brain"/"The"，
+#: 于是 `"Ultimate" AND "Brain"` 命中 96,262 条——**一个数在对错的题目上**。
+_TITLE = re.compile(
+    r"^(?P<company>.+?)\s*获\s*(?:PMA\s*批准|510\(k\)\s*清关)\s*(?P<submission>\S+?)\s*(?:：\s*(?P<brands>.+))?$")
+
+#: 公司名里不该进查询的部分：法律后缀、事业部描述。保留第一个有意义的词作为「短名」。
+_COMPANY_STOPWORDS = re.compile(
+    r"\b(inc|llc|ltd|plc|corp|corporation|company|gmbh|ag|sa|s\.a\.|b\.v\.|nv|co|limited)\b", re.IGNORECASE)
+
+#: 事业部的典型分隔：`Medtronic Cardiac Rhythm Disease Management` 的主体是第一个词。
+_DIVISION = re.compile(
+    r"\b(cardiac|rhythm|disease|management|neuromodulation|vascular|medical|surgical|systems?|"
+    r"technology|technologies|health|diagnostics?|laboratories|labs?|group|division|unit)\b", re.IGNORECASE)
+
+
+def parse_title(title: str) -> dict:
+    """Split a dossier title into a company short form and atomic brand names."""
+    text = str(title or "").strip()
+    match = _TITLE.match(text)
+    if match:
+        company = match.group("company").strip()
+        raw_brands = (match.group("brands") or "").strip()
+    else:
+        company = text.split("获")[0].strip()
+        raw_brands = text.split("：")[-1].strip() if "：" in text else ""
+    brands: list[str] = []
+    for chunk in re.split(r"[;；]", raw_brands):
+        name = chunk.strip(" ，,。.")
+        if name and name not in brands:
+            brands.append(name)
+    return {"company_full": company, "company_short": company_short(company), "brands": brands}
+
+
+#: 这些词做公司名一定是解析失败（品牌词、冠词、地名片段），**不能**拿去 AND。实测反例：
+#: `"Ultimate" AND "Brain"` 96,262 条、`"Immunoglobulin" AND "The"` 844,884 条——都命中了大量无关论文。
+#: 这些词不能单独作为品牌身份（形容词、通用名）。
+_WEAK_TOKENS = {"REAL", "NEW", "THE", "NEXT", "SMART", "ADVANCED", "PREMIUM", "TOTAL", "COMPLETE", "ULTIMATE"}
+
+_NOT_A_COMPANY = {
+    "the", "a", "an", "personal", "portable", "ultimate", "immunoglobulin",
+}
+# 注意：oston / shenzhen / oundation 曾经在名单里，用来挡 510(k) 解析失败留下的碎片。修好标题正则之后
+# 那些碎片不再出现，而这三个词本身是**真实公司名的一部分**（Boston Scientific、Shenzhen ……），挡掉它们就是
+# 把正确的结果拒之门外。
+
+
+def company_short(company: str) -> str:
+    """Leading words before a legal suffix or a division word, capped at three.
+
+    `Medtronic Cardiac Rhythm Disease Management` -> `Medtronic`
+    `JenaValve Technology, Inc.`                  -> `JenaValve`
+    `Blue Belt Technologies, Inc.`                -> `Blue Belt`
+    """
+    words = [word for word in re.split(r"[\s,]+", str(company or "")) if word]
+    kept: list[str] = []
+    for word in words:
+        bare = word.strip(".,")
+        if _COMPANY_STOPWORDS.fullmatch(bare) or _DIVISION.fullmatch(bare):
+            break
+        kept.append(bare)
+        if len(kept) == 3:
+            break
+    name = " ".join(kept).strip()
+    # **解析失败要承认失败**：拿一个品牌词或冠词当地名去 AND，换回的是几十万条无关命中。
+    # 逐词判，不判整串：The Personal Brain 整串不在名单里，但它永远不该是公司名。
+    if len(name) < 3 or name.lower() in _NOT_A_COMPANY:
+        return ""
+    if any(word.lower() in _NOT_A_COMPANY for word in kept):
+        return ""
+    return name
+
+
+def head(brand: str) -> str:
+    """品牌首词：`Amplia MRI CRT-D` -> `Amplia`；`Trilogy Transcatheter Heart Valve System` -> `Trilogy`."""
+    cleaned = re.sub(r"\([^)]*\)", " ", str(brand or ""))  # 型号括号不是名字
+    words = [word for word in re.split(r"[\s,]+", cleaned) if word]
+    if not words:
+        return ""
+    token = words[0].strip("™®©,.")
+    # `REAL INTELLIGENCE CORI XT` 的首词是 `REAL`——一个形容词，不是身份。这种词单独 AND 只会带来噪声。
+    if len(token) < 4 or token.upper() in _WEAK_TOKENS:
+        return ""
+    return token
+
+
+def queries(parsed: dict, *, per_brand: int = 2) -> list[str]:
+    """The queries worth trying, most specific first, then progressive relaxation.
+
+    **顺序是有意的**：先 `首词 AND 公司短名`（实测 132 命中），再整条品牌名（16 命中），最后品牌首词单独。
+    单独品牌词最宽松也最脏，所以放最后，且调用方仍然要靠 `paper_brand_link` 的 head_tokens 规则收口。
+    """
+    out: list[str] = []
+    short = parsed.get("company_short") or ""
+    for brand in parsed.get("brands", [])[:per_brand]:
+        token = head(brand)
+        if token and short:
+            out.append(f'"{token}" AND "{short}"')
+        if brand:
+            out.append(f'"{brand}"')
+        if token and not short:
+            out.append(f'"{token}"')
+    seen: list[str] = []
+    for query in out:
+        if query not in seen:
+            seen.append(query)
+    return seen
+
+
+def from_radar(db: str, *, limit: int = 12) -> list[dict]:
+    connection = sqlite3.connect(f"file:{db}?mode=ro", uri=True, timeout=30)
+    connection.row_factory = sqlite3.Row
+    try:
+        rows = connection.execute(
+            "SELECT subject, title FROM research_report ORDER BY generated_at DESC LIMIT ?", (int(limit),)).fetchall()
+    finally:
+        connection.close()
+    out = []
+    for row in rows:
+        parsed = parse_title(str(row["title"] or ""))
+        parsed["subject"] = str(row["subject"])
+        parsed["queries"] = queries(parsed)
+        out.append(parsed)
+    return out
+
+
+def probe(plans: list[dict], *, pause: float = 0.4) -> list[dict]:
+    """Ask europepmc for the first query of each plan and record the hit count."""
+    import urllib.parse
+    import urllib.request
+
+    for plan in plans:
+        query = (plan["queries"] or [None])[0]
+        if not query:
+            plan["hits"] = None
+            continue
+        url = ("https://www.ebi.ac.uk/europepmc/webservices/rest/search?"
+               + urllib.parse.urlencode({"query": query, "format": "json", "pageSize": 1, "resultType": "lite"}))
+        try:
+            payload = json.load(urllib.request.urlopen(
+                urllib.request.Request(url, headers={"User-Agent": "medradar/1.0"}), timeout=30))
+            plan["hits"] = int(payload.get("hitCount") or 0)
+        except Exception as error:  # noqa: BLE001 - an unreachable API is a result, not a crash
+            plan["hits"] = None
+            plan["error"] = type(error).__name__
+        plan["probed_query"] = query
+        time.sleep(pause)
+    return plans
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--radar", default=DEFAULT_RADAR)
+    parser.add_argument("--limit", type=int, default=12)
+    parser.add_argument("--probe", action="store_true", help="真的问 europepmc（默认只推导查询不联网）")
+    parser.add_argument("--json", action="store_true")
+    args = parser.parse_args(argv)
+
+    plans = from_radar(args.radar, limit=args.limit)
+    if args.probe:
+        plans = probe(plans)
+    if args.json:
+        print(json.dumps(plans, ensure_ascii=False, indent=2))
+        return 0
+    print(f"论文车道查询推导 · {len(plans)} 份档案")
+    for plan in plans:
+        hits = plan.get("hits")
+        shown = "—" if hits is None else str(hits)
+        print(f"\n  {plan['subject']:<9} 公司短名={plan['company_short']!r} 品牌={plan['brands'][:2]}")
+        print(f"    首选查询 {plan['queries'][0] if plan['queries'] else '(无)'}  → 命中 {shown}")
+        for extra in plan["queries"][1:3]:
+            print(f"    备选     {extra}")
+    with_hits = [p for p in plans if (p.get("hits") or 0) > 0]
+    if args.probe:
+        print(f"\n  有命中的档案：{len(with_hits)}/{len(plans)}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
