@@ -50,7 +50,36 @@ def _download(url: str, *, timeout: int = 90) -> bytes | None:
     return data if len(data) <= MAX_BYTES else None
 
 
-def fetch_one(pma: str, *, dry: bool = False) -> dict:
+#: 非摘要文档的特征。**实测 2026-12-12**：P220013 与 K253508 在 P{n}B.pdf / K{n}.pdf 下是**信**
+#: （Dear … 抬头、PAS 目标、转递函），正文 1.4–1.6 万字却一个段落也识别不出——不是标题识别坏了，是文档类型错了。
+#: 判据只看正文开头，命中就换同编号的其它后缀再试一次。
+_NON_SUMMARY = ("dear ", "sincerely", "approval order", "post-approval study", "pas protocol",
+                "transmittal", "re: ", "dear sir", "dear madam")
+
+#: 一段「像摘要」的正文该出现这些段落标题之一，否则不值得入库。
+_SUMMARY_MARKERS = ("device description", "indications for use", "intended use", "substantive",
+                    "substantial equivalence", "technological characteristics", "performance testing",
+                    "principles of operation", "sterilization", "summary of safety")
+
+
+def looks_like_non_summary(text: str) -> str | None:
+    """Return the matched evidence when the document is a letter rather than a summary.
+
+    **只在「像信」且「完全不像摘要」时才判非摘要**：两个条件都要满足，否则一封提到 device description 的转递函
+    会被当成摘要存下来，而一份没有这些词的短摘要会被误杀。
+    """
+    head = (text or "")[:4000].lower()
+    if not head.strip():
+        return None
+    letter = next((marker for marker in _NON_SUMMARY if marker in head), None)
+    if letter is None:
+        return None
+    if any(marker in head for marker in _SUMMARY_MARKERS):
+        return None
+    return letter
+
+
+def fetch_one(pma: str, *, dry: bool = False, allow_alternate: bool = True) -> dict:
     """Find an answering URL, download, extract, and (unless dry) store."""
     for url in candidates(pma):
         if probe(url) != "available":
@@ -76,6 +105,32 @@ def fetch_one(pma: str, *, dry: bool = False) -> dict:
         verdict = classify(text_chars=len(text), fonts=fonts, images=images,
                            reason=getattr(extracted, "reason", None))
         text_state = STATE_OF.get(verdict, "extracted" if text.strip() else "empty")
+        sections = fda_documents.find_sections(text) if text.strip() else []
+        # 抽到了正文但一个段落都没有，且像信：换同编号的其它后缀再试，**别把信存成「已覆盖」**。
+        letter = looks_like_non_summary(text)
+        if letter and not sections and allow_alternate:
+            for other in candidates(pma):
+                if other == url or probe(other) != "available":
+                    continue
+                other_data = _download(other)
+                if not other_data:
+                    continue
+                other_text = getattr(pdf.extract_text(other_data), "text", "") or ""
+                other_sections = fda_documents.find_sections(other_text) if other_text.strip() else []
+                if other_sections and not looks_like_non_summary(other_text):
+                    record.update(replaced_url=url, replaced_reason=f"non-summary:{letter}")
+                    url, data, text, extracted = other, other_data, other_text, pdf.extract_text(other_data)
+                    sections = other_sections
+                    fonts = len(_re.findall(rb"/Font", data))
+                    images = len(_re.findall(rb"/Subtype\s*/Image", data))
+                    verdict = classify(text_chars=len(text), fonts=fonts, images=images,
+                                       reason=getattr(extracted, "reason", None))
+                    text_state = STATE_OF.get(verdict, "extracted" if text.strip() else "empty")
+                    break
+            else:
+                # 换不到有段落的文档：**如实记成「公开的只有信」**，而不是让它冒充「已覆盖的文档」。
+                record.update(non_summary=letter)
+                text_state = "no_summary"
         record.update(bytes=len(data), pages=None, text_chars=len(text),
                       has_text_layer=getattr(extracted, "has_text_layer", None),
                       extract_reason=getattr(extracted, "reason", None),
