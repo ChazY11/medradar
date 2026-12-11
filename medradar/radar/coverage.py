@@ -18,6 +18,10 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
+# Round 765 (R67). `coverage.py` called `classify_failure` without importing it, so `/ops` returned 500
+# in production (`NameError`). The judgement lives in the package now; the tool imports it from here.
+from .source_health import classify_failure  # noqa: E402
+
 #: Two scheduler cycles plus slack. Beyond this the graph is history, not a radar.
 STALE_AFTER_HOURS = 12.0
 
