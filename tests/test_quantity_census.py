@@ -214,6 +214,40 @@ def test_two_different_nouns_in_one_sentence_without_contrast_stay_ambiguous():
     assert disambiguated(html, ["14", "22"]) == ""
 
 
+def test_stall_audit_structural_step_does_not_hide_a_real_stall():
+    """结构性步骤（failure sweep / maude scope）与真停摆步骤同轮时，两者必须各归各位。
+
+    audit() 的循环里 structural 分支用 `continue` 跳过 stalled 追加。若有人把它改成
+    `break`，排在结构性步骤之后的真停摆步骤会被漏报；若删掉 `continue`，结构性步骤
+    会进 stalled——第 57 轮那类「平就是对的」假警报就会重现。"""
+    from tools import stall_audit
+
+    fake = {
+        "available": True,
+        "dry": False,
+        "interrupted": False,
+        "deltas": [
+            {"step": "failure sweep", "streak": 5, "counts": {"swept": 0, "pending": 0}},
+            {"step": "preprints", "streak": 4, "counts": {"stored": 0}},
+        ],
+        "steps": [{"step": "failure sweep"}, {"step": "preprints"}],
+    }
+
+    import medradar.radar.nightly as nightly
+
+    original = nightly.read
+    nightly.read = lambda directory=None: fake
+    try:
+        result = stall_audit.audit("/nonexistent", nights=3)
+    finally:
+        nightly.read = original
+
+    stalled_steps = {row["step"] for row in result["stalled"]}
+    assert "failure sweep" not in stalled_steps
+    assert "preprints" in stalled_steps
+    assert result["verdict"] == "stalled"
+
+
 def test_stall_audit_mixed_nights_keep_in_sync_and_stalled_apart():
     """同一轮里既有 gap==0 的已同步步骤、又有真停摆步骤时，两者必须各归各位。
 
