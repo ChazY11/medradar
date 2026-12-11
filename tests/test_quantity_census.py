@@ -66,6 +66,22 @@ def test_a_missing_checker_yields_no_nouns_not_an_exception():
     assert not missing.exists()
     assert checked_nouns(missing) == set()
 
+
+def test_the_min_checked_nouns_guard_still_exists():
+    """MIN_CHECKED_NOUNS 护栏必须还在，且 main() 真的用它拦「名词太少」。
+
+    第 18 轮加这条护栏时漏了常量定义，main() 一跑就 NameError；若有人再删掉常量
+    或删掉 main() 里的 `len(covered) < MIN_CHECKED_NOUNS` 分支，检查器路径写错时
+    「无人复算 N 个」会静默变成全量，普查就失去意义。"""
+    import pathlib
+
+    from tools.ops import quantity_census
+
+    assert quantity_census.MIN_CHECKED_NOUNS >= 5
+    source = (pathlib.Path(__file__).resolve().parents[1] / "tools" / "ops" / "quantity_census.py").read_text(encoding="utf-8")
+    assert "len(covered) < MIN_CHECKED_NOUNS" in source
+    assert "return 3" in source
+
 def test_two_bases_in_one_sentence_are_not_ambiguous():
     """第 291 轮实测：`/sources` 上「扫过 946 个产品码，注册表里有 5,229 个」被旧版报成含混，
     而它恰恰把两个口径说清了。"""
