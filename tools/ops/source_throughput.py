@@ -187,7 +187,7 @@ def main(argv: list[str] | None = None) -> int:
     for row in report["rows"]:
         cadence = f"{row['expected_gap_days']}{'*' if row['gap_is_default'] else ''}"
         print(f"  {row['source'][:25]:<26}{row['observations']:>13,}{row['last_48h']:>7}"
-              f"{row['days_since_new']:>11}{cadence:>12}"
+              f"{('—' if row['days_since_new'] is None else f"{row['days_since_new']:.1f}"):>11}{cadence:>12}"
               f"{row['silent_after_days']:>10}  {row['verdict']}")
     if any(row["gap_is_default"] for row in report["rows"]):
         print("  * 节奏是默认的一周（该源新增天数太少，量不出自己的节奏），限值因此更保守。")

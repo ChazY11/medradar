@@ -88,3 +88,22 @@ def test_the_proof_never_ages_the_source_ledger(tmp_path: Path):
     after = sqlite3.connect(db).execute(
         "SELECT COUNT(*) FROM observation WHERE first_observed_at < datetime('now','-100 days')").fetchone()[0]
     assert before == after == 0
+
+
+def test_the_plain_report_prints_a_never_run_source_without_crashing(tmp_path: Path):
+    """A never-run source has days_since_new = None; a format spec on None raises.
+
+    Measured 2026-12-11: --prove-verdicts passed while the plain report crashed on the box, because the fixture had
+    no never-run row. The report must render — for an unknown recency, and this test keeps it that way.
+    """
+    import sqlite3
+
+    from tools.ops.source_throughput import main
+
+    db = _ledger(tmp_path / "radar.db")
+    connection = sqlite3.connect(db)
+    connection.execute("DELETE FROM observation WHERE source = 'fresh_a'")
+    connection.execute("UPDATE source_state SET enabled = 0 WHERE source_id = 'fresh_a'")
+    connection.commit()
+    connection.close()
+    assert main(["--db", db]) == 0
