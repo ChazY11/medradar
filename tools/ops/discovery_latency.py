@@ -54,7 +54,8 @@ def _declared_offsets() -> dict[str, int]:
         return dict(SOURCE_TZ)
     except Exception:  # noqa: BLE001 - 读不到就不纠正，而不是猜
         return {
-        "corrected": corrected_rows,}
+        "corrected": corrected_rows,
+        "by_network": by_network(samples),}
 
 
 def _hours(published: str | None, detected: str | None) -> float | None:
@@ -83,6 +84,36 @@ def _percentile(values: list[float], share: float) -> float:
     ordered = sorted(values)
     index = max(0, min(len(ordered) - 1, int(len(ordered) * share) - 1))
     return ordered[index]
+
+
+def _networks_of(source_id: str) -> tuple[str, ...]:
+    """一个源属于哪几条情报网络（A–F）。读不到就说「未标注」，不猜。"""
+    try:
+        from medradar.radar.source_health import networks_of  # type: ignore
+        found = tuple(networks_of(source_id) or ())
+    except Exception:  # noqa: BLE001
+        found = ()
+    return found or ("未标注",)
+
+
+def by_network(samples: list[dict]) -> list[dict]:
+    """按「网络 × 相位」交叉。**这是目标函数唯一该看的表**：
+
+    整个项目的判据是「从公开披露到我们发现的延迟」，而它只在 `live` 相位上成立——
+    `backfill` 是我们事后回填历史，量出来的是**数据源自己的滞后**，不是雷达的速度。
+    把两者混在一张表里，会让 831 小时看起来像「我们反应慢」，其实是 openFDA 每周才更新。
+    """
+    buckets: dict[tuple[str, str], list[float]] = {}
+    for item in samples:
+        phase = str(item.get("phase") or "?")
+        for net in _networks_of(str(item.get("source") or "")):
+            buckets.setdefault((net, phase), []).append(float(item["hours"]))
+    rows: list[dict] = []
+    for (net, phase), values in sorted(buckets.items()):
+        rows.append({"network": net, "phase": phase, "events": len(values),
+                     "median_hours": round(median(values), 2),
+                     "p90_hours": round(_percentile(values, 0.9), 2)})
+    return rows
 
 
 def measure(db: str, *, phase: str | None = None) -> dict:
@@ -185,13 +216,28 @@ def main(argv: list[str] | None = None) -> int:
         print(f"  {row['source'][:25]:<26}{row['events']:>6}{row['median_hours']:>10.2f}"
               f"{row['p90_hours']:>9.2f}{row['min_hours']:>9.2f}")
     if report["negative"]:
-        print(f"\n  **负时延 {len(report['negative'])} 条**（我们先看见、它后被发布）——纠正后仍为负，说明时钟真的错位了（要查源）：")
-    if report.get("corrected"):
-        print(f"\n  **已按源声明时区纠正 {len(report['corrected'])} 条旧行**（数据未被改写，只在读数时修正）：")
-        for row in report["corrected"]:
-            print(f"   {row['raw_hours']:>7.2f}h → {row['corrected_hours']:>7.2f}h  {row['source']:<22} 偏移 +{row['offset_hours']}h")
+        print()
+        print("  **负时延 %d 条**（我们先看见、它后被发布）——纠正后仍为负，说明时钟真的错位了：" % len(report["negative"]))
         for item in report["negative"]:
-            print(f"   {item['hours']:>7.2f}h  {item['source']:<22} 发布 {item['published']} 看见 {item['detected']}")
+            print("   %7.2fh  %-22s 发布 %s 看见 %s" % (item["hours"], item["source"], item["published"], item["detected"]))
+    if report.get("corrected"):
+        print()
+        print("  **已按源声明时区纠正 %d 条旧行**（数据未被改写，只在读数时修正）：" % len(report["corrected"]))
+        for row in report["corrected"]:
+            print("   %7.2fh -> %7.2fh  %-22s 偏移 +%sh" % (row["raw_hours"], row["corrected_hours"],
+                                                             row["source"], row["offset_hours"]))
+    if report.get("by_network"):
+        print()
+        print("  **按网络 x 相位**（目标函数只在 live 相位成立；backfill 量的是源自己的滞后）")
+        print("  %-10s%-10s%7s%12s%12s" % ("网络", "相位", "n", "中位 h", "p90 h"))
+        for row in report["by_network"]:
+            print("  %-10s%-10s%7d%12.2f%12.2f" % (row["network"], row["phase"],
+                                                    row["events"], row["median_hours"], row["p90_hours"]))
+        live = [row for row in report["by_network"] if row["phase"] == "live"]
+        if live:
+            thin = sorted(live, key=lambda r: r["events"])[:3]
+            detail = "、".join("%s（n=%d）" % (r["network"], r["events"]) for r in thin)
+            print("  live 样本最少的网络：" + detail)
     return 0
 
 
