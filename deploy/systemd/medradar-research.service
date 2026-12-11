@@ -2,6 +2,18 @@
 Description=MedRadar research pass (discovered events -> research tasks -> evidence-backed records)
 Documentation=file:///srv/medradar/radar/app/docs/radar/EVOLUTION_002_STATE.md
 After=network-online.target
+# Round 762 (EVOLUTION-002 R63). `--days 14` is why the research queue has been empty for ~30 rounds.
+# Measured 2026-12-11 on the production ledger:
+#
+#     window   candidate events   distinct subjects   never researched
+#     14 d                  3                   3                  0     <- what the timer looked at
+#     30 d                198                 198                173
+#     90 d                475                 475                449
+#
+# The queue was starved of *history*, not of devices: the type filter and the "must name a submission number"
+# rule are not the bottleneck (every candidate already satisfies both). 90 days is the depth at which the
+# accumulated backlog is admissible; `--limit 20` per run and the worker's `--limit 4` bound the drain rate.
+#
 # Deliberately independent of the scheduler: research reads the ledger and writes only research_* tables, so a
 # research pass must not be able to stop discovery, and a discovery fault must not stop research.
 
@@ -20,7 +32,7 @@ Environment=MEDRADAR_REFERENCE_DB=/srv/medradar/reference_slim.db
 #   enqueue  what deserves research  (events that name a submission number; cheap, SQLite only)
 #   run      what we can say about it (nine sections, reads the reference store read-only)
 # The limits are per pass, not per day: a pass that finds nothing is a pass that costs one query.
-ExecStartPre=-/bin/sh -c 'cd /srv/medradar/radar/app && /srv/medradar/radar-venv/bin/python -m medradar radar research-enqueue --limit 20 --days 14 --node medradar-research'
+ExecStartPre=-/bin/sh -c 'cd /srv/medradar/radar/app && /srv/medradar/radar-venv/bin/python -m medradar radar research-enqueue --limit 20 --days 90 --node medradar-research'
 ExecStart=/bin/sh -c 'cd /srv/medradar/radar/app && /srv/medradar/radar-venv/bin/python -m medradar radar research-run --limit 4 --node medradar-research'
 TimeoutStartSec=600
 Nice=10

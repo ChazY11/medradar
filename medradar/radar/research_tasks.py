@@ -78,36 +78,48 @@ def candidates(radar_db: str | Path, *, limit: int = 50, since_days: int = 30,
     """Events that name a submission number, highest-priority first, one per (kind, subject)."""
     wanted = tuple(kinds) if kinds else tuple(EVENT_KIND_PRIORITY)
     placeholders = ",".join("?" * len(wanted))
+    # Round 763 (EVOLUTION-002 R63). **过滤不能跟在 LIMIT 后面。** 旧写法先取 `limit*6` 行（按 importance 排序），
+    # 再在 Python 里丢掉「标题里没有申报号」的行。于是**扩大窗口反而可能减少候选**：实测 2026-12-11，
+    # `days=30` 取 20 条、`days=90` 取 **0** 条——90 天的前 120 行被高 importance 的专利/采购事件占满，
+    # 它们全都没有申报号。这正是 L3 队列空掉三十轮的机制：不是没有设备，是**头部被没有申报号的条目堵死**。
+    # 改成翻页扫描到收满 `limit` 条或扫完为止：窗口变大只会让候选变多，不可能变少。
     connection = _ro(radar_db)
-    try:
-        rows = connection.execute(
-            f"SELECT event_id, event_type, title, summary, event_date, first_detected_at,"
-            f" importance, confidence, entities_json, evidence_json, source_id"
-            f" FROM intel_event WHERE event_type IN ({placeholders})"
-            f" AND julianday('now') - julianday(COALESCE(event_date, first_detected_at)) <= ?"
-            f" ORDER BY importance DESC, first_detected_at DESC LIMIT ?",
-            (*wanted, float(since_days), int(limit) * 6)).fetchall()
-    finally:
-        connection.close()
-
     seen: set[tuple[str, str]] = set()
     out: list[dict[str, Any]] = []
-    for row in rows:
-        event = dict(row)
-        subject = subject_of(event)
-        if not subject:
-            continue
-        key = (event["event_type"], subject)
-        if key in seen:
-            continue
-        seen.add(key)
-        out.append({"event_id": event["event_id"], "event_type": event["event_type"],
-                    "subject": subject, "title": event["title"],
-                    "event_date": event["event_date"], "source_id": event["source_id"],
-                    "importance": event["importance"],
-                    "priority": EVENT_KIND_PRIORITY.get(event["event_type"], 100)})
-        if len(out) >= limit:
-            break
+    page = max(int(limit) * 6, 200)
+    offset = 0
+    try:
+        while len(out) < limit:
+            rows = connection.execute(
+                f"SELECT event_id, event_type, title, summary, event_date, first_detected_at,"
+                f" importance, confidence, entities_json, evidence_json, source_id"
+                f" FROM intel_event WHERE event_type IN ({placeholders})"
+                f" AND julianday('now') - julianday(COALESCE(event_date, first_detected_at)) <= ?"
+                f" ORDER BY importance DESC, first_detected_at DESC LIMIT ? OFFSET ?",
+                (*wanted, float(since_days), page, offset)).fetchall()
+            if not rows:
+                break
+            offset += len(rows)
+            for row in rows:
+                event = dict(row)
+                subject = subject_of(event)
+                if not subject:
+                    continue
+                key = (event["event_type"], subject)
+                if key in seen:
+                    continue
+                seen.add(key)
+                out.append({"event_id": event["event_id"], "event_type": event["event_type"],
+                            "subject": subject, "title": event["title"],
+                            "event_date": event["event_date"], "source_id": event["source_id"],
+                            "importance": event["importance"],
+                            "priority": EVENT_KIND_PRIORITY.get(event["event_type"], 100)})
+                if len(out) >= limit:
+                    return out
+            if len(rows) < page:
+                break
+    finally:
+        connection.close()
     return out
 
 
