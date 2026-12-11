@@ -19,9 +19,20 @@ is absent is worse than one that prints a dash.
 from __future__ import annotations
 
 import sqlite3
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from statistics import median
 from typing import Any
+
+
+def _moment(value: str | None) -> datetime | None:
+    """An aware timestamp, or None. A naive value is read as UTC, which is how the ledger stores it."""
+    if not value:
+        return None
+    try:
+        moment = datetime.fromisoformat(str(value).replace("Z", "+00:00"))
+    except ValueError:
+        return None
+    return moment if moment.tzinfo else moment.replace(tzinfo=timezone.utc)
 
 
 def _hours(published: str | None, detected: str | None) -> float | None:
@@ -95,7 +106,7 @@ def summary(db: str | Any, *, top_sources: int = 4) -> dict[str, Any]:
     }
 
 
-def ingestion(db: str | Any, *, limit: int = 200000) -> dict[str, Any]:
+def ingestion(db: str | Any, *, limit: int = 200000, live_days: int = 7) -> dict[str, Any]:
     """How fast a record reaches the observation ledger - a different question from the radar's speed.
 
     Round 750 (EVOLUTION-002 R41). `summary()` above measures the events table (disclosure -> an event exists).
@@ -125,6 +136,34 @@ def ingestion(db: str | Any, *, limit: int = 200000) -> dict[str, Any]:
         return {"available": False, "reason": type(error).__name__}
     data = _latency_from_rows(None, rows)
     data["available"] = data.get("exact_samples", 0) > 0
+    # Round 751 (R42). Split by how recent the publication was, because one median blends two different things:
+    # measured 2026-12-11, publications from the last 7 days had a median of 29.16 h (n=18) while older ones were
+    # catch-up at 941 h (n=93) - and the blended 611 h answered neither question.
+    now = datetime.now(timezone.utc)
+    live_cut = now - timedelta(days=max(1, int(live_days)))
+    live: list[float] = []
+    catch_up: list[float] = []
+    for row in rows:
+        delta = _hours(row["published_at"], row["first_observed_at"])
+        if delta is None or delta < 0:
+            continue
+        published = _moment(row["published_at"])
+        if published is None:
+            continue
+        (live if published >= live_cut else catch_up).append(delta)
+
+    def _half(values: list[float]) -> dict[str, Any]:
+        if not values:
+            return {"samples": 0, "median_hours": None, "p90_hours": None, "min_hours": None}
+        ordered = sorted(values)
+        return {"samples": len(ordered),
+                "median_hours": round(median(ordered), 2),
+                "p90_hours": round(ordered[max(0, min(len(ordered) - 1, int(len(ordered) * 0.9) - 1))], 2),
+                "min_hours": round(ordered[0], 2)}
+
+    data["live_days"] = int(live_days)
+    data["live"] = _half(live)
+    data["catch_up"] = _half(catch_up)
     return data
 
 
@@ -146,9 +185,17 @@ def block(db: str | Any) -> str:
                      if negatives else "")
     ingest = ingestion(db)
     if ingest.get("available"):
-        ingest_line = (f'<div style="margin-top:6px">摄取滞后（台账侧，仅精确时间戳）：中位 '
-                       f'<b>{ingest["exact_median_hours"]:.2f} 小时</b>'
-                       f'（p90 {ingest["exact_p90_hours"]:.1f}h，{ingest["exact_samples"]} 条样本）</div>')
+        recent = ingest.get("live") or {}
+        old_half = ingest.get("catch_up") or {}
+        if recent.get("samples"):
+            recent_text = f'<b>{recent["median_hours"]:.2f} 小时</b>（{recent["samples"]} 条）'
+        else:
+            recent_text = '<span class="muted">最近没有新记录，不印 0</span>'
+        old_text = (f'{old_half["median_hours"]:,.0f} 小时（{old_half["samples"]} 条）'
+                    if old_half.get("samples") else '—')
+        ingest_line = (f'<div style="margin-top:6px">摄取滞后（台账侧，仅精确时间戳）：'
+                       f'{ingest.get("live_days", 7)} 天内发布的记录中位 {recent_text}'
+                       f' · 更早的旧记录（补课）中位 {old_text}</div>')
     else:
         ingest_line = ('<div style="margin-top:6px">摄取滞后（台账侧）：'
                        '<span class="muted">没有精确时间戳样本，这一格留空而不是印 0</span></div>')
