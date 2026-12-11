@@ -39,9 +39,11 @@ def _median(values: list[float]) -> float | None:
     return ordered[middle] if len(ordered) % 2 else (ordered[middle - 1] + ordered[middle]) / 2
 
 
-#: 接入批次的时间窗（分钟）。一次接入运行里的行都在这之内完成，取宽一点也安全：
-#: 真实稳态延迟远大于 30 分钟，不会被吞掉。
-BATCH_WINDOW_MINUTES = 30
+#: 接入批次的时间窗（小时）。**必须按小时算，不能按分钟**：
+#: 第 311 轮实测 `sec_edgar` 的回填横跨 `2026-12-06T04:05` → `06:58`（近 3 小时，多轮运行），
+#: 30 分钟的窗口只把第一组算进批次，其余落进"稳态"，把稳态延迟测成 4,014 小时。
+#: 取 24 小时 = 「接入首日」：回填发生在接入那天，之后才是雷达的稳态。
+BATCH_WINDOW_HOURS = 24.0
 
 
 def _within(a: str, b: str, minutes: float) -> bool:
@@ -85,7 +87,7 @@ def steady_state(db_path: str) -> list[dict]:
             hours = _hours(published, detected)
             if hours is None:
                 continue
-            if earliest and detected and _within(detected, earliest, BATCH_WINDOW_MINUTES):
+            if earliest and detected and _within(detected, earliest, BATCH_WINDOW_HOURS * 60):
                 batch.append(hours)
             else:
                 steady.append(hours)

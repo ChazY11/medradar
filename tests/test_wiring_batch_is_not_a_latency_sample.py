@@ -34,8 +34,8 @@ def _db(tmp_path) -> str:
         ("mhra", "2026-11-10T11:26:47+00:00", "2026-11-10", "2026-12-08T18:30:26+00:00", "backfill"),
         ("mhra", "2026-11-24T13:05:48+00:00", "2026-11-24", "2026-12-08T18:30:26+00:00", "backfill"),
         ("mhra", "2026-12-03T14:00:17+00:00", "2026-12-03", "2026-12-08T18:30:26+00:00", "backfill"),
-        # 稳态：发布后 10 分钟入库
-        ("mhra", "2026-12-09T16:17:51+00:00", "2026-12-09", "2026-12-09T16:27:26+00:00", "live"),
+        # 稳态：接入首日之后，发布后 10 分钟入库
+        ("mhra", "2026-12-20T16:17:51+00:00", "2026-12-20", "2026-12-20T16:27:26+00:00", "live"),
     ])
     conn.commit()
     conn.close()
@@ -93,7 +93,7 @@ def test_a_batch_spread_over_seconds_is_still_one_batch(tmp_path):
         ("hkex_news", "2026-10-15T16:30:00+00:00", "2026-10-15", "2026-12-06T05:13:31+00:00", "backfill"),
         ("hkex_news", "2026-10-30T22:12:00+00:00", "2026-10-30", "2026-12-06T05:13:37+00:00", "backfill"),
         ("hkex_news", "2026-11-01T19:43:00+00:00", "2026-11-01", "2026-12-06T05:13:54+00:00", "backfill"),
-        # 真实的两次稳态抓取
+        # 真实的两次稳态抓取（接入首日之后）
         ("hkex_news", "2026-12-11T12:32:00+00:00", "2026-12-11", "2026-12-11T13:06:55+00:00", "live"),
         ("hkex_news", "2026-12-11T12:24:00+00:00", "2026-12-11", "2026-12-11T13:06:53+00:00", "live"),
     ])
@@ -106,3 +106,23 @@ def test_a_batch_spread_over_seconds_is_still_one_batch(tmp_path):
     assert hkex["steady_rows"] == 2, hkex
     # 稳态应落在 0.6 小时附近，而不是几百小时
     assert hkex["steady_lag_hours"] is not None and hkex["steady_lag_hours"] < 2.0, hkex
+
+
+def test_a_backfill_spread_over_hours_is_still_one_batch(tmp_path):
+    """第 311 轮实测（sec_edgar）：回填横跨 04:05 → 06:58（近 3 小时、多轮运行）。
+    30 分钟窗口只收第一组，其余落进稳态，把延迟测成 4,014 小时。窗口按**接入首日**算。"""
+    path = tmp_path / "sec.db"
+    conn = sqlite3.connect(path)
+    conn.execute(
+        "CREATE TABLE intel_event (source_id TEXT, source_published_at TEXT, event_date TEXT,"
+        " first_detected_at TEXT, discovery_phase TEXT)")
+    conn.executemany("INSERT INTO intel_event VALUES (?,?,?,?,?)", [
+        ("sec_edgar", "2026-01-05", "2026-01-05", "2026-12-06T04:05:02+00:00", "backfill"),
+        ("sec_edgar", "2026-06-17", "2026-06-17", "2026-12-06T06:34:17+00:00", "backfill"),
+        ("sec_edgar", "2026-10-28", "2026-10-28", "2026-12-06T06:58:56+00:00", "backfill"),
+    ])
+    conn.commit()
+    conn.close()
+    rows = {row["source"]: row for row in steady_state(str(path))}
+    assert rows["sec_edgar"]["batch_rows"] == 3, rows["sec_edgar"]
+    assert rows["sec_edgar"]["steady_lag_hours"] is None, rows["sec_edgar"]
