@@ -51,3 +51,18 @@ def test_a_resolved_name_is_ok():
     state, why = _classify_resolution("data.uspto.gov", resolver=resolver)
     assert state == "ok"
     assert why == ""
+
+
+def test_render_markdown_says_zero_available_when_no_source_works():
+    """全部源都不可用时，页首必须写「0 个可用」——不能留空，也不能写成「8 个可用」。"""
+    from tools.patent_sources import render_markdown
+
+    rows = [
+        {"key": "google", "label": "Google Patents", "verdict": "blocked", "reason": "HTTP 503"},
+        {"key": "epo", "label": "EPO OPS", "verdict": "needs-key", "reason": "HTTP 403"},
+        {"key": "patentsview", "label": "PatentsView", "verdict": "gone", "reason": "NXDOMAIN"},
+    ]
+    page = render_markdown(rows, generated_at="2026-12-05T00:00:00Z")
+    assert "0 个可用" in page
+    assert "3 个可用" not in page
+    assert "3 个源" in page or "3 个候选" in page
