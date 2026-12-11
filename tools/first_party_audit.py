@@ -211,8 +211,13 @@ def _counts(html: str) -> dict[str, dict[str, int]]:
     Measured before stripping: `/` 3 comments, `/device?query=K213506` 2, and no other default page any.
     """
     without_comments = re.sub(r"<!--.*?-->", " ", html, flags=re.S)
-    inside = " ".join(re.findall(r"<a\b[^>]*>(.*?)</a>", without_comments, flags=re.S))
-    outside = re.sub(r"<a\b[^>]*>.*?</a>", " ", without_comments, flags=re.S)
+    # Round 269: 引用原文（`<pre>` / `<details>`）**也是文本**。
+    # 规则原文是「表格里的裸号是死路，句子里的同一个串是引用」——引用原文是这条规则的极端情形：
+    # FDA 摘要自己就印着「K213506 - April Lee Page 2」。若把引用算成死号，`/device` 永远到不了 0，
+    # 而那 0 说的不是页面有缺陷，是工具量错了对象。
+    without_quotes = re.sub(r"<(pre|details)\b[^>]*>.*?</\1>", " ", without_comments, flags=re.S)
+    inside = " ".join(re.findall(r"<a\b[^>]*>(.*?)</a>", without_quotes, flags=re.S))
+    outside = re.sub(r"<a\b[^>]*>.*?</a>", " ", without_quotes, flags=re.S)
     out: dict[str, dict[str, int]] = {}
     for name, pattern in SHAPES:
         linked = len(pattern.findall(inside))
