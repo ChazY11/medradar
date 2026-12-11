@@ -28,7 +28,8 @@ import argparse
 import json
 import sqlite3
 import sys
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
 from statistics import median
 
 DEFAULT_DB = "/srv/medradar/data/radar/radar.db"
@@ -36,9 +37,16 @@ DEFAULT_DB = "/srv/medradar/data/radar/radar.db"
 #: 实际间隔超过声明节奏这么多倍就算 UNDER-RUN。2 倍留出抖动空间：6h 声明跑到 7h 是正常排队。
 UNDER_RUN_FACTOR = 2.0
 
-#: 至少要看到这么多次运行才敢下判断。实测 2026-12-11：openfda_maude 只有 2 次运行，算出的「305 小时间隔」
-#: 只是两个点之间的差——一个两点结论比没有结论更危险，因为它看起来像测量。
+#: 至少要看到这么多次运行才敢下判断。
 MIN_RUNS_TO_JUDGE = 3
+
+#: 事件链的伞形标签：`openfda_recall` 这类子源没有自己的链，它们的行随 `openfda` 一次运行写三条。
+UMBRELLA = {
+    "openfda_510k": "openfda",
+    "openfda_recall": "openfda",
+    "openfda_maude": "openfda",
+    "openfda_pma": "openfda",
+}
 
 
 def _moment(value: object) -> datetime | None:
@@ -51,7 +59,54 @@ def _moment(value: object) -> datetime | None:
     return moment if moment.tzinfo else moment.replace(tzinfo=timezone.utc)
 
 
-def audit(db: str, *, runs: int = 60) -> dict:
+def events_path(path: str | Path, *, collapse_hours: float = 1.0) -> dict:
+    """Run intervals from `events_scan.jsonl` - the chain that actually writes `intel_event`.
+
+    A chain run writes one row per sub-source, so consecutive rows are seconds apart. The interval must be computed
+    per **chain**, not per row: taking every row gives a median of 0.4 h and says nothing about how often the chain
+    runs.
+    """
+    target = Path(str(path))
+    if not target.is_file():
+        return {"available": False, "sources": {}, "umbrella": dict(UMBRELLA)}
+    series: dict[str, list[datetime]] = {}
+    for line in target.read_text(encoding="utf-8", errors="replace").splitlines():
+        line = line.strip()
+        if not line:
+            continue
+        try:
+            row = json.loads(line)
+        except ValueError:
+            continue
+        label = str(row.get("source") or "")
+        stamp = _moment(row.get("at"))
+        if label and stamp is not None:
+            series.setdefault(label, []).append(stamp)
+    out: dict[str, dict] = {}
+    for label, stamps in series.items():
+        stamps.sort()
+        # **Collapse bursts.** A manual run, a retry, or a chain invoked twice in a row writes several rows minutes
+        # apart; taking them as separate runs produced a "0.37 h cadence" on 2026-12-11 that was really my own
+        # testing. Anything inside collapse_hours counts as one run.
+        collapsed: list[datetime] = []
+        for stamp in stamps:
+            if not collapsed or (stamp - collapsed[-1]).total_seconds() > collapse_hours * 3600:
+                collapsed.append(stamp)
+        gaps = [(b - a).total_seconds() / 3600 for a, b in zip(collapsed, collapsed[1:])]
+        out[label] = {"runs": len(collapsed),
+                      "raw_rows": len(stamps),
+                      "median_hours": round(median(gaps), 2) if gaps else None}
+    return {"available": True, "sources": out, "umbrella": dict(UMBRELLA)}
+
+
+
+def audit(db: str, *, runs: int = 60, events_scan: str | Path | None = None) -> dict:
+    """Both paths, per source. The verdict follows the path that produces `intel_event`.
+
+    R43's mistake is fixed here rather than only in prose: a source can be UNDER-RUN on the ledger sync and on
+    schedule for events, and it was the event cadence that R43 quoted as a whole.
+    """
+    scan = events_path(events_scan) if events_scan else {"available": False, "sources": {}, "umbrella": dict(UMBRELLA)}
     connection = sqlite3.connect(f"file:{db}?mode=ro", uri=True, timeout=30)
     connection.row_factory = sqlite3.Row
     try:
@@ -59,7 +114,7 @@ def audit(db: str, *, runs: int = 60) -> dict:
                     for row in connection.execute("select source_id, cadence_hours from source_state")}
         sources = [str(row[0]) for row in connection.execute("select distinct source from sync_run")]
         rows = []
-        for source in sorted(sources):
+        for source in sorted(set(sources) | set(declared)):
             stamps = [_moment(row[0]) for row in connection.execute(
                 "select started_at from sync_run where source=? order by started_at desc limit ?",
                 (source, int(runs)))]
@@ -67,21 +122,36 @@ def audit(db: str, *, runs: int = 60) -> dict:
             gaps = [(a - b).total_seconds() / 3600 for a, b in zip(stamps, stamps[1:])]
             actual = median(gaps) if gaps else None
             want = declared.get(source)
-            if actual is None or not want or len(stamps) < MIN_RUNS_TO_JUDGE:
-                verdict = "UNKNOWN"
-            elif actual > want * UNDER_RUN_FACTOR:
-                verdict = "UNDER-RUN"
-            elif actual > want * 1.5:
-                verdict = "SLOW"
-            else:
-                verdict = "OK"
+
+            # The events path: a sub-source rides its umbrella chain.
+            label = UMBRELLA.get(source, source)
+            chain = (scan.get("sources") or {}).get(label) or {}
+            events_hours = chain.get("median_hours")
+            events_runs = int(chain.get("runs") or 0)
+
+            def _verdict(hours: float | None, seen: int) -> str:
+                if hours is None or not want or seen < MIN_RUNS_TO_JUDGE:
+                    return "UNKNOWN"
+                if hours > float(want) * UNDER_RUN_FACTOR:
+                    return "UNDER-RUN"
+                if hours > float(want) * 1.5:
+                    return "SLOW"
+                return "OK"
+
+            ledger_verdict = _verdict(actual, len(stamps))
+            events_verdict = _verdict(events_hours, events_runs)
             rows.append({
                 "source": source,
                 "declared_hours": float(want) if want else None,
                 "actual_hours": round(actual, 1) if actual is not None else None,
                 "ratio": round(actual / float(want), 1) if (actual and want) else None,
                 "runs_seen": len(stamps),
-                "verdict": verdict,
+                "ledger_verdict": ledger_verdict,
+                "events_path_hours": events_hours,
+                "events_runs": events_runs,
+                "events_verdict": events_verdict,
+                # The reader sees events; when we have evidence for that path, it decides.
+                "verdict": events_verdict if events_verdict != "UNKNOWN" else ledger_verdict,
             })
     finally:
         connection.close()
@@ -89,7 +159,9 @@ def audit(db: str, *, runs: int = 60) -> dict:
     return {
         "checked_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "runs_window": int(runs),
+        "events_scan": bool(scan.get("available")),
         "under_run": [row["source"] for row in rows if row["verdict"] == "UNDER-RUN"],
+        "ledger_under_run": [row["source"] for row in rows if row["ledger_verdict"] == "UNDER-RUN"],
         "unjudgeable": [row["source"] for row in rows if row["verdict"] == "UNKNOWN"],
         "rows": rows,
     }
@@ -99,18 +171,23 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--db", default=DEFAULT_DB)
     parser.add_argument("--runs", type=int, default=60)
+    parser.add_argument("--events-scan", default="/srv/medradar/data/radar/events_scan.jsonl",
+                        help="事件链的运行日志；给了它才判得出「产生读者可见输出那条路」的节奏")
     parser.add_argument("--json", action="store_true")
     args = parser.parse_args(argv)
 
-    report = audit(args.db, runs=args.runs)
+    report = audit(args.db, runs=args.runs, events_scan=args.events_scan)
     if args.json:
         print(json.dumps(report, ensure_ascii=False, indent=2))
         return 0
     print(f"节奏审计 · 依据 sync_run 的实际运行间隔 · {report['checked_at']}")
-    print(f"  {'source':<24}{'declared h':>11}{'actual h':>10}{'ratio':>7}{'runs':>6}  verdict")
+    print(f"  {'source':<24}{'declared':>9}{'ledger h':>9}{'events h':>9}  ledger / events")
     for row in report["rows"]:
-        print(f"  {row['source'][:23]:<24}{str(row['declared_hours']):>11}"
-              f"{str(row['actual_hours']):>10}{str(row['ratio']):>7}{row['runs_seen']:>6}  {row['verdict']}")
+        print(f"  {row['source'][:23]:<24}{str(row['declared_hours']):>9}"
+              f"{str(row['actual_hours']):>9}{str(row['events_path_hours']):>9}  "
+              f"{row['ledger_verdict']} / {row['events_verdict']}")
+    print("  读者看的是事件；两列都印出来，是因为**它们属于两个调度器**（sync_run = 台账同步，"
+          "events_scan = 事件链）。只说一个「实际节奏」而不说哪条，就是 R43 那个错误。")
     if report["under_run"]:
         print(f"\n  **跑得比声明稀疏**：{report['under_run']}"
               f"\n  声明节奏是产品对读者的承诺；实际间隔是读者真正等的时间。差 2 倍以上就该改声明或改调度。")
