@@ -39,3 +39,20 @@ def test_the_census_does_not_claim_to_verify_numbers():
 
     source = (pathlib.Path(__file__).resolve().parents[1] / "tools" / "ops" / "quantity_census.py").read_text(encoding="utf-8")
     assert "does not decide whether a number is true" in source
+
+def test_two_bases_in_one_sentence_are_not_ambiguous():
+    """第 291 轮实测：`/sources` 上「扫过 946 个产品码，注册表里有 5,229 个」被旧版报成含混，
+    而它恰恰把两个口径说清了。"""
+    from tools.ops.quantity_census import disambiguated
+
+    html = "<p>扫过 <b>946</b> 个产品码，注册表里有 <b>5,229</b> 个</p>"
+    assert disambiguated(html, ["946", "5,229"])
+
+
+def test_a_bare_pair_with_no_contrast_stays_ambiguous():
+    from tools.ops.quantity_census import disambiguated
+
+    html = "<p><b>14</b> 个法人；<b>22</b> 个 DUNS</p>"
+    # 「14 个法人」与「22 个 DUNS」是不同名词，本函数只判断同名词的多值；
+    # 同一句话没有任何对比词时，返回空串 = 仍需人读。
+    assert disambiguated(html, ["14", "22"]) == ""

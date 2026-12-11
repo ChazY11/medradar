@@ -86,15 +86,42 @@ def checked_nouns(basis_path: Path) -> set[str]:
     return nouns
 
 
+#: 一句话里同时出现两个数、并明确对比它们——那就不是「含混」，是「已经说清的两个口径」。
+#: 第 291 轮实测：`/sources` 上「扫过 946 个产品码，注册表里有 5,229 个」与
+#: 「专利覆盖 960 / 3,000 条…还差 2,040 条」都被旧版报成含混，而它们恰恰是**说清了的**。
+_DISAMBIGUATORS = (
+    "注册表里有", "扫过", "还差", "其中", "对照", "另外", "分别", "不是", "而非",
+    "扫描到", "已扫", "共", "目标",
+)
+
+
+def _sentences(html: str) -> list[str]:
+    text = re.sub(r"<[^>]+>", " ", html)
+    text = re.sub(r"\s+", " ", text)
+    return [part for part in re.split(r"[。；;\n]", text) if part.strip()]
+
+
+def disambiguated(html: str, values: list[str]) -> str:
+    """这两个数是否在**同一句话**里被明确对比过。返回那句原文（空串 = 没有被说清）。"""
+    wanted = [v for v in values if v]
+    for sentence in _sentences(html):
+        present = [v for v in wanted if v in sentence]
+        if len(present) >= 2 and any(marker in sentence for marker in _DISAMBIGUATORS):
+            return sentence.strip()[:160]
+    return ""
+
+
 def census(base: str, pages: list[str], *, basis_path: Path) -> dict:
     covered = checked_nouns(basis_path)
     per_page: dict[str, list[dict[str, str]]] = {}
+    pages_html: dict[str, str] = {}
     unreadable: list[str] = []
     for page in pages:
         html = fetch(base, page)
         if html is None:
             unreadable.append(page)
             continue
+        pages_html[page] = html
         rows = quantity_rows(html)
         for row in rows:
             row["checked"] = "yes" if row["noun"] in covered else "no"
@@ -103,20 +130,29 @@ def census(base: str, pages: list[str], *, basis_path: Path) -> dict:
     # A noun that carries more than one distinct number on one page is the shape that hid
     # 「14 个法人 vs 22 个 DUNS」 and 「1,678 单键 vs 1,682 名称族」.
     ambiguous: list[dict[str, str]] = []
+    ambiguous_explained: list[dict[str, str]] = []
     for page, rows in per_page.items():
         by_noun: dict[str, set[str]] = defaultdict(set)
         for row in rows:
             by_noun[row["noun"]].add(row["number"])
         for noun, values in by_noun.items():
-            if len(values) > 1:
-                ambiguous.append({"page": page, "noun": noun, "values": "、".join(sorted(values))})
+            if len(values) <= 1:
+                continue
+            # 第 291 轮：先问「这句话有没有把两个数对比说清」。说清了就不是含混。
+            said = disambiguated(pages_html.get(page, ""), sorted(values))
+            if said:
+                ambiguous_explained.append({"page": page, "noun": noun,
+                                            "values": "、".join(sorted(values)), "sentence": said})
+                continue
+            ambiguous.append({"page": page, "noun": noun, "values": "、".join(sorted(values))})
 
     unchecked = [{"page": page, "number": r["number"], "noun": r["noun"]}
                  for page, rows in per_page.items() for r in rows if r["checked"] == "no"]
     return {"pages": len(per_page), "unreadable": unreadable,
             "quantities": sum(len(rows) for rows in per_page.values()),
             "checked": sum(1 for rows in per_page.values() for r in rows if r["checked"] == "yes"),
-            "unchecked": unchecked, "ambiguous": ambiguous, "rows": per_page}
+            "unchecked": unchecked, "ambiguous": ambiguous,
+            "ambiguous_explained": ambiguous_explained, "rows": per_page}
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -148,6 +184,10 @@ def main(argv: list[str] | None = None) -> int:
             print(f"  同一页同一名词出现多个值（最该逐字读的地方）：{len(result['ambiguous'])} 处")
             for row in result["ambiguous"][:8]:
                 print(f"    {row['page']} · {row['noun']} · {row['values']}")
+        if result.get("ambiguous_explained"):
+            print(f"  同一句里已对比说清的（不算含混）：{len(result['ambiguous_explained'])} 处")
+            for row in result["ambiguous_explained"][:4]:
+                print(f"    {row['page']} · {row['noun']} · {row['values']} · 「{row['sentence'][:60]}」")
     return 0
 
 
