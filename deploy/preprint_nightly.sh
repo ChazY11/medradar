@@ -230,7 +230,10 @@ done
 # (23 real nights, "2" with a budget). I had already found this by hand in round 157 and fixed it only in the test, not in the script.
   if [ "${patent_upstream_closed:-0}" -eq 1 ]; then
     # 单独一行：读者要能区分「跑完了、净增 0」与「上游关门、这一轮什么都没做」。
-    mark "patents_upstream" warn "Google Patents 整体不可用（503），本轮跳过重试，下一次定时再试"
+    # `skip` 而不是 `warn`：判定工具把 `skip` 认作「有理由的跳过」，`warn` 仍然算失败。
+    # 这一行说的是「上游关门、本轮什么都没做」，属于前者——记成 fail 会让整夜被判红，
+    # 而那一夜其实其它步骤都正常跑完了。
+    mark "patents_upstream" skip "Google Patents 整体不可用（503），本轮跳过重试，下一次定时再试"
   fi
 MEDRADAR_RADAR_DIR=${MEDRADAR_RADAR_DIR:-/srv/medradar/data/radar} "$PY" "$LOG" mark "patents_budget" ok \
   "$RUN" "三次尝试合计（零也写：没花请求也是事实）" \
