@@ -473,6 +473,9 @@ def build_research_router(service: RadarService) -> APIRouter:
     return router
 
 
+from .identity import IDENTITY_KEYS, IDENTITY_URLS, identity_of as _identity_of  # noqa: F401  (re-exported)
+
+
 def build_router(service: RadarService | None = None) -> APIRouter:
     svc = service or RadarService()
     # 启动即收孤：上一世的服务若被强杀，它的子进程可能还活着并占着 CPU/IO（第 10 轮的实测故障）。
@@ -732,7 +735,7 @@ def build_router(service: RadarService | None = None) -> APIRouter:
         since = f"-{int(days)} days"
         clock = "first_detected_at" if basis == "detected" else "COALESCE(event_date, first_detected_at)"
         sql = ("SELECT event_id, event_type, title, event_date, first_detected_at, source_id,"
-               " importance, confidence, evidence_json FROM intel_event"
+               " importance, confidence, evidence_json, extra_json FROM intel_event"
                f" WHERE {clock} >= datetime('now', ?)")
         params: list[Any] = [since]
         if types:
@@ -764,6 +767,7 @@ def build_router(service: RadarService | None = None) -> APIRouter:
             except (TypeError, ValueError):
                 url = ""
             world = (row.get("event_date") or "")[:10]
+            identity = _identity_of(row.get("extra_json") or "", row.get("source_id") or "")
             items.append({
                 "event_id": row["event_id"], "event_type": row["event_type"],
                 "label": labels.get(row["event_type"], row["event_type"]),
@@ -772,9 +776,14 @@ def build_router(service: RadarService | None = None) -> APIRouter:
                 "detected_at": row.get("first_detected_at"), "source": row.get("source_id"),
                 "importance": row.get("importance"), "confidence": row.get("confidence"),
                 "url": url,
+                "identity": identity,
             })
+        kinds: dict[str, int] = {}
+        for item in items:
+            kinds[item["identity"]["kind"]] = kinds.get(item["identity"]["kind"], 0) + 1
         return {"schema": SCHEMA, "window_days": int(days), "basis": basis, "count": len(items),
                 "by_type": {row["event_type"]: int(row["n"]) for row in counts},
+                "identity_kinds": kinds,
                 "total": sum(int(row["n"]) for row in counts), "items": items}
 
     @router.get("/feed/admission-summary")
