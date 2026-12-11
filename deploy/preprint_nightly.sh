@@ -270,7 +270,23 @@ while IFS="$TAB" read -r spec query; do
   "$PY" "$REL/tools/fulltext.py" --source europepmc --query "$query" --limit 120 --out "$OUT" \
     --reference "${MEDRADAR_REFERENCE_DB}" --specialty "$spec" > "$WORK/step_papers_$spec.log" 2>&1 ; ST=$?
   tail -6 "$WORK/step_papers_$spec.log"
-markn "papers:$spec" "$(st "$ST")" "$(grab '"stored": [0-9]+' "$WORK/step_papers_$spec.log")" "stored=$(num '"stored": [0-9]+' "$WORK/step_papers_$spec.log")"
+      # 第 277 轮实测：Europe PMC 对这三个 query 返回 503 Search service is temporarily unavailable，
+      # 而账本那一行**备注是空的**——因为 markn 只在日志里抓到 "stored": N 时才写得出东西。
+      # 失败必须带原因，否则后来的人只看到一个红叉，得重跑一遍才知道是上游关门。
+      _papers_stored=$(num '"stored": [0-9]+' "$WORK/step_papers_$spec.log")
+      _papers_err=$(grep -oE 'TransientHttpError: [0-9]+' "$WORK/step_papers_$spec.log" | head -1)
+      _papers_last=$(grep -vE '^[[:space:]]*$' "$WORK/step_papers_$spec.log" | tail -1 | cut -c1-110)
+      _papers_status=$(st "$ST")
+      _papers_note="stored=${_papers_stored:-0}"
+      if [ -n "$_papers_err" ]; then
+        _papers_note="$_papers_note · ${_papers_err}（上游不可用，不是「没有新论文」）"
+        case "$_papers_err" in
+          *503*|*502*|*429*) _papers_status=skip ;;   # 上游关门 → 有理由的跳过，不是这一夜失败
+        esac
+      elif [ "$_papers_status" = "fail" ] && [ -n "$_papers_last" ]; then
+        _papers_note="$_papers_note · 失败：${_papers_last}"
+      fi
+      markn "papers:$spec" "$_papers_status" "${_papers_stored:-0}" "$_papers_note"
 done < "$WORK/paper_picks.txt"
 
 echo "[$(date -Is)] re-index papers"
