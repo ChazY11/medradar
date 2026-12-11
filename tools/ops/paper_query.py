@@ -187,15 +187,39 @@ def queries(parsed: dict, *, per_brand: int = 2) -> list[str]:
     return seen
 
 
-def from_radar(db: str, *, limit: int = 12, only_class: str | None = None) -> list[dict]:
+def wilson(hits: int, total: int, *, z: float = 1.96) -> tuple[float, float]:
+    """Wilson 95% 区间。
+
+    **为什么不用 hits/total 当结论。** 抽样 5 份、命中 3 份不等于「60%」。区间宽到 23%–88% 时，读者才会知道
+    这一轮能说的只有「不低，但还说不准」。
+    """
+    if total <= 0:
+        return (0.0, 0.0)
+    p = hits / total
+    denominator = 1 + z * z / total
+    centre = (p + z * z / (2 * total)) / denominator
+    margin = z * ((p * (1 - p) / total + z * z / (4 * total * total)) ** 0.5) / denominator
+    return (max(0.0, centre - margin), min(1.0, centre + margin))
+
+
+def from_radar(db: str, *, limit: int = 12, only_class: str | None = None,
+               random_n: int | None = None, seed: int = 0) -> list[dict]:
     connection = sqlite3.connect(f"file:{db}?mode=ro", uri=True, timeout=30)
     connection.row_factory = sqlite3.Row
     try:
-        rows = connection.execute(
-            "SELECT subject, title FROM research_report ORDER BY generated_at DESC LIMIT ?", (int(limit),)).fetchall()
+        # **抽样必须先取全量再抽。** 实测 2026-12-11：这里先 LIMIT limit（默认 12）再按类过滤，于是
+        # 「随机抽 20 份 REACHABLE_NAME」只抽到 6 份——窗口在抽样之前就把总体切掉了。
+        # 需要分类或随机抽样时读全量；只有普通列表才截断。
+        if only_class or random_n is not None:
+            rows = connection.execute(
+                "SELECT subject, title FROM research_report ORDER BY generated_at DESC").fetchall()
+        else:
+            rows = connection.execute(
+                "SELECT subject, title FROM research_report ORDER BY generated_at DESC LIMIT ?",
+                (int(limit),)).fetchall()
     finally:
         connection.close()
-    out = []
+    parsed_rows = []
     for row in rows:
         parsed = parse_title(str(row["title"] or ""))
         parsed["subject"] = str(row["subject"])
@@ -203,10 +227,16 @@ def from_radar(db: str, *, limit: int = 12, only_class: str | None = None) -> li
         parsed["class"] = classify(parsed)
         if only_class and parsed["class"] != only_class:
             continue
-        out.append(parsed)
-        if len(out) >= limit:
-            break
-    return out
+        parsed_rows.append(parsed)
+    if random_n is not None:
+        # **随机抽样，不是前 N 条。** 报告按生成时间排序，前 N 条是「最近研究的」而不是「代表性的一组」；
+        # R71 抽到 5 条就下过 3/5 的结论，那是便利抽样。
+        import random as _random
+
+        rng = _random.Random(seed)
+        picked = rng.sample(parsed_rows, min(random_n, len(parsed_rows)))
+        return sorted(picked, key=lambda item: item["subject"])
+    return parsed_rows[:limit]
 
 
 def probe(plans: list[dict], *, pause: float = 0.4) -> list[dict]:
@@ -274,6 +304,9 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--radar", default=DEFAULT_RADAR)
     parser.add_argument("--limit", type=int, default=12)
     parser.add_argument("--probe", action="store_true", help="真的问 europepmc（默认只推导查询不联网）")
+    parser.add_argument("--random", dest="random_n", type=int, default=None,
+                        help="在该类中随机抽 N 份（配合 --probe 给出无偏命中率）")
+    parser.add_argument("--seed", type=int, default=0, help="随机抽样种子，便于复现")
     parser.add_argument("--class", dest="only_class", default=None,
                         choices=(REACHABLE_NAME, REACHABLE_PACKAGING, NAME_ONLY, DESCRIPTION, NO_BRAND),
                         help="只取这一类档案（配合 --probe 验证分类是否预测命中）")
@@ -284,7 +317,8 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.classify:
         return classify_corpus(args.radar, json_out=args.json)
-    plans = from_radar(args.radar, limit=args.limit, only_class=args.only_class)
+    plans = from_radar(args.radar, limit=args.limit, only_class=args.only_class,
+                       random_n=args.random_n, seed=args.seed)
     if args.probe:
         plans = probe(plans)
     if args.json:
@@ -299,8 +333,24 @@ def main(argv: list[str] | None = None) -> int:
         for extra in plan["queries"][1:3]:
             print(f"    备选     {extra}")
     with_hits = [p for p in plans if (p.get("hits") or 0) > 0]
+    # **有命中不等于有这台器械的论文。** 实测 2026-12-11："Access" AND "Beckman Coulter" 命中 170,102 条、
+    # "EDWARDS" AND "Edwards Lifesciences" 19,538 条——那是主题词，不是器械名。所以命中数要分三档：
+    #   0          没有
+    #   1..BROAD   像是这台器械的论文（可用）
+    #   >BROAD     太宽，等于没检索（需要更严的品牌判据，不能拿去交付）
+    BROAD = 5000
+    usable = [p for p in plans if 0 < (p.get("hits") or 0) <= BROAD]
+    too_broad = [p for p in plans if (p.get("hits") or 0) > BROAD]
     if args.probe:
-        print(f"\n  有命中的档案：{len(with_hits)}/{len(plans)}")
+        low, high = wilson(len(with_hits), len(plans))
+        ulow, uhigh = wilson(len(usable), len(plans))
+        print(f"\n  有命中：{len(with_hits)}/{len(plans)}  95% 区间 {low * 100:.0f}%–{high * 100:.0f}%"
+              + ("（随机抽样）" if args.random_n else "（便利抽样，不是命中率）"))
+        print(f"  可用命中（1–{BROAD} 条）：{len(usable)}/{len(plans)}"
+              f"  95% 区间 {ulow * 100:.0f}%–{uhigh * 100:.0f}%")
+        if too_broad:
+            names = [(p['subject'], p['hits']) for p in too_broad]
+            print(f"  过宽（等于没检索，不能交付）：{len(too_broad)} 份 {names[:4]}")
     return 0
 
 
