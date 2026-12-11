@@ -267,7 +267,12 @@ def find_sections(text: str) -> list[dict[str, Any]]:
             variants[heading] = (name, len(heading))
 
     hits: list[tuple[int, int, str, str]] = []  # (start, body_start, section_name, heading_text)
-    numbering = re.compile(r"^(?:\d{1,2}[.)]\s*|[a-z][.)]\s*|[-•*]\s*)", re.IGNORECASE)
+    # 编号前缀：3. ) •，**以及实测到的两种** —— II. INDICATIONS FOR USE（罗马数字 + 全大写）
+    # 与 4.2 Device Description（多级编号）。R99 之前只认前三种，于是 P160042 那份 77,784 字的文档
+    # 一个段落都落不了库：标题明明写着「II. INDICATIONS FOR USE」。
+    numbering = re.compile(
+        r"^(?:\(?\d{1,2}(?:\.\d{1,2})*\)?[.)]?\s*|\b[IVXLC]{1,7}[.)]\s*|[a-z][.)]\s*|[-•*]\s*)",
+        re.IGNORECASE)
     for index, line in enumerate(lines):
         stripped = line.strip()
         if not stripped:
@@ -295,6 +300,22 @@ def find_sections(text: str) -> list[dict[str, Any]]:
             body_start = start + len(line) - len(rest.lstrip(":").lstrip()) if rest else start + len(line) + 1
             hits.append((start, body_start, name, stripped[:90]))
             break
+        else:
+            # 第四种形态：**大写标题落在行尾**，前面同一行还有别的字段。实测 P160042：
+            #     「Expedited Access Pathway (EAP): No II. INDICATIONS FOR USE」
+            # 行首不是标题，所以上面三种全落空；而后面跟着整段正文。判据刻意收紧到「全大写 + 行尾 + 长度≥8」，
+            # 正文里的普通提及（大小写混杂、后面还有字）不会命中。
+            lowered_line = stripped.lower()
+            for heading, (name, _length) in variants.items():
+                if len(heading) < 8 or not lowered_line.endswith(heading):
+                    continue
+                tail_start = len(stripped) - len(heading)
+                tail = stripped[tail_start:]
+                if tail != tail.upper():
+                    continue
+                start = offsets[index] + tail_start
+                hits.append((start, offsets[index] + len(line) + 1, name, stripped[:90]))
+                break
 
     if not hits:
         return []
