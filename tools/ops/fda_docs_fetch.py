@@ -31,6 +31,7 @@ if str(_REPO_ROOT) not in sys.path:
 
 from medradar.radar import fda_documents, pdf  # noqa: E402
 from tools.ops.fda_docs_gap import archived, candidates, probe, subjects  # noqa: E402
+from tools.ops.not_a_summary import classify_unreadable  # noqa: E402
 from tools.ops.pdf_extract_diagnose import STATE_OF, classify  # noqa: E402
 
 DEFAULT_RADAR = "/srv/medradar/data/radar/radar.db"
@@ -108,6 +109,12 @@ def fetch_one(pma: str, *, dry: bool = False, allow_alternate: bool = True) -> d
         sections = fda_documents.find_sections(text) if text.strip() else []
         # 抽到了正文但一个段落都没有，且像信：换同编号的其它后缀再试，**别把信存成「已覆盖」**。
         letter = looks_like_non_summary(text)
+        if not sections and not letter:
+            # 抽到了正文却一个段落也没有：**分辨它是什么**，别让它以 extracted 的身份混进「我们有的文档」。
+            unreadable = classify_unreadable(text)
+            if unreadable:
+                record.update(unreadable_state=unreadable)
+                text_state = unreadable
         if letter and not sections and allow_alternate:
             for other in candidates(pma):
                 if other == url or probe(other) != "available":
