@@ -410,7 +410,14 @@ SPEC_SECTIONS = ("device_description", "intended_use", "indications", "performan
                  # clinical_studies, and `extract_parameters` over that text finds **8 values** the section filter
                  # had been discarding.
                  "specifications", "technical_description", "measurand", "sterilization",
-                 "technological_characteristics", "performance_testing")
+                 "technological_characteristics", "performance_testing",
+                 # Round 801 (EVOLUTION-002 R96). indications was on the list but 510(k) summaries write
+                 # indications_for_use - the same statement under a different heading. Measured on 10 documents
+                 # whose only parseable numbers sat in non-own sections: adding this alias recovers values in 1 of
+                 # them (K260431, 3 values) and leaves the other 9 at 0, because their numbers belong to the
+                 # **predicate device**. That distinction is the point: the alias is our device's indications, the
+                 # predicate sections stay out.
+                 "indications_for_use")
 
 def specs_from_sections(identifier: str, sections: Mapping[str, str]) -> DeviceSpecs:
     result = DeviceSpecs(identifier=identifier)
