@@ -55,8 +55,12 @@ MIN_READABLE_LETTER_SHARE = 0.45
 #: covers a PDF 1.5 content stream without letting a malformed file drive unbounded work.
 MAX_NESTING_DEPTH = 2
 
-_STREAM_RE = re.compile(rb"stream\r?\n", re.DOTALL)
-_ENDSTREAM_RE = re.compile(rb"\r?\nendstream")
+#: **行尾不是只有 CRLF。** 实测 2026-12-11：P010032/P010033 两份 FDA SSED 用**纯 CR**（Mac 时代）行尾，
+#: 于是 `stream\r?\n` 一个都匹配不到、`\r?\nendstream` 也匹配不到，抽取器在第一条流上记
+#: `stream without endstream` 然后 `break`，整份文件 0 条流、0 字符——我上一轮把它误判成「PDF 1.5+ 对象流」，
+#: 而这两份文件里 `/ObjStm` 计数为 0，根本不涉及对象流。
+_STREAM_RE = re.compile(rb"stream(?:\r\n|\r|\n)", re.DOTALL)
+_ENDSTREAM_RE = re.compile(rb"(?:\r\n|\r|\n)endstream")
 _ENCRYPT_RE = re.compile(rb"/Encrypt\b")
 _FILTER_RE = re.compile(rb"/Filter\s*(\[[^\]]*\]|/\w+)")
 _ROOT_FILTER_RE = re.compile(rb"/FlateDecode")
@@ -166,14 +170,22 @@ def _iter_content_streams(data: bytes, *, depth: int, result: PdfText) -> list[b
         start = match.end()
         end_match = _ENDSTREAM_RE.search(data, start)
         if end_match is None:
+            # **一条坏流不该让整份文件归零。** 旧代码在这里 `break`：第一条流缺 endstream，后面二十多条
+            # 好流一条都不看，结论就成了「这份文件没有文本层」。改为记一次并从下一条流的起点继续扫。
             result.notes.append("stream without endstream")
-            break
+            cursor = start + 1
+            continue
         raw = data[start:end_match.start()]
-        cursor = end_match.end()
         dictionary = data[max(0, match.start() - 800):match.start()]
         decoded = _decode_stream(raw, dictionary, result)
         if decoded is None:
+            # **解不开就从这个 marker 之后重扫，而不是跳过整段。** 一个悬空的 `stream` 标记会把后面
+            # 好几条好流一并吞进 `raw`（到下一个 `endstream` 为止）；那样 `decoded` 解不开，
+            # 而好流已经落在 cursor 之后，再也不会被看到。实测量到这条路径：注入一个悬空标记，
+            # 整份文件就从「有文本」变成 0 字符。
+            cursor = start + 1
             continue
+        cursor = end_match.end()
         # The marker check has to run on the DECODED payload, not only on uncompressed streams.
         # Measured: a Flate stream inflating to a font or image blob passed the size cap and still
         # went to the operator regex, pinning a core. An image has no text object after inflating
