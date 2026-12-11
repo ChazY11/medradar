@@ -107,7 +107,10 @@ def probe(url: str, *, timeout: int = 25) -> str:
 def measure(radar: str = DEFAULT_RADAR, reference: str = DEFAULT_REFERENCE,
             *, limit: int | None = None, do_probe: bool = False, pause: float = 0.5) -> dict:
     held = archived(reference)
-    todo = subjects(radar)
+    # **先过滤，再截断。** 实测 2026-12-11：--limit 3 取排序后前 3 个主体，而那 3 个早已归档，
+    # 于是工具报「未收：0」「公开可得但未收：0」——把「这一批没活干」说成了「没有缺口」。
+    # 这一系列已经第三次栽在「窗口在过滤之前」上（R63 的 LIMIT、R72 的抽样窗口、这次）。
+    todo = [pma for pma in subjects(radar) if pma not in held]
     if limit:
         todo = todo[:limit]
     rows = []
