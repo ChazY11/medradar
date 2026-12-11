@@ -323,6 +323,14 @@ _CORP_SUFFIX = frozenset({"INC", "LLC", "LTD", "CO", "CORP", "CORPORATION", "INC
                           "COMPANY", "GMBH", "SA", "S", "A", "BV", "NV", "AG"})
 
 
+#: 医院/大学/学会这类申报人。第 286 轮实测：`BOSTON SCIENTIFIC` 的 317 条「集团其它」里 200 条是它们。
+_ACADEMIC_SPONSOR = re.compile(
+    r"UNIVERSIT|HOSPITAL|COLLEGE|MEDICAL CENT|CLINIC|INSTITUT|FOUNDATION|ACADEM|SCHOOL"
+    r"|HEALTH SYSTEM|OSPEDAL|CENTRO|KRANKENHAUS|HOPITAL|HÔPITAL|CENTRE|TRUST|NHS",
+    re.I,
+)
+
+
 def normalise_sponsor(value: str) -> str:
     """「MEDTRONIC, INC.」→「MEDTRONIC」：去标点、去公司后缀，剩下的是法人的核心名。"""
     text = re.sub(r"[^A-Z0-9 ]+", " ", str(value or "").upper())
@@ -355,8 +363,24 @@ def sponsor_split(reference, key: str, core: str) -> dict[str, int]:
             own.add(str(nct))
         else:
             other.add(str(nct))
+    # 第 286 轮实测（BOSTON SCIENTIFIC，855 条）：页面把它拆成「本法人 538 · 集团其它法人 317」，
+    # 数字对得上，**但标签不成立**——那 317 条里 200 条的申报人是医院/大学
+    # （Aarhus University Hospital、Albany Medical College …），还有个人研究者
+    # （Alfonso Fasano、Ashwin Viswanathan）与学会。它们不是「集团的其它法人」，是检索命中的别的申报人。
+    academic = 0
+    samples: list[str] = []
+    for nct, sponsor in reference.conn.execute(
+            "SELECT nct_id, lead_sponsor FROM trial WHERE query_key = ?", (key,)):
+        text_sponsor = str(sponsor or "").strip()
+        if not text_sponsor or normalise_sponsor(text_sponsor) == core:
+            continue
+        if _ACADEMIC_SPONSOR.search(text_sponsor):
+            academic += 1
+        elif len(samples) < 3:
+            samples.append(text_sponsor[:48])
     return {"own": len(own - other - blank), "group_other": len(other - own),
-            "unknown": len(blank - own - other)}
+            "unknown": len(blank - own - other),
+            "other_academic": academic, "other_samples": samples}
 
 
 def searched_keys(reference) -> set[str]:
