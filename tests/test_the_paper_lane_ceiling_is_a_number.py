@@ -15,7 +15,8 @@ noise: `REAL INTELLIGENCE™ CORI™ XT`, `MI Cancer Seek`, `CT LUCIA Intraocula
 """
 from __future__ import annotations
 
-from tools.ops.paper_query import DESCRIPTION, NAME_ONLY, NO_BRAND, REACHABLE, classify, parse_title
+from tools.ops.paper_query import (DESCRIPTION, NAME_ONLY, NO_BRAND, REACHABLE_NAME,
+                                   REACHABLE_PACKAGING, classify, parse_title)
 
 
 def _parsed(title: str) -> dict:
@@ -25,7 +26,7 @@ def _parsed(title: str) -> dict:
 def test_a_named_brand_with_a_company_is_reachable():
     parsed = _parsed("JenaValve Technology, Inc. 获 PMA 批准 P250024/S005："
                      "Trilogy Transcatheter Heart Valve System")
-    assert classify(parsed) == REACHABLE
+    assert classify(parsed) == REACHABLE_NAME
 
 
 def test_a_named_brand_without_a_company_is_name_only():
@@ -45,3 +46,15 @@ def test_a_description_brand_is_not_reachable_by_title_query():
 def test_a_title_with_no_brand_field_is_counted_separately():
     parsed = _parsed("Acme Devices 获 PMA 批准 P010000/S001")
     assert classify(parsed) == NO_BRAND
+
+def test_a_packaging_description_is_reachable_but_not_meaningful():
+    """Measured 2026-12-11: this brand returned 0 hits - it is a package size, not a product name."""
+    parsed = _parsed("Set Medikal Sanayi 获 510(k) 清关 K260615："
+                     "1 ml Enteral Feeding Syringe with ENFit Connector Low Dose (Ref 1234)")
+    assert classify(parsed) == REACHABLE_PACKAGING, parsed
+
+
+def test_a_product_name_stays_on_the_meaningful_side():
+    parsed = _parsed("Boston Scientific Corporation 获 510(k) 清关 K263759："
+                     "OptiCross Coronary Imaging Catheter (H749518110)")
+    assert classify(parsed) == REACHABLE_NAME, parsed

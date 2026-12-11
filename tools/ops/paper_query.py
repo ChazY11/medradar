@@ -121,10 +121,29 @@ def head(brand: str) -> str:
 
 #: 一份档案的论文检索属于哪一类。**这个分类的意义是给车道定上限**，不是给每份档案打分：
 #: 只有 REACHABLE 类能靠「标题查询」拿到论文；DESCRIPTION 类需要另一条检索路径（或老实标 UNKNOWN）。
-REACHABLE = "REACHABLE"      # 品牌像名称 + 公司可解析 -> "首词" AND "公司"
+REACHABLE = "REACHABLE"      # 兼容旧名：品牌像名称 + 公司可解析（下面再切成 NAME / PACKAGING）
+REACHABLE_NAME = "REACHABLE_NAME"            # 品牌是**产品名**：查询发得出去，且文献里可能真有论文
+REACHABLE_PACKAGING = "REACHABLE_PACKAGING"  # 品牌是**包装/规格描述**：查询发得出去，但几乎不会有论文在标题里
 NAME_ONLY = "NAME_ONLY"      # 品牌像名称、公司解析不出 -> "整条品牌名"
 DESCRIPTION = "DESCRIPTION"  # 品牌是器械描述，不是名字 -> 标题查询不可能命中
 NO_BRAND = "NO_BRAND"        # 标题里没有品牌字段
+
+
+#: 包装/规格语。实测 2026-12-11：`1 ml Enteral Feeding Syringe with ENFit Connector Low Dose (…)` 这种东西
+#: 被当成品牌名发出去，europepmc 返回 0——不是文献里没有，是**它不是一个产品名**。
+#: 这一刀的意义：把「查询发得出去」和「发出去有意义」分开，否则可达率会虚高。
+_PACKAGING_MARKERS = re.compile(
+    r"(\bwith\b|\bfor\b|\bper\b|\d\s*(ml|mg|mm|cm|fr|g|kg|cc|inch|in)\b|\d+\s*x\s*\d+|"
+    r"\bsterile\b|\bsingle[- ]use\b|\bdisposable\b|\bpack(s)?\b|\bbox\b|\bcase\b|\bkit\b|"
+    r"\bset\b|\btray\b|\b(sets|kits|trays|packs)\b|\bpowder[- ]free\b|\blow dose\b|"
+    r"\badmin(istration)? sets?\b|\bsyringe\b|\bgloves?\b|\bdressing\b|\bswab\b|\bgauze\b|"
+    r"\bneedle\b|\bconnector\b)",
+    re.IGNORECASE)
+
+
+def looks_like_packaging(brand: str) -> bool:
+    """Brand field describes packaging/specification rather than a product name."""
+    return bool(_PACKAGING_MARKERS.search(str(brand or "")))
 
 
 def classify(parsed: dict) -> str:
@@ -133,10 +152,15 @@ def classify(parsed: dict) -> str:
     if not brands:
         return NO_BRAND
     strong = [brand for brand in brands if head(brand)]
+    # 先判包装、再判强弱：两者的**动作**不同，标签也该不同。
+    # 包装描述是「查询发得出去，但不会命中」；没有可用首词是「连查询都没有像样的词」。先判包装，
+    # 读者才知道这一条是**可发但无意义**，而不是**根本发不了**。
+    if parsed.get("company_short") and all(looks_like_packaging(brand) for brand in brands):
+        return REACHABLE_PACKAGING
     if not strong:
         return DESCRIPTION
     if parsed.get("company_short"):
-        return REACHABLE
+        return REACHABLE_NAME
     return NAME_ONLY
 
 
@@ -163,7 +187,7 @@ def queries(parsed: dict, *, per_brand: int = 2) -> list[str]:
     return seen
 
 
-def from_radar(db: str, *, limit: int = 12) -> list[dict]:
+def from_radar(db: str, *, limit: int = 12, only_class: str | None = None) -> list[dict]:
     connection = sqlite3.connect(f"file:{db}?mode=ro", uri=True, timeout=30)
     connection.row_factory = sqlite3.Row
     try:
@@ -177,7 +201,11 @@ def from_radar(db: str, *, limit: int = 12) -> list[dict]:
         parsed["subject"] = str(row["subject"])
         parsed["queries"] = queries(parsed)
         parsed["class"] = classify(parsed)
+        if only_class and parsed["class"] != only_class:
+            continue
         out.append(parsed)
+        if len(out) >= limit:
+            break
     return out
 
 
@@ -213,7 +241,8 @@ def classify_corpus(db: str, *, json_out: bool = False) -> int:
         rows = connection.execute("SELECT subject, title FROM research_report").fetchall()
     finally:
         connection.close()
-    buckets: dict[str, list[dict]] = {REACHABLE: [], NAME_ONLY: [], DESCRIPTION: [], NO_BRAND: []}
+    buckets: dict[str, list[dict]] = {REACHABLE_NAME: [], REACHABLE_PACKAGING: [],
+                                      NAME_ONLY: [], DESCRIPTION: [], NO_BRAND: []}
     for row in rows:
         parsed = parse_title(str(row["title"] or ""))
         parsed["subject"] = str(row["subject"])
@@ -226,12 +255,12 @@ def classify_corpus(db: str, *, json_out: bool = False) -> int:
                           for name, items in buckets.items()}, ensure_ascii=False, indent=2))
         return 0
     print(f"论文车道可达性分类 · {len(rows)} 份档案")
-    for name in (REACHABLE, NAME_ONLY, DESCRIPTION, NO_BRAND):
+    for name in (REACHABLE_NAME, REACHABLE_PACKAGING, NAME_ONLY, DESCRIPTION, NO_BRAND):
         items = buckets[name]
         share = 100.0 * len(items) / total
         print(f"  {name:<12}{len(items):>5}  ({share:5.1f}%)")
     print("\n  说明：只有 REACHABLE 能靠「标题查询」拿到论文；DESCRIPTION 类需要另一条检索路径。")
-    for name in (REACHABLE, DESCRIPTION):
+    for name in (REACHABLE_NAME, REACHABLE_PACKAGING):
         sample = buckets[name][:3]
         if sample:
             print(f"  {name} 例：")
@@ -245,6 +274,9 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--radar", default=DEFAULT_RADAR)
     parser.add_argument("--limit", type=int, default=12)
     parser.add_argument("--probe", action="store_true", help="真的问 europepmc（默认只推导查询不联网）")
+    parser.add_argument("--class", dest="only_class", default=None,
+                        choices=(REACHABLE_NAME, REACHABLE_PACKAGING, NAME_ONLY, DESCRIPTION, NO_BRAND),
+                        help="只取这一类档案（配合 --probe 验证分类是否预测命中）")
     parser.add_argument("--classify", action="store_true",
                         help="对全部档案分类（可达/仅名称/描述/无品牌），给车道上限定数")
     parser.add_argument("--json", action="store_true")
@@ -252,7 +284,7 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.classify:
         return classify_corpus(args.radar, json_out=args.json)
-    plans = from_radar(args.radar, limit=args.limit)
+    plans = from_radar(args.radar, limit=args.limit, only_class=args.only_class)
     if args.probe:
         plans = probe(plans)
     if args.json:
