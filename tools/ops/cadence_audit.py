@@ -41,12 +41,9 @@ UNDER_RUN_FACTOR = 2.0
 MIN_RUNS_TO_JUDGE = 3
 
 #: 事件链的伞形标签：`openfda_recall` 这类子源没有自己的链，它们的行随 `openfda` 一次运行写三条。
-UMBRELLA = {
-    "openfda_510k": "openfda",
-    "openfda_recall": "openfda",
-    "openfda_maude": "openfda",
-    "openfda_pma": "openfda",
-}
+#: 唯一一份定义在 `medradar/intelligence/events/steps.py`（R48）：R44 教会了本工具这条映射，两轮后
+#: `verification_coverage` 需要同一条事实却没有它，差点把整片新闻源的陈旧判成「上游安静」。
+from medradar.intelligence.events.steps import STEP_OF_SOURCE as UMBRELLA
 
 
 def _moment(value: object) -> datetime | None:
