@@ -144,10 +144,48 @@ def verdict(key: str, result: dict[str, Any]) -> tuple[str, str]:
     return "ok", "HTTP 200 且含记录标记"
 
 
+def render_markdown(rows: list[dict[str, Any]], *, generated_at: str) -> str:
+    """把探测结果渲染成一页可提交的 markdown（每次重跑都会覆盖它）。
+
+    为什么要生成、而不是手写：第 276 轮查 E 网络时，`8 个源 0 个可用` 这个结论花了半小时
+    （DoH 复核、本机解析、旧网址与新网址对比）。手写的文档会腐烂，而这一页只要重跑一次就更新，
+    `generated_at` 写在页首，读者一眼看得出它有多新。
+    """
+    usable = [row["key"] for row in rows if row["verdict"] == "ok"]
+    head = (
+        "# E 网络（知识产权）能力现状\n\n"
+        f"生成时间：{generated_at} · 由 `python tools/patent_sources.py --markdown` 生成，"
+        "**不要手工编辑**（下次重跑会覆盖）。\n\n"
+        f"本机实测：**{len(rows)} 个源，{len(usable)} 个可用**"
+        + (f"（{'、'.join(usable)}）" if usable else "") + "。\n\n"
+        "| 源 | 判定 | 需要 | 依据 |\n"
+        "|---|---|---|---|\n"
+    )
+    lines = []
+    for row in rows:
+        label = str(row.get("label") or row.get("key") or "").replace("|", "\\|")
+        reason = str(row.get("reason") or "").replace("|", "\\|").replace("\n", " ")
+        needs = str(row.get("needs") or "").replace("|", "\\|")
+        lines.append(f"| {label} | `{row.get('verdict')}` | {needs} | {reason} |")
+    tail = (
+        "\n## 判定的含义\n\n"
+        "* `ok` —— 现在就能取数；\n"
+        "* `needs-key` —— 缺凭据，是**操作员动作**，不是我们写错；\n"
+        "* `blocked` —— 源主动拒绝这台主机（例如 Google 对数据中心 503）；\n"
+        "* `gone` —— 域名已不存在（NXDOMAIN）：**候选网址过期，要换网址**；\n"
+        "* `no-address` —— 名字存在但没有地址（NODATA）；\n"
+        "* `no-results` —— HTTP 200 但拿不到记录（表单页/跳转页/已退役）；\n"
+        "* `resolver-error` —— 本机解析暂时失败，稍后重试即可。\n"
+    )
+    return head + "\n".join(lines) + "\n" + tail
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--json", action="store_true")
     parser.add_argument("--only", action="append", default=[], help="probe just these keys")
+    parser.add_argument("--markdown", action="store_true", help="print a regenerable markdown page")
+    parser.add_argument("--out", help="write the markdown page here (implies --markdown)")
     args = parser.parse_args()
 
     rows = []
@@ -157,6 +195,18 @@ def main() -> int:
         state, reason = verdict(key, probe(url))
         rows.append({"key": key, "label": label, "url": url, "verdict": state,
                      "reason": reason, "needs": needs, "expects": healthy})
+
+    if args.markdown or args.out:
+        import datetime as _dt
+        page = render_markdown(rows, generated_at=_dt.datetime.now(_dt.timezone.utc)
+                               .strftime("%Y-%m-%dT%H:%MZ"))
+        if args.out:
+            from pathlib import Path as _Path
+            _Path(args.out).write_text(page, encoding="utf-8")
+            print(f"  已写入 {args.out}（{len(rows)} 个源）")
+        else:
+            print(page)
+        return 0 if any(r["verdict"] == "ok" for r in rows) else 1
 
     if args.json:
         print(json.dumps({"sources": rows,
