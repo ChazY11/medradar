@@ -1606,7 +1606,10 @@ def _ledger_lineage_state(k_number: str) -> tuple[str, str]:
     if parents or children:
         bits = []
         if parents:
-            bits.append(f"声称前代 {len(parents)} 个（{parents[0].get('predicate_k')} 等）")
+            _first_predicate = str(parents[0].get("predicate_k") or "").strip().upper()
+            _first_link = (f'<a href="/device?query={esc(_first_predicate)}">'
+                           f'<code>{esc(_first_predicate)}</code></a>' if _first_predicate else "")
+            bits.append(f"声称前代 {len(parents)} 个（{_first_link} 等）")
         if children:
             bits.append(f"{len(children)} 份批文把它当作前代")
         return ("有", "；".join(bits))
@@ -1671,7 +1674,8 @@ def _lineage_hint(number: str) -> str:
             bits.append(f'声称前代 {len(parents)} 个：{"、".join(shown)}{more}')
         if children:
             bits.append(f'有 {len(children)} 份批文把它当作前代'
-                        f'（如 <code>{esc(str(children[0].get("subject_k")))}</code>）')
+                        f'（如 <a href="/device?query={esc(str(children[0].get("subject_k")))}">'
+                        f'<code>{esc(str(children[0].get("subject_k")))}</code></a>）')
         evidence = next((row.get("evidence") for row in parents if row.get("evidence")), "")
         quoted = (f'<br><span class="muted small">原文：「{esc(evidence[:180])}」</span>'
                   if evidence else "")
