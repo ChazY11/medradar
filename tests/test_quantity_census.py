@@ -22,6 +22,22 @@ def test_a_quantity_without_a_noun_is_skipped_not_guessed():
     assert rows == []
 
 
+def test_the_same_pair_is_counted_once_per_page():
+    """同一 (number, noun) 在一页里出现两次只算一次——否则 unchecked 会被重复计入，
+    「无人复算 N 个」这个数字就虚高。"""
+    html = '<b>1,678</b> 在研试验 <b>1,678</b> 在研试验'
+    rows = quantity_rows(html)
+    assert [r for r in rows if r["noun"] == "在研试验"] == [
+        {"number": "1,678", "noun": "在研试验", "strong": "yes"}
+    ]
+
+
+def test_plain_quantities_are_found_without_bold():
+    """非粗体的数量也要进普查（_PLAIN 路径），否则页面上大半数量被漏掉。"""
+    rows = quantity_rows('<p>共 5,229 个注册名</p>')
+    assert {"number": "5,229", "noun": "个注册名", "strong": "no"} in rows
+
+
 def test_checked_nouns_are_read_from_the_checker_itself():
     import pathlib
 
