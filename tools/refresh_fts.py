@@ -69,6 +69,12 @@ def refresh(db: str, *, rebuild: bool = False) -> dict[str, Any]:
     finally:
         connection.close()
     out["udi_device_rows"] = total
+    # 第 283 轮：把「同步状态」放在顶层，因为账本只记每张表的第一个 `"indexed"` 数——
+    # 于是一张**已经同步完的**索引永远显示 `indexed: 0`，而 `stall_audit` 把它读成「连续 11 晚无新增」。
+    # 实测：udi_model_fts rows == expected == 5,258,131，索引是完好的，0 是正确答案。
+    # `total_gap` 让下游能分清「没活干」与「没干活」。
+    out["total_gap"] = sum(int(entry.get("gap") or 0) for entry in out["tables"].values())
+    out["in_sync"] = out["ok"] and out["total_gap"] == 0
     return out
 
 
