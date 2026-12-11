@@ -23,6 +23,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Iterable, Sequence
 
+from .integrity import EventTitleSubjectMismatch, require_title_names_subject
 from .schema import Event
 
 #: 超过这个窗口才发现，就不是"实时发现"，而是回头补课。
@@ -86,8 +87,16 @@ class EventStore:
         self.connection.commit()
 
     # ------------------------------------------------------------------ writing
-    def upsert(self, event: Event, *, source_id: str) -> str:
-        """Insert or merge one event. Returns `inserted` or `updated`."""
+    def upsert(self, event: Event, *, source_id: str, allow_title_mismatch: bool = False) -> str:
+        """Insert or merge one event. Returns `inserted` or `updated`.
+
+        Refuses a row whose title does not name its own subject (R28). Measured 2026-12-11: 8 of 1,956 rows were
+        like that because a tool rewrote `entities_json` in place and left the title behind. Refusing at the write
+        path is the only fix that survives the next consumer: readers can only hide a bad row, and every later
+        consumer - company comparison, recall baselines, correlation - would have to remember to hide it too.
+        """
+        if not allow_title_mismatch:
+            require_title_names_subject(event.event_id, event.title, event.entities)
         payload = event.to_dict()
         existing = self.connection.execute(
             "SELECT event_id, first_detected_at, evidence_json, confidence, importance FROM intel_event WHERE event_id = ?",
@@ -140,10 +149,22 @@ class EventStore:
         self.connection.commit()
         return "updated"
 
-    def upsert_many(self, events: Iterable[Event], *, source_id: str) -> dict[str, int]:
-        counts = {"inserted": 0, "updated": 0}
+    def upsert_many(self, events: Iterable[Event], *, source_id: str,
+                    allow_title_mismatch: bool = False) -> dict[str, int]:
+        """Batch write. A contradictory row is **counted and skipped**, not fatal.
+
+        `upsert` raises, because a caller writing one event can act on the error. A batch writer runs unattended
+        from a timer: raising there would stop a whole scan over one bad row, and the next run would stop at the
+        same row - a source that looks dead for a reason nobody sees. So the batch counts refusals in the return
+        value (`refused`) and keeps going; the count is what makes it visible.
+        """
+        counts = {"inserted": 0, "updated": 0, "refused": 0}
         for event in events:
-            counts[self.upsert(event, source_id=source_id)] += 1
+            try:
+                counts[self.upsert(event, source_id=source_id,
+                                   allow_title_mismatch=allow_title_mismatch)] += 1
+            except EventTitleSubjectMismatch:
+                counts["refused"] += 1
         return counts
 
     # ------------------------------------------------------------------ reading

@@ -33,33 +33,10 @@ from collections import Counter
 
 DEFAULT_DB = "/srv/medradar/data/radar/radar.db"
 
-#: 组织名里的通用词，不参与匹配——`BOSTON SCIENTIFIC CORP` 与 `Boston Scientific` 是同一个主体。
-NOISE = {"corp", "corporation", "inc", "ltd", "llc", "plc", "co", "limited", "company", "group",
-         "holdings", "sa", "ag", "gmbh", "the", "of", "and", "a", "pte", "b", "v"}
-
-#: 判为「覆盖」所需的词命中比例。0.6 是实测下来的：再低会把 `Medtronic` 与 `Medtronic MiniMed` 混过去，
-#: 再高会把 `BOSTON SCIENTIFIC CORP` 判错。
-COVERAGE = 0.6
-
-
-def tokens(text: str) -> list[str]:
-    words = re.sub(r"[^a-z0-9]+", " ", (text or "").lower()).split()
-    return [word for word in words if word and word not in NOISE]
-
-
-def title_names_a_subject(title: str, entities: list[dict]) -> bool:
-    """实体里的某个主体，是否至少有一部分出现在标题里。"""
-    subjects = [tokens(item.get("name")) for item in entities
-                if isinstance(item, dict) and item.get("role") == "subject" and item.get("name")]
-    subjects = [subject for subject in subjects if subject]
-    if not subjects:
-        return True  # 没有主体就没有可矛盾的标题；另一条规则管这个
-    title_tokens = set(tokens(title))
-    for subject in subjects:
-        hit = sum(1 for token in subject if token in title_tokens) / len(subject)
-        if hit >= COVERAGE:
-            return True
-    return False
+#: 判据只有一份，在写入路径上也用同一份：audit 与 store.upsert 若各写一套，读的时候说没事、写的时候拒掉，
+#: 或者反过来，都是最难查的那类 bug。
+from medradar.intelligence.events.integrity import (  # noqa: E402
+    COVERAGE, NOISE, title_names_a_subject, tokens)
 
 
 def audit(db: str, *, source: str | None = None, limit: int = 0) -> dict:
