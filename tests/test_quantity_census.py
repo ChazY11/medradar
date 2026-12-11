@@ -211,6 +211,21 @@ def test_classify_failure_empty_message_is_unknown_not_ours():
     assert classify_failure(None)[0] == "unknown"
 
 
+def test_classify_failure_is_case_insensitive_for_word_markers():
+    """大写/混合大小写的标记词也必须归类正确。
+
+    classify_failure 对 blocked 用 `"access_blocked" in lowered`、对 upstream 用
+    `marker.lower() in lowered`，两处都做了大小写归一。真实日志里常见
+    `ACCESS_BLOCKED`、`Forbidden`、`SERVICE UNAVAILABLE`；若有人把归一去掉，
+    这些会被兜底成 ours，页面把对方封禁/上游故障写成「我们这边的问题」。"""
+    from medradar.radar.source_health import classify_failure
+
+    assert classify_failure("ACCESS_BLOCKED by vendor")[0] == "blocked"
+    assert classify_failure("Forbidden")[0] == "blocked"
+    assert classify_failure("SERVICE UNAVAILABLE")[0] == "upstream"
+    assert classify_failure("Request TIMED OUT")[0] == "upstream"
+
+
 def test_contrast_word_in_one_sentence_does_not_clear_values_in_another():
     """对比词只出现在一句、两个值却分处两句时，不能算说清。
 
