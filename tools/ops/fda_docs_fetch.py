@@ -84,7 +84,8 @@ def fetch_one(pma: str, *, dry: bool = False) -> dict:
         try:
             document = fda_documents.Document(
                 product_id=pma,
-                submission_kind=fda_documents.guess_submission_kind(url),
+                submission_kind=("510k_summary" if pma.startswith("K")
+                                 else fda_documents.guess_submission_kind(url)),
                 # **记真正命中的 URL。** 库里旧行的 `source_url` 只到目录，复取不了。
                 source_url=url,
                 sha256=fda_documents.digest(data),

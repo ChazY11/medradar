@@ -35,8 +35,10 @@ import time
 DEFAULT_RADAR = "/srv/medradar/data/radar/radar.db"
 DEFAULT_REFERENCE = "/srv/medradar/reference_slim.db"
 
-#: PMA 编号：`P` + 两位年份 + 四位序号。
-_PMA = re.compile(r"\b(P\d{6})\b")
+#: 两种审批编号：PMA（`P` + 两位年份 + 四位序号）与 510(k)（`K` + 两位年份 + 四位序号）。
+#: **只认 P 号是错的。** 实测 2026-12-12：195 个 `absent` 里有 **150 个是 K 号**，而库内 510(k) 摘要只有 **1 份**——
+#: 510(k) 车道几乎是空的，而它们的摘要同样公开可得（`pdf26/K263850.pdf` 实测 206）。
+_SUBJECT = re.compile(r"\b([PK]\d{6})\b")
 
 
 #: 目录形态**不是**从年份推出来的，是实测出来的。2026-12-11 逐一验证：
@@ -48,10 +50,22 @@ _DIRECTORIES = ("pdf{yy}", "pdf{last}", "pdf")
 
 
 def candidates(pma: str) -> list[str]:
-    """Every plausible SSED URL for one PMA number, most likely first."""
+    """Every plausible document URL for one approval number, most likely first.
+
+    PMA 走 `P{n}B.pdf`（SSED），510(k) 走 `K{n}.pdf`（摘要，没有 B/C/A 后缀）。
+    """
     text = str(pma or "").strip().upper()
-    if not _PMA.fullmatch(text):
+    if not _SUBJECT.fullmatch(text):
         return []
+    if text.startswith("K"):
+        year = text[1:3]
+        out = []
+        for pattern in _DIRECTORIES:
+            directory = pattern.format(yy=year, last=year[-1])
+            url = f"https://www.accessdata.fda.gov/cdrh_docs/{directory}/{text}.pdf"
+            if url not in out:
+                out.append(url)
+        return out
     year = text[1:3]
     out: list[str] = []
     for pattern in _DIRECTORIES:
@@ -83,7 +97,7 @@ def subjects(radar: str) -> list[str]:
         connection.close()
     out: list[str] = []
     for (subject,) in rows:
-        for match in _PMA.finditer(str(subject or "")):
+        for match in _SUBJECT.finditer(str(subject or "")):
             if match.group(1) not in out:
                 out.append(match.group(1))
     return sorted(out)
