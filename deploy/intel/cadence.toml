@@ -12,4 +12,16 @@
 cninfo_companies = 3
 uspto_patents = 24
 nih_grants = 24
-news_mdo = 12
+
+# 第 313 轮：`news_mdo = 12` 已删除——它把 **leads 车道的三路 RSS 全部**压成每 24 小时一次。
+#
+# 实测依据：
+#   · 这一步跑一次 = **0.60 秒**、一次 dry 跑命中 3 条事件；
+#     降频一天只省约 7 秒，代价是 **24 小时的延迟地板**——而延迟是本产品唯一的目标函数。
+#   · 账本里能看到后果：`news` 每轮都被 `skipped by cadence: news_mdo：第 N 轮，每 12 轮一次`。
+#   · 由此产生的实测延迟：`news_medtechdive` 33.02 小时、`news_prnews_health` 一批 10.4 小时。
+#     （那 0.2 小时的样本是恰好赶上第 12 轮——运气，不是设计。）
+#
+# 原注释说「news_mdo 89 天零新增」，但那量的是**事件产出**，不是延迟；
+# 三路 RSS 里 medtechdive / prnewswire 一直在出事件（本轮 dry 跑命中 3 条）。
+# 结论：这条源留在表里是拿延迟换几秒钟，不划算。
