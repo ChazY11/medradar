@@ -15,11 +15,11 @@ from __future__ import annotations
 
 import json
 
-from medradar.radar.api import IDENTITY_KEYS, _identity_of
+from medradar.radar.identity import IDENTITY_KEYS, identity_of
 
 
 def _identity(extra: dict, source: str = "openfda_510k") -> dict:
-    return _identity_of(json.dumps(extra), source)
+    return identity_of(json.dumps(extra), source)
 
 
 def test_each_source_key_maps_to_its_kind():

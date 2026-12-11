@@ -50,7 +50,12 @@ def test_no_module_uses_path_without_importing_it():
         for name, import_pattern in GUARDED.items():
             # 只认**裸名字**调用：`snapshot.statistics(...)` 是对象方法，不是模块
             # （第 217 轮实测：memory_probe.py 就这么被误报）。
-            if not re.search(rf"(?<![.\w]){name}\(", text):
+            #
+            # 定义一个同名函数不是「使用」：`def statistics(` 里也含 `statistics(`。
+            # 第 739 轮实测：research_tasks.py 定义了 `def statistics(...)` 作为自己的公开函数，
+            # 于是这一条在每个 Python 版本上都报「用了 statistics 但没导入」——CI 三个 job 全红。
+            # 判据补上 `def ` 前缀，而不是要求业务代码为了测试改函数名。
+            if not re.search(rf"(?<![.\w])(?<!def ){name}\(", text):
                 continue
             # 必须带 re.M：`^import json` 只在文件首行匹配，否则每个文件都会误报
             # （第 217 轮实测：admin.py 与 memory_probe.py 明明导入了，却被告发）。
@@ -62,3 +67,12 @@ def test_no_module_uses_path_without_importing_it():
                 continue  # 语法坏掉的文件由别的测试负责
             offenders.append(f"{path.relative_to(ROOT)} 用了 {name} 但没导入")
     assert not offenders, "；".join(offenders)
+
+
+def test_defining_a_function_is_not_using_the_module_of_the_same_name():
+    """The predicate above, on the smallest example - so this false positive cannot come back."""
+    import re as _re
+
+    text = "def statistics(rows):\n    return len(rows)\n"
+    assert not _re.search(r"(?<![.\w])(?<!def )statistics\(", text), "a definition must not count as a use"
+    assert _re.search(r"(?<![.\w])(?<!def )statistics\(", "x = statistics(rows)"), "a real call must still count"

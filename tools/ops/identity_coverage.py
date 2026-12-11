@@ -19,9 +19,9 @@ from datetime import datetime, timedelta, timezone
 
 DEFAULT_DB = "/srv/medradar/data/radar/radar.db"
 
-IDENTITY_KEYS = ("k_number", "pma_number", "recall_number", "mdr_report_key", "patent_id",
-                 "project_num", "accession", "announcement_id", "news_id", "company_key",
-                 "contract_id", "document_number")
+#: One definition, imported rather than copied: a drift between the tool and the API would make the coverage
+#: number describe a different question than the payload answers.
+from medradar.radar.identity import IDENTITY_KEYS, is_media_source  # noqa: E402
 
 
 def _ro(db: str) -> sqlite3.Connection:
@@ -59,7 +59,7 @@ def coverage(db: str, *, days: int = 0) -> dict:
         if hit:
             with_id[source] += 1
             kinds[hit] += 1
-        elif source.startswith("news_") or source == "mhra_alerts":
+        elif is_media_source(source):
             media[source] += 1
         elif len(examples[source]) < 3:
             examples[source].append(str(extra)[:80])
