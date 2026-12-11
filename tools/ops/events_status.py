@@ -22,6 +22,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -58,7 +59,32 @@ def _moment(value: str | None) -> datetime | None:
     return stamp
 
 
-def summarise(rows: list[dict], *, now: datetime, max_age_hours: float) -> dict:
+def cadences_from_store(db: Path | None = None) -> dict[str, float]:
+    """每个源自己声明的节奏（小时）。读不到就说读不到，返回空字典——那时退回统一阈值。"""
+    path = db or Path(os.environ.get("MEDRADAR_RADAR_DB", "/srv/medradar/data/radar/radar.db"))
+    try:
+        import sqlite3
+
+        conn = sqlite3.connect(f"file:{path}?mode=ro", uri=True)
+        try:
+            rows = conn.execute("SELECT source_id, cadence_hours FROM source_state").fetchall()
+        finally:
+            conn.close()
+    except Exception:  # noqa: BLE001 - 读不到库不是这个工具该崩的理由
+        return {}
+    out: dict[str, float] = {}
+    for source_id, cadence in rows:
+        try:
+            value = float(cadence)
+        except (TypeError, ValueError):
+            continue
+        if value > 0:
+            out[str(source_id)] = value
+    return out
+
+
+def summarise(rows: list[dict], *, now: datetime, max_age_hours: float,
+              cadences: dict[str, float] | None = None) -> dict:
     per: dict[str, dict] = {}
     for row in rows:
         source = str(row.get("source") or "?")
@@ -82,16 +108,29 @@ def summarise(rows: list[dict], *, now: datetime, max_age_hours: float) -> dict:
             if now - at <= timedelta(hours=24):
                 bucket["ok_24h" if ok else "fail_24h"] += 1
 
+    # 第 301 轮实测：`news_mdo` 与 `uspto_patents` 被报「停摆 16.2 小时」，而它们在
+    # `source_state.cadence_hours` 里的节奏是 **24 小时**——16.2 小时根本还没到期。
+    # 「一律按 6 小时判」等于拿同一把尺子量所有源，量出来的是节奏差，不是故障。
+    # 现在按各自节奏：阈值 = max(--max-age-hours, 2 × cadence)，两倍周期与页面口径一致
+    # （`data_inventory` 也是「两倍自己的周期才算停」）。
+    cadences = cadences or {}
     stale: list[str] = []
+    thresholds: dict[str, float] = {}
     for source, bucket in per.items():
         last_ok = bucket["last_ok_at"]
         bucket["age_hours"] = None if last_ok is None else round((now - last_ok).total_seconds() / 3600.0, 2)
-        if bucket["age_hours"] is None or bucket["age_hours"] > max_age_hours:
+        cadence = cadences.get(source)
+        threshold = max_age_hours
+        if cadence and cadence > 0:
+            threshold = max(max_age_hours, 2.0 * float(cadence))
+        thresholds[source] = round(threshold, 1)
+        bucket["threshold_hours"] = thresholds[source]
+        if bucket["age_hours"] is None or bucket["age_hours"] > threshold:
             stale.append(source)
     # `ages` 让调用方能把「从没成功」（None，源没接上）与「成功过但已停摆」（有小时数）分开说。
     ages = {source: bucket["age_hours"] for source, bucket in per.items()
             if bucket["age_hours"] is not None}
-    return {"sources": per, "stale": sorted(stale), "ages": ages,
+    return {"sources": per, "stale": sorted(stale), "ages": ages, "thresholds": thresholds,
             "max_age_hours": max_age_hours,
             "rows": len(rows), "checked_at": now.isoformat(timespec="seconds")}
 
@@ -105,7 +144,8 @@ def main(argv: list[str] | None = None) -> int:
 
     path = Path(args.ledger)
     now = datetime.now(timezone.utc)
-    report = summarise(_load(path), now=now, max_age_hours=args.max_age_hours)
+    report = summarise(_load(path), now=now, max_age_hours=args.max_age_hours,
+                       cadences=cadences_from_store())
 
     if args.json:
         print(json.dumps(report, ensure_ascii=False, indent=2))
