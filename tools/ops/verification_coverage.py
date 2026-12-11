@@ -49,6 +49,10 @@ updated==0 · 备注不是跳过。少一条就只算「没证据」，判回 ST
 
     结论不是「我读了代码觉得它会红」，而是「拿这份台账的真实形状，它确实红了」。
 
+`--prove-verdicts` 把**每条判定分支**都在真实形状上跑一遍：`STALE-HEAD`（推旧头部）、`QUIET-UPSTREAM`
+（推旧头部 + 一条真实形状的「跑了且报 0」扫描行）、`feed-hit-rate`（样本不足 + 上游命中率）、`RETIRED`
+（退役源在任何阈值下都不该变红）。参考 `--prove-red` 只证了第一条，四条全绿这项指标才算可信。
+
 不碰生产库（复制到临时目录），失败时以非零码退出——**一个不能被证明会失败的指标，应该被降级成参考，不该留在判定位上。**
 
 只读。用法：
@@ -338,6 +342,113 @@ def prove_red(db: str, *, days: int = 40) -> dict:
         shutil.rmtree(workdir, ignore_errors=True)
 
 
+def prove_verdicts(db: str, events_scan: str | Path | None = None) -> list[dict]:
+    """Every verdict branch, proved on a **copy** of the real ledger and the real scan log.
+
+    Each case states what it expects and returns what it got; a branch that never fires is a branch nobody can
+    trust, and the difference between "all OK" and "cannot fail" is exactly what this measures.
+    """
+    import json as _json
+    import shutil
+    import tempfile
+
+    workdir = Path(tempfile.mkdtemp(prefix="coverage-verdicts-"))
+    results: list[dict] = []
+    try:
+        baseline = coverage(db, events_scan=None)
+        rows = {row["source"]: row for row in baseline["rows"]}
+        busy = max((row for row in baseline["rows"] if row["verdict"] == "OK"),
+                   key=lambda row: row["events"], default=None)
+        retired = next((row for row in baseline["rows"] if row["verdict"] == "RETIRED"), None)
+        thin = next((row for row in baseline["rows"]
+                     if row["verdict"] in ("OK", "STALE-HEAD") and row["interval_samples"] < 3), None)
+
+        def _case(branch: str, expected: str, got: str | None, note: str = "") -> None:
+            results.append({"branch": branch, "expected": expected, "got": got,
+                            "ok": got == expected, "note": note})
+
+        # 1) STALE-HEAD: 把最忙的源推旧
+        if busy:
+            copy = workdir / "stale.db"
+            shutil.copy2(db, copy)
+            connection = sqlite3.connect(copy)
+            connection.execute("UPDATE intel_event SET last_verified_at = datetime('now','-40 days')"
+                               " WHERE source_id = ?", (busy["source"],))
+            connection.commit()
+            connection.close()
+            got = next((row["verdict"] for row in coverage(str(copy), events_scan=None)["rows"]
+                        if row["source"] == busy["source"]), None)
+            _case("STALE-HEAD", "STALE-HEAD", got, f"{busy['source']} aged 40d")
+        else:
+            _case("STALE-HEAD", "STALE-HEAD", None, "no OK row to age")
+
+        # 2) QUIET-UPSTREAM: 同一个推旧，但给一条真实形状的「跑了且报 0」
+        if busy:
+            copy2 = workdir / "quiet.db"
+            shutil.copy2(db, copy2)
+            connection = sqlite3.connect(copy2)
+            connection.execute("UPDATE intel_event SET last_verified_at = datetime('now','-40 days')"
+                               " WHERE source_id = ?", (busy["source"],))
+            connection.commit()
+            connection.close()
+            step = None
+            try:
+                from medradar.intelligence.events.steps import step_for
+                step = step_for(busy["source"])
+            except Exception:  # noqa: BLE001
+                step = busy["source"]
+            scan = workdir / "events_scan.jsonl"
+            with scan.open("w", encoding="utf-8") as handle:
+                handle.write(_json.dumps({
+                    "at": datetime.now(timezone.utc).isoformat(), "source": step, "ok": True,
+                    "found": 0, "stored": 0, "updated": 0, "note": "found=0 new=0 upd=0"},
+                    ensure_ascii=False) + "\n")
+            got = next((row["verdict"] for row in
+                        coverage(str(copy2), events_scan=str(scan))["rows"]
+                        if row["source"] == busy["source"]), None)
+            _case("QUIET-UPSTREAM", "QUIET-UPSTREAM", got, f"{busy['source']} aged + a zero-output scan row")
+
+        # 3) feed-hit-rate: 分支的条件是**没有实测节奏、也没有声明节奏**，但有上游命中率。
+        #    实测 2026-12-11 第一次跑：选了 `news_mpo`（10 条事件、<3 个发布日），而它有声明节奏 3h，
+        #    于是判定落在 `declared-x2.5` 先一步的分支上——不是分支坏了，是**我构造的条件不对**。
+        #    正确做法是在副本上把该源的声明节奏去掉，构造出分支真正的前提。
+        if thin:
+            copy4 = workdir / "hitrate.db"
+            shutil.copy2(db, copy4)
+            connection = sqlite3.connect(copy4)
+            try:
+                connection.execute("DELETE FROM source_state WHERE source_id = ?", (thin["source"],))
+            except sqlite3.Error:
+                pass
+            connection.commit()
+            connection.close()
+            hit = {thin["source"]: {"items": 25, "matched": 2, "span_days": 16, "gap_days": 8.0}}
+            aged = coverage(str(copy4), events_scan=None, hit_rates=hit)
+            got_row = next((row for row in aged["rows"] if row["source"] == thin["source"]), None)
+            _case("feed-hit-rate", "feed-hit-rate", (got_row or {}).get("ruler"),
+                  f"{thin['source']} with its cadence removed and an upstream hit rate")
+        else:
+            _case("feed-hit-rate", "feed-hit-rate", None, "no thin source available")
+
+        # 4) RETIRED: 退役源在任何阈值下都不该变红
+        if retired:
+            copy3 = workdir / "retired.db"
+            shutil.copy2(db, copy3)
+            connection = sqlite3.connect(copy3)
+            connection.execute("UPDATE intel_event SET last_verified_at = datetime('now','-400 days')"
+                               " WHERE source_id = ?", (retired["source"],))
+            connection.commit()
+            connection.close()
+            got = next((row["verdict"] for row in coverage(str(copy3), events_scan=None)["rows"]
+                        if row["source"] == retired["source"]), None)
+            _case("RETIRED", "RETIRED", got, f"{retired['source']} aged 400d")
+        else:
+            _case("RETIRED", "RETIRED", None, "no retired source in the ledger")
+        return results
+    finally:
+        shutil.rmtree(workdir, ignore_errors=True)
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--db", default=DEFAULT_DB)
@@ -345,12 +456,30 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--events-scan", default=DEFAULT_EVENTS_SCAN,
                         help="事件链日志；用它证明「安静」是上游没东西，还是我们没在看")
     parser.add_argument("--json", action="store_true")
+    parser.add_argument("--prove-verdicts", action="store_true",
+                        help="逐条证明每个判定分支都会触发（副本上跑，不碰生产库）")
     parser.add_argument("--prove-red", action="store_true",
                         help="在临时副本上把一个源的头做旧，证明这项检查真的会变红")
     parser.add_argument("--with-feeds", action="store_true",
                         help="样本不足的源改用上游命中率估节奏（会联网抓 feed，默认不联网）")
     args = parser.parse_args(argv)
 
+    if args.prove_verdicts:
+        results = prove_verdicts(args.db, args.events_scan)
+        if args.json:
+            print(json.dumps(results, ensure_ascii=False, indent=2))
+        else:
+            print("逐分支反向检验 · 每条都在副本上跑真实形状")
+            for item in results:
+                mark = "ok  " if item["ok"] else "MISS"
+                print(f"  [{mark}] {item['branch']:<14} 期望 {item['expected']:<15}"
+                      f" 实际 {str(item['got']):<15} {item['note']}")
+        missing = [item["branch"] for item in results if not item["ok"]]
+        if missing:
+            print(f"  **未触发**：{missing}——这些判定不能算数。")
+            return 1
+        print("  四条分支全部触发：结论来自测量，不是信念。")
+        return 0
     if args.prove_red:
         result = prove_red(args.db)
         if args.json:
