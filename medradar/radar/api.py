@@ -718,6 +718,7 @@ def build_router(service: RadarService | None = None) -> APIRouter:
     def events(days: int = Query(1, ge=1, le=3650),
                limit: int = Query(20, ge=1, le=200),
                event_type: str | None = None,
+               identity: str | None = Query(None, max_length=64),
                basis: str = Query("detected", pattern="^(detected|event)$")) -> dict[str, Any]:
         """Recent intelligence events, with **both** clocks and an explicit window basis.
 
@@ -738,6 +739,13 @@ def build_router(service: RadarService | None = None) -> APIRouter:
                " importance, confidence, evidence_json, extra_json FROM intel_event"
                f" WHERE {clock} >= datetime('now', ?)")
         params: list[Any] = [since]
+        if identity:
+            # Across every key we know, so a caller who has "K261022" does not have to say which register it came
+            # from. json_extract keeps this a real query rather than a LIKE over serialized text.
+            wanted = str(identity).strip()
+            sql += " AND (" + " OR ".join(
+                f"json_extract(extra_json, '$.{key}') = ?" for key, _kind in IDENTITY_KEYS) + ")"
+            params.extend([wanted] * len(IDENTITY_KEYS))
         if types:
             sql += " AND event_type IN (" + ",".join("?" * len(types)) + ")"
             params.extend(types)
@@ -778,6 +786,15 @@ def build_router(service: RadarService | None = None) -> APIRouter:
                 "url": url,
                 "identity": identity,
             })
+        # How many events share each exact title in the window. Not a duplicate count: it says a reader cannot tell
+        # these rows apart by title alone, which is true of "Company · 8-K item 2.02,9.01" for several filings.
+        collisions: dict[str, int] = {}
+        for item in items:
+            key = (item["title"] or "").strip().lower()
+            collisions[key] = collisions.get(key, 0) + 1
+        for item in items:
+            item["title_collisions"] = collisions.get((item["title"] or "").strip().lower(), 1)
+
         kinds: dict[str, int] = {}
         for item in items:
             kinds[item["identity"]["kind"]] = kinds.get(item["identity"]["kind"], 0) + 1
