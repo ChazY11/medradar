@@ -41,7 +41,8 @@ def code_fingerprint() -> str:
     return digest.hexdigest()[:16]
 
 
-def build(db: str, corpus: str, *, limit: int | None = None, verbose: bool = False) -> dict:
+def build(db: str, corpus: str, *, limit: int | None = None, verbose: bool = False,
+          force: bool = False) -> dict:
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
     from medradar.radar.device_view import summarise_document
     from medradar.radar.specs import specs_from_sections
@@ -80,7 +81,9 @@ def build(db: str, corpus: str, *, limit: int | None = None, verbose: bool = Fal
     previous_fp = conn.execute(
         "SELECT value FROM spec_counts_meta WHERE key = 'code_fingerprint'").fetchone()
     current_fp = code_fingerprint()
-    force_all = not previous_fp or previous_fp[0] != current_fp
+    # `--force` 是为了修一类增量永远纠正不了的行：**旧代码写进去、而文件 mtime 从此没变**。
+    # 实测（第 271 轮）：K221358 表里 7、当前代码算 3，mtime 未变 ⇒ 增量永远跳过它。
+    force_all = force or not previous_fp or previous_fp[0] != current_fp
     if force_all:
         print("  抽取规则指纹变了（或首次记录），本次全量重算")
         known: dict[str, float] = {}
@@ -125,10 +128,12 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--db", default=DEFAULT_DB)
     parser.add_argument("--corpus", default=DEFAULT_CORPUS)
     parser.add_argument("--limit", type=int, default=None)
+    parser.add_argument("--force", action="store_true",
+                        help="忽略 mtime 增量，全量重算（修旧代码写进去的行）")
     parser.add_argument("--verbose", action="store_true")
     args = parser.parse_args(argv)
 
-    result = build(args.db, args.corpus, limit=args.limit, verbose=args.verbose)
+    result = build(args.db, args.corpus, limit=args.limit, verbose=args.verbose, force=args.force)
     print(f"  {result['files']:,} 份摘要 · 本次重算 {result['recomputed']:,} · 跳过未变 {result['skipped']:,} · "
           f"本次有章节的 {result['with_sections']:,} 份 · 表内共 {result['documents']:,} 份 / "
           f"{result['specs']:,} 条规格 · {result['seconds']} s")
