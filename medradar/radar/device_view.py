@@ -1641,7 +1641,17 @@ def trial_history(reference, ref: DeviceRef, *, limit: int = 5) -> TrialHistory:
             try:
                 from .groups import by_key as _group_by_key
 
-                _group = _group_by_key(str(ref.company_name or "")) or _group_by_key(candidate)
+                # 实测：`by_key("MEDTRONIC, INC.")` 返回 None（带逗号与后缀），
+                # 而 `by_key("MEDTRONIC")` 命中。所以要试全名、候选、以及首个词三种写法。
+                _token = str(ref.company_name or "").replace(",", " ").split()
+                _names = [str(ref.company_name or ""), str(candidate),
+                          (_token[0] if _token else "")]
+                _group = None
+                for _n in _names:
+                    if _n:
+                        _group = _group_by_key(_n)
+                        if _group is not None:
+                            break
                 _keys = tuple(getattr(_group, "query_keys", ()) or ())
                 if len(_keys) > 1:
                     _marks = ",".join("?" for _ in _keys)
