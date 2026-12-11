@@ -22,6 +22,7 @@ import argparse
 import json
 import sys
 import urllib.error
+import urllib.parse
 import urllib.request
 from typing import Any
 
@@ -34,9 +35,12 @@ CANDIDATES: tuple[tuple[str, str, str, str, str], ...] = (
      "JSON with results.total_num_results", "nothing"),
     # Measured 2026-11-30: this hostname is NXDOMAIN from the resolver, from 1.1.1.1, from 8.8.8.8 and over DoH. So a
     # key would not have helped - the name does not resolve from here at all, which is a different problem from "no key".
-    ("patentsview", "PatentsView (USPTO, search. host)",
-     "https://search.patentsview.org/api/v1/patent/?q=%7B%22assignees.assignee_organization%22:%22Medtronic%22%7D",
-     "JSON with patents[]", "an API key **and** a host that resolves"),
+    # 第 276 轮复核：`search.patentsview.org` 在 Cloudflare DoH 上是 **NXDOMAIN（status=3）**，
+    # 也就是**这个网址已经不存在**，不是「本机 DNS 坏了」。现役主机是 `api.patentsview.org`
+    # （DoH status=0，本机也解析得出），它需要 key——那是「操作员动作」，与「网址过期」是两件事。
+    ("patentsview", "PatentsView API (api.patentsview.org)",
+     "https://api.patentsview.org/patents/query?q=%7B%22assignee_organization%22:%22Medtronic%22%7D",
+     "JSON with patents[]", "an API key"),
     ("patentsview-legacy", "PatentsView legacy api.patentsview.org",
      "https://api.patentsview.org/patents/query?q=%7B%22assignee_organization%22:%22Medtronic%22%7D&f=%5B%22patent_number%22%5D",
      "JSON with patents[]", "nothing (retired 2025)"),
@@ -49,9 +53,37 @@ CANDIDATES: tuple[tuple[str, str, str, str, str], ...] = (
      "HTML listing results", "a session"),
     ("lens", "Lens.org", "https://www.lens.org/lens/api/search/patent", "JSON", "an API token"),
     # NODATA (no A record) rather than NXDOMAIN: the name exists, no address is published here.
-    ("uspto-bulk", "USPTO bulkdata", "https://bulkdata.uspto.gov/", "HTML directory",
-     "an A record **and** multi-GB files"),
+    # 同上：`bulkdata.uspto.gov` 在 DoH 上是 NOERROR 但**没有 A 记录**，而 `data.uspto.gov`
+    # 有（本机也解析得出）。探一个没有地址的名字，只会得到「我们这里不行」的假结论。
+    ("uspto-bulk", "USPTO data.uspto.gov", "https://data.uspto.gov/", "HTML directory",
+     "multi-GB files"),
 )
+
+
+def _classify_resolution(host: str, resolver=None) -> tuple[str, str]:
+    """名字到底怎么了：`ok` / `gone`（NXDOMAIN，网址已不存在）/ `no-address`（名字在、没地址）/ `resolver-error`。
+
+    第 276 轮实测：`search.patentsview.org` 在 Cloudflare DoH 上是 status=3（NXDOMAIN），
+    本机也解析不出——**这个网址已经不存在**。而旧文案把 NXDOMAIN 与「本机 DNS 坏了」写成同一句
+    「域名在本机解析不了」，读者会去修 DNS，而真实动作是**换网址**。
+    """
+    import socket
+
+    resolve = resolver or socket.getaddrinfo
+    try:
+        answers = resolve(host, 443)
+    except socket.gaierror as error:
+        code = error.errno if getattr(error, "errno", None) is not None else error.args[0]
+        if code in (socket.EAI_NONAME, -2, 8):      # NXDOMAIN / NODATA
+            return "gone", "域名不存在（NXDOMAIN）——候选网址过期，要换网址"
+        if code in (socket.EAI_AGAIN, -3):           # 临时解析失败
+            return "resolver-error", "解析暂时失败（EAI_AGAIN）——稍后重试，不是网址问题"
+        return "resolver-error", f"解析失败 errno={code}"
+    except Exception as error:                       # noqa: BLE001 - 解析器的异常不该让工具崩
+        return "resolver-error", f"解析异常 {type(error).__name__}"
+    if not answers:
+        return "no-address", "名字存在但没有地址（NODATA）"
+    return "ok", ""
 
 
 def probe(url: str, *, timeout: float = 25.0) -> dict[str, Any]:
@@ -82,7 +114,19 @@ def verdict(key: str, result: dict[str, Any]) -> tuple[str, str]:
         # A name that does not resolve is its own verdict: no key or proxy fixes it, and calling it "unreachable" next
         # to a 403 hides the difference between "buy a key" and "this name does not exist here".
         if "Name or service not known" in error or "getaddrinfo" in error:
-            return "no-dns", "域名在本机解析不了（NXDOMAIN 或 NODATA）"
+            # 第 276 轮：把「网址已不存在」与「本机 DNS 坏了」分开。前者要换网址，后者要修解析，
+            # 而旧文案一律写成「本机解析不了」，读者会去修 DNS。
+            host = ""
+            try:
+                host = urllib.parse.urlsplit(result.get("url") or "").hostname or ""
+            except Exception:  # noqa: BLE001
+                host = ""
+            state, why = _classify_resolution(host) if host else ("gone", "解析不出，且拿不到主机名")
+            if state == "gone":
+                return "gone", why
+            if state == "no-address":
+                return "no-address", why
+            return "no-dns", f"{why}（主机 {host or '未知'}）"
         return "unreachable", error[:110]
     if status in (401, 402, 403) or "fair use" in lowered or "x-api-key" in lowered:
         return "needs-key", f"HTTP {status}"
