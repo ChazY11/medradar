@@ -492,8 +492,25 @@ def main(argv: list[str] | None = None) -> int:
                 "branches": results,
                 "missing": missing,
             }
-            Path(args.write).write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n",
-                                        encoding="utf-8")
+            # Round 758 (R58). **这个文件归运行它的服务用户所有。** 实测 2026-12-11：我第一次手动跑（root）
+            # 建出了 root 所有的 `coverage_proof.json`，随后 `User=medradar` 的定时器每次都 PermissionError，
+            # 而 `systemctl is-enabled/ list-timers` 全都正常——装了、启了、有 next run，**仍然跑不通**。
+            # 所以：写不进去时给一句能直接动手的话，而不是只留一个 traceback。
+            try:
+                Path(args.write).write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n",
+                                            encoding="utf-8")
+            except OSError as error:
+                import os
+
+                owner = "?"
+                try:
+                    owner = str(Path(args.write).stat().st_uid)
+                except OSError:
+                    pass
+                print(f"  写不进 {args.write}（uid={os.getuid()}，文件属主 uid={owner}）："
+                      f"{type(error).__name__}。"
+                      f"这个文件应该由运行它的服务用户拥有（chown <服务用户> {args.write}）。")
+                return 2
             print(f"  结果已写入 {args.write}")
         if missing:
             print(f"  **未触发**：{missing}——这些判定不能算数。")
