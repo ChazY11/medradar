@@ -211,6 +211,16 @@ for attempt in 1 2 3; do
   markn "patents:$attempt" "$(st "$ST")" "请求 $(num '"requests": [0-9]+' $WORK/step_patents_$attempt.log) · 被挡 $(num '"blocked": [0-9]+' $WORK/step_patents_$attempt.log) · 写入 $(num '\"rows_written\": [0-9]+' $WORK/step_patents_$attempt.log) 条 · 净增 $(num '\"net_applicant_rows\": [0-9]+' $WORK/step_patents_$attempt.log) 条 · 错误 $(grep -c TransientHttpError $WORK/step_patents_$attempt.log)" "written=$(num '\"rows_written\": [0-9]+' $WORK/step_patents_$attempt.log),net=$(num '\"net_applicant_rows\": [0-9]+' $WORK/step_patents_$attempt.log),errors=$(grep -c TransientHttpError $WORK/step_patents_$attempt.log),requests=$(num '\"requests\": [0-9]+' $WORK/step_patents_$attempt.log),blocked=$(num '\"blocked\": [0-9]+' $WORK/step_patents_$attempt.log)"
   patent_requests=$((patent_requests + $(num '"requests": [0-9]+' $WORK/step_patents_$attempt.log)))
   patent_blocked=$((patent_blocked + $(num '"blocked": [0-9]+' $WORK/step_patents_$attempt.log)))
+  # 第 275 轮实测：Google Patents 对出口整体 503（直接探测 3/3 次 503），而这一轮**一家都没成**：
+  # `companies: 0` 且连续错误 ≥ 2。再等 10 分钟重试，只是把夜间窗口烧在一个已经关门的上游上——
+  # 本次运行因此卡了 20 分钟还没过专利段。一家都没成 = 不是这家公司的问题，是整个窗口关着。
+  patent_companies=$(num '"companies": [0-9]+' $WORK/step_patents_$attempt.log)
+  patent_errors=$(grep -c TransientHttpError $WORK/step_patents_$attempt.log || true)
+  if [ "${patent_companies:-0}" -eq 0 ] && [ "${patent_errors:-0}" -ge 2 ]; then
+    patent_upstream_closed=1
+    echo "[$(date -Is)] 上游整体不可用（一家都没成，连续 $patent_errors 次错误）——本轮不再重试"
+    break
+  fi
   [ "$attempt" -lt 3 ] && sleep 600
 done
 # The row must return = the page reads `counts.{requests,blocked}` (medradar/radar/nightly.py:186), not the note text. Writing it as
@@ -218,6 +228,10 @@ done
 # Argument order matters: `mark STEP STATUS RUN NOTE ...`. Measured 2026-12-01 on the first real night: this line had NOTE before RUN,
 # so the ledger row came out with the Chinese label in `run` and the timestamp in `note` - which made `budget_rows` count one night twice
 # (23 real nights, "2" with a budget). I had already found this by hand in round 157 and fixed it only in the test, not in the script.
+  if [ "${patent_upstream_closed:-0}" -eq 1 ]; then
+    # 单独一行：读者要能区分「跑完了、净增 0」与「上游关门、这一轮什么都没做」。
+    mark "patents_upstream" warn "Google Patents 整体不可用（503），本轮跳过重试，下一次定时再试"
+  fi
 MEDRADAR_RADAR_DIR=${MEDRADAR_RADAR_DIR:-/srv/medradar/data/radar} "$PY" "$LOG" mark "patents_budget" ok \
   "$RUN" "三次尝试合计（零也写：没花请求也是事实）" \
   --count "requests=$patent_requests,blocked=$patent_blocked" $DRY_FLAG 2>/dev/null || true
