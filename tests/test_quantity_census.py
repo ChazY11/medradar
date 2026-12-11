@@ -166,6 +166,19 @@ def test_contrast_word_must_share_the_sentence_with_both_values():
     assert disambiguated(html, ["946", "5,229"]) == ""
 
 
+def test_contrast_word_in_sentence_without_second_value_does_not_clear():
+    """对比词与第一个值同句、第二个值在另一句时，不能算说清。
+
+    disambiguated() 逐句判断：同一句里必须同时出现两个值与至少一个对比词。
+    若有人把 `len(present) >= 2` 放宽成「整页出现过两个值」，这句
+    「扫过 946 个产品码。注册表里有 5,229 个」会被误判为已说清——
+    这正是第 291 轮那类含混的形状，含混数字就漏检。"""
+    from tools.ops.quantity_census import disambiguated
+
+    html = "<p>扫过 <b>946</b> 个产品码。另有 <b>5,229</b> 个注册名</p>"
+    assert disambiguated(html, ["946", "5,229"]) == ""
+
+
 def test_contrast_word_before_both_values_still_counts_as_said_clear():
     """对比词出现在两个值**之前**、且三者同句时，仍算说清。
 
