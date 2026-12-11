@@ -18,6 +18,10 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
+# 第 284 轮：源失败原因的分类器只有一份实现（`medradar/radar/source_health.py`）。
+# 我最初把它写成函数内导入，锚点落错地方，导致 `/sources` 500（NameError）——模块级更稳。
+from .source_health import classify_failure  # noqa: E402
+
 #: Two scheduler cycles plus slack. Beyond this the graph is history, not a radar.
 STALE_AFTER_HOURS = 12.0
 
