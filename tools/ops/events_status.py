@@ -134,16 +134,6 @@ def main(argv: list[str] | None = None) -> int:
             detail = "、".join(f"{name}（最后成功 {ages[name]:.1f} 小时前）" for name in halted)
             print(f"  已停摆（成功过，但超过阈值没再成功）: {detail}")
     # 其实**成功过很多次**（账本里 98/85/62 条 ok），只是按 cadence 计划很久才跑一次。
-    # 「从没成功」要能修源，「已停摆 N 小时」要查定时器——两句话指向两种完全不同的动作。
-    if report.get("stale"):
-        never = [name for name in report["stale"] if name not in (report.get("ages") or {})]
-        halted = [name for name in report["stale"] if name in (report.get("ages") or {})]
-        if never:
-            print(f"  从没成功过（源可能根本没接上）: {'、'.join(never)}")
-        if halted:
-            detail = "、".join(f"{name}（最后成功 {report['ages'][name]:.1f} 小时前）"
-                              for name in halted)
-            print(f"  已停摆（成功过，但现在超过阈值没再成功）: {detail}")
         return 1
     print("  全部来源在判据内都有成功记录")
     return 0
