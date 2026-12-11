@@ -1001,6 +1001,8 @@ def build_parser() -> argparse.ArgumentParser:
     research_enqueue.add_argument("--days", type=int, default=30)
     research_enqueue.add_argument("--node", default="tc-scheduler",
                                   help="node id that owns the queue lease (a heartbeat is written)")
+    research_enqueue.add_argument("--subject", default=None,
+                                  help="强制重排一个主体（不要求它有窗口内的事件）——重渲染档时用")
     research_enqueue.add_argument("--json", action="store_true")
     research_enqueue.set_defaults(func=cmd_research_enqueue)
 
@@ -1039,7 +1041,15 @@ def cmd_research_enqueue(args) -> int:
     """Events -> research tasks. Refuses to queue when nothing can consume the queue."""
     paths = radar_paths(args.data_dir)
     ensure_research_tables(paths.ledger)
+    forced = getattr(args, "subject", None)
     items = research_candidates(paths.ledger, limit=args.limit, since_days=args.days)
+    if forced:
+        # **重渲染档不该依赖「窗口内有没有新事件」。** 实测 2026-12-12：`K263887` 已抽出规格数值，
+        # 但重排时 `research-enqueue` 找不到候选（它 90 天内没有新事件），于是那份档案永远停在旧样子。
+        # 显式给 `--subject` 时直接排它，label 写明这是人工重排，读者一眼能看出它不是事件驱动。
+        items = [{"subject": forced, "title": f"{forced}（人工重排）", "priority": 1,
+                  "event_id": None, "event_type": "manual_rerun", "event_date": None,
+                  "source_id": "manual"}] + [item for item in items if item["subject"] != forced]
     research_queue.heartbeat(str(paths.ledger), args.node, note="research-enqueue")
     queued, already, refused = [], [], []
     for item in items:
