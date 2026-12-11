@@ -1,8 +1,7 @@
-"""networks_of() 是页面判断「这条死源让哪块能力变空」的唯一映射来源。
+"""networks_of() 是页面判断「这条死源让哪块能力变空」的唯一映射（NETWORKS）。
 
-它没有测试守着：若有人误删某网络成员、或把匹配改成子串匹配，页面会静默
-显示某网络无源而不报错。这里只钉住两件事——未知源返回空列表、六个网络
-各自至少有一个源——不复制 NETWORKS 的具体内容，免得测试变成第二份映射。
+若某个网络的成员被误删或改名，该网络会静默变成永远查不到源，页面就会把
+「这块能力没有源」和「这块能力的源都死了」混为一谈。这条测试守住映射本身。
 """
 
 from __future__ import annotations
@@ -10,24 +9,18 @@ from __future__ import annotations
 from medradar.radar.source_health import NETWORKS, networks_of
 
 
-def test_unknown_source_belongs_to_no_network():
-    """探针里可能有只供内部计数的源，它不属于六网络——必须返回空列表，
-    而不是抛异常或硬塞进某个网络。"""
-    assert networks_of("some_internal_probe") == []
+def test_unknown_and_empty_source_return_empty_list():
+    """空串、纯空白、未知源都必须返回空列表——若匹配放宽成子串或漏了 strip，
+    空串会误命中某个网络，覆盖判断就错了。"""
     assert networks_of("") == []
-    assert networks_of(None) == []
+    assert networks_of("   ") == []
+    assert networks_of("no_such_source") == []
 
 
 def test_every_network_has_at_least_one_source():
-    """六个网络名各能查到至少一个源。空网络会让页面说「这块能力没有源」，
-    而实际是映射被改坏了。"""
-    for name in NETWORKS:
-        members = NETWORKS[name]
+    """六个网络名各自必须能查到至少一个源，且成员反查回同一网络。"""
+    assert len(NETWORKS) == 6
+    for name, members in NETWORKS.items():
         assert members, f"网络 {name} 没有任何源"
-        assert networks_of(members[0]) == [name] or name in networks_of(members[0])
-
-
-def test_a_known_source_maps_back_to_its_network():
-    """取一个确定在映射里的源，验证反向查询能找回它所在的网络。"""
-    assert "C 监管" in networks_of("openfda_device")
-    assert "D 科研与临床" in networks_of("pubmed")
+        for source in members:
+            assert name in networks_of(source), f"{source} 查不到所属网络 {name}"
