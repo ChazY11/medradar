@@ -31,7 +31,7 @@ import sqlite3
 import sys
 import urllib.parse
 import urllib.request
-from datetime import date, datetime
+from datetime import date, datetime, timezone
 
 DEFAULT_DB = "/srv/medradar/data/radar/radar.db"
 
@@ -116,7 +116,9 @@ def measure(db: str, *, only: str | None = None) -> dict:
         rows.append({"source": source["source_id"], "name": source["name"],
                      "upstream_newest": upstream, "ledger_newest": ours,
                      "upstream_ahead_days": gap, "verdict": verdict, "error": error})
-    return {"checked_at": datetime.now().isoformat(timespec="seconds"), "rows": rows,
+    # UTC with an offset: a naive local stamp reads as UTC downstream and produces a **negative age**
+    # (measured 2026-12-11: the ops card and the health check both said "Probe -7.9 h old").
+    return {"checked_at": datetime.now(timezone.utc).isoformat(timespec="seconds"), "rows": rows,
             "behind": [r["source"] for r in rows if r["verdict"] == "BEHIND"]}
 
 

@@ -201,7 +201,10 @@ def main():
                                "acquisition_progress") if key in by_id]
         pipeline["state"] = _worst(pipeline["checks"])
         product["checks"] = [by_id[key] for key in
-                             ("ledger_integrity", "ledger_writable") if key in by_id]
+                             ("ledger_integrity", "ledger_writable", "upstream_lag") if key in by_id]
+        # Round 744 (EVOLUTION-002 R34). upstream_lag is a product check: `we cannot see what has been
+        # published` is the product failing. It was in `system_status()` but not in this whitelist, and a
+        # check that exists but is not listed is a check nobody reads.
         product["state"] = payload["state"]
         product["source_states"] = [
             {"source_id": row["source_id"], "status": row["status"],
