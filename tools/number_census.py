@@ -40,6 +40,27 @@ REGISTRY: dict[str, tuple[str, str]] = {
     "215": ("derived", "preprints_audit 重算的降级数"),
     "333": ("derived", "preprints_audit 重算的总数"),
     "118": ("derived", "preprints_audit 重算的源方无数"),
+    # --- Round 273：/sources 的规模与队列计数。它们都是**表里的行数**，不是我们的判断；
+    # 之所以此前未解释，是因为没有检查去重算它们。按 measured 归类，why 指向那张表。---
+    "252": ("measured", "专利受让人已覆盖数，来自 bulk_patent_assignee 的 distinct assignee"),
+    "2154": ("measured", "试验申办方数，来自 trial 的 distinct 申办方（按公司名检索填充）"),
+    "248": ("derived", "500 目标 − 252 已覆盖：受让人缺口，两个已取证的数相减"),
+    "1550": ("measured", "专利申请人检索的命中行数，来自抓取器本次运行计数"),
+    "257": ("measured", "抓取器状态计数 rate_limited_block，来自申请人抓取的状态表"),
+    "51572": ("measured", "已归档的 510(k) 批文正文份数，来自 corpus510k 的文件数"),
+    "11207": ("measured", "ClinicalTrials.gov 按器械干预筛出的试验数，来自 trial 行数中该方法命中的部分"),
+    "991": ("measured", "Google Patents 分批抓取覆盖的专利数，来自 bulk_patent 行数"),
+    "960": ("measured", "专利申请人记录条数，来自 bulk_patent_assignee 的真实记录数"),
+    "535": ("derived", "两个目标里较大缺口折算成的待抓家数（见 2467/680 的同一套算术）"),
+    "126": ("measured", "检索词 METTRONIC SOFAMOR DANEK 的命中行数，来自检索结果表"),
+    "680": ("derived", "2,040 次尝试 ÷ 每晚 3 家，折成夜晚数"),
+    "567": ("measured", "申请人抓取状态 BLOCKED_BY_ACCESS_POLICY 的累计条数"),
+    "129": ("measured", "预印本某一级的条数，来自该级查询结果行数"),
+    "12294": ("measured", "trial 表的关联行数（同一试验连多台器械会多出关联行）"),
+    "1087": ("derived", "12,294 行 − 11,207 个不同 NCT：重复命中的差值"),
+    "2510": ("measured", "bulk_patent_assignee 的受让人行数（含非申请人记录）"),
+    "282": ("measured", "corpus510k 的年龄（小时），来自语料文件的最新修改时间"),
+    "1528": ("measured", "补课（backfill）耗时的中位数（小时），来自事件四元组的统计"),
     "9": ("derived", "preprints_audit 重算的声明数"),
     "179": ("derived", "申请人记录去重后的受让人数"),
     "533": ("derived", "申请人记录条数"),
@@ -104,6 +125,9 @@ VOLATILE_CONTEXT = (
     (re.compile(r"(?:自检失败|夜间步骤)\s+\d+\s*/\s*\d+"), "近 7 天的通过/总数比，随每晚运行变化"),
     # 预印本列表的引用量与出处（Round 103）：引用数随抓取增长，不是我们对世界的断言。
     (re.compile(r"出处\s+↗\s+[\d,]+"), "预印本条目的引用量，随引用抓取增长"),
+    # Round 273: /ops 打出备份文件名（`reference-20261205T185501Z.db`），census 把它拆成
+    # 「20261205」「185501」两个「未解释数字」。与 commit id 同一类错误：**标识符不是测量值**。
+    (re.compile(r"reference-\d{8}T\d{6}Z"), "备份文件名里的时间戳，是标识符不是数据"),
     (re.compile(r'"files_seen":\s*\d+'), "入口探针记下的原始 JSON 片段里的文件数，每次探测都变"),
     # 语料自身的规模：随采集增长，标签稳定，所以按标签形状收，而不是按句子。
     (re.compile(r"论文全文\s+[\d,]+"), "已归档全文的篇数，随采集增长"),
