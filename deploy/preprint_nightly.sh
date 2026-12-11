@@ -286,7 +286,9 @@ while IFS="$TAB" read -r spec query; do
       elif [ "$_papers_status" = "fail" ] && [ -n "$_papers_last" ]; then
         _papers_note="$_papers_note · 失败：${_papers_last}"
       fi
-      markn "papers:$spec" "$_papers_status" "${_papers_stored:-0}" "$_papers_note"
+      # 参数顺序：markn STEP STATUS **NOTE** COUNT —— 第 3 位是备注、第 4 位是计数。
+      # 第 277 轮我把两者写反，实测账本出现「status skip · 备注 0」，原因没进去。
+      markn "papers:$spec" "$_papers_status" "$_papers_note" "${_papers_stored:-0}"
 done < "$WORK/paper_picks.txt"
 
 echo "[$(date -Is)] re-index papers"
