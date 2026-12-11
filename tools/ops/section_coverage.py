@@ -35,9 +35,11 @@ def load(reference: str, *, limit: int | None) -> list[dict]:
     connection = sqlite3.connect(f"file:{reference}?mode=ro", uri=True, timeout=30)
     connection.row_factory = sqlite3.Row
     try:
+        # **按状态分开读。** 只数 extracted 会把信、真乱码、扫描件一起漏掉，读者就看不到「这些文档不是摘要」；
+        # 全算进来又会让「0 节」看起来像我们的缺陷。所以全部读入，输出时按 text_state 分组。
         documents = connection.execute(
-            "SELECT document_id, product_id, submission_kind, text_chars FROM fda_document"
-            " WHERE text_state = 'extracted' ORDER BY product_id").fetchall()
+            "SELECT document_id, product_id, submission_kind, text_chars, text_state FROM fda_document"
+            " ORDER BY product_id").fetchall()
         rows = connection.execute(
             "SELECT document_id, section_name, char_start, char_end,"
             " length(COALESCE(body, snippet)) AS body_chars"
@@ -53,6 +55,7 @@ def load(reference: str, *, limit: int | None) -> list[dict]:
                           key=lambda row: int(row["char_start"]))
         out.append({"product_id": str(document["product_id"]),
                     "kind": str(document["submission_kind"] or ""),
+                    "state": str(document["text_state"] or ""),
                     "text_chars": int(document["text_chars"] or 0),
                     "sections": len(sections),
                     "covered_chars": sum(int(row["body_chars"] or 0) for row in sections),
@@ -83,6 +86,12 @@ def measure(reference: str = DEFAULT_REFERENCE, *, limit: int | None = None) -> 
     for record in records:
         record["uncovered_chars"] = uncovered_of(record)
         record["coverage"] = (record["covered_chars"] / record["text_chars"]) if record["text_chars"] else 0.0
+    states: dict[str, dict[str, int]] = {}
+    for record in records:
+        slot = states.setdefault(record["state"], {"documents": 0, "sectionless": 0})
+        slot["documents"] += 1
+        if record["sections"] == 0:
+            slot["sectionless"] += 1
     total_text = sum(record["text_chars"] for record in records)
     total_covered = sum(record["covered_chars"] for record in records)
     by_kind: dict[str, dict[str, float]] = {}
@@ -93,7 +102,7 @@ def measure(reference: str = DEFAULT_REFERENCE, *, limit: int | None = None) -> 
         slot["covered"] += record["covered_chars"]
     for slot in by_kind.values():
         slot["coverage"] = (slot["covered"] / slot["text"]) if slot["text"] else 0.0
-    return {"documents": len(records), "text_chars": total_text, "covered_chars": total_covered,
+    return {"documents": len(records), "states": states, "text_chars": total_text, "covered_chars": total_covered,
             "coverage": (total_covered / total_text) if total_text else 0.0,
             "by_kind": by_kind, "worst": sorted(records, key=lambda r: r["coverage"])[:10],
             "rows": records}
@@ -114,6 +123,8 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     print(f"段落覆盖率 · {data['documents']} 份文档 · 正文 {data['text_chars']:,} 字 · "
           f"进段落 {data['covered_chars']:,} 字 · 覆盖 {data['coverage']:.0%}")
+    for state, slot in sorted(data.get("states", {}).items()):
+        print(f"  {state:<16}{slot['documents']:>4} 份 · 其中 0 节 {slot['sectionless']}")
     for kind, slot in sorted(data["by_kind"].items()):
         print(f"  {kind:<14}{int(slot['documents']):>4} 份 · 覆盖 {slot['coverage']:.0%} · "
               f"正文 {int(slot['text']):,} 字")
