@@ -49,11 +49,14 @@ def main(argv: list[str] | None = None) -> int:
             for event in merged:
                 source_id = str(event.evidence[0].source_type or "openfda") if event.evidence else "openfda"
                 counts = store.upsert(event, source_id=source_id)
-                bucket = buckets.setdefault(source_id, {"inserted": 0, "updated": 0})
+                # R45: a re-scan that finds the same content is a **verification**, not an update - the third
+                # counter is what makes that visible instead of letting it masquerade as a change.
+                bucket = buckets.setdefault(source_id, {"inserted": 0, "updated": 0, "verified": 0})
                 bucket[counts] += 1
             print(f"  事件库 {args.store}:")
             for source_id, counts in sorted(buckets.items()):
-                print(f"    {source_id:<22} 新增 {counts['inserted']} · 更新 {counts['updated']}")
+                print(f"    {source_id:<22} 新增 {counts['inserted']} · 更新 {counts['updated']}"
+                      f" · 已核对未变 {counts.get('verified', 0)}")
             # Round 179：**成功的信号必须记到产出它的那个源上。**
             # 实测：`openfda_maude` 连续失败 3 次后恢复正常（16 条更新），台账却仍是 DEGRADED、
             # 失败计数仍是 3、最近成功停在 66.7 小时前——因为成功只记在 `openfda` 这一行，

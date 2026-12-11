@@ -17,6 +17,7 @@ Two rules the writer enforces, because they are the difference between a store a
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import sqlite3
 from datetime import datetime, timezone
@@ -32,6 +33,16 @@ from .window import LIVE_WINDOW_HOURS, phase_of_hours  # noqa: F401 - 判据唯�
 
 
 
+def _content_signature(**fields: object) -> str:
+    """A stable digest of the fields a reader sees, used to tell "we looked again" from "it changed".
+
+    Deliberately excludes `first_detected_at`, `last_verified_at` and `updated_at`: those are our own bookkeeping,
+    and including them would make every write look like a change - the defect this prevents.
+    """
+    blob = json.dumps({key: fields[key] for key in sorted(fields)}, ensure_ascii=False, sort_keys=True)
+    return hashlib.sha256(blob.encode("utf-8")).hexdigest()[:32]
+
+
 def _moment(value: object) -> datetime | None:
     if not value:
         return None
@@ -45,6 +56,7 @@ def _moment(value: object) -> datetime | None:
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS intel_event (
     event_id             TEXT PRIMARY KEY,
+    content_signature    TEXT,
     event_type           TEXT NOT NULL,
     status               TEXT NOT NULL,
     title                TEXT NOT NULL,
@@ -84,6 +96,13 @@ class EventStore:
         self.connection = sqlite3.connect(str(self.path), timeout=30)
         self.connection.row_factory = sqlite3.Row
         self.connection.executescript(SCHEMA)
+        # Round 752 (R45). CREATE TABLE IF NOT EXISTS never adds a column to a table that already exists, and the
+        # live ledger is five weeks old. Without this the first write after the deploy fails on a missing column -
+        # measured 2026-12-11: production intel_event had no content_signature. Adding it is idempotent.
+        columns = {row[1] for row in self.connection.execute("PRAGMA table_info(intel_event)")}
+        if "content_signature" not in columns:
+            self.connection.execute("ALTER TABLE intel_event ADD COLUMN content_signature TEXT")
+            self.connection.commit()
         self.connection.commit()
 
     # ------------------------------------------------------------------ writing
@@ -99,7 +118,7 @@ class EventStore:
             require_title_names_subject(event.event_id, event.title, event.entities)
         payload = event.to_dict()
         existing = self.connection.execute(
-            "SELECT event_id, first_detected_at, evidence_json, confidence, importance FROM intel_event WHERE event_id = ?",
+            "SELECT event_id, first_detected_at, evidence_json, confidence, importance, content_signature FROM intel_event WHERE event_id = ?",
             (payload["event_id"],),
         ).fetchone()
         now = _now()
@@ -107,8 +126,8 @@ class EventStore:
             self.connection.execute(
                 "INSERT INTO intel_event (event_id, event_type, status, title, summary, event_date, event_date_precision,"
                 " source_published_at, first_detected_at, last_verified_at, discovery_phase, confidence, importance, source_id,"
-                " entities_json, evidence_json, technology_tags_json, regions_json, related_events_json, extra_json, updated_at)"
-                " VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                " entities_json, evidence_json, technology_tags_json, regions_json, related_events_json, extra_json, updated_at, content_signature)"
+                " VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
                 (
                     payload["event_id"], payload["event_type"], payload["status"], payload["title"], payload["summary"],
                     payload["event_date"], payload["event_date_precision"], payload["source_published_at"],
@@ -120,6 +139,16 @@ class EventStore:
                     json.dumps(payload["regions"], ensure_ascii=False),
                     json.dumps(payload["related_events"], ensure_ascii=False),
                     json.dumps(payload["extra"], ensure_ascii=False), now,
+                    _content_signature(
+                        status=payload["status"], title=payload["title"], summary=payload["summary"],
+                        event_date=payload["event_date"],
+                        source_published_at=payload["source_published_at"],
+                        discovery_phase=payload["discovery_phase"],
+                        evidence=json.dumps(payload["evidence"], ensure_ascii=False),
+                        related=json.dumps(payload["related_events"], ensure_ascii=False),
+                        extra=json.dumps(payload["extra"], ensure_ascii=False),
+                        confidence=float(payload["confidence"] or 0),
+                        importance=float(payload["importance"] or 0)),
                 ),
             )
             self.connection.commit()
@@ -127,6 +156,29 @@ class EventStore:
 
         # 同一笔事件的第二次发现：证据并集，置信度取高，**首见时间不后移**。
         merged_evidence = _merge_json_list(existing["evidence_json"], payload["evidence"], key="url")
+
+        # Round 752 (EVOLUTION-002 R45). **`updated_at` must mean "the content changed", not "we looked again".**
+        #
+        # Measured 2026-12-11: every `openfda_recall` event had `updated_at` rewritten on every two-hour scan (36 of
+        # 118 inside three hours, 14-21 per run) with no content change. Two costs: any "what changed?" analysis on
+        # this column was reading a scan log, and the immutability claim recorded in R39 for these sources could
+        # never be falsified because the marker moved on its own.
+        #
+        # So: unchanged content -> bump `last_verified_at` only ("we looked, it is the same"). Changed content ->
+        # write everything and move `updated_at`. The signature covers exactly what a reader sees.
+        signature_now = _content_signature(
+            status=payload["status"], title=payload["title"], summary=payload["summary"],
+            event_date=payload["event_date"], source_published_at=payload["source_published_at"],
+            discovery_phase=payload["discovery_phase"], evidence=merged_evidence,
+            related=json.dumps(payload["related_events"], ensure_ascii=False),
+            extra=json.dumps(payload["extra"], ensure_ascii=False),
+            confidence=max(float(existing["confidence"] or 0), float(payload["confidence"] or 0)),
+            importance=max(float(existing["importance"] or 0), float(payload["importance"] or 0)))
+        if signature_now == existing["content_signature"]:
+            self.connection.execute(
+                "UPDATE intel_event SET last_verified_at=? WHERE event_id=?", (now, payload["event_id"]))
+            self.connection.commit()
+            return "verified"
         self.connection.execute(
             # Round 160: `source_published_at` 必须能被修正。它原来不在 SET 里，于是第一次写进去的发布时刻永久生效——
             # 实测后果：采购车道把采集时刻当发布时刻写入，181 条事件的延迟全部恰好 12 小时；修好解析后重跑仍是旧值。
@@ -134,7 +186,7 @@ class EventStore:
             "UPDATE intel_event SET status=?, title=?, summary=?, event_date=COALESCE(event_date, ?),"
             " source_published_at=CASE WHEN ? IS NULL THEN NULL ELSE ? END,"
             " discovery_phase=?, last_verified_at=?, confidence=?, importance=?, evidence_json=?, related_events_json=?,"
-            " extra_json=?, updated_at=? WHERE event_id=?",
+            " extra_json=?, updated_at=?, content_signature=? WHERE event_id=?",
             (
                 payload["status"], payload["title"], payload["summary"], payload["event_date"],
                 payload["source_published_at"], payload["source_published_at"],
@@ -143,7 +195,7 @@ class EventStore:
                 max(float(existing["importance"] or 0), float(payload["importance"] or 0)),
                 merged_evidence,
                 json.dumps(payload["related_events"], ensure_ascii=False),
-                json.dumps(payload["extra"], ensure_ascii=False), now, payload["event_id"],
+                json.dumps(payload["extra"], ensure_ascii=False), now, signature_now, payload["event_id"],
             ),
         )
         self.connection.commit()
@@ -158,7 +210,7 @@ class EventStore:
         same row - a source that looks dead for a reason nobody sees. So the batch counts refusals in the return
         value (`refused`) and keeps going; the count is what makes it visible.
         """
-        counts = {"inserted": 0, "updated": 0, "refused": 0}
+        counts = {"inserted": 0, "updated": 0, "verified": 0, "refused": 0}
         for event in events:
             try:
                 counts[self.upsert(event, source_id=source_id,

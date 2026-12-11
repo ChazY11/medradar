@@ -97,7 +97,8 @@ def test_a_batch_counts_the_refusal_instead_of_dying(tmp_path: Path):
     bad = _event("UNIVERSITY OF PITTSBURGH 获 NIH 资助", "Becton Dickinson")
     good = _event("Masimo 获 510(k) 清关 K261022", "Masimo")
     counts = store.upsert_many([bad, good], source_id="openfda_510k")
-    assert counts == {"inserted": 1, "updated": 0, "refused": 1}
+    # R45 splits "written" into inserted / updated / verified (the same content twice is a verification).
+    assert counts == {"inserted": 1, "updated": 0, "verified": 0, "refused": 1}
     assert store.counts_by_source() == {"openfda_510k": 1}
 
 
