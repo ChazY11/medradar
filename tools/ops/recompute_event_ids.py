@@ -45,6 +45,11 @@ COLUMNS = (
 )
 
 
+#: The same predicate the store enforces on write (R28). Imported rather than re-implemented: a rewrite tool with
+#: its own idea of "consistent" would produce rows the store then refuses to update.
+from medradar.intelligence.events.integrity import title_names_a_subject  # noqa: E402
+
+
 def rebuild(row: dict) -> Event | None:
     try:
         entities = [Entity(**item) for item in json.loads(row.get("entities_json") or "[]")]
@@ -84,18 +89,28 @@ def main(argv: list[str] | None = None) -> int:
     try:
         rows = [dict(row) for row in connection.execute(f"SELECT {COLUMNS} FROM intel_event")]
         unreadable = 0
+        contradictory: list[str] = []
         plans: list[tuple[str, str]] = []          # (old_id, new_id)
         for row in rows:
             event = rebuild(row)
             if event is None:
                 unreadable += 1
                 continue
+            # Measured 2026-12-11 (R27): 8 of 1,956 rows carry a title that names one company and entities that
+            # name another. Rewriting such a row's id would make the contradiction permanent, because the id is
+            # what company comparison, correlation and the recall baseline join on.
+            if not title_names_a_subject(str(row.get("title") or ""), event.entities):
+                contradictory.append(row["event_id"])
+                continue
             if event.event_id != row["event_id"]:
                 plans.append((row["event_id"], event.event_id))
 
         # 目标 id 已被占用 → 真的重复：保留最早发现的
         target_to_rows: dict[str, list[dict]] = defaultdict(list)
+        excluded = set(contradictory)
         for row in rows:
+            if row["event_id"] in excluded:
+                continue
             event = rebuild(row)
             if event is not None:
                 target_to_rows[event.event_id].append(row)
@@ -110,7 +125,9 @@ def main(argv: list[str] | None = None) -> int:
                             ((old, next((r["source_id"] for r in rows if r["event_id"] == old), "?"))
                              for old, _ in plans))
         print(f"  事件 {len(rows)} 条 · 要改写身份 {len(plans)} 条 · 真重复要删 {len(collisions)} 条"
-              f" · 读不出 {unreadable} 条")
+              f" · 读不出 {unreadable} 条 · 标题与实体矛盾（跳过）{len(contradictory)} 条")
+        for event_id in contradictory[:10]:
+            print(f"    ! {event_id[:18]} 标题没说到实体主体，改身份只会把矛盾固化；先修内容")
         for source, count in by_source.most_common(8):
             print(f"    {source:26s} {count}")
 
