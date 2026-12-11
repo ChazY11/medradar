@@ -212,3 +212,18 @@ def test_an_exact_head_is_not_labelled_coarse(tmp_path: Path, monkeypatch):
                         lambda source, url, timeout=45.0: [_item(exact)])
     row = feed_head_check.check(db, feeds={"feed_a": "http://x"})["rows"][0]
     assert row["head_precision"] == "exact"
+
+
+def test_the_feed_registry_is_importable_from_the_package():
+    """A tool must not import another tool: run as a script, `sys.path` is the script's directory.
+
+    R54 hit this exactly - `from tools.ops.feed_head_check import ...` raised inside `verification_coverage`, the
+    `except` swallowed it into `{}`, and `news_mdo` fell back to a 12-hour floor while an 8-day rhythm was sitting
+    one import away. Nothing errored; only the ruler was wrong.
+    """
+    from medradar.intelligence.events.feeds import LANE_OF_SOURCE, all_feeds
+
+    feeds = all_feeds()
+    assert "news_mdo" in feeds and LANE_OF_SOURCE["news_mdo"] == "leads"
+    source = Path("tools/ops/verification_coverage.py").read_text(encoding="utf-8")
+    assert "from tools.ops.feed_head_check import" not in source, "import the package, not the sibling tool"

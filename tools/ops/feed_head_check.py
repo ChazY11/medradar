@@ -78,40 +78,9 @@ def newest_stored(db: str) -> dict[str, datetime | None]:
         connection.close()
 
 
-#: 每条 feed 属于哪条车道。**尺子必须跟着车道走**：
-#: `leads` 车道（`news_rss.lead_events`）只把交易类标题写成事件，所以它的上游头部只能算「符合交易过滤的条目」；
-#: `media` 车道（`rss_media`）按器械相关性收录条目，绝大多数条目都会入库，所以它的上游头部就是原始头部。
-#: 用同一把尺量两条车道，就会把一条在工作的车道报成「过滤条件对不上」——R50 第一版正是如此：三个 media 源
-#: （devicetalks/mpo/odt）与上游 0.0 小时完全对齐，却被判成 NO-MATCHING-ITEMS。
-LANE_OF_SOURCE: dict[str, str] = {
-    "news_prnews_health": "leads",
-    "news_mdo": "leads",
-    "news_medtechdive": "leads",
-    "news_devicetalks": "media",
-    "news_mpo": "media",
-    "news_odt": "media",
-    "news_medcity": "media",
-}
-
-
-def all_feeds() -> dict[str, str]:
-    """Every configured feed, from **both** registries.
-
-    Round 755 (R49). The first version read only `news_rss.FEEDS` (three feeds) and reported four sources as
-    "orphans with no adapter" - `news_devicetalks`, `news_mpo`, `news_odt`, `news_medcity`. They are produced by the
-    `rss_media` scanner, which keeps its own registry. Declaring four working feeds unwatched would have been the
-    exact error this round exists to prevent: a verdict about the wrong subject.
-    """
-    from medradar.intelligence.events.news_rss import FEEDS as LEADS
-    from medradar.intelligence.events.rss_media import FEEDS as MEDIA
-
-    feeds = dict(LEADS)
-    for entry in MEDIA:
-        source_id = str(entry.get("source_id") or "")
-        url = str(entry.get("url") or "")
-        if source_id and url:
-            feeds[source_id] = url
-    return feeds
+#: 车道与 feed 清单住在包里（`medradar/intelligence/events/feeds.py`）：R54 需要同一份定义，
+#: 而从工具里 import 工具在直接运行脚本时会失败（sys.path 是脚本目录），失败还被 except 吞成空字典。
+from medradar.intelligence.events.feeds import LANE_OF_SOURCE, all_feeds
 
 
 def check(db: str, *, behind_hours: float = BEHIND_HOURS,

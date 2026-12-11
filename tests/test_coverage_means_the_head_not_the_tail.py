@@ -144,3 +144,25 @@ def test_a_fast_source_with_a_stale_head_is_still_caught(tmp_path: Path):
     connection.close()
     row = next(item for item in coverage(db)["rows"] if item["source"] == "fast")
     assert row["verdict"] == "STALE-HEAD", row
+
+
+def test_a_thin_source_uses_the_upstream_hit_rate_not_the_floor(tmp_path: Path):
+    """news_mdo: 2 events, no measurable rhythm, but its feed yields ~3 days per matching item.
+
+    A 12-hour floor judged a deal-lead lane by a news cadence. The middle ruler - feed hits - is weaker than a
+    measured rhythm and much stronger than the floor, and it is labelled so a reader knows which.
+    """
+    db = _db(tmp_path / "thin.db", [("news_mdo", "2026-12-10", (NOW - timedelta(hours=20)).isoformat())])
+    report = coverage(db, hit_rates={"news_mdo": {"items": 25, "matched": 2, "span_days": 6, "gap_days": 3.0}})
+    row = next(item for item in report["rows"] if item["source"] == "news_mdo")
+    assert row["ruler"] == "feed-hit-rate"
+    assert row["stale_after_hours"] == 72.0
+    assert row["verdict"] == "OK", "20 h inside a 3-day production interval is not stale"
+    assert row["hit_rate"]["matched"] == 2
+
+
+def test_without_upstream_evidence_the_floor_still_applies(tmp_path: Path):
+    db = _db(tmp_path / "thin.db", [("news_mdo", "2026-12-10", (NOW - timedelta(hours=20)).isoformat())])
+    row = next(item for item in coverage(db)["rows"] if item["source"] == "news_mdo")
+    assert row["ruler"] == "global-floor"
+    assert row["verdict"] == "STALE-HEAD", "no evidence means the conservative verdict, not a kinder one"
