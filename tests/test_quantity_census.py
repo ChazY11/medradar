@@ -84,6 +84,15 @@ def test_a_bare_pair_with_no_contrast_stays_ambiguous():
     assert disambiguated(html, ["14", "22"]) == ""
 
 
+def test_same_noun_two_values_without_contrast_stays_ambiguous():
+    """同一名词在一句里出现两个值、却没有任何对比词时，必须返回空串——
+    这正是「14 个法人 vs 22 个 DUNS」那类含混的形状，不能被当成已说清。"""
+    from tools.ops.quantity_census import disambiguated
+
+    html = "<p><b>14</b> 个法人，<b>22</b> 个法人</p>"
+    assert disambiguated(html, ["14", "22"]) == ""
+
+
 def test_a_single_value_cannot_be_said_clear():
     """只有一个数时谈不上「对比说清」——即便句子里有对比词，也必须返回空串。"""
     from tools.ops.quantity_census import disambiguated
