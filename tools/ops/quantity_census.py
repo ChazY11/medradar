@@ -164,6 +164,12 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--json", action="store_true")
     args = parser.parse_args(argv)
 
+    covered = checked_nouns(Path(args.basis))
+    if len(covered) < MIN_CHECKED_NOUNS:
+        print(f"  说不了：检查器 {args.basis} 只认出 {len(covered)} 个名词（< {MIN_CHECKED_NOUNS}），"
+              f"多半是路径错了——此时「无人复算」全是假的，不输出普查。")
+        return 3
+
     result = census(args.base, args.pages, basis_path=Path(args.basis))
     if args.json:
         print(json.dumps(result, ensure_ascii=False, indent=2))
