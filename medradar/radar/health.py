@@ -420,6 +420,37 @@ def _source_throughput(ledger: ObservationLedger, now: datetime) -> dict[str, An
                       f" ({data.get('reason')}); nothing is claimed about supply.", ledger=path)
     unexpected = data.get("unexpected_silent") or []
     exempt = data.get("exempt_silent") or []
+    # Round 747 (EVOLUTION-002 R38). Three blanks the supply table used to hide by omission. NEVER-RAN is a
+    # coverage claim we never delivered (a source on the list that has never once succeeded), so it fails like an
+    # undeclared silence; EVENTS-ONLY and UNTRACKED are measurement gaps - the data flows, the metric cannot
+    # judge it - so they warn.
+    never_ran = data.get("never_ran") or []
+    events_only = data.get("events_only") or []
+    untracked = data.get("untracked") or []
+    if never_ran:
+        # Round 747. A source on the list and **enabled** that has never produced anything is a coverage claim we
+        # never delivered -> FAIL. A **disabled** one is parked on purpose (`gehealthcare_official` is BLOCKED with
+        # enabled=0), so it is reported and counted rather than failed - and if it is meant to be forgotten, it
+        # should leave the list rather than sit there looking like coverage.
+        parked = [row["source"] for row in data["rows"] if row["verdict"] == "NEVER-RAN"
+                  and row.get("enabled") is False]
+        claimed = [source for source in never_ran if source not in parked]
+        if claimed:
+            return _check("source_throughput", FAIL, SEVERITY_MAJOR,
+                          f"{len(claimed)} enabled source(s) have never produced anything: {claimed}",
+                          never_ran=claimed, parked=parked, sources=data["sources"])
+        return _check("source_throughput", WARN, SEVERITY_MINOR,
+                      f"{len(parked)} disabled source(s) have never produced anything and are parked:"
+                      f" {parked}", parked=parked, sources=data["sources"])
+    if events_only or untracked:
+        parts = []
+        if events_only:
+            parts.append(f"{len(events_only)} source(s) write events but no observations ({events_only})")
+        if untracked:
+            parts.append(f"{len(untracked)} source(s) write observations with no state row ({untracked})")
+        return _check("source_throughput", WARN, SEVERITY_MINOR,
+                      "; ".join(parts), events_only=events_only, untracked=untracked,
+                      sources=data["sources"])
     if unexpected:
         detail = "; ".join(
             f"{row['source']} has produced nothing for {row['days_since_new']} day(s)"

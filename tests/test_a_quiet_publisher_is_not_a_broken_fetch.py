@@ -33,13 +33,17 @@ def _ledger(path: Path, *, source: str, days: list[int], fetch: tuple[str, int, 
     connection = sqlite3.connect(path)
     connection.execute("CREATE TABLE observation (source TEXT, first_observed_at TEXT)")
     connection.execute("CREATE TABLE source_state (source_id TEXT, access_state TEXT,"
-                       " consecutive_failures INTEGER, last_success_check_at TEXT)")
+                       " consecutive_failures INTEGER, last_success_check_at TEXT,"
+                       " first_success_at TEXT)")
     connection.executemany("INSERT INTO observation VALUES (?,?)",
                            [(source, (NOW - timedelta(days=day)).isoformat()) for day in days])
     if fetch is not None:
         state, failures, success_days_ago = fetch
-        connection.execute("INSERT INTO source_state VALUES (?,?,?,?)",
-                           (source, state, failures, (NOW - timedelta(days=success_days_ago)).isoformat()))
+        connection.execute(
+            "INSERT INTO source_state (source_id, access_state, consecutive_failures,"
+            " last_success_check_at, first_success_at) VALUES (?,?,?,?,?)",
+            (source, state, failures, (NOW - timedelta(days=success_days_ago)).isoformat(),
+             (NOW - timedelta(days=30)).isoformat()))
     connection.commit()
     connection.close()
     return str(path)

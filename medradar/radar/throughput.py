@@ -15,6 +15,14 @@ Two decisions encoded here, both from measurement rather than taste:
   an alarm that cries wolf twice gets ignored. Sources with too little history to have a cadence get a conservative
   default week, marked so the reader knows the limit was not measured - the first version gave them *no* limit,
   which made the least-known source look the safest (`draeger_official` sat 24.1 days quiet and was reported SLOW).
+* **Three blanks that used to be invisible.** Measured 2026-12-11, the supply table showed 22 sources and hid
+  three different kinds of hole:
+  `gehealthcare_official` (in `source_state`, BLOCKED, never once succeeded, zero observations - it simply did not
+  appear), `openfda_510k` (state ENABLED with a success an hour ago, **zero observations** but 326 events - it writes
+  events without going through the observation ledger, so observation-based supply cannot judge it), and
+  `epo_publication_server` (121 observations, **no `source_state` row at all** - nothing tracks it).
+  A table that silently omits these is a coverage claim that cannot be checked. They now have verdicts:
+  `NEVER-RAN`, `EVENTS-ONLY`, `UNTRACKED`.
 * **Declared exemptions instead of silence.** Two vendor sites have been dark for weeks (`draeger_official`,
   `philips_official`) because their sites answer 403 to everything we send. Leaving them on the source list while
   they produce nothing promises a signal that does not exist; removing them quietly hides a coverage claim. So they
@@ -93,19 +101,39 @@ def measure(db: str, *, window_days: int = 30, now: datetime | None = None) -> d
     # is not fatal: the answer becomes "unknown fetch state", never an exception, because a supply table must
     # render even on a ledger that predates the column.
     fetch_state: dict[str, dict[str, object]] = {}
+    # Two shapes, on purpose. `enabled` exists on the live ledger but not on every older one (nor in the test
+    # fixtures that predate R38). Asking for an absent column raises, and the first version treated that as "no
+    # source_state at all" - which silently turned every source into an untracked one. Falling back keeps the
+    # measurement readable on an old ledger instead of blanking it.
+    for query, has_enabled in (((
+            "SELECT source_id, access_state, consecutive_failures, last_success_check_at,"
+            " first_success_at, enabled FROM source_state"), True), ((
+            "SELECT source_id, access_state, consecutive_failures, last_success_check_at,"
+            " first_success_at FROM source_state"), False)):
+        try:
+            for row in connection.execute(query):
+                fetch_state[str(row["source_id"])] = {
+                    "access_state": row["access_state"],
+                    "consecutive_failures": row["consecutive_failures"],
+                    "last_success_check_at": row["last_success_check_at"],
+                    "first_success_at": row["first_success_at"],
+                    "enabled": row["enabled"] if has_enabled else 1,
+                }
+            break
+        except sqlite3.Error:
+            fetch_state = {}
+            continue
+    connection.close()
+
+    events_by_source: dict[str, int] = {}
     try:
-        for row in connection.execute(
-                "SELECT source_id, access_state, consecutive_failures, last_success_check_at"
-                " FROM source_state"):
-            fetch_state[str(row["source_id"])] = {
-                "access_state": row["access_state"],
-                "consecutive_failures": row["consecutive_failures"],
-                "last_success_check_at": row["last_success_check_at"],
-            }
+        connection2 = sqlite3.connect(f"file:{db}?mode=ro", uri=True, timeout=30)
+        connection2.row_factory = sqlite3.Row  # 少了这一行，row["source_id"] 抛 TypeError
+        for row in connection2.execute("SELECT source_id, COUNT(*) AS n FROM intel_event GROUP BY 1"):
+            events_by_source[str(row["source_id"])] = int(row["n"])
+        connection2.close()
     except sqlite3.Error:
-        fetch_state = {}
-    finally:
-        connection.close()
+        events_by_source = {}
 
     by_source: dict[str, list[datetime]] = {}
     for row in rows:
@@ -114,7 +142,39 @@ def measure(db: str, *, window_days: int = 30, now: datetime | None = None) -> d
             by_source.setdefault(str(row["source"]), []).append(moment)
 
     report: list[dict[str, Any]] = []
-    for source, moments in by_source.items():
+    # The union matters: a source with a state row and no observations, or observations and no state row, is a
+    # coverage hole that an observation-only table hides by omission.
+    for source in sorted(set(by_source) | set(fetch_state)):
+        moments = by_source.get(source, [])
+        if not moments:
+            state = fetch_state.get(source) or {}
+            first_ok = _parse(state.get("first_success_at"))
+            last_ok = _parse(state.get("last_success_check_at"))
+            events = events_by_source.get(source, 0)
+            if first_ok is None and last_ok is None and not events:
+                verdict = "NEVER-RAN"
+            elif events and not fetch_state.get(source, {}).get("access_state") == "BLOCKED":
+                # Succeeds, produces events, but never an observation: it bypasses the ledger, so its supply can
+                # only be judged by its events, not by this table.
+                verdict = "EVENTS-ONLY"
+            elif events:
+                verdict = "EVENTS-ONLY"
+            else:
+                verdict = "NO-OUTPUT"
+            report.append({
+                "source": source, "observations": 0, "last_48h": 0, "days_since_new": None,
+                "expected_gap_days": DEFAULT_GAP_DAYS, "gap_is_default": True,
+                "silent_after_days": 3 * DEFAULT_GAP_DAYS, "last_observed_at": None,
+                "events": events,
+                # A parked source (enabled=0) is not a coverage claim; the health check reports it without failing.
+                "enabled": bool(fetch_state.get(source, {}).get("enabled", 1)),
+                "fetch_ok": bool(fetch_state.get(source)) and not (fetch_state[source].get("consecutive_failures") or 0)
+                            and last_ok is not None,
+                "tracked": bool(fetch_state.get(source)),
+                "fetch_failures": (fetch_state.get(source) or {}).get("consecutive_failures"),
+                "verdict": verdict,
+            })
+            continue
         moments.sort()
         last = moments[-1]
         days_since = (now - last).total_seconds() / 86400.0
@@ -162,9 +222,13 @@ def measure(db: str, *, window_days: int = 30, now: datetime | None = None) -> d
             "last_observed_at": last.isoformat(timespec="seconds"),
             "fetch_ok": fetch_ok,
             "fetch_failures": failures,
+            "events": events_by_source.get(source, 0),
+            "tracked": bool(fetch_state.get(source)),
             "verdict": verdict,
         })
-    report.sort(key=lambda item: (-item["days_since_new"], item["source"]))
+    # A source with no observations has days_since_new=None; sorting on None raises. Send them last.
+    report.sort(key=lambda item: (-(item["days_since_new"] if item["days_since_new"] is not None else -1.0),
+                                  item["source"]))
     silent = [item["source"] for item in report if item["verdict"] == "SILENT"]
     quiet_upstream = [item["source"] for item in report if item["verdict"] == "UPSTREAM-QUIET"]
     exempt = [source for source in silent if source in KNOWN_SILENT]
@@ -176,6 +240,9 @@ def measure(db: str, *, window_days: int = 30, now: datetime | None = None) -> d
         "silent": silent,
         "exempt_silent": exempt,
         "upstream_quiet": quiet_upstream,
+        "never_ran": [item["source"] for item in report if item["verdict"] == "NEVER-RAN"],
+        "events_only": [item["source"] for item in report if item["verdict"] == "EVENTS-ONLY"],
+        "untracked": [item["source"] for item in report if not item.get("tracked", True)],
         "unexpected_silent": [source for source in silent if source not in KNOWN_SILENT],
         "rows": report,
     }
