@@ -166,3 +166,43 @@ def test_a_media_lane_feed_is_measured_on_the_raw_head(tmp_path: Path, monkeypat
 def test_the_two_lanes_are_declared_for_every_configured_feed():
     for source in feed_head_check.all_feeds():
         assert source in feed_head_check.LANE_OF_SOURCE, f"{source} has no lane, so its ruler is undefined"
+
+
+def test_the_upstream_head_is_a_disclosure_time_not_a_day_bucket(tmp_path: Path, monkeypatch):
+    """news_mdo publishes to the second; our `event_date` is a day.
+
+    Reading the head off `event_date` printed `2026-09-11T00:00:00` and made the feed look like a day-precision
+    source. Measured 2026-12-11: its feed carries `18:15:17+00:00`. The tool must read `source_published_at`, and
+    this test fails if it ever goes back to the event_date bucket.
+    """
+    published = (NOW - timedelta(days=90)).replace(microsecond=0).isoformat()
+    db = _db(tmp_path / "r.db", [("feed_a", published)])
+    monkeypatch.setattr("medradar.intelligence.events.news_rss.fetch_feed",
+                        lambda source, url, timeout=45.0: [_item(published)])
+    row = feed_head_check.check(db, feeds={"feed_a": "http://x"})["rows"][0]
+    assert row["upstream_newest"] is not None
+    assert not row["upstream_newest"].endswith("T00:00:00"), row["upstream_newest"]
+    assert row["behind_hours"] == 0.0
+
+
+def test_a_feed_that_only_gives_a_date_is_labelled_as_such(tmp_path: Path, monkeypatch):
+    """news_prnews_health really does emit `Fri, 11 Dec 2026 00:00:00 +0000` for some items.
+
+    That midnight is the feed's own precision, not a lost timestamp; `head_precision` says so, so a reader is not
+    left to guess whether we dropped the time.
+    """
+    midnight = NOW.replace(hour=0, minute=0, second=0, microsecond=0).isoformat()
+    db = _db(tmp_path / "r.db", [("feed_a", midnight)])
+    monkeypatch.setattr("medradar.intelligence.events.news_rss.fetch_feed",
+                        lambda source, url, timeout=45.0: [_item(midnight)])
+    row = feed_head_check.check(db, feeds={"feed_a": "http://x"})["rows"][0]
+    assert row["head_precision"] == "day"
+
+
+def test_an_exact_head_is_not_labelled_coarse(tmp_path: Path, monkeypatch):
+    exact = (NOW - timedelta(hours=3)).replace(microsecond=0).isoformat()
+    db = _db(tmp_path / "r.db", [("feed_a", exact)])
+    monkeypatch.setattr("medradar.intelligence.events.news_rss.fetch_feed",
+                        lambda source, url, timeout=45.0: [_item(exact)])
+    row = feed_head_check.check(db, feeds={"feed_a": "http://x"})["rows"][0]
+    assert row["head_precision"] == "exact"
