@@ -39,6 +39,24 @@ from statistics import median
 DEFAULT_DB = "/srv/medradar/data/radar/radar.db"
 
 
+_OFFSETS: dict[str, int] = {}
+
+
+def _declared_offsets() -> dict[str, int]:
+    """源声明的时区偏移（小时）。用来纠正**修复之前**写入的旧行。
+
+    第 303 轮实测：`news_prnews_health` -7.67h、`hkex_news` -7.55h——负时延不是速度，
+    是「本地时间被当成 UTC」。解析器已经修好（新行正确），但库里旧的 3 条仍是错值。
+    这里按同一张声明表在**读取时**纠正，并单独计数，不篡改数据。
+    """
+    try:
+        from medradar.intelligence.events.news_rss import SOURCE_TZ  # type: ignore
+        return dict(SOURCE_TZ)
+    except Exception:  # noqa: BLE001 - 读不到就不纠正，而不是猜
+        return {
+        "corrected": corrected_rows,}
+
+
 def _hours(published: str | None, detected: str | None) -> float | None:
     """Hours from disclosure to discovery, on **aware** timestamps.
 
@@ -85,7 +103,10 @@ def measure(db: str, *, phase: str | None = None) -> dict:
     phases = Counter()
     negative: list[dict] = []
     samples: list[dict] = []
+    global _OFFSETS
+    _OFFSETS = _declared_offsets()
     unmeasured = 0
+    corrected_rows: list[dict] = []
     for row in rows:
         phases[row["discovery_phase"]] += 1
         # The disclosure clock, not the event clock: `event_date` for a procurement award is the contract start,
@@ -94,6 +115,16 @@ def measure(db: str, *, phase: str | None = None) -> dict:
         if hours is None:
             unmeasured += 1
             continue
+        # 旧行纠正：负时延若能被某个源声明的偏移解释，就按**那个偏移**修正并计数，
+        # 同时保留原始值，报告里写清"纠正了 N 条"。不许悄悄改，也不许把负值算进中位数。
+        offset = _OFFSETS.get(str(row["source_id"]))
+        if hours < 0 and offset:
+            corrected = hours + float(offset)
+            if corrected >= 0:
+                corrected_rows.append({"event_id": row["event_id"], "source": row["source_id"],
+                                       "raw_hours": round(hours, 2), "corrected_hours": round(corrected, 2),
+                                       "offset_hours": offset})
+                hours = corrected
         per_source[row["source_id"]].append(hours)
         item = {"event_id": row["event_id"], "source": row["source_id"], "hours": round(hours, 2),
                 "published": str(row["source_published_at"] or row["event_date"])[:19],
@@ -154,7 +185,11 @@ def main(argv: list[str] | None = None) -> int:
         print(f"  {row['source'][:25]:<26}{row['events']:>6}{row['median_hours']:>10.2f}"
               f"{row['p90_hours']:>9.2f}{row['min_hours']:>9.2f}")
     if report["negative"]:
-        print(f"\n  **负时延 {len(report['negative'])} 条**（我们先看见、它后被发布）——这是时区 bug，不是速度：")
+        print(f"\n  **负时延 {len(report['negative'])} 条**（我们先看见、它后被发布）——纠正后仍为负，说明时钟真的错位了（要查源）：")
+    if report.get("corrected"):
+        print(f"\n  **已按源声明时区纠正 {len(report['corrected'])} 条旧行**（数据未被改写，只在读数时修正）：")
+        for row in report["corrected"]:
+            print(f"   {row['raw_hours']:>7.2f}h → {row['corrected_hours']:>7.2f}h  {row['source']:<22} 偏移 +{row['offset_hours']}h")
         for item in report["negative"]:
             print(f"   {item['hours']:>7.2f}h  {item['source']:<22} 发布 {item['published']} 看见 {item['detected']}")
     return 0

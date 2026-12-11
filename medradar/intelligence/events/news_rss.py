@@ -63,7 +63,9 @@ _SIGNED = re.compile(r"signs?|agrees?|signed|签署|协议", re.I)
 #:
 #: Round 740（R30）：`news_prnews_health` 实测时延 -7.67h / -3.00h，偏移 ~8 小时，与 `hkex_news` 同源同病。
 #: 声明在这里而不是写死在解析器里：下一次测量要改，只改一处。
-SOURCE_TZ: dict[str, int] = {"news_prnews_health": 8}
+#: 第 303 轮实测：`hkex_news` 的时延是 **-7.55 小时**——同样是「香港本地时间被当成 UTC」。
+#: 负时延不是"我们比发布还快"，是时钟标错了；香港是 +8，与 `hkex.py` 里的 `HKEX_TZ` 一致。
+SOURCE_TZ: dict[str, int] = {"news_prnews_health": 8, "hkex_news": 8}
 
 
 def _iso(value: str | None, *, source_id: str | None = None) -> str | None:
