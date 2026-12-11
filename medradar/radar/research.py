@@ -158,12 +158,35 @@ def _regulatory_section(store: sqlite3.Connection, radar: sqlite3.Connection, su
     if sections:
         facts.append(f"已归档正文段落 {sections} 段（fda_document_section）")
         evidence.append({"table": "fda_document_section", "key": subject, "rows": sections})
-    if not link and not sections:
+    # Round 890 (EVOLUTION-002 R105). **一封信也是原始文件。** 实测 2026-12-12：53 份文档的 `text_state` 是
+    # `letter`——局里公开的是决定函、不是摘要。函件正文里写着「何时、对哪台器械做了什么决定」，
+    # 那是可核对的官方陈述（A 类），此前这一节却因为没有段落而报 `unknown`。`fda_letter_fact` 把三个字段抽了出来。
+    letter = store.execute("SELECT decision_date, trade_name, submission_no, chars"
+                           " FROM fda_letter_fact WHERE product_id = ?", (subject,)).fetchone() \
+        if _has_table(store, "fda_letter_fact") else None
+    if letter:
+        pieces = []
+        if letter["decision_date"]:
+            pieces.append(f"{letter['decision_date']} 作出决定")
+        if letter["trade_name"]:
+            pieces.append(f"器械「{letter['trade_name']}」")
+        if letter["submission_no"]:
+            pieces.append(f"编号 {letter['submission_no']}")
+        facts.append("FDA 函件原文：" + "；".join(pieces) + f"（函件 {letter['chars']:,} 字，本库无摘要）")
+        evidence.append({"table": "fda_letter_fact", "key": subject})
+    if not link and not sections and not letter:
         return _section("regulatory_basis", "监管依据", UNKNOWN,
                         gap="既没有 pdf_link_check 行，也没有已归档正文；"
                             "无法判断这是「未核」还是「未公开」")
-    status = PRESENT if (link and link["http_status"] == 200) or sections else ABSENT
-    gap = "" if status == PRESENT else "原件不可达且无正文段落：可用于确认批准事实，无法用于技术阅读"
+    readable = (link and link["http_status"] == 200) or sections
+    status = PRESENT if readable or letter else ABSENT
+    if readable:
+        gap = ""
+    elif letter:
+        # 有原文、但没有摘要：这是**发布事实**，不是我们的缺口，说清楚免得读者以为是差一步。
+        gap = "持有的是 FDA 决定函原文，不是摘要：可确认批准与商品名，无法技术阅读"
+    else:
+        gap = "原件不可达且无正文段落：可用于确认批准事实，无法用于技术阅读"
     return _section("regulatory_basis", "监管依据", status, facts=facts, evidence=evidence, gap=gap)
 
 
