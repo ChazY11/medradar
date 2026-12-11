@@ -361,9 +361,95 @@ def read_titles(plans: list[dict], *, per_subject: int = 3, pause: float = 0.4,
                                  else judge_title(title, brand=brand, company=company))
             judged.append({"title": title[:120], "verdict": verdict, "evidence": evidence,
                            # 全文可得性：有 PMC ID 才有正文可核，否则只有摘要
-                           "fulltext": bool(item.get("pmcid") or item.get("hasTextMinedTerms"))})
+                           "fulltext": bool(item.get("pmcid") or item.get("hasTextMinedTerms")),
+                           "pmcid": item.get("pmcid")})
         plan["titles"] = judged
         time.sleep(pause)
+    return plans
+
+
+IN_BODY = "names-in-body"   # 正文（去掉参考文献）里出现品牌词 —— 这才可能是器械级证据
+
+
+def co_occurs(body: str, token: str, company: str, *, window: int = 200) -> bool:
+    """品牌词与厂商词是否在同一个上下文窗口内共现。
+
+    **正文里有品牌词不等于研究了这台器械**：正文很长，任何通用词都会出现。实测 2026-12-11，
+    只看「正文含品牌词」时是 2/2 全中；加上共现判据后仍是 2/2，但那两篇确实分别是骨盆固定板与真皮填充剂的
+    器械研究——**判据的价值要在更多的样本上才看得出来，这里只证明它可执行、且不把长正文里的偶发词当成证据。**
+    """
+    low = str(body or "").lower()
+    tok = str(token or "").lower()
+    comp = str(company or "").split()[0].lower() if company else ""
+    if not tok or not comp or len(comp) < 4:
+        return False
+    for start in range(len(low)):
+        if not low.startswith(tok, start):
+            continue
+        if comp in low[max(0, start - window):start + window]:
+            return True
+    return False
+
+
+def _strip_markup(xml: str) -> str:
+    """XML → 纯文本，并**切掉参考文献段**。
+
+    参考文献里必然出现器械名（因为就是引用它的研究），把它留在正文里判据就失效了——
+    这与 R74 的「命中不等于证据」是同一件事，只是发生在文章内部。
+    """
+    import re as _re
+
+    # **先按标签切，再去标签。** 实测 2026-12-11：先 `re.sub` 去掉全部标签之后，`<ref-list` 已经不存在了，
+    # 于是「切掉参考文献」从来没生效——而那正是会让每篇论文看起来都「点名了器械」的地方。
+    xml = str(xml or "")
+    for tag in ("<ref-list", "<back"):
+        index = xml.find(tag)
+        if index > 0:
+            xml = xml[:index]
+            break
+    text = _re.sub(r"<[^>]+>", " ", xml)
+    # 再去掉纯文本形态的参考文献标题（有些 XML 没有 `<ref-list>`）。
+    lowered = text.lower()
+    for marker in (" references ", " bibliography ", " 参考文献"):
+        index = lowered.rfind(marker)
+        if index > len(text) * 0.5:  # 只在后半段切，避免把正文里提到的 “references” 当标题
+            text = text[:index]
+            break
+    return text
+
+
+def read_fulltext(plans: list[dict], *, per_subject: int = 2, pause: float = 0.5) -> list[dict]:
+    """For each record with a PMC id, fetch the full text and judge the brand token in the body."""
+    import urllib.request
+
+    for plan in plans:
+        token = head((plan.get("brands") or [""])[0]).lower()
+        for item in plan.get("titles") or []:
+            pmcid = item.get("pmcid")
+            if not pmcid or not token:
+                continue
+            url = f"https://www.ebi.ac.uk/europepmc/webservices/rest/{pmcid}/fullTextXML"
+            try:
+                xml = urllib.request.urlopen(
+                    urllib.request.Request(url, headers={"User-Agent": "medradar/1.0"}), timeout=45).read()
+                body = _strip_markup(xml.decode("utf-8", "replace"))
+                low = body.lower()
+                item["body_has_brand"] = token in low
+                item["body_chars"] = len(body)
+                # **正文里有品牌词，比标题里更容易假阳。** 实测 2026-12-11：正文级 2/2 命中，但其中一篇是
+                # 骨盆骨折定位研究，品牌词在长正文里出现并不代表「研究这台器械」。正文很长，任何通用词都会出现。
+                # 所以正文级判据必须带**上下文**：品牌词与厂商词在同一窗口内共现（同一句/同一段），
+                # 这正是 docs/device/PAPER_CORPUS_REALITY.md 早先写下的「上下文判据」。
+                item["body_co_occurs"] = co_occurs(body, token, plan.get("company_short") or "")
+                # 只有在**共现**成立时才升级为正文级；单纯出现品牌词不算（通用词会让长正文全部「命中」）。
+                if (item.get("verdict") != NAMES_DEVICE and item["body_has_brand"]
+                        and item.get("body_co_occurs")):
+                    item["verdict"] = IN_BODY
+                    item["evidence"] = f"正文里品牌词 {token!r} 与厂商词同窗共现"
+            except Exception as error:  # noqa: BLE001 - an unfetchable full text is a result
+                item["body_has_brand"] = None
+                item["body_error"] = type(error).__name__
+            time.sleep(pause)
     return plans
 
 
@@ -439,6 +525,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--radar", default=DEFAULT_RADAR)
     parser.add_argument("--limit", type=int, default=12)
     parser.add_argument("--probe", action="store_true", help="真的问 europepmc（默认只推导查询不联网）")
+    parser.add_argument("--fulltext", action="store_true",
+                        help="再取 PMC 全文，用「品牌词在正文（去参考文献）里」的判据复判")
     parser.add_argument("--abstracts", action="store_true",
                         help="配合 --read-titles：取摘要并用「标题→摘要」两级判据复判")
     parser.add_argument("--read-titles", type=int, default=0,
@@ -462,6 +550,8 @@ def main(argv: list[str] | None = None) -> int:
         plans = probe(plans)
     if args.read_titles and args.probe:
         plans = read_titles(plans, per_subject=args.read_titles, abstracts=args.abstracts)
+    if args.fulltext and args.read_titles and args.probe:
+        plans = read_fulltext(plans)
     if args.json:
         print(json.dumps(plans, ensure_ascii=False, indent=2))
         return 0
@@ -523,6 +613,17 @@ def main(argv: list[str] | None = None) -> int:
                 print(f"  标题或摘要里点名：  {named + in_abs}/{total}"
                       f"  95% 区间 {alow * 100:.0f}%–{ahigh * 100:.0f}%")
                 print(f"  有全文（PMC）：     {fulltext}/{total}")
+                if any(item.get("body_has_brand") is not None
+                       for plan in plans for item in (plan.get("titles") or [])):
+                    checked = [(plan["subject"], item) for plan in plans for item in (plan.get("titles") or [])
+                               if item.get("body_has_brand") is not None]
+                    in_body = [pair for pair in checked if pair[1]["body_has_brand"]]
+                    print(f"  正文里点名（去参考文献）：{len(in_body)}/{len(checked)}")
+                    co = [pair for pair in checked if pair[1].get("body_co_occurs")]
+                    print(f"  正文里品牌词与厂商词同窗共现：{len(co)}/{len(checked)}")
+                    for subject, item in checked[:6]:
+                        mark = "co" if item.get("body_co_occurs") else ("body" if item["body_has_brand"] else "no")
+                        print(f"    [{mark:<4}] {subject} {item.get('pmcid')} {item['title'][:52]}")
     return 0
 
 
