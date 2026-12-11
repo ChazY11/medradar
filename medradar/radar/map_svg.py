@@ -179,7 +179,10 @@ def render_technology_map(topics: Iterable[Mapping[str, Any]],
 
     add('<text x="%.1f" y="%.1f" text-anchor="end" font-size="11.5" fill="#64748b">'
         '圆圈面积 = 引用该主题的不同记录数；连线粗细 = 两个主题的共现次数；'
-        '颜色 = 技术族。%d 个主题、%d 条关联、合计 %s 条记录引用，全部来自同一次图快照。</text>' % (
+        # 第 292 轮实测：这句原先把 113 和页头的 131,072 叫同一个名词，而后者是**全图边**。
+        # 两者差三个数量级。这里说的是**主题之间**的连线，必须写明。
+        '颜色 = 技术族。%d 个主题、%d 条主题间连线（两主题共现即为一条），合计 %s 条记录引用，'
+        '全部来自同一次图快照。</text>' % (
             WIDTH - 30, HEIGHT - 26, len(topics), len(links), format(total_documents, ",")))
     add("</svg>")
     return "".join(out)
