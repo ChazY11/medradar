@@ -5208,7 +5208,7 @@ def device_dossier(timeline: Any, *, query: str, store: Any = None,
             # 第 289 轮实测：`PITON™ TRI-ADAPTOR` 卡片写「1,678（集团级）」，而这是**一个查询名**的数；
             # 同集团四个查询名并集是 1,682。读者把「集团级」读成全集团，差的那 4 个就悄悄丢了。
             + ((f' 另外，这 {n(_total_trials)} 条只是查询名 '
-                f'<code>{esc(str(getattr(trials, "sponsor", "") or ""))}</code> 一个口径；'
+                f'<code>{esc(str(getattr(trials, "query_key", "") or getattr(trials, "sponsor", "") or ""))}</code> 一个口径；'
                 f'本集团共 <b>{_keys}</b> 个查询名，名称族并集是 <b>{n(_union)}</b> 个不同的试验。')
                if _keys > 1 and _union and _union != _total_trials else '')
             + '</p>')
