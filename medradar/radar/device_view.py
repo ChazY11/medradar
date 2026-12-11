@@ -264,6 +264,10 @@ class TrialHistory:
     other_academic: int = 0
     other_samples: list[str] = field(default_factory=list)
     academic_samples: list[str] = field(default_factory=list)
+    #: 第 289 轮：`trials` 是**一个查询名**的数，而卡片写「集团级」——读者会以为那是全集团。
+    #: 实测 `PITON™ TRI-ADAPTOR`：单键 1,678，名称族四键并集 1,682。
+    group_keys: int = 0
+    group_union: int = 0
     unknown_sponsor: int = 0
     #: Round 103: 检索自报的总数大于已抓数量时，页面上的数是**上限截断后的**，必须写明。
     capped: bool = False
@@ -282,6 +286,7 @@ class TrialHistory:
                 "own": self.own, "group_other": self.group_other,
         "other_academic": self.other_academic, "other_samples": list(self.other_samples),
         "academic_samples": list(self.academic_samples),
+                  "group_keys": self.group_keys, "group_union": self.group_union,
                 "condition_have": self.condition_have, "condition_blank": self.condition_blank,
                 "unknown_sponsor": self.unknown_sponsor,
                 "capped": self.capped, "reported": self.reported}
@@ -1639,6 +1644,9 @@ def trial_history(reference, ref: DeviceRef, *, limit: int = 5) -> TrialHistory:
                                 other_academic=int(split.get("other_academic") or 0),
                                 other_samples=[str(x) for x in (split.get("other_samples") or [])],
         academic_samples=[str(x) for x in (split.get("academic_samples") or [])],
+        # 同集团其它查询名与并集：让「集团级」这个词有具体口径，而不是一个笼统的形容词。
+        group_keys=int(result.get("group_keys") or 0),
+        group_union=int(result.get("group_union") or 0),
                                 unknown_sponsor=int(split.get("unknown") or 0),
                                 capped=bool(result.get("capped")),
                                 condition_have=int(result.get("condition_have") or 0),

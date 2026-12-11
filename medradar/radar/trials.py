@@ -310,12 +310,30 @@ def trials_for_sponsor(reference, name: str, *, limit: int = 5, core: str = "") 
     _cond_blank = int(total) - int(_cond_have)
     # Round 102: 拆分只在调用方给了法人核心名时算（页面知道；单纯按 sponsor 查的场景不知道）。
     split = sponsor_split(reference, key, core) if core else {}
+    # 第 289 轮实测（`PITON™ TRI-ADAPTOR`）：卡片写「1,678 在研试验 集团级」，而这是 **一个查询名**
+    # 的数；同一集团四个查询名的并集是 **1,682**。术语「集团级」把两件事说成一件。
+    _prefix = key.split()[0] if key else ""
+    _family: list[str] = []
+    if _prefix:
+        try:
+            _family = [str(r[0]) for r in reference.conn.execute(
+                "SELECT DISTINCT query_key FROM trial WHERE query_key LIKE ?", (_prefix + "%",))]
+        except Exception:  # noqa: BLE001 - 表不在就没有家族，不拦整个页面
+            _family = []
+    _union = int(total)
+    if len(_family) > 1:
+        _marks = ",".join("?" for _ in _family)
+        _union = int(reference.conn.execute(
+            f"SELECT COUNT(DISTINCT nct_id) FROM trial WHERE query_key IN ({_marks})",
+            _family).fetchone()[0] or 0)
     total_info = reported_total(reference, name) or {}
     capped = bool(total_info) and int(total_info.get("reported") or 0) > int(total_info.get("fetched") or 0)
     return {"sponsor": name, "reported": total_info.get("reported"),
             "capped": capped, "total_recorded": bool(total_info), "trials": int(total),
             "condition_have": int(_cond_have), "condition_blank": int(_cond_blank), "recent": recent,
-            "method": "sponsor_query", "split": split}
+            "method": "sponsor_query", "split": split,
+            # 第 289 轮：单键数 vs 名称族并集，两个都带出去。
+            "group_keys": len(_family) if _family else 1, "group_union": _union}
 
 
 #: 公司名后缀——归一化时去掉，好让「MEDTRONIC, INC.」与「Medtronic」相等。
