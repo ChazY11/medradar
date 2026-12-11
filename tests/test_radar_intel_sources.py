@@ -18893,7 +18893,9 @@ def test_the_group_trial_count_is_split_by_who_actually_sponsors_it():
     assert "申报人字段写的就是本法人" in pages
     # 检查器自己实现同一规则，不复用页面函数
     assert "def _sponsor_core(" in tool
-    assert "试验·本法人" in tool and "试验·集团其它法人" in tool
+    # 第 288 轮：页面把「集团其它法人」改成「其它申报人」（那 317 条里 205 条是医院/大学），
+    # 检查的标签跟着改——**基准不变**，仍是 group_other。
+    assert "试验·本法人" in tool and "试验·其它申报人" in tool
 
     import sys
     sys.path.insert(0, str(root))
@@ -19975,7 +19977,9 @@ def test_a_page_that_did_not_render_is_unknown_not_a_mismatch():
     source = (Path(__file__).resolve().parents[1] / "tools" / "basis_check.py").read_text(encoding="utf-8")
 
     # 单公司页：没有「个法人」「台器械」就不算渲染出来
-    assert '"个法人" not in text or "台器械" not in text' in source
+    # 第 288 轮：判据同时接受「个注册名」（新）与「个法人」（旧）。
+    assert '"个注册名", "个法人"' in source
+    assert '"台器械" not in text' in source
     assert "页面没有渲染出这一家公司" in source
 
     # 导出：第一行没有逗号就不是 CSV

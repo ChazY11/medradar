@@ -44,7 +44,7 @@ DEFAULT_DB = "/srv/medradar/reference_slim.db"
 # marker precedes or follows it - the two facts a naive page-scrape gets wrong. Every entry was measured against
 # the live group pages before this constant existed; see `docs/radar/BASIS.md`.
 PROBES: tuple[tuple[str, str, str], ...] = (
-    ("entities", "个法人", "before"),
+    ("entities", "个注册名", "before"),
     ("devices", "台器械", "before"),
     ("studies", "已抓到", "after"),
     ("clearances", "个批文号", "before"),
@@ -329,7 +329,12 @@ def audit(base: str, db: str, *, pages: dict[str, str] | None = None) -> dict:
             # Round 148：判据加一条**长度**。部署窗口里同一页面既会返回 15,834 字节（含这两句），也会返回
             # 2,245 字节的维护页——只看句子会把"取到了但被截断"也判成"没渲染"，于是凭空多出一行假红
             # （实测：波士顿科学 · 页面）。短页面才可能是维护页/占位页。
-            if len(text) < 3000 and ("个法人" not in text or "台器械" not in text):
+            # 第 288 轮：页面在第 287 轮把「N 个法人」改成「N 个注册名」（14 个名字 = 22 个 DUNS），
+            # 这里的分母判据跟着改，否则检查永远找不到那个数、天天报「页面上找不到」。
+            # 两种写法都接受：第 287 轮起的「个注册名」与旧版「个法人」。同一件事换说法不是缺陷，
+            # 只有两个都不在、且页面足够短，才是「没渲染出来」。
+            if len(text) < 3000 and not any(w in text for w in ("个注册名", "个法人")) or (
+                    len(text) < 3000 and "台器械" not in text):
                 # 记一条"说不了"就**继续**：一个页面没渲染出来，不该让导出与其他公司的比对一起作废。
                 # （第一版就是直接 return，结果三条夹具测试红了，而它们测的是导出。）
                 unrendered.append(name)
@@ -338,7 +343,8 @@ def audit(base: str, db: str, *, pages: dict[str, str] | None = None) -> dict:
                 continue
             store = _store_numbers(conn, group=name, patterns=patterns)
 
-            entity = re.search(r"是 (\d+) 个法人、\s*([\d,]+)\s*台器械", text)
+            # 兼容两种写法：「N 个注册名（…）、M 台器械」与旧版「N 个法人、M 台器械」。
+            entity = re.search(r"是 (\d+) 个(?:注册名|法人)[^、]*、\s*([\d,]+)\s*台器械", text)
             # Round 146：页面把这句话改成了「我们持有 219 件专利（名称族合计）」，而探针还在找「专利持有 N 件」——
 # 数字就在页面上，只是措辞变了，检查器于是报「页面上找不到这个数」。同一个数字换了说法不是不一致，
 # 所以两种措辞都接受；换成别的写法时，这条断言会以「找不到」暴露出来，而不是静默通过。
@@ -765,7 +771,9 @@ def audit(base: str, db: str, *, pages: dict[str, str] | None = None) -> dict:
         if want_own >= 0:
             for label, regex, want in (
                     ("试验·本法人", r"申报人字段写的就是本法人（[^）]*）的有\s*<b>([\d,]+)</b>\s*条", want_own),
-                    ("试验·集团其它法人", r"写的是集团其它法人的有\s*<b>([\d,]+)</b>\s*条", want_other)):
+                    # 第 288 轮：页面在第 286 轮把「集团其它法人」改成「其它申报人」——那 317 条里
+            # 205 条是医院/大学，不是集团法人。检查跟着改，但**基准不变**（仍是 group_other）。
+            ("试验·其它申报人", r"写的是<b>其它申报人</b>的有\s*<b>([\d,]+)</b>", want_other)):
                 match = re.search(regex, _split_html)
                 got = _num(match.group(1)) if match else None
                 checks.append({"group": "/device · 试验拆分", "quantity": label,
