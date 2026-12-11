@@ -112,3 +112,33 @@ def verdict(payload: dict[str, Any]) -> str:
         worst = max(old, key=lambda s: s["days_since"])
         parts.append(f"停得最久的是 {worst['source_id']}（{worst['days_since']} 天没更新）")
     return "；".join(parts) + "。下面的表逐条写出每个源的状态，以及它需要什么才能恢复。"
+
+#: 失败信息的归类。第 284 轮从 `tools/source_freshness.py` 搬过来：**同一条判断只有一个实现**，
+#: 否则页面说「上游不可用」、检查说「我们坏了」，两句话都自称来自同一份数据。
+_UPSTREAM_MARKERS = (
+    "503", "502", "504", "500", "429",
+    "temporarily unavailable", "Service Unavailable", "Too Many Requests",
+    "RateLimited", "Timeout", "timed out", "Connection reset",
+)
+
+
+def classify_failure(message: str) -> tuple[str, str]:
+    """`upstream`（等它）/ `blocked`（对方拒绝我们）/ `ours`（要改代码）/ `unknown`（没记录原因）。"""
+    text = str(message or "").strip()
+    if not text:
+        return "unknown", "没有记录失败原因"
+    lowered = text.lower()
+    if "403" in text or "access_blocked" in lowered or "forbidden" in lowered:
+        return "blocked", text[:160]
+    if any(marker.lower() in lowered for marker in _UPSTREAM_MARKERS):
+        return "upstream", text[:160]
+    return "ours", text[:160]
+
+
+#: 给页面用的一句话。读者要能立刻知道「该等」还是「该查」。
+FAILURE_KIND_LABEL = {
+    "upstream": "上游不可用（等它，不是我们的采集器）",
+    "blocked": "对方拒绝我们（换通道或停用）",
+    "ours": "我们这边的问题（要读采集器）",
+    "unknown": "没有记录失败原因",
+}
