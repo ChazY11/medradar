@@ -142,3 +142,24 @@ FAILURE_KIND_LABEL = {
     "ours": "我们这边的问题（要读采集器）",
     "unknown": "没有记录失败原因",
 }
+
+#: 六个情报网络与各自的源。第 285 轮从 `tools/ops/source_registry.py` 搬到这里：
+#: 页面要说「这条死源让哪块能力变空」，而页面只能读产品侧的代码——
+#: 于是这份映射成为**唯一来源**，运维工具反过来引用它，不再各存一份。
+NETWORKS: dict[str, list[str]] = {
+    "A 商业与战略": ["sec_edgar", "hkex_news", "cninfo_announcements"],
+    "B 媒体与长尾": ["draeger_official", "philips_official",
+                     "news_medtechdive", "news_mdo", "news_prnews_health", "news_devicetalks", "news_mpo",
+                     "news_odt"],
+    "C 监管": ["openfda_device", "openfda_recall", "openfda_pma", "openfda_maude",
+               "openfda_510k", "mhra_alerts"],
+    "D 科研与临床": ["crossref", "openalex", "europepmc", "pubmed", "nih_reporter", "preprints"],
+    "E 知识产权": ["uspto_patents"],
+    "F 产业活动": ["usaspending_procurement"],
+}
+
+
+def networks_of(source_id: str) -> list[str]:
+    """这个源属于哪几个网络。空列表表示它不在六网络里（例如只供内部计数的探针）。"""
+    key = str(source_id or "").strip()
+    return [name for name, members in NETWORKS.items() if key in members]
