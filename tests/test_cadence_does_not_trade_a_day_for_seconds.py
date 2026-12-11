@@ -22,14 +22,17 @@
 from __future__ import annotations
 
 import pathlib
-import tomllib
+import re
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 CADENCE = ROOT / "deploy" / "intel" / "cadence.toml"
 
 
-def _config() -> dict:
-    return tomllib.loads(CADENCE.read_text(encoding="utf-8"))
+def _config() -> dict[str, int]:
+    """只要 `name = N` 这种行。**不用 tomllib**：CI 的 py3.10 没有它（3.11 才进标准库），
+    实测这一行让 py3.10 的 offline suite 直接 ImportError。这个文件本来也只有这种行。"""
+    pairs = re.findall(r"^([a-z_]+)\s*=\s*(\d+)\s*$", CADENCE.read_text(encoding="utf-8"), re.M)
+    return {name: int(value) for name, value in pairs}
 
 
 def test_the_leads_lane_is_no_longer_gated_to_once_a_day():
