@@ -5189,14 +5189,20 @@ def device_dossier(timeline: Any, *, query: str, store: Any = None,
     trial_split_note = ""
     _own = int(getattr(trials, "own", 0) or 0)
     _other = int(getattr(trials, "group_other", 0) or 0)
+    _academic = int(getattr(trials, "other_academic", 0) or 0)
+    _samples = [str(x) for x in (getattr(trials, "other_samples", None) or [])][:3]
     _total_trials = int(getattr(trials, "trials", 0) or 0)
     if _total_trials and (_own or _other):
         _share = _own / _total_trials * 100
         trial_split_note = (
             f'<p class="small muted">这 {n(_total_trials)} 条里，申报人字段写的就是本法人'
             f'（{esc(str(getattr(trials, "sponsor", "") or ""))}）的有 <b>{n(_own)}</b> 条（{_share:.1f}%），'
-            f'写的是集团其它法人的有 <b>{n(_other)}</b> 条——'
-            '「集团级」意味着这是整个集团的试验数，不是这一法人。</p>')
+            f'写的是<b>其它申报人</b>的有 <b>{n(_other)}</b> 条'
+            + (f'（其中 <b>{n(_academic)}</b> 条来自医院/大学等机构'
+               + (f'，例如 {esc("、".join(_samples))}' if _samples else '')
+               + '）' if _academic else '')
+            + '——「集团级」只意味着这些是<b>按公司名检索出来的试验</b>，'
+            '不等于集团法人拥有；其它申报人里既有子公司，也有医院、大学与个人研究者。</p>')
 
     # Round 678. **The trials table has no condition field, and a reader looking for competitors by indication
     # would assume it does.**

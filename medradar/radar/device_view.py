@@ -259,6 +259,10 @@ class TrialHistory:
     #: Round 102: 集团级计数里，有多少条申报人写的就是本法人（own）、多少条是集团其它法人（group_other）。
     own: int = 0
     group_other: int = 0
+    #: 第 286 轮：`group_other` 里有多少条来自医院/大学等机构，以及几个例子。
+    #: 「集团其它法人」这个词对这批申报人不成立——它们是检索命中的别的申报人。
+    other_academic: int = 0
+    other_samples: list[str] = field(default_factory=list)
     unknown_sponsor: int = 0
     #: Round 103: 检索自报的总数大于已抓数量时，页面上的数是**上限截断后的**，必须写明。
     capped: bool = False
@@ -275,6 +279,7 @@ class TrialHistory:
         return {"available": self.available, "sponsor": self.sponsor, "trials": self.trials,
                 "recent": self.recent[:5], "method": self.method, "gap": self.gap,
                 "own": self.own, "group_other": self.group_other,
+        "other_academic": self.other_academic, "other_samples": list(self.other_samples),
                 "condition_have": self.condition_have, "condition_blank": self.condition_blank,
                 "unknown_sponsor": self.unknown_sponsor,
                 "capped": self.capped, "reported": self.reported}
