@@ -1635,6 +1635,22 @@ def trial_history(reference, ref: DeviceRef, *, limit: int = 5) -> TrialHistory:
             token_key = _trial_key(first_token[0]) if first_token else key
             basis = "sponsor_group" if key == token_key else method
             split = result.get("split") or {}
+            # 第 289 轮修正：`MEDTRONIC%` 只匹配到 3 个键（漏了 COVIDIEN——它在集团键表里）。
+            # 并集要按**集团配置的查询名**算，不能按名称前缀猜。
+            _group_keys, _group_union = 0, 0
+            try:
+                from .groups import by_key as _group_by_key
+
+                _group = _group_by_key(str(ref.company_name or "")) or _group_by_key(candidate)
+                _keys = tuple(getattr(_group, "query_keys", ()) or ())
+                if len(_keys) > 1:
+                    _marks = ",".join("?" for _ in _keys)
+                    _group_union = int(reference.conn.execute(
+                        f"SELECT COUNT(DISTINCT nct_id) FROM trial WHERE query_key IN ({_marks})",
+                        _keys).fetchone()[0] or 0)
+                    _group_keys = len(_keys)
+            except Exception:  # noqa: BLE001 - 集团表读不到就不写这句，不拦页面
+                _group_keys, _group_union = 0, 0
             return TrialHistory(available=True, sponsor=candidate,
                                 trials=int(result["trials"]), recent=result["recent"],
                                 method=basis, own=int(split.get("own") or 0),
@@ -1645,8 +1661,7 @@ def trial_history(reference, ref: DeviceRef, *, limit: int = 5) -> TrialHistory:
                                 other_samples=[str(x) for x in (split.get("other_samples") or [])],
         academic_samples=[str(x) for x in (split.get("academic_samples") or [])],
         # 同集团其它查询名与并集：让「集团级」这个词有具体口径，而不是一个笼统的形容词。
-        group_keys=int(result.get("group_keys") or 0),
-        group_union=int(result.get("group_union") or 0),
+        group_keys=_group_keys, group_union=_group_union,
                                 unknown_sponsor=int(split.get("unknown") or 0),
                                 capped=bool(result.get("capped")),
                                 condition_have=int(result.get("condition_have") or 0),
