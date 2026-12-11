@@ -214,6 +214,24 @@ def test_two_different_nouns_in_one_sentence_without_contrast_stay_ambiguous():
     assert disambiguated(html, ["14", "22"]) == ""
 
 
+def test_networks_of_covers_all_six_networks_and_rejects_unknown():
+    """networks_of 是页面判断「这条死源让哪块能力变空」的唯一依据。
+
+    空源/未知源必须返回 []（否则空串会误命中某个网络，覆盖判断就错了）；
+    六个网络名必须各能查到至少一个源（否则页面会把整块能力误报为空）。
+    第 285 轮把 NETWORKS 定为唯一来源，运维工具反过来引用它——这里守住它。"""
+    from medradar.radar.source_health import NETWORKS, networks_of
+
+    assert networks_of("") == []
+    assert networks_of("   ") == []
+    assert networks_of("__no_such_source__") == []
+    assert len(NETWORKS) == 6
+    for name, members in NETWORKS.items():
+        assert members, f"网络 {name} 没有任何源"
+        for source in members:
+            assert name in networks_of(source), f"{source} 查不到所属网络 {name}"
+
+
 def test_classify_failure_prefers_blocked_over_upstream():
     """403 与 5xx 同时出现时，必须归为 blocked（对方拒绝我们），不是 upstream。
 
