@@ -55,7 +55,10 @@ def coverage(db: str, *, days: int = 0) -> dict:
             extra = json.loads(row["extra_json"] or "{}")
         except (TypeError, ValueError):
             extra = {}
-        hit = next((key for key in IDENTITY_KEYS if extra.get(key)), None)
+        # `IDENTITY_KEYS` is a sequence of (key, kind) pairs - the kind is what the API reports. Iterating it as if
+        # it were a list of strings counted 0 of 1,956 events for one deploy (measured on the box): the tuple was
+        # passed to `extra.get()`, which returned None for every row.
+        hit = next((key for key, _kind in IDENTITY_KEYS if extra.get(key)), None)
         if hit:
             with_id[source] += 1
             kinds[hit] += 1
