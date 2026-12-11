@@ -717,7 +717,10 @@ fi
 
 RUN_RELEASE_AT_END=$(cat /srv/medradar/radar/DEPLOYED_SHA 2>/dev/null || echo "")
 if [ "$RUN_RELEASE_AT_START" != "$RUN_RELEASE_AT_END" ]; then
-  mark "release" warn "运行期间部署变了：${RUN_RELEASE_AT_START:0:12} → ${RUN_RELEASE_AT_END:0:12}"
+  # 第 282 轮实测：这里原来写的是 `${VAR:0:12}` —— **bash 专有**，而单元执行的是 `/bin/sh`（dash），
+  # 于是脚本在收尾处以 status 2 退出：账本连记两次「脚本中途退出（status 2）」，都在 `prune backups` 之后。
+  # `bash -n` 查不出来（bash 接受这个写法），只有 dash 会报。改用 POSIX 的 cut。
+  mark "release" warn "运行期间部署变了：$(printf '%s' "$RUN_RELEASE_AT_START" | cut -c1-12) → $(printf '%s' "$RUN_RELEASE_AT_END" | cut -c1-12)"
 fi
 RUN_DONE=1
 mark "done" ok "$(ls "$OUT"/*.json 2>/dev/null | wc -l) records"
