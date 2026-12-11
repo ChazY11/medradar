@@ -88,6 +88,14 @@ def verdict(directory: str | Path | None = None, *, allow_dry: bool = False) -> 
                     "failed": failed, "steps": len(steps), "run": run, "finished": False}
         return {"verdict": "incomplete", "reason": "最近一次没有跑完（账本里没有 done）",
                 "failed": failed, "steps": len(steps), "run": run, "finished": False}
+    if failed and "release" in failed:
+        # 第 274 轮实测：三次「非 ok」全部落在 deploy 切换 `releases/app-intel` 的时间点上。
+        # 那次运行读到的是半旧半新的代码，所以它的结论**不是「失败了」，而是「量不了」**。
+        others = [name for name in failed if name != "release"]
+        return {"verdict": "invalid", "failed": failed, "steps": len(steps), "run": run,
+                "finished": True,
+                "reason": ("这次运行跨了一次发布（release 变了），"
+                           f"其中 {len(others)} 步不是 ok 无法归因——重跑一次才知道")}
     if failed:
         return {"verdict": "failed", "reason": f"跑完了，但有 {len(failed)} 步不是 ok",
                 "failed": failed, "steps": len(steps), "run": run, "finished": True}
@@ -126,7 +134,10 @@ def main(argv: list[str] | None = None) -> int:
     # 3 = cannot say, and never 2: argparse uses 2 for a bad invocation.
     # A rehearsal is NOT a pass: it says nothing about acquisition. Exit 3 so the self-check prints 「说不了」 instead of
     # a green tick that would claim evidence this run does not have.
-    return {"ok": 0, "running": 0, "rehearsal": 3, "failed": 1, "incomplete": 1, "unknown": 3}[result["verdict"]]
+    # `invalid`（运行跨了一次发布）= 3，与 rehearsal/unknown 同一类：**这次量不了**，不是失败，
+    # 也不能算通过。selfcheck 会把它印成「说不了」，而不是一个绿勾或一个红叉。
+    return {"ok": 0, "running": 0, "rehearsal": 3, "failed": 1, "incomplete": 1,
+            "unknown": 3, "invalid": 3}[result["verdict"]]
 
 
 if __name__ == "__main__":

@@ -32,6 +32,10 @@ WORK=$(mktemp -d "${TMPDIR:-/tmp}/medradar-nightly.XXXXXX") || WORK=/tmp
 # recorded **nothing** - `night verdict` could only infer the failure from a missing `done`. One trap owns EXIT (a second
 # would replace this one), so the note goes here, and `RUN_DONE` is set immediately before the real `done` row.
 RUN_DONE=0
+# 第 274 轮实测：夜间运行期间 deploy 会切换 `releases/app-intel` 符号链接，正在跑的步骤于是
+# 读到「一半旧、一半新」的代码（build_map 退出非零、radar run 退出 1、deploy_drift 退出 1）。
+# 那不是数据失败，是**这次测量跨了一次发布**——必须能被区分出来。
+RUN_RELEASE_AT_START=$(readlink -f "$REL" 2>/dev/null || echo "")
 on_exit() {
   STATUS=$?
   if [ "$RUN_DONE" -eq 0 ]; then
@@ -658,6 +662,10 @@ else
   mark "prune backups" warn "裁剪没跑——磁盘会继续长，下次自检的 disk headroom 会报红"
 fi
 
+RUN_RELEASE_AT_END=$(readlink -f "$REL" 2>/dev/null || echo "")
+if [ "$RUN_RELEASE_AT_START" != "$RUN_RELEASE_AT_END" ]; then
+  mark "release" warn "运行期间 release 变了：$(basename "$RUN_RELEASE_AT_START") → $(basename "$RUN_RELEASE_AT_END")"
+fi
 RUN_DONE=1
 mark "done" ok "$(ls "$OUT"/*.json 2>/dev/null | wc -l) records"
 exit 0
