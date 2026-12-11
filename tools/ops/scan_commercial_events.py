@@ -234,6 +234,9 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--limit", type=int, default=40, help="每家公司最多看多少份申报")
     parser.add_argument("--out", default="", help="事件写入 JSONL 的路径")
     parser.add_argument("--store", default="", help="写入事件库（radar.db 路径），跨运行幂等")
+    # 第 312 轮：固定 `--since` 是滑动窗口，漏跑一次就永久丢申报。给了这个文件就按公司水位走。
+    parser.add_argument("--watermarks", default="",
+                        help="按公司水位的状态文件路径；给了就忽略 --since 的固定窗口")
     args = parser.parse_args(argv)
 
     targets: list[tuple[str, int]] = []
@@ -244,13 +247,29 @@ def main(argv: list[str] | None = None) -> int:
     if not targets:
         parser.error("给 --watchlist 或 --cik")
 
+    marks: dict[str, str] = {}
+    if args.watermarks:
+        from tools.ops.sec_watermark import advance, load_watermarks, save_watermarks, since_for
+
+        marks = load_watermarks(args.watermarks)
+
     all_events: list[Event] = []
     for name, cik in targets:
+        since = since_for(cik, marks) if args.watermarks else args.since
         try:
-            found = events_for_company(name, cik, args.since, args.limit)
+            found = events_for_company(name, cik, since, args.limit)
         except Exception as error:  # noqa: BLE001 - 一家公司失败不该中断整轮
             print(f"  ! {name}（CIK {cik}）扫描失败：{type(error).__name__}: {error}")
             continue
+        if args.watermarks:
+            # 水位只推「见过的**申报**日」，不是「事件日」——有申报但没构成事件也要推进，
+            # 否则下一轮会永远重扫同一段。这里单独取一次列表（一家公司一个请求）。
+            try:
+                newest = max((str(f.filed_at)[:10] for f in edgar.filings(cik, since=since, limit=args.limit)),
+                             default=None)
+            except Exception:  # noqa: BLE001
+                newest = None
+            advance(marks, cik, newest)
         uniq = dedupe(found)
         all_events.extend(uniq)
         print(f"  {name:<22} CIK {cik:<8} 命中 {len(found):>3} · 去重 {len(uniq):>3}")
@@ -264,6 +283,11 @@ def main(argv: list[str] | None = None) -> int:
         for stage in event.extra.get("status_history") or []:
             if len(event.extra["status_history"]) > 1:
                 print(f"        状态史: {stage['event_date']} {stage['status']}")
+
+    if args.watermarks:
+        from tools.ops.sec_watermark import save_watermarks
+
+        save_watermarks(args.watermarks, marks)
 
     if args.store:
         from medradar.intelligence.events.store import EventStore

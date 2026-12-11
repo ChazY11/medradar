@@ -114,7 +114,10 @@ step() {
 
 cd "$REL" || exit 1
 
-step sec_edgar "$PY" tools/ops/scan_commercial_events.py --watchlist --since "$(date -d '3 days ago' +%Y-%m-%d)" --limit 8 --store "$DB"
+# 第 312 轮：固定 `--since 3 days ago` 是滑动窗口，漏跑一次就永久丢申报。
+# 改用按公司水位（第一次回看 30 天，之后从上次见过的申报日续），失败不推进水位。
+step sec_edgar "$PY" tools/ops/scan_commercial_events.py --watchlist --limit 8 \
+  --watermarks /srv/medradar/data/radar/sec_watermarks.json --store "$DB"
 step hkex_news "$PY" tools/ops/scan_hkex.py --days 3 --store "$DB"
 # Round 174: A 网络此前只有 SEC（美国）与披露易（香港）。巨潮是第一条中国 A 股来源——
 # 中国械企在 510(k) 里频繁出现，而它们在自家交易所公告了什么，我们此前完全看不到。
