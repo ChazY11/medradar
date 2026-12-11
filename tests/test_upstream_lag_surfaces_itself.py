@@ -16,7 +16,7 @@ Each test below is one way this block could tell an operator something false:
 from __future__ import annotations
 
 import json
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 from medradar.radar.upstream import STALE_AFTER_HOURS, block, read
@@ -24,7 +24,8 @@ from medradar.radar.upstream import STALE_AFTER_HOURS, block, read
 
 def _write(path: Path, *, age_hours: float = 1.0, rows: list[dict] | None = None) -> Path:
     payload = {
-        "checked_at": (datetime.now() - timedelta(hours=age_hours)).isoformat(timespec="seconds"),
+        # the writer stamps UTC with an offset (R34); a naive stamp is an older file and gets clamped
+        "checked_at": (datetime.now(timezone.utc) - timedelta(hours=age_hours)).isoformat(timespec="seconds"),
         "rows": rows if rows is not None else [
             {"source": "openfda_510k", "upstream_newest": "2026-11-29", "ledger_newest": "2026-11-29",
              "upstream_ahead_days": 0, "verdict": "SAME", "error": ""},
@@ -105,3 +106,21 @@ def test_radar_paths_exposes_the_directory_the_probe_writes_to():
     assert not hasattr(paths, "radar"), "if this attribute ever appears, the wiring comment is stale"
     assert paths.root.name == "radar"
     assert (paths.root / "upstream_lag.json").name == "upstream_lag.json"
+
+
+def test_a_utc_stamp_with_an_offset_does_not_raise(tmp_path: Path):
+    """Measured 2026-12-11: once the writer stamped +00:00, datetime.now() minus an aware stamp raised
+    TypeError, the ops guard swallowed it, and the card silently disappeared for one deploy - a metric that fails
+    to render looks exactly like a metric with no news."""
+    from datetime import datetime, timezone, timedelta
+
+    path = tmp_path / "upstream_lag.json"
+    path.write_text(json.dumps({
+        "checked_at": (datetime.now(timezone.utc) - timedelta(minutes=30)).isoformat(timespec="seconds"),
+        "rows": [{"source": "openfda_510k", "upstream_newest": "2026-11-29",
+                    "ledger_newest": "2026-11-29", "upstream_ahead_days": 0, "verdict": "SAME"}],
+    }), encoding="utf-8")
+    data = read(path)
+    assert data["available"] is True
+    assert data["age_hours"] == 0.5
+    assert "没有落后的源" in block(path)

@@ -19,7 +19,7 @@ Three things this reader must get right, each a way of lying:
 from __future__ import annotations
 
 import json
-from datetime import datetime
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
@@ -40,7 +40,14 @@ def read(path: str | Path) -> dict[str, Any]:
     age_hours = None
     if checked:
         try:
-            age_hours = (datetime.now() - datetime.fromisoformat(str(checked))).total_seconds() / 3600
+            # **Both sides must be aware, or the arithmetic raises.** `datetime.now()` is naive; the file now
+            # carries `+00:00` (R34 fixed the writer), and subtracting the two raises TypeError - which the ops
+            # guard swallowed, so the card silently disappeared for one deploy. A fixed clock is a clock, not a
+            # one-line edit.
+            stamp = datetime.fromisoformat(str(checked).replace("Z", "+00:00"))
+            if stamp.tzinfo is None:
+                stamp = stamp.replace(tzinfo=timezone.utc)  # an older file, written in local time
+            age_hours = (datetime.now(timezone.utc) - stamp).total_seconds() / 3600
             # A negative age means the stamp was written in local time by an older build; clamp rather than
             # print "-7.9 hours" - the number must not look like a finding when it is a clock mismatch.
             age_hours = max(0.0, age_hours)
