@@ -119,6 +119,27 @@ def head(brand: str) -> str:
     return token
 
 
+#: 一份档案的论文检索属于哪一类。**这个分类的意义是给车道定上限**，不是给每份档案打分：
+#: 只有 REACHABLE 类能靠「标题查询」拿到论文；DESCRIPTION 类需要另一条检索路径（或老实标 UNKNOWN）。
+REACHABLE = "REACHABLE"      # 品牌像名称 + 公司可解析 -> "首词" AND "公司"
+NAME_ONLY = "NAME_ONLY"      # 品牌像名称、公司解析不出 -> "整条品牌名"
+DESCRIPTION = "DESCRIPTION"  # 品牌是器械描述，不是名字 -> 标题查询不可能命中
+NO_BRAND = "NO_BRAND"        # 标题里没有品牌字段
+
+
+def classify(parsed: dict) -> str:
+    """Which retrieval route this dossier can use at all."""
+    brands = parsed.get("brands") or []
+    if not brands:
+        return NO_BRAND
+    strong = [brand for brand in brands if head(brand)]
+    if not strong:
+        return DESCRIPTION
+    if parsed.get("company_short"):
+        return REACHABLE
+    return NAME_ONLY
+
+
 def queries(parsed: dict, *, per_brand: int = 2) -> list[str]:
     """The queries worth trying, most specific first, then progressive relaxation.
 
@@ -155,6 +176,7 @@ def from_radar(db: str, *, limit: int = 12) -> list[dict]:
         parsed = parse_title(str(row["title"] or ""))
         parsed["subject"] = str(row["subject"])
         parsed["queries"] = queries(parsed)
+        parsed["class"] = classify(parsed)
         out.append(parsed)
     return out
 
@@ -183,14 +205,53 @@ def probe(plans: list[dict], *, pause: float = 0.4) -> list[dict]:
     return plans
 
 
+def classify_corpus(db: str, *, json_out: bool = False) -> int:
+    """Classify every dossier, so the lane's ceiling is a number instead of a hope."""
+    connection = sqlite3.connect(f"file:{db}?mode=ro", uri=True, timeout=30)
+    connection.row_factory = sqlite3.Row
+    try:
+        rows = connection.execute("SELECT subject, title FROM research_report").fetchall()
+    finally:
+        connection.close()
+    buckets: dict[str, list[dict]] = {REACHABLE: [], NAME_ONLY: [], DESCRIPTION: [], NO_BRAND: []}
+    for row in rows:
+        parsed = parse_title(str(row["title"] or ""))
+        parsed["subject"] = str(row["subject"])
+        parsed["class"] = classify(parsed)
+        buckets[parsed["class"]].append(parsed)
+    total = len(rows) or 1
+    if json_out:
+        print(json.dumps({name: {"count": len(items),
+                                 "examples": [(i["subject"], i["brands"][:1]) for i in items[:5]]}
+                          for name, items in buckets.items()}, ensure_ascii=False, indent=2))
+        return 0
+    print(f"论文车道可达性分类 · {len(rows)} 份档案")
+    for name in (REACHABLE, NAME_ONLY, DESCRIPTION, NO_BRAND):
+        items = buckets[name]
+        share = 100.0 * len(items) / total
+        print(f"  {name:<12}{len(items):>5}  ({share:5.1f}%)")
+    print("\n  说明：只有 REACHABLE 能靠「标题查询」拿到论文；DESCRIPTION 类需要另一条检索路径。")
+    for name in (REACHABLE, DESCRIPTION):
+        sample = buckets[name][:3]
+        if sample:
+            print(f"  {name} 例：")
+            for item in sample:
+                print(f"    {item['subject']:<9}{str(item['brands'][:1])[:60]:<62} 公司={item['company_short']!r}")
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--radar", default=DEFAULT_RADAR)
     parser.add_argument("--limit", type=int, default=12)
     parser.add_argument("--probe", action="store_true", help="真的问 europepmc（默认只推导查询不联网）")
+    parser.add_argument("--classify", action="store_true",
+                        help="对全部档案分类（可达/仅名称/描述/无品牌），给车道上限定数")
     parser.add_argument("--json", action="store_true")
     args = parser.parse_args(argv)
 
+    if args.classify:
+        return classify_corpus(args.radar, json_out=args.json)
     plans = from_radar(args.radar, limit=args.limit)
     if args.probe:
         plans = probe(plans)
