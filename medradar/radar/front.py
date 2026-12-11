@@ -140,7 +140,14 @@ _SCRIPT = """
 def first_screen(*, counters: Sequence[tuple[str, int]] = (),
                   search_action: str = "/search") -> str:
     """The two-column front door. The shell is meaningful without JavaScript; the JS only fills it."""
-    numbers = " · ".join(f"{label} {int(value):,}" for label, value in counters if value)
+    # Nine numbers fit in a dict and do not fit on a line. The masthead keeps the four a reader can act on;
+    # the rest live on /sources, where they are explained. Order is fixed here so the line does not reshuffle
+    # when a count becomes zero.
+    preferred = ("设备注册", "观测", "事件", "研究记录", "批文语料")
+    lookup = dict(counters)
+    ordered = [(label, lookup[label]) for label in preferred if lookup.get(label)]
+    numbers = " · ".join(f"{label} {int(value):,}" for label, value in ordered)
+    numbers = (numbers + " · ") if numbers else ""
     body = f"""
 <h1>一手变化，两栏并读</h1>
 <p class="legend">左栏是产业公开出版了什么，右栏是监管、专利、采购与安全通告里发生了什么。
@@ -150,8 +157,7 @@ def first_screen(*, counters: Sequence[tuple[str, int]] = (),
          aria-label="搜索" autocomplete="off">
   <button type="submit">查看</button>
 </form>
-<p class="legend">{numbers}{' · ' if numbers else ''}
-<span id="two-col-stamp" class="muted"></span></p>
+<p class="legend">{numbers}<span id="two-col-stamp" class="muted"></span></p>
 <div class="twocol">
   <section class="col" data-col="papers" aria-labelledby="col-papers">
     <div class="colhead">
