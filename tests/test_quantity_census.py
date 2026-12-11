@@ -214,6 +214,67 @@ def test_two_different_nouns_in_one_sentence_without_contrast_stay_ambiguous():
     assert disambiguated(html, ["14", "22"]) == ""
 
 
+def test_stall_audit_gap_zero_is_in_sync_not_stalled():
+    """`search index` 连续多晚 indexed:0 但 gap==0 时，是「已同步」不是「停了」。
+
+    stall_audit.audit() 里 `if "gap" in counts and int(counts.get("gap") or 0) == 0`
+    分支把这类步骤放进 in_sync 而非 stalled。若有人删掉这段或把判断写反，
+    第 283 轮实测过的假警报（11 晚 indexed:0 被判停摆，而索引完好）会重现。
+    这里用 monkeypatch 伪造夜间账本，直接验证 verdict 与 in_sync/stalled 的归属。"""
+    from tools import stall_audit
+
+    fake = {
+        "available": True,
+        "dry": False,
+        "interrupted": False,
+        "deltas": [
+            {"step": "search index", "streak": 11, "counts": {"indexed": 0, "gap": 0}},
+        ],
+        "steps": [{"step": "search index"}],
+    }
+
+    import medradar.radar.nightly as nightly
+
+    original = nightly.read
+    nightly.read = lambda _d=None: fake
+    try:
+        result = stall_audit.audit("/nonexistent", nights=3)
+    finally:
+        nightly.read = original
+
+    assert result["verdict"] == "ok", result
+    assert result["stalled"] == [], result["stalled"]
+    assert [r["step"] for r in result["in_sync"]] == ["search index"], result["in_sync"]
+
+
+def test_stall_audit_gap_positive_still_stalls():
+    """gap>0 且连续多晚无新增时，仍必须进 stalled——gap 分支不能把真停摆也放过。"""
+    from tools import stall_audit
+
+    fake = {
+        "available": True,
+        "dry": False,
+        "interrupted": False,
+        "deltas": [
+            {"step": "search index", "streak": 5, "counts": {"indexed": 0, "gap": 42}},
+        ],
+        "steps": [{"step": "search index"}],
+    }
+
+    import medradar.radar.nightly as nightly
+
+    original = nightly.read
+    nightly.read = lambda _d=None: fake
+    try:
+        result = stall_audit.audit("/nonexistent", nights=3)
+    finally:
+        nightly.read = original
+
+    assert result["verdict"] == "stalled", result
+    assert [r["step"] for r in result["stalled"]] == ["search index"], result["stalled"]
+    assert result["in_sync"] == [], result["in_sync"]
+
+
 def test_networks_of_covers_all_six_networks_and_rejects_unknown():
     """networks_of 是页面判断「这条死源让哪块能力变空」的唯一依据。
 
