@@ -48,6 +48,19 @@ def collect(reference: str) -> dict[str, dict[str, str]]:
     out: dict[str, dict[str, str]] = {}
     for row in rows:
         out.setdefault(row["product"], {})[row["name"]] = row["snippet"]
+    # 归档了但没抽到段落的主体也要有一行（sections=0, specs=0）。实测 2026-12-11：142 份文档里有 27 个主体
+    # 没有任何段落，于是 spec_counts 里没有它们的行，research._specs_section 落到「没有行」分支并输出
+    # 「这份 PMA 的 SSED 没有归档在本库」——**对那 27 份是假话**，文档明明在库里。
+    # 有一行 0 才说得出「归档了、但截断后的段落里没有带单位的数值」。
+    connection = sqlite3.connect(f"file:{reference}?mode=ro", uri=True, timeout=30)
+    try:
+        archived = [row[0] for row in connection.execute(
+            "SELECT DISTINCT product_id FROM fda_document"
+            " WHERE submission_kind='pma_ssed' AND product_id IS NOT NULL")]
+    finally:
+        connection.close()
+    for product in archived:
+        out.setdefault(str(product), {})
     return out
 
 

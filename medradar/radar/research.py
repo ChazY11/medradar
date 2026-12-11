@@ -182,8 +182,8 @@ def _specs_section(radar: sqlite3.Connection, subject: str) -> Section:
         # when a row is missing: this submission simply has no archived SSED here. Measured 2026-12-11: 11 PMA
         # SSEDs archived, all 11 written to spec_counts, 17 values in total.
         return _section("specs", "技术参数", UNKNOWN,
-                        gap="这份 PMA 的 SSED 没有归档在本库（本库已归档的 PMA SSED 均已跑过提取）。"
-                            "参数提取通道存在，缺的是文档本身")
+                        gap="本库没有这份 PMA 的 SSED 正文。是「FDA 未公开」还是「尚未采集」，"
+                            "这一页不作判断——判断需要 pdf_link_check 的探测记录")
     if row is not None and subject.startswith("P"):
         # A PMA row comes from snippet sections truncated to 1,200 characters by the extracting node, so the count
         # is a lower bound and the section has to say so - 17 values across 11 devices against 9.5 per device in
