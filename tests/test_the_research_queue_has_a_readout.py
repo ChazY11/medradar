@@ -76,3 +76,25 @@ def test_an_unreadable_reports_table_is_not_zero(tmp_path: Path):
     text = block(str(tmp_path / "r.db"))
     assert "读不出来" in text
     assert "（不是 0 份）" in text, "the reason must say a zero is not being claimed"
+
+
+def test_the_rate_follows_the_current_regime_not_a_long_window(tmp_path: Path):
+    """Measured 2026-12-11: 8 reports/hour right after the fix, but a 6-hour window spanning the idle period
+    computed 1.33/hour and promised a 9.8-hour drain that would really take ~1.6 hours."""
+    # 4 fresh reports + 4 old ones: the long window says 8/6h, the honest current rate is 4/1h
+    db = _db(tmp_path / "r.db", tasks={"PENDING": 13},
+             reports=[0.1, 0.2, 0.3, 0.4, 5.0, 5.1, 5.2, 5.3])
+    data = summary(db, hours=6, recent_hours=1)
+    assert data["last_hour"] == 4
+    assert data["rate_basis"] == "recent"
+    assert data["reports_per_hour"] == 4.0
+    text = block(db)
+    assert "近 1 小时" in text
+    assert "排空约 3.2 小时" in text, text
+
+
+def test_without_recent_output_it_falls_back_and_says_which_window(tmp_path: Path):
+    db = _db(tmp_path / "r.db", tasks={"PENDING": 4}, reports=[3.0, 3.5])
+    data = summary(db, hours=6, recent_hours=1)
+    assert data["rate_basis"] == "window"
+    assert "近 6 小时" in block(db)

@@ -24,8 +24,13 @@ def _ro(path: str | Path) -> sqlite3.Connection:
     return handle
 
 
-def summary(db: str | Path, *, hours: float = 6.0) -> dict:
-    """Queue depth by state, reports total, and how many reports were produced in the last `hours`."""
+def summary(db: str | Path, *, hours: float = 6.0, recent_hours: float = 1.0) -> dict:
+    """Queue depth by state, reports total, and production over two windows.
+
+    **两个窗口，不是越长越好。** 实测 2026-12-11：队列修好之后每小时约 8 份，但近 6 小时窗口跨过了三十轮的
+    空转期，算出 1.33 份/小时，于是排空估计被说成 9.8 小时——**真实约 1.6 小时**。一个跨过状态切换的滚动窗口，
+    报的是过去的状态，不是现在的速率。所以：近 1 小时有产出就用它，没有才回落到长窗口，并把用了哪个窗口写出来。
+    """
     now = datetime.now(timezone.utc)
     connection = _ro(db)
     try:
@@ -33,6 +38,7 @@ def summary(db: str | Path, *, hours: float = 6.0) -> dict:
                   connection.execute("SELECT state, COUNT(*) AS n FROM research_task GROUP BY 1")}
         reports = 0
         recent = 0
+        last_hour = 0
         last_at = None
         try:
             reports = int(connection.execute("SELECT COUNT(*) FROM research_report").fetchone()[0])
@@ -48,17 +54,28 @@ def summary(db: str | Path, *, hours: float = 6.0) -> dict:
                     continue
                 if moment.tzinfo is None:
                     moment = moment.replace(tzinfo=timezone.utc)
-                if (now - moment).total_seconds() / 3600 <= hours:
+                age_hours = (now - moment).total_seconds() / 3600
+                if age_hours <= hours:
                     recent += 1
+                if age_hours <= recent_hours:
+                    last_hour += 1
         except sqlite3.Error:
             # 表不在或列名变了：报告 `—`，不要假装 0 份
             reports = -1
     finally:
         connection.close()
     pending = states.get("PENDING", 0) + states.get("LEASED", 0)
-    per_hour = round(recent / hours, 2) if reports >= 0 and hours > 0 else None
+    if reports < 0:
+        per_hour, basis, basis_hours = None, "unreadable", None
+    elif last_hour > 0:
+        per_hour, basis, basis_hours = round(last_hour / recent_hours, 2), "recent", recent_hours
+    elif hours > 0:
+        per_hour, basis, basis_hours = round(recent / hours, 2), "window", hours
+    else:
+        per_hour, basis, basis_hours = None, "none", None
     return {"states": states, "pending": pending, "reports": reports, "recent": recent,
-            "reports_per_hour": per_hour, "window_hours": hours, "last_report_at": last_at,
+            "last_hour": last_hour, "reports_per_hour": per_hour, "rate_basis": basis,
+            "rate_basis_hours": basis_hours, "window_hours": hours, "last_report_at": last_at,
             "checked_at": now.isoformat(timespec="seconds")}
 
 
@@ -74,13 +91,20 @@ def block(db: str | Path) -> str:
         reports_line = "报告表读不出来（不是 0 份）"
     else:
         rate = "—" if data["reports_per_hour"] is None else f"{data['reports_per_hour']:.2f} 份/小时"
-        reports_line = f"{data['reports']} 份 · 近 {data['window_hours']:.0f} 小时 {data['recent']} 份（{rate}）"
+        window = data.get("rate_basis_hours")
+        if window is None:
+            reports_line = f"{data['reports']} 份 · 速率不明"
+        else:
+            reports_line = (f"{data['reports']} 份 · 近 {window:.0f} 小时 "
+                            f"{data['last_hour'] if data.get('rate_basis') == 'recent' else data['recent']}"
+                            f" 份（{rate}）")
     if data["pending"] == 0:
         drain = "队列已空：没有待研究主体。"
     else:
         # 一次 pass 的产出量是编排参数（worker --limit），这里不猜它，只给「按当前产出速率约几小时」。
         if data["reports_per_hour"]:
-            drain = f"按近 {data['window_hours']:.0f} 小时的产出速率，排空约 {data['pending'] / data['reports_per_hour']:.1f} 小时。"
+            basis = data.get("rate_basis_hours") or data["window_hours"]
+            drain = f"按近 {basis:.0f} 小时的产出速率，排空约 {data['pending'] / data['reports_per_hour']:.1f} 小时。"
         else:
             drain = f"{data['pending']} 条待研究，但近期没有产出——队列在涨，研究没有在跑。"
     return (f'<p class="small muted"><b>L3 研究队列</b> · {states} · {reports_line}<br>{drain}</p>')
