@@ -291,6 +291,56 @@ def from_radar(db: str, *, limit: int = 12, only_class: str | None = None,
     return parsed_rows[:limit]
 
 
+#: 一条命中与器械的关系。**这是「No Evidence, No Claim」在论文车道上的落地点**：
+#: 返回 300 条论文不等于 300 条证据，标题里有没有这台器械的名字才是判据（与 `paper_brand_link` 的
+#: `head_tokens` 规则同一套思路：只认**词**，不认「看起来相关」）。
+NAMES_DEVICE = "names-device"     # 标题里出现品牌词 —— 可用
+COMPANY_ONLY = "company-only"     # 只有公司名，没有器械名 —— 不足以作为这台器械的证据
+OTHER = "other"                   # 两者都没有 —— 查询命中的是别的东西
+
+
+def judge_title(title: str, *, brand: str, company: str) -> tuple[str, str]:
+    """Return (verdict, evidence) for one returned title against one dossier."""
+    text = str(title or "").lower()
+    token = head(brand).lower()
+    if token and token in text:
+        return NAMES_DEVICE, f"标题含品牌词 {head(brand)!r}"
+    first = str(company or "").split()[0].lower() if company else ""
+    if first and len(first) >= 4 and first in text:
+        return COMPANY_ONLY, f"只含公司词 {first!r}"
+    return OTHER, "两者都没有"
+
+
+def read_titles(plans: list[dict], *, per_subject: int = 3, pause: float = 0.4) -> list[dict]:
+    """Fetch the first few returned titles per subject and judge each against the device."""
+    import urllib.parse
+    import urllib.request
+
+    for plan in plans:
+        query = plan.get("probed_query") or (plan["queries"] or [None])[0]
+        hits = plan.get("hits") or 0
+        if not query or not (0 < hits <= 5000):
+            continue
+        url = ("https://www.ebi.ac.uk/europepmc/webservices/rest/search?"
+               + urllib.parse.urlencode({"query": query, "format": "json",
+                                         "pageSize": per_subject, "resultType": "lite"}))
+        try:
+            payload = json.load(urllib.request.urlopen(
+                urllib.request.Request(url, headers={"User-Agent": "medradar/1.0"}), timeout=30))
+        except Exception as error:  # noqa: BLE001
+            plan["titles_error"] = type(error).__name__
+            continue
+        judged = []
+        brand = (plan.get("brands") or [""])[0]
+        for item in (payload.get("resultList", {}).get("result") or []):
+            title = str(item.get("title") or "")
+            verdict, evidence = judge_title(title, brand=brand, company=plan.get("company_short") or "")
+            judged.append({"title": title[:120], "verdict": verdict, "evidence": evidence})
+        plan["titles"] = judged
+        time.sleep(pause)
+    return plans
+
+
 def probe(plans: list[dict], *, pause: float = 0.4) -> list[dict]:
     """Ask europepmc for the first query of each plan and record the hit count."""
     import urllib.parse
@@ -303,13 +353,20 @@ def probe(plans: list[dict], *, pause: float = 0.4) -> list[dict]:
             continue
         url = ("https://www.ebi.ac.uk/europepmc/webservices/rest/search?"
                + urllib.parse.urlencode({"query": query, "format": "json", "pageSize": 1, "resultType": "lite"}))
-        try:
-            payload = json.load(urllib.request.urlopen(
-                urllib.request.Request(url, headers={"User-Agent": "medradar/1.0"}), timeout=30))
-            plan["hits"] = int(payload.get("hitCount") or 0)
-        except Exception as error:  # noqa: BLE001 - an unreachable API is a result, not a crash
-            plan["hits"] = None
-            plan["error"] = type(error).__name__
+        # **「查不到」不是「没有」。** 实测 2026-12-11：连续请求后 europepmc 开始超时，8 份全部返回 —，
+        # 而汇总仍写成「有命中 0/8」——那是把基础设施问题报成了器械问题。现在：重试一次，仍失败则记
+        # hits=None 并在汇总里单列「未能查询」，绝不并入 0。
+        plan["hits"] = None
+        for attempt in range(2):
+            try:
+                payload = json.load(urllib.request.urlopen(
+                    urllib.request.Request(url, headers={"User-Agent": "medradar/1.0"}), timeout=45))
+                plan["hits"] = int(payload.get("hitCount") or 0)
+                plan.pop("error", None)
+                break
+            except Exception as error:  # noqa: BLE001 - an unreachable API is a result, not a crash
+                plan["error"] = type(error).__name__
+                time.sleep(2.0 * (attempt + 1))
         plan["probed_query"] = query
         time.sleep(pause)
     return plans
@@ -356,6 +413,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--radar", default=DEFAULT_RADAR)
     parser.add_argument("--limit", type=int, default=12)
     parser.add_argument("--probe", action="store_true", help="真的问 europepmc（默认只推导查询不联网）")
+    parser.add_argument("--read-titles", type=int, default=0,
+                        help="对可用命中的档案再取回 N 条标题并逐条判定相关性")
     parser.add_argument("--random", dest="random_n", type=int, default=None,
                         help="在该类中随机抽 N 份（配合 --probe 给出无偏命中率）")
     parser.add_argument("--seed", type=int, default=0, help="随机抽样种子，便于复现")
@@ -373,6 +432,8 @@ def main(argv: list[str] | None = None) -> int:
                        random_n=args.random_n, seed=args.seed)
     if args.probe:
         plans = probe(plans)
+    if args.read_titles and args.probe:
+        plans = read_titles(plans, per_subject=args.read_titles)
     if args.json:
         print(json.dumps(plans, ensure_ascii=False, indent=2))
         return 0
@@ -394,15 +455,40 @@ def main(argv: list[str] | None = None) -> int:
     usable = [p for p in plans if 0 < (p.get("hits") or 0) <= BROAD]
     too_broad = [p for p in plans if (p.get("hits") or 0) > BROAD]
     if args.probe:
-        low, high = wilson(len(with_hits), len(plans))
-        ulow, uhigh = wilson(len(usable), len(plans))
-        print(f"\n  有命中：{len(with_hits)}/{len(plans)}  95% 区间 {low * 100:.0f}%–{high * 100:.0f}%"
+        _answered = max(1, len([p for p in plans if p.get("hits") is not None]))
+        low, high = wilson(len(with_hits), _answered)
+        ulow, uhigh = wilson(len(usable), _answered)
+        unreached = [p for p in plans if p.get("hits") is None]
+        answered = len(plans) - len(unreached)
+        print(f"\n  有命中：{len(with_hits)}/{answered}  95% 区间 {low * 100:.0f}%–{high * 100:.0f}%"
               + ("（随机抽样）" if args.random_n else "（便利抽样，不是命中率）"))
-        print(f"  可用命中（1–{BROAD} 条）：{len(usable)}/{len(plans)}"
+        print(f"  可用命中（1–{BROAD} 条）：{len(usable)}/{answered}"
               f"  95% 区间 {ulow * 100:.0f}%–{uhigh * 100:.0f}%")
+        if unreached:
+            print(f"  **未能查询**（API 超时/拒绝，不能算 0）：{len(unreached)} 份 "
+                  f"{[(p['subject'], p.get('error')) for p in unreached][:4]}")
         if too_broad:
             names = [(p['subject'], p['hits']) for p in too_broad]
             print(f"  过宽（等于没检索，不能交付）：{len(too_broad)} 份 {names[:4]}")
+        if args.read_titles:
+            tally: dict[str, int] = {}
+            for plan in plans:
+                for item in plan.get("titles") or []:
+                    tally[item["verdict"]] = tally.get(item["verdict"], 0) + 1
+            total = sum(tally.values())
+            print(f"\n  逐条读标题（{total} 条）：{tally}")
+            for plan in plans:
+                shown = plan.get("titles") or []
+                if not shown:
+                    continue
+                print(f"\n  {plan['subject']}  查询 {plan.get('probed_query')}")
+                for item in shown:
+                    print(f"    [{item['verdict']:<13}] {item['title'][:76]}")
+            named = tally.get(NAMES_DEVICE, 0)
+            if total:
+                low, high = wilson(named, total)
+                print(f"\n  标题里点名这台器械：{named}/{total}"
+                      f"  95% 区间 {low * 100:.0f}%–{high * 100:.0f}%")
     return 0
 
 
