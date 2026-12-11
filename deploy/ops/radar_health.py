@@ -202,7 +202,10 @@ def main():
         pipeline["state"] = _worst(pipeline["checks"])
         product["checks"] = [by_id[key] for key in
                              ("ledger_integrity", "ledger_writable", "upstream_lag",
-                              "source_throughput") if key in by_id]
+                              "source_throughput", "coverage_trust") if key in by_id]
+        # Round 757 (EVOLUTION-002 R57). `coverage_trust` asks whether the coverage indicator itself can be trusted:
+        # a branch that stops firing still prints `OK` for everything, and that looks exactly like health. It reads
+        # the daily proof file instead of re-copying a 1.2 GB ledger inside this script.
         # Round 744 (EVOLUTION-002 R34). upstream_lag is a product check: `we cannot see what has been
         # published` is the product failing. It was in `system_status()` but not in this whitelist, and a
         # check that exists but is not listed is a check nobody reads.

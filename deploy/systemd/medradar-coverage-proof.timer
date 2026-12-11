@@ -1,0 +1,11 @@
+[Unit]
+Description=Daily: prove the coverage indicator's verdict branches still fire
+
+[Timer]
+OnCalendar=*-*-* 04:20:00
+RandomizedDelaySec=600
+Persistent=true
+Unit=medradar-coverage-proof.service
+
+[Install]
+WantedBy=timers.target
