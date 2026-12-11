@@ -6,6 +6,15 @@
 按尾部数比例，等于用一个滚动窗口去评价一条永远够不到的长尾。所以本工具先看**头部**：
 每个源**最新一条**事件是什么时候被核对的。头部陈旧才是真问题，尾部陈旧是窗口的正常结果。
 
+**第四件事：证据必须是能证明「看过」的那种（R48）。** R47 的判据是「扫描行最近跑了、ound=0」。实测
+2026-12-11：
+ews、
+ss_media 这两步的 ound 字段**永远是 0**，真正的产出写在备注里的 
+ew=/upd=——
+用 ound==0 当证据，会把整片新闻源的陈旧判成「上游安静」，制造一次虚假的全绿。而且被节奏闸门跳过的行
+（备注 skipped by cadence）也不是「看过」。于是收紧为四条同时成立：ok · 6 小时内 · stored==0 且
+updated==0 · 备注不是跳过。少一条就只算「没证据」，判回 STALE-HEAD。
+
 **第三件事：安静不等于没在看（R47）。** R46 把 `sec_edgar` 判成 STALE-HEAD（头部 59 小时）。查下去发现扫描
 每两小时都在跑、每次 `found=0`，而把窗口放宽到 30 天，最新一条 8-K 就是 12-03——**那 8 家公司在观察名单上确实
 八天没报备**。所以「头部陈旧」有两种：源自己没新东西（`QUIET-UPSTREAM`）、和我们真的没在看（`STALE-HEAD`）。
@@ -29,6 +38,8 @@ import json
 import sqlite3
 import sys
 from datetime import datetime, timezone
+
+from medradar.intelligence.events.steps import step_for
 from pathlib import Path
 
 DEFAULT_DB = "/srv/medradar/data/radar/radar.db"
@@ -77,6 +88,7 @@ def _scan_evidence(path: str | Path, now: datetime) -> dict[str, dict]:
         previous = out.get(source)
         if previous is None or stamp > previous["at"]:
             out[source] = {"at": stamp, "found": int(row.get("found") or 0),
+                           "stored": int(row.get("stored") or 0), "updated": int(row.get("updated") or 0),
                            "ok": bool(row.get("ok")), "note": str(row.get("note") or "")[:60]}
     for source, row in out.items():
         row["age_hours"] = round((now - row["at"]).total_seconds() / 3600, 1)
@@ -116,10 +128,20 @@ def coverage(db: str, *, stale_hours: float = STALE_HEAD_HOURS,
             elif age is None:
                 verdict = "NO-STAMP"
             elif age > limit:
-                # 头部陈旧，但**最近一次扫描跑了而且报 0** → 上游安静，不是我们没在看。
-                proof = scans.get(str(row["source_id"]))
+                # 头部陈旧，但**最近一次扫描跑了、而且真的什么都没产出** → 上游安静，不是我们没在看。
+                # 用**步骤标签**而不是源 id：news_medcity 骑在 news 这一步上，那也是唯一存在的行。
+                # R44 为节奏审计学过同一条事实，现在它只有一份定义
+                # （medradar/intelligence/events/steps.py），第二个工具不可能再学错一次。
+                proof = scans.get(step_for(str(row["source_id"])))
                 watched = (proof is not None and proof["ok"]
-                           and proof["age_hours"] <= QUIET_PROOF_HOURS and proof["found"] == 0)
+                           and proof["age_hours"] <= QUIET_PROOF_HOURS
+                           # 三个计数**都为 0** 才算「跑了且没有产出」。
+                           # `found` 对有些步骤是死字段（永远 0），所以它不能单独构成证据，
+                           # 但也不能被忽略：一个报 found=3 却 stored=0 的扫描是「看见了却没留下」，
+                           # 那正是问题在我们这一侧的情形。
+                           and proof["found"] == 0
+                           and proof["stored"] == 0 and proof["updated"] == 0
+                           and not proof["note"].startswith("skipped by cadence"))
                 verdict = "QUIET-UPSTREAM" if watched else "STALE-HEAD"
             else:
                 verdict = "OK"
