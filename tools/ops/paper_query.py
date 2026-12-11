@@ -212,10 +212,10 @@ def from_radar(db: str, *, limit: int = 12, only_class: str | None = None,
         # 需要分类或随机抽样时读全量；只有普通列表才截断。
         if only_class or random_n is not None:
             rows = connection.execute(
-                "SELECT subject, title FROM research_report ORDER BY generated_at DESC").fetchall()
+                "SELECT subject, title FROM research_report ORDER BY subject").fetchall()
         else:
             rows = connection.execute(
-                "SELECT subject, title FROM research_report ORDER BY generated_at DESC LIMIT ?",
+                "SELECT subject, title FROM research_report ORDER BY generated_at DESC, subject LIMIT ?",
                 (int(limit),)).fetchall()
     finally:
         connection.close()
@@ -228,6 +228,9 @@ def from_radar(db: str, *, limit: int = 12, only_class: str | None = None,
         if only_class and parsed["class"] != only_class:
             continue
         parsed_rows.append(parsed)
+    # **种子要复现，就必须先有确定的总体顺序。** 实测 2026-12-11：402 份报告是同一批 pass 生成的，
+    # generated_at 大量并列，ORDER BY generated_at DESC 的次序在两次运行之间不同，于是同一个
+    # --seed 抽到不同的 20 份（一次 13/20 可用，一次 0/20）。抽样前先按 subject 定序。
     if random_n is not None:
         # **随机抽样，不是前 N 条。** 报告按生成时间排序，前 N 条是「最近研究的」而不是「代表性的一组」；
         # R71 抽到 5 条就下过 3/5 的结论，那是便利抽样。
