@@ -123,3 +123,15 @@ def test_two_different_nouns_in_one_sentence_without_contrast_stay_ambiguous():
 
     html = "<p><b>14</b> 个法人，<b>22</b> 个 DUNS</p>"
     assert disambiguated(html, ["14", "22"]) == ""
+
+
+def test_same_noun_two_values_in_one_sentence_without_contrast_stay_ambiguous():
+    """同一名词在一句里出现两个值、却没有任何对比词时，必须返回空串。
+
+    disambiguated() 的 _DISAMBIGUATORS 含「共」「目标」等宽词；若有人把「个」类
+    词或整页扫描塞进去，同名词两值同句无对比词会被误判为已说清——这正是
+    「14 个法人 vs 22 个法人」那类含混的形状。"""
+    from tools.ops.quantity_census import disambiguated
+
+    html = "<p><b>14</b> 个法人，<b>22</b> 个法人</p>"
+    assert disambiguated(html, ["14", "22"]) == ""
