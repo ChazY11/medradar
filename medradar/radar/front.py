@@ -107,11 +107,19 @@ _SCRIPT = """
     <span>${esc(shown)}</span></span></li>`;
   };
 
-  const event = (it) => `<li><span class="t">${it.url
+  // Two clocks, printed as two clocks: the world's date (or 生效 when a contract start is in the future) and when
+  // we saw it. The column used to print only `date`, so three procurement awards showed "2027-01-01" with no
+  // explanation of what that date was.
+  const event = (it) => {
+    const world = it.date ? (it.date_in_future ? `生效 ${it.date}` : it.date) : "";
+    const seen = it.detected_at ? ago(it.detected_at) : "";
+    return `<li><span class="t">${it.url
       ? `<a href="${esc(it.url)}" rel="noopener">${esc(it.title)}</a>` : esc(it.title)}</span>
     <span class="meta"><span class="pill">${esc(it.label || it.event_type || "事件")}</span>
-    <span>${esc(it.date || "")}</span>
-    <span>${esc(it.source || "")}</span></span></li>`;
+    ${world ? `<span>${esc(world)}</span>` : ""}
+    ${seen ? `<span class="muted">发现于 ${esc(seen)}</span>` : ""}
+    <span class="muted">${esc(it.source || "")}</span></span></li>`;
+  };
 
   const load = async (col, url, shape) => {
     try {
@@ -128,7 +136,7 @@ _SCRIPT = """
   // The window is printed in the column head; the query uses the same window so the two cannot disagree.
   const DAYS = 1;
   load("papers", `/api/radar/feed?record_type=publication&limit=14&scope=latest`, paper);
-  load("events", `/api/radar/events?days=${DAYS}&limit=14`, event);
+  load("events", `/api/radar/events?days=${DAYS}&limit=14&basis=detected`, event);
 
   const stamp = document.getElementById("two-col-stamp");
   if (stamp) stamp.textContent = "最近一次刷新 " + new Date().toLocaleTimeString("zh-CN",
