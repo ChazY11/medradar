@@ -129,8 +129,27 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--json", action="store_true")
     parser.add_argument("--write", default="",
                         help="把结果写进这个文件，供 /ops 读取（定时器用）")
+    parser.add_argument("--prove-verdicts", action="store_true",
+                        help="在真实探针的副本上逐条证伪 SAME/BEHIND/过期/缺失 四种判定")
     args = parser.parse_args(argv)
 
+    if args.prove_verdicts:
+        target = args.write or "/srv/medradar/data/radar/upstream_lag.json"
+        results = prove_verdicts(target)
+        if args.json:
+            print(json.dumps(results, ensure_ascii=False, indent=2))
+        else:
+            print(f"上游滞后 · 逐分支反向检验（依据 {target} 的真实形状）")
+            for item in results:
+                mark = "ok  " if item["ok"] else "MISS"
+                print(f"  [{mark}] {item['branch']:<26} 期望 {item['expected']:<14}"
+                      f" 实际 {str(item['got']):<14} {item['note']}")
+        missing = [item["branch"] for item in results if not item["ok"]]
+        if missing:
+            print(f"  **未触发**：{missing}——这些判定不能算数。")
+            return 1
+        print("  四条判定全部触发：结论来自测量，不是信念。")
+        return 0
     report = measure(args.db, only=args.source)
     if args.write:
         # The timer's contract: one JSON file that /ops reads. The page must not make outbound calls while
@@ -156,6 +175,95 @@ def main(argv: list[str] | None = None) -> int:
     else:
         print("\n  没有落后的源：上游最新一条我们都有。延迟是**上游发布滞后**，不是我们的抓取。")
     return 0
+
+
+def prove_verdicts(write_path: str) -> list[dict]:
+    """Falsify the upstream-lag verdicts on **real-shaped probe files**.
+
+    Round 760 (EVOLUTION-002 R60). `coverage_trust` and the supply verdicts have been through this; `upstream_lag` had
+    not. It is the only check that consumes a probe file, so the thing to prove is that a file saying "this source is
+    behind" actually reaches FAIL and the ops page - not merely that the file parses.
+
+    Each case builds a copy of the live probe, changes one field, and asks `health._upstream_lag` what it thinks.
+    """
+    import json as _json
+    import shutil
+    import tempfile
+
+    from medradar.radar.health import FAIL, PASS, UNDETERMINED, _upstream_lag
+    from datetime import datetime, timezone
+    from pathlib import Path
+
+    class _Ledger:
+        def __init__(self, directory: str) -> None:
+            self.path = Path(directory) / "radar.db"
+
+    source = Path(write_path)
+    if not source.is_file():
+        return [{"branch": "probe-present", "expected": "present", "got": "absent", "ok": False,
+                 "note": f"{source} 不存在：先让定时器跑一次"}]
+    live = _json.loads(source.read_text(encoding="utf-8"))
+    rows = live.get("rows") or []
+    if not rows:
+        return [{"branch": "probe-has-rows", "expected": "rows", "got": "none", "ok": False,
+                 "note": "探针里没有任何源"}]
+
+    workdir = Path(tempfile.mkdtemp(prefix="upstream-prove-"))
+    results: list[dict] = []
+
+    def _case(branch: str, expected: str, got: str | None, note: str = "") -> None:
+        results.append({"branch": branch, "expected": expected, "got": got, "ok": got == expected, "note": note})
+
+    def _probe(name: str, mutate) -> str:
+        payload = _json.loads(source.read_text(encoding="utf-8"))
+        mutate(payload)
+        # 每个 case 一个目录，文件名必须是 upstream_lag.json：_upstream_lag 只认这个名字。
+        directory = workdir / name.replace(".json", "")
+        directory.mkdir(parents=True, exist_ok=True)
+        (directory / "upstream_lag.json").write_text(
+            _json.dumps(payload, ensure_ascii=False), encoding="utf-8")
+        return str(directory)
+
+    try:
+        # 1) 所有源都一样 -> PASS
+        def _all_same(payload: dict) -> None:
+            for row in payload.get("rows") or []:
+                row["verdict"] = "SAME"
+                row["upstream_ahead_days"] = 0
+                row["error"] = None
+
+        directory = _probe("same.json", _all_same)
+        check = _upstream_lag(_Ledger(directory), datetime.now(timezone.utc))
+        _case("all SAME -> PASS", str(PASS), check["status"], "从真实探针复制并统一改写")
+
+        # 2) 一个源落后 -> FAIL(MAJOR)
+        def _one_behind(payload: dict) -> None:
+            first = (payload.get("rows") or [])[0]
+            first["verdict"] = "BEHIND"
+            first["upstream_ahead_days"] = 12
+            first["error"] = None
+            first["upstream_newest"] = "2026-12-11"
+
+        directory = _probe("behind.json", _one_behind)
+        check = _upstream_lag(_Ledger(directory), datetime.now(timezone.utc))
+        _case("one BEHIND -> FAIL", str(FAIL), check["status"], "真实探针 + 一个源被标成 BEHIND")
+
+        # 3) 探针过期 -> UNDETERMINED（不是 PASS）
+        def _stale(payload: dict) -> None:
+            payload["checked_at"] = "2020-01-01T00:00:00+00:00"
+
+        directory = _probe("stale.json", _stale)
+        check = _upstream_lag(_Ledger(directory), datetime.now(timezone.utc))
+        _case("stale probe -> UNDETERMINED", str(UNDETERMINED), check["status"], "探针时间戳推到 2020")
+
+        # 4) 文件缺失 -> UNDETERMINED
+        empty = workdir / "empty"
+        empty.mkdir()
+        _case("no probe -> UNDETERMINED", str(UNDETERMINED),
+              _upstream_lag(_Ledger(str(empty)), datetime.now(timezone.utc))["status"], "目录里没有 upstream_lag.json")
+        return results
+    finally:
+        shutil.rmtree(workdir, ignore_errors=True)
 
 
 if __name__ == "__main__":
