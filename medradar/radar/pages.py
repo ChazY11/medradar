@@ -3898,10 +3898,10 @@ def _inventory_block(rows: Sequence[Mapping[str, Any]]) -> str:
         if size:
             size_text = f"{int(size) / (1024 * 1024):.1f} MB"
         elif row.get("files") is not None:
-            size_text = (f'≥{n(row.get("files"))} 个文件（只数到这里）' if row.get("files_capped")
-                         else f'{n(row.get("files"))} 个文件')
-        else:
-            size_text = "—"
+            # 第 293 轮实测：`data_inventory._walk` 按**文档后缀**过滤后计数（`_DOC_SUFFIXES`），
+            # 而这一列写「个文件」。510(k) 语料每份存正文＋边车，文件数≠文档数。
+            size_text = (f'≥{n(row.get("files"))} 个文档（只数到这里）' if row.get("files_capped")
+                     else f'{n(row.get("files"))} 个文档')
         stale = row.get("stale")
         expected = row.get("expected_hours")
         # Say how often it is *supposed* to change. A bare age cannot be judged without it: 30 hours is fine for the
@@ -3927,9 +3927,9 @@ def _inventory_block(rows: Sequence[Mapping[str, Any]]) -> str:
         note = ('<p class="small muted">有的路径不在：那份数据没有生成，或者不在这台机器上。'
                 '这不是「没有数据」，是「没有那份文件」。</p>')
     return ('<h2 id="store">数据库存</h2>'
-            '<p class="muted small">每份数据的体积、文件数与最后更新。只读 stat，不打开数据库，'
+            '<p class="muted small">每份数据的体积、文档数与最后更新。只读 stat，不打开数据库，'
             '所以这张表不会锁住任何东西。</p>'
-            '<div class="card"><table><thead><tr><th>数据</th><th>体积 / 文件数</th>'
+            '<div class="card"><table><thead><tr><th>数据</th><th>体积 / 文档数</th>'
             '<th>最后更新</th><th>回答什么</th></tr></thead><tbody>'
             + "".join(body_rows) + "</tbody></table></div>" + note)
 
