@@ -68,7 +68,11 @@ CREATE TABLE IF NOT EXISTS fda_document_section (
     heading_text    TEXT,                       -- 文件里实际出现的标题原样（可能是中文/变体）
     char_start      INTEGER NOT NULL,
     char_end        INTEGER NOT NULL,
-    snippet         TEXT NOT NULL,              -- 原文片段，供人工核对
+    snippet         TEXT NOT NULL,              -- 原文片段，供人工核对（1,200 字上限）
+    -- Round 776 (EVOLUTION-002 R87). **加一列，不改 snippet 的语义。** 实测 2026-12-11：数值落在段落第 1,200 字
+    -- 之后，于是 P010033 全文 21 条、截断后 0 条；P030053 全文 90 条、截断后 0 条。snippet 继续给页面做人工核对，
+    -- body 供抽取读全文——两件事混在一列上，改语义会让别的页面悄悄变样。
+    body            TEXT,
     UNIQUE (document_id, section_name, char_start)
 );
 
@@ -153,10 +157,14 @@ class Document:
 
 
 def connect(path: str | Path) -> sqlite3.Connection:
-    """打开并确保表存在。调用方负责关闭。"""
+    """打开并确保表存在（含老库的 `body` 列迁移）。调用方负责关闭。"""
     connection = sqlite3.connect(str(path))
     connection.execute("PRAGMA foreign_keys = ON")
     connection.executescript(SCHEMA)
+    # `CREATE TABLE IF NOT EXISTS` 不会给已存在的表加列，老库需要显式迁移。
+    columns = {row[1] for row in connection.execute("PRAGMA table_info(fda_document_section)")}
+    if "body" not in columns:
+        connection.execute("ALTER TABLE fda_document_section ADD COLUMN body TEXT")
     connection.commit()
     return connection
 
@@ -315,10 +323,10 @@ def store_sections(connection: sqlite3.Connection, document_id: int,
         body = str(section.get("body") or "")
         connection.execute(
             "INSERT OR IGNORE INTO fda_document_section"
-            " (document_id, section_name, heading_text, char_start, char_end, snippet)"
-            " VALUES (?,?,?,?,?,?)",
+            " (document_id, section_name, heading_text, char_start, char_end, snippet, body)"
+            " VALUES (?,?,?,?,?,?,?)",
             (document_id, str(section["section_name"]), str(section.get("heading_text") or ""),
-             int(section["char_start"]), int(section["char_end"]), body[:SNIPPET_LIMIT]),
+             int(section["char_start"]), int(section["char_end"]), body[:SNIPPET_LIMIT], body),
         )
         written += connection.total_changes
     connection.commit()

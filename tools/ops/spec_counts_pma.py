@@ -40,7 +40,9 @@ def collect(reference: str) -> dict[str, dict[str, str]]:
     connection.row_factory = sqlite3.Row
     try:
         rows = connection.execute(
-            "SELECT d.product_id AS product, s.section_name AS name, s.snippet AS snippet"
+            # 抽取读 ody（完整段落体），老行没有 body 时回落到 snippet——**上限不再是抽取的边界**。
+            "SELECT d.product_id AS product, s.section_name AS name,"
+            " COALESCE(s.body, s.snippet) AS snippet"
             " FROM fda_document_section s JOIN fda_document d ON d.document_id = s.document_id"
             " WHERE d.submission_kind = 'pma_ssed' AND s.snippet IS NOT NULL").fetchall()
     finally:
@@ -124,7 +126,7 @@ def main(argv: list[str] | None = None) -> int:
     else:
         print(f"PMA SSED：{stats['products']} 台 · 有参数 {stats['with_specs']} 台 · "
               f"参数 {stats['specs']} 条 · 丢弃 {stats['rejected']} 条 · 写入 {stats['written']} 行"
-              f"（snippet 截断 1,200 字，数值是下界）")
+              f"（读完整段落体 body，老行回落到 1,200 字 snippet）")
     return 0
 
 
