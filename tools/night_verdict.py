@@ -96,6 +96,17 @@ def verdict(directory: str | Path | None = None, *, allow_dry: bool = False) -> 
                 "finished": True,
                 "reason": ("这次运行跨了一次发布（release 变了），"
                            f"其中 {len(others)} 步不是 ok 无法归因——重跑一次才知道")}
+    # 第 277 轮：`deploy drift` 的备注写着「这次没有量到 drift（不是「有 drift」）」——
+    # 那是**量不了**，不是失败。若所有非 ok 的步骤都自述「量不了」，这一夜就无法判断，
+    # 而不是「失败了」：一个红叉会让人以为夜里出了事，实际是它没能测。
+    _CANNOT_SAY = ("没有量到", "量不了", "无法判断", "读不出", "拿不到")
+    if failed and all(
+            any(marker in str(step.get("note") or "") for marker in _CANNOT_SAY)
+            for step in steps if step.get("step") in failed):
+        return {"verdict": "invalid", "failed": failed, "steps": len(steps), "run": run,
+                "finished": True,
+                "reason": (f"跑完了，但 {len(failed)} 步自述「量不了」（不是失败）："
+                           f"{'、'.join(failed[:6])}")}
     if failed:
         return {"verdict": "failed", "reason": f"跑完了，但有 {len(failed)} 步不是 ok",
                 "failed": failed, "steps": len(steps), "run": run, "finished": True}

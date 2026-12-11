@@ -40,3 +40,28 @@ def test_plain_failures_still_fail(tmp_path):
         {"at": at(5), "step": "done", "ok": True, "run": "r2", "note": ""},
     ])
     assert night_verdict.verdict(tmp_path)["verdict"] == "failed"
+
+def test_a_step_that_says_it_could_not_measure_is_not_a_failure(tmp_path):
+    """`deploy drift` 的备注写着「这次没有量到 drift（不是「有 drift」）」——那是量不了。"""
+    now = datetime.now(timezone.utc)
+    at = lambda minutes: (now - timedelta(minutes=minutes)).isoformat()  # noqa: E731
+    _write(tmp_path / "nightly.jsonl", [
+        {"at": at(30), "step": "deploy drift", "ok": False, "run": "r3",
+         "note": "deploy_drift.py 退出 1，这次没有量到 drift（不是「有 drift」）"},
+        {"at": at(5), "step": "done", "ok": True, "run": "r3", "note": ""},
+    ])
+    result = night_verdict.verdict(tmp_path)
+    assert result["verdict"] == "invalid", result
+    assert "量不了" in result["reason"]
+
+
+def test_a_real_failure_still_fails_even_next_to_a_cannot_say(tmp_path):
+    now = datetime.now(timezone.utc)
+    at = lambda minutes: (now - timedelta(minutes=minutes)).isoformat()  # noqa: E731
+    _write(tmp_path / "nightly.jsonl", [
+        {"at": at(30), "step": "deploy drift", "ok": False, "run": "r4",
+         "note": "这次没有量到 drift（不是「有 drift」）"},
+        {"at": at(20), "step": "papers:index", "ok": False, "run": "r4", "note": "写入失败"},
+        {"at": at(5), "step": "done", "ok": True, "run": "r4", "note": ""},
+    ])
+    assert night_verdict.verdict(tmp_path)["verdict"] == "failed"
