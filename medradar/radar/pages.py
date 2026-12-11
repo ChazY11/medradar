@@ -5191,6 +5191,8 @@ def device_dossier(timeline: Any, *, query: str, store: Any = None,
     _other = int(getattr(trials, "group_other", 0) or 0)
     _academic = int(getattr(trials, "other_academic", 0) or 0)
     _samples = [str(x) for x in (getattr(trials, "academic_samples", None) or [])][:3]
+    _keys = int(getattr(trials, "group_keys", 0) or 0)
+    _union = int(getattr(trials, "group_union", 0) or 0)
     _total_trials = int(getattr(trials, "trials", 0) or 0)
     if _total_trials and (_own or _other):
         _share = _own / _total_trials * 100
@@ -5202,7 +5204,14 @@ def device_dossier(timeline: Any, *, query: str, store: Any = None,
                + (f'，例如 {esc("、".join(_samples))}' if _samples else '')
                + '）' if _academic else '')
             + '——「集团级」只意味着这些是<b>按公司名检索出来的试验</b>，'
-            '不等于集团法人拥有；其它申报人里既有子公司，也有医院、大学与个人研究者。</p>')
+            '不等于集团法人拥有；其它申报人里既有子公司，也有医院、大学与个人研究者。'
+            # 第 289 轮实测：`PITON™ TRI-ADAPTOR` 卡片写「1,678（集团级）」，而这是**一个查询名**的数；
+            # 同集团四个查询名并集是 1,682。读者把「集团级」读成全集团，差的那 4 个就悄悄丢了。
+            + ((f' 另外，这 {n(_total_trials)} 条只是查询名 '
+                f'<code>{esc(str(getattr(trials, "sponsor", "") or ""))}</code> 一个口径；'
+                f'本集团共 <b>{_keys}</b> 个查询名，名称族并集是 <b>{n(_union)}</b> 个不同的试验。')
+               if _keys > 1 and _union and _union != _total_trials else '')
+            + '</p>')
 
     # Round 678. **The trials table has no condition field, and a reader looking for competitors by indication
     # would assume it does.**
