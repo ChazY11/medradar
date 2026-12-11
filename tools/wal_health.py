@@ -22,6 +22,22 @@ def mb(path: str) -> float:
         return 0.0
 
 
+def _belongs_to_a_medradar_unit(pid: str) -> bool:
+    """这个进程是不是某个 `medradar-*.service` 的（含它的子进程 / worker）。
+
+    第 279 轮实测：`medradar-radar-web.service` 派生的两个 multiprocessing worker
+    （cmdline 是 `python -B -c from multiprocessing.spawn import spawn_main …`）被判成
+    「服务之外的进程持着参考库」。旧规则靠 cmdline 里有没有 `medradar.product.web` 认亲，
+    而 worker 的 cmdline 根本没有那个串。**认亲要看 cgroup，不是看命令行。**
+    """
+    try:
+        with open(f"/proc/{pid}/cgroup", encoding="utf-8", errors="replace") as handle:
+            text = handle.read()
+    except OSError:
+        return False
+    return "medradar-" in text
+
+
 def holders() -> list[str]:
     """持有该库文件且不是服务本身的进程。返回 "pid 命令" 字符串。"""
     out: list[str] = []
@@ -34,7 +50,8 @@ def holders() -> list[str]:
         if len(parts) < 3:
             continue
         pid, _elapsed, cmd = parts
-        if "medradar.product.web" in cmd:
+        # 认亲两条都要：cmdline 会被 worker 改掉，cgroup 才是它归属的账。
+        if "medradar.product.web" in cmd or _belongs_to_a_medradar_unit(pid):
             continue
         try:
             fds = os.listdir(f"/proc/{pid}/fd")
