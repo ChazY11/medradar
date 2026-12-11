@@ -23,7 +23,9 @@ def _text() -> str:
 
 def test_the_publish_script_takes_a_host_side_lock():
     text = _text()
-    assert "flock -w 900 /tmp/medradar-deploy.lock" in text
+    # 锁路径现在走变量（第 300 轮为了加空壳自检），断言跟着改——不放宽：路径与 flock 都还要在。
+    assert 'LOCK=/tmp/medradar-deploy.lock' in text
+    assert 'exec flock -w 900 "$LOCK" sh "$0" "$@"' in text
     assert "MEDRADAR_DEPLOY_LOCKED" in text
 
 
@@ -45,3 +47,13 @@ def test_the_script_still_starts_with_a_shebang_and_no_bom():
     raw = SCRIPT.read_bytes()
     assert raw[:2] == b"#!", raw[:8]
     assert not raw.startswith(b"\xef\xbb\xbf")
+
+
+def test_a_non_file_at_the_lock_path_is_reported_with_its_fix():
+    """Round 299: a test step of mine created a *directory* at the lock path, and flock then
+    failed on every publish with only 「拿不到锁」 to go on. The script now says what it sees
+    and how to clear it."""
+    text = _text()
+    assert '[ -e "$LOCK" ] && [ ! -f "$LOCK" ]' in text
+    assert "rmdir $LOCK || rm -f $LOCK" in text
+    assert "exit 6" in text

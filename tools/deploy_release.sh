@@ -3,9 +3,18 @@
 # 生产上的 DEPLOYED_SHA 在几分钟里被先后改写两次（d231470b -> 05879051），
 # 谁最后写谁生效，而两边都以为自己成功了。锁必须在这里（主机侧、唯一入口），
 # 因为竞争者不在同一台机器上，客户端本地锁管不到对方。
+LOCK=/tmp/medradar-deploy.lock
 if [ "${MEDRADAR_DEPLOY_LOCKED:-0}" != "1" ] && command -v flock >/dev/null 2>&1; then
+    # 第 300 轮：`flock` 要的是**一个文件**。有人（我自己，第 299 轮测试时）在同名路径上建过
+    # 目录，flock 随后每次都失败，而失败信息只会说「拿不到锁」——看不出是被一个目录挡住。
+    # 所以先把空壳状态说清楚，并给出可直接执行的修法。
+    if [ -e "$LOCK" ] && [ ! -f "$LOCK" ]; then
+        echo "说不了：$LOCK 存在但不是普通文件（可能是上次误建的目录）" >&2
+        echo "修法：rmdir $LOCK || rm -f $LOCK" >&2
+        exit 6
+    fi
     export MEDRADAR_DEPLOY_LOCKED=1
-    exec flock -w 900 /tmp/medradar-deploy.lock sh "$0" "$@"
+    exec flock -w 900 "$LOCK" sh "$0" "$@"
 fi
 # Publish a release tree onto this host and prove it afterwards.
 #
