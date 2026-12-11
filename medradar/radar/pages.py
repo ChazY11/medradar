@@ -13703,6 +13703,16 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
                     body = body.replace("</body>", block + "</body>", 1)
         except Exception:  # noqa: BLE001 - an operator page must render even when L3 is empty
             pass
+        # Round 764 (EVOLUTION-002 R64). The L3 block above renders **only when reports exist**, so an empty queue
+        # looked exactly like a healthy one - which is how the queue stayed empty for ~30 rounds with nobody able to
+        # say so from this page. Depth, throughput and drain are now printed, including "queue empty" as its own
+        # statement rather than silence.
+        try:
+            from .research_readout import block as _research_readout_block
+
+            body = body.replace("</body>", _research_readout_block(service.paths.ledger) + "</body>", 1)
+        except Exception as error:  # noqa: BLE001 - a readout is not worth a 500
+            quiet.note("ops@research-readout", error)
         return HTMLResponse(body)
 
     @router.get("/trials", response_class=HTMLResponse)
