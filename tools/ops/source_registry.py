@@ -110,6 +110,10 @@ EVENT_SOURCES = {
     "news_mdo": {
         "adapter": "medradar/intelligence/events/news_rss.py + tools/ops/scan_news_leads.py",
         "covers": "Medical Design & Outsourcing RSS（线索层）",
+        # 第 301 轮：这个源在 `source_state` 里没有行，于是被「一律 6 小时」判成停摆 16 小时。
+        # 它的实际节奏由 `news` 这一步决定（`feeds.py` 记录过 8 天的观测节奏）。显式声明后，
+        # 检查器按 2×24 小时判——不是放宽，是用对尺子。
+        "cadence_hours": 24,
         "evidence": "round 116 实测：Velosity 完成收购 Lucid、nPhase 发布平台",
     },
     "news_prnews_health": {
