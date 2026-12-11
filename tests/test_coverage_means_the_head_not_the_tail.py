@@ -86,3 +86,61 @@ def test_one_late_row_does_not_make_a_source_stale(tmp_path: Path):
         ("a", "2026-11-01", (NOW - timedelta(days=40)).isoformat()),
     ])
     assert _row(coverage(db), "a")["verdict"] == "OK"
+
+
+def test_the_staleness_threshold_follows_the_source_own_rhythm(tmp_path: Path):
+    """health_canada publishes every ~85 days; a 59-hour head is normal for it, not stale.
+
+    R47 used `declared 24h x 2.5 = 60h`, so its verdict flipped between OK and STALE-HEAD across rounds -
+    the coefficient was speaking, not the data. The ruler is now the measured p90 gap.
+    """
+    connection = sqlite3.connect(tmp_path / "r.db")
+    connection.execute("CREATE TABLE intel_event (event_id TEXT, source_id TEXT, source_published_at TEXT,"
+                       " event_date TEXT, first_detected_at TEXT, last_verified_at TEXT)")
+    # three publication days ~85 apart, newest 59h old
+    for index, days_ago in enumerate((59 / 24, 85, 170)):
+        day = (NOW - timedelta(days=days_ago)).isoformat()
+        connection.execute("INSERT INTO intel_event VALUES (?,?,?,?,?,?)",
+                           (f"e{index}", "slow", day, day, day, day))
+    connection.execute("CREATE TABLE source_state (source_id TEXT, cadence_hours REAL)")
+    connection.execute("INSERT INTO source_state VALUES ('slow', 24)")
+    connection.commit()
+    connection.close()
+    report = coverage(str(tmp_path / "r.db"))
+    row = next(item for item in report["rows"] if item["source"] == "slow")
+    assert row["verdict"] == "OK", row
+    assert row["stale_after_hours"] >= 80 * 24, "the ruler is the measured interval, not a coefficient"
+    assert row["ruler"] in ("measured-p90", "measured-thin")
+
+
+def test_a_source_with_few_samples_falls_back_and_says_so(tmp_path: Path):
+    """Two publication days are not a rhythm; the declared cadence is used and labelled as a fallback."""
+    connection = sqlite3.connect(tmp_path / "r.db")
+    connection.execute("CREATE TABLE intel_event (event_id TEXT, source_id TEXT, source_published_at TEXT,"
+                       " event_date TEXT, first_detected_at TEXT, last_verified_at TEXT)")
+    for index, days_ago in enumerate((3, 4)):
+        day = (NOW - timedelta(days=days_ago)).isoformat()
+        connection.execute("INSERT INTO intel_event VALUES (?,?,?,?,?,?)",
+                           (f"e{index}", "thin", day, day, day, day))
+    connection.execute("CREATE TABLE source_state (source_id TEXT, cadence_hours REAL)")
+    connection.execute("INSERT INTO source_state VALUES ('thin', 6)")
+    connection.commit()
+    connection.close()
+    row = next(item for item in coverage(str(tmp_path / "r.db"))["rows"] if item["source"] == "thin")
+    assert row["ruler"] == "declared-x2.5"
+    assert row["stale_after_hours"] == 15.0
+    assert row["interval_samples"] == 2
+
+
+def test_a_fast_source_with_a_stale_head_is_still_caught(tmp_path: Path):
+    """The measured ruler must not become a way to explain away a real stall."""
+    db = _db(tmp_path / "fast.db", [("fast", "2026-12-10", (NOW - timedelta(days=6)).isoformat())])
+    connection = sqlite3.connect(db)
+    for index, days_ago in enumerate(range(1, 8)):
+        day = (NOW - timedelta(days=days_ago)).isoformat()[:10]
+        connection.execute("INSERT INTO intel_event VALUES (?,?,?,?,?,?)",
+                           (f"x{index}", "fast", day, day, day, day))
+    connection.commit()
+    connection.close()
+    row = next(item for item in coverage(db)["rows"] if item["source"] == "fast")
+    assert row["verdict"] == "STALE-HEAD", row
