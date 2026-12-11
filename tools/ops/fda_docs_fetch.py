@@ -1,0 +1,137 @@
+#!/usr/bin/env python3
+"""Fetch the SSED documents the gap list proves are public.
+
+R78 把「34 台器械只有 15 份 FDA 文档」从一句存量事实变成了一张可执行清单：158 个 PMA 主体里 146 个未收，
+抽查 10 个**全部公开可得**。这一轮把它真的下载进库。
+
+**复用包里已有的东西，不重写：**
+
+* `medradar.radar.pdf.extract_text` —— 纯 Python 抽文本（不依赖 `pdftotext` 二进制）；
+* `medradar.radar.fda_documents` —— `store_document` / `find_sections` / `store_sections` / `digest`；
+* `tools.ops.fda_docs_gap` —— 主体清单、已收集合、可推导 URL、可得性探测。
+
+**这一轮同时修一个数据卫生问题**：库里那 15 份的 `source_url` 都只记到目录（`…/cdrh_docs`），
+无法据以复取。现在记**真正命中的那条 URL**，因为 R78 已经证明「目录形态不是从年份推出来的」。
+
+用法：
+    python tools/ops/fda_docs_fetch.py --limit 5 --dry
+    python tools/ops/fda_docs_fetch.py --limit 5
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+import time
+from pathlib import Path
+
+_REPO_ROOT = Path(__file__).resolve().parents[2]
+if str(_REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(_REPO_ROOT))
+
+from medradar.radar import fda_documents, pdf  # noqa: E402
+from tools.ops.fda_docs_gap import archived, candidates, probe, subjects  # noqa: E402
+
+DEFAULT_RADAR = "/srv/medradar/data/radar/radar.db"
+DEFAULT_REFERENCE = "/srv/medradar/reference_slim.db"
+MAX_BYTES = 25 * 1024 * 1024
+
+
+def _download(url: str, *, timeout: int = 90) -> bytes | None:
+    import urllib.request
+
+    try:
+        request = urllib.request.Request(url, headers={"User-Agent": "medradar/1.0"})
+        with urllib.request.urlopen(request, timeout=timeout) as response:
+            data = response.read(MAX_BYTES + 1)
+    except Exception:  # noqa: BLE001 - an unfetchable document is a result, not a crash
+        return None
+    return data if len(data) <= MAX_BYTES else None
+
+
+def fetch_one(pma: str, *, dry: bool = False) -> dict:
+    """Find an answering URL, download, extract, and (unless dry) store."""
+    for url in candidates(pma):
+        if probe(url) != "available":
+            continue
+        record: dict = {"pma": pma, "url": url}
+        if dry:
+            record["stored"] = False
+            return record
+        data = _download(url)
+        if not data:
+            record.update(stored=False, reason="download-failed")
+            return record
+        extracted = pdf.extract_text(data)
+        text = getattr(extracted, "text", "") or ""
+        # PdfText 没有 pages 字段（它是纯 Python 抽取，不解析页数）。旧行有页数是另一条路径写的；
+        # 这里如实记 None，并把抽取器的自我诊断一起带上——抽不出文本要能说明为什么。
+        record.update(bytes=len(data), pages=None, text_chars=len(text),
+                      has_text_layer=getattr(extracted, "has_text_layer", None),
+                      extract_reason=getattr(extracted, "reason", None))
+        connection = fda_documents.connect(DEFAULT_REFERENCE)
+        try:
+            document = fda_documents.Document(
+                product_id=pma,
+                submission_kind=fda_documents.guess_submission_kind(url),
+                # **记真正命中的 URL。** 库里旧行的 `source_url` 只到目录，复取不了。
+                source_url=url,
+                sha256=fda_documents.digest(data),
+                bytes=len(data),
+                pages=None,
+                text_chars=len(text),
+                # 抽不出文本必须记为 `empty`，不能静默当成功。
+                text_state="extracted" if text.strip() else "empty",
+                title=pma,
+                fetched_at=fda_documents._now(),
+                licence_note="FDA 公开文件（accessdata.fda.gov），仅作事实引用",
+            )
+            document_id = fda_documents.store_document(connection, document)
+            sections = fda_documents.find_sections(text) if text.strip() else []
+            if sections:
+                fda_documents.store_sections(connection, document_id, sections)
+            connection.commit()
+            record.update(stored=True, document_id=document_id, sections=len(sections),
+                          section_names=[str(s.get("section_name") or s.get("name"))[:28] for s in sections][:6])
+        finally:
+            connection.close()
+        return record
+    record = {"pma": pma, "stored": False, "reason": "no-url-answered", "tried": candidates(pma)[:3]}
+    return record
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--radar", default=DEFAULT_RADAR)
+    parser.add_argument("--limit", type=int, default=5)
+    parser.add_argument("--dry", action="store_true", help="只找 URL，不下载不写库")
+    parser.add_argument("--json", action="store_true")
+    args = parser.parse_args(argv)
+
+    held = archived(DEFAULT_REFERENCE)
+    todo = [pma for pma in subjects(args.radar) if pma not in held][:args.limit]
+    results = []
+    for pma in todo:
+        record = fetch_one(pma, dry=args.dry)
+        results.append(record)
+        if not args.json:
+            if record.get("stored"):
+                print(f"  {pma}  +{record['bytes']:,}B  {record.get('pages')}p  "
+                      f"{record['text_chars']:,} 字符 · {record.get('sections', 0)} 节 · {record['url']}")
+            else:
+                why = record.get("reason") or record.get("extract_reason") or "unknown"
+                chars = record.get("text_chars")
+                extra = f" · 抽取 {chars} 字符（{why}）" if chars == 0 else ""
+                print(f"  {pma}  未收（{why}）{extra}")
+        time.sleep(0.6)
+    if args.json:
+        print(json.dumps({"held": len(held), "requested": len(todo), "results": results},
+                         ensure_ascii=False, indent=2))
+        return 0
+    stored = [r for r in results if r.get("stored")]
+    print(f"\n  已收 {len(stored)}/{len(todo)} 份 · 库内原有 {len(held)} 份 · 现在 {len(held) + len(stored)} 份")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
