@@ -103,6 +103,18 @@ def test_a_single_value_cannot_be_said_clear():
 
 
 def test_two_values_in_separate_sentences_are_not_said_clear():
+    """两个数分处两句、各自没有对比词时，不能拼成「说清」。
+
+    disambiguated() 按句切分（_sentences），只在**同一句**里找两个值。若有人把它改成
+    整页扫描，跨句拼合会把「946 个产品码。注册表里有 5,229 个」误判为已说清——
+    这正是第 291 轮那类含混的形状。"""
+    from tools.ops.quantity_census import disambiguated
+
+    html = "<p><b>946</b> 个产品码。注册表里有 <b>5,229</b> 个</p>"
+    assert disambiguated(html, ["946", "5,229"]) == ""
+
+
+def test_two_values_in_separate_sentences_are_not_said_clear():
     """两个数分处两句、各自没有对比词时，不能拼成「说清」。"""
     from tools.ops.quantity_census import disambiguated
 
