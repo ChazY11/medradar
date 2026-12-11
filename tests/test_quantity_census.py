@@ -214,6 +214,39 @@ def test_two_different_nouns_in_one_sentence_without_contrast_stay_ambiguous():
     assert disambiguated(html, ["14", "22"]) == ""
 
 
+def test_stall_audit_structural_steps_are_not_stalled():
+    """`failure sweep` 与 `maude scope` 是**按定义**就该平的步骤，不能进 stalled。
+
+    audit() 在 streak>=nights 后用 `if step in structural: continue` 跳过它们。若有人删掉
+    这条分支，这两条步骤会重新被判停摆——第 57 轮实测：同一晚完成 38 步、写入 5,971 条，
+    却把这两条报成停摆，运维会去找一条根本没死的管道。"""
+    from tools import stall_audit
+
+    fake = {
+        "available": True,
+        "dry": False,
+        "interrupted": False,
+        "deltas": [
+            {"step": "failure sweep", "streak": 5, "counts": {"swept": 0, "pending": 0}},
+            {"step": "maude scope", "streak": 5, "counts": {"companies": 0}},
+        ],
+        "steps": [{"step": "failure sweep"}, {"step": "maude scope"}],
+    }
+
+    import medradar.radar.nightly as nig
+
+    original = nig.read
+    nig.read = lambda *a, **k: fake
+    try:
+        result = stall_audit.audit("/nonexistent", nights=3)
+    finally:
+        nig.read = original
+
+    assert result["verdict"] == "ok"
+    assert result["stalled"] == []
+    assert {row["step"] for row in result["streaks"]} == {"failure sweep", "maude scope"}
+
+
 def test_stall_audit_mixed_nights_keep_in_sync_and_stalled_apart():
     """同一轮里既有 gap==0 的已同步步骤、又有真停摆步骤时，两者必须各归各位。
 
