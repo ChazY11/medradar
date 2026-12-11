@@ -21,7 +21,7 @@ import re
 import urllib.error
 import urllib.request
 import xml.etree.ElementTree as ET
-from datetime import datetime, timezone
+from datetime import datetime, timezone, timedelta
 from email.utils import parsedate_to_datetime
 from typing import Iterable
 
@@ -58,7 +58,15 @@ _COMPLETED = re.compile(r"completes?|closes?|completed|完成|交割", re.I)
 _SIGNED = re.compile(r"signs?|agrees?|signed|签署|协议", re.I)
 
 
-def _iso(value: str | None) -> str | None:
+#: 无时区的 `pubDate` 属于哪个时区，按源声明。**默认 None = 不认识，按 UTC 处理并保持原样**，
+#: 只有实测过偏移的源才写进来。
+#:
+#: Round 740（R30）：`news_prnews_health` 实测时延 -7.67h / -3.00h，偏移 ~8 小时，与 `hkex_news` 同源同病。
+#: 声明在这里而不是写死在解析器里：下一次测量要改，只改一处。
+SOURCE_TZ: dict[str, int] = {"news_prnews_health": 8}
+
+
+def _iso(value: str | None, *, source_id: str | None = None) -> str | None:
     if not value:
         return None
     try:
@@ -66,7 +74,10 @@ def _iso(value: str | None) -> str | None:
     except (TypeError, ValueError):
         return None
     if moment.tzinfo is None:
-        moment = moment.replace(tzinfo=timezone.utc)
+        # A naive timestamp is not a UTC instant. The measured offsets live in `SOURCE_TZ`.
+        offset = SOURCE_TZ.get(str(source_id or ""))
+        moment = moment.replace(tzinfo=timezone(timedelta(hours=offset)) if offset
+                                else timezone.utc)
     return moment.astimezone(timezone.utc).replace(microsecond=0).isoformat()
 
 
@@ -98,7 +109,7 @@ def fetch_feed(source_id: str, url: str, *, timeout: float = 45.0) -> list[dict]
             "source_id": source_id,
             "title": re.sub(r"\s+", " ", fields.get("title") or ""),
             "link": link,
-            "published": _iso(fields.get("pubDate") or fields.get("updated") or fields.get("published")),
+            "published": _iso(fields.get("pubDate") or fields.get("updated") or fields.get("published"), source_id=source_id),
             "summary": re.sub(r"<[^>]+>", " ", fields.get("description") or fields.get("summary") or "")[:600],
         })
     return items

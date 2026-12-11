@@ -22,7 +22,7 @@ import re
 import urllib.error
 import urllib.parse
 import urllib.request
-from datetime import datetime, timezone
+from datetime import datetime, timezone, timedelta
 from typing import Iterable
 
 from .schema import Entity, Event, Evidence
@@ -114,15 +114,25 @@ def announcements(stock_id: int, *, start: str, end: str, row_range: int = 100) 
         return []
 
 
+#: 披露易的时间是香港本地时间（UTC+8），且**不带时区**。
+#:
+#: Round 740（R30）：这里原先写 `replace(tzinfo=timezone.utc)`，于是每条公告的披露时刻都被记晚 8 小时。
+#: 实测 2026-12-11：`hkex_news` 两条事件时延为 **-7.91h / -7.55h**——我们先看见、它后被「发布」。
+#: 负时延不只是难看的数：它让事件被判成 live，污染「雷达多快」这个唯一的目标函数。
+HKEX_TZ = timezone(timedelta(hours=8))
+
+
 def _iso(moment: str | None) -> str | None:
-    """披露易的时间是 `dd/mm/YYYY HH:MM`。"""
+    """披露易的时间是 `dd/mm/YYYY HH:MM`（香港本地时间，不带时区）。"""
     if not moment:
         return None
     try:
         parsed = datetime.strptime(moment.strip(), "%d/%m/%Y %H:%M")
     except ValueError:
         return None
-    return parsed.replace(tzinfo=timezone.utc).isoformat()
+    # Normalise to UTC: every consumer compares this against a UTC instant, and a value that keeps +08:00
+    # looks right while any code that slices the string (a very common shortcut) reads it as UTC again.
+    return parsed.replace(tzinfo=HKEX_TZ).astimezone(timezone.utc).isoformat()
 
 
 def _phase(published: str | None) -> str:

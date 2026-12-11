@@ -33,20 +33,29 @@ import json
 import sqlite3
 import sys
 from collections import Counter, defaultdict
-from datetime import datetime
+from datetime import datetime, timezone
 from statistics import median
 
 DEFAULT_DB = "/srv/medradar/data/radar/radar.db"
 
 
 def _hours(published: str | None, detected: str | None) -> float | None:
+    """Hours from disclosure to discovery, on **aware** timestamps.
+
+    Do not slice to 19 characters: an aware value like 2026-12-08T13:14:00+08:00 loses its offset that way and
+    reads as UTC, which is exactly the bug this tool was written to expose (R30).
+    """
     if not published or not detected:
         return None
     try:
-        start = datetime.fromisoformat(str(published)[:19])
-        end = datetime.fromisoformat(str(detected)[:19])
+        start = datetime.fromisoformat(str(published).replace("Z", "+00:00"))
+        end = datetime.fromisoformat(str(detected).replace("Z", "+00:00"))
     except ValueError:
         return None
+    if start.tzinfo is None:
+        start = start.replace(tzinfo=timezone.utc)
+    if end.tzinfo is None:
+        end = end.replace(tzinfo=timezone.utc)
     return (end - start).total_seconds() / 3600.0
 
 
