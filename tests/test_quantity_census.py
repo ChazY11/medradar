@@ -214,6 +214,18 @@ def test_two_different_nouns_in_one_sentence_without_contrast_stay_ambiguous():
     assert disambiguated(html, ["14", "22"]) == ""
 
 
+def test_classify_failure_prefers_blocked_over_upstream():
+    """403 与 5xx 同时出现时，必须归为 blocked（对方拒绝我们），不是 upstream。
+
+    classify_failure 先判 403/blocked 再判 _UPSTREAM_MARKERS。若有人调换顺序，
+    「403 Forbidden; 503 Service Unavailable」会被误归为 upstream，页面就会
+    让读者「等它」而不是「换通道或停用」，判断方向反了。"""
+    from medradar.radar.source_health import classify_failure
+
+    kind, _ = classify_failure("403 Forbidden; 503 Service Unavailable")
+    assert kind == "blocked"
+
+
 def test_networks_of_unknown_and_empty_source_returns_empty_list():
     """未知源与空源必须返回空列表——页面靠这个判断「这条死源让哪块能力变空」，
     若匹配放宽成子串或漏了 strip，空串会误命中某个网络，覆盖判断就错了。"""
