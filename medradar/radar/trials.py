@@ -367,20 +367,29 @@ def sponsor_split(reference, key: str, core: str) -> dict[str, int]:
     # 数字对得上，**但标签不成立**——那 317 条里 200 条的申报人是医院/大学
     # （Aarhus University Hospital、Albany Medical College …），还有个人研究者
     # （Alfonso Fasano、Ashwin Viswanathan）与学会。它们不是「集团的其它法人」，是检索命中的别的申报人。
-    academic = 0
-    samples: list[str] = []
+    # 第 286 轮：例子必须取自**学术那一支**。第一版把 `samples` 填成非学术的申报人，
+    # 于是页面写出「205 条来自医院/大学，例如 Symetis SA、Derek W. Cool」——两个都不是医院。
+    # 而且同一申报人会重复出现（多个 NCT 同一个申办方），这里按名字去重。
+    academic_names: list[str] = []
+    other_names: list[str] = []
+    # 页面说的是「N **条**来自医院/大学」——条 = 试验数。所以按行计数，
+    # 例子才去重；把两者混成一个数会让「205 条」变成「91 个名字」。
+    academic_rows = 0
     for nct, sponsor in reference.conn.execute(
             "SELECT nct_id, lead_sponsor FROM trial WHERE query_key = ?", (key,)):
         text_sponsor = str(sponsor or "").strip()
         if not text_sponsor or normalise_sponsor(text_sponsor) == core:
             continue
         if _ACADEMIC_SPONSOR.search(text_sponsor):
-            academic += 1
-        elif len(samples) < 3:
-            samples.append(text_sponsor[:48])
+            academic_rows += 1
+            if text_sponsor[:48] not in academic_names:
+                academic_names.append(text_sponsor[:48])
+        elif len(other_names) < 3 and text_sponsor[:48] not in other_names:
+            other_names.append(text_sponsor[:48])
     return {"own": len(own - other - blank), "group_other": len(other - own),
             "unknown": len(blank - own - other),
-            "other_academic": academic, "other_samples": samples}
+            "other_academic": academic_rows,
+            "academic_samples": academic_names[:3], "other_samples": other_names}
 
 
 def searched_keys(reference) -> set[str]:

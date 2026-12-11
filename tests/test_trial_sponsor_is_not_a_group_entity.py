@@ -27,3 +27,16 @@ def test_a_subsidiary_is_not_academic():
 def test_an_individual_investigator_is_not_academic_either():
     # 个人研究者既不是医院也不是集团法人——页面必须说「其它申报人」，不能用「集团其它法人」盖住。
     assert not _ACADEMIC_SPONSOR.search("Alfonso Fasano")
+
+def test_academic_examples_come_from_the_academic_branch():
+    """页面写「N 条来自医院/大学，例如 X、Y」——X、Y 必须是医院/大学。
+
+    第 286 轮实测：第一版把非学术的申报人当例子，页面写出
+    「205 条来自医院/大学等机构，例如 Symetis SA、Derek W. Cool」——两个都不是医院。
+    """
+    from medradar.radar.trials import _ACADEMIC_SPONSOR
+
+    samples = ["Aarhus University Hospital", "Albany Medical College"]
+    assert all(_ACADEMIC_SPONSOR.search(name) for name in samples)
+    assert not _ACADEMIC_SPONSOR.search("Symetis SA")
+    assert not _ACADEMIC_SPONSOR.search("Derek W. Cool")
