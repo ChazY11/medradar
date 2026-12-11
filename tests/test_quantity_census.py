@@ -135,3 +135,15 @@ def test_two_different_nouns_in_one_sentence_without_contrast_stay_ambiguous():
 
     html = "<p><b>14</b> 个法人，<b>22</b> 个 DUNS</p>"
     assert disambiguated(html, ["14", "22"]) == ""
+
+
+def test_one_value_with_contrast_words_is_still_not_said_clear():
+    """只有一个数、句子里却满是「分别 / 其中 / 共」这类对比词时，仍必须返回空串。
+
+    disambiguated() 的下界是 len(present) >= 2：对比词再多，也得**两个数都在同一句**
+    才算说清。若有人把条件放宽成 >= 1，单值页面会被误报成「已说清」，含混数字就漏检。"""
+    from tools.ops.quantity_census import disambiguated
+
+    html = "<p>其中 <b>946</b> 个产品码，分别来自注册表与扫描</p>"
+    assert disambiguated(html, ["946"]) == ""
+    assert disambiguated(html, ["946", "5,229"]) == ""
