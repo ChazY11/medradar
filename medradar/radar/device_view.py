@@ -263,6 +263,7 @@ class TrialHistory:
     #: 「集团其它法人」这个词对这批申报人不成立——它们是检索命中的别的申报人。
     other_academic: int = 0
     other_samples: list[str] = field(default_factory=list)
+    academic_samples: list[str] = field(default_factory=list)
     unknown_sponsor: int = 0
     #: Round 103: 检索自报的总数大于已抓数量时，页面上的数是**上限截断后的**，必须写明。
     capped: bool = False
@@ -280,6 +281,7 @@ class TrialHistory:
                 "recent": self.recent[:5], "method": self.method, "gap": self.gap,
                 "own": self.own, "group_other": self.group_other,
         "other_academic": self.other_academic, "other_samples": list(self.other_samples),
+        "academic_samples": list(self.academic_samples),
                 "condition_have": self.condition_have, "condition_blank": self.condition_blank,
                 "unknown_sponsor": self.unknown_sponsor,
                 "capped": self.capped, "reported": self.reported}
@@ -1636,6 +1638,7 @@ def trial_history(reference, ref: DeviceRef, *, limit: int = 5) -> TrialHistory:
                                 # 「其中 200 条来自医院/大学」永远显示不出来（部署后实测仍为 0）。
                                 other_academic=int(split.get("other_academic") or 0),
                                 other_samples=[str(x) for x in (split.get("other_samples") or [])],
+        academic_samples=[str(x) for x in (split.get("academic_samples") or [])],
                                 unknown_sponsor=int(split.get("unknown") or 0),
                                 capped=bool(result.get("capped")),
                                 condition_have=int(result.get("condition_have") or 0),

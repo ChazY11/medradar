@@ -5190,7 +5190,7 @@ def device_dossier(timeline: Any, *, query: str, store: Any = None,
     _own = int(getattr(trials, "own", 0) or 0)
     _other = int(getattr(trials, "group_other", 0) or 0)
     _academic = int(getattr(trials, "other_academic", 0) or 0)
-    _samples = [str(x) for x in (getattr(trials, "other_samples", None) or [])][:3]
+    _samples = [str(x) for x in (getattr(trials, "academic_samples", None) or [])][:3]
     _total_trials = int(getattr(trials, "trials", 0) or 0)
     if _total_trials and (_own or _other):
         _share = _own / _total_trials * 100
