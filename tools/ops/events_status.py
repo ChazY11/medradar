@@ -88,7 +88,11 @@ def summarise(rows: list[dict], *, now: datetime, max_age_hours: float) -> dict:
         bucket["age_hours"] = None if last_ok is None else round((now - last_ok).total_seconds() / 3600.0, 2)
         if bucket["age_hours"] is None or bucket["age_hours"] > max_age_hours:
             stale.append(source)
-    return {"sources": per, "stale": sorted(stale), "max_age_hours": max_age_hours,
+    # `ages` 让调用方能把「从没成功」（None，源没接上）与「成功过但已停摆」（有小时数）分开说。
+    ages = {source: bucket["age_hours"] for source, bucket in per.items()
+            if bucket["age_hours"] is not None}
+    return {"sources": per, "stale": sorted(stale), "ages": ages,
+            "max_age_hours": max_age_hours,
             "rows": len(rows), "checked_at": now.isoformat(timespec="seconds")}
 
 
@@ -118,7 +122,28 @@ def main(argv: list[str] | None = None) -> int:
         print(f"    {source:<12} {age:>16} {str(bucket['ok_24h']) + '/' + str(bucket['fail_24h']):>14}"
               f" {str(bucket['stored']) + '/' + str(bucket['updated']):>16}")
     if report["stale"]:
-        print(f"  停摆/从没成功过: {'、'.join(report['stale'])}")
+        # 第 272 轮实测：旧文案把两种状态混成一个标签——`news`/`nih_grants`/`patents`
+        # 其实成功过很多次（账本 98/85/62 条 ok），只是按 cadence 计划很久才跑一次。
+        # 「从没成功」要修源，「已停摆 N 小时」要查定时器——两句话指向两种动作。
+        ages = report.get("ages") or {}
+        never = [name for name in report["stale"] if name not in ages]
+        halted = [name for name in report["stale"] if name in ages]
+        if never:
+            print(f"  从没成功过（源可能根本没接上）: {'、'.join(never)}")
+        if halted:
+            detail = "、".join(f"{name}（最后成功 {ages[name]:.1f} 小时前）" for name in halted)
+            print(f"  已停摆（成功过，但超过阈值没再成功）: {detail}")
+    # 其实**成功过很多次**（账本里 98/85/62 条 ok），只是按 cadence 计划很久才跑一次。
+    # 「从没成功」要能修源，「已停摆 N 小时」要查定时器——两句话指向两种完全不同的动作。
+    if report.get("stale"):
+        never = [name for name in report["stale"] if name not in (report.get("ages") or {})]
+        halted = [name for name in report["stale"] if name in (report.get("ages") or {})]
+        if never:
+            print(f"  从没成功过（源可能根本没接上）: {'、'.join(never)}")
+        if halted:
+            detail = "、".join(f"{name}（最后成功 {report['ages'][name]:.1f} 小时前）"
+                              for name in halted)
+            print(f"  已停摆（成功过，但现在超过阈值没再成功）: {detail}")
         return 1
     print("  全部来源在判据内都有成功记录")
     return 0

@@ -76,7 +76,15 @@ cadence_gate() {
   note=$(tail -1 "$WORK/cadence.log" 2>/dev/null || echo "")
   case "$code" in
     0) return 0 ;;
-    3) SKIPPED=$((SKIPPED + 1)); echo "[$(date -Is)] cadence skip: $name · $note"; return 3 ;;
+    3)
+      SKIPPED=$((SKIPPED + 1))
+      echo "[$(date -Is)] cadence skip: $name · $note"
+      # 第 272 轮实测：跳过时**不写账本**，于是 events_status 看到这个源的「最后一次 ok」越来越旧，
+      # 把「按计划跳过」报成「停摆/从没成功过」——两条完全不同的状态共用一个标签。
+      # 跳过是**调度器正常工作**，要留痕：ok=true + 备注写明 skipped by cadence。
+      # 这样只有真停摆（整条链没跑、账本一行都不增）才会继续报警。
+      record "$name" 1 0 0 0 "skipped by cadence: $note"
+      return 3 ;;
     *) echo "[$(date -Is)] cadence gate failed: $name (exit $code)"; return 0 ;;  # 闸门自身坏了就照跑，不能因治理而丢数据
   esac
 }
