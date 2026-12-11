@@ -1,0 +1,46 @@
+# C 监管：能产生 live 的通道候选（实测，2026-12-12）
+
+## 为什么需要这份表
+
+`tools/ops/network_liveness.py` 量出来：C 网络的 live 只有 2 条，而 backfill 有 819 条。
+原因不是我们没在扫，是**批量接口自身滞后**：
+
+| 源 | 自身滞后（中位） | 结论 |
+|---|---:|---|
+| `openfda_510k` | 831 h | 批量接口永远晚两周 ⇒ live 结构上不可能 |
+| `openfda_pma` | 975 h | 同上 |
+| `openfda_recall` | 879 h | 同上 |
+| `openfda_maude` | 1,455 h | 同上 |
+
+上游实测：`https://api.fda.gov/device/510k.json?sort=decision_date:desc` 最新 **2026-11-29**，
+当天是 2026-12-12，差 13 天。所以要让 C 网络有 live，**必须换「当天就说话」的通道**。
+
+## 候选通道与实测结论
+
+| 候选 | 实测（HTTP / 条目 / 器械信号） | 结论 |
+|---|---|---|
+| `fda_press` `https://www.fda.gov/.../press-releases/rss.xml` | 200 · 20 条 · **器械 0 条** | **不可用**：该 feed 是药品/生物制品批准为主（前 10 条全是药） |
+| `fda_recalls` `https://www.fda.gov/.../recalls/rss.xml` | 200 · 20 条 · **器械 0 条** | **不可用**：食品与兽药召回为主（麦片、饼干粉、宠物药） |
+| `https://www.fda.gov/.../medical-devices/rss.xml` | **404** | 不存在，不要接 |
+| `https://www.fda.gov/medical-devices/.../recently-approved-devices` | 200 · 34.5 KB · `device`×44 | **候选**：HTML 页，需按发布日期解析；内容并非每日更新 |
+| `https://www.fda.gov/medical-devices/medical-device-safety/medical-device-recalls` | 200 · 178.8 KB · `device`×39 | **候选**：同上，HTML 列表 |
+| `https://www.gov.uk/drug-device-alerts.atom` | 200 · **50 条** · 最新 2026-12-09 | **候选**：与已有的 `mhra_alerts` 很可能同源同内容，需去重后才有价值 |
+
+## 已可用的 live 通道（已有 live 样本）
+
+| 源 | live | 说明 |
+|---|---:|---|
+| `mhra_alerts` | 2 | GOV.UK 搜索接口，条目一发布就能取到 |
+| `hkex_news`（A 网络） | 4 | 港交所公告，属 A 而非 C |
+
+## 结论与下一步
+
+1. **FDA 的两条 RSS 不接**——不是取不到，是取到的不是器械。这类"200 就接入"正是本项目禁止的做法；
+   代码留在 `medradar/intelligence/events/fda_rss.py`，并用测试钉住它的过滤行为（药品批准、食品召回都必须被丢掉）。
+2. C 网络的 live 只能从**器械专属页面**来。下一步优先级：
+   - `recently-approved-devices`（HTML，按发布日期列出清关/批准）——需要写一个按日期解析的适配器；
+   - `medical-device-recalls`（HTML）——同上；
+   - `gov.uk/drug-device-alerts.atom`——先与 `mhra_alerts` 做同源去重，重复就不要接。
+3. 判据不变：`network_liveness` 上 C 网络出现 ≥1 条 live，且 `discovery_latency` 的 C·live 行不为 0。
+
+生成依据：本文的每个数字都来自 2026-12-12 在部署主机上的实测（curl + `tools/ops/network_liveness.py`）。
