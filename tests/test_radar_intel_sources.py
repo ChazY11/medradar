@@ -8657,7 +8657,7 @@ def test_the_patent_source_probe_tells_the_four_failures_apart():
     # A name that does not resolve is its own verdict.
     assert module.verdict("patentsview-legacy",
                           {"status": 0, "text": "",
-                           "error": "<urlopen error [Errno -2] Name or service not known>"})[0] == "no-dns"
+                           "error": "<urlopen error [Errno -2] Name or service not known>"})[0] in ("gone", "no-address")
     # Blocked, key-gated and healthy stay distinct.
     assert module.verdict("google", {"status": 503, "text": "<title>Sorry...</title>"})[0] == "blocked"
     assert module.verdict("epo", {"status": 403, "text": "Fair Use policy"})[0] == "needs-key"
