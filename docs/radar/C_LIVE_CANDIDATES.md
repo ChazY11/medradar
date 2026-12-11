@@ -44,3 +44,36 @@
 3. 判据不变：`network_liveness` 上 C 网络出现 ≥1 条 live，且 `discovery_latency` 的 C·live 行不为 0。
 
 生成依据：本文的每个数字都来自 2026-12-12 在部署主机上的实测（curl + `tools/ops/network_liveness.py`）。
+
+## 第二批候选（第 307 轮实测，2026-12-12）
+
+| 候选 | 实测 | 结论 |
+|---|---|---|
+| `https://www.gov.uk/drug-device-alerts.atom` | 200 · 50 条 · 最新 2026-12-09 | **不接：与 `mhra_alerts` 同一份内容** |
+| `https://www.fda.gov/medical-devices/.../recently-approved-devices` | 200 · 34.5 KB · **无日期、无 K/P 号** | 导航壳，正文不在 HTML 里（需 JS） |
+| `https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfpmn/pmn.cfm?...` | 200 · 44 KB · **只返回检索表单** | 需 POST/会话，不接 |
+| `https://www.tga.gov.au/news-events/alerts` | **000（连不上）** | 不接 |
+| `https://www.tga.gov.au/rss/alerts` | **403** | 不接 |
+| `https://www.health.gov.au/news` | **403** | 不接 |
+
+### Atom 与 `mhra_alerts` 是同一份内容的证据
+
+```
+Atom 前 4 条标题                         库里 mhra_alerts 最近 4 条
+DSI/2026/017 加热腹带…                   2026-12-09  同上
+Safe use of insulin pumps…               2026-12-08  同上
+Steriflush prefilled syringes…           2026-12-03  同上
+MHRA Safety Roundup: November 2026       2026-11-26  同上
+```
+
+标题与日期逐条对应 ⇒ 接它就是给同一条情报建第二个账本，违反「跨源去重」。
+`tests/test_c_live_sources_are_not_duplicates.py` 把这个判断钉住。
+
+## 结论（第 307 轮更新）
+
+C 网络目前**唯一能产 live 的仍是 `mhra_alerts`（2 条）**。
+FDA 侧的三条路（综合 RSS / 器械专属页面 / accessdata 检索库）分别是：无器械内容、导航壳、检索表单。
+要继续推进 C·live，剩下两条更重的路：
+
+1. 给 `accessdata` 的检索表单写 POST 采集（要处理会话与分页）；
+2. 找 EUDAMED / 各国主管当局的**日更器械清单**（多数有 WAF，需逐一实测）。
