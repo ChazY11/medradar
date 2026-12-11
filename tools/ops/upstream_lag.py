@@ -125,9 +125,20 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--db", default=DEFAULT_DB)
     parser.add_argument("--source", default=None)
     parser.add_argument("--json", action="store_true")
+    parser.add_argument("--write", default="",
+                        help="把结果写进这个文件，供 /ops 读取（定时器用）")
     args = parser.parse_args(argv)
 
     report = measure(args.db, only=args.source)
+    if args.write:
+        # The timer's contract: one JSON file that /ops reads. The page must not make outbound calls while
+        # rendering, and a network probe must not be able to slow a page or turn a 500 into a metrics outage.
+        from pathlib import Path as _Path
+
+        target = _Path(args.write)
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        print(f"  已写入 {target}")
     if args.json:
         print(json.dumps(report, ensure_ascii=False, indent=2))
         return 0

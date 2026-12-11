@@ -1,0 +1,22 @@
+[Unit]
+Description=Upstream lag probe every 6 hours (a source that falls behind must say so by itself)
+
+# Why 6 hours and not daily.
+#
+# The thing being measured is the publisher's own lag: openFDA's newest 510(k) was 2026-11-29 while the clock said
+# 2026-12-11, and that gap moves by days, not minutes. Daily would be enough to notice a source falling behind -
+# but the useful state is "we are at parity with upstream right now", and a six-hour cadence keeps that statement
+# fresh enough to show on /ops without a staleness warning. The probe costs four HTTP requests.
+#
+# Persistent=true: after a reboot or an outage, one catch-up run is worth it here (unlike the 30-minute research
+# pass, where a burst of catch-up passes would spend CPU for no information).
+
+[Timer]
+OnBootSec=6min
+OnUnitActiveSec=6h
+AccuracySec=5min
+Persistent=true
+Unit=medradar-upstream-lag.service
+
+[Install]
+WantedBy=timers.target

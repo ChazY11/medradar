@@ -1,0 +1,38 @@
+[Unit]
+Description=MedRadar upstream lag probe (is a source behind its own publisher?)
+Documentation=file:///srv/medradar/radar/app/docs/radar/DISCOVERY_LATENCY.md
+After=network-online.target
+# Round 742 (EVOLUTION-002 R33). R32's tool found openfda_maude 18 days behind its own upstream - and it only
+# ran when a person remembered to run it, which is the same class of failure it had just found. This unit makes
+# the check periodic, and `/ops` reads its output file instead of calling the network during a page render.
+
+[Service]
+Type=oneshot
+User=medradar
+Group=medradar
+WorkingDirectory=/srv/medradar/radar/app
+Environment=HOME=/srv/medradar
+Environment=PYTHONUNBUFFERED=1
+Environment=PYTHONDONTWRITEBYTECODE=1
+Environment=MEDRADAR_RADAR_DIR=/srv/medradar/data/radar
+ExecStart=/srv/medradar/radar-venv/bin/python tools/ops/upstream_lag.py --db /srv/medradar/data/radar/radar.db --write /srv/medradar/data/radar/upstream_lag.json
+TimeoutStartSec=300
+Nice=15
+IOSchedulingClass=best-effort
+IOSchedulingPriority=7
+MemoryMax=256M
+CPUQuota=25%
+TasksMax=32
+OOMPolicy=stop
+
+NoNewPrivileges=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectSystem=strict
+ProtectHome=yes
+ProtectKernelTunables=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+# It writes exactly one file, in the ledger directory.
+ReadWritePaths=/srv/medradar/data/radar
