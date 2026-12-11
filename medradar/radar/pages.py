@@ -1264,17 +1264,20 @@ def _k_label(k_number: str, *, limit: int = 44) -> str:
     code = str(k_number or "").strip().upper()
     if not code:
         return ""
+    # Round 269 (measured on /device?query=K213506): the lineage blocks printed **bare** K numbers —
+    # 「声称前代 4 个：K150060、K172100…」— the audit counted 14 of them on that one page.
+    # A reader who sees a K number must be able to open it; `/device?query=K…` is that record.
+    link = f'<a href="/device?query={esc(code)}"><code>{esc(code)}</code></a>'
     record = _decision_page_record(code)
     if not record:
-        return f'<code>{esc(code)}</code>'
+        return link
     name = str(record.get("device_name") or "").strip()
     applicant = str(record.get("applicant") or "").strip()
     if not name:
-        return f'<code>{esc(code)}</code>'
+        return link
     shown = name if len(name) <= limit else name[:limit].rstrip() + "…"
     tail = f' · {esc(applicant[:26])}' if applicant else ""
-    return (f'<code>{esc(code)}</code> '
-            f'<span class="small">{esc(shown)}{tail}</span>')
+    return f'{link} <span class="small">{esc(shown)}{tail}</span>'
 
 
 def _stated_trial_block(k_number: str, summary: Any) -> str:
@@ -1657,7 +1660,10 @@ def _lineage_hint(number: str) -> str:
         if parents:
             shown = []
             for row in parents[:4]:
-                code = f'<code>{esc(str(row.get("predicate_k")))}</code>'
+                _predicate = str(row.get("predicate_k") or "").strip().upper()
+                # Round 269: 前代/后继 里的 K 号必须能点开，否则读者看见号却到不了记录。
+                code = (f'<a href="/device?query={esc(_predicate)}"><code>{esc(_predicate)}</code></a>'
+                        if _predicate else "")
                 source = str(row.get("source") or "")
                 shown.append(code + ("" if row.get("evidence") else
                                      f'<span class="muted small">（{esc(source)}，无原文句）</span>'))
