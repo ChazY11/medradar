@@ -6,6 +6,12 @@
 按尾部数比例，等于用一个滚动窗口去评价一条永远够不到的长尾。所以本工具先看**头部**：
 每个源**最新一条**事件是什么时候被核对的。头部陈旧才是真问题，尾部陈旧是窗口的正常结果。
 
+**第三件事：安静不等于没在看（R47）。** R46 把 `sec_edgar` 判成 STALE-HEAD（头部 59 小时）。查下去发现扫描
+每两小时都在跑、每次 `found=0`，而把窗口放宽到 30 天，最新一条 8-K 就是 12-03——**那 8 家公司在观察名单上确实
+八天没报备**。所以「头部陈旧」有两种：源自己没新东西（`QUIET-UPSTREAM`）、和我们真的没在看（`STALE-HEAD`）。
+区分它们的证据只有一件：该源**最近的扫描行**是否在跑且报 0。R36 已经为供给建立过同一条区分，这里把它用在第二个
+指标上——否则「安静」每隔几天就会被报成一次事故。
+
 **第二个发现（R46 修的）**：三天内写入的 442 条事件 `last_verified_at IS NULL`——
 **最新的记录反而是「从未被核对」**，因为适配器没填这个字段而 INSERT 原样写 NULL。
 一个列的语义反了，比例就永远算对不了。
@@ -23,6 +29,7 @@ import json
 import sqlite3
 import sys
 from datetime import datetime, timezone
+from pathlib import Path
 
 DEFAULT_DB = "/srv/medradar/data/radar/radar.db"
 
@@ -40,11 +47,49 @@ def _moment(value: object) -> datetime | None:
     return moment if moment.tzinfo else moment.replace(tzinfo=timezone.utc)
 
 
-def coverage(db: str, *, stale_hours: float = STALE_HEAD_HOURS) -> dict:
+DEFAULT_EVENTS_SCAN = "/srv/medradar/data/radar/events_scan.jsonl"
+
+#: 一条「静默」的扫描行必须在这么多小时内出现过，才算证明「我们在看」。
+QUIET_PROOF_HOURS = 6.0
+
+
+def _scan_evidence(path: str | Path, now: datetime) -> dict[str, dict]:
+    """Each source's most recent scan row: when it ran, and whether it found anything.
+
+    This is the only evidence that separates "the upstream published nothing" from "nobody is looking".
+    """
+    target = Path(str(path))
+    if not target.is_file():
+        return {}
+    out: dict[str, dict] = {}
+    for line in target.read_text(encoding="utf-8", errors="replace").splitlines():
+        line = line.strip()
+        if not line:
+            continue
+        try:
+            row = json.loads(line)
+        except ValueError:
+            continue
+        source = str(row.get("source") or "")
+        stamp = _moment(row.get("at"))
+        if not source or stamp is None:
+            continue
+        previous = out.get(source)
+        if previous is None or stamp > previous["at"]:
+            out[source] = {"at": stamp, "found": int(row.get("found") or 0),
+                           "ok": bool(row.get("ok")), "note": str(row.get("note") or "")[:60]}
+    for source, row in out.items():
+        row["age_hours"] = round((now - row["at"]).total_seconds() / 3600, 1)
+    return out
+
+
+def coverage(db: str, *, stale_hours: float = STALE_HEAD_HOURS,
+             events_scan: str | Path | None = None) -> dict:
     connection = sqlite3.connect(f"file:{db}?mode=ro", uri=True, timeout=30)
     connection.row_factory = sqlite3.Row
     try:
         now = datetime.now(timezone.utc)
+        scans = _scan_evidence(events_scan or DEFAULT_EVENTS_SCAN, now)
         try:
             cadences = {str(row[0]): row[1] for row in
                         connection.execute("select source_id, cadence_hours from source_state")}
@@ -71,7 +116,11 @@ def coverage(db: str, *, stale_hours: float = STALE_HEAD_HOURS) -> dict:
             elif age is None:
                 verdict = "NO-STAMP"
             elif age > limit:
-                verdict = "STALE-HEAD"
+                # 头部陈旧，但**最近一次扫描跑了而且报 0** → 上游安静，不是我们没在看。
+                proof = scans.get(str(row["source_id"]))
+                watched = (proof is not None and proof["ok"]
+                           and proof["age_hours"] <= QUIET_PROOF_HOURS and proof["found"] == 0)
+                verdict = "QUIET-UPSTREAM" if watched else "STALE-HEAD"
             else:
                 verdict = "OK"
             rows.append({
@@ -83,6 +132,7 @@ def coverage(db: str, *, stale_hours: float = STALE_HEAD_HOURS) -> dict:
                 "newest_event": row["newest_event"],
                 "head_age_hours": age,
                 "stale_after_hours": round(limit, 1),
+                "scan_age_hours": (scans.get(str(row["source_id"])) or {}).get("age_hours"),
                 "verdict": verdict,
             })
     finally:
@@ -97,6 +147,7 @@ def coverage(db: str, *, stale_hours: float = STALE_HEAD_HOURS) -> dict:
         "share_48h": round(verified / total, 4) if total else None,
         "never_verified": sum(row["never_verified"] for row in rows),
         "stale_head": [row["source"] for row in rows if row["verdict"] == "STALE-HEAD"],
+        "quiet_upstream": [row["source"] for row in rows if row["verdict"] == "QUIET-UPSTREAM"],
         "never_verified_sources": [row["source"] for row in rows if row["verdict"] == "NEVER-VERIFIED"],
         "rows": rows,
     }
@@ -106,10 +157,12 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--db", default=DEFAULT_DB)
     parser.add_argument("--stale-hours", type=float, default=STALE_HEAD_HOURS)
+    parser.add_argument("--events-scan", default=DEFAULT_EVENTS_SCAN,
+                        help="事件链日志；用它证明「安静」是上游没东西，还是我们没在看")
     parser.add_argument("--json", action="store_true")
     args = parser.parse_args(argv)
 
-    report = coverage(args.db, stale_hours=args.stale_hours)
+    report = coverage(args.db, stale_hours=args.stale_hours, events_scan=args.events_scan)
     if args.json:
         print(json.dumps(report, ensure_ascii=False, indent=2))
         return 0
@@ -121,6 +174,9 @@ def main(argv: list[str] | None = None) -> int:
         age = "—" if row["head_age_hours"] is None else f"{row['head_age_hours']:.1f}"
         print(f"  {row['source'][:23]:<24}{row['events']:>7}{row['verified_48h']:>7}"
               f"{row['never_verified']:>6}{age:>11}  {row['verdict']}")
+    if report["quiet_upstream"]:
+        print(f"  上游安静（扫描在跑、最近一次报 0）：{report['quiet_upstream']}"
+              f"——这不是事故，源自己没新东西。")
     if report["stale_head"]:
         print(f"\n  **头部陈旧**：{report['stale_head']}"
               f"\n  尾部陈旧是窗口的正常结果（三天窗口够不到五天前的公告）；头部陈旧才是「这条流停了」。")

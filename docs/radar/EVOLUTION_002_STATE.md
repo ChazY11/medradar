@@ -1,4 +1,4 @@
-﻿# EVOLUTION-002 · 主动情报能力台账（R1–R4 基线）
+# EVOLUTION-002 · 主动情报能力台账（R1–R4 基线）
 
 **这份文件是给「下一个会话」看的。** 它记录五层主动性各自的**实测状态**、本轮系列做过的每一件可验证的事、
 以及卡在哪。它不重复 `docs/DATA_STRATEGY.md`（战略）与 `KNOWN_ISSUES.md`（缺陷），只回答三个问题：
@@ -101,8 +101,52 @@
 | R35 | 哪个源还在供货？ | 事件表只有七天历史，改看 `observation`（82,839 行）：22 个源里 **SILENT 2 / SLOW 8 / SUPPLYING 11**。判据按源自身节奏（中位间隔），不按固定 48h。第一版给「没有节奏」的源 `silent_after=None`，导致**知道得越少越安全**（`draeger_official` 静默 24 天只报 SLOW） | `tools/ops/source_throughput.py`；`docs/radar/SOURCE_THROUGHPUT.md` |
 | R36 | 静默源该不该报警？ | 声明表因证据**缩短**：Philips 实测 `ENABLED / 0 失败 / 最近成功 12-10`，只是站点没新内容 → 撤回豁免，新增 `UPSTREAM-QUIET` 类别；Draeger `BLOCKED / 567 失败 / 403` 保留豁免。健康检查三态：未声明 SILENT→FAIL，已声明→WARN，UPSTREAM-QUIET→不算失败 | `medradar/radar/throughput.py`（判据唯一来源）+ `health.source_throughput`；`MIN_DAYS_FOR_CADENCE=4` 修掉「批量装载被当成高频节奏」 |
 | R37 | DEGRADED 是谁拉低的？ | 六个检查并列，`reasons` 把 WARN MINOR 和 WARN MAJOR 混在一起。加 `verdict.drivers`（只列真正决定判定的）+ `verdict.because`（一行话），并**按层归属**：第一版把全局 because 抄进 product 层，产品行显示的是 pipeline 的两个检查 | 生产实测：`pipeline DEGRADED <- critical_sources=WARN(MAJOR), watermark_legal=WARN(MAJOR)`；`product <- 继承自 pipeline` |
+| R38 | 产出表漏掉了谁？ | 22 个源里 3 种洞被「只数有观测的源」这个写法静默省略：`gehealthcare_official`（BLOCKED、从未成功、表里不出现）、`openfda_510k`（326 条事件、0 观测）、`epo_publication_server`（121 观测、无状态行）。改成**并集**（24 个源）+ 三个独立判定 `NEVER-RAN / EVENTS-ONLY / UNTRACKED`；`enabled` 的从未运行→FAIL，disabled 的→WARN「停放」 | 生产：`24 sources · never_ran ['gehealthcare_official'] · events_only ['openfda_510k'] · untracked ['epo_publication_server']` |
+| R39 | `EVENTS-ONLY` 是缺口还是设计？ | 台账侧有 85,911 行版本 / 85,942 行变更，7 个事件源**一行都没有**。对不可变事实（批文/召回/MDR/8-K/公告）这是正确形状，不是缺失。`IMMUTABLE_FACT_SOURCES` 写成**每源带理由**的表（不是豁免名单），表外的 `EVENTS-ONLY` 仍是告警；声明**可证伪**（若上游会改写记录，该源必须移出表） | 生产：`accepted ['openfda_510k'] · unexplained []`；`docs/radar/SOURCE_THROUGHPUT.md` 第七节 |
+| R40 | 台账侧时延到底是多少？ | `exact_samples 0 / approximate_median 1,740h`——精度**标签**把带时间戳的行标成 `date`。以值判定后：**111 条样本、中位 611.19h**。同时发现默认取「最近 5,000 行」会把精确样本截到 **2 条**，加 `exact_only` 按值的形状取样 | 生产：`exact n=2 median 8.47h`（旧）vs `exact n=111 median 611.19h`（新） |
+| R41 | 两个时延数该并列还是合并？ | 事件侧（读者多快看到变化）与台账侧（原始记录多快入库）是两个问题。`/ops` 两行并列并写明「不相加、不互相替代」；API 的 `payload["latency"]` 从「最近窗口」改成精确取样（原来引用的正是那 2 条） | 生产 `/ops`：`live 1.04h（34 条）· 摄取滞后 611.19h（111 条）` |
+| R42 | 611 小时里有多少是补课？ | 按发布时间远近拆开：7 天内发布 **18 条 · 中位 29.16h**（最快 0.16h）；更早的 **93 条 · 中位 941h**。一个中位把两件事混成一件 | 生产 `/ops`：`7 天内 20.81h（14 条）· 补课 849h（97 条）` |
+| R43 | 声明的节奏兑现了吗？ | 用 `sync_run`（唯一记录「每次运行」的表）核对：`openfda_recall` 声明 2h、实际 **24h**（21 次运行）；`crossref/pubmed/philips` 与声明一致。两次运行不算节奏（`MIN_RUNS_TO_JUDGE=3`），`maude/openalex` 只报 UNKNOWN | `tools/ops/cadence_audit.py` |
+| R44 | 上一轮判的是哪条调度？ | R43 的「欠跑 12 倍」只在**台账同步**成立；**事件链**跑在 `events_scan.jsonl` 上，定时器间隔中位 **2.0h**，与声明一致。改为两条路并列报、判定落在产出 `intel_event` 的那条；并修掉两个我自己的污染（子源随伞形链、手动跑产生的突发） | 生产：`openfda_recall ledger 24.0h UNDER-RUN / events 2.0h OK` |
+| R45 | `updated_at` 到底是什么？ | 每两小时把全部 FDA 事件的 `updated_at` 重写（3 小时内 36/118），内容一个字没变——任何「什么变了」的分析都在读扫描日志，也让 R39 的不可变声明无法证伪。改为**内容签名**判定：未变只盖 `last_verified_at`，变了才动 `updated_at` | 生产：`新增 0 · 更新 0 · 已核对未变 49/16/36/21`；`CREATE TABLE IF NOT EXISTS` 不加列 → 加幂等 `ALTER TABLE` |
+| R46 | 「最近核对过」该怎么量？ | 62.3% 看起来像三分之一在睡，其实在量滚动窗口（`sec_edgar` 192 条比窗口更旧，永远不会再进窗）。改为看**头部**（每源最新一条何时被确认）并按**该源自己的节拍**判；同时修写入端：三天内写入的 442 条 `last_verified_at IS NULL`（新事件反而「从未核对」） | 生产：`62.3% → 82.9%`、`从未核对 489 → 0`；`tools/ops/verification_coverage.py` |
+| R47 | 头部陈旧就是没在看吗？ | `sec_edgar` 头部 59h、每 2 小时扫描 `found=0`、30 天窗口最新一条就是 12-03——那 8 家公司八天没报备，扫描从未坏。拆出 `QUIET-UPSTREAM`（扫描在跑且报 0）与 `STALE-HEAD`（无此证据），与 R36 在供给上的同一区分 | 生产：`安静 ['sec_edgar','news_mdo'] · 陈旧 ['news_prnews_health','news_medtechdive','news_medcity']` |
 
-**共 68 个 commit / 30 个 PR（#420 #421 #423 #424 #425 #426 #428 #431 #432 #434 #435 #436 #438 #440 #441 #444 #447 #451 #453 #455 #456 #458 #460 #461 #464 #469 #471 #472 #474 #477 #479 #481 #482 #484 #486 #489 #491 + 文档），每个 PR 带测量与测试。**
+**共 82 个 commit / 44 个 PR（#420 #421 #423 #424 #425 #426 #428 #431 #432 #434 #435 #436 #438 #440 #441 #444 #447 #451 #453 #455 #456 #458 #460 #461 #464 #469 #471 #472 #474 #477 #479 #481 #482 #484 #486 #489 #491 #492 #493 #494 #496 #497 #498 #500 #501 #503 #504 + 文档），每个 PR 带测量与测试。**
+
+### 十轮回顾（goal round 21-30）
+
+**动的数**（生产实测 2026-12-11 13:5x CST，`DEPLOYED_SHA=86767778` 之后可复跑）：
+
+| 数 | 第 20 轮 | 现在 | 怎么变的 |
+| --- | --- | --- | --- |
+| 产出表覆盖的源 | 22（只数有观测的） | **24**（并集），3 类洞各有判定 | R38 并集 + `NEVER-RAN/EVENTS-ONLY/UNTRACKED` |
+| 事件变更可读性 | 每 2 小时被重写（3h 内 36/118） | **重扫 122 条全部「已核对未变」** | R45 内容签名决定 `updated_at` |
+| 核对覆盖率（48h） | 62.3%（量的是滚动窗口） | **82.9%**，从未核对 489 → **0** | R46 看头部 + 修写入端 |
+| 头部陈旧误报 | 8 个源（全局 12h 一刀切） | **3 个**（其余是 `QUIET-UPSTREAM`） | R47 用扫描证据区分安静与停摆 |
+| 台账侧摄取时延 | 未量（`exact_samples 0`） | **新记录 20.81h / 补课 849h**（111 条精确样本） | R40 以值判定精度 · R41 上页面 · R42 拆分 |
+| 节奏兑现度 | 未量 | `openfda_recall` 台账 24h vs 声明 2h（事件链 2.0h 达标） | R43/R44 两条调度分开报 |
+| 时延口径 | 1 个数（混算） | **3 个数、各有标签、写明不相加** | R41/R42 |
+| 事件总数 | 1,999 | **1,999** | 无新增（这十轮全部是测量与写入端修复） |
+
+**没动的数（如实说）**：研究记录仍 **26 份**（L3 输入队列空了二十轮）；`spec_counts` 51,583 行、PMA 参数仍只有
+11 台设备的 17 个；`sources_blocked` 仍 2 个（`draeger_official` 403、`gehealthcare_official` 从未跑通，已判为「停放」）；
+**只有 408/1,999（20.4%）的事件带 `subject` 角色**——标题-实体护栏（R28）只对这批生效，其余 1,591 条只有
+`manufacturer/patent/contract` 等角色，护栏覆盖不到。
+
+**这十轮犯的错（都已进测试/文档）**：
+
+1. **R43 判错了调度器**：用 `sync_run`（台账同步）判「实际节奏」，说 `openfda_recall` 欠跑 12 倍；事件链其实每
+   2 小时在跑。R44 才纠正——**一个数在对错的题目上，发生在一轮专门为了「用对时钟」而写的测量里**。
+2. **R38 改了 3 个测试夹具 3 轮**：给表加列后只改夹具、不改读数方，`except sqlite3.Error` 把「没有这列」当成
+   「整张表读不到」，所有源瞬间变成未追踪。修在读数方（吃两种形状）后夹具才稳。
+3. **R44 里我自己的活动污染了测量**：手动跑扫描 + 重试让事件链看起来是 22 分钟一次（0.37h）。合并突发后才是 2.0h。
+4. **R40 差点引用 2 行的中位数**：修好精度标签后按「最近 5,000 行」取样，精确样本只剩 2 条——按新近度取样
+   不等于取到能回答问题的样本。
+5. **R46 的 62.3%**：用滚动窗口数尾部，量到的是窗口大小，不是「有没有在看」。
+
+**这十轮的共同形状**：八轮里有六轮的真问题都是**一个数在对错的题目上**（标签、窗口、调度器、尾部/头部、
+混算），而不是代码算错。这也是本仓库 `LEARNINGS.md` 反复出现的同一类错误。
 
 ### 十轮回顾（goal round 11-20）
 
