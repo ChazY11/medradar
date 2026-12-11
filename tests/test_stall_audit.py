@@ -30,6 +30,31 @@ def test_dry_run_is_not_a_stall(monkeypatch):
     assert "演练" in result["reason"]
 
 
+def test_structural_and_in_sync_coexist(monkeypatch):
+    """结构性步骤与 in_sync(gap=0) 同轮：两者都不进 stalled，且各自归入正确桶。"""
+
+    def fake_read(_directory):
+        return {
+            "available": True,
+            "deltas": [
+                {"step": "failure sweep", "streak": 5, "counts": {"swept": 0, "pending": 0}},
+                {"step": "search index", "streak": 11, "counts": {"indexed": 0, "gap": 0}},
+                {"step": "preprints", "streak": 4, "counts": {"stored": 0}},
+            ],
+            "steps": [{"step": "failure sweep"}, {"step": "search index"}, {"step": "preprints"}],
+        }
+
+    monkeypatch.setattr("medradar.radar.nightly.read", fake_read)
+    result = stall_audit.audit("/nonexistent", nights=3)
+    assert result["verdict"] == "stalled"
+    stalled_steps = [row["step"] for row in result["stalled"]]
+    assert stalled_steps == ["preprints"]
+    in_sync_steps = [row["step"] for row in result["in_sync"]]
+    assert in_sync_steps == ["search index"]
+    assert "failure sweep" not in stalled_steps
+    assert "failure sweep" not in in_sync_steps
+
+
 def test_dry_branch_precedes_interrupted_and_deltas(monkeypatch):
     """dry 分支必须在 interrupted / deltas 判断之前返回，否则演练夜会被后续逻辑误判。"""
 
