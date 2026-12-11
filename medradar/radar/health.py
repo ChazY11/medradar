@@ -427,6 +427,11 @@ def _source_throughput(ledger: ObservationLedger, now: datetime) -> dict[str, An
     never_ran = data.get("never_ran") or []
     events_only = data.get("events_only") or []
     untracked = data.get("untracked") or []
+    # Round 748 (R39). An events-only source whose records are immutable facts (a clearance, a recall, an MDR, a
+    # filing) is not a gap: a new fact is a new record, and there is nothing to version. What remains a gap is an
+    # events-only source nobody has explained, and a source with no state row at all.
+    accepted_only = data.get("events_only_accepted") or []
+    unexplained_only = data.get("events_only_unexplained") or []
     if never_ran:
         # Round 747. A source on the list and **enabled** that has never produced anything is a coverage claim we
         # never delivered -> FAIL. A **disabled** one is parked on purpose (`gehealthcare_official` is BLOCKED with
@@ -442,15 +447,22 @@ def _source_throughput(ledger: ObservationLedger, now: datetime) -> dict[str, An
         return _check("source_throughput", WARN, SEVERITY_MINOR,
                       f"{len(parked)} disabled source(s) have never produced anything and are parked:"
                       f" {parked}", parked=parked, sources=data["sources"])
-    if events_only or untracked:
+    if unexplained_only or untracked:
         parts = []
-        if events_only:
-            parts.append(f"{len(events_only)} source(s) write events but no observations ({events_only})")
+        if unexplained_only:
+            parts.append(f"{len(unexplained_only)} source(s) write events but no observations, unexplained"
+                         f" ({unexplained_only})")
         if untracked:
             parts.append(f"{len(untracked)} source(s) write observations with no state row ({untracked})")
         return _check("source_throughput", WARN, SEVERITY_MINOR,
-                      "; ".join(parts), events_only=events_only, untracked=untracked,
+                      "; ".join(parts), events_only=unexplained_only, untracked=untracked,
                       sources=data["sources"])
+    if accepted_only:
+        # Reported, not warned: the doc states which sources these are and what the missing history costs.
+        return _check("source_throughput", PASS, SEVERITY_MINOR,
+                      f"{data['sources']} source(s) checked; {len(accepted_only)} write events only by design"
+                      f" (immutable facts: {accepted_only})",
+                      events_only_accepted=accepted_only, sources=data["sources"])
     if unexpected:
         detail = "; ".join(
             f"{row['source']} has produced nothing for {row['days_since_new']} day(s)"

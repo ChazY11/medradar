@@ -50,6 +50,26 @@ DEFAULT_GAP_DAYS = 7.0
 #: 高频节奏**。三天以下的样本不足以描述节奏，退回默认值。
 MIN_DAYS_FOR_CADENCE = 4
 
+#: 事件源里**记录本身是不可变事实**的那些：一条 510(k) 批文、一次召回、一份 MDR、一份 8-K。
+#:
+#: Round 748（EVOLUTION-002 R39）。实测 2026-12-11：19 个产出事件的源里有 7 个只写 `intel_event`、不写
+#: `observation`，因此**没有版本与变更历史**——台账侧有 85,911 行 `observation_version` / 85,942 行
+#: `observation_change`，而这 7 个源一行都没有。
+#:
+#: 对不可变事实这不构成损失：新事实是新记录，不是对旧记录的修改（一条批文不会「变成」另一条批文）。
+#: 对**可被编辑的文档**（新闻稿）才是损失，而新闻稿的编辑对这家产品的读者不重要。所以这张表不是「豁免」，
+#: 而是把判断写下来：谁不需要变更历史，为什么，以及损失落在哪里。
+# 用 dict 而不是 frozenset：frozenset(\{...: "..."\}) 会把理由丢掉，只留键——理由才是这张表的价值。
+IMMUTABLE_FACT_SOURCES: dict[str, str] = {
+    "openfda_510k": "批文：一条 k_number 是终局决定，不会被编辑成另一条",
+    "openfda_pma": "PMA 批件以 P-number 为键，批准即终局，不会被编辑成另一条",
+    "openfda_recall": "召回以 recall_number 与批次为键，发布后不再改写内容",
+    "openfda_maude": "MDR 以 mdr_report_key 为键，收到即定稿（补充报告是新 key）",
+    "sec_edgar": "8-K 以 accession 为键，提交后不可编辑（更正走新文件）",
+    "hkex_news": "披露易公告以公告编号为键，发布即定稿",
+    "cninfo_announcements": "A 股公告以公告编号为键，发布即定稿",
+}
+
 #: 已知并接受的静默源：写清原因与复核日期。**它们仍然出现在测量结果里**，只是不把整台机器判成故障。
 #:
 #: 2026-12-11 实测：两家厂商站对我们的请求一律 403（`KNOWN_ISSUES` 记录 567 次连续失败），分别安静 24.1 天
@@ -166,6 +186,9 @@ def measure(db: str, *, window_days: int = 30, now: datetime | None = None) -> d
                 "expected_gap_days": DEFAULT_GAP_DAYS, "gap_is_default": True,
                 "silent_after_days": 3 * DEFAULT_GAP_DAYS, "last_observed_at": None,
                 "events": events,
+                # Accepted means: no change history by design, and the doc says what that costs.
+                "accepted_events_only": source in IMMUTABLE_FACT_SOURCES,
+                "record_semantics": IMMUTABLE_FACT_SOURCES.get(source, ""),
                 # A parked source (enabled=0) is not a coverage claim; the health check reports it without failing.
                 "enabled": bool(fetch_state.get(source, {}).get("enabled", 1)),
                 "fetch_ok": bool(fetch_state.get(source)) and not (fetch_state[source].get("consecutive_failures") or 0)
@@ -223,6 +246,9 @@ def measure(db: str, *, window_days: int = 30, now: datetime | None = None) -> d
             "fetch_ok": fetch_ok,
             "fetch_failures": failures,
             "events": events_by_source.get(source, 0),
+            # Accepted means: no change history by design, and the doc says what that costs.
+            "accepted_events_only": source in IMMUTABLE_FACT_SOURCES,
+            "record_semantics": IMMUTABLE_FACT_SOURCES.get(source, ""),
             "tracked": bool(fetch_state.get(source)),
             "verdict": verdict,
         })
@@ -242,6 +268,10 @@ def measure(db: str, *, window_days: int = 30, now: datetime | None = None) -> d
         "upstream_quiet": quiet_upstream,
         "never_ran": [item["source"] for item in report if item["verdict"] == "NEVER-RAN"],
         "events_only": [item["source"] for item in report if item["verdict"] == "EVENTS-ONLY"],
+        "events_only_accepted": [item["source"] for item in report
+                                 if item["verdict"] == "EVENTS-ONLY" and item.get("accepted_events_only")],
+        "events_only_unexplained": [item["source"] for item in report
+                                    if item["verdict"] == "EVENTS-ONLY" and not item.get("accepted_events_only")],
         "untracked": [item["source"] for item in report if not item.get("tracked", True)],
         "unexpected_silent": [source for source in silent if source not in KNOWN_SILENT],
         "rows": report,
