@@ -32,16 +32,33 @@ STALE = "STALE"
 NO_DOCUMENT = "NO_DOCUMENT"
 NO_VALUES = "NO_VALUES"
 OTHER = "OTHER"
+#: **有文档，但文档本身不是摘要。** R102 把它们拆成了 `letter` / `garbled_encoding` 两个 `text_state`；
+#: 若普查只把 `extracted` 算作「有文档」，这 58 份就会在报告里变成「我们没有文档」——**口径变严被读成退步**。
+LETTER_ONLY = "LETTER_ONLY"
+UNREADABLE_DOC = "UNREADABLE_DOC"
 
 
-def classify(*, section_status: str | None, has_document: bool, has_values: bool) -> str:
-    """One dossier, one label. Order matters: a stale dossier is a process bug, not a corpus gap."""
+def classify(*, section_status: str | None, has_document: bool, has_values: bool,
+             document_state: str | None = None) -> str:
+    """One dossier, one label. Order matters: a stale dossier is a process bug, not a corpus gap.
+
+    `document_state` is the `fda_document.text_state` we hold (when any). It separates three facts that used to share
+    `NO_DOCUMENT`:
+
+    * we hold nothing                              -> NO_DOCUMENT（采集缺口）
+    * we hold a letter                             -> LETTER_ONLY（局里只发了信）
+    * we hold a file the extractor cannot read     -> UNREADABLE_DOC（可读性缺口）
+    """
     if section_status == "present":
         return RENDERED
     if has_values:
         return STALE
     if not has_document:
         return NO_DOCUMENT
+    if document_state == "letter":
+        return LETTER_ONLY
+    if document_state in ("garbled_encoding", "needs_ocr", "needs_extractor"):
+        return UNREADABLE_DOC
     return NO_VALUES
 
 
@@ -65,18 +82,22 @@ def census(radar: str = DEFAULT_RADAR, reference: str = DEFAULT_REFERENCE) -> di
                   connection.execute("SELECT identifier, specs FROM spec_counts") if int(specs or 0) > 0}
     finally:
         connection.close()
-    documents = set()
+    # 读**每个主体的最新状态**，而不是只挑 `extracted`：只挑一种状态会让「有文档但读不出结构」被算成没有文档。
+    states: dict[str, str] = {}
     connection = sqlite3.connect(f"file:{reference}?mode=ro", uri=True, timeout=30)
     try:
-        documents = {str(row[0]) for row in connection.execute(
-            "SELECT DISTINCT product_id FROM fda_document WHERE text_state = 'extracted'")}
+        for product, state in connection.execute(
+                "SELECT product_id, text_state FROM fda_document WHERE product_id IS NOT NULL"
+                " ORDER BY document_id"):
+            states[str(product)] = str(state or "")
     finally:
         connection.close()
+    documents = {product for product, state in states.items() if state == "extracted"}
 
     buckets: dict[str, dict[str, int]] = {}
     for subject, status in latest.items():
-        label = classify(section_status=status, has_document=subject in documents,
-                         has_values=subject in values)
+        label = classify(section_status=status, has_document=subject in states,
+                         has_values=subject in values, document_state=states.get(subject))
         family_key = family(subject)
         buckets.setdefault(family_key, {}).setdefault(label, 0)
         buckets[family_key][label] += 1
@@ -101,14 +122,15 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     print(f"技术参数 口径普查 · {data['subjects']} 份档案 · 已归档文档 {data['documents']} 份 · "
           f"有值主体 {data['with_values']}")
-    labels = (RENDERED, STALE, NO_DOCUMENT, NO_VALUES, OTHER)
+    labels = (RENDERED, STALE, NO_DOCUMENT, LETTER_ONLY, UNREADABLE_DOC, NO_VALUES, OTHER)
     print(f"  {'族':<8}" + "".join(f"{label:>13}" for label in labels))
     for family_key in sorted(data["by_family"]):
         row = data["by_family"][family_key]
         print(f"  {family_key:<8}" + "".join(f"{row.get(label, 0):>13}" for label in labels))
     print(f"  {'合计':<8}" + "".join(f"{data['totals'].get(label, 0):>13}" for label in labels))
     print("\n  标签含义：RENDERED 已渲染 · STALE 有值但没重跑（程序）· "
-          "NO_DOCUMENT 无归档文档（采集）· NO_VALUES 有文档但零值（语料回答）")
+          "NO_DOCUMENT 一份都没采到（采集）· LETTER_ONLY 只采到信（发布事实）·\n"
+          "             UNREADABLE_DOC 文档读不出结构（可读性）· NO_VALUES 有文档但零值（语料回答）")
     return 0
 
 
