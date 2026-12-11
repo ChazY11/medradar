@@ -14,6 +14,17 @@ After=network-online.target
 # rule are not the bottleneck (every candidate already satisfies both). 90 days is the depth at which the
 # accumulated backlog is admissible; `--limit 20` per run and the worker's `--limit 4` bound the drain rate.
 #
+# Round 766 (EVOLUTION-002 R67). The per-pass limits were the real throughput ceiling, not the queue.
+# Measured 2026-12-11 on the production ledger:
+#
+#     90-day window, never researched subjects            449
+#     a research pass is local-only: 40 dossiers          1 s      (no network, ledger reads)
+#     old settings: enqueue 20/pass, worker 4/pass        ~8 dossiers/hour  -> 449 would take 56 hours
+#     now:          enqueue 400/pass, worker 200/pass     -> a full pass clears the backlog in minutes
+#
+# The worker cost is ~25 ms per dossier, so the old `--limit 4` was buying nothing and costing days. Limits are kept
+# (400/200) so one pass stays bounded and a bad dossier cannot hold the timer for an hour.
+#
 # Deliberately independent of the scheduler: research reads the ledger and writes only research_* tables, so a
 # research pass must not be able to stop discovery, and a discovery fault must not stop research.
 
@@ -32,8 +43,8 @@ Environment=MEDRADAR_REFERENCE_DB=/srv/medradar/reference_slim.db
 #   enqueue  what deserves research  (events that name a submission number; cheap, SQLite only)
 #   run      what we can say about it (nine sections, reads the reference store read-only)
 # The limits are per pass, not per day: a pass that finds nothing is a pass that costs one query.
-ExecStartPre=-/bin/sh -c 'cd /srv/medradar/radar/app && /srv/medradar/radar-venv/bin/python -m medradar radar research-enqueue --limit 20 --days 90 --node medradar-research'
-ExecStart=/bin/sh -c 'cd /srv/medradar/radar/app && /srv/medradar/radar-venv/bin/python -m medradar radar research-run --limit 4 --node medradar-research'
+ExecStartPre=-/bin/sh -c 'cd /srv/medradar/radar/app && /srv/medradar/radar-venv/bin/python -m medradar radar research-enqueue --limit 400 --days 90 --node medradar-research'
+ExecStart=/bin/sh -c 'cd /srv/medradar/radar/app && /srv/medradar/radar-venv/bin/python -m medradar radar research-run --limit 200 --node medradar-research'
 TimeoutStartSec=600
 Nice=10
 IOSchedulingClass=best-effort
