@@ -8143,3 +8143,38 @@ _change_id(obs_id, state, observed_at) = sha256(f"{obs_id}|{state}|{observed_at}
    `version_row.change_id_for` 同步，直写器传自制的版本 id；
 2. 历史不迁移（append-only 触发器不允许 UPDATE）；
 3. 测试：同一秒内两次 UPDATED 是两条 change 行，两条都在。
+
+### K-71 · 「抽不出文本」有两种原因，动作完全不同（R80 实测，未修）
+
+### 现象
+
+2026-12-11 把 15 份 PMA SSED 下载进库（EVOLUTION-002 R79）：**下载 15/15 成功，抽取只有 10/15**。
+剩下 5 份原先一律记为 `text_state='empty'`——**这个标签把两种不同的故障混成了一种**。
+
+### 判据与实测
+
+```
+字体对象 (/Font)   图片对象 (/Subtype /Image)   结论
+>0               ≈0                        有文字却读不出 -> extractor-gap（改解析器）
+≈0               >0                        纯图像页      -> scanned（要 OCR）
+
+P000006  fonts=0   images=15  -> needs_ocr
+P010015  fonts=3   images=43  -> needs_ocr
+P010031  fonts=3   images=55  -> needs_ocr
+P010032  fonts=43  images=0   -> needs_extractor
+P010033  fonts=62  images=0   -> needs_extractor
+```
+
+**5 份里只有 3 份真的需要 OCR；2 份是 `medradar.radar.pdf` 自己的覆盖盲区**——文件里有 43 / 62 个字体对象，
+却一个可解析内容流都没有（PDF 1.5+ 的对象流 / 交叉引用流）。**把它们当扫描件去上 OCR，是在给解析器打补丁。**
+
+### 现在怎么记
+
+`text_state` 增加两个值：`needs_ocr` / `needs_extractor`（`tools/ops/pdf_extract_diagnose.py --write`）。
+下游凡是以 `=='extracted'` 判有正文的地方不受影响，但「收过就完事」这个错觉被去掉了。
+
+### 修法（两条，互不替代）
+
+1. **extractor-gap**：`medradar/radar/pdf.py` 支持对象流（`/Type /ObjStm`）与交叉引用流；完工后用同一份
+   P010032 / P010033 验证 `text_chars > 0`；
+2. **scanned**：OCR 路径（外部依赖或引入轻量 OCR），在此之前这 3 份在档案里只能当「批准事实可确认、技术内容不可读」。
