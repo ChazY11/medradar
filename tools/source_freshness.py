@@ -90,6 +90,50 @@ def _sources(payload: dict) -> list[dict]:
     return sorted(out, key=lambda item: item["source_id"])
 
 
+#: 上游不可用的形状。第 280 轮实测：`source_state.last_failure_message` 里存着真实错误——
+#: europepmc `TransientHttpError: 503 … Search service is temporarily unavailable`，
+#: openalex `RateLimited: 429 Too Many Requests`。旧报告只说「这个源今天之前是好的」，
+#: 读者会去读采集器代码，而那两个小时该做的事是**等上游**。
+_UPSTREAM_MARKERS = (
+    "503", "502", "504", "429", "500",
+    "temporarily unavailable", "Service Unavailable", "Too Many Requests",
+    "RateLimited", "Timeout", "timed out", "Connection reset",
+)
+
+
+def classify_failure(message: str) -> tuple[str, str]:
+    """把失败信息分成 `upstream`（等它）/ `blocked`（对方拒绝我们）/ `ours`（要改代码）/ `unknown`。"""
+    text = str(message or "").strip()
+    if not text:
+        return "unknown", "没有记录失败原因"
+    lowered = text.lower()
+    if "403" in text or "access_blocked" in lowered or "forbidden" in lowered:
+        return "blocked", text[:160]
+    if any(marker.lower() in lowered for marker in _UPSTREAM_MARKERS):
+        return "upstream", text[:160]
+    return "ours", text[:160]
+
+
+def last_failure_messages(db_path: str | None = None) -> dict[str, str]:
+    """从 `source_state` 取每个源最后一次失败的真实原因（只读）。"""
+    path = db_path or os.environ.get("MEDRADAR_RADAR_DB") or "/srv/medradar/data/radar/radar.db"
+    out: dict[str, str] = {}
+    try:
+        import sqlite3
+
+        connection = sqlite3.connect(f"file:{path}?mode=ro", uri=True, timeout=15)
+        try:
+            for source_id, message in connection.execute(
+                    "SELECT source_id, last_failure_message FROM source_state"):
+                if source_id and message:
+                    out[str(source_id)] = str(message)
+        finally:
+            connection.close()
+    except Exception:  # noqa: BLE001 - 读不到就不要拦住整个检查
+        return {}
+    return out
+
+
 def audit(state_path: str) -> dict:
     path = Path(state_path)
     if not path.is_file():
@@ -156,8 +200,20 @@ def main(argv: list[str] | None = None) -> int:
         print(f"  {result['summary']}")
         for row in result.get("known", []):
             print(f"    已知失效 {row['source_id']}（连续 {row['failures']} 次）· {KNOWN_DEAD[row['source_id']]}")
+        # 第 280 轮：说清「该等」还是「该改」。旧文案只有「这个源今天之前是好的」，
+        # 读者会去读采集器，而实测那两个源是上游 503 / 429。
+        reasons = result.get("failure_reasons") or {}
         for row in result.get("fresh_breakage", []):
-            print(f"    新坏掉 {row['source_id']}（连续 {row['failures']} 次）——这个源今天之前是好的")
+            kind, detail = classify_failure(reasons.get(row["source_id"], ""))
+            action = {
+                "upstream": "上游不可用，等它（不是我们的采集器）",
+                "blocked": "对方拒绝我们（403/access policy），换通道或停用",
+                "ours": "看起来在我们这边，要读采集器",
+                "unknown": "没有记录失败原因——探针只记了次数",
+            }[kind]
+            print(f"    新坏掉 {row['source_id']}（连续 {row['failures']} 次）· {action}")
+            if detail:
+                print(f"      最近一次失败：{detail}")
     return 0 if result["verdict"] in ("pass",) else (1 if result["verdict"] == "fail" else 3)
 
 
