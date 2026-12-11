@@ -38,6 +38,49 @@ schtasks /Create /TN MedRadarEvoLoop /TR "C:\evo\run_loop.cmd" /SC ONSTART /RU S
 schtasks /Run /TN MedRadarEvoLoop
 ```
 
+## 计划任务以 SYSTEM 运行时，凭据要放在 SYSTEM 的 profile 下
+
+第 298 轮实测：循环的每一轮都合并成功、部署却全部失败，报
+
+```
+scp -q C:\Windows\TEMP\tmpXXXX\release.tgz tc:/tmp/medradar-release-XXXX.tgz
+scp: Connection closed
+```
+
+链路是好的（同一台机器、同样的 28 MB 文件，手工 `scp` 27 秒传完，`exit 0`）。原因是**运行身份**：
+
+`schtasks /RU SYSTEM` 下 `%USERPROFILE%` 是 `C:\Windows\System32\config\systemprofile`，
+而 `Host tc` 的 `~/.ssh/config` 与部署私钥都在 `smb` 的 profile 里——SYSTEM 找不到这个 Host，
+`scp` 连握手都没做就关闭，于是报「Connection closed」。
+
+修法（一次性）：
+
+```powershell
+$sys = 'C:\Windows\System32\config\systemprofile\.ssh'
+New-Item -ItemType Directory -Force -Path $sys | Out-Null
+Copy-Item 'C:\Users\<你>\.ssh\evo_deploy'     "$sys\evo_deploy" -Force
+Copy-Item 'C:\Users\<你>\.ssh\evo_deploy.pub' "$sys\evo_deploy.pub" -Force
+@"
+Host tc
+  HostName <部署主机>
+  User root
+  IdentityFile C:\Windows\System32\config\systemprofile\.ssh\evo_deploy
+  IdentitiesOnly yes
+  StrictHostKeyChecking accept-new
+"@ | Set-Content "$sys\config" -Encoding ascii
+```
+
+验证（务必用 SYSTEM 身份，而不是自己的会话）：
+
+```powershell
+# 一次性任务跑 ssh + scp + tools/deploy.py，看 exit=0 与 deploy_release 行
+schtasks /Create /TN EvoDeployProbe /TR C:\evo\sys_deploy.cmd /SC ONCE /ST 23:58 /RU SYSTEM /RL HIGHEST /F
+schtasks /Run    /TN EvoDeployProbe
+```
+
+**教训的一般形状**：`systemctl is-enabled` 之于 Linux，等于 `schtasks /Query` + 一次真跑之于
+Windows——「装好了、启用了、计划里有」都不证明它能跑起来（AGENTS.md 的第 6 条）。
+
 ## 状态在哪
 
 ```
