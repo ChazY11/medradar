@@ -56,3 +56,20 @@ def test_a_bare_pair_with_no_contrast_stays_ambiguous():
     # 「14 个法人」与「22 个 DUNS」是不同名词，本函数只判断同名词的多值；
     # 同一句话没有任何对比词时，返回空串 = 仍需人读。
     assert disambiguated(html, ["14", "22"]) == ""
+
+
+def test_a_single_value_cannot_be_said_clear():
+    """只有一个数时谈不上「对比说清」——即便句子里有对比词，也必须返回空串。"""
+    from tools.ops.quantity_census import disambiguated
+
+    html = "<p>扫过 <b>946</b> 个产品码，注册表里有别的数</p>"
+    assert disambiguated(html, ["946"]) == ""
+    assert disambiguated(html, []) == ""
+
+
+def test_two_values_in_separate_sentences_are_not_said_clear():
+    """两个数分处两句、各自没有对比词时，不能拼成「说清」。"""
+    from tools.ops.quantity_census import disambiguated
+
+    html = "<p><b>946</b> 个产品码。注册表里有 <b>5,229</b> 个</p>"
+    assert disambiguated(html, ["946", "5,229"]) == ""
