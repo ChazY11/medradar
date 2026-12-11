@@ -13653,6 +13653,18 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
                             precomputed=precomputed)
 
         body = cached("ops", PAGE_TTL, render)
+        # Round 741 (EVOLUTION-002 R31). The objective function, on the page.
+        #
+        # R29 made the number reproducible and R30 made its clock correct; until now both lived in a CLI tool and
+        # one log line, so an operator asking 「are we fast?」 had to remember a command. Appended at `</body>` for
+        # the same reason the L3 block is: `ops_page(...)` takes eleven arguments and editing its body inside this
+        # 12,000-line file is the risky move. A metric must never take the page down, hence the guard.
+        try:
+            from .latency import block as _latency_block
+
+            body = body.replace("</body>", _latency_block(service.paths.ledger) + "</body>", 1)
+        except Exception as error:  # noqa: BLE001 - a metric is not worth a 500
+            quiet.note("ops@latency", error)
         # Round 735 (EVOLUTION-002 R16). L3 is a timer now, and an operator should not have to SSH to learn whether it
         # is alive. Appended at `</body>` rather than threaded through `ops_page(...)`: that function takes eleven
         # arguments and a new one means editing its body too, in a 12,000-line file. One read of `research_*`.
