@@ -79,6 +79,29 @@ def detection_latencies(ledger: ObservationLedger, sources: Sequence[str], *,
     return {name: _latency_from_rows(name, bucket) for name, bucket in buckets.items()}
 
 
+def _published_precision(row: Mapping[str, Any]) -> str:
+    """What the stored value actually is, not what its label says.
+
+    Round 749 (EVOLUTION-002 R40). Measured 2026-12-11 on the production ledger: **0 of 5,000** observations
+    counted as exact, so the only latency the ledger could report was an *approximate* median of 1,740.82 h -
+    live and backfill merged into one number. The label was the reason: rows carrying a full timestamp
+    (`2026-12-08T08:42:09+00:00`, `2026-12-08T13:59:54Z`) were labelled `date`, so `detection_latency` filed them
+    as day-precision and refused to compute an exact median.
+
+    A label that contradicts the value it labels is not a lesser version of the value; it is a second, wrong
+    statement about it. The value decides. A `00:00:00` time is not evidence of precision - it is what a day-only
+    date becomes when someone stores it as a datetime - so that stays approximate.
+    """
+    label = str(row.get("published_at_precision") or "")
+    value = str(row.get("published_at") or "")
+    if label == "datetime":
+        return "datetime"
+    if "T" not in value and " " not in value:
+        return "day"
+    time_part = value.replace("T", " ").split(" ")[-1].split("+")[0].split("Z")[0]
+    return "day" if time_part in ("", "00:00:00", "00:00") else "datetime"
+
+
 def _latency_from_rows(source: str | None, rows: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
     """The statistics half of detection_latency, so both entry points agree by construction."""
     exact: list[float] = []
@@ -87,7 +110,7 @@ def _latency_from_rows(source: str | None, rows: Sequence[Mapping[str, Any]]) ->
         delta = hours_between(row["published_at"], row["first_observed_at"])
         if delta is None:
             continue
-        if row["published_at_precision"] == "datetime":
+        if _published_precision(row) == "datetime":
             exact.append(delta)
         else:
             approximate.append(delta)
@@ -104,17 +127,24 @@ def _latency_from_rows(source: str | None, rows: Sequence[Mapping[str, Any]]) ->
 
 
 def detection_latency(ledger: ObservationLedger, *, source: str | None = None,
-                      limit: int = 5000) -> dict[str, Any]:
+                      limit: int = 5000, exact_only: bool = False) -> dict[str, Any]:
     """Measured hours from a source-stated publication time to first observation.
 
     Only ``datetime``-precision publication timestamps produce an exact sample. Everything
     else is counted as approximate and kept out of the exact median.
+
+    Round 749 (R40). `exact_only=True` selects rows whose **value** carries a time component (`published_at LIKE
+    '%:%'`) instead of the most recent `limit` rows. Without it the window hides them: measured 2026-12-11, the
+    5,000 most recent observations are dominated by MAUDE and crossref (all day-precision), so the exact median was
+    computed over the two rows that survived the window and presented as a distribution. A sample chosen by
+    recency is not a sample of the rows that can answer the question.
     """
     clause = " AND source=?" if source else ""
     params: tuple[Any, ...] = (source,) if source else ()
+    shape = " AND published_at LIKE '%:%'" if exact_only else ""
     rows = ledger.raw(
         "SELECT first_observed_at, published_at, published_at_precision, discovery_phase"
-        f" FROM observation WHERE published_at IS NOT NULL{clause}"
+        f" FROM observation WHERE published_at IS NOT NULL{clause}{shape}"
         " ORDER BY first_observed_at DESC LIMIT ?",
         (*params, int(limit)),
     )
