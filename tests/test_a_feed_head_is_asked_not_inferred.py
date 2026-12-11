@@ -93,15 +93,21 @@ def test_an_unreachable_feed_is_a_result_not_a_crash(tmp_path: Path, monkeypatch
     assert report["unreachable"] == ["feed_a"]
 
 
-def test_a_news_source_with_no_feed_is_an_orphan(tmp_path: Path, monkeypatch):
-    """news_medcity has events and no adapter: not stale, unwatched by construction."""
+def test_a_news_source_with_no_feed_is_an_orphan_unless_retired(tmp_path: Path, monkeypatch):
+    """`news_medcity` has events and no adapter - but that was a decision on evidence (R52), not a missing producer.
+
+    An "orphan" label sends the next reader hunting for a bug that does not exist, so a retired source gets its own
+    list and its own sentence.
+    """
     db = _db(tmp_path / "r.db", [("news_medcity", (NOW - timedelta(days=8)).isoformat()),
                                  ("news_other", NOW.isoformat())])
     monkeypatch.setattr("medradar.intelligence.events.news_rss.fetch_feed",
                         lambda source, url, timeout=45.0: [])
     report = feed_head_check.check(db, feeds={"news_real": "http://x"})
-    assert "news_medcity" in report["orphans"]
     assert "news_other" in report["orphans"]
+    assert "news_medcity" not in report["orphans"]
+    assert report["retired"] == ["news_medcity"]
+    assert "器械源" in report["retired_notes"]["news_medcity"]["reason"]
 
 
 def test_an_rfc822_date_is_parsed():

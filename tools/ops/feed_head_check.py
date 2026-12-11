@@ -198,9 +198,14 @@ def check(db: str, *, behind_hours: float = BEHIND_HOURS,
                      "matched": len(matched),
                      "raw_head_hours": (round((now - raw_upstream).total_seconds() / 3600, 1)
                                         if raw_upstream is not None else None)})
+    from medradar.intelligence.events.retired import RETIRED_SOURCES, is_retired
+
     known = {row["source"] for row in rows}
-    orphans = sorted(source for source in stored
-                     if source.startswith("news_") and source not in known)
+    unseen = sorted(source for source in stored
+                    if source.startswith("news_") and source not in known)
+    # 退役的源不是孤儿：它有历史事件、没有适配器，而且那是**有证据的决定**。
+    orphans = [source for source in unseen if not is_retired(source)]
+    retired = [source for source in unseen if is_retired(source)]
     return {
         "checked_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "behind_hours": float(behind_hours),
@@ -210,6 +215,8 @@ def check(db: str, *, behind_hours: float = BEHIND_HOURS,
                        and row["behind_hours"] > -behind_hours],
         "unreachable": [row["source"] for row in rows if row["verdict"] == "UNREACHABLE"],
         "orphans": orphans,
+        "retired": retired,
+        "retired_notes": {source: RETIRED_SOURCES[source] for source in retired},
         "rows": rows,
     }
 
@@ -245,6 +252,11 @@ def main(argv: list[str] | None = None) -> int:
         print(f"  **我们在漏**：{report['behind']}——上游有符合条件且比我们更新的条目，去查扫描窗口与写入。")
     if report["orphans"]:
         print(f"  孤儿源（有历史事件、配置里没有 feed，没人生产它）：{report['orphans']}")
+    if report.get("retired"):
+        for source in report["retired"]:
+            note = report["retired_notes"][source]
+            print(f"  已退役：{source} — {note['reason']}（{note['retired_on']}）；证据：{note['evidence'][:60]}…")
+            print(f"            {note['kept']}")
     if report["unreachable"]:
         print(f"  取不到（HTTP 失败/超时）：{report['unreachable']}")
     return 0
