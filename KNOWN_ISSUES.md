@@ -1,4 +1,4 @@
-﻿# KNOWN_ISSUES.md — broken, missing or unproven today
+# KNOWN_ISSUES.md — broken, missing or unproven today
 
 
 ## K-49 · 并发会话的部署会覆盖本会话的成果，且 `origin/main` 已被覆盖过一次
@@ -8175,6 +8175,7 @@ P010033  fonts=62  images=0   -> needs_extractor
 
 ### 修法（两条，互不替代）
 
-1. **extractor-gap**：`medradar/radar/pdf.py` 支持对象流（`/Type /ObjStm`）与交叉引用流；完工后用同一份
-   P010032 / P010033 验证 `text_chars > 0`；
+1. **extractor-gap**：~~支持对象流（`/Type /ObjStm`）与交叉引用流~~ —— **R81 实测证伪**：那两份文件里
+   `/ObjStm` 计数为 **0**，真正原因是**纯 CR 行尾**使每条流都匹配不到，且第一条流失败就 `break` 掉整份文件。
+   已修（`stream(?:\r\n|\r|\n)`，失败后从该标记处重扫），验收实测 P010032 **43,949 字符**、P010033 **46,883 字符**；
 2. **scanned**：OCR 路径（外部依赖或引入轻量 OCR），在此之前这 3 份在档案里只能当「批准事实可确认、技术内容不可读」。
