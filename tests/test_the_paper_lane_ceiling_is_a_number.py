@@ -16,7 +16,7 @@ noise: `REAL INTELLIGENCE™ CORI™ XT`, `MI Cancer Seek`, `CT LUCIA Intraocula
 from __future__ import annotations
 
 from tools.ops.paper_query import (DESCRIPTION, NAME_ONLY, NO_BRAND, REACHABLE_NAME,
-                                   REACHABLE_PACKAGING, classify, parse_title)
+                                   REACHABLE_PACKAGING, TOO_BROAD, classify, parse_title)
 
 
 def _parsed(title: str) -> dict:
@@ -57,4 +57,20 @@ def test_a_packaging_description_is_reachable_but_not_meaningful():
 def test_a_product_name_stays_on_the_meaningful_side():
     parsed = _parsed("Boston Scientific Corporation 获 510(k) 清关 K263759："
                      "OptiCross Coronary Imaging Catheter (H749518110)")
+    assert classify(parsed) == REACHABLE_NAME, parsed
+
+
+def test_a_manufacturer_name_as_a_brand_is_too_broad(tmp_path=None):
+    """Measured 2026-12-11: EDWARDS AND Edwards Lifesciences returned 19,538 results."""
+    parsed = _parsed("Edwards Lifesciences 获 PMA 批准 P150036/S001：EDWARDS SAPIEN 3 Valve")
+    assert classify(parsed) == TOO_BROAD, parsed
+
+
+def test_a_generic_word_as_a_brand_is_too_broad():
+    parsed = _parsed("Beckman Coulter 获 510(k) 清关 K000001：Access Immunoassay System")
+    assert classify(parsed) == TOO_BROAD, parsed
+
+
+def test_a_specific_product_name_is_not_too_broad():
+    parsed = _parsed("Boston Scientific Corporation 获 510(k) 清关 K263759：OptiCross Coronary Imaging Catheter")
     assert classify(parsed) == REACHABLE_NAME, parsed

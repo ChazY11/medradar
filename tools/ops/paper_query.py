@@ -124,6 +124,7 @@ def head(brand: str) -> str:
 REACHABLE = "REACHABLE"      # 兼容旧名：品牌像名称 + 公司可解析（下面再切成 NAME / PACKAGING）
 REACHABLE_NAME = "REACHABLE_NAME"            # 品牌是**产品名**：查询发得出去，且文献里可能真有论文
 REACHABLE_PACKAGING = "REACHABLE_PACKAGING"  # 品牌是**包装/规格描述**：查询发得出去，但几乎不会有论文在标题里
+TOO_BROAD = "TOO_BROAD"                      # 品牌词是通用词/厂商名：查询会把整个领域都捞回来，等于没检索
 NAME_ONLY = "NAME_ONLY"      # 品牌像名称、公司解析不出 -> "整条品牌名"
 DESCRIPTION = "DESCRIPTION"  # 品牌是器械描述，不是名字 -> 标题查询不可能命中
 NO_BRAND = "NO_BRAND"        # 标题里没有品牌字段
@@ -139,6 +140,49 @@ _PACKAGING_MARKERS = re.compile(
     r"\badmin(istration)? sets?\b|\bsyringe\b|\bgloves?\b|\bdressing\b|\bswab\b|\bgauze\b|"
     r"\bneedle\b|\bconnector\b)",
     re.IGNORECASE)
+
+
+#: 通用词。/ 厂商名。实测 2026-12-11 的过宽样本：`EDWARDS` AND `Edwards Lifesciences` → 19,538 条；
+#: `Access` AND `Beckman Coulter` → 170,102 条；`K262000` 的 `Master` → 32,113 条。
+#: 两个共同特征：**词是日常英文/行业通用词**，或者**品牌词就是公司名**（厂商名不是器械名）。
+_GENERIC_TOKENS = {
+    "ACCESS", "MASTER", "SYSTEM", "SYSTEMS", "ADVANCE", "ADVANCED", "FLEX", "PLUS", "EASY", "SMART",
+    "PRECISION", "PRECISE", "PRO", "ELITE", "PRIME", "SELECT", "UNITY", "OMNI", "NOVA", "ALPHA", "BETA",
+    "VISION", "VISTA", "PULSE", "FLOW", "LINK", "CONNECT", "INSIGHT", "INTEGRA", "SYNERGY", "ACCORD",
+    "GUIDE", "SCOPE", "CORE", "EDGE",
+}
+
+#: 大厂名单：**品牌词等于这些厂名**时，查询返回的是这家公司的全部文献，不是一台器械。
+#: 这一条与 _GENERIC_TOKENS 不同：小公司用自己名字做产品名是正常的（Chorus、Toro 实测 0–2 条命中）。
+_LARGE_MANUFACTURERS = {
+    "EDWARDS", "MEDTRONIC", "ABBOTT", "BOSTON", "SIEMENS", "PHILIPS", "STRYKER", "ZIMMER",
+    "BECTON", "BARD", "COOK", "TERUMO", "OLYMPUS", "FUJIFILM", "CANON", "HOLOGIC",
+    "JOHNSON", "ROCHE", "BAXTER", "DRAEGER", "MINDRAY", "GE", "PHILIPS", "SHIMADZU", "HITACHI",
+}
+
+
+def looks_too_broad(brand: str, company_short: str) -> bool:
+    """Would this brand token retrieve a whole field rather than a device?
+
+    Two measured shapes, both cheap to test **before** spending a query:
+
+    1. the token is a generic English/industry word (`ACCESS`, `MASTER`, `ELITE`);
+    2. the token **is the manufacturer's name** (`EDWARDS` from `Edwards Lifesciences`) - a company name cannot
+       identify a product, and it returns the company's entire literature.
+    """
+    token = head(brand)
+    if not token:
+        return False
+    if token.upper() in _GENERIC_TOKENS:
+        return True
+    # **品牌词 == 公司名，本身不是过宽的证据。** 实测 2026-12-11 第一次跑这条规则：38 份被判过宽，
+    # 抽查 6 份只有 2 份真的过宽——Chorus(0 命中)、Toro(2)、AmeriWater(6) 都是**小公司用自己的名字做产品名**，
+    # 公司只做这一台器械，用公司名检索反而是准的。真正过宽的是**大厂**：品牌词一旦等于大厂名，
+    # 检索到的是这家公司的全部文献（EDWARDS 19,538 条、Access 170,102 条）。
+    short = str(company_short or "").strip()
+    if short and token.lower() == short.split()[0].strip(".,").lower():
+        return short.split()[0].strip(".,").upper() in _LARGE_MANUFACTURERS
+    return False
 
 
 def looks_like_packaging(brand: str) -> bool:
@@ -157,6 +201,11 @@ def classify(parsed: dict) -> str:
     # 读者才知道这一条是**可发但无意义**，而不是**根本发不了**。
     if parsed.get("company_short") and all(looks_like_packaging(brand) for brand in brands):
         return REACHABLE_PACKAGING
+    # 过宽要在**发查询之前**判掉：这类查询返回几万条，读者会以为「检索到了」，其实什么都没缩小。
+    # **`all()` 对空列表恒为真**：先确认 `strong` 非空，否则「没有可用首词」会被错判成「过宽」。
+    if strong and parsed.get("company_short") and all(
+            looks_too_broad(brand, parsed["company_short"]) for brand in strong):
+        return TOO_BROAD
     if not strong:
         return DESCRIPTION
     if parsed.get("company_short"):
@@ -275,7 +324,7 @@ def classify_corpus(db: str, *, json_out: bool = False) -> int:
     finally:
         connection.close()
     buckets: dict[str, list[dict]] = {REACHABLE_NAME: [], REACHABLE_PACKAGING: [],
-                                      NAME_ONLY: [], DESCRIPTION: [], NO_BRAND: []}
+                                      NAME_ONLY: [], DESCRIPTION: [], NO_BRAND: [], TOO_BROAD: []}
     for row in rows:
         parsed = parse_title(str(row["title"] or ""))
         parsed["subject"] = str(row["subject"])
@@ -288,12 +337,12 @@ def classify_corpus(db: str, *, json_out: bool = False) -> int:
                           for name, items in buckets.items()}, ensure_ascii=False, indent=2))
         return 0
     print(f"论文车道可达性分类 · {len(rows)} 份档案")
-    for name in (REACHABLE_NAME, REACHABLE_PACKAGING, NAME_ONLY, DESCRIPTION, NO_BRAND):
+    for name in (REACHABLE_NAME, TOO_BROAD, REACHABLE_PACKAGING, NAME_ONLY, DESCRIPTION, NO_BRAND):
         items = buckets[name]
         share = 100.0 * len(items) / total
         print(f"  {name:<12}{len(items):>5}  ({share:5.1f}%)")
     print("\n  说明：只有 REACHABLE 能靠「标题查询」拿到论文；DESCRIPTION 类需要另一条检索路径。")
-    for name in (REACHABLE_NAME, REACHABLE_PACKAGING):
+    for name in (REACHABLE_NAME, TOO_BROAD):
         sample = buckets[name][:3]
         if sample:
             print(f"  {name} 例：")
@@ -311,7 +360,7 @@ def main(argv: list[str] | None = None) -> int:
                         help="在该类中随机抽 N 份（配合 --probe 给出无偏命中率）")
     parser.add_argument("--seed", type=int, default=0, help="随机抽样种子，便于复现")
     parser.add_argument("--class", dest="only_class", default=None,
-                        choices=(REACHABLE_NAME, REACHABLE_PACKAGING, NAME_ONLY, DESCRIPTION, NO_BRAND),
+                        choices=(REACHABLE_NAME, TOO_BROAD, REACHABLE_PACKAGING, NAME_ONLY, DESCRIPTION, NO_BRAND),
                         help="只取这一类档案（配合 --probe 验证分类是否预测命中）")
     parser.add_argument("--classify", action="store_true",
                         help="对全部档案分类（可达/仅名称/描述/无品牌），给车道上限定数")
