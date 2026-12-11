@@ -714,32 +714,38 @@ def build_router(service: RadarService | None = None) -> APIRouter:
     @router.get("/events")
     def events(days: int = Query(1, ge=1, le=3650),
                limit: int = Query(20, ge=1, le=200),
-               event_type: str | None = None) -> dict[str, Any]:
-        """Recent intelligence events, newest first, with the per-type counts the reader asked for.
+               event_type: str | None = None,
+               basis: str = Query("detected", pattern="^(detected|event)$")) -> dict[str, Any]:
+        """Recent intelligence events, with **both** clocks and an explicit window basis.
 
-        `event_date` is the world's date and `first_detected_at` is ours. Both are returned: the first screen
-        sorts by when it happened, and a reader who wonders "when did you see it" gets that number too rather
-        than a page that quietly conflates the two.
+        `first_detected_at` is ours; `event_date` is the world's. They disagree often and in both directions: a
+        recall approved in November can be discovered today (world date old), and a procurement award can carry a
+        2027 contract start (world date in the future). Measured 2026-12-11: 16 events detected in 24 h versus 3
+        whose world date falls in that window - so filtering on the world date hid 13 of today's discoveries.
+
+        `basis=detected` (default) is the feed's meaning of "recent": what we learned since yesterday.
+        `basis=event` is the world's: what happened in that window. The response names which one it used.
         """
         import json as _json
 
         types = [value for value in (event_type or "").split(",") if value]
         since = f"-{int(days)} days"
+        clock = "first_detected_at" if basis == "detected" else "COALESCE(event_date, first_detected_at)"
         sql = ("SELECT event_id, event_type, title, event_date, first_detected_at, source_id,"
                " importance, confidence, evidence_json FROM intel_event"
-               " WHERE COALESCE(event_date, first_detected_at) >= datetime('now', ?)")
+               f" WHERE {clock} >= datetime('now', ?)")
         params: list[Any] = [since]
         if types:
             sql += " AND event_type IN (" + ",".join("?" * len(types)) + ")"
             params.extend(types)
-        sql += " ORDER BY COALESCE(event_date, first_detected_at) DESC LIMIT ?"
+        sql += f" ORDER BY {clock} DESC, event_date DESC LIMIT ?"
         params.append(int(limit))
 
         with svc.ledger() as ledger:
             rows = ledger.raw(sql, tuple(params))
             counts = ledger.raw(
                 "SELECT event_type, count(*) AS n FROM intel_event"
-                " WHERE COALESCE(event_date, first_detected_at) >= datetime('now', ?)"
+                f" WHERE {clock} >= datetime('now', ?)"
                 " GROUP BY event_type ORDER BY n DESC", (since,))
 
         labels = {
@@ -757,15 +763,17 @@ def build_router(service: RadarService | None = None) -> APIRouter:
                         break
             except (TypeError, ValueError):
                 url = ""
+            world = (row.get("event_date") or "")[:10]
             items.append({
                 "event_id": row["event_id"], "event_type": row["event_type"],
                 "label": labels.get(row["event_type"], row["event_type"]),
-                "title": row["title"], "date": (row.get("event_date") or "")[:10],
+                "title": row["title"], "date": world or None,
+                "date_in_future": bool(world) and world > datetime.now().strftime("%Y-%m-%d"),
                 "detected_at": row.get("first_detected_at"), "source": row.get("source_id"),
                 "importance": row.get("importance"), "confidence": row.get("confidence"),
                 "url": url,
             })
-        return {"schema": SCHEMA, "window_days": int(days), "count": len(items),
+        return {"schema": SCHEMA, "window_days": int(days), "basis": basis, "count": len(items),
                 "by_type": {row["event_type"]: int(row["n"]) for row in counts},
                 "total": sum(int(row["n"]) for row in counts), "items": items}
 

@@ -99,3 +99,15 @@ def test_the_scripts_field_names_match_the_apis_they_call():
     assert 'it.first_observed_at' in page
     # Events come from /api/radar/events, whose item shape is url / date / label / source.
     assert 'it.url' in page and 'it.label' in page
+
+
+def test_the_event_column_asks_for_the_right_window_and_prints_both_clocks():
+    """Measured 2026-12-11: 16 events detected in 24 h, but only 3 whose world date fell in that window.
+
+    A feed that says 近 24 小时 must mean "what we learned since yesterday"; when the world date differs it has to
+    say which date it is showing - three procurement awards carry a 2027 contract start.
+    """
+    page = _page()
+    assert "basis=detected" in page
+    assert "date_in_future" in page
+    assert "发现于" in page
