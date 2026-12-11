@@ -40,6 +40,16 @@ def test_the_census_does_not_claim_to_verify_numbers():
     source = (pathlib.Path(__file__).resolve().parents[1] / "tools" / "ops" / "quantity_census.py").read_text(encoding="utf-8")
     assert "does not decide whether a number is true" in source
 
+
+def test_a_missing_checker_yields_no_nouns_not_an_exception():
+    """basis 文件读不到时 checked_nouns 必须返回空集（OSError 分支），
+    好让 main() 的 MIN_CHECKED_NOUNS 护栏拦住「无人复算全是假的」。"""
+    import pathlib
+
+    missing = pathlib.Path(__file__).resolve().parent / "__no_such_basis__.py"
+    assert not missing.exists()
+    assert checked_nouns(missing) == set()
+
 def test_two_bases_in_one_sentence_are_not_ambiguous():
     """第 291 轮实测：`/sources` 上「扫过 946 个产品码，注册表里有 5,229 个」被旧版报成含混，
     而它恰恰把两个口径说清了。"""
