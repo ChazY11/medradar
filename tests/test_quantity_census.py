@@ -231,6 +231,10 @@ def test_a_value_that_is_a_substring_of_another_does_not_count_twice():
     单值会被数成两个，含混数字被误报成已说清。"""
     from tools.ops.quantity_census import disambiguated
 
+    # 句子里只有 "1,4"，没有 "14"；即便带对比词，也只能算一个值在场。
+    html = "<p>扫过 <b>1,4</b> 个产品码</p>"
+    assert disambiguated(html, ["14", "1,4"]) == ""
+
     html = "<p>扫过 <b>1,4</b> 个产品码</p>"
     # 句里只有 "1,4"，"14" 不在其中；只有一个值在场，谈不上对比说清。
     assert disambiguated(html, ["14", "1,4"]) == ""
