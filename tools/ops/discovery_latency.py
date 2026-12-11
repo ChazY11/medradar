@@ -1,0 +1,155 @@
+#!/usr/bin/env python3
+"""发现时延：从**公开披露**到我们看见，分 live 与 backfill 两条，按来源拆开。
+
+**为什么这个工具必须存在，以及它是第三次修正同一个数。**
+
+R28 收尾时，事件扫描自己打了一行 `live 33 · backfill 1908 · 中位 1614.97 小时`。我第一反应是拿
+`intel_event.event_date` 算时延，得到：
+
+    按 event_date 算：中位 17.8h · p90 52.5h · max 35,250h（≈4 年）
+
+那个 35,250h 的来源是三条 usaspending 事件：`event_date` 是**合同起始日**（2022/2023/2024），而它们
+**披露**于 2026-12-07/08。用合同起始日算「我们多快看见」，等于问「这份合同的开工日到我们读到公告隔了多久」——
+又一个在错题上正确的数。
+
+写库时的相位判定用的是 `source_published_at`（进入公共记录的那一刻），这是对的。所以本工具也用这个时钟：
+
+    按披露时钟算：LIVE 37 条 · 中位 0.8h · p90 31.0h
+
+**同时暴露一个真 bug：4 条负时延**（我们先看见、它后被发布）。全部集中在 `hkex_news` 与
+`news_prnews_health`，偏移 7.5–7.9 小时 —— 港交所/PR 稿的发布时间按 UTC+8 记录，却被当成 UTC 解析。
+负时延不只是难看的数：它会让事件被判成 live，从而污染「雷达多快」这个指标本身。
+
+只读。用法：
+
+    python tools/ops/discovery_latency.py
+    python tools/ops/discovery_latency.py --json
+    python tools/ops/discovery_latency.py --phase live --limit 15
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import sqlite3
+import sys
+from collections import Counter, defaultdict
+from datetime import datetime
+from statistics import median
+
+DEFAULT_DB = "/srv/medradar/data/radar/radar.db"
+
+
+def _hours(published: str | None, detected: str | None) -> float | None:
+    if not published or not detected:
+        return None
+    try:
+        start = datetime.fromisoformat(str(published)[:19])
+        end = datetime.fromisoformat(str(detected)[:19])
+    except ValueError:
+        return None
+    return (end - start).total_seconds() / 3600.0
+
+
+def _percentile(values: list[float], share: float) -> float:
+    if not values:
+        return 0.0
+    ordered = sorted(values)
+    index = max(0, min(len(ordered) - 1, int(len(ordered) * share) - 1))
+    return ordered[index]
+
+
+def measure(db: str, *, phase: str | None = None) -> dict:
+    connection = sqlite3.connect(f"file:{db}?mode=ro", uri=True, timeout=30)
+    connection.row_factory = sqlite3.Row
+    try:
+        sql = ("SELECT event_id, source_id, source_published_at, event_date, first_detected_at,"
+               " discovery_phase, title FROM intel_event")
+        params: tuple = ()
+        if phase:
+            sql += " WHERE discovery_phase = ?"
+            params = (phase,)
+        rows = connection.execute(sql, params).fetchall()
+    finally:
+        connection.close()
+
+    per_source: dict[str, list[float]] = defaultdict(list)
+    phases = Counter()
+    negative: list[dict] = []
+    samples: list[dict] = []
+    unmeasured = 0
+    for row in rows:
+        phases[row["discovery_phase"]] += 1
+        # The disclosure clock, not the event clock: `event_date` for a procurement award is the contract start,
+        # which can be years before the award was published (measured: three such rows produced a 35,250 h "latency").
+        hours = _hours(row["source_published_at"] or row["event_date"], row["first_detected_at"])
+        if hours is None:
+            unmeasured += 1
+            continue
+        per_source[row["source_id"]].append(hours)
+        item = {"event_id": row["event_id"], "source": row["source_id"], "hours": round(hours, 2),
+                "published": str(row["source_published_at"] or row["event_date"])[:19],
+                "detected": str(row["first_detected_at"])[:19], "title": (row["title"] or "")[:70],
+                "phase": row["discovery_phase"]}
+        if hours < 0:
+            negative.append(item)
+        samples.append(item)
+
+    def summary(values: list[float]) -> dict:
+        return {"events": len(values),
+                "median_hours": round(median(values), 2) if values else None,
+                "p90_hours": round(_percentile(values, 0.9), 2) if values else None,
+                "min_hours": round(min(values), 2) if values else None,
+                "max_hours": round(max(values), 2) if values else None}
+
+    # 负时延不是速度，是时钟不一致（我们先看见、它后被发布）。把它算进中位数会让一个 bug 变成成绩，
+    # 所以 LIVE 的统计排除它们、单独列出；总数与剔除数都印出来，不隐藏。
+    live = [row["hours"] for row in samples if row["phase"] == "live" and row["hours"] >= 0]
+    live_all = [row["hours"] for row in samples if row["phase"] == "live"]
+    backfill = [row["hours"] for row in samples if row["phase"] == "backfill"]
+    return {
+        "events": len(rows),
+        "phases": dict(phases),
+        "unmeasurable": unmeasured,
+        "live": summary(live),
+        "live_including_clock_disagreements": summary(live_all),
+        "backfill": summary(backfill),
+        "by_source": [dict(source=source, **summary(values))
+                      for source, values in sorted(per_source.items(),
+                                                   key=lambda kv: -len(kv[1]))],
+        "negative": sorted(negative, key=lambda item: item["hours"]),
+        "fastest": sorted(samples, key=lambda item: item["hours"])[:10],
+    }
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--db", default=DEFAULT_DB)
+    parser.add_argument("--phase", choices=("live", "backfill"), default=None)
+    parser.add_argument("--json", action="store_true")
+    args = parser.parse_args(argv)
+
+    report = measure(args.db, phase=args.phase)
+    if args.json:
+        print(json.dumps(report, ensure_ascii=False, indent=2))
+        return 0
+
+    print(f"发现时延（披露时钟 = source_published_at，缺则 event_date）· {report['events']:,} 条事件")
+    print(f"  相位: {report['phases']} · 无法测量 {report['unmeasurable']} 条")
+    for name in ("live", "backfill"):
+        part = report[name]
+        if part["events"]:
+            print(f"  {name:<9} n={part['events']:<5} 中位 {part['median_hours']:>9.2f}h · "
+                  f"p90 {part['p90_hours']:>8.2f}h · 最快 {part['min_hours']:>7.2f}h")
+    print(f"\n  {'source':<26}{'n':>6}{'median h':>10}{'p90 h':>9}{'min h':>9}")
+    for row in report["by_source"]:
+        print(f"  {row['source'][:25]:<26}{row['events']:>6}{row['median_hours']:>10.2f}"
+              f"{row['p90_hours']:>9.2f}{row['min_hours']:>9.2f}")
+    if report["negative"]:
+        print(f"\n  **负时延 {len(report['negative'])} 条**（我们先看见、它后被发布）——这是时区 bug，不是速度：")
+        for item in report["negative"]:
+            print(f"   {item['hours']:>7.2f}h  {item['source']:<22} 发布 {item['published']} 看见 {item['detected']}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
