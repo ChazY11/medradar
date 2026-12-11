@@ -68,6 +68,45 @@ def newest_stored(db_path: str) -> dict[str, str]:
     return {str(sid): str(latest or "") for sid, latest in rows}
 
 
+def semantic_frontier(source_id: str, items: list[dict]) -> tuple[str, str]:
+    """车道**真的会写成事件**的条目里最新的那个日期，以及这条车道叫什么。
+
+    第 314 轮实测：`news_mdo` 上游最新是 2026-09-17，而我们库里最新是 2026-09-11，
+    看起来落后 6 天。但 09-17 那几条是研究/人事/3D 打印——`lead_events` 一条都不收。
+    **原始最新不是这条车道的度量**：leads 车道只写交易类，用原始头比会永远显示"落后"。
+
+    所以每条 feed 用自己的转换器算前沿：
+      leads → `news_rss.lead_events(items)` 里最新的 `source_published_at`
+      media → `rss_media.is_device_headline()` 为真的条目里最新的发布日期
+    两边都退不回去时才用原始最新，并把这一点写进 note。
+    """
+    from medradar.intelligence.events import news_rss
+
+    try:
+        from medradar.intelligence.events.feeds import LANE_OF_SOURCE
+    except Exception:  # noqa: BLE001
+        LANE_OF_SOURCE = {}
+    lane = str(LANE_OF_SOURCE.get(source_id) or "")
+    if lane == "leads":
+        try:
+            events = news_rss.lead_events(items)
+            best = max((str(e.source_published_at or "")[:10] for e in events), default="")
+            return best, "leads（只收交易类）"
+        except Exception:  # noqa: BLE001 - 转换失败就退回原始前沿
+            pass
+    if lane == "media":
+        try:
+            from medradar.intelligence.events.rss_media import is_device_headline
+
+            kept = [str(i.get("published") or "")[:10] for i in items
+                    if is_device_headline(str(i.get("title") or ""))]
+            return max(kept, default=""), "media（只收器械相关）"
+        except Exception:  # noqa: BLE001
+            pass
+    raw = max((str(i.get("published") or "")[:10] for i in items), default="")
+    return raw, "原始前沿（车道过滤未计入）"
+
+
 def measure(db_path: str, *, today: date | None = None) -> list[dict]:
     from medradar.intelligence.events import news_rss
 
@@ -78,9 +117,14 @@ def measure(db_path: str, *, today: date | None = None) -> list[dict]:
             items = news_rss.fetch_feed(source_id, url, timeout=30)
         except Exception as error:  # noqa: BLE001 - 取不到就说取不到
             rows.append({"source": source_id, "upstream_newest": None, "stored_newest": stored.get(source_id),
-                         "behind_days": None, "note": f"上游取不到：{type(error).__name__}"})
+                         "behind_days": None, "lane": "?", "note": f"上游取不到：{type(error).__name__}"})
             continue
-        upstream = max((str(item.get("published") or "")[:10] for item in items), default="")
+        try:
+            converted = semantic_frontier(source_id, items)
+        except Exception:  # noqa: BLE001
+            converted = (max((str(i.get("published") or "")[:10] for i in items), default=""),
+                         "原始前沿（转换器不可用）")
+        upstream, lane_name = converted
         ours = stored.get(source_id) or ""
         up_day, our_day = _day(upstream), _day(ours)
         behind = (up_day - our_day).days if (up_day and our_day) else None
@@ -94,7 +138,7 @@ def measure(db_path: str, *, today: date | None = None) -> list[dict]:
         else:
             note = "落后：查扫描器或过滤规则"
         rows.append({"source": source_id, "upstream_newest": upstream or None, "stored_newest": ours or None,
-                     "behind_days": behind, "note": note})
+                     "behind_days": behind, "lane": lane_name, "note": note})
     return rows
 
 
@@ -108,10 +152,11 @@ def main(argv: list[str] | None = None) -> int:
     if args.json:
         print(json.dumps(rows, ensure_ascii=False, indent=2))
         return 0
-    print(f"  {'源':<20}{'上游最新':<13}{'库里最新':<13}{'落后天':>7}  结论")
+    print(f"  {'源':<20}{'上游最新':<13}{'库里最新':<13}{'落后天':>7}  车道 · 结论")
     for row in rows:
         behind = "—" if row["behind_days"] is None else str(row["behind_days"])
-        print(f"  {row['source']:<20}{str(row['upstream_newest']):<13}{str(row['stored_newest']):<13}{behind:>7}  {row['note']}")
+        print(f"  {row['source']:<20}{str(row['upstream_newest']):<13}{str(row['stored_newest']):<13}{behind:>7}"
+              f"  {row['lane']} · {row['note']}")
     return 0
 
 
