@@ -56,3 +56,22 @@ def test_the_atom_url_is_not_configured_anywhere_in_the_scanner_path():
     root = pathlib.Path(__file__).resolve().parents[1] / "medradar" / "intelligence" / "events"
     for path in root.glob("*.py"):
         assert "drug-device-alerts.atom" not in path.read_text(encoding="utf-8"), path.name
+
+
+def test_challenge_protected_channels_are_recorded_as_blocked():
+    """第 308 轮实测：accessdata 检索返回 `Challenge Validation`，CMDE 返回 202，
+    ANVISA 页面带 antibot 表单。三条都写进文档，免得下一个人再花一轮去试。"""
+    doc = _doc()
+    for fragment in ("Challenge Validation", "cmde.org.cn", "anvisa", "202"):
+        assert fragment in doc, fragment
+
+
+def test_none_of_the_blocked_hosts_is_configured():
+    """被机器人校验挡住的站点不能出现在扫描器或注册表里——那只会每天失败一次。"""
+    root = pathlib.Path(__file__).resolve().parents[1]
+    files = list((root / "medradar" / "intelligence" / "events").glob("*.py"))
+    files += [root / "tools" / "ops" / "source_registry.py"]
+    for path in files:
+        text = path.read_text(encoding="utf-8")
+        for host in ("accessdata.fda.gov", "cmde.org.cn", "anvisa"):
+            assert host not in text, f"{host} in {path.name}"
