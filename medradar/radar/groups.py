@@ -877,6 +877,10 @@ def summary(store, group: Group) -> dict[str, Any]:
         "timeline": _timeline(store, group),
         "devices": sum(item["devices"] for item in entities),
         "entities_count": len(entities),
+        # 第 287 轮实测（美敦力）：14 个**注册名**合计 **22 个 DUNS**——`MEDTRONIC, INC.` 一个名字下就挂着 7 个。
+        # 页面原来只写「14 个法人」，读者无法知道这是按名字合并出来的；而 `/company` 另一处
+        # 又写着「同一个名字下的多个 DUNS」。同一个词指两件事，是本系列的老毛病。
+        "duns_count": sum(len(item.get("duns") or []) for item in entities),
         # NOT `sum(item["studies"] for item in queries)`: that double-counts a study two names found.
         "studies": union["studies"],
         "clearances": union["clearances"],

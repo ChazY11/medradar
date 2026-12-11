@@ -6603,8 +6603,13 @@ def group_page(*, data: Mapping[str, Any]) -> str:
                          '的意思是<b>我们没查过</b>，不是「它没有在研试验」。'
                          '试验按申办方名字检索，而登记时用的名字和法人名往往不同，'
                          '没有配置检索名就抓不到。</p>')
-    verdict = (f"{esc(label)}（{esc(english)}）在 FDA 注册表里是 <b>{len(entities)}</b> 个法人、"
-               f"<b>{n(data.get('devices') or 0)}</b> 台器械；"
+    # 第 287 轮实测（美敦力）：`_entities` 按**大写名**合并，14 个名字合计 22 个 DUNS；
+    # 页面原来只写「14 个法人」，而 `/company` 另一处又用「法人」指 DUNS。两个数都写，并说明合并规则。
+    _duns = int(data.get("duns_count") or 0)
+    _name_note = (f"（按注册名合并：{_duns} 个 DUNS 归在这 {len(entities)} 个名字下）"
+                  if _duns and _duns != len(entities) else "")
+    verdict = (f"{esc(label)}（{esc(english)}）在 FDA 注册表里是 <b>{len(entities)}</b> 个注册名"
+               f"{_name_note}、<b>{n(data.get('devices') or 0)}</b> 台器械；"
                f"试验按 <b>{len(queries)}</b> 个查询名检索，已抓到 <b>{n(data.get('studies') or 0)}</b> 个不同的试验"
                f"（官方自报合计 {n(data.get('reported') or 0)}，其中 {int(data.get('complete_keys') or 0)} 个查询名已抓满）。")
     if _unsearched:
