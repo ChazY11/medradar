@@ -597,7 +597,26 @@ def audit(base: str, db: str, *, pages: dict[str, str] | None = None) -> dict:
     if os.path.isfile(radar_ledger):
         try:
             spec_conn = sqlite3.connect(f"file:{radar_ledger}?mode=ro", uri=True)
+            # 第 271 轮：表里存的是**算它那一刻的代码指纹**。指纹不同说明这张表由旧规则产出，
+            # 页面（实时、当前规则）与它必然对不上——那不是页面错，是基准过期。此时不比对，并说出原因。
+            try:
+                stored_fp = spec_conn.execute(
+                    "SELECT value FROM spec_counts_meta WHERE key = 'code_fingerprint'").fetchone()
+            except sqlite3.Error:
+                stored_fp = None
+            try:
+                from tools.spec_counts import code_fingerprint as _fp
+                current_fp = _fp()
+            except Exception:  # noqa: BLE001 - 指纹算不出来就退回旧行为
+                current_fp = None
+            if stored_fp and current_fp and stored_fp[0] != current_fp:
+                skipped.append({"group": "/device · 规格条目",
+                                "why": f"spec_counts 由旧规则构建（{stored_fp[0]} ≠ {current_fp}），"
+                                       f"需要先跑 tools/spec_counts.py 重建再比"})
+            _stale_fp = bool(stored_fp and current_fp and stored_fp[0] != current_fp)
             for di in ("00724995089511", "30840143904473", "03573026531003"):
+                if _stale_fp:
+                    break
                 device_html = fetch_raw("/device?query=" + di)
                 if device_html is None:
                     continue
@@ -615,7 +634,8 @@ def audit(base: str, db: str, *, pages: dict[str, str] | None = None) -> dict:
                 checks.append({"group": f"/device · {di}", "quantity": "规格条目",
                                "page": got, "store": expected, "ok": got == expected,
                                **({} if match else {"why": "页面上没解析到规格卡"})})
-            spec_conn.close()
+            if not _stale_fp:
+                spec_conn.close()
         except sqlite3.Error:
             skipped.append({"group": "/device · 规格条目", "why": "spec_counts 表缺失或读不出"})
 

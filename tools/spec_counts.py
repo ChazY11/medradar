@@ -20,6 +20,27 @@ DEFAULT_CORPUS = "/srv/medradar/intel/corpus510k"
 DEFAULT_DB = "/srv/medradar/data/radar/radar.db"
 
 
+def code_fingerprint() -> str:
+    """抽取规则的指纹（`specs.py` + `device_view.py` 的内容哈希）。
+
+    第 271 轮实测（生产库）：`spec_counts` 里的 `K221358 = 7`、`K233065 = 36`，
+    而**当前代码**算出来是 `3` 和 `0`；页面用的是当前代码，所以页面 3 是对的、表 7 是旧的。
+    于是 basis_check 报「页面 3 · 库 7」——**页面没错，错在拿一张旧规则产出的表去当基准**。
+
+    时间戳回答不了「这张表是谁算的」。所以把代码指纹写进表里：指纹不同，就不比对。
+    """
+    import hashlib
+    from pathlib import Path as _Path
+
+    base = _Path(__file__).resolve().parents[1] / "medradar" / "radar"
+    digest = hashlib.sha256()
+    for name in ("specs.py", "device_view.py"):
+        path = base / name
+        digest.update(name.encode("utf-8"))
+        digest.update(path.read_bytes() if path.is_file() else b"")
+    return digest.hexdigest()[:16]
+
+
 def build(db: str, corpus: str, *, limit: int | None = None, verbose: bool = False) -> dict:
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
     from medradar.radar.device_view import summarise_document
@@ -31,6 +52,10 @@ def build(db: str, corpus: str, *, limit: int | None = None, verbose: bool = Fal
         files = files[:limit]
 
     conn = sqlite3.connect(db)
+    conn.execute("""CREATE TABLE IF NOT EXISTS spec_counts_meta (
+        key TEXT PRIMARY KEY,
+        value TEXT NOT NULL
+    )""")
     conn.execute("""CREATE TABLE IF NOT EXISTS spec_counts (
         identifier TEXT PRIMARY KEY,
         sections INTEGER NOT NULL,
@@ -71,6 +96,8 @@ def build(db: str, corpus: str, *, limit: int | None = None, verbose: bool = Fal
             print(f"    {ident}: 章节 {len(sections)} · 规格 {count} · 拒绝 {rejected}")
 
     with conn:
+        conn.execute("INSERT OR REPLACE INTO spec_counts_meta (key, value) VALUES ('code_fingerprint', ?)",
+                     (code_fingerprint(),))
         conn.executemany("INSERT OR REPLACE INTO spec_counts VALUES (?,?,?,?,?,?)", rows)
     # 汇总一律从表里取：本次全跳过时 `rows` 是空的，用它在汇总里印 0 会让人以为语料空了。
     total_specs, total_docs = conn.execute(
