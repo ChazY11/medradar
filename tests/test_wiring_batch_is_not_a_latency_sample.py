@@ -75,3 +75,34 @@ def test_zero_steady_samples_is_reported_as_none(tmp_path):
     conn.close()
     rows = {row["source"]: row for row in steady_state(str(path))}
     assert rows["only_batch"]["steady_lag_hours"] is None
+
+
+def test_a_batch_spread_over_seconds_is_still_one_batch(tmp_path):
+    """第 310 轮实测（hkex_news）：接入批次的行落在 05:13:31 / 05:13:37 / 05:13:40 /
+    05:13:49 / 05:13:54——**不同秒**。旧判据「精确等于最早时刻」只排掉一条，
+    于是稳态延迟被测成 269 小时，而真实值 0.58 / 0.71 / 0.09 小时。
+
+    这一条把「同一批 = 时间窗内」钉住。
+    """
+    path = tmp_path / "hkex.db"
+    conn = sqlite3.connect(path)
+    conn.execute(
+        "CREATE TABLE intel_event (source_id TEXT, source_published_at TEXT, event_date TEXT,"
+        " first_detected_at TEXT, discovery_phase TEXT)")
+    conn.executemany("INSERT INTO intel_event VALUES (?,?,?,?,?)", [
+        ("hkex_news", "2026-10-15T16:30:00+00:00", "2026-10-15", "2026-12-06T05:13:31+00:00", "backfill"),
+        ("hkex_news", "2026-10-30T22:12:00+00:00", "2026-10-30", "2026-12-06T05:13:37+00:00", "backfill"),
+        ("hkex_news", "2026-11-01T19:43:00+00:00", "2026-11-01", "2026-12-06T05:13:54+00:00", "backfill"),
+        # 真实的两次稳态抓取
+        ("hkex_news", "2026-12-11T12:32:00+00:00", "2026-12-11", "2026-12-11T13:06:55+00:00", "live"),
+        ("hkex_news", "2026-12-11T12:24:00+00:00", "2026-12-11", "2026-12-11T13:06:53+00:00", "live"),
+    ])
+    conn.commit()
+    conn.close()
+
+    rows = {row["source"]: row for row in steady_state(str(path))}
+    hkex = rows["hkex_news"]
+    assert hkex["batch_rows"] == 3, hkex
+    assert hkex["steady_rows"] == 2, hkex
+    # 稳态应落在 0.6 小时附近，而不是几百小时
+    assert hkex["steady_lag_hours"] is not None and hkex["steady_lag_hours"] < 2.0, hkex
