@@ -214,6 +214,39 @@ def test_two_different_nouns_in_one_sentence_without_contrast_stay_ambiguous():
     assert disambiguated(html, ["14", "22"]) == ""
 
 
+def test_stall_audit_mixed_nights_keep_in_sync_and_stalled_apart():
+    """同一轮里既有 gap==0 的已同步步骤、又有真停摆步骤时，两者必须各归各位。
+
+    audit() 的循环里 in_sync 分支用 `continue` 跳过 stalled 追加。若有人把它改成
+    `break`，后面的真停摆步骤会被漏报；若删掉 `continue`，gap==0 的步骤会同时进
+    stalled——第 283 轮 11 晚假警报（索引完好却被判停摆）就会重现。"""
+    from tools import stall_audit
+
+    fake = {
+        "available": True,
+        "dry": False,
+        "interrupted": False,
+        "deltas": [
+            {"step": "search index", "streak": 11, "counts": {"indexed": 0, "gap": 0}},
+            {"step": "preprints", "streak": 5, "counts": {"stored": 0}},
+        ],
+        "steps": [{"step": "search index"}, {"step": "preprints"}],
+    }
+
+    import medradar.radar.nightly as nightly
+
+    original = nightly.read
+    nightly.read = lambda directory=None: fake
+    try:
+        result = stall_audit.audit("/nonexistent", nights=3)
+    finally:
+        nightly.read = original
+
+    assert result["verdict"] == "stalled"
+    assert [row["step"] for row in result["in_sync"]] == ["search index"]
+    assert [row["step"] for row in result["stalled"]] == ["preprints"]
+
+
 def test_stall_audit_gap_zero_is_in_sync_not_stalled():
     """`search index` 连续多晚 indexed:0 但 gap==0 时，是「已同步」不是「停了」。
 
