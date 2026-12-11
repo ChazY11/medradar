@@ -20,6 +20,7 @@ from __future__ import annotations
 
 import statistics
 from datetime import datetime, timedelta, timezone
+from pathlib import Path
 from typing import Any, Iterable, Mapping
 
 from .ledger import ObservationLedger
@@ -332,6 +333,70 @@ def _ledger_writable(ledger: ObservationLedger) -> dict[str, Any]:
                       f"The ledger refused a write lock: {type(error).__name__}: {str(error)[:200]}")
 
 
+#: 上游探测文件超过这个小时数就不再是"今天"的证据（定时器每 6 小时跑一次）。
+UPSTREAM_PROBE_STALE_HOURS = 14.0
+
+
+def _upstream_lag(ledger: ObservationLedger, now: datetime) -> dict[str, Any]:
+    """Are we level with the publishers we mirror? Answered from the probe file, never from the network.
+
+    Round 744 (EVOLUTION-002 R34). R33's card is visible only to someone already looking at `/ops`; a source that
+    quietly falls behind is exactly what nobody notices by reading a page. So the same evidence becomes a health
+    check that a patrol script can act on.
+
+    The three-state choice is deliberate. `FAIL` for BEHIND (a source we cannot see is the product failing, and
+    it is MAJOR rather than CRITICAL because the ledger and the pipeline are healthy). `UNDETERMINED` - never
+    `PASS` - when the probe has not run or is stale: a check that did not run is not evidence that nothing is
+    wrong, and "I did not look" must not become "all clear".
+    """
+    import json as _json
+
+    root = Path(str(getattr(ledger, "path", ""))).parent
+    probe = root / "upstream_lag.json"
+    if not probe.is_file():
+        return _check("upstream_lag", UNDETERMINED, SEVERITY_MAJOR,
+                      f"No upstream-lag probe has run yet ({probe.name} is absent); nothing is claimed about"
+                      " whether any source is behind its publisher.", probe=str(probe))
+    try:
+        payload = _json.loads(probe.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as error:
+        return _check("upstream_lag", UNDETERMINED, SEVERITY_MAJOR,
+                      f"The upstream-lag probe file cannot be read ({type(error).__name__}); nothing is claimed.",
+                      probe=str(probe))
+    age_hours = _seconds_since(payload.get("checked_at"), now)
+    # Clamp: a stamp written in local time by an older build yields a negative age, and "probe -7.9 h old"
+    # is a clock mismatch, not a finding.
+    age_hours = None if age_hours is None else max(0.0, age_hours / 3600.0)
+    rows = payload.get("rows") or []
+    behind = [row for row in rows if row.get("verdict") == "BEHIND"]
+    unknown = [row for row in rows if row.get("verdict") == "UNKNOWN"]
+
+    if age_hours is None:
+        return _check("upstream_lag", UNDETERMINED, SEVERITY_MAJOR,
+                      "The probe file has no readable checked_at; its verdicts cannot be dated.", probe=str(probe))
+    if age_hours > UPSTREAM_PROBE_STALE_HOURS:
+        return _check("upstream_lag", UNDETERMINED, SEVERITY_MAJOR,
+                      f"The last upstream probe was {age_hours:.1f} h ago (limit"
+                      f" {UPSTREAM_PROBE_STALE_HOURS:.0f} h); the timer may be down, so no verdict is claimed.",
+                      probe=str(probe), age_hours=round(age_hours, 1))
+    if behind:
+        detail = "; ".join(
+            f"{row.get('source')} is {row.get('upstream_ahead_days')} day(s) behind its publisher"
+            f" (upstream {row.get('upstream_newest')}, ours {row.get('ledger_newest')})" for row in behind)
+        return _check("upstream_lag", FAIL, SEVERITY_MAJOR,
+                      f"{len(behind)} source(s) are behind what has already been published: {detail}",
+                      probe=str(probe), age_hours=round(age_hours, 1),
+                      behind=[row.get("source") for row in behind])
+
+    note = ""
+    if unknown:
+        note = f" ({len(unknown)} source(s) could not be asked this time: " +                ", ".join(str(row.get("source")) for row in unknown) + ")"
+    return _check("upstream_lag", PASS, SEVERITY_MAJOR,
+                  f"All {len(rows)} checked source(s) are level with their publisher{note}."
+                  f" Probe {age_hours:.1f} h old.",
+                  probe=str(probe), age_hours=round(age_hours, 1), checked=len(rows))
+
+
 def health_checks(ledger: ObservationLedger, sources: list[dict[str, Any]],
                   consistency: Mapping[str, Any], *, last_cycle: Mapping[str, Any] | None = None,
                   now: datetime | None = None) -> list[dict[str, Any]]:
@@ -341,7 +406,7 @@ def health_checks(ledger: ObservationLedger, sources: list[dict[str, Any]],
     reported as UNKNOWN with the reason, never as PASS.
     """
     now = now or _now()
-    checks: list[dict[str, Any]] = [_ledger_writable(ledger)]
+    checks: list[dict[str, Any]] = [_ledger_writable(ledger), _upstream_lag(ledger, now)]
     problems = list(consistency.get("problems") or [])
 
     # ---- the stored history does not contradict itself

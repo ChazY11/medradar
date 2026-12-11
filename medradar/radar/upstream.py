@@ -41,6 +41,9 @@ def read(path: str | Path) -> dict[str, Any]:
     if checked:
         try:
             age_hours = (datetime.now() - datetime.fromisoformat(str(checked))).total_seconds() / 3600
+            # A negative age means the stamp was written in local time by an older build; clamp rather than
+            # print "-7.9 hours" - the number must not look like a finding when it is a clock mismatch.
+            age_hours = max(0.0, age_hours)
         except ValueError:
             age_hours = None
     rows = payload.get("rows") or []
