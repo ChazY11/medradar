@@ -521,7 +521,10 @@ def health_checks(ledger: ObservationLedger, sources: list[dict[str, Any]],
     """
     now = now or _now()
     checks: list[dict[str, Any]] = [_ledger_writable(ledger), _upstream_lag(ledger, now),
-                                    _source_throughput(ledger, now)]
+                                    _source_throughput(ledger, now),
+                                    # 反向检验结果与 upstream_lag 同目录：都在台账目录下的一个 JSON 里。
+                                    _coverage_trust(Path(str(getattr(ledger, "path", ""))).parent
+                                                    / "coverage_proof.json", now)]
     problems = list(consistency.get("problems") or [])
 
     # ---- the stored history does not contradict itself
@@ -711,6 +714,54 @@ def verdict(checks: Iterable[Mapping[str, Any]], *, observations: int,
            for item in checked):
         return DEGRADED
     return HEALTHY
+
+
+#: 反向检验结果多久算新鲜。每天跑一次，48 小时是「漏了一天也还没过期」。
+COVERAGE_PROOF_STALE_HOURS = 48.0
+
+
+def _coverage_trust(path: Path | None, now: datetime | None = None) -> dict[str, Any]:
+    """Is the coverage indicator itself trustworthy?
+
+    Round 756 (EVOLUTION-002 R57). `verification_coverage` has four verdict branches, and R56 proved each one fires on
+    a copy of the real ledger. If a branch stops firing, the indicator still prints `OK` for everything - which looks
+    exactly like a healthy system. A daily proof is written to JSON; this reads it.
+
+    Three outcomes, and the middle one matters: a failed branch is a **real** finding (the indicator cannot be
+    trusted), a missing or stale proof is simply **unknown** - we did not check, which is not the same as broken.
+    """
+    import json as _json
+
+    moment = now or datetime.now(timezone.utc)
+    if path is None or not Path(path).is_file():
+        return _check("coverage_trust", UNDETERMINED, SEVERITY_MINOR,
+                      "反向检验没有结果文件：这项指标本次未被证伪，不作判定", path=str(path))
+    try:
+        payload = _json.loads(Path(path).read_text(encoding="utf-8"))
+    except (OSError, ValueError) as error:
+        return _check("coverage_trust", UNDETERMINED, SEVERITY_MINOR,
+                      f"反向检验结果读不出来（{type(error).__name__}）：不作判定", path=str(path))
+    stamp = payload.get("checked_at")
+    parsed = None
+    if stamp:
+        try:
+            parsed = datetime.fromisoformat(str(stamp).replace("Z", "+00:00"))
+        except ValueError:
+            parsed = None
+    if parsed is not None and parsed.tzinfo is None:
+        parsed = parsed.replace(tzinfo=timezone.utc)
+    age = (moment - parsed).total_seconds() / 3600 if parsed else None
+    if age is None or age > COVERAGE_PROOF_STALE_HOURS:
+        shown = f"{age:.1f}h" if age is not None else "时间不明"
+        return _check("coverage_trust", UNDETERMINED, SEVERITY_MINOR,
+                      f"反向检验已过期（{shown} > {COVERAGE_PROOF_STALE_HOURS:.0f}h）：不作判定", age_hours=age)
+    if payload.get("all_fired"):
+        branches = ", ".join(str(item.get("branch")) for item in payload.get("branches") or [])
+        return _check("coverage_trust", PASS, SEVERITY_MINOR,
+                      f"四条判定分支全部被证伪成功（{branches}），核对覆盖率这项指标可以看", age_hours=age)
+    missing = payload.get("missing") or []
+    return _check("coverage_trust", FAIL, SEVERITY_MAJOR,
+                  f"反向检验有分支没能触发：{missing}——这项指标现在不能算数", missing=missing, age_hours=age)
 
 
 def drivers(checks: Iterable[Mapping[str, Any]], state: str) -> list[dict[str, Any]]:

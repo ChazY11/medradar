@@ -1,0 +1,15 @@
+[Unit]
+Description=Prove the radar coverage indicator can still go red (writes coverage_proof.json)
+Documentation=file:///srv/medradar/radar/docs/radar/SOURCE_THROUGHPUT.md
+After=medradar-radar-web.service
+
+[Service]
+Type=oneshot
+User=medradar
+Group=medradar
+# 一次只留一份台账副本（生产库 1.2 GB，四个分支同时留就是 4.8 GB，而 /tmp 只有 5.5 GB）。
+Environment=MEDRADAR_RADAR_DIR=/srv/medradar/data/radar
+WorkingDirectory=/srv/medradar/radar/releases/app-intel
+ExecStart=/srv/medradar/radar-venv/bin/python tools/ops/verification_coverage.py --prove-verdicts --write /srv/medradar/data/radar/coverage_proof.json
+TimeoutStartSec=1800
+Nice=10
