@@ -222,6 +222,18 @@ def test_a_value_that_is_a_substring_of_another_does_not_count_twice():
     assert disambiguated(html, ["14", "1,4"]) == ""
 
 
+def test_substring_value_does_not_count_as_two_present():
+    """wanted 里短值是长值子串时，句子里只有一个值不能凑成「两个都在」。
+
+    disambiguated() 用 `v in sentence` 判断在场。若 wanted=["14", "1,4"]，
+    句子里只有 "1,4" 时 "14" 并不在句里；若有人把判断改成宽松子串匹配，
+    单值会被数成两个，含混数字被误报成已说清。"""
+    from tools.ops.quantity_census import disambiguated
+
+    html = "<p>扫过 <b>1,4</b> 个产品码，注册表里有别的</p>"
+    assert disambiguated(html, ["14", "1,4"]) == ""
+
+
 def test_one_value_with_contrast_words_is_still_not_said_clear():
     """只有一个数、句子里却满是「分别 / 其中 / 共」这类对比词时，仍必须返回空串。
 
