@@ -53,9 +53,7 @@ def _declared_offsets() -> dict[str, int]:
         from medradar.intelligence.events.news_rss import SOURCE_TZ  # type: ignore
         return dict(SOURCE_TZ)
     except Exception:  # noqa: BLE001 - 读不到就不纠正，而不是猜
-        return {
-        "corrected": corrected_rows,
-        "by_network": by_network(samples),}
+        return {}
 
 
 def _hours(published: str | None, detected: str | None) -> float | None:
@@ -189,6 +187,7 @@ def measure(db: str, *, phase: str | None = None) -> dict:
                                                    key=lambda kv: -len(kv[1]))],
         "negative": sorted(negative, key=lambda item: item["hours"]),
         "fastest": sorted(samples, key=lambda item: item["hours"])[:10],
+        "by_network": by_network(samples),
     }
 
 
