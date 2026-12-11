@@ -109,6 +109,31 @@ for tree in medradar tools docs deploy tests config; do
 done
 # The marker lives at the release root, not inside a tree: moving only the trees left it at its previous value once, which made the release
 # claim an older commit than the code it held.
+# 第 313 轮：双层包事故的守卫（2026-12-12 实测）。上一版解包脚本用
+# `tar -C "$RELEASE/medradar"`，于是包装进了 `$RELEASE/medradar/medradar/`，
+# 而 editable finder 期望 `$RELEASE/medradar/__init__.py`。后果：
+#   站点 HTTP 000（`ModuleNotFoundError: medradar.product.web`）、
+#   13/14 个扫描器 import 失败、账本却照写 `ok: false, found: 0`。
+# 这条守卫让同样的布局错误**当场失败**，而不是等八分钟后的监控。
+if [ -f "$RELEASE/medradar/medradar/__init__.py" ] && [ ! -f "$RELEASE/medradar/__init__.py" ]; then
+    echo "[1/5] 包被嵌套了（medradar/medradar）——抬正"
+    mv "$RELEASE/medradar" "$RELEASE/.pkg_nested" || exit 3
+    mkdir -p "$RELEASE/medradar" || exit 3
+    for entry in "$RELEASE/.pkg_nested/medradar"/* "$RELEASE/.pkg_nested/medradar"/.[!.]*; do
+        [ -e "$entry" ] || continue
+        mv "$entry" "$RELEASE/medradar/" || exit 3
+    done
+    rm -rf "$RELEASE/.pkg_nested"
+fi
+
+# 冒烟：服务与所有扫描器都靠这一句 import。失败就**停在这里**——
+# 不重启服务、不写 DEPLOY_SHA，让线上继续跑上一版。
+if ! ( cd "$RELEASE" && "$PYTHON" -c "import medradar.product.web" >/dev/null 2>&1 ); then
+    echo "deploy_release: 发布树的包导不进（import medradar.product.web 失败），不重启服务、不记 DEPLOY_SHA" >&2
+    echo "  修法：看是否又是 medradar/medradar 双层；本脚本会先抬正，抬正后仍失败说明包真的坏了" >&2
+    exit 3
+fi
+
 for marker in DEPLOY_SHA; do
     if [ -f "$STAGE/$marker" ]; then
         mv -f "$STAGE/$marker" "$RELEASE/$marker"
