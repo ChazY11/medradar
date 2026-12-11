@@ -59,6 +59,35 @@ def _moment(value: str | None) -> datetime | None:
     return stamp
 
 
+def cadences_from_registry() -> dict[str, float]:
+    """注册表里声明的节奏。库里有行的源以库为准，库**没有行**的源（如 `news_mdo`）
+    只能靠这里——否则它永远被当成本地 6 小时一跑，永远"停摆"。
+
+    第 301 轮实测：`news_mdo` 在 `source_state` 里根本没有行，被报「停摆 16.4 小时」；
+    而它的真实节奏由 `news` 这一步决定（`feeds.py` 记录过 8 天的观测节奏）。
+    """
+    registry = None
+    for module_name in ("tools.ops.source_registry", "source_registry"):
+        try:
+            module = __import__(module_name, fromlist=["EVENT_SOURCES"])
+            registry = getattr(module, "EVENT_SOURCES", None)
+            if registry:
+                break
+        except Exception:  # noqa: BLE001 - 读不到注册表就退回统一阈值
+            continue
+    if not registry:
+        return {}
+    out: dict[str, float] = {}
+    for name, entry in registry.items():
+        try:
+            value = float((entry or {}).get("cadence_hours") or 0)
+        except (TypeError, ValueError):
+            continue
+        if value > 0:
+            out[str(name)] = value
+    return out
+
+
 def cadences_from_store(db: Path | None = None) -> dict[str, float]:
     """每个源自己声明的节奏（小时）。读不到就说读不到，返回空字典——那时退回统一阈值。"""
     path = db or Path(os.environ.get("MEDRADAR_RADAR_DB", "/srv/medradar/data/radar/radar.db"))
@@ -145,7 +174,7 @@ def main(argv: list[str] | None = None) -> int:
     path = Path(args.ledger)
     now = datetime.now(timezone.utc)
     report = summarise(_load(path), now=now, max_age_hours=args.max_age_hours,
-                       cadences=cadences_from_store())
+                       cadences={**cadences_from_registry(), **cadences_from_store()})
 
     if args.json:
         print(json.dumps(report, ensure_ascii=False, indent=2))
