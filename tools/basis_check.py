@@ -639,6 +639,31 @@ def audit(base: str, db: str, *, pages: dict[str, str] | None = None) -> dict:
         except sqlite3.Error:
             skipped.append({"group": "/device · 规格条目", "why": "spec_counts 表缺失或读不出"})
 
+    # --- /device 的「N 批文」。第 288 轮实测：这一格此前没有检查在复算。
+    #
+    # 页面那张卡说的是**批文号数**（`COUNT(DISTINCT submission_number)`），不是关系行数——
+    # 实测 `di:03573026531003` 有 **17 行关系、7 个不同批文号**，页面写「7 批文」。
+    # 全库同理：`udi_premarket` 20,112 行只对应 5,634 个批文号。
+    # 所以这里**特意挑「行数≠批文号」的那台机器**：若哪天有人把卡片改成数行，这个检查会立刻红。
+    try:
+        _dup = conn.execute(
+            "SELECT device_key, COUNT(*) n, COUNT(DISTINCT submission_number) d "
+            "FROM udi_premarket GROUP BY device_key HAVING n > d "
+            "ORDER BY (n - d) DESC LIMIT 1").fetchone()
+    except sqlite3.Error:
+        _dup = None
+    if _dup:
+        _di, _rows, _distinct = str(_dup[0]), int(_dup[1]), int(_dup[2])
+        _html = fetch_raw("/device?query=" + _di.replace("di:", ""))
+        if _html is None:
+            skipped.append({"group": "/device · 批文", "why": f"取不到 /device?query={_di}"})
+        else:
+            _match = re.search(r"<b>([\d,]+)</b>\s*<span>批文</span>", _html)
+            _got = _num(_match.group(1)) if _match else None
+            checks.append({"group": "/device · 批文", "quantity": f"{_di} 批文（{_rows} 行 / {_distinct} 号）",
+                           "page": _got, "store": _distinct, "ok": _got == _distinct,
+                           **({} if _match else {"why": "页面上没解析到批文卡"})})
+
     # --- /answer 的「行 ≠ 记录」。Round 106, measured on `q=Medtronic`: 行 **1,097** · 去重 **964** · 合并 **133**
     # (= 1,097 - 964, 也等于按 NCT 分组后多出来的行数). The page printed all three and only one unrelated card-sum was checked, so the very
     # distinction the constitution is built on (「行数 ≠ 记录数」) was asserted by the page and verified by nobody.
