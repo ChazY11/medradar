@@ -39,12 +39,22 @@ RUN_DONE=0
 # （实测：符号链接 mtime 停在 11-24，而 DEPLOYED_SHA 每次部署都变）。比对象错了，等于没在检测。
 # 真正的证据是 DEPLOYED_SHA 的内容。
 RUN_RELEASE_AT_START=$(cat /srv/medradar/radar/DEPLOYED_SHA 2>/dev/null || echo "")
+# 第 281 轮：账本原来只写「status 143 / status 2」，读者既不知道死在哪一步，也不知道是谁打断的。
+# 实测两条：`status 143` 是有人 `systemctl stop`（SIGTERM），`status 2` 是脚本自己在某一步退出。
+# 现在记下最后开始的那一步，并把 143/137 说成「被停止」，其余说成「自己退出」。
+CURRENT_STEP="(还没开始第一步)"
 on_exit() {
   STATUS=$?
   if [ "$RUN_DONE" -eq 0 ]; then
+    case "$STATUS" in
+      143) WHY="被停止（SIGTERM：systemctl stop 或超时）" ;;
+      137) WHY="被强杀（SIGKILL：可能 OOM）" ;;
+      0)   WHY="结束时状态仍是 0，但没有写 done——脚本被替换或提前 return" ;;
+      *)   WHY="自己退出（status $STATUS）" ;;
+    esac
     # `mark`, not `markn`: markn appends `--count "$4"`, and an empty count shifts the note out of its slot (measured:
     # the row landed with an empty note and an empty run id).
-    mark "aborted" fail "脚本中途退出（status $STATUS）——这一晚没走完"
+    mark "aborted" fail "$WHY · 最后一步：$CURRENT_STEP ——这一晚没走完"
   fi
   rm -rf "$WORK"
 }
@@ -67,6 +77,8 @@ if ! log_writer_ok; then
 fi
 RUN=$(MEDRADAR_RADAR_DIR=${MEDRADAR_RADAR_DIR:-/srv/medradar/data/radar} "$PY" "$LOG" start $DRY_FLAG 2>/dev/null || date -Is)
 mark() {
+  # 记下「正在做哪一步」：中断时 trap 要把这一步写进账本，否则读者只知道它死了，不知道死在哪儿。
+  case "$1" in aborted|done|_start) ;; *) CURRENT_STEP="$1" ;; esac
   MEDRADAR_RADAR_DIR=${MEDRADAR_RADAR_DIR:-/srv/medradar/data/radar} "$PY" "$LOG" mark "$1" "$2" "$RUN" "$3" $DRY_FLAG 2>/dev/null || {
     # Silent failure is what round 155 found; say it once, in a place that survives a broken log tool.
     echo "[$(date -Is)] mark failed: $1 $2 run=$RUN" >> "$FALLBACK" 2>/dev/null || true
@@ -75,7 +87,10 @@ mark() {
 }
 # markn STEP STATUS NOTE COUNTS — the same line, plus machine-readable numbers, so /ops can show a delta instead of a tick.
 # A step that reports ok for six nights while storing nothing is indistinguishable from a healthy one on a tick-only ledger.
-markn() { MEDRADAR_RADAR_DIR=${MEDRADAR_RADAR_DIR:-/srv/medradar/data/radar} "$PY" "$LOG" mark "$1" "$2" "$RUN" "$3" --count "$4" $DRY_FLAG 2>/dev/null || true; }
+markn() {
+  case "$1" in aborted|done|_start) ;; *) CURRENT_STEP="$1" ;; esac
+  MEDRADAR_RADAR_DIR=${MEDRADAR_RADAR_DIR:-/srv/medradar/data/radar} "$PY" "$LOG" mark "$1" "$2" "$RUN" "$3" --count "$4" $DRY_FLAG 2>/dev/null || true
+}
 grab() { grep -oE "$1" "$2" 2>/dev/null | head -1 | tr -d '\n'; }
 # Audit 25: every step used to run with `|| true` and then record `ok` unconditionally, so a crashed step and a step that
 # ran and found nothing produced the same green ledger row - which erased the exact distinction the ledger exists for.
