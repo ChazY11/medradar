@@ -145,9 +145,13 @@ def check(db: str, *, behind_hours: float = BEHIND_HOURS,
                 matched = lead_events(items)
             except Exception:  # noqa: BLE001 - a parse problem must not turn into a verdict
                 matched = []
-            matched_days = {str(event.event_date)[:10] for event in matched if event.event_date}
-            matched_stamps = [_moment(day) for day in matched_days]
-            filtered_upstream = max((stamp for stamp in matched_stamps if stamp), default=None)
+            # **用披露时刻，不用 `event_date`**。实测 2026-12-11：`news_mdo` 的 feed 有精确到秒的 pubDate
+            # （18:15:17+00:00），而我们的事件 `event_date` 是 `day` 精度——按 `event_date` 算，上游头部会
+            # 显示成 `2026-09-11T00:00:00`，看着像「只有日期」，其实是**我自己读错了字段**。
+            # 这与 R40 修精度标签、R45 修 `updated_at` 是同一个毛病：把「我们的记账字段」当成「事实时间」。
+            stamps_of_matches = [
+                _moment(event.source_published_at or event.event_date) for event in matched]
+            filtered_upstream = max((stamp for stamp in stamps_of_matches if stamp), default=None)
         # 匹配到条目时用过滤后的头部；一条都没匹配时 `NO-MATCHING-ITEMS` 已在判定里截住，
         # 这里仍回落到原始头部，好让 `raw_head_hours` 有一个可比的数。
         upstream = filtered_upstream if matched else raw_upstream
@@ -175,6 +179,11 @@ def check(db: str, *, behind_hours: float = BEHIND_HOURS,
             verdict = "LEVEL"
         feed_age = (round((now - upstream).total_seconds() / 3600, 1)
                     if upstream is not None else None)
+        # **午夜的两种来源必须分开**。实测 2026-12-11：`news_prnews_health` 的原始 pubDate 里就有
+        # `Fri, 11 Dec 2026 00:00:00 +0000`——那是**feed 自己只给日期**；而 `news_mdo` 的午夜是我读错字段
+        # 造成的。同一个 `T00:00:00`，一个要照实标注，一个要修工具，混在一起就永远分不清。
+        head_precision = ("day" if (upstream is not None and upstream.hour == 0 and upstream.minute == 0
+                                    and upstream.second == 0) else "exact")
         rows.append({"source": source, "verdict": verdict,
                      "upstream_newest": upstream.isoformat(timespec="seconds") if upstream else None,
                      "stored_newest": ours.isoformat(timespec="seconds") if ours else None,
@@ -183,6 +192,7 @@ def check(db: str, *, behind_hours: float = BEHIND_HOURS,
                      # （feed_age_hours）。前者决定该不该修我们的扫描，后者解释为什么这个数值小也只是
                      # 「一条三个月前的稿子」。混成一个「陈旧」标签，读者就只能猜。
                      "feed_age_hours": feed_age,
+                     "head_precision": head_precision,
                      "items": len(items),
                      "lane": lane,
                      "matched": len(matched),
@@ -228,6 +238,9 @@ def main(argv: list[str] | None = None) -> int:
     if unmatched:
         print(f"\n  **过滤条件对不上**：{unmatched}——上游有稿子，但没有一条符合本车道的过滤条件；"
               f"这是两边不匹配，不是我们在漏，也不是上游安静。")
+    coarse = [row["source"] for row in report["rows"] if row.get("head_precision") == "day"]
+    if coarse:
+        print(f"  feed 只给到日（头部恰好是 00:00:00，按 feed 自己的精度标注）：{coarse}")
     if report["behind"]:
         print(f"  **我们在漏**：{report['behind']}——上游有符合条件且比我们更新的条目，去查扫描窗口与写入。")
     if report["orphans"]:
