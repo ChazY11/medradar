@@ -1632,6 +1632,10 @@ def trial_history(reference, ref: DeviceRef, *, limit: int = 5) -> TrialHistory:
                                 trials=int(result["trials"]), recent=result["recent"],
                                 method=basis, own=int(split.get("own") or 0),
                                 group_other=int(split.get("group_other") or 0),
+                                # 第 286 轮：这两个字段原来没接过来，于是页面文案虽改好，
+                                # 「其中 200 条来自医院/大学」永远显示不出来（部署后实测仍为 0）。
+                                other_academic=int(split.get("other_academic") or 0),
+                                other_samples=[str(x) for x in (split.get("other_samples") or [])],
                                 unknown_sponsor=int(split.get("unknown") or 0),
                                 capped=bool(result.get("capped")),
                                 condition_have=int(result.get("condition_have") or 0),
