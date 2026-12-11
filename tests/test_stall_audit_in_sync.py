@@ -1,50 +1,46 @@
-"""「索引已同步」不是「停了」。
+"""`search index` 连续多晚 indexed:0 但 gap==0 时，是「已同步」不是「停摆」。
 
-第 283 轮实测：`search index` 连续 11 晚报 `indexed: 0`，`stall_audit` 判它停摆。
-而索引是完好的——`udi_model_fts` 的 rows == expected == 5,258,131，
-**0 新增正是同步完成后的正确答案**。判据要能分清「没活干」与「没干活」。
+第 283 轮实测：udi_model_fts rows == expected == 5,258,131，0 新增正是同步完成后的
+正确答案，旧版却把它判成停摆。这条测试守住那个分支。
 """
 
 from __future__ import annotations
 
-import json
-from datetime import datetime, timedelta, timezone
-
-from tools import stall_audit
+import tools.stall_audit as stall_audit
 
 
-def _ledger(tmp_path, rows):
-    (tmp_path / "nightly.jsonl").write_text(
-        "\n".join(json.dumps(r, ensure_ascii=False) for r in rows) + "\n", encoding="utf-8")
+def _fake_read(payload):
+    def read(_directory=None):
+        return payload
+
+    return read
 
 
-def _row(at, step, counts):
-    return {"at": at, "step": step, "ok": True, "run": "r1", "note": "", "counts": counts}
+def test_gap_zero_is_in_sync_not_stalled(monkeypatch):
+    payload = {
+        "available": True,
+        "deltas": [
+            {"step": "search index", "streak": 11, "counts": {"indexed": 0, "gap": 0}},
+        ],
+        "steps": [{"step": "search index"}],
+    }
+    monkeypatch.setattr("medradar.radar.nightly.read", _fake_read(payload))
+    result = stall_audit.audit("/nonexistent", nights=3)
+    assert result["verdict"] == "ok"
+    assert result["stalled"] == []
+    assert [row["step"] for row in result["in_sync"]] == ["search index"]
 
 
-def test_a_synced_index_is_not_a_stall(tmp_path):
-    now = datetime.now(timezone.utc)
-    at = lambda d: (now - timedelta(days=d)).isoformat()  # noqa: E731
-    _ledger(tmp_path, [
-        _row(at(3), "search index", {"st": 0, "gap": 0}),
-        _row(at(2), "search index", {"st": 0, "gap": 0}),
-        _row(at(1), "search index", {"st": 0, "gap": 0}),
-        {"at": at(0), "step": "done", "ok": True, "run": "r1", "note": ""},
-    ])
-    result = stall_audit.audit(tmp_path, nights=3)
-    names = {row["step"] for row in result["stalled"]}
-    assert "search index" not in names, result
-    assert any(row["step"] == "search index" for row in result["in_sync"])
-
-
-def test_a_flat_count_with_a_real_gap_still_stalls(tmp_path):
-    now = datetime.now(timezone.utc)
-    at = lambda d: (now - timedelta(days=d)).isoformat()  # noqa: E731
-    _ledger(tmp_path, [
-        _row(at(3), "search index", {"st": 0, "gap": 12}),
-        _row(at(2), "search index", {"st": 0, "gap": 12}),
-        _row(at(1), "search index", {"st": 0, "gap": 12}),
-        {"at": at(0), "step": "done", "ok": True, "run": "r1", "note": ""},
-    ])
-    result = stall_audit.audit(tmp_path, nights=3)
-    assert "search index" in {row["step"] for row in result["stalled"]}, result
+def test_gap_positive_still_counts_as_stalled(monkeypatch):
+    payload = {
+        "available": True,
+        "deltas": [
+            {"step": "search index", "streak": 11, "counts": {"indexed": 0, "gap": 42}},
+        ],
+        "steps": [{"step": "search index"}],
+    }
+    monkeypatch.setattr("medradar.radar.nightly.read", _fake_read(payload))
+    result = stall_audit.audit("/nonexistent", nights=3)
+    assert result["verdict"] == "stalled"
+    assert [row["step"] for row in result["stalled"]] == ["search index"]
+    assert result["in_sync"] == []
