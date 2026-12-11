@@ -39,11 +39,32 @@ def _median(values: list[float]) -> float | None:
     return ordered[middle] if len(ordered) % 2 else (ordered[middle - 1] + ordered[middle]) / 2
 
 
-#: 接入批次的时间窗（小时）。**必须按小时算，不能按分钟**：
-#: 第 311 轮实测 `sec_edgar` 的回填横跨 `2026-12-06T04:05` → `06:58`（近 3 小时，多轮运行），
-#: 30 分钟的窗口只把第一组算进批次，其余落进"稳态"，把稳态延迟测成 4,014 小时。
-#: 取 24 小时 = 「接入首日」：回填发生在接入那天，之后才是雷达的稳态。
-BATCH_WINDOW_HOURS = 24.0
+#: 接入批次 = **与最早一次检测同一个 UTC 日期**的行。
+#:
+#: 这把尺子改了三版，每一版都被实测反例打回：
+#:   1. 「精确等于最早时刻」→ `hkex_news` 的批次落在 05:13:31/37/40/49/54（不同秒），
+#:      只排掉一条，稳态被测成 269 小时（真实 0.34）；
+#:   2. 「30 分钟窗口」→ `sec_edgar` 的回填横跨 04:05 → 06:58（近 3 小时、多轮），
+#:      稳态被测成 4,014 小时（它其实没有稳态样本）；
+#:   3. 「24 小时窗口」→ 把 `mhra_alerts` 那条真实 live（批次后 21.9 小时、0.16 小时延迟）
+#:      也吞进批次，丢掉了唯一一个有意义的样本。
+#:
+#: 「同一 UTC 日期」同时满足三者的真实形状：回填发生在接入那天，稳态在之后的日子里。
+BATCH_SAME_DAY = True
+
+
+def _same_utc_day(a: str, b: str) -> bool:
+    """a 与 b 是否落在同一个 UTC 日期。认不出就返回 False（宁可算稳态，也不藏起真实样本）。"""
+    try:
+        left = datetime.fromisoformat(str(a).replace("Z", "+00:00"))
+        right = datetime.fromisoformat(str(b).replace("Z", "+00:00"))
+    except ValueError:
+        return False
+    if left.tzinfo is None:
+        left = left.replace(tzinfo=timezone.utc)
+    if right.tzinfo is None:
+        right = right.replace(tzinfo=timezone.utc)
+    return left.astimezone(timezone.utc).date() == right.astimezone(timezone.utc).date()
 
 
 def _within(a: str, b: str, minutes: float) -> bool:
@@ -87,7 +108,7 @@ def steady_state(db_path: str) -> list[dict]:
             hours = _hours(published, detected)
             if hours is None:
                 continue
-            if earliest and detected and _within(detected, earliest, BATCH_WINDOW_HOURS * 60):
+            if earliest and detected and _same_utc_day(detected, earliest):
                 batch.append(hours)
             else:
                 steady.append(hours)

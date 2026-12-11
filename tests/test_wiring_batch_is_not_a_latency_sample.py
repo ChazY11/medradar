@@ -126,3 +126,26 @@ def test_a_backfill_spread_over_hours_is_still_one_batch(tmp_path):
     rows = {row["source"]: row for row in steady_state(str(path))}
     assert rows["sec_edgar"]["batch_rows"] == 3, rows["sec_edgar"]
     assert rows["sec_edgar"]["steady_lag_hours"] is None, rows["sec_edgar"]
+
+
+def test_a_live_sample_on_the_next_day_survives_a_24_hour_batch(tmp_path):
+    """第 311 轮实测（mhra_alerts）：批次 12-08T18:30，真实 live 在 12-09T16:27
+    （批次后 21.9 小时、发布后 0.16 小时）。24 小时窗口会把它吞进批次，
+    丢掉唯一有意义的样本；「同一 UTC 日期」不会。"""
+    path = tmp_path / "mhra.db"
+    conn = sqlite3.connect(path)
+    conn.execute(
+        "CREATE TABLE intel_event (source_id TEXT, source_published_at TEXT, event_date TEXT,"
+        " first_detected_at TEXT, discovery_phase TEXT)")
+    conn.executemany("INSERT INTO intel_event VALUES (?,?,?,?,?)", [
+        ("mhra_alerts", "2026-12-03T14:00:17+00:00", "2026-12-03", "2026-12-08T18:30:26+00:00", "backfill"),
+        ("mhra_alerts", "2026-12-08T13:59:54+00:00", "2026-12-08", "2026-12-08T18:30:26+00:00", "backfill"),
+        ("mhra_alerts", "2026-12-09T16:17:51+00:00", "2026-12-09", "2026-12-09T16:27:26+00:00", "live"),
+    ])
+    conn.commit()
+    conn.close()
+    rows = {row["source"]: row for row in steady_state(str(path))}
+    assert rows["mhra_alerts"]["batch_rows"] == 2, rows["mhra_alerts"]
+    assert rows["mhra_alerts"]["steady_rows"] == 1, rows["mhra_alerts"]
+    assert rows["mhra_alerts"]["steady_lag_hours"] is not None
+    assert rows["mhra_alerts"]["steady_lag_hours"] < 1.0
