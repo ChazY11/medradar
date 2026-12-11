@@ -60,6 +60,7 @@ def audit(directory: str | Path | None = None, *, nights: int = 3) -> dict[str, 
         "maude scope": "公司目录是静态表，只有源目录变化才会动",
     }
     stalled = []
+    in_sync: list[dict[str, Any]] = []
     refused_rows: list[dict[str, Any]] = []
     streaks = []
     for row in deltas:
@@ -73,6 +74,12 @@ def audit(directory: str | Path | None = None, *, nights: int = 3) -> dict[str, 
             # look for a dead pipeline when the answer is already in the ledger.
             refused = int(counts.get("restricted") or 0) + int(counts.get("blocked") or 0)
             if step in structural:
+                continue
+            # 第 283 轮实测：`search index` 连续 11 晚 `indexed: 0` 被判成停摆——而索引是**完好的**：
+            # `udi_model_fts` rows == expected == 5,258,131，0 新增正是同步完成后的正确答案。
+            # 现在它自己报 `gap`：gap 为 0 说明「已同步」，不是「停了」。
+            if "gap" in counts and int(counts.get("gap") or 0) == 0:
+                in_sync.append({"step": step, "streak": streak, "counts": counts})
                 continue
             if refused > 0:
                 refused_rows.append({"step": step, "streak": streak, "counts": counts, "refused": refused})
@@ -91,7 +98,7 @@ def audit(directory: str | Path | None = None, *, nights: int = 3) -> dict[str, 
         "verdict": "stalled" if stalled else "ok",
         "reason": (f"{len(stalled)} 条在连续 {nights} 晚以上没有新增" if stalled
                    else f"没有连续 {nights} 晚无新增的管道"),
-        "refused": refused_rows, "stalled": stalled,
+        "refused": refused_rows, "stalled": stalled, "in_sync": in_sync,
         "unmeasured": unmeasured,
         "streaks": streaks,
         "run": data.get("run"),

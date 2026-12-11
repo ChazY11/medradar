@@ -407,8 +407,10 @@ mark "query audit" ok "findings $FINDINGS"
 echo "$(date -Is) search index"
 "$PY" "$REL/tools/refresh_fts.py" --db "${MEDRADAR_REFERENCE_DB:-/srv/medradar/reference_slim.db}" --json > "$WORK/step_fts.json" 2>&1
 ST=$?
+# 第 283 轮：把 `total_gap` 一起记进账本。没有它，一张已同步的索引每晚都报 `indexed: 0`，
+# `stall_audit` 只能读成「连续 11 晚无新增」——实测索引 rows == expected，0 本来就是正确答案。
 markn "search index" "$(st "$ST")" "$(grab '"indexed": [0-9]+' "$WORK/step_fts.json" || tail -1 "$WORK/step_fts.json")" \
-  "st=$ST"
+"st=$ST,gap=$(num '"total_gap": -?[0-9]+' "$WORK/step_fts.json")"
 echo "$(date -Is) failure sweep"
 "$PY" /srv/medradar/ops/sweep_failures.py \
   --db "${MEDRADAR_REFERENCE_DB:-/srv/medradar/reference_slim.db}" \
