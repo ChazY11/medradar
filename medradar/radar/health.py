@@ -456,12 +456,25 @@ def _source_throughput(ledger: ObservationLedger, now: datetime) -> dict[str, An
     # judge it - so they warn.
     never_ran = data.get("never_ran") or []
     events_only = data.get("events_only") or []
+    # Round 759 (R59). **最严重的条件必须先判，不能按「先匹配到哪条」返回。**
+    # 实测 2026-12-11：生产里有一个「停放」的源（`gehealthcare_official`），于是这个函数在 never_ran 分支
+    # 就直接返回 WARN（停放）——**另一个源真的静默（FAIL）永远不会被说出来**。R59 的反向检验把这条抓出来了：
+    # 把 `fresh_a` 推旧 400 天、并把抓取标坏，健康检查给的却是 WARN。
+    # 顺序改了之后：未声明的静默(Fail) > 声称但从未运行(Fail) > 停放/缺口(Warn) > 一切正常。
     untracked = data.get("untracked") or []
     # Round 748 (R39). An events-only source whose records are immutable facts (a clearance, a recall, an MDR, a
     # filing) is not a gap: a new fact is a new record, and there is nothing to version. What remains a gap is an
     # events-only source nobody has explained, and a source with no state row at all.
     accepted_only = data.get("events_only_accepted") or []
     unexplained_only = data.get("events_only_unexplained") or []
+    if unexpected:
+        detail = "; ".join(
+            f"{row['source']} has produced nothing for {row['days_since_new']} day(s)"
+            f" (its own rhythm allows {row['silent_after_days']})"
+            for row in data["rows"] if row["source"] in unexpected)
+        return _check("source_throughput", FAIL, SEVERITY_MAJOR,
+                      f"{len(unexpected)} source(s) went silent without a declared reason: {detail}",
+                      unexpected=unexpected, sources=data["sources"])
     if never_ran:
         # Round 747. A source on the list and **enabled** that has never produced anything is a coverage claim we
         # never delivered -> FAIL. A **disabled** one is parked on purpose (`gehealthcare_official` is BLOCKED with
@@ -493,14 +506,6 @@ def _source_throughput(ledger: ObservationLedger, now: datetime) -> dict[str, An
                       f"{data['sources']} source(s) checked; {len(accepted_only)} write events only by design"
                       f" (immutable facts: {accepted_only})",
                       events_only_accepted=accepted_only, sources=data["sources"])
-    if unexpected:
-        detail = "; ".join(
-            f"{row['source']} has produced nothing for {row['days_since_new']} day(s)"
-            f" (its own rhythm allows {row['silent_after_days']})"
-            for row in data["rows"] if row["source"] in unexpected)
-        return _check("source_throughput", FAIL, SEVERITY_MAJOR,
-                      f"{len(unexpected)} source(s) went silent without a declared reason: {detail}",
-                      unexpected=unexpected, sources=data["sources"])
     if exempt:
         detail = "; ".join(f"{source} ({KNOWN_SILENT[source]['reason']})" for source in exempt)
         return _check("source_throughput", WARN, SEVERITY_MINOR,
