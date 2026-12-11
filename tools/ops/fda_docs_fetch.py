@@ -31,6 +31,7 @@ if str(_REPO_ROOT) not in sys.path:
 
 from medradar.radar import fda_documents, pdf  # noqa: E402
 from tools.ops.fda_docs_gap import archived, candidates, probe, subjects  # noqa: E402
+from tools.ops.pdf_extract_diagnose import STATE_OF, classify  # noqa: E402
 
 DEFAULT_RADAR = "/srv/medradar/data/radar/radar.db"
 DEFAULT_REFERENCE = "/srv/medradar/reference_slim.db"
@@ -66,9 +67,19 @@ def fetch_one(pma: str, *, dry: bool = False) -> dict:
         text = getattr(extracted, "text", "") or ""
         # PdfText 没有 pages 字段（它是纯 Python 抽取，不解析页数）。旧行有页数是另一条路径写的；
         # 这里如实记 None，并把抽取器的自我诊断一起带上——抽不出文本要能说明为什么。
+        import re as _re
+
+        # R80 的判据搬进采集路径：抽不出文本时按对象计数分类，而不是一律记 empty。
+        # 有字体对象却无可解析内容流是**解析器的盲区**（needs_extractor），只有图片才是扫描件（needs_ocr）。
+        fonts = len(_re.findall(rb"/Font", data))
+        images = len(_re.findall(rb"/Subtype\s*/Image", data))
+        verdict = classify(text_chars=len(text), fonts=fonts, images=images,
+                           reason=getattr(extracted, "reason", None))
+        text_state = STATE_OF.get(verdict, "extracted" if text.strip() else "empty")
         record.update(bytes=len(data), pages=None, text_chars=len(text),
                       has_text_layer=getattr(extracted, "has_text_layer", None),
-                      extract_reason=getattr(extracted, "reason", None))
+                      extract_reason=getattr(extracted, "reason", None),
+                      verdict=verdict, text_state=text_state, fonts=fonts, images=images)
         connection = fda_documents.connect(DEFAULT_REFERENCE)
         try:
             document = fda_documents.Document(
@@ -81,7 +92,7 @@ def fetch_one(pma: str, *, dry: bool = False) -> dict:
                 pages=None,
                 text_chars=len(text),
                 # 抽不出文本必须记为 `empty`，不能静默当成功。
-                text_state="extracted" if text.strip() else "empty",
+                text_state=text_state,
                 title=pma,
                 fetched_at=fda_documents._now(),
                 licence_note="FDA 公开文件（accessdata.fda.gov），仅作事实引用",
@@ -116,8 +127,8 @@ def main(argv: list[str] | None = None) -> int:
         results.append(record)
         if not args.json:
             if record.get("stored"):
-                print(f"  {pma}  +{record['bytes']:,}B  {record.get('pages')}p  "
-                      f"{record['text_chars']:,} 字符 · {record.get('sections', 0)} 节 · {record['url']}")
+                print(f"  {pma}  +{record['bytes']:,}B  {record['text_chars']:,} 字符 · "
+                      f"{record.get('sections', 0)} 节 · {record.get('text_state')} · {record['url']}")
             else:
                 why = record.get("reason") or record.get("extract_reason") or "unknown"
                 chars = record.get("text_chars")
