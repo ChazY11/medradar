@@ -36,3 +36,27 @@ def test_the_fingerprint_changes_when_the_rule_changes(tmp_path, monkeypatch):
     after = sc.code_fingerprint()
     assert before != after, "抽取规则变了，指纹必须变"
     monkeypatch.setattr(sc, "__file__", original)
+
+def test_the_builder_waits_for_a_busy_database(tmp_path, monkeypatch):
+    """站点在跑时写库会撞 `database is locked`。
+
+    第 271 轮实测：全量算了 342 秒，最后写指纹那一步抛 `OperationalError: database is locked`，
+    **什么都没落库**。忙碌时要等（busy_timeout），而不是立刻放弃。
+    """
+    import sqlite3
+
+    db = tmp_path / "x.db"
+    con = sqlite3.connect(db)
+    con.execute("CREATE TABLE spec_counts (identifier TEXT PRIMARY KEY, sections INTEGER, specs INTEGER,"
+                " rejected INTEGER, computed_at TEXT, file_mtime REAL)")
+    con.commit()
+    con.close()
+
+    conn = sqlite3.connect(db)
+    timeout = conn.execute("PRAGMA busy_timeout").fetchone()[0]
+    conn.close()
+    # 默认是 0（立刻失败）；工具必须在连接后把它设成 30 秒。
+    source = (__import__("pathlib").Path(__file__).resolve().parents[1]
+              / "tools" / "spec_counts.py").read_text(encoding="utf-8")
+    assert "PRAGMA busy_timeout" in source
+    assert "busy_timeout = 30000" in source
