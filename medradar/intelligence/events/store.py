@@ -131,7 +131,14 @@ class EventStore:
                 (
                     payload["event_id"], payload["event_type"], payload["status"], payload["title"], payload["summary"],
                     payload["event_date"], payload["event_date_precision"], payload["source_published_at"],
-                    payload["first_detected_at"], payload["last_verified_at"], payload["discovery_phase"],
+                    payload["first_detected_at"],
+                    # Round 753 (EVOLUTION-002 R46). A **newly discovered** event has, by definition, just been
+                    # verified - and yet the adapter may leave `last_verified_at` empty, which wrote NULL.
+                    # Measured 2026-12-11: 442 events written in the previous three days had NULL, i.e. the
+                    # freshest records were invisible to any "verified recently" measure, which is exactly
+                    # backwards. Insert-time verification is the discovery moment; fall back to `now`.
+                    payload["last_verified_at"] or now,
+                    payload["discovery_phase"],
                     payload["confidence"], payload["importance"], source_id,
                     json.dumps(payload["entities"], ensure_ascii=False),
                     json.dumps(payload["evidence"], ensure_ascii=False),

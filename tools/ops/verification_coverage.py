@@ -1,0 +1,134 @@
+#!/usr/bin/env python3
+"""核对覆盖率：每一条事件是不是**确实被看过**，以及「看过」这件事还能不能查。
+
+**为什么不能只数「48 小时内被核对过的比例」。** 2026-12-11 实测 1,246/1,999 = 62.3%，看上去像三分之一没在看。
+但那 37.7% 里有 `sec_edgar` 的 192 条：它的扫描窗口是 3 天，**五天前的公告永远不会再进窗口**——
+按尾部数比例，等于用一个滚动窗口去评价一条永远够不到的长尾。所以本工具先看**头部**：
+每个源**最新一条**事件是什么时候被核对的。头部陈旧才是真问题，尾部陈旧是窗口的正常结果。
+
+**第二个发现（R46 修的）**：三天内写入的 442 条事件 `last_verified_at IS NULL`——
+**最新的记录反而是「从未被核对」**，因为适配器没填这个字段而 INSERT 原样写 NULL。
+一个列的语义反了，比例就永远算对不了。
+
+只读。用法：
+
+    python tools/ops/verification_coverage.py
+    python tools/ops/verification_coverage.py --json
+    python tools/ops/verification_coverage.py --stale-hours 6
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import sqlite3
+import sys
+from datetime import datetime, timezone
+
+DEFAULT_DB = "/srv/medradar/data/radar/radar.db"
+
+#: 头部超过这么多小时没被核对，就算「看着的是一条停在过去的流」。2 小时是事件链的节拍，12 小时留出夜间空档。
+STALE_HEAD_HOURS = 12.0
+
+
+def _moment(value: object) -> datetime | None:
+    if not value:
+        return None
+    try:
+        moment = datetime.fromisoformat(str(value).replace("Z", "+00:00"))
+    except ValueError:
+        return None
+    return moment if moment.tzinfo else moment.replace(tzinfo=timezone.utc)
+
+
+def coverage(db: str, *, stale_hours: float = STALE_HEAD_HOURS) -> dict:
+    connection = sqlite3.connect(f"file:{db}?mode=ro", uri=True, timeout=30)
+    connection.row_factory = sqlite3.Row
+    try:
+        now = datetime.now(timezone.utc)
+        try:
+            cadences = {str(row[0]): row[1] for row in
+                        connection.execute("select source_id, cadence_hours from source_state")}
+        except sqlite3.Error:
+            cadences = {}
+        rows = []
+        for row in connection.execute("""
+                SELECT source_id,
+                       COUNT(*) AS events,
+                       SUM(CASE WHEN last_verified_at IS NULL THEN 1 ELSE 0 END) AS never_verified,
+                       SUM(CASE WHEN last_verified_at > datetime('now','-2 days') THEN 1 ELSE 0 END) AS verified_48h,
+                       MAX(last_verified_at) AS newest_verified,
+                       MAX(COALESCE(source_published_at, event_date)) AS newest_event
+                  FROM intel_event GROUP BY 1 ORDER BY events DESC"""):
+            head = _moment(row["newest_verified"])
+            age = round((now - head).total_seconds() / 3600, 1) if head else None
+            # **每个源用自己的节拍判，不用一个全局数**。实测 2026-12-11：nih_reporter / uspto_patents 的头部
+            # 是 14.7 小时，看着像停了，其实它们本来就是日更——用 12 小时一刀切会把「按自己的节奏正常」
+            # 判成陈旧，这正是 R35 早已修过的错误类别（一个全局阈值去量不同节拍的源）。
+            cadence = cadences.get(str(row["source_id"]))
+            limit = max(stale_hours, float(cadence) * 2.5) if cadence else stale_hours
+            if row["never_verified"] == row["events"]:
+                verdict = "NEVER-VERIFIED"
+            elif age is None:
+                verdict = "NO-STAMP"
+            elif age > limit:
+                verdict = "STALE-HEAD"
+            else:
+                verdict = "OK"
+            rows.append({
+                "source": str(row["source_id"]),
+                "events": int(row["events"]),
+                "verified_48h": int(row["verified_48h"] or 0),
+                "never_verified": int(row["never_verified"] or 0),
+                "newest_verified": row["newest_verified"],
+                "newest_event": row["newest_event"],
+                "head_age_hours": age,
+                "stale_after_hours": round(limit, 1),
+                "verdict": verdict,
+            })
+    finally:
+        connection.close()
+    total = sum(row["events"] for row in rows)
+    verified = sum(row["verified_48h"] for row in rows)
+    return {
+        "checked_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "stale_hours": float(stale_hours),
+        "events": total,
+        "verified_48h": verified,
+        "share_48h": round(verified / total, 4) if total else None,
+        "never_verified": sum(row["never_verified"] for row in rows),
+        "stale_head": [row["source"] for row in rows if row["verdict"] == "STALE-HEAD"],
+        "never_verified_sources": [row["source"] for row in rows if row["verdict"] == "NEVER-VERIFIED"],
+        "rows": rows,
+    }
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--db", default=DEFAULT_DB)
+    parser.add_argument("--stale-hours", type=float, default=STALE_HEAD_HOURS)
+    parser.add_argument("--json", action="store_true")
+    args = parser.parse_args(argv)
+
+    report = coverage(args.db, stale_hours=args.stale_hours)
+    if args.json:
+        print(json.dumps(report, ensure_ascii=False, indent=2))
+        return 0
+    print(f"核对覆盖率 · {report['checked_at']} · 头部超 {report['stale_hours']:.0f}h 未核对即算陈旧")
+    print(f"  {report['events']} 条事件 · 48 小时内核对过 {report['verified_48h']}"
+          f"（{100 * (report['share_48h'] or 0):.1f}%）· 从未核对 {report['never_verified']}")
+    print(f"  {'source':<24}{'events':>7}{'48h':>7}{'null':>6}{'头部年龄 h':>11}  verdict")
+    for row in report["rows"]:
+        age = "—" if row["head_age_hours"] is None else f"{row['head_age_hours']:.1f}"
+        print(f"  {row['source'][:23]:<24}{row['events']:>7}{row['verified_48h']:>7}"
+              f"{row['never_verified']:>6}{age:>11}  {row['verdict']}")
+    if report["stale_head"]:
+        print(f"\n  **头部陈旧**：{report['stale_head']}"
+              f"\n  尾部陈旧是窗口的正常结果（三天窗口够不到五天前的公告）；头部陈旧才是「这条流停了」。")
+    if report["never_verified"]:
+        print(f"  从未核对的事件 {report['never_verified']} 条——写入路径没有落核对时刻，"
+              f"这会让任何「最近核对过」的比例都偏低（R46 已修写入端）。")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
