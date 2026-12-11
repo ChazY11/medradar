@@ -333,7 +333,10 @@ def trials_for_sponsor(reference, name: str, *, limit: int = 5, core: str = "") 
             "condition_have": int(_cond_have), "condition_blank": int(_cond_blank), "recent": recent,
             "method": "sponsor_query", "split": split,
             # 第 289 轮：单键数 vs 名称族并集，两个都带出去。
-            "group_keys": len(_family) if _family else 1, "group_union": _union}
+            "group_keys": len(_family) if _family else 1, "group_union": _union,
+            # 第 289 轮：页面要说「这是查询名 X 一个口径」——X 必须是**键本身**（MEDTRONIC），
+            # 不是候选全名（MEDTRONIC, INC.）。两个串看起来都对，但只有一个是表里的键。
+            "key": key}
 
 
 #: 公司名后缀——归一化时去掉，好让「MEDTRONIC, INC.」与「Medtronic」相等。
