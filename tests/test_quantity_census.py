@@ -120,3 +120,14 @@ def test_two_values_in_separate_sentences_are_not_said_clear():
 
     html = "<p><b>946</b> 个产品码。注册表里有 <b>5,229</b> 个</p>"
     assert disambiguated(html, ["946", "5,229"]) == ""
+
+
+def test_same_sentence_two_values_without_a_contrast_word_stays_ambiguous():
+    """同一句里出现两个数、却没有任何对比词时，必须返回空串。
+
+    _DISAMBIGUATORS 里有「共」「目标」这类宽词，若有人放宽匹配（例如按整页扫描或
+    去掉同句约束），「14 个法人，22 个法人」这种含混就会被误判成已说清。"""
+    from tools.ops.quantity_census import disambiguated
+
+    html = "<p><b>14</b> 个法人，<b>22</b> 个法人</p>"
+    assert disambiguated(html, ["14", "22"]) == ""
