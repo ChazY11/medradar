@@ -265,9 +265,11 @@ def main(argv: list[str] | None = None) -> int:
             # 水位只推「见过的**申报**日」，不是「事件日」——有申报但没构成事件也要推进，
             # 否则下一轮会永远重扫同一段。这里单独取一次列表（一家公司一个请求）。
             try:
-                newest = max((str(f.filed_at)[:10] for f in edgar.filings(cik, since=since, limit=args.limit)),
-                             default=None)
-            except Exception:  # noqa: BLE001
+                from tools.ops.sec_watermark import newest_filed_date
+
+                newest = newest_filed_date(edgar.filings(cik, since=since, limit=args.limit))
+            except Exception as error:  # noqa: BLE001 - 水位失败不该中断整轮，但**必须说出来**
+                print(f"  ! {name}（CIK {cik}）水位推进失败：{type(error).__name__}: {error}")
                 newest = None
             advance(marks, cik, newest)
         uniq = dedupe(found)
