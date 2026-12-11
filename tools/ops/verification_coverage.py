@@ -27,6 +27,13 @@ updated==0 · 备注不是跳过。少一条就只算「没证据」，判回 ST
 两次都是我的系数在说话，不是数据。现在阈值 = 该源自己的 **p90 间隔**（样本 ≥4 时），样本不足才回落到声明节奏。
 读者能看到尺子：每行带 `interval_samples` 与 `expected_hours`。
 
+**第六件事：样本不足时，用上游的命中率估节奏（R54）。** R53 之后仍有一类源落到 `global-floor`：`news_mdo` 只有
+2 条事件，算不出发布间隔，于是拿 12 小时的地板去判一个**交易线索**车道——而它的节奏本质上是「多少条稿子会被写成
+事件」。这个数只能问上游：把 feed 的条目按同一条车道过滤一遍，`命中间隔 = feed 覆盖天数 / 命中条数`。
+   实测 2026-12-11 `news_mdo`：25 条、命中 2 条、覆盖 6 天 → 约 3 天一条。
+   这个估计标 `feed-hit-rate`，并带上 `matched/items/span_days`，因为它比实测节奏弱、比全局地板强。
+默认不联网（`--with-feeds` 才发请求）：一个读台账的指标不该在你没同意时访问外部站点。
+
 **第三件事：安静不等于没在看（R47）。** R46 把 `sec_edgar` 判成 STALE-HEAD（头部 59 小时）。查下去发现扫描
 每两小时都在跑、每次 `found=0`，而把窗口放宽到 30 天，最新一条 8-K 就是 12-03——**那 8 家公司在观察名单上确实
 八天没报备**。所以「头部陈旧」有两种：源自己没新东西（`QUIET-UPSTREAM`）、和我们真的没在看（`STALE-HEAD`）。
@@ -139,8 +146,48 @@ def publication_intervals(db: str) -> dict[str, tuple[float, int]]:
     return out
 
 
+def feed_hit_rates(db: str, *, feeds: dict[str, str] | None = None) -> dict[str, dict]:
+    """Estimate a source's production rhythm from **the upstream feed's own hit rate**.
+
+    For a lane that stores only some of what a feed publishes (deal leads), the event interval is not the feed's
+    publishing interval - it is "how often does something match". That is measurable only at the source.
+    """
+    from medradar.intelligence.events.news_rss import fetch_feed, lead_events
+
+    # 从包里取，不从另一个工具里取：直接运行脚本时 sys.path 是脚本目录，`tools.*` 多半 import 不到，
+    # 而 except 会把失败变成一个空字典——R54 就是这样让 `news_mdo` 退回 12 小时地板的。
+    from medradar.intelligence.events.feeds import LANE_OF_SOURCE, all_feeds
+    feeds = dict(feeds if feeds is not None else all_feeds())
+    out: dict[str, dict] = {}
+    for source, url in feeds.items():
+        try:
+            items = fetch_feed(source, url)
+        except Exception:  # noqa: BLE001 - unreachable feed simply yields no estimate
+            continue
+        if not items:
+            continue
+        stamps = [str(item.get("published") or "") for item in items]
+        days = sorted({stamp[:10] for stamp in stamps if len(stamp) >= 10})
+        span = 0
+        if len(days) >= 2:
+            try:
+                from datetime import date
+
+                span = (date.fromisoformat(days[-1]) - date.fromisoformat(days[0])).days
+            except ValueError:
+                span = 0
+        if LANE_OF_SOURCE.get(source, "leads") == "media":
+            matched = len(items)
+        else:
+            matched = len(lead_events(items))
+        out[source] = {"items": len(items), "matched": matched, "span_days": span,
+                       "gap_days": round(span / matched, 1) if matched and span else None}
+    return out
+
+
 def coverage(db: str, *, stale_hours: float = STALE_HEAD_HOURS,
-             events_scan: str | Path | None = None) -> dict:
+             events_scan: str | Path | None = None,
+             hit_rates: dict[str, dict] | None = None) -> dict:
     connection = sqlite3.connect(f"file:{db}?mode=ro", uri=True, timeout=30)
     connection.row_factory = sqlite3.Row
     try:
@@ -179,8 +226,14 @@ def coverage(db: str, *, stale_hours: float = STALE_HEAD_HOURS,
                 limit = max(stale_hours, float(cadence) * 2.5)
                 ruler = "declared-x2.5"
             else:
-                limit = stale_hours
-                ruler = "global-floor"
+                hit = (hit_rates or {}).get(str(row["source_id"])) or {}
+                if hit.get("gap_days"):
+                    # 比全局地板强、比实测节奏弱：来源是「上游有多少条会变成事件」。
+                    limit = max(stale_hours, float(hit["gap_days"]) * 24.0)
+                    ruler = "feed-hit-rate"
+                else:
+                    limit = stale_hours
+                    ruler = "global-floor"
             from medradar.intelligence.events.retired import is_retired
 
             if is_retired(str(row["source_id"])):
@@ -219,6 +272,7 @@ def coverage(db: str, *, stale_hours: float = STALE_HEAD_HOURS,
                 "stale_after_hours": round(limit, 1),
                 "ruler": ruler,
                 "interval_samples": samples,
+                "hit_rate": (hit_rates or {}).get(str(row["source_id"])),
                 "scan_age_hours": (scans.get(str(row["source_id"])) or {}).get("age_hours"),
                 "verdict": verdict,
             })
@@ -248,9 +302,13 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--events-scan", default=DEFAULT_EVENTS_SCAN,
                         help="事件链日志；用它证明「安静」是上游没东西，还是我们没在看")
     parser.add_argument("--json", action="store_true")
+    parser.add_argument("--with-feeds", action="store_true",
+                        help="样本不足的源改用上游命中率估节奏（会联网抓 feed，默认不联网）")
     args = parser.parse_args(argv)
 
-    report = coverage(args.db, stale_hours=args.stale_hours, events_scan=args.events_scan)
+    hit_rates = feed_hit_rates(args.db) if args.with_feeds else {}
+    report = coverage(args.db, stale_hours=args.stale_hours, events_scan=args.events_scan,
+                      hit_rates=hit_rates)
     if args.json:
         print(json.dumps(report, ensure_ascii=False, indent=2))
         return 0
