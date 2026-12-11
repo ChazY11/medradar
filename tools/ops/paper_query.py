@@ -311,7 +311,28 @@ def judge_title(title: str, *, brand: str, company: str) -> tuple[str, str]:
     return OTHER, "两者都没有"
 
 
-def read_titles(plans: list[dict], *, per_subject: int = 3, pause: float = 0.4) -> list[dict]:
+IN_ABSTRACT = "names-in-abstract"   # 标题没有、摘要里有 —— 比标题级弱，但比「公司名」强
+
+
+def judge_paper(record: dict, *, brand: str, company: str) -> tuple[str, str]:
+    """Judge one europepmc record by **title first, then abstract**.
+
+    R74 只在标题里找品牌词，得到 0/7。这条车道要判断的是「能不能作为器械级证据」，所以还要看摘要：
+    标题点名最强（`names-device`），摘要点名次之（`names-in-abstract`），只有公司名再弱一档。
+    """
+    title = str(record.get("title") or "")
+    abstract = str(record.get("abstractText") or "")
+    verdict, evidence = judge_title(title, brand=brand, company=company)
+    if verdict == NAMES_DEVICE:
+        return verdict, evidence
+    token = head(brand).lower()
+    if token and token in abstract.lower():
+        return IN_ABSTRACT, f"摘要含品牌词 {head(brand)!r}（标题没有）"
+    return verdict, evidence
+
+
+def read_titles(plans: list[dict], *, per_subject: int = 3, pause: float = 0.4,
+                abstracts: bool = False) -> list[dict]:
     """Fetch the first few returned titles per subject and judge each against the device."""
     import urllib.parse
     import urllib.request
@@ -321,9 +342,10 @@ def read_titles(plans: list[dict], *, per_subject: int = 3, pause: float = 0.4) 
         hits = plan.get("hits") or 0
         if not query or not (0 < hits <= 5000):
             continue
+        # `core` 带 abstractText 与 pmcid；`lite` 只有标题。摘要级判定必须用 `core`。
         url = ("https://www.ebi.ac.uk/europepmc/webservices/rest/search?"
-               + urllib.parse.urlencode({"query": query, "format": "json",
-                                         "pageSize": per_subject, "resultType": "lite"}))
+               + urllib.parse.urlencode({"query": query, "format": "json", "pageSize": per_subject,
+                                         "resultType": "core" if abstracts else "lite"}))
         try:
             payload = json.load(urllib.request.urlopen(
                 urllib.request.Request(url, headers={"User-Agent": "medradar/1.0"}), timeout=30))
@@ -332,10 +354,14 @@ def read_titles(plans: list[dict], *, per_subject: int = 3, pause: float = 0.4) 
             continue
         judged = []
         brand = (plan.get("brands") or [""])[0]
+        company = plan.get("company_short") or ""
         for item in (payload.get("resultList", {}).get("result") or []):
             title = str(item.get("title") or "")
-            verdict, evidence = judge_title(title, brand=brand, company=plan.get("company_short") or "")
-            judged.append({"title": title[:120], "verdict": verdict, "evidence": evidence})
+            verdict, evidence = (judge_paper(item, brand=brand, company=company) if abstracts
+                                 else judge_title(title, brand=brand, company=company))
+            judged.append({"title": title[:120], "verdict": verdict, "evidence": evidence,
+                           # 全文可得性：有 PMC ID 才有正文可核，否则只有摘要
+                           "fulltext": bool(item.get("pmcid") or item.get("hasTextMinedTerms"))})
         plan["titles"] = judged
         time.sleep(pause)
     return plans
@@ -413,6 +439,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--radar", default=DEFAULT_RADAR)
     parser.add_argument("--limit", type=int, default=12)
     parser.add_argument("--probe", action="store_true", help="真的问 europepmc（默认只推导查询不联网）")
+    parser.add_argument("--abstracts", action="store_true",
+                        help="配合 --read-titles：取摘要并用「标题→摘要」两级判据复判")
     parser.add_argument("--read-titles", type=int, default=0,
                         help="对可用命中的档案再取回 N 条标题并逐条判定相关性")
     parser.add_argument("--random", dest="random_n", type=int, default=None,
@@ -433,7 +461,7 @@ def main(argv: list[str] | None = None) -> int:
     if args.probe:
         plans = probe(plans)
     if args.read_titles and args.probe:
-        plans = read_titles(plans, per_subject=args.read_titles)
+        plans = read_titles(plans, per_subject=args.read_titles, abstracts=args.abstracts)
     if args.json:
         print(json.dumps(plans, ensure_ascii=False, indent=2))
         return 0
@@ -485,10 +513,16 @@ def main(argv: list[str] | None = None) -> int:
                 for item in shown:
                     print(f"    [{item['verdict']:<13}] {item['title'][:76]}")
             named = tally.get(NAMES_DEVICE, 0)
+            in_abs = tally.get(IN_ABSTRACT, 0)
+            fulltext = sum(1 for plan in plans for item in (plan.get("titles") or []) if item.get("fulltext"))
             if total:
                 low, high = wilson(named, total)
+                alow, ahigh = wilson(named + in_abs, total)
                 print(f"\n  标题里点名这台器械：{named}/{total}"
                       f"  95% 区间 {low * 100:.0f}%–{high * 100:.0f}%")
+                print(f"  标题或摘要里点名：  {named + in_abs}/{total}"
+                      f"  95% 区间 {alow * 100:.0f}%–{ahigh * 100:.0f}%")
+                print(f"  有全文（PMC）：     {fulltext}/{total}")
     return 0
 
 
