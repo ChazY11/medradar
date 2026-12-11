@@ -137,6 +137,16 @@ def test_two_different_nouns_in_one_sentence_without_contrast_stay_ambiguous():
     assert disambiguated(html, ["14", "22"]) == ""
 
 
+def test_networks_of_unknown_and_empty_source_returns_empty_list():
+    """未知源与空源必须返回空列表——页面靠这个判断「这条死源让哪块能力变空」，
+    若匹配放宽成子串或漏了 strip，空串会误命中某个网络，覆盖判断就错了。"""
+    from medradar.radar.source_health import networks_of
+
+    assert networks_of("") == []
+    assert networks_of("   ") == []
+    assert networks_of("no_such_source") == []
+
+
 def test_one_value_with_contrast_words_is_still_not_said_clear():
     """只有一个数、句子里却满是「分别 / 其中 / 共」这类对比词时，仍必须返回空串。
 
