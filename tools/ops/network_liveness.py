@@ -99,6 +99,9 @@ def verdict(row: dict) -> str:
     return f"源滞后只有 {floor:.0f}h，却是 0 条 live ⇒ 我们的扫描没排到它"
 
 
+from tools.ops.network_liveness_steady import steady_state  # noqa: E402  稳态延迟（去掉接入批次）
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--db", default=DEFAULT_DB)
@@ -111,10 +114,13 @@ def main(argv: list[str] | None = None) -> int:
         print(json.dumps(rows, ensure_ascii=False, indent=2))
         return 0
 
-    print("  源                         live  backfill  自身滞后h  结论")
+    steady_by_source = {row["source"]: row for row in steady_state(args.db)}
+    print("  源                         live  backfill  自身滞后h  稳态延迟h  结论")
     for row in rows:
         floor = "—" if row["self_lag_hours"] is None else f"{row['self_lag_hours']:.0f}"
-        print(f"  {row['source']:<24}{row['live']:>6}{row['backfill']:>10}{floor:>11}  {verdict(row)}")
+        steady = steady_by_source.get(row["source"], {}).get("steady_lag_hours")
+        steady_text = "—" if steady is None else f"{steady:.2f}"
+        print(f"  {row['source']:<24}{row['live']:>6}{row['backfill']:>10}{floor:>11}{steady_text:>13}  {verdict(row)}")
 
     if args.markdown:
         target = Path(args.markdown)
