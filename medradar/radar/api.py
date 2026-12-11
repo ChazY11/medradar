@@ -1552,7 +1552,17 @@ def build_router(service: RadarService | None = None) -> APIRouter:
             finally:
                 if graph is not None:
                     graph.store.close()
-            payload["latency"] = detection_latency(ledger)
+            # Round 750 (EVOLUTION-002 R41). Two numbers, both stated, never averaged.
+            #
+            # `exact_only=True` because the recent-window default was measured (2026-12-11) to contain 4,998
+            # day-precision rows and 2 exact ones - so the exact median was a two-row figure presented as a
+            # distribution. Sampling by the shape of the value ("has a time component") is what the question needs.
+            #
+            # `radar_latency` is the objective function (disclosure -> an event exists); `ingestion_latency` is how
+            # fast a record reaches the observation ledger. They answer different questions and must not be added.
+            payload["latency"] = detection_latency(ledger, exact_only=True, limit=200000)
+            payload["latency"]["basis"] = ("ingestion: source-stated publication time (to the minute) -> first"
+                                           " observation; exact timestamps only, no recency window")
             payload["recent_runs"] = ledger.recent_runs(10)
             payload["recent_failures"] = ledger.failures(limit=10)
         payload["schema"] = SCHEMA

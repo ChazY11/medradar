@@ -95,6 +95,39 @@ def summary(db: str | Any, *, top_sources: int = 4) -> dict[str, Any]:
     }
 
 
+def ingestion(db: str | Any, *, limit: int = 200000) -> dict[str, Any]:
+    """How fast a record reaches the observation ledger - a different question from the radar's speed.
+
+    Round 750 (EVOLUTION-002 R41). `summary()` above measures the events table (disclosure -> an event exists).
+    This measures observations (disclosure -> the raw record is in the ledger), and it uses the exact-precision
+    sample only: measured 2026-12-11, the recent-window default contained 4,998 day-precision rows and 2 exact
+    ones, so its "median" was a two-row figure presented as a distribution.
+
+    The two numbers are printed side by side and never combined: one is what a reader experiences, the other is
+    how well the plumbing works. Averaging them would hide both.
+    """
+    try:
+        from .health import _latency_from_rows
+    except Exception:  # noqa: BLE001 - a metric must not take the page down
+        return {"available": False, "reason": "health module unavailable"}
+    # Deliberately not `ObservationLedger`: that constructor ensures the whole schema (`meta`, versions, changes…),
+    # which a read-only metric does not need and which fails on a partial or exported ledger. One query is enough.
+    try:
+        connection = sqlite3.connect(f"file:{db}?mode=ro", uri=True, timeout=15)
+        connection.row_factory = sqlite3.Row
+        # `_latency_from_rows` calls `row.get(...)`, which a `sqlite3.Row` does not provide, so convert to dicts.
+        rows = [dict(row) for row in connection.execute(
+            "SELECT first_observed_at, published_at, published_at_precision, discovery_phase"
+            " FROM observation WHERE published_at IS NOT NULL AND published_at LIKE '%:%'"
+            " ORDER BY first_observed_at DESC LIMIT ?", (int(limit),)).fetchall()]
+        connection.close()
+    except sqlite3.Error as error:
+        return {"available": False, "reason": type(error).__name__}
+    data = _latency_from_rows(None, rows)
+    data["available"] = data.get("exact_samples", 0) > 0
+    return data
+
+
 def block(db: str | Any) -> str:
     """One line for `/ops`. Prints a dash rather than a number when the metric cannot be computed."""
     data = summary(db)
@@ -111,12 +144,23 @@ def block(db: str | Any) -> str:
     negatives = int(data.get("clock_disagreements") or 0)
     negative_note = (f' · <span class="muted">{negatives} 条时钟不一致（负时延，不计入中位）</span>'
                      if negatives else "")
+    ingest = ingestion(db)
+    if ingest.get("available"):
+        ingest_line = (f'<div style="margin-top:6px">摄取滞后（台账侧，仅精确时间戳）：中位 '
+                       f'<b>{ingest["exact_median_hours"]:.2f} 小时</b>'
+                       f'（p90 {ingest["exact_p90_hours"]:.1f}h，{ingest["exact_samples"]} 条样本）</div>')
+    else:
+        ingest_line = ('<div style="margin-top:6px">摄取滞后（台账侧）：'
+                       '<span class="muted">没有精确时间戳样本，这一格留空而不是印 0</span></div>')
     return (
         '<div class="card" style="margin:16px 0;padding:10px 12px">'
         f'<b>发现时延</b>：实时发现（live）中位 <b>{live_text}</b>（p90 {p90_text}，'
         f'{data.get("live")} 条）· 补课（backfill）中位 {backfill_text}（{data.get("backfill")} 条）'
         f'{negative_note}'
+        f'{ingest_line}'
         f'<div class="small muted">最快的来源：{fastest or "—"}。'
-        '时延按<b>披露时刻</b>（source_published_at）算，不是事件发生日；两条不能相加，'
-        'live 是雷达的速度，backfill 是补课窗口的大小。见 docs/radar/DISCOVERY_LATENCY.md。</div></div>'
+        '第一行按<b>披露时刻</b>（source_published_at）算事件侧，衡量「读者多快看到一条变化」；'
+        '第二行衡量「原始记录多快进台账」。<b>两个数不相加、不互相替代</b>：'
+        'live 是雷达的速度，backfill 是补课窗口的大小，摄取滞后是管线的效率。'
+        '见 docs/radar/DISCOVERY_LATENCY.md。</div></div>'
     )
