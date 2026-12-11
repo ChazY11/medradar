@@ -21,7 +21,7 @@ import sqlite3
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
-from tools.ops.source_throughput import DEFAULT_GAP_DAYS, measure
+from medradar.radar.throughput import DEFAULT_GAP_DAYS, KNOWN_SILENT, measure
 
 NOW = datetime(2026, 12, 11, 3, 0, tzinfo=timezone.utc)
 

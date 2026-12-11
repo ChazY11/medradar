@@ -397,6 +397,47 @@ def _upstream_lag(ledger: ObservationLedger, now: datetime) -> dict[str, Any]:
                   probe=str(probe), age_hours=round(age_hours, 1), checked=len(rows))
 
 
+def _source_throughput(ledger: ObservationLedger, now: datetime) -> dict[str, Any]:
+    """Is every source still supplying? Judged by each source's own rhythm, not a flat 48 hours.
+
+    Round 745 (EVOLUTION-002 R36). R35 built the measurement; this makes it a check, for the same reason R34 did
+    for upstream lag - a table nobody reads is not a control.
+
+    Two verdicts, and the split is the point:
+
+    * **FAIL (MAJOR)** - a source went silent *without being declared*. That is a surprise worth a page.
+    * **WARN** - silent but declared in `KNOWN_SILENT` with a written reason and review date (two vendor sites that
+      answer 403 to everything). Reported and counted, not dressed up as health - and not allowed to turn every
+      patrol into a FAIL either, which is how the real alarm gets buried.
+    """
+    from .throughput import KNOWN_SILENT, measure
+
+    path = str(getattr(ledger, "path", ""))
+    data = measure(path, now=now)
+    if not data.get("available"):
+        return _check("source_throughput", UNDETERMINED, SEVERITY_MAJOR,
+                      "The observation table could not be read"
+                      f" ({data.get('reason')}); nothing is claimed about supply.", ledger=path)
+    unexpected = data.get("unexpected_silent") or []
+    exempt = data.get("exempt_silent") or []
+    if unexpected:
+        detail = "; ".join(
+            f"{row['source']} has produced nothing for {row['days_since_new']} day(s)"
+            f" (its own rhythm allows {row['silent_after_days']})"
+            for row in data["rows"] if row["source"] in unexpected)
+        return _check("source_throughput", FAIL, SEVERITY_MAJOR,
+                      f"{len(unexpected)} source(s) went silent without a declared reason: {detail}",
+                      unexpected=unexpected, sources=data["sources"])
+    if exempt:
+        detail = "; ".join(f"{source} ({KNOWN_SILENT[source]['reason']})" for source in exempt)
+        return _check("source_throughput", WARN, SEVERITY_MINOR,
+                      f"{data['sources']} source(s) checked; {len(exempt)} silent and declared: {detail}",
+                      exempt=exempt, sources=data["sources"])
+    return _check("source_throughput", PASS, SEVERITY_MAJOR,
+                  f"All {data['sources']} source(s) are supplying within their own rhythm.",
+                  sources=data["sources"])
+
+
 def health_checks(ledger: ObservationLedger, sources: list[dict[str, Any]],
                   consistency: Mapping[str, Any], *, last_cycle: Mapping[str, Any] | None = None,
                   now: datetime | None = None) -> list[dict[str, Any]]:
@@ -406,7 +447,8 @@ def health_checks(ledger: ObservationLedger, sources: list[dict[str, Any]],
     reported as UNKNOWN with the reason, never as PASS.
     """
     now = now or _now()
-    checks: list[dict[str, Any]] = [_ledger_writable(ledger), _upstream_lag(ledger, now)]
+    checks: list[dict[str, Any]] = [_ledger_writable(ledger), _upstream_lag(ledger, now),
+                                    _source_throughput(ledger, now)]
     problems = list(consistency.get("problems") or [])
 
     # ---- the stored history does not contradict itself
