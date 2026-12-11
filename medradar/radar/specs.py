@@ -401,7 +401,16 @@ SPEC_SECTIONS = ("device_description", "intended_use", "indications", "performan
                  # Deliberately **not** added: `substantial_equivalence` (153) and `predicate_comparison` (54). Those
                  # numbers describe the *predecessor*; folding them in would attribute another device's parameters
                  # to this one, which is the substitution the founder forbids.
-                 "specifications", "technical_description", "measurand", "sterilization")
+                 #
+                 # Round 800 (EVOLUTION-002 R95). **R94 blamed 区间写法; the real cause was this whitelist.**
+                 # 510(k) summaries head their spec sections `technological_characteristics` (11 sections in the
+                 # archived corpus) and `performance_testing` (45) - neither name was here, so the whole document
+                 # yielded 0 parameters no matter what notation it used. Measured on K262080: section names are
+                 # indications_for_use / substantial_equivalence / predicate_device / technological_characteristics /
+                 # clinical_studies, and `extract_parameters` over that text finds **8 values** the section filter
+                 # had been discarding.
+                 "specifications", "technical_description", "measurand", "sterilization",
+                 "technological_characteristics", "performance_testing")
 
 def specs_from_sections(identifier: str, sections: Mapping[str, str]) -> DeviceSpecs:
     result = DeviceSpecs(identifier=identifier)
