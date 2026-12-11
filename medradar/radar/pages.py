@@ -139,7 +139,12 @@ def _failure_kind_text(item: Mapping[str, Any]) -> str:
     kind = str(item.get("failure_kind") or "").strip()
     if not kind or kind == "unknown":
         return ""
-    return FAILURE_KIND_LABEL.get(kind, "")
+    label = FAILURE_KIND_LABEL.get(kind, "")
+    # 第 285 轮：再补一句「所以哪块是旧的」。读者要的是这个，不是「失败 39 次」。
+    networks = [str(name) for name in (item.get("networks") or []) if str(name).strip()]
+    if networks:
+        label += f"；受影响的网络：{'、'.join(networks)}——那里的数是历史值"
+    return label
 
 
 def gap_note(code: str, *, extra: str = "", where: str = "") -> str:

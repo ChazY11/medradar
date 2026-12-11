@@ -20,7 +20,7 @@ from typing import Any
 
 # 第 284 轮：源失败原因的分类器只有一份实现（`medradar/radar/source_health.py`）。
 # 我最初把它写成函数内导入，锚点落错地方，导致 `/sources` 500（NameError）——模块级更稳。
-from .source_health import classify_failure  # noqa: E402
+from .source_health import classify_failure, networks_of  # noqa: E402
 
 #: Two scheduler cycles plus slack. Beyond this the graph is history, not a radar.
 STALE_AFTER_HOURS = 12.0
@@ -297,6 +297,8 @@ def source_health(service: Any) -> dict[str, Any]:
             # 第 284 轮：光有原因还不够——读者要知道**该等还是该查**。
             # 实测：europepmc 的 24 次失败原文是 503（上游关门），旧页面与旧检查都把它说成「这个源坏了」。
             "failure_kind": classify_failure(str(row.get("last_failure_message") or ""))[0],
+            # 第 285 轮：一条源停了，读者最想知道的是「所以我看到的哪块是旧的」。
+            "networks": networks_of(str(row.get("source_id") or "")),
             "access_state": str(row.get("access_state") or ""),
             "observations": int(row.get("observations_total") or 0),
             "cadence_hours": row.get("cadence_hours"),

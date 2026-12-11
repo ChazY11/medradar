@@ -29,3 +29,22 @@ def test_unknown_shows_nothing_rather_than_a_wrong_label():
 def test_every_kind_has_a_label():
     for kind in ("upstream", "blocked", "ours"):
         assert FAILURE_KIND_LABEL[kind].strip(), kind
+
+def test_a_dead_source_says_which_network_goes_historical():
+    """第 285 轮：读者要知道「所以我看到的哪块是旧的」。"""
+    text = _failure_kind_text({"failure_kind": "upstream", "networks": ["D 科研与临床"]})
+    assert "受影响的网络" in text and "D 科研与临床" in text and "历史值" in text
+
+
+def test_a_source_outside_the_six_networks_gets_no_network_clause():
+    text = _failure_kind_text({"failure_kind": "upstream", "networks": []})
+    assert "受影响的网络" not in text
+
+
+def test_networks_of_reads_the_single_mapping():
+    from medradar.radar.source_health import NETWORKS, networks_of
+
+    assert networks_of("europepmc") == ["D 科研与临床"]
+    assert networks_of("uspto_patents") == ["E 知识产权"]
+    assert networks_of("no_such_source") == []
+    assert len(NETWORKS) == 6

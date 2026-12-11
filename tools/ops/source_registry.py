@@ -29,16 +29,10 @@ from pathlib import Path
 RADAR_DB = "/srv/medradar/data/radar/radar.db"
 
 #: 六大情报网络（指令 §3）与它们已声明接入的来源。缺口就是这里空着的行。
-NETWORKS = {
-    "A 商业与战略": ["sec_edgar", "hkex_news", "cninfo_announcements"],
-    "B 媒体与长尾": ["draeger_official", "philips_official",
-                     "news_medtechdive", "news_mdo", "news_prnews_health", "news_devicetalks", "news_mpo", "news_odt"],
-    "C 监管": ["openfda_device", "openfda_recall", "openfda_pma", "openfda_maude",
-                "openfda_510k", "mhra_alerts"],
-    "D 科研与临床": ["crossref", "openalex", "europepmc", "pubmed", "nih_reporter", "preprints"],
-    "E 知识产权": ["uspto_patents"],   # round 162：只认真 applicant，检索词命中的行不代表所有权
-    "F 产业活动": ["usaspending_procurement"],   # round 159：联邦采购兑现了第一条真实事件
-}
+# 第 285 轮：这份映射的**唯一来源**搬到产品侧（`medradar/radar/source_health.py`），
+# 因为 `/sources` 要用它说「这条死源让哪块能力变空」，而页面只能读产品侧代码。
+# 运维工具反过来引用产品实现——单一来源，不再各存一份。
+from medradar.radar.source_health import NETWORKS  # noqa: E402  (re-export, 旧调用点不变)
 
 #: 事件扫描器实际覆盖的来源（round 111-112 建的）。它不在台账里，因为还写 JSONL 而不是 radar.db。
 EVENT_SOURCES = {
