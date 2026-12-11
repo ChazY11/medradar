@@ -290,6 +290,9 @@ def source_health(service: Any) -> dict[str, Any]:
             "last_failure_at": row.get("last_failure_at"),
             "watermark": row.get("watermark"),
             "reason": str(row.get("last_failure_message") or row.get("access_reason") or ""),
+            # 第 284 轮：光有原因还不够——读者要知道**该等还是该查**。
+            # 实测：europepmc 的 24 次失败原文是 503（上游关门），旧页面与旧检查都把它说成「这个源坏了」。
+            "failure_kind": classify_failure(str(row.get("last_failure_message") or ""))[0],
             "access_state": str(row.get("access_state") or ""),
             "observations": int(row.get("observations_total") or 0),
             "cadence_hours": row.get("cadence_hours"),

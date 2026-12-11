@@ -128,6 +128,20 @@ def _slug(text: str) -> str:
     return (cleaned.strip("-")[:60] or "query").lower()
 
 
+def _failure_kind_text(item: Mapping[str, Any]) -> str:
+    """「该等」还是「该查」——读者看一行就该知道，而不是去读采集器。
+
+    第 284 轮实测：`europepmc` 的 24 次失败原文是 `TransientHttpError: 503`（上游关门），
+    而页面与自检都把它写成「这个源坏了」。两句话指向两个完全不同的动作。
+    """
+    from .source_health import FAILURE_KIND_LABEL
+
+    kind = str(item.get("failure_kind") or "").strip()
+    if not kind or kind == "unknown":
+        return ""
+    return FAILURE_KIND_LABEL.get(kind, "")
+
+
 def gap_note(code: str, *, extra: str = "", where: str = "") -> str:
     """A named absence, and - when it is our backlog rather than a finding - a next step.
 
@@ -7127,7 +7141,9 @@ def sources_page(*, meta: Mapping[str, Any], coverage: Mapping[str, Any] | None 
         f'<td class="num">{esc(str(item.get("hours_since_success") or "—")[:6])}</td>'
         f'<td>{esc(str(item.get("last_success") or "从未成功")[:19])}</td>'
         + _watermark_cell(item)
-        + f'<td class="muted small">{esc(_reason_text(item.get("reason")))}</td></tr>'
+        + f'<td class="muted small">{esc(_failure_kind_text(item))}'
+        + (f' · {esc(_reason_text(item.get("reason")))}' if item.get("reason") else "")
+        + '</td></tr>'
         for item in health_rows)
     # The banner is the whole point: a frozen graph that looks alive is the failure mode here.
     if health.get("stale"):

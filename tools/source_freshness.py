@@ -90,28 +90,9 @@ def _sources(payload: dict) -> list[dict]:
     return sorted(out, key=lambda item: item["source_id"])
 
 
-#: 上游不可用的形状。第 280 轮实测：`source_state.last_failure_message` 里存着真实错误——
-#: europepmc `TransientHttpError: 503 … Search service is temporarily unavailable`，
-#: openalex `RateLimited: 429 Too Many Requests`。旧报告只说「这个源今天之前是好的」，
-#: 读者会去读采集器代码，而那两个小时该做的事是**等上游**。
-_UPSTREAM_MARKERS = (
-    "503", "502", "504", "429", "500",
-    "temporarily unavailable", "Service Unavailable", "Too Many Requests",
-    "RateLimited", "Timeout", "timed out", "Connection reset",
-)
-
-
-def classify_failure(message: str) -> tuple[str, str]:
-    """把失败信息分成 `upstream`（等它）/ `blocked`（对方拒绝我们）/ `ours`（要改代码）/ `unknown`。"""
-    text = str(message or "").strip()
-    if not text:
-        return "unknown", "没有记录失败原因"
-    lowered = text.lower()
-    if "403" in text or "access_blocked" in lowered or "forbidden" in lowered:
-        return "blocked", text[:160]
-    if any(marker.lower() in lowered for marker in _UPSTREAM_MARKERS):
-        return "upstream", text[:160]
-    return "ours", text[:160]
+# 第 284 轮：分类逻辑搬到产品侧（`medradar/radar/source_health.py`），页面与检查共用一份。
+# 原来这里有一份副本——两份「同一判断」迟早会说两句话，而它们都自称读的是同一份数据。
+from medradar.radar.source_health import classify_failure  # noqa: E402  (re-export, 保持旧调用点不变)
 
 
 def last_failure_messages(db_path: str | None = None) -> dict[str, str]:
