@@ -99,7 +99,13 @@ def verdict(row: dict) -> str:
     return f"源滞后只有 {floor:.0f}h，却是 0 条 live ⇒ 我们的扫描没排到它"
 
 
-from tools.ops.network_liveness_steady import steady_state  # noqa: E402  稳态延迟（去掉接入批次）
+# 直接当脚本跑时（`python tools/ops/network_liveness.py`），Python 把**脚本所在目录**
+# 放进 sys.path[0]，而不是仓库根——所以 `tools.ops.*` 在这里 import 不到（实测：
+# ModuleNotFoundError: No module named 'tools'）。与 `feeds.py` 里记过的是同一个坑。
+try:  # `python -m tools.ops.network_liveness`
+    from tools.ops.network_liveness_steady import steady_state  # noqa: E402
+except ImportError:  # `python tools/ops/network_liveness.py`
+    from network_liveness_steady import steady_state  # type: ignore  # noqa: E402
 
 
 def main(argv: list[str] | None = None) -> int:
