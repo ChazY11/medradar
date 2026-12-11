@@ -159,6 +159,18 @@ def test_classify_failure_403_is_blocked_not_ours():
     assert classify_failure("403")[0] == "blocked"
 
 
+def test_classify_failure_503_is_upstream_not_ours():
+    """503 / 429 / Timeout 必须归 upstream（等它），不能落到 ours。
+
+    classify_failure 先查 blocked 再查 upstream 再兜底 ours；_UPSTREAM_MARKERS 若被删
+    或大小写处理被改，上游故障会被页面写成「我们这边的问题」，运维就会去读采集器。"""
+    from medradar.radar.source_health import classify_failure
+
+    assert classify_failure("HTTP 503 Service Unavailable")[0] == "upstream"
+    assert classify_failure("429 Too Many Requests")[0] == "upstream"
+    assert classify_failure("request timed out")[0] == "upstream"
+
+
 def test_one_value_with_contrast_words_is_still_not_said_clear():
     """只有一个数、句子里却满是「分别 / 其中 / 共」这类对比词时，仍必须返回空串。
 
