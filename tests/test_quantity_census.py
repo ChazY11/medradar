@@ -147,6 +147,18 @@ def test_networks_of_unknown_and_empty_source_returns_empty_list():
     assert networks_of("no_such_source") == []
 
 
+def test_classify_failure_403_is_blocked_not_ours():
+    """403 / access_blocked / forbidden 必须归 blocked（对方拒绝我们），不能落到 ours。
+
+    classify_failure 先查 blocked 再查 upstream 再兜底 ours；若顺序被改或标记被删，
+    对方封禁会被页面写成「我们这边的问题」，运维就会去读自己的采集器。"""
+    from medradar.radar.source_health import classify_failure
+
+    assert classify_failure("HTTP 403 Forbidden")[0] == "blocked"
+    assert classify_failure("access_blocked by vendor")[0] == "blocked"
+    assert classify_failure("403")[0] == "blocked"
+
+
 def test_one_value_with_contrast_words_is_still_not_said_clear():
     """只有一个数、句子里却满是「分别 / 其中 / 共」这类对比词时，仍必须返回空串。
 
