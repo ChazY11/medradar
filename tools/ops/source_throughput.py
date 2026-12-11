@@ -186,8 +186,10 @@ def main(argv: list[str] | None = None) -> int:
     print(f"  {'source':<26}{'observations':>13}{'48h':>7}{'silent(d)':>11}{'cadence(d)':>12}{'limit(d)':>10}  verdict")
     for row in report["rows"]:
         cadence = f"{row['expected_gap_days']}{'*' if row['gap_is_default'] else ''}"
+        # 3.10/3.11 不支持嵌套同引号 f-string（PEP 701 是 3.12 才有的）——先算成变量，别在格式串里嵌套。
+        recency = "—" if row["days_since_new"] is None else f"{row['days_since_new']:.1f}"
         print(f"  {row['source'][:25]:<26}{row['observations']:>13,}{row['last_48h']:>7}"
-              f"{row['days_since_new']:>11}{cadence:>12}"
+              f"{recency:>11}{cadence:>12}"
               f"{row['silent_after_days']:>10}  {row['verdict']}")
     if any(row["gap_is_default"] for row in report["rows"]):
         print("  * 节奏是默认的一周（该源新增天数太少，量不出自己的节奏），限值因此更保守。")
