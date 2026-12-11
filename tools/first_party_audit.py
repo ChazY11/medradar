@@ -198,7 +198,7 @@ def _fetch(url: str, timeout: float) -> str:
         return response.read().decode("utf-8", "replace")
 
 
-def _counts(html: str) -> dict[str, dict[str, int]]:
+def _counts(html: str, url: str = "") -> dict[str, dict[str, int]]:
     """For each shape: how many appear inside an anchor, and how many outside one.
 
     Round 317. **HTML comments are stripped first.** The device page ships five rationale comments between the
@@ -219,12 +219,32 @@ def _counts(html: str) -> dict[str, dict[str, int]]:
     inside = " ".join(re.findall(r"<a\b[^>]*>(.*?)</a>", without_quotes, flags=re.S))
     outside = re.sub(r"<a\b[^>]*>.*?</a>", " ", without_quotes, flags=re.S)
     out: dict[str, dict[str, int]] = {}
+    # Round 269: 页面**自己的**那个号不是死路——读者已经在它指向的那条记录上。
+    # `/device?query=K213506` 的标题、时间轴（「FDA 批准 K213506」）、反向栏自引都属于这一类。
+    # 把它算成裸号只会让页面为了「0 裸号」去自链，那是为了指标而做的动作，不是给读者的功能。
+    own = _own_identifier(url)
     for name, pattern in SHAPES:
         linked = len(pattern.findall(inside))
-        bare = len(pattern.findall(outside))
+        bare_tokens = pattern.findall(outside)
+        if own:
+            bare_tokens = [token for token in bare_tokens if token.upper() != own]
+        bare = len(bare_tokens)
         if linked or bare:
             out[name] = {"linked": linked, "bare": bare}
     return out
+
+
+def _own_identifier(url: str) -> str:
+    """从 URL 的查询串里认出这个页面自己的标识符（K/P/NCT/DOI/PMCID）。"""
+    match = re.search(r"[?&](?:query|q)=([A-Za-z0-9._/-]+)", url)
+    if not match:
+        return ""
+    candidate = match.group(1).strip().upper()
+    for _name, pattern in SHAPES:
+        found = pattern.fullmatch(candidate)
+        if found:
+            return candidate
+    return ""
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -260,7 +280,7 @@ def main(argv: list[str] | None = None) -> int:
             failures.append("%s: %s" % (label, error))
             rows.append({"page": label, "state": "unreachable", "detail": str(error)[:160]})
             continue
-        counts = _counts(html)
+        counts = _counts(html, url)
         excused = _excused(label, counts)
         bare = sum(v["bare"] for k, v in counts.items() if k not in excused)
         bare_total += bare
@@ -275,7 +295,7 @@ def main(argv: list[str] | None = None) -> int:
             failures.append("%s: %s: %s" % (page, type(error).__name__, error))
             rows.append({"page": page, "state": "unreachable", "detail": str(error)[:160]})
             continue
-        counts = _counts(html)
+        counts = _counts(html, url)
         excused = _excused(page, counts)
         bare = sum(v["bare"] for k, v in counts.items() if k not in excused)
         bare_total += bare
