@@ -64,6 +64,22 @@ def since_for(cik: int | str, marks: dict[str, str], *, today: date | None = Non
     return start.isoformat()
 
 
+def newest_filed_date(filings) -> str | None:
+    """申报列表里最新的**工作日**（`Filing.filed`，形如 `2026-11-20`）。
+
+    第 312 轮实测踩到的坑：字段名是 `filed`，不是 `filed_at`。写错之后
+    生成器抛 AttributeError，被调用处的 `except Exception` 静默吞掉，
+    于是水位永远是空文件、扫描器每轮都在重扫同一段——**而日志里一切正常**。
+    所以这里用 `getattr` 只认 `filed`，并把解析做成纯函数以便测试。
+    """
+    dates: list[str] = []
+    for item in filings or ():
+        value = str(getattr(item, "filed", "") or "")[:10]
+        if len(value) == 10 and value[4] == "-" and value[7] == "-":
+            dates.append(value)
+    return max(dates) if dates else None
+
+
 def advance(marks: dict[str, str], cik: int | str, newest: str | None) -> dict[str, str]:
     """成功后把水位推到**见过的最新申报日**；没有申报就不动（窗口自然变宽）。"""
     if not newest:

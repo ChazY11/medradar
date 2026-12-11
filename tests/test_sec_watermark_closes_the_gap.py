@@ -20,6 +20,7 @@ from tools.ops.sec_watermark import (
     MAX_LOOKBACK_DAYS,
     advance,
     load_watermarks,
+    newest_filed_date,
     save_watermarks,
     since_for,
 )
@@ -62,3 +63,26 @@ def test_watermarks_round_trip_and_survive_a_corrupt_file(tmp_path):
     assert load_watermarks(path) == {"885725": "2026-12-01"}
     path.write_text("{not json", encoding="utf-8")
     assert load_watermarks(path) == {}
+
+
+class _Filing:
+    """与 `medradar.intelligence.events.edgar.Filing` 同名同字段的假对象。"""
+
+    def __init__(self, filed: str) -> None:
+        self.filed = filed
+
+
+def test_the_field_is_filed_not_filed_at():
+    """第 312 轮实测踩到的坑：字段名是 `filed`。写成 `filed_at` 会抛 AttributeError，
+    被裸 except 静默吞掉 → 水位永远是空文件，而日志里一切正常。"""
+    rows = [_Filing("2026-11-20"), _Filing("2026-12-03"), _Filing("2026-10-01")]
+    assert newest_filed_date(rows) == "2026-12-03"
+
+
+def test_a_filing_with_an_unparsable_date_is_ignored_not_guessed():
+    rows = [_Filing(""), _Filing("not-a-date"), _Filing("2026-11-20")]
+    assert newest_filed_date(rows) == "2026-11-20"
+
+
+def test_no_filings_means_no_advance():
+    assert newest_filed_date([]) is None
