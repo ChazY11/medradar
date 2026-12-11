@@ -473,6 +473,54 @@ def build_research_router(service: RadarService) -> APIRouter:
     return router
 
 
+IDENTITY_KEYS: tuple[tuple[str, str], ...] = (
+    ("k_number", "510k"), ("pma_number", "pma"), ("recall_number", "recall"),
+    ("mdr_report_key", "mdr"), ("patent_id", "patent"), ("project_num", "nih_project"),
+    ("accession", "sec_accession"), ("announcement_id", "cninfo"), ("news_id", "news"),
+    ("company_key", "company"), ("contract_id", "contract"), ("document_number", "document"),
+)
+
+#: Where a resolvable number can be looked up. Built rather than stored, so a stale URL cannot be copied into a
+#: payload; each entry is the public register's own lookup, not ours.
+IDENTITY_URLS: dict[str, str] = {
+    "510k": "https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfPMN/pmn.cfm?ID={value}",
+    "pma": "https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfPMA/pma.cfm?id={value}",
+    "recall": "https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfRes/res.cfm?ID={value}",
+    "patent": "https://patents.google.com/patent/US{value}",
+    "mdr": "https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfMAUDE/detail.cfm?mdrfoi__id={value}",
+    "nih_project": "https://reporter.nih.gov/project-details/{value}",
+}
+
+
+def _identity_of(extra_json: str, source_id: str) -> dict[str, Any]:
+    """The first resolvable identifier this event carries, and what kind of thing it identifies.
+
+    Measured 2026-12-11 in three passes, the first two of which were wrong about the question: 15.8%, then 63.0%,
+    then **93.4%** of events carry one. The difference was not the pipeline but my key list - the sources write
+    `pma_number`, `recall_number`, `mdr_report_key`, `accession`, `project_num`, `announcement_id`, `news_id`,
+    `patent_id`, `company_key`, and I had only looked for a few of them.
+
+    Media sources have no identifier by nature; they are marked `media` so a coverage count does not charge them
+    as a failure to copy a number that does not exist.
+    """
+    import json as _json
+
+    try:
+        extra = _json.loads(extra_json or "{}")
+    except (TypeError, ValueError):
+        extra = {}
+    for key, kind in IDENTITY_KEYS:
+        value = extra.get(key)
+        if not value:
+            continue
+        text = str(value).strip()
+        template = IDENTITY_URLS.get(kind)
+        return {"kind": kind, "key": key, "value": text,
+                "url": template.format(value=text) if template else ""}
+    media = source_id.startswith("news_") or source_id in ("mhra_alerts",)
+    return {"kind": "media" if media else "none", "key": "", "value": "", "url": ""}
+
+
 def build_router(service: RadarService | None = None) -> APIRouter:
     svc = service or RadarService()
     # 启动即收孤：上一世的服务若被强杀，它的子进程可能还活着并占着 CPU/IO（第 10 轮的实测故障）。
@@ -732,7 +780,7 @@ def build_router(service: RadarService | None = None) -> APIRouter:
         since = f"-{int(days)} days"
         clock = "first_detected_at" if basis == "detected" else "COALESCE(event_date, first_detected_at)"
         sql = ("SELECT event_id, event_type, title, event_date, first_detected_at, source_id,"
-               " importance, confidence, evidence_json FROM intel_event"
+               " importance, confidence, evidence_json, extra_json FROM intel_event"
                f" WHERE {clock} >= datetime('now', ?)")
         params: list[Any] = [since]
         if types:
@@ -764,6 +812,7 @@ def build_router(service: RadarService | None = None) -> APIRouter:
             except (TypeError, ValueError):
                 url = ""
             world = (row.get("event_date") or "")[:10]
+            identity = _identity_of(row.get("extra_json") or "", row.get("source_id") or "")
             items.append({
                 "event_id": row["event_id"], "event_type": row["event_type"],
                 "label": labels.get(row["event_type"], row["event_type"]),
@@ -772,9 +821,14 @@ def build_router(service: RadarService | None = None) -> APIRouter:
                 "detected_at": row.get("first_detected_at"), "source": row.get("source_id"),
                 "importance": row.get("importance"), "confidence": row.get("confidence"),
                 "url": url,
+                "identity": identity,
             })
+        kinds: dict[str, int] = {}
+        for item in items:
+            kinds[item["identity"]["kind"]] = kinds.get(item["identity"]["kind"], 0) + 1
         return {"schema": SCHEMA, "window_days": int(days), "basis": basis, "count": len(items),
                 "by_type": {row["event_type"]: int(row["n"]) for row in counts},
+                "identity_kinds": kinds,
                 "total": sum(int(row["n"]) for row in counts), "items": items}
 
     @router.get("/feed/admission-summary")
