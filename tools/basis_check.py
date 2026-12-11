@@ -661,15 +661,28 @@ def audit(base: str, db: str, *, pages: dict[str, str] | None = None) -> dict:
             fetched, reported = -1, None
             skipped.append({"group": "/device · 上限", "why": "trial/trial_query_total 读不出"})
         if fetched >= 0 and reported:
-            for label, regex, want in (
-                    ("上限·已抓", r"本页的\s*([\d,]+)\s*条是抓取上限截断后的结果", fetched),
-                    ("上限·自报", r"检索本身自报\s*<b>([\d,]+)</b>\s*条", reported),
-                    ("上限·缺口", r"还差\s*([\d,]+)\s*条没有抓", reported - fetched)):
-                match = re.search(regex, _cap_html)
-                got = _num(match.group(1)) if match else None
-                checks.append({"group": "/device · 上限", "quantity": label,
-                               "page": got, "store": want, "ok": got == want,
-                               **({} if match else {"why": "页面上没解析到这个数"})})
+            truncated = reported - fetched
+            # Round 271（生产实测）：`STRYKER` 的 reported 与 fetched **都是 297**，也就是**没有截断**，
+            # 页面于是不显示「上限」提示——那是正确的。旧写法把「没解析到这句话」记成失败，
+            # 等于要求一个**本来就不该存在**的句子。检查也要能判定「不该出现」。
+            if truncated <= 0:
+                present = "抓取上限" in _cap_html
+                checks.append({"group": "/device · 上限", "quantity": "上限提示不该出现",
+                               "page": "出现" if present else "没有",
+                               "store": "没有（reported == fetched）", "ok": not present,
+                               **({"why": "没有截断却出现了上限提示——页面在暗示一个不存在的不完整"}
+                                  if present else {})})
+            else:
+                for label, regex, want in (
+                        ("上限·已抓", r"本页的\s*([\d,]+)\s*条是抓取上限截断后的结果", fetched),
+                        ("上限·自报", r"检索本身自报\s*<b>([\d,]+)</b>\s*条", reported),
+                        ("上限·缺口", r"还差\s*([\d,]+)\s*条没有抓", truncated)):
+                    match = re.search(regex, _cap_html)
+                    got = _num(match.group(1)) if match else None
+                    checks.append({"group": "/device · 上限", "quantity": label,
+                                   "page": got, "store": want, "ok": got == want,
+                                   **({} if match else
+                                      {"why": "有截断却没在页面上说出这三个数"})})
 
     # --- /device 的试验拆分。Round 102: the card says 「1,678 在研试验（集团级）」 and a reader easily reads that as「这家法人做了 1,678 个」.
     # Measured when it was added: 本法人 **63**（3.8%）· 集团其它法人 **1,615**. The check re-implements the documented rule
