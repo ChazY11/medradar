@@ -1675,7 +1675,9 @@ def trial_history(reference, ref: DeviceRef, *, limit: int = 5) -> TrialHistory:
         academic_samples=[str(x) for x in (split.get("academic_samples") or [])],
         # 同集团其它查询名与并集：让「集团级」这个词有具体口径，而不是一个笼统的形容词。
         group_keys=_group_keys, group_union=_group_union,
-        query_key=str(result.get("key") or ""),
+        # `key` 是 device_view 自己算出来的查询键（`_trial_key(candidate)`）——用它，
+        # 不依赖下游返回里有没有 `key`（实测第一次就没带出来）。
+        query_key=str(key),
                                 unknown_sponsor=int(split.get("unknown") or 0),
                                 capped=bool(result.get("capped")),
                                 condition_have=int(result.get("condition_have") or 0),
