@@ -65,13 +65,17 @@ def _specs(radar: Path, reference: Path, subject: str) -> Section:
 
 
 def test_a_pma_without_an_archived_ssed_says_the_lane_exists_and_the_document_does_not(tmp_path):
-    """Round 734 built the PMA lane, so "no lane" is no longer an honest reason for a missing row."""
+    """Round 734 built the PMA lane, so "no lane" is no longer an honest reason for a missing row.
+
+    R85 changed the wording once more: with no `pdf_link_check` row the section cannot tell 「FDA 未公开」 from
+    「尚未采集」, so it must state what it knows and refuse the cause. This test now pins that refusal.
+    """
     radar = _radar(tmp_path, [("K231029", 5, 337, 7)])
     reference = _reference(tmp_path)
     specs = _specs(radar, reference, "P010031")
     assert specs.status == UNKNOWN
-    assert "没有归档在本库" in specs.gap
-    assert "参数提取通道存在" in specs.gap
+    assert "本库没有这份 PMA 的 SSED 正文" in specs.gap
+    assert "不作判断" in specs.gap, specs.gap
 
 
 def test_a_pma_with_a_row_reports_a_lower_bound_and_says_so(tmp_path):
