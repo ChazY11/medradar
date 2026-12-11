@@ -529,7 +529,9 @@ def health_checks(ledger: ObservationLedger, sources: list[dict[str, Any]],
                                     _source_throughput(ledger, now),
                                     # 反向检验结果与 upstream_lag 同目录：都在台账目录下的一个 JSON 里。
                                     _coverage_trust(Path(str(getattr(ledger, "path", ""))).parent
-                                                    / "coverage_proof.json", now)]
+                                                    / "coverage_proof.json", now,
+                                                    combined=Path(str(getattr(ledger, "path", ""))).parent
+                                                    / "indicators_proof.json")]
     problems = list(consistency.get("problems") or [])
 
     # ---- the stored history does not contradict itself
@@ -725,7 +727,8 @@ def verdict(checks: Iterable[Mapping[str, Any]], *, observations: int,
 COVERAGE_PROOF_STALE_HOURS = 48.0
 
 
-def _coverage_trust(path: Path | None, now: datetime | None = None) -> dict[str, Any]:
+def _coverage_trust(path: Path | None, now: datetime | None = None,
+                    *, combined: Path | None = None) -> dict[str, Any]:
     """Is the coverage indicator itself trustworthy?
 
     Round 756 (EVOLUTION-002 R57). `verification_coverage` has four verdict branches, and R56 proved each one fires on
@@ -737,7 +740,47 @@ def _coverage_trust(path: Path | None, now: datetime | None = None) -> dict[str,
     """
     import json as _json
 
+    import json as _json2
+
     moment = now or datetime.now(timezone.utc)
+    # R61: `prove_indicators.py` 每天写一份**合并**结果（覆盖率 / 产出速率 / 上游滞后 各四条分支）。
+    # 合并文件在时优先读它——只证一块、把另两块当默认可信，等于用一份局部证据去支撑全局结论。
+    if combined is not None and Path(combined).is_file():
+        try:
+            payload = _json2.loads(Path(combined).read_text(encoding="utf-8"))
+        except (OSError, ValueError) as error:
+            return _check("coverage_trust", UNDETERMINED, SEVERITY_MINOR,
+                          f"合并的反向检验结果读不出来（{type(error).__name__}）：不作判定",
+                          path=str(combined))
+        stamp = payload.get("checked_at")
+        parsed = None
+        if stamp:
+            try:
+                parsed = datetime.fromisoformat(str(stamp).replace("Z", "+00:00"))
+            except ValueError:
+                parsed = None
+        if parsed is not None and parsed.tzinfo is None:
+            parsed = parsed.replace(tzinfo=timezone.utc)
+        age = (moment - parsed).total_seconds() / 3600 if parsed else None
+        if age is None or age > COVERAGE_PROOF_STALE_HOURS:
+            shown = f"{age:.1f}h" if age is not None else "时间不明"
+            return _check("coverage_trust", UNDETERMINED, SEVERITY_MINOR,
+                          f"合并反向检验已过期（{shown} > {COVERAGE_PROOF_STALE_HOURS:.0f}h）：不作判定",
+                          age_hours=age)
+        indicators = payload.get("indicators") or {}
+        failed = [name for name, item in indicators.items() if not item.get("all_fired")]
+        counted = ", ".join(f"{name} {sum(1 for b in (item.get('branches') or []) if b.get('ok'))}"
+                            f"/{len(item.get('branches') or [])}" for name, item in indicators.items())
+        if failed or not indicators:
+            return _check("coverage_trust", FAIL, SEVERITY_MAJOR,
+                          f"合并反向检验有指标未全部触发：{failed or '（空）'}；明细 {counted}——"
+                          f"这些指标现在不能算数", missing=failed, age_hours=age)
+        if not payload.get("all_fired"):
+            return _check("coverage_trust", FAIL, SEVERITY_MAJOR,
+                          f"合并反向检验自报未全部触发（明细 {counted}）", age_hours=age)
+        return _check("coverage_trust", PASS, SEVERITY_MINOR,
+                      f"三块指标全部被证伪成功（{counted}），读它们得到的结论有依据", age_hours=age)
+
     if path is None or not Path(path).is_file():
         return _check("coverage_trust", UNDETERMINED, SEVERITY_MINOR,
                       "反向检验没有结果文件：这项指标本次未被证伪，不作判定", path=str(path))
