@@ -207,6 +207,30 @@ def main():
         # published` is the product failing. It was in `system_status()` but not in this whitelist, and a
         # check that exists but is not listed is a check nobody reads.
         product["state"] = payload["state"]
+        # Round 746 (EVOLUTION-002 R37). "DEGRADED" tells an operator nothing actionable; the drivers are the
+        # checks that actually decided it.
+        #
+        # **Per layer.** The first version copied the global erdict.because into the product layer, so the
+        # product line read "watermark_legal", "critical_sources" - two *pipeline* checks. Attribution has to be
+        # computed from the checks the layer actually shows, or it sends the reader to the wrong place.
+        from medradar.radar.health import because as _because, drivers as _drivers
+
+        def _attribute(layer, shared_state=False):
+            named = _drivers(layer["checks"], layer["state"])
+            layer["drivers"] = [{"id": item.get("id"), "status": item.get("status"),
+                                  "severity": item.get("severity")} for item in named]
+            if named:
+                layer["because"] = _because(named)
+            elif shared_state:
+                # The product layer reports the global verdict on purpose (a read-only probe cannot answer
+                # ledger_writable), so it can be DEGRADED while none of its own checks lowered it. Saying nothing
+                # here would look like "degraded for no reason", which is worse than naming the inheritance.
+                layer["because"] = "继承自 pipeline 状态；product 层自身的检查没有拉低判定"
+            else:
+                layer["because"] = ""
+
+        _attribute(pipeline)
+        _attribute(product, shared_state=True)
         product["source_states"] = [
             {"source_id": row["source_id"], "status": row["status"],
              "watermark": row["watermark"], "last_success": row["last_success_check_at"],

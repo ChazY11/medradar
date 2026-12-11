@@ -640,6 +640,37 @@ def verdict(checks: Iterable[Mapping[str, Any]], *, observations: int,
     return HEALTHY
 
 
+def drivers(checks: Iterable[Mapping[str, Any]], state: str) -> list[dict[str, Any]]:
+    """Which checks *cause* the verdict - as opposed to merely not passing.
+
+    Round 746 (EVOLUTION-002 R37). The payload already listed every non-PASS check as `reasons`, which is not the
+    same thing: on 2026-12-11 the product listed `source_throughput WARN MINOR` next to `critical_sources WARN
+    MAJOR`, and a reader could not tell which of them made the state DEGRADED. `verdict()` decides with a specific
+    rule; this names exactly the checks that rule fired on, so the answer to "why is it degraded?" is one line
+    instead of six.
+
+    Kept deliberately separate from `verdict()` in one respect: it does not re-decide the state, it takes it. Two
+    functions computing the same thing is how they start disagreeing.
+    """
+    checked = list(checks)
+    if state == UNHEALTHY:
+        return [item for item in checked
+                if item["status"] == FAIL and item["severity"] == SEVERITY_CRITICAL]
+    if state == DEGRADED:
+        failing = [item for item in checked if item["status"] == FAIL]
+        noisy = [item for item in checked
+                 if item["status"] == WARN and item["severity"] in (SEVERITY_CRITICAL, SEVERITY_MAJOR)]
+        # A FAIL outranks a WARN in the sentence as well, because that is the order an operator acts in.
+        return failing + noisy
+    return []
+
+
+def because(items: Iterable[Mapping[str, Any]]) -> str:
+    """One sentence an operator can read in a log line."""
+    parts = [f"{item['id']}={item['status']}({item['severity']})" for item in items]
+    return ", ".join(parts) if parts else ""
+
+
 def _legacy_state(state: str) -> str:
     """The pre-PILOT vocabulary, kept so a reader of the old strings keeps its meaning."""
     return {HEALTHY: "ok", DEGRADED: "degraded", UNHEALTHY: "blocked",
@@ -657,6 +688,7 @@ def system_status(ledger: ObservationLedger, graph=None, taxonomy=None, *,
     ever_checked = any(row.get("last_success_check_at") for row in sources)
     checks = health_checks(ledger, sources, consistency, last_cycle=last_cycle, now=now)
     state = verdict(checks, observations=counts.observations, ever_checked=ever_checked)
+    _drivers = drivers(checks, state)
     blocking = [row["source_id"] for row in sources if row["status"] == SOURCE_STATUS_BLOCKED]
     degraded = [row["source_id"] for row in sources
                 if row["status"] in (SOURCE_STATUS_DEGRADED, SOURCE_STATUS_FAILED)]
@@ -668,7 +700,11 @@ def system_status(ledger: ObservationLedger, graph=None, taxonomy=None, *,
         "verdict": {
             "state": state,
             "critical_sources": sorted(V1_CRITICAL_SOURCES),
+            # `reasons` is everything that is not PASS; `drivers` is the subset that decided the state.
+            # Reported together so a reader can see both without asking which is which.
             "reasons": [item for item in checks if item["status"] in (FAIL, WARN, UNDETERMINED)],
+            "drivers": _drivers,
+            "because": because(_drivers),
             "checks": checks,
             "statement": (
                 "The verdict is derived from the checks below, not from the absence of an error."
