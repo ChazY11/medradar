@@ -8205,3 +8205,24 @@ P030053  正文  83,560 · 1 节 · 全文 90 条 · 截断后 0 · 丢掉 90
 `snippet` **留给人工核对**（1,200 字够用），另加一列存抽取用的完整段落体（如 `body` TEXT），
 `spec_counts_pma` 与 `specs_from_sections` 改读新列。存储代价：141 份 PMA × 约 20 KB ≈ **3 MB**，可忽略。
 验收：P010033 → 21 条、P030053 → 90 条，且 `spec_counts` 总数从 130 涨到 241 以上。
+
+## 2026-12-12 · 发布树里包多嵌一层，站点 HTTP 000（已修复，有守卫）
+
+**症状**：`medradar-radar-web` 在 `activating` 里崩溃重启，`curl 127.0.0.1:8791` 返回 `HTTP 000`；
+journal 只有一句 `Error while finding module specification for 'medradar.product.web'`。
+
+**根因**：上一版 `deploy_release.sh` 用 `tar -C "$RELEASE/medradar"` 解包，于是包装进了
+`releases/…/medradar/medradar/`，而 editable finder 期望 `releases/…/medradar/__init__.py`。
+同一个 release 里 **13/14 个 `tools/ops/scan_*.py` 也 import 失败**——夜间那一半同时哑了，
+但 `deploy_release` 照打「已发布并通过校验」，账本照写 `ok: false, found: 0`。
+
+**恢复**：把内层包抬正 → `systemctl restart` → HTTP 200；扫描器 `--help` 13/13 恢复。
+
+**守卫**（`tools/deploy_release.sh`，测试 `tests/test_deploy_cannot_ship_a_nested_package.py`）：
+1. 解包后若发现 `medradar/medradar/__init__.py` 而缺 `medradar/__init__.py`，自动抬正并打印；
+2. `cd $RELEASE && python -c "import medradar.product.web"`，失败则 `exit 3`——
+   不重启服务、不写 `DEPLOY_SHA`，线上继续跑上一版。
+   两条都在 `systemctl restart` 之前。
+
+**遗留**：`ExecStartPre` 里那条 `systemctl start medradar-map.service` 会报
+`Interactive authentication required`（无特权无法启）。它不影响主服务，但每次重启会留下误导性日志。
