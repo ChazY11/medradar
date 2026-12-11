@@ -82,8 +82,8 @@ def pairs(radar: str, reference: str) -> list[dict]:
     connection.row_factory = sqlite3.Row
     try:
         rows = connection.execute(
-            "SELECT event_id, title, event_date, first_detected_at FROM intel_event"
-            " WHERE event_type = 'regulatory_approval'").fetchall()
+            "SELECT event_id, title, event_date, first_detected_at, source_id, discovery_phase"
+            " FROM intel_event WHERE event_type = 'regulatory_approval'").fetchall()
     finally:
         connection.close()
 
@@ -96,11 +96,26 @@ def pairs(radar: str, reference: str) -> list[dict]:
         if not (subject and decided and event_date and detected):
             continue
         out.append({"subject": subject, "event_id": str(row["event_id"]),
+                    "source": str(row["source_id"] or "unknown"),
+                    "phase": str(row["discovery_phase"] or "unknown"),
                     "decided": decided.isoformat(), "event_date": event_date.isoformat(),
                     "detected": detected.isoformat(),
                     "decision_to_event_days": (event_date - decided).days,
                     "event_to_detected_days": (detected - event_date).days})
     return out
+
+
+def split_by_phase(rows: list[dict]) -> tuple[list[dict], list[dict]]:
+    """(live, backfill).
+
+    **这是 R109 的要点。** 实测 2026-12-12：intel_event 里 1996/2035 条是 ackfill，而且这一批的
+    irst_detected_at **是同一个瞬间**（2026-12-08T15:38:14Z，396 条挤在 12-09）。那不是「检测时延」，
+    那是「批量导入那天减去事件日期」——把 backfill 算进时延，等于用我们自己开始采集的日期冒充产品延迟。
+    真实检测时延只能用 live 事件量。
+    """
+    live = [row for row in rows if row.get("phase") == "live"]
+    backfill = [row for row in rows if row.get("phase") != "live"]
+    return live, backfill
 
 
 def summarise(rows: list[dict]) -> dict:
@@ -124,6 +139,35 @@ def summarise(rows: list[dict]) -> dict:
     return out
 
 
+def cadence(radar: str) -> dict[str, dict]:
+    """每个来源配置的抓取节奏与最近一次成功时间——用来判断「慢」是不是抓取频率造成的。"""
+    connection = sqlite3.connect(f"file:{radar}?mode=ro", uri=True, timeout=30)
+    connection.row_factory = sqlite3.Row
+    try:
+        return {str(row["source_id"]): {"cadence_hours": row["cadence_hours"],
+                                        "last_success": row["last_success_check_at"],
+                                        "observations": row["observations_total"],
+                                        "enabled": row["enabled"]}
+                for row in connection.execute(
+                    "SELECT source_id, cadence_hours, last_success_check_at, observations_total, enabled"
+                    " FROM source_state")}
+    finally:
+        connection.close()
+
+
+def by_source(rows: list[dict]) -> dict[str, dict]:
+    """Group the pairs by event source and summarise each. Small groups are marked, not averaged in silently."""
+    groups: dict[str, list[int]] = {}
+    for row in rows:
+        groups.setdefault(row.get("source", "unknown"), []).append(row["event_to_detected_days"])
+    out: dict[str, dict] = {}
+    for source, values in groups.items():
+        out[source] = {"pairs": len(values), "median": statistics.median(values),
+                       "min": min(values), "max": max(values),
+                       "enough_to_conclude": len(values) >= 10}
+    return out
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--radar", default=DEFAULT_RADAR)
@@ -132,13 +176,26 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
 
     rows = pairs(args.radar, args.reference)
-    summary = summarise(rows)
+    live, backfill = split_by_phase(rows)
+    summary = summarise(live)
     if args.json:
-        print(json.dumps({"summary": summary, "rows": rows}, ensure_ascii=False, indent=2))
+        print(json.dumps({"summary": summary, "live": live, "backfill_rows": len(backfill),
+                          "backfill": backfill}, ensure_ascii=False, indent=2))
         return 0
-    print(f"决定到事件的时延 · 配对 {summary['pairs']} 条（同编号严格匹配，不做厂商名模糊匹配）")
+    print(f"决定到事件的时延 · 配对 {len(rows)} 条（同编号严格匹配，不做厂商名模糊匹配）")
+    print(f"  其中 live {len(live)} 条 · backfill {len(backfill)} 条")
     if not rows:
         print("  没有可配对的行：`fda_letter_fact` 与 `regulatory_approval` 事件的编号没有交集。")
+        return 0
+    if not live:
+        print("  **没有 live 配对的批准事件：现在测不出真实检测时延。**")
+        print("  backfill 那一批的 first_detected_at 是批量导入的同一个瞬间，用它算出来的不是产品延迟。")
+        print("  真实时延要等 live 通道产出足够的批准事件再量——这是数据现状，不是工具缺陷。")
+        if backfill:
+            span = summarise(backfill).get("event_to_detected")
+            if span:
+                print(f"  （参考，不作结论）backfill 那批：中位 {span['median']:.0f} 天，"
+                      f"范围 {span['min']:+d}..{span['max']:+d} —— 这是导入日减去事件日，不是延迟。")
         return 0
     if summary["pairs"] < 30:
         print("  样本不足 30，不给分布，逐条列出：")
@@ -152,6 +209,14 @@ def main(argv: list[str] | None = None) -> int:
     if summary.get("event_to_detected"):
         span = summary["event_to_detected"]
         print(f"  事件→我们看见：中位 {span['median']:.0f} 天 · 范围 {span['min']:+d}..{span['max']:+d}")
+    groups = by_source(live)
+    settings = cadence(args.radar)
+    print("  按来源拆开（来源 · 配对数 · 中位滞后 · 范围 · 配置节奏）：")
+    for source, slot in sorted(groups.items(), key=lambda item: -item[1]["pairs"]):
+        hours = settings.get(source, {}).get("cadence_hours")
+        note = "" if slot["enough_to_conclude"] else "  ← 样本不足 10，不作结论"
+        print(f"    {source:<22}{slot['pairs']:>4} · 中位 {slot['median']:>5.0f} 天 · "
+              f"{slot['min']:+d}..{slot['max']:+d} · 节奏 {hours}h{note}")
     return 0
 
 
