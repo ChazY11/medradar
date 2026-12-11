@@ -1,6 +1,12 @@
 #!/usr/bin/env python3
 """Compare each news feed's **own** newest item with what we stored.
 
+**比较必须与自己的过滤条件对齐（R50）。** 第一版把「上游最新一条」当成基准，于是 `news_medtechdive` 永远显示
+BEHIND——实测 2026-12-11：feed 有 10 条（最新 12-10），而 `lead_events` 对它们产出 **0 条**：这是一条**交易线索**
+车道（收购/授权/上市），不是综合新闻车道。拿「综合新闻的最新一条」要求一条只产交易线索的车道，是一个永久的假警报。
+所以上游头部改按**同一把尺**计算：只取那些真的会被写成事件的条目（`lead_events` 跑一遍）。原始头部另外记在
+`raw_head_hours` 里，用来说明「上游发了 10 条、其中 0 条符合我们的过滤」。
+
 **为什么必须问上游，而不是继续调判据。** 2026-12-11 的核对覆盖率把四个新闻源判成「头部陈旧」。再往前一轮我刚
 收紧过判据（R48），但判据只能决定「我们有没有在跑」；**它永远回答不了「上游到底有没有新东西」**。这三个问题需要
 三种处理，只有问过上游才分得开：
@@ -72,6 +78,22 @@ def newest_stored(db: str) -> dict[str, datetime | None]:
         connection.close()
 
 
+#: 每条 feed 属于哪条车道。**尺子必须跟着车道走**：
+#: `leads` 车道（`news_rss.lead_events`）只把交易类标题写成事件，所以它的上游头部只能算「符合交易过滤的条目」；
+#: `media` 车道（`rss_media`）按器械相关性收录条目，绝大多数条目都会入库，所以它的上游头部就是原始头部。
+#: 用同一把尺量两条车道，就会把一条在工作的车道报成「过滤条件对不上」——R50 第一版正是如此：三个 media 源
+#: （devicetalks/mpo/odt）与上游 0.0 小时完全对齐，却被判成 NO-MATCHING-ITEMS。
+LANE_OF_SOURCE: dict[str, str] = {
+    "news_prnews_health": "leads",
+    "news_mdo": "leads",
+    "news_medtechdive": "leads",
+    "news_devicetalks": "media",
+    "news_mpo": "media",
+    "news_odt": "media",
+    "news_medcity": "media",
+}
+
+
 def all_feeds() -> dict[str, str]:
     """Every configured feed, from **both** registries.
 
@@ -108,14 +130,38 @@ def check(db: str, *, behind_hours: float = BEHIND_HOURS,
                          "upstream_newest": None, "stored_newest": None,
                          "behind_hours": None, "note": type(error).__name__})
             continue
+        from medradar.intelligence.events.news_rss import lead_events
+
         stamps = [_moment(item.get("published") or item.get("published_at")) for item in items]
-        upstream = max((stamp for stamp in stamps if stamp), default=None)
+        raw_upstream = max((stamp for stamp in stamps if stamp), default=None)
+        # 同一把尺：只算真的会被写成事件的条目。
+        lane = LANE_OF_SOURCE.get(source, "leads")
+        if lane == "media":
+            # media 车道按器械相关性收录，几乎所有条目都会入库：原始头部就是它的上游头部。
+            matched = items
+            filtered_upstream = raw_upstream
+        else:
+            try:
+                matched = lead_events(items)
+            except Exception:  # noqa: BLE001 - a parse problem must not turn into a verdict
+                matched = []
+            matched_days = {str(event.event_date)[:10] for event in matched if event.event_date}
+            matched_stamps = [_moment(day) for day in matched_days]
+            filtered_upstream = max((stamp for stamp in matched_stamps if stamp), default=None)
+        # 匹配到条目时用过滤后的头部；一条都没匹配时 `NO-MATCHING-ITEMS` 已在判定里截住，
+        # 这里仍回落到原始头部，好让 `raw_head_hours` 有一个可比的数。
+        upstream = filtered_upstream if matched else raw_upstream
         ours = stored.get(source)
         behind = None
         if upstream and ours:
             behind = round((upstream - ours).total_seconds() / 3600, 1)
         if not items:
             verdict = "EMPTY-FEED"
+        elif not matched and items:
+            # 上游有稿子，但没有一条符合本车道的过滤条件。这不是「我们在漏」，也不是「上游安静」，
+            # 而是**两边对不上**——要让读者看见，而不是混进 BEHIND。
+            # 只在 `leads` 车道可能出现：`media` 车道的「匹配」就是收录本身。
+            verdict = "NO-MATCHING-ITEMS"
         elif upstream is None:
             verdict = "NO-DATES"
         elif ours is None:
@@ -137,7 +183,11 @@ def check(db: str, *, behind_hours: float = BEHIND_HOURS,
                      # （feed_age_hours）。前者决定该不该修我们的扫描，后者解释为什么这个数值小也只是
                      # 「一条三个月前的稿子」。混成一个「陈旧」标签，读者就只能猜。
                      "feed_age_hours": feed_age,
-                     "items": len(items)})
+                     "items": len(items),
+                     "lane": lane,
+                     "matched": len(matched),
+                     "raw_head_hours": (round((now - raw_upstream).total_seconds() / 3600, 1)
+                                        if raw_upstream is not None else None)})
     known = {row["source"] for row in rows}
     orphans = sorted(source for source in stored
                      if source.startswith("news_") and source not in known)
@@ -166,15 +216,20 @@ def main(argv: list[str] | None = None) -> int:
         print(json.dumps(report, ensure_ascii=False, indent=2))
         return 0
     print(f"新闻源头部核对 · {report['checked_at']} · 上游比我们新 {report['behind_hours']:.0f}h 以上才算「在漏」")
-    print(f"  {'source':<22}{'上游最新':>22}{'我们最新':>22}{'差(h)':>9}{'上游年龄':>7}  verdict")
+    print(f"  {'source':<22}{'上游最新':>22}{'我们最新':>22}{'差(h)':>9}{'上游年龄':>7}  lane   verdict")
     for row in report["rows"]:
         upstream = (row["upstream_newest"] or "—")[:19]
         ours = (row["stored_newest"] or "—")[:19]
         behind = "—" if row["behind_hours"] is None else f"{row['behind_hours']:.1f}"
         age = "—" if row.get("feed_age_hours") is None else f"{row['feed_age_hours'] / 24:.0f}d"
-        print(f"  {row['source'][:21]:<22}{upstream:>22}{ours:>22}{behind:>9}{age:>7}  {row['verdict']}")
+        print(f"  {row['source'][:21]:<22}{upstream:>22}{ours:>22}{behind:>9}{age:>7}  "
+              f"{row.get('lane', '—'):<6} {row['verdict']}")
+    unmatched = [row["source"] for row in report["rows"] if row["verdict"] == "NO-MATCHING-ITEMS"]
+    if unmatched:
+        print(f"\n  **过滤条件对不上**：{unmatched}——上游有稿子，但没有一条符合本车道的过滤条件；"
+              f"这是两边不匹配，不是我们在漏，也不是上游安静。")
     if report["behind"]:
-        print(f"\n  **我们在漏**：{report['behind']}——上游有比我们更新的条目，去查扫描窗口与过滤条件。")
+        print(f"  **我们在漏**：{report['behind']}——上游有符合条件且比我们更新的条目，去查扫描窗口与写入。")
     if report["orphans"]:
         print(f"  孤儿源（有历史事件、配置里没有 feed，没人生产它）：{report['orphans']}")
     if report["unreachable"]:

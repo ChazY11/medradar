@@ -25,6 +25,12 @@ from tools.ops import feed_head_check
 NOW = datetime.now(timezone.utc)
 
 
+def _item(published: str, *, title: str = "Acme Medical acquires Beta Devices") -> dict:
+    """An item the deal-lead filter actually accepts, so the filtered head is comparable (R50)."""
+    return {"source_id": "feed_a", "title": title, "link": "http://x/1",
+            "published": published, "summary": ""}
+
+
 def _db(path: Path, rows: list[tuple[str, str]]) -> str:
     connection = sqlite3.connect(path)
     connection.execute("CREATE TABLE intel_event (source_id TEXT, source_published_at TEXT, event_date TEXT)")
@@ -38,7 +44,7 @@ def _db(path: Path, rows: list[tuple[str, str]]) -> str:
 def test_a_feed_newer_than_us_is_behind(tmp_path: Path, monkeypatch):
     db = _db(tmp_path / "r.db", [("feed_a", (NOW - timedelta(days=3)).isoformat())])
     monkeypatch.setattr("medradar.intelligence.events.news_rss.fetch_feed",
-                        lambda source, url, timeout=45.0: [{"published": NOW.isoformat()}])
+                        lambda source, url, timeout=45.0: [_item(NOW.isoformat())])
     report = feed_head_check.check(db, feeds={"feed_a": "http://x"})
     assert report["rows"][0]["verdict"] == "BEHIND"
     assert report["behind"] == ["feed_a"]
@@ -47,7 +53,7 @@ def test_a_feed_newer_than_us_is_behind(tmp_path: Path, monkeypatch):
 def test_our_head_level_with_the_feed_is_level(tmp_path: Path, monkeypatch):
     db = _db(tmp_path / "r.db", [("feed_a", (NOW - timedelta(hours=2)).isoformat())])
     monkeypatch.setattr("medradar.intelligence.events.news_rss.fetch_feed",
-                        lambda source, url, timeout=45.0: [{"published": NOW.isoformat()}])
+                        lambda source, url, timeout=45.0: [_item(NOW.isoformat())])
     assert feed_head_check.check(db, feeds={"feed_a": "http://x"})["rows"][0]["verdict"] == "LEVEL"
 
 
@@ -61,7 +67,7 @@ def test_a_dead_feed_is_reported_as_both_behind_and_old(tmp_path: Path, monkeypa
     old = (NOW - timedelta(days=85)).isoformat()
     db = _db(tmp_path / "r.db", [("feed_a", (NOW - timedelta(days=91)).isoformat())])
     monkeypatch.setattr("medradar.intelligence.events.news_rss.fetch_feed",
-                        lambda source, url, timeout=45.0: [{"published": old}])
+                        lambda source, url, timeout=45.0: [_item(old)])
     row = feed_head_check.check(db, feeds={"feed_a": "http://x"})["rows"][0]
     assert row["verdict"] == "BEHIND", "we did miss that feed's newest item"
     assert row["behind_hours"] > 100
@@ -71,7 +77,7 @@ def test_a_dead_feed_is_reported_as_both_behind_and_old(tmp_path: Path, monkeypa
 def test_a_source_we_never_stored_is_distinguished(tmp_path: Path, monkeypatch):
     db = _db(tmp_path / "r.db", [])
     monkeypatch.setattr("medradar.intelligence.events.news_rss.fetch_feed",
-                        lambda source, url, timeout=45.0: [{"published": NOW.isoformat()}])
+                        lambda source, url, timeout=45.0: [_item(NOW.isoformat())])
     assert feed_head_check.check(db, feeds={"feed_a": "http://x"})["rows"][0]["verdict"] == "NEVER-STORED"
 
 
@@ -98,15 +104,32 @@ def test_a_news_source_with_no_feed_is_an_orphan(tmp_path: Path, monkeypatch):
     assert "news_other" in report["orphans"]
 
 
-def test_an_rfc822_date_is_parsed(tmp_path: Path, monkeypatch):
-    """RSS feeds still emit `Sun, 07 Dec 2026 10:19:00 +0000`; unparsed dates would read as no-dates."""
-    db = _db(tmp_path / "r.db", [("feed_a", (NOW - timedelta(days=1)).isoformat())])
+def test_an_rfc822_date_is_parsed():
+    """RSS still emits `Sun, 07 Dec 2026 10:19:00 +0000`. `fetch_feed` normalises it to ISO first, but this
+    module must still read one if it arrives - an unparsed date reads as "no dates", which is a different claim.
+    """
+    moment = feed_head_check._moment("Fri, 11 Dec 2026 02:19:00 +0000")
+    assert moment is not None and moment.year == 2026 and moment.month == 12 and moment.day == 11
+    assert feed_head_check._moment("not a date") is None
+
+
+def test_items_the_filter_rejects_are_not_counted_as_news_we_missed(tmp_path: Path, monkeypatch):
+    """news_medtechdive: 10 items upstream, `lead_events` produces 0 - a deal-lead lane, not a general feed.
+
+    Calling that BEHIND is a permanent false alarm: the lane never stores those items by design.
+    """
+    db = _db(tmp_path / "r.db", [("feed_a", (NOW - timedelta(days=3)).isoformat())])
     monkeypatch.setattr("medradar.intelligence.events.news_rss.fetch_feed",
                         lambda source, url, timeout=45.0: [
-                            {"published": "Fri, 11 Dec 2026 02:19:00 +0000"}])
+                            _item(NOW.isoformat(), title="Startup looks to make the Cologuard of breast cancer"),
+                            _item(NOW.isoformat(), title="States are writing their own playbook")])
     row = feed_head_check.check(db, feeds={"feed_a": "http://x"})["rows"][0]
-    assert row["verdict"] in ("BEHIND", "LEVEL"), row
-    assert row["upstream_newest"].startswith("2026-12-11")
+    assert row["verdict"] == "NO-MATCHING-ITEMS"
+    assert row["matched"] == 0
+    assert row["items"] == 2
+    # 判定不再是 BEHIND；ehind_hours 仍按原始头部算出（72h），但那个数只用于解释，不用于定罪。
+    assert row["verdict"] == "NO-MATCHING-ITEMS"
+    assert row["raw_head_hours"] is not None
 
 
 def test_both_feed_registries_are_read(tmp_path: Path):
@@ -120,3 +143,26 @@ def test_both_feed_registries_are_read(tmp_path: Path):
                    "news_mpo", "news_odt", "news_devicetalks"):
         assert source in feeds, f"{source} is configured and must be covered"
         assert feeds[source].startswith("http")
+
+
+def test_a_media_lane_feed_is_measured_on_the_raw_head(tmp_path: Path, monkeypatch):
+    """news_devicetalks/news_mpo/news_odt are stored by `rss_media`, which keeps device-relevant items.
+
+    R50's first version measured them with the deal-lead filter and called three working feeds
+    "NO-MATCHING-ITEMS" - the exact false alarm this round set out to remove.
+    """
+    old = (NOW - timedelta(days=20)).isoformat()
+    db = _db(tmp_path / "r.db", [("news_mpo", old)])
+    monkeypatch.setattr("medradar.intelligence.events.news_rss.fetch_feed",
+                        lambda source, url, timeout=45.0: [
+                            _item(old, title="New catheter platform earns FDA clearance"),
+                            _item(old, title="Supplier expands moulding capacity")])
+    row = feed_head_check.check(db, feeds={"news_mpo": "http://x"})["rows"][0]
+    assert row["lane"] == "media"
+    assert row["verdict"] == "LEVEL", row
+    assert row["behind_hours"] == 0.0
+
+
+def test_the_two_lanes_are_declared_for_every_configured_feed():
+    for source in feed_head_check.all_feeds():
+        assert source in feed_head_check.LANE_OF_SOURCE, f"{source} has no lane, so its ruler is undefined"
