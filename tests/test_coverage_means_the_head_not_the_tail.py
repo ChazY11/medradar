@@ -166,3 +166,38 @@ def test_without_upstream_evidence_the_floor_still_applies(tmp_path: Path):
     row = next(item for item in coverage(db)["rows"] if item["source"] == "news_mdo")
     assert row["ruler"] == "global-floor"
     assert row["verdict"] == "STALE-HEAD", "no evidence means the conservative verdict, not a kinder one"
+
+
+def test_the_check_can_be_proved_to_go_red(tmp_path: Path):
+    """An instrument that is always green is not an instrument.
+
+    `prove_red` ages one source on a **copy** and requires the verdict to flip. Without this, "all OK" is a belief
+    about the code rather than a measurement of the ledger.
+    """
+    from tools.ops.verification_coverage import prove_red
+
+    connection = sqlite3.connect(tmp_path / "r.db")
+    connection.execute("CREATE TABLE intel_event (event_id TEXT, source_id TEXT, source_published_at TEXT,"
+                       " event_date TEXT, first_detected_at TEXT, last_verified_at TEXT)")
+    for index in range(4):
+        day = (NOW - timedelta(days=index + 1)).isoformat()
+        connection.execute("INSERT INTO intel_event VALUES (?,?,?,?,?,?)",
+                           (f"e{index}", "busy", day, day, day, (NOW - timedelta(hours=1)).isoformat()))
+    connection.commit()
+    connection.close()
+
+    result = prove_red(str(tmp_path / "r.db"), days=40)
+    assert result["source"] == "busy"
+    assert result["before"] == "OK"
+    assert result["after"] == "STALE-HEAD"
+    assert result["flipped"] is True
+
+
+def test_prove_red_does_not_touch_the_source_ledger(tmp_path: Path):
+    from tools.ops.verification_coverage import prove_red
+
+    db = _db(tmp_path / "keep.db", [("keep", "2026-12-10", (NOW - timedelta(hours=1)).isoformat())])
+    before = sqlite3.connect(db).execute("SELECT last_verified_at FROM intel_event").fetchone()[0]
+    prove_red(db, days=40)
+    after = sqlite3.connect(db).execute("SELECT last_verified_at FROM intel_event").fetchone()[0]
+    assert before == after, "the proof runs on a copy"

@@ -44,6 +44,13 @@ updated==0 · 备注不是跳过。少一条就只算「没证据」，判回 ST
 **最新的记录反而是「从未被核对」**，因为适配器没填这个字段而 INSERT 原样写 NULL。
 一个列的语义反了，比例就永远算对不了。
 
+**一项永远为绿的检查不是检查（R55）。** 修完 R53/R54 之后，这张表里每一行都是 `OK` 或 `RETIRED`——于是没有证据
+说明它还**能**变红。`--prove-red` 在**临时副本**上把某个源的核对时刻人为推旧，再跑一次同一个 `coverage()`：
+
+    结论不是「我读了代码觉得它会红」，而是「拿这份台账的真实形状，它确实红了」。
+
+不碰生产库（复制到临时目录），失败时以非零码退出——**一个不能被证明会失败的指标，应该被降级成参考，不该留在判定位上。**
+
 只读。用法：
 
     python tools/ops/verification_coverage.py
@@ -295,6 +302,42 @@ def coverage(db: str, *, stale_hours: float = STALE_HEAD_HOURS,
     }
 
 
+def prove_red(db: str, *, days: int = 40) -> dict:
+    """Age one source's verification stamp on a **copy** and confirm the tool reports STALE-HEAD.
+
+    Returns {source, before, after, flipped}. A tool that cannot be made to fail is not measuring anything.
+    """
+    import shutil
+    import tempfile
+
+    workdir = Path(tempfile.mkdtemp(prefix="coverage-prove-"))
+    copy = workdir / "radar.db"
+    shutil.copy2(db, copy)
+    try:
+        baseline = coverage(str(copy), events_scan=None)
+        candidates = [row for row in baseline["rows"] if row["verdict"] == "OK" and row["events"] > 0]
+        if not candidates:
+            return {"source": None, "before": None, "after": None, "flipped": False,
+                    "reason": "no OK row to age"}
+        # 选事件最多的那一行：它最可能被判 OK，也最能说明问题。
+        target = max(candidates, key=lambda row: row["events"])
+        connection = sqlite3.connect(copy)
+        connection.execute(
+            "UPDATE intel_event SET last_verified_at = datetime('now', ?) WHERE source_id = ?",
+            (f"-{int(days)} days", target["source"]))
+        connection.commit()
+        connection.close()
+        after = coverage(str(copy), events_scan=None)
+        aged = next((row for row in after["rows"] if row["source"] == target["source"]), None)
+        return {"source": target["source"], "before": target["verdict"],
+                "after": (aged or {}).get("verdict"),
+                "aged_head_hours": (aged or {}).get("head_age_hours"),
+                "threshold_hours": (aged or {}).get("stale_after_hours"),
+                "flipped": bool(aged and aged["verdict"] == "STALE-HEAD")}
+    finally:
+        shutil.rmtree(workdir, ignore_errors=True)
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--db", default=DEFAULT_DB)
@@ -302,10 +345,27 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--events-scan", default=DEFAULT_EVENTS_SCAN,
                         help="事件链日志；用它证明「安静」是上游没东西，还是我们没在看")
     parser.add_argument("--json", action="store_true")
+    parser.add_argument("--prove-red", action="store_true",
+                        help="在临时副本上把一个源的头做旧，证明这项检查真的会变红")
     parser.add_argument("--with-feeds", action="store_true",
                         help="样本不足的源改用上游命中率估节奏（会联网抓 feed，默认不联网）")
     args = parser.parse_args(argv)
 
+    if args.prove_red:
+        result = prove_red(args.db)
+        if args.json:
+            print(json.dumps(result, ensure_ascii=False, indent=2))
+        elif result.get("source"):
+            print(f"反向检验 · 把 {result['source']} 的核对时刻推旧："
+                  f"{result['before']} -> {result['after']}"
+                  f"（头部 {result['aged_head_hours']}h vs 阈值 {result['threshold_hours']}h）")
+        else:
+            print(f"反向检验失败：{result.get('reason')}")
+        if not result.get("flipped"):
+            print("  **这项检查没有变红——它现在不是判定，只是参考。**")
+            return 1
+        print("  检查确实会变红：结论来自一次真实形状的测量，不是读代码得出的信念。")
+        return 0
     hit_rates = feed_hit_rates(args.db) if args.with_feeds else {}
     report = coverage(args.db, stale_hours=args.stale_hours, events_scan=args.events_scan,
                       hit_rates=hit_rates)
