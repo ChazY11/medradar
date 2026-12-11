@@ -1,4 +1,12 @@
 #!/bin/sh
+# 第 299 轮实测：这台机器的会话与那台常开机器上的自主循环**同时**发布过——
+# 生产上的 DEPLOYED_SHA 在几分钟里被先后改写两次（d231470b -> 05879051），
+# 谁最后写谁生效，而两边都以为自己成功了。锁必须在这里（主机侧、唯一入口），
+# 因为竞争者不在同一台机器上，客户端本地锁管不到对方。
+if [ "${MEDRADAR_DEPLOY_LOCKED:-0}" != "1" ] && command -v flock >/dev/null 2>&1; then
+    export MEDRADAR_DEPLOY_LOCKED=1
+    exec flock -w 900 /tmp/medradar-deploy.lock sh "$0" "$@"
+fi
 # Publish a release tree onto this host and prove it afterwards.
 #
 # Round 47 of the 200-round programme. Between rounds 39 and 46 the same defect bit four times: the deploy copied the
