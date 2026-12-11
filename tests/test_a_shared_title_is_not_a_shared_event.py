@@ -14,8 +14,14 @@ when a title is shared, without pretending the rows are duplicates.
 
 from __future__ import annotations
 
+import unittest
+
 import pytest
-from fastapi.testclient import TestClient
+
+try:  # pytest is optional for medradar selftest, and fastapi is an optional extra
+    from fastapi.testclient import TestClient
+except ModuleNotFoundError:  # pragma: no cover
+    raise unittest.SkipTest("fastapi is not installed (optional 'product' extra)")
 
 from medradar.radar.api import IDENTITY_KEYS, build_router
 from medradar.radar.ledger import ObservationLedger
