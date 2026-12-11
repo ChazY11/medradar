@@ -331,7 +331,10 @@ def audit(base: str, db: str, *, pages: dict[str, str] | None = None) -> dict:
             # （实测：波士顿科学 · 页面）。短页面才可能是维护页/占位页。
             # 第 288 轮：页面在第 287 轮把「N 个法人」改成「N 个注册名」（14 个名字 = 22 个 DUNS），
             # 这里的分母判据跟着改，否则检查永远找不到那个数、天天报「页面上找不到」。
-            if len(text) < 3000 and ("个注册名" not in text or "台器械" not in text):
+            # 两种写法都接受：第 287 轮起的「个注册名」与旧版「个法人」。同一件事换说法不是缺陷，
+            # 只有两个都不在、且页面足够短，才是「没渲染出来」。
+            if len(text) < 3000 and not any(w in text for w in ("个注册名", "个法人")) or (
+                    len(text) < 3000 and "台器械" not in text):
                 # 记一条"说不了"就**继续**：一个页面没渲染出来，不该让导出与其他公司的比对一起作废。
                 # （第一版就是直接 return，结果三条夹具测试红了，而它们测的是导出。）
                 unrendered.append(name)
