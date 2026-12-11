@@ -85,3 +85,34 @@ health: source_throughput WARN — 22 个源，1 个静默且已声明
 
 **已知局限（写下来而不是糊过去）**：站点结构改版时，抓取会「成功」但解析不出东西，看起来正是 `UPSTREAM-QUIET`。
 `upstream_lag`（R34）覆盖了四个 FDA 端点这种情况；其余源上，**安静 + 抓取正常** 值得看一眼，不值得拉警报。
+
+## 七、两套架构：谁有变更历史，谁没有（R39）
+
+实测 2026-12-11：
+
+`
+台账侧（observation）   85,911 行 observation_version · 85,942 行 observation_change
+事件侧（intel_event）          0 行版本        ·        0 行变更
+`
+
+19 个产出事件的源里有 **7 个只写 intel_event**：510(k)、PMA、召回、MAUDE、SEC 8-K、披露易、A 股公告。
+对它们，「这条记录后来改了什么」**没有答案**——一行历史都没有。
+
+**这多数是正确的，不是缺失**：一条批文是终局决定、一次召回以 recall_number 为键、一份 8-K 以 accession 为键，
+**新事实是新记录，不是对旧记录的修改**。给它们存版本等于把同样的字节存两遍，然后管它叫历史。
+
+所以 IMMUTABLE_FACT_SOURCES 是一张**带理由的表**，不是豁免名单：
+
+| 源 | 理由 |
+| --- | --- |
+| openfda_510k | 一条 k_number 是终局决定，不会被编辑成另一条 |
+| openfda_pma | PMA 批件以 P-number 为键，批准即终局 |
+| openfda_recall | 召回以 recall_number 与批次为键，发布后不再改写 |
+| openfda_maude | MDR 以 mdr_report_key 为键，补充报告是新 key |
+| sec_edgar | 8-K 以 accession 为键，更正走新文件 |
+| hkex_news / cninfo_announcements | 公告以公告编号为键，发布即定稿 |
+
+**落在表外的 EVENTS-ONLY 仍然是告警**（「没人解释过的事件源」），因为那才可能是 bug。
+
+**这张表是可证伪的**：如果某个源的记录其实会被上游改写（例如 510(k) 的 decision_date 被更正），我们就看不见——
+届时该源必须移出这张表，并接受它的 EVENTS-ONLY 重新变成告警。
