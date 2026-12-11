@@ -167,6 +167,10 @@ def audit(state_path: str) -> dict:
     recovered = [row for row in rows
                  if row["source_id"] in KNOWN_DEAD and not row["failed"]]
 
+    # 第 280 轮：把「真实错误」接进来，才能分出「上游不可用」与「我们坏了」。
+    reasons = last_failure_messages()
+    kinds = {row["source_id"]: classify_failure(reasons.get(row["source_id"], ""))[0]
+             for row in fresh}
     verdict = "fail" if fresh else "pass"
     return {
         "verdict": verdict,
@@ -175,6 +179,8 @@ def audit(state_path: str) -> dict:
         "known": known,
         "fresh_breakage": fresh,
         "recovered": recovered,
+        "failure_reasons": reasons,
+        "failure_kinds": kinds,
         "summary": (f"{len(healthy)} 个源在正常更新 · {len(known)} 个已知失效（K-23）"
                     + (f" · **{len(recovered)} 个豁免已过时**（"
                        + ", ".join(r["source_id"] for r in recovered)
