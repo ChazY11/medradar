@@ -15,6 +15,18 @@ ew=/upd=——
 （备注 skipped by cadence）也不是「看过」。于是收紧为四条同时成立：ok · 6 小时内 · stored==0 且
 updated==0 · 备注不是跳过。少一条就只算「没证据」，判回 STALE-HEAD。
 
+**第五件事：宽限倍数是我拍的，现在改成实测节奏（R53）。** R47 给「头部陈旧」留了一道宽限：`声明节奏 × 2.5`。
+实测 2026-12-11 各源的**实际发布间隔中位/p90**（`intel_event` 里不同发布日的间隔）：
+
+    health_canada  85 天（3 个日期）      <- 头部 59 小时对它完全正常
+    sec_edgar       2 天（p90 6 天）
+    uspto_patents   7 天（p90 14 天）
+    news_odt        少数样本              <- 只能回落到声明节奏
+
+`health_canada` 声明 24 小时，于是 `×2.5 = 60 小时`，而它头部 59 小时——**判定在 58.9h/59h 之间来回翻转**，
+两次都是我的系数在说话，不是数据。现在阈值 = 该源自己的 **p90 间隔**（样本 ≥4 时），样本不足才回落到声明节奏。
+读者能看到尺子：每行带 `interval_samples` 与 `expected_hours`。
+
 **第三件事：安静不等于没在看（R47）。** R46 把 `sec_edgar` 判成 STALE-HEAD（头部 59 小时）。查下去发现扫描
 每两小时都在跑、每次 `found=0`，而把窗口放宽到 30 天，最新一条 8-K 就是 12-03——**那 8 家公司在观察名单上确实
 八天没报备**。所以「头部陈旧」有两种：源自己没新东西（`QUIET-UPSTREAM`）、和我们真的没在看（`STALE-HEAD`）。
@@ -95,6 +107,38 @@ def _scan_evidence(path: str | Path, now: datetime) -> dict[str, dict]:
     return out
 
 
+def publication_intervals(db: str) -> dict[str, tuple[float, int]]:
+    """Each source's **own** publication rhythm: (p90 gap in days, number of distinct days).
+
+    Measured from the ledger rather than declared in config, because the declaration is how often *we* scan. A source
+    that publishes every 85 days cannot be called stale at 59 hours - which is exactly the flip-flop R47's
+    hand-picked `x2.5` grace produced for `health_canada`.
+    """
+    from datetime import date as _date
+
+    connection = sqlite3.connect(f"file:{db}?mode=ro", uri=True, timeout=30)
+    try:
+        days: dict[str, set[str]] = {}
+        for row in connection.execute(
+                "SELECT source_id, substr(COALESCE(source_published_at, event_date), 1, 10) AS d"
+                " FROM intel_event WHERE d IS NOT NULL AND d != '' GROUP BY 1, 2"):
+            days.setdefault(str(row[0]), set()).add(str(row[1]))
+    finally:
+        connection.close()
+    out: dict[str, tuple[float, int]] = {}
+    for source, values in days.items():
+        try:
+            stamps = sorted(_date.fromisoformat(day) for day in values if len(day) == 10)
+        except ValueError:
+            continue
+        if len(stamps) < 2:
+            continue
+        gaps = sorted((b - a).days for a, b in zip(stamps, stamps[1:]))
+        p90 = gaps[max(0, min(len(gaps) - 1, int(len(gaps) * 0.9) - 1))]
+        out[source] = (float(p90), len(stamps))
+    return out
+
+
 def coverage(db: str, *, stale_hours: float = STALE_HEAD_HOURS,
              events_scan: str | Path | None = None) -> dict:
     connection = sqlite3.connect(f"file:{db}?mode=ro", uri=True, timeout=30)
@@ -102,6 +146,7 @@ def coverage(db: str, *, stale_hours: float = STALE_HEAD_HOURS,
     try:
         now = datetime.now(timezone.utc)
         scans = _scan_evidence(events_scan or DEFAULT_EVENTS_SCAN, now)
+        intervals = publication_intervals(db)
         try:
             cadences = {str(row[0]): row[1] for row in
                         connection.execute("select source_id, cadence_hours from source_state")}
@@ -121,8 +166,21 @@ def coverage(db: str, *, stale_hours: float = STALE_HEAD_HOURS,
             # **每个源用自己的节拍判，不用一个全局数**。实测 2026-12-11：nih_reporter / uspto_patents 的头部
             # 是 14.7 小时，看着像停了，其实它们本来就是日更——用 12 小时一刀切会把「按自己的节奏正常」
             # 判成陈旧，这正是 R35 早已修过的错误类别（一个全局阈值去量不同节拍的源）。
+            rhythm, samples = intervals.get(str(row["source_id"]), (0.0, 0))
             cadence = cadences.get(str(row["source_id"]))
-            limit = max(stale_hours, float(cadence) * 2.5) if cadence else stale_hours
+            # 两个间隔（3 个日期）就能给出一把比「声明 × 2.5」好得多的尺子——`health_canada` 实测只有 3 个
+            # 发布日、间隔 85 天，而声明是 24 小时。样本 3-4 个时标 `measured-thin`：尺子来自实测，但样本薄，
+            # 读者该知道这一点。**宁可标薄，也不用一个我拍的系数替代测量。**
+            if samples >= 3 and rhythm:
+                limit = max(stale_hours, rhythm * 24.0)
+                ruler = "measured-p90" if samples >= 4 else "measured-thin"
+            elif cadence:
+                # 样本不足时回落到声明节奏，**并说明是回落**：`x2.5` 是抖动余量，不是测量。
+                limit = max(stale_hours, float(cadence) * 2.5)
+                ruler = "declared-x2.5"
+            else:
+                limit = stale_hours
+                ruler = "global-floor"
             from medradar.intelligence.events.retired import is_retired
 
             if is_retired(str(row["source_id"])):
@@ -159,6 +217,8 @@ def coverage(db: str, *, stale_hours: float = STALE_HEAD_HOURS,
                 "newest_event": row["newest_event"],
                 "head_age_hours": age,
                 "stale_after_hours": round(limit, 1),
+                "ruler": ruler,
+                "interval_samples": samples,
                 "scan_age_hours": (scans.get(str(row["source_id"])) or {}).get("age_hours"),
                 "verdict": verdict,
             })
@@ -197,11 +257,12 @@ def main(argv: list[str] | None = None) -> int:
     print(f"核对覆盖率 · {report['checked_at']} · 头部超 {report['stale_hours']:.0f}h 未核对即算陈旧")
     print(f"  {report['events']} 条事件 · 48 小时内核对过 {report['verified_48h']}"
           f"（{100 * (report['share_48h'] or 0):.1f}%）· 从未核对 {report['never_verified']}")
-    print(f"  {'source':<24}{'events':>7}{'48h':>7}{'null':>6}{'头部年龄 h':>11}  verdict")
+    print(f"  {'source':<24}{'events':>7}{'48h':>7}{'null':>6}{'头部年龄 h':>11}{'阈值 h':>10}{'尺子':>15}  verdict")
     for row in report["rows"]:
         age = "—" if row["head_age_hours"] is None else f"{row['head_age_hours']:.1f}"
         print(f"  {row['source'][:23]:<24}{row['events']:>7}{row['verified_48h']:>7}"
-              f"{row['never_verified']:>6}{age:>11}  {row['verdict']}")
+              f"{row['never_verified']:>6}{age:>11}{row.get('stale_after_hours', 0):>10.0f}"
+              f"{row.get('ruler', '—'):>15}  {row['verdict']}")
     if report["quiet_upstream"]:
         print(f"  上游安静（扫描在跑、最近一次报 0）：{report['quiet_upstream']}"
               f"——这不是事故，源自己没新东西。")
