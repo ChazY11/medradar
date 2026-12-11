@@ -130,6 +130,7 @@ radar.db                   687 MB · observation 67,836 · observation_facet 110
 | 208 | 实测纠正：五层缓存四种语义，接线不动 | — | — | — | 3,974 |
 | 209 | 补齐 LruCache 与 FingerprintTtlCache（仍不接线） | +120 | — | — | 3,977 |
 | 210 | 30 轮收尾审计：无 100×（仅字节）、减半证伪、13 个我改口或推翻的数 | — | — | — | 3,977 |
+| 268–283 | 十六轮工程维护：把 selfcheck 从 9 项失败推到 2 项（first-party links / basis check / number census / event sweeps / db wal / stall audit 全部转 ok 或说不了）；期间抓到 6 处「量错对象」——比了一个永不变化的符号链接、把「按计划跳过」当停摆、把引用原文当死号、把自家 worker 当外人、把「已同步」当停摆、以及**我自己写下的 bashism 让每一个夜晚在最后一步退出 2** | 未变（新增多为注释与判据） | 基线 | 夜间链：专利段 20 min → 15 s 早停；索引同步证据入账本 | 4 个新测试文件（12 passed） |
 
 ---
 
