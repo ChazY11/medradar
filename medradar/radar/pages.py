@@ -13665,6 +13665,22 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
             body = body.replace("</body>", _latency_block(service.paths.ledger) + "</body>", 1)
         except Exception as error:  # noqa: BLE001 - a metric is not worth a 500
             quiet.note("ops@latency", error)
+        # Round 743 (EVOLUTION-002 R33). The upstream-lag probe, read from the file its timer writes.
+        #
+        # R32's tool found openfda_maude 18 days behind its own publisher and it only ran when a person ran it -
+        # the same failure class it had just found. The timer (`medradar-upstream-lag.timer`, every 6 h) writes one
+        # JSON file; the page reads the file and never calls the network while rendering, so a slow probe cannot
+        # become a slow page and a probe failure cannot become a 500.
+        try:
+            from .upstream import block as _upstream_block
+
+            # RadarPaths has no .radar; its directory is .root. Measured 2026-12-11: the first version
+            # referenced an attribute that does not exist, the guard swallowed the AttributeError, and the card
+            # silently never appeared - a metric that fails to render looks exactly like a metric with no news.
+            probe = service.paths.root / "upstream_lag.json"
+            body = body.replace("</body>", _upstream_block(probe) + "</body>", 1)
+        except Exception as error:  # noqa: BLE001 - same rule as above
+            quiet.note("ops@upstream", error)
         # Round 735 (EVOLUTION-002 R16). L3 is a timer now, and an operator should not have to SSH to learn whether it
         # is alive. Appended at `</body>` rather than threaded through `ops_page(...)`: that function takes eleven
         # arguments and a new one means editing its body too, in a 12,000-line file. One read of `research_*`.
