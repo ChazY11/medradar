@@ -74,7 +74,18 @@ def build(db: str, corpus: str, *, limit: int | None = None, verbose: bool = Fal
         print("  已补 file_mtime 列（旧表升级，本次会全量重算一次）")
 
     # 增量：sidecar 没变就不重抽。全量一次 132 s（实测），而语料每晚只新增几十份。
-    known = {row[0]: row[1] for row in conn.execute("SELECT identifier, file_mtime FROM spec_counts")}
+    # 第 271 轮：只按 mtime 做增量不够——**抽取规则变了，旧行必须重算**。
+    # 实测：写完新指纹却仍按 mtime 跳过 51,469 份，于是「指纹=新、数据=旧」，比之前更糟
+    # （basis_check 会因指纹相同而不跳过，然后比到旧数）。规则指纹变了 → 全量重算。
+    previous_fp = conn.execute(
+        "SELECT value FROM spec_counts_meta WHERE key = 'code_fingerprint'").fetchone()
+    current_fp = code_fingerprint()
+    force_all = not previous_fp or previous_fp[0] != current_fp
+    if force_all:
+        print("  抽取规则指纹变了（或首次记录），本次全量重算")
+        known: dict[str, float] = {}
+    else:
+        known = {row[0]: row[1] for row in conn.execute("SELECT identifier, file_mtime FROM spec_counts")}
     rows: list[tuple[str, int, int, int, str, float]] = []
     with_payload = 0
     skipped = 0
@@ -97,7 +108,7 @@ def build(db: str, corpus: str, *, limit: int | None = None, verbose: bool = Fal
 
     with conn:
         conn.execute("INSERT OR REPLACE INTO spec_counts_meta (key, value) VALUES ('code_fingerprint', ?)",
-                     (code_fingerprint(),))
+                     (current_fp,))
         conn.executemany("INSERT OR REPLACE INTO spec_counts VALUES (?,?,?,?,?,?)", rows)
     # 汇总一律从表里取：本次全跳过时 `rows` 是空的，用它在汇总里印 0 会让人以为语料空了。
     total_specs, total_docs = conn.execute(
