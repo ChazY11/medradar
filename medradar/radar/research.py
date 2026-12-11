@@ -1,4 +1,4 @@
-﻿"""研究任务 → 研究档案：把一条事件变成一份带证据的产品研究记录（L3 的最小闭环）。
+"""研究任务 → 研究档案：把一条事件变成一份带证据的产品研究记录（L3 的最小闭环）。
 
 **为什么不是「再写一个报告生成器」。** 队列（`research_queue.py`）已经有租约、幂等与失败上限，
 缺的是**取到一条任务之后做什么**。本模块只做一件事：对一个提交号（K 号 / PMA 号），
@@ -174,17 +174,32 @@ def _regulatory_section(store: sqlite3.Connection, radar: sqlite3.Connection, su
             pieces.append(f"编号 {letter['submission_no']}")
         facts.append("FDA 函件原文：" + "；".join(pieces) + f"（函件 {letter['chars']:,} 字，本库无摘要）")
         evidence.append({"table": "fda_letter_fact", "key": subject})
-    if not link and not sections and not letter:
+    # Round 891 (EVOLUTION-002 R106). **有文件但读不出段落，不等于「一无所知」。** 实测 2026-12-12：174 份
+    # 监管依据 unknown 里有 **149 份其实持有已归档的 FDA 文件**（letter / garbled_encoding / needs_ocr），
+    # 只是没有段落、也还没抽成函件事实。此前这一节对它们报 unknown——**把「我们有官方文件」说成了「不知道」**。
+    held = store.execute("SELECT text_state, text_chars FROM fda_document WHERE product_id = ?"
+                         " ORDER BY document_id LIMIT 1", (subject,)).fetchone() \
+        if _has_table(store, "fda_document") else None
+    if held and not sections and not letter:
+        facts.append(f"已归档 FDA 文件（状态 {held['text_state']}，正文 {int(held['text_chars'] or 0):,} 字），"
+                     f"没有可解析段落")
+        evidence.append({"table": "fda_document", "key": subject, "state": held['text_state']})
+    if not link and not sections and not letter and not held:
         return _section("regulatory_basis", "监管依据", UNKNOWN,
                         gap="既没有 pdf_link_check 行，也没有已归档正文；"
                             "无法判断这是「未核」还是「未公开」")
     readable = (link and link["http_status"] == 200) or sections
-    status = PRESENT if readable or letter else ABSENT
+    # 持有官方文件本身就是「该编号有批准记录」的证据；能不能技术阅读是另一节（技术参数）的事。
+    status = PRESENT if readable or letter or held else ABSENT
     if readable:
         gap = ""
     elif letter:
         # 有原文、但没有摘要：这是**发布事实**，不是我们的缺口，说清楚免得读者以为是差一步。
         gap = "持有的是 FDA 决定函原文，不是摘要：可确认批准与商品名，无法技术阅读"
+    elif held:
+        # **顺序有讲究**：函件事实比「持有一份读不出的文件」更具体，必须排在前面。
+        # 第一版把 held 放在前面，结果有函件事实的主体被套上了笼统文案——测试当场抓到。
+        gap = f"持有官方文件但不能读出段落（状态 {held['text_state']}）：可确认该编号有官方文件，技术内容不可读"
     else:
         gap = "原件不可达且无正文段落：可用于确认批准事实，无法用于技术阅读"
     return _section("regulatory_basis", "监管依据", status, facts=facts, evidence=evidence, gap=gap)

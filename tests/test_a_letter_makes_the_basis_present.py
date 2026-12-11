@@ -36,10 +36,11 @@ def _stores(tmp_path):
     reference = sqlite3.connect(tmp_path / "ref.db")
     reference.row_factory = sqlite3.Row
     reference.executescript(
-        "CREATE TABLE fda_document (document_id INTEGER PRIMARY KEY, product_id TEXT, text_state TEXT);"
+        "CREATE TABLE fda_document (document_id INTEGER PRIMARY KEY, product_id TEXT, text_state TEXT,"
+        " text_chars INTEGER);"
         "CREATE TABLE fda_letter_fact (product_id TEXT PRIMARY KEY, decision_date TEXT, trade_name TEXT,"
         " submission_no TEXT, chars INTEGER, source_url TEXT, extracted_at TEXT);")
-    reference.execute("INSERT INTO fda_document VALUES (1,'K253508','letter')")
+    reference.execute("INSERT INTO fda_document VALUES (1,'K253508','letter',14379)")
     reference.execute("INSERT INTO fda_letter_fact VALUES"
                       " ('K253508','October 29, 2026','Vietglove C','K253508',14379,'u','t')")
     reference.commit()
