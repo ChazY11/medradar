@@ -98,7 +98,37 @@
 | R26 | L4 跨源关联有多少条边？ | 身份桶 1,467 · 含 >1 条 55 · **跨来源 2 条，而那 2 条是重复**→真实边数 **0**。同时量到标题不唯一 45 组/98 条（5.0%），24 组在 sec_edgar 内部 | 加 `identity=` 过滤与 `title_collisions`；`docs/radar/CROSS_SOURCE_BASELINE.md` |
 | R27 | 事件行的标题与实体是否一致？ | **8 条（0.4%）不一致**：5 条 SEC（标题是「某大学获 NIH 资助」，实体是 AxoGen/BD/DarioHealth/Sensus）、3 条 RSS 配对错位。指纹：5 条 SEC 的 `updated_at` 全晚于 `first_detected_at`——结构化改写实体却没同步标题/id | `tools/ops/event_integrity.py`（保守判据：主体词覆盖标题 ≥60%）；8 个 id 落在 `docs/radar/EVENT_INTEGRITY.md` |
 
-**共 58 个 commit / 27 个 PR（#420 #421 #423 #424 #425 #426 #428 #431 #432 #434 #435 #436 #438 #440 #441 #444 #447 #451 #453 #455 #456 #458 #460 #461 #464 #469 #471 #472 + 文档），每个 PR 带测量与测试。**
+| R35 | 哪个源还在供货？ | 事件表只有七天历史，改看 `observation`（82,839 行）：22 个源里 **SILENT 2 / SLOW 8 / SUPPLYING 11**。判据按源自身节奏（中位间隔），不按固定 48h。第一版给「没有节奏」的源 `silent_after=None`，导致**知道得越少越安全**（`draeger_official` 静默 24 天只报 SLOW） | `tools/ops/source_throughput.py`；`docs/radar/SOURCE_THROUGHPUT.md` |
+| R36 | 静默源该不该报警？ | 声明表因证据**缩短**：Philips 实测 `ENABLED / 0 失败 / 最近成功 12-10`，只是站点没新内容 → 撤回豁免，新增 `UPSTREAM-QUIET` 类别；Draeger `BLOCKED / 567 失败 / 403` 保留豁免。健康检查三态：未声明 SILENT→FAIL，已声明→WARN，UPSTREAM-QUIET→不算失败 | `medradar/radar/throughput.py`（判据唯一来源）+ `health.source_throughput`；`MIN_DAYS_FOR_CADENCE=4` 修掉「批量装载被当成高频节奏」 |
+| R37 | DEGRADED 是谁拉低的？ | 六个检查并列，`reasons` 把 WARN MINOR 和 WARN MAJOR 混在一起。加 `verdict.drivers`（只列真正决定判定的）+ `verdict.because`（一行话），并**按层归属**：第一版把全局 because 抄进 product 层，产品行显示的是 pipeline 的两个检查 | 生产实测：`pipeline DEGRADED <- critical_sources=WARN(MAJOR), watermark_legal=WARN(MAJOR)`；`product <- 继承自 pipeline` |
+
+**共 68 个 commit / 30 个 PR（#420 #421 #423 #424 #425 #426 #428 #431 #432 #434 #435 #436 #438 #440 #441 #444 #447 #451 #453 #455 #456 #458 #460 #461 #464 #469 #471 #472 #474 #477 #479 #481 #482 #484 #486 #489 #491 + 文档），每个 PR 带测量与测试。**
+
+### 十轮回顾（goal round 11-20）
+
+**动的数**（生产实测，可复跑）：
+
+| 数 | 第 10 轮 | 现在 | 怎么变的 |
+| --- | --- | --- | --- |
+| 发现时延（live 中位） | 未量对（用错时钟，17.8h） | **1.04h**（p90 31.0h，34 条） | R29 换披露时钟，R30 修时区，R31 上页面 |
+| 负时延（时钟 bug） | 未发现 | **4 条已定位**（hkex/prnews，UTC+8 当 UTC） | R30 修写入端；历史 4 条保留不改 |
+| 事件完整性 | 8 条坏行（0.4%） | **8 条**，但写入端已拦（R28），改写器拒绝洗白 | 不再新增，存量待人工处置 |
+| MAUDE 上游滞后 | 18 天（未知） | **0 天** | R32 加 `sort=date_received:desc` |
+| 事件总数 | 1,956 | **1,999** | R32 补 15 条 MAUDE + 常规发现 |
+| 身份覆盖率 | 93.4% | **93.5%**（1,870/1,999） | 随事件增长 |
+| 健康检查项 | 6 | **7**（＋upstream_lag、source_throughput=8 项中 2 项新增） | R34/R36 |
+| 巡检可读性 | 「DEGRADED」六检查并列 | **`because` 一行归因，按层** | R37 |
+| 源静默可见性 | 无 | **22 源分级 + 2 类静默区分** | R35/R36 |
+
+**没动的数（如实说）**：`spec_counts` 51,583 行、PMA 参数仍只有 11 台设备的 17 个；研究记录 26 份（十轮没增加，
+因为 L3 的输入队列空了）；`sources_blocked` **2 个**（`draeger_official` 403、`gehealthcare_official` 从未跑通）；
+`gehealthcare_official` 仍未进 `KNOWN_SILENT`——它没有观测行，所以产出速率表里根本不出现，**这类「从未跑通」的源
+是下一个盲区**。
+
+**这十轮犯的错（都已进测试/文档）**：改 `pages.py` 用了不存在的 `service.paths.radar`（守卫吞异常，卡片静默消失）;
+时区修复后读者用 naive 减 aware 又崩一次（同一个坑两侧各踩一遍）；`silent_after=None` 让最不熟的源最安全；
+`source_state` 查询失败被当成「观测表读不了」直接返回；Philips 的豁免声明**没有证据**却被写进表里（已撤回）；
+`gh pr create` 的正文引号被 shell 吃掉两次。
 
 ### 十轮回顾（goal round 1-10）
 
