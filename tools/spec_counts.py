@@ -53,6 +53,10 @@ def build(db: str, corpus: str, *, limit: int | None = None, verbose: bool = Fal
         files = files[:limit]
 
     conn = sqlite3.connect(db)
+    # 第 271 轮实测：站点在跑时（WAL、别的连接在写）这个工具会直接
+    # `sqlite3.OperationalError: database is locked`——全量算了 342 秒，最后写指纹那一步失败，
+    # 于是**什么都没落库**。忙碌时要等，而不是立刻放弃。
+    conn.execute("PRAGMA busy_timeout = 30000")
     conn.execute("""CREATE TABLE IF NOT EXISTS spec_counts_meta (
         key TEXT PRIMARY KEY,
         value TEXT NOT NULL
