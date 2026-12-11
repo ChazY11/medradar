@@ -147,6 +147,21 @@ def test_networks_of_unknown_and_empty_source_returns_empty_list():
     assert networks_of("no_such_source") == []
 
 
+def test_every_network_has_at_least_one_source():
+    """六个网络名各自必须能查到至少一个源。
+
+    networks_of 是页面判断「这条死源让哪块能力变空」的唯一映射（NETWORKS）。
+    若某个网络的成员被误删或改名，该网络会静默变成永远查不到源，
+    页面就会把「这块能力没有源」和「这块能力的源都死了」混为一谈。"""
+    from medradar.radar.source_health import NETWORKS, networks_of
+
+    assert len(NETWORKS) == 6
+    for name, members in NETWORKS.items():
+        assert members, f"网络 {name} 没有任何源"
+        for source in members:
+            assert name in networks_of(source), f"{source} 查不到所属网络 {name}"
+
+
 def test_classify_failure_403_is_blocked_not_ours():
     """403 / access_blocked / forbidden 必须归 blocked（对方拒绝我们），不能落到 ours。
 
