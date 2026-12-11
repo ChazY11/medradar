@@ -200,20 +200,20 @@ def main(argv: list[str] | None = None) -> int:
         print(f"  {result['summary']}")
         for row in result.get("known", []):
             print(f"    已知失效 {row['source_id']}（连续 {row['failures']} 次）· {KNOWN_DEAD[row['source_id']]}")
-            # 第 280 轮：说清「该等」还是「该改」。旧文案只有「这个源今天之前是好的」，
-            # 读者会去读采集器，而实测那两个源是上游 503 / 429。
-            reasons = result.get("failure_reasons") or {}
-            for row in result.get("fresh_breakage", []):
-                kind, detail = classify_failure(reasons.get(row["source_id"], ""))
-                action = {
-                    "upstream": "上游不可用，等它（不是我们的采集器）",
-                    "blocked": "对方拒绝我们（403/access policy），换通道或停用",
-                    "ours": "看起来在我们这边，要读采集器",
-                    "unknown": "没有记录失败原因——探针只记了次数",
-                }[kind]
-                print(f"    新坏掉 {row['source_id']}（连续 {row['failures']} 次）· {action}")
-                if detail:
-                    print(f"      最近一次失败：{detail}")
+        # 第 280 轮：说清「该等」还是「该改」。旧文案只有「这个源今天之前是好的」，
+        # 读者会去读采集器，而实测那两个源是上游 503 / 429。
+        reasons = result.get("failure_reasons") or {}
+        for row in result.get("fresh_breakage", []):
+            kind, detail = classify_failure(reasons.get(row["source_id"], ""))
+            action = {
+                "upstream": "上游不可用，等它（不是我们的采集器）",
+                "blocked": "对方拒绝我们（403/access policy），换通道或停用",
+                "ours": "看起来在我们这边，要读采集器",
+                "unknown": "没有记录失败原因——探针只记了次数",
+            }[kind]
+            print(f"    新坏掉 {row['source_id']}（连续 {row['failures']} 次）· {action}")
+            if detail:
+                print(f"      最近一次失败：{detail}")
     return 0 if result["verdict"] in ("pass",) else (1 if result["verdict"] == "fail" else 3)
 
 
