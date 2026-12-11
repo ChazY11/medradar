@@ -198,6 +198,19 @@ def test_classify_failure_503_is_upstream_not_ours():
     assert classify_failure("request timed out")[0] == "upstream"
 
 
+def test_classify_failure_empty_message_is_unknown_not_ours():
+    """空原因必须归 unknown（没记录），不能落到 ours（我们坏了）。
+
+    classify_failure 开头对空串/纯空白返回 ("unknown", "没有记录失败原因")。
+    若这条判断被删，空原因会一路兜底成 ours，页面把「没记录原因」写成
+    「我们这边的问题」，运维就会去读一个根本没报错的采集器。"""
+    from medradar.radar.source_health import classify_failure
+
+    assert classify_failure("")[0] == "unknown"
+    assert classify_failure("   ")[0] == "unknown"
+    assert classify_failure(None)[0] == "unknown"
+
+
 def test_contrast_word_in_one_sentence_does_not_clear_values_in_another():
     """对比词只出现在一句、两个值却分处两句时，不能算说清。
 
