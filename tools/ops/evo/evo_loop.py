@@ -406,6 +406,35 @@ def memory_digest(repo: Path | None = None, *, budget: int = MEMORY_BUDGET) -> s
     return digest
 
 
+#: 同一个函数最多几轮"变体"。第 317/318 轮实测的分布：stall_audit 5、disambiguated 6、
+#: refresh_fts 3、classify_failure 3——每一轮标题都略有不同，词重叠判据因此从不触发。
+#: 真正要限制的不是"标题相同"，而是"同一个函数再来一轮边界情况"。
+VARIANT_CAP = 3
+
+
+def identifier_variants(title: str, recent: list[str]) -> tuple[str, int] | None:
+    """标题里提到的函数名，在已合并的轮次里出现过几次。超过上限就是这个函数。
+
+    只认 snake_case 标识符（`stall_audit`、`refresh_fts`）——那是这个仓库里函数与模块的名字。
+    中文 2-gram 不参与，否则「补/护/栏」这种通用字会误伤。
+    """
+    import re as _re
+
+    names = {name for name in _re.findall(r"[a-z][a-z0-9]*(?:_[a-z0-9]+)+", str(title or "").lower())
+             if len(name) >= 6}
+    counts: list[tuple[str, int]] = []
+    for name in names:
+        seen = sum(1 for other in recent if name in str(other).lower())
+        if seen:
+            counts.append((name, seen))
+    if not counts:
+        return None
+    name, seen = max(counts, key=lambda pair: pair[1])
+    if seen >= VARIANT_CAP:
+        return name, seen
+    return None
+
+
 def recent_titles(limit: int = 40) -> list[str]:
     """账本里**已经合并**的题目（最近的在前）。判重的历史面。"""
     rows: list[str] = []
@@ -809,10 +838,19 @@ def one_round(state: dict, *, dry: bool = False) -> dict:
     # 第 317 轮：判重从"提示"变成"闸门"。实测提示无效——上了记忆段之后紧接着两轮仍是
     # `补 disambiguated …`、`补 refresh_fts in_sync …`（第 81/83/93/94/95 与 82/92 轮做过）。
     # 这里在**建分支之前**拦下：不建分支、不提交、不开 PR、不花 CI 分钟。
-    earlier = duplicate_of(row["title"], recent_titles(40) + open_prs(20))
+    history = recent_titles(40)
+    earlier = duplicate_of(row["title"], history + open_prs(20))
     if earlier:
         row["outcome"] = "duplicate-blocked"
         row["why"] = f"与已做过的题目重复：{earlier[:100]}"
+        return row
+    # 第 318 轮：判"标题相同"不够——实测每轮标题都略有不同（109 与 84 都是 classify_failure）。
+    # 这里是真问题：同一个函数被反复换边界情况，而项目需要的是**新的产品能力**。
+    capped = identifier_variants(row["title"], history)
+    if capped:
+        name, seen = capped
+        row["outcome"] = "variant-capped"
+        row["why"] = f"{name} 已经有 {seen} 轮（上限 {VARIANT_CAP}）——换一件事，或说明这次是回归/新证据"
         return row
 
     branch = f"{BRANCH_PREFIX}{round_no}"
