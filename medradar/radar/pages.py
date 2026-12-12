@@ -1460,22 +1460,39 @@ def _generation_diff_block(number: str, summary: Any) -> str:
     if not parents:
         return ""
 
+    # 第 321 轮（PRODUCT-QA #574，P0）。实测两个来源混在一起被打成「声称前代」：
+    #   corpus510k  3,967 行——有章节、有句子，读者能逐字核；
+    #   nightly_json 50,551 行——来自 openFDA 索引，**section 是 'nightly'、evidence 全是空**。
+    # 独立验收 Agent 报的 K213799 就是后者：它列出的 K043103 在正文里出现在接口语境，不是前代主张。
+    # 一个没有句子可核的关联，不是一个"声称"。所以这里按来源分开，并把无证据的那些**降级表述**。
+    claimed = [row for row in parents if str(row.get("source") or "") == "corpus510k"]
+    indexed = [row for row in parents if str(row.get("source") or "") != "corpus510k"]
+
     here = specs_from_sections(key, summary.sections).to_dict()
     mine = int(here.get("count") or 0)
     cards = []
     # Round 731b. **`parents[:2]` hid the one predecessor whose text we hold.** Measured on `K100244`:
     # its three parents are K052560, K080512 and K100221, listed in that order; only K100221's sidecar is on
     # disk, so the only pair that could produce a diff was the one the slice removed.
-    for row in parents[:4]:
+    for row in claimed[:4]:
         parent = str(row.get("predicate_k") or "")
         evidence = str(row.get("evidence") or "").strip()
         cards.append(
             f'<li><b>{_k_label(parent)}</b>'
             + (f'<br><span class="muted small">「{esc(evidence[:140])}」</span>' if evidence else "")
             + "</li>")
+    if claimed:
+        lead = ('<p class="muted small">上一代取自这份批文正文自己写下的前代（每条附原文句子，可核对）：'
+                + "".join(f"<ul class=\"official\">{c}</ul>" for c in cards))
+    elif indexed:
+        # 正文没点名前代，但索引里有：**这两件事不能混成一句**。
+        lead = ('<p class="muted small">这份批文的正文里<b>没有</b>点名前代器械；'
+                '下面这些是 openFDA 索引里与它关联的批文，<b>未在正文中逐字确认</b>，'
+                '我们不把它们当作"它声称的前代"。')
+    else:
+        lead = '<p class="muted small">这份批文没有留下前代记录。'
     head = ('<h3 id="s1-diff">与上一代相比的技术变化</h3>'
-            '<p class="muted small">上一代取自这份批文自己写下的前代：'
-            + "".join(f"<ul class=\"official\">{c}</ul>" for c in cards)
+            + lead
             + "这一栏只在<b>两代的正文都在我们手上</b>时才能给出参数差异——"
             "「没变化」与「我们没有它的正文」是两件事，下面按情况说。</p>")
     if mine == 0:

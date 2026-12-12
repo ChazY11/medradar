@@ -197,8 +197,9 @@ def predecessors(connection: sqlite3.Connection, subject_k: str) -> list[dict[st
     """What this clearance claims as its predecessor."""
     try:
         rows = connection.execute(
-            "SELECT predicate_k, section_name, evidence FROM k510_lineage WHERE subject_k = ?"
-            " ORDER BY predicate_k", (str(subject_k).strip().upper(),)).fetchall()
+            "SELECT predicate_k, section_name, evidence, source FROM k510_lineage WHERE subject_k = ?"
+            " ORDER BY (source = 'corpus510k') DESC, predicate_k",
+            (str(subject_k).strip().upper(),)).fetchall()
     except sqlite3.OperationalError:
         return []
     return [dict(row) for row in rows]
@@ -208,8 +209,9 @@ def successors(connection: sqlite3.Connection, predicate_k: str) -> list[dict[st
     """Which later clearances claim this one as their predecessor."""
     try:
         rows = connection.execute(
-            "SELECT subject_k, section_name, evidence FROM k510_lineage WHERE predicate_k = ?"
-            " ORDER BY subject_k", (str(predicate_k).strip().upper(),)).fetchall()
+            "SELECT subject_k, section_name, evidence, source FROM k510_lineage WHERE predicate_k = ?"
+            " ORDER BY (source = 'corpus510k') DESC, subject_k",
+            (str(predicate_k).strip().upper(),)).fetchall()
     except sqlite3.OperationalError:
         return []
     return [dict(row) for row in rows]
