@@ -226,6 +226,18 @@ def test_two_different_nouns_in_one_sentence_without_contrast_stay_ambiguous():
     assert disambiguated(html, ["14", "22"]) == ""
 
 
+def test_same_noun_two_values_in_one_sentence_without_contrast_stay_ambiguous():
+    """同一名词在一句里出现两个值、却没有任何对比词时，必须返回空串。
+
+    disambiguated() 的条件是 `len(present) >= 2 and any(marker in sentence)`。
+    若有人把 `and` 改成 `or`（或删掉对比词判断），这句「14 个法人，22 个法人」
+    会被误判为已说清——正是「14 个法人 vs 22 个 DUNS」那类含混的形状，含混数字就漏检。"""
+    from tools.ops.quantity_census import disambiguated
+
+    html = "<p><b>14</b> 个法人，<b>22</b> 个法人</p>"
+    assert disambiguated(html, ["14", "22"]) == ""
+
+
 def test_stall_audit_structural_step_does_not_hide_a_real_stall():
     """结构性步骤（failure sweep / maude scope）与真停摆步骤同轮时，两者必须各归各位。
 
