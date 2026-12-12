@@ -48,7 +48,7 @@ MIN_CHECKED_NOUNS = 5
 #: The noun has to start right after the number-ish part; Chinese has no spaces, so the
 #: boundary is "as many non-space, non-punctuation characters as make a label".
 _QUANTITY = re.compile(r"<b>([\d,]+)</b>\s*([\u4e00-\u9fff][\u4e00-\u9fffA-Za-z]{0,7})?")  # 名词含量词「个」，与页面文字一致
-_PLAIN = re.compile(r"(?<![\d,])([\d,]{2,})\s*([\u4e00-\u9fff][\u4e00-\u9fffA-Za-z]{0,7})?")
+_PLAIN = re.compile(r"(?<![\d,])([\d,]{2,})\s*(?:个)?\s*([\u4e00-\u9fff][\u4e00-\u9fffA-Za-z]{0,7})?")
 
 
 def fetch(base: str, page: str, timeout: float = 60.0) -> str | None:
