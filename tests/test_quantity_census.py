@@ -173,6 +173,19 @@ def test_disambiguated_two_values_same_sentence_without_marker_is_empty():
     assert disambiguated(plain, ["946", "5,229"]) == ""
 
 
+def test_disambiguated_marker_in_previous_sentence_does_not_explain():
+    """对比词在上一句、两个数在下一句时，必须返回空串——跨句不算说清。
+
+    第 247 轮：disambiguated() 逐句检查，要求同一句里既有全部数值又有对比词。
+    若实现退化成「全文找对比词 + 全文找数值」，上一句的「共」会让下一句的
+    两个数被误报成「已说清」，正是这个工具要防的假结论。这条分界必须由测试守住。
+    """
+    html = "<p>共 946 个产品码。5,229 个注册证</p>"
+    assert disambiguated(html, ["946", "5,229"]) == ""
+    html2 = "<p>目标 946 个。5,229 个注册证</p>"
+    assert disambiguated(html2, ["946", "5,229"]) == ""
+
+
 def test_missing_basis_file_returns_empty_set_not_crash(tmp_path: Path):
     """文件不存在时返回空集——调用方据此判断「说不了」，而不是崩掉。"""
     missing = tmp_path / "no_such_basis.py"
