@@ -23,3 +23,19 @@ def test_quantity_rows_keeps_noun_without_measure_word():
     rows = quantity_rows("<p><b>42</b> 注册证</p>")
     assert rows, rows
     assert rows[0]["noun"] == "注册证", rows[0]
+
+
+def test_census_marks_basis_unusable_when_checker_empty(tmp_path):
+    """检查器认不出名词时，census 必须自报 basis_usable=False。
+
+    第 258 轮：main() 靠 MIN_CHECKED_NOUNS 拦空检查器，但直接调用 census()
+    的路径（测试、其他工具）没有这层护栏——空检查器下每行 checked=no，
+    调用方只看 unchecked 就会得出「全部无人复算」的假结论。
+    """
+    basis = tmp_path / "basis_check.py"
+    basis.write_text("# 空检查器，一个名词都不认\n", encoding="utf-8")
+    html = "<p><b>42</b> 个注册证</p>"
+    result = census("http://127.0.0.1:1", ["/"], basis_path=basis)
+    # 页面读不到时 pages=0，但 basis_usable 仍必须如实反映检查器状态。
+    assert result["basis_usable"] is False, result
+    assert result["checked"] == 0, result
