@@ -734,10 +734,13 @@ def build_router(service: RadarService | None = None) -> APIRouter:
 
         types = [value for value in (event_type or "").split(",") if value]
         since = f"-{int(days)} days"
-        clock = "first_detected_at" if basis == "detected" else "COALESCE(event_date, first_detected_at)"
+        # SQLite's datetime() separates date and time with a space. ISO 'T' sorts
+        # after it even for an earlier hour on the cutoff day. Compare instants.
+        clock = "datetime(first_detected_at)" if basis == "detected" else "datetime(event_date)"
+        window = f"{clock} BETWEEN datetime('now', ?) AND datetime('now')"
         sql = ("SELECT event_id, event_type, title, event_date, first_detected_at, source_id,"
                " importance, confidence, evidence_json, extra_json FROM intel_event"
-               f" WHERE {clock} >= datetime('now', ?)")
+               f" WHERE {window}")
         params: list[Any] = [since]
         if identity:
             # Across every key we know, so a caller who has "K261022" does not have to say which register it came
@@ -749,14 +752,14 @@ def build_router(service: RadarService | None = None) -> APIRouter:
         if types:
             sql += " AND event_type IN (" + ",".join("?" * len(types)) + ")"
             params.extend(types)
-        sql += f" ORDER BY {clock} DESC, event_date DESC LIMIT ?"
+        sql += f" ORDER BY {clock} DESC, event_date DESC, event_id LIMIT ?"
         params.append(int(limit))
 
         with svc.ledger() as ledger:
             rows = ledger.raw(sql, tuple(params))
             counts = ledger.raw(
                 "SELECT event_type, count(*) AS n FROM intel_event"
-                f" WHERE {clock} >= datetime('now', ?)"
+                f" WHERE {window}"
                 " GROUP BY event_type ORDER BY n DESC", (since,))
 
         labels = {

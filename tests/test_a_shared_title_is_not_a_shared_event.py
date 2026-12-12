@@ -68,6 +68,23 @@ def test_identity_filters_across_every_key_not_just_the_one_you_typed(client):
     assert ids == ["ev1", "ev2"], "one number must find both the approval and the recall that name it"
 
 
+def test_radar_window_compares_instants_and_keeps_the_two_clocks_separate(client, tmp_path):
+    import sqlite3
+
+    with sqlite3.connect(tmp_path / "radar.db") as db:
+        db.execute("""UPDATE intel_event SET first_detected_at =
+                      strftime('%Y-%m-%dT%H:%M:%SZ', 'now', '-24 hours', '-1 minute'),
+                      event_date = NULL""")
+        db.execute("""UPDATE intel_event SET first_detected_at = datetime('now','-2 hours'),
+                      event_date = date('now','+30 days') WHERE event_id='ev2'""")
+        db.execute("UPDATE intel_event SET event_date = date('now') WHERE event_id='ev3'")
+        db.execute("UPDATE intel_event SET first_detected_at = datetime('now','+1 day') WHERE event_id='ev4'")
+    for basis, expected in [('detected', 'ev2'), ('event', 'ev3')]:
+        result = client.get("/api/radar/events", params={"days": 1, "basis": basis}).json()
+        assert [i['event_id'] for i in result['items']] == [expected]
+        assert result['total'] == result['count'] == 1
+
+
 def test_identity_reaches_every_known_key(client):
     """A caller who has an accession should not have to say which register it belongs to."""
     got = client.get("/api/radar/events", params={"identity": "0001-26-000002", "days": 3650}).json()

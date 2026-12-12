@@ -29,8 +29,11 @@ _STYLE = """
 <style>
 .twocol{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:18px 0 26px;align-items:start}
 @media (max-width:900px){.twocol{grid-template-columns:1fr}}
-.twocol .col{min-width:0}
-.twocol .colhead{display:flex;align-items:baseline;gap:10px;justify-content:space-between;
+.twocol .col{min-width:0;overflow-wrap:anywhere}
+.twocol .col,.front-jump{scroll-margin-top:12rem}
+.front-jump{display:none}
+@media (max-width:900px){.front-jump{display:flex;gap:18px}.front-jump a{padding:8px 0}}
+.twocol .colhead{display:flex;align-items:baseline;flex-wrap:wrap;gap:6px;justify-content:space-between;
   border-bottom:1px solid var(--line);padding:0 0 8px;margin:0 0 12px}
 .twocol .colhead h2{font-size:16px;margin:0;letter-spacing:.01em}
 .twocol .colhead .why{font-size:12.48px;color:var(--muted);font-weight:400}
@@ -69,8 +72,10 @@ _SCRIPT = """
     const t = Date.parse(iso);
     if (Number.isNaN(t)) return "";
     const h = (Date.now() - t) / 36e5;
-    if (h < 1) return "刚刚";
-    if (h < 24) return Math.round(h) + " 小时前";
+    if (h < 0) return iso.slice(0, 10);
+    if (h < 1 / 60) return "刚刚";
+    if (h < 1) return Math.floor(h * 60) + " 分钟前";
+    if (h < 24) return Math.floor(h) + " 小时前";
     const d = Math.round(h / 24);
     return d < 45 ? d + " 天前" : fmt.format(new Date(t));
   };
@@ -79,12 +84,13 @@ _SCRIPT = """
 
   const fail = (col, message) => {
     const box = document.querySelector(`[data-col="${col}"] .slot`);
+    document.querySelector(`[data-col="${col}"] .count`).textContent = "未取到";
     box.removeAttribute("aria-busy");
     box.innerHTML = `<p class="fail"><b>这一栏没取到。</b><br>${esc(message)}<br>` +
       `<span class="muted">另一栏不受影响；页面其余部分照常可读。</span></p>`;
   };
 
-  const render = (col, items, shape) => {
+  const render = (col, items, shape, total) => {
     const box = document.querySelector(`[data-col="${col}"] .slot`);
     const count = document.querySelector(`[data-col="${col}"] .count`);
     box.removeAttribute("aria-busy");
@@ -96,20 +102,24 @@ _SCRIPT = """
     }
     const rows = items.map((it) => shape(it)).join("");
     box.innerHTML = `<ul class="feed">${rows}</ul>`;
-    if (count) count.textContent = `${items.length} 条`;
+    if (count) count.textContent = total > items.length
+      ? `显示 ${items.length} / ${total} 条` : `${items.length} 条`;
   };
+
+  const external = (url) => typeof url === "string" && /^https?:[/][/]/i.test(url) ? url : "";
 
   // Field names are the API's, not invented ones: /feed returns source_url / source_published_at /
   // first_observed_at. The first version used url / published_at / seen_at, which would have rendered rows
   // with no link and no date - found by reading one real response instead of assuming the shape.
   const paper = (it) => {
-    const link = it.source_url || it.journal_url || it.url || "";
-    const when = it.source_published_at || it.event_date || it.first_observed_at || "";
-    const shown = when ? (when.indexOf("T") > 0 ? ago(when) : when.slice(0, 10)) : "";
+    const link = external(it.source_url || it.journal_url || it.url);
+    const when = it.source_published_at || it.event_date || "";
+    const shown = when ? "来源日期 " + when.slice(0, 10) : "来源日期未标明";
     return `<li><span class="t">${link
       ? `<a href="${esc(link)}" rel="noopener">${esc(it.title)}</a>` : esc(it.title)}</span>
     <span class="meta"><span class="pill">${esc(it.source || "文献")}</span>
-    <span>${esc(shown)}</span></span></li>`;
+    <span>${esc(shown)}</span>
+    ${it.first_observed_at ? `<span>发现于 ${esc(ago(it.first_observed_at))}</span>` : ""}</span></li>`;
   };
 
   // Two clocks, printed as two clocks: the world's date (or 生效 when a contract start is in the future) and when
@@ -120,13 +130,13 @@ _SCRIPT = """
   // /device page (which can look them up), patents and NIH projects link to the register. Measured 2026-12-11:
   // 93.4% of events carry such a number, so the chip is usually there - and when it is not, saying "无编号" is
   // better than an empty space a reader reads as a bug.
-  const DEVICE_KINDS = {510k: "K 号", pma: "PMA", recall: "召回号", mdr: "MDR"};
+  const DEVICE_KINDS = {"510k": "K 号", pma: "PMA", recall: "召回号", mdr: "MDR"};
   const identity = (it) => {
     const id = it.identity || {};
     if (!id.value) {
       return id.kind === "media" ? `<span class="muted">媒体 · 无编号</span>` : "";
     }
-    const href = id.url || (DEVICE_KINDS[id.kind]
+    const href = external(id.url) || (DEVICE_KINDS[id.kind]
       ? `/device?query=${encodeURIComponent(id.value)}` : "");
     const text = `${DEVICE_KINDS[id.kind] || id.kind} ${id.value}`;
     return href
@@ -137,7 +147,7 @@ _SCRIPT = """
   const event = (it) => {
     const world = it.date ? (it.date_in_future ? `生效 ${it.date}` : it.date) : "";
     const seen = it.detected_at ? ago(it.detected_at) : "";
-    return `<li><span class="t">${it.url
+    return `<li><span class="t">${external(it.url)
       ? `<a href="${esc(it.url)}" rel="noopener">${esc(it.title)}</a>` : esc(it.title)}</span>
     <span class="meta"><span class="pill">${esc(it.label || it.event_type || "事件")}</span>
     ${it.title_collisions > 1
@@ -151,11 +161,13 @@ _SCRIPT = """
 
   const load = async (col, url, shape) => {
     try {
-      const response = await fetch(url, {headers: {"Accept": "application/json"}});
+      const response = await fetch(url, {headers: {"Accept": "application/json"},
+        signal: window.AbortSignal?.timeout?.(20000)});
       if (!response.ok) throw new Error(`HTTP ${response.status} · ${url}`);
       const data = await response.json();
-      const items = data.items || data.events || [];
-      render(col, items, shape);
+      const items = data.items || data.events;
+      if (!Array.isArray(items)) throw new Error("没有收到预期的条目列表");
+      render(col, items, shape, data.total);
     } catch (error) {
       fail(col, error.message || String(error));
     }
@@ -163,7 +175,7 @@ _SCRIPT = """
 
   // The window is printed in the column head; the query uses the same window so the two cannot disagree.
   const DAYS = 1;
-  load("papers", `/api/radar/feed?record_type=publication&limit=14&scope=latest`, paper);
+  load("papers", `/api/radar/feed?record_type=publication&limit=14&scope=observed&tier=HIGH_RELEVANCE&admission_days=${DAYS}`, paper);
   load("events", `/api/radar/events?days=${DAYS}&limit=14&basis=detected`, event);
 
   const stamp = document.getElementById("two-col-stamp");
@@ -187,18 +199,19 @@ def first_screen(*, counters: Sequence[tuple[str, int]] = (),
     body = f"""
 <h1>一手变化，两栏并读</h1>
 <p class="legend">左栏是产业公开出版了什么，右栏是监管、专利、采购与安全通告里发生了什么。
-两栏各自取数、各自失败；任何一栏取不到都会在原位说明原因，而不是留一片空白。</p>
+两栏均按首次发现时间筛选，来源日期可能更早。</p>
 <form class="search" method="get" action="{search_action}" role="search" style="margin:0 0 6px">
   <input type="search" name="q" placeholder="输入 K 号、DI、公司、产品或一个技术问题"
          aria-label="搜索" autocomplete="off">
   <button type="submit">查看</button>
 </form>
 <p class="legend">{numbers}<span id="two-col-stamp" class="muted"></span></p>
+<div class="front-jump"><a href="#front-papers">文献 ↓</a><a href="#front-events">行业事件 ↓</a></div>
 <div class="twocol">
-  <section class="col" data-col="papers" aria-labelledby="col-papers">
+  <section class="col" id="front-papers" data-col="papers" aria-labelledby="col-papers">
     <div class="colhead">
       <h2 id="col-papers">文献 · 近 24 小时</h2>
-      <span class="why">产业与学术发表</span>
+      <span class="why">新发现的高相关文献</span>
       <span class="count">载入中</span>
     </div>
     <div class="slot" aria-busy="true" aria-live="polite">
@@ -206,10 +219,10 @@ def first_screen(*, counters: Sequence[tuple[str, int]] = (),
       <div class="skel" style="width:79%"></div><div class="skel" style="width:71%"></div>
     </div>
   </section>
-  <section class="col" data-col="events" aria-labelledby="col-events">
+  <section class="col" id="front-events" data-col="events" aria-labelledby="col-events">
     <div class="colhead">
       <h2 id="col-events">事件 · 近 24 小时</h2>
-      <span class="why">监管 · 专利 · 采购 · 安全</span>
+      <span class="why">新发现的行业动态</span>
       <span class="count">载入中</span>
     </div>
     <div class="slot" aria-busy="true" aria-live="polite">
@@ -218,8 +231,9 @@ def first_screen(*, counters: Sequence[tuple[str, int]] = (),
     </div>
   </section>
 </div>
-<p class="legend">为什么两栏：实测 2026-12-11，默认流里约 87% 是文献，而器械情报在事件页——
-两个世界互不可见。两栏并列是把这个缺口摆在第一屏上，而不是让人去猜。</p>
+<details class="legend"><summary>怎么看这两栏</summary>
+两栏各自取数、各自失败，任一栏暂时不可用时仍可阅读另一栏。每栏最多列出 14 条。
+文献按作品合并，事件按记录展示。同题的事件可能有不同编号，× 表示当前列表中相同标题的条数。</details>
 """
     # `layout(scripts=...)` wraps its argument in a plain <script> tag, so the module lives inside `body` where
     # it can declare its own `type="module"`. Passing it as `scripts` produced `</script></script>` - measured.
