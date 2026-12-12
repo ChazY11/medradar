@@ -188,6 +188,46 @@ def detail_body(ledger_path: str | Path, subject: str) -> str | None:
     return None if payload is None else render_report(payload, subject=subject)
 
 
+def render_index(rows: list[dict[str, Any]]) -> str:
+    """A searchable directory over the existing latest-per-subject records, with no second data source."""
+    if not rows:
+        return ('<section class="research-index"><p class="research-record-kicker">Active research</p>'
+                '<h1>主动研究档案</h1><p class="research-index-empty">目前没有研究记录。research_report 表为空——'
+                '研究任务是「发现 → 研究」闭环的下游，先要有一条带提交号的事件入库。</p></section>' + INDEX_CSS)
+    items = []
+    for row in rows:
+        subject = str(row.get("subject") or "")
+        title = str(row.get("title") or subject)
+        facts = int(row.get("facts_count") or 0)
+        gaps = int(row.get("gaps_count") or 0)
+        evidence = int(row.get("evidence_count") or 0)
+        search = _esc(f"{subject} {title}".lower())
+        items.append(f'''<article class="research-index-row" data-search="{search}" data-evidence="{evidence}" data-gaps="{gaps}">
+<a class="research-index-title" href="/research/{_esc(subject)}"><code>{_esc(subject)}</code>
+<h2>{_esc(title)}</h2></a>
+<div class="research-index-row-meta"><span>生成于 {_esc(row.get("generated_at") or "未标明")}</span>
+<span>{facts} 条事实</span><span>{evidence} 条证据索引</span><span class="research-index-gap">{gaps} 个分节有缺口</span></div>
+<a class="research-index-open" href="/research/{_esc(subject)}" aria-label="阅读 {_esc(subject)}">读档案 →</a>
+</article>''')
+    return f'''<section class="research-index">
+<header class="research-index-head"><p class="research-record-kicker">Active research / archive</p>
+<h1>主动研究档案</h1><p>每条档案由一条已发现的监管或行业事件触发。这里列出每个产品的最新记录；
+事实、证据索引与缺口分列，缺口多不代表产品差，而是下一步研究范围更明确。</p></header>
+<div class="research-index-tools">
+<label for="research-index-query">按提交号、产品或企业筛选</label>
+<input id="research-index-query" type="search" placeholder="例如 P200029、TheraSphere、Boston Scientific" autocomplete="off">
+<div class="research-index-modes" role="group" aria-label="档案筛选">
+<button type="button" data-mode="all" aria-pressed="true">全部</button>
+<button type="button" data-mode="evidence" aria-pressed="false">有证据索引</button>
+<button type="button" data-mode="gaps" aria-pressed="false">仍有缺口</button></div>
+<span class="research-index-count" aria-live="polite">当前 {len(rows)} 份</span></div>
+<p class="research-index-no-result" hidden>没有符合当前筛选的档案。换一个关键词，或回到「全部」。</p>
+<div class="research-index-list">{"".join(items)}</div>
+<p class="research-index-note">当前列出 {len(rows)} 份最新档案；每个主体只保留最新一次生成结果。
+「有证据索引」只表示存在可追溯记录，不等于证据已经独立核验。</p></section>
+{INDEX_CSS}<script type="module">{INDEX_SCRIPT}</script>'''
+
+
 RESEARCH_CSS = """
 <style>
 .research-dossier{display:grid;grid-template-columns:210px minmax(0,1fr);column-gap:48px;max-width:1180px;margin:0 auto}
@@ -258,4 +298,80 @@ RESEARCH_CSS = """
 @media print{.research-toc{display:none}.research-dossier{display:block}.research-record-foot{display:none}
   .research-section{break-inside:avoid}.research-trace{display:none}}
 </style>
+"""
+
+
+INDEX_CSS = """
+<style>
+.research-index{max-width:1180px;margin:0 auto;padding-top:26px}
+.research-index-head{padding-bottom:22px;border-bottom:2px solid var(--fg)}
+.research-index-head h1{margin-bottom:12px}
+.research-index-head p:last-child{max-width:74ch;color:var(--fg-soft);line-height:1.7;margin:0}
+.research-index-tools{display:grid;grid-template-columns:minmax(240px,1fr) auto;gap:8px 20px;align-items:end;
+  padding:18px 0;border-bottom:1px solid var(--line-strong)}
+.research-index-tools label{grid-column:1;font-size:12px;color:var(--muted)}
+.research-index-tools input{grid-column:1;min-height:44px;padding:10px 0;border:0;border-bottom:1px solid var(--line-strong);
+  border-radius:0;background:transparent;color:var(--fg);font-size:16px}
+.research-index-tools input:focus{outline:0;border-bottom-color:var(--accent);box-shadow:0 2px 0 var(--accent)}
+.research-index-modes{grid-column:2;grid-row:1 / span 2;display:flex;gap:4px;flex-wrap:wrap}
+.research-index-modes button{min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:4px;
+  background:transparent;color:var(--fg-soft);font-size:13px}
+.research-index-modes button[aria-pressed="true"]{background:var(--accent-soft);color:var(--accent-ink);border-color:var(--accent)}
+.research-index-count{grid-column:2;font-size:12px;color:var(--muted);text-align:right;font-variant-numeric:tabular-nums}
+.research-index-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 24px;padding:20px 0;
+  border-bottom:1px solid var(--line)}
+.research-index-row[hidden]{display:none!important}
+.research-index-title{display:block;color:var(--fg)}
+.research-index-title:hover{text-decoration:none}
+.research-index-title code{display:inline-block;font-size:12px;color:var(--accent-ink);margin-bottom:5px}
+.research-index-title h2{font-size:18px;line-height:1.45;margin:0;padding:0;border:0;letter-spacing:-.008em}
+.research-index-title:hover h2{color:var(--accent);text-decoration:underline;text-underline-offset:3px}
+.research-index-row-meta{grid-column:1;display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:var(--muted)}
+.research-index-gap{color:var(--warn)}
+.research-index-open{grid-column:2;grid-row:1 / span 2;align-self:center;font-size:13px;white-space:nowrap}
+.research-index-note,.research-index-no-result{font-size:12px;color:var(--muted);line-height:1.65;margin:18px 0}
+.research-index-empty{margin-top:24px;color:var(--muted)}
+@media(max-width:720px){
+  .research-index{padding-top:18px}
+  .research-index-tools{grid-template-columns:1fr;gap:10px}
+  .research-index-tools label,.research-index-tools input,.research-index-modes,.research-index-count{grid-column:1}
+  .research-index-modes{grid-row:auto}
+  .research-index-count{text-align:left}
+  .research-index-row{grid-template-columns:1fr;gap:8px}
+  .research-index-row-meta{grid-column:1}
+  .research-index-open{grid-column:1;grid-row:auto;justify-self:start;min-height:36px}
+}
+@media print{.research-index-tools,.research-index-open{display:none}}
+</style>
+"""
+
+INDEX_SCRIPT = """
+(() => {
+  const input = document.getElementById("research-index-query");
+  const rows = [...document.querySelectorAll(".research-index-row")];
+  const modes = [...document.querySelectorAll("[data-mode]")];
+  const count = document.querySelector(".research-index-count");
+  const empty = document.querySelector(".research-index-no-result");
+  if (!input || !rows.length) return;
+  let mode = "all";
+  const apply = () => {
+    const query = input.value.trim().toLowerCase();
+    let visible = 0;
+    for (const row of rows) {
+      const matchesText = !query || (row.dataset.search || "").includes(query);
+      const matchesMode = mode === "all" || (mode === "evidence" && Number(row.dataset.evidence) > 0)
+        || (mode === "gaps" && Number(row.dataset.gaps) > 0);
+      row.hidden = !(matchesText && matchesMode);
+      if (!row.hidden) visible += 1;
+    }
+    count.textContent = `显示 ${visible} / ${rows.length} 份`;
+    empty.hidden = visible !== 0;
+  };
+  input.addEventListener("input", apply);
+  for (const button of modes) button.addEventListener("click", () => {
+    mode = button.dataset.mode;
+    for (const other of modes) other.setAttribute("aria-pressed", String(other === button));
+    apply();
+  });
+})();
 """
