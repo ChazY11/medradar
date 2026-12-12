@@ -6,6 +6,8 @@ from pathlib import Path
 from urllib.parse import unquote_plus
 
 import pytest
+
+fastapi = pytest.importorskip("fastapi")
 from fastapi.testclient import TestClient
 
 from medradar.product.api import create_app
