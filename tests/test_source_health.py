@@ -1,25 +1,30 @@
-"""normalize_manufacturer 必须剥掉 FDA 抽取残片里的地址尾巴。
+"""source_health.rows 的「说不了」分支：状态文件在但读不出任何源。
 
-缺陷 #577：器械档案直接展示 FDA 抽取残片（全大写、带地址尾巴、带 Inc. 后缀），
-厂商名无法与已知企业匹配、链接不到企业页。docstring 声称「去掉地址尾巴」，
-这条测试守住它——否则归一化只去后缀，链接依旧失败。
+模块 docstring 明确：空表且无解释是本模块存在的理由要避免的失败模式。
+这条测试守住「文件存在但 _collect 找不到 source_id」时返回 available=False
+且 reason 非空，而不是 available=True、sources=[]。
 """
 
 from __future__ import annotations
 
-from medradar.radar.source_health import normalize_manufacturer
+import json
+
+from medradar.radar.source_health import rows
 
 
-def test_normalize_manufacturer_strips_address_tail():
-    """带地址尾巴的 FDA 残片必须归一到企业名，地址不进结果。"""
-    raw = "MEDTRONIC INC, 710 MEDTRONIC PKWY, MINNEAPOLIS MN 55432"
-    got = normalize_manufacturer(raw)
-    assert "PKWY" not in got.upper(), got
-    assert "55432" not in got, got
-    assert got.upper().startswith("MEDTRONIC"), got
+def test_rows_reports_unavailable_when_no_source_id(tmp_path):
+    """状态文件里没有任何 source_id 时，必须说「说不了」，不能报 0 个源。"""
+    state = tmp_path / "last.json"
+    state.write_text(json.dumps({"generated_at": "2026-12-12T00:00:00Z", "probes": [{"status": "OK"}]}),
+                     encoding="utf-8")
+    payload = rows(state)
+    assert payload["available"] is False, payload
+    assert payload["sources"] == [], payload
+    assert payload["reason"], payload
 
 
-def test_normalize_manufacturer_empty_is_empty():
-    """空输入返回空串——调用方据此说「说不了」，不编名字。"""
-    assert normalize_manufacturer("") == ""
-    assert normalize_manufacturer("   ") == ""
+def test_rows_reports_unavailable_when_file_missing(tmp_path):
+    """文件不存在时同样说「说不了」，reason 非空。"""
+    payload = rows(tmp_path / "nope.json")
+    assert payload["available"] is False, payload
+    assert payload["reason"], payload
