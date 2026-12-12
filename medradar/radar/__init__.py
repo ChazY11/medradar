@@ -72,9 +72,13 @@ __all__ = [
 
 __version__ = "1.0.0"
 
-# PRODUCT-QA #572: compose the existing page factory with the exact-PMA route.
-# Kept at the package boundary so the 15k-line page module and all non-PMA endpoints stay untouched.
-from . import pages as _pages
-from .pma_identity import install as _install_pma_identity
-
-_pages.pages_router = _install_pma_identity(_pages.pages_router)
+# PRODUCT-QA #572: the route guard is optional web integration, never a core dependency.
+# The offline research package intentionally has no FastAPI installation; skip composition there.
+try:
+    from . import pages as _pages
+    from .pma_identity import install as _install_pma_identity
+except ImportError as _error:
+    if _error.name != "fastapi":
+        raise
+else:
+    _pages.pages_router = _install_pma_identity(_pages.pages_router)
