@@ -90,29 +90,11 @@ def report(ledger_path: str | Path, subject: str) -> dict[str, Any] | None:
 
 
 def index_body(ledger_path: str | Path, *, limit: int = 50) -> str:
-    """The list page. An empty store says so, and says which table it looked in."""
+    """Keep the latest-per-subject query here; the directory's filtering works on those real rows."""
     rows = reports(ledger_path, limit=limit)
-    head = ('<h1>研究记录</h1>'
-            '<p class="small muted">系统主动生成的产品研究记录：每条由一条发现的监管事件触发，'
-            '九节各自标明「有证据 / 查过没有 / 查不了」，并附证据所在表与行数。'
-            '不是模型写的综述。</p>')
-    if not rows:
-        return head + ('<p class="small muted">目前没有研究记录。research_report 表为空——'
-                       '研究任务是「发现 → 研究」闭环的下游，先要有一条带提交号的事件入库。</p>')
-    table = ['<table class="grid"><thead><tr><th>提交号</th><th>标题</th><th>事实</th>'
-             '<th>缺口</th><th>证据</th><th>生成于</th></tr></thead><tbody>']
-    for row in rows:
-        table.append(
-            "<tr>"
-            f'<td><a href="/research/{_esc(row["subject"])}">{_esc(row["subject"])}</a></td>'
-            f'<td>{_esc((row["title"] or "")[:90])}</td>'
-            f'<td>{int(row["facts_count"])}</td>'
-            f'<td>{int(row["gaps_count"])}</td>'
-            f'<td>{int(row["evidence_count"])}</td>'
-            f'<td class="small muted">{_esc(row["generated_at"])}</td>'
-            "</tr>")
-    table.append("</tbody></table>")
-    return head + "".join(table)
+    from .research_experience import render_index
+
+    return render_index(rows)
 
 
 def detail_body(ledger_path: str | Path, subject: str) -> str | None:

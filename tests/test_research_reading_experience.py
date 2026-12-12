@@ -1,10 +1,12 @@
 """The active-research reader separates facts, original evidence, unknowns and internal provenance."""
 from __future__ import annotations
 
-import sqlite3
+import re
+import shutil
+import subprocess
 
 from medradar.radar.research import PRESENT, UNKNOWN, ResearchRecord, Section, ensure_research_tables, save_report
-from medradar.radar.research_experience import detail_body, render_report
+from medradar.radar.research_experience import detail_body, render_index, render_report
 
 
 def _payload() -> dict:
@@ -89,3 +91,31 @@ def test_the_existing_research_page_entry_uses_the_progressive_reader(tmp_path):
     save_report(path, record, generated_at="2026-12-12T00:00:00Z")
     body = existing_entry(path, "K1")
     assert body is not None and 'class="research-dossier"' in body
+
+
+def test_research_directory_has_real_filter_state_and_full_titles():
+    rows = [{"subject": "P200029", "title": "TheraSphere Y-90 Glass Microspheres System",
+             "generated_at": "2026-12-11", "facts_count": 7, "gaps_count": 4, "evidence_count": 5},
+            {"subject": "K1", "title": "Empty <record>", "generated_at": "2026-12-10",
+             "facts_count": 0, "gaps_count": 1, "evidence_count": 0}]
+    body = render_index(rows)
+    assert 'data-search="p200029 therasphere' in body
+    assert "Empty &lt;record&gt;" in body
+    assert 'data-mode="evidence"' in body and 'data-mode="gaps"' in body
+    assert 'aria-live="polite"' in body
+    assert "有证据索引」只表示存在可追溯记录" in body
+    assert body.count('class="research-index-row"') == 2
+    assert ".research-index-row[hidden]{display:none!important}" in body, "grid display must not defeat the hidden state"
+
+
+def test_directory_script_is_valid_javascript_and_empty_store_names_the_table():
+    body = render_index([{"subject": "K1", "title": "One", "facts_count": 1,
+                          "gaps_count": 0, "evidence_count": 1}])
+    script = re.search(r'<script type="module">(.*?)</script>', body, re.S)
+    assert script is not None
+    if shutil.which("node"):
+        result = subprocess.run(["node", "--input-type=module", "--check"], input=script.group(1),
+                                text=True, capture_output=True, timeout=10)
+        assert result.returncode == 0, result.stderr
+    empty = render_index([])
+    assert "research_report" in empty and "没有研究记录" in empty
