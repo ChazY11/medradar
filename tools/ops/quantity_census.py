@@ -107,7 +107,9 @@ def _sentences(html: str) -> list[str]:
 
 def disambiguated(html: str, values: list[str]) -> str:
     """这两个数是否在**同一句话**里被明确对比过。返回那句原文（空串 = 没有被说清）。"""
-    wanted = [v for v in values if v]
+    wanted = list(dict.fromkeys(v for v in values if v))
+    if len(wanted) < 2:
+        return ""
     for sentence in _sentences(html):
         present = [v for v in wanted if v in sentence]
         if len(present) >= 2 and any(marker in sentence for marker in _DISAMBIGUATORS):
