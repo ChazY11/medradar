@@ -165,11 +165,11 @@ def _regulatory_section(store: sqlite3.Connection, radar: sqlite3.Connection, su
     # Round 890 (EVOLUTION-002 R105). **一封信也是原始文件。** 实测 2026-12-12：53 份文档的 `text_state` 是
     # `letter`——局里公开的是决定函、不是摘要。函件正文里写着「何时、对哪台器械做了什么决定」，
     # 那是可核对的官方陈述（A 类），此前这一节却因为没有段落而报 `unknown`。`fda_letter_fact` 把三个字段抽了出来。
-    letter = store.execute("SELECT decision_date, trade_name, submission_no, chars"
+    letter = store.execute("SELECT product_id, decision_date, trade_name, submission_no, chars"
                            " FROM fda_letter_fact WHERE product_id = ?", (subject,)).fetchone() \
         if _has_table(store, "fda_letter_fact") else None
     # 只有 product_id 与 subject 精确相等才算这份批文的函件；空 product_id 的行不能冒充。
-    if letter and (letter["product_id"] if "product_id" in letter.keys() else subject) == subject:
+    if letter and letter["product_id"] == subject:
         pieces = []
         if letter["decision_date"]:
             pieces.append(f"{letter['decision_date']} 作出决定")
