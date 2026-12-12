@@ -503,4 +503,36 @@ tr.only td{background:transparent;color:var(--muted,#64748b)}
 @media (prefers-color-scheme:dark){
   .intel-banner{background:#2a1f10;border-color:#7c4a12}
 }
+
+/* Daily mobile reading: preserve every sentence, but stop treating presentational HR/BR as content height.
+   Measured on the production 2026-12-12 brief at 390×844: the first real item started at 1147px. */
+@media(max-width:680px){
+  header .wrap{padding-top:6px;padding-bottom:6px;gap:8px;flex-wrap:nowrap}
+  header .brand span{display:none}
+  header nav{margin-left:auto;width:auto;flex-wrap:nowrap;gap:0}
+  header nav a,header .nav-more>summary{padding-left:8px;padding-right:8px;min-height:44px}
+  header .nav-more-list{position:absolute;right:12px;top:58px;width:min(330px,calc(100vw - 24px));
+    background:var(--card);border:1px solid var(--line-strong);padding:8px;box-shadow:var(--shadow-hover)}
+  /* Direct text nodes between the duplicate B elements are only repeated `· trial` separators. Zero-size the
+     reading container's otherwise-unused direct text, then restore each real child; class-specific typography wins. */
+  .reading{font-size:0}
+  .reading>*{font-size:16px}
+  .reading>.crumbs{margin-bottom:7px;font-size:12.48px}
+  .reading>h1{margin-bottom:7px;font-size:23px}
+  .reading>.dayline{margin:4px 0 8px;line-height:1.45;font-size:.83rem}
+  .reading>.quietline,.reading>.leadline{padding:8px 10px;margin-bottom:10px;line-height:1.45}
+  .reading>.quietline{font-size:.88rem}
+  .reading>.leadline{font-size:.93rem}
+  .reading>hr,.reading>br{display:none}
+  /* These direct B siblings repeat titles already present in daily-list. Hide only the duplicate recommendations;
+     the alert, the full list and every evidence sentence remain. Browser acceptance checks the titles survive below. */
+  .reading>b{display:none}
+  .reading>.alertline{padding:8px 10px;margin-bottom:8px;line-height:1.4;font-size:.8rem}
+  .reading>details.editor-notes{margin:0 0 8px}
+  .reading>.daily-filter{margin-bottom:10px;gap:5px}
+  .reading>.daily-filter .daily-filter-tools{flex:1 1 auto;width:auto;min-width:0;flex-wrap:nowrap}
+  .reading>.daily-filter .daily-filter-tools input{min-width:0}
+  .reading>.daily-filter .daily-filter-count{white-space:nowrap}
+  .reading>p.small.muted{margin-bottom:8px}
+}
 """

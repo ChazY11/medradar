@@ -87,3 +87,13 @@ Browser verification used all 50 rows read from the production research index. O
 Final v4: 15 tests passed. Stacked v2/v3 remained green. Standard selftest: 1,295 tests, OK, 3 skipped. Licence: PASS, 13 checks.
 
 Daily measurement was repeated with every disclosure initially closed. The first actual daily item starts at 917px on a 1000px desktop viewport but 1147px on an 844px phone viewport. This is the verified mobile-first-content issue for the next slice; it is not inferred from an artificially expanded audit page.
+
+## Stage 4 — daily mobile reading
+
+Branch: `feat/daily-mobile-reading-001`, stacked on research experience. Only mobile CSS changes were needed; daily generation and content logic were not touched. The shared mobile navigation removes the redundant brand subtitle, keeps all routes, and opens the secondary menu in a contained panel. The daily reading flow removes empty presentational separators and two duplicated recommendation titles only after checking that those titles remain in the actual daily list. Alerts, evidence and the complete list remain.
+
+The reproducible browser gate (`verifier/v5/browser.py`) serves current production daily HTML with the worktree CSS. Final measurements at 390×844: first real item 713px (baseline 1147px), with its category, English headline and Chinese summary visible; all 41 list items remain; normalized main text exactly matches production; filter interaction works; all nine secondary navigation links open with zero page overflow. Desktop is unchanged. Console and HTTP errors are zero.
+
+Final v5: 55 tests passed. Stacked v2 and v4 remained green. A local verification copy avoided shared-mount Git-index failures without changing source: standard selftest 1,295 tests, OK, 3 skipped; licence PASS, 13 checks. Every run is logged under `verifier/runs/`.
+
+Next useful work: evaluate desktop navigation and device-detail task order against the same production-HTML method, rather than rewriting those pages by assumption.
