@@ -218,6 +218,17 @@ def test_two_values_without_a_contrast_word_are_not_explained():
     assert disambiguated(html, ["317", "14"]) == ""
 
 
+def test_three_values_all_present_without_contrast_word_are_not_explained():
+    """三个数全在同一句、却没有对比词——仍是含混，必须返回空串。
+
+    第 230 轮：第 229 轮修了「三值只出现两值」的分支，但 disambiguated() 的
+    闸门是 `len(present) == len(wanted) and any(marker ...)`。若后半段被漏掉，
+    三个数堆在一句里也会被记成「已说清」，含混静默消失——正是它要防的错。
+    """
+    html = "<p>集团其它法人 317 个，法人 14 个，名称族 22 个。</p>"
+    assert disambiguated(html, ["317", "14", "22"]) == ""
+
+
 def test_three_values_with_only_two_in_sentence_are_not_explained():
     """三个值里只有两个出现在对比句里——第三个的含混仍未被说清，必须返回空串。
 
