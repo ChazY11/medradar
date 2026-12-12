@@ -28,6 +28,21 @@ def test_networks_of_each_network_has_a_source():
         assert networks_of(members[0]) == [name], (name, members[0])
 
 
+def test_networks_of_does_not_match_by_substring():
+    """已知源名的前缀/后缀不能被当成成员——networks_of 必须精确匹配。
+
+    第 218 轮：networks_of 用 `key in members` 精确匹配。若退化成子串匹配，
+    `openfda` 会命中 `openfda_device`、`news` 会命中所有 news_* 源，页面会把
+    一条死源算到错误的网络、把一块能力重复计数。现有测试只覆盖了完全未知的
+    `openfda`，未覆盖「已知源名的前缀/后缀」这类更接近真实退化的输入。
+    """
+    for name, members in NETWORKS.items():
+        for source in members:
+            for probe in (source[:-1], source + "_x", source[:3]):
+                if probe and probe not in members:
+                    assert networks_of(probe) == [], (probe, name)
+
+
 def test_networks_of_each_source_belongs_to_exactly_one_network():
     """每个源只能属于一个网络——否则页面会把一块能力重复计数。
 
