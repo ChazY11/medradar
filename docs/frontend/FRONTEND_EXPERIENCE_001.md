@@ -59,3 +59,21 @@ This branch intentionally changes only `front.py`, `theme.py`, frontend tests, v
 2. Daily brief: reduce operational prose before content while retaining source failures and coverage limitations.
 3. Global navigation: expose research and device workflows by task, preserving all existing routes.
 4. Long-text, empty-data and failed-source browser cases beyond the selected real examples.
+
+## Stage 2 — research reading, implemented on a stacked branch
+
+Branch: `feat/research-reading-experience-001`, based on stage 1. A separate presentation component, `research_experience.py`, reads the existing `research_pages.report()` payload. The existing `research_pages.detail_body()` remains the entry point and delegates only rendering; the route and missing-subject 404 are unchanged. `pages.py` is not modified.
+
+The reader provides a product header, measured coverage line, chapter navigation, facts, explicit gaps, original evidence and a separate internal-trace disclosure. It supports legacy table/key records and newer `source_url` / `url`, quotation, document, section, page and parameter/value/unit fields. Unknown future fields stay visible as escaped text. Unsafe protocols never become links. Legacy Markdown emphasis is formatted after escaping.
+
+Verification:
+
+- v3: 13 tests passed, including the existing research-page suite, database-backed reading, the existing entry point, duplicate anchors, empty sections, unknown fields and unsafe URLs.
+- v2 on the stacked tree: 45 tests passed.
+- Standard selftest: 1,295 tests, OK, 3 skipped.
+- Licence gate: PASS, 13 checks.
+- Chromium used research text read from production HTML without inventing research content: P200029 desktop/mobile and K263007 desktop; all nine chapters and all existing gaps survived, with zero console errors, HTTP errors or page overflow.
+- Current production records had no external source URL in the migrated HTML, so the browser evidence honestly reports zero external-source links. URL/quotation/specification rendering is covered by fixtures in unit tests, not claimed as a production evidence improvement.
+- Screenshot review caught and fixed an inherited footer-style collision and literal Markdown emphasis before this record was written.
+
+Next: daily-brief editorial compression and task-based global navigation. Research-content agents retain ownership of facts, evidence matching and record generation.
