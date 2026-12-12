@@ -160,6 +160,19 @@ def test_patent_sources_render_markdown_zero_available():
     assert "2 个可用" not in page
 
 
+def test_disambiguated_two_values_same_sentence_without_marker_is_empty():
+    """同一句里两个数都在、但没有对比词时，必须返回空串——不能把含混说成说清。
+
+    第 246 轮：disambiguated() 要求 len(present)==len(wanted) 且有对比词才返回句子。
+    若 any(marker in sentence ...) 退化成恒真，含混会被误报成「已说清」，
+    正是这个工具要防的假结论。这条分界必须由测试守住。
+    """
+    html = "<p>扫过 946 个产品码，注册表里有 5,229 个</p>"
+    assert disambiguated(html, ["946", "5,229"]) != ""
+    plain = "<p>946 个产品码 5,229 个注册证</p>"
+    assert disambiguated(plain, ["946", "5,229"]) == ""
+
+
 def test_missing_basis_file_returns_empty_set_not_crash(tmp_path: Path):
     """文件不存在时返回空集——调用方据此判断「说不了」，而不是崩掉。"""
     missing = tmp_path / "no_such_basis.py"
