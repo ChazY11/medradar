@@ -189,7 +189,10 @@ step company_index "$PY" tools/ops/company_index.py --write
 # `fda_letter_fact` 让 `reference backup` 转了红，而备份定时器是**每周日**才跑一次，
 # 于是这条红线最多挂 7 天。工具本来就写了 `--if-schema-changed`，只是没人调用它。
 # 接在这里：跳过时只比对 schema（毫秒级），需要时才整库快照（~40 s / 3.7 GB）。
-step reference_backup "$PY" tools/backup_reference.py --if-schema-changed --json
+# 第 316 轮实测：`--keep` 默认 2，而每份快照 3.7 GB。两次保留 + 现库 3.8 GB +
+# 夜间重建要的 ~3 GB，放不进这台 59 GB 的盘（实测删掉旧那份才把可用空间从 1.6 GB 拉回 5.1 GB）。
+# 保留 1 份：恢复只需要"一份能恢复当前 schema 的"，两份只会挤掉重建空间。
+step reference_backup "$PY" tools/backup_reference.py --if-schema-changed --keep 1 --json
 
 step phases "$PY" -c "import sys; sys.path.insert(0, '.'); from medradar.intelligence.events.store import EventStore; s = EventStore('$DB'); n = s.recompute_phases(); s.close(); print(f'相位重算 {n} 行')"
 

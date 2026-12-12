@@ -46,3 +46,12 @@ def test_the_tool_still_offers_the_switch():
     text = TOOL.read_text(encoding="utf-8")
     assert "--if-schema-changed" in text
     assert "newest_schema_differs" in text
+
+
+def test_it_keeps_one_snapshot_not_two():
+    """第 316 轮实测：每份 3.7 GB，`--keep 2` + 现库 3.8 GB + 夜间重建 ~3 GB 放不进 59 GB 的盘。
+    实测：留两份时可用空间掉到 1.6 GB（`disk headroom` 转红）；删掉旧那份回到 5.1 GB。
+    恢复只需要**一份能恢复当前 schema 的**。"""
+    text = SCAN.read_text(encoding="utf-8")
+    line = next(row for row in text.splitlines() if "reference_backup" in row)
+    assert "--keep 1" in line, line
