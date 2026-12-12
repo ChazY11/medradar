@@ -218,6 +218,17 @@ def test_two_values_without_a_contrast_word_are_not_explained():
     assert disambiguated(html, ["317", "14"]) == ""
 
 
+def test_three_values_with_only_two_in_sentence_are_not_explained():
+    """三个值里只有两个出现在对比句里——第三个的含混仍未被说清，必须返回空串。
+
+    第 229 轮：disambiguated() 的注释要求「必须覆盖全部 wanted 值」。若实现退化成
+    「句中出现两个以上就算说清」，三值页里第三个数会被静默记成已说清，正是该函数
+    要防的错。这里守住 len(present) == len(wanted) 这条不变量。
+    """
+    html = "<p>扫过 946 个产品码，注册表里有 5,229 个。</p>"
+    assert disambiguated(html, ["946", "5,229", "2,040"]) == ""
+
+
 def test_two_values_in_different_sentences_are_not_explained():
     """两个数分处两句、各自带对比词，也不算同一句说清。"""
     html = "<p>扫过 946 个产品码。</p><p>注册表里有 5,229 个。</p>"
