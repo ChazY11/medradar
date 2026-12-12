@@ -40,6 +40,21 @@ def records_in(text: str) -> set[str]:
     return {normalise(match.group(1)) for match in RECORD.finditer(text or "")}
 
 
+def _reason_kind(reasons: str) -> str:
+    """把准入的 
+easons 归成少数几类——逐条读 470 个长句读不出模式，归类才看得出系统性失准。"""
+    text = (reasons or "").lower()
+    if "not a monitoring device" in text:
+        return "out-of-scope product code"
+    if "clinical prediction" in text:
+        return "clinical prediction study"
+    if "duplicate" in text:
+        return "duplicate"
+    if "not enough evidence" in text or "insufficient" in text:
+        return "insufficient evidence"
+    return "other"
+
+
 def compare(radar: str, *, source: str | None = None, event_limit: int = 2000) -> dict:
     connection = sqlite3.connect(f"file:{radar}?mode=ro", uri=True, timeout=30)
     connection.row_factory = sqlite3.Row
@@ -47,7 +62,7 @@ def compare(radar: str, *, source: str | None = None, event_limit: int = 2000) -
         events = connection.execute(
             "SELECT event_id, event_type, event_date, evidence_json FROM intel_event"
             " ORDER BY event_date DESC LIMIT ?", (event_limit,)).fetchall()
-        query = ("SELECT o.observation_id, o.source, o.source_record_id, a.decision, a.tier"
+        query = ("SELECT o.observation_id, o.source, o.source_record_id, a.decision, a.tier, a.reasons"
                  " FROM observation o JOIN admission_current a ON a.observation_id = o.observation_id")
         params: tuple = ()
         if source:
@@ -62,7 +77,8 @@ def compare(radar: str, *, source: str | None = None, event_limit: int = 2000) -
         key = normalise(str(row["source_record_id"] or "").split(":")[-1])
         if key:
             by_record[key] = {"decision": str(row["decision"] or ""), "tier": str(row["tier"] or ""),
-                              "source": str(row["source"] or "")}
+                              "source": str(row["source"] or ""),
+                              "reason": _reason_kind(str(row["reasons"] or ""))}
 
     agreed = conflicted = unmatched = 0
     samples = []
@@ -82,9 +98,18 @@ def compare(radar: str, *, source: str | None = None, event_limit: int = 2000) -
                                     "decision": slot["decision"], "tier": slot["tier"]})
             else:
                 agreed += 1
+    # 按事件类型 × 准入理由归类：**要看的是「哪一类被系统性判为无关」**，不是 470 这个总数。
+    table: dict[str, dict[str, int]] = {}
+    for event in events:
+        for key in records_in(str(event["evidence_json"] or "")):
+            slot = by_record.get(key)
+            verdict = "unknown" if slot is None else (
+                "in-scope" if slot["decision"] != "EXCLUDED" else slot["reason"])
+            bucket = table.setdefault(str(event["event_type"]), {})
+            bucket[verdict] = bucket.get(verdict, 0) + 1
     return {"events_scanned": len(events), "records_known": len(by_record),
             "agreed": agreed, "conflicted": conflicted, "unmatched": unmatched,
-            "samples": samples}
+            "samples": samples, "table": table}
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -106,6 +131,10 @@ def main(argv: list[str] | None = None) -> int:
         for row in data["samples"]:
             print(f"    {row['record']:<16}{row['event_type']:<18}{row['event_date']}"
                   f" · 准入 {row['decision']}/{row['tier']}")
+    print("  事件类型 × 准入判定（看哪一类被系统性判为无关）：")
+    for event_type, bucket in sorted(data["table"].items(), key=lambda item: -sum(item[1].values())):
+        parts = " · ".join(f"{key} {value}" for key, value in sorted(bucket.items(), key=lambda kv: -kv[1]))
+        print(f"    {event_type:<20}{parts}")
     print("  注：本工具只量分歧，不裁决哪一侧正确。")
     return 0
 
