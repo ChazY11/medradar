@@ -25,33 +25,43 @@ from __future__ import annotations
 CSS = """
 :root{
   color-scheme:light dark;
-  --bg:#ffffff; --bg-soft:#f7f8fa; --fg:#0f172a; --fg-soft:#334155; --muted:#64748b;
-  --line:#e2e8f0; --line-strong:#cbd5e1; --card:#ffffff; --card-soft:#f8fafc;
-  --accent:#0d7d72; --accent-soft:#e6f4f1; --accent-ink:#0a5c54;
-  --ok:#0f766e; --warn:#a16207; --bad:#b91c1c;
-  --shadow:0 1px 2px rgba(15,23,42,.04), 0 8px 24px -12px rgba(15,23,42,.12);
-  --shadow-hover:0 2px 4px rgba(15,23,42,.06), 0 16px 32px -16px rgba(15,23,42,.18);
-  --radius:14px; --radius-sm:10px;
+  /* Primitive palette: forest #1c3a13, paper #f6f6f4, sage #d2d8d0, editorial gray #ededed. */
+  --primitive-forest:oklch(0.32 0.065 133); --primitive-paper:oklch(0.965 0.005 115);
+  --primitive-sage:oklch(0.86 0.022 125); --primitive-gray:oklch(0.935 0.002 110);
+  /* Semantic tokens. Muted forest is a lower-chroma step of the same hue, not a second accent. */
+  --bg:var(--primitive-paper); --bg-soft:var(--primitive-gray); --fg:var(--primitive-forest);
+  --fg-soft:oklch(0.39 0.045 133); --muted:oklch(0.45 0.035 133);
+  --line:var(--primitive-sage); --line-strong:oklch(0.77 0.032 125);
+  --card:oklch(1 0 0); --card-soft:oklch(0.95 0.009 120);
+  --accent:var(--primitive-forest); --accent-soft:var(--primitive-sage); --accent-ink:var(--primitive-forest);
+  --ok:oklch(0.43 0.09 155); --warn:oklch(0.55 0.12 70); --bad:oklch(0.48 0.18 27);
+  --shadow:0 1px 2px rgba(28,58,19,.035);
+  --shadow-hover:0 2px 5px rgba(28,58,19,.08);
+  --radius:6px; --radius-sm:4px;
   --measure:72ch;
-  --font:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
+  --font:"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",-apple-system,BlinkMacSystemFont,system-ui,sans-serif;
   --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace;
 }
 @media (prefers-color-scheme:dark){
   :root{
-    --bg:#0b1118; --bg-soft:#0f1720; --fg:#e6edf5; --fg-soft:#c3ced9; --muted:#8b9bad;
-    --line:#1e2a36; --line-strong:#2b3a48; --card:#111a23; --card-soft:#0f1720;
-    --accent:#2dd4bf; --accent-soft:#0e2f2c; --accent-ink:#7fe7d8;
-    --ok:#2dd4bf; --warn:#fbbf24; --bad:#f87171;
-    --shadow:0 1px 2px rgba(0,0,0,.4), 0 8px 24px -12px rgba(0,0,0,.6);
-    --shadow-hover:0 2px 6px rgba(0,0,0,.5), 0 18px 36px -18px rgba(0,0,0,.7);
+    /* Dark primitive palette: navy #05060f, loud text #c7d3ea, hairline #bad7f71f. */
+    --primitive-night:oklch(0.12 0.025 275); --primitive-night-text:oklch(0.85 0.035 260);
+    --bg:var(--primitive-night); --bg-soft:oklch(0.16 0.025 275); --fg:var(--primitive-night-text);
+    --fg-soft:oklch(0.79 0.035 260); --muted:oklch(0.69 0.035 260);
+    --line:oklch(0.29 0.03 260); --line-strong:oklch(0.38 0.04 260);
+    --card:oklch(0.17 0.025 275); --card-soft:oklch(0.15 0.025 275);
+    --accent:var(--primitive-sage); --accent-soft:oklch(0.29 0.04 133); --accent-ink:var(--primitive-sage);
+    --ok:oklch(0.75 0.12 155); --warn:oklch(0.8 0.14 80); --bad:oklch(0.7 0.17 27);
+    --shadow:0 1px 2px rgba(0,0,0,.35);
+    --shadow-hover:0 2px 6px rgba(0,0,0,.5);
   }
 }
 
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--fg);font:15.5px/1.65 var(--font);
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.65 var(--font);
   -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
-.wrap{max-width:1040px;margin:0 auto;padding:0 22px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 24px}
 a{color:var(--accent);text-decoration:none;text-underline-offset:2px}
 a:hover{text-decoration:underline}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
@@ -238,7 +248,7 @@ code,kbd,samp{font-family:var(--mono);font-size:12.48px}
 /* ---------------------------------------------------------------- footer */
 footer{border-top:1px solid var(--line);margin-top:56px;padding:24px 0 44px;color:var(--muted);
   font-size:12.48px;background:var(--bg-soft)}
-footer .wrap{max-width:1040px}
+footer .wrap{max-width:1180px}
 
 /* ---------------------------------------------------------------- small screens */
 @media(max-width:680px){
@@ -317,8 +327,8 @@ nav a{padding:0 12px;min-height:44px;display:inline-flex;align-items:center}
   text-transform:none}
 /* Round 546e. **The base rule came last, so it beat the two rules that were meant to override it.**
    `.daily-item .small` and `.daily-item .daily-judgement` are both two classes (specificity 0,2,0), so source order
-   decides - and the base declaration was written third. Measured in Chrome: the judgement rendered at **13.76px**, the
-   same as the gap and the evidence, which is exactly the flat wall the round was meant to break.
+   decides - and the base declaration was written third. Measured in Chrome: the judgement rendered at **13.76px**,
+   the same as the gap and the evidence, which is exactly the flat wall the round was meant to break.
    Base first, then the two overrides. The measurement that caught it was reading computed style per class on the live
    page; reading the stylesheet would have shown the right numbers in the wrong order. */
 .daily-item .small{font-size:.86rem;line-height:1.56}
@@ -419,7 +429,7 @@ details.repeat-detail[open]>summary{opacity:1;margin-bottom:8px}
   .daily-filter-tools select{min-height:44px}
   /* Round 557b. **The empty-result message was rendered into a hidden element.**
      The count was hidden below 640px in round 547 to save a line, which was right when it only ever said 「33 条」 —
-     the list says that. It stopped being right when the same element became the only place a search reports
+     the list says that. It stopped being right when the same element became the only place a local search reports
      「没有匹配「X」的条目」: on a phone, typing a term with no hits made the list go blank and said nothing at all.
      Shown again on small screens, small and after the tools, where it reads as a result rather than a caption. */
   .daily-filter-count{display:inline-block;margin-left:auto;font-size:.8rem}

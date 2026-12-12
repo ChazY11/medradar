@@ -1,0 +1,6 @@
+command=python3 render_frontend_v2.py
+exit_code=0
+desktop overflow=0 console=0 http=0 lead=Stryker wins FDA clearance for intravascular lithotripsy system busy=0
+{'mode': 'search-navigation', 'final_url': 'http://127.0.0.1:46231/search?q=K213799', 'title': 'N Series Patient Monitors · MedRadar', 'status': 'completed'}
+mobile overflow=0 console=0 http=0 lead=Stryker wins FDA clearance for intravascular lithotripsy system busy=0
+{'mode': 'no-javascript', 'h1': '今天，哪些变化值得研发关注？', 'search': 1, 'research_links': 4, 'daily_links': 3}

@@ -1,21 +1,18 @@
-"""Round 740 (front door, founder decision): two columns - what the industry published, and what it did.
+"""The daily intelligence front door.
 
-The founder's decision after R19's measurement: the first screen is **两栏并列**. That measurement was the
-reason - the default feed was ~87% literature while the device intelligence lived on the event page, and a
-reader landing on either one could not see the other.
+FRONTEND EXPERIENCE EVOLUTION-001 changes the editorial order, not the event contract. The previous front door used
+arrival order, so a batch of old patents could occupy every visible row while a current product clearance sat below it.
+The page now gives product/company changes the lead, keeps safety and patents in named lanes, and puts research paths
+beside the news. Every statement still comes from the existing APIs.
 
-Design rules, each from a measured complaint in this repository:
+Design rules:
 
-* **The shell is server-rendered.** A reader with JavaScript disabled, or a crawler, still gets the headings,
-  the search box and a sentence saying what the two columns are. The JS only fills them.
-* **Each column fails on its own.** One endpoint down must not blank the page: the column that failed says
-  which endpoint and why, in place, with the other column still readable.
-* **No external assets.** Measured policy: the site loads zero external scripts. Everything here is inline,
-  dependency-free, and the styles are page-scoped so the shared stylesheet keeps its content-addressed cache.
-* **Numbers carry their window.** "近 24 小时" is printed next to the counts, because a count without a
-  window is a number about the wrong question.
-* **Nothing is claimed before it loads.** The initial markup is a skeleton with `aria-busy`, not a placeholder
-  that looks like data.
+* **The shell is server-rendered.** Search, the daily brief and research routes work without JavaScript.
+* **Each lane fails on its own.** A failed literature request never blanks the event desk.
+* **No external assets.** The page remains a server response plus one inline, dependency-free module.
+* **Two clocks stay separate.** Source/event dates and MedRadar's first-detection time are labelled independently.
+* **Importance is read, not invented.** Existing event types control placement; existing importance breaks ties.
+* **Nothing pretends to be data before it loads.** Loading, empty and failure states remain explicit.
 """
 from __future__ import annotations
 
@@ -23,48 +20,111 @@ from typing import Any, Sequence
 
 from .pages import layout
 
-#: Page-scoped styles. Kept out of `theme.py`'s shared sheet on purpose: that sheet is served with a
-#: content-addressed URL and cached for a year, and one page's grid should not invalidate everyone's cache.
+#: Page-scoped styles stay out of the shared, content-addressed stylesheet until another page reuses the components.
 _STYLE = """
 <style>
-.twocol{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:18px 0 26px;align-items:start}
+.front-page{padding-top:26px;--front-paper:var(--bg);--front-ink:var(--fg);--front-rule:var(--line-strong)}
+.front-masthead{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(240px,.55fr);gap:40px;
+  padding:0 0 24px;border-bottom:2px solid var(--front-ink)}
+.front-kicker{margin:0 0 14px;font:600 11px/1.4 var(--mono);letter-spacing:.12em;text-transform:uppercase;
+  color:var(--accent-ink);max-width:none}
+.front-masthead h1{font-size:clamp(29px,3.5vw,44px);line-height:1.16;max-width:20ch;margin:0 0 14px;
+  letter-spacing:-.035em}
+.front-nowrap{display:inline-block}
+.front-deck{font-size:17px;line-height:1.7;max-width:64ch;color:var(--fg-soft);margin:0}
+.front-edition{border-left:1px solid var(--front-rule);padding-left:20px;align-self:end}
+.front-edition p{font-size:13px;color:var(--muted);margin:0 0 7px;max-width:none}
+.front-edition .front-day{font:600 14px/1.5 var(--mono);color:var(--fg);font-variant-numeric:tabular-nums}
+.front-edition a{font-weight:650}
+.front-lead-grid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(290px,.8fr);gap:44px;
+  padding:28px 0 30px;align-items:start}
+.front-lead-label,.front-section-label{margin:0 0 10px;font:650 11px/1.4 var(--mono);letter-spacing:.09em;
+  color:var(--muted);text-transform:uppercase;max-width:none}
+.front-lead-story{padding:0 0 4px;border-top:1px solid var(--front-ink)}
+.front-lead-story .front-lead-label{padding-top:12px}
+.front-lead-story .t{display:block;font-size:clamp(22px,2.25vw,31px);font-weight:720;line-height:1.28;
+  letter-spacing:-.024em;margin:0 0 16px;max-width:28ch}
+.front-lead-story .t a{color:var(--fg)}
+.front-lead-story .meta{font-size:13px}
+.front-research{border-top:1px solid var(--front-ink);padding-top:12px}
+.front-research h2{font-size:18px;margin:0 0 12px;padding:0;border:0;letter-spacing:-.01em}
+.front-search-note{font-size:13px;color:var(--muted);margin:0 0 12px;max-width:none}
+form.search.front-search{display:flex;gap:8px;margin:0 0 14px;flex-wrap:nowrap}
+.front-search input{min-height:44px;padding:10px 12px;border-radius:4px;background:var(--card)}
+.front-search button{min-height:44px;padding:10px 16px;border-radius:4px}
+.front-research-links{margin:4px 0 0;padding:0;list-style:none}
+.front-research-links li{border-top:1px solid var(--line)}
+.front-research-links a{display:flex;justify-content:space-between;gap:14px;padding:10px 0;color:var(--fg);
+  min-height:44px;align-items:center}
+.front-research-links a:hover{color:var(--accent);text-decoration:none}
+.front-research-links small{display:block;color:var(--muted);font-size:12px;margin-top:1px}
+.front-research-links .arrow{font-family:var(--mono);color:var(--accent);flex:0 0 auto}
+.front-briefbar{display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap;
+  border-top:1px solid var(--front-rule);border-bottom:1px solid var(--front-rule);padding:12px 0;margin:0 0 28px}
+.front-briefbar a{font-weight:700;color:var(--fg)}
+.front-briefbar a:hover{color:var(--accent)}
+.front-summary{font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+.twocol{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:44px;margin:0 0 28px;align-items:start}
 @media (max-width:900px){.twocol{grid-template-columns:1fr}}
 .twocol .col{min-width:0;overflow-wrap:anywhere}
 .twocol .col,.front-jump{scroll-margin-top:12rem}
 .front-jump{display:none}
-@media (max-width:900px){.front-jump{display:flex;gap:18px}.front-jump a{padding:8px 0}}
-.twocol .colhead{display:flex;align-items:baseline;flex-wrap:wrap;gap:6px;justify-content:space-between;
-  border-bottom:1px solid var(--line);padding:0 0 8px;margin:0 0 12px}
-.twocol .colhead h2{font-size:16px;margin:0;letter-spacing:.01em}
-.twocol .colhead .why{font-size:12.48px;color:var(--muted);font-weight:400}
-.twocol .count{font-variant-numeric:tabular-nums;color:var(--muted);font-size:12.48px;white-space:nowrap}
+@media (max-width:900px){.front-jump{display:flex;gap:18px}.front-jump a{padding:8px 0;min-height:44px}}
+.twocol .colhead{display:grid;grid-template-columns:1fr auto;gap:4px 16px;align-items:baseline;
+  border-top:2px solid var(--front-ink);border-bottom:1px solid var(--line);padding:12px 0 10px;margin:0 0 4px}
+.twocol .colhead h2{font-size:19px;margin:0;letter-spacing:-.01em;padding:0;border:0}
+.twocol .colhead .why{grid-column:1;font-size:12.5px;color:var(--muted);font-weight:400}
+.twocol .count{grid-column:2;grid-row:1 / span 2;font-variant-numeric:tabular-nums;color:var(--muted);
+  font-size:12px;white-space:nowrap}
+.feed-group{margin:0 0 18px}
+.feed-group>h3{font:650 11px/1.4 var(--mono);letter-spacing:.1em;color:var(--muted);margin:18px 0 2px;
+  padding:0;text-transform:uppercase}
 .feed{list-style:none;margin:0;padding:0}
-.feed li{padding:11px 0;border-bottom:1px solid var(--line)}
+.feed li,.front-story{padding:14px 0;border-bottom:1px solid var(--line)}
 .feed li:last-child{border-bottom:0}
-.feed .t{display:block;line-height:1.42;margin:0 0 3px}
-.feed .t a{color:inherit}
-.feed .t a:hover{color:var(--accent)}
-.feed .meta{font-size:12.48px;color:var(--muted);display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.feed .idchip{font-variant-numeric:tabular-nums;font-size:12px;padding:1px 6px;border-radius:6px;
+.feed .t{display:block;font-size:16px;font-weight:650;line-height:1.48;margin:0 0 7px;letter-spacing:-.006em}
+.feed .t a{color:var(--fg)}
+.feed .t a:hover,.front-lead-story .t a:hover{color:var(--accent);text-decoration:underline}
+.feed .meta,.front-story .meta{font-size:12px;color:var(--muted);display:flex;gap:5px 10px;flex-wrap:wrap;
+  align-items:center;line-height:1.55}
+.feed .kind,.front-story .kind{color:var(--accent-ink);font-weight:700}
+.feed .source,.front-story .source{font-family:var(--mono);font-size:11px}
+.feed .meta>span+span:not(.idchip)::before,.front-lead-story .meta>span+span:not(.idchip)::before{
+  content:"·";margin-right:10px;color:var(--line-strong)}
+.feed .idchip{font-variant-numeric:tabular-nums;font-size:11px;padding:1px 5px;border-radius:3px;
   border:1px solid var(--line);color:var(--accent-ink);white-space:nowrap}
 .feed .idchip.plain{border-style:dashed;color:var(--muted)}
-@media (prefers-color-scheme:dark){.feed .idchip{color:var(--accent)}}
-.feed .pill{display:inline-block;padding:1px 7px;border-radius:999px;background:var(--accent-soft);
-  color:var(--accent-ink);font-size:11.5px}
-@media (prefers-color-scheme:dark){.feed .pill{color:var(--accent)}}
-.feed .pill.dup{background:transparent;border:1px dashed var(--line);color:var(--muted)}
-.skel{height:12px;border-radius:6px;background:linear-gradient(90deg,var(--line),transparent,var(--line));
-  background-size:200% 100%;animation:sk 1.2s linear infinite;margin:9px 0}
+.feed .dup{color:var(--muted);border:1px dashed var(--line);padding:0 4px}
+.front-topic{color:var(--fg-soft)}
+.skel{height:10px;border-radius:2px;background:linear-gradient(90deg,var(--line),transparent,var(--line));
+  background-size:200% 100%;animation:sk 1.2s linear infinite;margin:12px 0}
 @keyframes sk{0%{background-position:200% 0}100%{background-position:-200% 0}}
 @media (prefers-reduced-motion:reduce){.skel{animation:none}}
-.fail{margin:0;padding:12px 14px;border:1px solid var(--line);border-left:3px solid #b45309;
-  border-radius:var(--radius);font-size:12.48px}
-.legend{font-size:12.48px;color:var(--muted);margin:0 0 6px}
+.fail{margin:12px 0;padding:12px 0;border-top:1px solid var(--warn);border-bottom:1px solid var(--line);
+  font-size:13px;max-width:65ch}
+.legend{font-size:12.5px;color:var(--muted);margin:12px 0 6px}
+.front-method{border:0;border-top:1px solid var(--line);border-radius:0;background:transparent;padding:12px 0 0}
+.front-method summary{min-height:36px}
+.front-method p{font-size:13px;line-height:1.7}
+.front-inventory{font-size:11.5px;color:var(--muted);margin:14px 0 0;max-width:none}
+@media(max-width:760px){
+  .front-page{padding-top:18px}
+  .front-masthead,.front-lead-grid{grid-template-columns:1fr;gap:22px}
+  .front-masthead h1{font-size:31px;max-width:20ch}
+  .front-deck{font-size:16px}
+  .front-edition{border-left:0;border-top:1px solid var(--line);padding:12px 0 0}
+  .front-lead-grid{padding:22px 0 24px}
+  .front-lead-story .t{font-size:24px;max-width:none}
+  .twocol{gap:28px}
+  .front-briefbar{gap:8px}
+  form.search.front-search{flex-wrap:wrap}
+  .front-search input{flex-basis:100%}
+  .front-search button{width:100%}
+}
 </style>
 """
 
 _SCRIPT = """
-
 (() => {
   const fmt = new Intl.DateTimeFormat("zh-CN", {month: "2-digit", day: "2-digit"});
   const ago = (iso) => {
@@ -80,88 +140,152 @@ _SCRIPT = """
     return d < 45 ? d + " 天前" : fmt.format(new Date(t));
   };
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => (
-    {"&":"&amp;","<":"&lt;",">":"&gt;",'\"':"&quot;","'":"&#39;"}[c]));
+    {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  const external = (url) => typeof url === "string" && /^https?:[/][/]/i.test(url) ? url : "";
+  const node = (selector) => document.querySelector(selector);
 
   const fail = (col, message) => {
-    const box = document.querySelector(`[data-col="${col}"] .slot`);
-    document.querySelector(`[data-col="${col}"] .count`).textContent = "未取到";
+    const box = node(`[data-col="${col}"] .slot`);
+    const count = node(`[data-col="${col}"] .count`);
+    if (count) count.textContent = "未取到";
+    if (!box) return;
     box.removeAttribute("aria-busy");
     box.innerHTML = `<p class="fail"><b>这一栏没取到。</b><br>${esc(message)}<br>` +
       `<span class="muted">另一栏不受影响；页面其余部分照常可读。</span></p>`;
-  };
-
-  const render = (col, items, shape, total) => {
-    const box = document.querySelector(`[data-col="${col}"] .slot`);
-    const count = document.querySelector(`[data-col="${col}"] .count`);
-    box.removeAttribute("aria-busy");
-    if (!items.length) {
-      box.innerHTML = `<p class="legend">近 24 小时没有新条目。这是「这段时间没有」，` +
-        `不是「这个方向没有变化」。</p>`;
-      if (count) count.textContent = "0 条";
-      return;
+    if (col === "events") {
+      const lead = node("[data-front-lead]");
+      if (lead) lead.innerHTML = '<p class="legend">事件流暂不可用；<a href="/daily">先读今日完整简报</a>。</p>';
     }
-    const rows = items.map((it) => shape(it)).join("");
-    box.innerHTML = `<ul class="feed">${rows}</ul>`;
-    if (count) count.textContent = total > items.length
-      ? `显示 ${items.length} / ${total} 条` : `${items.length} 条`;
   };
 
-  const external = (url) => typeof url === "string" && /^https?:[/][/]/i.test(url) ? url : "";
+  const empty = (col) => {
+    const box = node(`[data-col="${col}"] .slot`);
+    const count = node(`[data-col="${col}"] .count`);
+    box.removeAttribute("aria-busy");
+    box.innerHTML = `<p class="legend">近 24 小时没有新条目。这是「这段时间没有」，不是「这个方向没有变化」。</p>`;
+    if (count) count.textContent = "0 条";
+  };
 
-  // Field names are the API's, not invented ones: /feed returns source_url / source_published_at /
-  // first_observed_at. The first version used url / published_at / seen_at, which would have rendered rows
-  // with no link and no date - found by reading one real response instead of assuming the shape.
   const paper = (it) => {
     const link = external(it.source_url || it.journal_url || it.url);
     const when = it.source_published_at || it.event_date || "";
     const shown = when ? "来源日期 " + when.slice(0, 10) : "来源日期未标明";
+    const topics = Array.isArray(it.technology_topics) ? it.technology_topics.slice(0, 2) : [];
+    const topicText = topics.map(t => t.label_zh || t.label_en).filter(Boolean).join(" · ");
     return `<li><span class="t">${link
       ? `<a href="${esc(link)}" rel="noopener">${esc(it.title)}</a>` : esc(it.title)}</span>
-    <span class="meta"><span class="pill">${esc(it.source || "文献")}</span>
+    <span class="meta"><span class="kind">${esc(it.source || "文献")}</span>
+    ${topicText ? `<span class="front-topic" title="规则主题关联，不代表企业能力确认">${esc(topicText)}</span>` : ""}
     <span>${esc(shown)}</span>
-    ${it.first_observed_at ? `<span>发现于 ${esc(ago(it.first_observed_at))}</span>` : ""}</span></li>`;
+    ${it.first_observed_at ? `<span>首次发现 ${esc(ago(it.first_observed_at))}</span>` : ""}</span></li>`;
   };
 
-  // Two clocks, printed as two clocks: the world's date (or 生效 when a contract start is in the future) and when
-  // we saw it. The column used to print only `date`, so three procurement awards showed "2027-01-01" with no
-  // explanation of what that date was.
-  //
-  // The identity chip is the bridge from an event to the thing it is about: K/P/Z/MDR numbers link into our own
-  // /device page (which can look them up), patents and NIH projects link to the register. Measured 2026-12-11:
-  // 93.4% of events carry such a number, so the chip is usually there - and when it is not, saying "无编号" is
-  // better than an empty space a reader reads as a bug.
   const DEVICE_KINDS = {"510k": "K 号", pma: "PMA", recall: "召回号", mdr: "MDR"};
   const identity = (it) => {
     const id = it.identity || {};
-    if (!id.value) {
-      return id.kind === "media" ? `<span class="muted">媒体 · 无编号</span>` : "";
-    }
-    const href = external(id.url) || (DEVICE_KINDS[id.kind]
-      ? `/device?query=${encodeURIComponent(id.value)}` : "");
+    if (!id.value) return id.kind === "media" ? `<span class="muted">媒体 · 无编号</span>` : "";
     if (id.kind === "notice" && it.source === "fda_device_alerts") return "";
+    let href = external(id.url) || (DEVICE_KINDS[id.kind]
+      ? `/device?query=${encodeURIComponent(id.value)}` : "");
+    // Some event payloads carry a duplicated patent prefix in identity.url. The event's own URL already resolves;
+    // prefer it only when it contains the exact patent identifier. Never construct or repair an unrelated identity.
+    const eventUrl = external(it.url);
+    if (id.kind === "patent" && eventUrl && eventUrl.includes(String(id.value))) href = eventUrl;
     const text = `${DEVICE_KINDS[id.kind] || (id.kind === "notice" ? "通告号" : id.kind)} ${id.value}`;
-    return href
-      ? `<a class="idchip" href="${esc(href)}" rel="noopener">${esc(text)}</a>`
+    return href ? `<a class="idchip" href="${esc(href)}" rel="noopener">${esc(text)}</a>`
       : `<span class="idchip plain">${esc(text)}</span>`;
   };
 
-  const event = (it) => {
+  const story = (it, lead = false) => {
     const world = it.listing_date ? `公布 ${it.listing_date}` :
-      it.date ? (it.date_in_future ? `生效 ${it.date}` : it.date) : "";
-    const seen = it.detected_at ? ago(it.detected_at) : "";
-    return `<li><span class="t">${external(it.url)
-      ? `<a href="${esc(it.url)}" rel="noopener">${esc(it.title)}</a>` : esc(it.title)}</span>
-    <span class="meta"><span class="pill">${esc(it.label || it.event_type || "事件")}</span>
-    ${it.title_collisions > 1
-      ? `<span class="pill dup" title="还有 ${it.title_collisions - 1} 条事件与它同标题，标题分不开它们">&#215;${it.title_collisions}</span>`
-      : ""}
-    ${identity(it)}
-    ${world ? `<span>${esc(world)}</span>` : ""}
-    ${seen ? `<span class="muted">发现于 ${esc(seen)}</span>` : ""}
-    <span class="muted">${esc(it.source || "")}</span></span></li>`;
+      it.date ? (it.date_in_future ? `生效 ${it.date}` : `来源日期 ${it.date}`) : "来源日期未标明";
+    const seen = it.detected_at ? `首次发现 ${ago(it.detected_at)}` : "首次发现时间未标明";
+    const title = external(it.url) ? `<a href="${esc(it.url)}" rel="noopener">${esc(it.title)}</a>` : esc(it.title);
+    const tag = lead ? "article" : "li";
+    return `<${tag} class="${lead ? "front-lead-story" : "front-story"}">
+      ${lead ? '<p class="front-lead-label">今日首条 · 产品与企业变化优先</p>' : ""}
+      <span class="t">${title}</span>
+      <span class="meta"><span class="kind">${esc(it.label || it.event_type || "事件")}</span>
+      ${it.title_collisions > 1 ? `<span class="dup" title="相同标题的事件数">×${it.title_collisions}</span>` : ""}
+      ${identity(it)}<span>${esc(world)}</span><span>${esc(seen)}</span>
+      <span class="source">${esc(it.source || "")}</span></span></${tag}>`;
   };
 
-  const load = async (col, url, shape) => {
+  const typeRank = (it) => {
+    const type = String(it.event_type || "");
+    if (["product_launch", "product_clearance", "regulatory_clearance", "pma", "510k"].includes(type)) return 0;
+    if (["corporate_change", "investment", "procurement_award", "clinical_result"].includes(type)) return 1;
+    if (type === "safety_event") return 2;
+    if (type === "patent") return 3;
+    return 1.5;
+  };
+  const sourceRank = (it) => {
+    const source = String(it.source || "").toLowerCase();
+    if (/medtech|massdevice|medicaldevice|fierce/.test(source)) return 0;
+    if (/prnews|businesswire|globenewswire/.test(source)) return 2;
+    return 1;
+  };
+  const rankedEvents = (items) => [...items].sort((a, b) => {
+    const lane = typeRank(a) - typeRank(b);
+    if (lane) return lane;
+    const importance = Number(b.importance || 0) - Number(a.importance || 0);
+    if (importance) return importance;
+    const source = sourceRank(a) - sourceRank(b);
+    if (source) return source;
+    return String(b.detected_at || "").localeCompare(String(a.detected_at || ""));
+  });
+  const group = (label, items) => items.length ? `<section class="feed-group"><h3>${esc(label)}</h3>` +
+    `<ul class="feed">${items.map(it => story(it)).join("")}</ul></section>` : "";
+
+  const renderPapers = (data) => {
+    const items = data.items || [];
+    if (!items.length) { empty("papers"); return; }
+    const box = node('[data-col="papers"] .slot');
+    box.removeAttribute("aria-busy");
+    box.innerHTML = `<ul class="feed">${items.map(paper).join("")}</ul>`;
+    const count = node('[data-col="papers"] .count');
+    count.textContent = data.total > items.length ? `显示 ${items.length} / ${data.total} 条` : `${items.length} 条`;
+  };
+
+  const renderEvents = (data) => {
+    const items = data.items || data.events || [];
+    const total = Number(data.total ?? items.length);
+    const summary = node("[data-front-event-summary]");
+    const types = data.by_type || {};
+    if (summary) {
+      const parts = [`近 24 小时首次发现 ${total} 条`];
+      if (types.product_launch) parts.push(`产品动态 ${types.product_launch}`);
+      if (types.corporate_change) parts.push(`企业变化 ${types.corporate_change}`);
+      if (types.safety_event) parts.push(`安全 ${types.safety_event}`);
+      if (types.patent) parts.push(`专利 ${types.patent}`);
+      summary.textContent = parts.join(" · ");
+    }
+    if (!items.length) {
+      empty("events");
+      const lead = node("[data-front-lead]");
+      if (lead) lead.innerHTML = '<p class="legend">近 24 小时没有首次发现的事件。这不等于行业没有变化；请查看数据覆盖与采集状态。</p>';
+      return;
+    }
+    const ranked = rankedEvents(items);
+    const leadItem = ranked[0];
+    const remainder = ranked.slice(1);
+    const lead = node("[data-front-lead]");
+    if (lead) lead.innerHTML = story(leadItem, true);
+
+    const business = remainder.filter(it => typeRank(it) < 1.5).slice(0, 5);
+    const other = remainder.filter(it => typeRank(it) === 1.5).slice(0, 2);
+    const safety = remainder.filter(it => it.event_type === "safety_event").slice(0, 4);
+    const patents = remainder.filter(it => it.event_type === "patent").slice(0, 3);
+    const visible = 1 + business.length + other.length + safety.length + patents.length;
+    const box = node('[data-col="events"] .slot');
+    box.removeAttribute("aria-busy");
+    box.innerHTML = group("产品、企业与临床", business) + group("其他行业事件", other) +
+      group("安全与监管", safety) + group("知识产权", patents);
+    const count = node('[data-col="events"] .count');
+    count.textContent = total > visible ? `显示 ${visible} / ${total} 条` : `${visible} 条`;
+  };
+
+  const load = async (col, url, render) => {
     try {
       const response = await fetch(url, {headers: {"Accept": "application/json"},
         signal: window.AbortSignal?.timeout?.(20000)});
@@ -169,62 +293,82 @@ _SCRIPT = """
       const data = await response.json();
       const items = data.items || data.events;
       if (!Array.isArray(items)) throw new Error("没有收到预期的条目列表");
-      render(col, items, shape, data.total);
+      render(data);
     } catch (error) {
       fail(col, error.message || String(error));
     }
   };
 
-  // The window is printed in the column head; the query uses the same window so the two cannot disagree.
+  // Both lanes share one observed-time window. The event request reads the full bounded window before placing lanes;
+  // the first 14 arrival-ordered rows hid current product news behind a same-source patent backlog.
   const DAYS = 1;
-  load("papers", `/api/radar/feed?record_type=publication&limit=14&scope=observed&tier=HIGH_RELEVANCE&admission_days=${DAYS}`, paper);
-  load("events", `/api/radar/events?days=${DAYS}&limit=14&basis=detected`, event);
+  load("papers", `/api/radar/feed?record_type=publication&limit=8&scope=observed&tier=HIGH_RELEVANCE&admission_days=${DAYS}`, renderPapers);
+  load("events", `/api/radar/events?days=${DAYS}&limit=200&basis=detected`, renderEvents);
 
+  const now = new Date();
   const stamp = document.getElementById("two-col-stamp");
-  if (stamp) stamp.textContent = "最近一次刷新 " + new Date().toLocaleTimeString("zh-CN",
+  if (stamp) stamp.textContent = "页面载入 " + now.toLocaleTimeString("zh-CN",
     {hour: "2-digit", minute: "2-digit"});
+  const day = document.getElementById("front-day");
+  if (day) day.textContent = now.toLocaleDateString("zh-CN", {year:"numeric", month:"long", day:"numeric", weekday:"long"});
 })();
 """
 
 
 def first_screen(*, counters: Sequence[tuple[str, int]] = (),
                   search_action: str = "/search") -> str:
-    """The two-column front door. The shell is meaningful without JavaScript; the JS only fills it."""
-    # Nine numbers fit in a dict and do not fit on a line. The masthead keeps the four a reader can act on;
-    # the rest live on /sources, where they are explained. Order is fixed here so the line does not reshuffle
-    # when a count becomes zero.
+    """A newspaper-style front door whose shell remains useful before either feed resolves."""
     preferred = ("设备注册", "观测", "事件", "研究记录", "批文语料")
     lookup = dict(counters)
     ordered = [(label, lookup[label]) for label in preferred if lookup.get(label)]
     numbers = " · ".join(f"{label} {int(value):,}" for label, value in ordered)
-    numbers = (numbers + " · ") if numbers else ""
     body = f"""
-<h1>一手变化，两栏并读</h1>
-<p class="legend">左栏是产业公开出版了什么，右栏是监管、专利、采购与安全通告里发生了什么。
-两栏均按首次发现时间筛选，来源日期可能更早。</p>
-<form class="search" method="get" action="{search_action}" role="search" style="margin:0 0 6px">
-  <input type="search" name="q" placeholder="输入 K 号、DI、公司、产品或一个技术问题"
-         aria-label="搜索" autocomplete="off">
-  <button type="submit">查看</button>
-</form>
-<p class="legend">{numbers}<span id="two-col-stamp" class="muted"></span></p>
-<div class="front-jump"><a href="#front-papers">文献 ↓</a><a href="#front-events">行业事件 ↓</a></div>
+<div class="front-page">
+<section class="front-masthead" aria-labelledby="front-title">
+  <div>
+    <p class="front-kicker">MedRadar / Medical Device Intelligence</p>
+    <h1 id="front-title">今天，哪些变化值得<span class="front-nowrap">研发关注？</span></h1>
+    <p class="front-deck">先读产品与企业变化，再看安全、专利和新文献。所有条目按首次发现归栏，
+      来源日期可能更早；需要深入时，直接沿产品、企业与原始证据继续研究。</p>
+  </div>
+  <aside class="front-edition" aria-label="今日版本">
+    <p class="front-day" id="front-day">今日技术情报</p>
+    <p>不是数据库首页，而是一张研发工作台。<br>重要内容先出现，未知与缺口不隐藏。</p>
+    <a href="/daily">读今日完整简报 →</a>
+  </aside>
+</section>
+<section class="front-lead-grid" aria-label="今日首条与产品研究">
+  <div data-front-lead aria-live="polite">
+    <p class="front-lead-label">今日首条 · 正在读取</p>
+    <div class="skel" style="width:92%"></div><div class="skel" style="width:68%"></div>
+  </div>
+  <aside class="front-research" aria-labelledby="research-entry">
+    <p class="front-section-label">Research desk</p>
+    <h2 id="research-entry">研究一个产品或竞争对手</h2>
+    <p class="front-search-note">输入 K 号、PMA、DI、公司、产品名或技术问题。</p>
+    <form class="search front-search" method="get" action="{search_action}" role="search">
+      <input type="search" name="q" placeholder="例如 K213799、P200029、Medtronic"
+             aria-label="搜索产品、企业或技术" autocomplete="off">
+      <button type="submit">研究</button>
+    </form>
+    <ul class="front-research-links">
+      <li><a href="/device?query=K213799&amp;from=search"><span>查器械<small>批文、规格、失效与相关研究</small></span><span class="arrow">↗</span></a></li>
+      <li><a href="/research"><span>读主动研究档案<small>技术事实、未知问题与证据</small></span><span class="arrow">→</span></a></li>
+      <li><a href="/compare"><span>对比企业<small>沿同一口径看竞争活动</small></span><span class="arrow">→</span></a></li>
+      <li><a href="/map"><span>打开技术图谱<small>从技术主题回到关联证据</small></span><span class="arrow">→</span></a></li>
+    </ul>
+  </aside>
+</section>
+<div class="front-briefbar">
+  <a href="/daily">今天的编辑判断与完整日报 →</a>
+  <span class="front-summary" data-front-event-summary>正在读取近 24 小时的事件分布</span>
+</div>
+<div class="front-jump"><a href="#front-events">行业变化 ↓</a><a href="#front-papers">研究文献 ↓</a></div>
 <div class="twocol">
-  <section class="col" id="front-papers" data-col="papers" aria-labelledby="col-papers">
-    <div class="colhead">
-      <h2 id="col-papers">文献 · 近 24 小时</h2>
-      <span class="why">新发现的高相关文献</span>
-      <span class="count">载入中</span>
-    </div>
-    <div class="slot" aria-busy="true" aria-live="polite">
-      <div class="skel" style="width:88%"></div><div class="skel" style="width:64%"></div>
-      <div class="skel" style="width:79%"></div><div class="skel" style="width:71%"></div>
-    </div>
-  </section>
   <section class="col" id="front-events" data-col="events" aria-labelledby="col-events">
     <div class="colhead">
-      <h2 id="col-events">事件 · 近 24 小时</h2>
-      <span class="why">新发现的行业动态</span>
+      <h2 id="col-events">行业变化 · 近 24 小时</h2>
+      <span class="why">产品与企业优先，安全和专利分栏</span>
       <span class="count">载入中</span>
     </div>
     <div class="slot" aria-busy="true" aria-live="polite">
@@ -232,25 +376,36 @@ def first_screen(*, counters: Sequence[tuple[str, int]] = (),
       <div class="skel" style="width:91%"></div><div class="skel" style="width:60%"></div>
     </div>
   </section>
+  <section class="col" id="front-papers" data-col="papers" aria-labelledby="col-papers">
+    <div class="colhead">
+      <h2 id="col-papers">研究文献 · 近 24 小时</h2>
+      <span class="why">新发现的高相关作品与主题关联</span>
+      <span class="count">载入中</span>
+    </div>
+    <div class="slot" aria-busy="true" aria-live="polite">
+      <div class="skel" style="width:88%"></div><div class="skel" style="width:64%"></div>
+      <div class="skel" style="width:79%"></div><div class="skel" style="width:71%"></div>
+    </div>
+  </section>
 </div>
-<details class="legend"><summary>怎么看这两栏</summary>
-两栏各自取数、各自失败，任一栏暂时不可用时仍可阅读另一栏。每栏最多列出 14 条。
-文献按作品合并，事件按记录展示。同题的事件可能有不同编号，× 表示当前列表中相同标题的条数。</details>
+<details class="front-method legend"><summary>这份首页怎样排序，时间又该怎么读</summary>
+<p>产品、企业、临床事件先于批量安全通告与专利；同一组内使用系统已有重要性，同分时专业行业媒体先于通稿聚合，
+  再按首次发现时间排序。这是编辑呈现规则，不是新的技术判断。两栏各自取数、各自失败，任一栏暂时不可用时另一栏仍可阅读。</p>
+<p>「来源日期」来自原始记录；「首次发现」是 MedRadar 第一次看到它的时间。今天发现的旧文件不会被写成今天发生。
+  文献按作品合并，事件按记录展示；完整口径与覆盖边界见 <a href="/sources">数据覆盖</a>。</p>
+</details>
+<p class="front-inventory">{numbers + " · " if numbers else ""}<span id="two-col-stamp"></span>
+  · <a href="/sources">数据口径与已知缺口</a></p>
+</div>
 """
-    # `layout(scripts=...)` wraps its argument in a plain <script> tag, so the module lives inside `body` where
-    # it can declare its own `type="module"`. Passing it as `scripts` produced `</script></script>` - measured.
-    return layout(title="MedRadar · 一手变化，两栏并读",
+    # layout(scripts=...) adds its own script element; the module therefore stays in the body as one complete tag.
+    return layout(title="MedRadar · 今日技术情报",
                   body=body + _STYLE + '<script type="module">' + _SCRIPT + "</script>",
                   active="device")
 
 
 def radar_counters(ledger_path) -> list[tuple[str, int]]:
-    """The four numbers in the masthead, read from the ledger.
-
-    Three COUNT(*) over 82k/2k/25 rows: measured at 3-6 ms warm, which is why they are read per render rather
-    than cached - a cached count on the front door is a claim about the past, and this repository has already
-    paid for that mistake once (the stale brief on round 431).
-    """
+    """Read the small set of inventory counts shown below the editorial content."""
     import sqlite3
     from pathlib import Path as _Path
 
