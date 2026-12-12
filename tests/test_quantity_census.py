@@ -174,6 +174,17 @@ def test_contrast_word_after_both_values_explains():
     assert said != ""
 
 
+def test_contrast_word_in_a_later_sentence_does_not_explain():
+    """两个数分处两句、对比词只在后一句——不算说清，必须返回空串。
+
+    第 144 轮：既有用例只覆盖「对比词在另一句」的一种形态（317 个，14 个。其中…）。
+    若 disambiguated 退化成「全文里找对比词」，下面这种「317 个。14 个，分别计数。」
+    会被记成已说清，含混清单被静默掏空——正是这个函数要防的错。
+    """
+    html = "<p>317 个。14 个，分别计数。</p>"
+    assert disambiguated(html, ["317", "14"]) == ""
+
+
 def test_fewer_than_two_distinct_values_are_never_explained():
     """少于两个不同值时返回空串——单值名词谈不上「含混」，更谈不上「已说清」。
 
