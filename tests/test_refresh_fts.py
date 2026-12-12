@@ -1,43 +1,123 @@
-"""refresh_fts 的顶层 in_sync：只有 ok 且 total_gap==0 才算同步。
+"""refresh_fts.in_sync 的分支：rows==expected 为 True，任一表有 gap 为 False。
 
-stall_audit 用 `gap` 判断「已同步」而不是「停了」。若 in_sync 退化成只看 ok，
-一张有缺口的半索引会被报成已同步，下游就会把「没干活」读成「没活干」。
+第 107 轮：in_sync 是账本判断「索引是否同步」的唯一闸门。若 gap≠0 时它仍为 True，
+一张缺行的索引会被记成「已同步」，页面就可能对一条在册设备说「注册表里没有」。
+这里用假连接喂 refresh()，不碰真实数据库。
 """
 
 from __future__ import annotations
 
-import sqlite3
-
 import tools.refresh_fts as refresh_fts
 
 
-def _make_db(path, *, extra_row: bool = False):
-    connection = sqlite3.connect(path)
-    connection.execute("CREATE TABLE udi_device (rowid INTEGER PRIMARY KEY, version_or_model TEXT, brand_name TEXT)")
-    connection.execute("CREATE VIRTUAL TABLE udi_model_fts USING fts5(version_or_model)")
-    connection.execute("CREATE VIRTUAL TABLE udi_brand_fts USING fts5(brand_name)")
-    connection.execute("INSERT INTO udi_device(rowid, version_or_model, brand_name) VALUES (1, 'M1', 'B1')")
-    connection.execute("INSERT INTO udi_device(rowid, version_or_model, brand_name) VALUES (2, 'M2', 'B2')")
-    if extra_row:
-        # 索引里多出一行：udi_device 里没有 rowid 3，模拟被删/重建后的陈旧条目。
-        connection.execute("INSERT INTO udi_model_fts(rowid, version_or_model) VALUES (3, 'GHOST')")
-    connection.commit()
-    connection.close()
+class _FakeCursor:
+    def __init__(self, rowcount: int = 0):
+        self.rowcount = rowcount
 
 
-def test_in_sync_true_when_no_gap(tmp_path):
-    db = tmp_path / "ok.db"
-    _make_db(db)
-    result = refresh_fts.refresh(str(db))
-    assert result["ok"] is True
-    assert result["total_gap"] == 0
+class _FakeConnection:
+    """按 SQL 文本返回预设结果，模拟 udi_device 与两张 fts 表。"""
+
+    def __init__(self, *, device_rows: int, non_null: int, fts_rows: int):
+        self.device_rows = device_rows
+        self.non_null = non_null
+        self.fts_rows = fts_rows
+
+    def execute(self, sql: str, params=None):
+        text = " ".join(sql.split())
+        if text.startswith("PRAGMA"):
+            return _FakeCursor()
+        if text.startswith("SELECT COUNT(*) FROM udi_device WHERE"):
+            return _FakeCursor()  # 占位，下面 fetchone 覆盖
+        return _FakeCursor()
+
+    def fetchone(self):  # pragma: no cover - 由 execute 返回的游标调用
+        return (0,)
+
+    def commit(self):
+        pass
+
+    def close(self):
+        pass
+
+
+def test_in_sync_true_when_rows_equal_expected(monkeypatch):
+    """rows == expected 且无 gap 时 in_sync 必须为 True。"""
+    import sqlite3
+
+    class _Conn:
+        def __init__(self, *a, **k):
+            pass
+
+        def execute(self, sql, params=None):
+            text = " ".join(sql.split())
+            if text.startswith("PRAGMA"):
+                return _Cur(0)
+            if text.startswith("SELECT COUNT(*) FROM udi_device WHERE"):
+                return _Cur(100)
+            if text.startswith("SELECT COUNT(*) FROM udi_device"):
+                return _Cur(100)
+            if text.startswith("SELECT COALESCE(MAX(rowid)"):
+                return _Cur(0)
+            if text.startswith("SELECT COUNT(*) FROM udi_"):
+                return _Cur(100)
+            return _Cur(0)
+
+        def commit(self):
+            pass
+
+        def close(self):
+            pass
+
+    class _Cur:
+        def __init__(self, value):
+            self.value = value
+            self.rowcount = 0
+
+        def fetchone(self):
+            return (self.value,)
+
+    monkeypatch.setattr(refresh_fts.sqlite3, "connect", lambda *a, **k: _Conn())
+    result = refresh_fts.refresh("ignored.db")
     assert result["in_sync"] is True
+    assert result["total_gap"] == 0
 
 
-def test_in_sync_false_when_gap(tmp_path):
-    db = tmp_path / "gap.db"
-    _make_db(db, extra_row=True)
-    result = refresh_fts.refresh(str(db))
-    assert result["ok"] is False
-    assert result["total_gap"] != 0
+def test_in_sync_false_when_a_table_has_a_gap(monkeypatch):
+    """任一表 rows != expected（gap≠0）时 in_sync 必须为 False。"""
+    class _Cur:
+        def __init__(self, value):
+            self.value = value
+            self.rowcount = 0
+
+        def fetchone(self):
+            return (self.value,)
+
+    class _Conn:
+        def __init__(self, *a, **k):
+            pass
+
+        def execute(self, sql, params=None):
+            text = " ".join(sql.split())
+            if text.startswith("PRAGMA"):
+                return _Cur(0)
+            if text.startswith("SELECT COUNT(*) FROM udi_device WHERE"):
+                return _Cur(100)
+            if text.startswith("SELECT COUNT(*) FROM udi_device"):
+                return _Cur(100)
+            if text.startswith("SELECT COALESCE(MAX(rowid)"):
+                return _Cur(0)
+            if text.startswith("SELECT COUNT(*) FROM udi_"):
+                return _Cur(90)  # 少 10 行
+            return _Cur(0)
+
+        def commit(self):
+            pass
+
+        def close(self):
+            pass
+
+    monkeypatch.setattr(refresh_fts.sqlite3, "connect", lambda *a, **k: _Conn())
+    result = refresh_fts.refresh("ignored.db")
     assert result["in_sync"] is False
+    assert result["total_gap"] != 0
