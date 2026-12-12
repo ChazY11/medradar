@@ -10,6 +10,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
+from medradar.radar.source_health import normalize_manufacturer
 from tools.ops.quantity_census import census, checked_nouns, disambiguated
 
 
