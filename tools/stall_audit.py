@@ -79,8 +79,12 @@ def audit(directory: str | Path | None = None, *, nights: int = 3) -> dict[str, 
             # `udi_model_fts` rows == expected == 5,258,131，0 新增正是同步完成后的正确答案。
             # 现在它自己报 `gap`：gap 为 0 说明「已同步」，不是「停了」。
             if "gap" in counts and int(counts.get("gap") or 0) == 0:
-                in_sync.append({"step": step, "streak": streak, "counts": counts})
-                continue
+                # 第 114 轮：只看最新一晚的 gap==0 不够。history 里前几晚仍有 gap，说明索引还在追赶，
+                # 不是「已同步」。只有整段 history 的 gap 都为 0 才算同步。
+                history = row.get("history") or []
+                if all(int(h.get("gap") or 0) == 0 for h in history):
+                    in_sync.append({"step": step, "streak": streak, "counts": counts})
+                    continue
             if refused > 0:
                 refused_rows.append({"step": step, "streak": streak, "counts": counts, "refused": refused})
                 continue
