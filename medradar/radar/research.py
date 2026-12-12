@@ -149,12 +149,16 @@ def _regulatory_section(store: sqlite3.Connection, radar: sqlite3.Connection, su
         if _has_table(store, "fda_document_section") and _has_table(store, "fda_document") else 0
     facts: list[str] = []
     evidence: list[dict[str, Any]] = []
-    if link:
+    if link and link["url"]:
         facts.append(f"原件 {link['url']} · HTTP {link['http_status']} · "
                      f"{link['content_bytes'] or 0:,} 字节 · 核于 {link['checked_at']}")
         evidence.append({"table": "pdf_link_check", "key": subject})
         if link["http_status"] != 200:
             facts.append("原件不可取——这是 FDA 未公开，不是我们的链接规则错")
+    elif link:
+        # 有核验行但没有 URL：这是「没找到原件」，不是「原件是 None」。
+        facts.append(f"未记录原件 URL（HTTP {link['http_status']}，核于 {link['checked_at']}）")
+        evidence.append({"table": "pdf_link_check", "key": subject})
     if sections:
         facts.append(f"已归档正文段落 {sections} 段（fda_document_section）")
         evidence.append({"table": "fda_document_section", "key": subject, "rows": sections})
