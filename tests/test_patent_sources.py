@@ -68,6 +68,21 @@ def test_render_markdown_says_zero_available_when_no_source_works():
     assert "3 个源" in page or "3 个候选" in page
 
 
+def test_render_markdown_counts_exactly_one_ok_source():
+    """只有一个源 verdict 为 ok 时，页首必须写「1 个可用」——不能把候选数当可用数。"""
+    from tools.patent_sources import render_markdown
+
+    rows = [
+        {"key": "google", "label": "Google Patents", "verdict": "ok", "reason": "HTTP 200"},
+        {"key": "epo", "label": "EPO OPS", "verdict": "needs-key", "reason": "HTTP 403"},
+        {"key": "patentsview", "label": "PatentsView", "verdict": "gone", "reason": "NXDOMAIN"},
+    ]
+    page = render_markdown(rows, generated_at="2026-12-05T00:00:00Z")
+    assert "1 个可用" in page
+    assert "3 个可用" not in page
+    assert "0 个可用" not in page
+
+
 def test_render_markdown_with_empty_rows_still_says_zero_available():
     """探测一行都没产出（rows 为空）时，页首仍要写「0 个可用」，不能崩也不能留空。
 
