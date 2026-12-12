@@ -207,6 +207,18 @@ def test_three_values_all_present_without_contrast_word_are_not_explained():
     assert disambiguated(html, ["317", "14", "22"]) == ""
 
 
+def test_contrast_word_in_another_sentence_does_not_explain_two_values():
+    """两个数在同一句、对比词却在另一句——不算说清，必须返回空串。
+
+    第 196 轮：disambiguated 逐句扫描，判据是「同一句里 len(present)==len(wanted)
+    且有对比词」。若未来把 any(marker) 提到句外（先找对比词再找数），
+    「集团其它法人 317 个，法人 14 个。扫过 946 个产品码。」会被误判说清，
+    含混静默消失——正是它要防的错。
+    """
+    html = "<p>集团其它法人 317 个，法人 14 个。扫过 946 个产品码。</p>"
+    assert disambiguated(html, ["317", "14"]) == ""
+
+
 def test_three_values_all_present_with_contrast_word_are_explained():
     """三个数全在同一句、且有对比词——必须返回那句原文（非空）。
 
