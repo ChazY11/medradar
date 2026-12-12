@@ -1174,20 +1174,41 @@ def main(argv: list[str] | None = None) -> int:
     ROOT.mkdir(parents=True, exist_ok=True)
     ASKPASS.write_text("@type C:\\evo\\.ghtoken\r\n", encoding="ascii")
 
-    # 单实例：第 295 轮实测曾同时起了两个 python（我重启任务时），两个循环会抢分支、抢账本。
-    # 用 pid 文件判活——第二个实例直接退出，不报错（计划任务重启时不算失败）。
+    # 单实例：第 319 轮实测又出现两个 python 同时跑（pid 1448 空转、pid 2740 干活），
+    # 两个循环会抢分支、抢账本——而此刻没人在旁边看。
+    # 旧写法是"先读再写"：两个实例可以**同时**通过"没有活着的持有者"这一步，然后各自写锁。
+    # 现在用 O_CREAT|O_EXCL 让"创建或失败"在内核里成为一次原子判断；
+    # 陈旧锁（持有者已死）才由我们显式清理，且只重试一次。
     lock = ROOT / ".lock"
-    if lock.is_file():
+
+    def _owner_alive(pid: int) -> bool:
+        if not pid:
+            return False
+        code, out = run(["tasklist", "/FI", f"PID eq {pid}", "/NH"], cwd=ROOT, timeout=30)
+        return code == 0 and str(pid) in out and "python" in out.lower()
+
+    for _attempt in range(2):
         try:
-            other = int(lock.read_text(encoding="utf-8").strip() or "0")
-        except ValueError:
-            other = 0
-        if other and other != os.getpid():
-            code, out = run(["tasklist", "/FI", f"PID eq {other}", "/NH"], cwd=ROOT, timeout=30)
-            if str(other) in out and "python" in out.lower():
-                log(f"已有实例在跑（pid {other}），本实例退出")
+            fd = os.open(str(lock), os.O_CREAT | os.O_EXCL | os.O_WRONLY)
+        except FileExistsError:
+            try:
+                held_by = int(lock.read_text(encoding="utf-8").strip() or "0")
+            except (OSError, ValueError):
+                held_by = 0
+            if _owner_alive(held_by):
+                log(f"已有实例在跑（pid {held_by}），本实例退出")
                 return 0
-    lock.write_text(str(os.getpid()), encoding="utf-8")
+            # 陈旧锁：持有者已经不在了，清掉再来一次（只这一次）。
+            log(f"清掉陈旧锁（原 pid {held_by} 已不在）")
+            try:
+                lock.unlink()
+            except OSError:
+                pass
+            continue
+        else:
+            with os.fdopen(fd, "w", encoding="utf-8") as handle:
+                handle.write(str(os.getpid()))
+            break
 
     state = read_state()
 
