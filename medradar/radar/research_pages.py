@@ -116,36 +116,14 @@ def index_body(ledger_path: str | Path, *, limit: int = 50) -> str:
 
 
 def detail_body(ledger_path: str | Path, subject: str) -> str | None:
-    """One record, section by section. Every section prints its status before its facts."""
+    """Read the stored payload here; keep its progressive presentation in a separate, reviewable component.
+
+    The reader accepts both the legacy table/key evidence and newer source_url / quotation / specification fields.
+    A missing subject still returns None so the existing route keeps its 404 contract.
+    """
     payload = report(ledger_path, subject)
     if payload is None:
         return None
-    facts = int(payload.get("facts_count") or 0)
-    gaps = int(payload.get("gaps_count") or 0)
-    evidence = int(payload.get("evidence_count") or 0)
-    parts = [f'<h1>{_esc(payload.get("title") or subject)}</h1>',
-             f'<p class="small muted">提交号 {_esc(subject)} · 生成于 {_esc(payload.get("generated_at"))} · '
-             f'事实 {facts} · 缺口 {gaps} · 证据 {evidence} · '
-             f'<a href="/research">全部研究记录</a></p>']
-    for section in payload.get("sections") or []:
-        status = str(section.get("status") or UNKNOWN)
-        parts.append(f'<h2>{_esc(section.get("title"))} '
-                     f'<span class="tag">{_esc(STATUS_LABEL.get(status, status))}</span></h2>')
-        if section.get("facts"):
-            parts.append("<ul>" + "".join(f"<li>{_esc(fact)}</li>" for fact in section["facts"]) + "</ul>")
-        if section.get("gap"):
-            parts.append(f'<p class="small muted">{_esc(section["gap"])}</p>')
-        if section.get("evidence"):
-            items = []
-            for item in section["evidence"]:
-                table = _esc(item.get("table"))
-                key = _esc(item.get("key"))
-                rows = item.get("rows")
-                suffix = f" · {int(rows):,} 行" if isinstance(rows, int) else ""
-                items.append(f"<li><code>{table}</code> · key {key}{suffix}</li>")
-            parts.append('<p class="small muted">证据来源：</p><ul class="small muted">'
-                         + "".join(items) + "</ul>")
-    parts.append('<p class="small muted">这份记录不含推断性结论：它列出能指到行的事实，'
-                 '以及查不到的原因。技术原理、结构与工艺需要读原件，见「监管依据」一节。</p>')
-    return "".join(parts)
+    from .research_experience import render_report
 
+    return render_report(payload, subject=subject)
