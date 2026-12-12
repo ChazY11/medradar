@@ -208,6 +208,19 @@ def test_basis_file_yields_the_nouns_it_mentions(tmp_path: Path):
     assert {"在研试验", "注册证", "产品码"} <= nouns
 
 
+def test_contrast_word_between_two_values_still_explains():
+    """两个数同句且含对比词时，必须返回该句——这是「已说清」的正例，防止闸门退化成永远返回空串。
+
+    第 231 轮：第 229/230 轮连续收紧 disambiguated()，若收紧过头（例如要求对比词
+    必须紧邻数字），真实已说清的句子会被误报成含混，census 的 ambiguous 列表会
+    充满假阳性。这条正例守住闸门的下界。
+    """
+    html = "<p>扫过 946 个产品码，注册表里有 5,229 个。</p>"
+    said = disambiguated(html, ["946", "5,229"])
+    assert said != "", said
+    assert "946" in said and "5,229" in said
+
+
 def test_two_values_without_a_contrast_word_are_not_explained():
     """同一句里两个数、却没有对比词——这是含混，必须返回空串。
 
