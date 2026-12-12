@@ -207,6 +207,19 @@ def test_three_values_all_present_without_contrast_word_are_not_explained():
     assert disambiguated(html, ["317", "14", "22"]) == ""
 
 
+def test_three_values_all_present_with_contrast_word_are_explained():
+    """三个数全在同一句、且有对比词——必须返回那句原文（非空）。
+
+    第 193 轮只测了「三值全在但无对比词→空串」的反例，没测正例。disambiguated
+    的判据是 len(present)==len(wanted) and any(marker)；若 len(present) 退化成
+    >=2，三值含混会被静默记成已说清——正是它要防的错。
+    """
+    html = "<p>扫过 946 个产品码，注册表里有 5,229 个，还差 2,040 条。</p>"
+    said = disambiguated(html, ["946", "5,229", "2,040"])
+    assert said != ""
+    assert "946" in said and "5,229" in said and "2,040" in said
+
+
 def test_contrast_word_in_another_sentence_does_not_explain():
     """两个数在同一句、对比词却在另一句——不算说清，必须返回空串。
 
