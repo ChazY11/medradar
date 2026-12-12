@@ -11,7 +11,7 @@ from __future__ import annotations
 from pathlib import Path
 
 from medradar.radar.source_health import normalize_manufacturer
-from tools.ops.quantity_census import census, checked_nouns, disambiguated
+from tools.ops.quantity_census import census, checked_nouns, disambiguated, quantity_rows
 
 
 def test_normalize_manufacturer_empty_input_stays_empty():
