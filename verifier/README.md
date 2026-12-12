@@ -1,3 +1,4 @@
 # Verifier index
 
 - 2026-11-01 — `v1`: initial acceptance criteria for legacy regressions, real SEC/procurement ingestion, point-in-time features, rolling-origin evaluation, forecast registry and reproducible delivery. Verify with `python3 verifier/v1/verify.py`; append every result under `verifier/runs/`.
+- 2026-12-12 — `v4`: PRODUCT DEFECT OFFENSIVE-001 acceptance for #574, built on #773. Adds regulatory-predicate versus external-measurement relation types, migration/readback, stale-edge deletion, the K263007 direct-predicate sample and shifted-font OCR eligibility. Unlike v1 this measures document-relationship correctness, not forecasting. It explicitly does not claim production UI or K263827 recovery. The #572 v2/v3 search criteria remain in their independent worktree. Run `python3 verifier/v4/verify.py`; results append to `product-defect-offensive-v4.txt`.

@@ -46,6 +46,7 @@ CREATE TABLE IF NOT EXISTS k510_lineage (
     evidence        TEXT,
     extracted_at    TEXT NOT NULL,
     source          TEXT NOT NULL DEFAULT 'corpus510k',
+    relation_type   TEXT NOT NULL DEFAULT 'regulatory_predicate',
     PRIMARY KEY (subject_k, predicate_k)
 );
 CREATE INDEX IF NOT EXISTS k510_lineage_predicate ON k510_lineage(predicate_k);
@@ -89,7 +90,63 @@ def has_predicate_cue(text: str) -> bool:
     return bool(CUE.search(str(text or "")))
 
 
-def extract(text: str, subject_k: str, section_name: str, *, cue_only: bool = False) -> list[dict[str, str]]:
+REGULATORY_PREDICATE = "regulatory_predicate"
+EXTERNAL_MEASUREMENT_PREDICATE = "external_measurement_predicate"
+INDEXED_ASSOCIATION = "indexed_association"
+
+#: Relation types describe the scope of the regulatory comparison, not a technical family tree.
+#: A competitor can be a valid predicate; an external measurement module can be one too. Neither is
+#: automatically the subject product's technical predecessor.
+_APPLICANT_STOPWORDS = {
+    "inc", "llc", "ltd", "limited", "corporation", "company", "gmbh", "medical",
+    "system", "systems", "systeme", "medizin", "healthcare", "health", "technologies",
+    "technology", "device", "devices", "group", "holdings", "usa",
+}
+_COMPANY_CUE = re.compile(
+    r"\b(?:incorporated|inc|llc|ltd|limited|corporation|gmbh|lifesciences)\b", re.I)
+_MEASUREMENT_CUE = re.compile(
+    r"external|accessor|compatib|interoperab|measurement|monitor|module", re.I)
+
+
+def document_applicant(document: Mapping[str, Any]) -> str:
+    """The filer's own name, without swallowing a later predicate table into the answer."""
+    for key in ("applicant", "applicant_name", "submitter"):
+        value = str(document.get(key) or "").strip()
+        if value:
+            return value[:240]
+    sections = document.get("sections") or {}
+    identity = str(sections.get("applicant_identity") or "")
+    return next((line.strip() for line in identity.splitlines() if line.strip()), "")[:240]
+
+
+def _applicant_tokens(value: str) -> set[str]:
+    return {
+        token for token in re.findall(r"[a-z]{4,}", str(value or "").lower())
+        if token not in _APPLICANT_STOPWORDS
+    }
+
+
+def _relation_type(body: str, match: re.Match[str], subject_applicant: str) -> str:
+    """Separate a same-manufacturer predicate from an external measurement comparison.
+
+    The predicate table prints the K number before the company. We therefore inspect the following
+    row fragment, not a whole section (which would smear the first manufacturer over every row).
+    Unknown applicant means unknown scope: retain the generic regulatory relation rather than guess.
+    """
+    applicant_tokens = _applicant_tokens(subject_applicant)
+    if not applicant_tokens:
+        return REGULATORY_PREDICATE
+    following = body[match.end():match.end() + 220]
+    following_tokens = _applicant_tokens(following)
+    if applicant_tokens.intersection(following_tokens):
+        return REGULATORY_PREDICATE
+    if _COMPANY_CUE.search(following) and _MEASUREMENT_CUE.search(body):
+        return EXTERNAL_MEASUREMENT_PREDICATE
+    return REGULATORY_PREDICATE
+
+
+def extract(text: str, subject_k: str, section_name: str, *, cue_only: bool = False,
+            subject_applicant: str = "") -> list[dict[str, str]]:
     """Every K number in `text` that is not the subject itself, with the sentence it appeared in.
 
     The sentence is kept because it is the only thing a reader can check: we have no offsets (see the module
@@ -128,7 +185,8 @@ def extract(text: str, subject_k: str, section_name: str, *, cue_only: bool = Fa
             window_end = min(len(body), match.end() + 180)
             sentence = re.sub(r"\s+", " ", body[window_start:window_end]).strip()[:300]
         found[predicate] = {"subject_k": subject, "predicate_k": predicate,
-                            "section_name": section_name, "evidence": sentence}
+                            "section_name": section_name, "evidence": sentence,
+                            "relation_type": _relation_type(body, match, subject_applicant)}
     return list(found.values())
 
 
@@ -144,7 +202,11 @@ def connect(path: str) -> sqlite3.Connection:
     if "source" not in columns:
         connection.execute(
             "ALTER TABLE k510_lineage ADD COLUMN source TEXT NOT NULL DEFAULT 'corpus510k'")
-        connection.commit()
+    if "relation_type" not in columns:
+        connection.execute(
+            "ALTER TABLE k510_lineage ADD COLUMN relation_type TEXT NOT NULL "
+            "DEFAULT 'regulatory_predicate'")
+    connection.commit()
     return connection
 
 
@@ -158,9 +220,10 @@ def replace_subject(connection: sqlite3.Connection, subject_k: str,
         for row in rows:
             connection.execute(
                 "INSERT OR REPLACE INTO k510_lineage(subject_k, predicate_k, section_name, evidence,"
-                " extracted_at) VALUES(?,?,?,?,?)",
+                " extracted_at, relation_type) VALUES(?,?,?,?,?,?)",
                 (subject, str(row["predicate_k"]), str(row["section_name"]),
-                 row.get("evidence"), extracted_at))
+                 row.get("evidence"), extracted_at,
+                 str(row.get("relation_type") or REGULATORY_PREDICATE)))
             count += 1
     return count
 
@@ -201,8 +264,8 @@ def import_json(connection: sqlite3.Connection, data: Mapping[str, Any], *,
                     continue
                 cursor = connection.execute(
                     "INSERT OR IGNORE INTO k510_lineage(subject_k, predicate_k, section_name,"
-                    " evidence, extracted_at, source) VALUES(?,?,?,?,?,?)",
-                    (key, parent, "nightly", None, extracted_at, "nightly_json"))
+                    " evidence, extracted_at, source, relation_type) VALUES(?,?,?,?,?,?,?)",
+                    (key, parent, "nightly", None, extracted_at, "nightly_json", INDEXED_ASSOCIATION))
                 if cursor.rowcount:
                     inserted += 1
                 else:
@@ -224,7 +287,8 @@ def predecessors(connection: sqlite3.Connection, subject_k: str) -> list[dict[st
     """What this clearance claims as its predecessor."""
     try:
         rows = connection.execute(
-            "SELECT predicate_k, section_name, evidence, source FROM k510_lineage WHERE subject_k = ?"
+            "SELECT predicate_k, section_name, evidence, source, relation_type "
+            "FROM k510_lineage WHERE subject_k = ?"
             " ORDER BY (source = 'corpus510k') DESC, predicate_k",
             (str(subject_k).strip().upper(),)).fetchall()
     except sqlite3.OperationalError:
@@ -236,7 +300,8 @@ def successors(connection: sqlite3.Connection, predicate_k: str) -> list[dict[st
     """Which later clearances claim this one as their predecessor."""
     try:
         rows = connection.execute(
-            "SELECT subject_k, section_name, evidence, source FROM k510_lineage WHERE predicate_k = ?"
+            "SELECT subject_k, section_name, evidence, source, relation_type "
+            "FROM k510_lineage WHERE predicate_k = ?"
             " ORDER BY (source = 'corpus510k') DESC, subject_k",
             (str(predicate_k).strip().upper(),)).fetchall()
     except sqlite3.OperationalError:
