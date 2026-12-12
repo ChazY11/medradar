@@ -51,6 +51,17 @@ def test_two_values_with_a_contrast_word_in_one_sentence_are_explained():
     assert "946" in said and "5,229" in said
 
 
+def test_contrast_word_in_another_sentence_does_not_explain():
+    """两个数在同一句、对比词却在另一句——不算说清，必须返回空串。
+
+    第 121 轮：disambiguated() 逐句判断，对比词必须和两个数落在**同一句**。
+    若它退化成「全文里找对比词」，下面这种「317 个，14 个。其中…」就会被
+    记成已说清，含混清单被静默掏空——正是这个函数要防的错。
+    """
+    html = "<p>集团其它法人 317 个，法人 14 个。其中一部分是医院。</p>"
+    assert disambiguated(html, ["317", "14"]) == ""
+
+
 def test_fewer_than_two_distinct_values_are_never_explained():
     """少于两个不同值时返回空串——单值名词谈不上「含混」，更谈不上「已说清」。
 
