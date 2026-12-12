@@ -535,4 +535,9 @@ tr.only td{background:transparent;color:var(--muted,#64748b)}
   .reading>.daily-filter .daily-filter-count{white-space:nowrap}
   .reading>p.small.muted{margin-bottom:8px}
 }
+
+/* Device reading order: the 16-question coverage card is a review index, not the product's first content.
+   On the real K213799 page it occupied 1093px before the evidence timeline. Keep it after the main work. */
+main:has(> .card a[href="#s1"]){display:flex;flex-direction:column}
+main > .card:has(a[href="#s1"]){order:10}
 """
