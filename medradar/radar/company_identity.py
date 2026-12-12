@@ -61,8 +61,8 @@ def install(pages_router):
 
                 return await result if inspect.isawaitable(result) else result
 
-            router.add_api_route("/company", guarded, methods=["GET"], response_class=HTMLResponse)
-            router.routes.insert(0, router.routes.pop())
+            # Replace only the callable; the exact route manifest stays unchanged.
+            route.endpoint = guarded
             break
         return router
 
