@@ -536,6 +536,14 @@ def blocked_streak(limit: int = 3) -> int:
     return streak
 
 
+def normalise_issue(value) -> str:
+    """把模型给的 Issue 编号规范成 `#NNN`；不是编号就空串（不记一个编出来的号）。"""
+    import re as _re
+
+    match = _re.search(r"(\d{1,6})", str(value or ""))
+    return f"#{int(match.group(1))}" if match else ""
+
+
 def recent_titles(limit: int = 40) -> list[str]:
     """账本里**已经合并**的题目（最近的在前）。判重的历史面。"""
     rows: list[str] = []
@@ -722,7 +730,7 @@ def context_prompt(state: dict, round_no: int) -> str:
 待办队列（可以从中挑，也可以自己找一个更真的问题）：
 {queue[:1500] or '（空）'}
 
-请给出**这一轮**的一件小事。记住：极小、可验证、有证据。"""
+若这一轮做的是缺陷池里的某一条，请在 JSON 头里加 "issue": <编号>（例如 574）。\n\n请给出**这一轮**的一件小事。记住：极小、可验证、有证据。"""
 
 
 def tests_for(header: dict) -> list[str]:
@@ -940,6 +948,9 @@ def one_round(state: dict, *, dry: bool = False) -> dict:
     header, _raw = parse_edits(answer)
     row["title"] = str(header.get("title") or "")[:80]
     row["why"] = str(header.get("why") or "")[:300]
+    # 第 318 轮：缺陷池进了 prompt，但账本里没有任何字段说明"这一轮服务了哪条 Issue"，
+    # 于是"产品缺陷交付率"根本算不出来。模型在 JSON 头里给 issue 编号，规范化后记账。
+    row["issue"] = normalise_issue(header.get("issue"))
     if not header:
         row["outcome"] = "bad-header"
         row["why"] = answer[:200]
@@ -973,9 +984,28 @@ def one_round(state: dict, *, dry: bool = False) -> dict:
 
     refusal = guard_edits(header)
     if refusal:
-        row["outcome"] = "refused-" + refusal.split("：")[0]
-        row["why"] = refusal
-        return row
+        # 第 318 轮实测（第 126 轮 `refused-find`）：守卫拒绝时整轮直接作废，而同样的情形
+        # ——"模型引用的片段不能逐字命中"——在 apply 失败路径上是有一次重试的。
+        # 同一类问题用同一套处理：带上拒绝理由再问一次，仍被拒才记失败。
+        log(f"round {round_no}: 守卫拒绝，带理由重试一次 · {refusal[:120]}")
+        answer, error = ask_model("".join([
+            full_prompt,
+            "\n\n上一次的编辑被守卫拒绝了，理由是：" + refusal,
+            "\n\n请重新给出 JSON：find 必须是上面贴出内容里**逐字且唯一**的片段；"
+            "做不到就换一个更小、更容易命中的改动。",
+        ]), json_mode=True)
+        if not error:
+            retried, _raw = parse_edits(answer)
+            if retried:
+                header = retried
+                row["title"] = str(header.get("title") or row["title"])[:80]
+                row["why"] = str(header.get("why") or row["why"])[:300]
+                row["issue"] = normalise_issue(header.get("issue"))
+                refusal = guard_edits(header)
+        if refusal:
+            row["outcome"] = "refused-" + refusal.split("：")[0]
+            row["why"] = refusal
+            return row
 
     applied, detail = apply_edits(header)
     if not applied:
