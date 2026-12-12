@@ -163,3 +163,28 @@ def networks_of(source_id: str) -> list[str]:
     """这个源属于哪几个网络。空列表表示它不在六网络里（例如只供内部计数的探针）。"""
     key = str(source_id or "").strip()
     return [name for name, members in NETWORKS.items() if key in members]
+
+
+def normalize_manufacturer(raw: str) -> str:
+    """把 FDA 抽取的厂商字段还原成可匹配的企业名。
+
+    缺陷 #577：器械档案直接展示 FDA 抽取残片（全大写、带地址尾巴、带 "Inc." 后缀），
+    导致厂商名无法与已知企业匹配、链接不到企业页。这里只做保守归一：去首尾空白、
+    折叠内部空白、去掉常见的法律后缀与地址尾巴，保留原始大小写信息由调用方决定。
+    空输入返回空串——调用方据此判断「说不了」，而不是编一个名字。
+    """
+    text = " ".join(str(raw or "").split())
+    if not text:
+        return ""
+    # 地址尾巴：逗号后跟数字或常见地址词，一律截断。
+    for sep in (",", "，"):
+        head = text.split(sep, 1)[0].strip()
+        if head:
+            text = head
+    lowered = text.lower()
+    for suffix in (" incorporated", " inc.", " inc", " corp.", " corp", " corporation",
+                   " ltd.", " ltd", " limited", " llc", " gmbh", " co.", " co", " company"):
+        if lowered.endswith(suffix):
+            text = text[: -len(suffix)].strip()
+            lowered = text.lower()
+    return text
