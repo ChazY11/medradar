@@ -175,6 +175,10 @@ def normalize_manufacturer(raw: str) -> str:
     空输入返回空串——调用方据此判断「说不了」，而不是编一个名字。
     """
     text = " ".join(str(raw or "").split())
+    # 缺陷 #577：FDA 抽取常全大写（"MEDTRONIC INC"），与已知企业名大小写不符而匹配失败。
+    # 只在「全大写且含字母」时降为标题式，混合大小写的原名不动，避免破坏已有匹配。
+    if text and text == text.upper() and any(ch.isalpha() for ch in text):
+        text = text.title()
     if not text:
         return ""
     # 地址尾巴：逗号后跟数字或常见地址词，一律截断。
