@@ -1,0 +1,1 @@
+{"started_at": "2026-12-12T11:23:10.868343+00:00", "command": "python3 verifier/v5/verify.py", "exit_code": 0, "measurements": {"mobile_media": true, "desktop_media_guard": true, "duplicate_titles_hidden": true, "full_text_acceptance": true}}

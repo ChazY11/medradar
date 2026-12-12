@@ -1,0 +1,5 @@
+command=MEDRADAR_AUDIT_DIR=... python3 verifier/v5/browser.py
+exit_code=0
+mobile firstContent=713 viewport=844 overflow=0 listItems=41 text_matches_production=true
+filter visible=16 pressed=true
+mobile-menu open=true visibleLinks=9 overflow=0
