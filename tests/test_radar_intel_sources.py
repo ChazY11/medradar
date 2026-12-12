@@ -5466,6 +5466,10 @@ def test_a_source_that_cannot_succeed_is_not_retried_every_five_minutes(tmp_path
             return {"enabled": 1, "last_checked_at": ten_hours_ago,
                     "cadence_hours": 12.0, "consecutive_failures": 500}
 
+        def last_checkpoint_age_hours(self, source_id):
+            # This stub models the retry-hold path, not per-scope progress: no checkpoint signal.
+            return None
+
         def failures(self, *, source=None, limit=20):
             return [{"retryable": self.flag}]
 
