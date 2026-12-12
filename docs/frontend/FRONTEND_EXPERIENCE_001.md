@@ -77,3 +77,13 @@ Verification:
 - Screenshot review caught and fixed an inherited footer-style collision and literal Markdown emphasis before this record was written.
 
 Next: daily-brief editorial compression and task-based global navigation. Research-content agents retain ownership of facts, evidence matching and record generation.
+
+## Stage 3 — research discovery, added to the same stacked PR
+
+The research directory now uses the existing latest-per-subject rows to offer text search and three explicit modes: all, has evidence indexes, and still has gaps. Full stored titles are retained. The copy states that an evidence index is not independent verification and that gaps are not a product-quality score.
+
+Browser verification used all 50 rows read from the production research index. On desktop and 390px mobile: exact search for the first real subject returned one row, an impossible query returned zero with visible feedback, clearing restored all 50, and mode counts matched their row data. Without JavaScript all 50 remain visible. The first browser run caught `display:grid` defeating the native `hidden` state; an explicit hidden rule and a regression assertion were added before acceptance.
+
+Final v4: 15 tests passed. Stacked v2/v3 remained green. Standard selftest: 1,295 tests, OK, 3 skipped. Licence: PASS, 13 checks.
+
+Daily measurement was repeated with every disclosure initially closed. The first actual daily item starts at 917px on a 1000px desktop viewport but 1147px on an 844px phone viewport. This is the verified mobile-first-content issue for the next slice; it is not inferred from an artificially expanded audit page.
