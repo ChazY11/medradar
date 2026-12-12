@@ -107,3 +107,11 @@ Branch: `feat/device-reading-order-001`, stacked on daily mobile. The device pag
 v6: 55 tests passed. Stacked v2/v4 and the real daily v5 browser gate remained green. Standard selftest: 1,295 tests, OK, 3 skipped. Licence: PASS, 13 checks. Device business code is pinned by SHA-256 and unchanged.
 
 This completes the planned front-door → daily → research discovery → research evidence → device-reading chain. All delivery remains in reviewable Draft PRs; production deployment is not claimed.
+
+## Final integrated gate
+
+The final stacked branch was additionally exercised in dark mode on home, daily, research detail and device detail. All four pages had measured 12.89:1 body contrast, zero horizontal overflow, zero console errors, zero HTTP errors and zero failed requests. The browser's pixel conversion was used for OKLCH colours after an initial measurement-script error; no visual defect was hidden.
+
+GitHub check-runs were read from each actual head: #798, #801, #806 and #809 each have 15 completed checks, all successful. The earlier local full-pytest timeout is therefore not presented as a failure or as a local pass; the independent CI matrix is green.
+
+Review order: #798 → #801 → #806 → #809. Production remains unchanged until an authorized merge/deploy.
