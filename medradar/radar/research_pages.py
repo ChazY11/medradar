@@ -1,4 +1,4 @@
-﻿"""研究记录的页面：`/research` 与 `/research/<subject>`（R8）。
+"""研究记录的页面：`/research` 与 `/research/<subject>`（R8）。
 
 **为什么单独一个模块。** `pages.py` 是 12,090 行、265 个函数的单文件，任何一次插入都要先证明锚点唯一且
 位置正确（`AGENTS.md` 的两条失败形状都发生在这个文件里）。研究记录是两个新页面，不修改任何既有页面，
@@ -135,16 +135,23 @@ def detail_body(ledger_path: str | Path, subject: str) -> str | None:
             parts.append("<ul>" + "".join(f"<li>{_esc(fact)}</li>" for fact in section["facts"]) + "</ul>")
         if section.get("gap"):
             parts.append(f'<p class="small muted">{_esc(section["gap"])}</p>')
+        if status == PRESENT and section.get("evidence"):
+            parts.append('<p class="small muted">本节证据指得到行，见下方来源。</p>')
         if section.get("evidence"):
             items = []
             for item in section["evidence"]:
-                table = _esc(item.get("table"))
-                key = _esc(item.get("key"))
+                table = _esc(item.get("table") or "（未记录表名）")
+                key = _esc(item.get("key") or "（未记录键）")
                 rows = item.get("rows")
                 suffix = f" · {int(rows):,} 行" if isinstance(rows, int) else ""
                 items.append(f"<li><code>{table}</code> · key {key}{suffix}</li>")
             parts.append('<p class="small muted">证据来源：</p><ul class="small muted">'
                          + "".join(items) + "</ul>")
+        elif section.get("id") == "regulatory":
+            # #827：新品获准卡有事件、却没有可核验的原件链接时，读者需要知道「为什么没有」，
+            # 而不是只看到一节标题。原因已由 research.py 写进 gap，这里只把它指出来。
+            parts.append('<p class="small muted">本节没有可核验的原件链接：'
+                         '原因见上方缺口说明，不是页面漏渲染。</p>')
     parts.append('<p class="small muted">这份记录不含推断性结论：它列出能指到行的事实，'
                  '以及查不到的原因。技术原理、结构与工艺需要读原件，见「监管依据」一节。</p>')
     return "".join(parts)

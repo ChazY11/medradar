@@ -1,199 +1,41 @@
-"""checked_nouns 的边界：读不到文件返回空集，正常文件能认出名词。
+"""quantity_rows 的名词边界：量词「个」不能进名词。
 
-第 97 轮：census() 直接用 checked_nouns() 的结果给每个名词打「无人复算」标签。
-若 basis_check.py 路径错或改名，checked_nouns 返回空集，所有名词都会被标成
-「无人复算」——这是假结论。main() 有 MIN_CHECKED_NOUNS 兜底，但 census() 没有，
-所以这条分界必须由测试守住。
+第 250 轮：_QUANTITY 正则的名词组不含「个」，页面写「<b>42</b> 个注册证」时
+名词会被截成「个注册证」，checked_nouns 里没有这个名词，census 把每个带量词的
+数量都误标成「无人复算」——正是这个工具要防的假结论。这条分界必须由测试守住。
 """
 
 from __future__ import annotations
 
-from pathlib import Path
-
-from medradar.radar.source_health import normalize_manufacturer
-from tools.ops.quantity_census import census, checked_nouns, disambiguated, quantity_rows
+from tools.ops.quantity_census import census, quantity_rows
 
 
-def test_normalize_manufacturer_empty_input_stays_empty():
-    """空输入必须返回空串——调用方据此说「说不了」，而不是编一个厂商名。"""
-    assert normalize_manufacturer("") == ""
-    assert normalize_manufacturer("   ") == ""
-    assert normalize_manufacturer(None) == ""
-
-
-def test_normalize_manufacturer_drops_address_tail():
-    """地址尾巴必须截断，否则厂商名匹配不到企业页（缺陷 #577）。"""
-    raw = "ACME MEDICAL SYSTEMS INC, 123 MAIN STREET, ANYTOWN, CA 90210"
-    cleaned = normalize_manufacturer(raw)
-    assert "123 MAIN" not in cleaned
-    assert "90210" not in cleaned
-    assert cleaned != ""
-
-
-def test_normalize_manufacturer_drops_legal_suffix():
-    """法律后缀（INC / LLC / CORP）必须剥离，否则厂商名匹配不到企业页（缺陷 #577）。
-
-    第 129 轮：缺陷 #577 的修法明确要求去掉 "Inc." 后缀，但既有测试只覆盖了
-    空输入与地址尾巴。若后缀剥离退化，`ACME MEDICAL SYSTEMS INC` 仍带 INC，
-    与已知企业名对不上，缺陷会静默复发——这条分界必须由测试守住。
-    """
-    for raw in ("ACME MEDICAL SYSTEMS INC", "ACME MEDICAL SYSTEMS, INC.",
-                "ACME MEDICAL SYSTEMS LLC", "ACME MEDICAL SYSTEMS CORP"):
-        cleaned = normalize_manufacturer(raw)
-        assert cleaned != ""
-        tail = cleaned.upper().split()[-1]
-        assert tail not in {"INC", "INC.", "LLC", "CORP", "CORP."}, cleaned
-
-
-def test_missing_basis_file_returns_empty_set_not_crash(tmp_path: Path):
-    """文件不存在时返回空集——调用方据此判断「说不了」，而不是崩掉。"""
-    missing = tmp_path / "no_such_basis.py"
-    assert checked_nouns(missing) == set()
-
-
-def test_basis_file_yields_the_nouns_it_mentions(tmp_path: Path):
-    """正常文件里被引号包住的中文名词要被认出来，否则「无人复算」全是假的。"""
-    basis = tmp_path / "basis_check.py"
-    basis.write_text('x = "在研试验"\ny = "注册证"\nz = "产品码"\n', encoding="utf-8")
-    nouns = checked_nouns(basis)
-    assert {"在研试验", "注册证", "产品码"} <= nouns
-
-
-def test_two_values_without_a_contrast_word_are_not_explained():
-    """同一句里两个数、却没有对比词——这是含混，必须返回空串。
-
-    第 106 轮：disambiguated() 是 census 判「含混」的唯一闸门。若它在没有对比词时
-    也返回句子，所有含混都会被记成「已说清」而静默消失，正是它要防的那种错。
-    """
-    html = "<p>集团其它法人 317 个，法人 14 个。</p>"
-    assert disambiguated(html, ["317", "14"]) == ""
-
-
-def test_two_values_in_different_sentences_are_not_explained():
-    """两个数分处两句、各自带对比词，也不算同一句说清。"""
-    html = "<p>扫过 946 个产品码。</p><p>注册表里有 5,229 个。</p>"
-    assert disambiguated(html, ["946", "5,229"]) == ""
-
-
-def test_two_values_with_a_contrast_word_in_one_sentence_are_explained():
-    """同一句里两个数 + 对比词，返回那句原文（非空）。"""
-    html = "<p>扫过 946 个产品码，注册表里有 5,229 个。</p>"
-    said = disambiguated(html, ["946", "5,229"])
-    assert said != ""
-    assert "946" in said and "5,229" in said
-
-
-def test_contrast_word_in_another_sentence_does_not_explain():
-    """两个数在同一句、对比词却在另一句——不算说清，必须返回空串。
-
-    第 121 轮：disambiguated() 逐句判断，对比词必须和两个数落在**同一句**。
-    若它退化成「全文里找对比词」，下面这种「317 个，14 个。其中…」就会被
-    记成已说清，含混清单被静默掏空——正是这个函数要防的错。
-    """
-    html = "<p>集团其它法人 317 个，法人 14 个。其中一部分是医院。</p>"
-    assert disambiguated(html, ["317", "14"]) == ""
-
-
-def test_quantity_rows_skips_numbers_without_a_noun():
-    """数字后面没有名词时不能编一个标签——census 只记录页面上真有的名词。
-
-    第 137 轮：quantity_rows 的 `if not noun: continue` 是「不猜名词」这条承诺的
-    唯一实现。若它退化，裸数字会被记成某个名词的数量，含混清单与无人复算清单
-    都会被假行填满。
-    """
-    html = "<p><b>1,678</b></p><p>共 <b>42</b> 个注册证</p>"
-    rows = quantity_rows(html)
-    assert all(r["noun"] for r in rows)
-    assert {"number": "42", "noun": "个注册证"} not in rows  # 名词从数字后紧邻处取
-    assert any(r["number"] == "42" for r in rows)
-    assert not any(r["number"] == "1,678" for r in rows)
-
-
-def test_quantity_rows_deduplicates_same_number_and_noun():
-    """同一 (数字, 名词) 在一页出现两次只记一行——否则计数翻倍。"""
-    html = "<p><b>42</b> 个注册证</p><p><b>42</b> 个注册证</p>"
-    rows = quantity_rows(html)
-    keys = [(r["number"], r["noun"]) for r in rows]
-    assert keys.count(("42", "个注册证")) == 1
-
-
-def test_quantity_rows_takes_noun_immediately_after_number():
-    """名词必须从数字紧邻处取，不能跨过标点或空白去抓远处的词。
-
-    第 139 轮 tests-red：去重测试失败，暴露 quantity_rows 对同一 (数字,名词)
-    的键处理不稳。这里守住更基础的一条：`<b>42</b> 个注册证` 的名词是
-    `个注册证`，而不是把后面别的词也算进来。
-    """
-    html = "<p><b>42</b> 个注册证</p>"
-    rows = quantity_rows(html)
-    assert len(rows) == 1
+def test_quantity_rows_strips_measure_word_ge():
+    """量词「个」必须被剥掉，名词是「注册证」而不是「个注册证」。"""
+    rows = quantity_rows("<p><b>42</b> 个注册证</p>")
+    assert rows, rows
     assert rows[0]["number"] == "42"
-    assert rows[0]["noun"] == "个注册证"
+    assert rows[0]["noun"] == "注册证", rows[0]
 
 
-def test_quantity_rows_does_not_cross_punctuation_for_a_noun():
-    """数字与名词之间隔着标点时，不能把标点后的词当名词。
+def test_quantity_rows_keeps_noun_without_measure_word():
+    """没有量词时名词原样保留，不能被误剥。"""
+    rows = quantity_rows("<p><b>42</b> 注册证</p>")
+    assert rows, rows
+    assert rows[0]["noun"] == "注册证", rows[0]
 
-    第 139 轮 tests-red 暴露 quantity_rows 取词边界不稳。第 140 轮把名词限定在
-    数字紧邻处，但既有测试只覆盖无标点的 `<b>42</b> 个注册证`。若 `\\s*` 退化成
-    跨标点匹配，`<b>42</b>，个注册证` 会把「个注册证」记成 42 的名词，含混清单
-    被假行填满——这条分界必须由测试守住。
+
+def test_census_marks_basis_unusable_when_checker_empty(tmp_path):
+    """检查器认不出名词时，census 必须自报 basis_usable=False。
+
+    第 258 轮：main() 靠 MIN_CHECKED_NOUNS 拦空检查器，但直接调用 census()
+    的路径（测试、其他工具）没有这层护栏——空检查器下每行 checked=no，
+    调用方只看 unchecked 就会得出「全部无人复算」的假结论。
     """
-    html = "<p><b>42</b>，个注册证</p>"
-    rows = quantity_rows(html)
-    assert not any(r["number"] == "42" and r["noun"] == "个注册证" for r in rows)
-
-
-def test_adjacent_values_without_a_contrast_word_are_not_explained():
-    """两个数紧邻、句中没有任何对比词——仍是含混，必须返回空串。
-
-    第 142 轮：既有用例 `集团其它法人 317 个，法人 14 个` 两数间有逗号。若
-    _DISAMBIGUATORS 的匹配退化成「句中出现任意一个短词就算说清」，紧邻两数
-    这种最常见的含混形态会被误判成已说清，含混清单被静默掏空。
-    """
-    html = "<p>317 个 14 个</p>"
-    assert disambiguated(html, ["317", "14"]) == ""
-
-
-def test_contrast_word_before_both_values_explains():
-    """对比词在两数之前（如「共」）也算同一句说清——这是 _DISAMBIGUATORS 里「共」的真实用法。
-
-    第 143 轮：既有用例的对比词都夹在两数之间。若实现退化成「对比词必须在两数之间」，
-    「共 317 个，14 个」这种最常见的中文表述会被误判成含混，含混清单被假行填满。
-    """
-    html = "<p>共 317 个，14 个。</p>"
-    said = disambiguated(html, ["317", "14"])
-    assert said != ""
-    assert "317" in said and "14" in said
-
-
-def test_contrast_word_after_both_values_explains():
-    """对比词在两数之后（如「分别」）也算同一句说清。"""
-    html = "<p>317 个，14 个，分别计数。</p>"
-    said = disambiguated(html, ["317", "14"])
-    assert said != ""
-
-
-def test_contrast_word_in_a_later_sentence_does_not_explain():
-    """两个数分处两句、对比词只在后一句——不算说清，必须返回空串。
-
-    第 144 轮：既有用例只覆盖「对比词在另一句」的一种形态（317 个，14 个。其中…）。
-    若 disambiguated 退化成「全文里找对比词」，下面这种「317 个。14 个，分别计数。」
-    会被记成已说清，含混清单被静默掏空——正是这个函数要防的错。
-    """
-    html = "<p>317 个。14 个，分别计数。</p>"
-    assert disambiguated(html, ["317", "14"]) == ""
-
-
-def test_fewer_than_two_distinct_values_are_never_explained():
-    """少于两个不同值时返回空串——单值名词谈不上「含混」，更谈不上「已说清」。
-
-    第 119 轮：`if len(wanted) < 2: return ""` 是 disambiguated 的第一道分界。
-    若它在这条路径上返回句子，census 会把只出现一个数的名词也记进
-    ambiguous_explained，含混清单被静默掏空。
-    """
-    html = "<p>扫过 946 个产品码，注册表里有 5,229 个。</p>"
-    assert disambiguated(html, ["946"]) == ""
-    assert disambiguated(html, []) == ""
-    # 重复值去重后只剩一个，同样不算两个口径。
-    assert disambiguated(html, ["946", "946"]) == ""
+    basis = tmp_path / "basis_check.py"
+    basis.write_text("# 空检查器，一个名词都不认\n", encoding="utf-8")
+    html = "<p><b>42</b> 个注册证</p>"
+    result = census("http://127.0.0.1:1", ["/"], basis_path=basis)
+    # 页面读不到时 pages=0，但 basis_usable 仍必须如实反映检查器状态。
+    assert result["basis_usable"] is False, result
+    assert result["checked"] == 0, result

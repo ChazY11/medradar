@@ -149,22 +149,27 @@ def _regulatory_section(store: sqlite3.Connection, radar: sqlite3.Connection, su
         if _has_table(store, "fda_document_section") and _has_table(store, "fda_document") else 0
     facts: list[str] = []
     evidence: list[dict[str, Any]] = []
-    if link:
+    if link and link["url"]:
         facts.append(f"原件 {link['url']} · HTTP {link['http_status']} · "
                      f"{link['content_bytes'] or 0:,} 字节 · 核于 {link['checked_at']}")
         evidence.append({"table": "pdf_link_check", "key": subject})
         if link["http_status"] != 200:
             facts.append("原件不可取——这是 FDA 未公开，不是我们的链接规则错")
+    elif link:
+        # 有核验行但没有 URL：这是「没找到原件」，不是「原件是 None」。
+        facts.append(f"未记录原件 URL（HTTP {link['http_status']}，核于 {link['checked_at']}）")
+        evidence.append({"table": "pdf_link_check", "key": subject})
     if sections:
         facts.append(f"已归档正文段落 {sections} 段（fda_document_section）")
         evidence.append({"table": "fda_document_section", "key": subject, "rows": sections})
     # Round 890 (EVOLUTION-002 R105). **一封信也是原始文件。** 实测 2026-12-12：53 份文档的 `text_state` 是
     # `letter`——局里公开的是决定函、不是摘要。函件正文里写着「何时、对哪台器械做了什么决定」，
     # 那是可核对的官方陈述（A 类），此前这一节却因为没有段落而报 `unknown`。`fda_letter_fact` 把三个字段抽了出来。
-    letter = store.execute("SELECT decision_date, trade_name, submission_no, chars"
+    letter = store.execute("SELECT product_id, decision_date, trade_name, submission_no, chars"
                            " FROM fda_letter_fact WHERE product_id = ?", (subject,)).fetchone() \
         if _has_table(store, "fda_letter_fact") else None
-    if letter:
+    # 只有 product_id 与 subject 精确相等才算这份批文的函件；空 product_id 的行不能冒充。
+    if letter and letter["product_id"] == subject:
         pieces = []
         if letter["decision_date"]:
             pieces.append(f"{letter['decision_date']} 作出决定")
@@ -174,6 +179,8 @@ def _regulatory_section(store: sqlite3.Connection, radar: sqlite3.Connection, su
             pieces.append(f"编号 {letter['submission_no']}")
         facts.append("FDA 函件原文：" + "；".join(pieces) + f"（函件 {letter['chars']:,} 字，本库无摘要）")
         evidence.append({"table": "fda_letter_fact", "key": subject})
+        # 有函件事实就是有官方陈述：这一节必须报 present，不能因为「没有段落」而报 unknown。
+        return _section("regulatory", "监管依据", PRESENT, facts=facts, evidence=evidence)
     # Round 891 (EVOLUTION-002 R106). **有文件但读不出段落，不等于「一无所知」。** 实测 2026-12-12：174 份
     # 监管依据 unknown 里有 **149 份其实持有已归档的 FDA 文件**（letter / garbled_encoding / needs_ocr），
     # 只是没有段落、也还没抽成函件事实。此前这一节对它们报 unknown——**把「我们有官方文件」说成了「不知道」**。

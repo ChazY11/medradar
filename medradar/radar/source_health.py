@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -100,6 +101,8 @@ def verdict(payload: dict[str, Any]) -> str:
     if not payload.get("available"):
         return str(payload.get("reason") or "说不了：读不到数据源状态")
     sources = payload.get("sources") or []
+    if not sources:
+        return "说不了：这份状态里没有任何数据源记录，不能说「全部在更新」。"
     stale = [s for s in sources if s["status"] != "OK"]
     if not stale:
         return f"{len(sources)} 个数据源全部在更新（本轮读数：探针 {payload.get('generated_at') or '时间未记'}）。"
@@ -130,8 +133,14 @@ def classify_failure(message: str) -> tuple[str, str]:
     lowered = text.lower()
     if "403" in text or "access_blocked" in lowered or "forbidden" in lowered:
         return "blocked", text[:160]
-    if any(marker.lower() in lowered for marker in _UPSTREAM_MARKERS):
-        return "upstream", text[:160]
+    for marker in _UPSTREAM_MARKERS:
+        low = marker.lower()
+        # 纯数字状态码必须独立成词：'error 15003' 里的 '500' 不是 HTTP 500。
+        if low.isdigit():
+            if re.search(rf"(?<!\d){low}(?!\d)", text):
+                return "upstream", text[:160]
+        elif low in lowered:
+            return "upstream", text[:160]
     return "ours", text[:160]
 
 
@@ -174,6 +183,10 @@ def normalize_manufacturer(raw: str) -> str:
     空输入返回空串——调用方据此判断「说不了」，而不是编一个名字。
     """
     text = " ".join(str(raw or "").split())
+    # 缺陷 #577：FDA 抽取常全大写（"MEDTRONIC INC"），与已知企业名大小写不符而匹配失败。
+    # 只在「全大写且含字母」时降为标题式，混合大小写的原名不动，避免破坏已有匹配。
+    if text and text == text.upper() and any(ch.isalpha() for ch in text):
+        text = text.title()
     if not text:
         return ""
     # 地址尾巴：逗号后跟数字或常见地址词，一律截断。

@@ -47,8 +47,8 @@ MIN_CHECKED_NOUNS = 5
 
 #: The noun has to start right after the number-ish part; Chinese has no spaces, so the
 #: boundary is "as many non-space, non-punctuation characters as make a label".
-_QUANTITY = re.compile(r"<b>([\d,]+)</b>\s*([\u4e00-\u9fff][\u4e00-\u9fffA-Za-z]{0,7})?")
-_PLAIN = re.compile(r"(?<![\d,])([\d,]{2,})\s*([\u4e00-\u9fff][\u4e00-\u9fffA-Za-z]{0,7})?")
+_QUANTITY = re.compile(r"<b>([\d,]+)</b>\s*(?:个)?\s*([\u4e00-\u9fff][\u4e00-\u9fffA-Za-z]{0,7})?")  # 名词含量词「个」，与页面文字一致
+_PLAIN = re.compile(r"(?<![\d,])([\d,]{2,})\s*(?:个)?\s*([\u4e00-\u9fff][\u4e00-\u9fffA-Za-z]{0,7})?")
 
 
 def fetch(base: str, page: str, timeout: float = 60.0) -> str | None:
@@ -112,7 +112,8 @@ def disambiguated(html: str, values: list[str]) -> str:
         return ""
     for sentence in _sentences(html):
         present = [v for v in wanted if v in sentence]
-        if len(present) >= 2 and any(marker in sentence for marker in _DISAMBIGUATORS):
+        # 必须覆盖**全部** wanted 值：三个值只出现两个时，第三个的含混仍未被说清。
+        if len(present) == len(wanted) and any(marker in sentence for marker in _DISAMBIGUATORS):
             return sentence.strip()[:160]
     return ""
 
@@ -130,7 +131,10 @@ def census(base: str, pages: list[str], *, basis_path: Path) -> dict:
         pages_html[page] = html
         rows = quantity_rows(html)
         for row in rows:
-            row["checked"] = "yes" if row["noun"] in covered else "no"
+            # 检查器认不出名词时，「无人复算」是假结论——不能把名词标成已复算，
+            # 也不能把「检查器空」当成「真无人复算」。第 169 轮：空检查器下 checked 一律 no，
+            # 但 basis_usable 为 False，调用方据此说「说不了」。
+            row["checked"] = "yes" if (covered and row["noun"] in covered) else "no"
         per_page[page] = rows
 
     # A noun that carries more than one distinct number on one page is the shape that hid
@@ -155,6 +159,7 @@ def census(base: str, pages: list[str], *, basis_path: Path) -> dict:
     unchecked = [{"page": page, "number": r["number"], "noun": r["noun"]}
                  for page, rows in per_page.items() for r in rows if r["checked"] == "no"]
     return {"pages": len(per_page), "unreadable": unreadable,
+            "basis_usable": len(covered) >= MIN_CHECKED_NOUNS,
             "quantities": sum(len(rows) for rows in per_page.values()),
             "checked": sum(1 for rows in per_page.values() for r in rows if r["checked"] == "yes"),
             "unchecked": unchecked, "ambiguous": ambiguous,

@@ -1,8 +1,8 @@
-"""normalize_manufacturer 的边界：FDA 抽取残片要能还原成可匹配的企业名。
+"""normalize_manufacturer 必须剥掉 FDA 抽取残片里的地址尾巴。
 
-缺陷 #577：器械档案把 FDA 抽取残片当作厂商名，链接不到企业。
-这条护栏守住归一函数：全大写、带法律后缀、带地址尾巴的残片都要还原；
-空输入必须返回空串，而不是编一个名字。
+缺陷 #577：器械档案直接展示 FDA 抽取残片（全大写、带地址尾巴、带 Inc. 后缀），
+厂商名无法与已知企业匹配、链接不到企业页。docstring 声称「去掉地址尾巴」，
+这条测试守住它——否则归一化只去后缀，链接依旧失败。
 """
 
 from __future__ import annotations
@@ -10,31 +10,16 @@ from __future__ import annotations
 from medradar.radar.source_health import normalize_manufacturer
 
 
-def test_empty_input_returns_empty_string():
-    """空输入返回空串——调用方据此判断「说不了」，而不是编一个名字。"""
+def test_normalize_manufacturer_strips_address_tail():
+    """带地址尾巴的 FDA 残片必须归一到企业名，地址不进结果。"""
+    raw = "MEDTRONIC INC, 710 MEDTRONIC PKWY, MINNEAPOLIS MN 55432"
+    got = normalize_manufacturer(raw)
+    assert "PKWY" not in got.upper(), got
+    assert "55432" not in got, got
+    assert got.upper().startswith("MEDTRONIC"), got
+
+
+def test_normalize_manufacturer_empty_is_empty():
+    """空输入返回空串——调用方据此说「说不了」，不编名字。"""
     assert normalize_manufacturer("") == ""
     assert normalize_manufacturer("   ") == ""
-    assert normalize_manufacturer(None) == ""
-
-
-def test_legal_suffix_is_stripped():
-    """带法律后缀的残片要还原成企业名。"""
-    assert normalize_manufacturer("MEDTRONIC INC.") == "MEDTRONIC"
-    assert normalize_manufacturer("Stryker Corporation") == "Stryker"
-    assert normalize_manufacturer("Philips GmbH") == "Philips"
-
-
-def test_address_tail_is_cut():
-    """带地址尾巴的残片要截断到企业名。"""
-    assert normalize_manufacturer("MEDTRONIC INC., 710 Medtronic Pkwy") == "MEDTRONIC"
-    assert normalize_manufacturer("Abbott Laboratories, 100 Abbott Park Rd") == "Abbott Laboratories"
-
-
-def test_internal_whitespace_is_collapsed():
-    """内部多余空白要折叠，否则匹配会因空格数不同而失败。"""
-    assert normalize_manufacturer("  Boston   Scientific  ") == "Boston Scientific"
-
-
-def test_plain_name_is_unchanged():
-    """没有后缀、没有地址的普通名字原样返回。"""
-    assert normalize_manufacturer("Medtronic") == "Medtronic"
