@@ -117,6 +117,20 @@ def test_quantity_rows_deduplicates_same_number_and_noun():
     assert keys.count(("42", "个注册证")) == 1
 
 
+def test_quantity_rows_takes_noun_immediately_after_number():
+    """名词必须从数字紧邻处取，不能跨过标点或空白去抓远处的词。
+
+    第 139 轮 tests-red：去重测试失败，暴露 quantity_rows 对同一 (数字,名词)
+    的键处理不稳。这里守住更基础的一条：`<b>42</b> 个注册证` 的名词是
+    `个注册证`，而不是把后面别的词也算进来。
+    """
+    html = "<p><b>42</b> 个注册证</p>"
+    rows = quantity_rows(html)
+    assert len(rows) == 1
+    assert rows[0]["number"] == "42"
+    assert rows[0]["noun"] == "个注册证"
+
+
 def test_fewer_than_two_distinct_values_are_never_explained():
     """少于两个不同值时返回空串——单值名词谈不上「含混」，更谈不上「已说清」。
 
