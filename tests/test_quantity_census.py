@@ -109,6 +109,22 @@ def test_census_does_not_label_everything_unchecked_when_basis_is_empty(tmp_path
     assert all(r["noun"] not in covered for r in rows)
 
 
+def test_census_counts_zero_checked_when_basis_is_empty(tmp_path: Path):
+    """空检查器下 census 的 checked 计数必须是 0，unchecked 必须覆盖全部数量。
+
+    第 170 轮：第 169 轮修了空检查器下名词仍标 checked=yes 的假标签，但既有测试
+    只断言 noun 不在 covered 里，没断言 census() 返回的聚合数字。若标签逻辑退化，
+    checked 会大于 0，页面就会说「有人复算」——正是这个工具要防的假结论。
+    """
+    empty_basis = tmp_path / "empty_basis.py"
+    empty_basis.write_text("x = 1\n", encoding="utf-8")
+    html = "<p><b>42</b> 个注册证</p><p><b>7</b> 个产品码</p>"
+    result = census("http://example.invalid", ["/"], basis_path=empty_basis)
+    assert result["basis_usable"] is False
+    assert result["checked"] == 0
+    assert len(result["unchecked"]) == result["quantities"]
+
+
 def test_basis_file_yields_the_nouns_it_mentions(tmp_path: Path):
     """正常文件里被引号包住的中文名词要被认出来，否则「无人复算」全是假的。"""
     basis = tmp_path / "basis_check.py"
