@@ -406,6 +406,20 @@ def memory_digest(repo: Path | None = None, *, budget: int = MEMORY_BUDGET) -> s
     return digest
 
 
+def recent_titles(limit: int = 40) -> list[str]:
+    """账本里**已经合并**的题目（最近的在前）。判重的历史面。"""
+    rows: list[str] = []
+    if JOURNAL.is_file():
+        for line in JOURNAL.read_text(encoding="utf-8").splitlines()[-400:]:
+            try:
+                row = json.loads(line)
+            except ValueError:
+                continue
+            if str(row.get("outcome", "")).startswith("merged") and row.get("title"):
+                rows.append(str(row["title"]))
+    return rows[-limit:]
+
+
 def duplicate_of(title: str, recent: list[str]) -> str | None:
     """这条题目是不是已经做过的同一件事。
 
@@ -790,6 +804,15 @@ def one_round(state: dict, *, dry: bool = False) -> dict:
     if not header:
         row["outcome"] = "bad-header"
         row["why"] = answer[:200]
+        return row
+
+    # 第 317 轮：判重从"提示"变成"闸门"。实测提示无效——上了记忆段之后紧接着两轮仍是
+    # `补 disambiguated …`、`补 refresh_fts in_sync …`（第 81/83/93/94/95 与 82/92 轮做过）。
+    # 这里在**建分支之前**拦下：不建分支、不提交、不开 PR、不花 CI 分钟。
+    earlier = duplicate_of(row["title"], recent_titles(40) + open_prs(20))
+    if earlier:
+        row["outcome"] = "duplicate-blocked"
+        row["why"] = f"与已做过的题目重复：{earlier[:100]}"
         return row
 
     branch = f"{BRANCH_PREFIX}{round_no}"
