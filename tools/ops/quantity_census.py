@@ -154,7 +154,7 @@ def census(base: str, pages: list[str], *, basis_path: Path) -> dict:
 
     unchecked = [{"page": page, "number": r["number"], "noun": r["noun"]}
                  for page, rows in per_page.items() for r in rows if r["checked"] == "no"]
-    return {"pages": len(per_page), "unreadable": unreadable,
+    return {"pages": len(per_page), "unreadable": unreadable, "basis_usable": basis_usable,
             "quantities": sum(len(rows) for rows in per_page.values()),
             "checked": sum(1 for rows in per_page.values() for r in rows if r["checked"] == "yes"),
             "unchecked": unchecked, "ambiguous": ambiguous,
