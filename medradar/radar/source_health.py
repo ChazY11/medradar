@@ -133,8 +133,14 @@ def classify_failure(message: str) -> tuple[str, str]:
     lowered = text.lower()
     if "403" in text or "access_blocked" in lowered or "forbidden" in lowered:
         return "blocked", text[:160]
-    if any(marker.lower() in lowered for marker in _UPSTREAM_MARKERS):
-        return "upstream", text[:160]
+    for marker in _UPSTREAM_MARKERS:
+        low = marker.lower()
+        # 纯数字状态码必须独立成词：'error 15003' 里的 '500' 不是 HTTP 500。
+        if low.isdigit():
+            if re.search(rf"(?<!\d){low}(?!\d)", text):
+                return "upstream", text[:160]
+        elif low in lowered:
+            return "upstream", text[:160]
     return "ours", text[:160]
 
 
