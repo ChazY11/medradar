@@ -49,3 +49,17 @@ def test_two_values_with_a_contrast_word_in_one_sentence_are_explained():
     said = disambiguated(html, ["946", "5,229"])
     assert said != ""
     assert "946" in said and "5,229" in said
+
+
+def test_fewer_than_two_distinct_values_are_never_explained():
+    """少于两个不同值时返回空串——单值名词谈不上「含混」，更谈不上「已说清」。
+
+    第 119 轮：`if len(wanted) < 2: return ""` 是 disambiguated 的第一道分界。
+    若它在这条路径上返回句子，census 会把只出现一个数的名词也记进
+    ambiguous_explained，含混清单被静默掏空。
+    """
+    html = "<p>扫过 946 个产品码，注册表里有 5,229 个。</p>"
+    assert disambiguated(html, ["946"]) == ""
+    assert disambiguated(html, []) == ""
+    # 重复值去重后只剩一个，同样不算两个口径。
+    assert disambiguated(html, ["946", "946"]) == ""
