@@ -218,6 +218,20 @@ def test_quantity_rows_does_not_cross_punctuation_for_a_noun():
     assert not any(r["number"] == "42" and r["noun"] == "个注册证" for r in rows)
 
 
+def test_disambiguated_ignores_empty_and_duplicate_values():
+    """values 里含空串或重复值时，去重后不足两个真数——必须返回空串。
+
+    第 171 轮：disambiguated() 先过滤空值再去重，`len(wanted) < 2` 是「没有两个
+    可比的数」的唯一闸门。若过滤退化（空串被当成一个值），单值页面会被误判成
+    「已说清」，含混清单被静默掏空——正是这个函数要防的错。
+    """
+    html = "<p>扫过 946 个产品码，注册表里有 5,229 个。</p>"
+    assert disambiguated(html, ["946", ""]) == ""
+    assert disambiguated(html, ["946", "946"]) == ""
+    assert disambiguated(html, ["", ""]) == ""
+    assert disambiguated(html, ["946"]) == ""
+
+
 def test_adjacent_values_without_a_contrast_word_are_not_explained():
     """两个数紧邻、句中没有任何对比词——仍是含混，必须返回空串。
 
