@@ -1,3 +1,5 @@
 # Verifier index
 
 - 2026-11-01 — `v1`: initial acceptance criteria for legacy regressions, real SEC/procurement ingestion, point-in-time features, rolling-origin evaluation, forecast registry and reproducible delivery. Verify with `python3 verifier/v1/verify.py`; append every result under `verifier/runs/`.
+- 2026-12-13 — `v6`: PRODUCT DEFECT OFFENSIVE-001 acceptance for #572 using a narrow route guard. Measures exact PMA/base/supplement identity, wrong-model exclusion, unknown fail-closed behavior, non-PMA fallthrough and product API integration. This replaces the earlier v2/v3 approach that edited the large device/page files; those worktrees remain unchanged for comparison. Run `python3 verifier/v6/verify.py` and `--production` after deployment; every result appends `product-defect-offensive-v6.txt`.
+- 2026-12-13 — `v7`: same route-guard implementation, with a stricter production supplement check. v6 could pass `P230035/S001` merely because the version string appeared; v7 also requires AGENT and a successful identity page, and adds an unknown-supplement negative control. Offline tests are unchanged; results append to `product-defect-offensive-v7.txt`.
