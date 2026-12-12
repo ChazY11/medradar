@@ -1,0 +1,45 @@
+{
+  "started_at": "2026-12-12T10:13:58.035469+00:00",
+  "finished_at": "2026-12-12T10:14:01.732053+00:00",
+  "verifier": "v2",
+  "command": "python3 verifier/v2/verify.py",
+  "exit_code": 0,
+  "measurements": {
+    "light_primary_contrast": 11.66,
+    "light_secondary_contrast": 6.52,
+    "dark_primary_contrast": 13.41,
+    "content_digest_stylesheet": true,
+    "reduced_motion": true,
+    "placeholder_links": 0
+  },
+  "results": [
+    {
+      "command": [
+        "/usr/local/bin/python3",
+        "-m",
+        "pytest",
+        "tests/test_the_first_screen_is_two_columns.py",
+        "tests/test_radar_front_runtime.py",
+        "tests/test_front_page_prioritises_product_changes.py",
+        "tests/test_the_front_door_leads_with_intelligence.py",
+        "tests/test_the_nav_folds_on_a_phone.py"
+      ],
+      "exit_code": 0,
+      "stdout": ".............................................                            [100%]\n45 passed in 3.05s\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "/usr/local/bin/python3",
+        "-m",
+        "compileall",
+        "-q",
+        "medradar/radar/front.py",
+        "medradar/radar/theme.py"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": ""
+    }
+  ]
+}
