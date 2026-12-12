@@ -25,3 +25,27 @@ def test_basis_file_yields_the_nouns_it_mentions(tmp_path: Path):
     basis.write_text('x = "在研试验"\ny = "注册证"\nz = "产品码"\n', encoding="utf-8")
     nouns = checked_nouns(basis)
     assert {"在研试验", "注册证", "产品码"} <= nouns
+
+
+def test_two_values_without_a_contrast_word_are_not_explained():
+    """同一句里两个数、却没有对比词——这是含混，必须返回空串。
+
+    第 106 轮：disambiguated() 是 census 判「含混」的唯一闸门。若它在没有对比词时
+    也返回句子，所有含混都会被记成「已说清」而静默消失，正是它要防的那种错。
+    """
+    html = "<p>集团其它法人 317 个，法人 14 个。</p>"
+    assert disambiguated(html, ["317", "14"]) == ""
+
+
+def test_two_values_in_different_sentences_are_not_explained():
+    """两个数分处两句、各自带对比词，也不算同一句说清。"""
+    html = "<p>扫过 946 个产品码。</p><p>注册表里有 5,229 个。</p>"
+    assert disambiguated(html, ["946", "5,229"]) == ""
+
+
+def test_two_values_with_a_contrast_word_in_one_sentence_are_explained():
+    """同一句里两个数 + 对比词，返回那句原文（非空）。"""
+    html = "<p>扫过 946 个产品码，注册表里有 5,229 个。</p>"
+    said = disambiguated(html, ["946", "5,229"])
+    assert said != ""
+    assert "946" in said and "5,229" in said
