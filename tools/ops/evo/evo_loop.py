@@ -435,6 +435,49 @@ def identifier_variants(title: str, recent: list[str]) -> tuple[str, int] | None
     return None
 
 
+def product_issues(limit: int = 12) -> list[str]:
+    """开着的 `[PRODUCT-QA]` 缺陷——这个产品的真实待办。取不到就返回空表，不编造。
+
+    第 317 轮实测：7 条（#571–#577），带 P0/P1 级别与复现要点，而循环从没见过它们。
+    P0 排在前面：那是独立验收 Agent 判定的最高优先级事实错误。
+    """
+    import json as _json
+    import shutil as _shutil
+
+    gh = _shutil.which("gh")
+    if not gh:
+        return []
+    code, out = run([gh, "issue", "list", "--state", "open", "--limit", str(limit),
+                     "--json", "number,title"], cwd=repo_root())
+    if code != 0 or not out.strip():
+        return []
+    try:
+        rows = _json.loads(out)
+    except ValueError:
+        return []
+    picked = [f"#{row['number']} {str(row.get('title'))[:90]}"
+              for row in rows if "PRODUCT-QA" in str(row.get("title") or "")]
+    picked.sort(key=lambda text: 0 if "[P0]" in text else 1)
+    return picked[:limit]
+
+
+def blocked_streak(limit: int = 3) -> int:
+    """最近连续几轮被闸门拦下（duplicate-blocked / variant-capped）。"""
+    if not JOURNAL.is_file():
+        return 0
+    streak = 0
+    for line in reversed(JOURNAL.read_text(encoding="utf-8").splitlines()[-20:]):
+        try:
+            row = json.loads(line)
+        except ValueError:
+            continue
+        if str(row.get("outcome")) in ("duplicate-blocked", "variant-capped"):
+            streak += 1
+        else:
+            break
+    return streak
+
+
 def recent_titles(limit: int = 40) -> list[str]:
     """账本里**已经合并**的题目（最近的在前）。判重的历史面。"""
     rows: list[str] = []
@@ -581,6 +624,11 @@ def context_prompt(state: dict, round_no: int) -> str:
     cooldown_block = chr(10).join("- " + c for c in cooldown) or "（没有）"
     memory = memory_digest()
     _prs = open_prs()
+    _issues = product_issues()
+    _streak = blocked_streak()
+    issue_block = chr(10).join('- ' + row for row in _issues) or '（取不到缺陷池：gh 不可用）'
+    forced = (chr(10) + '**本轮必须从上面的产品缺陷池里选一件**（最近 ' + str(_streak)
+              + ' 轮都被判重闸门拦下，说明你在原地打转）。') if _streak >= 3 else ''
     open_pr_block = chr(10).join('- ' + row for row in _prs) or '（没有）'
     memory_section = (
         "\n项目长期记忆（**已经做过或已知**——若你要做的事在这里出现过，换一件事；"
@@ -595,6 +643,10 @@ def context_prompt(state: dict, round_no: int) -> str:
 最近几轮结果：
 {chr(10).join(tail) or '（还没有）'}
 {memory_section}
+产品缺陷池（独立验收 Agent 提交的**真实用户问题**，P0 优先；这是本产品真正的待办）：
+{issue_block}
+{forced}
+
 这些尝试**还开着**（同一个函数若已有没合的 PR/分支，先读它为什么没过，不许再开第二个）：
 {open_pr_block}
 
