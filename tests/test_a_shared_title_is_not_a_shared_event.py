@@ -66,6 +66,7 @@ def test_identity_filters_across_every_key_not_just_the_one_you_typed(client):
     got = client.get("/api/radar/events", params={"identity": "K261022", "days": 3650, "limit": 20}).json()
     ids = sorted(item["event_id"] for item in got["items"])
     assert ids == ["ev1", "ev2"], "one number must find both the approval and the recall that name it"
+    assert got["total"] == sum(got["by_type"].values()) == 2
 
 
 def test_radar_window_compares_instants_and_keeps_the_two_clocks_separate(client, tmp_path):

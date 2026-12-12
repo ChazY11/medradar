@@ -152,7 +152,7 @@ NETWORKS: dict[str, list[str]] = {
                      "news_medtechdive", "news_mdo", "news_prnews_health", "news_devicetalks", "news_mpo",
                      "news_odt"],
     "C 监管": ["openfda_device", "openfda_recall", "openfda_pma", "openfda_maude",
-               "openfda_510k", "mhra_alerts"],
+               "openfda_510k", "mhra_alerts", "bfarm_fsn", "mhra_fsn", "fda_device_alerts"],
     "D 科研与临床": ["crossref", "openalex", "europepmc", "pubmed", "nih_reporter", "preprints"],
     "E 知识产权": ["uspto_patents"],
     "F 产业活动": ["usaspending_procurement"],

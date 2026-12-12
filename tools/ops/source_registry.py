@@ -60,6 +60,21 @@ EVENT_SOURCES = {
                     "东方生物获注册证、圣湘生物、乐心股份、浩欧博），其中 live 5 条；"
                     "announcementTime 是交易所披露时间，所以这条车道能算延迟",
     },
+    "bfarm_fsn": {
+        "adapter": "medradar/intelligence/events/field_notices.py · BfArM RSS",
+        "covers": "德国器械现场安全通告，德英文按同一监管编号合并",
+        "evidence": "2026-12-12 只读回放，40 条语言版本对应 24 个通告编号；列表发布时间不等于企业行动时间",
+    },
+    "mhra_fsn": {
+        "adapter": "medradar/intelligence/events/field_notices.py · GOV.UK Content API",
+        "covers": "英国 MHRA 周报内的逐项现场安全通告，按 MHRA reference 归并",
+        "evidence": "2026-12-12 只读回放，3 期周报 30 个编号；发布时间指周报上线时间",
+    },
+    "fda_device_alerts": {
+        "adapter": "medradar/intelligence/events/field_notices.py · FDA 医疗器械专页",
+        "covers": "FDA 早期警示和召回确认通告，按专页区分状态，与召回产品记录分别计数",
+        "evidence": "2026-12-12 只读回放，近 21 天列表中 2 条早期警示和 9 条召回确认通告；仅有日期",
+    },
     "mhra_alerts": {
         "adapter": "medradar/intelligence/events/mhra.py + tools/ops/scan_mhra.py",
         "covers": "英国 MHRA 医疗器械安全通告 → C 网络里第一条非美国来源",

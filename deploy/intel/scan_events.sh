@@ -154,6 +154,11 @@ split_openfda
 
 # Round 170: C 网络此前全部是美国 FDA。MHRA 是第一条非美国监管来源，且给的是真实发布时间。
 step mhra "$PY" tools/ops/scan_mhra.py --days 14 --limit 50 --store "$DB"
+# Dedicated device notices. A failed publisher has its own failed step and cannot
+# stop its neighbours. The MHRA search above misses the individual weekly references.
+step bfarm_fsn "$PY" -m medradar.intelligence.events.scan_notices bfarm_fsn --store "$DB"
+step mhra_fsn "$PY" -m medradar.intelligence.events.scan_notices mhra_fsn --store "$DB"
+step fda_device_alerts "$PY" -m medradar.intelligence.events.scan_notices fda_device_alerts --store "$DB"
 # Round 170/171: C 网络此前全部是美国 FDA。MHRA 是第一条非美国监管来源，且给的是真实发布时间。
 # Round 176: B 网络此前只有三个各自写死的抓取器（合计 13 条事件）。行业媒体 RSS 带真实 pubDate，
 # 这一路能算延迟。GDELT 对本出口 IP 持续 429（限流按 IP），MassDevice/Fierce 403/522——都不用。

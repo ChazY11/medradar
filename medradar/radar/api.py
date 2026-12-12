@@ -739,28 +739,28 @@ def build_router(service: RadarService | None = None) -> APIRouter:
         clock = "datetime(first_detected_at)" if basis == "detected" else "datetime(event_date)"
         window = f"{clock} BETWEEN datetime('now', ?) AND datetime('now')"
         sql = ("SELECT event_id, event_type, title, event_date, first_detected_at, source_id,"
-               " importance, confidence, evidence_json, extra_json FROM intel_event"
-               f" WHERE {window}")
+               " importance, confidence, evidence_json, extra_json,"
+               " CASE WHEN json_valid(extra_json) THEN json_extract(extra_json, '$.listing_date') END"
+               " AS listing_date FROM intel_event")
+        where = f" WHERE {window}"
         params: list[Any] = [since]
         if identity:
             # Across every key we know, so a caller who has "K261022" does not have to say which register it came
             # from. json_extract keeps this a real query rather than a LIKE over serialized text.
             wanted = str(identity).strip()
-            sql += " AND (" + " OR ".join(
+            where += " AND (" + " OR ".join(
                 f"json_extract(extra_json, '$.{key}') = ?" for key, _kind in IDENTITY_KEYS) + ")"
             params.extend([wanted] * len(IDENTITY_KEYS))
         if types:
-            sql += " AND event_type IN (" + ",".join("?" * len(types)) + ")"
+            where += " AND event_type IN (" + ",".join("?" * len(types)) + ")"
             params.extend(types)
-        sql += f" ORDER BY {clock} DESC, event_date DESC, event_id LIMIT ?"
-        params.append(int(limit))
+        sql += where + f" ORDER BY {clock} DESC, COALESCE(event_date, listing_date) DESC, event_id LIMIT ?"
 
         with svc.ledger() as ledger:
-            rows = ledger.raw(sql, tuple(params))
+            rows = ledger.raw(sql, (*params, int(limit)))
             counts = ledger.raw(
                 "SELECT event_type, count(*) AS n FROM intel_event"
-                f" WHERE {window}"
-                " GROUP BY event_type ORDER BY n DESC", (since,))
+                + where + " GROUP BY event_type ORDER BY n DESC", tuple(params))
 
         labels = {
             "regulatory_approval": "批文", "safety_event": "安全", "patent": "专利",
@@ -781,7 +781,9 @@ def build_router(service: RadarService | None = None) -> APIRouter:
             identity = _identity_of(row.get("extra_json") or "", row.get("source_id") or "")
             items.append({
                 "event_id": row["event_id"], "event_type": row["event_type"],
-                "label": labels.get(row["event_type"], row["event_type"]),
+                "label": ("媒体线索" if (row.get("source_id") or "").startswith("news_")
+                          else labels.get(row["event_type"], row["event_type"])),
+                "listing_date": row.get("listing_date"),
                 "title": row["title"], "date": world or None,
                 "date_in_future": bool(world) and world > datetime.now().strftime("%Y-%m-%d"),
                 "detected_at": row.get("first_detected_at"), "source": row.get("source_id"),

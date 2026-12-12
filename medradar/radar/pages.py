@@ -7159,8 +7159,10 @@ def sources_page(*, meta: Mapping[str, Any], coverage: Mapping[str, Any] | None 
 
     health_table = "".join(
         f'<tr><td>{esc(item.get("source_id"))}</td><td>{_status_chip(str(item.get("status")))}</td>'
-        f'<td class="num">{n(item.get("consecutive_failures"))}'
-        + (f'<span class="muted small"> 自 {esc(str(item.get("last_failure_at"))[:16])}</span>'
+        + ('<td class="num" title="source_state.consecutive_failures">'
+           + (f'连续失败 {int(item["consecutive_failures"])} 次'
+              if item.get("consecutive_failures") is not None else "—"))
+        + (f'<span class="muted small"> 最近一次 {esc(str(item.get("last_failure_at"))[:16])}</span>'
            if item.get("last_failure_at") and int(item.get("consecutive_failures") or 0) else "")
         + f'</td>'
         f'<td class="num">{esc(str(item.get("hours_since_success") or "—")[:6])}</td>'
@@ -7247,7 +7249,7 @@ def sources_page(*, meta: Mapping[str, Any], coverage: Mapping[str, Any] | None 
 <div class="card"><ul class="small">{gap_items}</ul></div>
 {tunnel_block}
 <h2>雷达源</h2>
-<p class="muted small">每个源的最近一次成功、连续失败次数、<b>数据抓到哪一天</b>与失败原因。状态读自台账，不推断。
+<p class="muted small">每个源的最近一次成功、连续失败次数、<b>数据抓到哪一天</b>与失败原因。状态读自台账 source_state。
 连续失败次数只增不减，直到有一次成功才归零——它说明"这个源最近不好用"，不等于"现在坏了"；
 判断新鲜度看「数据到」那一列。</p>
 {health_block}
