@@ -353,6 +353,82 @@ def sync_main() -> bool:
     return True
 
 
+#: 长期记忆文档：只取**标题与结论行**，不取正文。预算见 MEMORY_BUDGET。
+MEMORY_DOCS = (
+    ("LEARNINGS.md", "失败过什么、为什么"),
+    ("KNOWN_ISSUES.md", "现在坏着什么"),
+    ("BACKLOG.md", "还没做的、按优先级"),
+    ("DECISIONS.md", "为什么这样设计"),
+)
+MEMORY_BUDGET = 2400
+
+
+def memory_digest(repo: Path | None = None, *, budget: int = MEMORY_BUDGET) -> str:
+    """项目长期记忆的**有界摘要**：四份文档的标题行 + 已完成轮次。
+
+    为什么是标题而不是正文：第 317 轮实测，循环每轮只喂 git log 8 条 + 账本 16 条 + 失败 8 条，
+    七份记忆文档一份都没读过；代价是最近 20 轮合并里 14 轮是同一批函数的"补护栏测试"变体。
+    模型不需要读完整仓库，它需要知道**这件事是否已经做过**，以及在哪里。
+
+    读不到就返回空串——不给模型编造的记忆。
+    """
+    # 生产上 `REPO` 就是被进化的那份克隆；开发机上它不存在，于是回退到**本文件所在的仓库**——
+    # 否则本地跑 `--dry-run` 会看到一份空记忆，误以为摘要功能没生效。
+    candidates = [Path(repo)] if repo else [Path(REPO), Path(__file__).resolve().parents[3]]
+    root = next((c for c in candidates if (c / "LEARNINGS.md").is_file() or (c / "KNOWN_ISSUES.md").is_file()),
+                candidates[-1])
+    parts: list[str] = []
+    for name, why in MEMORY_DOCS:
+        path = Path(root) / name
+        if not path.is_file():
+            continue
+        heads: list[str] = []
+        for line in path.read_text(encoding="utf-8", errors="replace").splitlines():
+            stripped = line.strip()
+            if stripped.startswith("#"):
+                heads.append(stripped.lstrip("# ").strip()[:110])
+            elif stripped.startswith(("- ", "* ")) and len(heads) < 40:
+                heads.append(stripped[2:][:110])
+        if heads:
+            # 最近的条目更有用：留尾部
+            picked = heads[-14:]
+            parts.append(f"### {name}（{why}）\n" + "\n".join(f"- {h}" for h in picked))
+    digest = "\n\n".join(parts)
+    if len(digest) > budget:
+        digest = digest[:budget] + "\n…（记忆摘要已截断）"
+    return digest
+
+
+def duplicate_of(title: str, recent: list[str]) -> str | None:
+    """这条题目是不是已经做过的同一件事。
+
+    判据是**实词重叠**：把标题切成 2 字以上的中文片段与英文词，若某条历史题目覆盖了本次
+    题目的全部实词（反之亦然），就算重复。比"标题完全相同"宽松，比"关键词出现"严格。
+
+    第 317 轮实测的重复形状：`补 stall_audit 结构性步骤与 in_sync 同轮共存` 与
+    `补 stall_audit 结构性步骤与真停摆同轮共存`——词几乎相同，只换了一个名词。
+    """
+    def tokens(value: str) -> set[str]:
+        import re
+
+        low = str(value or "").lower()
+        words = {w for w in re.findall(r"[a-z_][a-z0-9_]{2,}", low)}
+        cjk = {low[i:i + 2] for i in range(len(low) - 1) if "\u4e00" <= low[i] <= "\u9fff"}
+        return words | cjk
+
+    mine = tokens(title)
+    if len(mine) < 4:
+        return None
+    for other in recent:
+        theirs = tokens(other)
+        if not theirs:
+            continue
+        overlap = len(mine & theirs)
+        smaller = min(len(mine), len(theirs))
+        if smaller and overlap / smaller >= 0.75:
+            return other
+    return None
+
 def context_prompt(state: dict, round_no: int) -> str:
     code, recent = run([str(GIT), "log", "--oneline", "-8"])
     code2, dirty = run([str(GIT), "status", "--porcelain"])
@@ -406,6 +482,12 @@ def context_prompt(state: dict, round_no: int) -> str:
                 continue
     failure_block = chr(10).join(failures) or "（还没有）"
     cooldown_block = chr(10).join("- " + c for c in cooldown) or "（没有）"
+    memory = memory_digest()
+    memory_section = (
+        "\n项目长期记忆（**已经做过或已知**——若你要做的事在这里出现过，换一件事；"
+        "只有回归、原修复不完整、外部条件变化或新证据，才允许重做，并必须写明是哪一种）：\n"
+        + (memory or "（没有可读的记忆文档）") + "\n"
+    )
     return f"""这是第 {round_no} 轮（目标 {MAX_TOTAL_ROUNDS} 轮）。已完成 {state.get('merged',0)} 轮成功、{state.get('failed',0)} 轮失败。
 
 最近提交：
@@ -413,6 +495,7 @@ def context_prompt(state: dict, round_no: int) -> str:
 
 最近几轮结果：
 {chr(10).join(tail) or '（还没有）'}
+{memory_section}
 
 **最近失败的形状（这些错已经犯过，别再犯；断言的真正报错在每行末尾）**：
 {failure_block}
