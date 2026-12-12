@@ -7,7 +7,7 @@
 
 from __future__ import annotations
 
-from tools.ops.quantity_census import quantity_rows
+from tools.ops.quantity_census import census, quantity_rows
 
 
 def test_quantity_rows_strips_measure_word_ge():
