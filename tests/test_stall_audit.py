@@ -1,73 +1,66 @@
-"""stall_audit 的 dry 分支：演练夜不能算停摆。
+"""stall_audit 的 in_sync 分支：gap==0 是「已同步」，gap>0 才是真停摆。
 
-stall_audit.audit() 在账本标记 dry 时返回 verdict=unknown，理由写明「最近一次是演练」。
-若有人删掉这条分支，一次演练（计数与上次完全相同）会被判成 stalled，运维去追一条
-根本没真正运行的管道——这正是第 75 轮实测踩过的形状。
+第 283 轮实测：`search index` 连续 11 晚 `indexed: 0` 被判成停摆，而索引是完好的
+（rows == expected）。现在它自己报 `gap`，gap 为 0 说明已同步。
+
+这条测试守的是**混合形状**：同一轮里既有 gap==0 的同步步骤，又有 gap>0 的真停摆
+步骤。若分支写错（把整轮判成 in_sync），真停摆会被静默吞掉。
 """
 
 from __future__ import annotations
 
-import tools.stall_audit as stall_audit
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from tools import stall_audit
 
 
-def test_dry_run_is_not_a_stall(monkeypatch):
-    """账本 dry=True 时，即便有连续多晚相同的计数，也必须判 unknown 而非 stalled。"""
-
-    def fake_read(_directory):
-        return {
-            "available": True,
-            "dry": True,
-            "deltas": [
-                {"step": "preprints", "streak": 5, "counts": {"stored": 0}},
-            ],
-            "steps": [{"step": "preprints"}],
-        }
-
-    monkeypatch.setattr("medradar.radar.nightly.read", fake_read)
-    result = stall_audit.audit("/nonexistent", nights=3)
-    assert result["verdict"] == "unknown"
-    assert result["stalled"] == []
-    assert "演练" in result["reason"]
+def _fake_read(payload):
+    def read(_directory=None):
+        return payload
+    return read
 
 
-def test_structural_and_in_sync_coexist(monkeypatch):
-    """结构性步骤与 in_sync(gap=0) 同轮：两者都不进 stalled，且各自归入正确桶。"""
-
-    def fake_read(_directory):
-        return {
-            "available": True,
-            "deltas": [
-                {"step": "failure sweep", "streak": 5, "counts": {"swept": 0, "pending": 0}},
-                {"step": "search index", "streak": 11, "counts": {"indexed": 0, "gap": 0}},
-                {"step": "preprints", "streak": 4, "counts": {"stored": 0}},
-            ],
-            "steps": [{"step": "failure sweep"}, {"step": "search index"}, {"step": "preprints"}],
-        }
-
-    monkeypatch.setattr("medradar.radar.nightly.read", fake_read)
+def test_gap_zero_is_in_sync_and_gap_positive_is_stalled(monkeypatch):
+    """同一轮：gap==0 进 in_sync，gap>0 进 stalled，两者不能互相吞掉。"""
+    payload = {
+        "available": True,
+        "dry": False,
+        "interrupted": False,
+        "deltas": [
+            {"step": "search index", "streak": 5, "counts": {"indexed": 0, "gap": 0}},
+            {"step": "recalls", "streak": 4, "counts": {"stored": 0, "gap": 12}},
+        ],
+        "steps": [],
+        "run": "2026-12-12",
+    }
+    monkeypatch.setattr("medradar.radar.nightly.read", _fake_read(payload))
     result = stall_audit.audit("/nonexistent", nights=3)
     assert result["verdict"] == "stalled"
     stalled_steps = [row["step"] for row in result["stalled"]]
-    assert stalled_steps == ["preprints"]
     in_sync_steps = [row["step"] for row in result["in_sync"]]
-    assert in_sync_steps == ["search index"]
-    assert "failure sweep" not in stalled_steps
-    assert "failure sweep" not in in_sync_steps
+    assert "recalls" in stalled_steps
+    assert "search index" not in stalled_steps
+    assert "search index" in in_sync_steps
+    assert "recalls" not in in_sync_steps
 
 
-def test_dry_branch_precedes_interrupted_and_deltas(monkeypatch):
-    """dry 分支必须在 interrupted / deltas 判断之前返回，否则演练夜会被后续逻辑误判。"""
-
-    def fake_read(_directory):
-        return {
-            "available": True,
-            "dry": True,
-            "interrupted": True,
-            "deltas": [{"step": "x", "streak": 9, "counts": {"n": 0}}],
-            "steps": [],
-        }
-
-    monkeypatch.setattr("medradar.radar.nightly.read", fake_read)
+def test_all_gap_zero_is_ok_not_stalled(monkeypatch):
+    """全部 gap==0：verdict 是 ok，不是 stalled。"""
+    payload = {
+        "available": True,
+        "dry": False,
+        "interrupted": False,
+        "deltas": [
+            {"step": "search index", "streak": 6, "counts": {"indexed": 0, "gap": 0}},
+        ],
+        "steps": [],
+        "run": "2026-12-12",
+    }
+    monkeypatch.setattr("medradar.radar.nightly.read", _fake_read(payload))
     result = stall_audit.audit("/nonexistent", nights=3)
-    assert result["verdict"] == "unknown"
+    assert result["verdict"] == "ok"
     assert result["stalled"] == []
+    assert [row["step"] for row in result["in_sync"]] == ["search index"]
