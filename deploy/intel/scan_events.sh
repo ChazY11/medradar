@@ -185,6 +185,12 @@ step company_index "$PY" tools/ops/company_index.py --write
 # 已存事件的相位仍停在被修正之前的值——实测：重算前 live 87 条，重算后 **7 条**，
 # 其中 nih_reporter 的 "live" 样本中位延迟 4,336 小时（181 天）。一个把半年前的事算成"实时发现"的指标，
 # 比没有指标更坏。判据只有一处（`phase_of_hours`），所以每次扫描后按时间戳重算。
+# 第 316 轮：schema 一变，最新备份就"恢复不出当前 schema"——实测 2026-12-12 的新表
+# `fda_letter_fact` 让 `reference backup` 转了红，而备份定时器是**每周日**才跑一次，
+# 于是这条红线最多挂 7 天。工具本来就写了 `--if-schema-changed`，只是没人调用它。
+# 接在这里：跳过时只比对 schema（毫秒级），需要时才整库快照（~40 s / 3.7 GB）。
+step reference_backup "$PY" tools/backup_reference.py --if-schema-changed --json
+
 step phases "$PY" -c "import sys; sys.path.insert(0, '.'); from medradar.intelligence.events.store import EventStore; s = EventStore('$DB'); n = s.recompute_phases(); s.close(); print(f'相位重算 {n} 行')"
 
 # Round 172：目标函数是「公开披露到我们发现的延迟」。这个数此前靠人手工算，每次口径还可能不同
