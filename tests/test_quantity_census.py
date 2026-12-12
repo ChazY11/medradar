@@ -94,6 +94,29 @@ def test_contrast_word_in_another_sentence_does_not_explain():
     assert disambiguated(html, ["317", "14"]) == ""
 
 
+def test_quantity_rows_skips_numbers_without_a_noun():
+    """数字后面没有名词时不能编一个标签——census 只记录页面上真有的名词。
+
+    第 137 轮：quantity_rows 的 `if not noun: continue` 是「不猜名词」这条承诺的
+    唯一实现。若它退化，裸数字会被记成某个名词的数量，含混清单与无人复算清单
+    都会被假行填满。
+    """
+    html = "<p><b>1,678</b></p><p>共 <b>42</b> 个注册证</p>"
+    rows = quantity_rows(html)
+    assert all(r["noun"] for r in rows)
+    assert {"number": "42", "noun": "个注册证"} not in rows  # 名词从数字后紧邻处取
+    assert any(r["number"] == "42" for r in rows)
+    assert not any(r["number"] == "1,678" for r in rows)
+
+
+def test_quantity_rows_deduplicates_same_number_and_noun():
+    """同一 (数字, 名词) 在一页出现两次只记一行——否则计数翻倍。"""
+    html = "<p><b>42</b> 个注册证</p><p><b>42</b> 个注册证</p>"
+    rows = quantity_rows(html)
+    keys = [(r["number"], r["noun"]) for r in rows]
+    assert keys.count(("42", "个注册证")) == 1
+
+
 def test_fewer_than_two_distinct_values_are_never_explained():
     """少于两个不同值时返回空串——单值名词谈不上「含混」，更谈不上「已说清」。
 
