@@ -112,7 +112,8 @@ def disambiguated(html: str, values: list[str]) -> str:
         return ""
     for sentence in _sentences(html):
         present = [v for v in wanted if v in sentence]
-        if len(present) >= 2 and any(marker in sentence for marker in _DISAMBIGUATORS):
+        # 必须**全部**值都在同一句里被对比，才算说清；只覆盖其中两个时，剩下的值仍是含混。
+        if len(present) == len(wanted) and any(marker in sentence for marker in _DISAMBIGUATORS):
             return sentence.strip()[:160]
     return ""
 
