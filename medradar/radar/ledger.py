@@ -975,6 +975,29 @@ class ObservationLedger:
         )
         return {row["scope_id"]: row for row in rows}
 
+    def last_checkpoint_age_hours(self, source: str, *, now: str | None = None) -> float | None:
+        """How long ago this source last saved a checkpoint on **any** scope.
+
+        Progress is recorded per scope; `source_state.last_checked_at` is a single timestamp for the whole source and a
+        cheap probe can refresh it without ingesting anything (measured 2026-12-12: `openfda_recall`'s window scope was 75
+        hours stale while the timestamp was 1.4 hours old). This answers the narrower question 「有没有真的走过」.
+        """
+        row = self.one("SELECT max(saved_at) AS last_saved FROM sync_checkpoint WHERE source=?", (source,))
+        if not row or not row["last_saved"]:
+            return None
+        from .records import parse_moment
+
+        saved = parse_moment(str(row["last_saved"]))
+        if saved is None:
+            return None
+        moment = parse_moment(now) if now else parse_moment(utc_now_iso())
+        if moment is None:
+            return None
+        try:
+            return (moment - saved).total_seconds() / 3600.0
+        except TypeError:
+            return None
+
     # ------------------------------------------------------------- source state
     def ensure_source(self, source_id: str, *, label: str, adapter_version: str,
                       cadence_hours: float, access_state: str = "UNVERIFIED",
