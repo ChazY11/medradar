@@ -1,5 +1,0 @@
-command=MEDRADAR_AUDIT_DIR=... python3 verifier/v6/browser.py
-exit_code=0
-K213799 desktop timeline=742 spec=1336 review=5914 text=True overflow=0 console=0
-K213799 mobile timeline=989 spec=1734 review=7626 text=True overflow=0 console=0
-K263007 desktop timeline=889 spec=2201 review=7213 text=True overflow=0 console=0
