@@ -448,16 +448,26 @@ def _github_token() -> str:
 
 
 def _repo_slug() -> str:
-    """`owner/repo`，从 origin 的 URL 推出来；推不出就空串。"""
+    """`owner/repo`，从 origin 的 URL 推出来；推不出就空串。
+
+    第 317 轮实测：这台机器的 origin 是 `https://x-access-token@github.com/ChazY11/medradar.git`——
+    带用户信息的那种。原来的前缀匹配只认 `https://github.com/`，于是 slug 为空、
+    REST 通道静默不生效（`issues= 0`，看起来像"没有缺陷"）。**取不到伪装成没有**，是老毛病。
+    """
     code, out = run([str(GIT), "remote", "get-url", "origin"], cwd=repo_root())
     if code != 0 or not out.strip():
         return ""
     url = out.strip()
-    for prefix in ("https://github.com/", "git@github.com:"):
-        if url.startswith(prefix):
-            slug = url[len(prefix):]
-            return slug[:-4] if slug.endswith(".git") else slug
-    return ""
+    if url.startswith("git@"):
+        slug = url.split(":", 1)[1] if ":" in url else ""
+    elif "://" in url:
+        rest = url.split("://", 1)[1]
+        slug = rest.split("/", 1)[1] if "/" in rest else ""
+    else:
+        slug = url
+    if slug.endswith(".git"):
+        slug = slug[:-4]
+    return slug.strip("/")
 
 
 def product_issues(limit: int = 12) -> list[str]:
