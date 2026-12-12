@@ -97,3 +97,13 @@ The reproducible browser gate (`verifier/v5/browser.py`) serves current producti
 Final v5: 55 tests passed. Stacked v2 and v4 remained green. A local verification copy avoided shared-mount Git-index failures without changing source: standard selftest 1,295 tests, OK, 3 skipped; licence PASS, 13 checks. Every run is logged under `verifier/runs/`.
 
 Next useful work: evaluate desktop navigation and device-detail task order against the same production-HTML method, rather than rewriting those pages by assumption.
+
+## Stage 5 — device reading order
+
+Branch: `feat/device-reading-order-001`, stacked on daily mobile. The device page's 16-question coverage card was measured at 1093px before the evidence timeline. It is now treated as a review index after the main work. The selector is the card's existing `#s1` link; no device markup, identity or matching logic changes.
+
+`verifier/v6/browser.py` uses current production HTML for K213799 and K263007 with the worktree CSS. K213799 desktop: timeline 742px, specifications 1336px, review card 5914px. Mobile: timeline 989px, specifications 1734px, review card 7626px. K263007 desktop: timeline 889px, specifications 2201px, review card 7213px. In all three states the review card is visually after every other main child, exactly one card matches, normalized text equals the production document, and console/HTTP errors and horizontal overflow are zero.
+
+v6: 55 tests passed. Stacked v2/v4 and the real daily v5 browser gate remained green. Standard selftest: 1,295 tests, OK, 3 skipped. Licence: PASS, 13 checks. Device business code is pinned by SHA-256 and unchanged.
+
+This completes the planned front-door → daily → research discovery → research evidence → device-reading chain. All delivery remains in reviewable Draft PRs; production deployment is not claimed.
