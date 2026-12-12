@@ -59,6 +59,19 @@ def canonical_ids(record: str) -> list[str]:
     return [prefix + key, key]
 
 
+def supplement_prefixes(record: str) -> list[str]:
+    """PMA 的补编写法。
+
+    **R124 的要点**：openfda_pma 的观测存的是 pma:P940015:S052——补编用**冒号**追加，基准号不是完整 id。
+    R123 的精确匹配对 510(k) 是对的（那边一条观测都没有），对 PMA 就太严：pma:P970004 永远匹配不到
+    pma:P970004:S458。所以 PMA 需要按前缀找，**这不是放宽判据，是认清编号的实际写法**。
+    """
+    key = (record or "").strip().upper()
+    if not key.startswith("P") or len(key) < 7:
+        return []
+    return ["pma:" + key + ":"]
+
+
 def audit(radar: str = DEFAULT_RADAR, *, event_type: str = "regulatory_approval") -> dict:
     connection = sqlite3.connect(f"file:{radar}?mode=ro", uri=True, timeout=30)
     connection.row_factory = sqlite3.Row
@@ -82,6 +95,14 @@ def audit(radar: str = DEFAULT_RADAR, *, event_type: str = "regulatory_approval"
                     " WHERE upper(o.source_record_id) = ? LIMIT 1", (candidate.upper(),)).fetchone()
                 if found:
                     break
+            if not found:
+                for prefix in supplement_prefixes(key):
+                    found = connection.execute(
+                        "SELECT o.observation_id, a.decision FROM observation o"
+                        " LEFT JOIN admission_current a ON a.observation_id = o.observation_id"
+                        " WHERE upper(o.source_record_id) LIKE ? LIMIT 1", (prefix.upper() + "%",)).fetchone()
+                    if found:
+                        break
             if found:
                 backed += 1
             else:
