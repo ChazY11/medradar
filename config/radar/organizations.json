@@ -73,6 +73,19 @@
         {"text": "Dräger", "confidence": 0.85}
       ],
       "notes": "Both the ASCII and the umlaut spellings appear in official records; both are real published strings."
+    },
+    {
+      "id": "getinge",
+      "canonical_name": "Getinge AB",
+      "display_name": "Getinge",
+      "label_zh": "Getinge",
+      "country": "SE",
+      "aliases": [
+        {"text": "Getinge", "confidence": 0.98},
+        {"text": "Getinge AB", "confidence": 0.98},
+        {"text": "Maquet Cardiovascular", "confidence": 0.9}
+      ],
+      "notes": "The official newsroom identifies Getinge. Maquet Cardiovascular is retained as a published subsidiary name, not silently merged with every Getinge legal entity."
     }
   ],
   "out_of_scope_observed": [

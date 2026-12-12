@@ -1,3 +1,4 @@
 # Verifier index
 
 - 2026-11-01 — `v1`: initial acceptance criteria for legacy regressions, real SEC/procurement ingestion, point-in-time features, rolling-origin evaluation, forecast registry and reproducible delivery. Verify with `python3 verifier/v1/verify.py`; append every result under `verifier/runs/`.
+- 2026-12-12 — `v5`: PRODUCT DEFECT OFFENSIVE-001 acceptance for #576. Adds a real Getinge adapter, new-model versus old-model identity, technical excerpt and FEED admission, historical replay and a bounded live sitemap+article probe. Unlike v1 this measures proactive source-to-admission behavior; it explicitly does not claim unscheduled production delivery. Earlier #572 v2/v3 and #574 v4 remain in their own worktrees. Run `python3 verifier/v5/verify.py` and `--live`; every result appends `verifier/runs/product-defect-offensive-v5.txt`.

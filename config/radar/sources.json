@@ -270,7 +270,7 @@
       "licence": {
         "name": "Philips website terms; press releases are published for media use",
         "url": "https://www.philips.com/a-w/about/news.html",
-        "redistribution": "MedRadar stores the headline, publication timestamp, canonical URL and a bounded excerpt for citation. Full articles are never mirrored."
+        "redistribution": "MedRadar stores the headline, publication timestamp, canonical URL and a bounded excerpt for media citation. Full articles are never mirrored."
       },
       "cadence_hours": 12,
       "cadence_basis": "The news index changes only when a release is published; 12h is a politeness ceiling, not a technical limit.",
@@ -299,6 +299,29 @@
       "cadence_basis": "The sitemap carries a per-article lastmod, so a 12h check is sufficient and cheap.",
       "incremental": "sitemap <lastmod> watermark with a 1-day overlap; new loc = NEW, newer lastmod on a known loc = UPDATED",
       "rate_limit": {"requests_per_second": 0.25, "burst": 1, "note": "one request every four seconds"}
+    },
+    {
+      "id": "getinge_official",
+      "display_name": "Getinge official press releases",
+      "kind": "xml",
+      "record_types": ["press_release"],
+      "adapter": "getinge",
+      "enabled": true,
+      "access": {
+        "verification": "ENABLED",
+        "read_path": "https://www.getinge.com/sitemap.uk.xml then each press-release page",
+        "robots": "robots.txt read: it disallows only /globalassets/404-redirects/ and declares the sitemap used by this adapter",
+        "evidence": "https://www.getinge.com/robots.txt"
+      },
+      "licence": {
+        "name": "Getinge website press releases published for media use",
+        "url": "https://www.getinge.com/uk/company/news/press-releases/",
+        "redistribution": "MedRadar stores the headline, publication timestamp, canonical URL and a bounded article excerpt for citation. Full articles are never mirrored."
+      },
+      "cadence_hours": 12,
+      "cadence_basis": "The sitemap carries per-release lastmod timestamps; a 12h check is sufficient and bounded.",
+      "incremental": "sitemap lastmod watermark with URL set difference; only press-release paths, capped at 20 article pages per run",
+      "rate_limit": {"requests_per_second": 0.25, "burst": 1, "note": "one request every four seconds; a vendor site is not an API"}
     },
     {
       "id": "gehealthcare_official",
