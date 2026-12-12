@@ -10,7 +10,7 @@ The package is layered so each layer can be tested and replaced on its own:
 ``adapters``   one module per real source (openFDA, PubMed, Crossref, Philips, Dräger, GE);
 ``classify``   the deterministic rule layer and the model-claim vetting gate;
 ``graph``      the company technology graph over the bitemporal TKG store;
-``engine``     ingest -> deduplicate -> classify -> resolve -> link -> publish;
+``engine``     ingest -> dedupe -> classify -> resolve -> link -> publish;
 ``ai``         the local small-model worker, its backlog and its measured evaluation;
 ``health``     source status, latency and backlog projections;
 ``scheduler``  per-source cadence, single-writer lease and safe deferral;
@@ -51,8 +51,8 @@ __all__ = [
     "CHANGE_UNCHANGED",
     "CHANGE_UPDATED",
     "COLLECTOR_VERSION",
-    "CANDIDATE",
     "CONFIRMED",
+    "CANDIDATE",
     "MAPPING_VERSION",
     "PHASE_BACKFILL",
     "PHASE_INCREMENTAL",
@@ -71,3 +71,9 @@ __all__ = [
 ]
 
 __version__ = "1.0.0"
+
+# PRODUCT-QA #577: repair company links only when one FDA legal entity matches exactly.
+from . import pages as _pages
+from .company_identity import install as _install_company_identity
+
+_pages.pages_router = _install_company_identity(_pages.pages_router)
