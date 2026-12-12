@@ -79,6 +79,18 @@ def main(argv: list[str] | None = None) -> int:
                 seen_sections += 1
                 with_text += 1
                 rows.extend(lineage.extract(text, subject, name))
+            # 第 322 轮（#574 的第二个案例）：`K251702` 的前代编号落在 `substantial_equivalence`
+            # 与 `applicant_identity` 里，两个都不在 PREDICATE_SECTIONS，于是被判成"没读到"。
+            # 这两节只在**句子带前代线索**时才收（cue_only），不把整节的号码都当声称。
+            for name in lineage.CUE_SECTIONS:
+                text = sections.get(name) or ""
+                if not text:
+                    continue
+                cued = lineage.extract(text, subject, name, cue_only=True)
+                if cued:
+                    seen_sections += 1
+                    with_text += 1
+                    rows.extend(cued)
             # Round 720. Record the scan even when it found nothing, so the page can tell
             # 「读过了，它没声称」 apart from 「我们还没读这一份」.
             lineage.record_scan(connection, subject, predicate_sections=seen_sections,

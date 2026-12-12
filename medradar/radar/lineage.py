@@ -68,8 +68,28 @@ _K_NUMBER = re.compile(r"(?<![A-Z0-9])K(\d{6})(?![0-9])")
 #: is the prose form. Both are already produced by `documents.split_sections`.
 PREDICATE_SECTIONS = ("predicate_device", "predicate_comparison")
 
+#: 第 322 轮（#574 的第二个案例）。`K251702` 的 `K231671` 就在我们语料里，但落在
+#: `substantial_equivalence`（「…legally marketed predicate devices ( K231671 )」）与
+#: `applicant_identity`（PDF 的「1.3 Predicate Device」表格被并进了这一节）——
+#: 两个都不在上面的名单里，于是页面说「没有可用的前代编号」。
+#:
+#: 这两节**不能无条件扫**：它们会提到别的号码（同批次的兄弟申请、早期版本）。
+#: 所以只在**句子本身带有前代线索**时才收（见 `CUE`），并且照样存下那句原文——
+#: 读者能核，我们也不必放宽到"这一节里的每个 K 号都算前代"。
+CUE_SECTIONS = ("substantial_equivalence", "applicant_identity")
 
-def extract(text: str, subject_k: str, section_name: str) -> list[dict[str, str]]:
+#: 判定"这句在谈前代"的线索词。窄是有意的：`predicate`、`substantial equivalence(ly)`、
+#: `legally marketed`、`compared (to|with)`。实测 `K251702` 两处都命中第一、二条。
+CUE = re.compile(r"predicate|substantial(?:ly)?\s+equivalent|legally\s+marketed|compared\s+(?:to|with)",
+                 re.I)
+
+
+def has_predicate_cue(text: str) -> bool:
+    """这段文字里有没有"在谈前代"的线索词。"""
+    return bool(CUE.search(str(text or "")))
+
+
+def extract(text: str, subject_k: str, section_name: str, *, cue_only: bool = False) -> list[dict[str, str]]:
     """Every K number in `text` that is not the subject itself, with the sentence it appeared in.
 
     The sentence is kept because it is the only thing a reader can check: we have no offsets (see the module
@@ -86,6 +106,13 @@ def extract(text: str, subject_k: str, section_name: str) -> list[dict[str, str]
         end = body.find(".", match.end())
         sentence = body[start:end + 1 if end >= 0 else len(body)]
         sentence = re.sub(r"\s+", " ", sentence).strip()[:300]
+        if cue_only:
+            # 表格行没有句号：`K231671` 所在的那一段是「 Company Device Name Product Code K231671 …」，
+            # 线索「1.3 Predicate Device」在**上一行**。所以线索允许往前看 240 字符——
+            # 但只看这一小段，不是整节，否则就把「这一节里所有号码」又放回来了。
+            window = body[max(0, match.start() - 240):match.end() + 60]
+            if not (has_predicate_cue(sentence) or has_predicate_cue(window)):
+                continue
         # Round 720. **Evidence that does not contain the claim is not evidence.**
         #
         # Measured on the first build: `K242952` recorded predicate `K933125` with the sentence
