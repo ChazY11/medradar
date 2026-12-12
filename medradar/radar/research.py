@@ -178,6 +178,8 @@ def _regulatory_section(store: sqlite3.Connection, radar: sqlite3.Connection, su
             pieces.append(f"编号 {letter['submission_no']}")
         facts.append("FDA 函件原文：" + "；".join(pieces) + f"（函件 {letter['chars']:,} 字，本库无摘要）")
         evidence.append({"table": "fda_letter_fact", "key": subject})
+        # 有函件事实就是有官方陈述：这一节必须报 present，不能因为「没有段落」而报 unknown。
+        return _section("regulatory", "监管依据", PRESENT, facts=facts, evidence=evidence)
     # Round 891 (EVOLUTION-002 R106). **有文件但读不出段落，不等于「一无所知」。** 实测 2026-12-12：174 份
     # 监管依据 unknown 里有 **149 份其实持有已归档的 FDA 文件**（letter / garbled_encoding / needs_ocr），
     # 只是没有段落、也还没抽成函件事实。此前这一节对它们报 unknown——**把「我们有官方文件」说成了「不知道」**。
