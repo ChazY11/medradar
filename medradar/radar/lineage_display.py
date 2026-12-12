@@ -90,8 +90,8 @@ def install(pages_router):
             if path not in ("/device", "/lineage") or "GET" not in getattr(route, "methods", set()):
                 continue
             guarded = _endpoint(path, route.endpoint, service)
-            router.add_api_route(path, guarded, methods=["GET"], response_class=HTMLResponse)
-            router.routes.insert(0, router.routes.pop())
+            # Each existing route keeps its exact path; only its callable changes.
+            route.endpoint = guarded
         return router
 
     return guarded_factory
