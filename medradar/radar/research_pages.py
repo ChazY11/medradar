@@ -135,6 +135,8 @@ def detail_body(ledger_path: str | Path, subject: str) -> str | None:
             parts.append("<ul>" + "".join(f"<li>{_esc(fact)}</li>" for fact in section["facts"]) + "</ul>")
         if section.get("gap"):
             parts.append(f'<p class="small muted">{_esc(section["gap"])}</p>')
+        if status == PRESENT and section.get("evidence"):
+            parts.append('<p class="small muted">本节证据指得到行，见下方来源。</p>')
         if section.get("evidence"):
             items = []
             for item in section["evidence"]:
