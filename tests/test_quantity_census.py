@@ -85,6 +85,18 @@ def test_normalize_manufacturer_keeps_pure_numeric_tail():
         assert cleaned.upper() == raw, cleaned
 
 
+def test_normalize_manufacturer_keeps_digits_inside_name():
+    """数字出现在厂商名开头或中间时不能被当成地址尾巴截断（缺陷 #577 的反向失败）。
+
+    第 178 轮：#577 的修法是剥地址尾巴（门牌号 + 邮编）。若剥离退化成
+    「去掉任意含数字的段」，`3M HEALTH CARE`、`BECTON DICKINSON 2` 这类真实
+    厂商名会被截断，反而更匹配不到企业页——同一修复的反向失败，必须由测试守住。
+    """
+    for raw in ("3M HEALTH CARE", "BECTON DICKINSON 2", "MEDTRONIC 2"):
+        cleaned = normalize_manufacturer(raw)
+        assert cleaned.upper() == raw, cleaned
+
+
 def test_missing_basis_file_returns_empty_set_not_crash(tmp_path: Path):
     """文件不存在时返回空集——调用方据此判断「说不了」，而不是崩掉。"""
     missing = tmp_path / "no_such_basis.py"
