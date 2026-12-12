@@ -144,6 +144,17 @@ def test_quantity_rows_does_not_cross_punctuation_for_a_noun():
     assert not any(r["number"] == "42" and r["noun"] == "个注册证" for r in rows)
 
 
+def test_adjacent_values_without_a_contrast_word_are_not_explained():
+    """两个数紧邻、句中没有任何对比词——仍是含混，必须返回空串。
+
+    第 142 轮：既有用例 `集团其它法人 317 个，法人 14 个` 两数间有逗号。若
+    _DISAMBIGUATORS 的匹配退化成「句中出现任意一个短词就算说清」，紧邻两数
+    这种最常见的含混形态会被误判成已说清，含混清单被静默掏空。
+    """
+    html = "<p>317 个 14 个</p>"
+    assert disambiguated(html, ["317", "14"]) == ""
+
+
 def test_fewer_than_two_distinct_values_are_never_explained():
     """少于两个不同值时返回空串——单值名词谈不上「含混」，更谈不上「已说清」。
 
