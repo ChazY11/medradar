@@ -1,0 +1,240 @@
+"""First-party medical-device notices, one identity per regulator reference.
+
+A notice is a publication, not a verdict about a device, incident or recall.
+Keep the clocks and labels from the listing. Never infer incident dates, fault,
+risk or a manufacturer's identity from a product name. No PDFs are mirrored.
+"""
+from __future__ import annotations
+
+import json
+import re
+import urllib.request
+from dataclasses import asdict, dataclass
+from datetime import datetime, timedelta, timezone
+from email.utils import parsedate_to_datetime
+from html.parser import HTMLParser
+from urllib.parse import urljoin, urlsplit
+from xml.etree import ElementTree
+
+from .schema import Entity, Event, Evidence
+from .window import phase_of_hours
+
+BFARM = {
+    "de": "https://www.bfarm.de/SiteGlobals/Functions/RSSFeed/DE/Medizinprodukte/Kundeninfo/RSSNewsfeed.xml?nn=597716",
+    "en": "https://www.bfarm.de/SiteGlobals/Functions/RSSFeed/EN/Kundeninfo/RSSNewsfeed.xml?nn=708434",
+}
+UK_SEARCH = ("https://www.gov.uk/api/search.json?filter_organisations=medicines-and-healthcare-products-regulatory-agency"
+             "&filter_format=medical_safety_alert&order=-public_timestamp&count=100&fields=title%2Clink%2Cpublic_timestamp")
+FDA_LIST = ("https://www.fda.gov/medical-devices/medical-device-safety/"
+            "medical-device-recalls-and-early-alerts")
+LABELS = {
+    "bfarm_fsn": "德国 BfArM",
+    "mhra_fsn": "英国 MHRA",
+    "fda_device_alerts": "美国 FDA",
+}
+
+
+def fetch(url: str) -> bytes:
+    request = urllib.request.Request(url, headers={"User-Agent": "MedRadar/1.0 (+https://medradar.icu)"})
+    with urllib.request.urlopen(request, timeout=12) as response:
+        if urlsplit(response.url).netloc != urlsplit(url).netloc or not response.url.startswith("https://"):
+            raise ValueError("unexpected regulator redirect")
+        data = response.read(2_000_001)
+    if len(data) > 2_000_000:
+        raise ValueError("regulator response exceeds 2 MB")
+    return data
+
+
+def _clean(value: str) -> str:
+    return " ".join(value.split())
+
+
+def _utc(moment: datetime) -> str:
+    if moment.tzinfo is None:
+        raise ValueError("missing time zone")
+    return moment.astimezone(timezone.utc).isoformat(timespec="seconds")
+
+
+@dataclass(frozen=True)
+class Notice:
+    source: str
+    reference: str
+    kind: str
+    product: str
+    issuer: str
+    published: str
+    url: str
+    quote: str
+    location: str
+    language: str = "en"
+    area: str = ""
+
+    @property
+    def key(self):
+        return self.source + ":" + self.reference
+
+    def payload(self) -> dict:
+        return asdict(self)
+
+    def event(self, *, now: datetime) -> Event:
+        label = LABELS[self.source]
+        subject = f"{self.issuer} · {self.product}" if self.issuer else self.product
+        published = datetime.fromisoformat(self.published)
+        if published.tzinfo is None:
+            published = published.replace(tzinfo=timezone.utc)
+        age = now - published
+        return Event(
+            event_type="safety_event", status="announced",
+            title=f"{label} · {self.kind} · {subject}"[:300],
+            summary=f"{label} · {self.kind} · {subject}。日期为监管公开列表日期，非事故或企业行动日。"[:1200],
+            # A reference survives corrections to product names and translations.
+            # There is no known incident date. Do not invent one to make a join.
+            entities=[Entity(label, "regulator"), Entity(self.key, "notice", raw=self.reference)],
+            evidence=[Evidence(self.url, self.source, self.published, self.quote[:200], self.location)],
+            regions=[{"bfarm_fsn": "DE", "mhra_fsn": "GB", "fda_device_alerts": "US"}[self.source]],
+            source_published_at=self.published, first_detected_at=_utc(now),
+            discovery_phase=phase_of_hours(age.total_seconds() / 3600) if age >= timedelta(0) else "backfill",
+            confidence=0.9, importance=0.7,
+            extra={"regulator": label, "notice_id": self.reference, "notice_kind": self.kind,
+                   "product": self.product, "issuer": self.issuer, "area": self.area,
+                   "language": self.language, "listing_date": self.published[:10]},
+        )
+
+
+def bfarm(data: bytes, lang: str) -> list[Notice]:
+    """RSS feeds differ both in membership and posting time. The shared key is the reference."""
+    if b"<!DOCTYPE" in data.upper():
+        raise ValueError("unexpected DTD in BfArM feed")
+    rows = []
+    for item in ElementTree.fromstring(data).findall("./channel/item"):
+        url = (item.findtext("link") or "").strip()
+        match = re.fullmatch(r"https://www\.bfarm\.de/SharedDocs/Kundeninfos/" + lang.upper()
+                             + r"/\d+/\d{4}/(\d+-\d{2})_kundeninfo_" + lang + r"\.html", url)
+        title = _clean(item.findtext("title") or "")
+        if not match or not title:
+            raise ValueError("unknown BfArM reference format")
+        when = _utc(parsedate_to_datetime(item.findtext("pubDate") or ""))
+        prefix, separator = (("Urgent Field Safety Notice for ", " by ") if lang == "en" else
+                             ("Dringende Sicherheitsinformation zu ", " von "))
+        product, _, issuer = title.removeprefix(prefix).rpartition(separator)
+        if not title.startswith(prefix) or not product:
+            product, issuer = title, ""
+        rows.append(Notice("bfarm_fsn", match[1], "现场安全通告", product, issuer, when,
+                           url, title, "BfArM RSS · " + match[1], lang))
+    if not rows:
+        raise ValueError("BfArM feed has no items")
+    return rows
+
+
+class _Blocks(HTMLParser):
+    """Read named blocks and their links, retaining nested text, not markup."""
+
+    def __init__(self, html: str, tags: tuple[str, ...]):
+        super().__init__()
+        self.tags = tags
+        self.blocks = []
+        self.current = None
+        self.feed(html)
+        self.close()
+
+    def handle_starttag(self, tag, attrs):
+        if tag in self.tags:
+            self.current = (tag, dict(attrs), [], [])
+        if tag == "a" and self.current:
+            self.current[3].append(dict(attrs))
+
+    def handle_data(self, text):
+        if self.current:
+            self.current[2].append(text)
+
+    def handle_endtag(self, tag):
+        if self.current and tag == self.current[0]:
+            name, attrs, parts, links = self.current
+            self.blocks.append((name, attrs, _clean("".join(parts)), links))
+            self.current = None
+
+
+def mhra_week(data: bytes, path: str) -> list[Notice]:
+    doc = json.loads(data)
+    if doc["base_path"] != path or doc.get("withdrawn_notice"):
+        raise ValueError("unexpected or withdrawn MHRA listing")
+    published = _utc(datetime.fromisoformat(doc["first_published_at"].replace("Z", "+00:00")))
+    rows = []
+    heading = fragment = ""
+    for tag, attrs, text, links in _Blocks(doc["details"]["body"], ("h2", "h3", "p")).blocks:
+        if tag in ("h2", "h3"):
+            # The same series uses h2 on 16–20 Nov and h3 on 23–27 Nov.
+            heading = text if attrs.get("id") not in ("overview", "latest-fsns") else ""
+            fragment = attrs.get("id", "")
+        elif heading and re.search(r"\bMHRA reference", text, re.I):
+            ref = re.search(r"\b\d{7,10}\b", text)
+            if not ref or not re.fullmatch("[a-z0-9-]+", fragment):
+                raise ValueError("unknown MHRA reference or anchor")
+            issuer, _, product = heading.partition(": ")
+            if not product:
+                product, issuer = heading, ""
+            rows.append(Notice("mhra_fsn", ref[0], "现场安全通告", product, issuer, published,
+                               "https://www.gov.uk" + path + "#" + fragment, heading, "MHRA reference " + ref[0]))
+            # A patient letter and a manufacturer notice may share one reference.
+            # Keep distinct references, but do not count attachments as notices.
+    if not rows:
+        raise ValueError("no individual MHRA references in weekly listing")
+    return list({row.reference: row for row in rows}.values())
+
+
+def fda(data: bytes) -> list[Notice]:
+    """FDA's device-only index distinguishes early alerts from confirmed recalls."""
+    rows = []
+    for chunk in re.findall(r"<tr\b[^>]*>(.*?)</tr>", data.decode("utf-8"), re.I | re.S):
+        cells = _Blocks(chunk, ("td",)).blocks
+        if len(cells) != 4 or not re.fullmatch(r"\d{1,2}/\d{1,2}/\d{4}", cells[0][2]):
+            continue
+        day = datetime.strptime(cells[0][2], "%m/%d/%Y").date().isoformat()
+        status = cells[3][2].lower()
+        if status == "recall confirmed":
+            kind = "召回确认通告"
+        elif status.startswith("early alert"):
+            kind = "早期警示"
+        else:
+            raise ValueError("unknown FDA device alert status")
+        if not cells[1][3]:
+            raise ValueError("missing FDA alert link")
+        link = cells[1][3][0]
+        url = urljoin(FDA_LIST, link["href"])
+        parts = urlsplit(url)
+        if parts.scheme != "https" or parts.netloc != "www.fda.gov" or not parts.path.startswith("/medical-devices/"):
+            raise ValueError("off-site FDA notice link")
+        ref = link.get("data-entity-uuid") or parts.path.rstrip("/").split("/")[-1]
+        if not ref or not cells[1][2]:
+            raise ValueError("missing FDA alert identity")
+        rows.append(Notice("fda_device_alerts", ref, kind, cells[1][2], "", day, url,
+                           cells[1][2], "FDA · " + cells[3][2], area=cells[2][2]))
+    if not rows:
+        raise ValueError("FDA returned no device notices; check table shape")
+    return rows
+
+
+def collect(source: str, *, now: datetime, days: int, get=fetch) -> list[Notice]:
+    cutoff = (now - timedelta(days=days)).date().isoformat()
+    if source == "bfarm_fsn":
+        stream = [n for lang, url in BFARM.items() for n in bfarm(get(url), lang)]
+    elif source == "mhra_fsn":
+        # Deliberately no 'device' query: weekly headings do not contain it.
+        results = json.loads(get(UK_SEARCH))["results"]
+        weeks = [r for r in results if re.fullmatch(r"/drug-device-alerts/field-safety-notices-[a-z0-9-]+", r["link"])]
+        if not weeks:
+            raise ValueError("no MHRA weekly listings in search results")
+        stream = []
+        for row in weeks[:6]:
+            if row["public_timestamp"][:10] >= cutoff:
+                path = row["link"]
+                stream.extend(mhra_week(get("https://www.gov.uk/api/content" + path), path))
+    elif source == "fda_device_alerts":
+        stream = fda(get(FDA_LIST))
+    else:
+        raise ValueError("unknown regulator")
+    # Keep both languages for the evidence trail. The writer collapses references.
+    def in_window(n: Notice) -> bool:
+        return cutoff <= n.published[:10] and n.published <= _utc(now)
+
+    return sorted(filter(in_window, stream), key=lambda n: n.published, reverse=True)

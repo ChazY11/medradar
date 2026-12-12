@@ -19,6 +19,7 @@ IDENTITY_KEYS: tuple[tuple[str, str], ...] = (
     ("mdr_report_key", "mdr"), ("patent_id", "patent"), ("project_num", "nih_project"),
     ("accession", "sec_accession"), ("announcement_id", "cninfo"), ("news_id", "news"),
     ("company_key", "company"), ("contract_id", "contract"), ("document_number", "document"),
+    ("notice_id", "notice"),
 )
 
 #: Where a resolvable number can be looked up. Built rather than stored, so a stale URL cannot be copied into a
@@ -26,7 +27,7 @@ IDENTITY_KEYS: tuple[tuple[str, str], ...] = (
 IDENTITY_URLS: dict[str, str] = {
     "510k": "https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfPMN/pmn.cfm?ID={value}",
     "pma": "https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfPMA/pma.cfm?id={value}",
-    "recall": "https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfRes/res.cfm?ID={value}",
+    "recall": "https://api.fda.gov/device/recall.json?search=product_res_number:%22{value}%22",
     "mdr": ("https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfMAUDE/detail.cfm"
             "?mdrfoi__id={value}"),
     "patent": "https://patents.google.com/patent/US{value}",

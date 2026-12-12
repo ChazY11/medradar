@@ -138,14 +138,16 @@ _SCRIPT = """
     }
     const href = external(id.url) || (DEVICE_KINDS[id.kind]
       ? `/device?query=${encodeURIComponent(id.value)}` : "");
-    const text = `${DEVICE_KINDS[id.kind] || id.kind} ${id.value}`;
+    if (id.kind === "notice" && it.source === "fda_device_alerts") return "";
+    const text = `${DEVICE_KINDS[id.kind] || (id.kind === "notice" ? "通告号" : id.kind)} ${id.value}`;
     return href
       ? `<a class="idchip" href="${esc(href)}" rel="noopener">${esc(text)}</a>`
       : `<span class="idchip plain">${esc(text)}</span>`;
   };
 
   const event = (it) => {
-    const world = it.date ? (it.date_in_future ? `生效 ${it.date}` : it.date) : "";
+    const world = it.listing_date ? `公布 ${it.listing_date}` :
+      it.date ? (it.date_in_future ? `生效 ${it.date}` : it.date) : "";
     const seen = it.detected_at ? ago(it.detected_at) : "";
     return `<li><span class="t">${external(it.url)
       ? `<a href="${esc(it.url)}" rel="noopener">${esc(it.title)}</a>` : esc(it.title)}</span>
