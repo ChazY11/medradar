@@ -13,6 +13,24 @@ from pathlib import Path
 from tools.ops.quantity_census import checked_nouns, disambiguated
 
 
+def test_two_numbers_same_sentence_without_marker_is_not_explained():
+    """同一句里两个数、但没有对比词——这是含混，必须返回空串。"""
+    html = "<p>集团其它法人 317 个，法人 14 个。</p>"
+    assert disambiguated(html, ["317", "14"]) == ""
+
+
+def test_two_numbers_with_marker_are_explained():
+    """同一句里两个数、且有对比词——已经说清，返回那句原文。"""
+    html = "<p>扫过 946 个产品码，注册表里有 5,229 个。</p>"
+    said = disambiguated(html, ["946", "5,229"])
+    assert said and "946" in said and "5,229" in said
+
+
+def test_single_value_cannot_be_disambiguated():
+    """只有一个值时无从对比，返回空串。"""
+    assert disambiguated("<p>共 5 个</p>", ["5"]) == ""
+
+
 def test_missing_basis_file_returns_empty_set_not_crash(tmp_path: Path):
     """文件不存在时返回空集——调用方据此判断「说不了」，而不是崩掉。"""
     missing = tmp_path / "no_such_basis.py"
