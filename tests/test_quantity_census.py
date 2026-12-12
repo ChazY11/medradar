@@ -155,6 +155,25 @@ def test_adjacent_values_without_a_contrast_word_are_not_explained():
     assert disambiguated(html, ["317", "14"]) == ""
 
 
+def test_contrast_word_before_both_values_explains():
+    """对比词在两数之前（如「共」）也算同一句说清——这是 _DISAMBIGUATORS 里「共」的真实用法。
+
+    第 143 轮：既有用例的对比词都夹在两数之间。若实现退化成「对比词必须在两数之间」，
+    「共 317 个，14 个」这种最常见的中文表述会被误判成含混，含混清单被假行填满。
+    """
+    html = "<p>共 317 个，14 个。</p>"
+    said = disambiguated(html, ["317", "14"])
+    assert said != ""
+    assert "317" in said and "14" in said
+
+
+def test_contrast_word_after_both_values_explains():
+    """对比词在两数之后（如「分别」）也算同一句说清。"""
+    html = "<p>317 个，14 个，分别计数。</p>"
+    said = disambiguated(html, ["317", "14"])
+    assert said != ""
+
+
 def test_fewer_than_two_distinct_values_are_never_explained():
     """少于两个不同值时返回空串——单值名词谈不上「含混」，更谈不上「已说清」。
 
