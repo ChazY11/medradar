@@ -141,7 +141,7 @@ def detail_body(ledger_path: str | Path, subject: str) -> str | None:
             items = []
             for item in section["evidence"]:
                 table = _esc(item.get("table") or "（未记录表名）")
-                key = _esc(item.get("key"))
+                key = _esc(item.get("key") or "（未记录键）")
                 rows = item.get("rows")
                 suffix = f" · {int(rows):,} 行" if isinstance(rows, int) else ""
                 items.append(f"<li><code>{table}</code> · key {key}{suffix}</li>")
