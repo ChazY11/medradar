@@ -168,7 +168,8 @@ def _regulatory_section(store: sqlite3.Connection, radar: sqlite3.Connection, su
     letter = store.execute("SELECT decision_date, trade_name, submission_no, chars"
                            " FROM fda_letter_fact WHERE product_id = ?", (subject,)).fetchone() \
         if _has_table(store, "fda_letter_fact") else None
-    if letter:
+    # 只有 product_id 与 subject 精确相等才算这份批文的函件；空 product_id 的行不能冒充。
+    if letter and (letter["product_id"] if "product_id" in letter.keys() else subject) == subject:
         pieces = []
         if letter["decision_date"]:
             pieces.append(f"{letter['decision_date']} 作出决定")
