@@ -14,6 +14,22 @@ from medradar.radar.source_health import normalize_manufacturer
 from tools.ops.quantity_census import census, checked_nouns, disambiguated
 
 
+def test_normalize_manufacturer_empty_input_stays_empty():
+    """空输入必须返回空串——调用方据此说「说不了」，而不是编一个厂商名。"""
+    assert normalize_manufacturer("") == ""
+    assert normalize_manufacturer("   ") == ""
+    assert normalize_manufacturer(None) == ""
+
+
+def test_normalize_manufacturer_drops_address_tail():
+    """地址尾巴必须截断，否则厂商名匹配不到企业页（缺陷 #577）。"""
+    raw = "ACME MEDICAL SYSTEMS INC, 123 MAIN STREET, ANYTOWN, CA 90210"
+    cleaned = normalize_manufacturer(raw)
+    assert "123 MAIN" not in cleaned
+    assert "90210" not in cleaned
+    assert cleaned != ""
+
+
 def test_missing_basis_file_returns_empty_set_not_crash(tmp_path: Path):
     """文件不存在时返回空集——调用方据此判断「说不了」，而不是崩掉。"""
     missing = tmp_path / "no_such_basis.py"
