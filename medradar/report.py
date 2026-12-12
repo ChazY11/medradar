@@ -573,6 +573,7 @@ CASE_CATEGORY_LABELS = {
 }
 
 CASE_OUTCOME_LABELS = {"hit": "命中", "miss": "未命中", "mixed": "部分命中"}
+CASE_OUTCOME_LABELS_EN = {"hit": "hit", "miss": "miss", "mixed": "mixed"}
 
 
 def _case_category(value: Any) -> str:
@@ -580,9 +581,10 @@ def _case_category(value: Any) -> str:
     return CASE_CATEGORY_LABELS.get(raw.lower(), raw or DASH)
 
 
-def _case_outcome(value: Any) -> str:
+def _case_outcome(value: Any, lang: str = "zh") -> str:
     raw = _s(value).lower()
-    return CASE_OUTCOME_LABELS.get(raw, _s(value) or DASH)
+    labels = CASE_OUTCOME_LABELS_EN if lang == "en" else CASE_OUTCOME_LABELS
+    return labels.get(raw, _s(value) or DASH)
 
 
 def _case_outcome_css(value: Any) -> str:
@@ -637,20 +639,26 @@ def _case_evidence(case: Mapping[str, Any]) -> list[str]:
     return quotes
 
 
-def _case_price_rows(case: Mapping[str, Any]) -> list[tuple[str, float]]:
+def _case_price_rows(case: Mapping[str, Any], lang: str = "zh") -> list[tuple[str, float]]:
     rows: list[tuple[str, float]] = []
-    for label, key in (("1 日", "price_1d"), ("5 日", "price_5d"), ("20 日", "price_20d"), ("60 日", "price_60d")):
+    horizons = (
+        (("1d", "price_1d"), ("5d", "price_5d"), ("20d", "price_20d"), ("60d", "price_60d"))
+        if lang == "en"
+        else (("1 日", "price_1d"), ("5 日", "price_5d"), ("20 日", "price_20d"), ("60 日", "price_60d"))
+    )
+    for label, key in horizons:
         number = _num(case.get(key))
         if number is not None:
             rows.append((label, number))
     return rows
 
 
-def _case_price_text(case: Mapping[str, Any]) -> str:
-    rows = _case_price_rows(case)
+def _case_price_text(case: Mapping[str, Any], lang: str = "zh") -> str:
+    rows = _case_price_rows(case, lang=lang)
     if not rows:
         return DASH
-    return "、".join(f"{label} {_signed_pct_text(value)}" for label, value in rows)
+    sep = ", " if lang == "en" else "、"
+    return sep.join(f"{label} {_signed_pct_text(value)}" for label, value in rows)
 
 
 def _case_source_text(case: Mapping[str, Any]) -> str:
@@ -674,9 +682,15 @@ _CASE_STAT_LABELS = {
     "n_cases": "案例数",
     "total_cases": "案例数",
 }
+_CASE_STAT_LABELS_EN = {
+    "corpus_total": "Corpus size",
+    "evidence_quotes_total": "Evidence quotes",
+    "n_cases": "Cases",
+    "total_cases": "Total cases",
+}
 
 
-def _case_stats_rows(stats: Mapping[str, Any]) -> list[tuple[str, str]]:
+def _case_stats_rows(stats: Mapping[str, Any], lang: str = "zh") -> list[tuple[str, str]]:
     rows: list[tuple[str, str]] = []
     known = {
         "total",
@@ -688,19 +702,20 @@ def _case_stats_rows(stats: Mapping[str, Any]) -> list[tuple[str, str]]:
     }
     total = _num(stats.get("total"))
     if total is not None or "total" in stats:
-        rows.append(("样本总数", _fmt_int(total)))
-    for key, label in (
-        ("hit_rate_1d", "1 日命中率"),
-        ("hit_rate_5d", "5 日命中率"),
-        ("hit_rate_20d", "20 日命中率"),
-        ("hit_rate_60d", "60 日命中率"),
-    ):
+        rows.append(("Total cases" if lang == "en" else "样本总数", _fmt_int(total)))
+    hit_labels = (
+        (("hit_rate_1d", "1d hit rate"), ("hit_rate_5d", "5d hit rate"), ("hit_rate_20d", "20d hit rate"), ("hit_rate_60d", "60d hit rate"))
+        if lang == "en"
+        else (("hit_rate_1d", "1 日命中率"), ("hit_rate_5d", "5 日命中率"), ("hit_rate_20d", "20 日命中率"), ("hit_rate_60d", "60 日命中率"))
+    )
+    for key, label in hit_labels:
         if key in stats:
             rows.append((label, _fmt_prob(stats.get(key))))
+    stat_labels = _CASE_STAT_LABELS_EN if lang == "en" else _CASE_STAT_LABELS
     for key, value in stats.items():
         if key in known or isinstance(value, (dict, list, tuple)):
             continue
-        rows.append((_CASE_STAT_LABELS.get(str(key), str(key)), _describe(value)))
+        rows.append((stat_labels.get(str(key), str(key)), _describe(value)))
     return rows
 
 
@@ -2689,14 +2704,14 @@ def render_report_en(ctx: Mapping[str, Any]) -> str:
     cases = ctx["cases"]
     if cases.get("selected") or cases.get("stats"):
         lines.extend(["", "## Case library (in-sample evidence)", ""])
-        case_stats = _case_stats_rows(cases["stats"])
+        case_stats = _case_stats_rows(cases["stats"], lang="en")
         if case_stats:
             lines.append("- " + "; ".join(f"{label}: {value}" for label, value in case_stats[:4]))
         for case in cases["selected"][:3]:
             lines.append(
                 f"- {_case_date(case)} · {_en_company(case)}: "
-                f"{_trim(_s(case.get('event_zh')) or _s(case.get('title')), 90)} — "
-                f"outcome {_case_outcome(case.get('outcome'))}; price 1/5/20/60d: {_case_price_text(case)}."
+                f"{_trim(_s(case.get('event_en')) or _s(case.get('title')) or _s(case.get('event_zh')), 90)} — "
+                f"outcome {_case_outcome(case.get('outcome'), lang='en')}; price 1/5/20/60d: {_case_price_text(case, lang='en')}."
             )
         if cases["negative"]:
             lines.append(f"- Negative examples: {len(cases['negative'])} (missed / reversed cases).")
