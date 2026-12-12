@@ -142,6 +142,24 @@ def test_normalize_manufacturer_keeps_digits_inside_name():
         assert cleaned.upper() == raw, cleaned
 
 
+def test_patent_sources_render_markdown_zero_available():
+    """全部源都不可用时，页首必须写「0 个可用」——不能把 0 说成有源可用。
+
+    第 228 轮：render_markdown() 是 patent_sources 页面的唯一渲染入口。若计数
+    退化成「行数」而不是「ok 行数」，全不可用时页首会写「8 个可用」，读者会以为
+    专利线有通路。这条分界必须由测试守住。
+    """
+    from tools.patent_sources import render_markdown
+
+    rows = [
+        {"key": "google", "label": "Google Patents", "verdict": "blocked", "reason": "HTTP 503"},
+        {"key": "epo", "label": "EPO OPS", "verdict": "needs-key", "reason": "HTTP 403"},
+    ]
+    page = render_markdown(rows, generated_at="2026-12-12")
+    assert "0 个可用" in page, page[:200]
+    assert "2 个可用" not in page
+
+
 def test_missing_basis_file_returns_empty_set_not_crash(tmp_path: Path):
     """文件不存在时返回空集——调用方据此判断「说不了」，而不是崩掉。"""
     missing = tmp_path / "no_such_basis.py"
