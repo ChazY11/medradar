@@ -155,11 +155,7 @@ def middleware(service):
 
 
 def install(pages_router):
-    """Compose the existing page factory with one exact-PMA route, preserving its endpoint.
-
-    This is route composition, not a second application. The new first route handles only PMA
-    input; all other parameters are delegated to the original endpoint object unchanged.
-    """
+    """Wrap the existing ASGI handler without changing the router's exact path list."""
     def guarded_factory(service, *, endpoints=None):
         router = pages_router(service, endpoints=endpoints)
         for route in list(router.routes):
@@ -175,26 +171,24 @@ def install(pages_router):
                 alias: str = Query("", max_length=40),
             ):
                 text = query or q or ""
-                if pma_parts(text) is None:
-                    import inspect
+                if pma_parts(text) is not None:
+                    return render(service, text)
+                kwargs = {"limit": limit}
+                if query is not None:
+                    kwargs["query"] = query
+                if q is not None:
+                    kwargs["q"] = q
+                if isinstance(from_, str):
+                    kwargs["from_"] = from_
+                if isinstance(alias, str):
+                    kwargs["alias"] = alias
+                result = original(**kwargs)
+                import inspect
 
-                    # Direct endpoint calls do not materialise Query defaults. Preserve only
-                    # values actually supplied by the client instead of passing Query objects on.
-                    kwargs = {"limit": limit}
-                    if query is not None:
-                        kwargs["query"] = query
-                    if q is not None:
-                        kwargs["q"] = q
-                    if isinstance(from_, str):
-                        kwargs["from_"] = from_
-                    if isinstance(alias, str):
-                        kwargs["alias"] = alias
-                    result = original(**kwargs)
-                    return await result if inspect.isawaitable(result) else result
-                return render(service, text)
+                return await result if inspect.isawaitable(result) else result
 
-            router.add_api_route("/device", guarded, methods=["GET"], response_class=HTMLResponse)
-            router.routes.insert(0, router.routes.pop())
+            # The path list stays exactly unchanged; this only replaces its callable.
+            route.endpoint = guarded
             break
         return router
 
