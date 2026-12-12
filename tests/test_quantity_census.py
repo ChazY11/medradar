@@ -183,6 +183,19 @@ def test_two_values_with_a_contrast_word_in_one_sentence_are_explained():
     assert "946" in said and "5,229" in said
 
 
+def test_contrast_word_between_the_two_values_still_explains():
+    """对比词落在两个数之间（而非句首）时，仍算同一句说清。
+
+    第 179 轮修了对比词在两数之前的情形，但 _DISAMBIGUATORS 里「注册表里有」
+    「还差」这类词天然出现在两数之间。若 disambiguated 退化成「只认句首对比词」，
+    「扫过 946 个产品码，注册表里有 5,229 个」会被误报含混——正是它要防的错。
+    """
+    html = "<p>扫过 946 个产品码，注册表里有 5,229 个。</p>"
+    said = disambiguated(html, ["946", "5,229"])
+    assert said != ""
+    assert "946" in said and "5,229" in said
+
+
 def test_contrast_word_in_another_sentence_does_not_explain():
     """两个数在同一句、对比词却在另一句——不算说清，必须返回空串。
 
