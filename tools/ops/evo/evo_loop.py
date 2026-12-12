@@ -374,7 +374,14 @@ def memory_digest(repo: Path | None = None, *, budget: int = MEMORY_BUDGET) -> s
     """
     # 生产上 `REPO` 就是被进化的那份克隆；开发机上它不存在，于是回退到**本文件所在的仓库**——
     # 否则本地跑 `--dry-run` 会看到一份空记忆，误以为摘要功能没生效。
-    candidates = [Path(repo)] if repo else [Path(REPO), Path(__file__).resolve().parents[3]]
+    if repo:
+        candidates = [Path(repo)]
+    else:
+        here = Path(__file__).resolve()
+        # `parents[3]` 在浅路径上会 IndexError：实测 `C:\evo\evo_loop.py` 只有两层父目录，
+        # 而列表字面量会**先求值**再 next()，于是整轮崩在取记忆这一步。
+        checkout = here.parents[3] if len(here.parents) > 3 else here.parent
+        candidates = [Path(REPO), checkout]
     root = next((c for c in candidates if (c / "LEARNINGS.md").is_file() or (c / "KNOWN_ISSUES.md").is_file()),
                 candidates[-1])
     parts: list[str] = []
