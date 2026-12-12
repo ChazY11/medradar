@@ -1,7 +1,8 @@
-"""`search index` 连续多晚 indexed:0 但 gap==0 时，是「已同步」不是「停摆」。
+"""in_sync 分支：只有整段 history 的 gap 都为 0 才算「已同步」。
 
-第 283 轮实测：udi_model_fts rows == expected == 5,258,131，0 新增正是同步完成后的
-正确答案，旧版却把它判成停摆。这条测试守住那个分支。
+第 114 轮注释：只看最新一晚 gap==0 不够——history 里前几晚仍有 gap，
+说明索引还在追赶，不是「已同步」。这条判据没有测试守住，一旦被改回
+只看最新一晚，追赶中的索引会被误报成同步，正是 stall_audit 要防的假结论。
 """
 
 from __future__ import annotations
@@ -12,35 +13,36 @@ import tools.stall_audit as stall_audit
 def _fake_read(payload):
     def read(_directory=None):
         return payload
-
     return read
 
 
-def test_gap_zero_is_in_sync_not_stalled(monkeypatch):
-    payload = {
+def _payload(history):
+    return {
         "available": True,
+        "dry": False,
+        "interrupted": False,
         "deltas": [
-            {"step": "search index", "streak": 11, "counts": {"indexed": 0, "gap": 0}},
+            {"step": "search index", "streak": 5, "counts": {"indexed": 0, "gap": 0},
+             "history": history},
         ],
-        "steps": [{"step": "search index"}],
+        "steps": [],
     }
-    monkeypatch.setattr("medradar.radar.nightly.read", _fake_read(payload))
-    result = stall_audit.audit("/nonexistent", nights=3)
-    assert result["verdict"] == "ok"
-    assert result["stalled"] == []
-    assert [row["step"] for row in result["in_sync"]] == ["search index"]
 
 
-def test_gap_positive_still_counts_as_stalled(monkeypatch):
-    payload = {
-        "available": True,
-        "deltas": [
-            {"step": "search index", "streak": 11, "counts": {"indexed": 0, "gap": 42}},
-        ],
-        "steps": [{"step": "search index"}],
-    }
-    monkeypatch.setattr("medradar.radar.nightly.read", _fake_read(payload))
+def test_in_sync_when_all_history_gap_zero(monkeypatch):
+    """整段 history 的 gap 都为 0：判为已同步，不进 stalled。"""
+    import medradar.radar.nightly as nightly
+    monkeypatch.setattr(nightly, "read", _fake_read(_payload([{"gap": 0}, {"gap": 0}, {"gap": 0}])))
     result = stall_audit.audit("/nonexistent", nights=3)
-    assert result["verdict"] == "stalled"
-    assert [row["step"] for row in result["stalled"]] == ["search index"]
-    assert result["in_sync"] == []
+    assert result["verdict"] == "ok", result
+    assert [row["step"] for row in result["in_sync"]] == ["search index"], result
+    assert result["stalled"] == [], result
+
+
+def test_not_in_sync_when_history_has_gap(monkeypatch):
+    """history 里前几晚仍有 gap：索引还在追赶，不能算已同步，应进 stalled。"""
+    import medradar.radar.nightly as nightly
+    monkeypatch.setattr(nightly, "read", _fake_read(_payload([{"gap": 0}, {"gap": 12}, {"gap": 0}])))
+    result = stall_audit.audit("/nonexistent", nights=3)
+    assert result["in_sync"] == [], result
+    assert [row["step"] for row in result["stalled"]] == ["search index"], result
