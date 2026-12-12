@@ -200,6 +200,16 @@ class RadarScheduler:
         if moment is None:
             return True
         elapsed = (_now_dt() - moment).total_seconds()
+        # Round 98 (EVOLUTION-002 R115). **`last_checked_at` 答的是「这个来源被碰过」，不是「取到数了」。**
+        # 实测 2026-12-12：`openfda_recall` 的 `last_checked_at` 一直是新的（1.4 小时前），而真正取数的
+        # `window` scope 最后一条检查点是 **75 小时前**——一个不取数的探针刷新了共享时间戳，到期判断读的正是
+        # 这个字段，于是每轮都判「not due yet」，取数永远不发生；openFDA 那边已有 36 条 12 月发布的召回没进来。
+        # 判据：**时间戳说不用跑、但按 scope 的检查点已经超过 2× 节奏，仍按 due 处理。**
+        checkpoint_age = self.ledger.last_checkpoint_age_hours(source_id)
+        if checkpoint_age is not None and checkpoint_age > 2 * cadence:
+            self._log(f"[scheduler] {source_id} is due by checkpoint age "
+                      f"({checkpoint_age:.1f}h > 2×{cadence:g}h) even though last_checked_at is fresh")
+            return True
         failures = int(state.get("consecutive_failures") or 0)
         if failures:
             # Round 724. **A source that named its own retry moment outranks any cadence we could derive.**
