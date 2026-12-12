@@ -208,6 +208,21 @@ def test_basis_file_yields_the_nouns_it_mentions(tmp_path: Path):
     assert {"在研试验", "注册证", "产品码"} <= nouns
 
 
+def test_classify_failure_blocked_wins_over_upstream_marker():
+    """403 与 5xx 标记同时出现时，必须归 blocked——否则页面说「等它」而实际要换通道。
+
+    第 245 轮：classify_failure 先查 403/forbidden，再查 _UPSTREAM_MARKERS（含 '500'）。
+    若顺序被调换，'HTTP 403 (upstream 500)' 会被归成 upstream，页面会告诉读者
+    「上游不可用，等它」，而真实动作是换通道或停用。这条分界必须由测试守住。
+    """
+    from medradar.radar.source_health import classify_failure
+
+    kind, _ = classify_failure("HTTP 403 Forbidden (upstream 500)")
+    assert kind == "blocked", kind
+    kind, _ = classify_failure("access_blocked: 500")
+    assert kind == "blocked", kind
+
+
 def test_contrast_word_between_two_values_still_explains():
     """两个数同句且含对比词时，必须返回该句——这是「已说清」的正例，防止闸门退化成永远返回空串。
 
