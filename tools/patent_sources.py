@@ -101,7 +101,8 @@ def probe(url: str, *, timeout: float = 25.0) -> dict[str, Any]:
             body = b""
         return {"status": error.code, "bytes": len(body), "text": body.decode("utf-8", "replace")}
     except Exception as error:  # noqa: BLE001 - a probe records, it does not raise
-        return {"status": 0, "bytes": 0, "text": "", "error": f"{type(error).__name__}: {error}"}
+        return {"status": 0, "bytes": 0, "text": "", "error": f"{type(error).__name__}: {error}",
+                "url": url}
 
 
 def verdict(key: str, result: dict[str, Any]) -> tuple[str, str]:
