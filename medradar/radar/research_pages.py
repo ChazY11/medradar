@@ -141,8 +141,6 @@ def detail_body(ledger_path: str | Path, subject: str) -> str | None:
             items = []
             for item in section["evidence"]:
                 table = _esc(item.get("table") or "（未记录表名）")
-                if not item.get("table"):
-                    table = "（未记录表名）"
                 key = _esc(item.get("key"))
                 rows = item.get("rows")
                 suffix = f" · {int(rows):,} 行" if isinstance(rows, int) else ""
