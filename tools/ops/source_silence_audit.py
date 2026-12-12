@@ -61,6 +61,27 @@ def verdict(*, enabled: bool, cadence_hours: float | None, age_hours: float | No
     return "ok"
 
 
+def cause(*, verdict_label: str, runs_total: int, last_status: str | None,
+          failure_kind: str | None) -> str:
+    """**为什么静默**——从记录里读，不靠推测。
+
+    实测 2026-12-12：7 个被判有问题的来源分成了两类完全不同的情况——
+    
+ews_medcity / health_canada **一条 sync_run 都没有**（从来没被调度过），
+    而 draeger_official 有 7 次 OK + 1 次 FAILED（403 拒绝访问）。**两者的处理方式完全相反**：
+    前者要补调度，后者不该再打（局里明确拒绝），混成一个「静默」会让我们去修错的东西。
+    """
+    if verdict_label in ("ok", "disabled"):
+        return "none"
+    if runs_total == 0:
+        return "never-scheduled"
+    if last_status and last_status != "OK" and failure_kind:
+        return f"failing:{failure_kind}"
+    if last_status and last_status != "OK":
+        return "failing:unknown"
+    return "stopped-scheduled"
+
+
 def _parse(text: str | None) -> datetime | None:
     if not text:
         return None
@@ -84,6 +105,24 @@ def audit(radar: str = DEFAULT_RADAR, *, now: datetime | None = None) -> list[di
                 "SELECT source, started_at FROM sync_run WHERE status = 'OK'"
                 " ORDER BY started_at DESC"):
             runs.setdefault(str(row["source"]), []).append(str(row["started_at"]))
+        # 全状态运行历史与最近一次失败的类型：判断「没被调度」还是「被拒/报错」要用到。
+        totals: dict[str, int] = {}
+        latest_status: dict[str, str] = {}
+        latest_kind: dict[str, str] = {}
+        for row in connection.execute(
+                "SELECT source, status, errors_json, started_at FROM sync_run"
+                " ORDER BY started_at"):
+            source_name = str(row["source"])
+            totals[source_name] = totals.get(source_name, 0) + 1
+            latest_status[source_name] = str(row["status"] or "")
+            kind = None
+            try:
+                errors = json.loads(row["errors_json"] or "[]")
+                if errors:
+                    kind = str(errors[0].get("kind") or "")
+            except (TypeError, ValueError):
+                kind = None
+            latest_kind[source_name] = kind or ""
     finally:
         connection.close()
 
@@ -109,6 +148,15 @@ def audit(radar: str = DEFAULT_RADAR, *, now: datetime | None = None) -> list[di
             "verdict": verdict(
                 enabled=bool(source["enabled"]), cadence_hours=cadence, age_hours=age,
                 observed_gap_hours=(statistics.median(gaps) if gaps else None)),
+            "runs_total": totals.get(str(source["source_id"]), 0),
+            "last_status": latest_status.get(str(source["source_id"]), ""),
+            "cause": cause(
+                verdict_label=verdict(
+                    enabled=bool(source["enabled"]), cadence_hours=cadence, age_hours=age,
+                    observed_gap_hours=(statistics.median(gaps) if gaps else None)),
+                runs_total=totals.get(str(source["source_id"]), 0),
+                last_status=latest_status.get(str(source["source_id"])),
+                failure_kind=latest_kind.get(str(source["source_id"])) or None),
         })
     out.sort(key=lambda row: (-(row["ratio"] or 0), row["source"]))
     return out
@@ -140,8 +188,8 @@ def main(argv: list[str] | None = None) -> int:
     if broken:
         print("\n  需要处理的来源（配置在跑，实际没在跑）：")
         for row in broken:
-            print(f"    {row['source']}: {row['verdict']} · 距上次成功 {row['age_hours']}h · "
-                  f"配置 {row['cadence_hours']}h · OK 运行 {row['runs_ok']} 次")
+            print(f"    {row['source']}: {row['verdict']} · {row['cause']} · 距上次成功 {row['age_hours']}h · "
+                  f"配置 {row['cadence_hours']}h · 运行 {row['runs_ok']}/{row['runs_total']} 次")
     return 0
 
 
