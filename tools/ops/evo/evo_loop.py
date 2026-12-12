@@ -544,6 +544,25 @@ def normalise_issue(value) -> str:
     return f"#{int(match.group(1))}" if match else ""
 
 
+def exhausted_functions(limit: int = 8, titles: list[str] | None = None) -> list[str]:
+    """已经用满 `VARIANT_CAP` 的函数：`name（已用 N 轮）`。
+
+    第 319 轮主机实测：`in_sync` 12 轮、`networks_of` 10、`classify_failure` 10、
+    `stall_audit` 10、`render_markdown` 5——同一批函数吃掉了 ≥47 轮，而这个名单从没出现在
+    prompt 里。变体上限只能在事后拒绝，模型仍会每轮重新提议同一个函数。
+    """
+    import re as _re
+
+    counts: dict[str, int] = {}
+    for title in (titles if titles is not None else recent_titles(80)):
+        for name in set(_re.findall(r"[a-z][a-z0-9]*(?:_[a-z0-9]+)+", str(title).lower())):
+            if len(name) >= 6:
+                counts[name] = counts.get(name, 0) + 1
+    full = sorted(((name, n) for name, n in counts.items() if n >= VARIANT_CAP),
+                  key=lambda pair: -pair[1])
+    return [f"{name}（已用 {n} 轮，上限 {VARIANT_CAP}）" for name, n in full[:limit]]
+
+
 def recent_titles(limit: int = 40) -> list[str]:
     """账本里**已经合并**的题目（最近的在前）。判重的历史面。"""
     rows: list[str] = []
@@ -688,6 +707,8 @@ def context_prompt(state: dict, round_no: int) -> str:
                 continue
     failure_block = chr(10).join(failures) or "（还没有）"
     cooldown_block = chr(10).join("- " + c for c in cooldown) or "（没有）"
+    exhausted = exhausted_functions()
+    exhausted_block = chr(10).join("- " + row for row in exhausted) or "（没有用满的函数）"
     memory = memory_digest()
     _prs = open_prs()
     _issues = product_issues()
@@ -721,6 +742,9 @@ def context_prompt(state: dict, round_no: int) -> str:
 
 **冷却名单（这些题目刚失败过，这轮不要选它们）**：
 {cooldown_block}
+
+这些函数**已经用满**（再提同一个函数会被上限拦下，换别的）：
+{exhausted_block}
 
 **已经做完的事（下面的提交就是已完成的工作，任何一条都不要重复；换一个真问题）**：
 {chr(10).join(done_titles) or '（还没有）'}
@@ -967,6 +991,13 @@ def one_round(state: dict, *, dry: bool = False) -> dict:
         return row
     # 第 318 轮：判"标题相同"不够——实测每轮标题都略有不同（109 与 84 都是 classify_failure）。
     # 这里是真问题：同一个函数被反复换边界情况，而项目需要的是**新的产品能力**。
+    # 第 319 轮：强制轮必须点名一条缺陷。第 318 轮实测 124 行账本里 0 行带 issue——
+    # 只在 prompt 里请求不构成约束，于是"产品缺陷交付率"永远是 0。
+    if blocked_streak() >= 3 and not row.get("issue"):
+        row["outcome"] = "issue-missing"
+        row["why"] = "最近连续被拦，本轮本应做缺陷池里的活，但 JSON 头没给 issue 编号"
+        return row
+
     capped = identifier_variants(row["title"], history)
     if capped:
         name, seen = capped
