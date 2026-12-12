@@ -131,6 +131,19 @@ def test_quantity_rows_takes_noun_immediately_after_number():
     assert rows[0]["noun"] == "个注册证"
 
 
+def test_quantity_rows_does_not_cross_punctuation_for_a_noun():
+    """数字与名词之间隔着标点时，不能把标点后的词当名词。
+
+    第 139 轮 tests-red 暴露 quantity_rows 取词边界不稳。第 140 轮把名词限定在
+    数字紧邻处，但既有测试只覆盖无标点的 `<b>42</b> 个注册证`。若 `\\s*` 退化成
+    跨标点匹配，`<b>42</b>，个注册证` 会把「个注册证」记成 42 的名词，含混清单
+    被假行填满——这条分界必须由测试守住。
+    """
+    html = "<p><b>42</b>，个注册证</p>"
+    rows = quantity_rows(html)
+    assert not any(r["number"] == "42" and r["noun"] == "个注册证" for r in rows)
+
+
 def test_fewer_than_two_distinct_values_are_never_explained():
     """少于两个不同值时返回空串——单值名词谈不上「含混」，更谈不上「已说清」。
 
