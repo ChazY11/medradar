@@ -220,6 +220,17 @@ def test_three_values_all_present_with_contrast_word_are_explained():
     assert "946" in said and "5,229" in said and "2,040" in said
 
 
+def test_three_values_same_sentence_contrast_word_elsewhere_not_explained():
+    """三个数全在同一句、对比词却在另一句——仍是含混，必须返回空串。
+
+    第 197 轮只测了两值跨句对比词不误判。三值场景下 disambiguated 的判据是
+    len(present)==len(wanted) and any(marker)；若 any(marker) 退化成「整段文本里
+    有对比词」，三值含混会被另一句的对比词静默记成已说清——正是它要防的错。
+    """
+    html = "<p>集团其它法人 317 个，法人 14 个，名称族 22 个。</p><p>扫过 946 个产品码。</p>"
+    assert disambiguated(html, ["317", "14", "22"]) == ""
+
+
 def test_contrast_word_in_another_sentence_does_not_explain():
     """两个数在同一句、对比词却在另一句——不算说清，必须返回空串。
 
