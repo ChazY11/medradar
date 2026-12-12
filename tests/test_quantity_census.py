@@ -10,7 +10,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from tools.ops.quantity_census import checked_nouns, disambiguated
+from tools.ops.quantity_census import census, checked_nouns, disambiguated
 
 
 def test_missing_basis_file_returns_empty_set_not_crash(tmp_path: Path):
