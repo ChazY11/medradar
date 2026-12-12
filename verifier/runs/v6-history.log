@@ -1,0 +1,1 @@
+{"started_at": "2026-12-12T11:50:02.737206+00:00", "command": "python3 verifier/v6/verify.py", "exit_code": 0, "measurements": {"unique_review_selector": true, "review_after_work": true, "device_logic_untouched": true, "browser_text_gate": true}}
