@@ -72,8 +72,12 @@ __all__ = [
 
 __version__ = "1.0.0"
 
-# PRODUCT-QA #577: repair company links only when one FDA legal entity matches exactly.
-from . import pages as _pages
-from .company_identity import install as _install_company_identity
-
-_pages.pages_router = _install_company_identity(_pages.pages_router)
+# PRODUCT-QA #577: optional web integration, not a core FastAPI dependency.
+try:
+    from . import pages as _pages
+    from .company_identity import install as _install_company_identity
+except ImportError as _error:
+    if _error.name != "fastapi":
+        raise
+else:
+    _pages.pages_router = _install_company_identity(_pages.pages_router)
