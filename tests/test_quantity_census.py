@@ -30,6 +30,21 @@ def test_normalize_manufacturer_drops_address_tail():
     assert cleaned != ""
 
 
+def test_normalize_manufacturer_drops_legal_suffix():
+    """法律后缀（INC / LLC / CORP）必须剥离，否则厂商名匹配不到企业页（缺陷 #577）。
+
+    第 129 轮：缺陷 #577 的修法明确要求去掉 "Inc." 后缀，但既有测试只覆盖了
+    空输入与地址尾巴。若后缀剥离退化，`ACME MEDICAL SYSTEMS INC` 仍带 INC，
+    与已知企业名对不上，缺陷会静默复发——这条分界必须由测试守住。
+    """
+    for raw in ("ACME MEDICAL SYSTEMS INC", "ACME MEDICAL SYSTEMS, INC.",
+                "ACME MEDICAL SYSTEMS LLC", "ACME MEDICAL SYSTEMS CORP"):
+        cleaned = normalize_manufacturer(raw)
+        assert cleaned != ""
+        tail = cleaned.upper().split()[-1]
+        assert tail not in {"INC", "INC.", "LLC", "CORP", "CORP."}, cleaned
+
+
 def test_missing_basis_file_returns_empty_set_not_crash(tmp_path: Path):
     """文件不存在时返回空集——调用方据此判断「说不了」，而不是崩掉。"""
     missing = tmp_path / "no_such_basis.py"
