@@ -1,0 +1,4 @@
+command=python3 tools/governance/check_licence.py --summary
+exit_code=0
+[ok] inventory.entries.count: 275 declared data files
+PASS check_licence (13 checks, 0 failures, 0 warnings)

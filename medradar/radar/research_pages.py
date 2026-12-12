@@ -90,62 +90,22 @@ def report(ledger_path: str | Path, subject: str) -> dict[str, Any] | None:
 
 
 def index_body(ledger_path: str | Path, *, limit: int = 50) -> str:
-    """The list page. An empty store says so, and says which table it looked in."""
+    """Keep the latest-per-subject query here; the directory's filtering works on those real rows."""
     rows = reports(ledger_path, limit=limit)
-    head = ('<h1>研究记录</h1>'
-            '<p class="small muted">系统主动生成的产品研究记录：每条由一条发现的监管事件触发，'
-            '九节各自标明「有证据 / 查过没有 / 查不了」，并附证据所在表与行数。'
-            '不是模型写的综述。</p>')
-    if not rows:
-        return head + ('<p class="small muted">目前没有研究记录。research_report 表为空——'
-                       '研究任务是「发现 → 研究」闭环的下游，先要有一条带提交号的事件入库。</p>')
-    table = ['<table class="grid"><thead><tr><th>提交号</th><th>标题</th><th>事实</th>'
-             '<th>缺口</th><th>证据</th><th>生成于</th></tr></thead><tbody>']
-    for row in rows:
-        table.append(
-            "<tr>"
-            f'<td><a href="/research/{_esc(row["subject"])}">{_esc(row["subject"])}</a></td>'
-            f'<td>{_esc((row["title"] or "")[:90])}</td>'
-            f'<td>{int(row["facts_count"])}</td>'
-            f'<td>{int(row["gaps_count"])}</td>'
-            f'<td>{int(row["evidence_count"])}</td>'
-            f'<td class="small muted">{_esc(row["generated_at"])}</td>'
-            "</tr>")
-    table.append("</tbody></table>")
-    return head + "".join(table)
+    from .research_experience import render_index
+
+    return render_index(rows)
 
 
 def detail_body(ledger_path: str | Path, subject: str) -> str | None:
-    """One record, section by section. Every section prints its status before its facts."""
+    """Read the stored payload here; keep its progressive presentation in a separate, reviewable component.
+
+    The reader accepts both the legacy table/key evidence and newer source_url / quotation / specification fields.
+    A missing subject still returns None so the existing route keeps its 404 contract.
+    """
     payload = report(ledger_path, subject)
     if payload is None:
         return None
-    facts = int(payload.get("facts_count") or 0)
-    gaps = int(payload.get("gaps_count") or 0)
-    evidence = int(payload.get("evidence_count") or 0)
-    parts = [f'<h1>{_esc(payload.get("title") or subject)}</h1>',
-             f'<p class="small muted">提交号 {_esc(subject)} · 生成于 {_esc(payload.get("generated_at"))} · '
-             f'事实 {facts} · 缺口 {gaps} · 证据 {evidence} · '
-             f'<a href="/research">全部研究记录</a></p>']
-    for section in payload.get("sections") or []:
-        status = str(section.get("status") or UNKNOWN)
-        parts.append(f'<h2>{_esc(section.get("title"))} '
-                     f'<span class="tag">{_esc(STATUS_LABEL.get(status, status))}</span></h2>')
-        if section.get("facts"):
-            parts.append("<ul>" + "".join(f"<li>{_esc(fact)}</li>" for fact in section["facts"]) + "</ul>")
-        if section.get("gap"):
-            parts.append(f'<p class="small muted">{_esc(section["gap"])}</p>')
-        if section.get("evidence"):
-            items = []
-            for item in section["evidence"]:
-                table = _esc(item.get("table"))
-                key = _esc(item.get("key"))
-                rows = item.get("rows")
-                suffix = f" · {int(rows):,} 行" if isinstance(rows, int) else ""
-                items.append(f"<li><code>{table}</code> · key {key}{suffix}</li>")
-            parts.append('<p class="small muted">证据来源：</p><ul class="small muted">'
-                         + "".join(items) + "</ul>")
-    parts.append('<p class="small muted">这份记录不含推断性结论：它列出能指到行的事实，'
-                 '以及查不到的原因。技术原理、结构与工艺需要读原件，见「监管依据」一节。</p>')
-    return "".join(parts)
+    from .research_experience import render_report
 
+    return render_report(payload, subject=subject)

@@ -1,0 +1,5 @@
+command=python3 render_research_index_v4.py
+exit_code=0
+desktop initial=50 positive=1 none=0 restored=50 overflow=0 console=0 http=0
+mobile initial=50 positive=1 none=0 restored=50 overflow=0 console=0 http=0
+{'mode': 'no-javascript', 'rows': 50, 'total': 50}
