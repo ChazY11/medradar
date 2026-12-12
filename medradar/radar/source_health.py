@@ -101,6 +101,8 @@ def verdict(payload: dict[str, Any]) -> str:
     if not payload.get("available"):
         return str(payload.get("reason") or "说不了：读不到数据源状态")
     sources = payload.get("sources") or []
+    if not sources:
+        return "说不了：这份状态里没有任何数据源记录，不能说「全部在更新」。"
     stale = [s for s in sources if s["status"] != "OK"]
     if not stale:
         return f"{len(sources)} 个数据源全部在更新（本轮读数：探针 {payload.get('generated_at') or '时间未记'}）。"
