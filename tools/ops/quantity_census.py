@@ -117,6 +117,10 @@ def disambiguated(html: str, values: list[str]) -> str:
     return ""
 
 
+def _has_contrast(sentence: str) -> bool:
+    return any(marker in sentence for marker in _DISAMBIGUATORS)
+
+
 def census(base: str, pages: list[str], *, basis_path: Path) -> dict:
     covered = checked_nouns(basis_path)
     per_page: dict[str, list[dict[str, str]]] = {}
