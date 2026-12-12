@@ -3,11 +3,14 @@ from __future__ import annotations
 
 import sqlite3
 from pathlib import Path
+import unittest
 
 import pytest
 
-fastapi = pytest.importorskip("fastapi")
-from fastapi.testclient import TestClient
+try:
+    from fastapi.testclient import TestClient
+except ImportError as error:
+    raise unittest.SkipTest("optional FastAPI web stack is not installed") from error
 
 from medradar.product.api import create_app
 from medradar.radar.pma_identity import pma_parts
