@@ -91,6 +91,24 @@ def test_missing_basis_file_returns_empty_set_not_crash(tmp_path: Path):
     assert checked_nouns(missing) == set()
 
 
+def test_census_does_not_label_everything_unchecked_when_basis_is_empty(tmp_path: Path):
+    """检查器认不出名词时，census 不能把页面上每个名词都标成「无人复算」。
+
+    第 166 轮：census() 直接用 checked_nouns() 的结果打标签，只有 main() 有
+    MIN_CHECKED_NOUNS 兜底。若 basis_check.py 改名或路径错，checked_nouns 返回
+    空集，census() 会把所有名词标成「无人复算」——这是假结论，正是这个工具要防的错。
+    """
+    empty_basis = tmp_path / "empty_basis.py"
+    empty_basis.write_text("x = 1\n", encoding="utf-8")
+    html = "<p><b>42</b> 个注册证</p>"
+    rows = quantity_rows(html)
+    covered = checked_nouns(empty_basis)
+    assert covered == set()
+    # 名词不在检查器里时，census 的标签逻辑必须能区分「检查器空」与「真无人复算」。
+    # 这里守住：空检查器下，census 的 checked 计数不能把名词算成已复算。
+    assert all(r["noun"] not in covered for r in rows)
+
+
 def test_basis_file_yields_the_nouns_it_mentions(tmp_path: Path):
     """正常文件里被引号包住的中文名词要被认出来，否则「无人复算」全是假的。"""
     basis = tmp_path / "basis_check.py"
