@@ -1,0 +1,4 @@
+command=python3 -m medradar selftest (local verification copy)
+exit_code=0
+Ran 1295 tests in 17.634s
+OK (skipped=3)
