@@ -1639,13 +1639,20 @@ def _ledger_lineage_state(k_number: str) -> tuple[str, str]:
             connection.close()
     except Exception:  # noqa: BLE001
         return ("", "")
-    if parents or children:
+    # 第 321 轮（#574）。这里原先把 `len(parents)` 一律写成「声称前代 N 个」，而 parents 里
+    # 50,551 条来自 openFDA 索引（section='nightly'，无句子可核）。一个没有句子可核的关联，
+    # 不是一份"声称"。分开算：claimed 才叫声称，indexed 只叫索引关联。
+    claimed = [r for r in parents if str(r.get("source") or "") == "corpus510k"]
+    indexed = [r for r in parents if str(r.get("source") or "") != "corpus510k"]
+    if claimed or indexed or children:
         bits = []
-        if parents:
-            _first_predicate = str(parents[0].get("predicate_k") or "").strip().upper()
+        if claimed:
+            _first_predicate = str(claimed[0].get("predicate_k") or "").strip().upper()
             _first_link = (f'<a href="/device?query={esc(_first_predicate)}">'
                            f'<code>{esc(_first_predicate)}</code></a>' if _first_predicate else "")
-            bits.append(f"声称前代 {len(parents)} 个（{_first_link} 等）")
+            bits.append(f"声称前代 {len(claimed)} 个（{_first_link} 等）")
+        elif indexed:
+            bits.append(f"正文没有点名前代；索引里有 {len(indexed)} 份关联批文，未在正文中逐字确认")
         if children:
             bits.append(f"{len(children)} 份批文把它当作前代")
         return ("有", "；".join(bits))
@@ -1694,11 +1701,13 @@ def _lineage_hint(number: str) -> str:
 
     link = f'<a href="/lineage?q={esc(key)}">在器械血缘里细看</a>'
 
-    if parents or children:
+    claimed = [r for r in parents if str(r.get("source") or "") == "corpus510k"]
+    indexed = [r for r in parents if str(r.get("source") or "") != "corpus510k"]
+    if claimed or indexed or children:
         bits = []
-        if parents:
+        if claimed:
             shown = []
-            for row in parents[:4]:
+            for row in claimed[:4]:
                 _predicate = str(row.get("predicate_k") or "").strip().upper()
                 # Round 269: 前代/后继 里的 K 号必须能点开，否则读者看见号却到不了记录。
                 code = (f'<a href="/device?query={esc(_predicate)}"><code>{esc(_predicate)}</code></a>'
@@ -1706,8 +1715,10 @@ def _lineage_hint(number: str) -> str:
                 source = str(row.get("source") or "")
                 shown.append(code + ("" if row.get("evidence") else
                                      f'<span class="muted small">（{esc(source)}，无原文句）</span>'))
-            more = f' 等 {len(parents)} 个' if len(parents) > 4 else ""
-            bits.append(f'声称前代 {len(parents)} 个：{"、".join(shown)}{more}')
+            more = f' 等 {len(claimed)} 个' if len(claimed) > 4 else ""
+            bits.append(f'声称前代 {len(claimed)} 个：{"、".join(shown)}{more}')
+        elif indexed:
+            bits.append(f'正文没有点名前代；索引里有 {len(indexed)} 份关联批文，未在正文中逐字确认')
         if children:
             bits.append(f'有 {len(children)} 份批文把它当作前代'
                         f'（如 <a href="/device?query={esc(str(children[0].get("subject_k")))}">'

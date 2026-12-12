@@ -70,3 +70,13 @@ def test_the_page_separates_the_two_sources():
     assert "indexed = [row for row in parents" in text
     assert "未在正文中逐字确认" in text
     assert "我们不把它们当作" in text
+
+
+def test_both_summary_sites_count_only_the_claimed_edges():
+    """页面顶部那句「声称前代 6 个（K043103 等）」来自 `_ledger_lineage_state`，
+    不是下方对比块——第一版只修了对比块，生产页面照旧。两处都必须按来源分开。"""
+    text = (ROOT / "medradar" / "radar" / "pages.py").read_text(encoding="utf-8")
+    assert text.count('claimed = [r for r in parents if str(r.get("source") or "") == "corpus510k"]') >= 2
+    assert '正文没有点名前代；索引里有' in text
+    # 旧的、把所有来源都算成声称的写法必须消失
+    assert '声称前代 {len(parents)} 个（' not in text
