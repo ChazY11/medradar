@@ -62,7 +62,8 @@ def verdict(*, enabled: bool, cadence_hours: float | None, age_hours: float | No
 
 
 def cause(*, verdict_label: str, runs_total: int, last_status: str | None,
-          failure_kind: str | None) -> str:
+          failure_kind: str | None, checked_age_hours: float | None = None,
+          cadence_hours: float | None = None) -> str:
     """**为什么静默**——从记录里读，不靠推测。
 
     实测 2026-12-12：7 个被判有问题的来源分成了两类完全不同的情况——
@@ -73,12 +74,20 @@ ews_medcity / health_canada **一条 sync_run 都没有**（从来没被调度�
     """
     if verdict_label in ("ok", "disabled"):
         return "none"
+    # **sync_run 不是心跳。** 实测 2026-12-12：四个 openfda 来源每 2 小时被调度一次，
+    # last_checked_at 一直是新的，可它们 **一条 sync_run 也没有**——因为一次「检查了但没有新记录」
+    # 的运行不会留下 sync_run 行。把「没有 sync_run」读成「没被调度」，就会去修一个不存在的调度问题。
+    recently_checked = (checked_age_hours is not None and cadence_hours
+                        and checked_age_hours <= 2 * cadence_hours)
     if runs_total == 0:
-        return "never-scheduled"
+        return "checked-but-empty" if recently_checked else "never-scheduled"
     if last_status and last_status != "OK" and failure_kind:
         return f"failing:{failure_kind}"
     if last_status and last_status != "OK":
         return "failing:unknown"
+    if recently_checked:
+        # 有历史、最近也被检查过，只是那几次检查没有产出：与「调度停了」不是同一件事。
+        return "checked-but-empty"
     return "stopped-scheduled"
 
 
@@ -98,8 +107,9 @@ def audit(radar: str = DEFAULT_RADAR, *, now: datetime | None = None) -> list[di
     try:
         sources = connection.execute(
             "SELECT source_id, label, cadence_hours, enabled, access_state, access_reason,"
-            " last_success_check_at, last_failure_at, consecutive_failures"
+            " last_checked_at, last_success_check_at, last_failure_at, consecutive_failures"
             " FROM source_state ORDER BY source_id").fetchall()
+        # `last_checked_at` 是「调度有没有碰它」，`last_success_check_at` 是「有没有成功」；两者要一起读。
         runs: dict[str, list[str]] = {}
         for row in connection.execute(
                 "SELECT source, started_at FROM sync_run WHERE status = 'OK'"
@@ -150,13 +160,19 @@ def audit(radar: str = DEFAULT_RADAR, *, now: datetime | None = None) -> list[di
                 observed_gap_hours=(statistics.median(gaps) if gaps else None)),
             "runs_total": totals.get(str(source["source_id"]), 0),
             "last_status": latest_status.get(str(source["source_id"]), ""),
+            "checked_age_hours": (round(((moment - _parse(source["last_checked_at"]))
+                                          .total_seconds() / 3600), 1)
+                                   if _parse(source["last_checked_at"]) else None),
             "cause": cause(
                 verdict_label=verdict(
                     enabled=bool(source["enabled"]), cadence_hours=cadence, age_hours=age,
                     observed_gap_hours=(statistics.median(gaps) if gaps else None)),
                 runs_total=totals.get(str(source["source_id"]), 0),
                 last_status=latest_status.get(str(source["source_id"])),
-                failure_kind=latest_kind.get(str(source["source_id"])) or None),
+                failure_kind=latest_kind.get(str(source["source_id"])) or None,
+                checked_age_hours=(((moment - _parse(source["last_checked_at"])).total_seconds() / 3600)
+                                   if _parse(source["last_checked_at"]) else None),
+                cadence_hours=cadence),
         })
     out.sort(key=lambda row: (-(row["ratio"] or 0), row["source"]))
     return out
