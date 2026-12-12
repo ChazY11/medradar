@@ -435,29 +435,77 @@ def identifier_variants(title: str, recent: list[str]) -> tuple[str, int] | None
     return None
 
 
+def _github_token() -> str:
+    """循环自己的 token 文件（它已用于 `git push`），不新引一个凭据来源。"""
+    for candidate in (Path(ROOT) / ".ghtoken", Path.home() / ".ghtoken"):
+        try:
+            token = candidate.read_text(encoding="utf-8").strip()
+        except OSError:
+            continue
+        if token:
+            return token
+    return ""
+
+
+def _repo_slug() -> str:
+    """`owner/repo`，从 origin 的 URL 推出来；推不出就空串。"""
+    code, out = run([str(GIT), "remote", "get-url", "origin"], cwd=repo_root())
+    if code != 0 or not out.strip():
+        return ""
+    url = out.strip()
+    for prefix in ("https://github.com/", "git@github.com:"):
+        if url.startswith(prefix):
+            slug = url[len(prefix):]
+            return slug[:-4] if slug.endswith(".git") else slug
+    return ""
+
+
 def product_issues(limit: int = 12) -> list[str]:
     """开着的 `[PRODUCT-QA]` 缺陷——这个产品的真实待办。取不到就返回空表，不编造。
 
-    第 317 轮实测：7 条（#571–#577），带 P0/P1 级别与复现要点，而循环从没见过它们。
-    P0 排在前面：那是独立验收 Agent 判定的最高优先级事实错误。
+    第 317 轮实测：7 条（#571–#577），带 P0/P1 与复现要点，而循环从没见过。
+    主机实测 `issues= 0`：任务是 SYSTEM 身份，`gh` 不在它的 PATH 上——所以有第二条通道：
+    用循环自己的 token 直接读 GitHub REST（`urllib`，无新依赖）。两条都不通就返回空表，
+    prompt 里会写明"取不到"，绝不写一个编出来的条数。
     """
     import json as _json
     import shutil as _shutil
 
+    root = repo_root()
     gh = _shutil.which("gh")
-    if not gh:
-        return []
-    code, out = run([gh, "issue", "list", "--state", "open", "--limit", str(limit),
-                     "--json", "number,title"], cwd=repo_root())
-    if code != 0 or not out.strip():
-        return []
-    try:
-        rows = _json.loads(out)
-    except ValueError:
-        return []
-    picked = [f"#{row['number']} {str(row.get('title'))[:90]}"
+    if gh:
+        code, out = run([gh, "issue", "list", "--state", "open", "--limit", str(limit),
+                         "--json", "number,title"], cwd=root)
+        if code == 0 and out.strip():
+            try:
+                rows = _json.loads(out)
+            except ValueError:
+                rows = []
+            if rows:
+                return _pick_p0_first(rows, limit)
+
+    token, slug = _github_token(), _repo_slug()
+    if token and slug:
+        import urllib.request as _req
+
+        request = _req.Request(
+            f"https://api.github.com/repos/{slug}/issues?state=open&per_page={int(limit) * 3}",
+            headers={"Authorization": f"Bearer {token}", "Accept": "application/vnd.github+json",
+                     "User-Agent": "medradar-evo-loop"})
+        try:
+            with _req.urlopen(request, timeout=30) as response:
+                rows = _json.loads(response.read().decode("utf-8"))
+        except Exception:  # noqa: BLE001 - 网络/权限问题：返回空表，由 prompt 说明
+            rows = []
+        if isinstance(rows, list):
+            return _pick_p0_first(rows, limit)
+    return []
+
+
+def _pick_p0_first(rows: list[dict], limit: int) -> list[str]:
+    picked = [f"#{row.get('number')} {str(row.get('title'))[:90]}"
               for row in rows if "PRODUCT-QA" in str(row.get("title") or "")]
-    picked.sort(key=lambda text: 0 if "[P0]" in text else 1)
+    picked.sort(key=lambda item: 0 if "[P0]" in item else 1)
     return picked[:limit]
 
 
