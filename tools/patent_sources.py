@@ -145,7 +145,7 @@ def verdict(key: str, result: dict[str, Any]) -> tuple[str, str]:
     return "ok", "HTTP 200 且含记录标记"
 
 
-def render_markdown(rows: list[dict[str, Any]], *, generated_at: str) -> str:
+def render_markdown(rows: list[dict[str, Any]], *, generated_at: str = "") -> str:
     """把探测结果渲染成一页可提交的 markdown（每次重跑都会覆盖它）。
 
     为什么要生成、而不是手写：第 276 轮查 E 网络时，`8 个源 0 个可用` 这个结论花了半小时
