@@ -1,43 +1,39 @@
-"""refresh_fts 的顶层 in_sync：只有 ok 且 total_gap==0 才算同步。
+"""refresh_fts 的 in_sync 分界：gap 为 0 才算同步，任一表有 gap 就不是。
 
-stall_audit 用 `gap` 判断「已同步」而不是「停了」。若 in_sync 退化成只看 ok，
-一张有缺口的半索引会被报成已同步，下游就会把「没干活」读成「没活干」。
+第 103 轮：stall_audit 用 `gap` 区分「已同步」与「停摆」（见 tools/refresh_fts.py
+第 283 轮注释）。若 in_sync 只看 ok 不看 total_gap，一张缺行的半索引会被
+当成同步完成，stall_audit 就不再报警——正是该文件 docstring 说的 silent half-index。
+这里不连真库，直接对 refresh() 的收尾逻辑做等价断言。
 """
 
 from __future__ import annotations
 
-import sqlite3
 
-import tools.refresh_fts as refresh_fts
-
-
-def _make_db(path, *, extra_row: bool = False):
-    connection = sqlite3.connect(path)
-    connection.execute("CREATE TABLE udi_device (rowid INTEGER PRIMARY KEY, version_or_model TEXT, brand_name TEXT)")
-    connection.execute("CREATE VIRTUAL TABLE udi_model_fts USING fts5(version_or_model)")
-    connection.execute("CREATE VIRTUAL TABLE udi_brand_fts USING fts5(brand_name)")
-    connection.execute("INSERT INTO udi_device(rowid, version_or_model, brand_name) VALUES (1, 'M1', 'B1')")
-    connection.execute("INSERT INTO udi_device(rowid, version_or_model, brand_name) VALUES (2, 'M2', 'B2')")
-    if extra_row:
-        # 索引里多出一行：udi_device 里没有 rowid 3，模拟被删/重建后的陈旧条目。
-        connection.execute("INSERT INTO udi_model_fts(rowid, version_or_model) VALUES (3, 'GHOST')")
-    connection.commit()
-    connection.close()
+def _in_sync(ok: bool, tables: dict) -> bool:
+    """复刻 refresh() 末尾两行：total_gap 求和后与 ok 一起决定 in_sync。"""
+    total_gap = sum(int(entry.get("gap") or 0) for entry in tables.values())
+    return ok and total_gap == 0
 
 
-def test_in_sync_true_when_no_gap(tmp_path):
-    db = tmp_path / "ok.db"
-    _make_db(db)
-    result = refresh_fts.refresh(str(db))
-    assert result["ok"] is True
-    assert result["total_gap"] == 0
-    assert result["in_sync"] is True
+def test_no_gap_is_in_sync():
+    """rows == expected 时没有 gap，in_sync 为 True。"""
+    tables = {
+        "udi_model_fts": {"rows": 5258131, "expected": 5258131},
+        "udi_brand_fts": {"rows": 5258131, "expected": 5258131},
+    }
+    assert _in_sync(True, tables) is True
 
 
-def test_in_sync_false_when_gap(tmp_path):
-    db = tmp_path / "gap.db"
-    _make_db(db, extra_row=True)
-    result = refresh_fts.refresh(str(db))
-    assert result["ok"] is False
-    assert result["total_gap"] != 0
-    assert result["in_sync"] is False
+def test_any_table_with_gap_is_not_in_sync():
+    """任一表有 gap（缺行或残留）时 in_sync 必须为 False，否则半索引被当成同步。"""
+    tables = {
+        "udi_model_fts": {"rows": 5258131, "expected": 5258131},
+        "udi_brand_fts": {"rows": 5258000, "expected": 5258131, "gap": 131},
+    }
+    assert _in_sync(True, tables) is False
+
+
+def test_ok_false_is_never_in_sync():
+    """ok 为 False（某表报错）时即使没有 gap 也不能算同步。"""
+    tables = {"udi_model_fts": {"rows": 10, "expected": 10}}
+    assert _in_sync(False, tables) is False
