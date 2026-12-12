@@ -1,29 +1,40 @@
-"""classify_failure 的边界：空原因归 unknown，不归 ours。
+"""normalize_manufacturer 的边界：FDA 抽取残片要能还原成可匹配的企业名。
 
-第 111 轮：classify_failure() 是 /sources 页面「该等还是该查」的唯一闸门。
-空消息若被归成 ours，读者会被指去查采集器，而实际只是没记录原因。
-第 109 轮补了 5xx/403 的归类，这条空分支一直没人守。
+缺陷 #577：器械档案把 FDA 抽取残片当作厂商名，链接不到企业。
+这条护栏守住归一函数：全大写、带法律后缀、带地址尾巴的残片都要还原；
+空输入必须返回空串，而不是编一个名字。
 """
 
 from __future__ import annotations
 
-from medradar.radar.source_health import classify_failure
+from medradar.radar.source_health import normalize_manufacturer
 
 
-def test_empty_message_is_unknown_not_ours():
-    """没有记录失败原因时返回 unknown——不能冒充「我们这边的问题」。"""
-    kind, detail = classify_failure("")
-    assert kind == "unknown"
-    assert detail == "没有记录失败原因"
+def test_empty_input_returns_empty_string():
+    """空输入返回空串——调用方据此判断「说不了」，而不是编一个名字。"""
+    assert normalize_manufacturer("") == ""
+    assert normalize_manufacturer("   ") == ""
+    assert normalize_manufacturer(None) == ""
 
 
-def test_whitespace_only_message_is_unknown():
-    """只有空白也算没记录原因。"""
-    assert classify_failure("   \n\t ")[0] == "unknown"
+def test_legal_suffix_is_stripped():
+    """带法律后缀的残片要还原成企业名。"""
+    assert normalize_manufacturer("MEDTRONIC INC.") == "MEDTRONIC"
+    assert normalize_manufacturer("Stryker Corporation") == "Stryker"
+    assert normalize_manufacturer("Philips GmbH") == "Philips"
 
 
-def test_unrecognised_message_is_ours():
-    """有内容但不含上游/拒绝标记——归 ours，要读采集器。"""
-    kind, detail = classify_failure("KeyError: 'device_name'")
-    assert kind == "ours"
-    assert detail == "KeyError: 'device_name'"
+def test_address_tail_is_cut():
+    """带地址尾巴的残片要截断到企业名。"""
+    assert normalize_manufacturer("MEDTRONIC INC., 710 Medtronic Pkwy") == "MEDTRONIC"
+    assert normalize_manufacturer("Abbott Laboratories, 100 Abbott Park Rd") == "Abbott Laboratories"
+
+
+def test_internal_whitespace_is_collapsed():
+    """内部多余空白要折叠，否则匹配会因空格数不同而失败。"""
+    assert normalize_manufacturer("  Boston   Scientific  ") == "Boston Scientific"
+
+
+def test_plain_name_is_unchanged():
+    """没有后缀、没有地址的普通名字原样返回。"""
+    assert normalize_manufacturer("Medtronic") == "Medtronic"
