@@ -10,8 +10,22 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from medradar.radar.source_health import normalize_manufacturer
+from medradar.radar.source_health import NETWORKS, networks_of, normalize_manufacturer
 from tools.ops.quantity_census import census, checked_nouns, disambiguated, quantity_rows
+
+
+def test_networks_of_unknown_source_is_empty():
+    """未知源必须返回空列表——页面据此说「不在六网络里」，而不是编一个网络。"""
+    assert networks_of("") == []
+    assert networks_of("no_such_source") == []
+    assert networks_of("openfda") == []  # 子串不是成员
+
+
+def test_networks_of_each_network_has_a_source():
+    """六个网络名各能查到至少一个源——否则页面会把整块能力说成空的。"""
+    for name, members in NETWORKS.items():
+        assert members, name
+        assert networks_of(members[0]) == [name], (name, members[0])
 
 
 def test_normalize_manufacturer_empty_input_stays_empty():
