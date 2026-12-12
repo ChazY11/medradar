@@ -436,6 +436,53 @@ def duplicate_of(title: str, recent: list[str]) -> str | None:
             return other
     return None
 
+def repo_root() -> Path:
+    """命令该在哪个目录里跑：生产用 `REPO`，开发机回退到本文件所在的仓库。
+
+    第 317 轮实测：`run()` 默认 `cwd=REPO`，开发机上那个路径不存在，
+    于是 `open_prs()` 的两条通道**都静默失败**、返回空表——看起来像"没有开着的 PR"。
+    一个"取不到"伪装成"没有"，正是这一轮要修的那类错。
+    """
+    here = Path(__file__).resolve()
+    candidates = [Path(REPO), here.parents[3] if len(here.parents) > 3 else here.parent]
+    for candidate in candidates:
+        if (candidate / ".git").exists():
+            return candidate
+    return Path(REPO)
+
+
+def open_prs(limit: int = 20) -> list[str]:
+    """这个仓库当前**还开着**的尝试：优先问 `gh`，没有 gh 就看未合并的 `evo/round-*` 分支。
+
+    第 317 轮实测：13 个自己开着没关的 evo PR + **76 个未删除的 evo 分支**，
+    而 prompt 里从不出现它们——于是同一个函数（`disambiguated` 6 次、`stall_audit` 5 次）
+    反复开新 PR。开着的尝试与"没试过"在模型眼里必须长得不一样。
+
+    取不到就返回空表，prompt 写「（没有）」——不许编造 PR 号。
+    """
+    import json as _json
+    import shutil as _shutil
+
+    root = repo_root()
+    gh = _shutil.which("gh")
+    if gh:
+        code, out = run([gh, "pr", "list", "--state", "open", "--limit", str(limit),
+                         "--json", "number,title"], cwd=root)
+        if code == 0 and out.strip():
+            try:
+                rows = _json.loads(out)
+            except ValueError:
+                rows = []
+            if rows:
+                return [f"#{row.get('number')} {str(row.get('title'))[:80]}"
+                        for row in rows if row.get("title")]
+    code, out = run([str(GIT), "ls-remote", "--heads", "origin", "evo/round-*"], cwd=root)
+    if code != 0:
+        return []
+    branches = [line.rsplit("/", 1)[-1] for line in out.splitlines() if line.strip()]
+    return [f"未合并分支 evo/round-{name}" for name in sorted(branches)[-limit:]]
+
+
 def context_prompt(state: dict, round_no: int) -> str:
     code, recent = run([str(GIT), "log", "--oneline", "-8"])
     code2, dirty = run([str(GIT), "status", "--porcelain"])
@@ -490,6 +537,8 @@ def context_prompt(state: dict, round_no: int) -> str:
     failure_block = chr(10).join(failures) or "（还没有）"
     cooldown_block = chr(10).join("- " + c for c in cooldown) or "（没有）"
     memory = memory_digest()
+    _prs = open_prs()
+    open_pr_block = chr(10).join('- ' + row for row in _prs) or '（没有）'
     memory_section = (
         "\n项目长期记忆（**已经做过或已知**——若你要做的事在这里出现过，换一件事；"
         "只有回归、原修复不完整、外部条件变化或新证据，才允许重做，并必须写明是哪一种）：\n"
@@ -503,6 +552,8 @@ def context_prompt(state: dict, round_no: int) -> str:
 最近几轮结果：
 {chr(10).join(tail) or '（还没有）'}
 {memory_section}
+这些尝试**还开着**（同一个函数若已有没合的 PR/分支，先读它为什么没过，不许再开第二个）：
+{open_pr_block}
 
 **最近失败的形状（这些错已经犯过，别再犯；断言的真正报错在每行末尾）**：
 {failure_block}
