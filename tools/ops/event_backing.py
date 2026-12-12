@@ -44,6 +44,21 @@ def first_record(*texts: str) -> str | None:
     return None
 
 
+def canonical_ids(record: str) -> list[str]:
+    """同一个编号在库里的几种规范写法。
+
+    **R123 的要点**：R122 用「编号出现在 source_record_id 里」来判有没有底层观测，得到的 314 条缺失是真的——
+    但那次比较没有把规范写法写出来。观测用的是 510k:K760971 / pma:P970004，事件用的是裸 K760971；
+    先把候选写法穷举，找不到 才等于「真缺失」，而不是「写法没对上」。
+    """
+    key = (record or "").strip().upper()
+    if not key:
+        return []
+    head = key[0]
+    prefix = "510k:" if head == "K" else ("pma:" if head == "P" else "recall:")
+    return [prefix + key, key]
+
+
 def audit(radar: str = DEFAULT_RADAR, *, event_type: str = "regulatory_approval") -> dict:
     connection = sqlite3.connect(f"file:{radar}?mode=ro", uri=True, timeout=30)
     connection.row_factory = sqlite3.Row
@@ -59,10 +74,14 @@ def audit(radar: str = DEFAULT_RADAR, *, event_type: str = "regulatory_approval"
             if key is None:
                 unlabelled += 1
                 continue
-            found = connection.execute(
-                "SELECT o.observation_id, a.decision FROM observation o"
-                " LEFT JOIN admission_current a ON a.observation_id = o.observation_id"
-                " WHERE upper(o.source_record_id) LIKE ? LIMIT 1", ("%" + key + "%",)).fetchone()
+            found = None
+            for candidate in canonical_ids(key):
+                found = connection.execute(
+                    "SELECT o.observation_id, a.decision FROM observation o"
+                    " LEFT JOIN admission_current a ON a.observation_id = o.observation_id"
+                    " WHERE upper(o.source_record_id) = ? LIMIT 1", (candidate.upper(),)).fetchone()
+                if found:
+                    break
             if found:
                 backed += 1
             else:
