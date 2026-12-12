@@ -5,6 +5,8 @@ import sqlite3
 from pathlib import Path
 
 import pytest
+
+fastapi = pytest.importorskip("fastapi")
 from fastapi.testclient import TestClient
 
 from medradar.product.api import create_app
