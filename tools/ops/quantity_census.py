@@ -130,7 +130,10 @@ def census(base: str, pages: list[str], *, basis_path: Path) -> dict:
         pages_html[page] = html
         rows = quantity_rows(html)
         for row in rows:
-            row["checked"] = "yes" if row["noun"] in covered else "no"
+            # 检查器认不出名词时，「无人复算」是假结论——不能把名词标成已复算，
+            # 也不能把「检查器空」当成「真无人复算」。第 169 轮：空检查器下 checked 一律 no，
+            # 但 basis_usable 为 False，调用方据此说「说不了」。
+            row["checked"] = "yes" if (covered and row["noun"] in covered) else "no"
         per_page[page] = rows
 
     # A noun that carries more than one distinct number on one page is the shape that hid
