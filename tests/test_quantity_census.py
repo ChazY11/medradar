@@ -28,6 +28,22 @@ def test_networks_of_each_network_has_a_source():
         assert networks_of(members[0]) == [name], (name, members[0])
 
 
+def test_networks_of_each_source_belongs_to_exactly_one_network():
+    """每个源只能属于一个网络——否则页面会把一块能力重复计数。
+
+    source_health.py 的 NETWORKS 是页面判断「这条死源让哪块能力变空」的唯一来源，
+    networks_of 用 `key in members` 返回所有匹配网络。若同一源被误写进两个网络，
+    networks_of 会返回两个网络名，页面会把一块能力重复计数。现有测试只断言
+    members[0] 恰好返回 [name]，未守住「一个源只属于一个网络」这条不变量。
+    """
+    seen: dict[str, str] = {}
+    for name, members in NETWORKS.items():
+        for source in members:
+            assert source not in seen, (source, seen.get(source), name)
+            seen[source] = name
+            assert networks_of(source) == [name], (source, name)
+
+
 def test_normalize_manufacturer_empty_input_stays_empty():
     """空输入必须返回空串——调用方据此说「说不了」，而不是编一个厂商名。"""
     assert normalize_manufacturer("") == ""
