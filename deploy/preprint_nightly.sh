@@ -150,10 +150,21 @@ echo "[$(date -Is)] disk preflight"
 if "$PY" "$REL/tools/disk_headroom.py" --min-free-gb 4 --json > $WORK/step_disk.json 2>&1; then
     markn "disk preflight" ok "$(grab '"free_gb": [0-9.]+' $WORK/step_disk.json)" "free_gb=$(num '"free_gb": [0-9.]+' $WORK/step_disk.json)"
 else
-    tail -2 $WORK/step_disk.json
-    markn "disk preflight" fail "$(grab '"free_gb": [0-9.]+' $WORK/step_disk.json || tail -1 $WORK/step_disk.json)" "free_gb=$(num '"free_gb": [0-9.]+' $WORK/step_disk.json)"
-    echo "[$(date -Is)] 磁盘余量不足，今晚不写任何东西" >&2
-    exit 1
+    # 第 326 轮实测：2026-12-11 与 12-12 两晚都是在这里 exit 1，**整晚什么都没做**。
+    # 而空间其实是回收得回来的（WAL 1.36 GB 从未检查点、前一天的 radar 备份 1.2 GB、
+    # 三周前的恢复演练 140 MB、journald 520 MB）——回收后同一项预检从 3.9 GB 变成 7.3 GB。
+    # 所以先试着拿回来，再问一次；仍然不够才中止，并把"回收了多少"写进账本。
+    echo "[$(date -Is)] 磁盘余量不足，先回收再判断" >&2
+    "$PY" "$REL/tools/reclaim_disk.py" --radar "${MEDRADAR_RADAR_DIR:-/srv/medradar/data/radar}" --json >> $WORK/step_disk_reclaim.log 2>&1 || true
+    tail -1 $WORK/step_disk_reclaim.log >&2 2>/dev/null || true
+    if "$PY" "$REL/tools/disk_headroom.py" --min-free-gb 4 --json > $WORK/step_disk.json 2>&1; then
+        markn "disk preflight" ok "回收后 free_gb=$(num '"free_gb": [0-9.]+' $WORK/step_disk.json)" "reclaimed_mb=$(num '"freed_mb": [0-9.]+' $WORK/step_disk_reclaim.log) free_gb=$(num '"free_gb": [0-9.]+' $WORK/step_disk.json)"
+    else
+        tail -2 $WORK/step_disk.json
+        markn "disk preflight" fail "$(grab '"free_gb": [0-9.]+' $WORK/step_disk.json || tail -1 $WORK/step_disk.json)" "free_gb=$(num '"free_gb": [0-9.]+' $WORK/step_disk.json) 回收后仍不足"
+        echo "[$(date -Is)] 回收后磁盘仍不足，今晚不写任何东西" >&2
+        exit 1
+    fi
 fi
 
 echo "[$(date -Is)] code leaders"
