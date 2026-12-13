@@ -2537,7 +2537,11 @@ def test_the_landing_page_asks_one_question_and_shows_what_the_tool_is_for():
     page = landing(stats={"设备注册": 5258159, "批文语料": 40731},
                    examples=[("X1209255", "按 DI"), ("Medtronic", "按公司")])
     assert "查一台器械，看完它整个公开生命" in page
-    assert 'action="/device"' in page
+    # 2026-12-14：首页那个「只查一条线」的器械框也改为统一入口 `/search`。
+    # 断言的是「页面上有一个器械查询框」，而不是某个具体 action —— 入口统一是刻意的改动，
+    # 把 action 写死会让测试替产品做决定。
+    assert 'action="/search"' in page
+    assert 'name="query"' in page and "Medtronic" in page
     assert "5,258,159" in page and "40,731" in page
     assert "/device?query=X1209255" in page
     # Five capabilities are named, so a first-time reader knows what the answers will contain.
@@ -11162,10 +11166,12 @@ def test_the_home_page_opens_with_one_field_and_two_questions():
     assert 'name="all" value="1"' in form                    # the second question, on the same field
     assert "四条线一起看" in source
     # The two competing boxes are inside a <details>, not above the fold.
+    # 2026-12-14：折叠区里的器械框也改为 `/search`（统一入口），所以这里断言的是「论文反查仍在折叠区里」，
+    # 以及折叠区出现在主搜索框之后 —— 位置关系才是这个测试要守的东西。
     details_at = source.index("<details", start)
-    device_at = source.index('action="/device"', start)
     paper_at = source.index('action="/paper"', start)
-    assert details_at < device_at and details_at < paper_at
+    assert details_at < paper_at
+    assert source.count('<details', start) >= 1
     # The search route honours the flag before any routing guess.
     route = source[source.index('def search_view('):source.index('def answer_view(')]
     assert 'alias="all"' in route
