@@ -222,6 +222,21 @@ def test_is_fda_source_url_rejects_bare_host():
     assert is_fda_source_url("https://www.accessdata.fda.gov/?source_url=") is False, "空参数不得算"
 
 
+def test_is_fda_source_url_rejects_trailing_dot_host():
+    """#790：主机名尾部带点（FQDN 绝对形式）不得算原件链接。
+
+    第 592 轮：urlparse('https://www.accessdata.fda.gov./?source_url=K1').hostname
+    是 'www.accessdata.fda.gov.'（带尾点），与白名单主机视觉相同但字符串不等。
+    当前实现因精确比较而拒绝（正确），但无测试守住——若有人为「兼容」改成
+    hostname.rstrip('.') 再比较，尾点伪装就会被放行，读者看到的链接文字与
+    真实主机不一致，与 userinfo / 控制字符伪装同类。
+    """
+    from medradar.radar.source_health import is_fda_source_url
+
+    dotted = "https://www.accessdata.fda.gov./?source_url=K263827"
+    assert is_fda_source_url(dotted) is False, "主机名尾部带点不得算原件链接"
+
+
 def test_is_fda_source_url_rejects_trailing_dot_and_case_host():
     """#790：主机名带尾点或大小写变体不得算原件——读者看到的链接文字与真实主机不一致。
 
