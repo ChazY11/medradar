@@ -31,6 +31,17 @@ def test_disambiguated_requires_contrast_word():
     assert disambiguated(bare, ["946", "5,229"]) == "", "无对比词时不得判为已说清"
 
 
+def test_disambiguated_contrast_word_in_other_sentence_does_not_count():
+    """对比词在另一句时不得判为已说清——两个数必须同句被对比。
+
+    第 489 轮：_DISAMBIGUATORS 含「共」「目标」等极常见词。若实现退化成
+    「全文找对比词 + 全文找数字」，句 A「共 946 个产品码」与句 B「5,229 个注册证」
+    会被误判为说清，含混被静默吞进 ambiguous_explained。
+    """
+    html = "<p>共 946 个产品码。</p><p>5,229 个注册证。</p>"
+    assert disambiguated(html, ["946", "5,229"]) == "", "对比词与数字分处两句时不得判为已说清"
+
+
 def test_disambiguated_single_value_is_not_ambiguous():
     """只有一个值时谈不上含混，返回空串。"""
     assert disambiguated("<p>共 42 个注册证</p>", ["42"]) == ""
