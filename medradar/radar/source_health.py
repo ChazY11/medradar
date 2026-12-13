@@ -117,6 +117,10 @@ def verdict(payload: dict[str, Any]) -> str:
     if old:
         worst = max(old, key=lambda s: s["days_since"])
         parts.append(f"停得最久的是 {worst['source_id']}（{worst['days_since']} 天没更新）")
+    elif never:
+        # 全部停摆源都从未成功过时，old 为空——但读者仍需知道「停得最久」这一句不适用，
+        # 否则会以为漏了统计（第 432 轮）。
+        parts.append("没有「停得最久」可算：停摆的源都从未成功过")
     return "；".join(parts) + "。下面的表逐条写出每个源的状态，以及它需要什么才能恢复。"
 
 #: 失败信息的归类。第 284 轮从 `tools/source_freshness.py` 搬过来：**同一条判断只有一个实现**，
