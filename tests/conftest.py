@@ -28,12 +28,17 @@ import pytest
 def _clear_process_wide_caches():
     """Clear caches that survive a test, so no test can be decided by which one ran first."""
     from medradar.radar import taxonomy
+    from medradar.radar.expensive import SEARCH_BUDGET
 
     taxonomy.clear_cache()
+    # 第 323 轮：限流器与 taxonomy 一样是进程级状态。不清它，一个测试文件花光的令牌
+    # 会让下一个文件断言在 429 上——单独跑绿、一起跑红。
+    SEARCH_BUDGET.reset()
     try:
         yield
     finally:
         taxonomy.clear_cache()
+        SEARCH_BUDGET.reset()
         # Round 445/449 put a ten-minute cache on the front page's masthead numbers. A test that asserts a count must
         # not read a value another test's fixture produced, so it is dropped after every test as well.
         try:
