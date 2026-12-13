@@ -114,15 +114,25 @@ def fetch_abstract(pmc_id: str, retries: int = 2) -> str | None:
     return None
 
 
-def pending(conn: sqlite3.Connection, limit: int, refetch: bool) -> list[str]:
-    if refetch:
-        rows = conn.execute("SELECT paper_id FROM paper_meta ORDER BY paper_id LIMIT ?", (limit,))
-    else:
-        rows = conn.execute(
-            "SELECT m.paper_id FROM paper_meta m"
-            " LEFT JOIN paper_abstract a ON a.paper_id = m.paper_id"
-            " WHERE a.paper_id IS NULL ORDER BY m.paper_id LIMIT ?", (limit,))
-    return [str(row[0]) for row in rows]
+def pending(conn: sqlite3.Connection, limit: int, refetch: bool,
+            title_like: tuple[str, ...] = ()) -> list[str]:
+    """待取清单。给了 `title_like` 就只取标题匹配的论文——**覆盖率不等于召回**：
+
+    第 332 轮实测，508 篇摘要按 PMC 号顺序取，`burst pressure` 几乎没动；
+    而标题里写着 ultrasonic / seal / stapl 的论文才是这几条检索真正需要的语料。
+    """
+    where = ["1 = 1"]
+    params: list[object] = []
+    if title_like:
+        where.append("(" + " OR ".join(["m.title LIKE ?"] * len(title_like)) + ")")
+        params.extend(title_like)
+    if not refetch:
+        where.append("a.paper_id IS NULL")
+    sql = ("SELECT m.paper_id FROM paper_meta m"
+           " LEFT JOIN paper_abstract a ON a.paper_id = m.paper_id"
+           " WHERE " + " AND ".join(where) +
+           " ORDER BY m.paper_id LIMIT ?")
+    return [str(row[0]) for row in conn.execute(sql, (*params, limit))]
 
 
 def coverage(conn: sqlite3.Connection) -> dict[str, int]:
@@ -137,6 +147,9 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--limit", type=int, default=100, help="本次最多取几篇（默认 100）")
     parser.add_argument("--dry-run", action="store_true", help="只列出会取哪些，不联网")
     parser.add_argument("--refetch", action="store_true", help="已有摘要的也重取")
+    parser.add_argument("--title-like", action="append", default=[],
+                        metavar="WORD",
+                        help="只补标题含该词的论文（可重复）。用来先补相关语料，而不是按 PMC 号扫全库")
     parser.add_argument("--batch", type=int, default=50,
                         help="每次请求取几篇（默认 50；实测开销按请求算，不是按篇算）")
     parser.add_argument("--json", action="store_true")
@@ -150,7 +163,8 @@ def main(argv: list[str] | None = None) -> int:
     try:
         conn.execute(SCHEMA)
         conn.commit()
-        ids = pending(conn, args.limit, args.refetch)
+        ids = pending(conn, args.limit, args.refetch,
+                      tuple(f"%{word}%" for word in (args.title_like or ())))
         before = coverage(conn)
         if args.dry_run:
             print(f"  待取 {len(ids)} 篇 · 现有摘要 {before['abstracts']:,}/{before['papers']:,}")
@@ -179,8 +193,10 @@ def main(argv: list[str] | None = None) -> int:
                   f"（本批 {len(chunk)} 篇，返回 {len(got)}）", flush=True)
             time.sleep(MIN_INTERVAL)
         after = coverage(conn)
+        # 第 332 轮修：批量循环里已经没有 `failed` 这个计数器，报告行却还在引用它——
+        # 表现是「取完了、库也写进去了，然后脚本在最后一行崩掉」，很容易被误读成抓取失败。
         report = {"requested": len(ids), "fetched": fetched, "no_abstract": missing,
-                  "failed": failed, "coverage": after, "at": _now()}
+                  "coverage": after, "at": _now()}
         if args.json:
             print(json.dumps(report, ensure_ascii=False, indent=2))
         else:
