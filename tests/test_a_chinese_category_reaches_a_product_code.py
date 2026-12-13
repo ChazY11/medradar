@@ -87,7 +87,8 @@ def test_the_search_route_uses_the_bridge_before_the_generic_category_answer():
     # 303 到 /areas——看起来命中，实际是领域总览。这个错误真实发生过，所以用断言钉住。
     assert "/code?code=" in source
     assert "/code?name=" not in source
-    assert 'def code_view(code: str = Query("", max_length=16))' in source
+    # 第 328 轮给 code_view 加了 from_category（记录「用户其实搜的是品类」），参数名仍然是 `code`。
+    assert 'def code_view(code: str = Query("", max_length=16),' in source
     assert (source.index("lookup_product_codes")
             < source.index("lookup_category as _category_lookup")), "产品码跳转必须在 /answer 通道之前"
     # 旧的翻译通道不能被顶掉：起搏器/支架这类没有产品码的品类仍然依赖它

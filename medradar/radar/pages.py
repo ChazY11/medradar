@@ -4692,7 +4692,7 @@ def _code_verdict(rows: Mapping[str, Any], code: str) -> str:
     return '<p class="verdict">' + "".join(parts) + '。</p>'
 
 
-def code_page(code: str, store: Any = None) -> str:
+def code_page(code: str, store: Any = None, from_category: str = "") -> str:
     """One FDA product code: what it is, how many devices sit under it, who registers them, and what failed.
 
     Round 177, from the operator's note that the jumps are not good. Measured with a crawler over six pages: **every product-code link on the
@@ -4836,10 +4836,52 @@ def code_page(code: str, store: Any = None) -> str:
          + (f"<td class=small>{esc(str(item[2]))}</td>" if _has_owner else "")
          + "</tr>")
         for item in _brand_items)
+    # 第 328 轮（创始人：「我想搜一个产品类目」）。搜「吻合器」时 FDA 记成两个码：
+    # GAG（外科吻合器 318 台）与 GDW（可植入钉 934 台）。只展示一个码又不说明，读者会以为
+    # 「吻合器只有三百多台」。这段把「我按什么理解了你」写进页面，并给出另一个码的入口。
+    banner_html = ""
+    if from_category:
+        try:
+            from .aliases import lookup_product_codes as _codes_of
+
+            _hits = _codes_of(from_category)
+        except Exception as error:  # noqa: BLE001 - no bridge is one banner fewer, not a failure
+            quiet.note("code_page@banner", error)
+            _hits = []
+        _spans: list[tuple[str, str, int | None]] = []
+        for _hit in _hits:
+            for _one in _hit["codes"]:  # type: ignore[union-attr]
+                _devices: int | None = None
+                try:
+                    _stat = store.conn.execute(
+                        "SELECT devices FROM code_stats WHERE UPPER(code) = ? LIMIT 1",
+                        (str(_one).upper(),)).fetchone()
+                    if _stat:
+                        _devices = int(_stat[0] or 0)
+                except Exception as error:  # noqa: BLE001 - a missing snapshot is fewer numbers
+                    quiet.note("code_page@banner_stat", error)
+                _spans.append((str(_one).upper(), str(_hit["label"]), _devices))
+        if len(_spans) > 1:
+            _parts = []
+            for _code, _label, _devices in _spans:
+                _count = f"{_devices:,} 台器械" if _devices is not None else "器械数未统计"
+                if _code == want:
+                    _parts.append(f"<b>{esc(_code)}</b>（{esc(_label)} · {esc(_count)}）· 当前页")
+                else:
+                    _parts.append(f'<a href="/code?code={quote(_code)}">{esc(_code)}</a>'
+                                  f"（{esc(_label)} · {esc(_count)}）")
+            banner_html = (
+                '<div class="notice" style="margin:0 0 12px">'
+                f"你搜的是「{esc(from_category)}」，FDA 把它记成 {len(_spans)} 个产品码："
+                + "　".join(_parts)
+                + "。本页只讲一个码——另一个码里的器械不是不存在，只是没在这一页。"
+                "</div>"
+            )
     crumbs = _crumbs([("首页", "/"), ("技术领域", "/areas")]
                      + ([(specialty, f"/area?name={esc(specialty)}")] if specialty else [])
                      + [(f"产品码 {want}", "")])
     return (
+        banner_html +
         crumbs +
         # Round 229: this page explains what a product code means, and the definition itself lives in
         # FDA's classification database. The heading named the code without a way to reach it.
@@ -15193,7 +15235,10 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
                             _primary = str(_by_code[0]["codes"][0])
                             # 参数名必须是 `code`：`code_view(code: str = Query(""))` 收到空码会 303 到 /areas，
                             # 于是「搜品类」看起来命中了，实际跳到了领域总览。第一次写的 `name=` 就是这个结果。
-                            return RedirectResponse(f"/code?code={quote(_primary)}", status_code=303)
+                            _label = str(_by_code[0].get("chinese") or _by_code[0].get("label") or "")
+                            return RedirectResponse(
+                                f"/code?code={quote(_primary)}&from_category={quote(_label)}",
+                                status_code=303)
                         from .aliases import lookup_category as _category_lookup
 
                         _cats = _category_lookup(text)
@@ -15217,7 +15262,8 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
         return RedirectResponse(f"/device?query={quote(text)}&from=search", status_code=303)
 
     @router.get("/code", response_class=HTMLResponse)
-    def code_view(code: str = Query("", max_length=16)) -> Any:
+    def code_view(code: str = Query("", max_length=16),
+                  from_category: str = Query("", max_length=40)) -> Any:
         """A product code is the FDA's own analytic unit; it had no page, so links to it landed on 「没有找到」."""
         text = " ".join(str(code or "").split())
         if not text:
@@ -15226,7 +15272,7 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
         def render() -> str:
             store = _store()
             try:
-                body = code_page(text, store)
+                body = code_page(text, store, from_category=from_category)
             finally:
                 if store is not None:
                     store.close()
