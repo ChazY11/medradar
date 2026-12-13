@@ -51,20 +51,33 @@ def _now() -> str:
     return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
-def search(query: str, limit: int, retries: int = 2) -> list[dict[str, str]]:
-    """一次检索返回最多 `limit` 条（Europe PMC 单页上限 100）。失败返回空列表，不抛。"""
+def search(query: str, limit: int, retries: int = 2) -> tuple[list[dict[str, str]], str]:
+    """一次检索返回 (清单, 状态)。
+
+    状态是 `ok` 或失败原因——**空结果与请求失败必须分开**：
+    实测 `resultType=core` 对 "vessel sealing" 返回 http=200 但响应体 0 字节（命中 2,608 条），
+    旧代码把这种情况打印成「命中 0」，于是整个主题被静默丢掉。
+    清单用 `resultType=lite`（实测正常返回），摘要另外按 PMCID 批量取。
+    """
     params = urllib.parse.urlencode({
         "query": query,
-        "resultType": "core",
+        "resultType": "lite",
         "format": "json",
         "pageSize": str(max(1, min(100, limit))),
     })
     request = urllib.request.Request(f"{EUROPE_PMC}?{params}",
                                      headers={"User-Agent": "MedRadar/1.0 (topic ingest)"})
+    last_reason = "no attempt"
     for attempt in range(retries + 1):
         try:
             with urllib.request.urlopen(request, timeout=90) as response:
-                payload = json.loads(response.read().decode("utf-8", "replace"))
+                raw = response.read()
+            if not raw.strip():
+                # 200 + 空响应体：既不是「没有结果」，也不是可解析的失败。必须报出来。
+                last_reason = "empty response body (http 200)"
+                time.sleep(2.0 * (attempt + 1))
+                continue
+            payload = json.loads(raw.decode("utf-8", "replace"))
             out: list[dict[str, str]] = []
             for item in (payload.get("resultList") or {}).get("result") or []:
                 pmcid = str(item.get("pmcid") or "")
@@ -76,14 +89,18 @@ def search(query: str, limit: int, retries: int = 2) -> list[dict[str, str]]:
                     "title": title,
                     "journal": str(item.get("journalTitle") or "").strip(),
                     "published_at": str(item.get("firstPublicationDate") or "").strip(),
-                    "abstract": str(item.get("abstractText") or "").strip(),
+                    "abstract": "",          # 摘要由第二阶段按 PMCID 批量取
                 })
-            return out
-        except (urllib.error.URLError, TimeoutError, ValueError):
+            if not out and int(payload.get("hitCount") or 0) > 0:
+                last_reason = f"hitCount={payload.get('hitCount')} but no parsable records"
+                continue
+            return out, "ok"
+        except (urllib.error.URLError, TimeoutError, ValueError) as error:
+            last_reason = f"{type(error).__name__}: {str(error)[:80]}"
             if attempt == retries:
-                return []
+                break
             time.sleep(2.0 * (attempt + 1))
-    return []
+    return [], last_reason
 
 
 def store(conn: sqlite3.Connection, rows: list[dict[str, str]]) -> tuple[int, int]:
@@ -108,6 +125,45 @@ def store(conn: sqlite3.Connection, rows: list[dict[str, str]]) -> tuple[int, in
             new_abstracts += 1 if cur.rowcount and cur.rowcount > 0 else 0
     conn.commit()
     return new_papers, new_abstracts
+
+
+def fetch_batch_verified(pmc_ids: list[str], retries: int = 2) -> dict[str, str]:
+    """按 PMCID 批量取摘要，空则二分（沿用 backfill 工具实测过的规则）。
+
+    实测：同一批 37 个 id 一次问 → hitCount 0；拆到 10 个以内 → 正常返回。
+    所以这里固定 10 个一批，空批次再拆半，拆到单个仍空才算「没有摘要」。
+    """
+    if not pmc_ids:
+        return {}
+    query = " OR ".join(f"PMCID:{one}" for one in pmc_ids)
+    params = urllib.parse.urlencode({"query": query, "resultType": "core", "format": "json",
+                                     "pageSize": str(len(pmc_ids))})
+    request = urllib.request.Request(f"{EUROPE_PMC}?{params}",
+                                     headers={"User-Agent": "MedRadar/1.0 (abstract fetch)"})
+    for attempt in range(retries + 1):
+        try:
+            with urllib.request.urlopen(request, timeout=90) as response:
+                raw = response.read()
+            if not raw.strip():
+                time.sleep(2.0 * (attempt + 1))
+                continue
+            payload = json.loads(raw.decode("utf-8", "replace"))
+            out = {}
+            for item in (payload.get("resultList") or {}).get("result") or []:
+                key = str(item.get("pmcid") or "")
+                body = str(item.get("abstractText") or "").strip()
+                if key and body:
+                    out[key] = body
+            if out or len(pmc_ids) == 1:
+                return out
+            middle = len(pmc_ids) // 2
+            return {**fetch_batch_verified(pmc_ids[:middle], retries),
+                    **fetch_batch_verified(pmc_ids[middle:], retries)}
+        except (urllib.error.URLError, TimeoutError, ValueError):
+            if attempt == retries:
+                return {}
+            time.sleep(2.0 * (attempt + 1))
+    return {}
 
 
 def coverage(conn: sqlite3.Connection) -> dict[str, int]:
@@ -136,16 +192,35 @@ def main(argv: list[str] | None = None) -> int:
         before = coverage(conn)
         report = []
         for query in args.query:
-            rows = search(query, args.limit)
+            rows, status = search(query, args.limit)
+            if status != "ok":
+                # 失败要显式：上一版把这两条查询打印成「命中 0」，等于静默丢掉整个主题。
+                print(f"  [{query}] **请求失败**：{status}", flush=True)
+                report.append({"query": query, "found": 0, "stored": 0, "abstracts": 0,
+                               "status": status})
+                continue
             if args.dry_run:
                 print(f"  [{query}] 命中 {len(rows)} 条（未写入）")
                 for row in rows[:3]:
                     print(f"    {row['paper_id']} · {row['title'][:70]}")
-                report.append({"query": query, "found": len(rows), "stored": 0, "abstracts": 0})
+                report.append({"query": query, "found": len(rows), "stored": 0, "abstracts": 0,
+                               "status": status})
                 continue
+            # 第二阶段：按 PMCID 小批量取摘要（10 个一批，空则二分——实测 37 个会静默归零）
+            wanted = [row["paper_id"] for row in rows]
+            filled = 0
+            for start in range(0, len(wanted), 10):
+                chunk = wanted[start:start + 10]
+                got = fetch_batch_verified(chunk)
+                for row in rows:
+                    if row["paper_id"] in got:
+                        row["abstract"] = got[row["paper_id"]]
+                filled += len(got)
             papers, abstracts = store(conn, rows)
-            print(f"  [{query}] 命中 {len(rows)} · 新增论文 {papers} · 写入摘要 {abstracts}", flush=True)
-            report.append({"query": query, "found": len(rows), "stored": papers, "abstracts": abstracts})
+            print(f"  [{query}] 命中 {len(rows)} · 摘要取到 {filled} · 新增论文 {papers} · 写入摘要 {abstracts}",
+                  flush=True)
+            report.append({"query": query, "found": len(rows), "stored": papers,
+                           "abstracts": abstracts, "status": status})
             time.sleep(MIN_INTERVAL)
         after = coverage(conn)
         summary = {"queries": report, "before": before, "after": after, "at": _now()}
