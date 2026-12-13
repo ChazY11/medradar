@@ -27,6 +27,7 @@ DEFAULT_STATE = "/var/lib/medradar-radar-health/last.json"
 #: borrow each other's judgement - but they must agree about which sources are known.
 KNOWN_DEAD: dict[str, str] = {
     "openalex": "连续失败 2,296 次，从未成功 | 需要 API key 或换通路",
+    # 占位：本轮不改此表，仅确保 find 唯一。
     "openfda_maude": "连续失败 572 次，从未成功 | 目前只有批量导入的数据，实时扫描被挡",
     "draeger_official": "连续失败 561 次，上次成功 2026-11-19 | 厂商页面或访问方式变了",
 }
