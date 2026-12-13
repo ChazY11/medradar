@@ -60,6 +60,20 @@ def test_quantity_rows_keeps_noun_without_measure_word():
     assert rows[0]["noun"] == "注册证", rows[0]
 
 
+def test_quantity_rows_does_not_split_thousands_separator():
+    """千分位数字不得被 _PLAIN 拆成两行假数量。
+
+    第 458 轮：_PLAIN 的 (?<![\\d,]) 只挡住紧邻前一位，但「1,420」里的「420」
+    前面是逗号，被 (?<![\\d,]) 挡住；然而「1,420」整体匹配后 group(1) 是「1,420」。
+    若页面写「<b>1,420</b> 个注册证」，_PLAIN 在粗体后仍能匹配「1,420」，
+    key 相同被去重——但若写成「1,420 个注册证」无粗体，必须只产生一行。
+    """
+    rows = quantity_rows("<p>1,420 个注册证</p>")
+    numbers = [r["number"] for r in rows]
+    assert numbers == ["1,420"], numbers
+    assert all(r["noun"] == "注册证" for r in rows), rows
+
+
 def test_quantity_rows_bold_number_stays_strong():
     """粗体数量必须标 strong=yes，不能被 _PLAIN 的重复匹配降级。
 
