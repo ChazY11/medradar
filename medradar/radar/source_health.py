@@ -57,6 +57,10 @@ def is_fda_source_url(url: str) -> bool:
         parsed = urlparse(str(url or ""))
     except ValueError:
         return False
+    # 第 549 轮：协议也必须是 http(s)。`javascript://www.accessdata.fda.gov/?source_url=K1`
+    # 的 hostname 与参数都合规，但点开不跳转原始公告——只查主机与参数会把它当原件。
+    if parsed.scheme not in ("http", "https"):
+        return False
     if parsed.hostname not in FDA_SOURCE_HOSTS:
         return False
     return bool(parse_qs(parsed.query).get("source_url"))

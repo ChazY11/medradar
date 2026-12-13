@@ -208,6 +208,23 @@ def test_is_fda_source_url_rejects_bare_host():
     assert is_fda_source_url("https://example.com/x?source_url=K1") is False, "非 FDA 主机不得算"
 
 
+def test_is_fda_source_url_rejects_non_http_scheme():
+    """#790：非 http(s) 协议不得算原件链接，即使主机与参数都合规。
+
+    第 549 轮：is_fda_source_url 只查主机白名单与 source_url 参数。
+    `javascript://www.accessdata.fda.gov/?source_url=K1` 的 hostname 合规、
+    query 含 source_url，旧实现返回 True——页面会把它渲染成「原件」，
+    读者点开不跳转原始公告。协议必须限定为 http/https。
+    """
+    from medradar.radar.source_health import is_fda_source_url
+
+    evil = "javascript://www.accessdata.fda.gov/?source_url=K1"
+    assert is_fda_source_url(evil) is False, "非 http(s) 协议不得算原件链接"
+    assert is_fda_source_url("ftp://www.accessdata.fda.gov/?source_url=K1") is False, "ftp 不得算"
+    good = "https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfMAUDE/detail.cfm?source_url=K263827"
+    assert is_fda_source_url(good) is True, good
+
+
 def test_checked_nouns_missing_file_returns_empty(tmp_path):
     """检查器文件不存在时 checked_nouns 必须返回空集，而不是抛错。
 
