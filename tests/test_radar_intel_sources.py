@@ -17509,9 +17509,17 @@ def test_the_night_asks_about_disk_space_before_it_writes_anything():
     # Compare the **echo lines**, not the bare strings: "code leaders" appears in an earlier comment and would match there.
     assert (script.index('echo "[$(date -Is)] disk preflight"')
             < script.index('echo "[$(date -Is)] code leaders"')), "预检必须在第一个重活之前"
-    # It aborts, and it says why in the ledger.
-    assert "磁盘余量不足，今晚不写任何东西" in script
-    assert script.count("disk preflight") >= 2, "成功与失败都要记一行账本"
+    # 第 326 轮：中断前必须**先尝试回收**。实测 2026-12-11 与 12-12 两晚都在这里 exit 1，
+    # 整夜什么都没做——而当时能回收的空间足够（WAL 1.36 GB、前一天备份 1.2 GB、旧演练 140 MB、
+    # journald 520 MB）。所以契约从"不足就中止"变成"先回收、再判、仍不足才中止"。
+    assert "tools/reclaim_disk.py" in script, "预检失败分支必须先跑回收工具"
+    reclaim_at = script.index("tools/reclaim_disk.py")
+    abort_at = script.index("回收后磁盘仍不足")
+    first_check = script.index('--min-free-gb 4 --json > $WORK/step_disk.json 2>&1; then')
+    second_check = script.index('--min-free-gb 4 --json > $WORK/step_disk.json 2>&1; then', first_check + 1)
+    assert first_check < reclaim_at < second_check < abort_at, "顺序必须是：判 → 回收 → 再判 → 仍不足才中止"
+    assert "reclaimed_mb=" in script, "账本要记下回收了多少"
+    assert script.count("disk preflight") >= 3, "成功、回收后成功、仍不足，三种都要落账"
     # The threshold is above the documented floor for the rebuild.
     assert "--min-free-gb 4" in script
 
