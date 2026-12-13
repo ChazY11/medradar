@@ -63,7 +63,7 @@ def fetch(base: str, page: str, timeout: float = 60.0) -> str | None:
 def quantity_rows(html: str) -> list[dict[str, str]]:
     """Every (number, noun) pair the page shows, bold-first, deduplicated per page."""
     out: list[dict[str, str]] = []
-    seen: set[tuple[str, str]] = set()
+    index: dict[tuple[str, str], int] = {}
     for pattern, strong in ((_QUANTITY, True), (_PLAIN, False)):
         for match in pattern.finditer(html):
             number = match.group(1).strip()
@@ -71,9 +71,13 @@ def quantity_rows(html: str) -> list[dict[str, str]]:
             if not noun:
                 continue
             key = (number, noun)
-            if key in seen:
+            if key in index:
+                # 粗体优先：同一 (数字, 名词) 若先被 _PLAIN 记成 strong=no，
+                # 后面 _QUANTITY 的粗体命中必须把它升级，不能被去重丢掉。
+                if strong:
+                    out[index[key]]["strong"] = "yes"
                 continue
-            seen.add(key)
+            index[key] = len(out)
             out.append({"number": number, "noun": noun, "strong": "yes" if strong else "no"})
     return out
 
