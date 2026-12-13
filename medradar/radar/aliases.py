@@ -40,6 +40,13 @@ ALIASES: tuple[tuple[str, str, str], ...] = (
     ("波士顿科学", "Boston Scientific", "Boston Scientific"),
     ("碧迪", "Becton", "Becton Dickinson"),
     ("柯惠", "Covidien", "Covidien"),
+    # 第 329 轮：这家公司在中文里至少有三个常用叫法，而表里只有「强生」。
+    # 实测 `/search?q=爱惜康` → 没有找到，而 `/search?q=Ethicon` → 命中，说明缺的是词不是数据。
+    ("爱惜康", "Ethicon", "Ethicon"),
+    ("强生医疗科技", "Johnson", "Johnson & Johnson MedTech"),
+    # 柯惠的前身与它的能量平台品牌：老资料、老型号、老论文都用这两个名字。
+    ("泰科医疗", "Tyco", "Covidien"),
+    ("威力", "Valleylab", "Covidien"),
     ("泰尔茂", "Terumo", "Terumo"),
     ("欧姆龙", "Omron", "Omron"),
     ("迈瑞", "Mindray", "Mindray"),
@@ -147,6 +154,11 @@ CATEGORY_ALIASES: tuple[tuple[str, str], ...] = (
     ("管型吻合器", "circular stapler"),
     ("圆形吻合器", "circular stapler"),
     ("血管闭合器", "vessel sealing device"),
+    # 「切割闭合器」「闭合切割器」是同一种器械的两种中文写法（LigaSure 这一类），
+    # 前者在实测里仍然是「没有找到」。最长匹配会保证它不被「闭合器」截短。
+    ("切割闭合器", "vessel sealing device"),
+    ("闭合切割器", "vessel sealing device"),
+    ("直线切割吻合器", "linear cutter stapler"),
     ("血管闭合", "vessel sealing device"),
     ("电外科", "electrosurgical device"),
     ("双极电凝", "bipolar electrosurgical device"),
