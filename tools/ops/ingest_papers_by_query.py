@@ -23,10 +23,12 @@ import json
 import os
 import sqlite3
 import sys
+import threading
 import time
 import urllib.error
 import urllib.parse
 import urllib.request
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -101,6 +103,40 @@ def search(query: str, limit: int, retries: int = 2) -> tuple[list[dict[str, str
                 break
             time.sleep(2.0 * (attempt + 1))
     return [], last_reason
+
+
+#: 全局节流：并发 worker 共享同一个时钟，避免 N 个线程把请求速率乘成 N 倍。
+_THROTTLE_LOCK = threading.Lock()
+_LAST_CALL = [0.0]
+
+
+def _throttle() -> None:
+    with _THROTTLE_LOCK:
+        gap = time.monotonic() - _LAST_CALL[0]
+        if gap < MIN_INTERVAL:
+            time.sleep(MIN_INTERVAL - gap)
+        _LAST_CALL[0] = time.monotonic()
+
+
+def gather_topic(query: str, limit: int) -> dict[str, object]:
+    """一个主题的完整抓取（清单 + 摘要），**不碰数据库**——写入留给主线程。
+
+    线程安全：只做网络与解析，返回普通 dict；这样并发多少都不会出现 sqlite 的写锁竞争。
+    """
+    _throttle()
+    rows, status = search(query, limit)
+    if status != "ok" or not rows:
+        return {"query": query, "rows": rows, "status": status, "filled": 0}
+    wanted = [row["paper_id"] for row in rows]
+    filled = 0
+    for start in range(0, len(wanted), 10):
+        _throttle()
+        got = fetch_batch_verified(wanted[start:start + 10])
+        for row in rows:
+            if row["paper_id"] in got:
+                row["abstract"] = got[row["paper_id"]]
+        filled += len(got)
+    return {"query": query, "rows": rows, "status": status, "filled": filled}
 
 
 def store(conn: sqlite3.Connection, rows: list[dict[str, str]]) -> tuple[int, int]:
@@ -179,6 +215,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--query", action="append", required=True, help="Europe PMC 检索式（可重复）")
     parser.add_argument("--limit", type=int, default=50, help="每个检索式最多几条（默认 50，上限 100）")
     parser.add_argument("--dry-run", action="store_true")
+    parser.add_argument("--concurrency", type=int, default=1,
+                        help="同时抓几个主题（默认 1；网络等待是瓶颈，SQL 不是）")
     parser.add_argument("--json", action="store_true")
     args = parser.parse_args(argv)
 
@@ -191,37 +229,39 @@ def main(argv: list[str] | None = None) -> int:
         conn.executescript(SCHEMA)
         before = coverage(conn)
         report = []
-        for query in args.query:
-            rows, status = search(query, args.limit)
+        def _record(result: dict[str, object], *, dry_run: bool) -> None:
+            """主线程统一写库：并发只发生在网络侧，SQLite 只有一条写路径。"""
+            query = str(result["query"])
+            status = str(result["status"])
+            rows = list(result["rows"])  # type: ignore[arg-type]
             if status != "ok":
-                # 失败要显式：上一版把这两条查询打印成「命中 0」，等于静默丢掉整个主题。
                 print(f"  [{query}] **请求失败**：{status}", flush=True)
                 report.append({"query": query, "found": 0, "stored": 0, "abstracts": 0,
                                "status": status})
-                continue
-            if args.dry_run:
+                return
+            if dry_run:
                 print(f"  [{query}] 命中 {len(rows)} 条（未写入）")
                 for row in rows[:3]:
                     print(f"    {row['paper_id']} · {row['title'][:70]}")
                 report.append({"query": query, "found": len(rows), "stored": 0, "abstracts": 0,
                                "status": status})
-                continue
-            # 第二阶段：按 PMCID 小批量取摘要（10 个一批，空则二分——实测 37 个会静默归零）
-            wanted = [row["paper_id"] for row in rows]
-            filled = 0
-            for start in range(0, len(wanted), 10):
-                chunk = wanted[start:start + 10]
-                got = fetch_batch_verified(chunk)
-                for row in rows:
-                    if row["paper_id"] in got:
-                        row["abstract"] = got[row["paper_id"]]
-                filled += len(got)
+                return
             papers, abstracts = store(conn, rows)
-            print(f"  [{query}] 命中 {len(rows)} · 摘要取到 {filled} · 新增论文 {papers} · 写入摘要 {abstracts}",
-                  flush=True)
+            print(f"  [{query}] 命中 {len(rows)} · 摘要取到 {result['filled']} · "
+                  f"新增论文 {papers} · 写入摘要 {abstracts}", flush=True)
             report.append({"query": query, "found": len(rows), "stored": papers,
                            "abstracts": abstracts, "status": status})
-            time.sleep(MIN_INTERVAL)
+
+        workers = max(1, min(8, args.concurrency))
+        if workers == 1:
+            for query in args.query:
+                _record(gather_topic(query, args.limit), dry_run=args.dry_run)
+                time.sleep(MIN_INTERVAL)
+        else:
+            print(f"  并发 {workers} 路（全局限速 {MIN_INTERVAL}s/请求，写入仍在主线程）", flush=True)
+            with ThreadPoolExecutor(max_workers=workers) as pool:
+                for result in pool.map(lambda q: gather_topic(q, args.limit), args.query):
+                    _record(result, dry_run=args.dry_run)
         after = coverage(conn)
         summary = {"queries": report, "before": before, "after": after, "at": _now()}
         if args.json:
