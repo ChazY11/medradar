@@ -156,6 +156,26 @@ def _identity_section(store: sqlite3.Connection, subject: str) -> Section:
     return _section("identity", "身份", PRESENT, facts=facts, evidence=evidence)
 
 
+def _is_fda_source_url(url: str) -> bool:
+    """#790：原件链接必须是 http(s) 且主机在 FDA 白名单内。
+
+    写入侧（research.py 取 source_url）与页面侧（research_pages.py 渲染）都依赖这个判断；
+    这里再守一道，避免历史行里落进任意 URL 被当成原件。
+    """
+    from urllib.parse import urlparse
+
+    try:
+        parsed = urlparse(str(url))
+    except ValueError:
+        return False
+    if parsed.scheme not in ("http", "https"):
+        return False
+    if parsed.username or parsed.password:
+        return False
+    host = (parsed.hostname or "").lower()
+    return host == "fda.gov" or host.endswith(".fda.gov")
+
+
 def _regulatory_section(store: sqlite3.Connection, radar: sqlite3.Connection, subject: str) -> Section:
     """Is the clearance document reachable, and has its text been read?
 
