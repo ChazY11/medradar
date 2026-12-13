@@ -220,6 +220,23 @@ def test_is_fda_source_url_rejects_bare_host():
     assert is_fda_source_url(good) is True, good
     assert is_fda_source_url("https://www.accessdata.fda.gov") is False, "裸域名不得算原件链接"
     assert is_fda_source_url("https://www.accessdata.fda.gov/?source_url=") is False, "空参数不得算"
+
+
+def test_is_fda_source_url_rejects_nonstandard_port():
+    """#790：带非标准端口的链接不得算原件——端口指向的不是 FDA 公开原件服务。
+
+    第 562 轮在 is_fda_source_url 里加了 `parsed.port is not None` 分支，
+    但没有任何测试守住它。若该分支被删，主机与参数都合规的
+    https://www.accessdata.fda.gov:8080/...?source_url=K1 会被当原件，
+    读者点开拿不到原始公告。这里守住端口判据。
+    """
+    from medradar.radar.source_health import is_fda_source_url
+
+    ported = "https://www.accessdata.fda.gov:8080/scripts/cdrh/cfdocs/cfMAUDE/detail.cfm?source_url=K263827"
+    assert is_fda_source_url(ported) is False, "非标准端口不得算原件链接"
+    # 默认端口（443）不写出来时仍合规。
+    good = "https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfMAUDE/detail.cfm?source_url=K263827"
+    assert is_fda_source_url(good) is True, good
     assert is_fda_source_url("https://example.com/x?source_url=K1") is False, "非 FDA 主机不得算"
 
 
