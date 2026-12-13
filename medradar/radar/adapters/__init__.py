@@ -12,6 +12,7 @@ from .crossref import CrossrefAdapter
 from .draeger import DraegerAdapter
 from .europepmc import EuropePmcAdapter
 from .gehealthcare import GEHealthCareAdapter
+from .getinge import GetingeAdapter
 from .maude import MaudeAdapter
 from .nih_reporter import NihReporterAdapter
 from .openalex import OpenAlexAdapter
@@ -39,6 +40,7 @@ FACTORIES: dict[str, Callable[[Any], Any]] = {
     "philips_official": lambda taxonomy: PhilipsAdapter(taxonomy),
     "draeger_official": lambda taxonomy: DraegerAdapter(taxonomy),
     "gehealthcare_official": lambda taxonomy: GEHealthCareAdapter(taxonomy),
+    "getinge_official": lambda taxonomy: GetingeAdapter(taxonomy),
 }
 
 #: Order the scheduler and the CLI use by default: cheapest verified API first.
@@ -67,6 +69,7 @@ DEFAULT_ORDER: tuple[str, ...] = (
     "philips_official",
     "draeger_official",
     "gehealthcare_official",
+    "getinge_official",
 )
 
 
@@ -95,6 +98,7 @@ __all__ = [
     "EuropePmcAdapter",
     "FACTORIES",
     "GEHealthCareAdapter",
+    "GetingeAdapter",
     "MaudeAdapter",
     "NihReporterAdapter",
     "OpenFDAAdapter",

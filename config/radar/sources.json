@@ -18,25 +18,13 @@
       "record_types": ["regulatory_record"],
       "adapter": "openfda",
       "enabled": true,
-      "access": {
-        "verification": "ENABLED",
-        "read_path": "https://api.fda.gov/device/510k.json and /device/pma.json and /device/recall.json",
-        "robots": "not applicable: documented public API host route",
-        "evidence": "docs/radar/evidence/source_probe.json"
-      },
-      "licence": {
-        "name": "openFDA terms of service; U.S. Government work, public domain",
-        "url": "https://open.fda.gov/terms/",
-        "redistribution": "Bulk records are public domain; MedRadar stores identifiers, titles and official URLs with attribution."
-      },
+      "access": {"verification": "ENABLED", "read_path": "https://api.fda.gov/device/510k.json and /device/pma.json and /device/recall.json", "robots": "not applicable: documented public API host route", "evidence": "docs/radar/evidence/source_probe.json"},
+      "licence": {"name": "openFDA terms of service; U.S. Government work, public domain", "url": "https://open.fda.gov/terms/", "redistribution": "Bulk records are public domain; MedRadar stores identifiers, titles and official URLs with attribution."},
       "cadence_hours": 24,
       "cadence_basis": "openFDA declares monthly 510(k)/PMA refreshes and weekly recall refreshes; a 24h check is enough to notice a version change without polling an unchanged dataset.",
       "incremental": "official endpoint version (meta.last_updated) plus a decision_date window with overlap",
       "reuses": "medradar.data_pipeline.openfda (HTTP client contract), medradar.data_pipeline.model.SOURCES (endpoint + official_url catalogue)",
-      "queries": {
-        "product_codes": ["MHX", "MWI", "MSX", "DPS", "DSI", "DQA", "DXN", "DRS", "BZQ", "CAP", "BZK", "FLS", "CCL", "FLL", "KMI", "GLY", "QYW", "QYX", "DRT", "DRG", "CCK"],
-        "note": "Querying by product code is narrower than the DATA-001 applicant sweep and returns the ~5.7k monitoring records instead of 176k 510(k) rows."
-      }
+      "queries": {"product_codes": ["MHX", "MWI", "MSX", "DPS", "DSI", "DQA", "DXN", "DRS", "BZQ", "CAP", "BZK", "FLS", "CCL", "FLL", "KMI", "GLY", "QYW", "QYX", "DRT", "DRG", "CCK"], "note": "Querying by product code is narrower than the DATA-001 applicant sweep and returns the ~5.7k monitoring records instead of 176k 510(k) rows."}
     },
     {
       "id": "openfda_recall",
@@ -45,26 +33,13 @@
       "record_types": ["regulatory_record"],
       "adapter": "openfda_recall",
       "enabled": true,
-      "access": {
-        "verification": "ENABLED",
-        "read_path": "https://api.fda.gov/device/recall.json",
-        "robots": "not applicable: documented public API host route",
-        "evidence": "docs/v1/001/RECALL_COVERAGE.md"
-      },
-      "licence": {
-        "name": "openFDA terms of service; U.S. Government work, public domain",
-        "url": "https://open.fda.gov/terms/",
-        "redistribution": "Recall rows are public domain; MedRadar stores the official recall numbers, the recall event number, the product description, the reason for recall, the status and the official URL with attribution."
-      },
+      "access": {"verification": "ENABLED", "read_path": "https://api.fda.gov/device/recall.json", "robots": "not applicable: documented public API host route", "evidence": "docs/v1/001/RECALL_COVERAGE.md"},
+      "licence": {"name": "openFDA terms of service; U.S. Government work, public domain", "url": "https://open.fda.gov/terms/", "redistribution": "Recall rows are public domain; MedRadar stores the official recall numbers, the recall event number, the product description, the reason for recall, the status and the official URL with attribution."},
       "cadence_hours": 24,
       "cadence_basis": "openFDA declares a weekly recall refresh; a 24h check notices a new official version within a day without polling an unchanged dataset.",
       "incremental": "all-code event_date_posted window with a 30-day overlap, plus a per-product-code inventory that is repeated only when the official endpoint version changes",
       "reuses": "medradar.data_pipeline.openfda (URL construction), medradar.data_pipeline.model.SOURCES (endpoint + official URL), the committed taxonomy (product codes and organisation aliases)",
-      "queries": {
-        "product_codes": "derived from config/radar/topics.json at run time; never a second code register",
-        "window": "event_date_posted:[watermark - 30d TO today], every product code, screened locally",
-        "note": "A row is one recalled product; an FDA recall event (res_event_number) can cover several rows, so event counts are a GROUP BY on the stored identifier, never a row count."
-      }
+      "queries": {"product_codes": "derived from config/radar/topics.json at run time; never a second code register", "window": "event_date_posted:[watermark - 30d TO today], every product code, screened locally", "note": "A row is one recalled product; an FDA recall event (res_event_number) can cover several rows, so event counts are a GROUP BY on the stored identifier, never a row count."}
     },
     {
       "id": "openfda_maude",
@@ -73,26 +48,14 @@
       "record_types": ["regulatory_record"],
       "adapter": "maude",
       "enabled": true,
-      "access": {
-        "verification": "ENABLED",
-        "read_path": "https://api.fda.gov/device/event.json",
-        "robots": "not applicable: documented public API host route",
-        "evidence": "docs/radar/evidence/source_probe_intel.json"
-      },
-      "licence": {
-        "name": "openFDA terms of service; U.S. Government work, public domain",
-        "url": "https://open.fda.gov/terms/",
-        "redistribution": "MAUDE reports are public domain. MedRadar stores the report key, the report number, the event type, the device model and catalogue numbers, the product-problem terms and the narrative the reporter wrote, plus the official MAUDE URL. The narrative is quoted, not rewritten."
-      },
+      "access": {"verification": "ENABLED", "read_path": "https://api.fda.gov/device/event.json", "robots": "not applicable: documented public API host route", "evidence": "docs/radar/evidence/source_probe_intel.json"},
+      "licence": {"name": "openFDA terms of service; U.S. Government work, public domain", "url": "https://open.fda.gov/terms/", "redistribution": "MAUDE reports are public domain. MedRadar stores the report key, the report number, the event type, the device model and catalogue numbers, the product-problem terms and the narrative the reporter wrote, plus the official MAUDE URL. The narrative is quoted, not rewritten."},
       "cadence_hours": 24,
       "cadence_basis": "openFDA refreshes the MAUDE endpoint continuously as reports are coded; a 24h check on date_received notices new reports without polling an unchanged dataset.",
       "incremental": "date_received window with a 30-day overlap; the watermark is the newest date_received observed, never the wall clock",
       "why_it_matters": "This is the only public corpus of free-text device failure narratives (measured 513,481 device event reports on 2026-11-21). It is the source that makes a failure attributable to a device model and therefore engineering-usable; no market-intelligence platform sells it as a corpus.",
       "time_semantics": "event_at = date_of_event (when it happened); published_at = date_added (when the record entered MAUDE, labelled database_add_date); date_received is the incremental bound. Unlike 510(k)/PMA this source therefore does publish a public-availability proxy.",
-      "queries": {
-        "product_codes": "derived from config/radar/topics.json at run time; never a second code register",
-        "note": "One row is one MDR report. A single event can produce several reports from several parties, so event counts are a GROUP BY on mdr_report_key, never a row count."
-      }
+      "queries": {"product_codes": "derived from config/radar/topics.json at run time; never a second code register", "note": "One row is one MDR report. A single event can produce several reports from several parties, so event counts are a GROUP BY on mdr_report_key, never a row count."}
     },
     {
       "id": "pubmed",
@@ -101,17 +64,8 @@
       "record_types": ["publication"],
       "adapter": "pubmed",
       "enabled": true,
-      "access": {
-        "verification": "ENABLED",
-        "read_path": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/{esearch,efetch}.fcgi",
-        "robots": "E-utilities is NCBI's documented programmatic interface; without an API key the documented limit is 3 requests/second",
-        "evidence": "docs/radar/evidence/source_probe.json"
-      },
-      "licence": {
-        "name": "NCBI E-utilities usage guidelines; PubMed abstracts are public",
-        "url": "https://www.ncbi.nlm.nih.gov/pmc/tools/oai/",
-        "redistribution": "MedRadar stores PMID, title, journal, dates, authors and the official abstract URL; full text is never stored."
-      },
+      "access": {"verification": "ENABLED", "read_path": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/{esearch,efetch}.fcgi", "robots": "E-utilities is NCBI's documented programmatic interface; without an API key the documented limit is 3 requests/second", "evidence": "docs/radar/evidence/source_probe.json"},
+      "licence": {"name": "NCBI E-utilities usage guidelines; PubMed abstracts are public", "url": "https://www.ncbi.nlm.nih.gov/pmc/tools/oai/", "redistribution": "MedRadar stores PMID, title, journal, dates, authors and the official abstract URL; full text is never stored."},
       "cadence_hours": 6,
       "cadence_basis": "Indexing is continuous. PubMed was the only source where a 6h check can realistically surface something new the same day.",
       "incremental": "Entrez date (edat) window with 3-day overlap; the watermark is the newest edat observed, never the wall clock",
@@ -124,26 +78,14 @@
       "record_types": ["publication"],
       "adapter": "europepmc",
       "enabled": true,
-      "access": {
-        "verification": "ENABLED",
-        "read_path": "https://www.ebi.ac.uk/europepmc/webservices/rest/search",
-        "robots": "documented public REST API; no key required for the search endpoint",
-        "evidence": "docs/radar/evidence/source_probe_intel.json"
-      },
-      "licence": {
-        "name": "Europe PMC REST API terms; metadata is openly available, full text reuse follows the per-article licence",
-        "url": "https://europepmc.org/RestfulWebService",
-        "redistribution": "MedRadar stores the identifier (PMID/PMCID/DOI), title, journal, dates, author affiliations, the abstract and the article URL. Full text is fetched only for records the source marks open access or in PMC."
-      },
+      "access": {"verification": "ENABLED", "read_path": "https://www.ebi.ac.uk/europepmc/webservices/rest/search", "robots": "documented public REST API; no key required for the search endpoint", "evidence": "docs/radar/evidence/source_probe_intel.json"},
+      "licence": {"name": "Europe PMC REST API terms; metadata is openly available, full text reuse follows the per-article licence", "url": "https://europepmc.org/RestfulWebService", "redistribution": "MedRadar stores the identifier (PMID/PMCID/DOI), title, journal, dates, author affiliations, the abstract and the article URL. Full text is fetched only for records the source marks open access or in PMC."},
       "cadence_hours": 12,
       "cadence_basis": "Indexing is continuous; 12h matches the Crossref cadence and is a politeness ceiling, not a technical limit.",
       "incremental": "FIRST_PDATE window with a 14-day overlap; the watermark is the window end, never the wall clock",
       "why_it_matters": "This is the first source in this repository that publishes a per-record public instant. It closes the 'independent public time = 0 rows' limitation for the literature lane instead of arguing about it: firstPublicationDate is published_at, firstIndexDate is source_updated_at, and the gap between them is the access lag a naive backtest hides.",
       "time_semantics": "event_at = published_at = firstPublicationDate (a real public instant). source_updated_at = firstIndexDate. dateOfCreation is recorded in the payload and never presented as publication time.",
-      "queries": {
-        "terms": ["monitoring", "respiratory", "cardiovascular_devices", "surgical_robotics", "device_safety"],
-        "note": "Defined in medradar/radar/adapters/europepmc.py QUERIES. The date window is applied by the adapter and never baked into the term, so one term serves both a backfill and an incremental cycle."
-      }
+      "queries": {"terms": ["monitoring", "respiratory", "cardiovascular_devices", "surgical_robotics", "device_safety"], "note": "Defined in medradar/radar/adapters/europepmc.py QUERIES. The date window is applied by the adapter and never baked into the term, so one term serves both a backfill and an incremental cycle."}
     },
     {
       "id": "crossref",
@@ -152,17 +94,8 @@
       "record_types": ["publication"],
       "adapter": "crossref",
       "enabled": true,
-      "access": {
-        "verification": "ENABLED",
-        "read_path": "https://api.crossref.org/works",
-        "robots": "documented public REST API; api.crossref.org serves no robots.txt",
-        "evidence": "docs/radar/evidence/source_probe.json"
-      },
-      "licence": {
-        "name": "Crossref REST API terms; metadata is openly available",
-        "url": "https://www.crossref.org/documentation/retrieve-metadata/rest-api/",
-        "redistribution": "MedRadar stores DOI, title, container title, dates and the DOI resolver URL. Crossref asks clients to identify themselves; the registry's mailto is sent on every request."
-      },
+      "access": {"verification": "ENABLED", "read_path": "https://api.crossref.org/works", "robots": "documented public REST API; api.crossref.org serves no robots.txt", "evidence": "docs/radar/evidence/source_probe.json"},
+      "licence": {"name": "Crossref REST API terms; metadata is openly available", "url": "https://www.crossref.org/documentation/retrieve-metadata/rest-api/", "redistribution": "MedRadar stores DOI, title, container title, dates and the DOI resolver URL. Crossref asks clients to identify themselves; the registry's mailto is sent on every request."},
       "cadence_hours": 12,
       "cadence_basis": "Crossref deposits arrive continuously from publishers; 12h keeps the check cheap.",
       "incremental": "filter=from-created-date with a 2-day overlap on the newest created timestamp",
@@ -175,27 +108,14 @@
       "record_types": ["publication"],
       "adapter": "preprints",
       "enabled": true,
-      "access": {
-        "verification": "ENABLED",
-        "read_path": "https://api.medrxiv.org/details/medrxiv/{start}/{end}/{offset}",
-        "robots": "documented public JSON endpoint on both servers; no key and no registration",
-        "evidence": "docs/radar/evidence/source_probe_intel.json"
-      },
-      "licence": {
-        "name": "medRxiv and bioRxiv preprint licences (CC BY / CC BY-NC / CC BY-ND per record)",
-        "url": "https://www.medrxiv.org/about/terms",
-        "redistribution": "MedRadar stores the DOI, title, authors, corresponding institution, category, abstract and the per-record licence, so downstream reuse can respect it."
-      },
+      "access": {"verification": "ENABLED", "read_path": "https://api.medrxiv.org/details/medrxiv/{start}/{end}/{offset}", "robots": "documented public JSON endpoint on both servers; no key and no registration", "evidence": "docs/radar/evidence/source_probe_intel.json"},
+      "licence": {"name": "medRxiv and bioRxiv preprint licences (CC BY / CC BY-NC / CC BY-ND per record)", "url": "https://www.medrxiv.org/about/terms", "redistribution": "MedRadar stores the DOI, title, authors, corresponding institution, category, abstract and the per-record licence, so downstream reuse can respect it."},
       "cadence_hours": 6,
       "cadence_basis": "Preprints post continuously and are the only records here measured in days rather than months; 6h is a politeness ceiling, not a limit of the API.",
       "incremental": "date interval with a 7-day overlap; the record total comes back in messages[].total, so paging stops on evidence rather than on a fixed page count",
       "why_it_matters": "Every other literature source in this repository indexes a paper after a journal accepted it. For 'what is this company working on right now' that is months late. A preprint is the earliest public artefact of a research direction, and both servers expose it keyless.",
       "time_semantics": "event_at = published_at = the posted date, a real public instant. The journal publication date is a different event: it is stored in payload.journal_published as 'NA' or a date and is never substituted for the preprint date.",
-      "queries": {
-        "terms": ["medrxiv", "biorxiv"],
-        "categories": ["cardiovascular medicine", "surgery", "radiology and imaging", "intensive care and critical care medicine", "rehabilitation medicine and physical therapy", "health informatics", "medical ethics", "primary care research", "orthopedics", "oncology"],
-        "note": "Defined in medradar/radar/adapters/preprints.py. A scope is a server, not a category: the API returns one window per server and categories are filtered client-side, so ten categories do not mean ten identical downloads."
-      }
+      "queries": {"terms": ["medrxiv", "biorxiv"], "categories": ["cardiovascular medicine", "surgery", "radiology and imaging", "intensive care and critical care medicine", "rehabilitation medicine and physical therapy", "health informatics", "medical ethics", "primary care research", "orthopedics", "oncology"], "note": "Defined in medradar/radar/adapters/preprints.py. A scope is a server, not a category: the API returns one window per server and categories are filtered client-side, so ten categories do not mean ten identical downloads."}
     },
     {
       "id": "openalex",
@@ -204,26 +124,14 @@
       "record_types": ["publication"],
       "adapter": "openalex",
       "enabled": true,
-      "access": {
-        "verification": "ENABLED",
-        "read_path": "https://api.openalex.org/works",
-        "robots": "documented public API; no key. A mailto address opts into the faster polite pool and is sent only when MEDRADAR_CONTACT_EMAIL is set.",
-        "evidence": "docs/radar/evidence/source_probe_intel.json"
-      },
-      "licence": {
-        "name": "OpenAlex data is CC0",
-        "url": "https://docs.openalex.org/how-to-use-the-api/rate-limits-and-authentication",
-        "redistribution": "CC0 metadata: MedRadar stores identifiers, title, date, type, citation counts, institution names, topic labels and grant identifiers."
-      },
+      "access": {"verification": "ENABLED", "read_path": "https://api.openalex.org/works", "robots": "documented public API; no key. A mailto address opts into the faster polite pool and is sent only when MEDRADAR_CONTACT_EMAIL is set.", "evidence": "docs/radar/evidence/source_probe_intel.json"},
+      "licence": {"name": "OpenAlex data is CC0", "url": "https://docs.openalex.org/how-to-use-the-api/rate-limits-and-authentication", "redistribution": "CC0 metadata: MedRadar stores identifiers, title, date, type, citation counts, institution names, topic labels and grant identifiers."},
       "cadence_hours": 24,
       "cadence_basis": "Citation counts move daily at most and the lane is eight queries with cursor paging; 24h keeps it well inside the polite pool.",
       "incremental": "filter=from_publication_date..to_publication_date with a 14-day overlap, cursor paging via meta.next_cursor",
       "why_it_matters": "It answers three questions the biomedical indexes cannot: who (institution entities rather than free-text affiliations, so a company attaches without guessing), how much it mattered (cited_by_count and counts_by_year), and who paid (grants[] carries funder and award id, joining onto the NIH award table this repository already builds).",
       "time_semantics": "event_at = published_at = publication_date. OpenAlex publishes no separate indexing instant, so source_updated_at repeats it and no access lag is claimed.",
-      "queries": {
-        "terms": ["catheter_intervention", "patient_monitoring", "surgical_robotics", "cardiac_implant", "wearable_sensing", "device_safety", "imaging_guidance", "neural_interface"],
-        "note": "Defined in medradar/radar/adapters/openalex.py. Measured 2026-11-24: an unfiltered search for 'catheter' returns 1,350,820 works, so the date filter is mandatory rather than an optimisation."
-      }
+      "queries": {"terms": ["catheter_intervention", "patient_monitoring", "surgical_robotics", "cardiac_implant", "wearable_sensing", "device_safety", "imaging_guidance", "neural_interface"], "note": "Defined in medradar/radar/adapters/openalex.py. Measured 2026-11-24: an unfiltered search for 'catheter' returns 1,350,820 works, so the date filter is mandatory rather than an optimisation."}
     },
     {
       "id": "nih_reporter",
@@ -232,27 +140,14 @@
       "record_types": ["grant_award"],
       "adapter": "nih_reporter",
       "enabled": true,
-      "access": {
-        "verification": "ENABLED",
-        "read_path": "https://api.reporter.nih.gov/v2/projects/search (POST, JSON criteria)",
-        "robots": "documented public API; no key and no registration required",
-        "evidence": "docs/radar/evidence/source_probe_intel.json"
-      },
-      "licence": {
-        "name": "NIH RePORTER public API; U.S. Government work, public domain",
-        "url": "https://api.reporter.nih.gov/",
-        "redistribution": "MedRadar stores the project number, title, fiscal year, award notice and project dates, amount, administering institute, principal investigators, the organisation name with its DUNS and UEI, and the project abstract, plus the RePORTER project URL."
-      },
+      "access": {"verification": "ENABLED", "read_path": "https://api.reporter.nih.gov/v2/projects/search (POST, JSON criteria)", "robots": "documented public API; no key and no registration required", "evidence": "docs/radar/evidence/source_probe_intel.json"},
+      "licence": {"name": "NIH RePORTER public API; U.S. Government work, public domain", "url": "https://api.reporter.nih.gov/", "redistribution": "MedRadar stores the project number, title, fiscal year, award notice and project dates, amount, administering institute, principal investigators, the organisation name with its DUNS and UEI, and the project abstract, plus the RePORTER project URL."},
       "cadence_hours": 168,
       "cadence_basis": "Awards are announced on a fiscal-year cycle, not continuously; a weekly check is enough to notice a new notice date without polling an unchanged corpus.",
       "incremental": "one scope per (fiscal year, term); the fiscal-year set is enumerated in the adapter, so a run is idempotent and never depends on a stored watermark",
       "why_it_matters": "This is the earliest public statement that a technology direction is being funded, and it is the layer every commercial medtech intelligence platform leaves empty. RePORTER returns organization.primary_duns, which is the same key as UDI labeler_duns_number, so 'who is funded to solve this' and 'who cleared a device for it' become one join rather than two lists.",
       "time_semantics": "event_at = published_at = award_notice_date (a real public instant). project_start_date and project_end_date describe the funded period, not publication, and fiscal_year is an administrative bucket - neither is ever used as the event time.",
-      "queries": {
-        "terms": ["catheter", "implant", "monitoring", "ventilation", "stent", "surgical_robot", "neuromodulation"],
-        "fiscal_years": "current and previous fiscal year by default; older awards enter through an explicit backfill",
-        "note": "RePORTER v2 is POST-only, which is why medradar.radar.http.PoliteFetcher gained post_json in this pass."
-      }
+      "queries": {"terms": ["catheter", "implant", "monitoring", "ventilation", "stent", "surgical_robot", "neuromodulation"], "fiscal_years": "current and previous fiscal year by default; older awards enter through an explicit backfill", "note": "RePORTER v2 is POST-only, which is why medradar.radar.http.PoliteFetcher gained post_json in this pass."}
     },
     {
       "id": "philips_official",
@@ -261,17 +156,8 @@
       "record_types": ["press_release"],
       "adapter": "philips",
       "enabled": true,
-      "access": {
-        "verification": "ENABLED",
-        "read_path": "https://www.philips.com/a-w/about/news.html then each press-release page",
-        "robots": "robots.txt read: the news index and the press-release paths are not disallowed (/content/ and /crsc/ are disallowed and are never fetched)",
-        "evidence": "docs/radar/evidence/source_probe.json"
-      },
-      "licence": {
-        "name": "Philips website terms; press releases are published for media use",
-        "url": "https://www.philips.com/a-w/about/news.html",
-        "redistribution": "MedRadar stores the headline, publication timestamp, canonical URL and a bounded excerpt for citation. Full articles are never mirrored."
-      },
+      "access": {"verification": "ENABLED", "read_path": "https://www.philips.com/a-w/about/news.html then each press-release page", "robots": "robots.txt read: the news index and the press-release paths are not disallowed (/content/ and /crsc/ are disallowed and are never fetched)", "evidence": "docs/radar/evidence/source_probe.json"},
+      "licence": {"name": "Philips website terms; press releases are published for media use", "url": "https://www.philips.com/a-w/about/news.html", "redistribution": "MedRadar stores the headline, publication timestamp, canonical URL and a bounded excerpt for citation. Full articles are never mirrored."},
       "cadence_hours": 12,
       "cadence_basis": "The news index changes only when a release is published; 12h is a politeness ceiling, not a technical limit.",
       "incremental": "set difference of press-release URLs on the permitted index; content changes detected by page hash",
@@ -284,21 +170,26 @@
       "record_types": ["press_release"],
       "adapter": "draeger",
       "enabled": true,
-      "access": {
-        "verification": "ENABLED",
-        "read_path": "https://www.draeger.com/en_uk/sitemap/NewsroomArticle.xml then each article page",
-        "robots": "robots.txt read: the newsroom sitemap and article paths are not disallowed",
-        "evidence": "docs/radar/evidence/source_probe.json"
-      },
-      "licence": {
-        "name": "Dräger website terms; newsroom articles are published for media use",
-        "url": "https://www.draeger.com/en_uk/sitemap/NewsroomArticle.xml",
-        "redistribution": "MedRadar stores the article headline, the sitemap lastmod timestamp, the canonical URL and a bounded excerpt for citation."
-      },
+      "access": {"verification": "ENABLED", "read_path": "https://www.draeger.com/en_uk/sitemap/NewsroomArticle.xml then each article page", "robots": "robots.txt read: the newsroom sitemap and article paths are not disallowed", "evidence": "docs/radar/evidence/source_probe.json"},
+      "licence": {"name": "Dräger website terms; newsroom articles are published for media use", "url": "https://www.draeger.com/en_uk/sitemap/NewsroomArticle.xml", "redistribution": "MedRadar stores the article headline, the sitemap lastmod timestamp, the canonical URL and a bounded excerpt for citation."},
       "cadence_hours": 12,
       "cadence_basis": "The sitemap carries a per-article lastmod, so a 12h check is sufficient and cheap.",
       "incremental": "sitemap <lastmod> watermark with a 1-day overlap; new loc = NEW, newer lastmod on a known loc = UPDATED",
       "rate_limit": {"requests_per_second": 0.25, "burst": 1, "note": "one request every four seconds"}
+    },
+    {
+      "id": "getinge_official",
+      "display_name": "Getinge official press releases",
+      "kind": "xml",
+      "record_types": ["press_release"],
+      "adapter": "getinge",
+      "enabled": true,
+      "access": {"verification": "ENABLED", "read_path": "https://www.getinge.com/sitemap.uk.xml then each press-release page", "robots": "robots.txt read: it disallows only /globalassets/404-redirects/ and declares the sitemap used by this adapter", "evidence": "https://www.getinge.com/robots.txt"},
+      "licence": {"name": "Getinge website press releases published for media use", "url": "https://www.getinge.com/uk/company/news/press-releases/", "redistribution": "MedRadar stores the headline, publication timestamp, canonical URL and a bounded article excerpt for citation. Full articles are never mirrored."},
+      "cadence_hours": 12,
+      "cadence_basis": "The sitemap carries per-release lastmod timestamps; a 12h check is sufficient and bounded.",
+      "incremental": "sitemap lastmod watermark with URL set difference; only press-release paths, capped at 20 article pages per run",
+      "rate_limit": {"requests_per_second": 0.25, "burst": 1, "note": "one request every four seconds; a vendor site is not an API"}
     },
     {
       "id": "gehealthcare_official",
@@ -307,13 +198,7 @@
       "record_types": ["press_release"],
       "adapter": "gehealthcare",
       "enabled": false,
-      "access": {
-        "verification": "BLOCKED",
-        "read_path": "https://www.gehealthcare.com/about/newsroom",
-        "robots": "robots.txt itself returns HTTP 403 from the edge (Akamai 'Access Denied')",
-        "evidence": "docs/radar/evidence/source_probe.json",
-        "reason": "The operator refuses anonymous automated access. This adapter ships, stays disabled, and the restriction is shown in the product as an access-policy state - never as 'no news found'. No spoofing, cookie replay or proxy was attempted."
-      },
+      "access": {"verification": "BLOCKED", "read_path": "https://www.gehealthcare.com/about/newsroom", "robots": "robots.txt itself returns HTTP 403 from the edge (Akamai 'Access Denied')", "evidence": "docs/radar/evidence/source_probe.json", "reason": "The operator refuses anonymous automated access. This adapter ships, stays disabled, and the restriction is shown in the product as an access-policy state - never as 'no news found'. No spoofing, cookie replay or proxy was attempted."},
       "licence": {"name": "not determined: the operator does not serve the robots policy to this client", "url": null},
       "cadence_hours": 24,
       "cadence_basis": "Would be 12h if access were permitted; no request is ever sent while BLOCKED.",
@@ -326,12 +211,7 @@
       "record_types": ["regulatory_record"],
       "adapter": "pma",
       "enabled": true,
-      "access": {
-        "verification": "ENABLED",
-        "read_path": "https://api.fda.gov/device/pma.json",
-        "robots": "not applicable: documented public API host route",
-        "evidence": "docs/radar/evidence/source_probe.json"
-      },
+      "access": {"verification": "ENABLED", "read_path": "https://api.fda.gov/device/pma.json", "robots": "not applicable: documented public API host route", "evidence": "docs/radar/evidence/source_probe.json"},
       "licence": {"name": "openFDA terms of service; U.S. Government work, public domain", "url": "https://open.fda.gov/terms/", "redistribution": "Bulk records are public domain; MedRadar stores identifiers, titles and official URLs with attribution."},
       "cadence_hours": 168,
       "cadence_basis": "A PMA decision is a historical fact, not a feed: the newest row measured 2026-12-05 was 2026-11-20. Weekly is enough to notice a new approval without spending the source's goodwill on rows that cannot have changed.",
