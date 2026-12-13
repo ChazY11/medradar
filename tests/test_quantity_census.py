@@ -30,6 +30,21 @@ def test_disambiguated_single_value_is_not_ambiguous():
     assert disambiguated("<p>共 42 个注册证</p>", ["42"]) == ""
 
 
+def test_disambiguated_requires_all_values_present():
+    """三个值只出现两个时，第三个的含混仍未被说清，必须返回空串。
+
+    第 453 轮：disambiguated() 的判据是 len(present) == len(wanted)，
+    但既有测试只覆盖「两值都在」与「单值」。若实现退化成「任一值出现即算说清」，
+    census 会把仍含混的数量记进 ambiguous_explained，含混被静默吞掉。
+    """
+    html = "<p>扫过 946 个产品码，注册表里有 5,229 个。</p>"
+    # 三个值只出现两个：不得判为已说清。
+    assert disambiguated(html, ["946", "5,229", "7,777"]) == "", "缺一个值时不得判为已说清"
+    # 三个值都在同一句且有对比词：说清了。
+    full = "<p>扫过 946 个产品码，注册表里有 5,229 个，还差 7,777 个。</p>"
+    assert disambiguated(full, ["946", "5,229", "7,777"]), "三值都在且有对比词时应判为已说清"
+
+
 def test_quantity_rows_strips_measure_word_ge():
     """量词「个」必须被剥掉，名词是「注册证」而不是「个注册证」。"""
     rows = quantity_rows("<p><b>42</b> 个注册证</p>")
