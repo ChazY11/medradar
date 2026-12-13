@@ -58,6 +58,41 @@ def unbacked(radar: str = DEFAULT_RADAR) -> list[str]:
     return out
 
 
+def monitored_codes(radar: str = DEFAULT_RADAR) -> set[str]:
+    """采集车道实际覆盖的产品代码。
+
+    **R126 的要点**：`openfda_device` 的 window 查询带 `product_code` 白名单（`openfda.py` 的 `code_clause`），
+    所以「每天 13 条」不是采集出了问题，是**监控族本来就这么宽**。R125 用「上游可得」判断成采集缺口，方向对、
+    成因错：**这些编号上游都有，但它们的 product_code 不在监控族内（实测抽样 15/15 全在族外）**。
+    """
+    connection = sqlite3.connect(f"file:{radar}?mode=ro", uri=True, timeout=30)
+    connection.row_factory = sqlite3.Row
+    try:
+        row = connection.execute(
+            "SELECT cursor_json FROM source_state WHERE source_id = 'openfda_device'").fetchone()
+    finally:
+        connection.close()
+    if not row or not row["cursor_json"]:
+        return set()
+    try:
+        state = json.loads(row["cursor_json"]).get("openfda") or {}
+    except ValueError:
+        return set()
+    return {str(code) for code in (state.get("completed_codes") or [])}
+
+
+def product_code_of(number: str, *, timeout: int = 30) -> str | None:
+    """Upstream `product_code` for one clearance, or None when the lookup itself fails."""
+    url = f"https://api.fda.gov/device/510k.json?search=k_number:{number}&limit=1"
+    try:
+        with urllib.request.urlopen(url, timeout=timeout) as response:
+            data = json.load(response)
+    except Exception:  # noqa: BLE001
+        return None
+    rows = data.get("results") or []
+    return (str(rows[0].get("product_code") or "") or None) if rows else None
+
+
 def upstream_has(number: str, *, timeout: int = 30) -> bool | None:
     """`True` available · `False` not published · `None` the check itself failed (never counted as either)."""
     url = f"https://api.fda.gov/device/510k.json?search=k_number:{number}&limit=1"
@@ -72,19 +107,29 @@ def upstream_has(number: str, *, timeout: int = 30) -> bool | None:
 def audit(radar: str = DEFAULT_RADAR, *, sample: int = 12) -> dict:
     numbers = unbacked(radar)
     checked = numbers[:sample]
-    available = missing = unknown = 0
+    monitored = monitored_codes(radar)
+    available = missing = unknown = in_scope = out_scope = 0
     rows = []
     for number in checked:
         verdict = upstream_has(number)
-        rows.append({"number": number, "upstream": verdict})
+        code = product_code_of(number)
+        rows.append({"number": number, "upstream": verdict, "product_code": code})
         if verdict is True:
             available += 1
         elif verdict is False:
             missing += 1
         else:
             unknown += 1
+        # 只有「上游有、且产品代码在监控族内」才是我们该采而没采的缺口；
+        # 「上游有、代码族外」是范围问题（R121 的开关），修法完全不同。
+        if verdict and code and monitored:
+            if code in monitored:
+                in_scope += 1
+            else:
+                out_scope += 1
     return {"unbacked": len(numbers), "sampled": len(checked), "available_upstream": available,
-            "not_published": missing, "check_failed": unknown, "rows": rows}
+            "not_published": missing, "check_failed": unknown,
+            "in_scope_missed": in_scope, "out_of_scope": out_scope, "rows": rows}
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -100,8 +145,9 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     print(f"510(k) 采集缺口 · 事件引用但库里没有的记录 {data['unbacked']} 条 · 抽样核对 {data['sampled']} 条")
     print(f"  上游可得 {data['available_upstream']} · 上游也没有 {data['not_published']} · 核对失败 {data['check_failed']}")
+    print(f"  其中：代码在监控族内、我们漏采 {data['in_scope_missed']} · 代码在族外（范围问题）{data['out_of_scope']}")
     for row in data["rows"]:
-        print(f"    {row['number']}  upstream={row['upstream']}")
+        print(f"    {row['number']}  upstream={row['upstream']}  product_code={row['product_code']}")
     print(f"  注：抽样 {data['sampled']} 条只用于判断方向，不能外推成 {data['unbacked']} 条全可得。")
     return 0
 
