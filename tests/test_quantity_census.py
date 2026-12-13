@@ -222,6 +222,26 @@ def test_is_fda_source_url_rejects_bare_host():
     assert is_fda_source_url("https://www.accessdata.fda.gov/?source_url=") is False, "空参数不得算"
 
 
+def test_is_fda_source_url_rejects_trailing_dot_and_case_host():
+    """#790：主机名带尾点或大小写变体不得算原件——读者看到的链接文字与真实主机不一致。
+
+    第 591 轮：is_fda_source_url 用 parsed.hostname 与白名单精确比较。urlparse 会小写化
+    主机名，所以大小写伪装已被挡住；但尾点（`www.accessdata.fda.gov.`）是合法 DNS 写法，
+    hostname 保留尾点，不在白名单——当前返回 False，但没有任何测试守住这条。
+    若有人把比较改成 strip('.') 或 lower() 后宽松匹配，尾点伪装就会放行。
+    """
+    from medradar.radar.source_health import is_fda_source_url
+
+    good = "https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfMAUDE/detail.cfm?source_url=K263827"
+    assert is_fda_source_url(good) is True, good
+    # 尾点：合法 DNS 写法，但主机名与白名单不一致，不得算原件。
+    dotted = "https://www.accessdata.fda.gov./scripts/cdrh/cfdocs/cfMAUDE/detail.cfm?source_url=K263827"
+    assert is_fda_source_url(dotted) is False, "主机名带尾点不得算原件链接"
+    # 大小写变体：urlparse 小写化后与白名单一致，应判为合格（不是伪装）。
+    upper = "https://WWW.ACCESSDATA.FDA.GOV/scripts/cdrh/cfdocs/cfMAUDE/detail.cfm?source_url=K263827"
+    assert is_fda_source_url(upper) is True, "大小写变体经 urlparse 小写化后应判为合格"
+
+
 def test_is_fda_source_url_rejects_nonstandard_port():
     """#790：带非标准端口的链接不得算原件——端口指向的不是 FDA 公开原件服务。
 
