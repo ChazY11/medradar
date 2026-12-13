@@ -10,6 +10,26 @@ from __future__ import annotations
 from tools.ops.quantity_census import census, checked_nouns, disambiguated, quantity_rows
 
 
+def test_disambiguated_requires_contrast_word():
+    """同一句里两个数都在，但没有对比词——仍是含混，必须返回空串。
+
+    第 416 轮：disambiguated() 的判据是「全部值都在同一句」且「句中有对比词」。
+    只满足前一半时若误返回句子，census 会把含混数量记进 ambiguous_explained，
+    含混就此被静默吞掉——正是这个工具要防的假结论。
+    """
+    html = "<p>扫过 946 个产品码，注册表里有 5,229 个。</p>"
+    # 有对比词「注册表里有」：说清了。
+    assert disambiguated(html, ["946", "5,229"]), "有对比词时应判为已说清"
+    # 去掉对比词，两个数仍在同一句：不得判为已说清。
+    bare = "<p>946 个产品码，5,229 个。</p>"
+    assert disambiguated(bare, ["946", "5,229"]) == "", "无对比词时不得判为已说清"
+
+
+def test_disambiguated_single_value_is_not_ambiguous():
+    """只有一个值时谈不上含混，返回空串。"""
+    assert disambiguated("<p>共 42 个注册证</p>", ["42"]) == ""
+
+
 def test_quantity_rows_strips_measure_word_ge():
     """量词「个」必须被剥掉，名词是「注册证」而不是「个注册证」。"""
     rows = quantity_rows("<p><b>42</b> 个注册证</p>")
