@@ -99,7 +99,10 @@ def record_observations(store_db: str | Path, rows: list[dict[str, Any]], *, run
                        content_hash, latest_version_id, version_count, observation_status, processing_state)
                    VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
                 (
-                    observation_id, SOURCE_ID, award, RECORD_TYPE, award,
+                    # 第 324 轮实测（生产）：这里写的是 `observation_id`，而变量在第 66 行叫 `obs_id`
+                    # —— 一次重命名漏了这一处，于是每次采集都 `NameError`，整条采购车道 9.7 小时没有成功过，
+                    # 而 `|| true` 把它吞成一行 `ok: false`。变量名必须与第 66 行一致。
+                    obs_id, SOURCE_ID, award, RECORD_TYPE, award,
                     (f"{row.get('supplier')} · {row.get('buyer')} · ${float(row.get('contract_value') or 0):,.0f}")[:300],
                     row.get("source_url"), now, now, "BACKFILLED",
                     "USAspending is a current snapshot: the award existed before we looked",
