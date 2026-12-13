@@ -101,6 +101,21 @@ def test_disambiguated_requires_all_values_present():
     assert disambiguated(full, ["946", "5,229", "7,777"]), "三值都在且有对比词时应判为已说清"
 
 
+def test_census_reports_basis_unusable_when_checker_is_empty(tmp_path):
+    """检查器认不出名词时，census 必须标 basis_usable=False，不得把每行都当「无人复算」。
+
+    第 557 轮：require_usable_nouns 有护栏，但 census() 直接调 checked_nouns()。
+    空检查器下每行 checked=no，调用方会得出「全部无人复算」的假结论——
+    正是这个工具要防的假结论。这里守住 census 这条路径。
+    """
+    empty = tmp_path / "basis_check.py"
+    empty.write_text("# 没有任何名词\n", encoding="utf-8")
+    # 不联网：pages 为空，只验证 basis_usable 判据。
+    result = census("http://127.0.0.1:1", [], basis_path=empty)
+    assert result["basis_usable"] is False, result
+    assert result["checked"] == 0, result
+
+
 def test_quantity_rows_strips_measure_word_ge():
     """量词「个」必须被剥掉，名词是「注册证」而不是「个注册证」。"""
     rows = quantity_rows("<p><b>42</b> 个注册证</p>")
