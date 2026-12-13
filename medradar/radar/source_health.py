@@ -61,6 +61,10 @@ def is_fda_source_url(url: str) -> bool:
     # 的 hostname 与参数都合规，但点开不跳转原始公告——只查主机与参数会把它当原件。
     if parsed.scheme not in ("http", "https"):
         return False
+    # 第 553 轮：带 userinfo 的链接（https://evil.com@www.accessdata.fda.gov/...）
+    # 主机名合规，但读者看到的链接文字与真实主机不一致，不能算可核验的原件。
+    if parsed.username is not None or parsed.password is not None:
+        return False
     if parsed.hostname not in FDA_SOURCE_HOSTS:
         return False
     return bool(parse_qs(parsed.query).get("source_url"))
