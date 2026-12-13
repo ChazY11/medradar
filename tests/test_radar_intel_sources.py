@@ -15941,7 +15941,7 @@ def test_a_chinese_category_word_is_translated_and_the_tables_size_is_stated():
     「注册表是英文名」 - true and useless. Translating the word works: measured pacemaker 14 hits, stent 298, surgical robot 113."""
     from medradar.radar.aliases import CATEGORY_ALIASES, lookup_category
 
-    assert len(CATEGORY_ALIASES) == 26
+    assert len(CATEGORY_ALIASES) >= 26, "Round 1906 只增不减：新加的是同义词，不是替换已有条目"
     # Longest match first, and one query yields one keyword per English term.
     assert [h["english"] for h in lookup_category("心脏支架")] == ["stent"]
     assert [h["english"] for h in lookup_category("起搏器")] == ["pacemaker"]

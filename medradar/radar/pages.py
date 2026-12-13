@@ -5052,11 +5052,27 @@ def _device_id_shape(text: str) -> str:
     return ""
 
 
+def _category_hints(query: str) -> list[dict[str, str]]:
+    """中文类别词 → 英文关键词（最多 3 条），用于空结果页给出可点的下一步。
+
+    Round 1905。实测 2026-12-13：`/device?q=起搏器` 与 `/device?q=血糖仪` 都只答「没有找到」，而同一个词在
+    `/search` 上能被翻译成 pacemaker 并拿到 54 处命中。**同一个词在两个入口给出相反答案**，读者只会认为站内搜索坏了。
+    """
+    try:
+        from .aliases import lookup_category
+
+        return list(lookup_category(query))
+    except Exception as error:  # noqa: BLE001 - no hints is the old behaviour
+        quiet.note("category_hints@pages", error)
+        return []
+
+
 def device_dossier(timeline: Any, *, query: str, store: Any = None,
                    substituted_from: str = "", suggestions: Sequence[str] = (),
                    routed_from: str = "", code_peers: Mapping[str, Sequence[Mapping[str, Any]]] | None = None,
                    code_peers_gap: str = "", company_alternatives: Sequence[str] = (),
-                   alias_from: str = "") -> str:
+                   alias_from: str = "",
+                   category_alternatives: Sequence[Mapping[str, str]] = ()) -> str:
     refs = timeline.refs
     if not refs:
         shape = _device_id_shape(query)
@@ -5089,6 +5105,19 @@ def device_dossier(timeline: Any, *, query: str, store: Any = None,
                 + (('<p class="small muted">这一页是「一个框查全部」按内容判断后送来的：'
                     '它看起来不像论文编号，也不是技术领域名，所以走了器械查询。</p>')
                    if routed_from == "search" else "")
+                # Round 1905: 中文类别词在设备查询里原本是死胡同。现在给出**可以点的下一步**，
+                # 而不是让读者自己想「pacemaker 怎么拼」。
+                + (('<div class="gap"><b>「' + esc(query) + '」是中文类别词，注册表里是英文。</b>'
+                    '按下面的英文词可以查到：</div>'
+                    '<p class="small">'
+                    + " · ".join(
+                        f'<a href="/device?query={quote(str(item.get("english") or ""))}'
+                        f'&alias={quote(str(item.get("chinese") or ""))}">{esc(str(item.get("english") or ""))}</a>'
+                        f'（<a href="/answer?q={quote(str(item.get("english") or ""))}'
+                        f'&alias={quote(str(item.get("chinese") or ""))}">四条线一起查</a>）'
+                        for item in category_alternatives)
+                    + '</p>')
+                   if category_alternatives else "")
                 + _suggestion_block(suggestions)
                 + gap_note("device_not_in_udi_register")
                 + '<form class="search" method="get" action="/device">'
@@ -13411,6 +13440,32 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
                 except Exception as error:  # noqa: BLE001 - a failed alias lookup is the old behaviour
                     quiet.note("render@3608", error)
                     substituted_from = ""
+            # Round 1905 (founder report, 2026-12-13). 「我直接在里面搜，完全搜不到任何东西」——中文类别词
+            # (「起搏器」「血糖仪」)在这条路上原本只走**公司**别名表，查不到就渲染「没有找到」。
+            # 类别别名表存在（26 条，`CATEGORY_ALIASES`），但只在 `/search` 用；用户从设备查询框输入，就掉进死胡同。
+            # 现在先按类别词展开成英文再查一次，并把替换记在 `substituted_from` 上，页面会说明「按 pacemaker 查的」。
+            if not timeline.refs and _looks_chinese(query):
+                try:
+                    from .aliases import lookup_category
+
+                    for hit in lookup_category(query):
+                        target = str(hit.get("english") or "")
+                        if not target:
+                            continue
+                        # 多词短语在器械查询里可能整条落空（实测「glucose meter」有结果、但类别展开这条路
+                        # 拿到空 refs），而它的首词几乎总能命中——先试短语，再退回首词，两者都记在
+                        # `substituted_from` 上，页面会照实说「按 X 查的」。
+                        for attempt in dict.fromkeys([target] + ([target.split()[0]] if " " in target else [])):
+                            candidate = build_view(store, attempt, limit=width, detail_for=1,
+                                                   corpus_root=corpus if corpus.is_dir() else None)
+                            if candidate.refs:
+                                timeline = candidate
+                                substituted_from = attempt
+                                break
+                        if timeline.refs:
+                            break
+                except Exception as error:  # noqa: BLE001 - a failed category lookup falls back to the miss page
+                    quiet.note("render@category", error)
             # Still nothing: offer the register's own spellings - but only when the name scan was cut
             # short by its time budget. Otherwise resolve() already looked at every brand, and this is a
             # second, slower way to learn the same nothing (measured: 2.5 s cold for an absent name).
@@ -13460,7 +13515,8 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
                     routed_from=("search" if from_ == "search" else ""),
                     code_peers=code_peers,
                     code_peers_gap=code_peers_gap,
-                    alias_from=alias)
+                    alias_from=alias,
+                    category_alternatives=(_category_hints(query) if not timeline.refs else ()))
             finally:
                 store.close()
 

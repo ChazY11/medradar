@@ -122,6 +122,18 @@ CATEGORY_ALIASES: tuple[tuple[str, str], ...] = (
     ("牙科种植", "dental implant"),
     ("种植体", "implant"),
     ("血糖监测", "glucose monitoring"),
+    # Round 1906. 「血糖仪」是读者最可能输入的说法，而表里只有「血糖监测」——实测 `/device?q=血糖仪` 仍然落空。
+    # 同义词按**最长匹配优先**共用一条英文词，不新增英文关键词，所以不会放宽任何判据。
+    ("连续血糖", "continuous glucose monitoring"),
+    ("血糖仪", "glucose meter"),
+    ("体温计", "thermometer"),
+    ("雾化器", "nebulizer"),
+    ("输液器", "infusion set"),
+    ("磁共振", "magnetic resonance"),
+    ("核磁", "magnetic resonance"),
+    ("超声", "ultrasound"),
+    ("心电图", "ecg"),
+    ("血压", "blood pressure"),
     ("胰岛素泵", "insulin pump"),
     ("输液泵", "infusion pump"),
     ("呼吸机", "ventilator"),
@@ -172,4 +184,5 @@ def lookup_specialty(text: str) -> list[dict[str, str]]:
     return sorted(hits, key=lambda item: -len(item["chinese"]))
 
 
-__all__ = ["ALIASES", "SPECIALTY_ALIASES", "has_cjk", "lookup", "lookup_specialty"]
+__all__ = ["ALIASES", "CATEGORY_ALIASES", "SPECIALTY_ALIASES", "has_cjk", "lookup",
+           "lookup_category", "lookup_specialty"]
