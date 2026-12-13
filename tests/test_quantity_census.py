@@ -104,6 +104,20 @@ def test_quantity_rows_bold_number_stays_strong():
     assert rows[0]["strong"] == "yes", rows[0]
 
 
+def test_classify_failure_numeric_code_not_substring():
+    """'15003' 里的 '500' 不是 HTTP 500，不得判为 upstream。
+
+    第 509 轮：classify_failure 用 (?<!\\d)500(?!\\d) 判纯数字状态码，
+    但 'error 15003' 中 '500' 前一位是 '5'（数字）——若实现退化成子串匹配，
+    会把「我们这边的问题」误报成「上游不可用」，读者据此去等一个不会恢复的源。
+    """
+    from medradar.radar.source_health import classify_failure
+    kind, _ = classify_failure("error 15003")
+    assert kind != "upstream", "15003 里的 500 不得判为 upstream"
+    kind2, _ = classify_failure("HTTP 500")
+    assert kind2 == "upstream", "独立的 500 应判为 upstream"
+
+
 def test_checked_nouns_missing_file_returns_empty(tmp_path):
     """检查器文件不存在时 checked_nouns 必须返回空集，而不是抛错。
 
