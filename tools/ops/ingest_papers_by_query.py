@@ -207,7 +207,16 @@ def fetch_batch_verified(pmc_ids: list[str], retries: int = 2) -> dict[str, str]
     return {}
 
 
-def load_plan(path: str) -> list[str]:
+def plan_families(path: str) -> dict[str, dict[str, object]]:
+    """计划里的家族表（`families` 段）。给 `--families` 校验与选择用。"""
+    import json as _json
+
+    plan = _json.loads(Path(path).read_text(encoding="utf-8"))
+    families = plan.get("families") if isinstance(plan, dict) else None
+    return families if isinstance(families, dict) else {}
+
+
+def load_plan(path: str, families: tuple[str, ...] = ()) -> list[str]:
     """读检索计划。支持两种形状：
 
     * `{"families": {"<name>": {"label": ..., "queries": [...]}}}` —— 仓库里的 CORPUS_QUERIES.json；
@@ -224,9 +233,18 @@ def load_plan(path: str) -> list[str]:
     if isinstance(plan, list):
         queries = [str(item) for item in plan]
     elif isinstance(plan, dict):
-        families = plan.get("families") or {}
-        if isinstance(families, dict):
-            for group in families.values():
+        groups = plan.get("families") or {}
+        wanted = set(families)
+        known = set(groups) if isinstance(groups, dict) else set()
+        if wanted:
+            unknown = wanted - known
+            if unknown:
+                # 家族名打错时不能静默跑 0 条——列出可选值
+                raise SystemExit(f"未知家族 {sorted(unknown)}；可选：{sorted(known)}")
+        if isinstance(groups, dict):
+            for name, group in groups.items():
+                if wanted and name not in wanted:
+                    continue
                 if isinstance(group, dict):
                     queries.extend(str(item) for item in (group.get("queries") or []))
         queries.extend(str(item) for item in (plan.get("queries") or []))
@@ -255,6 +273,8 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Ingest papers by topic query from Europe PMC")
     parser.add_argument("--db", default=REFERENCE_DB)
     parser.add_argument("--query", action="append", default=[], help="Europe PMC 检索式（可重复）")
+    parser.add_argument("--families", default="",
+                        help="只跑计划里的这些家族（逗号分隔），例如 ultrasonic_shears,vessel_sealing")
     parser.add_argument("--queries-file", default="",
                         help="检索计划 JSON（仓库里是 docs/radar/CORPUS_QUERIES.json）；可与 --query 并用")
     parser.add_argument("--limit", type=int, default=50, help="每个检索式最多几条（默认 50，上限 100）")
@@ -266,7 +286,8 @@ def main(argv: list[str] | None = None) -> int:
 
     planned = list(args.query or [])
     if args.queries_file:
-        planned.extend(load_plan(args.queries_file))
+        families = tuple(item.strip() for item in (args.families or "").split(",") if item.strip())
+        planned.extend(load_plan(args.queries_file, families))
     planned = list(dict.fromkeys(" ".join(item.split()) for item in planned if item.strip()))
     if not planned:
         print("  没有检索式：用 --query 或 --queries-file", file=sys.stderr)
