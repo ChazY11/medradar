@@ -193,6 +193,21 @@ def test_fda_source_url_carries_real_parameter():
     assert not parse_qs(bare_parsed.query).get("source_url"), "裸域名不得算作原件链接"
 
 
+def test_is_fda_source_url_rejects_bare_host():
+    """#790：裸域名不得算原件链接，带 source_url 参数才算。
+
+    第 544 轮只测了手写常量，没有守住页面渲染路径。这里守住 is_fda_source_url()
+    这一判据：白名单主机 + 非空 source_url 参数才为真，裸域名与非 FDA 主机都为假。
+    """
+    from medradar.radar.source_health import is_fda_source_url
+
+    good = "https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfMAUDE/detail.cfm?source_url=K263827"
+    assert is_fda_source_url(good) is True, good
+    assert is_fda_source_url("https://www.accessdata.fda.gov") is False, "裸域名不得算原件链接"
+    assert is_fda_source_url("https://www.accessdata.fda.gov/?source_url=") is False, "空参数不得算"
+    assert is_fda_source_url("https://example.com/x?source_url=K1") is False, "非 FDA 主机不得算"
+
+
 def test_checked_nouns_missing_file_returns_empty(tmp_path):
     """检查器文件不存在时 checked_nouns 必须返回空集，而不是抛错。
 
