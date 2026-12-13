@@ -35,6 +35,14 @@ KNOWN_DEAD: dict[str, str] = {
     "getinge_official": "厂商新闻页 | Cardiosave II 获准与旧款召回须按代际分开，不得合并为一条",
 }
 
+#: 第 475 轮（#790）：研究页「原件」链接必须带 FDA 的真实 source_url 参数，
+#: 不能只给一个裸域名。这里登记允许出现在原件链接里的 FDA 主机名，供测试与页面共用。
+FDA_SOURCE_HOSTS: tuple[str, ...] = (
+    "accessdata.fda.gov",
+    "www.accessdata.fda.gov",
+    "api.fda.gov",
+)
+
 
 def _collect(node: Any, out: dict[str, dict[str, Any]]) -> None:
     if isinstance(node, dict):
