@@ -59,6 +59,20 @@ def test_disambiguated_single_value_is_not_ambiguous():
     assert disambiguated("<p>共 42 个注册证</p>", ["42"]) == ""
 
 
+def test_disambiguated_value_inside_longer_number_does_not_count():
+    """值只是更长数字的一部分时不得算出现——否则含混被误判为说清。
+
+    第 533 轮：disambiguated 用 (?<![\\d,]){v}(?![\\d,]) 判数字独立成词。
+    若实现退化成子串匹配，wanted '229' 会在句中的 '5,229' 里命中，
+    两个值看似同句出现，含混被静默吞进 ambiguous_explained。
+    """
+    html = "<p>扫过 946 个产品码，注册表里有 5,229 个。</p>"
+    # '229' 只是 '5,229' 的后缀，不得算独立出现。
+    assert disambiguated(html, ["946", "229"]) == "", "值作为更长数字的后缀时不得判为已说清"
+    # '946' 独立成词、'5,229' 独立成词：说清了。
+    assert disambiguated(html, ["946", "5,229"]), "两值独立成词且有对比词时应判为已说清"
+
+
 def test_disambiguated_requires_all_values_present():
     """三个值只出现两个时，第三个的含混仍未被说清，必须返回空串。
 
