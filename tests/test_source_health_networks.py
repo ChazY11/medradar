@@ -1,8 +1,8 @@
-"""networks_of 的边界：未知源返回空列表，六个网络名各能查到至少一个源。
+"""networks_of 的边界：未知源必须返回空列表，六个网络名各能查到至少一个源。
 
-第 104 轮：NETWORKS 是页面判断「这条死源让哪块能力变空」的唯一映射。
-若它被改名或删项，networks_of 对已知源也返回空列表，页面会静默说
-「不属于任何网络」——这是假结论。这条分界必须由测试守住。
+第 285 轮把 NETWORKS 从 tools/ops/source_registry.py 搬进产品侧，成为
+「这条死源让哪块能力变空」的唯一来源。若未知源被误匹配，或某个网络名
+拼错/被清空，页面会把死源归到错误网络，或说「没有能力受影响」。
 """
 
 from __future__ import annotations
@@ -11,20 +11,22 @@ from medradar.radar.source_health import NETWORKS, networks_of
 
 
 def test_unknown_source_returns_empty_list():
-    """不在六网络里的源返回空列表，而不是崩掉或猜一个网络。"""
-    assert networks_of("no_such_source") == []
+    """不在六网络里的源（例如只供内部计数的探针）必须返回空列表，不能瞎归。"""
+    assert networks_of("no_such_source_xyz") == []
     assert networks_of("") == []
+    assert networks_of(None) == []
 
 
 def test_every_network_has_at_least_one_source():
-    """六个网络名各能查到至少一个源——否则页面会漏掉一整块能力。"""
-    assert len(NETWORKS) == 6
+    """六个网络名各能查到至少一个源——空网络等于「这块能力没有源」。"""
+    assert len(NETWORKS) == 6, sorted(NETWORKS)
     for name, members in NETWORKS.items():
         assert members, f"网络 {name} 没有任何源"
-        assert networks_of(members[0]) == [name]
+        for source in members:
+            assert name in networks_of(source), (name, source)
 
 
 def test_known_source_maps_to_its_network():
-    """已知源要能反查到它所属的网络名。"""
+    """抽查两个已知源，确认归属正确（防止映射被整体挪错）。"""
+    assert networks_of("sec_edgar") == ["A 商业与战略"]
     assert networks_of("openalex") == ["D 科研与临床"]
-    assert networks_of("uspto_patents") == ["E 知识产权"]
