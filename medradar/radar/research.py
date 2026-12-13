@@ -121,7 +121,8 @@ def _identity_section(store: sqlite3.Connection, subject: str) -> Section:
                          "fields": ["applicant", "trade_name", "product_code", "decision_date"]})
 
     name = store.execute("SELECT k_number, name, section FROM product_name WHERE k_number = ?",
-                         (subject,)).fetchone()
+                         (subject,)).fetchone() \
+        if _has_table(store, "product_name") else None
     if name:
         facts.append(f"产品名（批文 §{name['section']}）：{name['name']}")
         evidence.append({"table": "product_name", "key": name["k_number"]})
