@@ -166,8 +166,18 @@ def detail_body(ledger_path: str | Path, subject: str) -> str | None:
                     parts.append('<p class="small muted">本节依据 FDA 函件原文，本库无摘要；'
                                  '原件链接见上方证据来源。</p>')
                 else:
-                    parts.append('<p class="small muted">本节依据 FDA 函件原文，本库无摘要；'
-                                 '函件事实见上方证据来源，原件链接本库未记录。</p>')
+                    # #827：没有 pdf_link_check 时，至少把函件事实里的 submission_no 写出来——
+                    # 那是读者能拿去 FDA 站内检索的可核验编号，比「本库未记录」有用。
+                    submission = next(
+                        (str(item.get("key") or "") for item in section["evidence"]
+                         if str(item.get("table") or "") == "fda_letter_fact"), "")
+                    if submission:
+                        parts.append('<p class="small muted">本节依据 FDA 函件原文，本库无摘要；'
+                                     f'函件编号 {_esc(submission)}，可在 FDA 站内检索原件；'
+                                     '本库未记录原件 URL。</p>')
+                    else:
+                        parts.append('<p class="small muted">本节依据 FDA 函件原文，本库无摘要；'
+                                     '函件事实见上方证据来源，原件链接本库未记录。</p>')
             else:
                 parts.append('<p class="small muted">本节没有可核验的原件链接：'
                              '本库持有该提交号的文件，但尚未抽出可核验的正文段落或函件事实。</p>')
