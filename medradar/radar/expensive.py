@@ -77,6 +77,18 @@ class Budget:
             wait = (1.0 - bucket.tokens) / self.refill if self.refill > 0 else 60.0
             return False, max(1.0, wait)
 
+    def reset(self) -> None:
+        """Drop every bucket and the counters. For tests: the limiter is process-wide.
+
+        第 323 轮实测（#837 与 #841 合并后）：`test_pma_route_guard.py` 花光 `/device` 的令牌后，
+        下一个测试文件拿到的就是空桶，于是断言看到的是 429 而不是页面——
+        **同一个测试单独跑通过、两个文件一起跑失败**。限流器是进程级状态，测试之间必须清。
+        """
+        with self._lock:
+            self._buckets.clear()
+            self._blocked = 0
+            self._allowed = 0
+
     def _forget(self, now: float) -> None:
         stale = [key for key, bucket in self._buckets.items() if now - bucket.updated > FORGET_AFTER]
         for key in stale:
