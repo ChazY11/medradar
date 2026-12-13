@@ -222,6 +222,20 @@ def test_is_fda_source_url_rejects_bare_host():
     assert is_fda_source_url("https://www.accessdata.fda.gov/?source_url=") is False, "空参数不得算"
 
 
+def test_is_fda_source_url_rejects_percent_encoded_host():
+    """#790：主机名里带百分号编码的链接不得算原件链接。
+
+    第 594 轮：urlparse('https://www.accessdata.fda.gov%2e/?source_url=K1').hostname
+    仍是白名单主机，但读者看到的链接文字与真实主机不一致，与已修的控制字符/空格/
+    尾部点伪装同类。这里守住「主机名不得含百分号编码」这一判据。
+    """
+    from medradar.radar.source_health import is_fda_source_url
+
+    assert is_fda_source_url("https://www.accessdata.fda.gov%2e/?source_url=K1") is False, "百分号编码主机不得算原件链接"
+    good = "https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfMAUDE/detail.cfm?source_url=K263827"
+    assert is_fda_source_url(good) is True, good
+
+
 def test_is_fda_source_url_rejects_trailing_dot_host():
     """#790：主机名尾部带点（FQDN 绝对形式）不得算原件链接。
 
