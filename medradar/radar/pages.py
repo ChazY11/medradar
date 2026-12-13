@@ -15224,6 +15224,20 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
                         # MedRadar 的器械按 FDA 产品码组织（LFL / GEI / GAG / GDW），而这条桥不存在。
                         # 顺序很关键：**先**产品码（落到器械列表），**再**原有的 /answer 翻译通道
                         # （起搏器/支架这类没有产品码映射的品类继续走它）。
+                        # 第 330 轮：工程术语（爆破压/热扩散/钉高…）走 `/answer` 的四条线，
+                        # **必须排在品类之前**——否则「钉高」里的「钉」会被品类关键词吃掉，落到产品码页。
+                        try:
+                            from .aliases import lookup_technical as _technical
+
+                            _terms = _technical(text)
+                        except Exception as error:  # noqa: BLE001 - no table, fall through
+                            quiet.note("search_technical@330", error)
+                            _terms = []
+                        if _terms:
+                            _first = _terms[0]
+                            return RedirectResponse(
+                                f"/answer?q={quote(_first['english'])}&alias={quote(_first['chinese'])}",
+                                status_code=303)
                         try:
                             from .aliases import lookup_product_codes as _product_codes
 
