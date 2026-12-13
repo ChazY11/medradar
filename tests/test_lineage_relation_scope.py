@@ -44,6 +44,9 @@ def test_relation_type_is_migrated_saved_and_read_back(tmp_path: Path):
     old.execute(
         "INSERT INTO k510_lineage VALUES ('K1', 'K2', 'predicate_device', 'old', 'date', 'corpus510k')"
     )
+    old.execute(
+        "INSERT INTO k510_lineage VALUES ('K213799', 'K043103', 'nightly', NULL, 'date', 'nightly_json')"
+    )
     old.commit()
     old.close()
     connection = lineage.connect(str(path))
@@ -52,13 +55,22 @@ def test_relation_type_is_migrated_saved_and_read_back(tmp_path: Path):
     assert connection.execute("SELECT relation_type FROM k510_lineage").fetchone()[0] == (
         lineage.REGULATORY_PREDICATE
     )
+    assert connection.execute(
+        "SELECT relation_type FROM k510_lineage WHERE subject_k='K213799'").fetchone()[0] == (
+        lineage.INDEXED_ASSOCIATION
+    )
     rows = lineage.extract(PHILIPS_TABLE, "K251702", "predicate_comparison",
                            subject_applicant="Philips Medizin Systeme Böblingen GmbH")
     lineage.replace_subject(connection, "K251702", rows, extracted_at="2026-12-12")
     stored = {row["predicate_k"]: row["relation_type"]
               for row in lineage.predecessors(connection, "K251702")}
     assert stored["K180881"] == lineage.EXTERNAL_MEASUREMENT_PREDICATE
+    statements = []
+    connection.set_trace_callback(statements.append)
+    connection = lineage.connect(str(path))
     connection.close()
+    assert not any("update k510_lineage" in statement.lower() for statement in statements), (
+        "the one-time migration must not write on subsequent connections")
 
 
 def test_indexed_json_is_not_relabelled_a_document_claim(tmp_path: Path):
