@@ -86,6 +86,25 @@ def fetch_batch(pmc_ids: list[str], retries: int = 2) -> dict[str, str]:
     return {}
 
 
+def fetch_batch_verified(pmc_ids: list[str], retries: int = 2) -> dict[str, str]:
+    """批量取，**空结果先二分**再判定「没有摘要」。
+
+    实测（服务器 2026-12-13，同一批 37 个 id）：1 个 → hitCount 1；10 个 → 10；**37 个 → 0**。
+    查询过长时接口静默返回 0，与「这些论文没有摘要」无法区分。所以空批次要拆半重问，
+    拆到单个仍然为空，才算真的没有。
+    """
+    if not pmc_ids:
+        return {}
+    got = fetch_batch(pmc_ids, retries=retries)
+    if got or len(pmc_ids) == 1:
+        return got
+    # 空 → 拆半重问（先记录这次空，避免误判为「没有摘要」）
+    middle = len(pmc_ids) // 2
+    left = fetch_batch_verified(pmc_ids[:middle], retries=retries)
+    right = fetch_batch_verified(pmc_ids[middle:], retries=retries)
+    return {**left, **right}
+
+
 def fetch_abstract(pmc_id: str, retries: int = 2) -> str | None:
     """按 PMC 号取摘要。取不到就返回 None——**不编造**，也不把标题当摘要。"""
     query = urllib.parse.urlencode({
@@ -150,7 +169,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--title-like", action="append", default=[],
                         metavar="WORD",
                         help="只补标题含该词的论文（可重复）。用来先补相关语料，而不是按 PMC 号扫全库")
-    parser.add_argument("--batch", type=int, default=50,
+    parser.add_argument("--batch", type=int, default=10,
                         help="每次请求取几篇（默认 50；实测开销按请求算，不是按篇算）")
     parser.add_argument("--json", action="store_true")
     args = parser.parse_args(argv)
@@ -175,7 +194,7 @@ def main(argv: list[str] | None = None) -> int:
         fetched = missing = 0
         for start in range(0, len(ids), max(1, args.batch)):
             chunk = ids[start:start + max(1, args.batch)]
-            got = fetch_batch(chunk)
+            got = fetch_batch_verified(chunk)
             for pmc in chunk:
                 body = got.get(pmc)
                 if not body:
