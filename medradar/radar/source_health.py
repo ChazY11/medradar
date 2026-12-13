@@ -72,6 +72,11 @@ def is_fda_source_url(url: str) -> bool:
     # 第 593 轮：空格同理——`https://www.accessdata.fda.gov /?source_url=K1` 的 hostname 仍是白名单主机。
     if any(ch in str(url) for ch in ("\t", "\n", "\r", " ")):
         return False
+    # 第 594 轮：主机名里的百分号编码（`https://www.accessdata.fda.gov%2e/?source_url=K1`）
+    # 经 urlparse 后 hostname 仍是白名单主机，但读者看到的链接文字与真实主机不一致，
+    # 与已修的控制字符/空格/尾部点伪装同类，必须判为不合格。
+    if "%" in str(url):
+        return False
     # 第 562 轮：带非标准端口的链接（https://www.accessdata.fda.gov:8080/...?source_url=K1）
     # 主机名与参数都合规，但端口指向的不是 FDA 的公开原件服务，点开拿不到原始公告。
     if parsed.port is not None:
