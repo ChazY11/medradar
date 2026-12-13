@@ -27,3 +27,15 @@ def test_render_markdown_counts_usable_sources():
     ]
     page = render_markdown(rows)
     assert "1 个可用" in page, page[:400]
+
+
+def test_render_markdown_counts_two_usable_sources():
+    """两个源可用时写「2 个可用」——锁住计数口径是 verdict=='ok'，不是别的字段。"""
+    rows = [
+        {"key": "google", "label": "Google Patents", "verdict": "ok", "reason": "HTTP 200"},
+        {"key": "espacenet", "label": "Espacenet", "verdict": "ok", "reason": "HTTP 200"},
+        {"key": "epo", "label": "EPO OPS", "verdict": "needs-key", "reason": "HTTP 403"},
+    ]
+    page = render_markdown(rows)
+    assert "2 个可用" in page, page[:400]
+    assert "0 个可用" not in page, page[:400]
