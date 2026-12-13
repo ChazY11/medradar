@@ -57,6 +57,26 @@ def test_quantity_rows_bold_number_stays_strong():
     assert rows[0]["strong"] == "yes", rows[0]
 
 
+def test_checked_nouns_missing_file_returns_empty(tmp_path):
+    """检查器文件不存在时 checked_nouns 必须返回空集，而不是抛错。
+
+    第 437 轮：checked_nouns() 只读 basis_check.py，若路径错/文件被改名，
+    返回空集，census 会把所有数量标成「无人复算」——假结论。
+    这条守住「缺失文件 → 空集」这一行为，让上层 basis_usable 护栏有据可依。
+    """
+    missing = tmp_path / "does_not_exist.py"
+    assert checked_nouns(missing) == set(), "缺失文件必须返回空集"
+
+
+def test_checked_nouns_reads_quoted_nouns(tmp_path):
+    """检查器里被引号括起的中文名词必须被认出，供 census 判「有人复算」。"""
+    basis = tmp_path / "basis_check.py"
+    basis.write_text('check("注册证")\ncheck("在研试验")\n', encoding="utf-8")
+    nouns = checked_nouns(basis)
+    assert "注册证" in nouns, nouns
+    assert "在研试验" in nouns, nouns
+
+
 def test_census_marks_basis_unusable_when_checker_empty(tmp_path):
     """检查器认不出名词时，census 必须自报 basis_usable=False。
 
