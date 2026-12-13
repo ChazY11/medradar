@@ -72,14 +72,16 @@ __all__ = [
 
 __version__ = "1.0.0"
 
-# PRODUCT-QA #574 and #572: optional web integration, never a core dependency.
+# PRODUCT-QA #574, #572 and #577: optional web integration, never a core dependency.
 try:
     from . import pages as _pages
     from .lineage_display import install as _install_lineage_display
     from .pma_identity import install as _install_pma_identity
+    from .company_identity import install as _install_company_identity
 except ImportError as _error:
     if _error.name != "fastapi":
         raise
 else:
     _pages.pages_router = _install_lineage_display(_pages.pages_router)
     _pages.pages_router = _install_pma_identity(_pages.pages_router)
+    _pages.pages_router = _install_company_identity(_pages.pages_router)
