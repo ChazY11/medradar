@@ -18,6 +18,8 @@ register is in English - rather than a guess.
 
 from __future__ import annotations
 
+import re
+
 from typing import Any
 
 #: (Chinese name, what to search, the English name a reader will recognise)
@@ -223,6 +225,56 @@ CATEGORY_PRODUCT_CODES: tuple[tuple[str, str, tuple[str, ...], tuple[str, ...]],
 )
 
 
+#: 工程术语：中 → 英。**这不是品类表**——品类落到产品码（MISONIX 的 SonaStar 属于 LFL），
+#: 术语落到 `/answer` 的四条线（器械名/试验标题/论文标题/专利申请人）。混用会把「钉高」当成产品类目。
+#: 每条都对应真实存在的检索列，不做「看起来像术语」的扩充。
+TECHNICAL_TERMS: tuple[tuple[str, str], ...] = (
+    ("爆破压", "burst pressure"),
+    ("热扩散", "thermal spread"),
+    ("侧向热扩散", "lateral thermal spread"),
+    ("钉高", "staple height"),
+    ("组织厚度", "tissue thickness"),
+    ("换能器", "transducer"),
+    ("波导", "waveguide"),
+    ("空化", "cavitation"),
+    ("吻合口漏", "anastomotic leak"),
+    ("自适应击发", "adaptive firing"),
+    ("疲劳寿命", "fatigue life"),
+    ("频率跟踪", "frequency tracking"),
+    ("阻抗匹配", "impedance matching"),
+)
+
+
+def lookup_technical(text: str) -> list[dict[str, str]]:
+    """Chinese engineering terms in `text` → the English phrase the four-lane search can look for.
+
+    最长优先，最多两条：一个查询里出现两个术语时，别把整句话都翻译掉。
+    """
+    from . import quiet
+
+    try:
+        wanted = " ".join(str(text or "").split())
+    except Exception as error:  # noqa: BLE001 - an unreadable query is no match
+        quiet.note("lookup_technical@aliases", error)
+        return []
+    if not wanted:
+        return []
+    hits = [{"chinese": chinese, "english": english}
+            for chinese, english in sorted(TECHNICAL_TERMS, key=lambda pair: -len(pair[0]))
+            if chinese in wanted]
+    if hits:
+        return hits[:2]
+    # 英文侧也要认：读者可能直接敲 `staple height` / `burst pressure`。不认的话，
+    # 「staple height」里的 `staple` 会被品类表吃掉，落到产品码页——一个术语被当成了类目。
+    lowered = wanted.lower()
+    for chinese, english in sorted(TECHNICAL_TERMS, key=lambda pair: -len(pair[1])):
+        if re.search(rf"(?<![a-z]){re.escape(english)}(?![a-z])", lowered):
+            hits.append({"chinese": chinese, "english": english})
+            if len(hits) >= 2:
+                break
+    return hits
+
+
 def lookup_product_codes(text: str) -> list[dict[str, object]]:
     """Category words in `text` → the FDA product codes that answer them.
 
@@ -267,11 +319,12 @@ def lookup_product_codes(text: str) -> list[dict[str, object]]:
     for canonical, label, codes, terms in CATEGORY_PRODUCT_CODES:
         if len(hits) >= 3:
             break
-        if any(term in wanted_lower for term in terms):
+        if any(re.search(rf"(?<![a-z]){re.escape(term)}(?![a-z])", wanted_lower) for term in terms):
             _add("", canonical, label, codes)
 
     return hits
 
 
 __all__ = ["ALIASES", "CATEGORY_ALIASES", "CATEGORY_PRODUCT_CODES", "SPECIALTY_ALIASES",
-           "has_cjk", "lookup", "lookup_category", "lookup_product_codes", "lookup_specialty"]
+           "TECHNICAL_TERMS", "has_cjk", "lookup", "lookup_category", "lookup_product_codes",
+           "lookup_specialty", "lookup_technical"]
