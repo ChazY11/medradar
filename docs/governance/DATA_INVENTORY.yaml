@@ -435,6 +435,18 @@ entries:
     status: GREEN
     content: text
     synthetic: false
+  - path: docs/radar/CORPUS_RECALL_BASELINE.json
+    # 第 339 轮：按族取词的召回基线（生产四线实测）。是我们自己的观测快照，不是外部数据。
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/radar/CORPUS_RECALL_TERMS.json
+    # 按族取词的评测词表，人写的规则。
+    source_id: curated_configuration
+    status: GREEN
+    content: json
+    synthetic: true
   - path: docs/radar/CORPUS_QUERIES.json
     # 我们自己写的检索计划（六个器械族的 Europe PMC 检索式），随仓库版本化。
     # 人写的规则，不是抓来的观测，所以与 curated_configuration 同档。
