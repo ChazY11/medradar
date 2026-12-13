@@ -18,6 +18,9 @@ from medradar.product.api import create_app
 from medradar.radar.pma_identity import _identity_matches, _unknown_product
 
 
+HEADERS = {"x-medradar-selfcheck": "product-defect-offensive-001"}
+
+
 @pytest.fixture()
 def app(tmp_path: Path):
     (tmp_path / "reference.db").write_bytes(b"")
@@ -42,7 +45,7 @@ def app(tmp_path: Path):
     ("Aisys CS2", "K260002"),
 ])
 def test_exact_product_names_map_to_their_fda_clearance(app, query: str, expected: str):
-    response = TestClient(app).get("/device", params={"query": query}, follow_redirects=False)
+    response = TestClient(app).get("/device", headers=HEADERS, params={"query": query}, follow_redirects=False)
     assert response.status_code == 307
     assert response.headers["location"] == "/device?query=" + expected
 
