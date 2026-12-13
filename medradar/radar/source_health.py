@@ -109,7 +109,10 @@ def verdict(payload: dict[str, Any]) -> str:
     never = [s for s in stale if s["days_since"] is None]
     parts = [f"{len(sources)} 个数据源里 {len(sources) - len(stale)} 个在更新、{len(stale)} 个已停止"]
     if never:
-        parts.append(f"其中 {len(never)} 个从未成功过（{', '.join(s['source_id'] for s in never[:3])}）")
+        # 只列前 3 个时必须说「等 N 个」，否则读者会把 3 当成全部（第 425 轮）。
+        shown = ', '.join(s['source_id'] for s in never[:3])
+        more = f" 等 {len(never)} 个" if len(never) > 3 else ""
+        parts.append(f"其中 {len(never)} 个从未成功过（{shown}{more}）")
     old = [s for s in stale if s["days_since"] is not None]
     if old:
         worst = max(old, key=lambda s: s["days_since"])
