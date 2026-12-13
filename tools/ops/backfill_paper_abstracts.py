@@ -52,6 +52,40 @@ def _now() -> str:
     return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
+def fetch_batch(pmc_ids: list[str], retries: int = 2) -> dict[str, str]:
+    """一次取一批：返回 {paper_id: abstract}。没摘要的不出现在返回值里（不编造、不用标题顶替）。
+
+    实测（服务器，2026-12-13）：单条查询 25 s 超时（http=000），而 `OR` 批量查询 23 s 就返回全部记录。
+    开销是**每次请求**的，不是每篇的——所以批量是能不能覆盖完 5,943 篇的分水岭。
+    """
+    if not pmc_ids:
+        return {}
+    query = urllib.parse.urlencode({
+        "query": " OR ".join(f"PMCID:{one}" for one in pmc_ids),
+        "resultType": "core",
+        "format": "json",
+        "pageSize": str(max(1, min(1000, len(pmc_ids)))),
+    })
+    request = urllib.request.Request(f"{EUROPE_PMC}?{query}",
+                                     headers={"User-Agent": "MedRadar/1.0 (abstract backfill)"})
+    for attempt in range(retries + 1):
+        try:
+            with urllib.request.urlopen(request, timeout=90) as response:
+                payload = json.loads(response.read().decode("utf-8", "replace"))
+            out: dict[str, str] = {}
+            for item in (payload.get("resultList") or {}).get("result") or []:
+                key = str(item.get("pmcid") or "")
+                body = (item.get("abstractText") or "").strip()
+                if key and body:
+                    out[key] = body
+            return out
+        except (urllib.error.URLError, TimeoutError, ValueError):
+            if attempt == retries:
+                return {}
+            time.sleep(2.0 * (attempt + 1))
+    return {}
+
+
 def fetch_abstract(pmc_id: str, retries: int = 2) -> str | None:
     """按 PMC 号取摘要。取不到就返回 None——**不编造**，也不把标题当摘要。"""
     query = urllib.parse.urlencode({
@@ -103,6 +137,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--limit", type=int, default=100, help="本次最多取几篇（默认 100）")
     parser.add_argument("--dry-run", action="store_true", help="只列出会取哪些，不联网")
     parser.add_argument("--refetch", action="store_true", help="已有摘要的也重取")
+    parser.add_argument("--batch", type=int, default=50,
+                        help="每次请求取几篇（默认 50；实测开销按请求算，不是按篇算）")
     parser.add_argument("--json", action="store_true")
     args = parser.parse_args(argv)
 
@@ -122,22 +158,25 @@ def main(argv: list[str] | None = None) -> int:
                 print(f"    {one}")
             return 0
 
-        fetched = missing = failed = 0
-        for index, pmc in enumerate(ids, 1):
-            text = fetch_abstract(pmc)
-            if text is None:
-                missing += 1
-            else:
+        fetched = missing = 0
+        for start in range(0, len(ids), max(1, args.batch)):
+            chunk = ids[start:start + max(1, args.batch)]
+            got = fetch_batch(chunk)
+            for pmc in chunk:
+                body = got.get(pmc)
+                if not body:
+                    missing += 1
+                    continue
                 conn.execute(
                     "INSERT INTO paper_abstract (paper_id, abstract, source, fetched_at)"
                     " VALUES (?, ?, 'europepmc', ?)"
                     " ON CONFLICT(paper_id) DO UPDATE SET abstract=excluded.abstract,"
                     " fetched_at=excluded.fetched_at",
-                    (pmc, text, _now()))
-                conn.commit()
+                    (pmc, body, _now()))
                 fetched += 1
-            if index % 25 == 0:
-                print(f"    …{index}/{len(ids)} 取到 {fetched}", flush=True)
+            conn.commit()
+            print(f"    …{min(start + len(chunk), len(ids))}/{len(ids)} 取到 {fetched}"
+                  f"（本批 {len(chunk)} 篇，返回 {len(got)}）", flush=True)
             time.sleep(MIN_INTERVAL)
         after = coverage(conn)
         report = {"requested": len(ids), "fetched": fetched, "no_abstract": missing,
