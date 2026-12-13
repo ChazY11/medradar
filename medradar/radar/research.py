@@ -161,6 +161,10 @@ def _is_fda_source_url(url: str) -> bool:
 
     写入侧（research.py 取 source_url）与页面侧（research_pages.py 渲染）都依赖这个判断；
     这里再守一道，避免历史行里落进任意 URL 被当成原件。
+
+    #926：事件编号（如 TREO 召回的事件号）不是 URL。历史上有人把事件号塞进 source_url，
+    页面就把它渲染成「原文链接」。这里要求 URL 至少带一个点号的主机名，
+    纯编号（无 scheme、无主机）一律拒绝。
     """
     from urllib.parse import urlparse
 
@@ -173,6 +177,8 @@ def _is_fda_source_url(url: str) -> bool:
     if parsed.username or parsed.password:
         return False
     host = (parsed.hostname or "").lower()
+    if "." not in host:
+        return False
     return host == "fda.gov" or host.endswith(".fda.gov")
 
 
