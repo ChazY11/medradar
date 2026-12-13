@@ -44,6 +44,24 @@ FDA_SOURCE_HOSTS: tuple[str, ...] = (
 )
 
 
+def is_fda_source_url(url: str) -> bool:
+    """#790：原件链接是否可核验——主机在白名单内，且带非空 source_url 参数。
+
+    第 544 轮只加了测试，测试里的合规链接是手写常量，没有守住页面实际渲染出的链接。
+    把判据抽成函数，页面与测试共用同一实现：裸域名（白名单主机但无参数）点开是首页，
+    不是原始公告，必须判为不合格。
+    """
+    from urllib.parse import parse_qs, urlparse
+
+    try:
+        parsed = urlparse(str(url or ""))
+    except ValueError:
+        return False
+    if parsed.hostname not in FDA_SOURCE_HOSTS:
+        return False
+    return bool(parse_qs(parsed.query).get("source_url"))
+
+
 def _collect(node: Any, out: dict[str, dict[str, Any]]) -> None:
     if isinstance(node, dict):
         source = node.get("source_id")
