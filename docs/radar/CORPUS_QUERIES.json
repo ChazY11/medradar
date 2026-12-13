@@ -1,0 +1,57 @@
+{
+  "_note": "D 网络（科研临床）的语料检索清单。每条都是 Europe PMC 语法，按器械族分组。宁可窄一点也要贴题——第 332 轮实测过：语料选错主题，任何检索质量都救不回来。",
+  "_measured": "2026-12-13 · 各条 hitCount 均在万级以上，单次采 100 条只是抽样，用于把六个族都建起来；后续按需加深。",
+  "families": {
+    "ultrasonic_shears": {
+      "label": "超声刀（强生 HARMONIC / 美敦力 Sonicision）",
+      "queries": [
+        "ultrasonic surgical shears",
+        "\"harmonic scalpel\" AND dissection",
+        "\"ultrasonic dissector\" AND (laparoscopic OR thyroidectomy)",
+        "\"ultrasonic energy\" AND coagulation"
+      ]
+    },
+    "vessel_sealing": {
+      "label": "血管闭合（LigaSure / 先进双极）",
+      "queries": [
+        "\"vessel sealing\" AND (laparoscopic OR pancreas OR liver)",
+        "\"advanced bipolar\" AND vessel",
+        "\"electrothermal bipolar vessel sealer\"",
+        "ligasure AND (gastrectomy OR colectomy)"
+      ]
+    },
+    "linear_staplers": {
+      "label": "直线切割吻合器（ECHELON / GIA Tri-Staple）",
+      "queries": [
+        "\"linear stapler\" AND (anastomosis OR lobectomy)",
+        "\"stapled anastomosis\" AND outcomes",
+        "\"mechanical stapler\" AND (gastric OR colorectal)",
+        "\"staple line\" AND (leak OR reinforcement)"
+      ]
+    },
+    "circular_staplers": {
+      "label": "管型吻合器（EEA / Signia）",
+      "queries": [
+        "\"circular stapler\" AND anastomosis",
+        "\"circular stapled anastomosis\" AND (leak OR stricture)",
+        "EEA stapler AND anastomotic"
+      ]
+    },
+    "energy_platforms": {
+      "label": "能量平台与发生器",
+      "queries": [
+        "\"electrosurgical generator\" AND (vessel OR tissue)",
+        "\"energy device\" AND (laparoscopic OR robotic) AND (sealing OR dissection)",
+        "\"instrument-tissue interaction\" AND electrosurgery"
+      ]
+    },
+    "clinical_outcomes": {
+      "label": "临床结局与对照（把器械放回术式里）",
+      "queries": [
+        "\"harmonic\" AND \"electrocautery\" AND randomized",
+        "\"energy device\" AND (blood loss OR operative time) AND meta-analysis",
+        "\"vessel sealing\" AND (complication OR transfusion)"
+      ]
+    }
+  }
+}
