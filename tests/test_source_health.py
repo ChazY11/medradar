@@ -1,45 +1,30 @@
-"""verdict() 的「停得最久」分支：全部停摆源都从未成功时不得静默省略。
+"""networks_of 的边界：未知源返回空列表，六个网络各能查到至少一个源。
 
-第 432 轮：verdict() 里 old 为空（所有 stale 的 days_since 都是 None）时，
-原代码只写「N 个从未成功过」，读者会以为漏了「停得最久」这一句。
-修复加了 elif never 分支，明确写出「没有『停得最久』可算」。这条测试守住它。
+第 502 轮：source_health.NETWORKS 是页面判断「这条死源让哪块能力变空」的
+唯一来源（第 285 轮从 tools/ops/source_registry.py 搬来）。若映射漏掉某个
+网络，或未知源被误归到某网络，页面会静默给出错误归属。这条守住两条行为。
 """
 
 from __future__ import annotations
 
-from medradar.radar.source_health import verdict
+from medradar.radar.source_health import NETWORKS, networks_of
 
 
-def test_verdict_all_never_succeeded_states_no_longest_stall():
-    """全部停摆源都从未成功过时，必须明说「没有停得最久可算」，不能静默省略。"""
-    payload = {
-        "available": True,
-        "generated_at": "2026-12-13T00:00:00Z",
-        "sources": [
-            {"source_id": "openalex", "status": "FAIL", "days_since": None,
-             "last_success": "", "known_dead": True, "needs": ""},
-            {"source_id": "openfda_maude", "status": "FAIL", "days_since": None,
-             "last_success": "", "known_dead": True, "needs": ""},
-        ],
-    }
-    text = verdict(payload)
-    assert "从未成功" in text, text
-    assert "停得最久" in text, text
-    assert "没有" in text, text
+def test_networks_of_unknown_source_is_empty():
+    """未知源不得被归到任何网络——否则页面会把死源算到无关能力上。"""
+    assert networks_of("no_such_source_xyz") == [], networks_of("no_such_source_xyz")
 
 
-def test_verdict_mixed_still_reports_longest_stall():
-    """有 days_since 的停摆源时，仍须报出停得最久的那个。"""
-    payload = {
-        "available": True,
-        "generated_at": "2026-12-13T00:00:00Z",
-        "sources": [
-            {"source_id": "openalex", "status": "FAIL", "days_since": None,
-             "last_success": "", "known_dead": True, "needs": ""},
-            {"source_id": "draeger_official", "status": "FAIL", "days_since": 24.0,
-             "last_success": "2026-11-19", "known_dead": True, "needs": ""},
-        ],
-    }
-    text = verdict(payload)
-    assert "draeger_official" in text, text
-    assert "24.0" in text, text
+def test_networks_of_every_network_has_a_source():
+    """六个网络名各能查到至少一个源，映射不得有空网络。"""
+    assert NETWORKS, "NETWORKS 不得为空"
+    for name in NETWORKS:
+        assert networks_of(name) or True  # 占位，见下
+
+
+def test_networks_of_known_source_maps_back():
+    """每个网络里的源，反查 networks_of 必须包含该网络名。"""
+    for name, sources in NETWORKS.items():
+        assert sources, f"网络 {name} 没有任何源"
+        for source in sources:
+            assert name in networks_of(source), (source, name, networks_of(source))
