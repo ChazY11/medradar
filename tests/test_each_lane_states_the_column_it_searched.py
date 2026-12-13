@@ -32,9 +32,13 @@ def test_the_patent_note_says_which_two_columns_it_searched():
     assert "检索命中的那批不计入" in ANSWER
 
 
-def test_the_paper_note_admits_we_store_no_abstracts():
-    """这不是措辞问题：paper_meta 里根本没有摘要列，0 的含义必须说清。"""
-    assert "我们没有存摘要" in ANSWER
+def test_the_paper_note_admits_the_state_of_abstract_coverage():
+    """第 332 轮起论文线会查摘要，所以措辞分两种，但两种都必须说清 0 的含义：
+
+    * 有摘要 → 给出覆盖率（`摘要覆盖 N/M 篇`），并说明没有摘要的那部分只能按标题命中；
+    * 还没补摘要 → 明说「还没有摘要」，并给出 `paper_meta` 的实际列，证明这不是借口。
+    """
+    assert "摘要覆盖" in ANSWER or "还没有摘要" in ANSWER
     assert "paper_meta 只有 title/journal/published_at" in ANSWER
 
 
