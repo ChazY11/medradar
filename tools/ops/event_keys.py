@@ -60,7 +60,9 @@ def record_key(evidence: str, title: str, source_id: str) -> tuple[str | None, s
     if "bfarm" in source_id or "bfarm.de" in url:
         match = BFARM_ID.search(url)
         if match:
-            return "BfArM", f"{match.group(2)}/{match.group(1)}"
+            # **观测里存的是裸编号**：`bfarm_fsn` 的 `source_record_id` 形如 `33149-26`。
+            # 第一版返回 `54286-26/09/2026`（编号+月份+年份），永远配不上——实测 24 条 BfArM 事件全部未配对。
+            return "BfArM", match.group(2)
 
     fda = FDA_RECORD.search(text)
     if fda:
