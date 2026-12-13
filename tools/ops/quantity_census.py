@@ -111,7 +111,8 @@ def disambiguated(html: str, values: list[str]) -> str:
     if len(wanted) < 2:
         return ""
     for sentence in _sentences(html):
-        present = [v for v in wanted if v in sentence]
+        # 数字必须独立成词：'42' 不能因为句中有 '1,420' 就算出现。
+        present = [v for v in wanted if re.search(rf"(?<![\d,]){re.escape(v)}(?![\d,])", sentence)]
         # 必须覆盖**全部** wanted 值：三个值只出现两个时，第三个的含混仍未被说清。
         if len(present) == len(wanted) and any(marker in sentence for marker in _DISAMBIGUATORS):
             return sentence.strip()[:160]
