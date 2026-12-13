@@ -49,3 +49,29 @@ def test_in_sync_when_every_night_gap_zero(monkeypatch):
     result = stall_audit.audit("/nonexistent", nights=3)
     assert [row["step"] for row in result["in_sync"]] == ["search index"], result
     assert result["stalled"] == [], result
+
+
+def test_mixed_steps_split_between_in_sync_and_stalled(monkeypatch):
+    """同一晚两个索引步骤：一个 history 全 0、一个含 gap>0，必须分别落位。"""
+    data = {
+        "available": True,
+        "deltas": [
+            {
+                "step": "search index",
+                "streak": 5,
+                "counts": {"indexed": 0, "gap": 0},
+                "history": [{"gap": 0}, {"gap": 0}, {"gap": 0}],
+            },
+            {
+                "step": "udi index",
+                "streak": 4,
+                "counts": {"indexed": 0, "gap": 0},
+                "history": [{"gap": 0}, {"gap": 7}, {"gap": 0}],
+            },
+        ],
+        "steps": [{"step": "search index"}, {"step": "udi index"}],
+    }
+    monkeypatch.setattr("medradar.radar.nightly.read", _fake_read(data))
+    result = stall_audit.audit("/nonexistent", nights=3)
+    assert [row["step"] for row in result["in_sync"]] == ["search index"], result
+    assert [row["step"] for row in result["stalled"]] == ["udi index"], result
