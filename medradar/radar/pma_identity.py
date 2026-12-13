@@ -13,7 +13,7 @@ from pathlib import Path
 from typing import Any
 
 from fastapi import Query
-from fastapi.responses import HTMLResponse
+from fastapi.responses import HTMLResponse, RedirectResponse
 
 from .device_view import (
     DeviceRef, DeviceTimeline, GAP_NOT_IN_INDEX, official_documents, summarise_document,
@@ -119,6 +119,52 @@ def _miss(query: str, timeline: DeviceTimeline, error: str = "") -> str:
     return layout(title="没有找到 · MedRadar", body=body, active="device")
 
 
+def _name_key(value: str) -> str:
+    return re.sub(r"[^A-Z0-9]", "", str(value or "").upper())
+
+
+def _k_from_name(service, query: str) -> str:
+    """Map an exact normalized product name to its FDA 510(k), never to a similar name."""
+    if not query or query.isdigit() or re.fullmatch(r"K\d{6}", query, re.IGNORECASE):
+        return ""
+    corpus = service.paths.corpus
+    try:
+        from .device_view import _load_index
+
+        records = _load_index(corpus if corpus.is_dir() else None)
+    except Exception:  # noqa: BLE001 - no index means no authoritative mapping
+        return ""
+    wanted = _name_key(query)
+    if not wanted:
+        return ""
+    for number, entry in records.items():
+        if _name_key((entry or {}).get("device_name")) == wanted:
+            return str(number).upper()
+    return ""
+
+
+def _identity_matches(response, query: str) -> bool:
+    if not isinstance(response, HTMLResponse):
+        return True
+    match = re.search(r"<h1>(.*?)</h1>", response.body.decode(response.charset or "utf-8"), re.S)
+    if not match:
+        return True
+    heading = _name_key(re.sub(r"<[^>]+>", " ", match.group(1)))
+    wanted = [_name_key(token) for token in re.split(r"\s+", query.strip()) if token]
+    return all(token and token in heading for token in wanted)
+
+
+def _unknown_product(query: str) -> str:
+    return layout(
+        title="没有可靠匹配 · MedRadar",
+        body=(f'<h1>没有可靠匹配「{html.escape(query)}」</h1>'
+              '<div class="gap"><b>没有找到能够逐项核对的产品身份。</b>'
+              '本站没有把这个名称回退到另一台相似型号，也不会把相似型号的证据挂过来。'
+              '请尝试 FDA 510(k) 编号、PMA、UDI 或完整注册名。</div>'),
+        active="device",
+    )
+
+
 def render(service, query: str) -> HTMLResponse:
     """Render one PMA query, or raise no exception that could select another device."""
     base, supplement = pma_parts(query) or (query, None)
@@ -173,6 +219,9 @@ def install(pages_router):
                 text = query or q or ""
                 if pma_parts(text) is not None:
                     return render(service, text)
+                mapped = _k_from_name(service, text)
+                if mapped:
+                    return RedirectResponse("/device?query=" + mapped, status_code=307)
                 kwargs = {"limit": limit}
                 if query is not None:
                     kwargs["query"] = query
@@ -185,7 +234,11 @@ def install(pages_router):
                 result = original(**kwargs)
                 import inspect
 
-                return await result if inspect.isawaitable(result) else result
+                result = await result if inspect.isawaitable(result) else result
+                if (" " in text.strip() or "+" in text) and "公司名" not in getattr(result, "text", ""):
+                    if not _identity_matches(result, text):
+                        return HTMLResponse(_unknown_product(text))
+                return result
 
             # The path list stays exactly unchanged; this only replaces its callable.
             route.endpoint = guarded
