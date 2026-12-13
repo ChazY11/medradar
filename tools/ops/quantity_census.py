@@ -94,6 +94,21 @@ def checked_nouns(basis_path: Path) -> set[str]:
     return nouns
 
 
+def require_usable_nouns(basis_path: Path) -> set[str]:
+    """同 checked_nouns，但名词数不足 MIN_CHECKED_NOUNS 时抛错。
+
+    第 482 轮：main() 有这条护栏，但直接调用 census() 的路径没有——空检查器下
+    每行 checked=no，调用方会得出「全部无人复算」的假结论。把护栏抽成函数，
+    让两条路径共用同一判据。
+    """
+    nouns = checked_nouns(basis_path)
+    if len(nouns) < MIN_CHECKED_NOUNS:
+        raise ValueError(
+            f"检查器 {basis_path} 只认出 {len(nouns)} 个名词（< {MIN_CHECKED_NOUNS}），"
+            f"多半是路径错了——此时「无人复算」全是假的")
+    return nouns
+
+
 #: 一句话里同时出现两个数、并明确对比它们——那就不是「含混」，是「已经说清的两个口径」。
 #: 第 291 轮实测：`/sources` 上「扫过 946 个产品码，注册表里有 5,229 个」与
 #: 「专利覆盖 960 / 3,000 条…还差 2,040 条」都被旧版报成含混，而它们恰恰是**说清了的**。
