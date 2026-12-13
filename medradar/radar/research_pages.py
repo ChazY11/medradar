@@ -159,8 +159,15 @@ def detail_body(ledger_path: str | Path, subject: str) -> str | None:
                 # 但原件链接仍可能缺——写明「有官方陈述、无摘要」，别让读者以为漏了链接。
                 # 证据来源里只有 fda_letter_fact 一条，没有 pdf_link_check 的 URL，
                 # 所以不能写「原件链接见上方证据来源」——那是在指一个不存在的链接。
-                parts.append('<p class="small muted">本节依据 FDA 函件原文，本库无摘要；'
-                             '函件事实见上方证据来源，原件链接本库未记录。</p>')
+                has_link = any(
+                    str(item.get("table") or "") == "pdf_link_check"
+                    for item in section["evidence"])
+                if has_link:
+                    parts.append('<p class="small muted">本节依据 FDA 函件原文，本库无摘要；'
+                                 '原件链接见上方证据来源。</p>')
+                else:
+                    parts.append('<p class="small muted">本节依据 FDA 函件原文，本库无摘要；'
+                                 '函件事实见上方证据来源，原件链接本库未记录。</p>')
             else:
                 parts.append('<p class="small muted">本节没有可核验的原件链接：'
                              '本库持有该提交号的文件，但尚未抽出可核验的正文段落或函件事实。</p>')
