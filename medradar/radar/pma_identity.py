@@ -140,7 +140,13 @@ def _k_from_name(service, query: str) -> str:
     for number, entry in records.items():
         if _name_key((entry or {}).get("device_name")) == wanted:
             return str(number).upper()
-    return ""
+    # FDA may append the workstation/device type to the user's model name. Accept that suffix
+    # only when exactly one filing has it; a family or multi-generation match is not an identity.
+    candidates = [
+        str(number).upper() for number, entry in records.items()
+        if wanted in _name_key((entry or {}).get("device_name"))
+    ]
+    return candidates[0] if len(candidates) == 1 else ""
 
 
 def _identity_matches(response, query: str) -> bool:
