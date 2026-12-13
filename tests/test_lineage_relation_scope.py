@@ -65,7 +65,12 @@ def test_relation_type_is_migrated_saved_and_read_back(tmp_path: Path):
     stored = {row["predicate_k"]: row["relation_type"]
               for row in lineage.predecessors(connection, "K251702")}
     assert stored["K180881"] == lineage.EXTERNAL_MEASUREMENT_PREDICATE
+    statements = []
+    connection.set_trace_callback(statements.append)
+    connection = lineage.connect(str(path))
     connection.close()
+    assert not any("update k510_lineage" in statement.lower() for statement in statements), (
+        "the one-time migration must not write on subsequent connections")
 
 
 def test_indexed_json_is_not_relabelled_a_document_claim(tmp_path: Path):
