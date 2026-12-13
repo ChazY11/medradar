@@ -67,6 +67,10 @@ def is_fda_source_url(url: str) -> bool:
         return False
     if parsed.hostname not in FDA_SOURCE_HOSTS:
         return False
+    # 第 562 轮：带非标准端口的链接（https://www.accessdata.fda.gov:8080/...?source_url=K1）
+    # 主机名与参数都合规，但端口指向的不是 FDA 的公开原件服务，点开拿不到原始公告。
+    if parsed.port is not None:
+        return False
     return bool(parse_qs(parsed.query).get("source_url"))
 
 
