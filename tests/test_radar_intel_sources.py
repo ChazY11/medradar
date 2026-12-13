@@ -10966,6 +10966,15 @@ def test_the_nightly_script_is_executable_by_a_real_shell(tmp_path):
     sh = shutil.which("sh") or shutil.which("dash") or shutil.which("bash")
     if sh is None:
         return
+    # 第 326 轮：Windows 上 `which("sh")` 会解析到 `C:\WINDOWS\system32\bash.EXE`——那是 WSL 的
+    # 启动存根，没装发行版时它对任何输入都返回非零并打印一段 UTF-16 的"未安装发行版"。
+    # 这不是脚本的错，但会让这条测试在任何一次本地全量运行里假红，进而掩盖真正的语法错误。
+    # 所以先用一句空脚本证明这个 shell **真的能跑**；跑不了就跳过。
+    probe = subprocess.run([sh, "-c", "exit 0"], capture_output=True, timeout=60)
+    if probe.returncode != 0:
+        import pytest as _pytest
+
+        _pytest.skip(f"这个 shell 不能执行脚本（{sh}），跳过真实解析验证")
     done = subprocess.run([sh, "-n", str(script)], capture_output=True, text=True, timeout=120)
     assert done.returncode == 0, done.stderr[-300:]
 

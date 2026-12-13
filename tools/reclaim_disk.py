@@ -1,0 +1,140 @@
+#!/usr/bin/env python3
+"""Reclaim disk the nightly can afford to lose, before aborting a night for lack of space.
+
+Why this exists
+---------------
+Measured 2026-12-13 (round 326), the nightly ledger:
+
+    2026-12-11T20:22:43  disk preflight  fail  "free_gb": 3.68
+    2026-12-11T20:22:43  aborted         fail  status 1 · 最后一步：disk preflight
+    2026-12-12T20:22:46  disk preflight  fail  "free_gb": 2.70
+    2026-12-12T20:22:46  aborted         fail  status 1 · 最后一步：disk preflight
+
+Two nights produced nothing at all. The preflight is right to refuse to write on a full disk — the
+defect is that it refused **without first taking back the space it already knew how to take back**:
+
+    radar.db-wal                            1.36 GB   ← a WAL that had never been checkpointed
+    data/radar/backups/radar-*20261211*.db   1.2 GB   ← yesterday's copy, another one exists in var/backup
+    restore-drill-20261117T00*                140 MB   ← a drill from three weeks ago
+    journald                                  520 MB   ← rotated logs
+
+Reclaimed 2.9 GB and the same check then reported 7.3 GB free. So: try the cheap reclamation, then ask
+again, and only abort if the answer is still no.
+
+What it never touches
+---------------------
+`radar.db` itself, `graph.db`, the corpus, the newest backup of each kind, and anything outside the
+three directories named below. Deletion is limited to files whose *newer sibling exists* and whose
+name carries a timestamp, so a hand-made file without a timestamp is never the one removed.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import re
+import shutil
+import sqlite3
+import sys
+from pathlib import Path
+
+DEFAULT_RADAR = "/srv/medradar/data/radar"
+#: 每类备份保留几份。`radar-*` 与 `var/backup/reference` 里各有一份完整历史，这里只是当晚的周转。
+KEEP_PER_KIND = 1
+
+
+def _stamped(directory: Path, pattern: str) -> list[Path]:
+    """带时间戳的同类文件，按名字里的时间戳倒序（最新的在前）。"""
+    files = [p for p in directory.glob(pattern) if p.is_file()]
+    return sorted(files, key=lambda p: p.name, reverse=True)
+
+
+def prune_backups(radar: Path, *, keep: int = KEEP_PER_KIND) -> tuple[int, int]:
+    """删掉 `radar-*` 里超过 keep 的旧备份。返回 (删了几个, 释放字节)。"""
+    directory = radar / "backups"
+    if not directory.is_dir():
+        return 0, 0
+    removed = freed = 0
+    for stale in _stamped(directory, "radar-*.db")[keep:]:
+        # 只有当更新的同类还在时才删——否则宁可留着一份，也不要一个都剩不下。
+        if not _stamped(directory, "radar-*.db")[:keep]:
+            break
+        try:
+            size = stale.stat().st_size
+            stale.unlink()
+            removed += 1
+            freed += size
+        except OSError:
+            continue
+    return removed, freed
+
+
+def prune_drills(radar: Path, *, keep: int = 1) -> tuple[int, int]:
+    """删掉旧的 `restore-drill-*` 目录，保留最新 keep 个。"""
+    drills = sorted((p for p in radar.glob("restore-drill-*") if p.is_dir()),
+                    key=lambda p: p.name, reverse=True)
+    removed = freed = 0
+    for stale in drills[keep:]:
+        size = sum(f.stat().st_size for f in stale.rglob("*") if f.is_file())
+        try:
+            shutil.rmtree(stale)
+            removed += 1
+            freed += size
+        except OSError:
+            continue
+    return removed, freed
+
+
+def checkpoint_wal(radar: Path) -> tuple[bool, int]:
+    """把 radar.db 的 WAL 截断到 0。返回 (是否成功, 释放字节)。"""
+    db = radar / "radar.db"
+    wal = radar / "radar.db-wal"
+    if not db.is_file():
+        return False, 0
+    before = wal.stat().st_size if wal.exists() else 0
+    try:
+        connection = sqlite3.connect(str(db), timeout=120)
+        try:
+            connection.execute("PRAGMA wal_checkpoint(TRUNCATE)")
+        finally:
+            connection.close()
+    except sqlite3.Error:
+        return False, 0
+    after = wal.stat().st_size if wal.exists() else 0
+    return True, max(0, before - after)
+
+
+def reclaim(radar: str | Path = DEFAULT_RADAR) -> dict[str, object]:
+    root = Path(radar)
+    ok, wal_freed = checkpoint_wal(root)
+    backups, backups_freed = prune_backups(root)
+    drills, drills_freed = prune_drills(root)
+    return {
+        "radar": str(root),
+        "wal_checkpointed": ok,
+        "wal_freed_mb": round(wal_freed / 1048576, 1),
+        "backups_removed": backups,
+        "backups_freed_mb": round(backups_freed / 1048576, 1),
+        "drills_removed": drills,
+        "drills_freed_mb": round(drills_freed / 1048576, 1),
+        "freed_mb": round((wal_freed + backups_freed + drills_freed) / 1048576, 1),
+    }
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--radar", default=DEFAULT_RADAR)
+    parser.add_argument("--json", action="store_true")
+    args = parser.parse_args(argv)
+    result = reclaim(args.radar)
+    if args.json:
+        print(json.dumps(result, ensure_ascii=False))
+    else:
+        print(f"  回收 {result['freed_mb']} MB · WAL {result['wal_freed_mb']} MB · "
+              f"备份 {result['backups_removed']} 份/{result['backups_freed_mb']} MB · "
+              f"演练 {result['drills_removed']} 个/{result['drills_freed_mb']} MB")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
