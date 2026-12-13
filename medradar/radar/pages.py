@@ -5122,7 +5122,7 @@ def device_dossier(timeline: Any, *, query: str, store: Any = None,
                 + shape_note
                 # A Chinese name cannot match an English legal name, and saying only "not in the
                 # register" leaves the reader thinking the product has never heard of the company.
-                + (_cjk_hint(query, action="/search") if _looks_chinese(query) else "")
+                + (_cjk_hint(query, action="/device") if _looks_chinese(query) else "")
                 # Every gap this search recorded, not just "not in the register". A name scan that hit
                 # its time budget means the answer is "we stopped looking", which is a different claim
                 # from "it is not there" - and the hardcoded code below used to hide exactly that.
