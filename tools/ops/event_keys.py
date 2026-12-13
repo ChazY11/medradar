@@ -47,6 +47,19 @@ def _slug(url: str) -> str:
     return path.rsplit("/", 1)[-1]
 
 
+def _fragment(url: str) -> str:
+    """URL 里的 `#anchor`：MHRA 的周索引页用它指向单条公告。
+
+    实测 2026-12-13：42 条 MHRA 事件里 **38 条**指向 `field-safety-notices-30-november-to-4-december-2026`，
+    区别只在 `#arrow-inte…` 这样的片段上。只取路径末段会让 38 条事件**共用同一个键**——它们在库里看起来是
+    同一条新闻，而实际是 38 条不同公告。
+    """
+    if "#" not in url:
+        return ""
+    return url.split("#", 1)[1].strip().rstrip("/")
+
+
+
 def record_key(evidence: str, title: str, source_id: str) -> tuple[str | None, str | None]:
     """`(scheme, key)` for the record this event is about, or `(None, None)` when the shape is unknown."""
     text = f"{evidence or ''} {title or ''}"
@@ -69,6 +82,10 @@ def record_key(evidence: str, title: str, source_id: str) -> tuple[str | None, s
         return "FDA", fda.group(1).upper()
 
     if source_id.startswith("mhra") or "gov.uk" in url:
+        # 片段优先：周索引页靠 `#anchor` 指到单条公告，只取路径末段会让多条事件共用一个键。
+        fragment = _fragment(url)
+        if fragment:
+            return "MHRA", fragment
         slug = _slug(url)
         if slug:
             return "MHRA", slug
