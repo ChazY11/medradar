@@ -195,3 +195,48 @@
 - 本轮没有新增语料（同一批主题已入库，只刷新了摘要）：papers 6,716 / abstracts 1,242 不变；
 - `waveguide` 仍为 0（写法：文献多写 `wave guide`）；
 - 采集仍需限速（全局限速 0.35 s），并发上限 8——再高会被接口拖慢，不是被 CPU 限制。
+
+## 十、337–338 轮：六族计划、家族加深，以及 E 网络被四道门挡住
+
+### 337 轮：把检索式变成仓库里的计划
+
+`docs/radar/CORPUS_QUERIES.json`（21 条，六个器械族，每族带中文标签）+ `--queries-file`。
+治理上登记为 `curated_configuration / GREEN / synthetic`——是"人写的规则"，不是抓来的观测。
+
+一次跑完六族（并发 6，每式 60 条）：papers 6,716 → **7,287**、abstracts 1,242 → **1,774**，
+耗时 358 s（约 17 s/条检索式，336 轮是 ~49 s/条）。四线命中 164 → **253**，`anastomotic leak` 57 → **134**。
+
+### 338 轮：家族加深，和一次「样本饱和」的发现
+
+专利源探测（服务器实测，全部不可用）：
+
+| 源 | 结果 |
+|---|---|
+| PatentsView 旧接口 `api.patentsview.org` | 返回 HTML（已下线） |
+| Google Patents XHR | **503** |
+| EPO OPS | **403**（需 key） |
+| USPTO PatFT 端点 | 404 |
+
+**E 网络要一把免费 key 才能开**（PatentsView 新接口需自助申请）。所以本轮转向 D 网络加深，并加 `--families`
+（按家族跑、家族名打错时报错并列出可选值）。
+
+加深两族（超声波 + 血管闭合，每式 250 条）：papers 7,287 → **7,463**、abstracts 1,774 → **1,943**，312 s。
+
+**十个术语一条没动（253 → 253）。** 不是入库无效——换贴新增语料的词再测：
+
+```
+harmonic scalpel        74 篇    ligasure              61 篇
+circular stapler        40 篇    staple line           20 篇
+electrothermal bipolar  13 篇    electrosurgical gen.   3 篇
+```
+
+**结论：这十个术语的样本已经饱和**，它测的是"最常用的十个词有没有内容"，不是"语料够不够"。
+下次评测必须换成**按族取词**，否则再加一万篇也是 253。
+
+### 338 轮的另一件事：测试文件从没进 main
+
+`tests/test_the_corpus_plan_is_versioned_in_the_repo.py` 在 337 轮发布时被我挤掉了——第二次发布把 expect
+列表收窄成 3 个路径，测试文件不在其中，分支被覆盖，测试消失而 PR 仍显示合并成功。
+338 轮已补回（10 个测试，含家族过滤）。
+
+**教训**：发布脚本的"文件清单"就是交付范围，改清单等于改交付内容，必须与 PR 说明一致。
