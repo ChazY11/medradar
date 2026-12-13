@@ -15941,7 +15941,10 @@ def test_a_chinese_category_word_is_translated_and_the_tables_size_is_stated():
     「注册表是英文名」 - true and useless. Translating the word works: measured pacemaker 14 hits, stent 298, surgical robot 113."""
     from medradar.radar.aliases import CATEGORY_ALIASES, lookup_category
 
-    assert len(CATEGORY_ALIASES) == 26
+    # 第 327 轮：这张表原来 26 行，覆盖起搏器/支架/导管，**外科能量与吻合领域一条都没有**——
+    # 于是「超声刀」「吻合器」不是被理解错，而是压根不在表里。补了 16 条后是 42 行。
+    # 断言仍然钉死具体数字：这张表要能被数出来，覆盖度才不会被当成完备性。
+    assert len(CATEGORY_ALIASES) == 42
     # Longest match first, and one query yields one keyword per English term.
     assert [h["english"] for h in lookup_category("心脏支架")] == ["stent"]
     assert [h["english"] for h in lookup_category("起搏器")] == ["pacemaker"]
