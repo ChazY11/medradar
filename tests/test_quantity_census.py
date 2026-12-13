@@ -170,6 +170,29 @@ def test_fda_source_hosts_are_real_fda_domains():
         assert "://" not in host and "/" not in host, host
 
 
+def test_fda_source_url_carries_real_parameter():
+    """#790：原件链接必须带真实 source_url 参数，不能只给裸域名。
+
+    第 544 轮：第 513/525 轮只守住了主机名白名单，但白名单里的裸域名
+    （如 https://www.accessdata.fda.gov）点开是首页，不是原始公告。
+    这里守住「带 source_url 查询参数」这一判据，防止修复退化成裸域名。
+    """
+    from urllib.parse import parse_qs, urlparse
+    from medradar.radar.source_health import FDA_SOURCE_HOSTS
+
+    # 一个合规的原件链接：主机在白名单内，且带 source_url 参数。
+    good = "https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfMAUDE/detail.cfm?source_url=K263827"
+    parsed = urlparse(good)
+    assert parsed.hostname in FDA_SOURCE_HOSTS, parsed.hostname
+    assert parse_qs(parsed.query).get("source_url"), "原件链接必须带 source_url 参数"
+
+    # 裸域名：主机合规但无参数，必须被识别为不合格。
+    bare = "https://www.accessdata.fda.gov"
+    bare_parsed = urlparse(bare)
+    assert bare_parsed.hostname in FDA_SOURCE_HOSTS
+    assert not parse_qs(bare_parsed.query).get("source_url"), "裸域名不得算作原件链接"
+
+
 def test_checked_nouns_missing_file_returns_empty(tmp_path):
     """检查器文件不存在时 checked_nouns 必须返回空集，而不是抛错。
 
