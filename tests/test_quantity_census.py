@@ -45,6 +45,18 @@ def test_quantity_rows_keeps_noun_without_measure_word():
     assert rows[0]["noun"] == "注册证", rows[0]
 
 
+def test_quantity_rows_bold_number_stays_strong():
+    """粗体数量必须标 strong=yes，不能被 _PLAIN 的重复匹配降级。
+
+    第 419 轮：_QUANTITY 先扫到「<b>42</b> 个注册证」记 strong=yes，
+    _PLAIN 的 (?<![\\d,]) 在「<b>42</b>」后仍能匹配到 42，key 相同被去重，
+    但若页面同时有粗体与普通两处，strong 标记会以先到者为准——必须固定粗体优先。
+    """
+    rows = quantity_rows("<p><b>42</b> 个注册证</p>")
+    assert rows, rows
+    assert rows[0]["strong"] == "yes", rows[0]
+
+
 def test_census_marks_basis_unusable_when_checker_empty(tmp_path):
     """检查器认不出名词时，census 必须自报 basis_usable=False。
 
