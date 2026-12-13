@@ -94,6 +94,7 @@ def install(pages_router):
             route.endpoint = guarded
         return router
 
+    guarded_factory.__wrapped__ = pages_router
     return guarded_factory
 
 
