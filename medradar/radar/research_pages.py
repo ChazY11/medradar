@@ -154,6 +154,11 @@ def detail_body(ledger_path: str | Path, subject: str) -> str | None:
             if section.get("gap"):
                 parts.append('<p class="small muted">本节没有可核验的原件链接：'
                              '原因见上方缺口说明，不是页面漏渲染。</p>')
+            elif section.get("evidence"):
+                # 有函件事实（fda_letter_fact）时 evidence 非空、status 为 present，
+                # 但原件链接仍可能缺——写明「有官方陈述、无摘要」，别让读者以为漏了链接。
+                parts.append('<p class="small muted">本节依据 FDA 函件原文，本库无摘要；'
+                             '原件链接见上方证据来源。</p>')
             else:
                 parts.append('<p class="small muted">本节没有可核验的原件链接：'
                              '本库持有该提交号的文件，但尚未抽出可核验的正文段落或函件事实。</p>')
