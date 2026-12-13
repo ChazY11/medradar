@@ -149,9 +149,14 @@ def detail_body(ledger_path: str | Path, subject: str) -> str | None:
                          + "".join(items) + "</ul>")
         elif section.get("id") == "regulatory":
             # #827：新品获准卡有事件、却没有可核验的原件链接时，读者需要知道「为什么没有」，
-            # 而不是只看到一节标题。原因已由 research.py 写进 gap，这里只把它指出来。
-            parts.append('<p class="small muted">本节没有可核验的原件链接：'
-                         '原因见上方缺口说明，不是页面漏渲染。</p>')
+            # 而不是只看到一节标题。gap 可能为空（有文件但未抽出段落），所以页面自己写明原因，
+            # 不把「为什么」全押在 gap 上。
+            if section.get("gap"):
+                parts.append('<p class="small muted">本节没有可核验的原件链接：'
+                             '原因见上方缺口说明，不是页面漏渲染。</p>')
+            else:
+                parts.append('<p class="small muted">本节没有可核验的原件链接：'
+                             '本库持有该提交号的文件，但尚未抽出可核验的正文段落或函件事实。</p>')
     parts.append('<p class="small muted">这份记录不含推断性结论：它列出能指到行的事实，'
                  '以及查不到的原因。技术原理、结构与工艺需要读原件，见「监管依据」一节。</p>')
     return "".join(parts)
