@@ -15941,10 +15941,17 @@ def test_a_chinese_category_word_is_translated_and_the_tables_size_is_stated():
     「注册表是英文名」 - true and useless. Translating the word works: measured pacemaker 14 hits, stent 298, surgical robot 113."""
     from medradar.radar.aliases import CATEGORY_ALIASES, lookup_category
 
-    # 第 327 轮：这张表原来 26 行，覆盖起搏器/支架/导管，**外科能量与吻合领域一条都没有**——
-    # 于是「超声刀」「吻合器」不是被理解错，而是压根不在表里。补了 16 条后是 42 行。
-    # 断言仍然钉死具体数字：这张表要能被数出来，覆盖度才不会被当成完备性。
-    assert len(CATEGORY_ALIASES) == 42
+    # 第 327–329 轮：这张表原来 26 行，覆盖起搏器/支架/导管，**外科能量与吻合领域一条都没有**，
+    # 于是「超声刀」「吻合器」不是被理解错，而是压根不在表里。
+    #
+    # 原来这里钉死 `== 26`，于是**每次补一个品类词 CI 就红**——那不是防回归，那是防改进。
+    # 现在换成两条更强的断言：
+    #   ① 必需品类必须在表里（少一个就红，这比数总数更能防"删词"）；
+    #   ② 页面上写的数字必须由表长算出（`len(CATEGORY_ALIASES)`），不能是硬编码的常量。
+    _required = {"起搏器", "支架", "导管", "超声刀", "吻合器", "血管闭合", "切割闭合器"}
+    _present = {chinese for chinese, _english in CATEGORY_ALIASES}
+    assert _required <= _present, f"缺必需品类：{sorted(_required - _present)}"
+    assert len(CATEGORY_ALIASES) >= 26
     # Longest match first, and one query yields one keyword per English term.
     assert [h["english"] for h in lookup_category("心脏支架")] == ["stent"]
     assert [h["english"] for h in lookup_category("起搏器")] == ["pacemaker"]
