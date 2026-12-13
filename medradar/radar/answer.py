@@ -138,7 +138,10 @@ def search(store: Any, query: str, *, sample: int = 5) -> dict[str, Any]:
             collapsed = int(raw) - int(total)
             note = (f"按 NCT 去重：{int(total):,} 个试验。表里是 {int(raw):,} 行——同一试验在多个查询名下各存一行，"
                     f"合并掉的 {collapsed:,} 行不是新试验。" if collapsed > 0 else "")
-            lane("trials", int(total), rows, href=f"/trials?q={text}", note=note or None)
+            _scope = ("试验线查标题与申办方；表里没有简要说明列，所以 0 表示「这两列里没有」，"
+                      "不代表没有相关试验。")
+            lane("trials", int(total), rows, href=f"/trials?q={text}",
+                 note="；".join(part for part in (note, _scope) if part))
     except Exception as error:  # noqa: BLE001
         lane("trials", None, [], note=f"这条线读不出来：{type(error).__name__}")
 
@@ -150,7 +153,9 @@ def search(store: Any, query: str, *, sample: int = 5) -> dict[str, Any]:
                 for title, journal, published in store.conn.execute(
                     "SELECT title, journal, published_at FROM paper_meta"
                     " WHERE title LIKE ? ORDER BY published_at DESC LIMIT ?", (pattern, sample))]
-        lane("papers", int(total), rows, href=f"/preprints?q={text}")
+        lane("papers", int(total), rows, href=f"/preprints?q={text}",
+             note="论文线只查标题：**我们没有存摘要**（paper_meta 只有 title/journal/published_at），"
+                  "所以 0 表示「标题里没有」，不代表这项研究不存在。")
     except Exception as error:  # noqa: BLE001
         lane("papers", None, [], note=f"这条线读不出来：{type(error).__name__}")
 
@@ -158,20 +163,25 @@ def search(store: Any, query: str, *, sample: int = 5) -> dict[str, Any]:
     try:
         # LIKE on the organisation name, applicant rows only: an exact-name lookup answered 0 for 「Biomet」 while the
         # table held "ZIMMER BIOMET SPINE" (measured 2026-11-30).
+        # 第 331 轮：原来只匹配申请人（受让人），于是「burst pressure」「transducer」这类工程术语必然是 0——
+        # 术语不会出现在受让人名里。`bulk_patent.title` 就在同一张 JOIN 上，没有理由不查。
+        _pattern = f"%{text.upper()}%"
         total = int(store.conn.execute(
-            "SELECT COUNT(DISTINCT patent_id) FROM bulk_patent_assignee"
-            " WHERE organization_norm LIKE ? AND COALESCE(assignee_type,'applicant') <> 'query_matched'",
-            (f"%{text.upper()}%",)).fetchone()[0])
+            "SELECT COUNT(DISTINCT a.patent_id) FROM bulk_patent_assignee a"
+            " JOIN bulk_patent p ON p.patent_id = a.patent_id"
+            " WHERE (a.organization_norm LIKE ? OR UPPER(p.title) LIKE ?)"
+            "   AND COALESCE(a.assignee_type,'applicant') <> 'query_matched'",
+            (_pattern, _pattern)).fetchone()[0])
         rows = [{"title": str(title or "")[:160], "extra": f"{org} · {str(date or '')[:10]}"}
                 for title, org, date in store.conn.execute(
                     "SELECT p.title, a.organization_norm, p.patent_date"
                     " FROM bulk_patent_assignee a JOIN bulk_patent p ON p.patent_id = a.patent_id"
-                    " WHERE a.organization_norm LIKE ?"
+                    " WHERE (a.organization_norm LIKE ? OR UPPER(p.title) LIKE ?)"
                     "   AND COALESCE(a.assignee_type,'applicant') <> 'query_matched'"
-                    " ORDER BY p.patent_date DESC LIMIT ?", (f"%{text.upper()}%", sample))]
+                    " ORDER BY p.patent_date DESC LIMIT ?", (_pattern, _pattern, sample))]
         lane("patents", total, rows, href=f"/sources",
-             note="专利线只收了申请人字段明确的记录，检索命中的那批不计入；"
-                  "所以这里的 0 通常表示「还没覆盖到」，不是「没有专利」。")
+             note="专利线查的是申请人（受让人）与标题；只收了申请人字段明确的记录，"
+                  "检索命中的那批不计入；所以这里的 0 通常表示「还没覆盖到」，不是「没有专利」。")
     except Exception as error:  # noqa: BLE001
         lane("patents", None, [], note=f"这条线读不出来：{type(error).__name__}")
 
