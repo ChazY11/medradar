@@ -63,6 +63,16 @@ def find_tesseract() -> str | None:
     return None
 
 
+def needs_ocr(payload: dict) -> bool:
+    """Image-only filings and shifted-font filings whose recovered text lost the digits.
+
+    K263827 has a text layer, so the old ``no_text_layer`` filter skipped it. Its shifted font
+    leaves the predicate K number unreadable even though the PDF visibly contains K262165. OCR is
+    the appropriate recovery for both source conditions; ordinary publisher text is left alone.
+    """
+    return payload.get("status") == "no_text_layer" or bool(payload.get("text_was_shifted"))
+
+
 def ocr_pdf(data: bytes, *, engine: str, max_pages: int = MAX_PAGES,
             timeout: float = 60.0) -> dict:
     """Render each page and OCR it. Returns text plus what it actually managed to read."""
@@ -153,8 +163,9 @@ def probe(k_number: str, target: Path, engine: str) -> int:
     return 0 if text else 1
 
 
-def convert(target: Path, *, limit: int | None, engine: str, rate: float) -> int:
-    """OCR every sidecar still marked ``no_text_layer`` and upgrade it in place."""
+def convert(target: Path, *, limit: int | None, engine: str, rate: float,
+            only_k: set[str] | None = None) -> int:
+    """OCR sidecars that need recovery, optionally restricted to explicit K numbers."""
     import pypdfium2  # noqa: F401 - fail early if the rasteriser is missing
 
     from medradar.radar.documents import derive_510k_pdf_url, split_sections
@@ -172,9 +183,11 @@ def convert(target: Path, *, limit: int | None, engine: str, rate: float) -> int
             payload = json.loads(path.read_text(encoding="utf-8"))
         except (OSError, ValueError):
             continue
-        if payload.get("status") == "no_text_layer":
+        identifier = str(payload.get("identifier") or "").strip().upper()
+        if needs_ocr(payload) and (only_k is None or identifier in only_k):
             pending.append((path, payload))
-    print(f"scanned documents pending OCR: {len(pending):,}")
+    print(f"documents pending OCR: {len(pending):,}"
+          + (f" (filtered to {len(only_k)} requested K numbers)" if only_k is not None else ""))
     if limit is not None:
         pending = pending[:limit]
 
@@ -188,7 +201,10 @@ def convert(target: Path, *, limit: int | None, engine: str, rate: float) -> int
             if result.status != 200 or not result.payload:
                 stats["fetch_failed"] += 1
                 continue
-            outcome = ocr_pdf(result.payload, engine=engine)
+            # A shifted document already had a full text layer; replacing it with only the
+            # default first eight OCR pages would destroy later evidence. Recover all pages.
+            outcome = ocr_pdf(result.payload, engine=engine,
+                              max_pages=64 if payload.get("text_was_shifted") else MAX_PAGES)
             text = outcome["text"]
             if not text:
                 stats["ocr_empty"] += 1
@@ -233,6 +249,8 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--target", default=r"D:\DEPPSKK\_intel\corpus510k")
     parser.add_argument("--probe", help="a K number to try first")
+    parser.add_argument("--only-k", action="append",
+                        help="OCR only this K number; repeat for a targeted recovery set")
     parser.add_argument("--limit", type=int)
     parser.add_argument("--rate", type=float, default=2.0,
                         help="requests/second against accessdata.fda.gov")
@@ -248,7 +266,9 @@ def main() -> int:
 
     if args.probe:
         return probe(args.probe.upper(), Path(args.target), engine)
-    return convert(Path(args.target), limit=args.limit, engine=engine, rate=args.rate)
+    only_k = {str(value).strip().upper() for value in args.only_k} if args.only_k else None
+    return convert(Path(args.target), limit=args.limit, engine=engine, rate=args.rate,
+                   only_k=only_k)
 
 
 if __name__ == "__main__":
