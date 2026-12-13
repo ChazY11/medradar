@@ -134,6 +134,25 @@ CATEGORY_ALIASES: tuple[tuple[str, str], ...] = (
     ("助听器", "hearing aid"),
     ("隐形眼镜", "contact lens"),
     ("血压计", "blood pressure monitor"),
+    # 第 327 轮（创始人反馈「中文搜不到产品类目」）。实测：品类别名表覆盖起搏器/支架/导管，
+    # 但整个外科能量与吻合领域 **一条都没有**——所以「超声刀」「吻合器」不是被理解错了，
+    # 而是压根没进索引。下面这些词都必须能落到 FDA 产品码上（见 CATEGORY_PRODUCT_CODES）。
+    ("超声刀", "ultrasonic surgical device"),
+    ("超声外科器械", "ultrasonic surgical device"),
+    ("超声切割", "ultrasonic surgical device"),
+    ("超声凝闭", "ultrasonic surgical device"),
+    ("吻合器", "surgical stapler"),
+    ("外科吻合器", "surgical stapler"),
+    ("切割吻合器", "linear cutter stapler"),
+    ("管型吻合器", "circular stapler"),
+    ("圆形吻合器", "circular stapler"),
+    ("血管闭合器", "vessel sealing device"),
+    ("血管闭合", "vessel sealing device"),
+    ("电外科", "electrosurgical device"),
+    ("双极电凝", "bipolar electrosurgical device"),
+    ("钉仓", "stapler reload"),
+    ("钉匣", "stapler reload"),
+    ("吻合钉", "surgical staple"),
 )
 
 
@@ -172,4 +191,75 @@ def lookup_specialty(text: str) -> list[dict[str, str]]:
     return sorted(hits, key=lambda item: -len(item["chinese"]))
 
 
-__all__ = ["ALIASES", "SPECIALTY_ALIASES", "has_cjk", "lookup", "lookup_specialty"]
+
+#: 品类 → FDA 产品码。**这是「搜品类」缺失的那一级**：品类词必须落到一个可查询的键上，
+#: 而 MedRadar 的器械就是按产品码组织的（LFL 超声外科器械、GEI 电外科、GDW 可植入钉、GAG 外科吻合器）。
+#: 多个码按「用户最可能想看的那一个」排在前面：吻合器先给器械（GAG），钉仓/吻合钉才给可植入钉（GDW）。
+#: 每个码都用 FDA 列名页核过（见 E01/E05/E06/E07）。
+CATEGORY_PRODUCT_CODES: tuple[tuple[str, str, tuple[str, ...], tuple[str, ...]], ...] = (
+    # (canonical, 中文标签, 产品码, 英文关键词)
+    ("ultrasonic surgical device", "超声外科器械", ("LFL",), ("ultrasonic", "harmonic", "sonicision")),
+    ("surgical stapler", "吻合器", ("GAG", "GDW"), ("stapler", "stapling", "echelon", "endo gia", "tri-staple")),
+    ("linear cutter stapler", "切割吻合器", ("GAG", "GDW"), ("linear cutter", "linear stapler")),
+    ("circular stapler", "管型/圆形吻合器", ("GAG", "GDW"),
+     ("circular stapler", "circular", "signia", "echelon circular")),
+    ("vessel sealing device", "血管闭合", ("GEI",), ("vessel sealing", "ligasure", "sealer", "divider")),
+    ("electrosurgical device", "电外科", ("GEI",), ("electrosurgical", "electrosurgery", "force triad")),
+    ("bipolar electrosurgical device", "双极电凝", ("GEI",), ("bipolar", "advanced bipolar")),
+    ("stapler reload", "钉仓/钉匣", ("GDW",), ("reload", "reloads", "cartridge")),
+    ("surgical staple", "吻合钉", ("GDW",), ("staple", "staples")),
+)
+
+
+def lookup_product_codes(text: str) -> list[dict[str, object]]:
+    """Category words in `text` → the FDA product codes that answer them.
+
+    中文走 `CATEGORY_ALIASES` 的别名（最长优先，「切割吻合器」不会被当成「吻合器」）；
+    英文走每个品类自带的关键词表（`ultrasonic`、`stapler`、`ligasure`…）——
+    实测第一版只匹配整串 canonical，导致英文品类词仍然搜不到，等于没修。
+    结果按产品码去重：一个品类下匹配到两条中文词时，读者只需要一个入口。
+    """
+    from . import quiet
+
+    try:
+        wanted = " ".join(str(text or "").split())
+    except Exception as error:  # noqa: BLE001 - an unreadable query is no match
+        quiet.note("lookup_product_codes@aliases", error)
+        return []
+    if not wanted:
+        return []
+
+    wanted_lower = wanted.lower()
+    hits: list[dict[str, object]] = []
+    seen_codes: set[tuple[str, ...]] = set()
+
+    def _add(chinese: str, canonical: str, label: str, codes: tuple[str, ...]) -> None:
+        key = tuple(codes)
+        # 已经被更宽的品类覆盖的码不再单列：搜 stapler 时「吻合器 GAG+GDW」之后
+        # 再来一条「吻合钉 GDW」是同一个入口，只会让结果看起来杂乱。
+        if key in seen_codes or any(set(key) <= set(existing) for existing in seen_codes):
+            return
+        seen_codes.add(key)
+        hits.append({"chinese": chinese, "english": canonical, "label": label, "codes": list(codes)})
+
+    # 1) 中文别名（最长优先）
+    for chinese, english in sorted(CATEGORY_ALIASES, key=lambda pair: -len(pair[0])):
+        if not chinese or chinese not in wanted or len(hits) >= 3:
+            continue
+        for canonical, label, codes, _terms in CATEGORY_PRODUCT_CODES:
+            if english == canonical:
+                _add(chinese, canonical, label, codes)
+                break
+
+    # 2) 英文关键词（用户直接敲 ultrasonic / stapler / ligasure 也要能到同一处）
+    for canonical, label, codes, terms in CATEGORY_PRODUCT_CODES:
+        if len(hits) >= 3:
+            break
+        if any(term in wanted_lower for term in terms):
+            _add("", canonical, label, codes)
+
+    return hits
+
+
+__all__ = ["ALIASES", "CATEGORY_ALIASES", "CATEGORY_PRODUCT_CODES", "SPECIALTY_ALIASES",
+           "has_cjk", "lookup", "lookup_category", "lookup_product_codes", "lookup_specialty"]

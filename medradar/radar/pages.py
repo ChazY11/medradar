@@ -15140,6 +15140,7 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
         except Exception as error:  # noqa: BLE001 - no bucket list, fall through
             quiet.note("search_view@4527", error)
 
+
         # A company name has its own page, and the device search was sending it to one arbitrary product: measured 2026-11-29 and again
         # on 2026-12-02, "Medtronic" landed on INFINITY™ Occipitocervical Upper Thoracic System reporting 0 批文 0 规格 0 失效, while
         # 45,433 devices and 53,128 failure records sat one URL away. The match is now family-aware (`_company_shaped`), because no company
@@ -15175,6 +15176,22 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
                     # English corpus. Translating the word and searching the English term works - measured 14–298 hits per term - so the
                     # four-lane page gets the translation, with the table's size stated there.
                     try:
+                        # 第 327 轮（创始人：「我想搜一个产品类目，中文搜不到」）。实测 13 组中英对照查询：
+                        # 超声刀 / 吻合器 / 血管闭合 与 ultrasonic / stapler / vessel sealing **全部「没有找到」**，
+                        # 能命中的只有厂商名。根因不是中文，而是品类词没有落到可查询的键上——
+                        # MedRadar 的器械按 FDA 产品码组织（LFL / GEI / GAG / GDW），而这条桥不存在。
+                        # 顺序很关键：**先**产品码（落到器械列表），**再**原有的 /answer 翻译通道
+                        # （起搏器/支架这类没有产品码映射的品类继续走它）。
+                        try:
+                            from .aliases import lookup_product_codes as _product_codes
+
+                            _by_code = _product_codes(text)
+                        except Exception as error:  # noqa: BLE001 - no bridge, fall through
+                            quiet.note("search_product_code@327", error)
+                            _by_code = []
+                        if _by_code:
+                            _primary = str(_by_code[0]["codes"][0])
+                            return RedirectResponse(f"/code?name={quote(_primary)}", status_code=303)
                         from .aliases import lookup_category as _category_lookup
 
                         _cats = _category_lookup(text)
