@@ -206,12 +206,13 @@ def connect(path: str) -> sqlite3.Connection:
         connection.execute(
             "ALTER TABLE k510_lineage ADD COLUMN relation_type TEXT NOT NULL "
             "DEFAULT 'regulatory_predicate'")
-    # Existing index-only rows must not inherit the document-claim default. Their source is
-    # the openFDA index, not a sentence in the archived filing.
-    connection.execute(
-        "UPDATE k510_lineage SET relation_type = ? WHERE source = 'nightly_json'",
-        (INDEXED_ASSOCIATION,),
-    )
+        # Existing index-only rows must not inherit the document-claim default. Their source is
+        # the openFDA index, not a sentence in the archived filing. Run only during this one-time
+        # migration, never on an ordinary read-only page connection.
+        connection.execute(
+            "UPDATE k510_lineage SET relation_type = ? WHERE source = 'nightly_json'",
+            (INDEXED_ASSOCIATION,),
+        )
     connection.commit()
     return connection
 
