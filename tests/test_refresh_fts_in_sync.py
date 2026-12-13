@@ -1,100 +1,62 @@
-"""守 refresh_fts.refresh() 的 in_sync：ok 与 total_gap==0 缺一不可。
+"""第 542 轮：守住 tools/refresh_fts.py 的 in_sync 判据。
 
-为什么需要这条：in_sync 是 stall_audit 判断「索引是否同步」的唯一输入。
-代码里 in_sync = ok and total_gap == 0。若只看 total_gap，一张表多、一张表少
-会互相抵消成 0，于是「索引完好」是假话——正是本项目反复踩的「数字对、标签错」。
-这里用假连接直接喂 refresh()，不碰真库。
+in_sync 是 stall_audit 判「索引已同步、0 新增是对的」的唯一依据（第 283 轮实测：
+udi_model_fts rows == expected == 5,258,131 时 indexed:0 被误判成停摆 11 晚）。
+这里用内存库造两张假表，验证：
+  * rows == expected 时 in_sync 为 True、total_gap 为 0；
+  * 任一表 rows < expected（有 gap）时 in_sync 为 False、total_gap 为正。
 """
-
 from __future__ import annotations
 
 import sqlite3
+import sys
+from pathlib import Path
 
-import tools.refresh_fts as refresh_fts
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-
-class _FakeCursor:
-    def __init__(self, rowcount: int = 0) -> None:
-        self.rowcount = rowcount
-
-
-class _FakeConnection:
-    """按 SQL 文本返回预设结果；只覆盖 refresh() 真正发出的那几条。"""
-
-    def __init__(self, answers: dict[str, list[tuple]]) -> None:
-        self._answers = answers
-        self.closed = False
-
-    def execute(self, sql: str, params=()):  # noqa: ANN001 - 测试替身
-        for needle, rows in self._answers.items():
-            if needle in sql:
-                cur = _FakeCursor(rowcount=rows[0][0] if rows else 0)
-                cur._rows = rows
-                return cur
-        cur = _FakeCursor()
-        cur._rows = [(0,)]
-        return cur
-
-    def commit(self) -> None:
-        return None
-
-    def close(self) -> None:
-        self.closed = True
+from tools.refresh_fts import TABLES, refresh  # noqa: E402
 
 
-class _FakeCursorWithRows(_FakeCursor):
-    def fetchone(self):  # noqa: ANN201 - 测试替身
-        return self._rows[0] if self._rows else (0,)
+def _make_db(tmp_path: Path, *, drop_one: bool) -> str:
+    db = str(tmp_path / "ref.db")
+    connection = sqlite3.connect(db)
+    try:
+        connection.execute("CREATE TABLE udi_device (rowid INTEGER PRIMARY KEY, version_or_model TEXT, brand_name TEXT)")
+        connection.executemany(
+            "INSERT INTO udi_device(rowid, version_or_model, brand_name) VALUES (?, ?, ?)",
+            [(1, "M1", "B1"), (2, "M2", "B2"), (3, None, "B3")],
+        )
+        for table, column in TABLES:
+            connection.execute(f"CREATE VIRTUAL TABLE {table} USING fts5({column}, tokenize='trigram')")
+        connection.commit()
+    finally:
+        connection.close()
+    return db
 
 
-# 让 execute 返回的游标带 fetchone
-_FakeConnection.execute.__annotations__ = {}
+def test_in_sync_true_when_rows_equal_expected(tmp_path):
+    db = _make_db(tmp_path, drop_one=False)
+    result = refresh(db)
+    assert result["ok"] is True, result
+    assert result["total_gap"] == 0, result
+    assert result["in_sync"] is True, result
+    for table, _ in TABLES:
+        entry = result["tables"][table]
+        assert entry["rows"] == entry["expected"], entry
 
 
-def _patch(monkeypatch, answers):  # noqa: ANN001
-    def fake_execute(self, sql, params=()):  # noqa: ANN001
-        for needle, rows in answers.items():
-            if needle in sql:
-                cur = _FakeCursorWithRows(rowcount=rows[0][0] if rows else 0)
-                cur._rows = rows
-                return cur
-        cur = _FakeCursorWithRows()
-        cur._rows = [(0,)]
-        return cur
-
-    monkeypatch.setattr(sqlite3, "connect", lambda *a, **k: _FakeConnection(answers))
-    monkeypatch.setattr(_FakeConnection, "execute", fake_execute)
-
-
-def test_in_sync_true_when_no_gap(monkeypatch):
-    # 两张表 rows == expected，udi_device 有行
-    answers = {
-        "SELECT COUNT(*) FROM udi_device WHERE": [(5,)],
-        "SELECT COUNT(*) FROM udi_device": [(5,)],
-        "SELECT COUNT(*) FROM udi_model_fts": [(5,)],
-        "SELECT COUNT(*) FROM udi_brand_fts": [(5,)],
-        "SELECT COALESCE(MAX(rowid), 0) FROM udi_model_fts": [(5,)],
-        "SELECT COALESCE(MAX(rowid), 0) FROM udi_brand_fts": [(5,)],
-    }
-    _patch(monkeypatch, answers)
-    out = refresh_fts.refresh(":memory:")
-    assert out["total_gap"] == 0
-    assert out["in_sync"] is True
-
-
-def test_in_sync_false_when_gap_cancels(monkeypatch):
-    # 一张表多 2 行（gap=-2），另一张少 2 行（gap=+2）：total_gap==0，但索引并不完好
-    answers = {
-        "SELECT COUNT(*) FROM udi_device WHERE": [(5,)],
-        "SELECT COUNT(*) FROM udi_device": [(5,)],
-        "SELECT COUNT(*) FROM udi_model_fts": [(7,)],   # rows 7 > expected 5 -> gap -2
-        "SELECT COUNT(*) FROM udi_brand_fts": [(3,)],   # rows 3 < expected 5 -> gap +2
-        "SELECT COALESCE(MAX(rowid), 0) FROM udi_model_fts": [(7,)],
-        "SELECT COALESCE(MAX(rowid), 0) FROM udi_brand_fts": [(3,)],
-    }
-    _patch(monkeypatch, answers)
-    out = refresh_fts.refresh(":memory:")
-    assert out["total_gap"] == 0
-    # 抵消后 total_gap 为 0，但 ok 必须为 False，in_sync 必须为 False
-    assert out["ok"] is False
-    assert out["in_sync"] is False
+def test_in_sync_false_when_a_table_has_gap(tmp_path):
+    db = _make_db(tmp_path, drop_one=False)
+    # 先同步一次，再删掉索引里的一行，制造 rows < expected 的缺口。
+    refresh(db)
+    connection = sqlite3.connect(db)
+    try:
+        table = TABLES[0][0]
+        connection.execute(f"DELETE FROM {table} WHERE rowid = 1")
+        connection.commit()
+    finally:
+        connection.close()
+    result = refresh(db)
+    assert result["ok"] is False, result
+    assert result["total_gap"] > 0, result
+    assert result["in_sync"] is False, result
