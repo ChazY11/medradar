@@ -177,6 +177,12 @@ def detail_body(ledger_path: str | Path, subject: str) -> str | None:
                     submission = next(
                         (str(item.get("key") or "") for item in section["evidence"]
                          if str(item.get("table") or "") == "fda_letter_fact"), "")
+                    if submission:
+                        parts.append('<p class="small muted">本节依据 FDA 函件原文，本库无摘要；'
+                                     f'可核验编号 {_esc(submission)}，可在 FDA 站内检索原件。</p>')
+                    else:
+                        parts.append('<p class="small muted">本节依据 FDA 函件原文，本库无摘要；'
+                                     '未记录可核验的提交编号。</p>')
                     # #926：submission_no 是编号，不是 URL——写明「不是链接」，
                     # 否则读者会把它当可点的原文地址（日报曾把事件编号当链接）。
                     if submission:
