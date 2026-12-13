@@ -179,6 +179,10 @@ def _is_fda_source_url(url: str) -> bool:
     host = (parsed.hostname or "").lower()
     if "." not in host:
         return False
+    # #790：零宽字符（U+200B/200C/200D/FEFF）不在控制字符范围内，urlparse 会把它留在 hostname 里，
+    # 使 'fda.gov\u200b.evil.com' 这类主机名绕过白名单判断。原件链接的主机名里不该出现它们。
+    if any(ch in host for ch in "\u200b\u200c\u200d\ufeff"):
+        return False
     return host == "fda.gov" or host.endswith(".fda.gov")
 
 
