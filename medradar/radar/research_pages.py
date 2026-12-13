@@ -154,6 +154,12 @@ def detail_body(ledger_path: str | Path, subject: str) -> str | None:
             if section.get("gap"):
                 parts.append('<p class="small muted">本节没有可核验的原件链接：'
                              '原因见上方缺口说明，不是页面漏渲染。</p>')
+            elif any(str(item.get("table") or "") == "pdf_link_check"
+                     for item in section.get("evidence") or []):
+                # #827：有 pdf_link_check 核验行、但 url 为空——这是「查过、没找到原件」，
+                # 不是页面漏渲染。gap 为空时上面那条分支不会触发，这里补上原因。
+                parts.append('<p class="small muted">本节没有可核验的原件链接：'
+                             '已核验 FDA 原件地址，但未记录到可用的 URL（见上方证据来源）。</p>')
             elif section.get("evidence"):
                 # 有函件事实（fda_letter_fact）时 evidence 非空、status 为 present，
                 # 但原件链接仍可能缺——写明「有官方陈述、无摘要」，别让读者以为漏了链接。
