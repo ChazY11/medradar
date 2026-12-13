@@ -66,6 +66,7 @@ def install(pages_router):
             break
         return router
 
+    guarded_factory.__wrapped__ = pages_router
     return guarded_factory
 
 
