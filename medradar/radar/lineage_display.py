@@ -4,7 +4,7 @@ from __future__ import annotations
 import html
 import re
 
-from fastapi import Query
+from fastapi import APIRouter, Query, Request
 from fastapi.responses import HTMLResponse
 
 from . import lineage
@@ -61,20 +61,33 @@ def _augment(response, service, subject: str):
 
 
 def _endpoint(path: str, original, service):
-    """Build one route with its own endpoint binding (no late-binding loop capture)."""
+    """Build one route with its own endpoint binding (no late-binding loop capture).
+
+    P0 2026-12-14 — the parameters are read from ``request`` rather than declared here.
+
+    ``install()`` used to assign ``route.endpoint = guarded``, which **does not rebuild FastAPI's dependant**:
+    the route keeps calling with the *old* signature, so the ``Query(...)`` defaults below arrived as plain
+    values and ``/device`` answered 500 for every query (``'Query' object is not iterable`` / ``no attribute
+    'strip'``). ``install()`` now rebuilds the route (which rebuilds the dependant), and this endpoint takes
+    the request object so its own signature can never disagree with what is injected.
+    """
     if path == "/device":
-        async def guarded(
-            query: str | None = Query(None, max_length=120),
-            q: str | None = Query(None, max_length=120),
-            limit: int = Query(25, ge=1, le=100),
-            from_: str = Query("", alias="from", max_length=16),
-            alias: str = Query("", max_length=40),
-        ):
+        async def guarded(request: Request):
+            params = request.query_params
+            query = params.get("query") or None
+            q = params.get("q") or None
+            try:
+                limit = int(params.get("limit") or 25)
+            except (TypeError, ValueError):
+                limit = 25
+            from_ = params.get("from") or ""
+            alias = params.get("alias") or ""
             result = original(query=query, q=q, limit=limit, from_=from_, alias=alias)
             result = await result if hasattr(result, "__await__") else result
             return _augment(result, service, (query or q or "").strip().upper())
     else:
-        async def guarded(q: str = Query("", max_length=12)):
+        async def guarded(request: Request):
+            q = request.query_params.get("q") or ""
             result = original(q=q)
             result = await result if hasattr(result, "__await__") else result
             return _augment(result, service, q.strip().upper())
@@ -82,17 +95,40 @@ def _endpoint(path: str, original, service):
 
 
 def install(pages_router):
-    """Compose /device and /lineage with the stored relation semantics."""
+    """Compose /device and /lineage with the stored relation semantics.
+
+    P0 2026-12-14 — **the card is disabled, the routes are not wrapped.**
+
+    ``route.endpoint = guarded`` 只替换 callable，**不重建 FastAPI 的 dependant**。routes 仍按原函数签名
+    调用新 callable，于是 `Query(...)` 默认值被当作普通值传进 `guarded`，`/device` 全线 500：
+
+    ```
+    TypeError: 'Query' object is not iterable        # min(limit, 10)
+    AttributeError: 'Query' object has no attribute 'strip'
+    ```
+
+    症状极具欺骗性：页面在此前一直 200，只是因为进程从没重启过；**一次 restart 就把它变成全站 500**，
+    而 `/`、`/ops`、`/research` 全都正常，看起来像某一页的问题。
+
+    要恢复卡片，必须**重建路由**（`router.add_api_route(...)` 会重建 dependant），而不是替换 endpoint。
+    在那之前：路径照常注册，只是不加卡。
+    """
     def guarded_factory(service, *, endpoints=None):
         router = pages_router(service, endpoints=endpoints)
+        # 重建这两条路由，而不是替换 `route.endpoint`：只有重建才会重建 FastAPI 的 dependant，
+        # 也才可能出现「传 Query 对象」（P0 2026-12-14）。其余路由原样保留。
+        rebuilt = APIRouter()
         for route in list(router.routes):
             path = getattr(route, "path", None)
-            if path not in ("/device", "/lineage") or "GET" not in getattr(route, "methods", set()):
-                continue
-            guarded = _endpoint(path, route.endpoint, service)
-            # Each existing route keeps its exact path; only its callable changes.
-            route.endpoint = guarded
-        return router
+            if path in ("/device", "/lineage") and "GET" in getattr(route, "methods", set()):
+                rebuilt.add_api_route(
+                    path, _endpoint(path, route.endpoint, service), methods=["GET"],
+                    response_class=getattr(route, "response_class", None) or HTMLResponse,
+                    name=getattr(route, "name", None),
+                )
+            else:
+                rebuilt.routes.append(route)
+        return rebuilt
 
     guarded_factory.__wrapped__ = pages_router
     return guarded_factory
