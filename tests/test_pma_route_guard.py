@@ -16,6 +16,7 @@ from medradar.product.api import create_app
 from medradar.radar.pma_identity import pma_parts
 
 
+HEADERS = {"x-medradar-selfcheck": "product-defect-offensive-001"}
 PMA_ROWS = {
     "P230035": ("Boston Scientific Corporation", "AGENT Paclitaxel-Coated Balloon Catheter", "OOB"),
     "P200029": ("Boston Scientific Corporation", "TheraSphere Y-90 Glass Microspheres System", "NAW"),
@@ -72,7 +73,7 @@ def app(tmp_path: Path):
 
 @pytest.mark.parametrize("number", list(PMA_ROWS))
 def test_real_pma_queries_show_their_own_approval(app, number: str):
-    response = TestClient(app).get("/device", params={"query": number})
+    response = TestClient(app).get("/device", headers=HEADERS, params={"query": number})
     assert response.status_code == 200
     _, trade_name, _ = PMA_ROWS[number]
     assert trade_name in response.text
@@ -82,7 +83,7 @@ def test_real_pma_queries_show_their_own_approval(app, number: str):
 
 
 def test_unknown_pma_fails_closed_even_when_its_digits_match_a_model(app):
-    response = TestClient(app).get("/device", params={"query": "P999999"})
+    response = TestClient(app).get("/device", headers=HEADERS, params={"query": "P999999"})
     assert response.status_code == 200
     assert "本地 PMA 审批记录没有这个号码" in response.text
     assert "未使用型号、品牌或公司名包含回退" in response.text
@@ -92,7 +93,7 @@ def test_unknown_pma_fails_closed_even_when_its_digits_match_a_model(app):
 
 @pytest.mark.parametrize("query", ["P230035/S001", "p230035:s001", "P230035:001"])
 def test_supplement_versions_are_preserved(app, query: str):
-    response = TestClient(app).get("/device", params={"query": query})
+    response = TestClient(app).get("/device", headers=HEADERS, params={"query": query})
     assert response.status_code == 200
     assert "AGENT" in response.text
     assert "S001" in response.text
@@ -100,19 +101,19 @@ def test_supplement_versions_are_preserved(app, query: str):
 
 
 def test_unknown_supplement_does_not_show_the_parent(app):
-    response = TestClient(app).get("/device", params={"query": "P230035/S999"})
+    response = TestClient(app).get("/device", headers=HEADERS, params={"query": "P230035/S999"})
     assert "本地 PMA 审批记录没有这个号码" in response.text
     assert "AGENT" not in response.text
 
 
 def test_unoptimised_real_pma_uses_the_same_path(app):
-    response = TestClient(app).get("/device", params={"query": "P790017"})
+    response = TestClient(app).get("/device", headers=HEADERS, params={"query": "P790017"})
     assert "Legacy Device" in response.text
     assert "DemeGUT" not in response.text
 
 
 def test_non_pma_queries_still_use_the_existing_device_router(app):
-    response = TestClient(app).get("/device", params={"query": "CP230035B4P"})
+    response = TestClient(app).get("/device", headers=HEADERS, params={"query": "CP230035B4P"})
     assert response.status_code == 200
     assert "DemeGUT" in response.text
 
