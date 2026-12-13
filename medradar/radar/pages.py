@@ -1085,7 +1085,7 @@ def landing(*, stats: Mapping[str, Any], examples: Sequence[tuple[str, str]],
      away, so the first thing on the page is one field. -->
 <details class="second" style="margin:12px 0">
   <summary class="hint">或者只查一条线（器械编号/型号，或论文编号反查产品）</summary>
-  <form class="search" method="get" action="/device" style="margin-top:8px">
+  <form class="search" method="get" action="/search" style="margin-top:8px">
     <input type="search" name="query" placeholder="例如 X1209255、K213506、830350380、Medtronic"
            aria-label="器械查询">
     <button type="submit">查器械</button>
@@ -5122,7 +5122,7 @@ def device_dossier(timeline: Any, *, query: str, store: Any = None,
                 + shape_note
                 # A Chinese name cannot match an English legal name, and saying only "not in the
                 # register" leaves the reader thinking the product has never heard of the company.
-                + (_cjk_hint(query, action="/device") if _looks_chinese(query) else "")
+                + (_cjk_hint(query, action="/search") if _looks_chinese(query) else "")
                 # Every gap this search recorded, not just "not in the register". A name scan that hit
                 # its time budget means the answer is "we stopped looking", which is a different claim
                 # from "it is not there" - and the hardcoded code below used to hide exactly that.
@@ -5133,7 +5133,7 @@ def device_dossier(timeline: Any, *, query: str, store: Any = None,
                    if routed_from == "search" else "")
                 + _suggestion_block(suggestions)
                 + gap_note("device_not_in_udi_register")
-                + '<form class="search" method="get" action="/device">'
+                + '<form class="search" method="get" action="/search">'
                   '<input type="search" name="query" value="" aria-label="查询">'
                   '<button type="submit">再查一次</button></form>'
                 + '<p class="small muted">例如：'
@@ -13121,7 +13121,7 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
     The workbench SPA keeps `/radar` and `/radar/technology-map`; these paths are the ones a person
     types or shares. Registered before the SPA catch-all, so a specific path wins.
     """
-    from fastapi import APIRouter, Query
+    from fastapi import APIRouter, Query, Request
     from fastapi.responses import HTMLResponse, RedirectResponse
 
     from .device_view import build as build_view
@@ -13406,10 +13406,36 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
                          q: str | None = Query(None, max_length=120),
                          limit: int = Query(25, ge=1, le=100),
                          from_: str = Query("", alias="from", max_length=16),
-                         alias: str = Query("", max_length=40)) -> Any:
+                         alias: str = Query("", max_length=40),
+                         request: Request | None = None) -> Any:
         # `q` is accepted as an alias. Measured 2026-11-29: /device?q=INFINITY rendered the introduction page with no
         # results and no explanation, because the parameter is `query` - and `q` is what people guess, since /search
         # and /compare both use it. An unknown parameter that silently means "no query" reads like a broken search.
+        #
+        # P0 2026-12-14 — **the values are re-read from the request when it is available.**
+        # `lineage_display`/`pma_identity` rebuild this route in some trees and only replace its callable in others;
+        # in the latter case FastAPI calls the new callable with the *old* signature and the `Query(...)` defaults
+        # arrive as plain values. Measured on production: every `/device` query answered 500 with
+        # `'Query' object is not iterable` / `'Query' object has no attribute 'strip'`, while `/`, `/ops`, `/research`
+        # stayed 200 — which reads like one broken page and is actually the route registration.
+        # Reading them back here makes the page correct whichever way it was mounted; an absent request keeps the
+        # injected values, so the normal path is unchanged.
+        if request is not None:
+            params = request.query_params
+            query = params.get("query") or params.get("q") or None
+            q = params.get("q") or None
+            try:
+                limit = int(params.get("limit") or 25)
+            except (TypeError, ValueError):
+                limit = 25
+            from_ = params.get("from") or ""
+            alias = params.get("alias") or ""
+        if not isinstance(query, str):
+            query = str(getattr(query, "default", "") or "")
+        if not isinstance(q, str):
+            q = str(getattr(q, "default", "") or "")
+        if not isinstance(limit, int):
+            limit = int(getattr(limit, "default", 25) or 25)
         query = query or q
         if not query:
             return HTMLResponse(landing(stats={"设备注册": 0}, examples=[]))
