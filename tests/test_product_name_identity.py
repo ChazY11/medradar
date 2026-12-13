@@ -27,11 +27,13 @@ def app(tmp_path: Path):
     (tmp_path / "corpus510k").mkdir()
     (tmp_path / "510k_index.json").write_text(json.dumps({
         "records": {
-            "K230931": {"device_name": "Atlan A350"},
-            "K253647": {"device_name": "Evita V800"},
+            "K230931": {"device_name": "Atlan A350 Anaesthesia Workstation"},
+            "K253647": {"device_name": "Evita V800 Ventilator"},
             "K263682": {"device_name": "BioCharge"},
             "K260001": {"device_name": "Evolut FX+"},
             "K260002": {"device_name": "Aisys CS2"},
+            "K260003": {"device_name": "Evolut FX"},
+            "K260004": {"device_name": "Evolut FX+ Pro"},
         }
     }), encoding="utf-8")
     return create_app(radar_dir=tmp_path)
