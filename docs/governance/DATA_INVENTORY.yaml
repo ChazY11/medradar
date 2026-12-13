@@ -435,6 +435,13 @@ entries:
     status: GREEN
     content: text
     synthetic: false
+  - path: docs/radar/CORPUS_QUERIES.json
+    # 我们自己写的检索计划（六个器械族的 Europe PMC 检索式），随仓库版本化。
+    # 人写的规则，不是抓来的观测，所以与 curated_configuration 同档。
+    source_id: curated_configuration
+    status: GREEN
+    content: json
+    synthetic: true
   - path: docs/radar/COMPETITIVE_AUDIT.md
     source_id: medradar_derived_artifacts
     status: GREEN

@@ -207,6 +207,43 @@ def fetch_batch_verified(pmc_ids: list[str], retries: int = 2) -> dict[str, str]
     return {}
 
 
+def load_plan(path: str) -> list[str]:
+    """读检索计划。支持两种形状：
+
+    * `{"families": {"<name>": {"label": ..., "queries": [...]}}}` —— 仓库里的 CORPUS_QUERIES.json；
+    * `["query", ...]` —— 临时计划。
+
+    去重按**完全相同**的字符串：`"vessel sealing" AND x` 与 `"vessel sealing" AND X` 是两条，
+    因为 Europe PMC 不是大小写无关的（宁可多问一次，也不要悄悄合并两条不同的意图）。
+    """
+    import json as _json
+
+    raw = Path(path).read_text(encoding="utf-8")
+    plan = _json.loads(raw)
+    queries: list[str] = []
+    if isinstance(plan, list):
+        queries = [str(item) for item in plan]
+    elif isinstance(plan, dict):
+        families = plan.get("families") or {}
+        if isinstance(families, dict):
+            for group in families.values():
+                if isinstance(group, dict):
+                    queries.extend(str(item) for item in (group.get("queries") or []))
+        queries.extend(str(item) for item in (plan.get("queries") or []))
+    else:
+        raise SystemExit(f"检索计划格式不认识：{path}")
+    seen: set[str] = set()
+    ordered: list[str] = []
+    for query in queries:
+        cleaned = " ".join(query.split())
+        if cleaned and cleaned not in seen:
+            seen.add(cleaned)
+            ordered.append(cleaned)
+    if not ordered:
+        raise SystemExit(f"检索计划里没有 query：{path}")
+    return ordered
+
+
 def coverage(conn: sqlite3.Connection) -> dict[str, int]:
     return {
         "papers": int(conn.execute("SELECT count(*) FROM paper_meta").fetchone()[0]),
@@ -217,13 +254,24 @@ def coverage(conn: sqlite3.Connection) -> dict[str, int]:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Ingest papers by topic query from Europe PMC")
     parser.add_argument("--db", default=REFERENCE_DB)
-    parser.add_argument("--query", action="append", required=True, help="Europe PMC 检索式（可重复）")
+    parser.add_argument("--query", action="append", default=[], help="Europe PMC 检索式（可重复）")
+    parser.add_argument("--queries-file", default="",
+                        help="检索计划 JSON（仓库里是 docs/radar/CORPUS_QUERIES.json）；可与 --query 并用")
     parser.add_argument("--limit", type=int, default=50, help="每个检索式最多几条（默认 50，上限 100）")
     parser.add_argument("--dry-run", action="store_true")
     parser.add_argument("--concurrency", type=int, default=1,
                         help="同时抓几个主题（默认 1；网络等待是瓶颈，SQL 不是）")
     parser.add_argument("--json", action="store_true")
     args = parser.parse_args(argv)
+
+    planned = list(args.query or [])
+    if args.queries_file:
+        planned.extend(load_plan(args.queries_file))
+    planned = list(dict.fromkeys(" ".join(item.split()) for item in planned if item.strip()))
+    if not planned:
+        print("  没有检索式：用 --query 或 --queries-file", file=sys.stderr)
+        return 2
+    args.query = planned
 
     if not Path(args.db).exists():
         print(f"  reference 库不存在：{args.db}", file=sys.stderr)
