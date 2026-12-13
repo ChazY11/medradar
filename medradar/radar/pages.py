@@ -15191,7 +15191,9 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
                             _by_code = []
                         if _by_code:
                             _primary = str(_by_code[0]["codes"][0])
-                            return RedirectResponse(f"/code?name={quote(_primary)}", status_code=303)
+                            # 参数名必须是 `code`：`code_view(code: str = Query(""))` 收到空码会 303 到 /areas，
+                            # 于是「搜品类」看起来命中了，实际跳到了领域总览。第一次写的 `name=` 就是这个结果。
+                            return RedirectResponse(f"/code?code={quote(_primary)}", status_code=303)
                         from .aliases import lookup_category as _category_lookup
 
                         _cats = _category_lookup(text)
