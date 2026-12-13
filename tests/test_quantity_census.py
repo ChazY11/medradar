@@ -25,6 +25,24 @@ def test_quantity_rows_keeps_noun_without_measure_word():
     assert rows[0]["noun"] == "注册证", rows[0]
 
 
+def test_checked_nouns_returns_empty_when_checker_renamed(tmp_path):
+    """检查器改名/改格式时 checked_nouns 静默返回空集——这是「无人复算」假结论的源头。
+
+    第 410 轮：MIN_CHECKED_NOUNS 护栏只在 main() 里，直接调用 census() 的路径
+    （测试、其他工具）没有这层。这条测试守住：名词数 < 5 时 basis_usable 必须为 False，
+    且不能把任何数量标成 checked=yes。
+    """
+    basis = tmp_path / "basis_check.py"
+    # 只有 2 个名词，低于 MIN_CHECKED_NOUNS=5
+    basis.write_text('x = "注册证"\ny = "批准"\n', encoding="utf-8")
+    nouns = checked_nouns(basis)
+    assert len(nouns) < 5, nouns
+    html = "<p><b>42</b> 个注册证</p>"
+    result = census("http://127.0.0.1:1", ["/"], basis_path=basis)
+    assert result["basis_usable"] is False, result
+    assert result["checked"] == 0, result
+
+
 def test_census_marks_basis_unusable_when_checker_empty(tmp_path):
     """检查器认不出名词时，census 必须自报 basis_usable=False。
 
