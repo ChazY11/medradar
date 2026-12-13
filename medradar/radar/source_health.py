@@ -69,7 +69,8 @@ def is_fda_source_url(url: str) -> bool:
         return False
     # 第 590 轮：urlparse 会剥离主机名里的 \t 与 \n，`https://www.accessdata.fda.gov\t/?source_url=K1`
     # 的 hostname 仍是白名单主机，但读者看到的链接文字与真实主机不一致，与 userinfo 伪装同类。
-    if any(ch in str(url) for ch in ("\t", "\n", "\r")):
+    # 第 593 轮：空格同理——`https://www.accessdata.fda.gov /?source_url=K1` 的 hostname 仍是白名单主机。
+    if any(ch in str(url) for ch in ("\t", "\n", "\r", " ")):
         return False
     # 第 562 轮：带非标准端口的链接（https://www.accessdata.fda.gov:8080/...?source_url=K1）
     # 主机名与参数都合规，但端口指向的不是 FDA 的公开原件服务，点开拿不到原始公告。
