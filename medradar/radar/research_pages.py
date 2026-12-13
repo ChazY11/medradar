@@ -178,6 +178,13 @@ def detail_body(ledger_path: str | Path, subject: str) -> str | None:
                         (str(item.get("key") or "") for item in section["evidence"]
                          if str(item.get("table") or "") == "fda_letter_fact"), "")
                     if submission:
+                        parts.append('<p class="small muted">本节没有可核验的原件链接：'
+                                     f'依据 FDA 函件原文（提交号 {_esc(submission)}），'
+                                     '可在 FDA 站内按该编号检索原件；本库未记录摘要。</p>')
+                    else:
+                        parts.append('<p class="small muted">本节没有可核验的原件链接：'
+                                     '依据 FDA 函件原文，本库未记录摘要，也未记录提交号。</p>')
+                    if submission:
                         parts.append('<p class="small muted">本节依据 FDA 函件原文，本库无摘要；'
                                      f'函件编号 {_esc(submission)}，可在 FDA 站内检索原件；'
                                      '本库未记录原件 URL。</p>')
