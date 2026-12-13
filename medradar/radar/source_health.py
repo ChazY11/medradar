@@ -174,6 +174,20 @@ def networks_of(source_id: str) -> list[str]:
     return [name for name, members in NETWORKS.items() if key in members]
 
 
+#: 论文与产品的关联强度。第 404 轮（修#575）：P200029 检索出 LEGACY PMID33739462，
+#: 页面把公司级背景论文与该产品的直接论文混在一起，读者无法分辨哪篇真的研究这个产品。
+#: 两类必须分开标注：`direct` 是论文里点名了这个产品/型号，`company` 只是同一申请人的背景文献。
+PAPER_LINK_KIND = {
+    "direct": "直接论文（论文点名了这个产品）",
+    "company": "公司级背景（同一申请人，未点名该产品）",
+}
+
+
+def paper_link_kind(mentions_product: bool) -> str:
+    """论文与产品的关联类别。`mentions_product` 为真才是直接论文，否则只能是公司级背景。"""
+    return "direct" if mentions_product else "company"
+
+
 def normalize_manufacturer(raw: str) -> str:
     """把 FDA 抽取的厂商字段还原成可匹配的企业名。
 
