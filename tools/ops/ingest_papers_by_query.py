@@ -61,6 +61,7 @@ def search(query: str, limit: int, retries: int = 2) -> tuple[list[dict[str, str
     旧代码把这种情况打印成「命中 0」，于是整个主题被静默丢掉。
     清单用 `resultType=lite`（实测正常返回），摘要另外按 PMCID 批量取。
     """
+    _throttle()
     params = urllib.parse.urlencode({
         "query": query,
         "resultType": "lite",
@@ -118,25 +119,28 @@ def _throttle() -> None:
         _LAST_CALL[0] = time.monotonic()
 
 
-def gather_topic(query: str, limit: int) -> dict[str, object]:
-    """一个主题的完整抓取（清单 + 摘要），**不碰数据库**——写入留给主线程。
-
-    线程安全：只做网络与解析，返回普通 dict；这样并发多少都不会出现 sqlite 的写锁竞争。
-    """
-    _throttle()
+def list_topic(query: str, limit: int) -> dict[str, object]:
+    """阶段 A：只取清单（一次请求）。**不碰数据库**。"""
     rows, status = search(query, limit)
-    if status != "ok" or not rows:
-        return {"query": query, "rows": rows, "status": status, "filled": 0}
+    return {"query": query, "rows": rows, "status": status}
+
+
+def abstract_batches(rows: list[dict[str, str]]) -> list[list[str]]:
+    """阶段 B 的任务清单：每个主题切成一串 10 个 PMCID 的批次（实测 10 个一批才稳定）。"""
     wanted = [row["paper_id"] for row in rows]
-    filled = 0
-    for start in range(0, len(wanted), 10):
-        _throttle()
-        got = fetch_batch_verified(wanted[start:start + 10])
-        for row in rows:
-            if row["paper_id"] in got:
-                row["abstract"] = got[row["paper_id"]]
-        filled += len(got)
-    return {"query": query, "rows": rows, "status": status, "filled": filled}
+    return [wanted[start:start + 10] for start in range(0, len(wanted), 10)]
+
+
+def merge_abstracts(rows: list[dict[str, str]], batches: list[list[str]],
+                    results: list[dict[str, str]]) -> int:
+    """把阶段 B 的结果填回清单，返回取到摘要的条数。"""
+    got: dict[str, str] = {}
+    for one in results:
+        got.update(one)
+    for row in rows:
+        if row["paper_id"] in got:
+            row["abstract"] = got[row["paper_id"]]
+    return len(got)
 
 
 def store(conn: sqlite3.Connection, rows: list[dict[str, str]]) -> tuple[int, int]:
@@ -171,6 +175,7 @@ def fetch_batch_verified(pmc_ids: list[str], retries: int = 2) -> dict[str, str]
     """
     if not pmc_ids:
         return {}
+    _throttle()
     query = " OR ".join(f"PMCID:{one}" for one in pmc_ids)
     params = urllib.parse.urlencode({"query": query, "resultType": "core", "format": "json",
                                      "pageSize": str(len(pmc_ids))})
@@ -253,15 +258,44 @@ def main(argv: list[str] | None = None) -> int:
                            "abstracts": abstracts, "status": status})
 
         workers = max(1, min(8, args.concurrency))
+        print(f"  并发 {workers} 路（全局限速 {MIN_INTERVAL}s/请求，写入仍在主线程）", flush=True)
+
+        # 阶段 A：每个主题一次清单请求（主题间并行）
         if workers == 1:
-            for query in args.query:
-                _record(gather_topic(query, args.limit), dry_run=args.dry_run)
-                time.sleep(MIN_INTERVAL)
+            listed = [list_topic(query, args.limit) for query in args.query]
         else:
-            print(f"  并发 {workers} 路（全局限速 {MIN_INTERVAL}s/请求，写入仍在主线程）", flush=True)
             with ThreadPoolExecutor(max_workers=workers) as pool:
-                for result in pool.map(lambda q: gather_topic(q, args.limit), args.query):
-                    _record(result, dry_run=args.dry_run)
+                listed = list(pool.map(lambda q: list_topic(q, args.limit), args.query))
+
+        # 阶段 B：把**所有主题**的摘要批次摊平到同一个池子。
+        # 主题级与批次级不共享嵌套关系——worker 不会等子任务，池子不会自锁。
+        plan: list[tuple[int, list[str]]] = []
+        for index, item in enumerate(listed):
+            if item["status"] == "ok" and not args.dry_run:
+                for batch in abstract_batches(item["rows"]):  # type: ignore[arg-type]
+                    plan.append((index, batch))
+        pooled: dict[int, list[dict[str, str]]] = {index: [] for index in range(len(listed))}
+        if plan:
+            print(f"  摘要批次共 {len(plan)} 个，摊平到 {workers} 路", flush=True)
+            if workers == 1:
+                for index, batch in plan:
+                    pooled[index].append(fetch_batch_verified(batch))
+            else:
+                with ThreadPoolExecutor(max_workers=workers) as pool:
+                    futures = [(index, pool.submit(fetch_batch_verified, batch)) for index, batch in plan]
+                    for index, future in futures:
+                        pooled[index].append(future.result())
+
+        # 阶段 C：主线程逐主题写库
+        for index, item in enumerate(listed):
+            if item["status"] != "ok":
+                _record({"query": item["query"], "rows": [], "status": item["status"], "filled": 0},
+                        dry_run=args.dry_run)
+                continue
+            filled = merge_abstracts(item["rows"], abstract_batches(item["rows"]),  # type: ignore[arg-type]
+                                     pooled.get(index, []))
+            _record({"query": item["query"], "rows": item["rows"], "status": "ok", "filled": filled},
+                    dry_run=args.dry_run)
         after = coverage(conn)
         summary = {"queries": report, "before": before, "after": after, "at": _now()}
         if args.json:
