@@ -126,6 +126,28 @@ def _identity_section(store: sqlite3.Connection, subject: str) -> Section:
         facts.append(f"产品名（批文 §{name['section']}）：{name['name']}")
         evidence.append({"table": "product_name", "key": name["k_number"]})
 
+    # #577：企业跳转不能只靠名称归一化。FDA 申请人字段是权威的匹配键——
+    # 同一申请人在 pma_approval.applicant 与 510k 申请人里写法可能不同，
+    # 但按申请人精确匹配企业 ID 才能让 K213799（迈瑞）、K263046（雅培）跳到正确的企业页。
+    applicant = None
+    if pma:
+        applicant = pma["applicant"]
+    if not applicant:
+        k510 = store.execute(
+            "SELECT applicant FROM fda_510k WHERE k_number = ? LIMIT 1", (subject,)).fetchone() \
+            if _has_table(store, "fda_510k") else None
+        if k510:
+            applicant = k510["applicant"]
+    if applicant:
+        company = store.execute(
+            "SELECT company_id, name FROM company WHERE name = ? LIMIT 1", (applicant,)).fetchone() \
+            if _has_table(store, "company") else None
+        if company:
+            facts.append(f"企业：{company['name']}（company_id {company['company_id']}，按 FDA 申请人匹配）")
+            evidence.append({"table": "company", "key": company["company_id"]})
+        else:
+            facts.append(f"企业：{applicant}（FDA 申请人，company 表未收录，暂无可跳转企业页）")
+
     if not facts:
         return _section("identity", "身份", UNKNOWN,
                         gap=f"{subject} 在 pma_approval 与 product_name 中都没有行——"
