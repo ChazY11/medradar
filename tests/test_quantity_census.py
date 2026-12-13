@@ -59,6 +59,19 @@ def test_disambiguated_single_value_is_not_ambiguous():
     assert disambiguated("<p>共 42 个注册证</p>", ["42"]) == ""
 
 
+def test_disambiguated_empty_values_are_ignored():
+    """values 里的空串不得参与匹配——否则空串会匹配任意位置，含混被误判为说清。
+
+    第 534 轮：disambiguated() 用 `v for v in values if v` 过滤空串。若实现退化成
+    不过滤，re.escape('') 是空模式，会在句中任意位置命中，两个空串让
+    len(present) == len(wanted) 恒成立，含混被静默吞进 ambiguous_explained。
+    """
+    # 全是空串：过滤后不足两个值，不得判为说清。
+    assert disambiguated("<p>共 42 个注册证</p>", ["", ""]) == "", "空串不得算作值"
+    # 一个真值 + 一个空串：过滤后只剩一个值，不得判为说清。
+    assert disambiguated("<p>共 42 个注册证</p>", ["42", ""]) == "", "空串不得凑成第二个值"
+
+
 def test_disambiguated_value_inside_longer_number_does_not_count():
     """值只是更长数字的一部分时不得算出现——否则含混被误判为说清。
 
