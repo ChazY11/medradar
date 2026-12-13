@@ -118,6 +118,20 @@ def test_classify_failure_numeric_code_not_substring():
     assert kind2 == "upstream", "独立的 500 应判为 upstream"
 
 
+def test_fda_source_hosts_are_real_fda_domains():
+    """#790：原件链接只允许 FDA 真实主机名，表不得为空或混入非 FDA 域名。
+
+    第 513 轮：source_health.FDA_SOURCE_HOSTS 是研究页「原件」链接的唯一白名单，
+    但此前没有任何测试守住它。若表被改空，页面会把任意域名当原件；
+    若混入非 FDA 域名，读者点开的就不是原始公告。
+    """
+    from medradar.radar.source_health import FDA_SOURCE_HOSTS
+    assert FDA_SOURCE_HOSTS, "FDA 主机名白名单不得为空"
+    for host in FDA_SOURCE_HOSTS:
+        assert host.endswith("fda.gov"), host
+        assert "://" not in host and "/" not in host, host
+
+
 def test_checked_nouns_missing_file_returns_empty(tmp_path):
     """检查器文件不存在时 checked_nouns 必须返回空集，而不是抛错。
 
