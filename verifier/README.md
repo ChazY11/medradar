@@ -1,3 +1,4 @@
 # Verifier index
 
 - 2026-11-01 — `v1`: initial acceptance criteria for legacy regressions, real SEC/procurement ingestion, point-in-time features, rolling-origin evaluation, forecast registry and reproducible delivery. Verify with `python3 verifier/v1/verify.py`; append every result under `verifier/runs/`.
+- 2026-12-13 — `v8`: PRODUCT DEFECT OFFENSIVE-001 acceptance for #577. Measures the actual `/company` outcome for Mindray and Abbott OCR fragments, legal-name uniqueness, non-demo coverage, unknown/ambiguous no-op behavior and product API integration. Unlike v1 this tests navigation rather than forecasting; it does not repeat normalize_manufacturer boundary tests. Run `python3 verifier/v8/verify.py` and `--production` after deployment; results append to `product-defect-offensive-v8.txt`.
