@@ -83,7 +83,11 @@ def test_the_search_route_uses_the_bridge_before_the_generic_category_answer():
     """
     source = (ROOT / "medradar" / "radar" / "pages.py").read_text(encoding="utf-8")
     assert "lookup_product_codes" in source
-    assert "/code?name=" in source
+    # 参数名必须是 `code`（`code_view(code: str = Query(""))`）。写成 `name=` 时，空码会让路由
+    # 303 到 /areas——看起来命中，实际是领域总览。这个错误真实发生过，所以用断言钉住。
+    assert "/code?code=" in source
+    assert "/code?name=" not in source
+    assert 'def code_view(code: str = Query("", max_length=16))' in source
     assert (source.index("lookup_product_codes")
             < source.index("lookup_category as _category_lookup")), "产品码跳转必须在 /answer 通道之前"
     # 旧的翻译通道不能被顶掉：起搏器/支架这类没有产品码的品类仍然依赖它
