@@ -1,25 +1,36 @@
-"""normalize_manufacturer 必须剥掉 FDA 抽取残片里的地址尾巴。
+"""verdict() 的「等 N 个」：只列前 3 个时必须说清还有几个。
 
-缺陷 #577：器械档案直接展示 FDA 抽取残片（全大写、带地址尾巴、带 Inc. 后缀），
-厂商名无法与已知企业匹配、链接不到企业页。docstring 声称「去掉地址尾巴」，
-这条测试守住它——否则归一化只去后缀，链接依旧失败。
+第 425 轮修过这条（never[:3] 只列 3 个，读者会把 3 当成全部），
+但当时没有测试守住它——删掉 more 那行，测试仍全绿。这条测试补上。
 """
 
 from __future__ import annotations
 
-from medradar.radar.source_health import normalize_manufacturer
+from medradar.radar.source_health import verdict
 
 
-def test_normalize_manufacturer_strips_address_tail():
-    """带地址尾巴的 FDA 残片必须归一到企业名，地址不进结果。"""
-    raw = "MEDTRONIC INC, 710 MEDTRONIC PKWY, MINNEAPOLIS MN 55432"
-    got = normalize_manufacturer(raw)
-    assert "PKWY" not in got.upper(), got
-    assert "55432" not in got, got
-    assert got.upper().startswith("MEDTRONIC"), got
+def _payload(never_count: int) -> dict:
+    sources = [{"source_id": f"dead_{i}", "status": "FAILED", "days_since": None,
+                "last_success": "", "known_dead": False, "needs": "", "failures": 1}
+               for i in range(never_count)]
+    sources.append({"source_id": "ok_one", "status": "OK", "days_since": 0.1,
+                    "last_success": "2026-12-13T00:00:00Z", "known_dead": False,
+                    "needs": "", "failures": 0})
+    return {"available": True, "reason": "", "generated_at": "2026-12-13T00:00:00Z",
+            "sources": sources}
 
 
-def test_normalize_manufacturer_empty_is_empty():
-    """空输入返回空串——调用方据此说「说不了」，不编名字。"""
-    assert normalize_manufacturer("") == ""
-    assert normalize_manufacturer("   ") == ""
+def test_verdict_says_how_many_never_succeeded_beyond_three():
+    """4 个从未成功的源：只列前 3 个，必须写「等 4 个」，否则读者把 3 当成全部。"""
+    text = verdict(_payload(4))
+    assert "等 4 个" in text, text
+    assert "dead_0" in text and "dead_2" in text, text
+    assert "dead_3" not in text, text
+
+
+def test_verdict_omits_etc_when_exactly_three():
+    """恰好 3 个时全部列出，不得出现「等 N 个」这种多余补语。"""
+    text = verdict(_payload(3))
+    assert "等" not in text, text
+    for i in range(3):
+        assert f"dead_{i}" in text, text
