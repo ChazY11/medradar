@@ -233,6 +233,20 @@ CATEGORY_PRODUCT_CODES: tuple[tuple[str, str, tuple[str, ...], tuple[str, ...]],
     ("bipolar electrosurgical device", "双极电凝", ("GEI",), ("bipolar", "advanced bipolar")),
     ("stapler reload", "钉仓/钉匣", ("GDW",), ("reload", "reloads", "cartridge")),
     ("surgical staple", "吻合钉", ("GDW",), ("staple", "staples")),
+    # 第 346 轮（创始人指令 CONVERGENCE-001 §五.B）：品类查询要回答「这一类」，不是碰巧命中一台器械。
+    # 实测 2026-12-14：/search?q=起搏器 → /answer?q=pacemaker（当成术语），
+    # /device?q=起搏器 → 「External Pacemaker Analyzer」（一台**分析仪**，不是起搏器），
+    # /device?q=呼吸机 → 「Ventilator Tubing」（**管路配件**，不是呼吸机）。
+    # 产品码来自 product_code_class（reference_slim.db）：起搏器 DXY 植入式脉冲发生器、
+    # DTE/JOQ 体外脉冲发生器、DRO 经皮起搏、DTB 电极；呼吸机 CBK/MNS/MNT/BZD/BTL/BTM/LSZ；
+    # 血糖监测 NBW（OTC 血糖检测系统）、MDS（植入式葡萄糖传感器）。
+    # 顺序即主码在前（读者最可能想看的那一个）。
+    ("ventilator", "呼吸机", ("CBK", "MNS", "MNT", "BZD", "BTL", "BTM", "LSZ"),
+     ("ventilator", "ventilators", "respirator")),
+    ("pacemaker", "起搏器", ("DXY", "DTE", "JOQ", "DRO", "DTB"),
+     ("pacemaker", "pulse generator")),
+    ("glucose meter", "血糖仪", ("NBW", "MDS"),
+     ("glucose meter", "glucometer", "blood glucose")),
 )
 
 

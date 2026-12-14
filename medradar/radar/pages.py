@@ -13875,6 +13875,31 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
         if not query:
             return HTMLResponse(landing(stats={"设备注册": 0}, examples=[]))
 
+        # 第 346 轮（创始人指令 CONVERGENCE-001 §五.B）：**中文品类词先去产品码页**，
+        # 不要让英文模糊匹配抢先命中一台不相关的器械。
+        # 实测 2026-12-14：/device?q=起搏器 → 「External Pacemaker Analyzer」（分析仪），
+        # /device?q=呼吸机 → 「Ventilator Tubing」（管路配件）——都是「碰巧含关键词的器械」，
+        # 不是品类。品类查询要回答「这一类」：产品码页列出该码下登记的器械与厂商。
+        if _looks_chinese(query):
+            try:
+                from .aliases import lookup_product_codes as _cat_codes
+
+                _category_hits = _cat_codes(query)
+            except Exception as error:  # noqa: BLE001 - a failed lookup falls back to the old path
+                quiet.note("device_page@category_hop", error)
+                _category_hits = []
+            if _category_hits:
+                _first = _category_hits[0]
+                _list = _first.get("codes") or []
+                _primary = str(_list[0]) if _list else ""
+                if _primary:
+                    from urllib.parse import quote as _quote
+
+                    return RedirectResponse(
+                        f"/code?code={_quote(_primary)}"
+                        f"&from_category={_quote(str(_first.get('label') or query))}",
+                        status_code=303)
+
         def render() -> str:
             from . import phases as _phases
 
