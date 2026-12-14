@@ -4663,9 +4663,21 @@ def _device_one_liner(head: Any, timeline: Any = None, *, failures: Any = None, 
     trial_note = {"sponsor_group": "集团级", "sponsor_query": "公司级"}.get(
         str(getattr(trials, "method", "") or ""), "")
     papers_count = int(getattr(papers, "papers", 0) or 0)
+    # 2026-12-14：专利并进这一行 —— 下面的 stat 卡片铺的也是这六个数，页面上出现两遍就是重复
+    # （读者开始把页面当数据库的原因）。卡片删掉，六个计数只在三问里说一次。
+    patents_count = int(getattr(patents, "patents", 0) or 0)
+    patent_note = ""
+    if patents_count:
+        patent_note = "公司级"
+        if getattr(patents, "method", "") == "epo_publication_server":
+            patent_note += " · 欧洲公开"
+        elif getattr(patents, "variants", None):
+            patent_note += " · 含其他写法"
     research = (f"<b>{n(trials_count)}</b> 条在研试验" + (f"（{esc(trial_note)}）" if trial_note else "")
                 + f"，<b>{n(papers_count)}</b> 篇论文"
-                + ("（公司级）" if getattr(papers, "level", "") == "company" else ""))
+                + ("（公司级）" if getattr(papers, "level", "") == "company" else "")
+                + f"，<b>{n(patents_count)}</b> 条专利"
+                + (f"（{esc(patent_note)}）" if patent_note else ""))
     return ('<ul class="small" style="margin:8px 0 2px 18px">'
             f'<li><b>获批了吗？</b> {approved}。</li>'
             f'<li><b>有安全信号吗？</b> {safety}。</li>'
@@ -5512,15 +5524,9 @@ def device_dossier(timeline: Any, *, query: str, store: Any = None,
     else:
         patent_note = _patent_scope
 
-    summary_cards = "".join([
-        card(len(timeline.clearances), "批文"),
-        card(spec_count, "规格条目"),
-        # `events` is None when the index could not be read; n(None) renders an em dash rather than a zero.
-        card(getattr(failures, "events", None), "失效记录", failure_note),
-        card(getattr(trials, "trials", 0), "在研试验", trial_note),
-        card(getattr(patents, "patents", 0), "专利", patent_note),
-        card(getattr(papers, "papers", 0), "相关论文", paper_note),
-    ])
+    summary_cards = ""
+    # 2026-12-14：这六张卡片与上面的三问三答说的是同一批数（批文 / 规格 / 失效 / 在研试验 / 论文 / 专利）。
+    # 页面把同一件事说两遍，读者就开始把它当数据库 ——— 卡片的活已经由三问接走，这里不再渲染。
     # Round 173, from actual use. Measured: a reader searching 「Medtronic」 landed on INFINITY™ Occipitocervical … and saw
     # 「0 批文 · 0 规格条目 · 0 失效记录」 with no explanation, while 5,258,159 devices and 20,112 approval rows sat in the same
     # database. Only 17,613 devices (0.33%) carry an approval link, so a bare zero is the **normal** case and reading it as
@@ -5946,7 +5952,6 @@ def device_dossier(timeline: Any, *, query: str, store: Any = None,
      field's word-frequency chips and a competitor leaderboard - a reader arriving with a K number had to scroll
      past two sections about other things to learn whether this device is cleared. -->
 {_device_verdict(head, failures, store)}
-<div class="grid" style="margin-top:12px">{summary_cards}</div>
 {_question_ledger}
 {zero_notes_html}
 {shelf}
