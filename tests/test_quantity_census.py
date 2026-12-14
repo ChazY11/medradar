@@ -217,6 +217,19 @@ def test_is_event_number_rejects_query_string():
     assert is_event_number("K263827") is True
 
 
+def test_is_event_number_rejects_fragment():
+    """#926 判据：带片段（#）的编号不是纯编号，不得被当成事件编号。
+
+    第 758 轮只守住了查询串；'K263827#top' 不含 '://' 与 '/'，正则也匹配，
+    会被判成编号，读者点开落到锚点而非原件——与 #926 要修的方向相反。
+    """
+    from medradar.radar.source_health import is_event_number
+
+    assert is_event_number("K263827#top") is False
+    assert is_event_number("Z-1234-2020#section") is False
+    assert is_event_number("K263827") is True
+
+
 def test_is_fda_source_url_rejects_fragment_disguise():
     """#790：带片段（#）的链接即使主机与 source_url 参数都合规，也不得算可核验原件。
 
