@@ -177,6 +177,10 @@ def detail_body(ledger_path: str | Path, subject: str) -> str | None:
                     submission = next(
                         (str(item.get("key") or "") for item in section["evidence"]
                          if str(item.get("table") or "") == "fda_letter_fact"), "")
+                    # #926：事件编号（如 TREO 召回的事件号）不是提交号，也不是 URL。
+                    # 只有形如 K/PMA/DEN 的提交号才写出来，否则读者会把它当原件链接。
+                    if not _looks_like_submission(submission):
+                        submission = ""
                     if submission:
                         parts.append('<p class="small muted">本节依据 FDA 函件原文，本库无摘要；'
                                      f'可核验编号 {_esc(submission)}（可在 FDA 站内检索）。</p>')
