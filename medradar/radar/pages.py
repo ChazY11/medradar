@@ -3275,6 +3275,10 @@ def answer_page(result: Mapping[str, Any], *, alias_from: str = "") -> str:
     body = (_crumbs([("首页", "/"), ("检索", "")])
                 + f'<h1>「{esc(query)}」在四条线上</h1>'
             f'{verdict_html}'
+            # 2026-12-14：从「一个数字」到「下一步」。卡片里的行现在可点（公司/试验/论文），
+            # 这里用一句话说清楚点了会去哪里 —— 读者不用自己猜每条线下该干什么。
+            '<p class="small muted">接下来：点行里的标题 —— 公司 → 公司档案、试验 → 试验条目、论文 → 论文页；'
+            '或点卡片底部的「看全部 →」进那一条线的完整列表。</p>'
             f'<p class="small muted">四条线各自独立回答，不合并、不排序、不相加：'
             f'{n(summary["answered"])} / {n(summary["lanes"])} 条线给出了数字。'
             '一条线为 0 不代表「没有」，先看那张卡片下面写的来源与覆盖。</p>'
