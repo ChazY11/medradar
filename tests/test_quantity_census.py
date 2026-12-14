@@ -199,6 +199,21 @@ def test_classify_failure_numeric_code_not_substring():
     assert kind2 == "upstream", "独立的 500 应判为 upstream"
 
 
+def test_research_pages_rejects_non_fda_pdf_link():
+    """#790：pdf_link_check 的 url 不在 FDA 白名单时，研究页不得渲染为原件链接。
+
+    第 683 轮实测：research_pages.detail_body 调用 _is_fda_source_url，
+    但该名字在本模块未定义，NameError 让整页 500。这里守住两条：
+    非 FDA 主机写明「未通过核验」，FDA 主机才当链接。
+    """
+    from medradar.radar.research_pages import _is_fda_source_url
+
+    assert _is_fda_source_url(
+        "https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfMAUDE/detail.cfm?source_url=K263827"
+    ), "FDA 主机应通过核验"
+    assert not _is_fda_source_url("https://example.com/report.pdf"), "非 FDA 主机不得通过核验"
+
+
 def test_fda_source_hosts_are_real_fda_domains():
     """#790：原件链接只允许 FDA 真实主机名，表不得为空或混入非 FDA 域名。
 

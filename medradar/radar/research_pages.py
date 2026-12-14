@@ -22,6 +22,7 @@ from typing import Any
 # place that decides what "we could not measure this" is called - and the gap audit correctly flags a bare string
 # that looks like a reason code but is not in the catalogue.
 from .research import ABSENT, PRESENT, UNKNOWN
+from .source_health import is_fda_source_url as _is_fda_source_url
 
 
 def _esc(value: Any) -> str:
