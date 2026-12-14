@@ -98,6 +98,11 @@ def _host_is_clean(url: str) -> bool:
     text = str(url or "")
     if any(ch in text for ch in ("\\", "\t", "\n", "\r", " ")):
         return False
+    # 第 669 轮（#790）：全角字符（／．＠ 等）在部分浏览器里会被规范化为 ASCII 分隔符，
+    # `https://api.patentsview.org／evil.com` 的 hostname 仍是白名单主机，但读者点开落到别处，
+    # 与已修的反斜杠/空白/userinfo 伪装同类，必须判为不合格。
+    if any(ord(ch) > 127 for ch in text):
+        return False
     try:
         parsed = urlparse(text)
     except ValueError:
