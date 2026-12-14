@@ -40,6 +40,24 @@ def _connect(ledger_path: str | Path) -> sqlite3.Connection | None:
         return None
 
 
+def _looks_like_event_id(value: str) -> bool:
+    """#926：事件编号不是 URL。无 scheme、无主机名（不含点号）的纯编号一律视为事件号。
+
+    与 `research._is_fda_source_url` 的拒绝理由对齐：那里拒绝它是因为「不是 URL」，
+    这里据此把页面上的原因写成「事件编号」而不是「主机未通过核验」。
+    """
+    from urllib.parse import urlparse
+
+    try:
+        parsed = urlparse(str(value))
+    except ValueError:
+        return False
+    if parsed.scheme in ("http", "https"):
+        return False
+    host = (parsed.hostname or "")
+    return "." not in host
+
+
 def _has_table(connection: sqlite3.Connection) -> bool:
     return connection.execute(
         "SELECT 1 FROM sqlite_master WHERE type='table' AND name='research_report'").fetchone() is not None
