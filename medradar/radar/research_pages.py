@@ -289,7 +289,10 @@ def detail_body(ledger_path: str | Path, subject: str) -> str | None:
     parts = [f'<h1>{_esc(payload.get("title") or subject)}</h1>',
              f'<p class="small muted">提交号 {_esc(subject)} · 生成于 {_esc(payload.get("generated_at"))} · '
              f'事实 {facts} · 缺口 {gaps} · 证据 {evidence} · '
-             f'<a href="/research">全部研究记录</a></p>']
+             f'<a href="/research">全部研究记录</a> · '
+             # 2026-12-14 第 43 轮：研究记录详情页此前没有任何指向设备页的链接——
+             # 读者读完整份记录还得自己回到查询框输入提交号。
+             f'<a href="/device?q={_esc(quote(str(subject)))}">在设备页看这台器械 →</a></p>']
     for section in payload.get("sections") or []:
         status = str(section.get("status") or UNKNOWN)
         parts.append(f'<h2>{_esc(section.get("title"))} '
