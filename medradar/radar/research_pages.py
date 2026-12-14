@@ -68,19 +68,31 @@ STATUS_LABEL = {PRESENT: "有证据", ABSENT: "查过没有", UNKNOWN: "查不�
 STATUS_CLASS = {PRESENT: "ok", ABSENT: "gap", UNKNOWN: "gap"}
 
 
-def reports(ledger_path: str | Path, *, limit: int = 50) -> list[dict[str, Any]]:
-    """Latest report per subject, newest first. One row per subject, not per run."""
+def reports(ledger_path: str | Path, *, limit: int = 50, needle: str = "") -> list[dict[str, Any]]:
+    """Latest report per subject, newest first. One row per subject, not per run.
+
+    2026-12-14 — `needle` filters by subject or title. With 402 records the list was a wall you could only
+    scroll: 「我想看 P010015 那份」 meant finding it in 50 rows. `LIKE` on the two fields a reader would type
+    (the submission number, or a word from the device name) is enough; no full-text index needed.
+    """
     connection = _connect(ledger_path)
     if connection is None:
         return []
     try:
         if not _has_table(connection):
             return []
+        wanted = " ".join(str(needle or "").split())
+        where = ""
+        args: list[Any] = []
+        if wanted:
+            where = " AND (r.subject LIKE ? OR r.title LIKE ?)"
+            args = ["%" + wanted + "%", "%" + wanted + "%"]
         rows = connection.execute(
             "SELECT subject, title, facts_count, gaps_count, evidence_count, generated_at, report_id"
             " FROM research_report r WHERE generated_at = ("
             "   SELECT max(generated_at) FROM research_report s WHERE s.subject = r.subject)"
-            " ORDER BY generated_at DESC LIMIT ?", (int(limit),)).fetchall()
+            + where +
+            " ORDER BY generated_at DESC LIMIT ?", (*args, int(limit))).fetchall()
         return [dict(row) for row in rows]
     finally:
         connection.close()
@@ -108,18 +120,33 @@ def report(ledger_path: str | Path, subject: str) -> dict[str, Any] | None:
         connection.close()
 
 
-def index_body(ledger_path: str | Path, *, limit: int = 50) -> str:
+def index_body(ledger_path: str | Path, *, limit: int = 50, needle: str = "") -> str:
     """The list page. An empty store says so, and says which table it looked in."""
-    rows = reports(ledger_path, limit=limit)
+    rows = reports(ledger_path, limit=limit, needle=needle)
+    wanted = " ".join(str(needle or "").split())
     head = ('<h1>研究记录</h1>'
             '<p class="small muted">系统主动生成的产品研究记录：每条由一条发现的监管事件触发，'
             '九节各自标明「有证据 / 查过没有 / 查不了」，并附证据所在表与行数。'
-            '不是模型写的综述。</p>')
+            '不是模型写的综述。</p>'
+            # 2026-12-14：列表此前没有搜框，402 条只能翻。读者最可能输入的是提交号或器械名。
+            '<form class="search" method="get" action="/research" style="margin:8px 0">'
+            '<input type="search" name="q" '
+            + (f'value="{_esc(wanted)}" ' if wanted else '')
+            + 'placeholder="按提交号或器械名筛，例如 P010015" aria-label="筛选研究记录">'
+            '<button type="submit">筛选</button></form>'
+            + (f'<p class="small">筛「{_esc(wanted)}」：{len(rows)} 条。'
+               + (f' <a href="/research">看全部</a>' if wanted else '') + '</p>'
+               if wanted else ''))
     if not rows:
+        if wanted:
+            return head + ('<p class="small muted">没有匹配的研究记录。'
+                           '换一个提交号（例如 P010015）或器械名里的英文词试试。</p>')
         return head + ('<p class="small muted">目前没有研究记录。research_report 表为空——'
                        '研究任务是「发现 → 研究」闭环的下游，先要有一条带提交号的事件入库。</p>')
-    table = ['<table class="grid"><thead><tr><th>提交号</th><th>标题</th><th>事实</th>'
-             '<th>缺口</th><th>证据</th><th>生成于</th></tr></thead><tbody>']
+    table = ['<table class="grid"><thead><tr><th>提交号</th><th>标题</th>'
+             '<th title="这条记录给出的事实条数">事实</th>'
+             '<th title="查过、但没有记录的那些节">缺口</th>'
+             '<th title="证据所在表的行数">证据</th><th>生成于</th></tr></thead><tbody>']
     for row in rows:
         table.append(
             "<tr>"

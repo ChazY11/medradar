@@ -15675,18 +15675,20 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
     # read. Two routes, both read-only over `radar.db`; the bodies live in `research_pages.py` so no existing
     # page function is touched. Measured before this: `research_report` held 5 rows and `/research` answered 404.
     @router.get("/research", response_class=HTMLResponse)
-    def research_index_view() -> Any:
+    def research_index_view(q: str = Query("", max_length=80)) -> Any:
         from . import research_pages
+
+        needle = " ".join(str(q or "").split())
 
         def render() -> str:
             return layout(
                 title="研究记录 · MedRadar",
-                body=research_pages.index_body(service.paths.ledger),
+                body=research_pages.index_body(service.paths.ledger, needle=needle),
                 active="feed",
                 meta='<meta name="medradar-page" content="research-index">',
             )
 
-        return HTMLResponse(cached("research:index", PAGE_TTL, render))
+        return HTMLResponse(cached(f"research:index:{needle}", PAGE_TTL, render))
 
     @router.get("/research/{subject}", response_class=HTMLResponse)
     def research_detail_view(subject: str) -> Any:
