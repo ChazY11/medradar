@@ -76,6 +76,18 @@ def _source_url_reason(value: Any) -> str:
     return ""
 
 
+def is_new_disclosure(event_kind: Any, source_url: Any) -> bool:
+    """#926：召回事件不是「新披露」。
+
+    日报此前把 TREO 召回（safety_event）也归进「新披露」，读者会以为这是新获批产品。
+    只有监管批准/产品上市才算新披露；召回、安全事件一律不算。
+    """
+    kind = str(event_kind or "").strip().lower()
+    if kind in ("safety_event", "recall", "adverse_event"):
+        return False
+    return kind in ("regulatory_approval", "product_launch")
+
+
 def _has_table(connection: sqlite3.Connection) -> bool:
     return connection.execute(
         "SELECT 1 FROM sqlite_master WHERE type='table' AND name='research_report'").fetchone() is not None
