@@ -4709,8 +4709,8 @@ def _field_topics_line(timeline: Any, store: Any = None) -> str:
             + trend)
 
 
-def _safety_events_in_ledger(brand: str, company: str = "") -> int:
-    """雷达流（intel_event）里与这个品牌/公司相关的安全事件条数 —— 只读、失败返回 0。
+def _safety_events_in_ledger(brand: str, company: str = "") -> tuple[int, list[str]]:
+    """雷达流（intel_event）里与这个品牌/公司相关的安全事件：**(条数, 前 3 条标题)** —— 只读、失败返回 (0, [])。
 
     2026-12-14。`/device` 的「有没有安全信号」一直只穿参考库的失效索引（按型号/品牌回填）；而上周补进
     账本的 128 条 MAUDE 观测只进了 `intel_event` 那条线，读者在设备页看不到，就会读成「这台没有安全信号」。
@@ -4731,7 +4731,7 @@ def _safety_events_in_ledger(brand: str, company: str = "") -> int:
         candidates.append(first_word)
     candidates = [value for value in dict.fromkeys(candidates) if len(value) >= 6]
     if not candidates:
-        return 0
+        return 0, []
     root = str(os.environ.get("MEDRADAR_RADAR_DIR") or "/srv/medradar/data/radar")
     path = os.path.join(root, "radar.db")
     try:
@@ -4741,11 +4741,19 @@ def _safety_events_in_ledger(brand: str, company: str = "") -> int:
             row = connection.execute(
                 "SELECT count(*) FROM intel_event WHERE event_type = 'safety_event' AND (" + clause + ")",
                 tuple(candidates)).fetchone()
-            return int(row[0] or 0) if row else 0
+            total = int(row[0] or 0) if row else 0
+            # 2026-12-14：光给一个数读者还得点去别处才知道是哪几条。给前 3 条标题（`<details>` 里，不占首屏）。
+            titles: list[str] = []
+            if total:
+                for (title,) in connection.execute(
+                        "SELECT title FROM intel_event WHERE event_type = 'safety_event' AND (" + clause
+                        + ") ORDER BY datetime(first_detected_at) DESC LIMIT 3", tuple(candidates)):
+                    titles.append(" ".join(str(title or "").split())[:96])
+            return total, titles
         finally:
             connection.close()
     except Exception:  # noqa: BLE001 - a missing ledger is not a reason to fail the page
-        return 0
+        return 0, []
 
 
 def _device_one_liner(head: Any, timeline: Any = None, *, failures: Any = None, trials: Any = None,
@@ -4781,10 +4789,18 @@ def _device_one_liner(head: Any, timeline: Any = None, *, failures: Any = None, 
     # 2026-12-14：这一句只穿了参考库的失效索引，**没穿雷达流的安全事件**。两处口径不同：
     # 失效索引按型号/品牌回填（reference_slim.db 的 maude_failure_index），安全事件是 intel_event。
     # 上一轮补进账本的 128 条观测只进了后者 —— 读者在设备页看不到，就会读成「这台没有安全信号」。
-    ledger_safety = _safety_events_in_ledger(str(getattr(head, "brand_name", "") or ""),
-                                              str(getattr(head, "company_name", "") or ""))
-    if ledger_safety:
-        safety += f"；<b>雷达流里另有 {n(ledger_safety)} 条</b>相关安全事件 <a href=\"/daily\">看事件流</a>"
+    ledger_total, ledger_titles = _safety_events_in_ledger(
+        str(getattr(head, "brand_name", "") or ""), str(getattr(head, "company_name", "") or ""))
+    if ledger_total:
+        safety += f"；<b>雷达流里另有 {n(ledger_total)} 条</b>相关安全事件"
+        if ledger_titles:
+            items = "".join(f"<li>{esc(title)}</li>" for title in ledger_titles)
+            safety += ('<details><summary class="small">看是哪几条</summary>'
+                       f'<ul class="small" style="margin:2px 0 2px 18px">{items}</ul>'
+                       '<p class="small muted">按检测时间排的前几条 · <a href="/daily">看事件流</a></p>'
+                       '</details>')
+        else:
+            safety += ' <a href="/daily">看事件流</a>'
 
     trials_count = int(getattr(trials, "trials", 0) or 0)
     trial_note = {"sponsor_group": "集团级", "sponsor_query": "公司级"}.get(
