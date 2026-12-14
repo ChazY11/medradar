@@ -55,7 +55,8 @@ def test_three_links_stay_visible_and_the_rest_are_folded():
     # Round 509: 行业之声 left the nav on founder instruction - the block carried no event a reader could act on,
     # so the visible surface count went 3 -> 2. The disclosure itself is unchanged.
     assert len(re.findall(r"<a ", head)) == 2, "the intelligence surfaces stay out of the disclosure"
-    assert len(re.findall(r"<a ", tail)) == 9
+    # 2026-12-14：加了「研究记录」入口 → 折叠区从 9 个链接变 10 个。
+    assert len(re.findall(r"<a ", tail)) == 10
 
 
 def test_the_visible_ones_are_the_intelligence_surfaces():
