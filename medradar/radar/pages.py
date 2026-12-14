@@ -3892,7 +3892,12 @@ def trials_page(limit: int = 50, direction: str = "", query: str = "", scope: st
         return layout(title="在研试验 · MedRadar",
                       body=("<h1>在研试验</h1>" + gap_note("trials_table_absent")), active="sources")
 
-    status_line = "、".join(f"{esc(str(name))} {n(value)}" for name, value in by_status)
+    # 2026-12-14：`/trials` 的「状态分布」之前印的是 ClinicalTrials 的裸枚举
+    # （COMPLETED 7,793、TERMINATED 1,298、…）。中文标签在前、英文原代码保留（导出与 API 用同一个代码）。
+    status_line = "、".join(
+        (f"{TRIAL_STATUS_ZH.get(str(name), str(name))}（{esc(str(name))}） {n(value)}"
+         if str(name) in TRIAL_STATUS_ZH else f"{esc(str(name))} {n(value)}")
+        for name, value in by_status)
     chosen_label = str(direction or "").strip()
     narrowed = ""
     if unknown_direction:
@@ -6681,6 +6686,18 @@ def _clause_progress(lane: Mapping[str, Any], bodyless: Mapping[str, Any]) -> st
             f'<tbody>{"".join(rows)}</tbody></table></div>')
 
 
+TRIAL_STATUS_ZH = {
+    "RECRUITING": "招募中",
+    "ACTIVE_NOT_RECRUITING": "进行中（不再招募）",
+    "NOT_YET_RECRUITING": "尚未招募",
+    "ENROLLING_BY_INVITATION": "邀请制招募",
+    "COMPLETED": "已完成",
+    "TERMINATED": "已终止",
+    "WITHDRAWN": "已撤回",
+    "SUSPENDED": "已暂停",
+    "UNKNOWN": "状态未知",
+}
+
 BODYLESS_STATUS_ZH = {
     "rate_limited_block": "被限流",
     "failed": "抓取失败",
@@ -8828,7 +8845,10 @@ def _bodyless_page(payload: Mapping[str, Any], *, all_rows: Sequence[Mapping[str
         cells.append(f'<tr><td>{label}{extra}</td><td class="nw">{esc(when)}</td>'
                      f'<td class="small">{status_cell}</td>'
                      f'<td class="small" title="{esc(step_note)}"><b>{esc(step_label)}</b></td></tr>')
-    breakdown = "、".join(f"{esc(key)} {n(value)}" for key, value in sorted(by_status.items()))
+    breakdown = "、".join(
+        (f"{BODYLESS_STATUS_ZH[str(key)]}（{esc(str(key))}） {n(value)}"
+         if str(key) in BODYLESS_STATUS_ZH else f"{esc(str(key))} {n(value)}")
+        for key, value in sorted(by_status.items()))
     scanned = int(data.get("scanned") or 0)
     if scanned == 0:
         return layout(
