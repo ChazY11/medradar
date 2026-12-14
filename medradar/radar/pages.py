@@ -13755,7 +13755,17 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
                         # 不是短语的缩写版本，这种「再试一次就能命中」正是把人带到错器械的原因。
                         candidate = build_view(store, term, limit=width, detail_for=1,
                                                corpus_root=corpus if corpus.is_dir() else None)
-                        if candidate.refs:
+                        # 整串短语必须体现在**命中器械的名字（或 gmdn）**里：
+                        # 实测 `surgical stapler` 会被 FTS 用其中的 `surgical` 命中「32" 4K OLED
+                        # Surgical Display」，于是页面显示「按『surgical』收窄」并把一台显示器当成
+                        # 吻合器。翻译来的短语只有命中「头词」（最后一词，如 stapler）才算数。
+                        _head = (term.split()[-1] if term.split() else term).lower()
+                        _hit_ok = any(
+                            _head in str(getattr(_ref, "brand_name", "") or "").lower()
+                            or _head in str(getattr(_ref, "gmdn_name", "") or "").lower()
+                            or _head in str(getattr(_ref, "version_or_model", "") or "").lower()
+                            for _ref in candidate.refs)
+                        if candidate.refs and _hit_ok:
                             timeline = candidate
                             substituted_from = term
                             break
