@@ -190,7 +190,11 @@ class EventStore:
             # Round 160: `source_published_at` 必须能被修正。它原来不在 SET 里，于是第一次写进去的发布时刻永久生效——
             # 实测后果：采购车道把采集时刻当发布时刻写入，181 条事件的延迟全部恰好 12 小时；修好解析后重跑仍是旧值。
             # 规则：本次读到的就是本事实；读不到（NULL）说明源没有给出，旧值不该活得比它久。
-            "UPDATE intel_event SET status=?, title=?, summary=?, event_date=COALESCE(event_date, ?),"
+            # 第 347 轮（Dot #926）。event_date 原来也是 `COALESCE(event_date, ?)`——**第一次写错的
+            # 日期永远改不掉**。实测 TREO 召回（Z-0611-2027）被写成 2026-12-04（FDA 发布日），
+            # 修好构造逻辑后重跑仍留旧值。与 round 160 对 source_published_at 的规则一致：
+            # 本次读到的就是本事实，直接覆盖。
+            "UPDATE intel_event SET status=?, title=?, summary=?, event_date=?,"
             " source_published_at=CASE WHEN ? IS NULL THEN NULL ELSE ? END,"
             " discovery_phase=?, last_verified_at=?, confidence=?, importance=?, evidence_json=?, related_events_json=?,"
             " extra_json=?, updated_at=?, content_signature=? WHERE event_id=?",
