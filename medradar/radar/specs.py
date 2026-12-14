@@ -271,11 +271,16 @@ class Parameter:
     #: displayed under 「厂家自己写的规格」, which is the substitution the founder forbids.
     section: str = ""
     assertion: str = ASSERTION
+    #: 第 354 轮（Dot #571）。**这个数值在章节正文里的字符位置**（0 起）。
+    #: 页面「原文」区把章节全文放在 <pre> 里，有了它读者能直接找到那一处，
+    #: 而不是只能靠段名在 PDF 里搜。实测 K212301：「7 mm」在 indications 正文第 229 字符。
+    offset: int = 0
 
     def to_dict(self) -> dict[str, Any]:
         return {"value": self.value, "unit": self.unit, "quantity": self.quantity,
                 "sentence": self.sentence, "document": self.document,
-                "section": self.section, "assertion": self.assertion}
+                "section": self.section, "assertion": self.assertion,
+                "offset": self.offset}
 
 
 @dataclass
@@ -374,7 +379,8 @@ def extract_parameters(text: str, *, document: str = "",
             continue
         seen.add(key)
         found.append(Parameter(value=value, unit=unit, quantity=quantity,
-                               sentence=clause, document=document))
+                               sentence=clause, document=document,
+                               offset=match.start()))
         if len(found) >= MAX_PARAMETERS:
             break
     if diagnostics is not None:

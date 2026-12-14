@@ -2025,8 +2025,14 @@ def _clearance_block(number: str, summary: Any, specs: Mapping[str, Any] | None,
                 _sec = str(item.get("section") or "")
                 _sent = str(item.get("sentence") or "")
                 _val = esc(str(item.get("value") or "") + " " + str(item.get("unit") or ""))
+                # 第 354 轮（Dot #571）：数值在章节正文里的字符位置（0 起）。页面「原文」区把章节全文
+                # 放在 <pre> 里，读者能据此直接找到那一处，而不只是靠段名在 PDF 里搜。
+                _off = item.get("offset")
+                _pos = (f' <span class="muted small">· {esc(_sec)} 正文第 {int(_off)} 字符</span>'
+                        if isinstance(_off, int) else "")
                 return (f'<li><b>{_val}</b>'
                         + (f' <code class="small">{esc(_sec)}</code>' if _sec else "")
+                        + _pos
                         + (f'<br><span class="small">{esc(_sent)}</span>' if _sent else "")
                         + '</li>')
             
