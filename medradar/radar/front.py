@@ -22,6 +22,7 @@ from __future__ import annotations
 from typing import Any, Sequence
 
 from .pages import layout
+from .text_utils import esc
 
 #: Page-scoped styles. Kept out of `theme.py`'s shared sheet on purpose: that sheet is served with a
 #: content-addressed URL and cached for a year, and one page's grid should not invalidate everyone's cache.
@@ -191,6 +192,55 @@ _SCRIPT = """
 """
 
 
+def _front_recent_events(limit: int = 5) -> tuple[list[dict[str, str]], str]:
+    """服务端渲染的兜底条目：近 1 天最新事件，JS 加载后会被替换。
+
+    2026-12-14：`first_screen()` 的注释说「shell is meaningful without JavaScript」，
+    但实测（requests 取 `/`）：正文只有两个 `载入中` 和骨架条，条目一条都没有 —— 浏览器禁用 JS、
+    JS 报错或接口超时的时候，首页是空的。这不是把 JS 那一栏搬回服务端（那要第二份渲染），
+    只是给这条线一个**同形状的静态兜底**：JS 成功时 `render()` 用 innerHTML 直接换掉。
+    """
+    import json as _json
+    import os
+    import sqlite3
+
+    root = str(os.environ.get("MEDRADAR_RADAR_DIR") or "/srv/medradar/data/radar")
+    path = os.path.join(root, "radar.db")
+    try:
+        connection = sqlite3.connect(f"file:{path}?mode=ro", uri=True, timeout=10)
+        try:
+            rows = connection.execute(
+                "SELECT title, event_type, event_date, first_detected_at, source_id, evidence_json"
+                " FROM intel_event ORDER BY datetime(first_detected_at) DESC LIMIT ?",
+                (int(limit),)).fetchall()
+        finally:
+            connection.close()
+    except Exception as error:  # noqa: BLE001 - a missing ledger is not a reason to fail the page
+        return [], type(error).__name__
+    labels = {"regulatory_approval": "批文", "safety_event": "安全", "patent": "专利",
+              "procurement_award": "采购", "investment": "融资", "corporate_change": "公司变动",
+              "acquisition": "并购", "product_launch": "上市", "licensing": "授权"}
+    out: list[dict[str, str]] = []
+    for title, kind, date, detected, source, evidence in rows:
+        url = ""
+        try:
+            for item in _json.loads(evidence or "[]"):
+                if isinstance(item, dict) and item.get("url"):
+                    url = str(item["url"])
+                    break
+        except ValueError:
+            url = ""
+        out.append({
+            "title": str(title or ""),
+            "url": url,
+            "label": labels.get(str(kind or ""), str(kind or "事件")),
+            "date": str(date or "")[:10],
+            "detected": str(detected or "")[:10],
+            "source": str(source or ""),
+        })
+    return out, ""
+
+
 def first_screen(*, counters: Sequence[tuple[str, int]] = (),
                   search_action: str = "/search") -> str:
     """The two-column front door. The shell is meaningful without JavaScript; the JS only fills it."""
@@ -202,6 +252,31 @@ def first_screen(*, counters: Sequence[tuple[str, int]] = (),
     ordered = [(label, lookup[label]) for label in preferred if lookup.get(label)]
     numbers = " · ".join(f"{label} {int(value):,}" for label, value in ordered)
     numbers = (numbers + " · ") if numbers else ""
+    # 2026-12-14：事件栏加服务端兜底（JS 加载后会被 `render()` 整段替换）。JS 被禁或接口超时时，
+    # 读者至少能看到最近 5 条标题 + 日期，而不是两个「载入中」和骨架条。
+    _fallback_rows, _fallback_error = _front_recent_events(5)
+    if _fallback_rows:
+        _parts = []
+        for _row in _fallback_rows:
+            _title = esc(_row["title"])
+            _title_html = (f'<a href="{esc(_row["url"])}" rel="noopener">{_title}</a>'
+                           if _row.get("url") else _title)
+            _meta = "".join([
+                f'<span class="pill">{esc(_row["label"])}</span>' if _row.get("label") else "",
+                f'<span>{esc(_row["date"])}</span>' if _row.get("date") else "",
+                f'<span class="muted">发现于 {esc(_row["detected"])}</span>' if _row.get("detected") else "",
+                f'<span class="muted">{esc(_row["source"])}</span>' if _row.get("source") else "",
+            ])
+            _parts.append(f'<li><span class="t">{_title_html}</span><span class="meta">{_meta}</span></li>')
+        _events_slot = f'<ul class="feed">{"".join(_parts)}</ul>'
+        _events_count = f'{len(_fallback_rows)} 条'
+    elif _fallback_error:
+        _events_slot = ('<p class="legend">这一栏要 JavaScript 才能加载；未加载时可直接看 '
+                        '<a href="/daily">每日情报</a> 或 <a href="/search">检索</a>。</p>')
+        _events_count = "未取到"
+    else:
+        _events_slot = '<p class="legend">近 1 天没有新事件（这是「这段时间没有」，不是「没有变化」）。</p>'
+        _events_count = "0 条"
     body = f"""
 <h1>一手变化，两栏并读</h1>
 <p class="legend">左栏是产业公开出版了什么，右栏是监管、专利、采购与安全通告里发生了什么。
@@ -229,11 +304,10 @@ def first_screen(*, counters: Sequence[tuple[str, int]] = (),
     <div class="colhead">
       <h2 id="col-events">事件 · 近 24 小时</h2>
       <span class="why">新发现的行业动态</span>
-      <span class="count">载入中</span>
+      <span class="count">{_events_count}</span>
     </div>
     <div class="slot" aria-busy="true" aria-live="polite">
-      <div class="skel" style="width:82%"></div><div class="skel" style="width:70%"></div>
-      <div class="skel" style="width:91%"></div><div class="skel" style="width:60%"></div>
+      {_events_slot}
     </div>
   </section>
 </div>
