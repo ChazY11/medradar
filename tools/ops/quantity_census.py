@@ -178,7 +178,11 @@ def census(base: str, pages: list[str], *, basis_path: Path) -> dict:
             if said:
                 # 第 810 轮：说清了也要说清「哪个数字是哪个名词」——只给 values 与句子，
                 # 读者仍要自己猜 946 是产品码还是注册证（数字对、标签错的老坑）。
-                pairs = [f"{r['number']}→{r['noun']}" for r in rows if r["noun"] == noun]
+                # 第 812 轮：pairs 只列说明句里出现的数字——别句的同名词数字（如 7,777）
+                # 并未被这句话说清，列进来会让读者以为它已被解释。
+                pairs = [f"{r['number']}→{r['noun']}" for r in rows
+                         if r["noun"] == noun
+                         and re.search(rf"(?<![\d,]){re.escape(r['number'])}(?![\d,])", said)]
                 ambiguous_explained.append({"page": page, "noun": noun,
                                             "values": "、".join(sorted(values)),
                                             "pairs": "、".join(dict.fromkeys(pairs)),
