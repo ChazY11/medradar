@@ -1,0 +1,14 @@
+blank_issues_enabled: true
+contact_links:
+  - name: "I want to propose a public data feed"
+    url: https://github.com/ChazY11/medradar/discussions/new?category=ideas
+    about: "Read the pinned proposal template first. §4 — how you would prove a sweep was complete — decides whether it is buildable."
+  - name: "How do I run this / why is this number X?"
+    url: https://github.com/ChazY11/medradar/discussions/new?category=q-a
+    about: "Setup, commands, and questions about a published figure. Answerable — mark the answer so the next reader finds it."
+  - name: "Show something you built on the data"
+    url: https://github.com/ChazY11/medradar/discussions/new?category=show-and-tell
+    about: "Including negative results. A dead end walked to the end is the most useful thing you can post."
+  - name: "Read this before your first contribution"
+    url: https://github.com/ChazY11/medradar/blob/main/docs/COMMUNITY.md
+    about: "The routing map: what is open, how to claim a large issue, and the five rules a change has to survive."
