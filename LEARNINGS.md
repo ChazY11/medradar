@@ -1528,3 +1528,26 @@ health_canada        0 / 3    ❌
 
 **Prevention**：凡是「生成后存文本」的页面（研究记录、日报、审计），改文案要**先确认文本是渲染时算的
 还是生成时存的**。生成时存的，就必须在渲染层或重跑生成器里补。
+
+## 2026-12-14（EVOLUTION-002 · 第 37/38 轮）· 首页两栏的「载入中」：JS 没跑就是空的
+
+`first_screen()` 的注释写着 "shell is meaningful without JavaScript"，实测服务端 HTML 只有两个「载入中」
+和骨架条：禁用 JS / 接口超时 / JS 报错时首页什么都没有。
+
+修法：事件栏读 `intel_event` 最近 5 条、文献栏读 `observation` 最近 1 天 `HIGH_RELEVANCE` 的 publication
+（与 JS 查的 `/api/radar/feed?...admission_days=1` 同一口径），把 `<ul class="feed">` 直接写进 slot；
+JS 成功时 `render()` 用 innerHTML 整段替换。读不到账本时给说明并指向 `/daily` / `/research` `/search`。
+生产实测 `/`：服务端直出 12 个 `<li><span class="t">`（文献 5 + 事件 5 + 其他），`载入中` 出现 0 次。
+
+**Prevention**：注释说「没有 JS 也有意义」的页面，要拿 `requests.get` 看服务端 HTML 说话 ——
+浏览器里看着正常不代表 HTML 里有内容。
+
+## 2026-12-14（EVOLUTION-002 · 第 37 轮）· 部署脚本自己把 /tmp 占满：`OSError: [Errno 28]`
+
+官方部署第 33 次起失败在 `write_text(DEPLOYED_SHA)`：`No space left on device`。`df -h /` 100%，
+`/tmp` 6.8G —— 37 轮每次部署留下的 `srcNN` 目录（每个 77M）+ 155 个 `rNNNN.tgz`。
+
+清理自己的产物（`/tmp/src*` `/tmp/release*.tgz` `/tmp/r9*.tgz`）后 4.3G 可用，重跑部署成功。
+之后每次官方部署收尾 `rm -rf /tmp/srcNN /tmp/releaseNN.tgz`。
+
+**Prevention**：每轮部署后删 `/tmp` 的临时解包目录与 tarball；`df -h /` 在部署前看一眼。
