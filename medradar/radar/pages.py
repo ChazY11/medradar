@@ -4709,6 +4709,45 @@ def _field_topics_line(timeline: Any, store: Any = None) -> str:
             + trend)
 
 
+def _safety_events_in_ledger(brand: str, company: str = "") -> int:
+    """雷达流（intel_event）里与这个品牌/公司相关的安全事件条数 —— 只读、失败返回 0。
+
+    2026-12-14。`/device` 的「有没有安全信号」一直只穿参考库的失效索引（按型号/品牌回填）；而上周补进
+    账本的 128 条 MAUDE 观测只进了 `intel_event` 那条线，读者在设备页看不到，就会读成「这台没有安全信号」。
+    事件标题里写的是**公司名**（「Medtronic · ...」「Respironics, Inc. MDR ...」）与品牌名，所以两个都试；
+    太短的词不猜（两三个字母会匹配到一大堆别的）。
+    """
+    import os
+    import sqlite3
+
+    candidates = [" ".join(str(value or "").split()) for value in (brand, company)]
+    # 公司名常带逗号后缀（「Medtronic, Inc.」「Respironics, Inc.」），标题里写的是「Medtronic · …」。
+    # 只用全名会一条都匹配不上 —— 取第一个逗号前那段再试一次。
+    candidates += [" ".join(str(company or "").split(",")[0].split())]
+    # 还要试**第一个词**：事件标题写「Medtronic · …」，公司名却是「MEDTRONIC SOFAMOR DANEK」。
+    # 只有当第一个词本身够长（≥6）时才用，两个词的短名不猜。
+    first_word = str(company or "").split()[0] if str(company or "").split() else ""
+    if len(first_word) >= 6:
+        candidates.append(first_word)
+    candidates = [value for value in dict.fromkeys(candidates) if len(value) >= 6]
+    if not candidates:
+        return 0
+    root = str(os.environ.get("MEDRADAR_RADAR_DIR") or "/srv/medradar/data/radar")
+    path = os.path.join(root, "radar.db")
+    try:
+        connection = sqlite3.connect(f"file:{path}?mode=ro", uri=True, timeout=15)
+        try:
+            clause = " OR ".join(["lower(title) LIKE '%' || lower(?) || '%'"] * len(candidates))
+            row = connection.execute(
+                "SELECT count(*) FROM intel_event WHERE event_type = 'safety_event' AND (" + clause + ")",
+                tuple(candidates)).fetchone()
+            return int(row[0] or 0) if row else 0
+        finally:
+            connection.close()
+    except Exception:  # noqa: BLE001 - a missing ledger is not a reason to fail the page
+        return 0
+
+
 def _device_one_liner(head: Any, timeline: Any = None, *, failures: Any = None, trials: Any = None,
                       papers: Any = None, patents: Any = None, spec_count: int = 0) -> str:
     """`/device` 顶上的三问三答 —— 获批了吗 / 有安全信号吗 / 有研究吗。
@@ -4739,6 +4778,13 @@ def _device_one_liner(head: Any, timeline: Any = None, *, failures: Any = None, 
     failures_note = "品牌族匹配" if getattr(failures, "method", "") == "brand_exact" else ""
     safety = (f"<b>{n(failures_count)}</b> 条失效记录" + (f"（{esc(failures_note)}）" if failures_note else "")
               if failures_count else "没有匹配到失效记录（按型号与品牌查过；索引没匹配到不等于没有不良事件）")
+    # 2026-12-14：这一句只穿了参考库的失效索引，**没穿雷达流的安全事件**。两处口径不同：
+    # 失效索引按型号/品牌回填（reference_slim.db 的 maude_failure_index），安全事件是 intel_event。
+    # 上一轮补进账本的 128 条观测只进了后者 —— 读者在设备页看不到，就会读成「这台没有安全信号」。
+    ledger_safety = _safety_events_in_ledger(str(getattr(head, "brand_name", "") or ""),
+                                              str(getattr(head, "company_name", "") or ""))
+    if ledger_safety:
+        safety += f"；<b>雷达流里另有 {n(ledger_safety)} 条</b>相关安全事件 <a href=\"/daily\">看事件流</a>"
 
     trials_count = int(getattr(trials, "trials", 0) or 0)
     trial_note = {"sponsor_group": "集团级", "sponsor_query": "公司级"}.get(
