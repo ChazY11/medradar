@@ -74,11 +74,16 @@ def main(argv: list[str] | None = None) -> int:
         updated = gained = lost = 0
         for index, path in enumerate(files, 1):
             stem = os.path.basename(path).replace("510k_summary_", "").rsplit(".", 1)[0].upper()
+            # 第 365 轮：**必须走页面同一条路**。`summarise_document` 在 stored sections 过期时按当前
+            # parser 重切正文；直接读 sidecar 的 sections 会给出与页面不一致的数。实测 200 份样本：
+            # raw 合计 721 vs page 622，25 份不同（K221714 raw 18 / page 0；K103385 raw 0 / page 1）——
+            # 上一轮用 raw sections 覆盖全表，等于把页面那 763 份「有参数」的文档写成了 0。
+            from medradar.radar.device_view import summarise_document
             try:
-                document = json.load(open(path, encoding="utf-8"))
+                summary = summarise_document(args.corpus, stem)
             except Exception:  # noqa: BLE001 - one unreadable sidecar is not the run
                 continue
-            sections = document.get("sections") or {}
+            sections = dict(getattr(summary, "sections", None) or {})
             # Round 723. **The first rebuild concatenated every section and over-counted by 31 %.**
             #
             # Measured on 400 documents this tool had just credited with specs: only 276 (69 %) still had
