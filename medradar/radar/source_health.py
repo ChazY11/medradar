@@ -44,6 +44,18 @@ FDA_SOURCE_HOSTS: tuple[str, ...] = (
 )
 
 
+def is_event_number(value: str) -> bool:
+    """#926：事件编号（如 K263827、Z-1234-2020）不是链接，不得渲染成原文链接。
+
+    日报把召回事件的编号当成 source_url 渲染成可点链接，读者点开落到 404 或首页，
+    等于把「编号」当「原件」。判据：不含协议、不含斜杠、形如字母+数字的短串。
+    """
+    text = str(value or "").strip()
+    if not text or "://" in text or "/" in text:
+        return False
+    return bool(re.fullmatch(r"[A-Za-z]{1,4}[-]?[0-9][0-9A-Za-z-]{2,20}", text))
+
+
 def is_fda_source_url(url: str) -> bool:
     """#790：原件链接是否可核验——主机在白名单内，且带非空 source_url 参数。
 
