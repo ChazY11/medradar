@@ -92,7 +92,7 @@ RECALL_PAYLOAD_FIELDS = (
     "cfres_id", "product_res_number", "res_event_number", "recalling_firm", "product_code",
     "product_description", "reason_for_recall", "root_cause_description", "action",
     "recall_status", "event_date_initiated", "event_date_posted", "event_date_terminated",
-    "k_numbers", "distribution_pattern", "code_info", "product_quantity", "city", "state",
+    "k_numbers", "pma_numbers", "distribution_pattern", "code_info", "product_quantity", "city", "state",
 )
 
 
