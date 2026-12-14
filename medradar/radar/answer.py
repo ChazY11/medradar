@@ -28,6 +28,20 @@ _LANE_LIMITS = {
 }
 
 
+def _trial_status_label(status: Any) -> str:
+    """试验状态给中文标签 + 英文原名 —— 2026-12-14：检索结果里印的是裸枚举（「… · COMPLETED」）。"""
+    text = str(status or "").strip()
+    if not text:
+        return ""
+    try:
+        from .pages import TRIAL_STATUS_ZH
+
+        label = TRIAL_STATUS_ZH.get(text)
+    except Exception:  # noqa: BLE001 - 标签表读不到就原样显示
+        label = None
+    return f"{label}（{text}）" if label else text
+
+
 def _like(text: str) -> str:
     return f"%{text}%"
 
@@ -113,7 +127,7 @@ def search(store: Any, query: str, *, sample: int = 5) -> dict[str, Any]:
                     " ORDER BY start_date DESC"):
                 blob = " ".join(str(part or "") for part in (title, interventions, query_key))
                 if text in buckets_for(blob):
-                    rows.append({"title": str(title)[:160], "extra": f"{sponsor} · {status}"})
+                    rows.append({"title": str(title)[:160], "extra": f"{sponsor} · {_trial_status_label(status)}"})
                     if len(rows) >= sample:
                         break
             lane("trials", total, rows, href=f"/trials?direction={text}",
@@ -129,7 +143,7 @@ def search(store: Any, query: str, *, sample: int = 5) -> dict[str, Any]:
             raw = store.conn.execute(
                 "SELECT COUNT(*) FROM trial WHERE title LIKE ? OR lead_sponsor LIKE ?",
                 (pattern, pattern)).fetchone()[0]
-            rows = [{"title": str(title), "extra": f"{sponsor} · {status}"}
+            rows = [{"title": str(title), "extra": f"{sponsor} · {_trial_status_label(status)}"}
                     for title, sponsor, status in store.conn.execute(
                         "SELECT MAX(title), MAX(lead_sponsor), MAX(status) FROM trial"
                         " WHERE title LIKE ? OR lead_sponsor LIKE ? GROUP BY nct_id"
