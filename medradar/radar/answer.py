@@ -131,13 +131,14 @@ def search(store: Any, query: str, *, sample: int = 5) -> dict[str, Any]:
             from .trial_buckets import buckets_for
 
             rows = []
-            for title, sponsor, status, interventions, query_key in store.conn.execute(
-                    "SELECT title, lead_sponsor, status, interventions, query_key FROM trial"
+            for title, sponsor, status, interventions, query_key, nct_id in store.conn.execute(
+                    "SELECT title, lead_sponsor, status, interventions, query_key, nct_id FROM trial"
                     " WHERE status IN ('RECRUITING','ACTIVE_NOT_RECRUITING')"
                     " ORDER BY start_date DESC"):
                 blob = " ".join(str(part or "") for part in (title, interventions, query_key))
                 if text in buckets_for(blob):
-                    rows.append({"title": str(title)[:160], "extra": f"{sponsor} · {_trial_status_label(status)}"})
+                    rows.append({"title": str(title)[:160], "extra": f"{sponsor} · {_trial_status_label(status)}",
+                                 "href": f"/trials?q={_q(nct_id)}"})
                     if len(rows) >= sample:
                         break
             lane("trials", total, rows, href=f"/trials?direction={text}",
@@ -153,9 +154,10 @@ def search(store: Any, query: str, *, sample: int = 5) -> dict[str, Any]:
             raw = store.conn.execute(
                 "SELECT COUNT(*) FROM trial WHERE title LIKE ? OR lead_sponsor LIKE ?",
                 (pattern, pattern)).fetchone()[0]
-            rows = [{"title": str(title), "extra": f"{sponsor} · {_trial_status_label(status)}"}
-                    for title, sponsor, status in store.conn.execute(
-                        "SELECT MAX(title), MAX(lead_sponsor), MAX(status) FROM trial"
+            rows = [{"title": str(title), "extra": f"{sponsor} · {_trial_status_label(status)}",
+                     "href": f"/trials?q={_q(nct_id)}"}
+                    for title, sponsor, status, nct_id in store.conn.execute(
+                        "SELECT MAX(title), MAX(lead_sponsor), MAX(status), nct_id FROM trial"
                         " WHERE title LIKE ? OR lead_sponsor LIKE ? GROUP BY nct_id"
                         " ORDER BY MAX(start_date) DESC LIMIT ?",
                         (pattern, pattern, sample))]
@@ -178,9 +180,10 @@ def search(store: Any, query: str, *, sample: int = 5) -> dict[str, Any]:
             total = store.conn.execute(
                 "SELECT COUNT(*) FROM paper_meta m LEFT JOIN paper_abstract a ON a.paper_id = m.paper_id"
                 " WHERE m.title LIKE ? OR a.abstract LIKE ?", (pattern, pattern)).fetchone()[0]
-            rows = [{"title": str(title)[:160], "extra": f"{journal or ''} · {str(published or '')[:10]}"}
-                    for title, journal, published in store.conn.execute(
-                        "SELECT m.title, m.journal, m.published_at FROM paper_meta m"
+            rows = [{"title": str(title)[:160], "extra": f"{journal or ''} · {str(published or '')[:10]}",
+                     "href": f"/paper?id={_q(paper_id)}"}
+                    for paper_id, title, journal, published in store.conn.execute(
+                        "SELECT m.paper_id, m.title, m.journal, m.published_at FROM paper_meta m"
                         " LEFT JOIN paper_abstract a ON a.paper_id = m.paper_id"
                         " WHERE m.title LIKE ? OR a.abstract LIKE ?"
                         " ORDER BY m.published_at DESC LIMIT ?", (pattern, pattern, sample))]
@@ -188,9 +191,10 @@ def search(store: Any, query: str, *, sample: int = 5) -> dict[str, Any]:
             quiet.note("answer@papers_abstract", error)
             total = store.conn.execute(
                 "SELECT COUNT(*) FROM paper_meta WHERE title LIKE ?", (pattern,)).fetchone()[0]
-            rows = [{"title": str(title)[:160], "extra": f"{journal or ''} · {str(published or '')[:10]}"}
-                    for title, journal, published in store.conn.execute(
-                        "SELECT title, journal, published_at FROM paper_meta"
+            rows = [{"title": str(title)[:160], "extra": f"{journal or ''} · {str(published or '')[:10]}",
+                     "href": f"/paper?id={_q(paper_id)}"}
+                    for paper_id, title, journal, published in store.conn.execute(
+                        "SELECT paper_id, title, journal, published_at FROM paper_meta"
                         " WHERE title LIKE ? ORDER BY published_at DESC LIMIT ?", (pattern, sample))]
         try:
             _papers = int(store.conn.execute("SELECT COUNT(*) FROM paper_meta").fetchone()[0])
