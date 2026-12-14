@@ -49,12 +49,12 @@ def _ledger(root: Path) -> None:
     connection = sqlite3.connect(root / "radar.db")
     connection.executescript(
         """
-        CREATE TABLE observation (source_record_id TEXT);
+        CREATE TABLE observation (source_record_id TEXT, source_url TEXT);
         CREATE TABLE intel_event (event_type TEXT, evidence_json TEXT, title TEXT, source_id TEXT);
         """
     )
-    connection.execute("INSERT INTO observation VALUES ('510k:K260712')")
-    connection.execute("INSERT INTO observation VALUES ('mdr:50086458')")
+    connection.execute("INSERT INTO observation VALUES ('510k:K260712', NULL)")
+    connection.execute("INSERT INTO observation VALUES ('mdr:50086458', NULL)")
     events = [
         ('safety_event', '[{"url": "search=k_number:K260712"}]', "clearance", "openfda_510k"),
         ('safety_event', '[{"search": "mdr_report_key:50086458"}]', "MDR", "openfda_maude"),
@@ -63,6 +63,26 @@ def _ledger(root: Path) -> None:
     connection.executemany("INSERT INTO intel_event VALUES (?,?,?,?)", events)
     connection.commit()
     connection.close()
+
+
+def test_an_opaque_record_id_still_pairs_through_the_url(tmp_path):
+    """2026-12-14：MHRA 存 `41397028`、FDA 存 UUID、Health Canada 存 `NID:82214` —— 事件端只有 URL。
+    ID 配不上不等于「没有观测」，URL 是同一个地址。"""
+    connection = sqlite3.connect(tmp_path / "radar.db")
+    connection.executescript(
+        """
+        CREATE TABLE observation (source_record_id TEXT, source_url TEXT);
+        CREATE TABLE intel_event (event_type TEXT, evidence_json TEXT, title TEXT, source_id TEXT);
+        INSERT INTO observation VALUES ('41397028', 'https://www.gov.uk/drug-device-alerts/field-safety-notices-30-november-to-4-december-2026#arrow-international');
+        INSERT INTO intel_event VALUES ('safety_event',
+            '[{"url": "https://www.gov.uk/drug-device-alerts/field-safety-notices-30-november-to-4-december-2026#arrow-international"}]',
+            'Arrow', 'mhra_fsn');
+        """
+    )
+    connection.commit()
+    connection.close()
+    html = _backing_block(tmp_path)
+    assert "能对上底层观测 <b>1</b> 条" in html
 
 
 def test_the_block_counts_paired_and_unkeyed_separately(tmp_path):
