@@ -144,6 +144,14 @@ def detail_body(ledger_path: str | Path, subject: str) -> str | None:
                 key = _esc(item.get("key") or "（未记录键）")
                 rows = item.get("rows")
                 suffix = f" · {int(rows):,} 行" if isinstance(rows, int) else ""
+                # #790：pdf_link_check 的 url 只在通过 FDA 主机白名单时才当原件链接渲染；
+                # 历史行里落进非 FDA 主机时，页面写明「未通过核验」，不把它当链接。
+                if str(item.get("table") or "") == "pdf_link_check":
+                    url = str(item.get("url") or "")
+                    if url and not _is_fda_source_url(url):
+                        items.append(f"<li><code>{table}</code> · key {key}{suffix} · "
+                                     f"原件地址未通过 FDA 主机核验，不渲染为链接</li>")
+                        continue
                 items.append(f"<li><code>{table}</code> · key {key}{suffix}</li>")
             parts.append('<p class="small muted">证据来源：</p><ul class="small muted">'
                          + "".join(items) + "</ul>")
