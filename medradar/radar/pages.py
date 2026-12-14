@@ -4628,7 +4628,64 @@ def _field_topics_line(timeline: Any, store: Any = None) -> str:
             + trend)
 
 
+def _device_one_liner(head: Any, timeline: Any = None, *, failures: Any = None, trials: Any = None,
+                      papers: Any = None, patents: Any = None, spec_count: int = 0) -> str:
+    """`/device` 顶上的一句话结论 —— 「这是什么、有什么」。不是新事实，是把下面已有的数字先说一遍。
+
+    2026-12-14。反馈是「像数据库，不像网站」：页面顶部是一排 stat 卡片和一张「答了哪几条」的表，
+    读者要自己拼出「这到底是什么」。这一句只用下面各节已经算出、且已经标明口径的数字，不引入新判断。
+
+    口径照抄那几张卡片：**公司级/品牌族这类限定词不能丢** —— 一个不带限定的「5 在研试验」会被读成「这台器械有 5 个」。
+    """
+    name = ""
+    try:
+        name = str(getattr(head, "brand_name", "") or getattr(head, "version_or_model", "") or "").strip()
+    except Exception:  # noqa: BLE001
+        name = ""
+    company = str(getattr(head, "company_name", "") or "").strip()
+    codes = [str(code) for code in (getattr(head, "product_codes", None) or [])][:3]
+    parts: list[str] = []
+    if name:
+        parts.append(f"<b>{esc(name)}</b>")
+    if company:
+        parts.append(f"由 {esc(company)} 注册")
+    if codes:
+        parts.append("产品码 " + " / ".join(esc(code) for code in codes))
+    bits: list[str] = []
+    try:
+        clearances = len(list(getattr(timeline, "clearances", None) or []))
+    except Exception:  # noqa: BLE001
+        clearances = 0
+    bits.append(f"<b>{n(clearances)}</b> 条批文")
+    bits.append(f"<b>{n(spec_count)}</b> 条规格")
+    failures_count = int(getattr(failures, "events", 0) or 0)
+    failures_note = "品牌族匹配" if getattr(failures, "method", "") == "brand_exact" else ""
+    if failures_count:
+        bits.append(f"<b>{n(failures_count)}</b> 条失效记录"
+                    + (f"（{esc(failures_note)}）" if failures_note else ""))
+    else:
+        bits.append("没有匹配到失效记录")
+    trials_count = int(getattr(trials, "trials", 0) or 0)
+    trial_note = {"sponsor_group": "集团级", "sponsor_query": "公司级"}.get(
+        str(getattr(trials, "method", "") or ""), "")
+    if trials_count:
+        bits.append(f"<b>{n(trials_count)}</b> 条在研试验" + (f"（{esc(trial_note)}）" if trial_note else ""))
+    papers_count = int(getattr(papers, "papers", 0) or 0)
+    if papers_count:
+        bits.append(f"<b>{n(papers_count)}</b> 篇论文"
+                    + ("（公司级）" if getattr(papers, "level", "") == "company" else ""))
+    tail = "；".join(parts) if parts else ""
+    middle = "；".join(bits)
+    tail = "；".join(parts) if parts else ""
+    middle = "；".join(bits)
+    # 只写「有什么」那一半：标题行已经写了器械名，下一行已经写了公司，chips 已经写了产品码。
+    # 把这三样再说一遍就是重复 —— 一句话结论的价值在把数字连成句子，不在复述标题。
+    line = ("公开记录里：" + middle) if middle else ""
+    return f'<p class="lede" style="margin:6px 0 2px">{line}。</p>'
+
+
 def _device_crumbs(head: Any) -> str:
+
     """The device page's trail: brand › product code › company › home.
 
     Round 179: the page offered 「← 重新查询」, which empties the search box. A reader who came from a product code or a company page had no
@@ -5892,6 +5949,8 @@ def device_dossier(timeline: Any, *, query: str, store: Any = None,
 <p class="lede"><a href="/company?q={esc(head.company_name or '')}">{esc(head.company_name or "厂商未知")}</a>
 {('· 型号 ' + esc(head.version_or_model)) if head.version_or_model else ''}</p>
 <div class="chips">{_identifier_chips(head)}</div>
+{_device_one_liner(head, timeline, failures=failures, trials=trials, papers=papers, patents=patents,
+                   spec_count=spec_count)}
 {_company_alternatives_line(query, company_alternatives)}
 {_area_line(timeline)}
 <!-- The device's own record first. Before this, 批文/规格/失效 sat at line 20 of the rendered text, below the
