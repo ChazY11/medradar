@@ -1855,30 +1855,39 @@ def _rejected_block(specs: Any) -> str:
     """The values this extractor threw away, why, and what the count does not cover.
 
     Round 727. The page printed 「丢弃 7 条物理上不可能的数值」 and nothing else, so a reader could not see
-    which seven, nor check whether the rule that removed them was right. `DeviceSpecs.to_dict()` has carried
-    `rejected_examples` (value, unit, why, sentence) all along; no renderer used it.
+    which seven, nor check whether the rule that removed them was right.
 
-    **The count is narrower than 「everything we dropped」 and the block says so.** Measured in `specs.py`: a
-    clause rejected as boilerplate (`_is_boilerplate`) or as clinical statistics (`_is_clinical_statistics`)
-    leaves the loop with a bare `continue` — it is not counted and not listed. So `rejected_implausible` means
-    「physically impossible or an unqualified percentage」, not 「all exclusions」, and a reader comparing two
-    devices needs that distinction.
+    Round 360. **The two filters that are NOT counted (clinical statistics, boilerplate) used to be a bare
+    `continue`.** K262971 lost three real device volumes that way (2/10/6 mL in a BD Vacutainer wording
+    that mentioned patients) and nobody could see it from the page: rejected=0. They are now counted and
+    listed separately (`excluded_statistics_boilerplate` / `excluded_examples`), never mixed into
+    `rejected_implausible`, so the 「因不可能而丢弃」 count keeps its meaning.
     """
-    examples = (specs or {}).get("rejected_examples") or []
+    specs = specs or {}
+    examples = specs.get("rejected_examples") or []
+    excluded = specs.get("excluded_examples") or []
+    excluded_n = int(specs.get("excluded_statistics_boilerplate") or 0)
     note = ('<p class="muted small">这个数字<b>只覆盖两类</b>：物理上不可能的数值，以及没有限定语的裸百分比。'
-            '<b>样板文（页码、OMB 声明）与临床统计被排除时不计入此数</b>，也没有逐条记录——'
-            '所以它是「因不可能而丢弃」的条数，不是「所有被排除」的条数。</p>')
-    if not examples:
-        return note
-    rows = "".join(
-        f'<tr><td class="nw"><code>{esc(str(item.get("value")))} {esc(str(item.get("unit")))}</code></td>'
-        f'<td class="small">{esc(str(item.get("why")))}</td>'
-        f'<td class="small muted">{esc(str(item.get("sentence")))[:180]}</td></tr>'
-        for item in examples[:8])
-    return (note
-            + '<div class="small muted">被丢掉的数值（逐条）</div>'
-            + '<table><thead><tr><th>值</th><th>为什么</th><th>原句</th></tr></thead>'
-            + f'<tbody>{rows}</tbody></table>')
+            '<b>样板文（页码、OMB 声明）与临床统计被排除时不计入此数</b>，单独计数并列在下面'
+            '——所以它是「因不可能而丢弃」的条数，不是「所有被排除」的条数。</p>')
+    parts: list[str] = [note]
+    head = '<table><thead><tr><th>值</th><th>为什么</th><th>原句</th></tr></thead><tbody>%s</tbody></table>'
+    if examples:
+        rows = "".join(
+            f'<tr><td class="nw"><code>{esc(str(item.get("value")))} {esc(str(item.get("unit")))}</code></td>'
+            f'<td class="small">{esc(str(item.get("why")))}</td>'
+            f'<td class="small muted">{esc(str(item.get("sentence")))[:180]}</td></tr>'
+            for item in examples[:8])
+        parts.append('<div class="small muted">被丢掉的数值（逐条）</div>' + (head % rows))
+    if excluded_n or excluded:
+        erows = "".join(
+            f'<tr><td class="nw"><code>{esc(str(item.get("value")))} {esc(str(item.get("unit")))}</code></td>'
+            f'<td class="small">{esc(str(item.get("why")))}</td>'
+            f'<td class="small muted">{esc(str(item.get("sentence")))[:180]}</td></tr>'
+            for item in excluded[:8])
+        parts.append(f'<div class="small muted">因临床统计 / 样板文被排除：<b>{excluded_n}</b> 条'
+                     f'（样例 {min(len(excluded), 8)} 条）</div>' + (head % erows if erows else ""))
+    return "".join(parts)
 
 
 def _clearance_block(number: str, summary: Any, specs: Mapping[str, Any] | None,
