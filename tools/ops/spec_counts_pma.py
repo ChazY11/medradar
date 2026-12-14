@@ -95,6 +95,18 @@ def build(reference: str, db: str, *, dry: bool = False, verbose: bool = False) 
             " identifier TEXT PRIMARY KEY, sections INTEGER NOT NULL, specs INTEGER NOT NULL,"
             " rejected INTEGER NOT NULL, computed_at TEXT NOT NULL, file_mtime REAL NOT NULL DEFAULT 0)")
         with connection:
+            # 第 364 轮：**清掉不再归档的 P 行**。实测 6 行（P140019/P980040/P990004/P990019/P990040/P990075）
+            # 是 2026-12-11 的遗留，它们的产品在 fda_document 里 0 行——留着会让研究报告说
+            # 「从 0 段已归档段落抽到 0 条规格」，而事实是这份文档已不在库里。
+            try:
+                existing = [r[0] for r in connection.execute(
+                    "SELECT identifier FROM spec_counts WHERE identifier LIKE 'P%'")]
+                stale = [ident for ident in existing if ident not in products]
+                for ident in stale:
+                    connection.execute("DELETE FROM spec_counts WHERE identifier = ?", (ident,))
+                stats["pruned"] = len(stale)
+            except Exception:  # noqa: BLE001 - pruning must not stop the rebuild
+                stats["pruned"] = 0
             for product, sections, count, rejected in computed:
                 # `file_mtime = 0` on purpose: this row is not derived from a corpus file, so the 510(k) tool's
                 # "recompute when the file is newer" rule must never skip or duplicate it.
