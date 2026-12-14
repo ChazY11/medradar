@@ -2030,10 +2030,15 @@ def _clearance_block(number: str, summary: Any, specs: Mapping[str, Any] | None,
                 _off = item.get("offset")
                 _pos = (f' <span class="muted small">· {esc(_sec)} 正文第 {int(_off)} 字符</span>'
                         if isinstance(_off, int) else "")
+                # 第 355 轮（Dot #571）：原文里紧跟数值的型号代码（同句出现，不是已确认适用）。
+                _hint = str(item.get("catalog_hint") or "")
+                _hint_html = (f' <span class="muted small" title="原文中紧挨着这个数值出现的型号代码，按原文次序，不是已确认的适用性结论">· 紧邻型号 {esc(_hint)}</span>'
+                              if _hint else "")
                 return (f'<li><b>{_val}</b>'
                         + (f' <code class="small">{esc(_sec)}</code>' if _sec else "")
                         + _pos
                         + (f'<br><span class="small">{esc(_sent)}</span>' if _sent else "")
+                        + _hint_html
                         + '</li>')
             
             rows = []
