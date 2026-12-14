@@ -152,6 +152,27 @@ def test_census_basis_usable_matches_require_usable_nouns(tmp_path):
         raise AssertionError("require_usable_nouns 应拒绝低于门槛的检查器")
 
 
+def test_is_event_number_rejects_real_urls():
+    """#926 判据：真 URL 不得被当成事件编号，纯编号必须被认出。
+
+    第 713 轮：is_event_number 是日报「编号不得渲染成原文链接」的判据，
+    但没有任何测试守住它。若实现退化成只跑正则（去掉 '://' 与 '/' 检查），
+    'https://accessdata.fda.gov/K1' 这类真链接会被判成编号而被拦下，
+    读者反而拿不到可核验的原件——与 #926 要修的方向相反。
+    """
+    from medradar.radar.source_health import is_event_number
+
+    # 真 URL：含协议或斜杠，不是编号。
+    assert is_event_number("https://accessdata.fda.gov/scripts/cdrh/K1") is False
+    assert is_event_number("www.accessdata.fda.gov/K1") is False
+    # 纯编号：字母+数字短串，是编号。
+    assert is_event_number("K263827") is True
+    assert is_event_number("Z-1234-2020") is True
+    # 空串不是编号。
+    assert is_event_number("") is False
+    assert is_event_number("   ") is False
+
+
 def test_verdict_never_succeeded_source_is_not_updating():
     """第 695 轮：从未成功过的源即使 status=OK，也不得算「在更新」。
 
