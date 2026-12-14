@@ -40,7 +40,7 @@ def _item():
 
 def test_the_entity_is_a_link_to_its_company_page():
     out = daily._archive_block(_item())
-    assert '/company?q=BOSTON SCIENTIFIC CORPORATION' in out
+    assert '/company?q=BOSTON%20SCIENTIFIC%20CORPORATION' in out
 
 
 def test_the_link_replaces_the_inert_code_tag():
