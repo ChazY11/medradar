@@ -86,7 +86,33 @@ def _classify_resolution(host: str, resolver=None) -> tuple[str, str]:
     return "ok", ""
 
 
+def _host_is_clean(url: str) -> bool:
+    """#790：探测前先确认链接文字里的主机就是真实主机。
+
+    `https://evil.com@api.patentsview.org/...` 的 hostname 是白名单主机，但读者点开落到 evil.com；
+    反斜杠在部分浏览器里被当作路径分隔符，同理。这类伪装在 is_fda_source_url 里已判为不合格，
+    专利探测侧此前完全没有校验，会把伪装链接的 200 当成「源可用」。
+    """
+    from urllib.parse import urlparse
+
+    text = str(url or "")
+    if any(ch in text for ch in ("\\", "\t", "\n", "\r", " ")):
+        return False
+    try:
+        parsed = urlparse(text)
+    except ValueError:
+        return False
+    if parsed.scheme not in ("http", "https"):
+        return False
+    if parsed.username is not None or parsed.password is not None:
+        return False
+    return bool(parsed.hostname)
+
+
 def probe(url: str, *, timeout: float = 25.0) -> dict[str, Any]:
+    if not _host_is_clean(url):
+        return {"status": 0, "bytes": 0, "text": "",
+                "error": "伪装链接：主机名与链接文字不一致，拒绝探测", "url": url}
     request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT,
                                                    "Accept": "application/json, text/html;q=0.9"})
     try:
