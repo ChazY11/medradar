@@ -4657,6 +4657,16 @@ def _device_one_liner(head: Any, timeline: Any = None, *, failures: Any = None, 
     except Exception:  # noqa: BLE001
         clearances = 0
     bits.append(f"<b>{n(clearances)}</b> 条批文")
+    # 2026-12-14：从「有什么」延伸到「最近怎么了」。批文日期是这一页自己已有的字段
+    # （每节的标题行已经写着「批准 YYYY-MM-DD」），把它提到最前面，读者不用翻到第 3 节才知道最近一次是什么时候。
+    try:
+        dates = [str(getattr(item, "decision_date", "") or "")[:10]
+                 for item in (getattr(timeline, "clearances", None) or {}).values()]
+        dates = sorted(value for value in dates if value)
+    except Exception:  # noqa: BLE001
+        dates = []
+    if dates:
+        bits.append(f"最近批准 <b>{esc(dates[-1])}</b>")
     bits.append(f"<b>{n(spec_count)}</b> 条规格")
     failures_count = int(getattr(failures, "events", 0) or 0)
     failures_note = "品牌族匹配" if getattr(failures, "method", "") == "brand_exact" else ""
