@@ -10427,8 +10427,8 @@ def test_the_ledger_records_what_each_step_produced_and_the_delta(tmp_path):
     assert delta["compared_with"] == "r1"
 
     text = " ".join(re.sub(r"<[^>]+>", " ", _night_deltas(data)).split())
-    assert "papers 145 +45" in text
-    assert "stored 90 持平" in text            # a tick would hide this
+    assert "论文（papers） 145 +45" in text
+    assert "已存（stored） 90 持平" in text            # a tick would hide this
     assert "多一次运行" not in text and "对比上一次运行" in text
 
     # A run whose steps recorded no counts shows nothing rather than a row of zeros: not-measured is not zero.
@@ -10462,8 +10462,8 @@ def test_the_coverage_page_shows_what_each_source_last_delivered():
     ]}
     text = " ".join(re.sub(r"<[^>]+>", " ", _source_output_block(night)).split())
     assert "每条数据源最近一次的产出" in text
-    assert "预印本正文抓取" in text and "stored 12 持平" in text
-    assert "论文抓取（europepmc）" in text and "stored 45 +5" in text
+    assert "预印本正文抓取" in text and "已存（stored） 12 持平" in text
+    assert "论文抓取（europepmc）" in text and "已存（stored） 45 +5" in text
     assert "专利抓取" in text and "blocked503 2 持平" in text     # a blocked lane shows as a flat line, not as health
     assert "区分不了" in text                                      # flat is not claimed as "stopped"
     assert "没有出现在这张表里的源" in text                        # absence is explained, not left to inference
@@ -11017,7 +11017,7 @@ def test_a_failed_step_is_not_rendered_as_a_quiet_night(tmp_path):
     assert "非 ok 1" in text
     assert "不是 ok 的步骤：patents:1" in text
     # And the failing step is counted, not hidden behind a zero.
-    assert "errors 2" in text
+    assert "出错（errors） 2" in text
 
 
 def test_the_night_verdict_speaks_up_and_excuses_rehearsals(tmp_path):
