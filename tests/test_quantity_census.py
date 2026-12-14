@@ -173,6 +173,22 @@ def test_is_event_number_rejects_real_urls():
     assert is_event_number("   ") is False
 
 
+def test_is_fda_source_url_rejects_fragment_disguise():
+    """#790：带片段（#）的链接即使主机与 source_url 参数都合规，也不得算可核验原件。
+
+    第 721 轮在 is_fda_source_url 加了 parsed.fragment 判据，但没有任何测试守住它。
+    若实现退化成只查主机与参数，`https://www.accessdata.fda.gov/#/?source_url=K1`
+    会被当原件，读者点开只跳到首页锚点，拿不到原始公告。
+    """
+    from medradar.radar.source_health import is_fda_source_url
+
+    # 带片段：不合格。
+    assert is_fda_source_url("https://www.accessdata.fda.gov/#/?source_url=K1") is False
+    assert is_fda_source_url("https://www.accessdata.fda.gov/scripts/cdrh/?source_url=K1#top") is False
+    # 无片段的合规链接：合格。
+    assert is_fda_source_url("https://www.accessdata.fda.gov/scripts/cdrh/?source_url=K1") is True
+
+
 def test_verdict_never_succeeded_source_is_not_updating():
     """第 695 轮：从未成功过的源即使 status=OK，也不得算「在更新」。
 
