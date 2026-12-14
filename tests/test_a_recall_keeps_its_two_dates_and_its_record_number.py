@@ -244,10 +244,12 @@ def test_a_recall_that_collided_with_an_mdr_is_split_back_apart(tmp_path):
     assert counts.get("restored") == 1, counts
     with store_mod.EventStore(path) as store:
         rows = store.connection.execute(
-            "SELECT event_id, source_id, event_date, evidence_json FROM intel_event ORDER BY event_date").fetchall()
+            "SELECT event_id, source_id, event_date, evidence_json, first_detected_at "
+            "FROM intel_event ORDER BY event_date").fetchall()
     assert len(rows) == 2, "一条 MAUDE 行 + 一条新的召回事件"
     maude = [r for r in rows if r[0] == "ev_maude"][0]
     assert maude[1] == "openfda_maude"
     assert "event.json" in maude[3] and "recall.json" not in maude[3]
     recall = [r for r in rows if r[0] != "ev_maude"][0]
     assert recall[2] == "2026-09-23", "召回用发起日，不再撞 MAUDE 的 2026-10-30"
+    assert recall[4] == "2026-12-09T14:46:49+00:00", "首次发现时间沿用原合并行，不写成迁移时刻"

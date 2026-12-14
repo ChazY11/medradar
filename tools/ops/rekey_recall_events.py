@@ -121,8 +121,14 @@ def rekey(store_path: str, *, fetch: Callable[[str], dict[str, Any] | None] = fe
                 continue
             if _restored_this:
                 # 这一行是 MAUDE，别删；只新增一条日期正确的召回事件。
+                # first_detected_at 沿用**原合并行**的首次发现时间——新插入会是今天，延迟就错成 0 天。
                 if not dry:
                     store.upsert(new, source_id="openfda_recall")
+                    if old_first_detected:
+                        store.connection.execute(
+                            "UPDATE intel_event SET first_detected_at=? WHERE event_id=?",
+                            (old_first_detected, new.event_id))
+                        store.connection.commit()
                 counts["rekeyed"] += 1
                 time.sleep(0.25)
                 continue
