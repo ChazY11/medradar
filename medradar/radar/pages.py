@@ -780,7 +780,7 @@ def _landing_tracking(days: int = 5, limit: int = 4) -> str:
                           f'<a class="track-hit" href="{day_url}">{esc(text[:60])}</a>{esc(extra)}</li>')
         rows.append(
             '<li style="margin:8px 0">'
-            f'<a class="track-hit" href="/company?q={esc(name)}"><b>{esc(name)}</b></a> '
+            f'<a class="track-hit" href="/company?q={esc(quote(name))}"><b>{esc(name)}</b></a> '
             # Round 510b. **「5 次」 was the row count, and a reader wants the event count.** One approval on the feed for
             # three days is one thing; saying it appeared 5 times invites reading churn as activity.
             f'<span class="muted">· {span} 天里 {n(len(events))} 件事</span>'
@@ -1160,7 +1160,7 @@ def _cjk_hint(query: str, *, action: str) -> str:
     if hits:
         first = hits[0]
         links = "、".join(
-            f'<a href="{action}?q={esc(item["search_as"])}">{esc(item["search_as"])}</a>'
+            f'<a href="{action}?q={esc(quote(item["search_as"]))}">{esc(item["search_as"])}</a>'
             for item in hits[:3])
         return (f'<div class="gap"><b>「{esc(first["chinese"])}」在注册表里是英文法定名称。</b>'
                 f'FDA 登记的是厂商申报的英文名，中文名不会命中。试试：{links}'
@@ -1699,7 +1699,7 @@ def _lineage_hint(number: str) -> str:
     except Exception:  # noqa: BLE001 - an unreadable table must not cost the card
         return ""
 
-    link = f'<a href="/lineage?q={esc(key)}">在器械血缘里细看</a>'
+    link = f'<a href="/lineage?q={esc(quote(key))}">在器械血缘里细看</a>'
 
     claimed = [r for r in parents if str(r.get("source") or "") == "corpus510k"]
     indexed = [r for r in parents if str(r.get("source") or "") != "corpus510k"]
@@ -4725,7 +4725,7 @@ def _company_alternatives_line(query: str, names: Sequence[str]) -> str:
     more = f' 等 {len(names)} 家' if len(names) > 4 else f' 共 {len(names)} 家'
     return ('<p class="small muted">' + esc(query.strip()) + f' 在注册表里对应 {shown}{more}法人，'
             '这一页是其中一台设备。'
-            f'<a href="/company?q={esc(query.strip())}">看这家公司的全部设备 →</a></p>')
+            f'<a href="/company?q={esc(quote(query.strip()))}">看这家公司的全部设备 →</a></p>')
 
 
 def _field_topics_line(timeline: Any, store: Any = None) -> str:
@@ -5051,7 +5051,7 @@ def _device_crumbs(head: Any) -> str:
     code = codes[0] if codes else ""
     trail: list[tuple[str, str]] = [("首页", "/")]
     if company:
-        trail.append((company, f"/company?q={esc(company)}"))
+        trail.append((company, f"/company?q={esc(quote(company))}"))
     if code:
         trail.append((f"产品码 {code}", f"/code?code={esc(code)}"))
     trail.append((str(getattr(head, "brand_name", "") or "这台器械"), ""))
@@ -5490,7 +5490,7 @@ def code_page(code: str, store: Any = None, from_category: str = "") -> str:
         return (f'<p class="small muted">产品码 <code>{esc(want)}</code> 在分类库里没有记录，'
                 '按这个码也数不到注册器械——要么码写错了，要么这份快照没抓到这个码。</p>')
     leaders = "".join(
-        f'<tr><td>{n(rank)}</td><td><a href="/company?q={esc(str(name))}">{esc(str(name))}</a></td>'
+        f'<tr><td>{n(rank)}</td><td><a href="/company?q={esc(quote(str(name)))}">{esc(str(name))}</a></td>'
         f'<td class="num">{n(int(devices or 0))}</td></tr>'
         for rank, (name, devices) in enumerate(rows.get("leaders") or [], 1))
     specialty = str(rows.get("specialty") or "")
@@ -5713,7 +5713,7 @@ def _code_peers_block(peers: Mapping[str, Sequence[Mapping[str, Any]]], head: An
     for code, rows in shown:
         cells = "".join(
             f'<tr><td class="num">{n(item.get("rank"))}</td>'
-            f'<td><a href="/company?q={esc(str(item.get("company_name")))}">'
+            f'<td><a href="/company?q={esc(quote(str(item.get("company_name"))))}">'
             f'{esc(str(item.get("company_name"))[:52])}</a>'
             f'{own_tag(item.get("company_name"), own)}</td>'
             f'<td class="num">{n(item.get("devices"))}</td></tr>'
@@ -5899,7 +5899,7 @@ def device_dossier(timeline: Any, *, query: str, store: Any = None,
             "批文 0：这台器械在 <code>udi_premarket</code> 里没有关联的 510(k)。全库的批文表存了 20,112 行"
             "「器械×批文」关系，只对应 <b>5,634 个不同的批文号</b>，而这些关系只连到 17,613 台器械"
             "（占 5,258,159 台的 0.33%），所以这是<b>注册表没把批文连过来</b>，不是「它没有批文」。"
-            f'同一家公司名下还有 <a href="/company?q={esc(getattr(head, "company_name", ""))}">批文可查</a>。')
+            f'同一家公司名下还有 <a href="/company?q={esc(quote(getattr(head, "company_name", "")))}">批文可查</a>。')
     if not spec_count:
         # Round 670. **This sentence contradicted the card directly above it.**
         #
@@ -6301,7 +6301,7 @@ def device_dossier(timeline: Any, *, query: str, store: Any = None,
 <h1>{esc(subject_name)}</h1>
 {subject_note}
 {substitution_note}
-<p class="lede"><a href="/company?q={esc(head.company_name or '')}">{esc(head.company_name or "厂商未知")}</a>
+<p class="lede"><a href="/company?q={esc(quote(head.company_name or ''))}">{esc(head.company_name or "厂商未知")}</a>
 {('· 型号 ' + esc(head.version_or_model)) if head.version_or_model else ''}</p>
 <div class="chips">{_identifier_chips(head)}</div>
 {_device_one_liner(head, timeline, failures=failures, trials=trials, papers=papers, patents=patents,
@@ -8257,7 +8257,7 @@ def topic_page(*, payload: Mapping[str, Any], topic_id: str,
         name = company.get("display_name") or ""
         blocks.append(f"""
 <div class="card">
-  <h4><a href="/company?q={esc(name)}">{esc(company.get("label_zh") or name)}</a>
+  <h4><a href="/company?q={esc(quote(name))}">{esc(company.get("label_zh") or name)}</a>
       <span class="muted small">· 共 {n(total)} 条证据</span></h4>
   <ul style="margin:8px 0 0;padding-left:18px">{items or "<li class=muted>暂无公开证据</li>"}</ul>
   {note}
@@ -9148,7 +9148,7 @@ def _leader_cell(leader: Mapping[str, Any] | None) -> str:
     name = str(entry.get("company_name") or "")
     if not name:
         return '<span class="muted">—</span>'
-    return (f'<a href="/company?q={esc(name)}">{esc(name[:38])}</a>'
+    return (f'<a href="/company?q={esc(quote(name))}">{esc(name[:38])}</a>'
             f'<span class="muted small"> {n(entry.get("devices"))}</span>')
 
 
@@ -9496,7 +9496,7 @@ def company_page(*, data: Mapping[str, Any], suggestions: Sequence[str] = (), al
                   if trial_rows else gap_note(data.get("trial_gap") or "no_trial_for_this_sponsor", where=str(name)))
 
     official_rows = "".join(
-        f'<tr><td><a href="/trials?q={esc(item.get("nct_id") or "")}">'
+        f'<tr><td><a href="/trials?q={esc(quote(item.get("nct_id") or ""))}">'
         f'{esc(item.get("nct_id") or "")}</a></td>'
         f'<td><a href="/person?q={esc(quote(item.get("person") or ""))}">{esc(item.get("person") or "")}</a></td>'
         f'<td class="small muted">{esc((item.get("role") or "").replace("_", " ").lower())}</td>'
@@ -9712,7 +9712,7 @@ def company_page(*, data: Mapping[str, Any], suggestions: Sequence[str] = (), al
 {_crumbs([("首页", "/"), (name, "")])}
 <p class="small muted"><a href="/">← 重新查询</a></p>
 <h1>{esc(name)}</h1>{_company_verdict(data)}<p class="lede">{esc(data.get("matched_by") or "")} · DUNS {esc(data.get("labeler_duns") or "—")}
- · <a href="/compare?q={esc(name)}">与其他公司对比</a></p>
+ · <a href="/compare?q={esc(quote(name))}">与其他公司对比</a></p>
 {_same_name_family_block(data.get("query") or name, data.get("same_name_family") or [])}
 <p class="small muted">导出：<a href="/download?kind=company&format=md&q={esc(name)}">Markdown</a>
  · <a href="/download?kind=company&format=csv&q={esc(name)}">CSV</a>
@@ -11689,7 +11689,7 @@ def compare_page(*, companies: Sequence[Mapping[str, Any]],
         # below the table, so the header is not a claim about the group.
         label = name if not item.get("same_name_family") else f'{name}（法人之一）'
         title = f' 你查的是「{typed}」，这一列是 {name}' if item.get("same_name_family") else ""
-        return (f'<th><a href="/company?q={esc(name)}" title="{esc(title)}">'
+        return (f'<th><a href="/company?q={esc(quote(name))}" title="{esc(title)}">'
                 f'{esc(label)}</a></th>')
 
     header = "".join(_header(item) for item in found)
@@ -11970,7 +11970,7 @@ def compare_page(*, companies: Sequence[Mapping[str, Any]],
             f'<td class="num">{n(b["devices"])}</td></tr>'
             for b in items[:5])
         brands.append(
-            f'<div class="card"><h4><a href="/company?q={esc(item.get("company_name"))}">'
+            f'<div class="card"><h4><a href="/company?q={esc(quote(item.get("company_name")))}">'
             f'{esc(item.get("company_name"))}</a></h4>'
             f'<table><tbody>{listing or "<tr><td class=muted>无品牌记录</td></tr>"}</tbody>'
             f'</table></div>')
@@ -11984,7 +11984,7 @@ def compare_page(*, companies: Sequence[Mapping[str, Any]],
             if entry is item:
                 names[index] = replacement
         query = ",".join(name for name in names if name)
-        return f'/compare?q={esc(query)}'
+        return f'/compare?q={esc(quote(query))}'
 
     def _missing_line(item: Mapping[str, Any]) -> str:
         typed = esc(item.get("query"))
@@ -13121,7 +13121,7 @@ def areas_page(*, data: Mapping[str, Any]) -> str:
         leaders = item.get("top_companies") or []
         share = int(round(100.0 * int(item.get("devices") or 0) / largest))
         company_list = "；".join(
-            f'<a href="/company?q={esc(str(lead.get("company") or ""))}">'
+            f'<a href="/company?q={esc(quote(str(lead.get("company") or "")))}">'
             f'{esc(str(lead.get("company") or ""))[:34]}</a>'
             f'<span class="muted small"> {n(lead.get("devices"))}</span>'
             for lead in leaders[:4])
@@ -13342,7 +13342,7 @@ def area_page(*, specialty: str, summary: Mapping[str, Any] | None,
     rows = "".join(
         f'<tr><td class="num">{n(item.get("rank"))}</td>'
         f'<td><label><input type="checkbox" name="q" value="{esc(item.get("company_name"))}"> '
-        f'<a href="/company?q={esc(item.get("company_name"))}">'
+        f'<a href="/company?q={esc(quote(item.get("company_name")))}">'
         f'{esc(item.get("company_name"))}</a></label></td>'
         f'<td class="num">{n(item.get("devices"))}</td></tr>'
         for item in companies)

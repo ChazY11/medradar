@@ -105,9 +105,9 @@ def search(store: Any, query: str, *, sample: int = 5) -> dict[str, Any]:
                     " WHERE company_name LIKE ? ORDER BY device_count DESC LIMIT ?", (pattern, sample))]
         if id_rows:
             lane("devices", int(total) + len(id_rows), id_rows + rows,
-                 href=f"/device?query={text}", note="按编号命中的排在前面（型号 / DI / DUNS / 批文号），其后是公司名匹配")
+                 href=f"/device?query={_q(text)}", note="按编号命中的排在前面（型号 / DI / DUNS / 批文号），其后是公司名匹配")
         else:
-            lane("devices", int(total), rows, href=f"/device?query={text}")
+            lane("devices", int(total), rows, href=f"/device?query={_q(text)}")
     except Exception as error:  # noqa: BLE001 - one lane failing must not empty the page
         lane("devices", None, [], note=f"这条线读不出来：{type(error).__name__}")
 
@@ -141,7 +141,7 @@ def search(store: Any, query: str, *, sample: int = 5) -> dict[str, Any]:
                                  "href": f"/trials?q={_q(nct_id)}"})
                     if len(rows) >= sample:
                         break
-            lane("trials", total, rows, href=f"/trials?direction={text}",
+            lane("trials", total, rows, href=f"/trials?direction={_q(text)}",
                  note="按方向归类命中（和试验页同一个判据，含干预措施，不只是标题）。")
         else:
             # Round 59: `trial` holds one row per (query_key, trial) - measured 2,967 rows for 2,656 distinct `nct_id` - so counting rows and
@@ -166,7 +166,7 @@ def search(store: Any, query: str, *, sample: int = 5) -> dict[str, Any]:
                     f"合并掉的 {collapsed:,} 行不是新试验。" if collapsed > 0 else "")
             _scope = ("试验线查标题与申办方；表里没有简要说明列，所以 0 表示「这两列里没有」，"
                       "不代表没有相关试验。")
-            lane("trials", int(total), rows, href=f"/trials?q={text}",
+            lane("trials", int(total), rows, href=f"/trials?q={_q(text)}",
                  note="；".join(part for part in (note, _scope) if part))
     except Exception as error:  # noqa: BLE001
         lane("trials", None, [], note=f"这条线读不出来：{type(error).__name__}")
@@ -208,7 +208,7 @@ def search(store: Any, query: str, *, sample: int = 5) -> dict[str, Any]:
         else:
             _cover = ("论文线只查标题：**还没有摘要**（paper_meta 只有 title/journal/published_at），"
                       "所以 0 表示「标题里没有」，不代表这项研究不存在。")
-        lane("papers", int(total), rows, href=f"/preprints?q={text}", note=_cover)
+        lane("papers", int(total), rows, href=f"/preprints?q={_q(text)}", note=_cover)
     except Exception as error:  # noqa: BLE001
         lane("papers", None, [], note=f"这条线读不出来：{type(error).__name__}")
 
