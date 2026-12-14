@@ -304,16 +304,20 @@ def ledger_html(rows: list[dict[str, Any]]) -> str:
     # reader's next thought is 「which one was dropped」.
     #
     # So the heading no longer carries a count. The sentence under it says how many rows there are, computed.
+    # 2026-12-14 — **这张表是运维视角，不是读者视角。** 十六行说的是「我们取到没取到」，而读者第一屏要找的是
+    # 「这台器械获批了吗、有没有安全信号、有没有研究」（`_device_one_liner` 已经答了）。一张 16 行的表挡在
+    # 结论与正文之间，读者会把它当数据库目录。计数那一句留在外面（它本身是信息），明细折进 <details>。
     return ('<div class="card"><h4>这些问题，这一页答了哪几条</h4>'
             f'<p class="small muted">共 {len(rows)} 条 —— {summary} —— '
             '<b>「我们没取到」与「公开资料里没有」是两件事</b>：前者可以等我们补，后者要换个地方找。</p>'
+            f'<details><summary class="small">展开这 {len(rows)} 条：每条在哪一节、状态、缺的是哪一级</summary>'
             '<p class="small muted"><b>「部分」= 有内容，但证据等级低于这台设备本身</b>：'
             '可能是公司级而不是器械级（专利、试验）、正文提及而不是标题级（论文）、'
             '扫过的一个窗口而不是全部注册表（失效），或者有分类但没有跨路线判断（技术路线、竞品）。'
             '每一行缺的是哪一级，写在最后一列。</p>'
             '<p class="small muted">这张表只汇总下面各节已经产出的内容，自己不生成任何事实。</p>'
             '<table><thead><tr><th>问题</th><th>在哪一节</th><th>状态</th><th>为什么</th></tr></thead>'
-            f'<tbody>{body}</tbody></table></div>')
+            f'<tbody>{body}</tbody></table></details></div>')
 
 
 #: §N → the id on that section's `<h2>` in the device dossier.
