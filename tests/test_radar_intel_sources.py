@@ -1363,6 +1363,9 @@ def test_a_k_number_resolves_to_every_device_on_that_clearance(tmp_path):
     timeline = build(store, "K250063", corpus_root=_corpus(tmp_path))
     assert len(timeline.refs) == 2
     assert all(ref.matched_by == "submission_number" for ref in timeline.refs)
+    # 第 345 轮：refs 仍是「该批文下登记的器械」（试验/论文/归属都按它逐台取证据），
+    # 批文身份另存，页面标题用它——见 test_the_clearance_is_the_identity_not_a_consumable。
+    assert timeline.clearance_identity is not None
     store.close()
 
 

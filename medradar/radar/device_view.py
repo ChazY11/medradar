@@ -324,6 +324,11 @@ class PaperHistory:
 class DeviceTimeline:
     query: str
     refs: list[DeviceRef] = field(default_factory=list)
+    #: 第 345 轮。精确 K 号查询的**身份是批文**，不是它下面登记的某一台器械。
+    #: 实测 2026-12-14：/device?q=K160176 把钉仓「Tri-Staple 2.0 / SIGRADXT / loading unit」
+    #: 当成了平台，而 510(k) 正文写着 `Signia Stapler`。批文身份单独放这里，refs 保持
+    #: 「登记器械」语义不变——试验、论文、Google 归属都按 refs 逐台取证据，混在一起会互相挤掉。
+    clearance_identity: dict[str, Any] | None = None
     clearances: dict[str, DocumentSummary] = field(default_factory=dict)
     failures: dict[str, FailureHistory] = field(default_factory=dict)
     patents: dict[str, PatentHistory] = field(default_factory=dict)
@@ -522,6 +527,16 @@ def resolve(reference, query: str, *, limit: int = 25,
     # （指向 `di:29120017573344`，该器械也在库里；全库 5,634 个批文号 100% 有器械关联、零悬空）。
     # `/device?query=BK040066` 于是走到文本分支、回「注册表里没有这个号码」——一句假话。
     # 前缀是形状猜测，表才是事实；这一次查表只有 20k 行的索引查找。
+    # 第 345 轮（创始人指令 CONVERGENCE-001 §五.B）：精确 K 号的**身份是批文，器械是它下面的清单**。
+    # 实测 2026-12-14，`/device?q=K160176` 标题是「Tri-Staple 2.0」（SIGRADXT，
+    # GMDN `Surgical staple loading unit`——钉仓/耗材），而这份 510(k) 正文写着 `Signia Stapler`。
+    #
+    # 做法：refs 保持「登记器械」语义不变（试验、论文、Google 归属都按 refs 逐台取证据，
+    # 把批文塞进 refs 会把这些证据挤掉——实测过，两条套件当场变红），
+    # 批文身份另存到 `timeline.clearance_identity`，页面标题用它。
+    _exact_k = bool(re.fullmatch(r"K\d{6}", upper))
+    _corpus_first = _ref_from_corpus(corpus_root, upper) if _exact_k else None
+
     submission_exists = bool(_query(
         reference,
         "SELECT 1 FROM udi_premarket WHERE submission_number = ? LIMIT 1",
@@ -539,10 +554,8 @@ def resolve(reference, query: str, *, limit: int = 25,
         # Only tried for a K-shaped identifier, and only after the register said nothing, so a register hit is
         # still answered by the register. `_ref_from_corpus` returns None when the corpus has no summary either,
         # which keeps the honest 「不在注册表里」 gap for numbers we genuinely lack.
-        if not refs:
-            corpus_ref = _ref_from_corpus(corpus_root, upper)
-            if corpus_ref is not None:
-                refs.append(corpus_ref)
+        if not refs and _corpus_first is not None:
+            refs.append(_corpus_first)
     elif upper.isdigit():
         if len(upper) >= 12:
             add(_query(reference, "SELECT * FROM udi_device WHERE di = ? LIMIT ?",
@@ -1960,6 +1973,15 @@ def build(reference, query: str, *, corpus_root: str | Path | None = None,
     timeline.detail_scope = "all" if detail_for is None else f"first:{int(detail_for)}"
     with _phases.phase("resolve"):
         timeline.refs = resolve(reference, query, limit=limit, corpus_root=corpus_root)
+    # 精确 K 号：批文身份单独记下来（refs 仍是登记器械，见 clearance_identity 的注释）
+    if re.fullmatch(r"K\d{6}", (query or "").strip().upper()):
+        try:
+            timeline.clearance_identity = _corpus_identity(
+                corpus_root, (query or "").strip().upper())
+        except Exception as problem:  # noqa: BLE001 - 身份读不到不该让整页失败
+            timeline.clearance_identity = None
+            import logging
+            logging.getLogger("medradar.device_view").warning("批文身份读取失败：%s", problem)
     if getattr(timeline.refs, "scan_truncated", False):
         # The scan stopped at its budget, so "not found" would be a claim this search cannot support.
         timeline.gaps.append("name_scan_stopped_at_budget")
