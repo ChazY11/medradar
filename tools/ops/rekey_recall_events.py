@@ -37,6 +37,14 @@ from medradar.intelligence.events.store import EventStore  # noqa: E402
 OPENFDA_URL = "https://api.fda.gov/device/recall.json"
 
 
+def old_row_number(extra_json: str | None) -> str | None:
+    """The recall_number stored in a row's extra_json (may be blank for malformed rows)."""
+    try:
+        return (json.loads(extra_json or "{}").get("recall_number") or None)
+    except ValueError:
+        return None
+
+
 def fetch_recall(number: str, *, timeout: int = 30) -> dict[str, Any] | None:
     """One openFDA recall record by product_res_number (its product-record number)."""
     query = OPENFDA_URL + "?" + urllib.parse.urlencode(
@@ -89,10 +97,60 @@ def rekey(store_path: str, *, fetch: Callable[[str], dict[str, Any] | None] = fe
             # （Z-0331/0332/0358/0361/0568-2027，已用备份补回）。撞了就不动：记为 collided，
             # 两条都留着，等合并语义定下来（「一次召回行动」与「一条产品记录」怎么在事件 id 上区分）。
             clash = store.connection.execute(
-                "SELECT 1 FROM intel_event WHERE event_id=? AND event_id<>?", (new.event_id, old_id)
+                "SELECT event_id, extra_json, evidence_json, first_detected_at "
+                "FROM intel_event WHERE event_id=? AND event_id<>?", (new.event_id, old_id)
             ).fetchone()
             if clash:
-                counts["collided"] += 1
+                # 同厂同日 → 按 schema 的 event_id 规则就是**同一个事件**（如 AVID 2026-09-08 的
+                # Z-0282 / Z-0331 / Z-0358 是三条产品记录、一次召回行动）。不丢数据、也不硬改 id：
+                # 把旧行的召回号并入已有事件的 extra.recall_numbers，证据做并集，first_detected 取最早，
+                # 然后删旧行。读 extra.recall_number 的老读者仍拿到第一个号。
+                _ce = {}
+                try:
+                    _ce = json.loads(clash[1] or "{}")
+                except ValueError:
+                    _ce = {}
+                _ce_old = {}
+                try:
+                    _ce_old = json.loads(extra_json or "{}")
+                except ValueError:
+                    _ce_old = {}
+                _nums = list(_ce.get("recall_numbers") or [])
+                # 已有行自己的 recall_number 也要进列表（第一版漏了它，只并进旧行那个号）
+                for _candidate in (_ce.get("recall_number"),
+                                   _ce_old.get("recall_number"), old_row_number(extra_json)):
+                    if _candidate and _candidate not in _nums:
+                        _nums.append(str(_candidate))
+                if _nums:
+                    _ce["recall_numbers"] = _nums
+                _ce.setdefault("recall_number", old_row_number(extra_json) or _ce_old.get("recall_number"))
+                _old_ev = []
+                try:
+                    _old_ev = json.loads((store.connection.execute(
+                        "SELECT evidence_json FROM intel_event WHERE event_id=?", (old_id,)).fetchone() or [None])[0] or "[]")
+                except ValueError:
+                    _old_ev = []
+                _new_ev = []
+                try:
+                    _new_ev = json.loads(clash[2] or "[]")
+                except ValueError:
+                    _new_ev = []
+                _seen = {str(e.get("url") or "") for e in _new_ev if isinstance(e, dict)}
+                for e in _old_ev:
+                    if isinstance(e, dict) and str(e.get("url") or "") not in _seen:
+                        _new_ev.append(e)
+                _first = clash[3] or old_first_detected
+                if clash[3] and old_first_detected and old_first_detected < clash[3]:
+                    _first = old_first_detected
+                if not dry:
+                    store.connection.execute(
+                        "UPDATE intel_event SET extra_json=?, evidence_json=?, first_detected_at=?, "
+                        "content_signature=NULL WHERE event_id=?",
+                        (json.dumps(_ce, ensure_ascii=False), json.dumps(_new_ev, ensure_ascii=False),
+                         _first, clash[0]))
+                    store.connection.execute("DELETE FROM intel_event WHERE event_id=?", (old_id,))
+                    store.connection.commit()
+                counts["merged"] = counts.get("merged", 0) + 1
                 continue
             if not dry:
                 store.upsert(new, source_id="openfda_recall")

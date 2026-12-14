@@ -23,6 +23,7 @@ TREO and Z-0611-2027); `res.cfm?id=<res_event_number>` returns an empty "Class D
 
 from __future__ import annotations
 
+import json
 import pathlib
 import sys
 
@@ -169,7 +170,8 @@ def test_rekey_keeps_the_old_first_detected_time(tmp_path):
     assert first == "2026-12-11T15:07:44+00:00", "迁移不能把发现时刻重置成今天"
 
 
-def test_rekey_skips_a_colliding_event_id_instead_of_deleting(tmp_path):
+def test_rekey_merges_a_colliding_event_id_instead_of_deleting(tmp_path):
+    """同厂同日 → 按 schema 是同一个事件：旧行的召回号并入 extra.recall_numbers，证据并集，不丢数据。"""
     import importlib.util
 
     tool = ROOT / "tools" / "ops" / "rekey_recall_events.py"
@@ -184,16 +186,20 @@ def test_rekey_skips_a_colliding_event_id_instead_of_deleting(tmp_path):
     path = tmp_path / "radar.db"
     with store_mod.EventStore(path) as store:
         store.upsert(_one([stale]), source_id="openfda_recall")
-        # 另一条事件已经占着修正后的 id
+        # 另一条事件已经占着修正后的 id，并带着自己的召回号与发现时间
         store.connection.execute(
             "INSERT INTO intel_event (event_id, event_type, status, title, summary, source_id, "
-            "extra_json, first_detected_at, updated_at) "
-            "VALUES (?, 'safety_event', 'completed', '另一个', '', 'openfda_recall', '{}', "
-            "'2026-12-10T00:00:00+00:00', '2026-12-10T00:00:00+00:00')",
+            "extra_json, first_detected_at, updated_at, evidence_json) "
+            "VALUES (?, 'safety_event', 'completed', '另一个', '', 'openfda_recall', "
+            "'{\"recall_number\": \"Z-9999-2027\"}', '2026-12-10T00:00:00+00:00', "
+            "'2026-12-10T00:00:00+00:00', '[{\"url\": \"https://api.fda.gov/device/recall.json?search=product_res_number:Z-9999-2027\"}]')",
             (corrected_id,))
         store.connection.commit()
     counts = module.rekey(str(path), fetch=lambda number: TREO_ROW)
-    assert counts["collided"] == 1 and counts["rekeyed"] == 0
+    assert counts.get("merged") == 1 and counts["rekeyed"] == 0, counts
     with store_mod.EventStore(path) as store:
-        n = store.connection.execute("SELECT count(*) FROM intel_event").fetchone()[0]
-    assert n == 2, "撞 id 时两条都要留着，不能删"
+        rows = store.connection.execute("SELECT extra_json, evidence_json FROM intel_event").fetchall()
+    assert len(rows) == 1
+    ex = json.loads(rows[0][0])
+    assert set(ex.get("recall_numbers") or []) == {"Z-0611-2027", "Z-9999-2027"}
+    assert len(json.loads(rows[0][1])) == 2, "两条记录的证据都要在"
