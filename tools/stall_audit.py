@@ -81,8 +81,10 @@ def audit(directory: str | Path | None = None, *, nights: int = 3) -> dict[str, 
             if "gap" in counts and int(counts.get("gap") or 0) == 0:
                 # 第 114 轮：只看最新一晚的 gap==0 不够。history 里前几晚仍有 gap，说明索引还在追赶，
                 # 不是「已同步」。只有整段 history 的 gap 都为 0 才算同步。
+                # 第 702 轮：但「已同步」不等于「没被拒」。若同一晚还记下了 restricted/blocked，
+                # 那它确实没有产出，必须走 refused 分支被点名，不能被 in_sync 静默吞掉。
                 history = row.get("history") or []
-                if all(int(h.get("gap") or 0) == 0 for h in history):
+                if all(int(h.get("gap") or 0) == 0 for h in history) and refused == 0:
                     in_sync.append({"step": step, "streak": streak, "counts": counts})
                     continue
             if refused > 0:
