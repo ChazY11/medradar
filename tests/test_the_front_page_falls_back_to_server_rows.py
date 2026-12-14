@@ -38,3 +38,30 @@ def test_a_missing_ledger_returns_an_error_not_a_crash(tmp_path, monkeypatch):
     rows, error = _front_recent_events(5)
     assert rows == []
     assert error
+
+
+def test_the_papers_column_has_a_server_fallback_of_the_same_filter(tmp_path, monkeypatch):
+    from medradar.radar.front import _front_recent_papers
+
+    connection = sqlite3.connect(tmp_path / "radar.db")
+    connection.executescript(
+        """
+        CREATE TABLE observation (observation_id TEXT, record_type TEXT, title TEXT, source_url TEXT,
+            source TEXT, published_at TEXT, first_observed_at TEXT);
+        CREATE TABLE admission_current (observation_id TEXT, tier TEXT);
+        INSERT INTO observation VALUES ('o1', 'publication', 'A paper', 'https://doi.org/x',
+            'crossref', '2026-12-14', datetime('now'));
+        INSERT INTO observation VALUES ('o2', 'publication', 'Low tier paper', '',
+            'crossref', '2026-12-14', datetime('now'));
+        INSERT INTO admission_current VALUES ('o1', 'HIGH_RELEVANCE');
+        INSERT INTO admission_current VALUES ('o2', 'LOW_RELEVANCE');
+        """
+    )
+    connection.commit()
+    connection.close()
+    monkeypatch.setenv("MEDRADAR_RADAR_DIR", str(tmp_path))
+    rows, total, error = _front_recent_papers(5)
+    assert error == ""
+    assert total == 1
+    assert [row["title"] for row in rows] == ["A paper"]
+    assert rows[0]["source"] == "crossref"
