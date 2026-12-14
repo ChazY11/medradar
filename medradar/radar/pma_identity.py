@@ -1,14 +1,15 @@
 """Exact PMA identity guard for the existing device-page route.
 
-PMA and PMA supplement identifiers are regulatory records, not model substrings. The middleware
-answers only that narrow query shape and passes every other request through unchanged. Rendering,
-FDA evidence and company links stay in the existing device components; there is no second search.
+PMA and PMA supplement identifiers are regulatory records, not model substrings. Rendering,
+FDA evidence and company links stay in the existing device components. Composite product queries
+use the adjacent evidence-backed candidate search; exact identifiers and ordinary names keep their routes.
 """
 from __future__ import annotations
 
 import html
 import re
 import sqlite3
+import urllib.parse
 from pathlib import Path
 from typing import Any
 
@@ -16,7 +17,7 @@ from fastapi import Query
 from fastapi.responses import HTMLResponse, RedirectResponse
 
 from .device_view import (
-    DeviceRef, DeviceTimeline, GAP_NOT_IN_INDEX, official_documents, summarise_document,
+    DeviceRef, DeviceTimeline, DocumentSummary, GAP_NOT_IN_INDEX, official_documents, summarise_document,
 )
 from .pages import device_dossier, layout
 from .reference import UdiReference
@@ -57,7 +58,9 @@ def _ref(reference: UdiReference, base: str, supplement: str | None) -> DeviceRe
         labeler_duns=None,
         product_codes=[product_code] if product_code else [],
         gmdn_name=row["generic_name"],
-        publish_date=row["decision_date"],
+        # A PMA decision date is not a UDI publish date. Leaving it here made the timeline say
+        # 「进入 UDI 注册表」 for a supplement, which the underlying record does not establish.
+        publish_date=None,
         matched_by="pma_supplement" if supplement else "pma_number",
     )
 
@@ -65,30 +68,55 @@ def _ref(reference: UdiReference, base: str, supplement: str | None) -> DeviceRe
 def _timeline(reference: UdiReference, query: str, base: str, supplement: str | None,
               corpus_root: Path | None) -> DeviceTimeline:
     timeline = DeviceTimeline(query=query, detail_scope="first:1")
+    rows = _rows(reference, base, supplement)
     ref = _ref(reference, base, supplement)
     if ref is not None:
         timeline.refs = [ref]
     else:
         timeline.gaps.append(GAP_NOT_IN_INDEX)
-    rows = official_documents(reference, base)
-    if rows:
-        timeline.official[base] = rows
-    if ref is not None:
-        timeline.clearances[base] = summarise_document(corpus_root, base)
-        if not timeline.clearances[base].sections:
-            timeline.gaps.append("no_readable_summary_for_any_clearance")
+    if ref is None:
+        return timeline
+
+    if supplement:
+        # The base SSED and its official sections describe the original approval, not this decision.
+        # Keep them off a supplement page rather than presenting P230035 text as P230035S008 text.
+        row = rows[0]
+        identifier = base + supplement
+        timeline.clearances[identifier] = DocumentSummary(
+            submission_number=identifier,
+            status="regulatory_decision",
+            decision_date=row["decision_date"],
+            index_device_name=row["trade_name"] or row["generic_name"] or identifier,
+            index_applicant=row["applicant"],
+            gap="pma_supplement_decision_only",
+        )
+        return timeline
+
+    official = official_documents(reference, base)
+    if official:
+        timeline.official[base] = official
+    timeline.clearances[base] = summarise_document(corpus_root, base)
+    if not timeline.clearances[base].sections:
+        timeline.gaps.append("no_readable_summary_for_any_clearance")
     return timeline
 
 
 def _source_card(base: str, supplement: str | None) -> str:
-    identifier = base + (":" + supplement if supplement else "")
-    url = "https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfPMA/pma.cfm?id=" + base
+    identifier = base + (supplement or "")
+    url = "https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfPMA/pma.cfm?id=" + identifier
     version = f" · 补充号 {html.escape(supplement)}" if supplement else ""
+    base_link = ""
+    boundary = "身份来自本地 PMA 审批表；PMA 本身不证明任何 UDI 映射。"
+    if supplement:
+        base_url = "https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfPMA/pma.cfm?id=" + base
+        base_link = (f' · <a href="{base_url}" rel="noopener noreferrer" target="_blank">'
+                     f'主批文 {html.escape(base)}</a>')
+        boundary += "当前是独立补充决定；主批文正文不是这次补充的原文，因此不在这里冒充补充内容。"
     return (
         '<div class="card" style="margin:16px 0;padding:10px 12px">'
         f'<b>PMA {html.escape(identifier)}</b>{version} · '
-        f'<a href="{url}" rel="noopener noreferrer" target="_blank">FDA 原始审批记录</a>'
-        '<div class="small muted">身份来自本地 PMA 审批表；PMA 本身不证明任何 UDI 映射。'
+        f'<a href="{url}" rel="noopener noreferrer" target="_blank">FDA 本次审批的原始记录</a>'
+        f'{base_link}<div class="small muted">{boundary}'
         '未使用型号包含匹配，也未把其他器械的型号当作这个编号。</div></div>'
     )
 
@@ -156,6 +184,60 @@ def _unknown_product(query: str) -> str:
     )
 
 
+def _with_browser_icon(body: str) -> str:
+    """Keep touched device pages free of an automatic /favicon.ico 404 without a global asset change."""
+    if 'rel="icon"' in body:
+        return body
+    return body.replace("</head>", '<link rel="icon" href="data:,"></head>', 1)
+
+
+def _response_with_body(response: HTMLResponse, body: str) -> HTMLResponse:
+    headers = dict(response.headers)
+    headers.pop("content-length", None)
+    return HTMLResponse(body, status_code=response.status_code, headers=headers,
+                        background=response.background)
+
+
+def _supplement_timeline_labels(body: str, base: str, supplement: str | None) -> str:
+    if not supplement:
+        return body
+    identifier = base + supplement
+    return (body.replace(f"FDA 批准 {identifier}", f"FDA 补充批准 {identifier}")
+                .replace('<td class="small">批文</td>', '<td class="small">补充批准</td>')
+                .replace("（批文 ", "（补充批准 "))
+
+
+def _authoritative_clearance_response(service, query: str, response):
+    """Use the FDA index's legal applicant when OCR supplied a prose fragment instead.
+
+    This stays at the route boundary so the 130 KB device-view module and parallel agents' changes
+    are untouched. Only obviously damaged applicant strings are replaced; ordinary legal names are not.
+    """
+    if not isinstance(response, HTMLResponse):
+        return response
+    body = response.body.decode(response.charset or "utf-8")
+    if re.fullmatch(r"K\d{6}", query.strip(), re.IGNORECASE):
+        from .device_view import _corpus_identity, index_entry
+
+        corpus = service.paths.corpus
+        root = corpus if corpus.is_dir() else None
+        info = _corpus_identity(root, query.upper()) or {}
+        indexed = index_entry(root, query.upper()) or {}
+        damaged = str(info.get("applicant") or "").strip()
+        applicant = str(indexed.get("applicant") or "").strip()
+        looks_damaged = bool(damaged) and (len(damaged) > 120 or any(marker in damaged.lower() for marker in (
+            "http", "located at", "name and address", "identifies combination", "submission number")))
+        if looks_damaged and applicant and damaged != applicant:
+            replacements = (
+                (html.escape(damaged), html.escape(applicant)),
+                (urllib.parse.quote(damaged), urllib.parse.quote(applicant)),
+                (urllib.parse.quote_plus(damaged), urllib.parse.quote_plus(applicant)),
+            )
+            for old, new in replacements:
+                body = body.replace(old, new)
+    return _response_with_body(response, _with_browser_icon(body))
+
+
 def render(service, query: str) -> HTMLResponse:
     """Render one PMA query, or raise no exception that could select another device."""
     base, supplement = pma_parts(query) or (query, None)
@@ -172,10 +254,13 @@ def render(service, query: str) -> HTMLResponse:
         reference.close()
     if timeline.refs:
         body = device_dossier(timeline, query=query)
-        body = body.replace("</body>", _source_card(base, supplement) + "</body>", 1)
+        # Keep the source inside <main>, directly under the product title. Appending before
+        # </body> put it after the footer, outside the reading column and below the whole dossier.
+        body = body.replace("</h1>", "</h1>" + _source_card(base, supplement), 1)
     else:
         body = _miss(query, timeline, error)
-    return HTMLResponse(body)
+    body = _supplement_timeline_labels(body, base, supplement)
+    return HTMLResponse(_with_browser_icon(body))
 
 
 def middleware(service):
@@ -218,6 +303,14 @@ def install(pages_router):
                 mapped = _k_from_name(service, text)
                 if mapped:
                     return RedirectResponse("/device?query=" + mapped, status_code=307)
+                # A composite product query must be answered before the legacy Chinese-category hop.
+                # Otherwise 「强生 45mm 电动吻合器」 becomes a generic GAG page and loses company + spec.
+                from .product_search import render as render_product_search
+
+                candidates = render_product_search(service, text)
+                if candidates is not None:
+                    body = candidates.body.decode(candidates.charset or "utf-8")
+                    return _response_with_body(candidates, _with_browser_icon(body))
                 kwargs = {"limit": limit}
                 if query is not None:
                     kwargs["query"] = query
@@ -231,9 +324,10 @@ def install(pages_router):
                 import inspect
 
                 result = await result if inspect.isawaitable(result) else result
+                result = _authoritative_clearance_response(service, text, result)
                 if (" " in text.strip() or "+" in text) and "公司名" not in getattr(result, "text", ""):
                     if not _identity_matches(result, text):
-                        return HTMLResponse(_unknown_product(text))
+                        return HTMLResponse(_with_browser_icon(_unknown_product(text)))
                 return result
 
             # The path list stays exactly unchanged; this only replaces its callable.
