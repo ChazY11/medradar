@@ -161,6 +161,22 @@ def index_body(ledger_path: str | Path, *, limit: int = 50, needle: str = "") ->
     return head + "".join(table)
 
 
+def _source_link(url: str) -> str:
+    """#926：source_url 是事件编号时不能渲染成链接。
+
+    `_is_fda_source_url` 已拒绝纯编号，但旧记录里已经存了事件号；渲染层必须
+    把它写成「事件编号」而不是一个可点的「原文链接」。
+    """
+    raw = str(url or "").strip()
+    if not raw:
+        return ""
+    if _looks_like_event_id(raw):
+        return f'<span class="small muted">事件编号 {_esc(raw)}（非原文链接）</span>'
+    if not _is_fda_source_url(raw):
+        return f'<span class="small muted">来源未通过核验：{_esc(raw)}</span>'
+    return f'<a href="{_esc(raw)}" rel="noopener">原文链接</a>'
+
+
 def _localise_state(text: str) -> str:
     """把「状态 needs_ocr」这类裸枚举换成「状态 需 OCR 识别（needs_ocr）」。
 
