@@ -109,3 +109,22 @@ def test_a_sidecar_that_yields_nothing_is_not_called_missing(tmp_path, monkeypat
     conn.close()
     text = " ".join(section.facts)
     assert "在盘上" in text and "本机没有" not in text
+
+
+def test_the_research_section_counts_the_excluded_values_too(tmp_path, monkeypatch):
+    root = tmp_path / "corpus510k"
+    root.mkdir()
+    (root / "510k_summary_K212301.json").write_text(json.dumps({
+        "identifier": "K212301",
+        "sections": {
+            "device_description": "The Sonicision 7 is 13 cm long and ships in one box.",
+            "indications": "In the study, 30 patients received 2 mL of the product.",
+        }}), encoding="utf-8")
+    monkeypatch.setenv("MEDRADAR_CORPUS_DIR", str(root))
+    conn = _db(tmp_path)
+    section = research._specs_section(conn, "K212301")
+    conn.close()
+    text = " ".join(section.facts)
+    assert "13 cm" in text
+    assert "另排除 1 条" in text
+    assert "clinical statistics marker" in text

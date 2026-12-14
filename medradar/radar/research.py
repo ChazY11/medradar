@@ -292,7 +292,7 @@ def _has_table(connection: sqlite3.Connection, name: str) -> bool:
                               (name,)).fetchone() is not None
 
 
-def _spec_values(subject: str) -> tuple[list[str], str, str]:
+def _spec_values(subject: str) -> tuple[list[str], str, str, int, list[dict[str, Any]]]:
     """(值+单位+章节 的示例, 第一条原句, 状态)。
 
     状态：`values` 取到值 · `no_sidecar` 本机没有这份 510(k) 归档正文 ·
@@ -303,7 +303,7 @@ def _spec_values(subject: str) -> tuple[list[str], str, str]:
     root = Path(os.environ.get("MEDRADAR_CORPUS_DIR") or "/srv/medradar/intel/corpus510k")
     side = root / f"510k_summary_{subject}.json"
     if not side.is_file():
-        return [], "", "no_sidecar"
+        return [], "", "no_sidecar", 0, []
     try:
         data = json.loads(side.read_text(encoding="utf-8"))
         sections = data.get("sections") or {}
@@ -312,9 +312,13 @@ def _spec_values(subject: str) -> tuple[list[str], str, str]:
         result = specs_from_sections(subject, sections)
         shown = [f"{p.value} {p.unit}（{p.section}）" for p in result.parameters[:12]]
         first_sentence = result.parameters[0].sentence if result.parameters else ""
-        return shown, first_sentence, ("values" if shown else "empty_extract")
+        # 第 361 轮：把被「临床统计 / 样板文」排除的条数与样例也带出来（第 360 轮设备页已有，
+        # 研究报告此前看不到——K262971 的 2/10/6 mL 就是这样悄悄丢过）。
+        return (shown, first_sentence, ("values" if shown else "empty_extract"),
+                int(getattr(result, "excluded", 0) or 0),
+                list(getattr(result, "excluded_examples", None) or []))
     except Exception:  # noqa: BLE001 - a broken sidecar is "we cannot read now", not a crash
-        return [], "", "unreadable"
+        return [], "", "unreadable", 0, []
 
 
 def _specs_section(radar: sqlite3.Connection, subject: str) -> Section:
@@ -358,9 +362,15 @@ def _specs_section(radar: sqlite3.Connection, subject: str) -> Section:
                         evidence=[{"table": "spec_counts", "key": subject}])
     # 第 356 轮（创始人指令 CONVERGENCE-001 §五.C）：**不能只显示「提取到 N 条参数」**。
     # 有参数时把值读出来（值+单位+章节），并给出第一条原句——与 /device 的规格区同一份 sidecar。
-    shown, sentence, state = _spec_values(subject)
+    shown, sentence, state, excluded_n, excluded_examples = _spec_values(subject)
     facts = [f"分段 {row['sections']} 段 · 提取到 {row['specs']} 条规格 · "
              f"丢弃 {row['rejected']} 条（算于 {row['computed_at']}）"]
+    if excluded_n:
+        _sample = "；".join(
+            f"{e.get('value')} {e.get('unit')}（{e.get('why')}）"
+            for e in excluded_examples[:3] if isinstance(e, dict))
+        facts.append(f"另排除 {excluded_n} 条（临床统计 / 样板文，未计入上面的丢弃数）"
+                     + (f"；样例：{_sample}" if _sample else ""))
     if shown:
         facts.append("示例值：" + "；".join(shown))
     if sentence:
