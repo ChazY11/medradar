@@ -51,7 +51,7 @@ def is_event_number(value: str) -> bool:
     等于把「编号」当「原件」。判据：不含协议、不含斜杠、形如字母+数字的短串。
     """
     text = str(value or "").strip()
-    if not text or "://" in text or "/" in text:
+    if not text or "://" in text or "/" in text or "\\" in text:
         return False
     return bool(re.fullmatch(r"[A-Za-z]{1,4}[-]?[0-9][0-9A-Za-z-]{2,20}", text))
 
