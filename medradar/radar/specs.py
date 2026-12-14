@@ -307,11 +307,17 @@ class DeviceSpecs:
     document_sections: list[str] = field(default_factory=list)
     rejected: int = 0
     rejected_examples: list[dict[str, str]] = field(default_factory=list)
+    #: 第 360 轮：被「临床统计」/「样板文」两个过滤器排除的条数（与 rejected 分开，
+    #: rejected 只覆盖「物理上不可能 / 无限定语的裸百分比」，页面的措辞一直如此说明）。
+    excluded: int = 0
+    excluded_examples: list[dict[str, str]] = field(default_factory=list)
 
     def to_dict(self) -> dict[str, Any]:
         return {"identifier": self.identifier, "count": len(self.parameters),
                 "rejected_implausible": self.rejected,
                 "rejected_examples": self.rejected_examples[:5],
+                "excluded_statistics_boilerplate": self.excluded,
+                "excluded_examples": self.excluded_examples[:5],
                 "by_quantity": self.by_quantity,
                 "parameters": [p.to_dict() for p in self.parameters[:60]],
                 "document_sections": self.document_sections,
@@ -366,6 +372,9 @@ def extract_parameters(text: str, *, document: str = "",
     seen: set[tuple[str, str, str]] = set()
     rejected = 0
     examples: list[dict[str, str]] = []
+    excluded_statistics = 0
+    excluded_boilerplate = 0
+    excluded_examples: list[dict[str, str]] = []
     for match in PATTERN.finditer(text):
         mapped = normalise_unit(match.group("unit"))
         if mapped is None:
@@ -385,9 +394,20 @@ def extract_parameters(text: str, *, document: str = "",
         catalogue = bool(CATALOGUE_RE.search(clause))
         if not strong_spec and not catalogue and _is_clinical_statistics(clause):
             # A percentage with a p-value beside it is a result, not a specification.
+            # 第 360 轮：不再「悄悄丢掉」——计数并留样例（诊断用，不计入 rejected）。
+            excluded_statistics += 1
+            if len(excluded_examples) < 8:
+                excluded_examples.append({"value": value, "unit": unit,
+                                          "why": "clinical statistics marker in the clause",
+                                          "sentence": clause[:200]})
             continue
         if _is_boilerplate(clause):
             # Page furniture and OMB notices produce confident-looking numbers that are not specs.
+            excluded_boilerplate += 1
+            if len(excluded_examples) < 8:
+                excluded_examples.append({"value": value, "unit": unit,
+                                          "why": "boilerplate / page furniture",
+                                          "sentence": clause[:200]})
             continue
         why = implausibility(value, unit)
         if why:
@@ -418,6 +438,9 @@ def extract_parameters(text: str, *, document: str = "",
     if diagnostics is not None:
         diagnostics["rejected"] = rejected
         diagnostics["rejected_examples"] = examples
+        diagnostics["excluded_statistics"] = excluded_statistics
+        diagnostics["excluded_boilerplate"] = excluded_boilerplate
+        diagnostics["excluded_examples"] = excluded_examples
     return found
 
 
@@ -484,6 +507,9 @@ def specs_from_sections(identifier: str, sections: Mapping[str, str]) -> DeviceS
         result.parameters.extend(found)
         result.rejected += int(diagnostics.get("rejected") or 0)
         result.rejected_examples.extend(diagnostics.get("rejected_examples") or [])
+        result.excluded += (int(diagnostics.get("excluded_statistics") or 0)
+                            + int(diagnostics.get("excluded_boilerplate") or 0))
+        result.excluded_examples.extend(diagnostics.get("excluded_examples") or [])
     grouped: dict[str, list[dict[str, Any]]] = {}
     for parameter in result.parameters:
         grouped.setdefault(parameter.quantity, []).append(parameter.to_dict())
@@ -494,6 +520,7 @@ def specs_from_sections(identifier: str, sections: Mapping[str, str]) -> DeviceS
     # keeps what was extracted.
     result.by_quantity = {key: value[:600] for key, value in grouped.items()}
     result.rejected_examples = result.rejected_examples[:8]
+    result.excluded_examples = result.excluded_examples[:8]
     return result
 
 
