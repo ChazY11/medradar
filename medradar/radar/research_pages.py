@@ -60,6 +60,22 @@ def _looks_like_event_id(value: str) -> bool:
     return "." not in host
 
 
+def _source_url_reason(value: Any) -> str:
+    """#926：把 source_url 的拒绝原因说清——事件编号不是「主机未通过核验」。
+
+    页面此前对任何非 FDA 主机都写「主机未通过核验」，但 TREO 召回的事件号
+    （如 2024-1234）根本不是 URL，读者会以为链接被篡改。
+    """
+    text = str(value or "").strip()
+    if not text:
+        return "没有原件链接"
+    if _looks_like_event_id(text):
+        return f"事件编号 {text}（不是 URL，无原件链接）"
+    if not _is_fda_source_url(text):
+        return "主机未通过核验（非 FDA 域名）"
+    return ""
+
+
 def _has_table(connection: sqlite3.Connection) -> bool:
     return connection.execute(
         "SELECT 1 FROM sqlite_master WHERE type='table' AND name='research_report'").fetchone() is not None
