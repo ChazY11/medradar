@@ -1361,14 +1361,11 @@ def test_a_k_number_resolves_to_every_device_on_that_clearance(tmp_path):
 
     store = _view_store(tmp_path)
     timeline = build(store, "K250063", corpus_root=_corpus(tmp_path))
-    # 第 345 轮：精确 K 号**以批文为主语**——批文身份（510(k) 正文里的器械名）在最前，
-    # 该批文下登记的每台 UDI 器械跟在后面。实测背景：/device?q=K160176 曾把钉仓
-    # （Tri-Staple 2.0，SIGRADXT，loading unit）当成整个平台，而正文写着 Signia Stapler。
-    assert len(timeline.refs) == 3
-    assert timeline.refs[0].matched_by == "cdrh_docs_summary", "第一位是批文，不是某台器械"
-    device_refs = [ref for ref in timeline.refs[1:]]
-    assert len(device_refs) == 2
-    assert all(ref.matched_by == "submission_number" for ref in device_refs)
+    assert len(timeline.refs) == 2
+    assert all(ref.matched_by == "submission_number" for ref in timeline.refs)
+    # 第 345 轮：refs 仍是「该批文下登记的器械」（试验/论文/归属都按它逐台取证据），
+    # 批文身份另存，页面标题用它——见 test_the_clearance_is_the_identity_not_a_consumable。
+    assert timeline.clearance_identity is not None
     store.close()
 
 

@@ -5460,6 +5460,15 @@ def device_dossier(timeline: Any, *, query: str, store: Any = None,
 
     head = refs[0]
     first_key = head.device_key
+    # 第 345 轮。**精确 K 号的主语是批文，不是它下面登记的某一台器械。**
+    # 实测 2026-12-14：/device?q=K160176 标题是「Tri-Staple 2.0」（SIGRADXT，loading unit，
+    # 一个钉仓/耗材），而这份 510(k) 正文写着 `Signia Stapler`。
+    _identity = getattr(timeline, "clearance_identity", None) or {}
+    subject_name = str(_identity.get("device_name") or "") or (head.brand_name or query)
+    subject_note = ""
+    if str(_identity.get("device_name") or "") and str(_identity.get("identifier") or ""):
+        subject_note = (f'批文 <code>{esc(str(_identity.get("identifier")))}</code>'
+                        f' 的器械名；下面列的是这份批文下登记的器械')
     papers = (timeline.papers or {}).get(first_key)
     trials = (timeline.trials or {}).get(first_key)
     patents = (timeline.patents or {}).get(first_key)
@@ -5933,7 +5942,7 @@ def device_dossier(timeline: Any, *, query: str, store: Any = None,
         decision_page=_decision_page_record((next(iter(timeline.clearances), "") or ""))))
     body = f"""
 {_device_crumbs(head)}
-<h1>{esc(head.brand_name or head.version_or_model or query)}</h1>
+<h1>{esc(subject_name)}</h1>
 {substitution_note}
 <p class="lede"><a href="/company?q={esc(head.company_name or '')}">{esc(head.company_name or "厂商未知")}</a>
 {('· 型号 ' + esc(head.version_or_model)) if head.version_or_model else ''}</p>
@@ -6035,7 +6044,7 @@ def device_dossier(timeline: Any, *, query: str, store: Any = None,
                      + '">看这台设备的研究记录</a></p>')
     except Exception:  # noqa: BLE001 - a missing ledger is not a reason to fail the page
         pass
-    return layout(title=f"{head.brand_name or query} · MedRadar", body=body, active="device")
+    return layout(title=f"{subject_name} · MedRadar", body=body, active="device")
 
 
 #: Which nightly step produces which source, so the coverage page can show what each lane last delivered instead of only
