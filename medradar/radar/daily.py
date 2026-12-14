@@ -2038,9 +2038,14 @@ def page(date: str, payload: Mapping[str, Any] | None, *, dates: Sequence[str] =
             # 2026-12-14：列表行早就用 KIND_LABEL 显示中文类别，这一行却印了原始英文（「· regulatory」）。
             # 同一页两处同一件事用两种语言 —— 中文页面上突然冒出英文词，读者以为是数据字段。
             _kind_zh = KIND_LABEL.get(_kind, _kind)
+            # 2026-12-14 第 46 轮：这一行此前是纯文字，点不了 —— 读者读完「最值得读」还得在下面找同一条。
+            # 有 url 就把标题做成原文链接（safe_href 挡 javascript: 这类 scheme，和别处的行一致）。
+            _href = safe_href(_row.get("url") or _row.get("source_url") or "")
+            _title_html = (f'<a href="{_href}" rel="noopener nofollow">{esc(_headline[:160])}</a>'
+                           if _href and _href != "#" else esc(_headline[:160]))
             _rendered.append(
                 f'{" · " + esc(_kind_zh) if _kind_zh else ""}<br>'
-                f'<b>{esc(_headline[:160])}</b>'
+                f'<b>{_title_html}</b>'
                 + (f'<br><span class="muted small">{esc(_zh[:120])}</span>' if _zh else ""))
         if _rendered:
             _score_top = _score(_best[0])
