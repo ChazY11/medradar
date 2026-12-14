@@ -21,6 +21,7 @@ unknown  查不了，并写明为什么（例如「该器械没有 product_code�
 from __future__ import annotations
 
 import json
+import os
 import sqlite3
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
@@ -291,6 +292,25 @@ def _has_table(connection: sqlite3.Connection, name: str) -> bool:
                               (name,)).fetchone() is not None
 
 
+def _spec_values(subject: str) -> tuple[list[str], str]:
+    """(值+单位+章节 的示例, 第一条原句)。从归档的 510(k) sidecar 重新提取；不在盘上就空。"""
+    root = Path(os.environ.get("MEDRADAR_CORPUS_DIR") or "/srv/medradar/intel/corpus510k")
+    side = root / f"510k_summary_{subject}.json"
+    if not side.is_file():
+        return [], ""
+    try:
+        data = json.loads(side.read_text(encoding="utf-8"))
+        sections = data.get("sections") or {}
+        from .specs import specs_from_sections
+
+        result = specs_from_sections(subject, sections)
+        shown = [f"{p.value} {p.unit}（{p.section}）" for p in result.parameters[:12]]
+        first_sentence = result.parameters[0].sentence if result.parameters else ""
+        return shown, first_sentence
+    except Exception:  # noqa: BLE001 - a broken sidecar is "we cannot read now", not a crash
+        return [], ""
+
+
 def _specs_section(radar: sqlite3.Connection, subject: str) -> Section:
     if not _has_table(radar, "spec_counts"):
         return _section("specs", "技术参数", UNKNOWN, gap="radar.db 没有 spec_counts 表，未测量提取覆盖率")
@@ -325,9 +345,18 @@ def _specs_section(radar: sqlite3.Connection, subject: str) -> Section:
                                f"（算于 {row['computed_at']}）"],
                         gap="有正文但没找到带单位的数值：不是没有参数，是提取器没在正文里找到",
                         evidence=[{"table": "spec_counts", "key": subject}])
-    return _section("specs", "技术参数", PRESENT,
-                    facts=[f"分段 {row['sections']} 段 · 提取到 {row['specs']} 条规格 · "
-                           f"丢弃 {row['rejected']} 条（算于 {row['computed_at']}）"],
+    # 第 356 轮（创始人指令 CONVERGENCE-001 §五.C）：**不能只显示「提取到 N 条参数」**。
+    # 有参数时把值读出来（值+单位+章节），并给出第一条原句——与 /device 的规格区同一份 sidecar。
+    shown, sentence = _spec_values(subject)
+    facts = [f"分段 {row['sections']} 段 · 提取到 {row['specs']} 条规格 · "
+             f"丢弃 {row['rejected']} 条（算于 {row['computed_at']}）"]
+    if shown:
+        facts.append("示例值：" + "；".join(shown))
+    if sentence:
+        facts.append("第一条原句：「" + sentence[:240] + "」")
+    elif not shown:
+        facts.append("本机没有这份 510(k) 的归档正文，只能报计数（不是没有参数）")
+    return _section("specs", "技术参数", PRESENT, facts=facts,
                     evidence=[{"table": "spec_counts", "key": subject, "rows": int(row["specs"])}])
 
 
