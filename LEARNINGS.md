@@ -1551,3 +1551,14 @@ JS 成功时 `render()` 用 innerHTML 整段替换。读不到账本时给说明
 之后每次官方部署收尾 `rm -rf /tmp/srcNN /tmp/releaseNN.tgz`。
 
 **Prevention**：每轮部署后删 `/tmp` 的临时解包目录与 tarball；`df -h /` 在部署前看一眼。
+
+## 2026-12-14（EVOLUTION-002 · 第 40 轮）· 证据对账掉到 338/339：新进来的 MAUDE 事件还没有观测
+
+`/ops` 的「证据对账」从 342/342 变成 `安全事件 339 条 · 能对上 338 条 · 对不上 1 条（openfda_maude 1 条）`——
+采集进了新事件，观测还没补。只读探测 `maude_backfill_probe.py` 报 `51243983: yes`（上游可取），
+`maude_backfill.py --limit 5` 补了 1 条（records_new 1，failed 0），`mdr:` 观测 34,850 → 34,851。
+
+**页面上 5 分钟没变**：`PAGE_TTL = 300`（pages.py），`/ops` 的证据对账是渲染时算但整页有缓存；
+等了 ~290 秒后复验才是 `339 条 · 能对上 339 条 · 对不上 0 条`。
+
+**Prevention**：补完数据先量库确认行进去了，再等 `PAGE_TTL` 过后看页面；别在缓存窗口内把「页面没变」当成补漏失败。
