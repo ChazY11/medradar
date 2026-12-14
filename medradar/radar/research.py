@@ -533,6 +533,48 @@ def research_subject(radar_db: str | Path, reference_db: str | Path, subject: st
         radar.close()
 
 
+
+def refresh_reports(radar_db: str | Path, reference_db: str | Path, *,
+                    limit: int = 50, subject: str = "") -> dict[str, Any]:
+    """第 357 轮（Dot #571 续）：把已存的研究报告按当前数据重生成。
+
+    第 356 轮改了技术参数节（有值时给出值/单位/章节/原句），但旧记录是预存的——
+    908 条里 243 条 specs=present 仍只报「提取到 N 条」。`research-enqueue` 的 dedupe_key
+    唯一，已完成的 subject 排不进去（返回 already_queued），所以给了这个直接重生成的入口：
+    每个 subject 取最新一条的标题，沿用原生成方式（research_subject + save_report）；
+    save_report 写入新的 report_id，页面取最新一条，旧行保留可追溯。
+    """
+    ensure_research_tables(radar_db)
+    connection = sqlite3.connect(str(radar_db), timeout=30)
+    connection.row_factory = sqlite3.Row
+    try:
+        if subject:
+            rows = connection.execute(
+                "SELECT subject, title FROM research_report WHERE subject = ? "
+                "ORDER BY generated_at DESC LIMIT 1", (subject,)).fetchall()
+        else:
+            rows = connection.execute(
+                "SELECT subject, title FROM research_report r WHERE generated_at = ("
+                " SELECT max(generated_at) FROM research_report s WHERE s.subject = r.subject)"
+                " ORDER BY generated_at DESC LIMIT ?", (int(limit),)).fetchall()
+    finally:
+        connection.close()
+    stats: dict[str, Any] = {"candidates": len(rows), "regenerated": 0, "failed": 0,
+                             "items": []}
+    for row in rows:
+        try:
+            record = research_subject(radar_db, reference_db, row["subject"],
+                                      title=row["title"] or "")
+            report_id = save_report(radar_db, record, kind="device")
+            stats["regenerated"] += 1
+            stats["items"].append({"subject": row["subject"], "report_id": report_id})
+        except Exception as error:  # noqa: BLE001 - one broken subject must not stop the batch
+            stats["failed"] += 1
+            stats["items"].append({"subject": row["subject"],
+                                   "error": f"{type(error).__name__}: {error}"[:200]})
+    return stats
+
+
 def save_report(db: str | Path, record: ResearchRecord, *, task_id: str = "", kind: str = "device",
                 generated_at: str | None = None) -> str:
     connection = sqlite3.connect(str(db), timeout=30)

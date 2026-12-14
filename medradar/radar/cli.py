@@ -19,7 +19,7 @@ from .health import detection_latency, source_status, system_status
 from .ledger import ObservationLedger
 from .paths import radar_paths
 from .records import ORIGIN_BACKFILLED, ORIGIN_LIVE, PHASE_LABELS_EN
-from .research import ensure_research_tables, research_subject, save_report
+from .research import ensure_research_tables, refresh_reports, research_subject, save_report
 from .research_tasks import candidates as research_candidates
 from .research_tasks import statistics as research_statistics
 from . import research_queue
@@ -1015,6 +1015,15 @@ def build_parser() -> argparse.ArgumentParser:
     research_run.add_argument("--json", action="store_true")
     research_run.set_defaults(func=cmd_research_run)
 
+    research_refresh = sub.add_parser(
+        "research-refresh",
+        help="re-render stored research reports (latest per subject) from current data")
+    research_refresh.add_argument("--limit", type=int, default=50)
+    research_refresh.add_argument("--subject", default=None)
+    research_refresh.add_argument("--reference", default="/srv/medradar/reference_slim.db")
+    research_refresh.add_argument("--json", action="store_true")
+    research_refresh.set_defaults(func=cmd_research_refresh)
+
     research_audit = sub.add_parser(
         "research-audit",
         help="how much of the event stream is research-addressable, and what the queue holds")
@@ -1074,6 +1083,23 @@ def cmd_research_enqueue(args) -> int:
         print(f"活跃研究节点：{backlog.get('live_nodes')}")
         if refused:
             print(f"被拒原因：{refused[0]['reason'][:120]}")
+    return 0
+
+
+def cmd_research_refresh(args) -> int:
+    """第 357 轮：已存的研究报告按当前数据重生成（每个 subject 取最新一条）。"""
+    paths = radar_paths(args.data_dir)
+    ensure_research_tables(paths.ledger)
+    result = refresh_reports(paths.ledger, args.reference,
+                             limit=args.limit, subject=args.subject or "")
+    if args.json:
+        print(json.dumps(result, indent=2, ensure_ascii=False))
+    else:
+        print(f"候选 {result['candidates']} 条 → 重生成 {result['regenerated']} · "
+              f"失败 {result['failed']}")
+        for item in result["items"][:5]:
+            if item.get("error"):
+                print("  失败:", item["subject"], item["error"][:120])
     return 0
 
 
