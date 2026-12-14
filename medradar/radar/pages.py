@@ -3322,6 +3322,13 @@ def _event_keys(evidence: str, title: str, source: str) -> tuple[str | None, str
     import re
 
     text = f"{evidence or ''} {title or ''}"
+    # 2026-12-14：**先看 URL 指哪条线。** 一条 openfda_recall 的证据（recall.json?search=product_res_number:Z-0316-2027）
+    # 的引文里同时带着 mdr_report_key（51243983），按原顺序先取到了 mdr → 观测表里只有 recall:Z-0316-2027，
+    # 于是这条被算成「对不上」。事件说自己来自哪条线，就该按那条线的号去配。
+    if source == "openfda_recall" or "product_res_number" in text:
+        match = re.search(r"product_res_number[:=]\s*([A-Za-z]-\d{4}-\d{4})", text)
+        if match:
+            return "fda", match.group(1).upper()
     if source == "openfda_maude" or "mdr_report_key" in text:
         match = re.search(r"mdr_report_key[:=]\s*(\d{6,10})", text)
         if match:
@@ -3457,13 +3464,16 @@ def _backing_block(radar_dir: Any) -> str:
                     # 账本里没有 source_url 这一列时，URL 配对不可用 —— 退回到只看编号，而不是让整块消失。
                     url_found = set()
             paired = 0
+            paired_flags: list[bool] = []
             unpaired_by_source: dict[str, int] = {}
             for index, item in enumerate(keys):
                 by_id = bool(item) and any(candidate in found for candidate in _observation_ids(item[1], item[0]))
                 by_url = any(candidate in url_found for candidate in urls_per_event[index])
                 if by_id or by_url:
                     paired += 1
+                    paired_flags.append(True)
                 else:
+                    paired_flags.append(False)
                     source_name = str(events[index][2] or "未知来源")
                     unpaired_by_source[source_name] = unpaired_by_source.get(source_name, 0) + 1
         finally:
@@ -3471,7 +3481,9 @@ def _backing_block(radar_dir: Any) -> str:
     except Exception:  # noqa: BLE001 - a missing ledger is not a reason to fail the page
         return ""
     total = len(events)
-    unkeyed = sum(1 for item in keys if item is None)
+    # 2026-12-14：「其中证据里没有编号」说的是**对不上的那些里**，不是全部事件里 —— 11 条没编号的事件靠 URL 已经配上了，
+    # 把它们算进「对不上 0 条（其中没有编号 11 条）」自相矛盾。只数真正没配上且没编号的。
+    unkeyed = sum(1 for index, item in enumerate(keys) if item is None and not paired_flags[index])
     unpaired = total - paired
     top_unpaired = sorted(unpaired_by_source.items(), key=lambda kv: -kv[1])[:3]
     breakdown = "、".join(f"{esc(name)} {n(count)} 条" for name, count in top_unpaired)
