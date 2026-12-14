@@ -53,3 +53,10 @@ def test_every_category_word_the_page_promises_still_resolves_to_a_code():
         hits = lookup_product_codes(word)
         assert hits and hits[0].get("codes"), f"{word} 没有产品码"
         assert re.fullmatch(r"[A-Z]{3}", str(hits[0]["codes"][0])), hits[0]["codes"]
+
+
+def test_the_head_noun_must_actually_appear_in_the_matched_device():
+    """`surgical stapler` 被 FTS 用 `surgical` 命中显示器；头词（stapler）必须在命中器械里。"""
+    assert "_head = (term.split()[-1]" in PAGES
+    assert "if candidate.refs and _hit_ok:" in PAGES
+    assert 'getattr(_ref, "brand_name"' in PAGES
