@@ -45,6 +45,27 @@ CREATE INDEX IF NOT EXISTS research_report_subject ON research_report(subject, g
 
 PRESENT, ABSENT, UNKNOWN = "present", "absent", "unknown"
 
+#: `fda_document.text_state` → 中文标签。2026-12-14 实测生产取值：extracted 319 · letter 53 ·
+#: garbled_encoding 5 · needs_ocr 1 · no_summary 1。研究记录页此前把裸值印在中文句子里
+#: （「状态 needs_ocr」），读者第一眼读不懂那是什么。
+TEXT_STATE_ZH = {
+    "extracted": "已抽取正文",
+    "letter": "决定函（无摘要）",
+    "garbled_encoding": "编码损坏",
+    "needs_ocr": "需 OCR 识别",
+    "no_summary": "无摘要",
+    "empty": "空文本",
+    "failed": "抽取失败",
+    "unknown": "未知",
+}
+
+
+def text_state_label(value: Any) -> str:
+    """中文标签 + 英文原文（搜 needs_ocr 要能搜到）。未知值原样返回，不编一个中文名。"""
+    text = str(value or "").strip()
+    zh = TEXT_STATE_ZH.get(text, "")
+    return f"{zh}（{text}）" if zh and zh != text else text
+
 #: 事件类型 → 研究优先级。数字越小越先研究：审批与上市说明「有新产品」，
 #: 失效说明「已有产品可能改设计」，并购说明「技术路线可能换手」。
 EVENT_KIND_PRIORITY = {
@@ -241,7 +262,7 @@ def _regulatory_section(store: sqlite3.Connection, radar: sqlite3.Connection, su
                          " ORDER BY document_id LIMIT 1", (subject,)).fetchone() \
         if _has_table(store, "fda_document") else None
     if held and not sections and not letter:
-        facts.append(f"已归档 FDA 文件（状态 {held['text_state']}，正文 {int(held['text_chars'] or 0):,} 字），"
+        facts.append(f"已归档 FDA 文件（状态 {text_state_label(held['text_state'])}，正文 {int(held['text_chars'] or 0):,} 字），"
                      f"没有可解析段落")
         evidence.append({"table": "fda_document", "key": subject, "state": held['text_state']})
     if not link and not sections and not letter and not held:
@@ -259,7 +280,7 @@ def _regulatory_section(store: sqlite3.Connection, radar: sqlite3.Connection, su
     elif held:
         # **顺序有讲究**：函件事实比「持有一份读不出的文件」更具体，必须排在前面。
         # 第一版把 held 放在前面，结果有函件事实的主体被套上了笼统文案——测试当场抓到。
-        gap = f"持有官方文件但不能读出段落（状态 {held['text_state']}）：可确认该编号有官方文件，技术内容不可读"
+        gap = f"持有官方文件但不能读出段落（状态 {text_state_label(held['text_state'])}）：可确认该编号有官方文件，技术内容不可读"
     else:
         gap = "原件不可达且无正文段落：可用于确认批准事实，无法用于技术阅读"
     return _section("regulatory_basis", "监管依据", status, facts=facts, evidence=evidence, gap=gap)

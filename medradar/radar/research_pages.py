@@ -21,7 +21,7 @@ from typing import Any
 # The three states are defined once, in `research.py`. Re-typing the literals here would make this module a second
 # place that decides what "we could not measure this" is called - and the gap audit correctly flags a bare string
 # that looks like a reason code but is not in the catalogue.
-from .research import ABSENT, PRESENT, UNKNOWN
+from .research import ABSENT, PRESENT, TEXT_STATE_ZH, UNKNOWN
 from .source_health import is_fda_source_url as _is_fda_source_url
 
 
@@ -161,6 +161,20 @@ def index_body(ledger_path: str | Path, *, limit: int = 50, needle: str = "") ->
     return head + "".join(table)
 
 
+def _localise_state(text: str) -> str:
+    """把「状态 needs_ocr」这类裸枚举换成「状态 需 OCR 识别（needs_ocr）」。
+
+    2026-12-14：研究记录是**生成时存下的文本**（research_report.sections 是 JSON），改了生成器
+    只影响新记录 —— 生产的 402 条里已有这一句的旧文本不会变。所以在渲染这一层也做一次替换，
+    既照顾旧记录、也不改变生成的语义。只替换「状态 <已知值>」这一种写法，不做全局词替换。
+    """
+    out = str(text or "")
+    for raw, label in TEXT_STATE_ZH.items():
+        if raw and label and label != raw:
+            out = out.replace(f"状态 {raw}", f"状态 {label}（{raw}）")
+    return out
+
+
 def detail_body(ledger_path: str | Path, subject: str) -> str | None:
     """One record, section by section. Every section prints its status before its facts."""
     payload = report(ledger_path, subject)
@@ -178,9 +192,10 @@ def detail_body(ledger_path: str | Path, subject: str) -> str | None:
         parts.append(f'<h2>{_esc(section.get("title"))} '
                      f'<span class="tag">{_esc(STATUS_LABEL.get(status, status))}</span></h2>')
         if section.get("facts"):
-            parts.append("<ul>" + "".join(f"<li>{_esc(fact)}</li>" for fact in section["facts"]) + "</ul>")
+            parts.append("<ul>" + "".join(
+                f"<li>{_esc(_localise_state(fact))}</li>" for fact in section["facts"]) + "</ul>")
         if section.get("gap"):
-            parts.append(f'<p class="small muted">{_esc(section["gap"])}</p>')
+            parts.append(f'<p class="small muted">{_esc(_localise_state(section["gap"]))}</p>')
         if status == PRESENT and section.get("evidence"):
             parts.append('<p class="small muted">本节证据指得到行，见下方来源。</p>')
         if section.get("evidence"):
