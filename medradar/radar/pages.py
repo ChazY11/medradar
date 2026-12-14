@@ -3214,6 +3214,54 @@ def answer_page(result: Mapping[str, Any], *, alias_from: str = "") -> str:
     return layout(title=f"{query} · 检索 · MedRadar", body=body, active="")
 
 
+def _scope_block(radar_dir: Any) -> str:
+    """`/ops` 上的「召回范围」：现在监控多宽、最近 30 天因此挡掉了多少。
+
+    2026-12-14。这个数字一直只存在于 `tools/ops/scope_switch.py` 和我的测量记录里，页面上看不到 —— 于是「为什么
+    某条召回没出现在雷达上」这个问题，读者只能猜。工具测过：近 30 天在范围 10 条、范围外 211 条。
+
+    刻意只读：**扩范围是产品决定**，页面给出现状、代价和开关名字，不提供一键改。写操作需要重启服务才生效，
+    一个页内按钮会让你以为点完就生效了。
+    """
+    import os
+    import sqlite3
+    from datetime import date, timedelta
+
+    root = str(radar_dir or os.environ.get("MEDRADAR_RADAR_DIR") or "/srv/medradar/data/radar")
+    path = os.path.join(root, "radar.db")
+    since = (date.today() - timedelta(days=30)).isoformat()
+    try:
+        connection = sqlite3.connect(f"file:{path}?mode=ro", uri=True, timeout=20)
+        try:
+            inside, outside = connection.execute(
+                "SELECT sum(CASE WHEN a.decision != 'EXCLUDED' THEN 1 ELSE 0 END),"
+                "       sum(CASE WHEN a.decision = 'EXCLUDED' THEN 1 ELSE 0 END)"
+                " FROM observation o JOIN admission_current a ON a.observation_id = o.observation_id"
+                " WHERE o.source = 'openfda_recall' AND o.published_at >= ?", (since,)).fetchone()
+        finally:
+            connection.close()
+    except Exception:  # noqa: BLE001 - a missing ledger is not a reason to fail the page
+        return ""
+    if inside is None and outside is None:
+        return ""
+    inside = int(inside or 0)
+    outside = int(outside or 0)
+    switch = os.environ.get("MEDRADAR_RECALL_SCOPE_CLASSES")
+    state = (f'已打开：{esc(switch)}' if switch else '未打开（只用 29 个产品代码）')
+    return (
+        '<div class="card"><h4>召回范围：现在监控多宽</h4>'
+        f'<p class="small">近 30 天（自 {esc(since)}）召回：<b>在范围 {n(inside)} 条</b> · '
+        f'范围外 {n(outside)} 条。</p>'
+        '<p class="small muted">采集按 FDA 的 <b>product_code</b> 白名单走，事件层不按这个白名单过滤，'
+        '所以「某条召回没出现在雷达上」通常是范围问题，不是采集失败——'
+        '范围外的产品代码族（例如影像、放疗）里也有磁共振与血管造影这类核心设备。</p>'
+        f'<p class="small">开关：<code>MEDRADAR_RECALL_SCOPE_CLASSES</code> · 当前 {state}。</p>'
+        '<p class="small muted">打开前先量代价：<code>python tools/ops/scope_switch.py</code> 会同时打出'
+        '「开关关」与「按当前设置」两种视图下的条数差。改环境变量需要重启服务才生效，'
+        '所以这里不给按钮——一个点完其实没生效的按钮，比没有按钮更糟。</p>'
+        '</div>')
+
+
 def _access_health_block(radar_dir: Any) -> str:
     """One line at the top of /ops: is today's entry worth handing to anyone?
 
@@ -3795,6 +3843,7 @@ def ops_page(*, data: Mapping[str, Any], build: Mapping[str, Any] | None = None,
 {_night_deltas(night or {})}
 {_tunnel_block(tunnel_history or [])}
 {_entry_block(radar_dir=radar_dir)}
+{_scope_block(radar_dir)}
 {_domain_block(radar_dir)}
 {_patent_nights_block(patent_nights)}
 {_patent_weeks_block(patent_weeks)}
