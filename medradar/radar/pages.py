@@ -215,6 +215,9 @@ def layout(*, title: str, body: str, active: str = "", meta: str = "", scripts: 
         + link("/lineage", "器械血缘", "lineage")
         + link("/trials", "在研试验", "trials")
         + link("/sources", "数据覆盖", "sources")
+        # 2026-12-14 第 47 轮：`/research` 有 402 份记录，但整个导航里没有它的入口 ——
+        # 只有设备页和研究记录页自己能到。加到「更多」里（不占首屏三格）。
+        + link("/research", "研究记录", "research")
         + link("/radar", "实时雷达", "feed")
         + "</div></details>"
         + "</nav></div></header>"
@@ -16291,7 +16294,7 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
             return layout(
                 title="研究记录 · MedRadar",
                 body=research_pages.index_body(service.paths.ledger, needle=needle, offset=offset),
-                active="feed",
+                active="research",
                 meta='<meta name="medradar-page" content="research-index">',
             )
 
@@ -16307,9 +16310,9 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
                 layout(title="没有这份研究记录 · MedRadar",
                        body=(f"<h1>没有 {esc(subject)} 的研究记录</h1>"
                              + gap_note("research_report_absent")),
-                       active="feed"),
+                       active="research"),
                 status_code=404)
-        return HTMLResponse(layout(title=f"{subject} 研究记录 · MedRadar", body=body, active="feed"))
+        return HTMLResponse(layout(title=f"{subject} 研究记录 · MedRadar", body=body, active="research"))
 
     # Round 731 (EVOLUTION-002 R12). The R&D-direction briefs: which of the changes we found belong to one
     # field, with the words that decided it. Read-only over radar.db, bodies in `watch_pages.py`.
