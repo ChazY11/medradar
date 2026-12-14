@@ -4810,9 +4810,13 @@ def _device_one_liner(head: Any, timeline: Any = None, *, failures: Any = None, 
     if ledger_total:
         safety += f"；<b>雷达流里另有 {n(ledger_total)} 条</b>相关安全事件"
         if ledger_titles:
-            items = "".join(
-                f"<li>{esc(title)}{(' <span class=\"muted small\">' + _event_kind_zh(title) + '</span>') if _event_kind_zh(title) else ''}</li>"
-                for title in ledger_titles)
+            # 3.10/3.11：f-string 的表达式里不能有反斜杠 —— 先在循环里备好标签，再拼。
+            parts: list[str] = []
+            for title in ledger_titles:
+                label = _event_kind_zh(title)
+                suffix = f' <span class="muted small">{esc(label)}</span>' if label else ""
+                parts.append(f"<li>{esc(title)}{suffix}</li>")
+            items = "".join(parts)
             safety += ('<details><summary class="small">看是哪几条</summary>'
                        f'<ul class="small" style="margin:2px 0 2px 18px">{items}</ul>'
                        '<p class="small muted">按检测时间排的前几条 · <a href="/daily">看事件流</a></p>'
