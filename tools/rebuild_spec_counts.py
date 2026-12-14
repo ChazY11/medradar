@@ -48,6 +48,15 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
 
     connection = sqlite3.connect(args.db, timeout=120)
+    # 线上有别的连接在写（第 271 轮实测 database is locked）
+    connection.execute("PRAGMA busy_timeout = 30000")
+    connection.execute("CREATE TABLE IF NOT EXISTS spec_counts_meta ("
+                       "key TEXT PRIMARY KEY, value TEXT NOT NULL)")
+    # 新库上空表不存在时 _count() 会直接 OperationalError——补上同名 schema（与 spec_counts.py 一致）。
+    connection.execute("CREATE TABLE IF NOT EXISTS spec_counts ("
+                       "identifier TEXT PRIMARY KEY, sections INTEGER NOT NULL, specs INTEGER NOT NULL,"
+                       " rejected INTEGER NOT NULL, computed_at TEXT NOT NULL,"
+                       " file_mtime REAL NOT NULL DEFAULT 0)")
     try:
         total, with_specs = _count(connection)
         if args.report:
@@ -100,6 +109,12 @@ def main(argv: list[str] | None = None) -> int:
             if index % 2000 == 0:
                 connection.commit()
                 print(f"  {index}/{len(files)} · 新增 {gained:,} · 丢失 {lost:,}", flush=True)
+        connection.commit()
+        # 第 363 轮：**重建了计数却不写指纹**，basis_check 仍会说「旧规则构建」，逼着人再跑一次
+        # tools/spec_counts.py。这里写同一个 code_fingerprint（同一个模块函数），两条路径一致。
+        from tools.spec_counts import code_fingerprint
+        connection.execute("INSERT OR REPLACE INTO spec_counts_meta (key, value)"
+                           " VALUES ('code_fingerprint', ?)", (code_fingerprint(),))
         connection.commit()
         total, with_specs = _count(connection)
         print(f"  更新 {updated:,} 行 · 新增 {gained:,} · 丢失 {lost:,}")
