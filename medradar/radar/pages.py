@@ -4630,68 +4630,47 @@ def _field_topics_line(timeline: Any, store: Any = None) -> str:
 
 def _device_one_liner(head: Any, timeline: Any = None, *, failures: Any = None, trials: Any = None,
                       papers: Any = None, patents: Any = None, spec_count: int = 0) -> str:
-    """`/device` 顶上的一句话结论 —— 「这是什么、有什么」。不是新事实，是把下面已有的数字先说一遍。
+    """`/device` 顶上的三问三答 —— 获批了吗 / 有安全信号吗 / 有研究吗。
 
-    2026-12-14。反馈是「像数据库，不像网站」：页面顶部是一排 stat 卡片和一张「答了哪几条」的表，
-    读者要自己拼出「这到底是什么」。这一句只用下面各节已经算出、且已经标明口径的数字，不引入新判断。
+    2026-12-14。反馈是「像数据库，不像网站」：页面顶部是一排 stat 卡片和一张「答了哪几条」的表，读者要自己拼。
+    三个问题只用下面各节已经算出、且已标明口径的数字，不引入新判断。
 
     口径照抄那几张卡片：**公司级/品牌族这类限定词不能丢** —— 一个不带限定的「5 在研试验」会被读成「这台器械有 5 个」。
     """
-    name = ""
+    clearances = 0
+    dates: list[str] = []
     try:
-        name = str(getattr(head, "brand_name", "") or getattr(head, "version_or_model", "") or "").strip()
+        summary_map = dict(getattr(timeline, "clearances", None) or {})
+        clearances = len(summary_map)
+        dates = sorted(
+            value for value in (str(getattr(item, "decision_date", "") or "")[:10]
+                                for item in summary_map.values()) if value)
     except Exception:  # noqa: BLE001
-        name = ""
-    company = str(getattr(head, "company_name", "") or "").strip()
-    codes = [str(code) for code in (getattr(head, "product_codes", None) or [])][:3]
-    parts: list[str] = []
-    if name:
-        parts.append(f"<b>{esc(name)}</b>")
-    if company:
-        parts.append(f"由 {esc(company)} 注册")
-    if codes:
-        parts.append("产品码 " + " / ".join(esc(code) for code in codes))
-    bits: list[str] = []
-    try:
-        clearances = len(list(getattr(timeline, "clearances", None) or []))
-    except Exception:  # noqa: BLE001
-        clearances = 0
-    bits.append(f"<b>{n(clearances)}</b> 条批文")
-    # 2026-12-14：从「有什么」延伸到「最近怎么了」。批文日期是这一页自己已有的字段
-    # （每节的标题行已经写着「批准 YYYY-MM-DD」），把它提到最前面，读者不用翻到第 3 节才知道最近一次是什么时候。
-    try:
-        dates = [str(getattr(item, "decision_date", "") or "")[:10]
-                 for item in (getattr(timeline, "clearances", None) or {}).values()]
-        dates = sorted(value for value in dates if value)
-    except Exception:  # noqa: BLE001
-        dates = []
-    if dates:
-        bits.append(f"最近批准 <b>{esc(dates[-1])}</b>")
-    bits.append(f"<b>{n(spec_count)}</b> 条规格")
+        clearances, dates = 0, []
+
+    # 2026-12-14：三个读者问题，不是一串数字。页面下面已有 stat 卡片与「答了哪几条」的表，
+    # 但读者打开一台器械最想知道的三件事要自己拼 —— 一句「公开记录里：1 条批文；0 条规格；…」仍然是一串数。
+    approved = (f"<b>{n(clearances)}</b> 条批文"
+                + (f"，最近批准 <b>{esc(dates[-1])}</b>" if dates else "")
+                + f"，<b>{n(spec_count)}</b> 条规格")
+
     failures_count = int(getattr(failures, "events", 0) or 0)
     failures_note = "品牌族匹配" if getattr(failures, "method", "") == "brand_exact" else ""
-    if failures_count:
-        bits.append(f"<b>{n(failures_count)}</b> 条失效记录"
-                    + (f"（{esc(failures_note)}）" if failures_note else ""))
-    else:
-        bits.append("没有匹配到失效记录")
+    safety = (f"<b>{n(failures_count)}</b> 条失效记录" + (f"（{esc(failures_note)}）" if failures_note else "")
+              if failures_count else "没有匹配到失效记录（按型号与品牌查过；索引没匹配到不等于没有不良事件）")
+
     trials_count = int(getattr(trials, "trials", 0) or 0)
     trial_note = {"sponsor_group": "集团级", "sponsor_query": "公司级"}.get(
         str(getattr(trials, "method", "") or ""), "")
-    if trials_count:
-        bits.append(f"<b>{n(trials_count)}</b> 条在研试验" + (f"（{esc(trial_note)}）" if trial_note else ""))
     papers_count = int(getattr(papers, "papers", 0) or 0)
-    if papers_count:
-        bits.append(f"<b>{n(papers_count)}</b> 篇论文"
-                    + ("（公司级）" if getattr(papers, "level", "") == "company" else ""))
-    tail = "；".join(parts) if parts else ""
-    middle = "；".join(bits)
-    tail = "；".join(parts) if parts else ""
-    middle = "；".join(bits)
-    # 只写「有什么」那一半：标题行已经写了器械名，下一行已经写了公司，chips 已经写了产品码。
-    # 把这三样再说一遍就是重复 —— 一句话结论的价值在把数字连成句子，不在复述标题。
-    line = ("公开记录里：" + middle) if middle else ""
-    return f'<p class="lede" style="margin:6px 0 2px">{line}。</p>'
+    research = (f"<b>{n(trials_count)}</b> 条在研试验" + (f"（{esc(trial_note)}）" if trial_note else "")
+                + f"，<b>{n(papers_count)}</b> 篇论文"
+                + ("（公司级）" if getattr(papers, "level", "") == "company" else ""))
+    return ('<ul class="small" style="margin:8px 0 2px 18px">'
+            f'<li><b>获批了吗？</b> {approved}。</li>'
+            f'<li><b>有安全信号吗？</b> {safety}。</li>'
+            f'<li><b>有研究吗？</b> {research}。</li>'
+            '</ul>')
 
 
 def _device_crumbs(head: Any) -> str:
