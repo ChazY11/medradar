@@ -70,3 +70,42 @@ def test_without_the_sidecar_it_says_only_counts_are_available(tmp_path, monkeyp
     text = " ".join(section.facts)
     assert "只能报计数" in text
     assert "提取到 4 条规格" in text
+
+
+def _one_row(tmp_path, subject, specs=3):
+    conn = sqlite3.connect(tmp_path / "radar.db")
+    conn.row_factory = sqlite3.Row
+    conn.executescript(
+        "CREATE TABLE IF NOT EXISTS spec_counts (identifier TEXT, sections INTEGER, specs INTEGER, "
+        "rejected INTEGER, computed_at TEXT, file_mtime TEXT);"
+    )
+    conn.execute("INSERT INTO spec_counts VALUES (?, 2, ?, 0, '2026-12-14T00:00:00Z', '')",
+                 (subject, specs))
+    conn.commit()
+    return conn
+
+
+def test_a_pma_record_does_not_talk_about_510k(tmp_path, monkeypatch):
+    empty = tmp_path / "empty"
+    empty.mkdir()
+    monkeypatch.setenv("MEDRADAR_CORPUS_DIR", str(empty))
+    conn = _one_row(tmp_path, "P030036")
+    section = research._specs_section(conn, "P030036")
+    conn.close()
+    text = " ".join(section.facts)
+    assert "PMA" in text and "SSED" in text
+    assert "510(k)" not in text, "PMA 的档案不该被说成 510(k) 的归档正文"
+
+
+def test_a_sidecar_that_yields_nothing_is_not_called_missing(tmp_path, monkeypatch):
+    root = tmp_path / "corpus510k"
+    root.mkdir()
+    (root / "510k_summary_K999999.json").write_text(
+        json.dumps({"identifier": "K999999", "sections": {"indications": "no numbers here"}}),
+        encoding="utf-8")
+    monkeypatch.setenv("MEDRADAR_CORPUS_DIR", str(root))
+    conn = _one_row(tmp_path, "K999999", specs=5)
+    section = research._specs_section(conn, "K999999")
+    conn.close()
+    text = " ".join(section.facts)
+    assert "在盘上" in text and "本机没有" not in text

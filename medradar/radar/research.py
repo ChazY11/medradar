@@ -292,12 +292,18 @@ def _has_table(connection: sqlite3.Connection, name: str) -> bool:
                               (name,)).fetchone() is not None
 
 
-def _spec_values(subject: str) -> tuple[list[str], str]:
-    """(值+单位+章节 的示例, 第一条原句)。从归档的 510(k) sidecar 重新提取；不在盘上就空。"""
+def _spec_values(subject: str) -> tuple[list[str], str, str]:
+    """(值+单位+章节 的示例, 第一条原句, 状态)。
+
+    状态：`values` 取到值 · `no_sidecar` 本机没有这份 510(k) 归档正文 ·
+    `empty_extract` 正文在盘上但当前提取器取到 0 条 · `unreadable` 文件读不了。
+    第 358 轮：上一版只返回空列表，调用方于是对 PMA 记录也说「510(k) 的归档正文」、
+    对正文在盘上的 K 号也说「本机没有」——两处都是错话。
+    """
     root = Path(os.environ.get("MEDRADAR_CORPUS_DIR") or "/srv/medradar/intel/corpus510k")
     side = root / f"510k_summary_{subject}.json"
     if not side.is_file():
-        return [], ""
+        return [], "", "no_sidecar"
     try:
         data = json.loads(side.read_text(encoding="utf-8"))
         sections = data.get("sections") or {}
@@ -306,9 +312,9 @@ def _spec_values(subject: str) -> tuple[list[str], str]:
         result = specs_from_sections(subject, sections)
         shown = [f"{p.value} {p.unit}（{p.section}）" for p in result.parameters[:12]]
         first_sentence = result.parameters[0].sentence if result.parameters else ""
-        return shown, first_sentence
+        return shown, first_sentence, ("values" if shown else "empty_extract")
     except Exception:  # noqa: BLE001 - a broken sidecar is "we cannot read now", not a crash
-        return [], ""
+        return [], "", "unreadable"
 
 
 def _specs_section(radar: sqlite3.Connection, subject: str) -> Section:
@@ -325,13 +331,18 @@ def _specs_section(radar: sqlite3.Connection, subject: str) -> Section:
                             "这一页不作判断——判断需要 pdf_link_check 的探测记录")
     if row is not None and subject.startswith("P"):
         # A PMA row comes from snippet sections truncated to 1,200 characters by the extracting node, so the count
-        # is a lower bound and the section has to say so - 17 values across 11 devices against 9.5 per device in
-        # the 510(k) lane is a statement about the sync format, not about the device.
+        # is a lower bound and the section has to say so.
+        # 第 358 轮：PMA 记录没有 510(k) sidecar（spec_counts 来自截断的 SSED 片段），
+        # 第 356 轮给 K 号写的「本机没有这份 510(k) 的归档正文」对它不成立——这里如实说 PMA/SSED。
+        _pma_facts = [f"从 {row['sections']} 段已归档段落抽到 {row['specs']} 条规格"
+                      f"（丢弃 {row['rejected']} 条，算于 {row['computed_at']}）"
+                      + ("" if int(row["specs"]) else "——段落被截断到 1,200 字，全文在主节点"),
+                      "段落截断在 1,200 字：这个数是**下界**，不是这台器械的参数总量"]
+        if int(row["specs"]):
+            _pma_facts.append("本机没有这份 PMA 的 SSED 全文（spec_counts 来自被截断到 1,200 字的片段）；"
+                              "只能报计数（不是没有参数）")
         return _section("specs", "技术参数", PRESENT if int(row["specs"]) else ABSENT,
-                        facts=[f"从 {row['sections']} 段已归档段落抽到 {row['specs']} 条规格"
-                               f"（丢弃 {row['rejected']} 条，算于 {row['computed_at']}）"
-                               + ("" if int(row["specs"]) else "——段落被截断到 1,200 字，全文在主节点"),
-                               "段落截断在 1,200 字：这个数是**下界**，不是这台器械的参数总量"],
+                        facts=_pma_facts,
                         evidence=[{"table": "spec_counts", "key": subject,
                                    "rows": int(row["specs"])}],
                         gap="" if int(row["specs"]) else "截断后的段落里没有带单位的数值")
@@ -347,15 +358,22 @@ def _specs_section(radar: sqlite3.Connection, subject: str) -> Section:
                         evidence=[{"table": "spec_counts", "key": subject}])
     # 第 356 轮（创始人指令 CONVERGENCE-001 §五.C）：**不能只显示「提取到 N 条参数」**。
     # 有参数时把值读出来（值+单位+章节），并给出第一条原句——与 /device 的规格区同一份 sidecar。
-    shown, sentence = _spec_values(subject)
+    shown, sentence, state = _spec_values(subject)
     facts = [f"分段 {row['sections']} 段 · 提取到 {row['specs']} 条规格 · "
              f"丢弃 {row['rejected']} 条（算于 {row['computed_at']}）"]
     if shown:
         facts.append("示例值：" + "；".join(shown))
     if sentence:
         facts.append("第一条原句：「" + sentence[:240] + "」")
-    elif not shown:
-        facts.append("本机没有这份 510(k) 的归档正文，只能报计数（不是没有参数）")
+    if not shown:
+        # P 开头的主体在上面已经单独返回（PMA / SSED），这里只剩 K 号。
+        if state == "no_sidecar":
+            facts.append("本机没有这份 510(k) 的归档正文，只能报计数（不是没有参数）")
+        elif state == "empty_extract":
+            facts.append("归档正文在盘上，但当前提取器取到 0 条"
+                         "（spec_counts 是更早一次提取的计数）；只能报计数（不是没有参数）")
+        else:
+            facts.append("归档正文读不出来（文件损坏或格式变了），只能报计数（不是没有参数）")
     return _section("specs", "技术参数", PRESENT, facts=facts,
                     evidence=[{"table": "spec_counts", "key": subject, "rows": int(row["specs"])}])
 
