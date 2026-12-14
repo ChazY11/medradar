@@ -21,19 +21,10 @@ from .device_view import (
 from .pages import device_dossier, layout
 from .reference import UdiReference
 
-PMA_QUERY = re.compile(r"^([NP]\d{5,6})(?:(?::|/)(S?\d{1,4}))?$", re.IGNORECASE)
-
-
-def pma_parts(value: str) -> tuple[str, str | None] | None:
-    match = PMA_QUERY.fullmatch(str(value or "").strip())
-    if match is None:
-        return None
-    base = match.group(1).upper()
-    supplement = match.group(2)
-    if supplement is None:
-        return base, None
-    supplement = supplement.upper()
-    return base, supplement if supplement.startswith("S") else "S" + supplement
+# FDA 的正式写法是**连写**的「P230035S008」；只有带 `:` 或 `/` 分隔时才认得，就等于把
+# 官方编号判成「没有找到」。实测 2026-12-14：/device?q=P230035S008 页面写「没有找到」，
+# 而库里 pma_approval 有 (P230035, S008, Boston Scientific, 2026-11-13)。
+from .pma_number import PMA_QUERY, pma_parts  # noqa: F401 (re-exported)
 
 
 def _rows(reference: UdiReference, base: str, supplement: str | None):
