@@ -77,6 +77,10 @@ def is_fda_source_url(url: str) -> bool:
     # 与已修的控制字符/空格/尾部点伪装同类，必须判为不合格。
     if "%" in str(url):
         return False
+    # 第 644 轮：反斜杠在部分浏览器里被当作路径分隔符，`https://www.accessdata.fda.gov\@evil.com/?source_url=K1`
+    # 的 hostname 仍是白名单主机，但读者点开落到别处，与已修的同类伪装一致，必须判为不合格。
+    if "\\" in str(url):
+        return False
     # 第 562 轮：带非标准端口的链接（https://www.accessdata.fda.gov:8080/...?source_url=K1）
     # 主机名与参数都合规，但端口指向的不是 FDA 的公开原件服务，点开拿不到原始公告。
     if parsed.port is not None:
