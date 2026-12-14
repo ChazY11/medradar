@@ -312,6 +312,11 @@ def _clause(text: str, start: int, end: int) -> str:
     return clause[:400]
 
 
+#: 子句里出现这些词时，mm/cm 这类长度单位说的是**直径**（管径、外径），不是长度。
+# O.D. 尾巴是点，`\b` 在句点后不成立（实测 O.D. of 4.5 mm 未命中）——用前后非字母代替。
+_DIAMETER_CUE = re.compile(r"\b(?:diameters?|diam\.?)\b|(?<![a-z])o\.?d\.?(?![a-z])|Ø|⌀", re.I)
+
+
 def extract_parameters(text: str, *, document: str = "",
                        diagnostics: dict[str, Any] | None = None) -> list[Parameter]:
     """Every *plausible* number-with-unit in the text, each carrying the clause it came from.
@@ -333,6 +338,11 @@ def extract_parameters(text: str, *, document: str = "",
         unit, quantity = mapped
         value = match.group("value")
         clause = _clause(text, match.start(), match.end())
+        # 第 351 轮（Dot #571）。**量不能只看单位**：`7 mm in diameter` 是血管直径，
+        # 不是长度。实测 K212301（Sonicision 7）页面把「up to and including 7 mm in diameter」
+        # 与「13 cm device」全归成 length（20 条 100% length），读者分不清哪个是管径。
+        if quantity == "length" and _DIAMETER_CUE.search(clause):
+            quantity = "diameter"
         # "± 2 %" is a tolerance whether or not the same clause also says "accuracy". Without this
         # precedence a tolerance line is thrown away by the statistics filter, which lists
         # "accuracy" because diagnostic-accuracy studies quote it as an outcome.
