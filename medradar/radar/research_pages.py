@@ -174,7 +174,7 @@ def detail_body(ledger_path: str | Path, subject: str) -> str | None:
                 # 证据来源里只有 fda_letter_fact 一条，没有 pdf_link_check 的 URL，
                 # 所以不能写「原件链接见上方证据来源」——那是在指一个不存在的链接。
                 has_link = any(
-                    str(item.get("table") or "") == "pdf_link_check"
+                    str(item.get("table") or "") in ("pdf_link_check", "fda_document")
                     for item in section["evidence"])
                 if not has_link:
                     parts.append('<p class="small muted">本节没有可核验的原件链接：'
