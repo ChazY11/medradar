@@ -66,6 +66,10 @@ def main() -> int:
     checks.append(("② /research 列表说总数", status == 200 and "份研究记录" in research, f"status={status}"))
     status, device, device_raw = _fetch(base, "/device?q=K260372")
     checks.append(("② /device 给研究记录链接", status == 200 and "/research?q=K260372" in device_raw, f"status={status}"))
+    # 2026-12-14 第 53 轮：K 号批文页（有 refs 的路径）现在也给研究记录计数 —— 第 52 轮修的。
+    status, k_device, _ = _fetch(base, "/device?q=K263333")
+    checks.append(("② /device?q=K263333 有「份公开研究记录」", status == 200 and "份公开研究记录" in k_device,
+                   f"status={status}"))
 
     # ③ 结果页中文化（中文标签与英文原码同时出现）
     for path, needle in (
