@@ -7672,7 +7672,9 @@ def test_the_device_page_puts_its_own_numbers_before_the_field_chatter():
     from medradar.radar import pages
 
     source = inspect.getsource(pages.device_dossier)
-    cards = source.index("{summary_cards}")
+    # 2026-12-14：那六张 stat 卡片删了（与三问三答说的是同一批数）。这批数现在只在 `_device_one_liner` 里说一次，
+    # 断言的是**顺序**：设备自己的数在领域闲聊与竞品表之前 —— 换成它现在的载体即可。
+    cards = source.index("{_device_one_liner(")
     field = source.index("{_field_topics_line(")
     peers = source.index("{_code_peers_block(")
     assert cards < field < peers, "the device's own counts must come first"
@@ -15567,10 +15569,11 @@ def test_the_device_page_opens_with_a_conclusion_and_a_denominator():
     assert "不能说这台器械没有不良事件" in source
     # A model match is weaker than a device identity, and the sentence says which one it used.
     assert '{"model_exact": "型号精确匹配", "brand_exact": "品牌族匹配"}' in source
-    # It is rendered above the card grid, so the reader meets the conclusion before the numbers.
-    verdict_at = source.index("{_device_verdict(head, failures, store)}")
-    cards_at = source.index('{summary_cards}', verdict_at)
-    assert verdict_at < cards_at
+    # 2026-12-14：stat 卡片已删，数字移入 `_device_one_liner`（三问三答），它现在是页面上的**结论**；
+    # `_device_verdict` 退到它后面，作为「失效记录占公司多少」这一句口径细节。断言的仍是顺序，不是号码。
+    answers_at = source.index("{_device_one_liner(")
+    verdict_at = source.index("{_device_verdict(head, failures, store)}", answers_at)
+    assert answers_at < verdict_at
 
 
 def test_a_brand_ranking_does_not_rank_the_absence_of_a_brand_name():
