@@ -1484,8 +1484,16 @@ def build_router(service: RadarService | None = None) -> APIRouter:
 
     @router.get("/graph/summary")
     def graph_summary() -> dict[str, Any]:
-        with svc.graph() as graph:
-            summary = graph.summary()
+        try:
+            with svc.graph() as graph:
+                summary = graph.summary()
+        except Exception as problem:
+            # 2026-12-14 第 54 轮：graph.summary() 改用 snapshot_cached，冷缓存时抛 SnapshotBuilding。
+            if type(problem).__name__ != "SnapshotBuilding":
+                raise
+            raise HTTPException(status_code=503,
+                                detail="技术图谱正在后台重建，请 5 秒后重试；其他页面不受影响",
+                                headers={"Retry-After": "5"})
         summary["schema"] = SCHEMA
         summary["edge_types"] = list(EDGE_TYPES)
         return summary

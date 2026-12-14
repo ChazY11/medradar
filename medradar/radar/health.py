@@ -911,15 +911,23 @@ def system_status(ledger: ObservationLedger, graph=None, taxonomy=None, *,
         },
     }
     if graph is not None:
-        summary = graph.summary()
-        payload["graph"] = {
-            "nodes": summary["nodes"],
-            "edges": summary["edges"],
-            "edges_by_type": summary["edges_by_type"],
-            "confirmations": summary["confirmations"],
-            "graph_version": summary["graph_version"],
-            "taxonomy_version": summary["taxonomy_version"],
-        }
+        # 2026-12-14 第 54 轮：graph.summary() 改为 snapshot_cached；冷缓存时它会抛 SnapshotBuilding。
+        # 健康度这一帧不该因为图谱正在重建而失败 —— 跳过 graph 块，其余照常。
+        try:
+            summary = graph.summary()
+        except Exception as problem:  # noqa: BLE001
+            if type(problem).__name__ != "SnapshotBuilding":
+                raise
+            summary = None
+        if summary is not None:
+            payload["graph"] = {
+                "nodes": summary["nodes"],
+                "edges": summary["edges"],
+                "edges_by_type": summary["edges_by_type"],
+                "confirmations": summary["confirmations"],
+                "graph_version": summary["graph_version"],
+                "taxonomy_version": summary["taxonomy_version"],
+            }
     if blocking:
         payload["blocked_explanation"] = (
             "A blocked source is one whose operator refuses anonymous automated access. It is "
