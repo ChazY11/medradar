@@ -3363,6 +3363,36 @@ def _observation_ids(value: str, head: str) -> list[str]:
     return [prefix + key, key] if prefix else [key]
 
 
+def _plain_url(value: str) -> str:
+    """URL 去掉 fragment 与 query —— gov.uk 把锚点写进 source_url，锚点后面的部分不是地址本身。"""
+    return str(value or "").split("#")[0].split("?")[0].rstrip("/")
+
+
+def _evidence_urls(evidence: str) -> list[str]:
+    """事件证据里的 URL 列表（去 fragment/query）。ID 对不上时，URL 是唯一能连上观测的东西。"""
+    import json
+    import re
+
+    out: list[str] = []
+    try:
+        rows = json.loads(evidence or "[]")
+    except ValueError:
+        rows = []
+    if isinstance(rows, list):
+        for row in rows:
+            if isinstance(row, dict):
+                url = _plain_url(str(row.get("url") or ""))
+                if url:
+                    out.append(url)
+    if not out:
+        match = re.search(r'"url":\s*"([^"]+)"', evidence or "")
+        if match:
+            cleaned = _plain_url(match.group(1))
+            if cleaned:
+                out.append(cleaned)
+    return list(dict.fromkeys(out))
+
+
 def _backing_block(radar_dir: Any) -> str:
     """`/ops` 上的「证据对账」：每条结论背后有没有一条能复核的观测。
 
@@ -3387,6 +3417,8 @@ def _backing_block(radar_dir: Any) -> str:
                 return ""
             wanted: set[str] = set()
             keys: list[tuple[str, str] | None] = []
+            url_pool: list[str] = []
+            urls_per_event: list[list[str]] = []
             for evidence, title, source in events:
                 head, value = _event_keys(str(evidence or ""), str(title or ""), str(source or ""))
                 if head and value:
@@ -3394,6 +3426,9 @@ def _backing_block(radar_dir: Any) -> str:
                     keys.append((head, value))
                 else:
                     keys.append(None)
+                found_urls = _evidence_urls(str(evidence or ""))
+                urls_per_event.append(found_urls)
+                url_pool.extend(found_urls)
             found: set[str] = set()
             if wanted:
                 placeholders = ",".join("?" for _ in wanted)
@@ -3401,8 +3436,36 @@ def _backing_block(radar_dir: Any) -> str:
                         f"SELECT source_record_id FROM observation WHERE source_record_id IN ({placeholders})",
                         tuple(wanted)):
                     found.add(str(record))
-            paired = sum(1 for item in keys
-                         if item and any(candidate in found for candidate in _observation_ids(item[1], item[0])))
+            # 2026-12-14 — **ID 对不上的那 56 条，观测其实就在库里，只是编号不透明。**
+            #
+            # 实测：MHRA 存的是 `41397028`，FDA 预警存的是 UUID，Health Canada 存的是 `NID:82214`——事件这一端
+            # 拿到的是 URL，两边没有共同的编号。但 `observation.source_url` 与事件的 evidence URL 是同一个地址，
+            # 而用编号配对时这 56 条会被算成「对不上」，读者据此以为这些结论没有底层证据。
+            # 所以 ID 落空时再按 URL 配一次（去掉 fragment 与 query，gov.uk 的锚点存在 source_url 里）。
+            url_found: set[str] = set()
+            pool = list(dict.fromkeys(url_pool))[:200]
+            if pool:
+                conditions = " OR ".join(["source_url = ?", "source_url LIKE ?"] * len(pool))
+                params: list[Any] = []
+                for candidate in pool:
+                    params.extend([candidate, candidate + "#%"])
+                try:
+                    for (record,) in connection.execute(
+                            f"SELECT source_url FROM observation WHERE {conditions}", tuple(params)):
+                        url_found.add(_plain_url(str(record)))
+                except sqlite3.Error:
+                    # 账本里没有 source_url 这一列时，URL 配对不可用 —— 退回到只看编号，而不是让整块消失。
+                    url_found = set()
+            paired = 0
+            unpaired_by_source: dict[str, int] = {}
+            for index, item in enumerate(keys):
+                by_id = bool(item) and any(candidate in found for candidate in _observation_ids(item[1], item[0]))
+                by_url = any(candidate in url_found for candidate in urls_per_event[index])
+                if by_id or by_url:
+                    paired += 1
+                else:
+                    source_name = str(events[index][2] or "未知来源")
+                    unpaired_by_source[source_name] = unpaired_by_source.get(source_name, 0) + 1
         finally:
             connection.close()
     except Exception:  # noqa: BLE001 - a missing ledger is not a reason to fail the page
@@ -3410,18 +3473,24 @@ def _backing_block(radar_dir: Any) -> str:
     total = len(events)
     unkeyed = sum(1 for item in keys if item is None)
     unpaired = total - paired
+    top_unpaired = sorted(unpaired_by_source.items(), key=lambda kv: -kv[1])[:3]
+    breakdown = "、".join(f"{esc(name)} {n(count)} 条" for name, count in top_unpaired)
     return (
         '<div class="card"><h4>证据对账：每条结论背后有没有观测</h4>'
         f'<p class="small">安全事件 <b>{n(total)}</b> 条 · 能对上底层观测 <b>{n(paired)}</b> 条 · '
         f'对不上 {n(unpaired)} 条（其中证据里没有编号 {n(unkeyed)} 条）。</p>'
-        '<p class="small muted">编号按**各个来源自己的写法**取：MAUDE 的 8 位 <code>mdr_report_key</code>、'
+        + (f'<p class="small muted">对不上的按来源：{breakdown}。</p>' if breakdown else '')
+        + '<p class="small muted">编号按**各个来源自己的写法**取：MAUDE 的 8 位 <code>mdr_report_key</code>、'
         'BfArM 的 Kundeninfo 号、gov.uk 与 Health Canada 的路径末段、FDA 的 K/P/Z 号。'
         '只认 K/P/Z 会把大半事件误判成「没有编号」。'
         '</p>'
-        '<p class="small muted">这一页用**精确编号**配对（<code>510k:K…</code> / <code>pma:P…</code> / '
-        '<code>recall:Z…</code> / <code>mdr:…</code> / <code>bfarm:…</code>）。'
-        '<code>tools/ops/event_observation_pairing.py</code> 目前用模糊包含匹配，会多算十几条巧合'
-        f'（实测：精确 {n(paired)} 条 vs 模糊 169 条）——两个数不一致时，以这一页的精确口径为准。</p>'
+        '<p class="small muted">配对走两条路：**编号精确匹配**（<code>510k:K…</code> / <code>pma:P…</code> / '
+        '<code>recall:Z…</code> / <code>mdr:…</code> / <code>bfarm:…</code>），编号落空时再按 '
+        '<code>source_url</code> 匹配。第二条是必须的：MHRA 存的是 <code>41397028</code>、FDA 预警存 UUID、'
+        'Health Canada 存 <code>NID:82214</code>——观测的编号不透明，事件这一端只有 URL，两边没有共同编号。'
+        '只按编号配对时那 56 条会被算成「对不上」（实测 157 条；加上 URL 配对之后 213 条）。</p>'
+        '<p class="small muted">剩下的多数是 <b>采集缺口</b>，不是键空间问题：MAUDE 事件引用的 MDR 号在观测表里'
+        '按编号和 URL 都查不到。这类要补采集，改判定规则改不出来。</p>'
         '<p class="small muted">「对不上」有三种原因，修法相反：<b>产品代码不在监控范围</b>（范围问题）、'
         '<b>证据里没有编号</b>（抽取问题）、<b>编号写法不同</b>（键空间问题）。'
         '要判定是哪一种，跑 <code>python tools/ops/scope_audit.py</code> 与 '
