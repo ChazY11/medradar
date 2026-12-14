@@ -50,7 +50,7 @@ def audit(directory: str | Path | None = None, *, nights: int = 3) -> dict[str, 
     deltas = data.get("deltas") or []
     if not deltas:
         return {"verdict": "unknown", "reason": "这一次运行没有记下任何计数（步骤还是只打勾），无法判断",
-                "stalled": [], "refused": [], "unmeasured": [], "streaks": []}
+                "stalled": [], "refused": [], "in_sync": [], "unmeasured": [], "streaks": []}
     # Round 57: two steps are flat **by definition**, and calling them stalled sends an operator hunting a dead pipeline that is working:
     # `failure sweep` records `swept 0 · pending 0` when every product code already has an outcome (nothing left to sweep), and `maude scope`
     # writes a static company catalog that only moves when the source catalog changes. Measured tonight: both were flagged after three quiet nights,
