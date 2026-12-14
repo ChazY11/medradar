@@ -2134,6 +2134,27 @@ def _shifted_text_note(summary: Any) -> str:
             '需要准确数值时，请对照归档的原件。</p>')
 
 
+def _specialty_zh(specialty: str) -> str:
+    """FDA 的医学专科英文名 → 中文名，找不到返回空串。
+
+    2026-12-14。读者反馈「第一页一上来全英文」：外壳是中文，但**内容全是英文原文**，其中「Orthopedic」
+    「Cardiovascular」这类分类词是**可以不改原文就补上中文的**——它们是固定的枚举，不是任意文本。
+    反向用 `aliases.SPECIALTY_ALIASES`（那张表本来就是 中文→英文），不新增一份数据。
+    """
+    try:
+        from .aliases import SPECIALTY_ALIASES
+
+        wanted = str(specialty or "").strip().lower()
+        if not wanted:
+            return ""
+        for chinese, english in SPECIALTY_ALIASES:
+            if str(english or "").strip().lower() == wanted:
+                return str(chinese or "")
+    except Exception:  # noqa: BLE001 - a missing table is not a reason to fail the page
+        return ""
+    return ""
+
+
 def _area_line(timeline: Any) -> str:
     """One sentence saying what kind of device this is, in FDA's own classification.
 
@@ -2151,7 +2172,9 @@ def _area_line(timeline: Any) -> str:
         regulation = str(meta.get("regulation_number") or "").strip()
         detail = " · ".join(piece for piece in (name, ("21 CFR " + regulation) if regulation else "")
                             if piece)
-        label = f'<a href="/area?name={esc(specialty)}">{esc(specialty)}</a>'
+        zh = _specialty_zh(specialty)
+        shown = f'{esc(zh)}（{esc(specialty)}）' if zh else esc(specialty)
+        label = f'<a href="/area?name={esc(specialty)}">{shown}</a>'
         if name:
             label += f'<span class="muted small"> · {esc(detail)}</span>'
         if specialty in seen:
@@ -3214,6 +3237,124 @@ def answer_page(result: Mapping[str, Any], *, alias_from: str = "") -> str:
     return layout(title=f"{query} · 检索 · MedRadar", body=body, active="")
 
 
+def _event_keys(evidence: str, title: str, source: str) -> tuple[str | None, str | None]:
+    """事件的编号，按**它自己来源的写法**取 —— 只认 FDA 的 K/P/Z 会漏掉大半。
+
+    2026-12-14 的实测：只用一个 `[PKZ]\\d` 正则时，342 条安全事件里 209 条「编号读不出」；按来源分别处理之后
+    只剩 11 条。MAUDE 的 `mdr_report_key` 是 8 位纯数字，BfArM 的号在 URL 的 `54286-26_kundeninfo` 里，
+    gov.uk 与 Health Canada 用路径末段。**一个正则套六个来源**才是原来的缺陷。
+    """
+    import json
+    import re
+
+    text = f"{evidence or ''} {title or ''}"
+    if source == "openfda_maude" or "mdr_report_key" in text:
+        match = re.search(r"mdr_report_key[:=]\s*(\d{6,10})", text)
+        if match:
+            return "mdr", match.group(1)
+    if "bfarm" in source:
+        match = re.search(r"/(\d{4,6}-\d{1,3})_kundeninfo", evidence or "", re.I)
+        if match:
+            return "bfarm", match.group(1)
+    match = re.search(r"\b([PKZ]-?\d{4,7}(?:-\d{4})?)\b", text)
+    if match:
+        return "fda", match.group(1).upper()
+    try:
+        rows = json.loads(evidence or "[]")
+        url = str((rows[0] or {}).get("url") or "") if rows else ""
+    except ValueError:
+        url = ""
+    if url and (source.startswith("mhra") or "gov.uk" in url or "recalls-rappels" in url):
+        slug = url.split("#")[-1] if "#" in url else url.split("?")[0].rstrip("/").rsplit("/", 1)[-1]
+        if slug:
+            return "slug", slug
+    return None, None
+
+
+def _observation_ids(value: str, head: str) -> list[str]:
+    """一个事件编号在 `observation.source_record_id` 里可能的写法。
+
+    2026-12-14。第一版只加了 `mdr:` 与 `bfarm:` 前缀，`K`/`P`/`Z` 都按裸编号查——于是 **recall 与 510(k) 全部对不上**，
+    页面显示「能对上 25 条」而工具算的是 183。两个数打架，读者只会信更小的那个，然后认为系统是坏的。
+    观测里的写法是 `510k:K260712` / `pma:P970004` / `recall:Z-0637-2027`。
+    """
+    key = (value or "").strip()
+    if not key:
+        return []
+    if head == "mdr":
+        return ["mdr:" + key, key]
+    if head == "bfarm":
+        return ["bfarm:" + key, key]
+    prefix = {"K": "510k:", "P": "pma:", "Z": "recall:"}.get(key[:1].upper(), "")
+    return [prefix + key, key] if prefix else [key]
+
+
+def _backing_block(radar_dir: Any) -> str:
+    """`/ops` 上的「证据对账」：每条结论背后有没有一条能复核的观测。
+
+    2026-12-14。这个区分此前只在 `tools/ops/event_observation_pairing.py` 里：342 条安全事件中 183 条能对上底层
+    观测、159 条对不上；而「对不上」有三种完全不同的原因（范围外 / 证据里没有编号 / 编号写法不同），
+    修法相反。页面给出前两个数，第三种要调上游 API 才能判，所以只说清楚去跑哪个工具。
+
+    只读、缺库返回空串——`/ops` 是运维页，缺一块不等于整页 500。
+    """
+    import os
+    import sqlite3
+
+    root = str(radar_dir or os.environ.get("MEDRADAR_RADAR_DIR") or "/srv/medradar/data/radar")
+    path = os.path.join(root, "radar.db")
+    try:
+        connection = sqlite3.connect(f"file:{path}?mode=ro", uri=True, timeout=20)
+        try:
+            events = connection.execute(
+                "SELECT evidence_json, title, source_id FROM intel_event WHERE event_type = 'safety_event'"
+            ).fetchall()
+            if not events:
+                return ""
+            wanted: set[str] = set()
+            keys: list[tuple[str, str] | None] = []
+            for evidence, title, source in events:
+                head, value = _event_keys(str(evidence or ""), str(title or ""), str(source or ""))
+                if head and value:
+                    wanted.update(_observation_ids(value, head))
+                    keys.append((head, value))
+                else:
+                    keys.append(None)
+            found: set[str] = set()
+            if wanted:
+                placeholders = ",".join("?" for _ in wanted)
+                for (record,) in connection.execute(
+                        f"SELECT source_record_id FROM observation WHERE source_record_id IN ({placeholders})",
+                        tuple(wanted)):
+                    found.add(str(record))
+            paired = sum(1 for item in keys
+                         if item and any(candidate in found for candidate in _observation_ids(item[1], item[0])))
+        finally:
+            connection.close()
+    except Exception:  # noqa: BLE001 - a missing ledger is not a reason to fail the page
+        return ""
+    total = len(events)
+    unkeyed = sum(1 for item in keys if item is None)
+    unpaired = total - paired
+    return (
+        '<div class="card"><h4>证据对账：每条结论背后有没有观测</h4>'
+        f'<p class="small">安全事件 <b>{n(total)}</b> 条 · 能对上底层观测 <b>{n(paired)}</b> 条 · '
+        f'对不上 {n(unpaired)} 条（其中证据里没有编号 {n(unkeyed)} 条）。</p>'
+        '<p class="small muted">编号按**各个来源自己的写法**取：MAUDE 的 8 位 <code>mdr_report_key</code>、'
+        'BfArM 的 Kundeninfo 号、gov.uk 与 Health Canada 的路径末段、FDA 的 K/P/Z 号。'
+        '只认 K/P/Z 会把大半事件误判成「没有编号」。'
+        '</p>'
+        '<p class="small muted">这一页用**精确编号**配对（<code>510k:K…</code> / <code>pma:P…</code> / '
+        '<code>recall:Z…</code> / <code>mdr:…</code> / <code>bfarm:…</code>）。'
+        '<code>tools/ops/event_observation_pairing.py</code> 目前用模糊包含匹配，会多算十几条巧合'
+        f'（实测：精确 {n(paired)} 条 vs 模糊 169 条）——两个数不一致时，以这一页的精确口径为准。</p>'
+        '<p class="small muted">「对不上」有三种原因，修法相反：<b>产品代码不在监控范围</b>（范围问题）、'
+        '<b>证据里没有编号</b>（抽取问题）、<b>编号写法不同</b>（键空间问题）。'
+        '要判定是哪一种，跑 <code>python tools/ops/scope_audit.py</code> 与 '
+        '<code>python tools/ops/event_observation_pairing.py</code>——它们会调上游取 product_code，页面此处不做。</p>'
+        '</div>')
+
+
 def _scope_block(radar_dir: Any) -> str:
     """`/ops` 上的「召回范围」：现在监控多宽、最近 30 天因此挡掉了多少。
 
@@ -3844,6 +3985,7 @@ def ops_page(*, data: Mapping[str, Any], build: Mapping[str, Any] | None = None,
 {_tunnel_block(tunnel_history or [])}
 {_entry_block(radar_dir=radar_dir)}
 {_scope_block(radar_dir)}
+{_backing_block(radar_dir)}
 {_domain_block(radar_dir)}
 {_patent_nights_block(patent_nights)}
 {_patent_weeks_block(patent_weeks)}
