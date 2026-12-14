@@ -13856,9 +13856,23 @@ def radar_page(*, feed: Mapping[str, Any], stats: Mapping[str, Any],
         return str(value or "")[:19].replace("T", " ")
 
     rows = []
+    # 2026-12-14 第 48 轮：/radar 表里 `record_type` 与 `change_state` 一直印裸枚举
+    # （regulatory_record / publication / NEW / UPDATED），note 还是一整句英文。
+    _CHANGE_STATE_ZH = {"NEW": "新发现", "UPDATED": "有更新",
+                        "REMOVED_OR_UNAVAILABLE": "来源下架", "FETCH_FAILED": "抓取失败",
+                        "UNCHANGED": "无变化"}
+    _RECORD_TYPE_ZH = {"regulatory_record": "监管记录", "publication": "论文", "grant_award": "资助",
+                       "patent_grant": "专利", "procurement_award": "采购",
+                       "medical_safety_alert": "安全警报", "exchange_announcement": "交易所公告",
+                       "press_release": "新闻稿", "media_article": "媒体报道", "device_recall": "召回"}
     for item in items:
         phase = str(item.get("discovery_phase") or "")
         state = str(item.get("change_state") or "")
+        state_label = (f"{_CHANGE_STATE_ZH[state]}（{esc(state)}）"
+                       if state in _CHANGE_STATE_ZH else esc(state))
+        record_type = str(item.get("record_type") or "")
+        type_label = (f"{_RECORD_TYPE_ZH[record_type]}（{esc(record_type)}）"
+                      if record_type in _RECORD_TYPE_ZH else esc(record_type))
         first_seen = stamp(item.get("first_observed_at"))
         observed = stamp(item.get("observed_at"))
         # INITIAL_DISCOVERY is history, not news. Say so in the row itself.
@@ -13874,9 +13888,9 @@ def radar_page(*, feed: Mapping[str, Any], stats: Mapping[str, Any],
         rows.append(
             f'<tr><td class="small">{when}</td>'
             f'<td class="small">{esc(str(item.get("source") or ""))}</td>'
-            f'<td class="small">{esc(str(item.get("record_type") or ""))}</td>'
+            f'<td class="small">{type_label}</td>'
             f'<td>{link}</td>'
-            f'<td class="small">{esc(state)}</td></tr>')
+            f'<td class="small">{state_label}</td></tr>')
 
     body = f"""
 <h1>实时雷达</h1>
@@ -13895,7 +13909,7 @@ def radar_page(*, feed: Mapping[str, Any], stats: Mapping[str, Any],
 这类行标着<span class="muted">历史记录 · 首次开启时已公开</span>。只有不带这个标记的行才是我们观察到的变化。</div>
 <div class="card"><table><thead><tr><th>观测时间</th><th>源</th><th>类型</th><th>标题</th>
 <th>变化</th></tr></thead><tbody>{''.join(rows) or '<tr><td colspan="5" class="muted">还没有任何变化记录</td></tr>'}</tbody></table></div>
-<p class="small muted">{esc(str(feed.get("note") or ""))}</p>
+{f'<p class="small muted">这是我们观察到的一次变化。一条「新发现（NEW）」的行，如果它的首次观察时间落在 INITIAL_DISCOVERY 阶段，那它是源刚接入时就已公开的历史记录——不是新事件。</p>' if str(feed.get("note") or "").strip() else ''}
 """
     # Round 92: 「›」 appeared 0 times here too - the last page of the list. The trail is two hops because 数据覆盖 is what explains a feed's sources.
     return layout(title="实时雷达 · MedRadar",
