@@ -5966,6 +5966,27 @@ def device_dossier(timeline: Any, *, query: str, store: Any = None,
     if alias_from:
         # Round 192: the search box translated a Chinese name; the destination says so at the top, where it cannot be missed.
         body = _alias_note(alias_from, str(query or "")) + body
+    # 2026-12-14 — **the research records were unreachable from here.** `/research` holds 402 records; a reader on a
+    # device page had no idea any existed (measured: 「研究记录」 四个字在这页根本不出现). One link, with the count
+    # that is actually true for this device — a bare link would promise records we may not have.
+    try:
+        from . import research_pages as _rp
+
+        _ledger = os.environ.get("MEDRADAR_RADAR_DIR") or "/srv/medradar/data/radar"
+        _ledger = os.path.join(str(_ledger), "radar.db")
+        _hits = 0
+        for _ref in refs[:6]:
+            _ident = str(getattr(_ref, "device_key", "") or "").split(":")[-1]
+            if not _ident:
+                continue
+            _hits += len(_rp.reports(_ledger, limit=200, needle=_ident) or [])
+        if _hits:
+            body += ('<p class="small">这台设备有 <b>' + n(_hits) + '</b> 份公开研究记录——'
+                     '每条由一条发现的监管事件触发，九节各自标明有没有证据。'
+                     '<a href="/research?q=' + esc(str(getattr(head, "device_key", "") or "").split(":")[-1])
+                     + '">看这台设备的研究记录</a></p>')
+    except Exception:  # noqa: BLE001 - a missing ledger is not a reason to fail the page
+        pass
     return layout(title=f"{head.brand_name or query} · MedRadar", body=body, active="device")
 
 
