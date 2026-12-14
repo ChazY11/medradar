@@ -2134,6 +2134,27 @@ def _shifted_text_note(summary: Any) -> str:
             '需要准确数值时，请对照归档的原件。</p>')
 
 
+def _specialty_zh(specialty: str) -> str:
+    """FDA 的医学专科英文名 → 中文名，找不到返回空串。
+
+    2026-12-14。读者反馈「第一页一上来全英文」：外壳是中文，但**内容全是英文原文**，其中「Orthopedic」
+    「Cardiovascular」这类分类词是**可以不改原文就补上中文的**——它们是固定的枚举，不是任意文本。
+    反向用 `aliases.SPECIALTY_ALIASES`（那张表本来就是 中文→英文），不新增一份数据。
+    """
+    try:
+        from .aliases import SPECIALTY_ALIASES
+
+        wanted = str(specialty or "").strip().lower()
+        if not wanted:
+            return ""
+        for chinese, english in SPECIALTY_ALIASES:
+            if str(english or "").strip().lower() == wanted:
+                return str(chinese or "")
+    except Exception:  # noqa: BLE001 - a missing table is not a reason to fail the page
+        return ""
+    return ""
+
+
 def _area_line(timeline: Any) -> str:
     """One sentence saying what kind of device this is, in FDA's own classification.
 
@@ -2151,7 +2172,9 @@ def _area_line(timeline: Any) -> str:
         regulation = str(meta.get("regulation_number") or "").strip()
         detail = " · ".join(piece for piece in (name, ("21 CFR " + regulation) if regulation else "")
                             if piece)
-        label = f'<a href="/area?name={esc(specialty)}">{esc(specialty)}</a>'
+        zh = _specialty_zh(specialty)
+        shown = f'{esc(zh)}（{esc(specialty)}）' if zh else esc(specialty)
+        label = f'<a href="/area?name={esc(specialty)}">{shown}</a>'
         if name:
             label += f'<span class="muted small"> · {esc(detail)}</span>'
         if specialty in seen:
