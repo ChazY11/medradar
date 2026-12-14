@@ -227,13 +227,18 @@ def _regulatory_section(store: sqlite3.Connection, radar: sqlite3.Connection, su
     if link and link["url"]:
         facts.append(f"原件 {link['url']} · HTTP {link['http_status']} · "
                      f"{link['content_bytes'] or 0:,} 字节 · 核于 {link['checked_at']}")
-        evidence.append({"table": "pdf_link_check", "key": subject})
+        evidence.append({"table": "pdf_link_check", "key": subject,
+                         "title": "FDA 原件核验", "source_url": str(link["url"]),
+                         "http_status": link["http_status"], "content_bytes": link["content_bytes"],
+                         "checked_at": link["checked_at"]})
         if link["http_status"] != 200:
             facts.append("原件不可取——这是 FDA 未公开，不是我们的链接规则错")
     elif link:
         # 有核验行但没有 URL：这是「没找到原件」，不是「原件是 None」。
         facts.append(f"未记录原件 URL（HTTP {link['http_status']}，核于 {link['checked_at']}）")
-        evidence.append({"table": "pdf_link_check", "key": subject})
+        evidence.append({"table": "pdf_link_check", "key": subject,
+                         "title": "FDA 原件核验", "http_status": link["http_status"],
+                         "content_bytes": link["content_bytes"], "checked_at": link["checked_at"]})
     if sections:
         facts.append(f"已归档正文段落 {sections} 段（fda_document_section）")
         evidence.append({"table": "fda_document_section", "key": subject, "rows": sections})
@@ -445,8 +450,19 @@ def _papers_section(store: sqlite3.Connection, brand: str | None, company: str |
                             "这是已知边界不是本轮失败")
     facts = [f"论文关联 {total} 条（人工判据，title 级）"] + [
         f"{row['year'] or '年份不明'} · {row['brand']} · {row['title'][:80]}" for row in rows[:5]]
-    return _section("papers", "论文", PRESENT, facts=facts,
-                    evidence=[{"table": "paper_device_link", "key": brand or company, "rows": total}])
+    evidence = [{"table": "paper_device_link", "key": brand or company, "rows": total}]
+    for row in rows[:5]:
+        # PMID was already selected for the association. Keep the work-level identity instead of reducing
+        # every paper to one brand-level count; only a numeric PMID can produce a canonical PubMed link.
+        pmid = str(row["pmid"] or "").strip()
+        item = {"table": "paper_device_link", "key": pmid or row["title"],
+                "pmid": pmid, "title": row["title"], "year": row["year"],
+                "match_level": row["match_level"]}
+        if pmid.isdigit():
+            item["source_url"] = f"https://pubmed.ncbi.nlm.nih.gov/{pmid}/"
+            item["source"] = "PubMed"
+        evidence.append(item)
+    return _section("papers", "论文", PRESENT, facts=facts, evidence=evidence)
 
 
 def _patents_section(store: sqlite3.Connection, company: str | None) -> Section:
@@ -473,19 +489,52 @@ def _patents_section(store: sqlite3.Connection, company: str | None) -> Section:
                     evidence=[{"table": "bulk_patent_assignee", "key": company, "rows": total}])
 
 
+def _event_source_url(payload: Any) -> str:
+    """Return the first safe HTTP(S) URL in an event's existing evidence payload, never an invented URL."""
+    from urllib.parse import urlparse
+
+    try:
+        items = json.loads(payload) if isinstance(payload, str) else payload
+    except (TypeError, ValueError):
+        return ""
+    if isinstance(items, dict):
+        items = [items]
+    if not isinstance(items, list):
+        return ""
+    for item in items:
+        if not isinstance(item, dict):
+            continue
+        raw = str(item.get("url") or item.get("source_url") or "").strip()
+        try:
+            parsed = urlparse(raw)
+            if (parsed.scheme in {"http", "https"} and parsed.hostname
+                    and not parsed.username and not parsed.password):
+                return raw
+        except ValueError:
+            continue
+    return ""
+
+
 def _events_section(radar: sqlite3.Connection, subject: str) -> Section:
     if not _has_table(radar, "intel_event"):
         return _section("events", "情报事件", UNKNOWN, gap="radar.db 没有 intel_event 表")
     rows = radar.execute(
-        "SELECT event_type, event_date, title, source_id FROM intel_event"
+        "SELECT event_id, event_type, event_date, title, source_id, evidence_json FROM intel_event"
         " WHERE title LIKE ? OR title LIKE ? ORDER BY event_date DESC LIMIT 10",
         (f"%{subject}%", f"%{subject.replace('-', '')}%")).fetchall()
     if not rows:
         return _section("events", "情报事件", ABSENT, gap="事件台账里没有提到这个提交号的行")
     facts = [f"{row['event_date'] or '日期不明'} [{row['event_type']}] {row['title'][:90]}"
              for row in rows[:6]]
-    return _section("events", "情报事件", PRESENT, facts=facts,
-                    evidence=[{"table": "intel_event", "key": subject, "rows": len(rows)}])
+    evidence = [{"table": "intel_event", "key": subject, "rows": len(rows)}]
+    for row in rows[:6]:
+        item = {"table": "intel_event", "key": row["event_id"] or subject,
+                "title": row["title"], "source": row["source_id"]}
+        source_url = _event_source_url(row["evidence_json"])
+        if source_url:
+            item["source_url"] = source_url
+        evidence.append(item)
+    return _section("events", "情报事件", PRESENT, facts=facts, evidence=evidence)
 
 
 def _open_questions(sections: Sequence[Section]) -> Section:
@@ -621,4 +670,3 @@ def save_report(db: str | Path, record: ResearchRecord, *, task_id: str = "", ki
         return report_id
     finally:
         connection.close()
-

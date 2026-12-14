@@ -86,7 +86,9 @@ def _evidence_item(item: Any) -> str:
     rejected_reason = ""
     if str(item.get("table") or "") == "pdf_link_check" and url:
         # Preserve the later FDA-host gate: an archived URL is not evidence merely because it is HTTP(S).
-        from .research_pages import _is_fda_source_url
+        # This is an FDA document PDF, not an intelligence-event `source_url` parameter. Use the
+        # document predicate in research.py; source_health.is_fda_source_url serves the latter contract.
+        from .research import _is_fda_source_url
 
         if not _is_fda_source_url(url):
             rejected_reason = "原件地址未通过 FDA 主机核验，不渲染为链接"
@@ -99,9 +101,12 @@ def _evidence_item(item: Any) -> str:
     title = item.get("title") or item.get("document_id") or (f"原始来源 · {host}" if host else "记录依据")
     metadata = []
     for key, label in (("source", "来源"), ("submission_kind", "文件"),
-                       ("section_name", "章节"), ("page", "页码"), ("document_id", "文档")):
+                       ("section_name", "章节"), ("page", "页码"), ("document_id", "文档"),
+                       ("year", "年份"), ("match_level", "关联判据"), ("http_status", "HTTP"),
+                       ("content_bytes", "字节"), ("checked_at", "核于")):
         if item.get(key) not in (None, ""):
-            metadata.append(f"<span>{label} {_esc(item[key])}</span>")
+            shown = f"{int(item[key]):,}" if key == "content_bytes" else str(item[key])
+            metadata.append(f"<span>{label} {_esc(shown)}</span>")
     value = item.get("value")
     unit = item.get("unit")
     parameter = item.get("parameter") or item.get("name")
