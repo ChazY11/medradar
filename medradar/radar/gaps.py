@@ -22,6 +22,10 @@ GAP_TEXT: dict[str, str] = {
     "no_clearance_linked_to_this_device": "注册表没有把任何批文关联到这台设备",
     "no_readable_summary_for_any_clearance": "批文存在，但存储的文本读不出内容",
     "document_not_published_by_fda": "FDA 没有公布这份文件的正文",
+    "pma_supplement_decision_only": (
+        "本地记录确认了这次独立的 PMA 补充决定及其日期；主批文正文不是这次补充的原文，"
+        "所以这里不把主批文内容冒充为补充批准内容。本次决定的 FDA 原始记录链接在下方来源卡里"
+    ),
     "document_present_but_unreadable": "文件在，但正文不可读",
     "section_absent_from_document": "这份文件里没有这一章节——不是我们没提取，是原文就没有",
     #: ENG-249：这两个 code 由 specs/material 侧新引入，CI 的「每个 code 都必须有解释」检查
@@ -190,9 +194,6 @@ GAP_ACTIONS: dict[str, tuple[str, str]] = {
     "device_index_absent": ("设备库的状态 →", "/sources"),
     "public_url_absent": ("对外入口的状态 →", "/ops"),
     "trials_table_absent": ("试验库的状态 →", "/sources"),
-    "specialty_stats_absent": ("领域分布的状态 →", "/sources"),
-    "product_classification_absent": ("产品码分类的状态 →", "/sources"),
-    "no_classified_product_code": ("这个产品码查过吗 →", "/sources"),
     "radar_health_unavailable": ("雷达源状态 →", "/radar"),
     "radar_sources_absent": ("雷达源清单 →", "/radar"),
 }
