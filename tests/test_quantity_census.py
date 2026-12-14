@@ -226,6 +226,23 @@ def test_research_pages_rejects_non_fda_pdf_link():
     assert not _is_fda_source_url("https://example.com/report.pdf"), "非 FDA 主机不得通过核验"
 
 
+def test_is_fda_source_url_rejects_nonstandard_port():
+    """#790：带非标准端口的 FDA 主机链接不得当原件。
+
+    第 562 轮在 is_fda_source_url 里加了 parsed.port is not None 判据，
+    但没有任何测试守住它。若该判据被删，`https://www.accessdata.fda.gov:8080/...?source_url=K1`
+    主机名与参数都合规，会被渲染成原件链接，读者点开拿不到原始公告。
+    """
+    from medradar.radar.source_health import is_fda_source_url
+
+    assert not is_fda_source_url(
+        "https://www.accessdata.fda.gov:8080/scripts/cdrh/cfdocs/cfMAUDE/detail.cfm?source_url=K263827"
+    ), "带非标准端口的链接不得当原件"
+    assert is_fda_source_url(
+        "https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfMAUDE/detail.cfm?source_url=K263827"
+    ), "无端口的合规链接应通过"
+
+
 def test_fda_source_hosts_are_real_fda_domains():
     """#790：原件链接只允许 FDA 真实主机名，表不得为空或混入非 FDA 域名。
 
