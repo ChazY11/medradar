@@ -20,6 +20,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import sys
 import time
 import urllib.parse
@@ -72,9 +73,36 @@ def rekey(store_path: str, *, fetch: Callable[[str], dict[str, Any] | None] = fe
             except ValueError:
                 extra = {}
             number = str(extra.get("recall_number") or "").strip()
+            _restored_this = False
             if not number:
-                counts["failed"] += 1
-                continue
+                # 第 350 轮。**召回与 MAUDE 同日同厂 → 同一个 event_id，后写的把前一行覆盖了。**
+                # 实测 ev_d60555…：title/extra 是 MAUDE 51243983（Tandem，2026-10-30），
+                # source_id 却是 openfda_recall，evidence 里两条 URL 都在：
+                #   recall.json?search=product_res_number:Z-0316-2027  ← 召回号只在这里
+                #   event.json?search=mdr_report_key:51243983
+                # 召回号从 evidence 里抠出来，重建召回事件（修正日期 = 发起日），
+                # 并把这一行恢复成 MAUDE 身份（source_id、只留 event.json 证据）。
+                _row = store.connection.execute(
+                    "SELECT evidence_json FROM intel_event WHERE event_id=?", (old_id,)).fetchone()
+                _mt = re.search(r"product_res_number:([A-Za-z0-9-]+)", (_row or [""])[0] or "")
+                if not _mt or not extra.get("mdr_report_key"):
+                    counts["failed"] += 1
+                    continue
+                number = _mt.group(1)
+                _restored_this = True
+                counts["restored"] = counts.get("restored", 0) + 1
+                if not dry:
+                    _ev = []
+                    try:
+                        _ev = json.loads(_row[0] or "[]")
+                    except ValueError:
+                        _ev = []
+                    _keep = [e for e in _ev if isinstance(e, dict) and "event.json" in str(e.get("url") or "")]
+                    store.connection.execute(
+                        "UPDATE intel_event SET source_id='openfda_maude', evidence_json=?, "
+                        "content_signature=NULL WHERE event_id=?",
+                        (json.dumps(_keep, ensure_ascii=False), old_id))
+                    store.connection.commit()
             try:
                 raw = fetch(number)
             except Exception:  # noqa: BLE001 - one failed lookup must not stop the run
@@ -90,6 +118,13 @@ def rekey(store_path: str, *, fetch: Callable[[str], dict[str, Any] | None] = fe
             new = events[0]
             if new.event_id == old_id:
                 counts["unchanged"] += 1
+                continue
+            if _restored_this:
+                # 这一行是 MAUDE，别删；只新增一条日期正确的召回事件。
+                if not dry:
+                    store.upsert(new, source_id="openfda_recall")
+                counts["rekeyed"] += 1
+                time.sleep(0.25)
                 continue
             # 第 347 轮实测（133 条生产数据）：**新 event_id 会与库里另一行相撞**。
             # event_id = 类型 + 日期 + 参与方——同一家厂商同一天发起的两条召回算出同一个 id。

@@ -203,3 +203,51 @@ def test_rekey_merges_a_colliding_event_id_instead_of_deleting(tmp_path):
     ex = json.loads(rows[0][0])
     assert set(ex.get("recall_numbers") or []) == {"Z-0611-2027", "Z-9999-2027"}
     assert len(json.loads(rows[0][1])) == 2, "两条记录的证据都要在"
+
+
+def test_a_recall_that_collided_with_an_mdr_is_split_back_apart(tmp_path):
+    """召回与 MAUDE 同日同厂 → 同一个 event_id，后写的覆盖了 MAUDE 行的 source_id。"""
+    import importlib.util
+
+    tool = ROOT / "tools" / "ops" / "rekey_recall_events.py"
+    spec = importlib.util.spec_from_file_location("rekey_recall_events", tool)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    store_mod = pytest.importorskip("medradar.intelligence.events.store")
+
+    recall_row = {
+        "recalling_firm": "Tandem Diabetes Care, Inc.",
+        "product_description": "Tandem Mobi Insulin Pump",
+        "product_res_number": "Z-0316-2027",
+        "res_event_number": "99851",
+        "cfres_id": "223000",
+        "event_date_initiated": "2026-09-23",
+        "event_date_posted": "2026-10-30",
+        "root_cause_description": "under investigation",
+    }
+    path = tmp_path / "radar.db"
+    with store_mod.EventStore(path) as store:
+        store.connection.execute(
+            "INSERT INTO intel_event (event_id, event_type, status, title, summary, source_id, "
+            "event_date, source_published_at, extra_json, evidence_json, first_detected_at, updated_at, "
+            "content_signature) VALUES (?, 'safety_event', 'completed', ?, '', 'openfda_recall', "
+            "'2026-10-30', '2026-10-30', ?, ?, '2026-12-09T14:46:49+00:00', '2026-12-09T14:46:49+00:00', NULL)",
+            ("ev_maude", "Tandem Diabetes Care MDR 51243983（Injury）",
+             json.dumps({"mdr_report_key": "51243983", "window_days": 60}),
+             json.dumps([
+                 {"url": "https://api.fda.gov/device/recall.json?search=product_res_number:Z-0316-2027"},
+                 {"url": "https://api.fda.gov/device/event.json?search=mdr_report_key:51243983"}])))
+        store.connection.commit()
+    counts = module.rekey(str(path), fetch=lambda number: recall_row,
+                          fetch_maude=None if False else None) if False else module.rekey(
+        str(path), fetch=lambda number: recall_row)
+    assert counts.get("restored") == 1, counts
+    with store_mod.EventStore(path) as store:
+        rows = store.connection.execute(
+            "SELECT event_id, source_id, event_date, evidence_json FROM intel_event ORDER BY event_date").fetchall()
+    assert len(rows) == 2, "一条 MAUDE 行 + 一条新的召回事件"
+    maude = [r for r in rows if r[0] == "ev_maude"][0]
+    assert maude[1] == "openfda_maude"
+    assert "event.json" in maude[3] and "recall.json" not in maude[3]
+    recall = [r for r in rows if r[0] != "ev_maude"][0]
+    assert recall[2] == "2026-09-23", "召回用发起日，不再撞 MAUDE 的 2026-10-30"
