@@ -3231,10 +3231,16 @@ def answer_page(result: Mapping[str, Any], *, alias_from: str = "") -> str:
             head = '<b>0 条</b> <span class="muted">（这条线里没有命中）</span>'
         else:
             head = f'<b>{n(int(total))}</b> 条'
-        rows = "".join(
-            f'<li>{esc(str(row.get("title") or ""))}'
-            f'<span class="muted"> · {esc(str(row.get("extra") or ""))}</span></li>'
-            for row in (lane.get("rows") or []))
+        # 2026-12-14：结果行此前只是纯文本，读者看到公司名要复制出来再搜一次。有 `href` 的行现在直接可点
+        # （器械线的行带 /company?q=… 或 /device?q=…；其它线暂时没有 href，照旧是纯文本）。
+        def _row_html(row: Mapping[str, Any]) -> str:
+            title = esc(str(row.get("title") or ""))
+            href = str(row.get("href") or "")
+            head = f'<a href="{esc(href)}">{title}</a>' if href else title
+            extra = f'<span class="muted"> · {esc(str(row.get("extra") or ""))}</span>'
+            return f'<li>{head}{extra}</li>'
+
+        rows = "".join(_row_html(row) for row in (lane.get("rows") or []))
         listing = f'<ul class="small">{rows}</ul>' if rows else ""
         more = (f'<p class="small"><a href="{esc(str(lane.get("href") or ""))}">'
                 f'在「{esc(LANE_NAME_ZH.get(str(lane.get("key") or ""), str(lane.get("key") or "")))}」页看全部 →</a></p>'
