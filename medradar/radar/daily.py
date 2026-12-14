@@ -2029,8 +2029,11 @@ def page(date: str, payload: Mapping[str, Any] | None, *, dates: Sequence[str] =
                 continue
             _zh = str(_row.get("title_zh") or _row.get("title_cn") or "").strip()
             _kind = str(_row.get("kind") or _row.get("event_type") or "").strip()
+            # 2026-12-14：列表行早就用 KIND_LABEL 显示中文类别，这一行却印了原始英文（「· regulatory」）。
+            # 同一页两处同一件事用两种语言 —— 中文页面上突然冒出英文词，读者以为是数据字段。
+            _kind_zh = KIND_LABEL.get(_kind, _kind)
             _rendered.append(
-                f'{" · " + esc(_kind) if _kind else ""}<br>'
+                f'{" · " + esc(_kind_zh) if _kind_zh else ""}<br>'
                 f'<b>{esc(_headline[:160])}</b>'
                 + (f'<br><span class="muted small">{esc(_zh[:120])}</span>' if _zh else ""))
         if _rendered:
