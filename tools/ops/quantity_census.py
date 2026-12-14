@@ -176,8 +176,13 @@ def census(base: str, pages: list[str], *, basis_path: Path) -> dict:
             # 第 291 轮：先问「这句话有没有把两个数对比说清」。说清了就不是含混。
             said = disambiguated(pages_html.get(page, ""), sorted(values))
             if said:
+                # 第 810 轮：说清了也要说清「哪个数字是哪个名词」——只给 values 与句子，
+                # 读者仍要自己猜 946 是产品码还是注册证（数字对、标签错的老坑）。
+                pairs = [f"{r['number']}→{r['noun']}" for r in rows if r["noun"] == noun]
                 ambiguous_explained.append({"page": page, "noun": noun,
-                                            "values": "、".join(sorted(values)), "sentence": said})
+                                            "values": "、".join(sorted(values)),
+                                            "pairs": "、".join(dict.fromkeys(pairs)),
+                                            "sentence": said})
                 continue
             ambiguous.append({"page": page, "noun": noun, "values": "、".join(sorted(values))})
 
