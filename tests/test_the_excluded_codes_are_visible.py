@@ -16,22 +16,22 @@ sys.path.insert(0, ".")
 from medradar.radar.pages import _excluded_block  # noqa: E402
 
 
-def _ledger(root: Path, rows: list[tuple[str, str]]) -> None:
+def _ledger(root: Path, rows: list[tuple[str, str]], *, reason: str = '["OUT_OF_SCOPE"]') -> None:
     connection = sqlite3.connect(root / "radar.db")
     connection.executescript(
         """
         CREATE TABLE observation (
             observation_id INTEGER PRIMARY KEY, source TEXT, title TEXT, published_at TEXT);
         CREATE TABLE admission_current (
-            observation_id INTEGER PRIMARY KEY, decision TEXT, features TEXT);
+            observation_id INTEGER PRIMARY KEY, decision TEXT, features TEXT, reasons TEXT);
         """
     )
     for index, (title, code) in enumerate(rows, start=1):
         connection.execute("INSERT INTO observation VALUES (?,?,?,?)",
                            (index, "openfda_recall", title, "2026-12-10"))
         features = json.dumps({"recall_screen": {"code": code}})
-        connection.execute("INSERT INTO admission_current VALUES (?,?,?)",
-                           (index, "EXCLUDED", features))
+        connection.execute("INSERT INTO admission_current VALUES (?,?,?,?)",
+                           (index, "EXCLUDED", features, reason))
     connection.commit()
     connection.close()
 
@@ -45,6 +45,9 @@ def test_the_block_lists_the_top_codes_with_counts_and_a_sample(tmp_path):
     assert "被挡掉的是哪些代码族" in html
     assert "<code>ABC</code> 3 条" in html
     assert "Recalled Pacemaker Kit" in html
+    # 2026-12-14：被挡的理由显示在这一行上 —— 「为什么没出现在雷达上」的直接答案。
+    assert "被挡理由：" in html
+    assert "OUT_OF_SCOPE" in html
     # 两个只出现一次的代码 → 长尾 2
     assert "2</b> 个代码只出现一次" in html
 

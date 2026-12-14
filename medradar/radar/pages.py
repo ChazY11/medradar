@@ -3259,7 +3259,7 @@ def _excluded_block(radar_dir: Any) -> str:
         connection = sqlite3.connect(f"file:{path}?mode=ro", uri=True, timeout=20)
         try:
             rows = connection.execute(
-                "SELECT o.title, a.features FROM observation o"
+                "SELECT o.title, a.features, a.reasons FROM observation o"
                 " JOIN admission_current a ON a.observation_id = o.observation_id"
                 " WHERE o.source = 'openfda_recall' AND a.decision = 'EXCLUDED'"
                 " AND o.published_at >= ?", (since,)).fetchall()
@@ -3271,7 +3271,8 @@ def _excluded_block(radar_dir: Any) -> str:
         return ""
     counts: Counter = Counter()
     samples: dict[str, str] = {}
-    for title, features in rows:
+    reasons: dict[str, str] = {}
+    for title, features, reason in rows:
         code = ""
         try:
             parsed = json.loads(str(features or "{}"))
@@ -3283,12 +3284,22 @@ def _excluded_block(radar_dir: Any) -> str:
         counts[code] += 1
         if code not in samples:
             samples[code] = str(title or "").splitlines()[0][:64]
+            # 被挡的理由 —— 这是「为什么没出现在雷达上」的直接答案，之前只在库里，谁也看不见。
+            try:
+                parsed_reason = json.loads(str(reason or "[]"))
+                text = " ; ".join(str(item) for item in parsed_reason) if isinstance(parsed_reason, list) else str(parsed_reason)
+            except ValueError:
+                text = str(reason or "")
+            reasons[code] = " ".join(text.split())[:96]
     top = counts.most_common(8)
     total_codes = len(counts)
     once = sum(1 for value in counts.values() if value == 1)
     items = "".join(
         f'<li><code>{esc(code)}</code> {n(count)} 条'
-        f'<span class="muted small"> · {esc(samples.get(code, ""))}</span></li>'
+        f'<span class="muted small"> · {esc(samples.get(code, ""))}</span>'
+        + (f'<br><span class="muted small">被挡理由：{esc(reasons.get(code, ""))}</span>'
+           if reasons.get(code) else "")
+        + '</li>'
         for code, count in top)
     return (
         '<div class="card"><h4>被挡掉的是哪些代码族（近 30 天召回）</h4>'
