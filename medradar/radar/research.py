@@ -208,6 +208,38 @@ def _is_fda_source_url(url: str) -> bool:
     return host == "fda.gov" or host.endswith(".fda.gov")
 
 
+def _archived_section_evidence(store: sqlite3.Connection, subject: str) -> list[dict[str, Any]]:
+    """Read bounded review snippets from archived sections; never query the full `body` column.
+
+    The section table already stores the actual heading, offsets and a 1,200-character review snippet.
+    A fixed engineering order chooses at most three; this is presentation priority, not inferred importance.
+    """
+    if not (_has_table(store, "fda_document_section") and _has_table(store, "fda_document")):
+        return []
+    rows = store.execute(
+        "SELECT d.document_id, d.submission_kind, d.source_url, d.title AS document_title,"
+        " s.section_name, s.heading_text, s.char_start, s.char_end, s.snippet"
+        " FROM fda_document_section s JOIN fda_document d ON d.document_id = s.document_id"
+        " WHERE d.product_id = ? ORDER BY CASE s.section_name"
+        " WHEN 'device_description' THEN 1 WHEN 'principles_of_operation' THEN 2"
+        " WHEN 'technological_characteristics' THEN 3 WHEN 'performance_testing' THEN 4"
+        " WHEN 'indications_for_use' THEN 5 ELSE 20 END, s.char_start LIMIT 3",
+        (subject,)).fetchall()
+    evidence = []
+    for row in rows:
+        item = {"table": "fda_document_section",
+                "key": f"{row['document_id']}:{row['char_start']}",
+                "document_id": row["document_id"], "submission_kind": row["submission_kind"],
+                "title": row["heading_text"] or row["document_title"] or row["section_name"],
+                "section_name": row["section_name"], "heading_text": row["heading_text"],
+                "char_start": row["char_start"], "char_end": row["char_end"],
+                "snippet": str(row["snippet"] or "")}
+        if row["source_url"]:
+            item["source_url"] = str(row["source_url"])
+        evidence.append(item)
+    return evidence
+
+
 def _regulatory_section(store: sqlite3.Connection, radar: sqlite3.Connection, subject: str) -> Section:
     """Is the clearance document reachable, and has its text been read?
 
@@ -242,6 +274,7 @@ def _regulatory_section(store: sqlite3.Connection, radar: sqlite3.Connection, su
     if sections:
         facts.append(f"已归档正文段落 {sections} 段（fda_document_section）")
         evidence.append({"table": "fda_document_section", "key": subject, "rows": sections})
+        evidence.extend(_archived_section_evidence(store, subject))
     # Round 890 (EVOLUTION-002 R105). **一封信也是原始文件。** 实测 2026-12-12：53 份文档的 `text_state` 是
     # `letter`——局里公开的是决定函、不是摘要。函件正文里写着「何时、对哪台器械做了什么决定」，
     # 那是可核对的官方陈述（A 类），此前这一节却因为没有段落而报 `unknown`。`fda_letter_fact` 把三个字段抽了出来。
