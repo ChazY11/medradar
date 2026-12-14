@@ -3579,6 +3579,31 @@ def _access_health_block(radar_dir: Any) -> str:
             '要一个能长期发出去的地址，只有三条路（域名 / 放行 443 / 固定子域），见下方「想要一个不会每 20 分钟换一次的地址」。</p>')
 
 
+#: 夜间账本的计数器 key → 中文。2026-12-14 实测 nightly.jsonl 里出现过的 key 与次数：
+#: st 22 · requests 22 · blocked 22 · net 12 · errors 12 · stored 11 · indexed 11 · papers 11 · swept 11 ·
+#: pending 11 · companies 11 · restricted 10 · with_abstract 9 · records 9 · retryable 9 · recovered 9 ·
+#: missed 9 · gap 2。`st` 的含义不确定，**不猜**（没有中文标签就原样显示）。
+DELTA_KEY_ZH = {
+    "papers": "论文",
+    "indexed": "已建索引",
+    "stored": "已存",
+    "restricted": "受限",
+    "swept": "已扫描",
+    "pending": "待处理",
+    "net": "净增",
+    "errors": "出错",
+    "requests": "请求数",
+    "blocked": "被挡",
+    "companies": "公司数",
+    "with_abstract": "有摘要",
+    "records": "记录数",
+    "retryable": "可重试",
+    "recovered": "已恢复",
+    "missed": "未命中",
+    "gap": "缺口",
+}
+
+
 def _delta_cells(row: Mapping[str, Any]) -> str:
     """One step's numbers, judged by `delta_view.classify` and then worded for the page.
 
@@ -3605,16 +3630,21 @@ def _delta_cells(row: Mapping[str, Any]) -> str:
     parts = []
     for item in classify(row.get("counts"), row.get("change")):
         key, value = item["key"], item["value"]
+        # 2026-12-14：计数器的键是夜间账本里的英文名（net / errors / requests / blocked / stored / restricted /
+        # swept / pending / indexed / papers / companies / with_abstract / records / retryable / recovered / missed）。
+        # 之前直接印「net 0 持平 · errors 2 持平」。中文标签在前、key 原样保留（/ops 与导出的 JSON 用同一个 key）。
+        _zh = DELTA_KEY_ZH.get(str(key))
+        key_label = f"{_zh}（{esc(str(key))}）" if _zh else esc(str(key))
         if item["kind"] == "flat":
-            parts.append(f'{esc(key)} {_step_number(value)} <span class="muted">持平</span>')
+            parts.append(f'{key_label} {_step_number(value)} <span class="muted">持平</span>')
         elif item["kind"] == "moved" and item["delta"] is not None:
             sign = "+" if item["delta"] > 0 else "\u2212"
-            parts.append(f'{esc(key)} {_step_number(value)} '
+            parts.append(f'{key_label} {_step_number(value)} '
                          f'<span class="muted">{sign}{_step_number(abs(item["delta"]))}</span>')
         elif item["kind"] == "uncomparable":
-            parts.append(f'{esc(key)} {_step_number(value)} <span class="muted">无上次可比</span>')
+            parts.append(f'{key_label} {_step_number(value)} <span class="muted">无上次可比</span>')
         else:
-            parts.append(f'{esc(key)} —')
+            parts.append(f'{key_label} —')
     return " · ".join(parts)
 
 
