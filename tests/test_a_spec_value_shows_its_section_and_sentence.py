@@ -72,3 +72,20 @@ def test_the_template_does_not_put_the_sentence_only_in_a_title():
     assert "def _spec_item(item: dict[str, Any]) -> str:" in source
     assert "item.get(\"sentence\")" in source
     assert "item.get(\"section\")" in source
+
+
+def test_the_offset_is_the_value_position_in_the_section_text():
+    from medradar.radar.specs import extract_parameters
+
+    text = ("The device can be used to coagulate isolated vessels up to and including 7 mm in diameter, "
+            "using the minimum mode.")
+    param = [p for p in extract_parameters(text) if p.value == "7"][0]
+    assert param.offset == text.index("7 mm")
+    assert param.to_dict()["offset"] == param.offset
+
+
+def test_the_page_shows_the_character_position():
+    specs = _specs()
+    specs["by_quantity"]["diameter"][0]["offset"] = 229
+    page = pages._clearance_block("K212301", _summary(), specs)
+    assert "正文第 229 字符" in page
