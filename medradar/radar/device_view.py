@@ -1079,6 +1079,25 @@ def _corpus_identity(corpus_root: str | Path | None, k_number: str) -> dict[str,
                 name = candidate[:120]
                 break
     if name is None:
+        # 第 344 轮。**第四种形状：FDA「Indications for Use」表格里，`Device Name` 独占一行，
+        # 名字在下一行**（没有冒号，所以 `Trade/Device Name:` 那条匹配不到）。
+        # 实测 K212301（Sonicision 7）：
+        #     Device Name
+        #     Sonicisionm 7 Curved Jaw Cordless Ultrasonic Dissector; SonicisionM 7 Reusable Ultrasonic Generator
+        # 页面上原来只显示编号 K212301——一个精确监管号只能回答「这是哪台器械」，不能回答编号本身。
+        _lines = [ln.strip() for ln in head.splitlines()]
+        for _i, _line in enumerate(_lines):
+            if _line.rstrip(":").strip().lower() != "device name":
+                continue
+            # **只看紧跟标签的那一行**，并在 `;` 处截断：这一行可能是
+            # `Sonicisionm 7 Curved Jaw …; SonicisionM 7 Reusable Ultrasonic Generator; and … Reusable`
+            # 而换行后的第二行是 `Battery`。第一版扫两行，把 `Battery` 当成了器械名（实测）。
+            _first = _lines[_i + 1] if _i + 1 < len(_lines) else ""
+            _first = _first.split(";")[0].strip()
+            if _first and _name_is_plausible(_first) and not _first.rstrip().endswith(":"):
+                name = _first[:120]
+            break
+    if name is None:
         # Round 607. **A third shape: the name sits alone on the line after 「Re: K…」.**
         #
         # Measured 2026-12-10 on `510k_summary_K243979.txt`:
