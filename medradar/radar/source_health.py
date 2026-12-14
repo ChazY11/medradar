@@ -159,7 +159,9 @@ def verdict(payload: dict[str, Any]) -> str:
     sources = payload.get("sources") or []
     if not sources:
         return "说不了：这份状态里没有任何数据源记录，不能说「全部在更新」。"
-    stale = [s for s in sources if s["status"] != "OK"]
+    # 第 695 轮：从未成功过的源（days_since 为 None 且无 last_success）即使 status 写着 OK，
+    # 也不能算「在更新」——否则页面会说「全部在更新」，而其中一个源一次都没成功过。
+    stale = [s for s in sources if s["status"] != "OK" or s.get("days_since") is None]
     if not stale:
         return f"{len(sources)} 个数据源全部在更新（本轮读数：探针 {payload.get('generated_at') or '时间未记'}）。"
     never = [s for s in stale if s["days_since"] is None]
