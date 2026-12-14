@@ -71,6 +71,17 @@ def test_disambiguated_single_value_is_not_ambiguous():
     assert disambiguated("<p>共 42 个注册证</p>", ["42"]) == ""
 
 
+def test_disambiguated_duizhao_is_not_a_contrast_word():
+    """「对照」不得单独算对比词——两个数同句出现但只是并列，仍是含混。
+
+    第 735 轮把「对照」从 _DISAMBIGUATORS 移除，但没有任何测试守住它。
+    若有人把它加回对比词表，含混数量会被静默记进 ambiguous_explained，
+    正是这个工具要防的假结论。
+    """
+    html = "<p>946 个产品码，对照 5,229 个注册证。</p>"
+    assert disambiguated(html, ["946", "5,229"]) == "", "「对照」不得单独算对比词"
+
+
 def test_disambiguated_empty_values_are_ignored():
     """values 里的空串不得参与匹配——否则空串会匹配任意位置，含混被误判为说清。
 
