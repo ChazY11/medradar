@@ -54,6 +54,18 @@ def test_disambiguated_values_in_different_sentences_do_not_count():
     assert disambiguated(html, ["946", "5,229"]) == "", "数字分处两句时不得判为已说清"
 
 
+def test_disambiguated_no_marker_two_values_same_sentence():
+    """同一句里两个数都在、但没有任何对比词——必须返回空串。
+
+    第 693 轮：既有 test_disambiguated_requires_contrast_word 用「946 个产品码，5,229 个」
+    作反例，但该句含「个」等常见字。这里用一句完全无对比词的纯数字句，
+    守住 disambiguated 不得因「两数同句」就判为说清——否则含混被静默吞进
+    ambiguous_explained，正是这个工具要防的假结论。
+    """
+    html = "<p>946 与 5,229 两个数。</p>"
+    assert disambiguated(html, ["946", "5,229"]) == "", "无对比词时不得判为已说清"
+
+
 def test_disambiguated_single_value_is_not_ambiguous():
     """只有一个值时谈不上含混，返回空串。"""
     assert disambiguated("<p>共 42 个注册证</p>", ["42"]) == ""
