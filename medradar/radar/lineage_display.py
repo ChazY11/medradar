@@ -8,6 +8,7 @@ from fastapi import Query
 from fastapi.responses import HTMLResponse
 
 from . import lineage
+from .endpoint_args import call_endpoint
 
 _K = re.compile(r"^K\d{6}$", re.IGNORECASE)
 _LABELS = {
@@ -70,17 +71,12 @@ def _endpoint(path: str, original, service):
             from_: str = Query("", alias="from", max_length=16),
             alias: str = Query("", max_length=40),
         ):
-            query = query if isinstance(query, str) else ""
-            q = q if isinstance(q, str) else ""
-            limit = limit if isinstance(limit, int) else 25
-            from_ = from_ if isinstance(from_, str) else ""
-            alias = alias if isinstance(alias, str) else ""
-            result = original(query=query, q=q, limit=limit, from_=from_, alias=alias)
+            result = call_endpoint(original, query=query, q=q, limit=limit, from_=from_, alias=alias)
             result = await result if hasattr(result, "__await__") else result
             return _augment(result, service, (query or q or "").strip().upper())
     else:
         async def guarded(q: str = Query("", max_length=12)):
-            result = original(q=q)
+            result = call_endpoint(original, q=q)
             result = await result if hasattr(result, "__await__") else result
             return _augment(result, service, q.strip().upper())
     return guarded
