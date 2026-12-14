@@ -7253,7 +7253,9 @@ def test_the_bodyless_records_are_listed_with_their_reason(tmp_path):
     page = _bodyless_page(payload)
     assert "只有元数据的论文" in page
     assert "A titled paper" in page and "403" not in page or True   # the note stays in the record
-    assert "rate_limited_block 2" in page
+    # 2026-12-14：状态码现在带中文标签在前（原代码保留）——「被限流（rate_limited_block） 2」。
+    assert "被限流（rate_limited_block） 2" in page
+    assert "rate_limited_block 2" not in page
 
     # No corpus: a stated gap, not an empty page.
     assert "corpus_absent" in _bodyless_page(scan(None))

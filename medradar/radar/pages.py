@@ -3892,7 +3892,12 @@ def trials_page(limit: int = 50, direction: str = "", query: str = "", scope: st
         return layout(title="在研试验 · MedRadar",
                       body=("<h1>在研试验</h1>" + gap_note("trials_table_absent")), active="sources")
 
-    status_line = "、".join(f"{esc(str(name))} {n(value)}" for name, value in by_status)
+    # 2026-12-14：`/trials` 的「状态分布」之前印的是 ClinicalTrials 的裸枚举
+    # （COMPLETED 7,793、TERMINATED 1,298、…）。中文标签在前、英文原代码保留（导出与 API 用同一个代码）。
+    status_line = "、".join(
+        (f"{TRIAL_STATUS_ZH.get(str(name), str(name))}（{esc(str(name))}） {n(value)}"
+         if str(name) in TRIAL_STATUS_ZH else f"{esc(str(name))} {n(value)}")
+        for name, value in by_status)
     chosen_label = str(direction or "").strip()
     narrowed = ""
     if unknown_direction:
@@ -6681,6 +6686,28 @@ def _clause_progress(lane: Mapping[str, Any], bodyless: Mapping[str, Any]) -> st
             f'<tbody>{"".join(rows)}</tbody></table></div>')
 
 
+TRIAL_STATUS_ZH = {
+    "RECRUITING": "招募中",
+    "ACTIVE_NOT_RECRUITING": "进行中（不再招募）",
+    "NOT_YET_RECRUITING": "尚未招募",
+    "ENROLLING_BY_INVITATION": "邀请制招募",
+    "COMPLETED": "已完成",
+    "TERMINATED": "已终止",
+    "WITHDRAWN": "已撤回",
+    "SUSPENDED": "已暂停",
+    "UNKNOWN": "状态未知",
+}
+
+BODYLESS_STATUS_ZH = {
+    "rate_limited_block": "被限流",
+    "failed": "抓取失败",
+    "empty_record": "空记录",
+    "access_restricted": "访问受限",
+    "no_fulltext": "无全文",
+    "no_abstract_at_source": "源方无摘要",
+}
+
+
 def _bodyless_summary_block() -> str:
     """The papers we know about and cannot read, with the downgrade counted - and a link to the list itself.
 
@@ -6730,8 +6757,13 @@ def _bodyless_summary_block() -> str:
             if marker.get("rechecked_at"):
                 rechecked += 1
                 rechecked_at = max(rechecked_at, str(marker.get("rechecked_at"))[:10])
-    parts = " · ".join(f"{esc(str(k))} {n(int(v))}"
-                       for k, v in sorted(by_status.items(), key=lambda kv: -int(kv[1] or 0)))
+    # 2026-12-14：生产 bodyless.json 的 by_status 是 {'failed': 86, 'empty_record': 65,
+    # 'rate_limited_block': 317} —— 之前直接印裸代码（「rate_limited_block 317 · failed 86」）。
+    # 中文标签在前、英文原代码保留（/preprints 与导出的 CSV 用同一个代码，读者要能对上）。
+    parts = " · ".join(
+        (f"{BODYLESS_STATUS_ZH.get(str(k), str(k))}（{esc(str(k))}） {n(int(v))}"
+         if str(k) in BODYLESS_STATUS_ZH else f"{esc(str(k))} {n(int(v))}")
+        for k, v in sorted(by_status.items(), key=lambda kv: -int(kv[1] or 0)))
     # Round 158: this block is what `#bodyless` points at, and until now no page carried that id - the clause panel linked to nothing.
     note_excerpt = ""
     if (totals or {}).get("excerpts"):
@@ -8813,7 +8845,10 @@ def _bodyless_page(payload: Mapping[str, Any], *, all_rows: Sequence[Mapping[str
         cells.append(f'<tr><td>{label}{extra}</td><td class="nw">{esc(when)}</td>'
                      f'<td class="small">{status_cell}</td>'
                      f'<td class="small" title="{esc(step_note)}"><b>{esc(step_label)}</b></td></tr>')
-    breakdown = "、".join(f"{esc(key)} {n(value)}" for key, value in sorted(by_status.items()))
+    breakdown = "、".join(
+        (f"{BODYLESS_STATUS_ZH[str(key)]}（{esc(str(key))}） {n(value)}"
+         if str(key) in BODYLESS_STATUS_ZH else f"{esc(str(key))} {n(value)}")
+        for key, value in sorted(by_status.items()))
     scanned = int(data.get("scanned") or 0)
     if scanned == 0:
         return layout(
