@@ -522,12 +522,35 @@ def resolve(reference, query: str, *, limit: int = 25,
     # （指向 `di:29120017573344`，该器械也在库里；全库 5,634 个批文号 100% 有器械关联、零悬空）。
     # `/device?query=BK040066` 于是走到文本分支、回「注册表里没有这个号码」——一句假话。
     # 前缀是形状猜测，表才是事实；这一次查表只有 20k 行的索引查找。
+    # 第 345 轮（创始人指令 CONVERGENCE-001 §五.B）：**精确 K 号查询要以批文为主语。**
+    #
+    # 实测 2026-12-14，`/device?q=K160176` 的标题是「Tri-Staple 2.0」（型号 SIGRADXT，
+    # GMDN `Surgical staple loading unit, non-cutting`——一个**钉仓/耗材**），而这份 510(k) 正文
+    # 自己写着 `Trade/Device Name: Signia Stapler`。
+    # 原因：`udi_premarket` 有这条批文，于是页面直接用关联的 UDI 器械当身份，
+    # **把配件当成了整个平台**。批文（clearance）才是主语，UDI 器械是它下面登记的器械。
+    _exact_k = bool(re.fullmatch(r"K\d{6}", upper))
+    _corpus_first = _ref_from_corpus(corpus_root, upper) if _exact_k else None
+
     submission_exists = bool(_query(
         reference,
         "SELECT 1 FROM udi_premarket WHERE submission_number = ? LIMIT 1",
         (upper,)))
     if submission_exists:
+        if _corpus_first is not None:
+            refs.append(_corpus_first)
         add(_rows_for_submission(reference, upper), "submission_number")
+        if refs and refs[0] is _corpus_first:
+            # 批文身份本身不带 DUNS/申请人时，补上第一台登记器械的——下游（试验按申请人查、
+            # Google 归属按申请人关联、DUNS 反查）都读这两个字段。补的是**登记器械的**，
+            # 不是编出来的：没有就留空。
+            _donor = next((r for r in refs[1:]
+                           if r.company_name or r.labeler_duns), None)
+            if _donor is not None:
+                if not refs[0].company_name and _donor.company_name:
+                    refs[0].company_name = _donor.company_name
+                if not refs[0].labeler_duns and _donor.labeler_duns:
+                    refs[0].labeler_duns = _donor.labeler_duns
     elif upper.startswith("K") and upper[1:].isdigit():
         add(_rows_for_submission(reference, upper), "submission_number")
         # Round 605. **A clearance the register does not list is not a clearance we do not have.**
@@ -539,10 +562,8 @@ def resolve(reference, query: str, *, limit: int = 25,
         # Only tried for a K-shaped identifier, and only after the register said nothing, so a register hit is
         # still answered by the register. `_ref_from_corpus` returns None when the corpus has no summary either,
         # which keeps the honest 「不在注册表里」 gap for numbers we genuinely lack.
-        if not refs:
-            corpus_ref = _ref_from_corpus(corpus_root, upper)
-            if corpus_ref is not None:
-                refs.append(corpus_ref)
+        if not refs and _corpus_first is not None:
+            refs.append(_corpus_first)
     elif upper.isdigit():
         if len(upper) >= 12:
             add(_query(reference, "SELECT * FROM udi_device WHERE di = ? LIMIT ?",
