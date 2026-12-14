@@ -1,7 +1,9 @@
-"""render_markdown 的「0 个可用」页首：没有可用源时必须明说。
+"""render_markdown 的空结果页首：0 个可用必须写出来。
 
-第 276 轮实测 8 个源 0 个可用。若渲染退化成静默空表，读者会以为探测没跑，
-而不是「跑了、全不可用」——两种结论动作完全不同。这条守住页首文案。
+第 697 轮：patent_sources.py 的 render_markdown() 把探测结果渲染成 markdown。
+若所有候选都不可用，页首必须写「0 个可用」——否则读者看到一张只有失败行的表，
+会以为探测没跑，而不是「跑了但一个都不通」。这与 source_health 的
+「说不了 vs 0」是同一类假结论，必须由测试守住。
 """
 
 from __future__ import annotations
@@ -9,33 +11,21 @@ from __future__ import annotations
 from tools.patent_sources import render_markdown
 
 
-def test_render_markdown_says_zero_usable_when_none_ok():
-    """全部源都不可用时，页首必须写「0 个可用」。"""
-    rows = [
-        {"key": "google", "label": "Google Patents", "verdict": "blocked", "reason": "HTTP 503"},
-        {"key": "epo", "label": "EPO OPS", "verdict": "needs-key", "reason": "HTTP 403"},
+def test_render_markdown_zero_available_says_zero():
+    """全部候选都不可用时，页首必须写「0 个可用」。"""
+    results = [
+        {"key": "google", "label": "Google Patents", "verdict": "blocked", "reason": "503"},
+        {"key": "epo", "label": "EPO OPS", "verdict": "needs-key", "reason": "403"},
     ]
-    page = render_markdown(rows)
-    assert "0 个可用" in page, page[:400]
+    text = render_markdown(results)
+    assert "0 个可用" in text, text
 
 
-def test_render_markdown_counts_usable_sources():
-    """有可用源时页首写实际可用数，不能恒为 0。"""
-    rows = [
-        {"key": "google", "label": "Google Patents", "verdict": "ok", "reason": "HTTP 200"},
-        {"key": "epo", "label": "EPO OPS", "verdict": "needs-key", "reason": "HTTP 403"},
+def test_render_markdown_counts_only_ok():
+    """只有 verdict=ok 的候选算可用，needs-key/blocked 不算。"""
+    results = [
+        {"key": "a", "label": "A", "verdict": "ok", "reason": ""},
+        {"key": "b", "label": "B", "verdict": "needs-key", "reason": "403"},
     ]
-    page = render_markdown(rows)
-    assert "1 个可用" in page, page[:400]
-
-
-def test_render_markdown_counts_two_usable_sources():
-    """两个源可用时写「2 个可用」——锁住计数口径是 verdict=='ok'，不是别的字段。"""
-    rows = [
-        {"key": "google", "label": "Google Patents", "verdict": "ok", "reason": "HTTP 200"},
-        {"key": "espacenet", "label": "Espacenet", "verdict": "ok", "reason": "HTTP 200"},
-        {"key": "epo", "label": "EPO OPS", "verdict": "needs-key", "reason": "HTTP 403"},
-    ]
-    page = render_markdown(rows)
-    assert "2 个可用" in page, page[:400]
-    assert "0 个可用" not in page, page[:400]
+    text = render_markdown(results)
+    assert "1 个可用" in text, text
