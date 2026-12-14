@@ -175,6 +175,26 @@ def _source_link(url: str) -> str:
     if not _is_fda_source_url(raw):
         return f'<span class="small muted">来源未通过核验：{_esc(raw)}</span>'
     return f'<a href="{_esc(raw)}" rel="noopener">原文链接</a>'
+#: 证据来源里的库表名 → 中文一句话说明。2026-12-14 实测生产（research_report.sections）的分布：
+#: k510_lineage 908 · intel_event 902 · spec_counts 697 · pma_approval 421 · fda_document_section 350 ·
+#: fda_letter_fact 53 · product_name 48 · bulk_patent_assignee 35 · fda_document 21 · paper_device_link 5。
+#: 表名**保留英文**（审计要能对上库里的表），旁边加一句中文说明它是干什么的。
+EVIDENCE_TABLE_ZH = {
+    "k510_lineage": "510(k) 血缘：前代与后来者",
+    "intel_event": "雷达事件流",
+    "spec_counts": "规格条目计数",
+    "pma_approval": "PMA 批文",
+    "fda_document_section": "FDA 文档段落",
+    "fda_letter_fact": "FDA 决定函事实",
+    "product_name": "产品名",
+    "bulk_patent_assignee": "专利受让人（批量）",
+    "fda_document": "FDA 归档文档",
+    "paper_device_link": "论文与器械的关联",
+}
+
+
+def _table_gloss(table: str) -> str:
+    return EVIDENCE_TABLE_ZH.get(str(table or "").strip(), "")
 
 
 def _localise_state(text: str) -> str:
@@ -226,10 +246,16 @@ def detail_body(ledger_path: str | Path, subject: str) -> str | None:
                 if str(item.get("table") or "") == "pdf_link_check":
                     url = str(item.get("url") or "")
                     if url and not _is_fda_source_url(url):
-                        items.append(f"<li><code>{table}</code> · key {key}{suffix} · "
-                                     f"原件地址未通过 FDA 主机核验，不渲染为链接</li>")
+                        gloss = _table_gloss(table)
+                        items.append(f"<li><code>{table}</code>"
+                                     + (f' <span class="muted small">{_esc(gloss)}</span>' if gloss else "")
+                                     + f" · key {key}{suffix} · "
+                                     "原件地址未通过 FDA 主机核验，不渲染为链接</li>")
                         continue
-                items.append(f"<li><code>{table}</code> · key {key}{suffix}</li>")
+                gloss = _table_gloss(table)
+                items.append(f"<li><code>{table}</code>"
+                             + (f' <span class="muted small">{_esc(gloss)}</span>' if gloss else "")
+                             + f" · key {key}{suffix}</li>")
             parts.append('<p class="small muted">证据来源：</p><ul class="small muted">'
                          + "".join(items) + "</ul>")
         elif section.get("id") == "regulatory":
