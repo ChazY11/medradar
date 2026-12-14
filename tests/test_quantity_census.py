@@ -128,6 +128,43 @@ def test_census_reports_basis_unusable_when_checker_is_empty(tmp_path):
     assert result["checked"] == 0, result
 
 
+def test_verdict_never_succeeded_source_is_not_updating():
+    """第 695 轮：从未成功过的源即使 status=OK，也不得算「在更新」。
+
+    verdict() 的 stale 判据是 status != OK 或 days_since is None。若实现退化成
+    只看 status，一个 status=OK 但从未成功过的源会让页面说「全部在更新」——
+    正是第 695 轮修掉的假结论。这里用纯 payload 直接守住 verdict。
+    """
+    from medradar.radar.source_health import verdict
+
+    payload = {
+        "available": True,
+        "generated_at": "2026-12-05T00:00:00Z",
+        "sources": [
+            {"source_id": "good", "status": "OK", "days_since": 0.1},
+            {"source_id": "never", "status": "OK", "days_since": None},
+        ],
+    }
+    said = verdict(payload)
+    assert "全部在更新" not in said, said
+    assert "never" in said, said
+
+
+def test_verdict_all_fresh_says_all_updating():
+    """全部源都成功过且在更新时，verdict 才说「全部在更新」。"""
+    from medradar.radar.source_health import verdict
+
+    payload = {
+        "available": True,
+        "generated_at": "2026-12-05T00:00:00Z",
+        "sources": [
+            {"source_id": "a", "status": "OK", "days_since": 0.1},
+            {"source_id": "b", "status": "OK", "days_since": 0.2},
+        ],
+    }
+    assert "全部在更新" in verdict(payload)
+
+
 def test_quantity_rows_strips_measure_word_ge():
     """量词「个」必须被剥掉，名词是「注册证」而不是「个注册证」。"""
     rows = quantity_rows("<p><b>42</b> 个注册证</p>")
