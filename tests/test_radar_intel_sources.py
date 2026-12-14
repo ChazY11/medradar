@@ -2853,7 +2853,7 @@ def test_the_compare_page_ranks_by_number_and_names_the_overlap():
          "clearances": 9, "failures": 5, "trials": 0, "patents": 0, "papers": 1,
          "product_codes": ["BBB", "CCC"], "brands": [{"brand": "Beta X", "devices": 40}]}])
     assert "公司对比" in page
-    assert "/company?q=Alpha Medical" in page and "/company?q=Beta Devices" in page
+    assert "/company?q=Alpha%20Medical" in page and "/company?q=Beta%20Devices" in page
     # The shared code is the only overlap; it is stated as a count, not left for the reader to diff.
     assert "共同覆盖的产品码 1 个" in page
     assert "BBB" in page
@@ -3306,7 +3306,7 @@ def test_specialty_distribution_says_what_it_counts_and_who_leads(tmp_path):
     # The page must not present repeated counting as a census.
     assert "各行相加会大于总设备数" in page
     assert "不说明它技术领先" in page
-    assert 'href="/company?q=ACME SPINE"' in page
+    assert 'href="/company?q=ACME%20SPINE"' in page
     assert "29 秒" in page  # it says why this is not live
 
     empty = areas_page(data={"available": False, "items": [], "updated_at": None})
@@ -5825,7 +5825,7 @@ def test_a_mistyped_company_in_a_comparison_offers_the_corrected_comparison():
     page = compare_page(companies=companies, substitutions=[], data_recency={})
     assert "「Strykr」没有匹配到公司，未参与对比。" in page
     # The correction keeps the other column: one name replaced, not the whole query.
-    assert "/compare?q=Medtronic,Stryker GmbH" in page
+    assert "/compare?q=Medtronic%2CStryker%20GmbH" in page
     assert "点一个用正确名称重新对比" in page
 
     # No suggestions, no invented ones.
@@ -15686,7 +15686,7 @@ def test_a_deep_page_carries_a_trail_back_up():
     assert '[(specialty, f"/area?name={esc(specialty)}")]' in pages
     # The device trail walks company -> product code -> device.
     assert "def _device_crumbs(" in pages
-    assert 'f"/company?q={esc(company)}"' in pages and 'f"/code?code={esc(code)}"' in pages
+    assert 'f"/company?q={esc(quote(company))}"' in pages and 'f"/code?code={esc(code)}"' in pages
     # product_codes arrives as a list repr; a plain split produced 「产品码 ['NKB」 on the live page.
     for junk in ('"[", "]", "\'", \'"\''):
         assert junk in pages
