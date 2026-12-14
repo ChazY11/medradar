@@ -180,8 +180,11 @@ def census(base: str, pages: list[str], *, basis_path: Path) -> dict:
                 # 读者仍要自己猜 946 是产品码还是注册证（数字对、标签错的老坑）。
                 # 第 812 轮：pairs 只列说明句里出现的数字——别句的同名词数字（如 7,777）
                 # 并未被这句话说清，列进来会让读者以为它已被解释。
+                # 第 814 轮：pairs 只列说明句里出现的数字，且必须属于本名词的 values——
+                # 别句的同名词数字（如 7,777）即使碰巧出现在 said 句里也不得列进来。
                 pairs = [f"{r['number']}→{r['noun']}" for r in rows
                          if r["noun"] == noun
+                         and r["number"] in values
                          and re.search(rf"(?<![\d,]){re.escape(r['number'])}(?![\d,])", said)]
                 ambiguous_explained.append({"page": page, "noun": noun,
                                             "values": "、".join(sorted(values)),
