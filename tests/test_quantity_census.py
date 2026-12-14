@@ -159,6 +159,25 @@ def test_census_empty_checker_marks_no_row_checked(tmp_path, monkeypatch):
     assert all(r["checked"] == "no" for r in result["rows"]["/x"]), result
 
 
+def test_census_empty_checker_still_reports_ambiguous(tmp_path, monkeypatch):
+    """空检查器下，含混数量仍必须被报出——basis_usable=False 只影响 checked，不影响 ambiguous。
+
+    第 803 轮：第 802 轮把空检查器从抛错改成 basis_usable=False，但既有测试只断言
+    checked==0。若实现退化成「检查器不可用就提前返回空结果」，同一页上两个不同数字的
+    同一名词会被静默吞掉——正是这个工具要防的假结论。
+    """
+    from tools.ops import quantity_census as qc
+
+    empty = tmp_path / "basis_check.py"
+    empty.write_text("# 没有任何名词\n", encoding="utf-8")
+    html = "<p><b>14</b> 个法人</p><p><b>22</b> 个法人</p>"
+    monkeypatch.setattr(qc, "fetch", lambda base, page, timeout=60.0: html)
+    result = qc.census("http://127.0.0.1:1", ["/x"], basis_path=empty)
+    assert result["basis_usable"] is False, result
+    assert result["ambiguous"], "空检查器下含混数量仍须被报出"
+    assert result["ambiguous"][0]["noun"] == "法人", result
+
+
 def test_census_basis_usable_matches_require_usable_nouns(tmp_path):
     """census 的 basis_usable 必须与 require_usable_nouns 同一判据（名词数 < MIN_CHECKED_NOUNS 即不可用）。
 
