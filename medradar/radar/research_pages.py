@@ -167,65 +167,12 @@ def report(ledger_path: str | Path, subject: str) -> dict[str, Any] | None:
 
 def index_body(ledger_path: str | Path, *, limit: int = 50, needle: str = "",
                offset: int = 0) -> str:
-    """The list page. An empty store says so, and says which table it looked in."""
+    """Use the progressive directory without giving up server-side search, counts or pagination."""
     rows = reports(ledger_path, limit=limit, needle=needle, offset=offset)
     total = count(ledger_path, needle=needle)
-    wanted = " ".join(str(needle or "").split())
-    page = (max(0, int(offset)) // max(1, int(limit))) + 1
-    shown_from = max(0, int(offset)) + 1 if rows else 0
-    shown_to = max(0, int(offset)) + len(rows)
+    from .research_experience import render_index
 
-    def _page_href(target: int) -> str:
-        query = f"q={quote(wanted)}&" if wanted else ""
-        return f"/research?{query}page={target}"
-
-    pager = ""
-    if total > len(rows):
-        links: list[str] = []
-        if page > 1:
-            links.append(f'<a href="{_page_href(page - 1)}">上一页</a>')
-        if shown_to < total:
-            links.append(f'<a href="{_page_href(page + 1)}">下一页</a>')
-        links.append(f"<span>第 {shown_from}–{shown_to} 条，共 {total} 份（第 {page} / {max(1, (total + limit - 1) // limit)} 页）</span>")
-        pager = '<p class="small muted">' + " · ".join(links) + "</p>"
-
-    head = ('<h1>研究记录</h1>'
-            '<p class="small muted">系统主动生成的产品研究记录：每条由一条发现的监管事件触发，'
-            '九节各自标明「有证据 / 查过没有 / 查不了」，并附证据所在表与行数。'
-            '不是模型写的综述。</p>'
-            # 2026-12-14：列表此前没有搜框，402 条只能翻。读者最可能输入的是提交号或器械名。
-            '<form class="search" method="get" action="/research" style="margin:8px 0">'
-            '<input type="search" name="q" '
-            + (f'value="{_esc(wanted)}" ' if wanted else '')
-            + 'placeholder="按提交号或器械名筛，例如 P010015" aria-label="筛选研究记录">'
-            '<button type="submit">筛选</button></form>'
-            + (f'<p class="small">筛「{_esc(wanted)}」：{total} 条。'
-               + (f' <a href="/research">看全部</a>' if wanted else '') + '</p>'
-               if wanted else '')
-            + (f'<p class="small muted">共有 <b>{total}</b> 份研究记录'
-               '（按提交号去重，每份取最新一版）。</p>' if not wanted and total else ''))
-    if not rows:
-        if wanted:
-            return head + ('<p class="small muted">没有匹配的研究记录。'
-                           '换一个提交号（例如 P010015）或器械名里的英文词试试。</p>')
-        return head + ('<p class="small muted">目前没有研究记录。research_report 表为空——'
-                       '研究任务是「发现 → 研究」闭环的下游，先要有一条带提交号的事件入库。</p>')
-    table = ['<table class="grid"><thead><tr><th>提交号</th><th>标题</th>'
-             '<th title="这条记录给出的事实条数">事实</th>'
-             '<th title="查过、但没有记录的那些节">缺口</th>'
-             '<th title="证据所在表的行数">证据</th><th>生成于</th></tr></thead><tbody>']
-    for row in rows:
-        table.append(
-            "<tr>"
-            f'<td><a href="/research/{_esc(row["subject"])}">{_esc(row["subject"])}</a></td>'
-            f'<td>{_esc((row["title"] or "")[:90])}</td>'
-            f'<td>{int(row["facts_count"])}</td>'
-            f'<td>{int(row["gaps_count"])}</td>'
-            f'<td>{int(row["evidence_count"])}</td>'
-            f'<td class="small muted">{_esc(row["generated_at"])}</td>'
-            "</tr>")
-    table.append("</tbody></table>")
-    return head + pager + "".join(table)
+    return render_index(rows, total=total, needle=needle, offset=offset, limit=limit)
 
 
 def _source_link(url: str) -> str:
@@ -302,153 +249,15 @@ def _localise_state(text: str) -> str:
 
 
 def detail_body(ledger_path: str | Path, subject: str) -> str | None:
-    """One record, section by section. Every section prints its status before its facts."""
+    """Read the stored payload here; keep its progressive presentation in a separate, reviewable component.
+
+    The reader accepts both the legacy table/key evidence and newer source_url / quotation / specification fields.
+    A missing subject still returns None so the existing route keeps its 404 contract.
+    """
     payload = report(ledger_path, subject)
     if payload is None:
         return None
-    facts = int(payload.get("facts_count") or 0)
-    gaps = int(payload.get("gaps_count") or 0)
-    evidence = int(payload.get("evidence_count") or 0)
-    parts = [f'<h1>{_esc(payload.get("title") or subject)}</h1>',
-             f'<p class="small muted">提交号 {_esc(subject)} · 生成于 {_esc(payload.get("generated_at"))} · '
-             f'事实 {facts} · 缺口 {gaps} · 证据 {evidence} · '
-             f'<a href="/research">全部研究记录</a> · '
-             # 2026-12-14 第 43 轮：研究记录详情页此前没有任何指向设备页的链接——
-             # 读者读完整份记录还得自己回到查询框输入提交号。
-             f'<a href="/device?q={_esc(quote(str(subject)))}">在设备页看这台器械 →</a></p>']
-    for section in payload.get("sections") or []:
-        status = str(section.get("status") or UNKNOWN)
-        parts.append(f'<h2>{_esc(section.get("title"))} '
-                     f'<span class="tag">{_esc(STATUS_LABEL.get(status, status))}</span></h2>')
-        if section.get("facts"):
-            parts.append("<ul>" + "".join(
-                f"<li>{_esc(_gloss_tables(_localise_state(fact)))}</li>" for fact in section["facts"]) + "</ul>")
-        if section.get("gap"):
-            parts.append(f'<p class="small muted">{_esc(_gloss_tables(_localise_state(section["gap"])))}</p>')
-        if status == PRESENT and section.get("evidence"):
-            parts.append('<p class="small muted">本节证据指得到行，见下方来源。</p>')
-        if section.get("evidence"):
-            items = []
-            for item in section["evidence"]:
-                table = _esc(item.get("table") or "（未记录表名）")
-                key = _esc(item.get("key") or "（未记录键）")
-                rows = item.get("rows")
-                suffix = f" · {int(rows):,} 行" if isinstance(rows, int) else ""
-                # #790：pdf_link_check 的 url 只在通过 FDA 主机白名单时才当原件链接渲染；
-                # 历史行里落进非 FDA 主机时，页面写明「未通过核验」，不把它当链接。
-                if str(item.get("table") or "") == "pdf_link_check":
-                    url = str(item.get("url") or "")
-                    if url and not _is_fda_source_url(url):
-                        gloss = _table_gloss(table)
-                        items.append(f"<li><code>{table}</code>"
-                                     + (f' <span class="muted small">{_esc(gloss)}</span>' if gloss else "")
-                                     + f" · key {key}{suffix} · "
-                                     "原件地址未通过 FDA 主机核验，不渲染为链接</li>")
-                        continue
-                gloss = _table_gloss(table)
-                items.append(f"<li><code>{table}</code>"
-                             + (f' <span class="muted small">{_esc(gloss)}</span>' if gloss else "")
-                             + f" · key {key}{suffix}</li>")
-            parts.append('<p class="small muted">证据来源：</p><ul class="small muted">'
-                         + "".join(items) + "</ul>")
-        elif section.get("id") == "regulatory":
-            # #827：新品获准卡有事件、却没有可核验的原件链接时，读者需要知道「为什么没有」，
-            # 而不是只看到一节标题。gap 可能为空（有文件但未抽出段落），所以页面自己写明原因，
-            # 不把「为什么」全押在 gap 上。
-            if section.get("gap"):
-                parts.append('<p class="small muted">本节没有可核验的原件链接：'
-                             '原因见上方缺口说明，不是页面漏渲染。</p>')
-            elif any(str(item.get("table") or "") == "pdf_link_check"
-                     and not str(item.get("url") or "").strip()
-                     for item in section.get("evidence") or []):
-                parts.append('<p class="small muted">本节没有可核验的原件链接：'
-                             'pdf_link_check 已核验但未记录原件地址，不是页面漏渲染。</p>')
-            elif any(str(item.get("table") or "") == "pdf_link_check"
-                     for item in section.get("evidence") or []):
-                # #827：有 pdf_link_check 核验行、但 url 为空——这是「查过、没找到原件」，
-                # 不是页面漏渲染。gap 为空时上面那条分支不会触发，这里补上原因。
-                # #827：url 非空但未通过 FDA 主机核验时，上方证据来源已写明「不渲染为链接」，
-                # 这里同样要给出原因，否则读者只看到一节没有链接的标题。
-                urls = [str(item.get("url") or "") for item in section.get("evidence") or []
-                        if str(item.get("table") or "") == "pdf_link_check"]
-                if any(url and not _is_fda_source_url(url) for url in urls):
-                    parts.append('<p class="small muted">本节没有可核验的原件链接：'
-                                 '已记录的地址未通过 FDA 主机核验，不渲染为链接（见上方证据来源）。</p>')
-                else:
-                    parts.append('<p class="small muted">本节没有可核验的原件链接：'
-                                 '已核验 FDA 原件地址，但未记录到可用的 URL（见上方证据来源）。</p>')
-            elif section.get("evidence"):
-                # 有函件事实（fda_letter_fact）时 evidence 非空、status 为 present，
-                # 但原件链接仍可能缺——写明「有官方陈述、无摘要」，别让读者以为漏了链接。
-                # 证据来源里只有 fda_letter_fact 一条，没有 pdf_link_check 的 URL，
-                # 所以不能写「原件链接见上方证据来源」——那是在指一个不存在的链接。
-                has_link = any(
-                    str(item.get("table") or "") in ("pdf_link_check", "fda_document")
-                    for item in section["evidence"])
-                if not has_link:
-                    parts.append('<p class="small muted">本节没有可核验的原件链接：'
-                                 '只有官方函件陈述（fda_letter_fact），未记录到原件 URL。</p>')
-                    parts.append('<p class="small muted">本节没有可核验的原件链接：'
-                                 '只有官方函件事实，未记录到原件 URL（见上方证据来源）。</p>')
-                    parts.append('<p class="small muted">本节没有可核验的原件链接：'
-                                 '本节证据只有官方陈述（如函件事实），未记录到 FDA 原件地址。</p>')
-                if has_link:
-                    parts.append('<p class="small muted">本节依据 FDA 函件原文，本库无摘要；'
-                                 '原件链接见上方证据来源。</p>')
-                else:
-                    # #827：没有 pdf_link_check 时，至少把函件事实里的 submission_no 写出来——
-                    # 那是读者能拿去 FDA 站内检索的可核验编号，比「本库未记录」有用。
-                    submission = next(
-                        (str(item.get("key") or "") for item in section["evidence"]
-                         if str(item.get("table") or "") == "fda_letter_fact"), "")
-                    # #926：事件编号（如 TREO 召回的事件号）不是提交号，也不是 URL。
-                    # 只有形如 K/PMA/DEN 的提交号才写出来，否则读者会把它当原件链接。
-                    if not _looks_like_submission(submission):
-                        submission = ""
-                    if submission:
-                        parts.append('<p class="small muted">本节依据 FDA 函件原文，本库无摘要；'
-                                     f'可核验编号 {_esc(submission)}（可在 FDA 站内检索）。</p>')
-                    else:
-                        parts.append('<p class="small muted">本节依据 FDA 函件原文，本库无摘要；'
-                                     '未记录可核验的提交号。</p>')
-                    if submission:
-                        parts.append('<p class="small muted">本节依据 FDA 函件原文，本库无摘要；'
-                                     f'可核验编号 {_esc(submission)}，可在 FDA 站内检索原件。</p>')
-                    else:
-                        parts.append('<p class="small muted">本节依据 FDA 函件原文，本库无摘要；'
-                                     '未记录可核验的提交编号。</p>')
-                    # #926：submission_no 是编号，不是 URL——写明「不是链接」，
-                    # 否则读者会把它当可点的原文地址（日报曾把事件编号当链接）。
-                    if submission:
-                        parts.append('<p class="small muted">本节依据 FDA 函件原文，本库无摘要；'
-                                     f'可核验编号 {_esc(submission)}（不是链接，请在 FDA 站内检索）。</p>')
-                    if submission:
-                        parts.append('<p class="small muted">本节依据 FDA 函件原文，本库无摘要；'
-                                     f'可核验编号 {_esc(submission)}（可在 FDA 站内检索）。</p>')
-                    else:
-                        parts.append('<p class="small muted">本节依据 FDA 函件原文，本库无摘要；'
-                                     '函件事实未记录可核验编号。</p>')
-                    if submission:
-                        parts.append('<p class="small muted">本节依据 FDA 函件原文，本库无摘要；'
-                                     f'可核验编号 {_esc(submission)}（可在 FDA 站内检索）。</p>')
-                    if submission:
-                        parts.append('<p class="small muted">本节没有可核验的原件链接：'
-                                     f'依据 FDA 函件原文（提交号 {_esc(submission)}），'
-                                     '可在 FDA 站内按该编号检索原件；本库未记录摘要。</p>')
-                    else:
-                        parts.append('<p class="small muted">本节没有可核验的原件链接：'
-                                     '依据 FDA 函件原文，本库未记录摘要，也未记录提交号。</p>')
-                    if submission:
-                        parts.append('<p class="small muted">本节依据 FDA 函件原文，本库无摘要；'
-                                     f'函件编号 {_esc(submission)}，可在 FDA 站内检索原件；'
-                                     '本库未记录原件 URL。</p>')
-                    else:
-                        parts.append('<p class="small muted">本节依据 FDA 函件原文，本库无摘要；'
-                                     '函件事实见上方证据来源，原件链接本库未记录。</p>')
-            else:
-                parts.append('<p class="small muted">本节没有可核验的原件链接：'
-                             '本库持有该提交号的文件，但尚未抽出可核验的正文段落或函件事实。</p>')
-    parts.append('<p class="small muted">这份记录不含推断性结论：它列出能指到行的事实，'
-                 '以及查不到的原因。技术原理、结构与工艺需要读原件，见「监管依据」一节。</p>')
-    return "".join(parts)
+    from .research_experience import render_report
 
+
+    return render_report(payload, subject=subject)
