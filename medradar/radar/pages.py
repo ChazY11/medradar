@@ -4709,6 +4709,22 @@ def _field_topics_line(timeline: Any, store: Any = None) -> str:
             + trend)
 
 
+_EVENT_KIND_ZH = {"malfunction": "故障", "injury": "伤害", "death": "死亡", "other": "其他"}
+
+
+def _event_kind_zh(title: str) -> str:
+    """MAUDE 事件标题末尾的 `（Malfunction）` 给一个中文标签 —— 英文原样保留。
+
+    2026-12-14。`/device` 上新展开的那三条标题全英文，读者第一眼看不懂
+    「Malfunction / Injury / Death」是什么事。这三四个词是固定枚举（FDA 的 event_type），
+    所以能补中文；原文不动：那是可检索的证词（搜 Malfunction 要能搜到）。
+    """
+    import re
+
+    match = re.search(r"[（(]\s*(Malfunction|Injury|Death|Other)\s*[）)]", str(title or ""), re.I)
+    return _EVENT_KIND_ZH.get(match.group(1).lower(), "") if match else ""
+
+
 def _safety_events_in_ledger(brand: str, company: str = "") -> tuple[int, list[str]]:
     """雷达流（intel_event）里与这个品牌/公司相关的安全事件：**(条数, 前 3 条标题)** —— 只读、失败返回 (0, [])。
 
@@ -4794,7 +4810,13 @@ def _device_one_liner(head: Any, timeline: Any = None, *, failures: Any = None, 
     if ledger_total:
         safety += f"；<b>雷达流里另有 {n(ledger_total)} 条</b>相关安全事件"
         if ledger_titles:
-            items = "".join(f"<li>{esc(title)}</li>" for title in ledger_titles)
+            # 3.10/3.11：f-string 的表达式里不能有反斜杠 —— 先在循环里备好标签，再拼。
+            parts: list[str] = []
+            for title in ledger_titles:
+                label = _event_kind_zh(title)
+                suffix = f' <span class="muted small">{esc(label)}</span>' if label else ""
+                parts.append(f"<li>{esc(title)}{suffix}</li>")
+            items = "".join(parts)
             safety += ('<details><summary class="small">看是哪几条</summary>'
                        f'<ul class="small" style="margin:2px 0 2px 18px">{items}</ul>'
                        '<p class="small muted">按检测时间排的前几条 · <a href="/daily">看事件流</a></p>'
