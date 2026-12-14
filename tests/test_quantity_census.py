@@ -204,6 +204,19 @@ def test_is_event_number_rejects_real_urls():
     assert is_event_number("   ") is False
 
 
+def test_is_event_number_rejects_query_string():
+    """#926 判据：带查询串的编号不是纯编号，不得被当成事件编号。
+
+    第 758 轮：is_event_number 只查 '://' 与 '/'，'K263827?x=1' 会被判成编号，
+    读者拿不到可核验原件——与 #926 要修的方向相反。
+    """
+    from medradar.radar.source_health import is_event_number
+
+    assert is_event_number("K263827?x=1") is False
+    assert is_event_number("Z-1234-2020?source_url=K1") is False
+    assert is_event_number("K263827") is True
+
+
 def test_is_fda_source_url_rejects_fragment_disguise():
     """#790：带片段（#）的链接即使主机与 source_url 参数都合规，也不得算可核验原件。
 
