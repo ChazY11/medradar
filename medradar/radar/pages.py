@@ -5865,6 +5865,29 @@ def _device_id_shape(text: str) -> str:
     return ""
 
 
+def _research_hits_for_device(ledger: str, query: str, refs: Sequence[Any]) -> int:
+    """这台设备有多少份研究记录：读者输入的 query 与 refs 的标识都当 needle，按 report_id 去重。
+
+    2026-12-14 第 52 轮：K 号批文页的 refs 是 UDI 器械（device_key 里没有这个 K 号），
+    `/device?q=K263333` 的「研究记录」此前只在导航里出现，而 `/research?q=K263333` 有 1 份。
+    """
+    from . import research_pages as _rp
+
+    needles: list[str] = []
+    wanted = str(query or "").strip()
+    if wanted:
+        needles.append(wanted)
+    for ref in list(refs or [])[:6]:
+        ident = str(getattr(ref, "device_key", "") or "").split(":")[-1]
+        if ident and ident not in needles:
+            needles.append(ident)
+    seen: set = set()
+    for needle in needles:
+        for row in (_rp.reports(ledger, limit=200, needle=needle) or []):
+            seen.add(row.get("report_id"))
+    return len(seen)
+
+
 def device_dossier(timeline: Any, *, query: str, store: Any = None,
                    substituted_from: str = "", suggestions: Sequence[str] = (),
                    routed_from: str = "", code_peers: Mapping[str, Sequence[Mapping[str, Any]]] | None = None,
@@ -6502,15 +6525,15 @@ def device_dossier(timeline: Any, *, query: str, store: Any = None,
         _ledger = os.environ.get("MEDRADAR_RADAR_DIR") or "/srv/medradar/data/radar"
         _ledger = os.path.join(str(_ledger), "radar.db")
         _hits = 0
-        for _ref in refs[:6]:
-            _ident = str(getattr(_ref, "device_key", "") or "").split(":")[-1]
-            if not _ident:
-                continue
-            _hits += len(_rp.reports(_ledger, limit=200, needle=_ident) or [])
+        # 2026-12-14 第 52 轮：K 号批文页的 refs 是 UDI 器械，device_key 里没有这个 K 号 ——
+        # /device?q=K263333 页面的「研究记录」只出现在导航里，而 /research?q=K263333 有 1 份。
+        # 所以把读者输入的 query 也当一次 needle，按 report_id 去重计数。
+        _q = str(query or "").strip()
+        _hits = _research_hits_for_device(_ledger, _q, refs)
         if _hits:
             body += ('<p class="small">这台设备有 <b>' + n(_hits) + '</b> 份公开研究记录——'
                      '每条由一条发现的监管事件触发，九节各自标明有没有证据。'
-                     '<a href="/research?q=' + esc(str(getattr(head, "device_key", "") or "").split(":")[-1])
+                     '<a href="/research?q=' + esc(quote(_q or str(getattr(head, "device_key", "") or "").split(":")[-1]))
                      + '">看这台设备的研究记录</a></p>')
     except Exception:  # noqa: BLE001 - a missing ledger is not a reason to fail the page
         pass
