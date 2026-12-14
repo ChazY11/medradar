@@ -3237,6 +3237,69 @@ def answer_page(result: Mapping[str, Any], *, alias_from: str = "") -> str:
     return layout(title=f"{query} · 检索 · MedRadar", body=body, active="")
 
 
+def _excluded_block(radar_dir: Any) -> str:
+    """`/ops` 上的「被挡掉的是哪些代码族」：把范围从一个数字变成能看见的东西。
+
+    2026-12-14。上一块的「在范围 10 条 / 范围外 165 条」说明**有多少**被挡，说明不了**被挡的是什么**——
+    而后者才决定要不要扩：近 30 天被挡最多的是几类耗材代码，同时里面也有影像与放疗（核磁、造影）这类核心设备。
+    读者看到代码和样本标题才能判断，一个总数不能。
+
+    只读，无上游请求；账本缺失时返回空串。
+    """
+    import json
+    import os
+    import sqlite3
+    from collections import Counter
+    from datetime import date, timedelta
+
+    root = str(radar_dir or os.environ.get("MEDRADAR_RADAR_DIR") or "/srv/medradar/data/radar")
+    path = os.path.join(root, "radar.db")
+    since = (date.today() - timedelta(days=30)).isoformat()
+    try:
+        connection = sqlite3.connect(f"file:{path}?mode=ro", uri=True, timeout=20)
+        try:
+            rows = connection.execute(
+                "SELECT o.title, a.features FROM observation o"
+                " JOIN admission_current a ON a.observation_id = o.observation_id"
+                " WHERE o.source = 'openfda_recall' AND a.decision = 'EXCLUDED'"
+                " AND o.published_at >= ?", (since,)).fetchall()
+        finally:
+            connection.close()
+    except Exception:  # noqa: BLE001 - a missing ledger is not a reason to fail the page
+        return ""
+    if not rows:
+        return ""
+    counts: Counter = Counter()
+    samples: dict[str, str] = {}
+    for title, features in rows:
+        code = ""
+        try:
+            parsed = json.loads(str(features or "{}"))
+            screen = parsed.get("recall_screen") or {}
+            code = str(screen.get("code") or "").strip()
+        except ValueError:
+            code = ""
+        code = code or "(无代码)"
+        counts[code] += 1
+        if code not in samples:
+            samples[code] = str(title or "").splitlines()[0][:64]
+    top = counts.most_common(8)
+    total_codes = len(counts)
+    once = sum(1 for value in counts.values() if value == 1)
+    items = "".join(
+        f'<li><code>{esc(code)}</code> {n(count)} 条'
+        f'<span class="muted small"> · {esc(samples.get(code, ""))}</span></li>'
+        for code, count in top)
+    return (
+        '<div class="card"><h4>被挡掉的是哪些代码族（近 30 天召回）</h4>'
+        f'<p class="small">共 {n(len(rows))} 条被挡，落在 <b>{n(total_codes)}</b> 个产品代码上，'
+        f'其中 <b>{n(once)}</b> 个代码只出现一次（长尾）。频次最高的：</p>'
+        f'<ul class="small" style="margin:4px 0 0 18px">{items}</ul>'
+        '<p class="small muted">被挡最多的是耗材类代码；同时影像与放疗也在其中（例如核磁、血管造影）。'
+        '要不要扩范围是产品决定，代价与开关见上一块——这里只把「被挡的是什么」摆出来，一个总数判断不了。</p>'
+        '</div>')
+
+
 def _event_keys(evidence: str, title: str, source: str) -> tuple[str | None, str | None]:
     """事件的编号，按**它自己来源的写法**取 —— 只认 FDA 的 K/P/Z 会漏掉大半。
 
@@ -3985,6 +4048,7 @@ def ops_page(*, data: Mapping[str, Any], build: Mapping[str, Any] | None = None,
 {_tunnel_block(tunnel_history or [])}
 {_entry_block(radar_dir=radar_dir)}
 {_scope_block(radar_dir)}
+{_excluded_block(radar_dir)}
 {_backing_block(radar_dir)}
 {_domain_block(radar_dir)}
 {_patent_nights_block(patent_nights)}
