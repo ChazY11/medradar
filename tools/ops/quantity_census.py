@@ -141,6 +141,9 @@ def census(base: str, pages: list[str], *, basis_path: Path) -> dict:
     # 第 802 轮：census 的契约是「检查器不可用时返回 basis_usable=False、每行 checked=no」，
     # 不是抛错——抛错会让调用方拿不到「说不了」这个结论（既有三条测试都断言返回 dict）。
     # 抛错只留给 require_usable_nouns()，供需要硬失败的调用方使用。
+    # 第 804 轮：census 的契约是「检查器不可用时返回 basis_usable=False、每行 checked=no」，
+    # 不是抛错——抛错会让调用方拿不到「说不了」这个结论（既有三条测试都断言返回 dict）。
+    # 抛错只留给 require_usable_nouns()，供需要硬失败的调用方使用。
     covered = checked_nouns(basis_path)
     per_page: dict[str, list[dict[str, str]]] = {}
     pages_html: dict[str, str] = {}
