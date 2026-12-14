@@ -3608,6 +3608,80 @@ def _scope_block(radar_dir: Any) -> str:
         '</div>')
 
 
+_DECISION_ZH = {"FEED": "进事件流", "REVIEW": "进复核队列", "EXCLUDED": "被挡"}
+_TIER_ZH = {"HIGH_RELEVANCE": "高相关", "LOW_RELEVANCE": "低相关",
+            "IRRELEVANT": "不相关", "NEEDS_REVIEW": "待复核", "UNKNOWN": "未知"}
+
+
+def _admission_block(radar_dir: Any) -> str:
+    """`/ops` 上的「准入判定」：多少条观测进了事件流 / 留复核 / 被挡，被挡的原因是哪些。
+
+    2026-12-14。`admission_current` 是已经算好的能力（每条观测一个 decision + tier + reasons），
+    但 `/ops` 之前只展示了「召回范围」（product_code 白名单）—— 准入判定在页面上一个词都找不到。
+    读者只能看到事件流里有东西，看不到「被挡住的是什么、为什么」。
+
+    只读；账本缺失或表不存在时返回空串（不改变页面其余部分）。
+    """
+    import json
+    import os
+    import sqlite3
+    from collections import Counter
+
+    root = str(radar_dir or os.environ.get("MEDRADAR_RADAR_DIR") or "/srv/medradar/data/radar")
+    path = os.path.join(root, "radar.db")
+    try:
+        connection = sqlite3.connect(f"file:{path}?mode=ro", uri=True, timeout=15)
+        try:
+            rows = connection.execute(
+                "SELECT decision, tier, COUNT(*) FROM admission_current GROUP BY 1, 2").fetchall()
+            reasons_rows = connection.execute(
+                "SELECT reasons FROM admission_current WHERE decision = 'EXCLUDED'").fetchall()
+            version = connection.execute(
+                "SELECT MAX(admission_version) FROM admission_current").fetchone()[0]
+        finally:
+            connection.close()
+    except Exception:  # noqa: BLE001 - a missing ledger is not a reason to fail the page
+        return ""
+    if not rows:
+        return ""
+    by_decision: dict[str, int] = {}
+    by_tier: dict[str, int] = {}
+    for decision, tier, count in rows:
+        by_decision[str(decision or "")] = by_decision.get(str(decision or ""), 0) + int(count or 0)
+        by_tier[str(tier or "")] = by_tier.get(str(tier or ""), 0) + int(count or 0)
+    total = sum(by_decision.values())
+    head = " · ".join(
+        f"{_DECISION_ZH.get(name, name)}（{name}） {n(by_decision.get(name, 0))}"
+        for name in ("FEED", "REVIEW", "EXCLUDED") if name in by_decision)
+    tiers = " · ".join(
+        f"{_TIER_ZH.get(name, name)}（{name}） {n(count)}"
+        for name, count in sorted(by_tier.items(), key=lambda kv: -kv[1]))
+    reasons: Counter[str] = Counter()
+    for (raw,) in reasons_rows:
+        try:
+            items = json.loads(raw or "[]")
+        except ValueError:
+            items = []
+        if isinstance(items, list):
+            for item in items:
+                text = str(item or "").strip()
+                if text:
+                    reasons[text] += 1
+    top = "".join(
+        f'<li>{esc(text)} —— {n(count)} 条</li>' for text, count in reasons.most_common(5))
+    return (
+        '<div class="card"><h4>准入判定：什么进了事件流，什么被挡</h4>'
+        f'<p class="small">已判定 <b>{n(total)}</b> 条观测'
+        + (f'（判定版本 {esc(str(version))}）' if version not in (None, "") else "")
+        + f'：{head}。</p>'
+        f'<p class="small muted">按档位：{tiers}。</p>'
+        + (f'<p class="small">被挡的原因（观测条数前 5）：</p>'
+           f'<ul class="small">{top}</ul>' if top else '')
+        + '<p class="small muted">被挡不等于不存在 —— 它们仍在库里，只是不进事件流。'
+          '口径：每条观测一个 decision + tier + reasons（<code>admission_current</code>）。</p>'
+          '</div>')
+
+
 def _access_health_block(radar_dir: Any) -> str:
     """One line at the top of /ops: is today's entry worth handing to anyone?
 
@@ -4225,6 +4299,7 @@ def ops_page(*, data: Mapping[str, Any], build: Mapping[str, Any] | None = None,
 {_tunnel_block(tunnel_history or [])}
 {_entry_block(radar_dir=radar_dir)}
 {_scope_block(radar_dir)}
+{_admission_block(radar_dir)}
 {_excluded_block(radar_dir)}
 {_backing_block(radar_dir)}
 {_domain_block(radar_dir)}
