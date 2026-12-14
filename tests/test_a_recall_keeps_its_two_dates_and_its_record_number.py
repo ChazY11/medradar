@@ -142,3 +142,58 @@ def test_rekey_moves_a_stale_event_to_its_corrected_id(tmp_path):
     assert len(rows) == 1, "旧行必须删掉，不能留一条重复的僵尸"
     assert rows[0][1] == "2026-11-03"
     assert rows[0][2] == "2026-12-04"
+
+
+def test_rekey_keeps_the_old_first_detected_time(tmp_path):
+    import importlib.util
+
+    tool = ROOT / "tools" / "ops" / "rekey_recall_events.py"
+    spec = importlib.util.spec_from_file_location("rekey_recall_events", tool)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    store_mod = pytest.importorskip("medradar.intelligence.events.store")
+
+    stale = dict(TREO_ROW)
+    stale["event_date_initiated"] = "2026-12-04"
+    path = tmp_path / "radar.db"
+    with store_mod.EventStore(path) as store:
+        store.upsert(_one([stale]), source_id="openfda_recall")
+        store.connection.execute(
+            "UPDATE intel_event SET first_detected_at='2026-12-11T15:07:44+00:00', "
+            "content_signature='stale'")
+        store.connection.commit()
+    module.rekey(str(path), fetch=lambda number: TREO_ROW)
+    with store_mod.EventStore(path) as store:
+        first = store.connection.execute(
+            "SELECT first_detected_at FROM intel_event").fetchone()[0]
+    assert first == "2026-12-11T15:07:44+00:00", "迁移不能把发现时刻重置成今天"
+
+
+def test_rekey_skips_a_colliding_event_id_instead_of_deleting(tmp_path):
+    import importlib.util
+
+    tool = ROOT / "tools" / "ops" / "rekey_recall_events.py"
+    spec = importlib.util.spec_from_file_location("rekey_recall_events", tool)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    store_mod = pytest.importorskip("medradar.intelligence.events.store")
+
+    stale = dict(TREO_ROW)
+    stale["event_date_initiated"] = "2026-12-04"
+    corrected_id = _one([TREO_ROW]).event_id
+    path = tmp_path / "radar.db"
+    with store_mod.EventStore(path) as store:
+        store.upsert(_one([stale]), source_id="openfda_recall")
+        # 另一条事件已经占着修正后的 id
+        store.connection.execute(
+            "INSERT INTO intel_event (event_id, event_type, status, title, summary, source_id, "
+            "extra_json, first_detected_at, updated_at) "
+            "VALUES (?, 'safety_event', 'completed', '另一个', '', 'openfda_recall', '{}', "
+            "'2026-12-10T00:00:00+00:00', '2026-12-10T00:00:00+00:00')",
+            (corrected_id,))
+        store.connection.commit()
+    counts = module.rekey(str(path), fetch=lambda number: TREO_ROW)
+    assert counts["collided"] == 1 and counts["rekeyed"] == 0
+    with store_mod.EventStore(path) as store:
+        n = store.connection.execute("SELECT count(*) FROM intel_event").fetchone()[0]
+    assert n == 2, "撞 id 时两条都要留着，不能删"

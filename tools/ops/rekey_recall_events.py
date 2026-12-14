@@ -50,12 +50,12 @@ def fetch_recall(number: str, *, timeout: int = 30) -> dict[str, Any] | None:
 def rekey(store_path: str, *, fetch: Callable[[str], dict[str, Any] | None] = fetch_recall,
           limit: int | None = None, dry: bool = False, window: int = 3650) -> dict[str, int]:
     """Return counts: examined / rekeyed / skipped / failed."""
-    counts = {"examined": 0, "rekeyed": 0, "unchanged": 0, "failed": 0}
+    counts = {"examined": 0, "rekeyed": 0, "unchanged": 0, "failed": 0, "collided": 0}
     with EventStore(store_path) as store:
         rows = store.connection.execute(
-            "SELECT event_id, event_date, source_published_at, extra_json FROM intel_event "
-            "WHERE source_id='openfda_recall' ORDER BY event_date DESC").fetchall()
-        for old_id, old_date, old_published, extra_json in rows:
+            "SELECT event_id, event_date, source_published_at, extra_json, first_detected_at "
+            "FROM intel_event WHERE source_id='openfda_recall' ORDER BY event_date DESC").fetchall()
+        for old_id, old_date, old_published, extra_json, old_first_detected in rows:
             if limit is not None and counts["examined"] >= limit:
                 break
             counts["examined"] += 1
@@ -83,12 +83,28 @@ def rekey(store_path: str, *, fetch: Callable[[str], dict[str, Any] | None] = fe
             if new.event_id == old_id:
                 counts["unchanged"] += 1
                 continue
+            # 第 347 轮实测（133 条生产数据）：**新 event_id 会与库里另一行相撞**。
+            # event_id = 类型 + 日期 + 参与方——同一家厂商同一天发起的两条召回算出同一个 id。
+            # 第一次跑没检查，upsert 把那一行覆盖成另一条召回，随后 delete 旧行，**5 条召回从库里消失**
+            # （Z-0331/0332/0358/0361/0568-2027，已用备份补回）。撞了就不动：记为 collided，
+            # 两条都留着，等合并语义定下来（「一次召回行动」与「一条产品记录」怎么在事件 id 上区分）。
+            clash = store.connection.execute(
+                "SELECT 1 FROM intel_event WHERE event_id=? AND event_id<>?", (new.event_id, old_id)
+            ).fetchone()
+            if clash:
+                counts["collided"] += 1
+                continue
             if not dry:
                 store.upsert(new, source_id="openfda_recall")
-                if new.event_id != old_id:
+                if old_first_detected:
+                    # 新行是 insert，first_detected_at 会被写成现在——那是**迁移时刻**，不是发现时刻。
+                    # 实测 128 行被重置成今天，延迟统计随之失真。保留旧值。
                     store.connection.execute(
-                        "DELETE FROM intel_event WHERE event_id=?", (old_id,))
-                    store.connection.commit()
+                        "UPDATE intel_event SET first_detected_at=? WHERE event_id=?",
+                        (old_first_detected, new.event_id))
+                store.connection.execute(
+                    "DELETE FROM intel_event WHERE event_id=?", (old_id,))
+                store.connection.commit()
             counts["rekeyed"] += 1
             time.sleep(0.25)  # openFDA without a key allows 240 requests/min
     return counts
