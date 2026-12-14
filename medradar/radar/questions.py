@@ -171,14 +171,16 @@ def question_rows(timeline: Any, failures: Any, trials: Any, patents: Any, paper
     # 第 353 轮（Dot #571）。没参数时要说清**读到了什么**——实测 K160176（Signia，K160176）的语料
     # 只有 3,939 字符的 FDA 批准函首页、唯一章节 device_names；全文唯一的「数值+单位」是法规号
     # 「Parts 800 to 898」的误匹配。笼统一句「摘要里没有带单位的数值」读起来像提取失败。
+    # 实测（部署后）：`has_text` 查的是 `timeline.official`（A 级段落表），K160176 的章节在
+    # `clearances[*].sections` 里，所以第一版新措辞没出现——判断要用 clearances 的章节。
+    _sec_names: list[str] = []
+    _chars = 0
+    for _s in (clearances or {}).values():
+        _sec_names.extend(list((getattr(_s, "sections", None) or {}).keys()))
+        _chars = max(_chars, int(getattr(_s, "text_chars", 0) or 0))
     if spec_count:
         _spec_why = f"{spec_count} 条"
-    elif has_text:
-        _sec_names: list[str] = []
-        _chars = 0
-        for _s in (clearances or {}).values():
-            _sec_names.extend(list((getattr(_s, "sections", None) or {}).keys()))
-            _chars = max(_chars, int(getattr(_s, "text_chars", 0) or 0))
+    elif _sec_names or has_text:
         _sec_text = "、".join(dict.fromkeys(_sec_names)) or "无章节"
         _spec_why = (f"读到正文 {_chars:,} 字符，章节 {_sec_text}——正文里没有带单位的数值"
                      "（不是被过滤掉的）")

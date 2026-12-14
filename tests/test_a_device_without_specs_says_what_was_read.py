@@ -72,3 +72,14 @@ def test_without_any_text_the_old_message_stays():
     rows = questions.question_rows(timeline, failures=None, trials=None, patents=None, papers=None)
     row = _row(rows, "公开技术参数")
     assert row["why"] == "摘要里没有带单位的数值"
+
+
+def test_sections_in_clearances_count_even_when_official_is_empty():
+    """实测部署后：`official` 为空、章节只在 `clearances[*].sections` 里——新措辞必须照样出现。"""
+    summary = SimpleNamespace(sections={"device_names": "Signia Stapler"}, text_chars=3939,
+                              decision_code=None, predicate=None)
+    timeline = SimpleNamespace(clearances={"K160176": summary}, official={}, specs={},
+                               materials={}, areas={}, field_specialty="")
+    rows = questions.question_rows(timeline, failures=None, trials=None, patents=None, papers=None)
+    row = _row(rows, "公开技术参数")
+    assert "3,939" in row["why"] and "device_names" in row["why"]
