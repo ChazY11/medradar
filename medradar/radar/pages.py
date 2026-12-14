@@ -2655,7 +2655,8 @@ def lineage_page(q: str = "") -> str:
             parent = str(item.get("parent"))
             confidence = str(item.get("confidence") or "")
             mark = {"high": "等同性章节", "medium": "等同性章节（未见惯用语）", "low": "正文提及（弱）"}.get(confidence, confidence)
-            rows.append(f'<li>{"&nbsp;" * (depth * 4)}→ <code>{esc(parent)}</code>'
+            rows.append(f'<li>{"&nbsp;" * (depth * 4)}→ '
+                        f'<a href="/device?q={quote(parent)}"><code>{esc(parent)}</code></a>'
                         f'<span class="muted small"> · {esc(mark)}</span></li>')
             rows.extend(chain_rows(parent, seen | {node}, depth + 1))
         return rows
@@ -2682,7 +2683,8 @@ def lineage_page(q: str = "") -> str:
         if children_of:
             shown = children_of[:40]
             parts.append(f'<div class="card"><h4>声称它是前代的批文（{len(children_of)}）</h4>'
-                         + '<p class="small">' + "、".join(f'<code>{esc(c)}</code>' for c in shown)
+                         + '<p class="small">' + "、".join(
+                             f'<a href="/device?q={quote(c)}"><code>{esc(c)}</code></a>' for c in shown)
                          + (f' 等 {len(children_of)} 份' if len(children_of) > len(shown) else '') + '</p></div>')
         else:
             parts.append('<div class="card">' + gap_note("no_claiming_successor") + '</div>')
