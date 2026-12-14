@@ -18,11 +18,11 @@ from medradar.radar.pages import _safety_events_in_ledger  # noqa: E402
 def _ledger(root, titles):
     connection = sqlite3.connect(root / "radar.db")
     connection.executescript(
-        "CREATE TABLE intel_event (event_type TEXT, title TEXT, first_detected_at TEXT);")
+        "CREATE TABLE intel_event (event_type TEXT, title TEXT, first_detected_at TEXT, extra_json TEXT);")
     for index, title in enumerate(titles):
-        connection.execute("INSERT INTO intel_event VALUES ('safety_event', ?, ?)",
+        connection.execute("INSERT INTO intel_event VALUES ('safety_event', ?, ?, '{}')",
                            (title, f"2026-12-{10 + index:02d}T00:00:00+00:00"))
-    connection.execute("INSERT INTO intel_event VALUES ('regulatory_approval', 'Medtronic approval', '2026-12-01T00:00:00+00:00')")
+    connection.execute("INSERT INTO intel_event VALUES ('regulatory_approval', 'Medtronic approval', '2026-12-01T00:00:00+00:00', '{}')")
     connection.commit()
     connection.close()
 
@@ -52,6 +52,48 @@ def test_a_short_name_is_not_guessed(tmp_path, monkeypatch):
     _ledger(tmp_path, ["GE · something"])
     monkeypatch.setenv("MEDRADAR_RADAR_DIR", str(tmp_path))
     assert _safety_events_in_ledger("GE", "GE") == (0, [])
+
+
+def test_a_device_level_match_comes_through_the_observation_payload(tmp_path, monkeypatch):
+    """器械级：事件引用的 MDR 号 → 观测 payload 的 brand_name 与这台器械的品牌名完全相同。"""
+    connection = sqlite3.connect(tmp_path / "radar.db")
+    connection.executescript(
+        """
+        CREATE TABLE intel_event (event_type TEXT, title TEXT, extra_json TEXT, first_detected_at TEXT);
+        CREATE TABLE observation (observation_id TEXT, source_record_id TEXT);
+        CREATE TABLE observation_version (observation_id TEXT, payload TEXT);
+        INSERT INTO observation VALUES ('o1', 'mdr:50641741');
+        INSERT INTO observation_version VALUES ('o1', '{"brand_name": "Philips CPAP Device"}');
+        INSERT INTO intel_event VALUES ('safety_event', 'Respironics MDR 50641741（Malfunction）',
+            '{"mdr_report_key": "50641741"}', '2026-12-10T00:00:00+00:00');
+        """
+    )
+    connection.commit()
+    connection.close()
+    monkeypatch.setenv("MEDRADAR_RADAR_DIR", str(tmp_path))
+    total, titles = _safety_events_in_ledger("Philips CPAP Device", "Respironics, Inc.")
+    assert total == 1
+    assert titles and "50641741" in titles[0]
+
+
+def test_a_recall_matches_on_the_products_code(tmp_path, monkeypatch):
+    connection = sqlite3.connect(tmp_path / "radar.db")
+    connection.executescript(
+        """
+        CREATE TABLE intel_event (event_type TEXT, title TEXT, extra_json TEXT, first_detected_at TEXT);
+        CREATE TABLE observation (observation_id TEXT, source_record_id TEXT);
+        CREATE TABLE observation_version (observation_id TEXT, payload TEXT);
+        INSERT INTO observation VALUES ('o2', 'recall:Z-0316-2027');
+        INSERT INTO observation_version VALUES ('o2', '{"product_code": "OUR"}');
+        INSERT INTO intel_event VALUES ('safety_event', '某召回 Z-0316-2027',
+            '{"recall_number": "Z-0316-2027"}', '2026-12-10T00:00:00+00:00');
+        """
+    )
+    connection.commit()
+    connection.close()
+    monkeypatch.setenv("MEDRADAR_RADAR_DIR", str(tmp_path))
+    assert _safety_events_in_ledger("", "", product_codes=("OUR",))[0] == 1
+    assert _safety_events_in_ledger("", "", product_codes=("XYZ",))[0] == 0
 
 
 def test_a_missing_ledger_returns_zero_rather_than_failing_the_page(tmp_path, monkeypatch):
