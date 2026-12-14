@@ -26,10 +26,10 @@ def _page() -> str:
 
 def test_the_shell_is_served_without_javascript():
     page = _page()
-    assert "<h1>一手变化，两栏并读</h1>" in page
+    assert '<h1 id="front-title">今天，哪些变化值得<span class="front-nowrap">研发关注？</span></h1>' in page
     assert 'action="/search"' in page and 'name="q"' in page
-    # The explanation of the two columns is markup, not script output.
-    assert "左栏是产业公开出版了什么" in page
+    # The reading order and the two clocks are markup, not script output.
+    assert "先读产品与企业变化" in page
     assert "各自取数、各自失败" in page
 
 
@@ -110,4 +110,4 @@ def test_the_event_column_asks_for_the_right_window_and_prints_both_clocks():
     page = _page()
     assert "basis=detected" in page
     assert "date_in_future" in page
-    assert "发现于" in page
+    assert "首次发现" in page
