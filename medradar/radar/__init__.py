@@ -78,6 +78,9 @@ try:
     from .lineage_display import install as _install_lineage_display
     from .pma_identity import install as _install_pma_identity
     from .company_identity import install as _install_company_identity
+    from .device_safety_page import install as _install_device_safety
+    from .daily_recall import install as _install_daily_recall
+    from . import daily as _daily
 except ImportError as _error:
     if _error.name != "fastapi":
         raise
@@ -85,3 +88,5 @@ else:
     _pages.pages_router = _install_lineage_display(_pages.pages_router)
     _pages.pages_router = _install_pma_identity(_pages.pages_router)
     _pages.pages_router = _install_company_identity(_pages.pages_router)
+    _install_device_safety(_pages)
+    _install_daily_recall(_daily)
