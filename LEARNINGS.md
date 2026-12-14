@@ -1471,3 +1471,34 @@ AttributeError: 'Query' object has no attribute 'strip'
 * 账本里失败必须能读出是**崩溃**还是**无料**（`ok=false` + note 写原因，不是 `found=0`）；
 * 凡是"每 N 轮才跑"的闸门，都要问一句：它的失败要多久才暴露一次？
   （这正是我把 `news_mdo=12` 删掉的理由之一。）
+
+
+## 2026-12-14（EVOLUTION-002 · 第 16–17 轮）· 证据对账从 157 到 213：编号不透明时按 URL 配
+
+`/ops` 的「证据对账」报 342 条安全事件里 157 条能对上观测。按来源拆开，差距全在四类上：
+
+```
+bfarm_fsn           24 / 24   ✅
+openfda_recall     133 / 133  ✅
+openfda_maude        1 / 129  ❌
+mhra_fsn             0 / 30   ❌
+mhra_alerts          0 / 12   ❌
+fda_device_alerts    0 / 11   ❌
+health_canada        0 / 3    ❌
+```
+
+查 `observation.source_record_id`：MHRA 存 `41397028`、FDA 预警存 UUID、Health Canada 存 `NID:82214`，
+而事件那端只有 URL —— **两边没有共同编号**，按编号永远配不上，于是这 56 条被算成「没有底层证据」。
+
+**修法**：编号落空时再按 `source_url` 配一次（去 fragment/query；gov.uk 把锚点写进 source_url）。
+**生产实测：213 / 342（+56），未配对降到 129 条。**
+
+**剩下的 129 条（MAUDE 128 + recall 1）是采集缺口，不是键空间问题**：
+抽 5 个 MDR 号查 `observation`（`mdr:` / `official_identifier` / LIKE）全是 0 行 —— 从未进过观测表；
+但同一批号在 openFDA 上游仍然可取（`tools/ops/maude_backfill_probe.py` 实测 10/10 有）。
+所以可补，下一步是补采而非改判定规则。
+
+**Prevention**：
+* 「配不上」要拆成三种：范围外、抽取失败、**键空间不同**。第三种只能换一条连接路径，调正则没用。
+* 任何配对率数字都要按来源拆开看；一个 46% 的总数会掩盖「某两类是 100%、四类是全 0」。
+* 页面不只报「对不上 N 条」，把未配对最多的三个来源也写出来 —— 否则读者无法判断该去修哪一段。
