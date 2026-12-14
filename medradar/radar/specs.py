@@ -213,8 +213,17 @@ CATALOGUE_RE = re.compile(
 )
 
 
+#: 第 362 轮：**`subject device(s)` 是受审器械，不是临床试验的受试者。**
+#: 实测 K262933：「The subject device's bench-tested pulse width range of 108–208 µs falls within both
+#: predicate ranges」被标记 "subject" 当成临床统计丢掉——那是真实规格。300 份样本里被统计过滤的 883 处中
+#: 80 处（14 份文档）是这种写法。
+_SUBJECT_DEVICE_RE = re.compile(r"\bsubject\s+devices?\b", re.I)
+
+
 def _is_clinical_statistics(clause: str) -> bool:
     lowered = f" {clause.lower()} "
+    # 先把「subject device(s)」拿掉再查标记；真正的受试者（"30 subjects were enrolled"）照旧命中 subject。
+    lowered = _SUBJECT_DEVICE_RE.sub(" ", lowered)
     return any(marker in lowered for marker in STATISTICS_MARKERS)
 
 
