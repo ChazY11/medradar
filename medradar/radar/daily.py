@@ -25,6 +25,7 @@ import html
 import json
 from pathlib import Path
 from typing import Any, Mapping, Sequence
+from urllib.parse import quote
 from .text_utils import esc, n  # noqa: F401 - re-export：外部按旧路径导入仍然可用
 
 KIND_LABEL = {
@@ -343,12 +344,17 @@ def _archive_block(item: Mapping[str, Any], shown_duns: set[str] | None = None) 
                     '这一页上面已经列过这家企业的读数）。</p>')
         shown_duns.add(_duns)
     entity = f'<p class="small">关联档案：<span class="muted">DUNS {esc(item.get("entity_duns"))}</span></p>'
-    extra = (f'注册表里名叫 <a href="/company?q={esc(name)}">{esc(name)}</a> 的那个法人有 '
+    extra = (f'注册表里名叫 <a href="/company?q={esc(quote(name))}">{esc(name)}</a> 的那个法人有 '
              f'<b>{n(context.get("devices"))}</b> 台器械 · '
              f'<b>{n(context.get("codes"))}</b> 个产品码')
     if context.get("premarket_rows"):
+        # 2026-12-14 第 45 轮：`/daily` 整页有 41 个链接，但没有一个 /device —— 读者看到「号最大 K894334」
+        # 只能照着编号回查询框重新输入。这个号本来就指向一台器械，直接做成设备页链接。
+        _max_code = str(context.get("premarket_max") or "").strip()
+        _max_html = (f'<a href="/device?q={quote(_max_code)}"><code>{esc(_max_code)}</code></a>'
+                     if _max_code else f'<code>{esc(_max_code)}</code>')
         extra += (f' · 批文记录 <b>{n(context.get("premarket_rows"))}</b> 份，号最大 '
-                  f'<code>{esc(context.get("premarket_max"))}</code>（表里没有决定日期，所以不写「最近」）')
+                  + _max_html + '（表里没有决定日期，所以不写「最近」）')
     entity += f'<p class="small muted">档案读数：{extra}</p>'
     if context.get("kindred_entities"):
         entity += (f'<p class="small muted">同一前缀下另有 '
@@ -610,7 +616,7 @@ def _item(item: Mapping[str, Any], brief_date: str = "",
     entity = ""
     if item.get("entity_name"):
         entity = (f'<p class="small">关联档案：'
-                  f'<a href="/company?q={esc(item.get("entity_name"))}">{esc(item.get("entity_name"))}</a>'
+                  f'<a href="/company?q={esc(quote(item.get("entity_name")))}">{esc(item.get("entity_name"))}</a>'
                   f' <span class="muted">DUNS {esc(item.get("entity_duns"))}</span></p>')
         # Requirement 6: 将重要资讯关联现有企业、器械、专利和科研档案. A DUNS is an identifier; this is the archive's
         # own reading of the company, so a reader can check the news against what we already hold.
@@ -747,7 +753,7 @@ def _item(item: Mapping[str, Any], brief_date: str = "",
         if _sponsor:
             if _linked:
                 sponsor_note = ('<p class="small muted">申办方 '
-                                f'<a href="/company?q={esc(_sponsor)}">{esc(_sponsor)}</a>'
+                                f'<a href="/company?q={esc(quote(_sponsor))}">{esc(_sponsor)}</a>'
                                 f' <span class="muted">DUNS {esc(str(item.get("entity_duns")))}</span></p>')
             else:
                 sponsor_note = (f'<p class="small muted">申办方 <b>{esc(_sponsor)}</b>'
