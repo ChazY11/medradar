@@ -3143,6 +3143,12 @@ def _degraded_paper_block(paper_id: str) -> str:
         f'{text_html}')
 
 
+#: 四条检索线（devices / trials / papers / patents）的英文 key → 中文名。
+#: 2026-12-14：结果页此前整页显示裸 key —— 「devices · 1 条」「在「devices」页看全部」。
+#: 英文 key 在 URL（/device?query=…）与导出里用，所以中文标签为主、原 key 留在链接目标里。
+LANE_NAME_ZH = {"devices": "器械与公司", "trials": "临床试验", "papers": "论文", "patents": "专利"}
+
+
 def _answer_verdict(result: Mapping[str, Any], summary: Mapping[str, Any]) -> str:
     """One sentence over the four lanes, plus what the query turned out to look like.
 
@@ -3164,7 +3170,8 @@ def _answer_verdict(result: Mapping[str, Any], summary: Mapping[str, Any]) -> st
         return str(lane.get("key") or "")
 
     def lane_label(lane: Mapping[str, Any]) -> str:
-        return str(lane.get("label") or lane.get("key") or "")
+        key = str(lane.get("key") or "")
+        return LANE_NAME_ZH.get(key) or str(lane.get("label") or key)
     if not answered:
         return (f'<p class="verdict">四条线都没有命中「{esc(query)}」。'
                 '这不等于库里没有——每条线只查它自己那一列（公司名、试验标题、论文标题、专利申请人），'
@@ -3229,11 +3236,12 @@ def answer_page(result: Mapping[str, Any], *, alias_from: str = "") -> str:
             f'<span class="muted"> · {esc(str(row.get("extra") or ""))}</span></li>'
             for row in (lane.get("rows") or []))
         listing = f'<ul class="small">{rows}</ul>' if rows else ""
-        more = (f'<p class="small"><a href="{esc(str(lane.get("href") or ""))}">在「{esc(lane["key"])}」页看全部 →</a></p>'
+        more = (f'<p class="small"><a href="{esc(str(lane.get("href") or ""))}">'
+                f'在「{esc(LANE_NAME_ZH.get(str(lane.get("key") or ""), str(lane.get("key") or "")))}」页看全部 →</a></p>'
                 if lane.get("href") else "")
         note = f'<p class="small muted">{esc(str(lane["note"]))}</p>' if lane.get("note") else ""
         cards.append(
-            f'<div class="card"><h3>{esc(lane["key"])} · {head}</h3>'
+            f'<div class="card"><h3>{esc(LANE_NAME_ZH.get(str(lane.get("key") or ""), str(lane.get("key") or "")))} · {head}</h3>'
             f'<p class="small muted">查的是{lane["searched"]}（来源：{lane["source"]}）</p>'
             f'{listing}{note}{more}</div>')
     if alias_from:
