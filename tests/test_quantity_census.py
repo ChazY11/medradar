@@ -139,6 +139,26 @@ def test_census_reports_basis_unusable_when_checker_is_empty(tmp_path):
     assert result["checked"] == 0, result
 
 
+def test_census_empty_checker_marks_no_row_checked(tmp_path, monkeypatch):
+    """空检查器下即使页面有数量，也不得把任何一行标成 checked=yes。
+
+    第 743 轮：census() 的 checked 判据是 `covered and row["noun"] in covered`。
+    若实现退化成只查 `row["noun"] in covered`，空检查器下 checked 仍为 no，
+    但若有人把 `covered and` 去掉并让 covered 变成含空串的集合，
+    每行都会被误标成已复算——正是这个工具要防的假结论。
+    """
+    from tools.ops import quantity_census as qc
+
+    empty = tmp_path / "basis_check.py"
+    empty.write_text("# 没有任何名词\n", encoding="utf-8")
+    html = "<p><b>42</b> 个注册证</p>"
+    monkeypatch.setattr(qc, "fetch", lambda base, page, timeout=60.0: html)
+    result = qc.census("http://127.0.0.1:1", ["/x"], basis_path=empty)
+    assert result["basis_usable"] is False, result
+    assert result["checked"] == 0, result
+    assert all(r["checked"] == "no" for r in result["rows"]["/x"]), result
+
+
 def test_census_basis_usable_matches_require_usable_nouns(tmp_path):
     """census 的 basis_usable 必须与 require_usable_nouns 同一判据（名词数 < MIN_CHECKED_NOUNS 即不可用）。
 
