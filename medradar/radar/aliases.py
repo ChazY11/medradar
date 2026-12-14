@@ -117,6 +117,17 @@ SPECIALTY_ALIASES: tuple[tuple[str, str], ...] = (
 #: "the register is in English" page, and the page that uses this table says how many entries it has, so nobody mistakes coverage for
 #: completeness.
 CATEGORY_ALIASES: tuple[tuple[str, str], ...] = (
+    # 2026-12-14：读者最可能输入的说法。纯数据追加——不改最长匹配规则，也不新增英文关键词。
+    # 触发它的是一次真实反馈：「我直接在里面搜，完全搜不到任何东西」。
+    ("血糖仪", "glucose meter"),
+    ("连续血糖", "continuous glucose monitoring"),
+    ("体温计", "thermometer"),
+    ("雾化器", "nebulizer"),
+    ("输液器", "infusion set"),
+    ("磁共振", "magnetic resonance"),
+    ("核磁", "magnetic resonance"),
+    ("超声", "ultrasound"),
+    ("心电图", "ecg"),
     ("起搏器", "pacemaker"),
     ("除颤器", "defibrillator"),
     ("心脏支架", "stent"),

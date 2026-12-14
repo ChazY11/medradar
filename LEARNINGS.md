@@ -1364,6 +1364,63 @@ source_state.cadence_hours  uspto_patents = 24.0
 同主机 `data_inventory` 早就是「两倍自己的周期才算过期」，而 `events_status` 用了一把统一的尺子——
 两个工具量同一件事却用两种口径，这本身就是缺陷。**凡是阈值，都要能说出它为什么是这个数。**
 
+## 2026-12-14 · `/device` 全线 500：换 `route.endpoint` 不重建 dependant
+
+一条只在**重启之后**才出现的全站故障，症状极具欺骗性：
+
+```
+/device?q=K260712   500       ← 任何查询
+/device?q=pacemaker 500
+/                 200
+/ops              200
+/research         200
+/daily            200
+```
+
+只有 `/device` 与 `/lineage` 坏，其余页面全好，看起来像「某一页的问题」。实际是**路由注册方式**：
+
+```python
+route.endpoint = guarded    # lineage_display.py / pma_identity.py 都这么写
+```
+
+**替换 `endpoint` 不会重建 FastAPI 的 dependant。** 路由仍按**原函数签名**取参数、再调用新 callable，于是
+`Query(None, max_length=120)` 这类默认值被当作**普通值**传进来：
+
+```
+TypeError: 'Query' object is not iterable          # min(limit, 10)
+AttributeError: 'Query' object has no attribute 'strip'
+```
+
+**为什么能潜伏这么久**：进程从未重启，加载的是更早的代码。一次 `systemctl restart` 就把它变成全站 500。
+
+**这次绕了远路，记下来**：我先在下游 `device_page_view` 里做类型收敛、又去加重建路由，都不生效——
+因为真正的异常在 `lineage_display.guarded` 自己的第 75 行，它没走到下游。**栈顶那两行就是答案，别从下游改起。**
+最后一针见血：在 wrapper 里对每个参数做一次 `isinstance` 收敛，`/device` 立刻 200。
+
+**Prevention**：
+* 任何「换 callable」的装饰手法，先确认它是 `add_api_route`（重建 dependant）还是 `route.endpoint =`
+  （不重建）。后者在参数默认值是 `Query`/`Depends` 时必然出错。
+* **重启一次**是发现这类缺陷的最廉价手段：改完代码要真重启并打一次请求，不能只看「服务 active」。
+* 只有个别页面 500、其它页面正常时，先看**路由注册**，不要先怀疑那一页的业务逻辑。
+
+## 2026-12-14 · 同一个词在两个入口给出相反答案
+
+创始人实测：「我不靠 AI 调用，直接在里面搜，完全搜不到任何东西。」
+
+```
+/device?q=起搏器  →「没有找到「起搏器」」+「「起搏器」不像 K 号、DI、DUNS…」
+/search?q=起搏器  → 303 → /answer?q=pacemaker ·「共 56 处命中」
+```
+
+别名表一直都在（`CATEGORY_ALIASES`），但只有 `/search` 调用它；`/device` 只试过**公司**别名表。同一句话，
+两个入口，一个给结果一个给死胡同——读者只会认为**站内搜索是坏的**。
+
+**修法**：三个搜索入口（首页折叠框、空结果页「再查一次」、中文提示）全部指向 `/search`；词表补 9 条读者
+真实会输入的说法（血糖仪/连续血糖/体温计/雾化器/输液器/磁共振/核磁/超声/心电图）。
+
+**Prevention**：**同一件事有多个入口时，入口必须共用同一条判定路径**。凡是「A 页面能查、B 页面不能查」，
+先查的不是 B 的代码，而是 B 有没有调用 A 的那条路径。
+
 ## 2026-12-13（第 109 轮）· 范围问题与采集问题长得一模一样
 
 一连五轮我都在追同一批「事件底下没有观测」的记录，而每一次的成因都不同：
