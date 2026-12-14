@@ -4178,7 +4178,9 @@ def test_the_field_list_can_be_ordered_by_what_you_want_to_ask():
                                 "literature": literature, "sort": sort})
         names = []
         for chunk in page.split("<tr><td>")[1:]:
-            names.append(chunk.split("</td>")[0])
+            # 2026-12-14：专科名显示为「骨科（Orthopedic）」 —— 取括号里的英文原名来比排序。
+            raw = chunk.split("</td>")[0]
+            names.append(raw.split("（")[-1].rstrip("）") if "（" in raw else raw)
         return names
 
     assert order("devices") == ["Orthopedic", "Dental", "Radiology"]     # biggest register
@@ -6234,14 +6236,17 @@ def test_the_index_can_be_ordered_by_how_fast_a_field_is_moving():
     }
     page = areas_page(data={"items": items, "trends": trends, "sort": "trend",
                             "updated_at": "2026-11-28"})
-    order = re.findall(r"<tr><td>([^<]+)</td>", page)
+    # 2026-12-14：专科名显示为「牙科（Dental）」—— 取括号里的英文原名来比排序。
+    order = [(cell.split("（")[-1].rstrip("）") if "（" in cell else cell)
+             for cell in re.findall(r"<tr><td>([^<]+)</td>", page)]
     assert order[:2] == ["Dental", "Radiology"]      # by lift among reliable windows
     assert "Orthopedic" in order[2:]                  # small window, sent to the end
     assert "按上升幅度" in page
     assert str(TREND_SMALL_WINDOW) in page            # the threshold is stated, not hidden
     # The default order is untouched.
     default = areas_page(data={"items": items, "trends": trends, "sort": "devices"})
-    assert re.findall(r"<tr><td>([^<]+)</td>", default)[0] == "Orthopedic"
+    first_cell = re.findall(r"<tr><td>([^<]+)</td>", default)[0]
+    assert (first_cell.split("（")[-1].rstrip("）") if "（" in first_cell else first_cell) == "Orthopedic"
 
 
 def test_the_areas_export_carries_the_order_and_the_trend():

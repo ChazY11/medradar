@@ -2169,6 +2169,13 @@ def _specialty_zh(specialty: str) -> str:
     return ""
 
 
+def _area_name_html(name: str) -> str:
+    """专科名 → 「骨科（Orthopedic）」；查不到中文就原样。2026-12-14：`/areas` 的表与判决句此前全是英文。"""
+    text = str(name or "")
+    zh = _specialty_zh(text)
+    return f"{esc(zh)}（{esc(text)}）" if zh else esc(text)
+
+
 def _area_line(timeline: Any) -> str:
     """One sentence saying what kind of device this is, in FDA's own classification.
 
@@ -8134,12 +8141,14 @@ def map_page(*, payload: Mapping[str, Any], snapshot_at: str = "") -> str:
     # What can change is how many lines they take. The old text repeated 「CONFIRMED」 three times and spent a clause
     # explaining why a clearance mentioning a topic is not evidence of the capability; the same three facts fit in
     # two sentences. No number and no caveat is removed.
+    # 2026-12-14：两个确认级别在这页只印英文（CONFIRMED / TOPIC_RELATED）。中文标签补上，原文保留
+    # —— 导出里用的是同一个代码。
     _confirmation_note = (
-        f'<p class="small muted"><b>这一页现在一条 CONFIRMED 都没有。</b>'
+        f'<p class="small muted"><b>这一页现在一条 CONFIRMED（已确认）都没有。</b>'
         f'{n(_entries)} 个条目里，只有 {n(_with_caps)} 家报了 {n(_caps)} 项<b>公司自报能力</b>——'
-        f'只有那一种能走到 CONFIRMED。其余是 <code>TOPIC_RELATED</code>：'
+        f'只有那一种能走到 CONFIRMED（已确认）。其余是 <code>TOPIC_RELATED</code>（主题相关）：'
         f'批文里出现这个主题的词，不等于这台设备有这个能力。'
-        f'要让这里出现 CONFIRMED，需要公司自己声称，不是多抓批文。</p>'
+        f'要让这里出现 CONFIRMED（已确认），需要公司自己声称，不是多抓批文。</p>'
         if _entries else "")
 
 
@@ -8164,7 +8173,7 @@ def map_page(*, payload: Mapping[str, Any], snapshot_at: str = "") -> str:
         '<p class="verdict">这份地图有 '
         f'<b>{n(len(topics))} 个技术主题</b>、<b>{n(counts.get("nodes"))} 个图谱节点</b>、'
         f'<b>{n(counts.get("edges"))} 条关联</b>；每一条"某公司在做某主题"都挂着出处，可以点开核对。'
-        '标着 <code>TOPIC_RELATED</code> 的是<b>按文本规则关联</b>的，比 <code>CONFIRMED</code> 弱——'
+        '标着 <code>TOPIC_RELATED</code>（主题相关）的是<b>按文本规则关联</b>的，比 <code>CONFIRMED</code>（已确认）弱——'
         '不要把两者当成一件事。</p>'
         + '<p class="small muted">导出：'
           '<a href="/download?kind=map&format=md">Markdown</a>'
@@ -8277,7 +8286,7 @@ def topic_page(*, payload: Mapping[str, Any], topic_id: str,
 <div class="chips">{''.join(_chip(f"产品码 {c}") for c in (topic.get("product_codes") or [])[:8])}</div>
 <h2>谁在这块</h2>
 <p class="muted small">每条都挂着公开出处，可直接点开核对。
-<code>TOPIC_RELATED</code> 是按文本规则关联的，比 <code>CONFIRMED</code> 弱。</p>
+<code>TOPIC_RELATED</code>（主题相关）是按文本规则关联的，比 <code>CONFIRMED</code>（已确认）弱。</p>
 {''.join(blocks) or gap_note("no_topic_evidence")}
 {literature_block}
 """
@@ -12965,7 +12974,7 @@ def _areas_verdict(items: Sequence[Mapping[str, Any]], literature: Mapping[str, 
 
     parts = [f'注册表把器械分成 <b>{fields} 个技术领域</b>，合计 <b>{n(total_devices)} 条</b>注册（同一台设备带多个产品码时在各自领域里都计一次，'
              '所以这不等于器械总数）']
-    parts.append(f'；最大的是 <b>{esc(top_name)}</b>，{n(top_devices)} 条，占 <b>{share:.1f}%</b>')
+    parts.append(f'；最大的是 <b>{_area_name_html(top_name)}</b>，{n(top_devices)} 条，占 <b>{share:.1f}%</b>')
 
     # How much of the field list has literature at all - the question the paper column cannot answer on its own.
     have_papers = [item for item in rows
@@ -13097,7 +13106,7 @@ def areas_page(*, data: Mapping[str, Any]) -> str:
             f'<span class="muted small"> {n(lead.get("devices"))}</span>'
             for lead in leaders[:4])
         rows.append(
-            f'<tr><td>{esc(item.get("specialty"))}</td>'
+            f'<tr><td>{_area_name_html(item.get("specialty"))}</td>'
             f'<td class="num">{n(item.get("codes"))}</td>'
             f'<td class="num">{n(item.get("devices"))}</td>'
             f'<td class="num">{n(item.get("companies"))}</td>'
@@ -13164,7 +13173,7 @@ def _recent_publications_block(payload: Mapping[str, Any]) -> str:
             for paper_id, title, published in (item.get("papers") or []))
         cards.append(
             f'<div class="card"><h4><a href="/area?name={esc(item.get("specialty"))}">'
-            f'{esc(item.get("specialty"))}</a>'
+            f'{_area_name_html(item.get("specialty"))}</a>'
             f'<span class="muted small"> {n(item.get("count"))} 篇</span></h4>'
             f'<ul class="small">{lines}</ul></div>')
     return (f'<h2>近 {days} 天发表</h2>'
