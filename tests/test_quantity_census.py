@@ -159,6 +159,20 @@ def test_quantity_rows_does_not_split_thousands_separator():
     assert all(r["noun"] == "注册证" for r in rows), rows
 
 
+def test_quantity_rows_thousands_separator_with_prefix_text():
+    """数字前有中文前缀时，千分位仍不得被拆成假数量。
+
+    第 686 轮：既有千分位测试只覆盖「1,420 个注册证」紧贴行首。若页面写
+    「共 1,420 个注册证」，_PLAIN 的 (?<![\\d,]) 只挡紧邻前一位，'420' 前是逗号
+    被挡住，但若实现退化成子串匹配，'420' 会被记成独立数量，census 把它列进
+    unchecked，制造「无人复算」的假结论。这里守住带前缀的写法。
+    """
+    rows = quantity_rows("<p>共 1,420 个注册证</p>")
+    numbers = [r["number"] for r in rows]
+    assert numbers == ["1,420"], numbers
+    assert all(r["noun"] == "注册证" for r in rows), rows
+
+
 def test_quantity_rows_bold_number_stays_strong():
     """粗体数量必须标 strong=yes，不能被 _PLAIN 的重复匹配降级。
 
