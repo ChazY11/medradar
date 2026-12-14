@@ -70,6 +70,11 @@ def _endpoint(path: str, original, service):
             from_: str = Query("", alias="from", max_length=16),
             alias: str = Query("", max_length=40),
         ):
+            query = query if isinstance(query, str) else ""
+            q = q if isinstance(q, str) else ""
+            limit = limit if isinstance(limit, int) else 25
+            from_ = from_ if isinstance(from_, str) else ""
+            alias = alias if isinstance(alias, str) else ""
             result = original(query=query, q=q, limit=limit, from_=from_, alias=alias)
             result = await result if hasattr(result, "__await__") else result
             return _augment(result, service, (query or q or "").strip().upper())

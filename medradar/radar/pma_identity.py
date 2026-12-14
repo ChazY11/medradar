@@ -216,6 +216,11 @@ def install(pages_router):
                 from_: str = Query("", alias="from", max_length=16),
                 alias: str = Query("", max_length=40),
             ):
+                query = query if isinstance(query, str) else ""
+                q = q if isinstance(q, str) else ""
+                limit = limit if isinstance(limit, int) else 25
+                from_ = from_ if isinstance(from_, str) else ""
+                alias = alias if isinstance(alias, str) else ""
                 text = query or q or ""
                 if pma_parts(text) is not None:
                     return render(service, text)
