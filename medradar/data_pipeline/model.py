@@ -89,9 +89,14 @@ class SourceSpec:
                 url += "&supplement_number=" + urllib.parse.quote(supplement)
             return url
         if self.source_id == "openfda_recall":
-            event_number = str(raw.get("res_event_number") or "")
-            if event_number:
-                return "https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfRes/res.cfm?id=" + urllib.parse.quote(event_number)
+            # 第 347 轮（Dot #926）。**`res.cfm?id=` 要的是 cfres_id，不是 res_event_number。**
+            # 实测 2026-12-14，同一条 TREO 召回（Z-0611-2027）：
+            #   res.cfm?id=223818  → 页面含 TREO / Z-0611-2027   ✓（cfres_id）
+            #   res.cfm?id=100260  → 空白页，不含 TREO          ✗（res_event_number）
+            # 事件号是「一次召回行动」，一条事件可覆盖多个产品记录；把它当记录号就拼出一条假链接。
+            cfres = str(raw.get("cfres_id") or "")
+            if cfres:
+                return "https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfRes/res.cfm?id=" + urllib.parse.quote(cfres)
             return "https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfRes/res.cfm"
         if self.source_id == "openfda_classification":
             return "https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfPCD/classification.cfm"

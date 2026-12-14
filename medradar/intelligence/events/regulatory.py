@@ -179,9 +179,20 @@ def _events_from_recall(rows: Iterable[dict], *, window: int) -> list[Event]:
     for row in rows:
         firm = str(row.get("recalling_firm") or "").strip()
         product = str(row.get("product_description") or "").strip()
-        number = str(row.get("product_res_number") or row.get("res_event_number") or "").strip()
-        posted = str(row.get("event_date_posted") or row.get("event_date_initiated") or "").strip()
-        if not number or not posted:
+        # 第 347 轮（Dot #926）。**三个时间、两个编号分开**：
+        #   event_date_initiated  厂商发起召回的日子       → event_date（事件发生时间）
+        #   event_date_posted     FDA 公开这条记录的日子   → source_published_at（来源发布时间）
+        #   first_detected_at     本站发现它的时刻         → events 层按入库时间记
+        # 旧代码把 posted 同时写进两个字段，把「什么时候发生的」换成了「FDA 什么时候挂上网」。
+        # 实测 TREO（Z-0611-2027）：initiated 2026-11-03、posted 2026-12-04，旧代码只留下 12-04。
+        # 编号：product_res_number 是这条**产品记录**；res_event_number 是一次**召回行动**的号，
+        # 一条行动可覆盖多条产品记录——旧代码在缺 product_res_number 时拿它当记录号，链接因此指向不存在的记录。
+        number = str(row.get("product_res_number") or "").strip()
+        initiated = str(row.get("event_date_initiated") or "").strip()
+        posted = str(row.get("event_date_posted") or "").strip()
+        occurred = initiated or posted
+        published = posted or initiated
+        if not number or not occurred:
             continue
         out.append(Event(
             event_type="safety_event",
@@ -189,14 +200,20 @@ def _events_from_recall(rows: Iterable[dict], *, window: int) -> list[Event]:
             summary=f"FDA 召回 · 原因：{row.get('root_cause_description') or '未列'} · {product[:120]}",
             entities=[Entity(name=firm or "（无企业名）", role="manufacturer", raw=firm)],
             evidence=[Evidence(url=BASE.format(endpoint="recall") + f"?search=product_res_number:{number}",
-                               source_type="openfda_recall", published_at=posted,
-                               quote=f"product_res_number={number} event_date_posted={posted}",
+                               source_type="openfda_recall", published_at=published,
+                               quote=(f"product_res_number={number}"
+                                      f" event_date_initiated={initiated or 'NULL'}"
+                                      f" event_date_posted={posted or 'NULL'}"),
                                location="openFDA device/recall")],
-            event_date=posted, event_date_precision="day", source_published_at=posted,
+            event_date=occurred, event_date_precision="day", source_published_at=published,
             status="completed", confidence=0.90, importance=0.70,
-            discovery_phase=_phase(posted),
+            discovery_phase=_phase(occurred),
             extra={"recall_number": number, "window_days": window, "product": product,
-                   "root_cause": row.get("root_cause_description")},
+                   "root_cause": row.get("root_cause_description"),
+                   "event_date_initiated": initiated or None,
+                   "event_date_posted": posted or None,
+                   "recall_event_number": str(row.get("res_event_number") or "").strip() or None,
+                   "cfres_id": str(row.get("cfres_id") or "").strip() or None},
         ))
     return out
 
