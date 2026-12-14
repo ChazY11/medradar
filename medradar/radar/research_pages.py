@@ -178,6 +178,8 @@ def detail_body(ledger_path: str | Path, subject: str) -> str | None:
                     for item in section["evidence"])
                 if not has_link:
                     parts.append('<p class="small muted">本节没有可核验的原件链接：'
+                                 '只有官方函件事实，未记录到原件 URL（见上方证据来源）。</p>')
+                    parts.append('<p class="small muted">本节没有可核验的原件链接：'
                                  '本节证据只有官方陈述（如函件事实），未记录到 FDA 原件地址。</p>')
                 if has_link:
                     parts.append('<p class="small muted">本节依据 FDA 函件原文，本库无摘要；'
