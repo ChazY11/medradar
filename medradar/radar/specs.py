@@ -220,11 +220,22 @@ CATALOGUE_RE = re.compile(
 _SUBJECT_DEVICE_RE = re.compile(r"\bsubject\s+devices?\b", re.I)
 
 
+#: 第 366 轮。**单词标记必须整词匹配，不能当子串**。实测（300 份样本被统计过滤的 830 处里）：
+#: "trial" 命中 Industrial（`In-dus-trial`），」Probe length 60.9 mm … Probe diameter」整句被丢；
+#: "mean" 命中 "is meant to allow … 7 mm maximum advancement"。934 份里误伤 ~2%。
+_WORD_MARKERS = tuple(sorted((m for m in STATISTICS_MARKERS if m.isalpha()), key=len, reverse=True))
+_WORD_MARKER_RE = re.compile(
+    r"(?<![a-z])(?:" + "|".join(re.escape(m) for m in _WORD_MARKERS) + r")(?![a-z])")
+_OTHER_MARKERS = tuple(m for m in STATISTICS_MARKERS if not m.isalpha())
+
+
 def _is_clinical_statistics(clause: str) -> bool:
     lowered = f" {clause.lower()} "
     # 先把「subject device(s)」拿掉再查标记；真正的受试者（"30 subjects were enrolled"）照旧命中 subject。
     lowered = _SUBJECT_DEVICE_RE.sub(" ", lowered)
-    return any(marker in lowered for marker in STATISTICS_MARKERS)
+    if _WORD_MARKER_RE.search(lowered):
+        return True
+    return any(marker in lowered for marker in _OTHER_MARKERS)
 
 
 #: Quantities whose unit alone proves nothing. A percentage is a specification when the clause says
