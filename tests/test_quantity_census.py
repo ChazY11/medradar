@@ -222,6 +222,29 @@ def test_verdict_never_succeeded_source_is_not_updating():
     assert "never" in said, said
 
 
+def test_verdict_counts_never_succeeded_as_stale():
+    """第 695 轮：verdict 的 stale 计数必须把「从未成功」的源算进去。
+
+    既有 test_verdict_never_succeeded_source_is_not_updating 只断言 'never' 出现在句子里，
+    若实现退化成「status=OK 即算在更新」但仍在句尾列出源名，该测试仍会通过。
+    这里直接断言句子里出现「2 个源」这类分母，守住 stale 计数。
+    """
+    from medradar.radar.source_health import verdict
+
+    payload = {
+        "available": True,
+        "generated_at": "2026-12-05T00:00:00Z",
+        "sources": [
+            {"source_id": "good", "status": "OK", "days_since": 0.1},
+            {"source_id": "never", "status": "OK", "days_since": None},
+        ],
+    }
+    said = verdict(payload)
+    # 两个源里有一个从未成功：分母必须是 2，stale 必须是 1。
+    assert "2" in said, said
+    assert "1" in said, said
+
+
 def test_verdict_all_fresh_says_all_updating():
     """全部源都成功过且在更新时，verdict 才说「全部在更新」。"""
     from medradar.radar.source_health import verdict
