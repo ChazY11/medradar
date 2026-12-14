@@ -264,6 +264,29 @@ def _table_gloss(table: str) -> str:
     return EVIDENCE_TABLE_ZH.get(str(table or "").strip(), "")
 
 
+def _gloss_tables(text: str) -> str:
+    """把正文里的裸库表名换成「中文说明（表名）」。
+
+    2026-12-14（第 44 轮）。研究记录的 gap 句子是**生成时存下的文本**，里面大量出现
+    pma_approval / product_name / spec_counts 这类表名：
+      「K263333 在 pma_approval 与 product_name 中都没有行——…」
+    证据来源那一块上一轮已经加了中文释义，但正文句子里的表名还是裸的。和 `_localise_state`
+    同一办法：在渲染层替换，照顾已有的旧记录；表名保留（审计要对得上库），中文写在前面。
+    只替换上表中的表名，且整词匹配（不碰 `product_codes` 这种前缀相同的词）。
+    """
+    import re
+
+    out = str(text or "")
+    for table, zh in EVIDENCE_TABLE_ZH.items():
+        if not table or not zh or table not in out:
+            continue
+        if f"（{table}）" in out:  # 已经带过释义，不重复
+            continue
+        out = re.sub(r"(?<![A-Za-z0-9_])" + re.escape(table) + r"(?![A-Za-z0-9_])",
+                     f"{zh}（{table}）", out)
+    return out
+
+
 def _localise_state(text: str) -> str:
     """把「状态 needs_ocr」这类裸枚举换成「状态 需 OCR 识别（needs_ocr）」。
 
@@ -299,9 +322,9 @@ def detail_body(ledger_path: str | Path, subject: str) -> str | None:
                      f'<span class="tag">{_esc(STATUS_LABEL.get(status, status))}</span></h2>')
         if section.get("facts"):
             parts.append("<ul>" + "".join(
-                f"<li>{_esc(_localise_state(fact))}</li>" for fact in section["facts"]) + "</ul>")
+                f"<li>{_esc(_gloss_tables(_localise_state(fact)))}</li>" for fact in section["facts"]) + "</ul>")
         if section.get("gap"):
-            parts.append(f'<p class="small muted">{_esc(_localise_state(section["gap"]))}</p>')
+            parts.append(f'<p class="small muted">{_esc(_gloss_tables(_localise_state(section["gap"])))}</p>')
         if status == PRESENT and section.get("evidence"):
             parts.append('<p class="small muted">本节证据指得到行，见下方来源。</p>')
         if section.get("evidence"):
