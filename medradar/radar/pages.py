@@ -5548,8 +5548,9 @@ def device_dossier(timeline: Any, *, query: str, store: Any = None,
     subject_name = str(_identity.get("device_name") or "") or (head.brand_name or query)
     subject_note = ""
     if str(_identity.get("device_name") or "") and str(_identity.get("identifier") or ""):
-        subject_note = (f'批文 <code>{esc(str(_identity.get("identifier")))}</code>'
-                        f' 的器械名；下面列的是这份批文下登记的器械')
+        subject_note = (f'<p class="small muted">批文 '
+                        f'<code>{esc(str(_identity.get("identifier")))}</code>'
+                        f' 的器械名；下面列的是这份批文下登记的器械</p>')
     papers = (timeline.papers or {}).get(first_key)
     trials = (timeline.trials or {}).get(first_key)
     patents = (timeline.patents or {}).get(first_key)
@@ -6018,6 +6019,7 @@ def device_dossier(timeline: Any, *, query: str, store: Any = None,
     body = f"""
 {_device_crumbs(head)}
 <h1>{esc(subject_name)}</h1>
+{subject_note}
 {substitution_note}
 <p class="lede"><a href="/company?q={esc(head.company_name or '')}">{esc(head.company_name or "厂商未知")}</a>
 {('· 型号 ' + esc(head.version_or_model)) if head.version_or_model else ''}</p>
