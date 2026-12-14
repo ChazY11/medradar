@@ -128,6 +128,30 @@ def test_census_reports_basis_unusable_when_checker_is_empty(tmp_path):
     assert result["checked"] == 0, result
 
 
+def test_census_basis_usable_matches_require_usable_nouns(tmp_path):
+    """census 的 basis_usable 必须与 require_usable_nouns 同一判据（名词数 < MIN_CHECKED_NOUNS 即不可用）。
+
+    第 699 轮：census() 直接调 checked_nouns()，用 len(covered) >= MIN_CHECKED_NOUNS 判 basis_usable；
+    require_usable_nouns() 用同一常量抛错。两条路径若漂移（例如常量改了只改一处），
+    census 会把「检查器只认出 4 个名词」当成可用，每行 checked=no 被读成「真无人复算」——
+    正是这个工具要防的假结论。这里用恰好 4 个名词的检查器守住两条路径一致。
+    """
+    from tools.ops.quantity_census import MIN_CHECKED_NOUNS
+
+    basis = tmp_path / "basis_check.py"
+    # 恰好 MIN_CHECKED_NOUNS - 1 个名词：低于门槛。
+    nouns = [f"名词{i}" for i in range(MIN_CHECKED_NOUNS - 1)]
+    basis.write_text("\n".join(f'"{n}"' for n in nouns), encoding="utf-8")
+    result = census("http://127.0.0.1:1", [], basis_path=basis)
+    assert result["basis_usable"] is False, result
+    try:
+        require_usable_nouns(basis)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("require_usable_nouns 应拒绝低于门槛的检查器")
+
+
 def test_verdict_never_succeeded_source_is_not_updating():
     """第 695 轮：从未成功过的源即使 status=OK，也不得算「在更新」。
 
