@@ -201,6 +201,18 @@ STATISTICS_MARKERS = (
 )
 
 
+#: 第 359 轮。目录号/部件号标记：子句里出现它，说明这句话在念产品清单，
+#: 即使同句有 patients（「采血管 2 mL…从患者采集标本」）也不能当临床统计丢掉。
+#: 实测 K262971：BD Vacutainer 采血管 P/N 367841 (2 mL) · P/N 366643 (10 mL) · P/N 367899 (6 mL)
+#: 被 "patient" 标记整句滤掉，spec_counts 记 28 条而当前提取器返回 0 条；
+#: K263333 的 "Viral Transport Medium, 3 mL (Copan P/N 330C…)" 同理。
+CATALOGUE_RE = re.compile(
+    # 尾部不能用 \b：`Cat. No.` 以句点结尾，句点后不是词边界（实测未命中）。用“后面不是字母数字”。
+    r"\b(?:P/\s?N|PN|part\s*(?:no\.?|number)|catalog(?:ue)?|cat\.?\s*no\.?|ref\.?|model|models)(?![A-Za-z0-9])",
+    re.I,
+)
+
+
 def _is_clinical_statistics(clause: str) -> bool:
     lowered = f" {clause.lower()} "
     return any(marker in lowered for marker in STATISTICS_MARKERS)
@@ -370,7 +382,8 @@ def extract_parameters(text: str, *, document: str = "",
         # precedence a tolerance line is thrown away by the statistics filter, which lists
         # "accuracy" because diagnostic-accuracy studies quote it as an outcome.
         strong_spec = any(mark in clause for mark in ("±", "+/-", "tolerance"))
-        if not strong_spec and _is_clinical_statistics(clause):
+        catalogue = bool(CATALOGUE_RE.search(clause))
+        if not strong_spec and not catalogue and _is_clinical_statistics(clause):
             # A percentage with a p-value beside it is a result, not a specification.
             continue
         if _is_boilerplate(clause):
