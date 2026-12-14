@@ -17,6 +17,7 @@ import json
 import sqlite3
 from pathlib import Path
 from typing import Any
+from urllib.parse import quote
 
 # The three states are defined once, in `research.py`. Re-typing the literals here would make this module a second
 # place that decides what "we could not measure this" is called - and the gap audit correctly flags a bare string
@@ -68,12 +69,16 @@ STATUS_LABEL = {PRESENT: "有证据", ABSENT: "查过没有", UNKNOWN: "查不�
 STATUS_CLASS = {PRESENT: "ok", ABSENT: "gap", UNKNOWN: "gap"}
 
 
-def reports(ledger_path: str | Path, *, limit: int = 50, needle: str = "") -> list[dict[str, Any]]:
+def reports(ledger_path: str | Path, *, limit: int = 50, needle: str = "",
+            offset: int = 0) -> list[dict[str, Any]]:
     """Latest report per subject, newest first. One row per subject, not per run.
 
     2026-12-14 — `needle` filters by subject or title. With 402 records the list was a wall you could only
     scroll: 「我想看 P010015 那份」 meant finding it in 50 rows. `LIKE` on the two fields a reader would type
     (the submission number, or a word from the device name) is enough; no full-text index needed.
+
+    2026-12-14（第 41 轮）— `offset` for paging. Production `research_report` held 1,720 rows over 402 subjects
+    while the list only ever rendered the newest 50 — a reader could not tell that 352 records existed.
     """
     connection = _connect(ledger_path)
     if connection is None:
@@ -92,8 +97,32 @@ def reports(ledger_path: str | Path, *, limit: int = 50, needle: str = "") -> li
             " FROM research_report r WHERE generated_at = ("
             "   SELECT max(generated_at) FROM research_report s WHERE s.subject = r.subject)"
             + where +
-            " ORDER BY generated_at DESC LIMIT ?", (*args, int(limit))).fetchall()
+            " ORDER BY generated_at DESC LIMIT ? OFFSET ?",
+            (*args, int(limit), int(offset))).fetchall()
         return [dict(row) for row in rows]
+    finally:
+        connection.close()
+
+
+def count(ledger_path: str | Path, *, needle: str = "") -> int:
+    """How many records the list has in total (latest per subject) — the number the list never said (第 41 轮)."""
+    connection = _connect(ledger_path)
+    if connection is None:
+        return 0
+    try:
+        if not _has_table(connection):
+            return 0
+        wanted = " ".join(str(needle or "").split())
+        where = ""
+        args: list[Any] = []
+        if wanted:
+            where = " AND (r.subject LIKE ? OR r.title LIKE ?)"
+            args = ["%" + wanted + "%", "%" + wanted + "%"]
+        row = connection.execute(
+            "SELECT COUNT(*) FROM research_report r WHERE generated_at = ("
+            "   SELECT max(generated_at) FROM research_report s WHERE s.subject = r.subject)"
+            + where, tuple(args)).fetchone()
+        return int(row[0] if row else 0)
     finally:
         connection.close()
 
@@ -120,10 +149,30 @@ def report(ledger_path: str | Path, subject: str) -> dict[str, Any] | None:
         connection.close()
 
 
-def index_body(ledger_path: str | Path, *, limit: int = 50, needle: str = "") -> str:
+def index_body(ledger_path: str | Path, *, limit: int = 50, needle: str = "",
+               offset: int = 0) -> str:
     """The list page. An empty store says so, and says which table it looked in."""
-    rows = reports(ledger_path, limit=limit, needle=needle)
+    rows = reports(ledger_path, limit=limit, needle=needle, offset=offset)
+    total = count(ledger_path, needle=needle)
     wanted = " ".join(str(needle or "").split())
+    page = (max(0, int(offset)) // max(1, int(limit))) + 1
+    shown_from = max(0, int(offset)) + 1 if rows else 0
+    shown_to = max(0, int(offset)) + len(rows)
+
+    def _page_href(target: int) -> str:
+        query = f"q={quote(wanted)}&" if wanted else ""
+        return f"/research?{query}page={target}"
+
+    pager = ""
+    if total > len(rows):
+        links: list[str] = []
+        if page > 1:
+            links.append(f'<a href="{_page_href(page - 1)}">上一页</a>')
+        if shown_to < total:
+            links.append(f'<a href="{_page_href(page + 1)}">下一页</a>')
+        links.append(f"<span>第 {shown_from}–{shown_to} 条，共 {total} 份（第 {page} / {max(1, (total + limit - 1) // limit)} 页）</span>")
+        pager = '<p class="small muted">' + " · ".join(links) + "</p>"
+
     head = ('<h1>研究记录</h1>'
             '<p class="small muted">系统主动生成的产品研究记录：每条由一条发现的监管事件触发，'
             '九节各自标明「有证据 / 查过没有 / 查不了」，并附证据所在表与行数。'
@@ -134,9 +183,11 @@ def index_body(ledger_path: str | Path, *, limit: int = 50, needle: str = "") ->
             + (f'value="{_esc(wanted)}" ' if wanted else '')
             + 'placeholder="按提交号或器械名筛，例如 P010015" aria-label="筛选研究记录">'
             '<button type="submit">筛选</button></form>'
-            + (f'<p class="small">筛「{_esc(wanted)}」：{len(rows)} 条。'
+            + (f'<p class="small">筛「{_esc(wanted)}」：{total} 条。'
                + (f' <a href="/research">看全部</a>' if wanted else '') + '</p>'
-               if wanted else ''))
+               if wanted else '')
+            + (f'<p class="small muted">共有 <b>{total}</b> 份研究记录'
+               '（按提交号去重，每份取最新一版）。</p>' if not wanted and total else ''))
     if not rows:
         if wanted:
             return head + ('<p class="small muted">没有匹配的研究记录。'
@@ -158,7 +209,7 @@ def index_body(ledger_path: str | Path, *, limit: int = 50, needle: str = "") ->
             f'<td class="small muted">{_esc(row["generated_at"])}</td>'
             "</tr>")
     table.append("</tbody></table>")
-    return head + "".join(table)
+    return head + pager + "".join(table)
 
 
 def _source_link(url: str) -> str:
