@@ -738,10 +738,15 @@ def build_router(service: RadarService | None = None) -> APIRouter:
         # after it even for an earlier hour on the cutoff day. Compare instants.
         clock = "datetime(first_detected_at)" if basis == "detected" else "datetime(event_date)"
         window = f"{clock} BETWEEN datetime('now', ?) AND datetime('now')"
-        sql = ("SELECT event_id, event_type, title, event_date, first_detected_at, source_id,"
-               " importance, confidence, evidence_json, extra_json,"
-               " CASE WHEN json_valid(extra_json) THEN json_extract(extra_json, '$.listing_date') END"
-               " AS listing_date FROM intel_event")
+        # 第 348 轮（Dot #926 续）：事件卡要能分别回答「什么时候发生的」「FDA 什么时候发布的」
+        # 「我们什么时候发现的」。三个时间都已入库，这里之前只取了 event_date / first_detected_at。
+        # 列是否存在要问表结构：很多测试 fixture 自建的精简 intel_event 没有 source_published_at，
+        # 硬写这一列会让它们 OperationalError；生产表有（store.py 建表就有）。
+        sql_head = ("SELECT event_id, event_type, title, event_date, {published}"
+                    " first_detected_at, source_id,"
+                    " importance, confidence, evidence_json, extra_json,"
+                    " CASE WHEN json_valid(extra_json) THEN json_extract(extra_json, '$.listing_date') END"
+                    " AS listing_date FROM intel_event")
         where = f" WHERE {window}"
         params: list[Any] = [since]
         if identity:
@@ -754,9 +759,13 @@ def build_router(service: RadarService | None = None) -> APIRouter:
         if types:
             where += " AND event_type IN (" + ",".join("?" * len(types)) + ")"
             params.extend(types)
-        sql += where + f" ORDER BY {clock} DESC, COALESCE(event_date, listing_date) DESC, event_id LIMIT ?"
+        sql_tail = where + f" ORDER BY {clock} DESC, COALESCE(event_date, listing_date) DESC, event_id LIMIT ?"
 
         with svc.ledger() as ledger:
+            _cols = {str(r.get("name") or "") for r in ledger.raw("PRAGMA table_info(intel_event)")}
+            _published = ("source_published_at," if "source_published_at" in _cols
+                          else "NULL AS source_published_at,")
+            sql = sql_head.format(published=_published) + sql_tail
             rows = ledger.raw(sql, (*params, int(limit)))
             counts = ledger.raw(
                 "SELECT event_type, count(*) AS n FROM intel_event"
@@ -786,6 +795,7 @@ def build_router(service: RadarService | None = None) -> APIRouter:
                 "listing_date": row.get("listing_date"),
                 "title": row["title"], "date": world or None,
                 "date_in_future": bool(world) and world > datetime.now().strftime("%Y-%m-%d"),
+                "source_published_at": row.get("source_published_at"),
                 "detected_at": row.get("first_detected_at"), "source": row.get("source_id"),
                 "importance": row.get("importance"), "confidence": row.get("confidence"),
                 "url": url,

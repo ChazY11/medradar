@@ -146,9 +146,12 @@ _SCRIPT = """
   };
 
   const event = (it) => {
-    const world = it.listing_date ? `公布 ${it.listing_date}` :
-      it.date ? (it.date_in_future ? `生效 ${it.date}` : it.date) : "";
-    const seen = it.detected_at ? ago(it.detected_at) : "";
+  // Dot #926：三个时间分开显示——发生（厂商发起/生效）、来源发布（FDA 挂牌）、本站发现。
+  const world = it.listing_date ? `公布 ${it.listing_date}` :
+    it.date ? (it.date_in_future ? `生效 ${it.date}` : `发生 ${it.date}`) : "";
+  const published = it.source_published_at && String(it.source_published_at).slice(0, 10) !== String(it.date || "")
+    ? `发布 ${String(it.source_published_at).slice(0, 10)}` : "";
+  const seen = it.detected_at ? ago(it.detected_at) : "";
     return `<li><span class="t">${external(it.url)
       ? `<a href="${esc(it.url)}" rel="noopener">${esc(it.title)}</a>` : esc(it.title)}</span>
     <span class="meta"><span class="pill">${esc(it.label || it.event_type || "事件")}</span>
@@ -157,6 +160,7 @@ _SCRIPT = """
       : ""}
     ${identity(it)}
     ${world ? `<span>${esc(world)}</span>` : ""}
+    ${published ? `<span class="muted">${esc(published)}</span>` : ""}
     ${seen ? `<span class="muted">发现于 ${esc(seen)}</span>` : ""}
     <span class="muted">${esc(it.source || "")}</span></span></li>`;
   };
