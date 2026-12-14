@@ -29,7 +29,7 @@ def test_a_rebuild_records_the_current_fingerprint(tmp_path):
     corpus = tmp_path / "corpus510k"
     corpus.mkdir()
     (corpus / "510k_summary_K212301.json").write_text(json.dumps({
-        "identifier": "K212301",
+        "identifier": "K212301", "status": "text",
         "sections": {"device_description": "The device is 13 cm long and weighs 200 g."},
     }), encoding="utf-8")
     db = tmp_path / "radar.db"
