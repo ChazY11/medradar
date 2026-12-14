@@ -5885,6 +5885,21 @@ def device_dossier(timeline: Any, *, query: str, store: Any = None,
         # UDI 里没有这个品牌名（器械按 FARAWAVE/FARADRIVE 注册）。
         # 「注册表没有这个名字」不等于「我们没有关于它的证据」，所以先把它有的摆出来。
         brand_evidence = _official_and_direct_html(timeline)
+        # 2026-12-14 第 42 轮：`/device?q=K260372` 与 `?q=K260417` 说「没有数据」，
+        # 可 `/research?q=K260372` 有 1 份记录（按提交号算）。注册表里没有这个号码 ≠ 没有研究记录。
+        _research_hits = 0
+        try:
+            from . import research_pages as _rp
+
+            _ledger_path = os.path.join(
+                str(os.environ.get("MEDRADAR_RADAR_DIR") or "/srv/medradar/data/radar"), "radar.db")
+            _research_hits = int(_rp.count(_ledger_path, needle=str(query or "").strip()) or 0)
+        except Exception:  # noqa: BLE001 - 读不到账本不改变这一页的结论
+            _research_hits = 0
+        research_hint = (
+            f'<p class="small">不过研究记录里有 <b>{n(_research_hits)}</b> 份以「{esc(str(query))}」为提交号的记录——'
+            f'<a href="/research?q={esc(quote(str(query).strip()))}">看这几份研究记录 →</a></p>'
+            if _research_hits else "")
 
         body = (f'<h1>没有找到「{esc(query)}」</h1>'
                 '<p class="lede">可以输入 K 号、DI、DUNS、型号、品牌或公司名。</p>'
@@ -5902,6 +5917,7 @@ def device_dossier(timeline: Any, *, query: str, store: Any = None,
                    if routed_from == "search" else "")
                 + _suggestion_block(suggestions)
                 + gap_note("device_not_in_udi_register")
+                + research_hint
                 + '<form class="search" method="get" action="/search">'
                   '<input type="search" name="query" value="" aria-label="查询">'
                   '<button type="submit">再查一次</button></form>'
