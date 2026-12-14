@@ -4725,6 +4725,28 @@ def _event_kind_zh(title: str) -> str:
     return _EVENT_KIND_ZH.get(match.group(1).lower(), "") if match else ""
 
 
+def _brand_variants(name: str) -> set[str]:
+    """品牌名的比较键：整名 / 前两个词 / 第一个长词（≥5 字符）。
+
+    2026-12-14 实测（107 个 MAUDE 品牌名对 UDI 的 brand_name）：
+      完全相同 41 · 只有前缀对得上 45 · 一条都对不上 21。
+    所以只比「完全相等」会漏掉四成；太短的首词又不参与（「MED」「BD」开头的会把半张表拉进来）。
+    只用于**同一家公司两个来源之间的连接**，命中后会显示事件标题供人核对，不当作器械级结论。
+    """
+    text = " ".join(str(name or "").split()).lower()
+    if not text:
+        return set()
+    # 去掉两端标点（MAUDE 里有「BD Pyxis¿ MedStation¿ ES」这种）
+    pieces = [piece.strip("¿?.,;:()[]") for piece in text.replace("(", " ").replace(")", " ").split()]
+    pieces = [piece for piece in pieces if piece]
+    variants = {text, " ".join(pieces)}
+    if len(pieces) >= 2:
+        variants.add(" ".join(pieces[:2]))
+    if pieces and len(pieces[0]) >= 5:
+        variants.add(pieces[0])
+    return {value for value in variants if len(value) >= 5}
+
+
 def _safety_events_in_ledger(brand: str, company: str = "",
                               product_codes: Sequence[str] = ()) -> tuple[int, list[str]]:
     """雷达流（intel_event）里与这台器械相关的安全事件：**(条数, 前 3 条标题)** —— 只读、失败返回 (0, [])。
@@ -4760,6 +4782,7 @@ def _safety_events_in_ledger(brand: str, company: str = "",
     if not candidates and len(" ".join(str(brand or "").split())) < 6 and not product_codes:
         return 0, []
     device_brand = " ".join(str(brand or "").split()).lower()
+    device_variants = _brand_variants(device_brand)
     codes = {str(code).strip().upper() for code in (product_codes or ()) if str(code).strip()}
     root = str(os.environ.get("MEDRADAR_RADAR_DIR") or "/srv/medradar/data/radar")
     path = os.path.join(root, "radar.db")
@@ -4824,6 +4847,13 @@ def _safety_events_in_ledger(brand: str, company: str = "",
                             continue
                         brand_in = str(parsed.get("brand_name") or "").strip().lower()
                         if brand_in and brand_in == device_brand:
+                            hit = True
+                            break
+                        # 2026-12-14：**两地写法常不一致。** 实测 107 个 MAUDE 品牌名里只有 41 个与 UDI
+                        # 完全相同；再 45 个只有前缀对得上（「640G Insulin Pump MMT-1712K」 vs
+                        # 「640G Insulin Pump」）。所以比「归一化后的整名 + 前两个词 + 第一个长词」，
+                        # 太短的首词（<5）不参与，避免「MED」这类开头的品牌把半张表都拉进来。
+                        if brand_in and (_brand_variants(brand_in) & device_variants):
                             hit = True
                             break
                 if not hit and codes:

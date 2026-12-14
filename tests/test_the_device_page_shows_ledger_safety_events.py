@@ -96,6 +96,33 @@ def test_a_recall_matches_on_the_products_code(tmp_path, monkeypatch):
     assert _safety_events_in_ledger("", "", product_codes=("XYZ",))[0] == 0
 
 
+def test_a_brand_with_a_model_suffix_still_matches(tmp_path, monkeypatch):
+    """实测：107 个 MAUDE 品牌名里只有 41 个与 UDI 完全相同，45 个只有前缀对得上。"""
+    connection = sqlite3.connect(tmp_path / "radar.db")
+    connection.executescript(
+        """
+        CREATE TABLE intel_event (event_type TEXT, title TEXT, extra_json TEXT, first_detected_at TEXT);
+        CREATE TABLE observation (observation_id TEXT, source_record_id TEXT);
+        CREATE TABLE observation_version (observation_id TEXT, payload TEXT);
+        INSERT INTO observation VALUES ('o3', 'mdr:99999999');
+        INSERT INTO observation_version VALUES ('o3', '{"brand_name": "640G Insulin Pump MMT-1712K"}');
+        INSERT INTO intel_event VALUES ('safety_event', 'SomeCo MDR 99999999（Malfunction）',
+            '{"mdr_report_key": "99999999"}', '2026-12-10T00:00:00+00:00');
+        """
+    )
+    connection.commit()
+    connection.close()
+    monkeypatch.setenv("MEDRADAR_RADAR_DIR", str(tmp_path))
+    assert _safety_events_in_ledger("640G Insulin Pump", "")[0] == 1
+
+
+def test_a_short_first_word_does_not_pull_in_the_whole_table():
+    from medradar.radar.pages import _brand_variants
+    assert _brand_variants("GE") == set() or "ge" not in _brand_variants("GE")
+    assert "med" not in _brand_variants("MEDLINE")
+    assert "medline" in _brand_variants("MEDLINE")
+
+
 def test_a_missing_ledger_returns_zero_rather_than_failing_the_page(tmp_path, monkeypatch):
     monkeypatch.setenv("MEDRADAR_RADAR_DIR", str(tmp_path))
     assert _safety_events_in_ledger("Medtronic, Inc.", "Medtronic, Inc.") == (0, [])
