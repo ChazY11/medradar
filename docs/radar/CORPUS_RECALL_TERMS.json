@@ -1,0 +1,30 @@
+{
+  "_note": "按器械族取词的召回评测集。第 338 轮实测：十个通用热词早已饱和（253 条，语料 +176 篇仍不动），它测的是「最常用的词有没有内容」，不是「这一族有没有语料」。所以评测必须按族取词。",
+  "_usage": "python tools/ops/answer_recall_probe.py --terms docs/radar/CORPUS_RECALL_TERMS.json --baseline docs/radar/CORPUS_RECALL_BASELINE.json",
+  "families": {
+    "ultrasonic_shears": {
+      "label": "超声刀",
+      "terms": ["harmonic scalpel", "ultrasonic dissector", "ultrasonic shears", "harmonic ace"]
+    },
+    "vessel_sealing": {
+      "label": "血管闭合",
+      "terms": ["vessel sealing", "ligasure", "advanced bipolar", "electrothermal bipolar"]
+    },
+    "linear_staplers": {
+      "label": "直线切割吻合器",
+      "terms": ["linear stapler", "linear cutter", "staple line"]
+    },
+    "circular_staplers": {
+      "label": "管型吻合器",
+      "terms": ["circular stapler", "EEA stapler", "circular anastomosis"]
+    },
+    "energy_platforms": {
+      "label": "能量平台",
+      "terms": ["electrosurgical generator", "energy device", "instrument-tissue interaction"]
+    },
+    "clinical_outcomes": {
+      "label": "临床结局",
+      "terms": ["anastomotic leak", "operative time", "blood loss"]
+    }
+  }
+}
