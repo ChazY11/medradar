@@ -275,12 +275,16 @@ class Parameter:
     #: 页面「原文」区把章节全文放在 <pre> 里，有了它读者能直接找到那一处，
     #: 而不是只能靠段名在 PDF 里搜。实测 K212301：「7 mm」在 indications 正文第 229 字符。
     offset: int = 0
+    #: 第 355 轮（Dot #571）。原文里**紧跟在数值后面的型号代码**（同一行内最近的一个），
+    #: 例如 K212301 的 `… 5 mm – 13 cm SCD7A13`。这是原文次序，**不是「已确认适用」**；
+    #: 页面的措辞必须写明「紧邻」，不能替厂家下适用性结论。
+    catalog_hint: str = ""
 
     def to_dict(self) -> dict[str, Any]:
         return {"value": self.value, "unit": self.unit, "quantity": self.quantity,
                 "sentence": self.sentence, "document": self.document,
                 "section": self.section, "assertion": self.assertion,
-                "offset": self.offset}
+                "offset": self.offset, "catalog_hint": self.catalog_hint}
 
 
 @dataclass
@@ -320,6 +324,20 @@ def _clause(text: str, start: int, end: int) -> str:
 #: 子句里出现这些词时，mm/cm 这类长度单位说的是**直径**（管径、外径），不是长度。
 # O.D. 尾巴是点，`\b` 在句点后不成立（实测 O.D. of 4.5 mm 未命中）——用前后非字母代替。
 _DIAMETER_CUE = re.compile(r"\b(?:diameters?|diam\.?)\b|(?<![a-z])o\.?d\.?(?![a-z])|Ø|⌀", re.I)
+
+
+#: 型号/目录号形状：字母开头、含数字（SCD7A13, SCG7AA, SIG45AV …）。
+_CATALOG_RE = re.compile(r"(?<![A-Za-z0-9])([A-Z]{2,}[A-Z0-9\-]*[0-9][A-Z0-9\-]*)")
+
+
+def _catalog_after(text: str, end: int) -> str:
+    """`13 cm SCD7A13` → "SCD7A13"：数值之后、同一行里最近的型号代码。没有就空串。"""
+    tail = text[end:end + 80]
+    cut = tail.find("\n")
+    if cut != -1:
+        tail = tail[:cut]
+    hit = _CATALOG_RE.search(tail)
+    return hit.group(1) if hit else ""
 
 
 def extract_parameters(text: str, *, document: str = "",
@@ -380,7 +398,8 @@ def extract_parameters(text: str, *, document: str = "",
         seen.add(key)
         found.append(Parameter(value=value, unit=unit, quantity=quantity,
                                sentence=clause, document=document,
-                               offset=match.start()))
+                               offset=match.start(),
+                               catalog_hint=_catalog_after(text, match.end())))
         if len(found) >= MAX_PARAMETERS:
             break
     if diagnostics is not None:
