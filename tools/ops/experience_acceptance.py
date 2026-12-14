@@ -82,6 +82,20 @@ def main() -> int:
         status, text, _ = _fetch(base, path)
         checks.append((f"③ {path} 含「{needle}」", status == 200 and needle in text, f"status={status}"))
 
+    # ④ 页面之间能走通（行上的编号/公司名不只是文本）
+    status, _text, daily_raw = _fetch(base, "/daily")
+    checks.append(("④ /daily 有 /device 链接", status == 200 and 'href="/device?q=' in daily_raw, f"status={status}"))
+    status, _text, lineage_raw = _fetch(base, "/lineage?q=K263333")
+    checks.append(("④ /lineage 链路 K 号有 /device 链接",
+                   status == 200 and 'href="/device?q=K' in lineage_raw, f"status={status}"))
+    status, _text, research_raw = _fetch(base, "/research/K263333")
+    checks.append(("④ /research 详情有 /device 链接",
+                   status == 200 and 'href="/device?q=K263333"' in research_raw, f"status={status}"))
+    status, _text, search_raw = _fetch(base, "/search?q=" + urllib.parse.quote("磁共振"))
+    checks.append(("④ /search 结果行有可点链接",
+                   status == 200 and ('href="/company?q=' in search_raw or 'href="/paper?id=' in search_raw),
+                   f"status={status}"))
+
     failed = 0
     for name, ok, detail in checks:
         print(f"  {'PASS' if ok else 'FAIL'}  {name}" + (f"  [{detail}]" if detail and not ok else ""))
