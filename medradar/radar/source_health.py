@@ -97,6 +97,11 @@ def is_fda_source_url(url: str) -> bool:
     # 主机名与参数都合规，但端口指向的不是 FDA 的公开原件服务，点开拿不到原始公告。
     if parsed.port is not None:
         return False
+    # 第 721 轮（#790）：带片段（#）的链接，`https://www.accessdata.fda.gov/#/?source_url=K1`
+    # 的 hostname 与参数都合规，但浏览器只跳到首页锚点，不请求原始公告——
+    # 与已修的 userinfo/端口/控制字符伪装同类，必须判为不合格。
+    if parsed.fragment:
+        return False
     return bool(parse_qs(parsed.query).get("source_url"))
 
 
