@@ -13791,9 +13791,12 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
                     if _primary:
                         from urllib.parse import quote as _quote
 
-                        return RedirectResponse(
-                            f"/code?code={_quote(_primary)}&from_category={_quote(_label)}",
-                            status_code=303)
+                        # render() 的契约是返回 str（缓存后由外层包 HTMLResponse）。
+                        # 实测：在这里直接 return RedirectResponse 会让 starlette 对响应对象调用
+                        # .encode()，报 `AttributeError: 'RedirectResponse' object has no attribute 'encode'`，
+                        # 吻合器/血管闭合两个词当场 500。改成返回内部标记，由外层转 303。
+                        return (f"@@REDIRECT:/code?code={_quote(_primary)}"
+                                f"&from_category={_quote(_label)}")
             # Still nothing: offer the register's own spellings - but only when the name scan was cut
             # short by its time budget. Otherwise resolve() already looked at every brand, and this is a
             # second, slower way to learn the same nothing (measured: 2.5 s cold for an absent name).
@@ -13862,6 +13865,8 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
             body = render()
         else:
             body = cached(f"device:{query}:{limit}:{from_}:{alias}", 120.0, render)
+        if isinstance(body, str) and body.startswith("@@REDIRECT:"):
+            return RedirectResponse(body[len("@@REDIRECT:"):], status_code=303)
         # Round 733 (EVOLUTION-002 R13). The research record already exists as `/research/<subject>`; a device page
         # that does not say so makes the reader find it by guessing a URL. The block is inserted at `</body>`
         # rather than inside `device_dossier` on purpose: that function is 900 lines into a 12,000-line file, and an
