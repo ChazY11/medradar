@@ -4725,13 +4725,18 @@ def _event_kind_zh(title: str) -> str:
     return _EVENT_KIND_ZH.get(match.group(1).lower(), "") if match else ""
 
 
-def _safety_events_in_ledger(brand: str, company: str = "") -> tuple[int, list[str]]:
-    """雷达流（intel_event）里与这个品牌/公司相关的安全事件：**(条数, 前 3 条标题)** —— 只读、失败返回 (0, [])。
+def _safety_events_in_ledger(brand: str, company: str = "",
+                              product_codes: Sequence[str] = ()) -> tuple[int, list[str]]:
+    """雷达流（intel_event）里与这台器械相关的安全事件：**(条数, 前 3 条标题)** —— 只读、失败返回 (0, [])。
 
-    2026-12-14。`/device` 的「有没有安全信号」一直只穿参考库的失效索引（按型号/品牌回填）；而上周补进
-    账本的 128 条 MAUDE 观测只进了 `intel_event` 那条线，读者在设备页看不到，就会读成「这台没有安全信号」。
-    事件标题里写的是**公司名**（「Medtronic · ...」「Respironics, Inc. MDR ...」）与品牌名，所以两个都试；
-    太短的词不猜（两三个字母会匹配到一大堆别的）。
+    2026-12-14。`/device` 的「有没有安全信号」一直只穿参考库的失效索引；补进账本的那些事件之前只能在
+    公司名/品牌名对上的时候出现（`/device?q=Medtronic` → 24 条），**单台器械匹配不到**。
+
+    现在三条路一起查（按事件编号去 join 观测，再读该观测的 payload）：
+      1. 事件标题里的公司名 / 品牌名（原有，≥6 字符）；
+      2. MAUDE 事件引用的 MDR 号 → 观测 payload 的 `brand_name` 与这台器械的品牌名**完全相同**；
+      3. 召回事件引用的 recall 号 → 观测 payload 的 `product_code` 在这台器械的产品码里。
+    第 2、3 条是**器械级**的：同一家公司下别的器械不算进来。
     """
     import os
     import sqlite3
@@ -4746,26 +4751,98 @@ def _safety_events_in_ledger(brand: str, company: str = "") -> tuple[int, list[s
     if len(first_word) >= 6:
         candidates.append(first_word)
     candidates = [value for value in dict.fromkeys(candidates) if len(value) >= 6]
-    if not candidates:
+
+    import json
+    import os
+    import sqlite3
+
+    conditions: list[str] = []
+    if not candidates and len(" ".join(str(brand or "").split())) < 6 and not product_codes:
         return 0, []
+    device_brand = " ".join(str(brand or "").split()).lower()
+    codes = {str(code).strip().upper() for code in (product_codes or ()) if str(code).strip()}
     root = str(os.environ.get("MEDRADAR_RADAR_DIR") or "/srv/medradar/data/radar")
     path = os.path.join(root, "radar.db")
     try:
         connection = sqlite3.connect(f"file:{path}?mode=ro", uri=True, timeout=15)
         try:
-            clause = " OR ".join(["lower(title) LIKE '%' || lower(?) || '%'"] * len(candidates))
-            row = connection.execute(
-                "SELECT count(*) FROM intel_event WHERE event_type = 'safety_event' AND (" + clause + ")",
-                tuple(candidates)).fetchone()
-            total = int(row[0] or 0) if row else 0
-            # 2026-12-14：光给一个数读者还得点去别处才知道是哪几条。给前 3 条标题（`<details>` 里，不占首屏）。
-            titles: list[str] = []
-            if total:
-                for (title,) in connection.execute(
-                        "SELECT title FROM intel_event WHERE event_type = 'safety_event' AND (" + clause
-                        + ") ORDER BY datetime(first_detected_at) DESC LIMIT 3", tuple(candidates)):
-                    titles.append(" ".join(str(title or "").split())[:96])
-            return total, titles
+            # 2026-12-14：**先在 Python 里拼，不用相关子查询。** 第一版写成 `EXISTS (… AND
+            # o.source_record_id = 'mdr:' || json_extract(intel_event.extra_json, …))` —— 相关子查询的
+            # 连接键是表达式，走不了索引：342 条事件 × 87,396 条观测 = 3000 万行，设备页直接超时 120 秒。
+            # 现在：一次取事件（342 行）→ 一次按编号取观测（走索引）→ 一次取 payload → 在内存里判。
+            events = connection.execute(
+                "SELECT title, extra_json, first_detected_at FROM intel_event"
+                " WHERE event_type = 'safety_event'").fetchall()
+            wanted: set[str] = set()
+            parsed_events: list[tuple[str, list[str], str]] = []
+            for title, extra, detected in events:
+                keys: list[str] = []
+                try:
+                    data = json.loads(extra or "{}")
+                except ValueError:
+                    data = {}
+                if isinstance(data, dict):
+                    mdr = str(data.get("mdr_report_key") or "").strip()
+                    if mdr:
+                        keys.append("mdr:" + mdr)
+                    recall = str(data.get("recall_number") or "").strip()
+                    if recall:
+                        keys.append("recall:" + recall)
+                wanted.update(keys)
+                parsed_events.append((str(title or ""), keys, str(detected or "")))
+            payload_by_id: dict[str, str] = {}
+            if wanted:
+                placeholders = ",".join("?" for _ in wanted)
+                id_by_record: dict[str, str] = {}
+                for record, observation_id in connection.execute(
+                        f"SELECT source_record_id, observation_id FROM observation"
+                        f" WHERE source_record_id IN ({placeholders})", tuple(wanted)):
+                    id_by_record[str(record)] = str(observation_id)
+                ids = list(set(id_by_record.values()))
+                if ids:
+                    ip = ",".join("?" for _ in ids)
+                    for observation_id, payload in connection.execute(
+                            f"SELECT observation_id, payload FROM observation_version"
+                            f" WHERE observation_id IN ({ip})", tuple(ids)):
+                        payload_by_id[str(observation_id)] = str(payload or "")
+                key_to_obs = id_by_record
+            else:
+                key_to_obs = {}
+
+            matched: list[tuple[str, str]] = []
+            lowered_candidates = [value.lower() for value in candidates]
+            for title, keys, detected in parsed_events:
+                hit = any(value in title.lower() for value in lowered_candidates)
+                if not hit and device_brand:
+                    for key in keys:
+                        payload = payload_by_id.get(key_to_obs.get(key, ""), "")
+                        if not payload:
+                            continue
+                        try:
+                            parsed = json.loads(payload)
+                        except ValueError:
+                            continue
+                        brand_in = str(parsed.get("brand_name") or "").strip().lower()
+                        if brand_in and brand_in == device_brand:
+                            hit = True
+                            break
+                if not hit and codes:
+                    for key in keys:
+                        payload = payload_by_id.get(key_to_obs.get(key, ""), "")
+                        if not payload:
+                            continue
+                        try:
+                            parsed = json.loads(payload)
+                        except ValueError:
+                            continue
+                        code = str(parsed.get("product_code") or "").strip().upper()
+                        if code and code in codes:
+                            hit = True
+                            break
+                if hit:
+                    matched.append((detected, " ".join(title.split())[:96]))
+            matched.sort(reverse=True)
+            return len(matched), [title for _, title in matched[:3]]
         finally:
             connection.close()
     except Exception:  # noqa: BLE001 - a missing ledger is not a reason to fail the page
@@ -4806,7 +4883,8 @@ def _device_one_liner(head: Any, timeline: Any = None, *, failures: Any = None, 
     # 失效索引按型号/品牌回填（reference_slim.db 的 maude_failure_index），安全事件是 intel_event。
     # 上一轮补进账本的 128 条观测只进了后者 —— 读者在设备页看不到，就会读成「这台没有安全信号」。
     ledger_total, ledger_titles = _safety_events_in_ledger(
-        str(getattr(head, "brand_name", "") or ""), str(getattr(head, "company_name", "") or ""))
+        str(getattr(head, "brand_name", "") or ""), str(getattr(head, "company_name", "") or ""),
+        tuple(getattr(head, "product_codes", None) or ()))
     if ledger_total:
         safety += f"；<b>雷达流里另有 {n(ledger_total)} 条</b>相关安全事件"
         if ledger_titles:
