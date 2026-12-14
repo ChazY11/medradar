@@ -13544,20 +13544,40 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
                         term = str(hit.get("english") or "")
                         if not term:
                             continue
-                        # A multi-word phrase sometimes resolves to nothing on this path while its head word hits
-                        # (measured: 「glucose meter」 returned no refs, 「glucose」 did). Try the phrase, then the head.
-                        attempts = [term] + ([term.split()[0]] if " " in term else [])
-                        for attempt in dict.fromkeys(attempts):
-                            candidate = build_view(store, attempt, limit=width, detail_for=1,
-                                                   corpus_root=corpus if corpus.is_dir() else None)
-                            if candidate.refs:
-                                timeline = candidate
-                                substituted_from = attempt
-                                break
-                        if timeline.refs:
+                        # 只用整串短语，**不退回首词**。实测「吻合器」→ `surgical stapler` 无结果，
+                        # 退回首词 `surgical` 就匹配到「32" 4K OLED Surgical Display」——通用形容词
+                        # 不是短语的缩写版本，这种「再试一次就能命中」正是把人带到错器械的原因。
+                        candidate = build_view(store, term, limit=width, detail_for=1,
+                                               corpus_root=corpus if corpus.is_dir() else None)
+                        if candidate.refs:
+                            timeline = candidate
+                            substituted_from = term
                             break
                 except Exception as error:  # noqa: BLE001 - a failed category lookup falls back to the miss page
                     quiet.note("render@category", error)
+            # 短语在设备名里查不到，但它是已知器械品类时，**带读者去产品码页**（与 /search 同一落点），
+            # 而不是把「没有匹配」渲染成一台不相干的器械。
+            if not timeline.refs:
+                try:
+                    from .aliases import lookup_product_codes
+
+                    _codes = lookup_product_codes(query)
+                except Exception as error:  # noqa: BLE001 - a failed lookup keeps the old behaviour
+                    quiet.note("device_page@product_code_hop", error)
+                    _codes = []
+                if _codes:
+                    # 返回结构是 {chinese, english, label, codes:[...]}——第 342 轮第一版按 "code" 取，
+                    # 拿到 None，跳转就没生效（实测本地三个词都仍是 None）。
+                    _first = _codes[0]
+                    _list = _first.get("codes") or []
+                    _primary = str(_list[0]) if _list else ""
+                    _label = str(_first.get("label") or query)
+                    if _primary:
+                        from urllib.parse import quote as _quote
+
+                        return RedirectResponse(
+                            f"/code?code={_quote(_primary)}&from_category={_quote(_label)}",
+                            status_code=303)
             # Still nothing: offer the register's own spellings - but only when the name scan was cut
             # short by its time budget. Otherwise resolve() already looked at every brand, and this is a
             # second, slower way to learn the same nothing (measured: 2.5 s cold for an absent name).
