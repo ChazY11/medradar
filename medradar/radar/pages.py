@@ -2019,16 +2019,30 @@ def _clearance_block(number: str, summary: Any, specs: Mapping[str, Any] | None,
             spec_n = sum(1 for items in by_qty.values() for item in items
                          if str(item.get("section") or "") not in _USAGE_SECTIONS)
             usage_n = total - spec_n
+            # 第 352 轮（创始人指令 CONVERGENCE-001 §五.C）：**每条值必须能看出值、单位、
+            # 章节和原文句**——原来 12 条值只有悬停 title 里才有原文，且看不出这条来自哪一节。
+            def _spec_item(item: dict[str, Any]) -> str:
+                _sec = str(item.get("section") or "")
+                _sent = str(item.get("sentence") or "")
+                _val = esc(str(item.get("value") or "") + " " + str(item.get("unit") or ""))
+                return (f'<li><b>{_val}</b>'
+                        + (f' <code class="small">{esc(_sec)}</code>' if _sec else "")
+                        + (f'<br><span class="small">{esc(_sent)}</span>' if _sent else "")
+                        + '</li>')
+            
             rows = []
             for quantity, items in sorted(by_qty.items(), key=lambda kv: -len(kv[1])):
                 shown = items[:12]
-                values = "、".join(
-                    f'<span title="{esc(str(item.get("sentence") or ""))[:400]}">'
-                    f'{esc(str(item["value"]) + " " + str(item["unit"]))}'
-                    f'</span>'
-                    for item in shown)
-                rest = (f' <span class="muted small">另有 {len(items) - len(shown)} 条</span>'
-                        if len(items) > len(shown) else "")
+                values = ('<ul class="spec-list" style="margin:0;padding-left:1.2em">'
+                          + "".join(_spec_item(i) for i in shown) + '</ul>')
+                rest = ""
+                if len(items) > len(shown):
+                    # 第 352 轮：原来只写「另有 N 条」没有入口；这里把剩下的放进 <details>，
+                    # 最多展开到 60 条（数据层每组最多 600 条，页面不一次全铺）。
+                    rest = ('<details><summary class="muted small">另有 %d 条</summary>'
+                            '<ul class="spec-list" style="margin:0;padding-left:1.2em">%s</ul></details>'
+                            % (len(items) - len(shown),
+                               "".join(_spec_item(i) for i in items[12:60])))
                 share = f"{len(items) / total:.0%}" if total else ""
                 rows.append(
                     f'<tr><td class="nw">{esc(quantity)}</td>'
