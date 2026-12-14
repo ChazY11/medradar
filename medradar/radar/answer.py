@@ -46,6 +46,13 @@ def _like(text: str) -> str:
     return f"%{text}%"
 
 
+def _q(text: str) -> str:
+    """把查询词放进 URL 参数里 —— 行上的链接要能直接点进公司/器械页。"""
+    from urllib.parse import quote
+
+    return quote(str(text or "").strip())
+
+
 def search(store: Any, query: str, *, sample: int = 5) -> dict[str, Any]:
     """Counts and a few examples per lane. Every number comes from a query that was actually run."""
     text = " ".join(str(query or "").split())
@@ -76,7 +83,8 @@ def search(store: Any, query: str, *, sample: int = 5) -> dict[str, Any]:
                         "SELECT di, brand_name, company_name FROM udi_device WHERE version_or_model = ? COLLATE NOCASE "
                         "OR di = ? OR labeler_duns = ? LIMIT ?", (identifier, identifier, identifier, sample)):
                     id_rows.append({"title": str(brand or "（无品牌名）"),
-                                    "extra": f"{company or ''} · DI {di}"})
+                                    "extra": f"{company or ''} · DI {di}",
+                                    "href": f"/device?q={_q(brand or '')}"})
             except Exception as error:  # noqa: BLE001 - identifier lookup is a bonus, not a requirement
                 quiet.note("answer_devices_id", error)
             if not id_rows:
@@ -84,12 +92,14 @@ def search(store: Any, query: str, *, sample: int = 5) -> dict[str, Any]:
                     for (number,) in store.conn.execute(
                             "SELECT DISTINCT submission_number FROM udi_premarket WHERE UPPER(submission_number) = ? LIMIT ?",
                             (identifier, sample)):
-                        id_rows.append({"title": str(number), "extra": "批文号 · 见器械档案"})
+                        id_rows.append({"title": str(number), "extra": "批文号 · 见器械档案",
+                                        "href": f"/device?q={_q(number)}"})
                 except Exception as error:  # noqa: BLE001
                     quiet.note("answer_devices_knum", error)
         total = store.conn.execute(
             "SELECT COUNT(*) FROM udi_company WHERE company_name LIKE ?", (pattern,)).fetchone()[0]
-        rows = [{"title": str(name), "extra": f"{int(count or 0):,} 件器械"}
+        rows = [{"title": str(name), "extra": f"{int(count or 0):,} 件器械",
+                 "href": f"/company?q={_q(name)}"}
                 for name, count in store.conn.execute(
                     "SELECT company_name, device_count FROM udi_company"
                     " WHERE company_name LIKE ? ORDER BY device_count DESC LIMIT ?", (pattern, sample))]
