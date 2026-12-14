@@ -131,6 +131,20 @@ def test_quantity_rows_keeps_noun_without_measure_word():
     assert rows[0]["noun"] == "注册证", rows[0]
 
 
+def test_quantity_rows_plain_path_strips_measure_word_ge():
+    """无粗体（_PLAIN 路径）时量词「个」也必须被剥掉。
+
+    第 685 轮：既有测试只守住了 _QUANTITY（粗体）路径。若 _PLAIN 的名词组
+    误吞「个」，页面写「42 个注册证」会得到名词「个注册证」，checked_nouns
+    里没有它，census 把每个带量词的数量都误标成「无人复算」——正是这个工具
+    要防的假结论。这里守住 _PLAIN 这条路径。
+    """
+    rows = quantity_rows("<p>42 个注册证</p>")
+    assert rows, rows
+    assert rows[0]["number"] == "42", rows[0]
+    assert rows[0]["noun"] == "注册证", rows[0]
+
+
 def test_quantity_rows_does_not_split_thousands_separator():
     """千分位数字不得被 _PLAIN 拆成两行假数量。
 
