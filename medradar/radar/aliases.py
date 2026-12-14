@@ -154,6 +154,9 @@ CATEGORY_ALIASES: tuple[tuple[str, str], ...] = (
     ("助听器", "hearing aid"),
     ("隐形眼镜", "contact lens"),
     ("血压计", "blood pressure monitor"),
+    ("患者监护仪", "patient monitor"),
+    ("病人监护仪", "patient monitor"),
+    ("监护仪", "patient monitor"),
     # 第 327 轮（创始人反馈「中文搜不到产品类目」）。实测：品类别名表覆盖起搏器/支架/导管，
     # 但整个外科能量与吻合领域 **一条都没有**——所以「超声刀」「吻合器」不是被理解错了，
     # 而是压根没进索引。下面这些词都必须能落到 FDA 产品码上（见 CATEGORY_PRODUCT_CODES）。
@@ -162,6 +165,7 @@ CATEGORY_ALIASES: tuple[tuple[str, str], ...] = (
     ("超声切割", "ultrasonic surgical device"),
     ("超声凝闭", "ultrasonic surgical device"),
     ("吻合器", "surgical stapler"),
+    ("吻合平台", "surgical stapler"),
     ("外科吻合器", "surgical stapler"),
     ("切割吻合器", "linear cutter stapler"),
     ("管型吻合器", "circular stapler"),
@@ -247,6 +251,9 @@ CATEGORY_PRODUCT_CODES: tuple[tuple[str, str, tuple[str, ...], tuple[str, ...]],
      ("pacemaker", "pulse generator")),
     ("glucose meter", "血糖仪", ("NBW", "MDS"),
      ("glucose meter", "glucometer", "blood glucose")),
+    # FDA 510(k) 实例：K213799（Mindray N Series）为 MHX；MWI 覆盖生命体征监护仪。
+    ("patient monitor", "患者监护仪", ("MHX", "MWI"),
+     ("patient monitor", "patient monitoring", "vital signs monitor")),
 )
 
 
