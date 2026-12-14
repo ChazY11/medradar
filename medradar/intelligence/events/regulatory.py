@@ -188,18 +188,22 @@ def _events_from_recall(rows: Iterable[dict], *, window: int) -> list[Event]:
         # 编号：product_res_number 是这条**产品记录**；res_event_number 是一次**召回行动**的号，
         # 一条行动可覆盖多条产品记录——旧代码在缺 product_res_number 时拿它当记录号，链接因此指向不存在的记录。
         number = str(row.get("product_res_number") or "").strip()
+        record_id = str(row.get("cfres_id") or "").strip()
         initiated = str(row.get("event_date_initiated") or "").strip()
         posted = str(row.get("event_date_posted") or "").strip()
         occurred = initiated or posted
         published = posted or initiated
         if not number or not occurred:
             continue
+        record_url = ("https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfres/res.cfm?id="
+                      + record_id) if record_id else (
+                          BASE.format(endpoint="recall") + f"?search=product_res_number:{number}")
         out.append(Event(
             event_type="safety_event",
-            title=f"{firm} 召回 {product[:56]}（{number}）",
-            summary=f"FDA 召回 · 原因：{row.get('root_cause_description') or '未列'} · {product[:120]}",
+            title=f"{firm} 召回 {product}（{number}）",
+            summary=f"FDA 召回 · 原因：{row.get('reason_for_recall') or row.get('root_cause_description') or '未列'} · {product[:120]}",
             entities=[Entity(name=firm or "（无企业名）", role="manufacturer", raw=firm)],
-            evidence=[Evidence(url=BASE.format(endpoint="recall") + f"?search=product_res_number:{number}",
+            evidence=[Evidence(url=record_url,
                                source_type="openfda_recall", published_at=published,
                                quote=(f"product_res_number={number}"
                                       f" event_date_initiated={initiated or 'NULL'}"
@@ -210,10 +214,15 @@ def _events_from_recall(rows: Iterable[dict], *, window: int) -> list[Event]:
             discovery_phase=_phase(occurred),
             extra={"recall_number": number, "window_days": window, "product": product,
                    "root_cause": row.get("root_cause_description"),
+                   "reason_for_recall": row.get("reason_for_recall"),
+                   "code_info": row.get("code_info"),
+                   "product_code": row.get("product_code"),
+                   "k_numbers": row.get("k_numbers"),
+                   "pma_numbers": row.get("pma_numbers"),
                    "event_date_initiated": initiated or None,
                    "event_date_posted": posted or None,
                    "recall_event_number": str(row.get("res_event_number") or "").strip() or None,
-                   "cfres_id": str(row.get("cfres_id") or "").strip() or None},
+                   "cfres_id": record_id or None},
         ))
     return out
 
