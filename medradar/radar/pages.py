@@ -5104,14 +5104,17 @@ def device_dossier(timeline: Any, *, query: str, store: Any = None,
         shape = _device_id_shape(query)
         # Two different misses. An identifier-shaped string that is absent is a coverage statement; anything
         # else was never an identifier, and "not in the register" would be a claim about nothing.
+        # 2026-12-14 — 这段话原来以「「X」不像 K 号、DI、DUNS 或产品码」开头：把一次没查到说成**输入不合格式**，
+        # 把责任推给读者。真实的失败原因是「这四个名字空间里都没有」，而读者能做的下一步有三条：换成英文类别词、
+        # 换成公司名、或直接查编号。文案改成先说我们查了什么，再给下一步，不再评判输入。
         shape_note = (f'<div class="gap"><b>「{esc(query)}」看起来是「{esc(shape)}」，但注册表里没有这个号码。</b>'
                       '注册表是 FDA 公开文件的镜像，没有这个号码意味着我们这边没有，'
                       '不代表 FDA 从未发出过它——只说明它不在本次镜像里。</div>'
                       if shape else
-                      f'<div class="gap"><b>「{esc(query)}」不像 K 号、DI、DUNS 或产品码。</b>'
-                      '已经按型号、品牌和公司名查过，也没有匹配。'
-                      '如果手上是完整注册名（英文），可以直接输入；'
-                      '中文公司名会先经别名表转换，再由公司名反查设备。</div>')
+                      f'<div class="gap"><b>没查到「{esc(query)}」。</b>'
+                      '已经按型号、品牌、公司名和产品码四条路都查过，都没有匹配。'
+                      '下一步可以试：换一个更常见的说法（例如把「血糖仪」换成「血糖监测」）、'
+                      '输入英文注册名、或者直接给编号（K 号 / DI / DUNS）。</div>')
         # ENG-248 实测：`?query=FARAPULSE` 只说「没有找到」，而库里躺着 10 条标题级研究——
         # UDI 里没有这个品牌名（器械按 FARAWAVE/FARADRIVE 注册）。
         # 「注册表没有这个名字」不等于「我们没有关于它的证据」，所以先把它有的摆出来。
@@ -13479,6 +13482,33 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
                 except Exception as error:  # noqa: BLE001 - a failed alias lookup is the old behaviour
                     quiet.note("render@3608", error)
                     substituted_from = ""
+            # 2026-12-14 — the company table above answers 「美敦力」; a **device-category** word (「起搏器」「血糖仪」) is a
+            # different question and fell through to 「没有找到」 here, while `/search` translated it and answered 56 hits.
+            # Measured: same word, two entrances, opposite answers — which reads as "the site search is broken".
+            # Try the category table too, after the company table (a company name is the more specific match),
+            # and record the substitution so the page says which English term it used.
+            if not timeline.refs and _looks_chinese(query):
+                try:
+                    from .aliases import lookup_category
+
+                    for hit in lookup_category(query):
+                        term = str(hit.get("english") or "")
+                        if not term:
+                            continue
+                        # A multi-word phrase sometimes resolves to nothing on this path while its head word hits
+                        # (measured: 「glucose meter」 returned no refs, 「glucose」 did). Try the phrase, then the head.
+                        attempts = [term] + ([term.split()[0]] if " " in term else [])
+                        for attempt in dict.fromkeys(attempts):
+                            candidate = build_view(store, attempt, limit=width, detail_for=1,
+                                                   corpus_root=corpus if corpus.is_dir() else None)
+                            if candidate.refs:
+                                timeline = candidate
+                                substituted_from = attempt
+                                break
+                        if timeline.refs:
+                            break
+                except Exception as error:  # noqa: BLE001 - a failed category lookup falls back to the miss page
+                    quiet.note("render@category", error)
             # Still nothing: offer the register's own spellings - but only when the name scan was cut
             # short by its time budget. Otherwise resolve() already looked at every brand, and this is a
             # second, slower way to learn the same nothing (measured: 2.5 s cold for an absent name).

@@ -6447,7 +6447,11 @@ def test_a_device_miss_distinguishes_an_absent_identifier_from_a_non_identifier(
     assert "不像 K 号" not in identifier
 
     other = device_dossier(Timeline(), query="zzzzq")
-    assert "不像 K 号" in other
+    # 2026-12-14：文案不再以「不像 K 号、DI、DUNS」开头 —— 那等于说读者**输入不合格式**，而真实的失败是
+    # 「四个名字空间里都没有」。断言的意图是「非编号形状要说明我们查过哪些路、并给下一步」，不是某句原话。
+    assert "没查到「zzzzq」" in other
+    assert "四条路" in other
+    assert "下一步可以试" in other
     assert "注册表里没有这个号码" not in other
 
 
