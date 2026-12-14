@@ -641,7 +641,14 @@ def pipeline_report(ledger: ObservationLedger, graph: TechnologyGraph) -> dict[s
         for row in ledger.raw("SELECT processing_state, COUNT(*) AS n FROM observation GROUP BY 1")
     }
     queue = ledger.queue_summary()
-    graph_summary = graph.summary()
+    try:
+        graph_summary = graph.summary()
+    except Exception as problem:  # noqa: BLE001
+        # 2026-12-14 第 54 轮：graph.summary() 改用 snapshot_cached，冷缓存时抛 SnapshotBuilding。
+        # 这份报告不因图谱正在重建而失败 —— graph 块标 pending。
+        if type(problem).__name__ != "SnapshotBuilding":
+            raise
+        graph_summary = None
     return {
         "counts": {
             "observations": counts.observations,
@@ -651,14 +658,14 @@ def pipeline_report(ledger: ObservationLedger, graph: TechnologyGraph) -> dict[s
         },
         "processing_state": states,
         "queue": queue,
-        "graph": {
+        "graph": ({
             "nodes": graph_summary["nodes"],
             "edges": graph_summary["edges"],
             "edges_by_type": graph_summary["edges_by_type"],
             "confirmations": graph_summary["confirmations"],
             "graph_version": graph_summary["graph_version"],
             "taxonomy_version": graph_summary["taxonomy_version"],
-        },
+        } if graph_summary is not None else {"pending": True, "reason": "graph snapshot is being rebuilt"}),
         "change_counts": ledger.change_counts(),
         "dedupe": dedupe_report(ledger, limit=5),
         "flow": ["ingest", "deduplicate", "classify", "resolve", "link", "publish"],

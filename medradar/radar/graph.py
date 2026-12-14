@@ -1103,7 +1103,11 @@ class TechnologyGraph:
 
     # ------------------------------------------------------------------- summary
     def summary(self) -> dict[str, Any]:
-        snapshot = self.query.snapshot()
+        # 2026-12-14 第 54 轮：这里原来直接 `snapshot()`，在生产上量到 34.6 秒 ——
+        # /api/radar/health 因此超时（公开 502，本机 curl 40s 也拿不到响应），而 system_status 其余部分只要 1.4s。
+        # 用 `snapshot_cached()`（与其它读路径一致：文件身份键 + 磁盘 pickle + 子进程重建），
+        # 冷缓存时它会抛 SnapshotBuilding，由调用方按已有约定回 503/跳过 → 不再阻塞 web 进程。
+        snapshot = self.query.snapshot_cached()
         by_type: dict[str, int] = {}
         for node in snapshot["nodes"]:
             by_type[node["node_type"]] = by_type.get(node["node_type"], 0) + 1
