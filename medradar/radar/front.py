@@ -241,6 +241,49 @@ def _front_recent_events(limit: int = 5) -> tuple[list[dict[str, str]], str]:
     return out, ""
 
 
+def _front_recent_papers(limit: int = 5) -> tuple[list[dict[str, str]], int, str]:
+    """文献栏的服务端兜底：近 1 天、准入判为 HIGH_RELEVANCE 的最新文献 —— JS 加载后会被替换。
+
+    2026-12-14。上一轮给事件栏加了兜底，文献栏还是骨架条。同一条口径：
+    record_type='publication' + admission_current.tier='HIGH_RELEVANCE' + 近 1 天（与 JS 查的
+    `/api/radar/feed?...scope=observed&tier=HIGH_RELEVANCE&admission_days=1` 一致）。
+    只读到有 admission_current 时才按 tier 过滤；那两处对不上时宁可不筛 tier 也不报错。
+    """
+    import os
+    import sqlite3
+
+    root = str(os.environ.get("MEDRADAR_RADAR_DIR") or "/srv/medradar/data/radar")
+    path = os.path.join(root, "radar.db")
+    try:
+        connection = sqlite3.connect(f"file:{path}?mode=ro", uri=True, timeout=10)
+        try:
+            has_admission = bool(connection.execute(
+                "SELECT 1 FROM sqlite_master WHERE type='table' AND name='admission_current'"
+            ).fetchone())
+            where = ("o.record_type = 'publication'"
+                     " AND o.first_observed_at >= datetime('now', '-1 day')"
+                     + (" AND a.tier = 'HIGH_RELEVANCE'" if has_admission else ""))
+            join = (" LEFT JOIN admission_current a ON a.observation_id = o.observation_id"
+                    if has_admission else "")
+            total = int(connection.execute(
+                "SELECT COUNT(*) FROM observation o" + join + " WHERE " + where).fetchone()[0])
+            rows = connection.execute(
+                "SELECT o.title, o.source_url, o.source, o.published_at, o.first_observed_at"
+                " FROM observation o" + join + " WHERE " + where
+                + " ORDER BY datetime(o.first_observed_at) DESC LIMIT ?",
+                (int(limit),)).fetchall()
+        finally:
+            connection.close()
+    except Exception as error:  # noqa: BLE001 - a missing ledger is not a reason to fail the page
+        return [], 0, type(error).__name__
+    out: list[dict[str, str]] = []
+    for title, url, source, published, observed in rows:
+        out.append({"title": str(title or ""), "url": str(url or ""),
+                    "source": str(source or ""), "date": str(published or "")[:10],
+                    "detected": str(observed or "")[:10]})
+    return out, total, ""
+
+
 def first_screen(*, counters: Sequence[tuple[str, int]] = (),
                   search_action: str = "/search") -> str:
     """The two-column front door. The shell is meaningful without JavaScript; the JS only fills it."""
@@ -277,6 +320,29 @@ def first_screen(*, counters: Sequence[tuple[str, int]] = (),
     else:
         _events_slot = '<p class="legend">近 1 天没有新事件（这是「这段时间没有」，不是「没有变化」）。</p>'
         _events_count = "0 条"
+    # 2026-12-14：文献栏的服务端兜底，口径与 JS 相同（publication + HIGH_RELEVANCE + 近 1 天）。
+    _paper_rows, _paper_total, _paper_error = _front_recent_papers(5)
+    if _paper_rows:
+        _pparts = []
+        for _row in _paper_rows:
+            _ptitle = esc(_row["title"])
+            _ptitle_html = (f'<a href="{esc(_row["url"])}" rel="noopener">{_ptitle}</a>'
+                            if _row.get("url") else _ptitle)
+            _pmeta = "".join([
+                f'<span class="pill">{esc(_row["source"])}</span>' if _row.get("source") else "",
+                f'<span>来源日期 {esc(_row["date"])}</span>' if _row.get("date") else "",
+                f'<span class="muted">发现于 {esc(_row["detected"])}</span>' if _row.get("detected") else "",
+            ])
+            _pparts.append(f'<li><span class="t">{_ptitle_html}</span><span class="meta">{_pmeta}</span></li>')
+        _papers_slot = f'<ul class="feed">{"".join(_pparts)}</ul>'
+        _papers_count = f'{len(_paper_rows)} 条'
+    elif _paper_error:
+        _papers_slot = ('<p class="legend">这一栏要 JavaScript 才能加载；未加载时可直接看 '
+                        '<a href="/research">研究记录</a> 或 <a href="/search">检索</a>。</p>')
+        _papers_count = "未取到"
+    else:
+        _papers_slot = '<p class="legend">近 1 天没有新收录的高相关文献。</p>'
+        _papers_count = "0 条"
     body = f"""
 <h1>一手变化，两栏并读</h1>
 <p class="legend">左栏是产业公开出版了什么，右栏是监管、专利、采购与安全通告里发生了什么。
@@ -293,11 +359,10 @@ def first_screen(*, counters: Sequence[tuple[str, int]] = (),
     <div class="colhead">
       <h2 id="col-papers">文献 · 近 24 小时</h2>
       <span class="why">新发现的高相关文献</span>
-      <span class="count">载入中</span>
+      <span class="count">{_papers_count}</span>
     </div>
     <div class="slot" aria-busy="true" aria-live="polite">
-      <div class="skel" style="width:88%"></div><div class="skel" style="width:64%"></div>
-      <div class="skel" style="width:79%"></div><div class="skel" style="width:71%"></div>
+      {_papers_slot}
     </div>
   </section>
   <section class="col" id="front-events" data-col="events" aria-labelledby="col-events">
