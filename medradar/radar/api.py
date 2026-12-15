@@ -584,14 +584,9 @@ def build_router(service: RadarService | None = None) -> APIRouter:
 
         def compute() -> dict[str, Any]:
             with svc.ledger() as ledger:
-                graph = None
-                if svc.paths.graph.is_file():
-                    graph = open_graph(svc.paths.graph, taxonomy, read_only=True)
-                try:
-                    return system_status(ledger, graph, taxonomy, data_dir=str(svc.paths.root))
-                finally:
-                    if graph is not None:
-                        graph.store.close()
+                # 2026-12-14 第 54 轮：graph.summary() 在生产量到 34.6 秒 —— /api/radar/health 公开 502、
+                # 本机 40s 也拿不到响应。健康度这一帧不再等它；图谱摘要走单独的 /graph/summary 端点。
+                return system_status(ledger, None, taxonomy, data_dir=str(svc.paths.root))
 
         # The status view is the most expensive read on the feed page (source state, latency
         # distribution, graph summary, resources). It only changes when a cycle or a source check
