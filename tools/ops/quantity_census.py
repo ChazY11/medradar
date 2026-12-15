@@ -142,6 +142,12 @@ def disambiguated(html: str, values: list[str]) -> str:
             if any(m in sentence for m in ("不是", "而非")) and not re.search(
                     r"(?:不是|而非)[^\d]{0,6}\d", sentence):
                 continue
+            # 第 946 轮：「注册表里有」「扫过」「还差」同样是对比词，必须邻接数字
+            # （「注册表里有 5,229 个」）才算对比；句「946 个产品码。注册表里有 5,229 个」
+            # 里对比词在另一分句，不得把两个数判为说清。
+            if any(m in sentence for m in ("注册表里有", "扫过", "还差")) and not re.search(
+                    r"(?:注册表里有|扫过|还差)[^\d]{0,6}\d", sentence):
+                continue
             return sentence.strip()[:160]
     return ""
 
