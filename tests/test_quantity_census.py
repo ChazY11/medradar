@@ -17,3 +17,18 @@ def test_disambiguated_zhucebiao_next_to_number_still_counts():
     """「注册表里有 5,229」是真正的对比，必须仍被判为说清。"""
     html = "<p>946 个产品码，注册表里有 5,229 个。</p>"
     assert disambiguated(html, ["946", "5,229"]) != "", "「注册表里有」邻接数字应仍算说清"
+
+
+def test_disambiguated_saoguo_and_haicha_must_touch_a_number():
+    """「扫过」「还差」是对比词，必须邻接数字；在另一分句里不得把两个数判为说清。
+
+    第 947 轮：第 946 轮把这两个词纳入邻接规则，但测试只覆盖「注册表里有」。
+    """
+    assert disambiguated("<p>946 个产品码。扫过 5,229 个。</p>", ["946", "5,229"]) == ""
+    assert disambiguated("<p>960 条专利。还差 2,040 条。</p>", ["960", "2,040"]) == ""
+
+
+def test_disambiguated_saoguo_and_haicha_next_to_number_still_counts():
+    """「扫过 5,229」「还差 2,040」是真正的对比，必须仍被判为说清。"""
+    assert disambiguated("<p>946 个产品码，扫过 5,229 个。</p>", ["946", "5,229"]) != ""
+    assert disambiguated("<p>专利覆盖 960 / 3,000 条，还差 2,040 条。</p>", ["960", "2,040"]) != ""
