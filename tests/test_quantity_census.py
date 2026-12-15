@@ -45,3 +45,20 @@ def test_disambiguated_fenbie_must_touch_a_number():
 def test_disambiguated_fenbie_next_to_number_still_counts():
     """「分别 946 与 5,229」是真正的对比，必须仍被判为说清。"""
     assert disambiguated("<p>产品码分别 946 与 5,229 个。</p>", ["946", "5,229"]) != ""
+
+
+def test_disambiguated_without_marker_returns_empty():
+    """同一句里出现两个数、但没有任何对比词时，不得判为说清（返回空串）。
+
+    第 984 轮：disambiguated() 的契约是「没有被说清就返回空串」，但既有测试只覆盖
+    各对比词的邻接规则，没有一条断言「无对比词 → 空串」。若有人把
+    `any(marker in sentence)` 改成无条件返回，现有测试全绿，含混会被静默记进
+    ambiguous_explained。
+    """
+    html = "<p>946 个产品码，5,229 个注册证。</p>"
+    assert disambiguated(html, ["946", "5,229"]) == "", "无对比词不得判为说清"
+
+
+def test_disambiguated_single_value_returns_empty():
+    """只有一个值时没有「两个口径」可比，必须返回空串。"""
+    assert disambiguated("<p>946 个产品码，扫过 5,229 个。</p>", ["946"]) == ""
