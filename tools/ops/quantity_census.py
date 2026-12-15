@@ -137,6 +137,11 @@ def disambiguated(html: str, values: list[str]) -> str:
             # 句「946 个产品码。分别统计 5,229 个」里「分别」在另一分句，不得把两个数判为说清。
             if "分别" in sentence and not re.search(r"分别[^\d]{0,6}\d", sentence):
                 continue
+            # 第 945 轮：「不是」「而非」也是对比词，同样必须邻接数字（「不是 5,229」），
+            # 句「946 个产品码。不是 5,229 个」里对比词在另一分句，不得把两个数判为说清。
+            if any(m in sentence for m in ("不是", "而非")) and not re.search(
+                    r"(?:不是|而非)[^\d]{0,6}\d", sentence):
+                continue
             return sentence.strip()[:160]
     return ""
 
