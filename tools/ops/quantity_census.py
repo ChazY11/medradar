@@ -133,6 +133,10 @@ def disambiguated(html: str, values: list[str]) -> str:
         present = [v for v in wanted if re.search(rf"(?<![\d,]){re.escape(v)}(?![\d,])", sentence)]
         # 必须覆盖**全部** wanted 值：三个值只出现两个时，第三个的含混仍未被说清。
         if len(present) == len(wanted) and any(marker in sentence for marker in _DISAMBIGUATORS):
+            # 第 944 轮：「分别」是分配词，必须紧跟数字（「分别 946 与 5,229」）才算对比；
+            # 句「946 个产品码。分别统计 5,229 个」里「分别」在另一分句，不得把两个数判为说清。
+            if "分别" in sentence and not re.search(r"分别[^\d]{0,6}\d", sentence):
+                continue
             return sentence.strip()[:160]
     return ""
 
