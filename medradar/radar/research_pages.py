@@ -50,14 +50,20 @@ def _looks_like_event_id(value: str) -> bool:
     """
     from urllib.parse import urlparse
 
+    text = str(value or "").strip()
+    if not text:
+        return False
     try:
-        parsed = urlparse(str(value))
+        parsed = urlparse(text)
     except ValueError:
         return False
     if parsed.scheme in ("http", "https"):
         return False
     host = (parsed.hostname or "")
-    return "." not in host
+    if "." in host:
+        return False
+    # 纯编号（如 2024-1234）没有主机名；带路径的编号（2024-1234/foo）同样不是 URL。
+    return bool(text)
 
 
 def _source_url_reason(value: Any) -> str:
