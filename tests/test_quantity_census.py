@@ -32,3 +32,16 @@ def test_disambiguated_saoguo_and_haicha_next_to_number_still_counts():
     """「扫过 5,229」「还差 2,040」是真正的对比，必须仍被判为说清。"""
     assert disambiguated("<p>946 个产品码，扫过 5,229 个。</p>", ["946", "5,229"]) != ""
     assert disambiguated("<p>专利覆盖 960 / 3,000 条，还差 2,040 条。</p>", ["960", "2,040"]) != ""
+
+
+def test_disambiguated_fenbie_must_touch_a_number():
+    """「分别」是分配词，必须紧跟数字；在另一分句里不得把两个数判为说清。
+
+    第 944 轮加了这条规则，但测试只覆盖了「注册表里有」「扫过」「还差」。
+    """
+    assert disambiguated("<p>946 个产品码。分别统计 5,229 个。</p>", ["946", "5,229"]) == ""
+
+
+def test_disambiguated_fenbie_next_to_number_still_counts():
+    """「分别 946 与 5,229」是真正的对比，必须仍被判为说清。"""
+    assert disambiguated("<p>产品码分别 946 与 5,229 个。</p>", ["946", "5,229"]) != ""
