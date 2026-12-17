@@ -48,9 +48,11 @@ const good = nodes.get('[data-col="events"] .slot');
 assert.equal(failed.busy,false);
 assert.equal(good.busy,false);
 assert.match(failed.innerHTML,/503/);
-assert.match(good.innerHTML,/K 号 K123456/);
-assert.match(good.innerHTML,/A&amp;B/);
-assert.doesNotMatch(good.innerHTML,/javascript:/);
+// A single event becomes the lead rather than being duplicated in the lower stream.
+const eventText = good.innerHTML + nodes.get('[data-front-lead]').innerHTML;
+assert.match(eventText,/K 号 K123456/);
+assert.match(eventText,/A&amp;B/);
+assert.doesNotMatch(eventText,/javascript:/);
 assert.match(nodes.get('[data-col="events"] .count').textContent,/1 \/ 4/);
 assert.doesNotMatch(nodes.get('[data-col="papers"] .count').textContent,/载入中/);
 """
