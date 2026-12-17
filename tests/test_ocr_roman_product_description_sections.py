@@ -25,3 +25,14 @@ def test_lowercase_roman_i_ocr_heading_is_accepted():
     )
     sections = split_sections(text)
     assert sections.get("device_description"), sections
+
+
+def test_ocr_roman_heading_without_a_period_is_accepted():
+    text = (
+        "vi Product Description\n"
+        "The CD HORIZON Spinal System has rods, hooks, screws and connecting components "
+        "for posterior spinal fixation.\n"
+    )
+    sections = split_sections(text)
+    assert sections.get("device_description"), sections
+    assert SECTION_PARSER_VERSION >= 6

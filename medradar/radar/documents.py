@@ -115,9 +115,10 @@ SECTION_MIN_CHARS = 40
 #:     3  `B. Device Name:` / `C. Predicate Device:` — measured on the summary inside `K183524.pdf`
 #:     4  bare-number European headings (`2 Device name :`) and `Section XI.` labels — measured on `K101791`
 #:        (ROSA Surgical Device, 20,201 characters that produced no sections) and `K101039` (Shimadzu)
-SECTION_PARSER_VERSION = 5
-# 5: OCR'd pre-2013 scans use `VI. Product Description` / `Vi. Product Description`;
-#    accept a bare roman numeral label and the product-description spelling.
+SECTION_PARSER_VERSION = 6
+    # 5: OCR'd pre-2013 scans use `VI. Product Description` / `Vi. Product Description`;
+    #    accept a bare roman numeral label and the product-description spelling.
+    # 6: OCR also drops the separator (`vi Product Description`, measured on K102807).
 
 #: Lines that are form instructions rather than a manufacturer's statement.
 _FORM_SCAFFOLDING = re.compile(
@@ -137,7 +138,7 @@ _HEADING_RE = re.compile(
     #
     # A bare number is only a heading when a known heading word follows, because the alternation below is what
     # must match next; `2 of 3` and `4 5 mm` cannot.
-    r"^\s*(?:(?:(?:\d{1,2}|[A-Z]|[IVXLC]{2,}|[IVXLC][ivxlc]+)[.)]|(?:\d{1,2}|Section\s+[IVXLC]+\.?))\s+)?(?P<heading>"
+    r"^\s*(?:(?:(?:\d{1,2}|[A-Z])[.)]|[IVXLC]{2,}[.)]?|(?:\d{1,2}|Section\s+[IVXLC]+\.?))\s+)?(?P<heading>"
     + "|".join(p for _, p in SECTION_PATTERNS)
     + r")\s*(?:\((?:[A-Za-z][A-Za-z .]{0,14})\))?\s*:?[ \t]*(?P<inline>.*)$",
     re.IGNORECASE | re.MULTILINE,
