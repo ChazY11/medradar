@@ -81,9 +81,13 @@ def _needs_ocr(payload: dict, text_path: Path | None = None) -> bool:
         # under 200 bytes is not a reading of anything.
         if text_path is not None:
             try:
-                if text_path.stat().st_size >= 200:
-                    return False
+                size = text_path.stat().st_size
             except OSError:
+                return False
+            # A real OCR write carries ocr_pages/ocr_dpi provenance; a short OCR text (e.g.
+            # K161679, 94 chars) is already read and must not be retried every run. An old
+            # bare text_source=ocr claim (<200 bytes, no provenance) keeps the old retry rule.
+            if (payload.get("ocr_pages") and size > 0) or size >= 200:
                 return False
         else:
             return False
