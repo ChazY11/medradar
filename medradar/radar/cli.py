@@ -1051,7 +1051,9 @@ def cmd_research_enqueue(args) -> int:
     paths = radar_paths(args.data_dir)
     ensure_research_tables(paths.ledger)
     forced = getattr(args, "subject", None)
-    items = research_candidates(paths.ledger, limit=args.limit, since_days=args.days)
+    existing = research_queue.task_subjects(str(paths.ledger))
+    items = research_candidates(paths.ledger, limit=args.limit, since_days=args.days,
+                                exclude_subjects=existing)
     if forced:
         # **重渲染档不该依赖「窗口内有没有新事件」。** 实测 2026-12-12：`K263887` 已抽出规格数值，
         # 但重排时 `research-enqueue` 找不到候选（它 90 天内没有新事件），于是那份档案永远停在旧样子。
