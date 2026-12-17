@@ -34,10 +34,15 @@ def pma_parts(value: str) -> tuple[str, str | None] | None:
     return base, supplement if supplement.startswith("S") else "S" + supplement
 
 
-def pma_record_url(base: str, supplement: str | None = None) -> str:
-    """FDA PMA detail URL, including the supplement suffix when present (#572)."""
+def pma_identifier(base: str, supplement: str | None = None) -> str:
+    """The FDA concatenated PMA identifier (P230035S008), not the colon display form."""
     suffix = str(supplement or "").strip().upper()
     if suffix and not suffix.startswith("S"):
         suffix = "S" + suffix
+    return str(base or "").strip().upper() + suffix
+
+
+def pma_record_url(base: str, supplement: str | None = None) -> str:
+    """FDA PMA detail URL, including the supplement suffix when present (#572)."""
     return ("https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfPMA/pma.cfm?id="
-            + str(base or "").strip().upper() + suffix)
+            + pma_identifier(base, supplement))

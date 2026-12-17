@@ -30,6 +30,7 @@ _module = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(_module)
 pma_parts = _module.pma_parts
 pma_record_url = _module.pma_record_url
+pma_identifier = _module.pma_identifier
 
 
 def test_the_concatenated_fda_form_is_parsed():
@@ -67,3 +68,6 @@ def test_the_fda_record_link_keeps_the_supplement():
     assert pma_record_url("P240009", "S006").endswith("pma.cfm?id=P240009S006")
     assert pma_record_url("P230035", "008").endswith("pma.cfm?id=P230035S008")
     assert pma_record_url("P230035", None).endswith("pma.cfm?id=P230035")
+    assert pma_identifier("P230035", "S008") == "P230035S008"
+    assert pma_identifier("P240009", "S006") == "P240009S006"
+    assert pma_identifier("P230035", None) == "P230035"
