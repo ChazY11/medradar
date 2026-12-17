@@ -4,7 +4,7 @@ from __future__ import annotations
 import json
 import sqlite3
 
-from medradar.radar.research_pages import count, event_type_counts, index_body, reports
+from medradar.radar.research_pages import count, detail_body, event_type_counts, index_body, reports
 
 
 def _db(tmp_path):
@@ -53,3 +53,11 @@ def test_all_events_count_includes_subjects_missing_intel_event(tmp_path):
     assert "全部事件（3）" in html
     assert "安全事件（1）" in html and "监管审批（1）" in html
     assert count(db, kind="event", event_type="safety_event") == 1
+
+
+def test_event_detail_shows_event_type_label(tmp_path):
+    db = _db(tmp_path)
+    html = detail_body(db, "ev_b")
+    assert html is not None
+    assert "事件类型 监管审批" in html
+    assert "事件类型" not in (detail_body(db, "K1") or "事件类型")
