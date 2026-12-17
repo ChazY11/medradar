@@ -287,9 +287,28 @@ def _total(data: Any) -> int:
 
 
 def _max_posted(rows: Sequence[Mapping[str, Any]]) -> str | None:
-    dates = [str(row.get("event_date_posted") or "").strip() for row in rows]
-    dates = [value for value in dates if value]
-    return max(dates) if dates else None
+    """Newest posted date the source can have covered, as an inclusive date.
+
+    openFDA sometimes carries a row whose ``event_date_posted`` lies in the future (a
+    recall filed under a later year).  That row's own date is still stored as published,
+    but it is not evidence that we covered that day: the incremental window stops at
+    today, so the coverage watermark must stop there too.  Measured in production on
+    2026-12-17: one such row pushed ``openfda_recall`` to 2027-01-09 (23 days ahead),
+    which made the health probe report UNHEALTHY every 30 seconds and kept the source
+    from ever healing because watermark merging only takes the maximum.
+    """
+    today = utc_today()
+    dates: list[date] = []
+    for row in rows:
+        raw = str(row.get("event_date_posted") or "").strip()
+        if not raw:
+            continue
+        try:
+            posted = date.fromisoformat(raw[:10])
+        except ValueError:
+            continue
+        dates.append(min(posted, today))
+    return max(dates).isoformat() if dates else None
 
 
 def _next_cursor(skip: int, seen: int, total: int, page_size: int) -> str | None:

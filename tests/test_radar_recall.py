@@ -22,6 +22,7 @@ from medradar.radar.adapter import CollectContext, run_source, usable_incrementa
 from medradar.radar.adapters.openfda_recall import (
     BACKFILL_START,
     OpenFDARecallAdapter,
+    _max_posted,
     _window_start,
 )
 from medradar.radar.intelligence import event_identity
@@ -238,6 +239,35 @@ def test_a_first_run_collects_the_inventory_and_the_window(tmp_path: Path):
         # medradar/radar/watermark.py for why every watermark now means the same thing.
         assert state["watermark"] == "2026-10-02"
         assert state["enabled"] == 1
+    finally:
+        ledger.close()
+
+
+def test_a_future_posted_date_never_becomes_a_future_watermark(tmp_path: Path):
+    from medradar.radar.watermark import utc_today
+
+    today = utc_today()
+    future = (today + timedelta(days=40)).isoformat()
+    # The date helper itself must not return a future day.
+    assert _max_posted([{"event_date_posted": future}]) == today.isoformat()
+    assert _max_posted([{"event_date_posted": "2026-10-01"}]) == "2026-10-01"
+    assert _max_posted([{"event_date_posted": "not-a-date"}]) is None
+
+    taxonomy = load_taxonomy(str(CONFIG_DIR))
+    adapter = OpenFDARecallAdapter(taxonomy, product_codes=("MHX",))
+    ledger = ObservationLedger(tmp_path / "radar.db")
+    try:
+        fetcher = FakeFetcher([_row(event_date_posted=future)])
+        result = run_source(adapter, CollectContext(
+            fetcher=fetcher, ledger=ledger, adapter_version=adapter.adapter_version,
+            log=lambda _m: None))
+        assert result["status"] == "OK"
+        state = ledger.get_source_state("openfda_recall")
+        # Inclusive record date today -> exclusive stored bound tomorrow (within the 1-day grace).
+        assert state["watermark"] == (today + timedelta(days=1)).isoformat()
+        # The upstream record's own (future) publication date is preserved, not rewritten.
+        row = ledger.one("SELECT published_at FROM observation WHERE source='openfda_recall'")
+        assert row["published_at"] == future
     finally:
         ledger.close()
 
