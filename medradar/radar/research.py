@@ -871,7 +871,9 @@ def event_research(radar_db: str | Path, reference_db: str | Path, event_id: str
         event_section = _section("event", "事件事实", PRESENT, facts=facts, evidence=[event_evidence])
         issuer = str(event_extra.get("issuer") or "").strip() if isinstance(event_extra, dict) else ""
         company_hint = str(event_extra.get("company") or "").strip() if isinstance(event_extra, dict) else ""
-        raw_names = [issuer, company_hint] + [
+        company_key = str(event_extra.get("company_key") or "").strip() if isinstance(event_extra, dict) else ""
+        company_key = " ".join(company_key.replace("_", " ").replace("-", " ").split())
+        raw_names = [issuer, company_hint, company_key] + [
             str(entity.get("name") or "").strip() for entity in entities
             if str(entity.get("role") or "").lower() not in ("regulator", "notice", "contract", "buyer")]
         names: list[str] = []
@@ -930,8 +932,8 @@ def event_research(radar_db: str | Path, reference_db: str | Path, event_id: str
                 company = str(entity.get("name") or "").strip() or None
                 if company:
                     break
-        if not company and (issuer or company_hint):
-            company = issuer or company_hint
+        if not company and (issuer or company_hint or company_key):
+            company = issuer or company_hint or company_key
         if not company and names:
             company = names[0]
         patents = _patents_section(store, company)
