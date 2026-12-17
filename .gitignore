@@ -6,6 +6,10 @@ data/
 out/
 _logs/
 .playwright-mcp/
+# 常驻 agent 自己的运行台账（tools/ops/agent_loop.py 每轮写一份 round-*.md 与 usage.jsonl）。
+# 从入库，也绝不能入库：里面有整轮提示与工具输出。此前只有 `_logs/`（下划线）被忽略，
+# 真正的 `logs/agent/` 是未跟踪文件，每次跑 check_licence.py 都因「untracked data file」报 FAIL。
+logs/
 
 # python
 __pycache__/

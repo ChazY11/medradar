@@ -185,6 +185,10 @@ def measure(db: str, *, phase: str | None = None) -> dict:
         "by_source": [dict(source=source, **summary(values))
                       for source, values in sorted(per_source.items(),
                                                    key=lambda kv: -len(kv[1]))],
+        # 旧行按源声明时区纠正的条目必须回到报告里：main() 只在 `corrected` 存在时打印
+        # 「已按源声明时区纠正 N 条旧行」。此前 corrected_rows 收集了却没放进返回值，
+        # 于是文本报告那段是死代码、--json 也看不到哪些行被改过。
+        "corrected": corrected_rows,
         "negative": sorted(negative, key=lambda item: item["hours"]),
         "fastest": sorted(samples, key=lambda item: item["hours"])[:10],
         "by_network": by_network(samples),
