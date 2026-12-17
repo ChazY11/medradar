@@ -497,7 +497,7 @@ def _ref_from_corpus(corpus_root: str | Path | None, k_number: str) -> DeviceRef
                   or str(entry.get("device_name") or "").strip() or None)
     product_code = (str(info.get("product_code") or "").strip()
                     or str(entry.get("product_code") or "").strip())
-    product_codes = [product_code] if product_code else []
+    product_codes = [part.strip() for part in re.split(r"[,;/]", product_code) if part.strip()]
     return DeviceRef(
         device_key=f"510k:{k_number}",
         di=None,
