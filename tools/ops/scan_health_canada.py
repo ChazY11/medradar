@@ -109,6 +109,9 @@ def main(argv: list[str] | None = None) -> int:
     live = sum(1 for event in events if event.discovery_phase == "live")
     archived = sum(1 for event in events if (event.extra or {}).get("archived"))
     print(f"  Health Canada 器械召回 {len(events)} 条（{args.days} 天窗口）· live {live} · 已归档 {archived}")
+    # scan_events.sh's `step` parser reads found from `合计 N 命中` (or `去重后 N 条`).
+    # Without this line the ledger recorded found=0 for a scan that returned 2 events.
+    print(f"  合计 {len(events)} 命中")
     for event in sorted(events, key=lambda e: e.event_date or "", reverse=True)[:5]:
         print(f"    {event.event_date or '无日期'} [{event.event_type}] {event.title[:70]}")
 
