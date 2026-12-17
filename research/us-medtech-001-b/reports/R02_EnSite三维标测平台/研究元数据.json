@@ -1,0 +1,13 @@
+{
+  "schema": "medradar.research.metadata.v1",
+  "report_id": "R02",
+  "title": "Abbott EnSite 三维标测平台：磁电融合、全极信号与开放式工作流",
+  "subjects": ["Abbott", "St. Jude Medical", "EnSite X", "EnSite Precision", "Advisor HD Grid", "EnSite OT", "Volt PFA"],
+  "regulatory_ids": ["K160210", "K201181", "K202066", "K213364", "K223094", "K241372", "K242016", "K251234", "K251463", "K260212", "P250022", "Z-0111-2026"],
+  "evidence_ids": ["R02-E001", "R02-E002", "R02-E003", "R02-E004", "R02-E005", "R02-E006", "R02-E007", "R02-E008", "R02-E009", "R02-E010", "R02-E011", "R02-E012", "R02-E013", "R02-E014", "R02-E015", "R02-E016", "R02-E017", "R02-E018", "R02-E019", "R02-E020", "R02-E021", "R02-E022", "R02-E023", "R02-E024", "R02-E025", "R02-E026", "R02-E027", "R02-E028", "R02-E029", "R02-E030", "R02-E031", "R02-E032", "R02-E033", "R02-E034", "R02-E035", "R02-E036", "R02-E037", "R02-E038"],
+  "medradar_sources": [{"url": "https://medradar.icu/research?q=EnSite", "result": "0 direct records; coverage gap only"}],
+  "research_gaps": ["OT数值实现与源代码未公开", "磁传感器完整误差模型和导管BOM未公开", "最新K261729功能细节未获足够公开摘要", "缺乏不同标测平台长期随机结局对照", "专利法律状态与FTO未评价"],
+  "generated_files": ["报告.md", "报告.pdf", "证据清单.jsonl", "研究元数据.json"],
+  "evidence_cutoff": "2026-12-17",
+  "branch": "research/us-medtech-001-b"
+}
