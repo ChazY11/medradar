@@ -337,6 +337,9 @@ EVIDENCE_TABLE_ZH = {
     "bulk_patent_assignee": "专利受让人（批量）",
     "fda_document": "FDA 归档文档",
     "paper_device_link": "论文与器械的关联",
+    "maude_failure_index": "MAUDE 失效/不良事件索引（产品代码级）",
+    "corpus510k": "归档 510(k) 摘要语料",
+    "pdf_link_check": "FDA 原件链接核验记录",
 }
 
 
