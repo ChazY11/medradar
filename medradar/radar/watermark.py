@@ -122,4 +122,20 @@ def utc_today() -> dt.date:
     return dt.datetime.now(dt.timezone.utc).date()
 
 
+def clamp_future(value: Any, *, today: dt.date | None = None) -> Any:
+    """Clamp a future watermark to today's UTC date, preserving past/current values."""
+    moment = parse(value)
+    if moment is None:
+        return value
+    ref = today or utc_today()
+    if isinstance(moment, dt.datetime):
+        if moment.tzinfo is None:
+            moment = moment.replace(tzinfo=dt.timezone.utc)
+        if moment > dt.datetime.now(dt.timezone.utc):
+            return ref.isoformat()
+    elif moment > ref:
+        return ref.isoformat()
+    return value
+
+
 __all__ = ["as_exclusive", "covered_through", "lead_days", "parse", "utc_today"]

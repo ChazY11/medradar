@@ -46,6 +46,7 @@ from .http import (
     Refused,
 )
 from .ledger import ObservationLedger
+from .watermark import clamp_future
 from .records import (
     CHANGE_NEW,
     CHANGE_UPDATED,
@@ -517,6 +518,9 @@ def run_source(adapter: SourceAdapter, ctx: CollectContext, *, resume: bool = Tr
     watermark_after = watermark_before
     if not ctx.dry_run and status in (RUN_OK, RUN_PARTIAL):
         merged = _max_moment([watermark_before, *scope_watermarks.values()]) if scope_watermarks else watermark_before
+        # A legacy future watermark survives max-merge and makes health UNHEALTHY; clamp only
+        # after a successful/partial run so the stored claim can heal (measured openfda 2026-12-19).
+        merged = clamp_future(merged)
         persisted_state = dict(ctx.adapter_state or {})
         if merged != watermark_before or persisted_state:
             # Only an all-inclusive merge is shifted: a window end already means the exclusive
