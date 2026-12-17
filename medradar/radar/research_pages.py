@@ -264,6 +264,13 @@ def index_body(ledger_path: str | Path, *, limit: int = 50, needle: str = "",
     kind = kind if kind in ("device", "event") else ""
     rows = reports(ledger_path, limit=limit, needle=needle, offset=offset, kind=kind)
     total = count(ledger_path, needle=needle, kind=kind)
+    try:
+        kind_counts = {"": count(ledger_path, needle=needle),
+                       "device": count(ledger_path, needle=needle, kind="device"),
+                       "event": count(ledger_path, needle=needle, kind="event")}
+    except sqlite3.OperationalError:
+        # Legacy/simplified test ledgers may predate the kind column; counts stay unknown rather than failing the list.
+        kind_counts = {"": total, "device": 0, "event": 0}
     wanted = " ".join(str(needle or "").split())
     def _href(target_kind: str = "", target_page: int = 0) -> str:
         parts: list[str] = []
@@ -294,7 +301,8 @@ def index_body(ledger_path: str | Path, *, limit: int = 50, needle: str = "",
     from .research_experience import render_index
 
     tabs = '<p class="small">类型：' + ' · '.join(
-        (f'<b>{label}</b>' if target == kind else f'<a href="{_href(target)}">{label}</a>')
+        ((f'<b>{label}</b>' if target == kind else f'<a href="{_href(target)}">{label}</a>')
+         + f'（{kind_counts[target]}）')
         for target, label in (("", "全部"), ("device", "设备研究"), ("event", "事件研究"))) + '</p>'
     return render_index(rows, total=total, needle=needle, offset=offset, limit=limit,
                         kind=kind, context_html=tabs + quality_lines)
