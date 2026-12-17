@@ -122,8 +122,20 @@ trap 'rm -rf "$STAGE"' EXIT INT TERM
 tar -xzf "$TARBALL" -C "$STAGE"
 for tree in medradar tools docs deploy tests config; do
     [ -d "$STAGE/$tree" ] || continue
-    rm -rf "$RELEASE/$tree"
-    mv "$STAGE/$tree" "$RELEASE/$tree"
+    # Never delete the live tree first: a running worker can write __pycache__ into it
+    # during rm (measured 2026-12-17: 'rm: cannot remove .../medradar: Directory not empty'
+    # left a release with only __pycache__ while DEPLOYED_SHA advanced). Rename the old
+    # tree aside, then atomically move the staged tree into place; clean the old copy
+    # best-effort afterwards without failing the deploy.
+    OLD="$RELEASE/.old-$tree-$$"
+    if [ -e "$RELEASE/$tree" ]; then
+        mv "$RELEASE/$tree" "$OLD" || exit 3
+    fi
+    if ! mv "$STAGE/$tree" "$RELEASE/$tree"; then
+        if [ -e "$OLD" ]; then mv "$OLD" "$RELEASE/$tree" || true; fi
+        exit 3
+    fi
+    rm -rf "$OLD" 2>/dev/null || true
 done
 for tree in medradar tools docs deploy tests config; do
     [ -d "$RELEASE/$tree" ] && chown -R medradar:medradar "$RELEASE/$tree"
