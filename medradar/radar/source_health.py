@@ -56,6 +56,16 @@ def is_event_number(value: str) -> bool:
     return bool(re.fullmatch(r"[A-Za-z]{1,4}[-]?[0-9][0-9A-Za-z-]{2,20}", text))
 
 
+def failure_counter_label(item: dict) -> str:
+    """Human label for consecutive_failures; a BLOCKED source's count is historical, not active retries."""
+    failures = item.get("consecutive_failures")
+    if failures is None:
+        return "—"
+    if str(item.get("access_state") or "") == "BLOCKED":
+        return f"历史失败 {int(failures)} 次（访问策略已停用，不再调度）"
+    return f"连续失败 {int(failures)} 次"
+
+
 def is_fda_source_url(url: str) -> bool:
     """#790：原件链接是否可核验——主机在白名单内，且带非空 source_url 参数。
 

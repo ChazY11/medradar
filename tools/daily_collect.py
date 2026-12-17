@@ -432,7 +432,7 @@ def source_sec_8k(names: dict[str, str] | None = None) -> list[dict[str, Any]]:
     return out
 
 
-def source_openfda_510k(since: str) -> list[dict[str, Any]]:
+def source_openfda_510k(since: str, until: str | None = None) -> list[dict[str, Any]]:
     """Primary: the clearance itself, with its own decision date and its K number as identity.
 
     Measured 2026-12-06: openFDA's date-range search syntax (`decision_date:[20260101+TO+20261231]`) did not answer
@@ -458,12 +458,13 @@ def source_openfda_510k(since: str) -> list[dict[str, Any]]:
     # Thirty days, not fourteen: measured 2026-12-07, a fourteen-day cutoff landed one day past the newest decision in
     # a feed that had been silent for fifteen days, and the lane reported 0. See the docstring for the three readings.
     cutoff = (dt.date.fromisoformat(since) - dt.timedelta(days=CLEARANCE_LOOKBACK_DAYS)).isoformat()
+    end = until or since
     out = []
     dataset_updated = str((payload.get("meta") or {}).get("last_updated") or "")[:10]
     for row in payload.get("results") or []:
         k = str(row.get("k_number") or "").strip()
         decided = str(row.get("decision_date") or "").strip()
-        if not k or not decided or decided < cutoff:
+        if not k or not decided or decided < cutoff or decided > end:
             continue
         applicant = str(row.get("applicant") or "").strip()
         device = str(row.get("device_name") or "").strip()
@@ -559,6 +560,7 @@ def source_clinicaltrials(since: str, until: str | None = None) -> list[dict[str
         back = (_dt.date.fromisoformat(since) - _dt.timedelta(days=TRIAL_LOOKBACK_DAYS)).isoformat()
     except ValueError:
         back = since
+    end = until or since
     # Round 525. **The trial lane was carrying drug trials into a device brief.**
     #
     # Measured 2026-12-09: of the day's two `trial` items, one was 「Comparison of Monitoring Systems During Sleep」 and
@@ -570,7 +572,7 @@ def source_clinicaltrials(since: str, until: str | None = None) -> list[dict[str
     # **HTTP 400** — measured, and it would have taken the whole lane down at 07:00 with no brief-side warning beyond a
     # failed source. `urllib.parse.quote` encodes the brackets, which the API accepts.
     url = ("https://clinicaltrials.gov/api/v2/studies?pageSize=50&filter.advanced="
-           + urllib.parse.quote(f"AREA[StudyFirstPostDate]RANGE[{back},MAX] AND AREA[InterventionType]DEVICE"))
+           + urllib.parse.quote(f"AREA[StudyFirstPostDate]RANGE[{back},{end}] AND AREA[InterventionType]DEVICE"))
     status, raw = _get(url)
     if status != 200:
         raise RuntimeError(f"HTTP {status}")
@@ -590,13 +592,16 @@ def source_clinicaltrials(since: str, until: str | None = None) -> list[dict[str
         # 2026-12-07: four different `since` values all produced rows with `published_raw = ''`. An undated row cannot
         # be age-labelled, and the daily brief's own 「这条不是 X 的」 notice depends on that date.
         status_module = (proto.get("statusModule") or {})
+        published = str(status_module.get("studyFirstPostDateStruct", {}).get("date") or "")
+        if published and published[:10] > end:
+            continue
         out.append({
             "source": "ClinicalTrials.gov",
             "source_kind": "trial",
             "title": title or nct,
             "summary": f"申办方 {sponsor}" if sponsor else "",
             "url": f"https://clinicaltrials.gov/study/{nct}",
-            "published_raw": str(status_module.get("studyFirstPostDateStruct", {}).get("date") or ""),
+            "published_raw": published,
             "kind": "trial",
             "nct_id": nct,
             "company": sponsor,
@@ -818,7 +823,7 @@ def source_mhra(since: str, until: str | None = None) -> list[dict[str, Any]]:
     # query="" on purpose: ilter_format=medical_safety_alert already selects the alert type, and the
     # keyword filter only removed the notices whose titles happen not to use the word (see 572b above).
     events = _mhra.collect(days=days, limit=MHRA_SURFACE, query="")
-    return _regulator_items(events, label="英国 MHRA", prefix="mhra")
+    return _bounded_daily_items(_regulator_items(events, label="英国 MHRA", prefix="mhra"), until or since)
 
 
 def source_openfda_recall(since: str, until: str | None = None) -> list[dict[str, Any]]:
@@ -1028,7 +1033,13 @@ def source_health_canada(since: str, until: str | None = None) -> list[dict[str,
         span = 0
     days = max(HEALTH_CANADA_LOOKBACK_DAYS, span + 1)
     events = _hc.collect(days=days)
-    return _regulator_items(events, label="加拿大卫生部", prefix="hc")
+    return _bounded_daily_items(_regulator_items(events, label="加拿大卫生部", prefix="hc"), until or since)
+
+
+def _bounded_daily_items(items: list[dict[str, Any]], end: str) -> list[dict[str, Any]]:
+    """Keep regulator rows published on or before the brief date (backfill truth)."""
+    return [item for item in items
+            if not item.get("published_raw") or str(item.get("published_raw"))[:10] <= end]
 
 
 def source_fda_alerts(since: str, until: str | None = None) -> list[dict[str, Any]]:

@@ -83,10 +83,9 @@ def _timeline(reference: UdiReference, query: str, base: str, supplement: str | 
 def _source_card(base: str, supplement: str | None) -> str:
     identifier = pma_identifier(base, supplement)
     url = pma_record_url(base, supplement)
-    version = f" · 补充号 {html.escape(supplement)}" if supplement else ""
     return (
         '<div class="card" style="margin:16px 0;padding:10px 12px">'
-        f'<b>PMA {html.escape(identifier)}</b>{version} · '
+        f'<b>PMA {html.escape(identifier)}</b> · '
         f'<a href="{url}" rel="noopener noreferrer" target="_blank">FDA 原始审批记录</a>'
         '<div class="small muted">身份来自本地 PMA 审批表；PMA 本身不证明任何 UDI 映射。'
         '未使用型号包含匹配，也未把其他器械的型号当作这个编号。</div></div>'

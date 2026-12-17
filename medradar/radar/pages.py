@@ -1940,12 +1940,11 @@ def _clearance_block(number: str, summary: Any, specs: Mapping[str, Any] | None,
         return (f'<div class="card"><h4>{head}{tail} {_original_pdf_link(number)}</h4>'
                 + gap_note(summary.gap) + _decision_page_block(number) + _stated_trial_block(number, summary) + "</div>")
     sections = summary.sections or {}
-    _section_label = {"ocr_full_text": "OCR 全文（未分段）"}
     rows = "".join(
-        f'<tr><td class="num">{n(len(text))}</td><td>{esc(_section_label.get(name, name))}</td></tr>'
+        f'<tr><td class="num">{n(len(text))}</td><td>{esc(name)}</td></tr>'
         for name, text in sections.items())
     details = "".join(
-        f"<details><summary>{esc(_section_label.get(name, name))} · {n(len(text))} 字符</summary>"
+        f"<details><summary>{esc(name)} · {n(len(text))} 字符</summary>"
         f"<pre>{esc(text)}</pre></details>"
         for name, text in list(sections.items())[:8])
     spec_html = ""
@@ -8095,11 +8094,12 @@ def sources_page(*, meta: Mapping[str, Any], coverage: Mapping[str, Any] | None 
             return f'<td class="num small">{esc(stamp)}</td>'
         return '<td class="num muted small">—</td>'
 
+    from .source_health import failure_counter_label
+
     health_table = "".join(
         f'<tr><td>{esc(item.get("source_id"))}</td><td>{_status_chip(str(item.get("status")))}</td>'
         + ('<td class="num" title="source_state.consecutive_failures">'
-           + (f'连续失败 {int(item["consecutive_failures"])} 次'
-              if item.get("consecutive_failures") is not None else "—"))
+           + failure_counter_label(item))
         + (f'<span class="muted small"> 最近一次 {esc(str(item.get("last_failure_at"))[:16])}</span>'
            if item.get("last_failure_at") and int(item.get("consecutive_failures") or 0) else "")
         + f'</td>'
@@ -8107,6 +8107,8 @@ def sources_page(*, meta: Mapping[str, Any], coverage: Mapping[str, Any] | None 
         f'<td>{esc(str(item.get("last_success") or "从未成功")[:19])}</td>'
         + _watermark_cell(item)
         + f'<td class="muted small">{esc(_failure_kind_text(item))}'
+        + (f' · 按 Retry-After 延迟到 {esc(str(item.get("deferred_until"))[:19])} 再试'
+           if item.get("deferred_until") else '')
         + (f' · {esc(_reason_text(item.get("reason")))}' if item.get("reason") else "")
         + '</td></tr>'
         for item in health_rows)
