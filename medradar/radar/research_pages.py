@@ -104,7 +104,7 @@ STATUS_CLASS = {PRESENT: "ok", ABSENT: "gap", UNKNOWN: "gap"}
 
 
 def reports(ledger_path: str | Path, *, limit: int = 50, needle: str = "",
-            offset: int = 0) -> list[dict[str, Any]]:
+            offset: int = 0, kind: str = "") -> list[dict[str, Any]]:
     """Latest report per subject, newest first. One row per subject, not per run.
 
     2026-12-14 — `needle` filters by subject or title. With 402 records the list was a wall you could only
@@ -123,9 +123,15 @@ def reports(ledger_path: str | Path, *, limit: int = 50, needle: str = "",
         wanted = " ".join(str(needle or "").split())
         where = ""
         args: list[Any] = []
+        conditions: list[str] = []
         if wanted:
-            where = " AND (r.subject LIKE ? OR r.title LIKE ?)"
+            conditions.append("(r.subject LIKE ? OR r.title LIKE ?)")
             args = ["%" + wanted + "%", "%" + wanted + "%"]
+        if kind in ("device", "event"):
+            conditions.append("r.kind = ?")
+            args.append(kind)
+        if conditions:
+            where = " AND " + " AND ".join(conditions)
         rows = connection.execute(
             "SELECT subject, title, facts_count, gaps_count, evidence_count, generated_at, report_id"
             " FROM research_report r WHERE generated_at = ("
@@ -138,7 +144,7 @@ def reports(ledger_path: str | Path, *, limit: int = 50, needle: str = "",
         connection.close()
 
 
-def count(ledger_path: str | Path, *, needle: str = "") -> int:
+def count(ledger_path: str | Path, *, needle: str = "", kind: str = "") -> int:
     """How many records the list has in total (latest per subject) — the number the list never said (第 41 轮)."""
     connection = _connect(ledger_path)
     if connection is None:
@@ -149,9 +155,15 @@ def count(ledger_path: str | Path, *, needle: str = "") -> int:
         wanted = " ".join(str(needle or "").split())
         where = ""
         args: list[Any] = []
+        conditions: list[str] = []
         if wanted:
-            where = " AND (r.subject LIKE ? OR r.title LIKE ?)"
+            conditions.append("(r.subject LIKE ? OR r.title LIKE ?)")
             args = ["%" + wanted + "%", "%" + wanted + "%"]
+        if kind in ("device", "event"):
+            conditions.append("r.kind = ?")
+            args.append(kind)
+        if conditions:
+            where = " AND " + " AND ".join(conditions)
         row = connection.execute(
             "SELECT COUNT(*) FROM research_report r WHERE generated_at = ("
             "   SELECT max(generated_at) FROM research_report s WHERE s.subject = r.subject)"
@@ -184,18 +196,28 @@ def report(ledger_path: str | Path, subject: str) -> dict[str, Any] | None:
 
 
 def index_body(ledger_path: str | Path, *, limit: int = 50, needle: str = "",
-               offset: int = 0) -> str:
+               offset: int = 0, kind: str = "") -> str:
     """The list page. An empty store says so, and says which table it looked in."""
-    rows = reports(ledger_path, limit=limit, needle=needle, offset=offset)
-    total = count(ledger_path, needle=needle)
+    kind = kind if kind in ("device", "event") else ""
+    rows = reports(ledger_path, limit=limit, needle=needle, offset=offset, kind=kind)
+    total = count(ledger_path, needle=needle, kind=kind)
     wanted = " ".join(str(needle or "").split())
     page = (max(0, int(offset)) // max(1, int(limit))) + 1
     shown_from = max(0, int(offset)) + 1 if rows else 0
     shown_to = max(0, int(offset)) + len(rows)
 
+    def _href(target_kind: str = "", target_page: int = 0) -> str:
+        parts: list[str] = []
+        if wanted:
+            parts.append(f"q={quote(wanted)}")
+        if target_kind:
+            parts.append(f"kind={target_kind}")
+        if target_page:
+            parts.append(f"page={target_page}")
+        return "/research" + ("?" + "&".join(parts) if parts else "")
+
     def _page_href(target: int) -> str:
-        query = f"q={quote(wanted)}&" if wanted else ""
-        return f"/research?{query}page={target}"
+        return _href(kind, target)
 
     pager = ""
     if total > len(rows):
@@ -216,12 +238,19 @@ def index_body(ledger_path: str | Path, *, limit: int = 50, needle: str = "",
             '<input type="search" name="q" '
             + (f'value="{_esc(wanted)}" ' if wanted else '')
             + 'placeholder="按提交号或器械名筛，例如 P010015" aria-label="筛选研究记录">'
-            '<button type="submit">筛选</button></form>'
+            + (f'<input type="hidden" name="kind" value="{kind}">' if kind else '')
+            + '<button type="submit">筛选</button></form>'
+            + ('<p class="small">类型：'
+               + ' · '.join(
+                   (f'<b>{label}</b>' if target == kind else f'<a href="{_href(target)}">{label}</a>')
+                   for target, label in (("", "全部"), ("device", "设备研究"), ("event", "事件研究")))
+               + '</p>')
             + (f'<p class="small">筛「{_esc(wanted)}」：{total} 条。'
-               + (f' <a href="/research">看全部</a>' if wanted else '') + '</p>'
+               + (f' <a href="/research">看全部</a>' if wanted and not kind else '') + '</p>'
                if wanted else '')
             + (f'<p class="small muted">共有 <b>{total}</b> 份研究记录'
-               '（按对象去重，每份取最新一版）。</p>' if not wanted and total else ''))
+               + ('（事件研究）' if kind == "event" else '（设备研究）' if kind == "device" else '')
+               + '（按对象去重，每份取最新一版）。</p>' if not wanted and total else ''))
     if not rows:
         if wanted:
             return head + ('<p class="small muted">没有匹配的研究记录。'
