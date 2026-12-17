@@ -261,7 +261,8 @@ def detail_body(ledger_path: str | Path, subject: str) -> str | None:
 
 
 def render_index(rows: list[dict[str, Any]], *, total: int | None = None, needle: str = "",
-                 offset: int = 0, limit: int = 50, kind: str = "", context_html: str = "") -> str:
+                 offset: int = 0, limit: int = 50, kind: str = "", event_type: str = "",
+                 context_html: str = "") -> str:
     """Combine whole-store server search/pagination with instant filters on the current page."""
     limit = max(1, int(limit))
     offset = max(0, int(offset))
@@ -272,13 +273,18 @@ def render_index(rows: list[dict[str, Any]], *, total: int | None = None, needle
     shown_to = offset + len(rows)
 
     kind = kind if kind in ("event", "device") else ""
+    event_type = str(event_type or "").strip() if kind == "event" else ""
     hidden = f'<input type="hidden" name="kind" value="{kind}">' if kind else ""
+    if event_type:
+        hidden += f'<input type="hidden" name="type" value="{_esc(event_type)}">'
     label = {"event": "（事件研究）", "device": "（设备研究）"}.get(kind, "")
 
     def page_href(target: int) -> str:
         query = f"q={url_quote(wanted)}&" if wanted else ""
         if kind:
             query += f"kind={kind}&"
+        if event_type:
+            query += f"type={url_quote(event_type)}&"
         return f"/research?{query}page={target}"
 
     summary = (f'<p class="small">筛「{_esc(wanted)}」：{total} 条。 '
