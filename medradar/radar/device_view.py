@@ -1344,6 +1344,20 @@ def summarise_document(corpus_root: str | Path | None, k_number: str) -> Documen
                 k_number, status=status, text_source=payload.get("text_source"),
                 text_chars=text_chars, gap=GAP_TEXT_UNREADABLE, **extra,
             )
+        # 110 OCR summaries now keep a readable .txt but no heading matched (see OCR fallback).
+        # Show the recovered reading as one labelled section instead of a dead-end gap.
+        if str(payload.get("text_source") or "") == "ocr":
+            try:
+                root = Path(corpus_root) if corpus_root else None
+                ocr_text = (root / f"510k_summary_{k_number}.txt").read_text(
+                    encoding="utf-8", errors="replace") if root else ""
+            except OSError:
+                ocr_text = ""
+            if ocr_text.strip():
+                return DocumentSummary(
+                    k_number, status=status, text_source="ocr", text_chars=text_chars,
+                    sections={"ocr_full_text": ocr_text}, **extra,
+                )
         return DocumentSummary(
             k_number, status=status, text_source=payload.get("text_source"),
             text_chars=text_chars, gap=GAP_SECTIONS_NOT_SPLIT, **extra,
