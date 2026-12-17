@@ -873,11 +873,12 @@ def event_research(radar_db: str | Path, reference_db: str | Path, event_id: str
                     continue
                 total += int(count)
                 for match in radar.execute(
-                        "SELECT event_date, title FROM intel_event WHERE event_type = ? AND event_id != ?"
+                        "SELECT event_id, event_date, title FROM intel_event WHERE event_type = ? AND event_id != ?"
                         " AND (title LIKE ? OR entities_json LIKE ?)"
                         " ORDER BY COALESCE(event_date, first_detected_at) DESC LIMIT 4",
                         (event_type, event_id, like, like)):
-                    line = f"{match['event_date'] or '日期不明'} · {str(match['title'])[:100]}"
+                    line = (f"{match['event_date'] or '日期不明'} · {str(match['title'])[:100]}"
+                            f" · 事件 {match['event_id']}")
                     if line not in hits:
                         hits.append(line)
             if not total:

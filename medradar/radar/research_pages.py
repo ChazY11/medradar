@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import html
 import json
+import re
 import sqlite3
 from pathlib import Path
 from typing import Any
@@ -372,6 +373,22 @@ def _localise_state(text: str) -> str:
     return out
 
 
+_EVENT_REF_RE = re.compile(r"\bev_[0-9a-f]{24}\b")
+
+
+def _link_event_refs(text: str) -> str:
+    """Escape fact text and turn production event ids (ev_ + 24 hex) into links to /intel/<id>."""
+    out: list[str] = []
+    last = 0
+    for match in _EVENT_REF_RE.finditer(str(text or "")):
+        out.append(_esc(text[last:match.start()]))
+        event_id = match.group(0)
+        out.append(f'<a href="/intel/{_esc(event_id)}">{_esc(event_id)}</a>')
+        last = match.end()
+    out.append(_esc(text[last:]))
+    return "".join(out)
+
+
 def detail_body(ledger_path: str | Path, subject: str) -> str | None:
     """One record, section by section. Every section prints its status before its facts."""
     payload = report(ledger_path, subject)
@@ -400,7 +417,8 @@ def detail_body(ledger_path: str | Path, subject: str) -> str | None:
                      f'<span class="tag">{_esc(STATUS_LABEL.get(status, status))}</span></h2>')
         if section.get("facts"):
             parts.append("<ul>" + "".join(
-                f"<li>{_esc(_gloss_tables(_localise_state(fact)))}</li>" for fact in section["facts"]) + "</ul>")
+                f"<li>{_link_event_refs(_gloss_tables(_localise_state(fact)))}</li>"
+                for fact in section["facts"]) + "</ul>")
         if section.get("gap"):
             parts.append(f'<p class="small muted">{_esc(_gloss_tables(_localise_state(section["gap"])))}</p>')
         if status == PRESENT and section.get("evidence"):
