@@ -16336,22 +16336,25 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
     @router.get("/research", response_class=HTMLResponse)
     def research_index_view(q: str = Query("", max_length=80),
                             page: int = Query(1, ge=1),
-                            kind: str = Query("")) -> Any:
+                            kind: str = Query(""),
+                            type: str = Query("", max_length=40)) -> Any:
         from . import research_pages
 
         needle = " ".join(str(q or "").split())
         report_kind = kind if kind in ("device", "event") else ""
+        event_type = str(type or "").strip() if report_kind == "event" else ""
         offset = (int(page) - 1) * 50
 
         def render() -> str:
             return layout(
                 title="研究记录 · MedRadar",
-                body=research_pages.index_body(service.paths.ledger, needle=needle, offset=offset, kind=report_kind),
+                body=research_pages.index_body(service.paths.ledger, needle=needle, offset=offset,
+                                               kind=report_kind, event_type=event_type),
                 active="research",
                 meta='<meta name="medradar-page" content="research-index">',
             )
 
-        return HTMLResponse(cached(f"research:index:{needle}:{report_kind}:{page}", PAGE_TTL, render))
+        return HTMLResponse(cached(f"research:index:{needle}:{report_kind}:{event_type}:{page}", PAGE_TTL, render))
 
     @router.get("/research/{subject}", response_class=HTMLResponse)
     def research_detail_view(subject: str) -> Any:

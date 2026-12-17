@@ -93,3 +93,12 @@ def test_a_colon_or_slash_pma_without_supplement_number_keeps_the_supplement():
         got = _identity({"pma_number": raw}, "openfda_pma")
         assert got["value"] == "P250011S005", (raw, got)
         assert got["url"].endswith("pma.cfm?id=P250011S005"), got
+
+
+def test_s000_pma_supplement_is_the_parent_not_a_suffix():
+    for extra in ({"pma_number": "P250011:S000"},
+                  {"pma_number": "P250011", "supplement_number": "S000"},
+                  {"pma_number": "P250011", "supplement_number": "0"}):
+        got = _identity(extra, "openfda_pma")
+        assert got["value"] == "P250011", (extra, got)
+        assert got["url"].endswith("pma.cfm?id=P250011"), got
