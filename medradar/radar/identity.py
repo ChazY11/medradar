@@ -64,11 +64,15 @@ def identity_of(extra_json: str, source_id: str) -> dict[str, Any]:
             suffix = parts[1].upper() if len(parts) > 1 else ""
             if suffix and not suffix.startswith("S"):
                 suffix = "S" + suffix
+            if suffix in ("S0", "S000"):
+                suffix = ""
             supplement = str(extra.get("supplement_number") or "").strip().upper()
             if supplement and supplement not in ("0", "S000"):
                 if not supplement.startswith("S"):
                     supplement = "S" + supplement
                 suffix = "" if base.endswith(supplement) else supplement
+            elif supplement:
+                suffix = ""
             text = base + suffix
         template = IDENTITY_URLS.get(kind)
         return {"kind": kind, "key": key, "value": text,
