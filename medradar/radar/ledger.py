@@ -1038,6 +1038,8 @@ class ObservationLedger:
         end), openfda stored the date of its newest record - three meanings under one column. Adding
         a day to record-derived values is done here, at the only place a watermark is written, so
         every reader can rely on "everything strictly before this moment has been looked at".
+        Note: an inclusive observation dated today is stored as tomorrow's exclusive bound;
+        that +1 day is deliberate and must not be clamped as a future watermark (Round 66).
         """
         from .watermark import as_exclusive
 
