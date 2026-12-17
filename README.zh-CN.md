@@ -266,23 +266,26 @@ python experiments/reverse_rd_v2/run_v2.py --db data/medradar.sqlite --holdouts 
 
 ## 项目状态
 
-状态数字由 [`PROJECT_STATE.yaml`](PROJECT_STATE.yaml) 经 `python tools/governance/gen_views.py` 生成，
-英文版 README 内嵌了同一份生成表格（不可手改）。当前关键事实：
+<!-- BEGIN GENERATED: status -->
+<!-- generated: do not edit by hand; regenerate with tools/governance/gen_views.py -->
+<!-- source-sha256: 8c684f3c7b83137f48c014692ce816ebd3a3c23583c34cf53a6e6123faa049b6 -->
+<!-- payload-sha256: d0f6859a546317200c1efbd043cc24a4ff453ff576c01608433b119841f4a95a -->
+**项目状态** —— 由 [`PROJECT_STATE.yaml`](PROJECT_STATE.yaml) 经 `python tools/governance/gen_views.py` 于 `2026-12-07T08:35:00+08:00` 生成；请修改状态文件，不要手改此块。
 
 | 项目 | 值 |
 |---|---|
-| 观测到的 main head | `b2a14c0`（2026-11-03，可能滞后于 main） |
-| 已验证基线 | `b2a14c0`（1,157 通过，收集 1,160） |
+| 观测到的 main head | [`8887eb5`](https://github.com/ChazY11/medradar/commit/8887eb5677215cfb2c42457ed28b0948c2024f21) —— 2026-12-07（可能滞后于 main） |
+| 已验证基线 | `be0f5e4`（2,329 通过，收集 2,331） |
 | 发布版本 | 0.5.0（未发布） |
-| 测试 | 1,157 通过、3 跳过、0 失败（收集 1,160，离线） |
+| 测试 | 2,329 通过、2 跳过、0 失败（收集 2,331，离线） |
 | 能力 | 7 项可用 · 6 项草稿 · 1 项退役 |
 | 研究 | 1 项研究（0 项有公开声明） |
-| 数据快照 | 2026-10-31 —— 375,378 条事件（本地构建；`data/` 不入库） |
+| 数据快照 | 2026-12-04 —— 59,860 条事件（本地构建；`data/` 不入库） |
 | 开放 PR | 28 个（27 个草稿），10 个已合并 |
 | 分支保护 | 未启用 |
 
-治理门见 [`docs/governance/GOVERNANCE.md`](docs/governance/GOVERNANCE.md)，生成的研究索引见
-[`docs/RESEARCH_INDEX.md`](docs/RESEARCH_INDEX.md)。
+治理门见 [`docs/governance/GOVERNANCE.md`](docs/governance/GOVERNANCE.md)，生成的研究索引见 [`docs/RESEARCH_INDEX.md`](docs/RESEARCH_INDEX.md)。
+<!-- END GENERATED: status -->
 
 ---
 

@@ -5,7 +5,8 @@ Generated outputs
 -----------------
 1. the ``status`` region of ``README.md``;
 2. ``docs/RESEARCH_INDEX.md`` (whole file);
-3. the ``unreleased`` region of ``CHANGELOG.md``.
+3. the ``unreleased`` region of ``CHANGELOG.md``;
+4. the ``status`` region of ``README.zh-CN.md`` (Chinese rendering of item 1).
 
 Determinism and tamper detection
 --------------------------------
@@ -164,6 +165,74 @@ def render_status(state: dict) -> str:
         "See [`docs/governance/GOVERNANCE.md`](docs/governance/GOVERNANCE.md) for the "
         "gates and [`docs/RESEARCH_INDEX.md`](docs/RESEARCH_INDEX.md) for the "
         "generated research index.",
+        "",
+    ]
+    return "\n".join(lines)
+
+
+def render_status_zh(state: dict) -> str:
+    """README.zh-CN.md status-table fragment: the same facts as ``render_status``."""
+    project = state.get("project") or {}
+    git = state.get("git") or {}
+    verified = state.get("verified") or {}
+    release = state.get("release") or {}
+    tests = state.get("tests") or {}
+    snapshot = state.get("data_snapshot") or {}
+    prs = ((state.get("open_work") or {}).get("prs")) or {}
+    studies = state.get("research_studies") or []
+    governance = state.get("governance") or {}
+    statuses = _status_counts(state)
+    public_claims = sum(
+        1 for study in studies if isinstance(study, dict) and study.get("public_claim") is True
+    )
+    repository = project.get("repository", "")
+    head = git.get("head", "")
+    head_cell = "`%s`" % git.get("short", "")
+    if repository and head:
+        head_cell = "[`%s`](%s/commit/%s)" % (git.get("short", ""), repository, head)
+    verified_commit = verified.get("commit", "")
+    verified_short = verified_commit[:7] if isinstance(verified_commit, str) else "?"
+    release_commit = release.get("commit")
+    release_commit_short = release_commit[:7] if isinstance(release_commit, str) else None
+    protection = "已启用" if governance.get("branch_protection_applied") is True else "未启用"
+    lines = [
+        "**项目状态** —— 由 [`PROJECT_STATE.yaml`](PROJECT_STATE.yaml) 经 "
+        "`python tools/governance/gen_views.py` 于 `%s` 生成；请修改状态文件，不要手改此块。"
+        % state.get("generated_at", "?"),
+        "",
+        "| 项目 | 值 |",
+        "|---|---|",
+        "| 观测到的 main head | %s —— %s（可能滞后于 main） |"
+        % (head_cell, _cell(str(git.get("committed_at", "?")).split("T")[0])),
+        "| 已验证基线 | `%s`（%s 通过，收集 %s） |"
+        % (verified_short, _num(tests.get("passed")), _num(tests.get("collected"))),
+        "| 发布版本 | %s%s |"
+        % (
+            _cell(release.get("version", "?")),
+            "（`%s`）" % release_commit_short if release_commit_short else "（未发布）",
+        ),
+        "| 测试 | %s 通过、%s 跳过、%s 失败（收集 %s，离线） |"
+        % (
+            _num(tests.get("passed")),
+            _num(tests.get("skipped")),
+            _num(tests.get("failed")),
+            _num(tests.get("collected")),
+        ),
+        "| 能力 | %d 项可用 · %d 项草稿 · %d 项退役 |"
+        % (statuses.get("working", 0), statuses.get("draft", 0), statuses.get("retired", 0)),
+        "| 研究 | %d 项研究（%d 项有公开声明） |" % (len(studies), public_claims),
+        "| 数据快照 | %s —— %s 条事件（本地构建；`data/` 不入库） |"
+        % (_cell(snapshot.get("date", "?")), _num(snapshot.get("events"))),
+        "| 开放 PR | %s 个（%s 个草稿），%s 个已合并 |"
+        % (
+            _num(prs.get("open_count")),
+            _num(prs.get("draft_count")),
+            _num(prs.get("merged_count")),
+        ),
+        "| 分支保护 | %s |" % protection,
+        "",
+        "治理门见 [`docs/governance/GOVERNANCE.md`](docs/governance/GOVERNANCE.md)，"
+        "生成的研究索引见 [`docs/RESEARCH_INDEX.md`](docs/RESEARCH_INDEX.md)。",
         "",
     ]
     return "\n".join(lines)
@@ -569,6 +638,7 @@ def default_targets() -> list:
     """The views generated from PROJECT_STATE.yaml, in stable order."""
     return [
         RegionTarget("readme-status", "README.md", render_status, STATUS_MARKERS, "end"),
+        RegionTarget("readme-zh-status", "README.zh-CN.md", render_status_zh, STATUS_MARKERS, "end"),
         WholeFileTarget("research-index", RESEARCH_INDEX, render_research_index),
         RegionTarget(
             "changelog-unreleased",

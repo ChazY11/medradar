@@ -49,6 +49,21 @@ class VersionTests(unittest.TestCase):
         self.assertGreaterEqual(advertised, 400)
         self.assertLessEqual(advertised, 5000)
 
+    def test_zh_and_en_readmes_agree_on_verified_baseline(self) -> None:
+        """Cross-language net (issue #204): both READMEs must state the verified
+        baseline commit and passed count from PROJECT_STATE.yaml, even if the
+        generator is bypassed."""
+        from tools.governance import yamlmini
+
+        state_text = (ROOT / "PROJECT_STATE.yaml").read_text(encoding="utf-8")
+        state = yamlmini.loads(state_text, path="PROJECT_STATE.yaml")
+        short = state["verified"]["commit"][:7]
+        passed = f"{state['tests']['passed']:,}"
+        for name in ("README.md", "README.zh-CN.md"):
+            text = (ROOT / name).read_text(encoding="utf-8")
+            self.assertIn(short, text, f"{name} does not state verified baseline {short}")
+            self.assertIn(passed, text, f"{name} does not state {passed} passed tests")
+
     def test_docs_do_not_link_missing_local_pages(self) -> None:
         index = ROOT / "docs" / "index.html"
         if not index.is_file():

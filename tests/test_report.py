@@ -507,6 +507,58 @@ class ReportBuildTest(unittest.TestCase):
         self.assertTrue((self.tmp / "docs_broken" / "report.html").is_file())
         self.assertFalse((self.tmp / "docs_broken" / "index.html").exists())
 
+    def test_english_case_library_chapter_has_no_cjk(self) -> None:
+        from medradar.report import render_report_en
+
+        ctx = {
+            "generated_at": "2026-12-01T00:00:00Z",
+            "window": {},
+            "baseline": {},
+            "data_status": {},
+            "cn_unavailable": True,
+            "event_total": 10,
+            "tracks": [],
+            "companies": [],
+            "families": [],
+            "new_products": [],
+            "migration": [],
+            "firstseen": [],
+            "recalls": [],
+            "approvals": [],
+            "areas": [],
+            "trials": [],
+            "cn_gap": [],
+            "signals": [],
+            "trading": {},
+            "replay": {},
+            "quality_rows": [],
+            "excluded_from_trading": 0,
+            "multiple_testing": {},
+            "survivorship": {},
+            "cases": {
+                "stats": {"total": 12, "hit_rate_1d": 0.75, "hit_rate_5d": 0.5},
+                "selected": [
+                    {
+                        "event_date": "2026-11-15",
+                        "name_en": "Acme Med",
+                        "event_en": "FDA 510(k) clearance",
+                        "event_zh": "FDA 510(k) 获批",
+                        "outcome": "hit",
+                        "price_1d": 0.035,
+                        "price_5d": 0.082,
+                    }
+                ],
+                "negative": [],
+            },
+        }
+        md = render_report_en(ctx)
+        section = md.split("## Case library (in-sample evidence)", 1)[1].split("## Method and limitations", 1)[0]
+        self.assertIn("Total cases: 12", section)
+        self.assertIn("1d hit rate: 75.0%", section)
+        self.assertIn("outcome hit", section)
+        self.assertIn("1d +3.5% ▲, 5d +8.2% ▲", section)
+        self.assertNotRegex(section, r"[\u4e00-\u9fff]")
+
 
 def _csv_rows(line: str):
     """Minimal CSV line splitter honouring double quotes (test helper)."""

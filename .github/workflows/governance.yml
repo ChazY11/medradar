@@ -60,7 +60,7 @@ jobs:
         run: python tools/governance/gen_views.py
       - name: Fail if a generated view is stale or was hand-edited
         run: |
-          if ! git diff --exit-code -- README.md CHANGELOG.md docs/RESEARCH_INDEX.md; then
+          if ! git diff --exit-code -- README.md README.zh-CN.md CHANGELOG.md docs/RESEARCH_INDEX.md; then
             echo "::error::Generated views were stale or hand-edited. Run 'python tools/governance/gen_views.py' locally and commit the regenerated files."
             exit 1
           fi
