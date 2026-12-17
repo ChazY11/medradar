@@ -14926,7 +14926,10 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
             except Exception:  # noqa: BLE001 - the page has an honest block for "no register"
                 store = None
             try:
-                return _intel.event_page(chosen, store=store)
+                from . import research_pages as _rp
+                research_href = (f"/research/{event_id}"
+                                 if _rp.report(service.paths.ledger, event_id) is not None else "")
+                return _intel.event_page(chosen, store=store, research_href=research_href)
             finally:
                 if store is not None:
                     try:
