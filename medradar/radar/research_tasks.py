@@ -49,6 +49,14 @@ def is_medtech_strategic_event(event: dict[str, Any]) -> bool:
     Only generic newswire events (news_prnews_health) need a keyword gate; other strategic sources are
     accepted. The gate is a precision filter on candidates, never a claim that the event is about a device.
     """
+    # corporate_change is dominated by routine 8-K filings (importance 0.45); only material changes
+    # (importance >= 0.5, measured 3/101 in 90 days on 2026-12-17) deserve a research record.
+    if str(event.get("event_type") or "") == "corporate_change":
+        try:
+            if float(event.get("importance") or 0) < 0.5:
+                return False
+        except (TypeError, ValueError):
+            return False
     source = str(event.get("source_id") or "")
     if source != "news_prnews_health":
         return True
