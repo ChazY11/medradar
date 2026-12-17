@@ -10,7 +10,9 @@
   生产实测 live 37 / backfill 1,919，混算时中位数几乎全是回填的滞后）。库里没有
   `discovery_phase` 列时报一个总数并写明「未分相位」，不假装已经分开。
 * **漏报原因**分三类：`未监测该企业`（该企业不在任何采集名单里）/ `已监测但未抽出`（企业被采集但事件没进库）/
-  `基准条目无标的名`（基准本身不完整，不算我们的漏报）；
+  `基准条目无标的名`（基准本身不完整，不算我们的漏报）。「在不在采集名单里」读的是 **`scan_commercial_events.WATCHLIST`**
+  ——`deploy/intel/scan_events.sh` 的 `sec_edgar` 步骤拿 `--watchlist` 跑的就是它，不是这里的第二份抄写；
+  身份优先按 **CIK** 判，基准条目没带 CIK 才退回 canonical 名字（2026-12-17 改，见 `monitored()`）；
 * dev / holdout 分开报——holdout 是没参与调优的企业，它的数字才是真本事。
 
 用法：
@@ -30,9 +32,44 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 from medradar.intelligence.events.entity_alias import canonical  # noqa: E402
 
-#: 我们在采的企业（用于区分"没监测"与"监测了但没抽出来"）。与 build_baseline 的独立集不重叠是设计，不是巧合。
-MONITORED = {"boston scientific", "medtronic", "johnson & johnson", "stryker", "ge healthcare",
-             "philips", "becton dickinson", "abbott", "zimmer biomet", "edwards lifesciences"}
+#: 我们在采的企业，读的是**唯一那一份名单**：`scan_commercial_events.WATCHLIST`，
+#: `deploy/intel/scan_events.sh` 的 `sec_edgar` 步骤（`--watchlist`）跑的就是它。
+#:
+#: 2026-12-17 改：这里原来写死了一份 10 家的字面量（round 112 的首批名单）。round 122 把名单扩到 40 家之后
+#: 它没有跟着变——AxoGen、STAAR Surgical、TransMedics 这些**已经在采**的企业，漏报仍会被判成「未监测该企业」，
+#: 也就是把**抽取问题报成覆盖问题**，下一轮会去扩名单而不是去修抽取。名单抄第二份就一定会漂，所以改成从来源读。
+#: 与 `build_baseline.COMPANIES` 那 28 家不重叠是设计，不是巧合（CIK 与 canonical 名都不重叠）。
+try:  # 直接 `python tools/ops/baseline_audit.py` 跑时 tools/ops 在 sys.path 上
+    from scan_commercial_events import WATCHLIST as WATCHED
+except ModuleNotFoundError:  # 被当作 `tools.ops.baseline_audit` 导入时
+    from tools.ops.scan_commercial_events import WATCHLIST as WATCHED
+
+
+def _cik(value: object) -> str | None:
+    """10 位补零的 CIK；不是数字就 None（不猜）。与 `medradar.intelligence.events.edgar.normalise_cik` 同一形态。"""
+    if value in (None, ""):
+        return None
+    try:
+        return f"{int(str(value).lstrip('0') or 0):010d}"
+    except ValueError:
+        return None
+
+
+def monitored() -> tuple[set[str], set[str]]:
+    """(监测企业的 CIK 集合, 监测企业的 canonical 名集合)。两份都留着：有 CIK 用 CIK，没 CIK 才退回名字。"""
+    ciks = {c for c in (_cik(cik) for cik in WATCHED.values()) if c}
+    return ciks, {canonical(name) for name in WATCHED}
+
+
+def miss_reason(row: dict, ciks: set[str], names: set[str]) -> str:
+    """漏报原因。**CIK 是权威身份**：基准条目写着 CIK 时按 CIK 判——名字相似但 CIK 不同就是不同的公司，
+    不用名字去盖；条目没带 CIK（老行、人工补的行）才退回 canonical 名字比较。"""
+    if not row.get("target"):
+        return "基准条目无标的名"
+    cik = _cik(row.get("cik"))
+    if cik is not None:
+        return "已监测但未抽出" if cik in ciks else "未监测该企业"
+    return "已监测但未抽出" if canonical(row.get("company") or "") in names else "未监测该企业"
 
 
 def _load_baseline(path: Path) -> list[dict]:
@@ -131,7 +168,9 @@ def main(argv: list[str] | None = None) -> int:
         print(f"  说不了：读不到事件库（{type(error).__name__}: {error}）")
         return 3
 
-    print(f"  基准 {len(baseline)} 条 · 事件库 {len(events)} 条")
+    ciks, names = monitored()
+    print(f"  基准 {len(baseline)} 条 · 事件库 {len(events)} 条 · 监测名单 {len(WATCHED)} 家"
+          f"（scan_commercial_events.WATCHLIST，同一个 nightly sec_edgar 步骤用的）")
     stats: dict[str, dict[str, int]] = {}
     misses: list[str] = []
     # 相位分桶，和 `discovery_latency.py` 同一规则：live 才是「披露到我们发现」的雷达速度，
@@ -160,12 +199,7 @@ def main(argv: list[str] | None = None) -> int:
                 latencies[_phase_of(hit)].append(hours)
             continue
         bucket["missing"] += 1
-        if not row.get("target"):
-            why = "基准条目无标的名"
-        elif canonical(row.get("company") or "") not in MONITORED:
-            why = "未监测该企业"
-        else:
-            why = "已监测但未抽出"
+        why = miss_reason(row, ciks, names)
         misses.append(f"{row.get('company','?')[:24]:<26} → {(row.get('target') or '?')[:32]:<34} [{split}] {why}")
 
     print("\n  发现率（按来源集合）:")
