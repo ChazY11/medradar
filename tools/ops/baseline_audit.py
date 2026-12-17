@@ -10,7 +10,9 @@
   生产实测 live 37 / backfill 1,919，混算时中位数几乎全是回填的滞后）。库里没有
   `discovery_phase` 列时报一个总数并写明「未分相位」，不假装已经分开。
 * **漏报原因**分三类：`未监测该企业`（该企业不在任何采集名单里）/ `已监测但未抽出`（企业被采集但事件没进库）/
-  `基准条目无标的名`（基准本身不完整，不算我们的漏报）。「在不在采集名单里」读的是 **`scan_commercial_events.WATCHLIST`**
+  `基准条目无标的名`（基准本身不完整，不算我们的漏报）。**基准不完整的条目（缺收购方名或标的名）匹配不上，
+  因此不进发现率的分母**——以前它们照样占分母，一条 1/1=100% 的审计会被两条没有标的的基准行显示成 1/3=33.3%
+  （2026-12-17 实测）。「在不在采集名单里」读的是 **`scan_commercial_events.WATCHLIST`**
   ——`deploy/intel/scan_events.sh` 的 `sec_edgar` 步骤拿 `--watchlist` 跑的就是它，不是这里的第二份抄写；
   身份优先按 **CIK** 判，基准条目没带 CIK 才退回 canonical 名字（2026-12-17 改，见 `monitored()`）；
 * dev / holdout 分开报——holdout 是没参与调优的企业，它的数字才是真本事。
@@ -70,6 +72,19 @@ def miss_reason(row: dict, ciks: set[str], names: set[str]) -> str:
     if cik is not None:
         return "已监测但未抽出" if cik in ciks else "未监测该企业"
     return "已监测但未抽出" if canonical(row.get("company") or "") in names else "未监测该企业"
+
+
+def _incomplete(row: dict) -> str | None:
+    """基准条目本身缺一边（收购方名或标的名）→ 返回原因；完整 → None。
+
+    `match()` 要求两边都能 canonical 出来，所以这类条目**永远**匹配不上。把它算进漏报是把
+    「基准没写」说成「我们没发现」，算进分母是把发现率压成一个假的低数。单独列出，不进分母。
+    """
+    if not canonical(row.get("target") or ""):
+        return "基准条目无标的名"
+    if not canonical(row.get("company") or ""):
+        return "基准条目无收购方名"
+    return None
 
 
 def _load_baseline(path: Path) -> list[dict]:
@@ -169,7 +184,16 @@ def main(argv: list[str] | None = None) -> int:
         return 3
 
     ciks, names = monitored()
-    print(f"  基准 {len(baseline)} 条 · 事件库 {len(events)} 条 · 监测名单 {len(WATCHED)} 家"
+    incomplete: list[str] = []
+    for row in baseline:
+        gap = _incomplete(row)
+        if gap:
+            split = row.get("split") or "holdout"
+            incomplete.append(f"{(row.get('company') or '?')[:24]:<26} → {(row.get('target') or '?')[:32]:<34}"
+                              f" [{split}] {gap}")
+    matchable = len(baseline) - len(incomplete)
+    print(f"  基准 {len(baseline)} 条（可匹配 {matchable} · 不完整 {len(incomplete)}，不进分母）"
+          f" · 事件库 {len(events)} 条 · 监测名单 {len(WATCHED)} 家"
           f"（scan_commercial_events.WATCHLIST，同一个 nightly sec_edgar 步骤用的）")
     stats: dict[str, dict[str, int]] = {}
     misses: list[str] = []
@@ -181,6 +205,9 @@ def main(argv: list[str] | None = None) -> int:
     phased = any(_phase_of(event) in ("live", "backfill") for event in events)
 
     for row in baseline:
+        if _incomplete(row):
+            # 缺一边的基准行不是我们的漏报，是基准自己的缺口——不进分母，单独列出（见 `_incomplete`）。
+            continue
         split = row.get("split") or "holdout"
         bucket = stats.setdefault(split, {"total": 0, "found": 0, "missing": 0})
         bucket["total"] += 1
@@ -202,9 +229,14 @@ def main(argv: list[str] | None = None) -> int:
         why = miss_reason(row, ciks, names)
         misses.append(f"{row.get('company','?')[:24]:<26} → {(row.get('target') or '?')[:32]:<34} [{split}] {why}")
 
-    print("\n  发现率（按来源集合）:")
+    print("\n  发现率（按来源集合，分母 = 可匹配的基准条目，不含基准不完整的行）:")
+    if not stats:
+        print("    没有可匹配的基准条目——发现率无法计算（基准不完整的行见下方）")
     for split, bucket in sorted(stats.items()):
-        rate = bucket["found"] / bucket["total"] * 100 if bucket["total"] else 0.0
+        if not bucket["total"]:
+            print(f"    {split:<8} 没有可匹配的基准条目——发现率无法计算")
+            continue
+        rate = bucket["found"] / bucket["total"] * 100
         print(f"    {split:<8} {bucket['found']:>2}/{bucket['total']:<3} = {rate:5.1f}%")
 
     def _latency_line(label: str, values: list[float]) -> str:
@@ -241,6 +273,14 @@ def main(argv: list[str] | None = None) -> int:
             print(f"    {line}")
         if len(misses) > 20:
             print(f"    … 另有 {len(misses) - 20} 条")
+
+    if incomplete:
+        print(f"\n  基准不完整 {len(incomplete)} 条（缺收购方名或标的名，匹配不上，"
+              f"**不计入发现率分母**，也不是我们的漏报）:")
+        for line in incomplete[:20]:
+            print(f"    {line}")
+        if len(incomplete) > 20:
+            print(f"    … 另有 {len(incomplete) - 20} 条")
     return 0
 
 
