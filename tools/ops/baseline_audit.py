@@ -18,8 +18,9 @@ import argparse
 import json
 import sqlite3
 import sys
-from datetime import date
+from datetime import date, datetime, timezone
 from pathlib import Path
+from statistics import median
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
@@ -48,12 +49,31 @@ def _load_events(db: str) -> list[dict]:
             " entities_json, source_id FROM intel_event")]
     finally:
         conn.close()
-    import json as _json
     for row in rows:
-        entities = _json.loads(row.get("entities_json") or "[]")
+        entities = json.loads(row.get("entities_json") or "[]")
         row["acquirer"] = next((e.get("name") for e in entities if e.get("role") in ("acquirer", "subject", "manufacturer")), "")
         row["target"] = next((e.get("name") for e in entities if e.get("role") == "target"), "")
     return rows
+
+
+def _hours(published: str | None, detected: str | None) -> float | None:
+    """披露到首见的小时数，与 `discovery_latency._hours` 同一口径。
+
+    不截断到 19 个字符：带偏移的值（`2026-12-08T13:14:00+08:00`）那样会丢掉偏移、被读成 UTC，
+    正是 `hkex_news` / `news_prnews_health` 那 4 条负时延的成因。naive 值按 UTC。
+    """
+    if not published or not detected:
+        return None
+    try:
+        start = datetime.fromisoformat(str(published).replace("Z", "+00:00"))
+        end = datetime.fromisoformat(str(detected).replace("Z", "+00:00"))
+    except ValueError:
+        return None
+    if start.tzinfo is None:
+        start = start.replace(tzinfo=timezone.utc)
+    if end.tzinfo is None:
+        end = end.replace(tzinfo=timezone.utc)
+    return (end - start).total_seconds() / 3600.0
 
 
 def _day(value: str | None) -> date | None:
@@ -100,6 +120,7 @@ def main(argv: list[str] | None = None) -> int:
     stats: dict[str, dict[str, int]] = {}
     misses: list[str] = []
     latencies: list[float] = []
+    negative: list[tuple[float, dict, dict]] = []
 
     for row in baseline:
         split = row.get("split") or "holdout"
@@ -108,15 +129,16 @@ def main(argv: list[str] | None = None) -> int:
         hit = match(row, events)
         if hit:
             bucket["found"] += 1
-            published, detected = _day(hit.get("source_published_at")), _day(hit.get("first_detected_at"))
-            if hit.get("source_published_at") and hit.get("first_detected_at"):
-                from datetime import datetime
-                try:
-                    p = datetime.fromisoformat(str(hit["source_published_at"]).replace("Z", "+00:00"))
-                    d = datetime.fromisoformat(str(hit["first_detected_at"]).replace("Z", "+00:00"))
-                    latencies.append(max(0.0, (d - p).total_seconds() / 3600.0))
-                except ValueError:
-                    pass
+            hours = _hours(hit.get("source_published_at"), hit.get("first_detected_at"))
+            # 负时延是时钟不一致（我们先看见、它后被发布），**不是速度**。以前这里把负值钳到 0
+            # 再放进中位数：−6h 的 bug 被折成 0h，一次时钟错误就记成"瞬时发现"。
+            # 与 `discovery_latency.py` 同一规则：排除在中位数之外，单独列出并印出条数。
+            if hours is None:
+                pass
+            elif hours < 0:
+                negative.append((hours, row, hit))
+            else:
+                latencies.append(hours)
             continue
         bucket["missing"] += 1
         if not row.get("target"):
@@ -133,10 +155,18 @@ def main(argv: list[str] | None = None) -> int:
         print(f"    {split:<8} {bucket['found']:>2}/{bucket['total']:<3} = {rate:5.1f}%")
 
     if latencies:
-        latencies.sort()
-        print(f"\n  发现延迟: 中位 {latencies[len(latencies)//2]:.1f} 小时 · 最短 {latencies[0]:.1f} · 最长 {latencies[-1]:.1f} · 样本 {len(latencies)}")
+        ordered = sorted(latencies)
+        print(f"\n  发现延迟: 中位 {median(ordered):.1f} 小时 · 最短 {ordered[0]:.1f} · 最长 {ordered[-1]:.1f}"
+              f" · 样本 {len(ordered)}")
     else:
         print("\n  发现延迟: 没有可计算的样本（命中事件缺少披露时间或首见时间）")
+
+    if negative:
+        print(f"\n  **负时延 {len(negative)} 条**（我们先看见、它后被发布）——时钟不一致，"
+              f"已排除在发现延迟的中位数之外：")
+        for hours, row, hit in sorted(negative, key=lambda item: item[0])[:20]:
+            print(f"    {hours:>7.2f}h  {(row.get('company') or '?')[:24]:<26} → {(row.get('target') or '?')[:30]:<32}"
+                  f" 发布 {str(hit.get('source_published_at'))[:19]} 看见 {str(hit.get('first_detected_at'))[:19]}")
 
     if misses:
         print(f"\n  漏报 {len(misses)} 条（含原因）:")
