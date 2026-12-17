@@ -145,6 +145,17 @@ def test_a_deferred_noncritical_source_is_not_reported_as_failing(tmp_path: Path
     ledger.close()
 
 
+def test_a_failing_source_entry_carries_the_last_failure_message(tmp_path: Path):
+    ledger = _healthy_ledger(tmp_path)
+    ledger.note_source_failure("pubmed", run_id="f1", message="HTTP 503 from eutils")
+    payload = _status(ledger)
+    check = _check(payload, "critical_sources")
+    row = next(r for r in check["observed"]["sources"] if r["source_id"] == "pubmed")
+    assert "503" in str(row.get("last_failure_message") or ""), row
+    assert row.get("last_failure_at"), row
+    ledger.close()
+
+
 def test_a_core_source_that_is_silently_not_checked_is_unhealthy(tmp_path: Path):
     ledger = _healthy_ledger(tmp_path)
     # The scheduler keeps a fresh heartbeat and the source row still says OK, but the core channel
