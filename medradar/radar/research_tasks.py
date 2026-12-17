@@ -107,8 +107,8 @@ def candidates(radar_db: str | Path, *, limit: int = 50, since_days: int = 30,
     """Research candidates, highest-priority first, one per (kind, subject).
 
     By default only events naming a K/P submission number become candidates. With
-    ``include_strategic=True``, acquisition / licensing / product_launch events without a
-    submission number become event_research candidates keyed by their event_id (their 70%
+    ``include_strategic=True``, acquisition / licensing / product_launch / safety_event events
+    without a submission number become event_research candidates keyed by their event_id (their 70%
     share of the ledger had zero research tasks before this option existed).
     """
     wanted = tuple(kinds) if kinds else tuple(EVENT_KIND_PRIORITY)

@@ -126,3 +126,16 @@ def test_candidates_drop_non_device_newswire_events(tmp_path):
     found = candidates(str(path), limit=10, since_days=90, include_strategic=True)
     subjects = {c["subject"] for c in found}
     assert subjects == {"ev_keep", "ev_sec"}
+
+
+def test_safety_event_becomes_an_event_research_candidate_and_record(tmp_path):
+    radar = _radar(tmp_path)
+    reference = _reference(tmp_path)
+    found = candidates(radar, limit=20, since_days=90, include_strategic=True)
+    kinds = {c["subject"]: c["kind"] for c in found}
+    assert kinds.get("ev_saf") == "event_research"
+    record = event_research(radar, reference, "ev_saf")
+    by_id = {section.section_id: section for section in record.sections}
+    assert by_id["event"].status == PRESENT
+    assert by_id["entities"].status == PRESENT
+    assert "Acme Medical" in " ".join(by_id["entities"].facts)
