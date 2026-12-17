@@ -630,8 +630,8 @@ def _papers_section(store: sqlite3.Connection, brand: str | None, company: str |
                         gap="人工关联表里没有该品牌/企业；自动关联已证明不可行（语料不重叠），"
                             "这是已知边界不是本轮失败")
     facts = [f"论文关联 {total} 条（人工判据，title 级）"]
-    if company and _company_name_core(company) != company.upper():
-        facts.append("企业名按归一化匹配（去除 Inc./Corp/LLC 等法律后缀；公司级，不一定是本器械专属）")
+    if company:
+        facts.append("企业名按归一化匹配（去除 Inc./Corp/LLC 等法律后缀或按子公司/母名前缀；公司级，不一定是本器械专属）")
     facts += [
         f"{row['year'] or '年份不明'} · {row['brand']} · {row['title'][:80]}" for row in rows[:5]]
     evidence = [{"table": "paper_device_link", "key": brand or company, "rows": total}]
