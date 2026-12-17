@@ -37,5 +37,7 @@ def test_index_body_offers_kind_tabs_and_filters_rows(tmp_path):
     assert "EVENT TITLE" in html and "DEVICE TITLE" not in html
     assert "共有 <b>1</b> 份研究记录（事件研究）" in html
     assert "href=\"/research?kind=device\"" in html
+    assert "<b>事件研究</b>（1）" in html
+    assert "设备研究</a>（1）" in html
     both = index_body(db)
     assert "EVENT TITLE" in both and "DEVICE TITLE" in both
