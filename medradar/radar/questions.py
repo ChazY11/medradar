@@ -181,7 +181,7 @@ def question_rows(timeline: Any, failures: Any, trials: Any, patents: Any, paper
     if spec_count:
         _spec_why = f"{spec_count} 条"
     elif _sec_names or has_text:
-        _sec_text = "、".join(dict.fromkeys(_sec_names)) or "无章节"
+        _sec_text = "、".join(dict.fromkeys({"ocr_full_text": "OCR 全文（未分段）"}.get(n, n) for n in _sec_names)) or "无章节"
         _spec_why = (f"读到正文 {_chars:,} 字符，章节 {_sec_text}——正文里没有带单位的数值"
                      "（不是被过滤掉的）")
     else:
