@@ -53,6 +53,11 @@ _EBIPMC_BACKOFF: dict[str, Any] = {
     "backoff_base_seconds": 3.0,
     "backoff_cap_seconds": 60.0,
 }
+_PREPRINT_BACKOFF: dict[str, Any] = {
+    "max_attempts": 4,
+    "backoff_base_seconds": 2.0,
+    "backoff_cap_seconds": 30.0,
+}
 
 
 def build_fetcher(taxonomy: Taxonomy, *, max_requests: int = 400) -> PoliteFetcher:
@@ -63,13 +68,21 @@ def build_fetcher(taxonomy: Taxonomy, *, max_requests: int = 400) -> PoliteFetch
         url = str(((source.get("access") or {}).get("read_path")) or "")
         for token in ("api.fda.gov", "eutils.ncbi.nlm.nih.gov", "api.crossref.org",
                       "www.ebi.ac.uk",
-                      "www.philips.com", "www.draeger.com", "www.gehealthcare.com"):
+                      "www.philips.com", "www.draeger.com", "www.gehealthcare.com",
+                      "api.biorxiv.org", "api.medrxiv.org"):
             if token in url:
                 policies[token] = HostPolicy(
                     requests_per_second=float(rate),
-                    timeout_seconds=45.0 if kind == "html" else 30.0,
-                    **(_EBIPMC_BACKOFF if token == "www.ebi.ac.uk" else {}),
+                    timeout_seconds=(60.0 if token in ("api.biorxiv.org", "api.medrxiv.org")
+                                     else (45.0 if kind == "html" else 30.0)),
+                    **(_PREPRINT_BACKOFF if token in ("api.biorxiv.org", "api.medrxiv.org")
+                       else (_EBIPMC_BACKOFF if token == "www.ebi.ac.uk" else {})),
                 )
+    # bioRxiv is another scope of the same preprints adapter but its URL is not in sources.json;
+    # without an explicit policy it falls back to the 30 s/3-attempt default (measured 11 s/single page).
+    for token in ("api.biorxiv.org", "api.medrxiv.org"):
+        policies.setdefault(token, HostPolicy(
+            requests_per_second=1.0, timeout_seconds=60.0, **_PREPRINT_BACKOFF))
     return PoliteFetcher(
         user_agent=str((taxonomy.sources_doc.get("policy") or {}).get("user_agent")
                        or "MedRadarBot/0.1 (+https://github.com/ChazY11/medradar)"),

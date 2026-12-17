@@ -24,7 +24,7 @@ from .reference import UdiReference
 # FDA 的正式写法是**连写**的「P230035S008」；只有带 `:` 或 `/` 分隔时才认得，就等于把
 # 官方编号判成「没有找到」。实测 2026-12-14：/device?q=P230035S008 页面写「没有找到」，
 # 而库里 pma_approval 有 (P230035, S008, Boston Scientific, 2026-11-13)。
-from .pma_number import PMA_QUERY, pma_parts, pma_record_url  # noqa: F401 (re-exported)
+from .pma_number import PMA_QUERY, pma_identifier, pma_parts, pma_record_url  # noqa: F401 (re-exported)
 
 
 def _rows(reference: UdiReference, base: str, supplement: str | None):
@@ -81,7 +81,7 @@ def _timeline(reference: UdiReference, query: str, base: str, supplement: str | 
 
 
 def _source_card(base: str, supplement: str | None) -> str:
-    identifier = base + (":" + supplement if supplement else "")
+    identifier = pma_identifier(base, supplement)
     url = pma_record_url(base, supplement)
     version = f" · 补充号 {html.escape(supplement)}" if supplement else ""
     return (

@@ -85,7 +85,8 @@ EVENT_KIND_PRIORITY = {
 #: Strategic and safety event kinds that can become an event-keyed research record without a K/P submission number.
 #: 1617/2308 production events were non-approval events with zero research tasks before 2026-12-17.
 STRATEGIC_EVENT_KINDS = ("acquisition", "licensing", "product_launch", "safety_event",
-                         "investment", "corporate_change")
+                         "investment", "corporate_change", "procurement_award",
+                         "regulatory_approval")
 
 
 def _now() -> str:
@@ -615,13 +616,8 @@ def _papers_section(store: sqlite3.Connection, brand: str | None, company: str |
 
 
 def _company_name_core(company: str) -> str:
-    """Upper-case company name without parentheticals/legal suffixes for assignee matching."""
-    text = re.sub(r"\([^)]*\)", " ", str(company or ""))
-    text = re.sub(
-        r"\b(INCORPORATED|INC|LLC|LTD|LIMITED|GMBH|CORP|CORPORATION|CO|COMPANY|PLC|SRL|SAS|SA|BV|AB|AG|SPA|PTE|LP|LLP|USA|US)\b\.?",
-        " ", text, flags=re.IGNORECASE)
-    text = re.sub(r"[.,/]+", " ", text)
-    return " ".join(text.upper().split())
+    """Upper-case company name without parentheticals/trailing legal suffixes for assignee matching."""
+    return _strip_legal_suffixes(company).upper()
 
 
 def _patents_section(store: sqlite3.Connection, company: str | None) -> Section:
@@ -787,9 +783,22 @@ def research_subject(radar_db: str | Path, reference_db: str | Path, subject: st
 
 
 _EVENT_PLACEHOLDER_NAMES = {"（无厂商）", "无厂商", "(none)", "none", "unknown", "N/A"}
-_EVENT_LEGAL_SUFFIX_RE = re.compile(
-    r"\b(incorporated|inc|llc|ltd|limited|gmbh|corp|corporation|company|co|plc|srl|sas|sa|bv|ab|ag|spa|pte|kft|oyj|oy|as)\b\.?",
-    re.I)
+_COMPANY_SUFFIXES = {
+    "incorporated", "inc", "llc", "ltd", "limited", "gmbh", "corp", "corporation", "company", "co",
+    "plc", "srl", "sas", "sa", "bv", "ab", "ag", "spa", "pte", "kft", "oyj", "oy", "as", "lp", "llp",
+}
+_GENERIC_COMPANY_CORES = {
+    "diagnostics", "medical", "health", "systems", "devices", "surgical", "technology", "laboratories",
+    "pharma", "group", "international", "solutions", "services",
+}
+
+
+def _strip_legal_suffixes(name: str) -> str:
+    """Remove parentheticals and trailing legal-suffix tokens only (never a brand prefix like Co-Diagnostics)."""
+    words = re.sub(r"\([^)]*\)", " ", str(name or "")).replace(".", " ").replace(",", " ").replace("/", " ").split()
+    while words and words[-1].strip().lower() in _COMPANY_SUFFIXES:
+        words.pop()
+    return " ".join(words).strip(" -")
 
 
 def _event_name_variants(name: str) -> list[str]:
@@ -797,15 +806,14 @@ def _event_name_variants(name: str) -> list[str]:
 
     Production 2026-12-17: FSN events carry regulator/notice entities plus extra_json.issuer; MAUDE names like
     'Abbott Medical (CRM-Sylmar)' or 'Farapulse, Inc.' otherwise never match approval titles that use the
-    shorter applicant name."""
+    shorter applicant name. Suffixes are stripped only from the end: stripping 'Co' from 'Co-Diagnostics'
+    turned it into the generic word 'DIAGNOSTICS' and matched 14 unrelated approvals."""
     raw = str(name or "").strip()
     if not raw or raw in _EVENT_PLACEHOLDER_NAMES:
         return []
     out = [raw]
-    core = _EVENT_LEGAL_SUFFIX_RE.sub(" ", re.sub(r"\([^)]*\)", " ", raw))
-    core = re.sub(r"[.,/]+", " ", core)
-    core = " ".join(core.split()).strip(" -")
-    if core and core != raw and len(core) >= 3:
+    core = _strip_legal_suffixes(raw)
+    if core and core != raw and len(core) >= 3 and core.upper() not in _GENERIC_COMPANY_CORES:
         out.append(core)
     return out
 
@@ -851,7 +859,9 @@ def event_research(radar_db: str | Path, reference_db: str | Path, event_id: str
             for key in ("k_number", "pma_number", "mdr_report_key", "recall_number", "notice_id",
                         "product_code", "product", "trade_name", "device_name", "root_cause",
                         "event_type_raw", "regulator", "issuer", "area", "notice_kind",
-                        "decision_code", "accession", "news_id", "project_num", "award_amount_usd"):
+                        "decision_code", "accession", "news_id", "project_num", "award_amount_usd",
+                        "contract_value", "buyer_subagency", "company_key", "product_category",
+                        "sec_code", "sec_name", "announcement_id"):
                 value = event_extra.get(key)
                 if value in (None, "", [], {}):
                     continue
@@ -870,9 +880,11 @@ def event_research(radar_db: str | Path, reference_db: str | Path, event_id: str
         event_section = _section("event", "事件事实", PRESENT, facts=facts, evidence=[event_evidence])
         issuer = str(event_extra.get("issuer") or "").strip() if isinstance(event_extra, dict) else ""
         company_hint = str(event_extra.get("company") or "").strip() if isinstance(event_extra, dict) else ""
-        raw_names = [issuer, company_hint] + [
+        company_key = str(event_extra.get("company_key") or "").strip() if isinstance(event_extra, dict) else ""
+        company_key = " ".join(company_key.replace("_", " ").replace("-", " ").split())
+        raw_names = [issuer, company_hint, company_key] + [
             str(entity.get("name") or "").strip() for entity in entities
-            if str(entity.get("role") or "").lower() not in ("regulator", "notice")]
+            if str(entity.get("role") or "").lower() not in ("regulator", "notice", "contract", "buyer")]
         names: list[str] = []
         for raw_name in raw_names:
             for variant in _event_name_variants(raw_name):
@@ -929,8 +941,8 @@ def event_research(radar_db: str | Path, reference_db: str | Path, event_id: str
                 company = str(entity.get("name") or "").strip() or None
                 if company:
                     break
-        if not company and (issuer or company_hint):
-            company = issuer or company_hint
+        if not company and (issuer or company_hint or company_key):
+            company = issuer or company_hint or company_key
         if not company and names:
             company = names[0]
         patents = _patents_section(store, company)

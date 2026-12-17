@@ -237,3 +237,91 @@ def test_nih_intramural_grants_are_excluded_from_event_research():
                   "extra_json": json.dumps({"project_num": "3R01HL162671-05S1"})}
     assert is_medtech_strategic_event(intramural) is False
     assert is_medtech_strategic_event(extramural) is True
+
+
+def test_procurement_award_becomes_event_research_with_contract_facts(tmp_path):
+    radar = _radar(tmp_path)
+    reference = _reference(tmp_path)
+    con = sqlite3.connect(radar)
+    con.execute("INSERT INTO intel_event VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                ("ev_proc", "procurement_award",
+                 "PHILIPS NORTH AMERICA LLC 获得 Department of Veterans Affairs 的采购合同 $1,535,509",
+                 "", "announced", "2026-12-12", "2026-12-12", "2026-12-12T10:00:00+00:00", 0.7, 0.8,
+                 "usaspending_procurement",
+                 json.dumps([{"name": "CONT_AWD_123", "role": "contract"},
+                             {"name": "PHILIPS NORTH AMERICA LLC", "role": "supplier"},
+                             {"name": "Department of Veterans Affairs", "role": "buyer"}]),
+                 "[]",
+                 json.dumps({"contract_value": 1535508.74, "company_key": "philips",
+                             "product_category": "IRRADIATION APPARATUS MANUFACTURING"}),
+                 "2026-12-12T10:00:00+00:00"))
+    con.commit()
+    con.close()
+    found = candidates(radar, limit=20, since_days=90, include_strategic=True)
+    mapping = {c["subject"]: c["kind"] for c in found}
+    assert mapping.get("ev_proc") == "event_research"
+    record = event_research(radar, reference, "ev_proc")
+    sections = {s.section_id: s for s in record.sections}
+    event_facts = " ".join(sections["event"].facts)
+    assert "contract_value=1535508.74" in event_facts
+    assert "company_key=philips" in event_facts
+    assert "PHILIPS NORTH AMERICA LLC（supplier）" in " ".join(sections["entities"].facts)
+
+
+def test_low_importance_procurement_award_is_gated():
+    assert is_medtech_strategic_event({"event_type": "procurement_award", "source_id": "usaspending_procurement",
+                                       "importance": 0.45}) is False
+    assert is_medtech_strategic_event({"event_type": "procurement_award", "source_id": "usaspending_procurement",
+                                       "importance": 0.5}) is True
+
+
+def test_procurement_company_key_matches_regulatory_events(tmp_path):
+    radar = _radar(tmp_path)
+    reference = _reference(tmp_path)
+    con = sqlite3.connect(radar)
+    con.execute("INSERT INTO intel_event VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                ("ev_proc_key", "procurement_award",
+                 "STRYKER SALES, LLC 获得 Department of Veterans Affairs 的采购合同 $2,575,483",
+                 "", "announced", "2026-12-12", "2026-12-12", "2026-12-12T10:00:00+00:00", 0.7, 0.8,
+                 "usaspending_procurement",
+                 json.dumps([{"name": "CONT_AWD_123", "role": "contract"},
+                             {"name": "STRYKER SALES, LLC", "role": "supplier"},
+                             {"name": "Department of Veterans Affairs", "role": "buyer"}]),
+                 "[]", json.dumps({"contract_value": 2575482.68, "company_key": "stryker"}),
+                 "2026-12-12T10:00:00+00:00"))
+    con.execute("INSERT INTO intel_event VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                ("ev_stryker_reg", "regulatory_approval",
+                 "Stryker Corporation 获 510(k) 清关 K269999：Device Y", "", "completed",
+                 "2026-12-05", "2026-12-05", "2026-12-14T10:00:00+00:00", 0.55, 0.9, "openfda_510k",
+                 json.dumps([{"name": "Stryker Corporation", "role": "manufacturer"}]), "[]",
+                 json.dumps({"k_number": "K269999"}), "2026-12-14T10:00:00+00:00"))
+    con.commit()
+    con.close()
+    record = event_research(radar, reference, "ev_proc_key")
+    related = {s.section_id: s for s in record.sections}["related_regulatory"]
+    assert related.status == PRESENT
+    assert "K269999" in " ".join(related.facts)
+
+
+def test_regulatory_approval_without_kp_number_becomes_event_research(tmp_path):
+    radar = _radar(tmp_path)
+    reference = _reference(tmp_path)
+    con = sqlite3.connect(radar)
+    con.execute("INSERT INTO intel_event VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                ("ev_cn_reg", "regulatory_approval",
+                 "康泰医学（300869）：关于获得医疗器械注册证的公告",
+                 "公司取得医疗器械注册证，产品为血氧仪。", "announced", "2026-12-12", "2026-12-12",
+                 "2026-12-12T10:00:00+00:00", 0.55, 0.8, "cninfo_announcements",
+                 json.dumps([{"name": "康泰医学", "role": "issuer"}]), "[]",
+                 json.dumps({"market": "CN"}), "2026-12-12T10:00:00+00:00"))
+    con.commit()
+    con.close()
+    found = candidates(radar, limit=50, since_days=90, include_strategic=True)
+    mapping = {c["subject"]: c["kind"] for c in found}
+    assert mapping.get("ev_cn_reg") == "event_research"
+    record = event_research(radar, reference, "ev_cn_reg")
+    sections = {s.section_id: s for s in record.sections}
+    assert sections["event"].status == PRESENT
+    assert "康泰医学" in " ".join(sections["entities"].facts)
+    assert is_medtech_strategic_event({"event_type": "regulatory_approval", "source_id": "cninfo_announcements",
+                                       "importance": 0.45}) is False

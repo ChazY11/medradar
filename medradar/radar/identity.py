@@ -10,6 +10,7 @@ said 15.8% and 63.0% because they searched for the identifiers I expected rather
 from __future__ import annotations
 
 import json
+import re
 from typing import Any
 
 #: Order matters: the first match wins, so a 510(k) record that also carries a PMA number reports as 510(k)
@@ -62,7 +63,10 @@ def identity_of(extra_json: str, source_id: str) -> dict[str, Any]:
             if supplement and supplement not in ("0", "S000"):
                 if not supplement.startswith("S"):
                     supplement = "S" + supplement
-                text = text.split(":", 1)[0] + supplement
+                base = re.split(r"[:/]", text, maxsplit=1)[0].upper()
+                text = base if base.endswith(supplement) else base + supplement
+            else:
+                text = re.split(r"[:/]", text, maxsplit=1)[0].upper()
         template = IDENTITY_URLS.get(kind)
         return {"kind": kind, "key": key, "value": text,
                 "url": template.format(value=text) if template else ""}
