@@ -663,6 +663,7 @@ def _events_section(radar: sqlite3.Connection, subject: str) -> Section:
     if not rows:
         return _section("events", "情报事件", ABSENT, gap="事件台账里没有提到这个提交号的行")
     facts = [f"{row['event_date'] or '日期不明'} [{row['event_type']}] {row['title'][:90]}"
+             f" · 事件 {row['event_id'] or '（未记录事件号）'}"
              for row in rows[:6]]
     evidence = [{"table": "intel_event", "key": subject, "rows": len(rows)}]
     for row in rows[:6]:

@@ -31,6 +31,22 @@ def _safe_url(value: Any) -> str:
     return candidate if parsed.scheme in {"https", "http"} and parsed.netloc else ""
 
 
+_EVENT_ID_RE = re.compile(r"\bev_[0-9a-f]{24}\b")
+
+
+def _link_event_ids(text: str) -> str:
+    """Escape a plain-text segment and link production event ids to their /intel page."""
+    out: list[str] = []
+    last = 0
+    for match in _EVENT_ID_RE.finditer(text):
+        out.append(_esc(text[last:match.start()]))
+        event_id = match.group(0)
+        out.append(f'<a class="research-inline-source" href="/intel/{_esc(event_id)}">{_esc(event_id)}</a>')
+        last = match.end()
+    out.append(_esc(text[last:]))
+    return "".join(out)
+
+
 def _linkify(value: Any) -> str:
     """Localise stored legacy text, then link only explicit HTTP(S) evidence addresses."""
     # Stored reports predate the current Chinese glosses. Reuse the canonical helpers rather than
@@ -47,12 +63,12 @@ def _linkify(value: Any) -> str:
         trailing = raw[len(url):]
         if not _safe_url(url):
             continue
-        parts.append(_esc(text[cursor:match.start()]))
+        parts.append(_link_event_ids(text[cursor:match.start()]))
         escaped = _esc(url)
         parts.append(f'<a class="research-inline-source" href="{escaped}" rel="noopener">{escaped}</a>')
-        parts.append(_esc(trailing))
+        parts.append(_link_event_ids(trailing))
         cursor = match.end()
-    parts.append(_esc(text[cursor:]))
+    parts.append(_link_event_ids(text[cursor:]))
     linked = "".join(parts)
     # A small subset of legacy facts used Markdown emphasis. Escape first, then format only that explicit pair.
     return re.sub(r"\*\*([^*]+)\*\*", r"<strong>\1</strong>", linked)
