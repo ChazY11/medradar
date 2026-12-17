@@ -6,7 +6,7 @@ import sqlite3
 
 from medradar.radar import cli, research_queue
 from medradar.radar.research import ABSENT, PRESENT, event_research
-from medradar.radar.research_tasks import candidates
+from medradar.radar.research_tasks import candidates, is_medtech_strategic_event
 
 
 def _radar(tmp_path):
@@ -93,3 +93,36 @@ def test_research_run_writes_an_event_kind_report_for_event_tasks(tmp_path, monk
     row = con.execute("SELECT kind, subject FROM research_report ORDER BY generated_at DESC LIMIT 1").fetchone()
     con.close()
     assert row == ("event", "ev_acq")
+
+
+def test_newswire_strategic_event_needs_a_device_signal():
+    noise = {"source_id": "news_prnews_health", "event_type": "licensing",
+             "title": "Ford reaches American Red Cross Mission Leader status", "summary": ""}
+    device = {"source_id": "news_prnews_health", "event_type": "product_launch",
+              "title": "Medline UNITE launches IMX Fibula Nail System", "summary": "received 510(k) clearance"}
+    sec = {"source_id": "sec_edgar", "event_type": "acquisition", "title": "Acme 收购 Target", "summary": ""}
+    assert is_medtech_strategic_event(noise) is False
+    assert is_medtech_strategic_event(device) is True
+    assert is_medtech_strategic_event(sec) is True
+
+
+def test_candidates_drop_non_device_newswire_events(tmp_path):
+    path = tmp_path / "radar.db"
+    con = sqlite3.connect(path)
+    con.execute("CREATE TABLE intel_event (event_id TEXT, event_type TEXT, title TEXT, summary TEXT,"
+                " event_date TEXT, first_detected_at TEXT, importance REAL, confidence REAL,"
+                " entities_json TEXT, evidence_json TEXT, source_id TEXT)")
+    day = "2026-12-10"
+    rows = [
+        ("ev_noise", "licensing", "Ford reaches American Red Cross Mission Leader status", "", day, day,
+         0.5, 0.9, "[]", "[]", "news_prnews_health"),
+        ("ev_keep", "product_launch", "Medline UNITE launches IMX Fibula Nail System", "received 510(k) clearance",
+         day, day, 0.35, 0.9, "[]", "[]", "news_prnews_health"),
+        ("ev_sec", "acquisition", "Acme 收购 Target", "", day, day, 0.6, 0.9, "[]", "[]", "sec_edgar"),
+    ]
+    con.executemany("INSERT INTO intel_event VALUES (?,?,?,?,?,?,?,?,?,?,?)", rows)
+    con.commit()
+    con.close()
+    found = candidates(str(path), limit=10, since_days=90, include_strategic=True)
+    subjects = {c["subject"] for c in found}
+    assert subjects == {"ev_keep", "ev_sec"}
