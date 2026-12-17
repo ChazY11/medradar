@@ -603,6 +603,16 @@ def _papers_section(store: sqlite3.Connection, brand: str | None, company: str |
     return _section("papers", "论文", PRESENT, facts=facts, evidence=evidence)
 
 
+def _company_name_core(company: str) -> str:
+    """Upper-case company name without parentheticals/legal suffixes for assignee matching."""
+    text = re.sub(r"\([^)]*\)", " ", str(company or ""))
+    text = re.sub(
+        r"\b(INCORPORATED|INC|LLC|LTD|LIMITED|GMBH|CORP|CORPORATION|CO|COMPANY|PLC|SRL|SAS|SA|BV|AB|AG|SPA|PTE|LP|LLP|USA|US)\b\.?",
+        " ", text, flags=re.IGNORECASE)
+    text = re.sub(r"[.,/]+", " ", text)
+    return " ".join(text.upper().split())
+
+
 def _patents_section(store: sqlite3.Connection, company: str | None) -> Section:
     if not company:
         return _section("patents", "专利", UNKNOWN, gap="没有企业名，无法做受让人级检索")
@@ -612,18 +622,25 @@ def _patents_section(store: sqlite3.Connection, company: str | None) -> Section:
     # `organization_norm` is the normalised applicant; the raw column is `organization`. Measured 2026-12-11:
     # 2,510 assignee rows, and a query against an invented column name is how this section first reported
     # `unknown` about a table that exists.
+    core = _company_name_core(company)
+    clauses = "upper(organization) = ? OR upper(organization_norm) = ?"
+    params: list[Any] = [company.upper(), company.upper()]
+    if core and core != company.upper():
+        clauses += " OR upper(organization_norm) = ? OR upper(organization_norm) LIKE ?"
+        params += [core, core + " %"]
     total = _count_rows(
         store,
-        "SELECT count(DISTINCT patent_id) FROM bulk_patent_assignee WHERE upper(organization) = ?"
-        " OR upper(organization_norm) = ?",
-        (company.upper(), company.upper()))
+        "SELECT count(DISTINCT patent_id) FROM bulk_patent_assignee WHERE " + clauses,
+        tuple(params))
     if not total:
         return _section("patents", "专利", ABSENT,
                         gap=f"我们的专利语料不覆盖 {company}（语料集中在脊柱/骨科）——"
                             f"不是这家公司没有专利")
-    return _section("patents", "专利", PRESENT,
-                    facts=[f"公司级受让人匹配 {total} 件（C1 级：说明这家公司有这些专利，"
-                           f"不说明覆盖这台器械）"],
+    facts = [f"公司级受让人匹配 {total} 件（C1 级：说明这家公司有这些专利，"
+             f"不说明覆盖这台器械）"]
+    if core and core != company.upper():
+        facts.append("受让人名称按公司名归一化匹配（去除 Inc./Corp/LLC 等法律后缀；公司级，不区分母子公司）")
+    return _section("patents", "专利", PRESENT, facts=facts,
                     evidence=[{"table": "bulk_patent_assignee", "key": company, "rows": total}])
 
 
