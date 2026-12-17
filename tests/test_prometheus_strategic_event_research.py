@@ -226,3 +226,14 @@ def test_corporate_change_needs_material_importance(tmp_path):
     assert "ev_corp_high" in subjects
     assert is_medtech_strategic_event({"event_type": "corporate_change", "importance": 0.45}) is False
     assert is_medtech_strategic_event({"event_type": "corporate_change", "importance": 0.5}) is True
+
+
+def test_nih_intramural_grants_are_excluded_from_event_research():
+    intramural = {"event_type": "investment", "source_id": "nih_reporter",
+                  "title": "NATIONAL INSTITUTE ON DRUG ABUSE 获 NIH 资助",
+                  "extra_json": json.dumps({"project_num": "1ZIADA000469-23"})}
+    extramural = {"event_type": "investment", "source_id": "nih_reporter",
+                  "title": "UNIVERSITY OF CALIFORNIA, SAN DIEGO 获 NIH 资助",
+                  "extra_json": json.dumps({"project_num": "3R01HL162671-05S1"})}
+    assert is_medtech_strategic_event(intramural) is False
+    assert is_medtech_strategic_event(extramural) is True

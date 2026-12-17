@@ -58,6 +58,17 @@ def is_medtech_strategic_event(event: dict[str, Any]) -> bool:
         except (TypeError, ValueError):
             return False
     source = str(event.get("source_id") or "")
+    if source == "nih_reporter":
+        # NIH intramural awards use activity codes starting with ZI (ZIA/ZIC…): the agency funds its own
+        # institutes (e.g. NATIONAL INSTITUTE OF NEUROLOGICAL DISORDERS AND STROKE), not an industry
+        # recipient. Measured 2026-12-17: 11 of 20 investment event reports were such intramural grants.
+        try:
+            extra = json.loads(event.get("extra_json") or "{}")
+        except (TypeError, ValueError):
+            extra = {}
+        project_num = str(extra.get("project_num") or "") if isinstance(extra, dict) else ""
+        if re.match(r"^\d+ZI", project_num.strip(), re.I):
+            return False
     if source != "news_prnews_health":
         return True
     text = f"{event.get('title') or ''} {event.get('summary') or ''}".lower()
