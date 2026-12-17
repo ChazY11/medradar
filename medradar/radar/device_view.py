@@ -493,11 +493,13 @@ def _ref_from_corpus(corpus_root: str | Path | None, k_number: str) -> DeviceRef
     # FDA's 510(k) index carries the applicant field; prefer it for the company identity/link when present.
     company_name = (str(entry.get("applicant") or "").strip()
                     or str(info.get("applicant") or "").strip() or None)
+    brand_name = (str(info.get("device_name") or "").strip()
+                  or str(entry.get("device_name") or "").strip() or None)
     product_codes = [str(info["product_code"])] if info.get("product_code") else []
     return DeviceRef(
         device_key=f"510k:{k_number}",
         di=None,
-        brand_name=info.get("device_name"),
+        brand_name=brand_name,
         version_or_model=None,
         catalog_number=None,
         company_name=company_name,
