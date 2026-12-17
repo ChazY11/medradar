@@ -24,9 +24,13 @@ def test_cninfo_lane_does_not_leak_later_observations_into_a_backfilled_day(tmp_
     conn.execute("INSERT INTO observation VALUES (?,?,?,?,?)",
                  ("c3", "cninfo_announcements", "2026-12-12T09:00:00+00:00", "https://example.test/3",
                   "*ST明德（002932）：新疆明德医疗器械有限公司-信会师报字[2026]第ZE10769号"))
+    conn.execute("INSERT INTO observation VALUES (?,?,?,?,?)",
+                 ("c4", "cninfo_announcements", "2026-12-12T10:00:00+00:00", "https://example.test/4",
+                  "阳普医疗（300030）：关于全资子公司医疗器械产品完成延续注册的公告"))
     conn.commit(); conn.close()
     items = daily.source_cninfo("2026-12-13")
     titles = [i["title"] for i in items]
     assert any("某公司" in t for t in titles), titles
     assert not any("另一公司" in t for t in titles), titles
     assert not any("信会师" in t for t in titles), titles
+    assert any("延续注册" in t for t in titles), titles
