@@ -137,7 +137,8 @@ def reports(ledger_path: str | Path, *, limit: int = 50, needle: str = "",
             " FROM research_report r WHERE generated_at = ("
             "   SELECT max(generated_at) FROM research_report s WHERE s.subject = r.subject)"
             + where +
-            " ORDER BY generated_at DESC LIMIT ? OFFSET ?",
+            " ORDER BY (SELECT MIN(generated_at) FROM research_report s WHERE s.subject = r.subject) DESC,"
+            " r.subject ASC LIMIT ? OFFSET ?",
             (*args, int(limit), int(offset))).fetchall()
         return [dict(row) for row in rows]
     finally:
