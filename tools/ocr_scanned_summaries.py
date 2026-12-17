@@ -73,6 +73,14 @@ def _needs_ocr(payload: dict, text_path: Path | None = None) -> bool:
         return False
     if payload.get("status") != "text":
         return False
+    # A PDF-portfolio notice is a container we cannot OCR into a summary; skip it.
+    if text_path is not None:
+        try:
+            sample = text_path.read_text(encoding="utf-8", errors="replace")[:4000]
+        except OSError:
+            sample = ""
+        if sample and len(sample) <= 1000 and "pdf portfolio" in sample.lower():
+            return False
     if payload.get("text_source") == "ocr":
         # A previous run *claimed* to read it. Round 638: **that claim can be false.** Measured 2026-12-10 on
         # `K183332`, whose `.txt` is the 90-byte PDF-portfolio notice and whose sidecar says
