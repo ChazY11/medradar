@@ -559,6 +559,7 @@ def source_clinicaltrials(since: str, until: str | None = None) -> list[dict[str
         back = (_dt.date.fromisoformat(since) - _dt.timedelta(days=TRIAL_LOOKBACK_DAYS)).isoformat()
     except ValueError:
         back = since
+    end = until or since
     # Round 525. **The trial lane was carrying drug trials into a device brief.**
     #
     # Measured 2026-12-09: of the day's two `trial` items, one was 「Comparison of Monitoring Systems During Sleep」 and
@@ -570,7 +571,7 @@ def source_clinicaltrials(since: str, until: str | None = None) -> list[dict[str
     # **HTTP 400** — measured, and it would have taken the whole lane down at 07:00 with no brief-side warning beyond a
     # failed source. `urllib.parse.quote` encodes the brackets, which the API accepts.
     url = ("https://clinicaltrials.gov/api/v2/studies?pageSize=50&filter.advanced="
-           + urllib.parse.quote(f"AREA[StudyFirstPostDate]RANGE[{back},MAX] AND AREA[InterventionType]DEVICE"))
+           + urllib.parse.quote(f"AREA[StudyFirstPostDate]RANGE[{back},{end}] AND AREA[InterventionType]DEVICE"))
     status, raw = _get(url)
     if status != 200:
         raise RuntimeError(f"HTTP {status}")
@@ -590,13 +591,16 @@ def source_clinicaltrials(since: str, until: str | None = None) -> list[dict[str
         # 2026-12-07: four different `since` values all produced rows with `published_raw = ''`. An undated row cannot
         # be age-labelled, and the daily brief's own 「这条不是 X 的」 notice depends on that date.
         status_module = (proto.get("statusModule") or {})
+        published = str(status_module.get("studyFirstPostDateStruct", {}).get("date") or "")
+        if published and published[:10] > end:
+            continue
         out.append({
             "source": "ClinicalTrials.gov",
             "source_kind": "trial",
             "title": title or nct,
             "summary": f"申办方 {sponsor}" if sponsor else "",
             "url": f"https://clinicaltrials.gov/study/{nct}",
-            "published_raw": str(status_module.get("studyFirstPostDateStruct", {}).get("date") or ""),
+            "published_raw": published,
             "kind": "trial",
             "nct_id": nct,
             "company": sponsor,
