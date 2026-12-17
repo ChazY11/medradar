@@ -432,7 +432,7 @@ def source_sec_8k(names: dict[str, str] | None = None) -> list[dict[str, Any]]:
     return out
 
 
-def source_openfda_510k(since: str) -> list[dict[str, Any]]:
+def source_openfda_510k(since: str, until: str | None = None) -> list[dict[str, Any]]:
     """Primary: the clearance itself, with its own decision date and its K number as identity.
 
     Measured 2026-12-06: openFDA's date-range search syntax (`decision_date:[20260101+TO+20261231]`) did not answer
@@ -458,12 +458,13 @@ def source_openfda_510k(since: str) -> list[dict[str, Any]]:
     # Thirty days, not fourteen: measured 2026-12-07, a fourteen-day cutoff landed one day past the newest decision in
     # a feed that had been silent for fifteen days, and the lane reported 0. See the docstring for the three readings.
     cutoff = (dt.date.fromisoformat(since) - dt.timedelta(days=CLEARANCE_LOOKBACK_DAYS)).isoformat()
+    end = until or since
     out = []
     dataset_updated = str((payload.get("meta") or {}).get("last_updated") or "")[:10]
     for row in payload.get("results") or []:
         k = str(row.get("k_number") or "").strip()
         decided = str(row.get("decision_date") or "").strip()
-        if not k or not decided or decided < cutoff:
+        if not k or not decided or decided < cutoff or decided > end:
             continue
         applicant = str(row.get("applicant") or "").strip()
         device = str(row.get("device_name") or "").strip()
