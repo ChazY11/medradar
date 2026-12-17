@@ -334,11 +334,44 @@ def _regulatory_section(store: sqlite3.Connection, radar: sqlite3.Connection, su
         facts.append(f"已归档 FDA 文件（状态 {text_state_label(held['text_state'])}，正文 {int(held['text_chars'] or 0):,} 字），"
                      f"没有可解析段落")
         evidence.append({"table": "fda_document", "key": subject, "state": held['text_state']})
-    if not link and not sections and not letter and not held:
+    # PROMETHEUS Round 10: the 510(k) summary corpus on disk is also an archived FDA document even when the
+    # reference store has no pdf_link_check/fda_document row. Measured 2026-12-17 on 157 unknown subjects:
+    # 66 sidecars held extracted text (55 with sections, 11 text only) and 3 said FDA published nothing (HTTP 404).
+    corpus_path = Path(os.environ.get("MEDRADAR_CORPUS_DIR") or "/srv/medradar/intel/corpus510k") / f"510k_summary_{subject}.json"
+    corpus: dict[str, Any] | None = None
+    corpus_sections = 0
+    corpus_text = 0
+    corpus_status = ""
+    corpus_http: Any = None
+    if corpus_path.is_file():
+        try:
+            raw_corpus = json.loads(corpus_path.read_text(encoding="utf-8"))
+        except (OSError, TypeError, ValueError):
+            raw_corpus = None
+        if isinstance(raw_corpus, dict):
+            corpus = raw_corpus
+            raw_sections = raw_corpus.get("sections") or {}
+            corpus_sections = len(raw_sections) if isinstance(raw_sections, dict) else 0
+            try:
+                corpus_text = int(raw_corpus.get("text_chars") or raw_corpus.get("char_count") or 0)
+            except (TypeError, ValueError):
+                corpus_text = 0
+            corpus_status = str(raw_corpus.get("status") or "")
+            corpus_http = raw_corpus.get("http_status")
+    corpus_published = (corpus is not None and corpus_status != "not_published"
+                         and not (corpus_http == 404 and not corpus_text and not corpus_sections))
+    corpus_readable = corpus_published and (corpus_text > 0 or corpus_sections > 0)
+    if corpus_readable and not (link or sections or letter or held):
+        facts.append(f"已归档 510(k) 摘要语料：{corpus_sections} 段 / 文本 {corpus_text:,} 字（corpus510k）")
+        evidence.append({"table": "corpus510k", "key": subject, "rows": corpus_sections or corpus_text})
+    if corpus is not None and not corpus_published and not (link or sections or letter or held):
+        facts.append(f"语料 corpus510k 记录：FDA 未公开该文件（HTTP {corpus_http if corpus_http is not None else '未知'}，状态 {corpus_status or '未记'}）")
+        evidence.append({"table": "corpus510k", "key": subject})
+    if not link and not sections and not letter and not held and corpus is None:
         return _section("regulatory_basis", "监管依据", UNKNOWN,
                         gap="既没有 pdf_link_check 行，也没有已归档正文；"
                             "无法判断这是「未核」还是「未公开」")
-    readable = (link and link["http_status"] == 200) or sections
+    readable = (link and link["http_status"] == 200) or sections or corpus_readable
     # 持有官方文件本身就是「该编号有批准记录」的证据；能不能技术阅读是另一节（技术参数）的事。
     status = PRESENT if readable or letter or held else ABSENT
     if readable:
@@ -350,6 +383,8 @@ def _regulatory_section(store: sqlite3.Connection, radar: sqlite3.Connection, su
         # **顺序有讲究**：函件事实比「持有一份读不出的文件」更具体，必须排在前面。
         # 第一版把 held 放在前面，结果有函件事实的主体被套上了笼统文案——测试当场抓到。
         gap = f"持有官方文件但不能读出段落（状态 {text_state_label(held['text_state'])}）：可确认该编号有官方文件，技术内容不可读"
+    elif corpus is not None and not corpus_published:
+        gap = f"语料 corpus510k 记录：FDA 未公开该文件（HTTP {corpus_http if corpus_http is not None else '未知'}）"
     else:
         gap = "原件不可达且无正文段落：可用于确认批准事实，无法用于技术阅读"
     return _section("regulatory_basis", "监管依据", status, facts=facts, evidence=evidence, gap=gap)
