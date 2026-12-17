@@ -49,3 +49,22 @@ def test_recall_lane_falls_back_to_stored_url_when_cfres_id_is_missing(tmp_path:
     monkeypatch.setenv("MEDRADAR_RADAR_DIR", str(tmp_path))
     item = daily.source_openfda_recall("2026-12-13")[0]
     assert item["url"] == "https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfRes/res.cfm?id=100260"
+
+
+def test_recall_lane_does_not_leak_later_observations_into_a_backfilled_day(tmp_path: Path, monkeypatch):
+    payload = {"event_date_posted": "2026-12-04", "recalling_firm": "Bolton Medical Inc.",
+               "product_description": "Brand Name: TREO\nProduct Description: stent-graft"}
+    _db(tmp_path, payload)
+    conn = sqlite3.connect(tmp_path / "radar.db")
+    later = {"event_date_posted": "2026-12-14", "recalling_firm": "Another Firm",
+             "product_description": "Other device"}
+    conn.execute("INSERT INTO observation VALUES (?,?,?,?,?,?,?)",
+                 ("o2", "openfda_recall", "Z-9999-2026", "https://example.test/2", "2026-12-14",
+                  "2026-12-14T12:00:00+00:00", "v2"))
+    conn.execute("INSERT INTO observation_version VALUES (?,?)", ("v2", json.dumps(later)))
+    conn.commit(); conn.close()
+    monkeypatch.setenv("MEDRADAR_RADAR_DIR", str(tmp_path))
+    items = daily.source_openfda_recall("2026-12-13")
+    titles = [i["title"] for i in items]
+    assert any("TREO" in t for t in titles), titles
+    assert not any("Other device" in t for t in titles), titles
