@@ -622,7 +622,9 @@ def health_checks(ledger: ObservationLedger, sources: list[dict[str, Any]],
                  "hours_since_check": None if since_check is None else round(since_check / 3600, 2),
                  "hours_since_observed_update": (None if since_update is None
                                                  else round(since_update / 3600, 2)),
-                 "consecutive_failures": failures, "critical": critical}
+                  "consecutive_failures": failures, "critical": critical,
+                  "last_failure_at": row.get("last_failure_at"),
+                  "last_failure_message": row.get("last_failure_message")}
         try:
             latest_failure = ledger.failures(source=source_id, limit=1)
         except Exception:  # noqa: BLE001 - a ledger that cannot answer is not a deferred source
