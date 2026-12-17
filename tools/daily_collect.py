@@ -966,7 +966,7 @@ def source_cninfo(since: str, until: str | None = None) -> list[dict[str, Any]]:
     except ValueError:
         end_exclusive = ""
     sql = (
-        "SELECT o.official_identifier, o.first_observed_at, o.source_url, o.title"
+        "SELECT o.official_identifier, o.first_observed_at, o.published_at, o.source_url, o.title"
         " FROM observation o"
         " WHERE o.source = 'cninfo_announcements' AND o.first_observed_at >= ?"
     )
@@ -985,7 +985,7 @@ def source_cninfo(since: str, until: str | None = None) -> list[dict[str, Any]]:
     except Exception:  # noqa: BLE001
         return []
     out: list[dict[str, Any]] = []
-    for ident, seen_at, url, title in rows:
+    for ident, seen_at, published_at, url, title in rows:
         text = str(title or "")
         if not text:
             continue
@@ -1003,7 +1003,7 @@ def source_cninfo(since: str, until: str | None = None) -> list[dict[str, Any]]:
             "url": str(url or ""),
             "title": text[:300],
             "company": text.split("：", 1)[0][:40] if "：" in text else "",
-            "published_raw": str(seen_at or "")[:10],
+            "published_raw": str(published_at or seen_at or "")[:10],
             "identifier": f"cninfo:{ident or text}",
         })
     return out
