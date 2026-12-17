@@ -6,8 +6,11 @@ risk or a manufacturer's identity from a product name. No PDFs are mirrored.
 """
 from __future__ import annotations
 
+import http.client
 import json
 import re
+import time
+import urllib.error
 import urllib.request
 from dataclasses import asdict, dataclass
 from datetime import datetime, timedelta, timezone
@@ -36,13 +39,22 @@ LABELS = {
 
 def fetch(url: str) -> bytes:
     request = urllib.request.Request(url, headers={"User-Agent": "MedRadar/1.0 (+https://medradar.icu)"})
-    with urllib.request.urlopen(request, timeout=12) as response:
-        if urlsplit(response.url).netloc != urlsplit(url).netloc or not response.url.startswith("https://"):
-            raise ValueError("unexpected regulator redirect")
-        data = response.read(2_000_001)
-    if len(data) > 2_000_000:
-        raise ValueError("regulator response exceeds 2 MB")
-    return data
+    for attempt in range(3):
+        try:
+            with urllib.request.urlopen(request, timeout=12) as response:
+                if urlsplit(response.url).netloc != urlsplit(url).netloc or not response.url.startswith("https://"):
+                    raise ValueError("unexpected regulator redirect")
+                data = response.read(2_000_001)
+            if len(data) > 2_000_000:
+                raise ValueError("regulator response exceeds 2 MB")
+            return data
+        except urllib.error.HTTPError:
+            raise
+        except (urllib.error.URLError, TimeoutError, ConnectionResetError, http.client.HTTPException):
+            if attempt == 2:
+                raise
+            time.sleep(1.0 * (attempt + 1))
+    raise RuntimeError("unreachable")
 
 
 def _clean(value: str) -> str:
