@@ -488,6 +488,11 @@ def _ref_from_corpus(corpus_root: str | Path | None, k_number: str) -> DeviceRef
     info = _corpus_identity(corpus_root, k_number)
     if info is None:
         return None
+    entry = index_entry(corpus_root, k_number) or {}
+    # #577: OCR applicant text can be a fragment (measured: "s Name and Address: Abbott Molecular , Inc.").
+    # FDA's 510(k) index carries the applicant field; prefer it for the company identity/link when present.
+    company_name = (str(entry.get("applicant") or "").strip()
+                    or str(info.get("applicant") or "").strip() or None)
     product_codes = [str(info["product_code"])] if info.get("product_code") else []
     return DeviceRef(
         device_key=f"510k:{k_number}",
@@ -495,7 +500,7 @@ def _ref_from_corpus(corpus_root: str | Path | None, k_number: str) -> DeviceRef
         brand_name=info.get("device_name"),
         version_or_model=None,
         catalog_number=None,
-        company_name=info.get("applicant"),
+        company_name=company_name,
         labeler_duns=None,
         product_codes=product_codes,
         gmdn_name=None,

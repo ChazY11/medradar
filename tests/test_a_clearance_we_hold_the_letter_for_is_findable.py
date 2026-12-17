@@ -13,6 +13,7 @@ number should reach the document we already have. 36,719 of the 39,727 stored su
 from pathlib import Path
 
 import pytest
+import json
 
 from medradar.radar import device_view
 
@@ -97,6 +98,15 @@ def test_the_ref_carries_the_prefix_build_recognises(corpus: Path):
 def test_no_corpus_root_means_no_ref():
     assert device_view._corpus_identity(None, "K260001") is None
     assert device_view._ref_from_corpus(None, "K260001") is None
+
+
+def test_the_ref_company_name_prefers_the_fda_index_applicant(corpus: Path, tmp_path: Path):
+    (tmp_path / "510k_index.json").write_text(json.dumps({"records": {
+        "K260001": {"applicant": "BETA BIONICS, INC.", "device_name": "Mint ACE Pump"},
+    }}), encoding="utf-8")
+    ref = device_view._ref_from_corpus(corpus, "K260001")
+    assert ref is not None
+    assert ref.company_name == "BETA BIONICS, INC."
 
 
 #: Round 606b. Measured on the real corpus: the identity block exists in two shapes.
