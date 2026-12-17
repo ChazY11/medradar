@@ -186,3 +186,43 @@ def test_fsn_regulator_notice_entities_use_issuer_for_related_matching(tmp_path)
     assert sections["related_regulatory"].status == PRESENT
     assert "K260821" in " ".join(sections["related_regulatory"].facts)
     assert not any("BfArM" in fact for fact in sections["related_regulatory"].facts)
+
+
+def test_investment_event_becomes_an_event_research_candidate(tmp_path):
+    radar = _radar(tmp_path)
+    reference = _reference(tmp_path)
+    con = sqlite3.connect(radar)
+    con.execute("INSERT INTO intel_event VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                ("ev_inv", "investment", "Acme Medical 获 NIH 资助 · MRI project", "grant", "announced",
+                 "2026-12-12", "2026-12-12", "2026-12-12T10:00:00+00:00", 0.7, 0.8, "nih_reporter",
+                 json.dumps([{"name": "Acme Medical", "role": "grantee"}]), "[]",
+                 json.dumps({"award_amount_usd": 1500000, "project_num": "1R43EB000001-01"}),
+                 "2026-12-12T10:00:00+00:00"))
+    con.commit()
+    con.close()
+    found = candidates(radar, limit=20, since_days=90, include_strategic=True)
+    mapping = {c["subject"]: c["kind"] for c in found}
+    assert mapping["ev_inv"] == "event_research"
+    record = event_research(radar, reference, "ev_inv")
+    sections = {s.section_id: s for s in record.sections}
+    assert sections["event"].status == PRESENT
+    assert "award_amount_usd=1500000" in " ".join(sections["event"].facts)
+
+
+def test_corporate_change_needs_material_importance(tmp_path):
+    radar = _radar(tmp_path)
+    con = sqlite3.connect(radar)
+    for eid, imp in (("ev_corp_low", 0.45), ("ev_corp_high", 0.5)):
+        con.execute("INSERT INTO intel_event VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                    (eid, "corporate_change", f"Acme Medical {eid}", "", "announced",
+                     "2026-12-12", "2026-12-12", "2026-12-12T10:00:00+00:00", imp, 0.8, "sec_edgar",
+                     json.dumps([{"name": "Acme Medical", "role": "company"}]), "[]", "{}",
+                     "2026-12-12T10:00:00+00:00"))
+    con.commit()
+    con.close()
+    found = candidates(radar, limit=50, since_days=90, include_strategic=True)
+    subjects = {c["subject"] for c in found}
+    assert "ev_corp_low" not in subjects
+    assert "ev_corp_high" in subjects
+    assert is_medtech_strategic_event({"event_type": "corporate_change", "importance": 0.45}) is False
+    assert is_medtech_strategic_event({"event_type": "corporate_change", "importance": 0.5}) is True
