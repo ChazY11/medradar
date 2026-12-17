@@ -138,4 +138,4 @@ def clamp_future(value: Any, *, today: dt.date | None = None) -> Any:
     return value
 
 
-__all__ = ["as_exclusive", "covered_through", "lead_days", "parse", "utc_today"]
+__all__ = ["as_exclusive", "clamp_future", "covered_through", "lead_days", "parse", "utc_today"]

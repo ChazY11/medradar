@@ -4,6 +4,7 @@ from datetime import timedelta
 
 from medradar.radar.watermark import clamp_future, utc_today
 from medradar.radar.ledger import ObservationLedger
+import medradar.radar.watermark as watermark
 
 
 def test_clamp_future_watermark_preserves_past_and_present():
@@ -22,3 +23,7 @@ def test_inclusive_observation_today_is_stored_as_tomorrow(tmp_path):
     ledger.set_watermark("s", today.isoformat(), inclusive_observation=True)
     assert ledger.get_source_state("s")["watermark"] == (today + timedelta(days=1)).isoformat()
     ledger.close()
+
+
+def test_clamp_future_is_a_public_watermark_helper():
+    assert "clamp_future" in watermark.__all__
