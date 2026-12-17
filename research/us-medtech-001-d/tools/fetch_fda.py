@@ -14,6 +14,13 @@ def main():
     p.add_argument("--output", type=Path, required=True)
     args = p.parse_args()
     args.output.mkdir(parents=True, exist_ok=True)
+    previous = {}
+    manifest_path = args.output / "manifest.json"
+    if manifest_path.is_file():
+        try:
+            previous = {x["id"]:x for x in json.loads(manifest_path.read_text(encoding="utf-8")).get("items",[])}
+        except (OSError,TypeError,ValueError):
+            previous = {}
     manifest = {"accessed_at":datetime.now(timezone.utc).isoformat(),"items":[]}
     for number in args.ids:
         number = number.upper()
@@ -35,6 +42,9 @@ def main():
         manifest["items"].append(item)
         print(json.dumps(item))
         time.sleep(0.4)
-    (args.output/"manifest.json").write_text(json.dumps(manifest,indent=2),encoding="utf-8")
+    merged = dict(previous)
+    merged.update({x["id"]:x for x in manifest["items"]})
+    manifest["items"] = [merged[k] for k in sorted(merged)]
+    manifest_path.write_text(json.dumps(manifest,indent=2),encoding="utf-8")
 if __name__ == "__main__":
     main()

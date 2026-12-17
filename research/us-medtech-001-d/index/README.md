@@ -23,7 +23,7 @@
 ## 证据资产
 
 - **MedRadar 生产快照：** 14 组查询、16 份站内档案及 10 项明确缺口。站内证据与外部补证分列。
-- **FDA：** 31 份 510(k) 原始 PDF 下载并转文本，另归档 PMA／补充批准 SSED；包括 Voluson、LOGIQ、SIGNA、Photonova、Butterfly、Alinity、DxA／DxI、EXENT 和影像 AI。
+- **FDA：** 32 份 510(k) 原始 PDF 下载并转文本，另归档 5 份 PMA／补充批准 SSED；包括 Voluson、LOGIQ、SIGNA、Photonova、Butterfly、Alinity、DxA／DxI、EXENT 和影像 AI。
 - **SEC：** GE HealthCare、Hologic、Danaher、Abbott、Thermo Fisher、Butterfly 的 10-K 与 R&D XBRL 快照。
 - **PubMed：** 17 组查询，保存 PMID、标题、摘要、DOI、命中数和 URL。
 - **结构化来源：** 每份 `sources/Rxx.sources.jsonl` 含来源类型、原始链接、用途、访问时间和站内／站外属性。
