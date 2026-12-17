@@ -849,19 +849,28 @@ def source_openfda_recall(since: str, until: str | None = None) -> list[dict[str
         back = (dt.date.fromisoformat(since) - dt.timedelta(days=RECALL_LOOKBACK_DAYS)).isoformat()
     except ValueError:
         back = since
+    try:
+        end_exclusive = (dt.date.fromisoformat(until or since) + dt.timedelta(days=1)).isoformat()
+    except ValueError:
+        end_exclusive = ""
     sql = (
         "SELECT o.official_identifier, o.first_observed_at, o.published_at, o.source_url, v.payload"
         " FROM observation o"
         " JOIN observation_version v ON v.version_id = o.latest_version_id"
         " WHERE o.source = 'openfda_recall' AND o.first_observed_at >= ?"
-        " ORDER BY o.first_observed_at DESC LIMIT ?"
     )
+    params: list[Any] = [back]
+    if end_exclusive:
+        sql += " AND o.first_observed_at < ?"
+        params.append(end_exclusive)
+    sql += " ORDER BY o.first_observed_at DESC LIMIT ?"
+    params.append(RECALL_SURFACE * 8)
     out: list[dict[str, Any]] = []
     _seen_firms: set[str] = set()
     try:
         conn = _sqlite3.connect(f"file:{store}?mode=ro", uri=True)
         try:
-            rows = conn.execute(sql, (back, RECALL_SURFACE * 8)).fetchall()
+            rows = conn.execute(sql, tuple(params)).fetchall()
         finally:
             conn.close()
     except Exception:  # noqa: BLE001 - a lane that cannot read its store reports nothing, never a guess
