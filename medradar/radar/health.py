@@ -623,6 +623,7 @@ def health_checks(ledger: ObservationLedger, sources: list[dict[str, Any]],
                  "hours_since_observed_update": (None if since_update is None
                                                  else round(since_update / 3600, 2)),
                   "consecutive_failures": failures, "critical": critical,
+                  "last_success_check_at": row.get("last_success_check_at"),
                   "last_failure_at": row.get("last_failure_at"),
                   "last_failure_message": row.get("last_failure_message")}
         try:
