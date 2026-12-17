@@ -9,7 +9,10 @@ This module answers that question from the ledger, in the shape the strategy fil
 * **live** - discovered within the live window of the disclosure; this is the radar's speed.
 * **backfill** - older than that; this is the size of the catch-up, not a speed, and the two are never averaged.
 * **clock disagreements** - negative latencies, listed separately. Letting one into the median turns a timezone
-  bug into a score (R30 fixed the writer; the rows already written stay).
+  bug into a score (R30 fixed the writer; the rows already written stay). A negative that a source's *declared*
+  offset explains (rows written before the parser learned `SOURCE_TZ`) is corrected on read - with the same
+  declaration table and the same rule as `tools/ops/discovery_latency.py` - and reported as corrected; the ledger
+  is never rewritten.
 * **per source** - a median with no source is not actionable: "we are fast" is meaningless when the fast part is
   one press-release feed.
 
@@ -57,6 +60,23 @@ def _p90(values: list[float]) -> float | None:
     return ordered[max(0, min(len(ordered) - 1, int(len(ordered) * 0.9) - 1))]
 
 
+def _declared_offsets() -> dict[str, int]:
+    """源声明的时区偏移（小时），来自 `news_rss.SOURCE_TZ` —— **同一张声明表**，不是第二份。
+
+    2026-12-17 实测：同一本台账上，`/ops` 这一格与 `tools/ops/discovery_latency.py` 给出两个不同的
+    「实时发现」数字。原因不是口径，是这一格没有做读取时纠正——解析器修好之前写入的 4 条旧行
+    （`hkex_news` / `news_prnews_health` 的无时区时间被当成 UTC）在这里被计成「时钟不一致」并**整个丢掉**，
+    在工具里则按源声明的偏移纠正后计入 live。两个数字都被叫做「目标函数」，这就是数据真实性问题。
+
+    读不到声明表就不纠正（不猜偏移），也不因为一个指标让页面 500。
+    """
+    try:
+        from ..intelligence.events.news_rss import SOURCE_TZ  # type: ignore
+    except Exception:  # noqa: BLE001 - 读不到就不纠正，而不是猜
+        return {}
+    return dict(SOURCE_TZ)
+
+
 def summary(db: str | Any, *, top_sources: int = 4) -> dict[str, Any]:
     """The latency picture for one ledger. Never raises for a missing file or table."""
     try:
@@ -76,6 +96,8 @@ def summary(db: str | Any, *, top_sources: int = 4) -> dict[str, Any]:
     live: list[float] = []
     backfill: list[float] = []
     negatives = 0
+    corrected: list[dict[str, Any]] = []
+    offsets = _declared_offsets()
     per_source: dict[str, list[float]] = {}
     for row in rows:
         # The disclosure clock: for a procurement award `event_date` is the contract start, which can be years
@@ -84,11 +106,25 @@ def summary(db: str | Any, *, top_sources: int = 4) -> dict[str, Any]:
         if hours is None:
             continue
         if hours < 0:
-            negatives += 1
-            continue
+            # Rows written before the parser learned `SOURCE_TZ` carry a local time stamped as UTC. Correct on
+            # read, with the *same* declaration table and the *same* rule as the instrument
+            # (`tools/ops/discovery_latency.py`): only when the declared offset makes the value non-negative.
+            # The database is never rewritten and the raw value stays in the report.
+            offset = offsets.get(str(row["source_id"]))
+            if offset and hours + float(offset) >= 0:
+                corrected.append({"source": str(row["source_id"]), "raw_hours": round(hours, 2),
+                                  "corrected_hours": round(hours + float(offset), 2),
+                                  "offset_hours": offset})
+                hours = hours + float(offset)
+            else:
+                negatives += 1
+                continue
         per_source.setdefault(str(row["source_id"]), []).append(hours)
         bucket = live if row["discovery_phase"] == "live" else backfill
-        bucket.append(hours)
+        # Same rounding rule as the instrument: `measure()` stores each sample at 2 decimals and takes the median
+        # of those. Measured: without this, 12% of two-row samples print a median 0.01 h apart from the CLI on
+        # the *same* ledger - two numbers with one name, which is the bug this file is being fixed for.
+        bucket.append(round(hours, 2))
 
     ranked = sorted(((source, sorted(values)) for source, values in per_source.items()),
                     key=lambda item: median(item[1]))[:top_sources]
@@ -102,6 +138,9 @@ def summary(db: str | Any, *, top_sources: int = 4) -> dict[str, Any]:
         "backfill": len(backfill),
         "backfill_median_hours": round(median(backfill), 2) if backfill else None,
         "clock_disagreements": negatives,
+        # 纠正过的旧行必须报出来（回了多少条、原始值是多少），否则「页面上的中位变了」无法解释。
+        "corrected": corrected,
+        "corrected_rows": len(corrected),
         "fastest_sources": fastest,
     }
 
@@ -183,6 +222,12 @@ def block(db: str | Any) -> str:
     negatives = int(data.get("clock_disagreements") or 0)
     negative_note = (f' · <span class="muted">{negatives} 条时钟不一致（负时延，不计入中位）</span>'
                      if negatives else "")
+    # 纠正过的旧行也要说出口：中位里进了几条、按哪个偏移纠正的。不报出来，读者无法解释这一格与上次的差别。
+    corrected = int(data.get("corrected_rows") or 0)
+    if corrected:
+        offsets = sorted({int(row["offset_hours"]) for row in data.get("corrected") or []})
+        negative_note += (f' · <span class="muted">{corrected} 条旧行按源声明时区（+{"+".join(str(o) for o in offsets)}h）'
+                          '纠正后计入，库未改写</span>')
     ingest = ingestion(db)
     if ingest.get("available"):
         recent = ingest.get("live") or {}

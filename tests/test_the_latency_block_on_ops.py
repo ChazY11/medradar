@@ -51,14 +51,18 @@ def test_live_and_backfill_are_never_averaged(tmp_path: Path):
 
 
 def test_a_negative_latency_is_counted_not_scored(tmp_path: Path):
+    # The first row is ~20 h negative, which the declared UTC+8 offset (+8) cannot explain, so it stays a clock
+    # disagreement. (A negative the declared offset *does* explain is corrected on read and reported - see
+    # test_the_ops_latency_agrees_with_the_instrument.py, which now covers that case.)
     db = _ledger(tmp_path / "radar.db", [
-        ("hkex_news", "2026-12-08T21:14:00+00:00", "2026-12-08", "2026-12-08T13:19:33+00:00", "live"),
+        ("hkex_news", "2026-12-09T09:14:00+00:00", "2026-12-09", "2026-12-08T13:19:33+00:00", "live"),
         ("hkex_news", "2026-12-08T08:00:00+00:00", "2026-12-08", "2026-12-08T10:00:00+00:00", "live"),
     ])
     data = summary(db)
     assert data["clock_disagreements"] == 1
     assert data["live"] == 1, "the negative row must not enter the live population"
     assert data["live_median_hours"] == 2.0
+    assert data["corrected_rows"] == 0, "an offset that leaves the value negative must not be applied"
 
 
 def test_the_disclosure_clock_is_used_not_the_event_date(tmp_path: Path):
