@@ -1031,7 +1031,8 @@ class ObservationLedger:
         return rows
 
     def set_watermark(self, source_id: str, watermark: Any, cursor: Mapping[str, Any] | None = None,
-                      *, inclusive_observation: bool = False) -> None:
+                      *, inclusive_observation: bool = False,
+                      clamp_future_value: bool = False) -> None:
         """Record an adapter's coverage watermark, normalised to the exclusive-end convention.
 
         Measured on the live ledger: crossref stored today, europepmc stored tomorrow (its window
@@ -1039,9 +1040,13 @@ class ObservationLedger:
         a day to record-derived values is done here, at the only place a watermark is written, so
         every reader can rely on "everything strictly before this moment has been looked at".
         """
-        from .watermark import as_exclusive
+        from .watermark import as_exclusive, clamp_future
 
         normalised = as_exclusive(watermark, inclusive_observation=inclusive_observation)
+        if clamp_future_value:
+            # Apply after the inclusive +1 shift: otherwise today's inclusive observation
+            # normalizes to tomorrow and becomes a future watermark again (measured 2026-12-17).
+            normalised = clamp_future(normalised)
         with self._transaction():
             self.con.execute(
                 "UPDATE source_state SET watermark=?, cursor_json=?, updated_at=? WHERE source_id=?",

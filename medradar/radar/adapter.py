@@ -528,7 +528,7 @@ def run_source(adapter: SourceAdapter, ctx: CollectContext, *, resume: bool = Tr
             inclusive = bool(scope_inclusive) and all(scope_inclusive.values())
             ledger.set_watermark(source, merged,
                                  {"scopes": scope_watermarks, **persisted_state},
-                                 inclusive_observation=inclusive)
+                                 inclusive_observation=inclusive, clamp_future_value=True)
             watermark_after = merged
 
     outcome = _outcome_for(status, counters)
