@@ -37,6 +37,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 from medradar.intelligence.events.entity_alias import canonical  # noqa: E402
 
+#: `_detected_key` 里不可解析/缺失的首见时间的占位值：aware，才能和另外那些 aware 的值比较。
+_EPOCH = datetime.min.replace(tzinfo=timezone.utc)
+
 #: 我们在采的企业，读的是**唯一那一份名单**：`scan_commercial_events.WATCHLIST`，
 #: `deploy/intel/scan_events.sh` 的 `sec_edgar` 步骤（`--watchlist`）跑的就是它。
 #:
@@ -44,8 +47,6 @@ from medradar.intelligence.events.entity_alias import canonical  # noqa: E402
 #: 它没有跟着变——AxoGen、STAAR Surgical、TransMedics 这些**已经在采**的企业，漏报仍会被判成「未监测该企业」，
 #: 也就是把**抽取问题报成覆盖问题**，下一轮会去扩名单而不是去修抽取。名单抄第二份就一定会漂，所以改成从来源读。
 #: 与 `build_baseline.COMPANIES` 那 28 家不重叠是设计，不是巧合（CIK 与 canonical 名都不重叠）。
-#: `_detected_key` 里不可解析/缺失的首见时间的占位值：aware，才能和另外那些 aware 的值比较。
-_EPOCH = datetime.min.replace(tzinfo=timezone.utc)
 
 try:  # 直接 `python tools/ops/baseline_audit.py` 跑时 tools/ops 在 sys.path 上
     from scan_commercial_events import WATCHLIST as WATCHED
