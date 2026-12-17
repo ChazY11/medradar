@@ -616,13 +616,8 @@ def _papers_section(store: sqlite3.Connection, brand: str | None, company: str |
 
 
 def _company_name_core(company: str) -> str:
-    """Upper-case company name without parentheticals/legal suffixes for assignee matching."""
-    text = re.sub(r"\([^)]*\)", " ", str(company or ""))
-    text = re.sub(
-        r"\b(INCORPORATED|INC|LLC|LTD|LIMITED|GMBH|CORP|CORPORATION|CO|COMPANY|PLC|SRL|SAS|SA|BV|AB|AG|SPA|PTE|LP|LLP|USA|US)\b\.?",
-        " ", text, flags=re.IGNORECASE)
-    text = re.sub(r"[.,/]+", " ", text)
-    return " ".join(text.upper().split())
+    """Upper-case company name without parentheticals/trailing legal suffixes for assignee matching."""
+    return _strip_legal_suffixes(company).upper()
 
 
 def _patents_section(store: sqlite3.Connection, company: str | None) -> Section:
@@ -788,9 +783,22 @@ def research_subject(radar_db: str | Path, reference_db: str | Path, subject: st
 
 
 _EVENT_PLACEHOLDER_NAMES = {"（无厂商）", "无厂商", "(none)", "none", "unknown", "N/A"}
-_EVENT_LEGAL_SUFFIX_RE = re.compile(
-    r"\b(incorporated|inc|llc|ltd|limited|gmbh|corp|corporation|company|co|plc|srl|sas|sa|bv|ab|ag|spa|pte|kft|oyj|oy|as)\b\.?",
-    re.I)
+_COMPANY_SUFFIXES = {
+    "incorporated", "inc", "llc", "ltd", "limited", "gmbh", "corp", "corporation", "company", "co",
+    "plc", "srl", "sas", "sa", "bv", "ab", "ag", "spa", "pte", "kft", "oyj", "oy", "as", "lp", "llp",
+}
+_GENERIC_COMPANY_CORES = {
+    "diagnostics", "medical", "health", "systems", "devices", "surgical", "technology", "laboratories",
+    "pharma", "group", "international", "solutions", "services",
+}
+
+
+def _strip_legal_suffixes(name: str) -> str:
+    """Remove parentheticals and trailing legal-suffix tokens only (never a brand prefix like Co-Diagnostics)."""
+    words = re.sub(r"\([^)]*\)", " ", str(name or "")).replace(".", " ").replace(",", " ").replace("/", " ").split()
+    while words and words[-1].strip().lower() in _COMPANY_SUFFIXES:
+        words.pop()
+    return " ".join(words).strip(" -")
 
 
 def _event_name_variants(name: str) -> list[str]:
@@ -798,15 +806,14 @@ def _event_name_variants(name: str) -> list[str]:
 
     Production 2026-12-17: FSN events carry regulator/notice entities plus extra_json.issuer; MAUDE names like
     'Abbott Medical (CRM-Sylmar)' or 'Farapulse, Inc.' otherwise never match approval titles that use the
-    shorter applicant name."""
+    shorter applicant name. Suffixes are stripped only from the end: stripping 'Co' from 'Co-Diagnostics'
+    turned it into the generic word 'DIAGNOSTICS' and matched 14 unrelated approvals."""
     raw = str(name or "").strip()
     if not raw or raw in _EVENT_PLACEHOLDER_NAMES:
         return []
     out = [raw]
-    core = _EVENT_LEGAL_SUFFIX_RE.sub(" ", re.sub(r"\([^)]*\)", " ", raw))
-    core = re.sub(r"[.,/]+", " ", core)
-    core = " ".join(core.split()).strip(" -")
-    if core and core != raw and len(core) >= 3:
+    core = _strip_legal_suffixes(raw)
+    if core and core != raw and len(core) >= 3 and core.upper() not in _GENERIC_COMPANY_CORES:
         out.append(core)
     return out
 
