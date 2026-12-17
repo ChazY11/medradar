@@ -157,7 +157,7 @@ def classify_title(title: str) -> tuple[str, str] | None:
 def events_from_records(records: Iterable[dict], *, company: str, code: str) -> list[Event]:
     out: list[Event] = []
     for record in records:
-        title = re.sub(r"\s+", " ", html.unescape(str(record.get("TITLE") or ""))).strip()
+        title = _plain_text(record.get("TITLE"))
         if not title:
             continue
         classified = classify_title(title)
@@ -175,7 +175,7 @@ def events_from_records(records: Iterable[dict], *, company: str, code: str) -> 
         out.append(Event(
             event_type=event_type,
             title=f"{company}：{title[:150]}",
-            summary=f"港交所披露易公告 · {code} {company} · {html.unescape(str(record.get('SHORT_TEXT') or ''))[:160]}",
+            summary=f"港交所披露易公告 · {code} {company} · {_plain_text(record.get('SHORT_TEXT'))[:160]}",
             entities=entities,
             evidence=[Evidence(url=link, source_type="hkex_news", published_at=published,
                                quote=title[:300], location=f"NEWS_ID {record.get('NEWS_ID')}")],
@@ -190,6 +190,13 @@ def events_from_records(records: Iterable[dict], *, company: str, code: str) -> 
                    "file_type": record.get("FILE_TYPE")},
         ))
     return out
+
+
+def _plain_text(value: object) -> str:
+    """Unescape entities, drop embedded HTML tags (HKEX SHORT_TEXT carries a tooltip div), collapse spaces."""
+    text = html.unescape(str(value or ""))
+    text = re.sub(r"<[^>]+>", " ", text)
+    return re.sub(r"\s+", " ", text).strip()
 
 
 def collect(*, start: str, end: str, targets: dict[str, str] | None = None,
