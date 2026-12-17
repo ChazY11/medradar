@@ -42,3 +42,13 @@ def test_fda_early_alerts_lane_reads_early_alerts_only(tmp_path: Path, monkeypat
 def test_fda_early_alerts_lane_is_registered_date_aware():
     assert daily.SOURCES["fda_alerts"] is daily.source_fda_alerts
     assert daily.DATE_AWARE["fda_alerts"] is True
+
+
+def test_fda_early_alerts_backfill_does_not_leak_later_observations(tmp_path: Path, monkeypatch):
+    _db(tmp_path)
+    monkeypatch.setenv("MEDRADAR_RADAR_DIR", str(tmp_path))
+    # The ECLIPTIS alert was first observed 2026-12-15 21:13 UTC; a brief for 12-14 must not see it.
+    before = daily.source_fda_alerts("2026-12-14")
+    assert not any("ECLIPTIS" in i["title"] for i in before), before
+    after = daily.source_fda_alerts("2026-12-15")
+    assert any("ECLIPTIS" in i["title"] for i in after), after
