@@ -18,7 +18,7 @@ import re
 import sqlite3
 from pathlib import Path
 from typing import Any
-from urllib.parse import quote
+from urllib.parse import quote, urlparse
 
 # The three states are defined once, in `research.py`. Re-typing the literals here would make this module a second
 # place that decides what "we could not measure this" is called - and the gap audit correctly flags a bare string
@@ -376,6 +376,19 @@ def _localise_state(text: str) -> str:
 _EVENT_REF_RE = re.compile(r"\bev_[0-9a-f]{24}\b")
 
 
+def _safe_source_url(url: Any) -> str:
+    """Only explicit HTTP(S) addresses without credentials can be rendered as source links."""
+    candidate = str(url or "").strip()
+    try:
+        parsed = urlparse(candidate)
+    except ValueError:
+        return ""
+    if (parsed.scheme in ("http", "https") and parsed.hostname
+            and not parsed.username and not parsed.password):
+        return candidate
+    return ""
+
+
 def _link_event_refs(text: str) -> str:
     """Escape fact text and turn production event ids (ev_ + 24 hex) into links to /intel/<id>."""
     out: list[str] = []
@@ -442,9 +455,16 @@ def detail_body(ledger_path: str | Path, subject: str) -> str | None:
                                      "原件地址未通过 FDA 主机核验，不渲染为链接</li>")
                         continue
                 gloss = _table_gloss(table)
+                source_note = ""
+                if str(item.get("table") or "") == "intel_event" and item.get("source_url"):
+                    safe_source = _safe_source_url(item.get("source_url"))
+                    if safe_source:
+                        source_note = f' · <a href="{_esc(safe_source)}" rel="noopener">原文链接</a>'
+                    else:
+                        source_note = " · 来源地址未通过核验"
                 items.append(f"<li><code>{table}</code>"
                              + (f' <span class="muted small">{_esc(gloss)}</span>' if gloss else "")
-                             + f" · key {key}{suffix}</li>")
+                             + f" · key {key}{suffix}{source_note}</li>")
             parts.append('<p class="small muted">证据来源：</p><ul class="small muted">'
                          + "".join(items) + "</ul>")
         elif section.get("id") == "regulatory":
