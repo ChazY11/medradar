@@ -30,7 +30,12 @@ def test_the_chain_has_a_cadence_gate_and_uses_it():
 def test_the_gate_treats_its_own_failure_as_run_not_skip():
     """闸门自己坏了必须照跑——治理逻辑不能变成丢数据的理由。"""
     text = (ROOT / "deploy" / "intel" / "scan_events.sh").read_text(encoding="utf-8")
-    gate = text[text.index("cadence_gate()"):text.index("cadence_gate()") + 800]
+    # Extract the whole function, not a fixed number of characters: comments grew the function
+    # past 800 chars and the fixed slice silently cut off its return statements, making this
+    # test red on main (issue #269). The assertion is unchanged.
+    start = text.index("cadence_gate() {")
+    end = text.index("\n}\n", start) + 3
+    gate = text[start:end]
 
     assert "return 3" in gate, "跳过要用专门退出码"
     assert "cadence gate failed" in gate, "失败要单独说明"
