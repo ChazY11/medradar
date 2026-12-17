@@ -120,6 +120,16 @@ def test_the_ref_brand_name_falls_back_to_the_fda_index_when_the_letter_lacks_it
     assert ref.company_name == "INDEX CO"
 
 
+def test_the_ref_product_code_falls_back_to_the_fda_index(tmp_path: Path, monkeypatch):
+    monkeypatch.setattr(device_view, "_corpus_identity",
+                        lambda root, k: {"applicant": "OCR CO", "device_name": "Pump", "product_code": ""})
+    monkeypatch.setattr(device_view, "index_entry",
+                        lambda root, k: {"applicant": "INDEX CO", "device_name": "Index Pump", "product_code": "PQA"})
+    ref = device_view._ref_from_corpus(tmp_path, "K260001")
+    assert ref is not None
+    assert ref.product_codes == ["PQA"]
+
+
 #: Round 606b. Measured on the real corpus: the identity block exists in two shapes.
 #: K260001 puts one field per line; K263827 puts the whole thing on the 「Re:」 line, which the first version
 #: of the pattern missed because it anchored on ^. The page then showed only the number instead of the product.
