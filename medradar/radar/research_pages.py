@@ -472,7 +472,7 @@ def detail_body(ledger_path: str | Path, subject: str) -> str | None:
                         continue
                 gloss = _table_gloss(table)
                 source_note = ""
-                if str(item.get("table") or "") == "intel_event" and item.get("source_url"):
+                if item.get("source_url"):
                     safe_source = _safe_source_url(item.get("source_url"))
                     if safe_source:
                         source_note = f' · <a href="{_esc(safe_source)}" rel="noopener">原文链接</a>'
