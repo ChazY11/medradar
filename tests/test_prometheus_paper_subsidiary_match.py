@@ -19,7 +19,9 @@ def test_papers_match_longer_subsidiary_company_name():
     con = _store()
     section = _papers_section(con, None, "Boston Scientific Limited")
     assert section.status == PRESENT
-    assert "论文关联 1 条" in " ".join(section.facts)
+    facts = " ".join(section.facts)
+    assert "论文关联 1 条" in facts
+    assert "归一化匹配" in facts and "公司级" in facts
     con.close()
 
 
