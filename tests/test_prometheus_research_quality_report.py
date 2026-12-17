@@ -10,6 +10,8 @@ from tools.ops.research_quality_report import build_report
 def test_build_report_splits_all_device_event(tmp_path):
     db = tmp_path / "radar.db"
     con = sqlite3.connect(db)
+    con.execute("CREATE TABLE intel_event (event_id TEXT, event_type TEXT)")
+    con.execute("INSERT INTO intel_event VALUES ('ev_1', 'regulatory_approval')")
     con.execute("CREATE TABLE research_report (report_id TEXT, task_id TEXT, kind TEXT, subject TEXT, title TEXT,"
                 " generated_at TEXT, sections TEXT, facts_count INTEGER, gaps_count INTEGER, evidence_count INTEGER)")
     device = [{"id": "identity", "title": "身份", "status": "present"},
@@ -28,3 +30,4 @@ def test_build_report_splits_all_device_event(tmp_path):
     device_sections = {s["id"]: s for s in report["device"]["sections"]}
     assert device_sections["identity"]["present"] == 1
     assert device_sections["patents"]["absent"] == 1
+    assert report["event_types"] == {"regulatory_approval": 1}
