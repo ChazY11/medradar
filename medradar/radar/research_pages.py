@@ -173,6 +173,67 @@ def count(ledger_path: str | Path, *, needle: str = "", kind: str = "") -> int:
         connection.close()
 
 
+def quality_summary(ledger_path: str | Path, *, kind: str = "") -> dict[str, Any]:
+    """Section coverage across the latest research records (optionally only one kind).
+
+    Reads the stored sections JSON: per section id/title how many records are present/absent/unknown,
+    plus facts/gaps/evidence totals. The list page shows it so a reader can see what the records
+    cover and what they do not; it is a summary of stored statuses, not a new judgement."""
+    kind = kind if kind in ("device", "event") else ""
+    empty = {"records": 0, "sections": [], "facts_total": 0, "gaps_total": 0, "evidence_total": 0}
+    connection = _connect(ledger_path)
+    if connection is None:
+        return empty
+    try:
+        if not _has_table(connection):
+            return empty
+        columns = {str(row[1]) for row in connection.execute("PRAGMA table_info(research_report)")}
+        if "sections" not in columns or (kind and "kind" not in columns):
+            return empty
+        where = " AND r.kind = ?" if kind else ""
+        args = (kind,) if kind else ()
+        rows = connection.execute(
+            "SELECT r.sections, r.facts_count, r.gaps_count, r.evidence_count FROM research_report r"
+            " WHERE r.generated_at = (SELECT max(generated_at) FROM research_report s WHERE s.subject = r.subject)"
+            + where, args).fetchall()
+    finally:
+        connection.close()
+    records = len(rows)
+    if not records:
+        return empty
+    order: list[str] = []
+    stats: dict[str, dict[str, Any]] = {}
+    facts = gaps = evidence = 0
+    for row in rows:
+        facts += int(row["facts_count"] or 0)
+        gaps += int(row["gaps_count"] or 0)
+        evidence += int(row["evidence_count"] or 0)
+        try:
+            sections = json.loads(row["sections"] or "[]")
+        except (TypeError, ValueError):
+            sections = []
+        for section in sections if isinstance(sections, list) else []:
+            if not isinstance(section, dict):
+                continue
+            sid = str(section.get("id") or "")
+            if not sid:
+                continue
+            if sid not in stats:
+                order.append(sid)
+                stats[sid] = {"id": sid, "title": str(section.get("title") or sid),
+                              "present": 0, "absent": 0, "unknown": 0}
+            status = str(section.get("status") or "unknown")
+            if status in ("present", "absent", "unknown"):
+                stats[sid][status] += 1
+            else:
+                stats[sid]["unknown"] += 1
+    return {"records": records,
+            "sections": [{"id": sid, "title": stats[sid]["title"], "present": stats[sid]["present"],
+                           "absent": stats[sid]["absent"], "unknown": stats[sid]["unknown"],
+                           "ratio": round(stats[sid]["present"] / records, 3)} for sid in order],
+            "facts_total": facts, "gaps_total": gaps, "evidence_total": evidence}
+
+
 def report(ledger_path: str | Path, subject: str) -> dict[str, Any] | None:
     connection = _connect(ledger_path)
     if connection is None:
@@ -229,6 +290,18 @@ def index_body(ledger_path: str | Path, *, limit: int = 50, needle: str = "",
         links.append(f"<span>第 {shown_from}–{shown_to} 条，共 {total} 份（第 {page} / {max(1, (total + limit - 1) // limit)} 页）</span>")
         pager = '<p class="small muted">' + " · ".join(links) + "</p>"
 
+    quality = quality_summary(ledger_path, kind=kind)
+    if quality["records"]:
+        coverage = " · ".join(
+            f'{item["title"]} {round(100 * item["present"] / quality["records"])}%'
+            for item in quality["sections"][:9])
+        quality_line = (
+            f'<p class="small muted">各节有证据比例（{quality["records"]} 份）：{_esc(coverage)} · '
+            f'平均每份事实 {quality["facts_total"] / quality["records"]:.1f} / '
+            f'证据 {quality["evidence_total"] / quality["records"]:.1f}</p>') if quality["sections"] else ""
+    else:
+        quality_line = ""
+
     head = ('<h1>研究记录</h1>'
             '<p class="small muted">系统主动生成的产品与战略事件研究记录：每条由一条发现的监管或战略事件触发，'
             '九节各自标明「有证据 / 查过没有 / 查不了」，并附证据所在表与行数。'
@@ -250,7 +323,8 @@ def index_body(ledger_path: str | Path, *, limit: int = 50, needle: str = "",
                if wanted else '')
             + (f'<p class="small muted">共有 <b>{total}</b> 份研究记录'
                + ('（事件研究）' if kind == "event" else '（设备研究）' if kind == "device" else '')
-               + '（按对象去重，每份取最新一版）。</p>' if not wanted and total else ''))
+               + '（按对象去重，每份取最新一版）。</p>' if not wanted and total else '')
+            + quality_line)
     if not rows:
         if wanted:
             return head + ('<p class="small muted">没有匹配的研究记录。'
