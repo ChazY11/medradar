@@ -1,0 +1,13 @@
+{
+  "schema": "medradar.research.metadata.v1",
+  "report_id": "R07",
+  "title": "Boston Scientific WATCHMAN：封堵结构、受控愈合与抗栓净获益",
+  "subjects": ["Atritech", "Boston Scientific", "WATCHMAN", "WATCHMAN FLX", "WATCHMAN FLX Pro", "Amplatzer Amulet", "LAmbre", "LACbes"],
+  "regulatory_ids": ["P130013", "P130013/S035", "P130013/S057", "P130013/S074", "P200035", "Z-2426-2025", "Z-2436-2025"],
+  "evidence_ids": ["R07-E001", "R07-E002", "R07-E003", "R07-E004", "R07-E005", "R07-E006", "R07-E007", "R07-E008", "R07-E009", "R07-E010", "R07-E011", "R07-E012", "R07-E013", "R07-E014", "R07-E015", "R07-E016", "R07-E017", "R07-E018", "R07-E019", "R07-E020", "R07-E021", "R07-E022", "R07-E023", "R07-E024", "R07-E025", "R07-E026", "R07-E027", "R07-E028", "R07-E029", "R07-E030", "R07-E031", "R07-E032", "R07-E033", "R07-E034", "R07-E035", "R07-E036", "R07-E037", "R07-E038", "R07-E039", "R07-E040", "R07-E041", "R07-E042", "R07-E043", "R07-E044", "R07-E045"],
+  "medradar_sources": [{"url": "https://medradar.icu/research?q=WATCHMAN", "result": "0 direct records; coverage gap only"}],
+  "research_gaps": ["框架/倒刺力、膜孔径与量产公差未公开", "涂层长期稳定与临床DRT降低未直接证明", "缩短抗栓的安全边界仍待研究", "CLOSURE与CHAMPION人群差异需要更多分型", "专利同族法律状态与FTO未评价"],
+  "generated_files": ["报告.md", "报告.pdf", "证据清单.jsonl", "研究元数据.json"],
+  "evidence_cutoff": "2026-12-17",
+  "branch": "research/us-medtech-001-b"
+}

@@ -1,0 +1,16 @@
+{
+  "schema": "medradar.research.metadata.v1",
+  "report_id": "R08",
+  "title": "冠脉支架材料及结构演进：XIENCE、SYNERGY、Resolute Onyx 与 Orsiro 的系统比较",
+  "subjects": ["Abbott XIENCE", "Boston Scientific SYNERGY", "Medtronic Resolute Onyx", "Biotronik/Teleflex Orsiro", "MicroPort Firehawk", "Absorb BVS", "AGENT DCB"],
+  "regulatory_ids": ["P110019", "P150003", "P160043", "P170030", "P230035", "Z-2370-2020"],
+  "evidence_ids": ["R08-E001", "R08-E002", "R08-E003", "R08-E004", "R08-E005", "R08-E006", "R08-E007", "R08-E008", "R08-E009", "R08-E010", "R08-E011", "R08-E012", "R08-E013", "R08-E014", "R08-E015", "R08-E016", "R08-E017", "R08-E018", "R08-E019", "R08-E020", "R08-E021", "R08-E022", "R08-E023", "R08-E024", "R08-E025", "R08-E026", "R08-E027", "R08-E028", "R08-E029", "R08-E030", "R08-E031", "R08-E032", "R08-E033", "R08-E034", "R08-E035", "R08-E036", "R08-E037", "R08-E038", "R08-E039", "R08-E040", "R08-E041", "R08-E042", "R08-E043", "R08-E044"],
+  "medradar_sources": [
+    {"url": "https://medradar.icu/research?q=XIENCE", "result": "0 direct records; coverage gap only"},
+    {"url": "https://medradar.icu/research/P230035", "result": "direct AGENT record"}
+  ],
+  "research_gaps": ["喷涂/槽填充工艺与量产公差未公开", "不同直径的长期材料/临床分层不足", "聚合物降解与晚期neoatherosclerosis机制仍需长期对照", "医院真实成本与尺寸供应影响需本地验证", "专利同族法律状态与FTO未评价"],
+  "generated_files": ["报告.md", "报告.pdf", "证据清单.jsonl", "研究元数据.json"],
+  "evidence_cutoff": "2026-12-17",
+  "branch": "research/us-medtech-001-b"
+}
