@@ -641,6 +641,7 @@ DATE_AWARE = {
     # The store carries irst_observed_at, so a backfilled day returns what had been seen by then.
     "recall": True,
     "cninfo": True,
+    "fda_alerts": True,
 }
 
 def source_hkex(since: str, until: str | None = None) -> list[dict[str, Any]]:
@@ -996,6 +997,57 @@ def source_health_canada(since: str, until: str | None = None) -> list[dict[str,
     return _regulator_items(events, label="加拿大卫生部", prefix="hc")
 
 
+def source_fda_alerts(since: str, until: str | None = None) -> list[dict[str, Any]]:
+    """FDA 早期警示：读已入库的 fda_device_alerts 观测，补上日报缺失的安全信号。"""
+    import sqlite3 as _sqlite3
+
+    root = Path(os.environ.get("MEDRADAR_RADAR_DIR", "") or (ROOT / "data" / "radar"))
+    store = root / "radar.db"
+    if not store.is_file():
+        return []
+    try:
+        back = (dt.date.fromisoformat(since) - dt.timedelta(days=RECALL_LOOKBACK_DAYS)).isoformat()
+    except ValueError:
+        back = since
+    sql = (
+        "SELECT o.official_identifier, o.source_url, o.published_at, o.first_observed_at, v.payload"
+        " FROM observation o"
+        " JOIN observation_version v ON v.version_id = o.latest_version_id"
+        " WHERE o.source = 'fda_device_alerts' AND o.first_observed_at >= ?"
+        " ORDER BY o.first_observed_at DESC LIMIT ?"
+    )
+    try:
+        conn = _sqlite3.connect(f"file:{store}?mode=ro", uri=True)
+        try:
+            rows = conn.execute(sql, (back, 200)).fetchall()
+        finally:
+            conn.close()
+    except Exception:  # noqa: BLE001 - lane with no readable store reports nothing, never a guess
+        return []
+    out: list[dict[str, Any]] = []
+    for oid, url, published, seen_at, payload in rows:
+        try:
+            data = json.loads(payload) if isinstance(payload, str) else (payload or {})
+        except Exception:  # noqa: BLE001
+            continue
+        editions = (data.get("editions") or []) if isinstance(data, dict) else []
+        edition = editions[0] if editions and isinstance(editions[0], dict) else {}
+        if str(edition.get("kind") or "") != "早期警示":
+            continue
+        product = str(edition.get("product") or "").strip()
+        if not product or not url:
+            continue
+        out.append({
+            "kind": "regulatory", "source": "FDA 早期警示", "url": str(url),
+            "title": f"FDA 早期警示：{product}"[:300], "company": "",
+            "summary": str(edition.get("area") or ""),
+            "published_raw": str(published or seen_at or "")[:10],
+            "identifier": f"fda-alert:{oid or url}",
+            "accession": str(oid or ""),
+        })
+    return out
+
+
 SOURCES = {
     "news": source_medtech_dive,
     "hkex": source_hkex,
@@ -1009,6 +1061,8 @@ SOURCES = {
     "recall": source_openfda_recall,
     # Round 584: mainland China's NMPA registrations, via the A-share disclosure channel.
     "cninfo": source_cninfo,
+    # 2026-12-17 (#1115): FDA Early Alerts were on the home page but never reached the brief.
+    "fda_alerts": source_fda_alerts,
 }
 
 
