@@ -206,10 +206,6 @@ class RadarScheduler:
         # 这个字段，于是每轮都判「not due yet」，取数永远不发生；openFDA 那边已有 36 条 12 月发布的召回没进来。
         # 判据：**时间戳说不用跑、但按 scope 的检查点已经超过 2× 节奏，仍按 due 处理。**
         checkpoint_age = self.ledger.last_checkpoint_age_hours(source_id)
-        if checkpoint_age is not None and checkpoint_age > 2 * cadence:
-            self._log(f"[scheduler] {source_id} is due by checkpoint age "
-                      f"({checkpoint_age:.1f}h > 2×{cadence:g}h) even though last_checked_at is fresh")
-            return True
         failures = int(state.get("consecutive_failures") or 0)
         if failures:
             # Round 724. **A source that named its own retry moment outranks any cadence we could derive.**
@@ -243,6 +239,14 @@ class RadarScheduler:
                     return elapsed >= min(24.0, max(0.5, cadence * (1 + failures / 10.0))) * 3600
             # A one-off transient failure is retried sooner, but never faster than every 15 minutes.
             cadence = min(cadence, max(0.25, cadence / max(1, failures)))
+        elif checkpoint_age is not None and checkpoint_age > 2 * cadence:
+            # Only a healthy source uses the scope-checkpoint signal. With failures present the
+            # failure rules above decide: measured 2026-12-17, draeger_official is BLOCKED after
+            # 403 and must wait 24 h, but its old checkpoint bypassed that rule and it was retried
+            # every 5-minute cycle (1,985 failures, cycle status FAILED each time).
+            self._log(f"[scheduler] {source_id} is due by checkpoint age "
+                      f"({checkpoint_age:.1f}h > 2×{cadence:g}h) even though last_checked_at is fresh")
+            return True
         return elapsed >= cadence * 3600
 
     # ---------------------------------------------------------------------- ai
