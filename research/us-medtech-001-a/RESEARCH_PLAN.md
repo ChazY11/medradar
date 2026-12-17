@@ -7,8 +7,8 @@
 | ID | 题目 | 核心研究问题 | 主要一手证据 |
 |---|---|---|---|
 | R01 | GE HealthCare CARESCAPE：模块化监护如何演化为临床数据平台 | CARESCAPE ONE/B650/B850 的模块、参数与软件边界怎样改变监护架构 | FDA 510(k)、说明书、IEC 资料、MedRadar 器械与事件档案 |
-| R02 | GE HealthCare 麻醉工作站：从气体输送到闭环围术期系统 | Aisys CS²/Avance CS² 的通气、气体监测、低流量麻醉与数字控制如何耦合 | FDA 510(k)、技术手册、专利、论文、召回 |
-| R03 | Masimo SET：运动与低灌注条件下血氧测量的工程壁垒 | 多波长光学、信号提取、传感器与校准怎样共同形成性能 | 专利、FDA、人体研究、传感器说明书、Nellcor 对照 |
+| R02 | Masimo SET：运动、低灌注与肤色差异下的无创血氧工程 | 多波长光学、信号提取、传感器与校准怎样共同形成性能 | 专利、FDA、人体研究、传感器说明书、Nellcor 对照 |
+| R03 | GE HealthCare 麻醉工作站：从气体输送到闭环围术期系统 | Aisys CS²/Avance CS² 的通气、气体监测、低流量麻醉与数字控制如何耦合 | FDA 510(k)、PMA、技术手册、专利、论文、召回 |
 | R04 | Masimo Root/rainbow/Radius：多参数平台与传感器生态 | 参数扩展、可穿戴化、医院连接与耗材绑定如何构成平台 | FDA 510(k)、Root/Radius VSM 说明书、ClinicalTrials、专利 |
 | R05 | Baxter/Hillrom：智慧病房与联网监测的真实技术边界 | Centrella/Progressa、Voalte/Connex 与早期预警之间有哪些可证实的连接 | FDA、SEC、说明书、互操作资料、网络安全与召回 |
 | R06 | ZOLL：除颤监护与院前急救闭环 | R Series/X Series 的波形、CPR 反馈、电极与数据链如何影响复苏流程 | FDA、AHA 指南、随机/观察研究、专利、MAUDE/召回 |
