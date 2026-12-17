@@ -1021,6 +1021,8 @@ def build_parser() -> argparse.ArgumentParser:
     research_refresh.add_argument("--limit", type=int, default=50)
     research_refresh.add_argument("--subject", default=None)
     research_refresh.add_argument("--reference", default="/srv/medradar/reference_slim.db")
+    research_refresh.add_argument("--oldest", action="store_true",
+                                  help="refresh the oldest reports first (rotation)")
     research_refresh.add_argument("--json", action="store_true")
     research_refresh.set_defaults(func=cmd_research_refresh)
 
@@ -1094,7 +1096,8 @@ def cmd_research_refresh(args) -> int:
     paths = radar_paths(args.data_dir)
     ensure_research_tables(paths.ledger)
     result = refresh_reports(paths.ledger, args.reference,
-                             limit=args.limit, subject=args.subject or "")
+                             limit=args.limit, subject=args.subject or "",
+                             oldest_first=bool(getattr(args, "oldest", False)))
     if args.json:
         print(json.dumps(result, indent=2, ensure_ascii=False))
     else:
