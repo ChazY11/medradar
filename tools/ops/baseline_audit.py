@@ -4,6 +4,9 @@
 口径（写死，便于复核）
 --------------------
 * **发现** = 事件库里存在一条事件，其（canonical 收购方, canonical 标的）与基准条目一致，且事件日期相差 ≤ 60 天；
+  匹配到多于一条时，取**最早首见**（`first_detected_at` 最小）的那条——发现是第一次知道，
+  同一条基准的重复事件行不算第二次发现（2026-12-17 改：以前取 SQLite 扫到的第一条，
+  同一个 deal 的 live 3h 与 backfill 1200h 两条事件，报出来的数取决于插入顺序）；
 * **延迟** = 事件的 `source_published_at` 到 `first_detected_at` 的小时数，**按相位分开报**：
   `live` 是披露当时就看见（雷达自己的速度，目标函数要的就是这个数），`backfill` 是我们事后回填
   补到多远的窗口——量的是补课距离，不是速度。两者不相加、不混进同一个中位数（2026-12-17 改：
@@ -41,6 +44,9 @@ from medradar.intelligence.events.entity_alias import canonical  # noqa: E402
 #: 它没有跟着变——AxoGen、STAAR Surgical、TransMedics 这些**已经在采**的企业，漏报仍会被判成「未监测该企业」，
 #: 也就是把**抽取问题报成覆盖问题**，下一轮会去扩名单而不是去修抽取。名单抄第二份就一定会漂，所以改成从来源读。
 #: 与 `build_baseline.COMPANIES` 那 28 家不重叠是设计，不是巧合（CIK 与 canonical 名都不重叠）。
+#: `_detected_key` 里不可解析/缺失的首见时间的占位值：aware，才能和另外那些 aware 的值比较。
+_EPOCH = datetime.min.replace(tzinfo=timezone.utc)
+
 try:  # 直接 `python tools/ops/baseline_audit.py` 跑时 tools/ops 在 sys.path 上
     from scan_commercial_events import WATCHLIST as WATCHED
 except ModuleNotFoundError:  # 被当作 `tools.ops.baseline_audit` 导入时
@@ -152,12 +158,45 @@ def _day(value: str | None) -> date | None:
         return None
 
 
-def match(baseline: dict, events: list[dict]) -> dict | None:
+def _detected_key(event: dict) -> tuple:
+    """排序键：**我们最早把这一对（收购方, 标的）放进台账的时刻**，不可解析的排最后。
+
+    时间是 aware 的（naive 按 UTC，与 `_hours` 同一条规则），否则 aware 与 naive 比较会 TypeError；
+    同一时刻（或都不可解析）用 `event_id` 收尾，保证两份完全一样的输入永远给出同一条事件。
+    """
+    parsed = None
+    stamp = event.get("first_detected_at")
+    if stamp:
+        try:
+            parsed = datetime.fromisoformat(str(stamp).replace("Z", "+00:00"))
+        except ValueError:
+            parsed = None
+    if parsed is not None and parsed.tzinfo is None:
+        parsed = parsed.replace(tzinfo=timezone.utc)
+    return (parsed is None, parsed or _EPOCH, str(event.get("event_id") or ""))
+
+
+def matches(baseline: dict, events: list[dict]) -> list[dict]:
+    """**所有**匹配上这条基准的事件，按首见时间升序（最早发现的排第一）。
+
+    同一个（收购方, 标的）在 ±60 天里出现多于一条事件是常态：一份 8-K 的 `2.01` 一条，
+    事后回填的 10-Q 正文又一条。以前 `match()` 直接 `return` 循环里第一条，也就是**由 SQLite 的
+    扫描顺序决定**用哪一条量时延——实测（2026-12-17，合成台账两条事件：backfill 1200h 与 live 3h，
+    回填那条先插入）：
+
+        发现延迟 live: 没有 live 样本——命中的事件全是 backfill 或相位未知
+        backfill（事后回填，量的是补课窗口，不是速度）: 中位 1200.0 小时
+
+    同两条数据换个插入顺序，就是「live 中位 3.0 小时」。目标函数上唯一的那个数不能取决于行序：
+    把同一条基准的两条事件都算出来，取**最早首见**的那条——「我们第一次知道这件事」就是发现，
+    后面的重复行只是同一件事的第二次记录，不是第二次发现。
+    """
     company = canonical(baseline.get("company") or "")
     target = canonical(baseline.get("target") or "")
     if not company or not target:
-        return None
+        return []
     base_day = _day(baseline.get("event_date"))
+    found: list[dict] = []
     for event in events:
         if canonical(event.get("acquirer") or "") != company:
             continue
@@ -166,8 +205,14 @@ def match(baseline: dict, events: list[dict]) -> dict | None:
         if base_day and _day(event.get("event_date")):
             if abs((_day(event["event_date"]) - base_day).days) > 60:
                 continue
-        return event
-    return None
+        found.append(event)
+    return sorted(found, key=_detected_key)
+
+
+def match(baseline: dict, events: list[dict]) -> dict | None:
+    """这一条基准命中的那一条事件——**最早首见**的那条（见 `matches`），没有则 None。"""
+    found = matches(baseline, events)
+    return found[0] if found else None
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -202,6 +247,8 @@ def main(argv: list[str] | None = None) -> int:
     # 滞后说成我们的反应速度（生产实测：live 37 / backfill 1,919）。
     latencies: dict[str, list[float]] = {"live": [], "backfill": [], "unknown": []}
     negative: list[tuple[float, dict, dict]] = []
+    #: 一条基准在事件库里有不止一条匹配事件的行——取最早首见的那条量时延，其余是同一件事的重复记录。
+    ambiguous: list[str] = []
     phased = any(_phase_of(event) in ("live", "backfill") for event in events)
 
     for row in baseline:
@@ -211,7 +258,12 @@ def main(argv: list[str] | None = None) -> int:
         split = row.get("split") or "holdout"
         bucket = stats.setdefault(split, {"total": 0, "found": 0, "missing": 0})
         bucket["total"] += 1
-        hit = match(row, events)
+        candidates = matches(row, events)
+        hit = candidates[0] if candidates else None
+        if len(candidates) > 1:
+            ambiguous.append(f"{row.get('company','?')[:24]:<26} → {(row.get('target') or '?')[:32]:<34}"
+                             f" [{split}] {len(candidates)} 条匹配事件，取最早首见 "
+                             f"{str(hit.get('event_id'))[:16]} @ {str(hit.get('first_detected_at'))[:19]}")
         if hit:
             bucket["found"] += 1
             hours = _hours(hit.get("source_published_at"), hit.get("first_detected_at"))
@@ -273,6 +325,14 @@ def main(argv: list[str] | None = None) -> int:
             print(f"    {line}")
         if len(misses) > 20:
             print(f"    … 另有 {len(misses) - 20} 条")
+
+    if ambiguous:
+        print(f"\n  {len(ambiguous)} 条基准在事件库里有多个匹配事件（按**最早首见**的那条量时延，"
+              f"重复记录不算第二次发现）:")
+        for line in ambiguous[:20]:
+            print(f"    {line}")
+        if len(ambiguous) > 20:
+            print(f"    … 另有 {len(ambiguous) - 20} 条")
 
     if incomplete:
         print(f"\n  基准不完整 {len(incomplete)} 条（缺收购方名或标的名，匹配不上，"
