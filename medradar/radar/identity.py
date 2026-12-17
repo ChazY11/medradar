@@ -57,6 +57,12 @@ def identity_of(extra_json: str, source_id: str) -> dict[str, Any]:
         if not value:
             continue
         text = str(value).strip()
+        if kind == "pma":
+            supplement = str(extra.get("supplement_number") or "").strip().upper()
+            if supplement and supplement not in ("0", "S000"):
+                if not supplement.startswith("S"):
+                    supplement = "S" + supplement
+                text = text.split(":", 1)[0] + supplement
         template = IDENTITY_URLS.get(kind)
         return {"kind": kind, "key": key, "value": text,
                 "url": template.format(value=text) if template else ""}

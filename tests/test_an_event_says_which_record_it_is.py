@@ -36,6 +36,7 @@ def test_each_source_key_maps_to_its_kind():
         "company_key": "company",
         "contract_id": "contract",
         "document_number": "document",
+        "notice_id": "notice",
     }
     assert set(cases) == {key for key, _ in IDENTITY_KEYS}, "every key needs a kind and none may be orphaned"
     for key, kind in cases.items():
@@ -67,3 +68,13 @@ def test_the_first_matching_key_wins_so_the_payload_is_stable():
     """A 510(k) event can carry both a K and a PMA number; the order in IDENTITY_KEYS decides, not dict order."""
     got = _identity({"pma_number": "P160054", "k_number": "K261022"})
     assert got["kind"] == "510k", "K comes first in IDENTITY_KEYS; the payload must not vary between calls"
+
+
+def test_a_pma_supplement_keeps_its_supplement_in_the_event_identity_and_url():
+    got = _identity({"pma_number": "P250011", "supplement_number": "S005"}, "openfda_pma")
+    assert got["kind"] == "pma"
+    assert got["value"] == "P250011S005"
+    assert got["url"].endswith("pma.cfm?id=P250011S005")
+    plain = _identity({"pma_number": "P250011"}, "openfda_pma")
+    assert plain["value"] == "P250011"
+    assert plain["url"].endswith("pma.cfm?id=P250011")
