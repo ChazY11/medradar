@@ -1,0 +1,49 @@
+{
+  "schema": "medradar.research.metadata.v1",
+  "report_id": "R01",
+  "title": "FARAPULSE 脉冲电场消融系统：五瓣导管、波形平台与产业化门槛",
+  "subjects": [
+    "Boston Scientific",
+    "Farapulse",
+    "FARAWAVE",
+    "FARASTAR",
+    "FARAPOINT"
+  ],
+  "regulatory_ids": [
+    "P230030",
+    "P230030/S003",
+    "P230030/S007",
+    "P230030/S012",
+    "Z-2278-2025",
+    "Z-2750-2026",
+    "Z-2753-2026"
+  ],
+  "evidence_ids": [
+    "R01-E001", "R01-E002", "R01-E003", "R01-E004", "R01-E005", "R01-E006", "R01-E007", "R01-E008", "R01-E009", "R01-E010", "R01-E011", "R01-E012", "R01-E013", "R01-E014", "R01-E015", "R01-E016", "R01-E017", "R01-E018", "R01-E019", "R01-E020", "R01-E021", "R01-E022", "R01-E023", "R01-E024", "R01-E025", "R01-E026", "R01-E027", "R01-E028", "R01-E029", "R01-E030", "R01-E031", "R01-E032"
+  ],
+  "medradar_sources": [
+    {
+      "url": "https://medradar.icu/research/P230030",
+      "snapshot": "evidence/medradar/P230030.html"
+    },
+    {
+      "url": "https://medradar.icu/research/ev_1c2569d8b6c9d1741cbac01d",
+      "snapshot": "evidence/medradar/ev_1c2569d8b6c9d1741cbac01d.html"
+    }
+  ],
+  "research_gaps": [
+    "完整波形包络与开关矩阵未公开",
+    "量产 BOM、涂层与公差未公开",
+    "FARAPOINT 当前 IFU 电极参数需逐型号核对",
+    "长期优效与后壁增量收益未解决",
+    "专利法律状态与 FTO 未评价"
+  ],
+  "generated_files": [
+    "报告.md",
+    "报告.pdf",
+    "证据清单.jsonl",
+    "研究元数据.json"
+  ],
+  "evidence_cutoff": "2026-12-17",
+  "branch": "research/us-medtech-001-b"
+}
