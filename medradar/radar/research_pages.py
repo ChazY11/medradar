@@ -410,6 +410,11 @@ def _link_event_refs(text: str) -> str:
     return "".join(out)
 
 
+def _emphasize(text: str) -> str:
+    """Render simple **bold** spans after escaping/linkifying; other markup stays literal."""
+    return re.sub(r"\*\*([^*]+)\*\*", r"<strong>\1</strong>", text)
+
+
 def detail_body(ledger_path: str | Path, subject: str) -> str | None:
     """One record, section by section. Every section prints its status before its facts."""
     payload = report(ledger_path, subject)
@@ -438,7 +443,7 @@ def detail_body(ledger_path: str | Path, subject: str) -> str | None:
                      f'<span class="tag">{_esc(STATUS_LABEL.get(status, status))}</span></h2>')
         if section.get("facts"):
             parts.append("<ul>" + "".join(
-                f"<li>{_link_event_refs(_gloss_tables(_localise_state(fact)))}</li>"
+                f"<li>{_emphasize(_link_event_refs(_gloss_tables(_localise_state(fact))))}</li>"
                 for fact in section["facts"]) + "</ul>")
         if section.get("gap"):
             parts.append(f'<p class="small muted">{_esc(_gloss_tables(_localise_state(section["gap"])))}</p>')

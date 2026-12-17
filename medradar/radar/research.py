@@ -853,7 +853,8 @@ def event_research(radar_db: str | Path, reference_db: str | Path, event_id: str
                         "product_code", "product", "trade_name", "device_name", "root_cause",
                         "event_type_raw", "regulator", "issuer", "area", "notice_kind",
                         "decision_code", "accession", "news_id", "project_num", "award_amount_usd",
-                        "contract_value", "buyer_subagency", "company_key", "product_category"):
+                        "contract_value", "buyer_subagency", "company_key", "product_category",
+                        "sec_code", "sec_name", "announcement_id"):
                 value = event_extra.get(key)
                 if value in (None, "", [], {}):
                     continue
