@@ -61,3 +61,10 @@ decisions:
     source: "Owner instruction in the working session of 2026-12-08 (after issue #266) - the tool-index gate was red on clean main and on an outside contributor's first PR"
     scope: "tools/governance/gen_tool_index.py: replace the any-non-dot-directory enumeration with _is_tool_package(); tools/README.md regenerated (one spurious `__pycache__/` bullet removed); two regression tests added in tests/test_the_tool_index_is_generated.py"
     notes: "Cause, not symptom: the old rule let any directory present on the machine into the index, so running any tool before the check re-broke the gate. __init__.py was rejected as the discriminator because only 1 of the 7 listed subdirectories has one. No existing gate is weakened, and the rendered index is byte-identical across two runs."
+  - id: GOV-0008
+    date: "2026-12-17"
+    title: "Generate and check Chinese README status alongside English"
+    approved_by: ChazY11
+    source: "Owner request on 2026-12-17 to merge the pending external contributions, including #1109 (Chinese README synchronization and automated checks)."
+    scope: "PR #1109 only: add readme-zh-status to tools/governance/gen_views.py and README.zh-CN.md to the generated view diff in .github/workflows/governance.yml."
+    notes: "Integration PR #1148 retains all existing checks. Both language versions use the same state snapshot."
