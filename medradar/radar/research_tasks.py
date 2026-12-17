@@ -132,14 +132,36 @@ def candidates(radar_db: str | Path, *, limit: int = 50, since_days: int = 30,
     out: list[dict[str, Any]] = []
     page = max(int(limit) * 6, 200)
     offset = 0
+    canonical_accession: dict[tuple[str, str], tuple[tuple[str, str], str]] = {}
     try:
+        event_columns = {str(col[1]) for col in connection.execute("PRAGMA table_info(intel_event)")}
+        has_extra = "extra_json" in event_columns
+        if include_strategic and has_extra:
+            # SEC 8-K re-extraction can emit a second event row for the same accession (measured 2026-12-17:
+            # Zimmer Biomet and ClearPoint Neuro each had 2 rows). Research only the earliest row per
+            # (source_id, accession); the discovery ledger itself is not changed here.
+            for acc_row in connection.execute(
+                    "SELECT event_id, source_id, first_detected_at, extra_json FROM intel_event"
+                    " WHERE json_extract(extra_json, '$.accession') IS NOT NULL"):
+                try:
+                    accession = str(json.loads(acc_row["extra_json"] or "{}").get("accession") or "").strip()
+                except (TypeError, ValueError):
+                    accession = ""
+                if not accession:
+                    continue
+                key = (str(acc_row["source_id"] or ""), accession)
+                rank = (str(acc_row["first_detected_at"] or ""), str(acc_row["event_id"] or ""))
+                current = canonical_accession.get(key)
+                if current is None or rank < current[0]:
+                    canonical_accession[key] = (rank, str(acc_row["event_id"] or ""))
         while len(out) < limit:
             rows = connection.execute(
                 f"SELECT event_id, event_type, title, summary, event_date, first_detected_at,"
                 f" importance, confidence, entities_json, evidence_json, source_id"
-                f" FROM intel_event WHERE event_type IN ({placeholders})"
-                f" AND julianday('now') - julianday(COALESCE(event_date, first_detected_at)) <= ?"
-                f" ORDER BY importance DESC, first_detected_at DESC LIMIT ? OFFSET ?",
+                + (", extra_json" if has_extra else ", NULL AS extra_json")
+                + f" FROM intel_event WHERE event_type IN ({placeholders})"
+                + " AND julianday('now') - julianday(COALESCE(event_date, first_detected_at)) <= ?"
+                + " ORDER BY importance DESC, first_detected_at DESC LIMIT ? OFFSET ?",
                 (*wanted, float(since_days), page, offset)).fetchall()
             if not rows:
                 break
@@ -153,6 +175,14 @@ def candidates(radar_db: str | Path, *, limit: int = 50, since_days: int = 30,
                             and is_medtech_strategic_event(event)):
                         subject = str(event["event_id"] or "")
                         task_kind = "event_research"
+                        try:
+                            accession = str(json.loads(event.get("extra_json") or "{}").get("accession") or "").strip()
+                        except (TypeError, ValueError):
+                            accession = ""
+                        if accession:
+                            canonical = canonical_accession.get((str(event["source_id"] or ""), accession))
+                            if canonical and canonical[1] != subject:
+                                continue
                     if not subject:
                         continue
                 if subject in excluded:
