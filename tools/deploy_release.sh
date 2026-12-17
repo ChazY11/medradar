@@ -83,6 +83,26 @@ if [ ! -d "$RELEASE" ]; then
     exit 2
 fi
 
+# P0: refuse a stale commit. Measured 2026-12-17: session A deployed bf4d958f at 14:35:21;
+# session B deployed the older main commit 3af1808d at 14:35:59 and silently reverted a fix
+# for 38 seconds (K-49, two sessions deploying at once). Non-rollback deploys must match
+# GitHub main; rollback (ROLLBACK=true, set by tools/deploy.py --rollback) and an explicit
+# MEDRADAR_ALLOW_NON_MAIN=1 remain possible. If GitHub is unreachable, warn and continue.
+if [ "${ROLLBACK:-false}" != "true" ] && [ "${MEDRADAR_ALLOW_NON_MAIN:-0}" != "1" ] && command -v curl >/dev/null 2>&1; then
+    MAIN_SHA=$(curl -fsSL --max-time 15 -H 'Accept: application/vnd.github+json' \
+        -H 'User-Agent: medradar-deploy-guard' \
+        https://api.github.com/repos/ChazY11/medradar/commits/main 2>/dev/null \
+        | "$PYTHON" -c 'import json,sys; print(json.load(sys.stdin).get("sha",""))' 2>/dev/null || true)
+    if [ -n "$MAIN_SHA" ] && [ "$SHA" != "$MAIN_SHA" ]; then
+        echo "deploy_release: 拒绝部署 $SHA —— 当前 GitHub main 是 $MAIN_SHA。" >&2
+        echo "deploy_release: 过期/非 main 提交会回退已上线修复；先同步 main，滚回用 --rollback，确需非 main 用 MEDRADAR_ALLOW_NON_MAIN=1。" >&2
+        exit 7
+    fi
+    if [ -z "$MAIN_SHA" ]; then
+        echo "deploy_release: 警告：无法读取 GitHub main（网络/限流），跳过 main 守卫" >&2
+    fi
+fi
+
 echo "[1/5] 解包到 $RELEASE"
 # The tarball carries the four trees that make up a release. Refuse anything else: a tarball with a single file inside is
 # how "sync whole trees" quietly becomes "copy what I listed" again.
