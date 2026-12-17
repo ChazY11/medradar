@@ -7,6 +7,7 @@ import sqlite3
 from medradar.radar.research_tasks import candidates
 
 from medradar.radar.research import STRATEGIC_EVENT_KINDS
+from medradar.radar.research_pages import EVENT_TYPE_LABELS
 from medradar.radar.research_tasks import is_medtech_strategic_event
 
 
@@ -37,3 +38,7 @@ def test_patent_candidate_uses_first_detected_window(tmp_path):
     rows = candidates(db, limit=20, since_days=90, include_strategic=True)
     assert [r["subject"] for r in rows] == ["ev_pat"]
     assert rows[0]["kind"] == "event_research"
+
+
+def test_patent_event_type_has_chinese_label():
+    assert EVENT_TYPE_LABELS["patent"] == "专利授权"
