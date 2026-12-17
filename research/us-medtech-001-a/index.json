@@ -1,0 +1,25 @@
+{
+  "schema": "medradar.deep_research.index.v1",
+  "project": "US-MEDTECH-DEEP-RESEARCH-001-A",
+  "branch": "research/us-medtech-001-a",
+  "evidence_cutoff": "2026-12-17",
+  "production_modified": false,
+  "reports": [
+    {
+      "report_id": "R01",
+      "status": "verified",
+      "title": "GE HealthCare CARESCAPE：从模块化监护仪到可重组临床采集平台",
+      "companies": ["GE HealthCare", "Philips", "Mindray", "Comen"],
+      "technologies": ["modular patient monitoring", "active cable micro-modules", "alarm ownership", "clinical data continuity", "network safety"],
+      "subjects": ["K190008", "K200494", "K213234", "K223531", "K260343", "K260656", "K191106", "K192972"],
+      "markdown": "reports/R01_GE_CARESCAPE_平台技术演进.md",
+      "pdf": "reports/R01_GE_CARESCAPE_平台技术演进.pdf",
+      "sources": "sources/R01.sources.json",
+      "source_count": 31,
+      "claim_states": ["已证实", "合理推断", "未知"],
+      "medradar_evidence": ["https://medradar.icu/device?query=K200494", "https://medradar.icu/research"],
+      "limitations": ["ACM总线/BOM/源代码未知", "专利产品映射未完成FTO", "召回不能计算事故率", "生产数据库未获服务器只读复验"],
+      "verifier": {"version": "v1", "result": "PASS", "chinese_chars": 7150, "inline_links": 33, "pdf_pages": 11, "visual_qa": "qa/R01/inspection.json"}
+    }
+  ]
+}
