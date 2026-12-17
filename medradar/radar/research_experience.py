@@ -225,7 +225,7 @@ def render_report(payload: dict[str, Any], *, subject: str = "") -> str:
     <span><strong>{facts}</strong> 条已记录事实</span><span><strong>{gaps}</strong> 个分节仍有缺口</span>
     <span><strong>{evidence_count}</strong> 条证据索引</span>
   </div>
-  <p class="research-record-links"><a href="/research">研究目录</a> · <a href="/device?q={url_quote(subject)}">在设备页看这台器械 →</a></p>
+  <p class="research-record-links"><a href="/research">研究目录</a> · <a href="/research?kind=device">设备研究</a> · <a href="/device?q={url_quote(subject)}">在设备页看这台器械 →</a></p>
 </header>
 <nav class="research-toc" aria-label="档案章节"><strong>本页结构</strong><div>{toc}</div></nav>
 <div class="research-sections">''']
