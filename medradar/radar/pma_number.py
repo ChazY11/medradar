@@ -32,3 +32,12 @@ def pma_parts(value: str) -> tuple[str, str | None] | None:
         return base, None
     supplement = supplement.upper()
     return base, supplement if supplement.startswith("S") else "S" + supplement
+
+
+def pma_record_url(base: str, supplement: str | None = None) -> str:
+    """FDA PMA detail URL, including the supplement suffix when present (#572)."""
+    suffix = str(supplement or "").strip().upper()
+    if suffix and not suffix.startswith("S"):
+        suffix = "S" + suffix
+    return ("https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfPMA/pma.cfm?id="
+            + str(base or "").strip().upper() + suffix)
