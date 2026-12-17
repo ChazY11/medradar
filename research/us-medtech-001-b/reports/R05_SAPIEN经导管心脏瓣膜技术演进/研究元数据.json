@@ -1,0 +1,13 @@
+{
+  "schema": "medradar.research.metadata.v1",
+  "report_id": "R05",
+  "title": "Edwards SAPIEN 经导管心脏瓣膜：球囊框架、组织处理与全生命周期管理",
+  "subjects": ["Edwards Lifesciences", "SAPIEN", "SAPIEN XT", "SAPIEN 3", "SAPIEN 3 Ultra", "SAPIEN 3 Ultra RESILIA", "SAPIEN X4"],
+  "regulatory_ids": ["P140031", "P140031/S010", "P140031/S085", "P140031/S112", "P140031/S125", "P140031/S141", "P140031/S162", "P140031/S182", "NCT05172973"],
+  "evidence_ids": ["R05-E001", "R05-E002", "R05-E003", "R05-E004", "R05-E005", "R05-E006", "R05-E007", "R05-E008", "R05-E009", "R05-E010", "R05-E011", "R05-E012", "R05-E013", "R05-E014", "R05-E015", "R05-E016", "R05-E017", "R05-E018", "R05-E019", "R05-E020", "R05-E021", "R05-E022", "R05-E023", "R05-E024", "R05-E025", "R05-E026", "R05-E027", "R05-E028", "R05-E029", "R05-E030", "R05-E031", "R05-E032", "R05-E033", "R05-E034", "R05-E035", "R05-E036", "R05-E037", "R05-E038", "R05-E039", "R05-E040", "R05-E041", "R05-E042", "R05-E043"],
+  "medradar_sources": [{"url": "https://medradar.icu/research/P140031", "snapshot": "evidence/medradar/P140031.html"}],
+  "research_gaps": ["完整BOM、涂层、缝线和量产公差未公开", "Ultra RESILIA缺乏与外科INSPIRIS同等长期经导管证据", "X4仍处临床阶段，结果不可预测", "年轻/二叶瓣/复杂解剖长期与FTO未评价", "专利同族法律状态与FTO未评价"],
+  "generated_files": ["报告.md", "报告.pdf", "证据清单.jsonl", "研究元数据.json"],
+  "evidence_cutoff": "2026-12-17",
+  "branch": "research/us-medtech-001-b"
+}

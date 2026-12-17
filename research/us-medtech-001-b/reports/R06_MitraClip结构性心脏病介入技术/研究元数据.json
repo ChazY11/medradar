@@ -1,0 +1,13 @@
+{
+  "schema": "medradar.research.metadata.v1",
+  "report_id": "R06",
+  "title": "Abbott MitraClip：夹合机构、瓣叶管理与 TEER 临床证据的边界",
+  "subjects": ["Abbott", "Evalve", "MitraClip", "NTR", "XTR", "MitraClip G4", "PASCAL", "DragonFly"],
+  "regulatory_ids": ["P100009", "P100009/S015", "P100009/S025", "P100009/S028", "P100009/S029", "P190028", "Z-0115-2023", "Z-0116-2023", "Z-0117-2023"],
+  "evidence_ids": ["R06-E001", "R06-E002", "R06-E003", "R06-E004", "R06-E005", "R06-E006", "R06-E007", "R06-E008", "R06-E009", "R06-E010", "R06-E011", "R06-E012", "R06-E013", "R06-E014", "R06-E015", "R06-E016", "R06-E017", "R06-E018", "R06-E019", "R06-E020", "R06-E021", "R06-E022", "R06-E023", "R06-E024", "R06-E025", "R06-E026", "R06-E027", "R06-E028", "R06-E029", "R06-E030", "R06-E031", "R06-E032", "R06-E033", "R06-E034", "R06-E035", "R06-E036", "R06-E037", "R06-E038", "R06-E039", "R06-E040", "R06-E041", "R06-E042"],
+  "medradar_sources": [{"url": "https://medradar.icu/research?q=MitraClip", "result": "0 direct records; coverage gap only"}],
+  "research_gaps": ["夹臂/锁定微结构、真实力曲线和量产公差未公开", "COAPT与G4直接证据不能混用", "不同尺寸和独立夹持的长期随机比较不足", "复杂解剖与不同中心长期结局差异仍需研究", "专利同族法律状态与FTO未评价"],
+  "generated_files": ["报告.md", "报告.pdf", "证据清单.jsonl", "研究元数据.json"],
+  "evidence_cutoff": "2026-12-17",
+  "branch": "research/us-medtech-001-b"
+}
