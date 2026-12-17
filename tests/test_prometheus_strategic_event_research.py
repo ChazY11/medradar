@@ -273,3 +273,31 @@ def test_low_importance_procurement_award_is_gated():
                                        "importance": 0.45}) is False
     assert is_medtech_strategic_event({"event_type": "procurement_award", "source_id": "usaspending_procurement",
                                        "importance": 0.5}) is True
+
+
+def test_procurement_company_key_matches_regulatory_events(tmp_path):
+    radar = _radar(tmp_path)
+    reference = _reference(tmp_path)
+    con = sqlite3.connect(radar)
+    con.execute("INSERT INTO intel_event VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                ("ev_proc_key", "procurement_award",
+                 "STRYKER SALES, LLC 获得 Department of Veterans Affairs 的采购合同 $2,575,483",
+                 "", "announced", "2026-12-12", "2026-12-12", "2026-12-12T10:00:00+00:00", 0.7, 0.8,
+                 "usaspending_procurement",
+                 json.dumps([{"name": "CONT_AWD_123", "role": "contract"},
+                             {"name": "STRYKER SALES, LLC", "role": "supplier"},
+                             {"name": "Department of Veterans Affairs", "role": "buyer"}]),
+                 "[]", json.dumps({"contract_value": 2575482.68, "company_key": "stryker"}),
+                 "2026-12-12T10:00:00+00:00"))
+    con.execute("INSERT INTO intel_event VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                ("ev_stryker_reg", "regulatory_approval",
+                 "Stryker Corporation 获 510(k) 清关 K269999：Device Y", "", "completed",
+                 "2026-12-05", "2026-12-05", "2026-12-14T10:00:00+00:00", 0.55, 0.9, "openfda_510k",
+                 json.dumps([{"name": "Stryker Corporation", "role": "manufacturer"}]), "[]",
+                 json.dumps({"k_number": "K269999"}), "2026-12-14T10:00:00+00:00"))
+    con.commit()
+    con.close()
+    record = event_research(radar, reference, "ev_proc_key")
+    related = {s.section_id: s for s in record.sections}["related_regulatory"]
+    assert related.status == PRESENT
+    assert "K269999" in " ".join(related.facts)
