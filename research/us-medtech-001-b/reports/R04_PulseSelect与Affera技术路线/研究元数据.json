@@ -1,0 +1,16 @@
+{
+  "schema": "medradar.research.metadata.v1",
+  "report_id": "R04",
+  "title": "Medtronic PulseSelect 与 Affera：固定环单能量和晶格双能量的路线选择",
+  "subjects": ["Medtronic", "PulseSelect", "Affera", "Sphere-9", "HexaGen", "HexaPulse", "HexaFlow"],
+  "regulatory_ids": ["P230017", "P240013", "Z-1948-2026"],
+  "evidence_ids": ["R04-E001", "R04-E002", "R04-E003", "R04-E004", "R04-E005", "R04-E006", "R04-E007", "R04-E008", "R04-E009", "R04-E010", "R04-E011", "R04-E012", "R04-E013", "R04-E014", "R04-E015", "R04-E016", "R04-E017", "R04-E018", "R04-E019", "R04-E020", "R04-E021", "R04-E022", "R04-E023", "R04-E024", "R04-E025", "R04-E026", "R04-E027", "R04-E028", "R04-E029", "R04-E030", "R04-E031", "R04-E032", "R04-E033", "R04-E034", "R04-E035", "R04-E036", "R04-E037", "R04-E038", "R04-E039", "R04-E040", "R04-E041", "R04-E042"],
+  "medradar_sources": [
+    {"url": "https://medradar.icu/research/P230017", "snapshot": "evidence/medradar/P230017.html"},
+    {"url": "https://medradar.icu/research?q=Affera", "result": "0 direct records; coverage gap only"}
+  ],
+  "research_gaps": ["完整波形与双发生器控制未公开", "晶格涂层和BOM未公开", "Biotronik亚组暴露与真实发生率未知", "不同能量和部位的长期选择规则不足", "专利同族法律状态与FTO未评价"],
+  "generated_files": ["报告.md", "报告.pdf", "证据清单.jsonl", "研究元数据.json"],
+  "evidence_cutoff": "2026-12-17",
+  "branch": "research/us-medtech-001-b"
+}

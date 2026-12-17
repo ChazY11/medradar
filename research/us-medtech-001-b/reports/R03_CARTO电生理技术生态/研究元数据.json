@@ -1,0 +1,16 @@
+{
+  "schema": "medradar.research.metadata.v1",
+  "report_id": "R03",
+  "title": "Johnson & Johnson CARTO 与电生理技术生态：磁定位、能量闭环与系统间风险",
+  "subjects": ["Biosense Webster", "CARTO 3", "OCTARAY", "OPTRELL", "QDOT MICRO", "VARIPULSE"],
+  "regulatory_ids": ["K193237", "K211438", "K221112", "K231207", "K262974", "K260574", "P210027", "P240006", "Z-1205-2025"],
+  "evidence_ids": ["R03-E001", "R03-E002", "R03-E003", "R03-E004", "R03-E005", "R03-E006", "R03-E007", "R03-E008", "R03-E009", "R03-E010", "R03-E011", "R03-E012", "R03-E013", "R03-E014", "R03-E015", "R03-E016", "R03-E017", "R03-E018", "R03-E019", "R03-E020", "R03-E021", "R03-E022", "R03-E023", "R03-E024", "R03-E025", "R03-E026", "R03-E027", "R03-E028", "R03-E029", "R03-E030", "R03-E031", "R03-E032", "R03-E033", "R03-E034", "R03-E035", "R03-E036", "R03-E037", "R03-E038", "R03-E039", "R03-E040"],
+  "medradar_sources": [
+    {"url": "https://medradar.icu/research/K262974", "snapshot": "evidence/medradar/K262974.html"},
+    {"url": "https://medradar.icu/research/K260574", "result": "direct record discovered via live index"}
+  ],
+  "research_gaps": ["定位误差模型和算法源代码未公开", "导管BOM与量产公差未公开", "NMPA OCTARAY电极口径需现行IFU复核", "缺乏CARTO独立长期结局贡献的随机证据", "专利同族法律状态与FTO未评价"],
+  "generated_files": ["报告.md", "报告.pdf", "证据清单.jsonl", "研究元数据.json"],
+  "evidence_cutoff": "2026-12-17",
+  "branch": "research/us-medtech-001-b"
+}
