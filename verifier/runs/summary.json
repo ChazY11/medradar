@@ -1,0 +1,13 @@
+{
+  "runs": [
+    {"file":"20261217T082129Z.json","command":"python3 verifier/v1/verify.py","exit_code":1,"timestamp":"2026-12-17T08:21:29.179938+00:00","passed":1,"failed":18},
+    {"file":"20261217T092515Z.json","command":"python3 verifier/v1/verify.py","exit_code":0,"timestamp":"2026-12-17T09:25:15.949278+00:00","passed":571,"failed":0},
+    {"file":"20261217T092814Z.json","command":"python3 verifier/v1/verify.py","exit_code":0,"timestamp":"2026-12-17T09:28:14.487366+00:00","passed":571,"failed":0},
+    {"file":"20261217T094204Z.json","command":"python3 verifier/v1/verify.py","exit_code":0,"timestamp":"2026-12-17T09:42:04.797870+00:00","passed":571,"failed":0},
+    {"file":"20261217T100542Z.json","command":"python3 verifier/v1/verify.py","exit_code":0,"timestamp":"2026-12-17T10:05:42.702130+00:00","passed":571,"failed":0},
+    {"file":"20261217T100636Z.json","command":"python3 verifier/v1/verify.py","exit_code":0,"timestamp":"2026-12-17T10:06:36.800384+00:00","passed":571,"failed":0},
+    {"file":"20261217T101520Z.json","command":"python3 verifier/v1/verify.py","exit_code":0,"timestamp":"2026-12-17T10:15:20.083230+00:00","passed":571,"failed":0},
+    {"file":"20261217T102230Z.json","command":"python3 verifier/v1/verify.py","exit_code":0,"timestamp":"2026-12-17T10:22:30.905875+00:00","passed":571,"failed":0}
+  ],
+  "note":"完整逐项运行记录随最终交付包保存；此索引保留每次命令、退出码、通过和失败数。"
+}
