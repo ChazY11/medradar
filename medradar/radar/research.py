@@ -178,6 +178,66 @@ def _identity_section(store: sqlite3.Connection, subject: str) -> Section:
     return _section("identity", "身份", PRESENT, facts=facts, evidence=evidence)
 
 
+def _ledger_identity(radar: sqlite3.Connection, subject: str) -> dict[str, Any] | None:
+    """Identity from the event ledger when the reference store has no row for this submission.
+
+    Production 2026-12-17: reference_slim.db has no ``fda_510k`` table, and a newly cleared
+    510(k) (e.g. K260821) exists in ``intel_event`` (extra_json.device_name, entities_json
+    manufacturer, title) but not in pma_approval/product_name. 271 of 466 records therefore
+    showed identity=unknown even though the event that triggered research named the applicant
+    and device. Only fields the event literally carries are returned; the caller labels the
+    provenance as the event ledger instead of presenting it as a reference-store lookup."""
+    if not _has_table(radar, "intel_event"):
+        return None
+    try:
+        row = radar.execute(
+            "SELECT event_id, title, extra_json, entities_json, source_id, event_date,"
+            " first_detected_at FROM intel_event WHERE title LIKE ?"
+            " AND event_type = 'regulatory_approval'"
+            " ORDER BY COALESCE(event_date, first_detected_at) DESC LIMIT 1",
+            (f"%{subject}%",)).fetchone()
+    except sqlite3.Error:
+        return None
+    if not row:
+        return None
+    try:
+        extra = json.loads(row["extra_json"] or "{}")
+    except (TypeError, ValueError):
+        extra = {}
+    try:
+        entities = json.loads(row["entities_json"] or "[]")
+    except (TypeError, ValueError):
+        entities = []
+    device_name = str(extra.get("device_name") or extra.get("trade_name") or "").strip()
+    company = ""
+    for entity in entities if isinstance(entities, list) else []:
+        if isinstance(entity, dict) and entity.get("name"):
+            name = str(entity["name"]).strip()
+            if name and (not company or str(entity.get("role") or "") in ("manufacturer", "applicant")):
+                company = name
+    if not device_name and not company:
+        return None
+    return {"event_id": row["event_id"], "source_id": row["source_id"], "title": row["title"],
+            "device_name": device_name, "company": company,
+            "event_date": row["event_date"] or row["first_detected_at"] or ""}
+
+
+def _identity_from_ledger(ledger: dict[str, Any], subject: str) -> Section:
+    """Build an honest identity section from the event-ledger fallback."""
+    name = ledger.get("device_name") or "器械名不明"
+    company = ledger.get("company") or "申请人不明"
+    facts = [f"{subject}（事件台账）：{company} · {name} · {ledger.get('event_date') or '日期不明'}"]
+    facts.append("身份取自事件台账的 FDA 记录（来源 " + str(ledger.get('source_id') or '不明')
+                 + "，事件 " + str(ledger.get('event_id') or '不明') + "）；参考库 pma_approval/product_name"
+                 + "未收录该提交号（不是参考库回填）")
+    if ledger.get("company"):
+        facts.append(f"企业：{ledger['company']}（事件台账记录的企业名，尚未与 company 表核对）")
+    return _section("identity", "身份", PRESENT, facts=facts,
+                    evidence=[{"table": "intel_event", "key": ledger.get("event_id") or subject,
+                               "fields": ["title", "extra_json", "entities_json"],
+                               "source_id": ledger.get("source_id")}])
+
+
 def _is_fda_source_url(url: str) -> bool:
     """#790：原件链接必须是 http(s) 且主机在 FDA 白名单内。
 
@@ -532,6 +592,11 @@ def research_subject(radar_db: str | Path, reference_db: str | Path, subject: st
     radar = _ro(radar_db)
     try:
         identity = _identity_section(store, subject)
+        ledger_identity: dict[str, Any] | None = None
+        if identity.status != PRESENT:
+            ledger_identity = _ledger_identity(radar, subject)
+            if ledger_identity:
+                identity = _identity_from_ledger(ledger_identity, subject)
         product_code = None
         pma = store.execute("SELECT product_code, applicant, trade_name FROM pma_approval"
                             " WHERE pma_number = ? LIMIT 1", (subject,)).fetchone()
@@ -543,6 +608,9 @@ def research_subject(radar_db: str | Path, reference_db: str | Path, subject: st
             company = brand = None
             row = store.execute("SELECT name FROM product_name WHERE k_number = ?", (subject,)).fetchone()
             brand = row["name"] if row else None
+            if ledger_identity:
+                company = company or ledger_identity.get("company") or None
+                brand = brand or ledger_identity.get("device_name") or None
 
         sections = [
             identity,
@@ -621,4 +689,3 @@ def save_report(db: str | Path, record: ResearchRecord, *, task_id: str = "", ki
         return report_id
     finally:
         connection.close()
-

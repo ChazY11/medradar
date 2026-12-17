@@ -1,4 +1,4 @@
-﻿"""研究任务队列：让算力节点**领取**任务而不是被动收推送。
+"""研究任务队列：让算力节点**领取**任务而不是被动收推送。
 
 为什么单独一张表而不是复用 `processing_queue`
 --------------------------------------------
@@ -103,6 +103,21 @@ def live_nodes(db: str) -> list[str]:
     try:
         return [row["node_id"] for row in connection.execute(
             "SELECT node_id FROM research_node WHERE last_seen_at >= ? ORDER BY node_id", (cutoff,))]
+    finally:
+        connection.close()
+
+
+def task_subjects(db: str) -> set[str]:
+    """Subjects that already have a research task (any state).
+
+    The enqueue CLI subtracts these before applying its limit so ``--limit 400`` keeps
+    meaning 400 *new* candidates. Production 2026-12-17: the same top 400 candidates were
+    returned every run, dedupe rejected all 400, and 68 of 534 addressable subjects in the
+    90-day window never reached the queue.
+    """
+    connection = connect(db)
+    try:
+        return {str(row[0]) for row in connection.execute("SELECT DISTINCT subject FROM research_task")}
     finally:
         connection.close()
 
@@ -221,4 +236,3 @@ def backlog(db: str) -> dict[str, Any]:
                 "live_nodes": live_nodes(db)}
     finally:
         connection.close()
-

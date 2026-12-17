@@ -74,9 +74,11 @@ def _json_list(text: Any) -> list[dict[str, Any]]:
 
 
 def candidates(radar_db: str | Path, *, limit: int = 50, since_days: int = 30,
-               kinds: Iterable[str] | None = None) -> list[dict[str, Any]]:
+               kinds: Iterable[str] | None = None,
+               exclude_subjects: Iterable[str] | None = None) -> list[dict[str, Any]]:
     """Events that name a submission number, highest-priority first, one per (kind, subject)."""
     wanted = tuple(kinds) if kinds else tuple(EVENT_KIND_PRIORITY)
+    excluded = {str(item) for item in (exclude_subjects or ())}
     placeholders = ",".join("?" * len(wanted))
     # Round 763 (EVOLUTION-002 R63). **过滤不能跟在 LIMIT 后面。** 旧写法先取 `limit*6` 行（按 importance 排序），
     # 再在 Python 里丢掉「标题里没有申报号」的行。于是**扩大窗口反而可能减少候选**：实测 2026-12-11，
@@ -104,6 +106,8 @@ def candidates(radar_db: str | Path, *, limit: int = 50, since_days: int = 30,
                 event = dict(row)
                 subject = subject_of(event)
                 if not subject:
+                    continue
+                if subject in excluded:
                     continue
                 key = (event["event_type"], subject)
                 if key in seen:
