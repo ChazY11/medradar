@@ -40,3 +40,16 @@ def test_index_renders_event_type_tabs_and_applies_filter(tmp_path):
     filtered = index_body(db, kind="event", event_type="regulatory_approval")
     assert "Reg B" in filtered and "Safety A" not in filtered
     assert "监管审批（1）" in filtered
+
+
+def test_all_events_count_includes_subjects_missing_intel_event(tmp_path):
+    db = _db(tmp_path)
+    con = sqlite3.connect(db)
+    con.execute("INSERT INTO research_report VALUES (?,?,?,?,?,?,?,?,?,?)",
+                ("r4", None, "event", "ev_missing", "Legacy Event", "2026-12-14T00:00:00+00:00", "[]", 1, 0, 0))
+    con.commit()
+    con.close()
+    html = index_body(db, kind="event")
+    assert "全部事件（3）" in html
+    assert "安全事件（1）" in html and "监管审批（1）" in html
+    assert count(db, kind="event", event_type="safety_event") == 1

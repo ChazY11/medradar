@@ -127,7 +127,7 @@ def event_type_counts(ledger_path: str | Path, *, needle: str = "") -> dict[str,
             where = " AND (r.subject LIKE ? OR r.title LIKE ?)"
             args = ["%" + wanted + "%", "%" + wanted + "%"]
         rows = connection.execute(
-            "SELECT COALESCE(e.event_type, 'unknown') AS event_type, COUNT(*) AS n"
+            "SELECT COALESCE(e.event_type, 'unknown') AS event_type, COUNT(DISTINCT r.subject) AS n"
             " FROM research_report r JOIN intel_event e ON e.event_id = r.subject"
             " WHERE r.kind = 'event' AND r.generated_at = ("
             "   SELECT max(generated_at) FROM research_report s WHERE s.subject = r.subject)"
@@ -360,7 +360,7 @@ def index_body(ledger_path: str | Path, *, limit: int = 50, needle: str = "",
                   "acquisition": "收购", "investment": "投资", "licensing": "许可",
                   "corporate_change": "公司变动"}
         options = event_type_counts(ledger_path, needle=needle)
-        all_count = sum(options.values())
+        all_count = count(ledger_path, needle=needle, kind="event")
         if event_type and event_type not in options:
             options[event_type] = total
         chips = []
