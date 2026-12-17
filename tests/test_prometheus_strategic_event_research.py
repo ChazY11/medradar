@@ -139,3 +139,33 @@ def test_safety_event_becomes_an_event_research_candidate_and_record(tmp_path):
     assert by_id["event"].status == PRESENT
     assert by_id["entities"].status == PRESENT
     assert "Acme Medical" in " ".join(by_id["entities"].facts)
+
+
+def test_event_research_shows_salient_extra_fields(tmp_path):
+    radar = _radar(tmp_path)
+    reference = _reference(tmp_path)
+    con = sqlite3.connect(radar)
+    con.execute("UPDATE intel_event SET extra_json = ? WHERE event_id = 'ev_saf'",
+                (json.dumps({"recall_number": "Z-1234-2026", "product": "Device X", "root_cause": "battery"}),))
+    con.commit()
+    con.close()
+    record = event_research(radar, reference, "ev_saf")
+    facts = " ".join({s.section_id: s for s in record.sections}["event"].facts)
+    assert "关键字段" in facts
+    assert "recall_number=Z-1234-2026" in facts
+    assert "product=Device X" in facts
+    assert "root_cause=battery" in facts
+
+
+def test_placeholder_manufacturer_is_not_reported_as_an_entity(tmp_path):
+    radar = _radar(tmp_path)
+    reference = _reference(tmp_path)
+    con = sqlite3.connect(radar)
+    con.execute("UPDATE intel_event SET entities_json = ? WHERE event_id = 'ev_saf'",
+                (json.dumps([{"name": "（无厂商）", "role": "manufacturer"}]),))
+    con.commit()
+    con.close()
+    record = event_research(radar, reference, "ev_saf")
+    entities = {s.section_id: s for s in record.sections}["entities"]
+    assert entities.status == ABSENT
+    assert not entities.facts
