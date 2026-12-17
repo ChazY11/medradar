@@ -1,0 +1,42 @@
+"""PROMETHEUS Round 40: /research?kind=event can filter by event type."""
+from __future__ import annotations
+
+import json
+import sqlite3
+
+from medradar.radar.research_pages import count, event_type_counts, index_body, reports
+
+
+def _db(tmp_path):
+    db = tmp_path / "radar.db"
+    con = sqlite3.connect(db)
+    con.execute("CREATE TABLE intel_event (event_id TEXT, event_type TEXT)")
+    con.execute("CREATE TABLE research_report (report_id TEXT, task_id TEXT, kind TEXT, subject TEXT, title TEXT,"
+                " generated_at TEXT, sections TEXT, facts_count INTEGER, gaps_count INTEGER, evidence_count INTEGER)")
+    con.executemany("INSERT INTO intel_event VALUES (?,?)", [("ev_a", "safety_event"), ("ev_b", "regulatory_approval")])
+    rows = [
+        ("r1", None, "event", "ev_a", "Safety A", "2026-12-17T00:00:00+00:00", "[]", 2, 1, 1),
+        ("r2", None, "event", "ev_b", "Reg B", "2026-12-16T00:00:00+00:00", "[]", 2, 1, 1),
+        ("r3", None, "device", "K1", "Device K1", "2026-12-15T00:00:00+00:00", "[]", 2, 1, 1),
+    ]
+    con.executemany("INSERT INTO research_report VALUES (?,?,?,?,?,?,?,?,?,?)", rows)
+    con.commit()
+    con.close()
+    return db
+
+
+def test_event_type_filter_and_counts(tmp_path):
+    db = _db(tmp_path)
+    assert [r["subject"] for r in reports(db, kind="event", event_type="safety_event")] == ["ev_a"]
+    assert count(db, kind="event", event_type="safety_event") == 1
+    assert event_type_counts(db) == {"safety_event": 1, "regulatory_approval": 1}
+
+
+def test_index_renders_event_type_tabs_and_applies_filter(tmp_path):
+    db = _db(tmp_path)
+    all_html = index_body(db, kind="event")
+    assert "事件类型：" in all_html and "安全事件（1）" in all_html and "监管审批（1）" in all_html
+    assert "type=safety_event" in all_html and "type=regulatory_approval" in all_html
+    filtered = index_body(db, kind="event", event_type="regulatory_approval")
+    assert "Reg B" in filtered and "Safety A" not in filtered
+    assert "监管审批（1）" in filtered

@@ -104,8 +104,43 @@ STATUS_LABEL = {PRESENT: "有证据", ABSENT: "查过没有", UNKNOWN: "查不�
 STATUS_CLASS = {PRESENT: "ok", ABSENT: "gap", UNKNOWN: "gap"}
 
 
+def _missing_intel_event(connection: sqlite3.Connection, event_type: str) -> bool:
+    if not event_type:
+        return False
+    row = connection.execute(
+        "SELECT 1 FROM sqlite_master WHERE type='table' AND name='intel_event'").fetchone()
+    return row is None
+
+
+def event_type_counts(ledger_path: str | Path, *, needle: str = "") -> dict[str, int]:
+    """Latest event research subjects grouped by underlying intel_event.event_type (for filter tabs)."""
+    connection = _connect(ledger_path)
+    if connection is None:
+        return {}
+    try:
+        if not _has_table(connection) or _missing_intel_event(connection, "event_type"):
+            return {}
+        wanted = " ".join(str(needle or "").split())
+        where = ""
+        args: list[Any] = []
+        if wanted:
+            where = " AND (r.subject LIKE ? OR r.title LIKE ?)"
+            args = ["%" + wanted + "%", "%" + wanted + "%"]
+        rows = connection.execute(
+            "SELECT COALESCE(e.event_type, 'unknown') AS event_type, COUNT(*) AS n"
+            " FROM research_report r JOIN intel_event e ON e.event_id = r.subject"
+            " WHERE r.kind = 'event' AND r.generated_at = ("
+            "   SELECT max(generated_at) FROM research_report s WHERE s.subject = r.subject)"
+            + where + " GROUP BY COALESCE(e.event_type, 'unknown') ORDER BY n DESC, event_type", args).fetchall()
+        return {str(row["event_type"]): int(row["n"]) for row in rows}
+    except sqlite3.OperationalError:
+        return {}
+    finally:
+        connection.close()
+
+
 def reports(ledger_path: str | Path, *, limit: int = 50, needle: str = "",
-            offset: int = 0, kind: str = "") -> list[dict[str, Any]]:
+            offset: int = 0, kind: str = "", event_type: str = "") -> list[dict[str, Any]]:
     """Latest report per subject, newest first. One row per subject, not per run.
 
     2026-12-14 — `needle` filters by subject or title. With 402 records the list was a wall you could only
@@ -121,6 +156,9 @@ def reports(ledger_path: str | Path, *, limit: int = 50, needle: str = "",
     try:
         if not _has_table(connection):
             return []
+        event_type = str(event_type or "").strip()
+        if _missing_intel_event(connection, event_type):
+            return []
         wanted = " ".join(str(needle or "").split())
         where = ""
         args: list[Any] = []
@@ -131,6 +169,9 @@ def reports(ledger_path: str | Path, *, limit: int = 50, needle: str = "",
         if kind in ("device", "event"):
             conditions.append("r.kind = ?")
             args.append(kind)
+        if event_type:
+            conditions.append("EXISTS (SELECT 1 FROM intel_event e WHERE e.event_id = r.subject AND e.event_type = ?)")
+            args.append(event_type)
         if conditions:
             where = " AND " + " AND ".join(conditions)
         rows = connection.execute(
@@ -146,13 +187,16 @@ def reports(ledger_path: str | Path, *, limit: int = 50, needle: str = "",
         connection.close()
 
 
-def count(ledger_path: str | Path, *, needle: str = "", kind: str = "") -> int:
+def count(ledger_path: str | Path, *, needle: str = "", kind: str = "", event_type: str = "") -> int:
     """How many records the list has in total (latest per subject) — the number the list never said (第 41 轮)."""
     connection = _connect(ledger_path)
     if connection is None:
         return 0
     try:
         if not _has_table(connection):
+            return 0
+        event_type = str(event_type or "").strip()
+        if _missing_intel_event(connection, event_type):
             return 0
         wanted = " ".join(str(needle or "").split())
         where = ""
@@ -164,6 +208,9 @@ def count(ledger_path: str | Path, *, needle: str = "", kind: str = "") -> int:
         if kind in ("device", "event"):
             conditions.append("r.kind = ?")
             args.append(kind)
+        if event_type:
+            conditions.append("EXISTS (SELECT 1 FROM intel_event e WHERE e.event_id = r.subject AND e.event_type = ?)")
+            args.append(event_type)
         if conditions:
             where = " AND " + " AND ".join(conditions)
         row = connection.execute(
@@ -259,25 +306,28 @@ def report(ledger_path: str | Path, subject: str) -> dict[str, Any] | None:
 
 
 def index_body(ledger_path: str | Path, *, limit: int = 50, needle: str = "",
-               offset: int = 0, kind: str = "") -> str:
+               offset: int = 0, kind: str = "", event_type: str = "") -> str:
     """The list page. An empty store says so, and says which table it looked in."""
     kind = kind if kind in ("device", "event") else ""
-    rows = reports(ledger_path, limit=limit, needle=needle, offset=offset, kind=kind)
-    total = count(ledger_path, needle=needle, kind=kind)
+    event_type = str(event_type or "").strip() if kind == "event" else ""
+    rows = reports(ledger_path, limit=limit, needle=needle, offset=offset, kind=kind, event_type=event_type)
+    total = count(ledger_path, needle=needle, kind=kind, event_type=event_type)
     try:
-        kind_counts = {"": count(ledger_path, needle=needle),
+        kind_counts = {"": count(ledger_path, needle=needle, event_type=event_type),
                        "device": count(ledger_path, needle=needle, kind="device"),
-                       "event": count(ledger_path, needle=needle, kind="event")}
+                       "event": count(ledger_path, needle=needle, kind="event", event_type=event_type)}
     except sqlite3.OperationalError:
         # Legacy/simplified test ledgers may predate the kind column; counts stay unknown rather than failing the list.
         kind_counts = {"": total, "device": 0, "event": 0}
     wanted = " ".join(str(needle or "").split())
-    def _href(target_kind: str = "", target_page: int = 0) -> str:
+    def _href(target_kind: str = "", target_page: int = 0, target_event_type: str = "") -> str:
         parts: list[str] = []
         if wanted:
             parts.append(f"q={quote(wanted)}")
         if target_kind:
             parts.append(f"kind={target_kind}")
+        if target_kind == "event" and target_event_type:
+            parts.append(f"type={quote(target_event_type)}")
         if target_page:
             parts.append(f"page={target_page}")
         return "/research" + ("?" + "&".join(parts) if parts else "")
@@ -304,8 +354,23 @@ def index_body(ledger_path: str | Path, *, limit: int = 50, needle: str = "",
         ((f'<b>{label}</b>' if target == kind else f'<a href="{_href(target)}">{label}</a>')
          + f'（{kind_counts[target]}）')
         for target, label in (("", "全部"), ("device", "设备研究"), ("event", "事件研究"))) + '</p>'
+    if kind == "event":
+        labels = {"safety_event": "安全事件", "regulatory_approval": "监管审批",
+                  "procurement_award": "采购合同", "product_launch": "产品发布",
+                  "acquisition": "收购", "investment": "投资", "licensing": "许可",
+                  "corporate_change": "公司变动"}
+        options = event_type_counts(ledger_path, needle=needle)
+        all_count = sum(options.values())
+        if event_type and event_type not in options:
+            options[event_type] = total
+        chips = []
+        chips.append(f'<b>全部事件（{all_count}）</b>' if not event_type else f'<a href="{_href("event")}">全部事件（{all_count}）</a>')
+        for name, n in options.items():
+            label = labels.get(name, name)
+            chips.append(f'<b>{_esc(label)}（{n}）</b>' if name == event_type else f'<a href="{_href("event", target_event_type=name)}">{_esc(label)}（{n}）</a>')
+        tabs += '<p class="small">事件类型：' + ' · '.join(chips) + '</p>'
     return render_index(rows, total=total, needle=needle, offset=offset, limit=limit,
-                        kind=kind, context_html=tabs + quality_lines)
+                        kind=kind, event_type=event_type, context_html=tabs + quality_lines)
 
 
 def _source_link(url: str) -> str:
