@@ -850,7 +850,7 @@ def source_openfda_recall(since: str, until: str | None = None) -> list[dict[str
     except ValueError:
         back = since
     sql = (
-        "SELECT o.official_identifier, o.first_observed_at, o.source_url, v.payload"
+        "SELECT o.official_identifier, o.first_observed_at, o.published_at, o.source_url, v.payload"
         " FROM observation o"
         " JOIN observation_version v ON v.version_id = o.latest_version_id"
         " WHERE o.source = 'openfda_recall' AND o.first_observed_at >= ?"
@@ -866,7 +866,7 @@ def source_openfda_recall(since: str, until: str | None = None) -> list[dict[str
             conn.close()
     except Exception:  # noqa: BLE001 - a lane that cannot read its store reports nothing, never a guess
         return []
-    for oid, seen_at, url, payload in rows:
+    for oid, seen_at, published_at, url, payload in rows:
         try:
             data = json.loads(payload) if isinstance(payload, str) else (payload or {})
         except Exception:  # noqa: BLE001
@@ -892,17 +892,31 @@ def source_openfda_recall(since: str, until: str | None = None) -> list[dict[str
         # Keep the reader-facing string short: FDA's reason text runs to several hundred characters.
         if len(reason) > 90:
             reason = reason[:90].rstrip() + "…"
+        posted = str(data.get("event_date_posted") or "").strip()[:10]
+        initiated = str(data.get("event_date_initiated") or "").strip()[:10]
+        cfres_id = str(data.get("cfres_id") or "").strip()
+        # #926: the stored source_url can be the event-level listing (id=res_event_number).
+        # FDA's product detail is cfres_id; use it when the payload carries it.
+        detail_url = (
+            f"https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfRes/res.cfm?id={cfres_id}"
+            if cfres_id else str(url or ""))
+        dates = []
+        if initiated:
+            dates.append(f"厂商发起：{initiated}")
+        if reason:
+            dates.append(f"召回原因：{reason}")
         title = f"FDA 召回：{product}"[:300]
         if firm:
             title = f"FDA 召回：{firm} — {product}"[:300]
         out.append({
             "kind": "regulatory",
             "source": "FDA 召回",
-            "url": str(url or ""),
+            "url": detail_url,
             "title": title,
             "company": firm,
-            "summary": (f"召回原因：{reason}" if reason else ""),
-            "published_raw": str(seen_at or "")[:10],
+            "summary": "；".join(dates),
+            # Use the FDA posting date, not when our scheduler first saw the row (#926).
+            "published_raw": (posted or str(published_at or seen_at or "")[:10]),
             "identifier": f"recall:{oid or title}",
             "product_code": str(data.get("product_code") or ""),
         })
