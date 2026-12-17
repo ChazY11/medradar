@@ -700,14 +700,35 @@ def event_research(radar_db: str | Path, reference_db: str | Path, event_id: str
             sections.append(_open_questions(sections))
             return ResearchRecord(subject=event_id, title=title or f"{event_id} 事件记录", sections=sections)
         entities = _event_entities(row["entities_json"])
+        placeholder_names = {"（无厂商）", "无厂商", "(none)", "none", "unknown", "N/A"}
+        entities = [entity for entity in entities if str(entity.get("name") or "").strip() not in placeholder_names]
         facts = [f"{row['event_date'] or row['first_detected_at'] or '日期不明'} · [{row['event_type']}] {row['title']}"]
         if row["summary"]:
             facts.append(f"摘要：{str(row['summary'])[:300]}")
         facts.append(f"来源：{row['source_id'] or '不明'} · 重要度 {row['importance'] if row['importance'] is not None else '未记录'}")
+        try:
+            event_extra = json.loads(row["extra_json"] or "{}")
+        except (TypeError, ValueError):
+            event_extra = {}
+        if isinstance(event_extra, dict):
+            key_fields = []
+            for key in ("k_number", "pma_number", "mdr_report_key", "recall_number", "notice_id",
+                        "product_code", "product", "trade_name", "device_name", "root_cause",
+                        "event_type_raw", "regulator", "issuer", "area", "notice_kind",
+                        "decision_code", "accession", "news_id", "project_num", "award_amount_usd"):
+                value = event_extra.get(key)
+                if value in (None, "", [], {}):
+                    continue
+                text_value = str(value)
+                if len(text_value) > 120:
+                    text_value = text_value[:120] + "…"
+                key_fields.append(f"{key}={text_value}")
+            if key_fields:
+                facts.append("关键字段：" + " · ".join(key_fields[:8]))
         event_section = _section("event", "事件事实", PRESENT, facts=facts,
                                  evidence=[{"table": "intel_event", "key": event_id,
                                             "fields": ["title", "summary", "source_id", "event_date",
-                                                       "entities_json", "evidence_json"]}])
+                                                       "entities_json", "evidence_json", "extra_json"]}])
         names: list[str] = []
         for entity in entities:
             name = str(entity.get("name") or "").strip()
