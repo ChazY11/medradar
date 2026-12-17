@@ -237,6 +237,29 @@ def _code_windows(reference) -> dict[str, Any]:
             "swept_outside_leader": state.get("only_in_swept")}
 
 
+def _deferred_sources(ledger: Any, now: datetime | None = None) -> dict[str, str]:
+    """Sources whose latest source_failure has a future retry_after_at (Retry-After deferral)."""
+    current = now or datetime.now(timezone.utc)
+    try:
+        rows = ledger.raw(
+            "SELECT source, MAX(retry_after_at) AS retry_after_at FROM source_failure"
+            " WHERE retry_after_at IS NOT NULL GROUP BY source")
+    except Exception:  # noqa: BLE001 - old ledgers may not have source_failure
+        return {}
+    deferred: dict[str, str] = {}
+    for row in rows:
+        raw = str(row.get("retry_after_at") or "")
+        try:
+            stamp = datetime.fromisoformat(raw.replace("Z", "+00:00"))
+        except ValueError:
+            continue
+        if stamp.tzinfo is None:
+            stamp = stamp.replace(tzinfo=timezone.utc)
+        if stamp > current:
+            deferred[str(row.get("source") or "")] = raw
+    return deferred
+
+
 def source_health(service: Any) -> dict[str, Any]:
     """Per-source status and how stale the graph is, for the coverage page.
 
@@ -255,6 +278,7 @@ def source_health(service: Any) -> dict[str, Any]:
 
         with service.ledger() as ledger:
             rows = source_status(ledger, service.taxonomy())
+            deferred = _deferred_sources(ledger)
             try:
                 newest = ledger.raw(
                     "SELECT MAX(first_observed_at) AS newest FROM observation")[0]["newest"]
@@ -294,6 +318,7 @@ def source_health(service: Any) -> dict[str, Any]:
             "last_failure_at": row.get("last_failure_at"),
             "watermark": row.get("watermark"),
             "reason": str(row.get("last_failure_message") or row.get("access_reason") or ""),
+            "deferred_until": deferred.get(str(row.get("source_id") or "")),
             # 第 284 轮：光有原因还不够——读者要知道**该等还是该查**。
             # 实测：europepmc 的 24 次失败原文是 503（上游关门），旧页面与旧检查都把它说成「这个源坏了」。
             "failure_kind": classify_failure(str(row.get("last_failure_message") or ""))[0],
