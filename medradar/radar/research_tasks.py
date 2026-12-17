@@ -23,7 +23,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Iterable
 
-from .research import EVENT_KIND_PRIORITY
+from .research import EVENT_KIND_PRIORITY, STRATEGIC_EVENT_KINDS
 
 #: A 510(k) is `K` + 6 digits, a PMA is `P` + 6 digits. Both appear in FDA titles, entity names and evidence quotes.
 _SUBMISSION = re.compile(r"\b([KP]\d{6})\b")
@@ -75,8 +75,15 @@ def _json_list(text: Any) -> list[dict[str, Any]]:
 
 def candidates(radar_db: str | Path, *, limit: int = 50, since_days: int = 30,
                kinds: Iterable[str] | None = None,
-               exclude_subjects: Iterable[str] | None = None) -> list[dict[str, Any]]:
-    """Events that name a submission number, highest-priority first, one per (kind, subject)."""
+               exclude_subjects: Iterable[str] | None = None,
+               include_strategic: bool = False) -> list[dict[str, Any]]:
+    """Research candidates, highest-priority first, one per (kind, subject).
+
+    By default only events naming a K/P submission number become candidates. With
+    ``include_strategic=True``, acquisition / licensing / product_launch events without a
+    submission number become event_research candidates keyed by their event_id (their 70%
+    share of the ledger had zero research tasks before this option existed).
+    """
     wanted = tuple(kinds) if kinds else tuple(EVENT_KIND_PRIORITY)
     excluded = {str(item) for item in (exclude_subjects or ())}
     placeholders = ",".join("?" * len(wanted))
@@ -104,9 +111,14 @@ def candidates(radar_db: str | Path, *, limit: int = 50, since_days: int = 30,
             offset += len(rows)
             for row in rows:
                 event = dict(row)
+                task_kind = "device_research"
                 subject = subject_of(event)
                 if not subject:
-                    continue
+                    if include_strategic and event["event_type"] in STRATEGIC_EVENT_KINDS:
+                        subject = str(event["event_id"] or "")
+                        task_kind = "event_research"
+                    if not subject:
+                        continue
                 if subject in excluded:
                     continue
                 key = (event["event_type"], subject)
@@ -116,7 +128,7 @@ def candidates(radar_db: str | Path, *, limit: int = 50, since_days: int = 30,
                 out.append({"event_id": event["event_id"], "event_type": event["event_type"],
                             "subject": subject, "title": event["title"],
                             "event_date": event["event_date"], "source_id": event["source_id"],
-                            "importance": event["importance"],
+                            "importance": event["importance"], "kind": task_kind,
                             "priority": EVENT_KIND_PRIORITY.get(event["event_type"], 100)})
                 if len(out) >= limit:
                     return out
