@@ -22,6 +22,7 @@ from __future__ import annotations
 from ..watermark import utc_today
 
 from datetime import date, timedelta
+import html
 from typing import Any, Iterable, Mapping
 
 from ..adapter import CollectContext
@@ -133,8 +134,8 @@ def _record_from_item(item: Mapping[str, Any]) -> RawRecord | None:
     doi = str(item.get("DOI") or "").strip()
     if not doi:
         return None
-    title = _first_text(item.get("title")) or "(untitled)"
-    container = _first_text(item.get("container-title"))
+    title = _strip_markup(_first_text(item.get("title"))) or "(untitled)"
+    container = _strip_markup(_first_text(item.get("container-title")))
     abstract = _strip_markup(str(item.get("abstract") or ""))
     authors: list[str] = []
     affiliations: list[str] = []
@@ -213,7 +214,10 @@ def _first_text(value: Any) -> str:
 def _strip_markup(text: str) -> str:
     import re
 
-    return " ".join(re.sub(r"<[^>]+>", " ", text).split())
+    value = html.unescape(str(text or ""))
+    value = re.sub(r"<[^>]+>", " ", value)
+    value = re.sub(r"[\u200b\u200c\u200d\ufeff]", "", value)
+    return " ".join(value.split())
 
 
 def _publication_moment(item: Mapping[str, Any]) -> tuple[str | None, str]:
