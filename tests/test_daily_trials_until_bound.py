@@ -35,3 +35,10 @@ def test_trial_lane_bounds_the_request_and_rejects_later_registrations(monkeypat
     titles = [i["title"] for i in items]
     assert "Earlier device trial" in titles
     assert "Later device trial" not in titles
+
+
+def test_regulator_rows_are_bounded_by_the_brief_date():
+    rows = [{"published_raw": "2026-12-12"}, {"published_raw": "2026-12-16"},
+            {"published_raw": ""}]
+    kept = daily._bounded_daily_items(rows, "2026-12-13")
+    assert [r["published_raw"] for r in kept] == ["2026-12-12", ""]
