@@ -86,7 +86,7 @@ EVENT_KIND_PRIORITY = {
 #: 1617/2308 production events were non-approval events with zero research tasks before 2026-12-17.
 STRATEGIC_EVENT_KINDS = ("acquisition", "licensing", "product_launch", "safety_event",
                          "investment", "corporate_change", "procurement_award",
-                         "regulatory_approval")
+                         "regulatory_approval", "patent")
 
 
 def _now() -> str:
@@ -894,7 +894,8 @@ def event_research(radar_db: str | Path, reference_db: str | Path, event_id: str
                         "event_type_raw", "regulator", "issuer", "area", "notice_kind",
                         "decision_code", "accession", "news_id", "project_num", "award_amount_usd",
                         "contract_value", "buyer_subagency", "company_key", "product_category",
-                        "sec_code", "sec_name", "announcement_id"):
+                        "sec_code", "sec_name", "announcement_id",
+                        "patent_id", "assignee_type", "industry_match"):
                 value = event_extra.get(key)
                 if value in (None, "", [], {}):
                     continue

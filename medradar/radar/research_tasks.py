@@ -51,7 +51,7 @@ def is_medtech_strategic_event(event: dict[str, Any]) -> bool:
     """
     # corporate_change is dominated by routine 8-K filings (importance 0.45); only material changes
     # (importance >= 0.5, measured 3/101 in 90 days on 2026-12-17) deserve a research record.
-    if str(event.get("event_type") or "") in ("corporate_change", "procurement_award", "regulatory_approval"):
+    if str(event.get("event_type") or "") in ("corporate_change", "procurement_award", "regulatory_approval", "patent"):
         try:
             if float(event.get("importance") or 0) < 0.5:
                 return False
@@ -171,7 +171,7 @@ def candidates(radar_db: str | Path, *, limit: int = 50, since_days: int = 30,
                 f" importance, confidence, entities_json, evidence_json, source_id"
                 + (", extra_json" if has_extra else ", NULL AS extra_json")
                 + f" FROM intel_event WHERE event_type IN ({placeholders})"
-                + " AND julianday('now') - julianday(COALESCE(event_date, first_detected_at)) <= ?"
+                + " AND julianday('now') - julianday(CASE WHEN event_type = 'patent' THEN COALESCE(first_detected_at, event_date) ELSE COALESCE(event_date, first_detected_at) END) <= ?"
                 + " ORDER BY importance DESC, first_detected_at DESC LIMIT ? OFFSET ?",
                 (*wanted, float(since_days), page, offset)).fetchall()
             if not rows:

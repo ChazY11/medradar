@@ -120,6 +120,45 @@ done
 STAGE=$(mktemp -d /tmp/medradar-stage.XXXXXX)
 trap 'rm -rf "$STAGE"' EXIT INT TERM
 tar -xzf "$TARBALL" -C "$STAGE"
+
+# Round 71: content integrity guard. The SHA guard above only proves --sha equals GitHub main;
+# a tarball built from a stale worktree can still carry old files while claiming the new SHA
+# (measured 2026-12-17: production identity.py reverted after a concurrent stale deploy).
+# Download the official codeload tarball for the same SHA and require every tree in the release
+# package to match it byte-for-byte (ignoring generated caches).
+if [ "${ROLLBACK:-false}" != "true" ] && [ "${MEDRADAR_ALLOW_NON_MAIN:-0}" != "1" ] && command -v curl >/dev/null 2>&1 && command -v diff >/dev/null 2>&1; then
+    OFFICIAL=$(mktemp -d /tmp/medradar-official.XXXXXX)
+    if curl -fsSL --max-time 60 "https://codeload.github.com/ChazY11/medradar/tar.gz/$SHA" -o "$OFFICIAL/src.tgz" 2>/dev/null \
+        && mkdir -p "$OFFICIAL/src" \
+        && tar -xzf "$OFFICIAL/src.tgz" -C "$OFFICIAL/src" --strip-components=1 2>/dev/null; then
+        CONTENT_BAD=""
+        for tree in medradar tools docs deploy tests config; do
+            [ -d "$STAGE/$tree" ] || continue
+            if [ ! -d "$OFFICIAL/src/$tree" ]; then
+                echo "deploy_release: 内容守卫：发布包有 $tree/，GitHub $SHA 没有" >&2
+                CONTENT_BAD="$CONTENT_BAD $tree"
+                continue
+            fi
+            if ! diff -qr --exclude='__pycache__' --exclude='*.pyc' --exclude='*.pyo' \
+                "$STAGE/$tree" "$OFFICIAL/src/$tree" > "$OFFICIAL/diff-$tree.txt" 2>&1; then
+                echo "deploy_release: 内容守卫：$tree/ 与 GitHub main $SHA 不一致" >&2
+                head -6 "$OFFICIAL/diff-$tree.txt" >&2 || true
+                CONTENT_BAD="$CONTENT_BAD $tree"
+            fi
+        done
+        if [ -n "$CONTENT_BAD" ]; then
+            echo "deploy_release: 拒绝部署 $SHA：tarball 内容与 GitHub main 不一致（$CONTENT_BAD）。" >&2
+            echo "deploy_release: 请用 codeload GitHub tar.gz/$SHA 或 git archive $SHA 重建 release.tgz。" >&2
+            rm -rf "$OFFICIAL"
+            exit 8
+        fi
+        rm -rf "$OFFICIAL"
+    else
+        echo "deploy_release: 警告：无法下载或解包官方 tarball，跳过内容一致性守卫" >&2
+        rm -rf "$OFFICIAL"
+    fi
+fi
+
 for tree in medradar tools docs deploy tests config; do
     [ -d "$STAGE/$tree" ] || continue
     # Never delete the live tree first: a running worker can write __pycache__ into it
