@@ -104,6 +104,30 @@ STATUS_LABEL = {PRESENT: "有证据", ABSENT: "查过没有", UNKNOWN: "查不�
 STATUS_CLASS = {PRESENT: "ok", ABSENT: "gap", UNKNOWN: "gap"}
 
 
+EVENT_TYPE_LABELS = {
+    "safety_event": "安全事件", "regulatory_approval": "监管审批",
+    "procurement_award": "采购合同", "product_launch": "产品发布",
+    "acquisition": "收购", "investment": "投资", "licensing": "许可",
+    "corporate_change": "公司变动",
+}
+
+
+def event_type_for(ledger_path: str | Path, subject: str) -> str:
+    """Underlying intel_event.event_type for one research subject; empty when unavailable."""
+    connection = _connect(ledger_path)
+    if connection is None:
+        return ""
+    try:
+        if _missing_intel_event(connection, subject):
+            return ""
+        row = connection.execute("SELECT event_type FROM intel_event WHERE event_id = ?", (subject,)).fetchone()
+        return str(row[0] or "") if row else ""
+    except sqlite3.OperationalError:
+        return ""
+    finally:
+        connection.close()
+
+
 def _missing_intel_event(connection: sqlite3.Connection, event_type: str) -> bool:
     if not event_type:
         return False
@@ -355,10 +379,7 @@ def index_body(ledger_path: str | Path, *, limit: int = 50, needle: str = "",
          + f'（{kind_counts[target]}）')
         for target, label in (("", "全部"), ("device", "设备研究"), ("event", "事件研究"))) + '</p>'
     if kind == "event":
-        labels = {"safety_event": "安全事件", "regulatory_approval": "监管审批",
-                  "procurement_award": "采购合同", "product_launch": "产品发布",
-                  "acquisition": "收购", "investment": "投资", "licensing": "许可",
-                  "corporate_change": "公司变动"}
+        labels = EVENT_TYPE_LABELS
         options = event_type_counts(ledger_path, needle=needle)
         all_count = count(ledger_path, needle=needle, kind="event")
         if event_type and event_type not in options:
@@ -495,14 +516,18 @@ def detail_body(ledger_path: str | Path, subject: str) -> str | None:
     facts = int(payload.get("facts_count") or 0)
     gaps = int(payload.get("gaps_count") or 0)
     evidence = int(payload.get("evidence_count") or 0)
+    kind_note = ""
     if str(subject).startswith("ev_"):
         subject_label = f"事件 {_esc(subject)}"
         subject_link = f'<a href="/intel/{_esc(subject)}">查看事件页 →</a>'
+        event_kind = event_type_for(ledger_path, subject)
+        if event_kind:
+            kind_note = f" · 事件类型 {_esc(EVENT_TYPE_LABELS.get(event_kind, event_kind))}"
     else:
         subject_label = f"提交号 {_esc(subject)}"
         subject_link = f'<a href="/device?q={_esc(quote(str(subject)))}">在设备页看这台器械 →</a>'
     parts = [f'<h1>{_esc(payload.get("title") or subject)}</h1>',
-             f'<p class="small muted">{subject_label} · 生成于 {_esc(payload.get("generated_at"))} · '
+             f'<p class="small muted">{subject_label}{kind_note} · 生成于 {_esc(payload.get("generated_at"))} · '
              f'事实 {facts} · 缺口 {gaps} · 证据 {evidence} · '
              f'<a href="/research">全部研究记录</a> · {subject_link}</p>']
     for section in payload.get("sections") or []:
