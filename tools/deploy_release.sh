@@ -58,6 +58,7 @@ RESTART=1
 PYTHON="${MEDRADAR_PYTHON:-/srv/medradar/radar-venv/bin/python}"
 SERVICE="medradar-radar-web"
 WARM="medradar-warm.service"
+SCHEDULER="medradar-radar-scheduler"
 
 while [ $# -gt 0 ]; do
     case "$1" in
@@ -279,6 +280,14 @@ if [ "$RESTART" -eq 1 ]; then
     done
     sleep 5
     echo "      预热结果：$(systemctl show "$WARM" -p Result --value)"
+    # Measured 2026-12-17: after a fix to openfda_recall was deployed, the web service was
+    # restarted but the scheduler (pid started Dec 12) kept the old adapter module in memory
+    # and wrote a future watermark from it at its next cycle. Restart the long-running
+    # scheduler with the release, or adapter fixes exist on disk but not in the running loop.
+    if systemctl cat "$SCHEDULER" >/dev/null 2>&1; then
+        echo "      重启 $SCHEDULER（常驻进程不重启会继续用旧适配器）"
+        systemctl restart "$SCHEDULER"
+    fi
 else
     echo "[4/5] 按要求不重启"
 fi
@@ -312,6 +321,14 @@ if [ -f "$RELEASE/tools/deploy_freshness.py" ]; then
     else
         echo "      新鲜度：进程跑的不是刚部署的代码——重启 $SERVICE，别让读者看上一版" >&2
         FAILED=1
+    fi
+    if systemctl cat "$SCHEDULER" >/dev/null 2>&1; then
+        if ( cd "$RELEASE" && "$PYTHON" tools/deploy_freshness.py --root "$RELEASE" --unit "$SCHEDULER" ) | sed 's/^/      /'; then
+            :
+        else
+            echo "      新鲜度：调度器进程跑的不是刚部署的代码——重启 $SCHEDULER，别让它继续用旧适配器" >&2
+            FAILED=1
+        fi
     fi
 fi
 
