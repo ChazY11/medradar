@@ -86,3 +86,10 @@ def test_a_pma_already_carrying_the_supplement_is_not_doubled():
     assert got["url"].endswith("pma.cfm?id=P250011S005")
     got2 = _identity({"pma_number": "P250011S005", "supplement_number": "S005"}, "openfda_pma")
     assert got2["value"] == "P250011S005"
+
+
+def test_a_colon_or_slash_pma_without_supplement_number_keeps_the_supplement():
+    for raw in ("P250011:S005", "P250011/S005", "P250011:005"):
+        got = _identity({"pma_number": raw}, "openfda_pma")
+        assert got["value"] == "P250011S005", (raw, got)
+        assert got["url"].endswith("pma.cfm?id=P250011S005"), got

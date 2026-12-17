@@ -1940,11 +1940,12 @@ def _clearance_block(number: str, summary: Any, specs: Mapping[str, Any] | None,
         return (f'<div class="card"><h4>{head}{tail} {_original_pdf_link(number)}</h4>'
                 + gap_note(summary.gap) + _decision_page_block(number) + _stated_trial_block(number, summary) + "</div>")
     sections = summary.sections or {}
+    _section_label = {"ocr_full_text": "OCR 全文（未分段）"}
     rows = "".join(
-        f'<tr><td class="num">{n(len(text))}</td><td>{esc(name)}</td></tr>'
+        f'<tr><td class="num">{n(len(text))}</td><td>{esc(_section_label.get(name, name))}</td></tr>'
         for name, text in sections.items())
     details = "".join(
-        f"<details><summary>{esc(name)} · {n(len(text))} 字符</summary>"
+        f"<details><summary>{esc(_section_label.get(name, name))} · {n(len(text))} 字符</summary>"
         f"<pre>{esc(text)}</pre></details>"
         for name, text in list(sections.items())[:8])
     spec_html = ""

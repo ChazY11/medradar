@@ -966,7 +966,7 @@ def source_cninfo(since: str, until: str | None = None) -> list[dict[str, Any]]:
     except ValueError:
         end_exclusive = ""
     sql = (
-        "SELECT o.official_identifier, o.first_observed_at, o.source_url, o.title"
+        "SELECT o.official_identifier, o.first_observed_at, o.published_at, o.source_url, o.title"
         " FROM observation o"
         " WHERE o.source = 'cninfo_announcements' AND o.first_observed_at >= ?"
     )
@@ -985,7 +985,7 @@ def source_cninfo(since: str, until: str | None = None) -> list[dict[str, Any]]:
     except Exception:  # noqa: BLE001
         return []
     out: list[dict[str, Any]] = []
-    for ident, seen_at, url, title in rows:
+    for ident, seen_at, published_at, url, title in rows:
         text = str(title or "")
         if not text:
             continue
@@ -1003,7 +1003,7 @@ def source_cninfo(since: str, until: str | None = None) -> list[dict[str, Any]]:
             "url": str(url or ""),
             "title": text[:300],
             "company": text.split("：", 1)[0][:40] if "：" in text else "",
-            "published_raw": str(seen_at or "")[:10],
+            "published_raw": str(published_at or seen_at or "")[:10],
             "identifier": f"cninfo:{ident or text}",
         })
     return out
@@ -1011,7 +1011,7 @@ def source_cninfo(since: str, until: str | None = None) -> list[dict[str, Any]]:
 
 #: Words that mean the announcement is about a device reaching a market. Matched against the headline, which in
 #: cninfo carries the whole subject (`山外山（688410）：关于…取得医疗器械注册证的公告`).
-_CNINFO_DEVICE = ("注册证", "注册证书", "三类证", "二类证", "经营许可证", "经营备案凭证")
+_CNINFO_DEVICE = ("注册", "备案", "经营许可证", "三类证", "二类证")
 #: Words that mean it is paperwork regardless of what it mentions.
 _CNINFO_PAPERWORK = ("法律意见书", "募投", "股东会", "核查意见", "保荐", "独立董事", "监事会", "询价", "路演",
                       "信会师", "审计", "审阅", "会计师", "年度报告", "半年度报告", "年报", "业绩",
