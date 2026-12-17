@@ -83,6 +83,7 @@ class PdfText:
     streams_decoded: int = 0
     bytes_seen: int = 0
     notes: list[str] = field(default_factory=list)
+    extractor: str = "medradar.radar.pdf/1"
 
     @property
     def char_count(self) -> int:
@@ -96,8 +97,46 @@ class PdfText:
             "char_count": self.char_count,
             "streams_found": self.streams_found,
             "streams_decoded": self.streams_decoded,
-            "extractor": "medradar.radar.pdf/1",
+            "extractor": self.extractor,
         }
+
+
+def _pdfium_fallback(data: bytes, result: PdfText, min_chars: int) -> PdfText:
+    """Optionally recover text with pypdfium2 after the stdlib path failed.
+
+    Core stays zero-dependency: import is lazy and optional. Native failure preserves the original
+    reason; accepted text must pass the same length/readability gates. Set MEDRADAR_PDFIUM_FALLBACK=0
+    to disable the fallback without changing the deployed code.
+    """
+    import os
+
+    if os.environ.get("MEDRADAR_PDFIUM_FALLBACK", "").lower() in {"0", "false", "off"}:
+        return result
+    try:
+        import pypdfium2 as pdfium
+    except (ImportError, TypeError):
+        return result
+    try:
+        document = pdfium.PdfDocument(data)
+        try:
+            text = _tidy("\n".join(page.get_textpage().get_text_bounded() for page in document))
+        finally:
+            document.close()
+    except Exception as error:  # noqa: BLE001 - native failure must not stop a corpus sweep
+        result.notes.append(f"pdfium_fallback_failed:{type(error).__name__}")
+        return result
+    if not text:
+        return result
+    ascii_letters = sum(1 for ch in text if ch.isascii() and ch.isalpha())
+    if len(text) < min_chars or ascii_letters / len(text) < MIN_READABLE_LETTER_SHARE:
+        result.notes.append("pdfium_fallback_rejected_by_existing_text_gates")
+        return result
+    result.text = text
+    result.has_text_layer = True
+    result.reason = None
+    result.extractor = "pypdfium2/PDFium"
+    result.notes.append("pdfium_fallback")
+    return result
 
 
 def extract_text(data: bytes, *, min_chars: int = MIN_PLAUSIBLE_CHARS) -> PdfText:
@@ -121,7 +160,7 @@ def extract_text(data: bytes, *, min_chars: int = MIN_PLAUSIBLE_CHARS) -> PdfTex
     result.streams_found = result.streams_decoded
     if not result.streams_found:
         result.reason = "no_content_stream"
-        return result
+        return _pdfium_fallback(data, result, min_chars)
 
     pieces: list[str] = []
     for payload in streams:
@@ -130,11 +169,11 @@ def extract_text(data: bytes, *, min_chars: int = MIN_PLAUSIBLE_CHARS) -> PdfTex
 
     if not text:
         result.reason = "no_text_operators"
-        return result
+        return _pdfium_fallback(data, result, min_chars)
     if len(text) < min_chars:
         result.text = text
         result.reason = "text_too_short"
-        return result
+        return _pdfium_fallback(data, result, min_chars)
     # Round 628. **Length is not evidence of a text layer.**
     #
     # Measured 2026-12-10 on `K102000.pdf` — a **ScanSnap scan**, `Producer: Adobe PDF Scan Library 3.2`, four
@@ -152,7 +191,7 @@ def extract_text(data: bytes, *, min_chars: int = MIN_PLAUSIBLE_CHARS) -> PdfTex
     if ascii_letters / len(text) < MIN_READABLE_LETTER_SHARE:
         result.text = text
         result.reason = "no_readable_text"
-        return result
+        return _pdfium_fallback(data, result, min_chars)
     result.text = text
     result.has_text_layer = True
     return result

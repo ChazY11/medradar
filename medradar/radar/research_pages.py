@@ -264,10 +264,6 @@ def index_body(ledger_path: str | Path, *, limit: int = 50, needle: str = "",
     rows = reports(ledger_path, limit=limit, needle=needle, offset=offset, kind=kind)
     total = count(ledger_path, needle=needle, kind=kind)
     wanted = " ".join(str(needle or "").split())
-    page = (max(0, int(offset)) // max(1, int(limit))) + 1
-    shown_from = max(0, int(offset)) + 1 if rows else 0
-    shown_to = max(0, int(offset)) + len(rows)
-
     def _href(target_kind: str = "", target_page: int = 0) -> str:
         parts: list[str] = []
         if wanted:
@@ -277,19 +273,6 @@ def index_body(ledger_path: str | Path, *, limit: int = 50, needle: str = "",
         if target_page:
             parts.append(f"page={target_page}")
         return "/research" + ("?" + "&".join(parts) if parts else "")
-
-    def _page_href(target: int) -> str:
-        return _href(kind, target)
-
-    pager = ""
-    if total > len(rows):
-        links: list[str] = []
-        if page > 1:
-            links.append(f'<a href="{_page_href(page - 1)}">上一页</a>')
-        if shown_to < total:
-            links.append(f'<a href="{_page_href(page + 1)}">下一页</a>')
-        links.append(f"<span>第 {shown_from}–{shown_to} 条，共 {total} 份（第 {page} / {max(1, (total + limit - 1) // limit)} 页）</span>")
-        pager = '<p class="small muted">' + " · ".join(links) + "</p>"
 
     def _quality_line(summary: dict[str, Any], label: str) -> str:
         if not summary["records"] or not summary["sections"]:
@@ -307,51 +290,13 @@ def index_body(ledger_path: str | Path, *, limit: int = 50, needle: str = "",
         quality_lines = (_quality_line(quality_summary(ledger_path, kind="device"), "设备研究 ")
                          + _quality_line(quality_summary(ledger_path, kind="event"), "事件研究 "))
 
-    head = ('<h1>研究记录</h1>'
-            '<p class="small muted">系统主动生成的产品与战略事件研究记录：每条由一条发现的监管或战略事件触发，'
-            '九节各自标明「有证据 / 查过没有 / 查不了」，并附证据所在表与行数。'
-            '不是模型写的综述。</p>'
-            # 2026-12-14：列表此前没有搜框，402 条只能翻。读者最可能输入的是提交号或器械名。
-            '<form class="search" method="get" action="/research" style="margin:8px 0">'
-            '<input type="search" name="q" '
-            + (f'value="{_esc(wanted)}" ' if wanted else '')
-            + 'placeholder="按提交号或器械名筛，例如 P010015" aria-label="筛选研究记录">'
-            + (f'<input type="hidden" name="kind" value="{kind}">' if kind else '')
-            + '<button type="submit">筛选</button></form>'
-            + ('<p class="small">类型：'
-               + ' · '.join(
-                   (f'<b>{label}</b>' if target == kind else f'<a href="{_href(target)}">{label}</a>')
-                   for target, label in (("", "全部"), ("device", "设备研究"), ("event", "事件研究")))
-               + '</p>')
-            + (f'<p class="small">筛「{_esc(wanted)}」：{total} 条。'
-               + (f' <a href="/research">看全部</a>' if wanted and not kind else '') + '</p>'
-               if wanted else '')
-            + (f'<p class="small muted">共有 <b>{total}</b> 份研究记录'
-               + ('（事件研究）' if kind == "event" else '（设备研究）' if kind == "device" else '')
-               + '（按对象去重，每份取最新一版）。</p>' if not wanted and total else '')
-            + quality_lines)
-    if not rows:
-        if wanted:
-            return head + ('<p class="small muted">没有匹配的研究记录。'
-                           '换一个提交号（例如 P010015）或器械名里的英文词试试。</p>')
-        return head + ('<p class="small muted">目前没有研究记录。research_report 表为空——'
-                       '研究任务是「发现 → 研究」闭环的下游，先要有一条带提交号的事件入库。</p>')
-    table = ['<table class="grid"><thead><tr><th>对象</th><th>标题</th>'
-             '<th title="这条记录给出的事实条数">事实</th>'
-             '<th title="查过、但没有记录的那些节">缺口</th>'
-             '<th title="证据所在表的行数">证据</th><th>生成于</th></tr></thead><tbody>']
-    for row in rows:
-        table.append(
-            "<tr>"
-            f'<td><a href="/research/{_esc(row["subject"])}">{_esc(row["subject"])}</a></td>'
-            f'<td>{_esc((row["title"] or "")[:90])}</td>'
-            f'<td>{int(row["facts_count"])}</td>'
-            f'<td>{int(row["gaps_count"])}</td>'
-            f'<td>{int(row["evidence_count"])}</td>'
-            f'<td class="small muted">{_esc(row["generated_at"])}</td>'
-            "</tr>")
-    table.append("</tbody></table>")
-    return head + pager + "".join(table)
+    from .research_experience import render_index
+
+    tabs = '<p class="small">类型：' + ' · '.join(
+        (f'<b>{label}</b>' if target == kind else f'<a href="{_href(target)}">{label}</a>')
+        for target, label in (("", "全部"), ("device", "设备研究"), ("event", "事件研究"))) + '</p>'
+    return render_index(rows, total=total, needle=needle, offset=offset, limit=limit,
+                        kind=kind, context_html=tabs + quality_lines)
 
 
 def _source_link(url: str) -> str:
@@ -432,6 +377,10 @@ def detail_body(ledger_path: str | Path, subject: str) -> str | None:
     payload = report(ledger_path, subject)
     if payload is None:
         return None
+    if not str(subject).startswith("ev_"):
+        from .research_experience import render_report
+        return render_report(payload, subject=subject)
+
     facts = int(payload.get("facts_count") or 0)
     gaps = int(payload.get("gaps_count") or 0)
     evidence = int(payload.get("evidence_count") or 0)
