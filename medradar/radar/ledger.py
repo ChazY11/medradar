@@ -1063,7 +1063,16 @@ class ObservationLedger:
                 " last_observed_update_at=CASE WHEN ? THEN ? ELSE last_observed_update_at END,"
                 " updated_at=? WHERE source_id=?",
                 (now, now, now, run_id, ACCESS_BLOCKED, ACCESS_ENABLED,
-                 1 if observed_update else 0, now, now, source_id),
+                1 if observed_update else 0, now, now, source_id),
+            )
+
+    def note_source_observed(self, source_id: str, *, run_id: str) -> None:
+        """Record that a partial run yielded observations without claiming a full success."""
+        now = utc_now_iso()
+        with self._transaction():
+            self.con.execute(
+                "UPDATE source_state SET last_observed_update_at=?, updated_at=? WHERE source_id=?",
+                (now, now, source_id),
             )
 
     def note_source_failure(self, source_id: str, *, run_id: str | None, message: str,

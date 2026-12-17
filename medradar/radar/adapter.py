@@ -532,6 +532,12 @@ def run_source(adapter: SourceAdapter, ctx: CollectContext, *, resume: bool = Tr
         if status == RUN_OK:
             ledger.note_source_success(source, run_id=ctx.run_id,
                                        observed_update=bool(counters["records_new"] or counters["records_updated"]))
+        elif status == RUN_PARTIAL and (counters["records_new"] or counters["records_updated"]):
+            # A partial run can still produce records. last_observed_update_at is the time
+            # the source last actually yielded new/updated observations; leaving it untouched
+            # made openalex look quiet for 11 days while it had ingested 139 new records that
+            # day (measured 2026-12-17; the rate limit only stopped later scopes).
+            ledger.note_source_observed(source, run_id=ctx.run_id)
         ledger.finish_run(ctx.run_id, status=status, counters=counters, errors=errors,
                           watermark_after=watermark_after)
     ctx.emit(f"[{source}] {status} {outcome} new={counters['records_new']} "
