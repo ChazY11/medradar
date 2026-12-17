@@ -615,8 +615,9 @@ def _papers_section(store: sqlite3.Connection, brand: str | None, company: str |
         params.append(brand)
     if company:
         core = _company_name_core(company)
-        clauses.append("(company = ? OR upper(company) = ? OR upper(company) LIKE ?)")
-        params.extend([company, core, core + " %"])
+        clauses.append("(company = ? OR upper(company) = ? OR upper(company) LIKE ?"
+                       " OR ? LIKE upper(company) || ' %')")
+        params.extend([company, core, core + " %", core])
     where_sql = " OR ".join(clauses) if clauses else "0"
     rows = store.execute(
         "SELECT brand, company, pmid, title, year, match_level FROM paper_device_link"
