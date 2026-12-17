@@ -22,6 +22,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import sqlite3
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
@@ -673,6 +674,30 @@ def research_subject(radar_db: str | Path, reference_db: str | Path, subject: st
 
 
 
+_EVENT_PLACEHOLDER_NAMES = {"（无厂商）", "无厂商", "(none)", "none", "unknown", "N/A"}
+_EVENT_LEGAL_SUFFIX_RE = re.compile(
+    r"\b(incorporated|inc|llc|ltd|limited|gmbh|corp|corporation|company|co|plc|srl|sas|sa|bv|ab|ag|spa|pte|kft|oyj|oy|as)\b\.?",
+    re.I)
+
+
+def _event_name_variants(name: str) -> list[str]:
+    """Entity name plus a legal-suffix/parenthetical-stripped variant for name matching.
+
+    Production 2026-12-17: FSN events carry regulator/notice entities plus extra_json.issuer; MAUDE names like
+    'Abbott Medical (CRM-Sylmar)' or 'Farapulse, Inc.' otherwise never match approval titles that use the
+    shorter applicant name."""
+    raw = str(name or "").strip()
+    if not raw or raw in _EVENT_PLACEHOLDER_NAMES:
+        return []
+    out = [raw]
+    core = _EVENT_LEGAL_SUFFIX_RE.sub(" ", re.sub(r"\([^)]*\)", " ", raw))
+    core = re.sub(r"[.,/]+", " ", core)
+    core = " ".join(core.split()).strip(" -")
+    if core and core != raw and len(core) >= 3:
+        out.append(core)
+    return out
+
+
 def _event_entities(text: Any) -> list[dict[str, Any]]:
     try:
         items = json.loads(text or "[]")
@@ -700,8 +725,7 @@ def event_research(radar_db: str | Path, reference_db: str | Path, event_id: str
             sections.append(_open_questions(sections))
             return ResearchRecord(subject=event_id, title=title or f"{event_id} 事件记录", sections=sections)
         entities = _event_entities(row["entities_json"])
-        placeholder_names = {"（无厂商）", "无厂商", "(none)", "none", "unknown", "N/A"}
-        entities = [entity for entity in entities if str(entity.get("name") or "").strip() not in placeholder_names]
+        entities = [entity for entity in entities if str(entity.get("name") or "").strip() not in _EVENT_PLACEHOLDER_NAMES]
         facts = [f"{row['event_date'] or row['first_detected_at'] or '日期不明'} · [{row['event_type']}] {row['title']}"]
         if row["summary"]:
             facts.append(f"摘要：{str(row['summary'])[:300]}")
@@ -729,11 +753,16 @@ def event_research(radar_db: str | Path, reference_db: str | Path, event_id: str
                                  evidence=[{"table": "intel_event", "key": event_id,
                                             "fields": ["title", "summary", "source_id", "event_date",
                                                        "entities_json", "evidence_json", "extra_json"]}])
+        issuer = str(event_extra.get("issuer") or "").strip() if isinstance(event_extra, dict) else ""
+        company_hint = str(event_extra.get("company") or "").strip() if isinstance(event_extra, dict) else ""
+        raw_names = [issuer, company_hint] + [
+            str(entity.get("name") or "").strip() for entity in entities
+            if str(entity.get("role") or "").lower() not in ("regulator", "notice")]
         names: list[str] = []
-        for entity in entities:
-            name = str(entity.get("name") or "").strip()
-            if name and name not in names:
-                names.append(name)
+        for raw_name in raw_names:
+            for variant in _event_name_variants(raw_name):
+                if variant not in names:
+                    names.append(variant)
         if entities:
             entity_facts = []
             for entity in entities[:8]:
@@ -751,7 +780,7 @@ def event_research(radar_db: str | Path, reference_db: str | Path, event_id: str
                 return _section(section_id, section_title, UNKNOWN, gap="没有实体名，无法检索相关活动")
             total = 0
             hits: list[str] = []
-            for name in names[:3]:
+            for name in names[:4]:
                 like = f"%{name}%"
                 count = radar.execute(
                     "SELECT count(*) FROM intel_event WHERE event_type = ? AND event_id != ?"
@@ -784,6 +813,8 @@ def event_research(radar_db: str | Path, reference_db: str | Path, event_id: str
                 company = str(entity.get("name") or "").strip() or None
                 if company:
                     break
+        if not company and (issuer or company_hint):
+            company = issuer or company_hint
         if not company and names:
             company = names[0]
         patents = _patents_section(store, company)

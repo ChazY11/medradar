@@ -169,3 +169,20 @@ def test_placeholder_manufacturer_is_not_reported_as_an_entity(tmp_path):
     entities = {s.section_id: s for s in record.sections}["entities"]
     assert entities.status == ABSENT
     assert not entities.facts
+
+
+def test_fsn_regulator_notice_entities_use_issuer_for_related_matching(tmp_path):
+    radar = _radar(tmp_path)
+    reference = _reference(tmp_path)
+    con = sqlite3.connect(radar)
+    con.execute("UPDATE intel_event SET entities_json = ?, extra_json = ? WHERE event_id = 'ev_saf'",
+                (json.dumps([{"name": "德国 BfArM", "role": "regulator"},
+                             {"name": "bfarm_fsn:123", "role": "notice"}]),
+                 json.dumps({"issuer": "Acme Medical, Inc.", "product": "Device X"})))
+    con.commit()
+    con.close()
+    record = event_research(radar, reference, "ev_saf")
+    sections = {section.section_id: section for section in record.sections}
+    assert sections["related_regulatory"].status == PRESENT
+    assert "K260821" in " ".join(sections["related_regulatory"].facts)
+    assert not any("BfArM" in fact for fact in sections["related_regulatory"].facts)
