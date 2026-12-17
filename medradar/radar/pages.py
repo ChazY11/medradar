@@ -8094,11 +8094,12 @@ def sources_page(*, meta: Mapping[str, Any], coverage: Mapping[str, Any] | None 
             return f'<td class="num small">{esc(stamp)}</td>'
         return '<td class="num muted small">—</td>'
 
+    from .source_health import failure_counter_label
+
     health_table = "".join(
         f'<tr><td>{esc(item.get("source_id"))}</td><td>{_status_chip(str(item.get("status")))}</td>'
         + ('<td class="num" title="source_state.consecutive_failures">'
-           + (f'连续失败 {int(item["consecutive_failures"])} 次'
-              if item.get("consecutive_failures") is not None else "—"))
+           + failure_counter_label(item))
         + (f'<span class="muted small"> 最近一次 {esc(str(item.get("last_failure_at"))[:16])}</span>'
            if item.get("last_failure_at") and int(item.get("consecutive_failures") or 0) else "")
         + f'</td>'
