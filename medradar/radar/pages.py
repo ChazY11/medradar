@@ -134,7 +134,7 @@ def _failure_kind_text(item: Mapping[str, Any]) -> str:
     第 284 轮实测：`europepmc` 的 24 次失败原文是 `TransientHttpError: 503`（上游关门），
     而页面与自检都把它写成「这个源坏了」。两句话指向两个完全不同的动作。
     """
-    from .source_health import FAILURE_KIND_LABEL, failure_counter_label
+    from .source_health import FAILURE_KIND_LABEL
 
     kind = str(item.get("failure_kind") or "").strip()
     if not kind or kind == "unknown":
@@ -8093,6 +8093,8 @@ def sources_page(*, meta: Mapping[str, Any], coverage: Mapping[str, Any] | None 
         if stamp:
             return f'<td class="num small">{esc(stamp)}</td>'
         return '<td class="num muted small">—</td>'
+
+    from .source_health import failure_counter_label
 
     health_table = "".join(
         f'<tr><td>{esc(item.get("source_id"))}</td><td>{_status_chip(str(item.get("status")))}</td>'
