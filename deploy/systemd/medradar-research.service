@@ -45,6 +45,8 @@ Environment=MEDRADAR_REFERENCE_DB=/srv/medradar/reference_slim.db
 # The limits are per pass, not per day: a pass that finds nothing is a pass that costs one query.
 ExecStartPre=-/bin/sh -c 'cd /srv/medradar/radar/app && /srv/medradar/radar-venv/bin/python -m medradar radar research-enqueue --limit 400 --days 90 --node medradar-research'
 ExecStart=/bin/sh -c 'cd /srv/medradar/radar/app && /srv/medradar/radar-venv/bin/python -m medradar radar research-run --limit 200 --node medradar-research'
+# PROMETHEUS Round 12: rotate freshness through the oldest 25 reports each pass (840 subjects -> ~17 h full cycle).
+ExecStartPost=-/bin/sh -c 'cd /srv/medradar/radar/app && /srv/medradar/radar-venv/bin/python -m medradar radar research-refresh --limit 25 --oldest --reference /srv/medradar/reference_slim.db'
 TimeoutStartSec=600
 Nice=10
 IOSchedulingClass=best-effort

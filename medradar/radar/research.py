@@ -797,7 +797,7 @@ def event_research(radar_db: str | Path, reference_db: str | Path, event_id: str
 
 
 def refresh_reports(radar_db: str | Path, reference_db: str | Path, *,
-                    limit: int = 50, subject: str = "") -> dict[str, Any]:
+                    limit: int = 50, subject: str = "", oldest_first: bool = False) -> dict[str, Any]:
     """第 357 轮（Dot #571 续）：把已存的研究报告按当前数据重生成。
 
     第 356 轮改了技术参数节（有值时给出值/单位/章节/原句），但旧记录是预存的——
@@ -815,10 +815,11 @@ def refresh_reports(radar_db: str | Path, reference_db: str | Path, *,
                 "SELECT subject, title, kind FROM research_report WHERE subject = ? "
                 "ORDER BY generated_at DESC LIMIT 1", (subject,)).fetchall()
         else:
+            order = "ASC" if oldest_first else "DESC"
             rows = connection.execute(
                 "SELECT subject, title, kind FROM research_report r WHERE generated_at = ("
                 " SELECT max(generated_at) FROM research_report s WHERE s.subject = r.subject)"
-                " ORDER BY generated_at DESC LIMIT ?", (int(limit),)).fetchall()
+                f" ORDER BY generated_at {order} LIMIT ?", (int(limit),)).fetchall()
     finally:
         connection.close()
     stats: dict[str, Any] = {"candidates": len(rows), "regenerated": 0, "failed": 0,
