@@ -55,7 +55,7 @@ def _phase(published: str | None) -> str:
 
 
 def fetch(*, days: int = 7, limit: int = 50, query: str = "device",
-          session: Any = None) -> list[dict[str, Any]]:
+          session: Any = None, today: datetime | None = None) -> list[dict[str, Any]]:
     """Ask GOV.UK for MHRA medical-safety alerts published in the last `days` days."""
     params = {
         "filter_organisations": REGULATOR,
@@ -71,7 +71,10 @@ def fetch(*, days: int = 7, limit: int = 50, query: str = "device",
     getter = session or _default_getter
     payload = getter(url)
     rows = (payload or {}).get("results") or []
-    cutoff = datetime.now(timezone.utc) - timedelta(days=days)
+    reference = today or datetime.now(timezone.utc)
+    if reference.tzinfo is None:
+        reference = reference.replace(tzinfo=timezone.utc)
+    cutoff = reference - timedelta(days=days)
     kept = []
     for row in rows:
         moment = _moment(str(row.get("public_timestamp") or ""))
@@ -135,5 +138,6 @@ def events_from_rows(rows: Iterable[dict[str, Any]], *, window: int = 7) -> list
     return out
 
 
-def collect(*, days: int = 7, limit: int = 50, query: str = "device", session: Any = None) -> list[Event]:
-    return events_from_rows(fetch(days=days, limit=limit, query=query, session=session), window=days)
+def collect(*, days: int = 7, limit: int = 50, query: str = "device", session: Any = None,
+            today: datetime | None = None) -> list[Event]:
+    return events_from_rows(fetch(days=days, limit=limit, query=query, session=session, today=today), window=days)
