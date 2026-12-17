@@ -574,19 +574,30 @@ def _papers_section(store: sqlite3.Connection, brand: str | None, company: str |
         return _section("papers", "论文", UNKNOWN, gap="参考库没有 paper_device_link 表")
     if not brand and not company:
         return _section("papers", "论文", UNKNOWN, gap="没有品牌名或企业名，无法检索产品级论文")
+    clauses: list[str] = []
+    params: list[Any] = []
+    if brand:
+        clauses.append("brand = ?")
+        params.append(brand)
+    if company:
+        core = _company_name_core(company)
+        clauses.append("(company = ? OR upper(company) = ? OR upper(company) LIKE ?)")
+        params.extend([company, core, core + " %"])
+    where_sql = " OR ".join(clauses) if clauses else "0"
     rows = store.execute(
         "SELECT brand, company, pmid, title, year, match_level FROM paper_device_link"
-        " WHERE (? IS NOT NULL AND brand = ?) OR (? IS NOT NULL AND company = ?)"
-        " ORDER BY year DESC LIMIT 10", (brand, brand, company, company)).fetchall()
+        " WHERE " + where_sql + " ORDER BY year DESC LIMIT 10", tuple(params)).fetchall()
     total = _count_rows(store,
-                        "SELECT count(*) FROM paper_device_link"
-                        " WHERE (? IS NOT NULL AND brand = ?) OR (? IS NOT NULL AND company = ?)",
-                        (brand, brand, company, company))
+                        "SELECT count(*) FROM paper_device_link WHERE " + where_sql,
+                        tuple(params))
     if not total:
         return _section("papers", "论文", ABSENT,
                         gap="人工关联表里没有该品牌/企业；自动关联已证明不可行（语料不重叠），"
                             "这是已知边界不是本轮失败")
-    facts = [f"论文关联 {total} 条（人工判据，title 级）"] + [
+    facts = [f"论文关联 {total} 条（人工判据，title 级）"]
+    if company and _company_name_core(company) != company.upper():
+        facts.append("企业名按归一化匹配（去除 Inc./Corp/LLC 等法律后缀；公司级，不一定是本器械专属）")
+    facts += [
         f"{row['year'] or '年份不明'} · {row['brand']} · {row['title'][:80]}" for row in rows[:5]]
     evidence = [{"table": "paper_device_link", "key": brand or company, "rows": total}]
     for row in rows[:5]:
