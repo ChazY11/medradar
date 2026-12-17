@@ -971,14 +971,20 @@ def event_research(radar_db: str | Path, reference_db: str | Path, event_id: str
         company = None
         for entity in entities:
             role = str(entity.get("role") or "").lower()
-            if role in ("subject", "acquirer", "manufacturer", "company", "issuer", "applicant"):
+            if role in ("subject", "acquirer", "manufacturer", "company", "issuer", "applicant",
+                        "owner", "assignee", "target"):
                 company = str(entity.get("name") or "").strip() or None
                 if company:
                     break
         if not company and (issuer or company_hint or company_key):
             company = issuer or company_hint or company_key
         if not company and names:
-            company = names[0]
+            for candidate in names:
+                if not re.match(r"^[A-Z]{2,}[0-9]", str(candidate or "")):
+                    company = candidate
+                    break
+            if not company:
+                company = names[0]
         patents = _patents_section(store, company)
         papers = _papers_section(store, None, company)
         sections = [event_section, entity_section, regulatory, safety, patents, papers]

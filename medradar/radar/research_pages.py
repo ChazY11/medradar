@@ -108,7 +108,7 @@ EVENT_TYPE_LABELS = {
     "safety_event": "安全事件", "regulatory_approval": "监管审批",
     "procurement_award": "采购合同", "product_launch": "产品发布",
     "acquisition": "收购", "investment": "投资", "licensing": "许可",
-    "corporate_change": "公司变动",
+    "corporate_change": "公司变动", "patent": "专利授权",
 }
 
 

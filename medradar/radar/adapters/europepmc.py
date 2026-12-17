@@ -27,6 +27,7 @@ from __future__ import annotations
 from ..watermark import utc_today
 
 import re
+import html
 from datetime import date, timedelta
 from typing import Any, Iterable, Mapping, Sequence
 
@@ -195,6 +196,14 @@ class EuropePmcAdapter:
         return RuleMapper(self.taxonomy).map(record)
 
 
+def _plain_title(value: Any) -> str:
+    """Strip XHTML wrappers/entities from Europe PMC titles before storing."""
+    text = html.unescape(str(value or ""))
+    text = re.sub(r"<[^>]+>", " ", text)
+    text = re.sub(r"[\u200b\u200c\u200d\ufeff]", "", text)
+    return re.sub(r"\s+", " ", text).strip()
+
+
 def _record(raw: Mapping[str, Any]) -> RawRecord | None:
     identifier = str(raw.get("id") or "").strip()
     source_db = str(raw.get("source") or "").strip()
@@ -203,7 +212,7 @@ def _record(raw: Mapping[str, Any]) -> RawRecord | None:
     pmid = str(raw.get("pmid") or "").strip()
     doi = str(raw.get("doi") or "").strip()
     pmcid = str(raw.get("pmcid") or "").strip()
-    title = " ".join(str(raw.get("title") or "").split()) or "(untitled)"
+    title = _plain_title(raw.get("title")) or "(untitled)"
 
     first_public = normalize_moment(raw.get("firstPublicationDate"))
     first_index = normalize_moment(raw.get("firstIndexDate"))
