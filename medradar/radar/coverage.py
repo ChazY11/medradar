@@ -237,6 +237,29 @@ def _code_windows(reference) -> dict[str, Any]:
             "swept_outside_leader": state.get("only_in_swept")}
 
 
+def source_gap(source: dict) -> dict | None:
+    """Wording for a failing source gap; deferred Retry-After and BLOCKED are not active failures."""
+    source_id = str(source.get("source_id") or "")
+    failures = int(source.get("consecutive_failures") or 0)
+    if failures < 5:
+        return None
+    tail = ((f"，最后成功 {str(source.get('last_success'))[:10]}" if source.get("last_success")
+             else "，从未成功")
+            + (f"；原因：{str(source.get('reason') or '')[:80]}" if source.get("reason") else ""))
+    if source.get("deferred_until"):
+        return {"title": f"源 {source_id} 暂缓重试（Retry-After）",
+                "detail": (f"连续失败 {failures} 次" + tail
+                           + f"；按 Retry-After 延迟到 {str(source['deferred_until'])[:19]} 再试。")}
+    if str(source.get("access_state") or "") == "BLOCKED":
+        return {"title": f"源 {source_id} 已按访问策略停用",
+                "detail": (f"历史失败 {failures} 次（访问策略已停用，不再调度）" + tail
+                           + "。这个源贡献的数据停在那一刻。")}
+    if source.get("status") == "FAILED":
+        return {"title": f"源 {source_id} 持续失败",
+                "detail": f"连续失败 {failures} 次{tail}。这个源贡献的数据停在那一刻。"}
+    return None
+
+
 def _deferred_sources(ledger: Any, now: datetime | None = None) -> dict[str, str]:
     """Sources whose latest source_failure has a future retry_after_at (Retry-After deferral)."""
     current = now or datetime.now(timezone.utc)
@@ -513,15 +536,9 @@ def coverage(reference, *, corpus_dir: str | Path | None = None,
     # normally, and "the map covers three companies" said nothing about that.
     health = source_health(service) if service is not None else {}
     for source in health.get("sources") or []:
-        if source["status"] == "FAILED" and source["consecutive_failures"] >= 5:
-            gaps.append({
-                "title": f"源 {source['source_id']} 持续失败",
-                "detail": (f"连续失败 {source['consecutive_failures']} 次"
-                           + (f"，最后成功 {str(source['last_success'])[:10]}" if source["last_success"]
-                              else "，从未成功")
-                           + (f"；原因：{source['reason'][:80]}" if source["reason"] else "")
-                           + "。这个源贡献的数据停在那一刻。"),
-            })
+        gap = source_gap(source)
+        if gap is not None:
+            gaps.append(gap)
 
     if health.get("stale"):
         gaps.insert(0, {
