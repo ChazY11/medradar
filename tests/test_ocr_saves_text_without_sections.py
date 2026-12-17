@@ -26,6 +26,17 @@ def test_ocr_text_without_a_recognised_heading_is_still_saved(tmp_path: Path, mo
     assert "Readable OCR text" in sidecar.with_suffix(".txt").read_text(encoding="utf-8")
 
 
+def test_a_saved_short_ocr_reading_with_provenance_is_not_retried(tmp_path: Path):
+    txt = tmp_path / "short.txt"
+    txt.write_text("x" * 94, encoding="utf-8")
+    saved = {"status": "text", "text_source": "ocr", "text_chars": 94,
+             "ocr_pages": 2, "ocr_dpi": 150, "sections": {}}
+    assert ocr._needs_ocr(saved, txt) is False
+    legacy_claim = {"status": "text", "text_source": "ocr", "text_chars": 0,
+                    "sections": {}, "pdf": {"has_text_layer": False}}
+    assert ocr._needs_ocr(legacy_claim, txt) is True
+
+
 def test_a_saved_ocr_text_without_sections_is_shown_as_a_labelled_section(tmp_path: Path):
     from medradar.radar import device_view
 
