@@ -81,6 +81,10 @@ EVENT_KIND_PRIORITY = {
     "procurement_award": 90,
 }
 
+#: Strategic event kinds that can become an event-keyed research record even without a K/P submission number.
+#: 1617/2308 production events were non-approval events with zero research tasks before this was added.
+STRATEGIC_EVENT_KINDS = ("acquisition", "licensing", "product_launch")
+
 
 def _now() -> str:
     return datetime.now(timezone.utc).isoformat(timespec="seconds")
@@ -634,6 +638,108 @@ def research_subject(radar_db: str | Path, reference_db: str | Path, subject: st
 
 
 
+def _event_entities(text: Any) -> list[dict[str, Any]]:
+    try:
+        items = json.loads(text or "[]")
+    except (TypeError, ValueError):
+        return []
+    return [item for item in items if isinstance(item, dict) and str(item.get("name") or "").strip()]
+
+
+def event_research(radar_db: str | Path, reference_db: str | Path, event_id: str,
+                   *, title: str = "") -> ResearchRecord:
+    """Research record for a strategic event keyed by its event_id (acquisition / licensing / product launch).
+
+    Reads only the event ledger and reference store: event facts, participating entities, related regulatory
+    and safety events matched by entity name, plus the existing company-level patent/paper lookups. Every
+    section keeps present/absent/unknown and names its evidence table; no model text is generated."""
+    store = _ro(reference_db)
+    radar = _ro(radar_db)
+    try:
+        row = radar.execute(
+            "SELECT event_id, event_type, status, title, summary, event_date, first_detected_at,"
+            " source_id, importance, entities_json, evidence_json, extra_json"
+            " FROM intel_event WHERE event_id = ?", (event_id,)).fetchone()
+        if row is None:
+            sections = [_section("event", "事件事实", UNKNOWN, gap=f"事件台账里没有事件号 {event_id}")]
+            sections.append(_open_questions(sections))
+            return ResearchRecord(subject=event_id, title=title or f"{event_id} 事件记录", sections=sections)
+        entities = _event_entities(row["entities_json"])
+        facts = [f"{row['event_date'] or row['first_detected_at'] or '日期不明'} · [{row['event_type']}] {row['title']}"]
+        if row["summary"]:
+            facts.append(f"摘要：{str(row['summary'])[:300]}")
+        facts.append(f"来源：{row['source_id'] or '不明'} · 重要度 {row['importance'] if row['importance'] is not None else '未记录'}")
+        event_section = _section("event", "事件事实", PRESENT, facts=facts,
+                                 evidence=[{"table": "intel_event", "key": event_id,
+                                            "fields": ["title", "summary", "source_id", "event_date",
+                                                       "entities_json", "evidence_json"]}])
+        names: list[str] = []
+        for entity in entities:
+            name = str(entity.get("name") or "").strip()
+            if name and name not in names:
+                names.append(name)
+        if entities:
+            entity_facts = []
+            for entity in entities[:8]:
+                name = str(entity.get("name") or "").strip()
+                role = str(entity.get("role") or "").strip() or "未标注角色"
+                entity_facts.append(f"{name}（{role}）")
+            entity_section = _section("entities", "涉及实体", PRESENT, facts=entity_facts,
+                                      evidence=[{"table": "intel_event", "key": event_id, "rows": len(entities)}])
+        else:
+            entity_section = _section("entities", "涉及实体", ABSENT,
+                                      gap="事件台账里这条事件没有标注参与实体")
+
+        def related(event_type: str, section_id: str, section_title: str, label: str) -> Section:
+            if not names:
+                return _section(section_id, section_title, UNKNOWN, gap="没有实体名，无法检索相关活动")
+            total = 0
+            hits: list[str] = []
+            for name in names[:3]:
+                like = f"%{name}%"
+                count = radar.execute(
+                    "SELECT count(*) FROM intel_event WHERE event_type = ? AND event_id != ?"
+                    " AND (title LIKE ? OR entities_json LIKE ?)",
+                    (event_type, event_id, like, like)).fetchone()[0]
+                if not count:
+                    continue
+                total += int(count)
+                for match in radar.execute(
+                        "SELECT event_date, title FROM intel_event WHERE event_type = ? AND event_id != ?"
+                        " AND (title LIKE ? OR entities_json LIKE ?)"
+                        " ORDER BY COALESCE(event_date, first_detected_at) DESC LIMIT 4",
+                        (event_type, event_id, like, like)):
+                    line = f"{match['event_date'] or '日期不明'} · {str(match['title'])[:100]}"
+                    if line not in hits:
+                        hits.append(line)
+            if not total:
+                return _section(section_id, section_title, ABSENT,
+                                gap=f"事件台账里没有与这些实体名称匹配的{label}（名称可能未对齐，这是名称匹配不是身份确认）")
+            return _section(section_id, section_title, PRESENT,
+                            facts=[f"按实体名匹配到 {total} 条{label}（名称匹配，不是身份确认）"] + hits[:5],
+                            evidence=[{"table": "intel_event", "key": names[0], "rows": total}])
+
+        regulatory = related("regulatory_approval", "related_regulatory", "相关监管活动", "监管审批事件")
+        safety = related("safety_event", "related_safety", "相关安全信号", "安全事件")
+        company = None
+        for entity in entities:
+            role = str(entity.get("role") or "").lower()
+            if role in ("subject", "acquirer", "manufacturer", "company", "issuer", "applicant"):
+                company = str(entity.get("name") or "").strip() or None
+                if company:
+                    break
+        if not company and names:
+            company = names[0]
+        patents = _patents_section(store, company)
+        papers = _papers_section(store, None, company)
+        sections = [event_section, entity_section, regulatory, safety, patents, papers]
+        sections.append(_open_questions(sections))
+        return ResearchRecord(subject=event_id, title=title or str(row["title"]), sections=sections)
+    finally:
+        store.close()
+        radar.close()
+
+
 def refresh_reports(radar_db: str | Path, reference_db: str | Path, *,
                     limit: int = 50, subject: str = "") -> dict[str, Any]:
     """第 357 轮（Dot #571 续）：把已存的研究报告按当前数据重生成。
@@ -650,11 +756,11 @@ def refresh_reports(radar_db: str | Path, reference_db: str | Path, *,
     try:
         if subject:
             rows = connection.execute(
-                "SELECT subject, title FROM research_report WHERE subject = ? "
+                "SELECT subject, title, kind FROM research_report WHERE subject = ? "
                 "ORDER BY generated_at DESC LIMIT 1", (subject,)).fetchall()
         else:
             rows = connection.execute(
-                "SELECT subject, title FROM research_report r WHERE generated_at = ("
+                "SELECT subject, title, kind FROM research_report r WHERE generated_at = ("
                 " SELECT max(generated_at) FROM research_report s WHERE s.subject = r.subject)"
                 " ORDER BY generated_at DESC LIMIT ?", (int(limit),)).fetchall()
     finally:
@@ -663,9 +769,13 @@ def refresh_reports(radar_db: str | Path, reference_db: str | Path, *,
                              "items": []}
     for row in rows:
         try:
-            record = research_subject(radar_db, reference_db, row["subject"],
-                                      title=row["title"] or "")
-            report_id = save_report(radar_db, record, kind="device")
+            report_kind = (row["kind"] if "kind" in row.keys() else "device") or "device"
+            if report_kind == "event":
+                record = event_research(radar_db, reference_db, row["subject"], title=row["title"] or "")
+            else:
+                record = research_subject(radar_db, reference_db, row["subject"],
+                                          title=row["title"] or "")
+            report_id = save_report(radar_db, record, kind=report_kind)
             stats["regenerated"] += 1
             stats["items"].append({"subject": row["subject"], "report_id": report_id})
         except Exception as error:  # noqa: BLE001 - one broken subject must not stop the batch

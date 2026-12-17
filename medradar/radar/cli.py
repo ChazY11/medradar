@@ -19,7 +19,7 @@ from .health import detection_latency, source_status, system_status
 from .ledger import ObservationLedger
 from .paths import radar_paths
 from .records import ORIGIN_BACKFILLED, ORIGIN_LIVE, PHASE_LABELS_EN
-from .research import ensure_research_tables, refresh_reports, research_subject, save_report
+from .research import ensure_research_tables, event_research, refresh_reports, research_subject, save_report
 from .research_tasks import candidates as research_candidates
 from .research_tasks import statistics as research_statistics
 from . import research_queue
@@ -1053,7 +1053,7 @@ def cmd_research_enqueue(args) -> int:
     forced = getattr(args, "subject", None)
     existing = research_queue.task_subjects(str(paths.ledger))
     items = research_candidates(paths.ledger, limit=args.limit, since_days=args.days,
-                                exclude_subjects=existing)
+                                exclude_subjects=existing, include_strategic=True)
     if forced:
         # **重渲染档不该依赖「窗口内有没有新事件」。** 实测 2026-12-12：`K263887` 已抽出规格数值，
         # 但重排时 `research-enqueue` 找不到候选（它 90 天内没有新事件），于是那份档案永远停在旧样子。
@@ -1064,12 +1064,13 @@ def cmd_research_enqueue(args) -> int:
     research_queue.heartbeat(str(paths.ledger), args.node, note="research-enqueue")
     queued, already, refused = [], [], []
     for item in items:
+        task_kind = item.get("kind") or "device_research"
         outcome = research_queue.enqueue(
-            str(paths.ledger), kind="device_research", subject=item["subject"],
+            str(paths.ledger), kind=task_kind, subject=item["subject"],
             label=item["title"][:200], mode="live", priority=item["priority"],
             payload={"event_id": item["event_id"], "event_type": item["event_type"],
                      "event_date": item["event_date"], "source_id": item["source_id"]},
-            dedupe_key=f"device_research|{item['subject']}|live")
+            dedupe_key=f"{task_kind}|{item['subject']}|live")
         (queued if outcome.reason == "queued" else already if outcome.ok else refused).append(
             {"subject": item["subject"], "reason": outcome.reason})
     backlog = research_queue.backlog(str(paths.ledger))
@@ -1116,9 +1117,15 @@ def cmd_research_run(args) -> int:
             break
         task = claimed.task
         try:
-            record = research_subject(paths.ledger, args.reference, task["subject"],
-                                      title=task.get("label") or "")
-            report_id = save_report(paths.ledger, record, task_id=task["task_id"], kind="device")
+            if task.get("kind") == "event_research":
+                record = event_research(paths.ledger, args.reference, task["subject"],
+                                        title=task.get("label") or "")
+                report_kind = "event"
+            else:
+                record = research_subject(paths.ledger, args.reference, task["subject"],
+                                          title=task.get("label") or "")
+                report_kind = "device"
+            report_id = save_report(paths.ledger, record, task_id=task["task_id"], kind=report_kind)
             research_queue.report(str(paths.ledger), task_id=task["task_id"], node_id=args.node,
                                   ok=True, result={"report_id": report_id,
                                                    "facts": record.facts_count,

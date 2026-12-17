@@ -208,7 +208,7 @@ def index_body(ledger_path: str | Path, *, limit: int = 50, needle: str = "",
         pager = '<p class="small muted">' + " · ".join(links) + "</p>"
 
     head = ('<h1>研究记录</h1>'
-            '<p class="small muted">系统主动生成的产品研究记录：每条由一条发现的监管事件触发，'
+            '<p class="small muted">系统主动生成的产品与战略事件研究记录：每条由一条发现的监管或战略事件触发，'
             '九节各自标明「有证据 / 查过没有 / 查不了」，并附证据所在表与行数。'
             '不是模型写的综述。</p>'
             # 2026-12-14：列表此前没有搜框，402 条只能翻。读者最可能输入的是提交号或器械名。
@@ -221,14 +221,14 @@ def index_body(ledger_path: str | Path, *, limit: int = 50, needle: str = "",
                + (f' <a href="/research">看全部</a>' if wanted else '') + '</p>'
                if wanted else '')
             + (f'<p class="small muted">共有 <b>{total}</b> 份研究记录'
-               '（按提交号去重，每份取最新一版）。</p>' if not wanted and total else ''))
+               '（按对象去重，每份取最新一版）。</p>' if not wanted and total else ''))
     if not rows:
         if wanted:
             return head + ('<p class="small muted">没有匹配的研究记录。'
                            '换一个提交号（例如 P010015）或器械名里的英文词试试。</p>')
         return head + ('<p class="small muted">目前没有研究记录。research_report 表为空——'
                        '研究任务是「发现 → 研究」闭环的下游，先要有一条带提交号的事件入库。</p>')
-    table = ['<table class="grid"><thead><tr><th>提交号</th><th>标题</th>'
+    table = ['<table class="grid"><thead><tr><th>对象</th><th>标题</th>'
              '<th title="这条记录给出的事实条数">事实</th>'
              '<th title="查过、但没有记录的那些节">缺口</th>'
              '<th title="证据所在表的行数">证据</th><th>生成于</th></tr></thead><tbody>']
@@ -327,13 +327,16 @@ def detail_body(ledger_path: str | Path, subject: str) -> str | None:
     facts = int(payload.get("facts_count") or 0)
     gaps = int(payload.get("gaps_count") or 0)
     evidence = int(payload.get("evidence_count") or 0)
+    if str(subject).startswith("ev_"):
+        subject_label = f"事件 {_esc(subject)}"
+        subject_link = f'<a href="/intel/{_esc(subject)}">查看事件页 →</a>'
+    else:
+        subject_label = f"提交号 {_esc(subject)}"
+        subject_link = f'<a href="/device?q={_esc(quote(str(subject)))}">在设备页看这台器械 →</a>'
     parts = [f'<h1>{_esc(payload.get("title") or subject)}</h1>',
-             f'<p class="small muted">提交号 {_esc(subject)} · 生成于 {_esc(payload.get("generated_at"))} · '
+             f'<p class="small muted">{subject_label} · 生成于 {_esc(payload.get("generated_at"))} · '
              f'事实 {facts} · 缺口 {gaps} · 证据 {evidence} · '
-             f'<a href="/research">全部研究记录</a> · '
-             # 2026-12-14 第 43 轮：研究记录详情页此前没有任何指向设备页的链接——
-             # 读者读完整份记录还得自己回到查询框输入提交号。
-             f'<a href="/device?q={_esc(quote(str(subject)))}">在设备页看这台器械 →</a></p>']
+             f'<a href="/research">全部研究记录</a> · {subject_link}</p>']
     for section in payload.get("sections") or []:
         status = str(section.get("status") or UNKNOWN)
         parts.append(f'<h2>{_esc(section.get("title"))} '

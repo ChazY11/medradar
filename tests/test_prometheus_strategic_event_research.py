@@ -1,0 +1,95 @@
+"""PROMETHEUS Round 6: strategic events (acquisition/licensing/product_launch) get event-keyed research records."""
+from __future__ import annotations
+
+import json
+import sqlite3
+
+from medradar.radar import cli, research_queue
+from medradar.radar.research import ABSENT, PRESENT, event_research
+from medradar.radar.research_tasks import candidates
+
+
+def _radar(tmp_path):
+    path = tmp_path / "radar.db"
+    con = sqlite3.connect(path)
+    con.execute("CREATE TABLE intel_event (event_id TEXT, event_type TEXT, title TEXT, summary TEXT,"
+                " status TEXT, event_date TEXT, source_published_at TEXT, first_detected_at TEXT,"
+                " importance REAL, confidence REAL, source_id TEXT, entities_json TEXT,"
+                " evidence_json TEXT, extra_json TEXT, updated_at TEXT)")
+    rows = [
+        ("ev_acq", "acquisition", "Acme Medical 收购 Target Robotics", "Acme acquires Target", "completed",
+         "2026-12-10", "2026-12-10", "2026-12-10T10:00:00+00:00", 0.75, 0.8, "sec_edgar",
+         json.dumps([{"name": "Acme Medical", "role": "acquirer"}, {"name": "Target Robotics", "role": "target"}]),
+         json.dumps([{"url": "https://www.sec.gov/example", "quote": "Acme acquires Target Robotics"}]),
+         json.dumps({"form": "8-K"}), "2026-12-10T10:00:00+00:00"),
+        ("ev_reg", "regulatory_approval", "Acme Medical 获 510(k) 清关 K260821：Device X", "", "completed",
+         "2026-12-05", "2026-12-05", "2026-12-14T10:00:00+00:00", 0.55, 0.9, "openfda_510k",
+         json.dumps([{"name": "Acme Medical", "role": "manufacturer"}]),
+         json.dumps([{"url": "https://api.fda.gov/device/510k.json?search=k_number:K260821"}]),
+         json.dumps({"k_number": "K260821", "device_name": "Device X"}), "2026-12-14T10:00:00+00:00"),
+        ("ev_saf", "safety_event", "Acme Medical recall of Device X", "", "announced",
+         "2026-12-08", "2026-12-08", "2026-12-08T10:00:00+00:00", 0.6, 0.8, "openfda_recall",
+         json.dumps([{"name": "Acme Medical", "role": "recalling_firm"}]), "[]", "{}", "2026-12-08T10:00:00+00:00"),
+    ]
+    con.executemany("INSERT INTO intel_event VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)", rows)
+    con.commit()
+    con.close()
+    return path
+
+
+def _reference(tmp_path):
+    path = tmp_path / "reference.db"
+    con = sqlite3.connect(path)
+    con.executescript("""
+      CREATE TABLE pma_approval(pma_number TEXT, supplement_number TEXT DEFAULT '', applicant TEXT,
+        trade_name TEXT, generic_name TEXT, product_code TEXT, decision_date TEXT, device_class TEXT);
+      CREATE TABLE product_name(k_number TEXT PRIMARY KEY, name TEXT, section TEXT, evidence TEXT, extracted_at TEXT);
+      CREATE TABLE paper_device_link(brand TEXT, company TEXT, paper_id TEXT, pmid TEXT, title TEXT, year TEXT,
+        match_level TEXT, source TEXT, query TEXT, fetched_at TEXT);
+      CREATE TABLE bulk_patent_assignee(patent_id TEXT, organization TEXT, organization_norm TEXT);
+    """)
+    con.commit()
+    con.close()
+    return path
+
+
+def test_strategic_event_becomes_an_event_keyed_research_record(tmp_path):
+    radar = _radar(tmp_path)
+    reference = _reference(tmp_path)
+    record = event_research(radar, reference, "ev_acq")
+    by_id = {section.section_id: section for section in record.sections}
+    assert [s.section_id for s in record.sections] == [
+        "event", "entities", "related_regulatory", "related_safety", "patents", "papers", "open_questions"]
+    assert by_id["event"].status == PRESENT
+    assert "Acme Medical" in " ".join(by_id["entities"].facts)
+    assert by_id["related_regulatory"].status == PRESENT
+    assert "K260821" in " ".join(by_id["related_regulatory"].facts)
+    assert by_id["related_safety"].status == PRESENT
+    assert by_id["patents"].status in (PRESENT, ABSENT)
+
+
+def test_strategic_candidates_are_opt_in_and_keyed_by_event_id(tmp_path):
+    radar = _radar(tmp_path)
+    default = candidates(radar, limit=20, since_days=90)
+    assert [c["subject"] for c in default] == ["K260821"]
+    withs = candidates(radar, limit=20, since_days=90, include_strategic=True)
+    subjects = {c["subject"]: c["kind"] for c in withs}
+    assert subjects["ev_acq"] == "event_research"
+    assert subjects["K260821"] == "device_research"
+
+
+def test_research_run_writes_an_event_kind_report_for_event_tasks(tmp_path, monkeypatch):
+    radar = _radar(tmp_path)
+    reference = _reference(tmp_path)
+    monkeypatch.setenv("MEDRADAR_RADAR_DIR", str(tmp_path))
+    research_queue.heartbeat(str(radar), "node-1")
+    queued = research_queue.enqueue(str(radar), kind="event_research", subject="ev_acq",
+                                   label="Acme Medical 收购 Target Robotics", priority=40,
+                                   dedupe_key="event_research|ev_acq|live")
+    assert queued.ok and queued.reason == "queued", queued
+    args = type("Args", (), {"data_dir": None, "reference": str(reference), "limit": 5, "node": "node-1", "json": False})()
+    assert cli.cmd_research_run(args) == 0
+    con = sqlite3.connect(radar)
+    row = con.execute("SELECT kind, subject FROM research_report ORDER BY generated_at DESC LIMIT 1").fetchone()
+    con.close()
+    assert row == ("event", "ev_acq")
