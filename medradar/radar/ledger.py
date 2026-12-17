@@ -1039,9 +1039,23 @@ class ObservationLedger:
         a day to record-derived values is done here, at the only place a watermark is written, so
         every reader can rely on "everything strictly before this moment has been looked at".
         """
-        from .watermark import as_exclusive
+        from .watermark import as_exclusive, parse, utc_today
 
         normalised = as_exclusive(watermark, inclusive_observation=inclusive_observation)
+        # Clamp any future watermark at write time. The openfda_recall adapter already clamps
+        # new values, but a legacy future value survived max-merge and made health UNHEALTHY
+        # (measured 2026-12-17: crossref 12-18, openfda_recall 12-19). Future coverage is never
+        # a valid claim; keeping today (UTC) is conservative and lets the bad state heal.
+        moment = parse(normalised)
+        if moment is not None:
+            today = utc_today()
+            if isinstance(moment, datetime):
+                if moment.tzinfo is None:
+                    moment = moment.replace(tzinfo=timezone.utc)
+                if moment > datetime.now(timezone.utc):
+                    normalised = today.isoformat()
+            elif moment > today:
+                normalised = today.isoformat()
         with self._transaction():
             self.con.execute(
                 "UPDATE source_state SET watermark=?, cursor_json=?, updated_at=? WHERE source_id=?",
