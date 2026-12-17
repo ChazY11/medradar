@@ -19,6 +19,7 @@ from __future__ import annotations
 import unittest
 
 from pathlib import Path
+from datetime import datetime, timedelta, timezone
 
 try:
     import pytest  # noqa: F401
@@ -128,6 +129,19 @@ def test_one_failed_core_check_degrades_even_before_the_third_failure(tmp_path: 
     payload = _status(ledger)
     assert payload["state"] == DEGRADED, payload["verdict"]["reasons"]
     assert _check(payload, "critical_sources")["status"] == "WARN"
+    ledger.close()
+
+
+def test_a_deferred_noncritical_source_is_not_reported_as_failing(tmp_path: Path):
+    ledger = _healthy_ledger(tmp_path)
+    asked = (datetime.now(timezone.utc) + timedelta(hours=2)).isoformat(timespec="seconds")
+    ledger.note_source_failure("philips_official", run_id="f-retry", message="429",
+                               kind="RATE_LIMITED", retryable=True, retry_after_at=asked)
+    payload = _status(ledger)
+    check = _check(payload, "critical_sources")
+    assert check["status"] == "PASS", check
+    assert any(row["source_id"] == "philips_official"
+               for row in check["observed"].get("deferred_sources", [])), check
     ledger.close()
 
 
