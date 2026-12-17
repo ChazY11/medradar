@@ -532,6 +532,29 @@ def _specs_section(radar: sqlite3.Connection, subject: str) -> Section:
                     evidence=[{"table": "spec_counts", "key": subject, "rows": int(row["specs"])}])
 
 
+def _corpus_lineage_numbers(subject: str) -> list[str]:
+    """K numbers mentioned in the archived 510(k) summary sections (excluding the subject itself).
+
+    Some OCR text splits a K number as 'K2 41201'; normalize that before matching. These are mentions,
+    not a structured predicate claim, so the section says so explicitly."""
+    path = Path(os.environ.get("MEDRADAR_CORPUS_DIR") or "/srv/medradar/intel/corpus510k") / f"510k_summary_{subject}.json"
+    if not path.is_file():
+        return []
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return []
+    sections = data.get("sections") or {}
+    text = json.dumps(sections, ensure_ascii=False)
+    text = re.sub(r"\bK(\d)\s+(\d{5})\b", r"K\1\2", text)
+    numbers: list[str] = []
+    for token in re.findall(r"\bK\d{6}\b", text, re.I):
+        number = token.upper()
+        if number != subject.upper() and number not in numbers:
+            numbers.append(number)
+    return numbers
+
+
 def _lineage_section(store: sqlite3.Connection, subject: str) -> Section:
     if not _has_table(store, "k510_lineage"):
         return _section("lineage", "前代与后来者", UNKNOWN, gap="参考库没有 k510_lineage 表")
@@ -539,16 +562,26 @@ def _lineage_section(store: sqlite3.Connection, subject: str) -> Section:
                                " WHERE subject_k = ? ORDER BY predicate_k", (subject,)).fetchall()
     successors = store.execute("SELECT subject_k FROM k510_lineage"
                                " WHERE predicate_k = ? ORDER BY subject_k", (subject,)).fetchall()
-    facts = [f"本批文声称前代 {len(predicates)} 台：" + ", ".join(r["predicate_k"] for r in predicates[:8])
-             if predicates else "本批文没有声称前代（台账里无行，不等于事实没有）",
-             f"后来者：{len(successors)} 份批文把本器械当先前代"]
+    corpus_refs = _corpus_lineage_numbers(subject)
+    if predicates:
+        first_fact = (f"本批文声称前代 {len(predicates)} 台：" + ", ".join(r["predicate_k"] for r in predicates[:8]))
+    elif corpus_refs:
+        first_fact = "结构化血缘表无前代行；归档摘要语料提及以下 K 编号（可能为前代/参考器械，未与血缘表核对）"
+    else:
+        first_fact = "本批文没有声称前代（台账里无行，不等于事实没有）"
+    facts = [first_fact, f"后来者：{len(successors)} 份批文把本器械当先前代"]
+    if corpus_refs:
+        facts.append("摘要语料提及：" + ", ".join(corpus_refs[:8]) +
+                     f"（共 {len(corpus_refs)} 个，来自 510(k) 摘要正文）")
     if successors:
         facts.append("反查：" + ", ".join(r["subject_k"] for r in successors[:8]))
-    status = PRESENT if predicates or successors else ABSENT
+    status = PRESENT if predicates or successors or corpus_refs else ABSENT
     gap = "" if status is PRESENT else "前代链缺失的常见原因是前代本身没有决定页（实测 73%）"
-    return _section("lineage", "前代与后来者", status, facts=facts,
-                    evidence=[{"table": "k510_lineage", "key": subject,
-                               "predicates": len(predicates), "successors": len(successors)}], gap=gap)
+    evidence = [{"table": "k510_lineage", "key": subject,
+                 "predicates": len(predicates), "successors": len(successors)}]
+    if corpus_refs:
+        evidence.append({"table": "corpus510k", "key": subject, "rows": len(corpus_refs)})
+    return _section("lineage", "前代与后来者", status, facts=facts, evidence=evidence, gap=gap)
 
 
 def _failures_section(store: sqlite3.Connection, product_code: str | None) -> Section:
