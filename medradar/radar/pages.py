@@ -14919,6 +14919,12 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
             events, _ = _intel.load_events()
             chosen = next((e for e in events if str(e.get("id")) == event_id), None)
             if chosen is None:
+                ledger_event = _intel.ledger_event(service.paths.ledger, event_id)
+                if ledger_event is not None:
+                    from . import research_pages as _rp
+                    research_href = (f"/research/{event_id}"
+                                     if _rp.report(service.paths.ledger, event_id) is not None else "")
+                    return _intel.ledger_event_page(ledger_event, research_href=research_href)
                 return _intel.index_page(events, generated_at="", )
             store = None
             try:
