@@ -51,7 +51,7 @@ def is_medtech_strategic_event(event: dict[str, Any]) -> bool:
     """
     # corporate_change is dominated by routine 8-K filings (importance 0.45); only material changes
     # (importance >= 0.5, measured 3/101 in 90 days on 2026-12-17) deserve a research record.
-    if str(event.get("event_type") or "") == "corporate_change":
+    if str(event.get("event_type") or "") in ("corporate_change", "procurement_award"):
         try:
             if float(event.get("importance") or 0) < 0.5:
                 return False

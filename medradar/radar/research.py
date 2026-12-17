@@ -85,7 +85,7 @@ EVENT_KIND_PRIORITY = {
 #: Strategic and safety event kinds that can become an event-keyed research record without a K/P submission number.
 #: 1617/2308 production events were non-approval events with zero research tasks before 2026-12-17.
 STRATEGIC_EVENT_KINDS = ("acquisition", "licensing", "product_launch", "safety_event",
-                         "investment", "corporate_change")
+                         "investment", "corporate_change", "procurement_award")
 
 
 def _now() -> str:
@@ -851,7 +851,8 @@ def event_research(radar_db: str | Path, reference_db: str | Path, event_id: str
             for key in ("k_number", "pma_number", "mdr_report_key", "recall_number", "notice_id",
                         "product_code", "product", "trade_name", "device_name", "root_cause",
                         "event_type_raw", "regulator", "issuer", "area", "notice_kind",
-                        "decision_code", "accession", "news_id", "project_num", "award_amount_usd"):
+                        "decision_code", "accession", "news_id", "project_num", "award_amount_usd",
+                        "contract_value", "buyer_subagency", "company_key", "product_category"):
                 value = event_extra.get(key)
                 if value in (None, "", [], {}):
                     continue
@@ -872,7 +873,7 @@ def event_research(radar_db: str | Path, reference_db: str | Path, event_id: str
         company_hint = str(event_extra.get("company") or "").strip() if isinstance(event_extra, dict) else ""
         raw_names = [issuer, company_hint] + [
             str(entity.get("name") or "").strip() for entity in entities
-            if str(entity.get("role") or "").lower() not in ("regulator", "notice")]
+            if str(entity.get("role") or "").lower() not in ("regulator", "notice", "contract", "buyer")]
         names: list[str] = []
         for raw_name in raw_names:
             for variant in _event_name_variants(raw_name):

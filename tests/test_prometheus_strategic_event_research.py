@@ -237,3 +237,39 @@ def test_nih_intramural_grants_are_excluded_from_event_research():
                   "extra_json": json.dumps({"project_num": "3R01HL162671-05S1"})}
     assert is_medtech_strategic_event(intramural) is False
     assert is_medtech_strategic_event(extramural) is True
+
+
+def test_procurement_award_becomes_event_research_with_contract_facts(tmp_path):
+    radar = _radar(tmp_path)
+    reference = _reference(tmp_path)
+    con = sqlite3.connect(radar)
+    con.execute("INSERT INTO intel_event VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                ("ev_proc", "procurement_award",
+                 "PHILIPS NORTH AMERICA LLC 获得 Department of Veterans Affairs 的采购合同 $1,535,509",
+                 "", "announced", "2026-12-12", "2026-12-12", "2026-12-12T10:00:00+00:00", 0.7, 0.8,
+                 "usaspending_procurement",
+                 json.dumps([{"name": "CONT_AWD_123", "role": "contract"},
+                             {"name": "PHILIPS NORTH AMERICA LLC", "role": "supplier"},
+                             {"name": "Department of Veterans Affairs", "role": "buyer"}]),
+                 "[]",
+                 json.dumps({"contract_value": 1535508.74, "company_key": "philips",
+                             "product_category": "IRRADIATION APPARATUS MANUFACTURING"}),
+                 "2026-12-12T10:00:00+00:00"))
+    con.commit()
+    con.close()
+    found = candidates(radar, limit=20, since_days=90, include_strategic=True)
+    mapping = {c["subject"]: c["kind"] for c in found}
+    assert mapping.get("ev_proc") == "event_research"
+    record = event_research(radar, reference, "ev_proc")
+    sections = {s.section_id: s for s in record.sections}
+    event_facts = " ".join(sections["event"].facts)
+    assert "contract_value=1535508.74" in event_facts
+    assert "company_key=philips" in event_facts
+    assert "PHILIPS NORTH AMERICA LLC（supplier）" in " ".join(sections["entities"].facts)
+
+
+def test_low_importance_procurement_award_is_gated():
+    assert is_medtech_strategic_event({"event_type": "procurement_award", "source_id": "usaspending_procurement",
+                                       "importance": 0.45}) is False
+    assert is_medtech_strategic_event({"event_type": "procurement_award", "source_id": "usaspending_procurement",
+                                       "importance": 0.5}) is True
