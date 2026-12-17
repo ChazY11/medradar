@@ -32,6 +32,7 @@ from __future__ import annotations
 import html
 import json
 import re
+import sqlite3
 from pathlib import Path
 from typing import Any, Mapping, Sequence
 
@@ -382,6 +383,90 @@ def event_page(event: Mapping[str, Any], *, store: Any = None, layout: Any = Non
         + client_script
     )
     return layout(title=f'{event.get("headline")} · 情报台 · MedRadar', body=body, active="intel")
+
+
+
+
+def ledger_event(ledger_path: str | Path, event_id: str) -> dict[str, Any] | None:
+    """Read one intel_event row (the discovery ledger, distinct from the curated events.json)."""
+    try:
+        connection = sqlite3.connect(f"file:{ledger_path}?mode=ro", uri=True, timeout=10)
+        connection.row_factory = sqlite3.Row
+    except sqlite3.Error:
+        return None
+    try:
+        row = connection.execute(
+            "SELECT event_id, event_type, title, summary, event_date, first_detected_at, source_id,"
+            " importance, confidence, entities_json, evidence_json, extra_json"
+            " FROM intel_event WHERE event_id = ?", (event_id,)).fetchone()
+        return dict(row) if row is not None else None
+    except sqlite3.Error:
+        return None
+    finally:
+        connection.close()
+
+
+def _ledger_json_list(text: Any) -> list[dict[str, Any]]:
+    try:
+        value = json.loads(text or "[]")
+    except (TypeError, ValueError):
+        return []
+    return [item for item in value if isinstance(item, dict)] if isinstance(value, list) else []
+
+
+def ledger_event_page(event: Mapping[str, Any], *, research_href: str = "", layout: Any = None) -> str:
+    """Minimal event page for an intel_event ledger row (research records link to these ids)."""
+    from . import pages as _pages
+
+    layout = layout or _pages.layout
+    event_id = str(event.get("event_id") or "")
+    title = str(event.get("title") or event_id)
+    kind = str(event.get("event_type") or "")
+    date = str(event.get("event_date") or event.get("first_detected_at") or "日期不明")
+    source = str(event.get("source_id") or "不明")
+    importance = event.get("importance")
+    entities = _ledger_json_list(event.get("entities_json"))
+    evidence = _ledger_json_list(event.get("evidence_json"))
+    try:
+        extra_obj = json.loads(event.get("extra_json") or "{}")
+    except (TypeError, ValueError):
+        extra_obj = {}
+    facts = [f"日期：{date} · 类别：{kind} · 来源：{source}"
+             f"重要度：{importance if importance is not None else '未记录'}"]
+    if event.get("summary"):
+        facts.append(str(event.get("summary"))[:400])
+    entity_html = ""
+    if entities:
+        names = [str(item.get("name") or "").strip() for item in entities if str(item.get("name") or "").strip()]
+        roles = [str(item.get("role") or "") for item in entities]
+        entity_html = ('<section class="card"><h2>涉及实体</h2><ul>' + "".join(
+            f'<li>{esc(name)}（{esc(role or "未标注角色")}）</li>'
+            for name, role in zip(names, roles)) + '</ul></section>')
+    evidence_items = []
+    for item in evidence[:8]:
+        raw_url = str(item.get("url") or item.get("source_url") or "").strip()
+        url = raw_url if raw_url.startswith(("http://", "https://")) else ""
+        quote_text = str(item.get("quote") or item.get("source_type") or "")[:300]
+        link = f'<a href="{esc(url)}" rel="noopener">原文链接</a>' if url else ""
+        evidence_items.append(f'<li>{esc(quote_text)} {link}</li>')
+    evidence_html = (('<section class="card"><h2>一手证据</h2><ul>' + "".join(evidence_items) + '</ul></section>')
+                     if evidence_items else '')
+    extra_fields = ""
+    if isinstance(extra_obj, dict) and extra_obj:
+        pairs = [f"{esc(str(key))}={esc(str(value))}" for key, value in list(extra_obj.items())[:12]
+                 if value not in (None, "", [], {})]
+        if pairs:
+            extra_fields = '<section class="card"><h2>关键字段</h2><p class="small">' + " · ".join(pairs) + '</p></section>'
+    body = (f'<p class="small muted">情报编号 <code>{esc(event_id)}</code>'
+            + (f' · <a href="{esc(research_href)}">查看研究记录 →</a>' if research_href else '')
+            + f' · 来源 {esc(source)}</p>'
+            + f'<h1>{esc(title)}</h1>'
+            + '<section class="card"><h2>事件台账</h2><ul>'
+            + "".join(f'<li>{esc(fact)}</li>' for fact in facts)
+            + '</ul></section>'
+            + entity_html + evidence_html + extra_fields
+            + '<p class="small muted"><a href="/intel">← 情报台</a> · <a href="/research">研究记录</a></p>')
+    return layout(title=f'{title} · 情报台 · MedRadar', body=body, active="intel")
 
 
 def index_page(events: Sequence[Mapping[str, Any]], *, generated_at: str = "", layout: Any = None,
