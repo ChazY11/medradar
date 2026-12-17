@@ -78,3 +78,11 @@ def test_a_pma_supplement_keeps_its_supplement_in_the_event_identity_and_url():
     plain = _identity({"pma_number": "P250011"}, "openfda_pma")
     assert plain["value"] == "P250011"
     assert plain["url"].endswith("pma.cfm?id=P250011")
+
+
+def test_a_pma_already_carrying_the_supplement_is_not_doubled():
+    got = _identity({"pma_number": "P250011:S005", "supplement_number": "S005"}, "openfda_pma")
+    assert got["value"] == "P250011S005"
+    assert got["url"].endswith("pma.cfm?id=P250011S005")
+    got2 = _identity({"pma_number": "P250011S005", "supplement_number": "S005"}, "openfda_pma")
+    assert got2["value"] == "P250011S005"
