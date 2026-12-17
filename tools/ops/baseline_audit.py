@@ -4,7 +4,11 @@
 口径（写死，便于复核）
 --------------------
 * **发现** = 事件库里存在一条事件，其（canonical 收购方, canonical 标的）与基准条目一致，且事件日期相差 ≤ 60 天；
-* **延迟** = 事件的 `source_published_at` 到 `first_detected_at` 的小时数；
+* **延迟** = 事件的 `source_published_at` 到 `first_detected_at` 的小时数，**按相位分开报**：
+  `live` 是披露当时就看见（雷达自己的速度，目标函数要的就是这个数），`backfill` 是我们事后回填
+  补到多远的窗口——量的是补课距离，不是速度。两者不相加、不混进同一个中位数（2026-12-17 改：
+  生产实测 live 37 / backfill 1,919，混算时中位数几乎全是回填的滞后）。库里没有
+  `discovery_phase` 列时报一个总数并写明「未分相位」，不假装已经分开。
 * **漏报原因**分三类：`未监测该企业`（该企业不在任何采集名单里）/ `已监测但未抽出`（企业被采集但事件没进库）/
   `基准条目无标的名`（基准本身不完整，不算我们的漏报）；
 * dev / holdout 分开报——holdout 是没参与调优的企业，它的数字才是真本事。
@@ -44,12 +48,17 @@ def _load_events(db: str) -> list[dict]:
     conn = sqlite3.connect(f"file:{db}?mode=ro", uri=True, timeout=60)
     conn.row_factory = sqlite3.Row
     try:
+        # `discovery_phase` 是可选列：最小的/旧的库没有它。缺列时如实留 None 照旧度量，
+        # 而不是让整次审计崩掉，也不是默认把它当 live。
+        columns = {row["name"] for row in conn.execute("PRAGMA table_info(intel_event)")}
+        phase = ", discovery_phase" if "discovery_phase" in columns else ""
         rows = [dict(r) for r in conn.execute(
             "SELECT event_id, event_type, title, event_date, source_published_at, first_detected_at,"
-            " entities_json, source_id FROM intel_event")]
+            f" entities_json, source_id{phase} FROM intel_event")]
     finally:
         conn.close()
     for row in rows:
+        row.setdefault("discovery_phase", None)
         entities = json.loads(row.get("entities_json") or "[]")
         row["acquirer"] = next((e.get("name") for e in entities if e.get("role") in ("acquirer", "subject", "manufacturer")), "")
         row["target"] = next((e.get("name") for e in entities if e.get("role") == "target"), "")
@@ -74,6 +83,12 @@ def _hours(published: str | None, detected: str | None) -> float | None:
     if end.tzinfo is None:
         end = end.replace(tzinfo=timezone.utc)
     return (end - start).total_seconds() / 3600.0
+
+
+def _phase_of(event: dict) -> str:
+    """`live` / `backfill` / `unknown`。缺列或缺值是 unknown——不默认成 live，那是把回填当速度。"""
+    value = str(event.get("discovery_phase") or "").strip().lower()
+    return value if value in ("live", "backfill") else "unknown"
 
 
 def _day(value: str | None) -> date | None:
@@ -119,8 +134,12 @@ def main(argv: list[str] | None = None) -> int:
     print(f"  基准 {len(baseline)} 条 · 事件库 {len(events)} 条")
     stats: dict[str, dict[str, int]] = {}
     misses: list[str] = []
-    latencies: list[float] = []
+    # 相位分桶，和 `discovery_latency.py` 同一规则：live 才是「披露到我们发现」的雷达速度，
+    # backfill 量的是我们事后补课补到多远的窗口。两者混成一个中位数，等于把 1,900 条回填的
+    # 滞后说成我们的反应速度（生产实测：live 37 / backfill 1,919）。
+    latencies: dict[str, list[float]] = {"live": [], "backfill": [], "unknown": []}
     negative: list[tuple[float, dict, dict]] = []
+    phased = any(_phase_of(event) in ("live", "backfill") for event in events)
 
     for row in baseline:
         split = row.get("split") or "holdout"
@@ -138,7 +157,7 @@ def main(argv: list[str] | None = None) -> int:
             elif hours < 0:
                 negative.append((hours, row, hit))
             else:
-                latencies.append(hours)
+                latencies[_phase_of(hit)].append(hours)
             continue
         bucket["missing"] += 1
         if not row.get("target"):
@@ -154,12 +173,26 @@ def main(argv: list[str] | None = None) -> int:
         rate = bucket["found"] / bucket["total"] * 100 if bucket["total"] else 0.0
         print(f"    {split:<8} {bucket['found']:>2}/{bucket['total']:<3} = {rate:5.1f}%")
 
-    if latencies:
-        ordered = sorted(latencies)
-        print(f"\n  发现延迟: 中位 {median(ordered):.1f} 小时 · 最短 {ordered[0]:.1f} · 最长 {ordered[-1]:.1f}"
-              f" · 样本 {len(ordered)}")
-    else:
+    def _latency_line(label: str, values: list[float]) -> str:
+        ordered = sorted(values)
+        return (f"  {label}: 中位 {median(ordered):.1f} 小时 · 最短 {ordered[0]:.1f}"
+                f" · 最长 {ordered[-1]:.1f} · 样本 {len(ordered)}")
+
+    if not any(latencies.values()):
         print("\n  发现延迟: 没有可计算的样本（命中事件缺少披露时间或首见时间）")
+    elif not phased:
+        # 库里没有 discovery_phase 列：给不出区分就照旧报一个数，并写明它没有分相位。
+        print("\n" + _latency_line("发现延迟（库内无 discovery_phase 列，未分相位）", latencies["unknown"]))
+    else:
+        print()
+        if latencies["live"]:
+            print(_latency_line("发现延迟 live（披露到首见，雷达自己的速度）", latencies["live"]))
+        else:
+            print("  发现延迟 live: 没有 live 样本——命中的事件全是 backfill 或相位未知")
+        if latencies["backfill"]:
+            print(_latency_line("backfill（事后回填，量的是补课窗口，不是速度）", latencies["backfill"]))
+        if latencies["unknown"]:
+            print(_latency_line("相位未知（未计入以上两列）", latencies["unknown"]))
 
     if negative:
         print(f"\n  **负时延 {len(negative)} 条**（我们先看见、它后被发布）——时钟不一致，"
