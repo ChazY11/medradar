@@ -47,7 +47,10 @@ def test_index_body_prints_quality_summary(tmp_path):
     db = _db(tmp_path)
     html = index_body(db)
     assert "各节有证据比例" in html
-    assert "平均每份事实 3.0" in html
+    assert "设备研究 各节有证据比例（1 份）" in html
+    assert "平均每份事实 2.0" in html
+    assert "事件研究 各节有证据比例（1 份）" in html
+    assert "平均每份事实 4.0" in html
     assert "事件事实" in html and "身份" in html
     event_html = index_body(db, kind="event")
     assert "各节有证据比例（1 份）" in event_html
