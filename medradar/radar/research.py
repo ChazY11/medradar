@@ -833,10 +833,13 @@ def event_research(radar_db: str | Path, reference_db: str | Path, event_id: str
                 key_fields.append(f"{key}={text_value}")
             if key_fields:
                 facts.append("关键字段：" + " · ".join(key_fields[:8]))
-        event_section = _section("event", "事件事实", PRESENT, facts=facts,
-                                 evidence=[{"table": "intel_event", "key": event_id,
-                                            "fields": ["title", "summary", "source_id", "event_date",
-                                                       "entities_json", "evidence_json", "extra_json"]}])
+        event_evidence: dict[str, Any] = {"table": "intel_event", "key": event_id,
+                                          "fields": ["title", "summary", "source_id", "event_date",
+                                                     "entities_json", "evidence_json", "extra_json"]}
+        event_source_url = _event_source_url(row["evidence_json"])
+        if event_source_url:
+            event_evidence["source_url"] = event_source_url
+        event_section = _section("event", "事件事实", PRESENT, facts=facts, evidence=[event_evidence])
         issuer = str(event_extra.get("issuer") or "").strip() if isinstance(event_extra, dict) else ""
         company_hint = str(event_extra.get("company") or "").strip() if isinstance(event_extra, dict) else ""
         raw_names = [issuer, company_hint] + [
