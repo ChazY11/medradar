@@ -164,8 +164,6 @@ def ocr_one(sidecar: Path, *, cache: Path, pages: int, dpi: int, dry: bool) -> s
         return "empty_ocr"
 
     sections = split_sections(text)
-    if not sections:
-        return "no_sections"
 
     if not dry:
         backup = sidecar.with_suffix(sidecar.suffix + BACKUP_SUFFIX)
@@ -191,7 +189,10 @@ def ocr_one(sidecar: Path, *, cache: Path, pages: int, dpi: int, dry: bool) -> s
         if text_path.is_file() and not text_backup.exists():
             shutil.copy2(text_path, text_backup)
         text_path.write_text(text, encoding="utf-8")
-    return "ocred"
+    # A readable OCR reading with no recognised section heading is still evidence: keep
+    # the .txt and provenance instead of discarding the minutes of OCR work (measured
+    # 2026-12-17: K103626 has 3,066 readable chars but headings outside the table).
+    return "ocred" if sections else "ocred_no_sections"
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -234,10 +235,10 @@ def main(argv: list[str] | None = None) -> int:
     for sidecar in batch:
         outcome = ocr_one(sidecar, cache=cache, pages=args.pages, dpi=args.dpi, dry=args.dry)
         counts[outcome] = counts.get(outcome, 0) + 1
-        if outcome == "ocred":
+        if outcome in ("ocred", "ocred_no_sections"):
             ocred.append(sidecar.stem.replace("510k_summary_", ""))
 
-    for key in ("ocred", "no_sections", "empty_ocr", "no_pdf", "skipped"):
+    for key in ("ocred", "ocred_no_sections", "no_sections", "empty_ocr", "no_pdf", "skipped"):
         if counts.get(key):
             print(f"    {key:12} {counts[key]:,}")
     if ocred:
