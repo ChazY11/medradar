@@ -27,12 +27,15 @@ def find_offscope(radar_db: str) -> tuple[list[dict], list[str]]:
     try:
         subjects = sorted({str(r["subject"]) for r in con.execute(
             "SELECT DISTINCT subject FROM research_report WHERE kind = 'event'")})
+        columns = {str(col[1]) for col in con.execute("PRAGMA table_info(intel_event)")}
+        extra_select = (", importance" if "importance" in columns else ", NULL AS importance") + (
+            ", extra_json" if "extra_json" in columns else ", NULL AS extra_json")
         offscope: list[dict] = []
         kept: list[str] = []
         for subject in subjects:
             event = con.execute(
-                "SELECT event_id, event_type, title, summary, source_id FROM intel_event WHERE event_id = ?",
-                (subject,)).fetchone()
+                "SELECT event_id, event_type, title, summary, source_id" + extra_select +
+                " FROM intel_event WHERE event_id = ?", (subject,)).fetchone()
             # Unknown event row stays (unknown is not proof of off-scope).
             if event is None or is_medtech_strategic_event(dict(event)):
                 kept.append(subject)
