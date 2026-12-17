@@ -1,0 +1,16 @@
+{
+  "schema": "medradar.research.metadata.v1",
+  "report_id": "R09",
+  "title": "美国血管内影像 IVUS、OCT 技术竞争格局：传感器、工作流与临床决策链",
+  "subjects": ["Abbott Dragonfly/Ultreon", "Boston Scientific OptiCross", "Philips Eagle Eye/IntraSight", "ACIST Kodama", "Conavi Novasight", "SpectraWAVE HyperVue", "PANOVISION"],
+  "regulatory_ids": ["K173284", "K193183", "K230411", "K253459", "K172258", "K252945", "K253101", "Z-1161-2021", "Z-1095-2022"],
+  "evidence_ids": ["R09-E001", "R09-E002", "R09-E003", "R09-E004", "R09-E005", "R09-E006", "R09-E007", "R09-E008", "R09-E009", "R09-E010", "R09-E011", "R09-E012", "R09-E013", "R09-E014", "R09-E015", "R09-E016", "R09-E017", "R09-E018", "R09-E019", "R09-E020", "R09-E021", "R09-E022", "R09-E023", "R09-E024", "R09-E025", "R09-E026", "R09-E027", "R09-E028", "R09-E029", "R09-E030", "R09-E031", "R09-E032", "R09-E033", "R09-E034", "R09-E035", "R09-E036", "R09-E037", "R09-E038", "R09-E039", "R09-E040", "R09-E041", "R09-E042", "R09-E043", "R09-E044", "R09-E045", "R09-E046"],
+  "medradar_sources": [
+    {"url": "https://medradar.icu/research?q=IVUS", "result": "0 direct records; coverage gap only"},
+    {"url": "https://medradar.icu/research?q=OCT", "result": "mostly unrelated field safety notices"}
+  ],
+  "research_gaps": ["换能器/光纤/阵列微结构与量产公差未公开", "AI训练集与外部验证和失败率不足", "混合平台长期结局与成本证据不足", "不同速度与采样间隔的漏检风险需统一验证", "专利同族法律状态与FTO未评价"],
+  "generated_files": ["报告.md", "报告.pdf", "证据清单.jsonl", "研究元数据.json"],
+  "evidence_cutoff": "2026-12-17",
+  "branch": "research/us-medtech-001-b"
+}

@@ -1,0 +1,13 @@
+{
+  "schema": "medradar.research.metadata.v1",
+  "report_id": "R10",
+  "title": "美国心血管介入下一代技术与并购方向：RDN、IVL、可吸收支架与三尖瓣",
+  "subjects": ["Medtronic Spyral", "ReCor Paradise", "Shockwave IVL", "Bolt IVL", "Abbott Esprit BTK", "Abbott TriClip", "Edwards EVOQUE", "SoniVie TIVUS"],
+  "regulatory_ids": ["P220026", "P220023", "P200039", "P230036", "P230007", "P230013"],
+  "evidence_ids": ["R10-E001", "R10-E002", "R10-E003", "R10-E004", "R10-E005", "R10-E006", "R10-E007", "R10-E008", "R10-E009", "R10-E010", "R10-E011", "R10-E012", "R10-E013", "R10-E014", "R10-E015", "R10-E016", "R10-E017", "R10-E018", "R10-E019", "R10-E020", "R10-E021", "R10-E022", "R10-E023", "R10-E024", "R10-E025", "R10-E026", "R10-E027", "R10-E028", "R10-E029", "R10-E030", "R10-E031", "R10-E032", "R10-E033", "R10-E034", "R10-E035", "R10-E036", "R10-E037", "R10-E038", "R10-E039", "R10-E040", "R10-E041", "R10-E042", "R10-E043", "R10-E044", "R10-E045", "R10-E046", "R10-E047", "R10-E048"],
+  "medradar_sources": [{"url": "https://medradar.icu/research", "result": "next-generation themes mostly require external primary sources; no direct RDN/Esprit/TriClip/IVL dossiers used"}],
+  "research_gaps": ["发射器/换能器/材料/控制算法与量产公差未公开", "RDN反应预测和长期硬终点不足", "Esprit复杂重度钙化/长病变证据有限", "三尖瓣长期硬终点与真实世界分型未解决", "专利同族法律状态与FTO未评价"],
+  "generated_files": ["报告.md", "报告.pdf", "证据清单.jsonl", "研究元数据.json"],
+  "evidence_cutoff": "2026-12-17",
+  "branch": "research/us-medtech-001-b"
+}
