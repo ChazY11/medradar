@@ -1,0 +1,7 @@
+{
+  "accessed_at": "2026-12-17T08:54:26.202795+00:00",
+  "note": "完整清单由本地 FDA 原始 PDF 与 SHA-256 重建；32 份 510(k) 与 5 份 PMA/SSED。原始访问时间以文件和查询快照为准。",
+  "items": [
+    {"id":"K211591","url":"https://www.accessdata.fda.gov/cdrh_docs/pdf21/K211591.pdf","http_status":200,"bytes":1520203,"content_type":"application/pdf","sha256":"854e7c8c9b780372ac68adfc18439d704c1c7cb381b1509c25741ca39f0a5875","text_chars":68355}
+  ]
+}
