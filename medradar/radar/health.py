@@ -41,6 +41,7 @@ from .records import (
     parse_moment,
 )
 from .resources import snapshot as resource_snapshot
+from ..intelligence.events.retired import is_retired
 
 
 def _now() -> datetime:
@@ -603,7 +604,8 @@ def health_checks(ledger: ObservationLedger, sources: list[dict[str, Any]],
 
     # ---- the sources the product depends on are actually being collected
     monitored = [row for row in sources
-                 if row.get("enabled") and row.get("access_state") != "BLOCKED"]
+                 if row.get("enabled") and row.get("access_state") != "BLOCKED"
+                 and not is_retired(str(row.get("source_id") or ""))]
     cadences = [float(row.get("cadence_hours") or 12.0) for row in monitored] or [12.0]
     critical_failures: list[dict[str, Any]] = []
     critical_warnings: list[dict[str, Any]] = []

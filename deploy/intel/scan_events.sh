@@ -154,6 +154,11 @@ split_openfda
 
 # Round 170: C 网络此前全部是美国 FDA。MHRA 是第一条非美国监管来源，且给的是真实发布时间。
 step mhra "$PY" tools/ops/scan_mhra.py --days 14 --limit 50 --store "$DB"
+# 2026-12-17: Health Canada has had a scanner and source_state update since round 171, but the
+# chain never called it - source_state stayed at 2026-12-08 (203 h) and the health probe
+# reported it stale. Wire it into the same two-hour cadence; the 16 MB open-data file is
+# cached for 6 h by the scanner, so most runs only re-read the local cache.
+step health_canada "$PY" tools/ops/scan_health_canada.py --store "$DB" --days 180
 # Dedicated device notices. A failed publisher has its own failed step and cannot
 # stop its neighbours. The MHRA search above misses the individual weekly references.
 step bfarm_fsn "$PY" -m medradar.intelligence.events.scan_notices bfarm_fsn --store "$DB"
@@ -213,5 +218,4 @@ grep -E "监控起点|中位|说不了" "$WORK/latency.log" 2>/dev/null | head -
 echo "[$(date -Is)] events done: $((TOTAL - FAILED))/$TOTAL sources ok · ${SKIPPED} skipped by cadence (${TOTAL} ran, ${SKIPPED} not due)"
 [ "$FAILED" -lt "$TOTAL" ] || exit 1
 exit 0
-
 
