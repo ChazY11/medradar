@@ -136,7 +136,8 @@ def _events_from_510k(rows: Iterable[dict], *, window: int) -> list[Event]:
             event_date=decided, event_date_precision="day", source_published_at=decided,
             status="completed", confidence=0.90, importance=0.55,
             discovery_phase=_phase(decided),
-            extra={"k_number": number, "window_days": window, "device_name": device},
+            extra={"k_number": number, "window_days": window, "device_name": device,
+                   "product_code": str(row.get("product_code") or "").strip().upper() or None},
         ))
     return out
 
@@ -169,7 +170,8 @@ def _events_from_pma(rows: Iterable[dict], *, window: int) -> list[Event]:
             status="completed", confidence=0.90, importance=0.65,
             discovery_phase=_phase(decided),
             extra={"pma_number": number, "supplement_number": supplement or None,
-                   "decision_code": code or None, "window_days": window, "trade_name": trade},
+                   "decision_code": code or None, "window_days": window, "trade_name": trade,
+                   "product_code": str(row.get("product_code") or "").strip().upper() or None},
         ))
     return out
 

@@ -209,6 +209,7 @@ def _ledger_identity(radar: sqlite3.Connection, subject: str) -> dict[str, Any] 
     except (TypeError, ValueError):
         entities = []
     device_name = str(extra.get("device_name") or extra.get("trade_name") or "").strip()
+    product_code = str(extra.get("product_code") or "").strip().upper() or None
     company = ""
     for entity in entities if isinstance(entities, list) else []:
         if isinstance(entity, dict) and entity.get("name"):
@@ -219,6 +220,7 @@ def _ledger_identity(radar: sqlite3.Connection, subject: str) -> dict[str, Any] 
         return None
     return {"event_id": row["event_id"], "source_id": row["source_id"], "title": row["title"],
             "device_name": device_name, "company": company,
+            "product_code": product_code,
             "event_date": row["event_date"] or row["first_detected_at"] or ""}
 
 
@@ -232,6 +234,8 @@ def _identity_from_ledger(ledger: dict[str, Any], subject: str) -> Section:
                  + "未收录该提交号（不是参考库回填）")
     if ledger.get("company"):
         facts.append(f"企业：{ledger['company']}（事件台账记录的企业名，尚未与 company 表核对）")
+    if ledger.get("product_code"):
+        facts.append(f"产品码：{ledger['product_code']}（事件台账）")
     return _section("identity", "身份", PRESENT, facts=facts,
                     evidence=[{"table": "intel_event", "key": ledger.get("event_id") or subject,
                                "fields": ["title", "extra_json", "entities_json"],
@@ -592,11 +596,9 @@ def research_subject(radar_db: str | Path, reference_db: str | Path, subject: st
     radar = _ro(radar_db)
     try:
         identity = _identity_section(store, subject)
-        ledger_identity: dict[str, Any] | None = None
-        if identity.status != PRESENT:
-            ledger_identity = _ledger_identity(radar, subject)
-            if ledger_identity:
-                identity = _identity_from_ledger(ledger_identity, subject)
+        ledger_identity = _ledger_identity(radar, subject)
+        if identity.status != PRESENT and ledger_identity:
+            identity = _identity_from_ledger(ledger_identity, subject)
         product_code = None
         pma = store.execute("SELECT product_code, applicant, trade_name FROM pma_approval"
                             " WHERE pma_number = ? LIMIT 1", (subject,)).fetchone()
@@ -611,6 +613,8 @@ def research_subject(radar_db: str | Path, reference_db: str | Path, subject: st
             if ledger_identity:
                 company = company or ledger_identity.get("company") or None
                 brand = brand or ledger_identity.get("device_name") or None
+        if not product_code and ledger_identity:
+            product_code = ledger_identity.get("product_code") or None
 
         sections = [
             identity,

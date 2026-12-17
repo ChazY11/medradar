@@ -27,7 +27,7 @@ def _radar(tmp_path):
         json.dumps([{"name": "Anrei Medical (Hangzhou) Co., Ltd.", "role": "manufacturer"}]),
         json.dumps([{"url": "https://api.fda.gov/device/510k.json?search=k_number:K260821",
                      "source_type": "openfda_510k", "quote": "k_number=K260821 decision_date=2026-12-05"}]),
-        json.dumps({"k_number": "K260821", "window_days": 60, "device_name": "IGNIS Coagulation Forceps"}),
+        json.dumps({"k_number": "K260821", "window_days": 60, "device_name": "IGNIS Coagulation Forceps", "product_code": "KGE"}),
         "2026-12-14T21:11:46+00:00"))
     con.commit()
     con.close()
@@ -44,6 +44,7 @@ def _reference(tmp_path, *, with_row=False):
       CREATE TABLE paper_device_link(brand TEXT, company TEXT, paper_id TEXT, pmid TEXT, title TEXT, year TEXT,
         match_level TEXT, source TEXT, query TEXT, fetched_at TEXT);
       CREATE TABLE bulk_patent_assignee(patent_id TEXT, organization TEXT, organization_norm TEXT);
+      CREATE TABLE maude_failure_index(product_code TEXT, model_norm TEXT, brand_norm TEXT, event_type TEXT, date_received TEXT);
     """)
     if with_row:
         con.execute("INSERT INTO product_name VALUES('K260821', 'REFERENCE OWN NAME', 'device_description', 'x', '2026-12-10')")
@@ -64,10 +65,14 @@ def test_identity_falls_back_to_ledger_event_when_reference_store_has_no_row(tmp
     assert "IGNIS Coagulation Forceps" in joined
     assert "Anrei Medical (Hangzhou) Co., Ltd." in joined
     assert "事件台账" in joined, "provenance must say the identity came from the ledger, not the reference store"
+    assert "KGE" in joined, "product_code from the event must be shown in identity"
     assert identity.evidence and identity.evidence[0]["table"] == "intel_event"
     # downstream sections now receive company/brand from the fallback instead of "no company name"
     assert by_id["papers"].status == ABSENT, by_id["papers"].gap
     assert by_id["patents"].status == ABSENT, by_id["patents"].gap
+    # product_code KGE enables the MAUDE lookup: 0 rows in the fixture -> ABSENT, not UNKNOWN
+    assert by_id["failures"].status == ABSENT, by_id["failures"].gap
+    assert "KGE" in by_id["failures"].gap
 
 
 def test_reference_store_row_still_wins_over_ledger_fallback(tmp_path, monkeypatch):
