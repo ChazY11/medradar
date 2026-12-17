@@ -431,7 +431,14 @@ def ledger_event_page(event: Mapping[str, Any], *, research_href: str = "", layo
         extra_obj = json.loads(event.get("extra_json") or "{}")
     except (TypeError, ValueError):
         extra_obj = {}
-    facts = [f"日期：{date} · 类别：{kind} · 来源：{source}"
+    kind_label = ""
+    try:
+        from .research_pages import EVENT_TYPE_LABELS
+        kind_label = EVENT_TYPE_LABELS.get(kind, "")
+    except Exception:  # noqa: BLE001 - the event page must render without the research UI
+        kind_label = ""
+    kind_text = f"{kind_label}（{kind}）" if kind_label else kind
+    facts = [f"日期：{date} · 类别：{kind_text} · 来源：{source}"
              f"重要度：{importance if importance is not None else '未记录'}"]
     if event.get("summary"):
         facts.append(str(event.get("summary"))[:400])
