@@ -1011,9 +1011,11 @@ def source_cninfo(since: str, until: str | None = None) -> list[dict[str, Any]]:
 
 #: Words that mean the announcement is about a device reaching a market. Matched against the headline, which in
 #: cninfo carries the whole subject (`山外山（688410）：关于…取得医疗器械注册证的公告`).
-_CNINFO_DEVICE = ("医疗器械", "注册证", "三类证", "二类证")
+_CNINFO_DEVICE = ("注册证", "注册证书", "三类证", "二类证", "经营许可证", "经营备案凭证")
 #: Words that mean it is paperwork regardless of what it mentions.
-_CNINFO_PAPERWORK = ("法律意见书", "募投", "股东会", "核查意见", "保荐", "独立董事", "监事会", "询价", "路演")
+_CNINFO_PAPERWORK = ("法律意见书", "募投", "股东会", "核查意见", "保荐", "独立董事", "监事会", "询价", "路演",
+                      "信会师", "审计", "审阅", "会计师", "年度报告", "半年度报告", "年报", "业绩",
+                      "问询", "质押", "担保", "减持", "增持", "回购", "章程", "董事会", "股东大会")
 
 
 def source_health_canada(since: str, until: str | None = None) -> list[dict[str, Any]]:
