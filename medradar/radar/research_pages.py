@@ -290,17 +290,21 @@ def index_body(ledger_path: str | Path, *, limit: int = 50, needle: str = "",
         links.append(f"<span>第 {shown_from}–{shown_to} 条，共 {total} 份（第 {page} / {max(1, (total + limit - 1) // limit)} 页）</span>")
         pager = '<p class="small muted">' + " · ".join(links) + "</p>"
 
-    quality = quality_summary(ledger_path, kind=kind)
-    if quality["records"]:
+    def _quality_line(summary: dict[str, Any], label: str) -> str:
+        if not summary["records"] or not summary["sections"]:
+            return ""
         coverage = " · ".join(
-            f'{item["title"]} {round(100 * item["present"] / quality["records"])}%'
-            for item in quality["sections"][:9])
-        quality_line = (
-            f'<p class="small muted">各节有证据比例（{quality["records"]} 份）：{_esc(coverage)} · '
-            f'平均每份事实 {quality["facts_total"] / quality["records"]:.1f} / '
-            f'证据 {quality["evidence_total"] / quality["records"]:.1f}</p>') if quality["sections"] else ""
+            f'{item["title"]} {round(100 * item["present"] / summary["records"])}%'
+            for item in summary["sections"][:9])
+        return (f'<p class="small muted">{label}各节有证据比例（{summary["records"]} 份）：{_esc(coverage)} · '
+                f'平均每份事实 {summary["facts_total"] / summary["records"]:.1f} / '
+                f'证据 {summary["evidence_total"] / summary["records"]:.1f}</p>')
+
+    if kind:
+        quality_lines = _quality_line(quality_summary(ledger_path, kind=kind), "")
     else:
-        quality_line = ""
+        quality_lines = (_quality_line(quality_summary(ledger_path, kind="device"), "设备研究 ")
+                         + _quality_line(quality_summary(ledger_path, kind="event"), "事件研究 "))
 
     head = ('<h1>研究记录</h1>'
             '<p class="small muted">系统主动生成的产品与战略事件研究记录：每条由一条发现的监管或战略事件触发，'
@@ -324,7 +328,7 @@ def index_body(ledger_path: str | Path, *, limit: int = 50, needle: str = "",
             + (f'<p class="small muted">共有 <b>{total}</b> 份研究记录'
                + ('（事件研究）' if kind == "event" else '（设备研究）' if kind == "device" else '')
                + '（按对象去重，每份取最新一版）。</p>' if not wanted and total else '')
-            + quality_line)
+            + quality_lines)
     if not rows:
         if wanted:
             return head + ('<p class="small muted">没有匹配的研究记录。'
