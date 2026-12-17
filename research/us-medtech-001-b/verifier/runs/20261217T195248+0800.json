@@ -1,0 +1,18 @@
+{
+  "timestamp": "2026-12-17T19:52:48.001448+08:00",
+  "command": "python3 verifier/v1/verify.py",
+  "metrics": {
+    "R01": {"cjk":7485,"inline_links":59,"unique_links":38,"figures":4,"tables":9,"evidence":32,"primary":28,"primary_ratio":0.875,"pdf_pages":12,"pdf_cjk":7286},
+    "R02": {"cjk":7729,"inline_links":65,"unique_links":42,"figures":4,"tables":10,"evidence":38,"primary":32,"primary_ratio":0.842,"pdf_pages":13,"pdf_cjk":7655},
+    "R03": {"cjk":7320,"inline_links":74,"unique_links":41,"figures":4,"tables":9,"evidence":40,"primary":29,"primary_ratio":0.725,"pdf_pages":13,"pdf_cjk":7263},
+    "R04": {"cjk":7067,"inline_links":64,"unique_links":37,"figures":4,"tables":10,"evidence":42,"primary":30,"primary_ratio":0.714,"pdf_pages":13,"pdf_cjk":6924},
+    "R05": {"cjk":7179,"inline_links":63,"unique_links":47,"figures":4,"tables":9,"evidence":43,"primary":37,"primary_ratio":0.86,"pdf_pages":13,"pdf_cjk":7028},
+    "R06": {"cjk":7021,"inline_links":64,"unique_links":37,"figures":4,"tables":9,"evidence":42,"primary":33,"primary_ratio":0.786,"pdf_pages":13,"pdf_cjk":6874},
+    "R07": {"cjk":7557,"inline_links":66,"unique_links":43,"figures":4,"tables":10,"evidence":45,"primary":34,"primary_ratio":0.756,"pdf_pages":13,"pdf_cjk":7254},
+    "R08": {"cjk":7201,"inline_links":74,"unique_links":41,"figures":4,"tables":8,"evidence":44,"primary":40,"primary_ratio":0.909,"pdf_pages":13,"pdf_cjk":7119},
+    "R09": {"cjk":7200,"inline_links":68,"unique_links":41,"figures":4,"tables":10,"evidence":46,"primary":34,"primary_ratio":0.739,"pdf_pages":13,"pdf_cjk":7185},
+    "R10": {"cjk":8547,"inline_links":62,"unique_links":35,"figures":4,"tables":9,"evidence":48,"primary":40,"primary_ratio":0.833,"pdf_pages":14,"pdf_cjk":8403}
+  },
+  "errors": [],
+  "exit_code": 0
+}
