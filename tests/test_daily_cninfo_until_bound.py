@@ -20,7 +20,13 @@ def test_cninfo_lane_does_not_leak_later_observations_into_a_backfilled_day(tmp_
                  ("c2", "cninfo_announcements", "2026-12-16T08:00:00+00:00", "https://example.test/2", "另一公司：关于取得医疗器械注册证的公告"))
     conn.commit(); conn.close()
     monkeypatch.setenv("MEDRADAR_RADAR_DIR", str(tmp_path))
+    conn = sqlite3.connect(tmp_path / "radar.db")
+    conn.execute("INSERT INTO observation VALUES (?,?,?,?,?)",
+                 ("c3", "cninfo_announcements", "2026-12-12T09:00:00+00:00", "https://example.test/3",
+                  "*ST明德（002932）：新疆明德医疗器械有限公司-信会师报字[2026]第ZE10769号"))
+    conn.commit(); conn.close()
     items = daily.source_cninfo("2026-12-13")
     titles = [i["title"] for i in items]
     assert any("某公司" in t for t in titles), titles
     assert not any("另一公司" in t for t in titles), titles
+    assert not any("信会师" in t for t in titles), titles
