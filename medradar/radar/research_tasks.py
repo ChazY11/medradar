@@ -28,6 +28,33 @@ from .research import EVENT_KIND_PRIORITY, STRATEGIC_EVENT_KINDS
 #: A 510(k) is `K` + 6 digits, a PMA is `P` + 6 digits. Both appear in FDA titles, entity names and evidence quotes.
 _SUBMISSION = re.compile(r"\b([KP]\d{6})\b")
 
+#: Generic health/business newswire events are only strategic-research candidates when they name a medical-device
+#: signal. Measured 2026-12-17: 60/80 strategic event reports came from news_prnews_health and about 49 of them
+#: were non-device noise (Ford/Red Cross, Tampa Bay Buccaneers, fertility financing, pharma licences). Other
+#: sources (SEC, HKEX, MedTech Dive, CNINFO) are curated enough to pass without a keyword test.
+MEDTECH_DEVICE_TERMS = (
+    "medical device", "medtech", "med-tech", "510(k)", "ce mark", "fda clearance", "fda-approved",
+    "catheter", "stent", "implant", "embolic", "atherectomy", "surgical", "surgery", "robotic",
+    "endoscop", "imaging", "ultrasound", "monitor", "ventilator", "dialysis", "infusion",
+    "pacemaker", "defibrillator", "orthopedic", "prosthes", "ablation", "biopsy", "glucose",
+    "coagulation", "diagnostic test", "diagnostics", "point-of-care", "pcr", "cancer detection",
+    "screening test", "incision", "wound care", "fracture fixation", "nail system", "breast pump",
+    "rehabilitation", "therapy system", "medical system", "device",
+)
+
+
+def is_medtech_strategic_event(event: dict[str, Any]) -> bool:
+    """Whether a strategic event is a medical-device signal worth an event_research task.
+
+    Only generic newswire events (news_prnews_health) need a keyword gate; other strategic sources are
+    accepted. The gate is a precision filter on candidates, never a claim that the event is about a device.
+    """
+    source = str(event.get("source_id") or "")
+    if source != "news_prnews_health":
+        return True
+    text = f"{event.get('title') or ''} {event.get('summary') or ''}".lower()
+    return any(term in text for term in MEDTECH_DEVICE_TERMS)
+
 
 def _ro(path: str | Path) -> sqlite3.Connection:
     handle = sqlite3.connect(f"file:{path}?mode=ro", uri=True, timeout=30)
@@ -114,7 +141,8 @@ def candidates(radar_db: str | Path, *, limit: int = 50, since_days: int = 30,
                 task_kind = "device_research"
                 subject = subject_of(event)
                 if not subject:
-                    if include_strategic and event["event_type"] in STRATEGIC_EVENT_KINDS:
+                    if (include_strategic and event["event_type"] in STRATEGIC_EVENT_KINDS
+                            and is_medtech_strategic_event(event)):
                         subject = str(event["event_id"] or "")
                         task_kind = "event_research"
                     if not subject:
