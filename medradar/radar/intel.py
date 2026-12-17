@@ -292,7 +292,8 @@ def _analysis_block(items: Sequence[Mapping[str, Any]]) -> str:
             f'<ul>{rows}</ul></section>')
 
 
-def event_page(event: Mapping[str, Any], *, store: Any = None, layout: Any = None, crumbs: Any = None) -> str:
+def event_page(event: Mapping[str, Any], *, store: Any = None, layout: Any = None, crumbs: Any = None,
+               research_href: str = "") -> str:
     """One event as a report."""
     from . import pages as _pages
 
@@ -349,7 +350,9 @@ def event_page(event: Mapping[str, Any], *, store: Any = None, layout: Any = Non
     body = (
         crumbs([("首页", "/"), ("情报台", "/intel"), (str(event.get("headline"))[:20], "")])
         + f'<p class="small muted">情报编号 <code>{esc(event_id)}</code>'
-        + f' · 类别 {esc(event.get("kind"))} · {esc(event.get("region"))}</p>'
+        + f' · 类别 {esc(event.get("kind"))} · {esc(event.get("region"))}'
+        + (f' · <a href="{esc(research_href)}">查看研究记录 →</a>' if research_href else '')
+        + '</p>'
         + f'<h1>{esc(event.get("headline"))}</h1>'
         + banner
         + f'<p class="verdict">{esc(event.get("one_line"))}</p>'
