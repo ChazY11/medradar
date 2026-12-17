@@ -301,3 +301,27 @@ def test_procurement_company_key_matches_regulatory_events(tmp_path):
     related = {s.section_id: s for s in record.sections}["related_regulatory"]
     assert related.status == PRESENT
     assert "K269999" in " ".join(related.facts)
+
+
+def test_regulatory_approval_without_kp_number_becomes_event_research(tmp_path):
+    radar = _radar(tmp_path)
+    reference = _reference(tmp_path)
+    con = sqlite3.connect(radar)
+    con.execute("INSERT INTO intel_event VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                ("ev_cn_reg", "regulatory_approval",
+                 "康泰医学（300869）：关于获得医疗器械注册证的公告",
+                 "公司取得医疗器械注册证，产品为血氧仪。", "announced", "2026-12-12", "2026-12-12",
+                 "2026-12-12T10:00:00+00:00", 0.55, 0.8, "cninfo_announcements",
+                 json.dumps([{"name": "康泰医学", "role": "issuer"}]), "[]",
+                 json.dumps({"market": "CN"}), "2026-12-12T10:00:00+00:00"))
+    con.commit()
+    con.close()
+    found = candidates(radar, limit=50, since_days=90, include_strategic=True)
+    mapping = {c["subject"]: c["kind"] for c in found}
+    assert mapping.get("ev_cn_reg") == "event_research"
+    record = event_research(radar, reference, "ev_cn_reg")
+    sections = {s.section_id: s for s in record.sections}
+    assert sections["event"].status == PRESENT
+    assert "康泰医学" in " ".join(sections["entities"].facts)
+    assert is_medtech_strategic_event({"event_type": "regulatory_approval", "source_id": "cninfo_announcements",
+                                       "importance": 0.45}) is False

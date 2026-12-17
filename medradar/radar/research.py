@@ -85,7 +85,8 @@ EVENT_KIND_PRIORITY = {
 #: Strategic and safety event kinds that can become an event-keyed research record without a K/P submission number.
 #: 1617/2308 production events were non-approval events with zero research tasks before 2026-12-17.
 STRATEGIC_EVENT_KINDS = ("acquisition", "licensing", "product_launch", "safety_event",
-                         "investment", "corporate_change", "procurement_award")
+                         "investment", "corporate_change", "procurement_award",
+                         "regulatory_approval")
 
 
 def _now() -> str:
