@@ -823,7 +823,7 @@ def source_mhra(since: str, until: str | None = None) -> list[dict[str, Any]]:
     # query="" on purpose: ilter_format=medical_safety_alert already selects the alert type, and the
     # keyword filter only removed the notices whose titles happen not to use the word (see 572b above).
     events = _mhra.collect(days=days, limit=MHRA_SURFACE, query="")
-    return _regulator_items(events, label="英国 MHRA", prefix="mhra")
+    return _bounded_daily_items(_regulator_items(events, label="英国 MHRA", prefix="mhra"), until or since)
 
 
 def source_openfda_recall(since: str, until: str | None = None) -> list[dict[str, Any]]:
@@ -1033,7 +1033,13 @@ def source_health_canada(since: str, until: str | None = None) -> list[dict[str,
         span = 0
     days = max(HEALTH_CANADA_LOOKBACK_DAYS, span + 1)
     events = _hc.collect(days=days)
-    return _regulator_items(events, label="加拿大卫生部", prefix="hc")
+    return _bounded_daily_items(_regulator_items(events, label="加拿大卫生部", prefix="hc"), until or since)
+
+
+def _bounded_daily_items(items: list[dict[str, Any]], end: str) -> list[dict[str, Any]]:
+    """Keep regulator rows published on or before the brief date (backfill truth)."""
+    return [item for item in items
+            if not item.get("published_raw") or str(item.get("published_raw"))[:10] <= end]
 
 
 def source_fda_alerts(since: str, until: str | None = None) -> list[dict[str, Any]]:
