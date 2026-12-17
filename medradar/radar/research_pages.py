@@ -521,15 +521,19 @@ def detail_body(ledger_path: str | Path, subject: str) -> str | None:
         subject_label = f"事件 {_esc(subject)}"
         subject_link = f'<a href="/intel/{_esc(subject)}">查看事件页 →</a>'
         event_kind = event_type_for(ledger_path, subject)
+        back_links = '<a href="/research">全部研究记录</a> · <a href="/research?kind=event">事件研究</a>'
         if event_kind:
-            kind_note = f" · 事件类型 {_esc(EVENT_TYPE_LABELS.get(event_kind, event_kind))}"
+            kind_label = EVENT_TYPE_LABELS.get(event_kind, event_kind)
+            kind_note = f" · 事件类型 {_esc(kind_label)}"
+            back_links += f' · <a href="/research?kind=event&type={quote(event_kind)}">{_esc(kind_label)}</a>'
     else:
         subject_label = f"提交号 {_esc(subject)}"
         subject_link = f'<a href="/device?q={_esc(quote(str(subject)))}">在设备页看这台器械 →</a>'
+        back_links = '<a href="/research">全部研究记录</a>'
     parts = [f'<h1>{_esc(payload.get("title") or subject)}</h1>',
              f'<p class="small muted">{subject_label}{kind_note} · 生成于 {_esc(payload.get("generated_at"))} · '
              f'事实 {facts} · 缺口 {gaps} · 证据 {evidence} · '
-             f'<a href="/research">全部研究记录</a> · {subject_link}</p>']
+             f'{back_links} · {subject_link}</p>']
     for section in payload.get("sections") or []:
         status = str(section.get("status") or UNKNOWN)
         parts.append(f'<h2>{_esc(section.get("title"))} '

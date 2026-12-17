@@ -61,3 +61,12 @@ def test_event_detail_shows_event_type_label(tmp_path):
     assert html is not None
     assert "事件类型 监管审批" in html
     assert "事件类型" not in (detail_body(db, "K1") or "事件类型")
+
+
+def test_event_detail_links_back_to_filtered_event_type(tmp_path):
+    db = _db(tmp_path)
+    html = detail_body(db, "ev_b") or ""
+    assert "/research?kind=event" in html
+    assert "/research?kind=event&type=regulatory_approval" in html
+    device_html = detail_body(db, "K1") or ""
+    assert "/research?kind=event" not in device_html
