@@ -610,6 +610,7 @@ def health_checks(ledger: ObservationLedger, sources: list[dict[str, Any]],
     critical_failures: list[dict[str, Any]] = []
     critical_warnings: list[dict[str, Any]] = []
     quiet: list[dict[str, Any]] = []
+    deferred: list[dict[str, Any]] = []
     for row in monitored:
         source_id = str(row.get("source_id"))
         critical = source_id in V1_CRITICAL_SOURCES
@@ -622,6 +623,21 @@ def health_checks(ledger: ObservationLedger, sources: list[dict[str, Any]],
                  "hours_since_observed_update": (None if since_update is None
                                                  else round(since_update / 3600, 2)),
                  "consecutive_failures": failures, "critical": critical}
+        try:
+            latest_failure = ledger.failures(source=source_id, limit=1)
+        except Exception:  # noqa: BLE001 - a ledger that cannot answer is not a deferred source
+            latest_failure = []
+        deferred_until = None
+        if latest_failure:
+            deferred_until = _parse(latest_failure[0].get("retry_after_at"))
+        if failures > 0 and deferred_until is not None and deferred_until > now:
+            entry["deferred_until"] = str(latest_failure[0].get("retry_after_at"))
+            note = f"deferred until {entry['deferred_until']} by the source's Retry-After"
+            if critical:
+                critical_warnings.append({**entry, "reason": note})
+            else:
+                deferred.append({**entry, "reason": note})
+            continue
         if since_check is None:
             target = critical_failures if critical else critical_warnings
             target.append({**entry, "reason": "never checked since this ledger was created"})
@@ -662,7 +678,8 @@ def health_checks(ledger: ObservationLedger, sources: list[dict[str, Any]],
         checks.append(_check(
             "critical_sources", PASS, SEVERITY_CRITICAL,
             "Every monitored source was checked inside its declared cadence.",
-            monitored_sources=sorted(str(row.get("source_id")) for row in monitored)))
+            monitored_sources=sorted(str(row.get("source_id")) for row in monitored),
+            deferred_sources=deferred))
 
     # ---- something has to be moving, but "no new records" is not a fault
     progressing = [row for row in sources if row.get("last_observed_update_at")]
