@@ -76,3 +76,39 @@ def test_patent_event_uses_owner_for_patents_section(tmp_path):
     patents = {s.section_id: s for s in record.sections}["patents"]
     assert patents.status == PRESENT
     assert "Medtronic" in " ".join(patents.facts) or "专利" in " ".join(patents.facts)
+
+
+def test_related_evidence_key_uses_matched_owner_not_patent_id(tmp_path):
+    radar = tmp_path / "radar.db"
+    con = sqlite3.connect(radar)
+    con.execute("CREATE TABLE intel_event (event_id TEXT, event_type TEXT, title TEXT, summary TEXT, status TEXT,"
+                " event_date TEXT, source_published_at TEXT, first_detected_at TEXT, importance REAL, confidence REAL,"
+                " source_id TEXT, entities_json TEXT, evidence_json TEXT, extra_json TEXT, updated_at TEXT)")
+    con.execute("INSERT INTO intel_event VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                ("ev_pat", "patent", "Biosense Webster (Israel) Ltd. 获得专利授权 US12576243B2", "", "announced",
+                 "2021-10-12", "2021-10-12", "2026-12-10T00:00:00+00:00", 0.6, 0.8, "uspto_patents",
+                 json.dumps([{"name": "US12576243B2", "role": "patent"},
+                             {"name": "Biosense Webster", "role": "owner"}]), "[]",
+                 json.dumps({"industry_match": "registry", "patent_id": "US12576243B2"}), "2026-12-10"))
+    con.execute("INSERT INTO intel_event VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                ("ev_reg", "regulatory_approval", "Biosense Webster, Inc. 获 PMA 批准 P040036/S102", "", "announced",
+                 "2026-12-05", "2026-12-05", "2026-12-05T00:00:00+00:00", 0.7, 0.8, "openfda_pma",
+                 json.dumps([{"name": "Biosense Webster, Inc.", "role": "manufacturer"}]), "[]", "{}", "2026-12-05"))
+    con.commit()
+    con.close()
+    reference = tmp_path / "reference.db"
+    ref = sqlite3.connect(reference)
+    ref.executescript("""
+      CREATE TABLE pma_approval(pma_number TEXT, supplement_number TEXT DEFAULT '', applicant TEXT,
+        trade_name TEXT, generic_name TEXT, product_code TEXT, decision_date TEXT, device_class TEXT);
+      CREATE TABLE product_name(k_number TEXT PRIMARY KEY, name TEXT, section TEXT, evidence TEXT, extracted_at TEXT);
+      CREATE TABLE paper_device_link(brand TEXT, company TEXT, paper_id TEXT, pmid TEXT, title TEXT, year TEXT,
+        match_level TEXT, source TEXT, query TEXT, fetched_at TEXT);
+      CREATE TABLE bulk_patent_assignee(patent_id TEXT, organization TEXT, organization_norm TEXT);
+    """)
+    ref.commit()
+    ref.close()
+    record = event_research(radar, reference, "ev_pat")
+    related = {s.section_id: s for s in record.sections}["related_regulatory"]
+    assert related.status == PRESENT
+    assert related.evidence[0]["key"] == "Biosense Webster"

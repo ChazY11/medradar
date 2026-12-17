@@ -942,6 +942,7 @@ def event_research(radar_db: str | Path, reference_db: str | Path, event_id: str
                 return _section(section_id, section_title, UNKNOWN, gap="没有实体名，无法检索相关活动")
             total = 0
             hits: list[str] = []
+            matched_name = ""
             for name in names[:4]:
                 like = f"%{name}%"
                 count = radar.execute(
@@ -950,6 +951,8 @@ def event_research(radar_db: str | Path, reference_db: str | Path, event_id: str
                     (event_type, event_id, like, like)).fetchone()[0]
                 if not count:
                     continue
+                if not matched_name:
+                    matched_name = name
                 total += int(count)
                 for match in radar.execute(
                         "SELECT event_id, event_date, title FROM intel_event WHERE event_type = ? AND event_id != ?"
@@ -965,7 +968,7 @@ def event_research(radar_db: str | Path, reference_db: str | Path, event_id: str
                                 gap=f"事件台账里没有与这些实体名称匹配的{label}（名称可能未对齐，这是名称匹配不是身份确认）")
             return _section(section_id, section_title, PRESENT,
                             facts=[f"按实体名匹配到 {total} 条{label}（名称匹配，不是身份确认）"] + hits[:5],
-                            evidence=[{"table": "intel_event", "key": names[0], "rows": total}])
+                            evidence=[{"table": "intel_event", "key": matched_name or names[0], "rows": total}])
 
         regulatory = related("regulatory_approval", "related_regulatory", "相关监管活动", "监管审批事件")
         safety = related("safety_event", "related_safety", "相关安全信号", "安全事件")
