@@ -77,3 +77,33 @@ def test_library_index_surfaces_flagship_reports_and_track_tabs():
     assert '/library/D01' in body and 'GE HealthCare 高端超声' in body
     assert 'href="/library?track=A"' in body or 'href="/library?track=A&amp;' in body or 'track=A' in body
     assert 'MedRadar Research 研究中心' in body
+
+
+def test_nav_css_is_scoped_to_header_and_never_hijacks_in_page_nav():
+    css = pages.CSS
+    assert "header nav{" in css
+    assert ".library-toc{display:block" in css
+    assert "\nnav > a{" not in css
+
+
+def test_front_lead_ranks_device_safety_before_procurement_awards():
+    from medradar.radar import front
+    source = (ROOT / "medradar/radar/front.py").read_text(encoding="utf-8")
+    assert 'if (type === "procurement_award") return 1.5;' in source
+    assert 'if (type === "safety_event") return 2;' in source
+    assert '.front-search button{white-space:nowrap' in pages.CSS
+
+
+def test_branded_404_offers_search_and_real_navigation():
+    from medradar.radar.pages import not_found_page
+    page = not_found_page("/this-page-does-not-exist")
+    assert "这个页面没有找到" in page
+    assert 'action="/search"' in page
+    for href in ("/", "/library", "/directory", "/daily"):
+        assert f'href="{href}"' in page
+    assert "/this-page-does-not-exist" in page
+
+
+def test_front_ranks_regulatory_approval_as_product_event():
+    source = (ROOT / "medradar/radar/front.py").read_text(encoding="utf-8")
+    assert '"regulatory_approval"' in source

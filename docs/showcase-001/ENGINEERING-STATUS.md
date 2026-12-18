@@ -1,16 +1,19 @@
 # SHOWCASE-001 — Production Engineering Status
 
-Updated: 2026-12-19 02:56 CST (post-freeze stable verification)
+Updated: 2026-12-19 03:03 CST (latest approved deploy 965cd59d verified)
 
 ## Current production
-- Production deployed SHA: `df729609df9325be49afe0657eb5069081f0b528` (deployed 2026-12-19T02:37:57+08:00). GitHub main also includes later docs/acceptance commit `9ce0242b3c09b5c3e464bc62749127beb5b6b334` (not deployed; freeze active).
+- Production deployed SHA: `965cd59d7452ca51b3b818c6532dd1854dbdefdc` (deployed 2026-12-19T02:58:32+08:00; web restarted 02:58:37). Freeze file remains active; this deploy is the unified release owner's approved "global frontend shell / product front door" release. GitHub main is at docs/acceptance follow-up `2e0bbdc4` (not deployed).
+- Since 02:38 CST there have been 0 HTTP 5xx in Caddy access log; current web active. No deployment after 02:58:32 as of 03:01.
 - SHOWCASE-001 发布冻结已启用：`/srv/medradar/radar/SHOWCASE_DEPLOY_FREEZE` 存在；验证一次测试部署 exit 9、DEPLOYED_SHA 未变、Web 未重启。统一发布负责人通过 `MEDRADAR_SHOWCASE_RELEASE=1` 或移除文件解除。
 - Public entry: https://medradar.icu → Caddy (80/443) → Python FastAPI `medradar-radar-web` on 127.0.0.1:8791; also local `medradar-web` on 8787.
 
 ## Server roles (verified 2026-12-19)
-- tc 170.106.142.49 (2 vCPU / 3.7 GiB): production frontend, Caddy, `medradar-radar-web`, `medradar-radar-scheduler`, `medradar-web`, backup/timers, reference/radar SQLite.
-- tc2 119.45.119.164 (2 vCPU / 1.9 GiB): outbound sentinel `tc2probe.timer`; 38 GiB free; not on user request path.
-- newhost 100.72.235.55 (Windows 11, 370 GiB free): OCR/corpus/collection worker role; sshd/tailscale running; not on public request path.
+
+> Public coordination doc: host addresses and credentials are intentionally omitted; roles and capacity are sufficient for coordination.
+- tc (production frontend; 2 vCPU / 3.7 GiB): production frontend, Caddy, `medradar-radar-web`, `medradar-radar-scheduler`, `medradar-web`, backup/timers, reference/radar SQLite.
+- tc2 (outbound sentinel; 2 vCPU / 1.9 GiB): outbound sentinel `tc2probe.timer`; 38 GiB free; not on user request path.
+- newhost (Windows 11 worker; 370 GiB free): OCR/corpus/collection worker role; sshd/tailscale running; not on public request path.
 
 ## P0 symptoms & evidence
 - **HTTP 502**: Caddy error log shows `dial tcp 127.0.0.1:8791: connect: connection refused`; 502s coincide with `medradar-radar-web` stop/start windows. Web restarts observed 02:13 / 02:18 / 02:23 / 02:28 / 02:31 CST, roughly every 4–5 minutes; each stop/start window ≈10 s (SIGKILL of old workers + 2-worker startup).
@@ -23,16 +26,16 @@ Updated: 2026-12-19 02:56 CST (post-freeze stable verification)
 - `/etc/cron.d/medradar-showcase-tmp-prune` + `/usr/local/sbin/medradar-showcase-tmp-prune.sh` installed 02:54 CST: every 5 minutes calls deployed `reclaim_disk.prune_tmp_release('/tmp', min_age_seconds=300)`, only matching `rel-*` / `src-*.tgz` / `release-*.tgz` / `atlas-deploy-*`; never touches DB or formal backups. Current cron active; manual run removed 19 stale items / 1.697 GB, disk 90% / 6.2 GiB free, radar-health `disk_space=PASS`. Rollback: remove both files.
 
 ## Changes shipped (infrastructure)
-- `tools/warm_pages.py`: add `/research` and `/device?query=Medtronic` to post-deploy warm list; deployed in df729609. Warm journal confirms `/research` 8.26s and `/device?query=Medtronic` 4.69s were warmed successfully before first reader.
+- `tools/warm_pages.py`: add `/research` and `/device?query=Medtronic` to post-deploy warm list; deployed in df729609 and carried into 965cd59d. Warm journal confirms `/research` 8.26s and `/device?query=Medtronic` 4.69s were warmed successfully.
 - `tools/deploy_release.sh`: SHOWCASE-001 发布冻结守卫（`/srv/medradar/radar/SHOWCASE_DEPLOY_FREEZE`）；存在时拒绝非回滚部署（exit 9），统一发布负责人通过 `MEDRADAR_SHOWCASE_RELEASE=1` 或移除冻结文件解除。生产已部署并验证 guard_rc=9、DEPLOYED_SHA 未变、Web 未重启。
 - `tools/showcase_acceptance.py`: 正式公网验收探针（13 主导航 + 10 查询 + 详情页 + 内部 PDF/SVG + 来源外链，校验标题/正文/错误标记与耗时，输出 JSON）。
 
 ## Acceptance probes (formal probe, 2026-12-19 02:40–02:44 CST, public HTTPS)
-- Report: `docs/showcase-001/showcase-acceptance-20261219T0240Z.json` (refreshed 02:55 CST after freeze).
-- Routes: 13/13 ok; no slow >2s; all titles/bodies valid. No HTTP 5xx since 02:38 CST; web has stayed active with no restart since 02:38:02 CST; deploy_history unchanged after df729609.
-- Queries: 10/10 HTTP 200 valid pages; slow >2s in latest run: Philips 2.52s, Mindray 2.69s, Voluson 2.49s; other 7 under 2s.
-- Mixed Chinese queries still drop category/specifier: 美敦力 吻合器 → /company?q=Medtronic&alias=美敦力 (吻合器 not retained); 强生 超声刀 → /company?q=Johnson&alias=强生 (超声刀 not retained). Known P1 #1060, open PR #940.
-- Details: /device?query=K213799, /device?query=P200029, /library/A01 3/3 ok; low-concurrency probe 30 requests had 0 5xx/errors, P50 1.04s, P95 3.24s, max 3.40s.
+- Report: `docs/showcase-001/showcase-acceptance-20261219T0240Z.json` (refreshed 03:02 CST against deployed 965cd59d).
+- Routes: **17/17 ok** (13 original + newly discovered `/directory`, `/discover?q=美敦力 吻合器`, `/code?code=GAG`, `/radar`), all titles/bodies valid. Slow >2s: `/radar` 4.24s. 0 HTTP 5xx since 02:38; web active since 02:58:37 (approved 965cd59d deploy).
+- Queries: 10/10 HTTP 200 valid pages; slow >2s in latest run: Voluson 2.39s, P200029 3.13s; others under 2s.
+- Mixed Chinese queries now route to `/discover?q=...` and retain the full query text: 美敦力 吻合器 offers 美敦力 company entry + FDA product-code GAG/GDW stapler entry; 强生 超声刀 offers 强生 company + LFL ultrasonic surgical device entry. No silent condition drop. `/discover` is a routing entry (not a 45 mm filtered candidate list), so original #1060 candidate expectation still needs product verification; new deploy 965cd59d carries the fix.
+- Details: /device?query=K213799 (slow 2.11s), /device?query=P200029, /library/A01 3/3 ok; low-concurrency probe (df729) 30 requests had 0 5xx/errors, P50 1.04s, P95 3.24s, max 3.40s.
 - Assets: /library/assets/pdf/A01.pdf and A02_evidence.svg 2/2 ok (PDF 4.97s).
 - Source link sample: medtechdive.com returns HTTP 403 to probe (external site bot protection); recorded as external-source risk, not MedRadar outage.
 - Earlier public probe (after warm): / 684ms, /daily 735ms, /research 1111ms, /map 1349ms, /compare 719ms, /device 1090ms, /sources 4424ms.
@@ -40,7 +43,7 @@ Updated: 2026-12-19 02:56 CST (post-freeze stable verification)
 ## Remaining risks / open asks
 1. **Concurrent auto-deployments continue** (last observed 7bb3706 at 02:31:52); without a freeze, 502 and cold-start latency will recur during the demo. Integration owner should enforce single-release-owner cadence and avoid non-essential restarts during demo.
 2. **Disk** 91% used (~5.3 GiB free): enough for demo but critical threshold is near; do not delete formal backups; prune stale `/tmp` deploy artifacts only.
-3. **Search condition retention** (P1 #1060): mixed Chinese queries drop category/specifier; product lane owner should land #940 or equivalent before demo.
+3. **Search condition retention** (P1 #1060): 965cd59d routes mixed queries to `/discover`, retaining full query and giving company/product-code entries; verify the product owner's candidate/45 mm requirement before demo.
 4. **External source link** medtechdive.com sample returns 403 to automated probe; browser may pass, but verify manually before demo.
 5. **Disk** currently 90% used / 6.2 GiB free (health PASS); cron prunes stale tmp every 5 min. Avoid deleting formal backups.
 4. Scheduler 120s stop timeout / long watch cycles can delay restarts; background load should be kept low during demo (do not disable necessary collection).

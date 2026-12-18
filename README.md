@@ -1,26 +1,27 @@
-<p align="center">
-  <a href="https://medradar.icu/">
-    <img src="docs/assets/brand/banner-dark.png" alt="MedRadar — public evidence research on medical technology change. 375,378 events from six free public sources, event-date coverage 1966–2026, snapshot 2026-10-31." width="100%">
-  </a>
-</p>
+# MedRadar
 
-<p align="center">
-  <a href="CHANGELOG.md"><img src="docs/assets/badges/version.svg" alt="package version 0.5.0"></a>
-  <a href="https://github.com/ChazY11/medradar/actions/workflows/ci.yml"><img src="docs/assets/badges/tests.svg" alt="1,157 offline tests passing, 1,160 collected"></a>
-  <a href="docs/DATA.md"><img src="docs/assets/badges/data.svg" alt="data snapshot 2026-10-31 with 375,378 events"></a>
-  <a href="pyproject.toml"><img src="docs/assets/badges/python.svg" alt="Python 3.10 to 3.12"></a>
-  <a href="LICENSE"><img src="docs/assets/badges/license.svg" alt="MIT licence"></a>
-</p>
+**Medical Device Intelligence · 医疗器械技术情报平台**
 
-<p align="center">
-  <a href="https://medradar.icu/"><b>Website</b></a> &nbsp;·&nbsp;
-  <a href="#platform">Platform</a> &nbsp;·&nbsp;
-  <a href="#research">Research</a> &nbsp;·&nbsp;
-  <a href="#start">Get started</a> &nbsp;·&nbsp;
-  <a href="docs/INDEX.md">Documentation</a> &nbsp;·&nbsp;
-  <a href="README.zh-CN.md">中文</a> &nbsp;·&nbsp;
-  <a href="README.tr.md">Türkçe</a>
-</p>
+MedRadar 把医疗器械的公开证据变成研发与产品决策：连接 FDA 批文（510(k)/PMA）、现场失效（MAUDE）、UDI、在研试验、专利、论文与深度研究，为医疗器械企业的研发、产品、战略与竞争情报团队提供可追溯的技术情报。
+
+**产品入口**
+
+- 官网：<https://medradar.icu/>
+- 研究中心：<https://medradar.icu/library>（36 份深度研究报告，覆盖生命信息与支持、心血管介入与电生理、医学影像与精准诊断、企业战略与前沿医疗技术；每份报告标注来源与证据边界）
+- 产品与企业：<https://medradar.icu/directory>（按 FDA 产品码与公司档案进入）
+- 每日情报：<https://medradar.icu/daily>
+- 旗舰路线：研究中心 D01 GE HealthCare Voluson 技术演进 · 搜索「美敦力 吻合器」的厂商/品类路由 · 迈瑞 / 飞利浦同口径企业对比
+- 文档：docs/INDEX.md · 数据策略 docs/DATA_STRATEGY.md · 展示期状态 docs/showcase-001/CONTROL.md
+
+**三条 5 分钟路线**
+
+1. **技术演进**：首页 → 研究中心 → GE HealthCare 高端超声平台与 Voluson 技术演进（D01）→ 报告来源与 FDA 原始批文。
+2. **产品与企业**：首页搜索「美敦力 吻合器」→ 保留企业与产品品类双上下文 → 企业档案 / 吻合器 FDA 产品码（GAG、GDW）→ 真实器械记录。
+3. **企业竞争**：首页 → 公司对比（Mindray vs Philips）→ 同一口径看批文、失效、试验与专利。
+
+**定位与口径**
+
+MedRadar 面向医疗器械研发人员、产品经理、战略与竞争情报团队及企业管理者。数据来自公开来源；不把来源记录数写成独立来源数，不把注册/抓取行数写成有效技术档案数，不把清关写成临床优效，不把缺失写成“没有”。每条结论保留出处与证据边界，无法核实的地方明确写为缺口。
 
 ## Live radar: what arrived today (RADAR-001)
 

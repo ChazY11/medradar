@@ -194,13 +194,17 @@ def discover_body(q: str) -> str:
     cat_html = ""
     for item in categories[:4]:
         codes = item.get("codes") or []
-        first = str(codes[0]) if codes else ""
+        label = str(item.get("label") or "")
+        links = "".join(
+            f'<a href="/code?code={quote(str(c))}&from_category={quote(label)}">查看 {_e(str(c))} 产品码 →</a>'
+            for c in codes
+        )
         cat_html += (
-            f'<a class="discover-card" href="/code?code={quote(first)}&from_category={quote(str(item.get("label") or ""))}">'
+            f'<div class="discover-card">'
             f'<div class="k">产品品类 · FDA 产品码 {_e(" / ".join(str(c) for c in codes))}</div>'
-            f'<h2>{_e(item.get("label") or "")}</h2>'
+            f'<h2>{_e(label)}</h2>'
             f'<p>{_e(item.get("english") or "")}：查看该品类下的器械、批文、规格与失效记录。</p>'
-            f'<div class="go">打开品类页面 →</div></a>'
+            f'<div class="discover-links">{links}</div></div>'
         )
     cards = co_html + cat_html
     if not cards:
@@ -221,4 +225,26 @@ def discover_body(q: str) -> str:
 <div class="discover-result">{cards}</div>
 {extra}
 <div class="dir-note">这不是演示专用逻辑：页面由企业别名表与 FDA 产品码映射生成，对所有匹配的查询一致生效。若数据不足，页面会给出缺口，而不是编造结果。也可以 <a href="/answer?q={quote(text)}">四条线一起查</a> 或返回 <a href="/directory">产品与企业</a>。</div>
+"""
+
+
+def not_found_body(path: str = "/") -> str:
+    """Branded 404 for unknown public paths. Keeps the status 404 and offers real next steps."""
+    from urllib.parse import quote
+    return f"""
+<section class="showcase-hero not-found" style="min-height:52vh">
+  <div class="showcase-eyebrow">404 · Page not found</div>
+  <h1 class="showcase-title" style="font-size:clamp(30px,4.6vw,52px)">这个页面没有找到</h1>
+  <p class="showcase-lede">路径 <span class="not-found-path">{_e(path)}</span> 不存在，可能是旧链接或拼写不同。可以直接搜索，或从下面的入口继续。</p>
+  <form class="showcase-search" method="get" action="/search" role="search">
+    <input type="search" name="q" placeholder="搜索产品、企业、K 号或技术方向" aria-label="搜索 MedRadar" autocomplete="off">
+    <button type="submit">开始检索</button>
+  </form>
+  <div class="showcase-meta" style="margin-top:18px">
+    <a href="/">回到首页</a>
+    <a href="/library">研究中心</a>
+    <a href="/directory">产品与企业</a>
+    <a href="/daily">每日情报</a>
+  </div>
+</section>
 """
