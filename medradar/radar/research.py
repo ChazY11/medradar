@@ -110,6 +110,14 @@ def ensure_research_tables(db: str | Path) -> None:
 
 
 # --------------------------------------------------------------------------- sections
+_CONTROL_RE = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f]")
+
+
+def _clean_control(value: Any) -> str:
+    """Remove ASCII control characters from generated text and titles."""
+    return _CONTROL_RE.sub("", str(value or ""))
+
+
 @dataclass
 class Section:
     """One section of a research record. `status` is the whole point: present/absent/unknown."""
@@ -128,7 +136,8 @@ class Section:
 
 def _section(section_id: str, title: str, status: str, *, facts: Iterable[str] = (),
              evidence: Iterable[dict[str, Any]] = (), gap: str = "") -> Section:
-    return Section(section_id, title, status, list(facts), list(evidence), gap)
+    return Section(section_id, title, status, [_clean_control(f) for f in facts],
+                   list(evidence), _clean_control(gap))
 
 
 def _count_rows(store: sqlite3.Connection, sql: str, args: Sequence[Any]) -> int:
@@ -437,6 +446,12 @@ def _has_table(connection: sqlite3.Connection, name: str) -> bool:
                               (name,)).fetchone() is not None
 
 
+def _display_quote(value: object) -> str:
+    """Drop control characters that make PDF-extracted quotes unreadable, collapse whitespace."""
+    text = re.sub(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f-\x9f]", " ", str(value or ""))
+    return re.sub(r"\s+", " ", text).strip()
+
+
 def _spec_values(subject: str) -> tuple[list[str], str, str, int, list[dict[str, Any]]]:
     """(值+单位+章节 的示例, 第一条原句, 状态)。
 
@@ -517,9 +532,9 @@ def _specs_section(radar: sqlite3.Connection, subject: str) -> Section:
         facts.append(f"另排除 {excluded_n} 条（临床统计 / 样板文，未计入上面的丢弃数）"
                      + (f"；样例：{_sample}" if _sample else ""))
     if shown:
-        facts.append("示例值：" + "；".join(shown))
+        facts.append("示例值：" + "；".join(_display_quote(x) for x in shown))
     if sentence:
-        facts.append("第一条原句：「" + sentence[:240] + "」")
+        facts.append("第一条原句：「" + _display_quote(sentence)[:240] + "」")
     if not shown:
         # P 开头的主体在上面已经单独返回（PMA / SSED），这里只剩 K 号。
         if state == "no_sidecar":
@@ -604,6 +619,15 @@ def _failures_section(store: sqlite3.Connection, product_code: str | None) -> Se
                     evidence=[{"table": "maude_failure_index", "key": product_code, "rows": total}])
 
 
+def _clean_paper_title(title: Any) -> str:
+    """Decode HTML entities and strip markup from paper titles before display."""
+    text = str(title or "")
+    for _ in range(2):
+        text = html.unescape(text)
+        text = re.sub(r"<[^>]+>", "", text)
+    return _clean_control(" ".join(text.split()))
+
+
 def _papers_section(store: sqlite3.Connection, brand: str | None, company: str | None) -> Section:
     if not _has_table(store, "paper_device_link"):
         return _section("papers", "论文", UNKNOWN, gap="参考库没有 paper_device_link 表")
@@ -634,14 +658,16 @@ def _papers_section(store: sqlite3.Connection, brand: str | None, company: str |
     if company:
         facts.append("企业名按归一化匹配（去除 Inc./Corp/LLC 等法律后缀或按子公司/母名前缀；公司级，不一定是本器械专属）")
     facts += [
-        f"{row['year'] or '年份不明'} · {row['brand']} · {row['title'][:80]}" for row in rows[:5]]
+        f"{row['year'] or '年份不明'} · {row['brand']} · {_clean_paper_title(row['title'])[:80]}"
+        for row in rows[:5]]
     evidence = [{"table": "paper_device_link", "key": brand or company, "rows": total}]
     for row in rows[:5]:
         # PMID was already selected for the association. Keep the work-level identity instead of reducing
         # every paper to one brand-level count; only a numeric PMID can produce a canonical PubMed link.
         pmid = str(row["pmid"] or "").strip()
-        item = {"table": "paper_device_link", "key": pmid or row["title"],
-                "pmid": pmid, "title": row["title"], "year": row["year"],
+        clean_title = _clean_paper_title(row["title"])
+        item = {"table": "paper_device_link", "key": pmid or clean_title,
+                "pmid": pmid, "title": clean_title, "year": row["year"],
                 "match_level": row["match_level"]}
         if pmid.isdigit():
             item["source_url"] = f"https://pubmed.ncbi.nlm.nih.gov/{pmid}/"
@@ -827,11 +853,13 @@ def research_subject(radar_db: str | Path, reference_db: str | Path, subject: st
             _events_section(radar, subject),
         ]
         sections.append(_open_questions(sections))
-        report_title = title or f"{subject} 研究记录"
-        resolved_brand = brand or (ledger_identity or {}).get("device_name") or ""
-        if title and "（人工重排）" in title and resolved_brand:
-            report_title = f"{subject}：{resolved_brand}（人工重排）"
-        return ResearchRecord(subject=subject, title=report_title, sections=sections)
+        report_title = _clean_control(title) or f"{subject} 研究记录"
+        resolved_brand = _clean_control(brand or (ledger_identity or {}).get("device_name") or "")
+        generic_title = not title or title == f"{subject} 研究记录"
+        if resolved_brand and (generic_title or "（人工重排）" in title):
+            manual_suffix = "（人工重排）" if "（人工重排）" in title else ""
+            report_title = f"{subject}：{resolved_brand}{manual_suffix}"
+        return ResearchRecord(subject=subject, title=_clean_control(report_title), sections=sections)
     finally:
         store.close()
         radar.close()
@@ -933,10 +961,11 @@ def event_research(radar_db: str | Path, reference_db: str | Path, event_id: str
         entities = _event_entities(row["entities_json"])
         entities = [entity for entity in entities
                     if not _looks_like_placeholder_entity(entity.get("name"))]
-        display_title = html.unescape(str(row["title"] or ""))
+        display_title = _clean_control(" ".join(html.unescape(str(row["title"] or "")).split()))
         facts = [f"{row['event_date'] or row['first_detected_at'] or '日期不明'} · [{row['event_type']}] {display_title}"]
         if row["summary"]:
-            facts.append(f"摘要：{html.unescape(str(row['summary']))[:300]}")
+            summary_text = _clean_control(" ".join(html.unescape(str(row["summary"])).split()))
+            facts.append(f"摘要：{summary_text[:300]}")
         facts.append(f"来源：{row['source_id'] or '不明'} · 重要度 {row['importance'] if row['importance'] is not None else '未记录'}")
         try:
             event_extra = json.loads(row["extra_json"] or "{}")
@@ -1112,7 +1141,7 @@ def event_research(radar_db: str | Path, reference_db: str | Path, event_id: str
         papers = _papers_section(store, None, company)
         sections = [event_section, entity_section, regulatory, safety, patents, papers]
         sections.append(_open_questions(sections))
-        return ResearchRecord(subject=event_id, title=html.unescape(title) if title else display_title, sections=sections)
+        return ResearchRecord(subject=event_id, title=_clean_control(html.unescape(title) if title else display_title), sections=sections)
     finally:
         store.close()
         radar.close()

@@ -43,15 +43,17 @@ def test_library_index_filters_by_query_and_track(tmp_path):
     assert 'D01' in res.text and 'D02' not in res.text
     res2 = client.get('/library', params={'track': 'D', 'q': 'K262393'})
     assert res2.status_code == 200 and 'Voluson' in res2.text
-    res3 = client.get('/library', params={'track': 'B'})
+    res3 = client.get('/library', params={'track': 'C'})
     assert res3.status_code == 200 and '没有匹配的已发布报告' in res3.text
+    res4 = client.get('/library', params={'track': 'B'})
+    assert res4.status_code == 200 and 'B01' in res4.text and 'FARAPULSE' in res4.text
 
 def test_library_report_detail_and_unknown_id(tmp_path):
     client = _client(tmp_path)
     res = client.get('/library/D01')
     assert res.status_code == 200
     html = res.text
-    for needle in ['Voluson 技术演进', 'id="evidence"', 'id="limitations"', 'href="/library"', '/library/assets/assets/D01-architecture.svg']:
+    for needle in ['Voluson 技术演进', 'id="evidence"', 'id="limitations"', 'href="/library"', '/library/assets/assets/D01-architecture.svg', '/library/assets/pdf/D01.pdf']:
         assert needle in html, needle
     miss = client.get('/library/DOES-NOT-EXIST')
     assert miss.status_code == 404 and '返回研究中心' in miss.text
@@ -65,6 +67,29 @@ def test_library_asset_route_serves_svg_and_rejects_bad_paths(tmp_path):
     for bad in ['/library/assets/manifest.json', '/library/assets/reports/D01.html', '/library/assets/assets/nope.svg', '/library/assets/..%2fmanifest.json']:
         res = client.get(bad)
         assert res.status_code in (404, 400, 307), (bad, res.status_code)
+
+def test_library_pdf_asset_route(tmp_path):
+    client = _client(tmp_path)
+    res = client.get('/library/assets/pdf/D01.pdf')
+    assert res.status_code == 200
+    assert res.headers.get('content-type', '').startswith('application/pdf')
+    assert res.content.startswith(b'%PDF')
+
+
+def test_library_has_thirty_reports_with_b_and_e_assets(tmp_path):
+    client = _client(tmp_path)
+    idx = client.get('/library')
+    assert idx.status_code == 200 and idx.text.count('class="report-item"') == 30
+    assert 'B01' in idx.text and 'E01' in idx.text
+    b = client.get('/library/B01')
+    assert b.status_code == 200 and '/library/assets/assets/B01_' in b.text
+    e = client.get('/library/E01')
+    assert e.status_code == 200 and '/library/assets/assets/E01_r01_capital_map.png' in e.text
+    png = client.get('/library/assets/assets/E01_r01_capital_map.png')
+    assert png.status_code == 200 and png.headers.get('content-type', '').startswith('image/png')
+    pdf = client.get('/library/assets/pdf/B01.pdf')
+    assert pdf.status_code == 200 and pdf.content.startswith(b'%PDF')
+
 
 def test_alpha_gate_and_theme_include_library():
     assert '/library' in alpha_gate.PUBLIC_PAGES and '/library/' in alpha_gate.PUBLIC_PAGES

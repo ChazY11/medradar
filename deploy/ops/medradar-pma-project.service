@@ -1,6 +1,6 @@
 [Unit]
 Description=MedRadar PMA projection - copy the ledger's openfda_pma observations into pma_approval
-Documentation=docs/radar/OPS.md
+Documentation=file:/srv/medradar/radar/app/docs/radar/OPS.md
 After=medradar-radar-scheduler.service
 
 [Service]
