@@ -1,0 +1,28 @@
+source_id,title,publisher,published_at,accessed_at,url,source_type
+S01,BD HemoSphere Alta Launch,BD,2025-05-01,2026-12-18,https://investors.bd.com/news-events/press-releases/detail/885/bd-reports-second-quarter-fiscal-2025-financial-results,company_results
+S02,Alaris Infusion Set Class I Recall,FDA,2026-10-14,2026-12-18,https://www.fda.gov/medical-devices/medical-device-recalls-and-early-alerts/infusion-set-recall-bd-and-carefusion-303-inc-remove-bd-alaris-pump-infusion-sets,regulatory_recall
+S03,BD FY2026 Form 10-K,SEC / BD,2026-11-24,2026-12-18,https://investors.bd.com/sec-filings/all-sec-filings/content/0000010795-26-000039/bdx-20260930.htm,sec_filing
+S04,Stryker Smart Hospital and care.ai,Stryker,2026-07-24,2026-12-18,https://www.stryker.com/us/en/smart-care/news/building-a-connected-smart-hospital.html,company_product_record
+S05,BD PosiFlush Manufacturing Investment,BD,2025-08-04,2026-12-18,https://investors.bd.com/news-events/press-releases/detail/897/bd-to-invest-35-million-in-nebraska-facility-to-expand-prefilled-flush-syringe-manufacturing-to-support-u-s-health-care,company_investment
+S06,BD Neopak Columbus Investment,BD,2026-01-13,2026-12-18,https://news.bd.com/2026-01-13-BD-Announces-110-Million-to-Support-U-S-Pharmaceutical-Supply-Chain-for-Biologic-Drugs,company_investment
+S07,FDA Authorizes Libre Duo 10 Day,FDA,2026-08-25,2026-12-18,https://www.fda.gov/news-events/press-announcements/fda-authorizes-first-wearable-device-continuously-monitors-both-ketone-levels-and-blood-sugar,regulatory_record
+S08,Dexcom Smart Basal FDA Clearance,Dexcom via Business Wire,2025-11-19,2026-12-18,https://www.businesswire.com/news/home/20251119356019/en/Dexcom-Smart-Basal-Receives-FDA-Clearance-Becoming-the-First-and-Only-CGM-integrated-Basal-Insulin-Dosing-Optimizer-for-Type-2-Diabetes,company_regulatory_announcement
+S09,FARAPULSE P230030/S012,FDA,2026-01-12,2026-12-18,https://www.accessdata.fda.gov/cdrh_docs/pdf23/P230030S012B.pdf,regulatory_record
+S10,SEISMIQ 4CE FDA Approval,Boston Scientific,2026-12-02,2026-12-18,https://news.bostonscientific.com/2026-12-02-Boston-Scientific-receives-FDA-approval-for-the-SEISMIQ-TM-4CE-Coronary-Intravascular-Lithotripsy-Catheter,company_regulatory_announcement
+S11,J&J to Acquire Shockwave,J&J,2024-04-05,2026-12-18,https://www.jnj.com/media-center/press-releases/johnson-johnson-to-acquire-shockwave-medical,company_announcement
+S12,Stryker Q3 2026 Form 10-Q AVS,SEC / Stryker,2026-10-30,2026-12-18,https://www.sec.gov/Archives/edgar/data/310764/000031076426000061/syk-20260930.htm,sec_filing
+S13,FDA De Novo OTTAVA,FDA,2026-07-21,2026-12-18,https://www.accessdata.fda.gov/cdrh_docs/pdf25/DEN250068.pdf,regulatory_record
+S14,Intuitive 2025 Annual Report,SEC / Intuitive,2026-02-06,2026-12-18,https://www.sec.gov/Archives/edgar/data/1035267/000103526726000025/a2025_annualreportxv4.pdf,sec_filing
+S15,Medtronic Symplicity Spyral+ FDA Approval,Medtronic,2026-11-30,2026-12-18,https://news.medtronic.com/2026-11-30-Medtronic-announces-FDA-approval-for-Symplicity-Spyral-TM-,-renal-denervation-catheter-optimized-for-radial-access-for-patients-with-uncontrolled-hypertension,company_regulatory_announcement
+S16,Symplicity Transitional Pass-Through,Medtronic / CMS,2025-11-21,2026-12-18,https://www.medtronic.com/content/dam/medtronic-wide/public/united-states/products/surgical-energy/ablation/radiofrequency-ablation/symplicity-transitional-pass-through-payment-overview.pdf,payment_record
+S17,Photonova Spectra FDA Clearance,GE HealthCare,2026-03-23,2026-12-18,https://investor.gehealthcare.com/news-releases/news-release-details/ge-healthcares-photonova-spectra-photon-counting-ct-receives-fda,company_regulatory_announcement
+S18,GE HealthCare AIR Recon DL and 100 Authorizations,GE HealthCare,2025-07-23,2026-12-18,https://investor.gehealthcare.com/news-releases/news-release-details/ge-healthcare-drives-growth-investment-ai-enabled-medical,company_announcement
+S19,Pluvicto Approval Before Chemotherapy,Novartis,2025-03-28,2026-12-18,https://www.novartis.com/us-en/news/media-releases/fda-approves-novartis-radioligand-therapy-pluvicto-earlier-use-chemotherapy-psma-positive-metastatic-castration-resistant-prostate-cancer,company_regulatory_announcement
+S20,BMS Annual Report RayzeBio,BMS,2025-02-01,2026-12-18,https://annual-report.bms.com/assets/bms-ar/documents/2024/2024-bms-financial-report.pdf,sec_filing
+S21,Danaher NVIDIA Autonomous Science,Danaher,2026-10-14,2026-12-18,https://investors.danaher.com/2026-10-14-Danaher-Collaborates-with-NVIDIA-to-Advance-Autonomous-Science,company_announcement
+S22,Brain Implants FDA Regulatory Hurdles,STAT News,2026-02-26,2026-12-18,https://www.statnews.com/2026/02/26/brain-computer-interface-fda-regulatory-hurdles/,independent_reporting
+S23,Field Medical FDA Breakthrough Designation,Field Medical via Yahoo Finance,2024-12-05,2026-12-18,https://finance.yahoo.com/news/field-medical-wins-fda-breakthrough-182058919.html,news_reporting
+S24,Medtronic AccuRhythm AI Evidence,Pharmaphorum with Medtronic data,2021-07-29,2026-12-18,https://pharmaphorum.com/news/fda-clears-medtronic-ai-algorithms-for-cardiac-monitoring,company_regulatory_reporting
+S25,MedRadar S-031 Hiring Capability Study,MedRadar,2026-11-05,2026-12-18,https://github.com/ChazY11/medradar/tree/research/s031-hiring-capability-study,internal_research_asset
+S26,BD FY2026 Results,BD,2026-11-05,2026-12-18,https://investors.bd.com/news-events/press-releases/detail/984/bd-reports-fourth-quarter-and-full-year-fiscal-2026-financial-results,company_results
+S27,GE HealthCare Q2 2026 Acquisition Notes,SEC / GE HealthCare,2026-07-29,2026-12-18,https://investor.gehealthcare.com/static-files/d5cdecf9-caa9-4828-9a6d-3346d434bcb6,sec_filing
