@@ -496,6 +496,11 @@ entries:
     status: GREEN
     content: json
     synthetic: false
+  - path: docs/showcase-001/showcase-acceptance-20261219T0240Z.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
   - path: docs/research/tkg_bench_synthetic.json
     source_id: medradar_derived_artifacts
     status: GREEN
