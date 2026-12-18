@@ -4,7 +4,7 @@ from __future__ import annotations
 import json
 import sqlite3
 
-from tools.ops.research_quality_report import build_report
+from tools.ops.research_quality_report import build_report, diff_reports
 
 
 def test_build_report_splits_all_device_event(tmp_path):
@@ -31,3 +31,22 @@ def test_build_report_splits_all_device_event(tmp_path):
     assert device_sections["identity"]["present"] == 1
     assert device_sections["patents"]["absent"] == 1
     assert report["event_types"] == {"regulatory_approval": 1}
+
+
+def test_diff_reports_handles_simplified_baseline_and_sections():
+    current = {
+        "all": {"records": 5, "facts_total": 50, "gaps_total": 20, "evidence_total": 30,
+                "sections": [{"id": "identity", "present": 4, "absent": 1, "unknown": 0}]},
+        "event_types": {"safety_event": 3, "procurement_award": 2},
+    }
+    baseline = {
+        "all": {"records": 4, "facts": 40, "gaps": 18, "evidence": 28,
+                "sections": [{"id": "identity", "present": 3, "absent": 1, "unknown": 0}]},
+        "event_types": {"safety_event": 2},
+    }
+    diff = diff_reports(current, baseline)
+    assert diff["summary"]["all"]["records_delta"] == 1
+    assert diff["summary"]["all"]["facts_total_delta"] == 10
+    assert diff["summary"]["all"]["evidence_total_delta"] == 2
+    assert diff["sections"]["all"]["identity"]["present_delta"] == 1
+    assert diff["event_types"] == {"procurement_award": 2, "safety_event": 1}
