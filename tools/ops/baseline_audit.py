@@ -15,7 +15,9 @@
 * **分母按「笔」算，不按「行」算**：基准里同一笔交易写了两种标的（`Vivasure` / `Vivasure Medical Limited`、
   `View Point` / `View Point Medical`）只占一格分母，两条写法的命中事件合起来取最早首见（2026-12-18 改：
   以前一笔交易占两格，且短写法永远匹配不上事件库里的 `Vivasure Medical`，同一笔被报成「发现 1 + 漏报 1」，
-  7 条可匹配被算成 7 笔而不是 5 笔）。判据与 `build_baseline._clean` 同一份：`baseline_targets.same_deal_rows`；
+  7 条可匹配被算成 7 笔而不是 5 笔）。**归一后完全相同的标的名且同一收购方也算同一笔，不看日期窗口**
+  ——同一笔交易在 8-K 与 10-Q 里写着公告日与交割日两个日期（实测 3 对，差 61 / 92 / 169 天），
+  46 行因此从 40 笔回到 37 笔。判据与 `build_baseline._clean` 同一份：`baseline_targets.same_deal_rows`；
 * **标的必须像个实体名**：`the product rights` / `certain real property adjacent` / `by a third party` / `all`
   是抽取器剪下来的句子碎片，不是对手方，**不进分母**（`baseline_targets.names_a_company`）；
 * **漏报原因**分三类：`未监测该企业`（该企业不在任何采集名单里）/ `已监测但未抽出`（企业被采集但事件没进库）/
@@ -139,9 +141,18 @@ def group_deals(rows: list[dict]) -> list[list[dict]]:
 
 
 def _spellings(group: list[dict]) -> str:
-    """一组里出现过的标的写法，去重保序，`Vivasure Medical Limited / Vivasure`。"""
+    """一组里出现过的标的写法，去重保序，`Vivasure Medical Limited / Vivasure`。
+
+    组里只有**一个**写法（同一收购方、同一标的名，申报里给了两个日期）时，印名字没有信息量——
+    要印的是那两个日期，读者才看得出为什么只有一格分母（实测 3 组，如
+    `iRhythm Holdings → Vital Connect（2026-08-05 / 2026-10-05）`）。
+    """
     names = [str(row.get("target") or "").strip() for row in group]
-    return " / ".join(dict.fromkeys(name for name in names if name))
+    unique = list(dict.fromkeys(name for name in names if name))
+    if len(unique) == 1:
+        dates = [str(row.get("event_date") or "无日期") for row in group]
+        return f"{unique[0]}（{' / '.join(dates)}）"
+    return " / ".join(unique)
 
 
 def _load_baseline(path: Path) -> list[dict]:
@@ -331,7 +342,7 @@ def main(argv: list[str] | None = None) -> int:
         bucket = stats.setdefault(split, {"total": 0, "found": 0, "missing": 0})
         bucket["total"] += 1
         if len(group) > 1:
-            merged.append(f"{(row.get('company') or '?')[:24]:<26} → {label[:40]:<42}"
+            merged.append(f"{(row.get('company') or '?')[:24]:<26} → {label[:56]:<58}"
                           f" [{split}] {len(group)} 行，按一笔算")
         candidates: list[dict] = []
         seen: set[str] = set()
@@ -345,7 +356,7 @@ def main(argv: list[str] | None = None) -> int:
         candidates.sort(key=_detected_key)
         hit = candidates[0] if candidates else None
         if len(candidates) > 1:
-            ambiguous.append(f"{(row.get('company') or '?')[:24]:<26} → {label[:32]:<34}"
+            ambiguous.append(f"{(row.get('company') or '?')[:24]:<26} → {label[:56]:<58}"
                              f" [{split}] {len(candidates)} 条匹配事件，取最早首见 "
                              f"{str(hit.get('event_id'))[:16]} @ {str(hit.get('first_detected_at'))[:19]}")
         if hit:
@@ -433,7 +444,7 @@ def main(argv: list[str] | None = None) -> int:
                 row = group[0]
                 split = row.get("split") or "holdout"
                 label = _spellings(group) or (row.get("target") or "?")
-                lines.append(f"{(row.get('company') or '?')[:24]:<26} → {label[:40]:<42}"
+                lines.append(f"{(row.get('company') or '?')[:24]:<26} → {label[:56]:<58}"
                              f" [{split}] {row.get('event_date') or '无日期'}")
         for line in lines[:20]:
             print(f"    {line}")

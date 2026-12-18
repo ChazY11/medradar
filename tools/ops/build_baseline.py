@@ -255,9 +255,14 @@ def _clean(rows: list[dict]) -> list[dict]:
        `on January 1` 是时间短语，不是对手方，修完是空串，直接不写。判据是 `baseline_targets.clean_target_name`。
     3. **同一笔交易的两种标的名并成一条**：去重键原来取 `low[:12]`，于是 `Vivasure` 与
        `Vivasure Medical Limited`、`View Point` 与 `View Point Medical` 各留一条，一笔交易占两格分母。
-       现在按 `baseline_targets.same_deal_rows` 判（`same_target` 归一后相等或前缀 + **同一企业、事件日期相差 ≤60 天**）
-       才算同一笔（和 `baseline_audit.matches` 的匹配窗口同一条规则），免得把同一家的两笔真交易并掉；
+       现在按 `baseline_targets.same_deal_rows` 判（`same_target` 归一后相等或前缀 + **同一企业、事件日期相差 ≤60 天**，
+       或者**归一后完全相同的标的名**——不看日期窗口）才算同一笔，免得把同一家的两笔真交易并掉；
        一方没有日期时才只按名字判。
+    4. **同一笔交易两个日期时两条都留着**（2026-12-18）：同一收购方、同一标的名，在 8-K 与 10-Q 里分别写着
+       公告日与交割日（实测 `data/baseline/events_baseline_118.jsonl` 里 3 对，差 61 / 92 / 169 天）。
+       `baseline_audit.group_deals` 会把它们按**一笔**进分母，而 `matches` 拿组里**每一条**的日期去比 ±60 天窗口——
+       写入侧若在这里并成一条，就只剩一个日期，另一条大于 60 天的日期（iRhythm → Vital Connect：08-05 / 10-05，
+       正好 61 天）永远匹配不上，等于把真事件判成漏报。所以两条都写进文件，按一笔算交给读入侧。
     """
     kept: list[dict] = []
     for row in rows:
@@ -276,6 +281,12 @@ def _clean(rows: list[dict]) -> list[dict]:
             kept.append(row)
             continue
         current = kept[twin]
+        if (current.get("event_date") and row.get("event_date")
+                and str(current.get("event_date"))[:10] != str(row.get("event_date"))[:10]):
+            # 同一笔交易的两个申报日期（公告日 / 交割日）：两条都留，`baseline_audit.group_deals` 按一笔进分母，
+            # `matches` 用组里每条的日期去比 ±60 天窗口。并成一条会丢掉第二个日期，差 >60 天的那条永远匹配不上。
+            kept.append(row)
+            continue
         if better > (bool(current.get("event_date")), str(current.get("citation_url") or "").endswith(".htm")):
             kept[twin] = row
     return sorted(kept, key=lambda r: (r.get("event_date") or "9999"))
