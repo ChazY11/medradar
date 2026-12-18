@@ -620,6 +620,10 @@ class AlphaGate:
             *SECURITY_HEADERS,
             *extra_headers,
         ]
+        # A caller may replace the default content-type (e.g. branded 404 HTML); keep exactly one.
+        _ct = [(k, v) for k, v in headers if k.lower() == b"content-type"]
+        if len(_ct) > 1:
+            headers = [(k, v) for k, v in headers if k.lower() != b"content-type"] + [_ct[-1]]
         if self._is_https(scope):
             headers.append((b"strict-transport-security", b"max-age=31536000"))
         await send({"type": "http.response.start", "status": status, "headers": headers})
