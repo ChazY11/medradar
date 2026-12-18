@@ -594,7 +594,8 @@ def health_checks(ledger: ObservationLedger, sources: list[dict[str, Any]],
             f"A watermark leads the UTC date by {lead_days} day(s), inside the"
             f" {WATERMARK_FUTURE_GRACE_DAYS}-day grace for source clock skew. The adapter clamps it"
             " for the query, so this costs overlap rather than discovery; the stored claim is still"
-            " wrong and is reported.",
+            " wrong and is reported (an inclusive observation is deliberately stored as"
+            " tomorrow's exclusive bound, so a 1-day lead is the documented convention).",
             problems=watermark, sources=affected, max_lead_days=lead_days))
     else:
         checks.append(_check(
