@@ -933,10 +933,11 @@ def event_research(radar_db: str | Path, reference_db: str | Path, event_id: str
         entities = _event_entities(row["entities_json"])
         entities = [entity for entity in entities
                     if not _looks_like_placeholder_entity(entity.get("name"))]
-        display_title = html.unescape(str(row["title"] or ""))
+        display_title = " ".join(html.unescape(str(row["title"] or "")).split())
         facts = [f"{row['event_date'] or row['first_detected_at'] or '日期不明'} · [{row['event_type']}] {display_title}"]
         if row["summary"]:
-            facts.append(f"摘要：{html.unescape(str(row['summary']))[:300]}")
+            summary_text = " ".join(html.unescape(str(row["summary"])).split())
+            facts.append(f"摘要：{summary_text[:300]}")
         facts.append(f"来源：{row['source_id'] or '不明'} · 重要度 {row['importance'] if row['importance'] is not None else '未记录'}")
         try:
             event_extra = json.loads(row["extra_json"] or "{}")

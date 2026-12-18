@@ -14,7 +14,7 @@ def test_event_title_and_summary_html_entities_unescaped(tmp_path):
                 " event_date TEXT, source_published_at TEXT, first_detected_at TEXT, importance REAL, confidence REAL,"
                 " source_id TEXT, entities_json TEXT, evidence_json TEXT, extra_json TEXT, updated_at TEXT)")
     con.execute("INSERT INTO intel_event VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
-                ("ev_html", "safety_event", "Abbott&rsquo;s device update", "Boston Scientific&rsquo;s launch &amp; more", "announced",
+                ("ev_html", "safety_event", "Abbott&rsquo;s device update", "Boston Scientific&rsquo;s   launch &amp; more", "announced",
                  "2026-12-12", "2026-12-12", "2026-12-12T00:00:00+00:00", 0.7, 0.8, "news_mdo",
                  json.dumps([{"name": "Abbott", "role": "manufacturer"}]), "[]", "{}", "2026-12-12"))
     con.commit(); con.close()
