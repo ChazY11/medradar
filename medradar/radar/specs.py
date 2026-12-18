@@ -356,6 +356,8 @@ def _clause(text: str, start: int, end: int) -> str:
     right_match = SENTENCE_SPLIT.search(text, end)
     right = right_match.end() if right_match else len(text)
     clause = " ".join(text[left:right].split())
+    clause = re.sub(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f-\x9f]", " ", clause)
+    clause = " ".join(clause.split())
     return clause[:400]
 
 
