@@ -171,7 +171,7 @@ def candidates(radar_db: str | Path, *, limit: int = 50, since_days: int = 30,
                 f" importance, confidence, entities_json, evidence_json, source_id"
                 + (", extra_json" if has_extra else ", NULL AS extra_json")
                 + f" FROM intel_event WHERE event_type IN ({placeholders})"
-                + " AND julianday('now') - julianday(CASE WHEN event_type IN ('patent', 'procurement_award', 'safety_event', 'regulatory_approval') THEN COALESCE(first_detected_at, event_date) ELSE COALESCE(event_date, first_detected_at) END) <= ?"
+                + " AND julianday('now') - julianday(CASE WHEN event_type IN ('patent', 'procurement_award', 'safety_event', 'regulatory_approval', 'acquisition', 'licensing', 'corporate_change', 'product_launch') THEN COALESCE(first_detected_at, event_date) ELSE COALESCE(event_date, first_detected_at) END) <= ?"
                 + " ORDER BY importance DESC, first_detected_at DESC LIMIT ? OFFSET ?",
                 (*wanted, float(since_days), page, offset)).fetchall()
             if not rows:

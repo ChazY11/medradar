@@ -51,3 +51,15 @@ def test_old_investment_date_still_excluded(tmp_path):
     con.commit(); con.close()
     rows = candidates(db, limit=20, since_days=90, include_strategic=True)
     assert "ev_old_inv" not in [r["subject"] for r in rows]
+
+
+def test_recently_discovered_old_acquisition_is_a_candidate(tmp_path):
+    db = _db(tmp_path)
+    con = sqlite3.connect(db)
+    con.execute("INSERT INTO intel_event VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                ("ev_acq", "acquisition", "Boston Scientific 完成收购 100% Scivita Medical", "", "announced",
+                 "2026-08-24", "2026-08-24", "2026-12-18T12:00:00+00:00", 0.75, 0.8, "sec_edgar",
+                 json.dumps([{"name": "Boston Scientific", "role": "acquirer"}]), "[]", "{}", "2026-12-18"))
+    con.commit(); con.close()
+    rows = candidates(db, limit=20, since_days=90, include_strategic=True)
+    assert ("ev_acq", "event_research") in [(r["subject"], r["kind"]) for r in rows]
