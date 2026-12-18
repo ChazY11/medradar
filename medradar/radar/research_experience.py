@@ -325,7 +325,8 @@ def render_index(rows: list[dict[str, Any]], *, total: int | None = None, needle
                 event_label = EVENT_TYPE_LABELS.get(event_type, event_type)
             except Exception:  # noqa: BLE001 - the list must render without the filter labels
                 event_label = event_type
-        badge = f'<span class="tag">{_esc(event_label)}</span>' if event_label else ""
+        badge = (f'<a class="tag" href="/research?kind=event&type={url_quote(event_type)}">'
+                 f'{_esc(event_label)}</a>') if event_label else ""
         search = _esc(f"{subject} {title}".lower())
         items.append(f'''<article class="research-index-row" data-search="{search}" data-evidence="{evidence}" data-gaps="{gaps}">
 <a class="research-index-title" href="/research/{_esc(subject)}"><code>{_esc(subject)}</code>
