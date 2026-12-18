@@ -1,11 +1,52 @@
+# 36 份研究报告质量标签（机读版）
+
+生成时间：2026-12-19；`evidence_verified` 全为 false；仅 D01/A01/A02 为部分独立核验。
+
+| ID | Track | quality_label | evidence_label |
+|---|---|---|---|
+| A01 | A | structural_pass_claim_spotcheck_pending | partial_independent_verification |
+| A02 | A | structural_pass_claim_spotcheck_pending | partial_independent_verification |
+| A03 | A | structural_pass_claim_spotcheck_pending | not_independently_verified |
+| A04 | A | structural_pass_claim_spotcheck_pending | not_independently_verified |
+| A05 | A | structural_pass_claim_spotcheck_pending | not_independently_verified |
+| A06 | A | structural_pass_claim_spotcheck_pending | not_independently_verified |
+| B01 | B | structural_warn_source_link_check_pending | not_independently_verified |
+| B02 | B | structural_warn_source_link_check_pending | not_independently_verified |
+| B03 | B | structural_warn_source_link_check_pending | not_independently_verified |
+| B04 | B | structural_warn_source_link_check_pending | not_independently_verified |
+| B05 | B | structural_warn_source_link_check_pending | not_independently_verified |
+| B06 | B | structural_warn_source_link_check_pending | not_independently_verified |
+| B07 | B | structural_warn_source_link_check_pending | not_independently_verified |
+| B08 | B | structural_warn_source_link_check_pending | not_independently_verified |
+| B09 | B | structural_warn_source_link_check_pending | not_independently_verified |
+| B10 | B | structural_warn_source_link_check_pending_missing_method | not_independently_verified |
+| D01 | D | structural_warn | partial_independent_verification |
+| D02 | D | structural_warn | not_independently_verified |
+| D03 | D | structural_warn | not_independently_verified |
+| D04 | D | structural_warn | not_independently_verified |
+| D05 | D | structural_warn | not_independently_verified |
+| D06 | D | structural_warn | not_independently_verified |
+| D07 | D | structural_warn | not_independently_verified |
+| D08 | D | structural_warn | not_independently_verified |
+| D09 | D | structural_warn | not_independently_verified |
+| D10 | D | structural_warn | not_independently_verified |
+| E01 | E | structural_warn | not_independently_verified |
+| E02 | E | structural_warn | not_independently_verified |
+| E03 | E | structural_warn | not_independently_verified |
+| E04 | E | structural_warn | not_independently_verified |
+| E05 | E | structural_warn | not_independently_verified |
+| E06 | E | structural_warn | not_independently_verified |
+| E07 | E | structural_warn | not_independently_verified |
+| E08 | E | structural_warn | not_independently_verified |
+| E09 | E | structural_warn | not_independently_verified |
+| E10 | E | structural_warn | not_independently_verified |
+
+## 原始 JSON（可复现）
+
+```json
 {
-  "schema": "showcase-001-content-audit/1",
+  "schema": "showcase-001-quality-labels/1",
   "generated_at": "2026-12-19T02:55:00+08:00",
-  "library_manifest": {
-    "generated_at": "2026-12-19T07:35:00+08:00",
-    "edition": "US-MEDTECH-001",
-    "reports": 36
-  },
   "summary": {
     "reports": 36,
     "by_track": {
@@ -934,3 +975,4 @@
     }
   ]
 }
+```

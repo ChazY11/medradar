@@ -51,8 +51,8 @@
 
 ## 5. 已上线 36 份报告独立核查（核验范围 ≠ 全量）
 - 清单：研究中心 manifest 共 **36 份**（A 6、B 10、D 10、E 10）。用户所说「30 份」对应原有 B/D/E 30 份；A 方向 6 份为重建补研，合计 36 份。
-- 结构审计（36/36）：HTML 与 PDF 均存在；共 920 个来源条目；**810/920 缺 source_id**（B/D/E 30 份均缺；A 6 份为 0）；**174/920 来源 URL 未出现在对应 HTML href**（需逐篇人工确认，不等于来源无效）。机读明细：[content-audit.json](content-audit.json)。
-- 真实质量标签：见 [QUALITY-LABELS.md](QUALITY-LABELS.md) 与 [quality-labels.json](quality-labels.json)。当前 manifest 36 份 `evidence_verified` 全为 false，保持诚实；D01/A01/A02 标为 `partial_independent_verification`，其余 33 份 `not_independently_verified`。
+- 结构审计（36/36）：HTML 与 PDF 均存在；共 920 个来源条目；**810/920 缺 source_id**（B/D/E 30 份均缺；A 6 份为 0）；**174/920 来源 URL 未出现在对应 HTML href**（需逐篇人工确认，不等于来源无效）。机读明细：[content-audit.md](content-audit.md)。
+- 真实质量标签：见 [QUALITY-LABELS.md](QUALITY-LABELS.md) 与 [quality-labels.md](quality-labels.md)。当前 manifest 36 份 `evidence_verified` 全为 false，保持诚实；D01/A01/A02 标为 `partial_independent_verification`，其余 33 份 `not_independently_verified`。
 - 独立核验结果：D01 5/5 FDA + 2/2 PubMed；A01 8/8 FDA；A02 4/4 FDA；B 旗舰 17 条 FDA 510(k) 实时查询通过。未发现编号不存在，但不代表未查的引用/数字无误。
 - **未做/未完成**：未逐篇读取 36 份报告全部 920 个来源 URL；未逐条核对所有数字、型号、图表与结论；未验证 AI 生成参考文献（仅能说在已核验的 26 个编号/论文中未发现伪造）；A 的 `claim_spotcheck_pending`、B 的 `source_link_check_pending`、B10 `missing_method`、D/E 的 `structural=warn` 仍存在。
 
@@ -73,7 +73,7 @@
 
 ## 8. 交付物索引
 - [BRAND-DATA-VERIFIED.md](BRAND-DATA-VERIFIED.md)：经核实品牌数据与口径
-- [QUALITY-LABELS.md](QUALITY-LABELS.md)、[quality-labels.json](quality-labels.json)、[content-audit.json](content-audit.json)
+- [QUALITY-LABELS.md](QUALITY-LABELS.md)、[quality-labels.md](quality-labels.md)、[content-audit.md](content-audit.md)
 - [flagship/A-ge-ultrasound.md](flagship/A-ge-ultrasound.md)、[flagship/B-surgical-energy.md](flagship/B-surgical-energy.md)、[flagship/C-patient-monitoring.md](flagship/C-patient-monitoring.md)
 - 代码 PR：#1327（已合并 main `f80af240`，发布冻结中）
 - 线上入口：https://medradar.icu/library/D01 、/library/A01 、/library/A02

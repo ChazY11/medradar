@@ -1,6 +1,57 @@
+# 36 份研究报告结构审计数据（机读内容）
+
+生成时间：2026-12-19；来源：`radar/library_data/manifest.json` 与 36 份 HTML 链接检查。
+
+| ID | Track | 来源数 | 缺 source_id | HTML 外链数 | 未直链来源数 | structural | 质量标签 |
+|---|---|---:|---:|---:|---:|---|---|
+| A01 | A | 27 | 0 | 23 | 4 | pass | structural_pass_claim_spotcheck_pending |
+| A02 | A | 21 | 0 | 12 | 9 | pass | structural_pass_claim_spotcheck_pending |
+| A03 | A | 13 | 0 | 10 | 3 | pass | structural_pass_claim_spotcheck_pending |
+| A04 | A | 17 | 0 | 12 | 5 | pass | structural_pass_claim_spotcheck_pending |
+| A05 | A | 16 | 0 | 8 | 8 | pass | structural_pass_claim_spotcheck_pending |
+| A06 | A | 16 | 0 | 8 | 8 | pass | structural_pass_claim_spotcheck_pending |
+| B01 | B | 32 | 32 | 38 | 0 | warn | structural_warn_source_link_check_pending |
+| B02 | B | 38 | 38 | 42 | 0 | warn | structural_warn_source_link_check_pending |
+| B03 | B | 40 | 40 | 41 | 0 | warn | structural_warn_source_link_check_pending |
+| B04 | B | 42 | 42 | 37 | 6 | warn | structural_warn_source_link_check_pending |
+| B05 | B | 43 | 43 | 47 | 1 | warn | structural_warn_source_link_check_pending |
+| B06 | B | 42 | 42 | 37 | 6 | warn | structural_warn_source_link_check_pending |
+| B07 | B | 45 | 45 | 43 | 3 | warn | structural_warn_source_link_check_pending |
+| B08 | B | 44 | 44 | 41 | 4 | warn | structural_warn_source_link_check_pending |
+| B09 | B | 46 | 46 | 41 | 6 | warn | structural_warn_source_link_check_pending |
+| B10 | B | 48 | 48 | 35 | 14 | warn | structural_warn_source_link_check_pending_missing_method |
+| D01 | D | 15 | 15 | 14 | 1 | warn | structural_warn |
+| D02 | D | 14 | 14 | 12 | 2 | warn | structural_warn |
+| D03 | D | 14 | 14 | 11 | 3 | warn | structural_warn |
+| D04 | D | 17 | 17 | 13 | 4 | warn | structural_warn |
+| D05 | D | 14 | 14 | 12 | 2 | warn | structural_warn |
+| D06 | D | 13 | 13 | 12 | 2 | warn | structural_warn |
+| D07 | D | 14 | 14 | 13 | 1 | warn | structural_warn |
+| D08 | D | 13 | 13 | 13 | 0 | warn | structural_warn |
+| D09 | D | 13 | 13 | 11 | 4 | warn | structural_warn |
+| D10 | D | 15 | 15 | 13 | 2 | warn | structural_warn |
+| E01 | E | 24 | 24 | 19 | 7 | warn | structural_warn |
+| E02 | E | 24 | 24 | 20 | 7 | warn | structural_warn |
+| E03 | E | 22 | 22 | 14 | 11 | warn | structural_warn |
+| E04 | E | 22 | 22 | 21 | 2 | warn | structural_warn |
+| E05 | E | 24 | 24 | 17 | 7 | warn | structural_warn |
+| E06 | E | 24 | 24 | 15 | 8 | warn | structural_warn |
+| E07 | E | 28 | 28 | 20 | 10 | warn | structural_warn |
+| E08 | E | 26 | 26 | 24 | 3 | warn | structural_warn |
+| E09 | E | 27 | 27 | 19 | 10 | warn | structural_warn |
+| E10 | E | 27 | 27 | 17 | 11 | warn | structural_warn |
+
+## 原始 JSON（可复现）
+
+```json
 {
-  "schema": "showcase-001-quality-labels/1",
+  "schema": "showcase-001-content-audit/1",
   "generated_at": "2026-12-19T02:55:00+08:00",
+  "library_manifest": {
+    "generated_at": "2026-12-19T07:35:00+08:00",
+    "edition": "US-MEDTECH-001",
+    "reports": 36
+  },
   "summary": {
     "reports": 36,
     "by_track": {
@@ -929,3 +980,4 @@
     }
   ]
 }
+```

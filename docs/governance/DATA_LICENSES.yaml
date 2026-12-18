@@ -181,7 +181,6 @@ sources:
       - docs/refoundation/**
       - docs/product/**
       - docs/data/**
-      - docs/showcase-001/**
       - medradar/product/identity/**
       - medradar/product/attribution/**
       - tools/*.json
