@@ -416,7 +416,7 @@ def source_sec_8k(names: dict[str, str] | None = None) -> list[dict[str, Any]]:
                 # the exit guard from round 463 saw no figure in `original_text` and correctly stayed silent. The
                 # guard was right; the input was empty. The spread now comes last.
                 "url": link,
-                "published_raw": updated,
+                "published_raw": _day_of(updated) or updated,
                 "kind": "regulatory",
                 "company": company,
                 **_filing_read(company, link),
@@ -428,7 +428,7 @@ def source_sec_8k(names: dict[str, str] | None = None) -> list[dict[str, Any]]:
             "title": title,
             "summary": "",
             "url": link,
-            "published_raw": updated,
+            "published_raw": _day_of(updated) or updated,
             "kind": "regulatory",
         })
     return out
