@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" role="img" aria-labelledby="title">
+  <title id="title">MedRadar</title>
+  <rect width="40" height="40" rx="7" fill="#173f35"/>
+  <path d="M7 23h7l4-12 6 20 4-13h5" fill="none" stroke="#f8f5ee" stroke-width="2.4" stroke-linecap="square" stroke-linejoin="miter"/>
+  <rect x="28" y="7" width="5" height="5" fill="#e7d98c"/>
+</svg>
