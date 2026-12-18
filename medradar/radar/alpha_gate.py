@@ -83,7 +83,7 @@ PUBLIC_PAGES = frozenset({"/", "/device", "/device/", "/map", "/map/",
                   # record needs no gate change.
                   "/research", "/research/",
                   # HERMES Research Center: deep-research library index and report pages.
-                  "/library", "/library/",
+                  "/library", "/library/", "/directory", "/directory/", "/discover", "/discover/",
                   # Round 731 (R12): the R&D-direction briefs. Same trap as /research one round earlier: the
                   # routes exist, the gate does not list them, and every reader gets a 404.
                   "/watch", "/watch/"})
