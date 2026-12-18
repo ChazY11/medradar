@@ -156,8 +156,10 @@ def _day_of(raw: str) -> str:
 
 def _clean(text: str) -> str:
     """Strip tags and entities from a feed snippet. Feeds embed whole figures."""
-    value = re.sub(r"<[^>]+>", " ", text or "")
-    value = html.unescape(value)
+    # Decode entities first so encoded markup (e.g. &lt;i&gt;) is stripped too.
+    value = html.unescape(text or "")
+    value = re.sub(r"<[^>]+>", " ", value)
+    value = re.sub(r"[\u200b\u200c\u200d\ufeff]", "", value)
     return re.sub(r"\s+", " ", value).strip()
 
 
