@@ -188,4 +188,10 @@ def _record_from_entry(entry: dict[str, Any], html: str) -> RawRecord:
 
 
 def _clean(value: str) -> str:
-    return " ".join(html_module.unescape(value).split())
+    import html as html_module
+    import re
+
+    text = html_module.unescape(value or "")
+    text = re.sub(r"</?[A-Za-z][^>]*>", " ", text)
+    text = re.sub(r"[\u200b\u200c\u200d\ufeff]", "", text)
+    return " ".join(text.split())

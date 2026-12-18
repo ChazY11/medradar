@@ -182,8 +182,12 @@ def _record_from_page(link: dict[str, Any], html: str) -> RawRecord:
 
 def _clean(value: str) -> str:
     import html as html_module
+    import re
 
-    return " ".join(html_module.unescape(value).split())
+    text = html_module.unescape(value or "")
+    text = re.sub(r"</?[A-Za-z][^>]*>", " ", text)
+    text = re.sub(r"[\u200b\u200c\u200d\ufeff]", "", text)
+    return " ".join(text.split())
 
 
 def parse_json_ld(html: str) -> list[dict[str, Any]]:
