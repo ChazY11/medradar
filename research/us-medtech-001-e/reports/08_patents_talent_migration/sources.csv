@@ -1,0 +1,27 @@
+source_id,title,publisher,published_at,accessed_at,url,source_type
+S01,US10172673 FARAPULSE Pulsed Electric Field Ablation,USPTO / Google Patent Images,2019-01-01,2026-12-18,https://patentimages.storage.googleapis.com/24/ea/54/d15328d3d4ed95/US10172673.pdf,patent_document
+S02,US10687892 FARAPULSE Pulsed Electric Field Ablation,USPTO / Google Patent Images,2020-06-23,2026-12-18,https://patentimages.storage.googleapis.com/86/84/c5/058e0c42a1879d/US10687892.pdf,patent_document
+S03,Field Medical Oversubscribed Seed Round,Field Medical via PR Newswire,2023-09-18,2026-12-18,https://www.prnewswire.com/news-releases/field-medical-inc-announces-oversubscribed-seed-round-to-advance-next-generation-cardiac-ablation-technology-301929850.html,company_announcement
+S04,FieldForce FDA Breakthrough Designation,Medical Device Network via Yahoo Finance,2024-12-05,2026-12-18,https://finance.yahoo.com/news/field-medical-wins-fda-breakthrough-182058919.html,news_reporting
+S05,Field Medical Appoints Mark Wisniewski and Marlou Janssen,Field Medical via PR Newswire,2023-03-15,2026-12-18,https://www.prnewswire.com/news-releases/field-medical-inc-appoints-industry-veterans-mark-wisniewski-and-marlou-janssen-to-board-of-directors-301772546.html,company_announcement
+S06,US9044618 Shockwave Valvuloplasty Catheter System,Justia / USPTO,2015-06-02,2026-12-18,https://patents.justia.com/patent/9044618,patent_document
+S07,US12042162 Bolt Medical Laser Lithotripsy,TREA / USPTO,2024-07-16,2026-12-18,https://trea.com/industry/applying-a-shock-wave/4ebcb0fd-ebbe-4af4-ae99-379b5c0514b0,patent_record
+S08,Boston Scientific Announces Bolt Acquisition,Boston Scientific,2025-01-08,2026-12-18,https://news.bostonscientific.com/2025-01-08-Boston-Scientific-Announces-Agreement-to-Acquire-Bolt-Medical,-Inc,company_announcement
+S09,SEISMIQ 4CE FDA Approval,Boston Scientific,2026-12-02,2026-12-18,https://news.bostonscientific.com/2026-12-02-Boston-Scientific-receives-FDA-approval-for-the-SEISMIQ-TM-4CE-Coronary-Intravascular-Lithotripsy-Catheter,company_regulatory_announcement
+S10,US10213264 Catheter Tension Sensing,Justia / USPTO,2019-02-26,2026-12-18,https://patents.justia.com/inventor/gregory-j-stahler,patent_document
+S11,First Surgical Robot from Secretive Startup Auris,IEEE Spectrum,2016-06-24,2026-12-18,https://spectrum.ieee.org/first-surgical-robot-from-secretive-startup-auris-cleared-for-use,technical_reporting
+S12,J&J Completes Auris Acquisition,J&J,2019-04-01,2026-12-18,https://www.jnj.com/media-center/press-releases/johnson-johnson-announces-completion-of-acquisition-of-auris-health-inc,company_announcement
+S13,US12484880 Caption Health Ultrasound Guidance,Justia / USPTO,2026-01-20,2026-12-18,https://patents.justia.com/assignee/caption-health-inc,patent_document
+S14,GE HealthCare Completes First Year Independent,GE HealthCare,2024-01-03,2026-12-18,https://www.gehealthcare.com/en-us/insights/article/putting-patients-first-ge-healthcare-completes-first-year-as-independent-company,company_review
+S15,GE Principal Machine Learning Engineer Cardiff,Built In / GE HealthCare,2026-01-05,2026-12-18,https://builtin.com/job/principal-machine-learning-engineer/7581672,job_posting
+S16,US12114921 Affera Therapeutic Catheter with Imaging,Justia / USPTO,2024-10-08,2026-12-18,https://patents.justia.com/inventor/andrew-miles-wallace,patent_document
+S17,Medtronic Completes Affera Acquisition,Knobbe Martens,2022-09-23,2026-12-18,https://www.knobbe.com/blog/medtronic-completes-acquisition-cardiac-mapping-company-affera/,secondary_legal_commentary
+S18,FDA P240013 Sphere-9 and Affera SSED,FDA,2024-10-11,2026-12-18,https://www.accessdata.fda.gov/cdrh_docs/pdf24/P240013B.pdf,regulatory_record
+S19,Intuitive Senior Software Engineer Distributed Hybrid Compute,Intuitive Careers,2026-09-14,2026-12-18,https://careers.intuitive.com/en/jobs/744000149414249/JOB217995/senior-software-engineer/,job_posting
+S20,J&J OTTAVA Software Engineer Fail-Safe C++,J&J Careers / Auris Health,2026-02-01,2026-12-18,https://www.careers.jnj.com/pt-br/jobs/r-052213/software-engineer/,job_posting
+S21,J&J Senior Product Development Engineer OTTAVA,J&J Careers,2026-12-08,2026-12-18,https://www.careers.jnj.com/en/jobs/r-115328/senior-product-development-engineer-surgical-robotics-ottava/,job_posting
+S22,USPTO Patent Assignment Search,USPTO,2026-12-18,2026-12-18,https://assignment.uspto.gov/,official_database
+S23,PatentsView API Endpoints,USPTO PatentsView,2026-12-18,2026-12-18,https://patentsview.org/apis/api-endpoints,official_database
+S24,J&J 2025 Form 10-K Fortis Note,SEC / J&J,2026-02-11,2026-12-18,https://www.sec.gov/Archives/edgar/data/200406/000020040626000016/R29.htm,sec_filing
+S25,MedRadar S-031 Hiring Capability Study,MedRadar,2026-11-05,2026-12-18,https://github.com/ChazY11/medradar/tree/research/s031-hiring-capability-study,internal_research_asset
+S26,Boston Scientific Announces Cortex Acquisition,Boston Scientific,2024-11-04,2026-12-18,https://news.bostonscientific.com/2024-11-04-Boston-Scientific-Announces-Agreement-to-Acquire-Cortex,-Inc,company_announcement
