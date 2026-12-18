@@ -121,6 +121,44 @@ def test_a_missing_date_falls_back_to_the_name_only():
     assert bt.same_deal("2026-01-09", "2026-03-11") is False, "61 days apart is a different deal"
 
 
+def test_exact_same_target_two_filing_dates_is_one_deal():
+    """2026-12-18 实测的三对：同一收购方、同一标的名，8-K 公告日与 10-Q 交割日差 61 / 92 / 169 天。
+
+    同一家把同一家公司买两次比「同一笔交易写了两个日期」罕见得多，所以归一后完全相同的标的名不看窗口。
+    """
+    for company, target, first, second in (
+        ("iRhythm Holdings", "Vital Connect", "2026-08-05", "2026-10-05"),          # 61 天
+        ("Stereotaxis, Inc.", "Access Point Technologies EP", "2024-09-30", "2024-12-31"),  # 92 天
+        ("Stereotaxis, Inc.", "Robocath", "2026-04-14", "2026-09-30"),              # 169 天
+    ):
+        assert bt.same_deal_rows(company, target, first, company, target, second) is True, (company, target)
+        assert bt.same_deal_rows(company, target, second, company, target, first) is True, "symmetric"
+
+
+def test_two_spellings_far_apart_in_time_are_still_two_deals():
+    """前缀写法（键不同）不吃上面那条：仍要日期相差 ≤60 天才算同一笔。"""
+    assert bt.same_deal_rows("Merit Medical Systems", "View Point", "2025-12-01",
+                             "Merit Medical Systems", "View Point Medical", "2026-04-01") is False
+
+
+def test_audit_counts_two_filing_dates_as_one_deal_and_keeps_both_dates_matchable(tmp_path, capsys):
+    """两行同一笔（两个日期）：分母一格；事件在**第二个**日期上（差 61 天）也必须算发现。"""
+    rows = [
+        {"company": "iRhythm Holdings", "target": "Vital Connect", "event_date": "2026-08-05", "split": "holdout"},
+        {"company": "iRhythm Holdings", "target": "Vital Connect", "event_date": "2026-10-05", "split": "holdout"},
+    ]
+    events = [{"event_id": "e1", "event_date": "2026-10-05", "published": "2026-10-05T00:00:00+00:00",
+               "detected": "2026-10-05T03:00:00+00:00", "acquirer": "iRhythm Holdings",
+               "target": "Vital Connect"}]
+    out = _run(tmp_path, rows, events, capsys)
+
+    assert "1/1" in out.replace(" ", ""), f"two filing dates are one deal:\n{out}"
+    assert "100.0%" in out, out
+    assert "0/2" not in out.replace(" ", ""), out
+    assert "2026-08-05 / 2026-10-05" in out, f"a reader must see both dates, untruncated:\n{out}"
+    assert "同一笔交易的两种写法 1 组" in out, out
+
+
 # --- 写入一侧：build_baseline._clean ---------------------------------------
 
 def test_clean_drops_fragments_and_merges_the_two_spellings():
@@ -143,6 +181,19 @@ def test_clean_drops_fragments_and_merges_the_two_spellings():
     assert [c for c, _ in targets].count("Haemonetics") == 1, targets
     assert [c for c, _ in targets].count("Merit Medical Systems") == 1, targets
     assert all("product rights" not in t and "real property" not in t for _, t in targets), targets
+
+
+def test_clean_keeps_both_rows_when_the_same_deal_has_two_filing_dates():
+    """写入侧不能把第二个日期并掉：差 >60 天的那条日期就再也匹配不上（iRhythm 08-05 / 10-05 正好 61 天）。"""
+    rows = [
+        {"company": "iRhythm Holdings", "target": "Vital Connect", "event_date": "2026-08-05",
+         "citation_url": "https://www.sec.gov/a.htm"},
+        {"company": "iRhythm Holdings", "target": "Vital Connect", "event_date": "2026-10-05",
+         "citation_url": "https://www.sec.gov/b.htm"},
+    ]
+    cleaned = bb._clean(rows)
+    assert len(cleaned) == 2, cleaned
+    assert sorted(r["event_date"] for r in cleaned) == ["2026-08-05", "2026-10-05"], cleaned
 
 
 def test_clean_keeps_the_row_with_a_date_and_an_htm_source():

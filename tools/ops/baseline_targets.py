@@ -219,10 +219,32 @@ def same_deal(left: object, right: object) -> bool:
 
 def same_deal_rows(company_a: object, target_a: object, date_a: object,
                    company_b: object, target_b: object, date_b: object) -> bool:
-    """两行基准是不是**同一笔交易的两种写法**：同一收购方（归一后相等）+ `same_target` + `same_deal`。"""
+    """两行基准是不是同一笔交易：同一收购方（归一后相等）+ `same_target` + `same_deal`。
+
+    2026-12-18 加一条：同一收购方 + **归一后完全相同的标的名**（`target_key` 相等，不是前缀）→ 同一笔，
+    **不再看日期窗口**。实测 `data/baseline/events_baseline_118.jsonl`（46 行，118 家独立企业）里有 3 对：
+
+        Stereotaxis, Inc. → Access Point Technologies EP   2024-09-30 / 2024-12-31（92 天）
+        Stereotaxis, Inc. → Robocath                       2026-04-14 / 2026-09-30（169 天）
+        iRhythm Holdings → Vital Connect                   2026-08-05 / 2026-10-05（**61 天**）
+
+    它们此前各占两格分母：46 行报成 40 笔，真实是 37 笔。三条里最短的一条差 61 天，只比 60 天窗口多一天
+    ——窗口是随手定的口径，不是事实；同一家公司在同一批申报里把同一笔交易写成「公告日」与「交割日」
+    （或 8-K 一份、10-Q 一份）比「同一家把同一家公司买下来两次」常见得多。
+    并掉之后**仍然量得到**这笔交易（组里两行的日期都拿去匹配，任一条 ±60 天命中即可），
+    而按两笔算会把这一笔的权重翻倍、把 37 笔的分母虚报成 40 笔。
+
+    前缀写法（`View Point` / `View Point Medical`）**不**适用这条：那两个键不同，仍要日期相差 ≤60 天
+    才算同一笔——`tests/test_baseline_targets_and_deal_grouping.py` 里
+    `test_two_real_deals_far_apart_in_time_both_stay_in_the_denominator` 守着它。
+    """
     if _company_key(company_a) != _company_key(company_b) or not _company_key(company_a):
         return False
-    return same_target(target_a, target_b) and same_deal(date_a, date_b)
+    if not same_target(target_a, target_b):
+        return False
+    if target_key(target_a) == target_key(target_b):
+        return True
+    return same_deal(date_a, date_b)
 
 
 def ambiguous_deals(deals: list[list[dict]]) -> list[list[list[dict]]]:
