@@ -950,7 +950,9 @@ def event_research(radar_db: str | Path, reference_db: str | Path, event_id: str
 
         def related(event_type: str, section_id: str, section_title: str, label: str) -> Section:
             if not names:
-                return _section(section_id, section_title, UNKNOWN, gap="没有实体名，无法检索相关活动")
+                return _section(section_id, section_title, UNKNOWN,
+                                gap="该事件只有监管机构/通告号，没有可用的厂商或公司实体名；"
+                                    "无法按实体名检索相关活动（这是通告信息边界，不是匹配失败）")
             total = 0
             hits: list[str] = []
             matched_name = ""
