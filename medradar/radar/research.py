@@ -966,9 +966,10 @@ def event_research(radar_db: str | Path, reference_db: str | Path, event_id: str
             if not total:
                 return _section(section_id, section_title, ABSENT,
                                 gap=f"事件台账里没有与这些实体名称匹配的{label}（名称可能未对齐，这是名称匹配不是身份确认）")
+            shown_name = matched_name or names[0]
             return _section(section_id, section_title, PRESENT,
-                            facts=[f"按实体名匹配到 {total} 条{label}（名称匹配，不是身份确认）"] + hits[:5],
-                            evidence=[{"table": "intel_event", "key": matched_name or names[0], "rows": total}])
+                            facts=[f"按实体名「{shown_name}」匹配到 {total} 条{label}（名称匹配，不是身份确认）"] + hits[:5],
+                            evidence=[{"table": "intel_event", "key": shown_name, "rows": total}])
 
         regulatory = related("regulatory_approval", "related_regulatory", "相关监管活动", "监管审批事件")
         safety = related("safety_event", "related_safety", "相关安全信号", "安全事件")

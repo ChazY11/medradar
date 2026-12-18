@@ -112,3 +112,4 @@ def test_related_evidence_key_uses_matched_owner_not_patent_id(tmp_path):
     related = {s.section_id: s for s in record.sections}["related_regulatory"]
     assert related.status == PRESENT
     assert related.evidence[0]["key"] == "Biosense Webster"
+    assert "Biosense Webster" in " ".join(related.facts)
