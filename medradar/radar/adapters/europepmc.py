@@ -197,7 +197,7 @@ class EuropePmcAdapter:
 
 
 def _plain_title(value: Any) -> str:
-    """Strip XHTML wrappers/entities from Europe PMC titles before storing."""
+    """Strip XHTML wrappers/entities from Europe PMC text before storing."""
     text = html.unescape(str(value or ""))
     text = re.sub(r"</?[A-Za-z][^>]*>", " ", text)
     text = re.sub(r"[\u200b\u200c\u200d\ufeff]", "", text)
@@ -223,9 +223,9 @@ def _record(raw: Mapping[str, Any]) -> RawRecord | None:
     journal_title = str(journal.get("title") or journal.get("medlineAbbreviation") or "").strip()
 
     authors, affiliations = _authors(raw)
-    abstract = " ".join(str(raw.get("abstractText") or "").split())
+    abstract = _plain_title(raw.get("abstractText") or "")
     keywords = [
-        str(value) for value in ((raw.get("keywordList") or {}).get("keyword") or [])
+        _plain_title(value) for value in ((raw.get("keywordList") or {}).get("keyword") or [])
         if value
     ]
     is_open_access = str(raw.get("isOpenAccess") or "").upper() == "Y"
