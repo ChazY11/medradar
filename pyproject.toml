@@ -39,12 +39,12 @@ include = ["medradar*"]
 
 [tool.setuptools.package-data]
 "medradar.product" = ["identity/*.json", "snapshot/*"]
-"medradar.radar" = ["library_data/manifest.json", "library_data/reports/*.html", "library_data/assets/*", "library_data/pdf/*.pdf"]
+"medradar.radar" = ["library_data/manifest.json", "library_data/reports/*.html", "library_data/assets/*", "library_data/pdf/*.pdf", "showcase_landing/static/*", "showcase_landing/static/assets/*"]
 
 # JSON config is knowledge, not code: install it next to the wheel so a pip
 # install is usable without the git checkout. `medradar.config` resolves this
-# `share/medradar/config` location; the demo snapshot rides along so
-# `medradar demo` also works from an installed copy (fully offline).
+# `share/medradar/config` location; the demo snapshot rides along so `medradar demo`
+# also works from an installed copy (fully offline).
 [tool.setuptools.data-files]
 "share/medradar/config" = ["config/*.json", "config/*.csv"]
 "share/medradar/docs" = ["docs/metrics.json"]
