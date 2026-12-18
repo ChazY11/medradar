@@ -198,7 +198,7 @@ def main():
         by_id = {item["id"]: item for item in payload["verdict"]["checks"]}
         pipeline["checks"] = [by_id[key] for key in
                               ("critical_sources", "watermark_legal", "scheduler_heartbeat",
-                               "acquisition_progress") if key in by_id]
+                               "acquisition_progress", "disk_space") if key in by_id]
         pipeline["state"] = _worst(pipeline["checks"])
         product["checks"] = [by_id[key] for key in
                              ("ledger_integrity", "ledger_writable", "upstream_lag",
