@@ -1,0 +1,13 @@
+{
+  "project": "US-MEDTECH-001-E",
+  "report_id": "10_china_rd_priorities",
+  "title": "中国医疗器械企业未来五至十年研发优先级：从热门赛道到可交付平台",
+  "as_of": "2026-12-18",
+  "companies": ["Chinese medical device manufacturers", "ICU and life-support developers", "interventional device teams", "sensor and consumable manufacturers", "research laboratories"],
+  "technology_domains": ["ICU workflow", "sensors and consumables", "multi-analyte biosensing", "pulsed field ablation", "intravascular lithotripsy", "specialty robotics", "renal denervation", "spectral imaging", "radioligand therapy", "autonomous science", "BCI"],
+  "evidence_cutoff": "2026-12-18",
+  "confidence": {"us_evidence_examples": "high_primary", "priority_scores": "analyst_rubric", "conditional_success_bands": "subjective_not_statistical_prediction", "china_recommendations": "conditional_on_company_assets"},
+  "source_files": ["report.md", "sources.csv", "key_data.csv", "signals.csv"],
+  "production_write": false,
+  "medradar_ingestion": {"schema": "medradar.external-research.v1", "recommended_collections": ["portfolio_signals", "fda_pma", "clinical_trials", "quality_recalls", "manufacturing", "product_utilization"]}
+}

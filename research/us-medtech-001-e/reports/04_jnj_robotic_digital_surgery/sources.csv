@@ -1,0 +1,23 @@
+source_id,title,publisher,published_at,accessed_at,url,source_type
+S01,FDA De Novo DEN250068 OTTAVA,FDA,2026-07-21,2026-12-18,https://www.accessdata.fda.gov/cdrh_docs/pdf25/DEN250068.pdf,regulatory_record
+S02,J&J Receives FDA Market Authorization for OTTAVA,J&J,2026-07-22,2026-12-18,https://www.jnj.com/media-center/press-releases/johnson-johnson-receives-fda-market-authorization-in-the-u-s-for-its-ottava-robotic-surgical-system,company_announcement
+S03,First Commercial Installation of OTTAVA at Memorial Hermann,J&J,2026-11-19,2026-12-18,https://www.jnj.com/media-center/press-releases/johnson-johnson-announces-first-commercial-installation-of-the-ottava-robotic-surgical-system-at-memorial-hermann-health-system,company_announcement
+S04,J&J Announces Pivotal Clinical Study Results for OTTAVA,J&J,2026-05-05,2026-12-18,https://www.jnj.com/media-center/press-releases/johnson-johnson-announces-pivotal-clinical-study-results-for-a-new-soft-tissue-surgical-robotic-system,company_clinical_announcement
+S05,J&J MedTech Announces Completion of First OTTAVA Cases,J&J,2025-04-14,2026-12-18,https://www.jnj.com/media-center/press-releases/johnson-johnson-medtech-announces-completion-of-first-cases-with-ottava-robotic-surgical-system,company_clinical_announcement
+S06,J&J Submits OTTAVA to FDA,J&J,2026-01-07,2026-12-18,https://www.jnj.com/media-center/press-releases/johnson-johnson-submits-ottava-robotic-surgical-system-to-the-u-s-food-and-drug-administration,company_regulatory_announcement
+S07,J&J 2025 Form 10-K,SEC / J&J,2026-02-11,2026-12-18,https://www.sec.gov/Archives/edgar/data/200406/0000200406-26-000016-index.html,sec_filing
+S08,J&J 2025 Form 10-K Fortis litigation note,SEC / J&J,2026-02-11,2026-12-18,https://www.sec.gov/Archives/edgar/data/200406/000020040626000016/R29.htm,sec_filing
+S09,Intuitive 2025 Annual Report,SEC / Intuitive,2026-02-06,2026-12-18,https://www.sec.gov/Archives/edgar/data/1035267/000103526726000025/a2025_annualreportxv4.pdf,sec_filing
+S10,Intuitive Q3 2026 Results,SEC / Intuitive,2026-10-20,2026-12-18,https://www.sec.gov/Archives/edgar/data/1035267/000103526726000067/q326ex-991earningsrelease.htm,sec_filing
+S11,J&J Completes Acquisition of Auris Health,J&J,2019-04-01,2026-12-18,https://www.jnj.com/media-center/press-releases/johnson-johnson-announces-completion-of-acquisition-of-auris-health-inc,company_announcement
+S12,J&J Announces MONARCH QUEST 3,J&J,2026-08-17,2026-12-18,https://www.jnj.com/media-center/press-releases/johnson-johnson-announces-monarch-quest-3-advancing-the-latest-in-robotically-assisted-bronchoscopy,company_regulatory_announcement
+S13,DePuy Synthes Introduces VELYS AutoPlan,DePuy Synthes,2026-11-05,2026-12-18,https://www.jnjmedtech.com/en-US/news-events/depuy-synthes-introduces-velys-robotic-assisted-solution-autoplan-advance-patient,company_announcement
+S14,VELYS Robotic-Assisted Solution,DePuy Synthes,2025-10-01,2026-12-18,https://www.jnjmedtech.com/en-US/product/velys-robotic-assisted-solution,manufacturer_product_record
+S15,POLYPHONIC Digital Ecosystem Overview,J&J MedTech,2026-08-01,2026-12-18,https://www.jnjmedtech.com/en-US/products/digital/polyphonic-digital-ecosystem/overview/,manufacturer_product_record
+S16,POLYPHONIC for OTTAVA,J&J MedTech,2026-07-22,2026-12-18,https://www.jnjmedtech.com/en-US/products/digital/polyphonic-digital-ecosystem/ottava/,manufacturer_product_record
+S17,J&J Launches DUALTO Energy System,J&J,2025-03-25,2026-12-18,https://www.jnj.com/media-center/press-releases/johnson-johnson-medtech-launches-the-dualto-energy-system-for-use-across-surgical-treatment-approaches,company_announcement
+S18,J&J Launches ETHICON 4000 Stapler,J&J,2025-06-16,2026-12-18,https://www.jnj.com/media-center/press-releases/johnson-johnson-launches-the-ethicon-4000-stapler-for-elevated-surgical-experience-and-the-most-secure-staple-line-yet1,company_announcement
+S19,J&J to Acquire Shockwave Medical,J&J,2024-04-05,2026-12-18,https://www.jnj.com/media-center/press-releases/johnson-johnson-to-acquire-shockwave-medical,company_announcement
+S20,J&J Q3 2026 CEO and CFO Prepared Remarks,J&J,2026-10-13,2026-12-18,https://www.jnj.com/media-center/press-releases/johnson-johnson-q3-2026-earnings-ceo-and-cfo-prepared-remarks,company_results
+S21,J&J OTTAVA Development Timeline and Delay,Fierce Biotech,2023-11-07,2026-12-18,https://www.fiercebiotech.com/medtech/jj-medtech-aims-put-ottava-surgical-robot-us-clinical-trials-late-2024,secondary_reporting
+S22,Delaware Supreme Court Earnout Decision Analysis,Harvard Corporate Governance / Fried Frank,2026-02-10,2026-12-18,https://corpgov.law.harvard.edu/2026/02/10/drafting-guidance-from-delaware-supreme-court-on-earnouts-efforts-obligations-and-fraud/,legal_analysis

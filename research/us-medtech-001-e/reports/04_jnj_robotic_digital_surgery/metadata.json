@@ -1,0 +1,13 @@
+{
+  "project": "US-MEDTECH-001-E",
+  "report_id": "04_jnj_robotic_digital_surgery",
+  "title": "J&J MedTech：OTTAVA 获批后的机器人与数字外科战略",
+  "as_of": "2026-12-18",
+  "companies": ["Johnson & Johnson MedTech", "Intuitive Surgical", "Auris Health", "Ethicon", "DePuy Synthes", "Shockwave Medical", "Abiomed"],
+  "technology_domains": ["soft tissue surgical robotics", "robotic bronchoscopy", "orthopedic robotics", "surgical data ecosystems", "advanced energy", "surgical stapling", "acquisition integration"],
+  "evidence_cutoff": "2026-12-18",
+  "confidence": {"regulatory_status": "high_fda", "commercial_stage": "high_first_install_only", "financial_figures": "high_sec", "competitive_future": "medium"},
+  "source_files": ["report.md", "sources.csv", "key_data.csv", "signals.csv"],
+  "production_write": false,
+  "medradar_ingestion": {"schema": "medradar.external-research.v1", "recommended_collections": ["fda_de_novo", "fda_510k", "sec_10k", "company_ir", "litigation", "clinical_trials", "product_utilization"]}
+}

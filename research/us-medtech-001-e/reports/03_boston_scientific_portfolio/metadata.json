@@ -1,0 +1,13 @@
+{
+  "project": "US-MEDTECH-001-E",
+  "report_id": "03_boston_scientific_portfolio",
+  "title": "Boston Scientific：从连续并购到心血管平台组合的商业化验收",
+  "as_of": "2026-12-18",
+  "companies": ["Boston Scientific", "FARAPULSE", "Axonics", "Bolt Medical", "SoniVie", "Nalu Medical", "Intera Oncology", "Penumbra", "HeartFlow"],
+  "technology_domains": ["pulsed field ablation", "left atrial appendage closure", "intravascular lithotripsy", "renal denervation", "neuromodulation", "mechanical thrombectomy", "interventional oncology"],
+  "evidence_cutoff": "2026-12-18",
+  "confidence": {"financial_segments": "high_sec", "acquisition_terms": "high_official", "asset_level_causality": "medium_low", "future_pipeline": "medium"},
+  "source_files": ["report.md", "sources.csv", "key_data.csv", "signals.csv"],
+  "production_write": false,
+  "medradar_ingestion": {"schema": "medradar.external-research.v1", "recommended_collections": ["sec_10k", "sec_10q", "fda_pma", "fda_510k", "fda_recalls", "company_ir", "clinical_trials"]}
+}

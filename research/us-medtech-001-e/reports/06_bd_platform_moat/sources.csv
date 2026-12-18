@@ -1,0 +1,25 @@
+source_id,title,publisher,published_at,accessed_at,url,source_type
+S01,BD FY2026 Form 10-K,SEC / BD,2026-11-24,2026-12-18,https://investors.bd.com/sec-filings/all-sec-filings/content/0000010795-26-000039/bdx-20260930.htm,sec_filing
+S02,BD Fourth Quarter and Full Year FY2026 Results,BD,2026-11-05,2026-12-18,https://investors.bd.com/news-events/press-releases/detail/984/bd-reports-fourth-quarter-and-full-year-fiscal-2026-financial-results,company_results
+S03,BD FY2026 Results Exhibit 99.1,SEC / BD,2026-11-05,2026-12-18,https://www.sec.gov/Archives/edgar/data/10795/000162828026070511/ex9919302026.htm,sec_filing
+S04,BD Completes Combination of BDS with Waters,BD,2026-02-09,2026-12-18,https://news.bd.com/2026-02-09-BD-Completes-Combination-of-Biosciences-Diagnostic-Solutions-Business-with-Waters-Corporation,company_announcement
+S05,BD Announces Intent to Separate BDS,BD,2025-02-05,2026-12-18,https://investors.bd.com/news-events/press-releases/detail/875/bd-announces-intent-to-separate-biosciences-and-diagnostic-solutions-business-to-enhance-focus-drive-growth-and-unlock-value,company_announcement
+S06,Accelerating the New BD Strategy Form 425,SEC / BD,2025-07-14,2026-12-18,https://investors.bd.com/sec-filings/all-sec-filings/content/0001193125-25-158412/d41030d425.htm,sec_filing
+S07,BD FY2024 Form 10-K Parata and Critical Care,SEC / BD,2024-11-27,2026-12-18,https://investors.bd.com/sec-filings/all-sec-filings/content/0000010795-24-000084/0000010795-24-000084.pdf,sec_filing
+S08,BD Q2 FY2025 Results and HemoSphere Alta,BD,2025-05-01,2026-12-18,https://investors.bd.com/news-events/press-releases/detail/885/bd-reports-second-quarter-fiscal-2025-financial-results,company_results
+S09,BD Advances Intelligent Robotics at Fairview,BD,2026-09-14,2026-12-18,https://news.bd.com/2026-09-14-BD-Advances-Intelligent-Robotics-to-Transform-the-Future-of-Pharmacy-Care-at-Fairview,company_commercial_announcement
+S10,Infusion Set Recall BD Alaris Pump Infusion Sets,FDA,2026-10-14,2026-12-18,https://www.fda.gov/medical-devices/medical-device-recalls-and-early-alerts/infusion-set-recall-bd-and-carefusion-303-inc-remove-bd-alaris-pump-infusion-sets,regulatory_recall
+S11,Class 1 Device Recall BD Alaris Pump Module 8100,FDA,2025-11-20,2026-12-18,https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfres/res.cfm?id=216289,regulatory_recall
+S12,Class 2 Device Recall BD Alaris Pump Module 8100,FDA,2026-01-29,2026-12-18,https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfRES/res.cfm?id=216847,regulatory_recall
+S13,BD and US Government Launch Manufacturing Partnership,BD,2026-10-06,2026-12-18,https://news.bd.com/2026-10-06-BD-and-U-S-Government-Launch-Landmark-Partnership-to-Expand-U-S-Manufacturing-and-Strengthen-Americas-Healthcare-Resilience,company_policy_announcement
+S14,BD Pledges 19 Billion US Investment in Deal with Government,Reuters via Yahoo Finance,2026-10-06,2026-12-18,https://sg.finance.yahoo.com/news/becton-dickinson-invest-19-billion-104830889.html,news_reporting
+S15,BD Announces 110 Million for Biologic Drug Supply Chain,BD,2026-01-13,2026-12-18,https://news.bd.com/2026-01-13-BD-Announces-110-Million-to-Support-U-S-Pharmaceutical-Supply-Chain-for-Biologic-Drugs,company_investment
+S16,BD to Invest 35 Million in PosiFlush Manufacturing,BD,2025-08-04,2026-12-18,https://investors.bd.com/news-events/press-releases/detail/897/bd-to-invest-35-million-in-nebraska-facility-to-expand-prefilled-flush-syringe-manufacturing-to-support-u-s-health-care,company_investment
+S17,BD FY2025 Form 10-K,SEC / BD,2025-11-25,2026-12-18,https://investors.bd.com/sec-filings/all-sec-filings/content/0000010795-25-000099/bdx-20250930.htm,sec_filing
+S18,BD FY2023 Form 10-K Parata Integration,SEC / BD,2023-11-21,2026-12-18,https://investors.bd.com/sec-filings/all-sec-filings/content/0000010795-23-000098/0000010795-23-000098.pdf,sec_filing
+S19,BD Q4 FY2026 Earnings Call Highlights,GuruFocus,2026-11-06,2026-12-18,https://www.gurufocus.com/news/9177962/becton-dickinson-co-bdx-q4-2026-earnings-call-highlights-strong-q4-beat-19-billion-us-investment-deal-and-cautious-fiscal-2027-outlook,earnings_call_secondary
+S20,BD Hypak for Biotech Glass Prefillable Syringe,BD,2026-01-01,2026-12-18,https://www.bd.com/en-us/products-and-solutions/products/product-families/hypak-for-biotech-glass-prefillable-syringe,manufacturer_product_record
+S21,BD Mike Garrison Retirement and BioPharma Reporting,BD,2026-07-22,2026-12-18,https://news.bd.com/2026-07-22-Mike-Garrison-to-Retire-from-BD,company_organization
+S22,BD FY2023 Results Parata and Pharmacy Automation,BD,2023-11-09,2026-12-18,https://news.bd.com/2023-11-09-BD-Reports-Fourth-Quarter-and-Full-Year-Fiscal-2023-Financial-Results,company_results
+S23,BD FY2025 Q1 Results and New BD Revenue Model,SEC / BD,2025-02-05,2026-12-18,https://investors.bd.com/sec-filings/all-sec-filings/content/0000010795-25-000019/0000010795-25-000019.pdf,sec_filing
+S24,BD Vmax 160 Product Deployment Supplement,BD,2026-09-14,2026-12-18,https://news.bd.com/2026-09-14-BD-Advances-Intelligent-Robotics-to-Transform-the-Future-of-Pharmacy-Care-at-Fairview,company_product_record

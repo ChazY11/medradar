@@ -1,0 +1,13 @@
+{
+  "project": "US-MEDTECH-001-E",
+  "report_id": "09_next_generation_platforms",
+  "title": "美国医疗器械下一代技术平台：证据强度、进入障碍与失败路径",
+  "as_of": "2026-12-18",
+  "companies": ["Boston Scientific", "Medtronic", "Johnson & Johnson", "Intuitive Surgical", "GE HealthCare", "Abbott", "Dexcom", "Danaher", "Novartis", "BMS", "Field Medical", "Stryker", "Synchron", "Neuralink"],
+  "technology_domains": ["pulsed field ablation", "intravascular lithotripsy", "radioligand therapy", "neuromodulation", "renal denervation", "multi-analyte sensing", "photon-counting CT", "surgical robotics", "autonomous science", "brain-computer interface"],
+  "evidence_cutoff": "2026-12-18",
+  "confidence": {"platform_evidence_examples": "high_primary", "scores": "analyst_rubric_not_measurement", "future_rank": "medium_falsifiable", "bci": "early_watchlist_only"},
+  "source_files": ["report.md", "sources.csv", "key_data.csv", "signals.csv"],
+  "production_write": false,
+  "medradar_ingestion": {"schema": "medradar.external-research.v1", "recommended_collections": ["fda_pma", "fda_de_novo", "fda_510k", "clinical_trials", "cms_payment", "sec_10k", "company_ir"]}
+}
