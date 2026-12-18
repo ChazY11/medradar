@@ -133,6 +133,8 @@ footer{border-top:1px solid var(--line);margin-top:46px;padding:24px 0 36px;colo
 /* ---------------------------------------------------------------- research center */
 .library-toc{display:block;margin:0;padding:0;width:auto;font-size:inherit}
 .library-toc ol{display:block}
+.library-toc a{overflow-wrap:anywhere}
+@media(max-width:380px){.library-toc ol{columns:1}}
 
 .library-head{padding-top:34px}
 .library-tabs{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 18px}
@@ -153,6 +155,12 @@ footer{border-top:1px solid var(--line);margin-top:46px;padding:24px 0 36px;colo
 @media(max-width:900px){.feature-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){.feature-grid{grid-template-columns:1fr}.feature-card{min-height:0}.library-tabs{flex-wrap:nowrap;overflow-x:auto;padding-bottom:3px}.library-tabs a{white-space:nowrap}}
 
+.front-search button{white-space:nowrap;flex:0 0 auto}
+@media(max-width:760px){
+  .library-side{max-height:220px;overflow:auto;padding:10px 14px}
+  .library-toc ol{columns:2;column-gap:16px}
+  .library-toc li{break-inside:avoid}
+}
 /* ---------------------------------------------------------------- directory / discover */
 .dir-head{padding:34px 0 8px;border-bottom:1px solid var(--line);margin-bottom:20px}
 .dir-head .kicker{font-family:var(--mono);font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
@@ -180,6 +188,9 @@ footer{border-top:1px solid var(--line);margin-top:46px;padding:24px 0 36px;colo
 .discover-card h2{font-size:20px;border:0;margin:6px 0 6px;padding:0}
 .discover-card p{font-size:13px;color:var(--muted);margin:0 0 12px}
 .discover-card .go{font-size:12.5px;color:var(--accent-ink);font-weight:650}
+.discover-links{display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:10px}
+.discover-links a{font-size:12.5px;font-weight:650;color:var(--accent-ink);text-decoration:none}
+.discover-links a:hover{text-decoration:underline}
 
 /* ---------------------------------------------------------------- mobile */
 @media(max-width:900px){
@@ -188,6 +199,7 @@ footer{border-top:1px solid var(--line);margin-top:46px;padding:24px 0 36px;colo
   .showcase-route:first-child{border-top:0;padding-top:6px}
   .dir-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
+@media(max-width:900px){table{display:block;overflow-x:auto;max-width:100%;width:100%;-webkit-overflow-scrolling:touch}}
 @media(max-width:760px){
   body{font-size:15px}
   .wrap{padding-left:16px;padding-right:16px}

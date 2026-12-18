@@ -194,13 +194,17 @@ def discover_body(q: str) -> str:
     cat_html = ""
     for item in categories[:4]:
         codes = item.get("codes") or []
-        first = str(codes[0]) if codes else ""
+        label = str(item.get("label") or "")
+        links = "".join(
+            f'<a href="/code?code={quote(str(c))}&from_category={quote(label)}">查看 {_e(str(c))} 产品码 →</a>'
+            for c in codes
+        )
         cat_html += (
-            f'<a class="discover-card" href="/code?code={quote(first)}&from_category={quote(str(item.get("label") or ""))}">'
+            f'<div class="discover-card">'
             f'<div class="k">产品品类 · FDA 产品码 {_e(" / ".join(str(c) for c in codes))}</div>'
-            f'<h2>{_e(item.get("label") or "")}</h2>'
+            f'<h2>{_e(label)}</h2>'
             f'<p>{_e(item.get("english") or "")}：查看该品类下的器械、批文、规格与失效记录。</p>'
-            f'<div class="go">打开品类页面 →</div></a>'
+            f'<div class="discover-links">{links}</div></div>'
         )
     cards = co_html + cat_html
     if not cards:
