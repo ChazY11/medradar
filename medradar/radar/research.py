@@ -953,29 +953,26 @@ def event_research(radar_db: str | Path, reference_db: str | Path, event_id: str
                 return _section(section_id, section_title, UNKNOWN,
                                 gap="该事件只有监管机构/通告号，没有可用的厂商或公司实体名；"
                                     "无法按实体名检索相关活动（这是通告信息边界，不是匹配失败）")
-            total = 0
-            hits: list[str] = []
+            matches: dict[str, tuple[str, str]] = {}
             matched_name = ""
             for name in names[:4]:
                 like = f"%{name}%"
-                count = radar.execute(
-                    "SELECT count(*) FROM intel_event WHERE event_type = ? AND event_id != ?"
-                    " AND (title LIKE ? OR entities_json LIKE ?)",
-                    (event_type, event_id, like, like)).fetchone()[0]
-                if not count:
+                rows = radar.execute(
+                    "SELECT event_id, event_date, title FROM intel_event WHERE event_type = ? AND event_id != ?"
+                    " AND (title LIKE ? OR entities_json LIKE ?)"
+                    " ORDER BY COALESCE(event_date, first_detected_at) DESC",
+                    (event_type, event_id, like, like)).fetchall()
+                if not rows:
                     continue
                 if not matched_name:
                     matched_name = name
-                total += int(count)
-                for match in radar.execute(
-                        "SELECT event_id, event_date, title FROM intel_event WHERE event_type = ? AND event_id != ?"
-                        " AND (title LIKE ? OR entities_json LIKE ?)"
-                        " ORDER BY COALESCE(event_date, first_detected_at) DESC LIMIT 4",
-                        (event_type, event_id, like, like)):
-                    line = (f"{match['event_date'] or '日期不明'} · {str(match['title'])[:100]}"
-                            f" · 事件 {match['event_id']}")
-                    if line not in hits:
-                        hits.append(line)
+                for match in rows:
+                    eid = str(match["event_id"] or "")
+                    if eid and eid not in matches:
+                        matches[eid] = (str(match["event_date"] or ""), str(match["title"] or ""))
+            total = len(matches)
+            hits = [f"{date or '日期不明'} · {title[:100]} · 事件 {eid}"
+                    for eid, (date, title) in matches.items()]
             if not total:
                 return _section(section_id, section_title, ABSENT,
                                 gap=f"事件台账里没有与这些实体名称匹配的{label}（名称可能未对齐，这是名称匹配不是身份确认）")
