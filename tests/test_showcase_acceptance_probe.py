@@ -1,3 +1,5 @@
+"""Tests for tools/showcase_acceptance.py (SHOWCASE-001 public probe)."""
+
 from tools.showcase_acceptance import ROUTES, QUERIES, page_ok, title_of
 
 def test_showcase_probe_covers_founder_routes_and_queries():
