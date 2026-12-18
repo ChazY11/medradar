@@ -34,6 +34,7 @@ def test_ledger_event_reads_intel_event_and_renders_page(tmp_path):
                              layout=lambda title, body, active="": body)
     assert "Acme Medical 获 NIH 资助" in html
     assert "类别：投资（investment）" in html
+    assert '<a href="/research?kind=event&amp;type=investment">同类事件研究 →</a>' in html
     assert "Acme Medical" in html
     assert f'<a href="/research/{EVENT_ID}">查看研究记录 →</a>' in html
     assert '<a href="https://reporter.nih.gov/project-details/1" rel="noopener">原文链接</a>' in html

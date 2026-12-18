@@ -34,6 +34,7 @@ import json
 import re
 import sqlite3
 from pathlib import Path
+from urllib.parse import quote
 from typing import Any, Mapping, Sequence
 
 from .paths import radar_paths
@@ -438,6 +439,7 @@ def ledger_event_page(event: Mapping[str, Any], *, research_href: str = "", layo
     except Exception:  # noqa: BLE001 - the event page must render without the research UI
         kind_label = ""
     kind_text = f"{kind_label}（{kind}）" if kind_label else kind
+    kind_href = f"/research?kind=event&type={quote(kind)}" if kind else ""
     facts = [f"日期：{date} · 类别：{kind_text} · 来源：{source}"
              f"重要度：{importance if importance is not None else '未记录'}"]
     if event.get("summary"):
@@ -466,6 +468,7 @@ def ledger_event_page(event: Mapping[str, Any], *, research_href: str = "", layo
             extra_fields = '<section class="card"><h2>关键字段</h2><p class="small">' + " · ".join(pairs) + '</p></section>'
     body = (f'<p class="small muted">情报编号 <code>{esc(event_id)}</code>'
             + (f' · <a href="{esc(research_href)}">查看研究记录 →</a>' if research_href else '')
+            + (f' · <a href="{esc(kind_href)}">同类事件研究 →</a>' if kind_href else '')
             + f' · 来源 {esc(source)}</p>'
             + f'<h1>{esc(title)}</h1>'
             + '<section class="card"><h2>事件台账</h2><ul>'
