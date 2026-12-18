@@ -1,9 +1,9 @@
 # SHOWCASE-001 — Production Engineering Status
 
-Updated: 2026-12-19 02:45 CST
+Updated: 2026-12-19 02:56 CST (post-freeze stable verification)
 
 ## Current production
-- GitHub main / deployed SHA: `df729609df9325be49afe0657eb5069081f0b528` (deployed 2026-12-19T02:37:57+08:00).
+- Production deployed SHA: `df729609df9325be49afe0657eb5069081f0b528` (deployed 2026-12-19T02:37:57+08:00). GitHub main also includes later docs/acceptance commit `9ce0242b3c09b5c3e464bc62749127beb5b6b334` (not deployed; freeze active).
 - SHOWCASE-001 发布冻结已启用：`/srv/medradar/radar/SHOWCASE_DEPLOY_FREEZE` 存在；验证一次测试部署 exit 9、DEPLOYED_SHA 未变、Web 未重启。统一发布负责人通过 `MEDRADAR_SHOWCASE_RELEASE=1` 或移除文件解除。
 - Public entry: https://medradar.icu → Caddy (80/443) → Python FastAPI `medradar-radar-web` on 127.0.0.1:8791; also local `medradar-web` on 8787.
 
@@ -19,17 +19,20 @@ Updated: 2026-12-19 02:45 CST
 - **Resource pressure**: at 02:29 load average 4.58 (2 vCPU); vmstat iowait 31–40%; web MemoryCurrent ≈1.02GB / MemoryHigh=1000M, peak 1.049GB; scheduler `radar watch --interval 300 --no-ai` ≈30–48% CPU and can take up to 120s to stop (long cycle; systemd SIGKILL at timeout); disk 94% → 91% after removing stale /tmp artifacts (formal backups untouched).
 - **Startup/cycle contention**: `medradar-warm.service` cold warms heavy pages (and runs after deploy); scheduler cycle + warm + deployment restarts overlap on 2 vCPU and 3.5GB SQLite, causing 5–15s requests. After warm, same routes are fast; the root of intermittent latency is repeated cold restarts + IO/CPU contention.
 
+## Emergency operations (reversible, local to production)
+- `/etc/cron.d/medradar-showcase-tmp-prune` + `/usr/local/sbin/medradar-showcase-tmp-prune.sh` installed 02:54 CST: every 5 minutes calls deployed `reclaim_disk.prune_tmp_release('/tmp', min_age_seconds=300)`, only matching `rel-*` / `src-*.tgz` / `release-*.tgz` / `atlas-deploy-*`; never touches DB or formal backups. Current cron active; manual run removed 19 stale items / 1.697 GB, disk 90% / 6.2 GiB free, radar-health `disk_space=PASS`. Rollback: remove both files.
+
 ## Changes shipped (infrastructure)
 - `tools/warm_pages.py`: add `/research` and `/device?query=Medtronic` to post-deploy warm list; deployed in df729609. Warm journal confirms `/research` 8.26s and `/device?query=Medtronic` 4.69s were warmed successfully before first reader.
 - `tools/deploy_release.sh`: SHOWCASE-001 发布冻结守卫（`/srv/medradar/radar/SHOWCASE_DEPLOY_FREEZE`）；存在时拒绝非回滚部署（exit 9），统一发布负责人通过 `MEDRADAR_SHOWCASE_RELEASE=1` 或移除冻结文件解除。生产已部署并验证 guard_rc=9、DEPLOYED_SHA 未变、Web 未重启。
 - `tools/showcase_acceptance.py`: 正式公网验收探针（13 主导航 + 10 查询 + 详情页 + 内部 PDF/SVG + 来源外链，校验标题/正文/错误标记与耗时，输出 JSON）。
 
 ## Acceptance probes (formal probe, 2026-12-19 02:40–02:44 CST, public HTTPS)
-- Report: `docs/showcase-001/showcase-acceptance-20261219T0240Z.json`.
-- Routes: 13/13 ok; no HTTP 5xx; all titles/bodies valid. Slow >2s: none in this run.
-- Queries: 10/10 HTTP 200 valid pages; slow >2s: GE HealthCare 3.23s, Philips 2.72s, Voluson 2.47s.
+- Report: `docs/showcase-001/showcase-acceptance-20261219T0240Z.json` (refreshed 02:55 CST after freeze).
+- Routes: 13/13 ok; no slow >2s; all titles/bodies valid. No HTTP 5xx since 02:38 CST; web has stayed active with no restart since 02:38:02 CST; deploy_history unchanged after df729609.
+- Queries: 10/10 HTTP 200 valid pages; slow >2s in latest run: Philips 2.52s, Mindray 2.69s, Voluson 2.49s; other 7 under 2s.
 - Mixed Chinese queries still drop category/specifier: 美敦力 吻合器 → /company?q=Medtronic&alias=美敦力 (吻合器 not retained); 强生 超声刀 → /company?q=Johnson&alias=强生 (超声刀 not retained). Known P1 #1060, open PR #940.
-- Details: /device?query=K213799, /device?query=P200029, /library/A01 3/3 ok.
+- Details: /device?query=K213799, /device?query=P200029, /library/A01 3/3 ok; low-concurrency probe 30 requests had 0 5xx/errors, P50 1.04s, P95 3.24s, max 3.40s.
 - Assets: /library/assets/pdf/A01.pdf and A02_evidence.svg 2/2 ok (PDF 4.97s).
 - Source link sample: medtechdive.com returns HTTP 403 to probe (external site bot protection); recorded as external-source risk, not MedRadar outage.
 - Earlier public probe (after warm): / 684ms, /daily 735ms, /research 1111ms, /map 1349ms, /compare 719ms, /device 1090ms, /sources 4424ms.
@@ -39,6 +42,7 @@ Updated: 2026-12-19 02:45 CST
 2. **Disk** 91% used (~5.3 GiB free): enough for demo but critical threshold is near; do not delete formal backups; prune stale `/tmp` deploy artifacts only.
 3. **Search condition retention** (P1 #1060): mixed Chinese queries drop category/specifier; product lane owner should land #940 or equivalent before demo.
 4. **External source link** medtechdive.com sample returns 403 to automated probe; browser may pass, but verify manually before demo.
+5. **Disk** currently 90% used / 6.2 GiB free (health PASS); cron prunes stale tmp every 5 min. Avoid deleting formal backups.
 4. Scheduler 120s stop timeout / long watch cycles can delay restarts; background load should be kept low during demo (do not disable necessary collection).
 
 ## Rollback
