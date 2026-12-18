@@ -66,6 +66,8 @@ def diff_reports(current: dict, baseline: dict) -> dict:
             key + "_delta": _number(cur, key) - _number(base, key)
             for key in ("records", "facts_total", "gaps_total", "evidence_total")
         }
+        if "sections" not in base:
+            continue
         cur_sections = {str(s.get("id")): s for s in (cur.get("sections") or []) if isinstance(s, dict)}
         base_sections = {str(s.get("id")): s for s in (base.get("sections") or []) if isinstance(s, dict)}
         section_delta = {}

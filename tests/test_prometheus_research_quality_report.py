@@ -50,3 +50,12 @@ def test_diff_reports_handles_simplified_baseline_and_sections():
     assert diff["summary"]["all"]["evidence_total_delta"] == 2
     assert diff["sections"]["all"]["identity"]["present_delta"] == 1
     assert diff["event_types"] == {"procurement_award": 2, "safety_event": 1}
+
+
+def test_diff_reports_skips_sections_when_baseline_lacks_them():
+    current = {"all": {"records": 2, "facts_total": 2, "gaps_total": 0, "evidence_total": 0,
+                         "sections": [{"id": "identity", "present": 2, "absent": 0, "unknown": 0}]}}
+    baseline = {"all": {"records": 1, "facts": 1, "gaps": 0, "evidence": 0}}
+    diff = diff_reports(current, baseline)
+    assert diff["sections"] == {}
+    assert diff["summary"]["all"]["records_delta"] == 1
