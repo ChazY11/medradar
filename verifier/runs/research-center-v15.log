@@ -1,0 +1,65 @@
+
+timestamp=2026-12-18T18:44:29.208931+00:00
+command=/usr/local/bin/python3 verifier/v15/verify.py
+exit_code=1
+values=checks=30 passed=14 failed=16 reports=36 items=36; initial baseline; v15 title comparison also flagged B03,E04
+
+timestamp=2026-12-18T18:45:30.627478+00:00
+command=/usr/local/bin/python3 verifier/v16/verify.py
+exit_code=1
+values=checks=30 passed=15 failed=15 reports=36 items=36; corrected HTML entity title comparison
+
+timestamp=2026-12-18T18:51:34.624487+00:00
+command=/usr/local/bin/python3 verifier/v16/verify.py
+exit_code=1
+values=checks=30 passed=29 failed=1 reports=36 items=36; quality-truth check matched a negated peer-review phrase
+
+timestamp=2026-12-18T18:52:24.598937+00:00
+command=/usr/local/bin/python3 verifier/v16/verify.py
+exit_code=0
+values=checks=30 passed=30 failed=0 reports=36 items=36
+
+timestamp=2026-12-18T18:55:55.898669+00:00
+command=/usr/local/bin/python3 verifier/v16/verify.py
+exit_code=0
+values=checks=30 passed=30 failed=0 reports=36 items=36
+
+timestamp=2026-12-18T19:01:30Z
+command=playwright-cli run-code --filename=verifier/v16/browser.js
+exit_code=1
+values=browser harness ReferenceError require is not defined before checks
+
+timestamp=2026-12-18T19:02:00Z
+command=playwright-cli run-code --filename=verifier/v16/browser.js
+exit_code=1
+values=browser harness dynamic import unsupported before checks
+
+timestamp=2026-12-18T19:02:04.225Z
+command=playwright-cli run-code --filename=verifier/v16/browser.js
+exit_code=1
+values={"checks":51,"passed":50,"failed":1,"screenshots":12,"errors":0}; async clipboard feedback read before completion
+
+timestamp=2026-12-18T19:04:06.367Z
+command=playwright-cli run-code --filename=verifier/v16/browser.js
+exit_code=0
+values={"checks":52,"passed":52,"failed":0,"screenshots":13,"errors":0}
+
+timestamp=2026-12-18T19:06:15.743449+00:00
+command=python3 docs/showcase-001/pdf_audit.py
+exit_code=0
+values=reports=36 pages=323 errors=0 warnings=36 sheets=6; initial audit lacked near-empty-tail detection
+
+timestamp=2026-12-18T19:07:30.166843+00:00
+command=python3 docs/showcase-001/pdf_audit.py
+exit_code=0
+values=reports=36 pages=323 errors=0 warnings=44 sheets=6; detected 8 near-empty final pages
+
+timestamp=2026-12-18T19:11:42.452498+00:00
+command=/usr/local/bin/python3 verifier/v16/verify.py
+exit_code=0
+values=checks=30 passed=30 failed=0 reports=36 items=36
+
+timestamp=2026-12-18T19:12:00.110Z
+command=playwright-cli run-code --filename=verifier/v16/browser.js
+exit_code=0
+values={"checks":52,"passed":52,"failed":0,"screenshots":13,"errors":0}

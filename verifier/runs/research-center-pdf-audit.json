@@ -1,0 +1,20 @@
+{
+  "summary_only": true,
+  "timestamp": "2026-12-18T19:07:30.166843+00:00",
+  "command": "python3 docs/showcase-001/pdf_audit.py",
+  "reports": 36,
+  "pages": 323,
+  "errors": [],
+  "blank_pages": 0,
+  "title_mismatches": 0,
+  "footer_page_number_errors": 0,
+  "source_or_limitation_missing": 0,
+  "raster_images": 20,
+  "low_dpi_images": 0,
+  "embedded_cjk_fonts": true,
+  "near_empty_final_pages": {"B04": 77, "B05": 92, "B07": 77, "B08": 77, "B09": 77, "B10": 77, "D03": 77, "E05": 77},
+  "systemic_warning": "后续页无重复报告标题页眉；仅有报告号与页码页脚",
+  "contact_sheets": 6,
+  "scope": "全部PDF全页文本/字体/页脚/空白页/栅格DPI/矢量绘制检查；全部首页与末页联系表；A01/B01/D01/E01高分辨率首页。未逐页人工校对全部语义与分页美学。",
+  "full_results_regenerate_with": "python3 docs/showcase-001/pdf_audit.py"
+}

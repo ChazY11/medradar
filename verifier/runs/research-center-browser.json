@@ -1,0 +1,12 @@
+{
+  "summary_only": true,
+  "timestamp": "2026-12-18T19:12:00.110Z",
+  "command": "playwright-cli run-code --filename=verifier/v16/browser.js",
+  "exit_code": 0,
+  "values": {"checks": 52, "passed": 52, "failed": 0, "screenshots": 13, "errors": 0},
+  "viewports": [375, 390, 430, 768, 1440],
+  "console_errors": 0,
+  "page_errors": 0,
+  "local_404s": 0,
+  "full_results_regenerate_with": "python3 verifier/v16/browser_run.py"
+}
