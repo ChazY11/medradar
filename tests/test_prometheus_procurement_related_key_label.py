@@ -38,3 +38,4 @@ def test_procurement_related_match_uses_company_key_wording(tmp_path):
     safety = {s.section_id: s for s in record.sections}["related_safety"]
     assert safety.status == PRESENT
     assert safety.facts[0].startswith("按公司关键词「philips」匹配到 1 条安全事件")
+    assert "公司级历史信号，不表示与本次采购合同直接相关" in safety.facts[0]
