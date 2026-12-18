@@ -685,6 +685,25 @@ def _patents_section(store: sqlite3.Connection, company: str | None) -> Section:
                     evidence=[{"table": "bulk_patent_assignee", "key": company, "rows": total}])
 
 
+def _fda_alert_title_issuer(title: str) -> str:
+    """Conservative issuer extraction from FDA device-alert headlines (labelled heuristic)."""
+    text = str(title or "").strip()
+    segments = [segment.strip() for segment in text.split("·") if segment.strip()]
+    payload = segments[-1] if segments else text
+    if ": " in payload:
+        payload = payload.split(": ", 1)[1].strip()
+    payload = re.sub(r"^(?:Early Alert|Alert|Recall|Correction):\s*", "", payload, flags=re.I)
+    match = re.match(
+        r"^(.{2,60}?)\s+(?:Removes|Updates|Update|Issues|Initiates|Announces|Recalls|Corrects|Expands)\b",
+        payload)
+    if not match:
+        return ""
+    name = match.group(1).strip(" ,.")
+    if " and " in name:
+        name = name.split(" and ", 1)[0].strip(" ,.")
+    return name if 2 <= len(name) <= 60 else ""
+
+
 def _event_source_url(payload: Any) -> str:
     """Return the first safe HTTP(S) URL in an event's existing evidence payload, never an invented URL."""
     from urllib.parse import urlparse
@@ -917,7 +936,12 @@ def event_research(radar_db: str | Path, reference_db: str | Path, event_id: str
         company_hint = str(event_extra.get("company") or "").strip() if isinstance(event_extra, dict) else ""
         company_key = str(event_extra.get("company_key") or "").strip() if isinstance(event_extra, dict) else ""
         company_key = " ".join(company_key.replace("_", " ").replace("-", " ").split())
-        raw_names = [issuer, company_hint, company_key] + [
+        has_company_entity = any(
+            str(entity.get("role") or "").lower() not in ("regulator", "notice") for entity in entities)
+        title_issuer = ""
+        if (not issuer and not has_company_entity and row["source_id"] == "fda_device_alerts"):
+            title_issuer = _fda_alert_title_issuer(str(row["title"] or ""))
+        raw_names = [issuer, company_hint, company_key, title_issuer] + [
             str(entity.get("name") or "").strip() for entity in entities
             if str(entity.get("role") or "").lower() not in ("regulator", "notice", "contract", "buyer")]
         names: list[str] = []
@@ -938,6 +962,8 @@ def event_research(radar_db: str | Path, reference_db: str | Path, event_id: str
             if not non_regulator:
                 if issuer:
                     extra_bits.append(f"厂商：{issuer}")
+                elif title_issuer:
+                    extra_bits.append(f"厂商（标题解析，启发式）：{title_issuer}")
                 if product_hint:
                     extra_bits.append(f"产品：{product_hint}")
             if extra_bits:
