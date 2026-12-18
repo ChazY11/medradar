@@ -11,16 +11,19 @@ This file records where each image comes from, how to regenerate it, and what ju
 ## Regenerate everything
 
 ```bash
-python tools/homepage/build_brand.py         # mark, favicon, banner SVG, status badges
-python tools/homepage/build_architecture.py  # four architecture diagrams
-python tools/site/make_figures.py            # research and coverage figures
-python tools/site/build_site.py              # the five site pages that use them
+python tools/homepage/build_brand.py           # legacy mark, favicon, banner SVG, status badges
+python tools/homepage/build_showcase_assets.py # current banner, social preview and product-flow illustration
+python tools/homepage/build_architecture.py    # four legacy research architecture diagrams
+python tools/site/make_figures.py              # research and coverage figures
+python tools/site/build_site.py                # the product gateway and four research archive pages
+python tools/homepage/capture_showcase.py      # real production captures + social PNG + SHA-256 manifest
 ```
 
-Each generator supports `--check` (exit non-zero if the committed file is stale). `tests/test_figures.py`
-re-renders the figures in memory and fails when the art no longer agrees with `docs/DATA.md` or
-`docs/metrics.json`; `tests/test_site.py` checks that the site pages reference the files below and that
-every image carries `alt` text and explicit dimensions.
+The vector builders and site generator support `--check` (exit non-zero if the committed file is stale).
+The capture script writes `showcase-capture-manifest.json` with source/final URLs, UTC time, viewports and
+SHA-256 hashes. `tests/test_figures.py` re-renders the figures in memory and fails when the art no longer
+agrees with `docs/DATA.md` or `docs/metrics.json`; `tests/test_site.py` checks that the site pages reference
+the files below and that every image carries `alt` text and explicit dimensions.
 
 ## Brand assets
 
@@ -32,9 +35,21 @@ every image carries `alt` text and explicit dimensions.
 | `docs/assets/brand/favicon.svg` | Browser tile | original vector | `tools/homepage/build_brand.py` |
 | `docs/assets/badges/{version,tests,data,python,license}.svg` | Offline status badges (no shields.io) | `pyproject.toml`, `PROJECT_STATE.yaml`, `docs/DATA.md` | `tools/homepage/build_brand.py` |
 
-The banner's only numerical claims are the data snapshot: 375,378 events, six public sources, event dates
-1966–2026, snapshot 2026-10-31. They match [`../DATA.md`](../DATA.md) and `PROJECT_STATE.yaml`; update the
-banner in the same change that updates the snapshot.
+The legacy `banner-dark.*` assets carry the historical data snapshot: 375,378 events, six public sources,
+event dates 1966–2026, snapshot 2026-10-31. They remain available for old research documents and are not
+used by the current README.
+
+### SHOWCASE-001 current brand assets
+
+| File | Purpose | Source |
+|---|---|---|
+| `docs/assets/brand/showcase-banner-{light,dark}.svg` | Current README banner, with light/dark GitHub variants | `tools/homepage/build_showcase_assets.py` |
+| `docs/assets/brand/social-preview.svg` and `.png` | 1280×640 asset ready for the repository Social Preview setting | Deterministic SVG generator; PNG rasterised by `tools/homepage/capture_showcase.py` |
+| `docs/assets/architecture/product-flow.svg` | Product-flow summary explicitly labelled **Illustration** | Same deterministic SVG generator |
+
+These original vector assets contain no stock imagery, third-party logos, generated-AI artwork, numerical
+performance claims or simulated product UI. The social preview is 1280×640; GitHub repository settings
+require a maintainer to upload the committed PNG manually.
 
 ## Architecture diagrams
 
@@ -67,9 +82,9 @@ silently). The event-study figure carries its caveat inside the image: in-sample
 
 ## Screenshots
 
-All screenshots are captures of real generated pages, served locally with `python -m http.server` from
-the repository's `docs/` folder and rendered by headless Chromium. No data value, label, or UI element was
-edited or added, and nothing is composited.
+All screenshots are captures of real pages rendered by headless Chromium. Historical dashboard/report
+images were served locally from `docs/`; current product images were captured from the public production
+site. No data value, label, or UI element was edited or added, and nothing is composited.
 
 | File | Page captured | Viewport | Page provenance |
 |---|---|---|---|
@@ -77,6 +92,9 @@ edited or added, and nothing is composited.
 | `docs/assets/screenshots/dashboard-cases.png` | `docs/dashboard.html` (case library) | 1440×900 | same artefact, another view |
 | `docs/assets/screenshots/dashboard-mobile.png` | `docs/dashboard.html` (overview) | 390×844 | same artefact; scrollbars hidden with an injected screenshot-only CSS rule (visual only — no layout, data, or behaviour change) |
 | `docs/assets/screenshots/report-desktop.png` | `docs/report.html` | 1440×900 | generated by `medradar report` from `docs/metrics.json`; snapshot 2026-10-31; package v0.5.0; self-contained offline HTML |
+| `docs/assets/screenshots/product-library-desktop.png` | `https://medradar.icu/library` | 1440×1000 | real production Research Center capture, 2026-12-19; no edits or compositing |
+| `docs/assets/screenshots/product-home-desktop.png` | `https://medradar.icu/` | 1440×1000 | real production daily intelligence capture, 2026-12-19; no edits or compositing |
+| `docs/assets/screenshots/product-home-mobile.png` | `https://medradar.icu/` | 390×844 | real production mobile capture, 2026-12-19; retained for responsive QA |
 
 The previous front-page image, `docs/preview.png` (1440×5200, dataset 2026-10-31), is kept as historical
 material and is no longer referenced by either README. Its replace-later note is in

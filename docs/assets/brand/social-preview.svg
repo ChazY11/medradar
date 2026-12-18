@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="640" viewBox="0 -140 1600 800" role="img" aria-labelledby="title desc">
+<title id="title">MedRadar — Medical Device Intelligence</title>
+<desc id="desc">Original MedRadar banner: proactive, evidence-linked intelligence for medical-device R&amp;D, product and strategy teams.</desc>
+<rect x="0" y="-140" width="1600" height="800" fill="#071426"/>
+<path d="M0 439H1600M1040 0V520" stroke="#29445F" stroke-opacity=".55"/>
+<g transform="translate(112 82)"><g transform="translate(0 0)" fill="none" stroke="#75BDFF" stroke-linecap="round">
+<circle r="174" stroke-opacity=".08"/><circle r="126" stroke-opacity=".12"/><circle r="78" stroke-opacity=".18"/>
+<path d="M0-126A126 126 0 0 1 126 0M0-78A78 78 0 0 0-78 0" stroke-opacity=".55"/>
+<path d="M0 0L145-87" stroke-opacity=".65"/><path d="M0 0L174 0A174 174 0 0 0 145-87Z" fill="#75BDFF" fill-opacity=".045" stroke="none"/>
+<circle r="7" fill="#75BDFF" stroke="none"/><circle cx="72" cy="-52" r="5" fill="#75BDFF" stroke="none"/>
+<circle cx="-93" cy="44" r="4" fill="#75BDFF" fill-opacity=".7" stroke="none"/><circle cx="41" cy="104" r="3" fill="#75BDFF" fill-opacity=".55" stroke="none"/>
+</g></g>
+<text x="112" y="112" fill="#75BDFF" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace" font-size="17" letter-spacing="3.2">MEDICAL DEVICE INTELLIGENCE</text>
+<text x="108" y="244" fill="#F3F7FC" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="94" font-weight="720" letter-spacing="-3">MedRadar</text>
+<text x="112" y="313" fill="#F3F7FC" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="34" font-weight="560">See what is changing. Trace why it matters.</text>
+<text x="112" y="374" fill="#A9BDD2" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="23">Proactive technology intelligence for medical-device R&amp;D, product and strategy teams.</text>
+<text x="112" y="478" fill="#A9BDD2" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace" font-size="16">REGULATORY EVIDENCE  /  PRODUCT EVOLUTION  /  DEEP RESEARCH</text>
+<g transform="translate(1310 259)"><g transform="translate(0 0)" fill="none" stroke="#75BDFF" stroke-linecap="round">
+<circle r="174" stroke-opacity=".08"/><circle r="126" stroke-opacity=".12"/><circle r="78" stroke-opacity=".18"/>
+<path d="M0-126A126 126 0 0 1 126 0M0-78A78 78 0 0 0-78 0" stroke-opacity=".55"/>
+<path d="M0 0L145-87" stroke-opacity=".65"/><path d="M0 0L174 0A174 174 0 0 0 145-87Z" fill="#75BDFF" fill-opacity=".045" stroke="none"/>
+<circle r="7" fill="#75BDFF" stroke="none"/><circle cx="72" cy="-52" r="5" fill="#75BDFF" stroke="none"/>
+<circle cx="-93" cy="44" r="4" fill="#75BDFF" fill-opacity=".7" stroke="none"/><circle cx="41" cy="104" r="3" fill="#75BDFF" fill-opacity=".55" stroke="none"/>
+</g></g>
+<g fill="#75BDFF"><circle cx="1138" cy="141" r="4"/><circle cx="1452" cy="366" r="4"/><circle cx="1190" cy="394" r="3"/></g>
+<path d="M1138 141L1241 201M1452 366L1377 320M1190 394L1244 323" stroke="#75BDFF" stroke-opacity=".3"/>
+</svg>
