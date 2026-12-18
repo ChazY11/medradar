@@ -21,7 +21,9 @@
 from __future__ import annotations
 
 import argparse
+import html
 import json
+import re
 import os
 import sqlite3
 import sys
@@ -46,6 +48,14 @@ CREATE TABLE IF NOT EXISTS paper_abstract (
     fetched_at  TEXT NOT NULL
 )
 """
+
+
+def _plain(value: object) -> str:
+    """Decode entities, strip real HTML tags/zero-width and collapse whitespace."""
+    text = html.unescape(str(value or ""))
+    text = re.sub(r"</?[A-Za-z][^>]*>", " ", text)
+    text = re.sub(r"[\u200b\u200c\u200d\ufeff]", "", text)
+    return " ".join(text.split())
 
 
 def _now() -> str:
@@ -75,7 +85,7 @@ def fetch_batch(pmc_ids: list[str], retries: int = 2) -> dict[str, str]:
             out: dict[str, str] = {}
             for item in (payload.get("resultList") or {}).get("result") or []:
                 key = str(item.get("pmcid") or "")
-                body = (item.get("abstractText") or "").strip()
+                body = _plain(item.get("abstractText") or "")
                 if key and body:
                     out[key] = body
             return out
@@ -98,7 +108,7 @@ def fetch_batch_verified(pmc_ids: list[str], retries: int = 2) -> dict[str, str]
     got = fetch_batch(pmc_ids, retries=retries)
     if got or len(pmc_ids) == 1:
         return got
-    # 空 → 拆半重问（先记录这次空，避免误判为「没有摘要」）
+    # 空 → 拆半重问（先记录这次空，避免误判为��没有摘要」）
     middle = len(pmc_ids) // 2
     left = fetch_batch_verified(pmc_ids[:middle], retries=retries)
     right = fetch_batch_verified(pmc_ids[middle:], retries=retries)
@@ -124,7 +134,7 @@ def fetch_abstract(pmc_id: str, retries: int = 2) -> str | None:
             results = (payload.get("resultList") or {}).get("result") or []
             if not results:
                 return None
-            text = (results[0].get("abstractText") or "").strip()
+            text = _plain(results[0].get("abstractText") or "")
             return text or None
         except (urllib.error.URLError, TimeoutError, ValueError):
             if attempt == retries:
@@ -205,14 +215,14 @@ def main(argv: list[str] | None = None) -> int:
                     " VALUES (?, ?, 'europepmc', ?)"
                     " ON CONFLICT(paper_id) DO UPDATE SET abstract=excluded.abstract,"
                     " fetched_at=excluded.fetched_at",
-                    (pmc, body, _now()))
+                    (pmc, _plain(body), _now()))
                 fetched += 1
             conn.commit()
             print(f"    …{min(start + len(chunk), len(ids))}/{len(ids)} 取到 {fetched}"
                   f"（本批 {len(chunk)} 篇，返回 {len(got)}）", flush=True)
             time.sleep(MIN_INTERVAL)
         after = coverage(conn)
-        # 第 332 轮修：批量循环里已经没有 `failed` 这个计数器，报告行却还在引用它——
+        # 第 332 轮修：批量循环里已经没有 `failed` 这个计数器，报告行却还在引��它——
         # 表现是「取完了、库也写进去了，然后脚本在最后一行崩掉」，很容易被误读成抓取失败。
         report = {"requested": len(ids), "fetched": fetched, "no_abstract": missing,
                   "coverage": after, "at": _now()}
