@@ -1,0 +1,13 @@
+{
+  "project": "US-MEDTECH-001-E",
+  "report_id": "02_abbott_dexcom_cgm",
+  "title": "Abbott 与 Dexcom：CGM 竞争从传感器精度走向多指标、闭环与支付",
+  "as_of": "2026-12-18",
+  "companies": ["Abbott", "Dexcom", "Tandem Diabetes Care", "Insulet", "Beta Bionics", "Sequel Med Tech"],
+  "technology_domains": ["continuous glucose monitoring", "continuous ketone monitoring", "multi-analyte biosensing", "automated insulin delivery", "OTC biowearables", "digital diabetes coaching"],
+  "evidence_cutoff": "2026-12-18",
+  "confidence": {"regulatory_terms": "high", "financial_figures": "high_sec", "cross_trial_accuracy_comparison": "low_medium", "future_reimbursement": "medium_proposed_not_final"},
+  "source_files": ["report.md", "sources.csv", "key_data.csv", "signals.csv"],
+  "production_write": false,
+  "medradar_ingestion": {"schema": "medradar.external-research.v1", "recommended_collections": ["fda_510k", "fda_de_novo", "fda_recalls", "cms_lcd", "sec_10k", "pubmed"]}
+}
