@@ -838,6 +838,33 @@ def research_subject(radar_db: str | Path, reference_db: str | Path, subject: st
 
 
 _EVENT_PLACEHOLDER_NAMES = {"（无厂商）", "无厂商", "(none)", "none", "unknown", "N/A"}
+_EVENT_PLACEHOLDER_EXACT = {
+    "all", "technology", "pursuant", "company", "assets", "the company", "by the company",
+    "the assets", "certain assets", "certain assets related", "all rights", "the step-up",
+    "the entire issued share capital", "the remaining noncontrolling interest", "its remaining interest",
+    "trademarks associated", "two parcels adjacent", "from the activities",
+}
+_EVENT_PLACEHOLDER_PREFIXES = (
+    "by the ", "from the ", "from ", "certain ", "the ", "all ", "its ", "and ", "excluding ",
+)
+
+
+def _looks_like_placeholder_entity(name: Any) -> bool:
+    """Conservative filter for regex fragments in acquisition entity extraction (e.g. by the Company)."""
+    text = " ".join(str(name or "").split()).strip(" ,.;:")
+    if not text:
+        return True
+    low = text.lower()
+    if low in _EVENT_PLACEHOLDER_NAMES or low in _EVENT_PLACEHOLDER_EXACT:
+        return True
+    if len(text) > 60:
+        return True
+    if low.startswith(_EVENT_PLACEHOLDER_PREFIXES):
+        return True
+    if any(marker in low for marker in (" was ", " were ", " has been ", " records goodwill",
+                                        " assumed the lease")):
+        return True
+    return False
 _COMPANY_SUFFIXES = {
     "incorporated", "inc", "llc", "ltd", "limited", "gmbh", "corp", "corporation", "company", "co",
     "plc", "srl", "sas", "sa", "bv", "ab", "ag", "spa", "pte", "kft", "oyj", "oy", "as", "lp", "llp",
@@ -900,7 +927,8 @@ def event_research(radar_db: str | Path, reference_db: str | Path, event_id: str
             sections.append(_open_questions(sections))
             return ResearchRecord(subject=event_id, title=title or f"{event_id} 事件记录", sections=sections)
         entities = _event_entities(row["entities_json"])
-        entities = [entity for entity in entities if str(entity.get("name") or "").strip() not in _EVENT_PLACEHOLDER_NAMES]
+        entities = [entity for entity in entities
+                    if not _looks_like_placeholder_entity(entity.get("name"))]
         facts = [f"{row['event_date'] or row['first_detected_at'] or '日期不明'} · [{row['event_type']}] {row['title']}"]
         if row["summary"]:
             facts.append(f"摘要：{str(row['summary'])[:300]}")
