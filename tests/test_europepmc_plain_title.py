@@ -8,6 +8,7 @@ def test_europepmc_title_strips_xhtml_and_entities():
         "firstPublicationDate": "2026-12-09",
         "abstractText": "<h4>Background</h4> TAVR &amp; valve&#160;study",
         "keywordList": {"keyword": ["TAVR", "<i>Endocarditis</i>"]},
+        "authorList": {"author": [{"fullName": "A &amp; B", "authorAffiliationDetailsList": {"authorAffiliation": [{"affiliation": "Philips Innovation &amp; <i>Lab</i> &lt; 37"}]}}]},
     }
     record = _record(raw)
     assert record is not None
@@ -16,3 +17,6 @@ def test_europepmc_title_strips_xhtml_and_entities():
 
     assert "<h4" not in record.text and "&amp;" not in record.text
     assert "Background TAVR & valve study" in record.text
+
+    assert record.extra["authors"] == ["A & B"]
+    assert record.extra["affiliations"] == ["Philips Innovation & Lab < 37"]

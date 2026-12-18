@@ -298,13 +298,13 @@ def _authors(raw: Mapping[str, Any]) -> tuple[list[str], list[str]]:
     for author in author_list:
         if not isinstance(author, Mapping):
             continue
-        name = str(author.get("fullName") or "").strip()
+        name = _plain_title(author.get("fullName") or "")
         if name:
             authors.append(name)
         for detail in ((author.get("authorAffiliationDetailsList") or {})
                        .get("authorAffiliation") or []):
             if isinstance(detail, Mapping):
-                value = " ".join(str(detail.get("affiliation") or "").split())
+                value = _plain_title(detail.get("affiliation") or "")
                 if value:
                     affiliations.append(value)
     # Deduplicate while preserving order: a 30-author paper often repeats one institution.
