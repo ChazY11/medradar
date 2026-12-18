@@ -52,6 +52,7 @@ Nothing here deletes or rewrites an observation. A rejected record keeps its rea
 from __future__ import annotations
 
 import hashlib
+import html
 import json
 import re
 from dataclasses import dataclass, field
@@ -400,7 +401,9 @@ def _hits(pattern: re.Pattern[str], text: str) -> int:
 def _clean(text: str | None) -> str:
     if not text:
         return ""
-    plain = re.sub(r"<[^>]+>", " ", str(text))
+    plain = html.unescape(str(text))
+    plain = re.sub(r"</?[A-Za-z][^>]*>", " ", plain)
+    plain = re.sub(r"[\u200b\u200c\u200d\ufeff]", "", plain)
     plain = re.sub(r"[\u2010-\u2015\u2212\u00a0]", lambda m: "-" if m.group(0) != "\u00a0" else " ", plain)
     return re.sub(r"\s+", " ", plain).strip()
 
