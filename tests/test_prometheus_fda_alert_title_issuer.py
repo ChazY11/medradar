@@ -45,7 +45,9 @@ def test_fda_alert_event_uses_heuristic_issuer_for_related_regulatory(tmp_path):
     ref.close()
     record = event_research(radar, reference, "ev_alert")
     by_id = {section.section_id: section for section in record.sections}
-    assert "厂商（标题解析，启发式）：Edwards Lifesciences" in " ".join(by_id["entities"].facts)
+    entity_text = " ".join(by_id["entities"].facts)
+    assert "厂商（标题解析，启发式）：Edwards Lifesciences" in entity_text
+    assert "厂商来自标题解析（启发式）" in entity_text
     assert by_id["related_regulatory"].status == PRESENT
     assert "Edwards Lifesciences" in " ".join(by_id["related_regulatory"].facts)
 
