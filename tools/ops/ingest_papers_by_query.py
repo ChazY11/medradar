@@ -19,7 +19,9 @@
 from __future__ import annotations
 
 import argparse
+import html
 import json
+import re
 import os
 import sqlite3
 import sys
@@ -47,6 +49,14 @@ CREATE TABLE IF NOT EXISTS paper_abstract (
     source TEXT NOT NULL DEFAULT 'europepmc', fetched_at TEXT NOT NULL
 )
 """
+
+
+def _plain(value: object) -> str:
+    """Decode entities, strip real HTML tags/zero-width and collapse whitespace."""
+    text = html.unescape(str(value or ""))
+    text = re.sub(r"</?[A-Za-z][^>]*>", " ", text)
+    text = re.sub(r"[\u200b\u200c\u200d\ufeff]", "", text)
+    return " ".join(text.split())
 
 
 def _now() -> str:
@@ -84,13 +94,13 @@ def search(query: str, limit: int, retries: int = 2) -> tuple[list[dict[str, str
             out: list[dict[str, str]] = []
             for item in (payload.get("resultList") or {}).get("result") or []:
                 pmcid = str(item.get("pmcid") or "")
-                title = str(item.get("title") or "").strip()
+                title = _plain(item.get("title") or "")
                 if not pmcid or not title:
                     continue
                 out.append({
                     "paper_id": pmcid,
                     "title": title,
-                    "journal": str(item.get("journalTitle") or "").strip(),
+                    "journal": _plain(item.get("journalTitle") or ""),
                     "published_at": str(item.get("firstPublicationDate") or "").strip(),
                     "abstract": "",          # 摘要由第二阶段按 PMCID 批量取
                 })
@@ -150,18 +160,21 @@ def store(conn: sqlite3.Connection, rows: list[dict[str, str]]) -> tuple[int, in
         # 写入边界也要校验：过滤只放在 search() 里的话，任何别的调用方都能写进一条没有主键的记录。
         if not str(row.get("paper_id") or "").strip():
             continue
+        title = _plain(row.get("title") or "")
+        journal = _plain(row.get("journal") or "")
+        abstract = _plain(row.get("abstract") or "")
         cur = conn.execute(
             "INSERT INTO paper_meta (paper_id, title, journal, published_at)"
             " VALUES (?, ?, ?, ?) ON CONFLICT(paper_id) DO NOTHING",
-            (row["paper_id"], row["title"], row["journal"], row["published_at"]))
+            (row["paper_id"], title, journal, row["published_at"]))
         new_papers += cur.rowcount if cur.rowcount and cur.rowcount > 0 else 0
-        if row["abstract"]:
+        if abstract:
             cur = conn.execute(
                 "INSERT INTO paper_abstract (paper_id, abstract, source, fetched_at)"
                 " VALUES (?, ?, 'europepmc', ?)"
                 " ON CONFLICT(paper_id) DO UPDATE SET abstract=excluded.abstract,"
                 " fetched_at=excluded.fetched_at",
-                (row["paper_id"], row["abstract"], _now()))
+                (row["paper_id"], abstract, _now()))
             new_abstracts += 1 if cur.rowcount and cur.rowcount > 0 else 0
     conn.commit()
     return new_papers, new_abstracts
@@ -192,7 +205,7 @@ def fetch_batch_verified(pmc_ids: list[str], retries: int = 2) -> dict[str, str]
             out = {}
             for item in (payload.get("resultList") or {}).get("result") or []:
                 key = str(item.get("pmcid") or "")
-                body = str(item.get("abstractText") or "").strip()
+                body = _plain(item.get("abstractText") or "")
                 if key and body:
                     out[key] = body
             if out or len(pmc_ids) == 1:
@@ -304,7 +317,7 @@ def main(argv: list[str] | None = None) -> int:
         before = coverage(conn)
         report = []
         def _record(result: dict[str, object], *, dry_run: bool) -> None:
-            """主线程统一写库：并发只发生在网络侧，SQLite 只有一条写路径。"""
+            """主线程统一写库：并发只发生在网络侧，SQLite 只有一条写���径。"""
             query = str(result["query"])
             status = str(result["status"])
             rows = list(result["rows"])  # type: ignore[arg-type]
