@@ -841,13 +841,15 @@ def research_subject(radar_db: str | Path, reference_db: str | Path, subject: st
 _EVENT_PLACEHOLDER_NAMES = {"（无厂商）", "无厂商", "(none)", "none", "unknown", "N/A"}
 _EVENT_PLACEHOLDER_EXACT = {
     "all", "technology", "pursuant", "company", "assets", "the company", "by the company",
-    "the assets", "certain assets", "certain assets related", "all rights", "the step-up",
+    "the assets", "certain assets", "certain assets related", "certain assets associated",
+    "certain intangible assets", "all rights", "the step-up", "the issued share capital",
     "the entire issued share capital", "the remaining noncontrolling interest", "its remaining interest",
-    "trademarks associated", "two parcels adjacent", "from the activities",
-    "entities since the acquisition date",
+    "the irra flow product", "trademarks associated", "two parcels adjacent", "from the activities",
+    "entities since the acquisition date", "and liabilities assumed is not yet finalized",
+    "and effective december 31, 2023, we", "and 2024, respectively", "and 2025",
 }
 _EVENT_PLACEHOLDER_PREFIXES = (
-    "by the ", "from the ", "from ", "certain ", "the ", "all ", "its ", "and ", "excluding ",
+    "by the ", "from the ", "from ", "certain ", "all ", "its ", "and ", "excluding ",
 )
 
 
