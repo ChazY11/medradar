@@ -4,6 +4,7 @@ from __future__ import annotations
 import json
 import sqlite3
 
+from medradar.radar.research_experience import render_index
 from medradar.radar.research_pages import count, detail_body, event_type_counts, index_body, reports
 
 
@@ -71,3 +72,13 @@ def test_event_detail_links_back_to_filtered_event_type(tmp_path):
     assert "/research?kind=event&type=regulatory_approval" in html
     device_html = detail_body(db, "K1") or ""
     assert "/research?kind=event" not in device_html
+
+
+def test_pager_does_not_inherit_last_row_event_type():
+    rows = [{
+        "subject": "ev_1", "title": "Procurement A", "facts_count": 2, "gaps_count": 1,
+        "evidence_count": 1, "generated_at": "2026-12-18", "event_type": "procurement_award",
+    }]
+    html = render_index(rows, total=60, offset=0, limit=50, kind="event", event_type="")
+    assert 'href="/research?kind=event&page=2"' in html
+    assert 'pager-help' not in html and 'kind=event&type=procurement_award&page=2' not in html

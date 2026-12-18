@@ -318,14 +318,14 @@ def render_index(rows: list[dict[str, Any]], *, total: int | None = None, needle
         gaps = int(row.get("gaps_count") or 0)
         evidence = int(row.get("evidence_count") or 0)
         event_label = ""
-        event_type = str(row.get("event_type") or "")
-        if event_type:
+        row_event_type = str(row.get("event_type") or "")
+        if row_event_type:
             try:
                 from .research_pages import EVENT_TYPE_LABELS
-                event_label = EVENT_TYPE_LABELS.get(event_type, event_type)
+                event_label = EVENT_TYPE_LABELS.get(row_event_type, row_event_type)
             except Exception:  # noqa: BLE001 - the list must render without the filter labels
-                event_label = event_type
-        badge = (f'<a class="tag" href="/research?kind=event&type={url_quote(event_type)}">'
+                event_label = row_event_type
+        badge = (f'<a class="tag" href="/research?kind=event&type={url_quote(row_event_type)}">'
                  f'{_esc(event_label)}</a>') if event_label else ""
         search = _esc(f"{subject} {title}".lower())
         items.append(f'''<article class="research-index-row" data-search="{search}" data-evidence="{evidence}" data-gaps="{gaps}">
