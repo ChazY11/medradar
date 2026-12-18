@@ -51,7 +51,7 @@ def test_library_report_detail_and_unknown_id(tmp_path):
     res = client.get('/library/D01')
     assert res.status_code == 200
     html = res.text
-    for needle in ['Voluson 技术演进', 'id="evidence"', 'id="limitations"', 'href="/library"', '/library/assets/assets/D01-architecture.svg']:
+    for needle in ['Voluson 技术演进', 'id="evidence"', 'id="limitations"', 'href="/library"', '/library/assets/assets/D01-architecture.svg', '/library/assets/pdf/D01.pdf']:
         assert needle in html, needle
     miss = client.get('/library/DOES-NOT-EXIST')
     assert miss.status_code == 404 and '返回研究中心' in miss.text
@@ -65,6 +65,14 @@ def test_library_asset_route_serves_svg_and_rejects_bad_paths(tmp_path):
     for bad in ['/library/assets/manifest.json', '/library/assets/reports/D01.html', '/library/assets/assets/nope.svg', '/library/assets/..%2fmanifest.json']:
         res = client.get(bad)
         assert res.status_code in (404, 400, 307), (bad, res.status_code)
+
+def test_library_pdf_asset_route(tmp_path):
+    client = _client(tmp_path)
+    res = client.get('/library/assets/pdf/D01.pdf')
+    assert res.status_code == 200
+    assert res.headers.get('content-type', '').startswith('application/pdf')
+    assert res.content.startswith(b'%PDF')
+
 
 def test_alpha_gate_and_theme_include_library():
     assert '/library' in alpha_gate.PUBLIC_PAGES and '/library/' in alpha_gate.PUBLIC_PAGES
