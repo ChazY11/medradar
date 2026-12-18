@@ -77,3 +77,10 @@ def test_library_index_surfaces_flagship_reports_and_track_tabs():
     assert '/library/D01' in body and 'GE HealthCare 高端超声' in body
     assert 'href="/library?track=A"' in body or 'href="/library?track=A&amp;' in body or 'track=A' in body
     assert 'MedRadar Research 研究中心' in body
+
+
+def test_nav_css_is_scoped_to_header_and_never_hijacks_in_page_nav():
+    css = pages.CSS
+    assert "header nav{" in css
+    assert ".library-toc{display:block" in css
+    assert "\nnav > a{" not in css
