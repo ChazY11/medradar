@@ -280,6 +280,7 @@ def test_a_one_day_lead_is_a_warning_because_the_adapter_clamps_it(tmp_path: Pat
     assert check["status"] == "WARN"
     assert check["severity"] == "MAJOR"
     assert check["observed"]["max_lead_days"] == 1
+    assert "inclusive observation" in check["detail"], check
     assert payload["state"] == DEGRADED, payload["verdict"]["reasons"]
     ledger.close()
 
