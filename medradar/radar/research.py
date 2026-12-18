@@ -110,6 +110,14 @@ def ensure_research_tables(db: str | Path) -> None:
 
 
 # --------------------------------------------------------------------------- sections
+_CONTROL_RE = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f]")
+
+
+def _clean_control(value: Any) -> str:
+    """Remove ASCII control characters from generated text and titles."""
+    return _CONTROL_RE.sub("", str(value or ""))
+
+
 @dataclass
 class Section:
     """One section of a research record. `status` is the whole point: present/absent/unknown."""
@@ -128,7 +136,8 @@ class Section:
 
 def _section(section_id: str, title: str, status: str, *, facts: Iterable[str] = (),
              evidence: Iterable[dict[str, Any]] = (), gap: str = "") -> Section:
-    return Section(section_id, title, status, list(facts), list(evidence), gap)
+    return Section(section_id, title, status, [_clean_control(f) for f in facts],
+                   list(evidence), _clean_control(gap))
 
 
 def _count_rows(store: sqlite3.Connection, sql: str, args: Sequence[Any]) -> int:
@@ -237,7 +246,7 @@ def _identity_from_ledger(ledger: dict[str, Any], subject: str) -> Section:
     name = ledger.get("device_name") or "器械名不明"
     company = ledger.get("company") or "申请人不明"
     facts = [f"{subject}（事件台账）：{company} · {name} · {ledger.get('event_date') or '日期不明'}"]
-    facts.append("身份取自事件台账的 FDA ��录（来源 " + str(ledger.get('source_id') or '不明')
+    facts.append("身份取自事件台账的 FDA 记录（来源 " + str(ledger.get('source_id') or '不明')
                  + "，事件 " + str(ledger.get('event_id') or '不明') + "）；参考库 pma_approval/product_name"
                  + "未收录该提交号（不是参考库回填）")
     if ledger.get("company"):
@@ -258,7 +267,7 @@ def _is_fda_source_url(url: str) -> bool:
 
     #926：事件编号（如 TREO 召回的事件号）不是 URL。历史上有人把事件号塞进 source_url，
     页面就把它渲染成「原文链接」。这里要求 URL 至少带一个点号的主机名，
-    纯编号���无 scheme、无主机）一律拒绝。
+    纯编号（无 scheme、无主机）一律拒绝。
     """
     from urllib.parse import urlparse
 
@@ -616,7 +625,7 @@ def _clean_paper_title(title: Any) -> str:
     for _ in range(2):
         text = html.unescape(text)
         text = re.sub(r"<[^>]+>", "", text)
-    return " ".join(text.split())
+    return _clean_control(" ".join(text.split()))
 
 
 def _papers_section(store: sqlite3.Connection, brand: str | None, company: str | None) -> Section:
@@ -844,13 +853,13 @@ def research_subject(radar_db: str | Path, reference_db: str | Path, subject: st
             _events_section(radar, subject),
         ]
         sections.append(_open_questions(sections))
-        report_title = title or f"{subject} 研究记录"
-        resolved_brand = brand or (ledger_identity or {}).get("device_name") or ""
+        report_title = _clean_control(title) or f"{subject} 研究记录"
+        resolved_brand = _clean_control(brand or (ledger_identity or {}).get("device_name") or "")
         generic_title = not title or title == f"{subject} 研究记录"
         if resolved_brand and (generic_title or "（人工重排）" in title):
             manual_suffix = "（人工重排）" if "（人工重排）" in title else ""
             report_title = f"{subject}：{resolved_brand}{manual_suffix}"
-        return ResearchRecord(subject=subject, title=report_title, sections=sections)
+        return ResearchRecord(subject=subject, title=_clean_control(report_title), sections=sections)
     finally:
         store.close()
         radar.close()
@@ -952,10 +961,10 @@ def event_research(radar_db: str | Path, reference_db: str | Path, event_id: str
         entities = _event_entities(row["entities_json"])
         entities = [entity for entity in entities
                     if not _looks_like_placeholder_entity(entity.get("name"))]
-        display_title = " ".join(html.unescape(str(row["title"] or "")).split())
+        display_title = _clean_control(" ".join(html.unescape(str(row["title"] or "")).split()))
         facts = [f"{row['event_date'] or row['first_detected_at'] or '日期不明'} · [{row['event_type']}] {display_title}"]
         if row["summary"]:
-            summary_text = " ".join(html.unescape(str(row["summary"])).split())
+            summary_text = _clean_control(" ".join(html.unescape(str(row["summary"])).split()))
             facts.append(f"摘要：{summary_text[:300]}")
         facts.append(f"来源：{row['source_id'] or '不明'} · 重要度 {row['importance'] if row['importance'] is not None else '未记录'}")
         try:
@@ -1132,7 +1141,7 @@ def event_research(radar_db: str | Path, reference_db: str | Path, event_id: str
         papers = _papers_section(store, None, company)
         sections = [event_section, entity_section, regulatory, safety, patents, papers]
         sections.append(_open_questions(sections))
-        return ResearchRecord(subject=event_id, title=html.unescape(title) if title else display_title, sections=sections)
+        return ResearchRecord(subject=event_id, title=_clean_control(html.unescape(title) if title else display_title), sections=sections)
     finally:
         store.close()
         radar.close()
