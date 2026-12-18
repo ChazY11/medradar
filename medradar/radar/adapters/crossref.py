@@ -147,7 +147,7 @@ def _record_from_item(item: Mapping[str, Any]) -> RawRecord | None:
         if name:
             authors.append(name)
         for affiliation in author.get("affiliation") or []:
-            text = str((affiliation or {}).get("name") or "").strip()
+            text = _strip_markup(str((affiliation or {}).get("name") or ""))
             if text and text not in affiliations:
                 affiliations.append(text)
     published, precision = _publication_moment(item)
