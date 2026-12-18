@@ -143,16 +143,27 @@ class NihReporterAdapter:
         return RuleMapper(self.taxonomy).map(record)
 
 
+def _plain(value: Any) -> str:
+    """Unescape entities, strip real HTML tags, remove zero-width and collapse spaces."""
+    import html
+    import re
+
+    text = html.unescape(str(value or ""))
+    text = re.sub(r"</?[A-Za-z][^>]*>", " ", text)
+    text = re.sub(r"[\u200b\u200c\u200d\ufeff]", "", text)
+    return " ".join(text.split())
+
+
 def _record(raw: Mapping[str, Any]) -> Any:
     from ..records import PRECISION_DATE, RawRecord, normalize_moment
 
     project_num = str(raw.get("project_num") or "").strip()
-    title = " ".join(str(raw.get("project_title") or "").split())
+    title = _plain(raw.get("project_title") or "")
     if not project_num or not title:
         return None
 
     organization = raw.get("organization") or {}
-    org_name = " ".join(str(organization.get("org_name") or "").split())
+    org_name = _plain(organization.get("org_name") or "")
     duns = str(organization.get("primary_duns") or "").strip() or None
     uei = str(organization.get("primary_uei") or "").strip() or None
     # RePORTER sometimes returns a list; the primary is the first declared value.
@@ -163,14 +174,14 @@ def _record(raw: Mapping[str, Any]) -> Any:
 
     notice = normalize_moment(raw.get("award_notice_date"))
     start = normalize_moment(raw.get("project_start_date"))
-    abstract = " ".join(str(raw.get("abstract_text") or "").split())
+    abstract = _plain(raw.get("abstract_text") or "")
     pIs = [
-        " ".join(str(person.get("full_name") or "").split())
+        _plain(person.get("full_name") or "")
         for person in (raw.get("principal_investigators") or [])
         if isinstance(person, Mapping) and person.get("full_name")
     ]
     agency = raw.get("agency_ic_admin") or {}
-    agency_name = str(agency.get("name") or agency.get("abbreviation") or "").strip()
+    agency_name = _plain(agency.get("name") or agency.get("abbreviation") or "")
 
     return RawRecord(
         source="nih_reporter",
