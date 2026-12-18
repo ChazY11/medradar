@@ -196,6 +196,7 @@ def _plain_text(value: object) -> str:
     """Unescape entities, drop embedded HTML tags (HKEX SHORT_TEXT carries a tooltip div), collapse spaces."""
     text = html.unescape(str(value or ""))
     text = re.sub(r"</?[A-Za-z][^>]*>", " ", text)
+    text = re.sub(r"[\u200b\u200c\u200d\ufeff]", "", text)
     return re.sub(r"\s+", " ", text).strip()
 
 
