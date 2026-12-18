@@ -56,6 +56,20 @@ _FIELDS = (
 )
 
 
+def _plain(value: Any) -> str | None:
+    """CP1252 repair + HTML entity decode + real-tag strip + zero-width removal."""
+    import html
+    import re
+
+    text = clean_text(value)
+    if not text:
+        return None
+    text = html.unescape(text)
+    text = re.sub(r"</?[A-Za-z][^>]*>", " ", text)
+    text = re.sub(r"[\u200b\u200c\u200d\ufeff]", "", text)
+    return " ".join(text.split()) or None
+
+
 class PmaAdapter:
     source_id = "openfda_pma"
     label = "FDA PMA approvals and supplements (openFDA)"
@@ -129,7 +143,7 @@ class PmaAdapter:
         # `official_url` reads the number from before the colon and the supplement from the raw
         # row, so the identifier has to carry both for the link to land on the exact filing.
         official = "%s:%s" % (pma_number, supplement) if supplement else pma_number
-        title = clean_text(raw.get("trade_name")) or "(unnamed device)"
+        title = _plain(raw.get("trade_name")) or "(unnamed device)"
         decision = normalize_moment(raw.get("decision_date"))
         spec = SOURCES["openfda_pma"]
         return RawRecord(
@@ -149,15 +163,15 @@ class PmaAdapter:
             payload={field: raw.get(field) for field in _FIELDS},
             text=" ".join(filter(None, [
                 title,
-                clean_text(raw.get("generic_name")),
-                clean_text(raw.get("applicant")),
-                clean_text(raw.get("advisory_committee_description")),
+                _plain(raw.get("generic_name")),
+                _plain(raw.get("applicant")),
+                _plain(raw.get("advisory_committee_description")),
             ])),
             extra={
-                "organization_hint": clean_text(raw.get("applicant")),
+                "organization_hint": _plain(raw.get("applicant")),
                 "organization_role": "regulatory_applicant",
-                "product_codes": ([clean_text(raw.get("product_code"))]
-                                  if clean_text(raw.get("product_code")) else []),
+                "product_codes": ([_plain(raw.get("product_code"))]
+                                  if _plain(raw.get("product_code")) else []),
                 "product_hint": title,
                 "product_identifier": pma_number,
                 "official_identifier": official,
@@ -168,7 +182,7 @@ class PmaAdapter:
                     "decision_code": clean_text(raw.get("decision_code")),
                     "supplement_type": clean_text(raw.get("supplement_type")),
                     "supplement_reason": clean_text(raw.get("supplement_reason")),
-                    "advisory_committee": clean_text(raw.get("advisory_committee_description")),
+                    "advisory_committee": _plain(raw.get("advisory_committee_description")),
                     "device_class": _first(raw.get("openfda"), "device_class"),
                     "regulation_number": _first(raw.get("openfda"), "regulation_number"),
                 },
