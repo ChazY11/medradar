@@ -493,6 +493,21 @@ class AlphaGate:
                 await self._plain(send, 302, b"", scope,
                                   extra_headers=((b"location", redirect.encode("latin-1")),))
                 return
+            accept = ""
+            for header_name, header_value in (scope.get("headers") or []):
+                if bytes(header_name).lower() == b"accept":
+                    accept = bytes(header_value).decode("latin-1", "ignore")
+                    break
+            if method in SAFE_METHODS and "text/html" in accept and not path.startswith("/api/"):
+                try:
+                    from .pages import not_found_page
+                    payload = not_found_page(path).encode("utf-8")
+                    await self._plain(send, 404, payload, scope,
+                                      extra_headers=((b"content-type", b"text/html; charset=utf-8"),
+                                                     (b"cache-control", b"no-store")))
+                    return
+                except Exception as error:  # noqa: BLE001 - a 404 page must never become a 500
+                    LOGGER.warning("branded 404 failed path=%s error=%s", path, error)
             await self._plain(send, 404, b"Not Found\n", scope)
             return
         if method not in SAFE_METHODS:

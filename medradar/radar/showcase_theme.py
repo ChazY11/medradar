@@ -161,6 +161,7 @@ footer{border-top:1px solid var(--line);margin-top:46px;padding:24px 0 36px;colo
   .library-toc ol{columns:2;column-gap:16px}
   .library-toc li{break-inside:avoid}
 }
+.not-found-path{font-family:var(--mono);font-size:.88em;background:var(--card-soft);padding:1px 6px;border-radius:4px;overflow-wrap:anywhere}
 /* ---------------------------------------------------------------- directory / discover */
 .dir-head{padding:34px 0 8px;border-bottom:1px solid var(--line);margin-bottom:20px}
 .dir-head .kicker{font-family:var(--mono);font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}

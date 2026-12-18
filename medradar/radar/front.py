@@ -218,7 +218,7 @@ _SCRIPT = """
 
   const typeRank = (it) => {
     const type = String(it.event_type || "");
-    if (["product_launch", "product_clearance", "regulatory_clearance", "pma", "510k"].includes(type)) return 0;
+    if (["product_launch", "product_clearance", "regulatory_clearance", "regulatory_approval", "pma", "510k"].includes(type)) return 0;
     if (["corporate_change", "investment", "clinical_result"].includes(type)) return 1;
     if (type === "procurement_award") return 1.5;
     if (type === "safety_event") return 2;

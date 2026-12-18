@@ -92,3 +92,18 @@ def test_front_lead_ranks_device_safety_before_procurement_awards():
     assert 'if (type === "procurement_award") return 1.5;' in source
     assert 'if (type === "safety_event") return 2;' in source
     assert '.front-search button{white-space:nowrap' in pages.CSS
+
+
+def test_branded_404_offers_search_and_real_navigation():
+    from medradar.radar.pages import not_found_page
+    page = not_found_page("/this-page-does-not-exist")
+    assert "这个页面没有找到" in page
+    assert 'action="/search"' in page
+    for href in ("/", "/library", "/directory", "/daily"):
+        assert f'href="{href}"' in page
+    assert "/this-page-does-not-exist" in page
+
+
+def test_front_ranks_regulatory_approval_as_product_event():
+    source = (ROOT / "medradar/radar/front.py").read_text(encoding="utf-8")
+    assert '"regulatory_approval"' in source
