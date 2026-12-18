@@ -742,7 +742,7 @@ def build_router(service: RadarService | None = None) -> APIRouter:
         # 「我们什么时候发现的」。三个时间都已入库，这里之前只取了 event_date / first_detected_at。
         # 列是否存在要问表结构：很多测试 fixture 自建的精简 intel_event 没有 source_published_at，
         # 硬写这一列会让它们 OperationalError；生产表有（store.py 建表就有）。
-        sql_head = ("SELECT event_id, event_type, title, event_date, {published}"
+        sql_head = ("SELECT event_id, event_type, title, event_date, {published} {summary}"
                     " first_detected_at, source_id,"
                     " importance, confidence, evidence_json, extra_json,"
                     " CASE WHEN json_valid(extra_json) THEN json_extract(extra_json, '$.listing_date') END"
@@ -765,7 +765,8 @@ def build_router(service: RadarService | None = None) -> APIRouter:
             _cols = {str(r.get("name") or "") for r in ledger.raw("PRAGMA table_info(intel_event)")}
             _published = ("source_published_at," if "source_published_at" in _cols
                           else "NULL AS source_published_at,")
-            sql = sql_head.format(published=_published) + sql_tail
+            _summary = ("summary," if "summary" in _cols else "NULL AS summary,")
+            sql = sql_head.format(published=_published, summary=_summary) + sql_tail
             rows = ledger.raw(sql, (*params, int(limit)))
             counts = ledger.raw(
                 "SELECT event_type, count(*) AS n FROM intel_event"
@@ -776,6 +777,7 @@ def build_router(service: RadarService | None = None) -> APIRouter:
             "procurement_award": "采购", "investment": "融资", "corporate_change": "公司变动",
             "acquisition": "并购", "product_launch": "上市", "licensing": "授权",
         }
+        from .event_focus import classify_event
         items = []
         for row in rows:
             url = ""
@@ -788,6 +790,8 @@ def build_router(service: RadarService | None = None) -> APIRouter:
                 url = ""
             world = (row.get("event_date") or "")[:10]
             identity = _identity_of(row.get("extra_json") or "", row.get("source_id") or "")
+            focus = classify_event({"source_id": row.get("source_id"), "title": row.get("title"),
+                                    "summary": row.get("summary")})
             items.append({
                 "event_id": row["event_id"], "event_type": row["event_type"],
                 "label": ("媒体线索" if (row.get("source_id") or "").startswith("news_")
@@ -800,6 +804,8 @@ def build_router(service: RadarService | None = None) -> APIRouter:
                 "importance": row.get("importance"), "confidence": row.get("confidence"),
                 "url": url,
                 "identity": identity,
+                "focus": focus["focus"],
+                "focus_reason": focus["reason"],
             })
         # How many events share each exact title in the window. Not a duplicate count: it says a reader cannot tell
         # these rows apart by title alone, which is true of "Company · 8-K item 2.02,9.01" for several filings.

@@ -32,15 +32,9 @@ _SUBMISSION = re.compile(r"\b([KP]\d{6})\b")
 #: signal. Measured 2026-12-17: 60/80 strategic event reports came from news_prnews_health and about 49 of them
 #: were non-device noise (Ford/Red Cross, Tampa Bay Buccaneers, fertility financing, pharma licences). Other
 #: sources (SEC, HKEX, MedTech Dive, CNINFO) are curated enough to pass without a keyword test.
-MEDTECH_DEVICE_TERMS = (
-    "medical device", "medtech", "med-tech", "510(k)", "ce mark", "fda clearance", "fda-approved",
-    "catheter", "stent", "implant", "embolic", "atherectomy", "surgical", "surgery", "robotic",
-    "endoscop", "imaging", "ultrasound", "monitor", "ventilator", "dialysis", "infusion",
-    "pacemaker", "defibrillator", "orthopedic", "prosthes", "ablation", "biopsy", "glucose",
-    "coagulation", "diagnostic test", "diagnostics", "point-of-care", "pcr", "cancer detection",
-    "screening test", "incision", "wound care", "fracture fixation", "nail system", "breast pump",
-    "rehabilitation", "therapy system", "medical system", "device",
-)
+from .event_focus import DEVICE_SIGNAL_TERMS
+
+MEDTECH_DEVICE_TERMS = DEVICE_SIGNAL_TERMS
 
 
 def is_medtech_strategic_event(event: dict[str, Any]) -> bool:
