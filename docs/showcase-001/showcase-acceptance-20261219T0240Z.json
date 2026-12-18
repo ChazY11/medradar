@@ -1,0 +1,376 @@
+{
+  "base": "https://medradar.icu",
+  "generated_at": "2026-12-18T18:40:14Z",
+  "routes": [
+    {
+      "path": "/",
+      "status": 200,
+      "ms": 735,
+      "bytes": 27434,
+      "title": "MedRadar · 今日技术情报",
+      "final_url": "https://medradar.icu/",
+      "ok": true,
+      "problems": [],
+      "slow": false
+    },
+    {
+      "path": "/daily",
+      "status": 200,
+      "ms": 1109,
+      "bytes": 99543,
+      "title": "每日情报 2026-12-18 · MedRadar",
+      "final_url": "https://medradar.icu/daily",
+      "ok": true,
+      "problems": [],
+      "slow": false
+    },
+    {
+      "path": "/intel",
+      "status": 200,
+      "ms": 500,
+      "bytes": 2697,
+      "title": "情报台 · MedRadar",
+      "final_url": "https://medradar.icu/intel",
+      "ok": true,
+      "problems": [],
+      "slow": false
+    },
+    {
+      "path": "/library",
+      "status": 200,
+      "ms": 860,
+      "bytes": 44777,
+      "title": "MedRadar Research 研究中心",
+      "final_url": "https://medradar.icu/library",
+      "ok": true,
+      "problems": [],
+      "slow": false
+    },
+    {
+      "path": "/research",
+      "status": 200,
+      "ms": 843,
+      "bytes": 48116,
+      "title": "研究记录 · MedRadar",
+      "final_url": "https://medradar.icu/research",
+      "ok": true,
+      "problems": [],
+      "slow": false
+    },
+    {
+      "path": "/device",
+      "status": 200,
+      "ms": 672,
+      "bytes": 18981,
+      "title": "MedRadar · 医疗器械情报",
+      "final_url": "https://medradar.icu/device",
+      "ok": true,
+      "problems": [],
+      "slow": false
+    },
+    {
+      "path": "/compare",
+      "status": 200,
+      "ms": 500,
+      "bytes": 1997,
+      "title": "公司对比 · MedRadar",
+      "final_url": "https://medradar.icu/compare",
+      "ok": true,
+      "problems": [],
+      "slow": false
+    },
+    {
+      "path": "/map",
+      "status": 200,
+      "ms": 860,
+      "bytes": 76133,
+      "title": "科技地图 · MedRadar",
+      "final_url": "https://medradar.icu/map",
+      "ok": true,
+      "problems": [],
+      "slow": false
+    },
+    {
+      "path": "/areas",
+      "status": 200,
+      "ms": 1406,
+      "bytes": 26317,
+      "title": "技术领域分布 · MedRadar",
+      "final_url": "https://medradar.icu/areas",
+      "ok": true,
+      "problems": [],
+      "slow": false
+    },
+    {
+      "path": "/paper",
+      "status": 200,
+      "ms": 500,
+      "bytes": 1885,
+      "title": "论文 · MedRadar",
+      "final_url": "https://medradar.icu/paper",
+      "ok": true,
+      "problems": [],
+      "slow": false
+    },
+    {
+      "path": "/lineage",
+      "status": 200,
+      "ms": 609,
+      "bytes": 6288,
+      "title": "器械血缘 · MedRadar",
+      "final_url": "https://medradar.icu/lineage",
+      "ok": true,
+      "problems": [],
+      "slow": false
+    },
+    {
+      "path": "/trials",
+      "status": 200,
+      "ms": 1297,
+      "bytes": 37378,
+      "title": "在研试验 · MedRadar",
+      "final_url": "https://medradar.icu/trials",
+      "ok": true,
+      "problems": [],
+      "slow": false
+    },
+    {
+      "path": "/sources",
+      "status": 200,
+      "ms": 828,
+      "bytes": 45089,
+      "title": "数据覆盖 · MedRadar",
+      "final_url": "https://medradar.icu/sources",
+      "ok": true,
+      "problems": [],
+      "slow": false
+    }
+  ],
+  "queries": [
+    {
+      "query": "美敦力",
+      "path": "/search?q=%E7%BE%8E%E6%95%A6%E5%8A%9B",
+      "status": 200,
+      "ms": 1422,
+      "bytes": 20166,
+      "title": "美敦力 · MedRadar",
+      "final_url": "https://medradar.icu/company?q=Medtronic&alias=%E7%BE%8E%E6%95%A6%E5%8A%9B",
+      "ok": true,
+      "problems": [],
+      "slow": false,
+      "category_retained": null
+    },
+    {
+      "query": "美敦力 吻合器",
+      "path": "/search?q=%E7%BE%8E%E6%95%A6%E5%8A%9B%20%E5%90%BB%E5%90%88%E5%99%A8",
+      "status": 200,
+      "ms": 1203,
+      "bytes": 20166,
+      "title": "美敦力 · MedRadar",
+      "final_url": "https://medradar.icu/company?q=Medtronic&alias=%E7%BE%8E%E6%95%A6%E5%8A%9B",
+      "ok": true,
+      "problems": [],
+      "slow": false,
+      "category_retained": false
+    },
+    {
+      "query": "强生 超声刀",
+      "path": "/search?q=%E5%BC%BA%E7%94%9F%20%E8%B6%85%E5%A3%B0%E5%88%80",
+      "status": 200,
+      "ms": 1516,
+      "bytes": 23197,
+      "title": "强生 · MedRadar",
+      "final_url": "https://medradar.icu/company?q=Johnson&alias=%E5%BC%BA%E7%94%9F",
+      "ok": true,
+      "problems": [],
+      "slow": false,
+      "category_retained": false
+    },
+    {
+      "query": "Medtronic",
+      "path": "/search?q=Medtronic",
+      "status": 200,
+      "ms": 1219,
+      "bytes": 20166,
+      "title": "美敦力 · MedRadar",
+      "final_url": "https://medradar.icu/company?q=Medtronic",
+      "ok": true,
+      "problems": [],
+      "slow": false,
+      "category_retained": null
+    },
+    {
+      "query": "GE HealthCare",
+      "path": "/search?q=GE%20HealthCare",
+      "status": 200,
+      "ms": 3234,
+      "bytes": 16204,
+      "title": "GE 医疗 · MedRadar",
+      "final_url": "https://medradar.icu/company?q=GE+HEALTHCARE",
+      "ok": true,
+      "problems": [],
+      "slow": false,
+      "category_retained": true
+    },
+    {
+      "query": "Philips",
+      "path": "/search?q=Philips",
+      "status": 200,
+      "ms": 2719,
+      "bytes": 24083,
+      "title": "Philips Medical Systems Nederland B.V. · MedRadar",
+      "final_url": "https://medradar.icu/company?q=Philips",
+      "ok": true,
+      "problems": [],
+      "slow": false,
+      "category_retained": null
+    },
+    {
+      "query": "Mindray",
+      "path": "/search?q=Mindray",
+      "status": 200,
+      "ms": 1593,
+      "bytes": 20480,
+      "title": "Shenzhen Mindray Bio-Medical Electronics Co., Ltd. · MedRadar",
+      "final_url": "https://medradar.icu/company?q=Mindray",
+      "ok": true,
+      "problems": [],
+      "slow": false,
+      "category_retained": null
+    },
+    {
+      "query": "Voluson",
+      "path": "/search?q=Voluson",
+      "status": 200,
+      "ms": 2469,
+      "bytes": 27643,
+      "title": "Voluson · MedRadar",
+      "final_url": "https://medradar.icu/device?query=Voluson&from=search",
+      "ok": true,
+      "problems": [],
+      "slow": false,
+      "category_retained": null
+    },
+    {
+      "query": "K213799",
+      "path": "/search?q=K213799",
+      "status": 200,
+      "ms": 1703,
+      "bytes": 82732,
+      "title": "N Series Patient Monitors · MedRadar",
+      "final_url": "https://medradar.icu/device?query=K213799&from=search",
+      "ok": true,
+      "problems": [],
+      "slow": false,
+      "category_retained": null
+    },
+    {
+      "query": "P200029",
+      "path": "/search?q=P200029",
+      "status": 200,
+      "ms": 1516,
+      "bytes": 17922,
+      "title": "TheraSphere · MedRadar",
+      "final_url": "https://medradar.icu/device?query=P200029&from=search",
+      "ok": true,
+      "problems": [],
+      "slow": false,
+      "category_retained": null
+    }
+  ],
+  "details": [
+    {
+      "path": "/device?query=K213799",
+      "status": 200,
+      "ms": 1875,
+      "bytes": 82732,
+      "title": "N Series Patient Monitors · MedRadar",
+      "ok": true,
+      "problems": [],
+      "pdf_links": [
+        "https://www.accessdata.fda.gov/cdrh_docs/pdf21/K213799.pdf",
+        "https://www.accessdata.fda.gov/cdrh_docs/pdf21/K213799.pdf"
+      ]
+    },
+    {
+      "path": "/device?query=P200029",
+      "status": 200,
+      "ms": 984,
+      "bytes": 17922,
+      "title": "TheraSphere · MedRadar",
+      "ok": true,
+      "problems": [],
+      "pdf_links": []
+    },
+    {
+      "path": "/library/A01",
+      "status": 200,
+      "ms": 1485,
+      "bytes": 41427,
+      "title": "A01 · MedRadar Research",
+      "ok": true,
+      "problems": [],
+      "pdf_links": [
+        "https://medradar.icu/library/assets/pdf/A01.pdf",
+        "https://medradar.icu/library/assets/pdf/A01.pdf"
+      ]
+    }
+  ],
+  "assets": [
+    {
+      "url": "https://medradar.icu/library/assets/pdf/A01.pdf",
+      "kind": "pdf",
+      "status": 200,
+      "ms": 4968,
+      "bytes": 760457,
+      "content_type": "application/pdf",
+      "ok": true
+    },
+    {
+      "url": "https://medradar.icu/library/assets/assets/A02_evidence.svg",
+      "kind": "svg",
+      "status": 200,
+      "ms": 500,
+      "bytes": 2263,
+      "content_type": "image/svg+xml",
+      "ok": true
+    }
+  ],
+  "source_links": [
+    {
+      "url": "https://www.medtechdive.com/news/medtronic-invests-in-ivl-firm-spectrumedics/886180/",
+      "status": 403,
+      "ms": 344,
+      "bytes": 285802,
+      "error": null,
+      "ok": false
+    }
+  ],
+  "summary": {
+    "routes": {
+      "total": 13,
+      "ok": 13,
+      "slow": 0
+    },
+    "queries": {
+      "total": 10,
+      "ok": 10,
+      "slow": 0
+    },
+    "details": {
+      "total": 3,
+      "ok": 3,
+      "slow": 0
+    },
+    "assets": {
+      "total": 2,
+      "ok": 2,
+      "slow": 0
+    },
+    "source_links": {
+      "total": 1,
+      "ok": 0,
+      "slow": 0
+    }
+  }
+}
