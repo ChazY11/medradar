@@ -632,7 +632,7 @@ def source_clinicaltrials(since: str, until: str | None = None) -> list[dict[str
 HKEX_LOOKBACK_DAYS = 7
 
 DATE_AWARE = {
-    "trial": True,       # filter.advanced=AREA[StudyFirstPostDate]RANGE[<date>,MAX]
+    "trial": True,       # filter.advanced=AREA[StudyFirstPostDate]RANGE[back,end]
                     # Round 403: registration is the highest-volume, lowest-value lane. Measured 2026-12-07, a
                     # three-day window still returned 50 rows because pageSize=50 is the real cap, so a 66-item
                     # brief was 43 trials - the 「低价值的注册数据」 the founder said must not dominate.
@@ -2272,7 +2272,7 @@ def build(date: str, *, db: Path | None = None, offline: list[dict[str, Any]] | 
                 if label == "filing":
                     items = function(names)  # type: ignore[call-arg]
                 elif DATE_AWARE.get(label, False):
-                    items = function(since)  # type: ignore[call-arg]
+                    items = function(since, since)  # type: ignore[call-arg]
                 else:
                     items = function()  # type: ignore[call-arg]
                 fetched.extend(items)
