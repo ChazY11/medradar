@@ -47,7 +47,7 @@ from typing import Any, Mapping, Sequence
 
 from .theme import CSS as _BASE_CSS  # visual layer; SHOWCASE overrides appended below
 from .showcase_theme import CSS as _SHOWCASE_CSS
-from .showcase_pages import nav_html as _showcase_nav_html, home_hero as _showcase_home_hero, directory_body as _showcase_directory_body, discover_body as _showcase_discover_body
+from .showcase_pages import nav_html as _showcase_nav_html, home_hero as _showcase_home_hero, directory_body as _showcase_directory_body, discover_body as _showcase_discover_body, not_found_body as _showcase_not_found_body
 CSS = _BASE_CSS + chr(10) + _SHOWCASE_CSS
 from .map_svg import render_technology_map  # the map picture is drawn from the same payload, not a second query
 
@@ -168,6 +168,11 @@ def gap_note(code: str, *, extra: str = "", where: str = "") -> str:
         action = f' <a class="small" href="{esc(target)}">{esc(label)}</a>'
     return (f'<div class="gap"><b>没有数据，原因：</b>{esc(text)} '
             f'<code>{esc(code)}</code>{extra}{action}</div>')
+
+
+def not_found_page(path: str = "/") -> str:
+    """SHOWCASE-001: a branded 404 with search and real navigation (status remains 404)."""
+    return layout(title="页面未找到 · MedRadar", body=_showcase_not_found_body(path), active="")
 
 
 def layout(*, title: str, body: str, active: str = "", meta: str = "", scripts: str = "") -> str:
