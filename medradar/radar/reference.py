@@ -40,7 +40,9 @@ not an assumption.
 
 from __future__ import annotations
 
+import html
 import json
+import re
 import sqlite3
 import time
 
@@ -717,6 +719,14 @@ class UdiReference:
 
 
 # ------------------------------------------------------------------- parsing
+def _plain_text(value: Any) -> str:
+    """Decode HTML entities/tags from upstream UDI text; keep comparison characters."""
+    text = html.unescape(str(value or ""))
+    text = re.sub(r"</?[A-Za-z][^>]*>", " ", text)
+    text = re.sub(r"[\u200b\u200c\u200d\ufeff]", "", text)
+    return " ".join(text.split())
+
+
 def _parse_udi(raw: Mapping[str, Any]) -> dict[str, Any] | None:
     """Flatten one openFDA UDI record. Returns None when it cannot carry identity."""
     from .records import utc_now_iso
@@ -734,12 +744,12 @@ def _parse_udi(raw: Mapping[str, Any]) -> dict[str, Any] | None:
     di = str((primary or {}).get("id") or "").strip()
     di_type = str((primary or {}).get("issuing_agency") or "").strip() or None
 
-    company = " ".join(str(raw.get("company_name") or "").split())
+    company = _plain_text(raw.get("company_name"))
     duns = str(raw.get("labeler_duns_number") or "").strip() or None
     catalog = str(raw.get("catalog_number") or "").strip() or None
     model = str(raw.get("version_or_model_number") or "").strip() or None
-    brand = " ".join(str(raw.get("brand_name") or "").split())
-    description = " ".join(str(raw.get("device_description") or "").split())
+    brand = _plain_text(raw.get("brand_name"))
+    description = _plain_text(raw.get("device_description"))
 
     if not di and not (catalog or model):
         return None
@@ -820,7 +830,7 @@ def _parse_udi(raw: Mapping[str, Any]) -> dict[str, Any] | None:
 def _text(value: Any) -> str | None:
     if value is None:
         return None
-    text = " ".join(str(value).split())
+    text = _plain_text(value)
     return text or None
 
 
