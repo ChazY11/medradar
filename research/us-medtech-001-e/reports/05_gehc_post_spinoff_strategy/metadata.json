@@ -1,0 +1,13 @@
+{
+  "project": "US-MEDTECH-001-E",
+  "report_id": "05_gehc_post_spinoff_strategy",
+  "title": "GE HealthCare 独立上市后：从影像设备商到精准诊疗与经常性收入平台",
+  "as_of": "2026-12-18",
+  "companies": ["GE HealthCare", "Intelerad", "MIM Software", "Caption Health", "Intelligent Ultrasound", "icometrix", "Nihon Medi-Physics"],
+  "technology_domains": ["enterprise imaging", "cloud PACS", "AI-enabled ultrasound", "neuro imaging AI", "photon-counting CT", "radiopharmaceuticals", "care workflow SaaS"],
+  "evidence_cutoff": "2026-12-18",
+  "confidence": {"financials_and_deal_terms": "high_sec", "integration_evidence": "medium_high", "recurring_revenue_projection": "company_estimate", "future_roic": "target_not_result"},
+  "source_files": ["report.md", "sources.csv", "key_data.csv", "signals.csv"],
+  "production_write": false,
+  "medradar_ingestion": {"schema": "medradar.external-research.v1", "recommended_collections": ["sec_10k", "sec_10q", "fda_510k", "cms_payment", "company_ir", "product_utilization", "cloud_contracts"]}
+}
