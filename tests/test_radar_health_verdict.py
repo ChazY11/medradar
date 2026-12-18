@@ -154,6 +154,7 @@ def test_a_failing_source_entry_carries_the_last_failure_message(tmp_path: Path)
     assert "503" in str(row.get("last_failure_message") or ""), row
     assert row.get("last_failure_at"), row
     assert "last_success_check_at" in row, row
+    assert "last_checked_at" in row, row
     ledger.close()
 
 
