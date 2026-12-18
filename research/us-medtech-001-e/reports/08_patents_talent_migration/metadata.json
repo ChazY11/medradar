@@ -1,0 +1,13 @@
+{
+  "project": "US-MEDTECH-001-E",
+  "report_id": "08_patents_talent_migration",
+  "title": "专利、研发人才与技术迁移：从创业团队到巨头平台的可验证路径",
+  "as_of": "2026-12-18",
+  "companies": ["FARAPULSE", "Field Medical", "Shockwave Medical", "Bolt Medical", "Auris Health", "Hansen Medical", "Caption Health", "Affera", "Boston Scientific", "Johnson & Johnson", "GE HealthCare", "Medtronic", "Intuitive Surgical"],
+  "technology_domains": ["pulsed field ablation", "intravascular lithotripsy", "laser lithotripsy", "robotic catheter systems", "AI ultrasound guidance", "cardiac mapping and ablation", "patent intelligence", "R&D talent migration"],
+  "evidence_cutoff": "2026-12-18",
+  "confidence": {"patent_documents": "high_primary", "team_history": "medium_high_official_or_credible", "patent_quality": "case_specific_not_count_ranked", "jobs_as_leading_signal": "medium_capability_not_intent"},
+  "source_files": ["report.md", "sources.csv", "key_data.csv", "signals.csv"],
+  "production_write": false,
+  "medradar_ingestion": {"schema": "medradar.external-research.v1", "recommended_collections": ["uspto_assignment", "patentsview", "fda_pma", "sec_10k", "official_jobs", "company_ir", "litigation"]}
+}
