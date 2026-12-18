@@ -254,7 +254,7 @@ def source_medtech_dive() -> list[dict[str, Any]]:
             # they are rather than folding them into a summary the model will replace.
             "source_figures": figures[:300],
             "url": link,
-            "published_raw": published,
+            "published_raw": _day_of(published) or published,
             "kind": classify(title + " " + summary),
         })
     return out
