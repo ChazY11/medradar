@@ -147,10 +147,20 @@ class Section:
                 "facts": self.facts, "evidence": self.evidence, "gap": self.gap}
 
 
+def _clean_evidence_value(value: Any) -> Any:
+    if isinstance(value, str):
+        return _clean_control(value)
+    if isinstance(value, dict):
+        return {k: _clean_evidence_value(v) for k, v in value.items()}
+    if isinstance(value, list):
+        return [_clean_evidence_value(v) for v in value]
+    return value
+
+
 def _section(section_id: str, title: str, status: str, *, facts: Iterable[str] = (),
              evidence: Iterable[dict[str, Any]] = (), gap: str = "") -> Section:
     return Section(section_id, title, status, [_clean_control(f) for f in facts],
-                   list(evidence), _clean_control(gap))
+                   [_clean_evidence_value(item) for item in evidence], _clean_control(gap))
 
 
 def _count_rows(store: sqlite3.Connection, sql: str, args: Sequence[Any]) -> int:
