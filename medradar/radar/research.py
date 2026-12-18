@@ -25,6 +25,7 @@ import json
 import os
 import re
 import sqlite3
+import unicodedata
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from pathlib import Path
@@ -110,12 +111,24 @@ def ensure_research_tables(db: str | Path) -> None:
 
 
 # --------------------------------------------------------------------------- sections
-_CONTROL_RE = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f]")
-
-
 def _clean_control(value: Any) -> str:
-    """Remove ASCII control characters from generated text and titles."""
-    return _CONTROL_RE.sub("", str(value or ""))
+    """Restore cp1252 punctuation and drop control/unassigned/format Unicode from generated text."""
+    out: list[str] = []
+    for ch in str(value or ""):
+        code = ord(ch)
+        if 0x80 <= code <= 0x9F:
+            try:
+                out.append(bytes([code]).decode("cp1252"))
+            except UnicodeDecodeError:
+                continue
+            continue
+        if ch in "\n\r\t":
+            out.append(ch)
+            continue
+        if unicodedata.category(ch) in ("Cc", "Cf", "Cn", "Cs", "Co"):
+            continue
+        out.append(ch)
+    return "".join(out)
 
 
 @dataclass
@@ -967,6 +980,11 @@ def event_research(radar_db: str | Path, reference_db: str | Path, event_id: str
             summary_text = _clean_control(" ".join(html.unescape(str(row["summary"])).split()))
             facts.append(f"摘要：{summary_text[:300]}")
         facts.append(f"来源：{row['source_id'] or '不明'} · 重要度 {row['importance'] if row['importance'] is not None else '未记录'}")
+        first_seen = str(row["first_detected_at"] or "").strip()
+        event_day = str(row["event_date"] or "").strip()
+        if first_seen and event_day and event_day[:10] < first_seen[:10]:
+            facts.append(f"台账首次发现：{first_seen[:10]}（事件日期 {event_day}；"
+                         f"事件日期早于发现日期，属历史/补录事件）")
         try:
             event_extra = json.loads(row["extra_json"] or "{}")
         except (TypeError, ValueError):
