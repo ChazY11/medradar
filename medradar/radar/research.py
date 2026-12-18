@@ -980,6 +980,11 @@ def event_research(radar_db: str | Path, reference_db: str | Path, event_id: str
             summary_text = _clean_control(" ".join(html.unescape(str(row["summary"])).split()))
             facts.append(f"摘要：{summary_text[:300]}")
         facts.append(f"来源：{row['source_id'] or '不明'} · 重要度 {row['importance'] if row['importance'] is not None else '未记录'}")
+        first_seen = str(row["first_detected_at"] or "").strip()
+        event_day = str(row["event_date"] or "").strip()
+        if first_seen and event_day and event_day[:10] < first_seen[:10]:
+            facts.append(f"台账首次发现：{first_seen[:10]}（事件日期 {event_day}；"
+                         f"事件日期早于发现日期，属历史/补录事件）")
         try:
             event_extra = json.loads(row["extra_json"] or "{}")
         except (TypeError, ValueError):
