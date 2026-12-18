@@ -1,0 +1,32 @@
+{
+  "evidence_note": "历史基线摘要；完整原始结果在独立证据包。",
+  "suite": "all",
+  "started_at": "2026-12-18T18:43:59.166104+00:00",
+  "finished_at": "2026-12-18T18:50:18.129422+00:00",
+  "counts": {"pages": 20, "queries": 18, "mobile": 42, "navigation": 2, "entries": 7, "downloads": 1, "limitations": 0},
+  "business_files_modified": [],
+  "failures": [
+    {"group": "pages", "name": "home", "query": null, "url": "https://medradar.icu/", "width": 1440, "status": "FAIL", "observed": "首页出现非医疗器械情报：AssureFaceMatch, Account Takeover, Noble Grief, Shokarya", "evidence_class": "已实际复现", "deployed_sha": null},
+    {"group": "pages", "name": "patents", "query": null, "url": "https://medradar.icu/patents", "width": 1440, "status": "FAIL", "observed": "HTTP 404；正文少于 80 字符，疑似空白页", "evidence_class": "已实际复现", "deployed_sha": null},
+    {"group": "pages", "name": "sources", "query": null, "url": "https://medradar.icu/sources", "width": 1440, "status": "FAIL", "observed": "页面横向溢出 1575 > 1440", "evidence_class": "已实际复现", "deployed_sha": null},
+    {"group": "queries", "name": "美敦力 吻合器", "query": "美敦力 吻合器", "url": "https://medradar.icu/", "width": null, "status": "FAIL", "observed": "相关性组缺失：吻合/stap/signia", "evidence_class": "已实际复现", "deployed_sha": null},
+    {"group": "queries", "name": "美敦力 超声刀", "query": "美敦力 超声刀", "url": "https://medradar.icu/", "width": null, "status": "FAIL", "observed": "相关性组缺失：超声/ultrasonic/sonicision/ligasure/harmonic", "evidence_class": "已实际复现", "deployed_sha": null},
+    {"group": "queries", "name": "强生 吻合器", "query": "强生 吻合器", "url": "https://medradar.icu/", "width": null, "status": "FAIL", "observed": "相关性组缺失：吻合/stap/echelon", "evidence_class": "已实际复现", "deployed_sha": null},
+    {"group": "queries", "name": "强生 超声刀", "query": "强生 超声刀", "url": "https://medradar.icu/", "width": null, "status": "FAIL", "observed": "相关性组缺失：超声/ultrasonic/harmonic", "evidence_class": "已实际复现", "deployed_sha": null},
+    {"group": "queries", "name": "LigaSure", "query": "LigaSure", "url": "https://medradar.icu/", "width": null, "status": "FAIL", "observed": "相关性组缺失：ligasure", "evidence_class": "已实际复现", "deployed_sha": null},
+    {"group": "mobile", "name": "home", "query": null, "url": "https://medradar.icu/", "width": 320, "status": "FAIL", "observed": "页面横向溢出 342 > 320；首页出现非医疗器械情报：AssureFaceMatch, Account Takeover, Noble Grief, Shokarya", "evidence_class": "已实际复现", "deployed_sha": null},
+    {"group": "mobile", "name": "daily", "query": null, "url": "https://medradar.icu/daily", "width": 320, "status": "FAIL", "observed": "页面横向溢出 342 > 320", "evidence_class": "已实际复现", "deployed_sha": null},
+    {"group": "mobile", "name": "library", "query": null, "url": "https://medradar.icu/library", "width": 320, "status": "FAIL", "observed": "页面横向溢出 342 > 320", "evidence_class": "已实际复现", "deployed_sha": null},
+    {"group": "mobile", "name": "report", "query": null, "url": "https://medradar.icu/library/D01", "width": 320, "status": "FAIL", "observed": "页面横向溢出 349 > 320", "evidence_class": "已实际复现", "deployed_sha": null},
+    {"group": "mobile", "name": "device", "query": null, "url": "https://medradar.icu/device?query=K213799", "width": 320, "status": "FAIL", "observed": "页面横向溢出 342 > 320", "evidence_class": "已实际复现", "deployed_sha": null},
+    {"group": "mobile", "name": "search", "query": null, "url": "https://medradar.icu/search?q=Medtronic", "width": 320, "status": "FAIL", "observed": "页面横向溢出 342 > 320", "evidence_class": "已实际复现", "deployed_sha": null},
+    {"group": "mobile", "name": "home", "query": null, "url": "https://medradar.icu/", "width": 375, "status": "FAIL", "observed": "首页出现非医疗器械情报：AssureFaceMatch, Account Takeover, Noble Grief, Shokarya", "evidence_class": "已实际复现", "deployed_sha": null},
+    {"group": "mobile", "name": "home", "query": null, "url": "https://medradar.icu/", "width": 390, "status": "FAIL", "observed": "首页出现非医疗器械情报：AssureFaceMatch, Account Takeover, Noble Grief, Shokarya", "evidence_class": "已实际复现", "deployed_sha": null},
+    {"group": "mobile", "name": "home", "query": null, "url": "https://medradar.icu/", "width": 393, "status": "FAIL", "observed": "首页出现非医疗器械情报：AssureFaceMatch, Account Takeover, Noble Grief, Shokarya", "evidence_class": "已实际复现", "deployed_sha": null},
+    {"group": "mobile", "name": "home", "query": null, "url": "https://medradar.icu/", "width": 430, "status": "FAIL", "observed": "首页出现非医疗器械情报：AssureFaceMatch, Account Takeover, Noble Grief, Shokarya", "evidence_class": "已实际复现", "deployed_sha": null},
+    {"group": "mobile", "name": "home", "query": null, "url": "https://medradar.icu/", "width": 768, "status": "FAIL", "observed": "首页出现非医疗器械情报：AssureFaceMatch, Account Takeover, Noble Grief, Shokarya", "evidence_class": "已实际复现", "deployed_sha": null},
+    {"group": "mobile", "name": "search", "query": null, "url": "https://medradar.icu/search?q=Medtronic", "width": 768, "status": "FAIL", "observed": "页面横向溢出 847 > 768", "evidence_class": "已实际复现", "deployed_sha": null},
+    {"group": "mobile", "name": "home", "query": null, "url": "https://medradar.icu/", "width": 1440, "status": "FAIL", "observed": "首页出现非医疗器械情报：AssureFaceMatch, Account Takeover, Noble Grief, Shokarya", "evidence_class": "已实际复现", "deployed_sha": null},
+    {"group": "entries", "name": "github_pages", "query": null, "url": "https://chazy11.github.io/medradar/", "width": 1440, "status": "FAIL", "observed": "页面可读，自动结构检查未发现异常；不等于内容准确性通过；GitHub Pages 没有通往正式产品 medradar.icu 的链接", "evidence_class": "已实际复现", "deployed_sha": null}
+  ]
+}

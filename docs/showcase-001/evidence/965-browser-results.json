@@ -1,0 +1,20 @@
+{
+  "evidence_note": "历史基线摘要；完整原始结果在独立证据包。",
+  "suite": "all",
+  "started_at": "2026-12-18T19:02:43.801832+00:00",
+  "finished_at": "2026-12-18T19:09:48.169523+00:00",
+  "counts": {"pages": 23, "queries": 18, "mobile": 42, "navigation": 2, "entries": 7, "downloads": 1, "limitations": 1},
+  "business_files_modified": [],
+  "failures": [
+    {"group": "pages", "name": "sources", "query": null, "url": "https://medradar.icu/sources", "width": 1440, "status": "FAIL", "observed": "页面横向溢出 1559 > 1440", "evidence_class": "已实际复现", "deployed_sha": "965cd59"},
+    {"group": "queries", "name": "LigaSure", "query": "LigaSure", "url": "https://medradar.icu/", "width": null, "status": "FAIL", "observed": "相关性组缺失：ligasure", "evidence_class": "已实际复现", "deployed_sha": "965cd59"},
+    {"group": "mobile", "name": "report", "query": null, "url": "https://medradar.icu/library/D01", "width": 320, "status": "FAIL", "observed": "页面横向溢出 536 > 320", "evidence_class": "已实际复现", "deployed_sha": "965cd59"},
+    {"group": "mobile", "name": "report", "query": null, "url": "https://medradar.icu/library/D01", "width": 375, "status": "FAIL", "observed": "页面横向溢出 536 > 375", "evidence_class": "已实际复现", "deployed_sha": "965cd59"},
+    {"group": "mobile", "name": "report", "query": null, "url": "https://medradar.icu/library/D01", "width": 390, "status": "FAIL", "observed": "页面横向溢出 536 > 390", "evidence_class": "已实际复现", "deployed_sha": "965cd59"},
+    {"group": "mobile", "name": "report", "query": null, "url": "https://medradar.icu/library/D01", "width": 393, "status": "FAIL", "observed": "页面横向溢出 536 > 393", "evidence_class": "已实际复现", "deployed_sha": "965cd59"},
+    {"group": "mobile", "name": "report", "query": null, "url": "https://medradar.icu/library/D01", "width": 430, "status": "FAIL", "observed": "页面横向溢出 536 > 430", "evidence_class": "已实际复现", "deployed_sha": "965cd59"},
+    {"group": "mobile", "name": "search", "query": null, "url": "https://medradar.icu/search?q=Medtronic", "width": 768, "status": "FAIL", "observed": "页面横向溢出 838 > 768", "evidence_class": "已实际复现", "deployed_sha": "965cd59"},
+    {"group": "entries", "name": "founder_profile", "query": null, "url": "https://github.com/ChazY11", "width": 1440, "status": "FAIL", "observed": "浏览器导航或渲染失败：Page.goto: Timeout 45000ms exceeded.\nCall log:\n  - navigating to \"https://github.com/ChazY11\", waiting until \"domcontentloaded\"\n", "evidence_class": "已实际复现", "deployed_sha": null},
+    {"group": "entries", "name": "github_pages", "query": null, "url": "https://chazy11.github.io/medradar/", "width": 1440, "status": "FAIL", "observed": "页面可读，自动结构检查未发现异常；不等于内容准确性通过；GitHub Pages 没有通往正式产品 medradar.icu 的链接", "evidence_class": "已实际复现", "deployed_sha": ""}
+  ]
+}

@@ -1,0 +1,62 @@
+[
+  {
+    "url": "https://medradar.icu/platform/",
+    "http_status": 404,
+    "final_url": "https://medradar.icu/platform/",
+    "title": "",
+    "body_excerpt": "Not Found\n",
+    "status": "FAIL",
+    "observed": "HTTP 404；Not Found\n",
+    "evidence_class": "已实际复现"
+  },
+  {
+    "url": "https://medradar.icu/explore/",
+    "http_status": 404,
+    "final_url": "https://medradar.icu/explore/",
+    "title": "",
+    "body_excerpt": "Not Found\n",
+    "status": "FAIL",
+    "observed": "HTTP 404；Not Found\n",
+    "evidence_class": "已实际复现"
+  },
+  {
+    "url": "https://medradar.icu/documentation/",
+    "http_status": 404,
+    "final_url": "https://medradar.icu/documentation/",
+    "title": "",
+    "body_excerpt": "Not Found\n",
+    "status": "FAIL",
+    "observed": "HTTP 404；Not Found\n",
+    "evidence_class": "已实际复现"
+  },
+  {
+    "url": "https://medradar.icu/research/",
+    "http_status": 200,
+    "final_url": "https://medradar.icu/research",
+    "title": "研究记录 · MedRadar",
+    "body_excerpt": "跳到正文\nMedRadar\nMEDICAL DEVICE INTELLIGENCE\n首页\n每日情报\n研究中心\n产品与企业\n更多\n\nActive research / archive\n\n主动研究档案\n\n每条档案由一条已发现的监管或行业事件触发。这里列出每个产品或事件的最新记录； 事实、证据索引与缺口分列，缺口多不代表产品差，而是下一步研究范围更明确。\n\n共有 1548 份研究记录（按对象去重，每份取",
+    "status": "PASS",
+    "observed": "HTTP 200；跳到正文\nMedRadar\nMEDICAL DEVICE INTELLIGENCE\n首页\n每日情报\n研究中心\n产品与企业\n更多\n\nActive research / archive\n\n主动研究档案\n\n",
+    "evidence_class": "已实际复现"
+  },
+  {
+    "url": "https://medradar.icu/library",
+    "http_status": 200,
+    "final_url": "https://medradar.icu/library",
+    "title": "MedRadar Research 研究中心",
+    "body_excerpt": "跳到正文\nMedRadarMedical Device Intelligence\n首页每日情报研究中心产品与企业\n更多\n\nMEDRADAR RESEARCH · 深度研究出版\n\nMedRadar Research 研究中心\n\n面向医疗器械研发、产品与战略决策者的深度研究报告：每份报告给出可追溯来源、证据边界、技术判断与研发启示。\n\n已发布 36 份深度研究报告 · 覆盖 4 个方向 · 最新证据年",
+    "status": "PASS",
+    "observed": "HTTP 200；跳到正文\nMedRadarMedical Device Intelligence\n首页每日情报研究中心产品与企业\n更多\n\nMEDRADAR RESEARCH · 深度研究出版\n\nMedRadar Re",
+    "evidence_class": "已实际复现"
+  },
+  {
+    "url": "https://medradar.icu/daily",
+    "http_status": 200,
+    "final_url": "https://medradar.icu/daily",
+    "title": "每日情报 2026-12-18 · MedRadar",
+    "body_excerpt": "跳到正文\nMedRadar\nMEDICAL DEVICE INTELLIGENCE\n首页\n每日情报\n研究中心\n产品与企业\n更多\n\n首页 › 每日情报 › 2026-12-18\n\n每日情报 · 2026-12-18\n\n50 条 · 12 条重要 · 32 条往期 · 10 路来源（重要与往期有 11 条重叠——既在今天这一页，也在往期报过；两个数不能相加）\n\n⚠ 2 路最近没有新数据（源没有新发布，",
+    "status": "PASS",
+    "observed": "HTTP 200；跳到正文\nMedRadar\nMEDICAL DEVICE INTELLIGENCE\n首页\n每日情报\n研究中心\n产品与企业\n更多\n\n首页 › 每日情报 › 2026-12-18\n\n每日情报 · 2026",
+    "evidence_class": "已实际复现"
+  }
+]
