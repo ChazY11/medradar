@@ -353,7 +353,7 @@ def index_body(ledger_path: str | Path, *, limit: int = 50, needle: str = "",
     rows = reports(ledger_path, limit=limit, needle=needle, offset=offset, kind=kind, event_type=event_type)
     total = count(ledger_path, needle=needle, kind=kind, event_type=event_type)
     try:
-        kind_counts = {"": count(ledger_path, needle=needle, event_type=event_type),
+        kind_counts = {"": count(ledger_path, needle=needle),
                        "device": count(ledger_path, needle=needle, kind="device"),
                        "event": count(ledger_path, needle=needle, kind="event", event_type=event_type)}
     except sqlite3.OperationalError:

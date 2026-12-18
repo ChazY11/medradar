@@ -95,3 +95,11 @@ def test_empty_filter_result_explains_filter_not_empty_store():
     html = render_index([], total=0, offset=0, limit=50, kind="event", event_type="patent")
     assert "当前筛选条件下没有研究记录" in html
     assert "research_report 表为空" not in html
+
+
+def test_kind_tab_all_count_ignores_event_type_filter(tmp_path):
+    db = _db(tmp_path)
+    html = index_body(db, kind="event", event_type="regulatory_approval")
+    assert "全部</a>（3）" in html
+    assert "设备研究</a>（1）" in html
+    assert "事件研究</b>（1）" in html
