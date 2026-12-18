@@ -26,6 +26,7 @@ rate would misrepresent who is making the requests.
 from __future__ import annotations
 from ..watermark import utc_today
 
+import html
 import os
 import re
 from datetime import date, timedelta
@@ -212,6 +213,14 @@ class OpenAlexAdapter:
         return RuleMapper(self.taxonomy).map(record)
 
 
+def _plain(value: Any) -> str:
+    """Unescape entities, strip real HTML tags, remove zero-width and collapse spaces."""
+    text = html.unescape(str(value or ""))
+    text = re.sub(r"</?[A-Za-z][^>]*>", " ", text)
+    text = re.sub(r"[\u200b\u200c\u200d\ufeff]", "", text)
+    return " ".join(text.split())
+
+
 def _institutions(row: Mapping[str, Any]) -> list[str]:
     names: list[str] = []
     for authorship in (row.get("authorships") or []):
@@ -219,7 +228,7 @@ def _institutions(row: Mapping[str, Any]) -> list[str]:
             continue
         for institution in (authorship.get("institutions") or []):
             if isinstance(institution, Mapping) and institution.get("display_name"):
-                name = str(institution["display_name"]).strip()
+                name = _plain(institution["display_name"])
                 if name and name not in names:
                     names.append(name)
     return names
@@ -227,19 +236,19 @@ def _institutions(row: Mapping[str, Any]) -> list[str]:
 
 def _record(row: Mapping[str, Any]) -> RawRecord | None:
     openalex_id = str(row.get("id") or "").strip()
-    title = " ".join(str(row.get("title") or "").split())
+    title = _plain(row.get("title") or "")
     if not openalex_id and not title:
         return None
     doi = str(row.get("doi") or "").strip()
     published = normalize_moment(row.get("publication_date"))
     institutions = _institutions(row)
     grants = [
-        {"funder": str(grant.get("funder_display_name") or "").strip() or None,
+        {"funder": _plain(grant.get("funder_display_name") or "") or None,
          "award_id": str(grant.get("award_id") or "").strip() or None}
         for grant in (row.get("grants") or []) if isinstance(grant, Mapping)
     ]
     topics = [
-        str(topic.get("display_name")) for topic in (row.get("topics") or [])
+        _plain(topic.get("display_name")) for topic in (row.get("topics") or [])
         if isinstance(topic, Mapping) and topic.get("display_name")
     ]
     source_name = None
@@ -247,11 +256,11 @@ def _record(row: Mapping[str, Any]) -> RawRecord | None:
     if isinstance(location, Mapping):
         source = location.get("source")
         if isinstance(source, Mapping):
-            source_name = str(source.get("display_name") or "").strip() or None
+            source_name = _plain(source.get("display_name") or "") or None
     open_access = row.get("open_access") if isinstance(row.get("open_access"), Mapping) else {}
     citations = row.get("cited_by_count")
     team = [
-        str((authorship.get("author") or {}).get("display_name") or "").strip()
+        _plain((authorship.get("author") or {}).get("display_name") or "")
         for authorship in (row.get("authorships") or [])
         if isinstance(authorship, Mapping) and isinstance(authorship.get("author"), Mapping)
     ]
