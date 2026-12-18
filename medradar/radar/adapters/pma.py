@@ -40,7 +40,7 @@ from ..adapter import CollectContext
 from ..http import OPENFDA_MAX_LIMIT_WITHOUT_KEY, with_openfda_key
 from ..records import MappingResult, Page, RawRecord, Scope, normalize_moment
 from ..watermark import utc_today
-from ._text import clean_text
+from ._text import clean_text, plain_text
 
 PAGE_SIZE = OPENFDA_MAX_LIMIT_WITHOUT_KEY
 #: openFDA's skip ceiling is 25,000 (measured: 25000 -> 200, 25001 -> 400). A year shard never
@@ -57,17 +57,11 @@ _FIELDS = (
 
 
 def _plain(value: Any) -> str | None:
-    """CP1252 repair + HTML entity decode + real-tag strip + zero-width removal."""
-    import html
-    import re
-
+    """CP1252 repair, then the shared reader-facing rule (inline markup kept whole)."""
     text = clean_text(value)
     if not text:
         return None
-    text = html.unescape(text)
-    text = re.sub(r"</?[A-Za-z][^>]*>", " ", text)
-    text = re.sub(r"[\u200b\u200c\u200d\ufeff]", "", text)
-    return " ".join(text.split()) or None
+    return plain_text(text) or None
 
 
 class PmaAdapter:

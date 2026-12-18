@@ -38,6 +38,8 @@ from ..watermark import utc_today
 from datetime import date
 from typing import Any, Iterable, Mapping, Sequence
 
+from ._text import plain_text
+
 POST_URL = "https://api.reporter.nih.gov/v2/projects/search"
 PAGE_SIZE = 100
 MAX_ROWS_PER_SCOPE = 5_000
@@ -144,14 +146,8 @@ class NihReporterAdapter:
 
 
 def _plain(value: Any) -> str:
-    """Unescape entities, strip real HTML tags, remove zero-width and collapse spaces."""
-    import html
-    import re
-
-    text = html.unescape(str(value or ""))
-    text = re.sub(r"</?[A-Za-z][^>]*>", " ", text)
-    text = re.sub(r"[\u200b\u200c\u200d\ufeff]", "", text)
-    return " ".join(text.split())
+    """Reader-facing text via the shared rule: entities decoded, inline markup kept whole."""
+    return plain_text(value)
 
 
 def _record(raw: Mapping[str, Any]) -> Any:
