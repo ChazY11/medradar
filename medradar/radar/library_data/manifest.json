@@ -1,7 +1,7 @@
 {
   "schema": "medradar.research_library.v1",
   "edition": "US-MEDTECH-001",
-  "generated_at": "2026-12-19T02:00:00+08:00",
+  "generated_at": "2026-12-19T03:20:00+08:00",
   "source": "HERMES Round 004 pilot (Track D)",
   "reports": [
     {
@@ -139,7 +139,7 @@
           "source": "MedRadar 据公开资料归纳"
         }
       ],
-      "pdf": null,
+      "pdf": "pdf/D01.pdf",
       "sources": [
         {
           "title": "MedRadar 生产研究档案 K262393",
@@ -437,7 +437,7 @@
           "source": "MedRadar 据公开资料归纳"
         }
       ],
-      "pdf": null,
+      "pdf": "pdf/D02.pdf",
       "sources": [
         {
           "title": "MedRadar 生产检索：LOGIQ",
@@ -735,7 +735,7 @@
           "source": "MedRadar 据公开资料归纳"
         }
       ],
-      "pdf": null,
+      "pdf": "pdf/D03.pdf",
       "sources": [
         {
           "title": "MedRadar 生产研究档案 K261303",
@@ -1018,7 +1018,7 @@
           "source": "MedRadar 据公开资料归纳"
         }
       ],
-      "pdf": null,
+      "pdf": "pdf/D04.pdf",
       "sources": [
         {
           "title": "MedRadar 生产检索：Revolution CT",
@@ -1328,7 +1328,7 @@
           "source": "MedRadar 据公开资料归纳"
         }
       ],
-      "pdf": null,
+      "pdf": "pdf/D05.pdf",
       "sources": [
         {
           "title": "MedRadar 生产检索：Butterfly",
@@ -1608,7 +1608,7 @@
           "source": "MedRadar 据公开资料归纳"
         }
       ],
-      "pdf": null,
+      "pdf": "pdf/D06.pdf",
       "sources": [
         {
           "title": "MedRadar 生产检索：Hologic",
@@ -1908,7 +1908,7 @@
           "source": "MedRadar 据公开资料归纳"
         }
       ],
-      "pdf": null,
+      "pdf": "pdf/D07.pdf",
       "sources": [
         {
           "title": "MedRadar 生产检索：Alinity",
@@ -2195,7 +2195,7 @@
           "source": "MedRadar 据公开资料归纳"
         }
       ],
-      "pdf": null,
+      "pdf": "pdf/D08.pdf",
       "sources": [
         {
           "title": "MedRadar 生产研究档案 P850048",
@@ -2470,7 +2470,7 @@
           "source": "MedRadar 据公开资料归纳"
         }
       ],
-      "pdf": null,
+      "pdf": "pdf/D09.pdf",
       "sources": [
         {
           "title": "MedRadar 生产检索：GE HealthCare",
@@ -2752,7 +2752,7 @@
           "source": "MedRadar 据公开资料归纳"
         }
       ],
-      "pdf": null,
+      "pdf": "pdf/D10.pdf",
       "sources": [
         {
           "title": "MedRadar 生产检索：Thermo Fisher",
