@@ -215,7 +215,7 @@ def _strip_markup(text: str) -> str:
     import re
 
     value = html.unescape(str(text or ""))
-    value = re.sub(r"<[^>]+>", " ", value)
+    value = re.sub(r"</?[A-Za-z][^>]*>", " ", value)
     value = re.sub(r"[\u200b\u200c\u200d\ufeff]", "", value)
     return " ".join(value.split())
 
