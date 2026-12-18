@@ -489,6 +489,10 @@ def first_screen(*, counters: Sequence[tuple[str, int]] = (),
     <h1 id="front-title">今天，哪些变化值得<span class="front-nowrap">研发关注？</span></h1>
     <p class="front-deck">MedRadar 连接 FDA 批文、现场失效、在研试验、专利、论文与深度研究，为医疗器械企业的研发、产品、战略与竞争情报团队提供可追溯的技术情报。</p>
     <p class="front-deck" style="margin-top:-4px">先读产品与企业变化，再看安全、专利和新文献。所有条目按首次发现归栏，来源日期可能更早；需要深入时直接沿产品、企业与原始证据继续研究；每个数字与结论都标明来源，没有数据时会说明缺口。</p>
+    <form class="showcase-search front-mast-search" method="get" action="/search" role="search" style="margin-top:14px;max-width:680px">
+      <input type="search" name="q" placeholder="搜索产品、企业、K 号或技术方向，例如：美敦力 吻合器 / Voluson / K262393" aria-label="搜索 MedRadar" autocomplete="off">
+      <button type="submit">开始检索</button>
+    </form>
   </div>
   <aside class="front-edition" aria-label="今日版本">
     <p class="front-day" id="front-day">今日技术情报</p>
