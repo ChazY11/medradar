@@ -9,6 +9,7 @@ from medradar.radar.research import PRESENT, _clean_control, _section, event_res
 
 def test_clean_control_and_section():
     assert _clean_control("A\x0eB\x1fC") == "ABC"
+    assert _clean_control("PulseSelect\x99 X\u0378 Y\u200bZ") == "PulseSelect™ X YZ"
     sec = _section("x", "T", PRESENT, facts=["bad\x0eproduct"], gap="gap\x0c")
     assert sec.facts == ["badproduct"] and sec.gap == "gap"
 
