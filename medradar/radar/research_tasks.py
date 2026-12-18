@@ -75,6 +75,28 @@ def is_medtech_strategic_event(event: dict[str, Any]) -> bool:
     return any(term in text for term in MEDTECH_DEVICE_TERMS)
 
 
+#: Events that are windowed by when we *discovered* them, not by the event's own date.
+#: A recall initiated in January and disclosed to us today is today's intelligence (round 1285);
+#: windowing it by `event_date` would drop it from the 30-day view on the day it arrived.
+#: The other kinds keep `event_date` so an old NIH award discovered late is not queued.
+DISCOVERY_WINDOW_KINDS = ("patent", "procurement_award", "safety_event", "regulatory_approval",
+                          "acquisition", "licensing", "corporate_change", "product_launch")
+
+
+def window_date_sql() -> str:
+    """The one SQL expression both `candidates` and `statistics` window on.
+
+    Before this helper the two disagreed: `candidates` windowed the discovery kinds by
+    `first_detected_at` while `statistics` still read `COALESCE(event_date, first_detected_at)`
+    for every kind. Measured on a fixture with a recall found 2026-12-18 whose event_date is
+    2026-01-15: candidates returned the subject, `statistics` said `events: 0` in a 90-day
+    window - the queue's own readout denied the population the queue was consuming.
+    """
+    kinds = ", ".join(f"'{kind}'" for kind in DISCOVERY_WINDOW_KINDS)
+    return (f"CASE WHEN event_type IN ({kinds}) THEN COALESCE(first_detected_at, event_date)"
+            " ELSE COALESCE(event_date, first_detected_at) END")
+
+
 def _ro(path: str | Path) -> sqlite3.Connection:
     handle = sqlite3.connect(f"file:{path}?mode=ro", uri=True, timeout=30)
     handle.row_factory = sqlite3.Row
@@ -171,7 +193,7 @@ def candidates(radar_db: str | Path, *, limit: int = 50, since_days: int = 30,
                 f" importance, confidence, entities_json, evidence_json, source_id"
                 + (", extra_json" if has_extra else ", NULL AS extra_json")
                 + f" FROM intel_event WHERE event_type IN ({placeholders})"
-                + " AND julianday('now') - julianday(CASE WHEN event_type IN ('patent', 'procurement_award', 'safety_event', 'regulatory_approval', 'acquisition', 'licensing', 'corporate_change', 'product_launch') THEN COALESCE(first_detected_at, event_date) ELSE COALESCE(event_date, first_detected_at) END) <= ?"
+                + f" AND julianday('now') - julianday({window_date_sql()}) <= ?"
                 + " ORDER BY importance DESC, first_detected_at DESC LIMIT ? OFFSET ?",
                 (*wanted, float(since_days), page, offset)).fetchall()
             if not rows:
@@ -226,7 +248,7 @@ def statistics(radar_db: str | Path, *, since_days: int = 30) -> dict[str, Any]:
     try:
         rows = connection.execute(
             "SELECT event_id, event_type, title, entities_json, evidence_json FROM intel_event"
-            " WHERE julianday('now') - julianday(COALESCE(event_date, first_detected_at)) <= ?",
+            f" WHERE julianday('now') - julianday({window_date_sql()}) <= ?",
             (float(since_days),)).fetchall()
     finally:
         connection.close()
