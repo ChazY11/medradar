@@ -1073,6 +1073,8 @@ def event_research(radar_db: str | Path, reference_db: str | Path, event_id: str
             caveat = "名称匹配，不是身份确认"
             if str(row["event_type"] or "") == "procurement_award":
                 caveat += "；公司级历史信号，不表示与本次采购合同直接相关"
+            elif str(row["event_type"] or "") == "acquisition":
+                caveat += "；公司级背景，不表示与本次交易直接相关"
             if len(matched_names) > 1:
                 fact = (f"按名称「{'、'.join(matched_names[:4])}」匹配到 {total} 条{label}（{caveat}）")
             else:
