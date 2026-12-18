@@ -699,8 +699,6 @@ def _fda_alert_title_issuer(title: str) -> str:
     if not match:
         return ""
     name = match.group(1).strip(" ,.")
-    if " and " in name:
-        name = name.split(" and ", 1)[0].strip(" ,.")
     return name if 2 <= len(name) <= 60 else ""
 
 
@@ -941,7 +939,9 @@ def event_research(radar_db: str | Path, reference_db: str | Path, event_id: str
         title_issuer = ""
         if (not issuer and not has_company_entity and row["source_id"] == "fda_device_alerts"):
             title_issuer = _fda_alert_title_issuer(str(row["title"] or ""))
-        raw_names = [issuer, company_hint, company_key, title_issuer] + [
+        title_issuer_parts = [part.strip(" ,.") for part in re.split(
+            r"\s*(?:/|\band\b)\s*", title_issuer, flags=re.I) if part.strip(" ,.")]
+        raw_names = [issuer, company_hint, company_key] + title_issuer_parts + [
             str(entity.get("name") or "").strip() for entity in entities
             if str(entity.get("role") or "").lower() not in ("regulator", "notice", "contract", "buyer")]
         names: list[str] = []
