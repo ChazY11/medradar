@@ -925,12 +925,23 @@ def event_research(radar_db: str | Path, reference_db: str | Path, event_id: str
             for variant in _event_name_variants(raw_name):
                 if variant not in names:
                     names.append(variant)
+        product_hint = str(event_extra.get("product") or "").strip() if isinstance(event_extra, dict) else ""
         if entities:
             entity_facts = []
             for entity in entities[:8]:
                 name = str(entity.get("name") or "").strip()
                 role = str(entity.get("role") or "").strip() or "未标注角色"
                 entity_facts.append(f"{name}（{role}）")
+            non_regulator = [entity for entity in entities
+                             if str(entity.get("role") or "").lower() not in ("regulator", "notice")]
+            extra_bits = []
+            if not non_regulator:
+                if issuer:
+                    extra_bits.append(f"厂商：{issuer}")
+                if product_hint:
+                    extra_bits.append(f"产品：{product_hint}")
+            if extra_bits:
+                entity_facts.append("补充（来自事件 extra_json，非实体表）：" + " · ".join(extra_bits))
             entity_section = _section("entities", "涉及实体", PRESENT, facts=entity_facts,
                                       evidence=[{"table": "intel_event", "key": event_id, "rows": len(entities)}])
         else:
