@@ -35,6 +35,7 @@ import json
 import re
 import shutil
 import sqlite3
+import time
 import sys
 from pathlib import Path
 
@@ -104,11 +105,59 @@ def checkpoint_wal(radar: Path) -> tuple[bool, int]:
     return True, max(0, before - after)
 
 
+DEFAULT_TMP = "/tmp"
+TMP_RELEASE_PATTERNS = ("rel-*", "src-*.tgz", "release-*.tgz", "atlas-deploy-*")
+
+
+def _tree_size(path: Path) -> int:
+    if path.is_dir() and not path.is_symlink():
+        total = 0
+        for item in path.rglob("*"):
+            if item.is_file():
+                try:
+                    total += item.stat().st_size
+                except OSError:
+                    pass
+        return total
+    try:
+        return path.stat().st_size
+    except OSError:
+        return 0
+
+
+def prune_tmp_release(tmp_root: str | Path = DEFAULT_TMP, *, min_age_seconds: int = 300,
+                      now: float | None = None) -> tuple[int, int]:
+    """Remove stale deploy temp dirs/tarballs from /tmp, keeping recent and unrelated files."""
+    root = Path(tmp_root)
+    if not root.is_dir():
+        return 0, 0
+    current = time.time() if now is None else now
+    removed = freed = 0
+    for pattern in TMP_RELEASE_PATTERNS:
+        for path in root.glob(pattern):
+            try:
+                if path.is_symlink() or not path.exists():
+                    continue
+                if current - path.stat().st_mtime < min_age_seconds:
+                    continue
+                size = _tree_size(path)
+                if path.is_dir():
+                    shutil.rmtree(path)
+                else:
+                    path.unlink()
+                removed += 1
+                freed += size
+            except OSError:
+                continue
+    return removed, freed
+
+
 def reclaim(radar: str | Path = DEFAULT_RADAR) -> dict[str, object]:
     root = Path(radar)
     ok, wal_freed = checkpoint_wal(root)
     backups, backups_freed = prune_backups(root)
     drills, drills_freed = prune_drills(root)
+    tmp_removed, tmp_freed = prune_tmp_release()
     return {
         "radar": str(root),
         "wal_checkpointed": ok,
@@ -117,7 +166,9 @@ def reclaim(radar: str | Path = DEFAULT_RADAR) -> dict[str, object]:
         "backups_freed_mb": round(backups_freed / 1048576, 1),
         "drills_removed": drills,
         "drills_freed_mb": round(drills_freed / 1048576, 1),
-        "freed_mb": round((wal_freed + backups_freed + drills_freed) / 1048576, 1),
+        "tmp_removed": tmp_removed,
+        "tmp_freed_mb": round(tmp_freed / 1048576, 1),
+        "freed_mb": round((wal_freed + backups_freed + drills_freed + tmp_freed) / 1048576, 1),
     }
 
 
