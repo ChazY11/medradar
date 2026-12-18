@@ -846,8 +846,10 @@ def research_subject(radar_db: str | Path, reference_db: str | Path, subject: st
         sections.append(_open_questions(sections))
         report_title = title or f"{subject} 研究记录"
         resolved_brand = brand or (ledger_identity or {}).get("device_name") or ""
-        if title and "（人工重排）" in title and resolved_brand:
-            report_title = f"{subject}：{resolved_brand}（人工重排）"
+        generic_title = not title or title == f"{subject} 研究记录"
+        if resolved_brand and (generic_title or "（人工重排）" in title):
+            manual_suffix = "（人工重排）" if "（人工重排）" in title else ""
+            report_title = f"{subject}：{resolved_brand}{manual_suffix}"
         return ResearchRecord(subject=subject, title=report_title, sections=sections)
     finally:
         store.close()
