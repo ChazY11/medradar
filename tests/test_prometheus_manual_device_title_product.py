@@ -34,3 +34,7 @@ def test_manual_title_keeps_label_and_adds_resolved_device_name(tmp_path):
     assert record.title == "K261104：Portable Mesh Nebulizer (JM802)（人工重排）"
     normal = research_subject(radar, ref, "K261104", title="Custom title")
     assert normal.title == "Custom title"
+    default_title = research_subject(radar, ref, "K261104", title="")
+    assert default_title.title == "K261104：Portable Mesh Nebulizer (JM802)"
+    legacy_default = research_subject(radar, ref, "K261104", title="K261104 研究记录")
+    assert legacy_default.title == "K261104：Portable Mesh Nebulizer (JM802)"

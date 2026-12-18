@@ -237,7 +237,7 @@ def _identity_from_ledger(ledger: dict[str, Any], subject: str) -> Section:
     name = ledger.get("device_name") or "器械名不明"
     company = ledger.get("company") or "申请人不明"
     facts = [f"{subject}（事件台账）：{company} · {name} · {ledger.get('event_date') or '日期不明'}"]
-    facts.append("身份取自事件台账的 FDA ��录（来源 " + str(ledger.get('source_id') or '不明')
+    facts.append("身份取自事件台账的 FDA 记录（来源 " + str(ledger.get('source_id') or '不明')
                  + "，事件 " + str(ledger.get('event_id') or '不明') + "）；参考库 pma_approval/product_name"
                  + "未收录该提交号（不是参考库回填）")
     if ledger.get("company"):
@@ -258,7 +258,7 @@ def _is_fda_source_url(url: str) -> bool:
 
     #926：事件编号（如 TREO 召回的事件号）不是 URL。历史上有人把事件号塞进 source_url，
     页面就把它渲染成「原文链接」。这里要求 URL 至少带一个点号的主机名，
-    纯编号���无 scheme、无主机）一律拒绝。
+    纯编号（无 scheme、无主机）一律拒绝。
     """
     from urllib.parse import urlparse
 
@@ -437,12 +437,6 @@ def _has_table(connection: sqlite3.Connection, name: str) -> bool:
                               (name,)).fetchone() is not None
 
 
-def _display_quote(value: object) -> str:
-    """Drop control characters that make PDF-extracted quotes unreadable, collapse whitespace."""
-    text = re.sub(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f-\x9f]", " ", str(value or ""))
-    return re.sub(r"\s+", " ", text).strip()
-
-
 def _spec_values(subject: str) -> tuple[list[str], str, str, int, list[dict[str, Any]]]:
     """(值+单位+章节 的示例, 第一条原句, 状态)。
 
@@ -523,9 +517,9 @@ def _specs_section(radar: sqlite3.Connection, subject: str) -> Section:
         facts.append(f"另排除 {excluded_n} 条（临床统计 / 样板文，未计入上面的丢弃数）"
                      + (f"；样例：{_sample}" if _sample else ""))
     if shown:
-        facts.append("示例值：" + "；".join(_display_quote(x) for x in shown))
+        facts.append("示例值：" + "；".join(shown))
     if sentence:
-        facts.append("第一条原句：「" + _display_quote(sentence)[:240] + "」")
+        facts.append("第一条原句：「" + sentence[:240] + "」")
     if not shown:
         # P 开头的主体在上面已经单独返回（PMA / SSED），这里只剩 K 号。
         if state == "no_sidecar":
@@ -846,8 +840,10 @@ def research_subject(radar_db: str | Path, reference_db: str | Path, subject: st
         sections.append(_open_questions(sections))
         report_title = title or f"{subject} 研究记录"
         resolved_brand = brand or (ledger_identity or {}).get("device_name") or ""
-        if title and "（人工重排）" in title and resolved_brand:
-            report_title = f"{subject}：{resolved_brand}（人工重排）"
+        generic_title = not title or title == f"{subject} 研究记录"
+        if resolved_brand and (generic_title or "（人工重排）" in title):
+            manual_suffix = "（人工重排）" if "（人工重排）" in title else ""
+            report_title = f"{subject}：{resolved_brand}{manual_suffix}"
         return ResearchRecord(subject=subject, title=report_title, sections=sections)
     finally:
         store.close()
