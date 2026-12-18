@@ -18,6 +18,7 @@ Round 119 的可达性实测（都是真的打过去的结果）：
 """
 from __future__ import annotations
 
+import html
 import re
 import urllib.error
 import urllib.request
@@ -53,7 +54,12 @@ _DATE_PATTERNS = (
     re.compile(r"(20\d{2})(\d{2})(\d{2})"),
 )
 
-_ANCHOR = re.compile(r'<a[^>]+href="(?P<href>[^"]+)"[^>]*>(?P<text>[^<]{8,80})</a>')
+#: 列表页的标题有两种写法：纯文本，或包在 `<p>` / `<span>` 里。旧正则 `(?P<text>[^<]{8,80})` 只认纯文本那种。
+#: 实测（2026-12-18，器械之家首页）：34 个指向文章详情的链接里 **9 条**真的有标题，旧正则只取到 **3 条**——
+#: 漏掉的是 `<p>佗道医疗牵手南京大学…校企联合实验室</p>`（licensing）与 `<p>美敦力CEO：加大并购</p>`（acquisition）。
+#: 现在先取锚点内文，去掉标签、还原实体，再判长度。
+_ANCHOR = re.compile(r'<a\b[^>]*href="(?P<href>[^"]+)"[^>]*>(?P<inner>.{0,600}?)</a>', re.S)
+_TAG = re.compile(r"<[^>]+>")
 
 
 def fetch_html(url: str, *, timeout: float = 25.0) -> str:
@@ -77,10 +83,11 @@ def classify(title: str) -> tuple[str, str] | None:
 def _article_date(url: str) -> str | None:
     """只对命中交易词的少数文章抓正文取日期。取不到就返回 None。"""
     try:
-        html = fetch_html(url)
+        page = fetch_html(url)
     except Exception:  # noqa: BLE001 - 一篇文章取不到不该影响整轮
         return None
-    text = re.sub(r"<[^>]+>", " ", html)[:8000]
+    # 局部变量不能叫 html：模块顶层新导入了 html（还原实体），同名会把它盖住。
+    text = re.sub(r"<[^>]+>", " ", page)[:8000]
     for pattern in _DATE_PATTERNS:
         match = pattern.search(text)
         if not match:
@@ -105,14 +112,21 @@ def _phase(published: str | None) -> str:
     return "live" if (datetime.now(timezone.utc) - moment).total_seconds() <= 48 * 3600 else "backfill"
 
 
+def _anchor_title(inner: str) -> str:
+    """锚点内文 → 标题：还原实体、去掉标签与零宽字符、压空白。"""
+    text = html.unescape(_TAG.sub(" ", str(inner or "")))
+    text = re.sub(r"[\u200b\u200c\u200d\ufeff]", "", text)
+    return re.sub(r"\s+", " ", text).strip()
+
+
 def list_articles(site_id: str, *, limit: int = 40) -> list[dict]:
     site = SITES[site_id]
-    html = fetch_html(site["url"])
+    page = fetch_html(site["url"])
     seen: set[str] = set()
     out: list[dict] = []
-    for match in _ANCHOR.finditer(html):
-        title = re.sub(r"\s+", " ", match.group("text")).strip()
-        if len(title) < 8 or title in seen:
+    for match in _ANCHOR.finditer(page):
+        title = _anchor_title(match.group("inner"))
+        if len(title) < 8 or len(title) > 80 or title in seen:
             continue
         href = match.group("href")
         if "detailPage" not in href and "/news/" not in href and "/article" not in href:
