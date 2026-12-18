@@ -68,6 +68,21 @@ BACKFILL_START = "2025-01-01"
 MAX_SKIP = 24000
 
 
+def _plain(value: Any) -> str:
+    """Unescape entities, strip real HTML tags, remove zero-width and collapse spaces."""
+    import html
+    import re
+
+    text = html.unescape(str(value or ""))
+    text = re.sub(r"</?[A-Za-z][^>]*>", " ", text)
+    text = re.sub(r"[\u200b\u200c\u200d\ufeff]", "", text)
+    return " ".join(text.split())
+
+
+def _plain_payload(raw: Mapping[str, Any], fields: Sequence[str]) -> dict[str, Any]:
+    return {field: (_plain(raw.get(field)) if isinstance(raw.get(field), str) else raw.get(field)) for field in fields}
+
+
 class OpenFDARecallAdapter:
     source_id = "openfda_recall"
     label = "FDA device recalls (openFDA)"
@@ -203,19 +218,19 @@ class OpenFDARecallAdapter:
             # A row with neither an official recall number nor a cfres id cannot be
             # re-identified, so recording it would create a duplicate on every run.
             return None
-        payload = {field: raw.get(field) for field in RECALL_PAYLOAD_FIELDS}
+        payload = _plain_payload(raw, RECALL_PAYLOAD_FIELDS)
         # The endpoint states the official FDA device classification for the product code. It is
         # a small, stable projection of the nested openfda object; the registration and k_number
         # arrays are deliberately not stored (they are bulk identifiers, not this record).
         official = raw.get("openfda")
         if isinstance(official, Mapping):
             payload["openfda_device"] = {
-                "device_name": official.get("device_name"),
+                "device_name": _plain(official.get("device_name") or "") or None,
                 "device_class": official.get("device_class"),
-                "medical_specialty_description": official.get("medical_specialty_description"),
+                "medical_specialty_description": _plain(official.get("medical_specialty_description") or "") or None,
                 "regulation_number": official.get("regulation_number"),
             }
-        description = str(raw.get("product_description") or "").strip() or "(unnamed product)"
+        description = _plain(raw.get("product_description") or "") or "(unnamed product)"
         initiated = normalize_moment(raw.get("event_date_initiated"))
         posted = normalize_moment(raw.get("event_date_posted"))
         spec = SOURCES["openfda_recall"]
@@ -224,7 +239,7 @@ class OpenFDARecallAdapter:
         if event_id:
             identifiers.append((RECALL_EVENT_IDENTIFIER, event_id))
         code = str(raw.get("product_code") or "").strip().upper()
-        firm = str(raw.get("recalling_firm") or "").strip() or None
+        firm = _plain(raw.get("recalling_firm") or "") or None
         return RawRecord(
             source=self.source_id,
             source_record_id="recall:" + identity,
@@ -241,8 +256,8 @@ class OpenFDARecallAdapter:
             payload=payload,
             text=" ".join(filter(None, [
                 description,
-                str(raw.get("reason_for_recall") or ""),
-                str(raw.get("action") or ""),
+                _plain(raw.get("reason_for_recall") or ""),
+                _plain(raw.get("action") or ""),
             ])),
             extra={
                 # The recalling firm is the regulated firm of record for this device. It plays
