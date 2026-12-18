@@ -1,0 +1,2928 @@
+{
+  "schema": "medradar.research_library.v1",
+  "edition": "US-MEDTECH-001",
+  "generated_at": "2026-12-19T02:00:00+08:00",
+  "source": "HERMES Round 004 pilot (Track D)",
+  "reports": [
+    {
+      "id": "D01",
+      "track": "D",
+      "title": "GE HealthCare 高端超声平台及 Voluson 技术演进",
+      "summary": "Voluson 的技术演进不是一条单纯的“图像更清晰”曲线。E6／E8／E10 奠定专用探头和容积成像基础，Expert 系列把 Lyric Architecture、SonoLyst 与工作流自动化放到同一平台，Signature 16／18／20 则继续扩展产科、妇科测量、远程更新和跨设备连接。硬件代际、软件代际和商业配置代际必须分开，否则会把同一平台的功能解锁误读成新硬件。",
+      "companies": [
+        "GE HealthCare"
+      ],
+      "technologies": [
+        "超声",
+        "Voluson",
+        "SonoLyst"
+      ],
+      "products": [],
+      "regulatory_ids": [
+        "K192159",
+        "K250543",
+        "K252328",
+        "K261933",
+        "K262393"
+      ],
+      "trials": [],
+      "patents": [],
+      "published_at": "2026-12-19",
+      "last_revised_at": "2026-12-19",
+      "version": "1.0",
+      "evidence_cutoff": "2026-12-17",
+      "year": "2026",
+      "status": "published",
+      "qc": {
+        "structural": "warn",
+        "evidence_verified": false,
+        "flags": []
+      },
+      "html": "reports/D01.html",
+      "toc": [
+        {
+          "id": "s1",
+          "title": "执行摘要",
+          "level": 2
+        },
+        {
+          "id": "s2",
+          "title": "1. 研究方法与 MedRadar 证据",
+          "level": 2
+        },
+        {
+          "id": "s3",
+          "title": "2. 核心硬件与信号链",
+          "level": 2
+        },
+        {
+          "id": "s4",
+          "title": "2.1 探头和容积采集是平台底座",
+          "level": 3
+        },
+        {
+          "id": "s5",
+          "title": "2.2 Lyric Architecture 应理解为系统级数据处理主张",
+          "level": 3
+        },
+        {
+          "id": "s6",
+          "title": "3. 成像功能与产品代际矩阵",
+          "level": 2
+        },
+        {
+          "id": "s7",
+          "title": "4. SonoLyst 与产科 AI：把任务拆开",
+          "level": 2
+        },
+        {
+          "id": "s8",
+          "title": "4.1 IR、X、Live、Labeling 不是同一个指标",
+          "level": 3
+        },
+        {
+          "id": "s9",
+          "title": "4.2 SonoGA、SonoEFW 与妇科测量扩展了边界",
+          "level": 3
+        },
+        {
+          "id": "s10",
+          "title": "4.3 独立证据给出的反面提醒",
+          "level": 3
+        },
+        {
+          "id": "s11",
+          "title": "5. 独立研究与测量学评价",
+          "level": 2
+        },
+        {
+          "id": "s12",
+          "title": "6. 软件平台、远程更新与互操作",
+          "level": 2
+        },
+        {
+          "id": "s13",
+          "title": "7. 专利、合作与研发投资",
+          "level": 2
+        },
+        {
+          "id": "s14",
+          "title": "8. 对科曼医疗的可执行启示",
+          "level": 2
+        },
+        {
+          "id": "s15",
+          "title": "9. 证据缺口与下一步研究",
+          "level": 2
+        },
+        {
+          "id": "s16",
+          "title": "结论",
+          "level": 2
+        }
+      ],
+      "figures": [
+        {
+          "src": "assets/D01-architecture.svg",
+          "source": "MedRadar 据公开资料归纳"
+        },
+        {
+          "src": "assets/D01-timeline.svg",
+          "source": "MedRadar 据公开资料归纳"
+        },
+        {
+          "src": "assets/D01-architecture.svg",
+          "source": "MedRadar 据公开资料归纳"
+        },
+        {
+          "src": "assets/D01-timeline.svg",
+          "source": "MedRadar 据公开资料归纳"
+        }
+      ],
+      "pdf": null,
+      "sources": [
+        {
+          "title": "MedRadar 生产研究档案 K262393",
+          "url": "https://medradar.icu/research/K262393",
+          "publisher": "MedRadar",
+          "source_type": "production_record",
+          "published_at": "",
+          "accessed_at": "2026-12-17T08:30:00Z",
+          "supports": "站内身份、监管与参数证据",
+          "limitations": ""
+        },
+        {
+          "title": "FDA 510(k) K262393",
+          "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf26/K262393.pdf",
+          "publisher": "U.S. FDA",
+          "source_type": "fda_510k",
+          "published_at": "",
+          "accessed_at": "2026-12-17T08:30:00Z",
+          "supports": "Signature 16/18/20、AI 功能与验证",
+          "limitations": ""
+        },
+        {
+          "title": "FDA 510(k) K261933",
+          "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf26/K261933.pdf",
+          "publisher": "U.S. FDA",
+          "source_type": "fda_510k",
+          "published_at": "",
+          "accessed_at": "2026-12-17T08:30:00Z",
+          "supports": "Expert 18/20/22 新代际",
+          "limitations": ""
+        },
+        {
+          "title": "FDA 510(k) K252328",
+          "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf25/K252328.pdf",
+          "publisher": "U.S. FDA",
+          "source_type": "fda_510k",
+          "published_at": "",
+          "accessed_at": "2026-12-17T08:30:00Z",
+          "supports": "Expert BT25、SonoLyst 数据",
+          "limitations": ""
+        },
+        {
+          "title": "FDA 510(k) K250543",
+          "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf25/K250543.pdf",
+          "publisher": "U.S. FDA",
+          "source_type": "fda_510k",
+          "published_at": "",
+          "accessed_at": "2026-12-17T08:30:00Z",
+          "supports": "Performance 16/18",
+          "limitations": ""
+        },
+        {
+          "title": "FDA 510(k) K192159",
+          "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf19/K192159.pdf",
+          "publisher": "U.S. FDA",
+          "source_type": "fda_510k",
+          "published_at": "",
+          "accessed_at": "2026-12-17T08:30:00Z",
+          "supports": "E6/E8/E10 基线",
+          "limitations": ""
+        },
+        {
+          "title": "Voluson Expert 22 产品页",
+          "url": "https://gehealthcare-ultrasound.com/en/voluson-family/voluson-expert-22/",
+          "publisher": "GE HealthCare",
+          "source_type": "vendor_technical",
+          "published_at": "",
+          "accessed_at": "2026-12-17T08:30:00Z",
+          "supports": "Lyric Architecture 与自动化",
+          "limitations": ""
+        },
+        {
+          "title": "SonoLyst 产品页",
+          "url": "https://www.gehealthcare.com/products/ultrasound/voluson/sonolyst",
+          "publisher": "GE HealthCare",
+          "source_type": "vendor_technical",
+          "published_at": "",
+          "accessed_at": "2026-12-17T08:30:00Z",
+          "supports": "IR/X/Live 功能边界",
+          "limitations": ""
+        },
+        {
+          "title": "Voluson Expert Series 发布",
+          "url": "https://investor.gehealthcare.com/news-releases/news-release-details/ge-healthcare-unveils-enhanced-voluson-expert-series-womens",
+          "publisher": "GE HealthCare",
+          "source_type": "vendor_release",
+          "published_at": "",
+          "accessed_at": "2026-12-17T08:30:00Z",
+          "supports": "Graphicflow 与 SonoLyst live",
+          "limitations": ""
+        },
+        {
+          "title": "Voluson E10 Radiance: A Volume Ultrasound Scanner",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/26664006/",
+          "publisher": "PubMed / NCBI",
+          "source_type": "peer_reviewed",
+          "published_at": "",
+          "accessed_at": "2026-12-17T08:30:00Z",
+          "supports": "Radiance 系统综述",
+          "limitations": ""
+        },
+        {
+          "title": "Quantitative strain elastography of the uterine cervix assessed by the GE Voluson E10",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/37202178/",
+          "publisher": "PubMed / NCBI",
+          "source_type": "peer_reviewed",
+          "published_at": "",
+          "accessed_at": "2026-12-17T08:30:00Z",
+          "supports": "独立设备应用与测量",
+          "limitations": ""
+        },
+        {
+          "title": "EP08.69 Manual free-hand method versus AI",
+          "url": "https://obgyn.onlinelibrary.wiley.com/doi/full/10.1002/uog.70083",
+          "publisher": "Ultrasound in Obstetrics & Gynecology",
+          "source_type": "conference_research",
+          "published_at": "",
+          "accessed_at": "2026-12-17T08:30:00Z",
+          "supports": "43 例足月 EFW 对照",
+          "limitations": ""
+        },
+        {
+          "title": "AI-Driven Advances in Women’s Health Diagnostics",
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12691360/",
+          "publisher": "PMC / Diagnostics",
+          "source_type": "review",
+          "published_at": "",
+          "accessed_at": "2026-12-17T08:30:00Z",
+          "supports": "SonoLyst 与独立研究背景",
+          "limitations": ""
+        },
+        {
+          "title": "GEHC 2025 Form 10-K",
+          "url": "https://www.sec.gov/Archives/edgar/data/1932393/000193239326000007/gehc-20251231.htm",
+          "publisher": "U.S. SEC",
+          "source_type": "sec_filing",
+          "published_at": "",
+          "accessed_at": "2026-12-17T08:30:00Z",
+          "supports": "研发投入与并购口径",
+          "limitations": ""
+        },
+        {
+          "title": "SonoLyst powered by ScanNav 发布",
+          "url": "https://www.intelligentultrasound.com/2024/04/19/sonolyst-powered-byintelligent-ultrasounds-scannav-ai-launches-on-new-ge-healthcare-voluson-signature-series-ultrasound-machines/",
+          "publisher": "Intelligent Ultrasound",
+          "source_type": "partner_release",
+          "published_at": "",
+          "accessed_at": "2026-12-17T08:30:00Z",
+          "supports": "算法合作方与效率口径",
+          "limitations": ""
+        }
+      ],
+      "limitations": [
+        "未公开硬件实现与供应链细节不作推断",
+        "厂商验证不等于独立临床优效",
+        "产品代际与版本需逐条核对"
+      ],
+      "han_chars": 3713,
+      "reading_minutes": 9,
+      "related": [
+        "D02"
+      ],
+      "provenance": {
+        "contributors": [
+          "Kimi Agent 001-D",
+          "HERMES"
+        ],
+        "source_branch": "research/us-medtech-001-d",
+        "source_commit": "44211430"
+      }
+    },
+    {
+      "id": "D02",
+      "track": "D",
+      "title": "GE HealthCare LOGIQ 超声系统及人工智能应用",
+      "summary": "LOGIQ 与 Voluson 的差别首先是产品组织方式。Voluson 围绕妇产专科协议深化，LOGIQ 则覆盖腹部、血管、小器官、心脏、肌肉骨骼和介入等共享服务场景。其技术主线是 XDclear 探头、cSound 成像链、弹性与脂肪定量、自动测量和报告平台。Fortis 与 Totus 在 2026 年的文件显示，硬件可保持基本不变，而探头应用、自动工具和定量功能继续扩展。",
+      "companies": [
+        "GE HealthCare"
+      ],
+      "technologies": [
+        "超声",
+        "LOGIQ",
+        "UGFF"
+      ],
+      "products": [],
+      "regulatory_ids": [
+        "K231966",
+        "K231989",
+        "K232381",
+        "K253366",
+        "K253370",
+        "K260398"
+      ],
+      "trials": [],
+      "patents": [],
+      "published_at": "2026-12-19",
+      "last_revised_at": "2026-12-19",
+      "version": "1.0",
+      "evidence_cutoff": "2026-12-17",
+      "year": "2026",
+      "status": "published",
+      "qc": {
+        "structural": "warn",
+        "evidence_verified": false,
+        "flags": []
+      },
+      "html": "reports/D02.html",
+      "toc": [
+        {
+          "id": "s1",
+          "title": "执行摘要",
+          "level": 2
+        },
+        {
+          "id": "s2",
+          "title": "1. 研究方法与站内证据边界",
+          "level": 2
+        },
+        {
+          "id": "s3",
+          "title": "2. cSound 与 XDclear：通用成像链的真实约束",
+          "level": 2
+        },
+        {
+          "id": "s4",
+          "title": "3. 代际演进：硬件延续与软件扩展并行",
+          "level": 2
+        },
+        {
+          "id": "s5",
+          "title": "4. Auto Abdominal：小样本也要读清参考标准",
+          "level": 2
+        },
+        {
+          "id": "s6",
+          "title": "4.1 Auto Renal Measure Assistant",
+          "level": 3
+        },
+        {
+          "id": "s7",
+          "title": "4.2 从自动测量到协议自动化",
+          "level": 3
+        },
+        {
+          "id": "s8",
+          "title": "5. UGFF：定量超声的临床证据与可迁移性",
+          "level": 2
+        },
+        {
+          "id": "s9",
+          "title": "6. 弹性成像与高频探头：独立测量研究的提醒",
+          "level": 2
+        },
+        {
+          "id": "s10",
+          "title": "7. 平台开放、专利与研发壁垒",
+          "level": 2
+        },
+        {
+          "id": "s11",
+          "title": "8. 对科曼医疗的可执行启示",
+          "level": 2
+        },
+        {
+          "id": "s12",
+          "title": "9. 证据缺口与后续研究",
+          "level": 2
+        },
+        {
+          "id": "s13",
+          "title": "10. 竞争分析与研发验收清单",
+          "level": 2
+        },
+        {
+          "id": "s14",
+          "title": "结论",
+          "level": 2
+        }
+      ],
+      "figures": [
+        {
+          "src": "assets/D02-architecture.svg",
+          "source": "MedRadar 据公开资料归纳"
+        },
+        {
+          "src": "assets/D02-timeline.svg",
+          "source": "MedRadar 据公开资料归纳"
+        },
+        {
+          "src": "assets/D02-architecture.svg",
+          "source": "MedRadar 据公开资料归纳"
+        },
+        {
+          "src": "assets/D02-timeline.svg",
+          "source": "MedRadar 据公开资料归纳"
+        }
+      ],
+      "pdf": null,
+      "sources": [
+        {
+          "title": "MedRadar 生产检索：LOGIQ",
+          "url": "https://medradar.icu/research?q=LOGIQ&kind=device",
+          "publisher": "MedRadar",
+          "source_type": "production_gap",
+          "published_at": "",
+          "accessed_at": "2026-12-17T08:30:00Z",
+          "supports": "站内 LOGIQ 研究档案缺口",
+          "limitations": ""
+        },
+        {
+          "title": "FDA 510(k) K231966",
+          "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf23/K231966.pdf",
+          "publisher": "U.S. FDA",
+          "source_type": "fda_510k",
+          "published_at": "",
+          "accessed_at": "2026-12-17T08:30:00Z",
+          "supports": "LOGIQ E10 平台",
+          "limitations": ""
+        },
+        {
+          "title": "FDA 510(k) K231989",
+          "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf23/K231989.pdf",
+          "publisher": "U.S. FDA",
+          "source_type": "fda_510k",
+          "published_at": "",
+          "accessed_at": "2026-12-17T08:30:00Z",
+          "supports": "E10s/Fortis 与 Auto Renal 验证",
+          "limitations": ""
+        },
+        {
+          "title": "FDA 510(k) K232381",
+          "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf23/K232381.pdf",
+          "publisher": "U.S. FDA",
+          "source_type": "fda_510k",
+          "published_at": "",
+          "accessed_at": "2026-12-17T08:30:00Z",
+          "supports": "Totus 初代",
+          "limitations": ""
+        },
+        {
+          "title": "FDA 510(k) K253366",
+          "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf25/K253366.pdf",
+          "publisher": "U.S. FDA",
+          "source_type": "fda_510k",
+          "published_at": "",
+          "accessed_at": "2026-12-17T08:30:00Z",
+          "supports": "Fortis 2026",
+          "limitations": ""
+        },
+        {
+          "title": "FDA 510(k) K253370",
+          "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf25/K253370.pdf",
+          "publisher": "U.S. FDA",
+          "source_type": "fda_510k",
+          "published_at": "",
+          "accessed_at": "2026-12-17T08:30:00Z",
+          "supports": "Totus 2026",
+          "limitations": ""
+        },
+        {
+          "title": "FDA 510(k) K260398",
+          "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf26/K260398.pdf",
+          "publisher": "U.S. FDA",
+          "source_type": "fda_510k",
+          "published_at": "",
+          "accessed_at": "2026-12-17T08:30:00Z",
+          "supports": "LOGIQ e 2026",
+          "limitations": ""
+        },
+        {
+          "title": "LOGIQ E10 vascular 技术手册",
+          "url": "https://www.gehealthcare.com/content/dam/gehc/sitecore-migrated-assets/files/l/le10-vascular_jb53133xx.pdf",
+          "publisher": "GE HealthCare",
+          "source_type": "vendor_technical",
+          "published_at": "",
+          "accessed_at": "2026-12-17T08:30:00Z",
+          "supports": "cSound 与 XDclear",
+          "limitations": ""
+        },
+        {
+          "title": "LOGIQ 2026 开放数字平台发布",
+          "url": "https://www.gehealthcare.com/en-us/about/newsroom/press-releases/ge-healthcare-introduces-next-level-logiq-ultrasound-systems-driving-improved-everyday-performance-and-smarter-clinical-insights",
+          "publisher": "GE HealthCare",
+          "source_type": "vendor_release",
+          "published_at": "",
+          "accessed_at": "2026-12-17T08:30:00Z",
+          "supports": "第三方应用与报告工作流",
+          "limitations": ""
+        },
+        {
+          "title": "Clinical acceptance testing and scanner comparison of ultrasound shear wave elastography",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/29542277/",
+          "publisher": "PubMed / NCBI",
+          "source_type": "peer_reviewed",
+          "published_at": "",
+          "accessed_at": "2026-12-17T08:30:00Z",
+          "supports": "SWE 验收与跨探头",
+          "limitations": ""
+        },
+        {
+          "title": "Comparison of Liver Shear Wave Elastography Measurements using Siemens, GE, Philips and Toshiba",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/30352452/",
+          "publisher": "PubMed / NCBI",
+          "source_type": "peer_reviewed",
+          "published_at": "",
+          "accessed_at": "2026-12-17T08:30:00Z",
+          "supports": "跨厂商 SWE 比较",
+          "limitations": ""
+        },
+        {
+          "title": "Using High-Resolution Ultrasound to Assess Post-Facial Paralysis Synkinesis",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/35885554/",
+          "publisher": "PubMed / NCBI",
+          "source_type": "peer_reviewed",
+          "published_at": "",
+          "accessed_at": "2026-12-17T08:30:00Z",
+          "supports": "高频探头设置",
+          "limitations": ""
+        },
+        {
+          "title": "LOGIQ 官方产品组合页",
+          "url": "https://www.gehealthcare.com/en-us/products/ultrasound/logiq",
+          "publisher": "GE HealthCare",
+          "source_type": "vendor_technical",
+          "published_at": "",
+          "accessed_at": "2026-12-17T08:30:00Z",
+          "supports": "产品系列、当前配置与生命周期",
+          "limitations": ""
+        },
+        {
+          "title": "GEHC 2025 Form 10-K",
+          "url": "https://www.sec.gov/Archives/edgar/data/1932393/000193239326000007/gehc-20251231.htm",
+          "publisher": "U.S. SEC",
+          "source_type": "sec_filing",
+          "published_at": "",
+          "accessed_at": "2026-12-17T08:30:00Z",
+          "supports": "研发与设计后续成本",
+          "limitations": ""
+        }
+      ],
+      "limitations": [
+        "未公开硬件实现与供应链细节不作推断",
+        "厂商验证不等于独立临床优效",
+        "产品代际与版本需逐条核对"
+      ],
+      "han_chars": 3476,
+      "reading_minutes": 9,
+      "related": [
+        "D01",
+        "D03"
+      ],
+      "provenance": {
+        "contributors": [
+          "Kimi Agent 001-D",
+          "HERMES"
+        ],
+        "source_branch": "research/us-medtech-001-d",
+        "source_commit": "44211430"
+      }
+    },
+    {
+      "id": "D03",
+      "track": "D",
+      "title": "GE HealthCare SIGNA 磁共振技术与平台演进",
+      "summary": "SIGNA 平台不能只用“1.5T／3T”和“AI 加速”描述。磁体与梯度决定基础物理条件，射频发射与接收链决定信号质量，线圈决定覆盖与耦合，序列和 k 空间采样决定信息获取，重建则在这些约束下改善噪声、截断伪影和扫描效率。Champion 的 FDA 对照表明确保留 Digitize-Per-Pin 接收架构并改变部分发射链，说明同一产品族中不同子系统可按不同节奏演进。",
+      "companies": [
+        "GE HealthCare"
+      ],
+      "technologies": [
+        "磁共振",
+        "SIGNA",
+        "Sonic DL",
+        "PET/MR"
+      ],
+      "products": [],
+      "regulatory_ids": [
+        "K233728",
+        "K243667",
+        "K253808",
+        "K261303"
+      ],
+      "trials": [],
+      "patents": [],
+      "published_at": "2026-12-19",
+      "last_revised_at": "2026-12-19",
+      "version": "1.0",
+      "evidence_cutoff": "2026-12-17",
+      "year": "2026",
+      "status": "published",
+      "qc": {
+        "structural": "warn",
+        "evidence_verified": false,
+        "flags": []
+      },
+      "html": "reports/D03.html",
+      "toc": [
+        {
+          "id": "s1",
+          "title": "执行摘要",
+          "level": 2
+        },
+        {
+          "id": "s2",
+          "title": "1. 研究方法与 MedRadar 证据",
+          "level": 2
+        },
+        {
+          "id": "s3",
+          "title": "2. 磁体、梯度与射频：平台物理底座",
+          "level": 2
+        },
+        {
+          "id": "s4",
+          "title": "2.1 发射与接收应分开比较",
+          "level": 3
+        },
+        {
+          "id": "s5",
+          "title": "2.2 线圈不是附件，而是信噪比与流程的一部分",
+          "level": 3
+        },
+        {
+          "id": "s6",
+          "title": "3. 产品代际：硬件平台与软件生态异步升级",
+          "level": 2
+        },
+        {
+          "id": "s7",
+          "title": "4. AIR Recon DL：从常规降噪到 ZTE",
+          "level": 2
+        },
+        {
+          "id": "s8",
+          "title": "5. Sonic DL：加速、低对比与幻觉风险",
+          "level": 2
+        },
+        {
+          "id": "s9",
+          "title": "5.1 最高 12 倍不是无代价能力",
+          "level": 3
+        },
+        {
+          "id": "s10",
+          "title": "5.2 异常保持与下游定量",
+          "level": 3
+        },
+        {
+          "id": "s11",
+          "title": "6. MRguidedPET：从同机采集到重建耦合",
+          "level": 2
+        },
+        {
+          "id": "s12",
+          "title": "7. 专利、研发与平台壁垒",
+          "level": 2
+        },
+        {
+          "id": "s13",
+          "title": "8. 对科曼医疗的可执行启示",
+          "level": 2
+        },
+        {
+          "id": "s14",
+          "title": "9. 证据缺口与后续研究",
+          "level": 2
+        },
+        {
+          "id": "s15",
+          "title": "10. 竞争分析与验证协议模板",
+          "level": 2
+        },
+        {
+          "id": "s16",
+          "title": "结论",
+          "level": 2
+        }
+      ],
+      "figures": [
+        {
+          "src": "assets/D03-architecture.svg",
+          "source": "MedRadar 据公开资料归纳"
+        },
+        {
+          "src": "assets/D03-timeline.svg",
+          "source": "MedRadar 据公开资料归纳"
+        },
+        {
+          "src": "assets/D03-architecture.svg",
+          "source": "MedRadar 据公开资料归纳"
+        },
+        {
+          "src": "assets/D03-timeline.svg",
+          "source": "MedRadar 据公开资料归纳"
+        }
+      ],
+      "pdf": null,
+      "sources": [
+        {
+          "title": "MedRadar 生产研究档案 K261303",
+          "url": "https://medradar.icu/research/K261303",
+          "publisher": "MedRadar",
+          "source_type": "production_record",
+          "published_at": "",
+          "accessed_at": "2026-12-17T08:30:00Z",
+          "supports": "站内 SIGNA PET/MR 档案",
+          "limitations": ""
+        },
+        {
+          "title": "FDA 510(k) K261303",
+          "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf26/K261303.pdf",
+          "publisher": "U.S. FDA",
+          "source_type": "fda_510k",
+          "published_at": "",
+          "accessed_at": "2026-12-17T08:30:00Z",
+          "supports": "MRguidedPET 与 136 例",
+          "limitations": ""
+        },
+        {
+          "title": "FDA 510(k) K243667",
+          "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf24/K243667.pdf",
+          "publisher": "U.S. FDA",
+          "source_type": "fda_510k",
+          "published_at": "",
+          "accessed_at": "2026-12-17T08:30:00Z",
+          "supports": "Sonic DL 适用范围与定量验证",
+          "limitations": ""
+        },
+        {
+          "title": "FDA 510(k) K253808",
+          "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf25/K253808.pdf",
+          "publisher": "U.S. FDA",
+          "source_type": "fda_510k",
+          "published_at": "",
+          "accessed_at": "2026-12-17T08:30:00Z",
+          "supports": "AIR Recon DL",
+          "limitations": ""
+        },
+        {
+          "title": "FDA 510(k) K233728",
+          "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf23/K233728.pdf",
+          "publisher": "U.S. FDA",
+          "source_type": "fda_510k",
+          "published_at": "",
+          "accessed_at": "2026-12-17T08:30:00Z",
+          "supports": "Champion 发射接收架构",
+          "limitations": ""
+        },
+        {
+          "title": "FDA 510(k) K213709",
+          "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf21/K213709.pdf",
+          "publisher": "U.S. FDA",
+          "source_type": "fda_510k",
+          "published_at": "",
+          "accessed_at": "2026-12-17T08:30:00Z",
+          "supports": "MotionFree Brain 读者研究",
+          "limitations": ""
+        },
+        {
+          "title": "SIGNA Voyager AIR 数据表",
+          "url": "https://landing1.gehealthcare.com/rs/005-SHS-767/images/EU%20SIGNA%20Voyager%20AIR%20Edition%20-%20SIGNAWorks%20AIR%20IQ%20Edition%20Datasheet%20%28MR29.1%29%20%281%29.pdf",
+          "publisher": "GE HealthCare",
+          "source_type": "vendor_technical",
+          "published_at": "",
+          "accessed_at": "2026-12-17T08:30:00Z",
+          "supports": "AIR 线圈规格",
+          "limitations": ""
+        },
+        {
+          "title": "SIGNA 2026 产品组合发布",
+          "url": "https://www.gehealthcare.com/en-us/about/newsroom/press-releases/ge-healthcare-achieves-mri-portfolio-milestone-with-fda-clearances-for-next-generation-signa-mri-technology-designed-to-enhance-precision-imaging-and-clinical-efficiency",
+          "publisher": "GE HealthCare",
+          "source_type": "vendor_release",
+          "published_at": "",
+          "accessed_at": "2026-12-17T08:30:00Z",
+          "supports": "Sprint/Bolt/One",
+          "limitations": ""
+        },
+        {
+          "title": "Sonic DL 2D/3D 产品页",
+          "url": "https://www.gehealthcare.com/en-us/products/magnetic-resonance-imaging/signa-mr-vision/effortless-imaging-ai-mri-solutions/sonic-dl",
+          "publisher": "GE HealthCare",
+          "source_type": "vendor_technical",
+          "published_at": "",
+          "accessed_at": "2026-12-17T08:30:00Z",
+          "supports": "加速上限与适用部位",
+          "limitations": ""
+        },
+        {
+          "title": "Impact of AIR Recon DL on MRI-based quantitative brain structure measurements",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/41767425/",
+          "publisher": "PubMed / NCBI",
+          "source_type": "peer_reviewed",
+          "published_at": "",
+          "accessed_at": "2026-12-17T08:30:00Z",
+          "supports": "定量脑结构影响",
+          "limitations": ""
+        },
+        {
+          "title": "Sonic DL With AIR Recon DL Versus AIR Recon DL Alone",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/43025904/",
+          "publisher": "PubMed / NCBI",
+          "source_type": "peer_reviewed",
+          "published_at": "",
+          "accessed_at": "2026-12-17T08:30:00Z",
+          "supports": "联合重建独立评价",
+          "limitations": ""
+        },
+        {
+          "title": "Evaluation of MR anatomically-guided PET reconstruction using a CNN in PSMA patients",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/37625418/",
+          "publisher": "PubMed / NCBI",
+          "source_type": "peer_reviewed",
+          "published_at": "",
+          "accessed_at": "2026-12-17T08:30:00Z",
+          "supports": "MR 引导 PET 独立研究",
+          "limitations": ""
+        },
+        {
+          "title": "GEHC 2025 Form 10-K",
+          "url": "https://www.sec.gov/Archives/edgar/data/1932393/000193239326000007/gehc-20251231.htm",
+          "publisher": "U.S. SEC",
+          "source_type": "sec_filing",
+          "published_at": "",
+          "accessed_at": "2026-12-17T08:30:00Z",
+          "supports": "研发投资",
+          "limitations": ""
+        },
+        {
+          "title": "SIGNA PET/MR SiPM 技术背景",
+          "url": "https://radiologybusiness.com/topics/medical-imaging/magnetic-resonance-imaging-mri/ge-healthcares-new-signatm-petmr-pending-510k",
+          "publisher": "Radiology Business",
+          "source_type": "industry_analysis",
+          "published_at": "",
+          "accessed_at": "2026-12-17T08:30:00Z",
+          "supports": "SiPM 与 TOF 历史",
+          "limitations": ""
+        }
+      ],
+      "limitations": [
+        "未公开硬件实现与供应链细节不作推断",
+        "厂商验证不等于独立临床优效",
+        "产品代际与版本需逐条核对"
+      ],
+      "han_chars": 3652,
+      "reading_minutes": 9,
+      "related": [
+        "D02",
+        "D04"
+      ],
+      "provenance": {
+        "contributors": [
+          "Kimi Agent 001-D",
+          "HERMES"
+        ],
+        "source_branch": "research/us-medtech-001-d",
+        "source_commit": "44211430"
+      }
+    },
+    {
+      "id": "D04",
+      "track": "D",
+      "title": "GE HealthCare 高端 CT 与光子计数技术布局",
+      "summary": "Photonova Spectra 已于 2026 年 3 月通过 FDA 510(k)，不应再写成“GE 正在研发的样机”。K253520 明确其采用硅基光子计数探测器、8 个能量仓、全高分辨率光谱采集和 TrueFidelity DL for PCCT，并提供 80 mm 与 40 mm 两种探测器覆盖配置。它标志着 GE 将 2020 年收购 Prismatic Sensors 的 Deep Silicon 路线推进到商业设备。",
+      "companies": [
+        "GE HealthCare",
+        "Siemens Healthineers"
+      ],
+      "technologies": [
+        "CT",
+        "光子计数",
+        "Deep Silicon"
+      ],
+      "products": [],
+      "regulatory_ids": [
+        "K211591",
+        "K213715",
+        "K253520",
+        "K253560"
+      ],
+      "trials": [],
+      "patents": [],
+      "published_at": "2026-12-19",
+      "last_revised_at": "2026-12-19",
+      "version": "1.0",
+      "evidence_cutoff": "2026-12-17",
+      "year": "2026",
+      "status": "published",
+      "qc": {
+        "structural": "warn",
+        "evidence_verified": false,
+        "flags": []
+      },
+      "html": "reports/D04.html",
+      "toc": [
+        {
+          "id": "s1",
+          "title": "执行摘要",
+          "level": 2
+        },
+        {
+          "id": "s2",
+          "title": "1. 研究方法与站内证据边界",
+          "level": 2
+        },
+        {
+          "id": "s3",
+          "title": "2. 从能量积分到光子计数",
+          "level": 2
+        },
+        {
+          "id": "s4",
+          "title": "3. Deep Silicon 的材料与结构选择",
+          "level": 2
+        },
+        {
+          "id": "s5",
+          "title": "4. 参数矩阵：优势与代价必须同表呈现",
+          "level": 2
+        },
+        {
+          "id": "s6",
+          "title": "5. 重建与 Enhanced Boundary：功能边界和幻觉评价",
+          "level": 2
+        },
+        {
+          "id": "s7",
+          "title": "6. 与 Siemens NAEOTOM Alpha 的竞争对照",
+          "level": 2
+        },
+        {
+          "id": "s8",
+          "title": "7. 深硅原型研究与技术缺口",
+          "level": 2
+        },
+        {
+          "id": "s9",
+          "title": "8. 对科曼医疗的可执行启示",
+          "level": 2
+        },
+        {
+          "id": "s10",
+          "title": "9. 证据缺口与后续研究",
+          "level": 2
+        },
+        {
+          "id": "s11",
+          "title": "10. 竞争分析：应比较哪些临床任务，而不是哪些宣传参数",
+          "level": 2
+        },
+        {
+          "id": "s12",
+          "title": "11. 证据置信度与可复用资产",
+          "level": 2
+        },
+        {
+          "id": "s13",
+          "title": "结论",
+          "level": 2
+        }
+      ],
+      "figures": [
+        {
+          "src": "assets/D04-architecture.svg",
+          "source": "MedRadar 据公开资料归纳"
+        },
+        {
+          "src": "assets/D04-timeline.svg",
+          "source": "MedRadar 据公开资料归纳"
+        },
+        {
+          "src": "assets/D04-architecture.svg",
+          "source": "MedRadar 据公开资料归纳"
+        },
+        {
+          "src": "assets/D04-timeline.svg",
+          "source": "MedRadar 据公开资料归纳"
+        }
+      ],
+      "pdf": null,
+      "sources": [
+        {
+          "title": "MedRadar 生产检索：Revolution CT",
+          "url": "https://medradar.icu/research?q=Revolution+CT&kind=device",
+          "publisher": "MedRadar",
+          "source_type": "production_gap",
+          "published_at": "",
+          "accessed_at": "2026-12-17T08:30:00Z",
+          "supports": "站内 Revolution CT 研究档案缺口",
+          "limitations": ""
+        },
+        {
+          "title": "FDA 510(k) K253520",
+          "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf25/K253520.pdf",
+          "publisher": "U.S. FDA",
+          "source_type": "fda_510k",
+          "published_at": "",
+          "accessed_at": "2026-12-17T08:30:00Z",
+          "supports": "Photonova Spectra 核心架构与验证",
+          "limitations": ""
+        },
+        {
+          "title": "FDA 510(k) K253560",
+          "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf25/K253560.pdf",
+          "publisher": "U.S. FDA",
+          "source_type": "fda_510k",
+          "published_at": "",
+          "accessed_at": "2026-12-17T08:30:00Z",
+          "supports": "Enhanced Boundary for PCCT",
+          "limitations": ""
+        },
+        {
+          "title": "FDA 510(k) K213715",
+          "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf21/K213715.pdf",
+          "publisher": "U.S. FDA",
+          "source_type": "fda_510k",
+          "published_at": "",
+          "accessed_at": "2026-12-17T08:30:00Z",
+          "supports": "Revolution Apex 对照平台",
+          "limitations": ""
+        },
+        {
+          "title": "Deep Silicon 研究说明",
+          "url": "https://research.gehealthcare.com/in-the-device/photon-counting-ct-the-deep-silicon-revolution/",
+          "publisher": "GE HealthCare Research",
+          "source_type": "vendor_research",
+          "published_at": "",
+          "accessed_at": "2026-12-17T08:30:00Z",
+          "supports": "edge-on 设计目标",
+          "limitations": ""
+        },
+        {
+          "title": "Prismatic Sensors 收购",
+          "url": "https://www.gehealthcare.com/en-us/about/newsroom/press-releases/ge-healthcare-pioneers-photon-counting-ct-with-prismatic-sensors-acquisition",
+          "publisher": "GE HealthCare",
+          "source_type": "vendor_release",
+          "published_at": "",
+          "accessed_at": "2026-12-17T08:30:00Z",
+          "supports": "2020 技术并购",
+          "limitations": ""
+        },
+        {
+          "title": "Prismatic Sensors 专利清单",
+          "url": "https://patents.justia.com/assignee/prismatic-sensors-ab",
+          "publisher": "Justia / USPTO",
+          "source_type": "patent",
+          "published_at": "",
+          "accessed_at": "2026-12-17T08:30:00Z",
+          "supports": "X 射线传感器专利",
+          "limitations": ""
+        },
+        {
+          "title": "Compton coincidence in silicon photon-counting CT detectors",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/35155716/",
+          "publisher": "PubMed / NCBI",
+          "source_type": "peer_reviewed",
+          "published_at": "",
+          "accessed_at": "2026-12-17T08:30:00Z",
+          "supports": "硅探测器物理",
+          "limitations": ""
+        },
+        {
+          "title": "Deep silicon photon-counting CT: first simulation-based perceptual study",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/38194843/",
+          "publisher": "PubMed / NCBI",
+          "source_type": "peer_reviewed",
+          "published_at": "",
+          "accessed_at": "2026-12-17T08:30:00Z",
+          "supports": "感知收益仿真",
+          "limitations": ""
+        },
+        {
+          "title": "Ultrahigh-Resolution K-Edge Imaging of Coronary Arteries With Prototype Deep-Silicon PCCT",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/38916502/",
+          "publisher": "PubMed / NCBI",
+          "source_type": "peer_reviewed",
+          "published_at": "",
+          "accessed_at": "2026-12-17T08:30:00Z",
+          "supports": "K-edge 模体证据",
+          "limitations": ""
+        },
+        {
+          "title": "Deep-silicon photon-counting x-ray projection denoising through reinforcement learning",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/38217633/",
+          "publisher": "PubMed / NCBI",
+          "source_type": "peer_reviewed",
+          "published_at": "",
+          "accessed_at": "2026-12-17T08:30:00Z",
+          "supports": "投影去噪研究",
+          "limitations": ""
+        },
+        {
+          "title": "Photonova Spectra FDA 清关发布",
+          "url": "https://investor.gehealthcare.com/news-releases/news-release-details/ge-healthcares-photonova-spectra-photon-counting-ct-receives-fda",
+          "publisher": "GE HealthCare",
+          "source_type": "vendor_release",
+          "published_at": "",
+          "accessed_at": "2026-12-17T08:30:00Z",
+          "supports": "商业状态",
+          "limitations": ""
+        },
+        {
+          "title": "PCCT 技术综述",
+          "url": "https://content.e-bookshelf.de/media/reading/L-25927372-6e1a7f7572.pdf",
+          "publisher": "Springer / e-bookshelf",
+          "source_type": "review",
+          "published_at": "",
+          "accessed_at": "2026-12-17T08:30:00Z",
+          "supports": "深硅原型与材料比较",
+          "limitations": ""
+        },
+        {
+          "title": "GEHC 2025 Form 10-K",
+          "url": "https://www.sec.gov/Archives/edgar/data/1932393/000193239326000007/gehc-20251231.htm",
+          "publisher": "U.S. SEC",
+          "source_type": "sec_filing",
+          "published_at": "",
+          "accessed_at": "2026-12-17T08:30:00Z",
+          "supports": "研发投入",
+          "limitations": ""
+        },
+        {
+          "title": "FDA 510(k) K211591 NAEOTOM Alpha",
+          "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf21/K211591.pdf",
+          "publisher": "U.S. FDA",
+          "source_type": "fda_510k",
+          "published_at": "",
+          "accessed_at": "2026-12-17T08:30:00Z",
+          "supports": "Siemens CdTe PCCT 对照",
+          "limitations": ""
+        },
+        {
+          "title": "First clinical photon-counting-detector CT system: Technical evaluation",
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8940675/",
+          "publisher": "PMC / Radiology",
+          "source_type": "peer_reviewed",
+          "published_at": "",
+          "accessed_at": "2026-12-17T08:30:00Z",
+          "supports": "PCCT 与 EID 临床任务和剂量对照",
+          "limitations": ""
+        },
+        {
+          "title": "Quantitative performance of photon-counting CT at low dose",
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10897956/",
+          "publisher": "PMC / European Radiology",
+          "source_type": "peer_reviewed",
+          "published_at": "",
+          "accessed_at": "2026-12-17T08:30:00Z",
+          "supports": "低剂量单能级与碘定量偏倚",
+          "limitations": ""
+        }
+      ],
+      "limitations": [
+        "未公开硬件实现与供应链细节不作推断",
+        "厂商验证不等于独立临床优效",
+        "产品代际与版本需逐条核对"
+      ],
+      "han_chars": 3500,
+      "reading_minutes": 9,
+      "related": [
+        "D03",
+        "D05"
+      ],
+      "provenance": {
+        "contributors": [
+          "Kimi Agent 001-D",
+          "HERMES"
+        ],
+        "source_branch": "research/us-medtech-001-d",
+        "source_commit": "44211430"
+      }
+    },
+    {
+      "id": "D05",
+      "track": "D",
+      "title": "Butterfly Network 半导体超声技术路线",
+      "summary": "Butterfly 的核心不是把传统探头缩小，而是把 CMUT 阵列、CMOS／ASIC、探头内信号处理、商用移动终端和云端工作流组合成半导体平台。iQ3 延续这一架构，同时更新 CMUT 阵列、PCB、电池、透镜材料和充电方式。它证明“一个探头覆盖多种阵型和频段”可以产品化，也证明整机能力越来越依赖软件许可、移动主机和企业管理。",
+      "companies": [
+        "Butterfly Network"
+      ],
+      "technologies": [
+        "CMUT",
+        "CMOS",
+        "手持超声"
+      ],
+      "products": [],
+      "regulatory_ids": [
+        "K220068",
+        "K232808"
+      ],
+      "trials": [],
+      "patents": [],
+      "published_at": "2026-12-19",
+      "last_revised_at": "2026-12-19",
+      "version": "1.0",
+      "evidence_cutoff": "2026-12-17",
+      "year": "2026",
+      "status": "published",
+      "qc": {
+        "structural": "warn",
+        "evidence_verified": false,
+        "flags": []
+      },
+      "html": "reports/D05.html",
+      "toc": [
+        {
+          "id": "s1",
+          "title": "执行摘要",
+          "level": 2
+        },
+        {
+          "id": "s2",
+          "title": "1. 研究方法与站内证据边界",
+          "level": 2
+        },
+        {
+          "id": "s3",
+          "title": "2. CMUT＋CMOS：换能器与电子系统共同设计",
+          "level": 2
+        },
+        {
+          "id": "s4",
+          "title": "3. iQ3 的公开硬件变化",
+          "level": 2
+        },
+        {
+          "id": "s5",
+          "title": "4. 主机、软件与云端重新定义“设备”",
+          "level": 2
+        },
+        {
+          "id": "s6",
+          "title": "5. 临床证据：清关不等于每代都有临床优效研究",
+          "level": 2
+        },
+        {
+          "id": "s7",
+          "title": "6. 专利与技术壁垒",
+          "level": 2
+        },
+        {
+          "id": "s8",
+          "title": "7. 供应链：SEC 给出的确定证据",
+          "level": 2
+        },
+        {
+          "id": "s9",
+          "title": "8. 对科曼医疗的可执行启示",
+          "level": 2
+        },
+        {
+          "id": "s10",
+          "title": "9. 证据缺口与后续研究",
+          "level": 2
+        },
+        {
+          "id": "s11",
+          "title": "10. 竞争分析与可靠性 FMEA",
+          "level": 2
+        },
+        {
+          "id": "s12",
+          "title": "11. 证据置信度与可复用资产",
+          "level": 2
+        },
+        {
+          "id": "s13",
+          "title": "结论",
+          "level": 2
+        }
+      ],
+      "figures": [
+        {
+          "src": "assets/D05-architecture.svg",
+          "source": "MedRadar 据公开资料归纳"
+        },
+        {
+          "src": "assets/D05-timeline.svg",
+          "source": "MedRadar 据公开资料归纳"
+        },
+        {
+          "src": "assets/D05-architecture.svg",
+          "source": "MedRadar 据公开资料归纳"
+        },
+        {
+          "src": "assets/D05-timeline.svg",
+          "source": "MedRadar 据公开资料归纳"
+        }
+      ],
+      "pdf": null,
+      "sources": [
+        {
+          "title": "MedRadar 生产检索：Butterfly",
+          "url": "https://medradar.icu/research?q=Butterfly&kind=device",
+          "publisher": "MedRadar",
+          "source_type": "production_gap",
+          "published_at": "",
+          "accessed_at": "2026-12-17T08:30:00Z",
+          "supports": "站内 Butterfly 研究档案缺口",
+          "limitations": ""
+        },
+        {
+          "title": "FDA 510(k) K232808",
+          "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf23/K232808.pdf",
+          "publisher": "U.S. FDA",
+          "source_type": "fda_510k",
+          "published_at": "",
+          "accessed_at": "2026-12-17T08:30:00Z",
+          "supports": "iQ3 CMUT、PCB、电池与透镜",
+          "limitations": ""
+        },
+        {
+          "title": "FDA 510(k) K220068",
+          "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf22/K220068.pdf",
+          "publisher": "U.S. FDA",
+          "source_type": "fda_510k",
+          "published_at": "",
+          "accessed_at": "2026-12-17T08:30:00Z",
+          "supports": "iQ+ 对照平台",
+          "limitations": ""
+        },
+        {
+          "title": "Ultrasound-on-Chip 技术页",
+          "url": "https://www.butterflynetwork.com/technology",
+          "publisher": "Butterfly Network",
+          "source_type": "vendor_technical",
+          "published_at": "",
+          "accessed_at": "2026-12-17T08:30:00Z",
+          "supports": "CMUT 与 1–12 MHz",
+          "limitations": ""
+        },
+        {
+          "title": "iQ3 规格表",
+          "url": "https://medidyne.se/wp-content/uploads/sites/7/ENG-Butterfly-iQ3-Spec-Sheet-980-24432-00-Rev-B.pdf",
+          "publisher": "Butterfly Network / Medidyne",
+          "source_type": "vendor_technical",
+          "published_at": "",
+          "accessed_at": "2026-12-17T08:30:00Z",
+          "supports": "频率、深度与模式",
+          "limitations": ""
+        },
+        {
+          "title": "iQ3 CMUT 拆解摘要",
+          "url": "https://www.yolegroup.com/press-release/iq3-cmut-sensor-from-butterfly-network-the-ins-and-outs/",
+          "publisher": "Yole Group",
+          "source_type": "teardown",
+          "published_at": "",
+          "accessed_at": "2026-12-17T08:30:00Z",
+          "supports": "MEMS/ASIC 与封装",
+          "limitations": ""
+        },
+        {
+          "title": "iQ CMUT 拆解摘要",
+          "url": "https://medias.yolegroup.com/uploads/2020/04/SP20545-Yole-Butterfly-Network-iQ-CMUT-Ultrasonic-Sensor-Flyer.pdf",
+          "publisher": "Yole Group",
+          "source_type": "teardown",
+          "published_at": "",
+          "accessed_at": "2026-12-17T08:30:00Z",
+          "supports": "8960 单元与 ASIC",
+          "limitations": ""
+        },
+        {
+          "title": "CMOS ultrasonic transducers US10710873",
+          "url": "https://patents.google.com/patent/US10710873B2/en",
+          "publisher": "Google Patents / USPTO",
+          "source_type": "patent",
+          "published_at": "",
+          "accessed_at": "2026-12-17T08:30:00Z",
+          "supports": "CMOS 换能器",
+          "limitations": ""
+        },
+        {
+          "title": "Microfabricated ultrasonic transducers US9067779",
+          "url": "https://patents.google.com/patent/US9067779B2/en",
+          "publisher": "Google Patents / USPTO",
+          "source_type": "patent",
+          "published_at": "",
+          "accessed_at": "2026-12-17T08:30:00Z",
+          "supports": "微加工换能器",
+          "limitations": ""
+        },
+        {
+          "title": "Handheld Point-of-Care Ultrasound Probes: The New Generation of POCUS",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/32736998/",
+          "publisher": "PubMed / NCBI",
+          "source_type": "peer_reviewed",
+          "published_at": "",
+          "accessed_at": "2026-12-17T08:30:00Z",
+          "supports": "手持设备综述",
+          "limitations": ""
+        },
+        {
+          "title": "Comparison of four handheld point-of-care ultrasound devices by expert users",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/35796842/",
+          "publisher": "PubMed / NCBI",
+          "source_type": "peer_reviewed",
+          "published_at": "",
+          "accessed_at": "2026-12-17T08:30:00Z",
+          "supports": "多设备专家比较",
+          "limitations": ""
+        },
+        {
+          "title": "Handheld Ultrasound Bladder Volume Assessment Compared to Standard Technique",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/39149631/",
+          "publisher": "PubMed / NCBI",
+          "source_type": "peer_reviewed",
+          "published_at": "",
+          "accessed_at": "2026-12-17T08:30:00Z",
+          "supports": "膀胱容量独立评价",
+          "limitations": ""
+        },
+        {
+          "title": "非洲急诊 Butterfly iQ 评价",
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7721766/",
+          "publisher": "PMC / African Journal of Emergency Medicine",
+          "source_type": "clinical_study",
+          "published_at": "",
+          "accessed_at": "2026-12-17T08:30:00Z",
+          "supports": "真实急诊环境",
+          "limitations": ""
+        },
+        {
+          "title": "BFLY 2025 Form 10-K",
+          "url": "https://www.sec.gov/Archives/edgar/data/1804176/000180417626000009/bfly-20251231.htm",
+          "publisher": "U.S. SEC",
+          "source_type": "sec_filing",
+          "published_at": "",
+          "accessed_at": "2026-12-17T08:30:00Z",
+          "supports": "研发投入与风险",
+          "limitations": ""
+        }
+      ],
+      "limitations": [
+        "未公开硬件实现与供应链细节不作推断",
+        "厂商验证不等于独立临床优效",
+        "产品代际与版本需逐条核对"
+      ],
+      "han_chars": 3667,
+      "reading_minutes": 9,
+      "related": [
+        "D04",
+        "D06"
+      ],
+      "provenance": {
+        "contributors": [
+          "Kimi Agent 001-D",
+          "HERMES"
+        ],
+        "source_branch": "research/us-medtech-001-d",
+        "source_commit": "44211430"
+      }
+    },
+    {
+      "id": "D06",
+      "track": "D",
+      "title": "Hologic 乳腺影像与数字断层成像技术",
+      "summary": "Hologic 的技术护城河不是一台“3D 乳腺机”，而是一整套筛查工作流。限角低剂量投影形成数字乳腺断层（DBT）数据，重建为薄层；C-View 和 Intelligent 2D 再从同一断层数据生成合成 2D，减少额外曝光；3DQuorum 将薄层组合为 6 mm SmartSlices，降低阅读和传输负担。不同层解决不同问题，不能统一称为“AI 提高准确率”。",
+      "companies": [
+        "Hologic"
+      ],
+      "technologies": [
+        "乳腺影像",
+        "DBT",
+        "C-View",
+        "3DQuorum"
+      ],
+      "products": [],
+      "regulatory_ids": [
+        "P080003"
+      ],
+      "trials": [],
+      "patents": [],
+      "published_at": "2026-12-19",
+      "last_revised_at": "2026-12-19",
+      "version": "1.0",
+      "evidence_cutoff": "2026-12-17",
+      "year": "2026",
+      "status": "published",
+      "qc": {
+        "structural": "warn",
+        "evidence_verified": false,
+        "flags": []
+      },
+      "html": "reports/D06.html",
+      "toc": [
+        {
+          "id": "s1",
+          "title": "执行摘要",
+          "level": 2
+        },
+        {
+          "id": "s2",
+          "title": "1. 研究方法与站内证据边界",
+          "level": 2
+        },
+        {
+          "id": "s3",
+          "title": "2. 限角断层采集与直接转换探测器",
+          "level": 2
+        },
+        {
+          "id": "s4",
+          "title": "3. C-View 与 Intelligent 2D：同一数据，另一种临床视图",
+          "level": 2
+        },
+        {
+          "id": "s5",
+          "title": "4. 合成影像的真实代价：分辨率、噪声与任务差异",
+          "level": 2
+        },
+        {
+          "id": "s6",
+          "title": "5. 3DQuorum：从薄层数据到 6 mm SmartSlices",
+          "level": 2
+        },
+        {
+          "id": "s7",
+          "title": "6. Genius AI 与平台协同",
+          "level": 2
+        },
+        {
+          "id": "s8",
+          "title": "7. 专利、研发投入与商业化壁垒",
+          "level": 2
+        },
+        {
+          "id": "s9",
+          "title": "8. 对科曼医疗的可执行启示",
+          "level": 2
+        },
+        {
+          "id": "s10",
+          "title": "9. 证据缺口与后续研究",
+          "level": 2
+        },
+        {
+          "id": "s11",
+          "title": "10. 竞争分析与医学物理验收框架",
+          "level": 2
+        },
+        {
+          "id": "s12",
+          "title": "11. 证据置信度与可复用资产",
+          "level": 2
+        },
+        {
+          "id": "s13",
+          "title": "结论",
+          "level": 2
+        }
+      ],
+      "figures": [
+        {
+          "src": "assets/D06-architecture.svg",
+          "source": "MedRadar 据公开资料归纳"
+        },
+        {
+          "src": "assets/D06-timeline.svg",
+          "source": "MedRadar 据公开资料归纳"
+        },
+        {
+          "src": "assets/D06-architecture.svg",
+          "source": "MedRadar 据公开资料归纳"
+        },
+        {
+          "src": "assets/D06-timeline.svg",
+          "source": "MedRadar 据公开资料归纳"
+        }
+      ],
+      "pdf": null,
+      "sources": [
+        {
+          "title": "MedRadar 生产检索：Hologic",
+          "url": "https://medradar.icu/research?q=Hologic&kind=device",
+          "publisher": "MedRadar",
+          "source_type": "production_gap",
+          "published_at": "",
+          "accessed_at": "2026-12-17T08:30:00Z",
+          "supports": "站内 Hologic 研究档案缺口",
+          "limitations": ""
+        },
+        {
+          "title": "FDA PMA P080003 SSED",
+          "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf8/P080003B.pdf",
+          "publisher": "U.S. FDA",
+          "source_type": "fda_pma",
+          "published_at": "",
+          "accessed_at": "2026-12-17T08:30:00Z",
+          "supports": "Selenia Dimensions 3D 基线",
+          "limitations": ""
+        },
+        {
+          "title": "FDA PMA P080003S001 SSED",
+          "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf8/P080003S001B.pdf",
+          "publisher": "U.S. FDA",
+          "source_type": "fda_pma",
+          "published_at": "",
+          "accessed_at": "2026-12-17T08:30:00Z",
+          "supports": "C-View 合成 2D",
+          "limitations": ""
+        },
+        {
+          "title": "P080003/S008 PMA 记录",
+          "url": "https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfpma/pma.cfm?id=P080003S008",
+          "publisher": "U.S. FDA",
+          "source_type": "fda_pma",
+          "published_at": "",
+          "accessed_at": "2026-12-17T08:30:00Z",
+          "supports": "3DQuorum 6 mm SmartSlices",
+          "limitations": ""
+        },
+        {
+          "title": "HOLX 2025 Form 10-K",
+          "url": "https://www.sec.gov/Archives/edgar/data/859737/000085973725000072/holx-20250927.htm",
+          "publisher": "U.S. SEC",
+          "source_type": "sec_filing",
+          "published_at": "",
+          "accessed_at": "2026-12-17T08:30:00Z",
+          "supports": "70/100 μm 与研发投入",
+          "limitations": ""
+        },
+        {
+          "title": "Hologic 官方专利标记",
+          "url": "https://www.hologic.com/patent-information",
+          "publisher": "Hologic",
+          "source_type": "patent",
+          "published_at": "",
+          "accessed_at": "2026-12-17T08:30:00Z",
+          "supports": "C-View/3DQuorum 专利族",
+          "limitations": ""
+        },
+        {
+          "title": "C-View 技术白皮书",
+          "url": "https://www.hologic.com/sites/default/files/C-View%20White%20Paper%2C%20Dr.%20Andrew%20Smith.pdf",
+          "publisher": "Hologic",
+          "source_type": "vendor_technical",
+          "published_at": "",
+          "accessed_at": "2026-12-17T08:30:00Z",
+          "supports": "合成 2D 设计与临床",
+          "limitations": ""
+        },
+        {
+          "title": "Comparison of breast density assessments between synthesized C-View and intelligent 2D",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/35230159/",
+          "publisher": "PubMed / NCBI",
+          "source_type": "peer_reviewed",
+          "published_at": "",
+          "accessed_at": "2026-12-17T08:30:00Z",
+          "supports": "两代合成影像",
+          "limitations": ""
+        },
+        {
+          "title": "How does C-View image quality compare with conventional 2D FFDM?",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/27147364/",
+          "publisher": "PubMed / NCBI",
+          "source_type": "peer_reviewed",
+          "published_at": "",
+          "accessed_at": "2026-12-17T08:30:00Z",
+          "supports": "C-View 图像质量",
+          "limitations": ""
+        },
+        {
+          "title": "Comprehensive assessment of image quality in synthetic and digital mammography",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/31728938/",
+          "publisher": "PubMed / NCBI",
+          "source_type": "peer_reviewed",
+          "published_at": "",
+          "accessed_at": "2026-12-17T08:30:00Z",
+          "supports": "定量图像质量",
+          "limitations": ""
+        },
+        {
+          "title": "3DQuorum 6-mm SmartSlices vs standard 1-mm slices: multireader study",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/42833001/",
+          "publisher": "PubMed / NCBI",
+          "source_type": "peer_reviewed",
+          "published_at": "",
+          "accessed_at": "2026-12-17T08:30:00Z",
+          "supports": "多读者 SmartSlices",
+          "limitations": ""
+        },
+        {
+          "title": "DBT 系统物理评估",
+          "url": "https://www.ncbi.nlm.nih.gov/books/n/niph201708/pdf/",
+          "publisher": "NCBI Bookshelf",
+          "source_type": "physics_review",
+          "published_at": "",
+          "accessed_at": "2026-12-17T08:30:00Z",
+          "supports": "15°/15 投影与重建",
+          "limitations": ""
+        },
+        {
+          "title": "Selenia Dimensions 产品页",
+          "url": "https://www.hologic.com/hologic-products/breast-health-solutions/selenia-dimensions-mammography-system",
+          "publisher": "Hologic",
+          "source_type": "vendor_technical",
+          "published_at": "",
+          "accessed_at": "2026-12-17T08:30:00Z",
+          "supports": "系统功能与配置",
+          "limitations": ""
+        }
+      ],
+      "limitations": [
+        "未公开硬件实现与供应链细节不作推断",
+        "厂商验证不等于独立临床优效",
+        "产品代际与版本需逐条核对"
+      ],
+      "han_chars": 3288,
+      "reading_minutes": 8,
+      "related": [
+        "D05",
+        "D07"
+      ],
+      "provenance": {
+        "contributors": [
+          "Kimi Agent 001-D",
+          "HERMES"
+        ],
+        "source_branch": "research/us-medtech-001-d",
+        "source_commit": "44211430"
+      }
+    },
+    {
+      "id": "D07",
+      "track": "D",
+      "title": "Abbott Alinity 体外诊断平台",
+      "summary": "Alinity 不是一台通用“黑盒分析仪”，而是一组共享人机交互、样本试剂管理和系统控制逻辑的处理模块。Alinity c 使用光度法与电位法，Alinity i 使用化学发光微粒免疫分析，h-series 结合光学／荧光流式细胞与制片染色，Alinity m 执行自动化实时 PCR。ci 系列最多组合四个 i／c 模块，共享 SCM 和 RSM，但每个处理模块仍保留独立身份与项目验证。",
+      "companies": [
+        "Abbott"
+      ],
+      "technologies": [
+        "IVD",
+        "Alinity",
+        "CMIA",
+        "PCR"
+      ],
+      "products": [],
+      "regulatory_ids": [
+        "K170316",
+        "K170317",
+        "K230790",
+        "K243283",
+        "K263045",
+        "K263046"
+      ],
+      "trials": [],
+      "patents": [],
+      "published_at": "2026-12-19",
+      "last_revised_at": "2026-12-19",
+      "version": "1.0",
+      "evidence_cutoff": "2026-12-17",
+      "year": "2026",
+      "status": "published",
+      "qc": {
+        "structural": "warn",
+        "evidence_verified": false,
+        "flags": []
+      },
+      "html": "reports/D07.html",
+      "toc": [
+        {
+          "id": "s1",
+          "title": "执行摘要",
+          "level": 2
+        },
+        {
+          "id": "s2",
+          "title": "1. 研究方法与站内证据边界",
+          "level": 2
+        },
+        {
+          "id": "s3",
+          "title": "2. ci 系列：共享调度，不共享所有性能结论",
+          "level": 2
+        },
+        {
+          "id": "s4",
+          "title": "3. 检测方法与关键组件",
+          "level": 2
+        },
+        {
+          "id": "s5",
+          "title": "3.1 Alinity c：光度、电位与 ICT",
+          "level": 3
+        },
+        {
+          "id": "s6",
+          "title": "3.2 Alinity i：CMIA 与化学发光",
+          "level": 3
+        },
+        {
+          "id": "s7",
+          "title": "4. h-series 与 m：统一品牌下的不同技术链",
+          "level": 2
+        },
+        {
+          "id": "s8",
+          "title": "4.1 Alinity h-series",
+          "level": 3
+        },
+        {
+          "id": "s9",
+          "title": "4.2 Alinity m",
+          "level": 3
+        },
+        {
+          "id": "s10",
+          "title": "5. 临床与分析验证：平台、项目、样本三层",
+          "level": 2
+        },
+        {
+          "id": "s11",
+          "title": "5.1 独立方法学研究",
+          "level": 3
+        },
+        {
+          "id": "s12",
+          "title": "5.2 BV 与 CV/TV 的多中心证据",
+          "level": 3
+        },
+        {
+          "id": "s13",
+          "title": "6. 系统集成、专利与研发壁垒",
+          "level": 2
+        },
+        {
+          "id": "s14",
+          "title": "7. 对科曼医疗的可执行启示",
+          "level": 2
+        },
+        {
+          "id": "s15",
+          "title": "8. 证据缺口与后续研究",
+          "level": 2
+        },
+        {
+          "id": "s16",
+          "title": "9. 竞争分析与实验室端到端验收",
+          "level": 2
+        },
+        {
+          "id": "s17",
+          "title": "10. 证据置信度与可复用资产",
+          "level": 2
+        },
+        {
+          "id": "s18",
+          "title": "结论",
+          "level": 2
+        }
+      ],
+      "figures": [
+        {
+          "src": "assets/D07-architecture.svg",
+          "source": "MedRadar 据公开资料归纳"
+        },
+        {
+          "src": "assets/D07-timeline.svg",
+          "source": "MedRadar 据公开资料归纳"
+        },
+        {
+          "src": "assets/D07-architecture.svg",
+          "source": "MedRadar 据公开资料归纳"
+        },
+        {
+          "src": "assets/D07-timeline.svg",
+          "source": "MedRadar 据公开资料归纳"
+        }
+      ],
+      "pdf": null,
+      "sources": [
+        {
+          "title": "MedRadar 生产检索：Alinity",
+          "url": "https://medradar.icu/research?q=Alinity&kind=device",
+          "publisher": "MedRadar",
+          "source_type": "production_gap",
+          "published_at": "",
+          "accessed_at": "2026-12-17T08:30:00Z",
+          "supports": "站内 Alinity 研究档案缺口",
+          "limitations": ""
+        },
+        {
+          "title": "FDA 510(k) K230790",
+          "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf23/K230790.pdf",
+          "publisher": "U.S. FDA",
+          "source_type": "fda_510k",
+          "published_at": "",
+          "accessed_at": "2026-12-17T08:30:00Z",
+          "supports": "ci 多模块与 RSM/SCM",
+          "limitations": ""
+        },
+        {
+          "title": "FDA 510(k) K170316",
+          "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf17/K170316.pdf",
+          "publisher": "U.S. FDA",
+          "source_type": "fda_510k",
+          "published_at": "",
+          "accessed_at": "2026-12-17T08:30:00Z",
+          "supports": "Alinity c 光度/电位法",
+          "limitations": ""
+        },
+        {
+          "title": "FDA 510(k) K170317",
+          "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf17/K170317.pdf",
+          "publisher": "U.S. FDA",
+          "source_type": "fda_510k",
+          "published_at": "",
+          "accessed_at": "2026-12-17T08:30:00Z",
+          "supports": "Alinity i CMIA",
+          "limitations": ""
+        },
+        {
+          "title": "FDA 510(k) K243283",
+          "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf24/K243283.pdf",
+          "publisher": "U.S. FDA",
+          "source_type": "fda_510k",
+          "published_at": "",
+          "accessed_at": "2026-12-17T08:30:00Z",
+          "supports": "Alinity h-series",
+          "limitations": ""
+        },
+        {
+          "title": "FDA 510(k) K263046",
+          "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf26/K263046.pdf",
+          "publisher": "U.S. FDA",
+          "source_type": "fda_510k",
+          "published_at": "",
+          "accessed_at": "2026-12-17T08:30:00Z",
+          "supports": "Alinity m BV",
+          "limitations": ""
+        },
+        {
+          "title": "FDA 510(k) K263045",
+          "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf26/K263045.pdf",
+          "publisher": "U.S. FDA",
+          "source_type": "fda_510k",
+          "published_at": "",
+          "accessed_at": "2026-12-17T08:30:00Z",
+          "supports": "Alinity m CV/TV",
+          "limitations": ""
+        },
+        {
+          "title": "Alinity ci 官方参数",
+          "url": "https://www.corelaboratory.abbott/us/en/offerings/brands/alinity/alinity-ci-series.html",
+          "publisher": "Abbott",
+          "source_type": "vendor_technical",
+          "published_at": "",
+          "accessed_at": "2026-12-17T08:30:00Z",
+          "supports": "模块吞吐量与容量",
+          "limitations": ""
+        },
+        {
+          "title": "Evaluation of analytical performance of Alinity i system on 31 measurands",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/33204790/",
+          "publisher": "PubMed / NCBI",
+          "source_type": "peer_reviewed",
+          "published_at": "",
+          "accessed_at": "2026-12-17T08:30:00Z",
+          "supports": "31 项分析性能",
+          "limitations": ""
+        },
+        {
+          "title": "Performance evaluation of immunoassay for infectious diseases on the Alinity i",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/33283340/",
+          "publisher": "PubMed / NCBI",
+          "source_type": "peer_reviewed",
+          "published_at": "",
+          "accessed_at": "2026-12-17T08:30:00Z",
+          "supports": "感染项目评价",
+          "limitations": ""
+        },
+        {
+          "title": "Evaluation of Abbott Alinity m for HIV-1 RNA plasma viral load",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/39001688/",
+          "publisher": "PubMed / NCBI",
+          "source_type": "peer_reviewed",
+          "published_at": "",
+          "accessed_at": "2026-12-17T08:30:00Z",
+          "supports": "分子平台独立评价",
+          "limitations": ""
+        },
+        {
+          "title": "Alinity ci 39 项目 Sigma 研究",
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10197361/",
+          "publisher": "PMC / Practical Laboratory Medicine",
+          "source_type": "clinical_study",
+          "published_at": "",
+          "accessed_at": "2026-12-17T08:30:00Z",
+          "supports": "Sigma 质量水平",
+          "limitations": ""
+        },
+        {
+          "title": "Abbott Diagnostics 专利标记",
+          "url": "https://www.abbott.com/en-us/patents/diagnostics-patents",
+          "publisher": "Abbott",
+          "source_type": "patent",
+          "published_at": "",
+          "accessed_at": "2026-12-17T08:30:00Z",
+          "supports": "Alinity i 专利族",
+          "limitations": ""
+        },
+        {
+          "title": "ABT 2025 Form 10-K",
+          "url": "https://www.sec.gov/Archives/edgar/data/1800/000162828026010185/abt-20251231.htm",
+          "publisher": "U.S. SEC",
+          "source_type": "sec_filing",
+          "published_at": "",
+          "accessed_at": "2026-12-17T08:30:00Z",
+          "supports": "研发投入",
+          "limitations": ""
+        }
+      ],
+      "limitations": [
+        "未公开硬件实现与供应链细节不作推断",
+        "厂商验证不等于独立临床优效",
+        "产品代际与版本需逐条核对"
+      ],
+      "han_chars": 3241,
+      "reading_minutes": 8,
+      "related": [
+        "D06",
+        "D08"
+      ],
+      "provenance": {
+        "contributors": [
+          "Kimi Agent 001-D",
+          "HERMES"
+        ],
+        "source_branch": "research/us-medtech-001-d",
+        "source_commit": "44211430"
+      }
+    },
+    {
+      "id": "D08",
+      "track": "D",
+      "title": "Beckman Coulter 全实验室自动化及诊断设备体系",
+      "summary": "Beckman Coulter 的全实验室自动化（TLA）由四层组成：分析前样本识别与质量检查、离心和智能路由、DxC／DxI 分析模块、分析后存储与复检。DxA 5000 的价值在于把这些步骤变成一个可调度系统，而不是把轨道接到分析仪上。官方资料称其可在三秒完成多项样本参数检查，FDA 对照表则给出最高 1,200 管／小时的处理能力。",
+      "companies": [
+        "Danaher",
+        "Beckman Coulter"
+      ],
+      "technologies": [
+        "TLA",
+        "DxA 5000",
+        "DxI 9000"
+      ],
+      "products": [],
+      "regulatory_ids": [
+        "K190298",
+        "K221225",
+        "P850048"
+      ],
+      "trials": [],
+      "patents": [],
+      "published_at": "2026-12-19",
+      "last_revised_at": "2026-12-19",
+      "version": "1.0",
+      "evidence_cutoff": "2026-12-17",
+      "year": "2026",
+      "status": "published",
+      "qc": {
+        "structural": "warn",
+        "evidence_verified": false,
+        "flags": []
+      },
+      "html": "reports/D08.html",
+      "toc": [
+        {
+          "id": "s1",
+          "title": "执行摘要",
+          "level": 2
+        },
+        {
+          "id": "s2",
+          "title": "1. 研究方法与 MedRadar 证据",
+          "level": 2
+        },
+        {
+          "id": "s3",
+          "title": "2. DxA 5000：分析前后处理的系统架构",
+          "level": 2
+        },
+        {
+          "id": "s4",
+          "title": "3. 智能路由与样本质量：TLA 的核心算法",
+          "level": 2
+        },
+        {
+          "id": "s5",
+          "title": "4. DxI 9000：分析模块升级与软件风险",
+          "level": 2
+        },
+        {
+          "id": "s6",
+          "title": "5. DxC 700 AU 与 AU5800：分析方法学不能被自动化掩盖",
+          "level": 2
+        },
+        {
+          "id": "s7",
+          "title": "6. REMISOL、LIS 与数据完整性",
+          "level": 2
+        },
+        {
+          "id": "s8",
+          "title": "7. 专利与 Danaher 平台化壁垒",
+          "level": 2
+        },
+        {
+          "id": "s9",
+          "title": "8. 对科曼医疗的可执行启示",
+          "level": 2
+        },
+        {
+          "id": "s10",
+          "title": "9. 证据缺口与后续研究",
+          "level": 2
+        },
+        {
+          "id": "s11",
+          "title": "10. 竞争分析与可靠性验证清单",
+          "level": 2
+        },
+        {
+          "id": "s12",
+          "title": "11. 证据置信度与可复用资产",
+          "level": 2
+        },
+        {
+          "id": "s13",
+          "title": "12. 建议的 90 天验证顺序",
+          "level": 2
+        },
+        {
+          "id": "s14",
+          "title": "结论",
+          "level": 2
+        }
+      ],
+      "figures": [
+        {
+          "src": "assets/D08-architecture.svg",
+          "source": "MedRadar 据公开资料归纳"
+        },
+        {
+          "src": "assets/D08-timeline.svg",
+          "source": "MedRadar 据公开资料归纳"
+        },
+        {
+          "src": "assets/D08-architecture.svg",
+          "source": "MedRadar 据公开资料归纳"
+        },
+        {
+          "src": "assets/D08-timeline.svg",
+          "source": "MedRadar 据公开资料归纳"
+        }
+      ],
+      "pdf": null,
+      "sources": [
+        {
+          "title": "MedRadar 生产研究档案 P850048",
+          "url": "https://medradar.icu/research/P850048",
+          "publisher": "MedRadar",
+          "source_type": "production_record",
+          "published_at": "",
+          "accessed_at": "2026-12-17T08:30:00Z",
+          "supports": "站内 Beckman 证据边界：非 DxA 平台",
+          "limitations": ""
+        },
+        {
+          "title": "FDA 510(k) K190298",
+          "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf19/K190298.pdf",
+          "publisher": "U.S. FDA",
+          "source_type": "fda_510k",
+          "published_at": "",
+          "accessed_at": "2026-12-17T08:30:00Z",
+          "supports": "DxA 5000 与 1200 管/小时",
+          "limitations": ""
+        },
+        {
+          "title": "FDA 510(k) K221225",
+          "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf22/K221225.pdf",
+          "publisher": "U.S. FDA",
+          "source_type": "fda_510k",
+          "published_at": "",
+          "accessed_at": "2026-12-17T08:30:00Z",
+          "supports": "DxI 9000 与 TSH",
+          "limitations": ""
+        },
+        {
+          "title": "DxA 5000 官方产品页",
+          "url": "https://www.beckmancoulter.com/en/products/automation/dxa-5000-lab-automation-system",
+          "publisher": "Beckman Coulter",
+          "source_type": "vendor_technical",
+          "published_at": "",
+          "accessed_at": "2026-12-17T08:30:00Z",
+          "supports": "九参数、路由、16 台连接",
+          "limitations": ""
+        },
+        {
+          "title": "DxA 5000 FDA 清关发布",
+          "url": "https://www.beckmancoulter.com/en/about-beckman-coulter/newsroom/press-releases/2019/q4/2019-9-october-bec-dxa-5000-receives-us-fda-510k-clearance",
+          "publisher": "Beckman Coulter",
+          "source_type": "vendor_release",
+          "published_at": "",
+          "accessed_at": "2026-12-17T08:30:00Z",
+          "supports": "32 到 4 步与智能路由",
+          "limitations": ""
+        },
+        {
+          "title": "DxI 9000 2025 软件召回",
+          "url": "https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfres/res.cfm?id=213154",
+          "publisher": "U.S. FDA",
+          "source_type": "recall",
+          "published_at": "",
+          "accessed_at": "2026-12-17T08:30:00Z",
+          "supports": "LIS 通信中断",
+          "limitations": ""
+        },
+        {
+          "title": "Access Insulin 单位换算召回",
+          "url": "https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfres/res.cfm?id=205316",
+          "publisher": "U.S. FDA",
+          "source_type": "recall",
+          "published_at": "",
+          "accessed_at": "2026-12-17T08:30:00Z",
+          "supports": "APF 换算错误",
+          "limitations": ""
+        },
+        {
+          "title": "Evaluation of the Beckman Coulter DxC 700 AU chemistry analyzer",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/31872016/",
+          "publisher": "PubMed / NCBI",
+          "source_type": "peer_reviewed",
+          "published_at": "",
+          "accessed_at": "2026-12-17T08:30:00Z",
+          "supports": "DxC 独立评价",
+          "limitations": ""
+        },
+        {
+          "title": "Evaluation of the analytical performances of the novel Beckman Coulter AU5800",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/22296728/",
+          "publisher": "PubMed / NCBI",
+          "source_type": "peer_reviewed",
+          "published_at": "",
+          "accessed_at": "2026-12-17T08:30:00Z",
+          "supports": "AU5800 性能与生产率",
+          "limitations": ""
+        },
+        {
+          "title": "Analytical Performance Verification of the Beckman Coulter AU5800",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/27012034/",
+          "publisher": "PubMed / NCBI",
+          "source_type": "peer_reviewed",
+          "published_at": "",
+          "accessed_at": "2026-12-17T08:30:00Z",
+          "supports": "方法间偏倚",
+          "limitations": ""
+        },
+        {
+          "title": "Beckman Coulter 官方专利标记",
+          "url": "https://www.beckmancoulter.com/about-beckman-coulter/patent-marking",
+          "publisher": "Beckman Coulter",
+          "source_type": "patent",
+          "published_at": "",
+          "accessed_at": "2026-12-17T08:30:00Z",
+          "supports": "DxA 5000 专利族",
+          "limitations": ""
+        },
+        {
+          "title": "DxA 5000 Butler 案例",
+          "url": "https://media.beckmancoulter.com/-/media/diagnostics/products/automation/dxa-5000/docs/auto-dxa5000--butler-cs-glb-en.pdf",
+          "publisher": "Beckman Coulter",
+          "source_type": "customer_case",
+          "published_at": "",
+          "accessed_at": "2026-12-17T08:30:00Z",
+          "supports": "路由与负载均衡",
+          "limitations": ""
+        },
+        {
+          "title": "DHR 2025 Form 10-K",
+          "url": "https://www.sec.gov/Archives/edgar/data/313616/000031361626000062/dhr-20251231.htm",
+          "publisher": "U.S. SEC",
+          "source_type": "sec_filing",
+          "published_at": "",
+          "accessed_at": "2026-12-17T08:30:00Z",
+          "supports": "Danaher 研发投入",
+          "limitations": ""
+        }
+      ],
+      "limitations": [
+        "未公开硬件实现与供应链细节不作推断",
+        "厂商验证不等于独立临床优效",
+        "产品代际与版本需逐条核对"
+      ],
+      "han_chars": 3508,
+      "reading_minutes": 9,
+      "related": [
+        "D07",
+        "D09"
+      ],
+      "provenance": {
+        "contributors": [
+          "Kimi Agent 001-D",
+          "HERMES"
+        ],
+        "source_branch": "research/us-medtech-001-d",
+        "source_commit": "44211430"
+      }
+    },
+    {
+      "id": "D09",
+      "track": "D",
+      "title": "美国医疗影像人工智能技术、监管及商业化格局",
+      "summary": "美国影像 AI 已形成规模，但授权数量不能直接代表临床采用。2026 年横断面研究统计 FDA 清单 1,614 条授权，其中放射科 1,230 条，占 76.2%；路径以 510(k) 为主。另一项以 2025 年底为截点的研究记录 1,430 条，说明统计必须携带下载日期和口径。两项研究都强调“授权不是采用”。",
+      "companies": [
+        "Aidoc",
+        "GE HealthCare",
+        "a2z Radiology AI"
+      ],
+      "technologies": [
+        "影像 AI",
+        "PCCP",
+        "NTAP"
+      ],
+      "products": [],
+      "regulatory_ids": [
+        "K262765"
+      ],
+      "trials": [],
+      "patents": [],
+      "published_at": "2026-12-19",
+      "last_revised_at": "2026-12-19",
+      "version": "1.0",
+      "evidence_cutoff": "2026-12-17",
+      "year": "2026",
+      "status": "published",
+      "qc": {
+        "structural": "warn",
+        "evidence_verified": false,
+        "flags": []
+      },
+      "html": "reports/D09.html",
+      "toc": [
+        {
+          "id": "s1",
+          "title": "执行摘要",
+          "level": 2
+        },
+        {
+          "id": "s2",
+          "title": "1. 研究方法与 MedRadar 证据",
+          "level": 2
+        },
+        {
+          "id": "s3",
+          "title": "2. 授权格局：规模、路径与统计口径",
+          "level": 2
+        },
+        {
+          "id": "s4",
+          "title": "3. 监管路径：实质等同、新分类与批准",
+          "level": 2
+        },
+        {
+          "id": "s5",
+          "title": "4. PCCP：预先约定变更，不是现场自学习",
+          "level": 2
+        },
+        {
+          "id": "s6",
+          "title": "5. 本地部署：授权后才开始的真实验证",
+          "level": 2
+        },
+        {
+          "id": "s7",
+          "title": "6. 商业模式：从软件授权到工作流价值",
+          "level": 2
+        },
+        {
+          "id": "s8",
+          "title": "7. 支付案例：Aidoc CARE Body CT 的边界",
+          "level": 2
+        },
+        {
+          "id": "s9",
+          "title": "8. 对科曼医疗的可执行启示",
+          "level": 2
+        },
+        {
+          "id": "s10",
+          "title": "9. 证据缺口与后续研究",
+          "level": 2
+        },
+        {
+          "id": "s11",
+          "title": "10. 红队复核：影像 AI 商业论证最容易错的六件事",
+          "level": 2
+        },
+        {
+          "id": "s12",
+          "title": "11. 证据置信度与可复用资产",
+          "level": 2
+        },
+        {
+          "id": "s13",
+          "title": "结论",
+          "level": 2
+        }
+      ],
+      "figures": [
+        {
+          "src": "assets/D09-architecture.svg",
+          "source": "MedRadar 据公开资料归纳"
+        },
+        {
+          "src": "assets/D09-timeline.svg",
+          "source": "MedRadar 据公开资料归纳"
+        },
+        {
+          "src": "assets/D09-architecture.svg",
+          "source": "MedRadar 据公开资料归纳"
+        },
+        {
+          "src": "assets/D09-distribution.svg",
+          "source": "MedRadar 据公开资料归纳"
+        },
+        {
+          "src": "assets/D09-timeline.svg",
+          "source": "MedRadar 据公开资料归纳"
+        }
+      ],
+      "pdf": null,
+      "sources": [
+        {
+          "title": "MedRadar 生产检索：GE HealthCare",
+          "url": "https://medradar.icu/research?q=GE+HealthCare&kind=device",
+          "publisher": "MedRadar",
+          "source_type": "production_gap",
+          "published_at": "",
+          "accessed_at": "2026-12-17T08:30:00Z",
+          "supports": "站内目标企业研究覆盖与缺口",
+          "limitations": ""
+        },
+        {
+          "title": "FDA AI-enabled medical devices list",
+          "url": "https://www.fda.gov/medical-devices/artificial-intelligence-enabled-medical-devices/list-artificial-intelligence-enabled-medical-devices",
+          "publisher": "U.S. FDA",
+          "source_type": "regulatory_list",
+          "published_at": "",
+          "accessed_at": "2026-12-17T08:30:00Z",
+          "supports": "AI 清单与边界",
+          "limitations": ""
+        },
+        {
+          "title": "FDA Predetermined Change Control Plans",
+          "url": "https://www.fda.gov/medical-devices/premarket-submissions-selecting-and-preparing-correct-submission/predetermined-change-control-plans",
+          "publisher": "U.S. FDA",
+          "source_type": "regulatory_list",
+          "published_at": "",
+          "accessed_at": "2026-12-17T08:30:00Z",
+          "supports": "PCCP 授权清单",
+          "limitations": ""
+        },
+        {
+          "title": "Growth, Specialty Distribution, and Regulatory Pathways of AI-Enabled Medical Devices",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/42985596/",
+          "publisher": "PubMed / NCBI",
+          "source_type": "peer_reviewed",
+          "published_at": "",
+          "accessed_at": "2026-12-17T08:30:00Z",
+          "supports": "1614 条与专业分布",
+          "limitations": ""
+        },
+        {
+          "title": "PCCP Adoption and Documentation Transparency in FDA-cleared Radiology AI",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/42524710/",
+          "publisher": "PubMed / NCBI",
+          "source_type": "peer_reviewed",
+          "published_at": "",
+          "accessed_at": "2026-12-17T08:30:00Z",
+          "supports": "PCCP 透明度",
+          "limitations": ""
+        },
+        {
+          "title": "AI as medical device in radiology in 2025: EU, USA and China",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/41832928/",
+          "publisher": "PubMed / NCBI",
+          "source_type": "peer_reviewed",
+          "published_at": "",
+          "accessed_at": "2026-12-17T08:30:00Z",
+          "supports": "跨法域监管",
+          "limitations": ""
+        },
+        {
+          "title": "FDA 510(k) K262765",
+          "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf26/K262765.pdf",
+          "publisher": "U.S. FDA",
+          "source_type": "fda_510k",
+          "published_at": "",
+          "accessed_at": "2026-12-17T08:30:00Z",
+          "supports": "a2z-Omni-Triage 与 PCCP",
+          "limitations": ""
+        },
+        {
+          "title": "FDA 510(k) K253560",
+          "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf25/K253560.pdf",
+          "publisher": "U.S. FDA",
+          "source_type": "fda_510k",
+          "published_at": "",
+          "accessed_at": "2026-12-17T08:30:00Z",
+          "supports": "Enhanced Boundary for PCCT",
+          "limitations": ""
+        },
+        {
+          "title": "FY2027 IPPS final rule",
+          "url": "https://www.federalregister.gov/documents/2026/08/04/2026-15833/medicare-program-hospital-inpatient-prospective-payment-systems-for-acute-care-hospitals-ipps-and",
+          "publisher": "Federal Register / CMS",
+          "source_type": "payment_rule",
+          "published_at": "",
+          "accessed_at": "2026-12-17T08:30:00Z",
+          "supports": "CARE Body CT NTAP",
+          "limitations": ""
+        },
+        {
+          "title": "Aidoc CARE Body CT NTAP 发布",
+          "url": "https://www.prnewswire.com/news-releases/aidocs-care-body-ct-multi-triage-receives-eligibility-for-medicare-new-technology-add-on-payment-302850312.html",
+          "publisher": "Aidoc / PR Newswire",
+          "source_type": "vendor_release",
+          "published_at": "",
+          "accessed_at": "2026-12-17T08:30:00Z",
+          "supports": "支付资格与三年窗口",
+          "limitations": ""
+        },
+        {
+          "title": "Radiology AI 全生命周期风险管理",
+          "url": "https://www.nature.com/articles/s41746-026-02712-4",
+          "publisher": "npj Digital Medicine",
+          "source_type": "peer_reviewed",
+          "published_at": "",
+          "accessed_at": "2026-12-17T08:30:00Z",
+          "supports": "部署后监测缺口",
+          "limitations": ""
+        },
+        {
+          "title": "Radiologists monitoring AI interview study",
+          "url": "https://link.springer.com/article/10.1007/s10278-025-01493-8",
+          "publisher": "Journal of Digital Imaging",
+          "source_type": "peer_reviewed",
+          "published_at": "",
+          "accessed_at": "2026-12-17T08:30:00Z",
+          "supports": "本地监测实践",
+          "limitations": ""
+        },
+        {
+          "title": "Viz.ai ContaCT NTAP 背景",
+          "url": "https://www.auntminnie.com/imaging-informatics/artificial-intelligence/article/15626825/will-medicare-reimbursement-propel-radiology-ai-market",
+          "publisher": "AuntMinnie",
+          "source_type": "payment_analysis",
+          "published_at": "",
+          "accessed_at": "2026-12-17T08:30:00Z",
+          "supports": "早期支付案例",
+          "limitations": ""
+        }
+      ],
+      "limitations": [
+        "未公开硬件实现与供应链细节不作推断",
+        "厂商验证不等于独立临床优效",
+        "产品代际与版本需逐条核对"
+      ],
+      "han_chars": 3592,
+      "reading_minutes": 9,
+      "related": [
+        "D08",
+        "D10"
+      ],
+      "provenance": {
+        "contributors": [
+          "Kimi Agent 001-D",
+          "HERMES"
+        ],
+        "source_branch": "research/us-medtech-001-d",
+        "source_commit": "44211430"
+      }
+    },
+    {
+      "id": "D10",
+      "track": "D",
+      "title": "美国下一代精准诊断设备与技术融合趋势",
+      "summary": "下一代精准诊断不是把基因、蛋白、影像和病历简单放进一个模型。真正落地的路线是分层的：研究平台发现标志物，临床平台完成分析验证与临床验证，伴随诊断将检测结果绑定到具体药物，连续监测再把多次结果连接到病程。每一层的监管和证据要求不同，研究用途（RUO）仪器不能因为用于精准医学研究就被写成临床诊断设备。",
+      "companies": [
+        "Thermo Fisher Scientific"
+      ],
+      "technologies": [
+        "NGS",
+        "质谱",
+        "EXENT",
+        "Oncomine Dx"
+      ],
+      "products": [],
+      "regulatory_ids": [
+        "K250159",
+        "K261143",
+        "P160045"
+      ],
+      "trials": [],
+      "patents": [],
+      "published_at": "2026-12-19",
+      "last_revised_at": "2026-12-19",
+      "version": "1.0",
+      "evidence_cutoff": "2026-12-17",
+      "year": "2026",
+      "status": "published",
+      "qc": {
+        "structural": "warn",
+        "evidence_verified": false,
+        "flags": []
+      },
+      "html": "reports/D10.html",
+      "toc": [
+        {
+          "id": "s1",
+          "title": "执行摘要",
+          "level": 2
+        },
+        {
+          "id": "s2",
+          "title": "1. 研究方法与站内证据边界",
+          "level": 2
+        },
+        {
+          "id": "s3",
+          "title": "2. 技术融合的五层框架",
+          "level": 2
+        },
+        {
+          "id": "s4",
+          "title": "3. Orbitrap Astral：研究平台如何扩展发现能力",
+          "level": 2
+        },
+        {
+          "id": "s5",
+          "title": "4. EXENT：把复杂质谱封装成常规 IVD",
+          "level": 2
+        },
+        {
+          "id": "s6",
+          "title": "4.1 核心架构",
+          "level": 3
+        },
+        {
+          "id": "s7",
+          "title": "4.2 从辅助诊断到连续监测",
+          "level": 3
+        },
+        {
+          "id": "s8",
+          "title": "5. 独立骨髓瘤证据：方法互补而非简单替代",
+          "level": 2
+        },
+        {
+          "id": "s9",
+          "title": "6. Oncomine Dx：NGS 伴随诊断的证据单元",
+          "level": 2
+        },
+        {
+          "id": "s10",
+          "title": "7. 影像、病理与多组学融合：可执行边界",
+          "level": 2
+        },
+        {
+          "id": "s11",
+          "title": "8. 研发投资与合作壁垒",
+          "level": 2
+        },
+        {
+          "id": "s12",
+          "title": "9. 对科曼医疗的可执行启示",
+          "level": 2
+        },
+        {
+          "id": "s13",
+          "title": "10. 证据缺口与后续研究",
+          "level": 2
+        },
+        {
+          "id": "s14",
+          "title": "11. 自研、合作与采购的决策门槛",
+          "level": 2
+        },
+        {
+          "id": "s15",
+          "title": "结论",
+          "level": 2
+        }
+      ],
+      "figures": [
+        {
+          "src": "assets/D10-architecture.svg",
+          "source": "MedRadar 据公开资料归纳"
+        },
+        {
+          "src": "assets/D10-timeline.svg",
+          "source": "MedRadar 据公开资料归纳"
+        },
+        {
+          "src": "assets/D10-architecture.svg",
+          "source": "MedRadar 据公开资料归纳"
+        },
+        {
+          "src": "assets/D10-timeline.svg",
+          "source": "MedRadar 据公开资料归纳"
+        }
+      ],
+      "pdf": null,
+      "sources": [
+        {
+          "title": "MedRadar 生产检索：Thermo Fisher",
+          "url": "https://medradar.icu/research?q=Thermo+Fisher&kind=device",
+          "publisher": "MedRadar",
+          "source_type": "production_gap",
+          "published_at": "",
+          "accessed_at": "2026-12-17T08:30:00Z",
+          "supports": "站内 Thermo Fisher 研究档案缺口",
+          "limitations": ""
+        },
+        {
+          "title": "FDA 510(k) K250159",
+          "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf25/K250159.pdf",
+          "publisher": "U.S. FDA",
+          "source_type": "fda_510k",
+          "published_at": "",
+          "accessed_at": "2026-12-17T08:30:00Z",
+          "supports": "EXENT 诊断用途",
+          "limitations": ""
+        },
+        {
+          "title": "FDA 510(k) K261143",
+          "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf26/K261143.pdf",
+          "publisher": "U.S. FDA",
+          "source_type": "fda_510k",
+          "published_at": "",
+          "accessed_at": "2026-12-17T08:30:00Z",
+          "supports": "EXENT 监测用途",
+          "limitations": ""
+        },
+        {
+          "title": "FDA PMA P160045 SSED",
+          "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf16/P160045B.pdf",
+          "publisher": "U.S. FDA",
+          "source_type": "fda_pma",
+          "published_at": "",
+          "accessed_at": "2026-12-17T08:30:00Z",
+          "supports": "Oncomine Dx 基线",
+          "limitations": ""
+        },
+        {
+          "title": "FDA PMA P160045S029 SSED",
+          "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf16/P160045S029B.pdf",
+          "publisher": "U.S. FDA",
+          "source_type": "fda_pma",
+          "published_at": "",
+          "accessed_at": "2026-12-17T08:30:00Z",
+          "supports": "NGS 补充适应证",
+          "limitations": ""
+        },
+        {
+          "title": "FDA PMA P160045S046 SSED",
+          "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf16/P160045S046B.pdf",
+          "publisher": "U.S. FDA",
+          "source_type": "fda_pma",
+          "published_at": "",
+          "accessed_at": "2026-12-17T08:30:00Z",
+          "supports": "IDH1/2 与胶质瘤 CDx",
+          "limitations": ""
+        },
+        {
+          "title": "Orbitrap Astral 产品页",
+          "url": "https://www.thermofisher.com/us/en/home/industrial/mass-spectrometry/liquid-chromatography-mass-spectrometry-lc-ms/lc-ms-systems/orbitrap-lc-ms/orbitrap-astral-mass-spectrometer.html",
+          "publisher": "Thermo Fisher Scientific",
+          "source_type": "vendor_technical",
+          "published_at": "",
+          "accessed_at": "2026-12-17T08:30:00Z",
+          "supports": "RUO 蛋白组学平台",
+          "limitations": ""
+        },
+        {
+          "title": "Parallelized Acquisition of Orbitrap and Astral Analyzers",
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10603608/",
+          "publisher": "PMC / Analytical Chemistry",
+          "source_type": "peer_reviewed",
+          "published_at": "",
+          "accessed_at": "2026-12-17T08:30:00Z",
+          "supports": "三分析器并行采集",
+          "limitations": ""
+        },
+        {
+          "title": "An Inflection Point in High-Throughput Proteomics with Orbitrap Astral",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/39163279/",
+          "publisher": "PubMed / NCBI",
+          "source_type": "peer_reviewed",
+          "published_at": "",
+          "accessed_at": "2026-12-17T08:30:00Z",
+          "supports": "高通量蛋白组学",
+          "limitations": ""
+        },
+        {
+          "title": "Mass spectrometry-based assessment of M protein in peripheral blood during maintenance therapy",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/38713888/",
+          "publisher": "PubMed / NCBI",
+          "source_type": "peer_reviewed",
+          "published_at": "",
+          "accessed_at": "2026-12-17T08:30:00Z",
+          "supports": "M 蛋白监测",
+          "limitations": ""
+        },
+        {
+          "title": "Mass spectrometry vs immunofixation for treatment monitoring in multiple myeloma",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/35157768/",
+          "publisher": "PubMed / NCBI",
+          "source_type": "peer_reviewed",
+          "published_at": "",
+          "accessed_at": "2026-12-17T08:30:00Z",
+          "supports": "质谱与免疫固定比较",
+          "limitations": ""
+        },
+        {
+          "title": "EXENT FDA 清关与自动化",
+          "url": "https://www.thermofisher.com/bindingsite/us/en/news/exent-system-united-states-diagnosis-clearance.html",
+          "publisher": "Thermo Fisher Scientific",
+          "source_type": "vendor_release",
+          "published_at": "",
+          "accessed_at": "2026-12-17T08:30:00Z",
+          "supports": "每班 6 小时无人值守",
+          "limitations": ""
+        },
+        {
+          "title": "Oncomine Dx P160045/S046 FDA 概述",
+          "url": "https://www.fda.gov/medical-devices/recently-approved-devices/oncomine-dx-target-test-p160045s046?full=1",
+          "publisher": "U.S. FDA",
+          "source_type": "fda_pma",
+          "published_at": "",
+          "accessed_at": "2026-12-17T08:30:00Z",
+          "supports": "IDH 伴随诊断",
+          "limitations": ""
+        },
+        {
+          "title": "NGS CDx 重分类拟议命令",
+          "url": "https://www.federalregister.gov/documents/2025/11/25/2025-21071/immunology-and-microbiology-devices-reclassification-of-nucleic-acid-based-test-systems-for-use-with",
+          "publisher": "Federal Register / FDA",
+          "source_type": "regulatory_proposal",
+          "published_at": "",
+          "accessed_at": "2026-12-17T08:30:00Z",
+          "supports": "NGS CDx 监管演进",
+          "limitations": ""
+        },
+        {
+          "title": "TMO 2025 Form 10-K",
+          "url": "https://www.sec.gov/Archives/edgar/data/97745/000009774526000018/tmo-20251231.htm",
+          "publisher": "U.S. SEC",
+          "source_type": "sec_filing",
+          "published_at": "",
+          "accessed_at": "2026-12-17T08:30:00Z",
+          "supports": "研发投入",
+          "limitations": ""
+        }
+      ],
+      "limitations": [
+        "未公开硬件实现与供应链细节不作推断",
+        "厂商验证不等于独立临床优效",
+        "产品代际与版本需逐条核对"
+      ],
+      "han_chars": 3622,
+      "reading_minutes": 9,
+      "related": [
+        "D09"
+      ],
+      "provenance": {
+        "contributors": [
+          "Kimi Agent 001-D",
+          "HERMES"
+        ],
+        "source_branch": "research/us-medtech-001-d",
+        "source_commit": "44211430"
+      }
+    }
+  ]
+}

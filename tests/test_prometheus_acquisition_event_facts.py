@@ -20,6 +20,10 @@ def test_acquisition_event_facts_include_ownership_and_status_history(tmp_path):
                  "[]", json.dumps({"ownership_percent": 100, "stake_purchase": True,
                                    "status_history": [{"event_date": "2023-01-01", "status": "announced"},
                                                       {"event_date": "2023-02-06", "status": "completed"}]}), "2026-12-18"))
+    con.execute("INSERT INTO intel_event VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                ("ev_reg", "regulatory_approval", "Lantheus 获 PMA 批准 P123", "", "announced",
+                 "2026-01-01", "2026-01-01", "2026-01-01T00:00:00+00:00", 0.7, 0.8, "openfda_pma",
+                 json.dumps([{"name": "Lantheus", "role": "manufacturer"}]), "[]", "{}", "2026-01-01"))
     con.commit(); con.close()
     ref = tmp_path / "reference.db"
     c = sqlite3.connect(ref)
@@ -37,3 +41,5 @@ def test_acquisition_event_facts_include_ownership_and_status_history(tmp_path):
     text = " ".join(facts)
     assert "ownership_percent=100" in text and "stake_purchase=True" in text
     assert "交易状态序列（extra_json.status_history）：announced（2023-01-01） → completed（2023-02-06）" in text
+    related = {s.section_id: s for s in record.sections}["related_regulatory"]
+    assert "公司级背景，不表示与本次交易直接相关" in " ".join(related.facts)

@@ -1071,8 +1071,15 @@ def event_research(radar_db: str | Path, reference_db: str | Path, event_id: str
                                 gap=f"事件台账里没有与这些实体名称匹配的{label}（名称可能未对齐，这是名称匹配不是身份确认）")
             shown_name = matched_name or names[0]
             caveat = "名称匹配，不是身份确认"
-            if str(row["event_type"] or "") == "procurement_award":
-                caveat += "；公司级历史信号，不表示与本次采购合同直接相关"
+            caveat += {
+                "procurement_award": "；公司级历史信号，不表示与本次采购合同直接相关",
+                "acquisition": "；公司级背景，不表示与本次交易直接相关",
+                "patent": "；公司级背景，不表示与本次专利直接相关",
+                "product_launch": "；公司级背景，不表示与本次产品发布直接相关",
+                "licensing": "；公司级背景，不表示与本次授权交易直接相关",
+                "corporate_change": "；公司级背景，不表示与本次公司变更直接相关",
+                "regulatory_approval": "；公司级背景，不表示与本次审批直接相关",
+            }.get(str(row["event_type"] or ""), "")
             if len(matched_names) > 1:
                 fact = (f"按名称「{'、'.join(matched_names[:4])}」匹配到 {total} 条{label}（{caveat}）")
             else:

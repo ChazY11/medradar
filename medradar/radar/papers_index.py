@@ -180,6 +180,16 @@ def tokens(text: str) -> list[str]:
     return list(seen)
 
 
+def _clean_markup(value: Any) -> str:
+    """Decode entities and strip real HTML tags/zero-width before indexing or storing."""
+    import html
+
+    text = html.unescape(str(value or ""))
+    text = re.sub(r"</?[A-Za-z][^>]*>", " ", text)
+    text = re.sub(r"[\u200b\u200c\u200d\ufeff]", "", text)
+    return " ".join(text.split())
+
+
 def ensure_tables(reference) -> None:
     reference.conn.executescript(TERMS_TABLE)
 
@@ -479,12 +489,13 @@ def index_corpus(reference, corpus_root: str | Path, *, vocab: set[str] | None =
             unreadable += 1
             continue
         paper_id = str(payload.get("identifier") or path.stem)
-        title = str(payload.get("title") or "")[:400]
+        title = _clean_markup(payload.get("title") or "")[:400]
+        journal = _clean_markup(payload.get("journal") or "")[:200]
         year = str(payload.get("year") or payload.get("published_at") or "")[:10]
         body = " ".join([
             title,
-            str(payload.get("abstract") or ""),
-            " ".join(str(v) for v in (payload.get("sections") or {}).values()),
+            _clean_markup(payload.get("abstract") or ""),
+            " ".join(_clean_markup(v) for v in (payload.get("sections") or {}).values()),
         ])
         counts: dict[str, int] = {}
         for token in _TOKEN.finditer(body):
@@ -502,7 +513,7 @@ def index_corpus(reference, corpus_root: str | Path, *, vocab: set[str] | None =
                 "INSERT OR REPLACE INTO paper_meta (paper_id, title, journal, published_at)"
                 " VALUES (?,?,?,?)",
                 (paper_id, title,
-                 str(payload.get("journal") or "")[:200],
+                 journal,
                  str(payload.get("published_at") or year or "")[:10]))
         except Exception:  # noqa: BLE001 - metadata must never stop the index
             pass

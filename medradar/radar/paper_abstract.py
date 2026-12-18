@@ -135,11 +135,7 @@ def notice_kind(text: Any) -> str:
 
 def _clean(text: Any) -> str:
     """Plain text from the sources' markup, collapsed. Empty when there is nothing worth showing."""
-    raw = str(text or "")
-    for token in ("<jats:p>", "</jats:p>", "<p>", "</p>", "<title>", "</title>", "<italic>", "</italic>"):
-        raw = raw.replace(token, " ")
-    raw = " ".join(raw.split())
-    return raw
+    return _strip_jats(text)
 
 
 def parse_identifier(identifier: str) -> tuple[str, str]:
