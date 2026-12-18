@@ -9,9 +9,11 @@ Updated: 2026-12-19 03:03 CST (latest approved deploy 965cd59d verified)
 - Public entry: https://medradar.icu → Caddy (80/443) → Python FastAPI `medradar-radar-web` on 127.0.0.1:8791; also local `medradar-web` on 8787.
 
 ## Server roles (verified 2026-12-19)
-- tc 170.106.142.49 (2 vCPU / 3.7 GiB): production frontend, Caddy, `medradar-radar-web`, `medradar-radar-scheduler`, `medradar-web`, backup/timers, reference/radar SQLite.
-- tc2 119.45.119.164 (2 vCPU / 1.9 GiB): outbound sentinel `tc2probe.timer`; 38 GiB free; not on user request path.
-- newhost 100.72.235.55 (Windows 11, 370 GiB free): OCR/corpus/collection worker role; sshd/tailscale running; not on public request path.
+
+> Public coordination doc: host addresses and credentials are intentionally omitted; roles and capacity are sufficient for coordination.
+- tc (production frontend; 2 vCPU / 3.7 GiB): production frontend, Caddy, `medradar-radar-web`, `medradar-radar-scheduler`, `medradar-web`, backup/timers, reference/radar SQLite.
+- tc2 (outbound sentinel; 2 vCPU / 1.9 GiB): outbound sentinel `tc2probe.timer`; 38 GiB free; not on user request path.
+- newhost (Windows 11 worker; 370 GiB free): OCR/corpus/collection worker role; sshd/tailscale running; not on public request path.
 
 ## P0 symptoms & evidence
 - **HTTP 502**: Caddy error log shows `dial tcp 127.0.0.1:8791: connect: connection refused`; 502s coincide with `medradar-radar-web` stop/start windows. Web restarts observed 02:13 / 02:18 / 02:23 / 02:28 / 02:31 CST, roughly every 4–5 minutes; each stop/start window ≈10 s (SIGKILL of old workers + 2-worker startup).
