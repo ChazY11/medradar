@@ -77,6 +77,21 @@ _FIELDS_PMA = (
 )
 
 
+def _plain(value: Any) -> str:
+    """Unescape entities, strip real HTML tags, remove zero-width and collapse spaces."""
+    import html
+    import re
+
+    text = html.unescape(str(value or ""))
+    text = re.sub(r"</?[A-Za-z][^>]*>", " ", text)
+    text = re.sub(r"[\u200b\u200c\u200d\ufeff]", "", text)
+    return " ".join(text.split())
+
+
+def _plain_payload(raw: Mapping[str, Any], fields: Sequence[str]) -> dict[str, Any]:
+    return {field: (_plain(raw.get(field)) if isinstance(raw.get(field), str) else raw.get(field)) for field in fields}
+
+
 class OpenFDAAdapter:
     source_id = "openfda_device"
     label = "FDA device clearances (openFDA)"
@@ -243,9 +258,9 @@ class OpenFDAAdapter:
 
     # ------------------------------------------------------------------- record
     def _record_510k(self, raw: Mapping[str, Any]) -> RawRecord:
-        payload = {field: raw.get(field) for field in _FIELDS_510K}
+        payload = _plain_payload(raw, _FIELDS_510K)
         k_number = str(raw.get("k_number") or "").strip()
-        device_name = str(raw.get("device_name") or "").strip() or "(unnamed device)"
+        device_name = _plain(raw.get("device_name") or "") or "(unnamed device)"
         decision = normalize_moment(raw.get("decision_date"))
         spec = SOURCES["openfda_510k"]
         return RawRecord(
@@ -262,11 +277,11 @@ class OpenFDAAdapter:
             payload=payload,
             text=" ".join(filter(None, [
                 device_name,
-                str(raw.get("statement_or_summary") or ""),
-                str(raw.get("advisory_committee_description") or ""),
+                _plain(raw.get("statement_or_summary") or ""),
+                _plain(raw.get("advisory_committee_description") or ""),
             ])),
             extra={
-                "organization_hint": str(raw.get("applicant") or "").strip() or None,
+                "organization_hint": _plain(raw.get("applicant") or "") or None,
                 "organization_role": "regulatory_applicant",
                 "product_codes": [str(raw.get("product_code") or "").strip()] if raw.get("product_code") else [],
                 "product_hint": device_name,
@@ -287,10 +302,10 @@ class OpenFDAAdapter:
         if not pma_number:
             return None
         supplement = str(raw.get("supplement_number") or "").strip()
-        payload = {field: raw.get(field) for field in _FIELDS_PMA}
+        payload = _plain_payload(raw, _FIELDS_PMA)
         device_name = (
-            str(raw.get("trade_name") or "").strip()
-            or str(raw.get("device_name") or "").strip()
+            _plain(raw.get("trade_name") or "")
+            or _plain(raw.get("device_name") or "")
             or "(unnamed device)"
         )
         decision = normalize_moment(raw.get("decision_date"))
@@ -311,9 +326,9 @@ class OpenFDAAdapter:
             event_at_precision=decision[1],
             published_at=None,
             payload=payload,
-            text=" ".join(filter(None, [device_name, str(raw.get("ao_statement") or "")])),
+            text=" ".join(filter(None, [device_name, _plain(raw.get("ao_statement") or "")])),
             extra={
-                "organization_hint": str(raw.get("applicant") or "").strip() or None,
+                "organization_hint": _plain(raw.get("applicant") or "") or None,
                 "organization_role": "regulatory_applicant",
                 "product_codes": [str(raw.get("product_code") or "").strip()] if raw.get("product_code") else [],
                 "product_hint": device_name,
