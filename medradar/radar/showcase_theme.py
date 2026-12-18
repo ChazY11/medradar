@@ -199,6 +199,7 @@ footer{border-top:1px solid var(--line);margin-top:46px;padding:24px 0 36px;colo
   .showcase-route:first-child{border-top:0;padding-top:6px}
   .dir-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
+@media(max-width:900px){table{display:block;overflow-x:auto;max-width:100%;width:100%;-webkit-overflow-scrolling:touch}}
 @media(max-width:760px){
   body{font-size:15px}
   .wrap{padding-left:16px;padding-right:16px}
