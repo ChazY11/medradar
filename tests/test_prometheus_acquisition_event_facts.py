@@ -36,4 +36,4 @@ def test_acquisition_event_facts_include_ownership_and_status_history(tmp_path):
     facts = {s.section_id: s for s in record.sections}["event"].facts
     text = " ".join(facts)
     assert "ownership_percent=100" in text and "stake_purchase=True" in text
-    assert "交易状态（extra_json.status_history 末条）：completed（2023-02-06）" in text
+    assert "交易状态序列（extra_json.status_history）：announced（2023-01-01） → completed（2023-02-06）" in text

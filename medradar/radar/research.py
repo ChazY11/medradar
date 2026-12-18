@@ -959,13 +959,25 @@ def event_research(radar_db: str | Path, reference_db: str | Path, event_id: str
                 facts.append("关键字段：" + " · ".join(key_fields[:8]))
             status_history = event_extra.get("status_history")
             if isinstance(status_history, list) and status_history:
-                latest = status_history[-1]
-                if isinstance(latest, dict):
-                    status = str(latest.get("status") or "").strip()
-                    status_date = str(latest.get("event_date") or "").strip()
-                    if status:
-                        facts.append("交易状态（extra_json.status_history 末条）："
-                                     + status + "（" + (status_date or "日期不明") + "）")
+                if len(status_history) > 1:
+                    sequence = []
+                    for item in status_history[-5:]:
+                        if not isinstance(item, dict):
+                            continue
+                        status = str(item.get("status") or "").strip()
+                        if status:
+                            status_date = str(item.get("event_date") or "").strip()
+                            sequence.append(status + "（" + (status_date or "日期不明") + "）")
+                    if sequence:
+                        facts.append("交易状态序列（extra_json.status_history）：" + " → ".join(sequence))
+                else:
+                    latest = status_history[0]
+                    if isinstance(latest, dict):
+                        status = str(latest.get("status") or "").strip()
+                        status_date = str(latest.get("event_date") or "").strip()
+                        if status:
+                            facts.append("交易状态（extra_json.status_history 末条）："
+                                         + status + "（" + (status_date or "日期不明") + "）")
         event_evidence: dict[str, Any] = {"table": "intel_event", "key": event_id,
                                           "fields": ["title", "summary", "source_id", "event_date",
                                                      "entities_json", "evidence_json", "extra_json"]}
