@@ -38,6 +38,9 @@ DEFAULT_PAGES: tuple[tuple[str, str], ...] = (
     ("company-zimmer", "/company?" + urllib.parse.urlencode({"q": "Zimmer"})),
     ("company-stryker", "/company?" + urllib.parse.urlencode({"q": "Stryker"})),
     ("device", "/device?" + urllib.parse.urlencode({"query": "K213506"})),
+    # Showcase-001 emergency 2026-12-19: production cold visits measured /research 15.4s and /device?query=Medtronic 8.4s immediately after restart; both are core demo routes. Warm them after deploy so the first reader does not pay.
+    ("research", "/research"),
+    ("device-medtronic", "/device?" + urllib.parse.urlencode({"query": "Medtronic"})),
     ("answer", "/answer?" + urllib.parse.urlencode({"q": "Biomet"})),
     # Round 2 of the programme: measured after a restart on 2026-12-03, these were left out and a reader paid for it -
     # /radar 12.2 s, /trials 1.1 s, /code 0.55 s, /areas 0.49 s cold against 0.01-0.02 s warm.
@@ -161,7 +164,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--timeout", type=float, default=180.0)
     parser.add_argument("--json", action="store_true")
     # Round 132（硬化工期 4/30）：warm 一直是**串行**的，18 个页面在冷启动下每个 8–20 秒，跑满 3–6 分钟；
-    # 而每次 web 重启都会把它杀掉重来（实测 06:01 / 06:03 / 06:08 / 06:13 各起一次、每次被杀），于是页面永远在冷态，
+    # 而��次 web 重启都会把它杀掉重来（实测 06:01 / 06:03 / 06:08 / 06:13 各起一次、每次被杀），于是页面永远在冷态，
     # 读者拿到的永远是冷钱。并行是给 warm 用的，**不给 --check**：测量要串行才诚实（并发会把 2.5 秒预算测成负载）。
     parser.add_argument("--jobs", type=int, default=1,
                         help="同时抓几个页面（给 warm 用；--check 永远串行，测量不能被自己污染）")
@@ -226,7 +229,7 @@ def main(argv: list[str] | None = None) -> int:
     # 于是产物永远写不完、接口一直 503。产物生成与页面预热是两件事，生命周期不该绑在一起。
 
     bad = [row for row in rows if row["status"] != 200]
-    # 全部页面都够不着 = 这台部署根本没起来，**不是**"预热没做好"。这个区别必须保留：一个只会喊 18 个 FAIL 的 warm
+    # 全部页面都够不着 = 这台部署根本没起来，**不是**"预热没做好"。这个区别必须保留��一个只会喊 18 个 FAIL 的 warm
     # 会让人以为页面慢，而真相是服务不在。退出码 3 让 selfcheck 把它记成"说不了"，而不是记成一次失败。
     if bad and len(bad) == len(rows):
         print("  说不了：服务不可达——每一页都够不着（warm 不能判断预热效果）")
