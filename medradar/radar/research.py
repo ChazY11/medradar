@@ -20,6 +20,7 @@ unknown  查不了，并写明为什么（例如「该器械没有 product_code�
 
 from __future__ import annotations
 
+import html
 import json
 import os
 import re
@@ -930,9 +931,10 @@ def event_research(radar_db: str | Path, reference_db: str | Path, event_id: str
         entities = _event_entities(row["entities_json"])
         entities = [entity for entity in entities
                     if not _looks_like_placeholder_entity(entity.get("name"))]
-        facts = [f"{row['event_date'] or row['first_detected_at'] or '日期不明'} · [{row['event_type']}] {row['title']}"]
+        display_title = html.unescape(str(row["title"] or ""))
+        facts = [f"{row['event_date'] or row['first_detected_at'] or '日期不明'} · [{row['event_type']}] {display_title}"]
         if row["summary"]:
-            facts.append(f"摘要：{str(row['summary'])[:300]}")
+            facts.append(f"摘要：{html.unescape(str(row['summary']))[:300]}")
         facts.append(f"来源：{row['source_id'] or '不明'} · 重要度 {row['importance'] if row['importance'] is not None else '未记录'}")
         try:
             event_extra = json.loads(row["extra_json"] or "{}")
@@ -1101,7 +1103,7 @@ def event_research(radar_db: str | Path, reference_db: str | Path, event_id: str
         papers = _papers_section(store, None, company)
         sections = [event_section, entity_section, regulatory, safety, patents, papers]
         sections.append(_open_questions(sections))
-        return ResearchRecord(subject=event_id, title=title or str(row["title"]), sections=sections)
+        return ResearchRecord(subject=event_id, title=html.unescape(title) if title else display_title, sections=sections)
     finally:
         store.close()
         radar.close()
