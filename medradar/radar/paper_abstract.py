@@ -169,7 +169,10 @@ def _strip_jats(text: Any) -> str:
     import html as _html
     import re as _re
 
-    return _re.sub(r"\s+", " ", _html.unescape(_re.sub(r"<[^>]+>", " ", raw))).strip()
+    value = _html.unescape(raw)
+    value = _re.sub(r"</?[A-Za-z][^>]*>", " ", value)
+    value = _re.sub(r"[\u200b\u200c\u200d\ufeff]", "", value)
+    return _re.sub(r"\s+", " ", value).strip()
 
 
 def _crossref_abstract(doi: str) -> tuple[str, str]:
