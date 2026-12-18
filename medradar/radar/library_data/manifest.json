@@ -1,9 +1,1134 @@
 {
   "schema": "medradar.research_library.v1",
   "edition": "US-MEDTECH-001",
-  "generated_at": "2026-12-19T04:45:00+08:00",
+  "generated_at": "2026-12-19T06:10:00+08:00",
   "source": "HERMES Round 004 pilot (Track D)",
   "reports": [
+    {
+      "id": "A01",
+      "track": "A",
+      "title": "GE HealthCare CARESCAPE：从模块化监护仪到可重组临床采集平台",
+      "summary": "CARESCAPE 最值得研究的并不是某一台床旁监护仪的屏幕尺寸或通道数量，而是它把生理参数采集拆成了可插拔模块、把主机做成可在床旁与转运之间复用的采集与显示节点，再用 CARESCAPE Canvas / Central Station 把多个节点接入中央监护与报警网络。这个架构让医院可以按病区、按患者 acuity 组合参数模块，也让厂商把升级从“换整机”变成“加模块、加底座、加软件许可”。",
+      "companies": [
+        "GE HealthCare",
+        "Philips",
+        "Mindray",
+        "Comen"
+      ],
+      "technologies": [
+        "modular patient monitoring",
+        "micromodules",
+        "medical USB",
+        "CARESCAPE Canvas",
+        "alarm management",
+        "data continuity"
+      ],
+      "products": [],
+      "regulatory_ids": [
+        "K190008",
+        "K191106",
+        "K192972",
+        "K200494",
+        "K213234",
+        "K223531",
+        "K260343",
+        "K260656"
+      ],
+      "trials": [],
+      "patents": [],
+      "published_at": "2026-12-19",
+      "last_revised_at": "2026-12-19",
+      "version": "1.0",
+      "evidence_cutoff": "2026-12-19",
+      "year": "2026",
+      "status": "published",
+      "qc": {
+        "structural": "pass",
+        "evidence_verified": false,
+        "flags": [
+          "rebuilt_by_hermes",
+          "claim_spotcheck_pending"
+        ]
+      },
+      "html": "reports/A01.html",
+      "toc": [
+        {
+          "id": "s1",
+          "title": "1. 决策摘要",
+          "level": 2
+        },
+        {
+          "id": "s2",
+          "title": "2. 研究范围与方法",
+          "level": 2
+        },
+        {
+          "id": "s3",
+          "title": "3. 系统结构与工程原理",
+          "level": 2
+        },
+        {
+          "id": "s4",
+          "title": "3.1 从“整机参数”到“主机 + 微模块 + 底座”",
+          "level": 3
+        },
+        {
+          "id": "s5",
+          "title": "3.2 数据连续性与报警链",
+          "level": 3
+        },
+        {
+          "id": "s6",
+          "title": "3.3 “可重组”的边界",
+          "level": 3
+        },
+        {
+          "id": "s7",
+          "title": "4. 监管代际与竞争格局",
+          "level": 2
+        },
+        {
+          "id": "s8",
+          "title": "5. 临床与可用性证据边界",
+          "level": 2
+        },
+        {
+          "id": "s9",
+          "title": "6. 召回、失效模式与验证闭环",
+          "level": 2
+        },
+        {
+          "id": "s10",
+          "title": "6.1 召回主题的量化概览",
+          "level": 3
+        },
+        {
+          "id": "s11",
+          "title": "6.2 关键失效模式",
+          "level": 3
+        },
+        {
+          "id": "s12",
+          "title": "6.3 验证闭环的优先级",
+          "level": 3
+        },
+        {
+          "id": "s13",
+          "title": "7. 竞争与研发启示",
+          "level": 2
+        },
+        {
+          "id": "s14",
+          "title": "8. 研究局限",
+          "level": 2
+        },
+        {
+          "id": "s15",
+          "title": "9. 结论",
+          "level": 2
+        }
+      ],
+      "figures": [
+        {
+          "src": "assets/A01_recall_themes.svg",
+          "source": "HERMES 补研图示（据公开资料/报告数据）"
+        },
+        {
+          "src": "assets/A01_system.svg",
+          "source": "HERMES 补研图示（据公开资料/报告数据）"
+        },
+        {
+          "src": "assets/A01_timeline.svg",
+          "source": "HERMES 补研图示（据公开资料/报告数据）"
+        },
+        {
+          "src": "assets/A01_failure_modes.svg",
+          "source": "HERMES 补研图示（据公开资料/报告数据）"
+        }
+      ],
+      "pdf": "pdf/A01.pdf",
+      "sources": [
+        {
+          "source_id": "A01-S01",
+          "title": "openFDA 510(k) K190008 — Carescape One",
+          "url": "https://api.fda.gov/device/510k.json?search=k_number:K190008&limit=1",
+          "publisher": "U.S. FDA / openFDA",
+          "source_type": "fda_510k",
+          "published_at": "",
+          "accessed_at": "2026-12-19",
+          "supports": "Carescape One 于 2019-12-20 获 Traditional 510(k)，申请人 GE Healthcare，产品码 MHX",
+          "limitations": "openFDA 结构化记录；未逐页解析 Summary PDF"
+        },
+        {
+          "source_id": "A01-S02",
+          "title": "openFDA 510(k) K200494 — CARESCAPE ONE and CARESCAPE DOCK FO, CARESCAPE ECG, CARESCAPE TEMP, CARESCAPE PRES",
+          "url": "https://api.fda.gov/device/510k.json?search=k_number:K200494&limit=1",
+          "publisher": "U.S. FDA / openFDA",
+          "source_type": "fda_510k",
+          "published_at": "",
+          "accessed_at": "2026-12-19",
+          "supports": "2020-03-29 Special 510(k) 纳入 CARESCAPE ONE、DOCK FO、ECG/TEMP/PRES 模块",
+          "limitations": "openFDA 结构化记录；未逐页解析 Summary PDF"
+        },
+        {
+          "source_id": "A01-S03",
+          "title": "openFDA 510(k) K213234 — CARESCAPE ONE and CARESCAPE DOCK F0, Model Numbers MBZ323 and MFA101, CARESCAPE ECG, Model",
+          "url": "https://api.fda.gov/device/510k.json?search=k_number:K213234&limit=1",
+          "publisher": "U.S. FDA / openFDA",
+          "source_type": "fda_510k",
+          "published_at": "",
+          "accessed_at": "2026-12-19",
+          "supports": "2022-04-12 Traditional 510(k) 增补 DOCK F0、ECG/TEMP/PRES/SpO2 型号",
+          "limitations": "openFDA 结构化记录；未逐页解析 Summary PDF"
+        },
+        {
+          "source_id": "A01-S04",
+          "title": "openFDA 510(k) K223531 — CARESCAPE Canvas 1000, CARESCAPE Canvas Smart Display, CARESCAPE Canvas D19, F2 Frame (F2-",
+          "url": "https://api.fda.gov/device/510k.json?search=k_number:K223531&limit=1",
+          "publisher": "U.S. FDA / openFDA",
+          "source_type": "fda_510k",
+          "published_at": "",
+          "accessed_at": "2026-12-19",
+          "supports": "2023-04-06 Canvas 1000、Canvas Smart Display、Canvas D19、F2 Frame 获批",
+          "limitations": "openFDA 结构化记录；未逐页解析 Summary PDF"
+        },
+        {
+          "source_id": "A01-S05",
+          "title": "openFDA 510(k) K260343 — Carescape Canvas 1000; Carescape Canvas Smart Display",
+          "url": "https://api.fda.gov/device/510k.json?search=k_number:K260343&limit=1",
+          "publisher": "U.S. FDA / openFDA",
+          "source_type": "fda_510k",
+          "published_at": "",
+          "accessed_at": "2026-12-19",
+          "supports": "2026-08-28 Canvas 1000 / Smart Display 最新 510(k) 记录",
+          "limitations": "openFDA 结构化记录；未逐页解析 Summary PDF"
+        },
+        {
+          "source_id": "A01-S06",
+          "title": "openFDA 510(k) K260656 — Carescape ONE; Carescape Dock F0; TruSignal ECG MM; TruSignal PRES MM; TruSignal TEMP MM; ",
+          "url": "https://api.fda.gov/device/510k.json?search=k_number:K260656&limit=1",
+          "publisher": "U.S. FDA / openFDA",
+          "source_type": "fda_510k",
+          "published_at": "",
+          "accessed_at": "2026-12-19",
+          "supports": "2026-09-01 Carescape ONE + Dock F0 + TruSignal ECG/PRES/TEMP/SpO2 微模块获批",
+          "limitations": "openFDA 结构化记录；未逐页解析 Summary PDF"
+        },
+        {
+          "source_id": "A01-S07",
+          "title": "openFDA 510(k) K191106 — C50 and C80 Multi-parameter Patient Monitor",
+          "url": "https://api.fda.gov/device/510k.json?search=k_number:K191106&limit=1",
+          "publisher": "U.S. FDA / openFDA",
+          "source_type": "fda_510k",
+          "published_at": "",
+          "accessed_at": "2026-12-19",
+          "supports": "科曼 C50/C80 多参数监护仪于 2019-12-13 获 510(k)，同 MHX 产品码",
+          "limitations": "openFDA 结构化记录；未逐页解析 Summary PDF"
+        },
+        {
+          "source_id": "A01-S08",
+          "title": "openFDA 510(k) K192972 — Patient Monitor",
+          "url": "https://api.fda.gov/device/510k.json?search=k_number:K192972&limit=1",
+          "publisher": "U.S. FDA / openFDA",
+          "source_type": "fda_510k",
+          "published_at": "",
+          "accessed_at": "2026-12-19",
+          "supports": "迈瑞 Patient Monitor 于 2020-05-07 获 510(k)，同 MHX 产品码",
+          "limitations": "openFDA 结构化记录；未逐页解析 Summary PDF"
+        },
+        {
+          "source_id": "A01-S09",
+          "title": "openFDA 器械分类 MHX（21 CFR 870.1025，Class II）",
+          "url": "https://api.fda.gov/device/classification.json?search=product_code:MHX&limit=1",
+          "publisher": "U.S. FDA / openFDA",
+          "source_type": "fda_classification",
+          "published_at": "",
+          "accessed_at": "2026-12-19",
+          "supports": "MHX 为带心律失常检测或报警的生理监护仪分类，Class II",
+          "limitations": "分类不构成具体型号功能或临床效果背书"
+        },
+        {
+          "source_id": "A01-S10",
+          "title": "openFDA 召回 Z-0060-2015 — PDM 快断快连后 ECG 计算异常（2014-09-19）",
+          "url": "https://api.fda.gov/device/recall.json?search=product_res_number:%22Z-0060-2015%22&limit=1",
+          "publisher": "U.S. FDA / openFDA",
+          "source_type": "fda_recall",
+          "published_at": "",
+          "accessed_at": "2026-12-19",
+          "supports": "GE Healthcare has recently become aware of a potential safety issue to the  ECG calculations following a disconnect/reconnect cycle with the Patient Data Module, when used with the",
+          "limitations": "召回记录不等于发生率；以产品_res_number 查询单条"
+        },
+        {
+          "source_id": "A01-S11",
+          "title": "openFDA 召回 Z-0202-2018 — PDM v2.6 不产生阻抗呼吸暂停报警（2017-07-13）",
+          "url": "https://api.fda.gov/device/recall.json?search=product_res_number:%22Z-0202-2018%22&limit=1",
+          "publisher": "U.S. FDA / openFDA",
+          "source_type": "fda_recall",
+          "published_at": "",
+          "accessed_at": "2026-12-19",
+          "supports": "Device does not produce a visual or audible impedance respiration APN alarm when an impedance respiration apnea event occurs.",
+          "limitations": "召回记录不等于发生率；以产品_res_number 查询单条"
+        },
+        {
+          "source_id": "A01-S12",
+          "title": "openFDA 召回 Z-0095-2019 — B450/B850 同网过载时同时重启（B450）",
+          "url": "https://api.fda.gov/device/recall.json?search=product_res_number:%22Z-0095-2019%22&limit=1",
+          "publisher": "U.S. FDA / openFDA",
+          "source_type": "fda_recall",
+          "published_at": "",
+          "accessed_at": "2026-12-19",
+          "supports": "When multiple CARESCAPEMonitor B450 or B850 units are connected to the same network and a network overload occurs for a prolonged time, the monitors may simultaneously restart as d",
+          "limitations": "召回记录不等于发生率；以产品_res_number 查询单条"
+        },
+        {
+          "source_id": "A01-S13",
+          "title": "openFDA 召回 Z-0096-2019 — B450/B850 同网过载时同时重启（B850）",
+          "url": "https://api.fda.gov/device/recall.json?search=product_res_number:%22Z-0096-2019%22&limit=1",
+          "publisher": "U.S. FDA / openFDA",
+          "source_type": "fda_recall",
+          "published_at": "",
+          "accessed_at": "2026-12-19",
+          "supports": "When multiple CARESCAPEMonitor B450 or B850 units are connected to the same network and a network overload occurs for a prolonged time, the monitors may simultaneously restart as d",
+          "limitations": "召回记录不等于发生率；以产品_res_number 查询单条"
+        },
+        {
+          "source_id": "A01-S14",
+          "title": "openFDA 召回 Z-0487-2018 — 中央站 v2.0.2 NO COMM / 网络通信问题",
+          "url": "https://api.fda.gov/device/recall.json?search=product_res_number:%22Z-0487-2018%22&limit=1",
+          "publisher": "U.S. FDA / openFDA",
+          "source_type": "fda_recall",
+          "published_at": "",
+          "accessed_at": "2026-12-19",
+          "supports": "CARESCAPE Central Station (CSCS) software version 2.0.2 units may experience unexpected NO COMM (No Communication) and network communication issues after boot-up or system restart.",
+          "limitations": "召回记录不等于发生率；以产品_res_number 查询单条"
+        },
+        {
+          "source_id": "A01-S15",
+          "title": "openFDA 召回 Z-0213-2026 — 中央站 v3.0.5 持续重启（2025-09-05）",
+          "url": "https://api.fda.gov/device/recall.json?search=product_res_number:%22Z-0213-2026%22&limit=1",
+          "publisher": "U.S. FDA / openFDA",
+          "source_type": "fda_recall",
+          "published_at": "",
+          "accessed_at": "2026-12-19",
+          "supports": "Carescape Central Station (CSCS), software version V3.0.5, can cause the system to enter a continuous reboot cycle. If this occurs, a loss of central monitoring of connected patien",
+          "limitations": "召回记录不等于发生率；以产品_res_number 查询单条"
+        },
+        {
+          "source_id": "A01-S16",
+          "title": "openFDA 召回 Z-0454-2026 — CARESCAPE ONE 电池备电失效（2025-09-26）",
+          "url": "https://api.fda.gov/device/recall.json?search=product_res_number:%22Z-0454-2026%22&limit=1",
+          "publisher": "U.S. FDA / openFDA",
+          "source_type": "fda_recall",
+          "published_at": "",
+          "accessed_at": "2026-12-19",
+          "supports": "Potential loss of monitoring on affected monitors when powered by certain batteries. Affected batteries can lose capability to hold charge and provide back up power. If this situat",
+          "limitations": "召回记录不等于发生率；以产品_res_number 查询单条"
+        },
+        {
+          "source_id": "A01-S17",
+          "title": "openFDA 召回 Z-0754-2020 — 呼吸模块 E-sCO EtO2/FiO2 显示误差",
+          "url": "https://api.fda.gov/device/recall.json?search=product_res_number:%22Z-0754-2020%22&limit=1",
+          "publisher": "U.S. FDA / openFDA",
+          "source_type": "fda_recall",
+          "published_at": "",
+          "accessed_at": "2026-12-19",
+          "supports": "Displayed End Tidal Oxygen (EtO2) and Fraction of Inspired Oxygen (FiO2) values may be incorrect which could cause up to 50% measurement error in the EtO2/FiO2 values.",
+          "limitations": "召回记录不等于发生率；以产品_res_number 查询单条"
+        },
+        {
+          "source_id": "A01-S18",
+          "title": "openFDA 召回 Z-0727-2020 — CARESCAPE 遥测/中央站网络安全漏洞",
+          "url": "https://api.fda.gov/device/recall.json?search=product_res_number:%22Z-0727-2020%22&limit=1",
+          "publisher": "U.S. FDA / openFDA",
+          "source_type": "fda_recall",
+          "published_at": "",
+          "accessed_at": "2026-12-19",
+          "supports": "When connected to the Mission Critical (MC) and /or Information Exchange (IX) networks, certain versions of the CARESCAPE Telemetry Server, ApexPro Telemetry Server, CARESCAPE Cent",
+          "limitations": "召回记录不等于发生率；以产品_res_number 查询单条"
+        },
+        {
+          "source_id": "A01-S19",
+          "title": "openFDA 召回 Z-0747-2014 — PDM 弹簧锁扣间歇失效",
+          "url": "https://api.fda.gov/device/recall.json?search=product_res_number:%22Z-0747-2014%22&limit=1",
+          "publisher": "U.S. FDA / openFDA",
+          "source_type": "fda_recall",
+          "published_at": "",
+          "accessed_at": "2026-12-19",
+          "supports": "GE Healthcare has recently become aware of a potential safety issue due to intermittent failure of the spring loaded\nmounting latch of PDMs produced from April 2007 through Decembe",
+          "limitations": "召回记录不等于发生率；以产品_res_number 查询单条"
+        },
+        {
+          "source_id": "A01-S20",
+          "title": "openFDA 召回 Z-0648-2014 — PDM 顶盖进液",
+          "url": "https://api.fda.gov/device/recall.json?search=product_res_number:%22Z-0648-2014%22&limit=1",
+          "publisher": "U.S. FDA / openFDA",
+          "source_type": "fda_recall",
+          "published_at": "",
+          "accessed_at": "2026-12-19",
+          "supports": "GE Healthcare has recently become aware of a potential safety issue which affects all Patient  Date Modules produced from April 2007 through June 2010, encompassing Fiscal Week 13,",
+          "limitations": "召回记录不等于发生率；以产品_res_number 查询单条"
+        },
+        {
+          "source_id": "A01-S21",
+          "title": "openFDA 召回 Z-0363-2011 — Transport Pro 与 PDM 长时运行通信停止",
+          "url": "https://api.fda.gov/device/recall.json?search=product_res_number:%22Z-0363-2011%22&limit=1",
+          "publisher": "U.S. FDA / openFDA",
+          "source_type": "fda_recall",
+          "published_at": "",
+          "accessed_at": "2026-12-19",
+          "supports": "Transport Pro Monitor stops communication with the CARESCAPE Patient Data Module (PDM) after 414 days of continuous run time. This time will equate to different amounts of real tim",
+          "limitations": "召回记录不等于发生率；以产品_res_number 查询单条"
+        },
+        {
+          "source_id": "A01-S22",
+          "title": "openFDA MAUDE CARESCAPE 品牌查询",
+          "url": "https://api.fda.gov/device/event.json?search=device.brand_name:CARESCAPE&limit=5",
+          "publisher": "U.S. FDA / openFDA",
+          "source_type": "fda_maude",
+          "published_at": "",
+          "accessed_at": "2026-12-19",
+          "supports": "品牌相关不良事件报告查询（2026-12-19 返回 10,729 条）",
+          "limitations": "MAUDE 报告数不等于患者数、故障数或发生率"
+        },
+        {
+          "source_id": "A01-S23",
+          "title": "GE HealthCare CARESCAPE Canvas 产品页",
+          "url": "https://www.gehealthcare.com/en-us/products/patient-monitoring/patient-monitors/carescape-canvas",
+          "publisher": "GE HealthCare",
+          "source_type": "manufacturer_product_page",
+          "published_at": "",
+          "accessed_at": "2026-12-19",
+          "supports": "Canvas 1000 / Smart Display 的官方产品定位与功能描述",
+          "limitations": "厂商自述，非独立证据"
+        },
+        {
+          "source_id": "A01-S24",
+          "title": "GE HealthCare CARESCAPE ONE 产品页（Latam）",
+          "url": "https://www.gehealthcare.com/latam/products/carescape-one",
+          "publisher": "GE HealthCare",
+          "source_type": "manufacturer_product_page",
+          "published_at": "",
+          "accessed_at": "2026-12-19",
+          "supports": "CARESCAPE ONE 通过 8 个医疗 USB 端口接收即插即用微模块、参数动态配置的官方说明",
+          "limitations": "厂商自述；页面语言为西班牙语，仅作功能描述"
+        },
+        {
+          "source_id": "A01-S25",
+          "title": "CARESCAPE ONE 产品宣传册（PDF）",
+          "url": "https://www.gehealthcare.com/content/dam/gehc/sitecore-migrated-assets/global/italy/patient-monitoring/carescape-one-brochure-es_jb11450xx.pdf",
+          "publisher": "GE HealthCare",
+          "source_type": "manufacturer_brochure",
+          "published_at": "",
+          "accessed_at": "2026-12-19",
+          "supports": "CARESCAPE ONE 模块化、减少设备数量与参数扩展的宣传材料",
+          "limitations": "厂商营销材料，不能替代验证数据"
+        },
+        {
+          "source_id": "A01-S26",
+          "title": "CARESCAPE Canvas 用户手册（软件版本 3 系列，PDF）",
+          "url": "https://imda.moh.gov.vn/documents/10182/40394776/upload_00011052_1673925236245.pdf?version=1.0&fileId=40399894",
+          "publisher": "GE HealthCare / Vietnam IMDA 公开归档",
+          "source_type": "user_manual",
+          "published_at": "",
+          "accessed_at": "2026-12-19",
+          "supports": "Canvas 1000 / Smart Display 用户手册与使用警告入口",
+          "limitations": "设备配置与软件版本相关；具体警告以现行 IFU 为准"
+        },
+        {
+          "source_id": "A01-S27",
+          "title": "PubMed CARESCAPE[tiab] 检索",
+          "url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term=CARESCAPE%5Btiab%5D&retmode=json&retmax=10",
+          "publisher": "NCBI / PubMed",
+          "source_type": "pubmed_query",
+          "published_at": "",
+          "accessed_at": "2026-12-19",
+          "supports": "以 CARESCAPE 为检索词返回 22 条；未形成产品特异性临床对照证据",
+          "limitations": "结果混杂 carescape 社会科学用法；本报告未将其作为临床有效性证据"
+        }
+      ],
+      "limitations": [
+        "未获得内部架构、ACM 总线协议、BOM 或源代码",
+        "510(k) Summary PDF 未逐页解析；监管字段来自 openFDA 结构化记录",
+        "召回分析基于前 20 条样本（总 65 条），不代表发生率",
+        "未发现 CARESCAPE 产品特异性随机对照临床研究"
+      ],
+      "han_chars": 4208,
+      "reading_minutes": 11,
+      "related": [
+        "A02"
+      ],
+      "provenance": {
+        "contributors": [
+          "HERMES 补研",
+          "Kimi Agent 001-A (index only)"
+        ],
+        "source_branch": "research/us-medtech-001-a",
+        "source_commit": "eb6cc94c"
+      }
+    },
+    {
+      "id": "A02",
+      "track": "A",
+      "title": "Masimo SET：运动、低灌注与肤色差异下的无创血氧工程",
+      "summary": "脉搏血氧仪看似是成熟商品：发光二极管、光电探测器、一个 SpO2 数字。但 Masimo 的案例说明，真正困难的是在运动伪影、低灌注、静脉血搏动、环境光和肤色差异同时存在时，仍然给出可解释、可验证、不会误导临床的输出。Masimo 把这一层能力包装为 Signal Extraction Technology（SET），并以 RD SET 传感器、Rad-97 / Radical-7 等主机、耳夹/指夹/新生儿传感器组成产品族。",
+      "companies": [
+        "Masimo",
+        "Medtronic",
+        "GE HealthCare",
+        "Nonin",
+        "Comen"
+      ],
+      "technologies": [
+        "pulse oximetry",
+        "Signal Extraction Technology",
+        "RD SET sensors",
+        "motion artifact",
+        "low perfusion",
+        "skin pigmentation"
+      ],
+      "products": [],
+      "regulatory_ids": [
+        "K080238",
+        "K170168",
+        "K180046",
+        "K191059",
+        "NCT06063148",
+        "NCT06432881"
+      ],
+      "trials": [
+        "NCT06063148",
+        "NCT06432881"
+      ],
+      "patents": [
+        "US6650917",
+        "US6699194",
+        "US6770028"
+      ],
+      "published_at": "2026-12-19",
+      "last_revised_at": "2026-12-19",
+      "version": "1.0",
+      "evidence_cutoff": "2026-12-19",
+      "year": "2026",
+      "status": "published",
+      "qc": {
+        "structural": "pass",
+        "evidence_verified": false,
+        "flags": [
+          "rebuilt_by_hermes",
+          "claim_spotcheck_pending"
+        ]
+      },
+      "html": "reports/A02.html",
+      "toc": [
+        {
+          "id": "s1",
+          "title": "1. 决策摘要",
+          "level": 2
+        },
+        {
+          "id": "s2",
+          "title": "2. 研究范围与方法",
+          "level": 2
+        },
+        {
+          "id": "s3",
+          "title": "3. 技术原理与工程结构",
+          "level": 2
+        },
+        {
+          "id": "s4",
+          "title": "3.1 从 PPG 到 SpO2：测量链与干扰",
+          "level": 3
+        },
+        {
+          "id": "s5",
+          "title": "3.2 Masimo SET 的工程主张",
+          "level": 3
+        },
+        {
+          "id": "s6",
+          "title": "3.3 传感器与平台",
+          "level": 3
+        },
+        {
+          "id": "s7",
+          "title": "4. 监管代际与临床试验",
+          "level": 2
+        },
+        {
+          "id": "s8",
+          "title": "5. 临床与独立证据",
+          "level": 2
+        },
+        {
+          "id": "s9",
+          "title": "5.1 运动与低灌注：并非“有了 SET 就准确”",
+          "level": 3
+        },
+        {
+          "id": "s10",
+          "title": "5.2 低灌注与肤色：误差是分层变量",
+          "level": 3
+        },
+        {
+          "id": "s11",
+          "title": "5.3 证据结论",
+          "level": 3
+        },
+        {
+          "id": "s12",
+          "title": "6. 召回、失效模式与验证闭环",
+          "level": 2
+        },
+        {
+          "id": "s13",
+          "title": "7. 竞争与研发启示",
+          "level": 2
+        },
+        {
+          "id": "s14",
+          "title": "8. 研究局限",
+          "level": 2
+        },
+        {
+          "id": "s15",
+          "title": "9. 结论",
+          "level": 2
+        }
+      ],
+      "figures": [
+        {
+          "src": "assets/A02_principle.svg",
+          "source": "HERMES 补研图示（据公开资料/报告数据）"
+        },
+        {
+          "src": "assets/A02_evidence.svg",
+          "source": "HERMES 补研图示（据公开资料/报告数据）"
+        },
+        {
+          "src": "assets/A02_timeline.svg",
+          "source": "HERMES 补研图示（据公开资料/报告数据）"
+        },
+        {
+          "src": "assets/A02_failure_modes.svg",
+          "source": "HERMES 补研图示（据公开资料/报告数据）"
+        }
+      ],
+      "pdf": "pdf/A02.pdf",
+      "sources": [
+        {
+          "source_id": "A02-S01",
+          "title": "openFDA 510(k) K080238 — MASIMO RAINBOW SET RADICAL 7 PULSE CO-OXIMETER, MASIMO RAINBOW SET RAD 87 PULSE CO-OXIMETER",
+          "url": "https://api.fda.gov/device/510k.json?search=k_number:K080238&limit=1",
+          "publisher": "U.S. FDA / openFDA",
+          "source_type": "fda_510k",
+          "accessed_at": "2026-12-19",
+          "supports": "Rainbow SET Radical-7/Rad-87 Pulse CO-Oximeter 于 2008-05-12 获 Traditional 510(k)，DQA 产品码",
+          "limitations": "结构化记录；未逐页解析 Summary PDF"
+        },
+        {
+          "source_id": "A02-S02",
+          "title": "openFDA 510(k) K170168 — Masimo Rad-97 and Accessories",
+          "url": "https://api.fda.gov/device/510k.json?search=k_number:K170168&limit=1",
+          "publisher": "U.S. FDA / openFDA",
+          "source_type": "fda_510k",
+          "accessed_at": "2026-12-19",
+          "supports": "Rad-97 于 2017-09-14 获 Traditional 510(k)，MWI 产品码",
+          "limitations": "结构化记录；未逐页解析 Summary PDF"
+        },
+        {
+          "source_id": "A02-S03",
+          "title": "openFDA 510(k) K180046 — Masimo Rad-97 and Accessories",
+          "url": "https://api.fda.gov/device/510k.json?search=k_number:K180046&limit=1",
+          "publisher": "U.S. FDA / openFDA",
+          "source_type": "fda_510k",
+          "accessed_at": "2026-12-19",
+          "supports": "Rad-97 and Accessories 于 2018-10-23 获 Traditional 510(k)，DQA 产品码",
+          "limitations": "结构化记录；未逐页解析 Summary PDF"
+        },
+        {
+          "source_id": "A02-S04",
+          "title": "openFDA 510(k) K191059 — Masimo Rad-97 and Accessories",
+          "url": "https://api.fda.gov/device/510k.json?search=k_number:K191059&limit=1",
+          "publisher": "U.S. FDA / openFDA",
+          "source_type": "fda_510k",
+          "accessed_at": "2026-12-19",
+          "supports": "Rad-97 and Accessories 于 2019-12-27 获 Traditional 510(k)，MWI 产品码",
+          "limitations": "结构化记录；未逐页解析 Summary PDF"
+        },
+        {
+          "source_id": "A02-S05",
+          "title": "产品码 DQA：Oximeter（21 CFR 870.2700，Class II）",
+          "url": "https://api.fda.gov/device/classification.json?search=product_code:DQA&limit=1",
+          "publisher": "U.S. FDA / openFDA",
+          "source_type": "fda_classification",
+          "accessed_at": "2026-12-19",
+          "supports": "DQA 为血氧计分类，Class II",
+          "limitations": ""
+        },
+        {
+          "source_id": "A02-S06",
+          "title": "产品码 MWI：不带动律失常检测/报警的生理监护仪（21 CFR 870.2300，Class II）",
+          "url": "https://api.fda.gov/device/classification.json?search=product_code:MWI&limit=1",
+          "publisher": "U.S. FDA / openFDA",
+          "source_type": "fda_classification",
+          "accessed_at": "2026-12-19",
+          "supports": "MWI 为 Rad-97 的生理监护仪分类，Class II",
+          "limitations": ""
+        },
+        {
+          "source_id": "A02-S07",
+          "title": "openFDA 召回 Z-1983-2023 — Masimo RD Set TC-I 成人可重复使用耳夹传感器",
+          "url": "https://api.fda.gov/device/recall.json?search=product_res_number:%22Z-1983-2023%22&limit=1",
+          "publisher": "U.S. FDA / openFDA",
+          "source_type": "fda_recall",
+          "accessed_at": "2026-12-19",
+          "supports": "TC-I 耳夹传感器可能产生超出精度规格的读数；根因 Nonconforming Material/Component；2023-04-21 发起",
+          "limitations": "召回记录不等同于发生率"
+        },
+        {
+          "source_id": "A02-S08",
+          "title": "INSPIRE：皮肤色素对 Masimo 血氧性能影响（Masimo 申办）",
+          "url": "https://clinicaltrials.gov/study/NCT06432881",
+          "publisher": "ClinicalTrials.gov",
+          "source_type": "clinical_trial_registry",
+          "accessed_at": "2026-12-19",
+          "supports": "ICU 浅色/深色皮肤下 RD SET 性能；已完成，实际入组 461 例（2024-01-08 至 2026-07-07）",
+          "limitations": "注册记录；未读取结果/论文"
+        },
+        {
+          "source_id": "A02-S09",
+          "title": "新生儿脉搏血氧差异与皮肤色素（UC Davis）",
+          "url": "https://clinicaltrials.gov/study/NCT06063148",
+          "publisher": "ClinicalTrials.gov",
+          "source_type": "clinical_trial_registry",
+          "accessed_at": "2026-12-19",
+          "supports": "新生儿 SaO2-SpO2 差异与肤色、输血关系；ACTIVE_NOT_RECRUITING，预计 163 例",
+          "limitations": "注册记录；未读取结果/论文"
+        },
+        {
+          "source_id": "A02-S10",
+          "title": "PubMed 11749687 — The effects of motion artifact and low perfusion on the performance of a new generation of pulse oximeters in volunteers undergoing hypoxemia",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/11749687/",
+          "publisher": "PubMed / NLM",
+          "source_type": "pubmed_article",
+          "accessed_at": "2026-12-19",
+          "supports": "10 名健康志愿者；比较 5 台血氧仪（含 Masimo SET 的 Schiller OX-1）；运动+低灌注时所有仪器 ±3% 内 <62%",
+          "limitations": "仅 10 名健康志愿者；摘要"
+        },
+        {
+          "source_id": "A02-S11",
+          "title": "PubMed 35119597 — Accuracy of pulse oximeters in measuring oxygen saturation in patients with poor peripheral perfusion: a systematic review",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/35119597/",
+          "publisher": "PubMed / NLM",
+          "source_type": "pubmed_article",
+          "accessed_at": "2026-12-19",
+          "supports": "低灌注成人中约 75% 血氧仪准确；现代复杂算法更准；仅 1 项控制肤色",
+          "limitations": "系统综述摘要；未按 FDA 建议"
+        },
+        {
+          "source_id": "A02-S12",
+          "title": "PubMed 35971142 — The accuracy of pulse oximetry in measuring oxygen saturation by levels of skin pigmentation: a systematic review and meta-analysis",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/35971142/",
+          "publisher": "PubMed / NLM",
+          "source_type": "pubmed_article",
+          "accessed_at": "2026-12-19",
+          "supports": "高色素/Black 人群存在 SpO2 高估；平均偏倚小但精确度不足、证据确定性低",
+          "limitations": "Meta 分析摘要；院内/社区外推不确定"
+        },
+        {
+          "source_id": "A02-S13",
+          "title": "PubMed 38109495 — Low Perfusion and Missed Diagnosis of Hypoxemia by Pulse Oximetry in Darkly Pigmented Skin: A Prospective Study",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/38109495/",
+          "publisher": "PubMed / NLM",
+          "source_type": "pubmed_article",
+          "accessed_at": "2026-12-19",
+          "supports": "低灌注条件下低氧漏诊：浅色 1.1%、中等 8.2%、深色 21.1%；146 名受试者",
+          "limitations": "实验室研究摘要；非 Masimo 特定型号"
+        },
+        {
+          "source_id": "A02-S14",
+          "title": "PubMed 38368234 — Effect of skin tone on the accuracy of the estimation of arterial oxygen saturation by pulse oximetry: a systematic review",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/38368234/",
+          "publisher": "PubMed / NLM",
+          "source_type": "pubmed_article",
+          "accessed_at": "2026-12-19",
+          "supports": "44 项研究；多数报告深色皮肤高估 SaO2，低 SaO2 时偏差可能更大；异质性高",
+          "limitations": "系统综述摘要；无法 Meta 合并"
+        },
+        {
+          "source_id": "A02-S15",
+          "title": "Google Patents US6770028B1 — Dual-mode pulse oximeter",
+          "url": "https://patents.google.com/patent/US6770028B1/en",
+          "publisher": "Google Patents / USPTO",
+          "source_type": "patent",
+          "accessed_at": "2026-12-19",
+          "supports": "Masimo 专利：双模脉搏血氧仪，优先权 1999-01-25，2004-08-03 授权",
+          "limitations": "仅作技术方向线索；未做权利要求、有效性与 FTO 分析"
+        },
+        {
+          "source_id": "A02-S16",
+          "title": "Google Patents US6650917B1 — Signal processing apparatus",
+          "url": "https://patents.google.com/patent/US6650917B1/en",
+          "publisher": "Google Patents / USPTO",
+          "source_type": "patent",
+          "accessed_at": "2026-12-19",
+          "supports": "Diab 等，Masimo：信号处理装置，涉及两路测量信号分离",
+          "limitations": "仅作技术方向线索；未做权利要求、有效性与 FTO 分析"
+        },
+        {
+          "source_id": "A02-S17",
+          "title": "Google Patents US6699194B1 — Signal processing apparatus and method",
+          "url": "https://patents.google.com/patent/US6699194B1/en",
+          "publisher": "Google Patents / USPTO",
+          "source_type": "patent",
+          "accessed_at": "2026-12-19",
+          "supports": "Diab 等，Masimo：信号处理装置与方法",
+          "limitations": "仅作技术方向线索；未做权利要求、有效性与 FTO 分析"
+        },
+        {
+          "source_id": "A02-S18",
+          "title": "Masimo Signal Extraction Technology 白皮书（LAB1035R）",
+          "url": "https://www.masimo.jp/pdf/whitepaper/LAB1035R.pdf",
+          "publisher": "Masimo",
+          "source_type": "manufacturer_whitepaper",
+          "accessed_at": "2026-12-19",
+          "supports": "厂商对 SET 自适应滤波/运动伪影处理的说明",
+          "limitations": "厂商自述材料"
+        },
+        {
+          "source_id": "A02-S19",
+          "title": "Masimo Signal Extraction Technology 白皮书（LAB1959）",
+          "url": "http://www.masimo.com/pdf/technology/lab1959.pdf",
+          "publisher": "Masimo",
+          "source_type": "manufacturer_whitepaper",
+          "accessed_at": "2026-12-19",
+          "supports": "厂商对自适应滤波分离动脉/非动脉信号的说明",
+          "limitations": "厂商自述材料"
+        },
+        {
+          "source_id": "A02-S20",
+          "title": "PubMed 检索：Masimo SET motion low perfusion",
+          "url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term=Masimo%20SET%20pulse%20oximetry%20motion%20low%20perfusion&retmode=json",
+          "publisher": "NCBI / PubMed",
+          "source_type": "pubmed_query",
+          "accessed_at": "2026-12-19",
+          "supports": "检索到 4 条相关文献，用于选取 PMID 11749687 等",
+          "limitations": "检索结果不等于系统综述"
+        },
+        {
+          "source_id": "A02-S21",
+          "title": "PubMed 检索：pulse oximetry skin pigmentation",
+          "url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term=pulse%20oximetry%20skin%20pigmentation%20accuracy%20oxygen%20saturation&retmode=json",
+          "publisher": "NCBI / PubMed",
+          "source_type": "pubmed_query",
+          "accessed_at": "2026-12-19",
+          "supports": "检索到肤色/血氧准确性相关文献，用于选取 5 篇系统综述/前瞻研究",
+          "limitations": "检索结果不等于系统综述"
+        }
+      ],
+      "limitations": [
+        "未获得 Masimo 算法源代码、传感器设计/校准数据或原始试验数据",
+        "PubMed 仅读取摘要；研究并非全部 Masimo 产品特异性",
+        "NCT06432881/NCT06063148 仅依据注册记录，未读取结果论文",
+        "召回记录不等于发生率；专利仅作技术方向线索，未做 FTO"
+      ],
+      "han_chars": 3400,
+      "reading_minutes": 8,
+      "related": [
+        "A01",
+        "A03"
+      ],
+      "provenance": {
+        "contributors": [
+          "HERMES 补研",
+          "Kimi Agent 001-A (index only)"
+        ],
+        "source_branch": "research/us-medtech-001-a",
+        "source_commit": "eb6cc94c"
+      }
+    },
+    {
+      "id": "A03",
+      "track": "A",
+      "title": "GE Aisys CS² / Avance CS²：从数字气体输送到受限闭环麻醉",
+      "summary": "Aisys CS² / Avance CS² 的核心并不是“电子麻醉机”这个标签，而是把新鲜气体输送、麻醉药蒸发、呼吸机通气与气体监测放进一个可测量、可反馈的数字控制架构：电子气体混合系统生成新鲜气体，Aladin2 药盒提供吸入麻醉药，呼吸气体模块测量呼气末麻醉药浓度（EtAA）与呼气末氧浓度（EtO2），Et Control 则根据临床医生设定的目标自动调节新鲜气体流量和麻醉药输出。",
+      "companies": [
+        "GE HealthCare",
+        "Maquet",
+        "Dräger",
+        "Comen"
+      ],
+      "technologies": [
+        "electronic gas mixing",
+        "Aladin2 cassette",
+        "end-tidal control",
+        "Et Control",
+        "PCV-VG",
+        "anesthesia gas monitoring"
+      ],
+      "products": [],
+      "regulatory_ids": [
+        "K170872",
+        "K172045",
+        "K211171",
+        "NCT02972892",
+        "P210018"
+      ],
+      "trials": [
+        "NCT02972892"
+      ],
+      "patents": [
+        "US8752544"
+      ],
+      "published_at": "2026-12-19",
+      "last_revised_at": "2026-12-19",
+      "version": "1.0",
+      "evidence_cutoff": "2026-12-19",
+      "year": "2026",
+      "status": "published",
+      "qc": {
+        "structural": "pass",
+        "evidence_verified": false,
+        "flags": [
+          "rebuilt_by_hermes",
+          "claim_spotcheck_pending"
+        ]
+      },
+      "html": "reports/A03.html",
+      "toc": [
+        {
+          "id": "s1",
+          "title": "1. 决策摘要",
+          "level": 2
+        },
+        {
+          "id": "s2",
+          "title": "2. 研究范围与方法",
+          "level": 2
+        },
+        {
+          "id": "s3",
+          "title": "3. 系统结构与工程原理",
+          "level": 2
+        },
+        {
+          "id": "s4",
+          "title": "3.1 电子气体输送与受限闭环",
+          "level": 3
+        },
+        {
+          "id": "s5",
+          "title": "3.2 呼吸机模式与气体监测",
+          "level": 3
+        },
+        {
+          "id": "s6",
+          "title": "3.3 Aladin2 药盒与可维护性",
+          "level": 3
+        },
+        {
+          "id": "s7",
+          "title": "4. 监管代际与临床证据",
+          "level": 2
+        },
+        {
+          "id": "s8",
+          "title": "5. 临床与可用性证据边界",
+          "level": 2
+        },
+        {
+          "id": "s9",
+          "title": "6. 召回、失效模式与验证闭环",
+          "level": 2
+        },
+        {
+          "id": "s10",
+          "title": "7. 竞争与研发启示",
+          "level": 2
+        },
+        {
+          "id": "s11",
+          "title": "8. 研究局限",
+          "level": 2
+        },
+        {
+          "id": "s12",
+          "title": "9. 结论",
+          "level": 2
+        }
+      ],
+      "figures": [
+        {
+          "src": "assets/A03_system.svg",
+          "source": "HERMES 补研图示（据公开资料/报告数据）"
+        },
+        {
+          "src": "assets/A03_evidence.svg",
+          "source": "HERMES 补研图示（据公开资料/报告数据）"
+        },
+        {
+          "src": "assets/A03_timeline.svg",
+          "source": "HERMES 补研图示（据公开资料/报告数据）"
+        },
+        {
+          "src": "assets/A03_failure_modes.svg",
+          "source": "HERMES 补研图示（据公开资料/报告数据）"
+        }
+      ],
+      "pdf": "pdf/A03.pdf",
+      "sources": [
+        {
+          "source_id": "A03-S01",
+          "title": "openFDA 510(k) K170872 — Aisys CS2",
+          "url": "https://api.fda.gov/device/510k.json?search=k_number:K170872&limit=1",
+          "publisher": "U.S. FDA / openFDA",
+          "source_type": "fda_510k",
+          "accessed_at": "2026-12-19",
+          "supports": "Aisys CS2 于 2017-08-15 获 Traditional 510(k)，申请人 Datex-Ohmeda，产品码 BSZ",
+          "limitations": "结构化记录；未解析 Summary PDF"
+        },
+        {
+          "source_id": "A03-S02",
+          "title": "openFDA 510(k) K172045 — Avance CS2 / Aisys CS2 等多型号",
+          "url": "https://api.fda.gov/device/510k.json?search=k_number:K172045&limit=1",
+          "publisher": "U.S. FDA / openFDA",
+          "source_type": "fda_510k",
+          "accessed_at": "2026-12-19",
+          "supports": "Aestiva/Avance/Avance CS2/Aisys/Aisys CS2 等型号扩展，2017-11-03，BSZ",
+          "limitations": "结构化记录"
+        },
+        {
+          "source_id": "A03-S03",
+          "title": "openFDA 510(k) K211171 — CARESCAPE Respiratory Modules",
+          "url": "https://api.fda.gov/device/510k.json?search=k_number:K211171&limit=1",
+          "publisher": "U.S. FDA / openFDA",
+          "source_type": "fda_510k",
+          "accessed_at": "2026-12-19",
+          "supports": "E-sCO/E-sCOV/E-sCOVX/E-sCAiO 等呼吸气体模块，2021-10-21，产品码 CCK",
+          "limitations": "结构化记录"
+        },
+        {
+          "source_id": "A03-S04",
+          "title": "openFDA PMA P210018 — Et Control",
+          "url": "https://api.fda.gov/device/pma.json?search=pma_number:P210018&limit=5",
+          "publisher": "U.S. FDA / openFDA",
+          "source_type": "fda_pma",
+          "accessed_at": "2026-12-19",
+          "supports": "Et Control 于 2022-03-17 获 PMA；申请人 Datex-Ohmeda / GE",
+          "limitations": "结构化记录；未解析 PMA 审评文件"
+        },
+        {
+          "source_id": "A03-S05",
+          "title": "openFDA 召回 Z-0009-2014 — PCV-VG 过度输送潮气量",
+          "url": "https://api.fda.gov/device/recall.json?search=product_res_number:%22Z-0009-2014%22&limit=1",
+          "publisher": "U.S. FDA / openFDA",
+          "source_type": "fda_recall",
+          "accessed_at": "2026-12-19",
+          "supports": "Avance/Avance CS2/Aisys 在 PCV-VG 模式下，特殊输入序列+塌陷风箱可能过度输送潮气量（2013-09-16）",
+          "limitations": "召回记录不等于发生率"
+        },
+        {
+          "source_id": "A03-S06",
+          "title": "openFDA 召回 Z-0083-2025 — 呼吸回路误接 ACGO",
+          "url": "https://api.fda.gov/device/recall.json?search=product_res_number:%22Z-0083-2025%22&limit=1",
+          "publisher": "U.S. FDA / openFDA",
+          "source_type": "fda_recall",
+          "accessed_at": "2026-12-19",
+          "supports": "Aisys CS2 with Et Control：呼吸回路支路误接 ACGO 端口可能造成通气风险（2024-07-12）",
+          "limitations": "召回记录不等于发生率"
+        },
+        {
+          "source_id": "A03-S07",
+          "title": "openFDA 召回 Z-3191-2026 — 自动切换至 Alternate O2 control",
+          "url": "https://api.fda.gov/device/recall.json?search=product_res_number:%22Z-3191-2026%22&limit=1",
+          "publisher": "U.S. FDA / openFDA",
+          "source_type": "fda_recall",
+          "accessed_at": "2026-12-19",
+          "supports": "部分电子气体混合器自动转入 100% O2 模式并中断麻醉药输送，需要临床干预（2026-07-30）",
+          "limitations": "召回记录不等于发生率"
+        },
+        {
+          "source_id": "A03-S08",
+          "title": "ClinicalTrials.gov NCT02972892 — MASTER（Et Control vs 手动控制）",
+          "url": "https://clinicaltrials.gov/study/NCT02972892",
+          "publisher": "ClinicalTrials.gov",
+          "source_type": "clinical_trial_registry",
+          "accessed_at": "2026-12-19",
+          "supports": "多中心随机对照研究；2017-06-09 至 2018-09-05；COMPLETED；实际入组 248；主要终点为 EtAA/EtO2 在目标范围内时间",
+          "limitations": "注册记录；论文主要分析 210 例"
+        },
+        {
+          "source_id": "A03-S09",
+          "title": "PubMed 39028663 — End-Tidal Control Versus Manual Control of Inhalational Anesthesia Delivery",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/39028663/",
+          "publisher": "PubMed / NLM",
+          "source_type": "pubmed_article",
+          "accessed_at": "2026-12-19",
+          "supports": "MASTER 摘要：EtAA 98% vs 45.7% 在目标 ±5% 内；EtO2 86.3% vs 41%；响应时间 75s vs 158s",
+          "limitations": "仅摘要；厂商申办；过程指标而非硬结局"
+        },
+        {
+          "source_id": "A03-S10",
+          "title": "Google Patents US8752544B2 — Medical vaporizer and method of monitoring of a medical vaporizer",
+          "url": "https://patents.google.com/patent/US8752544B2/en",
+          "publisher": "Google Patents / USPTO",
+          "source_type": "patent",
+          "accessed_at": "2026-12-19",
+          "supports": "GE 医疗蒸发器监控相关专利；仅作技术方向线索",
+          "limitations": "未做权利要求/FTO 分析"
+        },
+        {
+          "source_id": "A03-S11",
+          "title": "GE HealthCare Aisys CS² 官方产品页",
+          "url": "https://www.gehealthcare.com/en-gb/products/perioperative-care/aisys-cs2",
+          "publisher": "GE HealthCare",
+          "source_type": "manufacturer_product_page",
+          "accessed_at": "2026-12-19",
+          "supports": "Et Control 自动调整新鲜气体流量以维持设定 EtO2 与 EtAA 目标；Aladin2 药盒说明",
+          "limitations": "厂商自述，非独立证据"
+        },
+        {
+          "source_id": "A03-S12",
+          "title": "PubMed 检索：Et Control / end-tidal control anesthesia",
+          "url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term=end-tidal%20control%20anesthesia%20Aisys%20closed-loop%20fresh%20gas&retmode=json",
+          "publisher": "NCBI / PubMed",
+          "source_type": "pubmed_query",
+          "accessed_at": "2026-12-19",
+          "supports": "检索并选取 PMID 39028663",
+          "limitations": "检索结果不等于系统综述"
+        },
+        {
+          "source_id": "A03-S13",
+          "title": "PubMed 检索：automated end-tidal target control anesthesia",
+          "url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term=automated%20end-expiratory%20target%20control%20anesthesia%20Et%20Control&retmode=json",
+          "publisher": "NCBI / PubMed",
+          "source_type": "pubmed_query",
+          "accessed_at": "2026-12-19",
+          "supports": "补充检索 Et Control 相关文献",
+          "limitations": "检索结果有限，未发现更多随机对照证据"
+        }
+      ],
+      "limitations": [
+        "未获得 Et Control 控制律、参数、呼吸机模型或完整 PMA/510(k) Summary",
+        "MASTER 仅读摘要；厂商申办；主要分析 210 例成人吸入麻醉，过程指标而非硬结局",
+        "召回记录不等于发生率；Alternate O2 完整触发条件未逐条核对",
+        "专利仅作技术方向线索，未做 FTO"
+      ],
+      "han_chars": 3181,
+      "reading_minutes": 8,
+      "related": [
+        "A02"
+      ],
+      "provenance": {
+        "contributors": [
+          "HERMES 补研",
+          "Kimi Agent 001-A (index only)"
+        ],
+        "source_branch": "research/us-medtech-001-a",
+        "source_commit": "eb6cc94c"
+      }
+    },
     {
       "id": "B01",
       "track": "B",
