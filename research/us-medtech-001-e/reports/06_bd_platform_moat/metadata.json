@@ -1,0 +1,13 @@
+{
+  "project": "US-MEDTECH-001-E",
+  "report_id": "06_bd_platform_moat",
+  "title": "BD：高频耗材、输注装机与药物递送构成的长期商业壁垒",
+  "as_of": "2026-12-18",
+  "companies": ["BD", "Edwards Lifesciences Critical Care", "Parata Systems", "Waters", "Fairview Health Services"],
+  "technology_domains": ["infusion systems", "medication dispensing", "pharmacy robotics", "advanced patient monitoring", "prefillable syringes", "self-injection", "specimen management", "medical consumables manufacturing"],
+  "evidence_cutoff": "2026-12-18",
+  "confidence": {"financials": "high_sec_fy2026", "acquisition_terms": "high_sec", "recurring_model": "company_estimate", "quality_risk": "high_fda", "us_investment_implementation": "conditional"},
+  "source_files": ["report.md", "sources.csv", "key_data.csv", "signals.csv"],
+  "production_write": false,
+  "medradar_ingestion": {"schema": "medradar.external-research.v1", "recommended_collections": ["sec_10k", "sec_8k", "fda_recalls", "company_ir", "manufacturing_investment", "product_utilization", "pharma_design_wins"]}
+}
