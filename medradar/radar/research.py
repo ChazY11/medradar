@@ -972,7 +972,8 @@ def event_research(radar_db: str | Path, reference_db: str | Path, event_id: str
                         matches[eid] = (str(match["event_date"] or ""), str(match["title"] or ""))
             total = len(matches)
             hits = [f"{date or '日期不明'} · {title[:100]} · 事件 {eid}"
-                    for eid, (date, title) in matches.items()]
+                    for eid, (date, title) in sorted(
+                        matches.items(), key=lambda kv: kv[1][0] or "", reverse=True)]
             if not total:
                 return _section(section_id, section_title, ABSENT,
                                 gap=f"事件台账里没有与这些实体名称匹配的{label}（名称可能未对齐，这是名称匹配不是身份确认）")
