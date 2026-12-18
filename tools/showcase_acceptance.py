@@ -13,7 +13,8 @@ from pathlib import Path
 
 DEFAULT_BASE = "https://medradar.icu"
 ROUTES = ["/", "/daily", "/intel", "/library", "/research", "/device", "/compare",
-          "/map", "/areas", "/paper", "/lineage", "/trials", "/sources"]
+          "/map", "/areas", "/paper", "/lineage", "/trials", "/sources",
+          "/directory", "/discover?q=%E7%BE%8E%E6%95%A6%E5%8A%9B%20%E5%90%BB%E5%90%88%E5%99%A8", "/code?code=GAG", "/radar"]
 QUERIES = ["美敦力", "美敦力 吻合器", "强生 超声刀", "Medtronic", "GE HealthCare",
            "Philips", "Mindray", "Voluson", "K213799", "P200029"]
 BAD_MARKERS = ("502 Bad Gateway", "504 Gateway", "Internal Server Error",
