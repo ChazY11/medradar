@@ -2649,6 +2649,8 @@ def test_the_pages_router_mounts_at_the_site_root():
                                       # decision - `/research` was deployed with both routes present and
                                       # answered 404 for exactly one reason, an allowlist that did not name it.
                                       "/research", "/research/{subject}",
+                                      # HERMES Research Center: deep-research library index, report page and assets.
+                                      "/library", "/library/{report_id}", "/library/assets/{relpath:path}",
                                       # Round 731 (R12): the R&D-direction briefs, and the gate entries that
                                       # make them reachable - the same pair of decisions as /research.
                                       "/watch", "/watch/{key}"])
@@ -2660,6 +2662,7 @@ def test_the_alpha_gate_lets_the_new_pages_through_and_nothing_else():
     for allowed in ("/", "/device", "/device/", "/sources", "/sources/",
                     # Round 726: a research record, and the index it is reached from.
                     "/research", "/research/", "/research/P010031",
+                    "/library", "/library/", "/library/D01", "/library/assets/assets/D01.svg",
                     "/watch", "/watch/", "/watch/cardiovascular"):
         assert path_allowed(allowed) is True, allowed
     for blocked in ("/review", "/export", "/user/login", "/api/docs", "/openapi.json",
