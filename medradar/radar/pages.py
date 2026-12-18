@@ -218,6 +218,7 @@ def layout(*, title: str, body: str, active: str = "", meta: str = "", scripts: 
         # 2026-12-14 第 47 轮：`/research` 有 402 份记录，但整个导航里没有它的入口 ——
         # 只有设备页和研究记录页自己能到。加到「更多」里（不占首屏三格）。
         + link("/research", "研究记录", "research")
+        + link("/library", "研究中心", "library")
         + link("/radar", "实时雷达", "feed")
         + "</div></details>"
         + "</nav></div></header>"
@@ -16370,6 +16371,59 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
                 status_code=404)
         return HTMLResponse(layout(title=f"{subject} 研究记录 · MedRadar", body=body, active="research"))
 
+    # HERMES Research Center (Round 005): released deep-research publications compiled by the HERMES
+    # pipeline. Bodies live in `library_pages.py`, content in `library_data/`; no database write.
+    @router.get("/library", response_class=HTMLResponse)
+    def library_index_view(q: str = Query("", max_length=120),
+                           track: str = Query("", max_length=8),
+                           company: str = Query("", max_length=120),
+                           tech: str = Query("", max_length=120),
+                           year: str = Query("", max_length=8),
+                           sort: str = Query("recent", max_length=16)) -> Any:
+        from . import library_pages
+
+        needle = " ".join(str(q or "").split())
+        return HTMLResponse(layout(
+            title="MedRadar Research 研究中心",
+            body=library_pages.index_body(q=needle, track=track, company=company, tech=tech,
+                                         year=year, sort=sort),
+            active="library",
+            meta='<meta name="medradar-page" content="library-index">',
+        ))
+
+    @router.get("/library/assets/{relpath:path}")
+    def library_asset_view(relpath: str) -> Any:
+        from fastapi.responses import Response
+        from . import library_pages
+
+        path = library_pages.asset_path(relpath=relpath)
+        if path is None:
+            return Response(status_code=404)
+        return Response(
+            content=path.read_bytes(),
+            media_type=library_pages.asset_media_type(path),
+            headers={"Cache-Control": "public, max-age=3600", "X-Content-Type-Options": "nosniff"},
+        )
+
+    @router.get("/library/{report_id}", response_class=HTMLResponse)
+    def library_report_view(report_id: str) -> Any:
+        from . import library_pages
+
+        body = library_pages.report_body(report_id=report_id)
+        if body is None:
+            return HTMLResponse(
+                layout(title="没有这份研究报告 · MedRadar",
+                       body=(f"<h1>没有 {esc(report_id)} 这份研究报告</h1>"
+                             '<p class="small muted">它尚未发布，或编号不存在。'
+                             '<a href="/library">返回研究中心</a></p>'),
+                       active="library"),
+                status_code=404)
+        return HTMLResponse(layout(
+            title=f"{report_id} · MedRadar Research",
+            body=body,
+            active="library",
+            meta='<meta name="medradar-page" content="library-report">',
+        ))
     # Round 731 (EVOLUTION-002 R12). The R&D-direction briefs: which of the changes we found belong to one
     # field, with the words that decided it. Read-only over radar.db, bodies in `watch_pages.py`.
     @router.get("/watch", response_class=HTMLResponse)

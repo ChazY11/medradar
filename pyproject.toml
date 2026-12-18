@@ -39,6 +39,7 @@ include = ["medradar*"]
 
 [tool.setuptools.package-data]
 "medradar.product" = ["identity/*.json", "snapshot/*"]
+"medradar.radar" = ["library_data/manifest.json", "library_data/reports/*.html", "library_data/assets/*"]
 
 # JSON config is knowledge, not code: install it next to the wheel so a pip
 # install is usable without the git checkout. `medradar.config` resolves this

@@ -56,7 +56,9 @@ def test_three_links_stay_visible_and_the_rest_are_folded():
     # so the visible surface count went 3 -> 2. The disclosure itself is unchanged.
     assert len(re.findall(r"<a ", head)) == 2, "the intelligence surfaces stay out of the disclosure"
     # 2026-12-14：加了「研究记录」入口 → 折叠区从 9 个链接变 10 个。
-    assert len(re.findall(r"<a ", tail)) == 10
+    # 2026-12-19：HERMES Research Center 加「研究中心」入口 → 10 个变 11 个。
+    assert len(re.findall(r"<a ", tail)) == 11
+    assert 'href="/library"' in tail
 
 
 def test_the_visible_ones_are_the_intelligence_surfaces():
