@@ -78,7 +78,7 @@ XHR = "https://patents.google.com/xhr/query"
 #: The endpoint returns ten hits per page and refuses to page past 100.
 HITS_PER_PAGE = 10
 MAX_PAGES = 100
-_TAG = re.compile(r"<[^>]+>")
+_TAG = re.compile(r"</?[A-Za-z][^>]*>")
 _SPACE = re.compile(r"\s+")
 
 
@@ -92,6 +92,7 @@ def _clean(value: Any, limit: int = 400) -> str:
     """
     text = html.unescape(str(value or ""))
     text = _TAG.sub("", text)
+    text = re.sub(r"[\u200b\u200c\u200d\ufeff]", "", text)
     return _SPACE.sub(" ", text).strip()[:limit]
 
 
