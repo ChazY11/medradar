@@ -206,7 +206,23 @@ def reports(ledger_path: str | Path, *, limit: int = 50, needle: str = "",
             " ORDER BY (SELECT MIN(generated_at) FROM research_report s WHERE s.subject = r.subject) DESC,"
             " r.subject ASC LIMIT ? OFFSET ?",
             (*args, int(limit), int(offset))).fetchall()
-        return [dict(row) for row in rows]
+        result = [dict(row) for row in rows]
+        event_subjects = [str(item.get("subject") or "") for item in result
+                          if str(item.get("subject") or "").startswith("ev_")]
+        if event_subjects:
+            try:
+                if connection.execute(
+                        "SELECT 1 FROM sqlite_master WHERE type='table' AND name='intel_event'").fetchone():
+                    placeholders = ",".join("?" * len(event_subjects))
+                    mapping = dict(connection.execute(
+                        f"SELECT event_id, event_type FROM intel_event WHERE event_id IN ({placeholders})",
+                        tuple(event_subjects)).fetchall())
+                    for item in result:
+                        if str(item.get("subject") or "").startswith("ev_"):
+                            item["event_type"] = str(mapping.get(item.get("subject")) or "")
+            except sqlite3.OperationalError:
+                pass
+        return result
     finally:
         connection.close()
 
