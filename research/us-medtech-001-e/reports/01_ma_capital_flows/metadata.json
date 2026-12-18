@@ -1,0 +1,13 @@
+{
+  "project": "US-MEDTECH-001-E",
+  "report_id": "01_ma_capital_flows",
+  "title": "美国医疗器械巨头并购地图：资本流向、技术兑现与失败样本（2021—2026）",
+  "as_of": "2026-12-18",
+  "companies": ["Abbott", "Boston Scientific", "Johnson & Johnson MedTech", "GE HealthCare", "Stryker", "BD", "Danaher", "Dexcom", "Intuitive Surgical", "Edwards Lifesciences", "Medtronic"],
+  "technology_domains": ["pulsed field ablation", "intravascular lithotripsy", "mechanical thrombectomy", "neuromodulation", "cloud imaging", "patient monitoring", "life science consumables"],
+  "evidence_cutoff": "2026-12-18",
+  "confidence": {"transaction_terms": "high_official_unless_secondary_flagged", "capital_flow_direction": "medium_high", "commercialization_causality": "medium"},
+  "source_files": ["report.md", "sources.csv", "key_data.csv", "signals.csv"],
+  "production_write": false,
+  "medradar_ingestion": {"schema": "medradar.external-research.v1", "recommended_collections": ["sec_8k", "sec_10q", "fda_pma", "ftc_actions", "company_ir"]}
+}
