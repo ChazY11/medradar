@@ -186,6 +186,9 @@ footer{border-top:1px solid var(--line);margin-top:46px;padding:24px 0 36px;colo
 .discover-card h2{font-size:20px;border:0;margin:6px 0 6px;padding:0}
 .discover-card p{font-size:13px;color:var(--muted);margin:0 0 12px}
 .discover-card .go{font-size:12.5px;color:var(--accent-ink);font-weight:650}
+.discover-links{display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:10px}
+.discover-links a{font-size:12.5px;font-weight:650;color:var(--accent-ink);text-decoration:none}
+.discover-links a:hover{text-decoration:underline}
 
 /* ---------------------------------------------------------------- mobile */
 @media(max-width:900px){
