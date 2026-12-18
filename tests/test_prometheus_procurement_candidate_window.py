@@ -27,3 +27,27 @@ def test_recently_discovered_historical_procurement_is_a_candidate(tmp_path):
     db = _db(tmp_path)
     rows = candidates(db, limit=20, since_days=90, include_strategic=True)
     assert [(r["subject"], r["kind"]) for r in rows] == [("ev_proc", "event_research")]
+
+
+def test_recently_discovered_old_recall_is_a_candidate(tmp_path):
+    db = _db(tmp_path)
+    con = sqlite3.connect(db)
+    con.execute("INSERT INTO intel_event VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                ("ev_recall", "safety_event", "ALM ORTHO INC 召回 ALM Ortho 骨锚植入物（Z-0680-2027）", "", "announced",
+                 "2026-08-03", "2026-08-03", "2026-12-18T12:13:46+00:00", 0.7, 0.8, "openfda_recall",
+                 json.dumps([{"name": "ALM ORTHO INC", "role": "manufacturer"}]), "[]", "{}", "2026-12-18"))
+    con.commit(); con.close()
+    rows = candidates(db, limit=20, since_days=90, include_strategic=True)
+    assert ("ev_recall", "event_research") in [(r["subject"], r["kind"]) for r in rows]
+
+
+def test_old_investment_date_still_excluded(tmp_path):
+    db = _db(tmp_path)
+    con = sqlite3.connect(db)
+    con.execute("INSERT INTO intel_event VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                ("ev_old_inv", "investment", "UNIVERSITY 获 NIH 资助", "", "announced",
+                 "2026-06-01", "2026-06-01", "2026-12-18T12:00:00+00:00", 0.5, 0.8, "nih_reporter",
+                 json.dumps([{"name": "UNIVERSITY", "role": "recipient"}]), "[]", "{}", "2026-12-18"))
+    con.commit(); con.close()
+    rows = candidates(db, limit=20, since_days=90, include_strategic=True)
+    assert "ev_old_inv" not in [r["subject"] for r in rows]
