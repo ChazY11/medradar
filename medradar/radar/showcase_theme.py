@@ -133,6 +133,8 @@ footer{border-top:1px solid var(--line);margin-top:46px;padding:24px 0 36px;colo
 /* ---------------------------------------------------------------- research center */
 .library-toc{display:block;margin:0;padding:0;width:auto;font-size:inherit}
 .library-toc ol{display:block}
+.library-toc a{overflow-wrap:anywhere}
+@media(max-width:380px){.library-toc ol{columns:1}}
 
 .library-head{padding-top:34px}
 .library-tabs{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 18px}
