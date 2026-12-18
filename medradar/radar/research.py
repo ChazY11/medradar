@@ -967,7 +967,11 @@ def event_research(radar_db: str | Path, reference_db: str | Path, event_id: str
                 if product_hint:
                     extra_bits.append(f"产品：{product_hint}")
             if extra_bits:
-                entity_facts.append("补充（来自事件 extra_json，非实体表）：" + " · ".join(extra_bits))
+                if title_issuer and not issuer:
+                    prefix = "补充（厂商来自标题解析（启发式），产品来自 extra_json；非实体表）："
+                else:
+                    prefix = "补充（来自事件 extra_json，非实体表）："
+                entity_facts.append(prefix + " · ".join(extra_bits))
             entity_section = _section("entities", "涉及实体", PRESENT, facts=entity_facts,
                                       evidence=[{"table": "intel_event", "key": event_id, "rows": len(entities)}])
         else:
