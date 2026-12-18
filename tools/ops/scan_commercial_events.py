@@ -47,7 +47,7 @@ WATCHLIST = {
     "Edwards Lifesciences": 1099800,    # Edwards Lifesciences Corp
     # ---- round 122 扩容：+30 家，全部从 company_tickers.json 解析并核对 ----
     # 扩容规则**与基准库无关**：名单来自"已知器械企业名"逐个解析，不用基准事件反推要盯谁（否则发现率是自己造的）。
-    # 基准库里那 28 家继续留在基准侧，不进监测名单。
+    # 基准库里那 118 家（2026-12-18 扩容）继续留在基准侧，不进监测名单。
     "AxoGen": 805928,                   # Axogen, Inc.
     "Inogen": 1294133,                  # Inogen Inc
     "iRadimed": 1325618,                # IRADIMED CORP

@@ -70,11 +70,122 @@ COMPANIES: dict[str, int] = {
     "Glaukos": 1192448,
 }
 
+#: ---- 2026-12-18：独立企业集从 28 家扩到 **118 家**（发现率要 30 笔，28 家只挤得出 5 笔）----
+#:
+#: 名单**不是手写的 CIK**，是 EDGAR 自己的 SIC 分类表：
+#:   https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&SIC=3841&type=10-K&owner=include&count=100&output=atom
+#:   五个 SIC（3841 外科与医用器械 · 3842 骨科与假体 · 3843 牙科 · 3845 电疗设备 · 3851 眼科用品）、翻到 300 条，
+#:   去重后 **805 个 CIK**。筛选规则每一步都用官方数据，可复现：
+#:     1. `data.sec.gov/submissions/CIK{cik}.json` 里 2024-01-01 起真的交过 10-K 或 10-Q —— 805 → **150**
+#:        （其余三分之二是早已不申报的空壳/退市公司）；
+#:     2. 名称里就是空壳或基金的字样（TRUST / ACQUISITION CORP / FUND / PARTNERS / ETF / REIT …）丢掉；
+#:     3. 已经在 `COMPANIES`（28 家）或 `scan_commercial_events.WATCHLIST`（40 家）里的丢掉——CIK 与 canonical 名都查；
+#:     4. 2024-01-01 起 8-K 少于 10 份的丢掉（活动量低的几乎没有 2.01 事件）—— 150 → **97**。
+#:   再人工剔 7 家，逐家写理由（宁可少几家，也不让基准库变脏——见这一节开头那条 "Bear Aerosystems" 的教训）：
+#:     OceanTech Acquisitions I Corp.（至今仍是空白支票公司，没有经营业务）；
+#:     3M CO、MSA Safety、Cadre Holdings、National Vision、Warby Parker、Lakeland Industries
+#:     —— SEC 按 SIC 3842/3851 收纳，实际做的是综合工业、安防器材、眼镜零售与防护服，收购标的通常不是器械。
+#:   剩下的 **90 家**全部收进 holdout。名字抄的是 submissions API 的 `name`，**原文大小写、未改写**；
+#:   改过名的先前身份记在注释里（`Catheter Precision` / `STAR Equity Holdings` / `INVO Bioscience` 这些不能丢，
+#:   事件库里的旧称是它们）。
+COMPANIES.update({
+    "ACCURAY INC": 1138723,
+    "Acutus Medical, Inc.": 1522860,
+    "Adagio Medical Holdings, Inc.": 2006986,
+    "Akili, Inc.": 1850266,
+    "ALLURION TECHNOLOGIES, INC.": 1964979,
+    "ALPHA PRO TECH LTD": 884269,
+    "Alphatec Holdings, Inc.": 1350653,
+    "ANGIODYNAMICS INC": 1275187,
+    "Anika Therapeutics, Inc.": 898437,
+    "Anteris Technologies Global Corp.": 2011514,
+    "Arch Therapeutics, Inc.": 1537561,
+    "ASENSUS SURGICAL, INC.": 876378,
+    "Assure Holdings Corp.": 1798270,
+    "Autonomix Medical, Inc.": 1617867,
+    "AVANOS MEDICAL, INC.": 1606498,
+    "Avinger Inc": 1506928,
+    "AVITA Medical, Inc.": 1762303,
+    "Bausch & Lomb Corp": 1860742,
+    "Beta Bionics, Inc.": 1674632,
+    "Beyond Air, Inc.": 1641631,
+    "BIOLASE, INC": 811240,
+    "BIOLIFE SOLUTIONS INC": 834365,
+    "BIOTRICITY INC.": 1630113,
+    "Bioventus Inc.": 1665988,
+    "Bluejay Diagnostics, Inc.": 1704287,
+    "Bone Biologics Corp": 1419554,
+    "CapsoVision, Inc": 1378325,
+    "CARLSMED, INC.": 1794546,
+    "Ceribell, Inc.": 1861107,
+    "Co-Diagnostics, Inc.": 1692415,
+    "COOPER COMPANIES, INC.": 711404,
+    "CUTERA INC": 1162461,
+    "DELCATH SYSTEMS, INC.": 872912,
+    "DIH HOLDING US, INC.": 1883788,
+    "Dror Ortho-Design, Inc.": 1282980,
+    "DYNATRONICS CORP": 720875,
+    "EBR Systems, Inc.": 1347123,
+    "EDAP TMS SA": 1041934,
+    "electroCore, Inc.": 1560258,
+    "Electromed, Inc.": 1488917,
+    "Embecta Corp.": 1872789,
+    "ENDRA Life Sciences Inc.": 1681682,
+    "Envoy Medical, Inc.": 1840877,
+    "ENvue Medical, Inc.": 1326706,
+    "enVVeno Medical Corp": 1661053,
+    "FEMASYS INC": 1339005,
+    "Flyte Aviation, Inc.": 1716621,
+    "FONAR CORP": 355019,
+    "FRACTYL HEALTH, INC.": 1572616,
+    "Glucotrack, Inc.": 1506983,
+    "Harvard Apparatus Regenerative Technology, Inc.": 1563665,
+    "HeartBeam, Inc.": 1779372,
+    "Heartflow, Inc.": 1464521,
+    "Hyperfine, Inc.": 1833769,
+    "ICAD INC": 749660,
+    "Inari Medical, Inc.": 1531048,
+    "InfuSystem Holdings, Inc": 1337013,
+    "Innovative Eyewear Inc": 1808377,
+    "InspireMD, Inc.": 1433607,
+    "Integer Holdings Corp": 1114483,
+    "INTELLIGENT BIO SOLUTIONS INC.": 1725430,
+    "INTERPACE BIOSCIENCES, INC.": 1054102,
+    "INTUITIVE SURGICAL INC": 1035267,
+    "INVO Fertility, Inc.": 1417926,
+    "IR-Med, Inc.": 1839133,
+    "IRIDEX CORP": 1006045,
+    "KESTRA MEDICAL TECHNOLOGIES, LTD.": 1877184,
+    "Lifeward Ltd.": 1607962,
+    "LogicMark, Inc.": 1566826,
+    "MASIMO CORP": 937556,
+    "MILESTONE SCIENTIFIC INC.": 855683,
+    "MYOMO, INC.": 1369290,
+    "Neuraxis, INC": 1933567,
+    "Nexalin Technology, Inc.": 1527352,
+    "NutriBand Inc.": 1676047,
+    "Nuwellis, Inc.": 1506492,
+    "PRECISION OPTICS CORPORATION, INC.": 867840,
+    "QT IMAGING HOLDINGS, INC.": 1844505,
+    "RxSight, Inc.": 1111485,
+    "Sanara MedTech Inc.": 714256,
+    "Semler Scientific, Inc.": 1554859,
+    "Sonendo, Inc.": 1407973,
+    "STAR OPERATING COMPANIES, INC.": 707388,
+    "Stereotaxis, Inc.": 1289340,
+    "STERIS plc": 1757898,
+    "VASO Corp": 839087,
+    "Vicarious Surgical Inc.": 1812173,
+    "Vivani Medical, Inc.": 1266806,
+    "ZimVie Inc.": 1876588,
+    "ZYNEX INC": 846475,
+})
+
 #: 调优对象（只在 dev 里出现，便于区分"练过的"与"没练过的"）。
 DEV_COMPANIES = {"Boston Scientific"}
 
 
-def build(*, since: str, limit_per_company: int = 40) -> list[dict]:
+def build(*, since: str, limit_per_company: int = 40, quarters: int = 8, annuals: int = 3) -> list[dict]:
     rows: list[dict] = []
     for company, cik in COMPANIES.items():
         try:
@@ -86,16 +197,16 @@ def build(*, since: str, limit_per_company: int = 40) -> list[dict]:
         # 收购主要写在 10-Q/10-K 正文（波科那两笔就是），所以基准改为"8-K 里带 2.01 的 + 每家公司最近一份 10-Q/10-K 正文"。
         targets = [f for f in filings if "2.01" in f.item_codes()]
         try:
-            quarterly = edgar.filings(cik, forms=("10-Q",), since=since, limit=3)
+            quarterly = edgar.filings(cik, forms=("10-Q",), since=since, limit=quarters)
         except Exception:  # noqa: BLE001
             quarterly = []
         if not quarterly:
             try:
-                quarterly = edgar.filings(cik, forms=("10-K",), since=since, limit=2)
+                quarterly = edgar.filings(cik, forms=("10-K",), since=since, limit=annuals)
             except Exception:  # noqa: BLE001
                 quarterly = []
         targets.extend(quarterly)
-        print(f"    {company:<26} 8-K {len(filings):>2} 份 · 其中 2.01 {len(targets)} 份")
+        print(f"    {company:<26} 8-K {len(filings):>2} 份 · 其中 2.01 {len(targets)} 份 · 季报 {len(quarterly)} 份", flush=True)
         for filing in targets:
             try:
                 text = edgar.document_text(filing.url)
@@ -173,6 +284,8 @@ def _clean(rows: list[dict]) -> list[dict]:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="build_baseline")
     parser.add_argument("--since", default="2025-06-01")
+    parser.add_argument("--quarters", type=int, default=8, help="每家企业读几份 10-Q 正文（2026-12-18：3 → 8）")
+    parser.add_argument("--annuals", type=int, default=3, help="每家企业读几份 10-K 正文（没有 10-Q 时）（2026-12-18：2 → 3）")
     parser.add_argument("--out", default="data/baseline/events_baseline.jsonl")
     parser.add_argument("--reclean", metavar="JSONL", default=None,
                         help="不联网抓取：把一份已有的基准 jsonl 按当前判据重新清洗后写到 --out（离线，可复核）")
@@ -185,7 +298,7 @@ def main(argv: list[str] | None = None) -> int:
         print(f"  离线重洗 {source}：{len(raw)} 条 → {len(rows)} 条（不入基线的：句子碎片 / 同一笔交易的另一种写法）")
     else:
         print(f"  独立企业 {len(COMPANIES)} 家 · since {args.since}")
-        rows = _clean(build(since=args.since))
+        rows = _clean(build(since=args.since, quarters=args.quarters, annuals=args.annuals))
 
     out = Path(args.out)
     out.parent.mkdir(parents=True, exist_ok=True)

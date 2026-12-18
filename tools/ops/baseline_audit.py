@@ -52,7 +52,8 @@ _EPOCH = datetime.min.replace(tzinfo=timezone.utc)
 #: 2026-12-17 改：这里原来写死了一份 10 家的字面量（round 112 的首批名单）。round 122 把名单扩到 40 家之后
 #: 它没有跟着变——AxoGen、STAAR Surgical、TransMedics 这些**已经在采**的企业，漏报仍会被判成「未监测该企业」，
 #: 也就是把**抽取问题报成覆盖问题**，下一轮会去扩名单而不是去修抽取。名单抄第二份就一定会漂，所以改成从来源读。
-#: 与 `build_baseline.COMPANIES` 那 28 家不重叠是设计，不是巧合（CIK 与 canonical 名都不重叠）。
+#: 与 `build_baseline.COMPANIES` 那 118 家（2026-12-18 由 28 家扩容，EDGAR SIC 3841/3842/3843/3845/3851）
+#: 不重叠是设计，不是巧合（CIK 与 canonical 名都不重叠）——`tests/test_baseline_holdout_companies.py` 守着它。
 
 try:  # 直接 `python tools/ops/baseline_audit.py` 跑时 tools/ops 在 sys.path 上
     from scan_commercial_events import WATCHLIST as WATCHED
