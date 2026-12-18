@@ -69,3 +69,12 @@ assert.doesNotMatch(events,/Medtronic launches a catheter/);
     result = subprocess.run(["node", "--input-type=module"], input=harness + module.group(1) + checks,
                             text=True, capture_output=True, timeout=15)
     assert result.returncode == 0, result.stderr
+
+
+def test_generic_surgery_words_and_partnership_do_not_make_a_drug_core():
+    # Full production PADCEV title includes the generic word "Surgery" (patient eligibility), not a device.
+    padcev = "PADCEV (enfortumab vedotin) in Combination with Keytruda Approved in Japan as the First and Only Perioperative Treatment Option for Cisplatin-Ineligible Adults with Muscle-Invasive Bladder Cancer Who Are Not Eligible for Surgery"
+    assert classify_event({"source_id": "news_prnews_health", "title": padcev})["focus"] == "off_topic"
+    # "hip" must not match inside "partnership".
+    assert classify_event({"source_id": "news_prnews_health", "title": "Mutual of America Foundation Announces Winners of the 2026 Community Partnership Award"})["focus"] == "off_topic"
+    assert classify_event({"source_id": "news_prnews_health", "title": "New hip implant system receives FDA clearance"})["focus"] == "core"

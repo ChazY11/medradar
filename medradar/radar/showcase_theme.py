@@ -153,6 +153,12 @@ footer{border-top:1px solid var(--line);margin-top:46px;padding:24px 0 36px;colo
 @media(max-width:900px){.feature-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){.feature-grid{grid-template-columns:1fr}.feature-card{min-height:0}.library-tabs{flex-wrap:nowrap;overflow-x:auto;padding-bottom:3px}.library-tabs a{white-space:nowrap}}
 
+.front-search button{white-space:nowrap;flex:0 0 auto}
+@media(max-width:760px){
+  .library-side{max-height:220px;overflow:auto;padding:10px 14px}
+  .library-toc ol{columns:2;column-gap:16px}
+  .library-toc li{break-inside:avoid}
+}
 /* ---------------------------------------------------------------- directory / discover */
 .dir-head{padding:34px 0 8px;border-bottom:1px solid var(--line);margin-bottom:20px}
 .dir-head .kicker{font-family:var(--mono);font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}

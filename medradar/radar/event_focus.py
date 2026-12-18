@@ -15,7 +15,7 @@ from typing import Any
 #: strategy/M&A.  Terms are deliberately device/technical signals, not generic "health"/"medical" words.
 DEVICE_SIGNAL_TERMS = (
     "medical device", "medtech", "med-tech", "510(k)", "ce mark", "fda clearance", "fda cleared",
-    "pma approval", "catheter", "stent", "implant", "embolic", "atherectomy", "surgical", "surgery",
+    "pma approval", "catheter", "stent", "implant", "embolic", "atherectomy",
     "robotic", "endoscop", "imaging", "ultrasound", "monitor", "ventilator", "anaesthes", "anesthes",
     "respirat", "dialysis", "infusion", "pacemaker", "defibrillator", "electrophysiolog", "ablation",
     "orthopedic", "orthopaedic", "prosthes", "biopsy", "glucose", "coagulation", "diagnostic test",
@@ -59,8 +59,13 @@ in title+summary; otherwise it is off_topic and only lives in the secondary lane
     text = " ".join(str(event.get(key) or "") for key in ("title", "summary")).lower()
     if not is_generic_newswire(source):
         return {"focus": FOCUS_CORE, "reason": "curated_source"}
+    import re as _re
     for term in DEVICE_SIGNAL_TERMS:
-        if term in text:
+        # Word-start boundary: prevents short signals such as "hip" matching "partnership" and
+        # "ct" matching arbitrary substrings. Longer stems intentionally allow suffixes
+        # (catheter -> catheters, anesthes -> anesthesia/anesthesiology).
+        suffix = r"(?![a-z0-9])" if len(term) <= 4 else ""
+        if _re.search(r"(?<![a-z0-9])" + _re.escape(term) + suffix, text):
             return {"focus": FOCUS_CORE, "reason": f"device_signal:{term}"}
     return {"focus": FOCUS_OFF_TOPIC, "reason": "generic_newswire_without_device_signal"}
 
