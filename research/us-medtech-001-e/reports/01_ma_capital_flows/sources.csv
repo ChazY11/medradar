@@ -1,0 +1,25 @@
+source_id,title,publisher,published_at,accessed_at,url,source_type
+S01,Boston Scientific Exercises Option to Acquire Farapulse,Boston Scientific,2021-06-24,2026-12-18,https://news.bostonscientific.com/2021-06-24-Boston-Scientific-Exercises-Option-to-Acquire-Farapulse-Inc,company_announcement
+S02,FARAPULSE P230030/S012 Summary of Safety and Effectiveness,FDA,2026-01-12,2026-12-18,https://www.accessdata.fda.gov/cdrh_docs/pdf23/P230030S012B.pdf,regulatory_record
+S03,Abbott to Acquire Cardiovascular Systems,Abbott,2023-02-08,2026-12-18,https://abbott.mediaroom.com/2023-02-08-Abbott-to-Acquire-Cardiovascular-Systems-Inc,company_announcement
+S04,Boston Scientific Closes Acquisition of Axonics,Boston Scientific,2024-11-15,2026-12-18,https://news.bostonscientific.com/2024-11-15-Boston-Scientific-Closes-Acquisition-of-Axonics-Inc,company_announcement
+S05,Johnson & Johnson to Acquire Shockwave Medical,Johnson & Johnson,2024-04-05,2026-12-18,https://www.jnj.com/media-center/press-releases/johnson-johnson-to-acquire-shockwave-medical,company_announcement
+S06,Stryker announces definitive agreement to acquire Inari Medical,Stryker,2025-01-06,2026-12-18,https://investors.stryker.com/press-releases/news-details/2025/Stryker-announces-definitive-agreement-to-acquire-Inari-Medical-Inc.-providing-entry-into-high-growth-peripheral-vascular-segment/default.aspx,company_announcement
+S07,Stryker 2026 Third Quarter Form 10-Q,SEC / Stryker,2026-10-30,2026-12-18,https://www.sec.gov/Archives/edgar/data/310764/000031076426000061/syk-20260930.htm,sec_filing
+S08,GE HealthCare completes Intelerad acquisition,GE HealthCare via Business Wire/Nasdaq,2026-03-18,2026-12-18,https://www.nasdaq.com/press-release/ge-healthcare-completes-intelerad-acquisition-accelerating-shift-cloud-first,company_announcement
+S09,BD Completes Combination of Biosciences & Diagnostic Solutions Business with Waters,BD,2026-02-09,2026-12-18,https://news.bd.com/2026-02-09-BD-Completes-Combination-of-Biosciences-Diagnostic-Solutions-Business-with-Waters-Corporation,company_announcement
+S10,Danaher 424B5 Pending Masimo Acquisition disclosure,SEC / Danaher,2026-05-13,2026-12-18,https://www.sec.gov/Archives/edgar/data/0000313616/000119312526173731/d148579d424b5.htm,sec_filing
+S11,Boston Scientific 424B5 Proposed Penumbra Acquisition disclosure,SEC / Boston Scientific,2026-12-18,2026-12-18,https://www.sec.gov/Archives/edgar/data/885725/000110465926129899/tm2630016-2_424b5.htm,sec_filing
+S12,FTC Challenges Anticompetitive Medical Device Deal,FTC,2025-08-06,2026-12-18,https://www.ftc.gov/news-events/news/press-releases/2025/08/ftc-challenges-anticompetitive-medical-device-deal,government_action
+S13,Edwards Comments on JenaValve Acquisition,Edwards Lifesciences,2026-01-09,2026-12-18,https://www.edwards.com/newsroom/news/2026-01-09-edwards-comments-on-jenavalve-acquisition,company_announcement
+S14,Edwards Lifesciences Expands Structural Heart Portfolio With Acquisitions of JenaValve and Endotronix,Edwards Lifesciences,2024-07-24,2026-12-18,https://www.edwards.com/sg/newsroom/news/2024-07-24-edwards-lifesciences-expands-structural-heart-port,company_announcement
+S15,Intuitive Surgical 2025 Form 10-K,SEC / Intuitive Surgical,2026-02-06,2026-12-18,https://www.sec.gov/Archives/edgar/data/1035267/0001035267-26-000010-index.html,sec_filing
+S16,Dexcom 2025 Form 10-K,SEC / Dexcom,2026-02-12,2026-12-18,https://www.sec.gov/Archives/edgar/data/1093557/0001093557-26-000027-index.html,sec_filing
+S17,GE HealthCare 2025 Form 10-K,SEC / GE HealthCare,2026-02-13,2026-12-18,https://www.sec.gov/Archives/edgar/data/1932393/0001932393-26-000007-index.html,sec_filing
+S18,Abbott 2025 Form 10-K,SEC / Abbott,2026-02-20,2026-12-18,https://www.sec.gov/Archives/edgar/data/1800/0001628280-26-010185-index.html,sec_filing
+S19,Stryker 2025 Form 10-K,SEC / Stryker,2026-02-13,2026-12-18,https://www.sec.gov/Archives/edgar/data/310764/0000310764-26-000010-index.html,sec_filing
+S20,Boston Scientific 2025 Form 10-K,SEC / Boston Scientific,2026-02-17,2026-12-18,https://www.sec.gov/Archives/edgar/data/885725/0000885725-26-000010-index.html,sec_filing
+S21,Johnson & Johnson 2025 Form 10-K,SEC / Johnson & Johnson,2026-02-11,2026-12-18,https://www.sec.gov/Archives/edgar/data/200406/0000200406-26-000016-index.html,sec_filing
+S22,Medtronic FY2026 Form 10-K,SEC / Medtronic,2026-06-18,2026-12-18,https://www.sec.gov/Archives/edgar/data/1613103/0001628280-26-044354-index.html,sec_filing
+S23,Danaher Buys Abcam for 5.7 Billion,Investopedia,2023-08-28,2026-12-18,https://www.investopedia.com/danaher-buys-abcam-to-expand-its-product-offerings-7866818,secondary_with_primary_source
+S24,Medtronic Completes Acquisition of Cardiac Mapping Company Affera,Knobbe Martens,2022-09-23,2026-12-18,https://www.knobbe.com/blog/medtronic-completes-acquisition-cardiac-mapping-company-affera/,secondary_legal_commentary
