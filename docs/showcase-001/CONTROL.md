@@ -1,183 +1,113 @@
-# SHOWCASE-001 · CONTROL CENTER
+# SHOWCASE-001 · CONTROL CENTER（最终状态）
 
 > 对外会面：北京时间 2026-12-23。本文件是 SHOWCASE-001 专项的公共协作事实源，由 ROLE 02（技术整合 / 产品前端 / 唯一常规生产发布负责人）维护。不得写入私密服务器、凭据或令牌。
 
-## 1. 当前基线（2026-12-19 02:35 +08）
+## 1. 当前基线（2026-12-19 03:45 CST）
 
 - **生产网站**：https://medradar.icu
-- **生产已部署版本**：7bb3706cb34c0bc74bd1de0ebca10ff12acabbdf
-- **主分支 main**：67a9039c493f8349dffb96cec08f5d83fa90f0c9
-- **生产内容**：36 份研究报告中已上线；首页 /library 200；服务 active（本地健康检查 200）
-- **本地专用工作区**：D:/DEPPSKK/showcase/main（main 67a9039c 快照，3327 文件）
-- **历史研究**：HERMES 研究中心的 A01–A06、B/E/D 生产内容已保留；A07–A10/C 路线原任务已暂停，不丢弃。
-- **发布冻结**：除 ROLE 02 外，任何 Agent 不直接部署生产；所有变更走 PR → CI → ROLE 02 审查 → 合并 → 统一部署。
+- **生产运行版本**：b41ac85daad9713dfeb5a1c02abea3dd017b7a66（已含全部代码改动）
+- **生产回滚基线**：7bb3706cb34c0bc74bd1de0ebca10ff12acabbdf
+- **主分支**：本文件与 INTEGRATION-REPORT.md 的文档提交合并后的 main；运行时代码与生产一致（本 docs 提交不改代码）。
+- **生产内容**：36 份深度研究报告（A01–A06、B01–B10、D01–D10、E01–E10）；研究中心旗舰卡、方向 tabs、产品与企业目录、混合查询发现页、品牌 404 均已上线。
+- **发布状态**：发布冻结已生效；仅 ROLE 02 通过 MEDRADAR_SHOWCASE_RELEASE=1 统一发布；其他 Agent 不直接部署。
+- **生产验收**：核心路由逐项 200；90 组页面×宽度真实浏览器渲染 0 页面级横向溢出；三条旗舰路线全部通过。
+- **历史研究**：A07–A10 / C01–C10 补研任务已暂停并保存恢复点；不删除任何既有内容。
 
-### 当前状态声明
+## 2. 角色与最终交付
 
-1. 原 HERMES 长期目标已暂停（保留全部历史成果与恢复点）。
-2. 当前唯一优先级：2026-12-23 MedRadar 对外会面与产品展示。
-3. 不进行缺乏验证的全站框架迁移；在现有稳定的服务端渲染架构上完成高质量商业产品体验。
+| 角色 | 负责范围 | 最终交付 |
+|---|---|---|
+| **ROLE 02（本次整合）** | 全局导航、公共样式、路由注册、PR 审查、浏览器验收、统一部署与回滚、最终报告 | PR #1328、#1333、#1344、#1347、#1350、#1352、#1353、#1355；INTEGRATION-REPORT.md；5 次生产发布 |
+| 工程建设（DeepSeek Agent 1） | 生产稳定性、性能、部署冻结、预热、验收探针 | #1326（部署冻结 + warm routes）、#1330（acceptance probe）、#1334/#1345（冻结后验收状态与路由） — 均已合并 |
+| 产业深度（DeepSeek Agent 2 / PROMETHEUS） | 情报质量、旗舰案例、内容与证据审计 | #1327（relevance gate 初版）、#1331（内容状态/品牌数据核实/旗舰 A/B/C） — 已合并；#1327 的边界误判由 #1350 修正 |
+| Kimi 01（GitHub/README） | README / 品牌文档 | 窗口内无独立 PR；ROLE 02 接管并通过 #1352 完成 README 品牌统一 |
+| Kimi 02（宣传首页模块） | 对外宣传首页模块 | 窗口内无独立 PR；ROLE 02 已在现有首页上完成品牌定位、搜索、三条旗舰路线（#1333/#1344） |
+| Kimi 03（独立 UX 审计） | 独立审计 Issue / 报告 | 窗口内无独立交付；本轮为 ROLE 02 真实浏览器自审，独立审计缺口已记录 |
+| Kimi 04（研究中心阅读体验） | 研究中心与报告阅读 | 窗口内无独立 PR；ROLE 02 已交付研究中心 tabs/旗舰卡/移动目录优化（#1333/#1350） |
 
-## 2. 角色与职责
+> 公共协作以 GitHub PR/Issue 与本文件为准。所有 PR 使用共享账号 ChazY11，角色依据 PR 内容与分工判定。Kimi 01–04 未交付项已由 ROLE 02 记录并在必要时接管，未无限等待。
 
-| 角色 | 负责人 | 主要交付 | 文件边界 |
-|---|---|---|---|
-| 技术整合 / 前端 / 唯一发布 | ROLE 02（本次会话：DSH 整合负责人） | 全局导航、公开布局、公共样式、路由注册、PR 审查、整合、预览、部署、回滚、最终报告 | 所有公共前端文件与发布操作 |
-| 工程建设 | DeepSeek Agent 1 | 生产稳定性、性能、部署冻结、热点路由预热、故障修复 | 工程工具、测试、性能相关模块；全局 CSS/导航改动先提 issue/PR 协调 |
-| 产业深度 | DeepSeek Agent 2 | 情报质量、旗舰案例、研究内容、证据覆盖 | 研究与情报内容模块；不直接改全局布局/导航 |
-| GitHub 品牌与 README | Kimi 01 | README、品牌文档、GitHub 项目呈现 | README/docs（不含本控制文件）；不修改运行时代码 |
-| 商业宣传首页模块 | Kimi 02 | 独立首页模块/原型，提交 PR 供整合 | 独立模块目录/片段；公共 CSS、路由、导航由 ROLE 02 合并 |
-| 独立 UX 审计与验收 | Kimi 03 | 独立问题清单、截图证据、验收报告 | Issues/审计文档；不直接改代码 |
-| 研究中心阅读体验 | Kimi 04 | 研究中心与报告阅读体验升级 | library/research 相关页面与局部样式；公共 CSS/路由先协调 |
+## 3. 文件所有权（已执行）
 
-## 3. 公共文件所有权（默认）
+- ROLE 02：medradar/radar/pages.py、theme.py 覆盖层（showcase_theme.py）、showcase_pages.py、front.py 公共首页布局、library_pages.py、alpha_gate.py 路由/404、README.md、docs/showcase-001/CONTROL.md 与 INTEGRATION-REPORT.md。
+- 工程建设：tools/deploy_release.sh、tools/warm_pages.py、tools/showcase_acceptance.py、tests/test_showcase_*、docs/showcase-001/ENGINEERING-STATUS.md（已脱敏）。
+- 产业深度：event_focus.py 初版、docs/showcase-001/BRAND-DATA-VERIFIED.md、CONTENT-STATUS.md、flagship/A|B|C、quality-labels 文档。
+- 不删除/放宽测试、不 force-push、不私推 main、不覆盖他人未合并改动。
 
-- ROLE 02 主责：medradar/radar/pages.py（公共 layout/header/footer）、medradar/radar/theme.py（公共 CSS tokens/站点样式）、medradar/radar/library_pages.py、medradar/radar/research_pages.py 的公共布局部分、路由注册（alpha_gate.py / 应用入口）、docs/showcase-001/CONTROL.md 与 INTEGRATION-REPORT.md。
-- 工程建设：tools/deploy_release.sh、tools/warm_pages.py、性能/健康检查、CI 测试。
-- Kimi 01：README*、docs 品牌文档。
-- Kimi 02：独立的首页营销模块文件（以 PR 中的新增文件为主）。
-- Kimi 04：研究中心/报告的局部模板与局部样式；公共样式如需改动，由 ROLE 02 在整合 PR 中合并。
-- 任何 Agent 不得删除/放宽已有测试；不得 force-push；不得直接推送 main；不得覆盖他人未合并的改动。
+## 4. PR 整合清单
 
-## 4. 当前 PR 与依赖（每次更新）
+| PR | 标题 | 状态 / 合并 SHA |
+|---|---|---|
+| #1326 | fix(showcase): freeze concurrent deploys and warm core demo routes | MERGED df729609 |
+| #1327 | fix(showcase): rank generic newswire by device relevance on front page | MERGED f80af240 |
+| #1328 | docs(showcase): establish SHOWCASE-001 coordination control center | MERGED e007cfb9 |
+| #1330 | feat(showcase): acceptance probe + production status report | MERGED 9ce0242b |
+| #1331 | docs(showcase): content status, verified brand data, flagship cases and report audit | MERGED 3958780e |
+| #1333 | feat(showcase): unify global frontend shell, nav and product front door | MERGED 965cd59d |
+| #1334 | docs(showcase): final post-freeze status and acceptance verification | MERGED 2e0bbdc4 |
+| #1344 | feat(showcase): integrate brand positioning and flagship routes into live homepage | MERGED 6267f39b |
+| #1345 | docs(showcase): verify 965cd59d and extend acceptance routes | MERGED 126d1506 |
+| #1347 | docs(showcase): redact server addresses from public engineering status | MERGED e4daeac1 |
+| #1350 | fix(showcase): tighten relevance gate and polish front/research UI | MERGED f8c1a360 |
+| #1352 | docs(readme): align GitHub positioning with MedRadar product truth | MERGED 8a896b15 |
+| #1353 | feat(showcase): branded 404 page and regulatory-approval lead ranking | MERGED 5d744c68 |
+| #1355 | fix(showcase): keep exactly one content-type header on branded 404 | MERGED b41ac85d |
 
-| PR | 作者/角色 | 标题 | 状态 | 整合判断 |
-|---|---|---|---|---|
-| #1326 | 工程建设（ChazY11） | fix(showcase): freeze concurrent deploys and warm core demo routes | Open，CI 待完成 | 先审工具与测试；符合展示期发布安全，优先合并 |
-| #1293 | 工程/情报 | fix(research): statistics windows on the same date expression as candidates | Open | 非展示关键路径，暂不阻塞 |
-| #1288/#1281/#1279 | 工程/情报 | 文本清理/实体解码修复 | Open | 非展示关键路径，按 CI/风险排期 |
-| #1290 / #1201 | 研究 | E / D 路线研究草稿 | Draft/Open | 原长期任务暂缓；不在展示窗口强行合并 |
-| 其他历史 PR | — | 见 GitHub | Open | 默认不与 SHOWCASE-001 混合发布 |
+## 5. P0 / P1 状态
 
-> 说明：Kimi 01–04 的 PR 到达后，ROLE 02 逐条读取完整 diff、检查数据真实性/功能、跑测试、浏览器验收后决定合并；不无限等待，缺口由 ROLE 02 接管。
+### 已解决
 
-## 5. P0 / P1 故障与缺口
+- P0-1 首页定位不清晰 → 首页首屏品牌定位、目标用户、数据/证据范围、搜索与三路线；原每日情报两栏保留。
+- P0-2 手机端横向溢出/目录/表格/按钮 → 移动端两行 header、44px 触控目标、TOC/表格响应式；90 组宽度审计 0 页面溢出。
+- P0-3 链接无有效结果/反馈 → 无 href="#" 空链；/directory、/discover、品牌 404；搜索混合查询保留双上下文。
+- P0-4 研究中心被埋藏 → 一级导航；首页三路线与旗舰卡；研究中心 tabs/旗舰报告。
+- P0-5 三条旗舰路线 → A（D01 GE 超声 → FDA 证据）、B（美敦力 吻合器 → 企业+品类→ Signia/K160176 证据与缺口）、C（Mindray vs Philips 对比）全部 200 实测。
+- P1-1 GitHub 与官网定位冲突 → README 顶部统一品牌与真实入口。
+- P1-2 首页和 API 的行业相关性 → focus 字段、完整标题边界、首页首条为真实 regulatory_approval；PADCEV/EVS 等 off_topic。
+- P1-3 研究中心/研究记录/深度报道概念区分 → 导航层级、首页卡片与研究中心说明。
+- P1-4 部署并发覆盖 → #1326 冻结守卫 + ROLE 02 单一发布。
 
-### P0（阻断会面，必须在 12-22 前关闭或给出已验证降级）
+### 仍未完成 / 已知缺口
 
-- P0-1 首页/导航/移动端视觉不统一，首次访问者不能快速理解 MedRadar 是什么 → ROLE 02。
-- P0-2 手机端横向溢出、表格/长英文/长 URL 难读、点击目标过小、固定元素遮挡正文 → ROLE 02 + Kimi 04/03。
-- P0-3 关键入口点击后没有有效结果/反馈（死链、无效按钮、空白状态） → ROLE 02 盘点修复。
-- P0-4 研究中心被埋在“更多”里，必须有一级可见入口 → ROLE 02。
-- P0-5 三条旗舰演示路线在真实数据下不能完整走通 → ROLE 02 验收；DeepSeek 产业深度提供内容核对。
+- A07–A10 与 C01–C10 共 14 份深度研究报告尚未补研（原 HERMES 目标暂停）。
+- Kimi 02/04 独立前端交付、Kimi 03 独立 UX 审计没有到达；当前由 ROLE 02 自审，独立第三方审计仍缺。
+- 实体 iPhone 17 Pro Max / Safari / 微信浏览器未实测（目前为 Chromium/CDP 设备模拟）。
+- Signia K160176 公开 510(k) 摘要无带单位规格 → 页面如实显示 0 条规格；数据源限制。
+- 部分旧 PR 与 Issue（#1060 等）仍未全面处理；首页实时数据会随采集变化。
+- 批量链接探测在 80 个链接内通过；继续高频探测触发 429 公共限流（非死链）。
 
-### P1（会面前应解决，不能牺牲稳定性）
+## 6. 统一设计规范（已落地）
 
-- P1-1 GitHub 与官网定位冲突；统一为：MedRadar / Medical Device Intelligence / 医疗器械技术情报平台。
-- P1-2 搜索（中文产品、英文产品、企业）无结果/结果不可用；对齐真实数据能力，不写死演示关键词。
-- P1-3 移动端独立信息组织（导航、目录、搜索、筛选、PDF/图表阅读）。
-- P1-4 无结果/错误/加载状态与反馈；所有主要操作有明确结果。
-- P1-5 研究中心、研究记录、深度报道的概念区分与互链。
-- P1-6 部署并发覆盖风险（PR #1326 提供冻结与预热）。
+- 品牌：MedRadar / Medical Device Intelligence / 医疗器械技术情报平台。
+- 目标用户：医疗器械研发、产品经理、战略与竞争情报团队、企业管理者。
+- 气质：Palantir 的企业级克制 + Perplexity 的检索清晰 + Nature 的证据严谨 + Bloomberg 的信息密度；原创、克制、可信、现代。
+- 色彩：纸色底（深墨绿文字）+ 单一深墨绿强调 + 语义 ok/warn/bad；深色模式保留。
+- 字体：Segoe UI / PingFang SC / Hiragino Sans GB / Microsoft YaHei / system-ui；数字 tabular-nums；正文 15.5px / 1.68。
+- 组件：4–6px 圆角、细边框优先、按钮 42–52px 高、触控 ≥44px、卡片低阴影；禁止大面积渐变、玻璃拟态、堆叠装饰卡、假图表。
+- 布局：桌面 wrap 最大 1220px；1440/1920 居中；平板 768/1024；手机 320/375/390/393/414/430。
+- 导航：桌面一级 首页 / 每日情报 / 研究中心 / 产品与企业 / 更多；手机两行 header，更多为下拉面板；所有 target ≥44px。
+- 页面：首页（品牌+搜索+三路线+今日首条+今日两栏+研究入口）；研究中心（tabs + 旗舰卡 + 筛选 + 报告列表）；报告页（TOC 双列移动紧凑可滚动、PDF、来源）；目录/发现页；品牌 404。
+- 空状态/错误：明确原因、下一步入口；404 返回首页/搜索/研究中心/产品与企业/每日情报。
 
-### 参考的已有产品问题（GitHub Issues）
+## 7. 发布与回滚
 
-- #1060 混合中文产品查询丢掉规格和品类
-- #827 新品获准卡缺少可核验产品与原始公告
-- #790 / #576 情报证据链与漏报
-- 这些问题由工程建设/产业深度分别在各自 PR 处理；展示演示只使用已核验真实数据。
+- **最终生产代码版本**：b41ac85daad9713dfeb5a1c02abea3dd017b7a66（已部署并验证）。
+- **发布流程**：分支 → PR → CI 15 项全绿 → ROLE 02 审查 → squash 合并 → 单一部署（MEDRADAR_SHOWCASE_RELEASE=1）→ 线上复验 → 冻结。
+- **回滚基线**：7bb3706cb34c0bc74bd1de0ebca10ff12acabbdf。
+- **回滚触发**：核心路由 5xx / 首页或研究中心 P0 / 严重横向溢出 / 关键数据回归。
+- **回滚执行**：ROLE 02 通过现有部署工具的回滚路径按 deploy_history 恢复基线，随后复验 /、/daily、/library、/library/D01、/directory、/discover、/company?q=Medtronic、/compare?q=Mindray,Philips；记录回滚原因与时间。
+- **生产冻结**：未经 ROLE 02 判断必要，不再持续发布无关改动。
 
-## 6. 统一设计规范（SHOWCASE-001）
+## 8. 验收标准与结果
 
-### 品牌与定位
+- 三条旗舰路线（A/B/C）在桌面与 390px 真浏览器可走通 → 通过（见 INTEGRATION-REPORT.md 第 5 节）。
+- 90 组页面×视口（9 页面 × 10 宽度）→ 页面级横向溢出 0。
+- 视觉统一、信息层级、品牌定位、搜索/结果/空状态 → 已实现并截图留证。
+- CI 全绿、不删/不放宽测试、不伪造数据、不暴露服务器信息 → 已满足（#1355 15 项全绿；server IP 已脱敏）。
+- 详细报告：docs/showcase-001/INTEGRATION-REPORT.md；截图：docs/showcase-001/screenshots/。
 
-- 品牌名：MedRadar
-- 英文定位：Medical Device Intelligence
-- 中文定位：医疗器械技术情报平台
-- 目标用户：医疗器械企业研发、产品经理、战略/竞争情报团队、企业管理者
-- 气质参照：Palantir 的企业级克制 + Perplexity 的检索清晰 + Nature 的证据严谨 + Bloomberg 的信息密度；保持原创，不做模板化 AI 风。
+## 9. 公共协作
 
-### 视觉原则
-
-- 克制、高级、可信、现代；信息层级清晰；留白有节奏。
-- 统一字体栈：Segoe UI / PingFang SC / Hiragino Sans GB / Microsoft YaHei / system-ui；数字用 tabular-nums。
-- 统一表面：纸色/暖白底 + 深墨绿文字 + 单一深绿主强调；语义色仅用于状态（ok/warn/bad）。
-- 圆角 4–6px；细边框优先于阴影；不使用大面积渐变、玻璃拟态、装饰性假图表、堆砌卡片、过度动效。
-- 可点击元素：清晰 hover/focus-visible；主要按钮 vs 次要按钮区分；触控目标最小 44px。
-- 长英文、长 URL、表格：移动端允许换行/独立滚动容器，页面本身绝不横向溢出。
-- 所有没有数据的区域必须有解释与下一步入口，不留空白死端。
-
-### 导航（一级）
-
-- 桌面：首页 / 每日情报 / 研究中心 / 产品与企业 / 更多。
-  - “首页” = /（产品价值 + 搜索 + 三条旗舰入口）
-  - “每日情报” = /daily
-  - “研究中心” = /library（一级可见）
-  - “产品与企业” = /device（或统一的产品/企业入口；保证真实可用）
-  - “更多” = 研究记录 / 深度报道 / 科技地图 / 技术领域 / 公司对比 / 器械血缘 / 在研试验 / 数据覆盖 / 实时雷达
-- 移动：一级导航不超过 4–5 个 targets，使用抽屉/底部安全区；保留“首页、每日情报、研究中心、产品与企业、更多”，避免 32px 小目标。
-- 研究中心、研究记录、深度报道的含义必须在页面标题与副标题中区分：
-  - 研究中心：可浏览、筛选、阅读、下载的完整研究报告库。
-  - 研究记录：单项研究/证据工作记录（/research）。
-  - 深度报道：产业事件与深度分析内容（/intel）。
-
-### 关键页面
-
-- 首页：一句话价值 + 真实搜索 + 三条旗舰入口 + 最新每日情报 + 研究中心入口 + 平台能力与数据来源；不堆叠营销空话。
-- 搜索/结果：输入、建议、加载、无结果、错误均有清晰反馈；支持中文/英文；不使用针对演示词的硬编码逻辑。
-- 设备/企业/产品：清楚的实体标题、关键事实、技术参数、证据链、相关研究与原始来源。
-- 研究中心：一级入口；移动端筛选/目录/PDF/图表可读；报告有清晰标题、摘要、证据边界、PDF 下载。
-- 错误/404/无结果：统一版式 + 返回首页/研究中心/搜索的明确操作。
-
-## 7. 三条旗舰演示路线（验收目标）
-
-- **路线 A**：品牌首页 → 研究中心 → GE HealthCare 超声技术演进 → FDA 原始证据。
-  - 真实数据核验：研究中心/研究记录中可检索到 GE HealthCare 相关内容；无数据则改用已有真实 GE CARESCAPE A01 报告作为旗舰案例，并明确证据范围；不伪造。
-- **路线 B**：品牌首页 → 搜索 美敦力吻合器 → 产品档案 → 技术参数 → 原始证据。
-  - 以真实数据库和已有产品/召回/研究记录为准；若当前库数据不足，降级为可核验的 Medtronic 已有实体，并给出缺口说明；不写死关键词。
-- **路线 C**：品牌首页 → 企业研究 → 迈瑞、飞利浦等企业 → 产品变化或竞争分析。
-  - 以真实企业页/研究记录/情报为准；每条结论可追溯来源。
-
-> 三条路线的最终链接与实测结果写入 docs/showcase-001/INTEGRATION-REPORT.md。
-
-## 8. 发布计划（12-19 → 12-23）
-
-| 阶段 | 时间 | 内容 | 产出/门禁 |
-|---|---|---|---|
-| P0 基线 | 12-19 | 确认生产/主分支、备份与回滚点；建立控制中心与 issue | CONTROL.md、issue、基线截图 |
-| P1 整合 | 12-19~12-20 | 审查并合并 PR #1326 等工程安全改动；审查 Kimi 01–04 PR | CI 全绿 + 预览 |
-| P2 体验 | 12-20~12-21 | 导航重组、移动端、搜索/空状态/链接修复、研究中心一级入口 | 10 个宽度截图 + 无横向溢出 |
-| P3 演示 | 12-21~12-22 | 三条旗舰路线实测、首屏价值、品牌统一、链接闭环 | 路线 A/B/C 走通；真实链接 |
-| P4 冻结 | 12-22 | 最终回归、部署候选、线上复验、冻结已验证版本 | INTEGRATION-REPORT.md + 回滚记录 |
-
-- 发布方式：候选 commit → CI 15 项 → ROLE 02 预览（桌面+移动）→ 生产部署（单一发布者）→ 线上复验。
-- 候选项不通过：修复或回滚候选，不阻断生产基线。
-- 会面后：冻结已验证版本；无关改动除非必要不再发布。
-
-## 9. 验收标准
-
-### 功能
-
-- 三条旗舰路线在桌面和 390px 手机宽度真实浏览器可走通，所有点击产生预期页面/结果。
-- 搜索、筛选、TOC、PDF 下载、研究中心链接可用；无死链/空白页。
-- 首页明确回答“MedRadar 是什么、给谁用、能做什么、去哪里开始”。
-- 研究中心一级导航可见；研究记录/深度报道/研究中心名称与职责清晰。
-- 导航所有主要入口有合法目标页；未知路由有 404 与返回动作。
-
-### 视觉
-
-- 统一字体、字号、间距、色彩、按钮、表格、卡片、页脚；无模板化 AI 味。
-- 1440/1920 桌面；390/393/430 手机；768/1024 平板布局稳定。
-- 无页面横向溢出；表格/图/PDF 在移动端可读；固定元素不遮挡正文。
-- 中英文混排、长英文标题、长 URL 正常换行/截断。
-
-### 技术与证据
-
-- CI 全绿；不删/不放宽测试；无新增 P0/P1 回归。
-- 页面数据必须来自真实数据库/研究记录；无演示专用硬编码或假数据。
-- 生产部署与回滚均有记录；不暴露服务器/凭据信息。
-- 最终报告包含：问题清单、Agent 实际交付、PR 列表、生产 SHA、截图、三路线结果、未完成事项、风险、回滚方式、Founder 可直接打开链接。
-
-## 10. 回滚方案
-
-- **回滚基线**：7bb3706cb34c0bc74bd1de0ebca10ff12acabbdf（当前生产已部署、36 份研究内容在线、已验证可用）。
-- **发布前**：保存候选版本的变更清单、测试结果与截图；生产部署记录以 deploy_history 为准。
-- **回滚触发**：首页/登录/搜索/研究中心任一 P0 不可用；严重横向溢出；服务 5xx；数据/证据回归；安全暴露。
-- **回滚执行**：由 ROLE 02 通过现有 deploy 工具的 rollback 路径部署基线 7bb3706c（或最近一个已验证版本），随后立即验证 /、/daily、/library、三条演示路线并记录结果。
-- 回滚后冻结；不叠加新改动；由 ROLE 02 在 CONTROL 与 INTEGRATION-REPORT 中记录原因、时间、影响与后续修复。
-
-## 11. 联络与更新
-
-- 公共协作以 GitHub PR/Issue 与本文件为准；任何 Agent 完成工作后在 PR 或 issue 留言，写明：范围、依赖、测试、截图、风险。
-- ROLE 02 每完成一个阶段更新本表，并同步 docs/showcase-001/INTEGRATION-REPORT.md。
-- 私密信息（SSH、token、服务器地址、内部凭据）不得写入任何公共文件。
+- 协调 Issue：#1329。
+- 所有后续变更请提交 PR 并在 PR 中写明范围、依赖、测试、截图与风险；公共导航/样式/路由由 ROLE 02 统一合并。
+- 公共文件不得包含服务器地址、凭据、令牌或内部人员私密信息。
