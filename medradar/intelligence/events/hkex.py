@@ -195,7 +195,7 @@ def events_from_records(records: Iterable[dict], *, company: str, code: str) -> 
 def _plain_text(value: object) -> str:
     """Unescape entities, drop embedded HTML tags (HKEX SHORT_TEXT carries a tooltip div), collapse spaces."""
     text = html.unescape(str(value or ""))
-    text = re.sub(r"<[^>]+>", " ", text)
+    text = re.sub(r"</?[A-Za-z][^>]*>", " ", text)
     return re.sub(r"\s+", " ", text).strip()
 
 

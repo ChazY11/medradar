@@ -199,7 +199,7 @@ class EuropePmcAdapter:
 def _plain_title(value: Any) -> str:
     """Strip XHTML wrappers/entities from Europe PMC titles before storing."""
     text = html.unescape(str(value or ""))
-    text = re.sub(r"<[^>]+>", " ", text)
+    text = re.sub(r"</?[A-Za-z][^>]*>", " ", text)
     text = re.sub(r"[\u200b\u200c\u200d\ufeff]", "", text)
     return re.sub(r"\s+", " ", text).strip()
 

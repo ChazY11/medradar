@@ -10,3 +10,4 @@ SPEC.loader.exec_module(daily)
 def test_clean_decodes_entities_before_stripping_tags():
     assert daily._clean("A &lt;i&gt;B&lt;/i&gt; &amp; C") == "A B & C"
     assert daily._clean("A &#160;\u200b B") == "A B"
+    assert daily._clean("A <=0.5 - >=32 µg/mL") == "A <=0.5 - >=32 µg/mL"
