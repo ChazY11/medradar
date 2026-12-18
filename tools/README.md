@@ -129,6 +129,7 @@ python tools/governance/gen_tool_index.py --check   # 过期时 exit 1
 | `selfcheck.py` | Run every check this deployment has, in one command. | 是 |
 | `selfcheck_history.py` | Which self-check item failed, when, and how often - the part a live status cannot tell you. | 是 |
 | `selfcheck_sensitivity.py` | Which self-check items have evidence that they can actually fail? | 是 |
+| `showcase_acceptance.py` | SHOWCASE-001 public production acceptance probe. Read-only, sequential, low-risk. | 是 |
 | `source_freshness.py` | Is the product still receiving data, or has a source been dead for weeks without anyone noticing? | 是 |
 | `source_parity.py` | Does the coverage page admit every source the health probe knows about? | 是 |
 | `spec_counts.py` | 把「每份 510(k) 摘要抽出多少条规格」落成一张小表，供页面与检查互相对照。 | 是 |
