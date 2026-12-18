@@ -1,0 +1,108 @@
+async page => {
+  const base = 'http://127.0.0.1:8765';
+  const widths = [375, 390, 430, 768, 1440];
+  const results = [];
+  const errors = [];
+  const screenshots = [];
+  const check = (name, ok, value = '') => results.push({ name, ok: Boolean(ok), value });
+  const browser = page.context().browser();
+  const context = await browser.newContext();
+  await context.grantPermissions(['clipboard-read', 'clipboard-write'], { origin: base });
+  const p = await context.newPage();
+  p.on('console', message => { if (message.type() === 'error') errors.push(`console: ${message.text()}`); });
+  p.on('pageerror', error => errors.push(`pageerror: ${error.message}`));
+  p.on('response', response => { if (response.status() === 404 && response.url().startsWith(base)) errors.push(`404: ${response.url()}`); });
+  try {
+    for (const width of widths) {
+      const height = width === 1440 ? 1000 : 844;
+      await p.setViewportSize({ width, height });
+      await p.goto(`${base}/library`, { waitUntil: 'load' });
+      const index = await p.evaluate(() => ({ width: innerWidth, scrollWidth: document.documentElement.scrollWidth, reports: document.querySelectorAll('.report-item').length, search: Boolean(document.querySelector('input[type="search"]')), pdfLinks: document.querySelectorAll('a[download$=".pdf"]').length }));
+      check(`index ${width}px no horizontal overflow`, index.scrollWidth <= width, JSON.stringify(index));
+      check(`index ${width}px complete and searchable`, index.reports === 36 && index.search && index.pdfLinks === 36, `reports=${index.reports} pdf=${index.pdfLinks}`);
+      const indexPath = `docs/showcase-001/screenshots/index-${width}.png`;
+      await p.screenshot({ path: indexPath }); screenshots.push(indexPath);
+      await p.goto(`${base}/library/D01`, { waitUntil: 'load' });
+      const report = await p.evaluate(() => {
+        const summary = document.querySelector('.mr-library__report-summary');
+        const toc = document.querySelector('.mr-library__mobile-toc');
+        const desktopToc = document.querySelector('.mr-library__desktop-toc');
+        const prose = document.querySelector('.mr-library__prose');
+        return { width: innerWidth, scrollWidth: document.documentElement.scrollWidth, summaryTop: Math.round(summary.getBoundingClientRect().top), summaryVisible: summary.getBoundingClientRect().top < innerHeight, mobileOpen: toc.open, mobileDisplay: getComputedStyle(toc).display, mobileHeight: Math.round(toc.getBoundingClientRect().height), desktopDisplay: getComputedStyle(desktopToc).display, fontSize: getComputedStyle(prose).fontSize, pdf: Boolean(document.querySelector('.mr-library__report-actions a[download]')), mobilePdf: getComputedStyle(document.querySelector('.mr-library__mobile-actions')).display, takeaways: Boolean(document.querySelector('.mr-library__takeaways')) };
+      });
+      check(`report ${width}px no horizontal overflow`, report.scrollWidth <= width, JSON.stringify(report));
+      check(`report ${width}px summary in first viewport`, report.summaryVisible, `top=${report.summaryTop}px height=${height}px`);
+      check(`report ${width}px PDF and takeaways`, report.pdf && report.takeaways, `mobileActions=${report.mobilePdf}`);
+      if (width < 1100) {
+        check(`report ${width}px compact collapsed TOC`, report.mobileDisplay === 'block' && !report.mobileOpen && report.mobileHeight <= 60, JSON.stringify(report));
+        check(`report ${width}px readable body`, parseFloat(report.fontSize) >= 17, report.fontSize);
+      } else check(`report ${width}px desktop TOC`, report.desktopDisplay === 'block' && report.mobileDisplay === 'none', JSON.stringify(report));
+      const reportPath = `docs/showcase-001/screenshots/report-${width}.png`;
+      await p.screenshot({ path: reportPath }); screenshots.push(reportPath);
+    }
+    await p.setViewportSize({ width: 390, height: 844 });
+    await p.goto(`${base}/library/D01`, { waitUntil: 'load' });
+    await p.locator('.mr-library__mobile-toc summary').click();
+    check('mobile TOC opens on tap', await p.locator('.mr-library__mobile-toc').evaluate(el => el.open));
+    await p.locator('.mr-library__mobile-toc a[href="#s7"]').click();
+    check('mobile TOC closes after navigation', !(await p.locator('.mr-library__mobile-toc').evaluate(el => el.open)), p.url());
+    await p.locator('[data-copy-link]').click();
+    await p.waitForFunction(() => document.querySelector('[data-copy-feedback]').textContent.length > 0);
+    check('copy report link feedback', (await p.locator('[data-copy-feedback]').textContent()).includes('链接已复制'));
+    await p.locator('#s7').scrollIntoViewIfNeeded();
+    await p.waitForTimeout(100);
+    const reading = await p.evaluate(() => ({ progress: document.querySelector('.mr-library__progress-bar').style.transform, current: document.querySelectorAll('.mr-library__toc-link[aria-current="location"]').length, anchorButtons: document.querySelectorAll('.mr-library__anchor-copy').length }));
+    check('reading progress advances', reading.progress && reading.progress !== 'scaleX(0)', reading.progress);
+    check('current section is located', reading.current > 0, `current=${reading.current}`);
+    check('anchor sharing controls created', reading.anchorButtons > 10, `anchors=${reading.anchorButtons}`);
+    const figure = p.locator('a[data-image-zoom]').first();
+    await figure.scrollIntoViewIfNeeded();
+    await figure.locator('img').evaluate(img => img.complete ? true : new Promise(resolve => img.addEventListener('load', () => resolve(true), { once: true })));
+    await figure.click();
+    check('image dialog opens', await p.locator('.mr-library__dialog').evaluate(dialog => dialog.open));
+    const dialogPath = 'docs/showcase-001/screenshots/report-image-dialog-390.png';
+    await p.screenshot({ path: dialogPath }); screenshots.push(dialogPath);
+    await p.locator('[data-dialog-zoom]').click();
+    const actualFigure = await p.locator('.mr-library__dialog').evaluate(dialog => ({ actual: dialog.classList.contains('mr-library__dialog--actual'), imageWidth: dialog.querySelector('img').getBoundingClientRect().width, viewportWidth: innerWidth, scrollWidth: dialog.scrollWidth }));
+    check('image dialog supports readable original size', actualFigure.actual && actualFigure.imageWidth >= 900 && actualFigure.imageWidth > actualFigure.viewportWidth, JSON.stringify(actualFigure));
+    const actualPath = 'docs/showcase-001/screenshots/report-image-original-390.png';
+    await p.screenshot({ path: actualPath }); screenshots.push(actualPath);
+    await p.keyboard.press('Escape');
+    check('image dialog closes with Escape', !(await p.locator('.mr-library__dialog').evaluate(dialog => dialog.open)));
+    const table = p.locator('.mr-library__table-wrap').first();
+    await table.scrollIntoViewIfNeeded();
+    const tableState = await table.evaluate(el => { const before = el.scrollLeft; el.scrollLeft = 120; return { before, after: el.scrollLeft, scrollWidth: el.scrollWidth, clientWidth: el.clientWidth }; });
+    check('mobile table scrolls in place', tableState.scrollWidth > tableState.clientWidth && tableState.after > tableState.before, JSON.stringify(tableState));
+    check('table interaction does not overflow document', await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    await p.goto(`${base}/library`, { waitUntil: 'load' });
+    await p.locator('input[name="q"]').fill('K262393 Voluson');
+    await Promise.all([p.waitForURL(url => url.searchParams.get('q') === 'K262393 Voluson'), p.locator('button[type="submit"]').click()]);
+    check('server-side keyword filter works', await p.locator('.report-item').count() === 1 && p.url().includes('q=K262393'), p.url());
+    check('filtered view keeps only matching report', await p.locator('.report-item[data-report-id="D01"]').count() === 1);
+    const noJsContext = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 390, height: 844 } });
+    const nojs = await noJsContext.newPage();
+    nojs.on('console', message => { if (message.type() === 'error') errors.push(`nojs console: ${message.text()}`); });
+    nojs.on('pageerror', error => errors.push(`nojs pageerror: ${error.message}`));
+    await nojs.goto(`${base}/library/D01`, { waitUntil: 'load' });
+    const fallback = await nojs.evaluate(() => ({ summary: Boolean(document.querySelector('.mr-library__report-summary')), tocOpen: document.querySelector('.mr-library__mobile-toc').open, copyHidden: document.querySelector('[data-copy-link]').hidden, progressHidden: document.querySelector('.mr-library__progress').hidden, figureHref: document.querySelector('[data-image-zoom]').getAttribute('href'), tables: document.querySelectorAll('.mr-library__table-wrap').length, dynamicAnchors: document.querySelectorAll('.mr-library__anchor-copy').length }));
+    check('no-JS content and PDF reading remain', fallback.summary && fallback.tables >= 2 && fallback.figureHref.includes('/library/assets/'), JSON.stringify(fallback));
+    check('no-JS controls degrade honestly', !fallback.tocOpen && fallback.copyHidden && fallback.progressHidden && fallback.dynamicAnchors === 0, JSON.stringify(fallback));
+    await nojs.locator('.mr-library__mobile-toc summary').click();
+    check('no-JS native TOC opens', await nojs.locator('.mr-library__mobile-toc').evaluate(el => el.open));
+    const noJsPath = 'docs/showcase-001/screenshots/report-nojs-390.png';
+    await nojs.screenshot({ path: noJsPath }); screenshots.push(noJsPath);
+    await nojs.goto(`${base}/library`, { waitUntil: 'load' });
+    await nojs.locator('input[name="q"]').fill('Voluson');
+    await Promise.all([nojs.waitForURL(url => url.searchParams.get('q') === 'Voluson'), nojs.locator('button[type="submit"]').click()]);
+    check('no-JS search submits through GET', await nojs.locator('.report-item').count() > 0, nojs.url());
+    await noJsContext.close();
+    check('zero console/page/local 404 errors', errors.length === 0, errors.join(' | '));
+  } catch (error) {
+    errors.push(error.stack || String(error));
+    check('browser run completed', false, error.message);
+  } finally { await context.close(); }
+  const failed = results.filter(result => !result.ok);
+  const output = { timestamp: new Date().toISOString(), command: 'playwright-cli run-code --filename=verifier/v16/browser.js', exit_code: failed.length ? 1 : 0, values: { checks: results.length, passed: results.length - failed.length, failed: failed.length, screenshots: screenshots.length, errors: errors.length }, results, screenshots, errors };
+  await p.close().catch(() => {});
+  return output;
+}
