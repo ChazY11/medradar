@@ -184,7 +184,7 @@
 
 相关修复 PR：#1326（发布冻结与预热）、#1327（首页相关性）、#1330/#1334/#1345（工程验收记录）、#1331（内容口径）、#1333（公共前端）、#1344（首页整合与 D01 CSS）。这些合并记录只用于说明变更来源，**本报告的通过结论均另做生产复验**。
 
-本审计 PR：待提交后回填。范围仅为 `docs/showcase-001/INDEPENDENT-QA.md`、证据、只读测试和独立 verifier，不含业务修复。
+本审计 PR：[#1357 · Independent product acceptance and browser regression](https://github.com/ChazY11/medradar/pull/1357)（Draft）。范围仅为 `docs/showcase-001/INDEPENDENT-QA.md`、证据、只读测试和独立 verifier，不含业务修复。完整 41MB 高清 PNG 与未裁剪 JSON 证据包另行交付 Founder；PR 只保留精简 JSON 与 12 张缩略图。
 
 ## 9. 六个必须回答的问题
 
