@@ -82,3 +82,16 @@ def test_pager_does_not_inherit_last_row_event_type():
     html = render_index(rows, total=60, offset=0, limit=50, kind="event", event_type="")
     assert 'href="/research?kind=event&page=2"' in html
     assert 'pager-help' not in html and 'kind=event&type=procurement_award&page=2' not in html
+
+
+def test_out_of_range_page_does_not_claim_empty_store():
+    html = render_index([], total=1358, offset=5000, limit=50, kind="event", event_type="")
+    assert "这一页没有记录（共 1358 份）" in html
+    assert "回到第一页" in html
+    assert "research_report 表为空" not in html
+
+
+def test_empty_filter_result_explains_filter_not_empty_store():
+    html = render_index([], total=0, offset=0, limit=50, kind="event", event_type="patent")
+    assert "当前筛选条件下没有研究记录" in html
+    assert "research_report 表为空" not in html
