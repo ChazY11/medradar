@@ -843,6 +843,7 @@ _EVENT_PLACEHOLDER_EXACT = {
     "the assets", "certain assets", "certain assets related", "all rights", "the step-up",
     "the entire issued share capital", "the remaining noncontrolling interest", "its remaining interest",
     "trademarks associated", "two parcels adjacent", "from the activities",
+    "entities since the acquisition date",
 }
 _EVENT_PLACEHOLDER_PREFIXES = (
     "by the ", "from the ", "from ", "certain ", "the ", "all ", "its ", "and ", "excluding ",
