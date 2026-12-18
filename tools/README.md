@@ -7,7 +7,7 @@ python tools/governance/gen_tool_index.py           # 重新生成
 python tools/governance/gen_tool_index.py --check   # 过期时 exit 1
 ```
 
-`tools/*.py` **143** 个，其中 **103** 个被某份文档或某个测试点名；**40** 个没有任何东西引用——它们仍然列出来，但那一列写着「否」，因为一个被点名却没人跑的工具和一个没被点名的工具都不是答案，而看不出区别最糟。
+`tools/*.py` **144** 个，其中 **104** 个被某份文档或某个测试点名；**40** 个没有任何东西引用——它们仍然列出来，但那一列写着「否」，因为一个被点名却没人跑的工具和一个没被点名的工具都不是答案，而看不出区别最糟。
 
 「点名」统计的是：`AGENTS.md`、`QUALITY_GATES.md`、`BACKLOG.md`、`docs/radar/AUDIT_20_ROUNDS.md`、`docs/radar/LINK_VERIFICATION.md`、`docs/radar/MERGE_PLAN.md`、`LEARNINGS.md`、`KNOWN_ISSUES.md`、`CONSTITUTION.md`，以及 `tests/test_*.py` 的全文。
 
