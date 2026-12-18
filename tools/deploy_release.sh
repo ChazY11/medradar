@@ -51,6 +51,16 @@ case "$SELF" in
         ;;
 esac
 
+# SHOWCASE-001 emergency production freeze: one release owner, no concurrent restarts during the demo window.
+# Reversible: remove the freeze file or set MEDRADAR_SHOWCASE_RELEASE=1 for an approved emergency release.
+FREEZE_FILE="${MEDRADAR_DEPLOY_FREEZE_FILE:-/srv/medradar/radar/SHOWCASE_DEPLOY_FREEZE}"
+if [ -f "$FREEZE_FILE" ] && [ "${MEDRADAR_SHOWCASE_RELEASE:-0}" != "1" ] && [ "${ROLLBACK:-false}" != "true" ]; then
+    echo "deploy_release: SHOWCASE-001 发布冻结中（$FREEZE_FILE）。" >&2
+    echo "并发部署会重启 medradar-radar-web 并制造 502 窗口；请勿在演示窗口发布非关键变更。" >&2
+    echo "统一发布负责人确认发布后：设置 MEDRADAR_SHOWCASE_RELEASE=1，或移除该冻结文件；紧急回滚使用 --rollback。" >&2
+    exit 9
+fi
+
 TARBALL=""
 SHA=""
 RELEASE="/srv/medradar/radar/releases/intel-v4-202611231850"
@@ -198,7 +208,7 @@ if [ -f "$RELEASE/medradar/medradar/__init__.py" ] && [ ! -f "$RELEASE/medradar/
     rm -rf "$RELEASE/.pkg_nested"
 fi
 
-# 冒烟：服务与所有扫描器都靠这一句 import。失败就**停在这里**——
+# 冒烟：服务与所有扫���器都靠这一句 import。失败就**停在这里**——
 # 不重启服务、不写 DEPLOY_SHA，让线上继续跑上一版。
 if ! ( cd "$RELEASE" && "$PYTHON" -c "import medradar.product.web" >/dev/null 2>&1 ); then
     echo "deploy_release: 发布树的包导不进（import medradar.product.web 失败），不重启服务、不记 DEPLOY_SHA" >&2
