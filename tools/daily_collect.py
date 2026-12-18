@@ -1745,6 +1745,9 @@ def normalise(items: Iterable[dict[str, Any]], names: dict[str, str]) -> list[di
     """Add identity, entity link and a stable hash. Deduplicate by identity, keeping every source URL."""
     merged: dict[str, dict[str, Any]] = {}
     for item in items:
+        item["title"] = _clean(str(item.get("title") or "")) or str(item.get("title") or "")
+        if item.get("summary"):
+            item["summary"] = _clean(str(item.get("summary") or ""))
         key = event_key(item)
         entity_name, duns = link_entity(f"{item.get('title','')} {item.get('company','')}", names)
         record = merged.get(key)
