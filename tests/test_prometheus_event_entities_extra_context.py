@@ -4,7 +4,7 @@ from __future__ import annotations
 import json
 import sqlite3
 
-from medradar.radar.research import event_research
+from medradar.radar.research import UNKNOWN, event_research
 
 
 def _fixture(tmp_path):
@@ -43,3 +43,16 @@ def test_entities_section_adds_issuer_product_for_regulator_only_event(tmp_path)
     facts = " ".join(entities.facts)
     assert "补充（来自事件 extra_json，非实体表）" in facts
     assert "厂商：Acme Device" in facts and "产品：Pump X" in facts
+
+
+def test_regulator_only_without_issuer_explains_unknown_boundary(tmp_path):
+    radar, reference = _fixture(tmp_path)
+    con = sqlite3.connect(radar)
+    con.execute("UPDATE intel_event SET event_id = ?, title = ?, extra_json = ? WHERE event_id = ?",
+                ("ev_bare", "MHRA：Field Safety Notices: 2 to 6 November 2026", json.dumps({"notice_id": "2"}), "ev_alert"))
+    con.commit()
+    con.close()
+    record = event_research(radar, reference, "ev_bare")
+    related = {s.section_id: s for s in record.sections}["related_regulatory"]
+    assert related.status == UNKNOWN
+    assert "通告信息边界" in related.gap and "没有可用的厂商或公司实体名" in related.gap
