@@ -1,0 +1,182 @@
+<p><strong>MedRadar US MEDTECH DEEP RESEARCH 001-A · R01</strong></p>
+<p><strong>研究对象：GE HealthCare CARESCAPE ONE、CARESCAPE DOCK F0、CARESCAPE Canvas 1000 / Smart Display、CARESCAPE B450/B850 与患者数据模块（PDM）</strong></p>
+<p><strong>证据截止：2026-12-19 · 版本：1.0 · 研究类型：公开监管、召回、说明书与产品资料综合分析</strong></p>
+<h2 id="s1">1. 决策摘要</h2>
+<p>CARESCAPE 最值得研究的并不是某一台床旁监护仪的屏幕尺寸或通道数量，而是它把生理参数采集拆成了可插拔模块、把主机做成可在床旁与转运之间复用的采集与显示节点，再用 CARESCAPE Canvas / Central Station 把多个节点接入中央监护与报警网络。这个架构让医院可以按病区、按患者 acuity 组合参数模块，也让厂商把升级从“换整机”变成“加模块、加底座、加软件许可”。代价是系统边界从一台设备扩展到了“模块—主机—底座—网络—中央站—软件版本”的整条链，任何一个连接、报警状态、网络拥塞或版本组合问题都可能成为临床风险。</p>
+<p>公开监管记录支持这一判断。2019—2026 年，CARESCAPE ONE 从 K190008 的原始主机，经过 K200494 增加 DOCK F0、ECG/PRES/TEMP 模块，再到 K213234 补充型号与 SpO2 模块，2026 年 K260656 又纳入 TruSignal ECG/PRES/TEMP/SpO2 微模块（<a href="https://api.fda.gov/device/510k.json?search=k_number:K260656&amp;limit=1" rel="noopener noreferrer">K260656</a>）；同期的 Canvas 1000 / Smart Display 也从 K223531 更新到 K260343。主机与模块可以分别迭代，这正是模块化平台的优势，也是验证矩阵膨胀的来源。</p>
+<p>风险证据同样清楚。openFDA 召回记录覆盖了患者数据模块在快速断开/重连后的 ECG 计算问题（Z-0060-2015，<a href="https://api.fda.gov/device/recall.json?search=product_res_number:%22Z-0060-2015%22&amp;limit=1" rel="noopener noreferrer">记录</a>）、PDM v2.6 在 B450/B650/B850 上不产生阻抗呼吸暂停的视觉或听觉报警（Z-0202-2018）、多台 B450/B850 在同一网络长时间过载时同时重启（Z-0095/0096-2019）、中央站软件 v2.0.2 的 NO COMM 通信问题（Z-0487-2018）、v3.0.5 中央站持续重启（Z-0213/0214-2026）、CARESCAPE ONE/B450 电池无法保持备电（Z-0453/0454-2026），以及呼吸模块 EtO2/FiO2 显示误差可达 50%（Z-0754 至 Z-0757-2020）等。它们不是说明 CARESCAPE 不可靠，而是说明“可重组平台”的主要失效面已经从单机硬件转移到接口、状态机、报警软件、网络与电源连续性。</p>
+<p>对科曼等中国企业的直接启示是：要做的是可验证的模块化与数据连续性体系，而不是复制一组接口形状。研发立项至少应回答四个问题：模块身份与校准数据能否跨主机、跨底座保持一致；热插拔与断连重连是否经过状态机验证；网络或中央站故障时床旁监护与报警能否本地降级；软件与模块版本组合是否有可追溯的兼容矩阵。只有这些基础能力成立，报警管理、AI 预警和智慧病房才有可信的数据入口。</p>
+<h2 id="s2">2. 研究范围与方法</h2>
+<p>本报告以公开可核验的监管与安全记录为主，不引用未公开的硬件 BOM 或内部算法。具体证据层级如下：</p>
+<ol>
+<li><strong>监管身份</strong>：openFDA device/510k 的 8 条 510(k) 记录，包括 GE CARESCAPE 主线 6 条（K190008、K200494、K213234、K223531、K260343、K260656）与中国厂商同产品码对照 2 条（K191106 科曼 C50/C80、K192972 迈瑞 Patient Monitor）。</li>
+<li><strong>分类与预期用途边界</strong>：产品码 MHX 的分类记录，Class II，法规 21 CFR 870.1025，名称为“Monitor, Physiological, Patient (With Arrhythmia Detection Or Alarms)”（<a href="https://api.fda.gov/device/classification.json?search=product_code:MHX&amp;limit=1" rel="noopener noreferrer">openFDA 分类</a>）。该分类本身不等于对任一具体型号的功能或临床效果的背书。</li>
+<li><strong>召回与失效模式</strong>：openFDA device/recall 以 product_description:CARESCAPE 查询，2026-12-19 共 65 条；本报告详细审阅前 20 条的主题并提取关键案例。MAUDE 以 device.brand_name:CARESCAPE 查询返回 10,729 条报告，但报告数不是事件率、患者数或故障率，本报告只将其作为风险信号提示，不据此比较产品可靠性。</li>
+<li><strong>公开产品与说明书材料</strong>：GE HealthCare 官方 CARESCAPE Canvas 产品页、CARESCAPE ONE 产品/宣传资料与 CARESCAPE Canvas 用户手册（软件版本 3 系列）；这些属于厂商或公开监管机构归档的自述材料，只能证明其声明与设计描述，不能替代独立临床证据。</li>
+<li><strong>独立文献</strong>：以 CARESCAPE 为检索词的 PubMed 结果混杂“carescape”社会科学用法和若干使用 GE 监护仪的临床方法学研究；本报告未把非产品特异研究写成 CARESCAPE 的临床有效性证据。</li>
+</ol>
+<p>证据截止 2026-12-19。FDA Summary PDF 是原始文件入口，但本报告的监管字段以 openFDA 结构化记录核对为准；未从 PDF 中读取的通道数、采样率、算法阈值等参数不写入正文。</p>
+<h2 id="s3">3. 系统结构与工程原理</h2>
+<h3 id="s4">3.1 从“整机参数”到“主机 + 微模块 + 底座”</h3>
+<p>CARESCAPE ONE 的公开资料把参数扩展描述为通过 8 个相同的医疗级 USB 端口接收即插即用的微型模块；官方页面强调参数可随患者与病区动态配置，并与 CARESCAPE DOCK F0 组合使用（<a href="https://www.gehealthcare.com/latam/products/carescape-one" rel="noopener noreferrer">GE HealthCare CARESCAPE ONE 产品资料</a>，<a href="https://www.gehealthcare.com/content/dam/gehc/sitecore-migrated-assets/global/italy/patient-monitoring/carescape-one-brochure-es_jb11450xx.pdf" rel="noopener noreferrer">CARESCAPE ONE 宣传册</a>）。监管记录进一步给出了模块谱系：K200494 列出 CARESCAPE ECG、TEMP、PRES 模块；K213234 列出 MKE101（ECG）、MKT101（TEMP）、MKP101（PRES）、MKS101/MKS201（SpO2）等型号；K260656 把 TruSignal ECG、PRES、TEMP 及两种线长的 SpO2（1.8M / 3.0M）微模块纳入同一主机与 Dock F0 配置。</p>
+<p>从工程上看，这种结构把传统监护仪内部的“传感器前端—模数转换—参数算法—显示/网络”拆成三层：模块承担与患者连接的信号调理、隔离、识别与参数计算；主机/底座承担供电、显示、报警、存储与网络；中央站与 Canvas 承担多患者汇总、报警分发与数据连续性。分层带来的好处是模块可以跨床旁和转运复用、参数升级不必更换主机；问题是主机必须识别模块类型与校准状态，报警归属必须明确到“哪个患者、哪个模块、哪个级别的报警”，并且所有组合都要重新验证。</p>
+<h3 id="s5">3.2 数据连续性与报警链</h3>
+<p>CARESCAPE 平台的核心主张不是多测几个参数，而是“数据连续性”：患者从急诊、手术室、ICU 到转运过程中，希望同一套采集模块和患者上下文能延续，而不是反复更换导联、重新识别患者。这个主张在系统层面依赖四个条件：模块身份与校准在主机间一致；患者上下文在主机/底座/中央站之间不串号；网络中断时床旁主机仍能本地报警与存储；中央站重启、过载或升级时不会反向影响正在运行的床旁监护。</p>
+<p>K223531 与 K260343 的 CARESCAPE Canvas 1000 / Canvas Smart Display 是这一链条的可视化与集中化节点；公开资料将 Canvas 1000 描述为功能更完整的型号，Smart Display 面向基础监护，均采用大尺寸电容触控屏并支持参数与报警可视化（<a href="https://api.fda.gov/device/510k.json?search=k_number:K223531&amp;limit=1" rel="noopener noreferrer">K223531</a>，<a href="https://api.fda.gov/device/510k.json?search=k_number:K260343&amp;limit=1" rel="noopener noreferrer">K260343</a>，<a href="https://imda.moh.gov.vn/documents/10182/40394776/upload_00011052_1673925236245.pdf?version=1.0&amp;fileId=40399894" rel="noopener noreferrer">Canvas 用户手册</a>）。需要强调的是，触控屏、提醒或工作流便利属于可用性层，不能替代对报警准确性和患者结局的验证。</p>
+<h3 id="s6">3.3 “可重组”的边界</h3>
+<p>可重组并不等于任意组合天然安全。模块插入顺序、模块固件版本、主机软件版本、底座型号、网络配置和中央站版本构成一个组合空间。K200494 是一次 Special 510(k)，而 K213234、K223531、K260343、K260656 是各自独立的 Traditional 510(k)；这说明监管上每次重大组合或型号扩展仍需单独提交证据。医院在采购与配置时也需要把“兼容矩阵”当成产品的一部分，而不是售后附件。</p>
+<h2 id="s7">4. 监管代际与竞争格局</h2>
+<table>
+<thead>
+<tr>
+<th>监管号</th>
+<th>决定日期</th>
+<th>主要型号/内容</th>
+<th>申请人与路径</th>
+<th>证据含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://api.fda.gov/device/510k.json?search=k_number:K190008&amp;limit=1" rel="noopener noreferrer">K190008</a></td>
+<td>2019-12-20</td>
+<td>Carescape One</td>
+<td>GE Healthcare；Traditional；MHX</td>
+<td>CARESCAPE ONE 主机进入美国 510(k) 体系</td>
+</tr>
+<tr>
+<td><a href="https://api.fda.gov/device/510k.json?search=k_number:K200494&amp;limit=1" rel="noopener noreferrer">K200494</a></td>
+<td>2020-03-29</td>
+<td>CARESCAPE ONE、DOCK F0、ECG、TEMP、PRES</td>
+<td>GE Healthcare；Special；MHX</td>
+<td>同一主机增加底座与参数模块组合</td>
+</tr>
+<tr>
+<td><a href="https://api.fda.gov/device/510k.json?search=k_number:K213234&amp;limit=1" rel="noopener noreferrer">K213234</a></td>
+<td>2022-04-12</td>
+<td>CARESCAPE ONE + DOCK F0（MBZ323/MFA101）、ECG MKE101、TEMP MKT101、PRES MKP101、SpO2 MKS101/MKS201</td>
+<td>GE Medical Systems Information Technologies；Traditional；MHX</td>
+<td>增补型号与 SpO2 模块，平台配置继续扩展</td>
+</tr>
+<tr>
+<td><a href="https://api.fda.gov/device/510k.json?search=k_number:K223531&amp;limit=1" rel="noopener noreferrer">K223531</a></td>
+<td>2023-04-06</td>
+<td>CARESCAPE Canvas 1000、Canvas Smart Display、Canvas D19、F2 Frame（F2-01）</td>
+<td>GE Healthcare Finland Oy；Traditional；MHX</td>
+<td>中央/床旁显示与机架进入监管主线</td>
+</tr>
+<tr>
+<td><a href="https://api.fda.gov/device/510k.json?search=k_number:K260343&amp;limit=1" rel="noopener noreferrer">K260343</a></td>
+<td>2026-08-28</td>
+<td>CARESCAPE Canvas 1000、Canvas Smart Display</td>
+<td>GE Healthcare Finland Oy；Traditional；MHX</td>
+<td>显示/中央节点继续更新</td>
+</tr>
+<tr>
+<td><a href="https://api.fda.gov/device/510k.json?search=k_number:K260656&amp;limit=1" rel="noopener noreferrer">K260656</a></td>
+<td>2026-09-01</td>
+<td>Carescape ONE、Dock F0、TruSignal ECG/PRES/TEMP、TruSignal SpO2 MM 1.8M/3.0M</td>
+<td>GE Healthcare Finland Oy；Traditional；MHX</td>
+<td>2026 年微模块仍在迭代</td>
+</tr>
+<tr>
+<td><a href="https://api.fda.gov/device/510k.json?search=k_number:K191106&amp;limit=1" rel="noopener noreferrer">K191106</a></td>
+<td>2019-12-13</td>
+<td>C50 and C80 Multi-parameter Patient Monitor</td>
+<td>Shenzhen Comen Medical Instruments；Traditional；MHX</td>
+<td>科曼进入同一 MHX 产品码</td>
+</tr>
+<tr>
+<td><a href="https://api.fda.gov/device/510k.json?search=k_number:K192972&amp;limit=1" rel="noopener noreferrer">K192972</a></td>
+<td>2020-05-07</td>
+<td>Patient Monitor</td>
+<td>Shenzhen Mindray Bio-Medical Electronics；Traditional；MHX</td>
+<td>迈瑞进入同一 MHX 产品码</td>
+</tr>
+</tbody>
+</table>
+<p>这张表说明两件事。第一，GE 的 CARESCAPE 不是单次获批的静态产品，而是通过多次 510(k) 持续维护主机、底座、参数模块、显示与机架的组合；这与“平台化”定位一致。第二，科曼与迈瑞在 2019—2020 年已经取得同产品码 MHX 的 510(k)，说明进入美国监护市场的监管门槛并非不可跨越；真正的差距更可能体现在模块生态、报警/网络系统能力、软件生命周期、临床证据与全球装机服务上，而不是一张 510(k) 证书本身。上述判断只基于监管身份与公开资料，不推断任何一方的实际销量或临床效果。</p>
+<h2 id="s8">5. 临床与可用性证据边界</h2>
+<p>本报告没有找到以 CARESCAPE ONE 或 Canvas 为干预、以患者结局为主要终点的随机对照研究。官方产品资料中的“数据连续性”“灵活配置”“减少设备数量”等表述属于厂商设计目标与使用场景说明，不能写成“降低死亡率”或“减少不良事件”。可核验的独立证据主要是：（1）FDA 对每次型号/模块变更的 510(k) 审查；（2）召回与纠正记录揭示的真实失效模式；（3）公开说明书中对使用条件、报警与网络的警告。对医院客户来说，更有价值的问题是：在真实的病区网络负载、模块混用、转运交接和电池老化条件下，系统能否保持报警完整性与患者上下文连续，而不是单次演示时能否连上八种参数。</p>
+<h2 id="s9">6. 召回、失效模式与验证闭环</h2>
+<h3 id="s10">6.1 召回主题的量化概览</h3>
+<p>以 openFDA device/recall 的 product_description:CARESCAPE 查询（2026-12-19）共 65 条记录；本报告审阅前 20 条并按失效主题归类：患者数据模块/模块连接 6 条，中央站/遥测网络 4 条，呼吸/气体模块 4 条，B450/B850 网络过载重启 2 条，电池/供电 2 条，其他（VC150、R860 配件）2 条。该分布只描述所审阅的 20 条记录，不代表全部 65 条，也不代表发生率。</p>
+<p><img src="/library/assets/assets/A01_recall_themes.svg" alt="图2 CARESCAPE 召回主题（openFDA 前 20 条样本）" /></p>
+<p><em>图2说明：openFDA 召回查询前 20 条的主题归类；分母为 20 条样本，不是全部召回数，更不能解释为产品故障率。</em></p>
+<h3 id="s11">6.2 关键失效模式</h3>
+<table>
+<thead>
+<tr>
+<th>失效层</th>
+<th>公开案例（product_res_number / 日期）</th>
+<th>工程含义与验证要求</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>模块连接与状态机</td>
+<td>Z-0060-2015（2014-09-19）：PDM 与 CARESCAPE Bx50 快断快连后 ECG 计算异常（<a href="https://api.fda.gov/device/recall.json?search=product_res_number:%22Z-0060-2015%22&amp;limit=1" rel="noopener noreferrer">记录</a>）；Z-0363-2011：Transport Pro 与 PDM 连续运行 414 天后通信停止（<a href="https://api.fda.gov/device/recall.json?search=product_res_number:%22Z-0363-2011%22&amp;limit=1" rel="noopener noreferrer">记录</a>）</td>
+<td>连接器与插拔状态机、长时运行计数溢出、热插拔重识别、ECG 算法复位与输入校验必须纳入设计验证</td>
+</tr>
+<tr>
+<td>报警生成与软件</td>
+<td>Z-0202-2018（2017-07-13）：PDM v2.6 在 B450/B650/B850 上不产生阻抗呼吸暂停的视觉或听觉报警（<a href="https://api.fda.gov/device/recall.json?search=product_res_number:%22Z-0202-2018%22&amp;limit=1" rel="noopener noreferrer">记录</a>）</td>
+<td>报警条件—检测—通知链要有端到端测试；不能用“模块正常”代替“报警实际出现”</td>
+</tr>
+<tr>
+<td>网络过载与系统重启</td>
+<td>Z-0095/0096-2019（2018-09-04）：多台 B450/B850 连接同一网络且网络长时间过载时，监护仪可能同时重启，重启需等网络问题解除（<a href="https://api.fda.gov/device/recall.json?search=product_res_number:%22Z-0095-2019%22&amp;limit=1" rel="noopener noreferrer">记录</a>）</td>
+<td>网络过载/风暴注入、同时重启、恢复与降级策略；床旁监护与报警不得依赖外部网络可用性</td>
+</tr>
+<tr>
+<td>中央站、通信与网络安全</td>
+<td>Z-0487-2018：中央站 v2.0.2 启动后 NO COMM/网络通信问题（<a href="https://api.fda.gov/device/recall.json?search=product_res_number:%22Z-0487-2018%22&amp;limit=1" rel="noopener noreferrer">记录</a>）；Z-0213/0214-2026：中央站 v3.0.5 在特定中央站数量条件下持续重启，可能导致中央监护丢失（<a href="https://api.fda.gov/device/recall.json?search=product_res_number:%22Z-0213-2026%22&amp;limit=1" rel="noopener noreferrer">记录</a>）；Z-0727-2020：CARESCAPE 遥测/中央站网络存在网络安全漏洞（<a href="https://api.fda.gov/device/recall.json?search=product_res_number:%22Z-0727-2020%22&amp;limit=1" rel="noopener noreferrer">记录</a>）</td>
+<td>中央站应能隔离单点故障；版本升级、并发连接规模、回滚与安全补丁管理属于产品安全的一部分</td>
+</tr>
+<tr>
+<td>电源与电池</td>
+<td>Z-0453/0454-2026（2025-09-26）：B450 与 CARESCAPE ONE 随附电池可能失去备电能力，导致监护丢失（<a href="https://api.fda.gov/device/recall.json?search=product_res_number:%22Z-0454-2026%22&amp;limit=1" rel="noopener noreferrer">记录</a>）</td>
+<td>电池健康监测、老化/批次追溯、转运前自检与低电量报警</td>
+</tr>
+<tr>
+<td>气体/呼吸测量</td>
+<td>Z-0754 至 Z-0757-2020（2019-09-27）：E-sCO/E-sCOVX/E-sCAiO/E-sCAiOV 呼吸模块的 EtO2/FiO2 显示可能错误，误差可达 50%（<a href="https://api.fda.gov/device/recall.json?search=product_res_number:%22Z-0754-2020%22&amp;limit=1" rel="noopener noreferrer">记录</a>）</td>
+<td>模块级校准、气体交叉干扰、温度/压力补偿、故障时禁止显示误导性数值</td>
+</tr>
+<tr>
+<td>机械与防护</td>
+<td>Z-0747-2014：PDM 弹簧锁扣间歇失效（<a href="https://api.fda.gov/device/recall.json?search=product_res_number:%22Z-0747-2014%22&amp;limit=1" rel="noopener noreferrer">记录</a>）；Z-0648-2014：PDM 顶盖进液（<a href="https://api.fda.gov/device/recall.json?search=product_res_number:%22Z-0648-2014%22&amp;limit=1" rel="noopener noreferrer">记录</a>）</td>
+<td>连接器锁扣寿命、振动/跌落、液体防护与清洁消毒循环验证</td>
+</tr>
+</tbody>
+</table>
+<p><img src="/library/assets/assets/A01_system.svg" alt="图1 CARESCAPE 系统结构抽象" /></p>
+<p><em>图1说明：基于 FDA 文件、公开产品资料与召回记录的系统抽象，不代表厂家内部电路、总线协议或 BOM。</em></p>
+<p><img src="/library/assets/assets/A01_timeline.svg" alt="图3 CARESCAPE 监管与技术代际" /></p>
+<p><em>图3说明：节点来自 openFDA 510(k) 记录；同一“CARESCAPE”品牌下不同型号与模块的监管身份必须分开阅读。</em></p>
+<p><img src="/library/assets/assets/A01_failure_modes.svg" alt="图4 CARESCAPE 失效模式与验证闭环" /></p>
+<p><em>图4说明：失效矩阵由公开召回记录归纳，不替代具体产品的 ISO 14971 风险分析或注册验证。</em></p>
+<h3 id="s12">6.3 验证闭环的优先级</h3>
+<p>如果要把上述风险转成研发工作包，优先级应是：第一，模块—主机—底座的连接器、热插拔、长期运行与报警状态机测试；第二，网络过载、中央站重启、版本回滚与安全更新场景下的床旁独立监护；第三，电池/电源与转运交接；第四，气体模块与参数校准；第五，配置管理与兼容矩阵。对这些项目的验证不应只做“正常路径演示”，而应覆盖断连、错插、老化、网络风暴、降级与恢复。</p>
+<h2 id="s13">7. 竞争与研发启示</h2>
+<p>CARESCAPE 的壁垒可以拆成四层：模块化的参数前端与可复用主机，带来医院配置灵活性与厂商耗材/模块复购；床旁—转运—中央站的数据连续性，提高替换成本；与既有院级网络、报警和电子病历工作流的集成；以及多年 510(k)、召回纠正和现场服务积累的安装基础。对中国企业而言，这四层中前两层可以工程追赶，后两层需要长期投入。</p>
+<p>对科曼的建议：</p>
+<ol>
+<li><strong>先做可信的模块身份与兼容矩阵</strong>：每个模块应有唯一身份、校准日期、硬件/固件版本与适用主机清单；主机识别失败或版本不匹配时应拒绝进入高风险状态并明确提示。</li>
+<li><strong>把热插拔与断连重连做成可验证状态机</strong>：覆盖插拔抖动、快速重连、满口插拔、错插、老化与长时运行；状态迁移需能解释“为什么这个参数在此时不可用”。</li>
+<li><strong>设计本地优先的报警与降级</strong>：中央站、交换机或网络故障时，床旁主机必须保持本地报警、波形显示与存储；中央站重启不得反向影响床旁节点。</li>
+<li><strong>建立端到端报警与软件回归体系</strong>：以临床报警场景（呼吸暂停、低氧、心律失常、无创血压失败等）驱动软件测试，验证视觉、听觉、提醒与日志的一致性；不要把报警测试外包给模块供应商。</li>
+<li><strong>把网络安全与版本管理纳入产品定义</strong>：模块/主机/中央站/底座形成组合空间时，必须有兼容矩阵、签名更新、回滚路径与安全公告机制。</li>
+<li><strong>用公开失败案例构建验证清单</strong>：把 PDM 断连重连、APN 报警缺失、网络过载同时重启、中央站持续重启、电池失效、EtO2/FiO2 误差等写成自己的回归测试用例，而不是只对标参数表。</li>
+</ol>
+<h2 id="s14">8. 研究局限</h2>
+<ul>
+<li>未获得 CARESCAPE 的内部架构、ACM 类总线协议、BOM、源代码或完整风险管理文件；本报告的“系统结构”为公开资料抽象。</li>
+<li>510(k) Summary PDF 未被逐页解析，监管字段来自 openFDA 结构化记录；不能据此断言某项具体性能测试或临床数据。</li>
+<li>召回分析基于 2026-12-19 的 openFDA 查询及前 20 条样本，未穷尽 65 条，也未逐一核对全球其他地区召回；召回数量、MAUDE 报告数均不等于发生率。</li>
+<li>未获得独立的 CARESCAPE 产品级随机对照临床研究；官方资料中的可用性/连续性主张属于厂商声明。</li>
+<li>专利、FTO 与具体模块算法未做逐项检索；后续可在产品知识资产中补入。</li>
+</ul>
+<h2 id="s15">9. 结论</h2>
+<p>CARESCAPE 代表了一条清晰的平台化路线：把参数采集做成可插拔微模块，把主机与底座做成可复用节点，再用 Canvas / Central Station 把数据连续性与报警集中管理。它对中国企业的价值不在“8 个医疗 USB 口”这一表面特征，而在于：每一个可插拔模块、每一次连接/重连、每一次软件升级和每一条中央站网络路径都必须被纳入验证。只有当模块化不牺牲报警完整性、网络故障不拖垮床旁监护、电池与版本管理可追溯时，可重组临床采集平台才真正成立，也才有资格承载下一步的 AI 预警与临床决策支持。</p>
+<p><strong>用途声明：本报告仅供医疗器械产业研究与研发决策参考，不构成临床、法规、投资或专利自由实施意见。具体产品使用以现行获批说明书为准。</strong></p>
