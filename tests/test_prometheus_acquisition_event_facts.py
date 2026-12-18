@@ -39,6 +39,7 @@ def test_acquisition_event_facts_include_ownership_and_status_history(tmp_path):
     record = event_research(radar, ref, "ev_acq")
     facts = {s.section_id: s for s in record.sections}["event"].facts
     text = " ".join(facts)
+    assert "台账首次发现：2026-12-18（事件日期 2023-02-06；事件日期早于发现日期，属历史/补录事件）" in text
     assert "ownership_percent=100" in text and "stake_purchase=True" in text
     assert "交易状态序列（extra_json.status_history）：announced（2023-01-01） → completed（2023-02-06）" in text
     related = {s.section_id: s for s in record.sections}["related_regulatory"]
