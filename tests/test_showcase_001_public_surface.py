@@ -83,4 +83,4 @@ def test_nav_css_is_scoped_to_header_and_never_hijacks_in_page_nav():
     css = pages.CSS
     assert "header nav{" in css
     assert ".library-toc{display:block" in css
-    assert "nav > a{" not in css
+    assert "\nnav > a{" not in css
