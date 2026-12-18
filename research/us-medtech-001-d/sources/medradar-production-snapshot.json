@@ -1,0 +1,51 @@
+{
+  "schema": "medradar.production-evidence-snapshot.v1",
+  "accessed_at": "2026-12-17T08:21:29.275879+00:00",
+  "base_url": "https://medradar.icu",
+  "queries": [
+    {"term":"Voluson","url":"https://medradar.icu/research?q=Voluson&kind=device","status":200,"hit_count":1,"hits":[{"subject":"K262393","url":"https://medradar.icu/research/K262393","text":"K262393 GE Medical Systems Ultrasound and Primary care Diagnostics, LLC 获 510(k) 清关：Voluson Signature 16/18/20；11 条事实、7 条证据索引、3 个分节有缺口"}]},
+    {"term":"LOGIQ","url":"https://medradar.icu/research?q=LOGIQ&kind=device","status":200,"hit_count":0,"hits":[]},
+    {"term":"SIGNA","url":"https://medradar.icu/research?q=SIGNA&kind=device","status":200,"hit_count":2,"hits":[{"subject":"K261303","url":"https://medradar.icu/research/K261303","text":"SIGNA PET/MR；9 条事实、6 条证据索引、5 个分节有缺口"},{"subject":"K262393","url":"https://medradar.icu/research/K262393","text":"Voluson Signature；11 条事实、7 条证据索引、3 个分节有缺口"}]},
+    {"term":"Revolution CT","url":"https://medradar.icu/research?q=Revolution+CT&kind=device","status":200,"hit_count":0,"hits":[]},
+    {"term":"Butterfly","url":"https://medradar.icu/research?q=Butterfly&kind=device","status":200,"hit_count":0,"hits":[]},
+    {"term":"Hologic","url":"https://medradar.icu/research?q=Hologic&kind=device","status":200,"hit_count":0,"hits":[]},
+    {"term":"Selenia","url":"https://medradar.icu/research?q=Selenia&kind=device","status":200,"hit_count":0,"hits":[]},
+    {"term":"Alinity","url":"https://medradar.icu/research?q=Alinity&kind=device","status":200,"hit_count":0,"hits":[]},
+    {"term":"Abbott","url":"https://medradar.icu/research?q=Abbott&kind=device","status":200,"hit_count":13,"hits":[{"subject":"P200049","url":"https://medradar.icu/research/P200049","text":"Amulet 360 Left Atrial Appendage Occluder"},{"subject":"P100045","url":"https://medradar.icu/research/P100045","text":"CardioMEMS PA Sensor and Delivery System"},{"subject":"P120020","url":"https://medradar.icu/research/P120020","text":"Supera Peripheral Stent System"},{"subject":"P230036","url":"https://medradar.icu/research/P230036","text":"Esprit BTK Everolimus Eluting Resorbable Scaffold System"},{"subject":"P950022","url":"https://medradar.icu/research/P950022","text":"UltiSynq Defibrillation lead; SurGrip Suture Sleeve Access"},{"subject":"P010032","url":"https://medradar.icu/research/P010032","text":"Spinal Cord Stimulation External Pulse Generator"},{"subject":"P140009","url":"https://medradar.icu/research/P140009","text":"Liberta RC Deep Brain Stimulation Implantable Pulse Generator"},{"subject":"P190023","url":"https://medradar.icu/research/P190023","text":"Navitor Transcatheter Aortic Valve Implantation System"},{"subject":"P960043","url":"https://medradar.icu/research/P960043","text":"Perclose ProStyle Suture-Mediated Closure and Repair System"},{"subject":"P150035","url":"https://medradar.icu/research/P150035","text":"AVEIR VR Real-World Evidence Study"},{"subject":"P160054","url":"https://medradar.icu/research/P160054","text":"HeartMate 3 Left Ventricular Assist System"},{"subject":"P110028","url":"https://medradar.icu/research/P110028","text":"ABSOLUTE PRO VASCULAR SELF-EXPANDING STENT SYSTEM"},{"subject":"P170038","url":"https://medradar.icu/research/P170038","text":"CentriMag Circulatory Support System"}]},
+    {"term":"Beckman Coulter","url":"https://medradar.icu/research?q=Beckman+Coulter&kind=device","status":200,"hit_count":1,"hits":[{"subject":"P850048","url":"https://medradar.icu/research/P850048","text":"Access Hybritech PSA；5 条事实、4 条证据索引、6 个分节有缺口"}]},
+    {"term":"Thermo Fisher","url":"https://medradar.icu/research?q=Thermo+Fisher&kind=device","status":200,"hit_count":0,"hits":[]},
+    {"term":"GE HealthCare","url":"https://medradar.icu/research?q=GE+HealthCare&kind=device","status":200,"hit_count":0,"hits":[]},
+    {"term":"photon counting","url":"https://medradar.icu/research?q=photon+counting&kind=device","status":200,"hit_count":0,"hits":[]},
+    {"term":"tomosynthesis","url":"https://medradar.icu/research?q=tomosynthesis&kind=device","status":200,"hit_count":0,"hits":[]}
+  ],
+  "records": [
+    {"subject":"K261303","url":"https://medradar.icu/research/K261303","http_status":200,"text":"SIGNA PET/MR。身份来自 openfda_510k 事件台账；已归档 510(k) 摘要语料 5 段/17,103 字；技术参数提取 0 条；前代与后来者、专利和论文存在明确阅读边界。","links":[{"text":"设备页","url":"https://medradar.icu/device?q=K261303"},{"text":"原始证据","url":"https://api.fda.gov/device/510k.json?search=k_number:K261303"}]},
+    {"subject":"K262393","url":"https://medradar.icu/research/K262393","http_status":200,"text":"Voluson Signature 16/18/20。身份来自 openfda_510k 事件台账；已归档 510(k) 摘要语料 5 段/43,333 字；技术参数提取 0 条；身份、监管与证据缺口可追溯。","links":[{"text":"设备页","url":"https://medradar.icu/device?q=K262393"},{"text":"原始证据","url":"https://api.fda.gov/device/510k.json?search=k_number:K262393"}]},
+    {"subject":"P010032","url":"https://medradar.icu/research/P010032","http_status":200,"text":"Spinal Cord Stimulation External Pulse Generator；pma_approval 与 fda_document_section 有证据。","links":[{"text":"原始证据","url":"https://www.accessdata.fda.gov/cdrh_docs/pdf/P010032B.pdf"}]},
+    {"subject":"P100045","url":"https://medradar.icu/research/P100045","http_status":200,"text":"CardioMEMS PA Sensor and Delivery System；pma_approval 与 fda_document_section 有证据。","links":[{"text":"原始证据","url":"https://www.accessdata.fda.gov/cdrh_docs/pdf10/P100045B.pdf"}]},
+    {"subject":"P110028","url":"https://medradar.icu/research/P110028","http_status":200,"text":"ABSOLUTE PRO VASCULAR SELF-EXPANDING STENT SYSTEM；pma_approval 与 fda_document_section 有证据。","links":[{"text":"原始证据","url":"https://www.accessdata.fda.gov/cdrh_docs/pdf11/P110028B.pdf"}]},
+    {"subject":"P120020","url":"https://medradar.icu/research/P120020","http_status":200,"text":"Supera Peripheral Stent System；pma_approval 与 fda_document_section 有证据。","links":[{"text":"原始证据","url":"https://www.accessdata.fda.gov/cdrh_docs/pdf12/P120020B.pdf"}]},
+    {"subject":"P140009","url":"https://medradar.icu/research/P140009","http_status":200,"text":"Liberta RC Deep Brain Stimulation Implantable Pulse Generator；pma_approval 与 fda_document_section 有证据。","links":[{"text":"原始证据","url":"https://www.accessdata.fda.gov/cdrh_docs/pdf14/P140009B.pdf"}]},
+    {"subject":"P150035","url":"https://medradar.icu/research/P150035","http_status":200,"text":"AVEIR VR Real-World Evidence Study；pma_approval 与 fda_document_section 有证据。","links":[{"text":"原始证据","url":"https://www.accessdata.fda.gov/cdrh_docs/pdf15/P150035B.pdf"}]},
+    {"subject":"P160054","url":"https://medradar.icu/research/P160054","http_status":200,"text":"HeartMate 3 Left Ventricular Assist System；pma_approval 与 fda_document_section 有证据。","links":[{"text":"原始证据","url":"https://www.accessdata.fda.gov/cdrh_docs/pdf16/P160054B.pdf"}]},
+    {"subject":"P170038","url":"https://medradar.icu/research/P170038","http_status":200,"text":"CentriMag Circulatory Support System；pma_approval 与 fda_document_section 有证据。","links":[{"text":"原始证据","url":"https://www.accessdata.fda.gov/cdrh_docs/pdf17/P170038B.pdf"}]},
+    {"subject":"P190023","url":"https://medradar.icu/research/P190023","http_status":200,"text":"Navitor Transcatheter Aortic Valve Implantation System；pma_approval 与 fda_document_section 有证据。","links":[{"text":"原始证据","url":"https://www.accessdata.fda.gov/cdrh_docs/pdf19/P190023B.pdf"}]},
+    {"subject":"P200049","url":"https://medradar.icu/research/P200049","http_status":200,"text":"Amulet 360 Left Atrial Appendage Occluder；监管、参数、专利与论文均有待答问题。","links":[{"text":"原始证据","url":"https://api.fda.gov/device/pma.json?search=pma_number:P200049"}]},
+    {"subject":"P230036","url":"https://medradar.icu/research/P230036","http_status":200,"text":"Esprit BTK Everolimus Eluting Resorbable Scaffold System；pma_approval 与 fda_document_section 有证据。","links":[{"text":"原始证据","url":"https://www.accessdata.fda.gov/cdrh_docs/pdf23/P230036B.pdf"}]},
+    {"subject":"P850048","url":"https://medradar.icu/research/P850048","http_status":200,"text":"Access Hybritech PSA；监管与参数缺少已归档正文，专利与论文语料未覆盖，缺口明确。","links":[{"text":"原始证据","url":"https://api.fda.gov/device/pma.json?search=pma_number:P850048"}]},
+    {"subject":"P950022","url":"https://medradar.icu/research/P950022","http_status":200,"text":"UltiSynq Defibrillation lead; SurGrip Suture Sleeve Access；监管与参数缺少已归档正文，缺口明确。","links":[{"text":"原始证据","url":"https://api.fda.gov/device/pma.json?search=pma_number:P950022"}]},
+    {"subject":"P960043","url":"https://medradar.icu/research/P960043","http_status":200,"text":"Perclose ProStyle Suture-Mediated Closure and Repair System；监管与参数缺少已归档正文，缺口明确。","links":[{"text":"原始证据","url":"https://api.fda.gov/device/pma.json?search=pma_number:P960043"}]}
+  ],
+  "gaps": [
+    {"query":"LOGIQ","kind":"no_device_research_hit","meaning":"当前生产研究索引未命中；不等于 FDA 或外部来源没有记录"},
+    {"query":"Revolution CT","kind":"no_device_research_hit","meaning":"当前生产研究索引未命中；不等于 FDA 或外部来源没有记录"},
+    {"query":"Butterfly","kind":"no_device_research_hit","meaning":"当前生产研究索引未命中；不等于 FDA 或外部来源没有记录"},
+    {"query":"Hologic","kind":"no_device_research_hit","meaning":"当前生产研究索引未命中；不等于 FDA 或外部来源没有记录"},
+    {"query":"Selenia","kind":"no_device_research_hit","meaning":"当前生产研究索引未命中；不等于 FDA 或外部来源没有记录"},
+    {"query":"Alinity","kind":"no_device_research_hit","meaning":"当前生产研究索引未命中；不等于 FDA 或外部来源没有记录"},
+    {"query":"Thermo Fisher","kind":"no_device_research_hit","meaning":"当前生产研究索引未命中；不等于 FDA 或外部来源没有记录"},
+    {"query":"GE HealthCare","kind":"no_device_research_hit","meaning":"当前生产研究索引未命中；不等于 FDA 或外部来源没有记录"},
+    {"query":"photon counting","kind":"no_device_research_hit","meaning":"当前生产研究索引未命中；不等于 FDA 或外部来源没有记录"},
+    {"query":"tomosynthesis","kind":"no_device_research_hit","meaning":"当前生产研究索引未命中；不等于 FDA 或外部来源没有记录"}
+  ]
+}
