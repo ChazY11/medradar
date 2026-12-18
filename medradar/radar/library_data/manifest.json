@@ -1,7 +1,7 @@
 {
   "schema": "medradar.research_library.v1",
   "edition": "US-MEDTECH-001",
-  "generated_at": "2026-12-19T06:10:00+08:00",
+  "generated_at": "2026-12-19T07:35:00+08:00",
   "source": "HERMES Round 004 pilot (Track D)",
   "reports": [
     {
@@ -1118,7 +1118,962 @@
       "han_chars": 3181,
       "reading_minutes": 8,
       "related": [
-        "A02"
+        "A02",
+        "A04"
+      ],
+      "provenance": {
+        "contributors": [
+          "HERMES 补研",
+          "Kimi Agent 001-A (index only)"
+        ],
+        "source_branch": "research/us-medtech-001-a",
+        "source_commit": "eb6cc94c"
+      }
+    },
+    {
+      "id": "A04",
+      "track": "A",
+      "title": "Masimo Root / rainbow / Radius：多参数平台、可穿戴与医院自动化生态",
+      "summary": "Masimo 在血氧算法之外，正在把竞争焦点转向“医院里的数据连接层”：Root 监护主机通过 MOC-9 接口接入 LiDCO 等模块，Iris Gateway 让多种独立设备接入 Root，Root 再把数据送到 Patient SafetyNet（PSN）或 Connectivity Gateway，最终进入电子病历（EHR）；Radius VSM 则把监护从床旁延伸到患者身上的无缆可穿戴模块化设备。",
+      "companies": [
+        "Masimo",
+        "Danaher",
+        "GE HealthCare",
+        "LiDCO",
+        "Comen"
+      ],
+      "technologies": [
+        "MOC-9",
+        "Iris Gateway",
+        "Patient SafetyNet",
+        "Connectivity Gateway",
+        "Root",
+        "Radius VSM",
+        "rainbow SET",
+        "LiDCO"
+      ],
+      "products": [],
+      "regulatory_ids": [
+        "K071047",
+        "K140188",
+        "K163334",
+        "K191882",
+        "K223498",
+        "K250757",
+        "K253417",
+        "NCT03043911"
+      ],
+      "trials": [
+        "NCT03043911"
+      ],
+      "patents": [
+        "US6770028"
+      ],
+      "published_at": "2026-12-19",
+      "last_revised_at": "2026-12-19",
+      "version": "1.0",
+      "evidence_cutoff": "2026-12-19",
+      "year": "2026",
+      "status": "published",
+      "qc": {
+        "structural": "pass",
+        "evidence_verified": false,
+        "flags": [
+          "rebuilt_by_hermes",
+          "claim_spotcheck_pending"
+        ]
+      },
+      "html": "reports/A04.html",
+      "toc": [
+        {
+          "id": "s1",
+          "title": "1. 决策摘要",
+          "level": 2
+        },
+        {
+          "id": "s2",
+          "title": "2. 研究范围与方法",
+          "level": 2
+        },
+        {
+          "id": "s3",
+          "title": "3. 平台架构与工程原理",
+          "level": 2
+        },
+        {
+          "id": "s4",
+          "title": "3.1 Root：从监护主机到连接枢纽",
+          "level": 3
+        },
+        {
+          "id": "s5",
+          "title": "3.2 Patient SafetyNet 与 Connectivity Gateway",
+          "level": 3
+        },
+        {
+          "id": "s6",
+          "title": "3.3 Radius VSM：无缆可穿戴的模块化平台",
+          "level": 3
+        },
+        {
+          "id": "s7",
+          "title": "4. 监管代际与临床试验",
+          "level": 2
+        },
+        {
+          "id": "s8",
+          "title": "5. 临床与证据边界",
+          "level": 2
+        },
+        {
+          "id": "s9",
+          "title": "6. 失效模式与验证闭环",
+          "level": 2
+        },
+        {
+          "id": "s10",
+          "title": "7. 竞争与研发启示",
+          "level": 2
+        },
+        {
+          "id": "s11",
+          "title": "8. 研究局限",
+          "level": 2
+        },
+        {
+          "id": "s12",
+          "title": "9. 结论",
+          "level": 2
+        }
+      ],
+      "figures": [
+        {
+          "src": "assets/A04_ecosystem.svg",
+          "source": "HERMES 补研图示（据公开资料/报告数据）"
+        },
+        {
+          "src": "assets/A04_evidence_matrix.svg",
+          "source": "HERMES 补研图示（据公开资料/报告数据）"
+        },
+        {
+          "src": "assets/A04_timeline.svg",
+          "source": "HERMES 补研图示（据公开资料/报告数据）"
+        },
+        {
+          "src": "assets/A04_failure_modes.svg",
+          "source": "HERMES 补研图示（据公开资料/报告数据）"
+        }
+      ],
+      "pdf": "pdf/A04.pdf",
+      "sources": [
+        {
+          "source_id": "A04-S01",
+          "title": "openFDA 510(k) K071047 — MASIMO PATIENT SAFETY NET",
+          "url": "https://api.fda.gov/device/510k.json?search=k_number:K071047&limit=1",
+          "publisher": "U.S. FDA / openFDA",
+          "source_type": "fda_510k",
+          "accessed_at": "2026-12-19",
+          "supports": "MASIMO PATIENT SAFETY NET；2007-06-08；MSX",
+          "limitations": "结构化记录；未解析 Summary PDF"
+        },
+        {
+          "source_id": "A04-S02",
+          "title": "openFDA 510(k) K140188 — MASIMO ROOT MONITORING SYSTEM",
+          "url": "https://api.fda.gov/device/510k.json?search=k_number:K140188&limit=1",
+          "publisher": "U.S. FDA / openFDA",
+          "source_type": "fda_510k",
+          "accessed_at": "2026-12-19",
+          "supports": "MASIMO ROOT MONITORING SYSTEM；2014-06-25；MWI",
+          "limitations": "结构化记录；未解析 Summary PDF"
+        },
+        {
+          "source_id": "A04-S03",
+          "title": "openFDA 510(k) K163334 — LiDCOunity v2 Hemodynamic Monitor",
+          "url": "https://api.fda.gov/device/510k.json?search=k_number:K163334&limit=1",
+          "publisher": "U.S. FDA / openFDA",
+          "source_type": "fda_510k",
+          "accessed_at": "2026-12-19",
+          "supports": "LiDCOunity v2 Hemodynamic Monitor；2017-06-05；DXG；Lidco",
+          "limitations": "结构化记录；未解析 Summary PDF"
+        },
+        {
+          "source_id": "A04-S04",
+          "title": "openFDA 510(k) K191882 — Masimo Centroid System",
+          "url": "https://api.fda.gov/device/510k.json?search=k_number:K191882&limit=1",
+          "publisher": "U.S. FDA / openFDA",
+          "source_type": "fda_510k",
+          "accessed_at": "2026-12-19",
+          "supports": "Masimo Centroid System；2020-04-22；MWI",
+          "limitations": "结构化记录；未解析 Summary PDF"
+        },
+        {
+          "source_id": "A04-S05",
+          "title": "openFDA 510(k) K223498 — Radius VSM and Accessories",
+          "url": "https://api.fda.gov/device/510k.json?search=k_number:K223498&limit=1",
+          "publisher": "U.S. FDA / openFDA",
+          "source_type": "fda_510k",
+          "accessed_at": "2026-12-19",
+          "supports": "Radius VSM and Accessories；2023-06-01；MHX",
+          "limitations": "结构化记录；未解析 Summary PDF"
+        },
+        {
+          "source_id": "A04-S06",
+          "title": "openFDA 510(k) K250757 — Radius VSM and Accessories",
+          "url": "https://api.fda.gov/device/510k.json?search=k_number:K250757&limit=1",
+          "publisher": "U.S. FDA / openFDA",
+          "source_type": "fda_510k",
+          "accessed_at": "2026-12-19",
+          "supports": "Radius VSM and Accessories；2025-05-29；MHX",
+          "limitations": "结构化记录；未解析 Summary PDF"
+        },
+        {
+          "source_id": "A04-S07",
+          "title": "openFDA 510(k) K253417 — Masimo Root Monitoring System",
+          "url": "https://api.fda.gov/device/510k.json?search=k_number:K253417&limit=1",
+          "publisher": "U.S. FDA / openFDA",
+          "source_type": "fda_510k",
+          "accessed_at": "2026-12-19",
+          "supports": "Masimo Root Monitoring System；2026-08-12；MWI",
+          "limitations": "结构化记录；未解析 Summary PDF"
+        },
+        {
+          "source_id": "A04-S08",
+          "title": "ClinicalTrials.gov NCT03043911 — Continuous Bi-channel RR and SpO2 Monitoring with Masimo Patient SafetyNet",
+          "url": "https://clinicaltrials.gov/study/NCT03043911",
+          "publisher": "ClinicalTrials.gov",
+          "source_type": "clinical_trial_registry",
+          "accessed_at": "2026-12-19",
+          "supports": "Baylor Research Institute；87 例实际入组；COMPLETED；主要终点为 RRa 对呼吸抑制事件的敏感性",
+          "limitations": "注册记录 hasResults=false；无结果数据"
+        },
+        {
+          "source_id": "A04-S09",
+          "title": "openFDA MDR 8991876 — SAFETYNET malfunction",
+          "url": "https://api.fda.gov/device/event.json?search=mdr_report_key:8991876&limit=1",
+          "publisher": "U.S. FDA / openFDA",
+          "source_type": "fda_mdr",
+          "accessed_at": "2026-12-19",
+          "supports": "SAFETYNET（MSX，Masimo）2018-10-24 malfunction 报告",
+          "limitations": "单条报告不等于发生率；详情有限"
+        },
+        {
+          "source_id": "A04-S10",
+          "title": "Google Patents US6770028B1 — Dual-mode pulse oximeter",
+          "url": "https://patents.google.com/patent/US6770028B1/en",
+          "publisher": "Google Patents / USPTO",
+          "source_type": "patent",
+          "accessed_at": "2026-12-19",
+          "supports": "Masimo 双模脉搏血氧仪专利（1999 优先权，2004-08-03 授权）",
+          "limitations": "仅技术线索；未做 FTO"
+        },
+        {
+          "source_id": "A04-S11",
+          "title": "Masimo Root 产品信息（含 Patient SafetyNet 与 EHR 说明，PDF）",
+          "url": "https://www.masimo.fr/siteassets/fr/documents/pdf/plm-10516b_product_information_root_with_noninvasive_blood_pressure_and_temperature_monitoring_french.pdf",
+          "publisher": "Masimo",
+          "source_type": "manufacturer_product_information",
+          "accessed_at": "2026-12-19",
+          "supports": "Root 集成 Patient SafetyNet 5.0.0.0+；生命体征文档与 EHR 传输；NIBP/TEMP 说明",
+          "limitations": "厂商自述；语言为法语"
+        },
+        {
+          "source_id": "A04-S12",
+          "title": "Masimo Iris / LiDCO 模块工作原理与 IFU（PDF）",
+          "url": "https://techdocs.masimo.com/globalassets/techdocs/pdf/lab-9274f_master.pdf",
+          "publisher": "Masimo",
+          "source_type": "manufacturer_ifu",
+          "accessed_at": "2026-12-19",
+          "supports": "Iris 允许独立设备连接 Root；数据经 Root 到 PSN/Connectivity Gateway/EHR；LiDCO 模块经 MOC-9 连接 Root",
+          "limitations": "厂商技术文档；非独立验证"
+        },
+        {
+          "source_id": "A04-S13",
+          "title": "Masimo LiDCO 模块使用说明（PDF）",
+          "url": "https://techdocs.masimo.com/globalassets/techdocs/pdf/lab-11604b-eifu.pdf",
+          "publisher": "Masimo",
+          "source_type": "manufacturer_ifu",
+          "accessed_at": "2026-12-19",
+          "supports": "LiDCO 模块通过 MOC-9 连接 Root 并取电；患者线缆连接",
+          "limitations": "厂商说明书；参数细节需以现行 IFU 为准"
+        },
+        {
+          "source_id": "A04-S14",
+          "title": "Masimo Radius VSM 宣传册（德文，PDF）",
+          "url": "https://www.masimo.de/siteassets/de/documents/pdf/plm-14192b-brochure-radius-vsm-german.pdf",
+          "publisher": "Masimo",
+          "source_type": "manufacturer_brochure",
+          "accessed_at": "2026-12-19",
+          "supports": "Radius VSM 为体戴式无缆生命体征监护仪，模块化平台，支持院内连续评估",
+          "limitations": "厂商宣传材料"
+        },
+        {
+          "source_id": "A04-S15",
+          "title": "Masimo 2026-06-22 公告：Radius VSM AI 驱动 OIRD 检测获 FDA 510(k) 清关",
+          "url": "https://www.masimo.com/media/masimo-receives-fda-510-k-clearance-for-ai-enabled-opioid-induced-respiratory-depression-oird-detection-on-radius-vsm-r-to-help-identify-respiratory-risk-sooner",
+          "publisher": "Masimo",
+          "source_type": "manufacturer_press_release",
+          "accessed_at": "2026-12-19",
+          "supports": "公司公告称 Radius VSM 的 AI OIRD 检测获 FDA 510(k) 清关",
+          "limitations": "公司公告；具体 510(k) 号/性能未独立核对"
+        },
+        {
+          "source_id": "A04-S16",
+          "title": "PubMed 41157526 — Wearable Devices in Healthcare Beyond the One-Size-Fits All Paradigm",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/41157526/",
+          "publisher": "PubMed / NLM",
+          "source_type": "pubmed_article",
+          "accessed_at": "2026-12-19",
+          "supports": "可穿戴设备综述；用于背景参考，不是 Radius VSM 临床证据",
+          "limitations": "综述；非产品特异性"
+        },
+        {
+          "source_id": "A04-S17",
+          "title": "PubMed 检索：Masimo Patient SafetyNet respiratory depression",
+          "url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term=Masimo%20Patient%20SafetyNet%20respiratory%20depression&retmode=json",
+          "publisher": "NCBI / PubMed",
+          "source_type": "pubmed_query",
+          "accessed_at": "2026-12-19",
+          "supports": "检索 PSN 与呼吸抑制相关文献，结果有限",
+          "limitations": "检索结果不等于系统综述"
+        }
+      ],
+      "limitations": [
+        "未获得 MOC-9 协议、Aggregate RR 切换规则、PSN 报警算法或源代码",
+        "NCT03043911 注册无结果；无 PSN/Radius VSM 独立关键临床研究全文",
+        "MDR 8991876 单条 malfunction 报告，不等于发生率",
+        "OIRD 公告为厂商自述；专利未做 FTO"
+      ],
+      "han_chars": 2825,
+      "reading_minutes": 7,
+      "related": [
+        "A03",
+        "A05"
+      ],
+      "provenance": {
+        "contributors": [
+          "HERMES 补研",
+          "Kimi Agent 001-A (index only)"
+        ],
+        "source_branch": "research/us-medtech-001-a",
+        "source_commit": "eb6cc94c"
+      }
+    },
+    {
+      "id": "A05",
+      "track": "A",
+      "title": "Baxter / Hillrom：智慧病房、EarlySense 非接触监测与 Voalte 护理闭环",
+      "summary": "Baxter 收购 Hillrom 之后，最值得研究的资产不是某一台病床或某一台生命体征仪，而是“智慧病房”的连续数据链：床垫下的 EarlySense 类无接触传感器连续采集心率、呼吸率与体动；Centrella 智能床把床体状态（床离位、护栏、刹车、床头角度等）与患者监测整合；Welch Allyn Connex 提供点检生命体征与设备连接；",
+      "companies": [
+        "Baxter",
+        "Hillrom",
+        "EarlySense",
+        "Welch Allyn",
+        "Comen"
+      ],
+      "technologies": [
+        "contact-free monitoring",
+        "Centrella Smart+ Bed",
+        "EarlySense",
+        "Voalte",
+        "Nurse Call",
+        "Welch Allyn Connex",
+        "smart ward"
+      ],
+      "products": [],
+      "regulatory_ids": [
+        "K120465",
+        "K121013",
+        "K152911",
+        "K180079",
+        "K223246",
+        "K241411"
+      ],
+      "trials": [],
+      "patents": [
+        "US11653872",
+        "US20160120466"
+      ],
+      "published_at": "2026-12-19",
+      "last_revised_at": "2026-12-19",
+      "version": "1.0",
+      "evidence_cutoff": "2026-12-19",
+      "year": "2026",
+      "status": "published",
+      "qc": {
+        "structural": "pass",
+        "evidence_verified": false,
+        "flags": [
+          "rebuilt_by_hermes",
+          "claim_spotcheck_pending"
+        ]
+      },
+      "html": "reports/A05.html",
+      "toc": [
+        {
+          "id": "s1",
+          "title": "1. 决策摘要",
+          "level": 2
+        },
+        {
+          "id": "s2",
+          "title": "2. 研究范围与方法",
+          "level": 2
+        },
+        {
+          "id": "s3",
+          "title": "3. 智慧病房的系统结构",
+          "level": 2
+        },
+        {
+          "id": "s4",
+          "title": "3.1 无接触监测：从床垫到生命体征",
+          "level": 3
+        },
+        {
+          "id": "s5",
+          "title": "3.2 Centrella Smart+ Bed 与报警闭环",
+          "level": 3
+        },
+        {
+          "id": "s6",
+          "title": "3.3 Welch Allyn Connex 与 Voalte",
+          "level": 3
+        },
+        {
+          "id": "s7",
+          "title": "4. 监管、临床与召回记录",
+          "level": 2
+        },
+        {
+          "id": "s8",
+          "title": "4.1 EarlySense 的独立证据",
+          "level": 3
+        },
+        {
+          "id": "s9",
+          "title": "5. 证据边界与临床意义",
+          "level": 2
+        },
+        {
+          "id": "s10",
+          "title": "6. 失效模式与验证闭环",
+          "level": 2
+        },
+        {
+          "id": "s11",
+          "title": "7. 竞争与研发启示",
+          "level": 2
+        },
+        {
+          "id": "s12",
+          "title": "8. 研究局限",
+          "level": 2
+        },
+        {
+          "id": "s13",
+          "title": "9. 结论",
+          "level": 2
+        }
+      ],
+      "figures": [
+        {
+          "src": "assets/A05_ecosystem.svg",
+          "source": "HERMES 补研图示（据公开资料/报告数据）"
+        },
+        {
+          "src": "assets/A05_timeline.svg",
+          "source": "HERMES 补研图示（据公开资料/报告数据）"
+        },
+        {
+          "src": "assets/A05_evidence_matrix.svg",
+          "source": "HERMES 补研图示（据公开资料/报告数据）"
+        },
+        {
+          "src": "assets/A05_failure_modes.svg",
+          "source": "HERMES 补研图示（据公开资料/报告数据）"
+        }
+      ],
+      "pdf": "pdf/A05.pdf",
+      "sources": [
+        {
+          "source_id": "A05-S01",
+          "title": "openFDA 510(k) K120465 — EARLYSENSE (EVERON) SYSTEM",
+          "url": "https://api.fda.gov/device/510k.json?search=k_number:K120465&limit=1",
+          "publisher": "U.S. FDA / openFDA",
+          "source_type": "fda_510k",
+          "accessed_at": "2026-12-19",
+          "supports": "EARLYSENSE (EVERON) SYSTEM；2012-06-08；BZQ；Earlysense",
+          "limitations": "结构化记录；未解析 Summary PDF"
+        },
+        {
+          "source_id": "A05-S02",
+          "title": "openFDA 510(k) K152911 — EarlySense Insight System",
+          "url": "https://api.fda.gov/device/510k.json?search=k_number:K152911&limit=1",
+          "publisher": "U.S. FDA / openFDA",
+          "source_type": "fda_510k",
+          "accessed_at": "2026-12-19",
+          "supports": "EarlySense Insight System；2016-05-06；BZQ；Earlysense",
+          "limitations": "结构化记录；未解析 Summary PDF"
+        },
+        {
+          "source_id": "A05-S03",
+          "title": "openFDA 510(k) K180079 — Hill-Rom Vitals Monitoring System powered by EarlySense",
+          "url": "https://api.fda.gov/device/510k.json?search=k_number:K180079&limit=1",
+          "publisher": "U.S. FDA / openFDA",
+          "source_type": "fda_510k",
+          "accessed_at": "2026-12-19",
+          "supports": "Hill-Rom Vitals Monitoring System powered by EarlySense；2018-05-07；BZQ",
+          "limitations": "结构化记录；未解析 Summary PDF"
+        },
+        {
+          "source_id": "A05-S04",
+          "title": "openFDA 510(k) K223246 — Hillrom Heart and Respiration Rate Monitoring System powered by EarlySense",
+          "url": "https://api.fda.gov/device/510k.json?search=k_number:K223246&limit=1",
+          "publisher": "U.S. FDA / openFDA",
+          "source_type": "fda_510k",
+          "accessed_at": "2026-12-19",
+          "supports": "Hillrom Heart and Respiration Rate Monitoring System powered by EarlySense；2022-11-18；Special；BZQ；Baxter",
+          "limitations": "结构化记录；未解析 Summary PDF"
+        },
+        {
+          "source_id": "A05-S05",
+          "title": "openFDA 510(k) K121013 — CONNEX VITAL SIGNS MONITOR 6000 SERIES",
+          "url": "https://api.fda.gov/device/510k.json?search=k_number:K121013&limit=1",
+          "publisher": "U.S. FDA / openFDA",
+          "source_type": "fda_510k",
+          "accessed_at": "2026-12-19",
+          "supports": "CONNEX VITAL SIGNS MONITOR 6000 SERIES；2012-07-26；MWI；Welch Allyn",
+          "limitations": "结构化记录；未解析 Summary PDF"
+        },
+        {
+          "source_id": "A05-S06",
+          "title": "openFDA 510(k) K241411 — Welch Allyn Connex Spot Monitor / 901058",
+          "url": "https://api.fda.gov/device/510k.json?search=k_number:K241411&limit=1",
+          "publisher": "U.S. FDA / openFDA",
+          "source_type": "fda_510k",
+          "accessed_at": "2026-12-19",
+          "supports": "Welch Allyn Connex Spot Monitor / 901058；2024-12-20；MWI",
+          "limitations": "结构化记录；未解析 Summary PDF"
+        },
+        {
+          "source_id": "A05-S07",
+          "title": "openFDA 召回 Z-2006-2023 — Voalte Patient Safety 4.0 与 Centrella Bed 警报抑制",
+          "url": "https://api.fda.gov/device/recall.json?search=product_res_number:%22Z-2006-2023%22&limit=1",
+          "publisher": "U.S. FDA / openFDA",
+          "source_type": "fda_recall",
+          "accessed_at": "2026-12-19",
+          "supports": "Voalte Patient Safety V4.0.000–V4.0.401 与 Centrella Bed：安全/床离位监测可能进入永久警报抑制状态；2023-05-19",
+          "limitations": "召回记录不等于发生率"
+        },
+        {
+          "source_id": "A05-S08",
+          "title": "openFDA 召回 Z-1306-2022 — NaviCare/Voalte Nurse Call 无线集成取消呼叫",
+          "url": "https://api.fda.gov/device/recall.json?search=product_res_number:%22Z-1306-2022%22&limit=1",
+          "publisher": "U.S. FDA / openFDA",
+          "source_type": "fda_recall",
+          "accessed_at": "2026-12-19",
+          "supports": "NaviCare/Voalte Nurse Call 与第三方无线集成：按键呼叫在无线电话接听后被取消，不论优先级；2022-05-31",
+          "limitations": "召回记录不等于发生率"
+        },
+        {
+          "source_id": "A05-S09",
+          "title": "PubMed 34740876 — Evaluation of a contactless neonatal physiological monitor in Nairobi, Kenya",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/34740876/",
+          "publisher": "PubMed / NLM",
+          "source_type": "pubmed_article",
+          "accessed_at": "2026-12-19",
+          "supports": "EarlySense 床垫下无接触监测在肯尼亚新生儿中与 Masimo Rad-97+capnography 比较；多轮算法优化",
+          "limitations": "新生儿/低资源场景；仅摘要"
+        },
+        {
+          "source_id": "A05-S10",
+          "title": "PubMed 35197529 — Clinical feasibility of a contactless multiparameter continuous monitoring technology for neonates in Nairobi",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/35197529/",
+          "publisher": "PubMed / NLM",
+          "source_type": "pubmed_article",
+          "accessed_at": "2026-12-19",
+          "supports": "109 名新生儿、470 小时 EarlySense 数据；评估在线时间、事件检测与 HR/RR 准确性",
+          "limitations": "新生儿可行性研究；仅摘要"
+        },
+        {
+          "source_id": "A05-S11",
+          "title": "PubMed 34541771 — How is mobile health technology transforming physician-nurse collaboration?",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/34541771/",
+          "publisher": "PubMed / NLM",
+          "source_type": "pubmed_article",
+          "accessed_at": "2026-12-19",
+          "supports": "Voalte 移动应用：71 名护士、183 次查房事件；床边重叠率 50.3%，较 2018 基线提高 >20%",
+          "limitations": "横断面调查；不能证明患者结局"
+        },
+        {
+          "source_id": "A05-S12",
+          "title": "PubMed 27606394 — PubMed 27606394（记录不完整）",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/27606394/",
+          "publisher": "PubMed / NLM",
+          "source_type": "pubmed_article",
+          "accessed_at": "2026-12-19",
+          "supports": "检索命中但元数据不完整，未作为主要证据",
+          "limitations": "不完整记录"
+        },
+        {
+          "source_id": "A05-S13",
+          "title": "NICE Medtech Innovation Briefing — EarlySense for heart and respiratory monitoring and predicting patient deterioration",
+          "url": "https://www.nice.org.uk/advice/mib49/resources/earlysense-for-heart-and-respiratory-monitoring-and-predicting-patient-deterioration-pdf-63499174459333",
+          "publisher": "NICE (UK)",
+          "source_type": "hta_report",
+          "accessed_at": "2026-12-19",
+          "supports": "EarlySense 无接触心率/呼吸率连续监测与恶化预测的早期评估（2016-01-22）",
+          "limitations": "较早的评估；未纳入后续产品迭代"
+        },
+        {
+          "source_id": "A05-S14",
+          "title": "Hillrom Contact-Free Continuous Patient Monitoring 产品页",
+          "url": "https://www.hillrom.com/en/products/contact-free-continuous-monitoring/",
+          "publisher": "Hillrom / Baxter",
+          "source_type": "manufacturer_product_page",
+          "accessed_at": "2026-12-19",
+          "supports": "Centrella/病床无接触连续监测定位与用途说明",
+          "limitations": "厂商自述"
+        },
+        {
+          "source_id": "A05-S15",
+          "title": "Voalte Mobile 护理通信产品页",
+          "url": "https://www.hillrom.ca/fr/products/care-comms-mobile/",
+          "publisher": "Hillrom / Baxter",
+          "source_type": "manufacturer_product_page",
+          "accessed_at": "2026-12-19",
+          "supports": "Voalte 移动护理通信、报警与团队协作功能",
+          "limitations": "厂商自述；页面为法语"
+        },
+        {
+          "source_id": "A05-S16",
+          "title": "Hillrom Smart Device Connectivity 文档（EarlySense/Centrella 数据接入）",
+          "url": "https://carecommunications.hillrom.com/Digital_Health_Portal/_Dashboard/receiving_data_from_vitals_devices_ext.html",
+          "publisher": "Hillrom / Baxter",
+          "source_type": "manufacturer_documentation",
+          "accessed_at": "2026-12-19",
+          "supports": "Centrella Smart+ Bed 接收 EarlySense HR/RR 数据并转发至配置的出站连接",
+          "limitations": "技术文档；具体接口以现行文档为准"
+        }
+      ],
+      "limitations": [
+        "未获得 EarlySense 算法、床垫传递函数、Centrella/Voalte 状态机或原始临床数据",
+        "EarlySense 文献以新生儿/低资源场景为主；成人普通病房外推有限",
+        "Voalte 研究为横断面调查，不能证明因果/患者结局",
+        "召回记录不等于发生率；专利未做 FTO"
+      ],
+      "han_chars": 3070,
+      "reading_minutes": 8,
+      "related": [
+        "A04",
+        "A06"
+      ],
+      "provenance": {
+        "contributors": [
+          "HERMES 补研",
+          "Kimi Agent 001-A (index only)"
+        ],
+        "source_branch": "research/us-medtech-001-a",
+        "source_commit": "eb6cc94c"
+      }
+    },
+    {
+      "id": "A06",
+      "track": "A",
+      "title": "ZOLL：RBW 除颤、Real CPR Help 与院前复苏闭环",
+      "summary": "ZOLL 的除颤产品不能只用“焦耳数”来理解。它把除颤治疗、CPR 质量测量与反馈、按压期间 ECG 滤波、电池自检与事件记录组合成一个院前复苏闭环：RBW（Rectilinear Biphasic Waveform）是 ZOLL 自研的双相除颤波形；Real CPR Help 通过 OneStep CPR 电极采集按压深度/频率并提供实时反馈；",
+      "companies": [
+        "ZOLL",
+        "Asahi Kasei",
+        "Stryker",
+        "Philips",
+        "Comen"
+      ],
+      "technologies": [
+        "Rectilinear Biphasic Waveform",
+        "Real CPR Help",
+        "See-Thru CPR",
+        "OneStep electrodes",
+        "defibrillation",
+        "CPR feedback"
+      ],
+      "products": [],
+      "regulatory_ids": [
+        "K033474",
+        "K060559",
+        "K071025",
+        "K120907",
+        "P160015",
+        "P160022"
+      ],
+      "trials": [],
+      "patents": [
+        "US10912709",
+        "US12246187"
+      ],
+      "published_at": "2026-12-19",
+      "last_revised_at": "2026-12-19",
+      "version": "1.0",
+      "evidence_cutoff": "2026-12-19",
+      "year": "2026",
+      "status": "published",
+      "qc": {
+        "structural": "pass",
+        "evidence_verified": false,
+        "flags": [
+          "rebuilt_by_hermes",
+          "claim_spotcheck_pending"
+        ]
+      },
+      "html": "reports/A06.html",
+      "toc": [
+        {
+          "id": "s1",
+          "title": "1. 决策摘要",
+          "level": 2
+        },
+        {
+          "id": "s2",
+          "title": "2. 研究范围与方法",
+          "level": 2
+        },
+        {
+          "id": "s3",
+          "title": "3. 系统结构与工程原理",
+          "level": 2
+        },
+        {
+          "id": "s4",
+          "title": "3.1 RBW 与治疗链",
+          "level": 3
+        },
+        {
+          "id": "s5",
+          "title": "3.2 Real CPR Help 与 See-Thru CPR",
+          "level": 3
+        },
+        {
+          "id": "s6",
+          "title": "4. 监管代际与证据",
+          "level": 2
+        },
+        {
+          "id": "s7",
+          "title": "4.1 临床证据的边界",
+          "level": 3
+        },
+        {
+          "id": "s8",
+          "title": "5. 召回、失效模式与验证闭环",
+          "level": 2
+        },
+        {
+          "id": "s9",
+          "title": "6. 竞争与研发启示",
+          "level": 2
+        },
+        {
+          "id": "s10",
+          "title": "7. 研究局限",
+          "level": 2
+        },
+        {
+          "id": "s11",
+          "title": "8. 结论",
+          "level": 2
+        }
+      ],
+      "figures": [
+        {
+          "src": "assets/A06_system.svg",
+          "source": "HERMES 补研图示（据公开资料/报告数据）"
+        },
+        {
+          "src": "assets/A06_timeline.svg",
+          "source": "HERMES 补研图示（据公开资料/报告数据）"
+        },
+        {
+          "src": "assets/A06_evidence_matrix.svg",
+          "source": "HERMES 补研图示（据公开资料/报告数据）"
+        },
+        {
+          "src": "assets/A06_failure_modes.svg",
+          "source": "HERMES 补研图示（据公开资料/报告数据）"
+        }
+      ],
+      "pdf": "pdf/A06.pdf",
+      "sources": [
+        {
+          "source_id": "A06-S01",
+          "title": "openFDA 510(k) K033474 — ZOLL AED PLUS",
+          "url": "https://api.fda.gov/device/510k.json?search=k_number:K033474&limit=1",
+          "publisher": "U.S. FDA / openFDA",
+          "source_type": "fda_510k",
+          "accessed_at": "2026-12-19",
+          "supports": "ZOLL AED PLUS；2004-05-21；MKJ；Traditional",
+          "limitations": "结构化记录；未解析 Summary PDF"
+        },
+        {
+          "source_id": "A06-S02",
+          "title": "openFDA 510(k) K060559 — ZOLL R SERIES DEFIBRILLATOR",
+          "url": "https://api.fda.gov/device/510k.json?search=k_number:K060559&limit=1",
+          "publisher": "U.S. FDA / openFDA",
+          "source_type": "fda_510k",
+          "accessed_at": "2026-12-19",
+          "supports": "ZOLL R SERIES DEFIBRILLATOR；2006-08-17；MKJ；Traditional",
+          "limitations": "结构化记录；未解析 Summary PDF"
+        },
+        {
+          "source_id": "A06-S03",
+          "title": "openFDA 510(k) K071025 — ZOLL AEDPRO WITH SEE-THRU CPR",
+          "url": "https://api.fda.gov/device/510k.json?search=k_number:K071025&limit=1",
+          "publisher": "U.S. FDA / openFDA",
+          "source_type": "fda_510k",
+          "accessed_at": "2026-12-19",
+          "supports": "ZOLL AEDPRO WITH SEE-THRU CPR；2007-06-22；Special；MKJ",
+          "limitations": "结构化记录；未解析 Summary PDF"
+        },
+        {
+          "source_id": "A06-S04",
+          "title": "openFDA 510(k) K120907 — ZOLL R SERIES",
+          "url": "https://api.fda.gov/device/510k.json?search=k_number:K120907&limit=1",
+          "publisher": "U.S. FDA / openFDA",
+          "source_type": "fda_510k",
+          "accessed_at": "2026-12-19",
+          "supports": "ZOLL R SERIES；2012-09-25；MKJ；Traditional",
+          "limitations": "结构化记录；未解析 Summary PDF"
+        },
+        {
+          "source_id": "A06-S05",
+          "title": "openFDA PMA P160015 — ZOLL AED Plus / Fully Automatic AED Plus",
+          "url": "https://api.fda.gov/device/pma.json?search=pma_number:P160015&limit=40",
+          "publisher": "U.S. FDA / openFDA",
+          "source_type": "fda_pma",
+          "accessed_at": "2026-12-19",
+          "supports": "ZOLL AED Plus 的 PMA 及 29 条补充记录（至 2026）",
+          "limitations": "未逐条展开补充内容"
+        },
+        {
+          "source_id": "A06-S06",
+          "title": "openFDA PMA P160022（含 S013） — X Series / R Series / AED Pro 等",
+          "url": "https://api.fda.gov/device/pma.json?search=pma_number:P160022&limit=40",
+          "publisher": "U.S. FDA / openFDA",
+          "source_type": "fda_pma",
+          "accessed_at": "2026-12-19",
+          "supports": "P160022 多产品 PMA 家族；S013（2020-08-25）涉及 X Series/Propaq MD/X Series Advanced",
+          "limitations": "未逐条展开补充内容"
+        },
+        {
+          "source_id": "A06-S07",
+          "title": "openFDA 召回 Z-1206-2009 — ZOLL AED Plus 无法释放除颤能量",
+          "url": "https://api.fda.gov/device/recall.json?search=product_res_number:%22Z-1206-2009%22&limit=1",
+          "publisher": "U.S. FDA / openFDA",
+          "source_type": "fda_recall",
+          "accessed_at": "2026-12-19",
+          "supports": "AED Plus 可能无法释放除颤能量；通过软件升级周期自检监测电池充电性能（2009-02-12，Terminated）",
+          "limitations": "召回记录不等于发生率"
+        },
+        {
+          "source_id": "A06-S08",
+          "title": "Google Patents US12246187B2 — Method and apparatus for applying a rectilinear biphasic power waveform to a load",
+          "url": "https://patents.google.com/patent/US12246187B2/en",
+          "publisher": "Google Patents / USPTO",
+          "source_type": "patent",
+          "accessed_at": "2026-12-19",
+          "supports": "ZOLL 直线双相功率波形加载方法/装置；申请 2022-08-22",
+          "limitations": "仅技术方向线索；未做 FTO"
+        },
+        {
+          "source_id": "A06-S09",
+          "title": "Google Patents US10912709B2 — Hand mounted CPR chest compression monitor",
+          "url": "https://patents.google.com/patent/US10912709B2/en",
+          "publisher": "Google Patents / USPTO",
+          "source_type": "patent",
+          "accessed_at": "2026-12-19",
+          "supports": "手部佩戴胸外按压监测器；ZOLL；2021-02-09 授权",
+          "limitations": "仅技术方向线索；未做 FTO"
+        },
+        {
+          "source_id": "A06-S10",
+          "title": "ZOLL R Series ALS 操作手册（2023-08 版，PDF）",
+          "url": "https://legacy.zoll.com/-/media/product-manuals/r-series/15/9650-0912-15-sf_v.ashx",
+          "publisher": "ZOLL Medical",
+          "source_type": "user_manual",
+          "accessed_at": "2026-12-19",
+          "supports": "含 Real CPR Help、See-Thru CPR 章节；说明 OneStep CPR 电极与 ECG 自适应滤波",
+          "limitations": "厂商手册；具体参数以现行版本为准"
+        },
+        {
+          "source_id": "A06-S11",
+          "title": "PubMed 28115027 — Real-time visual feedback during training improves laypersons' CPR quality: a randomized controlled manikin study",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/28115027/",
+          "publisher": "PubMed / NLM",
+          "source_type": "pubmed_article",
+          "accessed_at": "2026-12-19",
+          "supports": "450 名公众随机分组；实时视觉反馈训练对模拟人 CPR 质量影响",
+          "limitations": "模拟人/培训；非 ZOLL 特定"
+        },
+        {
+          "source_id": "A06-S12",
+          "title": "PubMed 32918419 — Improving cardiopulmonary resuscitation performance using an audio-visual feedback device",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/32918419/",
+          "publisher": "PubMed / NLM",
+          "source_type": "pubmed_article",
+          "accessed_at": "2026-12-19",
+          "supports": "140 名急诊医护前后对照；视听反馈对按压速率/深度影响",
+          "limitations": "单臂前后研究；非 ZOLL 特定"
+        },
+        {
+          "source_id": "A06-S13",
+          "title": "PubMed 39376834 — Improving Cardiopulmonary Resuscitation Quality and Resuscitation Training by Using Real-Time Audiovisual-Assisted Devices",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/39376834/",
+          "publisher": "PubMed / NLM",
+          "source_type": "pubmed_article",
+          "accessed_at": "2026-12-19",
+          "supports": "视听反馈装置培训/质量改进综述性研究（2024）",
+          "limitations": "摘要；非患者结局"
+        },
+        {
+          "source_id": "A06-S14",
+          "title": "PubMed 26471882 — Does real-time objective feedback and competition improve performance and quality in manikin CPR training",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/26471882/",
+          "publisher": "PubMed / NLM",
+          "source_type": "pubmed_article",
+          "accessed_at": "2026-12-19",
+          "supports": "10 个欧洲 EMS 的模拟人 CPR 反馈/竞赛研究",
+          "limitations": "模拟人/培训；非 ZOLL 特定"
+        },
+        {
+          "source_id": "A06-S15",
+          "title": "PubMed 38681058 — Use of augmented and virtual reality in resuscitation training: a systematic review",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/38681058/",
+          "publisher": "PubMed / NLM",
+          "source_type": "pubmed_article",
+          "accessed_at": "2026-12-19",
+          "supports": "AR/VR 复苏培训系统综述（ILCOR 证据评估）",
+          "limitations": "培训技术综述；非 ZOLL 特定"
+        },
+        {
+          "source_id": "A06-S16",
+          "title": "PubMed 检索：Real CPR Help / ORBIT wearable defibrillator",
+          "url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term=Real%20CPR%20Help%20feedback%20resuscitation&retmode=json",
+          "publisher": "NCBI / PubMed",
+          "source_type": "pubmed_query",
+          "accessed_at": "2026-12-19",
+          "supports": "检索 CPR 反馈与 ORBIT 相关文献，未找到可核验的 ORBIT 细节",
+          "limitations": "检索结果不等于系统综述"
+        }
+      ],
+      "limitations": [
+        "未获得 RBW 电路/波形参数、See-Thru CPR 滤波系数、OneStep 传感器设计",
+        "未检索到可核验的 ORBIT 细节；文献以 CPR 培训/模拟人研究为主",
+        "未证明 Real CPR Help/See-Thru CPR 对患者生存的独立获益",
+        "召回记录不等于发生率；专利未做 FTO"
+      ],
+      "han_chars": 2528,
+      "reading_minutes": 6,
+      "related": [
+        "A05"
       ],
       "provenance": {
         "contributors": [
