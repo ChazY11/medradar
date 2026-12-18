@@ -146,6 +146,11 @@ class PreprintAdapter:
 
 
 _TAG = re.compile(r"</?[A-Za-z][^>]*>")
+#: Inline markup that sits *inside* a word on both servers - ``2<sup>nd</sup>-line``,
+#: ``<i>Escherichia coli</i>``. Collapsed to nothing so the word survives whole; block-ish tags
+#: are handled by ``_TAG`` and become a space so two words on either side cannot be joined.
+_INLINE_TAG = re.compile(
+    r"</?(?:i|b|u|em|strong|sup|sub|span|scp|sc|tt|small|var|code)(?:\s[^>]*)?>", re.IGNORECASE)
 _ZERO_WIDTH = re.compile(r"[\u200b\u200c\u200d\ufeff]")
 
 
@@ -156,9 +161,12 @@ def _plain(value: Any) -> str:
     titles and abstracts carry entities (``&amp;``) or markup. Nothing downstream cleans them
     again - a tag or entity would be stored verbatim in ``observation.title``/``text`` and
     quoted back to the reader, and a search for ``B`` would miss ``&amp;``. Only tags that
-    start with a letter are stripped, so ``<=0.5`` and ``>=32`` survive.
+    start with a letter are stripped, so ``<=0.5`` and ``>=32`` survive. Inline tags vanish
+    into nothing rather than becoming a space: ``2<sup>nd</sup>-line`` has to stay the single
+    word ``2nd-line`` or a search for it misses the record.
     """
     text = html.unescape(str(value or ""))
+    text = _INLINE_TAG.sub("", text)
     text = _TAG.sub(" ", text)
     text = _ZERO_WIDTH.sub("", text)
     return " ".join(text.split())
