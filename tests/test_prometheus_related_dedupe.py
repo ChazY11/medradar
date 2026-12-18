@@ -40,3 +40,34 @@ def test_related_events_dedupe_across_name_variants(tmp_path):
     assert related.status == PRESENT
     assert "1 条监管审批事件" in " ".join(related.facts)
     assert related.evidence[0]["rows"] == 1
+
+
+def test_related_hits_globally_newest_first(tmp_path):
+    radar = tmp_path / "radar.db"
+    con = sqlite3.connect(radar)
+    con.execute("CREATE TABLE intel_event (event_id TEXT, event_type TEXT, title TEXT, summary TEXT, status TEXT,"
+                " event_date TEXT, source_published_at TEXT, first_detected_at TEXT, importance REAL, confidence REAL,"
+                " source_id TEXT, entities_json TEXT, evidence_json TEXT, extra_json TEXT, updated_at TEXT)")
+    for eid, et, title, date, ents in [
+        ("ev_src", "safety_event", "Alpha Medical recall", "2026-12-10", [{"name": "Alpha Medical", "role": "manufacturer"}, {"name": "Beta Medical", "role": "manufacturer"}]),
+        ("ev_a", "regulatory_approval", "Alpha Medical 获 PMA 批准 P1", "2026-12-01", []),
+        ("ev_b", "regulatory_approval", "Beta Medical 获 PMA 批准 P2", "2026-12-10", []),
+    ]:
+        con.execute("INSERT INTO intel_event VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                    (eid, et, title, "", "announced", date, date, date + "T00:00:00+00:00", 0.6, 0.8, "src",
+                     json.dumps(ents), "[]", "{}", date))
+    con.commit(); con.close()
+    reference = tmp_path / "reference.db"
+    ref = sqlite3.connect(reference)
+    ref.executescript("""
+      CREATE TABLE pma_approval(pma_number TEXT, supplement_number TEXT DEFAULT '', applicant TEXT,
+        trade_name TEXT, generic_name TEXT, product_code TEXT, decision_date TEXT, device_class TEXT);
+      CREATE TABLE product_name(k_number TEXT PRIMARY KEY, name TEXT, section TEXT, evidence TEXT, extracted_at TEXT);
+      CREATE TABLE paper_device_link(brand TEXT, company TEXT, paper_id TEXT, pmid TEXT, title TEXT, year TEXT,
+        match_level TEXT, source TEXT, query TEXT, fetched_at TEXT);
+      CREATE TABLE bulk_patent_assignee(patent_id TEXT, organization TEXT, organization_norm TEXT);
+    """)
+    ref.commit(); ref.close()
+    record = event_research(radar, reference, "ev_src")
+    related = {s.section_id: s for s in record.sections}["related_regulatory"]
+    assert related.facts[1].startswith("2026-12-10") and related.facts[2].startswith("2026-12-01")
