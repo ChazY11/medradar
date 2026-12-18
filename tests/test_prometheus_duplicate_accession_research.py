@@ -13,9 +13,7 @@ sys.path.insert(0, str(ROOT / "tools" / "ops"))
 from retire_duplicate_event_research import duplicate_losers, retire  # noqa: E402
 
 
-def _db(tmp_path):
-    path = tmp_path / "radar.db"
-    con = sqlite3.connect(path)
+def _seed_events(con):
     con.execute("CREATE TABLE intel_event (event_id TEXT, event_type TEXT, title TEXT, summary TEXT, event_date TEXT,"
                 " first_detected_at TEXT, importance REAL, confidence REAL, entities_json TEXT, evidence_json TEXT,"
                 " source_id TEXT, extra_json TEXT)")
@@ -28,6 +26,12 @@ def _db(tmp_path):
          json.dumps({"accession": "ACC-1", "counterparty": "Barclays"})),
     ]
     con.executemany("INSERT INTO intel_event VALUES (?,?,?,?,?,?,?,?,?,?,?,?)", rows)
+
+
+def _db(tmp_path):
+    path = tmp_path / "radar.db"
+    con = sqlite3.connect(path)
+    _seed_events(con)
     con.execute("CREATE TABLE research_report (report_id TEXT, kind TEXT, subject TEXT, title TEXT, generated_at TEXT,"
                 " sections TEXT, facts_count INTEGER, gaps_count INTEGER, evidence_count INTEGER)")
     con.execute("CREATE TABLE research_task (task_id TEXT, kind TEXT, subject TEXT, state TEXT)")
@@ -65,3 +69,45 @@ def test_retire_duplicate_research_keeps_intel_event_and_backs_up_deleted_rows(t
     assert con.execute("SELECT count(*) FROM research_task WHERE subject='ev_late'").fetchone()[0] == 0
     con.close()
 
+
+
+def test_statistics_counts_a_duplicate_accession_row_apart(tmp_path):
+    """The audit readout must count the same population the queue takes.
+
+    `candidates(include_strategic=True)` researches only the earliest event per
+    `(source_id, accession)`. On the two-row fixture that is one candidate, so `statistics`
+    must report `strategic: 1` and put the second extraction in `duplicate_accession` rather
+    than claiming research work the queue will never take.
+    """
+    from medradar.radar.research_tasks import statistics
+
+    db = _db(tmp_path)
+    found = candidates(db, limit=50, since_days=90, include_strategic=True)
+    stats = statistics(db, since_days=90)
+    assert [c["subject"] for c in found] == ["ev_early"]
+    assert stats["events"] == 2, stats
+    assert stats["with_subject"] == 0, stats
+    assert stats["strategic"] == 1, stats
+    assert stats["duplicate_accession"] == 1, stats
+    assert stats["no_subject"] == 1, stats
+    assert stats["researchable_rate"] == 0.5, stats
+
+
+def test_research_audit_names_the_duplicate_extraction_rows(tmp_path, capsys):
+    from types import SimpleNamespace
+
+    from medradar.radar.cli import cmd_research_audit
+
+    from medradar.radar import research_queue
+
+    path = tmp_path / "radar.db"
+    research_queue.connect(str(path)).close()  # the real queue schema, which has `priority`
+    con = sqlite3.connect(path)
+    _seed_events(con)
+    con.commit()
+    con.close()
+    code = cmd_research_audit(SimpleNamespace(data_dir=str(tmp_path), days=90, json=False))
+    out = capsys.readouterr().out
+    assert code == 0
+    assert "1 条是同一份披露的重复抽取行" in out, out
+    assert "可研究合计 1 条" in out, out

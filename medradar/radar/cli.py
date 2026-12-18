@@ -1183,6 +1183,9 @@ def cmd_research_audit(args) -> int:
         print(f"  另有 {stats['strategic']:,} 条无提交号但可进入事件研究（event_research）；"
               f"可研究合计 {stats['with_subject'] + stats['strategic']:,} 条"
               f"（{stats['researchable_rate']:.1%}），无法下钻 {stats['no_subject']:,} 条")
+        if stats.get("duplicate_accession"):
+            print(f"  其中 {stats['duplicate_accession']:,} 条是同一份披露的重复抽取行"
+                  "（队列只研究最早一行），不计入可研究")
         for kind, count in sorted(stats["by_kind"].items(), key=lambda kv: -kv[1]):
             print(f"  {kind:<22s}{count:>6d}")
         queue = stats["queue"]
