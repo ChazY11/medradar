@@ -18,6 +18,7 @@ value or an explicit unknown. In particular:
 
 from __future__ import annotations
 
+import shutil
 import statistics
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -331,6 +332,37 @@ def _check(check_id: str, status: str, severity: str, detail: str, **observed: A
             "observed": observed}
 
 
+def _disk_space(ledger: ObservationLedger) -> dict[str, Any]:
+    """Free space where the ledger lives. A full disk stops every write while pages keep serving."""
+    raw = str(getattr(ledger, "path", "") or ".")
+    probe = Path(raw).resolve()
+    if not probe.exists():
+        probe = probe.parent
+    if not probe.exists():
+        probe = Path(".")
+    try:
+        usage = shutil.disk_usage(str(probe))
+    except Exception as error:  # noqa: BLE001 - an unmeasurable disk is reported, never assumed healthy
+        return _check("disk_space", UNDETERMINED, SEVERITY_MAJOR,
+                      f"Could not measure free disk space for {probe}: {error}", path=str(probe))
+    total = max(int(usage.total), 1)
+    free = int(usage.free)
+    free_gb = free / (1024 ** 3)
+    free_ratio = free / total
+    observed = {"path": str(probe), "free_bytes": free, "total_bytes": int(usage.total),
+                "free_ratio": round(free_ratio, 4), "free_gb": round(free_gb, 2)}
+    if free_ratio < 0.05 or free_gb < 1.0:
+        return _check("disk_space", FAIL, SEVERITY_CRITICAL,
+                      f"Only {free_gb:.1f} GiB ({free_ratio:.1%}) free on {probe}; writes can fail.",
+                      **observed)
+    if (free_ratio < 0.10 and free_gb < 10.0) or free_gb < 2.0:
+        return _check("disk_space", WARN, SEVERITY_MAJOR,
+                      f"Disk is {1 - free_ratio:.1%} used, {free_gb:.1f} GiB free on {probe}; "
+                      "clean up before it fills.", **observed)
+    return _check("disk_space", PASS, SEVERITY_MAJOR,
+                  f"{free_gb:.1f} GiB ({free_ratio:.1%}) free on {probe}.", **observed)
+
+
 def _seconds_since(value: Any, now: datetime) -> float | None:
     moment = _parse(value)
     return None if moment is None else (now - moment).total_seconds()
@@ -527,7 +559,7 @@ def health_checks(ledger: ObservationLedger, sources: list[dict[str, Any]],
     """
     now = now or _now()
     checks: list[dict[str, Any]] = [_ledger_writable(ledger), _upstream_lag(ledger, now),
-                                    _source_throughput(ledger, now),
+                                    _source_throughput(ledger, now), _disk_space(ledger),
                                     # 反向检验结果与 upstream_lag 同目录：都在台账目录下的一个 JSON 里。
                                     _coverage_trust(Path(str(getattr(ledger, "path", ""))).parent
                                                     / "coverage_proof.json", now,
