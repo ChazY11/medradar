@@ -317,11 +317,20 @@ def render_index(rows: list[dict[str, Any]], *, total: int | None = None, needle
         facts = int(row.get("facts_count") or 0)
         gaps = int(row.get("gaps_count") or 0)
         evidence = int(row.get("evidence_count") or 0)
+        event_label = ""
+        event_type = str(row.get("event_type") or "")
+        if event_type:
+            try:
+                from .research_pages import EVENT_TYPE_LABELS
+                event_label = EVENT_TYPE_LABELS.get(event_type, event_type)
+            except Exception:  # noqa: BLE001 - the list must render without the filter labels
+                event_label = event_type
+        badge = f'<span class="tag">{_esc(event_label)}</span>' if event_label else ""
         search = _esc(f"{subject} {title}".lower())
         items.append(f'''<article class="research-index-row" data-search="{search}" data-evidence="{evidence}" data-gaps="{gaps}">
 <a class="research-index-title" href="/research/{_esc(subject)}"><code>{_esc(subject)}</code>
 <h2>{_esc(title)}</h2></a>
-<div class="research-index-row-meta"><span>生成于 {_esc(row.get("generated_at") or "未标明")}</span>
+<div class="research-index-row-meta">{badge}<span>生成于 {_esc(row.get("generated_at") or "未标明")}</span>
 <span>{facts} 条事实</span><span>{evidence} 条证据索引</span><span class="research-index-gap">{gaps} 个分节有缺口</span></div>
 <a class="research-index-open" href="/research/{_esc(subject)}" aria-label="阅读 {_esc(subject)}">读档案 →</a>
 </article>''')
