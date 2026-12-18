@@ -148,6 +148,28 @@ def index_body(root: str | Path | None = None, *, q: str = '', track: str = '', 
     # summary strip
     latest = max((_year(r) for r in rows if _year(r)), default='—')
     head += ('<p class="small muted">已发布 <b>' + str(len(rows)) + '</b> 份深度研究报告 · 覆盖 <b>' + str(len(f['tracks'])) + '</b> 个方向 · 最新证据年份 ' + _esc(latest) + '</p>')
+    # SHOWCASE-001: research tracks are one click away, and flagship reports are visible before the long list.
+    if not active_filters:
+        tabs = ['<a class="on" href="' + _esc(_library_href()) + '">全部 <span>' + str(len(rows)) + '</span></a>']
+        for key, n in f['tracks']:
+            tabs.append('<a href="' + _esc(_library_href(track=key)) + '">' + _esc(TRACK_LABELS.get(key, key)) + ' <span>' + str(n) + '</span></a>')
+        head += '<nav class="library-tabs" aria-label="研究方向">' + ''.join(tabs) + '</nav>'
+        by_id = {str(r.get('id') or ''): r for r in rows}
+        featured = []
+        for fid in ('D01', 'A01', 'B04', 'E01'):
+            r = by_id.get(fid)
+            if not r:
+                continue
+            summary = str(r.get('summary') or '')
+            if len(summary) > 96:
+                summary = summary[:96] + '…'
+            featured.append('<a class="feature-card" href="/library/' + quote(fid, safe='') + '">'
+                            '<span class="feature-kicker">' + _esc(fid) + ' · ' + _esc(TRACK_LABELS.get(str(r.get('track') or ''), '')) + '</span>'
+                            '<b>' + _esc(r.get('title') or fid) + '</b>'
+                            '<span class="feature-sum">' + _esc(summary) + '</span>'
+                            '<span class="feature-go">阅读报告 →</span></a>')
+        if featured:
+            head += '<div class="library-featured"><div class="showcase-section-kicker">旗舰报告 · 从证据到决策</div><div class="feature-grid">' + ''.join(featured) + '</div></div>'
 
     # filter form: one GET form, zero JavaScript
     options_track = ''.join(_option(k, TRACK_LABELS[k] + '（' + str(n) + '）', track) for k, n in f['tracks'])

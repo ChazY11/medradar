@@ -87,8 +87,10 @@ def test_the_nav_leads_with_the_desk():
     """
     page = _home()
     nav = page[page.find("<nav>"):page.find("</nav>")]
-    assert nav.index('href="/daily"') < nav.index('href="/intel"') < nav.index('href="/"')
-    assert "每日情报" in nav and "深度报道" in nav
+    # SHOWCASE-001: 首页 first, then 每日情报, 研究中心, 产品与企业; 深度报道 lives in 更多.
+    assert nav.index('href="/"') < nav.index('href="/daily"') < nav.index('href="/library"') < nav.index('href="/directory"') < nav.index('href="/intel"')
+    for label in ("首页", "每日情报", "研究中心", "产品与企业", "深度报道"):
+        assert label in nav, label
 
 
 def test_the_tracking_block_reports_what_it_read(with_briefs):
