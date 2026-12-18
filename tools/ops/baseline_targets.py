@@ -86,6 +86,85 @@ def names_a_company(name: object) -> bool:
     return True
 
 
+#: 月份全称/缩写。抽取器会把「时间短语」当标的：`in September 2020`、`on January 1`——它们不是公司，
+#: 但通过了 `names_a_company`（`September`、`January` 都是大写开头的专名形态）。
+_MONTHS = frozenset({
+    "january", "february", "march", "april", "may", "june", "july", "august", "september", "october",
+    "november", "december", "jan", "feb", "mar", "apr", "jun", "jul", "aug", "sep", "sept", "oct", "nov", "dec",
+})
+
+#: 行首的限定语（不分大小写剥掉）：`privately held Cubicure GmbH`。
+_LEADING_NOISE = ("privately held", "privately-held", "privately owned", "publicly traded", "publicly-held")
+
+#: 行首介词（**只剥小写的**）：`in September 2020`、`on January 1`。大写的 `In …` 可能是公司名，不剥。
+_LEADING_PREPOSITIONS = ("in ", "on ", "by ", "from ", "during ", "under ", "since ", "until ", "as of ")
+
+#: 尾部从句的起点：`Hillrom for a purchase price of $10`、`AMF Medical under the terms`、
+#: `MediFox-Dan Investment GmbH and its subs`。切到这些词之前为止。
+_CLAUSE_BREAKS = (" for ", " under the terms", " pursuant to", " in connection with", " including ",
+                  " as part of", ", which", " and its subs")
+
+
+def clean_target_name(name: object) -> str:
+    """把一个抽出来的「标的名」修剪成实体名：去掉行首限定语与尾部从句，只做形态修剪，不猜。
+
+    实测（2026-12-18，把基准的申报窗口从 3 份季报放到 8 份季报 + 3 份年报之后，33 条里至少 6 条是这种）：
+
+        privately held Cubicure GmbH for total purchase price of …   ->  Cubicure GmbH
+        AMF Medical under the terms                                  ->  AMF Medical
+        Hillrom for a purchase price of $10 …                        ->  Hillrom
+        in September 2020 / on January 1                             ->  ``（时间短语，不是公司）
+
+    为什么这关系到目标函数：这些行留在分母里，每一条都**永远匹配不上**（事件库里不会有标的名叫
+    `in September 2020`），于是发现率被自己基准的噪声压低——与 2026-12-18 上一轮那 4 条句子碎片同一个病。
+
+    修完仍要过 `names_a_company`：`the product rights` 这种整串小写的句子没有被这里改成公司名。
+    """
+    text = " ".join(str(name or "").replace("\u2019", "'").split())
+    text = text.strip(" .,;:\"\u201c\u201d\u2018\u2019()[]")
+    if not text:
+        return ""
+    changed = True
+    while changed and text:
+        changed = False
+        lowered = text.lower()
+        for prefix in _LEADING_NOISE:
+            if lowered.startswith(prefix):
+                text = text[len(prefix):].strip(" .,;:-\u2014")
+                changed = True
+                break
+        if changed:
+            continue
+        for prefix in _LEADING_PREPOSITIONS:  # 小写才剥：`In Vivo Therapeutics` 不被动
+            if text.startswith(prefix):
+                remainder = text[len(prefix):].strip(" .,;:-")
+                head = next((word.strip(_TRIM) for word in _WORD_SPLIT.split(remainder)
+                             if word.strip(_TRIM)), "")
+                if not head or head.lower() in LEADING_FUNCTION_WORDS:
+                    # `by the Company`、`from the NuVasive Merger`：剥掉介词**后面还是虚词开头**，
+                    # 那就是句子碎片，不是公司名。返回 `` 让 `names_a_company` 挡住它——
+                    # 不修这一条，`by the Company` 会被修成 `the Company`，而下游那条「冠词后面是专名就收下」
+                    # 的规则（为 `The Cooper Companies` 开的）会把它当成公司名收进分母（2026-12-18 实测 3 条）。
+                    return ""
+                text = remainder
+                changed = True
+                break
+    lowered = text.lower()
+    for marker in _CLAUSE_BREAKS:
+        index = lowered.find(marker)
+        if index > 0:
+            text = text[:index].strip(" .,;:-\u2014")
+            lowered = text.lower()
+    words = [word.strip(_TRIM) for word in _WORD_SPLIT.split(text) if word.strip(_TRIM)]
+    if not words:
+        return ""
+    if words[0].lower() in _MONTHS:  # `September 2020`、`January 1`——时间短语，不是对手方
+        return ""
+    if all(word.isdigit() for word in words):
+        return ""
+    return text
+
+
 def target_key(name: object) -> str:
     """去重键：小写、剥掉公司后缀与尾部限定语，压掉多余空格。
 
@@ -144,6 +223,49 @@ def same_deal_rows(company_a: object, target_a: object, date_a: object,
     if _company_key(company_a) != _company_key(company_b) or not _company_key(company_a):
         return False
     return same_target(target_a, target_b) and same_deal(date_a, date_b)
+
+
+def ambiguous_deals(deals: list[list[dict]]) -> list[list[list[dict]]]:
+    """同一收购方、事件日期相差 ≤`DEAL_WINDOW_DAYS`、但**不是**同一笔（标的名不是同一家）——机器判不了。
+
+    这些组**不进发现率的分母**，也不算我们的漏报，而是单列一节要人判：它们要么是同一笔交易在两个申报里
+    写了两个不同的对手方名（实测 2026-12-18：`Haemonetics → Advanced Cooling Therapy` 与
+    `Haemonetics → Attune Medical` 同为 2024-03-05，Attune Medical 正是 Advanced Cooling Therapy 改名后的公司），
+    要么真是同一家的两笔交易。把机器猜的结果放进分母，发现率就是编的；
+    把它们当两笔算，分母就虚增一倍。`deals` 是 `baseline_audit.group_deals()` 的输出（一组 = 一笔）。
+
+    有一方没有事件日期时判不了，**不**并成一组——宁可多算一笔，也不要凭缺失的日期把两笔并成一笔。
+    """
+    parent = list(range(len(deals)))
+
+    def find(index: int) -> int:
+        while parent[index] != index:
+            parent[index] = parent[parent[index]]
+            index = parent[index]
+        return index
+
+    def union(first: int, second: int) -> None:
+        root_first, root_second = find(first), find(second)
+        if root_first != root_second:
+            parent[max(root_first, root_second)] = min(root_first, root_second)
+
+    for first in range(len(deals)):
+        head_first = deals[first][0]
+        for second in range(first + 1, len(deals)):
+            head_second = deals[second][0]
+            if _company_key(head_first.get("company")) != _company_key(head_second.get("company")):
+                continue
+            if not _company_key(head_first.get("company")):
+                continue
+            date_a, date_b = head_first.get("event_date"), head_second.get("event_date")
+            if not date_a or not date_b:
+                continue
+            if same_deal(date_a, date_b):  # 名字相同的同一笔早已被 group_deals 并掉了，剩下的是不同对手方
+                union(first, second)
+    clusters: dict[int, list[list[dict]]] = {}
+    for index, deal in enumerate(deals):
+        clusters.setdefault(find(index), []).append(deal)
+    return [group for group in clusters.values() if len(group) > 1]
 
 
 def _company_key(name: object) -> str:

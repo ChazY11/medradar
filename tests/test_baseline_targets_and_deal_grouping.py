@@ -231,15 +231,131 @@ def test_fragments_are_not_in_the_denominator_and_not_reported_as_misses(tmp_pat
     assert "漏报 1 条" in out, f"only the real deal is our miss:\n{out}"
 
 
+# --- 标的名修剪：clean_target_name ----------------------------------------
+
+def test_clean_strips_leading_qualifiers_and_trailing_clauses():
+    assert bt.clean_target_name(
+        "privately held Cubicure GmbH for total purchase price of $10.0 million") == "Cubicure GmbH"
+    assert bt.clean_target_name("AMF Medical under the terms") == "AMF Medical"
+    assert bt.clean_target_name("Hillrom for a purchase price of $10.0 million") == "Hillrom"
+    assert bt.clean_target_name("MediFox-Dan Investment GmbH and its subs") == "MediFox-Dan Investment GmbH"
+    assert bt.clean_target_name("  AMF   Medical  ") == "AMF Medical"
+
+
+def test_clean_returns_empty_for_time_phrases_and_sentence_fragments():
+    for phrase in ("in September 2020", "on January 1", "September 2020", "by the Company",
+                   "from the NuVasive Merger", "the product rights", "by a third party", "", None):
+        cleaned = bt.clean_target_name(phrase)
+        assert cleaned == "" or bt.names_a_company(cleaned) is False, (phrase, cleaned)
+
+
+def test_clean_does_not_touch_a_real_name_that_starts_with_an_uppercase_preposition():
+    assert bt.clean_target_name("In Vivo Therapeutics") == "In Vivo Therapeutics"
+    assert bt.clean_target_name("The Cooper Companies") == "The Cooper Companies"
+    assert bt.clean_target_name("Advanced Cooling Therapy") == "Advanced Cooling Therapy"
+
+
+def test_build_clean_trims_the_target_and_drops_time_phrases():
+    rows = [
+        {"company": "Baxter International", "target": "privately held Cubicure GmbH for total purchase price of $10",
+         "event_date": "2024-01-08"},
+        {"company": "Teleflex", "target": "in September 2020", "event_date": "2020-09-01"},
+        {"company": "Teleflex", "target": "Hillrom for a purchase price of $10.0 million", "event_date": "2021-02-01"},
+    ]
+    cleaned = bb._clean(rows)
+    assert {(r["company"], r["target"]) for r in cleaned} == {
+        ("Baxter International", "Cubicure GmbH"),
+        ("Teleflex", "Hillrom"),
+    }, cleaned
+    assert len(cleaned) == 2, cleaned
+
+
+def test_the_audit_cleans_the_target_on_read(tmp_path, capsys):
+    """旧文件里留着 `privately held …` 的行，读入后按修剪过的名字匹配并显示，不是永远漏报。"""
+    rows = [{"company": "iRhythm Holdings", "target": "privately held Vital Connect", "event_date": "2026-10-05",
+             "split": "holdout"}]
+    events = [{"event_id": "e1", "event_date": "2026-10-05", "published": "2026-10-05T00:00:00+00:00",
+               "detected": "2026-10-05T03:00:00+00:00", "acquirer": "iRhythm Holdings",
+               "target": "Vital Connect"}]
+    out = _run(tmp_path, rows, events, capsys)
+    assert "1/1" in out.replace(" ", ""), out
+    assert "100.0%" in out, out
+
+
+# --- 判不了的两笔：同一收购方、同一窗口、不同标的名 -------------------------
+
+def test_ambiguous_deals_are_paired_by_acquirer_and_window_only():
+    deals = [
+        [{"company": "Haemonetics", "target": "Advanced Cooling Therapy", "event_date": "2024-03-05"}],
+        [{"company": "Haemonetics", "target": "Attune Medical", "event_date": "2024-03-05"}],
+        [{"company": "Haemonetics", "target": "Vivasure Medical", "event_date": "2025-08-01"}],
+    ]
+    clusters = bt.ambiguous_deals(deals)
+    assert len(clusters) == 1, clusters
+    assert sorted(group[0]["target"] for group in clusters[0]) == ["Advanced Cooling Therapy", "Attune Medical"]
+
+
+def test_ambiguous_deals_do_not_guess_when_a_date_is_missing():
+    deals = [
+        [{"company": "Haemonetics", "target": "Advanced Cooling Therapy", "event_date": ""}],
+        [{"company": "Haemonetics", "target": "Attune Medical", "event_date": "2024-03-05"}],
+    ]
+    assert bt.ambiguous_deals(deals) == []
+
+
+def test_undecidable_deals_stay_out_of_the_denominator_and_are_named(tmp_path, capsys):
+    """Haemonetics 2024-03-05 的两个标的名：机器判不了是同一笔（改名）还是两笔，不进分母。"""
+    rows = [
+        {"company": "Haemonetics", "target": "Advanced Cooling Therapy", "event_date": "2024-03-05",
+         "split": "holdout"},
+        {"company": "Haemonetics", "target": "Attune Medical", "event_date": "2024-03-05", "split": "holdout"},
+        {"company": "iRhythm Holdings", "target": "Vital Connect", "event_date": "2026-10-05", "split": "holdout"},
+    ]
+    events = [{"event_id": "e1", "event_date": "2026-10-05", "published": "2026-10-05T00:00:00+00:00",
+               "detected": "2026-10-05T03:00:00+00:00", "acquirer": "iRhythm Holdings",
+               "target": "Vital Connect"}]
+    out = _run(tmp_path, rows, events, capsys)
+
+    assert "1/1" in out.replace(" ", ""), f"the undecidable pair must not be in the denominator:\n{out}"
+    assert "1/3" not in out.replace(" ", ""), out
+    assert "100.0%" in out, out
+    assert "判不了的交易 2 笔" in out, out
+    assert "Advanced Cooling Therapy" in out and "Attune Medical" in out, (
+        f"both spellings must be named so a human can decide:\n{out}")
+    assert out.split("发现率")[1].split("判不了")[0].count("漏报") == 0, (
+        f"an undecidable deal is not our miss:\n{out}")
+
+
+def test_two_real_deals_far_apart_in_time_both_stay_in_the_denominator(tmp_path, capsys):
+    rows = [
+        {"company": "Merit Medical Systems", "target": "View Point", "event_date": "2025-12-01", "split": "holdout"},
+        {"company": "Merit Medical Systems", "target": "View Point Medical", "event_date": "2026-04-01",
+         "split": "holdout"},
+    ]
+    out = _run(tmp_path, rows, [], capsys)
+    assert "0/2" in out.replace(" ", ""), out
+    assert "判不了" not in out, out
+
+
 # --- 判据只写一份 -----------------------------------------------------------
 
 def test_the_rule_is_imported_by_both_sides_not_copied():
     audit = (TOOLS / "baseline_audit.py").read_text(encoding="utf-8")
     build = (TOOLS / "build_baseline.py").read_text(encoding="utf-8")
-    for text, name in ((audit, "baseline_audit"), (build, "build_baseline")):
-        assert "from baseline_targets import names_a_company, same_deal_rows" in text, (
-            f"{name} must import the shared rule, not keep a second copy")
+    for text, name, symbols in (
+        (audit, "baseline_audit", ("ambiguous_deals", "clean_target_name", "names_a_company", "same_deal_rows")),
+        (build, "build_baseline", ("clean_target_name", "names_a_company", "same_deal_rows")),
+    ):
+        imported = text.split("from baseline_targets import", 1)
+        assert len(imported) == 2, f"{name} must import the shared rule, not keep a second copy"
+        head = imported[1].split(")", 1)[0]
+        for symbol in symbols:
+            assert symbol in head, f"{name} must import {symbol} from baseline_targets"
     assert "LEADING_FUNCTION_WORDS" not in audit and "LEADING_FUNCTION_WORDS" not in build, (
         "the word list must live in baseline_targets only")
+    assert "def clean_target_name" not in audit and "def clean_target_name" not in build, (
+        "the cleaner must live in baseline_targets only")
     assert ba.names_a_company is bt.names_a_company
     assert ba.same_deal_rows is bt.same_deal_rows
+    assert ba.ambiguous_deals is bt.ambiguous_deals
+    assert ba.clean_target_name is bt.clean_target_name
