@@ -10,9 +10,12 @@ from medradar.radar.research import _looks_like_placeholder_entity, event_resear
 def test_placeholder_entity_rules():
     for junk in ("by the Company", "pursuant", "all", "technology", "the assets",
                  "certain assets", "from Life Molecular Imaging", "inventory was fully amortized",
-                 "Intangible Assets The Company records goodwill when consideration paid"):
+                 "Intangible Assets The Company records goodwill when consideration paid",
+                 "entities since the acquisition date", "the issued share capital", "the IRRA flow product"):
         assert _looks_like_placeholder_entity(junk), junk
-    for good in ("Lantheus", "Cerveau", "icometrix NV", "Boston Scientific", "Johnson & Johnson"):
+    for good in ("Lantheus", "Cerveau", "icometrix NV", "Boston Scientific", "Johnson & Johnson",
+                 "The University Of Liverpool", "The Binding Site Group , Ltd.",
+                 "The Belport Company Inc., DBA Gingi-Pak"):
         assert not _looks_like_placeholder_entity(good), good
 
 

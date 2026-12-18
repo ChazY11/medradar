@@ -70,4 +70,5 @@ def test_related_hits_globally_newest_first(tmp_path):
     ref.commit(); ref.close()
     record = event_research(radar, reference, "ev_src")
     related = {s.section_id: s for s in record.sections}["related_regulatory"]
+    assert "按名称「Alpha Medical、Beta Medical」匹配到 2 条" in related.facts[0]
     assert related.facts[1].startswith("2026-12-10") and related.facts[2].startswith("2026-12-01")

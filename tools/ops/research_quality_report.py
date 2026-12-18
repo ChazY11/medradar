@@ -46,12 +46,56 @@ def build_report(radar_db: str) -> dict:
     return report
 
 
+def _number(item: dict, key: str) -> int:
+    value = item.get(key)
+    if value is None:
+        value = item.get(key.replace("_total", ""))
+    try:
+        return int(value or 0)
+    except (TypeError, ValueError):
+        return 0
+
+
+def diff_reports(current: dict, baseline: dict) -> dict:
+    """Deltas of current quality report versus a saved baseline (handles facts vs facts_total keys)."""
+    out: dict = {"summary": {}, "event_types": {}, "sections": {}}
+    for name in ("all", "device", "event"):
+        cur = current.get(name) or {}
+        base = baseline.get(name) or {}
+        out["summary"][name] = {
+            key + "_delta": _number(cur, key) - _number(base, key)
+            for key in ("records", "facts_total", "gaps_total", "evidence_total")
+        }
+        cur_sections = {str(s.get("id")): s for s in (cur.get("sections") or []) if isinstance(s, dict)}
+        base_sections = {str(s.get("id")): s for s in (base.get("sections") or []) if isinstance(s, dict)}
+        section_delta = {}
+        for sid in sorted(set(cur_sections) | set(base_sections)):
+            cs = cur_sections.get(sid) or {}
+            bs = base_sections.get(sid) or {}
+            delta = {m + "_delta": _number(cs, m) - _number(bs, m) for m in ("present", "absent", "unknown")}
+            if any(delta.values()):
+                section_delta[sid] = delta
+        if section_delta:
+            out["sections"][name] = section_delta
+    cur_types = current.get("event_types") or {}
+    base_types = baseline.get("event_types") or {}
+    for name in sorted(set(cur_types) | set(base_types)):
+        delta = _number(cur_types, name) - _number(base_types, name)
+        if delta:
+            out["event_types"][name] = delta
+    return out
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="research_quality_report")
     parser.add_argument("--radar-db", default="/srv/medradar/data/radar/radar.db")
     parser.add_argument("--pretty", action="store_true")
+    parser.add_argument("--compare", default="", help="baseline report JSON path for deltas")
     args = parser.parse_args(argv)
     report = build_report(args.radar_db)
+    if args.compare:
+        baseline = json.loads(Path(args.compare).read_text(encoding="utf-8"))
+        report["baseline_diff"] = {"baseline": args.compare, "deltas": diff_reports(report, baseline)}
     print(json.dumps(report, ensure_ascii=False, indent=2 if args.pretty else None))
     return 0
 
