@@ -53,10 +53,10 @@ header .wrap{display:flex;align-items:center;gap:22px;min-height:64px;padding-to
 .brand .mark{display:inline-block;width:19px;height:19px;border-radius:50%;border:2px solid var(--accent);position:relative;transform:none;background:transparent}
 .brand .mark::after{content:"";position:absolute;width:5px;height:5px;border-radius:50%;background:var(--accent);left:50%;top:50%;transform:translate(-50%,-50%)}
 .brand span{color:var(--muted);font-weight:500;font-size:11.5px;letter-spacing:.05em;text-transform:uppercase;margin-left:2px}
-nav{margin-left:auto;display:flex;align-items:center;gap:2px;flex-wrap:nowrap;font-size:14px}
-nav > a{padding:8px 12px;border-radius:6px;color:var(--fg-soft);white-space:nowrap;font-weight:520}
-nav > a:hover{background:var(--card-soft);color:var(--fg);text-decoration:none}
-nav > a.on{background:var(--accent-soft);color:var(--accent-ink);font-weight:680}
+header nav{margin-left:auto;display:flex;align-items:center;gap:2px;flex-wrap:nowrap;font-size:14px}
+header nav > a{padding:8px 12px;border-radius:6px;color:var(--fg-soft);white-space:nowrap;font-weight:520}
+header nav > a:hover{background:var(--card-soft);color:var(--fg);text-decoration:none}
+header nav > a.on{background:var(--accent-soft);color:var(--accent-ink);font-weight:680}
 .nav-more{display:block;position:relative;margin:0;border:0;padding:0;background:transparent;border-radius:0}
 .nav-more>summary{display:inline-flex;align-items:center;gap:4px;min-height:36px;padding:8px 12px;border:0;border-radius:6px;background:transparent;cursor:pointer;list-style:none;color:var(--fg-soft);font:inherit;font-weight:520;line-height:1.2}
 .nav-more>summary::-webkit-details-marker{display:none}
@@ -131,6 +131,9 @@ footer{border-top:1px solid var(--line);margin-top:46px;padding:24px 0 36px;colo
 .showcase-section-kicker{font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:32px 0 10px}
 
 /* ---------------------------------------------------------------- research center */
+.library-toc{display:block;margin:0;padding:0;width:auto;font-size:inherit}
+.library-toc ol{display:block}
+
 .library-head{padding-top:34px}
 .library-tabs{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 18px}
 .library-tabs a{display:inline-flex;align-items:center;gap:6px;padding:6px 11px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--fg-soft);font-size:12.8px;text-decoration:none}
@@ -191,8 +194,8 @@ footer{border-top:1px solid var(--line);margin-top:46px;padding:24px 0 36px;colo
   header .wrap{flex-wrap:wrap;min-height:0;gap:0;padding:0}
   .brand{width:100%;min-height:46px;padding:10px 16px 6px;font-size:17px}
   .brand span{display:none}
-  nav{margin:0;width:100%;padding:0 8px 4px;display:flex;justify-content:space-between;align-items:center;gap:0;flex-wrap:nowrap;border-top:1px solid var(--line);font-size:13px}
-  nav > a,.nav-more>summary{min-height:44px;padding:0 6px;display:inline-flex;align-items:center;justify-content:center;font-size:12.6px;white-space:nowrap}
+  header nav{margin:0;width:100%;max-width:100%;padding:0 8px 4px;display:flex;justify-content:space-between;align-items:center;gap:0;flex-wrap:nowrap;border-top:1px solid var(--line);font-size:13px}
+  header nav > a,.nav-more>summary{min-height:44px;padding:0 6px;display:inline-flex;align-items:center;justify-content:center;font-size:12.6px;white-space:nowrap}
   .nav-more{display:block;position:relative}
   .nav-more-list{position:absolute;right:0;top:calc(100% + 4px);width:min(320px,calc(100vw - 24px));max-height:68vh;overflow:auto;grid-template-columns:1fr 1fr}
   .showcase-hero{padding:30px 0 20px;margin-bottom:18px}
@@ -218,7 +221,7 @@ footer{border-top:1px solid var(--line);margin-top:46px;padding:24px 0 36px;colo
   form.search input[type=search],form.search input[type=text],form.search button{width:100%;flex:1 1 auto}
 }
 @media(max-width:360px){
-  nav > a,.nav-more>summary{font-size:12px;padding:0 4px}
+  header nav > a,.nav-more>summary{font-size:12px;padding:0 4px}
   .dir-grid{grid-template-columns:1fr}
 }
 @media print{
