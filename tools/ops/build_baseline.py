@@ -27,9 +27,9 @@ from medradar.intelligence.events import edgar  # noqa: E402
 from medradar.intelligence.events.extract import extract_acquisitions  # noqa: E402
 
 try:  # 直接 `python tools/ops/build_baseline.py` 跑时 tools/ops 在 sys.path 上
-    from baseline_targets import names_a_company, same_deal_rows  # noqa: E402
+    from baseline_targets import clean_target_name, names_a_company, same_deal_rows  # noqa: E402
 except ModuleNotFoundError:  # 被当作 `tools.ops.build_baseline` 导入时
-    from tools.ops.baseline_targets import names_a_company, same_deal_rows  # noqa: E402
+    from tools.ops.baseline_targets import clean_target_name, names_a_company, same_deal_rows  # noqa: E402
 
 #: 独立企业集合（不在 round 112 的 10 家监测名单里）。
 #:
@@ -138,7 +138,11 @@ def _clean(rows: list[dict]) -> list[dict]:
     1. **句子碎片不再写进基线**：`the product rights` / `certain real property adjacent` /
        `by a third party` / `all` 是抽取器从句子中间剪下来的，不是对手方。以前它们留在文件里，
        `baseline_audit.py` 把它们算成「我们没发现」——11 条基准里 4 条是这种。
-    2. **同一笔交易的两种标的名并成一条**：去重键原来取 `low[:12]`，于是 `Vivasure` 与
+    2. **检索器剪下来的行首限定语与尾部从句先修掉**：`privately held Cubicure GmbH`、
+       `Hillrom for a purchase price of $10`、`AMF Medical under the terms` 以前整串写进基线，
+       于是永远匹配不上事件库里的 `Cubicure GmbH` / `Hillrom` / `AMF Medical`；`in September 2020`、
+       `on January 1` 是时间短语，不是对手方，修完是空串，直接不写。判据是 `baseline_targets.clean_target_name`。
+    3. **同一笔交易的两种标的名并成一条**：去重键原来取 `low[:12]`，于是 `Vivasure` 与
        `Vivasure Medical Limited`、`View Point` 与 `View Point Medical` 各留一条，一笔交易占两格分母。
        现在按 `baseline_targets.same_deal_rows` 判（`same_target` 归一后相等或前缀 + **同一企业、事件日期相差 ≤60 天**）
        才算同一笔（和 `baseline_audit.matches` 的匹配窗口同一条规则），免得把同一家的两笔真交易并掉；
@@ -146,12 +150,13 @@ def _clean(rows: list[dict]) -> list[dict]:
     """
     kept: list[dict] = []
     for row in rows:
-        target = (row.get("target") or "").strip()
+        target = clean_target_name(row.get("target"))
         low = target.lower()
         if not target or any(junk in low for junk in _JUNK):
             continue
         if not names_a_company(target):
             continue
+        row = {**row, "target": target}
         better = (bool(row.get("event_date")), str(row.get("citation_url") or "").endswith(".htm"))
         twin = next((index for index, current in enumerate(kept)
                      if same_deal_rows(current.get("company"), current.get("target"), current.get("event_date"),

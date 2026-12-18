@@ -60,9 +60,11 @@ except ModuleNotFoundError:  # 被当作 `tools.ops.baseline_audit` 导入时
     from tools.ops.scan_commercial_events import WATCHLIST as WATCHED
 
 try:  # 判据只写一份：与 `build_baseline._clean` 用的是同一个模块（见 baseline_targets 的 docstring）
-    from baseline_targets import names_a_company, same_deal_rows
+    from baseline_targets import (DEAL_WINDOW_DAYS, ambiguous_deals, clean_target_name,
+                                 names_a_company, same_deal_rows)
 except ModuleNotFoundError:  # 被当作 `tools.ops.baseline_audit` 导入时
-    from tools.ops.baseline_targets import names_a_company, same_deal_rows
+    from tools.ops.baseline_targets import (DEAL_WINDOW_DAYS, ambiguous_deals, clean_target_name,
+                                           names_a_company, same_deal_rows)
 
 
 def _cik(value: object) -> str | None:
@@ -270,6 +272,11 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
 
     baseline = _load_baseline(Path(args.baseline))
+    # 读入一侧也剪一次（与写入共用 `clean_target_name`）：旧文件或手改的行里仍可能留着
+    # `privately held Cubicure GmbH`、`Hillrom for a purchase price of $10`、`in September 2020`
+    # 这样的标的名。不剪就永远匹配不上事件库，等于把抽取器的噪声记成我们的漏报。
+    baseline = [{**row, "_raw_target": row.get("target"), "target": clean_target_name(row.get("target"))}
+                for row in baseline]
     try:
         events = _load_events(args.db)
     except sqlite3.Error as error:
@@ -282,13 +289,23 @@ def main(argv: list[str] | None = None) -> int:
         gap = _incomplete(row)
         if gap:
             split = row.get("split") or "holdout"
-            incomplete.append(f"{(row.get('company') or '?')[:24]:<26} → {(row.get('target') or '?')[:32]:<34}"
+            # 显示文件里的原串（`by a third party`），不是修剪后的空串——读者要能复核是哪一行。
+            shown = (row.get("_raw_target") or row.get("target") or "?")
+            incomplete.append(f"{(row.get('company') or '?')[:24]:<26} → {str(shown)[:32]:<34}"
                               f" [{split}] {gap}")
     complete = [row for row in baseline if not _incomplete(row)]
     matchable = len(complete)
-    deals = len(group_deals(complete))
-    merged_note = f" · 同一笔交易的两种写法 {matchable - deals} 组已按一笔算（分母 {deals} 笔）" if deals != matchable else ""
-    print(f"  基准 {len(baseline)} 条（可匹配 {matchable} · 不完整 {len(incomplete)}，不进分母{merged_note}）"
+    grouped = group_deals(complete)
+    # 同一收购方、同一窗口、但标的名不是同一家：机器判不了是同一笔的两种写法（改名）还是两笔交易。
+    # 猜了就是编数，所以**不进分母、也不算漏报**，单列出来要人判（判据见 `baseline_targets.ambiguous_deals`）。
+    undecided = ambiguous_deals(grouped)
+    undecided_ids = {id(group) for cluster in undecided for group in cluster}
+    deals = len(grouped) - len(undecided_ids)
+    merged_note = (f" · 同一笔交易的两种写法 {matchable - len(grouped)} 组已按一笔算"
+                   f"（分母 {deals} 笔）") if len(grouped) != matchable else ""
+    undecided_note = (f" · 判不了 {len(undecided_ids)} 笔不进分母（同一收购方、同窗口、不同标的名）"
+                      if undecided_ids else "")
+    print(f"  基准 {len(baseline)} 条（可匹配 {matchable} · 不完整 {len(incomplete)}，不进分母{merged_note}{undecided_note}）"
           f" · 事件库 {len(events)} 条 · 监测名单 {len(WATCHED)} 家"
           f"（scan_commercial_events.WATCHLIST，同一个 nightly sec_edgar 步骤用的）")
     stats: dict[str, dict[str, int]] = {}
@@ -304,7 +321,9 @@ def main(argv: list[str] | None = None) -> int:
 
     #: 基准里同一笔交易写了两种标的的行组——按**一笔**进分母（见 `group_deals`）。
     merged: list[str] = []
-    for group in group_deals(complete):
+    for group in grouped:
+        if id(group) in undecided_ids:
+            continue
         row = group[0]
         split = row.get("split") or "holdout"
         label = _spellings(group) or (row.get("target") or "?")
@@ -402,6 +421,23 @@ def main(argv: list[str] | None = None) -> int:
         print(f"\n  同一笔交易的两种写法 {len(merged)} 组（按**一笔**进分母，不重复计数，也不把短写法报成漏报）:")
         for line in merged[:20]:
             print(f"    {line}")
+
+    if undecided_ids:
+        print(f"\n  判不了的交易 {len(undecided_ids)} 笔（同一收购方、事件日期相差 ≤{DEAL_WINDOW_DAYS} 天、"
+              f"标的名不是同一家；机器判不了是同一笔的两种写法还是两笔交易，"
+              f"**不进发现率分母**，也不算我们的漏报，需人判）:")
+        lines = []
+        for cluster in undecided:
+            for group in cluster:
+                row = group[0]
+                split = row.get("split") or "holdout"
+                label = _spellings(group) or (row.get("target") or "?")
+                lines.append(f"{(row.get('company') or '?')[:24]:<26} → {label[:40]:<42}"
+                             f" [{split}] {row.get('event_date') or '无日期'}")
+        for line in lines[:20]:
+            print(f"    {line}")
+        if len(lines) > 20:
+            print(f"    … 另有 {len(lines) - 20} 条")
 
     if incomplete:
         print(f"\n  基准不完整 {len(incomplete)} 条（缺收购方名、缺标的名，或标的名不像公司名；匹配不上，"
