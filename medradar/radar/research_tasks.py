@@ -9,7 +9,7 @@ The submission-number path is 725's limit: a device research record is keyed by 
 resolve (`K#######`, `P#######`), and an event that names only a company ("Philips announces a monitor") has no
 device identity yet. The second path (`include_strategic=True`, the default enqueue) keys a record by the
 `event_id` instead, so an acquisition or recall is researched even without a submission number. Events that fit
-neither path are counted in `statistics()` as `no_subject`, so the gap is visible instead of silently dropped -
+neither path are counted in the `statistics` readout as `no_subject`, so the gap is visible instead of silently dropped -
 the alternative is a queue full of tasks that produce "身份：查不到" nine times.
 
 Measured on production 2026-12-11, 1,938 events: the extraction below is what decides how many of them the system
