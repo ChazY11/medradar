@@ -1,13 +1,13 @@
 [project]
 name = "medradar"
 version = "0.5.0"
-description = "Research on whether publicly observable medical-technology evidence gives reliable early warning; auditable event store, frozen experiments and explicit negative results."
+description = "Proactive, evidence-linked medical-device intelligence for R&D, product management and strategic research."
 readme = "README.md"
 requires-python = ">=3.10"
 license = { text = "MIT" }
 authors = [{ name = "MedRadar contributors" }]
-keywords = ["fda", "openfda", "medical-device", "clinical-trials", "quant", "china-gap",
-            "sec-edgar", "research", "deepseek", "deepseek-harness"]
+keywords = ["fda", "openfda", "medical-device", "medtech", "competitive-intelligence",
+            "clinical-trials", "sec-edgar", "research", "patents", "publications"]
 dependencies = []
 
 [project.optional-dependencies]
@@ -23,8 +23,9 @@ bulk = ["ijson>=3.3"]
 product = ["fastapi>=0.110,<0.116", "uvicorn>=0.27"]
 
 [project.urls]
-Homepage = "https://chazy11.github.io/medradar/"
+Homepage = "https://medradar.icu/"
 Repository = "https://github.com/ChazY11/medradar"
+Documentation = "https://github.com/ChazY11/medradar/blob/main/docs/INDEX.md"
 Attribution = "https://github.com/ChazY11/medradar/blob/main/docs/ATTRIBUTION.md"
 
 [project.scripts]
