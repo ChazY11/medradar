@@ -1,0 +1,29 @@
+source_id,title,publisher,published_at,accessed_at,url,source_type
+S01,FDA Public Health Pillars FY26 in Action,FDA,2026-12-14,2026-12-18,https://www.fda.gov/about-fda/fdas-public-health-pillars-fy26-action,regulatory_landscape
+S02,CDRH Annual Report 2025,FDA,2026-02-01,2026-12-18,https://www.fda.gov/media/190779/download,regulatory_annual_report
+S03,Draft AI Lifecycle Management Guidance,FDA,2025-01-07,2026-12-18,https://www.fda.gov/media/184856/download,draft_guidance
+S04,GenAI Digital Mental Health and PCCP Briefing,FDA,2025-12-01,2026-12-18,https://www.fda.gov/media/189833/download,regulatory briefing
+S05,GE HealthCare Tops FDA List with 100,GE HealthCare,2025-07-23,2026-12-18,https://investor.gehealthcare.com/news-releases/news-release-details/ge-healthcare-drives-growth-investment-ai-enabled-medical,company_announcement
+S06,GE HealthCare About AI and 110+ Authorizations,GE HealthCare,2026-10-01,2026-12-18,https://www.gehealthcare.com/es/about,company_current_profile
+S07,GE HealthCare AI Innovation Lab 2025,GE HealthCare,2025-07-23,2026-12-18,https://www.gehealthcare.com/en-us/about/newsroom/press-releases/ge-healthcare-unveils-2025-ai-innovation-lab-research-projects-aimed-at-accelerating-healthcare-solutions,company_research
+S08,GE HealthCare Q3 2024 Form 10-Q Caption,SEC / GE HealthCare,2024-10-30,2026-12-18,https://investor.gehealthcare.com/static-files/9fa0239c-d0eb-484d-a632-7b8410b38b3a,sec_filing
+S09,GE HealthCare Q2 2025 Form 10-Q MIM,SEC / GE HealthCare,2025-07-30,2026-12-18,https://investor.gehealthcare.com/static-files/f5879d73-ab6b-446f-bf05-bf6bc93ef322,sec_filing
+S10,GE HealthCare Q2 2026 Form 10-Q icometrix,SEC / GE HealthCare,2026-07-29,2026-12-18,https://investor.gehealthcare.com/static-files/d5cdecf9-caa9-4828-9a6d-3346d434bcb6,sec_filing
+S11,GE HealthCare Completes Intelerad,GE HealthCare,2026-03-18,2026-12-18,https://investor.gehealthcare.com/news-releases/news-release-details/ge-healthcare-completes-intelerad-acquisition-accelerating-shift,company_announcement
+S12,FDA Clears Medtronic AccuRhythm Algorithms,Pharmaphorum with Medtronic data,2021-07-29,2026-12-18,https://pharmaphorum.com/news/fda-clears-medtronic-ai-algorithms-for-cardiac-monitoring,company_regulatory_reporting
+S13,Medtronic GI Genius AI Access,Medtronic,2023-03-22,2026-12-18,https://news.medtronic.com/2023-03-22-Medtronic-to-boost-AI-innovation-with-new-platform-introduction,company_announcement
+S14,Medtronic UNiD Rods AI Planning,Medtronic,2021-05-27,2026-12-18,https://news.medtronic.com/2021-05-27-Compatibility-of-UNiD-Rods-with-Medtronic-Spinal-Systems-Enables-the-Integration-of-AI-Driven-Surgical-Planning,company_regulatory_announcement
+S15,Dexcom Smart Basal FDA Clearance,Dexcom via Business Wire,2025-11-19,2026-12-18,https://www.businesswire.com/news/home/20251119356019/en/Dexcom-Smart-Basal-Receives-FDA-Clearance-Becoming-the-First-and-Only-CGM-integrated-Basal-Insulin-Dosing-Optimizer-for-Type-2-Diabetes,company_regulatory_announcement
+S16,BD Q2 FY2025 HemoSphere Alta,BD,2025-05-01,2026-12-18,https://investors.bd.com/news-events/press-releases/detail/885/bd-reports-second-quarter-fiscal-2025-financial-results,company_results
+S17,J&J Advances Polyphonic AI Fund,J&J MedTech,2025-10-27,2026-12-18,https://www.jnjmedtech.com/en-US/news/press-releases/johnson-johnson-advances-polyphonic-ai-fund-surgery-data-driven-healthcar/,company_announcement
+S18,J&J Polyphonic Digital Ecosystem Overview,J&J MedTech,2025-10-03,2026-12-18,https://www.jnjmedtech.com/en-US/products/digital/polyphonic-digital-ecosystem/overview/,manufacturer_product_record
+S19,Stryker Connected Smart Hospital,Stryker,2026-07-24,2026-12-18,https://www.stryker.com/us/en/smart-care/news/building-a-connected-smart-hospital.html,company_product_record
+S20,Stryker Completes care.ai Acquisition,Stryker,2024-09-17,2026-12-18,https://www.stryker.com/us/en/about/news/2024/stryker-completes-acquisition-of-care-ai.html,company_announcement
+S21,Abbott Laralab Profile and FDA 510(k),CB Insights / Medical Design & Outsourcing,2025-10-09,2026-12-18,https://www.cbinsights.com/company/laralab,secondary_company_record
+S22,Boston Scientific FY2025 Results and OPTIMIZE,Boston Scientific via Morningstar,2026-02-04,2026-12-18,https://www.morningstar.com/news/pr-newswire/20260204ne78107/boston-scientific-announces-results-for-fourth-quarter-and-full-year-2025,company_results
+S23,Boston Scientific Acquires Cortex,Fierce Biotech,2024-11-04,2026-12-18,https://www.fiercebiotech.com/medtech/boston-scientific-bolsters-pulsed-field-ablation-business-cortex-buy,news_reporting
+S24,Danaher Collaborates with NVIDIA Autonomous Science,Danaher,2026-10-14,2026-12-18,https://investors.danaher.com/2026-10-14-Danaher-Collaborates-with-NVIDIA-to-Advance-Autonomous-Science,company_announcement
+S25,Danaher Chief Technology and AI Officer,Danaher,2024-06-05,2026-12-18,https://investors.danaher.com/press-releases,company_organization
+S26,Reuters Analysis of AI Device Reports,Reuters via TBS News,2026-02-10,2026-12-18,https://www.tbsnews.net/bangladesh/health/ai-enters-operating-room-reports-arise-botched-surgeries-and-misidentified-body,independent_investigation
+S27,FDA Robotically-Assisted Surgical Devices Draft Guidance,FDA,2026-09-25,2026-12-18,https://www.fda.gov/media/194987/download,draft_guidance
+S28,Intuitive 2025 Annual Report,SEC / Intuitive,2026-02-06,2026-12-18,https://www.sec.gov/Archives/edgar/data/1035267/000103526726000025/a2025_annualreportxv4.pdf,sec_filing
