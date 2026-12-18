@@ -12,6 +12,12 @@
   补到多远的窗口——量的是补课距离，不是速度。两者不相加、不混进同一个中位数（2026-12-17 改：
   生产实测 live 37 / backfill 1,919，混算时中位数几乎全是回填的滞后）。库里没有
   `discovery_phase` 列时报一个总数并写明「未分相位」，不假装已经分开。
+* **分母按「笔」算，不按「行」算**：基准里同一笔交易写了两种标的（`Vivasure` / `Vivasure Medical Limited`、
+  `View Point` / `View Point Medical`）只占一格分母，两条写法的命中事件合起来取最早首见（2026-12-18 改：
+  以前一笔交易占两格，且短写法永远匹配不上事件库里的 `Vivasure Medical`，同一笔被报成「发现 1 + 漏报 1」，
+  7 条可匹配被算成 7 笔而不是 5 笔）。判据与 `build_baseline._clean` 同一份：`baseline_targets.same_deal_rows`；
+* **标的必须像个实体名**：`the product rights` / `certain real property adjacent` / `by a third party` / `all`
+  是抽取器剪下来的句子碎片，不是对手方，**不进分母**（`baseline_targets.names_a_company`）；
 * **漏报原因**分三类：`未监测该企业`（该企业不在任何采集名单里）/ `已监测但未抽出`（企业被采集但事件没进库）/
   `基准条目无标的名`（基准本身不完整，不算我们的漏报）。**基准不完整的条目（缺收购方名或标的名）匹配不上，
   因此不进发现率的分母**——以前它们照样占分母，一条 1/1=100% 的审计会被两条没有标的的基准行显示成 1/3=33.3%
@@ -53,6 +59,11 @@ try:  # 直接 `python tools/ops/baseline_audit.py` 跑时 tools/ops 在 sys.pat
 except ModuleNotFoundError:  # 被当作 `tools.ops.baseline_audit` 导入时
     from tools.ops.scan_commercial_events import WATCHLIST as WATCHED
 
+try:  # 判据只写一份：与 `build_baseline._clean` 用的是同一个模块（见 baseline_targets 的 docstring）
+    from baseline_targets import names_a_company, same_deal_rows
+except ModuleNotFoundError:  # 被当作 `tools.ops.baseline_audit` 导入时
+    from tools.ops.baseline_targets import names_a_company, same_deal_rows
+
 
 def _cik(value: object) -> str | None:
     """10 位补零的 CIK；不是数字就 None（不猜）。与 `medradar.intelligence.events.edgar.normalise_cik` 同一形态。"""
@@ -89,9 +100,45 @@ def _incomplete(row: dict) -> str | None:
     """
     if not canonical(row.get("target") or ""):
         return "基准条目无标的名"
+    if not names_a_company(row.get("target") or ""):
+        # 2026-12-18：`the product rights` / `certain real property adjacent` / `by a third party` / `all`
+        # 是抽取器剪下来的句子碎片，不是对手方。它们永远匹配不上（没有事件会有一个这样的标的），
+        # 所以留在分母里就是把基准自己的缺口报成我们的漏报——实测 11 条基准里有 4 条是这种。
+        return "基准条目标的不像公司名"
     if not canonical(row.get("company") or ""):
         return "基准条目无收购方名"
     return None
+
+
+def group_deals(rows: list[dict]) -> list[list[dict]]:
+    """把**同一笔交易的两种写法**并成一组：分母按「笔」算，不按「行」算。
+
+    `data/baseline/events_baseline.jsonl` 里 `Vivasure` 与 `Vivasure Medical Limited`、`View Point` 与
+    `View Point Medical` 各占一行——同一笔交易的两种写法，却各占一格分母（2026-12-18 实测：7 条可匹配里
+    有 2 对重复，真实是 **5 笔**）。更要紧的是**匹配**：事件库里的标的是 `Vivasure Medical`，短写法那条
+    永远对不上，于是同一笔交易被报成「发现 1 次 + 漏报 1 次」。写入时已经不产生这种行了
+    （`build_baseline._clean`），但旧文件、手改的行读进来仍会重复计数，所以读的一侧也要并。
+
+    并的判据只有一份，就是 `baseline_targets.same_deal_rows`：同一收购方 + 标的归一后相等或前缀 +
+    事件日期相差 ≤60 天（与 `matches` 的匹配窗口同一条规则）。同一家相隔半年以上的两笔真交易并不到一起。
+    """
+    groups: list[list[dict]] = []
+    for row in rows:
+        for group in groups:
+            first = group[0]
+            if same_deal_rows(first.get("company"), first.get("target"), first.get("event_date"),
+                              row.get("company"), row.get("target"), row.get("event_date")):
+                group.append(row)
+                break
+        else:
+            groups.append([row])
+    return groups
+
+
+def _spellings(group: list[dict]) -> str:
+    """一组里出现过的标的写法，去重保序，`Vivasure Medical Limited / Vivasure`。"""
+    names = [str(row.get("target") or "").strip() for row in group]
+    return " / ".join(dict.fromkeys(name for name in names if name))
 
 
 def _load_baseline(path: Path) -> list[dict]:
@@ -237,8 +284,11 @@ def main(argv: list[str] | None = None) -> int:
             split = row.get("split") or "holdout"
             incomplete.append(f"{(row.get('company') or '?')[:24]:<26} → {(row.get('target') or '?')[:32]:<34}"
                               f" [{split}] {gap}")
-    matchable = len(baseline) - len(incomplete)
-    print(f"  基准 {len(baseline)} 条（可匹配 {matchable} · 不完整 {len(incomplete)}，不进分母）"
+    complete = [row for row in baseline if not _incomplete(row)]
+    matchable = len(complete)
+    deals = len(group_deals(complete))
+    merged_note = f" · 同一笔交易的两种写法 {matchable - deals} 组已按一笔算（分母 {deals} 笔）" if deals != matchable else ""
+    print(f"  基准 {len(baseline)} 条（可匹配 {matchable} · 不完整 {len(incomplete)}，不进分母{merged_note}）"
           f" · 事件库 {len(events)} 条 · 监测名单 {len(WATCHED)} 家"
           f"（scan_commercial_events.WATCHLIST，同一个 nightly sec_edgar 步骤用的）")
     stats: dict[str, dict[str, int]] = {}
@@ -252,17 +302,30 @@ def main(argv: list[str] | None = None) -> int:
     ambiguous: list[str] = []
     phased = any(_phase_of(event) in ("live", "backfill") for event in events)
 
-    for row in baseline:
-        if _incomplete(row):
-            # 缺一边的基准行不是我们的漏报，是基准自己的缺口——不进分母，单独列出（见 `_incomplete`）。
-            continue
+    #: 基准里同一笔交易写了两种标的的行组——按**一笔**进分母（见 `group_deals`）。
+    merged: list[str] = []
+    for group in group_deals(complete):
+        row = group[0]
         split = row.get("split") or "holdout"
+        label = _spellings(group) or (row.get("target") or "?")
         bucket = stats.setdefault(split, {"total": 0, "found": 0, "missing": 0})
         bucket["total"] += 1
-        candidates = matches(row, events)
+        if len(group) > 1:
+            merged.append(f"{(row.get('company') or '?')[:24]:<26} → {label[:40]:<42}"
+                          f" [{split}] {len(group)} 行，按一笔算")
+        candidates: list[dict] = []
+        seen: set[str] = set()
+        for member in group:
+            for event in matches(member, events):
+                key = str(event.get("event_id") or "")
+                if key in seen:
+                    continue
+                seen.add(key)
+                candidates.append(event)
+        candidates.sort(key=_detected_key)
         hit = candidates[0] if candidates else None
         if len(candidates) > 1:
-            ambiguous.append(f"{row.get('company','?')[:24]:<26} → {(row.get('target') or '?')[:32]:<34}"
+            ambiguous.append(f"{(row.get('company') or '?')[:24]:<26} → {label[:32]:<34}"
                              f" [{split}] {len(candidates)} 条匹配事件，取最早首见 "
                              f"{str(hit.get('event_id'))[:16]} @ {str(hit.get('first_detected_at'))[:19]}")
         if hit:
@@ -280,7 +343,7 @@ def main(argv: list[str] | None = None) -> int:
             continue
         bucket["missing"] += 1
         why = miss_reason(row, ciks, names)
-        misses.append(f"{row.get('company','?')[:24]:<26} → {(row.get('target') or '?')[:32]:<34} [{split}] {why}")
+        misses.append(f"{(row.get('company') or '?')[:24]:<26} → {label[:32]:<34} [{split}] {why}")
 
     print("\n  发现率（按来源集合，分母 = 可匹配的基准条目，不含基准不完整的行）:")
     if not stats:
@@ -335,8 +398,13 @@ def main(argv: list[str] | None = None) -> int:
         if len(ambiguous) > 20:
             print(f"    … 另有 {len(ambiguous) - 20} 条")
 
+    if merged:
+        print(f"\n  同一笔交易的两种写法 {len(merged)} 组（按**一笔**进分母，不重复计数，也不把短写法报成漏报）:")
+        for line in merged[:20]:
+            print(f"    {line}")
+
     if incomplete:
-        print(f"\n  基准不完整 {len(incomplete)} 条（缺收购方名或标的名，匹配不上，"
+        print(f"\n  基准不完整 {len(incomplete)} 条（缺收购方名、缺标的名，或标的名不像公司名；匹配不上，"
               f"**不计入发现率分母**，也不是我们的漏报）:")
         for line in incomplete[:20]:
             print(f"    {line}")
