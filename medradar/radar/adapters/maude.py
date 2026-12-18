@@ -74,6 +74,17 @@ _TEXT_TYPES = (
 )
 
 
+def _plain(value: Any) -> str:
+    """Unescape entities, strip real HTML tags, remove zero-width and collapse spaces."""
+    import html
+    import re
+
+    text = html.unescape(str(value or ""))
+    text = re.sub(r"</?[A-Za-z][^>]*>", " ", text)
+    text = re.sub(r"[\u200b\u200c\u200d\ufeff]", "", text)
+    return " ".join(text.split())
+
+
 class MaudeAdapter:
     source_id = "openfda_maude"
     label = "FDA device adverse events (MAUDE, openFDA)"
@@ -180,17 +191,17 @@ class MaudeAdapter:
         first = devices[0] if isinstance(devices, list) and devices else {}
         if not isinstance(first, Mapping):
             first = {}
-        brand = str(first.get("brand_name") or "").strip()
-        generic = str(first.get("generic_name") or "").strip()
+        brand = _plain(first.get("brand_name") or "")
+        generic = _plain(first.get("generic_name") or "")
         manufacturer = (
-            str(first.get("manufacturer_d_name") or "").strip()
-            or str(raw.get("manufacturer_name") or "").strip()
+            _plain(first.get("manufacturer_d_name") or "")
+            or _plain(raw.get("manufacturer_name") or "")
         )
         report_number = str(raw.get("report_number") or "").strip()
         event = normalize_moment(raw.get("date_of_event"))
         received = normalize_moment(raw.get("date_received"))
         added = normalize_moment(raw.get("date_added"))
-        event_type = str(raw.get("event_type") or "").strip()
+        event_type = _plain(raw.get("event_type") or "")
         problems = [str(value) for value in (raw.get("product_problems") or []) if value]
         narratives, skipped = _narratives(raw)
 
