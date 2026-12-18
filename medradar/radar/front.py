@@ -484,16 +484,39 @@ def first_screen(*, counters: Sequence[tuple[str, int]] = (),
 <div class="front-page">
 <section class="front-masthead" aria-labelledby="front-title">
   <div>
-    <p class="front-kicker">MedRadar / Medical Device Intelligence</p>
+    <p class="front-kicker">MEDICAL DEVICE INTELLIGENCE · 医疗器械技术情报平台</p>
     <h1 id="front-title">今天，哪些变化值得<span class="front-nowrap">研发关注？</span></h1>
-    <p class="front-deck">先读产品与企业变化，再看安全、专利和新文献。所有条目按首次发现归栏，
-      来源日期可能更早；需要深入时，直接沿产品、企业与原始证据继续研究。</p>
+    <p class="front-deck">MedRadar 连接 FDA 批文、现场失效、在研试验、专利、论文与深度研究，为医疗器械企业的研发、产品、战略与竞争情报团队提供可追溯的技术情报。</p>
+    <p class="front-deck" style="margin-top:-4px">先读产品与企业变化，再看安全、专利和新文献。所有条目按首次发现归栏，来源日期可能更早；需要深入时直接沿产品、企业与原始证据继续研究；每个数字与结论都标明来源，没有数据时会说明缺口。</p>
   </div>
   <aside class="front-edition" aria-label="今日版本">
     <p class="front-day" id="front-day">今日技术情报</p>
     <p>不是数据库首页，而是一张研发工作台。<br>重要内容先出现，未知与缺口不隐藏。</p>
     <a href="/daily">读今日完整简报 →</a>
   </aside>
+</section>
+<section class="showcase-routes front-routes" aria-label="三条旗舰演示路线" style="margin-top:6px">
+  <a class="showcase-route" href="/library/D01">
+    <div class="num">ROUTE 01 · 技术演进</div>
+    <div class="rt">研究中心 → 原始证据</div>
+    <h3>GE HealthCare 高端超声平台与 Voluson 技术演进</h3>
+    <p>沿多代产品、探头与工作流的变化，进入报告来源与 FDA 原始批文。</p>
+    <div class="arrow">阅读 D01 研究报告 →</div>
+  </a>
+  <a class="showcase-route" href="/discover?q=%E7%BE%8E%E6%95%A6%E5%8A%9B%20%E5%90%BB%E5%90%88%E5%99%A8">
+    <div class="num">ROUTE 02 · 产品与企业</div>
+    <div class="rt">搜索 → 企业 / 品类 → 产品与证据</div>
+    <h3>美敦力 × 吻合器：企业上下文与产品品类同时保留</h3>
+    <p>从查询进入美敦力企业档案、吻合器产品码页面与真实器械记录。</p>
+    <div class="arrow">打开检索路由 →</div>
+  </a>
+  <a class="showcase-route" href="/compare?q=Mindray,Philips">
+    <div class="num">ROUTE 03 · 企业竞争</div>
+    <div class="rt">企业研究 → 同口径对比</div>
+    <h3>迈瑞 / 飞利浦：同一口径看研发与产品变化</h3>
+    <p>把企业放回相同的公开证据坐标：批文、失效、试验与专利。</p>
+    <div class="arrow">进入企业对比 →</div>
+  </a>
 </section>
 <section class="front-lead-grid" aria-label="今日首条与产品研究">
   <div data-front-lead aria-live="polite">
@@ -505,15 +528,16 @@ def first_screen(*, counters: Sequence[tuple[str, int]] = (),
     <h2 id="research-entry">研究一个产品或竞争对手</h2>
     <p class="front-search-note">输入 K 号、PMA、DI、公司、产品名或技术问题。</p>
     <form class="search front-search" method="get" action="{search_action}" role="search">
-      <input type="search" name="q" placeholder="例如 K213799、P200029、Medtronic"
+      <input type="search" name="q" placeholder="例如 美敦力 吻合器 / Voluson / K262393 / P200029"
              aria-label="搜索产品、企业或技术" autocomplete="off">
       <button type="submit">研究</button>
     </form>
     <ul class="front-research-links">
+      <li><a href="/library"><span>进入研究中心<small>可筛选、可下载的深度研究报告</small></span><span class="arrow">→</span></a></li>
+      <li><a href="/directory"><span>产品与企业<small>按 FDA 产品码与公司档案进入</small></span><span class="arrow">→</span></a></li>
       <li><a href="/device?query=K213799&amp;from=search"><span>查器械<small>批文、规格、失效与相关研究</small></span><span class="arrow">↗</span></a></li>
       <li><a href="/research"><span>读主动研究档案<small>技术事实、未知问题与证据</small></span><span class="arrow">→</span></a></li>
       <li><a href="/compare"><span>对比企业<small>沿同一口径看竞争活动</small></span><span class="arrow">→</span></a></li>
-      <li><a href="/map"><span>打开技术图谱<small>从技术主题回到关联证据</small></span><span class="arrow">→</span></a></li>
     </ul>
   </aside>
 </section>
@@ -555,9 +579,9 @@ def first_screen(*, counters: Sequence[tuple[str, int]] = (),
 </div>
 """
     # layout(scripts=...) adds its own script element; the module therefore stays in the body as one complete tag.
-    return layout(title="MedRadar · 今日技术情报",
+    return layout(title="MedRadar · Medical Device Intelligence · 医疗器械技术情报平台",
                   body=body + _STYLE + '<script type="module">' + _SCRIPT + "</script>",
-                  active="device")
+                  active="home")
 
 
 def radar_counters(ledger_path) -> list[tuple[str, int]]:
