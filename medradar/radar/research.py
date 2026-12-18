@@ -826,7 +826,11 @@ def research_subject(radar_db: str | Path, reference_db: str | Path, subject: st
             _events_section(radar, subject),
         ]
         sections.append(_open_questions(sections))
-        return ResearchRecord(subject=subject, title=title or f"{subject} 研究记录", sections=sections)
+        report_title = title or f"{subject} 研究记录"
+        resolved_brand = brand or (ledger_identity or {}).get("device_name") or ""
+        if title and "（人工重排）" in title and resolved_brand:
+            report_title = f"{subject}：{resolved_brand}（人工重排）"
+        return ResearchRecord(subject=subject, title=report_title, sections=sections)
     finally:
         store.close()
         radar.close()
