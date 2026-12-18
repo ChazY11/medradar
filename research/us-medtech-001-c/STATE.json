@@ -1,0 +1,25 @@
+{
+  "schema_version": "us-medtech-001-c.state.v1",
+  "updated_at": "2026-12-17T10:52:42Z",
+  "branch": "research/us-medtech-001-c",
+  "base_commit": "a19ab3567dca376c8d0d5b42b377760709a24362",
+  "report_freeze_commit": "2f6681756aaabc1418cebff05e6f7395f10c9042",
+  "write_scope": "research/us-medtech-001-c/",
+  "production_mutation": false,
+  "production_deployed": false,
+  "merged_to_main": false,
+  "status": "completed",
+  "current_phase": "delivery_packaging_and_remote_handoff",
+  "final_verifier": {
+    "record": "verifier/runs/20261217T105242223542Z.json",
+    "exit_code": 0,
+    "errors": []
+  },
+  "scope_audit": "no changes outside research/us-medtech-001-c/ since base_commit",
+  "reports": {
+    "R01": "completed", "R02": "completed", "R03": "completed", "R04": "completed", "R05": "completed",
+    "R06": "completed", "R07": "completed", "R08": "completed", "R09": "completed", "R10": "completed"
+  },
+  "next_action": "Use delivery/INDEX.md and the packaged archive; optional future work is production integration after separate review.",
+  "completion_rule": "verifier/v1 final exit 0 plus PDF visual QA and scope-only git diff"
+}
