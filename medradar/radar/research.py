@@ -1040,6 +1040,7 @@ def event_research(radar_db: str | Path, reference_db: str | Path, event_id: str
                                     "无法按实体名检索相关活动（这是通告信息边界，不是匹配失败）")
             matches: dict[str, tuple[str, str]] = {}
             matched_name = ""
+            matched_names: list[str] = []
             for name in names[:4]:
                 like = f"%{name}%"
                 rows = radar.execute(
@@ -1051,6 +1052,8 @@ def event_research(radar_db: str | Path, reference_db: str | Path, event_id: str
                     continue
                 if not matched_name:
                     matched_name = name
+                if name not in matched_names:
+                    matched_names.append(name)
                 for match in rows:
                     eid = str(match["event_id"] or "")
                     if eid and eid not in matches:
@@ -1063,12 +1066,16 @@ def event_research(radar_db: str | Path, reference_db: str | Path, event_id: str
                 return _section(section_id, section_title, ABSENT,
                                 gap=f"事件台账里没有与这些实体名称匹配的{label}（名称可能未对齐，这是名称匹配不是身份确认）")
             shown_name = matched_name or names[0]
-            match_kind = "公司关键词" if company_key and shown_name == company_key else "实体名"
             caveat = "名称匹配，不是身份确认"
             if str(row["event_type"] or "") == "procurement_award":
                 caveat += "；公司级历史信号，不表示与本次采购合同直接相关"
+            if len(matched_names) > 1:
+                fact = (f"按名称「{'、'.join(matched_names[:4])}」匹配到 {total} 条{label}（{caveat}）")
+            else:
+                match_kind = "公司关键词" if company_key and shown_name == company_key else "实体名"
+                fact = f"按{match_kind}「{shown_name}」匹配到 {total} 条{label}（{caveat}）"
             return _section(section_id, section_title, PRESENT,
-                            facts=[f"按{match_kind}「{shown_name}」匹配到 {total} 条{label}（{caveat}）"] + hits[:5],
+                            facts=[fact] + hits[:5],
                             evidence=[{"table": "intel_event", "key": shown_name, "rows": total}])
 
         regulatory = related("regulatory_approval", "related_regulatory", "相关监管活动", "监管审批事件")
