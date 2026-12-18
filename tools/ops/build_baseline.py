@@ -19,13 +19,17 @@ from __future__ import annotations
 import argparse
 import json
 import sys
-from datetime import date
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 from medradar.intelligence.events import edgar  # noqa: E402
 from medradar.intelligence.events.extract import extract_acquisitions  # noqa: E402
+
+try:  # 直接 `python tools/ops/build_baseline.py` 跑时 tools/ops 在 sys.path 上
+    from baseline_targets import names_a_company, same_deal_rows  # noqa: E402
+except ModuleNotFoundError:  # 被当作 `tools.ops.build_baseline` 导入时
+    from tools.ops.baseline_targets import names_a_company, same_deal_rows  # noqa: E402
 
 #: 独立企业集合（不在 round 112 的 10 家监测名单里）。
 #:
@@ -127,34 +131,56 @@ _JUNK = ("ipr&d", "expense", "goodwill", "intangible", "amortization", "revenue"
 
 
 def _clean(rows: list[dict]) -> list[dict]:
-    """去掉会计术语误抽，按（企业 + 归一化标的）去重，优先保留有日期与 8-K 来源的那条。"""
-    kept: dict[tuple[str, str], dict] = {}
+    """去掉误抽，把同一笔交易的两种写法并成一条，优先保留有日期与 8-K 来源的那条。
+
+    2026-12-18 改了两处，都是**发现率的分母**上的事（实测见 `baseline_targets` 的 docstring）：
+
+    1. **句子碎片不再写进基线**：`the product rights` / `certain real property adjacent` /
+       `by a third party` / `all` 是抽取器从句子中间剪下来的，不是对手方。以前它们留在文件里，
+       `baseline_audit.py` 把它们算成「我们没发现」——11 条基准里 4 条是这种。
+    2. **同一笔交易的两种标的名并成一条**：去重键原来取 `low[:12]`，于是 `Vivasure` 与
+       `Vivasure Medical Limited`、`View Point` 与 `View Point Medical` 各留一条，一笔交易占两格分母。
+       现在按 `baseline_targets.same_deal_rows` 判（`same_target` 归一后相等或前缀 + **同一企业、事件日期相差 ≤60 天**）
+       才算同一笔（和 `baseline_audit.matches` 的匹配窗口同一条规则），免得把同一家的两笔真交易并掉；
+       一方没有日期时才只按名字判。
+    """
+    kept: list[dict] = []
     for row in rows:
         target = (row.get("target") or "").strip()
         low = target.lower()
         if not target or any(junk in low for junk in _JUNK):
-            if row.get("accession") and "2.01" not in row.get("note", ""):
-                pass
             continue
-        key = (row["company"].lower(), low[:12])
-        better = (bool(row.get("event_date")), row.get("citation_url", "").endswith(".htm"))
-        if key not in kept:
-            kept[key] = row
+        if not names_a_company(target):
             continue
-        current = kept[key]
-        if better > (bool(current.get("event_date")), current.get("citation_url", "").endswith(".htm")):
-            kept[key] = row
-    return sorted(kept.values(), key=lambda r: (r.get("event_date") or "9999"))
+        better = (bool(row.get("event_date")), str(row.get("citation_url") or "").endswith(".htm"))
+        twin = next((index for index, current in enumerate(kept)
+                     if same_deal_rows(current.get("company"), current.get("target"), current.get("event_date"),
+                                       row.get("company"), target, row.get("event_date"))), None)
+        if twin is None:
+            kept.append(row)
+            continue
+        current = kept[twin]
+        if better > (bool(current.get("event_date")), str(current.get("citation_url") or "").endswith(".htm")):
+            kept[twin] = row
+    return sorted(kept, key=lambda r: (r.get("event_date") or "9999"))
 
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="build_baseline")
     parser.add_argument("--since", default="2025-06-01")
     parser.add_argument("--out", default="data/baseline/events_baseline.jsonl")
+    parser.add_argument("--reclean", metavar="JSONL", default=None,
+                        help="不联网抓取：把一份已有的基准 jsonl 按当前判据重新清洗后写到 --out（离线，可复核）")
     args = parser.parse_args(argv)
 
-    print(f"  独立企业 {len(COMPANIES)} 家 · since {args.since}")
-    rows = _clean(build(since=args.since))
+    if args.reclean:
+        source = Path(args.reclean)
+        raw = [json.loads(line) for line in source.read_text(encoding="utf-8").splitlines() if line.strip()]
+        rows = _clean(raw)
+        print(f"  离线重洗 {source}：{len(raw)} 条 → {len(rows)} 条（不入基线的：句子碎片 / 同一笔交易的另一种写法）")
+    else:
+        print(f"  独立企业 {len(COMPANIES)} 家 · since {args.since}")
+        rows = _clean(build(since=args.since))
 
     out = Path(args.out)
     out.parent.mkdir(parents=True, exist_ok=True)
