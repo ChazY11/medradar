@@ -1105,7 +1105,7 @@ def landing(*, stats: Mapping[str, Any], examples: Sequence[tuple[str, str]],
 <p class="muted small">每个空缺都会写出原因代码，例如 <code>patent_bulk_tables_absent</code>——
 "没有数据"和"查过确实没有"是两件事，绝不混为一谈。</p></div>
 """
-    return layout(title="MedRadar · 医疗器械情报", body=body, active="home")
+    return layout(title="MedRadar · Medical Device Intelligence · 医疗器械技术情报平台", body=body, active="home")
 
 
 def _chip(text: str, *, strong: bool = False) -> str:

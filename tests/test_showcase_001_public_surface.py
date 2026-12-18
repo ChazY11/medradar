@@ -68,3 +68,12 @@ def test_showcase_css_has_44px_mobile_targets_and_no_wide_table_escape():
     assert "@media(max-width:760px)" in css
     assert "overflow-x:auto" in css
     assert ".showcase-title" in css
+
+
+def test_library_index_surfaces_flagship_reports_and_track_tabs():
+    from medradar.radar import library_pages
+    body = library_pages.index_body()
+    assert 'library-tabs' in body and 'feature-card' in body
+    assert '/library/D01' in body and 'GE HealthCare 高端超声' in body
+    assert 'href="/library?track=A"' in body or 'href="/library?track=A&amp;' in body or 'track=A' in body
+    assert 'MedRadar Research 研究中心' in body

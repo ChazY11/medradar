@@ -130,6 +130,26 @@ footer{border-top:1px solid var(--line);margin-top:46px;padding:24px 0 36px;colo
 .showcase-meta a{color:var(--accent-ink);font-weight:600;text-decoration:none}
 .showcase-section-kicker{font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:32px 0 10px}
 
+/* ---------------------------------------------------------------- research center */
+.library-head{padding-top:34px}
+.library-tabs{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 18px}
+.library-tabs a{display:inline-flex;align-items:center;gap:6px;padding:6px 11px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--fg-soft);font-size:12.8px;text-decoration:none}
+.library-tabs a span{font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}
+.library-tabs a:hover{border-color:var(--accent);color:var(--fg);text-decoration:none}
+.library-tabs a.on{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:650}
+.library-tabs a.on span{color:rgba(255,255,255,.75)}
+.library-featured{margin:4px 0 24px;padding:16px 0 20px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.library-featured .showcase-section-kicker{margin:0 0 10px}
+.feature-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.feature-card{display:flex;flex-direction:column;min-height:172px;padding:14px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--fg);text-decoration:none}
+.feature-card:hover{border-color:var(--accent);text-decoration:none;box-shadow:var(--shadow-hover)}
+.feature-kicker{font-family:var(--mono);font-size:10px;letter-spacing:.08em;color:var(--muted);text-transform:uppercase;margin-bottom:7px}
+.feature-card b{font-size:14px;line-height:1.4;font-weight:700;letter-spacing:-.01em;margin-bottom:6px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.feature-sum{font-size:12px;line-height:1.5;color:var(--muted);flex:1;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.feature-go{font-size:12px;color:var(--accent-ink);font-weight:650;margin-top:8px}
+@media(max-width:900px){.feature-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.feature-grid{grid-template-columns:1fr}.feature-card{min-height:0}.library-tabs{flex-wrap:nowrap;overflow-x:auto;padding-bottom:3px}.library-tabs a{white-space:nowrap}}
+
 /* ---------------------------------------------------------------- directory / discover */
 .dir-head{padding:34px 0 8px;border-bottom:1px solid var(--line);margin-bottom:20px}
 .dir-head .kicker{font-family:var(--mono);font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
