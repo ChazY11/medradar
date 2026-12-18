@@ -30,7 +30,7 @@ Voluson 的演进不能简单读成「图像更清晰」。公开 510(k) 显示�
 ## 明确未知与局限
 - 未获得硬件架构、通道数、芯片供应商、算法源代码、探头 BOM 或供应链细节。
 - FDA 摘要未逐页解析；本轮只核验 openFDA 结构化字段和 2 篇 PubMed 记录，其余 8 个来源/论断未全量核验。
-- D01 的 15 个 manifest 来源缺 source_id；HTML 只有 14 个外链，未直接链入的 1 个来源为 Voluson Expert Series 发布稿（投资者关系页）；详见 content-audit.json。
+- D01 的 15 个 manifest 来源缺 source_id；HTML 只有 14 个外链，未直接链入的 1 个来源为 Voluson Expert Series 发布稿（投资者关系页）；详见 content-audit.md。
 - 不把同公司、同关键词或相似名称的专利直接判为产品应用关系；D01 的专利字段为空，未知。
 
 ## 对研发的启示

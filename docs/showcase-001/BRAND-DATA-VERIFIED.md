@@ -18,7 +18,7 @@
 | 监管记录数量（510(k) 页面） | **1,992 条** | `SELECT count(*) FROM fda_510k_page` | `reference_slim.db` | 「1,992 条 510(k) 页面记录」 |
 | 监管证据文档 | **379 份文档 / 888 个段落** | `fda_document` / `fda_document_section` 表行数 | `reference_slim.db` | 「379 份 FDA 文档与 888 个可定位段落」；不等于全部监管记录 |
 | 事件台账中的监管审批事件 | **695 条** | `SELECT count(*) FROM intel_event WHERE event_type='regulatory_approval'` | `radar.db`，首次发现 2026-12-06 至 2026-12-18 | 「事件台账中监管审批事件 695 条」；与参考库 PMA/510(k) 记录不是同一口径 |
-| 研究报告数量（研究中心已发布） | **36 份** | `medradar/radar/library_data/manifest.json` 中 `reports.length`：A 6、B 10、D 10、E 10 | manifest `generated_at` 标记 2026-12-19T07:35:00+08:00；`docs/showcase-001/content-audit.json` | 「研究中心已发布 36 份深度报告：原 30 份 B/D/E + 6 份 A 方向重建报告」 |
+| 研究报告数量（研究中心已发布） | **36 份** | `medradar/radar/library_data/manifest.json` 中 `reports.length`：A 6、B 10、D 10、E 10 | manifest `generated_at` 标记 2026-12-19T07:35:00+08:00；`docs/showcase-001/content-audit.md` | 「研究中心已发布 36 份深度报告：原 30 份 B/D/E + 6 份 A 方向重建报告」 |
 | 自动研究报告数量 | **1,548 份** | `research_report` 按 subject 取最新行后计数：device 542、event 1,006 | `radar.db`，2026-12-18 查询；任务表对应 device_research 542 DONE、event_research 1,006 DONE | 「自动研究档案最新覆盖 1,548 个主题（542 设备 + 1,006 事件）」；与研究中心 36 份深度报告分开 |
 | 数据更新时间（最新事件发现） | **2026-12-18T18:16:19Z**（北京时间 2026-12-19 02:16:19） | `SELECT max(first_detected_at) FROM intel_event` | `radar.db` | 「事件台账最新首次发现时间为北京时间 2026-12-19 02:16」；不代表所有来源同时更新 |
 
