@@ -1,0 +1,70 @@
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from medradar.radar import alpha_gate, pages, showcase_pages as sp  # noqa: E402
+
+
+def test_showcase_primary_nav_has_research_center_at_top_level():
+    page = pages.layout(title="t", body="b", active="home")
+    nav = page[page.find("<nav>"):page.find("</nav>")]
+    head = nav.partition("<details")[0]
+    for label in ("首页", "每日情报", "研究中心", "产品与企业"):
+        assert label in head, label
+    for href in ('href="/"', 'href="/daily"', 'href="/library"', 'href="/directory"'):
+        assert href in head, href
+    assert 'href="/library"' not in nav.partition("<details")[2]
+    assert '<details class="nav-more">' in nav
+
+
+def test_showcase_home_explains_product_and_links_three_real_routes():
+    page = pages.landing(stats={"设备注册": 1}, examples=[("K213506", "按 K 号")])
+    assert "showcase-hero" in page
+    assert "医疗器械技术情报平台" in page
+    assert "把医疗器械的" in page
+    assert 'href="/library/D01"' in page
+    assert "/discover?q=" in page
+    assert 'href="/compare?q=Mindray,Philips"' in page
+    # the existing evidence/tracking blocks are preserved below the new front door
+    assert "查一台器械，看完它整个公开生命" in page
+    assert "这几天一直在变的公司" not in page or page.find("这几天一直在变的公司") < page.find('class="hero"')
+
+
+def test_directory_keeps_product_code_and_company_entries_real():
+    body = sp.directory_body()
+    assert "/code?code=" in body
+    assert "/company?q=Medtronic" in body
+    assert "/company?q=Mindray" in body
+    for word in ("吻合器", "呼吸机", "起搏器", "超声外科器械"):
+        assert word in body, word
+
+
+def test_discover_keeps_company_and_category_context_for_general_queries():
+    body = sp.discover_body("美敦力 吻合器")
+    assert "美敦力" in body and "吻合器" in body
+    assert "/search?q=Medtronic" in body or "/company?q=Medtronic" in body
+    assert "/code?code=" in body
+    other = sp.discover_body("强生 吻合器")
+    assert "强生" in other and "吻合器" in other, "routing is driven by alias tables, not a demo keyword"
+    empty = sp.discover_body("完全不存在的查询词")
+    assert "/answer?q=" in empty and "/search?q=" in empty
+
+
+def test_showcase_routes_are_registered_in_public_gate():
+    assert "/directory" in alpha_gate.PUBLIC_PAGES and "/discover" in alpha_gate.PUBLIC_PAGES
+    source = (ROOT / "medradar/radar/pages.py").read_text(encoding="utf-8")
+    assert '@router.get("/directory"' in source
+    assert '@router.get("/discover"' in source
+
+
+def test_showcase_css_has_44px_mobile_targets_and_no_wide_table_escape():
+    css = pages.CSS
+    assert "min-height:44px" in css
+    assert "@media(max-width:760px)" in css
+    assert "overflow-x:auto" in css
+    assert ".showcase-title" in css

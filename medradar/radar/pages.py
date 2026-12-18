@@ -45,7 +45,10 @@ from typing import Any, Mapping, Sequence
 # Two unused symbols lived here for months after that change (_MAP_CACHE, _MAP_TTL); audit 13 removed them, since
 # a dead constant with the live value (300.0) is the kind of thing a later reader "fixes" in good faith.
 
-from .theme import CSS  # the visual layer lives in `theme.py`, so a redesign is a reviewable CSS diff
+from .theme import CSS as _BASE_CSS  # visual layer; SHOWCASE overrides appended below
+from .showcase_theme import CSS as _SHOWCASE_CSS
+from .showcase_pages import nav_html as _showcase_nav_html, home_hero as _showcase_home_hero, directory_body as _showcase_directory_body, discover_body as _showcase_discover_body
+CSS = _BASE_CSS + chr(10) + _SHOWCASE_CSS
 from .map_svg import render_technology_map  # the map picture is drawn from the same payload, not a second query
 
 
@@ -195,35 +198,13 @@ def layout(*, title: str, body: str, active: str = "", meta: str = "", scripts: 
         # The first three are the intelligence surfaces - the ones the acceptance criterion depends on - and they
         # stay visible. The rest go behind `<details>`: **no JavaScript**, works with the keyboard, and a browser that
         # has not run a byte of script still collapses and expands it.
-        '<header><div class="wrap"><div class="brand"><i class="mark"></i>MedRadar'
-        '<span>医疗器械情报</span></div><nav>'
-        + link("/daily", "每日情报", "daily")
-        + link("/intel", "深度报道", "intel")
-        # Round 509, founder instruction: 「首页行业之声换成别的吧，说实话这方面真的没有什么信息」.
-        #
-        # Measured 2026-12-09 by reading the five items the collector returned: 「The Injector Clicked. What Can the
-        # Device Actually Confirm?」, 「A Warning…」 — opinion posts with no event in them and no date on which
-        # something happened. The nav is the front page's own list of what this product offers; a link labelled
-        # 行业之声 would keep pushing it. `/voices` still answers for anyone who asks, and the collector still runs;
-        # what stopped is the claim that it is worth a slot beside the brief.
-        + '<details class="nav-more"><summary>更多</summary><div class="nav-more-list">'
-        + link("/", "设备查询", "device")
-        + link("/paper", "论文反查", "paper")
-        + link("/map", "科技地图", "map")
-        + link("/areas", "技术领域", "areas")
-        + link("/compare", "公司对比", "compare")
-        + link("/lineage", "器械血缘", "lineage")
-        + link("/trials", "在研试验", "trials")
-        + link("/sources", "数据覆盖", "sources")
-        # 2026-12-14 第 47 轮：`/research` 有 402 份记录，但整个导航里没有它的入口 ——
-        # 只有设备页和研究记录页自己能到。加到「更多」里（不占首屏三格）。
-        + link("/research", "研究记录", "research")
-        + link("/library", "研究中心", "library")
-        + link("/radar", "实时雷达", "feed")
-        + "</div></details>"
-        + "</nav></div></header>"
+        '<header><div class="wrap">'
+        '<a class="brand" href="/"><i class="mark"></i>MedRadar<span>Medical Device Intelligence</span></a>'
+        + _showcase_nav_html(active) +
+        '</div></header>'
         f'<main class="wrap" id="content">{body}</main>'
         '<footer><div class="wrap">'
+        '<div class="brand" style="margin-bottom:10px;font-size:15px"><i class="mark"></i>MedRadar<span>Medical Device Intelligence · 医疗器械技术情报平台</span></div>'
         "数据来自 FDA 公开文件（UDI、510(k)、MAUDE、临床试验）与公开文献。"
         "每条结论都标了出处；没有数据的部分会说明为什么没有，而不是留空。"
         + (f'<div class="small muted" style="margin-top:6px">{esc(_build_footer())}</div>'
@@ -1063,10 +1044,11 @@ def landing(*, stats: Mapping[str, Any], examples: Sequence[tuple[str, str]],
     except Exception:  # noqa: BLE001 - a landing page without this block is one block fewer
         top_ten = ""
     body = f"""
+{_showcase_home_hero(examples)}
 {_landing_freshness()}
         {_landing_lead()}
 <section class="hero">
-<h1>查一台器械，看完它整个公开生命</h1>
+<h2>查一台器械，看完它整个公开生命</h2>
 {_landing_verdict(stats)}
 <!-- Round 201: the lede used to sit *below* the form, so the first thing a reader met was an input box with no statement of what it
      answers. One sentence first, then one box. -->
@@ -1123,7 +1105,7 @@ def landing(*, stats: Mapping[str, Any], examples: Sequence[tuple[str, str]],
 <p class="muted small">每个空缺都会写出原因代码，例如 <code>patent_bulk_tables_absent</code>——
 "没有数据"和"查过确实没有"是两件事，绝不混为一谈。</p></div>
 """
-    return layout(title="MedRadar · 医疗器械情报", body=body, active="device")
+    return layout(title="MedRadar · 医疗器械情报", body=body, active="home")
 
 
 def _chip(text: str, *, strong: bool = False) -> str:
@@ -16218,6 +16200,17 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
                 if _hits and str(_hits[0].get("chinese") or "") in text:
                     _first = _hits[0]
                     _english = str(_first.get("search_as") or "")
+                    _rest = " ".join(str(text).replace(str(_first.get("chinese") or ""), " ").split())
+                    _mixed_hits = []
+                    if _rest:
+                        try:
+                            from .aliases import lookup_product_codes as _mixed_codes
+                            _mixed_hits = _mixed_codes(text)
+                        except Exception as error:  # noqa: BLE001
+                            quiet.note("search_mixed_codes@showcase", error)
+                            _mixed_hits = []
+                    if _rest and _mixed_hits:
+                        return RedirectResponse(f"/discover?q={quote(text)}", status_code=303)
                     if _english and not _looks_chinese(_english):
                         _alias = quote(str(_first.get("chinese") or ""))
                         if _company_shaped(store, _english) == "company":
@@ -16286,6 +16279,21 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
         # The marker travels so the device page can say how the site decided; it is dropped by every link on
         # that page, so it never accumulates.
         return RedirectResponse(f"/device?query={quote(text)}&from=search", status_code=303)
+
+    @router.get("/directory", response_class=HTMLResponse)
+    def directory_view() -> Any:
+        def render() -> str:
+            body = _showcase_directory_body()
+            return layout(title="产品与企业 · MedRadar", body=body, active="directory")
+        return HTMLResponse(cached("directory:v2", PAGE_TTL, render))
+
+    @router.get("/discover", response_class=HTMLResponse)
+    def discover_view(q: str = Query("", max_length=200)) -> Any:
+        def render() -> str:
+            body = _showcase_discover_body(q)
+            title = (f"{q} · 检索 · MedRadar" if q else "检索 · MedRadar")
+            return layout(title=title, body=body, active="directory")
+        return HTMLResponse(render())
 
     @router.get("/code", response_class=HTMLResponse)
     def code_view(code: str = Query("", max_length=16),

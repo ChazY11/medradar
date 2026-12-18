@@ -47,8 +47,9 @@ def test_the_stylesheet_is_external_and_digest_versioned():
 def test_the_nav_is_three_plus_a_disclosure():
     nav = re.search(r"<nav>(.*?)</nav>", pages.layout(title="t", body="b"), re.S).group(1)
     head, _, tail = nav.partition("<details")
-    assert len(re.findall(r"<a ", head)) == 2
-    assert len(re.findall(r"<a ", tail)) == 10  # 2026-12-14：加了「研究记录」入口
+    # SHOWCASE-001: 4 primary links are visible; the rest live in the disclosure.
+    assert len(re.findall(r"<a ", head)) == 4
+    assert len(re.findall(r"<a ", tail)) == 10
 
 
 def test_the_front_page_leads_with_the_date(tmp_path, monkeypatch):
