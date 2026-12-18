@@ -1,0 +1,460 @@
+<p><strong>MedRadar US MEDTECH DEEP RESEARCH 001-B · R04</strong><br />
+<strong>研究对象：Medtronic · PulseSelect、Affera Mapping and Ablation System、Sphere-9</strong><br />
+<strong>证据截止：2026-12-17 · 版本：1.0</strong></p>
+<h2 id="s1">1. 决策摘要</h2>
+<p>PulseSelect 与 Affera 不是同一产品的简单两代关系，而是两种不同的研发资源配置。PulseSelect 以 25 mm 固定环、九个等间距电极、双相双极脉冲和 R 波同步为中心，追求可预测的电场、较短能量输出和相对简单的 PVI 工作流；Affera 以 9 mm 可扩张镍钛晶格、近端高密度标测、双相单极脉冲与温控射频、双发生器和灌注闭环为中心，追求一根导管完成 map–ablate–validate 与更复杂的线性/局灶术式(<a href="https://www.accessdata.fda.gov/cdrh_docs/pdf23/P230017B.pdf" rel="noopener noreferrer">PulseSelect SSED</a>, <a href="https://www.accessdata.fda.gov/cdrh_docs/pdf24/P240013B.pdf" rel="noopener noreferrer">Affera SSED</a>, <a href="https://www.accessdata.fda.gov/cdrh_docs/pdf24/P240013C.pdf" rel="noopener noreferrer">Sphere-9 IFU</a>)。</p>
+<p>两条路线都已获得 FDA 批准，但证据形态不同。PULSED AF 是阵发与持续房颤各 150 例的单臂研究，主要安全终点均为 0.7%，一年主要有效性分别为 66.2% 和 55.1%；SPHERE Per-AF 是 420 例随机、单盲、非劣效研究，Sphere-9 组与 THERMOCOOL SMARTTOUCH SF 对照组一年主要有效性为 73.8% 与 65.8%，主要安全事件为 1.4% 与 1.0%。因此不能说 PulseSelect 的 0.7% 比 Sphere-9 的 1.4% 更安全，也不能把 Sphere-9 的 73.8% 与 PulseSelect 的 66.2% 直接比较，因为患者、对照、术式与终点不同(<a href="https://pubmed.ncbi.nlm.nih.gov/36877118/" rel="noopener noreferrer">PULSED AF</a>, <a href="https://pubmed.ncbi.nlm.nih.gov/38760584/" rel="noopener noreferrer">SPHERE Per-AF</a>)。</p>
+<p>本报告的核心判断是：<strong>固定环路线的难点是贴靠与剂量的一致性，晶格路线的难点是系统复杂度和系统间相互作用。</strong> Sphere-9 与 Biotronik ICD/CRT-D 的 RF 相互作用导致 VT/VF，证明“同一导管双能量”也增加了风险维度；HRS 资料称该现象未见于 PFA，但不能据此推导 PFA 对所有患者、所有 CIED 都安全(<a href="https://www.accessdata.fda.gov/scripts/cdrh/cfres/res.cfm?id=219345" rel="noopener noreferrer">FDA Z-1948-2026</a>, <a href="https://www.hrsonline.org/resource/device-interactions-medtronic-biotronik/" rel="noopener noreferrer">HRS 器械相互作用通告</a>)。</p>
+<table>
+<thead>
+<tr>
+<th>决策问题</th>
+<th>PulseSelect</th>
+<th>Affera / Sphere-9</th>
+<th>研发含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>主要场景</td>
+<td>标准化 PVI、固定环双极 PFA</td>
+<td>持续性 AF、局灶/线性、标测与 RF/PF 一体化</td>
+<td>按目标术式选路线，不按“先进程度”</td>
+</tr>
+<tr>
+<td>核心工程变量</td>
+<td>固定电极间距、环形接触、旋转覆盖、R 波同步</td>
+<td>晶格扩张、近端参考、单极回路、双能量、灌注</td>
+<td>两者的测试矩阵不同</td>
+</tr>
+<tr>
+<td>监管证据</td>
+<td>两个单臂队列</td>
+<td>随机非劣效对照</td>
+<td>不跨研究比较安全/成功率</td>
+</tr>
+<tr>
+<td>主要风险</td>
+<td>接触不佳、微栓/溶血、罕见机械并发症</td>
+<td>设备间电流相互作用、双能量与绝缘/磁干扰</td>
+<td>需要 CIED、记录系统与外部设备联合验证</td>
+</tr>
+<tr>
+<td>中国企业进入方式</td>
+<td>先证明简单、可重复的 PVI 和制造一致性</td>
+<td>有标测/能量/临床平台后再做双能量一体化</td>
+<td>不建议资源不足时同时建全部系统</td>
+</tr>
+</tbody>
+</table>
+<p><img src="/library/assets/assets/B04_双路线结构.svg" alt="图1 PulseSelect与Affera双路线结构抽象" /></p>
+<p><em>图1说明：基于 FDA 和公开 IFU 的结构抽象。PulseSelect 为双极 PFA，Affera 为单极 RF/PF 并共用导管与回路；并非全部医院工作流都必须使用同一标测配置。</em></p>
+<h2 id="s2">2. 范围与方法</h2>
+<p>报告以 P230017、P240013 及当前 IFU 为主，区分 PulseSelect 原始批准、Affera 原始批准和后续补充。MedRadar 生产站已有 P230017 研究档案，可支持 PulseSelect 的站内身份与证据定位；“Affera”在研究目录无直接命中，作为覆盖缺口记录，P240013 的技术事实全部由 FDA 原件外补(<a href="https://medradar.icu/research/P230017" rel="noopener noreferrer">MedRadar P230017</a>, <a href="https://medradar.icu/research?q=Affera" rel="noopener noreferrer">MedRadar Affera 检索</a>)。P230017 在 2023-12-13 获批，P240013 在 2024-10-24 获批，两个日期和适应证不得混写(<a href="https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfpma/pma.cfm?id=P230017" rel="noopener noreferrer">FDA PulseSelect</a>, <a href="https://www.fda.gov/medical-devices/recently-approved-devices/sphere-9-catheter-and-affera-ablation-system-p240013" rel="noopener noreferrer">FDA Affera</a>)。</p>
+<p><strong>监管批准</strong>只针对具体适应证和系统配置；<strong>临床有效性</strong>按单臂、随机非劣效、早期可行性、观察性安全研究分层；<strong>工程指标</strong>区分 FDA/IFU、同行评议论文和工程师访谈；<strong>商业成功</strong>不由 Medtronic 的两平台组合、收购价格或医院使用率推导。所有跨产品对照只用于机制与研发问题，不将不同临床试验拼成排行榜。</p>
+<table>
+<thead>
+<tr>
+<th>证据层</th>
+<th>代表材料</th>
+<th>可支持的判断</th>
+<th>不可支持的判断</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>FDA PMA/IFU</td>
+<td>P230017、P240013、P240013C</td>
+<td>结构、用途、系统组成、验证和临床设计</td>
+<td>跨平台商业优劣或所有真实世界安全</td>
+</tr>
+<tr>
+<td>随机与单臂 IDE</td>
+<td>SPHERE Per-AF、PULSED AF</td>
+<td>指定人群一年安全有效性和程序效率</td>
+<td>两个平台之间直接成功率比较</td>
+</tr>
+<tr>
+<td>早期临床/注册</td>
+<td>FIH、AVAAR、微栓/溶血研究</td>
+<td>风险机制、术式边界、失效假设</td>
+<td>确认普遍发生率或长期优效</td>
+</tr>
+<tr>
+<td>专利/工程师访谈</td>
+<td>US11986237、US10507057、Laske/Harlev</td>
+<td>设计意图、材料选择、技术血缘</td>
+<td>量产全配置或未公开算法</td>
+</tr>
+<tr>
+<td>召回与安全通告</td>
+<td>Z-1948-2026、HRS、MAUDE</td>
+<td>具体系统间风险与使用建议</td>
+<td>分母不明时计算发生率</td>
+</tr>
+</tbody>
+</table>
+<h2 id="s3">3. 结构与工作原理</h2>
+<h3 id="s4">3.1 PulseSelect：固定几何换取可预测电场</h3>
+<p>PulseSelect 的环形阵列有九个电极，FDA 图示直径 25 mm，导管为 9 Fr，配合最小 10 Fr 鞘和 0.032 英寸 J-tip 导丝；滑控可伸出/回撤导丝与头端，使形态在环形、螺旋和纵向之间变化，双向偏转由手柄控制(<a href="https://www.accessdata.fda.gov/cdrh_docs/pdf23/P230017B.pdf" rel="noopener noreferrer">PulseSelect SSED</a>, <a href="https://www.accessdata.fda.gov/cdrh_docs/pdf23/P230017C.pdf" rel="noopener noreferrer">PulseSelect IFU</a>)。公开工程设计资料进一步描述九个金电极、固定 3.75 mm 间距和 20° 前倾，目的是帮助均匀接触；固定电极间距也让双极电场剂量更容易预测(<a href="https://www.medicaldesignandoutsourcing.com/how-medtronic-designed-pulseselect-system-pfa-pulsed-field-ablation/" rel="noopener noreferrer">PulseSelect 工程访谈</a>)。</p>
+<p>发生器输出双相双极波形，已发表 PULSED AF 方案中一次 application 为四串 100–200 ms、1,400–1,500 V 的脉冲，系统具有 R 波同步、过流检测与测试脉冲等安全/辅助功能；这些方案值不等于全部输出范围(<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC13031024/" rel="noopener noreferrer">PULSED AF 综述</a>, <a href="https://www.medtronic.com/me-en/healthcare-professionals/therapies-procedures/cardiac-rhythm/cardiac-ablation-atrial-fibrillation/clinical-evidence/pulsed-field-ablation-development-research.html" rel="noopener noreferrer">PulseSelect 研发资料</a>)。标准术式通过环周旋转和重叠放电覆盖静脉口，工程难点是不同肺静脉直径、角度和接触下仍保持一致电场。固定环不是“无需接触管理”，而是把接触问题从逐点力反馈转成环形姿态、旋转位置和贴靠判断。</p>
+<table>
+<thead>
+<tr>
+<th>PulseSelect 部件</th>
+<th>公开作用</th>
+<th>研发关键</th>
+<th>证据边界</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>九电极固定环</td>
+<td>标测、刺激、双极 PFA</td>
+<td>电极间距、姿态、环周重叠</td>
+<td>不能由固定几何推定每点接触</td>
+</tr>
+<tr>
+<td>过导丝与滑控</td>
+<td>定位、形态转换与回撤</td>
+<td>肺静脉内导丝位置、卡滞、软组织阻挡</td>
+<td>罕见 entrapment 需单独防范</td>
+</tr>
+<tr>
+<td>PFA Generator</td>
+<td>双相双极脉冲</td>
+<td>波形容差、负载、过流、故障停止</td>
+<td>公开方案不等于完整包络</td>
+</tr>
+<tr>
+<td>R 波同步/测试脉冲</td>
+<td>同步放电与辅助风险评估</td>
+<td>ECG 误检、同步失败、膈神经 proximity</td>
+<td>不是临床安全保证</td>
+</tr>
+<tr>
+<td>10 Fr 鞘与电缆</td>
+<td>进入、支撑与连接</td>
+<td>鞘管兼容、连接可靠、一次性质量</td>
+<td>不按其他厂家鞘管推定兼容</td>
+</tr>
+</tbody>
+</table>
+<h3 id="s5">3.2 Sphere-9：把消融电极和标测阵列做成一个可扩张系统</h3>
+<p>Sphere-9 是 8 Fr 双向偏转、一次性、灌注导管，晶格头端压缩后通过 8 Fr 标准鞘或 8.5 Fr 可调鞘，展开约 9 mm；当前规格表列 9.3 mm、115 cm，说明不同资料存在四舍五入，应保留原始字段而非统一成单一精确值(<a href="https://www.accessdata.fda.gov/cdrh_docs/pdf24/P240013B.pdf" rel="noopener noreferrer">Affera SSED</a>, <a href="https://www.medtronic.com/content/dam/medtronic-wide/public/united-states/products/surgical-energy/ablation/cas-affera-sphere-9-spec-sheet.pdf" rel="noopener noreferrer">Sphere-9 规格表</a>)。头端镍钛晶格作为大面积消融电极，表面另有九个 mini electrodes 和一个中央参考电极，近端还有两个环电极；九个 mini electrodes 各集成热电偶，支持 Close-Unipolar 标测和温度反馈(<a href="https://www.accessdata.fda.gov/cdrh_docs/pdf24/P240013C.pdf" rel="noopener noreferrer">Sphere-9 IFU</a>, <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12418093/" rel="noopener noreferrer">AVAAR 结构描述</a>)。</p>
+<p>HexaGen RF Generator 是控制单元并输出射频，HexaPulse PF Generator 与其串联，二者共用 Sphere-9、延长线和返回电极；HexaFlow 负责灌注。规格表列出标测/非消融 4 mL/min、PF 15 mL/min、RF 30 mL/min，返回电极需要四张、每张面积至少 124 cm²，体现单极大面积电流回路与温控灌注的系统约束(<a href="https://www.medtronic.com/content/dam/medtronic-wide/public/united-states/products/surgical-energy/ablation/cas-affera-sphere-9-spec-sheet.pdf" rel="noopener noreferrer">Sphere-9 规格表</a>)。这些配置使术者可在同一解剖地图上切换 RF 与 PF，但也意味着双发生器、返回电极、泵、气泡检测、线缆和软件都要纳入验证。</p>
+<h3 id="s6">3.3 双极与单极不是文案差异，而是验证体系差异</h3>
+<p>PulseSelect 的双极场主要围绕环形电极之间形成，Affera 的单极 RF/PF 则通过晶格电极与体表返回电极形成回路。后者的晶格既是结构化支撑又是大面积导体，九个 mini electrodes 与它电隔离，用于近端信号和温度；这种设计把机械、材料、电场和标测耦合在同一头端(<a href="https://www.ahajournals.org/doi/10.1161/CIRCEP.120.008718" rel="noopener noreferrer">Circulation: Arrhythmia and Electrophysiology</a>, <a href="https://www.medicaldesignandoutsourcing.com/medtronic-affera-sphere-9-pfa-rf-cardiac-ablation-catheter-design-nitinol/" rel="noopener noreferrer">Medtronic 工程访谈</a>)。单极系统需要关注返回电极接触、回路阻抗、耦合电流和植入设备，不能只测头端波形。</p>
+<p>双能量也不等于“同一损伤”。RF 依靠温度、时间、接触和灌注形成热损伤，PF 依靠脉冲电场形成不可逆电穿孔；它们共享头端和地图，却有不同损伤机制与风险。SPHERE Per-AF 允许按术者选择使用 PF/RF，证明组合系统的总体安全有效性，但没有为每个解剖部位建立 RF 与 PF 的随机优劣规则(<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC11333282/" rel="noopener noreferrer">SPHERE Per-AF</a>)。研发应为每种能量、每个部位和每种返回路径分别建立剂量—损伤—风险模型。</p>
+<h2 id="s7">4. 材料、涂层与制造工艺公开证据</h2>
+<p>PulseSelect 的 FDA 文件确认导管为无菌一次性、电子束灭菌；工程师访谈描述九个金电极和镍钛支撑结构。Affera 的 FDA 文件确认 Sphere-9、管路和延长线为 EO 灭菌一次性产品，货架期 13 个月，验证包括两次灭菌、老化、运输、mini electrode shear strength、拉伸、回缩、弯折、冷却、背压、抗腐蚀、介电和模拟使用后 RF/PF(<a href="https://www.accessdata.fda.gov/cdrh_docs/pdf23/P230017B.pdf" rel="noopener noreferrer">PulseSelect SSED</a>, <a href="https://www.accessdata.fda.gov/cdrh_docs/pdf24/P240013B.pdf" rel="noopener noreferrer">Affera SSED</a>)。这些证据能支持材料与可靠性验证框架，不能还原全部 BOM、胶粘、焊接、绝缘和过程公差。</p>
+<p>Sphere-9 的材料选择尤其特殊：镍钛晶格既是可扩张支撑，又作为单一消融电极；mini electrodes 据 Medtronic 工程师为铂铱并带专用涂层，承担感知、温度与局部阻抗功能(<a href="https://www.medicaldesignandoutsourcing.com/medtronic-affera-sphere-9-pfa-rf-cardiac-ablation-catheter-design-nitinol/" rel="noopener noreferrer">工程访谈</a>)。该工程师同时指出高压下需要处理极化、材料稳定性与电场可预测性，说明材料评价不能只按镍钛结构件的常规疲劳经验。涂层成分、晶格表面处理和高压长期电化学行为未公开，本报告不作推断。</p>
+<table>
+<thead>
+<tr>
+<th>验证层</th>
+<th>PulseSelect</th>
+<th>Sphere-9</th>
+<th>研发共同要求</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>电极材料</td>
+<td>公开工程资料为金电极、镍钛支撑</td>
+<td>镍钛晶格消融电极、PtIr mini electrodes</td>
+<td>高压极化、腐蚀、接触电阻与绝缘</td>
+</tr>
+<tr>
+<td>机械可靠性</td>
+<td>环形部署、导丝和滑控、9 Fr 管身</td>
+<td>晶格回缩、mini 剪切、8 Fr 管身与双向偏转</td>
+<td>鞘管、运输、弯折、模拟使用后全性能</td>
+</tr>
+<tr>
+<td>灭菌/包装</td>
+<td>电子束、一次性</td>
+<td>EO、13 个月、一次性</td>
+<td>灭菌后材料、包装、残留与货架期</td>
+</tr>
+<tr>
+<td>系统验证</td>
+<td>发生器、R 波同步、过流与记录</td>
+<td>双发生器、灌注、返回电极、磁定位</td>
+<td>外部设备、CIED、异常配置和故障降级</td>
+</tr>
+</tbody>
+</table>
+<h2 id="s8">5. 产品代际、适应证与技术血缘</h2>
+<p>PulseSelect 的技术血缘来自 Medtronic 内部电穿孔研究。公司研发时间线将首个相关专利申报追溯到 2008 年，2020 年启动 PULSED AF IDE，2023 年 FDA 同时批准 PAF 和病程不足一年的持续性 AF；该系统也获得 Breakthrough Device designation，但认定本身不是疗效证明(<a href="https://www.medtronic.com/me-en/healthcare-professionals/therapies-procedures/cardiac-rhythm/cardiac-ablation-atrial-fibrillation/clinical-evidence/pulsed-field-ablation-development-research.html" rel="noopener noreferrer">Medtronic 研发时间线</a>, <a href="https://www.accessdata.fda.gov/cdrh_docs/pdf23/P230017B.pdf" rel="noopener noreferrer">P230017 SSED</a>)。后续 P230017 补充主要涉及部件、工艺、供应商和上市后研究，不能据补充次数推断新一代功能。</p>
+<p>Affera 的血缘则是创业团队同步开发标测和双能量。Doron Harlev 在 Affera 之前共同创办 RHYTHMIA Medical，后者被 Boston Scientific 收购；Affera 于 2021 年启动 SPHERE Per-AF，2022 年被 Medtronic 收购，2024 年 FDA 批准 Sphere-9 用于持续性 AF，并可用于 CTI 依赖房扑的 RF 消融(<a href="https://translational.mit.edu/wps-members/doron-harlev/" rel="noopener noreferrer">MIT 团队履历</a>, <a href="https://www.prnewswire.com/news-releases/affera-announces-first-patient-treated-in-sphere-per-af-ide-trial-301447981.html" rel="noopener noreferrer">SPHERE Per-AF 启动</a>, <a href="https://www.accessdata.fda.gov/cdrh_docs/pdf24/P240013B.pdf" rel="noopener noreferrer">P240013 SSED</a>)。因此 Affera 不是 PulseSelect 的“第二代”，而是并入同一企业后的另一平台。</p>
+<p><img src="/library/assets/assets/B04_监管代际.svg" alt="图2 Medtronic双路线监管与技术代际" /></p>
+<table>
+<thead>
+<tr>
+<th>节点</th>
+<th>PulseSelect 路线</th>
+<th>Affera 路线</th>
+<th>证据边界</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>技术形成</td>
+<td>内部电穿孔与固定环 PFA</td>
+<td>RHYTHMIA 标测经验 + 晶格双能量</td>
+<td>两条独立研发血缘</td>
+</tr>
+<tr>
+<td>早期临床</td>
+<td>PULSED AF pilot/pivotal</td>
+<td>FIH + SPHERE Per-AF</td>
+<td>研究设计与适应证不同</td>
+</tr>
+<tr>
+<td>美国批准</td>
+<td>2023，PAF/PerAF PVI</td>
+<td>2024，PerAF + CTI flutter RF</td>
+<td>不把 PulseSelect 写成 CTI 通用批准</td>
+</tr>
+<tr>
+<td>后续安全</td>
+<td>持续上市后监测</td>
+<td>2026 Biotronik RF 相互作用纠正</td>
+<td>RF 与 PF 分开评价</td>
+</tr>
+<tr>
+<td>后续平台</td>
+<td>标准化单能量路线</td>
+<td>Sphere-360 等后续形态扩展</td>
+<td>未获美国批准的能力不写成现有适应证</td>
+</tr>
+</tbody>
+</table>
+<h2 id="s9">6. 临床研究与长期随访</h2>
+<h3 id="s10">6.1 PULSED AF：两个单臂队列，不提供头对头答案</h3>
+<p>PULSED AF 在 9 个国家、41 个中心、67 名术者中开展，阵发与持续队列各 150 例，采用每周及症状触发传输、定期 ECG 和 Holter，287 例完成一年随访。两队列急性 PVI 均为 100%，一年主要有效性为 66.2%（95%CI 57.9–73.2）和 55.1%（95%CI 46.7–62.7），均超过各自 50% 和 40% 的预设目标；每队列各有一例主要安全事件，Kaplan-Meier 估计均为 0.7%（95%CI 0.1–4.6）(<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC10158608/" rel="noopener noreferrer">Circulation 全文</a>, <a href="https://clinicaltrials.gov/study/NCT04198701" rel="noopener noreferrer">NCT04198701</a>)。这些结果支持 PulseSelect 的 PMA，但没有随机对照证明其比 RF、冷冻或其他 PFA 更安全或更有效。</p>
+<p>“临床成功率约 80%”常来自症状性房性心律失常无复发的次要指标，与 66.2%/55.1% 的主要复合终点不同。空白期后任何房性心律失常无复发为 69.5% 和 62.3%，症状性复发无发生为 79.7% 和 80.8%，三者回答的问题不同(<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC10158608/" rel="noopener noreferrer">PULSED AF 全文</a>)。报告和研发汇报必须写明使用哪个终点，不能把次要症状性指标替换主要终点来夸大疗效。</p>
+<p><img src="/library/assets/assets/B04_PULSED_AF终点.svg" alt="图3 PULSED AF一年主要安全与有效性" /></p>
+<p><em>图3说明：两个独立单臂队列各 n=150。主要有效性为复合终点，主要安全终点为 6 个月 Kaplan-Meier 估计；不能与其他 PFA 试验直接排名。</em></p>
+<h3 id="s11">6.2 SPHERE Per-AF：随机非劣效证明组合系统可行</h3>
+<p>SPHERE Per-AF 将 420 例持续性 AF 患者随机分入 Sphere-9/Affera 与 THERMOCOOL SMARTTOUCH SF/CARTO 3 两组，评价一年复合有效性和主要安全。最终可评价分析中，主要有效性为 73.8% 与 65.8%，达到非劣效；主要安全事件为 3 例与 2 例，对应 1.4% 与 1.0%，同样非劣效(<a href="https://www.nature.com/articles/s41591-024-03022-6" rel="noopener noreferrer">Nature Medicine</a>, <a href="https://www.fda.gov/medical-devices/recently-approved-devices/sphere-9-catheter-and-affera-ablation-system-p240013" rel="noopener noreferrer">FDA 批准摘要</a>)。SSED 图中还给出 Kaplan-Meier 估计，不能与最终比例混成不同“版本”。本报告统一使用论文摘要与 FDA 的 73.8%/65.8%。</p>
+<p>次要分析显示手术时间更短，超过 95% 的 Sphere-9 手术使用一次经房间隔穿刺，对照组约 62%，说明一体化确实可能减少交换和流程步骤(<a href="https://news.medtronic.com/2024-05-17-Medtronic-Affera-TM-Mapping-and-Ablation-System-with-Sphere-9-TM-Catheter-achieves-endpoints-for-safety-and-efficacy" rel="noopener noreferrer">Medtronic 研究结果</a>, <a href="https://consultqd.clevelandclinic.org/dual-energy-ablation-found-noninferior-to-radiofrequency-ablation-for-persistent-atrial-fibrillation" rel="noopener noreferrer">Cleveland Clinic 解读</a>)。但主要研究仍是非劣效，程序效率为次要终点，不能改写成“全面优效”。对照组是成熟的 RF+CARTO 3，不是 PulseSelect，因此研究也没有回答 Affera 是否优于 PulseSelect。</p>
+<p><img src="/library/assets/assets/B04_SPHERE_Per_AF终点.svg" alt="图4 SPHERE Per-AF随机非劣效结果" /></p>
+<p><em>图4说明：主要分析共 420 例，最终有效性分析为试验组 210、对照组 202；主要安全为 1.4% 与 1.0%。数值差不能替代非劣效设计与置信区间。</em></p>
+<h3 id="s12">6.3 早期 Affera 证据提示急性隔离不等于持久阻滞</h3>
+<p>Affera 首次人体研究纳入 76 例 PAF/PerAF，比较后壁 PF、前壁 RF 与全程 PF 的策略，所有肺静脉实现急性隔离，主要安全事件 1.3%；但 20 分钟等待后约 19% 的肺静脉对出现重连，需要补充消融(<a href="https://www.ahajournals.org/doi/10.1161/CIRCEP.120.008718" rel="noopener noreferrer">Circ Arrhythm Electrophysiol</a>, <a href="https://www.mdpi.com/2227-9059/12/10/2232" rel="noopener noreferrer">PFA 技术综述</a>)。这一细节很重要：大晶格和双能量能完成快速覆盖，却不能以急性成功替代持久性。SPHERE Per-AF 的一年数据更强，但仍需在更广泛术者和不同部位验证。</p>
+<table>
+<thead>
+<tr>
+<th>研究</th>
+<th>设计与人群</th>
+<th>可用结论</th>
+<th>不能推出</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>PULSED AF</td>
+<td>两个单臂队列，各150例</td>
+<td>PulseSelect 达安全/有效性目标</td>
+<td>优于其他能量或其他 PFA</td>
+</tr>
+<tr>
+<td>Affera FIH</td>
+<td>76例、不同 PF/RF 策略</td>
+<td>急性可行，需关注20分钟重连</td>
+<td>大面积头端保证持久隔离</td>
+</tr>
+<tr>
+<td>SPHERE Per-AF</td>
+<td>420例随机非劣效</td>
+<td>双能量一体化非劣于 RF+CARTO</td>
+<td>优于 PulseSelect 或所有 RF 术式</td>
+</tr>
+<tr>
+<td>AVAAR</td>
+<td>多中心欧洲 VA 注册</td>
+<td>复杂心室场景可行及风险线索</td>
+<td>美国心室适应证或长期优效</td>
+</tr>
+</tbody>
+</table>
+<h2 id="s13">7. 召回、不良事件与失效模式</h2>
+<p>Sphere-9 的 Z-1948-2026 为 Class II 纠正，覆盖 Model AFR-00001。FDA 原因是 RF 治疗时在植入 Biotronik ICD/CRT-D 的患者中发生 VF，观察由导管电流与植入设备安全特性相互作用引起，FDA 判定 Device Design；建议加强谨慎并确保外部除颤立即可用(<a href="https://www.accessdata.fda.gov/scripts/cdrh/cfres/res.cfm?id=219345" rel="noopener noreferrer">FDA Z-1948-2026</a>)。HRS 的联合评估进一步说明，特定 RF 电流特征可经 Biotronik 保护电路调制为约 40 Hz，并由 ICD 头端传导诱发 VT/VF；截至 2026-02-20 共报告 33 例，均自行终止或外部除颤终止，未报告死亡、永久伤害或延迟事件(<a href="https://www.hrsonline.org/resource/device-interactions-medtronic-biotronik/" rel="noopener noreferrer">HRS 通告</a>)。</p>
+<p>后续 FSN 将累计数更新到 46 例，并给出全球使用估计，但 Biotronik 亚组暴露未知；FDA 记录的 product quantity 又是另一口径。三者不能拼成发生率，也不能把累计报告当新增加倍(<a href="https://assets.hpra.ie/data/docs/default-source/product-updates/fsn/field-safety-notices/july-2026/sphere-9-catheter---medtronic-inc---field-safety-notice---01-july-2026---advice-regarding-changes-updates-made-to-instructions-for-use.pdf" rel="noopener noreferrer">2026 FSN</a>)。HRS 称未观察到其他厂家 ICD/CRT-D 的同类现象，也未在 PFA 中观察到该相互作用；这支持“RF 特异性耦合”的机制假设，不是对其他 CIED 或 PFA 的普遍无风险证明。</p>
+<p>欧洲 AVAAR 注册还记录两类不同风险：一例 Sphere-9 管身绝缘破裂导致 RF 电流泄漏并诱发 VF/AF，另一组 HeartMate 3 患者出现电磁干扰，导管仅在左室基底部分可见，无法完成激动图(<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12418093/" rel="noopener noreferrer">AVAAR 全文</a>)。这些属于欧洲、复杂心室、非随机注册，不能直接套到美国房颤适应证，却提醒研发把绝缘、机械约束、LVAD 磁场和 CIED 联合测试列为双能量平台边界。</p>
+<p>PulseSelect 的精确短语召回查询在本次快照中无匹配，但这不等于全球无召回或安全事件。公开病例报道过 PulseSelect 在肺静脉内被软组织阻挡而无法回撤的 entrapment，提示过导丝和环形部署仍有机械风险(<a href="https://pubmed.ncbi.nlm.nih.gov/40438126/" rel="noopener noreferrer">PMID 40438126</a>)。33 例三平台微栓研究还观察到 PulseSelect 的 MES 高于 FARAPULSE、低于 VARIPULSE，样本小且非随机，只用于提出放电顺序和微栓机制假设，不用于平台安全排名(<a href="https://pubmed.ncbi.nlm.nih.gov/40736427/" rel="noopener noreferrer">PMID 40736427</a>)。</p>
+<table>
+<thead>
+<tr>
+<th>失效层</th>
+<th>公开案例</th>
+<th>研发与临床验证</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>RF—CIED 耦合</td>
+<td>Biotronik ICD/CRT-D 调制约40Hz并诱发VT/VF</td>
+<td>全品牌CIED、RF波形/回路、外部除颤预案</td>
+</tr>
+<tr>
+<td>绝缘与机械</td>
+<td>AVAAR 管身绝缘破裂、PulseSelect entrapment</td>
+<td>绝缘/弯折、部署回撤、异常取出与机械验证</td>
+</tr>
+<tr>
+<td>磁定位干扰</td>
+<td>HeartMate 3 下仅基底可见、无法完成地图</td>
+<td>LVAD、金属、磁干扰与替代标测</td>
+</tr>
+<tr>
+<td>微栓/溶血</td>
+<td>小样本平台间 MES 与溶血差异</td>
+<td>放电次数、顺序、抗凝、微泡与血液学分层</td>
+</tr>
+<tr>
+<td>证据误读</td>
+<td>单次急性成功、不同次要终点互换</td>
+<td>等待期重连、一年复合终点与真实世界分层</td>
+</tr>
+</tbody>
+</table>
+<h2 id="s14">8. 核心专利、论文与研发团队</h2>
+<p>US11986237“Catheter with ablation electrode”聚焦控制损伤深度和宽度，以形成宽而浅、适合心房薄壁的损伤，体现 Sphere-9 大面积头端的治疗意图(<a href="https://patents.justia.com/inventor/doron-harlev" rel="noopener noreferrer">Justia 专利索引</a>)。US10507057“Catheter sensing and irrigating”则覆盖可变形电极、形变传感和灌注，把接触方向/程度与冷却纳入同一系统(<a href="https://patents.justia.com/inventor/doron-harlev?page=3" rel="noopener noreferrer">Justia 发明人索引</a>)。两项专利说明 Affera 的壁垒不是“球更大”，而是扩张、接触、灌注和损伤形态的联合控制；是否覆盖具体竞品仍需逐项权利要求与法律状态审查。</p>
+<p>研发团队方面，Doron Harlev 在 Affera 之前共同创办 RHYTHMIA Medical，并担任联合 CEO，RHYTHMIA 被 Boston Scientific 收购后成为标测导航部门；MIT 的履历资料证实这一技术血缘(<a href="https://translational.mit.edu/wps-members/doron-harlev/" rel="noopener noreferrer">MIT</a>)。Harlev 对 Affera 的回顾称，团队曾先探索球囊方案，后来转向可扩张晶格，并同步开发标测与治疗子系统，说明“Plan B”不是简单备用外形，而是围绕头端和系统共同迭代(<a href="https://www.medicaldesignandoutsourcing.com/medtronic-affera-cardiac-ablation-catheter-mapping-design/" rel="noopener noreferrer">Medical Design &amp; Outsourcing</a>)。</p>
+<p>PulseSelect 的研发重点不同。Medtronic 工程师 Tim Laske 强调固定电极间距和可预测环形部署对双极剂量的重要性，说明固定环是对电场可控性的主动选择，而非缺少晶格技术后的简化版(<a href="https://www.medicaldesignandoutsourcing.com/how-medtronic-designed-pulseselect-system-pfa-pulsed-field-ablation/" rel="noopener noreferrer">PulseSelect 工程访谈</a>)。这些访谈有企业立场，只能解释设计意图，具体性能仍以 FDA 和独立临床为准。</p>
+<h2 id="s15">9. 收购、商业化与耗材—设备关系</h2>
+<p>Medtronic 2022 财年 10-K 披露，收购 Affera 的对价为 <strong>9.25 亿美元，其中包含最高 2.5 亿美元与技术和监管里程碑相关的或有对价</strong>；交易于 2022 年 8 月完成(<a href="https://www.sec.gov/Archives/edgar/data/1613103/000161310322000023/mdt-20220429.htm" rel="noopener noreferrer">SEC 10-K</a>, <a href="https://www.prnewswire.com/news-releases/medtronic-completes-acquisition-of-affera-301619630.html" rel="noopener noreferrer">完成收购公告</a>)。这一数字不能写成无条件 10 亿美元，也不能视为 Sphere-9 单根导管的估值。收购同时带来 Prism-1、Sphere-9、Arc-10 和 Sphere PVI 管线，价值来自组合与团队，而非单个器械。</p>
+<p>PulseSelect 的商业结构较简单：可复用发生器、触发/控制附件与一次性环形导管、接口电缆、鞘管。Affera 则包含标测平台、HexaGen、HexaPulse、HexaFlow，以及一次性 Sphere-9、延长线、管路、参考贴片和四张返回电极(<a href="https://www.accessdata.fda.gov/cdrh_docs/pdf23/P230017B.pdf" rel="noopener noreferrer">PulseSelect 组成</a>, <a href="https://www.medtronic.com/content/dam/medtronic-wide/public/united-states/products/surgical-energy/ablation/cas-affera-sphere-9-spec-sheet.pdf" rel="noopener noreferrer">Sphere-9 规格表</a>)。后者单例配置更复杂，资本设备和临床支持要求更高；若一体化减少交换和手术时间，可能抵消部分流程成本，但公开证据不足以给出通用回本模型。</p>
+<table>
+<thead>
+<tr>
+<th>商业层</th>
+<th>PulseSelect</th>
+<th>Affera</th>
+<th>决策含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>资本设备</td>
+<td>PFA Generator、触发/控制</td>
+<td>Mapping、RF/PF 双发生器、灌注泵</td>
+<td>装机、维护、升级和人员培训差异</td>
+</tr>
+<tr>
+<td>一次性耗材</td>
+<td>环导管、接口电缆、鞘管</td>
+<td>Sphere-9、延长线、管路、贴片、返回电极</td>
+<td>单例成本须按完整配置，不只看导管</td>
+</tr>
+<tr>
+<td>工作流</td>
+<td>固定环 PVI，可与不同标测方式配合</td>
+<td>一体化 map–ablate–validate</td>
+<td>简单与整合各有验证和服务成本</td>
+</tr>
+<tr>
+<td>技术来源</td>
+<td>Medtronic 内部研发</td>
+<td>收购 Affera 团队与组合</td>
+<td>并购不能替代后续监管、制造和安全投入</td>
+</tr>
+</tbody>
+</table>
+<h2 id="s16">10. 技术壁垒：按目标术式和资源选路线</h2>
+<p>PulseSelect 的壁垒是把有限变量做稳定：固定间距、环形姿态、双极场、旋转覆盖和 R 波同步。它不依赖复杂的双能量和全套标测才能实施 PVI，适合将研发资源集中到高压发生器、导管一致性、接触评价和持久性。局限是固定环并非适合所有解剖，单能量也不提供 RF 热损伤选择，局灶/线性术式需要额外工具或不同工作流。</p>
+<p>Affera 的壁垒是把更多变量做成一个闭环：晶格同时承担结构与电极，mini electrodes 提供近端标测和温度，单极回路连接双发生器，地图和灌注支持不同部位。优势是减少交换并覆盖更多术式，代价是系统复杂、耗材更多、验证矩阵更大，且 RF 与 CIED 的相互作用已经真实出现(<a href="https://www.accessdata.fda.gov/scripts/cdrh/cfres/res.cfm?id=219345" rel="noopener noreferrer">FDA Z-1948-2026</a>)。因此“更集成”不等于“更适合所有企业”。</p>
+<table>
+<thead>
+<tr>
+<th>比较维度</th>
+<th>PulseSelect</th>
+<th>Affera / Sphere-9</th>
+<th>研发判断</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>能量</td>
+<td>双相双极 PFA</td>
+<td>双相单极 PF + 温控 RF</td>
+<td>回路、波形、组织损伤和测试不同</td>
+</tr>
+<tr>
+<td>导管形态</td>
+<td>25 mm 固定环、九电极</td>
+<td>9 mm 可扩张晶格、九 mini + 中央参考</td>
+<td>固定间距与可变形接触是两种策略</td>
+</tr>
+<tr>
+<td>标测</td>
+<td>可记录/刺激，但不强求全套自有地图</td>
+<td>Close-Unipolar 高密度标测一体化</td>
+<td>是否值得为地图承担系统复杂度</td>
+</tr>
+<tr>
+<td>灌注</td>
+<td>不以其核心温控机制为中心</td>
+<td>中心灌注、RF/PF 不同流量</td>
+<td>RF 必需考虑冷却和流体可靠性</td>
+</tr>
+<tr>
+<td>临床证据</td>
+<td>单臂、PAF/PerAF</td>
+<td>随机非劣效、PerAF + CTI RF</td>
+<td>不做跨试验直接比较</td>
+</tr>
+<tr>
+<td>主要风险</td>
+<td>贴靠、微栓、机械与剂量一致</td>
+<td>双能量、CIED、绝缘、磁干扰与配置</td>
+<td>风险管理范围决定研发成本</td>
+</tr>
+</tbody>
+</table>
+<h3 id="s17">10.1 两种路线各自不适合什么团队</h3>
+<p>PulseSelect 式路线不适合把“单能量”理解为“低研发门槛”的团队。它减少的是设备和工作流变量，不会减少高压波形、导管接触、微栓、溶血、机械回撤与持久性验证。如果团队无法获得环周接触和放电位置的真实数据，简单系统反而更容易把漏点和剂量差异隐藏起来。PULSED AF 的阳性结果也不能替这类团队补上课，因为研究评价的是 Medtronic 特定导管、波形和术式，而不是任意九电极环(<a href="https://pubmed.ncbi.nlm.nih.gov/36877118/" rel="noopener noreferrer">PULSED AF</a>)。</p>
+<p>Affera 式路线不适合只想快速增加产品卖点的团队。双能量意味着每种能量都需要独立的危险分析和剂量证据，晶格标测需要独立的信号质量验证，灌注和返回电极又引入新的故障链。若企业无法长期维护标测软件、双发生器、泵、耗材与临床支持，所谓一体化会把医院和研发都锁定在未完成的系统里。SPHERE Per-AF 证明成熟团队可以将复杂度转化为非劣于成熟 RF 的结果，Biotronik 事件则证明上市后仍需持续扩展验证边界(<a href="https://pubmed.ncbi.nlm.nih.gov/38760584/" rel="noopener noreferrer">SPHERE Per-AF</a>, <a href="https://www.accessdata.fda.gov/scripts/cdrh/cfres/res.cfm?id=219345" rel="noopener noreferrer">FDA Z-1948-2026</a>)。</p>
+<h2 id="s18">11. 中国医疗器械企业的潜在进入机会</h2>
+<p><strong>路线选择应先于产品开发。</strong> 若团队已有高压电源和导管能力、但没有成熟三维标测与 RF 生态，PulseSelect 式固定环路线更现实：先把 PVI 的接触、剂量、波形同步和持久性做穿，避免同时建设标测、双发生器和复杂耗材。若团队已有标测与 RF 平台，Affera 式路线才有基础，但必须接受更大的系统验证和临床支持负担。PulseSelect 已获 NMPA 批准，说明中国市场同时存在进口系统与本土 PFA 竞争，进入策略不能只靠“国产首个”叙事(<a href="https://english.nmpa.gov.cn/2025-02/19/c_1073635.htm" rel="noopener noreferrer">NMPA PulseSelect</a>)。</p>
+<p><strong>固定环路线应优先攻克接触和可重复性。</strong> 固定电极间距只是电场可控的起点，不是接触保证。建议建立不同静脉直径/角度/深度的模型，用影像、阻抗和局部信号评估环周接触，并验证旋转后的重叠区域。研发验收应包含环周剂量图、漏点、重连和三个月持久性，而不是只展示一次急性 PVI。PULSED AF 的成功来自整套导管、波形和术式，不应把 1,400–1,500 V 当成通用最佳值(<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC10158608/" rel="noopener noreferrer">PULSED AF 全文</a>)。</p>
+<p><strong>双能量路线应优先攻克回路、材料和外部设备。</strong> 晶格、mini electrodes、返回电极和双发生器必须作为一套系统设计。建议在研发早期就测试不同返回贴片、不同阻抗、不同 CIED 品牌、不同导管位置与 RF/PF 输出，记录耦合电流、异常节律、信号恢复和故障停止。Biotronik 案例说明，双方各自符合设计并不保证组合安全；HRS 所述约 40 Hz 调制为台架复现提供了明确研究方向(<a href="https://www.hrsonline.org/resource/device-interactions-medtronic-biotronik/" rel="noopener noreferrer">HRS 通告</a>)。</p>
+<p><strong>制造和临床应共用“扩张—接触—损伤”指标。</strong> 晶格回缩、mini electrode 剪切、热电偶一致性、绝缘和灌注不能只按单项出厂检验，需在扩张、贴合、弯折、模拟使用后复测 RF/PF。临床上应区分急性隔离、等待期重连、线性阻滞和一年复合终点，Affera FIH 的 19% 肺静脉对重连是重要警示(<a href="https://www.ahajournals.org/doi/10.1161/CIRCEP.120.008718" rel="noopener noreferrer">FIH</a>)。国内团队若选择一体化，可把不同能量的部位选择、交换次数与真实工作流成本作为随机研究终点，而不是只追求注册获批。</p>
+<table>
+<thead>
+<tr>
+<th>阶段</th>
+<th>固定环路线验收</th>
+<th>双能量路线验收</th>
+<th>共同停止条件</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0–6 个月</td>
+<td>全解剖/负载下波形与接触可重复</td>
+<td>回路/CIED/灌注/绝缘联合台架完成</td>
+<td>异常配置下出现不可解释输出或风险</td>
+</tr>
+<tr>
+<td>6–18 个月</td>
+<td>环周覆盖、等待期和动物持久性通过</td>
+<td>两种能量的剂量—损伤—风险分别验证</td>
+<td>只有急性成功，无持久性或机械可靠性</td>
+</tr>
+<tr>
+<td>18–36 个月</td>
+<td>单臂或随机临床证明标准PVI价值</td>
+<td>对照证明一体化工作流和临床增量</td>
+<td>只以更多功能掩盖无临床增益</td>
+</tr>
+</tbody>
+</table>
+<h2 id="s19">12. 不确定性、待核问题与最终研发建议</h2>
+<p>公开资料未给出 PulseSelect 完整输出包络、Affera 波形细节、晶格涂层组成、双发生器内部控制、全部 BOM 和量产公差。工程师访谈可解释设计意图，但不能替代独立性能验证。Sphere-9 的 9 mm、9.3 mm 和不同轴径表述来自不同文件精度，采购与研发必须以当前 IFU 和实物型号为准。MedRadar 的 Affera 零命中是覆盖缺口，不是产品或 FDA 文件不存在。</p>
+<p>临床上，PULSED AF 与 SPHERE Per-AF 的人群、对照和终点不同；次要效率、症状性复发和 Kaplan-Meier 估计不能互换。Sphere-9 的 Biotronik 相互作用仍在更新，累计报告和不同国家产品数量不等于发生率；其他 CIED 和 PFA 未见同类现象也只是当前证据。PulseSelect 的精确召回检索无匹配不等于无安全事件。专利同族、法律状态和 FTO 未评价。</p>
+<p>最终建议先用目标术式和团队能力做路线选择，再谈技术先进性。固定环路线必须先证明接触和剂量一致，双能量路线必须先证明回路、材料和外部设备安全。若这些基础问题尚未通过，不应以更多电极、更多能量和更多软件功能扩大项目。监管批准、临床有效性、工程指标与商业成功必须分别过门，任何一项都不能替其他项背书。</p>
+<p><strong>用途声明：本报告仅供医疗器械产业研究与研发决策参考，不构成临床、投资、专利自由实施或法律意见；具体产品使用以现行获批说明书为准。</strong></p>
