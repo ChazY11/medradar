@@ -224,6 +224,7 @@ _SCRIPT = """
     if (type === "patent") return 3;
     return 1.5;
   };
+  const isOffTopic = (it) => it.focus === "off_topic";
   const sourceRank = (it) => {
     const source = String(it.source || "").toLowerCase();
     if (/medtech|massdevice|medicaldevice|fierce/.test(source)) return 0;
@@ -231,6 +232,8 @@ _SCRIPT = """
     return 1;
   };
   const rankedEvents = (items) => [...items].sort((a, b) => {
+    const focus = Number(isOffTopic(a)) - Number(isOffTopic(b));
+    if (focus) return focus;
     const lane = typeRank(a) - typeRank(b);
     if (lane) return lane;
     const importance = Number(b.importance || 0) - Number(a.importance || 0);
@@ -272,13 +275,14 @@ _SCRIPT = """
       return;
     }
     const ranked = rankedEvents(items);
-    const leadItem = ranked[0];
-    const remainder = ranked.slice(1);
+    const coreRanked = ranked.filter(it => !isOffTopic(it));
+    const leadItem = coreRanked[0] || ranked[0];
+    const remainder = ranked.filter(it => it !== leadItem);
     const lead = node("[data-front-lead]");
     if (lead) lead.innerHTML = story(leadItem, true);
 
-    const business = remainder.filter(it => typeRank(it) < 1.5).slice(0, 5);
-    const other = remainder.filter(it => typeRank(it) === 1.5).slice(0, 2);
+    const business = remainder.filter(it => !isOffTopic(it) && typeRank(it) < 1.5).slice(0, 5);
+    const other = remainder.filter(it => isOffTopic(it) || typeRank(it) === 1.5).slice(0, 2);
     const safety = remainder.filter(it => it.event_type === "safety_event").slice(0, 4);
     const patents = remainder.filter(it => it.event_type === "patent").slice(0, 3);
     const visible = 1 + business.length + other.length + safety.length + patents.length;
@@ -337,10 +341,12 @@ def _front_recent_events(limit: int = 5) -> tuple[list[dict[str, str]], str]:
     try:
         connection = sqlite3.connect(f"file:{path}?mode=ro", uri=True, timeout=10)
         try:
+            columns = {row[1] for row in connection.execute("PRAGMA table_info(intel_event)")}
+            summary_sql = "summary" if "summary" in columns else "''"
             rows = connection.execute(
-                "SELECT title, event_type, event_date, first_detected_at, source_id, evidence_json"
-                " FROM intel_event ORDER BY datetime(first_detected_at) DESC LIMIT ?",
-                (int(limit),)).fetchall()
+                "SELECT title, event_type, event_date, first_detected_at, source_id, evidence_json,"
+                " " + summary_sql + " FROM intel_event ORDER BY datetime(first_detected_at) DESC LIMIT ?",
+                (max(int(limit) * 8, int(limit)),)).fetchall()
         finally:
             connection.close()
     except Exception as error:  # noqa: BLE001 - a missing ledger is not a reason to fail the page
@@ -348,8 +354,15 @@ def _front_recent_events(limit: int = 5) -> tuple[list[dict[str, str]], str]:
     labels = {"regulatory_approval": "批文", "safety_event": "安全", "patent": "专利",
               "procurement_award": "采购", "investment": "融资", "corporate_change": "公司变动",
               "acquisition": "并购", "product_launch": "上市", "licensing": "授权"}
+    from .event_focus import classify_event
+    ordered = []
+    for index, row in enumerate(rows):
+        title, kind, date, detected, source, evidence, summary = row
+        focus = classify_event({"source_id": source, "title": title, "summary": summary})
+        ordered.append((1 if focus["focus"] == "off_topic" else 0, index, row))
+    ordered.sort(key=lambda item: (item[0], item[1]))
     out: list[dict[str, str]] = []
-    for title, kind, date, detected, source, evidence in rows:
+    for _, index, (title, kind, date, detected, source, evidence, summary) in ordered[:int(limit)]:
         url = ""
         try:
             for item in _json.loads(evidence or "[]"):
