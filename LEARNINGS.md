@@ -1562,3 +1562,27 @@ JS 成功时 `render()` 用 innerHTML 整段替换。读不到账本时给说明
 等了 ~290 秒后复验才是 `339 条 · 能对上 339 条 · 对不上 0 条`。
 
 **Prevention**：补完数据先量库确认行进去了，再等 `PAGE_TTL` 过后看页面；别在缓存窗口内把「页面没变」当成补漏失败。
+
+## 2026-12-17 · 目标函数上的那个数（发现延迟）由 SQLite 的扫描顺序决定
+
+`tools/ops/baseline_audit.py` 的 `match()` 在循环里 `return` **第一条**匹配上（收购方, 标的）的事件，
+而 `intel_event` 的 `SELECT` 没有 `ORDER BY` —— 行序是 SQLite 的实现细节，不是事实。
+同一个 deal 在库里有两行是常态：一份 8-K 的 `2.01` 一条（live），事后从 10-Q 正文回填一条（backfill）。
+
+合成台账实测（2026-12-17，1 条基准 Haemonetics → Vivasure Medical，2 条事件：live 3h 与 backfill 1200h，
+同一份数据只换插入顺序）：
+
+    backfill 行先插入，origin/main 的代码   发现延迟 live: 没有 live 样本 · backfill 中位 1200.0 小时
+    同一份数据、live 行先插入               发现延迟 live: 中位 3.0 小时
+    两个顺序、本分支的代码                  发现延迟 live: 中位 3.0 小时（两次完全一致）
+
+也就是说：**测量披露到发现延迟的那把尺子，报出来的数取决于行怎么插进去的**。
+
+修法：`matches()` 返回全部匹配事件并按 `first_detected_at` 排序（naive 按 UTC，与 `_hours` 同一条规则，
+不可解析的排最后、`event_id` 收尾），`match()` 取最早首见的那一条；一条基准对上多条事件时报告里单列
+一节写明取了哪一条。规则是「最早看见」，不是「最漂亮的时延」：若最早那条时延 24h、后来的行时延 3h，报 24h。
+
+**Prevention**：任何出现在目标函数上的数，代码里都要有显式的 `ORDER BY` 或显式排序，
+并在测试里用**同一份数据换插入顺序**跑两遍，断言输出相同。
+持有它的测试是 `tests/test_baseline_audit_picks_the_earliest_discovery_among_duplicate_events.py`；
+口径抄在 `docs/radar/BASELINE.md`，读者不必读源码就能复核。
