@@ -39,7 +39,7 @@ def test_index_renders_event_type_tabs_and_applies_filter(tmp_path):
     assert "type=safety_event" in all_html and "type=regulatory_approval" in all_html
     filtered = index_body(db, kind="event", event_type="regulatory_approval")
     assert "Reg B" in filtered and "Safety A" not in filtered
-    assert '<span class="tag">监管审批</span>' in filtered
+    assert '<a class="tag" href="/research?kind=event&type=regulatory_approval">监管审批</a>' in filtered
     assert "监管审批（1）" in filtered
 
 
