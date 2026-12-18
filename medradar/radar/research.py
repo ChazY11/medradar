@@ -917,6 +917,7 @@ def event_research(radar_db: str | Path, reference_db: str | Path, event_id: str
                         "decision_code", "accession", "news_id", "project_num", "award_amount_usd",
                         "contract_value", "buyer_subagency", "company_key", "product_category",
                         "sec_code", "sec_name", "announcement_id",
+                        "ownership_percent", "stake_purchase",
                         "patent_id", "assignee_type", "industry_match"):
                 value = event_extra.get(key)
                 if value in (None, "", [], {}):
@@ -927,6 +928,15 @@ def event_research(radar_db: str | Path, reference_db: str | Path, event_id: str
                 key_fields.append(f"{key}={text_value}")
             if key_fields:
                 facts.append("关键字段：" + " · ".join(key_fields[:8]))
+            status_history = event_extra.get("status_history")
+            if isinstance(status_history, list) and status_history:
+                latest = status_history[-1]
+                if isinstance(latest, dict):
+                    status = str(latest.get("status") or "").strip()
+                    status_date = str(latest.get("event_date") or "").strip()
+                    if status:
+                        facts.append("交易状态（extra_json.status_history 末条）："
+                                     + status + "（" + (status_date or "日期不明") + "）")
         event_evidence: dict[str, Any] = {"table": "intel_event", "key": event_id,
                                           "fields": ["title", "summary", "source_id", "event_date",
                                                      "entities_json", "evidence_json", "extra_json"]}
