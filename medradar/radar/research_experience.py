@@ -305,9 +305,16 @@ def render_index(rows: list[dict[str, Any]], *, total: int | None = None, needle
 <button type="button" data-mode="gaps" aria-pressed="false">仍有缺口</button></div>
 <span class="research-index-count" aria-live="polite">当前页 {len(rows)} 份</span></form>'''
     if not rows:
-        message = ('没有匹配的研究记录。换一个提交号（例如 P010015）或器械名里的英文词试试。'
-                   if wanted else
-                   '目前没有研究记录。research_report 表为空——研究任务是「发现 → 研究」闭环的下游，先要有一条带提交号的事件入库。')
+        if total > 0:
+            message = (f'这一页没有记录（共 {total} 份）。'
+                       f'<a href="{_esc(page_href(1))}">回到第一页</a>')
+        elif wanted:
+            message = '没有匹配的研究记录。换一个提交号（例如 P010015）或器械名里的英文词试试。'
+        elif kind or event_type:
+            message = '当前筛选条件下没有研究记录。<a href="/research">查看全部</a>'
+        else:
+            message = ('目前没有研究记录。research_report 表为空——研究任务是「发现 → 研究」闭环的下游，'
+                       '先要有一条带提交号的事件入库。')
         return f'<section class="research-index">{head}<p class="research-index-empty">{message}</p></section>{INDEX_CSS}'
 
     items = []
