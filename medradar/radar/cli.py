@@ -1186,8 +1186,17 @@ def cmd_research_audit(args) -> int:
         if stats.get("duplicate_accession"):
             print(f"  其中 {stats['duplicate_accession']:,} 条是同一份披露的重复抽取行"
                   "（队列只研究最早一行），不计入可研究")
-        for kind, count in sorted(stats["by_kind"].items(), key=lambda kv: -kv[1]):
-            print(f"  {kind:<22s}{count:>6d}")
+        # The two breakdowns are printed separately and labelled: `by_kind` covers the
+        # submission-number path only, `strategic_by_kind` the event_research path. Printing one
+        # unlabelled list under the combined total let a reader take it for the whole population.
+        if stats["by_kind"]:
+            print(f"  提交号路径按类型（{stats['with_subject']:,} 条）：")
+            for kind, count in sorted(stats["by_kind"].items(), key=lambda kv: -kv[1]):
+                print(f"    {kind:<22s}{count:>6d}")
+        if stats.get("strategic_by_kind"):
+            print(f"  事件研究路径按类型（{stats['strategic']:,} 条）：")
+            for kind, count in sorted(stats["strategic_by_kind"].items(), key=lambda kv: -kv[1]):
+                print(f"    {kind:<22s}{count:>6d}")
         queue = stats["queue"]
         print(f"队列：{queue.get('by_state', {})} · 活跃节点 {queue.get('live_nodes')}")
     return 0

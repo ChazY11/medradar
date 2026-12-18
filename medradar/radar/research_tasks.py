@@ -266,6 +266,11 @@ def statistics(radar_db: str | Path, *, since_days: int = 30) -> dict[str, Any]:
     earliest row per `(source_id, accession)` (`_canonical_accessions`), because SEC 8-K re-extraction can
     emit a second row for the same filing. A `strategic` count that included the duplicate row would claim
     research work the queue will never take, so those rows are counted in `duplicate_accession` instead.
+
+    **The breakdowns are per path.** `by_kind` counts the submission-number path only; the no-submission rows
+    that clear the strategic gate are counted in `strategic_by_kind`. `by_kind` alone used to be printed
+    unlabelled under the combined total, where a reader takes it for the whole researchable population and
+    finds the kinds missing for the exact rows `event_research` is draining. `by_kind` keeps its old meaning.
     """
     connection = _ro(radar_db)
     try:
@@ -286,6 +291,7 @@ def statistics(radar_db: str | Path, *, since_days: int = 30) -> dict[str, Any]:
         connection.close()
     total = len(rows)
     by_kind: dict[str, int] = {}
+    strategic_by_kind: dict[str, int] = {}
     with_subject = 0
     strategic = 0
     duplicate_accession = 0
@@ -312,11 +318,14 @@ def statistics(radar_db: str | Path, *, since_days: int = 30) -> dict[str, Any]:
                 duplicate_accession += 1
                 continue
             strategic += 1
+            strategic_by_kind[event["event_type"]] = (
+                strategic_by_kind.get(event["event_type"], 0) + 1)
     researchable = with_subject + strategic
     return {"events": total, "with_subject": with_subject, "subjects": len(subjects),
             "strategic": strategic, "duplicate_accession": duplicate_accession,
             "no_subject": total - researchable,
             "by_kind": by_kind,
+            "strategic_by_kind": strategic_by_kind,
             "addressable_rate": round(with_subject / total, 4) if total else 0.0,
             "researchable_rate": round(researchable / total, 4) if total else 0.0,
             "window_days": since_days}
