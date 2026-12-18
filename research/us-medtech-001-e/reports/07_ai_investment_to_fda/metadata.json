@@ -1,0 +1,13 @@
+{
+  "project": "US-MEDTECH-001-E",
+  "report_id": "07_ai_investment_to_fda",
+  "title": "美国医疗器械巨头的 AI 投资：从授权数量到临床使用与持续收入",
+  "as_of": "2026-12-18",
+  "companies": ["GE HealthCare", "Medtronic", "Dexcom", "BD", "Johnson & Johnson MedTech", "Stryker", "Abbott", "Boston Scientific", "Danaher", "Intuitive Surgical"],
+  "technology_domains": ["AI-enabled medical devices", "imaging reconstruction", "cardiac monitoring", "insulin dosing", "surgical AI", "ambient hospital intelligence", "autonomous science", "predetermined change control plans"],
+  "evidence_cutoff": "2026-12-18",
+  "confidence": {"regulatory_counts": "high_fda_dated", "company_usage_estimates": "medium_attributed", "ai_specific_spend": "not_disclosed", "future_business_model": "medium"},
+  "source_files": ["report.md", "sources.csv", "key_data.csv", "signals.csv"],
+  "production_write": false,
+  "medradar_ingestion": {"schema": "medradar.external-research.v1", "recommended_collections": ["fda_ai_list", "fda_pccp", "sec_10k", "company_ir", "clinical_trials", "product_utilization", "maude"]}
+}
