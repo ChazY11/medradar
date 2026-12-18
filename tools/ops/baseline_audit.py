@@ -63,11 +63,11 @@ except ModuleNotFoundError:  # 被当作 `tools.ops.baseline_audit` 导入时
     from tools.ops.scan_commercial_events import WATCHLIST as WATCHED
 
 try:  # 判据只写一份：与 `build_baseline._clean` 用的是同一个模块（见 baseline_targets 的 docstring）
-    from baseline_targets import (DEAL_WINDOW_DAYS, ambiguous_deals, clean_target_name,
-                                 names_a_company, same_deal_rows)
+    from baseline_targets import (DEAL_WINDOW_DAYS, ambiguous_deals, clean_target_name, matches_target,
+                                 names_a_company, same_deal_rows, target_key)
 except ModuleNotFoundError:  # 被当作 `tools.ops.baseline_audit` 导入时
     from tools.ops.baseline_targets import (DEAL_WINDOW_DAYS, ambiguous_deals, clean_target_name,
-                                           names_a_company, same_deal_rows)
+                                           matches_target, names_a_company, same_deal_rows, target_key)
 
 
 def _cik(value: object) -> str | None:
@@ -241,6 +241,9 @@ def _detected_key(event: dict) -> tuple:
 def matches(baseline: dict, events: list[dict]) -> list[dict]:
     """**所有**匹配上这条基准的事件，按首见时间升序（最早发现的排第一）。
 
+    匹配判据：收购方按 `canonical()` 相等（身份按 CIK/别名表归一），标的按 `baseline_targets.matches_target`
+    ——与分母「是不是同一笔」用的是同一套名称归一，不是两张嘴。
+
     同一个（收购方, 标的）在 ±60 天里出现多于一条事件是常态：一份 8-K 的 `2.01` 一条，
     事后回填的 10-Q 正文又一条。以前 `match()` 直接 `return` 循环里第一条，也就是**由 SQLite 的
     扫描顺序决定**用哪一条量时延——实测（2026-12-17，合成台账两条事件：backfill 1200h 与 live 3h，
@@ -254,15 +257,18 @@ def matches(baseline: dict, events: list[dict]) -> list[dict]:
     后面的重复行只是同一件事的第二次记录，不是第二次发现。
     """
     company = canonical(baseline.get("company") or "")
-    target = canonical(baseline.get("target") or "")
-    if not company or not target:
+    target = baseline.get("target") or ""
+    if not company or not target_key(target):
         return []
     base_day = _day(baseline.get("event_date"))
     found: list[dict] = []
     for event in events:
         if canonical(event.get("acquirer") or "") != company:
             continue
-        if canonical(event.get("target") or "") != target:
+        # 标的名按 `baseline_targets.matches_target` 比（canonical 相等 **或** target_key 相等/前缀），
+        # 不是只比 canonical：`the Aliso Building` 与 `Aliso Building`、`Novastep SAS` 与 `Novastep`
+        # 是同一家，只按 canonical 精确相等会把发现了的事件报成漏报（2026-12-18 实测 46 行里 8 行）。
+        if not matches_target(event.get("target") or "", target):
             continue
         if base_day and _day(event.get("event_date")):
             if abs((_day(event["event_date"]) - base_day).days) > 60:
