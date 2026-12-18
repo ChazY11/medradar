@@ -4,11 +4,13 @@ L3's first half. The queue exists (`research_queue.py`: leases, dedupe, failure 
 with no consumer stays empty). This module is the other half: which events deserve research, and how a submission
 number is found inside one.
 
-**Only events that name a submission number become tasks.** That is a deliberate limit, not a bug: a research
-record is keyed by something the reference store can resolve (`K#######`, `P#######`), and an event that names only
-a company ("Philips announces a monitor") has no device identity yet. Those are counted and reported as
-`no_subject`, so the gap is visible instead of silently dropped - the alternative is a queue full of tasks that
-produce "身份：查不到" nine times.
+**Submission-number events become `device_research` tasks; strategic events become `event_research` tasks.**
+The submission-number path is 725's limit: a device research record is keyed by something the reference store can
+resolve (`K#######`, `P#######`), and an event that names only a company ("Philips announces a monitor") has no
+device identity yet. The second path (`include_strategic=True`, the default enqueue) keys a record by the
+`event_id` instead, so an acquisition or recall is researched even without a submission number. Events that fit
+neither path are counted in `statistics()` as `no_subject`, so the gap is visible instead of silently dropped -
+the alternative is a queue full of tasks that produce "身份：查不到" nine times.
 
 Measured on production 2026-12-11, 1,938 events: the extraction below is what decides how many of them the system
 can research on its own, and the answer is small. That number is the honest size of L3's reach today.
@@ -241,13 +243,30 @@ def candidates(radar_db: str | Path, *, limit: int = 50, since_days: int = 30,
 def statistics(radar_db: str | Path, *, since_days: int = 30) -> dict[str, Any]:
     """How much of the event stream is research-addressable at all.
 
-    This is the number that bounds L3 today: `with_subject / total`. A low figure is a statement about the event
-    extractor (it records companies, not products), not about the queue.
+    **Two paths, not one.** `with_subject / total` used to be described here as the number that bounds L3 -
+    but `research-enqueue` runs with `include_strategic=True` (the default enqueue path since event-keyed
+    research), so it also consumes *no-submission* events: an acquisition, recall, approval, licensing,
+    procurement, patent, corporate change or product launch that passes `is_medtech_strategic_event` becomes an
+    `event_research` task keyed by its `event_id`. Measured on the PROMETHEUS fixture (procurement award
+    discovered 2026-12-17 with no K/P number): `candidates(include_strategic=True)` returned the subject while
+    this readout said `with_subject: 0` - i.e. the audit said nothing was researchable on the very fixture the
+    queue was draining.
+
+    So the readout now reports both: `with_subject` (device_research) and `strategic` (event_research), and
+    `researchable_rate` is the sum - the honest bound. `addressable_rate` keeps its old meaning
+    (`with_subject / total`) because existing readers and tests quote it as the submission-number share.
     """
     connection = _ro(radar_db)
     try:
+        columns = {str(col[1]) for col in connection.execute("PRAGMA table_info(intel_event)")}
+
+        def _col(name: str) -> str:
+            return name if name in columns else f"NULL AS {name}"
+
         rows = connection.execute(
-            "SELECT event_id, event_type, title, entities_json, evidence_json FROM intel_event"
+            f"SELECT event_id, event_type, title, {_col('summary')}, {_col('importance')},"
+            f" {_col('source_id')}, entities_json, evidence_json, {_col('extra_json')}"
+            " FROM intel_event"
             f" WHERE julianday('now') - julianday({window_date_sql()}) <= ?",
             (float(since_days),)).fetchall()
     finally:
@@ -255,6 +274,7 @@ def statistics(radar_db: str | Path, *, since_days: int = 30) -> dict[str, Any]:
     total = len(rows)
     by_kind: dict[str, int] = {}
     with_subject = 0
+    strategic = 0
     subjects: set[str] = set()
     for row in rows:
         event = dict(row)
@@ -263,7 +283,15 @@ def statistics(radar_db: str | Path, *, since_days: int = 30) -> dict[str, Any]:
             with_subject += 1
             subjects.add(subject)
             by_kind[event["event_type"]] = by_kind.get(event["event_type"], 0) + 1
+        elif (event["event_type"] in STRATEGIC_EVENT_KINDS
+              and is_medtech_strategic_event(event)):
+            # the same gate `candidates(include_strategic=True)` applies: a strategic event with no
+            # submission number becomes an event_research task, so it is researchable too.
+            strategic += 1
+    researchable = with_subject + strategic
     return {"events": total, "with_subject": with_subject, "subjects": len(subjects),
+            "strategic": strategic, "no_subject": total - researchable,
             "by_kind": by_kind,
             "addressable_rate": round(with_subject / total, 4) if total else 0.0,
+            "researchable_rate": round(researchable / total, 4) if total else 0.0,
             "window_days": since_days}
