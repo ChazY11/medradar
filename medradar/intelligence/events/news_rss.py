@@ -18,6 +18,7 @@ GDELT 的 DOC API 对连续查询直接 **429**（等待 70 秒后单发仍然 4
 from __future__ import annotations
 
 import re
+import html
 import urllib.error
 import urllib.request
 import xml.etree.ElementTree as ET
@@ -83,6 +84,14 @@ def _iso(value: str | None, *, source_id: str | None = None) -> str | None:
     return moment.astimezone(timezone.utc).replace(microsecond=0).isoformat()
 
 
+def _plain(value: object) -> str:
+    """Unescape entities, strip real HTML tags and collapse whitespace."""
+    text = html.unescape(str(value or ""))
+    text = re.sub(r"</?[A-Za-z][^>]*>", " ", text)
+    text = re.sub(r"[\u200b\u200c\u200d\ufeff]", "", text)
+    return re.sub(r"\s+", " ", text).strip()
+
+
 def fetch_feed(source_id: str, url: str, *, timeout: float = 45.0) -> list[dict]:
     """RSS/Atom 条目（标题、链接、发布时间、摘要）。取不到就抛，由调用方记录失败原因。"""
     request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
@@ -109,10 +118,10 @@ def fetch_feed(source_id: str, url: str, *, timeout: float = 45.0) -> list[dict]
                     break
         items.append({
             "source_id": source_id,
-            "title": re.sub(r"\s+", " ", fields.get("title") or ""),
+            "title": _plain(fields.get("title") or ""),
             "link": link,
             "published": _iso(fields.get("pubDate") or fields.get("updated") or fields.get("published"), source_id=source_id),
-            "summary": re.sub(r"<[^>]+>", " ", fields.get("description") or fields.get("summary") or "")[:600],
+            "summary": _plain(fields.get("description") or fields.get("summary") or "")[:600],
         })
     return items
 
