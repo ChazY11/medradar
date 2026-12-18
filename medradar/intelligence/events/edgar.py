@@ -15,6 +15,7 @@ Everything here is public domain material published by the regulator. No credent
 """
 from __future__ import annotations
 
+import html
 import json
 import re
 import time
@@ -136,8 +137,8 @@ def document_text(url: str, *, max_bytes: int = 4_000_000) -> str:
     text = raw.decode("utf-8", errors="replace")
     text = re.sub(r"<(script|style)[^>]*>.*?</\1>", " ", text, flags=re.S | re.I)
     text = re.sub(r"<[^>]+>", " ", text)
-    for entity, plain in (("&#160;", " "), ("&nbsp;", " "), ("&amp;", "&"), ("&#8217;", "'"), ("&#8220;", '"'), ("&#8221;", '"')):
-        text = text.replace(entity, plain)
+    # Decode all HTML entities (SEC filings use many numeric entities), not a fixed five.
+    text = html.unescape(text).replace("\xa0", " ")
     text = re.sub(r"[ \t]+", " ", text)
     return re.sub(r"\s*\n\s*", "\n", text)
 
