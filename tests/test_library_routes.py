@@ -79,13 +79,16 @@ def test_library_pdf_asset_route(tmp_path):
 def test_library_has_all_published_reports_and_assets(tmp_path):
     client = _client(tmp_path)
     idx = client.get('/library')
-    assert idx.status_code == 200 and idx.text.count('class="report-item"') >= 33
+    assert idx.status_code == 200 and idx.text.count('class="report-item"') >= 36
     assert idx.text.count('class="report-item"') == len(library_pages.load_manifest()['reports'])
     assert 'A01' in idx.text and 'B01' in idx.text and 'E01' in idx.text
     a = client.get('/library/A01')
     assert a.status_code == 200 and '/library/assets/assets/A01_system.svg' in a.text
     apdf = client.get('/library/assets/pdf/A01.pdf')
     assert apdf.status_code == 200 and apdf.content.startswith(b'%PDF')
+    a4 = client.get('/library/A04')
+    assert a4.status_code == 200 and '/library/assets/assets/A04_ecosystem.svg' in a4.text
+    assert client.get('/library/assets/pdf/A04.pdf').status_code == 200
     b = client.get('/library/B01')
     assert b.status_code == 200 and '/library/assets/assets/B01_' in b.text
     e = client.get('/library/E01')
