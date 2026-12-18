@@ -106,6 +106,51 @@ def test_two_spellings_of_one_target_are_one_deal():
                                  "Haemonetics", long, "2026-01-09") is True
 
 
+# --- 匹配判据：事件库里的标的名 vs 基准里的标的名 ---------------------------
+
+def test_matches_target_accepts_leading_article_and_suffix_variants():
+    """2026-12-18 实测：46 行基准里 8 行（17%）的标的名有另一种写法。
+
+    只按 `canonical` 精确相等去匹配，事件库即使记了这笔交易也会被判成漏报
+    （实测 `Enovis → LimaCorporate S` 被报成漏报，事件库里写的是 `LimaCorporate`）。
+    """
+    for left, right in (
+        ("Aliso Building", "the Aliso Building"),
+        ("Versah LLC", "Versah LLC and its wholly owned subsidiaries"),
+        ("Novastep", "Novastep SAS"),
+        ("LimFlow", "LimFlow S"),
+        ("LimaCorporate", "LimaCorporate S"),
+        ("Access Point EP", "Access Point Technologies EP"),
+    ):
+        assert bt.matches_target(left, right) is True, (left, right)
+        assert bt.matches_target(right, left) is True, f"the relation must be symmetric: {(left, right)}"
+
+
+def test_matches_target_rejects_different_or_empty_names():
+    assert bt.matches_target("Vital Connect", "AcuFocus") is False
+    assert bt.matches_target("", "AcuFocus") is False
+    assert bt.matches_target("AcuFocus", "") is False
+
+
+def test_the_audit_matches_an_event_spelled_without_the_suffix_or_article(tmp_path, capsys):
+    """基准写 `LimaCorporate S`、事件库写 `LimaCorporate`（或反过来）——是同一笔交易，不是漏报。"""
+    rows = [
+        {"company": "Enovis", "target": "LimaCorporate S", "event_date": "2024-01-03", "split": "holdout"},
+        {"company": "Inari Medical, Inc.", "target": "LimFlow S", "event_date": "2023-11-15", "split": "holdout"},
+    ]
+    events = [
+        {"event_id": "e1", "event_date": "2024-01-03", "published": "2024-01-03T00:00:00+00:00",
+         "detected": "2024-01-03T03:00:00+00:00", "acquirer": "Enovis", "target": "LimaCorporate"},
+        {"event_id": "e2", "event_date": "2023-11-15", "published": "2023-11-15T00:00:00+00:00",
+         "detected": "2023-11-15T03:00:00+00:00", "acquirer": "Inari Medical, Inc.", "target": "the LimFlow"},
+    ]
+    out = _run(tmp_path, rows, events, capsys)
+
+    assert "2/2" in out.replace(" ", ""), f"alternate spellings must match, not be reported as misses:\n{out}"
+    assert "100.0%" in out, out
+    assert "漏报" not in out, f"nothing is a miss here:\n{out}"
+
+
 def test_two_separate_deals_of_the_same_acquirer_stay_separate():
     """同一家相隔半年的两笔真交易，不能因为前四个字母一样就被并成一笔。"""
     assert bt.same_deal_rows("Merit Medical Systems", "View Point", "2025-12-01",
@@ -394,7 +439,8 @@ def test_the_rule_is_imported_by_both_sides_not_copied():
     audit = (TOOLS / "baseline_audit.py").read_text(encoding="utf-8")
     build = (TOOLS / "build_baseline.py").read_text(encoding="utf-8")
     for text, name, symbols in (
-        (audit, "baseline_audit", ("ambiguous_deals", "clean_target_name", "names_a_company", "same_deal_rows")),
+        (audit, "baseline_audit", ("ambiguous_deals", "clean_target_name", "matches_target", "names_a_company",
+                                    "same_deal_rows", "target_key")),
         (build, "build_baseline", ("clean_target_name", "names_a_company", "same_deal_rows")),
     ):
         imported = text.split("from baseline_targets import", 1)

@@ -166,14 +166,20 @@ def clean_target_name(name: object) -> str:
 
 
 def target_key(name: object) -> str:
-    """去重键：小写、剥掉公司后缀与尾部限定语，压掉多余空格。
+    """去重键：小写、剥掉公司后缀与尾部限定语、剥掉行首冠词 `the`，压掉多余空格。
 
     `Vivasure Medical Limited` -> `vivasure medical`；`Vivasure` -> `vivasure`（前者以前者开头，见 `same_target`）。
     `Versah LLC and its wholly owned subsidiaries` -> `versah`。
+    `the Aliso Building` -> `aliso building`（与 `Aliso Building` 同一个键，见 `matches_target` 的说明）。
     """
     text = str(name or "").strip().lower()
     text = re.sub(r"[^0-9a-z\u4e00-\u9fff&+ ]+", " ", text)
     words = [word for word in text.split() if word]
+    if words and words[0] == "the" and len(words) > 1:
+        # 行首冠词不是公司名的一部分：基准里写着 `the VI Business`，事件库里写着 `VI Business`（或反过来）
+        # 是同一家。只剥 `the`，不剥 `The Cooper Companies` 里的——剥了之后 `cooper companies`
+        # 与 `the cooper companies` 键相同，两种写法仍然对得上。
+        words = words[1:]
     changed = True
     while changed and words:
         changed = False
@@ -198,6 +204,36 @@ def same_target(left: object, right: object) -> bool:
         return True
     shorter, longer = (a, b) if len(a) <= len(b) else (b, a)
     return len(shorter) >= 4 and longer.startswith(shorter)
+
+
+def matches_target(left: object, right: object) -> bool:
+    """事件库里的标的名与基准里的标的名指的是同一家吗——**匹配**用的判据，比 `same_target` 多一条。
+
+    `canonical()` 归一后相等 **或** `same_target()`（`target_key` 相等/前缀）。两条都要，因为两套归一
+    各去掉一部分词，谁也不是谁的超集：
+
+    * 事件侧与基准侧只差行首冠词或公司后缀（`the Aliso Building` / `Aliso Building`、
+      `Versah LLC and its wholly owned subsidiaries` / `Versah LLC`、`Novastep SAS` / `Novastep`、
+      `LimFlow S` / `LimFlow`、`LimaCorporate S` / `LimaCorporate`）——`target_key` 管；
+    * 只差 `canonical` 认得而 `target_key` 不认得的那两个词的差异，如 `Access Point Technologies EP`
+      / `Access Point EP`（`canonical` 去掉 `technologies`，`target_key` 不去）——`canonical` 管。
+
+    2026-12-18 实测（`data/baseline/events_baseline_118.jsonl`，46 行）：**8 行**（17%）的标的名有上面这类
+    另一种写法；只按 `canonical` 精确相等去匹配时，事件库即使记了这笔交易也会被判成「未发现」——
+    目标函数上那个数被自己基准的写法压低。`baseline_audit.matches()` 用的是这一条；
+    写法必须是**对称**的，否则同一对名字换个方向就换结论。
+    """
+    if same_target(left, right):
+        return True
+    first, second = canonical_name(left), canonical_name(right)
+    return bool(first) and first == second
+
+
+def canonical_name(name: object) -> str:
+    """`medradar.intelligence.events.entity_alias.canonical`——中英文别名表 + 后缀归一。"""
+    from medradar.intelligence.events.entity_alias import canonical
+
+    return canonical(str(name or ""))
 
 
 def same_deal(left: object, right: object) -> bool:
