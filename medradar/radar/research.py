@@ -610,6 +610,15 @@ def _failures_section(store: sqlite3.Connection, product_code: str | None) -> Se
                     evidence=[{"table": "maude_failure_index", "key": product_code, "rows": total}])
 
 
+def _clean_paper_title(title: Any) -> str:
+    """Decode HTML entities and strip markup from paper titles before display."""
+    text = str(title or "")
+    for _ in range(2):
+        text = html.unescape(text)
+        text = re.sub(r"<[^>]+>", "", text)
+    return " ".join(text.split())
+
+
 def _papers_section(store: sqlite3.Connection, brand: str | None, company: str | None) -> Section:
     if not _has_table(store, "paper_device_link"):
         return _section("papers", "论文", UNKNOWN, gap="参考库没有 paper_device_link 表")
@@ -640,14 +649,16 @@ def _papers_section(store: sqlite3.Connection, brand: str | None, company: str |
     if company:
         facts.append("企业名按归一化匹配（去除 Inc./Corp/LLC 等法律后缀或按子公司/母名前缀；公司级，不一定是本器械专属）")
     facts += [
-        f"{row['year'] or '年份不明'} · {row['brand']} · {row['title'][:80]}" for row in rows[:5]]
+        f"{row['year'] or '年份不明'} · {row['brand']} · {_clean_paper_title(row['title'])[:80]}"
+        for row in rows[:5]]
     evidence = [{"table": "paper_device_link", "key": brand or company, "rows": total}]
     for row in rows[:5]:
         # PMID was already selected for the association. Keep the work-level identity instead of reducing
         # every paper to one brand-level count; only a numeric PMID can produce a canonical PubMed link.
         pmid = str(row["pmid"] or "").strip()
-        item = {"table": "paper_device_link", "key": pmid or row["title"],
-                "pmid": pmid, "title": row["title"], "year": row["year"],
+        clean_title = _clean_paper_title(row["title"])
+        item = {"table": "paper_device_link", "key": pmid or clean_title,
+                "pmid": pmid, "title": clean_title, "year": row["year"],
                 "match_level": row["match_level"]}
         if pmid.isdigit():
             item["source_url"] = f"https://pubmed.ncbi.nlm.nih.gov/{pmid}/"
