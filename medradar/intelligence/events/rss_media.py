@@ -74,7 +74,10 @@ def _text(item: str, tag: str) -> str:
     if not match:
         return ""
     # RSS 里 `&#8217;` 是弯引号、`&#038;` 是 &：不还原，事件标题里就留着实体（实测第 177 轮）。
-    return _html.unescape(re.sub(r"<[^>]+>", "", match.group(1)).strip())
+    value = _html.unescape(match.group(1))
+    value = re.sub(r"</?[A-Za-z][^>]*>", " ", value)
+    value = re.sub(r"[\u200b\u200c\u200d\ufeff]", "", value)
+    return re.sub(r"\s+", " ", value).strip()
 
 
 def _published(raw: str) -> datetime | None:
