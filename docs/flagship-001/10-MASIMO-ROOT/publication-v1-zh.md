@@ -37,3 +37,8 @@ K151644 p11 明确 Root 是已连接模块的用户界面/显示/控制，并可
 - Masimo Root Operator's Manual lab-9274g（172页）p11–12 预期用途/兼容模块（Radical-7、ISA、Radius-7、SedLine）；p136 接口（Ethernet×1、Nurse Call×1、MOC-9×3、USB2.0×2、Iris×4、NIBP×1、Temperature×1）；p138 电源（100–240VAC 47–63Hz 180VA max、10.8V Li-ion、4h、工作温度10–40°C）；p139 显示（10.1in、1280×800、TFT LCD、多点触控P-Cap）与Wi-Fi/蓝牙/加密。
 - 官方宣传册 plm-11662d p8：尺寸27.94×26.67×13.97cm、重量<8lb(3.63kg)、功耗65W max；与IFU 180VA/10–40°C存在版本/口径差异，保留冲突。
 - Root-specific 临床证据仍无；模块数据不外推。
+
+
+## PubMed 检索复核（2026-12-20）
+- Masimo Root 查询被 PubMed 翻译为 masimo AND plant roots；Masimo AND Root AND monitoring 36 条主要为 Masimo 脉搏血氧/可穿戴研究。
+- 未识别 Root 平台产品级临床验证；模块数据不等于 Root 整机临床结局。

@@ -368,12 +368,20 @@
   "clinical_evidence": {
     "root_specific": [],
     "finding": "K151644 p13: Clinical Testing Not applicable; Root substantial equivalence based on predicate/module validation, alarm/usability/software testing",
-    "boundary": "No Root-specific clinical performance trial; module/predicate data not equivalent to Root clinical outcome evidence"
+    "boundary": "No Root-specific clinical performance trial; module/predicate data not equivalent to Root clinical outcome evidence",
+    "pubmed_search_2026_12_20": {
+      "queries": [
+        "Masimo Root",
+        "Masimo AND Root AND monitoring"
+      ],
+      "hits": "48 / 36",
+      "note": "PubMed translates the Masimo Root query as masimo AND plant roots (MeSH), returning Masimo pulse-oximetry/wearable studies; 36 direct Masimo+Root+monitoring records likewise concern Masimo devices/oximetry, not Masimo Root platform validation. No Root-platform product-level clinical validation identified."
+    }
   },
   "publications": {
     "direct": [],
     "background": [],
-    "status": "No independent peer-reviewed Root-specific clinical article verified in this round"
+    "status": "PubMed 2026-12-20: queries dominated by Masimo pulse-oximetry/wearable studies (Root term translated to plant roots); no Root-platform clinical validation identified."
   },
   "patents": {
     "status": "not searched in this round",
@@ -501,7 +509,8 @@
     "召回查询阴性不是不存在证明",
     "不将其他Masimo产品数据移作Root临床证据",
     "无单一目标配置，规格按型号/配置区分",
-    "2026-12-20：Masimo Root Operator's Manual lab-9274g（172页）和官方宣传册 plm-11662d（8页）已下载并核对；IFU A级规格与宣传册 C级/旧版本存在 180 VA vs 65W、10–40°C 等差异，保留冲突并不混用；Root-specific 临床证据仍无（IFU 显示基于模块/平台，不把模块数据外推为 Root 临床结局）。"
+    "2026-12-20：Masimo Root Operator's Manual lab-9274g（172页）和官方宣传册 plm-11662d（8页）已下载并核对；IFU A级规格与宣传册 C级/旧版本存在 180 VA vs 65W、10–40°C 等差异，保留冲突并不混用；Root-specific 临床证据仍无（IFU 显示基于模块/平台，不把模块数据外推为 Root 临床结局）。",
+    "PubMed 2026-12-20：Masimo Root 查询被 PubMed 翻译为 masimo AND plant roots，返回 Masimo 脉搏血氧/可穿戴研究；未识别 Root 平台产品级临床验证；模块数据不等于 Root 整机临床结局。"
   ],
   "media_index_ref": "docs/data/flagship/10-MASIMO-ROOT.media-index.json"
 }
