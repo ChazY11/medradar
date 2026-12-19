@@ -32,3 +32,10 @@ python tools/flagship_evidence_check.py --dir docs/data/flagship
 - 该 gate 只检查引用能否在本文件 sources 表解析、证据等级是否带 A–E、coverage 行是否声明 source_ids、schema 覆盖与漂移。
 - 它不判断事实真伪、页码是否正确、结论是否被来源支持；这些仍需逐条人工/原文核验（见各产品研究包 pages/conditions/conflicts/unknowns）。
 - W002/W003/W004 是已知结构性余留，清理它们需要更大范围的 schema 迁移或将 prose provenance 改为 source ids，不在本次证据核验轮次强行修改。
+
+## 第 67 轮复核（2026-12-20，深读稿补齐后）
+
+- 重新拉取最新 main 的全部 35 个旗舰 JSON 后重跑同一证据门：**35 文件，0 fail，24 warn**（W002×10、W003×10、W004×4；W005×0）。
+- 新增的 4 个参考文献来源（TriClip T09–T12）及多轮来源映射修正未引入 fail；全部 citation 仍可解析。
+- 9 款非 FARAWAVE 产品的 `deep-read-20min.md` 已全部合入 main；深读稿不改变证据门数据文件结构，证据门结果保持不变。
+- 边界：W002/W003/W004 仍是既有结构性问题；证据门不判断事实真伪/页码正确性。
