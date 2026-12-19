@@ -62,3 +62,5 @@ medradar/product/activation.json
 # SHOWCASE-001: local browser/PDF evidence; the tracked .log files preserve every run.
 verifier/runs/research-center-browser.json
 verifier/runs/research-center-pdf-audit.json
+verifier/runs/research-center-integration.json
+docs/showcase-001/screenshots/

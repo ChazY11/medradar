@@ -3,7 +3,9 @@
 
 Run from the repository root:
     python3 docs/showcase-001/preview.py --port 8765
-Then open http://127.0.0.1:8765/library. This does not deploy or touch a database.
+    python3 docs/showcase-001/preview.py --production --port 8766
+Then open /library on the chosen port. Both modes use temporary/local state only;
+neither deploys nor touches a production database.
 """
 from __future__ import annotations
 
@@ -75,12 +77,30 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--host", default="127.0.0.1")
     parser.add_argument("--port", type=int, default=8765)
+    parser.add_argument("--production", action="store_true", help="Use the real pages_router and public shell")
     args = parser.parse_args()
-    server = ThreadingHTTPServer((args.host, args.port), PreviewHandler)
-    print(f"Research Center preview: http://{args.host}:{args.port}/library", flush=True)
-    try:
-        server.serve_forever()
-    except KeyboardInterrupt:
-        pass
-    finally:
-        server.server_close()
+    if args.production:
+        import tempfile
+        from fastapi import FastAPI
+        import uvicorn
+        from medradar.radar.api import RadarService
+        from medradar.radar.pages import pages_router
+
+        state = tempfile.TemporaryDirectory(prefix="medradar-research-integration-")
+        service = RadarService(state.name)
+        app = FastAPI()
+        app.include_router(pages_router(service))
+        print(f"Production-router preview: http://{args.host}:{args.port}/library", flush=True)
+        try:
+            uvicorn.run(app, host=args.host, port=args.port, log_level="warning")
+        finally:
+            state.cleanup()
+    else:
+        server = ThreadingHTTPServer((args.host, args.port), PreviewHandler)
+        print(f"Research Center preview: http://{args.host}:{args.port}/library", flush=True)
+        try:
+            server.serve_forever()
+        except KeyboardInterrupt:
+            pass
+        finally:
+            server.server_close()
