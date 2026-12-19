@@ -1,0 +1,821 @@
+{
+  "schema_version": "flagship-001.product.v1",
+  "generated_at": "2026-12-19T06:20:00Z",
+  "product_id": "FLAGSHIP-001-01",
+  "title_zh": "Boston Scientific FARAWAVE 1.0 脉冲电场消融导管（31 mm）",
+  "title_en": "Boston Scientific FARAWAVE 1.0 Pulsed Field Ablation Catheter, 31 mm",
+  "identity": {
+    "manufacturer": "Boston Scientific Corporation",
+    "regulatory_applicant": "Farapulse, Inc. (Boston Scientific)",
+    "brand": "FARAWAVE™ / FARAPULSE™ Pulsed Field Ablation System",
+    "product_family": "FARAWAVE 1.0 Pulsed Field Ablation Catheter",
+    "specific_model": "31 mm",
+    "ref": "M004PF41M401",
+    "udi_di": "00191506043148",
+    "pma": "P230030",
+    "product_code": "QZI",
+    "recall": "Z-2278-2025 (cfres_id 214843, res_event_number 97207)",
+    "clinical_trial": "ADVENT, NCT04612244",
+    "source_ids": [
+      "S01",
+      "S03",
+      "S05",
+      "S06",
+      "S07",
+      "S08"
+    ]
+  },
+  "indications": {
+    "original_approval": "2024-01-30, PMA P230030; original SSED indication: isolation of pulmonary veins in paroxysmal atrial fibrillation (PAF), drug-refractory/recurrent/symptomatic per ADVENT",
+    "subsequent_labeling": "S007 approved 2025-07-03 with supplement_type Panel Track, reason Labeling Change - Indications; public media reports persistent AF label expansion; exact approved S007 label text not extracted in this pass",
+    "status": "conflict/resolved by time separation: original PAF vs later labeling expansion; do not use original SSED alone to deny later labeling; do not use marketing page alone to claim persistent AF without noting S007",
+    "source_ids": [
+      "S04",
+      "S06",
+      "S13",
+      "S01"
+    ]
+  },
+  "system_components": [
+    {
+      "component": "FARAWAVE PFA Catheter (31 mm, M004PF41M401)",
+      "role": "target product; over-the-wire; 5 splines, 20 electrodes",
+      "source": "S03/S05",
+      "grade": "A"
+    },
+    {
+      "component": "FARASTAR PFA Generator",
+      "role": "energy delivery generator; required compatible device",
+      "source": "S05/S04",
+      "grade": "A"
+    },
+    {
+      "component": "FARASTAR Catheter Connection Cable",
+      "role": "connects catheter to generator",
+      "source": "S05/S04",
+      "grade": "A"
+    },
+    {
+      "component": "FARADRIVE Steerable Sheath (74 cm, REF M004PF21M402)",
+      "role": "steerable sheath; compatibility per vendor/product page",
+      "source": "S01/S05",
+      "grade": "B/C"
+    },
+    {
+      "component": "FARASTAR Recording System Module / stimulation cables (system family)",
+      "role": "recording/stimulation integration; system-level, not specific to this catheter's ablation mechanism",
+      "source": "S04/S06",
+      "grade": "B"
+    },
+    {
+      "component": "FARAWAVE NAV Pulsed Field Ablation Catheter",
+      "role": "later/parallel system family member with mapping/NAV; do not treat as same model",
+      "source": "S06 S003/S007",
+      "grade": "B"
+    }
+  ],
+  "specifications": [
+    {
+      "parameter": "型号/REF（31 mm）",
+      "value": "M004PF41M401",
+      "unit": "",
+      "applies_to": "31 mm FARAWAVE 1.0 catheter",
+      "condition": "UDI/IFU cover",
+      "source": "S03/S05/S07",
+      "grade": "A",
+      "status": "fact"
+    },
+    {
+      "parameter": "UDI-DI",
+      "value": "00191506043148",
+      "unit": "",
+      "applies_to": "M004PF41M401",
+      "condition": "GS1 Primary DI",
+      "source": "S03/S07",
+      "grade": "A",
+      "status": "fact"
+    },
+    {
+      "parameter": "导管轴外径",
+      "value": "12F",
+      "unit": "French",
+      "applies_to": "FARAWAVE catheter (31/35 mm)",
+      "condition": "IFU/product page",
+      "source": "S05/S01",
+      "grade": "A",
+      "status": "fact"
+    },
+    {
+      "parameter": "完全展开远端直径（flower）",
+      "value": "31 / 35",
+      "unit": "mm",
+      "applies_to": "two sizes; 31 mm = M004PF41M401 per founder/IFU context",
+      "condition": "fully deployed diameter",
+      "source": "S05/S01",
+      "grade": "A",
+      "status": "fact"
+    },
+    {
+      "parameter": "可用长度",
+      "value": "115",
+      "unit": "cm",
+      "applies_to": "FARAWAVE PFA Catheter",
+      "condition": "product page technical specifications",
+      "source": "S01",
+      "grade": "C",
+      "status": "fact (vendor)"
+    },
+    {
+      "parameter": "电极数",
+      "value": "20（5 splines × 4 electrodes）",
+      "unit": "electrodes",
+      "applies_to": "FARAWAVE catheter",
+      "condition": "IFU/device description",
+      "source": "S05/S01",
+      "grade": "A",
+      "status": "fact"
+    },
+    {
+      "parameter": "导丝兼容",
+      "value": "0.035\"；最小长度 180",
+      "unit": "inch / cm",
+      "applies_to": "over-the-wire",
+      "condition": "product page technical specifications",
+      "source": "S01",
+      "grade": "C",
+      "status": "fact (vendor)"
+    },
+    {
+      "parameter": "鞘管兼容",
+      "value": "FARADRIVE Steerable Sheath，74 cm，REF M004PF21M402",
+      "unit": "cm",
+      "applies_to": "FARAWAVE",
+      "condition": "product page/IFU",
+      "source": "S01/S05",
+      "grade": "B/C",
+      "status": "fact (vendor)"
+    },
+    {
+      "parameter": "部署形态",
+      "value": "basket（部分）/ flower（完全）",
+      "unit": "",
+      "applies_to": "FARAWAVE",
+      "condition": "IFU device description",
+      "source": "S05",
+      "grade": "A",
+      "status": "fact"
+    },
+    {
+      "parameter": "灭菌与使用",
+      "value": "STERILE, EO（环氧乙烷）；single use",
+      "unit": "",
+      "applies_to": "FARAWAVE",
+      "condition": "IFU/UDI",
+      "source": "S05/S03",
+      "grade": "A",
+      "status": "fact"
+    },
+    {
+      "parameter": "储存温度",
+      "value": "-29 至 60",
+      "unit": "°C",
+      "applies_to": "FARAWAVE",
+      "condition": "IFU Handling and Storage",
+      "source": "S05",
+      "grade": "A",
+      "status": "fact"
+    },
+    {
+      "parameter": "MRI 安全信息",
+      "value": "标签未包含 MRI Safety 信息",
+      "unit": "",
+      "applies_to": "labeling",
+      "condition": "UDI API field",
+      "source": "S03",
+      "grade": "A",
+      "status": "fact"
+    },
+    {
+      "parameter": "电气安全分类",
+      "value": "CF 型，除颤防护（defibrillation proof）应用部分",
+      "unit": "",
+      "applies_to": "FARAWAVE catheter",
+      "condition": "IFU",
+      "source": "S05",
+      "grade": "A",
+      "status": "fact"
+    },
+    {
+      "parameter": "材料成分披露",
+      "value": "含钴（Cobalt; CAS 7440-48-4; EC 231-158-0）",
+      "unit": "",
+      "applies_to": "FARAWAVE",
+      "condition": "IFU Materials",
+      "source": "S05",
+      "grade": "A",
+      "status": "fact"
+    },
+    {
+      "parameter": "完整 BOM、电极金属比例、导线规格",
+      "value": "UNKNOWN",
+      "unit": "",
+      "applies_to": "product",
+      "condition": "not disclosed in public docs reviewed",
+      "source": "—",
+      "grade": "E",
+      "status": "unknown"
+    }
+  ],
+  "components_materials": {
+    "disclosed": [
+      "5 splines × 4 electrodes = 20 electrodes (IFU)",
+      "basket partial and flower full deployment (IFU)",
+      "12F shaft; 31/35 mm deployed diameter (IFU)",
+      "contains cobalt; CAS 7440-48-4 (IFU)",
+      "radiopaque marker and radiopaque tip (IFU)",
+      "one sterile catheter; ETO sterilization (IFU/UDI)",
+      "single use (IFU/UDI)"
+    ],
+    "unknown": [
+      "full BOM",
+      "electrode material alloy/composition and thickness",
+      "insulation materials and layer stack",
+      "generator waveform voltage/pulse width/duration/energy",
+      "software/firmware algorithms",
+      "manufacturing tolerances and internal acceptance limits"
+    ],
+    "evidence_grade": "A for disclosed points; E for unknowns"
+  },
+  "technology_principle": {
+    "generic_principle": "Pulsed field ablation uses high-voltage pulsed electric fields to create irreversible electroporation of target cardiac tissue; openFDA QZI generic name explicitly includes 'with Irreversible Electroporation' (S14). The catheter's 5-spline basket/flower geometry positions 20 electrodes against pulmonary vein antral tissue for energy delivery (S05/S04).",
+    "product_specific_disclosed": [
+      "over-the-wire catheter with partial basket and full flower deployment",
+      "5 splines, 4 electrodes each",
+      "31/35 mm fully deployed diameter",
+      "FARASTAR generator and connection cable required",
+      "indication via PMA and ADVENT trial"
+    ],
+    "not_disclosed": [
+      "waveform voltage, pulse width, pulse interval, total pulse count and energy settings",
+      "electrode polarity/sequencing and generator control algorithm",
+      "lesion depth/durability bench thresholds and any proprietary waveform"
+    ],
+    "evidence_grade": "B for generic PFA/QZI; A for geometry/deployment; E for waveform/algorithm"
+  },
+  "workflow": [
+    "获得静脉通路并进入左心房（经房间隔）；具体步骤见 IFU（S05）",
+    "经导丝/鞘管将 FARAWAVE 导管送至肺静脉口/前庭；使用 FARADRIVE 可调弯鞘（S01/S05）",
+    "部分展开为 basket、完全展开为 flower，使 20 个电极接触目标组织（S05）",
+    "通过 FARASTAR 连接线与发生器连接并释放脉冲电场；导管/发生器为系统级配套（S04/S05）",
+    "按 IFU 进行多次定位/消融和撤出；具体能量参数与操作细节未在公开 IFU 中给出（unknown）"
+  ],
+  "generation_evolution": [
+    {
+      "label": "FARAWAVE 1.0 (31/35 mm)",
+      "relation": "current target",
+      "evidence": "S01/S03/S05",
+      "grade": "A"
+    },
+    {
+      "label": "FARAWAVE NAV Pulsed Field Ablation Catheter",
+      "relation": "named in PMA supplement S003/S007 as additional system component; not automatically equivalent to target model; exact transition/differences pending",
+      "evidence": "S06",
+      "grade": "B"
+    },
+    {
+      "label": "FARAPULSE system / FARAPOINT",
+      "relation": "system family names in later supplements; do not call them predecessor/successor of exact catheter without documentation",
+      "evidence": "S06",
+      "grade": "B/C",
+      "status": "hypothesis/unknown"
+    }
+  ],
+  "patent_candidates": [
+    {
+      "publication_number": "WO2018201037A1",
+      "title": "Systems, devices, and methods for delivery of pulsed electric fields",
+      "assignee": "Farapulse, Inc.",
+      "filing_date": "2017-04-28",
+      "publication_date": "2018-11-01",
+      "url": "https://patents.google.com/patent/WO2018201037A1",
+      "relation_to_product": "candidate only; not confirmed to be incorporated into M004PF41M401",
+      "evidence_grade": "E",
+      "status": "candidate; full text not retrieved (Google returned 503)"
+    }
+  ],
+  "literature": [
+    {
+      "pmid": "40412875",
+      "title": "Catheters and Tools with Pulsed Field Ablation: Pentaspline Farawave.",
+      "journal": "Card Electrophysiol Clin. 2025 Jun;17(2):267-272.",
+      "authors": "Oates CP, Turagam MK",
+      "relation": "direct product/technology review article; not ADVENT primary report; model-specific use not established",
+      "grade": "B",
+      "source": "S09"
+    }
+  ],
+  "clinical_trials": [
+    {
+      "nct": "NCT04612244",
+      "acronym": "ADVENT",
+      "title": "A Prospective Randomized Pivotal Trial of the FARAPULSE Pulsed Field Ablation System Compared With Standard of Care Ablation in Patients With Paroxysmal Atrial Fibrillation",
+      "status": "COMPLETED",
+      "enrollment": 706,
+      "start": "2021-03-01",
+      "primary_completion": "2023-05-15",
+      "design": "prospective, multicenter, randomized, blinded (single-masked), Bayesian adaptive non-inferiority; 80 roll-in + 626 randomized (313 PFA vs 313 thermal)",
+      "arms": "FARAPULSE PFA System vs force-sensing RFA or cryoballoon ablation",
+      "primary_safety": {
+        "endpoint": "Composite Safety Endpoint (CSE) in MITT",
+        "events": "PFA 6/305 vs thermal 4/302",
+        "noninferiority": "8% margin; posterior probability >0.999 > prespecified 0.966 (SSED)",
+        "note": "counts from CT.gov results; SSED narrative confirms primary safety met"
+      },
+      "primary_effectiveness": {
+        "endpoint": "Treatment Success at 12 months in MITT",
+        "result": "73.3% vs 71.3% (Bayesian posterior mean; 95% credible intervals 68.1-78.1 vs 66.0-76.3)",
+        "raw": "204/305 vs 194/302",
+        "noninferiority": "15% margin; SSED concludes primary effectiveness noninferiority met",
+        "note": "do not confuse raw proportions with Bayesian posterior estimates"
+      },
+      "limitations": [
+        "系统级研究（FARAPULSE system）而非仅 31 mm 型号独立临床结果",
+        "不能外推到未纳入或术后随访不完整者",
+        "原 SSED 为 PAF；持续性 AF 标签扩展需见 S007 原文"
+      ],
+      "sources": [
+        "S08",
+        "S04"
+      ]
+    }
+  ],
+  "regulatory": {
+    "pma_records_count": 27,
+    "original_approval": "2024-01-30",
+    "original_decision": "PMA P230030 approved; ADVENT met primary safety and effectiveness objectives",
+    "key_supplements": [
+      {
+        "s": "S002",
+        "date": "2024-06-18",
+        "type": "Normal 180 Day Track No User Fee",
+        "reason": "Postapproval Study Protocol",
+        "summary": "PAS protocol approval"
+      },
+      {
+        "s": "S003",
+        "date": "2024-10-18",
+        "type": "Normal 180 Day Track",
+        "reason": "Change Design/Components/Specifications/Material",
+        "summary": "new/updated components including FARAWAVE Catheter, FARASTAR Mapping System Module, FARASTAR Generator, Recording System Module"
+      },
+      {
+        "s": "S007",
+        "date": "2025-07-03",
+        "type": "Panel Track",
+        "reason": "Labeling Change - Indications/instructions/shelf life/tradename",
+        "summary": "label expansion; public media reports persistent AF expansion; exact S007 label not extracted"
+      },
+      {
+        "s": "S012",
+        "date": "2026-01-12",
+        "type": "Panel Track",
+        "reason": "Labeling Change",
+        "summary": "labeling changes; current latest labeling supplement in openFDA list"
+      },
+      {
+        "s": "S026",
+        "date": "2026-11-20",
+        "type": "—",
+        "reason": "—",
+        "summary": "MedRadar radar.db event captured P230030/S026; openFDA total count 27 as of query"
+      },
+      {
+        "s": "S027",
+        "date": "2026-11-17",
+        "type": "—",
+        "reason": "—",
+        "summary": "MedRadar radar.db event captured P230030/S027 FARASTAR Catheter Connection Cable; openFDA queried count 27"
+      }
+    ],
+    "qzi_generic": "Percutaneous Cardiac Ablation Catheter for Treatment of Atrial Fibrillation with Irreversible Electroporation",
+    "sources": [
+      "S06",
+      "S04",
+      "S14"
+    ]
+  },
+  "premarket_verification": [
+    {
+      "category": "nonclinical/bench",
+      "evidence": "SSED section VIII/IX narrative reviewed: sterilization studies show SAL 10^-6 and EO residuals within acceptable ranges; other bench/animal/software categories in SSED; exact test values pending full extraction",
+      "grade": "B",
+      "status": "partial"
+    },
+    {
+      "category": "ADVENT clinical evidence",
+      "evidence": "primary safety/effectiveness met; 706 enrolled; MITT 305/302",
+      "grade": "A/B",
+      "status": "fact from SSED + CT.gov"
+    },
+    {
+      "category": "design/process supplements",
+      "evidence": "many 30-day notices for process changes (cage formation, shaft manufacturing, electrode subassembly, sterilization, supplier); not clinical evidence",
+      "grade": "B",
+      "status": "fact (regulatory history)"
+    }
+  ],
+  "postmarket_maude": {
+    "search": "openFDA device/event.json?search=device.brand_name:FARAWAVE",
+    "total_at_query": 5665,
+    "caveat": "includes all FARAWAVE brand variants and report types; not device-specific UDI/31mm count; cannot calculate failure rate; query date 2026-12-19",
+    "observed_sample": [
+      "MDR 18679683 Injury brand FARAWAVE PULSED FIELD ABLATION CATHETER, 31MM (2024-01-25)",
+      "MDR 18680002 Malfunction brand ...31MM (2024-02-01)",
+      "MDR 18686301 Malfunction brand ...31MM (2024-02-06)"
+    ],
+    "sources": [
+      "S11"
+    ]
+  },
+  "recalls": [
+    {
+      "number": "Z-2278-2025",
+      "cfres_id": "214843",
+      "res_event_number": "97207",
+      "firm": "Boston Scientific Corporation",
+      "product": "FARAWAVE 1.0 Pulsed Field Ablation Catheter, Product ID M004PF41M401",
+      "udi_di": "00191506043148",
+      "status": "Open, Classified",
+      "event_date_initiated": "2025-06-25",
+      "event_date_posted": "2025-08-08",
+      "reason": "potentially impacted units manufactured using specific equipment that may have caused cracks in electrode bands on catheter distal end",
+      "root_cause": "Nonconforming Material/Component",
+      "action": "Urgent Medical Device Removal — Immediate Action Required letter dated June 2025; quarantine/return affected units",
+      "batch_numbers": [
+        "36543581",
+        "36543644",
+        "36543646",
+        "36568553",
+        "36572565",
+        "36572568",
+        "36572571",
+        "36572576",
+        "36578308",
+        "36578314",
+        "36579110",
+        "36598352",
+        "36598809",
+        "36599402",
+        "36600406",
+        "36600543",
+        "36600544",
+        "36600545",
+        "36600578"
+      ],
+      "sources": [
+        "S07"
+      ],
+      "limits": "public root cause only; internal manufacturing details not disclosed; recall record does not give incidence or field failure rate"
+    }
+  ],
+  "commercial": {
+    "company": "Boston Scientific Corporation; PMA applicant Farapulse, Inc.",
+    "verified": "manufacturer/recall firm; product page commercial positioning; PMA and UDI records",
+    "not_verified": [
+      "acquisition date/consideration of Farapulse by Boston Scientific (requires press release/SEC)",
+      "revenue/market share",
+      "detailed hospital pricing"
+    ],
+    "status": "partial; SEC EDGAR and investor materials pending"
+  },
+  "competitors": [
+    {
+      "competitor": "Medtronic PulseSelect PFA catheter",
+      "status": "candidate; same PFA category; PMA/product code and 31/35 mm comparable specs not verified in this round",
+      "evidence_grade": "E"
+    },
+    {
+      "competitor": "Abbott Volt PFA system",
+      "status": "candidate; same PFA category; details not verified",
+      "evidence_grade": "E"
+    },
+    {
+      "note": "No comparative conclusion is made until same-indication, same-version, same-endpoint data are collected; do not mix PAF with persistent AF or catheter vs system outcomes."
+    }
+  ],
+  "china_implications": [
+    {
+      "area": "产品定义",
+      "advice": "以可调弯鞘+双形态（basket/flower）覆盖不同肺静脉前庭解剖为系统设计参考；需以中国临床解剖/术式数据验证，不能直接照搬",
+      "basis": "S01/S05"
+    },
+    {
+      "area": "研发验证",
+      "advice": "将 20 电极一致性、展开形态、贴壁/接触、能量递送与发生器闭环作为一个系统验证对象；建立电极带裂纹的来料/制程/成品检验与离线模拟",
+      "basis": "S04/S05/S07"
+    },
+    {
+      "area": "质量风险",
+      "advice": "召回根因归类为非符合材料/部件；优先建立电极带裂纹检测、供应商变更控制、工艺变更再验证、批次追溯和上市后信号监测",
+      "basis": "S07"
+    },
+    {
+      "area": "临床证据",
+      "advice": "先做 PAF 的随机对照系统级研究，再基于追加研究/标签补充扩展持续性 AF；区分系统级证据与单一规格表现",
+      "basis": "S04/S06/S08"
+    },
+    {
+      "area": "差异化",
+      "advice": "聚焦电极设计、贴壁可靠性、手术流程简化（缩短操作时间）、食管/膈神经保护及真实世界证据；任何差异化声明需有可重复的 bench/clinical 数据",
+      "basis": "S04/S07"
+    }
+  ],
+  "unknowns": [
+    "完整 BOM、电极合金成分/厚度、绝缘层材料、导管内部结构",
+    "FARASTAR 输出电压/脉冲宽度/脉冲间隔/脉宽序列/总能量/电极相位与软件算法",
+    "真实生产成本、良率、内部公差、供应商细节、内部质量记录",
+    "31 mm 单一型号的独立临床结果（ADVENT 为系统级研究）",
+    "持续性 AF 的 S007 完整适应证原文/标签文本（需下载补充决定）",
+    "召回实际受影响批次的使用数量、发生率和根因工程细节",
+    "FDA SSED 中所有 bench 测试的原始数值与验收标准（当前仅提取部分）",
+    "竞争产品的同口径参数/结局"
+  ],
+  "conflicts": [
+    {
+      "topic": "原始适应证 vs 商业页面持续性 AF",
+      "detail": "SSED P230030B 原始适应证为 PAF；产品页称支持 PVI+PWA in persistent AF；S007 2025-07-03 记录为 Labeling/Indications 补充，公开媒体报道为持续性 AF 标签扩展。保留时间线解释：原始批准与后续标签扩展分别陈述；S007 原文未取回前不把产品页文字当作完整监管标签。"
+    },
+    {
+      "topic": "SSED 页脚编号",
+      "detail": "P230030B.pdf OCR 文本页脚出现 'PMA P240030'，文件名为 P230030B 且审批记录/召回为 P230030；按来源档案记录为 OCR/页脚不一致，不改变 P230030 身份。待人工查看原 PDF 页面确认。"
+    },
+    {
+      "topic": "ADVENT 成功率定义",
+      "detail": "SSED Bayesian posterior estimates 73.3% vs 71.3%；CT.gov 原始计数 204/305 vs 194/302；两者是同一终点的不同估计/计数呈现，不能混用为两个独立终点。"
+    }
+  ],
+  "source_origin": {
+    "existing_medradar_db": {
+      "sources": [
+        "S12"
+      ],
+      "events_hit": {
+        "FARAWAVE": 2,
+        "FARAPULSE": 3,
+        "P230030": 4
+      },
+      "reports_hit": "research_report device 多行重复；未命中 UDI/召回/NCT/PubMed/专利"
+    },
+    "new_automated": {
+      "sources": [
+        "S03",
+        "S06",
+        "S11",
+        "S14"
+      ]
+    },
+    "founder_seed_verified": {
+      "sources": [
+        "S01",
+        "S04",
+        "S05",
+        "S07",
+        "S08",
+        "S09",
+        "S10",
+        "S13"
+      ]
+    },
+    "manual_or_partial": {
+      "sources": [
+        "S02",
+        "S10",
+        "S13"
+      ]
+    },
+    "counts": {
+      "source_rows_total": 14,
+      "existing_medradar_source_rows": 1,
+      "new_automated_source_rows": 4,
+      "founder_seed_verified_source_rows": 8,
+      "manual_partial_source_rows": 3
+    },
+    "note": "来源行数为证据来源种类计数，不是信息条数；现有 MedRadar DB 只读命中 4 条 P230030 事件，其余深度技术字段主要来自新抓取原始文件"
+  },
+  "sources": [
+    {
+      "id": "S01",
+      "title": "FARAWAVE™ Pulsed Field Ablation Catheter — Boston Scientific product page",
+      "url": "https://www.bostonscientific.com/us/en/healthcare-professionals/products/pulsed-field-ablation/farawave-pulsed-field-ablation-catheter/fp90000116.html",
+      "publisher": "Boston Scientific",
+      "type": "official_product_page",
+      "evidence_grade": "C",
+      "note": "产品定位、basket/flower、参数表（12F/31/35 mm/115 cm/20 电极/0.035\" 导丝/FARADRIVE 74 cm）；厂商自述，不等同监管适应证",
+      "origin": "founder_seed+automated"
+    },
+    {
+      "id": "S02",
+      "title": "AccessGUDID device page 00191506043148",
+      "url": "https://accessgudid.nlm.nih.gov/devices/00191506043148",
+      "publisher": "FDA/NLM AccessGUDID",
+      "type": "official_udi_page",
+      "evidence_grade": "A",
+      "note": "Founder 链接；本机请求返回 HTTP 202 空响应，直接页面内容尚未人工核实；同 UDI 数据由 openFDA UDI API（S03）确认",
+      "origin": "founder_seed_manual_pending"
+    },
+    {
+      "id": "S03",
+      "title": "openFDA Device UDI — identifiers.id 00191506043148",
+      "url": "https://api.fda.gov/device/udi.json?search=identifiers.id:00191506043148&limit=5",
+      "publisher": "FDA openFDA",
+      "type": "udi_registry",
+      "evidence_grade": "A",
+      "note": "返回 1 条：FARAWAVE、version_or_model_number M004PF41M401、QZI、single_use、sterile、无 MRI safety 信息、public_version_date 2026-02-20",
+      "origin": "new_automated"
+    },
+    {
+      "id": "S04",
+      "title": "FDA SSED — P230030B.pdf",
+      "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf23/P230030B.pdf",
+      "publisher": "FDA",
+      "type": "premarket_technical_file",
+      "evidence_grade": "A",
+      "note": "服务器端下载并提取 40 页文本：适应证、非临床、ADVENT 设计/终点/结果、批准结论；本机直链被反爬 404，服务器 UA 请求 200",
+      "origin": "founder_seed+automated"
+    },
+    {
+      "id": "S05",
+      "title": "FDA Instructions for Use — P230030C.pdf",
+      "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf23/P230030C.pdf",
+      "publisher": "FDA",
+      "type": "ifu",
+      "evidence_grade": "A",
+      "note": "服务器端下载并提取（约 66 个分页标记）：M004PF41M401/M402、12F、31/35 mm、5 splines×4 electrodes、basket/flower、ETO 灭菌、储存 -29~60°C、CF 除颤防护",
+      "origin": "founder_seed+automated"
+    },
+    {
+      "id": "S06",
+      "title": "openFDA PMA P230030 (original + supplements)",
+      "url": "https://api.fda.gov/device/pma.json?search=pma_number:P230030&limit=100",
+      "publisher": "FDA openFDA",
+      "type": "pma_registry",
+      "evidence_grade": "A",
+      "note": "27 条记录：原始批准 2024-01-30；S007 2025-07-03 Labeling/Indications；S012 2026-01-12 Labeling；其余多为工艺/场地/标签补充",
+      "origin": "new_automated"
+    },
+    {
+      "id": "S07",
+      "title": "FDA Recall Z-2278-2025 / openFDA recall",
+      "url": "https://api.fda.gov/device/recall.json?search=product_res_number:%22Z-2278-2025%22&limit=1",
+      "publisher": "FDA",
+      "type": "recall",
+      "evidence_grade": "A",
+      "note": "cfres_id 214843；res_event_number 97207；M004PF41M401 / UDI 00191506043148；电极带潜在裂纹；Open, Classified；initiated 2025-06-25；posted 2025-08-08",
+      "origin": "founder_seed+automated"
+    },
+    {
+      "id": "S08",
+      "title": "ClinicalTrials.gov NCT04612244 (ADVENT)",
+      "url": "https://clinicaltrials.gov/study/NCT04612244",
+      "publisher": "NLM ClinicalTrials.gov",
+      "type": "clinical_trial_registry",
+      "evidence_grade": "A",
+      "note": "COMPLETED；入组 706；start 2021-03-01；primary completion 2023-05-15；randomized/parallel/single-masked；结果表含 CSE 6/305 vs 4/302、治疗成功 204/305 vs 194/302",
+      "origin": "founder_seed+automated"
+    },
+    {
+      "id": "S09",
+      "title": "PubMed 40412875 — Catheters and Tools with Pulsed Field Ablation: Pentaspline Farawave",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/40412875/",
+      "publisher": "NCBI/PubMed",
+      "type": "journal_article",
+      "evidence_grade": "B",
+      "note": "Card Electrophysiol Clin 2025 Jun;17(2):267-272；作者 Oates CP, Turagam MK；直接提及 pentaspline Farawave；非 ADVENT 主试验报告",
+      "origin": "founder_seed+automated"
+    },
+    {
+      "id": "S10",
+      "title": "Google Patents WO2018201037A1 (candidate)",
+      "url": "https://patents.google.com/patent/WO2018201037A1",
+      "publisher": "Google Patents / WIPO",
+      "type": "patent_candidate",
+      "evidence_grade": "E",
+      "note": "公开号 WO2018201037A1；标题线索 Systems, devices, and methods for delivery of pulsed electric fields；受让人线索 Farapulse, Inc.；申请日线索 2017-04-28、公开 2018-11-01；Google 页面本机/服务器 503，全文未完成提取；仅候选，不能确认用于本产品",
+      "origin": "founder_seed_partial"
+    },
+    {
+      "id": "S11",
+      "title": "openFDA MAUDE — device.brand_name:FARAWAVE",
+      "url": "https://api.fda.gov/device/event.json?search=device.brand_name:FARAWAVE&limit=5",
+      "publisher": "FDA openFDA",
+      "type": "postmarket_maude",
+      "evidence_grade": "B",
+      "note": "检索时点 total=5,665 条；包含 FARAWAVE 各型号/变体，不能等同于 M004PF41M401 或故障率；样本含 31MM 品牌、Injury/Malfunction 记录",
+      "origin": "new_automated"
+    },
+    {
+      "id": "S12",
+      "title": "MedRadar production radar.db — FARAWAVE/FARAPULSE/P230030 events and reports",
+      "url": "internal:///srv/medradar/data/radar/radar.db",
+      "publisher": "MedRadar",
+      "type": "existing_internal_db",
+      "evidence_grade": "B",
+      "note": "只读查询：intel_event 精确命中 FARAWAVE 2、FARAPULSE 3、P230030 4（P230030/S026、S027 等），research_report device 报告多行重复；未命中 Z-2278-2025/M004PF41M401/UDI/NCT/40412875",
+      "origin": "existing_medradar"
+    },
+    {
+      "id": "S13",
+      "title": "Public media — FDA expands Farapulse label to persistent AF",
+      "url": "https://www.pharmacytimes.com/view/fda-approves-expanded-labeling-of-farapulse-pfa-system-for-persistent-atrial-fibrillation",
+      "publisher": "Pharmacy Times (media)",
+      "type": "media_context",
+      "evidence_grade": "D",
+      "note": "2025-07-14 报道标签扩展至持续性房颤；仅作背景线索，监管依据以 S06 S007 记录为准；实际标签文字待取补充决定原文",
+      "origin": "manual_web"
+    },
+    {
+      "id": "S14",
+      "title": "openFDA Device Classification — product code QZI",
+      "url": "https://api.fda.gov/device/classification.json?search=product_code:QZI&limit=5",
+      "publisher": "FDA openFDA",
+      "type": "classification",
+      "evidence_grade": "A",
+      "note": "产品码 QZI 名称：Percutaneous Cardiac Ablation Catheter for Treatment of Atrial Fibrillation with Irreversible Electroporation",
+      "origin": "new_automated"
+    }
+  ],
+  "coverage_matrix": [
+    {
+      "source": "MedRadar radar.db intel_event/research_report",
+      "status": "connected_with_results",
+      "result": "FARAWAVE 2 / FARAPULSE 3 / P230030 4 events; report rows",
+      "grade": "B"
+    },
+    {
+      "source": "MedRadar reference_slim.db",
+      "status": "connected_no_direct_match_verified",
+      "result": "targeted LIKE query returned no printed hits (query had no output; not claimed complete)",
+      "grade": "unknown"
+    },
+    {
+      "source": "openFDA PMA/UDI/recall/MAUDE/classification",
+      "status": "connected_with_results",
+      "result": "P230030 27, UDI 1, recall 1, MAUDE total 5665, QZI classification",
+      "grade": "A/B"
+    },
+    {
+      "source": "FDA SSED + IFU PDFs",
+      "status": "connected_with_results",
+      "result": "P230030B SSED (40 pages), P230030C IFU (M004PF41M401/M402)",
+      "grade": "A"
+    },
+    {
+      "source": "ClinicalTrials.gov NCT04612244",
+      "status": "connected_with_results",
+      "result": "COMPLETED, 706, results counts",
+      "grade": "A"
+    },
+    {
+      "source": "PubMed 40412875",
+      "status": "connected_with_results",
+      "result": "record and abstract",
+      "grade": "B"
+    },
+    {
+      "source": "AccessGUDID direct URL",
+      "status": "manual_verification_needed",
+      "result": "HTTP 202 empty from local; openFDA UDI used instead",
+      "grade": "pending"
+    },
+    {
+      "source": "Google Patents WO2018201037A1",
+      "status": "partial_failure",
+      "result": "Google 503; bibliographic snippets via web search; candidate only",
+      "grade": "E"
+    },
+    {
+      "source": "BfArM/MHRA/Health Canada",
+      "status": "not_connected_for_product",
+      "result": "no targeted query yet",
+      "grade": "pending"
+    },
+    {
+      "source": "Europe PMC/Crossref/OpenAlex",
+      "status": "not_connected_for_product",
+      "result": "no targeted query yet",
+      "grade": "pending"
+    },
+    {
+      "source": "SEC EDGAR / investor materials",
+      "status": "not_connected_for_product",
+      "result": "commercial history pending",
+      "grade": "pending"
+    },
+    {
+      "source": "Competitor official docs",
+      "status": "not_connected_for_product",
+      "result": "competitor comparison pending",
+      "grade": "pending"
+    }
+  ]
+}
