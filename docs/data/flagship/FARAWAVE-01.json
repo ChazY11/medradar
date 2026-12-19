@@ -1085,7 +1085,8 @@
       "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf23/P230030B.pdf",
       "publisher": "FDA",
       "grade": "A",
-      "note": "Downloaded 1,243,542 bytes; text 112,342 chars; Table1 FARAWAVE bench all PASS incl 13.1Fr; Table2 cable; Table3 generator; Table4 biocompatibility; Table6 12 porcine studies/49 subjects; sterilization EO ISO11135 SAL10^-6; footer PMA number discrepancy P240030 vs P230030"
+      "note": "Downloaded 1,243,542 bytes; text 112,342 chars; Table1 FARAWAVE bench all PASS incl 13.1Fr; Table2 cable; Table3 generator; Table4 biocompatibility; Table6 12 porcine studies/49 subjects; sterilization EO ISO11135 SAL10^-6; footer PMA number discrepancy P240030 vs P230030",
+      "evidence_grade": "A"
     },
     {
       "id": "S27",
@@ -1093,7 +1094,8 @@
       "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf23/P230030A.pdf",
       "publisher": "FDA",
       "grade": "A",
-      "note": "January 30, 2024; Re: P230030; Boston Scientific; Product Code QZI; approves FARAPULSE PFA System including FARAWAVE"
+      "note": "January 30, 2024; Re: P230030; Boston Scientific; Product Code QZI; approves FARAPULSE PFA System including FARAWAVE",
+      "evidence_grade": "A"
     },
     {
       "id": "S28",
@@ -1101,7 +1103,8 @@
       "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf23/P230030C.pdf",
       "publisher": "FDA/Boston Scientific",
       "grade": "A",
-      "note": "4,108,155 bytes; text 374,057 chars; 12F (4mm), 31/35mm, compatible with FARADRIVE sheath; US IFU"
+      "note": "4,108,155 bytes; text 374,057 chars; 12F (4mm), 31/35mm, compatible with FARADRIVE sheath; US IFU",
+      "evidence_grade": "A"
     }
   ],
   "coverage_matrix": [
@@ -1258,5 +1261,14 @@
     "age_range": "35.0-87.0",
     "age75_subgroup_reported_in_ssed": false,
     "note": "no >75 subgroup efficacy/safety results reported in SSED; label S007 removed limited-data >75 precaution; cannot infer safety for >75"
+  },
+  "schema_normalization": {
+    "normalized_at": "2026-12-19",
+    "changes": [
+      "sources.evidence_grade mirrored from grade where missing",
+      "postmarket.maude mirrored to top-level postmarket_maude",
+      "postmarket.recalls mirrored to top-level recalls"
+    ],
+    "status": "partial: remaining top-level Schema dimensions pending product-specific extraction"
   }
 }

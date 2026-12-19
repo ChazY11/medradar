@@ -180,7 +180,8 @@
       "url": "https://api.fda.gov/device/pma.json?search=pma_number:P230013&limit=50",
       "publisher": "FDA openFDA",
       "grade": "A",
-      "note": "Original approval 2024-02-01; S004 2024-10-03 added 56 mm; NPW"
+      "note": "Original approval 2024-02-01; S004 2024-10-03 added 56 mm; NPW",
+      "evidence_grade": "A"
     },
     {
       "id": "E02",
@@ -188,7 +189,8 @@
       "url": "https://api.fda.gov/device/udi.json?search=brand_name:EVOQUE&limit=50",
       "publisher": "FDA openFDA",
       "grade": "A",
-      "note": "44/48/52/56mm valves and UDI-DIs; delivery/loading/dilator/apparatus models"
+      "note": "44/48/52/56mm valves and UDI-DIs; delivery/loading/dilator/apparatus models",
+      "evidence_grade": "A"
     },
     {
       "id": "E03",
@@ -196,7 +198,8 @@
       "url": "https://eifu.edwards.com/eifu/tmtt-production-eifus/DOC-0559068A.pdf",
       "publisher": "Edwards Lifesciences (vendor)",
       "grade": "A",
-      "note": "Downloaded server-side 2.6MB; 110,779 chars text; indications, contraindications, device description, size table, 28F delivery, dilators, MRI conditions, sterilization"
+      "note": "Downloaded server-side 2.6MB; 110,779 chars text; indications, contraindications, device description, size table, 28F delivery, dilators, MRI conditions, sterilization",
+      "evidence_grade": "A"
     },
     {
       "id": "E04",
@@ -204,7 +207,8 @@
       "url": "https://clinicaltrials.gov/study/NCT04482062",
       "publisher": "NLM",
       "grade": "A",
-      "note": "ACTIVE_NOT_RECRUITING; enrollment 864; start 2021-04-09; primary completion 2025-12-05; sponsor Edwards Lifesciences"
+      "note": "ACTIVE_NOT_RECRUITING; enrollment 864; start 2021-04-09; primary completion 2025-12-05; sponsor Edwards Lifesciences",
+      "evidence_grade": "A"
     },
     {
       "id": "E05",
@@ -212,7 +216,8 @@
       "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf23/P230013B.pdf",
       "publisher": "FDA",
       "grade": "A",
-      "note": "Original approval SSED; extraction 111,514 chars; Breakthrough Pathway Cohort results: TR reduction 98.8% vs21.6%; MAE 27.4% vs goal70%; permanent pacing 14.7%; Full cohort 400 randomized; indication based on 6-month health-status; future supplement planned"
+      "note": "Original approval SSED; extraction 111,514 chars; Breakthrough Pathway Cohort results: TR reduction 98.8% vs21.6%; MAE 27.4% vs goal70%; permanent pacing 14.7%; Full cohort 400 randomized; indication based on 6-month health-status; future supplement planned",
+      "evidence_grade": "A"
     },
     {
       "id": "E06",
@@ -220,7 +225,8 @@
       "url": "https://api.fda.gov/device/event.json?search=device.brand_name:EVOQUE",
       "publisher": "FDA openFDA",
       "grade": "B",
-      "note": "Death 91, Injury 998, Malfunction 32; brand-level, not failure rate"
+      "note": "Death 91, Injury 998, Malfunction 32; brand-level, not failure rate",
+      "evidence_grade": "B"
     },
     {
       "id": "E07",
@@ -228,7 +234,8 @@
       "url": "https://api.fda.gov/device/recall.json?search=product_res_number:%22Z-2172-2026%22&limit=1",
       "publisher": "FDA openFDA",
       "grade": "A",
-      "note": "cfres 219274; res 98633; 9850TDS labeling update; Open Classified; initiated 2026-03-27; posted 2026-05-13"
+      "note": "cfres 219274; res 98633; 9850TDS labeling update; Open Classified; initiated 2026-03-27; posted 2026-05-13",
+      "evidence_grade": "A"
     }
   ],
   "coverage_matrix": [
@@ -337,5 +344,61 @@
     "peer": "03-TRICLIP-G4",
     "comparison_doc": "docs/flagship-001/TRICUSPID-COMPARISON.md",
     "note": "Different technology (TTVR vs TEER), trial designs and endpoints; no cross-trial superiority comparison"
+  },
+  "postmarket_maude": {
+    "query": "device.brand_name:EVOQUE",
+    "total": 1121,
+    "event_type": {
+      "Death": 91,
+      "Injury": 998,
+      "Malfunction": 32
+    },
+    "sample_100": {
+      "event_type": {
+        "Injury": 90,
+        "Death": 8,
+        "Malfunction": 2
+      },
+      "brands": {
+        "EVOQUE TRICUSPID VALVE REPLACEMENT SYSTEM": 99,
+        "EVOQUE": 1
+      },
+      "top_models": {
+        "9850EV52": 28,
+        "9850EV52US": 11,
+        "9850TDSUS": 9,
+        "9850EV48US": 9,
+        "9850EV48": 7,
+        "9850TDS": 5
+      }
+    },
+    "caveat": "brand-level query not UDI/REF-specific; report counts not incidence/failure rate; sample100 subset"
+  },
+  "recalls": [
+    {
+      "number": "Z-2172-2026",
+      "cfres_id": "219274",
+      "res_event_number": "98633",
+      "product": "Edwards EVOQUE tricuspid delivery system REF 9850TDS, Sterile EO",
+      "reason": "Labeling update to provide warning if functionality of the valve replacement delivery system is compromised",
+      "root_cause": "Labeling design",
+      "status": "Open, Classified",
+      "event_date_initiated": "2026-03-27",
+      "event_date_posted": "2026-05-13",
+      "action": "Urgent Medical Device Recall (Correction) notification via mail; no need to return product, no patient follow-up/notification; review notice and return acknowledgment form",
+      "distribution": "Worldwide - US nationwide distribution including multiple states",
+      "all_lots_udi": "All Lots/UDI:0690103D004EVD000V5",
+      "date_conflict": "FDA action text says notification issued March 27, 2025 while event_date_initiated is 2026-03-27; preserve conflict pending verification",
+      "not_valve_recall": true
+    }
+  ],
+  "schema_normalization": {
+    "normalized_at": "2026-12-19",
+    "changes": [
+      "sources.evidence_grade mirrored from grade where missing",
+      "postmarket.maude mirrored to top-level postmarket_maude",
+      "postmarket.recalls mirrored to top-level recalls"
+    ],
+    "status": "partial: remaining top-level Schema dimensions pending product-specific extraction"
   }
 }

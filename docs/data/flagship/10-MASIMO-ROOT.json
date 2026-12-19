@@ -99,7 +99,8 @@
       "url": "https://api.fda.gov/device/udi.json?search=brand_name:Root+AND+company_name:Masimo&limit=20",
       "publisher": "FDA openFDA",
       "grade": "A",
-      "note": "Root 9515 UDI 00843997008280/00843997013642; 9695; 9904; 9905; ISA AX+Root 4376; MWI; Rx; non-sterile; not single-use; no MRI Safety labeling"
+      "note": "Root 9515 UDI 00843997008280/00843997013642; 9695; 9904; 9905; ISA AX+Root 4376; MWI; Rx; non-sterile; not single-use; no MRI Safety labeling",
+      "evidence_grade": "A"
     },
     {
       "id": "R02",
@@ -107,7 +108,8 @@
       "url": "https://api.fda.gov/device/510k.json?search=device_name:Masimo+Root&limit=10",
       "publisher": "FDA openFDA",
       "grade": "A",
-      "note": "K151644 2016-02-12 Root Vital Signs Monitoring System and Accessories; K142394 2014-11-25 Root Monitoring System and Accessories; MWI; Cardiovascular"
+      "note": "K151644 2016-02-12 Root Vital Signs Monitoring System and Accessories; K142394 2014-11-25 Root Monitoring System and Accessories; MWI; Cardiovascular",
+      "evidence_grade": "A"
     },
     {
       "id": "R03",
@@ -115,7 +117,8 @@
       "url": "https://api.fda.gov/device/event.json?search=device.brand_name:Root+AND+device.manufacturer_d_name:Masimo",
       "publisher": "FDA openFDA",
       "grade": "B",
-      "note": "Death2/Injury2/Malfunction241; sample100 9695 64/9515 18"
+      "note": "Death2/Injury2/Malfunction241; sample100 9695 64/9515 18",
+      "evidence_grade": "B"
     },
     {
       "id": "R04",
@@ -123,7 +126,8 @@
       "url": "https://api.fda.gov/device/recall.json?search=product_description:Root+AND+recalling_firm:Masimo",
       "publisher": "FDA openFDA",
       "grade": "B",
-      "note": "No matches; not proof of absence"
+      "note": "No matches; not proof of absence",
+      "evidence_grade": "B"
     }
   ],
   "open_items_note": "No single Root model selected yet; 9515 base with 9695/9904/9905 configurations documented; choose target configuration with engineering team next",
@@ -156,5 +160,42 @@
     "recalls": {
       "result": "no matches in executed openFDA queries; not proof of absence"
     }
+  },
+  "postmarket_maude": {
+    "query": "device.brand_name:Root AND device.manufacturer_d_name:Masimo",
+    "total": 245,
+    "event_type": {
+      "Death": 2,
+      "Injury": 2,
+      "Malfunction": 241
+    },
+    "sample_100": {
+      "event_type": {
+        "Malfunction": 98,
+        "Injury": 1,
+        "Death": 1
+      },
+      "models": {
+        "9515": 18,
+        "9695": 64,
+        "24452": 2,
+        "25062": 3,
+        "25930": 2,
+        "26224": 3
+      }
+    },
+    "caveat": "brand/manufacturer-level not configuration-specific; report counts not failure rate; Death report type not causality"
+  },
+  "recalls": {
+    "result": "no matches in executed openFDA queries; not proof of absence"
+  },
+  "schema_normalization": {
+    "normalized_at": "2026-12-19",
+    "changes": [
+      "sources.evidence_grade mirrored from grade where missing",
+      "postmarket.maude mirrored to top-level postmarket_maude",
+      "postmarket.recalls mirrored to top-level recalls"
+    ],
+    "status": "partial: remaining top-level Schema dimensions pending product-specific extraction"
   }
 }
