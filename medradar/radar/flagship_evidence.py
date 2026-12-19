@@ -895,6 +895,11 @@ def _origin_histogram(raw: dict[str, Any]) -> dict[str, int]:
 def audit_flagship(explicit_dir: str | Path | None = None, explicit_aliases: str | Path | None = None) -> list[dict[str, Any]]:
     """Per-product integration audit: identity resolution, sources, provenance, uncertainties, readable sections."""
     out: list[dict[str, Any]] = []
+    _dd = data_dir(explicit_dir)
+    _pf = _load_json(_dd / "FLAGSHIP-002.portfolio-index-v1.json") if _dd else None
+    _im = _load_json(_dd / "FLAGSHIP-002.real-product-images-v1.json") if _dd else None
+    _pf_by_id = {str(r.get("product_id")): r for r in ((_pf or {}).get("rows") or []) if isinstance(r, dict)} if isinstance(_pf, dict) else {}
+    _im_by_id = {str(r.get("product_id")): r for r in ((_im or {}).get("products") or []) if isinstance(r, dict)} if isinstance(_im, dict) else {}
     for p in _load_products(explicit_dir, explicit_aliases):
         raw = p["raw"]; ident = p["identity"]
         primary = ident.get("udi_di") or ident.get("ref") or ident.get("pma") or ident.get("brand") or p["title_zh"]
@@ -936,6 +941,12 @@ def audit_flagship(explicit_dir: str | Path | None = None, explicit_aliases: str
                               "open_items": len(raw.get("open_items") or [])},
             "frontend_readable_sections": readable,
             "research_updated_at": raw.get("generated_at"),
+            "portfolio_index": (lambda _r: {"priority_tier": _r.get("priority_tier"), "priority_order": _r.get("priority_order"),
+                                             "publication_exists_zh": _r.get("publication_exists_zh"), "publication_exists_en": _r.get("publication_exists_en"),
+                                             "metrics": _r.get("metrics") or {}})(_pf_by_id.get(str(p["product_id"])) or _pf_by_id.get(p["slug"]) or {}),
+            "official_images": (lambda _r: {"status": _r.get("status"), "official_source_page": _r.get("official_source_page"),
+                                             "asset_count": len(_r.get("assets") or []),
+                                             "assets": [{"asset_id": _a.get("asset_id"), "local_path": _a.get("local_path"), "status": _a.get("status")} for _a in (_r.get("assets") or []) if isinstance(_a, dict)]})(_im_by_id.get(str(p["product_id"])) or _im_by_id.get(p["slug"]) or {}),
             "api": {"resolve": "/api/radar/flagship?query=" + quote(str(primary), safe=""),
                     "detail": "/api/radar/device?query=" + quote(str(primary), safe=""),
                     "page": "/flagship/farawave-31mm" if p["slug"] == "FARAWAVE-01" else "/flagship",

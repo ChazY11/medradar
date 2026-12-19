@@ -54,3 +54,8 @@ Schema: `medradar.flagship.evidence.v1`（resolved payload）/ `medradar.flagshi
 - `tools/flagship_live_check.py` 增加 `audit_api_links_canonical` 检查（部署本修复后共 16 项）。
 
 - 探针更新：`tools/flagship_live_check.py` 现共 17 项（含 `/flagship` 首页与审计 canonical 链接检查），curl 优先。
+
+## 审计扩展字段（portfolio-index / image registry）
+
+- `audit_flagship()` 逐款增加 `portfolio_index`（priority_tier/priority_order/publication_exists_zh/en/metrics）与 `official_images`（status/official_source_page/asset_count/assets），读取自 `FLAGSHIP-002.portfolio-index-v1.json` 与 `FLAGSHIP-002.real-product-images-v1.json`；无数据时为空对象，不伪造。
+- 映射按 product_id/slug 回退（portfolio/image 文件的 `product_id` 为 slug 形式，如 FARAWAVE-01）。
