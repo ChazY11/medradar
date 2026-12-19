@@ -82,7 +82,12 @@
     "mri_safety": "Labeling does not contain MRI Safety Information",
     "is_sterile": false,
     "is_single_use": false,
-    "is_rx": true
+    "is_rx": true,
+    "source_ids": [
+      "R01",
+      "R02",
+      "R06"
+    ]
   },
   "open_items": [
     "specific Root configuration/model and region",
@@ -192,7 +197,11 @@
     },
     "recalls": {
       "result": "no matches in executed openFDA queries; not proof of absence"
-    }
+    },
+    "source_ids": [
+      "R03",
+      "R04"
+    ]
   },
   "postmarket_maude": {
     "query": "device.brand_name:Root AND device.manufacturer_d_name:Masimo",
@@ -217,7 +226,10 @@
         "26224": 3
       }
     },
-    "caveat": "brand/manufacturer-level not configuration-specific; report counts not failure rate; Death report type not causality"
+    "caveat": "brand/manufacturer-level not configuration-specific; report counts not failure rate; Death report type not causality",
+    "source_ids": [
+      "R03"
+    ]
   },
   "recalls": {
     "result": "no matches in executed openFDA queries; not proof of absence"
@@ -250,7 +262,11 @@
       "9904",
       "9905"
     ],
-    "related_accessory": "4376 ISA AX + Root"
+    "related_accessory": "4376 ISA AX + Root",
+    "source_ids": [
+      "R02",
+      "R05"
+    ]
   },
   "unknowns": [
     "selected single Root configuration/region",
