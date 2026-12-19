@@ -1,7 +1,7 @@
 {
   "schema": "medradar.research_library.v1",
   "edition": "US-MEDTECH-001",
-  "generated_at": "2026-12-19T07:35:00+08:00",
+  "generated_at": "2026-12-19T16:05:00+08:00",
   "source": "HERMES Round 004 pilot (Track D)",
   "reports": [
     {
@@ -15978,6 +15978,260 @@
         "source_branch": "research/us-medtech-001-e",
         "source_commit": "cb3e4651"
       }
+    },
+    {
+      "id": "C01",
+      "track": "C",
+      "title": "Intuitive Surgical da Vinci 5 / Xi / SP：力反馈、单孔与手术机器人平台演进",
+      "summary": "Intuitive Surgical 的竞争壁垒不是“单台手术机器人”，而是“医生控制台—患者侧机械臂—EndoWrist 器械—影像/能量—耗材与服务”的整机平台。公开注册记录显示：IS5000（K232610，2024-03-14，NAY）代表新一代 da Vinci 5 平台节点；Xi/X（K240852，2025-06-11，NAY）延续宽适应症平台；",
+      "companies": [
+        "Intuitive Surgical"
+      ],
+      "technologies": [
+        "da Vinci 5",
+        "da Vinci Xi",
+        "da Vinci SP",
+        "EndoWrist",
+        "force feedback",
+        "single-port robotics"
+      ],
+      "products": [
+        "da Vinci 5",
+        "da Vinci Xi",
+        "da Vinci X",
+        "da Vinci SP",
+        "EndoWrist"
+      ],
+      "regulatory_ids": [
+        "K232610",
+        "K240852",
+        "K241635",
+        "K222827",
+        "K170879",
+        "K093217",
+        "K112584",
+        "K072627",
+        "Z-0063-2015",
+        "Z-0074-2015",
+        "Z-0088-2014",
+        "Z-0110-2014",
+        "Z-0111-2014"
+      ],
+      "trials": [],
+      "patents": [],
+      "published_at": "2026-12-19",
+      "last_revised_at": "2026-12-19",
+      "version": "1.0",
+      "evidence_cutoff": "2026-12-19",
+      "year": "2026",
+      "status": "published",
+      "qc": {
+        "structural": "pass",
+        "evidence_verified": false,
+        "flags": [
+          "rebuilt_by_hermes",
+          "claim_spotcheck_pending"
+        ]
+      },
+      "html": "reports/C01.html",
+      "toc": [
+        {
+          "id": "s1",
+          "title": "1. 决策摘要",
+          "level": 2
+        },
+        {
+          "id": "s2",
+          "title": "2. 研究范围与方法",
+          "level": 2
+        },
+        {
+          "id": "s3",
+          "title": "3. 平台结构与工程原理",
+          "level": 2
+        },
+        {
+          "id": "s4",
+          "title": "4. 监管时间线",
+          "level": 2
+        },
+        {
+          "id": "s5",
+          "title": "5. 召回、失效模式与验证",
+          "level": 2
+        },
+        {
+          "id": "s6",
+          "title": "6. 临床证据的边界",
+          "level": 2
+        },
+        {
+          "id": "s7",
+          "title": "7. 竞争与研发启示",
+          "level": 2
+        },
+        {
+          "id": "s8",
+          "title": "8. 研究局限与下一步",
+          "level": 2
+        }
+      ],
+      "figures": [
+        {
+          "src": "assets/C01_evidence_matrix.svg",
+          "source": "HERMES 补研图示（据公开资料/报告数据）"
+        },
+        {
+          "src": "assets/C01_failure_modes.svg",
+          "source": "HERMES 补研图示（据公开资料/报告数据）"
+        },
+        {
+          "src": "assets/C01_system.svg",
+          "source": "HERMES 补研图示（据公开资料/报告数据）"
+        },
+        {
+          "src": "assets/C01_timeline.svg",
+          "source": "HERMES 补研图示（据公开资料/报告数据）"
+        }
+      ],
+      "pdf": "pdf/C01.pdf",
+      "sources": [
+        {
+          "source_id": "C01-S01",
+          "title": "openFDA 510(k) K240852 — da Vinci X (IS4200) / da Vinci Xi (IS4000)",
+          "url": "https://api.fda.gov/device/510k.json?search=k_number:K240852&limit=1",
+          "publisher": "U.S. FDA / openFDA",
+          "source_type": "fda_510k",
+          "accessed_at": "2026-12-19",
+          "supports": "da Vinci X (IS4200) / da Vinci Xi (IS4000)；2025-06-11；NAY；Intuitive Surgical",
+          "limitations": "结构化记录；未解析 Summary PDF"
+        },
+        {
+          "source_id": "C01-S02",
+          "title": "openFDA 510(k) K232610 — da Vinci Surgical System Model IS5000, Insufflator and Tube Set",
+          "url": "https://api.fda.gov/device/510k.json?search=k_number:K232610&limit=1",
+          "publisher": "U.S. FDA / openFDA",
+          "source_type": "fda_510k",
+          "accessed_at": "2026-12-19",
+          "supports": "da Vinci Surgical System Model IS5000, Insufflator and Tube Set；2024-03-14；NAY；Intuitive Surgical",
+          "limitations": "结构化记录；未解析 Summary PDF"
+        },
+        {
+          "source_id": "C01-S03",
+          "title": "openFDA 510(k) K241635 — da Vinci E-200 Electrosurgical Generator",
+          "url": "https://api.fda.gov/device/510k.json?search=k_number:K241635&limit=1",
+          "publisher": "U.S. FDA / openFDA",
+          "source_type": "fda_510k",
+          "accessed_at": "2026-12-19",
+          "supports": "da Vinci E-200 Electrosurgical Generator；2024-08-05；GEI；Intuitive Surgical",
+          "limitations": "结构化记录；未解析 Summary PDF"
+        },
+        {
+          "source_id": "C01-S04",
+          "title": "openFDA 510(k) K222827 — da Vinci Firefly Imaging System",
+          "url": "https://api.fda.gov/device/510k.json?search=k_number:K222827&limit=1",
+          "publisher": "U.S. FDA / openFDA",
+          "source_type": "fda_510k",
+          "accessed_at": "2026-12-19",
+          "supports": "da Vinci Firefly Imaging System；2022-10-20；NAY；Intuitive Surgical",
+          "limitations": "结构化记录；未解析 Summary PDF"
+        },
+        {
+          "source_id": "C01-S05",
+          "title": "openFDA 510(k) K170879 — IS4000/IS3000 Stapler 45 instruments",
+          "url": "https://api.fda.gov/device/510k.json?search=k_number:K170879&limit=1",
+          "publisher": "U.S. FDA / openFDA",
+          "source_type": "fda_510k",
+          "accessed_at": "2026-12-19",
+          "supports": "IS4000/IS3000 Stapler 45 instruments；2017-09-21；NAY；Intuitive Surgical",
+          "limitations": "结构化记录；未解析 Summary PDF"
+        },
+        {
+          "source_id": "C01-S06",
+          "title": "openFDA 510(k) K093217 — 5mm Harmonic Ace instrument (da Vinci IS1200/IS2000/IS3000)",
+          "url": "https://api.fda.gov/device/510k.json?search=k_number:K093217&limit=1",
+          "publisher": "U.S. FDA / openFDA",
+          "source_type": "fda_510k",
+          "accessed_at": "2026-12-19",
+          "supports": "5mm Harmonic Ace instrument (da Vinci IS1200/IS2000/IS3000)；2010-01-21；NAY；Intuitive Surgical",
+          "limitations": "结构化记录；未解析 Summary PDF"
+        },
+        {
+          "source_id": "C01-S07",
+          "title": "openFDA 510(k) K112584 — 5mm/8mm Harmonic Ace Curved Shears",
+          "url": "https://api.fda.gov/device/510k.json?search=k_number:K112584&limit=1",
+          "publisher": "U.S. FDA / openFDA",
+          "source_type": "fda_510k",
+          "accessed_at": "2026-12-19",
+          "supports": "5mm/8mm Harmonic Ace Curved Shears；2011-09-29；NAY；Intuitive Surgical",
+          "limitations": "结构化记录；未解析 Summary PDF"
+        },
+        {
+          "source_id": "C01-S08",
+          "title": "openFDA 510(k) K072627 — da Vinci / da Vinci S Surgical System and EndoWrist",
+          "url": "https://api.fda.gov/device/510k.json?search=k_number:K072627&limit=1",
+          "publisher": "U.S. FDA / openFDA",
+          "source_type": "fda_510k",
+          "accessed_at": "2026-12-19",
+          "supports": "da Vinci / da Vinci S Surgical System and EndoWrist；2008-02-07；NAY；Intuitive Surgical",
+          "limitations": "结构化记录；未解析 Summary PDF"
+        },
+        {
+          "source_id": "C01-S09",
+          "title": "openFDA Recall Z-0063-2015 — EndoWrist One Vessel Sealer 与 da Vinci Si 标签/软件修正",
+          "url": "https://api.fda.gov/device/recall.json?search=product_res_number:%22Z-0063-2015%22&limit=1",
+          "publisher": "U.S. FDA / openFDA Recall",
+          "source_type": "fda_recall",
+          "accessed_at": "2026-12-19",
+          "supports": "2014-09-17；EndoWrist One Vessel Sealer 与 da Vinci Si 标签/软件修正",
+          "limitations": "召回记录；不等于发生率；部分为早年型号"
+        },
+        {
+          "source_id": "C01-S10",
+          "title": "openFDA Recall Z-0074-2015 — EndoWrist Stapler 45 无法从患者取出的紧急使用停止通知",
+          "url": "https://api.fda.gov/device/recall.json?search=product_res_number:%22Z-0074-2015%22&limit=1",
+          "publisher": "U.S. FDA / openFDA Recall",
+          "source_type": "fda_recall",
+          "accessed_at": "2026-12-19",
+          "supports": "2014-09-18；EndoWrist Stapler 45 无法从患者取出的紧急使用停止通知",
+          "limitations": "召回记录；不等于发生率；部分为早年型号"
+        },
+        {
+          "source_id": "C01-S11",
+          "title": "openFDA Recall Z-0088-2014 — da Vinci Si 系统运输中 HRSV 显示器固定问题",
+          "url": "https://api.fda.gov/device/recall.json?search=product_res_number:%22Z-0088-2014%22&limit=1",
+          "publisher": "U.S. FDA / openFDA Recall",
+          "source_type": "fda_recall",
+          "accessed_at": "2026-12-19",
+          "supports": "2011-10-17；da Vinci Si 系统运输中 HRSV 显示器固定问题",
+          "limitations": "召回记录；不等于发生率；部分为早年型号"
+        },
+        {
+          "source_id": "C01-S12",
+          "title": "openFDA Recall Z-0110-2014 — Single Site Bipolar Maryland Forceps 修订标签缺失",
+          "url": "https://api.fda.gov/device/recall.json?search=product_res_number:%22Z-0110-2014%22&limit=1",
+          "publisher": "U.S. FDA / openFDA Recall",
+          "source_type": "fda_recall",
+          "accessed_at": "2026-12-19",
+          "supports": "2013-10-02；Single Site Bipolar Maryland Forceps 修订标签缺失",
+          "limitations": "召回记录；不等于发生率；部分为早年型号"
+        },
+        {
+          "source_id": "C01-S13",
+          "title": "openFDA Recall Z-0111-2014 — Single Site Curved Needle Driver 修订标签缺失",
+          "url": "https://api.fda.gov/device/recall.json?search=product_res_number:%22Z-0111-2014%22&limit=1",
+          "publisher": "U.S. FDA / openFDA Recall",
+          "source_type": "fda_recall",
+          "accessed_at": "2026-12-19",
+          "supports": "2013-10-02；Single Site Curved Needle Driver 修订标签缺失",
+          "limitations": "召回记录；不等于发生率；部分为早年型号"
+        }
+      ],
+      "limitations": [
+        "da Vinci 5 力反馈与 SP 细节未核验",
+        "510(k) Summary/临床对照研究未获取",
+        "召回多为早年型号；不等于当前发生率"
+      ]
     }
   ]
 }
