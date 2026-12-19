@@ -156,3 +156,9 @@
 - Evita V800 研究包新增 5 条 datasheet 页级 key_parameters（15→20）；`FLAGSHIP-002.portfolio-index-v1.json` 的 Evita `metrics.key_parameters` 同步更新为 20。
 - 其他 metrics（media_assets=9、rd_questions=3、unknowns=6、conflicts=4、boundaries=5 等）与 validation 保持正确；未改其他产品。
 - 边界：新增参数为官方 datasheet C 级厂商资料，不替代临床/监管 A 级证据。
+
+## 23. IntelliVue 官方页面补充（2026-12-20）
+
+- Philips HC866470 官方页面抓取 HTTP 200；新增 2 条 key_parameters（X03，C 级）：独立显示/远程查看（最多2路 Active Display/XDS，LAN 加密；加密视频/报警）与原生 web app/网络安全（有无 iPC 均可；RFID/证书认证、数据/报告/文件系统加密、Citrix 客户端）。
+- research-package key_parameters 9→11；portfolio-index IntelliVue metrics.key_parameters 同步为 11。
+- 不改既有 A 级监管/召回证据；C 级官方页面仅作规格补充。
