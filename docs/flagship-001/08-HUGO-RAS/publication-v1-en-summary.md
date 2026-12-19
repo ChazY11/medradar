@@ -13,3 +13,11 @@
 **Sources and gaps.** FDA K250725 PDF pp. 2,6,8–10,14,18,20; K261444 record; openFDA UDI/MAUDE/recall; ClinicalTrials.gov; Medtronic press/abstract snippets; Medtronic user-guide snippet. Full package: ../../data/flagship/08-HUGO-RAS.research-package-v1.json. Missing: full clinical paper/510(k) tables, K261444 details, full user-guide page-level specs (403), single market BOM, component-level UDI MAUDE, patents and same-caliber competitor evidence.
 
 **Update 2026-12-20 — Expand URO publication and K261444.** BJU International 2026 Jul (PMID 42132526; DOI 10.1111/bju.70314) published the first US prospective Hugo trial: 144 enrolled, 137 treated (55 RP, 29 RC, 53 nephrectomy); conversion 1.5%, surgical success 98.5%; 30-day Clavien-Dindo >=III complications RP 3.7%, RC 17.9%, nephrectomy 1.9%; positive surgical margins 21.8%/7.1%/2.4%; primary endpoints met. This is a single-arm six-center IDE trial against performance goals, not a randomized comparison with da Vinci. K261444 (decision 2026-11-13; SCV; Traditional) summary mirror (grade B; official FDA PDF not downloaded) expands indications beyond urology to all general surgical procedures in the upper abdomen, abdominal wall hernia procedures, and lower abdominal procedures for inguinal hernia repair and appendectomy (adult, trained physicians). Its clinical evidence includes the Product Surveillance Registry general-surgery study (487 total; submission subset 259: 173 cholecystectomy + 86 RYGB) and systematic literature reviews; non-randomized, not a head-to-head trial.
+
+
+---
+
+## Sources and traceability
+
+- The complete source table is in [product dossier sources](../../data/flagship/08-HUGO-RAS.json) (12 entries with A-E grades and URLs); see the [research package](../../data/flagship/08-HUGO-RAS.research-package-v1.json) and [media index](../../data/flagship/08-HUGO-RAS.media-index.json).
+- Numbers, evidence types and applicability limits are governed by the research package and dossier sources; this summary is not medical, legal or investment advice.

@@ -40,3 +40,11 @@ AI/影像功能包括SonoLyst、SonoLystX、SonoLystIR、SonoLystlive、fetalHS�
 ## 2026-12-20 PubMed 复核
 - 精确查询 “Voluson Signature 20” 与 “Sonolyst” 均为 0 条；`fetalHS OR "fetal heart" Voluson` 返回 13 条，含旧机型/胎儿心脏研究与 2024–2026 Fetal HQ 论文；Fetal HQ 为不同技术，不构成 SonoLyst/fetalHS 或 Signature 20 的独立验证。
 - 仍无产品级同行评议独立 AI/临床验证；K233692 为安全/实质等同 510(k)，不代表临床优效。
+
+
+---
+
+## 来源与可追溯性
+
+- 本文所依据的完整来源表见 [产品主档 sources](../../data/flagship/05-VOLUSON-SIGNATURE-20.json)（9 条，含 A–E 证据等级与链接）；研究包见 [research-package](../../data/flagship/05-VOLUSON-SIGNATURE-20.research-package-v1.json)；媒体索引见 [media-index](../../data/flagship/05-VOLUSON-SIGNATURE-20.media-index.json)。
+- 本文的数字、证据类型与适用边界以 research-package 与主档来源为准；本文不替代医学、法律或投资判断。

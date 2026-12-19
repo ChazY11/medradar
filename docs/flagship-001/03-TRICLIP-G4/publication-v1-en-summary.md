@@ -15,3 +15,11 @@
 **Sources.** FDA P230007B SSED pp. 1,10–11,25–27,30,48–49; P230007A; openFDA UDI/MAUDE/recall; Abbott product page/data card; ClinicalTrials.gov. Full package: ../../data/flagship/03-TRICLIP-G4.research-package-v1.json. Missing: G4 implant REF/UDI, full IFU, peer-reviewed TRILUMINATE article/long-term outcomes, patents and same-caliber competitors.
 
 **Peer-reviewed literature update (2026-12-20).** The NEJM 2023 TRILUMINATE primary publication (PMID 36876753; DOI 10.1056/NEJMoa2300525; n=350 randomized 1:1) reports a win ratio of 1.48 (95% CI 1.06-2.13; p=0.02) and KCCQ change +12.3 vs +0.6; death/tricuspid surgery and HF hospitalization did not appear to differ in the abstract. This differs from the FDA SSED extract (FS 2.16, p=0.0311, win ratio 1.44 [1.03-2.08], KCCQ 12.34 vs 0.61); keep both and verify analysis sets/definitions. The Circulation 2026 TRI-FR extended follow-up (PMID 43074159; NCT04646811; n=300 randomized; median 30.8 months) reports first composite event HR 0.56 (0.36-0.88; p=0.0109), recurrent HFH rate ratio 0.52 (0.32-0.84; p=0.0073), and CV death or tricuspid surgery HR 0.75 (0.33-1.71; p=0.4911); this is a separate trial, not TRILUMINATE 5-year data. The 2026 TriClip MAUDE analysis (PMID 43064649) reports 723 reports from 634 patients in the first year (SLDA 43.3%, malfunction 30.6%, leaflet injury 13.3%, embolization 1.4%, death 4); MAUDE reports are not incidence rates or causality. The 2026 JACC Interv registry comparison (PMID 43070860; n=782) is a weighted observational comparison (TTVR more complete TR reduction but early mortality/MACE penalty signal), hypothesis-generating and not a head-to-head RCT.
+
+
+---
+
+## Sources and traceability
+
+- The complete source table is in [product dossier sources](../../data/flagship/03-TRICLIP-G4.json) (12 entries with A-E grades and URLs); see the [research package](../../data/flagship/03-TRICLIP-G4.research-package-v1.json) and [media index](../../data/flagship/03-TRICLIP-G4.media-index.json).
+- Numbers, evidence types and applicability limits are governed by the research package and dossier sources; this summary is not medical, legal or investment advice.

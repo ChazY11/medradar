@@ -16,3 +16,11 @@
 
 
 **PubMed recheck (2026-12-20).** PubMed translates the Masimo Root query as masimo AND plant roots (MeSH), returning Masimo pulse-oximetry/wearable studies; the 36 Masimo AND Root AND monitoring records likewise concern Masimo devices/oximetry, not Root-platform validation. No product-level clinical validation of the Root platform was identified; module data do not equal Root-system clinical outcomes.
+
+
+---
+
+## Sources and traceability
+
+- The complete source table is in [product dossier sources](../../data/flagship/10-MASIMO-ROOT.json) (8 entries with A-E grades and URLs); see the [research package](../../data/flagship/10-MASIMO-ROOT.research-package-v1.json) and [media index](../../data/flagship/10-MASIMO-ROOT.media-index.json).
+- Numbers, evidence types and applicability limits are governed by the research package and dossier sources; this summary is not medical, legal or investment advice.
