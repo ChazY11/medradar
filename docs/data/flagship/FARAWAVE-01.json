@@ -999,8 +999,9 @@
       "publisher": "FDA",
       "type": "pma_supplement_approval_letter",
       "evidence_grade": "A",
-      "note": "July 3, 2025; filed 2024-11-25, amended 2025-04-04; confirms S007 and restricted device/expiration dating 12 months",
-      "origin": "new_automated"
+      "note": "Approval letter retrieved: July 3, 2025; Re P230030/S007; filed November 25, 2024; amended April 4, 2025; expands indications to PVI+posterior wall for persistent AF <1 year; includes FARAWAVE NAV",
+      "origin": "new_automated",
+      "grade": "A"
     },
     {
       "id": "S16",
@@ -1301,5 +1302,16 @@
       "postmarket.recalls mirrored to top-level recalls"
     ],
     "status": "partial: remaining top-level Schema dimensions pending product-specific extraction"
+  },
+  "regulatory_s007": {
+    "supplement": "P230030/S007",
+    "approval_date": "2025-07-03",
+    "filed": "2024-11-25",
+    "amended": "2025-04-04",
+    "product_code": "QZI",
+    "device_scope": "FARAPULSE PFA System including FARAWAVE and FARAWAVE NAV PFA catheters",
+    "indication_expansion": "isolation of pulmonary veins and posterior wall in drug-refractory symptomatic Persistent Atrial Fibrillation (episode duration less than one year)",
+    "document": "P230030S007A approval letter",
+    "source_note": "approval letter retrieved; date/filing/amend verified"
   }
 }
