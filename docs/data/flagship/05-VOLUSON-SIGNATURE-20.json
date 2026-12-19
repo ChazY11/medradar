@@ -111,6 +111,30 @@
       "grade": "B",
       "note": "Legacy E6/E8/E10/730 recalls terminated; Z-0865-2024 IC9-RS probe J48691PJ Open Classified; no Signature 20 console recall",
       "evidence_grade": "B"
+    },
+    {
+      "id": "G07",
+      "title": "GE Voluson Signature 20 official brochure (RU, 20 pages)",
+      "url": "https://landing1.gehealthcare.com/rs/005-SHS-767/images/1756_1598_Signature-20_Brochure_JB27580XX_297x210mm_20pg.pdf?version=0",
+      "publisher": "GE HealthCare (vendor)",
+      "grade": "C",
+      "note": "2,181,934 bytes, 113,850-char text; Voluson Unity, XDclear, AI tools, probe table p13-14"
+    },
+    {
+      "id": "G08",
+      "title": "FDA K233692 510(k) clearance/administrative correction and summary",
+      "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf23/K233692.pdf",
+      "publisher": "FDA",
+      "grade": "A",
+      "note": "11 text pages; July 1, 2024 admin correction re PCCP; cleared March 7, 2024; indications/modes p8; standards p10"
+    },
+    {
+      "id": "G09",
+      "title": "GE HealthCare Voluson Signature 20 official product page",
+      "url": "https://gehealthcare-ultrasound.com/en/voluson-family/voluson-signature-20/",
+      "publisher": "GE HealthCare (vendor)",
+      "grade": "C",
+      "note": "HTTP 200; product overview, probe technology, AI tools, brochure link; 2026-12-19"
     }
   ],
   "open_items": [
@@ -193,6 +217,21 @@
     "udi_models": {
       "Signature 20": "00195278633804",
       "Signature 20 BT27": "00198953121382"
+    },
+    "details": {
+      "k233692": {
+        "submitted": "2023-11-17",
+        "cleared": "2024-03-07",
+        "admin_correction": "2024-07-01",
+        "pccp_correction": "FDA inadvertently indicated PCCP review; submission did not include PCCP; no re-review",
+        "pdf_pages": 11
+      },
+      "k262393": {
+        "decision": "2026-11-17",
+        "devices": "Voluson Signature 16/18/20",
+        "code": "IYN",
+        "advisory": "Radiology"
+      }
     }
   },
   "unknowns": [
@@ -212,5 +251,7 @@
       "topic": "display/depth specs",
       "detail": "procurement snippets (D grade) 23.8-inch/14-inch touch/50cm depth need GE IFU verification"
     }
-  ]
+  ],
+  "research_package_ref": "docs/data/flagship/05-VOLUSON-SIGNATURE-20.research-package-v1.json",
+  "media_index_ref": "docs/data/flagship/05-VOLUSON-SIGNATURE-20.media-index.json"
 }
