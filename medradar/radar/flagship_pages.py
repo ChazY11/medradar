@@ -229,6 +229,7 @@ def _visual_block(data=None) -> str:
       <figcaption>官方产品图：FARAWAVE 31 mm，basket/flower 形态与导丝。来源：Boston Scientific 官方产品页（原始 JPG 未修改）。</figcaption>
     </figure>
   </div>
+  <figure class="fp-photo" style="margin-top:12px"><img src="/flagship/assets/farawave-flower-callout-official.png" alt="Boston Scientific 官方 FARAPULSE flower 形态近景结构渲染图" loading="lazy" width="1068" height="600"><figcaption>官方产品页结构渲染图：FARAWAVE flower 形态与电极阵列（Boston Scientific 官方原图，未修改；用于观察结构，不是工程示意图）。</figcaption></figure>
   <p class="fp-note">以上为 Boston Scientific 官方产品页原图，直接引用、未修改；本页不使用自绘示意图或 AI 生成图片。原始出处：<a href="https://www.bostonscientific.com/us/en/healthcare-professionals/products/pulsed-field-ablation/farawave-pulsed-field-ablation-catheter/fp90000116.html" target="_blank" rel="noopener noreferrer">FARAWAVE Pulsed Field Ablation Catheter 官方产品页 ↗</a>。公开结构参数（31 mm、5 splines、20 电极）以 IFU/SSED 文本证据为准。</p>
 </div>"""
 
@@ -838,6 +839,7 @@ def register(router: Any) -> None:
         allowed = {
             "farawave-31mm-flower.jpg": "docs/flagship-001/FARAWAVE-01/assets/farawave-31mm-flower.jpg",
             "farawave-31mm-basket-angle.jpg": "docs/flagship-001/FARAWAVE-01/assets/farawave-31mm-basket-angle.jpg",
+            "farawave-flower-callout-official.png": "docs/flagship-001/FARAWAVE-01/assets/farawave-flower-callout-official.png",
             "farastar-generator-official.png": "docs/flagship-001/FARAWAVE-01/assets/farastar-generator-official.png",
             "faradrive-sheath-official.jpg": "docs/flagship-001/FARAWAVE-01/assets/faradrive-sheath-official.jpg",
             "intellivue-mx850-official.jpg": "docs/flagship-001/06-INTELLIVUE-MX850/assets/intellivue-mx850-official.jpg",
