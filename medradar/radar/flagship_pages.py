@@ -217,6 +217,8 @@ PAGE_CSS = """
 @media(max-width:640px){.card.mr-product-follow{padding:8px 10px!important;margin:6px 0!important;gap:6px!important;font-size:12px;line-height:1.4}.card.mr-product-follow>span:not(.mr-product-follow-note){display:none}.card.mr-product-follow .mr-product-follow-note{display:none}.card.mr-product-follow .mr-product-follow-btn{min-height:34px!important;padding:4px 10px!important;font-size:12px}.card.mr-product-follow a{min-height:34px!important;font-size:12px}}
 
 .fp-back-top{position:fixed;right:18px;bottom:18px;z-index:60;display:none;min-height:40px;padding:6px 12px;border:1px solid var(--fp-accent);border-radius:4px;background:#fff;color:var(--fp-accent);font:600 12px/1 inherit;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.12)}.fp-back-top.show{display:block}.fp-back-top:hover{background:var(--fp-accent);color:#fff}
+
+.fp-side a.active{color:var(--fp-accent)!important;font-weight:700;background:#eef4ff;border-radius:3px}
 """
 
 def _visual_block(data=None) -> str:
@@ -722,6 +724,7 @@ PRODUCT_JS = r'''<script>
   function openHashDetails(){ if(!location.hash) return; var el=document.getElementById(location.hash.slice(1)); while(el){ if(el.tagName==='DETAILS'){ el.open=true; } el=el.parentElement; } }
   window.addEventListener('hashchange', openHashDetails); openHashDetails();
   function _initBackTop(){ var _bt=document.getElementById('fp-back-top'); if(!_bt) return; function _upd(){ _bt.classList.toggle('show', window.scrollY>500); } window.addEventListener('scroll', _upd); _bt.addEventListener('click', function(){ window.scrollTo({top:0,behavior:'smooth'}); }); _upd(); } if(document.readyState==='loading'){ document.addEventListener('DOMContentLoaded', _initBackTop); } else { _initBackTop(); }
+  if('IntersectionObserver' in window){ var _secs=Array.from(root.querySelectorAll('.fp-section')); var _obs=new IntersectionObserver(function(entries){ entries.forEach(function(en){ if(en.isIntersecting){ var _id=en.target.id; root.querySelectorAll('.fp-side a').forEach(function(a){ a.classList.toggle('active', a.getAttribute('href')==='#'+_id); }); } }); },{rootMargin:'-16% 0px -72% 0px'}); _secs.forEach(function(s){ _obs.observe(s); }); }
 })();
 </script>'''
 
