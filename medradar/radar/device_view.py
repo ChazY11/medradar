@@ -763,7 +763,21 @@ def resolve(reference, query: str, *, limit: int = 25,
             continue
         seen.add(ref.device_key)
         unique.append(ref)
-    result = unique[:limit]
+def _filter_query_tokens(refs: list[DeviceRef], text: str) -> list[DeviceRef]:
+    """For multi-word letter queries, do not silently drop a word: every token must appear on the ref."""
+    tokens = [t.lower() for t in re.findall(r"[A-Za-zÀ-ÿ0-9']+", text) if len(t) >= 2]
+    if len(tokens) < 2:
+        return refs
+    kept: list[DeviceRef] = []
+    for ref in refs:
+        blob = " ".join(str(getattr(ref, name, "") or "") for name in (
+            "brand_name", "company_name", "version_or_model", "catalog_number", "gmdn_name")).lower()
+        if all(token in blob for token in tokens):
+            kept.append(ref)
+    return kept
+
+
+    result = _filter_query_tokens(unique[:limit], text)
     # Round 153：**让解析器自己说出为什么没匹配上**。
     # 实测：`BK040066` 与一个 DI 在 web 进程里 0 结果、缺口是纯净的 `device_not_in_udi_register`，
     # 而同一句 SQL 在新连接里分别返回 1 行。三次部署都没能靠推理定论，于是留一条低频诊断：

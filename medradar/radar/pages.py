@@ -5876,12 +5876,50 @@ def _research_hits_for_device(ledger: str, query: str, refs: Sequence[Any]) -> i
     return len(seen)
 
 
+def _device_needs_disambiguation(refs: Any, query: str) -> bool:
+    """A model name shared by different brands/companies must be chosen, not silently first-row picked."""
+    if len(refs) <= 1 or any(ch.isdigit() for ch in str(query or "")):
+        return False
+    if not all(str(getattr(ref, "matched_by", "") or "").startswith("version_or_model") for ref in refs):
+        return False
+    brands = {str(getattr(ref, "brand_name", "") or "").strip().lower() for ref in refs if getattr(ref, "brand_name", None)}
+    companies = {str(getattr(ref, "company_name", "") or "").strip().lower() for ref in refs if getattr(ref, "company_name", None)}
+    return len(brands) > 1 and len(companies) > 1
+
+
+def _device_choice_page(refs: Any, query: str) -> str:
+    cards = []
+    for ref in list(refs)[:10]:
+        brand = str(getattr(ref, "brand_name", "") or "未命名器械")
+        company = str(getattr(ref, "company_name", "") or "企业未登记")
+        model = str(getattr(ref, "version_or_model", "") or getattr(ref, "catalog_number", "") or "")
+        purpose = str(getattr(ref, "gmdn_name", "") or "")
+        key = str(getattr(ref, "device_key", "") or "")
+        di = key[3:] if key.startswith("di:") else ""
+        target = "/device?query=" + quote(di or brand)
+        cards.append(
+            '<li style="margin:12px 0;padding:12px 0;border-top:1px solid var(--line)">'
+            f'<a href="{esc(target)}"><b>{esc(brand)}</b></a>'
+            f'<div class="small">企业：{esc(company)}</div>'
+            f'<div class="small">型号：{esc(model or "未登记")} · 用途：{esc(purpose or "未登记")}</div>'
+            '</li>')
+    body = (f'<h1>「{esc(str(query))}」有多个同名器械</h1>'
+            '<p class="lede">型号名相同，但企业、器械类别或用途不同；请先选择要查看的器械。'
+            '以下候选都来自 FDA UDI 注册表，未默认选择其中任何一台。</p>'
+            '<ul class="feed" style="list-style:none;padding:0">' + "".join(cards) + '</ul>'
+            '<p class="small muted">也可以改用企业名、DI、K 号或更完整的型号名检索。'
+            f'<a href="/answer?q={quote(str(query))}">四条线一起查 →</a></p>')
+    return layout(title=f"{query} · 多个器械候选 · MedRadar", body=body, active="device")
+
+
 def device_dossier(timeline: Any, *, query: str, store: Any = None,
                    substituted_from: str = "", suggestions: Sequence[str] = (),
                    routed_from: str = "", code_peers: Mapping[str, Sequence[Mapping[str, Any]]] | None = None,
                    code_peers_gap: str = "", company_alternatives: Sequence[str] = (),
                    alias_from: str = "") -> str:
     refs = timeline.refs
+    if _device_needs_disambiguation(refs, query):
+        return _device_choice_page(refs, query)
     if not refs:
         shape = _device_id_shape(query)
         # Two different misses. An identifier-shaped string that is absent is a coverage statement; anything
