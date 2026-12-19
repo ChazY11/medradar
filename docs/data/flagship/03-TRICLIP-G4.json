@@ -15,30 +15,36 @@
     "delivery_models": [
       {
         "model": "TCDS0301-NT",
-        "udi_di": "05415067047700"
+        "udi_di": "05415067047700",
+        "source": "T06"
       },
       {
         "model": "TCDS0301-NTW",
-        "udi_di": "05415067047724"
+        "udi_di": "05415067047724",
+        "source": "T06"
       },
       {
         "model": "TCDS0301-XT",
-        "udi_di": "05415067047731"
+        "udi_di": "05415067047731",
+        "source": "T06"
       },
       {
         "model": "TCDS0301-XTW",
-        "udi_di": "05415067047755"
+        "udi_di": "05415067047755",
+        "source": "T06"
       }
     ],
     "mri_safety": "MR Conditional",
     "company_udi": "ST. JUDE MEDICAL, INC.",
     "g4_components": {
+      "source": "T06",
       "TCDS0301_NT": "05415067047700",
       "TCDS0301_NTW": "05415067047724",
       "TCDS0301_XT": "05415067047731",
       "TCDS0301_XTW": "05415067047755",
       "TSGC0201": "05415067047748",
       "shared_accessories": {
+        "source": "T06",
         "SZR07": "05415067035967",
         "SZR08": "05415067046529",
         "LFT07": "05415067035974",
@@ -47,6 +53,7 @@
     },
     "g5_separate_generation": {
       "note": "G5 Delivery System TCDS0801-* and guide TSGC0801; not G4",
+      "source": "T06",
       "udi_dis": [
         "05415067050885",
         "05415067050816",

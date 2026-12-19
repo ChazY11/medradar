@@ -26,6 +26,7 @@ test that needs api.fda.gov up would fail for the wrong reason.
 from __future__ import annotations
 
 import json
+import re
 import sys
 import urllib.error
 from pathlib import Path
@@ -217,20 +218,56 @@ def test_only_the_sources_that_own_a_cited_identifier_are_fetched(tmp_path):
 
 # --- the live dossiers, offline ---------------------------------------------------------------
 
+#: Same explicit kind list ``tools/flagship_evidence_check.py`` F004 recognises - not a wildcard.
+_KIND_RE = re.compile(r"\Aflagship-001\.(product|candidates|portfolio|schema-audit)\.v[0-9]+\Z")
+#: The flagship-002 companions (four ``*.media-index.json`` + four ``*.research-package-v1.json``,
+#: merged 2026-12-19 #1463-#1469) declare their family in ``schema`` instead of ``schema_version``
+#: and carry no ``sources`` table. Recognised by an explicit pattern, not a wildcard, exactly as
+#: ``tools/flagship_evidence_check.py`` does - before this list the loop below failed on the first
+#: companion with "unrecognised schema_version None".
+_COMPANION_KIND_RE = re.compile(r"\Aflagship-002\.(media-index|research-package)\.v[0-9]+\Z")
+
+
 def test_every_identifier_in_the_live_product_dossiers_is_attributed_to_a_source():
     """A UDI DI or K number that no source can be shown to serve is coverage, not a pass.
 
-    ``skipped`` was 0 for all ten product dossiers on 2026-12-19; the candidates screen has no
-    source table at all, so it is excluded (its 34 identifier tokens are candidates, not citations).
+    Measured 2026-12-19 after the provenance round: ``skipped`` 0 for all ten product dossiers,
+    74 identifiers attributed, and against the live API 74 checked / 0 not reproduced
+    (``python tools/flagship_citation_probe.py``).
+
+    Attribution is asserted for kind ``product`` only, because a roll-up is not a dossier with
+    citations. ``PORTFOLIO.json`` tabulates the ten dossiers (14 identifier tokens lifted from
+    them - ``primary_id``/``regulatory``/``recall``) and ``candidates-02-10.json`` screens
+    candidates (34); neither carries a ``sources`` table, so ``attribute()`` has nothing to
+    resolve an identifier *against* and every token necessarily comes back ``skipped``. The
+    flagship-002 companions (media-index / research-package) are skipped the same way: they
+    declare ``schema`` rather than ``schema_version`` and carry no ``sources`` table. The
+    exclusion is guarded below: any file that is not kind ``product`` but *does* carry a
+    ``sources`` table is a product dossier in disguise and fails, and the loop must still have
+    measured the ten dossiers rather than none.
     """
-    candidates = DOSSIERS / "candidates-02-10.json"
+    product_files = 0
     for path in sorted(DOSSIERS.glob("*.json")):
-        if path == candidates:
-            continue
         doc = json.loads(path.read_text(encoding="utf-8"))
+        kind_match = _KIND_RE.match(str(doc.get("schema_version", "")))
+        if not kind_match:
+            kind_match = _COMPANION_KIND_RE.match(str(doc.get("schema", "")))
+        assert kind_match, (
+            f"{path.name}: unrecognised schema_version {doc.get('schema_version')!r} "
+            f"and schema {doc.get('schema')!r}"
+        )
+        kind = kind_match.group(1)
+        if kind != "product":
+            assert not doc.get("sources"), (
+                f"{path.name}: a {kind} roll-up must carry no sources table; it has one, so its "
+                "identifiers have to be attributed like a product dossier"
+            )
+            continue
+        product_files += 1
         attributed, skipped = attribute(doc)
         assert skipped == [], f"{path.name}: unattributed identifier(s) {skipped}"
         assert attributed, f"{path.name}: no citation could be attributed at all"
+    assert product_files == 10, f"expected the ten product dossiers, checked {product_files}"
 
 
 def _bare_free_text_searches(url: str) -> bool:

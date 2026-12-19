@@ -49,6 +49,16 @@ what is missing is the citation itself, and 「所有事实有来源」 cannot b
 W005 says so per file without failing them, because the sources are real and the fix is to cite
 them, not to delete them. 2026-12-19 measured: **4 of 11** files, **14** sources in those tables.
 
+A fifth gap was found the same evening, when the flagship-002 frontend companions merged (four
+``*.media-index.json`` and four ``*.research-package-v1.json`` files, #1463–#1469): they declare
+their family in ``schema`` (``flagship-002.media-index.v1`` / ``flagship-002.research-package.v1``)
+rather than ``schema_version``, and the gate's F002 list only knew the four flagship-001 kinds. The
+live run printed **8 fail** on a directory that should not have a single one. The fix recognises the
+two companion families by an explicit ``schema`` pattern - not a wildcard - so
+``flagship-002.mystery.v1`` is still F002, and the shared header checks (F003) plus a ``sources``
+table (when a companion declares one) are still validated. 2026-12-19 measured: **21 file(s), 0 fail**
+after, **21 file(s), 8 fail** before.
+
 The tests below pin both the live dossiers and the fail/warn boundaries with synthetic files, so a
 future edit to the gate cannot pass by declaring everything a warning.
 """
@@ -288,6 +298,96 @@ def test_a_schema_audit_rollup_still_has_to_carry_an_iso_generated_at(tmp_path):
     code, out = _run("--dir", str(tmp_path))
     assert code == 1, out
     assert "FAIL F003" in out
+
+
+def test_a_flagship_002_media_index_is_a_known_kind(tmp_path):
+    """``*.media-index.json`` (merged 2026-12-19) declares its family in ``schema``, not
+    ``schema_version``, and carries no product ``sources`` table. Before the companion pattern
+    existed the live gate printed "21 file(s), 8 fail" on these files (F002)."""
+    doc = {
+        "schema": "flagship-002.media-index.v1",
+        "product_id": "FLAGSHIP-001-06",
+        "generated_at": "2026-12-19T12:45:00Z",
+        "rules": ["no third-party images copied into repository"],
+        "assets": [],
+    }
+    _write(tmp_path, "06-INTELLIVUE-MX850.media-index.json", doc)
+    code, out = _run("--dir", str(tmp_path))
+    assert code == 0, out
+    assert "kind=media-index" in out
+    assert "FAIL" not in out
+
+
+def test_a_flagship_002_research_package_is_a_known_kind(tmp_path):
+    """``*.research-package-v1.json`` is the other flagship-002 companion family."""
+    doc = {
+        "schema": "flagship-002.research-package.v1",
+        "contract_compatibility": {"contract_version": "flagship-001.contract.v1"},
+        "product_id": "FLAGSHIP-001-06",
+        "generated_at": "2026-12-19T12:45:00Z",
+    }
+    _write(tmp_path, "06-INTELLIVUE-MX850.research-package-v1.json", doc)
+    code, out = _run("--dir", str(tmp_path))
+    assert code == 0, out
+    assert "kind=research-package" in out
+    assert "FAIL" not in out
+
+
+def test_an_unknown_flagship_002_companion_kind_still_fails_F002(tmp_path):
+    """Recognition is an explicit list, not a wildcard: ``flagship-002.<anything>.v1`` fails."""
+    doc = {"schema": "flagship-002.mystery.v1", "generated_at": "2026-12-19T12:45:00Z"}
+    _write(tmp_path, "x.json", doc)
+    code, out = _run("--dir", str(tmp_path))
+    assert code == 1, out
+    assert "FAIL F002" in out
+
+
+def test_a_flagship_002_companion_still_has_to_carry_an_iso_generated_at(tmp_path):
+    """Recognising the companion family must not switch off the shared header checks."""
+    doc = {
+        "schema": "flagship-002.research-package.v1",
+        "product_id": "FLAGSHIP-001-06",
+        "generated_at": "yesterday",
+    }
+    _write(tmp_path, "06.research-package-v1.json", doc)
+    code, out = _run("--dir", str(tmp_path))
+    assert code == 1, out
+    assert "FAIL F003" in out
+
+
+def test_a_flagship_002_companion_that_declares_sources_still_has_them_validated(tmp_path):
+    """The companions carry no ``sources`` table; if one declares it, F004 still applies."""
+    doc = {
+        "schema": "flagship-002.media-index.v1",
+        "product_id": "FLAGSHIP-001-06",
+        "generated_at": "2026-12-19T12:45:00Z",
+        "sources": [{"id": "S01"}, {"id": "S01"}],
+    }
+    _write(tmp_path, "06.media-index.json", doc)
+    code, out = _run("--dir", str(tmp_path))
+    assert code == 1, out
+    assert "FAIL F004 duplicate source ids: S01" in out
+
+
+def test_the_live_flagship_002_companions_are_recognised_and_do_not_fail():
+    """Ratchet on the real files: every live companion is reported by its own kind, none F002.
+
+    The count is derived from disk, not frozen, because the directory grows every round.
+    """
+    companions = []
+    for path in _live_files():
+        doc = json.loads(path.read_text(encoding="utf-8"))
+        schema = doc.get("schema")
+        if isinstance(schema, str) and schema.startswith("flagship-002."):
+            kind = schema.rsplit(".v", 1)[0].split(".", 1)[1]
+            companions.append((path, kind))
+    assert len(companions) >= 8, companions  # 4 media-index + 4 research-package, 2026-12-19
+    code, out = _run()
+    assert code == 0, out
+    for path, kind in companions:
+        rel = str(path.relative_to(ROOT))
+        assert f"{rel}  kind={kind}" in out, (rel, kind)
+    assert "FAIL F002" not in out, out
 
 
 def test_an_unknown_schema_version_kind_still_fails_F002(tmp_path):
