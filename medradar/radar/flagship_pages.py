@@ -677,7 +677,7 @@ PRODUCT_JS = r'''<script>
     root.querySelectorAll('.fp-side a,.fp-mobile-toc a').forEach(function(a){ var sec=document.getElementById((a.getAttribute('href')||'').slice(1)); a.hidden=sec?!!sec.hidden:false; });
   }
   modeBtns.forEach(function(b){ b.addEventListener('click',function(){setDepth(b.dataset.depth);}); });
-  root.querySelectorAll('a[href^="#"]').forEach(function(a){ a.addEventListener('click',function(){ var id=(a.getAttribute('href')||'').slice(1); var sec=document.getElementById(id); if(sec && sec.hidden){ setDepth('all'); } }); });
+  root.querySelectorAll('a[href^="#"]').forEach(function(a){ a.addEventListener('click',function(){ var id=(a.getAttribute('href')||'').slice(1); var t=document.getElementById(id); while(t){ if(t.classList && t.classList.contains('fp-section') && t.hidden){ setDepth('all'); break; } t=t.parentElement; } }); });
   var fbtns=root.querySelectorAll('[data-ev]'); var items=root.querySelectorAll('.fp-src-item'); var count=document.getElementById('fp-filter-count');
   function setFilter(cat){
     fbtns.forEach(function(b){b.setAttribute('aria-pressed', b.dataset.ev===cat?'true':'false');});
