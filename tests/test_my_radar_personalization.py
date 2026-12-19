@@ -226,3 +226,41 @@ def test_profile_store_save_update_revision_and_audit(tmp_path):
         assert store.delete('u1') is True and store.get('u1') is None
     finally:
         store.close()
+
+
+def test_service_end_to_end_profile_save_feed_update_and_frontend_view(tmp_path):
+    from medradar.myradar import MyRadarService, ProfileStore, ProfileError
+    e = engine(); store = ProfileStore(str(tmp_path / 'my_radar.db'), e.catalogs); svc = MyRadarService(e.catalogs, store)
+    items = [
+        {'event_id':'d1','title':'飞利浦发布 SpO2 血氧监测算法','summary':'血氧 PPG 低灌注 signal quality','url':'https://www.philips.com/a','source':'news','published_raw':'2026-12-18','kind':'regulatory','importance':4,'entity':'飞利浦'},
+        {'event_id':'d2','title':'西门子医疗发布 MRI 新平台','summary':'磁共振成像','url':'https://www.siemens-healthineers.com/b','source':'news','published_raw':'2026-12-18','kind':'other','importance':3,'entity':'西门子医疗'},
+    ]
+    saved = svc.save_profile({'profile_id':'u1','company_ids':['philips'],'domain_ids':['patient_monitoring'],'keywords':['血氧'],'role_id':'algorithm_engineer','discovery_enabled':False})
+    assert saved['revision'] == 1
+    feed = svc.feed('u1', items)
+    assert feed['counts']['personal'] == 1 and feed['personal'][0]['event_id'] == 'd1'
+    view = svc.frontend_view(feed)
+    assert view['personal'] and view['discovery'] == [] and view['counts']['personal'] == 1
+    upd = svc.save_profile({'profile_id':'u1','company_ids':['philips'],'domain_ids':['patient_monitoring'],'keywords':['血氧']}, profile_id='u1', expected_revision=1)
+    assert upd['revision'] == 2
+    assert svc.preview({'company_ids':['philips'],'keywords':['血氧']}, items)['counts']['personal'] == 1
+    try:
+        svc.feed('missing', items); raise AssertionError('expected ProfileError')
+    except ProfileError:
+        pass
+    default_feed = svc.feed('missing', items, allow_default=True)
+    assert default_feed['profile_source'] == 'default'
+    off = svc.preview({'personalization_enabled':False}, items)
+    assert off['mode'] == 'platform_default' and off['personal'] == []
+    store.close()
+
+
+def test_service_rejects_unknown_profile_fields(tmp_path):
+    from medradar.myradar import MyRadarService, ProfileStore, ProfileError
+    e = engine(); store = ProfileStore(str(tmp_path / 'my_radar.db'), e.catalogs); svc = MyRadarService(e.catalogs, store)
+    try:
+        svc.save_profile({'profile_id':'u2','company_ids':['typo_company']}); raise AssertionError('expected ProfileError')
+    except ProfileError:
+        pass
+    assert svc.get_profile('u2') is None
+    store.close()

@@ -32,6 +32,12 @@
 - 可直接实例化 `ProfileStore(path, catalogs)`；保存/更新强制校验与 revision 冲突保护；独立 SQLite 表不触碰 `human.db`。
 - 若工程侧采用自己的用户偏好存储，至少保留本契约的字段与校验语义；用户显式设置优先于岗位模板。
 
+## 端到端服务参考（第 21 轮）
+
+- 直接实例化 `MyRadarService(catalogs, store)`：`save_profile` / `get_profile` / `feed` / `preview` / `frontend_view`。
+- `feed(profile_id, daily_items)` 已串通 ProfileStore→daily_adapter→PersonalizationEngine；缺少 profile 时默认 `ProfileError`，显式 `allow_default=True` 才用默认 profile。
+- `frontend_view(feed)` 输出 `mode/counts/personal/discovery/safety_alerts/platform_feed/classification_version`，各列表分离。
+
 ## 工程接口建议（首版）
 
 1. `PersonalizationEngine.feed(events, profile)` 返回 `{schema, mode, personal, discovery, safety_alerts, platform_feed, excluded, counts, classification_version}`。
