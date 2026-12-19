@@ -1,7 +1,7 @@
 {
   "schema": "medradar.research_library.v1",
   "edition": "US-MEDTECH-001",
-  "generated_at": "2026-12-19T07:35:00+08:00",
+  "generated_at": "2026-12-19T16:10:00+08:00",
   "source": "HERMES Round 004 pilot (Track D)",
   "reports": [
     {
@@ -15978,6 +15978,1276 @@
         "source_branch": "research/us-medtech-001-e",
         "source_commit": "cb3e4651"
       }
+    },
+    {
+      "id": "A07",
+      "track": "A",
+      "title": "Medtronic Nellcor：OxiMax 传感器、N-600X 与 Nell-EQ 平台",
+      "summary": "Nellcor 的脉搏血氧产品不是单台监护仪的竞争，而是“传感器 + 信号处理 + 电缆/接口 + 临床工作流”的长期平台。2002 年 OxiMax 系统（K012891，N-595，DQA）将传感器与主机作为一个系统提交；2006 年 N-600X（K060576）与 2013 年床旁呼吸/SpO2 组合（K123581）延续同一产品谱系；2022 年 OxySoft 新生儿-成人传感器（K212555）扩展传感器组合。",
+      "companies": [
+        "Medtronic",
+        "Covidien",
+        "Nellcor Puritan Bennett"
+      ],
+      "technologies": [
+        "OxiMax",
+        "N-600X",
+        "N-595",
+        "OxySoft",
+        "SpO2",
+        "respiration rate",
+        "Nell-EQ"
+      ],
+      "products": [
+        "N-600X",
+        "N-595",
+        "OxiMax sensors",
+        "OxySoft sensors",
+        "Nell-EQ"
+      ],
+      "regulatory_ids": [
+        "K012891",
+        "K060576",
+        "K123581",
+        "K172482",
+        "K111933",
+        "K141542",
+        "K212555",
+        "Z-1125-2017"
+      ],
+      "trials": [],
+      "patents": [
+        "US6708049",
+        "US6463310",
+        "US6591123"
+      ],
+      "published_at": "2026-12-19",
+      "last_revised_at": "2026-12-19",
+      "version": "1.0",
+      "evidence_cutoff": "2026-12-19",
+      "year": "2026",
+      "status": "published",
+      "qc": {
+        "structural": "pass",
+        "evidence_verified": false,
+        "flags": [
+          "rebuilt_by_hermes",
+          "claim_spotcheck_pending"
+        ]
+      },
+      "html": "reports/A07.html",
+      "toc": [
+        {
+          "id": "s1",
+          "title": "1. 决策摘要",
+          "level": 2
+        },
+        {
+          "id": "s2",
+          "title": "2. 研究范围与方法",
+          "level": 2
+        },
+        {
+          "id": "s3",
+          "title": "3. 平台结构与工程原理",
+          "level": 2
+        },
+        {
+          "id": "s4",
+          "title": "4. 监管代际与时间线",
+          "level": 2
+        },
+        {
+          "id": "s5",
+          "title": "5. 专利与数据链线索",
+          "level": 2
+        },
+        {
+          "id": "s6",
+          "title": "6. 召回、失效模式与验证",
+          "level": 2
+        },
+        {
+          "id": "s7",
+          "title": "7. 竞争与研发启示",
+          "level": 2
+        },
+        {
+          "id": "s8",
+          "title": "8. 局限与下一步",
+          "level": 2
+        }
+      ],
+      "figures": [
+        {
+          "src": "assets/A07_evidence_matrix.svg",
+          "source": "HERMES 补研图示（据公开资料/报告数据）"
+        },
+        {
+          "src": "assets/A07_failure_modes.svg",
+          "source": "HERMES 补研图示（据公开资料/报告数据）"
+        },
+        {
+          "src": "assets/A07_system.svg",
+          "source": "HERMES 补研图示（据公开资料/报告数据）"
+        },
+        {
+          "src": "assets/A07_timeline.svg",
+          "source": "HERMES 补研图示（据公开资料/报告数据）"
+        }
+      ],
+      "pdf": "pdf/A07.pdf",
+      "sources": [
+        {
+          "source_id": "A07-S01",
+          "title": "openFDA 510(k) K012891 — OxiMax Pulse Oximetry System (N-595 + OxiMax sensors/cables)",
+          "url": "https://api.fda.gov/device/510k.json?search=k_number:K012891&limit=1",
+          "publisher": "U.S. FDA / openFDA",
+          "source_type": "fda_510k",
+          "accessed_at": "2026-12-19",
+          "supports": "OxiMax 系统 N-595；2002-03-07；DQA；Traditional；Nellcor Puritan Bennett",
+          "limitations": "结构化记录；未解析 Summary PDF"
+        },
+        {
+          "source_id": "A07-S02",
+          "title": "openFDA 510(k) K060576 — Nellcor OxiMax N-600X Pulse Oximeter",
+          "url": "https://api.fda.gov/device/510k.json?search=k_number:K060576&limit=1",
+          "publisher": "U.S. FDA / openFDA",
+          "source_type": "fda_510k",
+          "accessed_at": "2026-12-19",
+          "supports": "N-600X；2006-08-14；DQA；Traditional",
+          "limitations": "结构化记录；未解析 Summary PDF"
+        },
+        {
+          "source_id": "A07-S03",
+          "title": "openFDA 510(k) K123581 — Nellcor OxiMax N-600X / bedside respiratory / SpO2 monitoring system",
+          "url": "https://api.fda.gov/device/510k.json?search=k_number:K123581&limit=1",
+          "publisher": "U.S. FDA / openFDA",
+          "source_type": "fda_510k",
+          "accessed_at": "2026-12-19",
+          "supports": "N-600X 与床旁呼吸/SpO2 监测系统；2013-05-09；DQA；Covidien",
+          "limitations": "结构化记录；摘要未解析"
+        },
+        {
+          "source_id": "A07-S04",
+          "title": "openFDA 510(k) K172482 — Nellcor pulse oximetry monitor interface cable",
+          "url": "https://api.fda.gov/device/510k.json?search=k_number:K172482&limit=1",
+          "publisher": "U.S. FDA / openFDA",
+          "source_type": "fda_510k",
+          "accessed_at": "2026-12-19",
+          "supports": "监测接口线缆；2017-12-15；DQA；Covidien",
+          "limitations": "结构化记录；未解析 Summary PDF"
+        },
+        {
+          "source_id": "A07-S05",
+          "title": "openFDA 510(k) K111933 — Covidien Nellcor Respiration Rate Software Application v1.0",
+          "url": "https://api.fda.gov/device/510k.json?search=k_number:K111933&limit=1",
+          "publisher": "U.S. FDA / openFDA",
+          "source_type": "fda_510k",
+          "accessed_at": "2026-12-19",
+          "supports": "呼吸率软件 v1.0；2012-03-15；BZQ；Covidien",
+          "limitations": "结构化记录；未解析 Summary PDF"
+        },
+        {
+          "source_id": "A07-S06",
+          "title": "openFDA 510(k) K141542 — Nellcor Portable SpO2 Patient Monitoring System (NPSPMS)",
+          "url": "https://api.fda.gov/device/510k.json?search=k_number:K141542&limit=1",
+          "publisher": "U.S. FDA / openFDA",
+          "source_type": "fda_510k",
+          "accessed_at": "2026-12-19",
+          "supports": "便携式 SpO2 监测系统；2014-10-02；DQA；Covidien",
+          "limitations": "结构化记录；未解析 Summary PDF"
+        },
+        {
+          "source_id": "A07-S07",
+          "title": "openFDA 510(k) K212555 — Nellcor OxySoft Neonatal-Adult SpO2 Sensor (OxySoftN / OxySoftNHC)",
+          "url": "https://api.fda.gov/device/510k.json?search=k_number:K212555&limit=1",
+          "publisher": "U.S. FDA / openFDA",
+          "source_type": "fda_510k",
+          "accessed_at": "2026-12-19",
+          "supports": "OxySoft 新生儿-成人 SpO2 传感器；2022-05-06；DQA；Covidien",
+          "limitations": "结构化记录；未解析 Summary PDF"
+        },
+        {
+          "source_id": "A07-S08",
+          "title": "openFDA Recall Z-1125-2017 — Covidien Nellcor SpO2 Forehead Sensor RS10 (latex labeling)",
+          "url": "https://api.fda.gov/device/recall.json?search=recalling_firm:%22Covidien%22+AND+product_description:%22Nellcor%22&limit=5",
+          "publisher": "U.S. FDA / openFDA Recall",
+          "source_type": "fda_recall",
+          "accessed_at": "2026-12-19",
+          "supports": "RS10 前额 SpO2 传感器；2016-12-16 发起；标签写 latex free 但头带含乳胶",
+          "limitations": "召回记录；不等于真实世界发生率"
+        },
+        {
+          "source_id": "A07-S09",
+          "title": "PubMed 39365291 — Assessment of accuracy of two pulse oximeters in infants with cyanotic and acyanotic congenital heart diseases (2024)",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/39365291/",
+          "publisher": "PubMed",
+          "source_type": "pubmed",
+          "accessed_at": "2026-12-19",
+          "supports": "脉搏血氧在紫绀/非紫绀先心病婴儿中的准确性对照（设备具体型号需读全文）",
+          "limitations": "仅核对题录；未获取全文，不将其归为 Nellcor 专属证据"
+        },
+        {
+          "source_id": "A07-S10",
+          "title": "PubMed 33329838 — Performance of the MP570T pulse oximeter in volunteers: comparison of seven probes (2020)",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/33329838/",
+          "publisher": "PubMed",
+          "source_type": "pubmed",
+          "accessed_at": "2026-12-19",
+          "supports": "志愿者控制性低氧研究、七种探头比较（MP570T 为主，非 Nellcor 专属）",
+          "limitations": "仅核对题录；作为探头位置/性能评估背景，不作 Nellcor 结论"
+        },
+        {
+          "source_id": "A07-S11",
+          "title": "Medtronic newsroom — FDA clearance for Nellcor pulse oximetry system with Nell-EQ intelligent processor",
+          "url": "https://news.medtronic.com/Medtronic-receives-FDA-clearance-for-Nellcor-TM-pulse-oximetry-system-with-Nell-EQ-TM-intelligent-processor,-a-new-technology-designed-to-improve-reliability-across-diverse-patients-and-conditions",
+          "publisher": "Medtronic",
+          "source_type": "company_press_release",
+          "accessed_at": "2026-12-19",
+          "supports": "Nell-EQ 获 FDA  clearance 的官方公告；STeP 认定；2026 年较早时公布的验证研究正面结果（跨肤色）；定位为可靠性/多场景",
+          "limitations": "厂商公告；未提供完整临床数据、样本或独立同行评审；具体日期与全文需以官网为准"
+        },
+        {
+          "source_id": "A07-S12",
+          "title": "Google Patents US6708049B1 — Sensor with signature of data relating to sensor",
+          "url": "https://patents.google.com/patent/US6708049B1/en",
+          "publisher": "Google Patents / USPTO",
+          "source_type": "patent",
+          "accessed_at": "2026-12-19",
+          "supports": "传感器与传感器相关数据签名/识别方向；Nellcor 相关专利线索",
+          "limitations": "仅专利名称/检索线索；未逐项核对权利要求与产品对应关系，未做 FTO"
+        },
+        {
+          "source_id": "A07-S13",
+          "title": "Google Patents US6463310B1 — Method and circuit for storing and providing historical physiological data",
+          "url": "https://patents.google.com/patent/US6463310B1/en",
+          "publisher": "Google Patents / USPTO",
+          "source_type": "patent",
+          "accessed_at": "2026-12-19",
+          "supports": "生理历史数据存储与提供的电路/方法；传感器数据历史方向",
+          "limitations": "仅名称线索；未核对权利要求与产品实施"
+        },
+        {
+          "source_id": "A07-S14",
+          "title": "Google Patents US6591123B2 — Oximeter sensor with digital memory recording sensor data",
+          "url": "https://patents.google.com/patent/US6591123B2/en",
+          "publisher": "Google Patents / USPTO",
+          "source_type": "patent",
+          "accessed_at": "2026-12-19",
+          "supports": "血氧传感器数字存储器记录传感器数据的方向",
+          "limitations": "仅名称线索；未核对权利要求与产品实施"
+        },
+        {
+          "source_id": "A07-S15",
+          "title": "PubMed 29993498 — OxiMA: A Frequency-Domain Approach to Address Motion Artifacts in Photoplethysmograms",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/29993498/",
+          "publisher": "PubMed / NLM",
+          "source_type": "pubmed",
+          "accessed_at": "2026-12-19",
+          "supports": "运动伪影与频域 SpO2 估计的方法背景（非 Nellcor 产品验证）",
+          "limitations": "仅题录；非 Nellcor 专属，不可外推产品效果"
+        }
+      ],
+      "limitations": [
+        "Nell-EQ 的 K 号/510(k) Summary/IFU 未获得；官方公告为厂商来源",
+        "N-600X/N-595 算法与传感器标定未公开；专利仅核对标题",
+        "PubMed 仅作背景，非 Nellcor 产品专属",
+        "召回记录不等于真实世界发生率；未做 FTO"
+      ]
+    },
+    {
+      "id": "A08",
+      "track": "A",
+      "title": "美国高端呼吸支持：PB980 与 bellavista 的比例辅助、同步控制与失效降级",
+      "summary": "高端有创呼吸机的竞争焦点不只是通气模式清单，而是“同步—比例辅助—失效降级”三件事能否在真实患者和真实故障下成立。PB980（Covidien/Medtronic，K131252、K162738、K193056）代表长期装机与大医院平台；bellavista 1000/1000e（Imtmedical/Vyaire，K163127、K183364）代表以人机同步和智能化工作流切入的高端挑战者。",
+      "companies": [
+        "Medtronic",
+        "Covidien",
+        "Imtmedical AG",
+        "Vyaire Medical"
+      ],
+      "technologies": [
+        "PB980",
+        "bellavista 1000",
+        "proportional assist ventilation",
+        "synchrony",
+        "alarm management",
+        "failure degradation"
+      ],
+      "products": [
+        "PB980",
+        "bellavista 1000",
+        "bellavista 1000e"
+      ],
+      "regulatory_ids": [
+        "K131252",
+        "K162738",
+        "K193056",
+        "K163127",
+        "K183364",
+        "K062793",
+        "K151814",
+        "Z-0112-2015",
+        "Z-0180-2015",
+        "Z-0338-2022",
+        "Z-1439-2020",
+        "Z-0622-2022",
+        "Z-1966-2023"
+      ],
+      "trials": [],
+      "patents": [],
+      "published_at": "2026-12-19",
+      "last_revised_at": "2026-12-19",
+      "version": "1.0",
+      "evidence_cutoff": "2026-12-19",
+      "year": "2026",
+      "status": "published",
+      "qc": {
+        "structural": "pass",
+        "evidence_verified": false,
+        "flags": [
+          "rebuilt_by_hermes",
+          "claim_spotcheck_pending"
+        ]
+      },
+      "html": "reports/A08.html",
+      "toc": [
+        {
+          "id": "s1",
+          "title": "1. 决策摘要",
+          "level": 2
+        },
+        {
+          "id": "s2",
+          "title": "2. 研究范围与方法",
+          "level": 2
+        },
+        {
+          "id": "s3",
+          "title": "3. 平台结构与工程原理",
+          "level": 2
+        },
+        {
+          "id": "s4",
+          "title": "4. 监管时间线",
+          "level": 2
+        },
+        {
+          "id": "s5",
+          "title": "5. 召回、失效模式与验证闭环",
+          "level": 2
+        },
+        {
+          "id": "s6",
+          "title": "6. 临床证据的边界",
+          "level": 2
+        },
+        {
+          "id": "s7",
+          "title": "7. 竞争与研发启示",
+          "level": 2
+        },
+        {
+          "id": "s8",
+          "title": "8. 研究局限与下一步",
+          "level": 2
+        }
+      ],
+      "figures": [
+        {
+          "src": "assets/A08_evidence_matrix.svg",
+          "source": "HERMES 补研图示（据公开资料/报告数据）"
+        },
+        {
+          "src": "assets/A08_failure_modes.svg",
+          "source": "HERMES 补研图示（据公开资料/报告数据）"
+        },
+        {
+          "src": "assets/A08_system.svg",
+          "source": "HERMES 补研图示（据公开资料/报告数据）"
+        },
+        {
+          "src": "assets/A08_timeline.svg",
+          "source": "HERMES 补研图示（据公开资料/报告数据）"
+        }
+      ],
+      "pdf": "pdf/A08.pdf",
+      "sources": [
+        {
+          "source_id": "A08-S01",
+          "title": "openFDA 510(k) K193056 — Puritan Bennett 980 Series Ventilator System",
+          "url": "https://api.fda.gov/device/510k.json?search=k_number:K193056&limit=1",
+          "publisher": "U.S. FDA / openFDA",
+          "source_type": "fda_510k",
+          "accessed_at": "2026-12-19",
+          "supports": "PB980 系列；2020-11-20；CBK；Covidien, LLC",
+          "limitations": "结构化记录；未解析 Summary PDF"
+        },
+        {
+          "source_id": "A08-S02",
+          "title": "openFDA 510(k) K162738 — Puritan Bennett 980 Ventilator System",
+          "url": "https://api.fda.gov/device/510k.json?search=k_number:K162738&limit=1",
+          "publisher": "U.S. FDA / openFDA",
+          "source_type": "fda_510k",
+          "accessed_at": "2026-12-19",
+          "supports": "PB980；2017-10-27；CBK；Covidien",
+          "limitations": "结构化记录；未解析 Summary PDF"
+        },
+        {
+          "source_id": "A08-S03",
+          "title": "openFDA 510(k) K131252 — Puritan Bennett 980 Series Ventilator System",
+          "url": "https://api.fda.gov/device/510k.json?search=k_number:K131252&limit=1",
+          "publisher": "U.S. FDA / openFDA",
+          "source_type": "fda_510k",
+          "accessed_at": "2026-12-19",
+          "supports": "PB980；2014-02-24；CBK；Covidien",
+          "limitations": "结构化记录；未解析 Summary PDF"
+        },
+        {
+          "source_id": "A08-S04",
+          "title": "openFDA 510(k) K183364 — Bellavista",
+          "url": "https://api.fda.gov/device/510k.json?search=k_number:K183364&limit=1",
+          "publisher": "U.S. FDA / openFDA",
+          "source_type": "fda_510k",
+          "accessed_at": "2026-12-19",
+          "supports": "bellavista；2019-09-13；CBK；Imtmedical AG",
+          "limitations": "结构化记录；未解析 Summary PDF"
+        },
+        {
+          "source_id": "A08-S05",
+          "title": "openFDA 510(k) K163127 — bellavista 1000",
+          "url": "https://api.fda.gov/device/510k.json?search=k_number:K163127&limit=1",
+          "publisher": "U.S. FDA / openFDA",
+          "source_type": "fda_510k",
+          "accessed_at": "2026-12-19",
+          "supports": "bellavista 1000；2017-07-31；CBK；Imtmedical AG",
+          "limitations": "结构化记录；未解析 Summary PDF"
+        },
+        {
+          "source_id": "A08-S06",
+          "title": "openFDA 510(k) K062793 — SERVO-i with NAVA option",
+          "url": "https://api.fda.gov/device/510k.json?search=k_number:K062793&limit=1",
+          "publisher": "U.S. FDA / openFDA",
+          "source_type": "fda_510k",
+          "accessed_at": "2026-12-19",
+          "supports": "SERVO-i NAVA 选项；2007-02-07；CBK；Maquet Critical Care",
+          "limitations": "背景对照；非 PB980/Bellavista"
+        },
+        {
+          "source_id": "A08-S07",
+          "title": "openFDA 510(k) K151814 — SERVO-U / SERVO-n",
+          "url": "https://api.fda.gov/device/510k.json?search=k_number:K151814&limit=1",
+          "publisher": "U.S. FDA / openFDA",
+          "source_type": "fda_510k",
+          "accessed_at": "2026-12-19",
+          "supports": "SERVO-U/SERVO-n；2015-12-21；CBK；Maquet",
+          "limitations": "背景对照"
+        },
+        {
+          "source_id": "A08-S08",
+          "title": "openFDA Recall Z-0112-2015 — Puritan Bennett 980 software issue may make ventilator inoperative",
+          "url": "https://api.fda.gov/device/recall.json?search=product_res_number:%22Z-0112-2015%22&limit=1",
+          "publisher": "U.S. FDA / openFDA Recall",
+          "source_type": "fda_recall",
+          "accessed_at": "2026-12-19",
+          "supports": "2014-10-01；软件问题可能导致呼吸机无法工作",
+          "limitations": "召回记录；不等于发生率"
+        },
+        {
+          "source_id": "A08-S09",
+          "title": "openFDA Recall Z-0180-2015 — Puritan Bennett 980 blacklight inverter capacitor failure",
+          "url": "https://api.fda.gov/device/recall.json?search=product_res_number:%22Z-0180-2015%22&limit=1",
+          "publisher": "U.S. FDA / openFDA Recall",
+          "source_type": "fda_recall",
+          "accessed_at": "2026-12-19",
+          "supports": "2014-10-01；背光逆变器 PCBA 电容故障可能导致显示变暗",
+          "limitations": "召回记录；不等于发生率"
+        },
+        {
+          "source_id": "A08-S10",
+          "title": "openFDA Recall Z-0338-2022 — Puritan Bennett 980 Series capacitor assembly error",
+          "url": "https://api.fda.gov/device/recall.json?search=product_res_number:%22Z-0338-2022%22&limit=1",
+          "publisher": "U.S. FDA / openFDA Recall",
+          "source_type": "fda_recall",
+          "accessed_at": "2026-12-19",
+          "supports": "2021-11-04；电容装配错误，使用中可能无法工作",
+          "limitations": "召回记录；不等于发生率"
+        },
+        {
+          "source_id": "A08-S11",
+          "title": "openFDA Recall Z-1439-2020 — bellavista 1000 G6 alarm failure",
+          "url": "https://api.fda.gov/device/recall.json?search=product_res_number:%22Z-1439-2020%22&limit=1",
+          "publisher": "U.S. FDA / openFDA Recall",
+          "source_type": "fda_recall",
+          "accessed_at": "2026-12-19",
+          "supports": "2019-11-25；G6 bellavista 1000 可能间歇性缺少高优先级声学报警或出现无报警状态",
+          "limitations": "召回记录；不等于发生率"
+        },
+        {
+          "source_id": "A08-S12",
+          "title": "openFDA Recall Z-0622-2022 — bellavista 1000/1000e potential cessation of ventilation",
+          "url": "https://api.fda.gov/device/recall.json?search=product_res_number:%22Z-0622-2022%22&limit=1",
+          "publisher": "U.S. FDA / openFDA Recall",
+          "source_type": "fda_recall",
+          "accessed_at": "2026-12-19",
+          "supports": "2021-12-20；特定条件下可能停止通气",
+          "limitations": "召回记录；不等于发生率"
+        },
+        {
+          "source_id": "A08-S13",
+          "title": "openFDA Recall Z-1966-2023 — bellavista 1000 touchscreen-related safety risks",
+          "url": "https://api.fda.gov/device/recall.json?search=product_res_number:%22Z-1966-2023%22&limit=1",
+          "publisher": "U.S. FDA / openFDA Recall",
+          "source_type": "fda_recall",
+          "accessed_at": "2026-12-19",
+          "supports": "2023-05-05；Vyaire 识别触摸屏相关两项患者安全风险",
+          "limitations": "召回记录；不等于发生率"
+        }
+      ],
+      "limitations": [
+        "PAV+/同步算法与参数未核验",
+        "510(k) Summary 与 IFU 全文未获取",
+        "一手临床研究未完成",
+        "召回记录不等于发生率；未做专利/FTO"
+      ]
+    },
+    {
+      "id": "A09",
+      "track": "A",
+      "title": "ICU 报警管理：从阈值疲劳到多参数、分级通知与可验证临床闭环",
+      "summary": "ICU 报警的核心问题已经从“没有报警”转为“报警太多、分不清、响得不对、响应不可验证”。本报告从报警管理软件、床旁监测平台与召回/网络安全事件出发，提出 ICU 报警管理的四层框架：参数阈值与多参数规则、报警分级与路由、通知升级与闭环记录、临床验证与治理。",
+      "companies": [
+        "TigerConnect",
+        "Mvisum",
+        "Philips",
+        "GE HealthCare",
+        "Nihon Kohden",
+        "Datascope",
+        "Medtronic"
+      ],
+      "technologies": [
+        "alarm management",
+        "clinical communication",
+        "multi-parameter monitoring",
+        "alert routing",
+        "human factors"
+      ],
+      "products": [
+        "IntelliVue",
+        "CARESCAPE",
+        "TigerConnect Alarm Management",
+        "Mvisum"
+      ],
+      "regulatory_ids": [
+        "K243270",
+        "K112282",
+        "K163584",
+        "K042845",
+        "K131223",
+        "K132533",
+        "K213234",
+        "Z-0018-05",
+        "Z-0077-2012",
+        "Z-0089-2027"
+      ],
+      "trials": [],
+      "patents": [],
+      "published_at": "2026-12-19",
+      "last_revised_at": "2026-12-19",
+      "version": "1.0",
+      "evidence_cutoff": "2026-12-19",
+      "year": "2026",
+      "status": "published",
+      "qc": {
+        "structural": "pass",
+        "evidence_verified": false,
+        "flags": [
+          "rebuilt_by_hermes",
+          "claim_spotcheck_pending"
+        ]
+      },
+      "html": "reports/A09.html",
+      "toc": [
+        {
+          "id": "s1",
+          "title": "1. 决策摘要",
+          "level": 2
+        },
+        {
+          "id": "s2",
+          "title": "2. 研究范围与方法",
+          "level": 2
+        },
+        {
+          "id": "s3",
+          "title": "3. 系统结构与工程原理",
+          "level": 2
+        },
+        {
+          "id": "s4",
+          "title": "4. 监管时间线与平台",
+          "level": 2
+        },
+        {
+          "id": "s5",
+          "title": "5. 召回、失效与安全边界",
+          "level": 2
+        },
+        {
+          "id": "s6",
+          "title": "6. 从阈值疲劳走向可验证闭环",
+          "level": 2
+        },
+        {
+          "id": "s7",
+          "title": "7. 竞争与研发启示",
+          "level": 2
+        },
+        {
+          "id": "s8",
+          "title": "8. 研究局限与下一步",
+          "level": 2
+        }
+      ],
+      "figures": [
+        {
+          "src": "assets/A09_evidence_matrix.svg",
+          "source": "HERMES 补研图示（据公开资料/报告数据）"
+        },
+        {
+          "src": "assets/A09_failure_modes.svg",
+          "source": "HERMES 补研图示（据公开资料/报告数据）"
+        },
+        {
+          "src": "assets/A09_system.svg",
+          "source": "HERMES 补研图示（据公开资料/报告数据）"
+        },
+        {
+          "src": "assets/A09_timeline.svg",
+          "source": "HERMES 补研图示（据公开资料/报告数据）"
+        }
+      ],
+      "pdf": "pdf/A09.pdf",
+      "sources": [
+        {
+          "source_id": "A09-S01",
+          "title": "openFDA 510(k) K243270 — TigerConnect Alarm Management",
+          "url": "https://api.fda.gov/device/510k.json?search=k_number:K243270&limit=1",
+          "publisher": "U.S. FDA / openFDA",
+          "source_type": "fda_510k",
+          "accessed_at": "2026-12-19",
+          "supports": "TigerConnect Alarm Management；2025-09-30；MSX",
+          "limitations": "结构化记录；未解析 Summary PDF"
+        },
+        {
+          "source_id": "A09-S02",
+          "title": "openFDA 510(k) K112282 — M Visum Alert Alarm Management System",
+          "url": "https://api.fda.gov/device/510k.json?search=k_number:K112282&limit=1",
+          "publisher": "U.S. FDA / openFDA",
+          "source_type": "fda_510k",
+          "accessed_at": "2026-12-19",
+          "supports": "Mvisum 报警管理系统；2011-11-04；MSX",
+          "limitations": "结构化记录；未解析 Summary PDF"
+        },
+        {
+          "source_id": "A09-S03",
+          "title": "openFDA 510(k) K163584 — Philips IntelliVue Information Center iX",
+          "url": "https://api.fda.gov/device/510k.json?search=k_number:K163584&limit=1",
+          "publisher": "U.S. FDA / openFDA",
+          "source_type": "fda_510k",
+          "accessed_at": "2026-12-19",
+          "supports": "Philips IntelliVue Information Center iX M3290B；2017-07-07；MHX",
+          "limitations": "结构化记录；未解析 Summary PDF"
+        },
+        {
+          "source_id": "A09-S04",
+          "title": "openFDA 510(k) K042845 — Philips IntelliVue MP20–MP90 patient monitors",
+          "url": "https://api.fda.gov/device/510k.json?search=k_number:K042845&limit=1",
+          "publisher": "U.S. FDA / openFDA",
+          "source_type": "fda_510k",
+          "accessed_at": "2026-12-19",
+          "supports": "IntelliVue MP20/30/40/50/60/70/90；2004-11-12；MSX",
+          "limitations": "结构化记录；未解析 Summary PDF"
+        },
+        {
+          "source_id": "A09-S05",
+          "title": "openFDA 510(k) K131223 — CARESCAPE Monitor B650",
+          "url": "https://api.fda.gov/device/510k.json?search=k_number:K131223&limit=1",
+          "publisher": "U.S. FDA / openFDA",
+          "source_type": "fda_510k",
+          "accessed_at": "2026-12-19",
+          "supports": "GE CARESCAPE B650；2013-08-28；MHX",
+          "limitations": "结构化记录；未解析 Summary PDF"
+        },
+        {
+          "source_id": "A09-S06",
+          "title": "openFDA 510(k) K132533 — CARESCAPE Monitor B450",
+          "url": "https://api.fda.gov/device/510k.json?search=k_number:K132533&limit=1",
+          "publisher": "U.S. FDA / openFDA",
+          "source_type": "fda_510k",
+          "accessed_at": "2026-12-19",
+          "supports": "GE CARESCAPE B450；2013-12-04；MHX",
+          "limitations": "结构化记录；未解析 Summary PDF"
+        },
+        {
+          "source_id": "A09-S07",
+          "title": "openFDA 510(k) K213234 — CARESCAPE ONE / DOCK / modules",
+          "url": "https://api.fda.gov/device/510k.json?search=k_number:K213234&limit=1",
+          "publisher": "U.S. FDA / openFDA",
+          "source_type": "fda_510k",
+          "accessed_at": "2026-12-19",
+          "supports": "GE CARESCAPE ONE 与模块；2022-04-12；MHX",
+          "limitations": "结构化记录；未解析 Summary PDF"
+        },
+        {
+          "source_id": "A09-S08",
+          "title": "openFDA Recall Z-0018-05 — Trio Monitor heart-rate display software anomaly",
+          "url": "https://api.fda.gov/device/recall.json?search=product_res_number:%22Z-0018-05%22&limit=1",
+          "publisher": "U.S. FDA / openFDA Recall",
+          "source_type": "fda_recall",
+          "accessed_at": "2026-12-19",
+          "supports": "2004-09-24；心率显示不准确/间歇显示短线（Datascope）",
+          "limitations": "召回记录；非当前主流平台；不等于发生率"
+        },
+        {
+          "source_id": "A09-S09",
+          "title": "openFDA Recall Z-0077-2012 — Medtronic Pressure Display Box accuracy labeling",
+          "url": "https://api.fda.gov/device/recall.json?search=product_res_number:%22Z-0077-2012%22&limit=1",
+          "publisher": "U.S. FDA / openFDA Recall",
+          "source_type": "fda_recall",
+          "accessed_at": "2026-12-19",
+          "supports": "2011-09-09；DFU 精度声明问题（Medtronic Perfusion）",
+          "limitations": "召回记录；与报警管理间接相关"
+        },
+        {
+          "source_id": "A09-S10",
+          "title": "openFDA Recall Z-0089-2027 — Nihon Kohden CNS-6200 cybersecurity issue",
+          "url": "https://api.fda.gov/device/recall.json?search=product_res_number:%22Z-0089-2027%22&limit=1",
+          "publisher": "U.S. FDA / openFDA Recall",
+          "source_type": "fda_recall",
+          "accessed_at": "2026-12-19",
+          "supports": "2026-09-08；中心护士站 NULL 指针解引用漏洞可能影响集中报警/监测",
+          "limitations": "网络安全召回；具体影响需读原文"
+        },
+        {
+          "source_id": "A09-S11",
+          "title": "FDA — Medical device alarm standards and human factors background (IEC 60601-1-8 / HF guidance)",
+          "url": "https://www.fda.gov/medical-devices",
+          "publisher": "U.S. FDA",
+          "source_type": "fda",
+          "accessed_at": "2026-12-19",
+          "supports": "背景标准/指南入口（IEC 60601-1-8 报警系统；FDA 人因/可用性工程指南）",
+          "limitations": "本次为背景线索；需核对现行版本与具体条款"
+        }
+      ],
+      "limitations": [
+        "临床报警疲劳/闭环结局研究未完成",
+        "IEC 60601-1-8/FDA 指南版本未核对",
+        "510(k) Summary 未获取",
+        "召回记录不等于发生率"
+      ]
+    },
+    {
+      "id": "A10",
+      "track": "A",
+      "title": "美国下一代生命支持设备：分布式连续感知、受限闭环与可验证智能",
+      "summary": "下一代生命支持设备的竞争，正在从“院内单机参数更强”转向“连续感知—有限闭环—可验证智能”三层能力。分布式连续感知以 BioSticker（K191614）、BioButton（K212957、K241101、K261552）和 Masimo W1（K232512、K240229、K243305）为代表，把监测从床旁扩展到贴片与腕戴；",
+      "companies": [
+        "BioIntelliSense",
+        "Masimo",
+        "Hamilton Medical",
+        "Medtronic",
+        "Philips",
+        "GE HealthCare"
+      ],
+      "technologies": [
+        "distributed continuous sensing",
+        "wearable monitoring",
+        "closed-loop ventilation",
+        "clinical decision support",
+        "AI/ML"
+      ],
+      "products": [
+        "BioSticker",
+        "BioButton",
+        "Masimo W1",
+        "HAMILTON-T1",
+        "HAMILTON-TC1",
+        "HAMILTON-G5"
+      ],
+      "regulatory_ids": [
+        "K191614",
+        "K212957",
+        "K241101",
+        "K261552",
+        "K232512",
+        "K240229",
+        "K243305",
+        "K120670",
+        "K112006",
+        "K131774"
+      ],
+      "trials": [],
+      "patents": [],
+      "published_at": "2026-12-19",
+      "last_revised_at": "2026-12-19",
+      "version": "1.0",
+      "evidence_cutoff": "2026-12-19",
+      "year": "2026",
+      "status": "published",
+      "qc": {
+        "structural": "pass",
+        "evidence_verified": false,
+        "flags": [
+          "rebuilt_by_hermes",
+          "claim_spotcheck_pending"
+        ]
+      },
+      "html": "reports/A10.html",
+      "toc": [
+        {
+          "id": "s1",
+          "title": "1. 决策摘要",
+          "level": 2
+        },
+        {
+          "id": "s2",
+          "title": "2. 研究范围与方法",
+          "level": 2
+        },
+        {
+          "id": "s3",
+          "title": "3. 体系结构：三层能力与一条安全边界",
+          "level": 2
+        },
+        {
+          "id": "s4",
+          "title": "4. 监管时间线与产品代际",
+          "level": 2
+        },
+        {
+          "id": "s5",
+          "title": "5. 受限闭环的工程验证",
+          "level": 2
+        },
+        {
+          "id": "s6",
+          "title": "6. 临床与证据边界",
+          "level": 2
+        },
+        {
+          "id": "s7",
+          "title": "7. 研发与产业启示",
+          "level": 2
+        },
+        {
+          "id": "s8",
+          "title": "8. 研究局限与下一步",
+          "level": 2
+        }
+      ],
+      "figures": [
+        {
+          "src": "assets/A10_evidence_matrix.svg",
+          "source": "HERMES 补研图示（据公开资料/报告数据）"
+        },
+        {
+          "src": "assets/A10_failure_modes.svg",
+          "source": "HERMES 补研图示（据公开资料/报告数据）"
+        },
+        {
+          "src": "assets/A10_system.svg",
+          "source": "HERMES 补研图示（据公开资料/报告数据）"
+        },
+        {
+          "src": "assets/A10_timeline.svg",
+          "source": "HERMES 补研图示（据公开资料/报告数据）"
+        }
+      ],
+      "pdf": "pdf/A10.pdf",
+      "sources": [
+        {
+          "source_id": "A10-S01",
+          "title": "openFDA 510(k) K191614 — BioSticker System",
+          "url": "https://api.fda.gov/device/510k.json?search=k_number:K191614&limit=1",
+          "publisher": "U.S. FDA / openFDA",
+          "source_type": "fda_510k",
+          "accessed_at": "2026-12-19",
+          "supports": "BioSticker；2019-12-18；DRG；BioIntelliSense",
+          "limitations": "结构化记录；未解析 Summary PDF"
+        },
+        {
+          "source_id": "A10-S02",
+          "title": "openFDA 510(k) K212957 — BioButton System",
+          "url": "https://api.fda.gov/device/510k.json?search=k_number:K212957&limit=1",
+          "publisher": "U.S. FDA / openFDA",
+          "source_type": "fda_510k",
+          "accessed_at": "2026-12-19",
+          "supports": "BioButton；2022-12-12；DRG；BioIntelliSense",
+          "limitations": "结构化记录；未解析 Summary PDF"
+        },
+        {
+          "source_id": "A10-S03",
+          "title": "openFDA 510(k) K241101 — BioButton System",
+          "url": "https://api.fda.gov/device/510k.json?search=k_number:K241101&limit=1",
+          "publisher": "U.S. FDA / openFDA",
+          "source_type": "fda_510k",
+          "accessed_at": "2026-12-19",
+          "supports": "BioButton；2024-09-26；DRG；BioIntelliSense",
+          "limitations": "结构化记录；未解析 Summary PDF"
+        },
+        {
+          "source_id": "A10-S04",
+          "title": "openFDA 510(k) K261552 — BioButton Pro System (BBP)",
+          "url": "https://api.fda.gov/device/510k.json?search=k_number:K261552&limit=1",
+          "publisher": "U.S. FDA / openFDA",
+          "source_type": "fda_510k",
+          "accessed_at": "2026-12-19",
+          "supports": "BioButton Pro；2026-11-19；DRG；BioIntelliSense",
+          "limitations": "结构化记录；未解析 Summary PDF"
+        },
+        {
+          "source_id": "A10-S05",
+          "title": "openFDA 510(k) K232512 — Masimo W1",
+          "url": "https://api.fda.gov/device/510k.json?search=k_number:K232512&limit=1",
+          "publisher": "U.S. FDA / openFDA",
+          "source_type": "fda_510k",
+          "accessed_at": "2026-12-19",
+          "supports": "Masimo W1；2023-11-17；DPS；Masimo",
+          "limitations": "结构化记录；未解析 Summary PDF"
+        },
+        {
+          "source_id": "A10-S06",
+          "title": "openFDA 510(k) K240229 — Masimo W1",
+          "url": "https://api.fda.gov/device/510k.json?search=k_number:K240229&limit=1",
+          "publisher": "U.S. FDA / openFDA",
+          "source_type": "fda_510k",
+          "accessed_at": "2026-12-19",
+          "supports": "Masimo W1；2024-08-08；DPS；Masimo",
+          "limitations": "结构化记录；未解析 Summary PDF"
+        },
+        {
+          "source_id": "A10-S07",
+          "title": "openFDA 510(k) K243305 — Masimo W1",
+          "url": "https://api.fda.gov/device/510k.json?search=k_number:K243305&limit=1",
+          "publisher": "U.S. FDA / openFDA",
+          "source_type": "fda_510k",
+          "accessed_at": "2026-12-19",
+          "supports": "Masimo W1；2025-04-03；DPS；Masimo",
+          "limitations": "结构化记录；未解析 Summary PDF"
+        },
+        {
+          "source_id": "A10-S08",
+          "title": "openFDA 510(k) K120670 — HAMILTON-T1",
+          "url": "https://api.fda.gov/device/510k.json?search=k_number:K120670&limit=1",
+          "publisher": "U.S. FDA / openFDA",
+          "source_type": "fda_510k",
+          "accessed_at": "2026-12-19",
+          "supports": "HAMILTON-T1；2012-04-03；CBK；Hamilton Medical AG",
+          "limitations": "结构化记录；未解析 Summary PDF"
+        },
+        {
+          "source_id": "A10-S09",
+          "title": "openFDA 510(k) K112006 — HAMILTON-TC1",
+          "url": "https://api.fda.gov/device/510k.json?search=k_number:K112006&limit=1",
+          "publisher": "U.S. FDA / openFDA",
+          "source_type": "fda_510k",
+          "accessed_at": "2026-12-19",
+          "supports": "HAMILTON-TC1；2012-02-09；CBK；Hamilton Medical AG",
+          "limitations": "结构化记录；未解析 Summary PDF"
+        },
+        {
+          "source_id": "A10-S10",
+          "title": "openFDA 510(k) K131774 — HAMILTON-G5",
+          "url": "https://api.fda.gov/device/510k.json?search=k_number:K131774&limit=1",
+          "publisher": "U.S. FDA / openFDA",
+          "source_type": "fda_510k",
+          "accessed_at": "2026-12-19",
+          "supports": "HAMILTON-G5；2013-10-09；CBK；Hamilton Medical AG",
+          "limitations": "结构化记录；未解析 Summary PDF"
+        },
+        {
+          "source_id": "A10-S11",
+          "title": "FDA — Artificial Intelligence and Machine Learning (AI/ML)-Enabled Medical Devices list",
+          "url": "https://www.fda.gov/medical-devices/software-medical-device-samd/artificial-intelligence-and-machine-learning-aiml-enabled-medical-devices",
+          "publisher": "U.S. FDA",
+          "source_type": "fda",
+          "accessed_at": "2026-12-19",
+          "supports": "FDA AI/ML 器械清单与监管背景入口（含 SaMD/预测/监测类）",
+          "limitations": "背景入口；未逐条核对 A10 相关条目"
+        },
+        {
+          "source_id": "A10-S12",
+          "title": "FDA — Clinical Decision Support Software guidance / Human Factors background",
+          "url": "https://www.fda.gov/medical-devices/software-medical-device-samd",
+          "publisher": "U.S. FDA",
+          "source_type": "fda",
+          "accessed_at": "2026-12-19",
+          "supports": "临床决策支持与软件器械监管背景入口",
+          "limitations": "背景线索；未核对现行版本条款"
+        }
+      ],
+      "limitations": [
+        "算法授权范围与性能/临床结局未核验",
+        "召回检索超时待补",
+        "510(k) Summary 未获取",
+        "FDA 指南条款未逐条核对"
+      ]
+    },
+    {
+      "id": "C01",
+      "track": "C",
+      "title": "Intuitive Surgical da Vinci 5 / Xi / SP：力反馈、单孔与手术机器人平台演进",
+      "summary": "Intuitive Surgical 的竞争壁垒不是“单台手术机器人”，而是“医生控制台—患者侧机械臂—EndoWrist 器械—影像/能量—耗材与服务”的整机平台。公开注册记录显示：IS5000（K232610，2024-03-14，NAY）代表新一代 da Vinci 5 平台节点；Xi/X（K240852，2025-06-11，NAY）延续宽适应症平台；",
+      "companies": [
+        "Intuitive Surgical"
+      ],
+      "technologies": [
+        "da Vinci 5",
+        "da Vinci Xi",
+        "da Vinci SP",
+        "EndoWrist",
+        "force feedback",
+        "single-port robotics"
+      ],
+      "products": [
+        "da Vinci 5",
+        "da Vinci Xi",
+        "da Vinci X",
+        "da Vinci SP",
+        "EndoWrist"
+      ],
+      "regulatory_ids": [
+        "K232610",
+        "K240852",
+        "K241635",
+        "K222827",
+        "K170879",
+        "K093217",
+        "K112584",
+        "K072627",
+        "Z-0063-2015",
+        "Z-0074-2015",
+        "Z-0088-2014",
+        "Z-0110-2014",
+        "Z-0111-2014"
+      ],
+      "trials": [],
+      "patents": [],
+      "published_at": "2026-12-19",
+      "last_revised_at": "2026-12-19",
+      "version": "1.0",
+      "evidence_cutoff": "2026-12-19",
+      "year": "2026",
+      "status": "published",
+      "qc": {
+        "structural": "pass",
+        "evidence_verified": false,
+        "flags": [
+          "rebuilt_by_hermes",
+          "claim_spotcheck_pending"
+        ]
+      },
+      "html": "reports/C01.html",
+      "toc": [
+        {
+          "id": "s1",
+          "title": "1. 决策摘要",
+          "level": 2
+        },
+        {
+          "id": "s2",
+          "title": "2. 研究范围与方法",
+          "level": 2
+        },
+        {
+          "id": "s3",
+          "title": "3. 平台结构与工程原理",
+          "level": 2
+        },
+        {
+          "id": "s4",
+          "title": "4. 监管时间线",
+          "level": 2
+        },
+        {
+          "id": "s5",
+          "title": "5. 召回、失效模式与验证",
+          "level": 2
+        },
+        {
+          "id": "s6",
+          "title": "6. 临床证据的边界",
+          "level": 2
+        },
+        {
+          "id": "s7",
+          "title": "7. 竞争与研发启示",
+          "level": 2
+        },
+        {
+          "id": "s8",
+          "title": "8. 研究局限与下一步",
+          "level": 2
+        }
+      ],
+      "figures": [
+        {
+          "src": "assets/C01_evidence_matrix.svg",
+          "source": "HERMES 补研图示（据公开资料/报告数据）"
+        },
+        {
+          "src": "assets/C01_failure_modes.svg",
+          "source": "HERMES 补研图示（据公开资料/报告数据）"
+        },
+        {
+          "src": "assets/C01_system.svg",
+          "source": "HERMES 补研图示（据公开资料/报告数据）"
+        },
+        {
+          "src": "assets/C01_timeline.svg",
+          "source": "HERMES 补研图示（据公开资料/报告数据）"
+        }
+      ],
+      "pdf": "pdf/C01.pdf",
+      "sources": [
+        {
+          "source_id": "C01-S01",
+          "title": "openFDA 510(k) K240852 — da Vinci X (IS4200) / da Vinci Xi (IS4000)",
+          "url": "https://api.fda.gov/device/510k.json?search=k_number:K240852&limit=1",
+          "publisher": "U.S. FDA / openFDA",
+          "source_type": "fda_510k",
+          "accessed_at": "2026-12-19",
+          "supports": "da Vinci X (IS4200) / da Vinci Xi (IS4000)；2025-06-11；NAY；Intuitive Surgical",
+          "limitations": "结构化记录；未解析 Summary PDF"
+        },
+        {
+          "source_id": "C01-S02",
+          "title": "openFDA 510(k) K232610 — da Vinci Surgical System Model IS5000, Insufflator and Tube Set",
+          "url": "https://api.fda.gov/device/510k.json?search=k_number:K232610&limit=1",
+          "publisher": "U.S. FDA / openFDA",
+          "source_type": "fda_510k",
+          "accessed_at": "2026-12-19",
+          "supports": "da Vinci Surgical System Model IS5000, Insufflator and Tube Set；2024-03-14；NAY；Intuitive Surgical",
+          "limitations": "结构化记录；未解析 Summary PDF"
+        },
+        {
+          "source_id": "C01-S03",
+          "title": "openFDA 510(k) K241635 — da Vinci E-200 Electrosurgical Generator",
+          "url": "https://api.fda.gov/device/510k.json?search=k_number:K241635&limit=1",
+          "publisher": "U.S. FDA / openFDA",
+          "source_type": "fda_510k",
+          "accessed_at": "2026-12-19",
+          "supports": "da Vinci E-200 Electrosurgical Generator；2024-08-05；GEI；Intuitive Surgical",
+          "limitations": "结构化记录；未解析 Summary PDF"
+        },
+        {
+          "source_id": "C01-S04",
+          "title": "openFDA 510(k) K222827 — da Vinci Firefly Imaging System",
+          "url": "https://api.fda.gov/device/510k.json?search=k_number:K222827&limit=1",
+          "publisher": "U.S. FDA / openFDA",
+          "source_type": "fda_510k",
+          "accessed_at": "2026-12-19",
+          "supports": "da Vinci Firefly Imaging System；2022-10-20；NAY；Intuitive Surgical",
+          "limitations": "结构化记录；未解析 Summary PDF"
+        },
+        {
+          "source_id": "C01-S05",
+          "title": "openFDA 510(k) K170879 — IS4000/IS3000 Stapler 45 instruments",
+          "url": "https://api.fda.gov/device/510k.json?search=k_number:K170879&limit=1",
+          "publisher": "U.S. FDA / openFDA",
+          "source_type": "fda_510k",
+          "accessed_at": "2026-12-19",
+          "supports": "IS4000/IS3000 Stapler 45 instruments；2017-09-21；NAY；Intuitive Surgical",
+          "limitations": "结构化记录；未解析 Summary PDF"
+        },
+        {
+          "source_id": "C01-S06",
+          "title": "openFDA 510(k) K093217 — 5mm Harmonic Ace instrument (da Vinci IS1200/IS2000/IS3000)",
+          "url": "https://api.fda.gov/device/510k.json?search=k_number:K093217&limit=1",
+          "publisher": "U.S. FDA / openFDA",
+          "source_type": "fda_510k",
+          "accessed_at": "2026-12-19",
+          "supports": "5mm Harmonic Ace instrument (da Vinci IS1200/IS2000/IS3000)；2010-01-21；NAY；Intuitive Surgical",
+          "limitations": "结构化记录；未解析 Summary PDF"
+        },
+        {
+          "source_id": "C01-S07",
+          "title": "openFDA 510(k) K112584 — 5mm/8mm Harmonic Ace Curved Shears",
+          "url": "https://api.fda.gov/device/510k.json?search=k_number:K112584&limit=1",
+          "publisher": "U.S. FDA / openFDA",
+          "source_type": "fda_510k",
+          "accessed_at": "2026-12-19",
+          "supports": "5mm/8mm Harmonic Ace Curved Shears；2011-09-29；NAY；Intuitive Surgical",
+          "limitations": "结构化记录；未解析 Summary PDF"
+        },
+        {
+          "source_id": "C01-S08",
+          "title": "openFDA 510(k) K072627 — da Vinci / da Vinci S Surgical System and EndoWrist",
+          "url": "https://api.fda.gov/device/510k.json?search=k_number:K072627&limit=1",
+          "publisher": "U.S. FDA / openFDA",
+          "source_type": "fda_510k",
+          "accessed_at": "2026-12-19",
+          "supports": "da Vinci / da Vinci S Surgical System and EndoWrist；2008-02-07；NAY；Intuitive Surgical",
+          "limitations": "结构化记录；未解析 Summary PDF"
+        },
+        {
+          "source_id": "C01-S09",
+          "title": "openFDA Recall Z-0063-2015 — EndoWrist One Vessel Sealer 与 da Vinci Si 标签/软件修正",
+          "url": "https://api.fda.gov/device/recall.json?search=product_res_number:%22Z-0063-2015%22&limit=1",
+          "publisher": "U.S. FDA / openFDA Recall",
+          "source_type": "fda_recall",
+          "accessed_at": "2026-12-19",
+          "supports": "2014-09-17；EndoWrist One Vessel Sealer 与 da Vinci Si 标签/软件修正",
+          "limitations": "召回记录；不等于发生率；部分为早年型号"
+        },
+        {
+          "source_id": "C01-S10",
+          "title": "openFDA Recall Z-0074-2015 — EndoWrist Stapler 45 无法从患者取出的紧急使用停止通知",
+          "url": "https://api.fda.gov/device/recall.json?search=product_res_number:%22Z-0074-2015%22&limit=1",
+          "publisher": "U.S. FDA / openFDA Recall",
+          "source_type": "fda_recall",
+          "accessed_at": "2026-12-19",
+          "supports": "2014-09-18；EndoWrist Stapler 45 无法从患者取出的紧急使用停止通知",
+          "limitations": "召回记录；不等于发生率；部分为早年型号"
+        },
+        {
+          "source_id": "C01-S11",
+          "title": "openFDA Recall Z-0088-2014 — da Vinci Si 系统运输中 HRSV 显示器固定问题",
+          "url": "https://api.fda.gov/device/recall.json?search=product_res_number:%22Z-0088-2014%22&limit=1",
+          "publisher": "U.S. FDA / openFDA Recall",
+          "source_type": "fda_recall",
+          "accessed_at": "2026-12-19",
+          "supports": "2011-10-17；da Vinci Si 系统运输中 HRSV 显示器固定问题",
+          "limitations": "召回记录；不等于发生率；部分为早年型号"
+        },
+        {
+          "source_id": "C01-S12",
+          "title": "openFDA Recall Z-0110-2014 — Single Site Bipolar Maryland Forceps 修订标签缺失",
+          "url": "https://api.fda.gov/device/recall.json?search=product_res_number:%22Z-0110-2014%22&limit=1",
+          "publisher": "U.S. FDA / openFDA Recall",
+          "source_type": "fda_recall",
+          "accessed_at": "2026-12-19",
+          "supports": "2013-10-02；Single Site Bipolar Maryland Forceps 修订标签缺失",
+          "limitations": "召回记录；不等于发生率；部分为早年型号"
+        },
+        {
+          "source_id": "C01-S13",
+          "title": "openFDA Recall Z-0111-2014 — Single Site Curved Needle Driver 修订标签缺失",
+          "url": "https://api.fda.gov/device/recall.json?search=product_res_number:%22Z-0111-2014%22&limit=1",
+          "publisher": "U.S. FDA / openFDA Recall",
+          "source_type": "fda_recall",
+          "accessed_at": "2026-12-19",
+          "supports": "2013-10-02；Single Site Curved Needle Driver 修订标签缺失",
+          "limitations": "召回记录；不等于发生率；部分为早年型号"
+        }
+      ],
+      "limitations": [
+        "da Vinci 5 力反馈与 SP 细节未核验",
+        "510(k) Summary/临床对照研究未获取",
+        "召回多为早年型号；不等于当前发生率"
+      ]
     }
   ]
 }
