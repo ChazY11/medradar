@@ -673,6 +673,14 @@ def _team_actions():
 </ul></div>
 </div><p class="fp-note">以上为基于公开证据的研究与行动建议，不构成临床、法规或法律意见；所有重要结论请回到原始文件核验。</p>"""
 
+def _china_implications(data):
+    rows=data.get("china_implications") or []
+    out=[]
+    for it in rows:
+        if isinstance(it,dict):
+            out.append(f'<div class="fp-card"><h3>{_e(it.get("area") or "启示")}</h3><p>{_e(it.get("advice") or "—")}</p><p class="fp-small">依据 {_src_links(_clean(it.get("basis") or ""), data)}</p></div>')
+    return '<div class="fp-grid">' + ("".join(out) or '<p class="fp-muted">尚未整理中国研发启示。</p>') + '</div><p class="fp-note">以上为基于公开资料的中国研发、注册与质量启示，不构成法规或商业建议；需结合中国临床与法规要求另行验证。</p>'
+
 def _sections(data):
     ident=_identity(data)
     groups=[
@@ -680,7 +688,7 @@ def _sections(data):
         ("B · 技术与结构",[("fp-visual","产品外观与结构"),("fp-specs","技术参数数据库"),("fp-system","系统与配套"),("fp-principle","工作原理")]),
         ("C · 监管与工程验证",[("fp-timeline","技术演进与监管"),("fp-premarket","工程验证与 FDA 审评")]),
         ("D · 临床与上市后风险",[("fp-trials","临床证据"),("fp-postmarket","上市后风险与召回")]),
-        ("E · 竞争与技术演进",[("fp-literature","专利与论文"),("fp-competitors","竞争产品"),("fp-insights","研发启示"),("fp-actions","团队行动清单"),("fp-unknowns","未知与争议")]),
+        ("E · 竞争与技术演进",[("fp-literature","专利与论文"),("fp-competitors","竞争产品"),("fp-insights","研发启示"),("fp-actions","团队行动清单"),("fp-china","中国研发启示"),("fp-unknowns","未知与争议")]),
         ("F · 原始证据库",[("fp-evidence","原始证据中心")]),
     ]
     toc="".join('<div class="fp-navgroup"><b>'+_e(group)+'</b>'+''.join(f'<a href="#{sid}">{label}</a>' for sid,label in items)+'</div>' for group,items in groups)
@@ -708,6 +716,7 @@ def _sections(data):
     body.append(_section("fp-competitors","12 · 竞争格局","竞争产品与技术路线", _competitors(data)))
     body.append(_section("fp-insights","研发启示","研发启示：从公开证据到可验证工程判断", _insights(data)))
     body.append(_section("fp-actions","团队行动清单","面向研发 / 注册 / 质量 / 产品的行动清单", _team_actions()))
+    body.append(_section("fp-china","中国研发启示","中国研发、注册与质量启示", _china_implications(data)))
     body.append(_section("fp-unknowns","13 · 未知与争议","未知与争议", _unknowns(data)))
     body.append(_section("fp-evidence","14 · 证据中心","原始证据中心", _sources(data)))
     return f'<div class="fp-layout"><aside class="fp-side"><b>本页目录</b>{toc}</aside><div class="fp-main"><details class="fp-mobile-toc"><summary>本页目录 / 章节</summary>{toc}</details>{"".join(body)}</div></div>'
@@ -716,7 +725,7 @@ PRODUCT_JS = r'''<script>
 (function(){
   var root=document.querySelector('.fp'); if(!root) return;
   var modeBtns=root.querySelectorAll('[data-depth]'); var sections=Array.from(root.querySelectorAll('.fp-section'));
-  var visible={brief:['fp-overview','fp-scope','fp-faq','fp-specs','fp-postmarket','fp-origdocs'],study:['fp-overview','fp-scope','fp-visual','fp-identity','fp-specs','fp-system','fp-principle','fp-trials','fp-postmarket','fp-competitors','fp-insights','fp-evidence']};
+  var visible={brief:['fp-overview','fp-scope','fp-faq','fp-specs','fp-postmarket','fp-origdocs'],study:['fp-overview','fp-scope','fp-visual','fp-identity','fp-specs','fp-system','fp-principle','fp-trials','fp-postmarket','fp-competitors','fp-insights','fp-actions','fp-china','fp-evidence']};
   function setDepth(mode){
     modeBtns.forEach(function(b){b.setAttribute('aria-pressed', b.dataset.depth===mode?'true':'false');});
     sections.forEach(function(s){ s.hidden = mode!=='all' && !(visible[mode]||[]).includes(s.id); });
