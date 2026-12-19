@@ -419,6 +419,35 @@ def _unknowns(data):
     cl="".join(f'<li>{_e(x if isinstance(x,str) else _clean(x))}</li>' for x in c)
     return f'<div class="fp-card"><h3>尚未公开 / 无法确认</h3><ul class="fp-unknowns">{ul or "<li>暂无</li>"}</ul></div><div class="fp-card" style="margin-top:12px"><h3>来源冲突与处理</h3><ul class="fp-unknowns">{cl or "<li>暂无</li>"}</ul></div>'
 
+def _glossary():
+    return """<div class="fp-grid">
+<div class="fp-card"><h3>术语与缩写</h3><ul class="fp-unknowns">
+<li><b>脉冲电场消融（Pulsed Field Ablation，PFA）</b>：利用短时高压脉冲电场造成细胞膜不可逆电穿孔，从而消融心肌组织。</li>
+<li><b>不可逆电穿孔（Irreversible Electroporation，IRE）</b>：电场使细胞膜形成不可恢复的纳米孔，导致细胞死亡。</li>
+<li><b>上市前批准（Premarket Approval，PMA）</b>：FDA 对高风险医疗器械的上市前审批路径；P230030 为本产品所属系统的 PMA。</li>
+<li><b>使用说明书（Instructions for Use，IFU）</b>：制造商提供的适应证、禁忌证、操作与安全信息；本档案使用 FDA 归档版本 P230030C。</li>
+<li><b>安全性与有效性数据摘要（Summary of Safety and Effectiveness Data，SSED）</b>：FDA 公开的 PMA 技术审评摘要；本档案使用 P230030B。</li>
+<li><b>MAUDE</b>：FDA 制造商与用户设施器械经验数据库；本档案仅作报告计数，不能计算发生率。</li>
+</ul></div>
+<div class="fp-card"><h3>证据等级与核验状态</h3><ul class="fp-unknowns">
+<li><b>A 级</b>：监管原件、官方注册数据或原始说明书/审评文件。</li>
+<li><b>B 级</b>：同行评审论文、结构化二次研究或候选专利等线索。</li>
+<li><b>C 级</b>：厂商公开产品页/公告等自述信息，需与监管原件交叉核对。</li>
+<li><b>待核验</b>：尚未取得原始文件或尚未完成交叉核对；页面会明确标注，不写成已确认事实。</li>
+<li>中文译文为 MedRadar 辅助翻译，原始英文标题、原始数值与原始链接保持不变；以原始文件为准。</li>
+</ul></div></div>"""
+
+def _insights(data):
+    return """<div class="fp-alert" style="margin-bottom:12px"><b>研发启示：从公开证据到可验证工程判断</b><br>以下为基于已公开资料的研究判断与待验证问题，不替代厂商内部设计资料、临床指南或法规意见。</div>
+<div class="fp-grid">
+<div class="fp-card"><h3>1. 结构—工程映射</h3><p>公开资料显示 FARAWAVE 远端为 5 条 spline、20 个电极，且可在篮状（basket）与花瓣状（flower）之间展开；导管轴为 12F（约 4.0 mm），有效长度 115 cm，兼容 0.035 英寸导丝。工程含义是：贴靠形态、电极间距、瓣展开控制与导丝/鞘管兼容性必须作为一个系统共同验证。证据：S01、S05（见原始证据中心）。</p></div>
+<div class="fp-card"><h3>2. 工程验证与审评证据</h3><p>PMA 审评摘要记录非临床/台架验证覆盖导管外观、尺寸、鞘管使用条件、电气、弯曲、压降、拉伸与腐蚀等类别，并含动物实验、生物相容性与灭菌验证。公开摘要未给出全部原始测试数值与验收限值，需在研发立项时按同口径补齐测试矩阵与限值依据。证据：S04。</p></div>
+<div class="fp-card"><h3>3. 失效模式与质量边界</h3><p>召回 Z-2278-2025 指向部分批次导管远端电极环潜在裂纹，属于制造/材料/组件质量风险，而非消融算法或临床疗效问题；召回记录未给出发生率。研发与质量团队应把电极环成型、装配、检测与批次追溯纳入关键控制点。证据：S07。</p></div>
+<div class="fp-card"><h3>4. 临床与标签边界</h3><p>ADVENT（NCT04612244）是 FARAPULSE 系统级随机研究，不能等同于单一 31 mm 型号的独立临床结果；P230030/S007 的持续性 AF 标签扩展有独立证据基础（ADVANTAGE AF）。进行产品对比或内部立项时，必须区分系统级证据、型号级证据与标签扩展证据。证据：S04、S08、S06。</p></div>
+<div class="fp-card"><h3>5. 待验证问题</h3><ul class="fp-unknowns"><li>31 mm 与 35 mm 在真实心腔贴靠、电极接触与长期耐久性上的差异；</li><li>篮状/花瓣形态切换对消融连续性、手术时间和安全边界的影响；</li><li>与竞争 PFA 产品在相同终点、相同随访与相同人群下的对比；</li><li>召回涉及批次的实际使用数量、发生率与内部根因工程细节；</li><li>MAUDE 死亡/伤害报告的逐例因果判定与随访结局。</li></ul></div>
+<div class="fp-card"><h3>6. 证据局限</h3><p>当前公开资料缺少完整 BOM、电极合金/绝缘材料、脉冲波形与软件算法、真实成本与内部公差；这些问题在不获取合法原始资料前不应以推测补全。本页与 29 条原始来源提供可核验入口，支持进一步尽职调查。</p></div>
+</div>"""
+
 def _sources(data):
     out=[]
     def cat(s):
@@ -457,11 +486,11 @@ def _original_docs(data):
 def _sections(data):
     ident=_identity(data)
     groups=[
-        ("A · 产品概览",[("fp-overview","产品概览"),("fp-identity","精确身份"),("fp-origdocs","原始文件直达")]),
+        ("A · 产品概览",[("fp-overview","产品概览"),("fp-identity","精确身份"),("fp-origdocs","原始文件直达"),("fp-glossary","术语与证据等级")]),
         ("B · 技术与结构",[("fp-visual","产品外观与结构"),("fp-specs","技术参数数据库"),("fp-system","系统与配套"),("fp-principle","工作原理")]),
         ("C · 监管与工程验证",[("fp-timeline","技术演进与监管"),("fp-premarket","工程验证与 FDA 审评")]),
         ("D · 临床与上市后风险",[("fp-trials","临床证据"),("fp-postmarket","上市后风险与召回")]),
-        ("E · 竞争与技术演进",[("fp-literature","专利与论文"),("fp-competitors","竞争产品"),("fp-unknowns","未知与研发启示")]),
+        ("E · 竞争与技术演进",[("fp-literature","专利与论文"),("fp-competitors","竞争产品"),("fp-insights","研发启示"),("fp-unknowns","未知与争议")]),
         ("F · 原始证据库",[("fp-evidence","原始证据中心")]),
     ]
     toc="".join('<div class="fp-navgroup"><b>'+_e(group)+'</b>'+''.join(f'<a href="#{sid}">{label}</a>' for sid,label in items)+'</div>' for group,items in groups)
@@ -473,6 +502,7 @@ def _sections(data):
     caveat = "FARAWAVE 1.0 31 mm 是波士顿科学 FARAPULSE PFA 系统的导管组件；ADVENT 为系统级研究，不能等同于单一 31 mm 型号的独立临床结果。未公开的工程细节不会用推测补齐。" if is_fara else "本页由已核验结构化研究数据渲染；正式公开前仍需达到研究覆盖与证据质量门槛，缺失字段不会用推测补齐。"
     body.append(_section("fp-overview","01 · 产品概览", overview_title, f'<p>{_e(overview_text)}</p><div class="fp-chips">{_id_links(data,ident)}</div><div class="fp-alert" style="margin-top:14px"><b>读这篇档案前</b>：{_e(caveat)}</div>'))
     body.append(_section("fp-origdocs","原始文件直达","原始文件、PDF 与官方网站", _original_docs(data)))
+    body.append(_section("fp-glossary","术语与证据等级","术语、缩写与证据等级说明", _glossary()))
     body.append(_section("fp-visual","02 · 结构探索","产品外观与结构探索", _visual_block(data)))
     body.append(_section("fp-identity","03 · 精确身份","精确身份卡", _ids_table(data,ident)))
     body.append(_section("fp-specs","04 · 参数与证据","核心参数数据库", _specs_table(data)))
@@ -484,7 +514,8 @@ def _sections(data):
     body.append(_section("fp-literature","10 · 专利与论文","专利与学术研究", _literature(data)))
     body.append(_section("fp-postmarket","11 · 上市后安全","上市后风险与重点召回 Z-2278-2025", _postmarket(data)))
     body.append(_section("fp-competitors","12 · 竞争格局","竞争产品与技术路线", _competitors(data)))
-    body.append(_section("fp-unknowns","13 · 未知与争议","未知、争议与研发启示", _unknowns(data)))
+    body.append(_section("fp-insights","研发启示","研发启示：从公开证据到可验证工程判断", _insights(data)))
+    body.append(_section("fp-unknowns","13 · 未知与争议","未知与争议", _unknowns(data)))
     body.append(_section("fp-evidence","14 · 证据中心","原始证据中心", _sources(data)))
     return f'<div class="fp-layout"><aside class="fp-side"><b>本页目录</b>{toc}</aside><div class="fp-main"><details class="fp-mobile-toc"><summary>本页目录 / 章节</summary>{toc}</details>{"".join(body)}</div></div>'
 
