@@ -487,3 +487,15 @@ def test_8k_regulatory_kind_without_signal_is_financial_report():
     et2, tags2 = mr.classify_event({'kind': 'regulatory', 'title': 'Company 8-K: FDA approval and label update', 'summary': 'FDA approval of device', 'source': 'SEC EDGAR 8-K'})
     assert et2 == 'regulatory_clearance_other'
     assert 'financial_report' not in tags2
+
+
+def test_product_launch_requires_product_context_for_chinese_fabu_tuichu():
+    et, tags = mr.classify_event({'kind': 'other', 'title': '春立醫療：(經修訂)截至2026年6月30日止六個月之中期股息', 'summary': '春立医疗发布经修订的中期股息公告', 'source': '港交所披露易'})
+    assert et == 'financial_report' and 'financial_report' in tags
+    assert 'new_product_launch' not in tags
+    et2, tags2 = mr.classify_event({'kind': 'other', 'title': 'MHRA：Field Safety Notices: 30 November to 4 December 2026', 'summary': 'MHRA发布一周现场安全通告汇总', 'source': '英国 MHRA'})
+    assert et2 in ('product_recall', 'safety_alert') and 'new_product_launch' not in tags2
+    et3, tags3 = mr.classify_event({'kind': 'other', 'title': 'Mindray launches new SpO2 sensor', 'summary': '迈瑞发布新型血氧传感器，提升低灌注测量', 'source': 'MedTech Dive'})
+    assert et3 == 'new_product_launch' and 'new_product_launch' in tags3
+    et4, tags4 = mr.classify_event({'kind': 'other', 'title': '迈瑞发布新一代监护仪', 'summary': '', 'source': ''})
+    assert et4 == 'new_product_launch' and 'new_product_launch' in tags4
