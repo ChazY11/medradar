@@ -23,7 +23,7 @@
 - 研究包：{"schema":"flagship-002.research-package.v1","fda_documents":3,"engineering_verification":3,"rd_questions":3,"boundaries":4}；媒体资产 9
 - 不确定项：unknowns=0, conflicts=0, open_items=11, status=initial_identity_and_regulatory_anchor; full 20-dim dossier pending
 - 前端可读：competitors, coverage_matrix, fda_documents, maude, media_index, original_pdfs, recalls, regulatory, research_package, sources, specifications
-- API：/api/radar/flagship?query=00763000078645 · /api/devices/00763000078645
+- API：/api/radar/flagship?query=00763000078645 · /api/radar/device?query=00763000078645 · page=/flagship
 
 ### 03-TRICLIP-G4 — Abbott TriClip G4 经导管三尖瓣缘对缘修复系统
 - 身份解析：true（pma_system_anchor）；查询 P230007
@@ -31,7 +31,7 @@
 - 研究包：{"schema":"flagship-002.research-package.v1","fda_documents":2,"engineering_verification":4,"rd_questions":3,"boundaries":6}；媒体资产 10
 - 不确定项：unknowns=0, conflicts=0, open_items=4, status=delivery models and UDI verified; TRILUMINATE SSED clinical results verified; clip implant REF/UDI pending
 - 前端可读：clinical_trials, fda_documents, indications, maude, media_index, original_pdfs, recalls, regulatory, research_package, sources
-- API：/api/radar/flagship?query=P230007 · /api/devices/P230007
+- API：/api/radar/flagship?query=P230007 · /api/radar/device?query=P230007 · page=/flagship
 
 ### 04-EVOQUE — Edwards EVOQUE 经导管三尖瓣置换系统
 - 身份解析：true（pma_system_anchor）；查询 P230013
@@ -39,7 +39,7 @@
 - 研究包：{"schema":"flagship-002.research-package.v1","fda_documents":2,"engineering_verification":4,"rd_questions":3,"boundaries":4}；媒体资产 8
 - 不确定项：unknowns=0, conflicts=0, open_items=6, status=identity, four US sizes, UDI and eIFU verified; initial dossier; 20-dim clinical/postmarket pending
 - 前端可读：clinical_trials, coverage_matrix, data_conflicts, fda_documents, indications, maude, media_index, original_pdfs, recalls, regulatory, research_package, sources
-- API：/api/radar/flagship?query=P230013 · /api/devices/P230013
+- API：/api/radar/flagship?query=P230013 · /api/radar/device?query=P230013 · page=/flagship
 
 ### 05-VOLUSON-SIGNATURE-20 — GE HealthCare Voluson Signature 20 妇产超声系统
 - 身份解析：true（alias_exact）；查询 Voluson Signature 20
@@ -47,7 +47,7 @@
 - 研究包：{"schema":"flagship-002.research-package.v1","fda_documents":2,"engineering_verification":3,"rd_questions":3,"boundaries":4}；媒体资产 10
 - 不确定项：unknowns=6, conflicts=2, open_items=7, status=specific models/UDI and 510k locked; official IFU snippet and procurement snippets recorded; full IFU pending
 - 前端可读：conflicts, fda_documents, media_index, original_pdfs, regulatory, research_package, sources, unknowns
-- API：/api/radar/flagship?query=Voluson Signature 20 · /api/devices/Voluson Signature 20
+- API：/api/radar/flagship?query=Voluson%20Signature%2020 · /api/radar/device?query=Voluson%20Signature%2020 · page=/flagship
 
 ### 06-INTELLIVUE-MX850 — Philips IntelliVue MX850 床旁患者监护仪
 - 身份解析：true（udi_di）；查询 00884838070790
@@ -55,7 +55,7 @@
 - 研究包：{"schema":"flagship-002.research-package.v1","fda_documents":0,"engineering_verification":3,"rd_questions":3,"boundaries":5}；媒体资产 9
 - 不确定项：unknowns=6, conflicts=1, open_items=7, status=specific model/UDI/510k locked; official snippets recorded; full IFU pending
 - 前端可读：conflicts, maude, media_index, recalls, regulatory, research_package, sources, unknowns
-- API：/api/radar/flagship?query=00884838070790 · /api/devices/00884838070790
+- API：/api/radar/flagship?query=00884838070790 · /api/radar/device?query=00884838070790 · page=/flagship
 
 ### 07-EVITA-V800 — Dräger Evita V800 重症监护呼吸机
 - 身份解析：true（udi_di）；查询 04048675542148
@@ -63,7 +63,7 @@
 - 研究包：{"schema":"flagship-002.research-package.v1","fda_documents":2,"engineering_verification":3,"rd_questions":3,"boundaries":4}；媒体资产 8
 - 不确定项：unknowns=6, conflicts=1, open_items=6, status=specific model/UDI/510k locked; official technical-data snippets recorded; full IFU PDF access blocked
 - 前端可读：conflicts, coverage_matrix, fda_documents, maude, media_index, original_pdfs, recalls, regulatory, research_package, sources, unknowns
-- API：/api/radar/flagship?query=04048675542148 · /api/devices/04048675542148
+- API：/api/radar/flagship?query=04048675542148 · /api/radar/device?query=04048675542148 · page=/flagship
 
 ### 08-HUGO-RAS — Medtronic Hugo RAS 机器人辅助手术系统
 - 身份解析：true（alias_exact）；查询 Hugo RAS
@@ -71,7 +71,7 @@
 - 研究包：{"schema":"flagship-002.research-package.v1","fda_documents":2,"engineering_verification":3,"rd_questions":3,"boundaries":5}；媒体资产 6
 - 不确定项：unknowns=0, conflicts=0, open_items=6, status=system components and selected UDI locked; initial system-level dossier; clinical/bench/postmarket pending
 - 前端可读：clinical_trials, maude, media_index, research_package, sources
-- API：/api/radar/flagship?query=Hugo RAS · /api/devices/Hugo RAS
+- API：/api/radar/flagship?query=Hugo%20RAS · /api/radar/device?query=Hugo%20RAS · page=/flagship
 
 ### 09-HARMONIC-1100 — Ethicon HARMONIC 1100 超声剪
 - 身份解析：true（alias_exact）；查询 HARMONIC 1100
@@ -79,7 +79,7 @@
 - 研究包：{"schema":"flagship-002.research-package.v1","fda_documents":1,"engineering_verification":3,"rd_questions":3,"boundaries":5}；媒体资产 7
 - 不确定项：unknowns=0, conflicts=0, open_items=8, status=specific models/UDI and 510k locked; official-page snippets recorded; full IFU pending
 - 前端可读：data_conflicts, fda_documents, maude, media_index, original_pdfs, research_package, sources
-- API：/api/radar/flagship?query=HARMONIC 1100 · /api/devices/HARMONIC 1100
+- API：/api/radar/flagship?query=HARMONIC%201100 · /api/radar/device?query=HARMONIC%201100 · page=/flagship
 
 ### 10-MASIMO-ROOT — Masimo Root 多参数患者监护平台
 - 身份解析：true（alias_exact）；查询 Root / Root™
@@ -87,7 +87,7 @@
 - 研究包：{"schema":"flagship-002.research-package.v1","fda_documents":1,"engineering_verification":3,"rd_questions":3,"boundaries":5}；媒体资产 7
 - 不确定项：unknowns=6, conflicts=1, open_items=7, status=models/UDI and 510k locked; initial dossier; configuration-specific 20-dim evidence pending
 - 前端可读：conflicts, data_conflicts, fda_documents, maude, media_index, original_pdfs, regulatory, research_package, sources, unknowns
-- API：/api/radar/flagship?query=Root / Root™ · /api/devices/Root / Root™
+- API：/api/radar/flagship?query=Root%20%2F%20Root%E2%84%A2 · /api/radar/device?query=Root%20%2F%20Root%E2%84%A2 · page=/flagship
 
 ### FARAWAVE-01 — Boston Scientific FARAWAVE 1.0 脉冲电场消融导管（31 mm）
 - 身份解析：true（udi_di）；查询 00191506043148
@@ -95,14 +95,13 @@
 - 研究包：{"schema":"flagship-002.research-package.v1","fda_documents":6,"engineering_verification":9,"rd_questions":4,"boundaries":4}；媒体资产 12
 - 不确定项：unknowns=10, conflicts=3, open_items=0, status=—
 - 前端可读：bench_tests, clinical_trials, competitor_landscape_notes, competitors, components, components_materials, conflicts, coverage_matrix, data_conflicts, fda_documents, indications, maude, media_index, original_pdfs, patents, publications, recalls, regulatory, regulatory_s007, research_package, sources, specifications, technology_principle, technology_timeline, unknowns, workflow
-- API：/api/radar/flagship?query=00191506043148 · /api/devices/00191506043148
+- API：/api/radar/flagship?query=00191506043148 · /api/radar/device?query=00191506043148 · page=/flagship/farawave-31mm
 
 ## 口径冲突已记录
 
 - PORTFOLIO.json 中 FARAWAVE row 的 `maude` 仍为 `not extracted`，与专项档案（broad=5665 / 31mm=862 / udi_exact=21）冲突；以专项为准并保留 `data_conflicts`。
 
-## 状态
+## 口径说明
 
-- 10/10 款均已具备 research-package-v1 + media-index（2026-12-19 20:56 CST）。
-- #1472、#1481、#1482、#1477 已合并进 main；生产部署仍 338a80d9（待 ROLE03 部署）。
-
+- 研究包/媒体索引存在性取决于当前仓库文件；未存在不伪造。
+- 本审计不包含生产部署状态；生产发布由 ROLE03 负责。
