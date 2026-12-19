@@ -57,6 +57,12 @@
 - 001B 测试 8 项通过；未改 UI/localStorage/prefs schema。覆盖提升来自更宽词表，不等于精度；需真实页面抽检与人工校准。
 - 合并后由 ROLE03 部署并复核。
 
+## 001B 试验分类修复（第 29 轮）
+
+- `my_radar.py::classify_event` 仅在明确结果信号时将 trial/clinical 记录归 `trial_result`；无结果记录归 `other_news`，并防止泛技术词抢主类型。
+- 真实 15 天 622 行样本：`trial_result` 129→10，`other_news` 89→208；001B 测试 10 项通过。
+- 未改 UI/localStorage/prefs schema；待 ROLE03 部署回归。
+
 ## 工程接口建议（首版）
 
 1. `PersonalizationEngine.feed(events, profile)` 返回 `{schema, mode, personal, discovery, safety_alerts, platform_feed, excluded, counts, classification_version}`。

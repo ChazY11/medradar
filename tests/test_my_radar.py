@@ -97,3 +97,27 @@ def test_extended_technology_domains_from_001a():
     all_kw = [k for dom in mr.EXTRA_TECH_DOMAINS for k in dom['keywords']]
     assert 'us' not in [k.lower() for k in all_kw]
     assert len(mr.EVENT_TYPES) == 17
+
+
+def test_trial_registry_records_are_not_mislabelled_as_results():
+    base = {'kind':'clinical','title':'Comparison of Monitoring Systems During Sleep','summary':'study protocol, no outcome reported'}
+    et, tags = mr.classify_event(base)
+    assert et != 'trial_result' and 'trial_result' not in tags
+    et2, tags2 = mr.classify_event({'kind':'trial','title':'A Study of X in Adults','summary':'enrollment changes'})
+    assert et2 == 'other_news' and 'trial_result' not in tags2
+    et3, tags3 = mr.classify_event({'kind':'clinical','title':'Trial results: primary endpoint met','summary':'Results show reduction'})
+    assert et3 == 'trial_result' and 'trial_result' in tags3
+    et4, _ = mr.classify_event({'kind':'trial','title':'Two-year follow-up results of device study','summary':''})
+    assert et4 == 'trial_result'
+
+
+def test_clinical_record_not_hijacked_by_generic_tech_words():
+    it = {'kind':'clinical','title':'A Randomized Study of Device X','summary':'研究涉及技术设计、算法优化与材料改进','analysis':'','unknown':''}
+    et, tags = mr.classify_event(it)
+    assert et == 'other_news' and 'trial_result' not in tags
+    assert 'technology_change' in tags
+    res = {'kind':'clinical','title':'Study X results','summary':'Results: primary endpoint met; 技术改进'}
+    et2, tags2 = mr.classify_event(res)
+    assert et2 == 'trial_result'
+    recall = {'kind':'clinical','title':'Study device recall','summary':'产品召回'}
+    assert mr.classify_event(recall)[0] == 'recall'

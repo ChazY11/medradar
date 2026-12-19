@@ -117,6 +117,7 @@ ADVERSE_RE = re.compile(r"不良事件|maude|死亡|伤害|injury|death|故障|m
 PATENT_RE = re.compile(r"专利|patent|权利要求", re.I)
 PAPER_RE = re.compile(r"论文|paper|journal|doi|文献|pubmed|nejm|lancet|jama", re.I)
 TRIAL_RE = re.compile(r"临床试验|clinical trial|nct\d|study|试验|入组|终点|临床研究", re.I)
+TRIAL_RESULT_RE = re.compile(r"结果|\bresults?\b|primary endpoint|met (the )?primary endpoint|topline|readout|达到主要终点|试验结果|研究结果", re.I)
 TECH_RE = re.compile(r"技术|工艺|材料|结构|设计|算法|平台|software|firmware|硅胶|传感器|钛|涂层|可降解|absorbable", re.I)
 PERF_RE = re.compile(r"性能|参数|精度|灵敏度|分辨率|准确|accuracy|sensitivity|specificity|续航|battery|latency|吞吐", re.I)
 STANDARD_RE = re.compile(r"标准|standard|iso\s*\d|iec\s*\d|指南|guideline|共识|规范", re.I)
@@ -127,7 +128,7 @@ FINANCIAL_RE = re.compile(r"财报|营收|收入|利润|股息|业绩|revenue|ea
 PRODUCT_RE = re.compile(r"发布|推出|launch|introduc|unveil|new product|新产品", re.I)
 MODEL_RE = re.compile(r"新型号|新一代|升级版|new model|next[- ]gen|next generation|版本更新|型号", re.I)
 APPROVAL_RE = re.compile(r"批准|获批|获准|注册证|生产许可证|生产许可|approval|approved|clearance|510\(k\)|pma|ce mark|mdr|authori[sz]", re.I)
-KIND_TO_EVENT = {"approval": "regulatory_approval", "clearance": "regulatory_approval", "regulatory": "other_news", "trial": "trial_result", "clinical": "research_paper", "merger": "merger", "other": "other_news"}
+KIND_TO_EVENT = {"approval": "regulatory_approval", "clearance": "regulatory_approval", "regulatory": "other_news", "trial": "other_news", "clinical": "other_news", "merger": "merger", "other": "other_news"}
 
 
 def _norm(value: Any) -> str:
@@ -194,7 +195,9 @@ def classify_event(item: Mapping[str, Any]) -> tuple[str, list[str]]:
     if ADVERSE_RE.search(text): tags.append("adverse_signal")
     if PATENT_RE.search(text): tags.append("patent")
     if PAPER_RE.search(text) or str(item.get("source") or "") in ("PubMed", "PubMed Central"): tags.append("research_paper")
-    if TRIAL_RE.search(text) or kind in ("trial", "clinical") or str(item.get("identifier") or "").upper().startswith("NCT"): tags.append("trial_result")
+    clinical_record = bool(TRIAL_RE.search(text) or kind in ("trial", "clinical") or str(item.get("identifier") or "").upper().startswith("NCT"))
+    result_signal = bool(TRIAL_RESULT_RE.search(text))
+    if clinical_record and result_signal: tags.append("trial_result")
     if TECH_RE.search(text): tags.append("technology_change")
     if PERF_RE.search(text): tags.append("performance_change")
     if STANDARD_RE.search(text): tags.append("standards")
@@ -210,6 +213,9 @@ def classify_event(item: Mapping[str, Any]) -> tuple[str, list[str]]:
     if not tags: tags = ["other_news"]
     order = ["recall", "safety_warning", "adverse_signal", "regulatory_approval", "merger", "financing", "strategic_partnership", "financial_news", "trial_result", "patent", "research_paper", "competitor_new_product", "new_product_model", "standards", "technology_change", "performance_change", "other_news"]
     uniq = [t for t in order if t in tags] + [t for t in tags if t not in order]
+    if clinical_record and not result_signal and uniq and uniq[0] in ("technology_change", "performance_change", "new_product_model", "standards", "competitor_new_product"):
+        if "other_news" in uniq: uniq.remove("other_news")
+        uniq.insert(0, "other_news")
     return uniq[0], list(dict.fromkeys(uniq))
 
 

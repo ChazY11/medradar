@@ -20,7 +20,7 @@
 
 ### 事件类型分布（行级）
 
-- 001B：regulatory_approval 183、trial_result 129、other_news 89、recall 82、merger 36、financing 36、safety_warning 19、adverse_signal 11、technology_change 10、strategic_partnership 10、financial_news 6、standards 5、competitor_new_product 4、performance_change 1、new_product_model 1。
+- 001B（第29轮修复后）：regulatory_approval 183、other_news 208、recall 82、merger 36、financing 36、safety_warning 19、adverse_signal 11、technology_change 10、strategic_partnership 10、trial_result 10、financial_news 6、standards 5、competitor_new_product 4、performance_change 1、new_product_model 1。
 - 001A：fda_510k_clearance 139、regulatory_change_other 79、clinical_trial_status_change 127、product_recall 88、other 66、financial_report 33、financing 25、acquisition 21、fda_pma/clearance other 11、organization_people_change 10、partnership 7、paper_publication 5、guideline_update 4、clinical_trial_results 3、new_product_launch 3。
 - 差异：001A 把 510(k)、PMA、De Novo、其他监管变化拆开；001B 把 trial / clinical 都归到 trial_result，把多数批准归到 regulatory_approval。两者服务目标不同（001A 可解释研发情报，001B 用户友好标签）。
 
@@ -68,3 +68,31 @@ PYTHONPATH=. python tools/my_radar_shadow_compare.py <production-json-dir> --out
 - 覆盖提升不等于精度提升：001B 对中文关键词仍是子串匹配，且扩展词表包含 broader 关键词（AI/算法/材料/影像等）；需要页面抽检与后续人工核查。已剔除 `us` 等高风险短词。
 - 001B 测试：原有 6 项 + 第27轮企业 1 项 + 第28轮技术域 1 项 = **8 项通过**；001A 测试 26 项通过。
 - 仅改服务端目录与测试，不改 `daily.py`、`my_radar_assets.py`、localStorage/prefs schema；待 ROLE03 部署并做浏览器回归。
+
+## 第 29 轮更新：新增域命中抽检 + 001B 试验分类修复
+
+### 新增 8 域真实命中抽检（15 天生产 daily JSON，行级，含跨日重复）
+
+| 新增域 | 命中行 | 代表样本 / 说明 |
+|---|---:|---|
+| medical_imaging | 7 | A2z Radiology AI 510(k)、MRI 研究；GE HealthCare 人事新闻因摘要含“磁共振”命中 |
+| endoscopy_minimally_invasive | 14 | 内镜减重、结肠镜 AI、Olympus 胃镜召回、KARL STORZ 视频内镜 |
+| surgical_robotics | 27 | J&J Monarch、MicroPort TiRobot、Blue Belt CORI、手术机器人新闻 |
+| infusion_life_support | 12 | B.Braun Infusomat、胰岛素泵安全警示；IABP 因摘要含“生命支持”命中 |
+| emergency_defibrillation | 3 | COMPACT BVM 复苏器（摘要含“急救”） |
+| medical_software_ai | 44 | RSNA AI 放射报告、网络安全、软件类 510(k) |
+| rehabilitation_home | 16 | 步态康复、外骨骼、睡眠监测；Shockwave 因摘要“康复”命中 |
+| materials_implants | 28 | 植入式 CGM、IOL、骨科植入物、可降解材料 |
+
+抽检结论：命中都能追溯到原文关键词，暂未发现必须删除的确定性硬错误；但 001B 的域标签是**粗粒度主题标签**，如 IABP/BVM 被“生命支持/急救”归入相关域，不能当作精确产品分类；后续仍应人工抽检。
+
+### 001B 事件分类修复：试验登记不再被误标为“出现临床试验结果”
+
+- 修复前：`kind in ('trial','clinical')` 或 NCT/试验关键词一律打 `trial_result`，导致 129/622 行被标为“出现临床试验结果”。
+- 修复后：
+  - 仅当文本含明确结果信号（results/结果/primary endpoint met/达到主要终点/topline/readout 等）时打 `trial_result`；
+  - 无结果信号的 trial/clinical 记录主类型归 `other_news`，同时保留技术/性能等辅助标签用于筛选；
+  - 抑制“技术/设计/算法/材料”泛词把无结果试验记录抢成 `technology_change`。
+- 真实样本行级变化：`trial_result` **129 → 10**；`other_news` **89 → 208**；`technology_change` 10（未被泛词抬高），`performance_change` 1、`new_product_model` 1。
+- 001B 测试：新增试验登记/结果/召回回归测试，合计 **10 项全部通过**；001A 测试 26 项通过。
+- 未改 UI、localStorage、prefs schema；待 ROLE03 部署并做浏览器回归。
