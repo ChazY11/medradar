@@ -148,3 +148,14 @@ def test_products_index_is_frontend_ready():
     assert all(r["has_research_package"] and r["has_media_index"] and r["media_assets"] > 0 for r in rows)
     fw = next(r for r in rows if r["slug"] == "FARAWAVE-01")
     assert fw["specs_count"] == 15 and fw["sources"] == 29 and fw["research_package"]["rd_questions"] == 4
+
+
+def test_payload_etag_and_cache_headers():
+    a = {"b": 2, "a": 1}
+    b = {"a": 1, "b": 2}
+    c = {"a": 1, "b": 3}
+    assert fe.payload_etag(a) == fe.payload_etag(b)
+    assert fe.payload_etag(a) != fe.payload_etag(c)
+    h = fe.cache_headers(a)
+    assert h["ETag"].startswith('W/"') and h["Cache-Control"] == "public, max-age=60"
+    assert fe.cache_headers(c)["ETag"] != h["ETag"]

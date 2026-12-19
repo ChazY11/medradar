@@ -7,6 +7,7 @@ verification_status, scope, observed_at.
 """
 from __future__ import annotations
 
+import hashlib
 import html
 import json
 import os
@@ -966,4 +967,14 @@ def audit_flagship(explicit_dir: str | Path | None = None, explicit_aliases: str
     return out
 
 
-__all__ = ["resolve_flagship", "resolve_for_payload", "list_products", "data_dir", "aliases_path", "render_flagship_html", "render_flagship_summary", "load_aliases", "audit_flagship", "SCHEMA", "SCHEMA_RESOLUTION"]
+def payload_etag(payload: Any) -> str:
+    """Stable weak ETag for a JSON-serializable flagship payload (key order independent)."""
+    raw = json.dumps(payload, ensure_ascii=False, sort_keys=True, default=str).encode("utf-8")
+    return 'W/"' + hashlib.sha256(raw).hexdigest()[:24] + '"'
+
+
+def cache_headers(payload: Any, max_age: int = 60) -> dict[str, str]:
+    return {"ETag": payload_etag(payload), "Cache-Control": f"public, max-age={int(max_age)}"}
+
+
+__all__ = ["resolve_flagship", "resolve_for_payload", "list_products", "data_dir", "aliases_path", "render_flagship_html", "render_flagship_summary", "load_aliases", "audit_flagship", "payload_etag", "cache_headers", "SCHEMA", "SCHEMA_RESOLUTION"]
