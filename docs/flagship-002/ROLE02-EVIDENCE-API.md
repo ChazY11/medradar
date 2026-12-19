@@ -39,3 +39,10 @@ Schema: `medradar.flagship.evidence.v1`（resolved payload）/ `medradar.flagshi
 - 08/09/10 尚无 ROLE01 研究包；7/10 已有（含 EVOQUE）。
 - 本 PR 只读 JSON，无 DB 写入/迁移；生产发布由 ROLE03 负责。
 - `/flagship` 页面/重定向由 #1462 提供；本 API 与之共享产品身份但不替代其前端渲染。
+
+## 生产路由实测（2026-12-19 21:05 CST，部署 89529433）
+
+- 生产规范可用端点（均 200）：`/api/radar/flagship?query=...`、`/api/radar/flagship/products`、`/api/radar/flagship/audit`、`/api/radar/device?query=...`（含 `flagship`）。
+- 顶层 `/api/flagship/*` 与 `/api/devices*` 在生产返回 404：生产进程 `medradar.product.web`（8787 旧 workbench / 8791 新雷达）由反向代理按路径分流；`/api/*` 落到旧 workbench，未包含新端点。代码中 `/api/flagship/*` 已存在，若前端需要顶层路径，需 ROLE03 将 `/api/flagship/*` 代理至新雷达服务（8791）。
+- 生产页面：`/flagship/farawave-31mm` 首次冷启动可能短暂 502（实测约 7.2s 后重试 200，随后 0.2s）；`/device?query=P230030` 200 且包含旗舰证据区块；`/device?query=00191506043148` 303 重定向到 FARAWAVE 档案页。
+- 只读整合探针：`tools/flagship_live_check.py`（15 项检查，当前 15/15 通过）。
