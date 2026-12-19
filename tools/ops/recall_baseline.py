@@ -121,17 +121,23 @@ def search(connection: sqlite3.Connection, event: dict) -> dict:
     a fast discovery, and it no longer enters the median.
     """
     date = _moment(event["date"] + "T00:00:00Z")
-    rows = connection.execute(
+    # Corpus-wide means **every** row. Both scans used to read `ORDER BY <observed> LIMIT 400000` into
+    # `.fetchall()`: past 400,000 rows the ascending limit keeps the **oldest** rows and silently drops the
+    # newest ones - and a dropped hit is printed as 「未发现」, which is a coverage claim, not a query note.
+    # Measured on a synthetic ledger 2026-12-20: 400,000 filler observations from 2020 plus one Masimo Rad-97
+    # recall (event_at 2024-02-20, first_observed_at 2024-02-25, sample date 2024-05-01) printed `found 0 /
+    # missed 1 / discovery_rate 0.0`; with the cap removed it prints `found 1 / discovery_rate 1.0 / 5.0 天`.
+    # The cursor is iterated instead of fetched so removing the cap does not load the ledger into memory;
+    # `observation.first_observed_at` is indexed (`ix_obs_first_observed`), so no sort is needed either.
+    hits = [record for record in (dict(row) for row in connection.execute(
         "SELECT observation_id, source, title, first_observed_at, event_at, published_at"
-        " FROM observation ORDER BY first_observed_at LIMIT 400000").fetchall()
-    hits = [dict(row) for row in rows
-            if _matched(row["title"], event["company_any"], event["product_any"])]
+        " FROM observation ORDER BY first_observed_at"))
+        if _matched(record["title"], event["company_any"], event["product_any"])]
 
-    events = connection.execute(
+    event_hits = [record for record in (dict(row) for row in connection.execute(
         "SELECT event_id, event_type, title, first_detected_at, event_date"
-        " FROM intel_event ORDER BY first_detected_at LIMIT 400000").fetchall()
-    event_hits = [dict(row) for row in events
-                  if _matched(row["title"], event["company_any"], event["product_any"])]
+        " FROM intel_event ORDER BY first_detected_at"))
+        if _matched(record["title"], event["company_any"], event["product_any"])]
 
     candidates: list[dict] = []
     for hit in hits:
