@@ -27,3 +27,9 @@ def test_round52_hero_image_preload_attributes():
     html=F.product_html(F._load('FARAWAVE-01'))
     assert 'rel="preload"' in html and 'fetchpriority="high"' in html
     assert 'width="1302" height="1302"' in html
+
+
+def test_round54_parameter_filter_and_original_buttons():
+    html=F.product_html(F._load('FARAWAVE-01'))
+    assert 'data-speccat' in html and 'fp-spec-count' in html
+    assert '打开原始文件 S04' in html and '打开原始文件 S05' in html

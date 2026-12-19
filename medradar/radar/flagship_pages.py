@@ -305,7 +305,13 @@ def _spec_category(parameter):
 def _specs_table(data):
     specs = data.get("specifications") or []
     if not specs: return '<p class="fp-muted">公开参数尚未整理，详见证据中心。</p>'
-    out=['<div class="fp-table-wrap"><table class="fp-table"><thead><tr><th>参数</th><th>公开值</th><th>适用范围/条件</th><th>证据</th></tr></thead><tbody>']
+    cats=[]
+    for s in specs:
+        if isinstance(s,dict):
+            c=_spec_category(str(s.get("parameter") or ""))
+            if c not in cats: cats.append(c)
+    bar='<div class="fp-filter" role="group" aria-label="参数分类"><button type="button" data-speccat="all" aria-pressed="true">全部</button>'+''.join(f'<button type="button" data-speccat="{_e(c)}" aria-pressed="false">{_e(c)}</button>' for c in cats)+'<span class="fp-filter-count" id="fp-spec-count"></span></div>'
+    out=[bar,'<div class="fp-table-wrap"><table class="fp-table"><thead><tr><th>参数</th><th>公开值</th><th>适用范围/条件</th><th>证据</th></tr></thead><tbody>']
     for s in specs:
         if not isinstance(s, dict): continue
         pn, vv, uu, ex, en = _spec_cn(s)
@@ -318,7 +324,7 @@ def _specs_table(data):
         exline = (f'<br><span class="fp-small">{_e(ex)}</span>') if ex else ''
         cat = _spec_category(pn)
         enline = (f'<br><span class="fp-small">English: {_e(en)}</span>') if en else ''
-        out.append(f'<tr><td class="v"><span class="fp-small">{_e(cat)}</span><br>{_e(pn)}{enline}</td><td>{val}{unit}{exline}</td><td>{_e(s.get("applies_to") or "—")}<br><span class="fp-small">{_e(s.get("condition") or "")}</span></td><td>{ev}</td></tr>')
+        out.append(f'<tr class="fp-spec-row" data-speccat="{_e(cat)}"><td class="v"><span class="fp-small">{_e(cat)}</span><br>{_e(pn)}{enline}</td><td>{val}{unit}{exline}</td><td>{_e(s.get("applies_to") or "—")}<br><span class="fp-small">{_e(s.get("condition") or "")}</span></td><td>{ev}</td></tr>')
     out.append('</tbody></table></div><p class="fp-note">每行“查看证据”包含原始值、适用型号、条件、来源与证据等级；来源编号可跳转到下方原始证据中心。未公开项不填入推测数值。</p>')
     return "".join(out)
 
@@ -371,11 +377,22 @@ def _timeline(data):
     date_note = '<p class="fp-note">时间轴按公开记录的发生/批准/发布日期排列；MedRadar 收录日期与原始发生日期分开标注。公告日期、批准日期与召回发起日期不混用。</p>'
     return '<ul class="fp-timeline">' + ("".join(out) or '<li><time>—</time><div>暂无结构化时间轴记录</div></li>') + '</ul>' + date_note
 
+def _orig_buttons(data, ids):
+    urls={str(s.get("id")):str(s.get("url")) for s in (data.get("sources") or []) if isinstance(s,dict) and str(s.get("url") or "").startswith(("http://","https://"))}
+    out=[]
+    seen=set()
+    for sid in ids:
+        if sid in seen: continue
+        seen.add(sid)
+        if sid in urls:
+            out.append(f'<a class="fp-btn fp-btn--ghost" href="{_e(urls[sid])}" target="_blank" rel="noopener noreferrer">打开原始文件 {_e(sid)} ↗</a>')
+    return ('<div class="fp-actions" style="margin-top:10px">'+''.join(out)+'</div>') if out else ''
+
 def _premarket(data):
     out=[]
     for p in data.get("premarket_verification") or []:
         if isinstance(p, dict): out.append(f'<div class="fp-card"><h3>{_e(p.get("category") or "验证")}</h3><p>{_e(p.get("evidence") or "—")}</p><p class="fp-small">等级 {_e(p.get("grade") or "—")} · {_e(p.get("status") or "—")}</p></div>')
-    return '<div class="fp-grid">' + ("".join(out) or '<p class="fp-muted">尚未整理。</p>') + '</div>'
+    return '<div class="fp-grid">' + ("".join(out) or '<p class="fp-muted">尚未整理。</p>') + '</div>' + _orig_buttons(data, ["S04","S05"])
 
 def _trials(data):
     out=[]
@@ -383,7 +400,10 @@ def _trials(data):
         if not isinstance(t, dict): continue
         eff=t.get("primary_effectiveness") or {}; saf=t.get("primary_safety") or {}
         out.append(f'<div class="fp-card"><h3>{_e(t.get("acronym") or t.get("nct") or "试验")} · {_e(t.get("nct") or "")}</h3><p>{_e(t.get("title") or "")}</p><p><b>设计</b>：{_e(t.get("design") or "—")}</p><p><b>入组</b>：{_e(t.get("enrollment") or "—")} · <b>状态</b>：{_e(t.get("status") or "—")}</p><p><b>主要有效性</b>：{_e(eff.get("result") or eff.get("endpoint") or "—")}</p><p><b>主要安全性</b>：{_e(saf.get("endpoint") or "—")} {_e(saf.get("events") or saf.get("result") or "")}</p><p class="fp-small">局限：{_e(_clean(t.get("limitations") or "—"))} · 来源 {_src_links(_clean(t.get("sources") or ""), data)}</p></div>')
-    return '<div class="fp-grid">' + ("".join(out) or '<p class="fp-muted">暂无临床研究记录。</p>') + '</div>'
+    ids=[]
+    for trial in data.get("clinical_trials") or []:
+        if isinstance(trial, dict): ids += re.findall(r"S\d{2}", _clean(trial.get("sources") or ""))
+    return '<div class="fp-grid">' + ("".join(out) or '<p class="fp-muted">暂无临床研究记录。</p>') + '</div>' + _orig_buttons(data, ids)
 
 def _literature(data):
     out=[]
@@ -552,6 +572,14 @@ PRODUCT_JS = r'''<script>
   }
   fbtns.forEach(function(b){ b.addEventListener('click',function(){setFilter(b.dataset.ev);}); });
   setFilter('all');
+  var sbtns=root.querySelectorAll('[data-speccat]'); var srows=root.querySelectorAll('.fp-spec-row'); var scount=document.getElementById('fp-spec-count');
+  function setSpec(cat){
+    sbtns.forEach(function(b){b.setAttribute('aria-pressed', b.dataset.speccat===cat?'true':'false');});
+    var n=0; srows.forEach(function(el){ var on=cat==='all'||el.dataset.speccat===cat; el.hidden=!on; if(on)n++; });
+    if(scount) scount.textContent='显示 '+n+' / '+srows.length+' 项';
+  }
+  sbtns.forEach(function(b){ b.addEventListener('click',function(){setSpec(b.dataset.speccat);}); });
+  setSpec('all');
 })();
 </script>'''
 
