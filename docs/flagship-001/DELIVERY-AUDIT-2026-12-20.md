@@ -150,3 +150,9 @@
 - 交接脚本：**products=10、json_files=35、md_files=91、relative_links=193、errors=0**。
 - 20 份中英文出版稿的来源页脚链接已计入并通过；无新断链。
 - 边界：结构/路径检查通过；事实真伪与医学质量仍需人工审阅；生产未改。
+
+## 22. Evita datasheet 后续同步（2026-12-20）
+
+- Evita V800 研究包新增 5 条 datasheet 页级 key_parameters（15→20）；`FLAGSHIP-002.portfolio-index-v1.json` 的 Evita `metrics.key_parameters` 同步更新为 20。
+- 其他 metrics（media_assets=9、rd_questions=3、unknowns=6、conflicts=4、boundaries=5 等）与 validation 保持正确；未改其他产品。
+- 边界：新增参数为官方 datasheet C 级厂商资料，不替代临床/监管 A 级证据。
