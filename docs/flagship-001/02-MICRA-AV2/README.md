@@ -31,5 +31,8 @@
 - MAUDE 品牌 `Micra AV2` total 3,438：Death 200、Injury 1,358、Malfunction 1,880；不是故障率/因果；抽样前100条型号 MC2AVR1 89/MC2AVR1-DELSYS 11。
 - 召回命中 Z-2127-2025/Z-2128-2025 为 SmartSync 软件错误 electrical reset 显示更正（组件含 Micra VR2 AV2 application D00U022），不是 AV2 植入本体召回。详见 postmarket-maude-recall.md。
 
-## 5. 下一轮
+## 5. IFU/规格（2026-12-19 片段）
+- 官方产品页片段：体积 0.8mL、质量1.75g、长度25.9mm、外径6.7mm/20.1Fr、电池Lithium-hybrid CFx silver vanadium oxide；官方规格片段：SureScan ≤3T incl low-field MRI；完整 IFU PDF 获取被 403/1105 拒绝，C级待人工复核。详见 ifu-specs.md。
+
+## 6. 下一轮
 优先取得 P150033/S161 FDA 原始文件与 Micra AV2 IFU，建立适应证、临床与工程验证证据链；然后补齐 MAUDE/召回/专利/竞品。

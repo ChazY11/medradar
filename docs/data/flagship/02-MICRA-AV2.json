@@ -1,6 +1,6 @@
 {
   "schema_version": "flagship-001.product.v1",
-  "generated_at": "2026-12-19T08:20:00Z",
+  "generated_at": "2026-12-19T08:30:00Z",
   "product_id": "FLAGSHIP-001-02",
   "title_zh": "Medtronic Micra AV2 无导线起搏器",
   "title_en": "Medtronic Micra AV2 Transcatheter Pacing System",
@@ -76,14 +76,16 @@
   ],
   "open_items": [
     "full 20-dim longitudinal dossier",
-    "IFU/MRI conditional conditions and full specifications",
     "US vs non-US commercialization/configuration details",
     "bench/engineering verification, postmarket MAUDE, recalls, patents, competitors",
     "is_combination_product field context",
     "Micra AV2-specific clinical outcomes (none established in this review; ongoing EMAV2 and DANCE AFIB)",
     "S161 supplement SSED/approval letter (conventional FDA PDF paths returned 404; openFDA record used)",
     "Micra AV2 UDI/REF-specific MAUDE case-level review (brand-level total 3438)",
-    "AV2-specific recall field verification beyond SmartSync software component"
+    "AV2-specific recall field verification beyond SmartSync software component",
+    "Micra AV2 IFU/reference manual original text (Medtronic PDF access denied / web_fetch 403)",
+    "MRI conditions exact field strength/scan conditions from manual",
+    "full indication sentence and contraindications from official IFU"
   ],
   "sources": [
     {
@@ -157,6 +159,38 @@
       "publisher": "FDA openFDA",
       "grade": "B",
       "note": "Z-2127-2025 and Z-2128-2025 SmartSync software correction (includes Micra VR2 AV2 application D00U022); Z-2492/2493 legacy Micra MC1VR01 not AV2"
+    },
+    {
+      "id": "M10",
+      "title": "Medtronic official Micra AV2 product page — ordering/specification table (search snippet)",
+      "url": "https://www.medtronic.com/en-sg/healthcare-professionals/products/cardiac-rhythm/pacing-systems/pacemakers/micra-av2-leadless-pacemaker.html",
+      "publisher": "Medtronic (vendor)",
+      "grade": "C",
+      "note": "Snippet: MC2AVR1; Volume 0.8 mL, Mass 1.75 g, Length 25.9 mm, Outer diameter 6.7 mm/20.1 Fr, Battery Lithium-hybrid CFx silver vanadium oxide"
+    },
+    {
+      "id": "M11",
+      "title": "Medtronic official indications snippet — Micra AV2 MC2AVR1 VDD pacing",
+      "url": "https://www.medtronic.com/en-us/healthcare-professionals/specialties/electrophysiology/therapies-procedures/bradyarrhythmia-management/resources/micra-pacemakers-pr-toolkit.html",
+      "publisher": "Medtronic (vendor)",
+      "grade": "C",
+      "note": "Snippet: Micra AV2 MC2AVR1 indicated for VDD pacing when dual chamber transvenous pacing system considered poor option/not necessary and RV transcatheter pacing system promoting AV synchrony at rest acceptable; full conditions pending"
+    },
+    {
+      "id": "M12",
+      "title": "Medtronic Micra AV2 spec sheet — SureScan ≤3T snippet",
+      "url": "https://www.medtronic.com/content/dam/medtronic-wide/public/asia-pacific/india/products/cardiac-vascular/cardiac-rhythm/pacing-systems/micra-av2-spec-sheet.pdf",
+      "publisher": "Medtronic (vendor)",
+      "grade": "C",
+      "note": "Search snippet: SureScan technology approved for ≤3T, including low-field MRI; full PDF fetch blocked (1105 bytes)"
+    },
+    {
+      "id": "M13",
+      "title": "Medtronic official Micra AV2/VR2 page — longevity claim snippet",
+      "url": "https://www.medtronic.com/in-en/healthcare-professionals/products/cardiac-rhythm/pacemakers/micra-av2-vr2-leadless-pacemakers.html",
+      "publisher": "Medtronic (vendor)",
+      "grade": "C",
+      "note": "Snippet: projected median longevity nearly 16–17 years; >80% patients only need one device for life; vendor claim"
     }
   ],
   "coverage_matrix": [
@@ -253,5 +287,69 @@
       "M08",
       "M09"
     ]
-  }
+  },
+  "indications_partial": {
+    "text": "Micra AV2 Model MC2AVR1 is indicated for VDD pacing in patients when a dual chamber transvenous pacing system is considered a poor option or not deemed necessary for effective therapy, and when a right ventricular transcatheter pacing system promoting AV synchrony at rest is acceptable. Conditions w... (snippet truncated)",
+    "source": "Medtronic official page/portfolio brochure search snippet",
+    "grade": "C",
+    "status": "partial quote; full sentence/conditions pending IFU access"
+  },
+  "specifications": [
+    {
+      "parameter": "Volume",
+      "value": "0.8",
+      "unit": "mL",
+      "source": "M10",
+      "grade": "C",
+      "status": "vendor official-page snippet"
+    },
+    {
+      "parameter": "Mass",
+      "value": "1.75",
+      "unit": "g",
+      "source": "M10",
+      "grade": "C",
+      "status": "vendor official-page snippet"
+    },
+    {
+      "parameter": "Length",
+      "value": "25.9",
+      "unit": "mm",
+      "source": "M10",
+      "grade": "C",
+      "status": "vendor official-page snippet"
+    },
+    {
+      "parameter": "Outer diameter",
+      "value": "6.7 mm / 20.1 Fr",
+      "unit": "mm / Fr",
+      "source": "M10",
+      "grade": "C",
+      "status": "vendor official-page snippet"
+    },
+    {
+      "parameter": "Battery chemistry",
+      "value": "Lithium-hybrid CFx silver vanadium oxide",
+      "unit": "",
+      "source": "M10",
+      "grade": "C",
+      "status": "vendor official-page snippet"
+    },
+    {
+      "parameter": "SureScan MRI",
+      "value": "approved for ≤3T, including low-field MRI",
+      "unit": "T",
+      "source": "M12",
+      "grade": "C",
+      "status": "vendor official-page snippet; full MRI conditions manual not retrieved"
+    },
+    {
+      "parameter": "Projected median longevity",
+      "value": "nearly 16–17 years (Micra AV2/VR2; >80% patients one device for life)",
+      "unit": "years",
+      "source": "M13",
+      "grade": "C",
+      "status": "vendor claim; model/algorithm/usage dependent; not AV2-specific published clinical outcome"
+    }
+  ]
 }
