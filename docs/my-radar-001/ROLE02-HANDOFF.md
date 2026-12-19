@@ -51,6 +51,12 @@
 - 001B 原测试 6 项 + 新增回归 1 项 = 7 项通过；未改 `daily.py`、`my_radar_assets.py`、localStorage/prefs schema。
 - 合并后由 ROLE03 部署并在真实页面复核企业选择器/推荐结果。
 
+## 001B 技术域扩充（第 28 轮）
+
+- 已新增 `medradar/radar/my_radar_domains.py` 并在 `my_radar.py` 中 `TECH_DOMAINS.extend(EXTRA_TECH_DOMAINS)`；原 11 域 ID 保持不变，总 19 域。
+- 001B 测试 8 项通过；未改 UI/localStorage/prefs schema。覆盖提升来自更宽词表，不等于精度；需真实页面抽检与人工校准。
+- 合并后由 ROLE03 部署并复核。
+
 ## 工程接口建议（首版）
 
 1. `PersonalizationEngine.feed(events, profile)` 返回 `{schema, mode, personal, discovery, safety_alerts, platform_feed, excluded, counts, classification_version}`。

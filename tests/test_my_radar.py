@@ -83,3 +83,17 @@ def test_extended_company_catalog_from_001a():
     assert mr.map_company_ids({'company':'United Imaging Healthcare'}, mr.build_company_catalog([])) == ['united_imaging']
     assert '强生' not in [a for c in mr.EXTRA_COMPANY_CATALOG for a in c['aliases']]
     assert '微创' not in [a for c in mr.EXTRA_COMPANY_CATALOG for a in c['aliases']]
+
+
+def test_extended_technology_domains_from_001a():
+    ids = [d['id'] for d in mr.TECH_DOMAINS]
+    assert len(ids) == len(set(ids)) and len(ids) >= 19
+    for did in ('medical_imaging','endoscopy_minimally_invasive','surgical_robotics','infusion_life_support','emergency_defibrillation','medical_software_ai','rehabilitation_home','materials_implants'):
+        assert did in ids
+    d, tech, labels = mr.match_domains({'title':'Surgical robot platform with AI imaging','summary':'手术机器人辅助手术与影像导航'})
+    assert 'surgical_robotics' in d
+    d2, _, _ = mr.match_domains({'title':'Infusion pump and enteral feeding system','summary':'输注泵 肠内营养'})
+    assert 'infusion_life_support' in d2
+    all_kw = [k for dom in mr.EXTRA_TECH_DOMAINS for k in dom['keywords']]
+    assert 'us' not in [k.lower() for k in all_kw]
+    assert len(mr.EVENT_TYPES) == 17

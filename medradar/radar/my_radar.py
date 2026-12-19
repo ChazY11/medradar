@@ -12,6 +12,7 @@ import re
 import unicodedata
 from typing import Any, Iterable, Mapping, Sequence
 from .my_radar_companies import EXTRA_COMPANY_CATALOG
+from .my_radar_domains import EXTRA_TECH_DOMAINS
 
 DATA_SCHEMA = "medradar.myradar.data.v1"
 PREFS_SCHEMA_VERSION = 1
@@ -75,6 +76,8 @@ TECH_DOMAINS: list[dict[str, Any]] = [
     {"id": "sensors", "label": "医疗传感器", "keywords": ["传感器", "sensor", "wearable", "可穿戴", "监测贴片", "柔性电子"], "children": []},
     {"id": "other_domain", "label": "其他领域", "keywords": [], "children": []},
 ]
+
+TECH_DOMAINS.extend(EXTRA_TECH_DOMAINS)
 
 # User-facing event types (natural Chinese, no internal enum exposed to the user).
 EVENT_TYPES: list[dict[str, str]] = [
