@@ -1,0 +1,338 @@
+r"""FLAGSHIP-001 evidence gate: every citation that names a source must resolve.
+
+`docs/flagship-001/CONTROL.md` §8 states the rule the flagship dossiers rest on: 「所有事实有来源与
+核验状态；无来源不写成事实」. `tools/flagship_evidence_check.py` turns that sentence into a check that
+runs in one second on the three files under `docs/data/flagship/`:
+
+    $ python tools/flagship_evidence_check.py
+    docs/data/flagship/02-MICRA-AV2.json   sources=13 … graded=21  schema=10/28
+      warn W002 … missing: indications, system_components, …
+      warn W003 … not in SCHEMA.md v0.1: clinical_evidence_status, postmarket, udi, …
+    docs/data/flagship/FARAWAVE-01.json    sources=25 … graded=64  schema=28/28
+      warn W001 .system_components[5].source: token 'S003' … reads like a source id
+    docs/data/flagship/candidates-02-10.json  kind=candidates  sources=0  candidates=9
+    3 file(s), 0 fail, 7 warn                              exit 0
+
+Two numbers in that output were wrong when the tool first ran (both fixed here, both measured):
+
+* `candidates=9`, `graded=21`, `schema=10/28` were **absent**: `check_file` set the helpers'
+  counters on `report.counts` and then overwrote the dict with `report.counts = counts`, so only
+  the warning text carried the numbers. A summary that drops its own counters is the kind of
+  quiet lie the gate exists to catch.
+* `candidates-02-10.json` failed `F004` for having no `sources` list — but `sources` is a
+  SCHEMA.md v0.1 **product** section, and the candidates screen states its queries in one prose
+  `source` line. The rule was applied to a file the schema never required it of. A candidates
+  file that *does* declare `sources` is still validated.
+
+The tests below pin both the live dossiers and the fail/warn boundaries with synthetic files, so a
+future edit to the gate cannot pass by declaring everything a warning.
+"""
+
+from __future__ import annotations
+
+import json
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+TOOL = ROOT / "tools" / "flagship_evidence_check.py"
+LIVE = ROOT / "docs" / "data" / "flagship"
+
+
+def _run(*args: str) -> tuple[int, str]:
+    result = subprocess.run(
+        [sys.executable, "-X", "utf8", str(TOOL), *args],
+        capture_output=True,
+        text=True,
+        cwd=str(ROOT),
+    )
+    return result.returncode, (result.stdout or "") + (result.stderr or "")
+
+
+def _run_json(directory: Path) -> tuple[int, dict]:
+    code, out = _run("--dir", str(directory), "--json")
+    return code, json.loads(out)
+
+
+def _product(**overrides):
+    doc = {
+        "schema_version": "flagship-001.product.v1",
+        "product_id": "FLAGSHIP-001-99",
+        "generated_at": "2026-12-19T00:00:00Z",
+        "title_zh": "测试产品",
+        "title_en": "Test product",
+        "identity": {"manufacturer": "Example", "source": "S01"},
+        "sources": [
+            {
+                "id": "S01",
+                "title": "openFDA PMA",
+                "url": "https://api.fda.gov/device/pma.json",
+                "publisher": "FDA",
+                "type": "pma_registry",
+                "evidence_grade": "A",
+            }
+        ],
+    }
+    doc.update(overrides)
+    return doc
+
+
+def _write(directory: Path, name: str, doc) -> Path:
+    path = directory / name
+    path.write_text(json.dumps(doc, ensure_ascii=False, indent=1), encoding="utf-8")
+    return path
+
+
+# --------------------------------------------------------------------------- live dossiers
+
+
+def test_the_live_dossiers_pass_the_gate_with_the_real_counters():
+    code, out = _run()
+    assert code == 0, out
+    assert "3 file(s), 0 fail" in out
+    # The counters that check_file used to throw away.
+    assert "graded=21" in out and "schema=10/28" in out
+    assert "graded=64" in out and "schema=28/28" in out
+    assert "candidates=9" in out
+
+
+def test_the_live_report_names_the_two_real_weaknesses():
+    """S003/S007 mixed into a citation list, and Micra's 18 missing sections - as warns."""
+    code, out = _run()
+    assert code == 0
+    assert "W001 .system_components[5].source: token 'S003'" in out
+    assert "W001 .system_components[5].source: token 'S007'" in out
+    assert "W002 schema coverage 10/28 sections" in out
+    assert "W003 top-level keys not in SCHEMA.md v0.1: clinical_evidence_status" in out
+
+
+# --------------------------------------------------------------------------- F00x failures
+
+
+def test_a_product_dossier_without_sources_fails_F004(tmp_path):
+    doc = _product()
+    del doc["sources"]
+    _write(tmp_path, "p.json", doc)
+    code, out = _run("--dir", str(tmp_path))
+    assert code == 1, out
+    assert "FAIL F004" in out and "sources is NoneType" in out
+
+
+def test_a_candidates_file_is_not_failed_for_having_no_source_id_table(tmp_path):
+    doc = {
+        "schema_version": "flagship-001.candidates.v1",
+        "generated_at": "2026-12-19T07:40:00Z",
+        "source": "openFDA PMA/510(k) queries",
+        "candidates": [{"id": "02", "name": "Example", "status": "regulatory_anchor_locked"}],
+    }
+    _write(tmp_path, "c.json", doc)
+    code, out = _run("--dir", str(tmp_path))
+    assert code == 0, out
+    assert "FAIL" not in out
+    assert "candidates=1" in out
+
+
+def test_a_candidates_file_that_declares_sources_still_has_them_validated(tmp_path):
+    doc = {
+        "schema_version": "flagship-001.candidates.v1",
+        "generated_at": "2026-12-19T07:40:00Z",
+        "sources": [{"id": "S01"}, {"id": "S01"}],
+        "candidates": [{"id": "02", "name": "Example", "status": "regulatory_anchor_locked"}],
+    }
+    _write(tmp_path, "c.json", doc)
+    code, out = _run("--dir", str(tmp_path))
+    assert code == 1, out
+    assert "FAIL F004 duplicate source ids: S01" in out
+
+
+def test_a_candidate_without_id_name_or_status_fails_F008(tmp_path):
+    doc = {
+        "schema_version": "flagship-001.candidates.v1",
+        "generated_at": "2026-12-19T07:40:00Z",
+        "candidates": [
+            {"id": "02", "name": "Example", "status": "locked"},
+            {"id": "03", "name": "No status"},
+        ],
+    }
+    _write(tmp_path, "c.json", doc)
+    code, out = _run("--dir", str(tmp_path))
+    assert code == 1, out
+    assert "FAIL F008 candidates[1] has no status" in out
+
+
+def test_a_citation_shaped_like_a_source_id_but_absent_fails_F006(tmp_path):
+    doc = _product(
+        specifications=[{"parameter": "sheath length", "value": "74 cm", "source": "S02"}]
+    )
+    _write(tmp_path, "p.json", doc)
+    code, out = _run("--dir", str(tmp_path))
+    assert code == 1, out
+    assert "FAIL F006 .specifications[0].source" in out
+    assert "'S02'" in out
+
+
+def test_a_dangling_citation_points_at_the_file_that_defines_the_id(tmp_path):
+    _write(tmp_path, "a.json", _product())
+    _write(
+        tmp_path,
+        "b.json",
+        _product(
+            product_id="FLAGSHIP-001-98",
+            sources=[{"id": "S02", "title": "SSED", "evidence_grade": "A"}],
+            specifications=[{"parameter": "p", "value": "v", "source": "S01"}],
+        ),
+    )
+    code, out = _run("--dir", str(tmp_path))
+    assert code == 1, out
+    assert "(that id exists in a.json)" in out
+
+
+def test_a_grade_without_an_A_to_E_letter_fails_F007(tmp_path):
+    doc = _product(identity={"manufacturer": "Example", "grade": "strong", "source": "S01"})
+    _write(tmp_path, "p.json", doc)
+    code, out = _run("--dir", str(tmp_path))
+    assert code == 1, out
+    assert "FAIL F007 .identity.grade" in out
+    assert "carries no A-E letter" in out
+
+
+def test_an_honest_unrated_marker_is_counted_and_not_failed(tmp_path):
+    doc = _product(
+        identity={"manufacturer": "Example", "grade": "pending", "source": "S01"},
+        specifications=[{"parameter": "p", "value": "v", "grade": "B/C", "source": "S01"}],
+    )
+    _write(tmp_path, "p.json", doc)
+    code, payload = _run_json(tmp_path)
+    assert code == 0, payload
+    grades = payload["files"][0]["counts"]["grades"]
+    assert grades == {"graded": 2, "unrated": 1}, grades  # sources[0].evidence_grade A + spec "B/C"
+
+
+def test_duplicate_source_ids_fail_F004(tmp_path):
+    doc = _product(
+        sources=[
+            {"id": "S01", "title": "a", "evidence_grade": "A"},
+            {"id": "S01", "title": "b", "evidence_grade": "B"},
+        ]
+    )
+    del doc["identity"]
+    _write(tmp_path, "p.json", doc)
+    code, out = _run("--dir", str(tmp_path))
+    assert code == 1, out
+    assert "FAIL F004 duplicate source ids: S01" in out
+
+
+def test_the_same_product_id_in_two_files_fails_F005(tmp_path):
+    _write(tmp_path, "a.json", _product())
+    _write(tmp_path, "b.json", _product())
+    code, out = _run("--dir", str(tmp_path))
+    assert code == 1, out
+    assert "FAIL F005 product_id 'FLAGSHIP-001-99' is declared by 2 files" in out
+
+
+def test_a_file_that_is_not_json_fails_F001(tmp_path):
+    (tmp_path / "broken.json").write_text("{not json", encoding="utf-8")
+    code, out = _run("--dir", str(tmp_path))
+    assert code == 1, out
+    assert "FAIL F001" in out
+    assert "not readable JSON" in out
+
+
+def test_a_non_object_top_level_fails_F001(tmp_path):
+    (tmp_path / "list.json").write_text("[1, 2, 3]", encoding="utf-8")
+    code, out = _run("--dir", str(tmp_path))
+    assert code == 1, out
+    assert "FAIL F001 top level is list, not an object" in out
+
+
+def test_a_bad_schema_version_and_timestamp_fail_F002_and_F003(tmp_path):
+    doc = _product(schema_version="flagship-001.product.v9.beta", generated_at="yesterday")
+    _write(tmp_path, "p.json", doc)
+    code, out = _run("--dir", str(tmp_path))
+    assert code == 1, out
+    assert "FAIL F002" in out
+    assert "FAIL F003" in out
+
+
+# --------------------------------------------------------------------------- warn boundaries
+
+
+def test_a_supplement_number_in_a_citation_list_warns_W001_and_does_not_fail(tmp_path):
+    """The real FARAWAVE shape: ``S01 S003`` - S003 is a PMA supplement, not a source id."""
+    doc = _product(
+        system_components=[{"component": "NAV catheter", "source": "S01 S003/S007", "grade": "B"}]
+    )
+    _write(tmp_path, "p.json", doc)
+    code, payload = _run_json(tmp_path)
+    assert code == 0, payload
+    warns = payload["files"][0]["warns"]
+    w001 = [w for w in warns if w["code"] == "W001"]
+    assert len(w001) == 2, w001
+    assert any("'S003'" in w["message"] for w in w001)
+    assert payload["fails"] == 0
+
+
+def test_prose_provenance_is_counted_not_resolved(tmp_path):
+    doc = _product(
+        identity={"manufacturer": "Example", "source": "openFDA UDI"},
+        coverage_matrix=[{"source": "FDA PMA registry", "status": "covered", "grade": "A"}],
+    )
+    _write(tmp_path, "p.json", doc)
+    code, payload = _run_json(tmp_path)
+    assert code == 0, payload
+    prov = payload["files"][0]["counts"]["provenance"]
+    assert prov["files"] == 2, prov  # identity.source + coverage_matrix[0].source
+    assert any(w["code"] == "W004" for w in payload["files"][0]["warns"])
+
+
+def test_blank_provenance_is_counted_separately(tmp_path):
+    doc = _product(identity={"manufacturer": "Example", "source": "—"})
+    _write(tmp_path, "p.json", doc)
+    code, payload = _run_json(tmp_path)
+    assert code == 0, payload
+    assert payload["files"][0]["counts"]["provenance"]["blank"] == 1
+
+
+def test_schema_coverage_and_drift_are_reported_not_judged(tmp_path):
+    doc = _product(udi={"di": "00763000078645"}, postmarket={"maude": 1})
+    _write(tmp_path, "p.json", doc)
+    code, payload = _run_json(tmp_path)
+    assert code == 0, payload
+    file = payload["files"][0]
+    sections = file["counts"]["schema_sections"]
+    assert sections["total"] == 28, sections
+    assert sections["present"] == 7, sections  # schema_version, product_id, generated_at, title_zh, title_en, identity, sources
+    assert sorted(sections["extra"]) == ["postmarket", "udi"], sections
+    codes = {w["code"] for w in file["warns"]}
+    assert {"W002", "W003"} <= codes
+
+
+# --------------------------------------------------------------------------- usage / exit codes
+
+
+def test_no_json_in_the_directory_exits_2(tmp_path):
+    code, out = _run("--dir", str(tmp_path))
+    assert code == 2, out
+    assert "no JSON dossier" in out
+
+
+def test_a_missing_directory_exits_2(tmp_path):
+    code, out = _run("--dir", str(tmp_path / "nope"))
+    assert code == 2, out
+    assert "not a directory" in out
+
+
+def test_json_mode_and_text_mode_agree_on_the_live_counts():
+    code, out = _run()
+    assert code == 0
+    code_json, payload = _run_json(LIVE)
+    assert code_json == 0
+    assert payload["fails"] == 0, payload["fails"]
+    assert payload["warns"] == 7, payload["warns"]
+    assert [f["file"] for f in payload["files"]] == [
+        "docs/data/flagship/02-MICRA-AV2.json",
+        "docs/data/flagship/FARAWAVE-01.json",
+        "docs/data/flagship/candidates-02-10.json",
+    ]
+    assert "0 fail, 7 warn" in out
