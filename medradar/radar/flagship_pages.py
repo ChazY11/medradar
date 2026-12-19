@@ -123,6 +123,8 @@ _OFFICIAL_CARD_IMAGES = {
     "06-INTELLIVUE-MX850": ("/flagship/assets/intellivue-mx850-official.jpg", "Philips IntelliVue MX850 官方产品图"),
     "04-EVOQUE": ("/flagship/assets/evoque-tout.png", "Edwards EVOQUE 官方产品图"),
     "05-VOLUSON-SIGNATURE-20": ("/flagship/assets/voluson-signature-20-hero.png", "GE HealthCare Voluson Signature 20 官方产品图"),
+    "02-MICRA-AV2": ("/flagship/assets/micra-av2-official.png", "Medtronic Micra AV2 官方产品图"),
+    "08-HUGO-RAS": ("/flagship/assets/hugo-ras-system-numbered.jpg", "Medtronic Hugo RAS 官方系统产品图"),
 }
 
 def _card_visual(fid: str) -> str:
@@ -613,6 +615,8 @@ def register(router: Any) -> None:
             "evoque-tout.png": "docs/flagship-001/04-EVOQUE/assets/evoque-tout.png",
             "evoque-system-brochure.jpg": "docs/flagship-001/04-EVOQUE/assets/evoque-system-brochure.jpg",
             "voluson-signature-20-hero.png": "docs/flagship-001/05-VOLUSON-SIGNATURE-20/assets/voluson-signature-20-hero.png",
+            "micra-av2-official.png": "docs/flagship-001/02-MICRA-AV2/assets/micra-av2-official.png",
+            "hugo-ras-system-numbered.jpg": "docs/flagship-001/08-HUGO-RAS/assets/hugo-ras-system-numbered.jpg",
         }
         rel = allowed.get(name)
         if not rel:
