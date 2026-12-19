@@ -17,3 +17,9 @@
 ## 2026-12-19 21:50 更新
 
 - live-check 增至 **18 项**：新增 `audit_portfolio_images_metadata`（portfolio priority tier / publication flag / official image status 对 10/10 存在性检查）。生产 f2a68104 实测 **18/18 通过**。
+
+
+## 2026-12-19 22:10 更新
+
+- live-check 增至 **19 项**：新增 `flagship_api_etag_304`（检查 ETag、Cache-Control public 与 If-None-Match → 304）。
+- 当前生产 9fa4d458 尚未部署 #1508：实测 18/19，仅该检查提示 `no ETag header (pending deployment of #1508)`；部署 #1508 后应转绿。

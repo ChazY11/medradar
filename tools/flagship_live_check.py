@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import ssl
 import subprocess
 import time
@@ -61,6 +62,26 @@ def _get(base: str, path: str, timeout: float = 25.0) -> tuple[int, bytes, dict[
     _TIMING["last_request_ms"] = round((time.perf_counter() - _t0) * 1000, 2)
     _TIMING["last_attempts"] = attempts
     return last
+
+
+def _etag_probe(base: str) -> tuple[bool, str]:
+    url = base.rstrip("/") + "/api/radar/flagship?query=00191506043148"
+    try:
+        cp = subprocess.run(["curl", "-sS", "--max-time", "20", "-D", "-", "-o", "/dev/null", "-w", chr(10) + "__HTTP__%{http_code}", url],
+                            capture_output=True, timeout=25)
+        text = (cp.stdout or b"").decode("utf-8", "replace")
+        m = re.search(r"(?im)^etag:\s*(.+)\s*$", text)
+        cc = re.search(r"(?im)^cache-control:\s*(.+)\s*$", text)
+        code_m = re.search(r"__HTTP__(\d+)", text)
+        if not m or not code_m: return False, "no ETag header (pending deployment of #1508)"
+        etag = m.group(1).strip(); code = int(code_m.group(1))
+        cp2 = subprocess.run(["curl", "-sS", "--max-time", "20", "-o", "/dev/null", "-w", "%{http_code}", "-H", "If-None-Match: " + etag, url],
+                             capture_output=True, timeout=25)
+        code2 = int((cp2.stdout or b"0").decode("utf-8", "replace").strip() or 0)
+        cache = (cc.group(1).strip() if cc else "")
+        return (code == 200 and code2 == 304 and "public" in cache.lower(), f"get={code} etag={etag} conditional={code2} cache_control={cache}")
+    except Exception as exc:  # noqa: BLE001
+        return False, f"etag probe error: {exc}"
 
 
 def run_check(base: str = "https://medradar.icu") -> dict[str, Any]:
@@ -121,6 +142,9 @@ def run_check(base: str = "https://medradar.icu") -> dict[str, Any]:
 
     st, body, _ = _get(base, "/flagship")
     add("flagship_index_200", st == 200 and b"\xe6\x97\x97\xe8\x88\xb0\xe6\x8a\x80\xe6\x9c\xaf\xe6\xa1\xa3\xe6\xa1\x88" in body, f"http={st} bytes={len(body)}")
+
+    _etag_ok, _etag_detail = _etag_probe(base)
+    add("flagship_api_etag_304", _etag_ok, _etag_detail)
 
     st, body, _ = _get(base, "/flagship/farawave-31mm")
     text = body.decode("utf-8", "replace")
