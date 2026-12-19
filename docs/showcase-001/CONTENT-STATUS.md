@@ -32,7 +32,7 @@
 | 采集 | 事件来源 22 个；source_state 25 条记录 | 来源健康见第 3 节；PRNewswire health 是噪声入口，但保留跨领域线索 |
 | 分类 | event_type 抽取产出 9 类；product_launch/licensing 可来自通稿 | 首页/API 新增 focus 分层；未改动原始 event_type 或删除事件 |
 | 排序 | 前端 typeRank→importance→sourceRank→detected_at；后端按 detected_at DESC | 修复前无相关性前置；修复后 focus(core/off_topic) 前置，保留原有专业媒体优先规则 |
-| 去重 | API 仅统计相同标题 `title_collisions`（相同标题不证明同事件）；首页显示 ×N | 未发现标题不同的重复事件合并机制；本轮未改；需要后续基于 event_id/实体/来源做事件级去重 |
+| 去重 | API 统计相同标题 `title_collisions`（相同标题不证明同事件）；2026-12-19 新增安全去重：同来源+显式身份键（accession/announcement_id/recall_number/res_event_number/notice_id）折叠，新增 `duplicate_count`；跨来源与仅同标题不合并 | 审计：2,373 事件中 55 组同标题/72 多余行，多为不同公告/文件；2 对同来源同 accession 为真重复；1 组 openFDA K260651 证据 URL 指向 K262916 属待查采集异常；见 `EVENT-DEDUPE-AUDIT-2026-12-19.md` |
 | 时间 | 首页显示来源日期/首次发现；事件卡区分 date、source_published_at、detected_at、listing_date；研究事实已增加历史补录说明 | 时间语义保留；注意「来源日期早于发现」不是错误；历史补录事件报告已显示「台账首次发现」 |
 | 推荐 | 首页是固定编辑规则+重要性，无个性化推荐 | focus 仅解决领域相关性和展示位置；后续可按用户角色/关注领域排序 |
 
