@@ -89,3 +89,10 @@ def test_round66_nested_anchor_reveals_hidden_section():
     html=F.product_html(F._load('FARAWAVE-01'))
     assert "classList.contains('fp-section')" in html
     assert 'parentElement' in html
+
+
+def test_round68_section_share_and_mode_persistence():
+    html=F.product_html(F._load('FARAWAVE-01'))
+    assert 'data-share' in html and '复制本节链接' in html
+    assert "u.searchParams.set('mode'" in html
+    assert "new URLSearchParams(location.search).get('mode')" in html

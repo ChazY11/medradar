@@ -210,7 +210,7 @@ PAGE_CSS = """
 .fp-findings a:hover{text-decoration:underline;color:var(--fp-accent)}
 .fp-hero-media .fp-photo{margin:0}.fp-hero-media img{max-height:330px;object-fit:contain;background:#f7f7f7}
 .fp-hero-media .fp-note{margin-top:8px}
-@media(max-width:900px){.fp-hero-grid{grid-template-columns:1fr;gap:18px}.fp-hero-media{order:-1}.fp-hero-media img{max-height:260px}}.fp-navgroup{margin:0 0 10px;padding-bottom:6px;border-bottom:1px solid var(--fp-line)}.fp-navgroup b{display:block;font-size:10px;letter-spacing:.06em;color:var(--fp-accent);margin:6px 0 4px}.fp-navgroup a{padding-left:8px}@media(max-width:980px){.fp-layout{grid-template-columns:1fr}.fp-side{display:none}.fp-mobile-toc{display:block}.fp-main{padding:2px 20px 28px}.fp-hero,.fp-index-head{padding:24px 20px}.fp-index-grid{padding:20px;grid-template-columns:1fr}.fp-grid{grid-template-columns:1fr}.fp-focusbox{margin:0 20px}}
+@media(max-width:900px){.fp-hero-grid{grid-template-columns:1fr;gap:18px}.fp-hero-media{order:-1}.fp-hero-media img{max-height:260px}}.fp-navgroup{margin:0 0 10px;padding-bottom:6px;border-bottom:1px solid var(--fp-line)}.fp-navgroup b{display:block;font-size:10px;letter-spacing:.06em;color:var(--fp-accent);margin:6px 0 4px}.fp-navgroup a{padding-left:8px}.fp-sec-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}.fp-share{border:1px solid var(--fp-line);background:#fff;color:var(--fp-muted);font-size:11px;padding:4px 8px;border-radius:3px;cursor:pointer;white-space:nowrap}.fp-share:hover{color:var(--fp-accent);border-color:var(--fp-accent)}@media(max-width:980px){.fp-layout{grid-template-columns:1fr}.fp-side{display:none}.fp-mobile-toc{display:block}.fp-main{padding:2px 20px 28px}.fp-hero,.fp-index-head{padding:24px 20px}.fp-index-grid{padding:20px;grid-template-columns:1fr}.fp-grid{grid-template-columns:1fr}.fp-focusbox{margin:0 20px}}
 @media(max-width:520px){.fp h1{font-size:31px}.fp h2{font-size:21px}.fp-id{grid-template-columns:1fr}.fp-id div:nth-child(odd){border-right:0}.fp-timeline li{grid-template-columns:1fr;gap:2px}.fp-actions .fp-btn{flex:1 1 auto;justify-content:center}.fp-index-search{flex-direction:column}.fp-index-search button{width:100%}.fp-main{padding-left:14px;padding-right:14px}.fp-hero,.fp-index-head{padding-left:16px;padding-right:16px}}
 @media print{.fp-side,.fp-mobile-toc,.fp-actions,.fp-toggle{display:none!important}.fp{border:0}.fp-layout{display:block}.fp-main{padding:0}.fp-section{break-inside:avoid}.fp{background:#fff}}
 """
@@ -233,7 +233,7 @@ def _visual_block(data=None) -> str:
 </div>"""
 
 def _section(sid, kicker, title, inner):
-    return f'<section class="fp-section" id="{sid}"><div class="fp-kicker">{kicker}</div><h2>{title}</h2>{inner}</section>'
+    return f'<section class="fp-section" id="{sid}"><div class="fp-sec-head"><div><div class="fp-kicker">{kicker}</div><h2>{title}</h2></div><button type="button" class="fp-share" data-share="{sid}" title="复制本节链接">复制本节链接</button></div>{inner}</section>'
 
 def _id_links(data, ident):
     out=[]
@@ -694,6 +694,9 @@ PRODUCT_JS = r'''<script>
   }
   sbtns.forEach(function(b){ b.addEventListener('click',function(){setSpec(b.dataset.speccat);}); });
   setSpec('all');
+  root.querySelectorAll('[data-share]').forEach(function(b){ b.addEventListener('click', function(){ var u=new URL(location.href); u.hash=b.dataset.share; if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(u.toString()).then(function(){ b.textContent='已复制'; setTimeout(function(){ b.textContent='复制本节链接'; },1500); }); } else { window.prompt('复制本节链接', u.toString()); } }); });
+  modeBtns.forEach(function(b){ b.addEventListener('click', function(){ var u=new URL(location.href); u.searchParams.set('mode', b.dataset.depth); history.replaceState(null,'',u); }); });
+  var _m=new URLSearchParams(location.search).get('mode'); if(_m && ['brief','study','all'].indexOf(_m)>=0){ setDepth(_m); }
   var lastClaim='';
   root.querySelectorAll('a[href^="#fp-"]').forEach(function(a){ a.addEventListener('click', function(){ lastClaim=a.getAttribute('href')||''; }); });
   root.querySelectorAll('[data-back-claim]').forEach(function(b){ b.addEventListener('click', function(){ if(lastClaim){ location.hash=lastClaim; } else if(window.history.length>1){ window.history.back(); } }); });
