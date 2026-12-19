@@ -45,3 +45,6 @@
 - [机器可读数据目录](../data/flagship/)
 - [统一 Schema](SCHEMA.md)
 - 研究轮次记忆位于本地工作区的 prometheus/ROUNDS.md（不在本仓库，因此不设链接）
+
+## 交付验收
+- [DELIVERY-AUDIT-2026-12-20.md](DELIVERY-AUDIT-2026-12-20.md)：十款结构交付矩阵、证据门 0 fail/24 warn、近期补证摘要与展示层边界。
