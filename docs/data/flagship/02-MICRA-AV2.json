@@ -204,6 +204,22 @@
       "grade": "C",
       "note": "Snippet: projected median longevity nearly 16–17 years; >80% patients only need one device for life; vendor claim",
       "evidence_grade": "C"
+    },
+    {
+      "id": "M14",
+      "title": "openFDA UDI Aveir leadless pacemaker models",
+      "url": "https://api.fda.gov/device/udi.json?search=brand_name:Aveir&limit=10",
+      "publisher": "FDA openFDA",
+      "grade": "A",
+      "note": "AVEIR LSP112V UDI 05415067034472; LSP202V 05415067040725; AR LSP203A 05415067051189; St Jude Medical; PNJ"
+    },
+    {
+      "id": "M15",
+      "title": "Abbott AVEIR DR CE/clinical snippets",
+      "url": "https://abbott.mediaroom.com/2024-06-06-Abbott-Receives-CE-Mark-for-AVEIR-DR-the-Worlds-First-Dual-Chamber-Leadless-Pacemaker-System",
+      "publisher": "Abbott (vendor)",
+      "grade": "C",
+      "note": "Snippet: AVEIR DR i2i Global Clinical Investigation met 3 primary endpoints; 98.3% system implant success at 3 months; CE Mark 2024"
     }
   ],
   "coverage_matrix": [
@@ -422,5 +438,18 @@
       "postmarket.recalls mirrored to top-level recalls"
     ],
     "status": "partial: remaining top-level Schema dimensions pending product-specific extraction"
-  }
+  },
+  "competitors": [
+    {
+      "competitor": "Abbott AVEIR (VR/AR/DR) — leadless pacemaker",
+      "regulatory": "AVEIR VR approved 2022; DR/AR approved 2023 per public Abbott announcements; PMA numbers pending",
+      "udi_examples": {
+        "VR_LSP112V": "05415067034472",
+        "VR_LSP202V": "05415067040725",
+        "AR_LSP203A": "05415067051189"
+      },
+      "evidence_note": "LEADLESS II Phase 2 200 patients 98% implant success; AVEIR DR i2i 98.3% 3-month implant success per company snippet; full papers/FDA docs pending"
+    }
+  ],
+  "comparison_doc": "docs/flagship-001/02-MICRA-AV2/competitor-aveir.md"
 }
