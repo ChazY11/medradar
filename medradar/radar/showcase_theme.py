@@ -10,23 +10,23 @@ CSS = """
 /* ---------------------------------------------------------------- tokens */
 :root{
   color-scheme:light;
-  --bg:#f6f5f0; --bg-soft:#eceae3; --fg:#132219; --fg-soft:#34443a;
-  --muted:#657167; --line:#d8dbd2; --line-strong:#b4bdb1;
-  --card:#ffffff; --card-soft:#f0f1eb;
-  --accent:#173f2b; --accent-soft:#e2ebe2; --accent-ink:#173f2b;
-  --ok:#1d6547; --warn:#946119; --bad:#a1322b;
-  --shadow:0 1px 2px rgba(19,34,25,.04); --shadow-hover:0 5px 18px rgba(19,34,25,.09);
+  --bg:#f6f9ff; --bg-soft:#eef4fc; --fg:#0b2545; --fg-soft:#29415f;
+  --muted:#5c7189; --line:#d7e3f2; --line-strong:#b4c8e0;
+  --card:#ffffff; --card-soft:#f2f7ff;
+  --accent:#0b5fd1; --accent-soft:#e3efff; --accent-ink:#0b4aa6;
+  --ok:#0f766e; --warn:#b45309; --bad:#b42318;
+  --shadow:0 1px 2px rgba(11,37,69,.05); --shadow-hover:0 5px 18px rgba(11,37,69,.10);
   --radius:6px; --radius-sm:4px;
   --font:"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",-apple-system,BlinkMacSystemFont,system-ui,sans-serif;
   --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace;
 }
 @media (prefers-color-scheme:dark){
   :root{
-    --bg:#0d1110; --bg-soft:#141a17; --fg:#dde6df; --fg-soft:#b6c2b9;
-    --muted:#8f9c92; --line:#26322a; --line-strong:#3a4a3f;
-    --card:#131a16; --card-soft:#18211c;
-    --accent:#bcd3bd; --accent-soft:#223126; --accent-ink:#cfe0d0;
-    --ok:#7fb99a; --warn:#d8ab6a; --bad:#e58e86;
+    --bg:#071426; --bg-soft:#0c1f38; --fg:#e8f2ff; --fg-soft:#bfd3ec;
+    --muted:#93aac4; --line:#1e3854; --line-strong:#2f4e73;
+    --card:#0d213a; --card-soft:#102a48;
+    --accent:#66b3ff; --accent-soft:#15365c; --accent-ink:#bfe0ff;
+    --ok:#5fd0b5; --warn:#f0b35e; --bad:#ff8f80;
     --shadow:0 1px 2px rgba(0,0,0,.35); --shadow-hover:0 6px 20px rgba(0,0,0,.45);
   }
 }
