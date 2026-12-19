@@ -52,3 +52,15 @@
 | 主要 product_problem（可多选） | Adverse Event Without Identified... 473；Entrapment of Device 469；Off-Label Use 187；Detachment... 172 | S18 | B |
 | 叙述关键词（非裁定） | tamponad 30；perforat 22；stroke 18；death 10；crack 9；electrode 6 | S18 | B/C |
 | 口径警示 | 报告数≠故障率/发生率；Death 不等于器械因果死亡 | — | — |
+
+## MAUDE 21 条精确 UDI 交叉核查（2026-12-19）
+
+| 项目 | 数值 | 来源 |
+|---|---|---|
+| 记录数 | 21 | S18 |
+| 事件类型 | Injury 10 / Malfunction 8 / Death 3 | S18 |
+| 年份 | 2024：19；2026：2 | S18 |
+| 含批号 | 13 | S18 |
+| 召回批号直接字符串重合 | 0（编号格式不同，不能证明不在召回范围） | S18 |
+| crack 叙述 | 1 条 MDR 20217874，为 flush port 开裂/分离，不是电极带裂纹 | S18 |
+| Death 叙述 | 3 条，叙述涉及术后心梗/血栓/心衰；器械未返回，因果未裁定 | S18 |
