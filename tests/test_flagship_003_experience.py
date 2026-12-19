@@ -235,3 +235,10 @@ def test_round104_copy_evidence_citation():
 def test_round106_hero_evidence_freshness_line():
     html=F.product_html(F._load('FARAWAVE-01'))
     assert '证据截止 2026-12-19' in html and '29 条原始来源' in html and '中文为辅助翻译' in html
+
+
+def test_round107_evidence_category_button_counts():
+    html=F.product_html(F._load('FARAWAVE-01'))
+    assert '全部（29）' in html
+    for cat in ('监管（','临床（','论文（','专利（','安全（','企业/其他（'):
+        assert cat in html, cat
