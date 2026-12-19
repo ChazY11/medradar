@@ -187,7 +187,9 @@
 ### CI 与环境性失败说明
 
 - PR #1357 初次 CI 有 8 项失败。licence、kernel、DATA-001、Windows 等日志明确是 GitHub 拉取/连接失败；state 的 5 项失败在本地复现为浅克隆缺少历史提交，不能据此判定审计文件错误。py3.11/py3.12 只有 exit 1 注解，根因未确认，不伪装成网络问题。
+- 最新一轮 CI 已恢复为 10/15 通过：state、DATA-001、kernel、tool-index、views、links 等通过；py3.10、py3.11、py3.12、windows data-files、licence 仍失败且只有 exit 1 注解，根因未确认。
 - 本地 `check_licence.py --summary` 与 `wkf.py check` 已通过；`check_state.py` 的 5 项缺失历史 SHA 失败仅记录为**工具环境受限**。初次 CI 非全绿的事实保留，不以本地通过替代 CI 通过。
+- 本地完整 selftest 不能作为通过证据：环境缺 pytest，1,505 项中 350 errors、1 failure；异常 Git index 又使 licence 扫描产生 583 个 `untracked.data_file` 失败。上述本地结果只用于定位环境，不据此宣称产品通过或失败。独立 v15/v16 交付验证与 3 项离线契约测试均通过。
 
 本审计 PR：[#1357 · Independent product acceptance and browser regression](https://github.com/ChazY11/medradar/pull/1357)（Draft）。范围仅为 `docs/showcase-001/INDEPENDENT-QA.md`、证据、只读测试和独立 verifier，不含业务修复。完整 41MB 高清 PNG 与未裁剪 JSON 证据包另行交付 Founder；PR 只保留精简 JSON 与 12 张缩略图。
 
