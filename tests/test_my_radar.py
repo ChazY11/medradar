@@ -296,3 +296,12 @@ def test_stent_removal_device_name_not_recall():
     assert et3 == 'product_recall'
     et4, tags4 = cls('FDA 早期警示：Early Alert: Outset Medical Issues Correction for Tablo Hemodialysis System Console', 'regulatory')
     assert et4 == 'safety_alert' and 'product_recall' not in tags4
+
+
+def test_analysis_and_unknown_do_not_pollute_classification():
+    it = {'kind': 'approval', 'title': '普门科技（688389）：关于控股子公司取得医疗器械注册证的公告', 'summary': '普门科技控股子公司取得医疗器械注册证', 'analysis': '新增注册证涉及合并范围产品线，并可能影响融资安排', 'unknown': '未披露业绩影响', 'source': '巨潮资讯（中国）'}
+    et, tags = mr.classify_event(it)
+    assert et == 'regulatory_clearance_other'
+    for bad in ('acquisition', 'financial_report', 'financing', 'investment'):
+        assert bad not in tags, (bad, tags)
+    assert mr.classify_event({'kind': 'other', 'title': '公司发布年度业绩预告', 'summary': '', 'analysis': '', 'unknown': ''})[0] == 'financial_report'

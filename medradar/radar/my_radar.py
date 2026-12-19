@@ -210,7 +210,7 @@ CANON_ORDER = ["product_recall", "safety_alert", "adverse_event_signal", "fda_pm
 def classify_event(item: Mapping[str, Any]) -> tuple[str, list[str]]:
     """Classify a daily item into MY-RADAR-001A canonical event types (heuristic, disclosed to users)."""
     kind = str(item.get("kind") or "other")
-    text = " ".join(str(item.get(k) or "") for k in ("title", "summary", "analysis", "unknown", "source"))
+    text = " ".join(str(item.get(k) or "") for k in ("title", "summary", "source"))
     ident = str(item.get("identifier") or "").upper()
     source = str(item.get("source") or "")
     tags: list[str] = []
