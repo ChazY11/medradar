@@ -338,3 +338,23 @@ def test_001b_current_canonical_prefs_compat():
     assert back['priority_rules']['product_recall'] == 'must'
     assert back['role_template'] == 'algorithm_engineer'
     assert 'clinical_trial_results' in back['selected_event_types']
+
+
+def test_ignored_event_ids_excludes_personal_but_not_global_safety():
+    from medradar.myradar import build_feed, normalize_profile, prefs_001b_to_profile, profile_to_prefs_001b
+    e = engine()
+    items = [
+        {'event_id':'s1','title':'FDA 召回：某患者监护仪安全警告','summary':'产品召回 安全警告','url':'https://fda.gov/a','source':'FDA 召回','kind':'regulatory','importance':5,'company':'Philips','published_raw':'2026-12-18'},
+        {'event_id':'s2','title':'Philips 发布 SpO2 血氧监测算法','summary':'血氧 PPG','url':'https://philips.com/b','source':'news','kind':'other','importance':3,'company':'飞利浦','published_raw':'2026-12-18'},
+    ]
+    p = normalize_profile({'company_ids':['philips'],'domain_ids':['patient_monitoring'],'keywords':['血氧','召回'],'ignored_event_ids':['s1','s2'],'discovery_enabled':False}, e.catalogs)
+    assert p['ignored_event_ids'] == ['s1','s2']
+    f = build_feed(items, p, e.catalogs)
+    assert f['counts']['personal'] == 0 and f['counts']['discovery'] == 0
+    assert {x['event_id'] for x in f['excluded']} == {'s1','s2'}
+    assert [x['event_id'] for x in f['safety_alerts']] == ['s1']
+    prefs = {'schema_version':1,'selected_company_ids':['philips'],'ignored_event_ids':['s1'],'radar_discovery_disabled':False}
+    pp, w = prefs_001b_to_profile(prefs, e.catalogs)
+    assert pp['ignored_event_ids'] == ['s1']
+    back, w2 = profile_to_prefs_001b(pp, e.catalogs)
+    assert back['ignored_event_ids'] == ['s1']
