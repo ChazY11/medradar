@@ -228,3 +228,7 @@ openFDA MAUDE 宽口径 device.brand_name:FARAWAVE 查询时点 total = **5,665*
 
 ## 2026-12-19 更新：ADVANTAGE AF 年龄边界
 - 260 Treatment 平均66.2±9.3岁、中位67.5、范围35–87；SSED未报告>75岁亚组；与S007取消>75岁数据有限提示并列记录，不推断安全性。详见 advantage-af-age-boundary.md。
+
+
+## 2026-12-19 更新：专利 WO2018201037A1
+- Google Patents页面成功取得（990,616 bytes HTML）：申请PCT/US2018/029938、优先权2017-04-28、申请2018-04-27、公开2018-11-01、受让人Farapulse Inc；摘要与权利要求1（splines/电极/双构型）已提取；Google状态Ceased待WIPO官方复核；patent_candidates升级为B。详见 patent-wo2018201037a1.md。

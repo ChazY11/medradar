@@ -296,15 +296,21 @@
     {
       "publication_number": "WO2018201037A1",
       "title": "Systems, devices, and methods for delivery of pulsed electric field ablative energy to endocardial tissue",
-      "assignee": "Farapulse, Inc.",
-      "filing_date": "2017-04-28",
+      "assignee": "Farapulse Inc",
+      "filing_date": "2018-04-27",
       "publication_date": "2018-11-01",
       "url": "https://patents.google.com/patent/WO2018201037A1",
-      "relation_to_product": "candidate only; cannot confirm that this patent family is incorporated into M004PF41M401",
-      "evidence_grade": "E",
-      "status": "candidate; full text not retrieved (Google returned 503)",
+      "relation_to_product": "candidate; structural parallel to FARAWAVE basket/flower spline-electrode design; not legal FTO conclusion and patent text does not name FARAWAVE",
+      "evidence_grade": "B",
+      "status": "public text retrieved; Google Patents shows status Ceased (verify WIPO official)",
       "inventors": "Raju Viswanathan; Allan Zingeler; Gary Long; Jean-Luc Pageard; Brittney Hachey (per public search snippets)",
-      "full_text_status": "unavailable after attempts: Google Patents 503, WIPO Patentscope JS page no extractable text, FPO connection reset, Espacenet 403, Justia 403; only bibliographic search snippets available"
+      "full_text_status": "retrieved 2026-12-19 from Google Patents HTML 990,616 bytes (WIPO-OCR); claims page text extracted",
+      "priority_date": "2017-04-28",
+      "application_number": "PCT/US2018/029938",
+      "legal_status_google": "Ceased",
+      "claim_1_summary": "Apparatus with first catheter lumen, second catheter extending distally, set of splines with electrodes and insulated leads, second catheter longitudinal translation to transition between first configuration (splines generally parallel to longitudinal axis) and second configuration (splines extend distal to second catheter)",
+      "related_priority": "US15/711,266 / US10172673B2 (Google page relation)",
+      "doc": "docs/flagship-001/FARAWAVE-01/patent-wo2018201037a1.md"
     }
   ],
   "literature": [
@@ -925,9 +931,10 @@
       "url": "https://patents.google.com/patent/WO2018201037A1",
       "publisher": "Google Patents / WIPO",
       "type": "patent_candidate",
-      "evidence_grade": "E",
-      "note": "公开号 WO2018201037A1；标题线索 Systems, devices, and methods for delivery of pulsed electric fields；受让人线索 Farapulse, Inc.；申请日线索 2017-04-28、公开 2018-11-01；Google 页面本机/服务器 503，全文未完成提取；仅候选，不能确认用于本产品",
-      "origin": "founder_seed_partial"
+      "evidence_grade": "B",
+      "note": "Google Patents page retrieved 2026-12-19 (990,616 bytes HTML); full claim 1 and abstract extracted; priority 2017-04-28; filing 2018-04-27; publication 2018-11-01; PCT/US2018/029938; assignee Farapulse Inc; Google status Ceased; official WIPO legal status pending",
+      "origin": "founder_seed_partial",
+      "grade": "B"
     },
     {
       "id": "S11",
