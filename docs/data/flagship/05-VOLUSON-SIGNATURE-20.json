@@ -1,0 +1,103 @@
+{
+  "schema_version": "flagship-001.product.v1",
+  "product_id": "FLAGSHIP-001-05",
+  "title_zh": "GE HealthCare Voluson Signature 20 妇产超声系统",
+  "title_en": "GE HealthCare Voluson Signature 20 Ultrasound System",
+  "status": "specific models/UDI and 510k locked; official IFU snippet and procurement snippets recorded; full IFU pending",
+  "identity": {
+    "manufacturer": "GE Ultrasound Korea Ltd. (UDI); 510k applicant GE Medical Systems Ultrasound and Primary Care Diagnostics",
+    "brand": "Voluson Signature 20",
+    "models": [
+      {
+        "model": "Signature 20",
+        "udi_di": "00195278633804",
+        "public_version": "2024-03-19",
+        "mri_safety": "MR Unsafe",
+        "description": "VOLUSON SIGNATURE 20"
+      },
+      {
+        "model": "Signature 20 BT27",
+        "udi_di": "00198953121382",
+        "public_version": "2026-06-05",
+        "mri_safety": "MR Safe",
+        "description": "Voluson Signature 20 BT27"
+      }
+    ],
+    "product_codes": [
+      "IYN",
+      "IYO",
+      "ITX"
+    ],
+    "k_numbers": [
+      {
+        "k": "K233692",
+        "date": "2024-03-07",
+        "device": "Voluson Signature 20, Voluson Signature 18",
+        "applicant": "GE Medical Systems Ultrasound and Primary Care Diagnostics",
+        "code": "IYN",
+        "advisory": "Radiology"
+      },
+      {
+        "k": "K262393",
+        "date": "2026-11-17",
+        "device": "Voluson Signature 16; Voluson Signature 18; Voluson Signature 20",
+        "applicant": "GE Medical Systems Ultrasound and Primary Care Diagnostics, LLC",
+        "code": "IYN",
+        "advisory": "Radiology"
+      }
+    ],
+    "udi_company": "GE Ultrasound Korea Ltd.",
+    "is_sterile": false,
+    "is_single_use": false,
+    "is_rx": true
+  },
+  "specifications": {
+    "mri_version_conflict": "Signature 20 (UDI 00195278633804) = MR Unsafe; Signature 20 BT27 (UDI 00198953121382) = MR Safe; official IFU snippet for Signature 18/20 also states not safe in MR environment; keep version-specific distinction, do not generalize",
+    "display": "procurement snippets (D): main monitor 23.8 inch, touch 14 inch; image area 1136x786; main display resolution 1920x1080; not yet verified in GE IFU original",
+    "depth": "procurement snippet (D): working depth up to 50 cm; verify in GE IFU",
+    "transducer_family": "XDclear probe technology mentioned in GE brochure search snippet; specific probe models/REF pending"
+  },
+  "sources": [
+    {
+      "id": "G01",
+      "title": "openFDA UDI Voluson Signature 20 / Signature 20 BT27",
+      "url": "https://api.fda.gov/device/udi.json?search=brand_name:Voluson+AND+device_description:Signature&limit=10",
+      "publisher": "FDA openFDA",
+      "grade": "A",
+      "note": "Signature 20 UDI 00195278633804 (MR Unsafe, pub 2024-03-19); Signature 20 BT27 UDI 00198953121382 (MR Safe, pub 2026-06-05); GE Ultrasound Korea; codes IYN/IYO/ITX"
+    },
+    {
+      "id": "G02",
+      "title": "openFDA 510(k) K233692/K262393",
+      "url": "https://api.fda.gov/device/510k.json?search=device_name:Voluson+Signature&limit=5",
+      "publisher": "FDA openFDA",
+      "grade": "A",
+      "note": "K233692 (2024-03-07) Signature 20/18; K262393 (2026-11-17) Signature 16/18/20; IYN; Radiology"
+    },
+    {
+      "id": "G03",
+      "title": "Voluson Signature 18/20 Instructions for Use (Vietnam MOH PDF, snippet)",
+      "url": "https://imda.moh.gov.vn/documents/10182/52355994/upload_00042263_1710229276900.pdf",
+      "publisher": "GE HealthCare IFU uploaded to Vietnam MOH (vendor document)",
+      "grade": "C",
+      "note": "IFU chapter 13 Technical Data/Information; snippet states Signature 18/20 not safe in MR environment; full PDF not downloaded"
+    },
+    {
+      "id": "G04",
+      "title": "Spanish public procurement technical descriptions of Voluson Signature 18 (snippets)",
+      "url": "https://contrataciondelestado.es/",
+      "publisher": "Public procurement documents (non-GE)",
+      "grade": "D",
+      "note": "Snippets: main monitor 23.8 inch, touch 14 inch, image area 1136x786, resolution 1920x1080, depth up to 50 cm; context only, not official GE verification"
+    }
+  ],
+  "open_items": [
+    "full GE IFU/original technical data page numbers",
+    "exact probe models/REF/UDI and configurations",
+    "software version/monitor/display specs verified from GE",
+    "clinical/engineering validation",
+    "MAUDE/recalls",
+    "patents/competitors",
+    "commercial strategy"
+  ]
+}
