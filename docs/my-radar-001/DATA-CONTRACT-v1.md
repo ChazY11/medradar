@@ -1,6 +1,6 @@
 # MY-RADAR-001A · 数据契约 v1（供工程建设 Agent 对接）
 
-> 版本：`my-radar.contract.v1`（逻辑实现版本由 `classification_version` 输出）。这是配合现有 daily / watchlist 的**新增层**，不替换现有字段，不改写 `importance`。
+> 版本：`my-radar.contract.v1`（企业目录加载时自动合并现有 companies_device.json；不修改上游文件）（逻辑实现版本由 `classification_version` 输出）。这是配合现有 daily / watchlist 的**新增层**，不替换现有字段，不改写 `importance`。
 
 ## 1. 输入：标准化事件（兼容现有 daily item）
 

@@ -45,6 +45,7 @@ class Catalogs:
         self.event_types = self._load('event_types.json').get('event_types', [])
         self.roles = self._load('role_templates.json').get('roles', [])
         self.products = self._load('products.json').get('products', [])
+        self._merge_existing_company_register()
         self.by_company = {c['canonical_company_id']: c for c in self.companies}
         self.by_domain = {d['id']: d for d in self.domains}
         self.by_tech = {t['id']: t for t in self.technologies}
@@ -57,6 +58,55 @@ class Catalogs:
         self._domain_terms = self._build_domain_terms()
         self._tech_terms = self._build_tech_terms()
 
+
+    def _merge_existing_company_register(self) -> None:
+        """Reuse config/companies_device.json as an alias/company source without losing MY-RADAR time bounds."""
+        path = self.root.parent / 'companies_device.json'
+        if not path.exists():
+            return
+        try:
+            raw = json.loads(path.read_text(encoding='utf-8'))
+        except Exception:
+            return
+        key_map = {'bbraun': 'b_braun'}
+        base_owner = {}
+        base_by_id = {c['canonical_company_id']: c for c in self.companies}
+        for c in self.companies:
+            for name in [c.get('name_en'), c.get('name_zh'), c.get('canonical_company_id')] + list(c.get('aliases') or []):
+                if name:
+                    base_owner[norm(name)] = c['canonical_company_id']
+        for rec in raw.get('companies') or []:
+            key = str(rec.get('key') or '').strip()
+            if not key:
+                continue
+            cid = key_map.get(key, key)
+            incoming = [str(x) for x in (rec.get('aliases') or []) if str(x).strip()]
+            if cid in base_by_id:
+                target = base_by_id[cid]
+                existing = {norm(x) for x in ([target.get('name_en'), target.get('name_zh'), target.get('canonical_company_id')] + list(target.get('aliases') or [])) if x}
+                added = []
+                for alias in incoming:
+                    owner = base_owner.get(norm(alias))
+                    if owner and owner != cid:
+                        continue
+                    if norm(alias) not in existing:
+                        added.append(alias); existing.add(norm(alias))
+                if added:
+                    target.setdefault('aliases', []).extend(added)
+                target['merged_from_companies_device'] = True
+            else:
+                own = {norm(x) for x in ([rec.get('name_en'), rec.get('name_zh'), cid] + incoming) if x}
+                aliases = []
+                for alias in incoming:
+                    owner = base_owner.get(norm(alias))
+                    if owner and owner != cid:
+                        continue
+                    if norm(alias) not in own or norm(alias) == norm(rec.get('name_en')):
+                        aliases.append(alias)
+                company = {'canonical_company_id': cid, 'name_zh': rec.get('name_zh') or rec.get('name_en') or cid, 'name_en': rec.get('name_en') or cid, 'aliases': list(dict.fromkeys(aliases)), 'brands': [], 'parent_company_id': None, 'relations': [], 'valid_from': None, 'valid_to': None, 'sources': ['config/companies_device.json'], 'merged_from_companies_device': True}
+                self.companies.append(company); base_by_id[cid] = company
+                for name in [company['name_en'], company['name_zh'], cid] + company['aliases']:
+                    if name: base_owner[norm(name)] = cid
     def _load(self, name: str) -> dict[str, Any]:
         return json.loads((self.root / name).read_text(encoding='utf-8'))
 
@@ -66,6 +116,9 @@ class Catalogs:
             p = self.root / name
             if p.exists():
                 h.update(name.encode()); h.update(p.read_bytes())
+        register = self.root.parent / 'companies_device.json'
+        if register.exists():
+            h.update(b'companies_device.json'); h.update(register.read_bytes())
         return h.hexdigest()
 
     def _build_company_aliases(self) -> list[tuple[str, str, str]]:

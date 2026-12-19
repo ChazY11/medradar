@@ -401,10 +401,13 @@ def dedupe_events(events: Iterable[Mapping[str, Any]]) -> tuple[list[Mapping[str
         seen.add(key); out.append(e)
     return out, dup
 
-def build_feed(events: Iterable[Mapping[str, Any]], profile: Mapping[str, Any] | None, cats: Catalogs) -> dict[str, Any]:
+def build_feed(events: Iterable[Mapping[str, Any]], profile: Mapping[str, Any] | None, cats: Catalogs, preclassified: Mapping[str, Mapping[str, Any]] | None = None) -> dict[str, Any]:
     profile = dict(profile or {})
     raw = list(events); unique, duplicates = dedupe_events(raw)
-    classified = [classify_event(e, cats) for e in unique]
+    if preclassified is not None:
+        classified = [dict(preclassified[e.get('event_id') or e.get('id')]) if (e.get('event_id') or e.get('id')) in preclassified else classify_event(e, cats) for e in unique]
+    else:
+        classified = [classify_event(e, cats) for e in unique]
     personal = []; discovery = []; safety = []; excluded = []
     for c in classified:
         if not profile.get('personalization_enabled', True):
@@ -434,4 +437,4 @@ class PersonalizationEngine:
     def __init__(self, catalogs: Catalogs | None = None): self.catalogs = catalogs or Catalogs()
     def classify(self, event: Mapping[str, Any]) -> dict[str, Any]: return classify_event(event, self.catalogs)
     def personalize(self, event: Mapping[str, Any], profile: Mapping[str, Any]) -> dict[str, Any]: return personalize_event(self.classify(event), profile, self.catalogs)
-    def feed(self, events: Iterable[Mapping[str, Any]], profile: Mapping[str, Any]) -> dict[str, Any]: return build_feed(events, profile, self.catalogs)
+    def feed(self, events: Iterable[Mapping[str, Any]], profile: Mapping[str, Any], preclassified: Mapping[str, Mapping[str, Any]] | None = None) -> dict[str, Any]: return build_feed(events, profile, self.catalogs, preclassified=preclassified)

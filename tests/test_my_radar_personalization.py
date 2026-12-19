@@ -147,3 +147,12 @@ def test_generic_probe_and_pump_words_do_not_trigger_domains():
     assert 'ultrasound_imaging' not in c['explicit_domain_ids']
     c2 = e.classify({'title': 'A pump for industrial use', 'summary': 'industrial machine'})
     assert 'infusion_life_support' not in c2['explicit_domain_ids']
+
+
+def test_existing_company_register_is_merged_without_losing_time_bounds():
+    e = engine()
+    assert len(e.catalogs.companies) >= 60
+    assert e.classify({'title': 'Penumbra launches new catheter'})['company_ids'] == ['penumbra']
+    c = e.classify({'title': 'Covidien recalls surgical device', 'published_at': '2020-01-01'})
+    assert c['company_ids'] == ['covidien']
+    assert 'medtronic' not in c['company_ids']
