@@ -74,6 +74,11 @@
 - profile 新增 `ignored_event_ids`；单条忽略只排除个人/发现，不隐藏全局重大安全提示（独立计算）。
 - 001B prefs↔profile 双向保留 ignored_event_ids；001A 测试 28 项通过。
 
+## 生产只读验证（第 32 轮）
+
+- 生产 `/daily/2026-12-19` 已见 My Radar：128 企业（109 curated + 19 daily 实体）、19 域、31 事件、20 模板；Chrome headless 初始化成功。
+- 详细证据与验证边界见 `PRODUCTION-VERIFY.md`；未做生产写入。
+
 ## 工程接口建议（首版）
 
 1. `PersonalizationEngine.feed(events, profile)` 返回 `{schema, mode, personal, discovery, safety_alerts, platform_feed, excluded, counts, classification_version}`。
