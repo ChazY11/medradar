@@ -79,6 +79,11 @@
 - 生产部署后 E2E 复测通过：default_view 修复生效，刷新默认进入“我的情报”；偏好保留，发现 3 条，全部 50 条。
 - 001B 企业目录同步 `yuwell`（鱼跃医疗）；001B 测试 17 项通过。
 
+## 第 37 轮新增
+
+- 001A 安全通道纳入高重要性 `adverse_event_signal` 且独立于个人过滤/not_interested；新增测试；001A 测试 31 项通过。
+- 记录 001A 高严重度安全通道（19 唯一事件）与 001B 全量安全提醒（112 行）的口径差异。
+
 ## 当前企业覆盖
 
 - curated 77 家（含生产 daily 高频商业企业）+ 自动合并 `config/companies_device.json`（51 家）后共 **110 家 canonical 企业**；001B 目录已同步 yuwell，生产部署前仍为 109 curated。

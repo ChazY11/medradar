@@ -392,3 +392,19 @@ def test_audit_v2_false_positive_fixes():
     # companies: Edwards and Yuwell observed names
     assert e.classify({'title':'Edwards recalls Ecliptis left atrial appendage device'})['company_ids'] == ['edwards_lifesciences']
     assert e.classify({'title':'鱼跃医疗（002223）：关于指环式脉搏血氧仪取得医疗器械注册证的公告'})['company_ids'] == ['yuwell']
+
+
+def test_adverse_event_high_importance_enters_safety_lane_and_recall_survives_not_interested():
+    from medradar.myradar import build_feed
+    e = engine()
+    items = [
+        {'event_id':'a1','title':'FDA adverse event report: serious injury after device malfunction','summary':'MAUDE adverse event malfunction injury report','url':'https://fda.gov/a','source':'FDA','kind':'regulatory','importance':4,'company':'Philips','published_raw':'2026-12-18'},
+        {'event_id':'a2','title':'FDA 召回：某输液泵召回','summary':'产品召回','url':'https://fda.gov/b','source':'FDA 召回','kind':'regulatory','importance':5,'company':'Philips','published_raw':'2026-12-18'},
+        {'event_id':'a3','title':'FDA adverse event report minor malfunction','summary':'MAUDE malfunction','url':'https://fda.gov/c','source':'FDA','kind':'regulatory','importance':2,'company':'Philips','published_raw':'2026-12-18'},
+    ]
+    c1 = e.classify(items[0]); assert c1['event_type_ids'][0] == 'adverse_event_signal'
+    p = {'company_ids':['philips'],'event_type_preferences':{'product_recall':'not_interested','adverse_event_signal':'not_interested'},'discovery_enabled':False}
+    f = build_feed(items, p, e.catalogs)
+    assert f['counts']['personal'] == 0
+    assert {x['event_id'] for x in f['safety_alerts']} == {'a1','a2'}
+    assert all(x.get('global_safety') is True for x in f['safety_alerts'])

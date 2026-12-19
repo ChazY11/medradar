@@ -434,7 +434,7 @@ def build_feed(events: Iterable[Mapping[str, Any]], profile: Mapping[str, Any] |
         raw_imp = next((f.get('value') for f in imp if f.get('field')=='industry_importance_raw'), None)
         etype = (c.get('event_type_ids') or ['other'])[0]
         # Platform-wide safety alerts are independent of personal filters (including ignored_event_ids).
-        if etype in ('product_recall','safety_alert') and isinstance(raw_imp,int) and raw_imp >= 4:
+        if etype in ('product_recall','safety_alert','adverse_event_signal') and isinstance(raw_imp,int) and raw_imp >= 4:
             sc = dict(c); sc['global_safety'] = True; sc['global_safety_reason_zh'] = f'重大安全事件（事件类型 {etype}，原始行业重要性 {raw_imp}/5）；独立全局安全提示，不代表个人关注命中。'; safety.append(sc)
         if profile.get('personalization_enabled', True):
             if personal_out.get('hard_filtered'): excluded.append({'event_id':c['event_id'], 'reason':personal_out['filtered_out_reason']}); continue
