@@ -68,3 +68,7 @@
 ## 8.1 PubMed 检索复核（2026-12-20）
 - 精确查询 Evita V800 以及 Evita V600 OR Evita V800：均 0 条。
 - 未识别 Evita V800 产品级独立临床/算法验证；K222024/K253647 仍为监管/bench testing 证据，K253647 摘要称未要求临床数据，不代表临床优效。
+
+## 2026-12-20 官方 datasheet 页级补充
+- 已下载并解析 Dräger Evita V800 datasheet（8 页，392,636 字节）：p2 模式/RR/VT/最大流量；p3 Pinsp/Pmax/PEEP/Psupp/FiO2；p5 最大流量180 L/min；p6 电源/电池（最大300W、内部电池30/15min等）；p7 屏幕1366×768、重量16.5/7/34kg等。
+- V05 由 snippet-only 升级为官方 PDF 页级证据（仍为厂商资料 C 级）；新增 5 条 key_parameters（source_ids V05）。

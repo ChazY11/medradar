@@ -203,6 +203,51 @@
       ],
       "evidence_grade": "B",
       "status": "summary fact (mirror)"
+    },
+    {
+      "parameter": "通气模式（完整列表，datasheet p2）",
+      "value": "VC-CMV、VC-SIMV、VC-AC、VC-MMV；PC-CMV、PC-SIMV+、PC-SIMV、PC-AC、PC-APRV、PC-PSV；SPN-CPAP/PS、SPN-CPAP/VS、SPN-CPAP、SPN-PPS",
+      "source_ids": [
+        "V05"
+      ],
+      "evidence_grade": "C",
+      "condition": "official datasheet p2"
+    },
+    {
+      "parameter": "压力与氧浓度设置范围（datasheet p3）",
+      "value": "Pinsp 3–95 cmH2O；Pmax 4–100 cmH2O；PEEP 0–50 cmH2O；Psupp 0–95 cmH2O；FiO2 21–100%",
+      "source_ids": [
+        "V05"
+      ],
+      "evidence_grade": "C",
+      "condition": "official datasheet p3"
+    },
+    {
+      "parameter": "潮气量/呼吸频率/最大流量（datasheet p2、p5）",
+      "value": "VT 成人100–3000 mL、儿童20–300 mL、新生儿2–100 mL；RR 成人0.5–98/min、儿童/新生儿0.5–150/min；吸气最大流量180 L/min (BTPS)",
+      "source_ids": [
+        "V05"
+      ],
+      "evidence_grade": "C",
+      "condition": "official datasheet p2/p5"
+    },
+    {
+      "parameter": "电源与电池（datasheet p6）",
+      "value": "100–240V 50/60Hz；最大300W；通气+显示约100W、加GS500约180W；内部NiMH电池30min（无GS500）/15min（带GS500）；PS500 LFP电池240min（无GS500）/120min（带GS500）",
+      "source_ids": [
+        "V05"
+      ],
+      "evidence_grade": "C",
+      "condition": "official datasheet p6"
+    },
+    {
+      "parameter": "屏幕/尺寸/重量（datasheet p7）",
+      "value": "18.5in、1366×768、电容触摸、16:9；通气单元16.5kg、显示7kg、台车34kg、PS500 8–14kg、GS500 10.5kg、标称58.5kg、最大150kg；台车22.8×55.6×30.5in",
+      "source_ids": [
+        "V05"
+      ],
+      "evidence_grade": "C",
+      "condition": "official datasheet p7"
     }
   ],
   "components": [
