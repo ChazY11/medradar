@@ -1,25 +1,8 @@
 <p align="center">
-  <a href="https://medradar.icu/">
-    <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="docs/assets/brand/showcase-banner-dark.svg">
-      <img src="docs/assets/brand/showcase-banner-light.svg" alt="MedRadar — Medical Device Intelligence. Proactive technology intelligence for medical-device R&D, product and strategy teams." width="100%">
-    </picture>
-  </a>
+  <a href="https://medradar.icu/"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/brand/showcase-banner-dark.svg"><img src="docs/assets/brand/showcase-banner-light.svg" alt="MedRadar — Medical Device Intelligence. Proactive technology intelligence for medical-device R&D, product and strategy teams." width="100%"></picture></a>
 </p>
-
-<p align="center">
-  <strong>Medical Device Intelligence</strong><br>
-  Proactive, evidence-linked technology intelligence for medical-device R&amp;D, product management and strategic decisions.
-</p>
-
-<p align="center">
-  <a href="https://medradar.icu/"><strong>Live Product</strong></a> ·
-  <a href="https://medradar.icu/library"><strong>Research Center</strong></a> ·
-  <a href="docs/INDEX.md">Documentation</a> ·
-  <a href="#quick-start">Quick Start</a> ·
-  <a href="README.zh-CN.md">中文</a> ·
-  <a href="README.tr.md">Türkçe</a>
-</p>
+<p align="center"><strong>Medical Device Intelligence</strong><br>Proactive, evidence-linked technology intelligence for medical-device R&amp;D, product management and strategic decisions.</p>
+<p align="center"><a href="https://medradar.icu/"><strong>Live Product</strong></a> · <a href="https://medradar.icu/library"><strong>Research Center</strong></a> · <a href="docs/INDEX.md">Documentation</a> · <a href="#quick-start">Quick Start</a> · <a href="README.zh-CN.md">中文</a> · <a href="README.tr.md">Türkçe</a></p>
 
 > See what is changing, understand how products are evolving, and follow each important claim back to its evidence.
 
@@ -48,11 +31,9 @@ The Research Center publishes deep technical and strategic reports for medical-d
 
 ## Product Preview
 
-<a href="https://medradar.icu/library"><img src="docs/assets/screenshots/product-library-desktop.png" alt="Real capture of the MedRadar Research Center with report search, filters, evidence dates and review status." width="100%"></a>
+<a href="https://medradar.icu/library"><img src="docs/assets/screenshots/product-library-desktop.svg" alt="Real capture of the MedRadar Research Center with report search, filters, evidence dates and review status." width="100%"></a>
 
-<a href="https://medradar.icu/"><img src="docs/assets/screenshots/product-home-desktop.png" alt="Real capture of the MedRadar daily intelligence desk, product and company research entry points, and recent evidence." width="100%"></a>
-
-<sub>Real production captures from <a href="https://medradar.icu/">medradar.icu</a>, 19 December 2026, 1440×1000. No interface, data or text was composited or altered. The live product changes as new evidence arrives. <a href="docs/assets/ASSETS.md">Asset provenance</a>.</sub>
+<sub>Real production capture from <a href="https://medradar.icu/library">medradar.icu/library</a>, 19 December 2026. The 1440×1000 original was resized and JPEG-compressed for repository transport; no interface, data or text was composited or altered. The live product changes as new evidence arrives. <a href="docs/assets/ASSETS.md">Asset provenance</a> · <a href="docs/assets/screenshots/showcase-capture-manifest.json">capture manifest</a>.</sub>
 
 ## Core Capabilities
 
@@ -91,9 +72,7 @@ Read the [data contract](docs/product/DATA_CONTRACT.md), [method contract](docs/
 
 ## Architecture
 
-<picture>
-  <img src="docs/assets/architecture/product-flow.svg" alt="Illustration of MedRadar's implemented flow from public evidence through identity and provenance to intelligence and decision surfaces." width="100%">
-</picture>
+<picture><img src="docs/assets/architecture/product-flow.svg" alt="Illustration of MedRadar's implemented flow from public evidence through identity and provenance to intelligence and decision surfaces." width="100%"></picture>
 
 <sub>Illustration, not a runtime telemetry diagram. It summarises the implemented repository flow; source coverage and validation still vary. Generated deterministically by <a href="tools/homepage/build_showcase_assets.py">tools/homepage/build_showcase_assets.py</a>.</sub>
 
@@ -113,23 +92,15 @@ Requires Python 3.10–3.12.
 git clone https://github.com/ChazY11/medradar.git
 cd medradar
 pip install -e '.[product]'
-
-# Serve the product locally.
 python -m medradar web --port 8787
 # Open http://127.0.0.1:8787
-
-# Run the offline demo from the committed snapshot.
 medradar demo
-
-# Run the offline test suite.
 python -m pytest -q -o addopts=""
 ```
 
 A clean clone does not contain the full production database. Live collection needs network access and is subject to each publisher's terms, availability and rate limits. See the [documentation index](docs/INDEX.md) and [data guide](docs/DATA.md) before rebuilding datasets.
 
 ## Data Sources
-
-Source adapters and product integrations include:
 
 | Source family | Examples | Evidence boundary |
 |---|---|---|
@@ -195,5 +166,4 @@ MedRadar provides research and intelligence infrastructure. It does not provide 
 
 See [`docs/governance/GOVERNANCE.md`](docs/governance/GOVERNANCE.md) for the gates and [`docs/RESEARCH_INDEX.md`](docs/RESEARCH_INDEX.md) for the generated research index.
 <!-- END GENERATED: status -->
-
 </details>
