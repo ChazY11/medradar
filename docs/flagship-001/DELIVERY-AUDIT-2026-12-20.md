@@ -127,3 +127,13 @@
 ## 18. 证据等级分布总览（2026-12-20）
 
 - 新增 [EVIDENCE-GRADE-DISTRIBUTION-2026-12-20.md](EVIDENCE-GRADE-DISTRIBUTION-2026-12-20.md)：十款来源等级机械分布与合计（A=58, A/C=1, B=30, B/C=1, C=31, D=3, E=1）；仅结构计数，不代表临床优效或完整性。
+
+## 19. 三层聚合一致性复核（2026-12-20）
+
+- 对照最新 main 主档/研究包/媒体索引与 `PORTFOLIO.json`、`FLAGSHIP-002.portfolio-index-v1.json`、`SCHEMA-AUDIT.json`：
+  - 实际 sources 合计 **125**，逐产品 source_count 与 PORTFOLIO、SCHEMA-AUDIT 全部一致；
+  - 实际 media assets 合计 **91**，逐产品 media_assets 与 portfolio-index metrics 一致，validation.media_asset_total=91；
+  - 实际 rd_questions 合计 **31**，逐产品一致，validation.rd_questions_total=31；
+  - deep_read_exists 与 9 款深读文件存在性一致；validation.deep_read_count=9；all_passed=true；
+  - 未发现 mismatch（0 issues）。
+- 边界：聚合一致性只说明机械计数/路径同步；不代表事实正确或临床完整性。
