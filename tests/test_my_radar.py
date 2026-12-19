@@ -150,3 +150,11 @@ def test_clinical_record_not_hijacked_by_generic_tech_words():
     assert mr.classify_event(res)[0] == 'clinical_trial_results'
     recall = {'kind': 'clinical', 'title': 'Study device recall', 'summary': '产品召回', 'analysis': '', 'unknown': '', 'source': ''}
     assert mr.classify_event(recall)[0] == 'product_recall'
+
+
+def test_paused_trial_status_change_wins_over_started():
+    et, tags = mr.classify_event({'kind':'trial','title':'Study paused after adverse event','summary':'study paused','source':''})
+    assert et == 'clinical_trial_status_change'
+    assert 'clinical_trial_status_change' in tags
+    et2, tags2 = mr.classify_event({'kind':'trial','title':'A Study of Device X','summary':'enrollment ongoing','source':''})
+    assert et2 == 'clinical_trial_started'

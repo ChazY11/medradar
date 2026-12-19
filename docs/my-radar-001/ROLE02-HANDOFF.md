@@ -57,6 +57,12 @@
 - 001B 测试 8 项通过；未改 UI/localStorage/prefs schema。覆盖提升来自更宽词表，不等于精度；需真实页面抽检与人工校准。
 - 合并后由 ROLE03 部署并复核。
 
+## 001B 试验分类修复（第 29 轮）
+
+- 工程侧 #1543 已把 001B 升级为 31 类 canonical 事件；#1546 修结果误标；本轮补 `CANON_ORDER`：`clinical_trial_status_change` 优先于 `clinical_trial_started`。
+- 真实 622 行：`clinical_trial_status_change` 1→2、`clinical_trial_started` 112→111；结果保持 10；001B 测试 12 项通过。
+- 未改 UI/localStorage/prefs schema；待 ROLE03 部署回归。
+
 ## 工程接口建议（首版）
 
 1. `PersonalizationEngine.feed(events, profile)` 返回 `{schema, mode, personal, discovery, safety_alerts, platform_feed, excluded, counts, classification_version}`。
