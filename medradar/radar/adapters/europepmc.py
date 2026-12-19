@@ -27,7 +27,6 @@ from __future__ import annotations
 from ..watermark import utc_today
 
 import re
-import html
 from datetime import date, timedelta
 from typing import Any, Iterable, Mapping, Sequence
 
@@ -40,6 +39,7 @@ from ..records import (
     Scope,
     normalize_moment,
 )
+from ._text import plain_text
 
 SEARCH = "https://www.ebi.ac.uk/europepmc/webservices/rest/search"
 PAGE_SIZE = 100
@@ -197,11 +197,8 @@ class EuropePmcAdapter:
 
 
 def _plain_title(value: Any) -> str:
-    """Strip XHTML wrappers/entities from Europe PMC text before storing."""
-    text = html.unescape(str(value or ""))
-    text = re.sub(r"</?[A-Za-z][^>]*>", " ", text)
-    text = re.sub(r"[\u200b\u200c\u200d\ufeff]", "", text)
-    return re.sub(r"\s+", " ", text).strip()
+    """Strip XHTML wrappers/entities from Europe PMC text through the shared rule."""
+    return plain_text(value)
 
 
 def _record(raw: Mapping[str, Any]) -> RawRecord | None:

@@ -31,6 +31,7 @@ from typing import Any
 
 from ..adapter import CollectContext
 from ..records import MappingResult, Page, RawRecord, Scope, normalize_moment
+from ._text import plain_text
 
 INDEX_URL = "https://www.philips.com/a-w/about/news.html"
 PRESS_PATTERN = re.compile(
@@ -181,13 +182,8 @@ def _record_from_page(link: dict[str, Any], html: str) -> RawRecord:
 
 
 def _clean(value: str) -> str:
-    import html as html_module
-    import re
-
-    text = html_module.unescape(value or "")
-    text = re.sub(r"</?[A-Za-z][^>]*>", " ", text)
-    text = re.sub(r"[\u200b\u200c\u200d\ufeff]", "", text)
-    return " ".join(text.split())
+    """Reader-facing text via the shared rule: entities decoded, inline markup kept whole."""
+    return plain_text(value)
 
 
 def parse_json_ld(html: str) -> list[dict[str, Any]]:

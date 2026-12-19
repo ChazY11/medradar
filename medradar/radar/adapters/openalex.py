@@ -26,7 +26,6 @@ rate would misrepresent who is making the requests.
 from __future__ import annotations
 from ..watermark import utc_today
 
-import html
 import os
 import re
 from datetime import date, timedelta
@@ -42,6 +41,7 @@ from ..records import (
     Scope,
     normalize_moment,
 )
+from ._text import plain_text
 
 SEARCH = "https://api.openalex.org/works"
 PAGE_SIZE = 200
@@ -214,11 +214,8 @@ class OpenAlexAdapter:
 
 
 def _plain(value: Any) -> str:
-    """Unescape entities, strip real HTML tags, remove zero-width and collapse spaces."""
-    text = html.unescape(str(value or ""))
-    text = re.sub(r"</?[A-Za-z][^>]*>", " ", text)
-    text = re.sub(r"[\u200b\u200c\u200d\ufeff]", "", text)
-    return " ".join(text.split())
+    """Reader-facing text via the shared rule: entities decoded, inline markup kept whole."""
+    return plain_text(value)
 
 
 def _institutions(row: Mapping[str, Any]) -> list[str]:
