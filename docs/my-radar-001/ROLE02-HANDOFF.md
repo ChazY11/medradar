@@ -4,7 +4,7 @@
 
 ## 文件清单
 
-- `config/my_radar/companies.json`：27 家 canonical 企业、别名、品牌、母子公司/收购有效时间与来源。
+- `config/my_radar/companies.json`：27 家 curated canonical 企业、别名、品牌、母子公司/收购有效时间与来源；`Catalogs` 自动只读合并现有 `config/companies_device.json`（51 家、178 别名），去重后 60 家 canonical 企业（Covidien 等仍保持独立实体与时间边界）。
 - `config/my_radar/domains.json`：20 个一级研发领域 + 93 个子方向。
 - `config/my_radar/technologies.json`：26 个跨产品技术方向；`short_token_rules` 记录 AI/RF/CT/US/EP 等缩写上下文规则。
 - `config/my_radar/event_types.json`：31 个标准事件类型及 510k/PMA/专利/试验/不良事件消歧规则。

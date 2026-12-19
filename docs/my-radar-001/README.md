@@ -9,6 +9,10 @@
 - [100 条真实事件人工审计](AUDIT-100.md)
 - [ROLE 02 / ROLE 03 交接](ROLE02-HANDOFF.md)
 
+## 当前企业覆盖
+
+- curated 27 家 + 自动合并 `config/companies_device.json`（51 家）后共 **60 家 canonical 企业**。
+
 ## 快速验证
 
 ```bash

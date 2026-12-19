@@ -30,7 +30,10 @@ def main():
     ap = argparse.ArgumentParser(); ap.add_argument('input'); ap.add_argument('--out', default='')
     args = ap.parse_args(); rows = json.loads(Path(args.input).read_text(encoding='utf-8'))
     events = [normalize(r) for r in rows]; e = PersonalizationEngine()
-    classified = [classify_event(x, e.catalogs) for x in events]; uniq, dup = {}, 0
+    cache = {}
+    for ev in events:
+        if ev.get('event_id') not in cache: cache[ev['event_id']] = classify_event(ev, e.catalogs)
+    classified = list(cache.values()); uniq, dup = {}, 0
     for c in classified:
         if c['event_id'] in uniq: dup += 1
         else: uniq[c['event_id']] = c
@@ -38,7 +41,7 @@ def main():
     def rate(n): return round(n/len(vals),4) if vals else 0
     result = {'input_rows': len(rows), 'unique_events': len(vals), 'duplicates_removed': dup, 'duplicate_row_rate': round(dup/len(rows),4) if rows else 0, 'importance_distribution_rows': dict(Counter(int(r.get('importance') or 0) for r in rows)), 'chinese_summary_rows': sum(1 for r in rows if re.search(r'[\u4e00-\u9fff]', str(r.get('summary') or ''))), 'chinese_title_rows': sum(1 for r in rows if re.search(r'[\u4e00-\u9fff]', str(r.get('title') or ''))), 'coverage_unique': {'company_direct': rate(sum(1 for c in vals if c['company_ids'])), 'company_any_match': rate(sum(1 for c in vals if c['company_match_types'])), 'domain_explicit': rate(sum(1 for c in vals if c['explicit_domain_ids'])), 'domain_any': rate(sum(1 for c in vals if c['domain_ids'])), 'technology_explicit': rate(sum(1 for c in vals if c['technology_ids'])), 'event_type_specific': rate(sum(1 for c in vals if c['event_type_ids'] != ['other'])), 'unclassified_event': rate(sum(1 for c in vals if c['event_type_ids']==['other'])), 'product_explicit': rate(sum(1 for c in vals if c['product_ids']))}, 'event_type_counts_unique': dict(Counter(c['event_type_ids'][0] for c in vals)), 'scenarios': {}}
     for name, p in SCENARIOS.items():
-        f = e.feed(events, p); result['scenarios'][name] = {'counts': f['counts'], 'personal_titles_sample': [x.get('title','')[:110] for x in f['personal'][:5]], 'personal_company_ids': sorted({cid for x in f['personal'] for cid in x.get('company_ids',[])})[:20], 'discovery_titles_sample': [x.get('title','')[:110] for x in f['discovery'][:3]]}
+        f = e.feed(events, p, preclassified=cache); result['scenarios'][name] = {'counts': f['counts'], 'personal_titles_sample': [x.get('title','')[:110] for x in f['personal'][:5]], 'personal_company_ids': sorted({cid for x in f['personal'] for cid in x.get('company_ids',[])})[:20], 'discovery_titles_sample': [x.get('title','')[:110] for x in f['discovery'][:3]]}
     text = json.dumps(result, ensure_ascii=False, indent=2)
     if args.out: Path(args.out).write_text(text+'\n', encoding='utf-8')
     print(text)
