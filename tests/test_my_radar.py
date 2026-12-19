@@ -199,3 +199,9 @@ def test_dialysis_console_not_surgical_robotics():
     assert 'surgical_robotics' not in d
     d2, _, _ = mr.match_domains({'title':'Robotic surgery surgeon console platform','summary':'手术机器人控制台'})
     assert 'surgical_robotics' in d2
+
+
+def test_global_safety_lane_present():
+    js = mr.SCRIPT
+    for token in ['SAFETY_TAGS', 'product_recall', 'safety_alert', 'adverse_event_signal', '平台安全提醒', '不因「不感兴趣」隐藏', '在日报中定位']:
+        assert token in js, token
