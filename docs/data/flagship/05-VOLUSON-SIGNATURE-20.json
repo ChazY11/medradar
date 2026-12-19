@@ -171,6 +171,46 @@
       "postmarket.maude mirrored to top-level postmarket_maude",
       "postmarket.recalls mirrored to top-level recalls"
     ],
-    "status": "partial: remaining top-level Schema dimensions pending product-specific extraction"
-  }
+    "status": "expanded: regulatory, unknowns, conflicts added from verified dossier; other dimensions pending"
+  },
+  "regulatory": {
+    "k_numbers": [
+      {
+        "k": "K233692",
+        "date": "2024-03-07"
+      },
+      {
+        "k": "K262393",
+        "date": "2026-11-17"
+      }
+    ],
+    "product_codes": [
+      "IYN",
+      "IYO",
+      "ITX"
+    ],
+    "advisory": "Radiology",
+    "udi_models": {
+      "Signature 20": "00195278633804",
+      "Signature 20 BT27": "00198953121382"
+    }
+  },
+  "unknowns": [
+    "GE IFU/technical data full PDF pages",
+    "probe models/REF/UDI and configurations",
+    "clinical/engineering validation",
+    "MAUDE broader brand query (exact brand no matches)",
+    "patents",
+    "competitors"
+  ],
+  "conflicts": [
+    {
+      "topic": "MRI safety by version",
+      "detail": "Signature 20 UDI says MR Unsafe; Signature 20 BT27 UDI says MR Safe; GE IFU snippet for Signature 18/20 says not safe in MR — version-specific, verify configuration"
+    },
+    {
+      "topic": "display/depth specs",
+      "detail": "procurement snippets (D grade) 23.8-inch/14-inch touch/50cm depth need GE IFU verification"
+    }
+  ]
 }

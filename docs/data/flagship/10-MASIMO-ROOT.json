@@ -196,6 +196,41 @@
       "postmarket.maude mirrored to top-level postmarket_maude",
       "postmarket.recalls mirrored to top-level recalls"
     ],
-    "status": "partial: remaining top-level Schema dimensions pending product-specific extraction"
-  }
+    "status": "expanded: regulatory, unknowns, conflicts added from verified dossier; other dimensions pending"
+  },
+  "regulatory": {
+    "k_numbers": [
+      {
+        "k": "K151644",
+        "date": "2016-02-12"
+      },
+      {
+        "k": "K142394",
+        "date": "2014-11-25"
+      }
+    ],
+    "product_code": "MWI",
+    "advisory": "Cardiovascular",
+    "models": [
+      "9515",
+      "9695",
+      "9904",
+      "9905"
+    ],
+    "related_accessory": "4376 ISA AX + Root"
+  },
+  "unknowns": [
+    "selected single Root configuration/region",
+    "full IFU/technical specifications",
+    "clinical/engineering validation",
+    "recall search beyond openFDA queries",
+    "patents",
+    "competitors"
+  ],
+  "conflicts": [
+    {
+      "topic": "brand-level MAUDE",
+      "detail": "MAUDE query brand Root AND manufacturer Masimo mixes configurations; not UDI/configuration-specific; sample100 included 9695/9515"
+    }
+  ]
 }

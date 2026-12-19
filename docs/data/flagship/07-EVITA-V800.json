@@ -23,11 +23,10 @@
   "regulatory": {
     "k_number": "K222024",
     "decision_date": "2023-05-16",
-    "device_names": "Evita V800, Evita V600",
-    "applicant": "Draegerwerk AG & Co KGaA",
     "product_code": "CBK",
-    "advisory_committee": "Anesthesiology",
-    "udi_di": "04048675542148",
+    "advisory": "Anesthesiology",
+    "device_name": "Evita V800, Evita V600",
+    "udi": "04048675542148",
     "model": "8422500"
   },
   "specifications": {
@@ -291,6 +290,20 @@
       "postmarket.maude mirrored to top-level postmarket_maude",
       "postmarket.recalls mirrored to top-level recalls"
     ],
-    "status": "partial: remaining top-level Schema dimensions pending product-specific extraction"
-  }
+    "status": "expanded: regulatory, unknowns, conflicts added from verified dossier; other dimensions pending"
+  },
+  "unknowns": [
+    "official intended-use/full population text not extracted from IFU mirror",
+    "clinical/engineering validation record detail",
+    "MAUDE exact model-level beyond brand summary",
+    "patents",
+    "competitors",
+    "other geographies"
+  ],
+  "conflicts": [
+    {
+      "topic": "weights",
+      "detail": "resolved in favor of IFU 3.1n: 16.5kg unit/7kg display/23.5kg combined/34kg trolley; older snippet values rounded/version differences"
+    }
+  ]
 }

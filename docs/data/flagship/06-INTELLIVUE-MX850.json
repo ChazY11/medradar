@@ -41,27 +41,24 @@
     "k_numbers": [
       {
         "k": "K210906",
-        "date": "2021-10-07",
-        "device": "IntelliVue Patient Monitor MX750, MX850, 4-Slot module rack FMX-4"
+        "date": "2021-10-07"
       },
       {
         "k": "K231671",
-        "date": "2023-12-19",
-        "device": "MX750 (866471), MX850 (866470), FMX-4 (866468)"
+        "date": "2023-12-19"
       },
       {
         "k": "K221348",
-        "date": "2023-02-03",
-        "device": "MX750 (866471), MX850 (866470)"
+        "date": "2023-02-03"
       },
       {
         "k": "K251702",
-        "date": "2025-11-10",
-        "device": "MX750, MX850, FMX-4"
+        "date": "2025-11-10"
       }
     ],
     "product_code": "MHX",
-    "advisory_committee": "Cardiovascular? (openFDA field not extracted in this pass; verify)"
+    "udi": "00884838070790",
+    "model_510k": "866470"
   },
   "sources": [
     {
@@ -196,6 +193,20 @@
       "postmarket.maude mirrored to top-level postmarket_maude",
       "postmarket.recalls mirrored to top-level recalls"
     ],
-    "status": "partial: remaining top-level Schema dimensions pending product-specific extraction"
-  }
+    "status": "expanded: regulatory, unknowns, conflicts added from verified dossier; other dimensions pending"
+  },
+  "unknowns": [
+    "full Philips IFU/technical data original pages",
+    "measurement modules and FMX-4 compatibility",
+    "software/alarm versions",
+    "clinical/engineering validation",
+    "patents",
+    "competitors"
+  ],
+  "conflicts": [
+    {
+      "topic": "recall root cause",
+      "detail": "Z-0870-2026 root cause Use error; do not treat as hardware failure; 23 MAUDE reports not directly comparable"
+    }
+  ]
 }
