@@ -375,7 +375,7 @@
   "presentation_tiers": {
     "executive_30s": "Ethicon HARMONIC 1100是超声剪（HAR1120 20cm/HAR1136 36cm；K254196，2026-09-17；GEI/HGI/LFL）；5mm轴径、弯钳、Energy 1–5档+Advanced Hemostasis；K254196仅扩ENT适应证、无设计规格变更；须区分Stryker再处理；无召回匹配。",
     "technical_5min": "说明超声振动同步切割凝血、一体化手柄两个能量按钮、20/36cm轴长、5mm、弯钳尺寸；K254196扩展ENT适应证与2.3–3mm距离；7mm血管（Advanced Hemostasis）；K200841/K160752测试与Premier回顾/SLR；MAUDE1887边界；原厂vsStryker。",
-    "deep_20min": "展开K254196页码（p1、5、7–12）、适应证全文、按钮功率、技术等同与bench、Premier队列、SLR、MAUDE抽样、原厂/再处理区分、专利与竞品缺口、3个研发问题。"
+    "deep_20min": "展开K254196页码（p1、5、7–12）、适应证全文、按钮功率、技术等同与bench、Premier队列、SLR、MAUDE抽样、原厂/再处理区分、专利与竞品缺口、3个研发问题。 完整深读见 docs/flagship-001/09-HARMONIC-1100/deep-read-20min.md"
   },
   "unknowns": [
     "Ethicon原厂完整IFU原文页码与完整禁忌证",
