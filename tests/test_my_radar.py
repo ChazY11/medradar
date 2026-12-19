@@ -540,7 +540,7 @@ def test_reset_all_requires_second_click():
 
 def test_discovery_integrates_001a_technologies():
     js = mr.SCRIPT
-    for token in ['discovery_tech_a:10', "(prefs.selected_technologies_001a||[]).length||prefs.selected_keywords.length", "itemHas(item,'technology_ids_001a',aa)", "_effTechA", "'001A技术 '+techALabel(id)", "REL_W.discovery_tech_a"]:
+    for token in ['discovery_tech_a:10', "activeSavedTechA().length||prefs.selected_keywords.length", "itemHas(item,'technology_ids_001a',aa)", "_effTechA", "'001A技术 '+techALabel(id)", "REL_W.discovery_tech_a"]:
         assert token in js, token
 
 
@@ -601,4 +601,10 @@ def test_bookmarks_and_event_filter_clear_buttons():
 def test_tech_search_no_domain_hint():
     js = mr.SCRIPT
     for token in ['mr-tech-nohit', '没有匹配的技术方向/领域。', '_visDom', "_nhd.style.display=(t.value&&!_visDom)?'':'none'"]:
+        assert token in js, token
+
+
+def test_discovery_reduce_supports_001a_tech():
+    js = mr.SCRIPT
+    for token in ['function activeSavedTechA(){', 'aa=activeSavedTechA()', "var ta=(eff.techA||[]).filter(function(x){return muted.indexOf(x)<0;});", "(it.technology_ids_001a||[]).filter(function(id){return (prefs.selected_technologies_001a||[]).indexOf(id)>=0;})", "var _md=mutedDomains();(eff.techA||[]).forEach"]:
         assert token in js, token
