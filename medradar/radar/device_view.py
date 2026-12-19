@@ -329,6 +329,8 @@ class DeviceTimeline:
     #: 当成了平台，而 510(k) 正文写着 `Signia Stapler`。批文身份单独放这里，refs 保持
     #: 「登记器械」语义不变——试验、论文、Google 归属都按 refs 逐台取证据，混在一起会互相挤掉。
     clearance_identity: dict[str, Any] | None = None
+    #: Unified flagship evidence resolution (docs/data/flagship/*.json); None when unavailable.
+    flagship: dict[str, Any] | None = None
     clearances: dict[str, DocumentSummary] = field(default_factory=dict)
     failures: dict[str, FailureHistory] = field(default_factory=dict)
     patents: dict[str, PatentHistory] = field(default_factory=dict)
@@ -358,6 +360,7 @@ class DeviceTimeline:
     def to_dict(self) -> dict[str, Any]:
         return {
             "query": self.query,
+            "flagship": self.flagship,
             "devices": [ref.to_dict() for ref in self.refs],
             "clearances": {key: value.to_dict() for key, value in self.clearances.items()},
             "failures": {key: value.to_dict() for key, value in self.failures.items()},
@@ -2018,6 +2021,11 @@ def build(reference, query: str, *, corpus_root: str | Path | None = None,
     timeline.detail_scope = "all" if detail_for is None else f"first:{int(detail_for)}"
     with _phases.phase("resolve"):
         timeline.refs = resolve(reference, query, limit=limit, corpus_root=corpus_root)
+    try:
+        from .flagship_evidence import resolve_flagship as _resolve_flagship
+        timeline.flagship = _resolve_flagship(query, refs=timeline.refs)
+    except Exception:  # noqa: BLE001 - flagship evidence must never break the device view
+        timeline.flagship = None
     # 精确 K 号：批文身份单独记下来（refs 仍是登记器械，见 clearance_identity 的注释）
     if re.fullmatch(r"K\d{6}", (query or "").strip().upper()):
         try:
