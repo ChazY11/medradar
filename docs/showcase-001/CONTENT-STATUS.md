@@ -54,7 +54,7 @@
 - 结构审计（36/36）：HTML 与 PDF 均存在；共 920 个来源条目；**source_id 缺号已从 810/920 回填到 0/920**（B/D/E 30 份各来源生成 `B01-S01` 形式稳定编号；A 6 份原有编号保留）；**174/920 来源 URL 不在正文 HTML href 中**，但来源表由 manifest 完整渲染，仍需人工抽检 URL 有效性。机读明细：[content-audit.md](content-audit.md)。
 - 真实质量标签：见 [QUALITY-LABELS.md](QUALITY-LABELS.md) 与 [quality-labels.md](quality-labels.md)。当前 manifest 36 份 `evidence_verified` 全为 false，保持诚实；D01/A01/A02 标为 `partial_independent_verification`，其余 33 份 `not_independently_verified`。
 - 独立核验结果：D01 5/5 FDA + 2/2 PubMed；A01 8/8 FDA；A02 4/4 FDA；B 旗舰 17 条 FDA 510(k) 实时查询通过。未发现编号不存在，但不代表未查的引用/数字无误。
-- **PubMed 核验（2026-12-19）**：36 份报告 102 个唯一 PMID，首轮 101/102，B07-S44 的 25005194 无效，已修正为 PREVAIL 真实 PMID 24998121，修复后 102/102 存在；详见 `PUBMED-VERIFICATION-2026-12-19.md`。
+- **PubMed 核验与更正（2026-12-19）**：102 个唯一 PMID 修复后 102/102 存在；但标题一致性审计发现 B06–B10 共 19 个错链（指向无关论文），本轮已修正 5 个，剩余 14 个待修复；详见 `PUBMED-TITLE-MISMATCH-2026-12-19.md`。存在性 ≠ 引用正确性。
 - **2026-12-19 12:05 增量核验**：36 份报告 manifest 中 155 个唯一监管/试验编号全部在权威注册库实时查到存在：130 个 FDA K/P 编号（openFDA 510k/pma）、24 个 NCT（ClinicalTrials.gov v2）、1 个 DEN（openFDA 510k 收录）；详见 `REGULATORY-ID-VERIFICATION.md`。这是编号存在性核验，不是报告论断/型号/数字全文核验。
 - **未做/未完成**：未逐篇读取 36 份报告全部 920 个来源 URL；未逐条核对所有数字、型号、图表与结论；未验证 AI 生成参考文献（当前全部 155 个编号存在，但未与每条结论逐句对应）；A 的 `claim_spotcheck_pending`、B 的 `source_link_check_pending`、D/E 的 `structural=warn` 仍存在（B10 的 `missing_method` 已核实为过时标记并移除：HTML/TOC 有「2. 范围与方法」）。
 
