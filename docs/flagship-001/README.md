@@ -64,3 +64,7 @@
 
 ## SCHEMA 迁移
 - [SCHEMA-MIGRATION-MAP-2026-12-20.md](SCHEMA-MIGRATION-MAP-2026-12-20.md)：9 款缺失区块/扩展键/同名 rp 候选映射，供 ROLE02 评估迁移。
+
+
+## 交接索引
+- [HANDOFF-INDEX-2026-12-20.md](HANDOFF-INDEX-2026-12-20.md)：十款产品交付文件、公开状态、审计/迁移文档与责任分工。
