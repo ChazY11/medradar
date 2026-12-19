@@ -155,6 +155,38 @@
       "publisher": "ANMAT",
       "grade": "C",
       "note": "Snippet: implant arm width max 4mm NT/XT, max 6mm NTW/XTW; verify official IFU"
+    },
+    {
+      "id": "T09",
+      "title": "NEJM 2023 TRILUMINATE primary publication — Transcatheter Repair for Patients with Tricuspid Regurgitation",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/36876753/",
+      "publisher": "New England Journal of Medicine / PubMed",
+      "grade": "B",
+      "note": "Verified 2026-12-20 via PubMed; PMID 36876753; DOI 10.1056/NEJMoa2300525; n=350 randomized 1:1; published win ratio 1.48 (95% CI 1.06-2.13; p=0.02), KCCQ 12.3 vs 0.6; differs from SSED extract win ratio 1.44 [1.03,2.08], p=0.0311; keep both and verify analysis sets."
+    },
+    {
+      "id": "T10",
+      "title": "Circulation 2026 TRI-FR extended follow-up (NCT04646811)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/43074159/",
+      "publisher": "Circulation / PubMed",
+      "grade": "B",
+      "note": "PMID 43074159; DOI 10.1161/CIRCULATIONAHA.126.080397; n=300 randomized; median follow-up 30.8 months; first composite HR 0.56 (0.36-0.88; p=0.0109); recurrent HFH rate ratio 0.52 (0.32-0.84; p=0.0073); CV death or tricuspid surgery HR 0.75 (0.33-1.71; p=0.4911); separate trial, not TRILUMINATE 5-year data."
+    },
+    {
+      "id": "T11",
+      "title": "Cardiovascular Revascularization Medicine 2026 — Reported adverse events with TriClip in MAUDE",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/43064649/",
+      "publisher": "Cardiovascular Revascularization Medicine / PubMed",
+      "grade": "B",
+      "note": "PMID 43064649; DOI 10.1016/j.carrev.2026.11.005; first post-approval year 723 reports/634 patients; SLDA 313 (43.3%), malfunction 221 (30.6%), leaflet injury 96 (13.3%), embolization 10 (1.4%), death 4; reports are not incidence rates or causality."
+    },
+    {
+      "id": "T12",
+      "title": "JACC Cardiovascular Interventions 2026 — T-TEER vs TTVR registry comparison",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/43070860/",
+      "publisher": "JACC: Cardiovascular Interventions / PubMed",
+      "grade": "B",
+      "note": "PMID 43070860; DOI 10.1016/j.jcin.2026.08.013; TRIVALVE T-TEER 384 vs TRIPLACE TTVR 398 (n=782); weighted causal-inference registry; TTVR more complete TR reduction but early mortality/MACE penalty signal; hypothesis-generating, not head-to-head RCT."
     }
   ],
   "open_items": [
