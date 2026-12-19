@@ -21,3 +21,9 @@ def test_round50_model_scope_and_parameter_english_names():
     html=F.product_html(F._load('FARAWAVE-01'))
     for needle in ('型号与对象区分','同家族 35 mm：另一型号','FARAWAVE NAV：系统家族成员','系统级证据 ≠ 单型号证据','Electrode count','Catheter shaft outer diameter','核实日期'):
         assert needle in html, needle
+
+
+def test_round52_hero_image_preload_attributes():
+    html=F.product_html(F._load('FARAWAVE-01'))
+    assert 'rel="preload"' in html and 'fetchpriority="high"' in html
+    assert 'width="1302" height="1302"' in html
