@@ -1,6 +1,6 @@
 {
   "schema_version": "flagship-001.product.v1",
-  "generated_at": "2026-12-19T06:45:00Z",
+  "generated_at": "2026-12-19T07:00:00Z",
   "product_id": "FLAGSHIP-001-01",
   "title_zh": "Boston Scientific FARAWAVE 1.0 脉冲电场消融导管（31 mm）",
   "title_en": "Boston Scientific FARAWAVE 1.0 Pulsed Field Ablation Catheter, 31 mm",
@@ -521,7 +521,57 @@
         "product_problem codes can overlap and are not mutually exclusive",
         "keyword counts are narrative terms, not adjudicated causality",
         "Death=12 event_type records require case-level review; cannot attribute automatically"
-      ]
+      ],
+      "udi21_analysis": {
+        "retrieved": "2026-12-19",
+        "n": 21,
+        "event_type": {
+          "Injury": 10,
+          "Malfunction": 8,
+          "Death": 3
+        },
+        "year_counts": {
+          "2024": 19,
+          "2026": 2
+        },
+        "lot_present": 13,
+        "recall_batch_direct_string_overlap": 0,
+        "recall_batch_overlap_caveat": "MAUDE lot strings and recall batch numbers are different formats; zero direct string overlap is not proof of non-recall",
+        "keyword_signals": {
+          "crack": 1,
+          "perforat": 3,
+          "death": 3,
+          "stroke": 1,
+          "thromb": 2
+        },
+        "crack_record_detail": {
+          "mdr": "20217874",
+          "date": "2024-08-26",
+          "event_type": "Malfunction",
+          "narrative": "flush port appeared cracked and strain relief/luer separated; postmarket lab confirmed flush port detachment; not the recall's distal electrode band crack"
+        },
+        "death_records": [
+          {
+            "mdr": "20171455",
+            "date": "2024-08-20",
+            "narrative_summary": "PFA PVI procedure: myocardial infarction, thrombosis, ischemia, ST elevation; device not returned"
+          },
+          {
+            "mdr": "20747622",
+            "date": "2024-11-04",
+            "narrative_summary": "post-procedure chest/left arm pain, shortness of breath, desaturation, unresponsive; device not returned; no confirmed causality"
+          },
+          {
+            "mdr": "20984117",
+            "date": "2024-12-01",
+            "narrative_summary": "left/right ventricular heart failure 4-6 hours post procedure; device not expected to return; reporter noted posterior wall ablation considered off-label"
+          }
+        ],
+        "causality": "MAUDE narratives are reporter reports; not adjudicated causality; devices often not returned; no incidence or failure rate inferable",
+        "sources": [
+          "S18"
+        ]
+      }
     }
   },
   "recalls": [
@@ -625,7 +675,8 @@
     "召回实际受影响批次的使用数量、发生率和根因工程细节",
     "FDA SSED 中所有 bench 测试的原始数值与验收标准（当前仅提取部分）",
     "竞争产品的同口径参数/结局",
-    "持续性 AF 标签中 episode duration >=1 年的人群未被 S007 文本覆盖，需另行核实后续 S012 或其他标签"
+    "持续性 AF 标签中 episode duration >=1 年的人群未被 S007 文本覆盖，需另行核实后续 S012 或其他标签",
+    "21 条 UDI 记录中 3 条 Death 的最终因果裁定/随访结论（MAUDE 叙述未提供）"
   ],
   "conflicts": [
     {

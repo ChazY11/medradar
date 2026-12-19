@@ -2,7 +2,7 @@
 
 **产品**: FARAWAVE 1.0 Pulsed Field Ablation Catheter, 31 mm
 **REF**: M004PF41M401 · **UDI-DI**: 00191506043148 · **PMA**: P230030 · **FDA Product Code**: QZI · **召回**: Z-2278-2025 · **临床**: ADVENT, NCT04612244
-**版本状态**: v0.3（2026-12-19，S007/ADVANTAGE AF 与 MAUDE 31MM 精确分析更新）；本档案不替代完整监管申报文件与法律意见。
+**版本状态**: v0.4（2026-12-19，MAUDE 精确 UDI 21 条交叉核查更新）；本档案不替代完整监管申报文件与法律意见。
 
 > **证据等级**: A=具体型号原始文件直接确认；B=准确型号或明确适用产品的可靠直接证据；C=同系列/同平台/明确关联的系统级证据；D=企业/领域背景；E=未证实候选。
 > **状态**: fact=已公开事实；conflict=来源冲突保留；unknown=公开资料未披露；candidate=候选线索。
@@ -143,7 +143,7 @@ FARAWAVE 用于肺静脉隔离（PVI）治疗药物难治性、复发性、症�
 
 ## 14. 上市后不良事件
 
-openFDA MAUDE 宽口径 device.brand_name:FARAWAVE 查询时点 total = **5,665** 条；进一步用精确品牌 FARAWAVE PULSED FIELD ABLATION CATHETER, 31MM 拉取并分析 **862 条**：Malfunction 602、Injury 248、Death 12；其中 21 条 UDI-DI 精确等于 00191506043148，28 条含任一 UDI，1 条有 removal_correction_number。报告数和 product_problem 码不能当作故障数/发生率，Death=12 也不等于器械因果死亡。 [S11][S18] 详细分析见 maude-31mm-analysis.md。
+openFDA MAUDE 宽口径 device.brand_name:FARAWAVE 查询时点 total = **5,665** 条；进一步用精确品牌 FARAWAVE PULSED FIELD ABLATION CATHETER, 31MM 拉取并分析 **862 条**：Malfunction 602、Injury 248、Death 12；其中 21 条 UDI-DI 精确等于 00191506043148，28 条含任一 UDI，1 条有 removal_correction_number。报告数和 product_problem 码不能当作故障数/发生率，Death=12 也不等于器械因果死亡。 [S11][S18] 详细分析见 maude-31mm-analysis.md。21 条精确目标 UDI 记录中 Injury 10 / Malfunction 8 / Death 3；与召回批号直接字符串重合 0（两套编号格式不同，不能据此证明不在召回范围）。唯一 crack 叙述为 flush port 开裂/分离（MDR 20217874），不是电极带裂纹；3 条 Death 叙述为术后心梗/血栓/心衰等，器械未返回、因果未裁定。详见 maude-udi21-crosscheck.md。 [S18]
 
 ## 15. 全球召回与安全警示（重点）
 
