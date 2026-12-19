@@ -79,3 +79,13 @@ chrome --headless=new --disable-gpu --virtual-time-budget=12000 --dump-dom https
 - 当日组合命中 0 条（真实空结果）；雷达发现显示 3 条；全部视图 50 条；可见错误 0 个。
 - 测试后已清除浏览器 localStorage；使用独立 D 盘临时 profile；未写服务器。
 - 说明：验证时生产 curated 企业为 109；本轮随后把 `yuwell`（鱼跃医疗）同步进 001B 代码目录（110 家），需下次部署后在页面复核。
+
+## 7. 最新生产状态（2026-12-20，产品家族 UI 部署后）
+
+- 生产 `/daily/2026-12-19` HTTP 200；曾短暂 502，随后恢复；页面内嵌 payload schema `medradar.myradar.data.v1`。
+- 企业：**162 家 = curated 154 + daily 8**（第 41 轮企业主表扩充已部署；鱼跃在 curated 中）；技术域 19、canonical 事件 31、模板 20、items 50。
+- **产品家族 UI 已部署**：Chrome headless 渲染文本含 `产品码：` / `产品族：` / `产品族未细分`；Brainlab 条目的卡片实际显示 `产品码：HAW · 产品族：神经调控与神经外科`。
+- 当日 16 个 item 带 product_codes；其中 1 个未解析产品家族（SDZ，显示“产品族未细分（仅产品码）”）；其余 15 个解析成功。
+- `default_view` 持久化修复已在生产生效（第 6 节 CDP 复测）。
+- 服务端 NMPA 分类修复（#1588）无法仅靠前端 HTML 直接确认；需后续抽样接口/页面数据或部署记录确认。
+- 说明：本轮为只读 HTTP/Chrome headless 检查，未写生产数据；产品家族 UI 已消费我们第 38 轮加入的 `product_codes / product_family_ids / product_family_matches` 字段。
