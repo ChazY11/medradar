@@ -1,6 +1,6 @@
 {
   "schema_version": "flagship-001.portfolio.v2",
-  "generated_at": "2026-12-19T10:50:00Z",
+  "generated_at": "2026-12-20T00:00:00Z",
   "count": 10,
   "rows": [
     {
@@ -42,7 +42,7 @@
       "title_zh": "Medtronic Micra AV2 无导线起搏器",
       "primary_id": "00763000078645",
       "regulatory": "P150033",
-      "sources": 15,
+      "sources": 17,
       "schema_dimensions_present": 3,
       "schema_dimensions_total": 18,
       "present": [
@@ -60,7 +60,7 @@
       "title_zh": "Abbott TriClip G4 经导管三尖瓣缘对缘修复系统",
       "primary_id": "",
       "regulatory": "P230007",
-      "sources": 6,
+      "sources": 12,
       "schema_dimensions_present": 4,
       "schema_dimensions_total": 18,
       "present": [
@@ -79,7 +79,7 @@
       "title_zh": "Edwards EVOQUE 经导管三尖瓣置换系统",
       "primary_id": "",
       "regulatory": "P230013",
-      "sources": 7,
+      "sources": 9,
       "schema_dimensions_present": 5,
       "schema_dimensions_total": 18,
       "present": [
@@ -99,7 +99,7 @@
       "title_zh": "GE HealthCare Voluson Signature 20 妇产超声系统",
       "primary_id": "Signature 20/Signature 20 BT27",
       "regulatory": "K233692/K262393",
-      "sources": 6,
+      "sources": 9,
       "schema_dimensions_present": 4,
       "schema_dimensions_total": 18,
       "present": [
@@ -118,7 +118,7 @@
       "title_zh": "Philips IntelliVue MX850 床旁患者监护仪",
       "primary_id": "00884838070790",
       "regulatory": "K210906/K231671/K221348/K251702",
-      "sources": 5,
+      "sources": 9,
       "schema_dimensions_present": 4,
       "schema_dimensions_total": 18,
       "present": [
@@ -137,7 +137,7 @@
       "title_zh": "Dräger Evita V800 重症监护呼吸机",
       "primary_id": "04048675542148",
       "regulatory": "K222024",
-      "sources": 8,
+      "sources": 12,
       "schema_dimensions_present": 4,
       "schema_dimensions_total": 18,
       "present": [
@@ -146,7 +146,7 @@
         "unknowns",
         "conflicts"
       ],
-      "maude": "total=167; Injury=15, Malfunction=152, Death=0",
+      "maude": "total=168; Injury=15, Malfunction=152, Death=0",
       "recall": "Z-1691-2021",
       "status": "specific model/UDI/510k locked; official technical-data snippets recorded; full IFU PDF access blocked"
     },
@@ -156,7 +156,7 @@
       "title_zh": "Medtronic Hugo RAS 机器人辅助手术系统",
       "primary_id": "",
       "regulatory": "K250725/K261444",
-      "sources": 9,
+      "sources": 12,
       "schema_dimensions_present": 2,
       "schema_dimensions_total": 18,
       "present": [
@@ -173,7 +173,7 @@
       "title_zh": "Ethicon HARMONIC 1100 超声剪",
       "primary_id": "HAR1120/HAR1136",
       "regulatory": "K254196",
-      "sources": 7,
+      "sources": 8,
       "schema_dimensions_present": 1,
       "schema_dimensions_total": 18,
       "present": [
@@ -189,7 +189,7 @@
       "title_zh": "Masimo Root 多参数患者监护平台",
       "primary_id": "9515/9695/9904/9905",
       "regulatory": "K151644/K142394",
-      "sources": 4,
+      "sources": 8,
       "schema_dimensions_present": 3,
       "schema_dimensions_total": 18,
       "present": [
@@ -202,5 +202,5 @@
       "status": "models/UDI and 510k locked; initial dossier; configuration-specific 20-dim evidence pending"
     }
   ],
-  "note": "Aggregated from latest main JSONs; presence counts are mechanical and not completeness scores; MAUDE/recall are brand/query-level not incidence; no cross-trial comparison."
+  "note": "Refreshed 2026-12-20 from current main JSONs: source counts updated; Evita MAUDE total 167->168; mechanical presence lists retained from existing definition (not completeness scores); MAUDE/recall are brand/query-level not incidence; no cross-trial comparison."
 }
