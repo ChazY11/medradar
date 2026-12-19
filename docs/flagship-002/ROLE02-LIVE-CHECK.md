@@ -12,3 +12,8 @@
 - live-check 现记录每请求耗时/尝试次数并输出 `slowest_requests`。
 - 单次 17/17 通过，总耗时约 20.0s；最慢请求：`farawave_page_200_content` 5.38s、`flagship_api_200` 4.33s、`device_page_p230030_flagship_block` 2.89s、`flagship_index_200` 2.29s、`radar_device_api_has_flagship` 2.08s。
 - 说明：live-check 每请求独立 curl、无 keep-alive，耗时包含网络/TLS 与服务器生成；本地服务级 15 查询合计约 30ms（2ms/查询），生产延迟主要需与部署/网络/缓存一起观察，暂不从该数据推断应用算法瓶颈。
+
+
+## 2026-12-19 21:50 更新
+
+- live-check 增至 **18 项**：新增 `audit_portfolio_images_metadata`（portfolio priority tier / publication flag / official image status 对 10/10 存在性检查）。生产 f2a68104 实测 **18/18 通过**。

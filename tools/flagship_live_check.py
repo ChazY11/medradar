@@ -102,6 +102,8 @@ def run_check(base: str = "https://medradar.icu") -> dict[str, Any]:
     add("audit_all_identity_resolved", len(prods) == 10 and all(p.get("identity_resolved") for p in prods if isinstance(p, dict)), "")
     links_ok = all((p.get("api") or {}).get("resolve", "").startswith("/api/radar/flagship?query=") and (p.get("api") or {}).get("detail", "").startswith("/api/radar/device?query=") for p in prods if isinstance(p, dict))
     add("audit_api_links_canonical", len(prods) == 10 and links_ok, "api links -> /api/radar/* (no 404 product API paths)")
+    meta_ok = all(isinstance(p.get("portfolio_index"), dict) and bool(p["portfolio_index"].get("priority_tier")) and isinstance(p["portfolio_index"].get("publication_exists_zh"), bool) and isinstance(p.get("official_images"), dict) and bool(p["official_images"].get("status")) for p in prods if isinstance(p, dict))
+    add("audit_portfolio_images_metadata", len(prods) == 10 and meta_ok, "portfolio tier + official image status present for 10/10")
 
     st, body, _ = _get(base, "/api/radar/flagship/products")
     try: prod = json.loads(body.decode("utf-8"))
