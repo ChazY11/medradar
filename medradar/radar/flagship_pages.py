@@ -459,7 +459,7 @@ def product_html(data) -> str:
   <h1>{_e(title)}</h1>
   <p class="fp-sub">{_e(data.get("title_en") or "")}</p>
   <div class="fp-chips">{_id_links(data, ident)}</div>
-  <div class="fp-actions"><a class="fp-btn" href="#fp-evidence">查看原始证据中心 →</a><a class="fp-btn fp-btn--ghost" href="/flagship">全部旗舰技术档案</a><a class="fp-btn fp-btn--ghost" href="#fp-specs">参数与来源</a><button class="fp-btn fp-btn--ghost" type="button" onclick="window.print()">打印 / 另存为 PDF</button></div>
+  <div class="fp-actions"><a class="fp-btn" href="#fp-evidence">查看原始证据中心 →</a><a class="fp-btn fp-btn--ghost" href="/flagship">全部旗舰技术档案</a><a class="fp-btn fp-btn--ghost" href="#fp-specs">参数与来源</a><button class="fp-btn fp-btn--ghost" type="button" onclick="window.print()">打印 / 另存为 PDF</button><a class="fp-btn" href="/flagship/farawave-31mm/report.pdf">下载 PDF 报告 ↓</a></div>
   <div class="fp-mode" role="group" aria-label="阅读深度"><span>阅读深度</span><button type="button" data-depth="brief" aria-pressed="false">30 秒概览</button><button type="button" data-depth="study" aria-pressed="false">5 分钟研究</button><button type="button" data-depth="all" aria-pressed="true">20 分钟深度</button></div>
 </div>
 {_sections(data)}
@@ -522,6 +522,16 @@ def register(router: Any) -> None:
             from .pages import layout
             return HTMLResponse(layout(title="旗舰档案暂不可用 · MedRadar", body='<div class="gap"><b>旗舰档案数据暂时无法读取。</b> 请稍后重试或返回 <a href="/flagship">旗舰技术档案</a>。</div>', active="flagship"), status_code=503)
         return HTMLResponse(product_html(data))
+
+    @router.get("/flagship/farawave-31mm/report.pdf")
+    def farawave_report_pdf() -> Any:
+        from fastapi.responses import FileResponse
+        from fastapi import HTTPException
+        here = Path(__file__).resolve()
+        pdf = here.parents[2] / "docs/flagship-001/FARAWAVE-01/FARAWAVE-31mm-report.pdf"
+        if not pdf.is_file():
+            raise HTTPException(status_code=404, detail="report not found")
+        return FileResponse(str(pdf), media_type="application/pdf", filename="FARAWAVE-31mm-report.pdf")
 
     @router.get("/flagship/{slug}", response_class=HTMLResponse)
     def flagship_other(slug: str) -> Any:
