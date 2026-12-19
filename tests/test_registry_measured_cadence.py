@@ -11,6 +11,7 @@
 """
 from __future__ import annotations
 
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 import importlib.util
 
@@ -24,9 +25,22 @@ def _registry():
     return module
 
 
+def _hours_ago(hours: float) -> str:
+    """A moment inside the freshness window, however long after this file was written.
+
+    ``last_success_check_at`` is compared against the wall clock by ``classify()``, so a literal
+    date in this fixture silently turns a "just succeeded" source into a stale one ten days
+    later - measured 2026-12-19: six tests in this file went red on a frozen 2026-12-09 with
+    the real reason printed as "最近成功 249.7 小时前，超过预期周期 24h 的两倍". The behaviour
+    under test never changed; the fixture aged out. Relative timestamps pin the same behaviour
+    forever.
+    """
+    return (datetime.now(timezone.utc) - timedelta(hours=hours)).isoformat(timespec="seconds")
+
+
 def _row(**kwargs):
     base = {"observations_total": 10, "consecutive_failures": 0, "cadence_hours": 24,
-            "last_success_check_at": "2026-12-09T00:00:00+00:00"}
+            "last_success_check_at": _hours_ago(1)}
     base.update(kwargs)
     return base
 
