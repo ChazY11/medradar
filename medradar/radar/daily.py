@@ -1719,6 +1719,7 @@ def page(date: str, payload: Mapping[str, Any] | None, *, dates: Sequence[str] =
          today: str | None = None) -> str:
     """One day of the brief. A missing day is stated as missing."""
     from . import pages as _pages
+    from . import my_radar
 
     layout = layout or _pages.layout
     crumbs = crumbs or _pages._crumbs
@@ -2141,10 +2142,20 @@ def page(date: str, payload: Mapping[str, Any] | None, *, dates: Sequence[str] =
     #
     # The reading column is now one width and centred; the two cards below it (collection status, coverage) keep the
     # full wrap because they are tables and a table at 559px is a table that scrolls sideways.
+    _mr_html = ""
+    if only in ("", "all") and shown:
+        _mr_payload = my_radar.build_payload(
+            date=date, shown=shown, day_total=_count(counts.get("items"), len(items)),
+            visible_total=len(shown), only=only, dates=dates, generated_at=payload.get("generated_at"))
+        _mr_html = my_radar.scope_note(_mr_payload["day_total"], _mr_payload["visible_total"]) + my_radar.render_root(date, _mr_payload)
+    elif only not in ("", "all"):
+        _mr_html = f'<p class="small muted"><a href="/daily/{esc(date)}">回到完整日报使用“我的雷达” →</a></p>'
+
     _reading = (
         crumbs([("首页", "/"), ("每日情报", "/daily"), (date, "")])
         + f'<h1>每日情报 · {esc(date)}</h1>'
         + _notes
+        + _mr_html
         + _filter_line
         # These two stay outside the disclosure: a backfilled day and a stale newest-file change what the reader is
         # looking at, and both are rare, so neither costs a line on a normal day.
@@ -2161,7 +2172,7 @@ def page(date: str, payload: Mapping[str, Any] | None, *, dates: Sequence[str] =
     )
     # Round 547. The only page that ships a script. `layout` emits nothing when `scripts` is empty, so every other
     # page on the site stays byte-identical to what it was before this round.
-    return layout(title=f"每日情报 {date} · MedRadar", body=body, active="daily", scripts=_DAILY_JS)
+    return layout(title=f"每日情报 {date} · MedRadar", body=body, active="daily", scripts=_DAILY_JS + "\n" + (my_radar.SCRIPT if _mr_html and only in ("", "all") else ""))
 
 
 def index(*, root: Path | None = None, layout: Any = None, crumbs: Any = None) -> str:
