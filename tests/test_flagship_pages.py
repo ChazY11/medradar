@@ -7,7 +7,7 @@ def test_flagship_index_and_farawave_page_render():
     data = F._load('FARAWAVE-01')
     assert data and data.get('identity', {}).get('ref') == 'M004PF41M401'
     html = F.product_html(data)
-    for needle in ('M004PF41M401', '00191506043148', 'P230030', 'Z-2278-2025', 'NCT04612244', '20 个电极', '证据中心', '官方产品图片待补充'):
+    for needle in ('M004PF41M401', '00191506043148', 'P230030', 'Z-2278-2025', 'NCT04612244', '20 个电极', '证据中心', 'farawave-31mm-flower.jpg'):
         assert needle in html, needle
     assert '0 条规格' not in html and '原创技术示意' not in html
 

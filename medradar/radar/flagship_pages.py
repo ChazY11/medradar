@@ -92,7 +92,7 @@ def _status(row):
     return ("研究中 · 初步档案", "research")
 
 def _mini_visual() -> str:
-    return '<div class="fp-placeholder">官方产品图片待补<br>不使用自绘或生成图片</div>'
+    return '<img class="fp-mini-img" src="/flagship/assets/farawave-31mm-flower.jpg" alt="Boston Scientific FARAWAVE 31 mm 官方产品图（flower 形态）" loading="lazy">'
 
 def _index_cards(rows, focus=""):
     q = (focus or "").lower()
@@ -154,19 +154,24 @@ PAGE_CSS = """
 .fp-index-head{padding:32px 40px 24px;border-bottom:1px solid var(--fp-line);background:linear-gradient(180deg,#fbfaf7,#f4f3ee)}.fp-index-head h1{max-width:24ch}.fp-index-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;padding:26px 40px 36px}.fp-card{display:flex;flex-direction:column;min-width:0}.fp-card--featured{border-color:var(--fp-accent);box-shadow:0 4px 18px rgba(13,91,80,.08)}.fp-card--focus{outline:2px solid var(--fp-accent);outline-offset:2px}.fp-card-visual{height:122px;display:flex;align-items:center;justify-content:center;background:#eaf0eb;border-bottom:1px solid var(--fp-line);color:var(--fp-accent)}.fp-mini{width:100%;height:118px}.fp-placeholder{font-size:12px;letter-spacing:.08em;color:var(--fp-muted);text-align:center;line-height:1.6}.fp-card-body{padding:16px}.fp-card-top{display:flex;justify-content:space-between;gap:8px;align-items:center;font-size:11px;letter-spacing:.04em;text-transform:uppercase;color:var(--fp-muted)}.fp-company{font-weight:700}.fp-tag{display:inline-block;border:1px solid var(--fp-line);border-radius:999px;padding:2px 7px;font-size:11px;color:var(--fp-muted);white-space:nowrap}.fp-tag--live{border-color:#8bb6a6;color:var(--fp-accent);background:#eef7f2}.fp-card h2{font-size:19px;line-height:1.3;margin:10px 0 8px;max-width:none}.fp-card-meta{font-size:12px;color:var(--fp-muted);font-family:ui-monospace,Consolas,monospace;margin:0 0 8px}.fp-card-source{font-size:12px;color:var(--fp-muted);margin:0 0 10px}.fp-meter{height:4px;background:#e2e7e2;overflow:hidden;margin:0 0 14px}.fp-meter span{display:block;height:100%;background:var(--fp-accent)}.fp-card-link{font-weight:700;font-size:13px;text-decoration:none}.fp-card-link--muted{color:var(--fp-muted);font-weight:500}.fp-focusbox{margin:0 40px;border:1px solid var(--fp-line);background:#fff;padding:14px 16px;font-size:13px;line-height:1.7}.fp-focusbox b{color:var(--fp-accent)}.fp-index-search{display:flex;gap:8px;max-width:600px;margin-top:18px}.fp-index-search input{flex:1;min-width:0;min-height:44px;border:1px solid var(--fp-line);padding:8px 12px;font:inherit;background:#fff}.fp-index-search button{min-height:44px;padding:8px 16px;border:1px solid var(--fp-accent);background:var(--fp-accent);color:#fff;font:inherit;font-weight:700;cursor:pointer}
 .fp-mobile-toc{display:none;margin:12px 0;border:1px solid var(--fp-line);background:#fff}.fp-mobile-toc summary{padding:12px 14px;cursor:pointer;font-weight:700}.fp-mobile-toc a{display:block;padding:8px 14px;border-top:1px solid var(--fp-line);text-decoration:none}
 .fp-print{display:inline-flex}.fp-json{font-family:ui-monospace,Consolas,monospace;font-size:12px;white-space:pre-wrap;overflow-wrap:anywhere}
-.fp-mode{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px;align-items:center}.fp-mode span{font-size:11px;color:var(--fp-muted);letter-spacing:.06em}.fp-mode button{min-height:34px;padding:4px 10px;border:1px solid var(--fp-line);background:#fff;color:var(--fp-ink);font:inherit;font-size:12px;cursor:pointer}.fp-mode button[aria-pressed="true"]{background:var(--fp-accent);border-color:var(--fp-accent);color:#fff}.fp-filter{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}.fp-filter button{min-height:34px;padding:4px 10px;border:1px solid var(--fp-line);background:#fff;color:var(--fp-ink);font:inherit;font-size:12px;cursor:pointer}.fp-filter button[aria-pressed="true"]{background:var(--fp-accent);border-color:var(--fp-accent);color:#fff}.fp-filter-count{font-size:12px;color:var(--fp-muted);align-self:center;margin-left:4px}@media(max-width:980px){.fp-layout{grid-template-columns:1fr}.fp-side{display:none}.fp-mobile-toc{display:block}.fp-main{padding:2px 20px 28px}.fp-hero,.fp-index-head{padding:24px 20px}.fp-index-grid{padding:20px;grid-template-columns:1fr}.fp-grid{grid-template-columns:1fr}.fp-focusbox{margin:0 20px}}
+.fp-mode{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px;align-items:center}.fp-mode span{font-size:11px;color:var(--fp-muted);letter-spacing:.06em}.fp-mode button{min-height:34px;padding:4px 10px;border:1px solid var(--fp-line);background:#fff;color:var(--fp-ink);font:inherit;font-size:12px;cursor:pointer}.fp-mode button[aria-pressed="true"]{background:var(--fp-accent);border-color:var(--fp-accent);color:#fff}.fp-filter{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}.fp-filter button{min-height:34px;padding:4px 10px;border:1px solid var(--fp-line);background:#fff;color:var(--fp-ink);font:inherit;font-size:12px;cursor:pointer}.fp-filter button[aria-pressed="true"]{background:var(--fp-accent);border-color:var(--fp-accent);color:#fff}.fp-filter-count{font-size:12px;color:var(--fp-muted);align-self:center;margin-left:4px}.fp-photo{margin:0;border:1px solid var(--fp-line);background:#fff;border-radius:4px;overflow:hidden}.fp-photo img{display:block;width:100%;height:auto;object-fit:contain;background:#f7f7f7}.fp-photo figcaption{font-size:12px;line-height:1.55;color:var(--fp-muted);padding:10px 12px}.fp-mini-img{width:100%;height:100%;object-fit:contain;background:#fff}@media(max-width:980px){.fp-layout{grid-template-columns:1fr}.fp-side{display:none}.fp-mobile-toc{display:block}.fp-main{padding:2px 20px 28px}.fp-hero,.fp-index-head{padding:24px 20px}.fp-index-grid{padding:20px;grid-template-columns:1fr}.fp-grid{grid-template-columns:1fr}.fp-focusbox{margin:0 20px}}
 @media(max-width:520px){.fp h1{font-size:31px}.fp h2{font-size:21px}.fp-id{grid-template-columns:1fr}.fp-id div:nth-child(odd){border-right:0}.fp-timeline li{grid-template-columns:1fr;gap:2px}.fp-actions .fp-btn{flex:1 1 auto;justify-content:center}.fp-index-search{flex-direction:column}.fp-index-search button{width:100%}.fp-main{padding-left:14px;padding-right:14px}.fp-hero,.fp-index-head{padding-left:16px;padding-right:16px}}
 @media print{.fp-side,.fp-mobile-toc,.fp-actions,.fp-toggle{display:none!important}.fp{border:0}.fp-layout{display:block}.fp-main{padding:0}.fp-section{break-inside:avoid}.fp{background:#fff}}
 """
 
 def _visual_block() -> str:
     return """<div class="fp-visual" id="fp-visual">
-  <div class="fp-card" style="border-style:dashed;background:#fbfaf7">
-    <h3>官方产品图片待补充</h3>
-    <p>本页只使用可追溯的原始资料。当前仓库与公开来源中尚未取得可合法展示、可核验的官方产品照片或原厂结构图，因此这里展示真实来源链接与文字说明，<b>不使用自绘示意图、AI 生成图片或任何虚假产品图片</b>。</p>
-    <p>后续仅在取得官方产品图、监管原件插图或原厂结构图，并完成来源/授权核验后，才直接引用原始图片；不改变原始图像内容。</p>
-    <p class="fp-small">原始资料入口：<a href="https://www.bostonscientific.com/us/en/healthcare-professionals/products/pulsed-field-ablation/farawave-pulsed-field-ablation-catheter/fp90000116.html" target="_blank" rel="noopener noreferrer">Boston Scientific 官方产品页 ↗</a> · <a href="https://www.accessdata.fda.gov/cdrh_docs/pdf23/P230030B.pdf" target="_blank" rel="noopener noreferrer">FDA SSED P230030B ↗</a> · <a href="https://www.accessdata.fda.gov/cdrh_docs/pdf23/P230030C.pdf" target="_blank" rel="noopener noreferrer">FDA IFU P230030C ↗</a></p>
+  <div class="fp-grid">
+    <figure class="fp-photo">
+      <img src="/flagship/assets/farawave-31mm-flower.jpg" alt="Boston Scientific FARAWAVE 31 mm 官方产品图：flower 形态" loading="lazy">
+      <figcaption>官方产品图：FARAWAVE 31 mm，flower 形态。来源：Boston Scientific 官方产品页（原始 JPG 未修改）。</figcaption>
+    </figure>
+    <figure class="fp-photo">
+      <img src="/flagship/assets/farawave-31mm-basket-angle.jpg" alt="Boston Scientific FARAWAVE 31 mm 官方产品图：basket/flower 形态与导丝" loading="lazy">
+      <figcaption>官方产品图：FARAWAVE 31 mm，basket/flower 形态与导丝。来源：Boston Scientific 官方产品页（原始 JPG 未修改）。</figcaption>
+    </figure>
   </div>
+  <p class="fp-note">以上为 Boston Scientific 官方产品页原图，直接引用、未修改；本页不使用自绘示意图或 AI 生成图片。原始出处：<a href="https://www.bostonscientific.com/us/en/healthcare-professionals/products/pulsed-field-ablation/farawave-pulsed-field-ablation-catheter/fp90000116.html" target="_blank" rel="noopener noreferrer">FARAWAVE Pulsed Field Ablation Catheter 官方产品页 ↗</a>。公开结构参数（31 mm、5 splines、20 电极）以 IFU/SSED 文本证据为准。</p>
 </div>"""
 
 def _section(sid, kicker, title, inner):
@@ -461,6 +466,18 @@ def register(router: Any) -> None:
             from .pages import layout
             return HTMLResponse(layout(title="旗舰档案暂不可用 · MedRadar", body='<div class="gap"><b>旗舰档案数据暂时无法读取。</b> 请稍后重试或返回 <a href="/flagship">旗舰技术档案</a>。</div>', active="flagship"), status_code=503)
         return HTMLResponse(product_html(data))
+
+    @router.get("/flagship/assets/{name}")
+    def flagship_asset(name: str) -> Any:
+        from fastapi.responses import FileResponse
+        from fastapi import HTTPException
+        allowed = {"farawave-31mm-flower.jpg", "farawave-31mm-basket-angle.jpg"}
+        if name not in allowed:
+            raise HTTPException(status_code=404, detail="asset not found")
+        p = Path(__file__).resolve().parents[2] / "docs/flagship-001/FARAWAVE-01/assets" / name
+        if not p.is_file():
+            raise HTTPException(status_code=404, detail="asset not found")
+        return FileResponse(str(p), media_type="image/jpeg")
 
     @router.get("/flagship/farawave-31mm/report.pdf")
     def farawave_report_pdf() -> Any:
