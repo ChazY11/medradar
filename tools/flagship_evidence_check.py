@@ -27,7 +27,9 @@ FAIL (exit 1)
   F001  a file under the source directory does not parse, or is not a JSON object
   F002  ``schema_version`` missing or not ``flagship-001.<kind>.v1`` for a known kind
         (``product``, ``candidates``, ``portfolio`` or ``schema-audit``), and not a
-        ``flagship-002.<kind>.vN`` companion (``media-index`` or ``research-package``)
+        ``flagship-002.<kind>.vN`` companion (``media-index``, ``research-package``,
+        ``portfolio-index`` or ``real-product-images``; the list is ``COMPANION_KINDS``, and
+        the citation probe's own copy of it is asserted equal by a test)
   F003  ``generated_at`` missing or not ISO-8601
   F004  a product dossier has no ``sources`` list, or an entry has no ``id``, or ids repeat
         (a candidates file carries one prose ``source`` line and no id table; it is not
@@ -37,11 +39,13 @@ FAIL (exit 1)
         is the same shape of roll-up - it tabulates which sections each dossier has - and
         declares ``flagship-001.schema-audit.v1``, so it is a known kind rather than an F002
         failure. ``*.media-index.json`` and ``*.research-package-v1.json`` are the flagship-002
-        companions each product dossier now ships; they declare their family in ``schema``
-        (not ``schema_version``) and carry no ``sources`` table, so they are recognised as
-        known kinds and the product-only checks do not apply to them - a companion that
-        *does* declare ``sources`` still has it validated. Recognition is an explicit list,
-        not a wildcard: ``flagship-001.mystery.v1`` is still F002)
+        companions each product dossier now ships; ``FLAGSHIP-002.portfolio-index-v1.json`` and
+        ``FLAGSHIP-002.real-product-images-v1.json`` are the flagship-002 roll-ups (ten-dossier
+        index, official-image registry). All four declare their family in ``schema`` (not
+        ``schema_version``) and carry no ``sources`` table, so they are recognised as known
+        kinds and the product-only checks do not apply to them - a companion that *does*
+        declare ``sources`` still has it validated. Recognition is an explicit list, not a
+        wildcard: ``flagship-001.mystery.v1`` is still F002)
   F005  ``product_id`` missing, or duplicated across files
   F006  a provenance value names a source id that does not exist in that file
   F007  a grade value carries no A-E letter and is not one of the stated unrated markers
@@ -93,13 +97,24 @@ ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_DIR = ROOT / "docs" / "data" / "flagship"
 
 SCHEMA_VERSION_RE = re.compile(r"\Aflagship-001\.(product|candidates|portfolio|schema-audit)\.v[0-9]+\Z")
-#: The flagship-002 companions (merged 2026-12-19 with the frontend research packages) put their
-#: family in ``schema`` instead of ``schema_version``: ``flagship-002.media-index.v1`` and
-#: ``flagship-002.research-package.v1``. They are not flagship-001 product dossiers, so before
-#: this list they failed F002 as "unknown" on every run (8 files, 2026-12-19). Explicit kinds,
-#: not a wildcard.
+#: The flagship-002 documents (merged 2026-12-19 with the frontend research packages and the
+#: portfolio/image registries) put their family in ``schema`` instead of ``schema_version``:
+#: ``flagship-002.media-index.v1``, ``flagship-002.research-package.v1``,
+#: ``flagship-002.portfolio-index.v1`` and ``flagship-002.real-product-images.v1``. They are
+#: not flagship-001 product dossiers, so before the first list they failed F002 as "unknown" on
+#: every run (8 files, 2026-12-19). ``portfolio-index`` and ``real-product-images`` (added by
+#: FLAGSHIP-002 rounds 10-14) were missing from that first list and left the live gate at
+#: "35 file(s), 2 fail" (exit 1) and four tests in ``tests/test_flagship_evidence_check.py``
+#: red; measured 2026-12-19 on the real directory: 2 fail -> 0 fail, 11 red -> 7 red across the
+#: six flagship test files (the 7 that remain are ``tests/test_flagship_engine.py``'s missing
+#: seed directory, not this list, plus one in ``test_flagship_citation_probe.py`` which carried
+#: its own copy of this list and is fixed beside it, guarded by a drift test).
+#: Explicit kinds, not a wildcard.
+#: The tuple is the single source: ``tests/test_flagship_citation_probe.py`` asserts that its
+#: own copy of the kind list equals this one, because a second copy is what drifted last time.
+COMPANION_KINDS = ("media-index", "research-package", "portfolio-index", "real-product-images")
 COMPANION_SCHEMA_RE = re.compile(
-    r"\Aflagship-002\.(media-index|research-package)\.v[0-9]+\Z"
+    r"\Aflagship-002\.(%s)\.v[0-9]+\Z" % "|".join(COMPANION_KINDS)
 )
 
 #: Provenance-bearing keys. A citation written under one of these must resolve (when it is shaped
@@ -258,7 +273,7 @@ def check_file(
             "F002",
             f"schema_version={version!r} is not "
             f"flagship-001.<product|candidates|portfolio|schema-audit>.vN "
-            f"(nor a flagship-002 companion: schema=flagship-002.<media-index|research-package>.vN)",
+            f"(nor a flagship-002 companion: schema=flagship-002.<{'|'.join(COMPANION_KINDS)}>.vN)",
         )
 
     # ---- F003 generated_at ---------------------------------------------------------------
