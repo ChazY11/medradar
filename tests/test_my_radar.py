@@ -152,6 +152,14 @@ def test_clinical_record_not_hijacked_by_generic_tech_words():
     assert mr.classify_event(recall)[0] == 'product_recall'
 
 
+def test_paused_trial_status_change_wins_over_started():
+    et, tags = mr.classify_event({'kind':'trial','title':'Study paused after adverse event','summary':'study paused','source':''})
+    assert et == 'clinical_trial_status_change'
+    assert 'clinical_trial_status_change' in tags
+    et2, tags2 = mr.classify_event({'kind':'trial','title':'A Study of Device X','summary':'enrollment ongoing','source':''})
+    assert et2 == 'clinical_trial_started'
+
+
 def test_company_follow_on_detail_page():
     assert mr.company_id_for('Philips Medical Systems Nederland B.V.') == 'philips'
     assert mr.company_id_for('Shenzhen Mindray Bio-Medical Electronics Co., Ltd.') == 'mindray'

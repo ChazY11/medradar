@@ -171,7 +171,7 @@ GRANT_RE = re.compile(r"专利授权|授权公告|patent grant|granted patent", 
 RESULT_RE = re.compile(r"结果|results?|outcome|主要终点|达到终点|topline|top-line", re.I)
 STATUS_RE = re.compile(r"暂停|终止|恢复|状态变更|status change|paused|terminated|resumed", re.I)
 GUIDELINE_RE = re.compile(r"指南|guideline|共识|consensus", re.I)
-CANON_ORDER = ["product_recall", "safety_alert", "adverse_event_signal", "fda_pma_approval", "fda_510k_clearance", "fda_de_novo", "regulatory_clearance_other", "regulatory_change_other", "acquisition", "investment", "financing", "partnership", "financial_report", "clinical_trial_results", "clinical_trial_started", "clinical_trial_status_change", "patent_grant", "patent_publication", "paper_publication", "new_product_launch", "new_model", "product_upgrade", "product_discontinuation", "guideline_update", "standard_update", "new_technology_disclosure", "organization_people_change", "manufacturing_change", "supply_chain_change", "conference_market", "other"]
+CANON_ORDER = ["product_recall", "safety_alert", "adverse_event_signal", "fda_pma_approval", "fda_510k_clearance", "fda_de_novo", "regulatory_clearance_other", "regulatory_change_other", "acquisition", "investment", "financing", "partnership", "financial_report", "clinical_trial_results", "clinical_trial_status_change", "clinical_trial_started", "patent_grant", "patent_publication", "paper_publication", "new_product_launch", "new_model", "product_upgrade", "product_discontinuation", "guideline_update", "standard_update", "new_technology_disclosure", "organization_people_change", "manufacturing_change", "supply_chain_change", "conference_market", "other"]
 
 
 def classify_event(item: Mapping[str, Any]) -> tuple[str, list[str]]:
