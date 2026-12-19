@@ -683,3 +683,15 @@ def test_attr_fallback_focuses_first_visible_body_control():
     js = mr.SCRIPT
     for token in ["var _fb=document.getElementById('mr-panel-body');", "var _fbc=_fb.querySelectorAll(", "_fbc[K].offsetWidth||_fbc[K].offsetHeight"]:
         assert token in js, token
+
+
+def test_onboarding_finish_focuses_selected_tab():
+    js = mr.SCRIPT
+    for token in ["skip.addEventListener('click',function(){prefs.onboarded=true;savePrefs(prefs);renderAll();var _mt=document.querySelector('#mr-tabs button[aria-selected=\"true\"]');", "ui.mode=hasSavedPrefs()?'my':'all';closePanel();renderAll();var _mt=", "close.addEventListener('click',function(){closePanel();renderAll();var _mt="]:
+        assert token in js, token
+
+
+def test_onboarding_skip_step4_saves_prefs():
+    js = mr.SCRIPT
+    token = "skip.addEventListener('click',function(){if(panel.step===4){panel.draft.onboarded=true;prefs=sanitize(panel.draft);"
+    assert token in js
