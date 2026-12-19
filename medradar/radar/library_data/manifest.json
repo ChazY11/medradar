@@ -6053,7 +6053,7 @@
         {
           "source_id": "B07-S03",
           "title": "P130013/S057 FLX Pro and SURPASS Pro",
-          "url": "https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfpma/pma_pas.cfm?sb=dtnd&s=t&d=U2VhcmNo",
+          "url": "https://api.fda.gov/device/pma.json?search=pma_number:P130013+AND+supplement_number:S057&limit=10",
           "publisher": "FDA",
           "source_type": "regulator",
           "published_at": "",
@@ -12539,7 +12539,7 @@
         {
           "source_id": "E02-S22",
           "title": "Abbott FreeStyle Libre 3 Receives U.S. FDA Clearance",
-          "url": "https://abbott.mediaroom.com/2022-05-31-Abbotts-FreeStyle-Libre-R-3-Receives-U-S-FDA-Clearance-Features-Worlds-Smallest",
+          "url": "https://abbott.mediaroom.com/2022-05-31-Abbotts-FreeStyle-Libre-R-3-Receives-U-S-FDA-Clearance-Features-Worlds-Smallest,-Thinnest-and-Most-Accurate-14-Day-Glucose-Sensor",
           "publisher": "Abbott",
           "source_type": "-Thinnest-and-Most-Accurate-14-Day-Glucose-Sensor",
           "published_at": "2022-05-31",
@@ -15722,7 +15722,7 @@
         {
           "source_id": "E10-S04",
           "title": "Stryker Smart Hospital and care.ai",
-          "url": "https://www.stryker.com/us/en/smart-care/news/building-a-connected-smart-hospital.html",
+          "url": "https://www.stryker.com/us/en/smart-care/news/building-a-connected-smart-hospital.html?utm_medium=referral&utm_source=contentree",
           "publisher": "Stryker",
           "source_type": "company_product_record",
           "published_at": "2026-07-24",
