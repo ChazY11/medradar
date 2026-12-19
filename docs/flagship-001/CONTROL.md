@@ -479,3 +479,9 @@
 ## 77. Round 124 · MAUDE 警示与事件类型中文化
 
 - postmarket 读法警示改为中文明确说明；事件类型改为“故障（Malfunction）602 / 伤害（Injury）248 / 死亡（Death）12”，不再输出 Python 字典字符串。
+
+
+## 78. Round 125 · PDF MAUDE 口径中文化
+
+- PDF 同步 MAUDE 中文读法警示与事件类型（故障 602 / 伤害 248 / 死亡 12），移除英文 caveat 与原始 JSON 字典输出。
+- PDF 更新至 14 页、918,963 bytes、22,901 字符、0 空白页。
