@@ -184,3 +184,9 @@ def test_product_follow_uses_stable_001a_product_ids():
     payload = mr.build_payload(date='2026-12-19', shown=[{'event_id': 'p1', 'kind': 'other', 'title': 'Medtronic Micra AV2 launch', 'summary': 'Micra AV2 新版本', 'company': 'Medtronic', 'importance': 4}], day_total=1, visible_total=1, only='', dates=[])
     assert len(payload['products']) == 10
     assert payload['items'][0]['product_ids'] == ['micra_av2']
+
+
+def test_discovery_controls_present():
+    js = mr.SCRIPT
+    for token in ['discovery_muted_domains', '减少此类推荐', '关闭雷达发现', '重新开启雷达发现', '恢复被减少的推荐', '这些企业可能尚未被你关注']:
+        assert token in js, token
