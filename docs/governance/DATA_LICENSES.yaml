@@ -191,7 +191,6 @@ sources:
     attribution: "Hand-maintained repository configuration (company/track mappings, curated product catalog); identifiers only, no third-party bulk content."
     tracked_patterns:
       - config/**
-      - medradar/flagship/seeds/**
     docs: README.md
   - source_id: synthetic_fixtures
     status: GREEN

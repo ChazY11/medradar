@@ -9,7 +9,7 @@
 ## 1. 本轮已交付（可运行）
 
 - **通用引擎**: `medradar/flagship/` — `identity.py`（身份解析）、`collect.py`（只读采集/快照/coverage）、`contract.py`（契约构建/校验/验收）、`pipeline.py`（断点/幂等流水线）、`cli.py`（resolve/collect/build/verify/refresh/list）。
-- **CLI 接入**: `medradar/__main__.py` 增加 `flagship` 子命令早分发与顶层入口；`medradar/flagship/seeds/FARAWAVE-01.json` 与算法分离。
+- **CLI 接入**: `medradar/__main__.py` 增加 `flagship` 子命令早分发与顶层入口；`config/flagship/FARAWAVE-01.json` 与算法分离。
 - **数据契约 v1**: `docs/flagship-001/DATA-CONTRACT.md`（24 类实体、EvidenceClaim 字段、关系边界、coverage/自动化口径、seed 规范、验收映射、真实最小样例）。
 - **真实 FARAWAVE 产物**: `docs/data/flagship/FARAWAVE-01.contract-v1.json`（118 实体 / 41 claims / 50 relations / 18 coverage / 19 sources，159 KB）；输入快照 `FARAWAVE-01.db-snapshot.json`（33 KB，生产只读查询）；运行状态 `runs/FARAWAVE-01.run.json`（5 KB）。
 - **回归测试**: `tests/test_flagship_engine.py`（3 个测试：通用合成器械解析/尺寸/NAV、通用流水线构建+验收+幂等、FARAWAVE 产物验收）。本地 pytest 3 passed。
@@ -83,9 +83,9 @@
 ## 7. 产物清单（本轮提交）
 
 - `medradar/flagship/{__init__,identity,collect,contract,pipeline,cli}.py`
-- `medradar/flagship/seeds/FARAWAVE-01.json`
+- `config/flagship/FARAWAVE-01.json`
 - `medradar/__main__.py`（flagship CLI 接入）
 - `docs/flagship-001/DATA-CONTRACT.md`、`docs/flagship-001/ENGINEERING-STATUS.md`
 - `docs/data/flagship/FARAWAVE-01.contract-v1.json`、`FARAWAVE-01.db-snapshot.json`、`runs/FARAWAVE-01.run.json`
 - `tests/test_flagship_engine.py`
-- `docs/governance/DATA_INVENTORY.yaml`、`DATA_LICENSES.yaml`（数据文件登记/seed 来源模式）、`pyproject.toml`（seed 打包）
+- `docs/governance/DATA_INVENTORY.yaml`、`DATA_LICENSES.yaml`（数据文件登记）、`pyproject.toml`（seed 打包）

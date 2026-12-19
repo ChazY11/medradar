@@ -9,7 +9,7 @@
 ## 1. 原则
 
 1. **身份先于证据**: 先解析具体产品/变体（31mm vs 35mm、FARAWAVE vs NAV），再采集证据；同名多候选不默认选择，必须由 REF/UDI-DI/明确 variant 约束消歧。
-2. **种子与算法分离**: 人工确认身份/别名/负向约束/验收条件放 `medradar/flagship/seeds/<SLUG>.json`；解析、采集、构建、验证算法通用，不含十款产品硬编码或关键词判断。
+2. **种子与算法分离**: 人工确认身份/别名/负向约束/验收条件放 `config/flagship/<SLUG>.json`；解析、采集、构建、验证算法通用，不含十款产品硬编码或关键词判断。
 3. **一切可追溯**: EvidenceClaim 必带来源、证据等级、核验状态、观察时间、匹配方式；数值保留单位、适用型号、条件、出处。
 4. **冲突不静默覆盖**: 保留 `conflicts` 与 `conflict_status`；旧 dossier coverage 与实时查询冲突时显式保留，以实时查询为当前覆盖。
 5. **无数据 ≠ 未接入 ≠ 失败**: coverage 使用明确枚举，禁止把“没查到”写成“不存在”。
@@ -20,7 +20,7 @@
 
 | 角色 | 路径 | 说明 |
 |---|---|---|
-| 产品种子 | `medradar/flagship/seeds/<SLUG>.json` | 人工确认身份/别名/负向约束/验收门槛；可新增 |
+| 产品种子 | `config/flagship/<SLUG>.json` | 人工确认身份/别名/负向约束/验收门槛；可新增 |
 | 研究输入档案（现有） | `docs/data/flagship/<SLUG>.json` | 产业深度 Agent 维护的 v1 聚合档案 |
 | DB 只读快照 | `docs/data/flagship/<SLUG>.db-snapshot.json` | 生产 reference_slim/radar.db 只读查询结果（当前 FARAWAVE 样例） |
 | 契约产物 | `docs/data/flagship/<SLUG>.contract-v1.json` | 机器可读契约；FARAWAVE-01 已生成 |
@@ -36,7 +36,7 @@
   "generated_at": "ISO-8601 UTC",
   "product_id": "FLAGSHIP-001-01", "slug": "farawave-01",
   "title_zh": "...", "title_en": "...",
-  "seed": {"file": "medradar/flagship/seeds/FARAWAVE-01.json", "seed_version": "flagship-001.seed.v1"},
+  "seed": {"file": "config/flagship/FARAWAVE-01.json", "seed_version": "flagship-001.seed.v1"},
   "identity": {"target_variant_id": "...", "product_id": "...", "family_id": "...", "system_id": "...", "manufacturer_id": "...", "company_id": "...", "ref": "...", "udi_di": "...", "pma": "...", "product_code": "..."},
   "resolution": {"status": "resolved|ambiguous|not_found|incomplete", "selected": {}, "candidates": [], "anchors": [], "requires_disambiguation": false, "reason": "..."},
   "entities": {"Manufacturer": [], "Company": [], "...": []},

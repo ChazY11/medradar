@@ -13,7 +13,8 @@ import sqlite3
 from pathlib import Path
 from typing import Any
 
-SEEDS_DIR = Path(__file__).resolve().parent / "seeds"
+ROOT = Path(__file__).resolve().parents[2]
+SEEDS_DIR = ROOT / "config" / "flagship"
 DEFAULT_REFERENCE_DB = os.environ.get("MEDRADAR_REFERENCE_DB") or "/srv/medradar/reference_slim.db"
 
 IDENTIFIER_PATTERNS = {

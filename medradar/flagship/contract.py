@@ -355,7 +355,7 @@ def build_contract(seed: dict[str, Any], resolution: dict[str, Any] | None, coll
     for c in coverage: coverage_counts[c["status"]] = coverage_counts.get(c["status"], 0) + 1
     contract = {"contract_version": CONTRACT_VERSION, "generated_at": generated_at, "product_id": product_id,
                 "slug": sslug, "title_zh": seed.get("title_zh") or dossier.get("title_zh"), "title_en": seed.get("title_en") or dossier.get("title_en"),
-                "seed": {"file": f"medradar/flagship/seeds/{seed.get('slug')}.json", "seed_version": seed.get("seed_version"), "notes": seed.get("notes")},
+                "seed": {"file": f"config/flagship/{seed.get('slug')}.json", "seed_version": seed.get("seed_version"), "notes": seed.get("notes")},
                 "identity": {"target_variant_id": target_id, "product_id": prod_id, "family_id": family_id, "system_id": system_id, "manufacturer_id": manufacturer_id, "company_id": company_id, "ref": ref, "udi_di": di, "pma": pma, "product_code": ident.get("product_code")},
                 "resolution": resolution or {}, "entities": E, "claims": sorted(claims, key=lambda c: c["claim_id"]),
                 "relationships": sorted(rels, key=lambda r: r["id"]), "coverage_matrix": coverage,

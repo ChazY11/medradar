@@ -39,7 +39,6 @@ include = ["medradar*"]
 
 [tool.setuptools.package-data]
 "medradar.product" = ["identity/*.json", "snapshot/*"]
-"medradar.flagship" = ["seeds/*.json"]
 "medradar.radar" = ["library_data/manifest.json", "library_data/reports/*.html", "library_data/assets/*", "library_data/pdf/*.pdf"]
 
 # JSON config is knowledge, not code: install it next to the wheel so a pip
@@ -47,7 +46,7 @@ include = ["medradar*"]
 # `share/medradar/config` location; the demo snapshot rides along so
 # `medradar demo` also works from an installed copy (fully offline).
 [tool.setuptools.data-files]
-"share/medradar/config" = ["config/*.json", "config/*.csv"]
+"share/medradar/config" = ["config/*.json", "config/*.csv", "config/flagship/*.json"]
 "share/medradar/docs" = ["docs/metrics.json"]
 # PRODUCT-001: the reviewed identity registry ships with the package, and the snapshot is installed so `medradar web` works from a wheel.
 # Round 199: `share/medradar/web` is gone with the retired React workbench - the server-rendered site needs no build artefact.

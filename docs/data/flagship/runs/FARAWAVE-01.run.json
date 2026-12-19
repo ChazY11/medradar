@@ -2,7 +2,7 @@
   "status": "completed",
   "product": "FARAWAVE-01",
   "product_id": "FLAGSHIP-001-01",
-  "run_id": "run:FARAWAVE-01:20261219T063830Z",
+  "run_id": "run:FARAWAVE-01:20261219T064126Z",
   "stage_status": {
     "resolve": "ok",
     "collect": "ok",
@@ -10,7 +10,7 @@
     "verify": "ok"
   },
   "artifact": "docs/data/flagship/FARAWAVE-01.contract-v1.json",
-  "content_hash": "e84458fa94873ea3525788cec5367cec2ee4eb386cb27c46dbeda693a512ce13",
+  "content_hash": "f14dca1a3148bf97caa2784f0bc0eb9225c5666309bea30e39d23d18e5e7a41a",
   "input_fingerprint": "f84dd0b4dfcd4c39766dad6326069ddfd79b8300bae6cf236d779a958f64fe51",
   "created": true,
   "cached": false,
@@ -88,7 +88,7 @@
         "detail": "claims=41"
       }
     ],
-    "content_hash": "e84458fa94873ea3525788cec5367cec2ee4eb386cb27c46dbeda693a512ce13",
+    "content_hash": "f14dca1a3148bf97caa2784f0bc0eb9225c5666309bea30e39d23d18e5e7a41a",
     "validation": {
       "ok": true,
       "errors": [],
@@ -105,7 +105,7 @@
     {
       "name": "resolve",
       "status": "ok",
-      "finished_at": "2026-12-19T06:38:30Z",
+      "finished_at": "2026-12-19T06:41:26Z",
       "detail": {
         "status": "resolved",
         "selected": "variant:FARAWAVE-01",
@@ -115,7 +115,7 @@
     {
       "name": "collect",
       "status": "ok",
-      "finished_at": "2026-12-19T06:38:30Z",
+      "finished_at": "2026-12-19T06:41:26Z",
       "detail": {
         "coverage_rows": 8,
         "dossier": true
@@ -124,9 +124,9 @@
     {
       "name": "build",
       "status": "ok",
-      "finished_at": "2026-12-19T06:38:30Z",
+      "finished_at": "2026-12-19T06:41:26Z",
       "detail": {
-        "content_hash": "e84458fa94873ea3525788cec5367cec2ee4eb386cb27c46dbeda693a512ce13",
+        "content_hash": "f14dca1a3148bf97caa2784f0bc0eb9225c5666309bea30e39d23d18e5e7a41a",
         "entities": {
           "Manufacturer": 1,
           "Company": 1,
@@ -155,7 +155,7 @@
     {
       "name": "verify",
       "status": "ok",
-      "finished_at": "2026-12-19T06:38:30Z",
+      "finished_at": "2026-12-19T06:41:26Z",
       "detail": {
         "passed": true,
         "checks_passed": 13,
@@ -163,5 +163,5 @@
       }
     }
   ],
-  "generated_at": "2026-12-19T06:38:30Z"
+  "generated_at": "2026-12-19T06:41:26Z"
 }

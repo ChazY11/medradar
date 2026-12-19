@@ -58,7 +58,7 @@
       "evidence_grade": "A",
       "match_method": "dossier_evolution_extraction",
       "normalized_value": "FARAWAVE 1.0 (31/35 mm): current target",
-      "observed_at": "2026-12-19T06:38:30Z",
+      "observed_at": "2026-12-19T06:41:26Z",
       "page_or_section": null,
       "source_id": "S01",
       "source_ids": [
@@ -83,7 +83,7 @@
       "evidence_grade": "A",
       "match_method": "dossier_trial_extraction",
       "normalized_value": "{\"endpoint\": \"Composite Safety Endpoint (CSE) in MITT\", \"events\": \"PFA 6/305 vs thermal 4/302\", \"noninferiority\": \"8% margin; posterior probability >0.999 > prespecified 0.966 (SSED)\", \"note\": \"counts from CT.gov results; SSED narrative confirms primary safety met\"}",
-      "observed_at": "2026-12-19T06:38:30Z",
+      "observed_at": "2026-12-19T06:41:26Z",
       "page_or_section": null,
       "source_id": "S08",
       "source_ids": [
@@ -130,7 +130,7 @@
       "evidence_grade": "C",
       "match_method": "dossier_specification_extraction",
       "normalized_value": "0.035\"；最小长度 180",
-      "observed_at": "2026-12-19T06:38:30Z",
+      "observed_at": "2026-12-19T06:41:26Z",
       "page_or_section": null,
       "source_id": "S01",
       "source_ids": [
@@ -153,7 +153,7 @@
       "evidence_grade": "B",
       "match_method": "dossier_premarket_extraction",
       "normalized_value": "SSED section VIII/IX narrative reviewed: sterilization studies show SAL 10^-6 and EO residuals within acceptable ranges; other bench/animal/software categories in SSED; exact test values pending full extraction",
-      "observed_at": "2026-12-19T06:38:30Z",
+      "observed_at": "2026-12-19T06:41:26Z",
       "page_or_section": null,
       "source_id": "S04",
       "source_ids": [
@@ -176,7 +176,7 @@
       "evidence_grade": "E",
       "match_method": "dossier_gap_extraction",
       "normalized_value": "waveform voltage, pulse width, pulse interval, total pulse count and energy settings",
-      "observed_at": "2026-12-19T06:38:30Z",
+      "observed_at": "2026-12-19T06:41:26Z",
       "page_or_section": null,
       "source_id": null,
       "source_ids": [],
@@ -197,7 +197,7 @@
       "evidence_grade": "A",
       "match_method": "dossier_specification_extraction",
       "normalized_value": "M004PF41M401",
-      "observed_at": "2026-12-19T06:38:30Z",
+      "observed_at": "2026-12-19T06:41:26Z",
       "page_or_section": null,
       "source_id": "S03",
       "source_ids": [
@@ -222,7 +222,7 @@
       "evidence_grade": "A",
       "match_method": "dossier_specification_extraction",
       "normalized_value": "-29 至 60",
-      "observed_at": "2026-12-19T06:38:30Z",
+      "observed_at": "2026-12-19T06:41:26Z",
       "page_or_section": null,
       "source_id": "S05",
       "source_ids": [
@@ -249,7 +249,7 @@
         "model_target_count": 0,
         "qzi_count": 0
       },
-      "observed_at": "2026-12-19T06:38:30Z",
+      "observed_at": "2026-12-19T06:41:26Z",
       "page_or_section": null,
       "source_id": "S12",
       "source_ids": [
@@ -276,7 +276,7 @@
       "evidence_grade": "B",
       "match_method": "dossier_evolution_extraction",
       "normalized_value": "FARAPULSE system / FARAPOINT: system family names in later supplements; do not call them predecessor/successor of exact catheter without documentation",
-      "observed_at": "2026-12-19T06:38:30Z",
+      "observed_at": "2026-12-19T06:41:26Z",
       "page_or_section": null,
       "source_id": "S06",
       "source_ids": [
@@ -299,7 +299,7 @@
       "evidence_grade": "A",
       "match_method": "dossier_trial_extraction",
       "normalized_value": "{\"endpoint\": \"Treatment Success at 12 months in MITT\", \"result\": \"73.3% vs 71.3% (Bayesian posterior mean; 95% credible intervals 68.1-78.1 vs 66.0-76.3)\", \"raw\": \"204/305 vs 194/302\", \"noninferiority\": \"15% margin; SSED concludes primary effectiveness noninferiority met\", \"note\": \"do not confuse raw proportions with Bayesian posterior estimates\"}",
-      "observed_at": "2026-12-19T06:38:30Z",
+      "observed_at": "2026-12-19T06:41:26Z",
       "page_or_section": null,
       "source_id": "S08",
       "source_ids": [
@@ -323,7 +323,7 @@
       "evidence_grade": "E",
       "match_method": "dossier_specification_extraction",
       "normalized_value": "UNKNOWN",
-      "observed_at": "2026-12-19T06:38:30Z",
+      "observed_at": "2026-12-19T06:41:26Z",
       "page_or_section": null,
       "source_id": null,
       "source_ids": [],
@@ -344,7 +344,7 @@
       "evidence_grade": "B",
       "match_method": "dossier_premarket_extraction",
       "normalized_value": "many 30-day notices for process changes (cage formation, shaft manufacturing, electrode subassembly, sterilization, supplier); not clinical evidence",
-      "observed_at": "2026-12-19T06:38:30Z",
+      "observed_at": "2026-12-19T06:41:26Z",
       "page_or_section": null,
       "source_id": "S04",
       "source_ids": [
@@ -367,7 +367,7 @@
       "evidence_grade": "A",
       "match_method": "dossier_specification_extraction",
       "normalized_value": "STERILE, EO（环氧乙烷）；single use",
-      "observed_at": "2026-12-19T06:38:30Z",
+      "observed_at": "2026-12-19T06:41:26Z",
       "page_or_section": null,
       "source_id": "S03",
       "source_ids": [
@@ -414,7 +414,7 @@
       "evidence_grade": "A",
       "match_method": "dossier_specification_extraction",
       "normalized_value": "20（5 splines × 4 electrodes）",
-      "observed_at": "2026-12-19T06:38:30Z",
+      "observed_at": "2026-12-19T06:41:26Z",
       "page_or_section": null,
       "source_id": "S01",
       "source_ids": [
@@ -438,7 +438,7 @@
       "evidence_grade": "B",
       "match_method": "dossier_evolution_extraction",
       "normalized_value": "FARAWAVE NAV Pulsed Field Ablation Catheter: named in PMA supplement S003/S007 as additional system component; not automatically equivalent to target model; exact transition/differences pending",
-      "observed_at": "2026-12-19T06:38:30Z",
+      "observed_at": "2026-12-19T06:41:26Z",
       "page_or_section": null,
       "source_id": "S06",
       "source_ids": [
@@ -461,7 +461,7 @@
       "evidence_grade": "A",
       "match_method": "dossier_recall_extraction",
       "normalized_value": "potentially impacted units manufactured using specific equipment that may have caused cracks in electrode bands on catheter distal end",
-      "observed_at": "2026-12-19T06:38:30Z",
+      "observed_at": "2026-12-19T06:41:26Z",
       "page_or_section": null,
       "source_id": "S07",
       "source_ids": [
@@ -484,7 +484,7 @@
       "evidence_grade": "A",
       "match_method": "dossier_specification_extraction",
       "normalized_value": "标签未包含 MRI Safety 信息",
-      "observed_at": "2026-12-19T06:38:30Z",
+      "observed_at": "2026-12-19T06:41:26Z",
       "page_or_section": null,
       "source_id": "S03",
       "source_ids": [
@@ -507,7 +507,7 @@
       "evidence_grade": "B",
       "match_method": "dossier_external_query",
       "normalized_value": 862,
-      "observed_at": "2026-12-19T06:38:30Z",
+      "observed_at": "2026-12-19T06:41:26Z",
       "page_or_section": null,
       "source_id": "S11",
       "source_ids": [
@@ -530,7 +530,7 @@
       "evidence_grade": "C",
       "match_method": "dossier_external_query",
       "normalized_value": 5665,
-      "observed_at": "2026-12-19T06:38:30Z",
+      "observed_at": "2026-12-19T06:41:26Z",
       "page_or_section": null,
       "source_id": "S11",
       "source_ids": [
@@ -553,7 +553,7 @@
       "evidence_grade": "A",
       "match_method": "dossier_premarket_extraction",
       "normalized_value": "primary safety/effectiveness met; 706 enrolled; MITT 305/302",
-      "observed_at": "2026-12-19T06:38:30Z",
+      "observed_at": "2026-12-19T06:41:26Z",
       "page_or_section": null,
       "source_id": "S04",
       "source_ids": [
@@ -576,7 +576,7 @@
       "evidence_grade": "E",
       "match_method": "dossier_gap_extraction",
       "normalized_value": "electrode polarity/sequencing and generator control algorithm",
-      "observed_at": "2026-12-19T06:38:30Z",
+      "observed_at": "2026-12-19T06:41:26Z",
       "page_or_section": null,
       "source_id": null,
       "source_ids": [],
@@ -597,7 +597,7 @@
       "evidence_grade": "A",
       "match_method": "dossier_specification_extraction",
       "normalized_value": "00191506043148",
-      "observed_at": "2026-12-19T06:38:30Z",
+      "observed_at": "2026-12-19T06:41:26Z",
       "page_or_section": null,
       "source_id": "S03",
       "source_ids": [
@@ -621,7 +621,7 @@
       "evidence_grade": "A",
       "match_method": "dossier_specification_extraction",
       "normalized_value": "12F",
-      "observed_at": "2026-12-19T06:38:30Z",
+      "observed_at": "2026-12-19T06:41:26Z",
       "page_or_section": null,
       "source_id": "S01",
       "source_ids": [
@@ -645,7 +645,7 @@
       "evidence_grade": "A",
       "match_method": "reference_snapshot_query",
       "normalized_value": 27,
-      "observed_at": "2026-12-19T06:38:30Z",
+      "observed_at": "2026-12-19T06:41:26Z",
       "page_or_section": null,
       "source_id": "S02",
       "source_ids": [
@@ -668,7 +668,7 @@
       "evidence_grade": "B",
       "match_method": "maude_31mm_report_count",
       "normalized_value": 248,
-      "observed_at": "2026-12-19T06:38:30Z",
+      "observed_at": "2026-12-19T06:41:26Z",
       "page_or_section": null,
       "source_id": "S11",
       "source_ids": [
@@ -691,7 +691,7 @@
       "evidence_grade": "B",
       "match_method": "dossier_technology_extraction",
       "normalized_value": "Pulsed field ablation uses high-voltage pulsed electric fields to create irreversible electroporation of target cardiac tissue; openFDA QZI generic name explicitly includes 'with Irreversible Electroporation' (S14). The catheter's 5-spline basket/flower geometry positions 20 electrodes against pulmonary vein antral tissue for energy delivery (S05/S04).",
-      "observed_at": "2026-12-19T06:38:30Z",
+      "observed_at": "2026-12-19T06:41:26Z",
       "page_or_section": null,
       "source_id": "S04",
       "source_ids": [
@@ -715,7 +715,7 @@
       "evidence_grade": "A",
       "match_method": "dossier_specification_extraction",
       "normalized_value": "basket（部分）/ flower（完全）",
-      "observed_at": "2026-12-19T06:38:30Z",
+      "observed_at": "2026-12-19T06:41:26Z",
       "page_or_section": null,
       "source_id": "S05",
       "source_ids": [
@@ -738,7 +738,7 @@
       "evidence_grade": "B/C",
       "match_method": "dossier_specification_extraction",
       "normalized_value": "FARADRIVE Steerable Sheath，74 cm，REF M004PF21M402",
-      "observed_at": "2026-12-19T06:38:30Z",
+      "observed_at": "2026-12-19T06:41:26Z",
       "page_or_section": null,
       "source_id": "S01",
       "source_ids": [
@@ -762,7 +762,7 @@
       "evidence_grade": "A",
       "match_method": "dossier_specification_extraction",
       "normalized_value": "含钴（Cobalt; CAS 7440-48-4; EC 231-158-0）",
-      "observed_at": "2026-12-19T06:38:30Z",
+      "observed_at": "2026-12-19T06:41:26Z",
       "page_or_section": null,
       "source_id": "S05",
       "source_ids": [
@@ -785,7 +785,7 @@
       "evidence_grade": "A",
       "match_method": "dossier_specification_extraction",
       "normalized_value": "CF 型，除颤防护（defibrillation proof）应用部分",
-      "observed_at": "2026-12-19T06:38:30Z",
+      "observed_at": "2026-12-19T06:41:26Z",
       "page_or_section": null,
       "source_id": "S05",
       "source_ids": [
@@ -808,7 +808,7 @@
       "evidence_grade": "A",
       "match_method": "dossier_specification_extraction",
       "normalized_value": "31 / 35",
-      "observed_at": "2026-12-19T06:38:30Z",
+      "observed_at": "2026-12-19T06:41:26Z",
       "page_or_section": null,
       "source_id": "S01",
       "source_ids": [
@@ -832,7 +832,7 @@
       "evidence_grade": "E",
       "match_method": "dossier_gap_extraction",
       "normalized_value": "lesion depth/durability bench thresholds and any proprietary waveform",
-      "observed_at": "2026-12-19T06:38:30Z",
+      "observed_at": "2026-12-19T06:41:26Z",
       "page_or_section": null,
       "source_id": null,
       "source_ids": [],
@@ -853,7 +853,7 @@
       "evidence_grade": "A",
       "match_method": "dossier_trial_extraction",
       "normalized_value": "{\"endpoint\": \"persistent AF Treatment Success (acute procedural success + chronic success) through Day 360\", \"result\": \"63.5%; one-sided 97.5% lower confidence limit 57.3% > performance goal 40%\", \"acute\": \"259/260 = 99.6% acute procedural success; 93/260 (35.8%) experienced at least one chronic treatment failure modality; 94 total primary effectiveness failures\", \"status\": \"met\"}",
-      "observed_at": "2026-12-19T06:38:30Z",
+      "observed_at": "2026-12-19T06:41:26Z",
       "page_or_section": null,
       "source_id": "S08",
       "source_ids": [
@@ -877,7 +877,7 @@
       "evidence_grade": "A",
       "match_method": "dossier_regulatory_extraction",
       "normalized_value": "2024-01-30, PMA P230030; original SSED indication: isolation of pulmonary veins in paroxysmal atrial fibrillation (PAF)",
-      "observed_at": "2026-12-19T06:38:30Z",
+      "observed_at": "2026-12-19T06:41:26Z",
       "page_or_section": null,
       "source_id": "S04",
       "source_ids": [
@@ -900,7 +900,7 @@
       "evidence_grade": "B",
       "match_method": "maude_31mm_report_count",
       "normalized_value": 12,
-      "observed_at": "2026-12-19T06:38:30Z",
+      "observed_at": "2026-12-19T06:41:26Z",
       "page_or_section": null,
       "source_id": "S11",
       "source_ids": [
@@ -923,7 +923,7 @@
       "evidence_grade": "B",
       "match_method": "maude_31mm_report_count",
       "normalized_value": 602,
-      "observed_at": "2026-12-19T06:38:30Z",
+      "observed_at": "2026-12-19T06:41:26Z",
       "page_or_section": null,
       "source_id": "S11",
       "source_ids": [
@@ -946,7 +946,7 @@
       "evidence_grade": "A",
       "match_method": "dossier_regulatory_extraction",
       "normalized_value": "S007 approved 2025-07-03: FARAWAVE and FARAWAVE NAV catheters indicated for (1) isolation of pulmonary veins in drug-refractory, recurrent, symptomatic PAF; (2) isolation of pulmonary veins and the posterior wall in drug-refractory, symptomatic persistent atrial fibrillation (episode duration less than one year). FDA S007 approval letter and SSED confirmed.",
-      "observed_at": "2026-12-19T06:38:30Z",
+      "observed_at": "2026-12-19T06:41:26Z",
       "page_or_section": null,
       "source_id": "S15",
       "source_ids": [
@@ -974,7 +974,7 @@
       "evidence_grade": "A",
       "match_method": "dossier_trial_extraction",
       "normalized_value": "{\"endpoint\": \"device/procedure-related composite serious adverse events (CSAE) through Day 360\", \"result\": \"6/260 = 2.3%; one-sided 97.5% upper confidence limit 5.1% < prespecified performance goal 12%\", \"status\": \"met\"}",
-      "observed_at": "2026-12-19T06:38:30Z",
+      "observed_at": "2026-12-19T06:41:26Z",
       "page_or_section": null,
       "source_id": "S08",
       "source_ids": [
@@ -998,7 +998,7 @@
       "evidence_grade": "C",
       "match_method": "dossier_specification_extraction",
       "normalized_value": "115",
-      "observed_at": "2026-12-19T06:38:30Z",
+      "observed_at": "2026-12-19T06:41:26Z",
       "page_or_section": null,
       "source_id": "S01",
       "source_ids": [
@@ -1216,7 +1216,7 @@
           "原 SSED 为 PAF；持续性 AF 标签扩展需见 S007 原文"
         ],
         "nct": "NCT04612244",
-        "observed_at": "2026-12-19T06:38:30Z",
+        "observed_at": "2026-12-19T06:41:26Z",
         "scope": "system",
         "source_ids": [
           "S08",
@@ -1241,7 +1241,7 @@
           "ADVANTAGE AF Phase 1; not the original ADVENT PAF trial"
         ],
         "nct": "NCT05443594",
-        "observed_at": "2026-12-19T06:38:30Z",
+        "observed_at": "2026-12-19T06:41:26Z",
         "scope": "system",
         "source_ids": [],
         "start": null,
@@ -1255,7 +1255,7 @@
         "automation_origin": "MANUAL_VERIFIED",
         "canonical_name": "Farapulse, Inc.",
         "id": "company:farapulse-inc",
-        "observed_at": "2026-12-19T06:38:30Z",
+        "observed_at": "2026-12-19T06:41:26Z",
         "parent_company_id": "manufacturer:boston-scientific-corporation",
         "regulatory_applicant": true,
         "source_ids": [
@@ -1270,7 +1270,7 @@
         "evidence_grade": "B/C",
         "id": "component:3c919cfc7ec05c11",
         "name": "FARADRIVE Steerable Sheath (74 cm, REF M004PF21M402)",
-        "observed_at": "2026-12-19T06:38:30Z",
+        "observed_at": "2026-12-19T06:41:26Z",
         "role": "steerable sheath; compatibility per vendor/product page",
         "source_ids": [
           "S01",
@@ -1283,7 +1283,7 @@
         "evidence_grade": "B",
         "id": "component:433885d60d8f2cf8",
         "name": "FARASTAR Recording System Module / stimulation cables (system family)",
-        "observed_at": "2026-12-19T06:38:30Z",
+        "observed_at": "2026-12-19T06:41:26Z",
         "role": "recording/stimulation integration; system-level, not specific to this catheter's ablation mechanism",
         "source_ids": [
           "S04",
@@ -1296,7 +1296,7 @@
         "evidence_grade": "A",
         "id": "component:4fe8f761189feee6",
         "name": "FARASTAR PFA Generator",
-        "observed_at": "2026-12-19T06:38:30Z",
+        "observed_at": "2026-12-19T06:41:26Z",
         "role": "energy delivery generator; required compatible device",
         "source_ids": [
           "S04",
@@ -1309,7 +1309,7 @@
         "evidence_grade": "A",
         "id": "component:9f848276bb258121",
         "name": "FARAWAVE PFA Catheter (31 mm, M004PF41M401)",
-        "observed_at": "2026-12-19T06:38:30Z",
+        "observed_at": "2026-12-19T06:41:26Z",
         "role": "target product; over-the-wire; 5 splines, 20 electrodes",
         "source_ids": [
           "S03",
@@ -1322,7 +1322,7 @@
         "evidence_grade": "A",
         "id": "component:a573b7a42a980bf8",
         "name": "FARASTAR Catheter Connection Cable",
-        "observed_at": "2026-12-19T06:38:30Z",
+        "observed_at": "2026-12-19T06:41:26Z",
         "role": "connects catheter to generator",
         "source_ids": [
           "S04",
@@ -1335,7 +1335,7 @@
         "evidence_grade": "B",
         "id": "component:f7ed04dd3ffc6372",
         "name": "FARAWAVE NAV Pulsed Field Ablation Catheter",
-        "observed_at": "2026-12-19T06:38:30Z",
+        "observed_at": "2026-12-19T06:41:26Z",
         "role": "later/parallel system family member with mapping/NAV; do not treat as same model",
         "source_ids": [
           "S00",
@@ -1352,7 +1352,7 @@
         "identifier_type": "nct",
         "is_target": true,
         "issuing_authority": "ClinicalTrials.gov",
-        "observed_at": "2026-12-19T06:38:30Z",
+        "observed_at": "2026-12-19T06:41:26Z",
         "source_ids": [
           "SRC-SEED"
         ],
@@ -1366,7 +1366,7 @@
         "identifier_type": "pma",
         "is_target": true,
         "issuing_authority": "FDA",
-        "observed_at": "2026-12-19T06:38:30Z",
+        "observed_at": "2026-12-19T06:41:26Z",
         "source_ids": [
           "SRC-SEED"
         ],
@@ -1380,7 +1380,7 @@
         "identifier_type": "product_code",
         "is_target": true,
         "issuing_authority": "FDA",
-        "observed_at": "2026-12-19T06:38:30Z",
+        "observed_at": "2026-12-19T06:41:26Z",
         "source_ids": [
           "SRC-SEED"
         ],
@@ -1394,7 +1394,7 @@
         "identifier_type": "recall_number",
         "is_target": true,
         "issuing_authority": "FDA",
-        "observed_at": "2026-12-19T06:38:30Z",
+        "observed_at": "2026-12-19T06:41:26Z",
         "source_ids": [
           "SRC-SEED"
         ],
@@ -1408,7 +1408,7 @@
         "identifier_type": "ref",
         "is_target": true,
         "issuing_authority": "manufacturer",
-        "observed_at": "2026-12-19T06:38:30Z",
+        "observed_at": "2026-12-19T06:41:26Z",
         "source_ids": [
           "SRC-SEED"
         ],
@@ -1422,7 +1422,7 @@
         "identifier_type": "ref",
         "is_target": false,
         "issuing_authority": "manufacturer",
-        "observed_at": "2026-12-19T06:38:30Z",
+        "observed_at": "2026-12-19T06:41:26Z",
         "source_ids": [
           "SRC-SEED"
         ],
@@ -1436,7 +1436,7 @@
         "identifier_type": "ref",
         "is_target": false,
         "issuing_authority": "manufacturer",
-        "observed_at": "2026-12-19T06:38:30Z",
+        "observed_at": "2026-12-19T06:41:26Z",
         "source_ids": [
           "SRC-SEED"
         ],
@@ -1450,7 +1450,7 @@
         "identifier_type": "ref",
         "is_target": false,
         "issuing_authority": "manufacturer",
-        "observed_at": "2026-12-19T06:38:30Z",
+        "observed_at": "2026-12-19T06:41:26Z",
         "source_ids": [
           "SRC-SEED"
         ],
@@ -1464,7 +1464,7 @@
         "identifier_type": "ref",
         "is_target": false,
         "issuing_authority": "manufacturer",
-        "observed_at": "2026-12-19T06:38:30Z",
+        "observed_at": "2026-12-19T06:41:26Z",
         "source_ids": [
           "SRC-SEED"
         ],
@@ -1478,7 +1478,7 @@
         "identifier_type": "ref",
         "is_target": false,
         "issuing_authority": "manufacturer",
-        "observed_at": "2026-12-19T06:38:30Z",
+        "observed_at": "2026-12-19T06:41:26Z",
         "source_ids": [
           "SRC-SEED"
         ],
@@ -1492,7 +1492,7 @@
         "identifier_type": "udi_di",
         "is_target": true,
         "issuing_authority": "GS1/FDA UDI",
-        "observed_at": "2026-12-19T06:38:30Z",
+        "observed_at": "2026-12-19T06:41:26Z",
         "source_ids": [
           "SRC-SEED"
         ],
@@ -1506,7 +1506,7 @@
         "identifier_type": "udi_di",
         "is_target": false,
         "issuing_authority": "GS1/FDA UDI",
-        "observed_at": "2026-12-19T06:38:30Z",
+        "observed_at": "2026-12-19T06:41:26Z",
         "source_ids": [
           "SRC-SEED"
         ],
@@ -1520,7 +1520,7 @@
         "identifier_type": "udi_di",
         "is_target": false,
         "issuing_authority": "GS1/FDA UDI",
-        "observed_at": "2026-12-19T06:38:30Z",
+        "observed_at": "2026-12-19T06:41:26Z",
         "source_ids": [
           "SRC-SEED"
         ],
@@ -1534,7 +1534,7 @@
         "identifier_type": "udi_di",
         "is_target": false,
         "issuing_authority": "GS1/FDA UDI",
-        "observed_at": "2026-12-19T06:38:30Z",
+        "observed_at": "2026-12-19T06:41:26Z",
         "source_ids": [
           "SRC-SEED"
         ],
@@ -1548,7 +1548,7 @@
         "identifier_type": "udi_di",
         "is_target": false,
         "issuing_authority": "GS1/FDA UDI",
-        "observed_at": "2026-12-19T06:38:30Z",
+        "observed_at": "2026-12-19T06:41:26Z",
         "source_ids": [
           "SRC-SEED"
         ],
@@ -1562,7 +1562,7 @@
         "identifier_type": "udi_di",
         "is_target": false,
         "issuing_authority": "GS1/FDA UDI",
-        "observed_at": "2026-12-19T06:38:30Z",
+        "observed_at": "2026-12-19T06:41:26Z",
         "source_ids": [
           "SRC-SEED"
         ],
@@ -1577,7 +1577,7 @@
         "automation_origin": "MANUAL_VERIFIED",
         "canonical_name": "Boston Scientific Corporation",
         "id": "manufacturer:boston-scientific-corporation",
-        "observed_at": "2026-12-19T06:38:30Z",
+        "observed_at": "2026-12-19T06:41:26Z",
         "source_ids": [
           "SRC-SEED"
         ],
@@ -1592,7 +1592,7 @@
         "evidence_grade": "A",
         "id": "material:cobalt",
         "name": "cobalt",
-        "observed_at": "2026-12-19T06:38:30Z",
+        "observed_at": "2026-12-19T06:41:26Z",
         "source_ids": [
           "S05"
         ],
@@ -1609,7 +1609,7 @@
         "full_text_status": "unavailable after attempts: Google Patents 503, WIPO Patentscope JS page no extractable text, FPO connection reset, Espacenet 403, Justia 403; only bibliographic search snippets available",
         "id": "patent:WO2018201037A1",
         "inventors": "Raju Viswanathan; Allan Zingeler; Gary Long; Jean-Luc Pageard; Brittney Hachey (per public search snippets)",
-        "observed_at": "2026-12-19T06:38:30Z",
+        "observed_at": "2026-12-19T06:41:26Z",
         "publication_date": "2018-11-01",
         "publication_number": "WO2018201037A1",
         "relation_to_product": "candidate only; cannot confirm that this patent family is incorporated into M004PF41M401",
@@ -1628,7 +1628,7 @@
         "family_id": "family:farawave-01",
         "id": "product:farawave-01",
         "name": "FARAWAVE 1.0 Pulsed Field Ablation Catheter",
-        "observed_at": "2026-12-19T06:38:30Z",
+        "observed_at": "2026-12-19T06:41:26Z",
         "role": "device_generation",
         "source_ids": [
           "SRC-SEED"
@@ -1641,7 +1641,7 @@
         "family_id": "family:farawave-01:nav",
         "id": "product:farawave-01:nav",
         "name": "FARAWAVE™ NAV",
-        "observed_at": "2026-12-19T06:38:30Z",
+        "observed_at": "2026-12-19T06:41:26Z",
         "role": "device_generation",
         "source_ids": [
           "SRC-SEED"
@@ -1654,7 +1654,7 @@
         "family_id": null,
         "id": "product:system:farapulse-pulsed-field-ablation-system",
         "name": "FARAPULSE Pulsed Field Ablation System",
-        "observed_at": "2026-12-19T06:38:30Z",
+        "observed_at": "2026-12-19T06:41:26Z",
         "role": "system",
         "source_ids": [
           "SRC-SEED"
@@ -1668,7 +1668,7 @@
         "id": "family:farawave-01",
         "manufacturer_id": "manufacturer:boston-scientific-corporation",
         "name": "FARAWAVE 1.0 Pulsed Field Ablation Catheter",
-        "observed_at": "2026-12-19T06:38:30Z",
+        "observed_at": "2026-12-19T06:41:26Z",
         "source_ids": [
           "SRC-SEED"
         ],
@@ -1680,7 +1680,7 @@
         "id": "family:farawave-01:nav",
         "manufacturer_id": "manufacturer:boston-scientific-corporation",
         "name": "FARAWAVE™ NAV",
-        "observed_at": "2026-12-19T06:38:30Z",
+        "observed_at": "2026-12-19T06:41:26Z",
         "source_ids": [
           "SRC-SEED"
         ],
@@ -1696,7 +1696,7 @@
         "id": "variant:farawave-01",
         "is_target": true,
         "label": "31 mm",
-        "observed_at": "2026-12-19T06:38:30Z",
+        "observed_at": "2026-12-19T06:41:26Z",
         "product_id": "product:farawave-01",
         "ref": "M004PF41M401",
         "size_mm": 31,
@@ -1717,7 +1717,7 @@
         "id": "variant:ref:M004PF41M402",
         "is_target": false,
         "label": null,
-        "observed_at": "2026-12-19T06:38:30Z",
+        "observed_at": "2026-12-19T06:41:26Z",
         "product_codes": [],
         "product_id": "product:farawave-01",
         "ref": "M004PF41M402",
@@ -1739,7 +1739,7 @@
         "id": "variant:ref:M004PF41M411",
         "is_target": false,
         "label": null,
-        "observed_at": "2026-12-19T06:38:30Z",
+        "observed_at": "2026-12-19T06:41:26Z",
         "product_codes": [],
         "product_id": "product:farawave-01:nav",
         "ref": "M004PF41M411",
@@ -1761,7 +1761,7 @@
         "id": "variant:ref:M004PF41M412",
         "is_target": false,
         "label": null,
-        "observed_at": "2026-12-19T06:38:30Z",
+        "observed_at": "2026-12-19T06:41:26Z",
         "product_codes": [],
         "product_id": "product:farawave-01:nav",
         "ref": "M004PF41M412",
@@ -1783,7 +1783,7 @@
         "id": "variant:ref:M004PF41M431",
         "is_target": false,
         "label": null,
-        "observed_at": "2026-12-19T06:38:30Z",
+        "observed_at": "2026-12-19T06:41:26Z",
         "product_codes": [],
         "product_id": "product:farawave-01",
         "ref": "M004PF41M431",
@@ -1805,7 +1805,7 @@
         "id": "variant:ref:M004PF41M432",
         "is_target": false,
         "label": null,
-        "observed_at": "2026-12-19T06:38:30Z",
+        "observed_at": "2026-12-19T06:41:26Z",
         "product_codes": [],
         "product_id": "product:farawave-01",
         "ref": "M004PF41M432",
@@ -1826,7 +1826,7 @@
         "evidence_grade": "B",
         "id": "publication:pmid:40412875",
         "journal": "Card Electrophysiol Clin. 2025 Jun;17(2):267-272.",
-        "observed_at": "2026-12-19T06:38:30Z",
+        "observed_at": "2026-12-19T06:41:26Z",
         "pmid": "40412875",
         "relation": "direct product/technology review article; not ADVENT primary report; model-specific use not established",
         "source_ids": [
@@ -1868,7 +1868,7 @@
         "id": "recall:Z-2278-2025",
         "limits": "public root cause only; internal manufacturing details not disclosed; recall record does not give incidence or field failure rate",
         "number": "Z-2278-2025",
-        "observed_at": "2026-12-19T06:38:30Z",
+        "observed_at": "2026-12-19T06:41:26Z",
         "product": "FARAWAVE 1.0 Pulsed Field Ablation Catheter, Product ID M004PF41M401",
         "reason": "potentially impacted units manufactured using specific equipment that may have caused cracks in electrode bands on catheter distal end",
         "res_event_number": "97207",
@@ -1891,7 +1891,7 @@
         "device_class": "3",
         "generic_name": "Percutaneous Cardiac Ablation Catheter for Treatment of Atrial Fibrillation with Irreversible Electroporation",
         "id": "submission:P230030:ORIGINAL",
-        "observed_at": "2026-12-19T06:38:30Z",
+        "observed_at": "2026-12-19T06:41:26Z",
         "product_code": "QZI",
         "regulation_number": null,
         "scope": "system",
@@ -1916,7 +1916,7 @@
         "device_class": "3",
         "generic_name": "Percutaneous Cardiac Ablation Catheter for Treatment of Atrial Fibrillation with Irreversible Electroporation",
         "id": "submission:P230030:S001",
-        "observed_at": "2026-12-19T06:38:30Z",
+        "observed_at": "2026-12-19T06:41:26Z",
         "product_code": "QZI",
         "regulation_number": null,
         "scope": "system",
@@ -1941,7 +1941,7 @@
         "device_class": "3",
         "generic_name": "Percutaneous Cardiac Ablation Catheter for Treatment of Atrial Fibrillation with Irreversible Electroporation",
         "id": "submission:P230030:S002",
-        "observed_at": "2026-12-19T06:38:30Z",
+        "observed_at": "2026-12-19T06:41:26Z",
         "product_code": "QZI",
         "regulation_number": null,
         "scope": "system",
@@ -1966,7 +1966,7 @@
         "device_class": "3",
         "generic_name": "Percutaneous Cardiac Ablation Catheter for Treatment of Atrial Fibrillation with Irreversible Electroporation",
         "id": "submission:P230030:S003",
-        "observed_at": "2026-12-19T06:38:30Z",
+        "observed_at": "2026-12-19T06:41:26Z",
         "product_code": "QZI",
         "regulation_number": null,
         "scope": "system",
@@ -1991,7 +1991,7 @@
         "device_class": "3",
         "generic_name": "Percutaneous Cardiac Ablation Catheter for Treatment of Atrial Fibrillation with Irreversible Electroporation",
         "id": "submission:P230030:S004",
-        "observed_at": "2026-12-19T06:38:30Z",
+        "observed_at": "2026-12-19T06:41:26Z",
         "product_code": "QZI",
         "regulation_number": null,
         "scope": "system",
@@ -2016,7 +2016,7 @@
         "device_class": "3",
         "generic_name": "Percutaneous Cardiac Ablation Catheter for Treatment of Atrial Fibrillation with Irreversible Electroporation",
         "id": "submission:P230030:S005",
-        "observed_at": "2026-12-19T06:38:30Z",
+        "observed_at": "2026-12-19T06:41:26Z",
         "product_code": "QZI",
         "regulation_number": null,
         "scope": "system",
@@ -2041,7 +2041,7 @@
         "device_class": "3",
         "generic_name": "Percutaneous Cardiac Ablation Catheter for Treatment of Atrial Fibrillation with Irreversible Electroporation",
         "id": "submission:P230030:S006",
-        "observed_at": "2026-12-19T06:38:30Z",
+        "observed_at": "2026-12-19T06:41:26Z",
         "product_code": "QZI",
         "regulation_number": null,
         "scope": "system",
@@ -2066,7 +2066,7 @@
         "device_class": "3",
         "generic_name": "Percutaneous Cardiac Ablation Catheter for Treatment of Atrial Fibrillation with Irreversible Electroporation",
         "id": "submission:P230030:S007",
-        "observed_at": "2026-12-19T06:38:30Z",
+        "observed_at": "2026-12-19T06:41:26Z",
         "product_code": "QZI",
         "regulation_number": null,
         "scope": "system",
@@ -2091,7 +2091,7 @@
         "device_class": null,
         "generic_name": "Percutaneous Cardiac Ablation Catheter for Treatment of Atrial Fibrillation with Irreversible Electroporation",
         "id": "submission:P230030:S008",
-        "observed_at": "2026-12-19T06:38:30Z",
+        "observed_at": "2026-12-19T06:41:26Z",
         "product_code": "QZI",
         "regulation_number": null,
         "scope": "system",
@@ -2116,7 +2116,7 @@
         "device_class": null,
         "generic_name": "Percutaneous Cardiac Ablation Catheter for Treatment of Atrial Fibrillation with Irreversible Electroporation",
         "id": "submission:P230030:S009",
-        "observed_at": "2026-12-19T06:38:30Z",
+        "observed_at": "2026-12-19T06:41:26Z",
         "product_code": "QZI",
         "regulation_number": null,
         "scope": "system",
@@ -2141,7 +2141,7 @@
         "device_class": null,
         "generic_name": "Percutaneous Cardiac Ablation Catheter for Treatment of Atrial Fibrillation with Irreversible Electroporation",
         "id": "submission:P230030:S010",
-        "observed_at": "2026-12-19T06:38:30Z",
+        "observed_at": "2026-12-19T06:41:26Z",
         "product_code": "QZI",
         "regulation_number": null,
         "scope": "system",
@@ -2166,7 +2166,7 @@
         "device_class": null,
         "generic_name": "Percutaneous Cardiac Ablation Catheter for Treatment of Atrial Fibrillation with Irreversible Electroporation",
         "id": "submission:P230030:S011",
-        "observed_at": "2026-12-19T06:38:30Z",
+        "observed_at": "2026-12-19T06:41:26Z",
         "product_code": "QZI",
         "regulation_number": null,
         "scope": "system",
@@ -2191,7 +2191,7 @@
         "device_class": "3",
         "generic_name": "Percutaneous Cardiac Ablation Catheter for Treatment of Atrial Fibrillation with Irreversible Electroporation",
         "id": "submission:P230030:S012",
-        "observed_at": "2026-12-19T06:38:30Z",
+        "observed_at": "2026-12-19T06:41:26Z",
         "product_code": "QZI",
         "regulation_number": null,
         "scope": "system",
@@ -2216,7 +2216,7 @@
         "device_class": "3",
         "generic_name": "Percutaneous Cardiac Ablation Catheter for Treatment of Atrial Fibrillation with Irreversible Electroporation",
         "id": "submission:P230030:S013",
-        "observed_at": "2026-12-19T06:38:30Z",
+        "observed_at": "2026-12-19T06:41:26Z",
         "product_code": "QZI",
         "regulation_number": null,
         "scope": "system",
@@ -2241,7 +2241,7 @@
         "device_class": "3",
         "generic_name": "Percutaneous Cardiac Ablation Catheter for Treatment of Atrial Fibrillation with Irreversible Electroporation",
         "id": "submission:P230030:S014",
-        "observed_at": "2026-12-19T06:38:30Z",
+        "observed_at": "2026-12-19T06:41:26Z",
         "product_code": "QZI",
         "regulation_number": null,
         "scope": "system",
@@ -2266,7 +2266,7 @@
         "device_class": "3",
         "generic_name": "Percutaneous Cardiac Ablation Catheter for Treatment of Atrial Fibrillation with Irreversible Electroporation",
         "id": "submission:P230030:S015",
-        "observed_at": "2026-12-19T06:38:30Z",
+        "observed_at": "2026-12-19T06:41:26Z",
         "product_code": "QZI",
         "regulation_number": null,
         "scope": "system",
@@ -2291,7 +2291,7 @@
         "device_class": "3",
         "generic_name": "Percutaneous Cardiac Ablation Catheter for Treatment of Atrial Fibrillation with Irreversible Electroporation",
         "id": "submission:P230030:S016",
-        "observed_at": "2026-12-19T06:38:30Z",
+        "observed_at": "2026-12-19T06:41:26Z",
         "product_code": "QZI",
         "regulation_number": null,
         "scope": "system",
@@ -2316,7 +2316,7 @@
         "device_class": "3",
         "generic_name": "Percutaneous Cardiac Ablation Catheter for Treatment of Atrial Fibrillation with Irreversible Electroporation",
         "id": "submission:P230030:S017",
-        "observed_at": "2026-12-19T06:38:30Z",
+        "observed_at": "2026-12-19T06:41:26Z",
         "product_code": "QZI",
         "regulation_number": null,
         "scope": "system",
@@ -2341,7 +2341,7 @@
         "device_class": "3",
         "generic_name": "Percutaneous Cardiac Ablation Catheter for Treatment of Atrial Fibrillation with Irreversible Electroporation",
         "id": "submission:P230030:S018",
-        "observed_at": "2026-12-19T06:38:30Z",
+        "observed_at": "2026-12-19T06:41:26Z",
         "product_code": "QZI",
         "regulation_number": null,
         "scope": "system",
@@ -2366,7 +2366,7 @@
         "device_class": "3",
         "generic_name": "Percutaneous Cardiac Ablation Catheter for Treatment of Atrial Fibrillation with Irreversible Electroporation",
         "id": "submission:P230030:S019",
-        "observed_at": "2026-12-19T06:38:30Z",
+        "observed_at": "2026-12-19T06:41:26Z",
         "product_code": "QZI",
         "regulation_number": null,
         "scope": "system",
@@ -2391,7 +2391,7 @@
         "device_class": "3",
         "generic_name": "Percutaneous Cardiac Ablation Catheter for Treatment of Atrial Fibrillation with Irreversible Electroporation",
         "id": "submission:P230030:S021",
-        "observed_at": "2026-12-19T06:38:30Z",
+        "observed_at": "2026-12-19T06:41:26Z",
         "product_code": "QZI",
         "regulation_number": null,
         "scope": "system",
@@ -2416,7 +2416,7 @@
         "device_class": "3",
         "generic_name": "Percutaneous Cardiac Ablation Catheter for Treatment of Atrial Fibrillation with Irreversible Electroporation",
         "id": "submission:P230030:S022",
-        "observed_at": "2026-12-19T06:38:30Z",
+        "observed_at": "2026-12-19T06:41:26Z",
         "product_code": "QZI",
         "regulation_number": null,
         "scope": "system",
@@ -2441,7 +2441,7 @@
         "device_class": "3",
         "generic_name": "Percutaneous Cardiac Ablation Catheter for Treatment of Atrial Fibrillation with Irreversible Electroporation",
         "id": "submission:P230030:S023",
-        "observed_at": "2026-12-19T06:38:30Z",
+        "observed_at": "2026-12-19T06:41:26Z",
         "product_code": "QZI",
         "regulation_number": null,
         "scope": "system",
@@ -2466,7 +2466,7 @@
         "device_class": "3",
         "generic_name": "Percutaneous Cardiac Ablation Catheter for Treatment of Atrial Fibrillation with Irreversible Electroporation",
         "id": "submission:P230030:S024",
-        "observed_at": "2026-12-19T06:38:30Z",
+        "observed_at": "2026-12-19T06:41:26Z",
         "product_code": "QZI",
         "regulation_number": null,
         "scope": "system",
@@ -2491,7 +2491,7 @@
         "device_class": "3",
         "generic_name": "Percutaneous Cardiac Ablation Catheter for Treatment of Atrial Fibrillation with Irreversible Electroporation",
         "id": "submission:P230030:S025",
-        "observed_at": "2026-12-19T06:38:30Z",
+        "observed_at": "2026-12-19T06:41:26Z",
         "product_code": "QZI",
         "regulation_number": null,
         "scope": "system",
@@ -2516,7 +2516,7 @@
         "device_class": "3",
         "generic_name": "Percutaneous Cardiac Ablation Catheter for Treatment of Atrial Fibrillation with Irreversible Electroporation",
         "id": "submission:P230030:S026",
-        "observed_at": "2026-12-19T06:38:30Z",
+        "observed_at": "2026-12-19T06:41:26Z",
         "product_code": "QZI",
         "regulation_number": null,
         "scope": "system",
@@ -2541,7 +2541,7 @@
         "device_class": "3",
         "generic_name": "Percutaneous Cardiac Ablation Catheter for Treatment of Atrial Fibrillation with Irreversible Electroporation",
         "id": "submission:P230030:S027",
-        "observed_at": "2026-12-19T06:38:30Z",
+        "observed_at": "2026-12-19T06:41:26Z",
         "product_code": "QZI",
         "regulation_number": null,
         "scope": "system",
@@ -2563,7 +2563,7 @@
       {
         "basis": "dossier unknown/gap",
         "id": "question:169bc29657c74ffa",
-        "observed_at": "2026-12-19T06:38:30Z",
+        "observed_at": "2026-12-19T06:41:26Z",
         "priority": "unspecified",
         "question": "真实生产成本、良率、内部公差、供应商细节、内部质量记录",
         "source_ids": [],
@@ -2573,7 +2573,7 @@
       {
         "basis": "dossier unknown/gap",
         "id": "question:23848e10b619b393",
-        "observed_at": "2026-12-19T06:38:30Z",
+        "observed_at": "2026-12-19T06:41:26Z",
         "priority": "unspecified",
         "question": "FDA SSED 中所有 bench 测试的原始数值与验收标准（当前仅提取部分）",
         "source_ids": [],
@@ -2583,7 +2583,7 @@
       {
         "basis": "dossier unknown/gap",
         "id": "question:667d9f0373352dba",
-        "observed_at": "2026-12-19T06:38:30Z",
+        "observed_at": "2026-12-19T06:41:26Z",
         "priority": "unspecified",
         "question": "FARASTAR 输出电压/脉冲宽度/脉冲间隔/脉宽序列/总能量/电极相位与软件算法",
         "source_ids": [],
@@ -2593,7 +2593,7 @@
       {
         "basis": "dossier unknown/gap",
         "id": "question:8f30a83208de4682",
-        "observed_at": "2026-12-19T06:38:30Z",
+        "observed_at": "2026-12-19T06:41:26Z",
         "priority": "unspecified",
         "question": "31 mm 单一型号的独立临床结果（ADVENT 为系统级研究）",
         "source_ids": [],
@@ -2603,7 +2603,7 @@
       {
         "basis": "dossier unknown/gap",
         "id": "question:8feea852b840be54",
-        "observed_at": "2026-12-19T06:38:30Z",
+        "observed_at": "2026-12-19T06:41:26Z",
         "priority": "unspecified",
         "question": "21 条 UDI 记录中 3 条 Death 的最终因果裁定/随访结论（MAUDE 叙述未提供）",
         "source_ids": [],
@@ -2613,7 +2613,7 @@
       {
         "basis": "dossier unknown/gap",
         "id": "question:98a453b7342d8880",
-        "observed_at": "2026-12-19T06:38:30Z",
+        "observed_at": "2026-12-19T06:41:26Z",
         "priority": "unspecified",
         "question": "竞争产品的同口径参数/结局",
         "source_ids": [],
@@ -2623,7 +2623,7 @@
       {
         "basis": "dossier unknown/gap",
         "id": "question:da686d361bb133a1",
-        "observed_at": "2026-12-19T06:38:30Z",
+        "observed_at": "2026-12-19T06:41:26Z",
         "priority": "unspecified",
         "question": "召回实际受影响批次的使用数量、发生率和根因工程细节",
         "source_ids": [],
@@ -2633,7 +2633,7 @@
       {
         "basis": "dossier unknown/gap",
         "id": "question:dc545597d2467ec4",
-        "observed_at": "2026-12-19T06:38:30Z",
+        "observed_at": "2026-12-19T06:41:26Z",
         "priority": "unspecified",
         "question": "完整 BOM、电极合金成分/厚度、绝缘层材料、导管内部结构",
         "source_ids": [],
@@ -2643,7 +2643,7 @@
       {
         "basis": "dossier unknown/gap",
         "id": "question:f4ce28b5e21bc4ba",
-        "observed_at": "2026-12-19T06:38:30Z",
+        "observed_at": "2026-12-19T06:41:26Z",
         "priority": "unspecified",
         "question": "持续性 AF 标签中 episode duration >=1 年的人群未被 S007 文本覆盖，需另行核实后续 S012 或其他标签",
         "source_ids": [],
@@ -2687,8 +2687,8 @@
           "TechnicalSpecification": 15,
           "VerificationTest": 3
         },
-        "finished_at": "2026-12-19T06:38:30Z",
-        "id": "run:FARAWAVE-01:20261219T063830Z",
+        "finished_at": "2026-12-19T06:41:26Z",
+        "id": "run:FARAWAVE-01:20261219T064126Z",
         "idempotency_key": "f84dd0b4dfcd4c39766dad6326069ddfd79b8300bae6cf236d779a958f64fe51",
         "inputs": {
           "dossier": "docs/data/flagship/FARAWAVE-01.json",
@@ -2707,7 +2707,7 @@
               "selected": "variant:FARAWAVE-01",
               "status": "resolved"
             },
-            "finished_at": "2026-12-19T06:38:30Z",
+            "finished_at": "2026-12-19T06:41:26Z",
             "name": "resolve",
             "status": "ok"
           },
@@ -2716,14 +2716,14 @@
               "coverage_rows": 8,
               "dossier": true
             },
-            "finished_at": "2026-12-19T06:38:30Z",
+            "finished_at": "2026-12-19T06:41:26Z",
             "name": "collect",
             "status": "ok"
           },
           {
             "detail": {
               "claims": 41,
-              "content_hash": "e84458fa94873ea3525788cec5367cec2ee4eb386cb27c46dbeda693a512ce13",
+              "content_hash": "f14dca1a3148bf97caa2784f0bc0eb9225c5666309bea30e39d23d18e5e7a41a",
               "entities": {
                 "ClinicalTrial": 2,
                 "Company": 1,
@@ -2747,7 +2747,7 @@
                 "VerificationTest": 3
               }
             },
-            "finished_at": "2026-12-19T06:38:30Z",
+            "finished_at": "2026-12-19T06:41:26Z",
             "name": "build",
             "status": "ok"
           },
@@ -2757,12 +2757,12 @@
               "checks_total": 13,
               "passed": true
             },
-            "finished_at": "2026-12-19T06:38:30Z",
+            "finished_at": "2026-12-19T06:41:26Z",
             "name": "verify",
             "status": "ok"
           }
         ],
-        "started_at": "2026-12-19T06:38:30Z",
+        "started_at": "2026-12-19T06:41:26Z",
         "status": "verified",
         "type": "ResearchRun",
         "verify_passed": true
@@ -2802,7 +2802,7 @@
     ],
     "SourceDocument": [
       {
-        "accessed_at": "2026-12-19T06:38:30Z",
+        "accessed_at": "2026-12-19T06:41:26Z",
         "automation_origin": "AUTO_NEW",
         "evidence_grade": "C",
         "id": "S01",
@@ -2814,7 +2814,7 @@
         "url": "https://www.bostonscientific.com/us/en/healthcare-professionals/products/pulsed-field-ablation/farawave-pulsed-field-ablation-catheter/fp90000116.html"
       },
       {
-        "accessed_at": "2026-12-19T06:38:30Z",
+        "accessed_at": "2026-12-19T06:41:26Z",
         "automation_origin": "MANUAL_VERIFIED",
         "evidence_grade": "A",
         "id": "S02",
@@ -2826,7 +2826,7 @@
         "url": "https://accessgudid.nlm.nih.gov/devices/00191506043148"
       },
       {
-        "accessed_at": "2026-12-19T06:38:30Z",
+        "accessed_at": "2026-12-19T06:41:26Z",
         "automation_origin": "AUTO_NEW",
         "evidence_grade": "A",
         "id": "S03",
@@ -2838,7 +2838,7 @@
         "url": "https://api.fda.gov/device/udi.json?search=identifiers.id:00191506043148&limit=5"
       },
       {
-        "accessed_at": "2026-12-19T06:38:30Z",
+        "accessed_at": "2026-12-19T06:41:26Z",
         "automation_origin": "AUTO_NEW",
         "evidence_grade": "A",
         "id": "S04",
@@ -2850,7 +2850,7 @@
         "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf23/P230030B.pdf"
       },
       {
-        "accessed_at": "2026-12-19T06:38:30Z",
+        "accessed_at": "2026-12-19T06:41:26Z",
         "automation_origin": "AUTO_NEW",
         "evidence_grade": "A",
         "id": "S05",
@@ -2862,7 +2862,7 @@
         "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf23/P230030C.pdf"
       },
       {
-        "accessed_at": "2026-12-19T06:38:30Z",
+        "accessed_at": "2026-12-19T06:41:26Z",
         "automation_origin": "AUTO_NEW",
         "evidence_grade": "A",
         "id": "S06",
@@ -2874,7 +2874,7 @@
         "url": "https://api.fda.gov/device/pma.json?search=pma_number:P230030&limit=100"
       },
       {
-        "accessed_at": "2026-12-19T06:38:30Z",
+        "accessed_at": "2026-12-19T06:41:26Z",
         "automation_origin": "AUTO_NEW",
         "evidence_grade": "A",
         "id": "S07",
@@ -2886,7 +2886,7 @@
         "url": "https://api.fda.gov/device/recall.json?search=product_res_number:%22Z-2278-2025%22&limit=1"
       },
       {
-        "accessed_at": "2026-12-19T06:38:30Z",
+        "accessed_at": "2026-12-19T06:41:26Z",
         "automation_origin": "AUTO_NEW",
         "evidence_grade": "A",
         "id": "S08",
@@ -2898,7 +2898,7 @@
         "url": "https://clinicaltrials.gov/study/NCT04612244"
       },
       {
-        "accessed_at": "2026-12-19T06:38:30Z",
+        "accessed_at": "2026-12-19T06:41:26Z",
         "automation_origin": "AUTO_NEW",
         "evidence_grade": "B",
         "id": "S09",
@@ -2910,7 +2910,7 @@
         "url": "https://pubmed.ncbi.nlm.nih.gov/40412875/"
       },
       {
-        "accessed_at": "2026-12-19T06:38:30Z",
+        "accessed_at": "2026-12-19T06:41:26Z",
         "automation_origin": "AUTO_NEW",
         "evidence_grade": "E",
         "id": "S10",
@@ -2922,7 +2922,7 @@
         "url": "https://patents.google.com/patent/WO2018201037A1"
       },
       {
-        "accessed_at": "2026-12-19T06:38:30Z",
+        "accessed_at": "2026-12-19T06:41:26Z",
         "automation_origin": "AUTO_NEW",
         "evidence_grade": "B",
         "id": "S11",
@@ -2934,7 +2934,7 @@
         "url": "https://api.fda.gov/device/event.json?search=device.brand_name:FARAWAVE&limit=5"
       },
       {
-        "accessed_at": "2026-12-19T06:38:30Z",
+        "accessed_at": "2026-12-19T06:41:26Z",
         "automation_origin": "AUTO_EXISTING",
         "evidence_grade": "B",
         "id": "S12",
@@ -2946,7 +2946,7 @@
         "url": "internal:///srv/medradar/data/radar/radar.db"
       },
       {
-        "accessed_at": "2026-12-19T06:38:30Z",
+        "accessed_at": "2026-12-19T06:41:26Z",
         "automation_origin": "MANUAL_VERIFIED",
         "evidence_grade": "D",
         "id": "S13",
@@ -2958,7 +2958,7 @@
         "url": "https://www.pharmacytimes.com/view/fda-approves-expanded-labeling-of-farapulse-pfa-system-for-persistent-atrial-fibrillation"
       },
       {
-        "accessed_at": "2026-12-19T06:38:30Z",
+        "accessed_at": "2026-12-19T06:41:26Z",
         "automation_origin": "AUTO_NEW",
         "evidence_grade": "A",
         "id": "S14",
@@ -2970,7 +2970,7 @@
         "url": "https://api.fda.gov/device/classification.json?search=product_code:QZI&limit=5"
       },
       {
-        "accessed_at": "2026-12-19T06:38:30Z",
+        "accessed_at": "2026-12-19T06:41:26Z",
         "automation_origin": "AUTO_NEW",
         "evidence_grade": "A",
         "id": "S15",
@@ -2982,7 +2982,7 @@
         "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf23/P230030S007A.pdf"
       },
       {
-        "accessed_at": "2026-12-19T06:38:30Z",
+        "accessed_at": "2026-12-19T06:41:26Z",
         "automation_origin": "AUTO_NEW",
         "evidence_grade": "A",
         "id": "S16",
@@ -2994,7 +2994,7 @@
         "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf23/P230030S007B.pdf"
       },
       {
-        "accessed_at": "2026-12-19T06:38:30Z",
+        "accessed_at": "2026-12-19T06:41:26Z",
         "automation_origin": "AUTO_NEW",
         "evidence_grade": "A",
         "id": "S17",
@@ -3006,7 +3006,7 @@
         "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf23/P230030S007D.pdf"
       },
       {
-        "accessed_at": "2026-12-19T06:38:30Z",
+        "accessed_at": "2026-12-19T06:41:26Z",
         "automation_origin": "AUTO_NEW",
         "evidence_grade": "B",
         "id": "S18",
@@ -3018,7 +3018,7 @@
         "url": "https://api.fda.gov/device/event.json?search=device.brand_name:%22FARAWAVE%20PULSED%20FIELD%20ABLATION%20CATHETER%2C%2031MM%22"
       },
       {
-        "accessed_at": "2026-12-19T06:38:30Z",
+        "accessed_at": "2026-12-19T06:41:26Z",
         "automation_origin": "MANUAL_VERIFIED",
         "evidence_grade": "A",
         "id": "SRC-SEED",
@@ -3037,7 +3037,7 @@
         "condition": "UDI/IFU cover",
         "evidence_grade": "A",
         "id": "spec:2324b65713c16049",
-        "observed_at": "2026-12-19T06:38:30Z",
+        "observed_at": "2026-12-19T06:41:26Z",
         "parameter": "型号/REF（31 mm）",
         "source_ids": [
           "S03",
@@ -3055,7 +3055,7 @@
         "condition": "IFU Handling and Storage",
         "evidence_grade": "A",
         "id": "spec:26209c5d6d89d523",
-        "observed_at": "2026-12-19T06:38:30Z",
+        "observed_at": "2026-12-19T06:41:26Z",
         "parameter": "储存温度",
         "source_ids": [
           "S05"
@@ -3071,7 +3071,7 @@
         "condition": "UDI API field",
         "evidence_grade": "A",
         "id": "spec:3d819acce51f1d35",
-        "observed_at": "2026-12-19T06:38:30Z",
+        "observed_at": "2026-12-19T06:41:26Z",
         "parameter": "MRI 安全信息",
         "source_ids": [
           "S03"
@@ -3087,7 +3087,7 @@
         "condition": "product page technical specifications",
         "evidence_grade": "C",
         "id": "spec:65350711793c8f04",
-        "observed_at": "2026-12-19T06:38:30Z",
+        "observed_at": "2026-12-19T06:41:26Z",
         "parameter": "导丝兼容",
         "source_ids": [
           "S01"
@@ -3103,7 +3103,7 @@
         "condition": "IFU/device description",
         "evidence_grade": "A",
         "id": "spec:7a5b699a6b6be8f5",
-        "observed_at": "2026-12-19T06:38:30Z",
+        "observed_at": "2026-12-19T06:41:26Z",
         "parameter": "电极数",
         "source_ids": [
           "S01",
@@ -3120,7 +3120,7 @@
         "condition": "GS1 Primary DI",
         "evidence_grade": "A",
         "id": "spec:866a46761bf87ddd",
-        "observed_at": "2026-12-19T06:38:30Z",
+        "observed_at": "2026-12-19T06:41:26Z",
         "parameter": "UDI-DI",
         "source_ids": [
           "S03",
@@ -3137,7 +3137,7 @@
         "condition": "not disclosed in public docs reviewed",
         "evidence_grade": "E",
         "id": "spec:9421ea8f34767593",
-        "observed_at": "2026-12-19T06:38:30Z",
+        "observed_at": "2026-12-19T06:41:26Z",
         "parameter": "完整 BOM、电极金属比例、导线规格",
         "source_ids": [],
         "status": "unknown",
@@ -3151,7 +3151,7 @@
         "condition": "product page technical specifications",
         "evidence_grade": "C",
         "id": "spec:b2e192aee0a7c0d6",
-        "observed_at": "2026-12-19T06:38:30Z",
+        "observed_at": "2026-12-19T06:41:26Z",
         "parameter": "可用长度",
         "source_ids": [
           "S01"
@@ -3167,7 +3167,7 @@
         "condition": "IFU device description",
         "evidence_grade": "A",
         "id": "spec:b7981ef3cf8c2ace",
-        "observed_at": "2026-12-19T06:38:30Z",
+        "observed_at": "2026-12-19T06:41:26Z",
         "parameter": "部署形态",
         "source_ids": [
           "S05"
@@ -3183,7 +3183,7 @@
         "condition": "IFU/product page",
         "evidence_grade": "A",
         "id": "spec:bf4a9afa25da144c",
-        "observed_at": "2026-12-19T06:38:30Z",
+        "observed_at": "2026-12-19T06:41:26Z",
         "parameter": "导管轴外径",
         "source_ids": [
           "S01",
@@ -3200,7 +3200,7 @@
         "condition": "product page/IFU",
         "evidence_grade": "B/C",
         "id": "spec:c1b53a847ce9dd4e",
-        "observed_at": "2026-12-19T06:38:30Z",
+        "observed_at": "2026-12-19T06:41:26Z",
         "parameter": "鞘管兼容",
         "source_ids": [
           "S01",
@@ -3217,7 +3217,7 @@
         "condition": "IFU/UDI",
         "evidence_grade": "A",
         "id": "spec:e2b7f4ee0823ac65",
-        "observed_at": "2026-12-19T06:38:30Z",
+        "observed_at": "2026-12-19T06:41:26Z",
         "parameter": "灭菌与使用",
         "source_ids": [
           "S03",
@@ -3234,7 +3234,7 @@
         "condition": "IFU Materials",
         "evidence_grade": "A",
         "id": "spec:e6694ea3807d0ed2",
-        "observed_at": "2026-12-19T06:38:30Z",
+        "observed_at": "2026-12-19T06:41:26Z",
         "parameter": "材料成分披露",
         "source_ids": [
           "S05"
@@ -3250,7 +3250,7 @@
         "condition": "IFU",
         "evidence_grade": "A",
         "id": "spec:f280891a84c7bbda",
-        "observed_at": "2026-12-19T06:38:30Z",
+        "observed_at": "2026-12-19T06:41:26Z",
         "parameter": "电气安全分类",
         "source_ids": [
           "S05"
@@ -3266,7 +3266,7 @@
         "condition": "fully deployed diameter",
         "evidence_grade": "A",
         "id": "spec:fb0fd8c1046858e9",
-        "observed_at": "2026-12-19T06:38:30Z",
+        "observed_at": "2026-12-19T06:41:26Z",
         "parameter": "完全展开远端直径（flower）",
         "source_ids": [
           "S01",
@@ -3285,7 +3285,7 @@
         "evidence": "many 30-day notices for process changes (cage formation, shaft manufacturing, electrode subassembly, sterilization, supplier); not clinical evidence",
         "evidence_grade": "B",
         "id": "test:5f1248b36493f04f",
-        "observed_at": "2026-12-19T06:38:30Z",
+        "observed_at": "2026-12-19T06:41:26Z",
         "source_ids": [],
         "status": "fact (regulatory history)",
         "type": "VerificationTest"
@@ -3296,7 +3296,7 @@
         "evidence": "primary safety/effectiveness met; 706 enrolled; MITT 305/302",
         "evidence_grade": "A/B",
         "id": "test:6b8dcf08c706fb49",
-        "observed_at": "2026-12-19T06:38:30Z",
+        "observed_at": "2026-12-19T06:41:26Z",
         "source_ids": [],
         "status": "fact from SSED + CT.gov",
         "type": "VerificationTest"
@@ -3307,14 +3307,14 @@
         "evidence": "SSED section VIII/IX narrative reviewed: sterilization studies show SAL 10^-6 and EO residuals within acceptable ranges; other bench/animal/software categories in SSED; exact test values pending full extraction",
         "evidence_grade": "B",
         "id": "test:7d045dce7d090381",
-        "observed_at": "2026-12-19T06:38:30Z",
+        "observed_at": "2026-12-19T06:41:26Z",
         "source_ids": [],
         "status": "partial",
         "type": "VerificationTest"
       }
     ]
   },
-  "generated_at": "2026-12-19T06:38:30Z",
+  "generated_at": "2026-12-19T06:41:26Z",
   "identity": {
     "company_id": "company:farapulse-inc",
     "family_id": "family:farawave-01",
@@ -4078,7 +4078,7 @@
     "status": "resolved"
   },
   "seed": {
-    "file": "medradar/flagship/seeds/FARAWAVE-01.json",
+    "file": "config/flagship/FARAWAVE-01.json",
     "notes": "Confirmed product seed only. Other variant rows are observed UDI rows, not verified 35mm/other size mappings.",
     "seed_version": "flagship-001.seed.v1"
   },
