@@ -1,0 +1,109 @@
+{
+  "schema_version": "flagship-001.product.v1",
+  "product_id": "FLAGSHIP-001-09",
+  "title_zh": "Ethicon HARMONIC 1100 超声剪",
+  "title_en": "Ethicon HARMONIC 1100 Shears",
+  "status": "specific models/UDI and 510k locked; official-page snippets recorded; full IFU pending",
+  "identity": {
+    "manufacturer": "Ethicon Endo-Surgery, LLC (Johnson & Johnson MedTech)",
+    "brand": "HARMONIC 1100",
+    "models": [
+      {
+        "model": "HAR1120",
+        "shaft_length": "20 cm",
+        "udi_dis": [
+          "20705036026171",
+          "10705036026174"
+        ],
+        "description": "HARMONIC 1100 Shears, 20cm Shaft Length"
+      },
+      {
+        "model": "HAR1136",
+        "shaft_length": "36 cm",
+        "udi_dis": [
+          "20705036026164",
+          "10705036026167"
+        ],
+        "description": "HARMONIC 1100 Shears, 36cm Shaft Length"
+      }
+    ],
+    "k_number": "K254196",
+    "decision_date": "2026-09-17",
+    "product_code": "GEI",
+    "advisory_committee": "General, Plastic Surgery",
+    "company_udi": "ETHICON ENDO-SURGERY, LLC",
+    "udi_public_version": "2026-04-07",
+    "single_use": true,
+    "sterile": true,
+    "mri_safety": "Labeling does not contain MRI Safety Information"
+  },
+  "separate_product_warning": "Model numbers HAR1120/HAR1136 also appear under STRYKER SUSTAINABILITY SOLUTIONS (reprocessed, product codes NLQ+LFL, different UDI 57613327586560/57613327586584); this dossier covers Ethicon original single-use product only",
+  "specifications": {
+    "shaft_diameter": "5 mm",
+    "shaft_lengths": [
+      "20 cm",
+      "36 cm"
+    ],
+    "jaw_tip": "Curved",
+    "jaw_length": "18.87 mm",
+    "jaw_width": "2.78 mm",
+    "jaw_aperture": "15.32 mm",
+    "handle": "Gun design",
+    "articulation_or_rotation": "conflict: official Greek page snippet shows 36 (possibly truncated), EMEA page snippet shows 360º; field label ambiguous; verify full official page",
+    "energy_buttons": "Energy button for up to 5 mm vessels per reprocessed IFU snippet; Advanced Hemostasis button described in IFU snippet for vessels up to 7 mm; verify original Ethicon IFU",
+    "evidence_grade": "C (official J&J/Ethicon page snippets; full page/IFU not downloaded)"
+  },
+  "intended_use": "Soft tissue dissection where bleeding control and minimal thermal injury are needed; adjunct or replacement for electrosurgery, laser and steel scalpel in general, pediatric, gynecologic, urologic and thoracic surgery, and sealing/transection of lymphatic vessels (IFU snippet).",
+  "contraindications": "Not for cutting bone; not for contraceptive tubal occlusion (IFU snippet).",
+  "sources": [
+    {
+      "id": "H01",
+      "title": "openFDA 510(k) K254196 HARMONIC 1100 Shears",
+      "url": "https://api.fda.gov/device/510k.json?search=k_number:K254196&limit=2",
+      "publisher": "FDA openFDA",
+      "grade": "A",
+      "note": "Decision 2026-09-17; applicant Ethicon Endo-Surgery LLC; HAR1120/HAR1136; GEI; General, Plastic Surgery; summary"
+    },
+    {
+      "id": "H02",
+      "title": "openFDA UDI HAR1120/HAR1136 Ethicon",
+      "url": "https://api.fda.gov/device/udi.json?search=version_or_model_number:HAR1120&limit=5",
+      "publisher": "FDA openFDA",
+      "grade": "A",
+      "note": "HAR1120 UDI 20705036026171/10705036026174; HAR1136 20705036026164/10705036026167; Ethicon; LFL; single use; sterile; public version 2026-04-07; Stryker reprocessed entries separate"
+    },
+    {
+      "id": "H03",
+      "title": "J&J MedTech HARMONIC 1100 Shears official product page snippets",
+      "url": "https://www.jnjmedtech.com/en-EMEA/product/harmonic-1100-shears",
+      "publisher": "J&J MedTech / Ethicon (vendor)",
+      "grade": "C",
+      "note": "Codes HAR1120/HAR1136; shaft diameter 5mm; lengths 20/36cm; curved jaw; jaw length 18.87mm; jaw width 2.78mm; gun design; articulation 360 snippet conflicting 36 on Greek page"
+    },
+    {
+      "id": "H04",
+      "title": "HARMONIC 1100 Shears IFU snippets (Vietnam MOH PDF)",
+      "url": "https://imda.moh.gov.vn/documents/10182/66337193/upload_00012757_1743504195803.pdf",
+      "publisher": "Ethicon IFU uploaded to Vietnam MOH (vendor document)",
+      "grade": "C",
+      "note": "Indications: soft tissue incision with bleeding control/minimal thermal injury; general/pediatric/gynecologic/urologic/thoracic/lymphatic; contraindications: bone cutting, contraceptive tubal occlusion; vessels up to 7mm with Advanced Hemostasis snippet"
+    },
+    {
+      "id": "H05",
+      "title": "Stryker reprocessed HARMONIC 1100 Shears IFU snippet",
+      "url": "https://www.stryker.com/content/dam/stryker/sustainability/ifus/Reprocessed%20HARMONIC%201100%20Shears.pdf",
+      "publisher": "Stryker Sustainability Solutions (vendor)",
+      "grade": "C",
+      "note": "Reprocessed product; two lengths 20/36cm; Energy button up to 5mm vessels; separate product with different UDI and code NLQ/LFL; not Ethicon original"
+    }
+  ],
+  "open_items": [
+    "original Ethicon IFU full text/page numbers and energy button vessel limits",
+    "port diameter and generator/adaptor compatibility",
+    "jaw/articulation exact specification",
+    "clinical/engineering validation",
+    "MAUDE/recalls",
+    "patents/competitors",
+    "commercial strategy"
+  ]
+}

@@ -1,0 +1,35 @@
+# FLAGSHIP-001-09 · Ethicon HARMONIC 1100 超声剪初始档案（v0.1）
+
+## 1. 精确身份（A 级）
+- 制造商：Ethicon Endo-Surgery, LLC（Johnson & Johnson MedTech）。
+- 型号：**HAR1120**（20 cm 轴长）、**HAR1136**（36 cm 轴长）。
+- FDA 510(k)：**K254196**，决定日期 2026-09-17；Device Name: HARMONIC 1100 Shears (HAR1120); HARMONIC 1100 Shears (HAR1136)；Product Code **GEI**；Advisory Committee General, Plastic Surgery；Summary。
+- UDI 记录：
+  - HAR1120：20705036026171 / 10705036026174；public version 2026-04-07；Ethicon；single use；sterile；LFL；无 MRI Safety 信息。
+  - HAR1136：20705036026164 / 10705036026167；同样属性。
+- **必须区分再处理产品**：HAR1120/HAR1136 也出现在 STRYKER SUSTAINABILITY SOLUTIONS 的再处理记录中（不同 UDI、product code NLQ+LFL）；本档案仅指 Ethicon 原始单次使用产品。
+
+## 2. 官方规格片段（J&J MedTech/Ethicon 页面，C 级）
+| 参数 | 数值 |
+|---|---|
+| 轴径 | 5 mm |
+| 轴长 | 20 cm（HAR1120）/ 36 cm（HAR1136） |
+| 钳头/尖端 | Curved（弯型） |
+| 钳长 | 18.87 mm |
+| 钳宽 | 2.78 mm |
+| 钳开口 | 15.32 mm |
+| 手柄 | Gun design（手枪式） |
+| 旋转/关节角度 | 官方片段冲突：EMEA 页显示 360º；希腊页片段显示 36（可能截断），字段名混用；待原文核实 |
+
+## 3. 适应证与禁忌证（IFU 片段，C 级）
+- 适应证：在需要止血与最小热损伤时进行软组织切割；作为电外科、激光和钢制手术刀的辅助或替代，用于普通外科、儿科、妇科、泌尿科、胸外科，以及淋巴管闭合与离断。
+- 禁忌证：不用于切割骨质；不用于避孕性输卵管阻塞。
+- 血管闭合能力：IFU 片段提到 Advanced Hemostasis 按钮可用于直径至 **7 mm** 的血管；但 Stryker 再处理版 IFU 片段称 Energy 按钮用于至 **5 mm** 血管，且切割速度最快；两者按钮/版本/产品属性可能不同，需以 Ethicon 原始 IFU 全文核对，不混用。
+
+## 4. 待办
+- 取得 Ethicon 原始 IFU 完整 PDF 与页码，确认按钮血管上限、端口/发生器兼容性与旋转/关节参数；
+- MAUDE/召回（注意区分 Ethicon 原始与 Stryker 再处理）；
+- 专利、竞品、临床/工程验证、商业战略。
+
+## 5. 证据边界
+- 所有规格与适应证目前来自官方/监管 PDF 的公开搜索片段，标为 C 级；已取得 A 级 UDI/510(k) 监管锚点；完整 IFU 未下载。

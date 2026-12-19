@@ -37,7 +37,7 @@
       "id": "03",
       "name": "Abbott TriClip G4",
       "direction": "三尖瓣 TEER",
-      "status": "regulatory_anchor_locked",
+      "status": "delivery_models_udi_and_ssed_clinical_results_locked_initial_dossier",
       "regulatory_anchor": {
         "type": "PMA",
         "pma": "P230007",
@@ -45,19 +45,35 @@
         "date": "2024-04-01",
         "description": "TriClip G4 System approval; indications improve quality of life/functional status in symptomatic severe tricuspid regurgitation",
         "product_code": "NPS",
-        "records_count": 24
+        "records_count": 24,
+        "delivery_models": [
+          "TCDS0301-NT",
+          "TCDS0301-NTW",
+          "TCDS0301-XT",
+          "TCDS0301-XTW"
+        ],
+        "delivery_udi_dis": [
+          "05415067047700",
+          "05415067047724",
+          "05415067047731",
+          "05415067047755"
+        ]
       },
       "open_items": [
         "specific G4 clip model/REF/UDI",
         "full indications/contraindications from SSED",
         "clinical trial/registry evidence"
-      ]
+      ],
+      "clinical_evidence_summary": "TRILUMINATE Pivotal SSED: 350 randomized 1:1; FS 2.16 p=0.0311; win ratio 1.44; 30d TR moderate or less 87.0% vs 5.4%; 30d MAE freedom 98.3%; 6MWD not met",
+      "dossier_path": "docs/flagship-001/03-TRICLIP-G4/README.md",
+      "structured_data_path": "docs/data/flagship/03-TRICLIP-G4.json",
+      "postmarket_summary": "MAUDE broad TriClip 2684; exact TRICLIP G4 SYSTEM 1412; G4 delivery 38; recalls Z-0116/Z-0117 TriClip G4 CE/ROW/CLIN models, not US TCDS0301"
     },
     {
       "id": "04",
       "name": "Edwards EVOQUE",
       "direction": "三尖瓣置换",
-      "status": "regulatory_anchor_locked",
+      "status": "specific_sizes_and_udi_locked_initial_dossier",
       "regulatory_anchor": {
         "type": "PMA",
         "pma": "P230013",
@@ -65,19 +81,36 @@
         "date": "2024-02-01",
         "description": "Edwards EVOQUE Tricuspid Valve Replacement System approval; S004 2024-10-03 added 56 mm valve size",
         "product_code": "NPW",
-        "records_count": 34
+        "records_count": 34,
+        "model_numbers": [
+          "9850EV44US",
+          "9850EV48US",
+          "9850EV52US",
+          "9850EV56US"
+        ],
+        "udi_dis": [
+          "00690103217445",
+          "00690103217452",
+          "00690103217469",
+          "00690103219074"
+        ],
+        "dossier_path": "docs/flagship-001/04-EVOQUE/README.md",
+        "structured_data_path": "docs/data/flagship/04-EVOQUE.json"
       },
       "open_items": [
-        "specific valve size/model/REF/UDI",
-        "indications and clinical evidence",
-        "delivery system configuration"
-      ]
+        "US sizes 44/48/52/56 locked; ex-US configurations pending",
+        "20-dimension longitudinal dossier (clinical results, bench, patents, postmarket, competitors)",
+        "PMA P230013 SSED original/supplements not yet retrieved",
+        "TRISCEND II published clinical results not yet verified"
+      ],
+      "clinical_evidence_summary": "TRISCEND II SSED A级：Breakthrough cohort 153 randomized; 6m TR<=moderate 98.8% vs21.6%; 30d MAE 27.4% vs goal70%; permanent pacing14.7%; full cohort400",
+      "postmarket_summary": "MAUDE brand EVOQUE total1121 (Death91/Injury998/Malfunction32); recall Z-2172-2026 delivery system 9850TDS labeling update (not valve recall)"
     },
     {
       "id": "05",
       "name": "GE HealthCare Voluson Signature 20",
       "direction": "妇产超声",
-      "status": "regulatory_anchor_locked",
+      "status": "specific_models_udi_510k_locked_initial_dossier",
       "regulatory_anchor": {
         "type": "510(k)",
         "k_numbers": [
@@ -93,7 +126,13 @@
           }
         ],
         "product_code": "IYN",
-        "applicant": "GE Medical Systems Ultrasound and Primary Care Diagnostics"
+        "applicant": "GE Medical Systems Ultrasound and Primary Care Diagnostics",
+        "udi_dis": [
+          "00195278633804",
+          "00198953121382"
+        ],
+        "dossier_path": "docs/flagship-001/05-VOLUSON-SIGNATURE-20/README.md",
+        "structured_data_path": "docs/data/flagship/05-VOLUSON-SIGNATURE-20.json"
       },
       "open_items": [
         "specific transducer/configuration/REF/UDI",
@@ -105,7 +144,7 @@
       "id": "06",
       "name": "Philips IntelliVue MX850",
       "direction": "患者监护",
-      "status": "regulatory_anchor_locked",
+      "status": "specific_model_udi_510k_locked_initial_dossier",
       "regulatory_anchor": {
         "type": "510(k)",
         "k_numbers": [
@@ -127,38 +166,47 @@
           }
         ],
         "device": "IntelliVue Patient Monitor MX850; model 866470 appears in K221348/K231671",
-        "applicant": "Philips Medizin Systeme Boeblingen GmbH"
+        "applicant": "Philips Medizin Systeme Boeblingen GmbH",
+        "model": "866470",
+        "udi_di": "00884838070790"
       },
       "open_items": [
         "specific model 866470 REF/UDI",
         "configuration/modules",
         "clinical/technical evidence"
-      ]
+      ],
+      "dossier_path": "docs/flagship-001/06-INTELLIVUE-MX850/README.md",
+      "structured_data_path": "docs/data/flagship/06-INTELLIVUE-MX850.json"
     },
     {
       "id": "07",
       "name": "Dräger Evita V800",
       "direction": "呼吸机",
-      "status": "regulatory_anchor_locked",
+      "status": "specific_model_udi_510k_locked_initial_dossier",
       "regulatory_anchor": {
         "type": "510(k)",
         "k": "K222024",
         "date": "2023-05-16",
         "device": "Evita V800, Evita V600",
         "applicant": "Draegerwerk AG & Co KGaA",
-        "product_code": "CBK"
+        "product_code": "CBK",
+        "model": "8422500",
+        "udi_di": "04048675542148",
+        "dossier_path": "docs/flagship-001/07-EVITA-V800/README.md",
+        "structured_data_path": "docs/data/flagship/07-EVITA-V800.json"
       },
       "open_items": [
         "specific Ventilator configuration/REF/UDI",
         "software version",
         "clinical/technical evidence"
-      ]
+      ],
+      "postmarket_summary": "MAUDE brand Evita V800 167 (Injury15/Malfunction152/Death0); recall Z-1691-2021 software design (restart/FiO2 alarms/SmartCare PS), 18 units, Terminated"
     },
     {
       "id": "08",
       "name": "Medtronic Hugo RAS",
       "direction": "手术机器人",
-      "status": "regulatory_anchor_locked",
+      "status": "system_components_udi_510k_locked_initial_system_dossier",
       "regulatory_anchor": {
         "type": "510(k)",
         "k_numbers": [
@@ -174,7 +222,16 @@
           }
         ],
         "applicant": "Covidien, LLC",
-        "product_code": "SCV"
+        "product_code": "SCV",
+        "component_models": [
+          "MRASC0001",
+          "MRASC0002",
+          "MRASC0003",
+          "MRASI0001",
+          "MRASI0010"
+        ],
+        "dossier_path": "docs/flagship-001/08-HUGO-RAS/README.md",
+        "structured_data_path": "docs/data/flagship/08-HUGO-RAS.json"
       },
       "open_items": [
         "specific arm/instrument configurations/REF/UDI",
@@ -186,26 +243,36 @@
       "id": "09",
       "name": "Ethicon HARMONIC 1100",
       "direction": "外科能量",
-      "status": "regulatory_anchor_locked",
+      "status": "specific_models_udi_510k_locked_initial_dossier",
       "regulatory_anchor": {
         "type": "510(k)",
         "k": "K254196",
         "date": "2026-09-17",
         "device": "HARMONIC 1100 Shears (HAR1120); HARMONIC 1100 Shears (HAR1136)",
         "applicant": "Ethicon Endo-Surgery, LLC",
-        "product_code": "GEI"
+        "product_code": "GEI",
+        "models": [
+          "HAR1120",
+          "HAR1136"
+        ],
+        "udi_dis": [
+          "20705036026171",
+          "20705036026164"
+        ]
       },
       "open_items": [
         "specific shears length/config/REF/UDI",
         "generator compatibility",
         "clinical/technical evidence"
-      ]
+      ],
+      "dossier_path": "docs/flagship-001/09-HARMONIC-1100/README.md",
+      "structured_data_path": "docs/data/flagship/09-HARMONIC-1100.json"
     },
     {
       "id": "10",
       "name": "Masimo Root",
       "direction": "患者监护平台",
-      "status": "regulatory_anchor_locked",
+      "status": "specific_models_udi_510k_locked_initial_dossier",
       "regulatory_anchor": {
         "type": "510(k)",
         "k_numbers": [
@@ -220,13 +287,27 @@
             "device": "Masimo Root Monitoring System and Accessories"
           }
         ],
-        "applicant": "Masimo Corporation"
+        "applicant": "Masimo Corporation",
+        "models": [
+          "9515",
+          "9695",
+          "9904",
+          "9905"
+        ],
+        "udi_dis": [
+          "00843997008280",
+          "00843997011907",
+          "00843997014151",
+          "00843997014168"
+        ]
       },
       "open_items": [
         "specific Root model/modules/REF/UDI",
         "region/configuration",
         "clinical/technical evidence"
-      ]
+      ],
+      "dossier_path": "docs/flagship-001/10-MASIMO-ROOT/README.md",
+      "structured_data_path": "docs/data/flagship/10-MASIMO-ROOT.json"
     }
   ]
 }

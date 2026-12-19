@@ -1,0 +1,336 @@
+{
+  "schema_version": "flagship-001.product.v1",
+  "generated_at": "2026-12-19T09:15:00Z",
+  "product_id": "FLAGSHIP-001-04",
+  "title_zh": "Edwards EVOQUE 经导管三尖瓣置换系统",
+  "title_en": "Edwards EVOQUE Tricuspid Valve Replacement System",
+  "status": "identity, four US sizes, UDI and eIFU verified; initial dossier; 20-dim clinical/postmarket pending",
+  "identity": {
+    "manufacturer": "Edwards Lifesciences, LLC",
+    "brand": "Edwards EVOQUE",
+    "product_family": "EVOQUE Tricuspid Valve Replacement System",
+    "pma": "P230013",
+    "original_approval": "2024-02-01",
+    "product_code": "NPW",
+    "records_count": 34,
+    "valve_models": [
+      {
+        "size_mm": 44,
+        "model": "9850EV44US",
+        "udi_di": "00690103217445",
+        "mri_safety": "MR Conditional"
+      },
+      {
+        "size_mm": 48,
+        "model": "9850EV48US",
+        "udi_di": "00690103217452",
+        "mri_safety": "MR Conditional"
+      },
+      {
+        "size_mm": 52,
+        "model": "9850EV52US",
+        "udi_di": "00690103217469",
+        "mri_safety": "MR Conditional"
+      },
+      {
+        "size_mm": 56,
+        "model": "9850EV56US",
+        "udi_di": "00690103219074",
+        "mri_safety": "MR Conditional",
+        "note": "S004 2024-10-03 added 56 mm valve size"
+      }
+    ],
+    "delivery_system": {
+      "model": "9850TDSUS",
+      "udi_di": "00690103217520",
+      "description": "Edwards EVOQUE Tricuspid Delivery System"
+    },
+    "loading_system": {
+      "model": "9850LSAUS/9850LSB",
+      "udi_dis": [
+        "00690103217773",
+        "00690103219562"
+      ]
+    },
+    "dilator_kit": {
+      "model": "9850DKUS",
+      "udi_di": "00690103217506",
+      "description": "Edwards EVOQUE Dilator Kit (24, 28, 33 Fr dilators)"
+    }
+  },
+  "indications": "The EVOQUE tricuspid valve replacement system is indicated for the improvement of health status in patients with symptomatic severe tricuspid regurgitation despite being treated optimally with medical therapy for whom tricuspid valve replacement is deemed appropriate by a Heart Team.",
+  "contraindications": "Patients who cannot tolerate an anticoagulation/antiplatelet regimen, who have active bacterial endocarditis or other active infections, or who have untreatable hypersensitivity to nitinol alloys (nickel and titanium).",
+  "device_description": {
+    "valve": "Trileaflet bovine pericardial tissue valve, nitinol frame, fabric skirt; packaged and terminally sterilized in glutaraldehyde.",
+    "sizing_basis": "Native valve annulus measured by CT; consider anatomy and imaging modality",
+    "sterility": "Valve: sterile by terminal liquid sterilization in glutaraldehyde, non-pyrogenic; delivery system/dilator kit/loading system: EO sterilized; stabilizer: EO sterilized; base/plate reusable/single-use non-sterile",
+    "mri": "MR Conditional: static field 1.5 and 3 T only; maximum spatial gradient ≤3000 gauss/cm (30.0 T/m); whole-body averaged SAR ≤2.0 W/kg; normal operating mode; non-clinical testing: max temperature rise 4°C after 15 min continuous scan; image artifact ~0.8 cm at 3T",
+    "delivery": "Outer diameter 28 F; transfemoral venous approach; crimped valve; handle knobs for flex/depth/capsule/release",
+    "dilators": "24F, 28F, 33F hydrophilic-coated dilators"
+  },
+  "size_table": {
+    "columns": [
+      "Device diameter (recommended valve size)",
+      "Systole recommended treatable perimeter-derived diameter range (mm)",
+      "Systole max treatable annulus length (mm)",
+      "Diastole recommended treatable perimeter-derived diameter range (mm)",
+      "Diastole max treatable annulus length (mm)"
+    ],
+    "rows": [
+      [
+        44,
+        "36.5-43",
+        45.5,
+        "39.6-45.5",
+        50
+      ],
+      [
+        48,
+        "40-47",
+        49.5,
+        "43.2-49.5",
+        54
+      ],
+      [
+        52,
+        "45-51",
+        53.5,
+        "46.8-53.5",
+        58
+      ],
+      [
+        56,
+        "48-55",
+        57.5,
+        "50.4-57.5",
+        62
+      ]
+    ]
+  },
+  "system_components": [
+    "EVOQUE Valve (44/48/52/56 mm)",
+    "EVOQUE Tricuspid Delivery System 9850TDS",
+    "EVOQUE Loading System 9850LSA/9850LSB",
+    "EVOQUE Dilator Kit 9850DK (24/28/33F)",
+    "Stabilizer 9850SB",
+    "Stabilizer Base 9850BA",
+    "Stabilizer Plate 9850PT",
+    "Reusable Rail 10500RL",
+    "Reusable Platform 10000UP",
+    "Reusable Plate"
+  ],
+  "clinical_trials": [
+    {
+      "nct": "NCT04482062",
+      "acronym": "TRISCEND II Pivotal Trial",
+      "status": "ACTIVE_NOT_RECRUITING",
+      "registration_enrollment": 864,
+      "start": "2021-04-09",
+      "primary_completion": "2025-12-05",
+      "sponsor": "Edwards Lifesciences",
+      "design": "prospective, global, multicenter, randomized 2:1, controlled: EVOQUE + OMT vs OMT alone; full cohort 400 randomized (device 259 / control 133); Breakthrough Pathway Cohort first 150 (153 randomized at 30 sites) used for health-status indication; phased primary analysis",
+      "indication_basis": "Breakthrough Pathway Cohort 6-month results supported health status improvement indication; a future PMA supplement planned for morbidity/mortality expansion based on final Full Cohort results",
+      "breakthrough_cohort_results": {
+        "tr_reduction_moderate_or_less_at_6m": {
+          "device": "98.8% (80/81)",
+          "control": "21.6% (8/37)",
+          "difference": "77.1%",
+          "p_one_sided": "<0.001",
+          "result": "co-primary effectiveness endpoint #1 met (superiority)"
+        },
+        "co_primary_2": {
+          "analysis": "Finkelstein-Schoenfeld hierarchical composite (KCCQ ≥10, NYHA ≥1, 6MWD ≥30m)",
+          "statistic": "5.299",
+          "p_one_sided": "<0.001",
+          "win_ratio": "4.6 (95% CI 2.6–8.0)",
+          "result": "endpoint met (superiority)"
+        },
+        "primary_safety_30d": {
+          "composite_MAE": "27.4% (26/95)",
+          "upper_97_5": "36.9%",
+          "performance_goal": "70%",
+          "result": "met"
+        },
+        "components_30d": {
+          "cardiovascular_mortality": "3.2% (3/95)",
+          "myocardial_infarction": "1.1% (1/95)",
+          "stroke": "0.0% (0/95)",
+          "renal_replacement": "1.1% (1/95)",
+          "severe_bleeding": "10.5% (10/95)",
+          "non_elective_tv_reintervention": "0.0% (0/95)",
+          "major_access_vascular": "3.2% (3/95)",
+          "major_cardiac_structural": "2.1% (2/95)",
+          "device_related_pe": "1.1% (1/95)",
+          "arrhythmia_conduction_requiring_permanent_pacing": "14.7% (14/95); 22.6% (14/62) among patients without pre-existing pacemaker/ICD"
+        },
+        "interpretation": "primary endpoint positive for health-status indication; 30-day MAE and permanent pacemaker need are notable risk signals; full cohort 1-year morbidity/mortality not basis for approved claim in original PMA"
+      },
+      "limitations": [
+        "breakthrough cohort based on first 150 patients; early phased analysis",
+        "full cohort 1-year descriptive results were provided in original SSED; future supplement planned",
+        "single-arm cohort not used in this summary",
+        "all percentages require endpoint definitions"
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "id": "E01",
+      "title": "openFDA PMA P230013 EVOQUE (34 records)",
+      "url": "https://api.fda.gov/device/pma.json?search=pma_number:P230013&limit=50",
+      "publisher": "FDA openFDA",
+      "grade": "A",
+      "note": "Original approval 2024-02-01; S004 2024-10-03 added 56 mm; NPW"
+    },
+    {
+      "id": "E02",
+      "title": "openFDA UDI EVOQUE valve sizes and system models",
+      "url": "https://api.fda.gov/device/udi.json?search=brand_name:EVOQUE&limit=50",
+      "publisher": "FDA openFDA",
+      "grade": "A",
+      "note": "44/48/52/56mm valves and UDI-DIs; delivery/loading/dilator/apparatus models"
+    },
+    {
+      "id": "E03",
+      "title": "Edwards EVOQUE Instructions for Use DOC-0559068A (eIFU PDF)",
+      "url": "https://eifu.edwards.com/eifu/tmtt-production-eifus/DOC-0559068A.pdf",
+      "publisher": "Edwards Lifesciences (vendor)",
+      "grade": "A",
+      "note": "Downloaded server-side 2.6MB; 110,779 chars text; indications, contraindications, device description, size table, 28F delivery, dilators, MRI conditions, sterilization"
+    },
+    {
+      "id": "E04",
+      "title": "ClinicalTrials.gov NCT04482062 TRISCEND II Pivotal Trial",
+      "url": "https://clinicaltrials.gov/study/NCT04482062",
+      "publisher": "NLM",
+      "grade": "A",
+      "note": "ACTIVE_NOT_RECRUITING; enrollment 864; start 2021-04-09; primary completion 2025-12-05; sponsor Edwards Lifesciences"
+    },
+    {
+      "id": "E05",
+      "title": "FDA P230013B SSED — Edwards EVOQUE Tricuspid Valve Replacement System",
+      "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf23/P230013B.pdf",
+      "publisher": "FDA",
+      "grade": "A",
+      "note": "Original approval SSED; extraction 111,514 chars; Breakthrough Pathway Cohort results: TR reduction 98.8% vs21.6%; MAE 27.4% vs goal70%; permanent pacing 14.7%; Full cohort 400 randomized; indication based on 6-month health-status; future supplement planned"
+    },
+    {
+      "id": "E06",
+      "title": "openFDA MAUDE EVOQUE summary",
+      "url": "https://api.fda.gov/device/event.json?search=device.brand_name:EVOQUE",
+      "publisher": "FDA openFDA",
+      "grade": "B",
+      "note": "Death 91, Injury 998, Malfunction 32; brand-level, not failure rate"
+    },
+    {
+      "id": "E07",
+      "title": "openFDA Recall Z-2172-2026 EVOQUE delivery system",
+      "url": "https://api.fda.gov/device/recall.json?search=product_res_number:%22Z-2172-2026%22&limit=1",
+      "publisher": "FDA openFDA",
+      "grade": "A",
+      "note": "cfres 219274; res 98633; 9850TDS labeling update; Open Classified; initiated 2026-03-27; posted 2026-05-13"
+    }
+  ],
+  "coverage_matrix": [
+    {
+      "source": "openFDA PMA",
+      "status": "connected_with_results"
+    },
+    {
+      "source": "openFDA UDI",
+      "status": "connected_with_results"
+    },
+    {
+      "source": "Edwards eIFU",
+      "status": "connected_with_results"
+    },
+    {
+      "source": "ClinicalTrials.gov",
+      "status": "connected_with_results"
+    },
+    {
+      "source": "PMA SSED/published TRISCEND II results",
+      "status": "connected_with_results",
+      "detail": "SSED P230013B extracted; primary cohort results included; published peer-reviewed primary article not yet separately verified"
+    },
+    {
+      "source": "MAUDE/recalls/patents/competitors",
+      "status": "not_yet_retrieved"
+    }
+  ],
+  "open_items": [
+    "TRISCEND II published primary results and exact endpoint definitions",
+    "PMA P230013 original SSED/supplements",
+    "postmarket MAUDE/recall analysis",
+    "patents/competitors",
+    "bench/engineering validation",
+    "commercial strategy"
+  ],
+  "regulatory": {
+    "pma": "P230013",
+    "original_approval": "2024-02-01",
+    "product_code": "NPW",
+    "records_count": 34,
+    "key_supplements": [
+      {
+        "s": "S004",
+        "date": "2024-10-03",
+        "summary": "added 56 mm valve size"
+      }
+    ],
+    "original_ssed": "FDA P230013B SSED (original approval 2024-02-01; 111,514 chars extracted); Breakthrough Pathway Cohort 153 randomized at 30 sites; indication supported by 6-month results of first 150 patients; Full Cohort 400 randomized (device 259/control 133), 1-year primary endpoints pending future supplement"
+  },
+  "postmarket": {
+    "maude": {
+      "query": "device.brand_name:EVOQUE",
+      "total": 1121,
+      "event_type": {
+        "Death": 91,
+        "Injury": 998,
+        "Malfunction": 32
+      },
+      "sample_100": {
+        "event_type": {
+          "Injury": 90,
+          "Death": 8,
+          "Malfunction": 2
+        },
+        "brands": {
+          "EVOQUE TRICUSPID VALVE REPLACEMENT SYSTEM": 99,
+          "EVOQUE": 1
+        },
+        "top_models": {
+          "9850EV52": 28,
+          "9850EV52US": 11,
+          "9850TDSUS": 9,
+          "9850EV48US": 9,
+          "9850EV48": 7,
+          "9850TDS": 5
+        }
+      },
+      "caveat": "brand-level query not UDI/REF-specific; report counts not incidence/failure rate; sample100 subset"
+    },
+    "recalls": [
+      {
+        "number": "Z-2172-2026",
+        "cfres_id": "219274",
+        "res_event_number": "98633",
+        "product": "Edwards EVOQUE tricuspid delivery system REF 9850TDS, Sterile EO",
+        "reason": "Labeling update to provide warning if functionality of the valve replacement delivery system is compromised",
+        "root_cause": "Labeling design",
+        "status": "Open, Classified",
+        "event_date_initiated": "2026-03-27",
+        "event_date_posted": "2026-05-13",
+        "action": "Urgent Medical Device Recall (Correction) notification via mail; no need to return product, no patient follow-up/notification; review notice and return acknowledgment form",
+        "distribution": "Worldwide - US nationwide distribution including multiple states",
+        "all_lots_udi": "All Lots/UDI:0690103D004EVD000V5",
+        "date_conflict": "FDA action text says notification issued March 27, 2025 while event_date_initiated is 2026-03-27; preserve conflict pending verification",
+        "not_valve_recall": true
+      }
+    ],
+    "sources": [
+      "E06",
+      "E07"
+    ]
+  }
+}

@@ -1,0 +1,172 @@
+{
+  "schema_version": "flagship-001.product.v1",
+  "product_id": "FLAGSHIP-001-03",
+  "title_zh": "Abbott TriClip G4 经导管三尖瓣缘对缘修复系统",
+  "title_en": "Abbott TriClip G4 System",
+  "status": "delivery models and UDI verified; TRILUMINATE SSED clinical results verified; clip implant REF/UDI pending",
+  "identity": {
+    "manufacturer": "Abbott Medical",
+    "brand": "TriClip G4 System",
+    "pma": "P230007",
+    "original_approval": "2024-04-01",
+    "product_code": "NPS",
+    "records_count": 24,
+    "delivery_models": [
+      {
+        "model": "TCDS0301-NT",
+        "udi_di": "05415067047700"
+      },
+      {
+        "model": "TCDS0301-NTW",
+        "udi_di": "05415067047724"
+      },
+      {
+        "model": "TCDS0301-XT",
+        "udi_di": "05415067047731"
+      },
+      {
+        "model": "TCDS0301-XTW",
+        "udi_di": "05415067047755"
+      }
+    ],
+    "mri_safety": "MR Conditional",
+    "company_udi": "ST. JUDE MEDICAL, INC."
+  },
+  "indications": "The TriClip G4 System is indicated for improving quality of life and functional status in patients with symptomatic severe tricuspid regurgitation despite optimal medical therapy, who are at intermediate or greater risk for surgery and in whom transcatheter edge-to-edge valve repair is clinically appropriate and is expected to reduce tricuspid regurgitation severity to moderate or less, as determined by a multidisciplinary heart team.",
+  "device_description": "TriClip G4 is a next-generation transcatheter edge-to-edge repair system; SSED states TriClip G4 implant is identical to MitraClip G4 implant in formulation, geometry, sterilization and manufacturing; G4 System added two additional implant sizes; same TriClip steerable guide catheter used across generations.",
+  "clinical_trials": [
+    {
+      "nct": "NCT03904147",
+      "acronym": "TRILUMINATE Pivotal",
+      "design": "prospective multicenter randomized 1:1 controlled; TriClip + OMT vs OMT alone; randomized cohort up to 550, single-arm up to 200; primary analysis 350 randomized ITT (175/175)",
+      "primary_endpoint": "12-month hierarchical composite: all-cause death or tricuspid valve surgery; heart failure hospitalizations; KCCQ improvement (at least 15 points as main driver)",
+      "primary_result": "Finkelstein-Schoenfeld 2.16; two-sided p 0.0311; threshold 0.05; win ratio 1.44 (95% CI 1.03-2.08); met; device superior; KCCQ wins 21% device vs 7% control",
+      "secondary_results": "30-day MAE freedom 98.3% [95% CI 96.3-100%], p 0.0001; 12m KCCQ change 12.34 vs 0.61, p 0.0001; 30d TR moderate or less 87.0% (141/162) vs 5.4% (8/147), p 0.0001; 12m 6MWD -8.12 vs -25.17 m, p 0.2482 not met",
+      "sources": [
+        "T01",
+        "T03"
+      ]
+    }
+  ],
+  "regulatory": {
+    "pma": "P230007",
+    "original_approval": "2024-04-01",
+    "product_code": "NPS",
+    "records_count": 24,
+    "panel_recommendation": "2024-02-13",
+    "breakthrough": "2020-11-19",
+    "original_ssed": "FDA P230007B SSED, 51 pages, extracted 137875 chars"
+  },
+  "sources": [
+    {
+      "id": "T01",
+      "title": "openFDA PMA P230007 TriClip G4 (24 records)",
+      "url": "https://api.fda.gov/device/pma.json?search=pma_number:P230007&limit=100",
+      "publisher": "FDA openFDA",
+      "grade": "A"
+    },
+    {
+      "id": "T02",
+      "title": "openFDA UDI TriClip G4 delivery systems",
+      "url": "https://api.fda.gov/device/udi.json?search=brand_name:TriClip&limit=50",
+      "publisher": "FDA openFDA",
+      "grade": "A"
+    },
+    {
+      "id": "T03",
+      "title": "FDA P230007B SSED - TriClip G4 System",
+      "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf23/P230007B.pdf",
+      "publisher": "FDA",
+      "grade": "A"
+    },
+    {
+      "id": "T04",
+      "title": "openFDA MAUDE TriClip/G4 brand queries",
+      "url": "https://api.fda.gov/device/event.json?search=device.brand_name:TriClip",
+      "publisher": "FDA openFDA",
+      "grade": "B",
+      "note": "Broad TriClip 2684; exact TRICLIP G4 SYSTEM 1412; G4 delivery 38; broad includes non-cardiac endoscopic clips"
+    },
+    {
+      "id": "T05",
+      "title": "openFDA recalls Z-0116-2023 and Z-0117-2023",
+      "url": "https://api.fda.gov/device/recall.json?search=product_description:TriClip&limit=20",
+      "publisher": "FDA openFDA",
+      "grade": "B",
+      "note": "Clip locking malfunctions; TriClip G4 CE/ROW/CLIN TCDS0302/TCDS0305/TCDS0303; not US TCDS0301; quantities 20045/767"
+    }
+  ],
+  "open_items": [
+    "G4 clip implant REF/UDI",
+    "original IFU/eIFU text",
+    "peer-reviewed TRILUMINATE primary publication cross-check",
+    "MAUDE/recalls/patents/competitors/bench/commercial"
+  ],
+  "postmarket": {
+    "maude": {
+      "broad_brand_query": {
+        "query": "device.brand_name:TriClip",
+        "total": 2684,
+        "event_type": {
+          "Death": 87,
+          "Injury": 1502,
+          "Malfunction": 1095
+        },
+        "caveat": "includes non-cardiac TriClip Endoscopic Clipping Device and other TriClip brands; not TriClip G4-specific"
+      },
+      "g4_system": {
+        "query": "TRICLIP G4 SYSTEM",
+        "total": 1412,
+        "event_type": {
+          "Death": 10,
+          "Injury": 933,
+          "Malfunction": 469
+        }
+      },
+      "g4_delivery": {
+        "query": "TRICLIP G4 DELIVERY SYSTEM (TCDS)",
+        "total": 38,
+        "event_type": {
+          "Injury": 7,
+          "Malfunction": 31
+        }
+      },
+      "legacy_delivery": {
+        "query": "TRICLIP DELIVERY SYSTEM (TCDS)",
+        "event_type": {
+          "Death": 72,
+          "Injury": 144,
+          "Malfunction": 36
+        }
+      },
+      "caveat": "report counts are not incidence/failure rate; Death is report type; brand-level not UDI/REF denominator"
+    },
+    "recalls": [
+      {
+        "number": "Z-0116-2023",
+        "created": "2022-09-08",
+        "status": "Open, Classified",
+        "reason": "increase in clip locking malfunctions; contributing causes may be clip locking component material properties and use conditions",
+        "root_cause": "Process control",
+        "scope": "includes MitraClip and TriClip XT/NT CE/ROW and TriClip G4 NT/NTW/XT/XTW CE/ROW models TCDS0202/TCDS0205/TCDS0302/TCDS0305; cardiac",
+        "quantity": "20,045",
+        "us_301_models_listed": false
+      },
+      {
+        "number": "Z-0117-2023",
+        "created": "2022-09-08",
+        "status": "Open, Classified",
+        "reason": "same clip locking malfunctions",
+        "root_cause": "Process control",
+        "scope": "clinical models TCDS0203/TCDS0303 including TriClip G4 NT/NTW/XT/XTW CLIN",
+        "quantity": "767",
+        "us_301_models_listed": false
+      }
+    ],
+    "interpretation": "Recall records list TriClip G4 CE/ROW/CLIN models TCDS0302/0305/0303, not US TCDS0301-* locked models; do not treat as US G4 recall without verification; Process control root cause is significant",
+    "sources": [
+      "T04",
+      "T05"
+    ]
+  }
+}

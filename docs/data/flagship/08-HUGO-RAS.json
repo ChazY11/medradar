@@ -1,0 +1,95 @@
+{
+  "schema_version": "flagship-001.product.v1",
+  "product_id": "FLAGSHIP-001-08",
+  "title_zh": "Medtronic Hugo RAS 机器人辅助手术系统",
+  "title_en": "Medtronic Hugo RAS System",
+  "status": "system components and selected UDI locked; initial system-level dossier; clinical/bench/postmarket pending",
+  "identity": {
+    "manufacturer": "Covidien, LLC (Medtronic)",
+    "brand": "Hugo RAS",
+    "k_numbers": [
+      {
+        "k": "K250725",
+        "date": "2025-12-03",
+        "device": "Hugo RAS System"
+      },
+      {
+        "k": "K261444",
+        "date": "2026-11-13",
+        "device": "Hugo RAS System"
+      }
+    ],
+    "applicant": "Covidien, LLC",
+    "product_code": "SCV",
+    "advisory": "General, Plastic Surgery",
+    "udi_company": "Covidien LP",
+    "component_models": {
+      "surgeon_console": {
+        "model": "MRASC0001",
+        "udi": "10884521850859"
+      },
+      "arm_cart_assembly": {
+        "model": "MRASC0002",
+        "udi": "10884521850880"
+      },
+      "tower_120v": {
+        "model": "MRASC0003",
+        "udi": "10884521850866"
+      },
+      "sterile_interface_module": {
+        "model": "MRASA0003",
+        "udi": "10884521851030"
+      },
+      "endoscope_adapter": {
+        "model": "MRASA0002",
+        "udi": "10884521851047"
+      },
+      "glasses_3d_observer": {
+        "model": "MRASA0005",
+        "udi": "10884521827684"
+      },
+      "glasses_3d_surgeon": {
+        "model": "MRASA0004",
+        "udi": "10884521826571"
+      },
+      "instruments_examples": {
+        "monopolar_curved_shears": "MRASI0001 (multiple UDI variants)",
+        "bipolar_maryland_forceps": "MRASI0005 10884521850965",
+        "large_needle_driver": "MRASI0006 10884521850972",
+        "extra_large_needle_driver": "MRASI0007 10884521850989",
+        "secure_cadiere_forceps": "MRASI0010 (multiple UDI variants)",
+        "cadiere_forceps": "MRASI0011 10884521851024",
+        "double_fenestrated_grasper": "MRASI0012 10884521851016",
+        "bipolar_fenestrated_grasper": "MRASI0004 10884521850958",
+        "toothed_grasper": "MRASI0016 10884521851023"
+      }
+    },
+    "component_udi_note": "30 Hugo RAS UDI records reviewed; multiple UDI variants exist for same model; representative UDI only; single market configuration not yet selected"
+  },
+  "sources": [
+    {
+      "id": "U01",
+      "title": "openFDA UDI Hugo RAS components",
+      "url": "https://api.fda.gov/device/udi.json?search=brand_name:Hugo+AND+company_name:Covidien&limit=50",
+      "publisher": "FDA openFDA",
+      "grade": "A",
+      "note": "30 records; Console MRASC0001, Arm Cart MRASC0002, Tower MRASC0003, instruments MRASI0001 etc; Covidien LP; SCV; public versions 2026"
+    },
+    {
+      "id": "U02",
+      "title": "openFDA 510(k) K250725 and K261444 Hugo RAS",
+      "url": "https://api.fda.gov/device/510k.json?search=device_name:Hugo+RAS&limit=10",
+      "publisher": "FDA openFDA",
+      "grade": "A",
+      "note": "K250725 2025-12-03; K261444 2026-11-13; Covidien LLC; SCV; General/Plastic Surgery; Summary"
+    }
+  ],
+  "open_items": [
+    "single selected configuration/region and complete component BOM",
+    "official Hugo IFU/technical specifications",
+    "clinical trials/results, bench/engineering validation",
+    "MAUDE/recalls",
+    "patents/competitors",
+    "commercial strategy"
+  ]
+}

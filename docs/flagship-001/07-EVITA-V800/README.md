@@ -1,0 +1,46 @@
+# FLAGSHIP-001-07 · Dräger Evita V800 初始身份与规格档案（v0.1）
+
+## 1. 精确身份（A 级）
+- 制造商：Drägerwerk AG & Co. KGaA。
+- 品牌/型号：Evita V800 / **8422500**。
+- UDI-DI：**04048675542148**（GS1 Primary）。
+- FDA 510(k)：**K222024**，决定日期 2023-05-16；Device Name: Evita V800, Evita V600；Product Code **CBK**；Advisory Committee Anesthesiology。
+- UDI 记录：public version date 2026-07-20；MR Unsafe；非无菌；非 single-use。
+
+## 2. 通气模式与治疗类型（Dräger 官方技术资料检索片段，C 级）
+- 容量控制模式：VC-CMV、VC-SIMV、VC-AC、VC-MMV。
+- 压力控制模式：PC-CMV、PC-BIPAP1/SIMV+、PC-SIMV、PC-AC、PC-APRV、PC-PSV。
+- 治疗类型：有创通气（tube）、无创通气（NIV）、O2 治疗。
+
+## 3. 关键参数（官方技术资料片段）
+| 参数 | 数值 | 来源/等级 |
+|---|---|---|
+| 呼吸频率（成人） | 0.5–98 /min | Dräger technical data 片段，C |
+| 呼吸频率（儿童/新生儿） | 0.5–150 /min | 同上 |
+| 潮气量（成人） | 0.1–3.0 L（100–3000 mL） | 同上 |
+| 潮气量（儿童） | 0.02–0.3 L（20–300 mL） | 同上 |
+| 潮气量（新生儿） | 0.002–0.1 L（2–100 mL） | 同上 |
+| 显示屏 | TFT LCD，18.5 in（469.9 mm），1366×768 | 中文 IFU 片段，C |
+| 最大功耗 | 300 W | 中文 IFU 片段，C |
+| 100V 最大电流 | 3.0 A；浪涌约 8–24 A peak | 中文 IFU 片段，C |
+| 通气单元重量 | 约 16.5 kg（US 技术数据片段）；约 16 kg（中文 IFU 片段） | 冲突/版本差异保留 |
+| 显示操作单元 | 约 7 kg | 中文 IFU 片段，C |
+| 单元+显示 | 约 23 kg | 中文 IFU 片段，C |
+| 台车 | 约 33–34 kg（不同文档） | 来源差异保留 |
+
+注：重量数值在不同官方文档版本中略有差异，保留原文差异，不擅自选择；所有规格来自 Dräger 官方 PDF 的公开搜索片段而非完整原文（服务器请求 PDF 返回 HTTP 403）。
+
+## 4. 已取得的原始来源
+- openFDA UDI：型号 8422500、UDI 04048675542148、公司 Drägerwerk AG & Co. KGaA、产品码 CBK、MR Unsafe。
+- openFDA 510(k)：K222024、2023-05-16、Evita V800/Evita V600、申请人 Draegerwerk AG & Co KGaA、Anesthesiology。
+- Dräger 官方 IFU/技术数据 PDF（IFU_2680105_03_zh_delivery.pdf、evita-v800-pi-dmc-100381-en-us.pdf 等）：公开搜索片段已引用；完整 PDF 服务器 403，未取得原文页码。
+
+## 5. 上市后（2026-12-19 更新）
+- MAUDE 品牌 Evita V800 total 167：Injury 15 / Malfunction 152 / Death 0；不是故障率。
+- 召回 Z-1691-2021（cfres187114/res87819）：Catalog 8422500，Software design，三类问题（重启、FiO2 报警、SmartCare/PS 暂停撤机），18 台，Terminated。详见 postmarket-maude-recall.md。
+
+## 6. 待办
+- 取得官方 IFU/技术数据 PDF 原文（浏览器/替代渠道）并升级为 A 级；
+- 补体重/身高/管路配置、软件版本、附件与报警；
+- MAUDE/召回、专利、竞品、临床/工程验证、商业战略；
+- 确认型号/地区配置与非美国版差异。

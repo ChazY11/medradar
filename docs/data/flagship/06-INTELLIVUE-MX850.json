@@ -1,0 +1,101 @@
+{
+  "schema_version": "flagship-001.product.v1",
+  "product_id": "FLAGSHIP-001-06",
+  "title_zh": "Philips IntelliVue MX850 床旁患者监护仪",
+  "title_en": "Philips IntelliVue MX850 Bedside Patient Monitor",
+  "status": "specific model/UDI/510k locked; official snippets recorded; full IFU pending",
+  "identity": {
+    "manufacturer": "Philips Medizin Systeme Böblingen GmbH",
+    "brand": "IntelliVue Patient Monitor MX850",
+    "model_510k": "866470",
+    "udi_di": "00884838070790",
+    "udi_brand": "IntelliVue Patient Monitor MX850",
+    "udi_model_string": "IntelliVue Patient Monitor MX850",
+    "product_code": "MHX",
+    "k_numbers": [
+      "K210906",
+      "K231671",
+      "K221348",
+      "K251702"
+    ],
+    "company_udi": "Philips Medizin Systeme Böblingen GmbH",
+    "public_version_date": "2024-12-20",
+    "mri_safety": "MR Unsafe",
+    "is_sterile": false,
+    "is_single_use": false,
+    "is_rx": true
+  },
+  "device_description_udi": "Optically-bonded 22 inch (547 mm) LCD (TFT) widescreen display with projected capacitive touch; compatible with measurement modules and servers; standard 100BaseT LAN, RS232, four USB ports, basic nurse call relay, analog ECG sync output; two MSL connectors for up to two FMX-4 module racks (parallel or serial); built-in front Contactless ID and Communication module using RFID",
+  "specifications": {
+    "display_size": "22 inch widescreen (547 mm)",
+    "resolution": "1920 x 1080",
+    "display_type": "Full HD optically-bonded LCD TFT with projected capacitive touch (pCAP)",
+    "waves_max": "16",
+    "module_rack_slots": "up to 8 with 2 FMX-4 racks",
+    "weight": "max 11 kg (24.3 lb)",
+    "dimensions": "544 x 388 x 217 mm (21.4 x 15.3 x 8.5 in)",
+    "ports": "100BaseT LAN, RS232, four USB, basic nurse call relay, analog ECG sync output, two MSL connectors",
+    "evidence_grade": "C (Philips official pages/IFU snippets; UDI description A)"
+  },
+  "regulatory": {
+    "k_numbers": [
+      {
+        "k": "K210906",
+        "date": "2021-10-07",
+        "device": "IntelliVue Patient Monitor MX750, MX850, 4-Slot module rack FMX-4"
+      },
+      {
+        "k": "K231671",
+        "date": "2023-12-19",
+        "device": "MX750 (866471), MX850 (866470), FMX-4 (866468)"
+      },
+      {
+        "k": "K221348",
+        "date": "2023-02-03",
+        "device": "MX750 (866471), MX850 (866470)"
+      },
+      {
+        "k": "K251702",
+        "date": "2025-11-10",
+        "device": "MX750, MX850, FMX-4"
+      }
+    ],
+    "product_code": "MHX",
+    "advisory_committee": "Cardiovascular? (openFDA field not extracted in this pass; verify)"
+  },
+  "sources": [
+    {
+      "id": "X01",
+      "title": "openFDA UDI IntelliVue MX850",
+      "url": "https://api.fda.gov/device/udi.json?search=brand_name:IntelliVue+AND+device_description:MX850&limit=10",
+      "publisher": "FDA openFDA",
+      "grade": "A",
+      "note": "UDI 00884838070790; 22 inch optically-bonded display; MHX; MR Unsafe; non-sterile; not single-use; Rx; public version 2024-12-20"
+    },
+    {
+      "id": "X02",
+      "title": "openFDA 510(k) records K210906/K231671/K221348/K251702",
+      "url": "https://api.fda.gov/device/510k.json?search=device_name:MX850&limit=10",
+      "publisher": "FDA openFDA",
+      "grade": "A",
+      "note": "MX850 model 866470; dates 2021-10-07, 2023-12-19, 2023-02-03, 2025-11-10; MHX"
+    },
+    {
+      "id": "X03",
+      "title": "Philips IntelliVue MX850 official product page snippets",
+      "url": "https://acc.philips.co.uk/healthcare/product/HC866470/intellivue-mx850-bedside-patient-monitor",
+      "publisher": "Philips (vendor)",
+      "grade": "C",
+      "note": "22 inch widescreen; 1920x1080; pCAP; 16 waves; up to 8 module slots; weight max 11 kg; dimensions 544x388x217 mm"
+    }
+  ],
+  "open_items": [
+    "full IFU/technical data original and page numbers",
+    "measurement modules and FMX-4 configuration",
+    "alarm/software versions",
+    "clinical/engineering validation",
+    "MAUDE/recalls",
+    "patents/competitors",
+    "commercial strategy"
+  ]
+}

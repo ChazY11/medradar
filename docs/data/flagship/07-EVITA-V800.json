@@ -1,0 +1,205 @@
+{
+  "schema_version": "flagship-001.product.v1",
+  "product_id": "FLAGSHIP-001-07",
+  "title_zh": "Dräger Evita V800 重症监护呼吸机",
+  "title_en": "Dräger Evita V800 Intensive Care Ventilator",
+  "status": "specific model/UDI/510k locked; official technical-data snippets recorded; full IFU PDF access blocked",
+  "identity": {
+    "manufacturer": "Drägerwerk AG & Co. KGaA",
+    "brand": "Evita V800",
+    "model": "8422500",
+    "udi_di": "04048675542148",
+    "k_number": "K222024",
+    "decision_date": "2023-05-16",
+    "device_name_510k": "Evita V800, Evita V600",
+    "product_code": "CBK",
+    "advisory_committee": "Anesthesiology",
+    "udi_company": "Drägerwerk AG & Co. KGaA",
+    "udi_public_version": "2026-07-20",
+    "mri_safety": "MR Unsafe",
+    "is_sterile": false,
+    "is_single_use": false
+  },
+  "regulatory": {
+    "k_number": "K222024",
+    "decision_date": "2023-05-16",
+    "device_names": "Evita V800, Evita V600",
+    "applicant": "Draegerwerk AG & Co KGaA",
+    "product_code": "CBK",
+    "advisory_committee": "Anesthesiology",
+    "udi_di": "04048675542148",
+    "model": "8422500"
+  },
+  "specifications": {
+    "ventilation_modes_volume": [
+      "VC-CMV",
+      "VC-SIMV",
+      "VC-AC",
+      "VC-MMV"
+    ],
+    "ventilation_modes_pressure": [
+      "PC-CMV",
+      "PC-BIPAP1/SIMV+",
+      "PC-SIMV",
+      "PC-AC",
+      "PC-APRV",
+      "PC-PSV"
+    ],
+    "therapy_types": [
+      "Invasive (tube) ventilation",
+      "Non-invasive ventilation (NIV)",
+      "O2 therapy"
+    ],
+    "respiratory_rate": {
+      "adult": "0.5 to 98 /min",
+      "pediatric": "0.5 to 150 /min",
+      "neonates": "0.5 to 150 /min"
+    },
+    "tidal_volume": {
+      "adults": "0.1 to 3.0 L",
+      "pediatric": "0.02 to 0.3 L",
+      "neonates": "0.002 to 0.1 L"
+    },
+    "display": "TFT LCD, 18.5 in (469.9 mm), 1366 x 768 pixels",
+    "power": {
+      "max_power": "300 W",
+      "max_current_100V": "3.0 A",
+      "surge_current": "approx 8-24 A peak"
+    },
+    "weight": {
+      "ventilation_unit_without_lower_cover": "approx 16.5 kg (US technical data); approx 16 kg in Chinese IFU",
+      "display_unit": "approx 7 kg",
+      "combined": "approx 23 kg",
+      "trolley": "approx 33-34 kg depending document",
+      "note": "official documents differ slightly; preserve values with source"
+    },
+    "evidence_grade": "C (official Dräger PDF search snippets; full PDFs HTTP 403 from server)"
+  },
+  "sources": [
+    {
+      "id": "V01",
+      "title": "openFDA UDI Evita V800 8422500",
+      "url": "https://api.fda.gov/device/udi.json?search=version_or_model_number:8422500&limit=5",
+      "publisher": "FDA openFDA",
+      "grade": "A",
+      "note": "Evita V800, model 8422500, UDI 04048675542148, Drägerwerk; CBK; MR Unsafe; non-sterile; not single-use; public version 2026-07-20"
+    },
+    {
+      "id": "V02",
+      "title": "openFDA 510(k) K222024 Evita V800/V600",
+      "url": "https://api.fda.gov/device/510k.json?search=k_number:K222024&limit=2",
+      "publisher": "FDA openFDA",
+      "grade": "A",
+      "note": "Decision 2023-05-16; applicant Draegerwerk AG & Co KGaA; CBK; advisory Anesthesiology"
+    },
+    {
+      "id": "V03",
+      "title": "Dräger Evita V800 technical data PDF (US/CA) — search snippets",
+      "url": "https://www.draeger.com/Content/Documents/Products/evita-v800-pi-dmc-100381-en-us.pdf",
+      "publisher": "Dräger (vendor)",
+      "grade": "C",
+      "note": "Server request 403; snippets: RR/VT ranges, modes, display/power/weight values"
+    },
+    {
+      "id": "V04",
+      "title": "Dräger Evita V800 Chinese IFU PDF — search snippets",
+      "url": "https://www.draeger.com/Content/Documents/TDoc/IFU_2680105_03_zh_delivery.pdf",
+      "publisher": "Dräger (vendor)",
+      "grade": "C",
+      "note": "Server request 403; snippets: modes list, display 18.5 in, weights approx 16 kg unit/7 kg display/23 kg combined/trolley 33 kg; pressure range 0-55 mbar etc"
+    },
+    {
+      "id": "V05",
+      "title": "Dräger Evita V800 datasheet — search snippets",
+      "url": "https://draeger.com/Content/Documents/Products/evita-v800-ds-dmc-111230-en-2606-1.pdf",
+      "publisher": "Dräger (vendor)",
+      "grade": "C",
+      "note": "Snippet: VT adults 100-3000 mL, pediatric 20-300 mL, neonates 2-100 mL"
+    },
+    {
+      "id": "V06",
+      "title": "openFDA MAUDE Evita V800 summary",
+      "url": "https://api.fda.gov/device/event.json?search=device.brand_name:%22Evita%20V800%22",
+      "publisher": "FDA openFDA",
+      "grade": "B",
+      "note": "Injury 15, Malfunction 152, Death 0; brand-level; sample100 models 8422500 34/NA54"
+    },
+    {
+      "id": "V07",
+      "title": "openFDA Recall Z-1691-2021 Evita V800 software correction",
+      "url": "https://api.fda.gov/device/recall.json?search=product_res_number:%22Z-1691-2021%22&limit=1",
+      "publisher": "FDA openFDA",
+      "grade": "A",
+      "note": "cfres187114/res87819; 8422500; software design; restart/FiO2 alarms/SmartCare PS; Terminated; 18 units; initiated 2021-04-16"
+    }
+  ],
+  "open_items": [
+    "full IFU/technical-data PDF text and exact page numbers (server 403)",
+    "body weight/height/configuration and accessories",
+    "software version 3.1n compatibility",
+    "clinical/engineering validation and postmarket MAUDE/recall",
+    "patents/competitors",
+    "commercial strategy"
+  ],
+  "coverage_matrix": [
+    {
+      "source": "openFDA UDI",
+      "status": "connected_with_results"
+    },
+    {
+      "source": "openFDA 510k",
+      "status": "connected_with_result"
+    },
+    {
+      "source": "Dräger official PDF",
+      "status": "access_denied_403; search snippets only"
+    },
+    {
+      "source": "MAUDE/recalls/patents/competitors",
+      "status": "not_yet_retrieved"
+    }
+  ],
+  "postmarket": {
+    "maude": {
+      "query": "device.brand_name:\"Evita V800\"",
+      "total": 167,
+      "event_type": {
+        "Injury": 15,
+        "Malfunction": 152,
+        "Death": 0
+      },
+      "sample_100": {
+        "event_type": {
+          "Malfunction": 89,
+          "Injury": 11
+        },
+        "models": {
+          "8422500": 34,
+          "NA": 54,
+          "empty": 11
+        }
+      },
+      "caveat": "brand-level not incidence/failure rate; sample100 only; Death query no matches"
+    },
+    "recalls": [
+      {
+        "number": "Z-1691-2021",
+        "cfres_id": "187114",
+        "res_event_number": "87819",
+        "product": "Critical Care Ventilator, Catalog Number 8422500: Evita V800",
+        "reason": "Three separate and unrelated software problems in Evita V600/V800 and Babylog VN600/VN800: (1) restart of ventilation unit; (2) incorrect FiO2 high and FiO2 low alarms; (3) SmartCare/PS suspends weaning",
+        "root_cause": "Software design",
+        "status": "Terminated",
+        "initiated": "2021-04-16",
+        "action": "Urgent Medical Device Correction notice via letter April 2021",
+        "code": "All lots/serial numbers manufactured from 2019-01-01 to 2019-03-31 (FDA text has typo 3/31201)",
+        "distribution": "US nationwide in PA, TX, MD, FL, TX, WA, MS, NY",
+        "quantity": "18 units"
+      }
+    ],
+    "sources": [
+      "V06",
+      "V07"
+    ]
+  }
+}
