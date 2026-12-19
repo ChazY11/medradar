@@ -13,6 +13,7 @@ def _e(value: object) -> str:
 NAV_MAIN = (
     ("/", "首页", "home"),
     ("/daily", "每日情报", "daily"),
+    ("/flagship", "旗舰", "flagship"),
     ("/library", "研究中心", "library"),
     ("/directory", "产品与企业", "directory"),
 )
@@ -81,6 +82,12 @@ def home_hero(examples=None) -> str:
   </form>
   <div class="showcase-quick"><span>快速进入</span>{quick}</div>
   {ex_line}
+  <section style="margin:22px 0 4px;border:1px solid var(--line,#c9d2cc);background:var(--card,#fbfaf7);padding:16px 18px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between">
+    <div><div style="font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted,#5d6d67);font-weight:700">MedRadar Intelligence · Flagship Device Intelligence</div>
+    <div style="font-size:19px;font-weight:700;margin-top:4px">旗舰技术档案：Boston Scientific FARAWAVE 1.0 31 mm</div>
+    <div style="font-size:13px;color:var(--muted,#5d6d67);margin-top:4px">真实监管身份、参数证据、五瓣式结构示意、临床与上市后风险，逐条可追溯。</div></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><a href="/flagship/farawave-31mm" style="display:inline-flex;align-items:center;min-height:42px;padding:8px 14px;background:#0d5b50;color:#fff;text-decoration:none;font-weight:700;font-size:13px">进入 FARAWAVE 旗舰档案 →</a><a href="/flagship" style="display:inline-flex;align-items:center;min-height:42px;padding:8px 14px;border:1px solid #10231f;color:#10231f;text-decoration:none;font-size:13px">全部旗舰档案</a></div>
+  </section>
   <div class="showcase-routes" aria-label="三条旗舰演示路线">
     <a class="showcase-route" href="/library/D01">
       <div class="num">ROUTE 01 · 技术演进</div>

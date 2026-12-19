@@ -110,6 +110,30 @@
       "grade": "A",
       "note": "cfres217184/res97917; 866470/UDI00884838070790; all serials; did not alarm; Use error; Open Classified; 1,913,441 units; initiated 2025-10-31",
       "evidence_grade": "A"
+    },
+    {
+      "id": "X06",
+      "title": "Philips FSN 2025-094196 (Swedish) alarm-off risk",
+      "url": "https://www.lakemedelsverket.se/globalassets/dokument/medicinteknik/sakerhetsinformation-fran-tillverkare/2025-094196-philips-medizin-systeme-boblingen-gmbh-fsn.pdf",
+      "publisher": "Philips / Lakemedelsverket",
+      "grade": "A",
+      "note": "7 Nov 2025; indefinite alarm-off; complaints delayed treatment, serious injury/death reports; MX850 866470/UDI 00884838070790 affected"
+    },
+    {
+      "id": "X07",
+      "title": "Philips FSN 2026-069533 (Swedish) Active Display restart risk",
+      "url": "https://www.lakemedelsverket.se/globalassets/dokument/medicinteknik/sakerhetsinformation-fran-tillverkare/2026-069533-philips-medizin-systeme-boblingen-gmbh-fsn.pdf",
+      "publisher": "Philips / Lakemedelsverket",
+      "grade": "A",
+      "note": "25 Aug 2026; MX750/MX850 + AD75/AD85 on R.00.01/R.00.02; OCSP delay/no DNS causes repeated restart H 18112 21016; fix R.00.03 or later"
+    },
+    {
+      "id": "X08",
+      "title": "FDA K210906 510(k) clearance/summary (MX750/MX850/FMX-4)",
+      "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf21/K210906.pdf",
+      "publisher": "FDA",
+      "grade": "A",
+      "note": "15 pages; p2-3: MX750/MX850/FMX-4 modifications of MX800/FMS-4; new electronics, GUI, Electronic Strip Recording, Remote Apps HTML5/PDF; intended use unchanged"
     }
   ],
   "open_items": [
@@ -157,6 +181,20 @@
     "sources": [
       "X04",
       "X05"
+    ],
+    "safety_notices": [
+      {
+        "id": "FSN 2025-094196",
+        "date": "2025-11-07",
+        "topic": "indefinite alarm-off risk; complaints monitors did not alarm; delayed treatment; serious injury/death reports; affected MX850 866470",
+        "source": "X06"
+      },
+      {
+        "id": "FSN 2026-069533",
+        "date": "2026-08-25",
+        "topic": "MX750/MX850 with AD75/AD85 on R.00.01/R.00.02: repeated restart H 18112 21016 due to OCSP delay/no DNS; fix R.00.03+",
+        "source": "X07"
+      }
     ]
   },
   "postmarket_maude": {
@@ -213,5 +251,7 @@
       "topic": "recall root cause",
       "detail": "Z-0870-2026 root cause Use error; do not treat as hardware failure; 23 MAUDE reports not directly comparable"
     }
-  ]
+  ],
+  "research_package_ref": "docs/data/flagship/06-INTELLIVUE-MX850.research-package-v1.json",
+  "media_index_ref": "docs/data/flagship/06-INTELLIVUE-MX850.media-index.json"
 }

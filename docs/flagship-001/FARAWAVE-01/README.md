@@ -240,3 +240,9 @@ openFDA MAUDE 宽口径 device.brand_name:FARAWAVE 查询时点 total = **5,665*
 
 ## 2026-12-19 更新：S007审批函
 - P230030S007A：2024-11-25提交、2025-04-04修订、2025-07-03批准；扩展持续AF<1年PVI+后壁；包含FARAWAVE NAV；QZI。
+
+
+## FLAGSHIP-002 前端研究交付（2026-12-19）
+- [research-package-v1.json](../../data/flagship/FARAWAVE-01.research-package-v1.json)：20项前端包（高管摘要、技术介绍、参数、组件、时间轴、FDA页级证据、工程验证、临床、论文、专利、MAUDE 21条、召回、竞品、研发启示、未知/冲突、媒体索引引用、三层展示、4个研发问题）。
+- [media-index.json](../../data/flagship/FARAWAVE-01.media-index.json)：官方页面/照片链接、IFU图1、SSED表、专利附图与原创重绘建议。
+- [publication-v1-zh.md](publication-v1-zh.md) / [publication-v1-en-summary.md](publication-v1-en-summary.md)。

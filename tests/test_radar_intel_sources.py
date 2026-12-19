@@ -2653,6 +2653,8 @@ def test_the_pages_router_mounts_at_the_site_root():
                                       "/library", "/library/{report_id}", "/library/assets/{relpath:path}",
                                       # SHOWCASE-001: product/company directory and mixed-query discovery routing.
                                       "/directory", "/discover",
+                                      # FLAGSHIP-001: flagship index and product dossiers.
+                                      "/flagship", "/flagship/farawave-31mm", "/flagship/{slug}",
                                       # Round 731 (R12): the R&D-direction briefs, and the gate entries that
                                       # make them reachable - the same pair of decisions as /research.
                                       "/watch", "/watch/{key}"])

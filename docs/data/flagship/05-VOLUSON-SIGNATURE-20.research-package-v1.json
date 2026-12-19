@@ -1,0 +1,459 @@
+{
+  "schema": "flagship-002.research-package.v1",
+  "contract_compatibility": {
+    "contract_version": "flagship-001.contract.v1",
+    "ui_schema": "flagship-001.ui.v1",
+    "note": "Additive research package for GE Voluson Signature 20; preserves source IDs."
+  },
+  "product_id": "FLAGSHIP-001-05",
+  "slug": "voluson-signature-20",
+  "generated_at": "2026-12-19T12:30:00Z",
+  "title_zh": "GE HealthCare Voluson Signature 20 妇产超声系统",
+  "title_en": "GE HealthCare Voluson Signature 20 Women's Health Ultrasound System",
+  "executive_summary_zh": "GE Voluson Signature 20 是妇产超声系统，K233692于2024-03-07清除，宣传册披露XDclear单晶探头、Voluson Unity架构与SonoLyst/fetalHS等AI工具；基础版与BT27的MRI标签不同，当前无独立临床验证，宣传效率需谨慎引用。",
+  "technical_intro_zh": [
+    "Voluson Signature 20 是 GE HealthCare 的专家级妇产超声系统（Track 3），采用移动式主机、键盘控制面板、彩色 LCD/TFT 触摸屏与 DICOM 网络能力；支持 B、M、PW/CW/Color/Power/Tissue Doppler、HD-Flow、Harmonic、3D/4D、Shearwave Elastography、B-Flow、Contrast 等模式（K233692）。",
+    "官方宣传册强调 Voluson Unity 架构、XDclear 单晶探头技术、Shadow Reduction、Radiantflow、Augment、SlowflowHD，以及 SonoLyst/SonoLystX/SonoLystIR/SonoLystlive、fetalHS 等 AI/自动化工具。这些属于厂商描述，尚未在本次检索中找到同行评议的产品级独立验证；采购资料中的主屏23.8英寸、触摸屏14英寸、深度50cm仅作为D级线索。"
+  ],
+  "identity": {
+    "manufacturer": "GE HealthCare (UDI company GE Ultrasound Korea Ltd.)",
+    "regulatory_applicant": "GE Medical Systems Ultrasound and Primary Care Diagnostics",
+    "brand": "Voluson",
+    "specific_models": {
+      "Signature_20": {
+        "udi_di": "00195278633804",
+        "public_version": "2024-03-19",
+        "mri": "MR Unsafe"
+      },
+      "Signature_20_BT27": {
+        "udi_di": "00198953121382",
+        "public_version": "2026-06-05",
+        "mri": "MR Safe"
+      }
+    },
+    "k_numbers": [
+      "K233692",
+      "K262393"
+    ],
+    "product_codes": [
+      "IYN",
+      "IYO",
+      "ITX"
+    ],
+    "advisory_committee": "Radiology"
+  },
+  "key_parameters": [
+    {
+      "parameter": "系统定位",
+      "value": "full-featured Track 3 ultrasound system; mobile console; color LCD/TFT touch panel; DICOM",
+      "applies_to": "Voluson Signature 20/18",
+      "condition": "K233692 510(k) summary",
+      "source_ids": [
+        "G08"
+      ],
+      "page": 8,
+      "evidence_grade": "A",
+      "status": "fact"
+    },
+    {
+      "parameter": "临床适用范围",
+      "value": "Fetal/Obstetrics; Abdominal (incl Renal, Gynecology/Pelvic); Pediatric; Small Organ; Neonatal Cephalic; Adult Cephalic; Cardiac (Adult/Pediatric); Peripheral Vascular; Musculoskeletal; Transrectal; Transvaginal",
+      "applies_to": "Voluson Signature 20/18",
+      "condition": "K233692 Indications for Use",
+      "source_ids": [
+        "G08"
+      ],
+      "page": 8,
+      "evidence_grade": "A",
+      "status": "fact"
+    },
+    {
+      "parameter": "成像模式",
+      "value": "B、M、AMM、PW/CW Doppler、Color、Color M、Power、Tissue、HD-Flow、Harmonic、Coded Pulse、3D/4D、Elastography、Shearwave Elastography、B-Flow、Contrast 及组合模式",
+      "applies_to": "Voluson Signature 20/18",
+      "condition": "K233692 Indications for Use",
+      "source_ids": [
+        "G08"
+      ],
+      "page": 8,
+      "evidence_grade": "A",
+      "status": "fact"
+    },
+    {
+      "parameter": "C1-6 XDclear 探头",
+      "value": "2–5 MHz；扫描角 113°；192 阵元；曲率半径 55 mm；深度 50 cm；支持 CW、Shearwave",
+      "applies_to": "probe option",
+      "condition": "official RU brochure p13 probe table",
+      "source_ids": [
+        "G07"
+      ],
+      "page": 13,
+      "evidence_grade": "C",
+      "status": "vendor fact"
+    },
+    {
+      "parameter": "C2-9 XDclear 探头",
+      "value": "3–9 MHz；扫描角 94°；192 阵元；半径 43 mm；深度 28 cm",
+      "applies_to": "probe option",
+      "condition": "official RU brochure p13",
+      "source_ids": [
+        "G07"
+      ],
+      "page": 13,
+      "evidence_grade": "C",
+      "status": "vendor fact"
+    },
+    {
+      "parameter": "C1-5 探头",
+      "value": "2–5 MHz；扫描角 114°；192 阵元；半径 56.1 mm；深度 42 cm",
+      "applies_to": "probe option",
+      "condition": "official RU brochure p13",
+      "source_ids": [
+        "G07"
+      ],
+      "page": 13,
+      "evidence_grade": "C",
+      "status": "vendor fact"
+    },
+    {
+      "parameter": "11L 线阵探头",
+      "value": "4–10 MHz；接触面 38.4 mm",
+      "applies_to": "superficial probe option",
+      "condition": "official RU brochure p13",
+      "source_ids": [
+        "G07"
+      ],
+      "page": 13,
+      "evidence_grade": "C",
+      "status": "vendor fact"
+    },
+    {
+      "parameter": "RAB6 探头",
+      "value": "2–8 MHz；扫描角 90°；192 阵元；半径 46.8 mm",
+      "applies_to": "3D/4D volume probe option",
+      "condition": "official RU brochure p13",
+      "source_ids": [
+        "G07"
+      ],
+      "page": 13,
+      "evidence_grade": "C",
+      "status": "vendor fact"
+    },
+    {
+      "parameter": "MRI安全",
+      "value": "Signature 20 UDI MR Unsafe；Signature 20 BT27 UDI MR Safe",
+      "applies_to": "by model/version",
+      "condition": "openFDA UDI records",
+      "source_ids": [
+        "G01"
+      ],
+      "evidence_grade": "A",
+      "status": "fact with version distinction"
+    },
+    {
+      "parameter": "主屏/触摸屏/深度（线索）",
+      "value": "主屏约23.8英寸；触摸屏约14英寸；工作深度可达50cm",
+      "applies_to": "Signature 18/20 procurement specs",
+      "condition": "Spanish public procurement snippets",
+      "source_ids": [
+        "G04"
+      ],
+      "evidence_grade": "D",
+      "status": "lead only; verify GE IFU"
+    }
+  ],
+  "components": [
+    {
+      "component": "主机（移动式 console）",
+      "role": "超声主机、键盘控制面板、彩色LCD/TFT触摸屏、可选存储/打印",
+      "source_ids": [
+        "G08"
+      ],
+      "page": 8,
+      "grade": "A"
+    },
+    {
+      "component": "XDclear 单晶探头（C1-6/C2-9 等）",
+      "role": "高分辨率/深穿透成像与3D/4D采集",
+      "source_ids": [
+        "G07"
+      ],
+      "page": 13,
+      "grade": "C"
+    },
+    {
+      "component": "探头与活检附件",
+      "role": "按临床配置选择；探头安全/清洁章节见IFU",
+      "source_ids": [
+        "G03"
+      ],
+      "grade": "C"
+    },
+    {
+      "component": "DICOM/网络",
+      "role": "综合网络与 DICOM 能力",
+      "source_ids": [
+        "G08"
+      ],
+      "page": 8,
+      "grade": "A"
+    }
+  ],
+  "imaging_and_ai": {
+    "architecture": "Voluson Unity",
+    "probe_technology": "XDclear 单晶探头",
+    "imaging_features": [
+      "Shadow Reduction",
+      "Radiantflow",
+      "Augment",
+      "SlowflowHD"
+    ],
+    "ai_tools": [
+      "SonoLyst",
+      "SonoLystX",
+      "SonoLystIR",
+      "SonoLystlive",
+      "fetalHS"
+    ],
+    "claims": [
+      {
+        "claim": "daily tasks 25% faster",
+        "source": "brochure p3",
+        "note": "vendor claim; footnote 1 not captured/verified"
+      },
+      {
+        "claim": "fetalHS reduces fetal heart evaluation time 48%",
+        "source": "GE French brochure download page snippet",
+        "note": "vendor claim; not verified in independent study"
+      }
+    ],
+    "validation_status": "No product-specific peer-reviewed independent clinical/AI validation found in this round; treat performance claims as vendor claims (C) not established clinical evidence"
+  },
+  "technology_timeline": [
+    {
+      "date": "2023-11-17",
+      "event": "K233692 510(k) received",
+      "source_ids": [
+        "G08"
+      ],
+      "grade": "A"
+    },
+    {
+      "date": "2024-03-07",
+      "event": "K233692 clear date (FDA letter)",
+      "source_ids": [
+        "G08"
+      ],
+      "grade": "A"
+    },
+    {
+      "date": "2024-03-19",
+      "event": "Signature 20 UDI public version (MR Unsafe)",
+      "source_ids": [
+        "G01"
+      ],
+      "grade": "A"
+    },
+    {
+      "date": "2024-07-01",
+      "event": "FDA administrative correction: PCCP inadvertently indicated; submission did not include a PCCP; no re-review",
+      "source_ids": [
+        "G08"
+      ],
+      "grade": "A"
+    },
+    {
+      "date": "2026-06-05",
+      "event": "Signature 20 BT27 UDI public version (MR Safe)",
+      "source_ids": [
+        "G01"
+      ],
+      "grade": "A"
+    },
+    {
+      "date": "2026-11-17",
+      "event": "K262393 decision (Voluson Signature 16/18/20)",
+      "source_ids": [
+        "G02"
+      ],
+      "grade": "A"
+    }
+  ],
+  "fda_documents": [
+    {
+      "doc_id": "K233692",
+      "type": "510k_clearance_and_summary",
+      "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf23/K233692.pdf",
+      "pages": 11,
+      "key_pages": [
+        {
+          "page": 1,
+          "excerpt": "July 1, 2024 administrative correction: FDA inadvertently indicated PCCP included; submission did not include PCCP; cleared March 7, 2024"
+        },
+        {
+          "page": 8,
+          "excerpt": "Device Description and Indications for Use; modes list and clinical applications"
+        },
+        {
+          "page": 9,
+          "excerpt": "Shearwave Elastography mode cleared in Voluson Expert 22/20/18 (K231965)"
+        },
+        {
+          "page": 10,
+          "excerpt": "standards: AAMI/ANSI ES60601-1, IEC 60601-1-2 Ed4.1, IEC 60601-2-37, ISO 10993-1"
+        }
+      ]
+    },
+    {
+      "doc_id": "K262393",
+      "type": "510k_record",
+      "url": "https://api.fda.gov/device/510k.json?search=k_number:K262393&limit=1",
+      "pages": null,
+      "key_pages": [
+        {
+          "page": null,
+          "excerpt": "K262393; decision 2026-11-17; Voluson Signature 16/18/20; IYN; Radiology; Summary"
+        }
+      ]
+    }
+  ],
+  "engineering_verification": [
+    {
+      "test": "510(k) 性能/安全声明",
+      "acceptance": "实质等同、声输出低于FDA限值、符合安全标准",
+      "result": "FDA 510(k) clearance K233692 (2024-03-07); revised 2024-07-01",
+      "doc": "K233692",
+      "page": 2,
+      "grade": "A"
+    },
+    {
+      "test": "标准符合性",
+      "acceptance": "AAMI/ANSI ES60601-1; IEC 60601-1-2 Ed4.1; IEC 60601-2-37 Ed2.1; ISO 10993-1",
+      "result": "listed",
+      "doc": "K233692",
+      "page": 10,
+      "grade": "A"
+    },
+    {
+      "test": "Shearwave Elastography",
+      "acceptance": "additional mode cleared in predicate Voluson Expert 22/20/18 (K231965)",
+      "result": "510(k) summary states similar imaging mode",
+      "doc": "K233692",
+      "page": 9,
+      "grade": "A"
+    }
+  ],
+  "clinical_evidence": {
+    "product_specific_studies": [],
+    "finding": "本轮到检索未找到 Voluson Signature 20 的同行评议独立临床/AI验证论文或公开临床终点；K233692 为安全/实质等同510(k)，不等于临床优效。",
+    "boundary": "不得将 Voluson 系列或其他机型的研究外推到 Signature 20"
+  },
+  "publications": {
+    "direct": [],
+    "background": [],
+    "status": "No verified direct/background article specific to Signature 20 in this round; do not invent citations"
+  },
+  "patents": {
+    "status": "not searched in this round",
+    "items": []
+  },
+  "postmarket": {
+    "maude": {
+      "query": "device.brand_name:\"Voluson Signature 20\"",
+      "result": "NOT_FOUND in Death/Injury/Malfunction at 2026-12-19; negative exact-brand query, not proof of no reports",
+      "source_ids": [
+        "G05"
+      ]
+    },
+    "recalls": {
+      "signature20_console": "no exact match for product_description Voluson Signature",
+      "family_recalls": [
+        "Z-0113-2008 (E8)",
+        "Z-0541-2010 (E6/E8)",
+        "Z-1172-06 (730)",
+        "Z-1833-2013 (E6/E8/E10)",
+        "Z-2404-2008 (E8)",
+        "Z-0865-2024 (IC9-RS probe J48691PJ; Open Classified)"
+      ],
+      "note": "family recalls are legacy or IC9-RS probe, not Signature 20 console; IC9-RS compatibility with Signature 20 needs separate verification"
+    }
+  },
+  "competitor_comparison": [
+    {
+      "status": "pending; no verified head-to-head data in this round",
+      "note": "do not use unverified competitor claims"
+    }
+  ],
+  "rd_questions": [
+    {
+      "question": "K233692的PCCP行政更正对AI/ML软件意味着什么？",
+      "core_finding": "FDA 2024-07-01更正称先前的SE函误写包含PCCP审查，但该510(k)未包含PCCP；该提交未重新审查。",
+      "evidence": [
+        "K233692 PDF p1"
+      ],
+      "reasoning": "FDA对同一clearance作行政更正，明确PCCP不在该提交中；因此不能把K233692解读为已批准预设变更控制计划。",
+      "limitations": "无法从该函判断未来是否另行提交PCCP；AI/ML变更监管状态仍需查后续提交。",
+      "rd_implication": "AI/软件团队不要把SonoLyst等工具的变化当作已获PCCP覆盖；需独立的变更控制计划与证据链。"
+    },
+    {
+      "question": "SonoLyst/fetalHS的AI效能是否有独立验证？",
+      "core_finding": "宣传册列出SonoLyst、SonoLystX、SonoLystIR、SonoLystlive、fetalHS及效率宣称，但本轮未找到产品级同行评议独立验证。",
+      "evidence": [
+        "official brochure p6",
+        "GE official page"
+      ],
+      "reasoning": "现有材料为厂商宣传与510(k) summary；没有随机/前瞻对照或独立论文支持具体百分比。",
+      "limitations": "不能据此判定无效；需要检索论文、临床机构验证与软件版本细节。",
+      "rd_implication": "产品对比应标注AI为厂商声明，研发需自行建立外部验证与工作流测量。"
+    },
+    {
+      "question": "签名版Signature 20与BT27的MRI状态为何不同？",
+      "core_finding": "openFDA UDI显示Signature 20（00195278633804）为MR Unsafe；Signature 20 BT27（00198953121382）为MR Safe；需要按具体硬件/软件版本核实。",
+      "evidence": [
+        "openFDA UDI G01"
+      ],
+      "reasoning": "两条UDI记录公开版本不同（2024-03-19 vs 2026-06-05）；MRI状态由具体配置决定，不能泛化。",
+      "limitations": "缺少GE官方MRI条件原文与配置差异说明。",
+      "rd_implication": "设备兼容性标识必须绑定版本/配置，不得以单条字段覆盖全部产品。"
+    }
+  ],
+  "presentation_tiers": {
+    "executive_30s": "GE Voluson Signature 20：高端妇产超声，K233692于2024-03-07清除，XDclear单晶探头+Voluson Unity+SonoLyst/fetalHS AI工具；没有独立临床验证，BT27与基础版MRI状态不同，AI效率宣称需标注厂商声明。",
+    "technical_5min": "讲清系统定位（Track3、3D/4D、DICOM）、成像模式清单、探头表（C1-6/C2-9/C1-5/11L/RAB6）、影像功能（Radiantflow/Augment/SlowflowHD/Shadow Reduction）、AI工具、K233692 PCCP更正、MAUDE/召回边界和版本MRI冲突。",
+    "deep_20min": "在5分钟上展开：K233692 11页结构、510(k)与PCCP行政更正、K262393后续、官方宣传册的厂商声明与证据等级、探头参数、缺少同行评议验证、采购D级线索、未知项与产品级验证计划。"
+  },
+  "unknowns": [
+    "完整GE Signature 20 IFU/技术数据原文页码（越南MOH镜像403）",
+    "全部探头型号清单、频率/阵元/深度与生产配置",
+    "主屏/触摸屏/深度等官方核实（当前为采购D级）",
+    "SonoLyst/fetalHS/ Radiantflow 等AI工作流的独立验证与软件版本",
+    "完整BOM/工程技术细节",
+    "专利与竞品同口径矩阵",
+    "MAUDE宽口径与探头级安全证据"
+  ],
+  "conflicts": [
+    {
+      "topic": "MRI by version",
+      "detail": "Signature 20 UDI MR Unsafe vs Signature 20 BT27 MR Safe;官方IFU片段称Signature 18/20在MR环境不安全 — version-specific"
+    },
+    {
+      "topic": "K233692 PCCP",
+      "detail": "FDA原始clearance误写包含PCCP审查；2024-07-01行政更正称提交未包含PCCP；无重新审查"
+    },
+    {
+      "topic": "display/depth",
+      "detail": "采购文件D级规格（23.8in/14in/50cm）尚未由GE IFU核实"
+    },
+    {
+      "topic": "AI claims",
+      "detail": "厂商25%/48%等效率宣称缺少独立同行评议；不可当作临床效能"
+    }
+  ],
+  "boundaries": [
+    "K233692清除不等于临床优效/独立AI验证",
+    "MAUDE精确品牌阴性不等于不存在报告",
+    "采购D级规格不得写成A级事实",
+    "不得把Voluson其他机型（E8/E10/Expert）数据外推到Signature 20"
+  ],
+  "media_index_ref": "docs/data/flagship/05-VOLUSON-SIGNATURE-20.media-index.json"
+}

@@ -1,0 +1,468 @@
+{
+  "schema": "flagship-002.research-package.v1",
+  "contract_compatibility": {
+    "contract_version": "flagship-001.contract.v1",
+    "ui_schema": "flagship-001.ui.v1",
+    "note": "Additive research package for Draeger Evita V800"
+  },
+  "product_id": "FLAGSHIP-001-07",
+  "slug": "evita-v800",
+  "generated_at": "2026-12-19T13:00:00Z",
+  "title_zh": "Dräger Evita V800 重症监护呼吸机",
+  "title_en": "Dräger Evita V800 Intensive Care Ventilator",
+  "executive_summary_zh": "Dräger Evita V800 是成人/儿童/新生儿重症呼吸机（8422500，UDI 04048675542148，K222024）；IFU 3.1n披露多模式通气、吸痰时报警可暂停及新生儿专用传感器；Z-1691-2021软件设计召回涉及重启、FiO2报警与SmartCare。",
+  "technical_intro_zh": [
+    "Evita V800 是 Dräger 的重症监护呼吸机，适用于成人、儿童和新生儿。官方产品页强调无创(NIV)、有创(Tube)与O2治疗之间的转换，HFNC最高80 L/min并限制最大压力，最大流量180 L/min。IFU 3.1n列出的容量控制模式包括 VC-CMV、VC-SIMV、VC-AC、VC-MMV；压力控制模式包括 PC-CMV、PC-BIPAP/SIMV+、PC-SIMV、PC-AC、PC-APRV、PC-PSV。",
+    "系统由通气单元、显示操作单元、气体供应单元(GS500)、电源/电池(PS500)等组成；显示屏为TFT LCD、电容触摸，IFU技术数据给出V800 469.9mm（18.5in）、1366×768。IFU还披露新生儿模式需使用新生儿流量传感器，吸痰/预氧合过程中分钟通气量报警与脱管报警会被停用，需全程观察患者。上市后召回Z-1691-2021的根因字段为Software design，涉及重启、FiO2高/低报警错误和SmartCare/PS暂停撤机。"
+  ],
+  "identity": {
+    "manufacturer": "Drägerwerk AG & Co. KGaA",
+    "brand": "Evita V800",
+    "model": "8422500",
+    "udi_di": "04048675542148",
+    "k_number": "K222024",
+    "decision_date": "2023-05-16",
+    "device_name_510k": "Evita V800, Evita V600",
+    "product_code": "CBK",
+    "advisory_committee": "Anesthesiology",
+    "udi_company": "Drägerwerk AG & Co. KGaA",
+    "udi_public_version": "2026-07-20",
+    "mri_safety": "MR Unsafe",
+    "sterile": false,
+    "single_use": false,
+    "rx": true
+  },
+  "key_parameters": [
+    {
+      "parameter": "适用人群",
+      "value": "Adults, pediatrics, neonates",
+      "applies_to": "Evita V800",
+      "condition": "official product page",
+      "source_ids": [
+        "V09"
+      ],
+      "evidence_grade": "C",
+      "status": "vendor fact"
+    },
+    {
+      "parameter": "通气模式—容量控制",
+      "value": "VC-CMV、VC-SIMV、VC-AC、VC-MMV",
+      "applies_to": "Evita V800",
+      "condition": "IFU 3.1n / technical data",
+      "source_ids": [
+        "V08"
+      ],
+      "evidence_grade": "A",
+      "status": "fact"
+    },
+    {
+      "parameter": "通气模式—压力控制",
+      "value": "PC-CMV、PC-BIPAP/SIMV+、PC-SIMV、PC-AC、PC-APRV、PC-PSV",
+      "applies_to": "Evita V800",
+      "condition": "IFU 3.1n / technical data",
+      "source_ids": [
+        "V08"
+      ],
+      "evidence_grade": "A",
+      "status": "fact"
+    },
+    {
+      "parameter": "治疗类型",
+      "value": "Tube（有创）、NIV（无创）、O2 therapy（高流量氧疗）",
+      "applies_to": "Evita V800",
+      "condition": "IFU 3.1n",
+      "source_ids": [
+        "V08"
+      ],
+      "evidence_grade": "A",
+      "status": "fact"
+    },
+    {
+      "parameter": "HFNC",
+      "value": "最高80 L/min，可限制最大压力；最大流量180 L/min",
+      "applies_to": "O2 therapy",
+      "condition": "official product page snippets",
+      "source_ids": [
+        "V09"
+      ],
+      "evidence_grade": "C",
+      "status": "vendor fact"
+    },
+    {
+      "parameter": "O2治疗流量范围",
+      "value": "新生儿2–15 L/min；儿童2–30 L/min；成人2–80 L/min",
+      "applies_to": "O2 therapy",
+      "condition": "IFU 3.1n p163",
+      "source_ids": [
+        "V08"
+      ],
+      "evidence_grade": "A",
+      "status": "fact"
+    },
+    {
+      "parameter": "呼吸频率(RR)",
+      "value": "成人0.5–98 /min；儿童/新生儿0.5–150 /min",
+      "applies_to": "Evita V800",
+      "condition": "official technical data snippets",
+      "source_ids": [
+        "V03"
+      ],
+      "evidence_grade": "C",
+      "status": "vendor fact"
+    },
+    {
+      "parameter": "潮气量(VT)",
+      "value": "成人0.1–3.0L；儿童0.02–0.3L；新生儿0.002–0.1L",
+      "applies_to": "Evita V800",
+      "condition": "official technical data snippets",
+      "source_ids": [
+        "V03"
+      ],
+      "evidence_grade": "C",
+      "status": "vendor fact"
+    },
+    {
+      "parameter": "屏幕",
+      "value": "TFT LCD；V800 469.9mm (18.5in)；V600 396.2mm (15.6in)；16:9；1366×768；电容触摸",
+      "applies_to": "Evita V800/V600",
+      "condition": "IFU 3.1n technical data",
+      "source_ids": [
+        "V08"
+      ],
+      "evidence_grade": "A",
+      "status": "fact"
+    },
+    {
+      "parameter": "重量",
+      "value": "通气单元约16.5kg；显示单元约7kg；组合约23.5kg；台车约34kg；标称约58.5kg",
+      "applies_to": "Evita V800",
+      "condition": "IFU 3.1n §16.10",
+      "source_ids": [
+        "V08"
+      ],
+      "evidence_grade": "A",
+      "status": "fact"
+    },
+    {
+      "parameter": "O2供气",
+      "value": "正压2.7–6.0bar；峰值输入流量最大180L/min；O2治疗入口平均流量最大10L/min",
+      "applies_to": "Evita V800",
+      "condition": "IFU 3.1n technical data",
+      "source_ids": [
+        "V08"
+      ],
+      "evidence_grade": "A",
+      "status": "fact"
+    },
+    {
+      "parameter": "电源/电池",
+      "value": "GS500配置约180W；PS500电池约8–14kg；GS500约10.5kg",
+      "applies_to": "configuration-dependent",
+      "condition": "IFU 3.1n technical data",
+      "source_ids": [
+        "V08"
+      ],
+      "evidence_grade": "A",
+      "status": "fact"
+    },
+    {
+      "parameter": "MRI",
+      "value": "MR Unsafe",
+      "applies_to": "8422500",
+      "condition": "openFDA UDI",
+      "source_ids": [
+        "V01"
+      ],
+      "evidence_grade": "A",
+      "status": "fact"
+    }
+  ],
+  "components": [
+    {
+      "component": "通气单元（ventilation unit）",
+      "role": "气体输送与通气控制；约16.5kg",
+      "source_ids": [
+        "V08"
+      ],
+      "grade": "A"
+    },
+    {
+      "component": "显示操作单元（display unit）",
+      "role": "18.5in电容触摸显示/操作；约7kg",
+      "source_ids": [
+        "V08"
+      ],
+      "grade": "A"
+    },
+    {
+      "component": "GS500气体供应单元",
+      "role": "可选的空气供应单元；约10.5kg",
+      "source_ids": [
+        "V08"
+      ],
+      "grade": "A"
+    },
+    {
+      "component": "PS500电源/电池",
+      "role": "电源与电池；约8–14kg",
+      "source_ids": [
+        "V08"
+      ],
+      "grade": "A"
+    },
+    {
+      "component": "新生儿流量传感器/流量传感器",
+      "role": "新生儿模式必须使用新生儿流量传感器；另有CO2传感器/水槽等可选配件",
+      "source_ids": [
+        "V08"
+      ],
+      "grade": "A"
+    },
+    {
+      "component": "台车（trolley 2-90cm）",
+      "role": "移动支架；约34kg",
+      "source_ids": [
+        "V08"
+      ],
+      "grade": "A"
+    }
+  ],
+  "monitoring_and_alarms": {
+    "monitoring_functions_section": "IFU 3.1n §10 Monitoring, p202",
+    "alarm_section": "IFU 3.1n §9 Alarms, p183; alarm limits p190",
+    "alarm_design": "optical/audible alarm signaling; alarm limits; alarm messages with maximum delay times (see technical data/monitoring)",
+    "suction_note": "IFU 3.1n: during endotracheal suction and preoxygenation, minute volume and disconnection alarms are deactivated; monitor patient throughout maneuver",
+    "sensor_notes": [
+      "neonate patient mode requires neonatal flow sensor; using expiratory flow sensor in neonate mode impairs measurement accuracy",
+      "O2 therapy ranges: neonate 2–15, pediatric 2–30, adult 2–80 L/min"
+    ],
+    "source_ids": [
+      "V08"
+    ],
+    "grade": "A"
+  },
+  "technology_timeline": [
+    {
+      "date": "2023-05-16",
+      "event": "FDA K222024 510(k) decision (Evita V800/V600)",
+      "source_ids": [
+        "V02"
+      ],
+      "grade": "A"
+    },
+    {
+      "date": "2021-04-16",
+      "event": "召回Z-1691-2021发起（软件设计问题，18台）",
+      "source_ids": [
+        "V07"
+      ],
+      "grade": "A"
+    },
+    {
+      "date": "2026-07-20",
+      "event": "Evita V800 UDI public version 8422500/04048675542148",
+      "source_ids": [
+        "V01"
+      ],
+      "grade": "A"
+    }
+  ],
+  "fda_documents": [
+    {
+      "doc_id": "K222024",
+      "type": "510k_record",
+      "url": "https://api.fda.gov/device/510k.json?search=k_number:K222024&limit=2",
+      "pages": null,
+      "key_pages": [
+        {
+          "page": null,
+          "excerpt": "K222024 decision 2023-05-16; Evita V800/V600; Draegerwerk; CBK; Anesthesiology"
+        }
+      ]
+    },
+    {
+      "doc_id": "Z-1691-2021",
+      "type": "recall",
+      "url": "https://api.fda.gov/device/recall.json?search=product_res_number:%22Z-1691-2021%22",
+      "pages": null,
+      "key_pages": [
+        {
+          "page": null,
+          "excerpt": "cfres187114/res87819; 8422500; Software design; three software problems: restart, incorrect FiO2 high/low alarms, SmartCare/PS suspends weaning; 18 units; Terminated"
+        }
+      ]
+    }
+  ],
+  "engineering_verification": [
+    {
+      "test": "IFU 3.1n 技术数据/规格",
+      "acceptance": "机械、电气、显示、O2供气",
+      "result": "technical specifications extracted (16.9/16.10; screen; O2 supply)",
+      "doc": "V08",
+      "page": 302,
+      "grade": "A"
+    },
+    {
+      "test": "报警与传感器安全需求",
+      "acceptance": "optical/audible alarm signaling; alarm limits; suction deactivation warning; neonatal sensor requirement",
+      "result": "IFU sections 9/10 and 7.1.4 documented",
+      "doc": "V08",
+      "page": 183,
+      "grade": "A"
+    },
+    {
+      "test": "软件设计召回",
+      "acceptance": "软件重启、FiO2高低报警、SmartCare/PS状态机需验证",
+      "result": "Z-1691-2021 recall; root Software design; 18 units; Terminated",
+      "doc": "Z-1691-2021",
+      "page": null,
+      "grade": "A"
+    }
+  ],
+  "clinical_evidence": {
+    "product_specific_studies": [],
+    "finding": "本轮未找到Evita V800产品级同行评议临床/算法验证；现有证据为IFU、510(k)摘要、召回与厂商声明。",
+    "boundary": "不得把旧版Evita/Babylog或其他通气机型研究外推至Evita V800"
+  },
+  "publications": {
+    "direct": [],
+    "background": [],
+    "status": "No product-specific peer-reviewed study verified in this round"
+  },
+  "patents": {
+    "status": "not searched in this round",
+    "items": []
+  },
+  "postmarket": {
+    "maude": {
+      "query": "device.brand_name:\"Evita V800\"",
+      "total": 167,
+      "event_type": {
+        "Injury": 15,
+        "Malfunction": 152,
+        "Death": 0
+      },
+      "sample_100": {
+        "event_type": {
+          "Malfunction": 89,
+          "Injury": 11
+        },
+        "models": {
+          "8422500": 34,
+          "NA": 54
+        }
+      },
+      "source_ids": [
+        "V06"
+      ],
+      "note": "brand-level report counts, not failure rate; Death query no match"
+    },
+    "recall": {
+      "number": "Z-1691-2021",
+      "cfres_id": "187114",
+      "res_event_number": "87819",
+      "product": "Critical Care Ventilator, Catalog Number 8422500: Evita V800",
+      "reason": "Three separate and unrelated software problems in Evita V600/V800 and Babylog V600/VN800: (1) restart of ventilation unit; (2) incorrect FiO2 high and FiO2 low alarms; (3) SmartCare/PS suspends weaning",
+      "root_cause": "Software design",
+      "status": "Terminated",
+      "initiated": "2021-04-16",
+      "action": "Urgent Medical Device Correction notice via letter April 2021",
+      "code": "All lots/serial numbers manufactured from 2019-01-01 to 2019-03-31 (FDA text typo 3/31201)",
+      "distribution": "US nationwide PA, TX, MD, FL, WA, MS, NY",
+      "quantity": "18 units",
+      "source_ids": [
+        "V07"
+      ],
+      "note": "terminated does not mean event never occurred"
+    }
+  },
+  "competitor_comparison": [
+    {
+      "status": "pending; no verified head-to-head data in this round",
+      "note": "do not use unverified competitor claims"
+    }
+  ],
+  "rd_questions": [
+    {
+      "question": "Z-1691-2021告诉我们呼吸机软件最危险的失效模式是什么？",
+      "core_finding": "召回根因为Software design，包含三类独立软件问题：通气单元重启；FiO2高/低报警错误；SmartCare/PS暂停撤机；受影响18台，终止状态不等于从未发生。",
+      "evidence": [
+        "Z-1691-2021 recall record",
+        "IFU alarms p183/p190"
+      ],
+      "reasoning": "召回字段明确根因与三项问题；这些都与报警准确性/治疗连续性和撤机状态机有关。",
+      "limitations": "无公开详细软件版本/内部失效报告；不能推算发生率。",
+      "rd_implication": "呼吸机软件验证应覆盖重启恢复、报警阈值与Alarm逻辑、治疗模式状态机；上市后软件变更需可追溯影响分析。",
+      "source_ids": [
+        "V07",
+        "V08"
+      ]
+    },
+    {
+      "question": "吸痰时为什么必须重新看报警？",
+      "core_finding": "IFU 3.1n明确：吸痰与预氧合时分钟通气量报警和脱管报警被停用；患者可能处于无保护状态，必须全程监视。",
+      "evidence": [
+        "IFU 3.1n §7.1.4 p? (text)"
+      ],
+      "reasoning": "设备设计主动暂停部分报警以减少操作干扰；若用户不关注，风险窗口会变为隐性。",
+      "limitations": "缺少各报警延迟时间/恢复时间；需查完整报警表。",
+      "rd_implication": "报警暂停必须显性状态、自动恢复与时间限制，且纳入使用错误/风险分析；竟品对比应看暂停逻辑而非只看报警清单。",
+      "source_ids": [
+        "V08"
+      ]
+    },
+    {
+      "question": "18.3英寸官方页与18.5英寸IFU如何解释？",
+      "core_finding": "Dräger官方产品页搜索片段写18.3英寸电容玻璃触摸屏；IFU 3.1n技术数据写V800屏幕469.9mm（18.5in）、1366×768。",
+      "evidence": [
+        "official product page snippet",
+        "IFU 3.1n technical data"
+      ],
+      "reasoning": "两来源均为官方但单位/测量口径可能不同（对角 vs 显示区/型号）；应以具体技术数据/配置说明解释。",
+      "limitations": "未取得产品页原文截图和IFU配置页，不能判定哪个是标称。",
+      "rd_implication": "设备规格表需统一测量口径并标注版本/配置；竞品对比不能用未统一的尺寸字段。",
+      "source_ids": [
+        "V08",
+        "V09"
+      ]
+    }
+  ],
+  "presentation_tiers": {
+    "executive_30s": "Dräger Evita V800是成人/儿童/新生儿重症呼吸机（8422500/UDI 04048675542148/K222024）；IFU 3.1n披露多模式通气、报警在吸痰时可暂停、新生儿需专用传感器；Z-1691-2021软件设计召回（重启/FiO2报警/SmartCare）提示软件状态机是最关键工程风险。",
+    "technical_5min": "讲清VC/PC模式、HFNC 80L/min与限压、O2流量范围、屏幕/重量/电源、GS500/PS500/传感器、报警设计（吸痰暂停/窒息通气）、上市后软件设计召回、MAUDE边界，以及IFU出处。",
+    "deep_20min": "展开：IFU 3.1n技术数据、重量/屏幕冲突、传感器与O2治疗、报警逻辑与SmartCare状态机、Z-1691-2021三项软件问题、MAUDE 167条抽样、厂商声明与验证缺口、研发验证矩阵建议。"
+  },
+  "unknowns": [
+    "完整IFU适应证/预期用途/禁忌证正文（本次仅提取技术数据与部分Operation章节；越南全本镜像下载曾超时）",
+    "实际官方产品页图像/图片使用权限",
+    "全部传感器型号与配件BOM",
+    "独立临床/工程验证与软件版本细节",
+    "专利与竞品同口径矩阵",
+    "MAUDE型号级/UDI级统计"
+  ],
+  "conflicts": [
+    {
+      "topic": "screen size",
+      "detail": "Dräger official page snippet 18.3in capacitive glass touchscreen vs IFU 3.1n V800 screen 469.9mm (18.5in); measurement/version mismatch, verify"
+    },
+    {
+      "topic": "weight earlier snippets",
+      "detail": "IFU 3.1n gives 16.5/7/23.5/34kg; older Chinese IFU snippet ~16/7/23/33kg treated as rounded/version difference"
+    },
+    {
+      "topic": "software recall",
+      "detail": "Z-1691-2021 Terminated but three software problems occurred; Terminated not absence"
+    },
+    {
+      "topic": "alarm deactivation",
+      "detail": "Suction/preoxygenation disables minute volume and disconnection alarms; requires continuous observation"
+    }
+  ],
+  "boundaries": [
+    "MAUDE报告数不是故障率，Death为报告分类不是裁定因果",
+    "召回Terminated不代表问题未发生",
+    "官方产品页片段为C级，IFU技术数据为A级",
+    "不得跨机型/旧版Evita研究外推"
+  ],
+  "media_index_ref": "docs/data/flagship/07-EVITA-V800.media-index.json"
+}

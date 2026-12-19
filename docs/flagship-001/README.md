@@ -37,6 +37,9 @@
 ## 50轮总结
 - [50 轮迭代综合总结](50-ROUND-SUMMARY.md)
 
+## FLAGSHIP-002 产业深度与前端研究交付
+- 说明见 [FLAGSHIP-002 索引](../flagship-002/README.md)；FARAWAVE 前端包见 `docs/data/flagship/FARAWAVE-01.research-package-v1.json` 与 [出版稿](FARAWAVE-01/publication-v1-zh.md)。
+
 ## 目录
 - [CANDIDATES-02-10.md](CANDIDATES-02-10.md)：其余九款候选初筛
 - [机器可读数据目录](../data/flagship/)

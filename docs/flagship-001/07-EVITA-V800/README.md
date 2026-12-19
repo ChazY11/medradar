@@ -48,3 +48,7 @@
 ## 7. IFU 技术数据升级（2026-12-19）
 - 已下载 Evita V800/V600 SW 3.1n IFU 公开镜像 PDF（7.4MB，785KB 文本）；技术数据章节确认：通气单元约 16.5kg、显示单元约7kg、组合约23.5kg、台车约34kg；屏幕18.5in(469.9mm) 1366×768 电容触摸；O2 供压2.7–6.0 bar，峰值输入流量180 L/min，O2治疗入口流量最大10 L/min；GS500配置约180W。
 - 旧中文片段16kg/23kg/33kg视为四舍五入或版本差异；以IFU 3.1n数值为准。
+
+
+## FLAGSHIP-002 第3轮前端交付（2026-12-19）
+- [research-package-v1.json](../../data/flagship/07-EVITA-V800.research-package-v1.json)、[media-index.json](../../data/flagship/07-EVITA-V800.media-index.json)、[publication-v1-zh.md](publication-v1-zh.md)、[publication-v1-en-summary.md](publication-v1-en-summary.md)。

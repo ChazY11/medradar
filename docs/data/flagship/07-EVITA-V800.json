@@ -148,6 +148,22 @@
       "grade": "A",
       "note": "7.4MB PDF; extracted 785,431 chars; Technical data 16.9/16.10: weights 16.5kg/7kg/23.5kg/34kg; screen 18.5in 1366x768; O2 pressure 2.7-6.0 bar; max 180 L/min; approx 180W with GS500",
       "evidence_grade": "A"
+    },
+    {
+      "id": "V09",
+      "title": "Dräger Evita V800 official product page (US)",
+      "url": "https://www.draeger.com/en-us_us/Products/Evita-V800",
+      "publisher": "Dräger (vendor)",
+      "grade": "C",
+      "note": "Search snippet: adults/pediatrics/neonates; HFNC up to 80 L/min with max pressure limit; max 180 L/min; 18.3in capacitive glass touchscreen; product page fetch 403"
+    },
+    {
+      "id": "V10",
+      "title": "Dräger Evita V800/V600 IFU SW 3.1n (Vietnam MOH mirror, English)",
+      "url": "https://vimda.moh.gov.vn/documents/10182/85623516/upload_00021423_1783586034010.pdf?version=1.0&fileId=85661691",
+      "publisher": "Dräger IFU public mirror",
+      "grade": "A",
+      "note": "7.4MB, 785,431 chars text; modes, alarms p183, monitoring p202, technical data §16.9/16.10, O2 therapy p163"
     }
   ],
   "open_items": [
@@ -223,7 +239,12 @@
     "sources": [
       "V06",
       "V07"
-    ]
+    ],
+    "alarm_safety": {
+      "suction_deactivation": "IFU 3.1n: minute volume and disconnection alarms deactivated during endotracheal suction and preoxygenation; continuous patient observation required",
+      "neonatal_sensor": "neonatal flow sensor required in Neonate mode; expiratory flow sensor impairs accuracy",
+      "screen_conflict": "official page snippet 18.3in vs IFU 3.1n 469.9mm (18.5in)"
+    }
   },
   "generated_at": "2026-12-19T10:05:00Z",
   "specifications_verified_from_ifu": {
@@ -312,5 +333,7 @@
       "topic": "weights",
       "detail": "resolved in favor of IFU 3.1n: 16.5kg unit/7kg display/23.5kg combined/34kg trolley; older snippet values rounded/version differences"
     }
-  ]
+  ],
+  "research_package_ref": "docs/data/flagship/07-EVITA-V800.research-package-v1.json",
+  "media_index_ref": "docs/data/flagship/07-EVITA-V800.media-index.json"
 }

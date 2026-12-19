@@ -30,3 +30,9 @@
 ## 5. 上市后（2026-12-19 更新）
 - MAUDE 精确品牌 Signature 20 无匹配（阴性结果，不证明不存在不良事件）；
 - Voluson 家族召回为旧 E6/E8/E10/730 或 IC9-RS 探头（J48691PJ）；无 Signature 20 主机召回；详见 postmarket-maude-recall.md。
+
+
+## FLAGSHIP-002 第1轮前端交付（2026-12-19）
+- [research-package-v1.json](../../data/flagship/05-VOLUSON-SIGNATURE-20.research-package-v1.json)：20项研究包、探头表、K233692 PCCP更正、AI与验证边界、3层展示、3个研发问题。
+- [media-index.json](../../data/flagship/05-VOLUSON-SIGNATURE-20.media-index.json)：官方页、20页官方宣传册、K233692、IFU链接、宣传册页5/6/13图与原创重绘建议。
+- [publication-v1-zh.md](publication-v1-zh.md) / [publication-v1-en-summary.md](publication-v1-en-summary.md)。
