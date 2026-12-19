@@ -89,6 +89,11 @@
 - 001A 区分“取得/获得注册证”(`regulatory_clearance_other`) 与“变更/延续注册”(`regulatory_change_other`)；生产唯一事件 `regulatory_clearance_other` 3→11、`regulatory_change_other` 24→16；001A 测试 29 项通过。
 - 未改 001B；生产 default_view 修复仍待 ROLE03 部署。
 
+## 第 35 轮：100 条审计 v2
+
+- 8 类误判修复；001A 企业主表增至 110 家（新增鱼跃/补 Edwards alias）；001A 测试 30 项、001B 测试 16 项通过；001B 域词同步收紧。
+- 生产尚未部署本轮及 default_view 修复；详见 `AUDIT-100-v2.md`。
+
 ## 工程接口建议（首版）
 
 1. `PersonalizationEngine.feed(events, profile)` 返回 `{schema, mode, personal, discovery, safety_alerts, platform_feed, excluded, counts, classification_version}`。

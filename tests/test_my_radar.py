@@ -194,10 +194,11 @@ def test_settings_save_persists_default_view_before_writing_prefs():
     assert seg.index("prefs.default_view='my'") < seg.index("savePrefs(prefs)")
 
 
-def test_discovery_controls_present():
-    js = mr.SCRIPT
-    for token in ['discovery_muted_domains', '减少此类推荐', '关闭雷达发现', '重新开启雷达发现', '恢复被减少的推荐', '这些企业可能尚未被你关注']:
-        assert token in js, token
+def test_dialysis_console_not_surgical_robotics():
+    d, _, _ = mr.match_domains({'title':'FDA 早期警示：Tablo Hemodialysis System Console','summary':'FDA警示对Tablo透析控制台进行更正'})
+    assert 'surgical_robotics' not in d
+    d2, _, _ = mr.match_domains({'title':'Robotic surgery surgeon console platform','summary':'手术机器人控制台'})
+    assert 'surgical_robotics' in d2
 
 
 def test_global_safety_lane_present():

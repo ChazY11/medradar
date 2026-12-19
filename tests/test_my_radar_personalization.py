@@ -367,3 +367,28 @@ def test_nmpa_registration_approval_vs_change():
     assert e.classify({'title':'阳普医疗（300030）：关于全资子公司医疗器械产品完成延续注册的公告'})['event_type_ids'] == ['regulatory_change_other']
     assert e.classify({'title':'维力医疗关于公司产品获得二类医疗器械注册证的公告'})['event_type_ids'] == ['regulatory_clearance_other']
     assert e.classify({'title':'CMS extends enrollment deadline','kind':'approval'})['event_type_ids'] == ['regulatory_change_other']
+
+
+def test_audit_v2_false_positive_fixes():
+    e = engine()
+    # domain generic terms must not mislabel unrelated devices
+    c1 = e.classify({'title':'B.Braun Medical, Inc. 获 510(k) 清关：Infusomat® Volumetric Infusion Pump Administration Sets','summary':'贝朗容积输液泵管路获 510(k) 清关'})
+    assert 'ultrasound_imaging' not in c1['explicit_domain_ids'] and 'infusion_life_support' in c1['explicit_domain_ids']
+    c2 = e.classify({'title':'FDA 早期警示：Outset Medical Issues Correction for Tablo Hemodialysis System Console','summary':'FDA警示Outset对Tablo透析控制台进行更正'})
+    assert 'surgical_robotics' not in c2['explicit_domain_ids']
+    c3 = e.classify({'title':'FDA 召回：VANTIVE US HEALTHCARE LLC — PrisMax V2-US, Hemodialysis Delivery System','summary':'Vantive 召回 PrisMax V2 透析系统'})
+    assert 'cardiovascular_intervention' not in c3['explicit_domain_ids']
+    c4 = e.classify({'title':'Feasibility, Repeatability and Agreement of the ORBIT 3D Body Scanner','summary':'验证ORBIT三维体表扫描仪测量一致性'})
+    assert 'ultrasound_imaging' not in c4['explicit_domain_ids']
+    # SPAC name containing Acquisition must not be an acquisition event
+    c5 = e.classify({'title':'Target Global Acquisition I Corp. 提交 8-K（重大事项）','kind':'other','summary':'Target Global Acquisition I提交8-K披露重大事项'})
+    assert c5['event_type_ids'][0] == 'financial_report'
+    # observational Outcomes title is not a trial result
+    c6 = e.classify({'title':'Clinical Outcomes and Parental Satisfaction of Zirconia Crowns','kind':'trial','summary':'clinical study'})
+    assert c6['event_type_ids'][0] != 'clinical_trial_results'
+    # MHRA safety warning is safety_alert
+    c7 = e.classify({'title':'MHRA：Do not use heated or frozen tummy belts for baby colic: risk of serious burns','kind':'regulatory','summary':'MHRA警告勿用加热或冷冻婴儿腹带以防火伤'})
+    assert c7['event_type_ids'][0] == 'safety_alert'
+    # companies: Edwards and Yuwell observed names
+    assert e.classify({'title':'Edwards recalls Ecliptis left atrial appendage device'})['company_ids'] == ['edwards_lifesciences']
+    assert e.classify({'title':'鱼跃医疗（002223）：关于指环式脉搏血氧仪取得医疗器械注册证的公告'})['company_ids'] == ['yuwell']

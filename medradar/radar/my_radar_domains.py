@@ -119,9 +119,11 @@ EXTRA_TECH_DOMAINS = [
       "机器人器械",
       "wristed instrument",
       "器械臂",
-      "控制台",
-      "open console",
+      "手术机器人控制台",
+      "机器人控制台",
       "surgeon console",
+      "robot console",
+      "robotic console",
       "机械臂",
       "自由度",
       "motion control",
@@ -156,9 +158,11 @@ EXTRA_TECH_DOMAINS = [
         "keywords": [
           "控制台/人机交互",
           "Console & HMI",
-          "控制台",
-          "open console",
-          "surgeon console"
+          "手术机器人控制台",
+          "机器人控制台",
+          "surgeon console",
+          "robot console",
+          "robotic console"
         ]
       },
       {

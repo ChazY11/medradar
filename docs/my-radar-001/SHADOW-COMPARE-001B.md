@@ -14,14 +14,14 @@
 |---|---:|---:|
 | 企业有任意 ID | **78.78%**（ curated 命中 + 当日公司/DUNS） | — |
 | 企业 curated/直接 ID | 10.29% → **47.43%**（第27轮扩充001B企业目录后） | **44.37%** |
-| 领域/技术域命中 | 35.53% → **46.62%**（第28轮扩充8域后） | 24.92%（explicit domain） |
-| 技术标签命中 | 5.47% → **18.33%**（第28轮扩充8域后） | 6.43% |
+| 领域/技术域命中 | 35.53% → 46.62% → **45.82%**（第35轮收紧泛词后） | **21.54%**（explicit domain，第35轮修复后） |
+| 技术标签命中 | 5.47% → 18.33% → **17.52%**（第35轮收紧泛词后） | **6.43%** |
 | 事件分类 | 17 类用户事件 | 31 类标准事件（更细） |
 
 ### 事件类型分布（行级）
 
 - 001B（最新 main canonical 31 类，含 #1546 + 第29轮 status 排序修复）：fda_510k_clearance 135、clinical_trial_started 111、product_recall 82、other 63、regulatory_clearance_other 48、acquisition 36、regulatory_change_other 36、financing 23、safety_alert 19、investment 12、adverse_event_signal 11、clinical_trial_results 10、clinical_trial_status_change 2、partnership 10、organization_people_change 10、financial_report 5、new_product_launch 4、guideline_update 3、new_technology_disclosure 2。
-- 001A：fda_510k_clearance 139、clinical_trial_status_change 127、product_recall 88、other 66、regulatory_change_other（第34轮调整后）16、financial_report 33、financing 25、acquisition 21、regulatory_clearance_other 11、organization_people_change 10、partnership 7、paper_publication 5、guideline_update 4、clinical_trial_results 3、new_product_launch 3（唯一事件口径；clearance_other 由 3 增至 11、change_other 由 24 降至 16）。
+- 001A（第35轮修复后，622 行）：fda_510k_clearance 139、clinical_trial_status_change 130、product_recall 88、other 66、regulatory_change_other 49、financial_report 34、regulatory_clearance_other 32、financing 25、acquisition 20、organization_people_change 10、safety_alert 9、partnership 7、paper_publication 5、guideline_update 4、new_product_launch 3、manufacturing_change 1（001A 唯一事件口径见 AUDIT-100-v2.md）。
 - 差异：工程侧 #1543 已把 001B 事件类型升级为 001A 的 31 类 canonical 事件（`my_radar_events.py`），事件 ID 基本对齐；剩余差异主要在 heuristic 命中阈值：001B 更宽松（clinical_trial_started 109、results 10），001A 更保守（clinical_trial_status_change 127、results 3）。两者事件语义已同构，覆盖差异不等于精度差异。
 
 ## 3. prefs 场景对比（全部 15 天，001B 行级；001A 唯一事件级）
@@ -106,3 +106,10 @@ PYTHONPATH=. python tools/my_radar_shadow_compare.py <production-json-dir> --out
 - 保留 `kind='approval'` 但无注册证措辞的 CMS 类事件仍归 `regulatory_change_other`（未扩大许可判定）。
 - 001A 测试 **29 项通过**（新增 NMPA 获批/变更/延续回归）。
 - 未改 001B UI/prefs；本轮为 001A 分类精度改进。
+
+## 第 35 轮更新：100 条审计 v2 修复
+
+- 从 256 个唯一事件固定种子抽 100 条逐条人工查看，发现 8 类明确误判（volumetric/三维/控制台/delivery system/SPAC 名称 Acquisition/Outcomes 标题/安全警告措辞/Edwards 与鱼跃别名缺失）。
+- 001A 与 001B 同步收紧领域泛词（volumetric、三维、控制台、delivery system）；001A 调整并购与试验结果正则、安全警示规则、企业主表（新增鱼跃 110 家，补 Edwards alias）。
+- 真实样本：001A 企业直接（行级）44.37%→**45.82%**；领域 explicit 24.92%→**21.54%**（收紧泛词）；技术 6.43% 不变；001B domain_any 46.62%→**45.82%**、tech_any 18.33%→**17.52%**。
+- 001A 测试 **30 项通过**；001B 测试 **16 项通过**。详见 `AUDIT-100-v2.md`。
