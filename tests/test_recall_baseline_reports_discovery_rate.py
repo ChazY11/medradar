@@ -100,6 +100,25 @@ def test_a_malformed_world_date_does_not_abort_the_baseline(tmp_path: Path):
     assert report["results"][0]["best"]["id"] == "obs-dated"
 
 
+def test_a_malformed_world_date_is_unverified_not_another_event(tmp_path: Path, capsys):
+    """The label keyed off `best["world_date"]` truthiness, so a malformed string read as 「另一件事」 and was
+    printed verbatim where a date belongs. A date we cannot parse is 「世界日期未核」, same as a missing one."""
+    db = _ledger(tmp_path, [("obs-1", "openfda_recall", "Masimo Rad-97 recall",
+                             "2026-01-01T00:00:00Z", "not-a-date", None)])
+    baseline = _baseline(tmp_path, [_MASIMO])
+    report = run(str(db), str(baseline))
+    item = report["results"][0]
+
+    assert item["same_event"] is False
+    assert item["world_date"] is None, "a malformed date is not a date"
+
+    assert main(["--db", str(db), "--baseline", str(baseline)]) == 0
+    out = capsys.readouterr().out
+    assert "世界日期未核" in out
+    assert "另一件事" not in out
+    assert "not-a-date" not in out
+
+
 def test_an_event_with_no_dated_match_is_reported_unrated_not_same(tmp_path: Path):
     db = _ledger(tmp_path, [("obs-1", "openfda_recall", "Masimo Rad-97 recall",
                              "2026-01-01T00:00:00Z", None, None)])

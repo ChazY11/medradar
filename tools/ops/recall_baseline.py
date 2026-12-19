@@ -153,7 +153,10 @@ def search(connection: sqlite3.Connection, event: dict) -> dict:
     missing = ("disclosed" if disclosed is None
                else "observed" if seen is None
                else None) if latency is None else None
+    # `world_date` is the *parsed* date (or None): a malformed `event_at` must read as "not verified",
+    # not be passed to the report as a raw string that then prints as 「另一件事」.
     return {"id": event["id"], "found": True, "best": best,
+            "world_date": world.strftime("%Y-%m-%d") if world is not None else None,
             "latency_days": latency,
             "latency_missing": missing,
             "latency_basis": (f"{disclosed_basis}→{best.get('seen_basis')}"
@@ -215,11 +218,11 @@ def main(argv: list[str] | None = None) -> int:
             best = item["best"]
             if item.get("same_event"):
                 agrees = "同一件事"
-            elif best.get("world_date"):
+            elif item.get("world_date"):
                 agrees = "另一件事"
             else:
                 agrees = "世界日期未核"
-            world = (best.get("world_date") or "—")[:10]
+            world = item.get("world_date") or "—"
             if item.get("latency_days") is None:
                 late = ("时延 未核（无观测时间）" if item.get("latency_missing") == "observed"
                         else "时延 未核（无公开日期）")
