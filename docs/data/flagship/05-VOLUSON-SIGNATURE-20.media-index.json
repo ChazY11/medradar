@@ -35,10 +35,10 @@
       "original_file_link": "https://landing1.gehealthcare.com/rs/005-SHS-767/images/1756_1598_Signature-20_Brochure_JB27580XX_297x210mm_20pg.pdf?version=0",
       "page": null,
       "figure_number": null,
-      "scope": "system overview, Voluson Unity, XDclear, Radiantflow, Augment, SlowflowHD, Shadow Reduction, SonoLyst/fetalHS, probe tables p13-14",
+      "scope": "system overview, Voluson Unity, XDclear, Radiantflow, Augment, SlowflowHD, Shadow Reduction, SonoLyst/fetalHS, probe tables p17-18 (system/display p16)",
       "copyright_status": "GE HealthCare official brochure; not copied",
       "usage_status": "link_only",
-      "notes": "Downloaded 2,181,934 bytes; 113,850-char text; Russian-language official brochure."
+      "notes": "Downloaded 2,181,934 bytes; 113,850-char text; Russian-language official brochure. Page references corrected 2026-12-20: probe tables p17-18; display/system specs p16."
     },
     {
       "asset_id": "V03",
@@ -119,13 +119,13 @@
       "asset_id": "V08",
       "product": "Voluson Signature 20",
       "model": "probe options",
-      "title": "Official brochure p13-14: probe specification tables (C1-6/C2-9/C1-5/11L/RAB6)",
+      "title": "Official brochure p17-18: probe specification tables (C1-6/C2-9/C1-5/11L/RAB6) frequency, elements, curvature radius, scan angle, depth",
       "material_type": "official_brochure_table",
       "source_url": "https://landing1.gehealthcare.com/rs/005-SHS-767/images/1756_1598_Signature-20_Brochure_JB27580XX_297x210mm_20pg.pdf?version=0",
       "original_file_link": "https://landing1.gehealthcare.com/rs/005-SHS-767/images/1756_1598_Signature-20_Brochure_JB27580XX_297x210mm_20pg.pdf?version=0",
-      "page": 13,
+      "page": 17,
       "figure_number": "probe table",
-      "scope": "frequency, elements, curvature radius, scan angle, depth",
+      "scope": "probe specification tables on PDF p17-18: C1-6/C2-9/C1-5/11L on p17, RAB6 on p18; frequency, elements, curvature radius, scan angle, depth",
       "copyright_status": "GE HealthCare official brochure table",
       "usage_status": "link_only",
       "notes": "C-grade vendor data; check IFU for configuration-specific claims."
@@ -140,7 +140,7 @@
       "original_file_link": null,
       "page": 8,
       "figure_number": null,
-      "scope": "public facts: mobile console, LCD/TFT touch panel, DICOM, probe types; probe specs from brochure p13",
+      "scope": "public facts: mobile console, LCD/TFT touch panel, DICOM, probe types; probe specs from brochure p17-18",
       "copyright_status": "facts from public documents; original artwork by team",
       "usage_status": "redraw_required",
       "notes": "Label as schematic, not product photo."
