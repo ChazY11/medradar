@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900">
+<title>HARMONIC 1100｜轴、钳口与双能量按钮</title>
+<desc>MedRadar 原创非比例示意图。公开事实依据：D09-A001 / D09-A003 / D09-A004。不包含厂商图片或版权插图。</desc>
+<rect x="0" y="0" width="1600" height="900" rx="0" fill="#102521" stroke="#102521" stroke-width="0"/>
+<text x="70" y="85" font-family="WenQuanYi Zen Hei, Noto Sans CJK SC, Arial, sans-serif" font-size="42" fill="#F3F5F2" font-weight="700" text-anchor="start">HARMONIC 1100｜轴、钳口与双能量按钮</text>
+<text x="70" y="130" font-family="WenQuanYi Zen Hei, Noto Sans CJK SC, Arial, sans-serif" font-size="25" fill="#B7C6C0" font-weight="400" text-anchor="start">Ethicon HAR1120／HAR1136｜GEN11 2018-1／2018_1+</text>
+<line x1="70" y1="160" x2="1530" y2="160" stroke="#68D4AA" stroke-width="3" stroke-dasharray=""/>
+<text x="70" y="850" font-family="WenQuanYi Zen Hei, Noto Sans CJK SC, Arial, sans-serif" font-size="22" fill="#B7C6C0" font-weight="400" text-anchor="start">MedRadar 原创｜非比例示意｜不可用于临床操作或精密加工</text>
+<text x="1530" y="850" font-family="WenQuanYi Zen Hei, Noto Sans CJK SC, Arial, sans-serif" font-size="19" fill="#B7C6C0" font-weight="400" text-anchor="end">依据：D09-A001 / D09-A003 / D09-A004</text>
+<text x="800" y="205" font-family="WenQuanYi Zen Hei, Noto Sans CJK SC, Arial, sans-serif" font-size="34" fill="#68D4AA" font-weight="700" text-anchor="middle">HARMONIC 1100 公开尺寸与能量边界</text>
+<line x1="250" y1="440" x2="1230" y2="440" stroke="#F3F5F2" stroke-width="16" stroke-dasharray=""/>
+<path d="M 1230 440 Q 1360 330 1430 400" fill="none" stroke="#E9B95E" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 1230 440 Q 1360 550 1430 480" fill="none" stroke="#F3F5F2" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="160" y="360" width="220" height="160" rx="30" fill="#193A32" stroke="#F3F5F2" stroke-width="4"/>
+<circle cx="270" cy="440" r="38" fill="#68D4AA" stroke="none" stroke-width="2"/>
+<text x="270" y="590" font-family="WenQuanYi Zen Hei, Noto Sans CJK SC, Arial, sans-serif" font-size="28" fill="#F3F5F2" font-weight="700" text-anchor="middle">枪式手柄｜集成 handpiece</text>
+<text x="800" y="350" font-family="WenQuanYi Zen Hei, Noto Sans CJK SC, Arial, sans-serif" font-size="30" fill="#F3F5F2" font-weight="700" text-anchor="middle">5 mm 轴径｜HAR1120 20 cm｜HAR1136 36 cm</text>
+<text x="1350" y="300" font-family="WenQuanYi Zen Hei, Noto Sans CJK SC, Arial, sans-serif" font-size="28" fill="#E9B95E" font-weight="700" text-anchor="middle">弯尖</text>
+<text x="1350" y="650" font-family="WenQuanYi Zen Hei, Noto Sans CJK SC, Arial, sans-serif" font-size="27" fill="#F3F5F2" font-weight="700" text-anchor="middle">钳口张开 15.32 mm</text>
+<text x="1350" y="695" font-family="WenQuanYi Zen Hei, Noto Sans CJK SC, Arial, sans-serif" font-size="25" fill="#B7C6C0" font-weight="400" text-anchor="middle">钳口／切割长 18.87 mm</text>
+<text x="1350" y="740" font-family="WenQuanYi Zen Hei, Noto Sans CJK SC, Arial, sans-serif" font-size="25" fill="#B7C6C0" font-weight="400" text-anchor="middle">宽 2.78 mm｜360°</text>
+<rect x="180" y="700" width="460" height="100" rx="16" fill="#193A32" stroke="#68D4AA" stroke-width="3"/>
+<text x="410" y="765" font-family="WenQuanYi Zen Hei, Noto Sans CJK SC, Arial, sans-serif" font-size="28" fill="#68D4AA" font-weight="700" text-anchor="middle">Energy：≤5 mm 血管</text>
+<rect x="690" y="700" width="550" height="100" rx="16" fill="#193A32" stroke="#E9B95E" stroke-width="3"/>
+<text x="965" y="765" font-family="WenQuanYi Zen Hei, Noto Sans CJK SC, Arial, sans-serif" font-size="28" fill="#E9B95E" font-weight="700" text-anchor="middle">Advanced Hemostasis：≤7 mm</text>
+</svg>

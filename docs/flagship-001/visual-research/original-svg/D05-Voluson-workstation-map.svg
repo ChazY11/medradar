@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900">
+<title>Voluson Signature 20｜工作站视觉热点</title>
+<desc>MedRadar 原创非比例示意图。公开事实依据：D05-A002 / D05-A003 / D05-A004 / D05-A007。不包含厂商图片或版权插图。</desc>
+<rect x="0" y="0" width="1600" height="900" rx="0" fill="#102521" stroke="#102521" stroke-width="0"/>
+<text x="70" y="85" font-family="WenQuanYi Zen Hei, Noto Sans CJK SC, Arial, sans-serif" font-size="42" fill="#F3F5F2" font-weight="700" text-anchor="start">Voluson Signature 20｜工作站视觉热点</text>
+<text x="70" y="130" font-family="WenQuanYi Zen Hei, Noto Sans CJK SC, Arial, sans-serif" font-size="25" fill="#B7C6C0" font-weight="400" text-anchor="start">非比例整机示意；配置、探头与接口以目标 IFU 为准</text>
+<line x1="70" y1="160" x2="1530" y2="160" stroke="#68D4AA" stroke-width="3" stroke-dasharray=""/>
+<text x="70" y="850" font-family="WenQuanYi Zen Hei, Noto Sans CJK SC, Arial, sans-serif" font-size="22" fill="#B7C6C0" font-weight="400" text-anchor="start">MedRadar 原创｜非比例示意｜不可用于临床操作或精密加工</text>
+<text x="1530" y="850" font-family="WenQuanYi Zen Hei, Noto Sans CJK SC, Arial, sans-serif" font-size="19" fill="#B7C6C0" font-weight="400" text-anchor="end">依据：D05-A002 / D05-A003 / D05-A004 / D05-A007</text>
+<text x="800" y="205" font-family="WenQuanYi Zen Hei, Noto Sans CJK SC, Arial, sans-serif" font-size="34" fill="#68D4AA" font-weight="700" text-anchor="middle">Voluson Signature 20 工作站</text>
+<rect x="500" y="250" width="600" height="230" rx="12" fill="#0A1715" stroke="#F3F5F2" stroke-width="5"/>
+<rect x="570" y="290" width="460" height="150" rx="4" fill="#1E3E37" stroke="#B7C6C0" stroke-width="2"/>
+<rect x="520" y="500" width="560" height="170" rx="24" fill="#D5DFDB" stroke="#F3F5F2" stroke-width="5"/>
+<rect x="610" y="530" width="380" height="90" rx="10" fill="#233E38" stroke="#B7C6C0" stroke-width="3"/>
+<circle cx="800" cy="580" r="26" fill="#68D4AA" stroke="none" stroke-width="2"/>
+<line x1="650" y1="670" x2="610" y2="790" stroke="#F3F5F2" stroke-width="14" stroke-dasharray=""/>
+<line x1="950" y1="670" x2="990" y2="790" stroke="#F3F5F2" stroke-width="14" stroke-dasharray=""/>
+<line x1="590" y1="790" x2="1010" y2="790" stroke="#F3F5F2" stroke-width="16" stroke-dasharray=""/>
+<circle cx="610" cy="810" r="28" fill="#23302D" stroke="#F3F5F2" stroke-width="4"/>
+<circle cx="990" cy="810" r="28" fill="#23302D" stroke="#F3F5F2" stroke-width="4"/>
+<text x="1130" y="300" font-family="WenQuanYi Zen Hei, Noto Sans CJK SC, Arial, sans-serif" font-size="27" fill="#F3F5F2" font-weight="400" text-anchor="start">显示器</text>
+<line x1="1080" y1="290" x2="1030" y2="290" stroke="#68D4AA" stroke-width="3" stroke-dasharray=""/>
+<text x="1130" y="470" font-family="WenQuanYi Zen Hei, Noto Sans CJK SC, Arial, sans-serif" font-size="27" fill="#F3F5F2" font-weight="400" text-anchor="start">触控与操作区</text>
+<line x1="1080" y1="460" x2="1030" y2="460" stroke="#68D4AA" stroke-width="3" stroke-dasharray=""/>
+<text x="1130" y="640" font-family="WenQuanYi Zen Hei, Noto Sans CJK SC, Arial, sans-serif" font-size="27" fill="#F3F5F2" font-weight="400" text-anchor="start">探头／接口配置相关</text>
+<line x1="1080" y1="630" x2="1030" y2="630" stroke="#68D4AA" stroke-width="3" stroke-dasharray=""/>
+<text x="1130" y="790" font-family="WenQuanYi Zen Hei, Noto Sans CJK SC, Arial, sans-serif" font-size="27" fill="#F3F5F2" font-weight="400" text-anchor="start">移动底座</text>
+<line x1="1080" y1="780" x2="1030" y2="780" stroke="#68D4AA" stroke-width="3" stroke-dasharray=""/>
+<text x="100" y="260" font-family="WenQuanYi Zen Hei, Noto Sans CJK SC, Arial, sans-serif" font-size="30" fill="#68D4AA" font-weight="700" text-anchor="start">可展示热点</text>
+<text x="100" y="330" font-family="WenQuanYi Zen Hei, Noto Sans CJK SC, Arial, sans-serif" font-size="27" fill="#F3F5F2" font-weight="400" text-anchor="start">• Voluson Unity 架构</text>
+<text x="100" y="380" font-family="WenQuanYi Zen Hei, Noto Sans CJK SC, Arial, sans-serif" font-size="27" fill="#F3F5F2" font-weight="400" text-anchor="start">• XDclear 探头</text>
+<text x="100" y="430" font-family="WenQuanYi Zen Hei, Noto Sans CJK SC, Arial, sans-serif" font-size="27" fill="#F3F5F2" font-weight="400" text-anchor="start">• Vscan Air CL 整合</text>
+<text x="100" y="480" font-family="WenQuanYi Zen Hei, Noto Sans CJK SC, Arial, sans-serif" font-size="27" fill="#F3F5F2" font-weight="400" text-anchor="start">• 人体工学调节</text>
+<text x="100" y="570" font-family="WenQuanYi Zen Hei, Noto Sans CJK SC, Arial, sans-serif" font-size="25" fill="#E9B95E" font-weight="400" text-anchor="start">BT27 与基础版身份／MRI 口径分开</text>
+</svg>

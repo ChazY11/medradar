@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900">
+<title>Masimo Root｜前后视与接口索引</title>
+<desc>MedRadar 原创非比例示意图。公开事实依据：D10-A003 / D10-A004 / D10-A005。不包含厂商图片或版权插图。</desc>
+<rect x="0" y="0" width="1600" height="900" rx="0" fill="#102521" stroke="#102521" stroke-width="0"/>
+<text x="70" y="85" font-family="WenQuanYi Zen Hei, Noto Sans CJK SC, Arial, sans-serif" font-size="42" fill="#F3F5F2" font-weight="700" text-anchor="start">Masimo Root｜前后视与接口索引</text>
+<text x="70" y="130" font-family="WenQuanYi Zen Hei, Noto Sans CJK SC, Arial, sans-serif" font-size="25" fill="#B7C6C0" font-weight="400" text-anchor="start">LAB-8425B／9515；最新版 LAB-8425R 仍需补核</text>
+<line x1="70" y1="160" x2="1530" y2="160" stroke="#68D4AA" stroke-width="3" stroke-dasharray=""/>
+<text x="70" y="850" font-family="WenQuanYi Zen Hei, Noto Sans CJK SC, Arial, sans-serif" font-size="22" fill="#B7C6C0" font-weight="400" text-anchor="start">MedRadar 原创｜非比例示意｜不可用于临床操作或精密加工</text>
+<text x="1530" y="850" font-family="WenQuanYi Zen Hei, Noto Sans CJK SC, Arial, sans-serif" font-size="19" fill="#B7C6C0" font-weight="400" text-anchor="end">依据：D10-A003 / D10-A004 / D10-A005</text>
+<text x="800" y="205" font-family="WenQuanYi Zen Hei, Noto Sans CJK SC, Arial, sans-serif" font-size="34" fill="#68D4AA" font-weight="700" text-anchor="middle">Root 9515｜前视、背视与接口事实</text>
+<rect x="200" y="270" width="440" height="420" rx="28" fill="#101817" stroke="#F3F5F2" stroke-width="5"/>
+<rect x="280" y="310" width="280" height="300" rx="8" fill="#17352F" stroke="#B7C6C0" stroke-width="3"/>
+<rect x="960" y="270" width="440" height="420" rx="28" fill="#D4DED9" stroke="#F3F5F2" stroke-width="5"/>
+<circle cx="1180" cy="390" r="45" fill="#929F9B" stroke="none" stroke-width="2"/>
+<text x="420" y="745" font-family="WenQuanYi Zen Hei, Noto Sans CJK SC, Arial, sans-serif" font-size="27" fill="#F3F5F2" font-weight="700" text-anchor="middle">前视：Radical-7 docking＋触控显示</text>
+<text x="1180" y="745" font-family="WenQuanYi Zen Hei, Noto Sans CJK SC, Arial, sans-serif" font-size="27" fill="#F3F5F2" font-weight="700" text-anchor="middle">背视：手柄＋扬声器＋接口区</text>
+<text x="1180" y="480" font-family="WenQuanYi Zen Hei, Noto Sans CJK SC, Arial, sans-serif" font-size="26" fill="#24332F" font-weight="700" text-anchor="middle">接口位置以手册图为准</text>
+<text x="800" y="805" font-family="WenQuanYi Zen Hei, Noto Sans CJK SC, Arial, sans-serif" font-size="26" fill="#68D4AA" font-weight="400" text-anchor="middle">Ethernet×1｜Nurse Call×1｜MOC-9×3｜USB 2.0×2｜Iris RS-232/RJ-45×4</text>
+</svg>

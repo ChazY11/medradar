@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900">
+<title>IntelliVue MX850｜模块与显示连接</title>
+<desc>MedRadar 原创非比例示意图。公开事实依据：D06-A001 / D06-A008 / D06-A010。不包含厂商图片或版权插图。</desc>
+<rect x="0" y="0" width="1600" height="900" rx="0" fill="#102521" stroke="#102521" stroke-width="0"/>
+<text x="70" y="85" font-family="WenQuanYi Zen Hei, Noto Sans CJK SC, Arial, sans-serif" font-size="42" fill="#F3F5F2" font-weight="700" text-anchor="start">IntelliVue MX850｜模块与显示连接</text>
+<text x="70" y="130" font-family="WenQuanYi Zen Hei, Noto Sans CJK SC, Arial, sans-serif" font-size="25" fill="#B7C6C0" font-weight="400" text-anchor="start">866470｜依据 FDA K210906 与官方页面</text>
+<line x1="70" y1="160" x2="1530" y2="160" stroke="#68D4AA" stroke-width="3" stroke-dasharray=""/>
+<text x="70" y="850" font-family="WenQuanYi Zen Hei, Noto Sans CJK SC, Arial, sans-serif" font-size="22" fill="#B7C6C0" font-weight="400" text-anchor="start">MedRadar 原创｜非比例示意｜不可用于临床操作或精密加工</text>
+<text x="1530" y="850" font-family="WenQuanYi Zen Hei, Noto Sans CJK SC, Arial, sans-serif" font-size="19" fill="#B7C6C0" font-weight="400" text-anchor="end">依据：D06-A001 / D06-A008 / D06-A010</text>
+<text x="800" y="205" font-family="WenQuanYi Zen Hei, Noto Sans CJK SC, Arial, sans-serif" font-size="34" fill="#68D4AA" font-weight="700" text-anchor="middle">MX850 系统拓扑</text>
+<rect x="600" y="270" width="400" height="210" rx="20" fill="#17352F" stroke="#68D4AA" stroke-width="4"/>
+<text x="800" y="350" font-family="WenQuanYi Zen Hei, Noto Sans CJK SC, Arial, sans-serif" font-size="34" fill="#F3F5F2" font-weight="700" text-anchor="middle">IntelliVue MX850</text>
+<text x="800" y="405" font-family="WenQuanYi Zen Hei, Noto Sans CJK SC, Arial, sans-serif" font-size="27" fill="#B7C6C0" font-weight="400" text-anchor="middle">22 in｜1920×1080｜16 waves</text>
+<rect x="130" y="280" width="300" height="130" rx="16" fill="#193A32" stroke="#B7C6C0" stroke-width="3"/>
+<text x="280" y="355" font-family="WenQuanYi Zen Hei, Noto Sans CJK SC, Arial, sans-serif" font-size="28" fill="#F3F5F2" font-weight="700" text-anchor="middle">测量模块</text>
+<rect x="130" y="560" width="300" height="130" rx="16" fill="#193A32" stroke="#B7C6C0" stroke-width="3"/>
+<text x="280" y="635" font-family="WenQuanYi Zen Hei, Noto Sans CJK SC, Arial, sans-serif" font-size="28" fill="#F3F5F2" font-weight="700" text-anchor="middle">FMX-4 #1</text>
+<rect x="1170" y="560" width="300" height="130" rx="16" fill="#193A32" stroke="#B7C6C0" stroke-width="3"/>
+<text x="1320" y="635" font-family="WenQuanYi Zen Hei, Noto Sans CJK SC, Arial, sans-serif" font-size="28" fill="#F3F5F2" font-weight="700" text-anchor="middle">FMX-4 #2</text>
+<rect x="1170" y="280" width="300" height="130" rx="16" fill="#193A32" stroke="#B7C6C0" stroke-width="3"/>
+<text x="1320" y="355" font-family="WenQuanYi Zen Hei, Noto Sans CJK SC, Arial, sans-serif" font-size="28" fill="#F3F5F2" font-weight="700" text-anchor="middle">Active Display／XDS</text>
+<line x1="280" y1="410" x2="280" y2="550" stroke="#68D4AA" stroke-width="4" stroke-dasharray=""/><path d="M 280 550 l -18 -10 M 280 550 l -18 10" stroke="#68D4AA" stroke-width="4" fill="none"/>
+<line x1="430" y1="625" x2="590" y2="625" stroke="#68D4AA" stroke-width="4" stroke-dasharray=""/><path d="M 590 625 l -18 -10 M 590 625 l -18 10" stroke="#68D4AA" stroke-width="4" fill="none"/>
+<line x1="1010" y1="625" x2="1170" y2="625" stroke="#68D4AA" stroke-width="4" stroke-dasharray=""/><path d="M 1170 625 l -18 -10 M 1170 625 l -18 10" stroke="#68D4AA" stroke-width="4" fill="none"/>
+<line x1="1170" y1="410" x2="1010" y2="410" stroke="#68D4AA" stroke-width="4" stroke-dasharray=""/><path d="M 1010 410 l -18 -10 M 1010 410 l -18 10" stroke="#68D4AA" stroke-width="4" fill="none"/>
+<text x="800" y="720" font-family="WenQuanYi Zen Hei, Noto Sans CJK SC, Arial, sans-serif" font-size="27" fill="#E9B95E" font-weight="400" text-anchor="middle">两个 FMX-4 → 最多 8 个模块槽；旧 FMS-4／FMS-8 不在该替代关系内</text>
+<text x="800" y="775" font-family="WenQuanYi Zen Hei, Noto Sans CJK SC, Arial, sans-serif" font-size="25" fill="#B7C6C0" font-weight="400" text-anchor="middle">不表示端口在机壳上的真实位置；背面图仍缺失</text>
+</svg>
