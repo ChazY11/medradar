@@ -194,3 +194,8 @@ def test_round94_evidence_grade_summary():
 def test_round95_evidence_empty_state():
     html=F.product_html(F._load('FARAWAVE-01'))
     assert 'fp-src-empty' in html and '未找到匹配的证据' in html
+
+
+def test_round96_active_sidebar_section_highlight():
+    html=F.product_html(F._load('FARAWAVE-01'))
+    assert 'IntersectionObserver' in html and ".fp-side a.active" in html
