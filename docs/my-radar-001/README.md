@@ -48,6 +48,11 @@
 
 - 001B `TECH_DOMAINS` 由 11 增至 19（新增 8 域/25 子技术）；生产 622 行样本 domain_any 35.53% → 46.62%，tech_any 5.47% → 18.33%；001B 测试 8 项、001A 测试 26 项全部通过。
 
+## 第 29 轮新增
+
+- 新增 8 域生产样本命中抽检；001B canonical 31 类事件经 #1546 修结果误标，本轮再修 status_change 优先于 started；真实 622 行 `clinical_trial_results` 10、`clinical_trial_started` 111、`clinical_trial_status_change` 2。
+- 001B 测试 12 项、001A 26 项全部通过。
+
 ## 当前企业覆盖
 
 - curated 76 家（含生产 daily 高频商业企业）+ 自动合并 `config/companies_device.json`（51 家）后共 **109 家 canonical 企业**。
