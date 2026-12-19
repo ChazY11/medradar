@@ -29,7 +29,8 @@
       ],
       "dossier_path": "docs/flagship-001/02-MICRA-AV2/README.md",
       "structured_data_path": "docs/data/flagship/02-MICRA-AV2.json",
-      "clinical_evidence_status": "no AV2-specific published clinical study established; SAPACT HTA snippet says evidence from earlier Micra models; ongoing NCT07356505/NCT07344961"
+      "clinical_evidence_status": "no AV2-specific published clinical study established; SAPACT HTA snippet says evidence from earlier Micra models; ongoing NCT07356505/NCT07344961",
+      "postmarket_summary": "MAUDE brand total 3438 (Death 200/Injury 1358/Malfunction 1880); no AV2 implant-specific recall found; SmartSync software Z-2127/2128 involves Micra VR2 AV2 application"
     },
     {
       "id": "03",
