@@ -190,7 +190,7 @@
       "source_ids": [
         "G07"
       ],
-      "page": 13,
+      "page": 17,
       "grade": "C"
     },
     {
@@ -432,7 +432,7 @@
   "presentation_tiers": {
     "executive_30s": "GE Voluson Signature 20：高端妇产超声，K233692于2024-03-07清除，XDclear单晶探头+Voluson Unity+SonoLyst/fetalHS AI工具；没有独立临床验证，BT27与基础版MRI状态不同，AI效率宣称需标注厂商声明。",
     "technical_5min": "讲清系统定位（Track3、3D/4D、DICOM）、成像模式清单、探头表（C1-6/C2-9/C1-5/11L/RAB6）、影像功能（Radiantflow/Augment/SlowflowHD/Shadow Reduction）、AI工具、K233692 PCCP更正、MAUDE/召回边界和版本MRI冲突。",
-    "deep_20min": "在5分钟上展开：K233692 11页结构、510(k)与PCCP行政更正、K262393后续、官方宣传册的厂商声明与证据等级、探头参数、缺少同行评议验证、采购D级线索、未知项与产品级验证计划。"
+    "deep_20min": "在5分钟上展开：K233692 11页结构、510(k)与PCCP行政更正、K262393后续、官方宣传册的厂商声明与证据等级、探头参数、缺少同行评议验证、采购D级线索、未知项与产品级验证计划。 完整深读见 docs/flagship-001/05-VOLUSON-SIGNATURE-20/deep-read-20min.md"
   },
   "unknowns": [
     "完整GE Signature 20 IFU/技术数据原文页码（越南MOH镜像403）",
