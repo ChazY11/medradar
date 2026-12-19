@@ -1,11 +1,17 @@
 #!/usr/bin/env python3
-"""行业媒体 RSS → 线索事件 → 事件库。
+"""线索车道 RSS → 线索事件 → 事件库。**两条登记表，一个扫描器**：
+
+* 行业媒体（`news_rss.FEEDS`，证据 `source_type=media_rss`）——报道「别人已经披露的事」；
+* 企业自己的新闻中心（`company_ir.FEEDS`，证据 `source_type=company_ir`）——第一条披露本身。
 
 用法：
     python tools/ops/scan_news_leads.py --store /srv/medradar/data/radar/radar.db
     python tools/ops/scan_news_leads.py --dry          # 只看抽到哪些线索
 
-线索与事实的区别写在 schema 里：媒体标题的置信度上限 0.5，且 `event_date` 是**报道日**而不是交易发生日。
+为什么两条登记表共用一个扫描器：第二条只用同一个解析器与同一张动词表，另写一份只会是第二份会悄悄漂移的实现
+（`company_ir.py` 的模块注释里写了同样的理由）。`source_id` 分别是 `news_*` 与 `ir_*`，账本与延迟统计仍分得开。
+
+线索与事实的区别写在 schema 里：两边的置信度上限都是 0.5，且 `event_date` 是**披露日**而不是交易发生日。
 """
 from __future__ import annotations
 
@@ -15,7 +21,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
-from medradar.intelligence.events import news_rss  # noqa: E402
+from medradar.intelligence.events import company_ir, news_rss  # noqa: E402
 from medradar.intelligence.events.schema import dedupe, link_deal_states  # noqa: E402
 
 
@@ -29,6 +35,28 @@ def tally(bucket: dict[str, int], outcome: str) -> dict[str, int]:
     """
     bucket[outcome] = bucket.get(outcome, 0) + 1
     return bucket
+
+
+def collect_all() -> tuple[list, dict[str, str]]:
+    """两条线索登记表一起收，失败原因合并成一个字典。
+
+    合并而不是二选一：只跑 `news_rss` 的版本会让企业新闻中心「配了地址、从没跑过」，账本里看不出这一路存在。
+    一个登记表整条挂掉不影响另一条——失败原因照实写在 `failures` 里，不当作覆盖。
+    """
+    events, failures = news_rss.collect()
+    ir_events, ir_failures = company_ir.collect()
+    return events + ir_events, {**failures, **ir_failures}
+
+
+def split_registries(events: list) -> tuple[int, int]:
+    """（行业媒体条数, 企业新闻中心条数）。按 `source_id` 分，不另记标记键。
+
+    跑这一行的目的是让「企业这一路到底有没有出东西」看得见：0 条和没跑长一个样，所以数字必须打出来。
+    分法问 `company_ir.is_company_ir()`（即 `ir_*` 是否在 `company_ir.FEEDS` 里），与证据的
+    `source_type` 同源，不会和登记表漂移。
+    """
+    ir = sum(1 for event in events if company_ir.is_company_ir(event.extra.get("feed")))
+    return len(events) - ir, ir
 
 
 def describe(bucket: dict[str, int]) -> str:
@@ -45,8 +73,9 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--dry", action="store_true", help="只打印，不写库")
     args = parser.parse_args(argv)
 
-    events, failures = news_rss.collect()
-    print(f"  取到线索 {len(events)} 条")
+    events, failures = collect_all()
+    media_count, ir_count = split_registries(events)
+    print(f"  取到线索 {len(events)} 条（行业媒体 {media_count} · 企业新闻中心 {ir_count}）")
     for source_id, why in failures.items():
         print(f"    ! {source_id} 不可用：{why}")
 

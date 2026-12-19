@@ -31,6 +31,12 @@ STEP_OF_SOURCE: dict[str, str] = {
     "news_prnews_health": "news",
     "news_medtechdive": "news",
     "news_medcity": "news",
+    # 企业新闻中心（`company_ir.py`）与行业媒体走**同一个扫描器**（`scan_news_leads.py`），
+    # 因此也骑 `news` 这一步：账本里没有单独的 `company_ir` 行，别去找。
+    "ir_bostonscientific": "news",
+    "ir_medtronic": "news",
+    "ir_abbott": "news",
+    "ir_jnj": "news",
     "news_devicetalks": "rss_media",
     "news_mpo": "rss_media",
     "news_odt": "rss_media",
