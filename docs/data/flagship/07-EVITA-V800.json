@@ -115,6 +115,22 @@
       "publisher": "Dräger (vendor)",
       "grade": "C",
       "note": "Snippet: VT adults 100-3000 mL, pediatric 20-300 mL, neonates 2-100 mL"
+    },
+    {
+      "id": "V06",
+      "title": "openFDA MAUDE Evita V800 summary",
+      "url": "https://api.fda.gov/device/event.json?search=device.brand_name:%22Evita%20V800%22",
+      "publisher": "FDA openFDA",
+      "grade": "B",
+      "note": "Injury 15, Malfunction 152, Death 0; brand-level; sample100 models 8422500 34/NA54"
+    },
+    {
+      "id": "V07",
+      "title": "openFDA Recall Z-1691-2021 Evita V800 software correction",
+      "url": "https://api.fda.gov/device/recall.json?search=product_res_number:%22Z-1691-2021%22&limit=1",
+      "publisher": "FDA openFDA",
+      "grade": "A",
+      "note": "cfres187114/res87819; 8422500; software design; restart/FiO2 alarms/SmartCare PS; Terminated; 18 units; initiated 2021-04-16"
     }
   ],
   "open_items": [
@@ -142,5 +158,48 @@
       "source": "MAUDE/recalls/patents/competitors",
       "status": "not_yet_retrieved"
     }
-  ]
+  ],
+  "postmarket": {
+    "maude": {
+      "query": "device.brand_name:\"Evita V800\"",
+      "total": 167,
+      "event_type": {
+        "Injury": 15,
+        "Malfunction": 152,
+        "Death": 0
+      },
+      "sample_100": {
+        "event_type": {
+          "Malfunction": 89,
+          "Injury": 11
+        },
+        "models": {
+          "8422500": 34,
+          "NA": 54,
+          "empty": 11
+        }
+      },
+      "caveat": "brand-level not incidence/failure rate; sample100 only; Death query no matches"
+    },
+    "recalls": [
+      {
+        "number": "Z-1691-2021",
+        "cfres_id": "187114",
+        "res_event_number": "87819",
+        "product": "Critical Care Ventilator, Catalog Number 8422500: Evita V800",
+        "reason": "Three separate and unrelated software problems in Evita V600/V800 and Babylog VN600/VN800: (1) restart of ventilation unit; (2) incorrect FiO2 high and FiO2 low alarms; (3) SmartCare/PS suspends weaning",
+        "root_cause": "Software design",
+        "status": "Terminated",
+        "initiated": "2021-04-16",
+        "action": "Urgent Medical Device Correction notice via letter April 2021",
+        "code": "All lots/serial numbers manufactured from 2019-01-01 to 2019-03-31 (FDA text has typo 3/31201)",
+        "distribution": "US nationwide in PA, TX, MD, FL, TX, WA, MS, NY",
+        "quantity": "18 units"
+      }
+    ],
+    "sources": [
+      "V06",
+      "V07"
+    ]
+  }
 }

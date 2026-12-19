@@ -189,7 +189,8 @@
         "specific Ventilator configuration/REF/UDI",
         "software version",
         "clinical/technical evidence"
-      ]
+      ],
+      "postmarket_summary": "MAUDE brand Evita V800 167 (Injury15/Malfunction152/Death0); recall Z-1691-2021 software design (restart/FiO2 alarms/SmartCare PS), 18 units, Terminated"
     },
     {
       "id": "08",
