@@ -83,3 +83,9 @@ def test_round65_evidence_return_to_claim_and_hash_details():
     html=F.product_html(F._load('FARAWAVE-01'))
     assert 'data-back-claim' in html and '返回上一结论' in html
     assert 'openHashDetails' in html and 'hashchange' in html
+
+
+def test_round66_nested_anchor_reveals_hidden_section():
+    html=F.product_html(F._load('FARAWAVE-01'))
+    assert "classList.contains('fp-section')" in html
+    assert 'parentElement' in html
