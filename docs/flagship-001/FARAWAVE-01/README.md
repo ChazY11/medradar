@@ -212,3 +212,7 @@ openFDA MAUDE 宽口径 device.brand_name:FARAWAVE 查询时点 total = **5,665*
 
 ## 2026-12-19 更新：原版IFU标签摘录
 - P230030C PAF适应证、18+成人人群、6类禁忌、关键警告/注意事项已摘录；S007持续AF标签仍属独立增补文件。详见 ifu-label-extract.md。
+
+
+## 2026-12-19 更新：S007 标签对比
+- P230030S007D：新增持续AF（episode duration <1年，PVI+后壁隔离）；目标人群改为18+ adult cardiac arrhythmia patients；6类禁忌一致；新增LAPW操作章节与ADVANTAGE Phase1。详见 s007-label-comparison.md。
