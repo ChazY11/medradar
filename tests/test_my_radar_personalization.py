@@ -156,3 +156,27 @@ def test_existing_company_register_is_merged_without_losing_time_bounds():
     c = e.classify({'title': 'Covidien recalls surgical device', 'published_at': '2020-01-01'})
     assert c['company_ids'] == ['covidien']
     assert 'medtronic' not in c['company_ids']
+
+
+def test_profile_validation_defaults_and_product_registry():
+    from medradar.myradar import normalize_profile, default_profile, role_defaults, merge_profile, ProfileError
+    e = engine()
+    p = default_profile('algorithm_engineer', e.catalogs)
+    assert p['role_id'] == 'algorithm_engineer' and p['company_ids'] == []
+    rd = role_defaults('algorithm_engineer', e.catalogs)
+    assert 'artificial_intelligence' in rd['default_technologies']
+    p2 = normalize_profile({'profile_id':'u1','company_ids':['philips','philips'],'domain_ids':['patient_monitoring'],'technology_ids':['medical_sensors'],'event_type_preferences':{'paper_publication':'prioritize'}}, e.catalogs)
+    assert p2['company_ids'] == ['philips']
+    p3 = merge_profile(p2, {'event_type_preferences': {'paper_publication':'normal'}}, e.catalogs)
+    assert p3['event_type_preferences']['paper_publication'] == 'normal'
+    for bad in ({'company_ids':['not_a_company']}, {'domain_ids':['nope']}, {'event_type_preferences':{'nope':'prioritize'}}, {'event_type_preferences':{'paper_publication':'urgent'}}, {'role_id':'nope'}):
+        try:
+            normalize_profile(bad, e.catalogs); raise AssertionError('expected ProfileError')
+        except ProfileError:
+            pass
+    c = e.classify({'title':'510(k) clearance K123 device', 'product_codes':['DRS']})
+    assert c['product_codes'] == ['DRS']
+    assert c['product_family_ids'] == ['mon_patient']
+    assert c['product_family_matches'][0]['category'] == '患者监护'
+    c2 = e.classify({'title':'device', 'product_code':'DPS'})
+    assert c2['product_family_ids'] and c2['product_family_matches'][0]['catalog_name_zh'] == '心电图机'

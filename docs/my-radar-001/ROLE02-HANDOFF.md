@@ -10,10 +10,16 @@
 - `config/my_radar/event_types.json`：31 个标准事件类型及 510k/PMA/专利/试验/不良事件消歧规则。
 - `config/my_radar/role_templates.json`：15 个岗位默认模板（可被用户显式设置覆盖）。
 - `config/my_radar/products.json`：10 个旗舰产品别名映射（首版）。
-- `medradar/myradar/`：`Catalogs` 加载器、`classify_event()`、`personalize_event()`、`build_feed()`、`dedupe_events()`、`PersonalizationEngine`。
+- `medradar/myradar/`：`Catalogs` 加载器、`classify_event()`、`personalize_event()`、`build_feed()`、`dedupe_events()`、`PersonalizationEngine`、`profile.py`（normalize/default/role_defaults/merge；未知 ID fail-closed）。
 - `tests/test_my_radar_personalization.py`：12 项规则/场景/边界测试。
 - `tools/my_radar_evaluate.py`：真实样本只读评估脚本。
 - `docs/my-radar-001/BASELINE.md`、`DATA-CONTRACT-v1.md`、`EVALUATION.md`。
+
+## 产品与 profile 对接
+
+- 复用现有 `config/product_families.json`（204 家族、7097 产品码）与 `product_catalog_zh.json`（2740 个产品码中文名）；事件若带 `product_codes`/`product_code`/`device_product_code`，自动输出 `product_codes`、`product_family_ids`、`product_family_matches`。
+- 工程保存 profile 前调用 `normalize_profile()`，未知 ID 返回 `ProfileError`（类似现有 watchlist 拼写保护），不要静默扩大为全量 feed。
+- 岗位模板用 `role_defaults()` 展示默认建议；用户显式事件偏好覆盖模板。
 
 ## 工程接口建议（首版）
 

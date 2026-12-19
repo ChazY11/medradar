@@ -46,6 +46,7 @@ class Catalogs:
         self.roles = self._load('role_templates.json').get('roles', [])
         self.products = self._load('products.json').get('products', [])
         self._merge_existing_company_register()
+        self._load_product_registry()
         self.by_company = {c['canonical_company_id']: c for c in self.companies}
         self.by_domain = {d['id']: d for d in self.domains}
         self.by_tech = {t['id']: t for t in self.technologies}
@@ -59,6 +60,42 @@ class Catalogs:
         self._tech_terms = self._build_tech_terms()
 
 
+
+    def _load_product_registry(self) -> None:
+        """Reuse existing product_families + product_catalog_zh for structured product-code resolution."""
+        self.product_families = []
+        self.product_family_by_code = {}
+        self.product_catalog_zh = {}
+        families_path = self.root.parent / 'product_families.json'
+        catalog_path = self.root.parent / 'product_catalog_zh.json'
+        try:
+            if families_path.exists():
+                self.product_families = json.loads(families_path.read_text(encoding='utf-8')).get('families', [])
+            if catalog_path.exists():
+                self.product_catalog_zh = json.loads(catalog_path.read_text(encoding='utf-8'))
+        except Exception:
+            self.product_families = []; self.product_catalog_zh = {}
+        for fam in self.product_families:
+            for code in fam.get('codes') or []:
+                self.product_family_by_code[str(code).upper()] = {'family_id': fam.get('id'), 'family_name_zh': fam.get('name_zh'), 'family_name_en': fam.get('name_en'), 'category': fam.get('category')}
+
+    def resolve_product_codes(self, codes: Any) -> list[dict[str, Any]]:
+        if codes is None: return []
+        if isinstance(codes, str): raw = re.split(r'[\s,;/]+', codes)
+        elif isinstance(codes, (list, tuple, set)): raw = [str(x) for x in codes]
+        else: return []
+        out = []
+        for code in raw:
+            c = str(code or '').strip().upper()
+            if not c: continue
+            fam = self.product_family_by_code.get(c) or {}
+            cat = self.product_catalog_zh.get(c) if isinstance(self.product_catalog_zh, dict) else None
+            out.append({'product_code': c, 'family_id': fam.get('family_id'), 'family_name_zh': fam.get('family_name_zh'), 'family_name_en': fam.get('family_name_en'), 'category': fam.get('category'), 'catalog_name_zh': (cat or {}).get('name_zh') if isinstance(cat, dict) else None, 'provenance': 'structured_product_code', 'resolved': bool(fam.get('family_id'))})
+        seen = set(); uniq = []
+        for item in out:
+            k = item['product_code']
+            if k not in seen: seen.add(k); uniq.append(item)
+        return uniq
     def _merge_existing_company_register(self) -> None:
         """Reuse config/companies_device.json as an alias/company source without losing MY-RADAR time bounds."""
         path = self.root.parent / 'companies_device.json'
@@ -119,6 +156,10 @@ class Catalogs:
         register = self.root.parent / 'companies_device.json'
         if register.exists():
             h.update(b'companies_device.json'); h.update(register.read_bytes())
+        for extra in ('product_families.json', 'product_catalog_zh.json'):
+            ep = self.root.parent / extra
+            if ep.exists():
+                h.update(extra.encode()); h.update(ep.read_bytes())
         return h.hexdigest()
 
     def _build_company_aliases(self) -> list[tuple[str, str, str]]:

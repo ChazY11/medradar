@@ -36,6 +36,7 @@
 | `company_match_types` | object | `{company_id: direct|mentioned_only}`；直接角色才进入 `company_ids` |
 | `company_matches` | object[] | 每个匹配含 `matched_alias/role/basis/confidence`，供前端解释 |
 | `product_ids`, `product_matches` | string[] / object[] | 旗舰产品主表命中；带 matched_alias 与 provenance |
+| `product_codes`, `product_family_ids`, `product_family_matches` | string[] / arrays | 复用现有 product_families/product_catalog_zh 解析结构化产品码；带 family_id/family_name_zh/catalog_name_zh/provenance；未提供产品码时为空 |
 | `domain_ids`, `explicit_domain_ids`, `inferred_domain_ids`, `domain_matches` | arrays | 领域与子方向；`domain_matches.provenance` 区分 `explicit` 与 `inferred_from_company` |
 | `technology_ids`, `technology_matches` | arrays | 跨产品技术标签；带匹配词与 provenance |
 | `event_type_ids`, `event_type_confidence`, `event_type_evidence` | array/float/string | 标准化事件类型（主类型在数组首位）与证据 |
@@ -50,6 +51,13 @@
 | `facts`, `analysis`, `unknowns` | object[]/string[] | 原文事实、系统分析、仍待核实项分离 |
 | `is_personal`, `is_discovery`, `filtered_out_reason`, `personal_excluded_reason`, `hard_filtered` | bool/string | 个人/发现/过滤状态；`hard_filtered=true` 为不感兴趣/屏蔽词，硬排除 |
 | `global_safety_reason_zh` | string(optional) | 独立全局安全提示原因；不伪装个人命中 |
+
+## 2.1 profile 校验模块（新增，可直接调用）
+
+- `normalize_profile(profile, catalogs)`：校验未知企业/领域/技术/产品/事件类型/岗位 ID，重复去重，事件偏好仅允许 `must_follow|prioritize|normal|not_interested`；未知 ID 抛 `ProfileError`，避免拼写错误扩大订阅范围。
+- `default_profile(role_id, catalogs)`：只设岗位，其余用户显式字段为空；岗位默认值由引擎按模板处理。
+- `role_defaults(role_id, catalogs)`：供前端展示岗位默认建议。
+- `merge_profile(base, overrides, catalogs)`：显式覆盖并重新校验。
 
 ## 3. 用户画像输入（`profile`）
 
