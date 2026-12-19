@@ -9,8 +9,6 @@ import re
 from pathlib import Path
 from urllib.parse import quote
 from typing import Any
-from fastapi import APIRouter, Query
-from fastapi.responses import HTMLResponse, RedirectResponse
 
 SLUGS = {
     "FARAWAVE-01": "farawave-31mm",
@@ -477,7 +475,9 @@ def redirect_for_device_query(query: str) -> str | None:
         return "/flagship?q=farawave-31mm"
     return None
 
-def register(router: APIRouter) -> None:
+def register(router: Any) -> None:
+    from fastapi import Query
+    from fastapi.responses import HTMLResponse, RedirectResponse
     @router.get("/flagship", response_class=HTMLResponse)
     def flagship_index(q: str = Query("", max_length=120)) -> Any:
         return HTMLResponse(index_html(q=q))
