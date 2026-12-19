@@ -447,3 +447,9 @@ def test_recent_companies_chips():
     js = mr.SCRIPT
     for token in ['mr-co-recent', 'data-recent-co', '最近选择：', 'b.dataset.recentCo', 'selectedToggle(panel.draft.selected_company_ids,_rid']:
         assert token in js, token
+
+
+def test_ignored_restore_controls():
+    js = mr.SCRIPT
+    for token in ['mr-sec-ignored', 'data-ignored-restore', '恢复全部不感兴趣', '已隐藏 ', 'panel.draft.ignored_event_ids=[]', '(prefs.ignored_event_ids||[]).indexOf(item.id)>=0']:
+        assert token in js, token
