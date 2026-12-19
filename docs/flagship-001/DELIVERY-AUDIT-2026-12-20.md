@@ -51,3 +51,11 @@
 2. ROLE02：评估是否需要将主 JSON 迁移到 SCHEMA.md v0.1 的 28 节（当前 W002 警告），或将 research-package 作为正式页面数据源。
 3. 研究侧：优先补各产品 unknowns 中的关键缺页、独立临床/工程验证与专利/竞品同口径矩阵；所有补证走 A/B/C/D/E 等级与页级/章节级出处。
 4. 继续执行双人独立 100 条标注与正式精确率统计（尚未完成）。
+
+## 6. 20 分钟深读稿覆盖（第 67 轮）
+
+- 已合入 9 份非 FARAWAVE 产品的真实深读稿（docs/flagship-001/<产品>/deep-read-20min.md）：
+  - 02-MICRA-AV2、03-TRICLIP-G4、04-EVOQUE、05-VOLUSON-SIGNATURE-20、06-INTELLIVUE-MX850、07-EVITA-V800、08-HUGO-RAS、09-HARMONIC-1100、10-MASIMO-ROOT。
+- FARAWAVE-01 已有上线互动产品页（含既有深读展示），构成第 10 款的展示层。
+- 最新 main 重跑证据门：35 文件，**0 fail，24 warn**（W002×10、W003×10、W004×4）。未新增 fail。
+- 本轮仅补深读稿与来源映射；页面接入/发布仍由 ROLE03 决定。
