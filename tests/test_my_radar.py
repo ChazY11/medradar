@@ -616,3 +616,9 @@ def test_discovery_reduce_keyword_no_false_mute():
     assert 'targets=(it.domain_ids||[]).slice(0,1)' not in js
     for token in ["eff.domains.forEach(function(id){if(_md.indexOf(id)<0&&item.domain_ids.indexOf(id)>=0)", "eff.tech.forEach(function(id){if(_md.indexOf(id)<0&&item.tech_ids.indexOf(id)>=0)"]:
         assert token in js, token
+
+
+def test_keyword_hint_limits_and_duplicate_feedback():
+    js = mr.SCRIPT
+    for token in ['最多 50 个，每个最长 60 字', "if(panel.draft.selected_keywords.indexOf(_kv)>=0){toast('该关键词已存在');return;}", "if(panel.draft.selected_keywords.length>=MR_LIMITS.selected_keywords){toast('自定义关键词最多 '+MR_LIMITS.selected_keywords+' 个');return;}"]:
+        assert token in js, token
