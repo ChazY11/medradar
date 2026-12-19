@@ -10,9 +10,9 @@
 | 05-VOLUSON-SIGNATURE-20 | 是(alias_exact) | 6 (6) | 3 | 0 | 有 | 10 | 6/2/7 | 8 |
 | 06-INTELLIVUE-MX850 | 是(udi_di) | 5 (5) | 0 | 0 | 有 | 9 | 6/1/7 | 8 |
 | 07-EVITA-V800 | 是(udi_di) | 8 (8) | 6 | 0 | 有 | 8 | 6/1/6 | 11 |
-| 08-HUGO-RAS | 是(alias_exact) | 9 (9) | 0 | 0 | 无 | 0 | 0/0/6 | 3 |
-| 09-HARMONIC-1100 | 是(alias_exact) | 7 (7) | 2 | 0 | 无 | 0 | 0/0/8 | 4 |
-| 10-MASIMO-ROOT | 是(alias_exact) | 4 (4) | 0 | 0 | 无 | 0 | 6/1/7 | 5 |
+| 08-HUGO-RAS | 是(alias_exact) | 9 (9) | 2 | 0 | 有 | 6 | 0/0/6 | 5 |
+| 09-HARMONIC-1100 | 是(alias_exact) | 8 (8) | 4 | 0 | 有 | 7 | 0/0/8 | 7 |
+| 10-MASIMO-ROOT | 是(alias_exact) | 6 (6) | 2 | 0 | 有 | 7 | 6/1/7 | 10 |
 | FARAWAVE-01 | 是(udi_di) | 29 (29) | 21 | 15 | 有 | 12 | 10/3/0 | 26 |
 
 ## 逐款细节
@@ -68,25 +68,25 @@
 ### 08-HUGO-RAS — Medtronic Hugo RAS 机器人辅助手术系统
 - 身份解析：true（alias_exact）；查询 Hugo RAS
 - 来源：9 条（带URL 9）；来源类型分布：{"unknown":9}
-- 研究包：尚无研究包；媒体资产 0
+- 研究包：{"schema":"flagship-002.research-package.v1","fda_documents":2,"engineering_verification":3,"rd_questions":3,"boundaries":5}；媒体资产 6
 - 不确定项：unknowns=0, conflicts=0, open_items=6, status=system components and selected UDI locked; initial system-level dossier; clinical/bench/postmarket pending
-- 前端可读：clinical_trials, maude, sources
+- 前端可读：clinical_trials, maude, media_index, research_package, sources
 - API：/api/radar/flagship?query=Hugo RAS · /api/devices/Hugo RAS
 
 ### 09-HARMONIC-1100 — Ethicon HARMONIC 1100 超声剪
 - 身份解析：true（alias_exact）；查询 HARMONIC 1100
-- 来源：7 条（带URL 7）；来源类型分布：{"unknown":7}
-- 研究包：尚无研究包；媒体资产 0
+- 来源：8 条（带URL 8）；来源类型分布：{"unknown":8}
+- 研究包：{"schema":"flagship-002.research-package.v1","fda_documents":1,"engineering_verification":3,"rd_questions":3,"boundaries":5}；媒体资产 7
 - 不确定项：unknowns=0, conflicts=0, open_items=8, status=specific models/UDI and 510k locked; official-page snippets recorded; full IFU pending
-- 前端可读：fda_documents, maude, original_pdfs, sources
+- 前端可读：data_conflicts, fda_documents, maude, media_index, original_pdfs, research_package, sources
 - API：/api/radar/flagship?query=HARMONIC 1100 · /api/devices/HARMONIC 1100
 
 ### 10-MASIMO-ROOT — Masimo Root 多参数患者监护平台
 - 身份解析：true（alias_exact）；查询 Root / Root™
-- 来源：4 条（带URL 4）；来源类型分布：{"unknown":4}
-- 研究包：尚无研究包；媒体资产 0
+- 来源：6 条（带URL 6）；来源类型分布：{"unknown":6}
+- 研究包：{"schema":"flagship-002.research-package.v1","fda_documents":1,"engineering_verification":3,"rd_questions":3,"boundaries":5}；媒体资产 7
 - 不确定项：unknowns=6, conflicts=1, open_items=7, status=models/UDI and 510k locked; initial dossier; configuration-specific 20-dim evidence pending
-- 前端可读：conflicts, maude, regulatory, sources, unknowns
+- 前端可读：conflicts, data_conflicts, fda_documents, maude, media_index, original_pdfs, regulatory, research_package, sources, unknowns
 - API：/api/radar/flagship?query=Root / Root™ · /api/devices/Root / Root™
 
 ### FARAWAVE-01 — Boston Scientific FARAWAVE 1.0 脉冲电场消融导管（31 mm）
@@ -99,9 +99,10 @@
 
 ## 口径冲突已记录
 
-- PORTFOLIO.json 中 FARAWAVE row 的 `maude` 仍为 `not extracted`，与专项档案 postmarket_maude（broad=5665 / 31mm=862 / udi_exact=21）冲突。统一服务以专项档案为准，并在 payload `data_conflicts`、scope_notes 与 HTML 对账块中保留冲突，不回退组合索引占位。
+- PORTFOLIO.json 中 FARAWAVE row 的 `maude` 仍为 `not extracted`，与专项档案（broad=5665 / 31mm=862 / udi_exact=21）冲突；以专项为准并保留 `data_conflicts`。
 
-## 口径说明
+## 状态
 
-- 身份解析结果由统一服务按 UDI/REF/PMA/品牌查询复算；研究包/媒体索引存在性取决于当前仓库文件，未存在不伪造。
-- 本审计不包含生产部署状态；生产发布由 ROLE03 负责。
+- 10/10 款均已具备 research-package-v1 + media-index（2026-12-19 20:56 CST）。
+- #1472、#1481、#1482、#1477 已合并进 main；生产部署仍 338a80d9（待 ROLE03 部署）。
+
