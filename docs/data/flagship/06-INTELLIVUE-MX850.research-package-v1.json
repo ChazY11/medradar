@@ -1,0 +1,466 @@
+{
+  "schema": "flagship-002.research-package.v1",
+  "contract_compatibility": {
+    "contract_version": "flagship-001.contract.v1",
+    "ui_schema": "flagship-001.ui.v1",
+    "note": "Additive research package for Philips IntelliVue MX850"
+  },
+  "product_id": "FLAGSHIP-001-06",
+  "slug": "intellivue-mx850",
+  "generated_at": "2026-12-19T12:45:00Z",
+  "title_zh": "Philips IntelliVue MX850 床旁患者监护仪",
+  "title_en": "Philips IntelliVue MX850 Bedside Patient Monitor",
+  "executive_summary_zh": "Philips IntelliVue MX850 是22英寸1920×1080床旁监护仪（866470，MHX），支持最多8模块槽与2台独立显示；K210906表明其为MX800软硬件演进，报警管理与网络安全是核心风险，Z-0870-2026因未报警风险涉及全部序列号1,913,441台。",
+  "technical_intro_zh": [
+    "IntelliVue MX850 是飞利浦 Bedside Patient Monitor（型号866470，Product Code MHX），22英寸光学贴合 LCD TFT 宽屏，1920×1080，投射电容触摸（pCAP）。它从外部测量模块与 IntelliVue 4-Slot Module Rack FMX-4 获取多种生理信号，显示测量值、波形与趋势，生成生理/技术报警，支持数据记录与患者数据管理。K210906 summary 说明 MX750/MX850/FMX-4 是由已上市 MX800/FMS-4 经硬件与软件修改形成的型号；修改包括新电子元件、GUI调整、Electronic Strip Recording、Remote Applications支持HTML5/PDF，预期用途未改变。",
+    "标准接口：100BaseT LAN、RS232、4个USB、护士呼叫继电器、模拟ECG同步输出、2个MSL连接器（可接两个 FMX-4 模块架，最多8槽位）；显示屏前方内置RFID Contactless ID and Communication模块。标签显示 MR Unsafe、非无菌、非single-use、Rx；具体测量模块清单与完整IFU参数需GE/Philips原文核实。"
+  ],
+  "identity": {
+    "manufacturer": "Philips Medizin Systeme Böblingen GmbH",
+    "brand": "IntelliVue Patient Monitor MX850",
+    "model_510k": "866470",
+    "udi_di": "00884838070790",
+    "udi_model_string": "IntelliVue Patient Monitor MX850",
+    "product_code": "MHX",
+    "k_numbers": [
+      "K210906",
+      "K231671",
+      "K221348",
+      "K251702"
+    ],
+    "k210906_regulation": "21 CFR 870.1025 Arrhythmia Detector and Alarm; Class II",
+    "company_udi": "Philips Medizin Systeme Böblingen GmbH",
+    "udi_public_version": "2024-12-20",
+    "mri": "MR Unsafe",
+    "sterile": false,
+    "single_use": false,
+    "rx": true
+  },
+  "key_parameters": [
+    {
+      "parameter": "显示屏",
+      "value": "22英寸（547mm）光学贴合 LCD TFT宽屏；1920×1080；Full HD pCAP",
+      "applies_to": "MX850",
+      "condition": "UDI description + official product page",
+      "source_ids": [
+        "X01",
+        "X03"
+      ],
+      "evidence_grade": "A/C",
+      "status": "fact"
+    },
+    {
+      "parameter": "波形数",
+      "value": "最多16条",
+      "applies_to": "MX850",
+      "condition": "official product page",
+      "source_ids": [
+        "X03"
+      ],
+      "evidence_grade": "C",
+      "status": "fact (vendor)"
+    },
+    {
+      "parameter": "模块架",
+      "value": "通过2个MSL连接器连接最多2个FMX-4模块架；最多8个插件模块槽",
+      "applies_to": "MX850",
+      "condition": "UDI description/official page",
+      "source_ids": [
+        "X01",
+        "X03"
+      ],
+      "evidence_grade": "A/C",
+      "status": "fact"
+    },
+    {
+      "parameter": "尺寸与重量",
+      "value": "最大11kg（24.3lb）；544×388×217mm（21.4×15.3×8.5in）",
+      "applies_to": "MX850",
+      "condition": "official page/translated IFU snippets",
+      "source_ids": [
+        "X03"
+      ],
+      "evidence_grade": "C",
+      "status": "fact (vendor; verify IFU)"
+    },
+    {
+      "parameter": "端口",
+      "value": "100BaseT LAN、RS232、4×USB、basic nurse call relay、analog ECG sync output、2×MSL",
+      "applies_to": "MX850",
+      "condition": "UDI device description",
+      "source_ids": [
+        "X01"
+      ],
+      "evidence_grade": "A",
+      "status": "fact"
+    },
+    {
+      "parameter": "接触识别",
+      "value": "前置 RFID Contactless ID and Communication module",
+      "applies_to": "MX850",
+      "condition": "UDI device description",
+      "source_ids": [
+        "X01"
+      ],
+      "evidence_grade": "A",
+      "status": "fact"
+    },
+    {
+      "parameter": "MRI安全",
+      "value": "MR Unsafe",
+      "applies_to": "MX850",
+      "condition": "openFDA UDI",
+      "source_ids": [
+        "X01"
+      ],
+      "evidence_grade": "A",
+      "status": "fact"
+    },
+    {
+      "parameter": "无菌/single-use",
+      "value": "非无菌；非single-use；Rx",
+      "applies_to": "MX850",
+      "condition": "openFDA UDI",
+      "source_ids": [
+        "X01"
+      ],
+      "evidence_grade": "A",
+      "status": "fact"
+    }
+  ],
+  "components": [
+    {
+      "component": "MX850 monitor",
+      "role": "22英寸显示/触摸/报警/数据管理主机",
+      "source_ids": [
+        "X01",
+        "X05"
+      ],
+      "grade": "A"
+    },
+    {
+      "component": "FMX-4 module rack",
+      "role": "4槽模块架；MX850最多连接2个（并行或串行），合计8槽",
+      "source_ids": [
+        "X01",
+        "X05"
+      ],
+      "grade": "A"
+    },
+    {
+      "component": "External measurement modules",
+      "role": "通过FMX-4连接以获取生理测量",
+      "source_ids": [
+        "X05"
+      ],
+      "grade": "A"
+    },
+    {
+      "component": "AD75/AD85 Active Display",
+      "role": "可选独立远程显示/控制/报警单元；FSN 2026-069533指出在R.00.01/R.00.02软件下网络重启风险",
+      "source_ids": [
+        "X08"
+      ],
+      "grade": "A"
+    }
+  ],
+  "technology_timeline": [
+    {
+      "date": "2021-10-07",
+      "event": "K210906 510(k) 决定：MX750/MX850/FMX-4；predicate MX800/FMS-4",
+      "source_ids": [
+        "X05",
+        "X02"
+      ],
+      "grade": "A"
+    },
+    {
+      "date": "2023-02-03",
+      "event": "K221348 510(k) 决定",
+      "source_ids": [
+        "X02"
+      ],
+      "grade": "A"
+    },
+    {
+      "date": "2023-12-19",
+      "event": "K231671 510(k) 决定",
+      "source_ids": [
+        "X02"
+      ],
+      "grade": "A"
+    },
+    {
+      "date": "2024-12-20",
+      "event": "MX850 UDI public version (MR Unsafe)",
+      "source_ids": [
+        "X01"
+      ],
+      "grade": "A"
+    },
+    {
+      "date": "2025-10-31",
+      "event": "召回 Z-0870-2026 发起（监测仪未报警风险）",
+      "source_ids": [
+        "X04"
+      ],
+      "grade": "A"
+    },
+    {
+      "date": "2025-11-07",
+      "event": "Philips FSN 2025-094196：报警无限期关闭风险",
+      "source_ids": [
+        "X06"
+      ],
+      "grade": "A"
+    },
+    {
+      "date": "2026-08-25",
+      "event": "Philips FSN 2026-069533：AD75/AD85+R.00.01/R.00.02 连续重启风险；修复 R.00.03+",
+      "source_ids": [
+        "X07"
+      ],
+      "grade": "A"
+    }
+  ],
+  "fda_and_safety_documents": [
+    {
+      "doc_id": "K210906",
+      "type": "510k_clearance_summary",
+      "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf21/K210906.pdf",
+      "pages": 15,
+      "key_pages": [
+        {
+          "page": 2,
+          "excerpt": "Device Description: hardware/software modifications on MX800/FMS-4 resulted in MX750/MX850/FMX-4"
+        },
+        {
+          "page": 3,
+          "excerpt": "Software modifications: new electronic components; GUI; Electronic Strip Recording; Remote Applications HTML5/PDF; no fundamental technology change"
+        },
+        {
+          "page": 3,
+          "excerpt": "Intended use unchanged from predicate MX800/FMS-4"
+        }
+      ]
+    },
+    {
+      "doc_id": "Z-0870-2026",
+      "type": "recall",
+      "url": "https://api.fda.gov/device/recall.json?search=product_res_number:%22Z-0870-2026%22",
+      "pages": null,
+      "key_pages": [
+        {
+          "page": null,
+          "excerpt": "Product 866470, UDI 00884838070790, All Serial No.; potential issue where IntelliVue monitors did not alarm; root Use error; Open Classified; 1,913,441 units"
+        }
+      ]
+    },
+    {
+      "doc_id": "FSN-2025-094196",
+      "type": "field_safety_notice",
+      "url": "https://www.lakemedelsverket.se/globalassets/dokument/medicinteknik/sakerhetsinformation-fran-tillverkare/2025-094196-philips-medizin-systeme-boblingen-gmbh-fsn.pdf",
+      "pages": null,
+      "key_pages": [
+        {
+          "page": 1,
+          "excerpt": "7 November 2025; complaints monitors did not alarm; alarms had been off for an indefinite period and user may be unaware; serious patient injury or death reports; affected MP/MX series incl MX850 866470 UDI 00884838070790"
+        }
+      ]
+    },
+    {
+      "doc_id": "FSN-2026-069533",
+      "type": "field_safety_notice",
+      "url": "https://www.lakemedelsverket.se/globalassets/dokument/medicinteknik/sakerhetsinformation-fran-tillverkare/2026-069533-philips-medizin-systeme-boblingen-gmbh-fsn.pdf",
+      "pages": null,
+      "key_pages": [
+        {
+          "page": 1,
+          "excerpt": "25 August 2026; MX750/MX850 with AD75/AD85 running R.00.01 or R.00.02 may restart repeatedly (error H 18112 21016) on OCSP delay/no DNS; fix planned R.00.03 or later"
+        }
+      ]
+    }
+  ],
+  "engineering_verification": [
+    {
+      "test": "510(k) 软件/硬件变更评估",
+      "acceptance": "submitted changes do not alter fundamental technology/intended use",
+      "result": "K210906 cleared (2021-10-07); predicate MX800/FMS-4",
+      "doc": "K210906",
+      "page": 2,
+      "grade": "A"
+    },
+    {
+      "test": "Alarm function design/indefinite alarm-off",
+      "acceptance": "user awareness of visual indicators; reevaluate clinical config",
+      "result": "Field Safety Notice 2025-094196; recall Z-0870-2026 root Use error",
+      "doc": "FSN 2025 + recall",
+      "page": null,
+      "grade": "A"
+    },
+    {
+      "test": "Network/certificate resilience (OCSP)",
+      "acceptance": "monitor should not repeatedly restart on OCSP delay/no DNS",
+      "result": "FSN 2026-069533; software R.00.01/R.00.02 affected with AD75/AD85; fix R.00.03+",
+      "doc": "FSN 2026",
+      "page": null,
+      "grade": "A"
+    }
+  ],
+  "clinical_evidence": {
+    "product_specific_studies": [],
+    "finding": "本轮检索未找到 MX850 产品级同行评议临床/算法验证；K210906主要证明与MX800/FMS-4的实质等同及软硬件变更，不等于临床优效。",
+    "boundary": "不得把其他IntelliVue型号研究外推到MX850"
+  },
+  "publications": {
+    "direct": [],
+    "background": [],
+    "status": "No verified MX850-specific direct/background article in this round"
+  },
+  "patents": {
+    "status": "not searched in this round",
+    "items": []
+  },
+  "postmarket": {
+    "maude": {
+      "query": "device.brand_name:\"IntelliVue MX850\"",
+      "total": 23,
+      "event_type": {
+        "Injury": 1,
+        "Malfunction": 22,
+        "Death": 0
+      },
+      "models": {
+        "866470": 20
+      },
+      "source_ids": [
+        "X04"
+      ],
+      "note": "brand-level report counts, not failure rate; Death query no match; sample not adjudicated"
+    },
+    "recall": {
+      "number": "Z-0870-2026",
+      "cfres_id": "217184",
+      "res_event_number": "97917",
+      "product": "866470",
+      "udi_di": "00884838070790",
+      "all_serial_numbers": true,
+      "status": "Open, Classified",
+      "initiated": "2025-10-31",
+      "posted": "2025-12-02",
+      "reason": "monitors did not alarm",
+      "root_cause": "Use error",
+      "action": "URGENT Medical Device Correction notice dated 2025-10-31; distributors forward notice and collect response forms; consignees notify users and re-evaluate/reconfigure devices",
+      "quantity": "1,913,441 units",
+      "source_ids": [
+        "X04"
+      ]
+    },
+    "safety_notices": [
+      {
+        "id": "FSN 2025-094196",
+        "date": "2025-11-07",
+        "topic": "risk of delayed treatment/unintended events when IntelliVue alarms are off (indefinite alarm-off); affected MX850 866470",
+        "source_ids": [
+          "X06"
+        ]
+      },
+      {
+        "id": "FSN 2026-069533",
+        "date": "2026-08-25",
+        "topic": "continuous restart of MX750/MX850 with AD75/AD85 on R.00.01/R.00.02 (error H 18112 21016) under OCSP delay/no DNS; fix R.00.03 or later",
+        "source_ids": [
+          "X07"
+        ]
+      }
+    ]
+  },
+  "competitor_comparison": [
+    {
+      "status": "pending; no verified head-to-head data in this round",
+      "note": "do not use vendor claims without same-caliber evidence"
+    }
+  ],
+  "rd_questions": [
+    {
+      "question": "Z-0870-2026的未报警问题是硬件失效吗？",
+      "core_finding": "不是。召回根因字段为Use error；FSN 2025-094196描述无限期关闭所有报警功能，监护仪未报警，部分投诉涉及治疗延迟，报告有严重伤害或死亡；关键设计风险是报警关闭状态可见性与医护人员工作流。",
+      "evidence": [
+        "Z-0870-2026 recall record",
+        "FSN 2025-094196"
+      ],
+      "reasoning": "召回原因与FSN互相印证：报警被关闭且用户可能未注意；不是传感器或显示硬件故障。",
+      "limitations": "FDA召回未给各报告裁定因果；FSN无法计算发生率或伤害概率。",
+      "rd_implication": "报警管理设计应强制显性状态、二次确认、关键报警不可永久静音/关闭，并纳入可用性验证。",
+      "source_ids": [
+        "X04",
+        "X06"
+      ]
+    },
+    {
+      "question": "2026年MX850与AD75/AD85的连续重启风险来自哪里？",
+      "core_finding": "FSN 2026-069533：MX750/MX850安装AD75/AD85并运行软件R.00.01或R.00.02时，OCSP证书验证请求因网络/服务器超时或缺少DNS导致通信软件异常，触发重启/重复重启（H 18112 21016）；计划修复R.00.03或更高。",
+      "evidence": [
+        "FSN 2026-069533"
+      ],
+      "reasoning": "原文把故障链条归于OCSP延迟→连接中断/通信软件状态→监视器重启；受影响版本仅R.00.01/R.00.02加AD75/AD85。",
+      "limitations": "未获取Philips R.00.03发布日期与实际修复验证；需核对医院设备软件版本。",
+      "rd_implication": "网络身份/证书验证失败必须具备fail-safe与超时降级；远程显示与网络依赖必须在网络安全与可用性验证中覆盖。",
+      "source_ids": [
+        "X07"
+      ]
+    },
+    {
+      "question": "MX850相对MX800新增了什么，哪些只是软件/硬件维护？",
+      "core_finding": "K210906 summary：MX750/MX850/FMX-4由MX800/FMS-4经硬件/软件修改而来；修改包括新电子元件、GUI、Electronic Strip Recording、Remote Applications支持HTML5/PDF；预期用途未改变；未改变基础技术。",
+      "evidence": [
+        "K210906 PDF p2-3"
+      ],
+      "reasoning": "FDA 510(k) summary明确列出变更；这是迭代维护而非新测量原理。",
+      "limitations": "未取得全部软硬件差异清单；不能据此推断性能提升幅度。",
+      "rd_implication": "竞争对比应区分测量平台延续、显示/工作流软件升级与真正的新临床能力；市场宣传需对应到具体变更。",
+      "source_ids": [
+        "X05"
+      ]
+    }
+  ],
+  "presentation_tiers": {
+    "executive_30s": "Philips IntelliVue MX850是22英寸高端床旁监护仪（866470，MHX）；K210906显示其是MX800/FMS-4的硬件软件演进。最大风险是报警管理与网络可用性：Z-0870-2026未报警召回1,913,441台（Use error）；2026年FSN还披露AD75/AD85+R.00.01/R.00.02的OCSP重启风险。",
+    "technical_5min": "讲清22英寸1920×1080 pCAP、16波形、2×FMX-4最多8槽、LAN/RS232/4USB/护士呼叫/ECG同步/2MSL/RFID；K210906硬件/GUI/Electronic Strip/Remote Applications变更；报警关闭(2025 FSN/Z-0870)与OCSP重启(2026 FSN)两条风险链；与MX800的换代逻辑；证据缺口。",
+    "deep_20min": "展开：UDI/版本/510k时间线、K210906 p2-3技术变更、连接与模块架构、Z-0870-2026召回1,913,441台与Use error、FSN 2025/2026原文细节、MAUDE 23条边界、从两条风险链提炼报警/网络工程要求、媒体与原始文件链接。"
+  },
+  "unknowns": [
+    "完整Philips MX850 IFU/技术数据原文与页码（越南MOH 403）",
+    "完整测量模块清单、模块参数与兼容性",
+    "软件版本R.00.03之后的完整修复验证与发布状态",
+    "独立临床/算法验证",
+    "完整bom与网络架构",
+    "专利与竞品同口径矩阵"
+  ],
+  "conflicts": [
+    {
+      "topic": "召回原因 vs 2026 FSN",
+      "detail": "Z-0870-2026为报警关闭/Use error风险；FSN 2026-069533是另一条OCSP重启风险（R.00.01/R.00.02+AD75/AD85），两者不应合并为同一根因"
+    },
+    {
+      "topic": "MX850 vs MX800",
+      "detail": "K210906说明MX750/MX850/FMX-4由MX800/FMS-4修改而来，预期用途不变；不能宣称新测量原理"
+    },
+    {
+      "topic": "MAUDE",
+      "detail": "23条MAUDE为品牌层报告；与召回1,913,441台不可直接计算发生率"
+    },
+    {
+      "topic": "临床/算法验证",
+      "detail": "没有找到产品级同行评议独立验证；厂商官方规格片段为C级"
+    }
+  ],
+  "boundaries": [
+    "MAUDE报告数不是故障率；召回数量1,913,441台为受影响单位数，不是伤害发生率",
+    "FSN 2025/2026为监管安全通知，描述风险与措施，不提供个体概率",
+    "不得把其他IntelliVue型号的研究外推到MX850",
+    "不把K210906实质等同当作临床优效",
+    "所有C级规格需得到Philips IFU原文核实"
+  ],
+  "media_index_ref": "docs/data/flagship/06-INTELLIVUE-MX850.media-index.json"
+}

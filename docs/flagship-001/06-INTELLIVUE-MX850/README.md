@@ -32,3 +32,9 @@
 ## 5. 上市后（2026-12-19 更新）
 - MAUDE MX850 total 23：Injury 1 / Malfunction 22 / Death 0；不是故障率。
 - 召回 Z-0870-2026：866470/UDI00884838070790，全部序列号，监测仪未报警风险，Use error，1,913,441 units，Open Classified；详见 postmarket-maude-recall.md。
+
+
+## FLAGSHIP-002 第2轮前端交付（2026-12-19）
+- [research-package-v1.json](../../data/flagship/06-INTELLIVUE-MX850.research-package-v1.json)：系统规格、K210906换代变更、Z-0870-2026、FSN 2025/2026两条风险链、3层展示、3个研发问题。
+- [media-index.json](../../data/flagship/06-INTELLIVUE-MX850.media-index.json)：官方页、K210906、召回与FSN PDF、IFU链接（403）、原创重绘建议。
+- [publication-v1-zh.md](publication-v1-zh.md) / [publication-v1-en-summary.md](publication-v1-en-summary.md)。
