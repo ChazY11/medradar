@@ -1086,6 +1086,22 @@
       "publisher": "FDA",
       "grade": "A",
       "note": "Downloaded 1,243,542 bytes; text 112,342 chars; Table1 FARAWAVE bench all PASS incl 13.1Fr; Table2 cable; Table3 generator; Table4 biocompatibility; Table6 12 porcine studies/49 subjects; sterilization EO ISO11135 SAL10^-6; footer PMA number discrepancy P240030 vs P230030"
+    },
+    {
+      "id": "S27",
+      "title": "FDA P230030 approval letter",
+      "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf23/P230030A.pdf",
+      "publisher": "FDA",
+      "grade": "A",
+      "note": "January 30, 2024; Re: P230030; Boston Scientific; Product Code QZI; approves FARAPULSE PFA System including FARAWAVE"
+    },
+    {
+      "id": "S28",
+      "title": "FDA P230030C FARAWAVE IFU",
+      "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf23/P230030C.pdf",
+      "publisher": "FDA/Boston Scientific",
+      "grade": "A",
+      "note": "4,108,155 bytes; text 374,057 chars; 12F (4mm), 31/35mm, compatible with FARADRIVE sheath; US IFU"
     }
   ],
   "coverage_matrix": [
@@ -1171,5 +1187,19 @@
   ],
   "competitive_landscape": {
     "status": "FARAWAVE has PulseSelect P230017 and Volt P250022 competitor dossiers from prior rounds; other products not yet all covered"
+  },
+  "pma_number_conflict_resolution": {
+    "pma": "P230030",
+    "approval_letter": "P230030A.pdf",
+    "approval_date": "2024-01-30",
+    "applicant": "Boston Scientific Corporation",
+    "product_code": "QZI",
+    "ssed_footer": "P230030B.pdf footer displays PMA P240030; P240030A URL 404; treated as source artifact error",
+    "resolution": "P230030 confirmed by approval letter and openFDA"
+  },
+  "sheath_caliber": {
+    "ifu": "P230030C: FARAWAVE Catheter is a 12F catheter; marked 12F (4mm); 31mm and 35mm; compatible with FARADRIVE Steerable Sheath",
+    "ssed_bench_use_condition": "Device fits in a 13.1 Fr sheath (acceptance criterion)",
+    "resolution": "preserve both; 13.1 Fr may be test fixture/tolerance acceptance vs 12F nominal device caliber; verify original bench report"
   }
 }
