@@ -30,7 +30,31 @@
       }
     ],
     "mri_safety": "MR Conditional",
-    "company_udi": "ST. JUDE MEDICAL, INC."
+    "company_udi": "ST. JUDE MEDICAL, INC.",
+    "g4_components": {
+      "TCDS0301_NT": "05415067047700",
+      "TCDS0301_NTW": "05415067047724",
+      "TCDS0301_XT": "05415067047731",
+      "TCDS0301_XTW": "05415067047755",
+      "TSGC0201": "05415067047748",
+      "shared_accessories": {
+        "SZR07": "05415067035967",
+        "SZR08": "05415067046529",
+        "LFT07": "05415067035974",
+        "PLT07": "05415067035950"
+      }
+    },
+    "g5_separate_generation": {
+      "note": "G5 Delivery System TCDS0801-* and guide TSGC0801; not G4",
+      "udi_dis": [
+        "05415067050885",
+        "05415067050816",
+        "05415067050847",
+        "05415067050731",
+        "05415067050724"
+      ]
+    },
+    "g4_clip_implant_status": "not found in openFDA UDI brand_name TriClip or MitraClip queries; implant REF/UDI remains unverified; not proof of absence"
   },
   "indications": "The TriClip G4 System is indicated for improving quality of life and functional status in patients with symptomatic severe tricuspid regurgitation despite optimal medical therapy, who are at intermediate or greater risk for surgery and in whom transcatheter edge-to-edge valve repair is clinically appropriate and is expected to reduce tricuspid regurgitation severity to moderate or less, as determined by a multidisciplinary heart team.",
   "device_description": "TriClip G4 is a next-generation transcatheter edge-to-edge repair system; SSED states TriClip G4 implant is identical to MitraClip G4 implant in formulation, geometry, sterilization and manufacturing; G4 System added two additional implant sizes; same TriClip steerable guide catheter used across generations.",
@@ -99,6 +123,14 @@
       "grade": "B",
       "note": "Clip locking malfunctions; TriClip G4 CE/ROW/CLIN TCDS0302/TCDS0305/TCDS0303; not US TCDS0301; quantities 20045/767",
       "evidence_grade": "B"
+    },
+    {
+      "id": "T06",
+      "title": "openFDA UDI TriClip and MitraClip queries",
+      "url": "https://api.fda.gov/device/udi.json?search=brand_name:TriClip&limit=50",
+      "publisher": "FDA openFDA",
+      "grade": "A",
+      "note": "TriClip 14 records incl G4 delivery systems, TSGC0201 guide, G5 delivery systems, shared accessories; MitraClip 13 records; no separate TriClip G4 implant UDI found"
     }
   ],
   "open_items": [
