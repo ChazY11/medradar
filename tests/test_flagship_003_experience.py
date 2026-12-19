@@ -45,3 +45,9 @@ def test_round57_chinese_competitor_table():
     html=F.product_html(F._load('FARAWAVE-01'))
     for needle in ('竞争产品中文对比','美敦力 PulseSelect','雅培 Volt PFA','PAF 100/150（66.7%）','PAF 81.1%（95% CI 74.3–86.3）','不能直接横向比较'):
         assert needle in html, needle
+
+
+def test_round58_chinese_literature_and_patents():
+    html=F.product_html(F._load('FARAWAVE-01'))
+    for needle in ('论文中文解读：PMID 40412875','专利中文解读：WO2018201037A1','专利中文解读：US10172673B2','五瓣式 Farawave','候选相关'):
+        assert needle in html, needle
