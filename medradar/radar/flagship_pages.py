@@ -670,7 +670,7 @@ PRODUCT_JS = r'''<script>
 (function(){
   var root=document.querySelector('.fp'); if(!root) return;
   var modeBtns=root.querySelectorAll('[data-depth]'); var sections=Array.from(root.querySelectorAll('.fp-section'));
-  var visible={brief:['fp-overview','fp-identity','fp-postmarket'],study:['fp-overview','fp-visual','fp-identity','fp-specs','fp-trials','fp-postmarket','fp-evidence']};
+  var visible={brief:['fp-overview','fp-scope','fp-specs','fp-postmarket','fp-origdocs'],study:['fp-overview','fp-scope','fp-visual','fp-identity','fp-specs','fp-system','fp-principle','fp-trials','fp-postmarket','fp-competitors','fp-insights','fp-evidence']};
   function setDepth(mode){
     modeBtns.forEach(function(b){b.setAttribute('aria-pressed', b.dataset.depth===mode?'true':'false');});
     sections.forEach(function(s){ s.hidden = mode!=='all' && !(visible[mode]||[]).includes(s.id); });
