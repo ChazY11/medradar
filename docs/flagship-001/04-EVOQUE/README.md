@@ -50,5 +50,9 @@
 - **TRISCEND II Pivotal Trial（NCT04482062）**：ACTIVE_NOT_RECRUITING；入组 864；启动 2021-04-09；主要完成 2025-12-05；申办 Edwards Lifesciences。
 - **SSED P230013B 提取结果（Breakthrough Pathway Cohort）**：6 个月 TR 降至 ≤moderate：device 98.8%（80/81）vs control 21.6%（8/37），差 77.1%，p<0.001；hierarchical composite（KCCQ/NYHA/6MWD）：Finkelstein-Schoenfeld 5.299，p<0.001，win ratio 4.6（95% CI 2.6–8.0）；30 天 composite MAE 27.4%（26/95），上限 36.9% < 目标 70%；永久起搏 14.7%（14/95）[无既往起搏器者 22.6%（14/62）]。详 clinical-evidence.md。
 
-## 8. 待办
+## 8. 上市后（2026-12-19 更新）
+- MAUDE 品牌 EVOQUE total 1,121：Death 91 / Injury 998 / Malfunction 32；不是故障率/因果；抽样前100条型号包括 9850EV52/US、9850TDS。
+- 召回 Z-2172-2026 为输送系统 9850TDS 标签更新（Labeling design），非瓣膜本体召回；FDA action 文本日期 2025-03-27 与 initiated 2026-03-27 冲突保留。详见 postmarket-maude-recall.md。
+
+## 9. 待办
 - TRISCEND II 已发表主要结果与终点定义；PMA P230013 原始 SSED；MAUDE/召回；专利/竞品；bench/工程验证；商业战略。
