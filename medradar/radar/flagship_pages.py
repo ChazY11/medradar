@@ -793,6 +793,7 @@ PRODUCT_JS = r'''<script>
   if('IntersectionObserver' in window){ var _secs=Array.from(root.querySelectorAll('.fp-section')); var _obs=new IntersectionObserver(function(entries){ entries.forEach(function(en){ if(en.isIntersecting){ var _id=en.target.id; root.querySelectorAll('.fp-side a').forEach(function(a){ a.classList.toggle('active', a.getAttribute('href')==='#'+_id); }); } }); },{rootMargin:'-16% 0px -72% 0px'}); _secs.forEach(function(s){ _obs.observe(s); }); }
   root.querySelectorAll('.fp-photo img').forEach(function(img){ img.addEventListener('click', function(){ window.open(img.currentSrc||img.src, '_blank', 'noopener'); }); });
   root.querySelectorAll('.fp-mobile-toc a').forEach(function(a){ a.addEventListener('click', function(){ var d=a.closest('details'); if(d) d.open=false; }); });
+  var _pr=document.createElement('div'); _pr.id='fp-progress'; _pr.setAttribute('aria-hidden','true'); _pr.style.cssText='position:fixed;top:0;left:0;height:3px;width:0;background:var(--fp-accent);z-index:100;pointer-events:none'; document.body.appendChild(_pr); function _uppr(){ var d=document.documentElement; var max=(d.scrollHeight-d.clientHeight); var cur=(window.scrollY||d.scrollTop||0); _pr.style.width=(max>0?Math.min(100,Math.max(0,(cur/max)*100)):0)+'%'; } window.addEventListener('scroll', _uppr, {passive:true}); window.addEventListener('resize', _uppr); _uppr();
 })();
 </script>'''
 
