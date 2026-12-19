@@ -80,36 +80,10 @@ TECH_DOMAINS: list[dict[str, Any]] = [
 TECH_DOMAINS.extend(EXTRA_TECH_DOMAINS)
 
 # User-facing event types (natural Chinese, no internal enum exposed to the user).
-EVENT_TYPES: list[dict[str, str]] = [
-    {"id": "competitor_new_product", "label": "竞争对手发布新产品"},
-    {"id": "new_product_model", "label": "关注产品出现新型号"},
-    {"id": "regulatory_approval", "label": "产品获得监管许可或批准"},
-    {"id": "recall", "label": "产品发生召回"},
-    {"id": "safety_warning", "label": "出现安全警告"},
-    {"id": "adverse_signal", "label": "出现值得核查的不良事件信号"},
-    {"id": "patent", "label": "公开新的技术专利"},
-    {"id": "research_paper", "label": "发表新的研究论文"},
-    {"id": "trial_result", "label": "出现临床试验结果"},
-    {"id": "technology_change", "label": "核心技术发生变化"},
-    {"id": "performance_change", "label": "性能参数发生变化"},
-    {"id": "standards", "label": "行业标准发生变化"},
-    {"id": "merger", "label": "企业并购"},
-    {"id": "financing", "label": "融资和投资"},
-    {"id": "strategic_partnership", "label": "战略合作"},
-    {"id": "financial_news", "label": "财务动态"},
-    {"id": "other_news", "label": "其他行业新闻"},
-]
+from .my_radar_events import EVENT_TYPES, TEMPLATES, LEGACY_EVENT_MAP
 EVENT_LABEL = {e["id"]: e["label"] for e in EVENT_TYPES}
 
-# Templates set only user-facing priority levels; the browser may edit them afterwards.
-TEMPLATES: list[dict[str, Any]] = [
-    {"id": "platform_default", "label": "平台默认", "rules": {}},
-    {"id": "rd_engineer", "label": "研发工程师", "rules": {"patent": "must", "research_paper": "high", "trial_result": "high", "technology_change": "must", "performance_change": "high", "competitor_new_product": "high", "new_product_model": "high"}},
-    {"id": "regulatory", "label": "注册法规", "rules": {"regulatory_approval": "must", "recall": "must", "safety_warning": "must", "standards": "must", "adverse_signal": "high"}},
-    {"id": "product_manager", "label": "产品经理", "rules": {"competitor_new_product": "must", "new_product_model": "must", "merger": "high", "financing": "high", "strategic_partnership": "high", "trial_result": "high", "patent": "high"}},
-    {"id": "rd_management", "label": "研发管理", "rules": {"merger": "high", "financing": "high", "strategic_partnership": "high", "financial_news": "high", "standards": "high", "technology_change": "high", "competitor_new_product": "high", "recall": "must", "safety_warning": "must"}},
-    {"id": "custom", "label": "完全自定义", "rules": {}},
-]
+
 
 RECALL_RE = re.compile(r"召回|recall|removes|removal|撤除|停用|撤市", re.I)
 SAFETY_RE = re.compile(r"安全警示|安全警告|field safety|early alert|警示|warning|更正|correction", re.I)
@@ -185,32 +159,67 @@ def map_company_ids(item: Mapping[str, Any], catalog: Sequence[Mapping[str, Any]
     return list(dict.fromkeys(ids))
 
 
+PRODUCT_UPGRADE_RE = re.compile(r"升级|upgrade|next[- ]gen|next generation|新一代|版本迭代", re.I)
+DISCONTINUE_RE = re.compile(r"停产|停售|discontinu|withdraw from market|phase[- ]out", re.I)
+INVEST_RE = re.compile(r"投资|investment|invests|invested|参投|领投", re.I)
+PEOPLE_RE = re.compile(r"高管|任命|人事|首席执行官|首席财务官|appoint|names ceo|\bceo\b|\bcfo\b", re.I)
+MANUF_RE = re.compile(r"生产制造|工厂|产能|制造基地|manufactur|plant|factory", re.I)
+SUPPLY_RE = re.compile(r"供应链|短缺|断供|supply chain|shortage|shortage of|recall supply", re.I)
+CONF_RE = re.compile(r"展会|会议|峰会|conference|summit|expo|symposium", re.I)
+GRANT_RE = re.compile(r"专利授权|授权公告|patent grant|granted patent", re.I)
+RESULT_RE = re.compile(r"结果|results?|outcome|主要终点|达到终点|topline|top-line", re.I)
+STATUS_RE = re.compile(r"暂停|终止|恢复|状态变更|status change|paused|terminated|resumed", re.I)
+GUIDELINE_RE = re.compile(r"指南|guideline|共识|consensus", re.I)
+CANON_ORDER = ["product_recall", "safety_alert", "adverse_event_signal", "fda_pma_approval", "fda_510k_clearance", "fda_de_novo", "regulatory_clearance_other", "regulatory_change_other", "acquisition", "investment", "financing", "partnership", "financial_report", "clinical_trial_results", "clinical_trial_started", "clinical_trial_status_change", "patent_grant", "patent_publication", "paper_publication", "new_product_launch", "new_model", "product_upgrade", "product_discontinuation", "guideline_update", "standard_update", "new_technology_disclosure", "organization_people_change", "manufacturing_change", "supply_chain_change", "conference_market", "other"]
+
+
 def classify_event(item: Mapping[str, Any]) -> tuple[str, list[str]]:
+    """Classify a daily item into MY-RADAR-001A canonical event types (heuristic, disclosed to users)."""
     kind = str(item.get("kind") or "other")
     text = " ".join(str(item.get(k) or "") for k in ("title", "summary", "analysis", "unknown", "source"))
+    ident = str(item.get("identifier") or "").upper()
+    source = str(item.get("source") or "")
     tags: list[str] = []
-    if RECALL_RE.search(text): tags.append("recall")
-    if SAFETY_RE.search(text): tags.append("safety_warning")
-    if ADVERSE_RE.search(text): tags.append("adverse_signal")
-    if PATENT_RE.search(text): tags.append("patent")
-    if PAPER_RE.search(text) or str(item.get("source") or "") in ("PubMed", "PubMed Central"): tags.append("research_paper")
-    if TRIAL_RE.search(text) or kind in ("trial", "clinical") or str(item.get("identifier") or "").upper().startswith("NCT"): tags.append("trial_result")
-    if TECH_RE.search(text): tags.append("technology_change")
-    if PERF_RE.search(text): tags.append("performance_change")
-    if STANDARD_RE.search(text): tags.append("standards")
-    if MNA_RE.search(text) or kind == "merger": tags.append("merger")
-    if FINANCE_RE.search(text): tags.append("financing")
-    if PARTNER_RE.search(text): tags.append("strategic_partnership")
-    if FINANCIAL_RE.search(text): tags.append("financial_news")
-    if PRODUCT_RE.search(text): tags.append("competitor_new_product")
-    if MODEL_RE.search(text): tags.append("new_product_model")
-    if APPROVAL_RE.search(text) or kind in ("approval", "clearance"): tags.append("regulatory_approval")
-    base = KIND_TO_EVENT.get(kind, "other_news")
-    tags.append(base)
-    if not tags: tags = ["other_news"]
-    order = ["recall", "safety_warning", "adverse_signal", "regulatory_approval", "merger", "financing", "strategic_partnership", "financial_news", "trial_result", "patent", "research_paper", "competitor_new_product", "new_product_model", "standards", "technology_change", "performance_change", "other_news"]
-    uniq = [t for t in order if t in tags] + [t for t in tags if t not in order]
-    return uniq[0], list(dict.fromkeys(uniq))
+
+    def add(value: str) -> None:
+        if value and value not in tags:
+            tags.append(value)
+
+    if RECALL_RE.search(text): add("product_recall")
+    if SAFETY_RE.search(text): add("safety_alert")
+    if ADVERSE_RE.search(text): add("adverse_event_signal")
+    if PATENT_RE.search(text): add("patent_grant" if GRANT_RE.search(text) else "patent_publication")
+    if PAPER_RE.search(text) or source in ("PubMed", "PubMed Central"): add("paper_publication")
+    if kind in ("trial", "clinical") or TRIAL_RE.search(text) or ident.startswith("NCT"):
+        if RESULT_RE.search(text): add("clinical_trial_results")
+        elif STATUS_RE.search(text): add("clinical_trial_status_change")
+        elif kind == "trial" or ident.startswith("NCT") or source == "ClinicalTrials.gov": add("clinical_trial_started")
+        else: add("clinical_trial_results")
+    if TECH_RE.search(text): add("new_technology_disclosure")
+    if PRODUCT_UPGRADE_RE.search(text): add("product_upgrade")
+    if MODEL_RE.search(text): add("new_model")
+    if PRODUCT_RE.search(text): add("new_product_launch")
+    if DISCONTINUE_RE.search(text): add("product_discontinuation")
+    if STANDARD_RE.search(text): add("guideline_update" if GUIDELINE_RE.search(text) else "standard_update")
+    if MNA_RE.search(text) or kind == "merger": add("acquisition")
+    if INVEST_RE.search(text): add("investment")
+    if FINANCE_RE.search(text): add("financing")
+    if PARTNER_RE.search(text): add("partnership")
+    if FINANCIAL_RE.search(text): add("financial_report")
+    if PEOPLE_RE.search(text): add("organization_people_change")
+    if MANUF_RE.search(text): add("manufacturing_change")
+    if SUPPLY_RE.search(text): add("supply_chain_change")
+    if CONF_RE.search(text): add("conference_market")
+    low = text.lower()
+    if "510(k)" in low or kind == "clearance": add("fda_510k_clearance")
+    if re.search(r"\bpma\b|premarket approval", low): add("fda_pma_approval")
+    if re.search(r"\bde[- ]novo\b", low): add("fda_de_novo")
+    if APPROVAL_RE.search(text) or kind in ("approval", "clearance"): add("regulatory_clearance_other")
+    if kind == "regulatory" and not tags: add("regulatory_change_other")
+    base = {"approval": "regulatory_clearance_other", "clearance": "fda_510k_clearance", "regulatory": "regulatory_change_other", "trial": "clinical_trial_started", "clinical": "paper_publication", "merger": "acquisition", "other": "other"}.get(kind, "other")
+    add(base)
+    ordered = [t for t in CANON_ORDER if t in tags] + [t for t in tags if t not in CANON_ORDER]
+    return ordered[0], ordered
 
 
 def match_domains(item: Mapping[str, Any]) -> tuple[list[str], list[str], list[str]]:
@@ -260,7 +269,7 @@ def build_payload(*, date: str, shown: Sequence[Mapping[str, Any]], day_total: i
         "day_total": int(day_total), "visible_total": int(visible_total), "folded_total": max(0, int(day_total) - int(visible_total)),
         "only": str(only or ""), "generated_at": generated_at or "", "dates": list(dates)[:14],
         "items": items, "companies": catalog, "domains": TECH_DOMAINS, "event_types": EVENT_TYPES,
-        "templates": TEMPLATES,
+        "templates": TEMPLATES, "legacy_event_map": LEGACY_EVENT_MAP,
     }
 
 

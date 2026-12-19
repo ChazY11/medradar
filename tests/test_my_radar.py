@@ -33,13 +33,13 @@ def test_event_type_and_domains_are_natural_chinese_and_real():
     item = {'kind': 'other', 'title': 'Mindray launches new SpO2 sensor', 'summary': '迈瑞发布新型血氧传感器，提升低灌注测量', 'analysis': '涉及血氧监测技术', 'unknown': '', 'company': '迈瑞医疗', 'source': 'MedTech Dive'}
     etype, tags = mr.classify_event(item)
     assert etype in mr.EVENT_LABEL
-    assert 'competitor_new_product' in tags
+    assert 'new_product_launch' in tags
     dom, tech, labels = mr.match_domains(item)
     assert 'patient_monitoring' in dom and 'spo2' in tech
     assert any('血氧监测' in x for x in labels)
     recall = {'kind': 'regulatory', 'title': 'FDA announces recall', 'summary': '产品发生召回', 'analysis': '', 'unknown': ''}
-    assert mr.classify_event(recall)[0] == 'recall'
-    assert len(mr.EVENT_TYPES) == 17
+    assert mr.classify_event(recall)[0] == 'product_recall'
+    assert len(mr.EVENT_TYPES) == 31
     assert {t['label'] for t in mr.TEMPLATES} >= {'平台默认', '研发工程师', '注册法规', '产品经理', '研发管理', '完全自定义'}
 
 
@@ -67,7 +67,7 @@ def test_assets_cover_persistence_privacy_and_controls():
 
 def test_templates_include_required_labels():
     labels = {t['label'] for t in mr.TEMPLATES}
-    assert labels == {'平台默认', '研发工程师', '注册法规', '产品经理', '研发管理', '完全自定义'}
+    assert labels >= {'平台默认', '研发工程师', '注册法规', '产品经理', '研发管理', '完全自定义'}
 
 
 def test_extended_company_catalog_from_001a():
@@ -96,4 +96,31 @@ def test_extended_technology_domains_from_001a():
     assert 'infusion_life_support' in d2
     all_kw = [k for dom in mr.EXTRA_TECH_DOMAINS for k in dom['keywords']]
     assert 'us' not in [k.lower() for k in all_kw]
-    assert len(mr.EVENT_TYPES) == 17
+    assert len(mr.EVENT_TYPES) == 31
+
+
+def test_canonical_001a_events_templates_and_legacy_map():
+    ids = {e['id'] for e in mr.EVENT_TYPES}
+    assert len(ids) == 31
+    assert {'fda_510k_clearance', 'fda_pma_approval', 'fda_de_novo', 'product_recall', 'safety_alert',
+            'adverse_event_signal', 'patent_publication', 'patent_grant', 'paper_publication',
+            'clinical_trial_started', 'clinical_trial_results', 'clinical_trial_status_change',
+            'guideline_update', 'standard_update', 'acquisition', 'investment', 'financing',
+            'partnership', 'financial_report', 'organization_people_change', 'manufacturing_change',
+            'supply_chain_change', 'conference_market', 'new_technology_disclosure'} <= ids
+    labels = {t['label'] for t in mr.TEMPLATES}
+    assert {'平台默认', '研发工程师', '注册法规', '产品经理', '研发管理', '完全自定义'} <= labels
+    assert {'硬件研发工程师', '算法工程师', '临床研究人员', '注册法规工程师', '研发总监'} <= labels
+    assert len(mr.TEMPLATES) == 20
+    for role in mr.TEMPLATES:
+        assert set(role['rules']) <= ids, role['id']
+    for old, new in mr.LEGACY_EVENT_MAP.items():
+        assert new in ids, (old, new)
+    def cls(title, kind='other'):
+        return mr.classify_event({'kind': kind, 'title': title, 'summary': '', 'analysis': '', 'unknown': '', 'source': ''})[0]
+    assert cls('FDA 510(k) clearance for monitor', 'clearance') == 'fda_510k_clearance'
+    assert cls('FDA grants PMA approval') == 'fda_pma_approval'
+    assert cls('Company announces acquisition of startup') == 'acquisition'
+    assert cls('New patent granted for catheter electrode') == 'patent_grant'
+    assert cls('Mindray launches new SpO2 sensor') == 'new_product_launch'
+    assert 'legacy_event_map' in mr.build_payload(date='2026-12-19', shown=[], day_total=0, visible_total=0, only='', dates=[])
