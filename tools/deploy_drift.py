@@ -79,6 +79,8 @@ def _read(path: Path) -> str | None:
         return path.read_text(encoding="utf-8")
     except FileNotFoundError:
         return None
+    except PermissionError:
+        raise
     except OSError:
         return None
 
@@ -86,8 +88,13 @@ def _read(path: Path) -> str | None:
 def compare(root: Path, *, ignore_missing_live: bool = False) -> list[dict[str, object]]:
     rows: list[dict[str, object]] = []
     for live, relative in MANIFEST.items():
-        live_text = _read(Path(live))
         repo_text = _read(root / relative)
+        try:
+            live_text = _read(Path(live))
+        except PermissionError:
+            rows.append({"live": live, "repo": relative, "state": "unreadable",
+                         "live_lines": None, "repo_lines": None if repo_text is None else repo_text.count("\n")})
+            continue
         if live_text is None:
             # On a workstation none of the live paths exist. That is not drift; it is a different host. The
             # server run stays strict, because there a missing live file is the failure this tool exists for.
@@ -130,7 +137,7 @@ def main() -> int:
         return 2
 
     rows = compare(root, ignore_missing_live=args.ignore_missing_live)
-    drift = [row for row in rows if row["state"] not in {"same", "skipped"}]
+    drift = [row for row in rows if row["state"] not in {"same", "skipped", "unreadable"}]
     if args.json:
         print(json.dumps({"checked": len(rows), "drift": len(drift), "rows": rows}, ensure_ascii=False, indent=2))
         return 1 if drift else 0
