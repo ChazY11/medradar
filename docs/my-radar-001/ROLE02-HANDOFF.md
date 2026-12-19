@@ -123,6 +123,15 @@
 
 - 新增 44 家生产高频商业企业，001A curated 121/合并 154；001B 目录 154；企业直接 51.17%（唯一）/62.22%（行级）；001A 测试 34、001B 测试 23 通过。
 
+## 第 42 轮：001B NMPA 分类同步
+
+- 001B `classify_event` 新增 REG_CHANGE_RE，注册证变更/延续归 regulatory_change_other，不再被 clearance_other 抢先；生产 622 行 clearance_other 48→42、change_other 36→42；001B 测试 25 项通过。
+
+## 第 43 轮：生产最新状态
+
+- 生产 `/daily/2026-12-19`：162 企业（154 curated + 8 daily）、19 域、31 事件、20 模板；产品家族 UI 已上线并显示 HAW→神经调控与神经外科；当日 16 条带产品码、1 条未细分；default_view 修复生效。
+- 服务端 NMPA 修复#1588仍需接口/抽样确认；未写生产数据。
+
 ## 工程接口建议（首版）
 
 1. `PersonalizationEngine.feed(events, profile)` 返回 `{schema, mode, personal, discovery, safety_alerts, platform_feed, excluded, counts, classification_version}`。
