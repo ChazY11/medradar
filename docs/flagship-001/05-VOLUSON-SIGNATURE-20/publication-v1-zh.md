@@ -36,3 +36,7 @@ AI/影像功能包括SonoLyst、SonoLystX、SonoLystIR、SonoLystlive、fetalHS�
 ## 未知与缺口
 - 完整GE Signature 20 IFU/技术数据原文（越南MOH镜像403）；全部探头配置与生产选项；官方主屏/触摸屏/深度规格；SonoLyst/fetalHS的独立验证；专利与竞品同口径；完整BOM与工程细节。
 - 本稿不是临床、法律或投资建议；所有推断均保留不确定性。
+
+## 2026-12-20 PubMed 复核
+- 精确查询 “Voluson Signature 20” 与 “Sonolyst” 均为 0 条；`fetalHS OR "fetal heart" Voluson` 返回 13 条，含旧机型/胎儿心脏研究与 2024–2026 Fetal HQ 论文；Fetal HQ 为不同技术，不构成 SonoLyst/fetalHS 或 Signature 20 的独立验证。
+- 仍无产品级同行评议独立 AI/临床验证；K233692 为安全/实质等同 510(k)，不代表临床优效。
