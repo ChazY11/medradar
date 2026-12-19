@@ -38,4 +38,4 @@
 - [CANDIDATES-02-10.md](CANDIDATES-02-10.md)：其余九款候选初筛
 - [机器可读数据目录](../data/flagship/)
 - [统一 Schema](SCHEMA.md)
-- [研究轮次记忆](../../prometheus/ROUNDS.md)（本地工作区，不在本仓库）
+- 研究轮次记忆位于本地工作区的 prometheus/ROUNDS.md（不在本仓库，因此不设链接）
