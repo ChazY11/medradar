@@ -3684,6 +3684,17 @@ def _admission_block(radar_dir: Any) -> str:
           '</div>')
 
 
+def _stable_domain_ready(radar_dir: Any = None) -> bool:
+    """True when domain_preflight recorded the stable HTTPS entry as ready."""
+    from .paper_abstract import default_radar_dir
+    try:
+        base = Path(str(radar_dir or default_radar_dir()))
+        state = json.loads((base / "domain_state.json").read_text(encoding="utf-8"))
+    except Exception:  # noqa: BLE001 - missing state means not proven ready
+        return False
+    return bool(isinstance(state, dict) and state.get("ready"))
+
+
 def _access_health_block(radar_dir: Any) -> str:
     """One line at the top of /ops: is today's entry worth handing to anyone?
 
@@ -3692,6 +3703,10 @@ def _access_health_block(radar_dir: Any) -> str:
     """
     from .access_health import verdict
 
+    if _stable_domain_ready(radar_dir):
+        return ('<p class="small" style="color:#166534"><b>当前公开入口：</b>'
+                '<a href="https://medradar.icu/">https://medradar.icu/</a>（稳定地址，匿名 HTTPS 只读）。'
+                '下方动态隧道只作历史/备用记录，不是当前入口。</p>')
     try:
         data = verdict(radar_dir)
     except Exception:  # noqa: BLE001 - a missing history is not a reason to fail the page
@@ -4291,6 +4306,13 @@ def ops_page(*, data: Mapping[str, Any], build: Mapping[str, Any] | None = None,
     materialised = data.get("materialised") or []
     stamp = (f'<p class="small muted">库存计数更新于 {esc(str(data.get("updated_at"))[:16])}。</p>'
              if data.get("updated_at") else "")
+    _stable_ready = _stable_domain_ready(radar_dir)
+    _tunnel_html = _tunnel_block(tunnel_history or [])
+    _entry_html = _entry_block(radar_dir=radar_dir)
+    _legacy_entry = ((_tunnel_html + _entry_html) if not _stable_ready else
+                     '<details class="card"><summary>历史/备用动态隧道记录（不是当前入口）</summary>'
+                     + _tunnel_html + _entry_html + '</details>')
+    _entry_ask = "" if _stable_ready else _access_ask_block()
     body = f"""
 <h1>运维状态</h1>
 {_ops_index()}
@@ -4298,8 +4320,7 @@ def ops_page(*, data: Mapping[str, Any], build: Mapping[str, Any] | None = None,
 {_access_health_block(radar_dir)}
 {_night_summary(night or {})}
 {_night_deltas(night or {})}
-{_tunnel_block(tunnel_history or [])}
-{_entry_block(radar_dir=radar_dir)}
+{_legacy_entry}
 {_scope_block(radar_dir)}
 {_admission_block(radar_dir)}
 {_excluded_block(radar_dir)}
@@ -4317,7 +4338,7 @@ def ops_page(*, data: Mapping[str, Any], build: Mapping[str, Any] | None = None,
 {_selfcheck_map_block()}
 {_selfcheck_history_block(radar_dir)}
 {_precomputed_block(precomputed or [])}
-{_access_ask_block()}
+{_entry_ask}
 <p class="lede">这台机器现在怎么样：部署的是哪个提交、自检过没过、物化表新不新、夜间任务做了什么。
 读者要看「这个工具知道什么」，在 <a href="/sources">数据覆盖</a>。</p>
 {_deploy_block(build or {})}
