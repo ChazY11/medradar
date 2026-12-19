@@ -71,8 +71,8 @@
     },
     {
       "component": "FARAWAVE NAV Pulsed Field Ablation Catheter",
-      "role": "later/parallel system family member with mapping/NAV; do not treat as same model",
-      "source": "S06 S003/S007",
+      "role": "later/parallel system family member with mapping/NAV; do not treat as same model; the FDA records behind this entry are PMA P230030 supplements S003 (design/components) and S007 (labeling) - see S06 and regulatory.key_supplements",
+      "source": "S06",
       "grade": "B"
     }
   ],

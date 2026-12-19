@@ -9,9 +9,16 @@ runs in one second on the three files under `docs/data/flagship/`:
       warn W002 … missing: indications, system_components, …
       warn W003 … not in SCHEMA.md v0.1: clinical_evidence_status, postmarket, udi, …
     docs/data/flagship/FARAWAVE-01.json    sources=25 … graded=64  schema=28/28
-      warn W001 .system_components[5].source: token 'S003' … reads like a source id
+      warn W004 15 provenance field(s) are prose, not ids, and were not resolved
     docs/data/flagship/candidates-02-10.json  kind=candidates  sources=0  candidates=9
-    3 file(s), 0 fail, 7 warn                              exit 0
+    3 file(s), 0 fail, 5 warn                              exit 0
+
+The first run of the gate reported 7 warns, because FARAWAVE's NAV component cited
+`"S06 S003/S007"` - a source id mixed with two PMA supplement numbers. That citation was **fixed
+in the data, not in the gate** (2026-12-19): `source` is now `S06` and the supplement numbers live
+in the component's `role` prose, where they are evidence rather than a dangling citation. The
+W001 rule itself is unchanged and still pinned by a synthetic file below, so fixing the data did
+not buy silence for the next mis-shaped citation.
 
 Two numbers in that output were wrong when the tool first ran (both fixed here, both measured):
 
@@ -97,14 +104,32 @@ def test_the_live_dossiers_pass_the_gate_with_the_real_counters():
     assert "candidates=9" in out
 
 
-def test_the_live_report_names_the_two_real_weaknesses():
-    """S003/S007 mixed into a citation list, and Micra's 18 missing sections - as warns."""
+def test_the_live_report_names_micras_gaps_and_no_miscoded_citation():
+    """Micra's missing sections and drift are still warns; no live citation is mis-shaped.
+
+    The second half is a ratchet. When the gate was written the live report carried
+    ``W001 .system_components[5].source: token 'S003'`` and ``'S007'`` because FARAWAVE's NAV
+    component cited ``"S06 S003/S007"``. That data was fixed the same day, so the live dossiers
+    must report **no** W001 token warning - the rule itself is still pinned by
+    ``test_a_supplement_number_in_a_citation_list_warns_W001_and_does_not_fail``.
+    """
     code, out = _run()
     assert code == 0
-    assert "W001 .system_components[5].source: token 'S003'" in out
-    assert "W001 .system_components[5].source: token 'S007'" in out
+    assert "W001" not in out, out
     assert "W002 schema coverage 10/28 sections" in out
     assert "W003 top-level keys not in SCHEMA.md v0.1: clinical_evidence_status" in out
+
+
+def test_the_farawave_nav_component_cites_a_resolvable_id_and_keeps_the_supplement_numbers():
+    """The fix moved the PMA supplement numbers to prose - it did not delete them."""
+    doc = json.loads((LIVE / "FARAWAVE-01.json").read_text(encoding="utf-8"))
+    nav = [c for c in doc["system_components"] if "NAV" in str(c.get("component", ""))]
+    assert len(nav) == 1, nav
+    assert nav[0]["source"] == "S06", nav[0]
+    assert "S06" in {s["id"] for s in doc["sources"]}, "the cited id must resolve in this file"
+    # the two supplement numbers are evidence: they must still be recorded, in prose
+    assert "S003" in nav[0]["role"] and "S007" in nav[0]["role"], nav[0]["role"]
+    assert {"S003", "S007"} <= {s["s"] for s in doc["regulatory"]["key_supplements"]}
 
 
 # --------------------------------------------------------------------------- F00x failures
@@ -259,7 +284,7 @@ def test_a_bad_schema_version_and_timestamp_fail_F002_and_F003(tmp_path):
 
 
 def test_a_supplement_number_in_a_citation_list_warns_W001_and_does_not_fail(tmp_path):
-    """The real FARAWAVE shape: ``S01 S003`` - S003 is a PMA supplement, not a source id."""
+    """The shape FARAWAVE used to carry: ``S01 S003`` - S003 is a PMA supplement, not a source id."""
     doc = _product(
         system_components=[{"component": "NAV catheter", "source": "S01 S003/S007", "grade": "B"}]
     )
@@ -329,10 +354,10 @@ def test_json_mode_and_text_mode_agree_on_the_live_counts():
     code_json, payload = _run_json(LIVE)
     assert code_json == 0
     assert payload["fails"] == 0, payload["fails"]
-    assert payload["warns"] == 7, payload["warns"]
+    assert payload["warns"] == 5, payload["warns"]
     assert [f["file"] for f in payload["files"]] == [
         "docs/data/flagship/02-MICRA-AV2.json",
         "docs/data/flagship/FARAWAVE-01.json",
         "docs/data/flagship/candidates-02-10.json",
     ]
-    assert "0 fail, 7 warn" in out
+    assert "0 fail, 5 warn" in out

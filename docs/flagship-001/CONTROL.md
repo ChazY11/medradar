@@ -78,7 +78,7 @@
 ## 8. 质量门槛与验收
 
 - 真实性：所有事实有来源与核验状态；无来源不写成事实；示意模型标注非比例；不伪造图片/数据/故障率。
-- 机器可核验：`python tools/flagship_evidence_check.py` 对 `docs/data/flagship/*.json` 检查「写下的引用能否解析」——来源 id 是否存在、证据等级是否带 A–E、schema 缺口与漂移（W002/W003）。2026-12-19 实测：3 个文件 / 0 fail / 7 warn ——MICRA 覆盖 10/28 section（18 项缺失如实列出）、FARAWAVE 28/28、`system_components[5].source` 把 PMA 补充号 `S003/S007` 混进来源引用列表（W001）。**它只判结构可解析，不判事实真伪**；A–E 等级与 unknowns 才是「信多少」。
+- 机器可核验：`python tools/flagship_evidence_check.py` 对 `docs/data/flagship/*.json` 检查「写下的引用能否解析」——来源 id 是否存在、证据等级是否带 A–E、schema 缺口与漂移（W002/W003）。2026-12-19 实测：3 个文件 / 0 fail / 5 warn ——MICRA 覆盖 10/28 section（18 项缺失如实列出）、FARAWAVE 28/28 但 15 处 provenance 为散文而非 id（W004）。原先 FARAWAVE `system_components[5].source` 把 PMA 补充号 `S003/S007` 混进来源引用列表（W001），已在数据里修正为 `S06`、补充号移入 `role` 与 `regulatory.key_supplements`。**它只判结构可解析，不判事实真伪**；A–E 等级与 unknowns 才是「信多少」。
 - 完整性：18 模块至少覆盖首款核心；证据中心与 PDF 可用；点击事实可查证据。
 - 体验：320/375/390/430/768/1440/1920；桌面与移动真实截图；刷新/返回/分享链接/PDF/来源跳转。iPhone Safari、微信未实测前不得声称通过。
 - 工程：不破坏现有搜索/情报/研究中心；CI 绿；不删测试；生产回滚点与线上复验。
