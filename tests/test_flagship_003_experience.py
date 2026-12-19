@@ -71,3 +71,9 @@ def test_round62_role_action_checklists():
     html=F.product_html(F._load('FARAWAVE-01'))
     for needle in ('研发工程师行动清单','注册工程师行动清单','质量工程师行动清单','产品经理 / 战略负责人行动清单','31MM 862 条（故障 602、伤害 248、死亡 12）','团队行动清单'):
         assert needle in html, needle
+
+
+def test_round63_chinese_identity_and_timeline():
+    html=F.product_html(F._load('FARAWAVE-01'))
+    for needle in ('Farapulse, Inc.（波士顿科学）','FARAWAVE 1.0 脉冲电场消融导管','标签与适应证扩展：症状性持续性 AF','部分批次导管远端电极环潜在裂纹','ADVENT 关键性随机对照研究（FARAPULSE 系统 vs 热消融）'):
+        assert needle in html, needle
