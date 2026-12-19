@@ -16,3 +16,12 @@ def test_flagship_exact_identity_redirects():
     assert F.redirect_for_device_query('M004PF41M401') == '/flagship/farawave-31mm'
     assert F.redirect_for_device_query('FARAWAVE') == '/flagship?q=farawave-31mm'
     assert F.redirect_for_device_query('M004PF41M432') is None
+
+
+def test_generic_product_renderer_works_for_micra_without_farawave_images():
+    data = F._load("02-MICRA-AV2")
+    assert data and data.get("identity", {}).get("specific_model") == "MC2AVR1"
+    html = F.product_html(data)
+    assert "Micra" in html and "00763000078645" in html
+    assert "farawave-31mm-flower.jpg" not in html
+    assert "官方产品图片待补充" in html

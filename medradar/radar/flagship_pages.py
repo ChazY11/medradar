@@ -159,7 +159,9 @@ PAGE_CSS = """
 @media print{.fp-side,.fp-mobile-toc,.fp-actions,.fp-toggle{display:none!important}.fp{border:0}.fp-layout{display:block}.fp-main{padding:0}.fp-section{break-inside:avoid}.fp{background:#fff}}
 """
 
-def _visual_block() -> str:
+def _visual_block(data=None) -> str:
+    if not (isinstance(data, dict) and str(data.get("product_id", "")).endswith("01")):
+        return """<div class="fp-visual" id="fp-visual"><div class="fp-card" style="border-style:dashed;background:#fbfaf7"><h3>官方产品图片待补充</h3><p>该产品仍处于初步研究/核验阶段；当前仓库与公开来源中尚未取得可核验的官方产品图片，因此不使用自绘示意图、AI 生成图片或虚假产品图片。取得官方图片并完成来源核验后直接引用原始图片。</p><p class="fp-small">本页只依据结构化研究数据与原始来源渲染；缺失字段明确标注。</p></div></div>"""
     return """<div class="fp-visual" id="fp-visual">
   <div class="fp-grid">
     <figure class="fp-photo">
@@ -359,8 +361,13 @@ def _sections(data):
     side=[("fp-overview","概览"),("fp-visual","结构探索"),("fp-identity","精确身份"),("fp-specs","参数与证据"),("fp-system","系统与配套"),("fp-principle","工作原理"),("fp-timeline","技术演进"),("fp-premarket","工程验证"),("fp-trials","临床证据"),("fp-literature","专利与论文"),("fp-postmarket","上市后风险"),("fp-competitors","竞争产品"),("fp-unknowns","未知与争议"),("fp-evidence","证据中心")]
     toc="".join(f'<a href="#{sid}">{label}</a>' for sid,label in side)
     body=[]
-    body.append(_section("fp-overview","01 · Product overview","FARAWAVE 1.0 · 31 mm Pulsed Field Ablation Catheter", f'<p>{_e(data.get("indications",{}).get("original_approval") or "用于药物难治性、复发性、症状性阵发性心房颤动的肺静脉隔离（依据原始批准标签；具体适应证以 IFU/SSED 为准）。")}</p><div class="fp-chips">{_id_links(data,ident)}</div><div class="fp-alert" style="margin-top:14px"><b>读这篇档案前</b>：FARAWAVE 1.0 31 mm 是波士顿科学 FARAPULSE PFA 系统的导管组件；ADVENT 为系统级研究，不能等同于单一 31 mm 型号的独立临床结果。未公开的工程细节不会用推测补齐。</div>'))
-    body.append(_section("fp-visual","02 · Structure explorer","产品外观与结构探索", _visual_block()))
+    is_fara = str(data.get("product_id", "")).endswith("01")
+    overview_title = "FARAWAVE 1.0 · 31 mm Pulsed Field Ablation Catheter" if is_fara else (data.get("title_zh") or data.get("title_en") or "旗舰产品档案")
+    ind = data.get("indications") if isinstance(data.get("indications"), dict) else {}
+    overview_text = ind.get("original_approval") or "具体适应证与适用范围以原始标签/监管文件为准；当前研究档案中未完成核验的内容会明确标注。"
+    caveat = "FARAWAVE 1.0 31 mm 是波士顿科学 FARAPULSE PFA 系统的导管组件；ADVENT 为系统级研究，不能等同于单一 31 mm 型号的独立临床结果。未公开的工程细节不会用推测补齐。" if is_fara else "本页由已核验结构化研究数据渲染；正式公开前仍需达到研究覆盖与证据质量门槛，缺失字段不会用推测补齐。"
+    body.append(_section("fp-overview","01 · Product overview", overview_title, f'<p>{_e(overview_text)}</p><div class="fp-chips">{_id_links(data,ident)}</div><div class="fp-alert" style="margin-top:14px"><b>读这篇档案前</b>：{_e(caveat)}</div>'))
+    body.append(_section("fp-visual","02 · Structure explorer","产品外观与结构探索", _visual_block(data)))
     body.append(_section("fp-identity","03 · Exact identity","精确身份卡", _ids_table(data,ident)))
     body.append(_section("fp-specs","04 · Specification database","核心参数数据库", _specs_table(data)))
     body.append(_section("fp-system","05 · System architecture","产品结构与配套系统", _components(data)))
