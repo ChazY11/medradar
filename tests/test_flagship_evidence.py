@@ -140,3 +140,11 @@ def test_audit_includes_portfolio_and_image_registry():
     assert fw["official_images"]["status"] == "in_use_official"
     assert fw["official_images"]["asset_count"] >= 1
     assert all("portfolio_index" in r and "official_images" in r for r in rows)
+
+
+def test_products_index_is_frontend_ready():
+    rows = fe.list_products(explicit_dir=ROOT / "docs" / "data" / "flagship")
+    assert len(rows) == 10
+    assert all(r["has_research_package"] and r["has_media_index"] and r["media_assets"] > 0 for r in rows)
+    fw = next(r for r in rows if r["slug"] == "FARAWAVE-01")
+    assert fw["specs_count"] == 15 and fw["sources"] == 29 and fw["research_package"]["rd_questions"] == 4
