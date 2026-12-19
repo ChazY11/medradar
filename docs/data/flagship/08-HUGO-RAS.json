@@ -82,6 +82,22 @@
       "publisher": "FDA openFDA",
       "grade": "A",
       "note": "K250725 2025-12-03; K261444 2026-11-13; Covidien LLC; SCV; General/Plastic Surgery; Summary"
+    },
+    {
+      "id": "U03",
+      "title": "openFDA MAUDE Hugo RAS summary",
+      "url": "https://api.fda.gov/device/event.json?search=device.brand_name:%22Hugo%20RAS%22",
+      "publisher": "FDA openFDA",
+      "grade": "B",
+      "note": "Injury50/Malfunction2114/Death0; sample100 MRASC0002 34, MRASC0001 16, instruments; brand-level not failure rate"
+    },
+    {
+      "id": "U04",
+      "title": "openFDA recall queries for Hugo",
+      "url": "https://api.fda.gov/device/recall.json?search=product_description:HUGO",
+      "publisher": "FDA openFDA",
+      "grade": "B",
+      "note": "No matches in product_description:Hugo / Hugo RAS / recalling_firm:Covidien AND Hugo; not proof of absence"
     }
   ],
   "open_items": [
@@ -91,5 +107,44 @@
     "MAUDE/recalls",
     "patents/competitors",
     "commercial strategy"
-  ]
+  ],
+  "postmarket": {
+    "maude": {
+      "query": "device.brand_name:\"Hugo RAS\"",
+      "total": 2164,
+      "event_type": {
+        "Injury": 50,
+        "Malfunction": 2114,
+        "Death": 0
+      },
+      "sample_100": {
+        "event_type": {
+          "Malfunction": 96,
+          "Injury": 4
+        },
+        "models": {
+          "MRASC0002": 34,
+          "MRASC0001": 16,
+          "MRASI0004": 13,
+          "MRASI0005": 10,
+          "MRASA0003": 9,
+          "MRASI0001": 5,
+          "MRASC0003": 5,
+          "MRASA0009": 3,
+          "MRASI0006": 2,
+          "MRASI0012": 1
+        }
+      },
+      "caveat": "brand-level, system components mixed; not incidence/failure rate; sample100 only; Death query no matches"
+    },
+    "recalls": {
+      "query": "product_description Hugo / Hugo RAS / recalling_firm Covidien AND Hugo",
+      "result": "no matches in executed queries; not proof of no recalls",
+      "note": "FDA recall API returned NOT_FOUND; search additional brands/models and international databases next"
+    },
+    "sources": [
+      "U03",
+      "U04"
+    ]
+  }
 }
