@@ -65,3 +65,9 @@ def test_round60_all_sources_have_chinese_summary():
     for need in ('FARAWAVE 官方产品页：产品定位','FDA SSED 审评摘要（P230030B）','FDA P2386'):
         pass
     assert 'FDA SSED 审评摘要（P230030B）' in html and '五瓣式 Farawave PFA 导管与工具综述' in html
+
+
+def test_round62_role_action_checklists():
+    html=F.product_html(F._load('FARAWAVE-01'))
+    for needle in ('研发工程师行动清单','注册工程师行动清单','质量工程师行动清单','产品经理 / 战略负责人行动清单','31MM 862 条（故障 602、伤害 248、死亡 12）','团队行动清单'):
+        assert needle in html, needle
