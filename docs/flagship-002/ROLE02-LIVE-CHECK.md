@@ -1,26 +1,8 @@
 # FLAGSHIP-002 · 生产整合探针报告（ROLE02）
 
-- 时间: 2026-12-19T13:07:18Z · 端点: https://medradar.icu · 耗时: 17828.98 ms
-- 工具: `tools/flagship_live_check.py`（只读 GET，含 502/503/504 有限重试）
-
-- 结果: **15/15 通过**
-
-| 检查 | 通过 | 详情 |
-|---|---|---|
-| flagship_api_200 | ✅ | http=200 status=resolved |
-| farawave_identity | ✅ | udi_di |
-| farawave_counts | ✅ | {"specifications": 15, "sources": 29, "clinical_trials": 2, "recalls": 1} |
-| maude_scopes_distinct | ✅ | [21, 28, 862, 5665] |
-| research_package_merged | ✅ | docs=6 bench=9 rq=4 |
-| media_index_present | ✅ | 12 |
-| portfolio_conflict_recorded | ✅ | conflicts=1 |
-| audit_api_200 | ✅ | http=200 count=10 |
-| audit_ten_slugs | ✅ | slugs=10 |
-| audit_all_research_packages | ✅ | packages=10/10 |
-| audit_all_identity_resolved | ✅ |  |
-| products_api_200 | ✅ | http=200 count=10 |
-| radar_device_api_has_flagship | ✅ | http=200 |
-| device_page_p230030_flagship_block | ✅ | http=200 bytes=58760 |
-| farawave_page_200_content | ✅ | http=200 bytes=71821 |
-
-- 顶层 API 路由: HTTP 404；Production reverse proxy may route /api/* to the legacy workbench; canonical deployed endpoints are /api/radar/flagship* and /api/radar/device.
+- 工具: `tools/flagship_live_check.py`（只读 GET；curl 优先、urllib fallback；502/503/504/连接失败有限重试）
+- 当前共 **17 项检查**（新增 `/flagship` 首页与 `audit_api_links_canonical`）。
+- 最近一次实测（生产 `0f4729f9`）: **16/17 通过**，唯一失败 `audit_api_links_canonical`（生产尚未部署 #1492 的 canonical `/api/radar/*` 审计链接；部署后应转绿）。
+- 生产规范端点: `/api/radar/flagship?query=...`、`/api/radar/flagship/products`、`/api/radar/flagship/audit`、`/api/radar/device?query=...`。顶层 `/api/flagship/*` 与 `/api/devices*` 被反向代理分流到旧 workbench（8787），当前 404；需要 ROLE03 将顶层路径代理到新雷达服务（8791）。
+- 页面：`/flagship` 200；`/flagship/farawave-31mm` 200（冷启动曾短时 502，约 7.2s 后恢复）；`/device?query=P230030` 200 含旗舰证据区块；`/device?query=00191506043148` 303 到 FARAWAVE 档案页。
+- 其他九款产品 `/flagship/<slug>` 目前 404（#1491 使渲染器可复用，尚未发布）；统一数据 API 与审计已覆盖 10/10。

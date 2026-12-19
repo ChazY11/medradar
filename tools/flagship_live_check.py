@@ -19,14 +19,7 @@ REQUIRED_SLUGS = {
 
 def _get_once(base: str, path: str, timeout: float = 25.0) -> tuple[int, bytes, dict[str, str]]:
     url = base.rstrip("/") + path
-    req = urllib.request.Request(url, headers={"User-Agent": "medradar-flagship-live-check/1"})
-    try:
-        # Public read-only GETs. Some hosts close Python urllib connections; curl is the fallback.
-        ctx = ssl._create_unverified_context()
-        with urllib.request.urlopen(req, timeout=timeout, context=ctx) as r:
-            return int(r.status), r.read(), dict(r.headers)
-    except Exception:  # noqa: BLE001 - try curl below
-        pass
+    # curl first: some production edges close Python urllib connections; fall back to urllib when curl is unavailable.
     try:
         cp = subprocess.run(["curl", "-sS", "--max-time", str(int(timeout)), "-w", chr(10) + "__HTTP__%{http_code}", url],
                             capture_output=True, timeout=timeout + 5)
@@ -37,7 +30,15 @@ def _get_once(base: str, path: str, timeout: float = 25.0) -> tuple[int, bytes, 
             body = body[:-1] if body.endswith(b"\n") else body
             try: return int(code.strip()), body, {}
             except ValueError: pass
-        return 0, raw or (cp.stderr or b""), {}
+        if cp.stderr:
+            return 0, cp.stderr, {}
+    except Exception:  # noqa: BLE001 - fall back to urllib
+        pass
+    req = urllib.request.Request(url, headers={"User-Agent": "medradar-flagship-live-check/1"})
+    try:
+        ctx = ssl._create_unverified_context()
+        with urllib.request.urlopen(req, timeout=timeout, context=ctx) as r:
+            return int(r.status), r.read(), dict(r.headers)
     except Exception as exc:  # noqa: BLE001
         return 0, str(exc).encode("utf-8", "replace"), {}
 
@@ -103,6 +104,9 @@ def run_check(base: str = "https://medradar.icu") -> dict[str, Any]:
     st, body, _ = _get(base, "/device?query=P230030")
     text = body.decode("utf-8", "replace")
     add("device_page_p230030_flagship_block", st == 200 and "FLAGSHIP 深度研究证据" in text and "P230030" in text, f"http={st} bytes={len(body)}")
+
+    st, body, _ = _get(base, "/flagship")
+    add("flagship_index_200", st == 200 and b"\xe6\x97\x97\xe8\x88\xb0\xe6\x8a\x80\xe6\x9c\xaf\xe6\xa1\xa3\xe6\xa1\x88" in body, f"http={st} bytes={len(body)}")
 
     st, body, _ = _get(base, "/flagship/farawave-31mm")
     text = body.decode("utf-8", "replace")

@@ -52,3 +52,5 @@ Schema: `medradar.flagship.evidence.v1`（resolved payload）/ `medradar.flagshi
 - `audit_flagship()` 的 `api` 字段统一为生产可用路径：`resolve=/api/radar/flagship?query=<urlencoded>`、`detail=/api/radar/device?query=<urlencoded>`、`page=/flagship/farawave-31mm` 或 `/flagship`；`legacy_product_api=/api/devices/<encoded>` 仅保留为兼容标注（生产反向代理未挂载）。
 - 查询词必须 URL 编码（例如 `Root / Root™`、含空格品牌）。
 - `tools/flagship_live_check.py` 增加 `audit_api_links_canonical` 检查（部署本修复后共 16 项）。
+
+- 探针更新：`tools/flagship_live_check.py` 现共 17 项（含 `/flagship` 首页与审计 canonical 链接检查），curl 优先。
