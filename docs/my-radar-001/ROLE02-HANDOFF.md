@@ -132,6 +132,11 @@
 - 生产 `/daily/2026-12-19`：162 企业（154 curated + 8 daily）、19 域、31 事件、20 模板；产品家族 UI 已上线并显示 HAW→神经调控与神经外科；当日 16 条带产品码、1 条未细分；default_view 修复生效。
 - 服务端 NMPA 修复#1588仍需接口/抽样确认；未写生产数据。
 
+## 第 44 轮：NMPA 修复生产确认
+
+- `/daily/2026-12-10` 历史页 payload：阳普医疗延续注册→regulatory_change_other；九强/凯普/透景/普门取得注册证→regulatory_clearance_other；#1588 已部署。
+- 历史页企业 165 = 154 curated + 11 daily；仅只读验证，未写生产数据。
+
 ## 工程接口建议（首版）
 
 1. `PersonalizationEngine.feed(events, profile)` 返回 `{schema, mode, personal, discovery, safety_alerts, platform_feed, excluded, counts, classification_version}`。
