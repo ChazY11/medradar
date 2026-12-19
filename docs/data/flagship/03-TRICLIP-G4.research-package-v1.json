@@ -332,12 +332,90 @@
       "Primary endpoint driven by KCCQ improvement, HF hospitalization numerically higher? (device 6% vs control 10% wins in win ratio analysis); do not overstate mortality effect",
       "6MWD not met; single-arm not randomized",
       "Not directly comparable with EVOQUE TTVR or other trials"
-    ]
+    ],
+    "peer_reviewed_pivotal": {
+      "pmid": "36876753",
+      "doi": "10.1056/NEJMoa2300525",
+      "primary_win_ratio": "1.48 (95% CI 1.06-2.13; p=0.02)",
+      "patients": "350 randomized 1:1 (175/175)",
+      "kccq": "mean change +12.3 vs +0.6",
+      "other": "death/TV surgery and HF hospitalization did not appear to differ (NEJM abstract)",
+      "conflict_with_ssed": "FDA SSED extract reported FS 2.16, p=0.0311, win ratio 1.44 [1.03,2.08], KCCQ 12.34 vs 0.61; NEJM reports win ratio 1.48 [1.06,2.13], p=0.02 and KCCQ 12.3 vs 0.6. Keep both versions and do not mix; analysis-set/definition/rounding differences need verification."
+    },
+    "randomized_extended_followup": {
+      "pmid": "43074159",
+      "trial": "TRI-FR NCT04646811",
+      "n": "300 randomized (152 T-TEER+OMT vs 148 OMT)",
+      "median_followup": "30.8 months",
+      "first_composite": "HR 0.56 (95% CI 0.36-0.88; p=0.0109)",
+      "recurrent_hfh": "rate ratio 0.52 (0.32-0.84; p=0.0073)",
+      "cv_death_or_surgery": "HR 0.75 (0.33-1.71; p=0.4911)",
+      "boundary": "TRI-FR is a separate randomized trial and extended follow-up, not TRILUMINATE 5-year data; device details not inferred from abstract"
+    },
+    "real_world_maude_2026": {
+      "pmid": "43064649",
+      "reports": 723,
+      "patients": 634,
+      "slda": "313 (43.3%)",
+      "malfunction": "221 (30.6%)",
+      "leaflet_injury": "96 (13.3%)",
+      "embolization": "10 (1.4%)",
+      "death": "4",
+      "boundary": "MAUDE reports are not incidence rates or causality; do not compare with trial event rates"
+    },
+    "observational_comparison": {
+      "pmid": "43070860",
+      "n": 782,
+      "groups": "TRIVALVE T-TEER 384 vs TRIPLACE TTVR 398",
+      "finding": "TTVR more complete TR elimination but early mortality/MACE penalty in weighted causal-inference model (hypothesis-generating); not head-to-head RCT",
+      "boundary": "Registry comparison, residual confounding; not applicable as direct product superiority claim"
+    }
   },
   "publications": {
-    "direct": [],
+    "direct": [
+      {
+        "pmid": "36876753",
+        "year": 2023,
+        "title": "Transcatheter Repair for Patients with Tricuspid Regurgitation",
+        "journal": "New England Journal of Medicine",
+        "doi": "10.1056/NEJMoa2300525",
+        "type": "pivotal RCT primary publication",
+        "relation": "TRILUMINATE Pivotal; 350 randomized 1:1; published win ratio 1.48 (95% CI 1.06-2.13; p=0.02), KCCQ +12.3 vs +0.6; death/TV surgery and HF hospitalization did not appear to differ (abstract)",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/36876753/"
+      },
+      {
+        "pmid": "43074159",
+        "year": 2026,
+        "title": "Transcatheter Edge-to-Edge Repair for Severe Isolated Tricuspid Regurgitation After Extended Follow-Up: The TRI-FR Randomized Clinical Trial",
+        "journal": "Circulation",
+        "doi": "10.1161/CIRCULATIONAHA.126.080397",
+        "type": "randomized trial extended follow-up",
+        "relation": "TRI-FR (NCT04646811), n=300 randomized (152 T-TEER+OMT vs 148 OMT); median follow-up 30.8 months; first composite event HR 0.56 (0.36-0.88; p=0.0109); recurrent HFH rate ratio 0.52 (0.32-0.84; p=0.0073); CV death or tricuspid surgery HR 0.75 (0.33-1.71; p=0.4911); not a 5-year result and not the same trial as TRILUMINATE",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/43074159/"
+      },
+      {
+        "pmid": "43064649",
+        "year": 2026,
+        "title": "Reported adverse event with the TriClip device for tricuspid Transcatheter edge-to-edge repair: Analysis of the MAUDE database",
+        "journal": "Cardiovascular Revascularization Medicine",
+        "doi": "10.1016/j.carrev.2026.11.005",
+        "type": "MAUDE descriptive analysis",
+        "relation": "First year after FDA approval (2024-04-02 to 2025-04-01): 723 reports from 634 patients; SLDA 313 (43.3%), device malfunction 221 (30.6%), leaflet injury 96 (13.3%), embolization 10 (1.4%), death 4; reports are not incidence rates or causality evidence",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/43064649/"
+      },
+      {
+        "pmid": "43070860",
+        "year": 2026,
+        "title": "Transcatheter Tricuspid Edge-To-Edge Repair Versus Transcatheter Tricuspid Valve Replacement for Severe Symptomatic Tricuspid Regurgitation",
+        "journal": "JACC: Cardiovascular Interventions",
+        "doi": "10.1016/j.jcin.2026.08.013",
+        "type": "harmonized registry observational comparison",
+        "relation": "TRIVALVE T-TEER n=384 vs TRIPLACE TTVR n=398; n=782; inverse-probability weighted causal-inference model; TTVR more complete TR reduction but early all-cause mortality/MACE penalty (ATE -81.3 days p=0.002); hypothesis-generating, not head-to-head RCT",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/43070860/"
+      }
+    ],
     "background": [],
-    "status": "SSED/panel/FDA are primary regulatory sources; no independently verified peer-reviewed article in this round"
+    "status": "Peer-reviewed TRILUMINATE primary paper (NEJM 2023), TRI-FR extended follow-up (Circulation 2026), TriClip MAUDE analysis (2026) and T-TEER vs TTVR registry comparison (2026) verified via PubMed 2026-12-20; boundaries below"
   },
   "patents": {
     "status": "not searched in this round",
@@ -458,7 +536,7 @@
     "TriClip G4 clip implant REF/UDI及完整配置",
     "完整IFU/技术参数、输送系统尺寸/操控差异",
     "G4与旧代/ G5详细技术差异",
-    "独立同行评议TRILUMINATE论文及长期5年结果",
+    "TRILUMINATE 5年/更长期结果与 SSED-vs-NEJM 数值差异的统计分析集原因仍待核（主论文 PMID 36876753 已核实）",
     "专利与竞品同口径矩阵",
     "MAUDE UDI/型号级逐条审计"
   ],
@@ -478,6 +556,10 @@
     {
       "topic": "G4/G5",
       "detail": "G5 TCDS0801/TSGC0801 separate generation; not G4"
+    },
+    {
+      "topic": "TRILUMINATE primary numbers: SSED vs NEJM",
+      "detail": "SSED extract: FS 2.16, p=0.0311, win ratio 1.44 [1.03,2.08], KCCQ 12.34 vs 0.61. NEJM 2023 abstract: win ratio 1.48 [1.06,2.13], p=0.02, KCCQ 12.3 vs 0.6. Keep both and verify analysis population/definitions; do not mix."
     }
   ],
   "boundaries": [
@@ -486,7 +568,8 @@
     "TRILUMINATE primary endpoint不证明死亡率获益",
     "TriClip G4 clip implant REF/UDI仍未知",
     "不与EVOQUE跨试验比较百分比",
-    "专利未检索/不构成FTO结论"
+    "专利未检索/不构成FTO结论",
+    "2026-12-20 PubMed 核对：NEJM 2023 主论文已加入；TRI-FR 是独立随机试验（NCT04646811）的延长随访，不是 TRILUMINATE 5 年结果；T-TEER vs TTVR 为加权登记比较，非头对头 RCT；MAUDE 2026 为报告描述，不是发生率。"
   ],
   "media_index_ref": "docs/data/flagship/03-TRICLIP-G4.media-index.json"
 }
