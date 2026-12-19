@@ -102,3 +102,9 @@ def test_round69_expand_all_evidence_controls():
     html=F.product_html(F._load('FARAWAVE-01'))
     assert 'fp-open-all-details' in html and 'fp-close-all-details' in html
     assert '展开全部证据' in html and '收起全部证据' in html
+
+
+def test_round70_raw_english_records_collapsed():
+    html=F.product_html(F._load('FARAWAVE-01'))
+    for needle in ('查看原始英文验证记录（FDA SSED/审评字段）','查看原始英文竞品记录与证据链接'):
+        assert needle in html, needle

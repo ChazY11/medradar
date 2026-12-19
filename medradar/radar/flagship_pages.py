@@ -418,7 +418,7 @@ def _premarket(data):
     for p in data.get("premarket_verification") or []:
         if isinstance(p, dict): out.append(f'<div class="fp-card"><h3>{_e(p.get("category") or "验证")}</h3><p>{_e(p.get("evidence") or "—")}</p><p class="fp-small">等级 {_e(p.get("grade") or "—")} · {_e(p.get("status") or "—")}</p></div>')
     summ='<div class="fp-card" style="margin-bottom:12px"><h3>公开审评摘要中的工程验证（中文解读）</h3><ul class="fp-unknowns"><li>非临床/台架：审评摘要记录 12 项猪研究、49 只动物，全部达到验收标准（SSED 第 VIII 节）。</li><li>导管台架：8 类验证全部通过——外观、尺寸、13.1 Fr 鞘管使用条件、电气、弯曲、压降、拉伸（ISO 10555-1:2013）与腐蚀。</li><li>FARASTAR 连接电缆：4 项测试通过；发生器电气安全（IEC 60601-1 Ed3.2）、EMC（IEC 60601-1-2 Ed4.1）及系统验证/确认通过。</li><li>生物相容性：12 项测试通过；EO 灭菌 ISO 11135，SAL 10^-6；包装/生物负载通过。</li><li class="fp-small">注：公开摘要的逐项原始数值与验收限值尚未完整提取，需以 SSED 原件为准。</li></ul></div>'
-    return summ + '<div class="fp-grid">' + ("".join(out) or '<p class="fp-muted">尚未整理。</p>') + '</div>' + _orig_buttons(data, ["S04","S05"])
+    return summ + '<details class="fp-fact"><summary>查看原始英文验证记录（FDA SSED/审评字段）</summary><div class="fp-fact-body"><div class="fp-grid">' + ("".join(out) or '<p class="fp-muted">尚未整理。</p>') + '</div></div></details>' + _orig_buttons(data, ["S04","S05"])
 
 def _trials(data):
     out=[]
@@ -483,7 +483,7 @@ def _competitors(data):
 <tr><td>主要安全性</td><td>PAF 1/150（0.7%，95% CI 0.1–4.6%）；PeAF 1/150（0.7%，95% CI 0.1–4.6%）</td><td>总体主要安全事件 1.9%；PAF 组 0/165；redo 19 例，78.5% 肺静脉保持持久隔离</td><td>复合安全终点 PFA 6/305 vs 热消融 4/302；8% 非劣效界值成立（SSED）</td></tr>
 </tbody></table></div><p class="fp-note">严格口径提示：ADVENT 是随机对照（对比热消融），PULSED AF 是非随机/开放标签，VOLT-AF IDE 是单臂开放标签；研究人群（PAF vs PAF/PeAF）、终点定义与随访不同，不能直接横向比较百分比或据此宣称优效。表中数值均来自公开原始资料，具体口径见各研究原文。</p></div>"""
     ids=["S19","S20","S21","S22","S23","S24","S25"]
-    return table + '<div class="fp-grid">' + ("".join(out) or '<p class="fp-muted">竞品数据尚未整理。</p>') + '</div>' + _orig_buttons(data, ids) + '<p class="fp-note">竞品比较需同口径；不同试验设计、人群与终点不能直接横向比较。</p>'
+    return table + '<details class="fp-fact"><summary>查看原始英文竞品记录与证据链接</summary><div class="fp-fact-body"><div class="fp-grid">' + ("".join(out) or '<p class="fp-muted">竞品数据尚未整理。</p>') + '</div></div></details>' + _orig_buttons(data, ids) + '<p class="fp-note">竞品比较需同口径；不同试验设计、人群与终点不能直接横向比较。</p>'
 
 def _unknowns(data):
     u=data.get("unknowns") or []; c=data.get("conflicts") or []
