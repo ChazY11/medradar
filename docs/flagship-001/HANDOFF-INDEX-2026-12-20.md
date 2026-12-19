@@ -27,7 +27,7 @@
 - `docs/flagship-001/VALIDATION-BOUNDARIES-2026-12-20.md`：十款独立临床/算法验证现状与不可当作验证的内容（含 PubMed 检索边界）。
 - `docs/flagship-001/LINK-CHECK-2026-12-20.md`：十款来源链接健康检查（含 openFDA 零匹配 404 vs 真死链、403/超时/TypeError 解释；Evita V04 官方中文 IFU 404）。
 - `docs/flagship-001/MEDIA-INDEX-AUDIT-2026-12-20.md`：91 个媒体资产/usage_status 审计、红色重绘候选 redraw_required、媒体链接探测（Evita E03、Masimo Root R05 为 404）。
-- `docs/flagship-001/SCHEMA-MIGRATION-MAP-2026-12-20.md` 与 `docs/data/flagship/FLAGSHIP-002.schema-migration-map-v1.json`：9 款 W002 缺失 140 区块、10 款 82 扩展键、85 个语义候选（direct/partial，需审查）。
+- `docs/flagship-001/SCHEMA-MIGRATION-MAP-2026-12-20.md` 与 `docs/data/flagship-migration/FLAGSHIP-002.schema-migration-map-v1.json`：9 款 W002 缺失 140 区块、10 款 82 扩展键、85 个语义候选（direct/partial，需审查）。
 - `docs/flagship-001/PROD-CHECK-2026-12-20.md`：生产 `/flagship` 检查与第 81 轮部署后复检（来源计数已更新；仍仅 FARAWAVE 上线；优先产品路由 404）。
 - `docs/data/flagship/PORTFOLIO.json`、`FLAGSHIP-002.portfolio-index-v1.json`、`SCHEMA-AUDIT.json`：组合层计数/指标/深读路径一致性（media_asset_total=91；rd_questions_total=31；deep_read_count=9）。
 
