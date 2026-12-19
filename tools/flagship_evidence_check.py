@@ -26,7 +26,8 @@ What it checks
 FAIL (exit 1)
   F001  a file under the source directory does not parse, or is not a JSON object
   F002  ``schema_version`` missing or not ``flagship-001.<kind>.v1`` for a known kind
-        (``product``, ``candidates``, ``portfolio`` or ``schema-audit``)
+        (``product``, ``candidates``, ``portfolio`` or ``schema-audit``), and not a
+        ``flagship-002.<kind>.vN`` companion (``media-index`` or ``research-package``)
   F003  ``generated_at`` missing or not ISO-8601
   F004  a product dossier has no ``sources`` list, or an entry has no ``id``, or ids repeat
         (a candidates file carries one prose ``source`` line and no id table; it is not
@@ -35,8 +36,12 @@ FAIL (exit 1)
         ``product_id``, so the product-only checks are not applied to it; ``SCHEMA-AUDIT.json``
         is the same shape of roll-up - it tabulates which sections each dossier has - and
         declares ``flagship-001.schema-audit.v1``, so it is a known kind rather than an F002
-        failure. Recognition is an explicit list, not a wildcard: ``flagship-001.mystery.v1``
-        is still F002)
+        failure. ``*.media-index.json`` and ``*.research-package-v1.json`` are the flagship-002
+        companions each product dossier now ships; they declare their family in ``schema``
+        (not ``schema_version``) and carry no ``sources`` table, so they are recognised as
+        known kinds and the product-only checks do not apply to them - a companion that
+        *does* declare ``sources`` still has it validated. Recognition is an explicit list,
+        not a wildcard: ``flagship-001.mystery.v1`` is still F002)
   F005  ``product_id`` missing, or duplicated across files
   F006  a provenance value names a source id that does not exist in that file
   F007  a grade value carries no A-E letter and is not one of the stated unrated markers
@@ -88,6 +93,14 @@ ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_DIR = ROOT / "docs" / "data" / "flagship"
 
 SCHEMA_VERSION_RE = re.compile(r"\Aflagship-001\.(product|candidates|portfolio|schema-audit)\.v[0-9]+\Z")
+#: The flagship-002 companions (merged 2026-12-19 with the frontend research packages) put their
+#: family in ``schema`` instead of ``schema_version``: ``flagship-002.media-index.v1`` and
+#: ``flagship-002.research-package.v1``. They are not flagship-001 product dossiers, so before
+#: this list they failed F002 as "unknown" on every run (8 files, 2026-12-19). Explicit kinds,
+#: not a wildcard.
+COMPANION_SCHEMA_RE = re.compile(
+    r"\Aflagship-002\.(media-index|research-package)\.v[0-9]+\Z"
+)
 
 #: Provenance-bearing keys. A citation written under one of these must resolve (when it is shaped
 #: like an id); anything else is prose and is counted rather than judged.
@@ -229,6 +242,13 @@ def check_file(
         match = SCHEMA_VERSION_RE.match(version)
         if match:
             kind = match.group(1)
+    if kind == "unknown":
+        schema = doc.get("schema")
+        if isinstance(schema, str):
+            companion = COMPANION_SCHEMA_RE.match(schema)
+            if companion:
+                kind = companion.group(1)
+                version = schema
     product_id = doc.get("product_id") if isinstance(doc.get("product_id"), str) else ""
     report = Report(path, rel, kind, product_id)
 
@@ -237,7 +257,8 @@ def check_file(
         report.fail(
             "F002",
             f"schema_version={version!r} is not "
-            f"flagship-001.<product|candidates|portfolio|schema-audit>.vN",
+            f"flagship-001.<product|candidates|portfolio|schema-audit>.vN "
+            f"(nor a flagship-002 companion: schema=flagship-002.<media-index|research-package>.vN)",
         )
 
     # ---- F003 generated_at ---------------------------------------------------------------

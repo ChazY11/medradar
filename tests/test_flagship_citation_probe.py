@@ -220,6 +220,12 @@ def test_only_the_sources_that_own_a_cited_identifier_are_fetched(tmp_path):
 
 #: Same explicit kind list ``tools/flagship_evidence_check.py`` F004 recognises - not a wildcard.
 _KIND_RE = re.compile(r"\Aflagship-001\.(product|candidates|portfolio|schema-audit)\.v[0-9]+\Z")
+#: The flagship-002 companions (four ``*.media-index.json`` + four ``*.research-package-v1.json``,
+#: merged 2026-12-19 #1463-#1469) declare their family in ``schema`` instead of ``schema_version``
+#: and carry no ``sources`` table. Recognised by an explicit pattern, not a wildcard, exactly as
+#: ``tools/flagship_evidence_check.py`` does - before this list the loop below failed on the first
+#: companion with "unrecognised schema_version None".
+_COMPANION_KIND_RE = re.compile(r"\Aflagship-002\.(media-index|research-package)\.v[0-9]+\Z")
 
 
 def test_every_identifier_in_the_live_product_dossiers_is_attributed_to_a_source():
@@ -234,6 +240,8 @@ def test_every_identifier_in_the_live_product_dossiers_is_attributed_to_a_source
     them - ``primary_id``/``regulatory``/``recall``) and ``candidates-02-10.json`` screens
     candidates (34); neither carries a ``sources`` table, so ``attribute()`` has nothing to
     resolve an identifier *against* and every token necessarily comes back ``skipped``. The
+    flagship-002 companions (media-index / research-package) are skipped the same way: they
+    declare ``schema`` rather than ``schema_version`` and carry no ``sources`` table. The
     exclusion is guarded below: any file that is not kind ``product`` but *does* carry a
     ``sources`` table is a product dossier in disguise and fails, and the loop must still have
     measured the ten dossiers rather than none.
@@ -242,7 +250,12 @@ def test_every_identifier_in_the_live_product_dossiers_is_attributed_to_a_source
     for path in sorted(DOSSIERS.glob("*.json")):
         doc = json.loads(path.read_text(encoding="utf-8"))
         kind_match = _KIND_RE.match(str(doc.get("schema_version", "")))
-        assert kind_match, f"{path.name}: unrecognised schema_version {doc.get('schema_version')!r}"
+        if not kind_match:
+            kind_match = _COMPANION_KIND_RE.match(str(doc.get("schema", "")))
+        assert kind_match, (
+            f"{path.name}: unrecognised schema_version {doc.get('schema_version')!r} "
+            f"and schema {doc.get('schema')!r}"
+        )
         kind = kind_match.group(1)
         if kind != "product":
             assert not doc.get("sources"), (
