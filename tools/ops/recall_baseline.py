@@ -116,6 +116,12 @@ def search(connection: sqlite3.Connection, event: dict) -> dict:
     a negative latency for a five-day discovery. A row with no date at all still printed a number
     (1,041.0 天) while the same line said 「世界日期未核」.
 
+    For an **intel event** the disclosure is `source_published_at` - when the source published it - falling back
+    to `event_date` when that is missing or malformed, which is the pair `medradar/radar/latency.py` reads. This
+    tool used to take `event_date` alone, i.e. occurrence -> discovery, while the observation path already used
+    disclosure -> discovery; the same ledger therefore answered 「披露到发现的延迟」 two different ways depending
+    on which table the hit came from.
+
     A missing public date, a missing observation clock, or an observation **before** the row's own publication
     date all give `latency_days: null` and name the reason; a negative number is a contradiction in the row, not
     a fast discovery, and it no longer enters the median.
@@ -134,8 +140,17 @@ def search(connection: sqlite3.Connection, event: dict) -> dict:
         " FROM observation ORDER BY first_observed_at"))
         if _matched(record["title"], event["company_any"], event["product_any"])]
 
+    # The disclosure clock for an intel event is the source's **publication** time (`source_published_at`), not
+    # `event_date`: `event_date` is when the thing happened, which can sit well before anyone published it (a
+    # recall initiated 2024-02-15 and posted 2024-02-20). `medradar/radar/latency.py` already reads
+    # `source_published_at or event_date`; this tool read `event_date` alone, so the ledger carried two
+    # definitions of 「披露时刻」. The column is asked for by name because slim test fixtures build an
+    # `intel_event` without it - the same guard `medradar/radar/api.py` uses - and production has it (store.py).
+    event_columns = {str(row[1]) for row in connection.execute("PRAGMA table_info(intel_event)")}
+    published = ("source_published_at" if "source_published_at" in event_columns
+                 else "NULL AS source_published_at")
     event_hits = [record for record in (dict(row) for row in connection.execute(
-        "SELECT event_id, event_type, title, first_detected_at, event_date"
+        f"SELECT event_id, event_type, title, first_detected_at, event_date, {published}"
         " FROM intel_event ORDER BY first_detected_at"))
         if _matched(record["title"], event["company_any"], event["product_any"])]
 
@@ -155,7 +170,8 @@ def search(connection: sqlite3.Connection, event: dict) -> dict:
         candidates.append({"kind": "event", "source": hit["event_type"], "title": hit["title"][:120],
                            "seen_at": hit["first_detected_at"], "id": hit["event_id"],
                            "world_date": _first_dated(hit.get("event_date")),
-                           "disclosed": (("event_date", hit.get("event_date")),),
+                           "disclosed": (("source_published_at", hit.get("source_published_at")),
+                                         ("event_date", hit.get("event_date"))),
                            "seen_basis": "first_detected_at"})
 
     if not candidates:
