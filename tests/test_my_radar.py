@@ -548,3 +548,9 @@ def test_discovery_empty_state():
     js = mr.SCRIPT
     for token in ['雷达发现暂时没有新的匹配信号。', "emptyBlock(empty,'discovery'", '当前没有符合雷达发现条件的新企业/技术信号。可调整技术方向/关键词，或查看全部情报。', "if(kind==='discovery'){var adj2", '调整关注范围']:
         assert token in js, token
+
+
+def test_panel_focus_restored_after_render():
+    js = mr.SCRIPT
+    for token in ['function _capturePanelFocus()', 'function _restorePanelFocus()', "_panelFocus={attr:attr,val:ds[k],tag:ae.tagName}", 'try{e.focus();}', "input:not([type=hidden]):not([disabled])", '_capturePanelFocus();']:
+        assert token in js, token
