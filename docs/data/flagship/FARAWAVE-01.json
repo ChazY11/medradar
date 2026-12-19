@@ -1083,6 +1083,7 @@
   "coverage_matrix": [
     {
       "source": "MedRadar radar.db intel_event/research_report",
+      "source_ids": ["S12"],
       "status": "connected_with_results",
       "result": "FARAWAVE 2 / FARAPULSE 3 / P230030 4 events; report rows",
       "grade": "B"
@@ -1095,36 +1096,42 @@
     },
     {
       "source": "openFDA PMA/UDI/recall/MAUDE/classification",
+      "source_ids": ["S06", "S03", "S07", "S11", "S14"],
       "status": "connected_with_results",
       "result": "P230030 27, UDI 1, recall 1, MAUDE total 5665, QZI classification",
       "grade": "A/B"
     },
     {
       "source": "FDA SSED + IFU PDFs",
+      "source_ids": ["S04", "S05"],
       "status": "connected_with_results",
       "result": "P230030B SSED (40 pages), P230030C IFU (M004PF41M401/M402)",
       "grade": "A"
     },
     {
       "source": "ClinicalTrials.gov NCT04612244",
+      "source_ids": ["S08"],
       "status": "connected_with_results",
       "result": "COMPLETED, 706, results counts",
       "grade": "A"
     },
     {
       "source": "PubMed 40412875",
+      "source_ids": ["S09"],
       "status": "connected_with_results",
       "result": "record and abstract",
       "grade": "B"
     },
     {
       "source": "AccessGUDID direct URL",
+      "source_ids": ["S02", "S03"],
       "status": "manual_verification_needed",
       "result": "HTTP 202 empty from local; openFDA UDI used instead",
       "grade": "pending"
     },
     {
       "source": "Google Patents WO2018201037A1",
+      "source_ids": ["S10"],
       "status": "partial_failure",
       "result": "Google 503; bibliographic snippets via web search; candidate only",
       "grade": "E"

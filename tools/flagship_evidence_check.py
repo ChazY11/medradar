@@ -34,6 +34,8 @@ FAIL (exit 1)
   F006  a provenance value names a source id that does not exist in that file
   F007  a grade value carries no A-E letter and is not one of the stated unrated markers
   F008  a candidates file has no candidates, or a candidate has no id/name/status
+  F009  a ``coverage_matrix`` row whose ``status`` starts ``connected_with`` declares no
+        ``source_ids`` (a lane that claims a result must name at least one source id)
 
 WARN (reported, never a failure)
   W001  a pure-id provenance value contains a token *shaped unlike* this file's source ids
@@ -41,7 +43,12 @@ WARN (reported, never a failure)
         trial or product number that reads like a source id
   W002  the dossier covers N of M SCHEMA.md v0.1 top-level sections (missing names listed)
   W003  top-level keys that SCHEMA.md v0.1 does not define (schema drift)
-  W004  provenance written as prose (``"openFDA UDI"``) - counted, not resolved, and said so
+  W004  provenance written as prose (``"openFDA UDI"``) - counted, not resolved, and said so.
+        Two shapes are *not* counted, because the same object already names resolvable ids:
+        ``coverage_matrix[].source`` (SCHEMA.md defines it as a lane label) when the row also
+        declares ``source_ids``, and an ``evidence`` narrative field when the same entry has a
+        citation list (``sources``/``source_ids``/...). ``source_ids`` themselves are resolved
+        like every other citation - a dangling one is still F006.
 
 Deliberately not checked: whether a cited fact is *true*. This is a structural gate; the A/B/C/D/E
 evidence grades and the ``unknowns``/``open_items`` lists are what say how much is believed.
@@ -282,10 +289,29 @@ def _check_provenance(
     shapes: set[tuple[str, int]],
     known_ids: dict[str, str],
 ) -> dict[str, int]:
-    """Resolve citation-shaped provenance values against this file's own source ids."""
+    """Resolve citation-shaped provenance values against this file's own source ids.
+
+    A prose value is counted as unresolved (W004) unless its own object already carries a
+    citation that resolves, or - for ``coverage_matrix`` rows - the row declares ``source_ids``:
+
+    * ``coverage_matrix[].source`` is a *lane label* under SCHEMA.md v0.1 (e.g. "openFDA UDI");
+      the ids that back the lane live in ``source_ids``. When the row declares ``source_ids`` the
+      label is not a dangling citation; the ids themselves are resolved (dangling -> F006) and a
+      ``connected_with*`` lane with no ids is F009 (see ``_check_coverage``).
+    * an ``evidence`` field (SCHEMA.md defines it as narrative for ``premarket_verification`` and
+      as an id list for ``generation_evolution``) is counted only when its entry has no resolving
+      citation of its own.
+    """
     counters = {"id_lists": 0, "files": 0, "blank": 0}
-    prose_fields: set[str] = set()
-    for _parent, key, where, value in _walk(doc):
+    entries: list[tuple[str, str, str]] = []  # (parent, key, where) for prose values
+    resolved_parents: set[str] = set()
+    declared_ids: set[str] = set()
+    for parent, key, where, value in _walk(doc):
+        if key == "source_ids":
+            # An empty or blank list names nothing, so it must not silence the lane-label prose
+            # (an empty list on a connected lane is F009; on a non-connected lane it is still W004).
+            if isinstance(value, list) and any(isinstance(v, str) and v.strip() for v in value):
+                declared_ids.add(parent)
         if key not in PROVENANCE_KEYS:
             continue
         # ``sources`` is the source table itself, not a citation; skip the array of objects.
@@ -297,9 +323,10 @@ def _check_provenance(
                 counters["blank"] += 1
                 continue
             if not ID_LIST_RE.match(stripped):
-                prose_fields.add(where)
+                entries.append((parent, key, where))
                 continue
             counters["id_lists"] += 1
+            resolved_parents.add(parent)
             for token in re.split(r"[/,; ]+", stripped):
                 if not token:
                     continue
@@ -320,12 +347,20 @@ def _check_provenance(
                         f"source ids (e.g. {sorted(id_set)[:1]}); if it is a supplement/trial/product "
                         f"number it reads like a source id - move it to prose or a note field",
                     )
+    prose_fields: set[str] = set()
+    for parent, key, where in entries:
+        if key == "source" and parent in declared_ids:
+            continue  # coverage lane label backed by source_ids
+        if key == "evidence" and parent in resolved_parents:
+            continue  # narrative evidence whose entry cites resolvable ids
+        prose_fields.add(where)
     counters["files"] = len(prose_fields)
-    report.warn(
-        "W004",
-        f"{len(prose_fields)} provenance field(s) are prose, not ids, and were not resolved"
-        + (f" (e.g. {sorted(prose_fields)[0]})" if prose_fields else ""),
-    )
+    if prose_fields:
+        report.warn(
+            "W004",
+            f"{len(prose_fields)} provenance field(s) are prose, not ids, and were not resolved"
+            + f" (e.g. {sorted(prose_fields)[0]})",
+        )
     return counters
 
 
@@ -355,6 +390,22 @@ def _check_grades(doc: dict[str, Any], report: Report) -> None:
 
 
 def _check_coverage(doc: dict[str, Any], report: Report) -> None:
+    matrix = doc.get("coverage_matrix")
+    if isinstance(matrix, list):
+        for index, row in enumerate(matrix):
+            if not isinstance(row, dict):
+                continue
+            status = row.get("status")
+            if not isinstance(status, str) or not status.strip().lower().startswith("connected_with"):
+                continue
+            ids = row.get("source_ids")
+            named = [i for i in ids if isinstance(i, str) and i.strip()] if isinstance(ids, list) else []
+            if not named:
+                report.fail(
+                    "F009",
+                    f".coverage_matrix[{index}] status {status!r} claims a connected result but "
+                    f"declares no source_ids; the lane label alone cannot be resolved",
+                )
     present = [f for f in SCHEMA_V1_FIELDS if f in doc]
     missing = [f for f in SCHEMA_V1_FIELDS if f not in doc]
     extra = sorted(k for k in doc if k not in SCHEMA_V1_FIELDS)

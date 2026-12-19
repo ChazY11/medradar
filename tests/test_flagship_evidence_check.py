@@ -6,10 +6,11 @@ runs in one second on the three files under `docs/data/flagship/`:
 
     $ python tools/flagship_evidence_check.py
     docs/data/flagship/02-MICRA-AV2.json   sources=13 … graded=21  schema=10/28
+      warn W004 6 provenance field(s) are prose, not ids, and were not resolved
       warn W002 … missing: indications, system_components, …
       warn W003 … not in SCHEMA.md v0.1: clinical_evidence_status, postmarket, udi, …
     docs/data/flagship/FARAWAVE-01.json    sources=25 … graded=64  schema=28/28
-      warn W004 15 provenance field(s) are prose, not ids, and were not resolved
+      warn W004 8 provenance field(s) are prose, not ids, and were not resolved
     docs/data/flagship/candidates-02-10.json  kind=candidates  sources=0  candidates=9
     3 file(s), 0 fail, 5 warn                              exit 0
 
@@ -30,6 +31,14 @@ Two numbers in that output were wrong when the tool first ran (both fixed here, 
   SCHEMA.md v0.1 **product** section, and the candidates screen states its queries in one prose
   `source` line. The rule was applied to a file the schema never required it of. A candidates
   file that *does* declare `sources` is still validated.
+
+A third gap was found the same day: eight ``connected_with*`` coverage rows (3 Micra, 5 Farawave)
+claimed a connected result and named **no** source ids - the lane label (``"openFDA UDI"``) was
+prose and the row resolved nothing. Those rows now carry ``source_ids`` read off their own
+``result`` line, the gate fails such a row as **F009**, and a lane label that a row backs with
+``source_ids`` is no longer counted as unresolved prose (W004). The same exemption applies to an
+``evidence`` narrative beside its own citation list. ``source_ids`` values are still resolved:
+a dangling id inside one is **F006**.
 
 The tests below pin both the live dossiers and the fail/warn boundaries with synthetic files, so a
 future edit to the gate cannot pass by declaring everything a warning.
@@ -280,6 +289,111 @@ def test_a_bad_schema_version_and_timestamp_fail_F002_and_F003(tmp_path):
     assert "FAIL F003" in out
 
 
+def test_a_connected_lane_without_source_ids_fails_F009(tmp_path):
+    """A lane that claims a result must name the source ids that back it.
+
+    ``coverage_matrix[].source`` is a lane *label* under SCHEMA.md v0.1 ("openFDA UDI"), not a
+    citation - so "openFDA UDI" resolved nothing. Before F009 a row could say
+    ``connected_with_results`` and leave the reader to guess which of the file's 25 sources
+    produced the number. Both live dossiers did exactly that (8 rows).
+    """
+    doc = _product(
+        coverage_matrix=[
+            {"source": "openFDA UDI", "status": "connected_with_results", "grade": "A"}
+        ]
+    )
+    _write(tmp_path, "p.json", doc)
+    code, out = _run("--dir", str(tmp_path))
+    assert code == 1, out
+    assert "FAIL F009 .coverage_matrix[0] status 'connected_with_results'" in out
+    assert "declares no source_ids" in out
+
+
+def test_an_empty_source_ids_list_also_fails_F009(tmp_path):
+    """``"source_ids": []`` and ``"source_ids": ["  "]`` name nothing - they are not a citation."""
+    doc = _product(
+        coverage_matrix=[
+            {"source": "openFDA UDI", "status": "connected_with_results", "source_ids": []},
+            {"source": "openFDA PMA", "status": "connected_with_results", "source_ids": ["  "]},
+        ]
+    )
+    _write(tmp_path, "p.json", doc)
+    code, out = _run("--dir", str(tmp_path))
+    assert code == 1, out
+    assert "FAIL F009 .coverage_matrix[0]" in out
+    assert "FAIL F009 .coverage_matrix[1]" in out
+
+
+def test_a_lane_that_declares_no_result_may_omit_source_ids(tmp_path):
+    """Honest emptiness is not a dangling citation: ``not_yet_retrieved`` needs no ids."""
+    doc = _product(
+        coverage_matrix=[
+            {"source": "FDA SSED/IFU", "status": "not_yet_retrieved"},
+            {"source": "MAUDE", "status": "manual_verification_needed"},
+        ]
+    )
+    _write(tmp_path, "p.json", doc)
+    code, out = _run("--dir", str(tmp_path))
+    assert code == 0, out
+    assert "FAIL" not in out
+
+
+def test_an_empty_source_ids_list_does_not_silence_the_lane_label(tmp_path):
+    """Only a non-empty id list backs the label; ``[]`` leaves the prose counted as W004."""
+    doc = _product(
+        identity={"manufacturer": "Example", "source": "S01"},
+        coverage_matrix=[
+            {"source": "FDA SSED/IFU", "status": "not_yet_retrieved", "source_ids": []},
+        ],
+    )
+    _write(tmp_path, "p.json", doc)
+    code, payload = _run_json(tmp_path)
+    assert code == 0, payload
+    assert payload["files"][0]["counts"]["provenance"]["files"] == 1, payload
+
+
+def test_a_dangling_id_inside_source_ids_is_still_F006(tmp_path):
+    """F009 is about *naming* ids; whether they exist is F006, on the same value."""
+    doc = _product(
+        coverage_matrix=[
+            {
+                "source": "openFDA UDI",
+                "status": "connected_with_results",
+                "source_ids": ["S02"],
+            }
+        ]
+    )
+    _write(tmp_path, "p.json", doc)
+    code, out = _run("--dir", str(tmp_path))
+    assert code == 1, out
+    assert "FAIL F006 .coverage_matrix[0].source_ids" in out
+    assert "'S02'" in out
+    assert "FAIL F009" not in out, out
+
+
+def test_every_live_connected_lane_names_source_ids_that_resolve():
+    """Ratchet on the real dossiers: the 8 connected lanes name ids, and every id exists.
+
+    Measured 2026-12-19, before the fix: 3 rows in 02-MICRA-AV2.json and 5 in FARAWAVE-01.json
+    declared ``connected_with*`` with no ``source_ids`` (8 F009). The ids added were read off the
+    lane's own ``result`` line and each one's source title, not invented - this test only proves
+    they resolve, which is as far as a structural gate can go.
+    """
+    claimed = 0
+    for name in ("02-MICRA-AV2.json", "FARAWAVE-01.json"):
+        doc = json.loads((LIVE / name).read_text(encoding="utf-8"))
+        ids = {s["id"] for s in doc["sources"]}
+        for index, row in enumerate(doc["coverage_matrix"]):
+            if not str(row.get("status", "")).lower().startswith("connected_with"):
+                continue
+            claimed += 1
+            declared = row.get("source_ids")
+            assert isinstance(declared, list) and declared, (name, index, row)
+            missing = sorted(set(declared) - ids)
+            assert not missing, (name, index, missing)
+    assert claimed == 8, claimed  # 3 Micra + 5 Farawave
+
+
 # --------------------------------------------------------------------------- warn boundaries
 
 
@@ -331,6 +445,50 @@ def test_schema_coverage_and_drift_are_reported_not_judged(tmp_path):
     assert sorted(sections["extra"]) == ["postmarket", "udi"], sections
     codes = {w["code"] for w in file["warns"]}
     assert {"W002", "W003"} <= codes
+
+
+def test_a_lane_label_backed_by_source_ids_is_not_counted_as_prose(tmp_path):
+    """The label is prose, but the row already resolves its own citation - so it is not W004."""
+    doc = _product(
+        identity={"manufacturer": "Example", "source": "openFDA UDI"},
+        coverage_matrix=[
+            {
+                "source": "openFDA UDI",
+                "status": "connected_with_results",
+                "source_ids": ["S01"],
+                "grade": "A",
+            }
+        ],
+    )
+    _write(tmp_path, "p.json", doc)
+    code, payload = _run_json(tmp_path)
+    assert code == 0, payload
+    prov = payload["files"][0]["counts"]["provenance"]
+    assert prov["files"] == 1, prov  # identity.source only; the lane label is backed by S01
+    assert any(w["code"] == "W004" for w in payload["files"][0]["warns"])
+
+
+def test_an_evidence_narrative_beside_its_own_citation_is_not_counted_as_prose(tmp_path):
+    doc = _product(
+        premarket_verification={
+            "evidence": "SSED text extracted; 706 enrolled",
+            "source_ids": ["S01"],
+        }
+    )
+    _write(tmp_path, "p.json", doc)
+    code, payload = _run_json(tmp_path)
+    assert code == 0, payload
+    prov = payload["files"][0]["counts"]["provenance"]
+    assert prov["files"] == 0, prov  # identity.source is an id; evidence has its own citation
+    assert not any(w["code"] == "W004" for w in payload["files"][0]["warns"])
+
+
+def test_an_evidence_narrative_without_any_citation_is_still_counted(tmp_path):
+    doc = _product(premarket_verification={"evidence": "SSED text extracted; 706 enrolled"})
+    _write(tmp_path, "p.json", doc)
+    code, payload = _run_json(tmp_path)
+    assert code == 0, payload
+    assert payload["files"][0]["counts"]["provenance"]["files"] == 1, payload
 
 
 # --------------------------------------------------------------------------- usage / exit codes
