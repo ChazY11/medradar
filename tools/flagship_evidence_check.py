@@ -25,11 +25,14 @@ What it checks
 --------------
 FAIL (exit 1)
   F001  a file under the source directory does not parse, or is not a JSON object
-  F002  ``schema_version`` missing or not ``flagship-001.<kind>.v1``
+  F002  ``schema_version`` missing or not ``flagship-001.<kind>.v1`` for a known kind
+        (``product``, ``candidates`` or ``portfolio``)
   F003  ``generated_at`` missing or not ISO-8601
   F004  a product dossier has no ``sources`` list, or an entry has no ``id``, or ids repeat
         (a candidates file carries one prose ``source`` line and no id table; it is not
-        failed for the section SCHEMA.md v0.1 defines for products only)
+        failed for the section SCHEMA.md v0.1 defines for products only; a portfolio index
+        is a roll-up of the ten product dossiers and carries neither sources nor a
+        ``product_id``, so the product-only checks are not applied to it)
   F005  ``product_id`` missing, or duplicated across files
   F006  a provenance value names a source id that does not exist in that file
   F007  a grade value carries no A-E letter and is not one of the stated unrated markers
@@ -80,7 +83,7 @@ from typing import Any, Iterable, Iterator
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_DIR = ROOT / "docs" / "data" / "flagship"
 
-SCHEMA_VERSION_RE = re.compile(r"\Aflagship-001\.(product|candidates)\.v[0-9]+\Z")
+SCHEMA_VERSION_RE = re.compile(r"\Aflagship-001\.(product|candidates|portfolio)\.v[0-9]+\Z")
 
 #: Provenance-bearing keys. A citation written under one of these must resolve (when it is shaped
 #: like an id); anything else is prose and is counted rather than judged.
@@ -229,7 +232,8 @@ def check_file(
     if kind == "unknown":
         report.fail(
             "F002",
-            f"schema_version={version!r} is not flagship-001.<product|candidates>.vN",
+            f"schema_version={version!r} is not "
+            f"flagship-001.<product|candidates|portfolio>.vN",
         )
 
     # ---- F003 generated_at ---------------------------------------------------------------

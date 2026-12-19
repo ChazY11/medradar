@@ -56,6 +56,7 @@ future edit to the gate cannot pass by declaring everything a warning.
 from __future__ import annotations
 
 import json
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -115,6 +116,37 @@ def _live_files() -> list[Path]:
     return sorted(LIVE.glob("*.json"))
 
 
+def _graded_counts(path: Path) -> tuple[int, int]:
+    """Count graded / unrated grade strings in a dossier without importing the tool.
+
+    The live graded counter is *derived* rather than pinned: every merge that adds a graded
+    citation moves it (64 -> 65 on #1443, -> 67 on #1444), and a frozen number goes red for a
+    reason that says nothing about the gate. The expected value is read off the file here with
+    an independent walk, so a tool that silently stops counting still fails this test.
+    """
+    markers = {"pending", "unknown", "unrated", "n/a", "na", "tbd", "—", "-", ""}
+    letter = re.compile(r"\b[A-E]\b")
+    graded = unrated = 0
+
+    def walk(node) -> None:
+        nonlocal graded, unrated
+        if isinstance(node, dict):
+            for key, value in node.items():
+                if key in {"grade", "evidence_grade"} and isinstance(value, str):
+                    text = value.strip()
+                    if text.lower() in markers:
+                        unrated += 1
+                    elif letter.search(text):
+                        graded += 1
+                walk(value)
+        elif isinstance(node, list):
+            for item in node:
+                walk(item)
+
+    walk(json.loads(path.read_text(encoding="utf-8")))
+    return graded, unrated
+
+
 # --------------------------------------------------------------------------- live dossiers
 
 
@@ -130,8 +162,13 @@ def test_the_live_dossiers_pass_the_gate_with_the_real_counters():
         assert str(path.relative_to(ROOT)) in out, path
     # The counters that check_file used to throw away.
     assert "graded=21" in out and "schema=10/28" in out
-    assert "graded=64" in out and "schema=28/28" in out
+    assert "schema=28/28" in out
+    graded, unrated = _graded_counts(LIVE / "FARAWAVE-01.json")
+    assert graded > 0, "FARAWAVE has graded citations; a zero counter means the walk broke"
+    assert f"graded={graded}  unrated={unrated}" in out, out
     assert "candidates=9" in out
+    # The rolled-up index merged from main is a known kind, not an F002 failure.
+    assert "PORTFOLIO.json  kind=portfolio" in out, out
 
 
 def test_the_live_report_names_micras_gaps_and_no_miscoded_citation():
@@ -186,6 +223,31 @@ def test_a_candidates_file_is_not_failed_for_having_no_source_id_table(tmp_path)
     assert code == 0, out
     assert "FAIL" not in out
     assert "candidates=1" in out
+
+
+def test_a_portfolio_index_is_a_known_kind_and_not_failed_for_product_sections(tmp_path):
+    """docs/data/flagship/PORTFOLIO.json declares flagship-001.portfolio.v1 and rolls up the
+    ten product dossiers: it has rows, not sources or a product_id (merged from #1440)."""
+    doc = {
+        "schema_version": "flagship-001.portfolio.v1",
+        "generated_at": "2026-12-19T10:15:00Z",
+        "count": 1,
+        "rows": [{"id": "FLAGSHIP-001-01", "file": "FARAWAVE-01", "title_zh": "示例"}],
+    }
+    _write(tmp_path, "PORTFOLIO.json", doc)
+    code, out = _run("--dir", str(tmp_path))
+    assert code == 0, out
+    assert "FAIL" not in out
+    assert "kind=portfolio" in out
+
+
+def test_an_unknown_schema_version_kind_still_fails_F002(tmp_path):
+    doc = {"schema_version": "flagship-001.portfolio.v1", "generated_at": "2026-12-19T10:15:00Z"}
+    doc["schema_version"] = "flagship-001.mystery.v1"
+    _write(tmp_path, "x.json", doc)
+    code, out = _run("--dir", str(tmp_path))
+    assert code == 1, out
+    assert "FAIL F002" in out
 
 
 def test_a_candidates_file_that_declares_sources_still_has_them_validated(tmp_path):
