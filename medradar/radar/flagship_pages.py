@@ -92,7 +92,7 @@ def _status(row):
     return ("研究中 · 初步档案", "research")
 
 def _mini_visual() -> str:
-    return """<svg class="fp-mini" viewBox="0 0 180 120" role="img" aria-label="FARAWAVE 五瓣电极结构示意（非比例）"><g fill="none" stroke="currentColor" stroke-width="2"><path d="M18 60 H150"/><path d="M80 60 C88 28 112 20 138 24"/><path d="M80 60 C96 34 124 38 142 48"/><path d="M80 60 C100 48 122 54 142 60"/><path d="M80 60 C96 72 124 82 142 88"/><path d="M80 60 C88 92 112 100 138 96"/></g><g fill="currentColor"><circle cx="110" cy="27" r="2.4"/><circle cx="126" cy="25" r="2.4"/><circle cx="139" cy="27" r="2.4"/><circle cx="148" cy="30" r="2.4"/><circle cx="118" cy="39" r="2.4"/><circle cx="134" cy="42" r="2.4"/><circle cx="146" cy="46" r="2.4"/><circle cx="154" cy="49" r="2.4"/><circle cx="122" cy="53" r="2.4"/><circle cx="138" cy="55" r="2.4"/><circle cx="150" cy="59" r="2.4"/><circle cx="158" cy="60" r="2.4"/><circle cx="122" cy="67" r="2.4"/><circle cx="138" cy="69" r="2.4"/><circle cx="150" cy="75" r="2.4"/><circle cx="158" cy="78" r="2.4"/><circle cx="118" cy="81" r="2.4"/><circle cx="134" cy="86" r="2.4"/><circle cx="146" cy="90" r="2.4"/><circle cx="154" cy="94" r="2.4"/></g></svg>"""
+    return '<div class="fp-placeholder">官方产品图片待补<br>不使用自绘或生成图片</div>'
 
 def _index_cards(rows, focus=""):
     q = (focus or "").lower()
@@ -160,75 +160,14 @@ PAGE_CSS = """
 """
 
 def _visual_block() -> str:
-    # Original schematic, not a vendor drawing. Flower vs basket toggled with tiny JS.
     return """<div class="fp-visual" id="fp-visual">
-  <div class="fp-visual-tools">
-    <button class="fp-toggle" type="button" id="fp-flower" aria-pressed="true">花瓣形态（flower）</button>
-    <button class="fp-toggle" type="button" id="fp-basket" aria-pressed="false">篮状形态（basket）</button>
-    <span class="fp-small">31 mm · 5 splines · 20 electrodes</span>
+  <div class="fp-card" style="border-style:dashed;background:#fbfaf7">
+    <h3>官方产品图片待补充</h3>
+    <p>本页只使用可追溯的原始资料。当前仓库与公开来源中尚未取得可合法展示、可核验的官方产品照片或原厂结构图，因此这里展示真实来源链接与文字说明，<b>不使用自绘示意图、AI 生成图片或任何虚假产品图片</b>。</p>
+    <p>后续仅在取得官方产品图、监管原件插图或原厂结构图，并完成来源/授权核验后，才直接引用原始图片；不改变原始图像内容。</p>
+    <p class="fp-small">原始资料入口：<a href="https://www.bostonscientific.com/us/en/healthcare-professionals/products/pulsed-field-ablation/farawave-pulsed-field-ablation-catheter/fp90000116.html" target="_blank" rel="noopener noreferrer">Boston Scientific 官方产品页 ↗</a> · <a href="https://www.accessdata.fda.gov/cdrh_docs/pdf23/P230030B.pdf" target="_blank" rel="noopener noreferrer">FDA SSED P230030B ↗</a> · <a href="https://www.accessdata.fda.gov/cdrh_docs/pdf23/P230030C.pdf" target="_blank" rel="noopener noreferrer">FDA IFU P230030C ↗</a></p>
   </div>
-  <svg id="fp-svg" viewBox="0 0 760 420" role="img" aria-label="FARAWAVE 五瓣式五支条电极布局原创技术示意图（非比例）">
-    <defs><linearGradient id="fpShaft" x1="0" x2="1"><stop offset="0" stop-color="#c7d2cc"/><stop offset="1" stop-color="#eef2ed"/></linearGradient></defs>
-    <g id="fp-basket-shape" opacity="0">
-      <path d="M570 210 C470 60 330 60 235 210 C330 360 470 360 570 210" fill="none" stroke="#0d5b50" stroke-width="5"/>
-      <path d="M570 210 C480 130 350 130 265 210" fill="none" stroke="#0d5b50" stroke-width="3" opacity=".55"/>
-      <path d="M570 210 C480 185 350 185 265 210" fill="none" stroke="#0d5b50" stroke-width="3" opacity=".55"/>
-      <path d="M570 210 C480 240 350 240 265 210" fill="none" stroke="#0d5b50" stroke-width="3" opacity=".55"/>
-      <path d="M570 210 C480 290 350 290 265 210" fill="none" stroke="#0d5b50" stroke-width="3" opacity=".55"/>
-    </g>
-    <g id="fp-flower-shape">
-      <path d="M570 210 C430 210 360 192 300 160 C270 144 230 128 190 128" fill="none" stroke="#0d5b50" stroke-width="5"/>
-      <path d="M570 210 C440 184 370 150 335 112 C313 88 280 66 245 58" fill="none" stroke="#0d5b50" stroke-width="5"/>
-      <path d="M570 210 C450 210 390 210 345 210 C310 210 265 210 230 210" fill="none" stroke="#0d5b50" stroke-width="5"/>
-      <path d="M570 210 C440 236 370 270 335 308 C313 332 280 354 245 362" fill="none" stroke="#0d5b50" stroke-width="5"/>
-      <path d="M570 210 C430 210 360 228 300 260 C270 276 230 292 190 292" fill="none" stroke="#0d5b50" stroke-width="5"/>
-    </g>
-    <g id="fp-electrodes"></g>
-    <rect x="565" y="202" width="170" height="16" rx="8" fill="url(#fpShaft)" stroke="#8da097"/>
-    <rect x="700" y="198" width="36" height="24" rx="5" fill="#30453d"/>
-    <text x="590" y="248" font-size="13" fill="#5d6d67">导管主体 / shaft</text>
-    <text x="48" y="400" font-size="13" fill="#5d6d67">FARAWAVE 1.0 · 31 mm · REF M004PF41M401</text>
-    <text x="48" y="28" font-size="12" fill="#a34e2d">原创技术示意 · 非比例 · 非厂商图纸或实物照片</text>
-  </svg>
-  <p class="fp-note">示意图仅表达公开的“五瓣式、5 条 spline、20 个电极、31 mm、篮状/花瓣形态”结构关系，不代表真实比例、内部结构、材料、公差或工程 CAD；详情以 IFU/SSED 与原始来源为准。</p>
-  <div class="fp-comp-list" aria-label="结构组件">
-    <button class="fp-comp" type="button" data-comp="shaft">导管主体</button>
-    <button class="fp-comp" type="button" data-comp="splines">五瓣式支架</button>
-    <button class="fp-comp" type="button" data-comp="electrodes">20 个电极</button>
-    <button class="fp-comp" type="button" data-comp="generator">配套发生器</button>
-  </div>
-  <p class="fp-note" id="fp-comp-detail">点击组件查看公开说明；蓝色高亮为示意部件。</p>
-</div>
-<script>
-(function(){
-  var svg=document.getElementById('fp-svg'); if(!svg) return;
-  var flower=document.getElementById('fp-flower-shape'), basket=document.getElementById('fp-basket-shape');
-  var ef=document.getElementById('fp-flower'), eb=document.getElementById('fp-basket');
-  var eg=document.getElementById('fp-electrodes');
-  function dots(mode){
-    var pts=[]; var n=5, per=4;
-    for(var i=0;i<n;i++){
-      var a=-90 + i*(360/n);
-      for(var j=0;j<per;j++){
-        var r = mode==='basket' ? (150 + j*18) : (86 + j*25);
-        var spread = mode==='basket' ? 14 : 58;
-        var rad=(a + (j-(per-1)/2)*spread)*Math.PI/180;
-        var cx=390 + Math.cos(rad)*r, cy=210 + Math.sin(rad)*r;
-        pts.push('<circle class="fp-el" cx="'+cx.toFixed(1)+'" cy="'+cy.toFixed(1)+'" r="6" fill="#0d5b50" stroke="#fff" stroke-width="2"/>');
-      }
-    }
-    eg.innerHTML=pts.join('');
-  }
-  function setMode(mode){
-    flower.setAttribute('opacity', mode==='flower'?'1':'0'); basket.setAttribute('opacity', mode==='basket'?'1':'0');
-    ef.setAttribute('aria-pressed', mode==='flower'?'true':'false'); eb.setAttribute('aria-pressed', mode==='basket'?'true':'false'); dots(mode);
-  }
-  if(ef && eb){ ef.addEventListener('click', function(){setMode('flower');}); eb.addEventListener('click', function(){setMode('basket');}); }
-  setMode('flower');
-  var info={shaft:'导管轴公开外径 12F；可用长度约 115 cm（厂商页，证据等级 C）；材料/内部结构未披露。',splines:'公开结构为 5 条 spline 的篮状/花瓣式远端；示意未按真实比例绘制。',electrodes:'公开记录为 20 个电极（5 splines × 4 electrodes）；电极合金、厚度与绝缘材料未披露。',generator:'配套系统为 FARASTAR PFA Generator、连接电缆与 FARADRIVE 可调弯鞘（兼容性见 IFU）；FARAWAVE NAV 属于系统家族成员，不等同本型号。'};
-  document.querySelectorAll('.fp-comp').forEach(function(b){ b.addEventListener('click', function(){ document.querySelectorAll('.fp-comp').forEach(function(x){x.style.borderColor='';x.style.color='';}); b.style.borderColor='#0d5b50'; b.style.color='#0d5b50'; document.getElementById('fp-comp-detail').textContent=info[b.dataset.comp]||''; }); });
-})();
-</script>"""
+</div>"""
 
 def _section(sid, kicker, title, inner):
     return f'<section class="fp-section" id="{sid}"><div class="fp-kicker">{kicker}</div><h2>{title}</h2>{inner}</section>'
