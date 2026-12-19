@@ -1165,7 +1165,12 @@ def cmd_research_run(args) -> int:
 
 
 def cmd_research_audit(args) -> int:
-    """The number that bounds L3: how many events name something a research record can be keyed on."""
+    """The number that bounds L3: how much of the event stream a research record can be keyed on.
+
+    Two paths, and the readout names both: a submission number (`device_research`) and a strategic event
+    keyed by its own `event_id` (`event_research`). Before this split the command reported only the first,
+    so it printed 0 addressable on the very procurement award the queue was draining.
+    """
     paths = radar_paths(args.data_dir)
     stats = research_statistics(paths.ledger, since_days=args.days)
     stats["queue"] = research_queue.backlog(str(paths.ledger))
@@ -1175,8 +1180,23 @@ def cmd_research_audit(args) -> int:
         print(f"窗口 {stats['window_days']} 天：事件 {stats['events']:,} 条，"
               f"其中 {stats['with_subject']:,} 条（{stats['addressable_rate']:.1%}）"
               f"提到可研究的提交号，涉及 {stats['subjects']:,} 个提交号")
-        for kind, count in sorted(stats["by_kind"].items(), key=lambda kv: -kv[1]):
-            print(f"  {kind:<22s}{count:>6d}")
+        print(f"  另有 {stats['strategic']:,} 条无提交号但可进入事件研究（event_research）；"
+              f"可研究合计 {stats['with_subject'] + stats['strategic']:,} 条"
+              f"（{stats['researchable_rate']:.1%}），无法下钻 {stats['no_subject']:,} 条")
+        if stats.get("duplicate_accession"):
+            print(f"  其中 {stats['duplicate_accession']:,} 条是同一份披露的重复抽取行"
+                  "（队列只研究最早一行），不计入可研究")
+        # The two breakdowns are printed separately and labelled: `by_kind` covers the
+        # submission-number path only, `strategic_by_kind` the event_research path. Printing one
+        # unlabelled list under the combined total let a reader take it for the whole population.
+        if stats["by_kind"]:
+            print(f"  提交号路径按类型（{stats['with_subject']:,} 条）：")
+            for kind, count in sorted(stats["by_kind"].items(), key=lambda kv: -kv[1]):
+                print(f"    {kind:<22s}{count:>6d}")
+        if stats.get("strategic_by_kind"):
+            print(f"  事件研究路径按类型（{stats['strategic']:,} 条）：")
+            for kind, count in sorted(stats["strategic_by_kind"].items(), key=lambda kv: -kv[1]):
+                print(f"    {kind:<22s}{count:>6d}")
         queue = stats["queue"]
         print(f"队列：{queue.get('by_state', {})} · 活跃节点 {queue.get('live_nodes')}")
     return 0
