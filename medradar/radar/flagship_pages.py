@@ -514,6 +514,38 @@ def _insights(data):
 <div class="fp-card"><h3>6. 证据局限</h3><p>当前公开资料缺少完整 BOM、电极合金/绝缘材料、脉冲波形与软件算法、真实成本与内部公差；这些问题在不获取合法原始资料前不应以推测补全。本页与 29 条原始来源提供可核验入口，支持进一步尽职调查。</p></div>
 </div>"""
 
+SOURCE_CN = {
+ "S01":"FARAWAVE 官方产品页：产品定位、篮状/花瓣形态与公开规格",
+ "S02":"AccessGUDID 页面：UDI 00191506043148（直接读取受限，另有 openFDA 记录）",
+ "S03":"openFDA UDI：FARAWAVE 注册标识、型号 M004PF41M401、产品码 QZI、一次性与灭菌信息",
+ "S04":"FDA SSED 审评摘要（P230030B）：适应证、非临床与 ADVENT 设计/结果",
+ "S05":"FDA 使用说明书（P230030C）：12F、31/35 mm、5 spline×4 电极、篮状/花瓣形态与兼容性",
+ "S06":"openFDA PMA P230030：原始批准 2024-01-30 与 27 条补充申请记录",
+ "S07":"FDA 召回 Z-2278-2025：M004PF41M401 电极带潜在裂纹",
+ "S08":"ClinicalTrials.gov NCT04612244：ADVENT 随机研究",
+ "S09":"PubMed 40412875：五瓣式 Farawave PFA 导管与工具综述",
+ "S10":"Google Patents WO2018201037A1：候选专利（PFA 能量递送系统/方法）",
+ "S11":"openFDA MAUDE 品牌词 FARAWAVE：5,665 条报告，宽口径，不能计算发生率",
+ "S12":"MedRadar 内部只读数据库记录：FARAWAVE/FARAPULSE/P230030 事件与研究线索",
+ "S13":"公开媒体报道：FDA 将 Farapulse 标签扩展至持续性 AF（背景线索）",
+ "S14":"openFDA 产品分类 QZI：房颤经皮心脏消融导管，含不可逆电穿孔",
+ "S15":"FDA P230030/S007 批准函：2025-07-03 标签/适应证补充批准",
+ "S16":"FDA P230030/S007 SSED：ADVANTAGE AF Phase 1 支持性研究",
+ "S17":"FDA S007 IFU：更新后的 FARAWAVE 说明书",
+ "S18":"openFDA MAUDE 精确 31MM 品牌分析：862 条（故障 602、伤害 248、死亡 12）",
+ "S19":"FDA P230017 PulseSelect SSED/批准文件：PULSED AF 支持研究",
+ "S20":"openFDA PulseSelect PMA P230017 与 UDI PSCC100",
+ "S21":"ClinicalTrials.gov NCT04198701：PULSED AF 研究",
+ "S22":"美敦力 PulseSelect 官方产品/规格资料摘录：9 电极、25 mm 环、9F、145 cm 等",
+ "S23":"同行评审论文：VOLT-AF IDE 1 年结果（392 入组、320 治疗）",
+ "S24":"雅培 Volt PFA 官方临床证据页摘录：球囊-篮状、8 条活性 spline",
+ "S25":"同行评审论文摘录：VOLT CE mark 球囊-篮状系统急性结果（12.5F over-the-wire）",
+ "S26":"FDA SSED P230030B 全文提取：台架/动物验证表",
+ "S27":"FDA P230030 批准函：2024-01-30，波士顿科学 FARAPULSE PFA",
+ "S28":"FDA P230030C IFU 全文提取：12F(4mm)、31/35mm、FARADRIVE 兼容性",
+ "S29":"Google Patents US10172673B2：PFA 候选专利（2019-01-08 授权）",
+}
+
 def _sources(data):
     out=[]
     def cat(s):
@@ -532,9 +564,11 @@ def _sources(data):
         url=str(s.get("url") or "")
         title=_e(s.get("title") or sid)
         title_html=f'<a href="{_e(url)}" target="_blank" rel="noopener noreferrer">{title} ↗</a>' if url.startswith(("http://","https://")) else title
+        cn=SOURCE_CN.get(sid,"")
+        if cn: title_html=f'<b style="display:block;font-size:12px;line-height:1.5;color:var(--fp-ink)">中文摘要：{_e(cn)}</b>' + title_html
         typ_cn = _TYPE_CN.get(str(s.get("type") or ""), str(s.get("type") or "—"))
         orig_link = f'<a class="fp-orig" href="{_e(url)}" target="_blank" rel="noopener noreferrer">打开原文 ↗</a>' if url.startswith(("http://","https://")) else ''
-        out.append(f'<details class="fp-src-item" data-cat="{cat(s)}" id="src-{_e(sid)}"><summary><span class="fp-src-id">{_e(sid)}</span><span class="fp-src-title">{title_html}</span><span class="fp-grade {gcls}">证据 {_e(grade.upper())}</span><span class="fp-src-meta">{_e(s.get("publisher") or "")} · {_e(typ_cn)}</span></summary><div class="fp-src-body"><p><b>支持内容</b>：{_e(s.get("note") or s.get("supports") or "—")}</p><p><b>来源 / 读取状态</b>：{_e(s.get("origin") or "—")}</p><p>{orig_link}</p><p class="fp-small">原始链接：<span class="fp-url">{_e(url)}</span></p></div></details>')
+        out.append(f'<details class="fp-src-item" data-cat="{cat(s)}" id="src-{_e(sid)}"><summary><span class="fp-src-id">{_e(sid)}</span><span class="fp-src-title">{title_html}</span><span class="fp-grade {gcls}">证据 {_e(grade.upper())}</span><span class="fp-src-meta">{_e(s.get("publisher") or "")} · {_e(typ_cn)}</span></summary><div class="fp-src-body"><p><b>中文摘要</b>：{_e(SOURCE_CN.get(sid,"—"))}</p><p><b>支持内容</b>：{_e(s.get("note") or s.get("supports") or "—")}</p><p><b>来源 / 读取状态</b>：{_e(s.get("origin") or "—")}</p><p>{orig_link}</p><p class="fp-small">原始链接：<span class="fp-url">{_e(url)}</span></p></div></details>')
     bar='<div class="fp-filter" role="group" aria-label="证据分类"><button type="button" data-ev="all" aria-pressed="true">全部</button><button type="button" data-ev="regulatory" aria-pressed="false">监管</button><button type="button" data-ev="clinical" aria-pressed="false">临床</button><button type="button" data-ev="literature" aria-pressed="false">论文</button><button type="button" data-ev="patent" aria-pressed="false">专利</button><button type="button" data-ev="safety" aria-pressed="false">安全</button><button type="button" data-ev="company" aria-pressed="false">企业/其他</button><span class="fp-filter-count" id="fp-filter-count"></span></div>'
     return bar + '<div class="fp-src-list">' + ("".join(out) or '<p class="fp-muted">暂无来源。</p>') + '</div>'
 
