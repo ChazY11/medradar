@@ -16,7 +16,8 @@
           "20705036026171",
           "10705036026174"
         ],
-        "description": "HARMONIC 1100 Shears, 20cm Shaft Length"
+        "description": "HARMONIC 1100 Shears, 20cm Shaft Length",
+        "source": "H02"
       },
       {
         "model": "HAR1136",
@@ -25,7 +26,8 @@
           "20705036026164",
           "10705036026167"
         ],
-        "description": "HARMONIC 1100 Shears, 36cm Shaft Length"
+        "description": "HARMONIC 1100 Shears, 36cm Shaft Length",
+        "source": "H02"
       }
     ],
     "k_number": "K254196",
@@ -36,7 +38,11 @@
     "udi_public_version": "2026-04-07",
     "single_use": true,
     "sterile": true,
-    "mri_safety": "Labeling does not contain MRI Safety Information"
+    "mri_safety": "Labeling does not contain MRI Safety Information",
+    "source_ids": [
+      "H01",
+      "H02"
+    ]
   },
   "separate_product_warning": "Model numbers HAR1120/HAR1136 also appear under STRYKER SUSTAINABILITY SOLUTIONS (reprocessed, product codes NLQ+LFL, different UDI 57613327586560/57613327586584); this dossier covers Ethicon original single-use product only",
   "specifications": {
@@ -68,10 +74,10 @@
     {
       "id": "H02",
       "title": "openFDA UDI HAR1120/HAR1136 Ethicon",
-      "url": "https://api.fda.gov/device/udi.json?search=version_or_model_number:HAR1120&limit=5",
+      "url": "https://api.fda.gov/device/udi.json?search=version_or_model_number:HAR1120+OR+version_or_model_number:HAR1136&limit=10",
       "publisher": "FDA openFDA",
       "grade": "A",
-      "note": "HAR1120 UDI 20705036026171/10705036026174; HAR1136 20705036026164/10705036026167; Ethicon; LFL; single use; sterile; public version 2026-04-07; Stryker reprocessed entries separate"
+      "note": "HAR1120 UDI 20705036026171/10705036026174; HAR1136 20705036026164/10705036026167; Ethicon; LFL; single use; sterile; public version 2026-04-07; Stryker reprocessed entries separate; URL query pinned to both models - version_or_model_number:HAR1120 alone returned only the HAR1120 records and none of the HAR1136 UDI DIs (tools/flagship_citation_probe.py, 2026-12-19)"
     },
     {
       "id": "H03",
@@ -105,6 +111,7 @@
     "clinical/engineering validation",
     "MAUDE/recalls",
     "patents/competitors",
-    "commercial strategy"
+    "commercial strategy",
+    "sterility is NOT in the cited openFDA records: the UDI records for Ethicon HAR1120 and HAR1136 carry no is_sterile value (2/2 records per model, api.fda.gov 2026-12-19), so identity.sterile=true is unverified - confirm from the Ethicon IFU"
   ]
 }

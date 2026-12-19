@@ -1,0 +1,289 @@
+r"""The FLAGSHIP-001 citation probe: a citation must *reproduce* the record it cites.
+
+`tools/flagship_evidence_check.py` answers "does every citation that names a source resolve to a
+source in this file". It cannot answer the next question - *open the cited URL: is the cited
+record actually in the response?* On 2026-12-19, after four dossiers were given the citations that
+silence **W005**, the answer was no for **three of eight** URLs:
+
+    05 G02  device_name:Voluson+Signature     127 matches, limit 5   -> neither K233692 nor K262393
+    09 H02  version_or_model_number:HAR1120  2 matches               -> the HAR1136 UDI DIs absent
+    10 R02  device_name:Masimo+Root        2004 matches, limit 10    -> neither K151644 nor K142394
+
+The ids were real and the sources were real; the URL was not a citation of them. An unquoted
+``field:Word+Word`` in Lucene is not a phrase, so the second word is a free term and hundreds of
+unrelated records push the cited one off the page. Fixed in the data (the three URLs are now pinned
+to the identifiers: ``k_number:K233692+OR+k_number:K262393``, ...), and
+`tools/flagship_citation_probe.py` was written so the next citation is measured instead of assumed.
+Measured the same day against the live API: **60 cited identifiers checked, 6 not reproduced ->
+0 not reproduced**.
+
+The tests below are offline: the network is injected (``fetcher``), so every rule is pinned by
+synthetic input rather than by whatever the API returns today. What the probe *measures* against
+the live API is recorded above and in the two dossier notes; it is not asserted here, because a
+test that needs api.fda.gov up would fail for the wrong reason.
+"""
+
+from __future__ import annotations
+
+import json
+import sys
+import urllib.error
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from tools.flagship_citation_probe import (  # noqa: E402
+    attribute,
+    endpoint_kinds,
+    main,
+    probe_file,
+    token_kind,
+)
+
+DOSSIERS = ROOT / "docs" / "data" / "flagship"
+K510 = "https://api.fda.gov/device/510k.json?search=k_number:K233692&limit=5"
+UDI = "https://api.fda.gov/device/udi.json?search=version_or_model_number:HAR1120&limit=5"
+MAUDE = "https://api.fda.gov/device/event.json?search=device.brand_name:%22Hugo%20RAS%22"
+
+
+def write(path: Path, doc: dict) -> Path:
+    path.write_text(json.dumps(doc, ensure_ascii=False), encoding="utf-8")
+    return path
+
+
+# --- token kind -------------------------------------------------------------------------------
+
+@pytest.mark.parametrize(
+    ("token", "kind"),
+    [("K233692", "k_number"), ("P230030", "pma"), ("Z-2026-0001", "recall"),
+     ("00195278633804", "udi_di"), ("10705036026167", "udi_di")],
+)
+def test_identifier_tokens_are_classified(token, kind):
+    assert token_kind(token) == kind
+
+
+@pytest.mark.parametrize("token", ["G02", "S06", "HAR1120", "K2336921", "K23369", "", "12-2026-0001"])
+def test_source_ids_dates_and_prose_are_not_identifiers(token):
+    """A source id must never be mistaken for a cited record: it is in every dossier."""
+    assert token_kind(token) is None
+
+
+def test_endpoint_kinds_maps_each_openfda_endpoint_to_its_identifier():
+    assert endpoint_kinds(K510) == frozenset({"k_number"})
+    assert endpoint_kinds(UDI) == frozenset({"udi_di"})
+    assert endpoint_kinds(MAUDE) == frozenset()
+
+
+# --- attribution ------------------------------------------------------------------------------
+
+def test_a_single_declared_source_owns_the_identifier_in_its_object():
+    doc = {
+        "sources": [{"id": "G01", "url": UDI}, {"id": "G02", "url": K510}],
+        "identity": {"k_numbers": [{"k": "K233692", "source": "G02"}]},
+    }
+    attributed, skipped = attribute(doc)
+    assert attributed == {("G02", "k_number"): {"K233692"}}
+    assert skipped == []
+
+
+def test_declared_source_ids_are_filtered_by_the_endpoint_that_serves_the_identifier():
+    """``source_ids: [R01, R02]`` on a node holding a K number must pick R02, not both."""
+    doc = {
+        "sources": [{"id": "R01", "url": UDI}, {"id": "R02", "url": K510}],
+        "identity": {"k_numbers": [{"k": "K233692"}], "source_ids": ["R01", "R02"]},
+    }
+    attributed, skipped = attribute(doc)
+    assert attributed == {("R02", "k_number"): {"K233692"}}
+    assert skipped == []
+
+
+def test_a_file_with_one_source_for_that_kind_attributes_to_it_without_a_declaration():
+    doc = {"sources": [{"id": "G02", "url": K510}], "identity": {"k": "K233692"}}
+    attributed, skipped = attribute(doc)
+    assert attributed == {("G02", "k_number"): {"K233692"}}
+    assert skipped == []
+
+
+def test_two_sources_for_the_same_kind_without_a_declaration_is_skipped_not_guessed():
+    doc = {
+        "sources": [{"id": "A01", "url": K510}, {"id": "A02", "url": K510 + "&x=1"}],
+        "identity": {"k": "K233692"},
+    }
+    attributed, skipped = attribute(doc)
+    assert attributed == {}
+    assert skipped == ["K233692"]
+
+
+def test_a_declared_source_that_is_not_in_the_file_is_skipped_not_attributed():
+    doc = {
+        "sources": [{"id": "G01", "url": UDI}],
+        "identity": {"k": "K233692", "source": "G99"},
+    }
+    attributed, skipped = attribute(doc)
+    assert attributed == {}
+    assert skipped == ["K233692"]
+
+
+def test_a_maude_source_serves_no_identifier_so_nothing_is_attributed_to_it():
+    doc = {
+        "sources": [{"id": "U03", "url": MAUDE}, {"id": "U02", "url": K510}],
+        "postmarket": {"k": "K233692"},
+    }
+    attributed, skipped = attribute(doc)
+    assert attributed == {("U02", "k_number"): {"K233692"}}
+    assert skipped == []
+
+
+# --- the probe itself -------------------------------------------------------------------------
+
+def test_a_reproduced_identifier_is_not_missing(tmp_path):
+    doc = {
+        "sources": [{"id": "G02", "url": K510}],
+        "identity": {"k_numbers": [{"k": "K233692", "source": "G02"}]},
+    }
+    path = write(tmp_path / "d.json", doc)
+    result = probe_file(path, fetcher=lambda url: "... K233692 ...")
+    assert (result["checked"], result["missing"]) == (1, 0)
+    assert result["sources"][0]["missing"] == []
+
+
+def test_an_identifier_absent_from_the_body_is_reported_by_token(tmp_path):
+    """This is exactly what 05 G02 did: the page returned 5 real 510(k)s, none of them cited."""
+    doc = {
+        "sources": [{"id": "G02", "url": K510}],
+        "identity": {"k_numbers": [{"k": "K233692", "source": "G02"},
+                                   {"k": "K262393", "source": "G02"}]},
+    }
+    path = write(tmp_path / "d.json", doc)
+    result = probe_file(path, fetcher=lambda url: "K233692 only")
+    assert (result["checked"], result["missing"]) == (2, 1)
+    assert result["sources"][0]["missing"] == ["K262393"]
+
+
+def test_the_body_is_matched_case_insensitively(tmp_path):
+    doc = {"sources": [{"id": "G02", "url": K510}], "identity": {"k": "k233692", "source": "G02"}}
+    path = write(tmp_path / "d.json", doc)
+    result = probe_file(path, fetcher=lambda url: "K233692")
+    assert result["missing"] == 0
+
+
+def test_an_http_error_is_reported_and_not_counted_as_reproduced(tmp_path):
+    doc = {"sources": [{"id": "G02", "url": K510}], "identity": {"k": "K233692", "source": "G02"}}
+
+    def boom(url):
+        raise urllib.error.HTTPError(url, 429, "Too Many Requests", None, None)
+
+    result = probe_file(write(tmp_path / "d.json", doc), fetcher=boom)
+    assert result["sources"][0]["error"] == "HTTP 429"
+    assert result["missing"] == 1
+
+
+def test_a_non_http_failure_is_named_rather_than_swallowed(tmp_path):
+    doc = {"sources": [{"id": "G02", "url": K510}], "identity": {"k": "K233692", "source": "G02"}}
+
+    def timeout(url):
+        raise TimeoutError("timed out")
+
+    result = probe_file(write(tmp_path / "d.json", doc), fetcher=timeout)
+    assert result["sources"][0]["error"] == "TimeoutError: timed out"
+    assert result["missing"] == 1
+
+
+def test_a_source_with_no_url_is_an_error_not_a_pass(tmp_path):
+    doc = {"sources": [{"id": "G02", "url": ""}], "identity": {"k": "K233692", "source": "G02"}}
+    result = probe_file(write(tmp_path / "d.json", doc), fetcher=lambda url: "K233692")
+    assert result["sources"][0]["error"] == "source has no url"
+    assert result["missing"] == 1
+
+
+def test_only_the_sources_that_own_a_cited_identifier_are_fetched(tmp_path):
+    fetched: list[str] = []
+    doc = {
+        "sources": [{"id": "H01", "url": K510}, {"id": "H03", "url": "https://example.invalid/ifu"}],
+        "identity": {"k": "K233692", "source": "H01"},
+    }
+
+    def fetcher(url):
+        fetched.append(url)
+        return "K233692"
+
+    probe_file(write(tmp_path / "d.json", doc), fetcher=fetcher)
+    assert fetched == [K510]
+
+
+# --- the live dossiers, offline ---------------------------------------------------------------
+
+def test_every_identifier_in_the_live_product_dossiers_is_attributed_to_a_source():
+    """A UDI DI or K number that no source can be shown to serve is coverage, not a pass.
+
+    ``skipped`` was 0 for all ten product dossiers on 2026-12-19; the candidates screen has no
+    source table at all, so it is excluded (its 34 identifier tokens are candidates, not citations).
+    """
+    candidates = DOSSIERS / "candidates-02-10.json"
+    for path in sorted(DOSSIERS.glob("*.json")):
+        if path == candidates:
+            continue
+        doc = json.loads(path.read_text(encoding="utf-8"))
+        attributed, skipped = attribute(doc)
+        assert skipped == [], f"{path.name}: unattributed identifier(s) {skipped}"
+        assert attributed, f"{path.name}: no citation could be attributed at all"
+
+
+def _bare_free_text_searches(url: str) -> bool:
+    """Is this openFDA query the shape that lost the cited record: one unquoted multi-word value?
+
+    ``device_name:Voluson+Signature`` is not a phrase in Lucene - ``+`` is space, so ``Signature``
+    is matched as a free term over the whole corpus. A query is safe when it (a) names an
+    identifier (``k_number:``/``pma_number:``/``version_or_model_number:``/``product_res_number:``
+    /``identifiers.id:``), (b) joins its field terms with ``AND``/``OR``, or (c) quotes its value
+    (``%22Hugo%20RAS%22`` is a phrase). Anything else is the free-text shape.
+    """
+    search = url.split("search=", 1)[1].split("&", 1)[0] if "search=" in url else ""
+    if not search:
+        return False
+    if any(k in search for k in ("k_number:", "pma_number:", "version_or_model_number:",
+                                 "product_res_number:", "identifiers.id:")):
+        return False
+    if "+AND+" in search or "+OR+" in search:
+        return False
+    return "%22" not in search and "+" in search
+
+
+def test_no_live_dossier_adds_a_new_bare_free_text_openfda_search():
+    """The shape behind all three broken citations, as a ratchet.
+
+    Three of the eight URLs examined on 2026-12-19 were this shape and none of them returned the
+    record they were cited for. The three are now pinned. One remains - ``08 U02``
+    ``device_name:Hugo+RAS&limit=10`` - and it was measured to reproduce all nine of its cited
+    identifiers (probe 2026-12-19: 08 checked=9 missing=0), so it is exempt **by name** rather than
+    by the rule. A new free-text query fails here until it is pinned or listed with its probe
+    result in this test.
+    """
+    exempt = {("08-HUGO-RAS.json", "U02")}
+    found: set[tuple[str, str]] = set()
+    for path in sorted(DOSSIERS.glob("*.json")):
+        doc = json.loads(path.read_text(encoding="utf-8"))
+        for entry in doc.get("sources") or []:
+            if not isinstance(entry, dict) or not isinstance(entry.get("url"), str):
+                continue
+            url = entry["url"]
+            if "api.fda.gov/device/" in url and _bare_free_text_searches(url):
+                found.add((path.name, str(entry.get("id"))))
+    assert found == exempt, (
+        "bare free-text openFDA search(es) changed: pin the query to the identifiers the dossier "
+        f"cites, or record the probe result and add to `exempt`: {sorted(found ^ exempt)}"
+    )
+
+
+# --- usage ------------------------------------------------------------------------------------
+
+def test_a_directory_with_no_json_exits_2(tmp_path):
+    assert main(["--dir", str(tmp_path)]) == 2
+
+
+def test_a_missing_directory_exits_2(tmp_path):
+    assert main(["--dir", str(tmp_path / "nope")]) == 2

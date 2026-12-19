@@ -1,6 +1,6 @@
 {
   "schema_version": "flagship-001.product.v1",
-  "generated_at": "2026-12-19T08:15:33Z",
+  "generated_at": "2026-12-19T08:52:39Z",
   "product_id": "FLAGSHIP-001-10",
   "title_zh": "Masimo Root 多参数患者监护平台",
   "title_en": "Masimo Root Patient Monitoring Platform",
@@ -18,7 +18,8 @@
           "00843997013642"
         ],
         "product_code": "MWI",
-        "public_version": "2021-11-10"
+        "public_version": "2021-11-10",
+        "source": "R01"
       },
       {
         "model": "9695",
@@ -28,7 +29,8 @@
           "00843997013666"
         ],
         "product_code": "MWI",
-        "public_version": "2021-11-10"
+        "public_version": "2021-11-10",
+        "source": "R01"
       },
       {
         "model": "9904",
@@ -38,7 +40,8 @@
           "00843997014151"
         ],
         "product_code": "MWI",
-        "public_version": "2021-11-10"
+        "public_version": "2021-11-10",
+        "source": "R01"
       },
       {
         "model": "9905",
@@ -48,7 +51,8 @@
           "00843997014168"
         ],
         "product_code": "MWI",
-        "public_version": "2021-11-10"
+        "public_version": "2021-11-10",
+        "source": "R01"
       }
     ],
     "related_accessory": {
@@ -58,7 +62,8 @@
       "udi_dis": [
         "00843997012904"
       ],
-      "public_version": "2020-07-13"
+      "public_version": "2020-07-13",
+      "source": "R01"
     },
     "k_numbers": [
       {
@@ -67,7 +72,8 @@
         "device": "Masimo Root Vital Signs Monitoring System and Accessories",
         "applicant": "Masimo Corporation",
         "product_code": "MWI",
-        "advisory": "Cardiovascular"
+        "advisory": "Cardiovascular",
+        "source": "R02"
       },
       {
         "k": "K142394",
@@ -75,14 +81,19 @@
         "device": "Masimo Root Monitoring System and Accessories",
         "applicant": "Masimo Corporation",
         "product_code": "MWI",
-        "advisory": "Cardiovascular"
+        "advisory": "Cardiovascular",
+        "source": "R02"
       }
     ],
     "udi_company": "MASIMO CORPORATION",
     "mri_safety": "Labeling does not contain MRI Safety Information",
     "is_sterile": false,
     "is_single_use": false,
-    "is_rx": true
+    "is_rx": true,
+    "source_ids": [
+      "R01",
+      "R02"
+    ]
   },
   "open_items": [
     "specific Root configuration/model and region",
@@ -105,10 +116,10 @@
     {
       "id": "R02",
       "title": "openFDA 510(k) K151644/K142394",
-      "url": "https://api.fda.gov/device/510k.json?search=device_name:Masimo+Root&limit=10",
+      "url": "https://api.fda.gov/device/510k.json?search=k_number:K151644+OR+k_number:K142394&limit=5",
       "publisher": "FDA openFDA",
       "grade": "A",
-      "note": "K151644 2016-02-12 Root Vital Signs Monitoring System and Accessories; K142394 2014-11-25 Root Monitoring System and Accessories; MWI; Cardiovascular"
+      "note": "K151644 2016-02-12 Root Vital Signs Monitoring System and Accessories; K142394 2014-11-25 Root Monitoring System and Accessories; MWI; Cardiovascular; URL query pinned to the cited k_numbers - a bare device_name:Masimo+Root is not a phrase in Lucene and matched 2004 records, so neither K number reached the 10-row page (tools/flagship_citation_probe.py, 2026-12-19)"
     }
   ],
   "open_items_note": "No single Root model selected yet; 9515 base with 9695/9904/9905 configurations documented; choose target configuration with engineering team next"
