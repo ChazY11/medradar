@@ -100,6 +100,10 @@
 
 - 补齐 44 家生产高频商业企业（Senseonics、Brainlab、Coloplast、凯普生物、九州通等）；001A canonical 154、001B curated 154；企业直接命中 51.17%（唯一）/62.22%（行级）；001A 测试 34、001B 测试 23 通过。
 
+## 第 42 轮新增
+
+- 001B 同步 NMPA 注册证获批/变更分类；生产 622 行 clearance_other 48→42、change_other 36→42；001B 测试 25 项、001A 测试 34 项通过。
+
 ## 当前企业覆盖
 
 - 001A curated 121 家 + 自动合并 `config/companies_device.json`（51 家）后共 **154 家 canonical 企业**；001B 目录已同步 154 家 curated（生产部署前旧版本仍可能为 109/110）。

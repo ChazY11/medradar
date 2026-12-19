@@ -99,3 +99,10 @@
 - 生产 15 天样本：622 行中 164 行带结构化 product_code；其中 163 行解析到产品家族（编码行解析率 99.4%，占全部行 26.2%）。没有 product_code 的行保持空数组，不猜测产品家族。
 - 001B UI 尚未使用新字段（本轮只改服务端元数据与测试），前端可利用这些字段实现产品家族筛选/稳定关注。
 - 001B 测试 19 项通过（新增 DRS -> mon_patient 患者监护、无 product_code 空值测试）。
+
+## 第 42 轮更新：001B NMPA 注册证变更/延续分类对齐
+
+- 发现：001B `classify_event` 的 `APPROVAL_RE` 包含“注册证”，导致“注册证变更/延续注册”公告同时命中 `regulatory_clearance_other` 与 `regulatory_change_other`，且 `CANON_ORDER` 让 clearance 抢先，误归为许可。
+- 修复：新增 `REG_CHANGE_RE`（变更注册/延续注册/注册证变更/注册变更/延续注册证/注销/撤销），命中时归 `regulatory_change_other` 且不再添加 `regulatory_clearance_other`；“取得/获得注册证/注册证获批”仍归 `regulatory_clearance_other`，与 001A 第34轮口径一致。
+- 生产 15 天 622 行：001B `regulatory_clearance_other` **48 → 42**、`regulatory_change_other` **36 → 42**（6 行归位）；其他事件分布不变。
+- 001B 测试 **25 项通过**（新增注册证获批/变更/延续/变更备案回归）；001A 测试 34 项通过。

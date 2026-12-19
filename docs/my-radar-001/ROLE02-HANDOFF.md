@@ -123,6 +123,10 @@
 
 - 新增 44 家生产高频商业企业，001A curated 121/合并 154；001B 目录 154；企业直接 51.17%（唯一）/62.22%（行级）；001A 测试 34、001B 测试 23 通过。
 
+## 第 42 轮：001B NMPA 分类同步
+
+- 001B `classify_event` 新增 REG_CHANGE_RE，注册证变更/延续归 regulatory_change_other，不再被 clearance_other 抢先；生产 622 行 clearance_other 48→42、change_other 36→42；001B 测试 25 项通过。
+
 ## 工程接口建议（首版）
 
 1. `PersonalizationEngine.feed(events, profile)` 返回 `{schema, mode, personal, discovery, safety_alerts, platform_feed, excluded, counts, classification_version}`。
