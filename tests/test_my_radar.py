@@ -677,3 +677,9 @@ def test_removed_control_focus_falls_back_to_section():
     js = mr.SCRIPT
     for token in ["var _sec=ae.closest?ae.closest('.mr-sec'):null;", "secId:_sec&&_sec.id?_sec.id:''", "if(pf.secId){var _sc=document.getElementById(pf.secId);", "_cand[j].offsetWidth||_cand[j].offsetHeight"]:
         assert token in js, token
+
+
+def test_attr_fallback_focuses_first_visible_body_control():
+    js = mr.SCRIPT
+    for token in ["var _fb=document.getElementById('mr-panel-body');", "var _fbc=_fb.querySelectorAll(", "_fbc[K].offsetWidth||_fbc[K].offsetHeight"]:
+        assert token in js, token
