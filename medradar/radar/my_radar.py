@@ -287,6 +287,40 @@ def match_domains(item: Mapping[str, Any]) -> tuple[list[str], list[str], list[s
     return list(dict.fromkeys(dom_ids)), list(dict.fromkeys(tech_ids)), list(dict.fromkeys(tech_labels))
 
 
+
+
+def technology_catalog_001a() -> list[dict[str, Any]]:
+    """Load 001A unified technology catalog (26 cross-cutting technologies) with matching keywords."""
+    root = Path(__file__).resolve().parents[2]
+    try:
+        raw = json.loads((root / 'config' / 'my_radar' / 'technologies.json').read_text(encoding='utf-8'))
+    except Exception:
+        return []
+    out = []
+    for t in raw.get('technologies') or []:
+        tid = str(t.get('id') or '').strip()
+        if not tid:
+            continue
+        label = str(t.get('label_zh') or t.get('label_en') or tid)
+        keys = []
+        for k in [t.get('label_zh'), t.get('label_en')] + list(t.get('synonyms') or []):
+            if k and str(k) not in keys:
+                keys.append(str(k))
+        out.append({'id': tid, 'label': label, 'keywords': keys})
+    return out
+
+
+def match_technologies_001a(item: Mapping[str, Any]) -> tuple[list[str], list[str]]:
+    text = " ".join(str(item.get(k) or "") for k in ("title", "summary", "company", "entity_name", "source"))
+    ids: list[str] = []
+    labels: list[str] = []
+    for tech in technology_catalog_001a():
+        if any(_alias_hit(k, text) for k in tech.get('keywords') or []):
+            ids.append(tech['id'])
+            labels.append(tech['label'])
+    return list(dict.fromkeys(ids)), list(dict.fromkeys(labels))
+
+
 def build_payload(*, date: str, shown: Sequence[Mapping[str, Any]], day_total: int, visible_total: int, only: str, dates: Sequence[str], generated_at: str | None = None) -> dict[str, Any]:
     catalog = build_company_catalog(shown)
     items: list[dict[str, Any]] = []
@@ -294,6 +328,7 @@ def build_payload(*, date: str, shown: Sequence[Mapping[str, Any]], day_total: i
         cids = map_company_ids(item, catalog)
         event_type, event_tags = classify_event(item)
         domain_ids, tech_ids, tech_labels = match_domains(item)
+        tech_a_ids, tech_a_labels = match_technologies_001a(item)
         company_names = [str(x).strip() for x in (item.get("company"), item.get("entity_name")) if str(x or "").strip()]
         sources = [{"name": str(s.get("name") or ""), "url": str(s.get("url") or "")} for s in (item.get("sources") or []) if isinstance(s, Mapping)] if isinstance(item.get("sources"), list) else []
         url = str(item.get("url") or "")
@@ -313,6 +348,7 @@ def build_payload(*, date: str, shown: Sequence[Mapping[str, Any]], day_total: i
             "analysis": str(item.get("analysis") or ""), "unknown": str(item.get("unknown") or ""),
             "published_raw": str(item.get("published_raw") or ""), "url": url, "sources": sources,
             "domain_ids": domain_ids, "tech_ids": tech_ids, "tech_labels": tech_labels,
+            "technology_ids_001a": tech_a_ids, "technology_labels_001a": tech_a_labels,
             "product_ids": product_ids_for_text(text),
             "search_text": _norm(text),
             "product_codes": [],
@@ -335,7 +371,8 @@ def build_payload(*, date: str, shown: Sequence[Mapping[str, Any]], day_total: i
         "schema": DATA_SCHEMA, "prefs_schema_version": PREFS_SCHEMA_VERSION, "date": str(date),
         "day_total": int(day_total), "visible_total": int(visible_total), "folded_total": max(0, int(day_total) - int(visible_total)),
         "only": str(only or ""), "generated_at": generated_at or "", "dates": list(dates)[:14],
-        "items": items, "companies": catalog, "domains": TECH_DOMAINS, "products": PRODUCTS, "event_types": EVENT_TYPES,
+        "items": items, "companies": catalog, "domains": TECH_DOMAINS, "products": PRODUCTS,
+        "technologies_001a": [{"id": t["id"], "label": t["label"]} for t in technology_catalog_001a()], "event_types": EVENT_TYPES,
         "templates": TEMPLATES, "legacy_event_map": LEGACY_EVENT_MAP,
     }
 
