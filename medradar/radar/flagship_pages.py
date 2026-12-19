@@ -91,6 +91,26 @@ def _src_links(text, data=None) -> str:
             out.append(_e(part))
     return "".join(out)
 
+_SLUGS={
+ "micra-av2":"02-MICRA-AV2","triclip-g4":"03-TRICLIP-G4","evoque":"04-EVOQUE",
+ "voluson-signature-20":"05-VOLUSON-SIGNATURE-20","intellivue-mx850":"06-INTELLIVUE-MX850",
+ "evita-v800":"07-EVITA-V800","hugo-ras":"08-HUGO-RAS","harmonic-1100":"09-HARMONIC-1100","masimo-root":"10-MASIMO-ROOT",
+}
+def _quality_gate(data):
+    if not isinstance(data, dict): return False, ["data"]
+    missing=[]
+    if len(data.get("sources") or []) < 20: missing.append("sources<20")
+    if len(data.get("specifications") or []) < 8: missing.append("specifications<8")
+    if len(data.get("clinical_trials") or []) < 1: missing.append("no clinical_trials")
+    if len(data.get("premarket_verification") or []) < 3: missing.append("premarket<3")
+    if len(data.get("system_components") or []) < 1: missing.append("no system_components")
+    if not data.get("technology_principle"): missing.append("no technology_principle")
+    if not (data.get("regulatory") or {}).get("original_approval"): missing.append("no regulatory approval")
+    if len(data.get("competitors") or []) < 2: missing.append("competitors<2")
+    if not (data.get("literature") or data.get("patent_candidates")): missing.append("no literature/patents")
+    if not (data.get("unknowns")): missing.append("no unknowns")
+    return len(missing)==0, missing
+
 def _portfolio():
     data = _load("PORTFOLIO") or {}
     return [r for r in (data.get("rows") or []) if isinstance(r, dict)]
@@ -890,5 +910,11 @@ def register(router: Any) -> None:
     def flagship_other(slug: str) -> Any:
         if slug == "farawave-31mm":
             return farawave_page()
+        name = _SLUGS.get(slug)
+        if name:
+            data = _load(name)
+            ok, _ = _quality_gate(data)
+            if ok and isinstance(data, dict):
+                return HTMLResponse(product_html(data))
         from .pages import layout
         return HTMLResponse(layout(title="旗舰档案研究中 · MedRadar", body='<div class="fp" style="padding:34px;max-width:780px;margin:24px auto"><div class="fp-eyebrow">MedRadar Intelligence</div><h1>该旗舰档案仍在研究中</h1><p class="fp-sub">当前只公开完成质量门槛的 FARAWAVE 1.0 31 mm 旗舰档案；其余产品仍在资料核验与产品化阶段，不用未完成页面冒充满分档案。</p><p><a href="/flagship">查看旗舰案例中心 →</a> · <a href="/flagship/farawave-31mm">查看 FARAWAVE 31 mm 完整档案 →</a></p></div>', active="flagship"), status_code=404)

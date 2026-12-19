@@ -204,3 +204,11 @@ def test_round96_active_sidebar_section_highlight():
 def test_round97_clear_evidence_search():
     html=F.product_html(F._load('FARAWAVE-01'))
     assert 'fp-src-clear' in html and '清空搜索' in html
+
+
+def test_round98_publication_quality_gate():
+    ok, missing = F._quality_gate(F._load('FARAWAVE-01'))
+    assert ok and not missing
+    ok2, missing2 = F._quality_gate(F._load('02-MICRA-AV2'))
+    assert not ok2 and len(missing2) > 0
+    assert 'micra-av2' in F._SLUGS and F._SLUGS['micra-av2'] == '02-MICRA-AV2'
