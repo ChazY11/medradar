@@ -159,6 +159,21 @@
       "copyright_status": "facts from public FDA/UDI; original artwork",
       "usage_status": "redraw_required",
       "notes": "Use original timeline with citations."
+    },
+    {
+      "asset_id": "V11",
+      "product": "Voluson Signature 20",
+      "model": "Signature 20/18",
+      "title": "Official brochure p16: monitor, touch panel and console specifications",
+      "material_type": "official_brochure_table",
+      "source_url": "https://landing1.gehealthcare.com/rs/005-SHS-767/images/1756_1598_Signature-20_Brochure_JB27580XX_297x210mm_20pg.pdf?version=0",
+      "original_file_link": "https://landing1.gehealthcare.com/rs/005-SHS-767/images/1756_1598_Signature-20_Brochure_JB27580XX_297x210mm_20pg.pdf?version=0",
+      "page": 16,
+      "figure_number": null,
+      "scope": "system/display/touch/control panel specifications: LCD 23.8in 1920x1080, 14in capacitive touch 1920x1080, monitor rotation 180deg, control panel height travel 25cm/rotation 60deg",
+      "copyright_status": "GE HealthCare official brochure; not copied",
+      "usage_status": "link_only",
+      "notes": "Verified from downloaded PDF page 16 on 2026-12-20."
     }
   ]
 }
