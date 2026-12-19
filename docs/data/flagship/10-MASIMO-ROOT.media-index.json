@@ -114,6 +114,36 @@
       "copyright_status": "facts from public K151644; original graphic",
       "usage_status": "redraw_required",
       "notes": "Do not overstate platform clinical evidence."
+    },
+    {
+      "asset_id": "R09",
+      "product": "Masimo Root",
+      "model": "Root",
+      "title": "Masimo Root Operator's Manual lab-9274g (172 pages)",
+      "material_type": "official_ifu_operator_manual",
+      "source_url": "https://techdocs.masimo.com/globalassets/techdocs/pdf/lab-9274g_master.pdf",
+      "original_file_link": "https://techdocs.masimo.com/globalassets/techdocs/pdf/lab-9274g_master.pdf",
+      "page": 11,
+      "figure_number": null,
+      "scope": "p11-12 intended use/indications; p136 connectors; p138 power/battery/environment; p139-140 display/WiFi/Bluetooth/security",
+      "copyright_status": "Masimo operator manual; not copied",
+      "usage_status": "link_only",
+      "notes": "Downloaded 2026-12-20 (10,832,828 bytes, 172 pages)."
+    },
+    {
+      "asset_id": "R10",
+      "product": "Masimo Root",
+      "model": "Root",
+      "title": "Masimo O3 Regional Oximetry / Root official brochure plm-11662d (8 pages, 2023)",
+      "material_type": "official_brochure_pdf",
+      "source_url": "https://www.masimo.de/siteassets/uk/documents/pdf/plm-11662d-brochure-o3-series-somatic-ous.pdf",
+      "original_file_link": "https://www.masimo.de/siteassets/uk/documents/pdf/plm-11662d-brochure-o3-series-somatic-ous.pdf",
+      "page": 8,
+      "figure_number": null,
+      "scope": "p8 Root Specifications: dimensions/weight/power/display; p3-4 SedLine/O3",
+      "copyright_status": "Masimo brochure; not copied",
+      "usage_status": "link_only",
+      "notes": "Downloaded 2026-12-20 (11,993,756 bytes, 8 pages)."
     }
   ]
 }
