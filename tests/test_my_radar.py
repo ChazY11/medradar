@@ -283,3 +283,16 @@ def test_tabs_keyboard_and_aria():
     js = mr.SCRIPT
     for token in ['aria-controls="daily-list"', "ArrowRight", "ArrowLeft", "'Home'", "'End'", "b.tabIndex=selected?0:-1", "dl.setAttribute('role','tabpanel')", "box.setAttribute('role','status')"]:
         assert token in js, token
+
+
+def test_stent_removal_device_name_not_recall():
+    def cls(title, kind):
+        return mr.classify_event({'kind': kind, 'title': title, 'summary': '', 'analysis': '', 'unknown': '', 'source': ''})
+    et, tags = cls('Shenzhen HugeMed Medical Technical Development Co., Ltd. 获 510(k) 清关：Single use Stent Removal Cystoscope, Medical Image Processor', 'clearance')
+    assert et == 'fda_510k_clearance' and 'product_recall' not in tags
+    et2, tags2 = cls('FDA 召回：Brainlab SE — Navigation SW Cranial EM 1.1.5 Installer', 'regulatory')
+    assert et2 == 'product_recall'
+    et3, tags3 = cls('B. Braun Medical Inc. Removes Low Volume Bloodlines', 'regulatory')
+    assert et3 == 'product_recall'
+    et4, tags4 = cls('FDA 早期警示：Early Alert: Outset Medical Issues Correction for Tablo Hemodialysis System Console', 'regulatory')
+    assert et4 == 'safety_alert' and 'product_recall' not in tags4
