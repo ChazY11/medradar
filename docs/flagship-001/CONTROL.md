@@ -231,3 +231,9 @@
 
 - 修复阅读模式 brief/study 下，点击指向证据 details 的锚点时目标自身 hidden=false、但祖先章节仍 hidden 的问题。
 - 锚点处理改为向上检查 .fp-section 祖先，发现隐藏即切换完整模式并展开。
+
+
+## 32. Round 68 · 章节分享与阅读模式持久化
+
+- 每个章节标题旁新增“复制本节链接”按钮（data-share），复制带章节哈希的完整 URL。
+- 切换阅读深度时把 mode=brief|study|all 写入 URL 查询参数；刷新后恢复对应阅读模式。
