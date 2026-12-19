@@ -20,6 +20,7 @@
 - 直接调用 `daily_item_to_event(item)` 或 `build_daily_feed(items, normalized_profile, catalogs)`；无需改现有 daily JSON 生成逻辑。
 - profile 新增 `product_family_ids`，事件带 `product_codes` 时可按产品家族命中（复用 204 个产品家族、7097 个产品码）。
 - 适配器不会补造企业/产品：DUNS 保留为未解析实体，`entity` 的 `——...` 说明文字会被去掉，`product_codes` 缺失时为空。
+- 已按生产 daily JSON 实际字段对齐：`company` 优先于 `entity_name`；`product_code`、`sources`、`source_kind`、`repeat_of`、`entity_context`、`product_code_context`、`analysis`、`unknown` 全部透传/保留。
 
 ## 产品与 profile 对接
 

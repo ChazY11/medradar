@@ -26,6 +26,12 @@
 - 页面字段：`关联档案/entity` 非空 **261/323=80.80%**；但其中包含大量大学、医院、DUNS、说明性文字（例如 “——这家公司不在美国 UDI 器械注册表里…”），不是可直接用于企业筛选的结构化公司名。
 - 来源域名（行级）：accessdata.fda.gov 112、clinicaltrials.gov 70、medtechdive.com 70、hk1.hkexnews/… 20、gov.uk 15、sec.gov 13、fda.gov 12、cninfo 11。
 
+## 2.1 生产 daily JSON 字段抽查（只读，2026-12-19）
+
+- `/srv/medradar/data/radar/daily/2026-12-19.json` 有 51 个 item；字段包含 `kind/source/url/title/company/published_raw/identifier/event_id/entity_name/entity_duns/sources/analysis/unknown/summary/importance/source_kind/repeat_of/entity_context/product_code` 等。
+- 当天 51 条中 `company` 41 条、`product_code` 16 条、`entity_name` 字段存在但大量为空；`entities`/`companies`/`product_codes`/`company_roles` 字段不存在（需要从 `company`/`product_code` 映射）。
+- 因此 daily_adapter 优先用 `company`（而非空的 `entity_name`），透传 `product_code` 与 `sources/analysis/unknown/entity_context/product_code_context/repeat_of/source_kind`；未把原始 `analysis` 当作新事实，保留到 `original_analysis` 与 `unknowns`。
+
 ## 3. MY-RADAR 原型在样本上的首版覆盖（可重复评估，非现有生产字段）
 
 - 样本、规则版本与评估脚本：`tools/my_radar_evaluate.py`；输出见 `EVALUATION.md`。
