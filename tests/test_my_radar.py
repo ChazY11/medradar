@@ -578,3 +578,9 @@ def test_prefs_export_selects_textarea():
     js = mr.SCRIPT
     for token in ['ta.focus();ta.select();', '已生成备份文本并选中，请复制保存；不要公开分享']:
         assert token in js, token
+
+
+def test_bookmark_and_ignore_aria_pressed():
+    js = mr.SCRIPT
+    for token in ["mark.setAttribute('aria-pressed',_mk?'true':'false');", "no.setAttribute('aria-pressed',_ig?'true':'false');"]:
+        assert token in js, token
