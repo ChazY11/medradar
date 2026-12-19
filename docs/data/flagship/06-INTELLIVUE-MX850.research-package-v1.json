@@ -41,7 +41,7 @@
       "parameter": "显示屏",
       "value": "22英寸（547mm）光学贴合 LCD TFT宽屏；1920×1080；Full HD pCAP",
       "applies_to": "MX850",
-      "condition": "UDI description + official product page",
+      "condition": "UDI description + official product page. Official product page (acc.philips.no) Specifications section; fetched 2026-12-20 HTTP 200",
       "source_ids": [
         "X01",
         "X03"
@@ -53,7 +53,7 @@
       "parameter": "波形数",
       "value": "最多16条",
       "applies_to": "MX850",
-      "condition": "official product page",
+      "condition": "official product page. Official product page (acc.philips.no) Specifications section; fetched 2026-12-20 HTTP 200",
       "source_ids": [
         "X03"
       ],
@@ -64,7 +64,7 @@
       "parameter": "模块架",
       "value": "通过2个MSL连接器连接最多2个FMX-4模块架；最多8个插件模块槽",
       "applies_to": "MX850",
-      "condition": "UDI description/official page",
+      "condition": "UDI description/official page. Official product page (acc.philips.no) Specifications section; fetched 2026-12-20 HTTP 200",
       "source_ids": [
         "X01",
         "X03"
@@ -76,7 +76,7 @@
       "parameter": "尺寸与重量",
       "value": "最大11kg（24.3lb）；544×388×217mm（21.4×15.3×8.5in）",
       "applies_to": "MX850",
-      "condition": "official page/translated IFU snippets",
+      "condition": "official page/translated IFU snippets. Official product page (acc.philips.no) Specifications section; fetched 2026-12-20 HTTP 200",
       "source_ids": [
         "X03"
       ],
@@ -126,6 +126,18 @@
       ],
       "evidence_grade": "A",
       "status": "fact"
+    },
+    {
+      "parameter": "远程监护/网络安全声明（官方宣传册）",
+      "value": "MX750/MX850支持与PIC iX端到端加密；远程连接选项含PIC iX Web/Mobile、XDS、Active Display、Philips Medical Tablet；支持IntelliBridge、Capsule互操作；可选iPC运行Windows应用。属于厂商宣传册声明，非独立安全认证/验证。",
+      "applies_to": "MX750/MX850",
+      "condition": "Philips official 2-page brochure 4522 991 72911 APR 2022, p1-2",
+      "source_ids": [
+        "X09"
+      ],
+      "page": 1,
+      "evidence_grade": "C",
+      "status": "vendor claim"
     }
   ],
   "components": [
@@ -460,7 +472,8 @@
     "FSN 2025/2026为监管安全通知，描述风险与措施，不提供个体概率",
     "不得把其他IntelliVue型号的研究外推到MX850",
     "不把K210906实质等同当作临床优效",
-    "所有C级规格需得到Philips IFU原文核实"
+    "所有C级规格需得到Philips IFU原文核实",
+    "2026-12-20 核对官方页面：原 acc.philips.co.uk 链接返回 not-found 模板；已改用 acc.philips.no/healthcare/product/HC866470（HTTP 200）。官方2页宣传册 X09 的远程/加密/连接声明为 C 级厂商声明，不构成独立临床或网络安全验证；完整IFU仍待取得。"
   ],
   "media_index_ref": "docs/data/flagship/06-INTELLIVUE-MX850.media-index.json"
 }
