@@ -33,3 +33,7 @@
 
 ## 5. 证据边界
 - 所有规格与适应证目前来自官方/监管 PDF 的公开搜索片段，标为 C 级；已取得 A 级 UDI/510(k) 监管锚点；完整 IFU 未下载。
+
+## 6. 上市后（2026-12-19 更新）
+- MAUDE HARMONIC 1100 total 1,887：Death 2 / Injury 46 / Malfunction 1,839；不是故障率/因果。
+- openFDA 召回查询暂无匹配（不是不存在证明）；详见 postmarket-maude-recall.md。

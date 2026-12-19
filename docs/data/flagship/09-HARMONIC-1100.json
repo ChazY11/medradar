@@ -95,6 +95,22 @@
       "publisher": "Stryker Sustainability Solutions (vendor)",
       "grade": "C",
       "note": "Reprocessed product; two lengths 20/36cm; Energy button up to 5mm vessels; separate product with different UDI and code NLQ/LFL; not Ethicon original"
+    },
+    {
+      "id": "H06",
+      "title": "openFDA MAUDE HARMONIC 1100 summary",
+      "url": "https://api.fda.gov/device/event.json?search=device.brand_name:%22HARMONIC%201100%22",
+      "publisher": "FDA openFDA",
+      "grade": "B",
+      "note": "Death 2, Injury 46, Malfunction 1839; brand-level"
+    },
+    {
+      "id": "H07",
+      "title": "openFDA recall queries HARMONIC 1100",
+      "url": "https://api.fda.gov/device/recall.json?search=product_description:%22HARMONIC%201100%22",
+      "publisher": "FDA openFDA",
+      "grade": "B",
+      "note": "No matches; not proof of absence"
     }
   ],
   "open_items": [
@@ -105,5 +121,36 @@
     "MAUDE/recalls",
     "patents/competitors",
     "commercial strategy"
-  ]
+  ],
+  "postmarket": {
+    "maude": {
+      "query": "HARMONIC 1100",
+      "total": 1887,
+      "event_type": {
+        "Death": 2,
+        "Injury": 46,
+        "Malfunction": 1839
+      },
+      "sample_100": {
+        "event_type": {
+          "Malfunction": 91,
+          "Injury": 9
+        },
+        "models": {
+          "HAR1136": 86,
+          "HAR1120": 15,
+          "HARHD20": 1
+        }
+      },
+      "caveat": "brand-level not failure rate; Death report type not causality; sample subset"
+    },
+    "recalls": {
+      "query": "product_description HARMONIC 1100/HAR1120/HAR1136",
+      "result": "no matches in executed openFDA queries; not proof of absence"
+    },
+    "sources": [
+      "H06",
+      "H07"
+    ]
+  }
 }
