@@ -149,3 +149,9 @@ def test_round80_reading_presets_include_core_specs():
 def test_round82_raw_english_trials_collapsed():
     html=F.product_html(F._load('FARAWAVE-01'))
     assert '查看原始英文临床试验记录' in html
+
+
+def test_round83_raw_english_literature_patents_collapsed():
+    html=F.product_html(F._load('FARAWAVE-01'))
+    assert '查看原始英文论文与专利记录' in html
+    assert '打开专利原件' in html and 'PMID 40412875' in html

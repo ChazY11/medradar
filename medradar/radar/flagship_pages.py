@@ -437,13 +437,13 @@ def _trials(data):
     return '<div class="fp-grid">' + ("".join(out) or '<p class="fp-muted">暂无临床研究记录。</p>') + '</div>' + '<details class="fp-fact"><summary>查看原始英文临床试验记录</summary><div class="fp-fact-body"><div class="fp-grid">' + "".join(raw) + '</div></div></details>' + _orig_buttons(data, ids)
 
 def _literature(data):
-    out=[]
+    out=[]; raw=[]
     out.append('<div class="fp-card" style="border-color:var(--fp-accent)"><h3>论文中文解读：PMID 40412875</h3><p><b>中文题名</b>：用于脉冲电场消融的导管与工具——五瓣式 Farawave。</p><p><b>类型与边界</b>：综述/技术介绍文献，与 FARAWAVE 产品直接相关，但不是 ADVENT 主要临床报告，不能据此建立单一 31 mm 型号的疗效或安全性结论。</p><p class="fp-small">原始英文题录：Catheters and Tools with Pulsed Field Ablation: Pentaspline Farawave · Card Electrophysiol Clin. 2025 · PMID 40412875 · 点击上方/下方 PubMed 链接打开原文。</p></div>')
     for l in data.get("literature") or []:
         if isinstance(l, dict):
             pmid=l.get("pmid") or ""
             link=f'<a href="https://pubmed.ncbi.nlm.nih.gov/{_e(pmid)}/" target="_blank" rel="noopener noreferrer">PMID {_e(pmid)} ↗</a>' if pmid else ''
-            out.append(f'<div class="fp-card"><h3>{_e(l.get("title") or "—")}</h3><p class="fp-small">{_e(l.get("journal") or "")} · {_e(l.get("authors") or "")}</p><p>类型/关系：{_e(l.get("relation") or "—")}</p><p class="fp-small">{link} · 等级 {_e(l.get("grade") or "—")} · 来源 {_src_links(l.get("source") or "", data)}</p></div>')
+            raw.append(f'<div class="fp-card"><h3>{_e(l.get("title") or "—")}</h3><p class="fp-small">{_e(l.get("journal") or "")} · {_e(l.get("authors") or "")}</p><p>类型/关系：{_e(l.get("relation") or "—")}</p><p class="fp-small">{link} · 等级 {_e(l.get("grade") or "—")} · 来源 {_src_links(l.get("source") or "", data)}</p></div>')
     for p in data.get("patent_candidates") or []:
         if isinstance(p, dict):
             pub=str(p.get("publication_number") or "")
@@ -451,8 +451,8 @@ def _literature(data):
                 out.append('<div class="fp-card" style="border-color:var(--fp-accent)"><h3>专利中文解读：WO2018201037A1</h3><p>公开文本涉及向心内膜组织递送脉冲电场消融能量的系统、装置与方法；与 FARAWAVE 的篮状/花瓣可展开结构存在技术平行，但专利文本未点名 FARAWAVE，属于<b>候选相关</b>，尚未确认产品实施，也不构成 FTO 结论。</p><p class="fp-small">原始英文标题、公开号、状态与专利链接见下方原始记录。</p></div>')
             elif "US10172673" in pub:
                 out.append('<div class="fp-card" style="border-color:var(--fp-accent)"><h3>专利中文解读：US10172673B2</h3><p>公开文本涉及脉冲电场消融的电极结构与应用；与 FARAWAVE 相关但未在文本中直接点名该产品，属于候选相关专利，需结合权利要求逐项分析，不能据此认定产品实施或侵权。</p><p class="fp-small">原始英文标题、公开号、状态与专利链接见下方原始记录。</p></div>')
-            out.append(f'<div class="fp-card"><h3>{_e(p.get("publication_number") or "候选专利")} · {_e(p.get("assignee") or "")}</h3><p>{_e(p.get("title") or "")}</p><p class="fp-small">关系：{_e(p.get("relation_to_product") or "候选相关")} · 状态：{_e(p.get("status") or "—")} · 等级 {_e(p.get("evidence_grade") or "—")}</p><p class="fp-small"><a href="{_e(p.get("url") or "#")}" target="_blank" rel="noopener noreferrer">打开专利原件 ↗</a></p></div>')
-    return '<div class="fp-grid">' + ("".join(out) or '<p class="fp-muted">暂无专利/论文记录。</p>') + '</div><p class="fp-note">专利仅为候选关系，不等同于 FTO 或侵权结论；论文关系区分直接相关、背景与独立验证。</p>'
+            raw.append(f'<div class="fp-card"><h3>{_e(p.get("publication_number") or "候选专利")} · {_e(p.get("assignee") or "")}</h3><p>{_e(p.get("title") or "")}</p><p class="fp-small">关系：{_e(p.get("relation_to_product") or "候选相关")} · 状态：{_e(p.get("status") or "—")} · 等级 {_e(p.get("evidence_grade") or "—")}</p><p class="fp-small"><a href="{_e(p.get("url") or "#")}" target="_blank" rel="noopener noreferrer">打开专利原件 ↗</a></p></div>')
+    return '<div class="fp-grid">' + ("".join(out) or '<p class="fp-muted">暂无专利/论文记录。</p>') + '</div>' + '<details class="fp-fact"><summary>查看原始英文论文与专利记录</summary><div class="fp-fact-body"><div class="fp-grid">' + "".join(raw) + '</div></div></details><p class="fp-note">专利仅为候选关系，不等同于 FTO 或侵权结论；论文关系区分直接相关、背景与独立验证。</p>'
 
 def _postmarket(data):
     pm=data.get("postmarket_maude") or {}
