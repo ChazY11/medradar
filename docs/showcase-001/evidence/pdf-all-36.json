@@ -1,0 +1,9 @@
+{
+  "schema": "medradar.showcase-001.pdf-check.v1",
+  "total": 36,
+  "passed": 36,
+  "failed": 0,
+  "ids": ["A01", "A02", "A03", "A04", "A05", "A06", "B01", "B02", "B03", "B04", "B05", "B06", "B07", "B08", "B09", "B10", "D01", "D02", "D03", "D04", "D05", "D06", "D07", "D08", "D09", "D10", "E01", "E02", "E03", "E04", "E05", "E06", "E07", "E08", "E09", "E10"],
+  "method": "逐份实际 GET；HTTP 200、application/pdf 且文件头以 %PDF 开头；完整原始记录在独立证据包。",
+  "failures": []
+}

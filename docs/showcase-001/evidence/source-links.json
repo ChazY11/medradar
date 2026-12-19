@@ -1,0 +1,107 @@
+[
+  {
+    "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf21/K213799.pdf",
+    "observed_at": "2026-12-18T19:03:27.599999+00:00",
+    "evidence_class": "工具环境受限",
+    "status": "FAIL",
+    "http_status": 404,
+    "content_type": "text/html",
+    "bytes": 419,
+    "sha256": "dae9bbee69842d14d7cf6448f2b7717337b8ccd4fc142a925c3dd4ea2add5848",
+    "observed": "Playwright request 经 FDA abuse-detection 重定向后得到 404；curl 明确显示 FDA Apology。独立 URL 读取成功取得 application/pdf 和正确器械内容，因此不判定原件失效。",
+    "upstream_outcome": "FDA abuse-detection apology, not missing document",
+    "independent_fetch": "web_open_url 成功读取 PDF 内容"
+  },
+  {
+    "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf20/P200029B.pdf",
+    "observed_at": "2026-12-18T19:03:28.193550+00:00",
+    "evidence_class": "工具环境受限",
+    "status": "FAIL",
+    "http_status": 404,
+    "content_type": "text/html",
+    "bytes": 419,
+    "sha256": "f52af299b620f824c8c7aec73378c9312b9622f707951411a1ead483e52f0b4d",
+    "observed": "Playwright request 经 FDA abuse-detection 重定向后得到 404；curl 明确显示 FDA Apology。独立 URL 读取成功取得 application/pdf 和正确器械内容，因此不判定原件失效。",
+    "upstream_outcome": "FDA abuse-detection apology, not missing document",
+    "independent_fetch": "web_open_url 成功读取 PDF 内容"
+  },
+  {
+    "url": "https://pubmed.ncbi.nlm.nih.gov/33739462/",
+    "observed_at": "2026-12-18T19:03:28.509183+00:00",
+    "evidence_class": "工具环境受限",
+    "status": "FAIL",
+    "http_status": 403,
+    "content_type": "text/html; charset=UTF-8",
+    "bytes": 134,
+    "sha256": "c996c0469ef05ff6fdd1f7cefbc3f7e109bb21969de42fcf591498a828a7ad5f",
+    "observed": "HTTP 403；text/html; charset=UTF-8；134 字节；可能为上游反自动化，未据此判定普通访客不可达"
+  },
+  {
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8596669/",
+    "observed_at": "2026-12-18T19:03:29.172267+00:00",
+    "evidence_class": "已实际复现",
+    "status": "PASS",
+    "http_status": 200,
+    "content_type": "text/html; charset=utf-8",
+    "bytes": 20559,
+    "sha256": "a78760427d1b4aa027c76ade2f15876468958322c4d37583879e8baeb91a9a20",
+    "observed": "HTTP 200；text/html; charset=utf-8；20559 字节"
+  },
+  {
+    "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf19/K192159.pdf",
+    "observed_at": "2026-12-18T19:03:29.796941+00:00",
+    "evidence_class": "工具环境受限",
+    "status": "FAIL",
+    "http_status": 404,
+    "content_type": "text/html",
+    "bytes": 419,
+    "sha256": "5c15c5f9e62f353889d6807a4345267e406412a0e2d1779e533d0aee427d8fa5",
+    "observed": "Playwright request 经 FDA abuse-detection 重定向后得到 404；curl 明确显示 FDA Apology。独立 URL 读取成功取得 application/pdf 和正确器械内容，因此不判定原件失效。",
+    "upstream_outcome": "FDA abuse-detection apology, not missing document",
+    "independent_fetch": "web_open_url 成功读取 PDF 内容"
+  },
+  {
+    "url": "https://accessgudid.nlm.nih.gov/devices/17290015764756",
+    "observed_at": "2026-12-18T19:03:30.106500+00:00",
+    "evidence_class": "已实际复现",
+    "status": "PASS",
+    "http_status": 200,
+    "content_type": "text/html; charset=utf-8",
+    "bytes": 52327,
+    "sha256": "55ca3a7d1706a3de744a169788632b514d81ba8b36b712818acf3a0e6186e096",
+    "observed": "HTTP 200；text/html; charset=utf-8；52327 字节"
+  },
+  {
+    "url": "https://www.medtechdive.com/news/medtronic-invests-in-ivl-firm-spectrumedics/886180/",
+    "observed_at": "2026-12-18T19:03:31.765166+00:00",
+    "evidence_class": "已实际复现",
+    "status": "PASS",
+    "http_status": 200,
+    "content_type": "text/html; charset=utf-8",
+    "bytes": 206756,
+    "sha256": "3a553718ee1735ff94976d80fc61e39099860572110115da591119fdb3cb25be",
+    "observed": "HTTP 200；text/html; charset=utf-8；206756 字节"
+  },
+  {
+    "url": "http://static.cninfo.com.cn/finalpage/2026-12-18/1225734856.PDF",
+    "observed_at": "2026-12-18T19:03:32.856400+00:00",
+    "evidence_class": "已实际复现",
+    "status": "PASS",
+    "http_status": 200,
+    "content_type": "application/pdf",
+    "bytes": 93787,
+    "sha256": "819d9c30d40fb6570ad6d93d1256ecc9f6b1409a906fbf0169fd5806bb425fd5",
+    "observed": "HTTP 200；application/pdf；93787 字节"
+  },
+  {
+    "url": "https://static.cninfo.com.cn/finalpage/2026-12-18/1225734856.PDF",
+    "observed_at": "2026-12-18T19:03:32.978213+00:00",
+    "evidence_class": "已实际复现",
+    "status": "PASS",
+    "http_status": 200,
+    "content_type": "application/pdf",
+    "bytes": 93787,
+    "sha256": "819d9c30d40fb6570ad6d93d1256ecc9f6b1409a906fbf0169fd5806bb425fd5",
+    "observed": "HTTP 200；application/pdf；93787 字节"
+  }
+]
