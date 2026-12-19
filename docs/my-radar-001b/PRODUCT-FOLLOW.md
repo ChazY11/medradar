@@ -10,3 +10,7 @@
 - 旗舰产品页（`flagship_pages.py: product_html`）在能匹配稳定产品 ID 时注入「关注该产品」按钮与脚本：读写同一 localStorage `medradar.myradar.v1` 的 `selected_products`，设置 `default_view='my'`、`onboarded=true`，再次点击取消；明确提示仅当前浏览器保存。
 - 验证：`tests/test_my_radar.py` **14 passed**；Chrome CDP 产品关注小页面（320px）关注→刷新保持→取消全部通过；每日情报完整 Chrome 验收 **29/29 通过**；本地筛选平均 0.49ms，My Radar 数据 JSON 110,476 bytes。
 - 生产当时部署尚未包含本 PR；部署后需复验 `/flagship/farawave-31mm` 与每日情报产品筛选。
+
+
+## 上限（#1722 后续补充）
+- 详情页关注脚本遵守主应用 `MR_LIMITS`：`selected_products` 上限 50。满额时新增关注被拒并在 note 提示「关注产品已达上限 50 个，请在「我的雷达」设置中调整。」；取消关注不受上限限制。
