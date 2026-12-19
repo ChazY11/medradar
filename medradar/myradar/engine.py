@@ -52,7 +52,7 @@ def _event_type(text: str, event: Mapping[str, Any]) -> tuple[str, str, float]:
     src = _source_type(event)
     if rx(r'(\brecalls?\b|\brecalled\b|\brecalling\b|召回|field safety notice|\bFSN\b|early alert[^\n]*(removes|recall)|removes .* (bloodlines|catheter))'):
         return 'product_recall', 'recall/召回/early-alert removal wording', 0.88
-    if rx(r'(safety alert|early alert|safety notice|安全警告|风险提示|national patient safety alert)'):
+    if rx(r'(safety alert|early alert|safety notice|安全警告|风险提示|national patient safety alert|\bdo not use\b[^\n]{0,120}\brisk\b|stop using affected|警告勿用)'):
         return 'safety_alert', 'safety alert / early alert wording', 0.82
     if rx(r'(\bPMA\b|premarket approval|PMA approval|approval order.*PMA)'):
         return 'fda_pma_approval', 'explicit PMA wording', 0.9
@@ -75,14 +75,14 @@ def _event_type(text: str, event: Mapping[str, Any]) -> tuple[str, str, float]:
     if rx(r'(raises?\s+\$|funding round|financing|series [A-E]|invests?\s+\$|investment)'):
         return 'financing', 'financing/investment wording', 0.84
     if rx(r'(clinical trial|\bNCT\d{8}\b|clinicaltrials|trial (results?|status|start)|primary endpoint|met endpoint|outcome)'):
-        if rx(r'(primary endpoint|met endpoint|results|outcome|topline|readout|达到主要终点|结果)'):
+        if rx(r'(primary endpoint met|met (the )?primary endpoint|met endpoint|\bresults?\b|topline|top-line|readout|达到主要终点|主要终点达到|试验结果|研究结果|结果)'):
             return 'clinical_trial_results', 'trial results/endpoint wording', 0.84
         if rx(r'(initiat|start|first patient|recruit|launch|启动|首例|招募)'):
             return 'clinical_trial_started', 'trial start/recruit wording', 0.8
         if src.startswith('clinicaltrials') or kind in ('trial','clinical'):
             return 'clinical_trial_status_change', 'trial registry record; not necessarily a new result', 0.62
         return 'clinical_trial_started', 'clinical trial wording', 0.65
-    if rx(r'(acquir|acquisition|merger|takeover|收购|并购|合并)'):
+    if rx(r'(\bacquir(?:e|es|ed|ing)\b|\bacquisition of\b|\bmerger\b|\btakeover\b|\bbuyout\b|\bbuy(?:s|ing)?\b|收购|并购|合并)'):
         return 'acquisition', 'acquisition/merger wording', 0.86
     if rx(r'(partnership|collaborat|license agreement|合作|授权协议)'):
         return 'partnership', 'partnership/licensing wording', 0.78

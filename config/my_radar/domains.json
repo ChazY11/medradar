@@ -438,9 +438,9 @@
           "en": "Volumetric Ultrasound",
           "terms": [
             "容积超声",
-            "volumetric",
-            "4D",
-            "三维"
+            "三维超声",
+            "4D超声",
+            "volumetric ultrasound"
           ]
         },
         {
@@ -642,9 +642,10 @@
           "en": "Catheter & Delivery",
           "terms": [
             "导管结构",
-            "输送系统",
-            "catheter system",
-            "delivery system"
+            "导管输送系统",
+            "catheter delivery system",
+            "stent delivery system",
+            "输送导管"
           ]
         }
       ]
@@ -862,9 +863,11 @@
           "zh": "控制台/人机交互",
           "en": "Console & HMI",
           "terms": [
-            "控制台",
-            "open console",
-            "surgeon console"
+            "手术机器人控制台",
+            "机器人控制台",
+            "surgeon console",
+            "robot console",
+            "robotic console"
           ]
         },
         {
