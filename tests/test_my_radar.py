@@ -560,3 +560,9 @@ def test_pref_limits_enforced_immediately():
     js = mr.SCRIPT
     for token in ["收藏已达上限 '+MR_LIMITS.bookmarks", "已标记不感兴趣达上限 '+MR_LIMITS.ignored_event_ids", 'id="mr-kw-input" maxlength="60"', "inp.value.trim().slice(0,60)", "自定义关键词最多 '+MR_LIMITS.selected_keywords"]:
         assert token in js, token
+
+
+def test_clear_section_buttons():
+    js = mr.SCRIPT
+    for token in ['data-clear="products">清空已选产品/产品族', 'data-clear="tech">清空已选技术方向/001A/关键词', 'data-clear="events">清空已选重点事件/重要性规则', "panel.draft.selected_products=[];panel.draft.selected_product_families=[];", "panel.draft.selected_technologies_001a=[];panel.draft.selected_keywords=[];", "panel.draft.selected_event_types=[];panel.draft.priority_rules={};"]:
+        assert token in js, token
