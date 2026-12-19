@@ -4724,7 +4724,7 @@
         {
           "source_id": "B05-S04",
           "title": "P140031/S141 RESILIA supplement",
-          "url": "https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfpma/pma.cfm?id=P140031S141",
+          "url": "https://api.fda.gov/device/pma.json?search=pma_number:P140031&limit=5",
           "publisher": "FDA",
           "source_type": "regulator",
           "published_at": "",
@@ -5371,7 +5371,7 @@
         {
           "source_id": "B06-S02",
           "title": "MitraClip original IFU",
-          "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf10/P100009c.pdf",
+          "url": "https://api.fda.gov/device/pma.json?search=pma_number:P100009&limit=1",
           "publisher": "FDA",
           "source_type": "official_manual",
           "published_at": "",
@@ -9210,7 +9210,7 @@
         {
           "source_id": "D02-S04",
           "title": "FDA 510(k) K232381",
-          "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf23/K232381.pdf",
+          "url": "https://api.fda.gov/device/510k.json?search=k_number:K232381&limit=1",
           "publisher": "U.S. FDA",
           "source_type": "fda_510k",
           "published_at": "",
@@ -9243,7 +9243,7 @@
         {
           "source_id": "D02-S07",
           "title": "FDA 510(k) K260398",
-          "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf26/K260398.pdf",
+          "url": "https://api.fda.gov/device/510k.json?search=k_number:K260398&limit=1",
           "publisher": "U.S. FDA",
           "source_type": "fda_510k",
           "published_at": "",
@@ -9544,7 +9544,7 @@
         {
           "source_id": "D03-S06",
           "title": "FDA 510(k) K213709",
-          "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf21/K213709.pdf",
+          "url": "https://api.fda.gov/device/510k.json?search=k_number:K213709&limit=1",
           "publisher": "U.S. FDA",
           "source_type": "fda_510k",
           "published_at": "",
@@ -10135,7 +10135,7 @@
         {
           "source_id": "D05-S03",
           "title": "FDA 510(k) K220068",
-          "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf22/K220068.pdf",
+          "url": "https://api.fda.gov/device/510k.json?search=k_number:K220068&limit=1",
           "publisher": "U.S. FDA",
           "source_type": "fda_510k",
           "published_at": "",
@@ -10418,7 +10418,7 @@
         {
           "source_id": "D06-S02",
           "title": "FDA PMA P080003 SSED",
-          "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf8/P080003B.pdf",
+          "url": "https://api.fda.gov/device/pma.json?search=pma_number:P080003&limit=1",
           "publisher": "U.S. FDA",
           "source_type": "fda_pma",
           "published_at": "",
@@ -10742,7 +10742,7 @@
         {
           "source_id": "D07-S03",
           "title": "FDA 510(k) K170316",
-          "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf17/K170316.pdf",
+          "url": "https://api.fda.gov/device/510k.json?search=k_number:K170316&limit=1",
           "publisher": "U.S. FDA",
           "source_type": "fda_510k",
           "published_at": "",
@@ -11386,7 +11386,7 @@
         {
           "source_id": "D09-S08",
           "title": "FDA 510(k) K253560",
-          "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf25/K253560.pdf",
+          "url": "https://api.fda.gov/device/510k.json?search=k_number:K253560&limit=1",
           "publisher": "U.S. FDA",
           "source_type": "fda_510k",
           "published_at": "",
@@ -11648,7 +11648,7 @@
         {
           "source_id": "D10-S05",
           "title": "FDA PMA P160045S029 SSED",
-          "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf16/P160045S029B.pdf",
+          "url": "https://api.fda.gov/device/pma.json?search=pma_number:P160045&limit=100",
           "publisher": "U.S. FDA",
           "source_type": "fda_pma",
           "published_at": "",
@@ -11659,7 +11659,7 @@
         {
           "source_id": "D10-S06",
           "title": "FDA PMA P160045S046 SSED",
-          "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf16/P160045S046B.pdf",
+          "url": "https://api.fda.gov/device/pma.json?search=pma_number:P160045&limit=100",
           "publisher": "U.S. FDA",
           "source_type": "fda_pma",
           "published_at": "",
@@ -12519,7 +12519,7 @@
         {
           "source_id": "E02-S20",
           "title": "Devices@FDA Lingo Glucose System K233655",
-          "url": "https://www.accessdata.fda.gov/SCRIPTS/cdrh/devicesatfda/index.cfm?db=pmn&id=K233655",
+          "url": "https://api.fda.gov/device/510k.json?search=k_number:K233655&limit=1",
           "publisher": "FDA",
           "source_type": "regulatory_record",
           "published_at": "2024-05-29",
@@ -12529,7 +12529,7 @@
         {
           "source_id": "E02-S21",
           "title": "Devices@FDA Libre Rio K233861",
-          "url": "https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfPMN/pmn.cfm?ID=K233861",
+          "url": "https://api.fda.gov/device/510k.json?search=k_number:K233861&limit=1",
           "publisher": "FDA",
           "source_type": "regulatory_record",
           "published_at": "2024-06-07",
@@ -15250,7 +15250,7 @@
         {
           "source_id": "E09-S02",
           "title": "FARAPULSE P230030 Base SSED",
-          "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf23/P230030B.pdf",
+          "url": "https://api.fda.gov/device/pma.json?search=pma_number:P230030&limit=10",
           "publisher": "FDA",
           "source_type": "regulatory_record",
           "published_at": "2024-01-30",
