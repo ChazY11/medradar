@@ -429,3 +429,9 @@ def test_settings_section_nav():
     for token in ['mr-sec-nav', 'data-sec-nav="products"', 'data-sec-nav="domains"', 'data-sec-nav="companies"', 'data-sec-nav="events"', 'data-sec-nav="backup"', "function scrollSettingsSection(key)", "if(b.dataset.secNav){scrollSettingsSection(b.dataset.secNav);return;}"]:
         assert token in js, token
     assert '.mr-sec-nav{' in mr.STYLE and 'position:sticky' in mr.STYLE
+
+
+def test_bookmark_only_filter():
+    js = mr.SCRIPT
+    for token in ['onlyBookmarked:false', 'onlyBookmarked:temp.onlyBookmarked', 'data-quick="bookmarks"', "k==='bookmarks'", "仅看收藏（", '仅看收藏', "prefs.bookmarks||[]).indexOf(item.id)<0"]:
+        assert token in js, token
