@@ -96,3 +96,9 @@ def test_round68_section_share_and_mode_persistence():
     assert 'data-share' in html and '复制本节链接' in html
     assert "u.searchParams.set('mode'" in html
     assert "new URLSearchParams(location.search).get('mode')" in html
+
+
+def test_round69_expand_all_evidence_controls():
+    html=F.product_html(F._load('FARAWAVE-01'))
+    assert 'fp-open-all-details' in html and 'fp-close-all-details' in html
+    assert '展开全部证据' in html and '收起全部证据' in html

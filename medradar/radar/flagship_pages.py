@@ -575,7 +575,7 @@ def _sources(data):
         typ_cn = _TYPE_CN.get(str(s.get("type") or ""), str(s.get("type") or "—"))
         orig_link = f'<a class="fp-orig" href="{_e(url)}" target="_blank" rel="noopener noreferrer">打开原文 ↗</a>' if url.startswith(("http://","https://")) else ''
         out.append(f'<details class="fp-src-item" data-cat="{cat(s)}" id="src-{_e(sid)}"><summary><span class="fp-src-id">{_e(sid)}</span><span class="fp-src-title">{title_html}</span><span class="fp-grade {gcls}">证据 {_e(grade.upper())}</span><span class="fp-src-meta">{_e(s.get("publisher") or "")} · {_e(typ_cn)}</span></summary><div class="fp-src-body"><p><b>中文摘要</b>：{_e(SOURCE_CN.get(sid,"—"))}</p><p><b>支持内容</b>：{_e(s.get("note") or s.get("supports") or "—")}</p><p><b>来源 / 读取状态</b>：{_e(s.get("origin") or "—")}</p><p>{orig_link} <button type="button" class="fp-orig" data-back-claim>↑ 返回上一结论</button></p><p class="fp-small">原始链接：<span class="fp-url">{_e(url)}</span></p></div></details>')
-    bar='<div class="fp-filter" role="group" aria-label="证据分类"><button type="button" data-ev="all" aria-pressed="true">全部</button><button type="button" data-ev="regulatory" aria-pressed="false">监管</button><button type="button" data-ev="clinical" aria-pressed="false">临床</button><button type="button" data-ev="literature" aria-pressed="false">论文</button><button type="button" data-ev="patent" aria-pressed="false">专利</button><button type="button" data-ev="safety" aria-pressed="false">安全</button><button type="button" data-ev="company" aria-pressed="false">企业/其他</button><span class="fp-filter-count" id="fp-filter-count"></span></div>'
+    bar='<div class="fp-filter" role="group" aria-label="证据分类"><button type="button" data-ev="all" aria-pressed="true">全部</button><button type="button" data-ev="regulatory" aria-pressed="false">监管</button><button type="button" data-ev="clinical" aria-pressed="false">临床</button><button type="button" data-ev="literature" aria-pressed="false">论文</button><button type="button" data-ev="patent" aria-pressed="false">专利</button><button type="button" data-ev="safety" aria-pressed="false">安全</button><button type="button" data-ev="company" aria-pressed="false">企业/其他</button><button type="button" class="fp-orig" id="fp-open-all-details">展开全部证据</button><button type="button" class="fp-orig" id="fp-close-all-details">收起全部证据</button><span class="fp-filter-count" id="fp-filter-count"></span></div>'
     return bar + '<div class="fp-src-list">' + ("".join(out) or '<p class="fp-muted">暂无来源。</p>') + '</div>'
 
 def _original_docs(data):
@@ -685,6 +685,9 @@ PRODUCT_JS = r'''<script>
     if(count) count.textContent='显示 '+n+' / '+items.length+' 条';
   }
   fbtns.forEach(function(b){ b.addEventListener('click',function(){setFilter(b.dataset.ev);}); });
+  var ob=document.getElementById('fp-open-all-details'), cb=document.getElementById('fp-close-all-details');
+  if(ob) ob.addEventListener('click', function(){ items.forEach(function(d){ d.open=true; }); });
+  if(cb) cb.addEventListener('click', function(){ items.forEach(function(d){ d.open=false; }); });
   setFilter('all');
   var sbtns=root.querySelectorAll('[data-speccat]'); var srows=root.querySelectorAll('.fp-spec-row'); var scount=document.getElementById('fp-spec-count');
   function setSpec(cat){
