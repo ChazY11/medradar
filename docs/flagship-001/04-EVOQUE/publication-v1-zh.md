@@ -35,3 +35,10 @@ EVOQUE 是牛心包三叶瓣、nitinol框架、织物裙边的TTVR瓣膜，戊�
 
 ### 5. 未知与缺口
 完整eIFU认证页级参数；独立同行评议TRISCEND II论文/长期硬终点；Z-2172日期冲突与通知全文；起搏率长期预测；MAUDE UDI级逐条审计；专利与竞品同口径矩阵。
+
+## 2026-12-20 同行评议与真实世界证据
+- NEJM 2025 TRISCEND II 主论文（PMID 39475399；DOI 10.1056/NEJMoa2401918）：400例2:1随机，1年win ratio 2.02（95%CI 1.56–2.62，p<0.001），主要由症状/QoL驱动；严重出血 15.4% vs 5.3%，新永久起搏器 17.4% vs 2.3%。与SSED Breakthrough Pathway 150例不是同一分析集，不混用。
+- JACC 2025 QoL（PMID 39480380）：392例，KCCQ/SF-36改善显著优于OMT直到1年。
+- JAMA 2026 真实世界（PMID 41973411）：1,034例/82中心，植入成功98.4%，30天死亡3.1%、卒中0.2%、出血7.9%、无既往CIED新CIED 15.9%、心衰住院3.1%，KCCQ-OS +22.4；回顾性、30天。
+- EHJ 2026 基线TR分层（PMID 40878717）：severe vs massive/torrential，1年TR≤mild 95.2%/95.3%，win ratio 1.64/2.20；18个月死亡率相似，massive/torrential心衰住院更优；post-hoc。
+- Structural Heart 2025 AV block（PMID 40822378）：无既往起搏器55例中14例（25%），中位26h、最晚7天，12/14用Micra；小样本，非精确发生率。
