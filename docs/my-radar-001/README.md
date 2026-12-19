@@ -7,6 +7,7 @@
 - [真实样本评估（7 天 / 15 个有效日期）](EVALUATION.md)
 - [30 天窗口扩展评估](EVALUATION-30D.md)
 - [100 条真实事件人工审计](AUDIT-100.md)
+- [生产 daily JSON 实际字段评估](EVALUATION-PRODUCTION-JSON.md)
 - [ROLE 02 / ROLE 03 交接](ROLE02-HANDOFF.md)
 
 ## 新增能力（第 18 轮）
