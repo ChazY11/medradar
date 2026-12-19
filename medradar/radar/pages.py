@@ -14380,6 +14380,13 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
         query = query or q
         if not query:
             return HTMLResponse(landing(stats={"设备注册": 0}, examples=[]))
+        try:
+            from .flagship_pages import redirect_for_device_query as _flagship_device_redirect
+            _flagship_target = _flagship_device_redirect(query)
+            if _flagship_target:
+                return RedirectResponse(_flagship_target, status_code=303)
+        except Exception as _error:  # noqa: BLE001 - flagship hook must never break device page
+            quiet.note("device_view@flagship", _error)
 
         # 第 346 轮（创始人指令 CONVERGENCE-001 §五.B）：**中文品类词先去产品码页**，
         # 不要让英文模糊匹配抢先命中一台不相关的器械。
@@ -16196,6 +16203,13 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
         text = " ".join(str(q or "").split())
         if not text:
             return RedirectResponse("/", status_code=303)
+        try:
+            from .flagship_pages import redirect_for_device_query as _flagship_search_redirect
+            _flagship_target = _flagship_search_redirect(text)
+            if _flagship_target:
+                return RedirectResponse(_flagship_target, status_code=303)
+        except Exception as _error:  # noqa: BLE001 - never break search
+            quiet.note("search_view@flagship", _error)
 
         # Round 64: the home page offers one field with two questions - 「查」 (route to the best lane) and 「四条线一起看」
         # (all four side by side). Asking for all four is an instruction, not a guess, so it skips the routing entirely.
@@ -16687,6 +16701,12 @@ def pages_router(service: Any, *, endpoints: Mapping[str, Any] | None = None) ->
         # while the page asks for "Medtronic,Stryker" - primed under a name nobody requests.
         "compare": lambda: compare_view(["Medtronic,Stryker"]),
     })
+
+    try:
+        from .flagship_pages import register as _register_flagship
+        _register_flagship(router)
+    except Exception as _error:  # noqa: BLE001 - other routes must still mount
+        quiet.note("pages_router@flagship", _error)
 
     return router
 
