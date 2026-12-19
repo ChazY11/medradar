@@ -138,6 +138,24 @@
       "page": 1,
       "evidence_grade": "C",
       "status": "vendor claim"
+    },
+    {
+      "parameter": "独立显示与远程查看（官方产品页）",
+      "value": "最多2路独立显示：Active Display 与 XDS 任意组合，经 LAN 加密支持；视频经 LAN 加密传输至 Active Display/XDS；报警可经 LAN 加密远程发送至 Active Display 或 XDS",
+      "source_ids": [
+        "X03"
+      ],
+      "evidence_grade": "C",
+      "condition": "Philips official HC866470 product page specifications, fetched 2026-12-20"
+    },
+    {
+      "parameter": "原生 web app 与网络安全（官方产品页）",
+      "value": "支持原生 web app（有无 iPC 均可）；RFID 用户身份/认证；证书节点认证；网络数据、打印报告、文件系统加密；原生 Citrix 客户端",
+      "source_ids": [
+        "X03"
+      ],
+      "evidence_grade": "C",
+      "condition": "Philips official HC866470 product page specifications, fetched 2026-12-20"
     }
   ],
   "components": [
