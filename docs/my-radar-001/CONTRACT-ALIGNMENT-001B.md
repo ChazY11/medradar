@@ -41,7 +41,7 @@
   - 反向投影供前端迁移；001A 中存在但 001B 目录没有的 ID 会被列出 warning；
   - 输出字段与 001B schema_version 1 对齐（不写 localStorage，由工程侧决定是否覆盖）。
 
-已补齐 001B 目录中而 001A 原先缺失的 3 家企业：`asahi_int_ecc`、`venus_medtech`、`peijia`；001A 合并企业数为 106（其中包含上述 3 家后，公司主表文件新增了它们）。
+已补齐 001B 目录中而 001A 原先缺失的 3 家企业：`asahi_int_ecc`、`venus_medtech`、`peijia`；001A 合并企业数由此前 106 增至 109（含上述 3 家 001B 对齐企业）。
 
 ## 4. 语义差异与风险（交接注意）
 

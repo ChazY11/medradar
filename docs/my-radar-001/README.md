@@ -40,7 +40,7 @@
 
 ## 当前企业覆盖
 
-- curated 73 家（含生产 daily 高频商业企业）+ 自动合并 `config/companies_device.json`（51 家）后共 **106 家 canonical 企业**。
+- curated 76 家（含生产 daily 高频商业企业）+ 自动合并 `config/companies_device.json`（51 家）后共 **109 家 canonical 企业**。
 
 ## 快速验证
 
