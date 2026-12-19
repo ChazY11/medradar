@@ -117,7 +117,7 @@ EVENT_LABEL = {e["id"]: e["label"] for e in EVENT_TYPES}
 
 
 
-RECALL_RE = re.compile(r"召回|recall|removes|removal|撤除|停用|撤市", re.I)
+RECALL_RE = re.compile(r"\brecalls?\b|\brecalled\b|\brecalling\b|召回|field safety notice|\bFSN\b|early alert[^\n]*(removes|recall)|removes[^\n]{0,80}\b(devices?|products?|catheters?|bloodlines?|systems?|models?|software|monitors?|pumps?)\b|撤除|停用|撤市", re.I)
 SAFETY_RE = re.compile(r"安全警示|安全警告|field safety|early alert|警示|warning|更正|correction", re.I)
 ADVERSE_RE = re.compile(r"不良事件|maude|死亡|伤害|injury|death|故障|malfunction", re.I)
 PATENT_RE = re.compile(r"专利|patent|权利要求", re.I)
