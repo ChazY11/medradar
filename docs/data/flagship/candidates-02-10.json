@@ -138,7 +138,8 @@
         "specific transducer/configuration/REF/UDI",
         "system vs probe identity",
         "clinical/technical evidence"
-      ]
+      ],
+      "postmarket_summary": "MAUDE exact brand Signature 20 no matches; Voluson family recalls legacy/probe, no Signature 20 console recall"
     },
     {
       "id": "06",
@@ -176,7 +177,8 @@
         "clinical/technical evidence"
       ],
       "dossier_path": "docs/flagship-001/06-INTELLIVUE-MX850/README.md",
-      "structured_data_path": "docs/data/flagship/06-INTELLIVUE-MX850.json"
+      "structured_data_path": "docs/data/flagship/06-INTELLIVUE-MX850.json",
+      "postmarket_summary": "MAUDE MX850 23 (Injury1/Malfunction22/Death0); recall Z-0870-2026 all serials, did not alarm, Use error, 1,913,441 units, Open Classified"
     },
     {
       "id": "07",
@@ -200,7 +202,8 @@
         "software version",
         "clinical/technical evidence"
       ],
-      "postmarket_summary": "MAUDE brand Evita V800 167 (Injury15/Malfunction152/Death0); recall Z-1691-2021 software design (restart/FiO2 alarms/SmartCare PS), 18 units, Terminated"
+      "postmarket_summary": "MAUDE brand Evita V800 167 (Injury15/Malfunction152/Death0); recall Z-1691-2021 software design (restart/FiO2 alarms/SmartCare PS), 18 units, Terminated",
+      "specs_status": "IFU SW3.1n technical data extracted: 16.5kg unit/7kg display/23.5kg combined/34kg trolley; 18.5in 1366x768; O2 2.7-6.0 bar, max180L/min"
     },
     {
       "id": "08",
@@ -238,7 +241,8 @@
         "region/version",
         "clinical evidence"
       ],
-      "postmarket_summary": "MAUDE brand Hugo RAS 2164 (Injury50/Malfunction2114/Death0); no recall matches in executed openFDA queries"
+      "postmarket_summary": "MAUDE brand Hugo RAS 2164 (Injury50/Malfunction2114/Death0); no recall matches in executed openFDA queries",
+      "clinical_evidence_summary": "Expand URO NCT05696444 144/6 centers single-arm; surgical success 98.5% (CI94.8-99.8); grade3+ 3.7%/1.9%/17.9%"
     },
     {
       "id": "09",
@@ -267,7 +271,8 @@
         "clinical/technical evidence"
       ],
       "dossier_path": "docs/flagship-001/09-HARMONIC-1100/README.md",
-      "structured_data_path": "docs/data/flagship/09-HARMONIC-1100.json"
+      "structured_data_path": "docs/data/flagship/09-HARMONIC-1100.json",
+      "postmarket_summary": "MAUDE HARMONIC 1100 1887 (Death2/Injury46/Malfunction1839); sample100 Ethicon HAR1136/HAR1120; no recall matches"
     },
     {
       "id": "10",
@@ -308,7 +313,8 @@
         "clinical/technical evidence"
       ],
       "dossier_path": "docs/flagship-001/10-MASIMO-ROOT/README.md",
-      "structured_data_path": "docs/data/flagship/10-MASIMO-ROOT.json"
+      "structured_data_path": "docs/data/flagship/10-MASIMO-ROOT.json",
+      "postmarket_summary": "MAUDE Masimo Root 245 (Death2/Injury2/Malfunction241); sample100 9695 64/9515 18; no recall matches"
     }
   ]
 }

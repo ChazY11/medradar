@@ -43,3 +43,6 @@
 
 ## 6. 待办
 - G4 clip implant REF/UDI；IFU/eIFU 原件；ClinicalTrials.gov 交叉核对；MAUDE/召回；专利/竞品；bench/工程验证；商业战略。
+
+## 7. 同领域对比
+- 与 Edwards EVOQUE（TTVR）的 TEER vs TTVR 结构化对比见 docs/flagship-001/TRICUSPID-COMPARISON.md；两者设计/终点不同，不得直接比较百分比。

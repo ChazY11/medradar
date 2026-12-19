@@ -347,5 +347,10 @@
       "E06",
       "E07"
     ]
+  },
+  "competitive_landscape": {
+    "peer": "03-TRICLIP-G4",
+    "comparison_doc": "docs/flagship-001/TRICUSPID-COMPARISON.md",
+    "note": "Different technology (TTVR vs TEER), trial designs and endpoints; no cross-trial superiority comparison"
   }
 }

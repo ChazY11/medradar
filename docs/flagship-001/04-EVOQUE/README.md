@@ -56,3 +56,6 @@
 
 ## 9. 待办
 - TRISCEND II 已发表主要结果与终点定义；PMA P230013 原始 SSED；MAUDE/召回；专利/竞品；bench/工程验证；商业战略。
+
+## 10. 同领域对比
+- 与 Abbott TriClip G4（TEER）的 TTVR vs TEER 结构化对比见 docs/flagship-001/TRICUSPID-COMPARISON.md；两者设计/终点不同，不得直接比较百分比。

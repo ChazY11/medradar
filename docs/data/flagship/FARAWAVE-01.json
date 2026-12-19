@@ -441,9 +441,9 @@
   "premarket_verification": [
     {
       "category": "nonclinical/bench",
-      "evidence": "SSED section VIII/IX narrative reviewed: sterilization studies show SAL 10^-6 and EO residuals within acceptable ranges; other bench/animal/software categories in SSED; exact test values pending full extraction",
-      "grade": "B",
-      "status": "partial"
+      "evidence": "SSED P230030B (downloaded 1.24MB, 112,342 chars) Sections VIII: 12 porcine studies/49 subjects all acceptance criteria met; FARAWAVE bench 8 categories all PASS (visual, dimensional, 13.1 Fr sheath use conditions, electrical, buckling, pressure drop, tensile ISO10555-1:2013, corrosion); FARASTAR cable 4 tests PASS; generator electrical safety IEC60601-1 Ed3.2, EMC IEC60601-1-2 Ed4.1, system verification/validation Passed; biocompatibility 12 tests PASS; EO sterilization ISO11135 SAL 10^-6; packaging/bioburden pass",
+      "grade": "A/B",
+      "status": "detail extracted 2026-12-19; SSED footer shows PMA P240030 vs openFDA P230030 discrepancy noted"
     },
     {
       "category": "ADVENT clinical evidence",
@@ -1078,6 +1078,14 @@
       "evidence_grade": "B/C",
       "note": "Search snippet: 12.5-F over-the-wire balloon-in-basket PFA catheter; eight equally spaced insulated nitinol splines; 17.7 mm spline length; 3 magnetic sensors via EnSite X",
       "origin": "manual_web"
+    },
+    {
+      "id": "S26",
+      "title": "FDA SSED P230030B full bench/animal extraction",
+      "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf23/P230030B.pdf",
+      "publisher": "FDA",
+      "grade": "A",
+      "note": "Downloaded 1,243,542 bytes; text 112,342 chars; Table1 FARAWAVE bench all PASS incl 13.1Fr; Table2 cable; Table3 generator; Table4 biocompatibility; Table6 12 porcine studies/49 subjects; sterilization EO ISO11135 SAL10^-6; footer PMA number discrepancy P240030 vs P230030"
     }
   ],
   "coverage_matrix": [
@@ -1160,5 +1168,8 @@
       "result": "competitor comparison pending",
       "grade": "pending"
     }
-  ]
+  ],
+  "competitive_landscape": {
+    "status": "FARAWAVE has PulseSelect P230017 and Volt P250022 competitor dossiers from prior rounds; other products not yet all covered"
+  }
 }

@@ -18,8 +18,7 @@
           "00843997013642"
         ],
         "product_code": "MWI",
-        "public_version": "2021-11-10",
-        "source": "R01"
+        "public_version": "2021-11-10"
       },
       {
         "model": "9695",
@@ -29,8 +28,7 @@
           "00843997013666"
         ],
         "product_code": "MWI",
-        "public_version": "2021-11-10",
-        "source": "R01"
+        "public_version": "2021-11-10"
       },
       {
         "model": "9904",
@@ -40,8 +38,7 @@
           "00843997014151"
         ],
         "product_code": "MWI",
-        "public_version": "2021-11-10",
-        "source": "R01"
+        "public_version": "2021-11-10"
       },
       {
         "model": "9905",
@@ -51,8 +48,7 @@
           "00843997014168"
         ],
         "product_code": "MWI",
-        "public_version": "2021-11-10",
-        "source": "R01"
+        "public_version": "2021-11-10"
       }
     ],
     "related_accessory": {
@@ -62,8 +58,7 @@
       "udi_dis": [
         "00843997012904"
       ],
-      "public_version": "2020-07-13",
-      "source": "R01"
+      "public_version": "2020-07-13"
     },
     "k_numbers": [
       {
@@ -72,8 +67,7 @@
         "device": "Masimo Root Vital Signs Monitoring System and Accessories",
         "applicant": "Masimo Corporation",
         "product_code": "MWI",
-        "advisory": "Cardiovascular",
-        "source": "R02"
+        "advisory": "Cardiovascular"
       },
       {
         "k": "K142394",
@@ -81,19 +75,14 @@
         "device": "Masimo Root Monitoring System and Accessories",
         "applicant": "Masimo Corporation",
         "product_code": "MWI",
-        "advisory": "Cardiovascular",
-        "source": "R02"
+        "advisory": "Cardiovascular"
       }
     ],
     "udi_company": "MASIMO CORPORATION",
     "mri_safety": "Labeling does not contain MRI Safety Information",
     "is_sterile": false,
     "is_single_use": false,
-    "is_rx": true,
-    "source_ids": [
-      "R01",
-      "R02"
-    ]
+    "is_rx": true
   },
   "open_items": [
     "specific Root configuration/model and region",
@@ -120,7 +109,53 @@
       "publisher": "FDA openFDA",
       "grade": "A",
       "note": "K151644 2016-02-12 Root Vital Signs Monitoring System and Accessories; K142394 2014-11-25 Root Monitoring System and Accessories; MWI; Cardiovascular; URL query pinned to the cited k_numbers - a bare device_name:Masimo+Root is not a phrase in Lucene and matched 2004 records, so neither K number reached the 10-row page (tools/flagship_citation_probe.py, 2026-12-19)"
+    },
+    {
+      "id": "R03",
+      "title": "openFDA MAUDE Masimo Root summary",
+      "url": "https://api.fda.gov/device/event.json?search=device.brand_name:Root+AND+device.manufacturer_d_name:Masimo",
+      "publisher": "FDA openFDA",
+      "grade": "B",
+      "note": "Death2/Injury2/Malfunction241; sample100 9695 64/9515 18"
+    },
+    {
+      "id": "R04",
+      "title": "openFDA recall queries Masimo Root",
+      "url": "https://api.fda.gov/device/recall.json?search=product_description:Root+AND+recalling_firm:Masimo",
+      "publisher": "FDA openFDA",
+      "grade": "B",
+      "note": "No matches; not proof of absence"
     }
   ],
-  "open_items_note": "No single Root model selected yet; 9515 base with 9695/9904/9905 configurations documented; choose target configuration with engineering team next"
+  "open_items_note": "No single Root model selected yet; 9515 base with 9695/9904/9905 configurations documented; choose target configuration with engineering team next",
+  "postmarket": {
+    "maude": {
+      "query": "device.brand_name:Root AND device.manufacturer_d_name:Masimo",
+      "total": 245,
+      "event_type": {
+        "Death": 2,
+        "Injury": 2,
+        "Malfunction": 241
+      },
+      "sample_100": {
+        "event_type": {
+          "Malfunction": 98,
+          "Injury": 1,
+          "Death": 1
+        },
+        "models": {
+          "9515": 18,
+          "9695": 64,
+          "24452": 2,
+          "25062": 3,
+          "25930": 2,
+          "26224": 3
+        }
+      },
+      "caveat": "brand/manufacturer-level not configuration-specific; report counts not failure rate; Death report type not causality"
+    },
+    "recalls": {
+      "result": "no matches in executed openFDA queries; not proof of absence"
+    }
+  }
 }

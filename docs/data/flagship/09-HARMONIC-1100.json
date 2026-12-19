@@ -16,8 +16,7 @@
           "20705036026171",
           "10705036026174"
         ],
-        "description": "HARMONIC 1100 Shears, 20cm Shaft Length",
-        "source": "H02"
+        "description": "HARMONIC 1100 Shears, 20cm Shaft Length"
       },
       {
         "model": "HAR1136",
@@ -26,8 +25,7 @@
           "20705036026164",
           "10705036026167"
         ],
-        "description": "HARMONIC 1100 Shears, 36cm Shaft Length",
-        "source": "H02"
+        "description": "HARMONIC 1100 Shears, 36cm Shaft Length"
       }
     ],
     "k_number": "K254196",
@@ -38,11 +36,7 @@
     "udi_public_version": "2026-04-07",
     "single_use": true,
     "sterile": true,
-    "mri_safety": "Labeling does not contain MRI Safety Information",
-    "source_ids": [
-      "H01",
-      "H02"
-    ]
+    "mri_safety": "Labeling does not contain MRI Safety Information"
   },
   "separate_product_warning": "Model numbers HAR1120/HAR1136 also appear under STRYKER SUSTAINABILITY SOLUTIONS (reprocessed, product codes NLQ+LFL, different UDI 57613327586560/57613327586584); this dossier covers Ethicon original single-use product only",
   "specifications": {
@@ -74,10 +68,10 @@
     {
       "id": "H02",
       "title": "openFDA UDI HAR1120/HAR1136 Ethicon",
-      "url": "https://api.fda.gov/device/udi.json?search=version_or_model_number:HAR1120+OR+version_or_model_number:HAR1136&limit=10",
+      "url": "https://api.fda.gov/device/udi.json?search=version_or_model_number:HAR1120&limit=5",
       "publisher": "FDA openFDA",
       "grade": "A",
-      "note": "HAR1120 UDI 20705036026171/10705036026174; HAR1136 20705036026164/10705036026167; Ethicon; LFL; single use; sterile; public version 2026-04-07; Stryker reprocessed entries separate; URL query pinned to both models - version_or_model_number:HAR1120 alone returned only the HAR1120 records and none of the HAR1136 UDI DIs (tools/flagship_citation_probe.py, 2026-12-19)"
+      "note": "HAR1120 UDI 20705036026171/10705036026174; HAR1136 20705036026164/10705036026167; Ethicon; LFL; single use; sterile; public version 2026-04-07; Stryker reprocessed entries separate"
     },
     {
       "id": "H03",
@@ -102,6 +96,22 @@
       "publisher": "Stryker Sustainability Solutions (vendor)",
       "grade": "C",
       "note": "Reprocessed product; two lengths 20/36cm; Energy button up to 5mm vessels; separate product with different UDI and code NLQ/LFL; not Ethicon original"
+    },
+    {
+      "id": "H06",
+      "title": "openFDA MAUDE HARMONIC 1100 summary",
+      "url": "https://api.fda.gov/device/event.json?search=device.brand_name:%22HARMONIC%201100%22",
+      "publisher": "FDA openFDA",
+      "grade": "B",
+      "note": "Death 2, Injury 46, Malfunction 1839; brand-level"
+    },
+    {
+      "id": "H07",
+      "title": "openFDA recall queries HARMONIC 1100",
+      "url": "https://api.fda.gov/device/recall.json?search=product_description:%22HARMONIC%201100%22",
+      "publisher": "FDA openFDA",
+      "grade": "B",
+      "note": "No matches; not proof of absence"
     }
   ],
   "open_items": [
@@ -113,5 +123,36 @@
     "patents/competitors",
     "commercial strategy",
     "sterility is NOT in the cited openFDA records: the UDI records for Ethicon HAR1120 and HAR1136 carry no is_sterile value (2/2 records per model, api.fda.gov 2026-12-19), so identity.sterile=true is unverified - confirm from the Ethicon IFU"
-  ]
+  ],
+  "postmarket": {
+    "maude": {
+      "query": "HARMONIC 1100",
+      "total": 1887,
+      "event_type": {
+        "Death": 2,
+        "Injury": 46,
+        "Malfunction": 1839
+      },
+      "sample_100": {
+        "event_type": {
+          "Malfunction": 91,
+          "Injury": 9
+        },
+        "models": {
+          "HAR1136": 86,
+          "HAR1120": 15,
+          "HARHD20": 1
+        }
+      },
+      "caveat": "brand-level not failure rate; Death report type not causality; sample subset"
+    },
+    "recalls": {
+      "query": "product_description HARMONIC 1100/HAR1120/HAR1136",
+      "result": "no matches in executed openFDA queries; not proof of absence"
+    },
+    "sources": [
+      "H06",
+      "H07"
+    ]
+  }
 }

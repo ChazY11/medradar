@@ -98,6 +98,22 @@
       "publisher": "Public procurement documents (non-GE)",
       "grade": "D",
       "note": "Snippets: main monitor 23.8 inch, touch 14 inch, image area 1136x786, resolution 1920x1080, depth up to 50 cm; context only, not official GE verification"
+    },
+    {
+      "id": "G05",
+      "title": "openFDA MAUDE exact-brand Voluson Signature 20 query",
+      "url": "https://api.fda.gov/device/event.json?search=device.brand_name:%22Voluson%20Signature%2020%22",
+      "publisher": "FDA openFDA",
+      "grade": "B",
+      "note": "NOT_FOUND 0 matches; negative exact-brand query, not absence proof"
+    },
+    {
+      "id": "G06",
+      "title": "openFDA recalls Voluson family",
+      "url": "https://api.fda.gov/device/recall.json?search=product_description:Voluson",
+      "publisher": "FDA openFDA",
+      "grade": "B",
+      "note": "Legacy E6/E8/E10/730 recalls terminated; Z-0865-2024 IC9-RS probe J48691PJ Open Classified; no Signature 20 console recall"
     }
   ],
   "open_items": [
@@ -108,5 +124,29 @@
     "MAUDE/recalls",
     "patents/competitors",
     "commercial strategy"
-  ]
+  ],
+  "postmarket": {
+    "maude": {
+      "exact_brand": "Voluson Signature 20",
+      "result": "NOT_FOUND for Death/Injury/Malfunction; 0 matches",
+      "interpretation": "negative exact-brand result; not proof of absence"
+    },
+    "recalls": {
+      "exact_product_description": "Voluson Signature",
+      "result": "no matches",
+      "family_recalls_checked": [
+        "Z-0113-2008 (Voluson E8)",
+        "Z-0541-2010 (E6/E8/E8 Expert)",
+        "Z-1172-06 (Voluson 730)",
+        "Z-1833-2013 (E6/E8/E10)",
+        "Z-2404-2008 (E8)",
+        "Z-0865-2024 (IC9-RS intracavitary probe J48691PJ; Open Classified)"
+      ],
+      "note": "family recalls are legacy systems or IC9-RS probe, not Signature 20 console; probe compatibility needs separate verification"
+    },
+    "sources": [
+      "G05",
+      "G06"
+    ]
+  }
 }
