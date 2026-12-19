@@ -31,6 +31,9 @@
 ## FLAGSHIP-002 第9轮前端交付（2026-12-19）
 - [research-package-v1.json](../../data/flagship/10-MASIMO-ROOT.research-package-v1.json)、[media-index.json](../../data/flagship/10-MASIMO-ROOT.media-index.json)、[publication-v1-zh.md](publication-v1-zh.md)、[publication-v1-en-summary.md](publication-v1-en-summary.md)。
 
+## 5.1 20 分钟深读
+- 完整深读稿：[deep-read-20min.md](deep-read-20min.md)（IFU 页级规格、K142394→K151644、Root 无独立临床、MAUDE/召回边界、研发问题与未知项）。
+
 ## 6. 2026-12-20 官方 IFU 与宣传册核验
 - 下载并提取 **Masimo Root Operator's Manual lab-9274g**（172 页，10,832,828 bytes）：
   - p11–12：Root 是患者监测与连接平台；供医护人员监测多项生理参数，可传输远程查看/报警；可配合 Radical-7、ISA 产品族、Radius-7、SedLine 及兼容 Root 接口的测量模块；ISA 不用于道路救护车。
