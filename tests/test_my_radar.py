@@ -648,3 +648,10 @@ def test_follow_scripts_respect_limits():
     assert 'var LIMIT=50;' in pf
     assert "关注产品已达上限 '+LIMIT+' 个" in pf
     assert "if(i<0&&arr.length>=LIMIT){note.textContent='关注产品已达上限 " in pf
+
+
+def test_follow_notes_are_live_regions():
+    c = mr.company_follow_html('Philips Medical Systems Nederland B.V.', '413819707')
+    p = mr.product_follow_html(text='Boston Scientific FARAWAVE 1.0 31 mm')
+    for h, cls in ((c, 'mr-follow-note'), (p, 'mr-product-follow-note')):
+        assert 'class="' + cls + ' small muted" role="status" aria-live="polite"' in h
