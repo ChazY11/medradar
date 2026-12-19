@@ -19,7 +19,7 @@ from pathlib import Path
 from typing import Any, Iterable
 
 from fastapi import FastAPI, Query, Request
-from fastapi.responses import FileResponse, JSONResponse, PlainTextResponse, Response
+from fastapi.responses import FileResponse, JSONResponse, PlainTextResponse, RedirectResponse, Response
 
 from . import dataset as dataset_module
 from . import resources
@@ -1696,6 +1696,10 @@ def create_app(
                      '<path d="M7 22V10h3.2l3 7 3-7H19v12h-2.6V14l-2.8 6.6h-1.9L9.6 14v8z" fill="#fff"/>'
                      '</svg>'),
             media_type="image/svg+xml")
+
+    @app.get("/favicon.ico")
+    def favicon_ico() -> Any:
+        return RedirectResponse("/favicon.svg", status_code=307)
 
     @app.exception_handler(HTTPExceptionCompat)
     async def handle_http_error(request: Request, exc: "HTTPExceptionCompat") -> JSONResponse:
