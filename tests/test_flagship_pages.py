@@ -1,0 +1,18 @@
+# -*- coding: utf-8 -*-
+from medradar.radar import flagship_pages as F
+
+def test_flagship_index_and_farawave_page_render():
+    idx = F.index_html()
+    assert '旗舰技术档案' in idx and 'FARAWAVE 1.0' in idx
+    data = F._load('FARAWAVE-01')
+    assert data and data.get('identity', {}).get('ref') == 'M004PF41M401'
+    html = F.product_html(data)
+    for needle in ('M004PF41M401', '00191506043148', 'P230030', 'Z-2278-2025', 'NCT04612244', '20 个电极', '证据中心', '非比例'):
+        assert needle in html, needle
+    assert '0 条规格' not in html
+
+def test_flagship_exact_identity_redirects():
+    assert F.redirect_for_device_query('00191506043148') == '/flagship/farawave-31mm'
+    assert F.redirect_for_device_query('M004PF41M401') == '/flagship/farawave-31mm'
+    assert F.redirect_for_device_query('FARAWAVE') == '/flagship?q=farawave-31mm'
+    assert F.redirect_for_device_query('M004PF41M432') is None

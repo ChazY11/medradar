@@ -505,6 +505,12 @@ def first_screen(*, counters: Sequence[tuple[str, int]] = (),
     <a href="/daily">读今日完整简报 →</a>
   </aside>
 </section>
+<section aria-label="旗舰技术档案" style="margin:10px 0 8px;border:1px solid var(--line,#c9d2cc);background:var(--card,#fbfaf7);padding:16px 18px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between">
+  <div><div style="font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted,#5d6d67);font-weight:700">MedRadar Intelligence · Flagship Device Intelligence</div>
+  <div style="font-size:19px;font-weight:700;margin-top:4px">旗舰技术档案：FARAWAVE 1.0 31 mm 脉冲电场消融导管</div>
+  <div style="font-size:13px;color:var(--muted,#5d6d67);margin-top:4px">从精确身份到原始证据：参数、五瓣式结构、ADVENT、FDA 审评与召回 Z-2278-2025。</div></div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap"><a href="/flagship/farawave-31mm" style="display:inline-flex;align-items:center;min-height:42px;padding:8px 14px;background:#0d5b50;color:#fff;text-decoration:none;font-weight:700;font-size:13px">进入 FARAWAVE 旗舰档案 →</a><a href="/flagship" style="display:inline-flex;align-items:center;min-height:42px;padding:8px 14px;border:1px solid #10231f;color:#10231f;text-decoration:none;font-size:13px">全部旗舰档案</a></div>
+</section>
 <section class="showcase-routes front-routes" aria-label="三条旗舰演示路线" style="margin-top:6px">
   <a class="showcase-route" href="/library/D01">
     <div class="num">ROUTE 01 · 技术演进</div>
