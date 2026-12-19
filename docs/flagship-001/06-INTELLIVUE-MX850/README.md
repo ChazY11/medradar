@@ -45,3 +45,8 @@
 - [research-package-v1.json](../../data/flagship/06-INTELLIVUE-MX850.research-package-v1.json)：系统规格、K210906换代变更、Z-0870-2026、FSN 2025/2026两条风险链、3层展示、3个研发问题。
 - [media-index.json](../../data/flagship/06-INTELLIVUE-MX850.media-index.json)：官方页、K210906、召回与FSN PDF、IFU链接（403）、原创重绘建议。
 - [publication-v1-zh.md](publication-v1-zh.md) / [publication-v1-en-summary.md](publication-v1-en-summary.md)。
+
+## 3.2 PubMed 检索复核（2026-12-20）
+- 精确查询 IntelliVue MX850：47 条；主要为临床研究将 MX850 作为监护/数据采集设备（如报警激活、围术期低血压、脉搏血氧研究），不是产品级诊断/算法验证。
+- 查询 IntelliVue AND MX750：0 条。
+- 结论不变：无 IntelliVue MX850 产品级独立临床/算法验证；K210906 为安全/实质等同 510(k)，不等于临床优效；MAUDE/召回/FSN 仍是独立安全信息，不能被使用性研究替代。
