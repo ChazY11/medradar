@@ -1106,6 +1106,17 @@ def create_app(
             sort=sort,
         )
 
+    @app.get("/api/flagship/resolve")
+    def flagship_resolve(query: str = Query(..., min_length=1, max_length=200)) -> Any:
+        from medradar.radar.flagship_evidence import resolve_flagship
+        return resolve_flagship(query)
+
+    @app.get("/api/flagship/products")
+    def flagship_products() -> Any:
+        from medradar.radar.flagship_evidence import list_products
+        products = list_products()
+        return {"schema": "medradar.flagship.products.v1", "count": len(products), "products": products}
+
     @app.get("/api/devices/quality")
     def devices_quality() -> Any:
         data = dataset()
@@ -1130,6 +1141,13 @@ def create_app(
                 "unknown device identifier: " + device_id,
                 "device identifiers look like device:openfda_510k:K123456 or an FDA identifier such as K123456",
             )
+        try:
+            from medradar.radar.flagship_evidence import resolve_for_payload
+            _flagship = resolve_for_payload(payload, fallback_query=device_id)
+            if _flagship:
+                payload["flagship_evidence"] = _flagship
+        except Exception:  # noqa: BLE001 - flagship layer must not break the existing device API
+            pass
         return payload
 
     @app.get("/api/device-families/{family_id:path}")

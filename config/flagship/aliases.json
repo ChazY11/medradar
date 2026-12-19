@@ -1,0 +1,29 @@
+{
+  "schema": "flagship-001.aliases.v1",
+  "note": "Curated query aliases and negative variant constraints for flagship evidence resolution; kept separate from algorithm.",
+  "aliases": {
+    "FARAWAVE-01": {
+      "queries": [
+        "FARAWAVE",
+        "FARAWAVE 31mm",
+        "FARAWAVE 31 mm",
+        "FARAWAVE 1.0",
+        "FARAWAVE 1.0 31mm",
+        "Boston Scientific FARAWAVE",
+        "Boston Scientific FARAWAVE 31 mm",
+        "波士顿科学 脉冲电场消融导管",
+        "波士顿科学 FARAWAVE",
+        "脉冲电场消融导管 31mm"
+      ],
+      "negative_terms": [
+        "NAV",
+        "FARAWAVE NAV",
+        "35mm",
+        "35 mm",
+        "FARASTAR",
+        "FARADRIVE"
+      ],
+      "target_variant_note": "目标为 FARAWAVE 1.0 31 mm（REF M004PF41M401 / UDI-DI 00191506043148）；FARAWAVE NAV、35 mm、FARASTAR、FARADRIVE 属独立变体/配套设备，不合并为同一产品。"
+    }
+  }
+}
