@@ -418,3 +418,13 @@ def test_company_alias_match_prefers_structured_or_title_over_body():
     assert m['match_type'] == 'direct' and m['confidence'] >= 0.78
     c2 = e.classify({'title':'微創醫療：公告','summary':'微创医疗','company_names':[]})
     assert 'microport' in c2['company_ids']
+
+
+def test_structured_company_names_trigger_alias_match():
+    e = engine()
+    c1 = e.classify({'title':'Relationship Between Visuo-Postural Behavior and Myopia Progression','summary':'','company_names':['Essilor International'],'source_type':'clinicaltrials','kind':'clinical'})
+    assert 'essilor' in c1['company_ids']
+    c2 = e.classify({'title':'Ultrasonic Generator study','summary':'','company_names':['Shanghai TENDFO Medical Technology Co., Ltd.'],'kind':'clinical'})
+    assert 'shanghai_tendfo' in c2['company_ids']
+    c3 = e.classify({'title':'FDA 510(k) clearance: Infusomat','summary':'','company_names':['B.Braun Medical, Inc.'],'kind':'clearance'})
+    assert 'b_braun' in c3['company_ids']

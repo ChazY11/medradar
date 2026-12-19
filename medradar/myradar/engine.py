@@ -136,8 +136,10 @@ def _company_matches(text: str, event: Mapping[str, Any], cats: Catalogs) -> lis
     title_only_source = src.startswith(('pubmed','paper','clinicaltrials','clinical')) or 'pubmed' in src_url or 'clinicaltrials.gov' in src_url or 'doi.org' in src_url
     found = {}
     for alias, cid, _ in cats._company_aliases:
-        if _company_alias_hit(text, alias) or _company_alias_hit(title, alias):
-            in_struct = any(_contains(x, alias) or _contains(alias, x) for x in structured if x)
+        in_struct = any(_company_alias_hit(x, alias) or _company_alias_hit(alias, x) for x in structured if x)
+        if not (_company_alias_hit(text, alias) or _company_alias_hit(title, alias) or in_struct):
+            continue
+        if True:
             in_title = _contains(title, alias)
             if cid in explicit: role = str(explicit[cid]); basis = 'explicit company_roles'; conf = 0.96
             elif in_struct:

@@ -48,3 +48,10 @@
 - 回归测试：繁简混合事件（title/company_names=微創醫療、summary=微创医疗）现在 company_ids 包含 `microport` 且 match_type=direct、confidence≥0.78。
 - 生产真实样本（256 唯一事件 / 622 行）：企业直接命中 **29.30% → 31.64%**（唯一事件）；行级 **45.82% → 51.45%**；企业任意匹配仍为 33.20%。001A 测试 32 项通过。
 - 剩余未命中以大学/医院/个人/一次性企业为主；仍需持续扩充高质量商业企业主表。
+
+## 第 40 轮补丁：结构化 company_names 参与别名匹配
+
+- 根因：`_company_matches` 只在摘要正文/标题中检测别名，未把结构化 `company_names` 当命中来源；Essilor、Shanghai TENDFO 等只出现在公司字段的企业虽在主表却无法命中。
+- 修复：结构化字段也参与别名命中（`in_struct`），直接命中（structured field）优先于正文提及；同一 canonical 企业仍保留最高置信度候选。同步 B.Braun 点号/空格变体别名（B.Braun/B.Braun Medical/B.Braun Medical, Inc.）。
+- 生产样本（256 唯一事件 / 622 行）：企业直接命中 **31.64% → 33.98%**（唯一）/ **51.45% → 53.22%**（行级）；企业任意匹配 34.38%（唯一）；001B curated（行级）48.07%。
+- 测试：001A **33 项通过**；001B **22 项通过**（新增 B.Braun 变体别名映射回归）。
