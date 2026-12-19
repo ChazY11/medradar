@@ -211,3 +211,9 @@ def test_yuwell_company_in_001b():
     cat = mr.build_company_catalog([])
     assert mr.map_company_ids({'company':'鱼跃医疗（002223）'}, cat) == ['yuwell']
     assert any(c['id']=='yuwell' for c in mr.COMPANY_CATALOG)
+
+
+def test_pref_backup_export_import_controls():
+    js = mr.SCRIPT
+    for token in ['mr-prefs-export', 'mr-prefs-import', 'mr-prefs-json', '导出设置', '导入设置', '备份与跨浏览器迁移', '请勿公开分享', '不会自动上传', '备份文本格式不正确']:
+        assert token in js, token
