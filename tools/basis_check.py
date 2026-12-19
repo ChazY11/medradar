@@ -796,7 +796,7 @@ def audit(base: str, db: str, *, pages: dict[str, str] | None = None) -> dict:
         except sqlite3.Error:
             skipped.append({"group": f"/device · {di}", "why": "bulk_patent_assignee 读不出"})
             continue
-        match = re.search(r"<b>([\d,]+)</b>\s*<span>专利</span>", device_html)
+        match = re.search(r"<b>([\d,]+)</b>\s*(?:<span>专利</span>|条专利（公司级）)", device_html)
         got = _num(match.group(1)) if match else None
         checks.append({"group": f"/device · {di}", "quantity": "专利（归一化受让人 + 仅申请人行）",
                        "page": got, "store": expected, "ok": got == expected,

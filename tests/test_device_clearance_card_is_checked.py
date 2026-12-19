@@ -28,3 +28,8 @@ def test_it_picks_a_device_where_rows_and_clearances_differ():
     # 没有 `HAVING n > d` 就只能挑到一台行数=批文号的机器，检查会失去区分力。
     assert "HAVING n > d" in source
     assert "COUNT(DISTINCT submission_number)" in source
+
+def test_basis_check_reads_the_current_patent_summary_markup():
+    source = _source()
+    assert "条专利（公司级）" in source
+    assert "<span>专利</span>" in source
