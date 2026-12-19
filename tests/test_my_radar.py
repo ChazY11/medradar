@@ -453,3 +453,28 @@ def test_ignored_restore_controls():
     js = mr.SCRIPT
     for token in ['mr-sec-ignored', 'data-ignored-restore', '恢复全部不感兴趣', '已隐藏 ', 'panel.draft.ignored_event_ids=[]', '(prefs.ignored_event_ids||[]).indexOf(item.id)>=0']:
         assert token in js, token
+
+def test_search_text_includes_metadata_terms():
+    items = [
+        {'event_id': 'e1', 'title': 'FDA announces Class I recall of Mindray catheter', 'summary': 'Mindray recalls catheter due to risk', 'company': 'Mindray', 'sources': [], 'kind': 'regulatory'},
+        {'event_id': 'e2', 'title': 'Clinical validation of AI ECG algorithm', 'summary': 'A clinical validation study of artificial intelligence ECG.', 'company': 'Philips', 'sources': [], 'kind': 'research'},
+    ]
+    p = mr.build_payload(date='2026-12-19', shown=items, day_total=2, visible_total=2, only='', dates=[])
+    comp = {c['id']: c for c in p['companies']}
+    dlab = {d['id']: d['label'] for d in p['domains']}
+    for it in p['items']:
+        st = it['search_text']
+        assert it['event_type_label'] in st, it['event_type_label']
+        for did in it['domain_ids']:
+            assert dlab[did] in st, dlab[did]
+        for lab in it['tech_labels']:
+            assert lab in st, lab
+        for lab in it['technology_labels_001a']:
+            assert lab in st, lab
+        for cid in it['company_ids']:
+            c = comp[cid]
+            for k in ('zh', 'en'):
+                if c.get(k):
+                    assert c[k].lower() in st, (k, c[k])
+            for alias in c.get('aliases') or []:
+                assert alias.lower() in st, alias
