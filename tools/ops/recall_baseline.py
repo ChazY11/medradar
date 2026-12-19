@@ -265,6 +265,16 @@ def run(db: str, baseline_path: str) -> dict:
             # than silently dropped: the exclusion is a data finding, not a formatting choice.
             "latency_inconsistent": sum(1 for item in results
                                         if item.get("latency_missing") == "observed_before_disclosed"),
+            # The 8 above splits into two different kinds of hit, and the reader had to do the subtraction by
+            # hand: `8 found = 1 this event + 7 either another event or a row with no usable date`. R20's
+            # conclusion depends on which of the two the seven are (they were **another, later event**), and an
+            # undated row is not a counter-example - it is an unrated row. Counted separately so neither can be
+            # mistaken for the other.
+            "other_event": sum(1 for item in results
+                               if item["found"] and item.get("world_date")
+                               and not item.get("same_event")),
+            "world_date_unverified": sum(1 for item in results
+                                         if item["found"] and not item.get("world_date")),
             "results": results}
 
 
@@ -285,6 +295,18 @@ def main(argv: list[str] | None = None) -> int:
           f"   ← 发现率：世界日期与样本日期相差 ≤{SAME_EVENT_DAYS} 天")
     print(f"关键词覆盖 {report['found']}/{report['events']} ({(report['keyword_coverage'] or 0) * 100:.1f}%)"
           f"   ← 只是「同公司 ∩ 同产品」出现在标题里，**不是**发现了同一件事")
+    # Printed only when the kind occurs. Two existing tests read a one-row ledger and assert the report does
+    # **not** say 「另一件事」/「世界日期未核」 for a row that is neither - a zero count printed on every run would
+    # put those words on the screen for a row the tool does rate, which is the same mistake in reverse.
+    kinds = []
+    if report["other_event"]:
+        kinds.append(f"另一件事 {report['other_event']} 条（有世界日期但不在 ±{SAME_EVENT_DAYS} 天内，"
+                     f"同公司同类产品的**另一次**事件）")
+    if report["world_date_unverified"]:
+        kinds.append(f"世界日期未核 {report['world_date_unverified']} 条"
+                     f"（行里没有可用日期，判不了是不是同一件事——不是没发现）")
+    if kinds:
+        print("其中：" + " · ".join(kinds))
     median = report["latency_median_days"]
     print(f"同事件时延中位数 {'—' if median is None else f'{median} 天'}（{report['latency_n']} 条可计）"
           f"   ← 披露日 → 首次观测日；无公开日期的行不报时延")
