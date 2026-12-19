@@ -42,3 +42,7 @@
 
 ## 6. 竞争格局
 - da Vinci 5（IS5000，K232610，2024-03-14，NAY；后续 K251739/K250442/K251213）为同领域主要竞争系统；不做跨研究疗效比较。详见 competitor-davinci.md。
+
+
+## FLAGSHIP-002 第7轮前端交付（2026-12-19）
+- [research-package-v1.json](../../data/flagship/08-HUGO-RAS.research-package-v1.json)、[media-index.json](../../data/flagship/08-HUGO-RAS.media-index.json)、[publication-v1-zh.md](publication-v1-zh.md)、[publication-v1-en-summary.md](publication-v1-en-summary.md)。
