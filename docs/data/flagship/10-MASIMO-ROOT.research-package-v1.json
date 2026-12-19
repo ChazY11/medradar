@@ -169,6 +169,78 @@
       ],
       "evidence_grade": "A",
       "status": "fact"
+    },
+    {
+      "parameter": "预期用途与兼容模块（IFU p11–12）",
+      "value": "Masimo Root 供医护人员在医疗机构中监测多项生理参数；可传输数据供补充远程查看/报警；可与可选 Radical-7、ISA 产品族、Radius-7 和/或 SedLine 模块及兼容 Root 接口的测量模块配合使用。Root 与 NIBP 模块、ISA 模块等适应证各有边界（例如 ISA 不用于道路救护车）",
+      "applies_to": "Root monitoring system",
+      "condition": "Masimo Root Operator's Manual lab-9274g, pp. 11-12",
+      "source_ids": [
+        "R07"
+      ],
+      "page": 11,
+      "evidence_grade": "A",
+      "status": "operator manual fact"
+    },
+    {
+      "parameter": "显示与触控（IFU p139）",
+      "value": "10.1 英寸（25.65 cm）对角线；背光 Active Matrix TFT LCD；1280×800 像素；24-bit RGB；多点触控 P-Cap",
+      "applies_to": "Root",
+      "condition": "Masimo Root Operator's Manual lab-9274g, p.139 (printed p.137)",
+      "source_ids": [
+        "R07"
+      ],
+      "page": 139,
+      "evidence_grade": "A",
+      "status": "operator manual fact"
+    },
+    {
+      "parameter": "电源、电池与环境（IFU p138）",
+      "value": "AC 100–240 VAC, 47–63 Hz, 180 VA (Max)；保险丝 2×2A time-delay 250V；电池 10.8V Lithium Ion 标称，续航约4小时，最长充电4小时；工作温度 10–40°C；储运 -20–50°C；工作湿度 10–95% 非冷凝",
+      "applies_to": "Root",
+      "condition": "Masimo Root Operator's Manual lab-9274g, p.138 (printed p.136)",
+      "source_ids": [
+        "R07"
+      ],
+      "page": 138,
+      "evidence_grade": "A",
+      "status": "operator manual fact"
+    },
+    {
+      "parameter": "接口/连接器（IFU p136）",
+      "value": "Ethernet 10/100 Mbps ×1；Nurse Call ×1；MOC-9 ×3；USB 2.0 ×2；Iris RS-232/RJ-45 ×4；NIBP ×1；Temperature ×1",
+      "applies_to": "Root NIBPT",
+      "condition": "Masimo Root Operator's Manual lab-9274g, p.136 (printed p.134)",
+      "source_ids": [
+        "R07"
+      ],
+      "page": 136,
+      "evidence_grade": "A",
+      "status": "operator manual fact"
+    },
+    {
+      "parameter": "物理尺寸与重量（官方宣传册 p8）",
+      "value": "尺寸 11 × 10.5 × 5.5 in（27.94 × 26.67 × 13.97 cm）；重量 <8 lb（3.63 kg）；标称功耗 65 W (Max)；电池 10.8V Li-ion，约4小时（宣传册）",
+      "applies_to": "Root",
+      "condition": "Masimo O3/Root official brochure plm-11662d p.8 (2023); differs from IFU 180 VA rating — version/definition-specific",
+      "source_ids": [
+        "R08"
+      ],
+      "page": 8,
+      "evidence_grade": "C",
+      "status": "vendor brochure fact (version-specific)"
+    },
+    {
+      "parameter": "无线与网络安全（IFU p139–140）",
+      "value": "Wi-Fi IEEE 802.11 a/b/g；蓝牙 2402–2480 MHz max 1.3 dBm；加密 WEP 64/128, WPA-TKIP, WPA2-AES；认证 Open/Shared/PSK/802.1X LEAP, PEAP, TTLS, TLS, EAP-FAST",
+      "applies_to": "Root",
+      "condition": "Masimo Root Operator's Manual lab-9274g, pp.139-140",
+      "source_ids": [
+        "R07"
+      ],
+      "page": 139,
+      "evidence_grade": "A",
+      "status": "operator manual fact"
     }
   ],
   "components": [
@@ -403,7 +475,7 @@
     "Root-specific临床证据（K151644 p13无）",
     "专利与竞品同口径矩阵",
     "MAUDE UDI/配置级逐条审计",
-    "完整IFU/技术手册"
+    "完整模块配置/BOM、各模块验证与选定目标配置仍待（Root Operator Manual 已取得并提取页级规格）"
   ],
   "conflicts": [
     {
@@ -417,6 +489,10 @@
     {
       "topic": "MAUDE",
       "detail": "245 brand/manufacturer-level mixed configurations; report counts not rates; sample100 9695 64/9515 18"
+    },
+    {
+      "topic": "IFU vs brochure electrical/weight/temp differences",
+      "detail": "IFU lab-9274g p138: AC 180 VA max, operating 10–40°C; brochure plm-11662d p8: power consumption 65 W max, weight <8 lb (3.63 kg), possibly different temp range/version. German product-information snippet reports 3.37 kg. Keep source/page-specific values; do not combine ratings; verify target configuration/version."
     }
   ],
   "boundaries": [
@@ -424,7 +500,8 @@
     "MAUDE报告数不是故障率；Death为报告类型非因果",
     "召回查询阴性不是不存在证明",
     "不将其他Masimo产品数据移作Root临床证据",
-    "无单一目标配置，规格按型号/配置区分"
+    "无单一目标配置，规格按型号/配置区分",
+    "2026-12-20：Masimo Root Operator's Manual lab-9274g（172页）和官方宣传册 plm-11662d（8页）已下载并核对；IFU A级规格与宣传册 C级/旧版本存在 180 VA vs 65W、10–40°C 等差异，保留冲突并不混用；Root-specific 临床证据仍无（IFU 显示基于模块/平台，不把模块数据外推为 Root 临床结局）。"
   ],
   "media_index_ref": "docs/data/flagship/10-MASIMO-ROOT.media-index.json"
 }

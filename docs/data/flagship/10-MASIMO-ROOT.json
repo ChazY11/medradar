@@ -4,7 +4,7 @@
   "product_id": "FLAGSHIP-001-10",
   "title_zh": "Masimo Root 多参数患者监护平台",
   "title_en": "Masimo Root Patient Monitoring Platform",
-  "status": "models/UDI and 510k locked; initial dossier; configuration-specific 20-dim evidence pending",
+  "status": "specific models/UDI/510(k) locked; Root Operator Manual (172 pp) and official brochure downloaded; full module BOM/clinical validation pending",
   "identity": {
     "manufacturer": "Masimo Corporation",
     "brand": "Root / Root™",
@@ -145,6 +145,22 @@
       "publisher": "Masimo (vendor)",
       "grade": "C",
       "note": "Server HTTP 403; link only"
+    },
+    {
+      "id": "R07",
+      "title": "Masimo Root Operator's Manual (lab-9274g_master.pdf, 172 pages)",
+      "url": "https://techdocs.masimo.com/globalassets/techdocs/pdf/lab-9274g_master.pdf",
+      "publisher": "Masimo (vendor operator manual)",
+      "grade": "A",
+      "note": "Downloaded 2026-12-20, 10,832,828 bytes, 172 PDF pages. Key pages: p11-12 Intended Use/Indications & compatible Radical-7/ISA/Radius-7/SedLine; p136 alarm connectors (Ethernet 1, Nurse Call 1, MOC-9 3, USB 2.0 2, Iris 4, NIBP 1, Temperature 1); p138 electrical/battery (100-240 VAC 47-63Hz 180 VA max, 10.8V Li-ion, 4h, operating 10-40C); p139 display/Wi-Fi/Bluetooth/security."
+    },
+    {
+      "id": "R08",
+      "title": "Masimo O3 Regional Oximetry / Root official brochure (plm-11662d, 8 pages, 2023)",
+      "url": "https://www.masimo.de/siteassets/uk/documents/pdf/plm-11662d-brochure-o3-series-somatic-ous.pdf",
+      "publisher": "Masimo (vendor brochure)",
+      "grade": "C",
+      "note": "Downloaded 2026-12-20, 11,993,756 bytes, 8 PDF pages. Page 8 Root Specifications: dimensions 11 x 10.5 x 5.5 in (27.94 x 26.67 x 13.97 cm), weight <8 lb (3.63 kg), power consumption 65W max, display 10.1 in 1280x800; differs from IFU electrical rating (180 VA max) — keep version-specific conflict."
     }
   ],
   "open_items_note": "No single Root model selected yet; 9515 base with 9695/9904/9905 configurations documented; choose target configuration with engineering team next",
