@@ -1,0 +1,114 @@
+{
+  "schema_version": "flagship-001.product.v1",
+  "product_id": "FLAGSHIP-001-10",
+  "title_zh": "Masimo Root 多参数患者监护平台",
+  "title_en": "Masimo Root Patient Monitoring Platform",
+  "status": "models/UDI and 510k locked; initial dossier; configuration-specific 20-dim evidence pending",
+  "identity": {
+    "manufacturer": "Masimo Corporation",
+    "brand": "Root / Root™",
+    "product_family": "Masimo Root Monitoring System",
+    "models": [
+      {
+        "model": "9515",
+        "brand": "Root™",
+        "udi_dis": [
+          "00843997008280",
+          "00843997013642"
+        ],
+        "product_code": "MWI",
+        "public_version": "2021-11-10"
+      },
+      {
+        "model": "9695",
+        "brand": "Root™ with noninvasive blood pressure and temperature",
+        "udi_dis": [
+          "00843997011907",
+          "00843997013666"
+        ],
+        "product_code": "MWI",
+        "public_version": "2021-11-10"
+      },
+      {
+        "model": "9904",
+        "brand": "Root",
+        "description": "UHS Root NIBP, Temp, ISA NomoLine Capnography Kit",
+        "udi_dis": [
+          "00843997014151"
+        ],
+        "product_code": "MWI",
+        "public_version": "2021-11-10"
+      },
+      {
+        "model": "9905",
+        "brand": "Root",
+        "description": "UHS Root NIBP, Temp Kit",
+        "udi_dis": [
+          "00843997014168"
+        ],
+        "product_code": "MWI",
+        "public_version": "2021-11-10"
+      }
+    ],
+    "related_accessory": {
+      "brand": "ISA AX + Root",
+      "model": "4376",
+      "description": "ISA AX + Root and Mounting Bracket Kit for use with Root",
+      "udi_dis": [
+        "00843997012904"
+      ],
+      "public_version": "2020-07-13"
+    },
+    "k_numbers": [
+      {
+        "k": "K151644",
+        "date": "2016-02-12",
+        "device": "Masimo Root Vital Signs Monitoring System and Accessories",
+        "applicant": "Masimo Corporation",
+        "product_code": "MWI",
+        "advisory": "Cardiovascular"
+      },
+      {
+        "k": "K142394",
+        "date": "2014-11-25",
+        "device": "Masimo Root Monitoring System and Accessories",
+        "applicant": "Masimo Corporation",
+        "product_code": "MWI",
+        "advisory": "Cardiovascular"
+      }
+    ],
+    "udi_company": "MASIMO CORPORATION",
+    "mri_safety": "Labeling does not contain MRI Safety Information",
+    "is_sterile": false,
+    "is_single_use": false,
+    "is_rx": true
+  },
+  "open_items": [
+    "specific Root configuration/model and region",
+    "full IFU/technical specifications and modules",
+    "clinical/engineering validation",
+    "MAUDE/recalls",
+    "patents/competitors",
+    "commercial strategy",
+    "existing SHOWCASE A04 report is background only; verify current product configurations"
+  ],
+  "sources": [
+    {
+      "id": "R01",
+      "title": "openFDA UDI Masimo Root models",
+      "url": "https://api.fda.gov/device/udi.json?search=brand_name:Root+AND+company_name:Masimo&limit=20",
+      "publisher": "FDA openFDA",
+      "grade": "A",
+      "note": "Root 9515 UDI 00843997008280/00843997013642; 9695; 9904; 9905; ISA AX+Root 4376; MWI; Rx; non-sterile; not single-use; no MRI Safety labeling"
+    },
+    {
+      "id": "R02",
+      "title": "openFDA 510(k) K151644/K142394",
+      "url": "https://api.fda.gov/device/510k.json?search=device_name:Masimo+Root&limit=10",
+      "publisher": "FDA openFDA",
+      "grade": "A",
+      "note": "K151644 2016-02-12 Root Vital Signs Monitoring System and Accessories; K142394 2014-11-25 Root Monitoring System and Accessories; MWI; Cardiovascular"
+    }
+  ],
+  "open_items_note": "No single Root model selected yet; 9515 base with 9695/9904/9905 configurations documented; choose target configuration with engineering team next"
+}
