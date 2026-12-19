@@ -18,6 +18,7 @@ Round 119 的可达性实测（都是真的打过去的结果）：
 """
 from __future__ import annotations
 
+import html
 import re
 import urllib.error
 import urllib.request
@@ -53,7 +54,29 @@ _DATE_PATTERNS = (
     re.compile(r"(20\d{2})(\d{2})(\d{2})"),
 )
 
-_ANCHOR = re.compile(r'<a[^>]+href="(?P<href>[^"]+)"[^>]*>(?P<text>[^<]{8,80})</a>')
+#: 列表页的标题有两种写法（2026-12-18 在 https://www.qixieke.com/ 首页实测，两种都在同一页上）：
+#: 「精选」卡片的标题直接写在 `<a>` 里，首页新闻列表的 `<a>` 是空的、标题写在同一条 `<li>` 的 `<h5>` 里。
+#: 旧正则只认「文字直接进 `<a>`、无标签、8–80 字」，2026-12-18 同一页实测只得到 3 条，当天的头条一条都没进来；新解析得到 **15 条**，含当天全部头条。
+_ANCHOR = re.compile(r'<a\b[^>]*href="(?P<href>[^"]+)"[^>]*>(?P<inner>.{0,600}?)</a>', re.S)
+_ITEM_TITLE = re.compile(r"<h5\b[^>]*>(?P<text>.*?)</h5>", re.S | re.I)
+_ITEM_HREF = re.compile(r'href="(?P<href>[^"]+)"')
+#: 往回找 `<li` 的最大距离。超过它说明这个 `<h5>` 不在列表条目里，宁可不取也不乱配链接。
+_ITEM_WINDOW = 2000
+#: 判断一个链接是不是文章详情页的子串，两种写法共用。
+_HREF_KEYS = ("detailPage", "/news/", "/article")
+_TITLE_MIN, _TITLE_MAX = 8, 80
+
+
+def _plain(value: object) -> str:
+    """标题清洗：去掉真标签、还原实体、去零宽字符、压空白。两种写法共用同一条规矩。
+
+    顺序是「先去标签、再还原实体」：反过来会把标题里**本该显示为文字**的 `&lt;b&gt;` 当成标签删掉。
+    """
+    text = str(value or "")
+    text = re.sub(r"</?[A-Za-z][^>]*>", " ", text)
+    text = html.unescape(text)
+    text = re.sub(r"[\u200b\u200c\u200d\ufeff]", "", text)
+    return re.sub(r"\s+", " ", text).strip()
 
 
 def fetch_html(url: str, *, timeout: float = 25.0) -> str:
@@ -77,10 +100,11 @@ def classify(title: str) -> tuple[str, str] | None:
 def _article_date(url: str) -> str | None:
     """只对命中交易词的少数文章抓正文取日期。取不到就返回 None。"""
     try:
-        html = fetch_html(url)
+        page = fetch_html(url)
     except Exception:  # noqa: BLE001 - 一篇文章取不到不该影响整轮
         return None
-    text = re.sub(r"<[^>]+>", " ", html)[:8000]
+    # 局部变量不能叫 html：模块顶层导入了 html（还原实体），同名会把它盖住。
+    text = re.sub(r"<[^>]+>", " ", page)[:8000]
     for pattern in _DATE_PATTERNS:
         match = pattern.search(text)
         if not match:
@@ -105,20 +129,55 @@ def _phase(published: str | None) -> str:
     return "live" if (datetime.now(timezone.utc) - moment).total_seconds() <= 48 * 3600 else "backfill"
 
 
+def _article_url(href: str, base: str) -> str:
+    return href if href.startswith("http") else base + href
+
+
+def _usable(title: str) -> bool:
+    return _TITLE_MIN <= len(title) <= _TITLE_MAX
+
+
+def _list_items(page: str, site: dict[str, str]) -> list[tuple[str, str]]:
+    """首页新闻列表：空 `<a>` + 同一条 `<li>` 里的 `<h5>` 标题。"""
+    out: list[tuple[str, str]] = []
+    for match in _ITEM_TITLE.finditer(page):
+        window = page[max(0, match.start() - _ITEM_WINDOW):match.start()]
+        start = window.rfind("<li")
+        if start < 0:  # 不在列表条目里，宁可不取也不乱配链接
+            continue
+        href = next((found.group("href") for found in _ITEM_HREF.finditer(window[start:])
+                     if any(key in found.group("href") for key in _HREF_KEYS)), None)
+        if href is None:  # 导航里的 `<h5>` 就落在这里：它在 `<li>` 里，但链接不是文章详情页
+            continue
+        title = _plain(match.group("text"))
+        if _usable(title):
+            out.append((title, _article_url(href, site["base"])))
+    return out
+
+
+def _anchors(page: str, site: dict[str, str]) -> list[tuple[str, str]]:
+    """「精选」卡片：标题写在 `<a>` 里，可能是纯文本，也可能包着 `<p>` / `<span>`。"""
+    out: list[tuple[str, str]] = []
+    for match in _ANCHOR.finditer(page):
+        href = match.group("href")
+        if not any(key in href for key in _HREF_KEYS):
+            continue
+        title = _plain(match.group("inner"))
+        if _usable(title):
+            out.append((title, _article_url(href, site["base"])))
+    return out
+
+
 def list_articles(site_id: str, *, limit: int = 40) -> list[dict]:
     site = SITES[site_id]
-    html = fetch_html(site["url"])
+    page = fetch_html(site["url"])
     seen: set[str] = set()
     out: list[dict] = []
-    for match in _ANCHOR.finditer(html):
-        title = re.sub(r"\s+", " ", match.group("text")).strip()
-        if len(title) < 8 or title in seen:
-            continue
-        href = match.group("href")
-        if "detailPage" not in href and "/news/" not in href and "/article" not in href:
+    # 列表条目排在「精选」卡片前面：首页列表按新旧倒序，那才是当天的线索。
+    for title, url in _list_items(page, site) + _anchors(page, site):
+        if title in seen:
             continue
         seen.add(title)
-        url = href if href.startswith("http") else site["base"] + href
         out.append({"site_id": site_id, "title": title, "url": url, "label": site["label"]})
         if len(out) >= limit:
             break
