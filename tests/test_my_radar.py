@@ -314,3 +314,18 @@ def test_guideline_not_demoted_by_clinical_generic():
     assert 'guideline_update' in tags
     et2, tags2 = mr.classify_event({'kind': 'trial', 'title': 'A Study of X in Adults', 'summary': 'guideline related endpoints', 'analysis': '', 'unknown': '', 'source': 'ClinicalTrials.gov'})
     assert et2 in ('clinical_trial_started', 'clinical_trial_status_change', 'clinical_trial_results')
+
+
+def test_production_license_classified_manufacturing_change():
+    it = {'kind': 'regulatory', 'title': '宜安科技（300328）：宜安科技关于公司可降解镁骨内固定螺钉获得医疗器械生产许可证的公告', 'summary': '宜安科技可降解镁骨内固定螺钉获生产许可证', 'analysis': '', 'unknown': '', 'source': '巨潮资讯（中国）'}
+    et, tags = mr.classify_event(it)
+    assert et == 'manufacturing_change'
+    assert 'regulatory_clearance_other' not in tags
+    et2, tags2 = mr.classify_event({'kind': 'approval', 'title': '某公司取得医疗器械注册证', 'summary': '', 'analysis': '', 'unknown': ''})
+    assert et2 == 'regulatory_clearance_other'
+
+
+def test_8k_item_financial_report():
+    et, tags = mr.classify_event({'kind': 'other', 'title': 'Valion Bio, Inc. 提交 8-K（重大事项）', 'summary': 'Valion Bio提交8-K披露重大事项', 'analysis': '', 'unknown': '', 'source': 'SEC EDGAR 8-K'})
+    assert et == 'financial_report'
+    assert 'financial_report' in tags

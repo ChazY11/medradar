@@ -133,7 +133,7 @@ PARTNER_RE = re.compile(r"合作|战略合作|partnership|collaborat|license|授
 FINANCIAL_RE = re.compile(r"财报|营收|收入|利润|股息|业绩|revenue|earnings|dividend|profit|guidance|亏损", re.I)
 PRODUCT_RE = re.compile(r"发布|推出|launch|introduc|unveil|new product|新产品", re.I)
 MODEL_RE = re.compile(r"新型号|新一代|升级版|new model|next[- ]gen|next generation|版本更新|型号", re.I)
-APPROVAL_RE = re.compile(r"批准|获批|获准|注册证|生产许可证|生产许可|approval|approved|clearance|510\(k\)|pma|ce mark|mdr|authori[sz]", re.I)
+APPROVAL_RE = re.compile(r"批准|获批|获准|注册证|approval|approved|clearance|510\(k\)|pma|ce mark|mdr|authori[sz]", re.I)
 REG_CHANGE_RE = re.compile(r"变更注册|延续注册|注册证变更|注册变更|延续注册证|注销注册|撤销注册|注册证注销|注册证撤销|注销.{0,6}注册证|撤销.{0,6}注册证", re.I)
 KIND_TO_EVENT = {"approval": "regulatory_approval", "clearance": "regulatory_approval", "regulatory": "other_news", "trial": "trial_result", "clinical": "research_paper", "merger": "merger", "other": "other_news"}
 
@@ -197,7 +197,7 @@ PRODUCT_UPGRADE_RE = re.compile(r"升级|upgrade|next[- ]gen|next generation|新
 DISCONTINUE_RE = re.compile(r"停产|停售|discontinu|withdraw from market|phase[- ]out", re.I)
 INVEST_RE = re.compile(r"投资|investment|invests|invested|参投|领投", re.I)
 PEOPLE_RE = re.compile(r"高管|任命|人事|首席执行官|首席财务官|appoint|names ceo|\bceo\b|\bcfo\b", re.I)
-MANUF_RE = re.compile(r"生产制造|工厂|产能|制造基地|manufactur|plant|factory", re.I)
+MANUF_RE = re.compile(r"生产制造|生产许可证|生产许可|工厂|产能|制造基地|manufactur|plant|factory", re.I)
 SUPPLY_RE = re.compile(r"供应链|短缺|断供|supply chain|shortage|shortage of|recall supply", re.I)
 CONF_RE = re.compile(r"展会|会议|峰会|conference|summit|expo|symposium", re.I)
 GRANT_RE = re.compile(r"专利授权|授权公告|patent grant|granted patent", re.I)
@@ -256,7 +256,12 @@ def classify_event(item: Mapping[str, Any]) -> tuple[str, list[str]]:
     if kind == "regulatory" and not tags: add("regulatory_change_other")
     base = {"approval": "regulatory_clearance_other", "clearance": "fda_510k_clearance", "regulatory": "regulatory_change_other", "trial": "clinical_trial_started", "clinical": "paper_publication", "merger": "acquisition", "other": "other"}.get(kind, "other")
     add(base)
+    if re.search(r"\b8-k\b", text, re.I) and set(tags) <= {"other"} and "financial_report" not in tags:
+        tags.append("financial_report")
     ordered = [t for t in CANON_ORDER if t in tags] + [t for t in tags if t not in CANON_ORDER]
+    _prod_license = bool(re.search(r"生产许可证|生产许可", text)) and not bool(REG_CHANGE_RE.search(text))
+    if _prod_license and "manufacturing_change" in ordered:
+        ordered = ["manufacturing_change"] + [t for t in ordered if t != "manufacturing_change"]
     generic_primary = {"new_product_launch", "new_model", "product_upgrade", "new_technology_disclosure", "standard_update", "guideline_update", "manufacturing_change", "supply_chain_change", "conference_market", "paper_publication", "patent_publication", "patent_grant"}
     _trial_registry = bool(kind == "trial" or ident.startswith("NCT") or source == "ClinicalTrials.gov")
     if clinical_record and not result_signal and "guideline_update" in ordered and not _trial_registry:
