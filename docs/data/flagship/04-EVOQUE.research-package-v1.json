@@ -138,7 +138,7 @@
       "applies_to": "EVOQUE system",
       "condition": "SSED p13",
       "source_ids": [
-        "E03"
+        "E05"
       ],
       "evidence_grade": "A",
       "status": "fact"
@@ -234,8 +234,8 @@
       "date": "2024-02-01",
       "event": "FDA PMA P230013 original approval",
       "source_ids": [
-        "E03",
-        "E04"
+        "E01",
+        "E05"
       ],
       "grade": "A"
     },
@@ -536,7 +536,7 @@
       "limitations": "6个月终点；长期硬终点未获批准标签；不可与TriClip跨试验比较。",
       "rd_implication": "研发/市场传播应分层呈现6个月Breakthrough证据与1年Full cohort趋势，避免将后者写成已获批死亡率获益。",
       "source_ids": [
-        "E03"
+        "E05"
       ]
     },
     {
@@ -549,7 +549,7 @@
       "limitations": "缺少长期起搏率与解剖预测因子；需多中心数据。",
       "rd_implication": "新型TTVR设计需优先降低传导系统压迫/起搏需求；临床路径需预置起搏与电生理评估。",
       "source_ids": [
-        "E03"
+        "E05"
       ]
     },
     {
@@ -569,7 +569,7 @@
   "presentation_tiers": {
     "executive_30s": "Edwards EVOQUE是TTVR三尖瓣置换系统（P230013, NPW）；TRISCEND II Breakthrough队列6个月TR≤moderate 98.8% vs21.6%、FS5.299，30天MAE27.4%，无既往装置者起搏22.6%；全随机400例，Z-2172是输送系统标签更正不是瓣膜召回。",
     "technical_5min": "说明牛心包三叶瓣/nitinol/28F经股静脉、四尺寸44/48/52/56、eIFU尺寸表和MRI条件；TRISCEND II设计（2:1，Full400，Breakthrough前150）；主要/安全/起搏结果；MAUDE1121、Z-2172标签更正；与TriClip TT VR vsTEER不可比较。",
-    "deep_20min": "展开SSED页码（p13/18/24-27/45）、Breakthrough与Full cohort差异、30天安全各组件、起搏分母、MR条件、eIFU结构、MAUDE抽样、Z-2172日期冲突，以及3个研发问题。"
+    "deep_20min": "展开SSED页码（p13/18/24-27/45）、Breakthrough与Full cohort差异、30天安全各组件、起搏分母、MR条件、eIFU结构、MAUDE抽样、Z-2172日期冲突，以及3个研发问题。 完整深读见 docs/flagship-001/04-EVOQUE/deep-read-20min.md"
   },
   "unknowns": [
     "完整EVOQUE eIFU认证页级参数/页码",
