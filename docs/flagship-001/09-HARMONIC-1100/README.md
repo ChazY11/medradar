@@ -37,3 +37,7 @@
 ## 6. 上市后（2026-12-19 更新）
 - MAUDE HARMONIC 1100 total 1,887：Death 2 / Injury 46 / Malfunction 1,839；不是故障率/因果。
 - openFDA 召回查询暂无匹配（不是不存在证明）；详见 postmarket-maude-recall.md。
+
+
+## FLAGSHIP-002 第8轮前端交付（2026-12-19）
+- [research-package-v1.json](../../data/flagship/09-HARMONIC-1100.research-package-v1.json)、[media-index.json](../../data/flagship/09-HARMONIC-1100.media-index.json)、[publication-v1-zh.md](publication-v1-zh.md)、[publication-v1-en-summary.md](publication-v1-en-summary.md)。

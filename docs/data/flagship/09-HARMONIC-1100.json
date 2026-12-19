@@ -119,6 +119,14 @@
       "grade": "B",
       "note": "No matches; not proof of absence",
       "evidence_grade": "B"
+    },
+    {
+      "id": "H10",
+      "title": "FDA K254196 510(k) clearance/summary (HARMONIC 1100 ENT indication expansion)",
+      "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf25/K254196.pdf",
+      "publisher": "FDA",
+      "grade": "A",
+      "note": "13 pages; p1 decision2026-09-17/codes GEI HGI LFL; p7 device description/buttons; p8 indications/7mm/2.3-3mm; p9 no design/spec changes, K200841/K160752 support; p10-12 Premier retrospective/SLR"
     }
   ],
   "open_items": [
@@ -195,5 +203,7 @@
       "postmarket.recalls mirrored to top-level recalls"
     ],
     "status": "partial: remaining top-level Schema dimensions pending product-specific extraction"
-  }
+  },
+  "research_package_ref": "docs/data/flagship/09-HARMONIC-1100.research-package-v1.json",
+  "media_index_ref": "docs/data/flagship/09-HARMONIC-1100.media-index.json"
 }
