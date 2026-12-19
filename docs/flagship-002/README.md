@@ -15,6 +15,11 @@ FLAGSHIP-002 的阶段目标：以十款真实旗舰产品的**研究深度、�
 - 中文出版稿：[publication-v1-zh.md](../flagship-001/FARAWAVE-01/publication-v1-zh.md)
 - 英文摘要：[publication-v1-en-summary.md](../flagship-001/FARAWAVE-01/publication-v1-en-summary.md)
 
+## 第二梯队已交付
+- Medtronic Micra AV2（第4轮）
+- Abbott TriClip G4（第5轮）
+- Edwards EVOQUE（第6轮）
+
 ## 下一步
 - 第一梯队深度：Voluson Signature 20、IntelliVue MX850、Evita V800（优先连接科曼医疗研发方向）；
 - 第二梯队：Micra AV2、TriClip G4、EVOQUE；

@@ -1,0 +1,508 @@
+{
+  "schema": "flagship-002.research-package.v1",
+  "contract_compatibility": {
+    "contract_version": "flagship-001.contract.v1",
+    "ui_schema": "flagship-001.ui.v1",
+    "note": "Additive research package for Edwards EVOQUE"
+  },
+  "product_id": "FLAGSHIP-001-04",
+  "slug": "evoque",
+  "generated_at": "2026-12-19T13:45:00Z",
+  "title_zh": "Edwards EVOQUE 经导管三尖瓣置换系统",
+  "title_en": "Edwards EVOQUE Tricuspid Valve Replacement System",
+  "executive_summary_zh": "Edwards EVOQUE 是TTVR系统（P230013，NPW）；TRISCEND II 6个月TR≤moderate 98.8% vs21.6%、FS5.299，30天MAE27.4%、无既往装置者起搏22.6%；全随机400例，Z-2172为输送系统标签更正非瓣膜召回。",
+  "technical_intro_zh": [
+    "EVOQUE 是经导管三尖瓣置换（TTVR）系统：牛心包三叶瓣、镍钛合金(nitinol)框架与织物裙边，戊二醛包装终末灭菌；经股静脉、28F 输送系统植入。瓣膜尺寸为44/48/52/56 mm（56 mm由S004于2024-10-03新增）；输送系统9850TDSUS、扩张器套件9850DKUS（24/28/33F）等。",
+    "适应证为改善症状性重度三尖瓣反流且已优化药物治疗、Heart Team认为三尖瓣置换合适患者的健康状态。与TriClip的TEER不同，EVOQUE是瓣膜置换；研究与终点不同，不能跨试验比较百分比。"
+  ],
+  "identity": {
+    "manufacturer": "Edwards Lifesciences, LLC",
+    "brand": "Edwards EVOQUE",
+    "product_family": "EVOQUE Tricuspid Valve Replacement System",
+    "pma": "P230013",
+    "original_approval": "2024-02-01",
+    "product_code": "NPW",
+    "records_count": 34,
+    "valve_models": [
+      {
+        "size_mm": 44,
+        "model": "9850EV44US",
+        "udi_di": "00690103217445"
+      },
+      {
+        "size_mm": 48,
+        "model": "9850EV48US",
+        "udi_di": "00690103217452"
+      },
+      {
+        "size_mm": 52,
+        "model": "9850EV52US",
+        "udi_di": "00690103217469"
+      },
+      {
+        "size_mm": 56,
+        "model": "9850EV56US",
+        "udi_di": "00690103219074",
+        "note": "S004 2024-10-03 added 56 mm"
+      }
+    ],
+    "delivery_system": {
+      "model": "9850TDSUS",
+      "udi_di": "00690103217520"
+    },
+    "loading_system": {
+      "model": "9850LSAUS/9850LSB",
+      "udi_dis": [
+        "00690103217773",
+        "00690103219562"
+      ]
+    },
+    "dilator_kit": {
+      "model": "9850DKUS",
+      "udi_di": "00690103217506"
+    },
+    "mri_safety": "MR Conditional"
+  },
+  "key_parameters": [
+    {
+      "parameter": "技术类型",
+      "value": "经导管三尖瓣置换（TTVR）",
+      "applies_to": "EVOQUE",
+      "condition": "PMA/IFU",
+      "source_ids": [
+        "E01"
+      ],
+      "evidence_grade": "A",
+      "status": "fact"
+    },
+    {
+      "parameter": "瓣膜构造",
+      "value": "三叶牛心包瓣、nitinol框架、织物裙边；戊二醛包装终末灭菌",
+      "applies_to": "EVOQUE Valve",
+      "condition": "eIFU/device description",
+      "source_ids": [
+        "E01",
+        "E08"
+      ],
+      "evidence_grade": "A",
+      "status": "fact"
+    },
+    {
+      "parameter": "瓣膜尺寸",
+      "value": "44/48/52/56 mm（56mm由S004 2024-10-03新增）",
+      "applies_to": "US models 9850EV44US/48US/52US/56US",
+      "condition": "openFDA PMA/UDI",
+      "source_ids": [
+        "E01",
+        "E02"
+      ],
+      "evidence_grade": "A",
+      "status": "fact"
+    },
+    {
+      "parameter": "输送系统",
+      "value": "28F outer diameter；经股静脉",
+      "applies_to": "EVOQUE delivery",
+      "condition": "eIFU/device description",
+      "source_ids": [
+        "E08"
+      ],
+      "evidence_grade": "A",
+      "status": "fact"
+    },
+    {
+      "parameter": "MR条件",
+      "value": "1.5/3T仅；空间梯度≤3000 gauss/cm(30T/m)；全身平均SAR≤2.0W/kg；正常操作；非临床15min温升≤4°C； artefact约0.8cm@3T",
+      "applies_to": "EVOQUE valve",
+      "condition": "eIFU MRI section",
+      "source_ids": [
+        "E08"
+      ],
+      "evidence_grade": "A",
+      "status": "fact"
+    },
+    {
+      "parameter": "MRI",
+      "value": "MR Conditional",
+      "applies_to": "valve models",
+      "condition": "openFDA UDI",
+      "source_ids": [
+        "E01"
+      ],
+      "evidence_grade": "A",
+      "status": "fact"
+    },
+    {
+      "parameter": "货架期",
+      "value": "所有无菌组件（valve/delivery/dilator/loading/stabilizer）1年",
+      "applies_to": "EVOQUE system",
+      "condition": "SSED p13",
+      "source_ids": [
+        "E03"
+      ],
+      "evidence_grade": "A",
+      "status": "fact"
+    }
+  ],
+  "components": [
+    {
+      "component": "EVOQUE Valve（44/48/52/56 mm）",
+      "role": "三尖瓣置换瓣膜",
+      "source_ids": [
+        "E01",
+        "E08"
+      ],
+      "grade": "A"
+    },
+    {
+      "component": "EVOQUE Tricuspid Delivery System (9850TDSUS)",
+      "role": "28F经股静脉输送/定位/释放",
+      "source_ids": [
+        "E01",
+        "E08"
+      ],
+      "grade": "A"
+    },
+    {
+      "component": "Loading System 9850LSAUS/9850LSB",
+      "role": "瓣膜装载",
+      "source_ids": [
+        "E01"
+      ],
+      "grade": "A"
+    },
+    {
+      "component": "Dilator Kit 9850DKUS (24/28/33F)",
+      "role": "扩张器套件",
+      "source_ids": [
+        "E01"
+      ],
+      "grade": "A"
+    },
+    {
+      "component": "Stabilizer / rail / platform / plate",
+      "role": "输送支撑/稳定附件",
+      "source_ids": [
+        "E08"
+      ],
+      "grade": "A"
+    }
+  ],
+  "size_table": {
+    "columns": [
+      "valve size mm",
+      "systole perimeter-derived diameter range mm",
+      "systole max annulus length mm",
+      "diastole perimeter-derived diameter range mm",
+      "diastole max annulus length mm"
+    ],
+    "rows": [
+      [
+        44,
+        "36.5-43",
+        45.5,
+        "39.6-45.5",
+        50
+      ],
+      [
+        48,
+        "40-47",
+        49.5,
+        "43.2-49.5",
+        54
+      ],
+      [
+        52,
+        "45-51",
+        53.5,
+        "46.8-53.5",
+        58
+      ],
+      [
+        56,
+        "48-55",
+        57.5,
+        "50.4-57.5",
+        62
+      ]
+    ],
+    "source": "eIFU/device description",
+    "grade": "A"
+  },
+  "technology_timeline": [
+    {
+      "date": "2024-02-01",
+      "event": "FDA PMA P230013 original approval",
+      "source_ids": [
+        "E03",
+        "E04"
+      ],
+      "grade": "A"
+    },
+    {
+      "date": "2024-10-03",
+      "event": "PMA S004 adds 56 mm valve",
+      "source_ids": [
+        "E01",
+        "E02"
+      ],
+      "grade": "A"
+    },
+    {
+      "date": "2026-03-27",
+      "event": "Recall Z-2172-2026 initiated (delivery system labeling update; date conflict with action text 2025-03-27)",
+      "source_ids": [
+        "E07"
+      ],
+      "grade": "A"
+    }
+  ],
+  "fda_documents": [
+    {
+      "doc_id": "P230013B",
+      "type": "pma_ssed",
+      "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf23/P230013B.pdf",
+      "pages": 48,
+      "key_pages": [
+        {
+          "page": 13,
+          "excerpt": "shelf life all sterile components 1 year"
+        },
+        {
+          "page": 18,
+          "excerpt": "Breakthrough Pathway Cohort co-primary endpoints: TR<=moderate at 6m and hierarchical composite (KCCQ>=10, NYHA>=1, 6MWD>=30m)"
+        },
+        {
+          "page": 24,
+          "excerpt": "primary safety 30d MAE 27.4% (26/95), one-sided 97.5% upper bound 36.9% < goal 70%; CV mortality3.2%, MI1.1%, stroke0"
+        },
+        {
+          "page": 25,
+          "excerpt": "permanent pacing in 22.6% (14/62) of device patients without pre-existing pacemakers/ICD; all 14 received permanent pacemaker"
+        },
+        {
+          "page": 26,
+          "excerpt": "TR<=moderate at 6m 98.8% (80/81) vs 21.6% (8/37), difference77.1%"
+        },
+        {
+          "page": 27,
+          "excerpt": "FS5.299 p<0.001; win ratio4.6 (95CI2.6-8.0)"
+        },
+        {
+          "page": 45,
+          "excerpt": "available 1-year Full Cohort favorable trends: HFH0.35 vs0.38, KCCQ>=10 67.1% vs38.2%, NYHA>=1 76.7% vs21.1%, 6MWD>=30m42.8% vs27.1%"
+        }
+      ]
+    },
+    {
+      "doc_id": "eIFU DOC-0255961C",
+      "type": "eifu_pdf",
+      "url": "https://eifu.edwards.com/eifu/tmtt-production-eifus/DOC-0255961C.pdf",
+      "pages": null,
+      "key_pages": [
+        {
+          "page": null,
+          "excerpt": "EVOQUE system consists of four elements plus two accessory sets; four valve sizes 44/48/52/56; size table; MR conditions"
+        }
+      ]
+    }
+  ],
+  "engineering_verification": [
+    {
+      "test": "TRISCEND II Breakthrough队列co-primary",
+      "acceptance": "TR<=moderate 6m superior; hierarchical composite superior",
+      "result": "98.8% vs21.6% difference77.1%, p<0.001; FS5.299 p<0.001; win ratio4.6",
+      "doc": "P230013B",
+      "page": 26,
+      "grade": "A"
+    },
+    {
+      "test": "30天主要安全",
+      "acceptance": "MAE upper bound<70%",
+      "result": "27.4% (26/95), upper97.5%36.9%; met",
+      "doc": "P230013B",
+      "page": 24,
+      "grade": "A"
+    },
+    {
+      "test": "传导/起搏风险",
+      "acceptance": "30d MAE组件特别关注永久起搏",
+      "result": "overall permanent pacing14.7% (14/95); no prior device22.6% (14/62); all14 received PPM",
+      "doc": "P230013B",
+      "page": 25,
+      "grade": "A"
+    },
+    {
+      "test": "全随机队列",
+      "acceptance": "400 randomized (device259/control133)",
+      "result": "Full cohort randomized; 1-year available results favorable trends but not original approval basis",
+      "doc": "P230013B/CT.gov",
+      "page": 45,
+      "grade": "A"
+    }
+  ],
+  "clinical_evidence": {
+    "triscend_ii": {
+      "nct": "NCT04482062",
+      "design": "prospective, global, multicenter, randomized 2:1, EVOQUE+OMT vs OMT; Full Cohort randomized400 (259/133); Breakthrough Pathway first150 sample size (100 device/50 control; ITT99/54; mITT safety96/54)",
+      "breakthrough_results": {
+        "tr6m": "98.8% (80/81) vs21.6% (8/37); difference77.1%; one-sided p<0.001",
+        "co_primary2": "FS5.299 p<0.001; win ratio4.6 (95CI2.6-8.0)",
+        "primary_safety_30d": "MAE27.4% (26/95), one-sided97.5% upper bound36.9% < goal70%",
+        "cv_mortality": "3.2% (3/95)",
+        "mi": "1.1% (1/95)",
+        "stroke": "0% (0/95)",
+        "permanent_pacing": "overall14.7% (14/95); without prior pacemaker/ICD22.6% (14/62); all14 received PPM"
+      },
+      "full_cohort": "400 randomized; available 1-year results favorable trends (HFH0.35 vs0.38; KCCQ>=10 67.1% vs38.2%; NYHA>=1 76.7% vs21.1%; 6MWD>=30m42.8% vs27.1%); not original approval basis",
+      "age_subgroups": "prespecified subgroup analyses by sex and age (<=65 vs>65; <=80 vs>80) showed no statistically significant interaction for primary safety/effectiveness"
+    },
+    "boundaries": [
+      "Breakthrough Pathway Cohort used for health status indication; Full Cohort longer outcomes not original approval basis",
+      "TTVR vs TEER; do not compare with TriClip",
+      "Subgroups no significant interaction does not prove equivalence"
+    ]
+  },
+  "publications": {
+    "direct": [],
+    "background": [],
+    "status": "FDA SSED/eIFU primary; no independently verified peer-reviewed EVOQUE article in this round"
+  },
+  "patents": {
+    "status": "not searched in this round",
+    "items": []
+  },
+  "postmarket": {
+    "maude": {
+      "query": "device.brand_name:EVOQUE",
+      "total": 1121,
+      "event_type": {
+        "Death": 91,
+        "Injury": 998,
+        "Malfunction": 32
+      },
+      "sample_100": {
+        "event_type": {
+          "Injury": 90,
+          "Death": 8,
+          "Malfunction": 2
+        },
+        "top_models": {
+          "9850EV52": 28,
+          "9850EV52US": 11,
+          "9850TDSUS": 9,
+          "9850EV48US": 9,
+          "9850EV48": 7
+        }
+      },
+      "source_ids": [
+        "E06"
+      ],
+      "note": "brand-level report counts, not incidence; not UDI/REF-specific"
+    },
+    "recall": {
+      "number": "Z-2172-2026",
+      "cfres_id": "219274",
+      "res_event_number": "98633",
+      "product": "EVOQUE tricuspid delivery system REF9850TDS, sterile EO",
+      "reason": "Labeling update to provide warning if functionality of valve replacement delivery system is compromised",
+      "root_cause": "Labeling design",
+      "status": "Open, Classified",
+      "initiated": "2026-03-27",
+      "posted": "2026-05-13",
+      "action": "Urgent Medical Device Recall (Correction) notification via mail; no need to return product; no patient follow-up/notification; review notice and return acknowledgment form",
+      "distribution": "Worldwide - US nationwide including multiple states",
+      "all_lots_udi": "0690103D004EVD000V5",
+      "date_conflict": "action text says notification issued March 27, 2025 vs event_date_initiated 2026-03-27; preserve conflict",
+      "not_valve_recall": true,
+      "source_ids": [
+        "E07"
+      ]
+    }
+  },
+  "competitor_comparison": [
+    {
+      "competitor": "Abbott TriClip G4 (TEER, P230007, TRILUMINATE Pivotal)",
+      "note": "TTVR vs TEER: different technology, trial designs, endpoints, populations; no direct percentage comparison; see TRICUSPID-COMPARISON.md"
+    }
+  ],
+  "rd_questions": [
+    {
+      "question": "EVOQUE的适应证是基于哪个人群/终点？",
+      "core_finding": "健康状态适应证基于Breakthrough Pathway Cohort前150例的6个月结果：TR≤moderate 98.8% vs21.6%（差77.1%），FS5.299 p<0.001，win ratio4.6；全随机400例的1年可用结果为阳性趋势，但不是原始批准依据；未来拟通过PMA supplement扩展morbidity/mortality。",
+      "evidence": [
+        "P230013B p18, p24-27, p45"
+      ],
+      "reasoning": "SSED写明Breakthrough队列用于健康状态适应证；Full cohort 400 randomization用于后续结局；两者不可混用。",
+      "limitations": "6个月终点；长期硬终点未获批准标签；不可与TriClip跨试验比较。",
+      "rd_implication": "研发/市场传播应分层呈现6个月Breakthrough证据与1年Full cohort趋势，避免将后者写成已获批死亡率获益。",
+      "source_ids": [
+        "E03"
+      ]
+    },
+    {
+      "question": "永久起搏风险到底是多少？",
+      "core_finding": "SSED p25：30天需要永久起搏的新发心律失常/传导障碍在无既往起搏器或ICD的设备患者中14/62=22.6%；全部设备患者为14/95=14.7%；14例均植入永久起搏器。",
+      "evidence": [
+        "P230013B p25"
+      ],
+      "reasoning": "分母不同（有无既往装置），不能把14.7%和22.6%混用；高起搏风险是TTVR需要向患者解释的重要安全性信号。",
+      "limitations": "缺少长期起搏率与解剖预测因子；需多中心数据。",
+      "rd_implication": "新型TTVR设计需优先降低传导系统压迫/起搏需求；临床路径需预置起搏与电生理评估。",
+      "source_ids": [
+        "E03"
+      ]
+    },
+    {
+      "question": "Z-2172-2026是瓣膜召回吗？",
+      "core_finding": "不是瓣膜本体召回；是EVOQUE输送系统(REF9850TDS, sterile EO)的标签更新，增加“输送系统功能受损时”的警告；标签设计根因（Labeling design），状态Open, Classified，All Lots/UDI0690103D004EVD000V5；FDA行动文本日期2025-03-27与initiated2026-03-27冲突。",
+      "evidence": [
+        "Z-2172-2026 recall record"
+      ],
+      "reasoning": "召回产品明确为delivery system而非valve；根因field Labeling design；但仍需核对通知。",
+      "limitations": "FDA日期文本冲突未解决；需得到Edwards正式通知全文。",
+      "rd_implication": "标签/使用说明属于设计控制一部分；任何警告更新应做可读性与培训影响评估，避免把输送系统更正误报为瓣膜召回。",
+      "source_ids": [
+        "E07"
+      ]
+    }
+  ],
+  "presentation_tiers": {
+    "executive_30s": "Edwards EVOQUE是TTVR三尖瓣置换系统（P230013, NPW）；TRISCEND II Breakthrough队列6个月TR≤moderate 98.8% vs21.6%、FS5.299，30天MAE27.4%，无既往装置者起搏22.6%；全随机400例，Z-2172是输送系统标签更正不是瓣膜召回。",
+    "technical_5min": "说明牛心包三叶瓣/nitinol/28F经股静脉、四尺寸44/48/52/56、eIFU尺寸表和MRI条件；TRISCEND II设计（2:1，Full400，Breakthrough前150）；主要/安全/起搏结果；MAUDE1121、Z-2172标签更正；与TriClip TT VR vsTEER不可比较。",
+    "deep_20min": "展开SSED页码（p13/18/24-27/45）、Breakthrough与Full cohort差异、30天安全各组件、起搏分母、MR条件、eIFU结构、MAUDE抽样、Z-2172日期冲突，以及3个研发问题。"
+  },
+  "unknowns": [
+    "完整EVOQUE eIFU认证页级参数/页码",
+    "独立同行评议TRISCEND II论文与长期硬终点",
+    "Z-2172-2026日期冲突/完整通知",
+    "起搏率长期预测与传导风险机制",
+    "MAUDE UDI/型号级逐条审计",
+    "专利与竞品同口径矩阵"
+  ],
+  "conflicts": [
+    {
+      "topic": "cohorts",
+      "detail": "Breakthrough Pathway Cohort (150 sample size; mITT96/54) vs Full Cohort400(259/133); indication basis vs 1-year available trends"
+    },
+    {
+      "topic": "pacing denominators",
+      "detail": "overall14.7% (14/95) vs no prior pacemaker/ICD22.6% (14/62); do not mix"
+    },
+    {
+      "topic": "recall date",
+      "detail": "FDA action text says March 27, 2025 vs event_date_initiated 2026-03-27; preserve"
+    },
+    {
+      "topic": "MR",
+      "detail": "MR Conditional with exact 1.5/3T, gradient≤3000gauss/cm, SAR≤2.0W/kg, temp rise≤4°C, artefact~0.8cm; not general MRI safe"
+    }
+  ],
+  "boundaries": [
+    "MAUDE报告数非发生率；Death为报告类型非裁定因果",
+    "Z-2172-2026不是瓣膜召回",
+    "Breakthrough 6m结果用于健康状态标签；Full cohort 1年趋势不是获批硬终点",
+    "TTVR vs TEER不得跨试验比较"
+  ],
+  "media_index_ref": "docs/data/flagship/04-EVOQUE.media-index.json"
+}
