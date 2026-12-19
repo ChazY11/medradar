@@ -43,6 +43,12 @@ WARN (reported, never a failure)
         trial or product number that reads like a source id
   W002  the dossier covers N of M SCHEMA.md v0.1 top-level sections (missing names listed)
   W003  top-level keys that SCHEMA.md v0.1 does not define (schema drift)
+  W005  a product dossier whose ``sources`` table is cited by **nothing**: 0 citation lists, so
+        every citation the gate could resolve is a citation the file does not have. Four of the
+        ten live dossiers were in this shape on 2026-12-19 (05-VOLUSON-SIGNATURE-20 4 sources,
+        06-INTELLIVUE-MX850 3, 09-HARMONIC-1100 5, 10-MASIMO-ROOT 2 - all with
+        ``citation-lists=0``) while the gate printed "0 fail". 「所有事实有来源」 cannot be
+        checked on an empty set of citations, so the file has to say so.
   W004  provenance written as prose (``"openFDA UDI"``) - counted, not resolved, and said so.
         Two shapes are *not* counted, because the same object already names resolvable ids:
         ``coverage_matrix[].source`` (SCHEMA.md defines it as a lane label) when the row also
@@ -275,6 +281,16 @@ def check_file(
     report.counts = {"sources": len(sources)}
     if kind == "product":
         report.counts["provenance"] = _check_provenance(doc, report, id_set, shapes, known_ids or {})
+        # ``id_lists`` is the number of provenance values the gate actually resolved as a
+        # citation. Zero of them means the ``sources`` table is provenance in appearance only -
+        # that is not a dangling citation (so not a FAIL) but it is the difference between a
+        # dossier whose facts are cited and one whose facts merely sit next to a source list.
+        if not report.counts["provenance"]["id_lists"]:
+            report.warn(
+                "W005",
+                f"sources={len(sources)} but no provenance field cites any id (0 citation lists): "
+                f"the source table resolves nothing",
+            )
         _check_grades(doc, report)
         _check_coverage(doc, report)
     elif kind == "candidates":

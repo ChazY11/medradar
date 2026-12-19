@@ -2,7 +2,8 @@ r"""FLAGSHIP-001 evidence gate: every citation that names a source must resolve.
 
 `docs/flagship-001/CONTROL.md` §8 states the rule the flagship dossiers rest on: 「所有事实有来源与
 核验状态；无来源不写成事实」. `tools/flagship_evidence_check.py` turns that sentence into a check that
-runs in one second on the three files under `docs/data/flagship/`:
+runs in one second on every JSON file under `docs/data/flagship/` (3 when the gate was written,
+11 on 2026-12-19 - the output below is the first run, kept as the record of what it said then):
 
     $ python tools/flagship_evidence_check.py
     docs/data/flagship/02-MICRA-AV2.json   sources=13 … graded=21  schema=10/28
@@ -39,6 +40,14 @@ prose and the row resolved nothing. Those rows now carry ``source_ids`` read off
 ``source_ids`` is no longer counted as unresolved prose (W004). The same exemption applies to an
 ``evidence`` narrative beside its own citation list. ``source_ids`` values are still resolved:
 a dangling id inside one is **F006**.
+
+A fourth gap was found once the directory grew to eleven files (**W005**): four product dossiers
+(05-VOLUSON-SIGNATURE-20 4 sources, 06-INTELLIVUE-MX850 3, 09-HARMONIC-1100 5, 10-MASIMO-ROOT 2)
+carried a well-formed ``sources`` table that **no field in the file cites** - ``citation-lists=0``
+- and the gate still printed "0 fail". Every id in those tables resolves, so nothing is dangling;
+what is missing is the citation itself, and 「所有事实有来源」 cannot be checked on an empty set.
+W005 says so per file without failing them, because the sources are real and the fix is to cite
+them, not to delete them. 2026-12-19 measured: **4 of 11** files, **14** sources in those tables.
 
 The tests below pin both the live dossiers and the fail/warn boundaries with synthetic files, so a
 future edit to the gate cannot pass by declaring everything a warning.
@@ -100,13 +109,25 @@ def _write(directory: Path, name: str, doc) -> Path:
     return path
 
 
+def _live_files() -> list[Path]:
+    """The live dossiers, read off disk: the directory grows every round (3 files when the gate
+    was written, 11 on 2026-12-19), so no test may freeze its length."""
+    return sorted(LIVE.glob("*.json"))
+
+
 # --------------------------------------------------------------------------- live dossiers
 
 
 def test_the_live_dossiers_pass_the_gate_with_the_real_counters():
     code, out = _run()
     assert code == 0, out
-    assert "3 file(s), 0 fail" in out
+    live = _live_files()
+    assert live, f"no dossier under {LIVE} - the gate would be checking an empty directory"
+    # The count is derived, not frozen: the frozen "3 file(s)" said nothing about the gate and
+    # went red the moment the eight new dossiers merged (2026-12-19, 3 -> 11 files).
+    assert f"{len(live)} file(s), 0 fail" in out, out.splitlines()[-1]
+    for path in live:
+        assert str(path.relative_to(ROOT)) in out, path
     # The counters that check_file used to throw away.
     assert "graded=21" in out and "schema=10/28" in out
     assert "graded=64" in out and "schema=28/28" in out
@@ -491,6 +512,48 @@ def test_an_evidence_narrative_without_any_citation_is_still_counted(tmp_path):
     assert payload["files"][0]["counts"]["provenance"]["files"] == 1, payload
 
 
+def test_a_sources_table_that_nothing_cites_warns_W005_and_does_not_fail(tmp_path):
+    """Four live dossiers were in this shape while the gate printed "0 fail" (2026-12-19).
+
+    The ``sources`` table is present and every id in it is well formed, so no F-code fires - but
+    no field in the file cites any of them, which means 「所有事实有来源」 has nothing to check.
+    """
+    doc = _product(identity={"manufacturer": "Example"})
+    _write(tmp_path, "p.json", doc)
+    code, payload = _run_json(tmp_path)
+    assert code == 0, payload
+    file = payload["files"][0]
+    assert file["counts"]["sources"] == 1, file["counts"]
+    assert file["counts"]["provenance"]["id_lists"] == 0, file["counts"]
+    w005 = [w for w in file["warns"] if w["code"] == "W005"]
+    assert len(w005) == 1, file["warns"]
+    assert "sources=1" in w005[0]["message"] and "0 citation lists" in w005[0]["message"]
+    assert payload["fails"] == 0
+
+
+def test_one_resolved_citation_silences_W005(tmp_path):
+    """The warning is about an empty set of citations, not about prose-only provenance.
+
+    A file whose only citations are prose still resolves nothing (W004), so it keeps W005; the
+    default fixture cites ``S01`` and must not carry it.
+    """
+    _write(tmp_path, "resolved.json", _product(identity={"manufacturer": "Example", "source": "S01"}))
+    code, payload = _run_json(tmp_path)
+    assert code == 0, payload
+    file = payload["files"][0]
+    assert file["counts"]["provenance"]["id_lists"] == 1, file["counts"]
+    assert not any(w["code"] == "W005" for w in file["warns"]), file["warns"]
+
+    prose_dir = tmp_path / "prose"
+    prose_dir.mkdir()
+    _write(prose_dir, "prose.json", _product(identity={"manufacturer": "Example", "source": "openFDA UDI"}))
+    code, payload = _run_json(prose_dir)
+    assert code == 0, payload
+    file = payload["files"][0]
+    assert file["counts"]["provenance"]["id_lists"] == 0, file["counts"]
+    assert any(w["code"] == "W005" for w in file["warns"]), file["warns"]
+
+
 # --------------------------------------------------------------------------- usage / exit codes
 
 
@@ -512,10 +575,10 @@ def test_json_mode_and_text_mode_agree_on_the_live_counts():
     code_json, payload = _run_json(LIVE)
     assert code_json == 0
     assert payload["fails"] == 0, payload["fails"]
-    assert payload["warns"] == 5, payload["warns"]
-    assert [f["file"] for f in payload["files"]] == [
-        "docs/data/flagship/02-MICRA-AV2.json",
-        "docs/data/flagship/FARAWAVE-01.json",
-        "docs/data/flagship/candidates-02-10.json",
-    ]
-    assert "0 fail, 5 warn" in out
+    # "agree" is the property under test, so the warn count is recomputed from the per-file
+    # records instead of being pinned to the number the directory happened to have.
+    live = _live_files()
+    assert [f["file"] for f in payload["files"]] == [str(p.relative_to(ROOT)) for p in live]
+    warns = sum(len(f["warns"]) for f in payload["files"])
+    assert payload["warns"] == warns, payload["warns"]
+    assert f"{len(live)} file(s), 0 fail, {warns} warn" in out, out.splitlines()[-1]
