@@ -1,0 +1,173 @@
+{
+  "schema": "medradar.flagship.blind-probe.v1",
+  "query": "P230040",
+  "query_type": "pma",
+  "runtime_ms": 1735.44,
+  "identity": {
+    "resolved": true,
+    "method": "pma_number_exact+udi_product_code_broad",
+    "names": [
+      "Cordella Pulmonary Artery Sensor System (CorPASS)",
+      "Cordella Pulmonary Artery Sensor System",
+      "CorPASS System",
+      "Cordelia™ Pulmonary Artery Pressure Sensor System (CorPASS)",
+      "CardioMEMS™"
+    ],
+    "pma_number": "P230040",
+    "applicant": "Endotronix, Inc.",
+    "product_codes": [
+      "MOM"
+    ],
+    "pma_rows": 37,
+    "k_rows": 0,
+    "udi_rows": 39,
+    "udi_brands": {
+      "CardioMEMS™": 33,
+      "Merlin.net": 1,
+      "myCordella Handheld Patient Reader Alloy": 1,
+      "Cordella Data Analysis Platform": 1,
+      "Cordella Calibration Equipment": 1,
+      "myCordella Handheld Patient Reader": 1,
+      "Cordella Sensor Delivery Kit": 1
+    },
+    "udi_sample": [
+      {
+        "device_key": "di:05415067054838",
+        "di": "05415067054838",
+        "brand_name": "CardioMEMS™",
+        "company_name": "CARDIOMEMS, INC.",
+        "version_or_model": "CM1200-R",
+        "catalog_number": "CM1200-R",
+        "product_codes": "[\"MOM\"]",
+        "gmdn_name": "Implantable pulmonary artery pressure monitoring system"
+      },
+      {
+        "device_key": "di:05415067049612",
+        "di": "05415067049612",
+        "brand_name": "CardioMEMS™",
+        "company_name": "CARDIOMEMS, INC.",
+        "version_or_model": "CM1260",
+        "catalog_number": "CM1260",
+        "product_codes": "[\"MOM\"]",
+        "gmdn_name": "Implantable pulmonary artery pressure monitoring system"
+      },
+      {
+        "device_key": "di:05415067048325",
+        "di": "05415067048325",
+        "brand_name": "CardioMEMS™",
+        "company_name": "CARDIOMEMS, INC.",
+        "version_or_model": "CM1200",
+        "catalog_number": "CM1200",
+        "product_codes": "[\"MOM\"]",
+        "gmdn_name": "Implantable pulmonary artery pressure monitoring system"
+      },
+      {
+        "device_key": "di:05415067047045",
+        "di": "05415067047045",
+        "brand_name": "CardioMEMS™",
+        "company_name": "CARDIOMEMS, INC.",
+        "version_or_model": "CM1210",
+        "catalog_number": "CM1210",
+        "product_codes": "[\"MOM\"]",
+        "gmdn_name": "Implantable pulmonary artery pressure monitoring system"
+      },
+      {
+        "device_key": "di:05415067047038",
+        "di": "05415067047038",
+        "brand_name": "CardioMEMS™",
+        "company_name": "CARDIOMEMS, INC.",
+        "version_or_model": "CM1230",
+        "catalog_number": "CM1230",
+        "product_codes": "[\"MOM\"]",
+        "gmdn_name": "Implantable pulmonary artery pressure monitoring system"
+      }
+    ],
+    "decision_dates": [
+      "2024-06-20",
+      "2024-08-22",
+      "2024-08-27"
+    ]
+  },
+  "documents": {
+    "count": 1,
+    "document_ids": [
+      3
+    ],
+    "pages": [
+      72
+    ],
+    "text_chars": [
+      190684
+    ],
+    "sections": [
+      "device_description",
+      "sterilization",
+      "biocompatibility"
+    ],
+    "spec_candidates": [],
+    "spec_extraction": "heuristic_auto_unreviewed"
+  },
+  "maude": {
+    "count": 0,
+    "event_types": [],
+    "scope": "product_code_broad_not_device_specific"
+  },
+  "trials": {
+    "count_text_match": 0,
+    "examples": [],
+    "scope": "text_match_broad"
+  },
+  "source_coverage": [
+    {
+      "source": "pma_approval",
+      "status": "found",
+      "records": 37,
+      "scope": "regulatory_submission(family/system)"
+    },
+    {
+      "source": "fda_510k_page",
+      "status": "absent_for_query_or_not_in_slim_subset",
+      "records": 0,
+      "scope": "submission"
+    },
+    {
+      "source": "udi_device",
+      "status": "found",
+      "records": 39,
+      "scope": "product_code_or_brand_broad"
+    },
+    {
+      "source": "fda_document",
+      "status": "found",
+      "records": 1,
+      "scope": "submission"
+    },
+    {
+      "source": "fda_document_section",
+      "status": "found",
+      "records": 3,
+      "scope": "document_section_chars_not_page"
+    },
+    {
+      "source": "maude_failure_index",
+      "status": "absent",
+      "records": 0,
+      "scope": "product_code_broad_not_device_specific"
+    },
+    {
+      "source": "trial",
+      "status": "absent",
+      "records": 0,
+      "scope": "title_condition_intervention_text_broad"
+    }
+  ],
+  "warnings_mismatch_limits": [
+    "PMA exact query identifies the regulatory submission/system, not a single model/UDI; model/UDI candidates need review.",
+    "UDI device matches are broad (product code/brand), not an exact model selection; candidates must be reviewed."
+  ],
+  "manual_interventions": [
+    "review broad product-code UDI candidates and select target model/UDI before making device-level claims",
+    "cross-brand false-positive risk in broad UDI candidates requires manual filtering",
+    "no parameter candidates extracted from stored section text; manual SSED reading/full-text extraction required"
+  ]
+}

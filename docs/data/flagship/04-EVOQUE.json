@@ -236,6 +236,22 @@
       "grade": "A",
       "note": "cfres 219274; res 98633; 9850TDS labeling update; Open Classified; initiated 2026-03-27; posted 2026-05-13",
       "evidence_grade": "A"
+    },
+    {
+      "id": "E08",
+      "title": "Edwards EVOQUE eIFU DOC-0255961C",
+      "url": "https://eifu.edwards.com/eifu/tmtt-production-eifus/DOC-0255961C.pdf",
+      "publisher": "Edwards Lifesciences (vendor)",
+      "grade": "A/C",
+      "note": "Official eIFU: four elements, valve sizes 44/48/52/56, size table, MR conditions"
+    },
+    {
+      "id": "E09",
+      "title": "Edwards EVOQUE official product page",
+      "url": "https://www.edwards.com/healthcare-professionals/products-services/transcatheter-mitral-tricuspid-technologies/evoque-tricuspid-valve-replacement-system-old",
+      "publisher": "Edwards (vendor)",
+      "grade": "C",
+      "note": "Search snippet; alternate URLs returned 404; official product photo not extracted"
     }
   ],
   "coverage_matrix": [
@@ -415,5 +431,7 @@
       "postmarket.recalls mirrored to top-level recalls"
     ],
     "status": "partial: remaining top-level Schema dimensions pending product-specific extraction"
-  }
+  },
+  "research_package_ref": "docs/data/flagship/04-EVOQUE.research-package-v1.json",
+  "media_index_ref": "docs/data/flagship/04-EVOQUE.media-index.json"
 }
