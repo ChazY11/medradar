@@ -13,10 +13,21 @@ empty - a page that looks broken in its normal state is a broken page.
 from __future__ import annotations
 
 import sqlite3
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 from medradar.radar.specialties import SPECIALTIES
 from medradar.radar.watch_pages import detail_body, index_body
+
+
+def _day(days_ago: int) -> str:
+    """A date inside any 7-day window, however long after this file was written.
+
+    The rows below used to carry the literal dates ``2026-12-09`` / ``2026-12-10`` measured on
+    2026-12-11; ten days later the window no longer contained them and two tests went red for a
+    reason that said nothing about the page. Relative dates pin the same behaviour forever.
+    """
+    return (datetime.now(timezone.utc) - timedelta(days=days_ago)).date().isoformat()
 
 
 def _ledger(tmp_path: Path, rows: list[tuple[str, str, str]]) -> Path:
@@ -37,7 +48,7 @@ def _ledger(tmp_path: Path, rows: list[tuple[str, str, str]]) -> Path:
 
 
 def test_the_index_shows_every_direction_with_its_count_and_its_words(tmp_path):
-    ledger = _ledger(tmp_path, [("regulatory_approval", "Masimo SedLine Sedation Monitor", "2026-12-10")])
+    ledger = _ledger(tmp_path, [("regulatory_approval", "Masimo SedLine Sedation Monitor", _day(1))])
     body = index_body(str(ledger), days=7)
     for specialty in SPECIALTIES:
         assert specialty.label in body, specialty.key
@@ -46,7 +57,7 @@ def test_the_index_shows_every_direction_with_its_count_and_its_words(tmp_path):
 
 
 def test_an_empty_window_says_matched_nothing_not_no_change(tmp_path):
-    ledger = _ledger(tmp_path, [("procurement_award", "A hospital bought syringes", "2026-12-10")])
+    ledger = _ledger(tmp_path, [("procurement_award", "A hospital bought syringes", _day(1))])
     body = index_body(str(ledger), days=7)
     assert "没有匹配到" in body
     assert "不是「这个方向没有变化」" in body or "不是「这个方向没有变化」" in body.replace("\n", "")
@@ -54,8 +65,8 @@ def test_an_empty_window_says_matched_nothing_not_no_change(tmp_path):
 
 def test_a_detail_page_names_the_words_and_links_the_source(tmp_path):
     ledger = _ledger(tmp_path, [
-        ("regulatory_approval", "Medtronic Resolute Onyx Coronary Stent", "2026-12-09"),
-        ("regulatory_approval", "Masimo SedLine Sedation Monitor", "2026-12-10"),
+        ("regulatory_approval", "Medtronic Resolute Onyx Coronary Stent", _day(2)),
+        ("regulatory_approval", "Masimo SedLine Sedation Monitor", _day(1)),
     ])
     body = detail_body(str(ledger), "cardiovascular", days=7)
     assert body is not None
@@ -72,6 +83,6 @@ def test_a_detail_page_for_an_unknown_direction_returns_none_so_the_route_can_40
 
 def test_the_detail_page_does_not_call_matching_importance(tmp_path):
     ledger = _ledger(tmp_path, [
-        ("regulatory_approval", "Medtronic Resolute Onyx Coronary Stent", "2026-12-09")])
+        ("regulatory_approval", "Medtronic Resolute Onyx Coronary Stent", _day(2))])
     body = detail_body(str(ledger), "cardiovascular", days=7) or ""
     assert "不把「匹配到」当作「重要」" in body

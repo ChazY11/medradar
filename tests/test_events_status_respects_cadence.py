@@ -12,6 +12,11 @@ archive and a nightly file cannot share one staleness window.
 
 The rule now: threshold = max(--max-age-hours, 2 x that source's own cadence), which is the
 same "two missed cycles" rule `data_inventory` already uses on the same host.
+
+并记（2026-12-19 修正夹具的源名）：本文件原先用 `uspto_patents` / `news_mdo` 两个**已退役的子源名**，
+而 `events_status.summarise()` 自 #1376 起把它们并回父步骤 `patents` / `news`（`LEGACY_SOURCE_ALIASES`）——
+于是报停的名字变了，本文件 3 个测试全红，规则本身一个字都没变。下面统一用当前账本写的名字，
+并新增一条测试钉住「退役名并回父步骤」这件事本身。
 """
 
 from __future__ import annotations
@@ -31,10 +36,10 @@ def _row(source: str, hours_ago: float, *, ok: bool = True) -> dict:
 
 
 def test_a_daily_source_is_not_stalled_at_sixteen_hours():
-    rows = [_row("uspto_patents", 16.2)]
-    report = summarise(rows, now=_now(), max_age_hours=6, cadences={"uspto_patents": 24})
+    rows = [_row("patents", 16.2)]
+    report = summarise(rows, now=_now(), max_age_hours=6, cadences={"patents": 24})
     assert report["stale"] == []
-    assert report["thresholds"]["uspto_patents"] == 48.0
+    assert report["thresholds"]["patents"] == 48.0
 
 
 def test_without_a_declared_cadence_the_flat_threshold_still_applies():
@@ -45,12 +50,24 @@ def test_without_a_declared_cadence_the_flat_threshold_still_applies():
 
 
 def test_a_daily_source_past_two_cycles_is_stalled():
-    rows = [_row("uspto_patents", 49.0)]
-    report = summarise(rows, now=_now(), max_age_hours=6, cadences={"uspto_patents": 24})
-    assert report["stale"] == ["uspto_patents"]
+    rows = [_row("patents", 49.0)]
+    report = summarise(rows, now=_now(), max_age_hours=6, cadences={"patents": 24})
+    assert report["stale"] == ["patents"]
 
 
 def test_a_never_succeeded_source_is_always_reported():
-    rows = [{"source": "news_mdo", "at": None, "ok": False, "stored": 0, "updated": 0}]
-    report = summarise(rows, now=_now(), max_age_hours=6, cadences={"news_mdo": 24})
-    assert report["stale"] == ["news_mdo"]
+    rows = [{"source": "news", "at": None, "ok": False, "stored": 0, "updated": 0}]
+    report = summarise(rows, now=_now(), max_age_hours=6, cadences={"news": 24})
+    assert report["stale"] == ["news"]
+
+
+def test_a_retired_sub_source_name_is_reported_under_its_parent_step():
+    """#1376 起账本记父步骤（`patents`），旧行仍写着 `uspto_patents`。两者必须并成一个源，
+    否则一个健康的扫描会被读成「退役源停摆」。"""
+    rows = [_row("patents", 2.0),
+            {"source": "uspto_patents", "at": _now().isoformat(),
+             "ok": True, "stored": 1, "updated": 0}]
+    report = summarise(rows, now=_now(), max_age_hours=6, cadences={"patents": 24})
+    assert report["stale"] == []
+    assert set(report["sources"]) == {"patents"}, report["sources"]
+    assert report["sources"]["patents"]["runs"] == 2

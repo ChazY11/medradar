@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import sqlite3
 import sys
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -22,6 +23,17 @@ CREATE TABLE paper_device_link (
     PRIMARY KEY (brand, paper_id, match_level)
 );
 """
+
+
+def _hours_ago(hours: float) -> str:
+    """A moment inside the freshness window, however long after this file was written.
+
+    ``classify()`` compares ``last_success_check_at`` against the wall clock, so a literal date
+    here made the coverage rule unreachable ten days after it was written: measured 2026-12-19,
+    the frozen 2026-12-10 tripped the cadence gate first and the test failed with
+    "最近成功 225.7 小时前" instead of checking 近两年 0 条. The rule under test never changed.
+    """
+    return (datetime.now(timezone.utc) - timedelta(hours=hours)).isoformat(timespec="seconds")
 
 
 def _seed(path: Path) -> None:
@@ -311,7 +323,7 @@ def test_coverage_rule_catches_a_corpus_that_stops_years_ago():
     from tools.ops import source_registry as registry
 
     row = {"source_id": "openfda_maude", "consecutive_failures": 0,
-           "last_success_check_at": "2026-12-10T00:00:00", "observations_total": 26921}
+           "last_success_check_at": _hours_ago(1), "observations_total": 26921}
     state, why = registry.classify(
         row, produced_events=True,
         bulk_total=26921, bulk_recent=0, bulk_newest_year="2015")
@@ -323,7 +335,7 @@ def test_the_coverage_rule_does_not_fire_when_recent_rows_exist():
     from tools.ops import source_registry as registry
 
     row = {"source_id": "openfda_maude", "consecutive_failures": 0,
-           "last_success_check_at": "2026-12-10T00:00:00", "observations_total": 26921}
+           "last_success_check_at": _hours_ago(1), "observations_total": 26921}
     state, why = registry.classify(
         row, produced_events=True,
         bulk_total=33643, bulk_recent=3391, bulk_newest_year="2026")
