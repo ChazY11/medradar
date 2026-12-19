@@ -600,7 +600,7 @@ def test_bookmarks_and_event_filter_clear_buttons():
 
 def test_tech_search_no_domain_hint():
     js = mr.SCRIPT
-    for token in ['mr-tech-nohit', '没有匹配的技术方向/领域。', '_visDom', "_nhd.style.display=(t.value&&!_visDom)?'':'none'"]:
+    for token in ['mr-tech-nohit', '没有匹配的技术方向/领域。', '_visDom', "_tq&&!_visDom"]:
         assert token in js, token
 
 
@@ -621,4 +621,10 @@ def test_discovery_reduce_keyword_no_false_mute():
 def test_keyword_hint_limits_and_duplicate_feedback():
     js = mr.SCRIPT
     for token in ['最多 50 个，每个最长 60 字', "if(panel.draft.selected_keywords.indexOf(_kv)>=0){toast('该关键词已存在');return;}", "if(panel.draft.selected_keywords.length>=MR_LIMITS.selected_keywords){toast('自定义关键词最多 '+MR_LIMITS.selected_keywords+' 个');return;}"]:
+        assert token in js, token
+
+
+def test_tech_search_trims_whitespace():
+    js = mr.SCRIPT
+    for token in ["var _domShown=0;var _domQ=(panel.techSearch||'').trim().toLowerCase();", "if(_domQ&&dq.indexOf(_domQ)<0", "var _tq=(t.value||'').trim().toLowerCase();", "s.hidden=!!(_tq&&s.textContent.toLowerCase().indexOf(_tq)<0)", "_nhd.style.display=(_tq&&!_visDom)?'':'none';"]:
         assert token in js, token
