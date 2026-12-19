@@ -312,6 +312,14 @@ def build_payload(*, date: str, shown: Sequence[Mapping[str, Any]], day_total: i
         items[-1]['product_codes'] = [m['product_code'] for m in pfm]
         items[-1]['product_family_ids'] = list(dict.fromkeys(m['family_id'] for m in pfm if m.get('family_id')))
         items[-1]['product_family_matches'] = pfm
+        _meta_tokens = []
+        for _m in pfm:
+            for _k in ('product_code', 'family_name_zh', 'family_name_en', 'catalog_name_zh', 'category'):
+                _v = _m.get(_k)
+                if _v:
+                    _meta_tokens.append(str(_v))
+        if _meta_tokens:
+            items[-1]['search_text'] = _norm(str(items[-1]['search_text']) + ' ' + ' '.join(_meta_tokens))
     return {
         "schema": DATA_SCHEMA, "prefs_schema_version": PREFS_SCHEMA_VERSION, "date": str(date),
         "day_total": int(day_total), "visible_total": int(visible_total), "folded_total": max(0, int(day_total) - int(visible_total)),
