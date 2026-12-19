@@ -1,7 +1,7 @@
 {
   "schema": "medradar.research_library.v1",
   "edition": "US-MEDTECH-001",
-  "generated_at": "2026-12-19T13:50:00+08:00",
+  "generated_at": "2026-12-19T14:00:00+08:00",
   "source": "HERMES Round 004 pilot (Track D)",
   "reports": [
     {
@@ -16254,6 +16254,262 @@
         "N-600X/N-595 算法与传感器标定未公开；专利仅核对标题",
         "PubMed 仅作背景，非 Nellcor 产品专属",
         "召回记录不等于真实世界发生率；未做 FTO"
+      ]
+    },
+    {
+      "id": "A08",
+      "track": "A",
+      "title": "美国高端呼吸支持：PB980 与 bellavista 的比例辅助、同步控制与失效降级",
+      "summary": "高端有创呼吸机的竞争焦点不只是通气模式清单，而是“同步—比例辅助—失效降级”三件事能否在真实患者和真实故障下成立。PB980（Covidien/Medtronic，K131252、K162738、K193056）代表长期装机与大医院平台；bellavista 1000/1000e（Imtmedical/Vyaire，K163127、K183364）代表以人机同步和智能化工作流切入的高端挑战者。",
+      "companies": [
+        "Medtronic",
+        "Covidien",
+        "Imtmedical AG",
+        "Vyaire Medical"
+      ],
+      "technologies": [
+        "PB980",
+        "bellavista 1000",
+        "proportional assist ventilation",
+        "synchrony",
+        "alarm management",
+        "failure degradation"
+      ],
+      "products": [
+        "PB980",
+        "bellavista 1000",
+        "bellavista 1000e"
+      ],
+      "regulatory_ids": [
+        "K131252",
+        "K162738",
+        "K193056",
+        "K163127",
+        "K183364",
+        "K062793",
+        "K151814",
+        "Z-0112-2015",
+        "Z-0180-2015",
+        "Z-0338-2022",
+        "Z-1439-2020",
+        "Z-0622-2022",
+        "Z-1966-2023"
+      ],
+      "trials": [],
+      "patents": [],
+      "published_at": "2026-12-19",
+      "last_revised_at": "2026-12-19",
+      "version": "1.0",
+      "evidence_cutoff": "2026-12-19",
+      "year": "2026",
+      "status": "published",
+      "qc": {
+        "structural": "pass",
+        "evidence_verified": false,
+        "flags": [
+          "rebuilt_by_hermes",
+          "claim_spotcheck_pending"
+        ]
+      },
+      "html": "reports/A08.html",
+      "toc": [
+        {
+          "id": "s1",
+          "title": "1. 决策摘要",
+          "level": 2
+        },
+        {
+          "id": "s2",
+          "title": "2. 研究范围与方法",
+          "level": 2
+        },
+        {
+          "id": "s3",
+          "title": "3. 平台结构与工程原理",
+          "level": 2
+        },
+        {
+          "id": "s4",
+          "title": "4. 监管时间线",
+          "level": 2
+        },
+        {
+          "id": "s5",
+          "title": "5. 召回、失效模式与验证闭环",
+          "level": 2
+        },
+        {
+          "id": "s6",
+          "title": "6. 临床证据的边界",
+          "level": 2
+        },
+        {
+          "id": "s7",
+          "title": "7. 竞争与研发启示",
+          "level": 2
+        },
+        {
+          "id": "s8",
+          "title": "8. 研究局限与下一步",
+          "level": 2
+        }
+      ],
+      "figures": [
+        {
+          "src": "assets/A08_evidence_matrix.svg",
+          "source": "HERMES 补研图示（据公开资料/报告数据）"
+        },
+        {
+          "src": "assets/A08_failure_modes.svg",
+          "source": "HERMES 补研图示（据公开资料/报告数据）"
+        },
+        {
+          "src": "assets/A08_system.svg",
+          "source": "HERMES 补研图示（据公开资料/报告数据）"
+        },
+        {
+          "src": "assets/A08_timeline.svg",
+          "source": "HERMES 补研图示（据公开资料/报告数据）"
+        }
+      ],
+      "pdf": "pdf/A08.pdf",
+      "sources": [
+        {
+          "source_id": "A08-S01",
+          "title": "openFDA 510(k) K193056 — Puritan Bennett 980 Series Ventilator System",
+          "url": "https://api.fda.gov/device/510k.json?search=k_number:K193056&limit=1",
+          "publisher": "U.S. FDA / openFDA",
+          "source_type": "fda_510k",
+          "accessed_at": "2026-12-19",
+          "supports": "PB980 系列；2020-11-20；CBK；Covidien, LLC",
+          "limitations": "结构化记录；未解析 Summary PDF"
+        },
+        {
+          "source_id": "A08-S02",
+          "title": "openFDA 510(k) K162738 — Puritan Bennett 980 Ventilator System",
+          "url": "https://api.fda.gov/device/510k.json?search=k_number:K162738&limit=1",
+          "publisher": "U.S. FDA / openFDA",
+          "source_type": "fda_510k",
+          "accessed_at": "2026-12-19",
+          "supports": "PB980；2017-10-27；CBK；Covidien",
+          "limitations": "结构化记录；未解析 Summary PDF"
+        },
+        {
+          "source_id": "A08-S03",
+          "title": "openFDA 510(k) K131252 — Puritan Bennett 980 Series Ventilator System",
+          "url": "https://api.fda.gov/device/510k.json?search=k_number:K131252&limit=1",
+          "publisher": "U.S. FDA / openFDA",
+          "source_type": "fda_510k",
+          "accessed_at": "2026-12-19",
+          "supports": "PB980；2014-02-24；CBK；Covidien",
+          "limitations": "结构化记录；未解析 Summary PDF"
+        },
+        {
+          "source_id": "A08-S04",
+          "title": "openFDA 510(k) K183364 — Bellavista",
+          "url": "https://api.fda.gov/device/510k.json?search=k_number:K183364&limit=1",
+          "publisher": "U.S. FDA / openFDA",
+          "source_type": "fda_510k",
+          "accessed_at": "2026-12-19",
+          "supports": "bellavista；2019-09-13；CBK；Imtmedical AG",
+          "limitations": "结构化记录；未解析 Summary PDF"
+        },
+        {
+          "source_id": "A08-S05",
+          "title": "openFDA 510(k) K163127 — bellavista 1000",
+          "url": "https://api.fda.gov/device/510k.json?search=k_number:K163127&limit=1",
+          "publisher": "U.S. FDA / openFDA",
+          "source_type": "fda_510k",
+          "accessed_at": "2026-12-19",
+          "supports": "bellavista 1000；2017-07-31；CBK；Imtmedical AG",
+          "limitations": "结构化记录；未解析 Summary PDF"
+        },
+        {
+          "source_id": "A08-S06",
+          "title": "openFDA 510(k) K062793 — SERVO-i with NAVA option",
+          "url": "https://api.fda.gov/device/510k.json?search=k_number:K062793&limit=1",
+          "publisher": "U.S. FDA / openFDA",
+          "source_type": "fda_510k",
+          "accessed_at": "2026-12-19",
+          "supports": "SERVO-i NAVA 选项；2007-02-07；CBK；Maquet Critical Care",
+          "limitations": "背景对照；非 PB980/Bellavista"
+        },
+        {
+          "source_id": "A08-S07",
+          "title": "openFDA 510(k) K151814 — SERVO-U / SERVO-n",
+          "url": "https://api.fda.gov/device/510k.json?search=k_number:K151814&limit=1",
+          "publisher": "U.S. FDA / openFDA",
+          "source_type": "fda_510k",
+          "accessed_at": "2026-12-19",
+          "supports": "SERVO-U/SERVO-n；2015-12-21；CBK；Maquet",
+          "limitations": "背景对照"
+        },
+        {
+          "source_id": "A08-S08",
+          "title": "openFDA Recall Z-0112-2015 — Puritan Bennett 980 software issue may make ventilator inoperative",
+          "url": "https://api.fda.gov/device/recall.json?search=product_res_number:%22Z-0112-2015%22&limit=1",
+          "publisher": "U.S. FDA / openFDA Recall",
+          "source_type": "fda_recall",
+          "accessed_at": "2026-12-19",
+          "supports": "2014-10-01；软件问题可能导致呼吸机无法工作",
+          "limitations": "召回记录；不等于发生率"
+        },
+        {
+          "source_id": "A08-S09",
+          "title": "openFDA Recall Z-0180-2015 — Puritan Bennett 980 blacklight inverter capacitor failure",
+          "url": "https://api.fda.gov/device/recall.json?search=product_res_number:%22Z-0180-2015%22&limit=1",
+          "publisher": "U.S. FDA / openFDA Recall",
+          "source_type": "fda_recall",
+          "accessed_at": "2026-12-19",
+          "supports": "2014-10-01；背光逆变器 PCBA 电容故障可能导致显示变暗",
+          "limitations": "召回记录；不等于发生率"
+        },
+        {
+          "source_id": "A08-S10",
+          "title": "openFDA Recall Z-0338-2022 — Puritan Bennett 980 Series capacitor assembly error",
+          "url": "https://api.fda.gov/device/recall.json?search=product_res_number:%22Z-0338-2022%22&limit=1",
+          "publisher": "U.S. FDA / openFDA Recall",
+          "source_type": "fda_recall",
+          "accessed_at": "2026-12-19",
+          "supports": "2021-11-04；电容装配错误，使用中可能无法工作",
+          "limitations": "召回记录；不等于发生率"
+        },
+        {
+          "source_id": "A08-S11",
+          "title": "openFDA Recall Z-1439-2020 — bellavista 1000 G6 alarm failure",
+          "url": "https://api.fda.gov/device/recall.json?search=product_res_number:%22Z-1439-2020%22&limit=1",
+          "publisher": "U.S. FDA / openFDA Recall",
+          "source_type": "fda_recall",
+          "accessed_at": "2026-12-19",
+          "supports": "2019-11-25；G6 bellavista 1000 可能间歇性缺少高优先级声学报警或出现无报警状态",
+          "limitations": "召回记录；不等于发生率"
+        },
+        {
+          "source_id": "A08-S12",
+          "title": "openFDA Recall Z-0622-2022 — bellavista 1000/1000e potential cessation of ventilation",
+          "url": "https://api.fda.gov/device/recall.json?search=product_res_number:%22Z-0622-2022%22&limit=1",
+          "publisher": "U.S. FDA / openFDA Recall",
+          "source_type": "fda_recall",
+          "accessed_at": "2026-12-19",
+          "supports": "2021-12-20；特定条件下可能停止通气",
+          "limitations": "召回记录；不等于发生率"
+        },
+        {
+          "source_id": "A08-S13",
+          "title": "openFDA Recall Z-1966-2023 — bellavista 1000 touchscreen-related safety risks",
+          "url": "https://api.fda.gov/device/recall.json?search=product_res_number:%22Z-1966-2023%22&limit=1",
+          "publisher": "U.S. FDA / openFDA Recall",
+          "source_type": "fda_recall",
+          "accessed_at": "2026-12-19",
+          "supports": "2023-05-05；Vyaire 识别触摸屏相关两项患者安全风险",
+          "limitations": "召回记录；不等于发生率"
+        }
+      ],
+      "limitations": [
+        "PAV+/同步算法与参数未核验",
+        "510(k) Summary 与 IFU 全文未获取",
+        "一手临床研究未完成",
+        "召回记录不等于发生率；未做专利/FTO"
       ]
     }
   ]
