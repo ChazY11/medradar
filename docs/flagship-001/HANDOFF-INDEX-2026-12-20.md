@@ -59,4 +59,4 @@
 python tools/flagship_handoff_check.py
 ```
 
-检查项：35 个旗舰 JSON 可解析；10 款主档/研究包/媒体索引/README/中英文稿齐全；9 款深读稿齐全；research-package 必需字段、三层展示键、摘要长度 ≤150、研发问题 ≥3、media_index_ref 有效；portfolio-index 路径与媒体总数/深读数量一致；docs/flagship-001 下 Markdown 相对链接有效。结构性检查，不判断事实真伪/医学质量。2026-12-20 在完整相关工作树运行结果：products=10、json_files=35、md_files=90、relative_links=132、errors=0。
+检查项：35 个旗舰 JSON 可解析；10 款主档/研究包/媒体索引/README/中英文稿齐全；9 款深读稿齐全；research-package 必需字段、三层展示键、摘要长度 ≤150、研发问题 ≥3、media_index_ref 有效；portfolio-index 路径与媒体总数/深读数量一致；docs/flagship-001 下 Markdown 相对链接有效。结构性检查，不判断事实真伪/医学质量。2026-12-20 在完整相关工作树运行结果：products=10、json_files=35、md_files=91、relative_links=193、errors=0（2026-12-20 更新：20 份出版稿追加来源页脚后复跑）。
