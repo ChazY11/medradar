@@ -260,3 +260,20 @@ def test_relevance_weights_align_001a():
     js = mr.SCRIPT
     for token in ["REL_W={company:45,product:35,domain:15,tech:10,keyword:10,must:20,high:15,discovery_domain:15,discovery_tech:10,discovery_keyword:10}", 'relevance(x.it,rs,eff)', "itemHas(item,'company_ids',eff.companies||[])"]:
         assert token in js, token
+
+
+def test_nmpa_registration_change_not_clearance_in_001b():
+    def cls(title, kind='approval'):
+        return mr.classify_event({'kind': kind, 'title': title, 'summary': '', 'analysis': '', 'unknown': '', 'source': ''})
+    et, tags = cls('九强生物（300406）：关于取得医疗器械注册证书的公告')
+    assert et == 'regulatory_clearance_other'
+    et2, tags2 = cls('康泰医学（300869）：关于公司医疗器械注册证变更的公告', kind='regulatory')
+    assert et2 == 'regulatory_change_other' and 'regulatory_clearance_other' not in tags2
+    et3, tags3 = cls('阳普医疗（300030）：关于全资子公司医疗器械产品完成延续注册的公告', kind='regulatory')
+    assert et3 == 'regulatory_change_other'
+    et4, _ = cls('山外山（688410）：关于自愿披露全资子公司取得医疗器械变更注册（备案）文件的公告', kind='regulatory')
+    assert et4 == 'regulatory_change_other'
+    et5, _ = cls('维力医疗关于公司产品获得二类医疗器械注册证的公告')
+    assert et5 == 'regulatory_clearance_other'
+    et6, tags6 = cls('某公司关于医疗器械注册证注销的公告', kind='regulatory')
+    assert et6 == 'regulatory_change_other' and 'regulatory_clearance_other' not in tags6

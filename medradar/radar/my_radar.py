@@ -134,6 +134,7 @@ FINANCIAL_RE = re.compile(r"财报|营收|收入|利润|股息|业绩|revenue|ea
 PRODUCT_RE = re.compile(r"发布|推出|launch|introduc|unveil|new product|新产品", re.I)
 MODEL_RE = re.compile(r"新型号|新一代|升级版|new model|next[- ]gen|next generation|版本更新|型号", re.I)
 APPROVAL_RE = re.compile(r"批准|获批|获准|注册证|生产许可证|生产许可|approval|approved|clearance|510\(k\)|pma|ce mark|mdr|authori[sz]", re.I)
+REG_CHANGE_RE = re.compile(r"变更注册|延续注册|注册证变更|注册变更|延续注册证|注销注册|撤销注册|注册证注销|注册证撤销|注销.{0,6}注册证|撤销.{0,6}注册证", re.I)
 KIND_TO_EVENT = {"approval": "regulatory_approval", "clearance": "regulatory_approval", "regulatory": "other_news", "trial": "trial_result", "clinical": "research_paper", "merger": "merger", "other": "other_news"}
 
 
@@ -249,7 +250,9 @@ def classify_event(item: Mapping[str, Any]) -> tuple[str, list[str]]:
     if "510(k)" in low or kind == "clearance": add("fda_510k_clearance")
     if re.search(r"\bpma\b|premarket approval", low): add("fda_pma_approval")
     if re.search(r"\bde[- ]novo\b", low): add("fda_de_novo")
-    if APPROVAL_RE.search(text) or kind in ("approval", "clearance"): add("regulatory_clearance_other")
+    _reg_change = bool(REG_CHANGE_RE.search(text))
+    if _reg_change: add("regulatory_change_other")
+    if (APPROVAL_RE.search(text) or kind in ("approval", "clearance")) and not _reg_change: add("regulatory_clearance_other")
     if kind == "regulatory" and not tags: add("regulatory_change_other")
     base = {"approval": "regulatory_clearance_other", "clearance": "fda_510k_clearance", "regulatory": "regulatory_change_other", "trial": "clinical_trial_started", "clinical": "paper_publication", "merger": "acquisition", "other": "other"}.get(kind, "other")
     add(base)
