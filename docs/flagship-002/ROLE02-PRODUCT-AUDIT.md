@@ -6,14 +6,14 @@
 |---|---|---|---:|---:|---|---:|---|---:|
 | 02-MICRA-AV2 | 是(udi_di) | 15 (15) | 6 | 7 | 有 | 9 | 0/0/11 | 11 |
 | 03-TRICLIP-G4 | 是(pma_system_anchor) | 6 (6) | 3 | 0 | 有 | 10 | 0/0/4 | 10 |
-| 04-EVOQUE | 是(pma_system_anchor) | 7 (7) | 2 | 0 | 无 | 0 | 0/0/6 | 9 |
+| 04-EVOQUE | 是(pma_system_anchor) | 9 (9) | 5 | 0 | 有 | 8 | 0/0/6 | 12 |
 | 05-VOLUSON-SIGNATURE-20 | 是(alias_exact) | 6 (6) | 3 | 0 | 有 | 10 | 6/2/7 | 8 |
 | 06-INTELLIVUE-MX850 | 是(udi_di) | 5 (5) | 0 | 0 | 有 | 9 | 6/1/7 | 8 |
 | 07-EVITA-V800 | 是(udi_di) | 8 (8) | 6 | 0 | 有 | 8 | 6/1/6 | 11 |
 | 08-HUGO-RAS | 是(alias_exact) | 9 (9) | 0 | 0 | 无 | 0 | 0/0/6 | 3 |
-| 09-HARMONIC-1100 | 是(alias_exact) | 7 (7) | 2 | 0 | 无 | 0 | 0/0/7 | 4 |
+| 09-HARMONIC-1100 | 是(alias_exact) | 7 (7) | 2 | 0 | 无 | 0 | 0/0/8 | 4 |
 | 10-MASIMO-ROOT | 是(alias_exact) | 4 (4) | 0 | 0 | 无 | 0 | 6/1/7 | 5 |
-| FARAWAVE-01 | 是(udi_di) | 29 (29) | 21 | 15 | 有 | 12 | 10/3/0 | 25 |
+| FARAWAVE-01 | 是(udi_di) | 29 (29) | 21 | 15 | 有 | 12 | 10/3/0 | 26 |
 
 ## 逐款细节
 
@@ -35,10 +35,10 @@
 
 ### 04-EVOQUE — Edwards EVOQUE 经导管三尖瓣置换系统
 - 身份解析：true（pma_system_anchor）；查询 P230013
-- 来源：7 条（带URL 7）；来源类型分布：{"unknown":7}
-- 研究包：尚无研究包；媒体资产 0
+- 来源：9 条（带URL 9）；来源类型分布：{"unknown":9}
+- 研究包：{"schema":"flagship-002.research-package.v1","fda_documents":2,"engineering_verification":4,"rd_questions":3,"boundaries":4}；媒体资产 8
 - 不确定项：unknowns=0, conflicts=0, open_items=6, status=identity, four US sizes, UDI and eIFU verified; initial dossier; 20-dim clinical/postmarket pending
-- 前端可读：clinical_trials, coverage_matrix, fda_documents, indications, maude, original_pdfs, recalls, regulatory, sources
+- 前端可读：clinical_trials, coverage_matrix, data_conflicts, fda_documents, indications, maude, media_index, original_pdfs, recalls, regulatory, research_package, sources
 - API：/api/radar/flagship?query=P230013 · /api/devices/P230013
 
 ### 05-VOLUSON-SIGNATURE-20 — GE HealthCare Voluson Signature 20 妇产超声系统
@@ -77,7 +77,7 @@
 - 身份解析：true（alias_exact）；查询 HARMONIC 1100
 - 来源：7 条（带URL 7）；来源类型分布：{"unknown":7}
 - 研究包：尚无研究包；媒体资产 0
-- 不确定项：unknowns=0, conflicts=0, open_items=7, status=specific models/UDI and 510k locked; official-page snippets recorded; full IFU pending
+- 不确定项：unknowns=0, conflicts=0, open_items=8, status=specific models/UDI and 510k locked; official-page snippets recorded; full IFU pending
 - 前端可读：fda_documents, maude, original_pdfs, sources
 - API：/api/radar/flagship?query=HARMONIC 1100 · /api/devices/HARMONIC 1100
 
@@ -94,15 +94,14 @@
 - 来源：29 条（带URL 29）；来源类型分布：{"founder_seed+automated":6,"founder_seed_manual_pending":1,"new_automated":12,"founder_seed_partial":1,"existing_medradar":1,"manual_web":4,"unknown":4}
 - 研究包：{"schema":"flagship-002.research-package.v1","fda_documents":6,"engineering_verification":9,"rd_questions":4,"boundaries":4}；媒体资产 12
 - 不确定项：unknowns=10, conflicts=3, open_items=0, status=—
-- 前端可读：bench_tests, clinical_trials, competitor_landscape_notes, competitors, components, components_materials, conflicts, coverage_matrix, fda_documents, indications, maude, media_index, original_pdfs, patents, publications, recalls, regulatory, regulatory_s007, research_package, sources, specifications, technology_principle, technology_timeline, unknowns, workflow
+- 前端可读：bench_tests, clinical_trials, competitor_landscape_notes, competitors, components, components_materials, conflicts, coverage_matrix, data_conflicts, fda_documents, indications, maude, media_index, original_pdfs, patents, publications, recalls, regulatory, regulatory_s007, research_package, sources, specifications, technology_principle, technology_timeline, unknowns, workflow
 - API：/api/radar/flagship?query=00191506043148 · /api/devices/00191506043148
-
-## 口径说明
-
-- 身份解析结果由统一服务按 UDI/REF/PMA/品牌查询复算；`FARAWAVE-01` 在当前仓库数据下可精确解析，其余产品解析成功但研究包/媒体索引仍在 ROLE01 交付中。
-- 研究包/媒体索引存在性取决于当前仓库文件；未存在的产品不伪造，前端应展示“研究中”或已有字段。
-- 本审计不包含生产部署状态；生产发布由 ROLE03 负责。
 
 ## 口径冲突已记录
 
-- PORTFOLIO.json 中 FARAWAVE row 的 `maude` 仍为 `not extracted`，与专项档案 `FARAWAVE-01.json` 的 postmarket_maude（broad=5665 / 31mm=862 / udi_exact=21）冲突。统一服务以专项档案为准，并在 payload `data_conflicts`、scope_notes 与 HTML 对账块中保留冲突，不回退组合索引占位。
+- PORTFOLIO.json 中 FARAWAVE row 的 `maude` 仍为 `not extracted`，与专项档案 postmarket_maude（broad=5665 / 31mm=862 / udi_exact=21）冲突。统一服务以专项档案为准，并在 payload `data_conflicts`、scope_notes 与 HTML 对账块中保留冲突，不回退组合索引占位。
+
+## 口径说明
+
+- 身份解析结果由统一服务按 UDI/REF/PMA/品牌查询复算；研究包/媒体索引存在性取决于当前仓库文件，未存在不伪造。
+- 本审计不包含生产部署状态；生产发布由 ROLE03 负责。
