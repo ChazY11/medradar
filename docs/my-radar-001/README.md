@@ -53,6 +53,10 @@
 - 新增 8 域生产样本命中抽检；001B canonical 31 类事件经 #1546 修结果误标，本轮再修 status_change 优先于 started；真实 622 行 `clinical_trial_results` 10、`clinical_trial_started` 111、`clinical_trial_status_change` 2。
 - 001B 测试 12 项、001A 26 项全部通过。
 
+## 第 30 轮新增
+
+- 001A↔001B 兼容层支持最新 001B：109 企业、19 技术域、31 canonical 事件、20 模板；兼容旧 17 类/6 模板 prefs，并新增 canonical prefs 双向测试（001A 27 项测试通过）。
+
 ## 当前企业覆盖
 
 - curated 76 家（含生产 daily 高频商业企业）+ 自动合并 `config/companies_device.json`（51 家）后共 **109 家 canonical 企业**。
