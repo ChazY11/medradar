@@ -42,3 +42,11 @@ EVOQUE 是牛心包三叶瓣、nitinol框架、织物裙边的TTVR瓣膜，戊�
 - JAMA 2026 真实世界（PMID 41973411）：1,034例/82中心，植入成功98.4%，30天死亡3.1%、卒中0.2%、出血7.9%、无既往CIED新CIED 15.9%、心衰住院3.1%，KCCQ-OS +22.4；回顾性、30天。
 - EHJ 2026 基线TR分层（PMID 40878717）：severe vs massive/torrential，1年TR≤mild 95.2%/95.3%，win ratio 1.64/2.20；18个月死亡率相似，massive/torrential心衰住院更优；post-hoc。
 - Structural Heart 2025 AV block（PMID 40822378）：无既往起搏器55例中14例（25%），中位26h、最晚7天，12/14用Micra；小样本，非精确发生率。
+
+
+---
+
+## 来源与可追溯性
+
+- 本文所依据的完整来源表见 [产品主档 sources](../../data/flagship/04-EVOQUE.json)（9 条，含 A–E 证据等级与链接）；研究包见 [research-package](../../data/flagship/04-EVOQUE.research-package-v1.json)；媒体索引见 [media-index](../../data/flagship/04-EVOQUE.media-index.json)。
+- 本文的数字、证据类型与适用边界以 research-package 与主档来源为准；本文不替代医学、法律或投资判断。

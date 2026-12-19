@@ -344,3 +344,9 @@ def test_round133_active_toc_aria_current():
     html=F.product_html(F._load('FARAWAVE-01'))
     assert "a.setAttribute('aria-current','true')" in html
     assert "a.removeAttribute('aria-current')" in html
+
+
+def test_round139_hero_shows_evidence_grade_counts():
+    html=F.product_html(F._load('FARAWAVE-01'))
+    assert '条原始来源（A 级' in html and 'B 级' in html and 'C 级' in html
+    assert '每条来源附中文摘要与原文链接' in html

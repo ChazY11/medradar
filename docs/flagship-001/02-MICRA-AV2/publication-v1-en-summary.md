@@ -13,3 +13,11 @@
 **Sources and gaps.** openFDA UDI/PMA/MAUDE/recall; P150033B legacy SSED; Medtronic product-page/spec-sheet/brochure snippets; ClinicalTrials.gov; AVEIR records from prior dossier. Full structured package: ../../data/flagship/02-MICRA-AV2.research-package-v1.json. Missing: S161 SSED/approval letter, AV2-specific published outcomes, complete IFU/Reference Manual, MRI conditions, UDI-level MAUDE audit, SmartSync fix version, patents and same-caliber competitor data.
 
 **AV2 literature update (2026-12-20).** PubMed searches for Micra AV2 / Micra AV II / MC2AVR1 identified AV2-specific publications: a 2024 Heart International narrative review (PMID 39885931; DOI 10.17925/HI.2024.18.2.3), a 2025 virtual-patient AVS algorithm modeling study (PMID 40425938; DOI 10.1007/s13239-025-00783-0), a 2025 device-longevity modeling analysis (PMID 40671373; DOI 10.1080/14796678.2025.2527466), a 2025 HeartRhythm Case Reports single-patient report (2025;11(7):621-625; DOI 10.1016/j.hrcr.2025.04.003; PMC12432903), a 2026 tine fracture/migration case report (PMID 42395938), and a 2026 retrieval-interface endoscopic case report (PMID 42281567). These are reviews, modeling, or single-patient reports; they do not establish clinical superiority or incidence. No completed large AV2-specific randomized or long-term prospective controlled outcome study was found; NCT07356505 and NCT07344961 remain RECRUITING (registrations are not results); legacy P150033B TPS outcomes are not generalized to AV2.
+
+
+---
+
+## Sources and traceability
+
+- The complete source table is in [product dossier sources](../../data/flagship/02-MICRA-AV2.json) (17 entries with A-E grades and URLs); see the [research package](../../data/flagship/02-MICRA-AV2.research-package-v1.json) and [media index](../../data/flagship/02-MICRA-AV2.media-index.json).
+- Numbers, evidence types and applicability limits are governed by the research package and dossier sources; this summary is not medical, legal or investment advice.

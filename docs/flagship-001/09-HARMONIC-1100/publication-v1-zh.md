@@ -38,3 +38,11 @@ Ethicon原厂完整IFU页码/禁忌证；360与36字段核实；HARMONIC 1100-sp
 ## PubMed 检索复核（2026-12-20）
 - HARMONIC 1100 查询 110 条多为物理谐波文献；HAR1120/HAR1136 0 条；无产品级独立临床验证。
 - K254196 为家族级 Premier 回顾 + SLR + 临床前证据，不是新 RCT。
+
+
+---
+
+## 来源与可追溯性
+
+- 本文所依据的完整来源表见 [产品主档 sources](../../data/flagship/09-HARMONIC-1100.json)（8 条，含 A–E 证据等级与链接）；研究包见 [research-package](../../data/flagship/09-HARMONIC-1100.research-package-v1.json)；媒体索引见 [media-index](../../data/flagship/09-HARMONIC-1100.media-index.json)。
+- 本文的数字、证据类型与适用边界以 research-package 与主档来源为准；本文不替代医学、法律或投资判断。

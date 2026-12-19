@@ -14,3 +14,11 @@
 
 
 **PubMed recheck (2026-12-20).** The query for IntelliVue MX850 returned 47 records, mainly clinical studies using MX850 as a monitoring/data-collection device (e.g., alarm activation, perioperative hypotension, pulse oximetry); these are not product-level diagnostic/algorithm validation. The query IntelliVue AND MX750 returned 0 records. Conclusion unchanged: no product-level independent clinical/algorithm validation was identified; K210906 is a safety/substantial-equivalence 510(k), not clinical superiority.
+
+
+---
+
+## Sources and traceability
+
+- The complete source table is in [product dossier sources](../../data/flagship/06-INTELLIVUE-MX850.json) (9 entries with A-E grades and URLs); see the [research package](../../data/flagship/06-INTELLIVUE-MX850.research-package-v1.json) and [media index](../../data/flagship/06-INTELLIVUE-MX850.media-index.json).
+- Numbers, evidence types and applicability limits are governed by the research package and dossier sources; this summary is not medical, legal or investment advice.

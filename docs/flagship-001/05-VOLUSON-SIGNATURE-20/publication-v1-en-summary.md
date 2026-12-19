@@ -13,3 +13,11 @@
 **Sources.** K233692 PDF pages 1–10; official GE product page and 20-page brochure (Russian); openFDA UDI/510(k); prior MAUDE/recall dossier. Full structured package: ../../data/flagship/05-VOLUSON-SIGNATURE-20.research-package-v1.json. Unknowns include full IFU, all probe configurations, independent AI validation, patents, competitor head-to-head evidence and complete BOM. This summary is not clinical, legal or investment advice.
 
 **PubMed recheck (2026-12-20).** Exact PubMed queries for "Voluson Signature 20" and "Sonolyst" returned 0 records. The related query `fetalHS OR "fetal heart" Voluson` returned 13 records, including legacy Voluson/fetal-heart studies and 2024-2026 Fetal HQ (fetal heart quantification) papers; Fetal HQ is a different technique and does not validate SonoLyst/fetalHS or Signature 20. The conclusion is unchanged: no product-specific peer-reviewed independent clinical or AI validation was found; K233692 is a safety/substantial-equivalence 510(k), not clinical superiority.
+
+
+---
+
+## Sources and traceability
+
+- The complete source table is in [product dossier sources](../../data/flagship/05-VOLUSON-SIGNATURE-20.json) (9 entries with A-E grades and URLs); see the [research package](../../data/flagship/05-VOLUSON-SIGNATURE-20.research-package-v1.json) and [media index](../../data/flagship/05-VOLUSON-SIGNATURE-20.media-index.json).
+- Numbers, evidence types and applicability limits are governed by the research package and dossier sources; this summary is not medical, legal or investment advice.
