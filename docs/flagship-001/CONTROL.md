@@ -474,3 +474,8 @@
 ## 76. Round 123 · 代际演进时间轴中文化
 
 - 将 generation_evolution 的 FARAWAVE 1.0、FARAWAVE NAV、FARAPULSE/FARAPOINT 关系说明改为中文，明确不等同/待核验/不称前后代。
+
+
+## 77. Round 124 · MAUDE 警示与事件类型中文化
+
+- postmarket 读法警示改为中文明确说明；事件类型改为“故障（Malfunction）602 / 伤害（Injury）248 / 死亡（Death）12”，不再输出 Python 字典字符串。

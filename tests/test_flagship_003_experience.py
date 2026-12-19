@@ -300,3 +300,9 @@ def test_round123_chinese_generation_timeline():
     html=F.product_html(F._load('FARAWAVE-01'))
     for needle in ('FARAWAVE 1.0（31/35 mm）','当前目标产品代际（31/35 mm）','PMA 补充 S003/S007 中列为额外系统组件','无原始文件支持时不称为目标导管的直接前代/后代'):
         assert needle in html, needle
+
+
+def test_round124_chinese_maude_event_types_and_caveat():
+    html=F.product_html(F._load('FARAWAVE-01'))
+    for needle in ('故障（Malfunction）602','伤害（Injury）248','死亡（Death）12','不是单一型号计数（查询日期 2026-12-19）'):
+        assert needle in html, needle
