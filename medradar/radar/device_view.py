@@ -1786,6 +1786,10 @@ def _paper_term_lists(ref: DeviceRef) -> tuple[list[str], list[str]]:
         text = str(values)
         for token in text.replace(",", " ").split():
             token = token.strip("-.").lower()
+            # A punctuation-bearing brand such as Silk'n must not be split into the generic word
+            # "silk" by the paper tokenizer; the compact form ("silkn") below is the identity.
+            if not token.isalnum():
+                continue
             if len(token) >= minimum:
                 bucket.append(token)
         # The register spaces a brand out; a paper usually does not.
@@ -1935,6 +1939,10 @@ def paper_history(reference, ref: DeviceRef, *, limit: int = 5,
         text = str(values)
         for token in text.replace(",", " ").split():
             token = token.strip("-.").lower()
+            # A punctuation-bearing brand such as Silk'n must not be split into the generic word
+            # "silk" by the paper tokenizer; the compact form ("silkn") below is the identity.
+            if not token.isalnum():
+                continue
             if len(token) >= minimum:
                 bucket.append(token)
         # The register spaces a brand out; a paper usually does not.

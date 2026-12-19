@@ -98,6 +98,7 @@ STRUCTURAL_WORDS = frozenset({
     "set", "sets", "kit", "kits", "pack", "packs", "box", "boxes", "case", "cases",
     "size", "sizes", "length", "width", "diameter", "series", "line", "type", "types",
     "plus", "basic", "standard", "premium", "universal", "complete", "sterile", "single", "double",
+    "infinity",  # generic English/model word (34 unrelated papers); never product identity alone
     "left", "right", "small", "medium", "large", "extra", "mini", "micro", "nano",
     "made", "inc", "llc", "ltd", "gmbh", "corp", "corporation", "company", "co",
     "mm", "cm", "inch", "inches", "pcs", "pc", "unit", "units", "package",
