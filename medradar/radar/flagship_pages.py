@@ -92,7 +92,8 @@ def _status(row):
     return ("研究中 · 初步档案", "research")
 
 def _mini_visual() -> str:
-    return """<svg class="fp-mini" viewBox="0 0 180 120" role="img" aria-label="FARAWAVE 五瓣电极结构示意（非比例）"><g fill="none" stroke="currentColor" stroke-width="2"><path d="M18 60 H150"/><path d="M80 60 C88 28 112 20 138 24"/><path d="M80 60 C96 34 124 38 142 48"/><path d="M80 60 C100 48 122 54 142 60"/><path d="M80 60 C96 72 124 82 142 88"/><path d="M80 60 C88 92 112 100 138 96"/></g><g fill="currentColor"><circle cx="110" cy="27" r="2.4"/><circle cx="126" cy="25" r="2.4"/><circle cx="139" cy="27" r="2.4"/><circle cx="148" cy="30" r="2.4"/><circle cx="118" cy="39" r="2.4"/><circle cx="134" cy="42" r="2.4"/><circle cx="146" cy="46" r="2.4"/><circle cx="154" cy="49" r="2.4"/><circle cx="122" cy="53" r="2.4"/><circle cx="138" cy="55" r="2.4"/><circle cx="150" cy="59" r="2.4"/><circle cx="158" cy="60" r="2.4"/><circle cx="122" cy="67" r="2.4"/><circle cx="138" cy="69" r="2.4"/><circle cx="150" cy="75" r="2.4"/><circle cx="158" cy="78" r="2.4"/><circle cx="118" cy="81" r="2.4"/><circle cx="134" cy="86" r="2.4"/><circle cx="146" cy="90" r="2.4"/><circle cx="154" cy="94" r="2.4"/></g></svg>"""
+    """Official Boston Scientific product photo (real image; no generated SVG)."""
+    return '<img class="fp-mini" src="https://www.bostonscientific.com/content/dam/bostonscientific/ep/farapulse/31mm-Flower-Straight-No-Guidewire-Ghost-1.jpg?width=400" alt="Boston Scientific FARAWAVE 1.0 31 mm PFA catheter, flower position — official product image" loading="lazy" decoding="async" referrerpolicy="no-referrer">'
 
 def _index_cards(rows, focus=""):
     q = (focus or "").lower()
@@ -132,9 +133,9 @@ def _index_cards(rows, focus=""):
     return "".join(cards)
 
 PAGE_CSS = """
-.fp{--fp-bg:#f4f3ee;--fp-card:#fbfaf7;--fp-ink:#10231f;--fp-muted:#5d6d67;--fp-line:#c9d2cc;--fp-accent:#0d5b50;--fp-warm:#a34e2d;background:var(--fp-bg);color:var(--fp-ink);border:1px solid var(--fp-line);border-radius:8px;margin:18px 0 40px;overflow:hidden;font-family:"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif}
+.fp{--fp-bg:#f6f9ff;--fp-card:#ffffff;--fp-ink:#0b2545;--fp-muted:#5c7189;--fp-line:#d7e3f2;--fp-accent:#0b5fd1;--fp-warm:#b45309;background:var(--fp-bg);color:var(--fp-ink);border:1px solid var(--fp-line);border-radius:8px;margin:18px 0 40px;overflow:hidden;font-family:"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif}
 .fp *{box-sizing:border-box}.fp a{color:var(--fp-accent)}.fp a:hover{text-decoration:underline}
-.fp-hero{padding:34px 40px 26px;border-bottom:1px solid var(--fp-line);background:linear-gradient(180deg,#fbfaf7,#f4f3ee)}
+.fp-hero{padding:34px 40px 26px;border-bottom:1px solid var(--fp-line);background:linear-gradient(180deg,#ffffff,#f6f9ff)}
 .fp-eyebrow{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--fp-muted);font-weight:700}
 .fp h1{font-size:clamp(30px,4.6vw,58px);line-height:1.1;letter-spacing:-.03em;margin:12px 0 12px;max-width:20ch;font-weight:700;color:var(--fp-ink)}
 .fp-sub{font-size:16px;line-height:1.7;color:var(--fp-muted);max-width:78ch;margin:0}
@@ -142,16 +143,16 @@ PAGE_CSS = """
 .fp-chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--fp-line);background:#fff;padding:5px 10px;border-radius:999px;font-size:12px;color:var(--fp-ink);text-decoration:none}
 .fp-chip b{font-weight:700}.fp-chip--accent{border-color:var(--fp-accent);color:var(--fp-accent)}
 .fp-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}.fp-btn{display:inline-flex;align-items:center;min-height:42px;padding:8px 14px;border:1px solid var(--fp-ink);background:var(--fp-ink);color:#fff!important;text-decoration:none;font-weight:700;font-size:14px}.fp-btn--ghost{background:transparent;color:var(--fp-ink)!important}.fp-btn:hover{text-decoration:none;opacity:.9}
-.fp-layout{display:grid;grid-template-columns:220px minmax(0,1fr);gap:0;align-items:start}.fp-side{position:sticky;top:12px;padding:22px 18px;border-right:1px solid var(--fp-line);font-size:13px}.fp-side b{display:block;font-size:11px;letter-spacing:.1em;color:var(--fp-muted);margin-bottom:10px}.fp-side a{display:block;padding:6px 8px;color:var(--fp-ink);text-decoration:none;border-left:2px solid transparent}.fp-side a:hover{border-color:var(--fp-accent);background:#eeece5}.fp-main{min-width:0;padding:6px 34px 36px}.fp-section{padding:28px 0;border-bottom:1px solid var(--fp-line);scroll-margin-top:16px}.fp-section:last-child{border-bottom:0}.fp-kicker{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--fp-muted);font-weight:700}.fp h2{font-size:24px;line-height:1.25;letter-spacing:-.02em;margin:6px 0 14px}.fp h3{font-size:16px;margin:18px 0 8px}.fp p{line-height:1.72}.fp-muted{color:var(--fp-muted)}.fp-small{font-size:12px;color:var(--fp-muted)}
+.fp-layout{display:grid;grid-template-columns:220px minmax(0,1fr);gap:0;align-items:start}.fp-side{position:sticky;top:12px;padding:22px 18px;border-right:1px solid var(--fp-line);font-size:13px}.fp-side b{display:block;font-size:11px;letter-spacing:.1em;color:var(--fp-muted);margin-bottom:10px}.fp-side a{display:block;padding:6px 8px;color:var(--fp-ink);text-decoration:none;border-left:2px solid transparent}.fp-side a:hover{border-color:var(--fp-accent);background:#eef4fc}.fp-main{min-width:0;padding:6px 34px 36px}.fp-section{padding:28px 0;border-bottom:1px solid var(--fp-line);scroll-margin-top:16px}.fp-section:last-child{border-bottom:0}.fp-kicker{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--fp-muted);font-weight:700}.fp h2{font-size:24px;line-height:1.25;letter-spacing:-.02em;margin:6px 0 14px}.fp h3{font-size:16px;margin:18px 0 8px}.fp p{line-height:1.72}.fp-muted{color:var(--fp-muted)}.fp-small{font-size:12px;color:var(--fp-muted)}
 .fp-visual{position:relative;border:1px solid var(--fp-line);background:#fff;border-radius:4px;padding:14px;margin:16px 0}.fp-visual svg{display:block;width:100%;height:auto;max-height:390px}.fp-visual-tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px}.fp-toggle{min-height:36px;padding:5px 12px;border:1px solid var(--fp-line);background:#fff;color:var(--fp-ink);cursor:pointer;font:inherit;font-size:12px}.fp-toggle[aria-pressed="true"]{background:var(--fp-accent);border-color:var(--fp-accent);color:#fff}.fp-note{font-size:12px;color:var(--fp-muted);margin:8px 0 0}.fp-comp-list{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.fp-comp{border:1px solid var(--fp-line);background:#fff;padding:4px 9px;border-radius:999px;font-size:12px;cursor:pointer;font:inherit}.fp-comp:focus-visible,.fp-toggle:focus-visible{outline:2px solid var(--fp-accent);outline-offset:2px}
 .fp-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.fp-card{border:1px solid var(--fp-line);background:var(--fp-card);padding:16px;border-radius:4px}.fp-card h3{margin:0 0 6px;font-size:15px}.fp-card p{margin:0 0 6px;font-size:13px}.fp-card .fp-small{margin:0}
 .fp-id{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border:1px solid var(--fp-line);background:#fff}.fp-id div{padding:12px 14px;border-bottom:1px solid var(--fp-line);min-width:0}.fp-id div:nth-child(odd){border-right:1px solid var(--fp-line)}.fp-id dt{font-size:11px;letter-spacing:.06em;color:var(--fp-muted);text-transform:uppercase}.fp-id dd{margin:4px 0 0;font-size:14px;font-weight:600;overflow-wrap:anywhere}.fp-id a{font-weight:600}
-.fp-table-wrap{overflow-x:auto;border:1px solid var(--fp-line);background:#fff;border-radius:4px}.fp-table{width:100%;border-collapse:collapse;min-width:720px;font-size:13px;line-height:1.55}.fp-table th{text-align:left;background:#eef0eb;font-size:11px;letter-spacing:.04em;padding:10px 10px;border-bottom:1px solid var(--fp-line);white-space:nowrap}.fp-table td{padding:10px 10px;border-bottom:1px solid #e3e7e1;vertical-align:top}.fp-table tr:last-child td{border-bottom:0}.fp-table td.v{font-weight:700;color:var(--fp-ink);min-width:130px}.fp-table .fp-src-ref{display:inline-block;margin:0 1px;font-family:ui-monospace,Consolas,monospace;font-size:12px}
-.fp-fact summary{cursor:pointer;list-style:none;display:block}.fp-fact summary::-webkit-details-marker{display:none}.fp-fact summary::after{content:"＋ 查看证据";display:block;margin-top:5px;font-size:11px;color:var(--fp-accent);font-weight:600}.fp-fact[open] summary::after{content:"－ 收起证据"}.fp-fact-body{margin-top:8px;padding:10px 12px;border-left:3px solid var(--fp-accent);background:#f2f6f2;font-size:12px;line-height:1.65;color:var(--fp-muted)}.fp-fact-body b{color:var(--fp-ink)}
+.fp-table-wrap{overflow-x:auto;border:1px solid var(--fp-line);background:#fff;border-radius:4px}.fp-table{width:100%;border-collapse:collapse;min-width:720px;font-size:13px;line-height:1.55}.fp-table th{text-align:left;background:#eef4fc;font-size:11px;letter-spacing:.04em;padding:10px 10px;border-bottom:1px solid var(--fp-line);white-space:nowrap}.fp-table td{padding:10px 10px;border-bottom:1px solid #e3edf9;vertical-align:top}.fp-table tr:last-child td{border-bottom:0}.fp-table td.v{font-weight:700;color:var(--fp-ink);min-width:130px}.fp-table .fp-src-ref{display:inline-block;margin:0 1px;font-family:ui-monospace,Consolas,monospace;font-size:12px}
+.fp-fact summary{cursor:pointer;list-style:none;display:block}.fp-fact summary::-webkit-details-marker{display:none}.fp-fact summary::after{content:"＋ 查看证据";display:block;margin-top:5px;font-size:11px;color:var(--fp-accent);font-weight:600}.fp-fact[open] summary::after{content:"－ 收起证据"}.fp-fact-body{margin-top:8px;padding:10px 12px;border-left:3px solid var(--fp-accent);background:#f0f6ff;font-size:12px;line-height:1.65;color:var(--fp-muted)}.fp-fact-body b{color:var(--fp-ink)}
 .fp-timeline{position:relative;margin:8px 0 0;padding:0;list-style:none}.fp-timeline li{display:grid;grid-template-columns:112px minmax(0,1fr);gap:14px;padding:12px 0;border-top:1px solid var(--fp-line);font-size:14px}.fp-timeline time{font-family:ui-monospace,Consolas,monospace;font-size:12px;color:var(--fp-muted)}.fp-timeline b{display:block;font-size:14px}.fp-timeline p{margin:3px 0 0;font-size:13px;color:var(--fp-muted)}
-.fp-src-list{display:grid;gap:8px}.fp-src-item{border:1px solid var(--fp-line);background:#fff;border-radius:4px;padding:12px 14px;scroll-margin-top:60px}.fp-src-item summary{cursor:pointer;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}.fp-src-id{font-family:ui-monospace,Consolas,monospace;font-weight:700;color:var(--fp-accent)}.fp-src-title{font-weight:600;font-size:14px}.fp-src-meta{font-size:12px;color:var(--fp-muted)}.fp-src-body{padding-top:10px;margin-top:8px;border-top:1px solid var(--fp-line);font-size:13px;line-height:1.65}.fp-grade{display:inline-block;border:1px solid var(--fp-line);border-radius:3px;padding:1px 6px;font-size:11px;font-weight:700}.fp-grade--a{background:#e3f2e8;border-color:#93c5a3}.fp-grade--b{background:#f4efdc;border-color:#d8c68a}.fp-grade--c{background:#f2ece6}.fp-grade--unknown{background:#f3e7df;border-color:#dfb39d}
-.fp-alert{border:1px solid #d9b6a6;background:#fbf3ed;padding:14px 16px;border-radius:4px;font-size:13px;line-height:1.65}.fp-alert b{color:var(--fp-warm)}.fp-unknowns li{margin:0 0 7px;line-height:1.6;font-size:13px}.fp-refs a{word-break:break-word}
-.fp-index-head{padding:32px 40px 24px;border-bottom:1px solid var(--fp-line);background:linear-gradient(180deg,#fbfaf7,#f4f3ee)}.fp-index-head h1{max-width:24ch}.fp-index-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;padding:26px 40px 36px}.fp-card{display:flex;flex-direction:column;min-width:0}.fp-card--featured{border-color:var(--fp-accent);box-shadow:0 4px 18px rgba(13,91,80,.08)}.fp-card--focus{outline:2px solid var(--fp-accent);outline-offset:2px}.fp-card-visual{height:122px;display:flex;align-items:center;justify-content:center;background:#eaf0eb;border-bottom:1px solid var(--fp-line);color:var(--fp-accent)}.fp-mini{width:100%;height:118px}.fp-placeholder{font-size:12px;letter-spacing:.08em;color:var(--fp-muted);text-align:center;line-height:1.6}.fp-card-body{padding:16px}.fp-card-top{display:flex;justify-content:space-between;gap:8px;align-items:center;font-size:11px;letter-spacing:.04em;text-transform:uppercase;color:var(--fp-muted)}.fp-company{font-weight:700}.fp-tag{display:inline-block;border:1px solid var(--fp-line);border-radius:999px;padding:2px 7px;font-size:11px;color:var(--fp-muted);white-space:nowrap}.fp-tag--live{border-color:#8bb6a6;color:var(--fp-accent);background:#eef7f2}.fp-card h2{font-size:19px;line-height:1.3;margin:10px 0 8px;max-width:none}.fp-card-meta{font-size:12px;color:var(--fp-muted);font-family:ui-monospace,Consolas,monospace;margin:0 0 8px}.fp-card-source{font-size:12px;color:var(--fp-muted);margin:0 0 10px}.fp-meter{height:4px;background:#e2e7e2;overflow:hidden;margin:0 0 14px}.fp-meter span{display:block;height:100%;background:var(--fp-accent)}.fp-card-link{font-weight:700;font-size:13px;text-decoration:none}.fp-card-link--muted{color:var(--fp-muted);font-weight:500}.fp-focusbox{margin:0 40px;border:1px solid var(--fp-line);background:#fff;padding:14px 16px;font-size:13px;line-height:1.7}.fp-focusbox b{color:var(--fp-accent)}.fp-index-search{display:flex;gap:8px;max-width:600px;margin-top:18px}.fp-index-search input{flex:1;min-width:0;min-height:44px;border:1px solid var(--fp-line);padding:8px 12px;font:inherit;background:#fff}.fp-index-search button{min-height:44px;padding:8px 16px;border:1px solid var(--fp-accent);background:var(--fp-accent);color:#fff;font:inherit;font-weight:700;cursor:pointer}
+.fp-src-list{display:grid;gap:8px}.fp-src-item{border:1px solid var(--fp-line);background:#fff;border-radius:4px;padding:12px 14px;scroll-margin-top:60px}.fp-src-item summary{cursor:pointer;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}.fp-src-id{font-family:ui-monospace,Consolas,monospace;font-weight:700;color:var(--fp-accent)}.fp-src-title{font-weight:600;font-size:14px}.fp-src-meta{font-size:12px;color:var(--fp-muted)}.fp-src-body{padding-top:10px;margin-top:8px;border-top:1px solid var(--fp-line);font-size:13px;line-height:1.65}.fp-grade{display:inline-block;border:1px solid var(--fp-line);border-radius:3px;padding:1px 6px;font-size:11px;font-weight:700}.fp-grade--a{background:#e3f1ff;border-color:#9cc4ef}.fp-grade--b{background:#fff5e6;border-color:#e7c88c}.fp-grade--c{background:#f3f7fd}.fp-grade--unknown{background:#fff1e8;border-color:#e9b79c}
+.fp-alert{border:1px solid #e8c2a8;background:#fff6ef;padding:14px 16px;border-radius:4px;font-size:13px;line-height:1.65}.fp-alert b{color:var(--fp-warm)}.fp-unknowns li{margin:0 0 7px;line-height:1.6;font-size:13px}.fp-refs a{word-break:break-word}
+.fp-index-head{padding:32px 40px 24px;border-bottom:1px solid var(--fp-line);background:linear-gradient(180deg,#ffffff,#f6f9ff)}.fp-index-head h1{max-width:24ch}.fp-index-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;padding:26px 40px 36px}.fp-card{display:flex;flex-direction:column;min-width:0}.fp-card--featured{border-color:var(--fp-accent);box-shadow:0 4px 18px rgba(11,95,209,.08)}.fp-card--focus{outline:2px solid var(--fp-accent);outline-offset:2px}.fp-card-visual{height:122px;display:flex;align-items:center;justify-content:center;background:#eef5ff;border-bottom:1px solid var(--fp-line);color:var(--fp-accent)}.fp-mini{width:100%;height:118px;object-fit:contain;background:#fff}.fp-placeholder{font-size:12px;letter-spacing:.08em;color:var(--fp-muted);text-align:center;line-height:1.6}.fp-card-body{padding:16px}.fp-card-top{display:flex;justify-content:space-between;gap:8px;align-items:center;font-size:11px;letter-spacing:.04em;text-transform:uppercase;color:var(--fp-muted)}.fp-company{font-weight:700}.fp-tag{display:inline-block;border:1px solid var(--fp-line);border-radius:999px;padding:2px 7px;font-size:11px;color:var(--fp-muted);white-space:nowrap}.fp-tag--live{border-color:#8fbde6;color:var(--fp-accent);background:#eef6ff}.fp-card h2{font-size:19px;line-height:1.3;margin:10px 0 8px;max-width:none}.fp-card-meta{font-size:12px;color:var(--fp-muted);font-family:ui-monospace,Consolas,monospace;margin:0 0 8px}.fp-card-source{font-size:12px;color:var(--fp-muted);margin:0 0 10px}.fp-meter{height:4px;background:#e3edf9;overflow:hidden;margin:0 0 14px}.fp-meter span{display:block;height:100%;background:var(--fp-accent)}.fp-card-link{font-weight:700;font-size:13px;text-decoration:none}.fp-card-link--muted{color:var(--fp-muted);font-weight:500}.fp-focusbox{margin:0 40px;border:1px solid var(--fp-line);background:#fff;padding:14px 16px;font-size:13px;line-height:1.7}.fp-focusbox b{color:var(--fp-accent)}.fp-index-search{display:flex;gap:8px;max-width:600px;margin-top:18px}.fp-index-search input{flex:1;min-width:0;min-height:44px;border:1px solid var(--fp-line);padding:8px 12px;font:inherit;background:#fff}.fp-index-search button{min-height:44px;padding:8px 16px;border:1px solid var(--fp-accent);background:var(--fp-accent);color:#fff;font:inherit;font-weight:700;cursor:pointer}
 .fp-mobile-toc{display:none;margin:12px 0;border:1px solid var(--fp-line);background:#fff}.fp-mobile-toc summary{padding:12px 14px;cursor:pointer;font-weight:700}.fp-mobile-toc a{display:block;padding:8px 14px;border-top:1px solid var(--fp-line);text-decoration:none}
 .fp-print{display:inline-flex}.fp-json{font-family:ui-monospace,Consolas,monospace;font-size:12px;white-space:pre-wrap;overflow-wrap:anywhere}
 .fp-mode{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px;align-items:center}.fp-mode span{font-size:11px;color:var(--fp-muted);letter-spacing:.06em}.fp-mode button{min-height:34px;padding:4px 10px;border:1px solid var(--fp-line);background:#fff;color:var(--fp-ink);font:inherit;font-size:12px;cursor:pointer}.fp-mode button[aria-pressed="true"]{background:var(--fp-accent);border-color:var(--fp-accent);color:#fff}.fp-filter{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}.fp-filter button{min-height:34px;padding:4px 10px;border:1px solid var(--fp-line);background:#fff;color:var(--fp-ink);font:inherit;font-size:12px;cursor:pointer}.fp-filter button[aria-pressed="true"]{background:var(--fp-accent);border-color:var(--fp-accent);color:#fff}.fp-filter-count{font-size:12px;color:var(--fp-muted);align-self:center;margin-left:4px}@media(max-width:980px){.fp-layout{grid-template-columns:1fr}.fp-side{display:none}.fp-mobile-toc{display:block}.fp-main{padding:2px 20px 28px}.fp-hero,.fp-index-head{padding:24px 20px}.fp-index-grid{padding:20px;grid-template-columns:1fr}.fp-grid{grid-template-columns:1fr}.fp-focusbox{margin:0 20px}}
@@ -160,75 +161,15 @@ PAGE_CSS = """
 """
 
 def _visual_block() -> str:
-    # Original schematic, not a vendor drawing. Flower vs basket toggled with tiny JS.
-    return """<div class="fp-visual" id="fp-visual">
-  <div class="fp-visual-tools">
-    <button class="fp-toggle" type="button" id="fp-flower" aria-pressed="true">花瓣形态（flower）</button>
-    <button class="fp-toggle" type="button" id="fp-basket" aria-pressed="false">篮状形态（basket）</button>
-    <span class="fp-small">31 mm · 5 splines · 20 electrodes</span>
-  </div>
-  <svg id="fp-svg" viewBox="0 0 760 420" role="img" aria-label="FARAWAVE 五瓣式五支条电极布局原创技术示意图（非比例）">
-    <defs><linearGradient id="fpShaft" x1="0" x2="1"><stop offset="0" stop-color="#c7d2cc"/><stop offset="1" stop-color="#eef2ed"/></linearGradient></defs>
-    <g id="fp-basket-shape" opacity="0">
-      <path d="M570 210 C470 60 330 60 235 210 C330 360 470 360 570 210" fill="none" stroke="#0d5b50" stroke-width="5"/>
-      <path d="M570 210 C480 130 350 130 265 210" fill="none" stroke="#0d5b50" stroke-width="3" opacity=".55"/>
-      <path d="M570 210 C480 185 350 185 265 210" fill="none" stroke="#0d5b50" stroke-width="3" opacity=".55"/>
-      <path d="M570 210 C480 240 350 240 265 210" fill="none" stroke="#0d5b50" stroke-width="3" opacity=".55"/>
-      <path d="M570 210 C480 290 350 290 265 210" fill="none" stroke="#0d5b50" stroke-width="3" opacity=".55"/>
-    </g>
-    <g id="fp-flower-shape">
-      <path d="M570 210 C430 210 360 192 300 160 C270 144 230 128 190 128" fill="none" stroke="#0d5b50" stroke-width="5"/>
-      <path d="M570 210 C440 184 370 150 335 112 C313 88 280 66 245 58" fill="none" stroke="#0d5b50" stroke-width="5"/>
-      <path d="M570 210 C450 210 390 210 345 210 C310 210 265 210 230 210" fill="none" stroke="#0d5b50" stroke-width="5"/>
-      <path d="M570 210 C440 236 370 270 335 308 C313 332 280 354 245 362" fill="none" stroke="#0d5b50" stroke-width="5"/>
-      <path d="M570 210 C430 210 360 228 300 260 C270 276 230 292 190 292" fill="none" stroke="#0d5b50" stroke-width="5"/>
-    </g>
-    <g id="fp-electrodes"></g>
-    <rect x="565" y="202" width="170" height="16" rx="8" fill="url(#fpShaft)" stroke="#8da097"/>
-    <rect x="700" y="198" width="36" height="24" rx="5" fill="#30453d"/>
-    <text x="590" y="248" font-size="13" fill="#5d6d67">导管主体 / shaft</text>
-    <text x="48" y="400" font-size="13" fill="#5d6d67">FARAWAVE 1.0 · 31 mm · REF M004PF41M401</text>
-    <text x="48" y="28" font-size="12" fill="#a34e2d">原创技术示意 · 非比例 · 非厂商图纸或实物照片</text>
-  </svg>
-  <p class="fp-note">示意图仅表达公开的“五瓣式、5 条 spline、20 个电极、31 mm、篮状/花瓣形态”结构关系，不代表真实比例、内部结构、材料、公差或工程 CAD；详情以 IFU/SSED 与原始来源为准。</p>
-  <div class="fp-comp-list" aria-label="结构组件">
-    <button class="fp-comp" type="button" data-comp="shaft">导管主体</button>
-    <button class="fp-comp" type="button" data-comp="splines">五瓣式支架</button>
-    <button class="fp-comp" type="button" data-comp="electrodes">20 个电极</button>
-    <button class="fp-comp" type="button" data-comp="generator">配套发生器</button>
-  </div>
-  <p class="fp-note" id="fp-comp-detail">点击组件查看公开说明；蓝色高亮为示意部件。</p>
-</div>
-<script>
-(function(){
-  var svg=document.getElementById('fp-svg'); if(!svg) return;
-  var flower=document.getElementById('fp-flower-shape'), basket=document.getElementById('fp-basket-shape');
-  var ef=document.getElementById('fp-flower'), eb=document.getElementById('fp-basket');
-  var eg=document.getElementById('fp-electrodes');
-  function dots(mode){
-    var pts=[]; var n=5, per=4;
-    for(var i=0;i<n;i++){
-      var a=-90 + i*(360/n);
-      for(var j=0;j<per;j++){
-        var r = mode==='basket' ? (150 + j*18) : (86 + j*25);
-        var spread = mode==='basket' ? 14 : 58;
-        var rad=(a + (j-(per-1)/2)*spread)*Math.PI/180;
-        var cx=390 + Math.cos(rad)*r, cy=210 + Math.sin(rad)*r;
-        pts.push('<circle class="fp-el" cx="'+cx.toFixed(1)+'" cy="'+cy.toFixed(1)+'" r="6" fill="#0d5b50" stroke="#fff" stroke-width="2"/>');
-      }
-    }
-    eg.innerHTML=pts.join('');
-  }
-  function setMode(mode){
-    flower.setAttribute('opacity', mode==='flower'?'1':'0'); basket.setAttribute('opacity', mode==='basket'?'1':'0');
-    ef.setAttribute('aria-pressed', mode==='flower'?'true':'false'); eb.setAttribute('aria-pressed', mode==='basket'?'true':'false'); dots(mode);
-  }
-  if(ef && eb){ ef.addEventListener('click', function(){setMode('flower');}); eb.addEventListener('click', function(){setMode('basket');}); }
-  setMode('flower');
-  var info={shaft:'导管轴公开外径 12F；可用长度约 115 cm（厂商页，证据等级 C）；材料/内部结构未披露。',splines:'公开结构为 5 条 spline 的篮状/花瓣式远端；示意未按真实比例绘制。',electrodes:'公开记录为 20 个电极（5 splines × 4 electrodes）；电极合金、厚度与绝缘材料未披露。',generator:'配套系统为 FARASTAR PFA Generator、连接电缆与 FARADRIVE 可调弯鞘（兼容性见 IFU）；FARAWAVE NAV 属于系统家族成员，不等同本型号。'};
-  document.querySelectorAll('.fp-comp').forEach(function(b){ b.addEventListener('click', function(){ document.querySelectorAll('.fp-comp').forEach(function(x){x.style.borderColor='';x.style.color='';}); b.style.borderColor='#0d5b50'; b.style.color='#0d5b50'; document.getElementById('fp-comp-detail').textContent=info[b.dataset.comp]||''; }); });
-})();
-</script>"""
+    """Use the official product photo instead of generated SVG illustrations."""
+    return (
+        '<div class="fp-visual" id="fp-visual">'
+        '<img class="fp-official-image" src="https://www.bostonscientific.com/content/dam/bostonscientific/ep/farapulse/31mm-Flower-Straight-No-Guidewire-Ghost-1.jpg" alt="Boston Scientific FARAWAVE 1.0 31 mm Pulsed Field Ablation Catheter in flower position — official product image" loading="lazy" decoding="async" referrerpolicy="no-referrer" style="display:block;width:100%;height:auto;max-height:460px;object-fit:contain;background:#fff">'
+        '<p class="fp-note">官方产品实物图：Boston Scientific FARAWAVE 1.0，flower（完全展开）形态。来源：<a href="https://www.bostonscientific.com/us/en/healthcare-professionals/products/pulsed-field-ablation/farawave-pulsed-field-ablation-catheter/fp90000116.html" target="_blank" rel="noopener noreferrer">Boston Scientific 官方产品页 ↗</a>。版权归 Boston Scientific；如前端无法热链，请在确认官方授权后再改为同源镜像。</p>'
+        '<div class="fp-comp-list" aria-label="结构组件"><span class="fp-chip">31 mm · 5 splines · 20 electrodes</span><span class="fp-chip">12F（IFU）</span><span class="fp-chip">0.035&quot; over-the-wire</span></div>'
+        '<p class="fp-note">仅使用真实产品照片；已移除自绘结构示意图。公开结构参数来源：P230030C IFU 与 P230030B SSED；图片不代表内部结构、材料、公差或工程 CAD。</p>'
+        '</div>'
+    )
 
 def _section(sid, kicker, title, inner):
     return f'<section class="fp-section" id="{sid}"><div class="fp-kicker">{kicker}</div><h2>{title}</h2>{inner}</section>'
