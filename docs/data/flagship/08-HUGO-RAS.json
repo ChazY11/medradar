@@ -98,6 +98,30 @@
       "publisher": "FDA openFDA",
       "grade": "B",
       "note": "No matches in product_description:Hugo / Hugo RAS / recalling_firm:Covidien AND Hugo; not proof of absence"
+    },
+    {
+      "id": "U05",
+      "title": "ClinicalTrials.gov NCT05696444 Expand URO",
+      "url": "https://clinicaltrials.gov/study/NCT05696444",
+      "publisher": "NLM",
+      "grade": "A",
+      "note": "ACTIVE_NOT_RECRUITING; enrollment 144; start 2022-12-14; primary completion 2024-10-10; sponsor Medtronic - MITG"
+    },
+    {
+      "id": "U06",
+      "title": "Medtronic press release 2025-04-26 — Expand URO endpoints",
+      "url": "https://news.medtronic.com/2025-04-26-Medtronic-Expand-URO-U-S-clinical-trial-meets-safety-and-effectiveness-primary-endpoints-for-Hugo-TM-robotic-assisted-surgery-system?asPDF=1",
+      "publisher": "Medtronic (vendor)",
+      "grade": "C",
+      "note": "Snippet: grade3+ complications 3.7% prostatectomy, 1.9% nephrectomy, 17.9% cystectomy vs goals 20/20/45; p values"
+    },
+    {
+      "id": "U07",
+      "title": "BJUI/Urology Times Expand URO peer-reviewed snippets",
+      "url": "https://bjui-journals.onlinelibrary.wiley.com/doi/10.1111/bju.70314",
+      "publisher": "BJUI / Urology Times",
+      "grade": "B/C",
+      "note": "Snippets: prospective single-arm 6 US centers; surgical success 98.5% (95CI94.8-99.8) vs goal85% p<0.0001; full paper not downloaded"
     }
   ],
   "open_items": [
@@ -146,5 +170,31 @@
       "U03",
       "U04"
     ]
-  }
+  },
+  "clinical_trials": [
+    {
+      "nct": "NCT05696444",
+      "acronym": "Expand URO",
+      "status": "ACTIVE_NOT_RECRUITING",
+      "enrollment": 144,
+      "start": "2022-12-14",
+      "primary_completion": "2024-10-10",
+      "sponsor": "Medtronic - MITG",
+      "design": "prospective, multicenter (6 US centers), single-arm urologic IDE; radical prostatectomy, partial/radical nephrectomy, radical cystectomy",
+      "results_snippet": {
+        "surgical_success": "98.5% (95% CI 94.8-99.8) vs performance goal 85% (p<0.0001)",
+        "grade_3plus_complications_30d": {
+          "prostatectomy": "3.7% (95% CI 0.5-12.7) vs goal 20%",
+          "nephrectomy": "1.9% vs goal 20%",
+          "cystectomy": "17.9% vs goal 45%"
+        },
+        "note": "from peer-reviewed abstract/press release snippets; full paper/510k summary pending"
+      },
+      "sources": [
+        "U05",
+        "U06",
+        "U07"
+      ]
+    }
+  ]
 }

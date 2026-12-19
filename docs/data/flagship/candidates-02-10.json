@@ -240,7 +240,8 @@
         "region/version",
         "clinical evidence"
       ],
-      "postmarket_summary": "MAUDE brand Hugo RAS 2164 (Injury50/Malfunction2114/Death0); no recall matches in executed openFDA queries"
+      "postmarket_summary": "MAUDE brand Hugo RAS 2164 (Injury50/Malfunction2114/Death0); no recall matches in executed openFDA queries",
+      "clinical_evidence_summary": "Expand URO NCT05696444 144/6 centers single-arm; surgical success 98.5% (CI94.8-99.8); grade3+ 3.7%/1.9%/17.9%"
     },
     {
       "id": "09",
