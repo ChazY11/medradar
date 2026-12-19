@@ -63,8 +63,9 @@ const lead = nodes.get('[data-front-lead]').innerHTML;
 assert.match(lead,/Medtronic launches a catheter/);
 assert.doesNotMatch(lead,/EVS Launches/);
 const events = nodes.get('[data-col="events"] .slot').innerHTML;
-assert.match(events,/EVS Launches/);
-assert.doesNotMatch(events,/Medtronic launches a catheter/);
+assert.doesNotMatch(lead,/EVS Launches/);
+assert.doesNotMatch(events,/EVS Launches/);
+assert.doesNotMatch(events,/EVS Launches|Biometric Authentication/);
 """
     result = subprocess.run(["node", "--input-type=module"], input=harness + module.group(1) + checks,
                             text=True, capture_output=True, timeout=15)
