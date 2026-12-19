@@ -56,3 +56,7 @@
 
 ## 验证边界
 - [VALIDATION-BOUNDARIES-2026-12-20.md](VALIDATION-BOUNDARIES-2026-12-20.md)：十款产品的独立临床/算法验证现状与不可当作验证的内容。
+
+
+## 媒体索引审计
+- [MEDIA-INDEX-AUDIT-2026-12-20.md](MEDIA-INDEX-AUDIT-2026-12-20.md)：十款媒体索引资产/usage_status 与真实产品图策略一致性审计。
