@@ -16,7 +16,10 @@
     "products": 10,
     "in_use_official": 1,
     "official_image_url_collected": 3,
-    "pending_official_image": 6
+    "pending_official_image": 6,
+    "official_assets_in_use": 4,
+    "official_image_urls_collected": 4,
+    "total_official_assets": 8
   },
   "products": [
     {
@@ -100,6 +103,14 @@
           "status": "official_image_url_collected",
           "wired_in": [],
           "note": "Official brochure image (not a generated graphic); verify image content/crop and reuse permission before mirroring."
+        },
+        {
+          "asset_id": "EVOQUE-IMG2",
+          "url": "https://assets-us-01.kc-usercontent.com:443/6239a81e-8f0f-0040-a1df-b4932a10f6ae/40ad7a9e-12df-4f15-bf89-579e8c923fc4/evoque-tout.png",
+          "source": "Edwards official EVOQUE product page image (evoque-tout.png)",
+          "status": "official_image_url_collected",
+          "wired_in": [],
+          "note": "Official Edwards EVOQUE tout/product image URL found 2026-12-19; pending visual review and ROLE03 wiring."
         }
       ]
     },

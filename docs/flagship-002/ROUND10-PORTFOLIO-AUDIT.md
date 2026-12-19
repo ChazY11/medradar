@@ -27,7 +27,7 @@
 ## 3. 真实产品图片资产状态
 
 - **已上线官方原图（1款）**：FARAWAVE（4 个官方产品图：`/flagship/assets/farawave-31mm-flower.jpg`、`farawave-31mm-basket-angle.jpg`、`farastar-generator-official.png`、`faradrive-sheath-official.jpg`，来源 Boston Scientific 官方产品页）。
-- **已收集官方图片 URL，待接入（3款）**：IntelliVue MX850（Philips 官方 og:image）、EVOQUE（Edwards 官方系统 brochure 图）、Voluson Signature 20（GE HealthCare 官方 Hero Banner）。
+- **已收集官方图片 URL，待接入（3款）**：IntelliVue MX850（Philips 官方 og:image）、EVOQUE（Edwards 官方 brochure 图 + `evoque-tout.png`）、Voluson Signature 20（GE HealthCare 官方 Hero Banner）。
 - **官方原图待补（6款）**：Micra AV2、TriClip G4、Evita V800、Hugo RAS、HARMONIC 1100、Masimo Root。对应厂商页面当前存在访问拒绝/通用图片/无产品图 URL 的情况；前端保持明确占位。
 - **规则**：公开前端只允许官方产品页、官方 brochure/IFU、监管原始文件中的真实产品图片；禁止 AI 生成图、自绘 SVG、原创示意图、redraw 候选冒充产品图。媒体索引中 `redraw_required` 资产仅作为内部图表研究记录，不得作为前端产品图渲染。
 

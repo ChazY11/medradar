@@ -26,7 +26,7 @@ FLAGSHIP-002 的阶段目标：以十款真实旗舰产品的**研究深度、�
 - 公开前端只使用可核验的真实产品原图：官方产品页、官方 brochure/IFU、监管原始文件；图片必须有来源页与版权/使用状态。
 - 禁止自绘 SVG、AI 生成图、原创示意图或 `redraw_required` 候选冒充产品图；没有官方原图的产品显示明确占位。
 - 原始证据优先：所有规格、监管、临床、MAUDE、召回与竞品结论保留页级/记录级来源、证据等级与边界。
-- 真实图片登记表：[FLAGSHIP-002.real-product-images-v1.json](../data/flagship/FLAGSHIP-002.real-product-images-v1.json)。当前 1 款（FARAWAVE）已上线 4 个官方原图资产、3 款已收集官方图片 URL、6 款官方原图待补。
+- 真实图片登记表：[FLAGSHIP-002.real-product-images-v1.json](../data/flagship/FLAGSHIP-002.real-product-images-v1.json)。当前 1 款（FARAWAVE）已上线 4 个官方原图资产、3 款已收集 4 个官方图片 URL、6 款官方原图待补。
 - 第10轮组合审计：[ROUND10-PORTFOLIO-AUDIT.md](ROUND10-PORTFOLIO-AUDIT.md)。
 
 ## 当前验证状态
