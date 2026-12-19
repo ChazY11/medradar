@@ -277,3 +277,9 @@ def test_nmpa_registration_change_not_clearance_in_001b():
     assert et5 == 'regulatory_clearance_other'
     et6, tags6 = cls('某公司关于医疗器械注册证注销的公告', kind='regulatory')
     assert et6 == 'regulatory_change_other' and 'regulatory_clearance_other' not in tags6
+
+
+def test_tabs_keyboard_and_aria():
+    js = mr.SCRIPT
+    for token in ['aria-controls="daily-list"', "ArrowRight", "ArrowLeft", "'Home'", "'End'", "b.tabIndex=selected?0:-1", "dl.setAttribute('role','tabpanel')", "box.setAttribute('role','status')"]:
+        assert token in js, token
