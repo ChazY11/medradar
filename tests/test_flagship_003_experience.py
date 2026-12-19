@@ -247,3 +247,9 @@ def test_round107_evidence_category_button_counts():
 def test_round108_parameter_search():
     html=F.product_html(F._load('FARAWAVE-01'))
     assert 'fp-spec-search' in html and '搜索参数' in html and "spq.addEventListener('input'" in html
+
+
+def test_round109_parameter_search_clear_and_empty():
+    html=F.product_html(F._load('FARAWAVE-01'))
+    assert 'fp-spec-clear' in html and '清空参数搜索' in html
+    assert 'fp-spec-empty' in html and '未找到匹配的参数' in html
