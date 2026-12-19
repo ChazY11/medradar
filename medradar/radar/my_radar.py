@@ -294,10 +294,43 @@ def scope_note(day_total: int, visible_total: int) -> str:
             f"另有 <b>{int(folded)}</b> 条“仅公告重大事项、无正文”的 8-K 被折叠在说明段中，不进入筛选列表。筛选计数以本页全部 {int(visible_total)} 条为准。</p>")
 
 
+def company_id_for(name: str, duns: str = "") -> str:
+    """Stable company id for a company page: curated alias id when explicit, else duns: or day:."""
+    nm = str(name or "").strip()
+    ds = str(duns or "").strip()
+    for entry in COMPANY_CATALOG:
+        if any(_alias_hit(a, nm) for a in entry.get("aliases", [])):
+            return entry["id"]
+    if ds:
+        return "duns:" + ds
+    return _day_company_id(nm) if nm else ""
+
+
+def company_follow_html(name: str, duns: str = "") -> str:
+    import html as _html
+    nm = str(name or "").strip()
+    ds = str(duns or "").strip()
+    cid = company_id_for(nm, ds)
+    label = nm
+    for entry in COMPANY_CATALOG:
+        if entry["id"] == cid:
+            label = entry.get("zh") or entry.get("en") or nm
+            break
+    return ('<div class="card mr-co-follow" data-mr-follow="' + _html.escape(cid, quote=True) + '"'
+            ' data-mr-name="' + _html.escape(nm, quote=True) + '"'
+            ' style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:8px 0 14px">'
+            '<button type="button" class="mr-follow-btn" aria-pressed="false"'
+            ' style="min-height:44px;padding:8px 14px;border:1px solid #b4c8e0;border-radius:10px;background:#fff;color:#0b2545;font:inherit;cursor:pointer">关注企业</button>'
+            '<span class="mr-follow-label">关注「' + _html.escape(label) + '」后，每日情报的「我的情报」会优先展示该企业动态。</span>'
+            '<a href="/daily" style="min-height:44px;display:inline-flex;align-items:center">去「我的雷达」查看 →</a>'
+            '<span class="mr-follow-note small muted" style="flex-basis:100%">设置保存在当前浏览器，暂不跨设备同步；不上传你的关注信息。</span>'
+            '</div>')
+
+
 def render_root(date: str, payload: Mapping[str, Any]) -> str:
     return ("<style>" + STYLE + "</style>"
             "<div id=\"my-radar-root\" class=\"mr-root\" hidden></div>"
             "<script type=\"application/json\" id=\"my-radar-data\">" + json_for_script(payload) + "</script>")
 
 
-from .my_radar_assets import SCRIPT, STYLE  # noqa: E402  (kept at end to keep data defs readable)
+from .my_radar_assets import COMPANY_FOLLOW_SCRIPT, SCRIPT, STYLE  # noqa: E402  (kept at end to keep data defs readable)

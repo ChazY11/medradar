@@ -10025,10 +10025,13 @@ def company_page(*, data: Mapping[str, Any], suggestions: Sequence[str] = (), al
                        f'<a href="/company?q={quote(_entity_group.key)}">'
                        f'{esc(_entity_group.label)} 集团</a> 的一个法人——'
                        f'集团页把名下各家法人、510(k)/PMA、失效与试验放在一起看。</p>')
+    from . import my_radar as _my_radar
+    _mr_follow = _my_radar.company_follow_html(str(name), str(data.get("labeler_duns") or ""))
     return layout(title=f"{name} · MedRadar", active="company",
                   meta=(f'<meta name="medradar-brands-shown" content="{len(data.get("brands") or [])}">'
                         f'<meta name="medradar-brands-total" content="{int(data.get("brands_total") or 0)}">'),
-                  body=alias_note + body)
+                  body=_mr_follow + alias_note + body,
+                  scripts=_my_radar.COMPANY_FOLLOW_SCRIPT)
 
 
 def _scope_age(computed_at: Any) -> dict[str, str] | None:

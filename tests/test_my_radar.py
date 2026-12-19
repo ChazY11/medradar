@@ -150,3 +150,13 @@ def test_clinical_record_not_hijacked_by_generic_tech_words():
     assert mr.classify_event(res)[0] == 'clinical_trial_results'
     recall = {'kind': 'clinical', 'title': 'Study device recall', 'summary': '产品召回', 'analysis': '', 'unknown': '', 'source': ''}
     assert mr.classify_event(recall)[0] == 'product_recall'
+
+
+def test_company_follow_on_detail_page():
+    assert mr.company_id_for('Philips Medical Systems Nederland B.V.') == 'philips'
+    assert mr.company_id_for('Shenzhen Mindray Bio-Medical Electronics Co., Ltd.') == 'mindray'
+    assert mr.company_id_for('Some Unknown Legal Entity', '999999999') == 'duns:999999999'
+    assert mr.company_id_for('Some Unknown Legal Entity').startswith('day:')
+    html = mr.company_follow_html('Philips Medical Systems Nederland B.V.', '413819707')
+    assert 'data-mr-follow="philips"' in html and '关注企业' in html and '/daily' in html and '暂不跨设备同步' in html
+    assert 'selected_company_ids' in mr.COMPANY_FOLLOW_SCRIPT and 'medaradar.myradar.v1' in mr.COMPANY_FOLLOW_SCRIPT
