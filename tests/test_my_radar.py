@@ -258,7 +258,7 @@ def test_product_family_metadata_search_and_ui():
 
 def test_relevance_weights_align_001a():
     js = mr.SCRIPT
-    for token in ["REL_W={company:45,product:35,domain:15,tech:10,keyword:10,must:20,high:15,discovery_domain:15,discovery_tech:10,discovery_keyword:10}", 'relevance(x.it,rs,eff)', "itemHas(item,'company_ids',eff.companies||[])"]:
+    for token in ["REL_W={company:45,product:35,domain:15,tech:10,keyword:10,must:20,high:15,discovery_domain:15,discovery_tech:10,discovery_keyword:10,role_default:5}", 'relevance(x.it,rs,eff)', "itemHas(item,'company_ids',eff.companies||[])"]:
         assert token in js, token
 
 
@@ -378,4 +378,20 @@ def test_001a_technology_catalog_filter():
     assert it2['technology_ids_001a'] == []
     js = mr.SCRIPT
     for token in ['selected_technologies_001a:30', 'data-tech-a-id', 'technology_ids_001a', '你关注的技术方向（001A）：', '本次筛选技术方向（001A）：', '跨领域技术（001A，可选）']:
+        assert token in js, token
+
+
+def test_role_defaults_soft_suggestions():
+    rd = mr.role_default_catalog_001a()
+    assert 'clinical_validation' in rd['clinical_research']['technologies']
+    assert 'electronics_hardware' in rd['hardware_engineer']['technologies']
+    assert rd.get('regulatory') == rd.get('regulatory_affairs')
+    p = mr.build_payload(date='2026-12-19', shown=[], day_total=0, visible_total=0, only='', dates=[])
+    assert 'role_defaults' in p and p['role_defaults']['clinical_research']['technologies']
+    ids = {d['id'] for d in p['domains']}
+    for r in p['role_defaults'].values():
+        for d in r['domains']:
+            assert d in ids
+    js = mr.SCRIPT
+    for token in ['role_default:5', 'DATA.role_defaults', '模板建议，不代表你的关注', '你的岗位模板（']:
         assert token in js, token
