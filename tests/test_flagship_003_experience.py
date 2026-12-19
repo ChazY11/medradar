@@ -167,3 +167,9 @@ def test_round86_mobile_follow_bar_compaction_css():
     html=F.product_html(F._load('FARAWAVE-01'))
     assert '.card.mr-product-follow{padding:8px 10px!important' in html
     assert '.card.mr-product-follow>span:not(.mr-product-follow-note){display:none}' in html
+
+
+def test_round89_floating_back_to_top():
+    html=F.product_html(F._load('FARAWAVE-01'))
+    assert 'fp-back-top' in html and '返回页面顶部' in html
+    assert 'window.scrollY>500' in html
