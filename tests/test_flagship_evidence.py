@@ -102,3 +102,17 @@ def test_product_audit_covers_ten_products():
     assert "specifications" in fw["frontend_readable_sections"] and "research_package" in fw["frontend_readable_sections"]
     assert fw["traceable_fda_documents"] >= 6
     assert all("identity_resolved" in r for r in rows)
+
+
+def test_portfolio_vs_dossier_conflict():
+    res = _res("00191506043148")
+    conflicts = res.get("data_conflicts") or []
+    maude = [c for c in conflicts if c.get("topic") == "maude"]
+    if maude:
+        assert maude[0]["portfolio_value"] != maude[0]["dossier_value"]
+        assert "dossier" in maude[0]["resolution"]
+        assert maude[0]["authoritative_source_file"] == "FARAWAVE-01.json"
+        assert "组合索引 vs 专项档案对账" in fe.render_flagship_html(res)
+        assert any("口径冲突" in n for n in res.get("scope_notes") or [])
+    rows = {r["slug"]: r for r in fe.audit_flagship(explicit_dir=ROOT / "docs" / "data" / "flagship")}
+    assert "portfolio_conflicts" in rows["FARAWAVE-01"]

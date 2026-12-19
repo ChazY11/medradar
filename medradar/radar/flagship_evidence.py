@@ -304,6 +304,52 @@ def _verification(grade: Any, status: Any = "") -> str:
     return "supported"
 
 
+def _portfolio_conflicts(slug: str, raw: dict[str, Any], product_path: str) -> list[dict[str, Any]]:
+    """Compare the portfolio combination index with the dossier (source priority: dossier wins)."""
+    ppath = Path(product_path).parent / "PORTFOLIO.json"
+    if not ppath.is_file(): return []
+    pf = _load_json(ppath)
+    if not isinstance(pf, dict): return []
+    row = next((r for r in (pf.get("rows") or []) if isinstance(r, dict) and r.get("file") == slug), None)
+    if not row: return []
+    out: list[dict[str, Any]] = []
+    ident = _identity_of(raw)
+    pm = raw.get("postmarket_maude") if isinstance(raw.get("postmarket_maude"), dict) else {}
+    if pm:
+        summary_parts = []
+        if pm.get("total_at_query") is not None: summary_parts.append(f"broad={pm.get('total_at_query')}")
+        m31 = pm.get("maude_31mm_analysis") if isinstance(pm.get("maude_31mm_analysis"), dict) else {}
+        if m31.get("total") is not None: summary_parts.append(f"31mm={m31.get('total')}")
+        udi21 = m31.get("udi21_analysis") if isinstance(m31.get("udi21_analysis"), dict) else {}
+        if udi21.get("n") is not None: summary_parts.append(f"udi_exact={udi21.get('n')}")
+        pmaude = str(row.get("maude") or "")
+        if (not pmaude or "not extracted" in pmaude.casefold() or pmaude.strip() in ("", "—")) and summary_parts:
+            out.append({"topic": "maude", "portfolio_value": pmaude or None, "dossier_value": "; ".join(summary_parts),
+                        "resolution": "use dossier postmarket_maude scoped counts; do not use portfolio placeholder",
+                        "authoritative_source_file": Path(product_path).name})
+        elif pmaude and summary_parts and ("not extracted" not in pmaude.casefold()):
+            # keep both for transparency when both are populated (portfolio is summary, dossier is authoritative)
+            out.append({"topic": "maude_summary_present", "portfolio_value": pmaude, "dossier_value": "; ".join(summary_parts),
+                        "resolution": "dossier scoped counts remain authoritative; portfolio is a derived summary",
+                        "authoritative_source_file": Path(product_path).name})
+    src_raw = raw.get("sources") if isinstance(raw.get("sources"), list) else []
+    try:
+        if row.get("sources") is not None and int(row.get("sources")) != len(src_raw):
+            out.append({"topic": "source_count", "portfolio_value": row.get("sources"), "dossier_value": len(src_raw),
+                        "resolution": "use dossier sources list; portfolio count is derived", "authoritative_source_file": Path(product_path).name})
+    except (TypeError, ValueError):
+        pass
+    recalls = raw.get("recalls") if isinstance(raw.get("recalls"), list) else []
+    rnums = [str(r.get("number")) for r in recalls if isinstance(r, dict) and r.get("number")]
+    if rnums and str(row.get("recall") or "").strip() and str(row.get("recall")).strip() != "; ".join(rnums):
+        out.append({"topic": "recall", "portfolio_value": row.get("recall"), "dossier_value": "; ".join(rnums),
+                    "resolution": "use dossier recalls entity", "authoritative_source_file": Path(product_path).name})
+    if row.get("regulatory") and ident.get("pma") and str(row.get("regulatory")) != str(ident.get("pma")):
+        out.append({"topic": "regulatory", "portfolio_value": row.get("regulatory"), "dossier_value": ident.get("pma"),
+                    "resolution": "use dossier identity/regulatory anchor", "authoritative_source_file": Path(product_path).name})
+    return out
+
+
 def _payload_for_product(p: dict[str, Any], query: str, matched_by: str, confidence: int) -> dict[str, Any]:
     raw = p["raw"]; ident = p["identity"]; slug = p["slug"]; pid = p["product_id"]; updated = raw.get("generated_at")
     sources = _source_list(raw); smap = {str(s["id"]): s for s in sources if s.get("id")}
@@ -541,6 +587,7 @@ def _payload_for_product(p: dict[str, Any], query: str, matched_by: str, confide
     if isinstance(mi, dict):
         assets = mi.get("assets") if isinstance(mi.get("assets"), list) else []
         mi_out = {"schema": mi.get("schema"), "generated_at": mi.get("generated_at"), "asset_count": len(assets), "assets": assets, "rules": mi.get("rules") or []}
+    data_conflicts = _portfolio_conflicts(slug, raw, p["path"])
     scope_notes: list[str] = []
     if p["aliases"].get("target_variant_note"):
         scope_notes.append(p["aliases"]["target_variant_note"])
@@ -557,6 +604,8 @@ def _payload_for_product(p: dict[str, Any], query: str, matched_by: str, confide
         scope_notes.append("专利：候选专利不代表已确认用于本型号内部实现；需权利要求/原文核实。")
     if rp_out:
         scope_notes.append("ROLE01 研究包（research-package-v1）与媒体索引已合并；页码级证据仅在研究包提供页码时展示。")
+    if data_conflicts:
+        scope_notes.append("组合索引与专项档案存在口径冲突（" + ", ".join(str(c.get("topic")) for c in data_conflicts) + "）；本 payload 以专项 JSON 为准并保留冲突记录。")
     sources_public = [dict(s) for s in sources]
     coverage = [dict(x) for x in (raw.get("coverage_matrix") or []) if isinstance(x, dict)]
     unknowns = [str(x) for x in (raw.get("unknowns") or [])]
@@ -566,6 +615,7 @@ def _payload_for_product(p: dict[str, Any], query: str, matched_by: str, confide
             "research_updated_at": updated, "schema_version": raw.get("schema_version"), "source_file": Path(p["path"]).name,
             "identity": ident,
             "scope_notes": scope_notes,
+            "data_conflicts": data_conflicts,
             "sections": {
                 "specifications": specs, "components": components, "fda_documents": fda_documents, "original_pdfs": original_pdfs,
                 "bench_tests": bench, "clinical_trials": trials, "publications": publications, "patents": patents,
@@ -575,7 +625,7 @@ def _payload_for_product(p: dict[str, Any], query: str, matched_by: str, confide
                 "technology_principle": raw.get("technology_principle") or {}, "workflow": raw.get("workflow") or [],
                 "sources": sources_public, "coverage_matrix": coverage, "unknowns": unknowns, "conflicts": conflicts,
                 "data_status": raw.get("status"), "coverage": raw.get("coverage_matrix") or [],
-                "research_package": rp_out, "media_index": mi_out,
+                "research_package": rp_out, "media_index": mi_out, "data_conflicts": data_conflicts,
             },
             "counts": {"specifications": len(specs), "components": len(components), "fda_documents": len(fda_documents),
                        "original_pdfs": len(original_pdfs), "bench_tests": len(bench), "clinical_trials": len(trials),
@@ -782,6 +832,9 @@ def render_flagship_html(res: dict[str, Any] | None, *, compact: bool = False) -
     if tl:
         parts.append('<h3>技术演进时间线</h3><ul class="small">' + "".join(f'<li><b>{_esc(g.get("label"))}</b> — {_esc(g.get("relation"))} <span class="muted">({_esc(g.get("grade") or "")})</span></li>' for g in tl) + '</ul>')
     # conflicts/unknowns
+    dcon = s.get("data_conflicts") or res.get("data_conflicts") or []
+    if dcon:
+        parts.append('<h3>组合索引 vs 专项档案对账</h3><ul class="small">' + "".join(f'<li><b>{_esc(c.get("topic"))}</b>：组合索引 {_esc(c.get("portfolio_value"))} → 专项档案 {_esc(c.get("dossier_value"))}（{_esc(c.get("resolution"))}；以 {_esc(c.get("authoritative_source_file"))} 为准）</li>' for c in dcon) + '</ul>')
     conflicts = s.get("conflicts") or []; unknowns = s.get("unknowns") or []
     if conflicts:
         parts.append('<h3>冲突与口径保留</h3><ul class="small">' + "".join(f'<li><b>{_esc(c.get("topic"))}</b>: {_esc(c.get("detail"))}</li>' for c in conflicts) + '</ul>')
@@ -870,6 +923,7 @@ def audit_flagship(explicit_dir: str | Path | None = None, explicit_aliases: str
             "source_origin_summary": {k: v for k, v in origin_summary.items() if k != "note"},
             "traceable_fda_documents": traceable_docs,
             "counts": (res.get("counts") if resolved else {}),
+            "portfolio_conflicts": res.get("data_conflicts") if resolved else [],
             "has_research_package": bool(rp), "has_media_index": bool(mi),
             "research_package": {"schema": rp.get("schema"), "fda_documents": len(rp.get("fda_documents") or []),
                                  "engineering_verification": len(rp.get("engineering_verification") or []),

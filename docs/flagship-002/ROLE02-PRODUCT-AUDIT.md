@@ -102,3 +102,7 @@
 - 身份解析结果由统一服务按 UDI/REF/PMA/品牌查询复算；`FARAWAVE-01` 在当前仓库数据下可精确解析，其余产品解析成功但研究包/媒体索引仍在 ROLE01 交付中。
 - 研究包/媒体索引存在性取决于当前仓库文件；未存在的产品不伪造，前端应展示“研究中”或已有字段。
 - 本审计不包含生产部署状态；生产发布由 ROLE03 负责。
+
+## 口径冲突已记录
+
+- PORTFOLIO.json 中 FARAWAVE row 的 `maude` 仍为 `not extracted`，与专项档案 `FARAWAVE-01.json` 的 postmarket_maude（broad=5665 / 31mm=862 / udi_exact=21）冲突。统一服务以专项档案为准，并在 payload `data_conflicts`、scope_notes 与 HTML 对账块中保留冲突，不回退组合索引占位。
