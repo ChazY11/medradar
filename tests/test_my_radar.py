@@ -637,3 +637,14 @@ def test_follow_scripts_use_same_store_as_main():
     assert "var STORE='" + store + "'" in mr.PRODUCT_FOLLOW_SCRIPT
     assert "medaradar.myradar.v1" not in mr.COMPANY_FOLLOW_SCRIPT
     assert "medaradar.myradar.v1" not in mr.PRODUCT_FOLLOW_SCRIPT
+
+
+def test_follow_scripts_respect_limits():
+    cf = mr.COMPANY_FOLLOW_SCRIPT
+    pf = mr.PRODUCT_FOLLOW_SCRIPT
+    assert 'var LIMIT=200;' in cf
+    assert "关注企业已达上限 '+LIMIT+' 家" in cf
+    assert "if(i<0&&arr.length>=LIMIT){note.textContent='关注企业已达上限 " in cf
+    assert 'var LIMIT=50;' in pf
+    assert "关注产品已达上限 '+LIMIT+' 个" in pf
+    assert "if(i<0&&arr.length>=LIMIT){note.textContent='关注产品已达上限 " in pf
