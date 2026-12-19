@@ -158,3 +158,13 @@ def test_paused_trial_status_change_wins_over_started():
     assert 'clinical_trial_status_change' in tags
     et2, tags2 = mr.classify_event({'kind':'trial','title':'A Study of Device X','summary':'enrollment ongoing','source':''})
     assert et2 == 'clinical_trial_started'
+
+
+def test_company_follow_on_detail_page():
+    assert mr.company_id_for('Philips Medical Systems Nederland B.V.') == 'philips'
+    assert mr.company_id_for('Shenzhen Mindray Bio-Medical Electronics Co., Ltd.') == 'mindray'
+    assert mr.company_id_for('Some Unknown Legal Entity', '999999999') == 'duns:999999999'
+    assert mr.company_id_for('Some Unknown Legal Entity').startswith('day:')
+    html = mr.company_follow_html('Philips Medical Systems Nederland B.V.', '413819707')
+    assert 'data-mr-follow="philips"' in html and '关注企业' in html and '/daily' in html and '暂不跨设备同步' in html
+    assert 'selected_company_ids' in mr.COMPANY_FOLLOW_SCRIPT and 'medaradar.myradar.v1' in mr.COMPANY_FOLLOW_SCRIPT
