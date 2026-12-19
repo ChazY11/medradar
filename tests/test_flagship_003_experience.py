@@ -132,3 +132,9 @@ def test_round77_og_image_and_canonical():
     html=F.product_html(F._load('FARAWAVE-01'))
     for needle in ('<meta property="og:image" content="https://medradar.icu/flagship/assets/farawave-31mm-flower.jpg">', '<meta property="og:url" content="https://medradar.icu/flagship/farawave-31mm">', '<link rel="canonical" href="https://medradar.icu/flagship/farawave-31mm">'):
         assert needle in html, needle
+
+
+def test_round78_inactive_hero_thumb_button_contrast():
+    html=F.product_html(F._load('FARAWAVE-01'))
+    assert '.fp-hero-thumbs button[aria-pressed="false"]{background:#fff;color:var(--fp-accent)}' in html
+    assert 'background:#fff;color:var(--fp-accent)' in html
