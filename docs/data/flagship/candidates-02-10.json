@@ -110,7 +110,7 @@
       "id": "05",
       "name": "GE HealthCare Voluson Signature 20",
       "direction": "妇产超声",
-      "status": "regulatory_anchor_locked",
+      "status": "specific_models_udi_510k_locked_initial_dossier",
       "regulatory_anchor": {
         "type": "510(k)",
         "k_numbers": [
@@ -126,7 +126,13 @@
           }
         ],
         "product_code": "IYN",
-        "applicant": "GE Medical Systems Ultrasound and Primary Care Diagnostics"
+        "applicant": "GE Medical Systems Ultrasound and Primary Care Diagnostics",
+        "udi_dis": [
+          "00195278633804",
+          "00198953121382"
+        ],
+        "dossier_path": "docs/flagship-001/05-VOLUSON-SIGNATURE-20/README.md",
+        "structured_data_path": "docs/data/flagship/05-VOLUSON-SIGNATURE-20.json"
       },
       "open_items": [
         "specific transducer/configuration/REF/UDI",

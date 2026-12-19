@@ -1467,3 +1467,8 @@ entries:
     status: GREEN
     content: json
     synthetic: false
+  - path: docs/data/flagship/05-VOLUSON-SIGNATURE-20.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
