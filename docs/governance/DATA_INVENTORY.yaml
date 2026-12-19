@@ -1522,3 +1522,13 @@ entries:
     status: GREEN
     content: json
     synthetic: false
+  - path: docs/data/flagship/07-EVITA-V800.research-package-v1.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
+  - path: docs/data/flagship/07-EVITA-V800.media-index.json
+    source_id: medradar_derived_artifacts
+    status: GREEN
+    content: json
+    synthetic: false
