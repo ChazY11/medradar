@@ -473,6 +473,16 @@ def _prepare_fragment(fragment: str) -> str:
         return ('<figure class="mr-library__figure"><a href="' + src.group(1) + '" data-image-zoom>'
                 + image + '</a><figcaption>' + alt_text + " · 点击图表可在本页放大；无 JavaScript 时打开原图。</figcaption></figure>")
 
+    removed_generated = []
+    def _drop_generated_img(match):
+        tag = match.group(0)
+        src = re.search(r'src="([^"]+)"', tag)
+        if src and "/library/assets/" in src.group(1):
+            removed_generated.append(src.group(1))
+            return ""
+        return tag
+    fragment = re.sub(r"<img\b[^>]*>", _drop_generated_img, fragment, flags=re.IGNORECASE)
+    fragment = re.sub(r"<p>\s*</p>", "", fragment, flags=re.IGNORECASE)
     prepared = re.sub(r"<p>\s*(<img\b[^>]*>)\s*</p>", figure, fragment, flags=re.IGNORECASE)
     prepared = re.sub(r"<table\b[^>]*>.*?</table>", lambda m: _wrap_table(m.group(0)), prepared, flags=re.IGNORECASE | re.DOTALL)
 
@@ -489,6 +499,8 @@ def _prepare_fragment(fragment: str) -> str:
         prepared,
         flags=re.IGNORECASE,
     )
+    if removed_generated:
+        prepared = '<p class="mr-library__figure-note">本报告中的自绘图/生成图已按 Founder 指令下线，待替换为可核验的真实产品原图与监管原始图片。</p>' + prepared
     return prepared
 
 

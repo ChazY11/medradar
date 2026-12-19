@@ -82,11 +82,12 @@ def home_hero(examples=None) -> str:
   </form>
   <div class="showcase-quick"><span>快速进入</span>{quick}</div>
   {ex_line}
-  <section style="margin:22px 0 4px;border:1px solid var(--line,#c9d2cc);background:var(--card,#fbfaf7);padding:16px 18px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between">
-    <div><div style="font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted,#5d6d67);font-weight:700">MedRadar Intelligence · Flagship Device Intelligence</div>
+  <section style="margin:22px 0 4px;border:1px solid var(--line,#d7e3f2);background:var(--card,#ffffff);padding:16px 18px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between">
+    <div><div style="font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted,#5c7189);font-weight:700">MedRadar Intelligence · Flagship Device Intelligence</div>
     <div style="font-size:19px;font-weight:700;margin-top:4px">旗舰技术档案：Boston Scientific FARAWAVE 1.0 31 mm</div>
-    <div style="font-size:13px;color:var(--muted,#5d6d67);margin-top:4px">真实监管身份、参数证据、五瓣式结构示意、临床与上市后风险，逐条可追溯。</div></div>
-    <div style="display:flex;gap:8px;flex-wrap:wrap"><a href="/flagship/farawave-31mm" style="display:inline-flex;align-items:center;min-height:42px;padding:8px 14px;background:#0d5b50;color:#fff;text-decoration:none;font-weight:700;font-size:13px">进入 FARAWAVE 旗舰档案 →</a><a href="/flagship" style="display:inline-flex;align-items:center;min-height:42px;padding:8px 14px;border:1px solid #10231f;color:#10231f;text-decoration:none;font-size:13px">全部旗舰档案</a></div>
+    <div style="font-size:13px;color:var(--muted,#5c7189);margin-top:4px">真实监管身份、参数证据、Boston Scientific 官方产品实物图、临床与上市后风险，逐条可追溯。</div></div>
+    <div style="flex:0 0 210px;max-width:210px"><img src="https://www.bostonscientific.com/content/dam/bostonscientific/ep/farapulse/31mm-Flower-Straight-No-Guidewire-Ghost-1.jpg?width=400" alt="Boston Scientific FARAWAVE 1.0 31 mm PFA catheter in flower position — official product image" loading="lazy" decoding="async" referrerpolicy="no-referrer" style="display:block;width:100%;height:135px;object-fit:contain;background:#fff;border:1px solid var(--line,#d7e3f2);border-radius:8px"></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><a href="/flagship/farawave-31mm" style="display:inline-flex;align-items:center;min-height:42px;padding:8px 14px;background:#0b5fd1;color:#fff;text-decoration:none;font-weight:700;font-size:13px">进入 FARAWAVE 旗舰档案 →</a><a href="/flagship" style="display:inline-flex;align-items:center;min-height:42px;padding:8px 14px;border:1px solid #0b2545;color:#0b2545;text-decoration:none;font-size:13px">全部旗舰档案</a></div>
   </section>
   <div class="showcase-routes" aria-label="三条旗舰演示路线">
     <a class="showcase-route" href="/library/D01">
