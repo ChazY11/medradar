@@ -7,5 +7,5 @@
 - 验证：`tests/test_my_radar.py` 12 passed；真实 Chrome CDP 小页面验收（320px）：关注→写入 philips/default_view=my/onboarded、刷新后保持、再次点击取消、无横向溢出；全部通过。
 
 
-## 上限（#1722 后续补充）
+## 上限（follow 脚本上限）
 - 详情页关注脚本遵守主应用 `MR_LIMITS`：`selected_company_ids` 上限 200。满额时新增关注被拒并在按钮下方 note 提示「关注企业已达上限 200 家，请在「我的雷达」设置中调整。」；取消关注不受上限限制。
